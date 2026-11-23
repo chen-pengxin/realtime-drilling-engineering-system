@@ -38,12 +38,21 @@ def convert_office(data: bytes, suffix: str, target: str, *, preserve_tables=Fal
     if not office and Path('/Applications/LibreOffice.app/Contents/MacOS/soffice').is_file():
         office = '/Applications/LibreOffice.app/Contents/MacOS/soffice'
     if suffix in ('.doc','.xls') and data.startswith(bytes.fromhex('D0CF11E0')):
-        import olefile
         try:
-            with olefile.OleFileIO(io.BytesIO(data)):
-                pass
+            import olefile
         except (OSError, ValueError) as error:
             raise ValueError('原文件的OLE复合文档结构不完整，无法可靠读取表格；请重新提供可正常打开的原件') from error
+        except ModuleNotFoundError:
+            # LibreOffice can validate and render an OLE document itself. The
+            # optional olefile package is used by the engineering parser, but
+            # its absence must not disable original-file preview.
+            olefile = None
+        if olefile is not None:
+            try:
+                with olefile.OleFileIO(io.BytesIO(data)):
+                    pass
+            except (OSError, ValueError) as error:
+                raise ValueError('原文件的OLE复合文档结构不完整，无法可靠读取表格；请重新提供可正常打开的原件') from error
     key = hashlib.sha256(data + suffix.encode() + target.encode() + b'office-fonts-v2' + bytes([bool(preserve_tables)])).hexdigest()
     directory = Path(tempfile.gettempdir()) / 'drilling-office-cache' / key
     output = directory / ('source.' + target)
@@ -128,5 +137,24 @@ def convert_office(data: bytes, suffix: str, target: str, *, preserve_tables=Fal
                 process.kill();process.communicate();raise ValueError('文档转换超过60秒，已停止本次转换；原文件已保留，可重新解析') from error
             result = process
         if result.returncode or not _valid_output(output,target):
-            raise ValueError('Office文档转换失败，请检查文件是否损坏或加密')
+            # A broken user font configuration must not turn into a false
+            # document failure. LibreOffice can render the same original with
+            # its own font discovery when the optional CJK substitution file
+            # is rejected by a platform build.
+            if office and conversion_env.get('FONTCONFIG_FILE'):
+                output.unlink(missing_ok=True)
+                fallback_env = dict(conversion_env)
+                fallback_env.pop('FONTCONFIG_FILE', None)
+                retry_profile = directory / 'retry-profile'
+                retry_command = [office, '-env:UserInstallation=' + retry_profile.as_uri(),
+                                 '--headless', '--convert-to', target, '--outdir', str(directory), str(source)]
+                retry = subprocess.Popen(retry_command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=fallback_env)
+                try:
+                    retry.communicate(timeout=60)
+                except subprocess.TimeoutExpired as error:
+                    retry.kill(); retry.communicate()
+                    raise ValueError('文档转换超过60秒，已停止本次转换；原文件已保留，可重新解析') from error
+                result = retry
+            if result.returncode or not _valid_output(output,target):
+                raise ValueError('Office文档转换失败，请检查文件是否损坏或加密')
         return output.read_bytes()

@@ -56,7 +56,7 @@ export const constantRoutes = [
         meta: { title: '基础功能', icon: 'tool' },
         children: [
           { path: 'catalog', component: () => import('@/views/drilling/basic/CatalogPage.vue'), name: 'DrillingCatalog', meta: { title: '工程项目管理', icon: 'tree', modules:['catalog','surveys'] } },
-          { path: 'surveys', hidden: true, redirect: to => ({path:'/drilling/basic/catalog',query:{...to.query,tab:'surveyData'}}) },
+          { path: 'surveys', hidden: true, redirect: to => ({path:'/drilling/basic/catalog',query:{...to.query,tab:to.query?.tab||'surveyData'}}) },
           { path: 'realtime-data', component: () => import('@/views/drilling/basic/RealtimeDashboardPage.vue'), name: 'DrillingRealtimeData', meta: { title: '实时数据接入', icon: 'link', modules:['realtime-data','connectors'] } },
           { path: 'config', component: () => import('@/views/drilling/basic/ConfigPage.vue'), name: 'DrillingConfig', meta: { title: '工程参数管理', icon: 'edit' } }
         ]
