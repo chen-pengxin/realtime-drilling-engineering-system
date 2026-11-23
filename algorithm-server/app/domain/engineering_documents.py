@@ -105,7 +105,9 @@ def describe_document(name: str, text: str = "", source_path: str = "") -> dict:
         role = "ARCHIVE"
     elif "wellsummary" in lower.replace(" ", "") or "Well Level Summary Report" in text:
         role = "WELL_SUMMARY"
-    elif re.search(r"production[ _-]*data|生产数据", name, re.I):
+    elif re.search(r"固井|cement", name, re.I):
+        role = "CEMENTING_DATA"
+    elif re.search(r"钻井报表|班报|日报|production[ _-]*data|生产数据", name, re.I):
         role = "PRODUCTION_DATA"
     elif "Standard Survey" in name or "Survey Report" in text:
         role = "TRAJECTORY_REPORT"

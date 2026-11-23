@@ -120,9 +120,9 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
         (r"工程设计|钻井设计", "ENGINEERING_REPORT", "钻井工程设计"),
         (r"靶点", "ENGINEERING_REPORT", "靶点资料"),
         (r"井史|基本数据|完井卡片|完井总结", "WELL_SUMMARY", "完井资料"),
-        (r"固井", "ENGINEERING_REPORT", "固井资料"),
+        (r"固井", "CEMENTING_DATA", "固井数据"),
         (r"套管", "ENGINEERING_REPORT", "套管资料"),
-        (r"班报", "ENGINEERING_REPORT", "钻井班报"),
+        (r"班报|日报|钻井报表", "PRODUCTION_DATA", "钻井报表"),
     ):
         if re.search(pattern, classify):
             role, purpose = r, p

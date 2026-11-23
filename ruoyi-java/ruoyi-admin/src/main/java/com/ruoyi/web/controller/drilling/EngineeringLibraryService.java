@@ -282,7 +282,7 @@ public class EngineeringLibraryService {
   }
   public Map<String,Object> uploadTarget(Long fieldId,Long nodeId,Long wellboreId,String role,String kind,Long documentId,Integer expectedEditionNo){
     access(fieldId,true);
-    if(!Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT","WELL_SUMMARY","ENGINEERING_REPORT","PRODUCTION_DATA","ARCHIVE","REFERENCE").contains(role))throw new IllegalArgumentException("文件用途无效");
+    if(!Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT","WELL_SUMMARY","ENGINEERING_REPORT","PRODUCTION_DATA","CEMENTING_DATA","ARCHIVE","REFERENCE").contains(role))throw new IllegalArgumentException("文件用途无效");
     Map<String,Object> document=null;
     if(documentId!=null){
       document=documentContext(fieldId,documentId,true);
@@ -753,7 +753,7 @@ public class EngineeringLibraryService {
     // shared multiwell reports do not need another upload or another source.
     boolean referenceOnly=!p.equals(id(s.get("field_id")));
     String role=required(b,"documentRole",32);
-    if(!Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT","WELL_SUMMARY","ENGINEERING_REPORT","PRODUCTION_DATA","ARCHIVE","REFERENCE").contains(role))throw new IllegalArgumentException("文件用途无效");
+    if(!Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT","WELL_SUMMARY","ENGINEERING_REPORT","PRODUCTION_DATA","CEMENTING_DATA","ARCHIVE","REFERENCE").contains(role))throw new IllegalArgumentException("文件用途无效");
     String trajectoryKind=str(b,"trajectoryKind","");
     if(trajectoryKind.isBlank()&&Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT").contains(role)){
       if("PLAN".equals(n.get("node_type")))trajectoryKind="DESIGN";

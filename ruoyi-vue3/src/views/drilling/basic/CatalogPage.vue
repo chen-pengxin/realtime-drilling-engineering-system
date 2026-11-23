@@ -183,7 +183,7 @@ const parentBoreRows=computed(()=>{
   })
 })
 const nodeTypeLabels=catalogTypeLabels
-const documentRoles={TRAJECTORY_DATA:'轨迹数据',TRAJECTORY_REPORT:'轨迹报告',WELL_SUMMARY:'井级汇总',ENGINEERING_REPORT:'工程报告',PRODUCTION_DATA:'生产数据',ARCHIVE:'压缩归档',REFERENCE:'参考资料'}
+const documentRoles={ENGINEERING_REPORT:'工程设计',TRAJECTORY_DATA:'测斜数据',PRODUCTION_DATA:'钻井报表',WELL_SUMMARY:'完井数据',CEMENTING_DATA:'固井数据'}
 // 工程树只表达真实工程层级：区块→井场→井→井眼。
 // 设计方案、实测测斜和文件属于井眼的数据页，不作为树节点重复展示。
 const childTypes=computed(()=>({BLOCK:['FIELD'],FIELD:['WELL'],WELL:['WELLBORE'],WELLBORE:[],PLAN:[],SURVEY:[],INBOX:[]}[selectedNode.value?.node_type]||[]))

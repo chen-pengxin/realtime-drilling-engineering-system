@@ -2,11 +2,8 @@
   <ResizableDialog v-model="open" :title="versionTarget ? '导入文件版次' : '导入来源文件'" width="min(1120px, calc(100vw - 32px))" append-to-body :close-on-click-modal="false" :before-close="beforeClose">
     <el-descriptions v-if="versionTarget" :column="1" border class="version-summary"><el-descriptions-item label="资料名称">{{ fileDisplayName(versionTarget) }}</el-descriptions-item><el-descriptions-item label="最新文件版次">第 {{ versionTarget.latest_edition_no }} 版</el-descriptions-item><el-descriptions-item label="更新范围" :span="2">保存新原件并保留历史文件；轨迹资料解析确认后生成新版本并更新当前指针。</el-descriptions-item></el-descriptions>
     <el-form label-width="100px" :disabled="uploading" @submit.prevent>
-      <el-form-item label="关联对象" required>
-        <el-tree-select v-model="defaultNodeId" :data="targetTree" node-key="node_id" :props="treeProps" check-strictly filterable :render-after-expand="false" :disabled="!!versionTarget" placeholder="选择所属井场、井、井眼或资料目录" class="target-select" />
-        <el-button v-if="!versionTarget" :disabled="!defaultNodeId || !rows.length" @click="applyTarget">应用到全部文件</el-button>
-      </el-form-item>
-      <el-form-item label="工程层级"><span class="engineering-path">{{ nodePath(defaultNodeId) || '请选择关联对象' }}</span></el-form-item>
+      <el-form-item label="固定关联层级" required><span class="engineering-path">{{ fixedScopePath || '未选择工程层级' }}</span></el-form-item>
+      <el-form-item label="解析范围"><span class="scope-description">解析固定层级及其下级数据；固定层级和上级层级不能修改，下级识别结果可在下方调整。</span></el-form-item>
     </el-form>
     <div class="file-toolbar">
   <input ref="fileInput" type="file" :multiple="!versionTarget" hidden @change="selectFiles" />
@@ -16,20 +13,14 @@
       <span>{{ versionTarget ? '选择一份替换文件，保存后请核对解析结果。' : '本批文件逐项显示归属，可分别修改；原件入库后仍需核对解析结果。' }}</span>
     </div>
     <el-table :data="rows" border max-height="430" row-key="id">
-      <el-table-column label="原始文件名" min-width="190"><template #default="s"><div>{{ s.row.file.name }}</div><small>{{ sizeText(s.row.file.size) }}</small></template></el-table-column>
+      <el-table-column label="文件名称" min-width="190"><template #default="s"><div>{{ s.row.file.name }}</div><small>{{ sizeText(s.row.file.size) }}</small></template></el-table-column>
       <el-table-column label="文件夹路径" min-width="220" show-overflow-tooltip><template #default="s">{{ s.row.relativePath || '—' }}</template></el-table-column>
-      <el-table-column label="解析出的工程层级" min-width="300" show-overflow-tooltip><template #default="s"><span v-if="s.row.source?.parsed_engineering">{{ parsedPath(s.row.source.parsed_engineering, s.row.source.parsed_metadata) }}</span><span v-else>上传后自动解析</span></template></el-table-column>
-      <el-table-column label="系统名称" min-width="190"><template #default="s"><span>{{ s.row.displayName }}</span></template></el-table-column>
-      <el-table-column label="关联层级" min-width="300"><template #default="s">
-        <el-tree-select v-model="s.row.nodeId" :data="targetTree" node-key="node_id" :props="treeProps" check-strictly filterable :render-after-expand="false" :disabled="uploading || s.row.status==='SUCCESS' || !!versionTarget" @change="changeTarget(s.row)" class="full" />
-        <div class="row-path">{{ nodePath(s.row.nodeId) }}</div>
-      </template></el-table-column>
+      <el-table-column label="工程层级" min-width="300" show-overflow-tooltip><template #default="s"><div class="row-path">{{ fixedScopePath }}</div><div class="parsed-path">解析：{{ parsedPath(s.row.source?.parsed_engineering, s.row.source?.parsed_metadata) }}</div></template></el-table-column>
       <el-table-column label="文件用途" width="150"><template #default="s"><el-select v-model="s.row.role" :disabled="uploading || s.row.status==='SUCCESS' || !!versionTarget" @change="refreshDisplayName(s.row)"><el-option v-for="(label,key) in documentRoles" :key="key" :label="label" :value="key" /></el-select></template></el-table-column>
-      <el-table-column label="轨迹类别" width="140"><template #default="s">
-        <el-select v-if="['TRAJECTORY_DATA','TRAJECTORY_REPORT'].includes(s.row.role)" v-model="s.row.kind" :disabled="uploading || s.row.status==='SUCCESS' || !!versionTarget?.trajectory_kind || ['PLAN','SURVEY'].includes(nodeFor(s.row.nodeId)?.node_type)" clearable placeholder="选择用途"><el-option label="设计方案" value="DESIGN" /><el-option label="实钻测斜" value="ACTUAL" /></el-select><span v-else>—</span>
-      </template></el-table-column>
-      <el-table-column label="导入状态" min-width="150"><template #default="s"><el-tag v-if="s.row.status==='SUCCESS'" type="success">{{ versionTarget ? (s.row.source?.file_unchanged ? '文件内容未变化' : `已保存第 ${s.row.source?.edition_no} 版`) : '已保存' }}</el-tag><el-tag v-else-if="s.row.status==='CONFIRMED'" type="success">已解析并确认</el-tag><el-tag v-else-if="s.row.status==='PARSED'" type="warning">已解析，待确认</el-tag><span v-else-if="s.row.status==='UPLOADING'">正在解析入库</span><span v-else-if="s.row.error" class="error-text">{{ s.row.error }}</span><span v-else>待解析</span></template></el-table-column>
-      <el-table-column label="操作" width="70"><template #default="s"><el-button v-if="s.row.status!=='SUCCESS'" link type="danger" :disabled="uploading" @click="removeRow(s.row)">移除</el-button></template></el-table-column>
+      <el-table-column label="上传状态" width="110"><template #default="s"><el-tag :type="uploadTagType(s.row.uploadStatus)">{{ uploadStatusLabel(s.row.uploadStatus) }}</el-tag></template></el-table-column>
+      <el-table-column label="解析状态" width="120"><template #default="s"><el-tag :type="parseTagType(s.row.parseStatus)">{{ parseStatusLabel(s.row.parseStatus) }}</el-tag></template></el-table-column>
+      <el-table-column label="解析内容" min-width="260" show-overflow-tooltip><template #default="s"><span>{{ parsedContent(s.row) }}</span></template></el-table-column>
+      <el-table-column label="操作" width="80"><template #default="s"><el-button v-if="s.row.status!=='SUCCESS'" link type="danger" :disabled="uploading" @click="removeRow(s.row)">移除</el-button></template></el-table-column>
     </el-table>
     <section v-if="reviewRows.length" class="inline-review">
       <div class="inline-review-title">批量解析结果确认</div>
@@ -46,13 +37,13 @@
         </el-form>
       </div>
       <div class="inline-review-actions">
-        <el-checkbox v-model="associationConfirmed">是否确认全部文件的关联层级正确</el-checkbox>
-        <el-button type="primary" :loading="reviewSaving" :disabled="!associationConfirmed" @click="confirmAllInlineReviews">确认全部解析结果</el-button>
+        <el-checkbox v-model="associationConfirmed">确认关联层级正确</el-checkbox>
+        <el-checkbox v-model="parseConfirmed">确认数据解析正确</el-checkbox>
       </div>
     </section>
     <div v-if="error" class="error-text import-error">{{ error }}</div>
     <el-progress v-if="uploading" :percentage="progress" class="import-progress" />
-    <template #footer><el-button :disabled="uploading || reviewSaving || reviewRows.length" @click="close">{{ completed.length ? '完成' : '取消' }}</el-button><el-button v-if="versionTarget" type="primary" :loading="uploading" :disabled="!pending.length" @click="submit">保存文件版次</el-button></template>
+    <template #footer><el-button :disabled="uploading || reviewSaving" @click="close">{{ completed.length ? '完成' : '取消' }}</el-button><el-button v-if="reviewRows.length" type="primary" :loading="reviewSaving" :disabled="!associationConfirmed || !parseConfirmed" @click="confirmAllInlineReviews">确认并保存</el-button><el-button v-if="versionTarget" type="primary" :loading="uploading" :disabled="!pending.length" @click="submit">保存文件版次</el-button></template>
   </ResizableDialog>
 </template>
 
@@ -67,7 +58,7 @@ import { catalogFileTargetAllowed, catalogUploadError } from '@/utils/engineerin
 
 const props = defineProps({ nodes: { type: Array, default: () => [] }, documentRoles: Object, fieldId: Number })
 const emit = defineEmits(['uploaded'])
-const open = ref(false), uploading = ref(false), defaultNodeId = ref(null), rows = ref([]), fileInput = ref(), folderInput = ref(), error = ref(''), activeFieldId = ref(null), activeBlockId = ref(null), activeScopeType = ref(''), activeNodeId = ref(null), reviewSaving = ref(false), associationConfirmed = ref(false)
+const open = ref(false), uploading = ref(false), defaultNodeId = ref(null), rows = ref([]), fileInput = ref(), folderInput = ref(), error = ref(''), activeFieldId = ref(null), activeBlockId = ref(null), activeScopeType = ref(''), activeNodeId = ref(null), reviewSaving = ref(false), associationConfirmed = ref(false), parseConfirmed = ref(false)
 const versionTarget = ref(null)
 const treeProps = { label: 'label', children: 'children', disabled: 'disabled' }
 const nodeMap = computed(() => new Map(props.nodes.map(n => [Number(n.node_id), n])))
@@ -91,7 +82,20 @@ const targetTree = computed(() => {
 })
 const nodeFor = id => nodeMap.value.get(Number(id))
 const nodePath = id => nodeFor(id)?.engineering_path || ''
+const fixedScopePath = computed(() => nodePath(activeNodeId.value) || nodePath(defaultNodeId.value))
 const parsedPath = (engineering, metadata={}) => { const e=engineering||{}; return [e.block||e.block_name, e.field||e.field_name||e.site, e.well||e.well_name, e.wellbore||e.wellbore_name].filter(Boolean).join(' / ') || metadata?.import_scope_path || '未识别，待确认' }
+const uploadStatusLabel = value => ({PENDING:'待上传',UPLOADING:'上传中',SUCCESS:'已上传',FAILED:'上传失败'}[value]||'待上传')
+const uploadTagType = value => ({SUCCESS:'success',FAILED:'danger',UPLOADING:'warning'}[value]||'info')
+const parseStatusLabel = value => ({PENDING:'待解析',PARSING:'解析中',PARSED:'待确认',CONFIRMED:'已确认',FAILED:'解析失败'}[value]||'待解析')
+const parseTagType = value => ({CONFIRMED:'success',PARSED:'warning',FAILED:'danger',PARSING:'warning'}[value]||'info')
+function parsedContent(row) {
+  const metadata=row.source?.parsed_metadata||row.source?.parsedMetadata||{}
+  const engineering=row.source?.parsed_engineering||metadata.engineering||{}
+  const tables=metadata.tables||metadata.trajectories||metadata.extractions||[]
+  const count=Array.isArray(tables)?tables.length:0
+  const fields=Object.entries(engineering).filter(([,v])=>v!==null&&v!==undefined&&String(v).trim()!=='').slice(0,4).map(([k,v])=>`${k}：${Array.isArray(v)?v.join('、'):v}`).join('；')
+  return [metadata.format&&`格式 ${metadata.format}`,count&&`识别 ${count} 组数据`,fields].filter(Boolean).join('；')|| (row.status==='FAILED'?row.error:'等待文件解析')
+}
 function generatedName(node, role, kind, edition=1) {
   const path=String(node?.engineering_path||'').split(' / ').filter(Boolean)
   const well=path.at(-2) || node?.well_name || '井'
@@ -116,7 +120,7 @@ function show(node) {
   activeScopeType.value = node?.node_type || ''
   activeNodeId.value = node?.node_id || null
   defaultNodeId.value = catalogFileTargetAllowed(node) ? Number(node.node_id) : null
-  rows.value = []; error.value = ''; associationConfirmed.value = false; open.value = true
+  rows.value = []; error.value = ''; associationConfirmed.value = false; parseConfirmed.value = false; open.value = true
 }
 async function showVersion(row) {
   try {
@@ -128,8 +132,7 @@ async function showVersion(row) {
 }
 function refreshDisplayName(row) { if (!versionTarget.value) row.displayName = generatedName(nodeFor(row.nodeId), row.role, row.kind, 1) }
 function changeTarget(row) { const type = nodeFor(row.nodeId)?.node_type; row.kind = type === 'PLAN' ? 'DESIGN' : type === 'SURVEY' ? 'ACTUAL' : ''; row.error = ''; refreshDisplayName(row) }
-function applyTarget() { pending.value.forEach(row => { row.nodeId = defaultNodeId.value; changeTarget(row) }) }
-function inferRole(file) { const ext = file.name.split('.').pop().toLowerCase(); return ['csv','xls','xlsx','txt','tsv','dat','asc','mwd','xml','witsml'].includes(ext) ? 'TRAJECTORY_DATA' : ['pdf','doc','docx'].includes(ext) ? 'ENGINEERING_REPORT' : ['zip','rar','7z'].includes(ext) ? 'ARCHIVE' : 'REFERENCE' }
+function inferRole(file) { const name=file.name.toLowerCase(); if(/测斜|井斜|survey|trajectory|witsml/.test(name))return 'TRAJECTORY_DATA'; if(/固井|cement/.test(name))return 'CEMENTING_DATA'; if(/完井|完井卡片|completion|wellsummary/.test(name))return 'WELL_SUMMARY'; if(/班报|日报|钻井报表|drilling[ _-]*report|daily[ _-]*report/.test(name))return 'PRODUCTION_DATA'; return 'ENGINEERING_REPORT' }
 function addFiles(inputFiles) {
   const files = [...inputFiles].filter(file => file && file.size >= 0 && !file.name.startsWith('.'))
   if(versionTarget.value){if(files.length!==1)return ElMessage.warning('更新文件时请选择一个文件');rows.value=[]}
@@ -138,7 +141,7 @@ function addFiles(inputFiles) {
   for (const file of files) {
     const relativePath=file.webkitRelativePath||file.name
     if (rows.value.some(r => r.file.name === file.name && r.file.size === file.size && r.file.lastModified === file.lastModified && r.relativePath === relativePath)) continue
-    const role=versionTarget.value?.document_role || inferRole(file); const kind=versionTarget.value?.trajectory_kind || ''; const row = { id: ++serial, file, relativePath, displayName: versionTarget.value?.display_name || generatedName(nodeFor(defaultNodeId.value),role,kind,versionTarget.value?.latest_edition_no?Number(versionTarget.value.latest_edition_no)+1:1), nodeId: defaultNodeId.value, role, kind, status: 'PENDING', error: '' }; changeTarget(row);if(versionTarget.value?.trajectory_kind)row.kind=versionTarget.value.trajectory_kind; rows.value.push(row); added.push(rows.value[rows.value.length - 1])
+    const role=versionTarget.value?.document_role || inferRole(file); const kind=versionTarget.value?.trajectory_kind || ''; const row = { id: ++serial, file, relativePath, displayName: versionTarget.value?.display_name || generatedName(nodeFor(defaultNodeId.value),role,kind,versionTarget.value?.latest_edition_no?Number(versionTarget.value.latest_edition_no)+1:1), nodeId: defaultNodeId.value, role, kind, status: 'PENDING', uploadStatus: 'PENDING', parseStatus: 'PENDING', error: '' }; changeTarget(row);if(versionTarget.value?.trajectory_kind)row.kind=versionTarget.value.trajectory_kind; rows.value.push(row); added.push(rows.value[rows.value.length - 1])
   }
   if (!versionTarget.value && added.length) autoParseRows(added)
 }
@@ -150,8 +153,8 @@ async function autoParseRows(items) {
   const queue=[...items]
   const parseOne=async row=>{
     if (row.status!=='PENDING') return
-    const target=parseInvalid(row); if(target){row.error=target;row.status='FAILED';return}
-    row.status='UPLOADING'; row.error=''
+    const target=parseInvalid(row); if(target){row.error=target;row.status='FAILED';row.uploadStatus='FAILED';row.parseStatus='FAILED';return}
+    row.status='UPLOADING'; row.uploadStatus='UPLOADING'; row.parseStatus='PARSING'; row.error=''
     try {
       const node=nodeFor(row.nodeId), storageFieldId=node?.field_id||activeFieldId.value
       if(!storageFieldId) throw Error('当前工程范围没有可用的文件存储井场，请先建立井场')
@@ -162,9 +165,9 @@ async function autoParseRows(items) {
       const parsedRole=parsedEngineering.document_role||row.source?.parsed_metadata?.document_role||''
       if(parsedRole && Object.prototype.hasOwnProperty.call(props.documentRoles || {},parsedRole)) row.role=parsedRole
       refreshDisplayName(row)
-      row.status='PARSED'
+      row.status='PARSED'; row.uploadStatus='SUCCESS'; row.parseStatus='PARSED'
       await loadReview(row)
-    } catch(e) { row.status='FAILED';row.error=e.response?.data?.msg||e.message||'解析失败' }
+    } catch(e) { row.status='FAILED';row.uploadStatus='FAILED';row.parseStatus='FAILED';row.error=e.response?.data?.msg||e.message||'解析失败' }
   }
   try {
     // Office/PDF parsing is CPU and I/O heavy. Keep a small bounded worker
@@ -186,24 +189,25 @@ async function loadReview(row) {
     const p=review?.status==='CONFIRMED'?review.confirmed:review?.proposed||{},e=p.engineering||p
     const linked=review?.associations?.length===1?review.associations[0]:{}
     row.reviewData=review
-    row.reviewLocks=reviewLocksFor(review?.metadata?.import_scope_type||row.source?.import_scope_type)
+    row.reviewLocks=reviewLocksFor(activeScopeType.value)
     row.review={block:p.block||e.block||e.block_name||linked.block_name||'',field:p.field||e.field||e.field_name||e.site||linked.field_name||'',well:p.well||e.well||linked.well_code||linked.well_name||'',wellbore:p.wellbore||e.wellbore||linked.wellbore_code||linked.wellbore_name||'',neighborText:(p.neighbor_candidates||e.neighbor_candidates||[]).join(',')}
   } catch(e) { row.error=e.response?.data?.msg||e.message||'解析结果读取失败';row.status='FAILED' }
 }
 async function confirmAllInlineReviews() {
-  if(!associationConfirmed.value||!reviewRows.value.length)return
+  if(!associationConfirmed.value||!parseConfirmed.value||!reviewRows.value.length)return
   reviewSaving.value=true;error.value=''
   try {
     for(const row of reviewRows.value){
       const f=row.review,neighbors=String(f.neighborText||'').split(/[,，\s]+/).map(x=>x.trim()).filter(Boolean)
       if(['TRAJECTORY_DATA','TRAJECTORY_REPORT'].includes(row.role) && !['DESIGN','ACTUAL'].includes(row.kind)) throw Error(`${row.file.name}：请选择设计方案或实钻测斜`)
-      const confirmed={association_confirmed:true,document_role:row.role,trajectory_kind:row.kind||'',document_scope:row.reviewData?.confirmed?.document_scope||row.reviewData?.proposed?.document_scope||'WELL',block:f.block.trim(),field:f.field.trim(),well:f.well.trim(),wellbore:f.wellbore.trim(),site:f.field.trim(),engineering:{block:f.block.trim(),field:f.field.trim(),well:f.well.trim(),wellbore:f.wellbore.trim(),site:f.field.trim(),trajectory_kind:row.kind||'',document_role:row.role,neighbor_candidates:neighbors},neighbor_candidates:neighbors,reference:row.reviewData?.proposed?.reference||{}}
+      const confirmed={association_confirmed:true,data_parse_confirmed:true,document_role:row.role,trajectory_kind:row.kind||'',document_scope:row.reviewData?.confirmed?.document_scope||row.reviewData?.proposed?.document_scope||'WELL',block:f.block.trim(),field:f.field.trim(),well:f.well.trim(),wellbore:f.wellbore.trim(),site:f.field.trim(),engineering:{block:f.block.trim(),field:f.field.trim(),well:f.well.trim(),wellbore:f.wellbore.trim(),site:f.field.trim(),trajectory_kind:row.kind||'',document_role:row.role,neighbor_candidates:neighbors},neighbor_candidates:neighbors,reference:row.reviewData?.proposed?.reference||{}}
       const field=Number(row.source?.source_field_id||row.source?.field_id||activeFieldId.value)
       row.source=await confirmSourceReview(field,row.source.source_id,{status:'CONFIRMED',confirmed,note:'上传框内批量确认解析层级'})
       row.status='CONFIRMED'
     }
-    associationConfirmed.value=false
-    ElMessage.success(`已确认 ${completed.value.length} 个文件的工程关联`)
+    associationConfirmed.value=false;parseConfirmed.value=false
+    ElMessage.success(`已确认 ${completed.value.length} 个文件的工程关联和解析结果`)
+    close()
   } catch(e) { error.value=e.response?.data?.msg||e.message||'确认失败' }
   finally { reviewSaving.value=false }
 }
@@ -229,14 +233,14 @@ async function submit() {
   uploading.value = true
   try {
     for (const row of pending.value) {
-      row.status = 'UPLOADING'; row.error = ''
+      row.status = 'UPLOADING'; row.uploadStatus='UPLOADING'; row.parseStatus='PARSING'; row.error = ''
       const node = nodeFor(row.nodeId)
       try {
         const storageFieldId = node?.field_id || activeFieldId.value
         if (!storageFieldId) throw Error('当前工程范围没有可用的文件存储井场，请先建立井场')
         row.source = await uploadSurveySource(storageFieldId, row.file, { nodeId: row.nodeId, sourcePath: row.relativePath || row.file.name, documentRole: row.role, trajectoryKind: ['TRAJECTORY_DATA','TRAJECTORY_REPORT'].includes(row.role) ? row.kind : '', ...(versionTarget.value ? {documentId:versionTarget.value.document_id,expectedEditionNo:versionTarget.value.latest_edition_no} : {}) })
-        row.status = 'SUCCESS'
-      } catch (e) { row.status = 'FAILED'; row.error = e.response?.data?.msg || e.message || '导入失败' }
+        row.status = 'SUCCESS'; row.uploadStatus='SUCCESS'; row.parseStatus='CONFIRMED'
+      } catch (e) { row.status = 'FAILED'; row.uploadStatus='FAILED'; row.parseStatus='FAILED'; row.error = e.response?.data?.msg || e.message || '导入失败' }
     }
     if (completed.value.length === rows.value.length) {
       ElMessage.success(versionTarget.value ? completed.value[0].source.file_unchanged ? '文件内容已存在，未新增版次' : `已保存第 ${completed.value[0].source.edition_no} 版文件` : `已解析入库 ${completed.value.length} 个文件`)
@@ -255,8 +259,8 @@ defineExpose({ show, showVersion })
 </script>
 
 <style scoped>
-.target-select{width:390px;max-width:100%;margin-right:12px}.engineering-path{line-height:1.7}.file-toolbar{display:flex;align-items:center;gap:12px;margin:4px 0 16px}.file-toolbar span,small{font-size:12px;color:var(--el-text-color-secondary)}.row-path{font-size:12px;line-height:1.6;white-space:normal;margin-top:6px;color:var(--el-text-color-regular)}.full{width:100%}.error-text{color:var(--el-color-danger);line-height:1.6}.import-error,.import-progress{margin-top:14px}
+.engineering-path{line-height:1.7;font-weight:600}.scope-description{color:var(--el-text-color-secondary);line-height:1.7}.file-toolbar{display:flex;align-items:center;gap:12px;margin:4px 0 16px}.file-toolbar span,small{font-size:12px;color:var(--el-text-color-secondary)}.row-path{font-size:12px;line-height:1.6;white-space:normal;margin-top:0;color:var(--el-text-color-primary)}.parsed-path{font-size:12px;line-height:1.6;color:var(--el-text-color-secondary);margin-top:4px}.full{width:100%}.error-text{color:var(--el-color-danger);line-height:1.6}.import-error,.import-progress{margin-top:14px}
 .version-summary{margin-bottom:18px}.version-summary :deep(.el-descriptions__label){width:110px;white-space:nowrap}.version-summary :deep(.el-descriptions__content){overflow-wrap:anywhere}
-.inline-review{margin-top:16px;padding:14px;border:1px solid var(--el-border-color);border-radius:4px;background:var(--el-fill-color-lighter)}.inline-review-title{font-weight:600;color:var(--el-text-color-primary);margin-bottom:10px}.review-scope-tip{margin-bottom:12px}.file-review-row{padding:12px 0;border-top:1px solid var(--el-border-color-lighter)}.file-review-row:first-of-type{border-top:0}.file-review-name{font-weight:600;color:var(--el-text-color-primary);margin-bottom:8px;overflow-wrap:anywhere}.inline-review-actions{display:flex;align-items:center;justify-content:flex-end;gap:18px;margin-top:12px}.inline-review-actions :deep(.el-checkbox){margin-right:auto}
+.inline-review{margin-top:16px;padding:14px;border:1px solid var(--el-border-color);border-radius:4px;background:var(--el-fill-color-lighter)}.inline-review-title{font-weight:600;color:var(--el-text-color-primary);margin-bottom:10px}.review-scope-tip{margin-bottom:12px}.file-review-row{padding:12px 0;border-top:1px solid var(--el-border-color-lighter)}.file-review-row:first-of-type{border-top:0}.file-review-name{font-weight:600;color:var(--el-text-color-primary);margin-bottom:8px;overflow-wrap:anywhere}.inline-review-actions{display:flex;align-items:center;justify-content:flex-end;gap:18px;margin-top:12px;flex-wrap:wrap}.inline-review-actions :deep(.el-checkbox){margin-right:auto}
 @media(max-width:600px){.file-toolbar{flex-wrap:wrap}.file-toolbar span{flex:1 1 220px}:deep(.el-form-item__content){flex-wrap:wrap;gap:8px}.target-select{margin-right:0;min-width:0}}
 </style>

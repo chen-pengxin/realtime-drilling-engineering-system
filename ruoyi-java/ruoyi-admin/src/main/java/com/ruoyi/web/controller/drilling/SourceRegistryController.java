@@ -655,7 +655,7 @@ public class SourceRegistryController {
   private String engineeringSystemName(Map<String,Object> target,String role,String kind,int version){
     Object well=target.get("well_id"); if(well==null)return null;
     String wellName=db.queryForObject("SELECT well_name FROM drilling_well WHERE well_id=?",String.class,well);
-    String type="DESIGN".equals(kind)?"设计方案":"ACTUAL".equals(kind)?"实测测斜":switch(role){case "ENGINEERING_REPORT"->"工程报告";case "WELL_SUMMARY"->"井总结";default->"工程资料";};
+    String type="DESIGN".equals(kind)?"设计方案":"ACTUAL".equals(kind)?"实测测斜":switch(role){case "ENGINEERING_REPORT"->"工程设计";case "TRAJECTORY_DATA"->"测斜数据";case "PRODUCTION_DATA"->"钻井报表";case "WELL_SUMMARY"->"完井数据";case "CEMENTING_DATA"->"固井数据";default->"工程资料";};
     return (wellName==null||wellName.isBlank()?"井":wellName)+"_"+type+"_"+version;
   }
 
@@ -1098,9 +1098,11 @@ public class SourceRegistryController {
     if ("CONFIRMED".equals(status)) {
       if (!Boolean.TRUE.equals(confirmed.get("association_confirmed")))
         throw new IllegalArgumentException("请勾选“是否确认关联层级正确”后再确认");
+      if (!Boolean.TRUE.equals(confirmed.get("data_parse_confirmed")))
+        throw new IllegalArgumentException("请勾选“是否确认数据解析正确”后再确认");
       String reviewedKind=Objects.toString(confirmed.get("trajectory_kind"),"").trim().toUpperCase(Locale.ROOT);
       String reviewedRole=Objects.toString(confirmed.get("document_role"),"").trim().toUpperCase(Locale.ROOT);
-      if (!Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT","WELL_SUMMARY","ENGINEERING_REPORT","PRODUCTION_DATA","ARCHIVE","REFERENCE").contains(reviewedRole))
+      if (!Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT","WELL_SUMMARY","ENGINEERING_REPORT","PRODUCTION_DATA","CEMENTING_DATA","ARCHIVE","REFERENCE").contains(reviewedRole))
         reviewedRole="REFERENCE";
       // The parser's initial role is only a proposal.  Persist the edited
       // role before attaching the source; otherwise a CSV initially classified
@@ -1246,7 +1248,7 @@ public class SourceRegistryController {
     Map<String,Object> metadata = metadataRows.isEmpty() ? Map.of() : obj(metadataRows.get(0).get("metadata_json"));
     String role = Objects.toString(metadata.get("document_role"), Objects.toString(confirmed.get("document_role"), "REFERENCE"));
     String kind = Objects.toString(metadata.get("trajectory_kind"), Objects.toString(confirmed.get("trajectory_kind"), "")).toUpperCase(Locale.ROOT);
-    if (!Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT","WELL_SUMMARY","ENGINEERING_REPORT","PRODUCTION_DATA","ARCHIVE","REFERENCE").contains(role)) role = "REFERENCE";
+    if (!Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT","WELL_SUMMARY","ENGINEERING_REPORT","PRODUCTION_DATA","CEMENTING_DATA","ARCHIVE","REFERENCE").contains(role)) role = "REFERENCE";
     Long attachNode = resolvedNode;
     if (Set.of("DESIGN","ACTUAL").contains(kind)) {
       String nodeType = "DESIGN".equals(kind) ? "PLAN" : "SURVEY";
