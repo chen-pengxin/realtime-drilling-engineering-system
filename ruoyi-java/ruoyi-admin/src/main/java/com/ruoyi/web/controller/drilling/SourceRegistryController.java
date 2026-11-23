@@ -1280,7 +1280,7 @@ public class SourceRegistryController {
       var blocks = db.queryForList("SELECT block_id,block_code,block_name FROM drilling_block WHERE status='0' AND (block_code=? OR block_name=?) ORDER BY block_id LIMIT 1", blockCode, blockName);
       if (blocks.isEmpty()) {
         if (blockCode.isBlank()) blockCode = "IMPORT_BLOCK_" + NativeEngineSupport.hash(blockName).substring(0, 8);
-        db.update("INSERT INTO drilling_block(block_code,block_name,basin,province,authorized_user,coordinate_system,wellhead_n,wellhead_e,magnetic_declination,meridian_convergence,construction_status,enabled,create_by) VALUES(?,?,?,? ,?,?,0,0,0,0,'UNPLANNED','1',?)", blockCode, blockName, "未填写", "未填写", "未填写", "LOCAL_ENU", ShiroUtils.getLoginName());
+        db.update("INSERT INTO drilling_block(block_code,block_name,basin,province,authorized_user,coordinate_system,wellhead_n,wellhead_e,magnetic_declination,meridian_convergence,construction_status,enabled,create_by) VALUES(?,?,?,? ,?,?,NULL,NULL,NULL,NULL,'UNPLANNED','1',?)", blockCode, blockName, "未填写", "未填写", "未填写", null, ShiroUtils.getLoginName());
         blockId = db.queryForObject("SELECT block_id FROM drilling_block WHERE block_code=?", Long.class, blockCode);
       } else blockId = id(blocks.get(0).get("block_id"));
     }
@@ -1296,7 +1296,7 @@ public class SourceRegistryController {
       var fields = db.queryForList("SELECT field_id,field_name,field_code FROM drilling_field WHERE block_id=? AND status='0' AND (field_code=? OR field_name=?) ORDER BY field_id LIMIT 1", blockId, fieldCode, fieldName);
       if (fields.isEmpty()) {
         if (fieldCode.isBlank()) fieldCode = "IMPORT_FIELD_" + NativeEngineSupport.hash(fieldName).substring(0, 8);
-        db.update("INSERT INTO drilling_field(block_id,field_code,field_name,province,authorized_user,coordinate_system,wellhead_n,wellhead_e,magnetic_declination,meridian_convergence,construction_status,enabled,create_by) VALUES(?,?,?,? ,?,?,0,0,0,0,'UNPLANNED','1',?)", blockId, fieldCode, fieldName, "未填写", "未填写", "LOCAL_ENU", ShiroUtils.getLoginName());
+        db.update("INSERT INTO drilling_field(block_id,field_code,field_name,province,authorized_user,coordinate_system,wellhead_n,wellhead_e,magnetic_declination,meridian_convergence,construction_status,enabled,create_by) VALUES(?,?,?,? ,?,?,NULL,NULL,NULL,NULL,'UNPLANNED','1',?)", blockId, fieldCode, fieldName, "未填写", "未填写", null, ShiroUtils.getLoginName());
         resolvedFieldId = db.queryForObject("SELECT field_id FROM drilling_field WHERE field_code=?", Long.class, fieldCode);
         DrillingDataScope.current().initializeField(resolvedFieldId);
       } else resolvedFieldId = id(fields.get(0).get("field_id"));

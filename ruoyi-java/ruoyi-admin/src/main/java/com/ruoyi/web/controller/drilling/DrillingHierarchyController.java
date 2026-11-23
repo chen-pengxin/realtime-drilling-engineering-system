@@ -35,7 +35,7 @@ public class DrillingHierarchyController
         String code = required(body, "blockCode");
         String name = required(body, "blockName");
         jdbc.update("INSERT INTO drilling_block(block_code, block_name, basin, location, operator_name, structural_position, remark, source_reference, description, province, authorized_user, coordinate_system, wellhead_n, wellhead_e, magnetic_declination, meridian_convergence, construction_status, enabled, create_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                code, name, text(body, "basin"), text(body, "location"), text(body, "operatorName"), text(body, "structuralPosition"), text(body, "remark"), text(body, "sourceReference"), text(body, "description"), required(body, "province"), required(body, "authorizedUser"), required(body, "coordinateSystem"), requiredNumber(body, "wellheadNorth"), requiredNumber(body, "wellheadEast"), number(body, "magneticDeclination"), number(body, "meridianConvergence"), text(body, "constructionStatus", "UNPLANNED"), text(body, "enabled", "1"), ShiroUtils.getLoginName());
+                code, name, text(body, "basin"), text(body, "location"), text(body, "operatorName"), text(body, "structuralPosition"), null, null, text(body, "description"), required(body, "province"), required(body, "authorizedUser"), null, null, null, null, null, text(body, "constructionStatus", "UNPLANNED"), text(body, "enabled", "1"), ShiroUtils.getLoginName());
         return jdbc.queryForMap("SELECT * FROM drilling_block WHERE block_code=?", code);
     }
 
@@ -84,7 +84,7 @@ public class DrillingHierarchyController
         requireActiveBlock(blockId);
         String code = required(body, "fieldCode");
         jdbc.update("INSERT INTO drilling_field(block_id, field_code, field_name, operator_name, location, structural_position, remark, source_reference, description, province, authorized_user, coordinate_system, wellhead_n, wellhead_e, magnetic_declination, meridian_convergence, construction_status, enabled, create_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                blockId, code, required(body, "fieldName"), text(body, "operatorName"), text(body, "location"), text(body, "structuralPosition"), text(body, "remark"), text(body, "sourceReference"), text(body, "description"), required(body, "province"), required(body, "authorizedUser"), required(body, "coordinateSystem"), requiredNumber(body, "wellheadNorth"), requiredNumber(body, "wellheadEast"), number(body, "magneticDeclination"), number(body, "meridianConvergence"), text(body, "constructionStatus", "UNPLANNED"), text(body, "enabled", "1"), ShiroUtils.getLoginName());
+                blockId, code, required(body, "fieldName"), text(body, "operatorName"), text(body, "location"), text(body, "structuralPosition"), null, null, text(body, "description"), required(body, "province"), required(body, "authorizedUser"), null, null, null, null, null, text(body, "constructionStatus", "UNPLANNED"), text(body, "enabled", "1"), ShiroUtils.getLoginName());
         Long fieldId=jdbc.queryForObject("SELECT field_id FROM drilling_field WHERE field_code=?",Long.class,code);
         com.ruoyi.framework.security.DrillingDataScope.current().initializeField(fieldId);
         return jdbc.queryForMap("SELECT * FROM drilling_field WHERE field_id=?", fieldId);
@@ -167,11 +167,6 @@ public class DrillingHierarchyController
     private static String text(Map<String,Object> body, String key) { return optional(body, key); }
     private static String optional(Map<String,Object> body, String key) { Object value = body.get(key); return value == null ? null : String.valueOf(value).trim(); }
     private static Object number(Map<String,Object> body, String key) { return number(body, key, null); }
-    private static Object requiredNumber(Map<String,Object> body, String key) {
-        Object value=body.get(key);
-        if(value==null || String.valueOf(value).isBlank()) throw new IllegalArgumentException(key + " is required");
-        return number(body,key);
-    }
     private static Object number(Map<String,Object> body, String key, Object fallback) {
         Object value=body.get(key);
         if(value==null || String.valueOf(value).isBlank()) return fallback;
