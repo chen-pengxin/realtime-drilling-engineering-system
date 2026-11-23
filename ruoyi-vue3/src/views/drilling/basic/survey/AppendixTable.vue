@@ -1,6 +1,6 @@
 <template>
   <section class="appendix-table">
-    <h3>{{ title }}</h3><p v-if="calculation" class="calculation">计算方法：最小曲率法</p>
+    <h3 v-if="showTitle && title">{{ title }}</h3><p v-if="calculation" class="calculation">计算方法：最小曲率法</p>
     <el-table :data="pageRows" border :max-height="height" :empty-text="'暂无数据'">
       <el-table-column v-if="showIndex" type="index" label="序号" width="64" :index="i=>(page-1)*pageSize+i+1" />
       <template v-for="column in columns" :key="column.key||column.label">
@@ -17,7 +17,7 @@
 </template>
 <script setup>
 import {computed,ref,watch} from 'vue'
-const props=defineProps({rows:{type:Array,default:()=>[]},columns:Array,title:String,notes:{type:Array,default:()=>[]},calculation:Boolean,showIndex:{type:Boolean,default:true},actions:Boolean,editable:{type:Function,default:()=>true},height:{type:Number,default:490}})
+const props=defineProps({rows:{type:Array,default:()=>[]},columns:Array,title:String,showTitle:{type:Boolean,default:true},notes:{type:Array,default:()=>[]},calculation:Boolean,showIndex:{type:Boolean,default:true},actions:Boolean,editable:{type:Function,default:()=>true},height:{type:Number,default:490}})
 defineEmits(['edit','delete']);const page=ref(1),pageSize=ref(20)
 const pageRows=computed(()=>props.rows.slice((page.value-1)*pageSize.value,page.value*pageSize.value))
 watch(()=>props.rows,()=>{page.value=1})
