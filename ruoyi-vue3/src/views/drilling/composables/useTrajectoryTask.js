@@ -69,10 +69,11 @@ export function useTrajectoryTask(task){
   ])
   async function loadBores(){
     const p=context.fieldId.value,n=++serial;versionSerial++;neighborSerial++
-    bores.value=[];versions.value=[];detail.value=null;design.value=null;result.value=null;neighbors.value=[];neighborDetails.value=[];workspaceDraft.value=null;historySnapshot.value=null
+    bores.value=[];versions.value=[];detail.value=null;design.value=null;result.value=null;neighbors.value=[];neighborDetails.value=[];workspaceDraft.value=null;historySnapshot.value=null;history.value=[]
     title.value=task==='anticollision'?'防碰评价':'轨迹再规划'
     loadError.value='';neighborError.value='';neighborRelationsLoaded.value=false;versionLoading.value=false;neighborLoading.value=false;listLoading.value=!!p
     if(!p)return
+    loadHistoryForField(p)
     try{
       const savedRequest=settled(registry(p,`/workspace/${task}`,'get',undefined,undefined,silent))
       const available=await listWellbores(p,silent)
@@ -215,7 +216,16 @@ export function useTrajectoryTask(task){
   }
   async function save(payload={}){await registry(context.fieldId.value,`/workspace/${task}`,'put',{title:title.value,payload:{wellboreId:boreId.value,surveyVersionId:versionId.value,neighbors:selectedNeighbors.value.map(n=>({wellboreId:n.wellbore_id,versionId:n.survey_version_id})),...payload}});ElMessage.success('工作方案已保存')}
   async function rename(){try{const {value}=await ElMessageBox.prompt('请输入方案名称','重命名',{inputValue:title.value,inputValidator:v=>v.trim().length>0&&v.trim().length<=128||'名称为1～128字'});title.value=value.trim();await save()}catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message)}}
-  async function showHistory(){const response=await taskHistory(context.fieldId.value,task);history.value=response?.rows||response?.data?.rows||[];historyOpen.value=true}
+  async function loadHistoryForField(field=context.fieldId.value){
+    if(!field){history.value=[];return []}
+    try{
+      const response=await taskHistory(field,task)
+      const rows=response?.rows||response?.data?.rows||[]
+      if(field===context.fieldId.value)history.value=rows
+      return rows
+    }catch(e){return []}
+  }
+  async function showHistory(){await loadHistoryForField();historyOpen.value=true}
   async function restoreHistory(row){
     busy.value=true
     try{
@@ -239,6 +249,6 @@ export function useTrajectoryTask(task){
   function referencePayload(){const issue=inputIssue();if(issue)throw Error(issue);return {reference_well_id:detail.value.well_id,reference_survey_version_id:versionId.value,neighbors:selectedNeighbors.value.map(n=>({well_id:n.well_id,survey_version_id:n.survey_version_id}))}}
   watch(context.fieldId,loadBores,{immediate:true});watch(boreId,(value)=>{context.activeWellboreId.value=value||null;if(value)localStorage.setItem('drilling.activeWellboreId',String(value));else localStorage.removeItem('drilling.activeWellboreId');if(!hydrating)loadVersions()},{flush:'sync'})
   onBeforeUnmount(()=>{disposed=true;serial++;versionSerial++;neighborSerial++})
-  return {...context,bores,boreId,bore,borePath,wellboreOptions,versions,versionId,detail,design,targetPoints,designTargets,neighbors,selectedNeighbors,neighborDetails,baseTrajectories,busy,result,title,historyOpen,history,workspaceDraft,historySnapshot,label,selectedVersion,inputsLoading,dataError,inputIssue,loadBores,loadDetail,loadNeighborDetails,saveNeighbors,save,rename,showHistory,restoreHistory,exportReport,referencePayload}
+  return {...context,bores,boreId,bore,borePath,wellboreOptions,versions,versionId,detail,design,targetPoints,designTargets,neighbors,selectedNeighbors,neighborDetails,baseTrajectories,busy,result,title,historyOpen,history,workspaceDraft,historySnapshot,label,selectedVersion,inputsLoading,dataError,inputIssue,loadBores,loadDetail,loadNeighborDetails,saveNeighbors,save,rename,showHistory,loadHistory:loadHistoryForField,restoreHistory,exportReport,referencePayload}
 }
 export function input(v){const rows=v.stations||[],p=rows[0]||{};return {stations:rows.map(r=>({md:r.md,inclination:r.inclination,azimuth:r.azimuth})),origin_north:Number(p.north||0),origin_east:Number(p.east||0),origin_tvd:Number(p.tvd||0)}}

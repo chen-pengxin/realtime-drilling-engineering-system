@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS drilling_source_measurement (
  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  UNIQUE KEY uk_source_measurement(source_id,wellbore_id,record_sha256),KEY idx_measurement_bore(wellbore_id,md)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Existing task/version primary keys remain valid; no historical record is deleted.
 CREATE TABLE IF NOT EXISTS drilling_well_catalog (
  well_id BIGINT PRIMARY KEY, field_id BIGINT NOT NULL, identity_key VARCHAR(128) NOT NULL,
@@ -122,3 +123,24 @@ CREATE TABLE IF NOT EXISTS drilling_workspace_draft (
  payload_json JSON NOT NULL,update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  PRIMARY KEY(field_id,user_id,task_type),FOREIGN KEY(field_id) REFERENCES drilling_field(field_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- A replanning run keeps an immutable collision-design snapshot. The same
+-- row is written in the planning transaction as the trajectory plan so a
+-- historical plan can be reviewed after the current workspace changes.
+CREATE TABLE IF NOT EXISTS trajectory_plan_collision_design (
+ design_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+ plan_id BIGINT NOT NULL,
+ field_id BIGINT NOT NULL,
+ well_id BIGINT NOT NULL,
+ reference_survey_version_id BIGINT NOT NULL,
+ status VARCHAR(32) NOT NULL DEFAULT 'NO_EVALUATION',
+ result_json JSON NOT NULL,
+ create_by VARCHAR(64) NULL,
+ create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uk_plan_collision_design(plan_id),
+ KEY idx_collision_design_field(field_id,create_time),
+ FOREIGN KEY(plan_id) REFERENCES trajectory_plan(plan_id),
+ FOREIGN KEY(field_id) REFERENCES drilling_field(field_id),
+ FOREIGN KEY(well_id) REFERENCES drilling_well(well_id),
+ FOREIGN KEY(reference_survey_version_id) REFERENCES drilling_survey_version(survey_version_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='再规划防碰设计历史快照';

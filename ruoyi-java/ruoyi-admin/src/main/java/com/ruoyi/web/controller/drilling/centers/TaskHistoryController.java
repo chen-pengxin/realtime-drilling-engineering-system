@@ -132,11 +132,18 @@ public class TaskHistoryController {
           com.ruoyi.web.controller.drilling.CollisionResultStorage.restore(resultSummary,riskResults)));
     }
     if (type.equals("REPLANNING"))
+    {
       r.put(
           "segments",
           s.jdbc.queryForList(
               "SELECT * FROM trajectory_plan_segment WHERE plan_id=? ORDER BY segment_no",
               summary.get("record_id")));
+      r.put(
+          "collisionDesign",
+          s.jdbc.queryForList(
+              "SELECT design_id,plan_id,field_id,well_id,reference_survey_version_id,status,result_json,create_by,create_time FROM trajectory_plan_collision_design WHERE plan_id=?",
+              summary.get("record_id")));
+    }
     if (type.equals("TRAINING")) {
       r.put(
           "dataset",

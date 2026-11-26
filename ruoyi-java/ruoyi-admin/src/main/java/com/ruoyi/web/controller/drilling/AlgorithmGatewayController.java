@@ -371,6 +371,14 @@ public class AlgorithmGatewayController
             {
                 Map<String, Object> result = parseJsonBody(response.getBody());
                 long algorithmReturned = System.nanoTime();
+                // A partial scan must be merged with the latest successful
+                // profile before persistence. This keeps the newly scanned
+                // MD window incremental while retaining unchanged stations
+                // and the previous task as an immutable history record.
+                if ("/anti-collision/network-scan".equals(path)
+                        && (effectivePayload.get("incremental_from_md") != null
+                        || effectivePayload.get("incremental_to_md") != null))
+                    mergeIncrementalNetworkResult(effectivePayload, result);
                 Map<String, Object> timingForResponse = null;
                 // Network/CPU waits must not hold a database transaction or
                 // connection. Only the short result commit is transactional.
@@ -699,6 +707,8 @@ public class AlgorithmGatewayController
                 textOr(errorModel.get("mode"), "ISCWSA"), JSON.toJSONString(CollisionResultStorage.summary(result)),
                 ShiroUtils.getLoginName());
         Long taskId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
+        result.put("task_id", taskId);
+        result.put("history_record_key", "COLLISION:" + taskId);
         if (payload.get("_center_execution_id") instanceof Number execution) centerSnapshots.complete(execution.longValue(), "COLLISION", taskId);
         jdbc.update("INSERT INTO anti_collision_task_well(task_id, well_id, survey_version_id, role) VALUES (?, ?, ?, 'REFERENCE')",
                 taskId, referenceWellId, referenceSurveyId);
@@ -744,6 +754,8 @@ public class AlgorithmGatewayController
                 number(errorModel.get("k"), 1.0), JSON.toJSONString(thresholds),
                 textOr(errorModel.get("mode"), "ISCWSA"), "COMPLETED".equals(result.get("status"))?"SUCCESS":"INCOMPLETE", JSON.toJSONString(CollisionResultStorage.summary(result)), ShiroUtils.getLoginName());
         Long taskId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
+        result.put("task_id", taskId);
+        result.put("history_record_key", "COLLISION:" + taskId);
         if (payload.get("_center_execution_id") instanceof Number execution) centerSnapshots.complete(execution.longValue(), "COLLISION", taskId);
         jdbc.update("INSERT INTO anti_collision_task_well(task_id, well_id, survey_version_id, role) VALUES (?, ?, ?, 'REFERENCE')",
                 taskId, referenceWellId, referenceSurveyId);
@@ -788,17 +800,27 @@ public class AlgorithmGatewayController
         Long referenceWellId = requiredLong(payload, "reference_well_id");
         double fromMd = number(payload.get("incremental_from_md"), 0.0);
         double toMd = number(payload.get("incremental_to_md"), Double.MAX_VALUE);
+        Map<Long, Long> selectedNeighborVersions = new HashMap<>();
+        if (payload.get("neighbors") instanceof List<?> selected)
+            for (Object item : selected)
+                if (item instanceof Map<?, ?> neighbor)
+                    selectedNeighborVersions.put(requiredLongFromValue(neighbor.get("well_id")),
+                            requiredLongFromValue(neighbor.get("survey_version_id")));
         Map<Long, Map<String, Object>> latest = new HashMap<>();
         List<Map<String, Object>> rows = jdbc.queryForList("""
-                SELECT r.neighbor_well_id, r.result_json
+                SELECT r.neighbor_well_id, r.result_json, tw.survey_version_id
                   FROM anti_collision_result r
                   JOIN anti_collision_task t ON t.task_id=r.task_id
+                  JOIN anti_collision_task_well tw ON tw.task_id=t.task_id
+                    AND tw.well_id=r.neighbor_well_id AND tw.role='NEIGHBOR'
                  WHERE t.field_id=? AND t.reference_well_id=? AND t.status='SUCCESS'
                  ORDER BY t.task_id DESC, r.result_id DESC
                 """, fieldId, referenceWellId);
         for (Map<String, Object> row : rows)
         {
             Long wellId = ((Number) row.get("neighbor_well_id")).longValue();
+            Long selectedVersion = selectedNeighborVersions.get(wellId);
+            if (selectedVersion == null || !selectedVersion.equals(((Number) row.get("survey_version_id")).longValue())) continue;
             latest.putIfAbsent(wellId, JSON.parseObject(String.valueOf(row.get("result_json")), Map.class));
         }
         Map<Long, Map<String, Object>> current = new HashMap<>();
@@ -1069,7 +1091,10 @@ public class AlgorithmGatewayController
                 nullableNumber(result.get("target_error")), status, JSON.toJSONString(result),
                 ShiroUtils.getLoginName());
         Long planId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
+        result.put("plan_id", planId);
+        result.put("history_record_key", "REPLANNING:" + planId);
         if (payload.get("_center_execution_id") instanceof Number execution) centerSnapshots.complete(execution.longValue(), "REPLANNING", planId);
+        persistPlanCollisionDesign(fieldId, wellId, surveyId, planId, result);
         Object segmentValue = result.get("segments");
         if (!(segmentValue instanceof List<?> segments)) return;
         List<?> trajectory = result.get("trajectory") instanceof List<?> points ? points : List.of();
@@ -1100,6 +1125,25 @@ public class AlgorithmGatewayController
                     nullableNumber(end.get("north")), nullableNumber(end.get("east")), nullableNumber(end.get("tvd")),
                     nullableNumber(segment.get("dogleg_deg_per_30m")), nullableNumber(segment.get("sliding_ratio")));
         }
+    }
+
+    private void persistPlanCollisionDesign(Long fieldId, Long wellId, Long surveyId,
+                                            Long planId, Map<String, Object> result)
+    {
+        Map<String, Object> collision = new LinkedHashMap<>();
+        if (result.get("collision_evaluation") instanceof Map<?, ?> raw)
+            raw.forEach((key, value) -> collision.put(String.valueOf(key), value));
+        String status = collision.isEmpty()
+                ? "NO_EVALUATION"
+                : textOr(collision.get("operational_risk_level"),
+                    textOr(collision.get("status"), "COMPLETED")).toUpperCase();
+        jdbc.update("""
+                INSERT INTO trajectory_plan_collision_design
+                    (plan_id, field_id, well_id, reference_survey_version_id, status,
+                     result_json, create_by)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """, planId, fieldId, wellId, surveyId, status,
+                JSON.toJSONString(collision), ShiroUtils.getLoginName());
     }
 
     /**
