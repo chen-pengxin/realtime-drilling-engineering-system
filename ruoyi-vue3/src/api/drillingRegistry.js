@@ -24,5 +24,6 @@ export const exportReduction=(p,v)=>request({url:`${root(p)}/versions/${v}/reduc
 export const taskHistory=(p,type)=>request({url:'/api/drilling/centers/history',method:'get',params:{fieldId:p,type:type==='anticollision'?'COLLISION':'REPLANNING',pageNum:1,pageSize:50},timeout:120000})
 export const taskHistoryDetail=(p,key)=>request({url:`/api/drilling/centers/history/${encodeURIComponent(key)}`,params:{fieldId:p},timeout:120000})
 export const downloadSourceOriginal=(p,s)=>request({url:`${root(p)}/sources/${s}/original`,method:'get',responseType:'blob'})
-export const exportTrajectorySource=(p,v,mode='PATCHED',tableRole='')=>request({url:`${root(p)}/versions/${v}/source-export`,method:'get',params:{mode,tableRole},responseType:'blob',timeout:240000})
+export const exportTrajectorySource=(p,v,mode='PATCHED',tableRole='',format='SOURCE',schema='CANONICAL')=>request({url:`${root(p)}/versions/${v}/source-export`,method:'get',params:{mode,tableRole,format,schema},responseType:'blob',timeout:240000})
 export const uploadSourceBatch=(p,files,association={})=>{const data=new FormData();files.forEach(f=>data.append('files',f));data.append('sourcePaths',JSON.stringify(files.map(f=>f.webkitRelativePath||f.name)));sourceUploadData(data,association);return request({url:root(p)+'/sources/batch',method:'post',data,headers:{'Content-Type':undefined,repeatSubmit:false},timeout:600000})}
+export const cleanedSourceData=(p,s,params={})=>registry(p,`/sources/${s}/cleaned-data`,'get',undefined,params)

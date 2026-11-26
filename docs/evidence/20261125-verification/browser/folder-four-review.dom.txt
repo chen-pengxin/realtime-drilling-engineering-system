@@ -1,0 +1,825 @@
+- link "实时钻井系统":
+  - /url: /drilling/realtime
+  - heading "实时钻井系统" [level=1]
+- menubar:
+  - menuitem "钻井工程" [expanded]:
+    - generic: 钻井工程
+    - menu:
+      - link "实时大屏":
+        - /url: /drilling/realtime
+        - menuitem "实时大屏":
+          - generic: 实时大屏
+      - menuitem "任务中心":
+        - generic: 任务中心
+      - menuitem "基础功能" [expanded]:
+        - generic: 基础功能
+        - menu:
+          - link "工程项目管理":
+            - /url: /drilling/basic/catalog
+            - menuitem "工程项目管理":
+              - generic "工程项目管理"
+          - link "实时数据接入":
+            - /url: /drilling/basic/realtime-data
+            - menuitem "实时数据接入":
+              - generic "实时数据接入"
+          - link "工程参数管理":
+            - /url: /drilling/basic/config
+            - menuitem "工程参数管理":
+              - generic "工程参数管理"
+  - menuitem "系统管理":
+    - generic: 系统管理
+- navigation "面包屑":
+  - link "钻井工程"
+- button:
+- generic "通知公告":
+- generic: 系统管理员
+- button "admin":
+  - generic "admin"
+- link "工程项目管理":
+  - /url: /drilling/basic/catalog
+  - text: 工程项目管理
+- button:
+- generic "刷新页面":
+  - text: 刷新
+- heading "工程项目管理" [level=1]
+- main:
+  - complementary:
+    - generic: 工程目录
+    - button "刷新目录":
+    - button "区块":
+      - generic: 区块
+    - textbox "搜索名称": 导入验收_20261125
+    - tree:
+      - treeitem "导入验收_20261125":
+        - generic: 导入验收_20261125
+  - main:
+    - navigation "面包屑":
+      - link "导入验收_20261125"
+    - button "新增井场":
+      - generic: 新增井场
+    - button "编辑区块":
+      - generic: 编辑区块
+    - button "删除区块":
+      - generic: 删除区块
+    - tablist:
+      - tab "基础数据"
+      - tab "井场列表"
+      - tab "文件管理" [selected]
+    - tabpanel "文件管理"
+    - generic: 名称
+    - textbox "名称":
+      - /placeholder: 系统名称或原始文件名
+    - generic: 用途
+    - combobox "用途"
+    - generic: 全部
+    - generic: 轨迹类别
+    - combobox "轨迹类别"
+    - generic: 全部
+    - button "查询":
+      - generic: 查询
+    - button "导入文件":
+      - generic: 导入文件
+    - button "导出所选文件" [disabled]:
+      - generic: 导出所选文件
+    - table:
+      - rowgroup:
+        - row "选择所有行 系统名称 工程层级 文件用途 轨迹类别 来源阶段 业务修订 表示格式 文件版次 文件状态 原始文件名 操作":
+          - columnheader "选择所有行":
+            - generic "选择所有行":
+              - checkbox "选择所有行"
+          - columnheader "系统名称":
+            - generic: 系统名称
+          - columnheader "工程层级":
+            - generic: 工程层级
+          - columnheader "文件用途":
+            - generic: 文件用途
+          - columnheader "轨迹类别":
+            - generic: 轨迹类别
+          - columnheader "来源阶段":
+            - generic: 来源阶段
+          - columnheader "业务修订":
+            - generic: 业务修订
+          - columnheader "表示格式":
+            - generic: 表示格式
+          - columnheader "文件版次":
+            - generic: 文件版次
+          - columnheader "文件状态":
+            - generic: 文件状态
+          - columnheader "原始文件名":
+            - generic: 原始文件名
+          - columnheader "操作":
+            - generic: 操作
+    - table:
+      - rowgroup:
+        - row "选择当前行 F-1_设计方案_1 导入验收_20261125 / 验收井场A / F-1 / F-1 A / 实钻测斜 测斜数据 实钻测斜 实钻 DATA-v2 edm 第 1 版 历史资料 Volve F-source-metadata.edm.xml 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "F-1_设计方案_1":
+            - generic: F-1_设计方案_1
+          - cell "导入验收_20261125 / 验收井场A / F-1 / F-1 A / 实钻测斜":
+            - generic: 导入验收_20261125 / 验收井场A / F-1 / F-1 A / 实钻测斜
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "实钻":
+            - generic: 实钻
+          - cell "DATA-v2":
+            - generic: DATA-v2
+          - cell "edm":
+            - generic: edm
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "历史资料":
+            - generic: 历史资料
+          - cell "Volve F-source-metadata.edm.xml":
+            - generic: Volve F-source-metadata.edm.xml
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 F-1_设计方案_1 导入验收_20261125 / 验收井场A / F-1 / F-1 A / 设计轨迹 测斜数据 设计轨道 设计 DATA-v2 edm 第 1 版 使用中 Volve F-source-metadata.edm.xml 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "F-1_设计方案_1":
+            - generic: F-1_设计方案_1
+          - cell "导入验收_20261125 / 验收井场A / F-1 / F-1 A / 设计轨迹":
+            - generic: 导入验收_20261125 / 验收井场A / F-1 / F-1 A / 设计轨迹
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "设计轨道":
+            - generic: 设计轨道
+          - cell "设计":
+            - generic: 设计
+          - cell "DATA-v2":
+            - generic: DATA-v2
+          - cell "edm":
+            - generic: edm
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "使用中":
+            - generic: 使用中
+          - cell "Volve F-source-metadata.edm.xml":
+            - generic: Volve F-source-metadata.edm.xml
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 F-1_设计方案_1 导入验收_20261125 / 验收井场A / F-1 / F-1 A / 实钻测斜 测斜数据 实钻测斜 实钻 DATA-v1 edm 第 1 版 历史资料 Volve F.edm.xml 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "F-1_设计方案_1":
+            - generic: F-1_设计方案_1
+          - cell "导入验收_20261125 / 验收井场A / F-1 / F-1 A / 实钻测斜":
+            - generic: 导入验收_20261125 / 验收井场A / F-1 / F-1 A / 实钻测斜
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "实钻":
+            - generic: 实钻
+          - cell "DATA-v1":
+            - generic: DATA-v1
+          - cell "edm":
+            - generic: edm
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "历史资料":
+            - generic: 历史资料
+          - cell "Volve F.edm.xml":
+            - generic: Volve F.edm.xml
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 F-1_设计方案_1 导入验收_20261125 / 验收井场A / F-1 / F-1 A / 实钻测斜 测斜数据 实钻测斜 — edm 第 1 版 使用中 Volve F.edm.xml 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "F-1_设计方案_1":
+            - generic: F-1_设计方案_1
+          - cell "导入验收_20261125 / 验收井场A / F-1 / F-1 A / 实钻测斜":
+            - generic: 导入验收_20261125 / 验收井场A / F-1 / F-1 A / 实钻测斜
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "—":
+            - generic: —
+          - cell
+          - cell "edm":
+            - generic: edm
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "使用中":
+            - generic: 使用中
+          - cell "Volve F.edm.xml":
+            - generic: Volve F.edm.xml
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 F-1_设计方案_1 导入验收_20261125 / 验收井场A / F-1 / F-1 A / 设计轨迹 测斜数据 设计轨道 设计 DATA-v1 edm 第 1 版 使用中 Volve F.edm.xml 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "F-1_设计方案_1":
+            - generic: F-1_设计方案_1
+          - cell "导入验收_20261125 / 验收井场A / F-1 / F-1 A / 设计轨迹":
+            - generic: 导入验收_20261125 / 验收井场A / F-1 / F-1 A / 设计轨迹
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "设计轨道":
+            - generic: 设计轨道
+          - cell "设计":
+            - generic: 设计
+          - cell "DATA-v1":
+            - generic: DATA-v1
+          - cell "edm":
+            - generic: edm
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "使用中":
+            - generic: 使用中
+          - cell "Volve F.edm.xml":
+            - generic: Volve F.edm.xml
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 F-1_设计方案_1 导入验收_20261125 / 验收井场A / F-1 / F-1 A / 设计轨迹 测斜数据 设计轨道 — edm 第 1 版 使用中 Volve F.edm.xml 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "F-1_设计方案_1":
+            - generic: F-1_设计方案_1
+          - cell "导入验收_20261125 / 验收井场A / F-1 / F-1 A / 设计轨迹":
+            - generic: 导入验收_20261125 / 验收井场A / F-1 / F-1 A / 设计轨迹
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "设计轨道":
+            - generic: 设计轨道
+          - cell "—":
+            - generic: —
+          - cell
+          - cell "edm":
+            - generic: edm
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "使用中":
+            - generic: 使用中
+          - cell "Volve F.edm.xml":
+            - generic: Volve F.edm.xml
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 FM_PRESS_RAW_RUN4_MWD_1.LAS 导入验收_20261125 / 验收井场A / F-1 / F-1 A 钻井报表 — — las 第 1 版 历史资料 FM_PRESS_RAW_RUN4_MWD_1.LAS 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "FM_PRESS_RAW_RUN4_MWD_1.LAS":
+            - generic: FM_PRESS_RAW_RUN4_MWD_1.LAS
+          - cell "导入验收_20261125 / 验收井场A / F-1 / F-1 A":
+            - generic: 导入验收_20261125 / 验收井场A / F-1 / F-1 A
+          - cell "钻井报表":
+            - generic: 钻井报表
+          - cell "—":
+            - generic: —
+          - cell "—":
+            - generic: —
+          - cell
+          - cell "las":
+            - generic: las
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "历史资料":
+            - generic: 历史资料
+          - cell "FM_PRESS_RAW_RUN4_MWD_1.LAS":
+            - generic: FM_PRESS_RAW_RUN4_MWD_1.LAS
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 验收井1_设计方案_1 导入验收_20261125 / 验收井场A / 验收井1 / 设计联合井眼 / 设计轨迹 测斜数据 设计轨道 设计 DATA-v1 docx 第 1 版 使用中 双51-48YH5井钻井工程设计.docx 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "验收井1_设计方案_1":
+            - generic: 验收井1_设计方案_1
+          - cell "导入验收_20261125 / 验收井场A / 验收井1 / 设计联合井眼 / 设计轨迹":
+            - generic: 导入验收_20261125 / 验收井场A / 验收井1 / 设计联合井眼 / 设计轨迹
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "设计轨道":
+            - generic: 设计轨道
+          - cell "设计":
+            - generic: 设计
+          - cell "DATA-v1":
+            - generic: DATA-v1
+          - cell "docx":
+            - generic: docx
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "使用中":
+            - generic: 使用中
+          - cell "双51-48YH5井钻井工程设计.docx":
+            - generic: 双51-48YH5井钻井工程设计.docx
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 验收井1_设计方案_1 导入验收_20261125 / 验收井场A / 验收井1 / 设计联合井眼 / 设计轨迹 工程设计 — — docx 第 1 版 使用中 双51-48YH5井钻井工程设计.docx 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "验收井1_设计方案_1":
+            - generic: 验收井1_设计方案_1
+          - cell "导入验收_20261125 / 验收井场A / 验收井1 / 设计联合井眼 / 设计轨迹":
+            - generic: 导入验收_20261125 / 验收井场A / 验收井1 / 设计联合井眼 / 设计轨迹
+          - cell "工程设计":
+            - generic: 工程设计
+          - cell "—":
+            - generic: —
+          - cell "—":
+            - generic: —
+          - cell
+          - cell "docx":
+            - generic: docx
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "使用中":
+            - generic: 使用中
+          - cell "双51-48YH5井钻井工程设计.docx":
+            - generic: 双51-48YH5井钻井工程设计.docx
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 验收井1_实测测斜_3 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜 测斜数据 实钻测斜 实钻 DATA-v1 sqlite 第 3 版 历史资料 f1a-sqlite.sqlite 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "验收井1_实测测斜_3":
+            - generic: 验收井1_实测测斜_3
+          - cell "导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜":
+            - generic: 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "实钻":
+            - generic: 实钻
+          - cell "DATA-v1":
+            - generic: DATA-v1
+          - cell "sqlite":
+            - generic: sqlite
+          - cell "第 3 版":
+            - generic: 第 3 版
+          - cell "历史资料":
+            - generic: 历史资料
+          - cell "f1a-sqlite.sqlite":
+            - generic: f1a-sqlite.sqlite
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 验收井1_实测测斜_3 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜 测斜数据 实钻测斜 — sqlite 第 1 版 使用中 f1a-sqlite.sqlite 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "验收井1_实测测斜_3":
+            - generic: 验收井1_实测测斜_3
+          - cell "导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜":
+            - generic: 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "—":
+            - generic: —
+          - cell
+          - cell "sqlite":
+            - generic: sqlite
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "使用中":
+            - generic: 使用中
+          - cell "f1a-sqlite.sqlite":
+            - generic: f1a-sqlite.sqlite
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 验收井1_实测测斜_1 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜 测斜数据 实钻测斜 实钻 DATA-v6 wbp 第 1 版 使用中 f1a-wbp.wbp 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "验收井1_实测测斜_1":
+            - generic: 验收井1_实测测斜_1
+          - cell "导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜":
+            - generic: 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "实钻":
+            - generic: 实钻
+          - cell "DATA-v6":
+            - generic: DATA-v6
+          - cell "wbp":
+            - generic: wbp
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "使用中":
+            - generic: 使用中
+          - cell "f1a-wbp.wbp":
+            - generic: f1a-wbp.wbp
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 验收井1_实测测斜_1 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜 测斜数据 实钻测斜 — wbp 第 1 版 使用中 f1a-wbp.wbp 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "验收井1_实测测斜_1":
+            - generic: 验收井1_实测测斜_1
+          - cell "导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜":
+            - generic: 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "—":
+            - generic: —
+          - cell
+          - cell "wbp":
+            - generic: wbp
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "使用中":
+            - generic: 使用中
+          - cell "f1a-wbp.wbp":
+            - generic: f1a-wbp.wbp
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 验收井1_实测测斜_1 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜 测斜数据 实钻测斜 实钻 DATA-v5 lis 第 1 版 使用中 f1a-wits1.lis 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "验收井1_实测测斜_1":
+            - generic: 验收井1_实测测斜_1
+          - cell "导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜":
+            - generic: 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "实钻":
+            - generic: 实钻
+          - cell "DATA-v5":
+            - generic: DATA-v5
+          - cell "lis":
+            - generic: lis
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "使用中":
+            - generic: 使用中
+          - cell "f1a-wits1.lis":
+            - generic: f1a-wits1.lis
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 验收井1_实测测斜_1 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜 测斜数据 实钻测斜 — lis 第 1 版 使用中 f1a-wits1.lis 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "验收井1_实测测斜_1":
+            - generic: 验收井1_实测测斜_1
+          - cell "导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜":
+            - generic: 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "—":
+            - generic: —
+          - cell
+          - cell "lis":
+            - generic: lis
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "使用中":
+            - generic: 使用中
+          - cell "f1a-wits1.lis":
+            - generic: f1a-wits1.lis
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 验收井1_实测测斜_1 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜 测斜数据 实钻测斜 实钻 DATA-v4 wits 第 1 版 使用中 f1a-wits0.wits 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "验收井1_实测测斜_1":
+            - generic: 验收井1_实测测斜_1
+          - cell "导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜":
+            - generic: 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "实钻":
+            - generic: 实钻
+          - cell "DATA-v4":
+            - generic: DATA-v4
+          - cell "wits":
+            - generic: wits
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "使用中":
+            - generic: 使用中
+          - cell "f1a-wits0.wits":
+            - generic: f1a-wits0.wits
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 验收井1_实测测斜_1 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜 测斜数据 实钻测斜 — wits 第 1 版 使用中 f1a-wits0.wits 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "验收井1_实测测斜_1":
+            - generic: 验收井1_实测测斜_1
+          - cell "导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜":
+            - generic: 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "—":
+            - generic: —
+          - cell
+          - cell "wits":
+            - generic: wits
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "使用中":
+            - generic: 使用中
+          - cell "f1a-wits0.wits":
+            - generic: f1a-wits0.wits
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 验收井1_实测测斜_2 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜 测斜数据 实钻测斜 — las 第 1 版 使用中 f1a-las.las 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "验收井1_实测测斜_2":
+            - generic: 验收井1_实测测斜_2
+          - cell "导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜":
+            - generic: 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "—":
+            - generic: —
+          - cell
+          - cell "las":
+            - generic: las
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "使用中":
+            - generic: 使用中
+          - cell "f1a-las.las":
+            - generic: f1a-las.las
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 验收井1_实测测斜_1 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜 测斜数据 实钻测斜 实钻 DATA-v3 xml 第 1 版 使用中 f1a-witsml141.xml 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "验收井1_实测测斜_1":
+            - generic: 验收井1_实测测斜_1
+          - cell "导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜":
+            - generic: 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "实钻":
+            - generic: 实钻
+          - cell "DATA-v3":
+            - generic: DATA-v3
+          - cell "xml":
+            - generic: xml
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "使用中":
+            - generic: 使用中
+          - cell "f1a-witsml141.xml":
+            - generic: f1a-witsml141.xml
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 验收井1_实测测斜_1 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜 测斜数据 实钻测斜 — xml 第 1 版 使用中 f1a-witsml141.xml 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "验收井1_实测测斜_1":
+            - generic: 验收井1_实测测斜_1
+          - cell "导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜":
+            - generic: 导入验收_20261125 / 验收井场A / 验收井1 / CSV井眼 / 实钻测斜
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "—":
+            - generic: —
+          - cell
+          - cell "xml":
+            - generic: xml
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "使用中":
+            - generic: 使用中
+          - cell "f1a-witsml141.xml":
+            - generic: f1a-witsml141.xml
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+    - generic: 共 69 条
+    - combobox
+    - generic: 20条/页
+    - button "上一页" [disabled]:
+    - list:
+      - listitem "第 1 页": "1"
+      - listitem "第 2 页": "2"
+      - listitem "第 3 页": "3"
+      - listitem "第 4 页": "4"
+    - button "下一页":
+    - generic: 前往
+    - spinbutton "页": "1"
+    - generic: 页
+- dialog:
+  - banner:
+    - generic: 导入来源文件
+    - button "恢复窗口":
+    - button "关闭此对话框":
+  - group "* 固定关联层级":
+    - generic: "* 固定关联层级"
+    - generic: 导入验收_20261125
+  - group "解析范围":
+    - generic: 解析范围
+    - generic: 解析固定层级及其下级数据；固定层级和上级层级不能修改，下级识别结果可在下方调整。
+  - button "选择文件":
+    - generic: 选择文件
+  - button "选择文件夹":
+    - generic: 选择文件夹
+  - generic: 本批文件逐项显示归属，可分别修改；原件入库后仍需核对解析结果。
+  - table:
+    - rowgroup:
+      - row "文件名称 文件夹路径 工程层级 文件用途 上传状态 解析状态 解析内容 操作":
+        - columnheader "文件名称":
+          - generic: 文件名称
+        - columnheader "文件夹路径":
+          - generic: 文件夹路径
+        - columnheader "工程层级":
+          - generic: 工程层级
+        - columnheader "文件用途":
+          - generic: 文件用途
+        - columnheader "上传状态":
+          - generic: 上传状态
+        - columnheader "解析状态":
+          - generic: 解析状态
+        - columnheader "解析内容":
+          - generic: 解析内容
+        - columnheader "操作":
+          - generic: 操作
+  - table:
+    - rowgroup:
+      - row "实测测斜.csv 3 KB folder-verification/浏览器井场乙/浏览器井三/井眼A/实测测斜.csv 导入验收_20261125 解析：浏览器井场乙 / 浏览器井三 / 井眼A 测斜数据 已上传 待确认 实测 103 点，MD 145.9～3682 m 移除":
+        - cell "实测测斜.csv 3 KB":
+          - generic: 实测测斜.csv
+          - text: 3 KB
+        - cell "folder-verification/浏览器井场乙/浏览器井三/井眼A/实测测斜.csv":
+          - generic: folder-verification/浏览器井场乙/浏览器井三/井眼A/实测测斜.csv
+        - cell "导入验收_20261125 解析：浏览器井场乙 / 浏览器井三 / 井眼A":
+          - generic: 导入验收_20261125
+          - generic: 解析：浏览器井场乙 / 浏览器井三 / 井眼A
+        - cell "测斜数据":
+          - combobox
+          - generic: 测斜数据
+        - cell "已上传":
+          - generic: 已上传
+        - cell "待确认":
+          - generic: 待确认
+        - cell "实测 103 点，MD 145.9～3682 m":
+          - generic: 实测 103 点，MD 145.9～3682 m
+        - cell "移除":
+          - button "移除":
+            - generic: 移除
+      - row "实测测斜.csv 3 KB folder-verification/浏览器井场甲/浏览器井二/井眼A/实测测斜.csv 导入验收_20261125 解析：浏览器井场甲 / 浏览器井二 / 井眼A 测斜数据 已上传 待确认 实测 103 点，MD 145.9～3682 m 移除":
+        - cell "实测测斜.csv 3 KB":
+          - generic: 实测测斜.csv
+          - text: 3 KB
+        - cell "folder-verification/浏览器井场甲/浏览器井二/井眼A/实测测斜.csv":
+          - generic: folder-verification/浏览器井场甲/浏览器井二/井眼A/实测测斜.csv
+        - cell "导入验收_20261125 解析：浏览器井场甲 / 浏览器井二 / 井眼A":
+          - generic: 导入验收_20261125
+          - generic: 解析：浏览器井场甲 / 浏览器井二 / 井眼A
+        - cell "测斜数据":
+          - combobox
+          - generic: 测斜数据
+        - cell "已上传":
+          - generic: 已上传
+        - cell "待确认":
+          - generic: 待确认
+        - cell "实测 103 点，MD 145.9～3682 m":
+          - generic: 实测 103 点，MD 145.9～3682 m
+        - cell "移除":
+          - button "移除":
+            - generic: 移除
+      - row "实测测斜.csv 3 KB folder-verification/浏览器井场甲/浏览器井一/井眼B/实测测斜.csv 导入验收_20261125 解析：浏览器井场甲 / 浏览器井一 / 井眼B 测斜数据 已上传 待确认 实测 103 点，MD 145.9～3682 m 移除":
+        - cell "实测测斜.csv 3 KB":
+          - generic: 实测测斜.csv
+          - text: 3 KB
+        - cell "folder-verification/浏览器井场甲/浏览器井一/井眼B/实测测斜.csv":
+          - generic: folder-verification/浏览器井场甲/浏览器井一/井眼B/实测测斜.csv
+        - cell "导入验收_20261125 解析：浏览器井场甲 / 浏览器井一 / 井眼B":
+          - generic: 导入验收_20261125
+          - generic: 解析：浏览器井场甲 / 浏览器井一 / 井眼B
+        - cell "测斜数据":
+          - combobox
+          - generic: 测斜数据
+        - cell "已上传":
+          - generic: 已上传
+        - cell "待确认":
+          - generic: 待确认
+        - cell "实测 103 点，MD 145.9～3682 m":
+          - generic: 实测 103 点，MD 145.9～3682 m
+        - cell "移除":
+          - button "移除":
+            - generic: 移除
+      - row "实测测斜.csv 3 KB folder-verification/浏览器井场甲/浏览器井一/井眼A/实测测斜.csv 导入验收_20261125 解析：浏览器井场甲 / 浏览器井一 / 井眼A 测斜数据 已上传 待确认 实测 103 点，MD 145.9～3682 m 移除":
+        - cell "实测测斜.csv 3 KB":
+          - generic: 实测测斜.csv
+          - text: 3 KB
+        - cell "folder-verification/浏览器井场甲/浏览器井一/井眼A/实测测斜.csv":
+          - generic: folder-verification/浏览器井场甲/浏览器井一/井眼A/实测测斜.csv
+        - cell "导入验收_20261125 解析：浏览器井场甲 / 浏览器井一 / 井眼A":
+          - generic: 导入验收_20261125
+          - generic: 解析：浏览器井场甲 / 浏览器井一 / 井眼A
+        - cell "测斜数据":
+          - combobox
+          - generic: 测斜数据
+        - cell "已上传":
+          - generic: 已上传
+        - cell "待确认":
+          - generic: 待确认
+        - cell "实测 103 点，MD 145.9～3682 m":
+          - generic: 实测 103 点，MD 145.9～3682 m
+        - cell "移除":
+          - button "移除":
+            - generic: 移除
+  - generic: 批量解析结果确认
+  - alert:
+    - paragraph: 每个文件可以独立修改关联层级；当前导入层级及其上级锁定，只能修改解析出的下级层级。全部文件核对完成后统一确认。
+  - generic: 实测测斜.csv
+  - generic: 区块
+  - textbox "区块" [disabled]: 导入验收_20261125
+  - generic: 井场
+  - textbox "井场": 浏览器井场乙
+  - generic: 井
+  - textbox "井": 浏览器井三
+  - generic: 井眼
+  - textbox "井眼": 井眼A
+  - generic: 实测测斜.csv
+  - generic: 区块
+  - textbox "区块" [disabled]: 导入验收_20261125
+  - generic: 井场
+  - textbox "井场": 浏览器井场甲
+  - generic: 井
+  - textbox "井": 浏览器井二
+  - generic: 井眼
+  - textbox "井眼": 井眼A
+  - generic: 实测测斜.csv
+  - generic: 区块
+  - textbox "区块" [disabled]: 导入验收_20261125
+  - generic: 井场
+  - textbox "井场": 浏览器井场甲
+  - generic: 井
+  - textbox "井": 浏览器井一
+  - generic: 井眼
+  - textbox "井眼": 井眼B复核
+  - generic: 实测测斜.csv
+  - generic: 区块
+  - textbox "区块" [disabled]: 导入验收_20261125
+  - generic: 井场
+  - textbox "井场": 浏览器井场甲
+  - generic: 井
+  - textbox "井": 浏览器井一
+  - generic: 井眼
+  - textbox "井眼": 井眼A
+  - checkbox "确认关联层级正确" [checked]
+  - generic: 确认关联层级正确
+  - checkbox "确认数据解析正确" [checked] [active]
+  - generic: 确认数据解析正确
+  - contentinfo:
+    - button "取消":
+      - generic: 取消
+    - button "确认并保存":
+      - generic: 确认并保存

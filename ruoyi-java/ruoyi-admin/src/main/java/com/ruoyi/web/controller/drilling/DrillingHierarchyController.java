@@ -84,7 +84,7 @@ public class DrillingHierarchyController
         requireActiveBlock(blockId);
         String code = required(body, "fieldCode");
         jdbc.update("INSERT INTO drilling_field(block_id, field_code, field_name, operator_name, location, structural_position, remark, source_reference, description, province, authorized_user, coordinate_system, wellhead_n, wellhead_e, magnetic_declination, meridian_convergence, construction_status, enabled, create_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                blockId, code, required(body, "fieldName"), text(body, "operatorName"), text(body, "location"), text(body, "structuralPosition"), null, null, text(body, "description"), required(body, "province"), required(body, "authorizedUser"), null, null, null, null, null, text(body, "constructionStatus", "UNPLANNED"), text(body, "enabled", "1"), ShiroUtils.getLoginName());
+                blockId, code, required(body, "fieldName"), text(body, "operatorName"), text(body, "location"), text(body, "structuralPosition"), null, null, text(body, "description"), required(body, "province"), required(body, "authorizedUser"), "UNCONFIRMED", null, null, null, null, text(body, "constructionStatus", "UNPLANNED"), text(body, "enabled", "1"), ShiroUtils.getLoginName());
         Long fieldId=jdbc.queryForObject("SELECT field_id FROM drilling_field WHERE field_code=?",Long.class,code);
         com.ruoyi.framework.security.DrillingDataScope.current().initializeField(fieldId);
         return jdbc.queryForMap("SELECT * FROM drilling_field WHERE field_id=?", fieldId);

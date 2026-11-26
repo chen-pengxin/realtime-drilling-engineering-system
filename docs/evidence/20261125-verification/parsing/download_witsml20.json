@@ -1,0 +1,1142 @@
+{
+  "name": "f1a-witsml20.xml",
+  "sha256": "67543ebc3c17c2e0efeed916a28ac0658478085e24bba376d34548d0f6d107c0",
+  "size": 70155,
+  "format": "xml",
+  "trajectories": [
+    {
+      "locator": "xml:trajectory:1",
+      "headers": [
+        "md",
+        "inclination",
+        "azimuth",
+        "north",
+        "east",
+        "tvd",
+        "dogleg",
+        "closure_distance",
+        "closure_azimuth",
+        "horizontal_length",
+        "apparent_horizontal_length"
+      ],
+      "rows": [
+        {
+          "md": 145.9,
+          "tvd": 145.9,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "north": 6478566.687,
+          "east": 435046.488,
+          "uid": "station-1",
+          "source_row": 1
+        },
+        {
+          "md": 150.15,
+          "tvd": 150.15,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "north": 6478566.687,
+          "east": 435046.488,
+          "uid": "station-2",
+          "source_row": 2
+        },
+        {
+          "md": 160.45,
+          "tvd": 160.45,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "north": 6478566.687,
+          "east": 435046.488,
+          "uid": "station-3",
+          "source_row": 3
+        },
+        {
+          "md": 170.04,
+          "tvd": 170.04,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "north": 6478566.687,
+          "east": 435046.488,
+          "uid": "station-4",
+          "source_row": 4
+        },
+        {
+          "md": 179.79,
+          "tvd": 179.79,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "north": 6478566.687,
+          "east": 435046.488,
+          "uid": "station-5",
+          "source_row": 5
+        },
+        {
+          "md": 189.74,
+          "tvd": 189.74,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "north": 6478566.687,
+          "east": 435046.488,
+          "uid": "station-6",
+          "source_row": 6
+        },
+        {
+          "md": 198.5,
+          "tvd": 198.5,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "north": 6478566.687,
+          "east": 435046.488,
+          "uid": "station-7",
+          "source_row": 7
+        },
+        {
+          "md": 210.7,
+          "tvd": 210.7,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "north": 6478566.687,
+          "east": 435046.488,
+          "uid": "station-8",
+          "source_row": 8
+        },
+        {
+          "md": 237.6,
+          "tvd": 237.595377,
+          "inclination": 1.84,
+          "azimuth": 302.24,
+          "north": 6478566.917403,
+          "east": 435046.122693,
+          "uid": "station-9",
+          "source_row": 9
+        },
+        {
+          "md": 251.1,
+          "tvd": 251.08815,
+          "inclination": 1.91,
+          "azimuth": 304.7,
+          "north": 6478567.161096,
+          "east": 435045.754414,
+          "uid": "station-10",
+          "source_row": 10
+        },
+        {
+          "md": 264.9,
+          "tvd": 264.878016,
+          "inclination": 2.47,
+          "azimuth": 305.76,
+          "north": 6478567.465795,
+          "east": 435045.324035,
+          "uid": "station-11",
+          "source_row": 11
+        },
+        {
+          "md": 279.2,
+          "tvd": 279.166862,
+          "inclination": 2.05,
+          "azimuth": 306.81,
+          "north": 6478567.799117,
+          "east": 435044.869214,
+          "uid": "station-12",
+          "source_row": 12
+        },
+        {
+          "md": 292.7,
+          "tvd": 292.659235,
+          "inclination": 1.8,
+          "azimuth": 304.0,
+          "north": 6478568.062352,
+          "east": 435044.50012,
+          "uid": "station-13",
+          "source_row": 13
+        },
+        {
+          "md": 302.8,
+          "tvd": 302.755988,
+          "inclination": 1.13,
+          "azimuth": 330.72,
+          "north": 6478568.237924,
+          "east": 435044.319903,
+          "uid": "station-14",
+          "source_row": 14
+        },
+        {
+          "md": 315.5,
+          "tvd": 315.452856,
+          "inclination": 1.41,
+          "azimuth": 333.18,
+          "north": 6478568.486597,
+          "east": 435044.188157,
+          "uid": "station-15",
+          "source_row": 15
+        },
+        {
+          "md": 332.2,
+          "tvd": 332.143575,
+          "inclination": 2.4,
+          "azimuth": 314.19,
+          "north": 6478568.913704,
+          "east": 435043.844723,
+          "uid": "station-16",
+          "source_row": 16
+        },
+        {
+          "md": 342.2,
+          "tvd": 342.133428,
+          "inclination": 2.78,
+          "azimuth": 301.18,
+          "north": 6478569.185204,
+          "east": 435043.487113,
+          "uid": "station-17",
+          "source_row": 17
+        },
+        {
+          "md": 358.5,
+          "tvd": 358.410509,
+          "inclination": 3.3,
+          "azimuth": 293.1,
+          "north": 6478569.573922,
+          "east": 435042.717389,
+          "uid": "station-18",
+          "source_row": 18
+        },
+        {
+          "md": 378.0,
+          "tvd": 377.880422,
+          "inclination": 3.07,
+          "azimuth": 298.6,
+          "north": 6478570.044082,
+          "east": 435041.74268,
+          "uid": "station-19",
+          "source_row": 19
+        },
+        {
+          "md": 414.8,
+          "tvd": 414.623624,
+          "inclination": 3.3,
+          "azimuth": 293.64,
+          "north": 6478570.94052,
+          "east": 435039.907188,
+          "uid": "station-20",
+          "source_row": 20
+        },
+        {
+          "md": 455.4,
+          "tvd": 455.160887,
+          "inclination": 3.07,
+          "azimuth": 292.72,
+          "north": 6478571.828998,
+          "east": 435037.833872,
+          "uid": "station-21",
+          "source_row": 21
+        },
+        {
+          "md": 495.4,
+          "tvd": 495.107687,
+          "inclination": 2.84,
+          "azimuth": 290.41,
+          "north": 6478572.588273,
+          "east": 435035.917134,
+          "uid": "station-22",
+          "source_row": 22
+        },
+        {
+          "md": 535.6,
+          "tvd": 535.259537,
+          "inclination": 2.77,
+          "azimuth": 293.07,
+          "north": 6478573.316213,
+          "east": 435034.090073,
+          "uid": "station-23",
+          "source_row": 23
+        },
+        {
+          "md": 575.8,
+          "tvd": 575.407574,
+          "inclination": 3.06,
+          "azimuth": 287.04,
+          "north": 6478574.011275,
+          "east": 435032.170511,
+          "uid": "station-24",
+          "source_row": 24
+        },
+        {
+          "md": 616.5,
+          "tvd": 616.030946,
+          "inclination": 4.01,
+          "azimuth": 305.32,
+          "north": 6478575.152418,
+          "east": 435029.970615,
+          "uid": "station-25",
+          "source_row": 25
+        },
+        {
+          "md": 656.8,
+          "tvd": 656.172162,
+          "inclination": 6.13,
+          "azimuth": 317.8,
+          "north": 6478577.561423,
+          "east": 435027.375157,
+          "uid": "station-26",
+          "source_row": 26
+        },
+        {
+          "md": 697.1,
+          "tvd": 696.154187,
+          "inclination": 8.24,
+          "azimuth": 324.71,
+          "north": 6478581.513152,
+          "east": 435024.261017,
+          "uid": "station-27",
+          "source_row": 27
+        },
+        {
+          "md": 720.0,
+          "tvd": 718.777726,
+          "inclination": 9.57,
+          "azimuth": 322.37,
+          "north": 6478584.360334,
+          "east": 435022.150621,
+          "uid": "station-28",
+          "source_row": 28
+        },
+        {
+          "md": 737.4,
+          "tvd": 735.905697,
+          "inclination": 10.71,
+          "azimuth": 320.81,
+          "north": 6478586.759022,
+          "east": 435020.245802,
+          "uid": "station-29",
+          "source_row": 29
+        },
+        {
+          "md": 756.8,
+          "tvd": 754.977731,
+          "inclination": 10.39,
+          "azimuth": 320.18,
+          "north": 6478589.499789,
+          "east": 435017.986467,
+          "uid": "station-30",
+          "source_row": 30
+        },
+        {
+          "md": 798.9,
+          "tvd": 796.420664,
+          "inclination": 9.88,
+          "azimuth": 320.5,
+          "north": 6478595.202631,
+          "east": 435013.257928,
+          "uid": "station-31",
+          "source_row": 31
+        },
+        {
+          "md": 838.3,
+          "tvd": 835.227517,
+          "inclination": 10.04,
+          "azimuth": 315.72,
+          "north": 6478600.269811,
+          "east": 435008.709968,
+          "uid": "station-32",
+          "source_row": 32
+        },
+        {
+          "md": 868.0,
+          "tvd": 864.421128,
+          "inclination": 11.16,
+          "azimuth": 309.73,
+          "north": 6478603.960629,
+          "east": 435004.691793,
+          "uid": "station-33",
+          "source_row": 33
+        },
+        {
+          "md": 878.2,
+          "tvd": 874.426181,
+          "inclination": 11.28,
+          "azimuth": 310.41,
+          "north": 6478605.238241,
+          "east": 435003.173064,
+          "uid": "station-34",
+          "source_row": 34
+        },
+        {
+          "md": 918.0,
+          "tvd": 913.497131,
+          "inclination": 10.7,
+          "azimuth": 315.76,
+          "north": 6478610.408774,
+          "east": 434997.6313,
+          "uid": "station-35",
+          "source_row": 35
+        },
+        {
+          "md": 999.0,
+          "tvd": 993.315206,
+          "inclination": 8.88,
+          "azimuth": 319.88,
+          "north": 6478620.577633,
+          "east": 434988.355709,
+          "uid": "station-36",
+          "source_row": 36
+        },
+        {
+          "md": 1079.8,
+          "tvd": 1073.125905,
+          "inclination": 9.07,
+          "azimuth": 320.34,
+          "north": 6478630.249483,
+          "east": 434980.272347,
+          "uid": "station-37",
+          "source_row": 37
+        },
+        {
+          "md": 1120.4,
+          "tvd": 1113.080509,
+          "inclination": 11.38,
+          "azimuth": 312.16,
+          "north": 6478635.402548,
+          "east": 434975.259825,
+          "uid": "station-38",
+          "source_row": 38
+        },
+        {
+          "md": 1160.8,
+          "tvd": 1152.653238,
+          "inclination": 11.86,
+          "azimuth": 307.61,
+          "north": 6478640.611555,
+          "east": 434969.016346,
+          "uid": "station-39",
+          "source_row": 39
+        },
+        {
+          "md": 1201.0,
+          "tvd": 1192.007276,
+          "inclination": 11.69,
+          "azimuth": 307.74,
+          "north": 6478645.625371,
+          "east": 434962.523265,
+          "uid": "station-40",
+          "source_row": 40
+        },
+        {
+          "md": 1241.4,
+          "tvd": 1231.514718,
+          "inclination": 12.44,
+          "azimuth": 309.36,
+          "north": 6478650.890245,
+          "east": 434955.92212,
+          "uid": "station-41",
+          "source_row": 41
+        },
+        {
+          "md": 1281.8,
+          "tvd": 1270.994785,
+          "inclination": 12.06,
+          "azimuth": 309.62,
+          "north": 6478656.341286,
+          "east": 434949.306659,
+          "uid": "station-42",
+          "source_row": 42
+        },
+        {
+          "md": 1322.4,
+          "tvd": 1310.78535,
+          "inclination": 10.85,
+          "azimuth": 310.25,
+          "north": 6478661.515185,
+          "east": 434943.122822,
+          "uid": "station-43",
+          "source_row": 43
+        },
+        {
+          "md": 1335.6,
+          "tvd": 1323.763827,
+          "inclination": 10.17,
+          "azimuth": 309.34,
+          "north": 6478663.056677,
+          "east": 434941.273294,
+          "uid": "station-44",
+          "source_row": 44
+        },
+        {
+          "md": 1387.1,
+          "tvd": 1374.650366,
+          "inclination": 7.66,
+          "azimuth": 329.93,
+          "north": 6478668.91169,
+          "east": 434936.034969,
+          "uid": "station-45",
+          "source_row": 45
+        },
+        {
+          "md": 1428.0,
+          "tvd": 1415.041661,
+          "inclination": 10.47,
+          "azimuth": 345.74,
+          "north": 6478674.874486,
+          "east": 434933.752965,
+          "uid": "station-46",
+          "source_row": 46
+        },
+        {
+          "md": 1468.3,
+          "tvd": 1454.571694,
+          "inclination": 12.18,
+          "azimuth": 6.35,
+          "north": 6478682.652331,
+          "east": 434933.321008,
+          "uid": "station-47",
+          "source_row": 47
+        },
+        {
+          "md": 1508.7,
+          "tvd": 1493.963985,
+          "inclination": 13.62,
+          "azimuth": 22.56,
+          "north": 6478691.284081,
+          "east": 434935.618175,
+          "uid": "station-48",
+          "source_row": 48
+        },
+        {
+          "md": 1551.3,
+          "tvd": 1535.198549,
+          "inclination": 15.49,
+          "azimuth": 29.92,
+          "north": 6478700.84813,
+          "east": 434940.380723,
+          "uid": "station-49",
+          "source_row": 49
+        },
+        {
+          "md": 1589.1,
+          "tvd": 1571.41274,
+          "inclination": 17.8,
+          "azimuth": 32.61,
+          "north": 6478710.091257,
+          "east": 434946.012951,
+          "uid": "station-50",
+          "source_row": 50
+        },
+        {
+          "md": 1629.5,
+          "tvd": 1609.604329,
+          "inclination": 20.24,
+          "azimuth": 33.68,
+          "north": 6478721.109819,
+          "east": 434953.21727,
+          "uid": "station-51",
+          "source_row": 51
+        },
+        {
+          "md": 1663.4,
+          "tvd": 1641.065986,
+          "inclination": 23.45,
+          "azimuth": 33.72,
+          "north": 6478731.602617,
+          "east": 434960.215466,
+          "uid": "station-52",
+          "source_row": 52
+        },
+        {
+          "md": 1710.4,
+          "tvd": 1683.641339,
+          "inclination": 26.64,
+          "azimuth": 33.77,
+          "north": 6478748.144497,
+          "east": 434971.266931,
+          "uid": "station-53",
+          "source_row": 53
+        },
+        {
+          "md": 1750.3,
+          "tvd": 1718.865725,
+          "inclination": 29.38,
+          "azimuth": 36.44,
+          "north": 6478763.457801,
+          "east": 434982.055288,
+          "uid": "station-54",
+          "source_row": 54
+        },
+        {
+          "md": 1790.4,
+          "tvd": 1753.704625,
+          "inclination": 29.98,
+          "azimuth": 36.55,
+          "north": 6478779.419815,
+          "east": 434993.86462,
+          "uid": "station-55",
+          "source_row": 55
+        },
+        {
+          "md": 1831.1,
+          "tvd": 1788.944751,
+          "inclination": 30.06,
+          "azimuth": 36.61,
+          "north": 6478795.771253,
+          "east": 435005.999432,
+          "uid": "station-56",
+          "source_row": 56
+        },
+        {
+          "md": 1871.1,
+          "tvd": 1823.570054,
+          "inclination": 30.03,
+          "azimuth": 36.77,
+          "north": 6478811.830658,
+          "east": 435017.965368,
+          "uid": "station-57",
+          "source_row": 57
+        },
+        {
+          "md": 1911.6,
+          "tvd": 1858.663915,
+          "inclination": 29.86,
+          "azimuth": 35.39,
+          "north": 6478828.168036,
+          "east": 435029.870831,
+          "uid": "station-58",
+          "source_row": 58
+        },
+        {
+          "md": 1952.2,
+          "tvd": 1893.888219,
+          "inclination": 29.78,
+          "azimuth": 34.81,
+          "north": 6478844.68577,
+          "east": 435041.479841,
+          "uid": "station-59",
+          "source_row": 59
+        },
+        {
+          "md": 1992.8,
+          "tvd": 1929.101907,
+          "inclination": 29.92,
+          "azimuth": 35.24,
+          "north": 6478861.233844,
+          "east": 435053.077888,
+          "uid": "station-60",
+          "source_row": 60
+        },
+        {
+          "md": 2027.3,
+          "tvd": 1959.008346,
+          "inclination": 29.89,
+          "azimuth": 35.13,
+          "north": 6478875.291678,
+          "east": 435062.989098,
+          "uid": "station-61",
+          "source_row": 61
+        },
+        {
+          "md": 2066.3,
+          "tvd": 1992.815645,
+          "inclination": 29.92,
+          "azimuth": 34.8,
+          "north": 6478891.226017,
+          "east": 435074.131911,
+          "uid": "station-62",
+          "source_row": 62
+        },
+        {
+          "md": 2113.7,
+          "tvd": 2033.923244,
+          "inclination": 29.8,
+          "azimuth": 35.71,
+          "north": 6478910.49695,
+          "east": 435087.753364,
+          "uid": "station-63",
+          "source_row": 63
+        },
+        {
+          "md": 2154.7,
+          "tvd": 2069.492921,
+          "inclination": 29.85,
+          "azimuth": 34.79,
+          "north": 6478927.149083,
+          "east": 435099.521774,
+          "uid": "station-64",
+          "source_row": 64
+        },
+        {
+          "md": 2194.3,
+          "tvd": 2103.842001,
+          "inclination": 29.84,
+          "azimuth": 36.98,
+          "north": 6478943.11332,
+          "east": 435111.071516,
+          "uid": "station-65",
+          "source_row": 65
+        },
+        {
+          "md": 2234.7,
+          "tvd": 2138.894833,
+          "inclination": 29.79,
+          "azimuth": 38.27,
+          "north": 6478959.021897,
+          "east": 435123.333614,
+          "uid": "station-66",
+          "source_row": 66
+        },
+        {
+          "md": 2275.1,
+          "tvd": 2173.917623,
+          "inclination": 30.01,
+          "azimuth": 37.36,
+          "north": 6478974.93142,
+          "east": 435135.680302,
+          "uid": "station-67",
+          "source_row": 67
+        },
+        {
+          "md": 2305.9,
+          "tvd": 2200.595753,
+          "inclination": 29.96,
+          "azimuth": 35.61,
+          "north": 6478987.306289,
+          "east": 435144.832432,
+          "uid": "station-68",
+          "source_row": 68
+        },
+        {
+          "md": 2396.5,
+          "tvd": 2279.049771,
+          "inclination": 30.06,
+          "azimuth": 35.35,
+          "north": 6479024.20606,
+          "east": 435171.133163,
+          "uid": "station-69",
+          "source_row": 69
+        },
+        {
+          "md": 2436.7,
+          "tvd": 2313.820063,
+          "inclination": 30.19,
+          "azimuth": 35.59,
+          "north": 6479040.637628,
+          "east": 435182.840812,
+          "uid": "station-70",
+          "source_row": 70
+        },
+        {
+          "md": 2470.8,
+          "tvd": 2343.290633,
+          "inclination": 30.22,
+          "azimuth": 36.84,
+          "north": 6479054.47809,
+          "east": 435192.976168,
+          "uid": "station-71",
+          "source_row": 71
+        },
+        {
+          "md": 2517.2,
+          "tvd": 2383.378734,
+          "inclination": 30.25,
+          "azimuth": 36.59,
+          "north": 6479073.207592,
+          "east": 435206.94431,
+          "uid": "station-72",
+          "source_row": 72
+        },
+        {
+          "md": 2557.9,
+          "tvd": 2418.548368,
+          "inclination": 30.19,
+          "azimuth": 34.71,
+          "north": 6479089.851664,
+          "east": 435218.882649,
+          "uid": "station-73",
+          "source_row": 73
+        },
+        {
+          "md": 2587.0,
+          "tvd": 2443.701758,
+          "inclination": 30.19,
+          "azimuth": 33.06,
+          "north": 6479101.99873,
+          "east": 435227.040524,
+          "uid": "station-74",
+          "source_row": 74
+        },
+        {
+          "md": 2621.1,
+          "tvd": 2473.226582,
+          "inclination": 29.93,
+          "azimuth": 25.32,
+          "north": 6479116.879945,
+          "east": 435235.359125,
+          "uid": "station-75",
+          "source_row": 75
+        },
+        {
+          "md": 2647.4,
+          "tvd": 2496.172888,
+          "inclination": 28.62,
+          "azimuth": 18.88,
+          "north": 6479128.774175,
+          "east": 435240.204774,
+          "uid": "station-76",
+          "source_row": 76
+        },
+        {
+          "md": 2688.1,
+          "tvd": 2532.154994,
+          "inclination": 27.17,
+          "azimuth": 11.08,
+          "north": 6479147.123776,
+          "east": 435245.146729,
+          "uid": "station-77",
+          "source_row": 77
+        },
+        {
+          "md": 2727.5,
+          "tvd": 2567.259431,
+          "inclination": 26.91,
+          "azimuth": 3.24,
+          "north": 6479164.85927,
+          "east": 435247.380153,
+          "uid": "station-78",
+          "source_row": 78
+        },
+        {
+          "md": 2768.6,
+          "tvd": 2603.942948,
+          "inclination": 26.81,
+          "azimuth": 353.59,
+          "north": 6479183.364844,
+          "east": 435246.870788,
+          "uid": "station-79",
+          "source_row": 79
+        },
+        {
+          "md": 2809.1,
+          "tvd": 2639.890498,
+          "inclination": 28.15,
+          "azimuth": 343.98,
+          "north": 6479201.633668,
+          "east": 435243.212594,
+          "uid": "station-80",
+          "source_row": 80
+        },
+        {
+          "md": 2849.4,
+          "tvd": 2675.099748,
+          "inclination": 30.2,
+          "azimuth": 333.38,
+          "north": 6479219.846568,
+          "east": 435236.041893,
+          "uid": "station-81",
+          "source_row": 81
+        },
+        {
+          "md": 2889.6,
+          "tvd": 2709.517251,
+          "inclination": 32.18,
+          "azimuth": 322.06,
+          "north": 6479237.344927,
+          "east": 435224.919057,
+          "uid": "station-82",
+          "source_row": 82
+        },
+        {
+          "md": 2930.4,
+          "tvd": 2743.566624,
+          "inclination": 34.72,
+          "azimuth": 315.89,
+          "north": 6479254.263727,
+          "east": 435210.144954,
+          "uid": "station-83",
+          "source_row": 83
+        },
+        {
+          "md": 2970.7,
+          "tvd": 2775.928082,
+          "inclination": 38.45,
+          "azimuth": 310.87,
+          "north": 6479270.712517,
+          "east": 435192.671491,
+          "uid": "station-84",
+          "source_row": 84
+        },
+        {
+          "md": 3010.9,
+          "tvd": 2806.557839,
+          "inclination": 42.29,
+          "azimuth": 305.91,
+          "north": 6479286.833875,
+          "east": 435172.252561,
+          "uid": "station-85",
+          "source_row": 85
+        },
+        {
+          "md": 3051.0,
+          "tvd": 2835.557502,
+          "inclination": 45.11,
+          "azimuth": 300.16,
+          "north": 6479301.892447,
+          "east": 435149.029701,
+          "uid": "station-86",
+          "source_row": 86
+        },
+        {
+          "md": 3091.4,
+          "tvd": 2863.29036,
+          "inclination": 48.2,
+          "azimuth": 296.12,
+          "north": 6479315.718478,
+          "east": 435123.123393,
+          "uid": "station-87",
+          "source_row": 87
+        },
+        {
+          "md": 3130.5,
+          "tvd": 2887.984994,
+          "inclination": 53.44,
+          "azimuth": 294.14,
+          "north": 6479328.566574,
+          "east": 435095.687013,
+          "uid": "station-88",
+          "source_row": 88
+        },
+        {
+          "md": 3171.2,
+          "tvd": 2911.045058,
+          "inclination": 57.55,
+          "azimuth": 289.29,
+          "north": 6479340.934739,
+          "east": 435064.536231,
+          "uid": "station-89",
+          "source_row": 89
+        },
+        {
+          "md": 3212.1,
+          "tvd": 2931.628756,
+          "inclination": 62.02,
+          "azimuth": 285.32,
+          "north": 6479351.415537,
+          "east": 435030.803056,
+          "uid": "station-90",
+          "source_row": 90
+        },
+        {
+          "md": 3251.6,
+          "tvd": 2949.802843,
+          "inclination": 63.21,
+          "azimuth": 281.36,
+          "north": 6479359.499223,
+          "east": 434996.684719,
+          "uid": "station-91",
+          "source_row": 91
+        },
+        {
+          "md": 3292.0,
+          "tvd": 2969.527926,
+          "inclination": 58.32,
+          "azimuth": 281.29,
+          "north": 6479366.420596,
+          "east": 434962.127736,
+          "uid": "station-92",
+          "source_row": 92
+        },
+        {
+          "md": 3333.1,
+          "tvd": 2992.696454,
+          "inclination": 53.03,
+          "azimuth": 282.89,
+          "north": 6479373.512272,
+          "east": 434928.948479,
+          "uid": "station-93",
+          "source_row": 93
+        },
+        {
+          "md": 3373.4,
+          "tvd": 3018.612329,
+          "inclination": 46.91,
+          "azimuth": 287.36,
+          "north": 6479381.504207,
+          "east": 434899.17329,
+          "uid": "station-94",
+          "source_row": 94
+        },
+        {
+          "md": 3413.8,
+          "tvd": 3046.875735,
+          "inclination": 44.3,
+          "azimuth": 285.04,
+          "north": 6479389.56862,
+          "east": 434871.462118,
+          "uid": "station-95",
+          "source_row": 95
+        },
+        {
+          "md": 3454.1,
+          "tvd": 3075.895037,
+          "inclination": 43.58,
+          "azimuth": 283.54,
+          "north": 6479396.472926,
+          "east": 434844.365352,
+          "uid": "station-96",
+          "source_row": 96
+        },
+        {
+          "md": 3494.3,
+          "tvd": 3104.88791,
+          "inclination": 44.11,
+          "azimuth": 283.07,
+          "north": 6479402.880876,
+          "east": 434817.265988,
+          "uid": "station-97",
+          "source_row": 97
+        },
+        {
+          "md": 3534.6,
+          "tvd": 3133.825953,
+          "inclination": 44.1,
+          "azimuth": 283.1,
+          "north": 6479409.230796,
+          "east": 434789.946431,
+          "uid": "station-98",
+          "source_row": 98
+        },
+        {
+          "md": 3574.3,
+          "tvd": 3162.328373,
+          "inclination": 44.13,
+          "azimuth": 283.44,
+          "north": 6479415.574187,
+          "east": 434763.049198,
+          "uid": "station-99",
+          "source_row": 99
+        },
+        {
+          "md": 3615.2,
+          "tvd": 3191.704847,
+          "inclination": 44.05,
+          "azimuth": 284.07,
+          "north": 6479422.340415,
+          "east": 434735.407879,
+          "uid": "station-100",
+          "source_row": 100
+        },
+        {
+          "md": 3655.4,
+          "tvd": 3220.590955,
+          "inclination": 44.08,
+          "azimuth": 285.06,
+          "north": 6479429.371141,
+          "east": 434708.349014,
+          "uid": "station-101",
+          "source_row": 101
+        },
+        {
+          "md": 3671.1,
+          "tvd": 3231.87223,
+          "inclination": 44.05,
+          "azimuth": 285.44,
+          "north": 6479432.243143,
+          "east": 434697.814594,
+          "uid": "station-102",
+          "source_row": 102
+        },
+        {
+          "md": 3682.0,
+          "tvd": 3239.706424,
+          "inclination": 44.05,
+          "azimuth": 285.44,
+          "north": 6479434.260792,
+          "east": 434690.509493,
+          "uid": "station-103",
+          "source_row": 103
+        }
+      ],
+      "mapping": {
+        "md": 0,
+        "inclination": 1,
+        "azimuth": 2
+      },
+      "reference": {
+        "encoding": "utf-8-sig",
+        "witsml_validator": "komle",
+        "length_unit": "m",
+        "angle_unit": "deg",
+        "wellbore_name": "F-1 A",
+        "coordinates_are_offsets": false,
+        "crs": "EPSG:23031",
+        "depth_datum": "Rotary Table(54.90m)",
+        "north_reference": "GRID_NORTH",
+        "wellhead_north": 6478566.687,
+        "wellhead_east": 435046.488,
+        "origin_md": 145.9,
+        "origin_north": 6478566.687,
+        "origin_east": 435046.488,
+        "origin_tvd": 145.9,
+        "witsml_version": "2.0",
+        "trajectory_uid": "9d857f51-f815-4f86-8566-2acc263569f6"
+      },
+      "kind": "ACTUAL",
+      "label": "F-1 A"
+    }
+  ],
+  "diagnostics": [],
+  "metadata": {
+    "encoding": "utf-8-sig",
+    "witsml_validator": "komle",
+    "engineering_tables": {
+      "basic": {},
+      "targets": [],
+      "design_nodes": [],
+      "design_details": [],
+      "survey": [],
+      "target_points": [],
+      "locators": {}
+    }
+  },
+  "text_excerpt": "<?xml version=\"1.0\" encoding=\"utf-8\"?><ns1:Trajectory schemaVersion=\"2.0\" uuid=\"9d857f51-f815-4f86-8566-2acc263569f6\" xmlns:ns2=\"http://www.energistics.org/energyml/data/commonv2\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:ns1=\"http://www.energistics.org/energyml/data/witsmlv2\"><ns2:Citation><ns2:Title>F-1 A</ns2:Title><ns2:Originator>realtime-drilling-engineering-system</ns2:Originator><ns2:Creation>2026-11-25T10:19:57.61447Z</ns2:Creation><ns2:Format>WITSML 2.0</ns2:Format></ns2:Citation><ns1:GrowingStatus>inactive</ns1:GrowingStatus><ns1:AziRef>grid north</ns1:AziRef><ns1:TrajectoryStation uid=\"station-1\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">145.9</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">145.9</ns1:Tvd><ns1:Incl uom=\"dega\">0.0</ns1:Incl><ns1:Azi uom=\"dega\">0.0</ns1:Azi><ns1:DispNs uom=\"m\">0.0</ns1:DispNs><ns1:DispEw uom=\"m\">0.0</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.488</ns1:Coordinate1><ns1:Coordinate2>6478566.687</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-2\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">150.15</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">150.15</ns1:Tvd><ns1:Incl uom=\"dega\">0.0</ns1:Incl><ns1:Azi uom=\"dega\">0.0</ns1:Azi><ns1:DispNs uom=\"m\">0.0</ns1:DispNs><ns1:DispEw uom=\"m\">0.0</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.488</ns1:Coordinate1><ns1:Coordinate2>6478566.687</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-3\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">160.45</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">160.45</ns1:Tvd><ns1:Incl uom=\"dega\">0.0</ns1:Incl><ns1:Azi uom=\"dega\">0.0</ns1:Azi><ns1:DispNs uom=\"m\">0.0</ns1:DispNs><ns1:DispEw uom=\"m\">0.0</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.488</ns1:Coordinate1><ns1:Coordinate2>6478566.687</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-4\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">170.04</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">170.04</ns1:Tvd><ns1:Incl uom=\"dega\">0.0</ns1:Incl><ns1:Azi uom=\"dega\">0.0</ns1:Azi><ns1:DispNs uom=\"m\">0.0</ns1:DispNs><ns1:DispEw uom=\"m\">0.0</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.488</ns1:Coordinate1><ns1:Coordinate2>6478566.687</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-5\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">179.79</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">179.79</ns1:Tvd><ns1:Incl uom=\"dega\">0.0</ns1:Incl><ns1:Azi uom=\"dega\">0.0</ns1:Azi><ns1:DispNs uom=\"m\">0.0</ns1:DispNs><ns1:DispEw uom=\"m\">0.0</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.488</ns1:Coordinate1><ns1:Coordinate2>6478566.687</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-6\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">189.74</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">189.74</ns1:Tvd><ns1:Incl uom=\"dega\">0.0</ns1:Incl><ns1:Azi uom=\"dega\">0.0</ns1:Azi><ns1:DispNs uom=\"m\">0.0</ns1:DispNs><ns1:DispEw uom=\"m\">0.0</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.488</ns1:Coordinate1><ns1:Coordinate2>6478566.687</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-7\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">198.5</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">198.5</ns1:Tvd><ns1:Incl uom=\"dega\">0.0</ns1:Incl><ns1:Azi uom=\"dega\">0.0</ns1:Azi><ns1:DispNs uom=\"m\">0.0</ns1:DispNs><ns1:DispEw uom=\"m\">0.0</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.488</ns1:Coordinate1><ns1:Coordinate2>6478566.687</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-8\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">210.7</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">210.7</ns1:Tvd><ns1:Incl uom=\"dega\">0.0</ns1:Incl><ns1:Azi uom=\"dega\">0.0</ns1:Azi><ns1:DispNs uom=\"m\">0.0</ns1:DispNs><ns1:DispEw uom=\"m\">0.0</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.488</ns1:Coordinate1><ns1:Coordinate2>6478566.687</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-9\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">237.6</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">237.595377</ns1:Tvd><ns1:Incl uom=\"dega\">1.84</ns1:Incl><ns1:Azi uom=\"dega\">302.24</ns1:Azi><ns1:DispNs uom=\"m\">0.2304030004888773</ns1:DispNs><ns1:DispEw uom=\"m\">-0.3653070000000298</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.122693</ns1:Coordinate1><ns1:Coordinate2>6478566.917403</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-10\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">251.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">251.08815</ns1:Tvd><ns1:Incl uom=\"dega\">1.91</ns1:Incl><ns1:Azi uom=\"dega\">304.7</ns1:Azi><ns1:DispNs uom=\"m\">0.47409600019454956</ns1:DispNs><ns1:DispEw uom=\"m\">-0.7335859999875538</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435045.754414</ns1:Coordinate1><ns1:Coordinate2>6478567.161096</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-11\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">264.9</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">264.878016</ns1:Tvd><ns1:Incl uom=\"dega\">2.47</ns1:Incl><ns1:Azi uom=\"dega\">305.76</ns1:Azi><ns1:DispNs uom=\"m\">0.7787950001657009</ns1:DispNs><ns1:DispEw uom=\"m\">-1.1639650000142865</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435045.324035</ns1:Coordinate1><ns1:Coordinate2>6478567.465795</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-12\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">279.2</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">279.166862</ns1:Tvd><ns1:Incl uom=\"dega\">2.05</ns1:Incl><ns1:Azi uom=\"dega\">306.81</ns1:Azi><ns1:DispNs uom=\"m\">1.112116999924183</ns1:DispNs><ns1:DispEw uom=\"m\">-1.6187860000063665</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435044.869214</ns1:Coordinate1><ns1:Coordinate2>6478567.799117</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-13\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">292.7</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">292.659235</ns1:Tvd><ns1:Incl uom=\"dega\">1.8</ns1:Incl><ns1:Azi uom=\"dega\">304.0</ns1:Azi><ns1:DispNs uom=\"m\">1.375351999886334</ns1:DispNs><ns1:DispEw uom=\"m\">-1.9878800000296906</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435044.50012</ns1:Coordinate1><ns1:Coordinate2>6478568.062352</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-14\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">302.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">302.755988</ns1:Tvd><ns1:Incl uom=\"dega\">1.13</ns1:Incl><ns1:Azi uom=\"dega\">330.72</ns1:Azi><ns1:DispNs uom=\"m\">1.5509240003302693</ns1:DispNs><ns1:DispEw uom=\"m\">-2.1680969999870285</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435044.319903</ns1:Coordinate1><ns1:Coordinate2>6478568.237924</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-15\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">315.5</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">315.452856</ns1:Tvd><ns1:Incl uom=\"dega\">1.41</ns1:Incl><ns1:Azi uom=\"dega\">333.18</ns1:Azi><ns1:DispNs uom=\"m\">1.799596999771893</ns1:DispNs><ns1:DispEw uom=\"m\">-2.299843000015244</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435044.188157</ns1:Coordinate1><ns1:Coordinate2>6478568.486597</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-16\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">332.2</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">332.143575</ns1:Tvd><ns1:Incl uom=\"dega\">2.4</ns1:Incl><ns1:Azi uom=\"dega\">314.19</ns1:Azi><ns1:DispNs uom=\"m\">2.226704000495374</ns1:DispNs><ns1:DispEw uom=\"m\">-2.643276999995578</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435043.844723</ns1:Coordinate1><ns1:Coordinate2>6478568.913704</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-17\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">342.2</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">342.133428</ns1:Tvd><ns1:Incl uom=\"dega\">2.78</ns1:Incl><ns1:Azi uom=\"dega\">301.18</ns1:Azi><ns1:DispNs uom=\"m\">2.4982040002942085</ns1:DispNs><ns1:DispEw uom=\"m\">-3.000887000001967</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435043.487113</ns1:Coordinate1><ns1:Coordinate2>6478569.185204</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-18\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">358.5</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">358.410509</ns1:Tvd><ns1:Incl uom=\"dega\">3.3</ns1:Incl><ns1:Azi uom=\"dega\">293.1</ns1:Azi><ns1:DispNs uom=\"m\">2.886921999976039</ns1:DispNs><ns1:DispEw uom=\"m\">-3.770611000014469</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435042.717389</ns1:Coordinate1><ns1:Coordinate2>6478569.573922</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-19\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">378.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">377.880422</ns1:Tvd><ns1:Incl uom=\"dega\">3.07</ns1:Incl><ns1:Azi uom=\"dega\">298.6</ns1:Azi><ns1:DispNs uom=\"m\">3.357082000002265</ns1:DispNs><ns1:DispEw uom=\"m\">-4.7453199999872595</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435041.74268</ns1:Coordinate1><ns1:Coordinate2>6478570.044082</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-20\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">414.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">414.623624</ns1:Tvd><ns1:Incl uom=\"dega\">3.3</ns1:Incl><ns1:Azi uom=\"dega\">293.64</ns1:Azi><ns1:DispNs uom=\"m\">4.253519999794662</ns1:DispNs><ns1:DispEw uom=\"m\">-6.580812000029255</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435039.907188</ns1:Coordinate1><ns1:Coordinate2>6478570.94052</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-21\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">455.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">455.160887</ns1:Tvd><ns1:Incl uom=\"dega\">3.07</ns1:Incl><ns1:Azi uom=\"dega\">292.72</ns1:Azi><ns1:DispNs uom=\"m\">5.141998000442982</ns1:DispNs><ns1:DispEw uom=\"m\">-8.654128000023775</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435037.833872</ns1:Coordinate1><ns1:Coordinate2>6478571.828998</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-22\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">495.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">495.107687</ns1:Tvd><ns1:Incl uom=\"dega\">2.84</ns1:Incl><ns1:Azi uom=\"dega\">290.41</ns1:Azi><ns1:DispNs uom=\"m\">5.901273000054061</ns1:DispNs><ns1:DispEw uom=\"m\">-10.57086600002367</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435035.917134</ns1:Coordinate1><ns1:Coordinate2>6478572.588273</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-23\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">535.6</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">535.259537</ns1:Tvd><ns1:Incl uom=\"dega\">2.77</ns1:Incl><ns1:Azi uom=\"dega\">293.07</ns1:Azi><ns1:DispNs uom=\"m\">6.629212999716401</ns1:DispNs><ns1:DispEw uom=\"m\">-12.397927000012714</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435034.090073</ns1:Coordinate1><ns1:Coordinate2>6478573.316213</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-24\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">575.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">575.407574</ns1:Tvd><ns1:Incl uom=\"dega\">3.06</ns1:Incl><ns1:Azi uom=\"dega\">287.04</ns1:Azi><ns1:DispNs uom=\"m\">7.324275000020862</ns1:DispNs><ns1:DispEw uom=\"m\">-14.317489000037313</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435032.170511</ns1:Coordinate1><ns1:Coordinate2>6478574.011275</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-25\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">616.5</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">616.030946</ns1:Tvd><ns1:Incl uom=\"dega\">4.01</ns1:Incl><ns1:Azi uom=\"dega\">305.32</ns1:Azi><ns1:DispNs uom=\"m\">8.465417999774218</ns1:DispNs><ns1:DispEw uom=\"m\">-16.517385000013746</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435029.970615</ns1:Coordinate1><ns1:Coordinate2>6478575.152418</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-26\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">656.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">656.172162</ns1:Tvd><ns1:Incl uom=\"dega\">6.13</ns1:Incl><ns1:Azi uom=\"dega\">317.8</ns1:Azi><ns1:DispNs uom=\"m\">10.87442300003022</ns1:DispNs><ns1:DispEw uom=\"m\">-19.112843000038993</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435027.375157</ns1:Coordinate1><ns1:Coordinate2>6478577.561423</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-27\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">697.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">696.154187</ns1:Tvd><ns1:Incl uom=\"dega\">8.24</ns1:Incl><ns1:Azi uom=\"dega\">324.71</ns1:Azi><ns1:DispNs uom=\"m\">14.826151999644935</ns1:DispNs><ns1:DispEw uom=\"m\">-22.226983000000473</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435024.261017</ns1:Coordinate1><ns1:Coordinate2>6478581.513152</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-28\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">720.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">718.777726</ns1:Tvd><ns1:Incl uom=\"dega\">9.57</ns1:Incl><ns1:Azi uom=\"dega\">322.37</ns1:Azi><ns1:DispNs uom=\"m\">17.673333999700844</ns1:DispNs><ns1:DispEw uom=\"m\">-24.337379000033252</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435022.150621</ns1:Coordinate1><ns1:Coordinate2>6478584.360334</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-29\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">737.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">735.905697</ns1:Tvd><ns1:Incl uom=\"dega\">10.71</ns1:Incl><ns1:Azi uom=\"dega\">320.81</ns1:Azi><ns1:DispNs uom=\"m\">20.072022000327706</ns1:DispNs><ns1:DispEw uom=\"m\">-26.242198000021745</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435020.245802</ns1:Coordinate1><ns1:Coordinate2>6478586.759022</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-30\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">756.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">754.977731</ns1:Tvd><ns1:Incl uom=\"dega\">10.39</ns1:Incl><ns1:Azi uom=\"dega\">320.18</ns1:Azi><ns1:DispNs uom=\"m\">22.81278899963945</ns1:DispNs><ns1:DispEw uom=\"m\">-28.501533000031486</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435017.986467</ns1:Coordinate1><ns1:Coordinate2>6478589.499789</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-31\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">798.9</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">796.420664</ns1:Tvd><ns1:Incl uom=\"dega\">9.88</ns1:Incl><ns1:Azi uom=\"dega\">320.5</ns1:Azi><ns1:DispNs uom=\"m\">28.51563100051135</ns1:DispNs><ns1:DispEw uom=\"m\">-33.23007200000575</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435013.257928</ns1:Coordinate1><ns1:Coordinate2>6478595.202631</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-32\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">838.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">835.227517</ns1:Tvd><ns1:Incl uom=\"dega\">10.04</ns1:Incl><ns1:Azi uom=\"dega\">315.72</ns1:Azi><ns1:DispNs uom=\"m\">33.5828109998256</ns1:DispNs><ns1:DispEw uom=\"m\">-37.778032000001986</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435008.709968</ns1:Coordinate1><ns1:Coordinate2>6478600.269811</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-33\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">868.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">864.421128</ns1:Tvd><ns1:Incl uom=\"dega\">11.16</ns1:Incl><ns1:Azi uom=\"dega\">309.73</ns1:Azi><ns1:DispNs uom=\"m\">37.27362900041044</ns1:DispNs><ns1:DispEw uom=\"m\">-41.79620700003579</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435004.691793</ns1:Coordinate1><ns1:Coordinate2>6478603.960629</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-34\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">878.2</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">874.426181</ns1:Tvd><ns1:Incl uom=\"dega\">11.28</ns1:Incl><ns1:Azi uom=\"dega\">310.41</ns1:Azi><ns1:DispNs uom=\"m\">38.55124100018293</ns1:DispNs><ns1:DispEw uom=\"m\">-43.31493600003887</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435003.173064</ns1:Coordinate1><ns1:Coordinate2>6478605.238241</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-35\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">918.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">913.497131</ns1:Tvd><ns1:Incl uom=\"dega\">10.7</ns1:Incl><ns1:Azi uom=\"dega\">315.76</ns1:Azi><ns1:DispNs uom=\"m\">43.721773999743164</ns1:DispNs><ns1:DispEw uom=\"m\">-48.85670000000391</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434997.6313</ns1:Coordinate1><ns1:Coordinate2>6478610.408774</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-36\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">999.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">993.315206</ns1:Tvd><ns1:Incl uom=\"dega\">8.88</ns1:Incl><ns1:Azi uom=\"dega\">319.88</ns1:Azi><ns1:DispNs uom=\"m\">53.890633000060916</ns1:DispNs><ns1:DispEw uom=\"m\">-58.13229099998716</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434988.355709</ns1:Coordinate1><ns1:Coordinate2>6478620.577633</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-37\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1079.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1073.125905</ns1:Tvd><ns1:Incl uom=\"dega\">9.07</ns1:Incl><ns1:Azi uom=\"dega\">320.34</ns1:Azi><ns1:DispNs uom=\"m\">63.56248299963772</ns1:DispNs><ns1:DispEw uom=\"m\">-66.21565299999202</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434980.272347</ns1:Coordinate1><ns1:Coordinate2>6478630.249483</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-38\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1120.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1113.080509</ns1:Tvd><ns1:Incl uom=\"dega\">11.38</ns1:Incl><ns1:Azi uom=\"dega\">312.16</ns1:Azi><ns1:DispNs uom=\"m\">68.71554800029844</ns1:DispNs><ns1:DispEw uom=\"m\">-71.22817499999655</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434975.259825</ns1:Coordinate1><ns1:Coordinate2>6478635.402548</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-39\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1160.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1152.653238</ns1:Tvd><ns1:Incl uom=\"dega\">11.86</ns1:Incl><ns1:Azi uom=\"dega\">307.61</ns1:Azi><ns1:DispNs uom=\"m\">73.92455499991775</ns1:DispNs><ns1:DispEw uom=\"m\">-77.47165399999358</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434969.016346</ns1:Coordinate1><ns1:Coordinate2>6478640.611555</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-40\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1201.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1192.007276</ns1:Tvd><ns1:Incl uom=\"dega\">11.69</ns1:Incl><ns1:Azi uom=\"dega\">307.74</ns1:Azi><ns1:DispNs uom=\"m\">78.93837099988014</ns1:DispNs><ns1:DispEw uom=\"m\">-83.96473499998683</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434962.523265</ns1:Coordinate1><ns1:Coordinate2>6478645.625371</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-41\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1241.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1231.514718</ns1:Tvd><ns1:Incl uom=\"dega\">12.44</ns1:Incl><ns1:Azi uom=\"dega\">309.36</ns1:Azi><ns1:DispNs uom=\"m\">84.20324499998242</ns1:DispNs><ns1:DispEw uom=\"m\">-90.5658800000092</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434955.92212</ns1:Coordinate1><ns1:Coordinate2>6478650.890245</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-42\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1281.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1270.994785</ns1:Tvd><ns1:Incl uom=\"dega\">12.06</ns1:Incl><ns1:Azi uom=\"dega\">309.62</ns1:Azi><ns1:DispNs uom=\"m\">89.6542859999463</ns1:DispNs><ns1:DispEw uom=\"m\">-97.18134100001771</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434949.306659</ns1:Coordinate1><ns1:Coordinate2>6478656.341286</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-43\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1322.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1310.78535</ns1:Tvd><ns1:Incl uom=\"dega\">10.85</ns1:Incl><ns1:Azi uom=\"dega\">310.25</ns1:Azi><ns1:DispNs uom=\"m\">94.82818500045687</ns1:DispNs><ns1:DispEw uom=\"m\">-103.36517800000729</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434943.122822</ns1:Coordinate1><ns1:Coordinate2>6478661.515185</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-44\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1335.6</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1323.763827</ns1:Tvd><ns1:Incl uom=\"dega\">10.17</ns1:Incl><ns1:Azi uom=\"dega\">309.34</ns1:Azi><ns1:DispNs uom=\"m\">96.36967699974775</ns1:DispNs><ns1:DispEw uom=\"m\">-105.21470599999884</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434941.273294</ns1:Coordinate1><ns1:Coordinate2>6478663.056677</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-45\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1387.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1374.650366</ns1:Tvd><ns1:Incl uom=\"dega\">7.66</ns1:Incl><ns1:Azi uom=\"dega\">329.93</ns1:Azi><ns1:DispNs uom=\"m\">102.2246900005266</ns1:DispNs><ns1:DispEw uom=\"m\">-110.45303100004094</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434936.034969</ns1:Coordinate1><ns1:Coordinate2>6478668.91169</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-46\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1428.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1415.041661</ns1:Tvd><ns1:Incl uom=\"dega\">10.47</ns1:Incl><ns1:Azi uom=\"dega\">345.74</ns1:Azi><ns1:DispNs uom=\"m\">108.18748600035906</ns1:DispNs><ns1:DispEw uom=\"m\">-112.7350350000197</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434933.752965</ns1:Coordinate1><ns1:Coordinate2>6478674.874486</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-47\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1468.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1454.571694</ns1:Tvd><ns1:Incl uom=\"dega\">12.18</ns1:Incl><ns1:Azi uom=\"dega\">6.35</ns1:Azi><ns1:DispNs uom=\"m\">115.96533100027591</ns1:DispNs><ns1:DispEw uom=\"m\">-113.16699200001312</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434933.321008</ns1:Coordinate1><ns1:Coordinate2>6478682.652331</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-48\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1508.7</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1493.963985</ns1:Tvd><ns1:Incl uom=\"dega\">13.62</ns1:Incl><ns1:Azi uom=\"dega\">22.56</ns1:Azi><ns1:DispNs uom=\"m\">124.59708099998534</ns1:DispNs><ns1:DispEw uom=\"m\">-110.86982500000158</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434935.618175</ns1:Coordinate1><ns1:Coordinate2>6478691.284081</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-49\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1551.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1535.198549</ns1:Tvd><ns1:Incl uom=\"dega\">15.49</ns1:Incl><ns1:Azi uom=\"dega\">29.92</ns1:Azi><ns1:DispNs uom=\"m\">134.16112999990582</ns1:DispNs><ns1:DispEw uom=\"m\">-106.1072770000319</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434940.380723</ns1:Coordinate1><ns1:Coordinate2>6478700.84813</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-50\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1589.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1571.41274</ns1:Tvd><ns1:Incl uom=\"dega\">17.8</ns1:Incl><ns1:Azi uom=\"dega\">32.61</ns1:Azi><ns1:DispNs uom=\"m\">143.40425700042397</ns1:DispNs><ns1:DispEw uom=\"m\">-100.47504900000058</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434946.012951</ns1:Coordinate1><ns1:Coordinate2>6478710.091257</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-51\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1629.5</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1609.604329</ns1:Tvd><ns1:Incl uom=\"dega\">20.24</ns1:Incl><ns1:Azi uom=\"dega\">33.68</ns1:Azi><ns1:DispNs uom=\"m\">154.4228189997375</ns1:DispNs><ns1:DispEw uom=\"m\">-93.27072999998927</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434953.21727</ns1:Coordinate1><ns1:Coordinate2>6478721.109819</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-52\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1663.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1641.065986</ns1:Tvd><ns1:Incl uom=\"dega\">23.45</ns1:Incl><ns1:Azi uom=\"dega\">33.72</ns1:Azi><ns1:DispNs uom=\"m\">164.9156170003116</ns1:DispNs><ns1:DispEw uom=\"m\">-86.27253399998881</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434960.215466</ns1:Coordinate1><ns1:Coordinate2>6478731.602617</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-53\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1710.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1683.641339</ns1:Tvd><ns1:Incl uom=\"dega\">26.64</ns1:Incl><ns1:Azi uom=\"dega\">33.77</ns1:Azi><ns1:DispNs uom=\"m\">181.45749699976295</ns1:DispNs><ns1:DispEw uom=\"m\">-75.22106900002109</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434971.266931</ns1:Coordinate1><ns1:Coordinate2>6478748.144497</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-54\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1750.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1718.865725</ns1:Tvd><ns1:Incl uom=\"dega\">29.38</ns1:Incl><ns1:Azi uom=\"dega\">36.44</ns1:Azi><ns1:DispNs uom=\"m\">196.77080100029707</ns1:DispNs><ns1:DispEw uom=\"m\">-64.43271200003801</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434982.055288</ns1:Coordinate1><ns1:Coordinate2>6478763.457801</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-55\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1790.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1753.704625</ns1:Tvd><ns1:Incl uom=\"dega\">29.98</ns1:Incl><ns1:Azi uom=\"dega\">36.55</ns1:Azi><ns1:DispNs uom=\"m\">212.73281500022858</ns1:DispNs><ns1:DispEw uom=\"m\">-52.623380000004545</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434993.86462</ns1:Coordinate1><ns1:Coordinate2>6478779.419815</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-56\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1831.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1788.944751</ns1:Tvd><ns1:Incl uom=\"dega\">30.06</ns1:Incl><ns1:Azi uom=\"dega\">36.61</ns1:Azi><ns1:DispNs uom=\"m\">229.0842530000955</ns1:DispNs><ns1:DispEw uom=\"m\">-40.48856800002977</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435005.999432</ns1:Coordinate1><ns1:Coordinate2>6478795.771253</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-57\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1871.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1823.570054</ns1:Tvd><ns1:Incl uom=\"dega\">30.03</ns1:Incl><ns1:Azi uom=\"dega\">36.77</ns1:Azi><ns1:DispNs uom=\"m\">245.14365800004452</ns1:DispNs><ns1:DispEw uom=\"m\">-28.522632000036538</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435017.965368</ns1:Coordinate1><ns1:Coordinate2>6478811.830658</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-58\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1911.6</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1858.663915</ns1:Tvd><ns1:Incl uom=\"dega\">29.86</ns1:Incl><ns1:Azi uom=\"dega\">35.39</ns1:Azi><ns1:DispNs uom=\"m\">261.48103599995375</ns1:DispNs><ns1:DispEw uom=\"m\">-16.617169000033755</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435029.870831</ns1:Coordinate1><ns1:Coordinate2>6478828.168036</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-59\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1952.2</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1893.888219</ns1:Tvd><ns1:Incl uom=\"dega\">29.78</ns1:Incl><ns1:Azi uom=\"dega\">34.81</ns1:Azi><ns1:DispNs uom=\"m\">277.99877000041306</ns1:DispNs><ns1:DispEw uom=\"m\">-5.008159000019077</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435041.479841</ns1:Coordinate1><ns1:Coordinate2>6478844.68577</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-60\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1992.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1929.101907</ns1:Tvd><ns1:Incl uom=\"dega\">29.92</ns1:Incl><ns1:Azi uom=\"dega\">35.24</ns1:Azi><ns1:DispNs uom=\"m\">294.5468439999968</ns1:DispNs><ns1:DispEw uom=\"m\">6.589887999987695</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435053.077888</ns1:Coordinate1><ns1:Coordinate2>6478861.233844</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-61\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2027.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1959.008346</ns1:Tvd><ns1:Incl uom=\"dega\">29.89</ns1:Incl><ns1:Azi uom=\"dega\">35.13</ns1:Azi><ns1:DispNs uom=\"m\">308.6046780003235</ns1:DispNs><ns1:DispEw uom=\"m\">16.50109799997881</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435062.989098</ns1:Coordinate1><ns1:Coordinate2>6478875.291678</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-62\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2066.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1992.815645</ns1:Tvd><ns1:Incl uom=\"dega\">29.92</ns1:Incl><ns1:Azi uom=\"dega\">34.8</ns1:Azi><ns1:DispNs uom=\"m\">324.5390170002356</ns1:DispNs><ns1:DispEw uom=\"m\">27.64391099999193</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435074.131911</ns1:Coordinate1><ns1:Coordinate2>6478891.226017</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-63\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2113.7</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2033.923244</ns1:Tvd><ns1:Incl uom=\"dega\">29.8</ns1:Incl><ns1:Azi uom=\"dega\">35.71</ns1:Azi><ns1:DispNs uom=\"m\">343.80994999967515</ns1:DispNs><ns1:DispEw uom=\"m\">41.26536399999168</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435087.753364</ns1:Coordinate1><ns1:Coordinate2>6478910.49695</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-64\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2154.7</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2069.492921</ns1:Tvd><ns1:Incl uom=\"dega\">29.85</ns1:Incl><ns1:Azi uom=\"dega\">34.79</ns1:Azi><ns1:DispNs uom=\"m\">360.4620829997584</ns1:DispNs><ns1:DispEw uom=\"m\">53.03377400001045</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435099.521774</ns1:Coordinate1><ns1:Coordinate2>6478927.149083</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-65\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2194.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2103.842001</ns1:Tvd><ns1:Incl uom=\"dega\">29.84</ns1:Incl><ns1:Azi uom=\"dega\">36.98</ns1:Azi><ns1:DispNs uom=\"m\">376.4263199996203</ns1:DispNs><ns1:DispEw uom=\"m\">64.58351600001333</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435111.071516</ns1:Coordinate1><ns1:Coordinate2>6478943.11332</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-66\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2234.7</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2138.894833</ns1:Tvd><ns1:Incl uom=\"dega\">29.79</ns1:Incl><ns1:Azi uom=\"dega\">38.27</ns1:Azi><ns1:DispNs uom=\"m\">392.3348970003426</ns1:DispNs><ns1:DispEw uom=\"m\">76.84561399999075</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435123.333614</ns1:Coordinate1><ns1:Coordinate2>6478959.021897</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-67\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2275.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2173.917623</ns1:Tvd><ns1:Incl uom=\"dega\">30.01</ns1:Incl><ns1:Azi uom=\"dega\">37.36</ns1:Azi><ns1:DispNs uom=\"m\">408.24442000035197</ns1:DispNs><ns1:DispEw uom=\"m\">89.19230200001039</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435135.680302</ns1:Coordinate1><ns1:Coordinate2>6478974.93142</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-68\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2305.9</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2200.595753</ns1:Tvd><ns1:Incl uom=\"dega\">29.96</ns1:Incl><ns1:Azi uom=\"dega\">35.61</ns1:Azi><ns1:DispNs uom=\"m\">420.6192890005186</ns1:DispNs><ns1:DispEw uom=\"m\">98.3444320000126</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435144.832432</ns1:Coordinate1><ns1:Coordinate2>6478987.306289</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-69\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2396.5</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2279.049771</ns1:Tvd><ns1:Incl uom=\"dega\">30.06</ns1:Incl><ns1:Azi uom=\"dega\">35.35</ns1:Azi><ns1:DispNs uom=\"m\">457.5190599998459</ns1:DispNs><ns1:DispEw uom=\"m\">124.64516299997922</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435171.133163</ns1:Coordinate1><ns1:Coordinate2>6479024.20606</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-70\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2436.7</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2313.820063</ns1:Tvd><ns1:Incl uom=\"dega\">30.19</ns1:Incl><ns1:Azi uom=\"dega\">35.59</ns1:Azi><ns1:DispNs uom=\"m\">473.95062800031155</ns1:DispNs><ns1:DispEw uom=\"m\">136.35281199996825</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435182.840812</ns1:Coordinate1><ns1:Coordinate2>6479040.637628</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-71\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2470.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2343.290633</ns1:Tvd><ns1:Incl uom=\"dega\">30.22</ns1:Incl><ns1:Azi uom=\"dega\">36.84</ns1:Azi><ns1:DispNs uom=\"m\">487.7910900004208</ns1:DispNs><ns1:DispEw uom=\"m\">146.48816800001077</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435192.976168</ns1:Coordinate1><ns1:Coordinate2>6479054.47809</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-72\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2517.2</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2383.378734</ns1:Tvd><ns1:Incl uom=\"dega\">30.25</ns1:Incl><ns1:Azi uom=\"dega\">36.59</ns1:Azi><ns1:DispNs uom=\"m\">506.52059200033545</ns1:DispNs><ns1:DispEw uom=\"m\">160.45630999997957</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435206.94431</ns1:Coordinate1><ns1:Coordinate2>6479073.207592</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-73\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2557.9</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2418.548368</ns1:Tvd><ns1:Incl uom=\"dega\">30.19</ns1:Incl><ns1:Azi uom=\"dega\">34.71</ns1:Azi><ns1:DispNs uom=\"m\">523.1646640002728</ns1:DispNs><ns1:DispEw uom=\"m\">172.39464899996528</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435218.882649</ns1:Coordinate1><ns1:Coordinate2>6479089.851664</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-74\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2587.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2443.701758</ns1:Tvd><ns1:Incl uom=\"dega\">30.19</ns1:Incl><ns1:Azi uom=\"dega\">33.06</ns1:Azi><ns1:DispNs uom=\"m\">535.3117300001904</ns1:DispNs><ns1:DispEw uom=\"m\">180.5525239999988</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435227.040524</ns1:Coordinate1><ns1:Coordinate2>6479101.99873</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-75\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2621.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2473.226582</ns1:Tvd><ns1:Incl uom=\"dega\">29.93</ns1:Incl><ns1:Azi uom=\"dega\">25.32</ns1:Azi><ns1:DispNs uom=\"m\">550.1929449997842</ns1:DispNs><ns1:DispEw uom=\"m\">188.87112500000512</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435235.359125</ns1:Coordinate1><ns1:Coordinate2>6479116.879945</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-76\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2647.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2496.172888</ns1:Tvd><ns1:Incl uom=\"dega\">28.62</ns1:Incl><ns1:Azi uom=\"dega\">18.88</ns1:Azi><ns1:DispNs uom=\"m\">562.087175000459</ns1:DispNs><ns1:DispEw uom=\"m\">193.71677399997134</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435240.204774</ns1:Coordinate1><ns1:Coordinate2>6479128.774175</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-77\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2688.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2532.154994</ns1:Tvd><ns1:Incl uom=\"dega\">27.17</ns1:Incl><ns1:Azi uom=\"dega\">11.08</ns1:Azi><ns1:DispNs uom=\"m\">580.436776000075</ns1:DispNs><ns1:DispEw uom=\"m\">198.65872899995884</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435245.146729</ns1:Coordinate1><ns1:Coordinate2>6479147.123776</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-78\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2727.5</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2567.259431</ns1:Tvd><ns1:Incl uom=\"dega\">26.91</ns1:Incl><ns1:Azi uom=\"dega\">3.24</ns1:Azi><ns1:DispNs uom=\"m\">598.1722699999809</ns1:DispNs><ns1:DispEw uom=\"m\">200.8921529999934</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435247.380153</ns1:Coordinate1><ns1:Coordinate2>6479164.85927</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-79\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2768.6</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2603.942948</ns1:Tvd><ns1:Incl uom=\"dega\">26.81</ns1:Incl><ns1:Azi uom=\"dega\">353.59</ns1:Azi><ns1:DispNs uom=\"m\">616.6778440000489</ns1:DispNs><ns1:DispEw uom=\"m\">200.38278799998807</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435246.870788</ns1:Coordinate1><ns1:Coordinate2>6479183.364844</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-80\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2809.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2639.890498</ns1:Tvd><ns1:Incl uom=\"dega\">28.15</ns1:Incl><ns1:Azi uom=\"dega\">343.98</ns1:Azi><ns1:DispNs uom=\"m\">634.9466679999605</ns1:DispNs><ns1:DispEw uom=\"m\">196.72459399997024</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435243.212594</ns1:Coordinate1><ns1:Coordinate2>6479201.633668</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-81\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2849.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2675.099748</ns1:Tvd><ns1:Incl uom=\"dega\">30.2</ns1:Incl><ns1:Azi uom=\"dega\">333.38</ns1:Azi><ns1:DispNs uom=\"m\">653.1595679996535</ns1:DispNs><ns1:DispEw uom=\"m\">189.55389300000388</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435236.041893</ns1:Coordinate1><ns1:Coordinate2>6479219.846568</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-82\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2889.6</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2709.517251</ns1:Tvd><ns1:Incl uom=\"dega\">32.18</ns1:Incl><ns1:Azi uom=\"dega\">322.06</ns1:Azi><ns1:DispNs uom=\"m\">670.6579269999638</ns1:DispNs><ns1:DispEw uom=\"m\">178.43105700000888</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435224.919057</ns1:Coordinate1><ns1:Coordinate2>6479237.344927</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-83\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2930.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2743.566624</ns1:Tvd><ns1:Incl uom=\"dega\">34.72</ns1:Incl><ns1:Azi uom=\"dega\">315.89</ns1:Azi><ns1:DispNs uom=\"m\">687.5767270000651</ns1:DispNs><ns1:DispEw uom=\"m\">163.6569540000055</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435210.144954</ns1:Coordinate1><ns1:Coordinate2>6479254.263727</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-84\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2970.7</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2775.928082</ns1:Tvd><ns1:Incl uom=\"dega\">38.45</ns1:Incl><ns1:Azi uom=\"dega\">310.87</ns1:Azi><ns1:DispNs uom=\"m\">704.0255169998854</ns1:DispNs><ns1:DispEw uom=\"m\">146.1834909999743</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435192.671491</ns1:Coordinate1><ns1:Coordinate2>6479270.712517</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-85\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3010.9</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2806.557839</ns1:Tvd><ns1:Incl uom=\"dega\">42.29</ns1:Incl><ns1:Azi uom=\"dega\">305.91</ns1:Azi><ns1:DispNs uom=\"m\">720.1468749996275</ns1:DispNs><ns1:DispEw uom=\"m\">125.76456099998904</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435172.252561</ns1:Coordinate1><ns1:Coordinate2>6479286.833875</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-86\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3051.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2835.557502</ns1:Tvd><ns1:Incl uom=\"dega\">45.11</ns1:Incl><ns1:Azi uom=\"dega\">300.16</ns1:Azi><ns1:DispNs uom=\"m\">735.2054470004514</ns1:DispNs><ns1:DispEw uom=\"m\">102.5417010000092</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435149.029701</ns1:Coordinate1><ns1:Coordinate2>6479301.892447</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-87\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3091.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2863.29036</ns1:Tvd><ns1:Incl uom=\"dega\">48.2</ns1:Incl><ns1:Azi uom=\"dega\">296.12</ns1:Azi><ns1:DispNs uom=\"m\">749.0314779998735</ns1:DispNs><ns1:DispEw uom=\"m\">76.63539299997501</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435123.123393</ns1:Coordinate1><ns1:Coordinate2>6479315.718478</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-88\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3130.5</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2887.984994</ns1:Tvd><ns1:Incl uom=\"dega\">53.44</ns1:Incl><ns1:Azi uom=\"dega\">294.14</ns1:Azi><ns1:DispNs uom=\"m\">761.8795739999041</ns1:DispNs><ns1:DispEw uom=\"m\">49.199013000004925</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435095.687013</ns1:Coordinate1><ns1:Coordinate2>6479328.566574</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-89\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3171.2</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2911.045058</ns1:Tvd><ns1:Incl uom=\"dega\">57.55</ns1:Incl><ns1:Azi uom=\"dega\">289.29</ns1:Azi><ns1:DispNs uom=\"m\">774.2477390002459</ns1:DispNs><ns1:DispEw uom=\"m\">18.04823099996429</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435064.536231</ns1:Coordinate1><ns1:Coordinate2>6479340.934739</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-90\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3212.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2931.628756</ns1:Tvd><ns1:Incl uom=\"dega\">62.02</ns1:Incl><ns1:Azi uom=\"dega\">285.32</ns1:Azi><ns1:DispNs uom=\"m\">784.7285369997844</ns1:DispNs><ns1:DispEw uom=\"m\">-15.684944000036921</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435030.803056</ns1:Coordinate1><ns1:Coordinate2>6479351.415537</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-91\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3251.6</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2949.802843</ns1:Tvd><ns1:Incl uom=\"dega\">63.21</ns1:Incl><ns1:Azi uom=\"dega\">281.36</ns1:Azi><ns1:DispNs uom=\"m\">792.8122230004519</ns1:DispNs><ns1:DispEw uom=\"m\">-49.803281000000425</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434996.684719</ns1:Coordinate1><ns1:Coordinate2>6479359.499223</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-92\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3292.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2969.527926</ns1:Tvd><ns1:Incl uom=\"dega\">58.32</ns1:Incl><ns1:Azi uom=\"dega\">281.29</ns1:Azi><ns1:DispNs uom=\"m\">799.7335959998891</ns1:DispNs><ns1:DispEw uom=\"m\">-84.3602640000172</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434962.127736</ns1:Coordinate1><ns1:Coordinate2>6479366.420596</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-93\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3333.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2992.696454</ns1:Tvd><ns1:Incl uom=\"dega\">53.03</ns1:Incl><ns1:Azi uom=\"dega\">282.89</ns1:Azi><ns1:DispNs uom=\"m\">806.8252720003948</ns1:DispNs><ns1:DispEw uom=\"m\">-117.53952099999879</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434928.948479</ns1:Coordinate1><ns1:Coordinate2>6479373.512272</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-94\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3373.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3018.612329</ns1:Tvd><ns1:Incl uom=\"dega\">46.91</ns1:Incl><ns1:Azi uom=\"dega\">287.36</ns1:Azi><ns1:DispNs uom=\"m\">814.8172070002183</ns1:DispNs><ns1:DispEw uom=\"m\">-147.31471000000602</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434899.17329</ns1:Coordinate1><ns1:Coordinate2>6479381.504207</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-95\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3413.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3046.875735</ns1:Tvd><ns1:Incl uom=\"dega\">44.3</ns1:Incl><ns1:Azi uom=\"dega\">285.04</ns1:Azi><ns1:DispNs uom=\"m\">822.8816200001165</ns1:DispNs><ns1:DispEw uom=\"m\">-175.02588199998718</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434871.462118</ns1:Coordinate1><ns1:Coordinate2>6479389.56862</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-96\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3454.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3075.895037</ns1:Tvd><ns1:Incl uom=\"dega\">43.58</ns1:Incl><ns1:Azi uom=\"dega\">283.54</ns1:Azi><ns1:DispNs uom=\"m\">829.7859260002151</ns1:DispNs><ns1:DispEw uom=\"m\">-202.12264800001867</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434844.365352</ns1:Coordinate1><ns1:Coordinate2>6479396.472926</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-97\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3494.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3104.88791</ns1:Tvd><ns1:Incl uom=\"dega\">44.11</ns1:Incl><ns1:Azi uom=\"dega\">283.07</ns1:Azi><ns1:DispNs uom=\"m\">836.1938760001212</ns1:DispNs><ns1:DispEw uom=\"m\">-229.2220119999838</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434817.265988</ns1:Coordinate1><ns1:Coordinate2>6479402.880876</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-98\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3534.6</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3133.825953</ns1:Tvd><ns1:Incl uom=\"dega\">44.1</ns1:Incl><ns1:Azi uom=\"dega\">283.1</ns1:Azi><ns1:DispNs uom=\"m\">842.5437960000709</ns1:DispNs><ns1:DispEw uom=\"m\">-256.5415689999936</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434789.946431</ns1:Coordinate1><ns1:Coordinate2>6479409.230796</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-99\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3574.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3162.328373</ns1:Tvd><ns1:Incl uom=\"dega\">44.13</ns1:Incl><ns1:Azi uom=\"dega\">283.44</ns1:Azi><ns1:DispNs uom=\"m\">848.8871870003641</ns1:DispNs><ns1:DispEw uom=\"m\">-283.43880200001877</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434763.049198</ns1:Coordinate1><ns1:Coordinate2>6479415.574187</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-100\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3615.2</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3191.704847</ns1:Tvd><ns1:Incl uom=\"dega\">44.05</ns1:Incl><ns1:Azi uom=\"dega\">284.07</ns1:Azi><ns1:DispNs uom=\"m\">855.6534150000662</ns1:DispNs><ns1:DispEw uom=\"m\">-311.08012100000633</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434735.407879</ns1:Coordinate1><ns1:Coordinate2>6479422.340415</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-101\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3655.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3220.590955</ns1:Tvd><ns1:Incl uom=\"dega\">44.08</ns1:Incl><ns1:Azi uom=\"dega\">285.06</ns1:Azi><ns1:DispNs uom=\"m\">862.6841409998015</ns1:DispNs><ns1:DispEw uom=\"m\">-338.1389860000345</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434708.349014</ns1:Coordinate1><ns1:Coordinate2>6479429.371141</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-102\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3671.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3231.87223</ns1:Tvd><ns1:Incl uom=\"dega\">44.05</ns1:Incl><ns1:Azi uom=\"dega\">285.44</ns1:Azi><ns1:DispNs uom=\"m\">865.5561429997906</ns1:DispNs><ns1:DispEw uom=\"m\">-348.67340600001626</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434697.814594</ns1:Coordinate1><ns1:Coordinate2>6479432.243143</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-103\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3682.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3239.706424</ns1:Tvd><ns1:Incl uom=\"dega\">44.05</ns1:Incl><ns1:Azi uom=\"dega\">285.44</ns1:Azi><ns1:DispNs uom=\"m\">867.5737920003012</ns1:DispNs><ns1:DispEw uom=\"m\">-355.97850700002164</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434690.509493</ns1:Coordinate1><ns1:Coordinate2>6479434.260792</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:Wellbore><ns2:ContentType>application/x-witsml+xml;version=2.0;type=obj_Wellbore</ns2:ContentType><ns2:Title>F-1 A</ns2:Title><ns2:Uuid>df13ae5e-5fa2-500b-bff8-7d9c8c89af37</ns2:Uuid></ns1:Wellbore></ns1:Trajectory>",
+  "document": {
+    "parser_version": "source-content-2026.11.24.witsml.1",
+    "format": "xml",
+    "title": "f1a-witsml20",
+    "source_sha256": "67543ebc3c17c2e0efeed916a28ac0658478085e24bba376d34548d0f6d107c0",
+    "metadata": {
+      "encoding": "utf-8-sig"
+    },
+    "blocks": [
+      {
+        "locator": "xml:original",
+        "title": "XML原文",
+        "type": "TEXT",
+        "semantic_type": "TEXT",
+        "text": "<?xml version=\"1.0\" encoding=\"utf-8\"?><ns1:Trajectory schemaVersion=\"2.0\" uuid=\"9d857f51-f815-4f86-8566-2acc263569f6\" xmlns:ns2=\"http://www.energistics.org/energyml/data/commonv2\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:ns1=\"http://www.energistics.org/energyml/data/witsmlv2\"><ns2:Citation><ns2:Title>F-1 A</ns2:Title><ns2:Originator>realtime-drilling-engineering-system</ns2:Originator><ns2:Creation>2026-11-25T10:19:57.61447Z</ns2:Creation><ns2:Format>WITSML 2.0</ns2:Format></ns2:Citation><ns1:GrowingStatus>inactive</ns1:GrowingStatus><ns1:AziRef>grid north</ns1:AziRef><ns1:TrajectoryStation uid=\"station-1\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">145.9</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">145.9</ns1:Tvd><ns1:Incl uom=\"dega\">0.0</ns1:Incl><ns1:Azi uom=\"dega\">0.0</ns1:Azi><ns1:DispNs uom=\"m\">0.0</ns1:DispNs><ns1:DispEw uom=\"m\">0.0</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.488</ns1:Coordinate1><ns1:Coordinate2>6478566.687</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-2\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">150.15</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">150.15</ns1:Tvd><ns1:Incl uom=\"dega\">0.0</ns1:Incl><ns1:Azi uom=\"dega\">0.0</ns1:Azi><ns1:DispNs uom=\"m\">0.0</ns1:DispNs><ns1:DispEw uom=\"m\">0.0</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.488</ns1:Coordinate1><ns1:Coordinate2>6478566.687</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-3\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">160.45</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">160.45</ns1:Tvd><ns1:Incl uom=\"dega\">0.0</ns1:Incl><ns1:Azi uom=\"dega\">0.0</ns1:Azi><ns1:DispNs uom=\"m\">0.0</ns1:DispNs><ns1:DispEw uom=\"m\">0.0</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.488</ns1:Coordinate1><ns1:Coordinate2>6478566.687</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-4\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">170.04</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">170.04</ns1:Tvd><ns1:Incl uom=\"dega\">0.0</ns1:Incl><ns1:Azi uom=\"dega\">0.0</ns1:Azi><ns1:DispNs uom=\"m\">0.0</ns1:DispNs><ns1:DispEw uom=\"m\">0.0</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.488</ns1:Coordinate1><ns1:Coordinate2>6478566.687</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-5\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">179.79</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">179.79</ns1:Tvd><ns1:Incl uom=\"dega\">0.0</ns1:Incl><ns1:Azi uom=\"dega\">0.0</ns1:Azi><ns1:DispNs uom=\"m\">0.0</ns1:DispNs><ns1:DispEw uom=\"m\">0.0</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.488</ns1:Coordinate1><ns1:Coordinate2>6478566.687</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-6\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">189.74</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">189.74</ns1:Tvd><ns1:Incl uom=\"dega\">0.0</ns1:Incl><ns1:Azi uom=\"dega\">0.0</ns1:Azi><ns1:DispNs uom=\"m\">0.0</ns1:DispNs><ns1:DispEw uom=\"m\">0.0</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.488</ns1:Coordinate1><ns1:Coordinate2>6478566.687</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-7\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">198.5</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">198.5</ns1:Tvd><ns1:Incl uom=\"dega\">0.0</ns1:Incl><ns1:Azi uom=\"dega\">0.0</ns1:Azi><ns1:DispNs uom=\"m\">0.0</ns1:DispNs><ns1:DispEw uom=\"m\">0.0</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.488</ns1:Coordinate1><ns1:Coordinate2>6478566.687</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-8\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">210.7</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">210.7</ns1:Tvd><ns1:Incl uom=\"dega\">0.0</ns1:Incl><ns1:Azi uom=\"dega\">0.0</ns1:Azi><ns1:DispNs uom=\"m\">0.0</ns1:DispNs><ns1:DispEw uom=\"m\">0.0</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.488</ns1:Coordinate1><ns1:Coordinate2>6478566.687</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-9\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">237.6</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">237.595377</ns1:Tvd><ns1:Incl uom=\"dega\">1.84</ns1:Incl><ns1:Azi uom=\"dega\">302.24</ns1:Azi><ns1:DispNs uom=\"m\">0.2304030004888773</ns1:DispNs><ns1:DispEw uom=\"m\">-0.3653070000000298</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435046.122693</ns1:Coordinate1><ns1:Coordinate2>6478566.917403</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-10\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">251.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">251.08815</ns1:Tvd><ns1:Incl uom=\"dega\">1.91</ns1:Incl><ns1:Azi uom=\"dega\">304.7</ns1:Azi><ns1:DispNs uom=\"m\">0.47409600019454956</ns1:DispNs><ns1:DispEw uom=\"m\">-0.7335859999875538</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435045.754414</ns1:Coordinate1><ns1:Coordinate2>6478567.161096</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-11\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">264.9</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">264.878016</ns1:Tvd><ns1:Incl uom=\"dega\">2.47</ns1:Incl><ns1:Azi uom=\"dega\">305.76</ns1:Azi><ns1:DispNs uom=\"m\">0.7787950001657009</ns1:DispNs><ns1:DispEw uom=\"m\">-1.1639650000142865</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435045.324035</ns1:Coordinate1><ns1:Coordinate2>6478567.465795</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-12\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">279.2</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">279.166862</ns1:Tvd><ns1:Incl uom=\"dega\">2.05</ns1:Incl><ns1:Azi uom=\"dega\">306.81</ns1:Azi><ns1:DispNs uom=\"m\">1.112116999924183</ns1:DispNs><ns1:DispEw uom=\"m\">-1.6187860000063665</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435044.869214</ns1:Coordinate1><ns1:Coordinate2>6478567.799117</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-13\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">292.7</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">292.659235</ns1:Tvd><ns1:Incl uom=\"dega\">1.8</ns1:Incl><ns1:Azi uom=\"dega\">304.0</ns1:Azi><ns1:DispNs uom=\"m\">1.375351999886334</ns1:DispNs><ns1:DispEw uom=\"m\">-1.9878800000296906</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435044.50012</ns1:Coordinate1><ns1:Coordinate2>6478568.062352</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-14\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">302.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">302.755988</ns1:Tvd><ns1:Incl uom=\"dega\">1.13</ns1:Incl><ns1:Azi uom=\"dega\">330.72</ns1:Azi><ns1:DispNs uom=\"m\">1.5509240003302693</ns1:DispNs><ns1:DispEw uom=\"m\">-2.1680969999870285</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435044.319903</ns1:Coordinate1><ns1:Coordinate2>6478568.237924</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-15\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">315.5</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">315.452856</ns1:Tvd><ns1:Incl uom=\"dega\">1.41</ns1:Incl><ns1:Azi uom=\"dega\">333.18</ns1:Azi><ns1:DispNs uom=\"m\">1.799596999771893</ns1:DispNs><ns1:DispEw uom=\"m\">-2.299843000015244</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435044.188157</ns1:Coordinate1><ns1:Coordinate2>6478568.486597</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-16\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">332.2</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">332.143575</ns1:Tvd><ns1:Incl uom=\"dega\">2.4</ns1:Incl><ns1:Azi uom=\"dega\">314.19</ns1:Azi><ns1:DispNs uom=\"m\">2.226704000495374</ns1:DispNs><ns1:DispEw uom=\"m\">-2.643276999995578</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435043.844723</ns1:Coordinate1><ns1:Coordinate2>6478568.913704</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-17\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">342.2</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">342.133428</ns1:Tvd><ns1:Incl uom=\"dega\">2.78</ns1:Incl><ns1:Azi uom=\"dega\">301.18</ns1:Azi><ns1:DispNs uom=\"m\">2.4982040002942085</ns1:DispNs><ns1:DispEw uom=\"m\">-3.000887000001967</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435043.487113</ns1:Coordinate1><ns1:Coordinate2>6478569.185204</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-18\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">358.5</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">358.410509</ns1:Tvd><ns1:Incl uom=\"dega\">3.3</ns1:Incl><ns1:Azi uom=\"dega\">293.1</ns1:Azi><ns1:DispNs uom=\"m\">2.886921999976039</ns1:DispNs><ns1:DispEw uom=\"m\">-3.770611000014469</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435042.717389</ns1:Coordinate1><ns1:Coordinate2>6478569.573922</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-19\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">378.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">377.880422</ns1:Tvd><ns1:Incl uom=\"dega\">3.07</ns1:Incl><ns1:Azi uom=\"dega\">298.6</ns1:Azi><ns1:DispNs uom=\"m\">3.357082000002265</ns1:DispNs><ns1:DispEw uom=\"m\">-4.7453199999872595</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435041.74268</ns1:Coordinate1><ns1:Coordinate2>6478570.044082</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-20\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">414.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">414.623624</ns1:Tvd><ns1:Incl uom=\"dega\">3.3</ns1:Incl><ns1:Azi uom=\"dega\">293.64</ns1:Azi><ns1:DispNs uom=\"m\">4.253519999794662</ns1:DispNs><ns1:DispEw uom=\"m\">-6.580812000029255</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435039.907188</ns1:Coordinate1><ns1:Coordinate2>6478570.94052</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-21\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">455.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">455.160887</ns1:Tvd><ns1:Incl uom=\"dega\">3.07</ns1:Incl><ns1:Azi uom=\"dega\">292.72</ns1:Azi><ns1:DispNs uom=\"m\">5.141998000442982</ns1:DispNs><ns1:DispEw uom=\"m\">-8.654128000023775</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435037.833872</ns1:Coordinate1><ns1:Coordinate2>6478571.828998</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-22\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">495.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">495.107687</ns1:Tvd><ns1:Incl uom=\"dega\">2.84</ns1:Incl><ns1:Azi uom=\"dega\">290.41</ns1:Azi><ns1:DispNs uom=\"m\">5.901273000054061</ns1:DispNs><ns1:DispEw uom=\"m\">-10.57086600002367</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435035.917134</ns1:Coordinate1><ns1:Coordinate2>6478572.588273</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-23\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">535.6</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">535.259537</ns1:Tvd><ns1:Incl uom=\"dega\">2.77</ns1:Incl><ns1:Azi uom=\"dega\">293.07</ns1:Azi><ns1:DispNs uom=\"m\">6.629212999716401</ns1:DispNs><ns1:DispEw uom=\"m\">-12.397927000012714</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435034.090073</ns1:Coordinate1><ns1:Coordinate2>6478573.316213</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-24\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">575.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">575.407574</ns1:Tvd><ns1:Incl uom=\"dega\">3.06</ns1:Incl><ns1:Azi uom=\"dega\">287.04</ns1:Azi><ns1:DispNs uom=\"m\">7.324275000020862</ns1:DispNs><ns1:DispEw uom=\"m\">-14.317489000037313</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435032.170511</ns1:Coordinate1><ns1:Coordinate2>6478574.011275</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-25\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">616.5</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">616.030946</ns1:Tvd><ns1:Incl uom=\"dega\">4.01</ns1:Incl><ns1:Azi uom=\"dega\">305.32</ns1:Azi><ns1:DispNs uom=\"m\">8.465417999774218</ns1:DispNs><ns1:DispEw uom=\"m\">-16.517385000013746</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435029.970615</ns1:Coordinate1><ns1:Coordinate2>6478575.152418</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-26\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">656.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">656.172162</ns1:Tvd><ns1:Incl uom=\"dega\">6.13</ns1:Incl><ns1:Azi uom=\"dega\">317.8</ns1:Azi><ns1:DispNs uom=\"m\">10.87442300003022</ns1:DispNs><ns1:DispEw uom=\"m\">-19.112843000038993</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435027.375157</ns1:Coordinate1><ns1:Coordinate2>6478577.561423</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-27\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">697.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">696.154187</ns1:Tvd><ns1:Incl uom=\"dega\">8.24</ns1:Incl><ns1:Azi uom=\"dega\">324.71</ns1:Azi><ns1:DispNs uom=\"m\">14.826151999644935</ns1:DispNs><ns1:DispEw uom=\"m\">-22.226983000000473</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435024.261017</ns1:Coordinate1><ns1:Coordinate2>6478581.513152</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-28\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">720.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">718.777726</ns1:Tvd><ns1:Incl uom=\"dega\">9.57</ns1:Incl><ns1:Azi uom=\"dega\">322.37</ns1:Azi><ns1:DispNs uom=\"m\">17.673333999700844</ns1:DispNs><ns1:DispEw uom=\"m\">-24.337379000033252</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435022.150621</ns1:Coordinate1><ns1:Coordinate2>6478584.360334</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-29\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">737.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">735.905697</ns1:Tvd><ns1:Incl uom=\"dega\">10.71</ns1:Incl><ns1:Azi uom=\"dega\">320.81</ns1:Azi><ns1:DispNs uom=\"m\">20.072022000327706</ns1:DispNs><ns1:DispEw uom=\"m\">-26.242198000021745</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435020.245802</ns1:Coordinate1><ns1:Coordinate2>6478586.759022</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-30\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">756.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">754.977731</ns1:Tvd><ns1:Incl uom=\"dega\">10.39</ns1:Incl><ns1:Azi uom=\"dega\">320.18</ns1:Azi><ns1:DispNs uom=\"m\">22.81278899963945</ns1:DispNs><ns1:DispEw uom=\"m\">-28.501533000031486</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435017.986467</ns1:Coordinate1><ns1:Coordinate2>6478589.499789</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-31\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">798.9</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">796.420664</ns1:Tvd><ns1:Incl uom=\"dega\">9.88</ns1:Incl><ns1:Azi uom=\"dega\">320.5</ns1:Azi><ns1:DispNs uom=\"m\">28.51563100051135</ns1:DispNs><ns1:DispEw uom=\"m\">-33.23007200000575</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435013.257928</ns1:Coordinate1><ns1:Coordinate2>6478595.202631</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-32\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">838.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">835.227517</ns1:Tvd><ns1:Incl uom=\"dega\">10.04</ns1:Incl><ns1:Azi uom=\"dega\">315.72</ns1:Azi><ns1:DispNs uom=\"m\">33.5828109998256</ns1:DispNs><ns1:DispEw uom=\"m\">-37.778032000001986</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435008.709968</ns1:Coordinate1><ns1:Coordinate2>6478600.269811</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-33\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">868.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">864.421128</ns1:Tvd><ns1:Incl uom=\"dega\">11.16</ns1:Incl><ns1:Azi uom=\"dega\">309.73</ns1:Azi><ns1:DispNs uom=\"m\">37.27362900041044</ns1:DispNs><ns1:DispEw uom=\"m\">-41.79620700003579</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435004.691793</ns1:Coordinate1><ns1:Coordinate2>6478603.960629</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-34\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">878.2</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">874.426181</ns1:Tvd><ns1:Incl uom=\"dega\">11.28</ns1:Incl><ns1:Azi uom=\"dega\">310.41</ns1:Azi><ns1:DispNs uom=\"m\">38.55124100018293</ns1:DispNs><ns1:DispEw uom=\"m\">-43.31493600003887</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435003.173064</ns1:Coordinate1><ns1:Coordinate2>6478605.238241</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-35\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">918.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">913.497131</ns1:Tvd><ns1:Incl uom=\"dega\">10.7</ns1:Incl><ns1:Azi uom=\"dega\">315.76</ns1:Azi><ns1:DispNs uom=\"m\">43.721773999743164</ns1:DispNs><ns1:DispEw uom=\"m\">-48.85670000000391</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434997.6313</ns1:Coordinate1><ns1:Coordinate2>6478610.408774</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-36\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">999.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">993.315206</ns1:Tvd><ns1:Incl uom=\"dega\">8.88</ns1:Incl><ns1:Azi uom=\"dega\">319.88</ns1:Azi><ns1:DispNs uom=\"m\">53.890633000060916</ns1:DispNs><ns1:DispEw uom=\"m\">-58.13229099998716</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434988.355709</ns1:Coordinate1><ns1:Coordinate2>6478620.577633</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-37\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1079.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1073.125905</ns1:Tvd><ns1:Incl uom=\"dega\">9.07</ns1:Incl><ns1:Azi uom=\"dega\">320.34</ns1:Azi><ns1:DispNs uom=\"m\">63.56248299963772</ns1:DispNs><ns1:DispEw uom=\"m\">-66.21565299999202</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434980.272347</ns1:Coordinate1><ns1:Coordinate2>6478630.249483</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-38\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1120.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1113.080509</ns1:Tvd><ns1:Incl uom=\"dega\">11.38</ns1:Incl><ns1:Azi uom=\"dega\">312.16</ns1:Azi><ns1:DispNs uom=\"m\">68.71554800029844</ns1:DispNs><ns1:DispEw uom=\"m\">-71.22817499999655</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434975.259825</ns1:Coordinate1><ns1:Coordinate2>6478635.402548</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-39\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1160.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1152.653238</ns1:Tvd><ns1:Incl uom=\"dega\">11.86</ns1:Incl><ns1:Azi uom=\"dega\">307.61</ns1:Azi><ns1:DispNs uom=\"m\">73.92455499991775</ns1:DispNs><ns1:DispEw uom=\"m\">-77.47165399999358</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434969.016346</ns1:Coordinate1><ns1:Coordinate2>6478640.611555</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-40\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1201.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1192.007276</ns1:Tvd><ns1:Incl uom=\"dega\">11.69</ns1:Incl><ns1:Azi uom=\"dega\">307.74</ns1:Azi><ns1:DispNs uom=\"m\">78.93837099988014</ns1:DispNs><ns1:DispEw uom=\"m\">-83.96473499998683</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434962.523265</ns1:Coordinate1><ns1:Coordinate2>6478645.625371</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-41\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1241.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1231.514718</ns1:Tvd><ns1:Incl uom=\"dega\">12.44</ns1:Incl><ns1:Azi uom=\"dega\">309.36</ns1:Azi><ns1:DispNs uom=\"m\">84.20324499998242</ns1:DispNs><ns1:DispEw uom=\"m\">-90.5658800000092</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434955.92212</ns1:Coordinate1><ns1:Coordinate2>6478650.890245</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-42\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1281.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1270.994785</ns1:Tvd><ns1:Incl uom=\"dega\">12.06</ns1:Incl><ns1:Azi uom=\"dega\">309.62</ns1:Azi><ns1:DispNs uom=\"m\">89.6542859999463</ns1:DispNs><ns1:DispEw uom=\"m\">-97.18134100001771</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434949.306659</ns1:Coordinate1><ns1:Coordinate2>6478656.341286</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-43\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1322.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1310.78535</ns1:Tvd><ns1:Incl uom=\"dega\">10.85</ns1:Incl><ns1:Azi uom=\"dega\">310.25</ns1:Azi><ns1:DispNs uom=\"m\">94.82818500045687</ns1:DispNs><ns1:DispEw uom=\"m\">-103.36517800000729</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434943.122822</ns1:Coordinate1><ns1:Coordinate2>6478661.515185</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-44\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1335.6</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1323.763827</ns1:Tvd><ns1:Incl uom=\"dega\">10.17</ns1:Incl><ns1:Azi uom=\"dega\">309.34</ns1:Azi><ns1:DispNs uom=\"m\">96.36967699974775</ns1:DispNs><ns1:DispEw uom=\"m\">-105.21470599999884</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434941.273294</ns1:Coordinate1><ns1:Coordinate2>6478663.056677</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-45\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1387.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1374.650366</ns1:Tvd><ns1:Incl uom=\"dega\">7.66</ns1:Incl><ns1:Azi uom=\"dega\">329.93</ns1:Azi><ns1:DispNs uom=\"m\">102.2246900005266</ns1:DispNs><ns1:DispEw uom=\"m\">-110.45303100004094</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434936.034969</ns1:Coordinate1><ns1:Coordinate2>6478668.91169</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-46\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1428.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1415.041661</ns1:Tvd><ns1:Incl uom=\"dega\">10.47</ns1:Incl><ns1:Azi uom=\"dega\">345.74</ns1:Azi><ns1:DispNs uom=\"m\">108.18748600035906</ns1:DispNs><ns1:DispEw uom=\"m\">-112.7350350000197</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434933.752965</ns1:Coordinate1><ns1:Coordinate2>6478674.874486</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-47\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1468.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1454.571694</ns1:Tvd><ns1:Incl uom=\"dega\">12.18</ns1:Incl><ns1:Azi uom=\"dega\">6.35</ns1:Azi><ns1:DispNs uom=\"m\">115.96533100027591</ns1:DispNs><ns1:DispEw uom=\"m\">-113.16699200001312</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434933.321008</ns1:Coordinate1><ns1:Coordinate2>6478682.652331</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-48\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1508.7</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1493.963985</ns1:Tvd><ns1:Incl uom=\"dega\">13.62</ns1:Incl><ns1:Azi uom=\"dega\">22.56</ns1:Azi><ns1:DispNs uom=\"m\">124.59708099998534</ns1:DispNs><ns1:DispEw uom=\"m\">-110.86982500000158</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434935.618175</ns1:Coordinate1><ns1:Coordinate2>6478691.284081</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-49\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1551.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1535.198549</ns1:Tvd><ns1:Incl uom=\"dega\">15.49</ns1:Incl><ns1:Azi uom=\"dega\">29.92</ns1:Azi><ns1:DispNs uom=\"m\">134.16112999990582</ns1:DispNs><ns1:DispEw uom=\"m\">-106.1072770000319</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434940.380723</ns1:Coordinate1><ns1:Coordinate2>6478700.84813</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-50\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1589.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1571.41274</ns1:Tvd><ns1:Incl uom=\"dega\">17.8</ns1:Incl><ns1:Azi uom=\"dega\">32.61</ns1:Azi><ns1:DispNs uom=\"m\">143.40425700042397</ns1:DispNs><ns1:DispEw uom=\"m\">-100.47504900000058</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434946.012951</ns1:Coordinate1><ns1:Coordinate2>6478710.091257</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-51\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1629.5</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1609.604329</ns1:Tvd><ns1:Incl uom=\"dega\">20.24</ns1:Incl><ns1:Azi uom=\"dega\">33.68</ns1:Azi><ns1:DispNs uom=\"m\">154.4228189997375</ns1:DispNs><ns1:DispEw uom=\"m\">-93.27072999998927</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434953.21727</ns1:Coordinate1><ns1:Coordinate2>6478721.109819</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-52\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1663.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1641.065986</ns1:Tvd><ns1:Incl uom=\"dega\">23.45</ns1:Incl><ns1:Azi uom=\"dega\">33.72</ns1:Azi><ns1:DispNs uom=\"m\">164.9156170003116</ns1:DispNs><ns1:DispEw uom=\"m\">-86.27253399998881</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434960.215466</ns1:Coordinate1><ns1:Coordinate2>6478731.602617</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-53\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1710.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1683.641339</ns1:Tvd><ns1:Incl uom=\"dega\">26.64</ns1:Incl><ns1:Azi uom=\"dega\">33.77</ns1:Azi><ns1:DispNs uom=\"m\">181.45749699976295</ns1:DispNs><ns1:DispEw uom=\"m\">-75.22106900002109</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434971.266931</ns1:Coordinate1><ns1:Coordinate2>6478748.144497</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-54\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1750.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1718.865725</ns1:Tvd><ns1:Incl uom=\"dega\">29.38</ns1:Incl><ns1:Azi uom=\"dega\">36.44</ns1:Azi><ns1:DispNs uom=\"m\">196.77080100029707</ns1:DispNs><ns1:DispEw uom=\"m\">-64.43271200003801</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434982.055288</ns1:Coordinate1><ns1:Coordinate2>6478763.457801</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-55\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1790.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1753.704625</ns1:Tvd><ns1:Incl uom=\"dega\">29.98</ns1:Incl><ns1:Azi uom=\"dega\">36.55</ns1:Azi><ns1:DispNs uom=\"m\">212.73281500022858</ns1:DispNs><ns1:DispEw uom=\"m\">-52.623380000004545</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434993.86462</ns1:Coordinate1><ns1:Coordinate2>6478779.419815</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-56\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1831.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1788.944751</ns1:Tvd><ns1:Incl uom=\"dega\">30.06</ns1:Incl><ns1:Azi uom=\"dega\">36.61</ns1:Azi><ns1:DispNs uom=\"m\">229.0842530000955</ns1:DispNs><ns1:DispEw uom=\"m\">-40.48856800002977</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435005.999432</ns1:Coordinate1><ns1:Coordinate2>6478795.771253</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-57\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1871.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1823.570054</ns1:Tvd><ns1:Incl uom=\"dega\">30.03</ns1:Incl><ns1:Azi uom=\"dega\">36.77</ns1:Azi><ns1:DispNs uom=\"m\">245.14365800004452</ns1:DispNs><ns1:DispEw uom=\"m\">-28.522632000036538</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435017.965368</ns1:Coordinate1><ns1:Coordinate2>6478811.830658</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-58\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1911.6</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1858.663915</ns1:Tvd><ns1:Incl uom=\"dega\">29.86</ns1:Incl><ns1:Azi uom=\"dega\">35.39</ns1:Azi><ns1:DispNs uom=\"m\">261.48103599995375</ns1:DispNs><ns1:DispEw uom=\"m\">-16.617169000033755</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435029.870831</ns1:Coordinate1><ns1:Coordinate2>6478828.168036</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-59\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1952.2</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1893.888219</ns1:Tvd><ns1:Incl uom=\"dega\">29.78</ns1:Incl><ns1:Azi uom=\"dega\">34.81</ns1:Azi><ns1:DispNs uom=\"m\">277.99877000041306</ns1:DispNs><ns1:DispEw uom=\"m\">-5.008159000019077</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435041.479841</ns1:Coordinate1><ns1:Coordinate2>6478844.68577</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-60\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">1992.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1929.101907</ns1:Tvd><ns1:Incl uom=\"dega\">29.92</ns1:Incl><ns1:Azi uom=\"dega\">35.24</ns1:Azi><ns1:DispNs uom=\"m\">294.5468439999968</ns1:DispNs><ns1:DispEw uom=\"m\">6.589887999987695</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435053.077888</ns1:Coordinate1><ns1:Coordinate2>6478861.233844</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-61\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2027.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1959.008346</ns1:Tvd><ns1:Incl uom=\"dega\">29.89</ns1:Incl><ns1:Azi uom=\"dega\">35.13</ns1:Azi><ns1:DispNs uom=\"m\">308.6046780003235</ns1:DispNs><ns1:DispEw uom=\"m\">16.50109799997881</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435062.989098</ns1:Coordinate1><ns1:Coordinate2>6478875.291678</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-62\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2066.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">1992.815645</ns1:Tvd><ns1:Incl uom=\"dega\">29.92</ns1:Incl><ns1:Azi uom=\"dega\">34.8</ns1:Azi><ns1:DispNs uom=\"m\">324.5390170002356</ns1:DispNs><ns1:DispEw uom=\"m\">27.64391099999193</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435074.131911</ns1:Coordinate1><ns1:Coordinate2>6478891.226017</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-63\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2113.7</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2033.923244</ns1:Tvd><ns1:Incl uom=\"dega\">29.8</ns1:Incl><ns1:Azi uom=\"dega\">35.71</ns1:Azi><ns1:DispNs uom=\"m\">343.80994999967515</ns1:DispNs><ns1:DispEw uom=\"m\">41.26536399999168</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435087.753364</ns1:Coordinate1><ns1:Coordinate2>6478910.49695</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-64\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2154.7</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2069.492921</ns1:Tvd><ns1:Incl uom=\"dega\">29.85</ns1:Incl><ns1:Azi uom=\"dega\">34.79</ns1:Azi><ns1:DispNs uom=\"m\">360.4620829997584</ns1:DispNs><ns1:DispEw uom=\"m\">53.03377400001045</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435099.521774</ns1:Coordinate1><ns1:Coordinate2>6478927.149083</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-65\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2194.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2103.842001</ns1:Tvd><ns1:Incl uom=\"dega\">29.84</ns1:Incl><ns1:Azi uom=\"dega\">36.98</ns1:Azi><ns1:DispNs uom=\"m\">376.4263199996203</ns1:DispNs><ns1:DispEw uom=\"m\">64.58351600001333</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435111.071516</ns1:Coordinate1><ns1:Coordinate2>6478943.11332</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-66\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2234.7</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2138.894833</ns1:Tvd><ns1:Incl uom=\"dega\">29.79</ns1:Incl><ns1:Azi uom=\"dega\">38.27</ns1:Azi><ns1:DispNs uom=\"m\">392.3348970003426</ns1:DispNs><ns1:DispEw uom=\"m\">76.84561399999075</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435123.333614</ns1:Coordinate1><ns1:Coordinate2>6478959.021897</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-67\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2275.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2173.917623</ns1:Tvd><ns1:Incl uom=\"dega\">30.01</ns1:Incl><ns1:Azi uom=\"dega\">37.36</ns1:Azi><ns1:DispNs uom=\"m\">408.24442000035197</ns1:DispNs><ns1:DispEw uom=\"m\">89.19230200001039</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435135.680302</ns1:Coordinate1><ns1:Coordinate2>6478974.93142</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-68\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2305.9</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2200.595753</ns1:Tvd><ns1:Incl uom=\"dega\">29.96</ns1:Incl><ns1:Azi uom=\"dega\">35.61</ns1:Azi><ns1:DispNs uom=\"m\">420.6192890005186</ns1:DispNs><ns1:DispEw uom=\"m\">98.3444320000126</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435144.832432</ns1:Coordinate1><ns1:Coordinate2>6478987.306289</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-69\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2396.5</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2279.049771</ns1:Tvd><ns1:Incl uom=\"dega\">30.06</ns1:Incl><ns1:Azi uom=\"dega\">35.35</ns1:Azi><ns1:DispNs uom=\"m\">457.5190599998459</ns1:DispNs><ns1:DispEw uom=\"m\">124.64516299997922</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435171.133163</ns1:Coordinate1><ns1:Coordinate2>6479024.20606</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-70\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2436.7</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2313.820063</ns1:Tvd><ns1:Incl uom=\"dega\">30.19</ns1:Incl><ns1:Azi uom=\"dega\">35.59</ns1:Azi><ns1:DispNs uom=\"m\">473.95062800031155</ns1:DispNs><ns1:DispEw uom=\"m\">136.35281199996825</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435182.840812</ns1:Coordinate1><ns1:Coordinate2>6479040.637628</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-71\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2470.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2343.290633</ns1:Tvd><ns1:Incl uom=\"dega\">30.22</ns1:Incl><ns1:Azi uom=\"dega\">36.84</ns1:Azi><ns1:DispNs uom=\"m\">487.7910900004208</ns1:DispNs><ns1:DispEw uom=\"m\">146.48816800001077</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435192.976168</ns1:Coordinate1><ns1:Coordinate2>6479054.47809</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-72\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2517.2</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2383.378734</ns1:Tvd><ns1:Incl uom=\"dega\">30.25</ns1:Incl><ns1:Azi uom=\"dega\">36.59</ns1:Azi><ns1:DispNs uom=\"m\">506.52059200033545</ns1:DispNs><ns1:DispEw uom=\"m\">160.45630999997957</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435206.94431</ns1:Coordinate1><ns1:Coordinate2>6479073.207592</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-73\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2557.9</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2418.548368</ns1:Tvd><ns1:Incl uom=\"dega\">30.19</ns1:Incl><ns1:Azi uom=\"dega\">34.71</ns1:Azi><ns1:DispNs uom=\"m\">523.1646640002728</ns1:DispNs><ns1:DispEw uom=\"m\">172.39464899996528</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435218.882649</ns1:Coordinate1><ns1:Coordinate2>6479089.851664</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-74\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2587.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2443.701758</ns1:Tvd><ns1:Incl uom=\"dega\">30.19</ns1:Incl><ns1:Azi uom=\"dega\">33.06</ns1:Azi><ns1:DispNs uom=\"m\">535.3117300001904</ns1:DispNs><ns1:DispEw uom=\"m\">180.5525239999988</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435227.040524</ns1:Coordinate1><ns1:Coordinate2>6479101.99873</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-75\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2621.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2473.226582</ns1:Tvd><ns1:Incl uom=\"dega\">29.93</ns1:Incl><ns1:Azi uom=\"dega\">25.32</ns1:Azi><ns1:DispNs uom=\"m\">550.1929449997842</ns1:DispNs><ns1:DispEw uom=\"m\">188.87112500000512</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435235.359125</ns1:Coordinate1><ns1:Coordinate2>6479116.879945</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-76\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2647.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2496.172888</ns1:Tvd><ns1:Incl uom=\"dega\">28.62</ns1:Incl><ns1:Azi uom=\"dega\">18.88</ns1:Azi><ns1:DispNs uom=\"m\">562.087175000459</ns1:DispNs><ns1:DispEw uom=\"m\">193.71677399997134</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435240.204774</ns1:Coordinate1><ns1:Coordinate2>6479128.774175</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-77\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2688.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2532.154994</ns1:Tvd><ns1:Incl uom=\"dega\">27.17</ns1:Incl><ns1:Azi uom=\"dega\">11.08</ns1:Azi><ns1:DispNs uom=\"m\">580.436776000075</ns1:DispNs><ns1:DispEw uom=\"m\">198.65872899995884</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435245.146729</ns1:Coordinate1><ns1:Coordinate2>6479147.123776</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-78\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2727.5</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2567.259431</ns1:Tvd><ns1:Incl uom=\"dega\">26.91</ns1:Incl><ns1:Azi uom=\"dega\">3.24</ns1:Azi><ns1:DispNs uom=\"m\">598.1722699999809</ns1:DispNs><ns1:DispEw uom=\"m\">200.8921529999934</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435247.380153</ns1:Coordinate1><ns1:Coordinate2>6479164.85927</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-79\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2768.6</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2603.942948</ns1:Tvd><ns1:Incl uom=\"dega\">26.81</ns1:Incl><ns1:Azi uom=\"dega\">353.59</ns1:Azi><ns1:DispNs uom=\"m\">616.6778440000489</ns1:DispNs><ns1:DispEw uom=\"m\">200.38278799998807</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435246.870788</ns1:Coordinate1><ns1:Coordinate2>6479183.364844</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-80\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2809.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2639.890498</ns1:Tvd><ns1:Incl uom=\"dega\">28.15</ns1:Incl><ns1:Azi uom=\"dega\">343.98</ns1:Azi><ns1:DispNs uom=\"m\">634.9466679999605</ns1:DispNs><ns1:DispEw uom=\"m\">196.72459399997024</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435243.212594</ns1:Coordinate1><ns1:Coordinate2>6479201.633668</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-81\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2849.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2675.099748</ns1:Tvd><ns1:Incl uom=\"dega\">30.2</ns1:Incl><ns1:Azi uom=\"dega\">333.38</ns1:Azi><ns1:DispNs uom=\"m\">653.1595679996535</ns1:DispNs><ns1:DispEw uom=\"m\">189.55389300000388</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435236.041893</ns1:Coordinate1><ns1:Coordinate2>6479219.846568</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-82\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2889.6</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2709.517251</ns1:Tvd><ns1:Incl uom=\"dega\">32.18</ns1:Incl><ns1:Azi uom=\"dega\">322.06</ns1:Azi><ns1:DispNs uom=\"m\">670.6579269999638</ns1:DispNs><ns1:DispEw uom=\"m\">178.43105700000888</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435224.919057</ns1:Coordinate1><ns1:Coordinate2>6479237.344927</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-83\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2930.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2743.566624</ns1:Tvd><ns1:Incl uom=\"dega\">34.72</ns1:Incl><ns1:Azi uom=\"dega\">315.89</ns1:Azi><ns1:DispNs uom=\"m\">687.5767270000651</ns1:DispNs><ns1:DispEw uom=\"m\">163.6569540000055</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435210.144954</ns1:Coordinate1><ns1:Coordinate2>6479254.263727</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-84\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">2970.7</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2775.928082</ns1:Tvd><ns1:Incl uom=\"dega\">38.45</ns1:Incl><ns1:Azi uom=\"dega\">310.87</ns1:Azi><ns1:DispNs uom=\"m\">704.0255169998854</ns1:DispNs><ns1:DispEw uom=\"m\">146.1834909999743</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435192.671491</ns1:Coordinate1><ns1:Coordinate2>6479270.712517</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-85\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3010.9</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2806.557839</ns1:Tvd><ns1:Incl uom=\"dega\">42.29</ns1:Incl><ns1:Azi uom=\"dega\">305.91</ns1:Azi><ns1:DispNs uom=\"m\">720.1468749996275</ns1:DispNs><ns1:DispEw uom=\"m\">125.76456099998904</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435172.252561</ns1:Coordinate1><ns1:Coordinate2>6479286.833875</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-86\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3051.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2835.557502</ns1:Tvd><ns1:Incl uom=\"dega\">45.11</ns1:Incl><ns1:Azi uom=\"dega\">300.16</ns1:Azi><ns1:DispNs uom=\"m\">735.2054470004514</ns1:DispNs><ns1:DispEw uom=\"m\">102.5417010000092</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435149.029701</ns1:Coordinate1><ns1:Coordinate2>6479301.892447</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-87\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3091.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2863.29036</ns1:Tvd><ns1:Incl uom=\"dega\">48.2</ns1:Incl><ns1:Azi uom=\"dega\">296.12</ns1:Azi><ns1:DispNs uom=\"m\">749.0314779998735</ns1:DispNs><ns1:DispEw uom=\"m\">76.63539299997501</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435123.123393</ns1:Coordinate1><ns1:Coordinate2>6479315.718478</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-88\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3130.5</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2887.984994</ns1:Tvd><ns1:Incl uom=\"dega\">53.44</ns1:Incl><ns1:Azi uom=\"dega\">294.14</ns1:Azi><ns1:DispNs uom=\"m\">761.8795739999041</ns1:DispNs><ns1:DispEw uom=\"m\">49.199013000004925</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435095.687013</ns1:Coordinate1><ns1:Coordinate2>6479328.566574</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-89\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3171.2</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2911.045058</ns1:Tvd><ns1:Incl uom=\"dega\">57.55</ns1:Incl><ns1:Azi uom=\"dega\">289.29</ns1:Azi><ns1:DispNs uom=\"m\">774.2477390002459</ns1:DispNs><ns1:DispEw uom=\"m\">18.04823099996429</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435064.536231</ns1:Coordinate1><ns1:Coordinate2>6479340.934739</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-90\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3212.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2931.628756</ns1:Tvd><ns1:Incl uom=\"dega\">62.02</ns1:Incl><ns1:Azi uom=\"dega\">285.32</ns1:Azi><ns1:DispNs uom=\"m\">784.7285369997844</ns1:DispNs><ns1:DispEw uom=\"m\">-15.684944000036921</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>435030.803056</ns1:Coordinate1><ns1:Coordinate2>6479351.415537</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-91\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3251.6</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2949.802843</ns1:Tvd><ns1:Incl uom=\"dega\">63.21</ns1:Incl><ns1:Azi uom=\"dega\">281.36</ns1:Azi><ns1:DispNs uom=\"m\">792.8122230004519</ns1:DispNs><ns1:DispEw uom=\"m\">-49.803281000000425</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434996.684719</ns1:Coordinate1><ns1:Coordinate2>6479359.499223</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-92\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3292.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2969.527926</ns1:Tvd><ns1:Incl uom=\"dega\">58.32</ns1:Incl><ns1:Azi uom=\"dega\">281.29</ns1:Azi><ns1:DispNs uom=\"m\">799.7335959998891</ns1:DispNs><ns1:DispEw uom=\"m\">-84.3602640000172</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434962.127736</ns1:Coordinate1><ns1:Coordinate2>6479366.420596</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-93\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3333.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">2992.696454</ns1:Tvd><ns1:Incl uom=\"dega\">53.03</ns1:Incl><ns1:Azi uom=\"dega\">282.89</ns1:Azi><ns1:DispNs uom=\"m\">806.8252720003948</ns1:DispNs><ns1:DispEw uom=\"m\">-117.53952099999879</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434928.948479</ns1:Coordinate1><ns1:Coordinate2>6479373.512272</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-94\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3373.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3018.612329</ns1:Tvd><ns1:Incl uom=\"dega\">46.91</ns1:Incl><ns1:Azi uom=\"dega\">287.36</ns1:Azi><ns1:DispNs uom=\"m\">814.8172070002183</ns1:DispNs><ns1:DispEw uom=\"m\">-147.31471000000602</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434899.17329</ns1:Coordinate1><ns1:Coordinate2>6479381.504207</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-95\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3413.8</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3046.875735</ns1:Tvd><ns1:Incl uom=\"dega\">44.3</ns1:Incl><ns1:Azi uom=\"dega\">285.04</ns1:Azi><ns1:DispNs uom=\"m\">822.8816200001165</ns1:DispNs><ns1:DispEw uom=\"m\">-175.02588199998718</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434871.462118</ns1:Coordinate1><ns1:Coordinate2>6479389.56862</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-96\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3454.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3075.895037</ns1:Tvd><ns1:Incl uom=\"dega\">43.58</ns1:Incl><ns1:Azi uom=\"dega\">283.54</ns1:Azi><ns1:DispNs uom=\"m\">829.7859260002151</ns1:DispNs><ns1:DispEw uom=\"m\">-202.12264800001867</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434844.365352</ns1:Coordinate1><ns1:Coordinate2>6479396.472926</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-97\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3494.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3104.88791</ns1:Tvd><ns1:Incl uom=\"dega\">44.11</ns1:Incl><ns1:Azi uom=\"dega\">283.07</ns1:Azi><ns1:DispNs uom=\"m\">836.1938760001212</ns1:DispNs><ns1:DispEw uom=\"m\">-229.2220119999838</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434817.265988</ns1:Coordinate1><ns1:Coordinate2>6479402.880876</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-98\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3534.6</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3133.825953</ns1:Tvd><ns1:Incl uom=\"dega\">44.1</ns1:Incl><ns1:Azi uom=\"dega\">283.1</ns1:Azi><ns1:DispNs uom=\"m\">842.5437960000709</ns1:DispNs><ns1:DispEw uom=\"m\">-256.5415689999936</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434789.946431</ns1:Coordinate1><ns1:Coordinate2>6479409.230796</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-99\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3574.3</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3162.328373</ns1:Tvd><ns1:Incl uom=\"dega\">44.13</ns1:Incl><ns1:Azi uom=\"dega\">283.44</ns1:Azi><ns1:DispNs uom=\"m\">848.8871870003641</ns1:DispNs><ns1:DispEw uom=\"m\">-283.43880200001877</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434763.049198</ns1:Coordinate1><ns1:Coordinate2>6479415.574187</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-100\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3615.2</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3191.704847</ns1:Tvd><ns1:Incl uom=\"dega\">44.05</ns1:Incl><ns1:Azi uom=\"dega\">284.07</ns1:Azi><ns1:DispNs uom=\"m\">855.6534150000662</ns1:DispNs><ns1:DispEw uom=\"m\">-311.08012100000633</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434735.407879</ns1:Coordinate1><ns1:Coordinate2>6479422.340415</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-101\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3655.4</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3220.590955</ns1:Tvd><ns1:Incl uom=\"dega\">44.08</ns1:Incl><ns1:Azi uom=\"dega\">285.06</ns1:Azi><ns1:DispNs uom=\"m\">862.6841409998015</ns1:DispNs><ns1:DispEw uom=\"m\">-338.1389860000345</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434708.349014</ns1:Coordinate1><ns1:Coordinate2>6479429.371141</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-102\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3671.1</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3231.87223</ns1:Tvd><ns1:Incl uom=\"dega\">44.05</ns1:Incl><ns1:Azi uom=\"dega\">285.44</ns1:Azi><ns1:DispNs uom=\"m\">865.5561429997906</ns1:DispNs><ns1:DispEw uom=\"m\">-348.67340600001626</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434697.814594</ns1:Coordinate1><ns1:Coordinate2>6479432.243143</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:TrajectoryStation uid=\"station-103\"><ns1:TypeTrajStation>unknown</ns1:TypeTrajStation><ns1:Md uom=\"m\" datum=\"Rotary Table(54.90m)\">3682.0</ns1:Md><ns1:Tvd uom=\"m\" datum=\"Rotary Table(54.90m)\">3239.706424</ns1:Tvd><ns1:Incl uom=\"dega\">44.05</ns1:Incl><ns1:Azi uom=\"dega\">285.44</ns1:Azi><ns1:DispNs uom=\"m\">867.5737920003012</ns1:DispNs><ns1:DispEw uom=\"m\">-355.97850700002164</ns1:DispEw><ns1:Location xsi:type=\"ns1:ProjectedWellLocation\" uid=\"position\"><ns1:Coordinate1>434690.509493</ns1:Coordinate1><ns1:Coordinate2>6479434.260792</ns1:Coordinate2><ns1:Crs xsi:type=\"ns2:ProjectedEpsgCrs\"><ns2:EpsgCode>23031</ns2:EpsgCode></ns1:Crs></ns1:Location></ns1:TrajectoryStation><ns1:Wellbore><ns2:ContentType>application/x-witsml+xml;version=2.0;type=obj_Wellbore</ns2:ContentType><ns2:Title>F-1 A</ns2:Title><ns2:Uuid>df13ae5e-5fa2-500b-bff8-7d9c8c89af37</ns2:Uuid></ns1:Wellbore></ns1:Trajectory>"
+      }
+    ],
+    "warnings": [],
+    "status": "PARSED",
+    "content_sha256": "ac9e5a2f80cdd22e69d8ad7d82b71df09f2e3aa72d42c0c7c67142da839395d9"
+  },
+  "engineering": {
+    "source_project": "",
+    "site": "",
+    "block_code": "",
+    "well": "",
+    "wellbore": "",
+    "directory_well": "",
+    "directory_wellbore": "",
+    "outcome_name": "",
+    "series_name": "f1a-witsml20",
+    "business_revision": "",
+    "phase": "",
+    "trajectory_kind": null,
+    "document_role": "REFERENCE",
+    "entity_kind": "WELL",
+    "usage_state": "HISTORICAL",
+    "parent_wellbore": "",
+    "kickoff_depth_raw": "",
+    "survey_date": null,
+    "extraction_date": null,
+    "conflicts": [],
+    "source_namespace": {}
+  },
+  "status": "PARSED"
+}

@@ -231,6 +231,18 @@ def parse_compass(pages):
                 active['source_rows'].append(dict(page=page['page'], line=line_no))
 
     metadata = _metadata(full_text)
+    # Report headers contain both site and well coordinates. Use the well
+    # section explicitly so a site's position never replaces the wellhead.
+    well_section=next((b for b in blocks if b['locator']=='compass:base:well'),None)
+    if well_section:
+        values={r['name']:r['value'] for r in well_section.get('records',[])}
+        for label,key in [('Northing','wellhead_north'),('Easting','wellhead_east')]:
+            match=re.match(NUMBER,str(values.get(label,'')))
+            if match:metadata[key]=number(match[0])
+        from .survey_metadata import survey_metadata
+        coordinates=survey_metadata('Surface Latitude: '+str(values.get('Latitude',''))+'\nSurface Longitude: '+str(values.get('Longitude','')))
+        for key in ('latitude','longitude'):
+            if key in coordinates:metadata[key]=coordinates[key]
     trajectories = []
     for item in blocks:
         if item['locator'].startswith('compass:base:'):
@@ -265,7 +277,7 @@ def parse_compass(pages):
         if by_key.get('vertical_section') and by_key['vertical_section']['records']:
             reference['vertical_section_azimuth'] = by_key['vertical_section']['records'][0]['direction']
         trajectories.append(dict(locator=item['locator'], headers=[c['label'] for c in cols], rows=rows,
-                                 mapping={'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3},
+                                 mapping={c['key']:i for i,c in enumerate(cols)},
                                  reference=reference,
                                  kind='DESIGN' if item['locator'].endswith('planned_survey') else 'ACTUAL',
                                  label=metadata.get('design_name', item['title'])))

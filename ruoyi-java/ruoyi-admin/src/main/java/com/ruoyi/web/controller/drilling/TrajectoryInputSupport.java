@@ -58,7 +58,18 @@ public class TrajectoryInputSupport {
     var stations = reducedStations(v, rows, ref, target);
     var out=new LinkedHashMap<String,Object>();
     out.put("stations",stations);out.put("canonical_coordinates",true);
-    if(defaults!=null)out.put("uncertainty",SurveyVersionMetadata.uncertainty(SourceRegistryController.obj(v.get("reference")),defaults));
+    if(defaults!=null) {
+      var uncertainty=SurveyVersionMetadata.uncertainty(SourceRegistryController.obj(v.get("reference")),defaults);
+      var frame=new LinkedHashMap<String,Object>();
+      var calculation=target==null||target.isEmpty()?ref:target;
+      frame.put("north_reference","GRID_NORTH");
+      for(String key:List.of("meridian_convergence","crs"))if(calculation.get(key)!=null)frame.put(key,calculation.get(key));
+      // All wells were reduced into the selected reference version's frame.
+      // Its convergence, rather than each neighbor's original projection,
+      // governs the uncertainty-to-scene rotation.
+      for(String axis:List.of("north","east"))frame.put("origin_"+axis,calculation.getOrDefault("wellhead_"+axis,calculation.getOrDefault("origin_"+axis,stations.get(0).get(axis))));
+      uncertainty.put("calculation_frame",frame);out.put("uncertainty",uncertainty);
+    }
     for(var axis:List.of("north","east","tvd"))out.put("origin_"+axis,stations.get(0).get(axis));
     return out;
   }
@@ -170,6 +181,9 @@ public class TrajectoryInputSupport {
     boolean planning=path.startsWith("/trajectory-plan/");
     var reference=version(fieldId,SourceRegistryController.id(payload.get(planning?"current_survey_version_id":"reference_survey_version_id")));
     var target=SourceRegistryController.obj(reference.get("reference"));
+    var referenceStations=(List<Map<String,Object>>)reference.get("stations");
+    if(!referenceStations.isEmpty())for(String axis:List.of("north","east"))
+      target.putIfAbsent("origin_"+axis,referenceStations.get(0).get(axis));
     // The selected version defines the common calculation frame. Never stamp
     // field defaults over a source CRS, convergence angle or datum elevation.
     var prepared=prepare(reference,target,defaults);

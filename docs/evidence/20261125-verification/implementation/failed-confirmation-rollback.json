@@ -1,0 +1,18 @@
+{
+  "before": {
+    "drilling_trajectory_version": 441,
+    "drilling_engineering_node": 493,
+    "drilling_engineering_document_file": 644
+  },
+  "after": {
+    "drilling_trajectory_version": 441,
+    "drilling_engineering_node": 493,
+    "drilling_engineering_document_file": 644
+  },
+  "http": 422,
+  "response": {
+    "msg": "计算服务拒绝请求：{\"detail\":\"Unknown uncertainty_model.type 'invalid_model'; choose ('iscwsa', 'constant_covariance', 'constant_isotropic', 'linear_std', 'random_walk', 'tabulated_covariance', 'md_scalar_radius', 'simplified_mwd', 'iscwsa_rev0', 'wdw').\"}",
+    "code": 422
+  },
+  "pass": true
+}

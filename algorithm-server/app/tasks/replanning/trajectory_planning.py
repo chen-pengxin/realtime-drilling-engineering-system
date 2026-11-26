@@ -23,6 +23,7 @@ from wellpath.anticollision.uncertainty import interpolate_cov
 from app.tasks.anticollision.evaluation import (
     CollisionThresholds, ErrorModelConfig, clean_json, risk_level, scan_network,
 )
+from app.tasks.anticollision.uncertainty_frames import grid_rev0_parameters
 from app.shared.trajectory.min_curvature import (
     SurveyStation, interpolate_minimum_curvature, interpolate_segment,
 )
@@ -108,7 +109,7 @@ class PlanningResult:
 
 def _survey(stations,settings,md_origin=None):
     rows=list(stations); origin=float(md_origin if md_origin is not None else (rows[0].md if rows else 0.))
-    return {**settings,'md_m':[s.md-origin for s in rows],'inclination_deg':[s.inclination for s in rows],'azimuth_deg':[s.azimuth for s in rows],'positions_m':[[s.north,s.east,s.tvd] for s in rows],'north_reference':'grid','length_unit':'m','angle_unit':'deg'}
+    return {**settings,'md_m':[s.md-origin for s in rows],'inclination_deg':[s.inclination for s in rows],'azimuth_deg':[s.azimuth for s in rows],'positions_m':[[s.north,s.east,s.tvd] for s in rows],'length_unit':'m','angle_unit':'deg'}
 
 def _planning_history(stations, interval_m):
     """Select existing measured stations for native error propagation.
@@ -207,7 +208,7 @@ def _native_radius(stations, step, model, propagation_interval, *, position_orig
     propagation_array = _native_array(
         propagation, origin_md,
         (propagation[0].north, propagation[0].east, propagation[0].tvd))
-    params = model.resolved().get('uncertainty_model', {}).get('parameters', {})
+    params = grid_rev0_parameters(model.resolved())
     cov = rev0_covariance(propagation_array['md'], propagation_array['inc'],
                           propagation_array['azi'], propagation_array['positions'], params)['cov']
     sampled = _uniform_station_grid(stations, step)
@@ -580,7 +581,7 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
         'collision_cells_per_arc': int(options.get('collision_cells_per_arc', 12)),
         'solver': solver_options,
     }
-    params = model.resolved().get('uncertainty_model', {}).get('parameters', {})
+    params = grid_rev0_parameters(model.resolved())
     settings = {'k_sigma': c.error_model.k, 'sf_threshold': c.minimum_sf,
                 'optimization_sf_buffer': float(options.get('optimization_sf_buffer', .03)),
                 'centerline_min_distance_m': float(options.get(

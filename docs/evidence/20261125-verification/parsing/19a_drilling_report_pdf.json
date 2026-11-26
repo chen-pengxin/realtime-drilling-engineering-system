@@ -1,0 +1,337 @@
+{
+  "name": "15_9_19_A_1997_10_03.pdf",
+  "sha256": "1ca300b5d766281d7c10cfa32d72fef94d84ad2140f8da8bb467611ac217e865",
+  "size": 23146,
+  "format": "pdf",
+  "trajectories": [],
+  "diagnostics": [],
+  "metadata": {
+    "page_count": 1,
+    "engineering_tables": {
+      "basic": {},
+      "targets": [],
+      "design_nodes": [],
+      "design_details": [],
+      "survey": [],
+      "target_points": [],
+      "locators": {}
+    }
+  },
+  "text_excerpt": "Summary report\nWellbore: 15/9-19 A Wellbore: Period: 1997-10-02 00:00 - 1997-10-03 00:00 Period:\nStatus: normal Dist Drilled (m): -999.99 Depth at Kick Off mMD: 2178\nReport creation time: 2018-05-03 13:53 Penetration rate (m/h): -999.99 Depth at Kick Off mTVD:\nReport number: 71 Hole Dia (): Depth mMd: 4131\nDays Ahead/Behind (+/-): Pressure Test Type: Depth mTVD: 3319\nOperator: Statoil Formation strength (): Plug Back Depth mMD:\nRig Name: BYFORD DOLPHIN Dia Last Casing (): Depth at formation strength mMD:\nDrilling contractor: Depth At Formation Strength mTVD:\nSpud Date: 1997-07-25 00:00 Depth At Last Casing mMD: 4643\nWellbore type: Depth At Last Casing mTVD:\nElevation RKB-MSL (m): 25\nWater depth MSL (m): 84\nTight well: Y\nHPHT: Y\nTemperature ():\nPressure ():\nDate Well Complete: 1997-08-30\nSummary of activities (24 Hours)\nOPERATION SUSPENDED DUE TO OFS STRIKE\nSummary of planned activities (24 Hours)\nCONTINUE WAITING DUE TO OFS STRIKE.\nOperations\nStart time Start time End time End time End Depth mMD End Depth mMD Main - Sub Activity Main - Sub Activity State State Remark Remark\n00:00 06:00 0 interruption -- other ok OPERATION SUSPENDED DUE TO OFS STRIKE.\n06:00 00:00 0 interruption -- other ok OPERATION SUSPENDED DUE TO OFS STRIKE\nSummary report | \n | PPeerriioodd:: 1997-10-02 00:00 - 1997-10-03 00:00\n |  | \nStatus: | normal | \nReport creation time: | 2018-05-03 13:53 | \nReport number: | 71 | \nDays Ahead/Behind (+/-): |  | \nOperator: | Statoil | \nRig Name: | BYFORD DOLPHIN | \nDrilling contractor: |  | \nSpud Date: | 1997-07-25 00:00 | \nWellbore type: |  | \nElevation RKB-MSL (m): | 25 | \nWater depth MSL (m): | 84 | \nTight well: | Y | \nHPHT: | Y | \nTemperature (): |  | \nPressure (): |  | \nDate Well Complete: | 1997-08-30 | \n |  | \nDist Drilled (m): | -999.99 | \nPenetration rate (m/h): | -999.99 | \nHole Dia (): |  | \nPressure Test Type: |  | \nFormation strength (): |  | \nDia Last Casing (): |  | \n |  | \nDepth at Kick Off mMD: | 2178 | \nDepth at Kick Off mTVD: |  | \nDepth mMd: | 4131 | \nDepth mTVD: | 3319 | \nPlug Back Depth mMD: |  | \nDepth at formation strength mMD: |  | \nDepth At Formation Strength mTVD: |  | \nDepth At Last Casing mMD: | 4643 | \nDepth At Last Casing mTVD: |  | \nSSttaarrtt ttiimmee | EEnndd ttiimmee | EEnndd DDeepptthh mmMMDD | MMaaiinn -- SSuubb AAccttiivviittyy | SSttaattee | RReemmaarrkk\n00:00 | 06:00 | 0 | interruption -- other | ok | OPERATION SUSPENDED DUE TO OFS STRIKE.\n06:00 | 00:00 | 0 | interruption -- other | ok | OPERATION SUSPENDED DUE TO OFS STRIKE",
+  "document": {
+    "parser_version": "source-content-2026.11.17.1",
+    "format": "pdf",
+    "title": "15_9_19_A_1997_10_03",
+    "source_sha256": "1ca300b5d766281d7c10cfa32d72fef94d84ad2140f8da8bb467611ac217e865",
+    "metadata": {
+      "page_count": 1
+    },
+    "blocks": [
+      {
+        "locator": "pdf:page:1:text",
+        "title": "第1页原文",
+        "type": "TEXT",
+        "semantic_type": "TEXT",
+        "page": 1,
+        "text": "Summary report\nWellbore: 15/9-19 A Wellbore: Period: 1997-10-02 00:00 - 1997-10-03 00:00 Period:\nStatus: normal Dist Drilled (m): -999.99 Depth at Kick Off mMD: 2178\nReport creation time: 2018-05-03 13:53 Penetration rate (m/h): -999.99 Depth at Kick Off mTVD:\nReport number: 71 Hole Dia (): Depth mMd: 4131\nDays Ahead/Behind (+/-): Pressure Test Type: Depth mTVD: 3319\nOperator: Statoil Formation strength (): Plug Back Depth mMD:\nRig Name: BYFORD DOLPHIN Dia Last Casing (): Depth at formation strength mMD:\nDrilling contractor: Depth At Formation Strength mTVD:\nSpud Date: 1997-07-25 00:00 Depth At Last Casing mMD: 4643\nWellbore type: Depth At Last Casing mTVD:\nElevation RKB-MSL (m): 25\nWater depth MSL (m): 84\nTight well: Y\nHPHT: Y\nTemperature ():\nPressure ():\nDate Well Complete: 1997-08-30\nSummary of activities (24 Hours)\nOPERATION SUSPENDED DUE TO OFS STRIKE\nSummary of planned activities (24 Hours)\nCONTINUE WAITING DUE TO OFS STRIKE.\nOperations\nStart time Start time End time End time End Depth mMD End Depth mMD Main - Sub Activity Main - Sub Activity State State Remark Remark\n00:00 06:00 0 interruption -- other ok OPERATION SUSPENDED DUE TO OFS STRIKE.\n06:00 00:00 0 interruption -- other ok OPERATION SUSPENDED DUE TO OFS STRIKE",
+        "asset": {
+          "pdf_page": 1
+        }
+      },
+      {
+        "locator": "page:1:table:1",
+        "type": "TABLE",
+        "title": "第1页 · 表1",
+        "rows": [
+          [
+            "Summary report",
+            ""
+          ],
+          [
+            "",
+            "PPeerriioodd:: 1997-10-02 00:00 - 1997-10-03 00:00"
+          ]
+        ],
+        "merges": [],
+        "header_rows": 0,
+        "semantic_type": "TABLE",
+        "page": 1,
+        "row_count": 2,
+        "column_count": 2
+      },
+      {
+        "locator": "page:1:table:2",
+        "type": "TABLE",
+        "title": "第1页 · 表2",
+        "rows": [
+          [
+            "",
+            "",
+            ""
+          ],
+          [
+            "Status:",
+            "normal",
+            ""
+          ],
+          [
+            "Report creation time:",
+            "2018-05-03 13:53",
+            ""
+          ],
+          [
+            "Report number:",
+            "71",
+            ""
+          ],
+          [
+            "Days Ahead/Behind (+/-):",
+            "",
+            ""
+          ],
+          [
+            "Operator:",
+            "Statoil",
+            ""
+          ],
+          [
+            "Rig Name:",
+            "BYFORD DOLPHIN",
+            ""
+          ],
+          [
+            "Drilling contractor:",
+            "",
+            ""
+          ],
+          [
+            "Spud Date:",
+            "1997-07-25 00:00",
+            ""
+          ],
+          [
+            "Wellbore type:",
+            "",
+            ""
+          ],
+          [
+            "Elevation RKB-MSL (m):",
+            "25",
+            ""
+          ],
+          [
+            "Water depth MSL (m):",
+            "84",
+            ""
+          ],
+          [
+            "Tight well:",
+            "Y",
+            ""
+          ],
+          [
+            "HPHT:",
+            "Y",
+            ""
+          ],
+          [
+            "Temperature ():",
+            "",
+            ""
+          ],
+          [
+            "Pressure ():",
+            "",
+            ""
+          ],
+          [
+            "Date Well Complete:",
+            "1997-08-30",
+            ""
+          ]
+        ],
+        "merges": [],
+        "header_rows": 0,
+        "semantic_type": "TABLE",
+        "page": 1,
+        "row_count": 17,
+        "column_count": 3
+      },
+      {
+        "locator": "page:1:table:3",
+        "type": "TABLE",
+        "title": "第1页 · 表3",
+        "rows": [
+          [
+            "",
+            "",
+            ""
+          ],
+          [
+            "Dist Drilled (m):",
+            "-999.99",
+            ""
+          ],
+          [
+            "Penetration rate (m/h):",
+            "-999.99",
+            ""
+          ],
+          [
+            "Hole Dia ():",
+            "",
+            ""
+          ],
+          [
+            "Pressure Test Type:",
+            "",
+            ""
+          ],
+          [
+            "Formation strength ():",
+            "",
+            ""
+          ],
+          [
+            "Dia Last Casing ():",
+            "",
+            ""
+          ]
+        ],
+        "merges": [],
+        "header_rows": 0,
+        "semantic_type": "TABLE",
+        "page": 1,
+        "row_count": 7,
+        "column_count": 3
+      },
+      {
+        "locator": "page:1:table:4",
+        "type": "TABLE",
+        "title": "第1页 · 表4",
+        "rows": [
+          [
+            "",
+            "",
+            ""
+          ],
+          [
+            "Depth at Kick Off mMD:",
+            "2178",
+            ""
+          ],
+          [
+            "Depth at Kick Off mTVD:",
+            "",
+            ""
+          ],
+          [
+            "Depth mMd:",
+            "4131",
+            ""
+          ],
+          [
+            "Depth mTVD:",
+            "3319",
+            ""
+          ],
+          [
+            "Plug Back Depth mMD:",
+            "",
+            ""
+          ],
+          [
+            "Depth at formation strength mMD:",
+            "",
+            ""
+          ],
+          [
+            "Depth At Formation Strength mTVD:",
+            "",
+            ""
+          ],
+          [
+            "Depth At Last Casing mMD:",
+            "4643",
+            ""
+          ],
+          [
+            "Depth At Last Casing mTVD:",
+            "",
+            ""
+          ]
+        ],
+        "merges": [],
+        "header_rows": 0,
+        "semantic_type": "TABLE",
+        "page": 1,
+        "row_count": 10,
+        "column_count": 3
+      },
+      {
+        "locator": "page:1:table:5",
+        "type": "TABLE",
+        "title": "第1页 · 表5",
+        "rows": [
+          [
+            "SSttaarrtt ttiimmee",
+            "EEnndd ttiimmee",
+            "EEnndd DDeepptthh mmMMDD",
+            "MMaaiinn -- SSuubb AAccttiivviittyy",
+            "SSttaattee",
+            "RReemmaarrkk"
+          ],
+          [
+            "00:00",
+            "06:00",
+            "0",
+            "interruption -- other",
+            "ok",
+            "OPERATION SUSPENDED DUE TO OFS STRIKE."
+          ],
+          [
+            "06:00",
+            "00:00",
+            "0",
+            "interruption -- other",
+            "ok",
+            "OPERATION SUSPENDED DUE TO OFS STRIKE"
+          ]
+        ],
+        "merges": [],
+        "header_rows": 0,
+        "semantic_type": "TABLE",
+        "page": 1,
+        "row_count": 3,
+        "column_count": 6
+      }
+    ],
+    "warnings": [],
+    "status": "PARSED",
+    "content_sha256": "5d9c1bf8d0a2a918f83d09a314012a7c7b564a3b736a030753e3f3aec153dc3a"
+  },
+  "engineering": {
+    "source_project": "",
+    "site": "",
+    "block_code": "",
+    "well": "",
+    "wellbore": "15/9-19 A Wellbore: Period: 1997-10-02 00:00 - 1997-10-03 00:00 Period:",
+    "directory_well": "",
+    "directory_wellbore": "",
+    "outcome_name": "",
+    "series_name": "15/9-19 A Wellbore: Period: 1997-10-02 00:00 - 1997-10-03 00:00 Period: 设计方案",
+    "business_revision": "",
+    "phase": "",
+    "trajectory_kind": null,
+    "document_role": "REFERENCE",
+    "entity_kind": "WELL",
+    "usage_state": "HISTORICAL",
+    "parent_wellbore": "",
+    "kickoff_depth_raw": "",
+    "survey_date": null,
+    "extraction_date": null,
+    "conflicts": [],
+    "source_namespace": {}
+  },
+  "status": "PARSED"
+}

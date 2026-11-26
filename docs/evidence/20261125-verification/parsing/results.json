@@ -1,0 +1,2321 @@
+[
+  {
+    "id": "f1a_actual_nosuffix",
+    "submitted_name": "Volve F_F-1_F-1 A_F-1 A_ACTUAL",
+    "input": "evidence/phase1/input/f1a_actual_nosuffix",
+    "bytes": 13862,
+    "sha256": "7152f2dceb59c72a2d9ed05b71d8708ffde0de36145da75ec0af1f049528772f",
+    "http": 200,
+    "seconds": 0.043447957999887876,
+    "status": "PARSED",
+    "format": "text",
+    "blocks": 4,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "SURVEY LIST",
+        "count": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0,
+        "sample": [
+          {
+            "md": 145.9,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 145.9,
+            "offset_e": -3.534,
+            "offset_n": 3.165,
+            "east": 435046.488,
+            "north": 6478566.687,
+            "dls": 0.0,
+            "source_row": 46,
+            "raw_cells": [
+              "145.90",
+              "0.00",
+              "0.00",
+              "145.90",
+              "-3.534",
+              "3.165",
+              "435046.488",
+              "6478566.687",
+              "0.00"
+            ]
+          },
+          {
+            "md": 1663.4,
+            "inclination": 23.45,
+            "azimuth": 33.72,
+            "tvd": 1641.07,
+            "offset_e": -89.807,
+            "offset_n": 168.081,
+            "east": 434960.246,
+            "north": 6478731.545,
+            "dls": 2.84,
+            "source_row": 97,
+            "raw_cells": [
+              "1663.40",
+              "23.45",
+              "33.72",
+              "1641.07",
+              "-89.807",
+              "168.081",
+              "434960.246",
+              "6478731.545",
+              "2.84"
+            ]
+          },
+          {
+            "md": 3682.0,
+            "inclination": 44.05,
+            "azimuth": 285.44,
+            "tvd": 3239.71,
+            "offset_e": -359.513,
+            "offset_n": 870.739,
+            "east": 434690.633,
+            "north": 6479433.959,
+            "dls": 0.0,
+            "source_row": 148,
+            "raw_cells": [
+              "3682.00",
+              "44.05",
+              "285.44",
+              "3239.71",
+              "-359.513",
+              "870.739",
+              "434690.633",
+              "6479433.959",
+              "0.00"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f1b_actual_nosuffix",
+    "submitted_name": "Volve F_F-1_F-1 B_F-1 B_ACTUAL",
+    "input": "evidence/phase1/input/f1b_actual_nosuffix",
+    "bytes": 13242,
+    "sha256": "43d4739828f60a1e5e2fdbcb36601f082d3f375e4d087cfb8d093ee18765a3ed",
+    "http": 200,
+    "seconds": 0.05398875000173575,
+    "status": "PARSED",
+    "format": "text",
+    "blocks": 4,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "SURVEY LIST",
+        "count": 97,
+        "min_md": 145.9,
+        "max_md": 3465.0,
+        "sample": [
+          {
+            "md": 145.9,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 145.9,
+            "offset_e": -3.534,
+            "offset_n": 3.165,
+            "east": 435046.488,
+            "north": 6478566.687,
+            "dls": 0.0,
+            "source_row": 47,
+            "raw_cells": [
+              "145.90",
+              "0.00",
+              "0.00",
+              "145.90",
+              "-3.534",
+              "3.165",
+              "435046.488",
+              "6478566.687",
+              "0.00"
+            ]
+          },
+          {
+            "md": 1551.3,
+            "inclination": 15.49,
+            "azimuth": 29.92,
+            "tvd": 1535.2,
+            "offset_e": -109.641,
+            "offset_n": 137.326,
+            "east": 434940.418,
+            "north": 6478700.801,
+            "dls": 1.85,
+            "source_row": 95,
+            "raw_cells": [
+              "1551.30",
+              "15.49",
+              "29.92",
+              "1535.20",
+              "-109.641",
+              "137.326",
+              "434940.418",
+              "6478700.801",
+              "1.85"
+            ]
+          },
+          {
+            "md": 3465.0,
+            "inclination": 4.32,
+            "azimuth": 59.58,
+            "tvd": 3259.89,
+            "offset_e": 401.965,
+            "offset_n": 727.499,
+            "east": 435451.846,
+            "north": 6479290.769,
+            "dls": 0.0,
+            "source_row": 143,
+            "raw_cells": [
+              "3465.00",
+              "4.32",
+              "59.58",
+              "3259.89",
+              "401.965",
+              "727.499",
+              "435451.846",
+              "6479290.769",
+              "0.00"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f1c_actual_nosuffix",
+    "submitted_name": "Volve F_F-1_F-1 C_F-1 C_ACTUAL",
+    "input": "evidence/phase1/input/f1c_actual_nosuffix",
+    "bytes": 14984,
+    "sha256": "b1ae2705afb06374c9312842f58a67817e6189c3f64bea6e3c51a434720518af",
+    "http": 200,
+    "seconds": 0.02105258300071,
+    "status": "PARSED",
+    "format": "text",
+    "blocks": 4,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "SURVEY LIST",
+        "count": 112,
+        "min_md": 145.9,
+        "max_md": 4094.0,
+        "sample": [
+          {
+            "md": 145.9,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 145.9,
+            "offset_e": -3.534,
+            "offset_n": 3.165,
+            "east": 435046.488,
+            "north": 6478566.687,
+            "dls": 0.0,
+            "source_row": 47,
+            "raw_cells": [
+              "145.90",
+              "0.00",
+              "0.00",
+              "145.90",
+              "-3.534",
+              "3.165",
+              "435046.488",
+              "6478566.687",
+              "0.00"
+            ]
+          },
+          {
+            "md": 1913.9,
+            "inclination": 20.99,
+            "azimuth": 232.25,
+            "tvd": 1873.25,
+            "offset_e": -260.036,
+            "offset_n": 36.883,
+            "east": 434790.076,
+            "north": 6478600.393,
+            "dls": 0.47,
+            "source_row": 103,
+            "raw_cells": [
+              "1913.90",
+              "20.99",
+              "232.25",
+              "1873.25",
+              "-260.036",
+              "36.883",
+              "434790.076",
+              "6478600.393",
+              "0.47"
+            ]
+          },
+          {
+            "md": 4094.0,
+            "inclination": 69.09,
+            "azimuth": 57.67,
+            "tvd": 3180.47,
+            "offset_e": 534.75,
+            "offset_n": 933.736,
+            "east": 435584.585,
+            "north": 6479496.933,
+            "dls": 0.0,
+            "source_row": 158,
+            "raw_cells": [
+              "4094.00",
+              "69.09",
+              "57.67",
+              "3180.47",
+              "534.750",
+              "933.736",
+              "435584.585",
+              "6479496.933",
+              "0.00"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "19a_actual_txt",
+    "submitted_name": "15_9-19 A_Standard_Survey_NPD.txt",
+    "input": "evidence/phase1/input/19a_actual_txt.txt",
+    "bytes": 37994,
+    "sha256": "d6f4f91a46ebbf1c5029446623c2ca95317b2c246e13d80a82737311de14ef8a",
+    "http": 200,
+    "seconds": 0.04070920899903285,
+    "status": "PARSED",
+    "format": "txt",
+    "blocks": 4,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "SURVEY LIST",
+        "count": 313,
+        "min_md": 109.0,
+        "max_md": 4131.0,
+        "sample": [
+          {
+            "md": 109.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 109.0,
+            "offset_e": 7.02,
+            "offset_n": 6.89,
+            "east": 437506.858,
+            "north": 6477887.468,
+            "dls": 0.0,
+            "source_row": 43,
+            "raw_cells": [
+              "109.00",
+              "0.00",
+              "0.00",
+              "109.00",
+              "7.020",
+              "6.890",
+              "437506.858",
+              "6477887.468",
+              "0.00"
+            ]
+          },
+          {
+            "md": 1662.93,
+            "inclination": 60.08,
+            "azimuth": 294.56,
+            "tvd": 1361.35,
+            "offset_e": -629.52,
+            "offset_n": 181.1,
+            "east": 436870.542,
+            "north": 6478061.616,
+            "dls": 4.29,
+            "source_row": 199,
+            "raw_cells": [
+              "1662.93",
+              "60.08",
+              "294.56",
+              "1361.35",
+              "-629.520",
+              "181.100",
+              "436870.542",
+              "6478061.616",
+              "4.29"
+            ]
+          },
+          {
+            "md": 4131.0,
+            "inclination": 21.6,
+            "azimuth": 27.9,
+            "tvd": 3318.72,
+            "offset_e": -1240.869,
+            "offset_n": 943.464,
+            "east": 436259.408,
+            "north": 6478823.712,
+            "dls": 0.0,
+            "source_row": 355,
+            "raw_cells": [
+              "4131.00",
+              "21.60",
+              "27.90",
+              "3318.72",
+              "-1240.869",
+              "943.464",
+              "436259.408",
+              "6478823.712",
+              "0.00"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "19a_actual_pdf",
+    "submitted_name": "15_9-19_A_Standard Survey - Geographic.pdf",
+    "input": "evidence/phase1/input/19a_actual_pdf.pdf",
+    "bytes": 90728,
+    "sha256": "483e80f1802783f4efee694a0b392fc2e85ee45d9f5b83a90da71f9ddd7dc389",
+    "http": 200,
+    "seconds": 1.7863170000018727,
+    "status": "PARSED",
+    "format": "pdf",
+    "blocks": 19,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "compass:survey",
+        "count": 313,
+        "min_md": 109.0,
+        "max_md": 4131.0,
+        "sample": [
+          {
+            "md": 109.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 109.0,
+            "offset_north": 6.89,
+            "offset_east": 7.02,
+            "northing": 6477887.47,
+            "easting": 437506.86,
+            "latitude": "58° 26' 9.2419 N",
+            "longitude": "1° 55' 47.0592 E",
+            "source_page": 2,
+            "source_line": 40,
+            "raw_text": "109.00 0.00 0.00 109.00 6.89 7.02 6,477,887.47 437,506.86 58° 26' 9.2419 N 1° 55' 47.0592 E",
+            "raw_cells": [
+              "109.00",
+              "0.00",
+              "0.00",
+              "109.00",
+              "6.89",
+              "7.02",
+              "6,477,887.47",
+              "437,506.86",
+              "58°",
+              "26'",
+              "9.2419",
+              "N",
+              "1°",
+              "55'",
+              "47.0592",
+              "E"
+            ],
+            "source_row": 40,
+            "north": 6477887.47,
+            "east": 437506.86
+          },
+          {
+            "md": 1662.93,
+            "inclination": 60.08,
+            "azimuth": 294.56,
+            "tvd": 1361.35,
+            "offset_north": 181.1,
+            "offset_east": -629.52,
+            "northing": 6478061.62,
+            "easting": 436870.54,
+            "latitude": "58° 26' 14.5423 N",
+            "longitude": "1° 55' 7.6633 E",
+            "source_page": 5,
+            "source_line": 48,
+            "raw_text": "1,662.93 60.08 294.56 1,361.35 181.10 -629.52 6,478,061.62 436,870.54 58° 26' 14.5423 N 1° 55' 7.6633 E",
+            "raw_cells": [
+              "1,662.93",
+              "60.08",
+              "294.56",
+              "1,361.35",
+              "181.10",
+              "-629.52",
+              "6,478,061.62",
+              "436,870.54",
+              "58°",
+              "26'",
+              "14.5423",
+              "N",
+              "1°",
+              "55'",
+              "7.6633",
+              "E"
+            ],
+            "source_row": 48,
+            "north": 6478061.62,
+            "east": 436870.54
+          },
+          {
+            "md": 4131.0,
+            "inclination": 21.6,
+            "azimuth": 27.9,
+            "tvd": 3318.72,
+            "offset_north": 943.46,
+            "offset_east": -1240.87,
+            "northing": 6478823.72,
+            "easting": 436259.41,
+            "latitude": "58° 26' 38.8586 N",
+            "longitude": "1° 54' 29.2278 E",
+            "source_page": 8,
+            "source_line": 39,
+            "raw_text": "4,131.00 21.60 27.90 3,318.72 943.46 -1,240.87 6,478,823.72 436,259.41 58° 26' 38.8586 N 1° 54' 29.2278 E",
+            "raw_cells": [
+              "4,131.00",
+              "21.60",
+              "27.90",
+              "3,318.72",
+              "943.46",
+              "-1,240.87",
+              "6,478,823.72",
+              "436,259.41",
+              "58°",
+              "26'",
+              "38.8586",
+              "N",
+              "1°",
+              "54'",
+              "29.2278",
+              "E"
+            ],
+            "source_row": 39,
+            "north": 6478823.72,
+            "east": 436259.41
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f1a_design_nosuffix",
+    "submitted_name": "Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN",
+    "input": "evidence/phase1/input/f1a_design_nosuffix",
+    "bytes": 15943,
+    "sha256": "2dd567d69a95958f6dc5a4bec01fd5c1beb291d413b9deef52bd99f9a820972b",
+    "http": 200,
+    "seconds": 1.7639277090020187,
+    "status": "PARSED",
+    "format": "text",
+    "blocks": 4,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "DESIGN",
+        "locator": "SURVEY LIST",
+        "count": 121,
+        "min_md": 145.9,
+        "max_md": 3829.02,
+        "sample": [
+          {
+            "md": 145.9,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 145.9,
+            "offset_e": -3.534,
+            "offset_n": 3.165,
+            "east": 435046.488,
+            "north": 6478566.687,
+            "dls": 0.0,
+            "source_row": 46,
+            "raw_cells": [
+              "145.90",
+              "0.00",
+              "0.00",
+              "145.90",
+              "-3.534",
+              "3.165",
+              "435046.488",
+              "6478566.687",
+              "0.00"
+            ]
+          },
+          {
+            "md": 2027.3,
+            "inclination": 29.89,
+            "azimuth": 35.13,
+            "tvd": 1959.01,
+            "offset_e": 12.967,
+            "offset_n": 311.77,
+            "east": 435062.983,
+            "north": 6478875.184,
+            "dls": 0.05,
+            "source_row": 106,
+            "raw_cells": [
+              "2027.30",
+              "29.89",
+              "35.13",
+              "1959.01",
+              "12.967",
+              "311.770",
+              "435062.983",
+              "6478875.184",
+              "0.05"
+            ]
+          },
+          {
+            "md": 3829.02,
+            "inclination": 44.23,
+            "azimuth": 285.25,
+            "tvd": 3345.0,
+            "offset_e": -458.108,
+            "offset_n": 898.651,
+            "east": 434592.072,
+            "north": 6479461.861,
+            "dls": 0.0,
+            "source_row": 166,
+            "raw_cells": [
+              "3829.02",
+              "44.23",
+              "285.25",
+              "3345.00",
+              "-458.108",
+              "898.651",
+              "434592.072",
+              "6479461.861",
+              "0.00"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f1a_design_pdf",
+    "submitted_name": "Standard Survey Report_Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN.pdf",
+    "input": "evidence/phase1/input/f1a_design_pdf.pdf",
+    "bytes": 64943,
+    "sha256": "38a8eaffa57648ddd18d2e3acaeb278e09c300d5a980183963d7f8310e38f880",
+    "http": 200,
+    "seconds": 0.056952584000100615,
+    "status": "PARSED",
+    "format": "pdf",
+    "blocks": 15,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "DESIGN",
+        "locator": "compass:planned_survey",
+        "count": 8,
+        "min_md": 2587.0,
+        "max_md": 3829.03,
+        "sample": [
+          {
+            "md": 2587.0,
+            "inclination": 30.19,
+            "azimuth": 33.06,
+            "tvd": 2443.7,
+            "offset_north": 538.48,
+            "offset_east": 177.02,
+            "vertical_section": 395.61,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 2,
+            "source_line": 44,
+            "raw_text": "2,587.00 30.19 33.06 2,443.70 538.48 177.02 395.61 0.000 0.000 0.000",
+            "raw_cells": [
+              "2,587.00",
+              "30.19",
+              "33.06",
+              "2,443.70",
+              "538.48",
+              "177.02",
+              "395.61",
+              "0.000",
+              "0.000",
+              "0.000"
+            ],
+            "source_row": 44,
+            "north": 6479102.010000001,
+            "east": 435227.04000000004
+          },
+          {
+            "md": 3233.11,
+            "inclination": 64.18,
+            "azimuth": 284.83,
+            "tvd": 2939.61,
+            "offset_north": 785.21,
+            "offset_east": -39.98,
+            "vertical_section": 713.84,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 2,
+            "source_line": 48,
+            "raw_text": "3,233.11 64.18 284.83 2,939.61 785.21 -39.98 713.84 0.000 0.000 0.000",
+            "raw_cells": [
+              "3,233.11",
+              "64.18",
+              "284.83",
+              "2,939.61",
+              "785.21",
+              "-39.98",
+              "713.84",
+              "0.000",
+              "0.000",
+              "0.000"
+            ],
+            "source_row": 48,
+            "north": 6479348.74,
+            "east": 435010.04000000004
+          },
+          {
+            "md": 3829.03,
+            "inclination": 44.23,
+            "azimuth": 285.25,
+            "tvd": 3345.0,
+            "offset_north": 898.65,
+            "offset_east": -458.11,
+            "vertical_section": 1004.26,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 3,
+            "source_line": 14,
+            "raw_text": "3,829.03 44.23 285.25 3,345.00 898.65 -458.11 1,004.26 0.000 0.000 0.000",
+            "raw_cells": [
+              "3,829.03",
+              "44.23",
+              "285.25",
+              "3,345.00",
+              "898.65",
+              "-458.11",
+              "1,004.26",
+              "0.000",
+              "0.000",
+              "0.000"
+            ],
+            "source_row": 14,
+            "north": 6479462.180000001,
+            "east": 434591.91000000003
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f1a_actual_pdf",
+    "submitted_name": "Standard Survey Report_Volve F_F-1_F-1 A_F-1 A_ACTUAL.pdf",
+    "input": "evidence/phase1/input/f1a_actual_pdf.pdf",
+    "bytes": 71502,
+    "sha256": "aa191e8ce0fb3870f85d018a902779a498941260b029bc466012da05c33bc0f0",
+    "http": 200,
+    "seconds": 0.18470583299858845,
+    "status": "PARSED",
+    "format": "pdf",
+    "blocks": 16,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "compass:survey",
+        "count": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0,
+        "sample": [
+          {
+            "md": 145.9,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 145.9,
+            "offset_north": 3.17,
+            "offset_east": -3.53,
+            "vertical_section": 0.0,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 2,
+            "source_line": 44,
+            "raw_text": "145.90 0.00 0.00 145.90 3.17 -3.53 0.00 0.000 0.000 0.000",
+            "raw_cells": [
+              "145.90",
+              "0.00",
+              "0.00",
+              "145.90",
+              "3.17",
+              "-3.53",
+              "0.00",
+              "0.000",
+              "0.000",
+              "0.000"
+            ],
+            "source_row": 44,
+            "north": 6478566.7,
+            "east": 435046.49
+          },
+          {
+            "md": 1663.4,
+            "inclination": 23.45,
+            "azimuth": 33.72,
+            "tvd": 1641.07,
+            "offset_north": 168.08,
+            "offset_east": -89.81,
+            "vertical_section": 185.32,
+            "dogleg": 2.841,
+            "build_rate": 2.841,
+            "turn_rate": 0.035,
+            "source_page": 4,
+            "source_line": 14,
+            "raw_text": "1,663.40 23.45 33.72 1,641.07 168.08 -89.81 185.32 2.841 2.841 0.035",
+            "raw_cells": [
+              "1,663.40",
+              "23.45",
+              "33.72",
+              "1,641.07",
+              "168.08",
+              "-89.81",
+              "185.32",
+              "2.841",
+              "2.841",
+              "0.035"
+            ],
+            "source_row": 14,
+            "north": 6478731.61,
+            "east": 434960.21
+          },
+          {
+            "md": 3682.0,
+            "inclination": 44.05,
+            "azimuth": 285.44,
+            "tvd": 3239.71,
+            "offset_north": 870.74,
+            "offset_east": -359.51,
+            "vertical_section": 937.77,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 5,
+            "source_line": 22,
+            "raw_text": "3,682.00 44.05 285.44 3,239.71 870.74 -359.51 937.77 0.000 0.000 0.000",
+            "raw_cells": [
+              "3,682.00",
+              "44.05",
+              "285.44",
+              "3,239.71",
+              "870.74",
+              "-359.51",
+              "937.77",
+              "0.000",
+              "0.000",
+              "0.000"
+            ],
+            "source_row": 22,
+            "north": 6479434.2700000005,
+            "east": 434690.51
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f1c_engineering_xlsx",
+    "submitted_name": "15_9_F_1_C_geosteering_decisions.xlsx",
+    "input": "evidence/phase1/input/f1c_engineering_xlsx.xlsx",
+    "bytes": 1363079,
+    "sha256": "8c0f939a43ac4e828ad2c3de124e90bc181cfa3f311999940c39ef2b812e436a",
+    "http": 200,
+    "seconds": 0.17720304199974635,
+    "status": "PARSED",
+    "format": "xlsx",
+    "blocks": 4,
+    "diagnostics": [],
+    "trajectories": []
+  },
+  {
+    "id": "f1c_drilling_report_pdf",
+    "submitted_name": "DRILLING_REPORT_1.PDF",
+    "input": "evidence/phase1/input/f1c_drilling_report_pdf.pdf",
+    "bytes": 14715590,
+    "sha256": "c71d1764b24fd531c6a2c665a18235ce580e9f68d5bcf77bffcae8406cba1c63",
+    "http": 200,
+    "seconds": 38.64307229100086,
+    "status": "PARSED",
+    "format": "pdf",
+    "blocks": 151,
+    "diagnostics": [],
+    "trajectories": []
+  },
+  {
+    "id": "f1a_completion_pdf",
+    "submitted_name": "15-9-F-1 A_CompletionLog.pdf",
+    "input": "evidence/phase1/input/f1a_completion_pdf.pdf",
+    "bytes": 1109569,
+    "sha256": "30779865b5b25ab550951d4fedd3a2e4b43634dbcb845f3936aba8699e3abd95",
+    "http": 200,
+    "seconds": 12.017817708998336,
+    "status": "PARSED",
+    "format": "pdf",
+    "blocks": 17,
+    "diagnostics": [],
+    "trajectories": []
+  },
+  {
+    "id": "19a_drilling_report_pdf",
+    "submitted_name": "15_9_19_A_1997_10_03.pdf",
+    "input": "evidence/phase1/input/19a_drilling_report_pdf.pdf",
+    "bytes": 23146,
+    "sha256": "1ca300b5d766281d7c10cfa32d72fef94d84ad2140f8da8bb467611ac217e865",
+    "http": 200,
+    "seconds": 26.648390667000058,
+    "status": "PARSED",
+    "format": "pdf",
+    "blocks": 6,
+    "diagnostics": [],
+    "trajectories": []
+  },
+  {
+    "id": "f1a_engineering_doc",
+    "submitted_name": "Feasibility Report_15_9_F1_F1A_2010.doc",
+    "input": "evidence/phase1/input/f1a_engineering_doc.doc",
+    "bytes": 5934592,
+    "sha256": "611ee7b4d2b6cae86eab9e0dd50b5b8baeb25549c1804e9d4c8d0d0546c62d06",
+    "http": 200,
+    "seconds": 0.44633362500098883,
+    "status": "PARSED",
+    "format": "doc",
+    "blocks": 361,
+    "diagnostics": [],
+    "trajectories": []
+  },
+  {
+    "id": "chinese_xls",
+    "submitted_name": "双51-48YH5井井斜数据表.xls",
+    "input": "evidence/20261125-verification/input/双51-48YH5井井斜数据表.xls",
+    "bytes": 320000,
+    "sha256": "6754d3f6386d6b2d21306445c857e7074a5ad604fde8747ca0f1ea8838c42cb6",
+    "http": 200,
+    "seconds": 2.2197460000024876,
+    "status": "PARSED",
+    "format": "xls",
+    "blocks": 10,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "sheet:单点数据 :header:2",
+        "count": 363,
+        "min_md": 0.0,
+        "max_md": 4444.0,
+        "sample": [
+          {
+            "md": 0.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "north": 0.0,
+            "east": 0.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "closure_distance": 0.0,
+            "closure_azimuth": 0.0,
+            "source_row": 3,
+            "raw_cells": [
+              "1.0",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "md": 2690.74,
+            "inclination": 63.5,
+            "azimuth": 0.52,
+            "north": 362.98,
+            "east": -293.36,
+            "tvd": 2532.1,
+            "dogleg": 3.54,
+            "closure_distance": 466.7,
+            "closure_azimuth": 321.06,
+            "source_row": 184,
+            "raw_cells": [
+              "182.0",
+              "2690.74",
+              "2532.1",
+              "63.5",
+              "0.52",
+              "362.98",
+              "321.06",
+              "466.7",
+              "-293.36",
+              "362.98",
+              "3.54",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "md": 4444.0,
+            "inclination": 89.4,
+            "azimuth": 358.19,
+            "north": 2105.29,
+            "east": -310.05,
+            "tvd": 2604.65,
+            "dogleg": 0.85,
+            "closure_distance": 2127.99,
+            "closure_azimuth": 351.622,
+            "source_row": 365,
+            "raw_cells": [
+              "363.0",
+              "4444.0",
+              "2604.65",
+              "89.4",
+              "358.19",
+              "2124.95",
+              "351.622",
+              "2127.99",
+              "-310.05",
+              "2105.29",
+              "0.85",
+              "",
+              "",
+              "19421267.371",
+              "4232266.767",
+              "",
+              "",
+              ""
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chinese_docx",
+    "submitted_name": "双51-48YH5井钻井工程设计.docx",
+    "input": "evidence/20261125-verification/input/双51-48YH5井钻井工程设计.docx",
+    "bytes": 2437686,
+    "sha256": "a325f70ac66b0a946bbab9fb5ddbaaf295bc396e1a685049afe6b5b8b03cfc12",
+    "http": 200,
+    "seconds": 2.524797040998237,
+    "status": "PARSED",
+    "format": "docx",
+    "blocks": 310,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "DESIGN",
+        "locator": "table:13:header:1",
+        "count": 11,
+        "min_md": 0.0,
+        "max_md": 4464.81,
+        "sample": [
+          {
+            "md": 0.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "north": 0.0,
+            "east": 0.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "apparent_horizontal_length": 0.0,
+            "source_row": 2,
+            "raw_cells": [
+              "0.00",
+              "0.00",
+              "0.00",
+              "0.00",
+              "0.00",
+              "0.00",
+              "0.00",
+              "0.000"
+            ]
+          },
+          {
+            "md": 2964.81,
+            "inclination": 90.1,
+            "azimuth": 0.0,
+            "north": 619.52,
+            "east": -292.42,
+            "tvd": 2598.5,
+            "dogleg": 3.0,
+            "apparent_horizontal_length": 653.67,
+            "source_row": 7,
+            "raw_cells": [
+              "2964.81",
+              "90.10",
+              "0.00",
+              "2598.50",
+              "619.52",
+              "-292.42",
+              "653.67",
+              "3.000"
+            ]
+          },
+          {
+            "md": 4464.81,
+            "inclination": 90.13,
+            "azimuth": 0.0,
+            "north": 2119.52,
+            "east": -292.42,
+            "tvd": 2595.9,
+            "dogleg": 0.008,
+            "apparent_horizontal_length": 2139.6,
+            "source_row": 12,
+            "raw_cells": [
+              "4464.81",
+              "90.13",
+              "0.00",
+              "2595.90",
+              "2119.52",
+              "-292.42",
+              "2139.60",
+              "0.008"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "DESIGN",
+        "locator": "table:14:header:1",
+        "count": 122,
+        "min_md": 1050.0,
+        "max_md": 4464.81,
+        "sample": [
+          {
+            "md": 1050.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "north": 0.0,
+            "east": 0.0,
+            "tvd": 1050.0,
+            "dogleg": 0.0,
+            "apparent_horizontal_length": 0.0,
+            "source_row": 2,
+            "raw_cells": [
+              "1050.00",
+              "0.00",
+              "0.00",
+              "1050.00",
+              "0.00",
+              "0.00",
+              "0.00",
+              "0.000"
+            ]
+          },
+          {
+            "md": 2820.0,
+            "inclination": 75.61,
+            "azimuth": 0.0,
+            "north": 476.22,
+            "east": -292.42,
+            "tvd": 2580.54,
+            "dogleg": 3.0,
+            "apparent_horizontal_length": 511.72,
+            "source_row": 63,
+            "raw_cells": [
+              "2820.00",
+              "75.61",
+              "0.00",
+              "2580.54",
+              "476.22",
+              "-292.42",
+              "511.72",
+              "3.000"
+            ]
+          },
+          {
+            "md": 4464.81,
+            "inclination": 90.13,
+            "azimuth": 0.0,
+            "north": 2119.52,
+            "east": -292.42,
+            "tvd": 2595.9,
+            "dogleg": 0.008,
+            "apparent_horizontal_length": 2139.6,
+            "source_row": 123,
+            "raw_cells": [
+              "4464.81",
+              "90.13",
+              "0.00",
+              "2595.90",
+              "2119.52",
+              "-292.42",
+              "2139.60",
+              "0.008"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "download_19A-测斜原格式",
+    "submitted_name": "19A-测斜原格式.txt",
+    "input": "evidence/20261125-verification/downloads/19A-测斜原格式.txt",
+    "bytes": 37467,
+    "sha256": "c03b39ed3a6f00ee526573a56027f3465db42392a590846f59b1edaa36cb68cc",
+    "http": 200,
+    "seconds": 0.7219907500002591,
+    "status": "PARSED",
+    "format": "txt",
+    "blocks": 4,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "SURVEY LIST",
+        "count": 313,
+        "min_md": 109.0,
+        "max_md": 4131.0,
+        "sample": [
+          {
+            "md": 109.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 109.0,
+            "offset_e": 7.02,
+            "offset_n": 6.89,
+            "east": 437506.858,
+            "north": 6477887.468,
+            "dls": 0.0,
+            "source_row": 43,
+            "raw_cells": [
+              "109",
+              "0",
+              "0",
+              "109.00",
+              "7.020",
+              "6.890",
+              "437506.858",
+              "6477887.468",
+              "0.00"
+            ]
+          },
+          {
+            "md": 1662.93,
+            "inclination": 60.08,
+            "azimuth": 294.56,
+            "tvd": 1361.35,
+            "offset_e": -629.52,
+            "offset_n": 181.1,
+            "east": 436870.542,
+            "north": 6478061.616,
+            "dls": 4.29,
+            "source_row": 199,
+            "raw_cells": [
+              "1662.93",
+              "60.08",
+              "294.56",
+              "1361.35",
+              "-629.520",
+              "181.100",
+              "436870.542",
+              "6478061.616",
+              "4.29"
+            ]
+          },
+          {
+            "md": 4131.0,
+            "inclination": 21.6,
+            "azimuth": 27.9,
+            "tvd": 3318.72,
+            "offset_e": -1240.869,
+            "offset_n": 943.464,
+            "east": 436259.408,
+            "north": 6478823.712,
+            "dls": 0.0,
+            "source_row": 355,
+            "raw_cells": [
+              "4131",
+              "21.6",
+              "27.9",
+              "3318.72",
+              "-1240.869",
+              "943.464",
+              "436259.408",
+              "6478823.712",
+              "0.00"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "download_csv",
+    "submitted_name": "f1a-csv.csv",
+    "input": "evidence/20261125-verification/downloads/f1a-csv.csv",
+    "bytes": 10071,
+    "sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+    "http": 200,
+    "seconds": 0.08380145800038008,
+    "status": "PARSED",
+    "format": "csv",
+    "blocks": 2,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "text:header:1",
+        "count": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0,
+        "sample": [
+          {
+            "md": 145.9,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "north": 6478566.687,
+            "east": 435046.488,
+            "tvd": 145.9,
+            "dogleg": 0.0,
+            "source_row": 2,
+            "raw_cells": [
+              "145.9",
+              "0.0",
+              "0.0",
+              "6478566.687",
+              "435046.488",
+              "145.9",
+              "0.0",
+              "0.0"
+            ]
+          },
+          {
+            "md": 1663.4,
+            "inclination": 23.45,
+            "azimuth": 33.72,
+            "north": 6478731.602617,
+            "east": 434960.215466,
+            "tvd": 1641.065986,
+            "dogleg": 3.210034328461232,
+            "source_row": 53,
+            "raw_cells": [
+              "1663.4",
+              "23.45",
+              "33.72",
+              "6478731.602617",
+              "434960.215466",
+              "1641.065986",
+              "3.210034328461232",
+              "0.0016526745762151466"
+            ]
+          },
+          {
+            "md": 3682.0,
+            "inclination": 44.05,
+            "azimuth": 285.44,
+            "north": 6479434.260792,
+            "east": 434690.509493,
+            "tvd": 3239.706424,
+            "dogleg": 0.0,
+            "source_row": 104,
+            "raw_cells": [
+              "3682.0",
+              "44.05",
+              "285.44",
+              "6479434.260792",
+              "434690.509493",
+              "3239.706424",
+              "0.0",
+              "0.0"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "download_doc-original",
+    "submitted_name": "f1a-doc-original.doc",
+    "input": "evidence/20261125-verification/downloads/f1a-doc-original.doc",
+    "bytes": 5934592,
+    "sha256": "611ee7b4d2b6cae86eab9e0dd50b5b8baeb25549c1804e9d4c8d0d0546c62d06",
+    "http": 200,
+    "seconds": 0.44221666600060416,
+    "status": "PARSED",
+    "format": "doc",
+    "blocks": 361,
+    "diagnostics": [],
+    "trajectories": []
+  },
+  {
+    "id": "download_las",
+    "submitted_name": "f1a-las.las",
+    "input": "evidence/20261125-verification/downloads/f1a-las.las",
+    "bytes": 12400,
+    "sha256": "0d3c888b1e70d1dc8c35113174cd972b41dbd065384a3de3b7b3222a907281bd",
+    "http": 200,
+    "seconds": 0.036038416998053435,
+    "status": "PARSED",
+    "format": "las",
+    "blocks": 1,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "exchange:survey",
+        "count": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0,
+        "sample": [
+          {
+            "md": 145.9,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "north": 6478566.687,
+            "east": 435046.488,
+            "tvd": 145.9,
+            "dogleg": 0.0,
+            "curvature": 0.0,
+            "source_row": 1
+          },
+          {
+            "md": 1663.4,
+            "inclination": 23.45,
+            "azimuth": 33.72,
+            "north": 6478731.602617,
+            "east": 434960.215466,
+            "tvd": 1641.065986,
+            "dogleg": 3.210034328461232,
+            "curvature": 0.0016526745762151466,
+            "source_row": 52
+          },
+          {
+            "md": 3682.0,
+            "inclination": 44.05,
+            "azimuth": 285.44,
+            "north": 6479434.260792,
+            "east": 434690.509493,
+            "tvd": 3239.706424,
+            "dogleg": 0.0,
+            "curvature": 0.0,
+            "source_row": 103
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "download_pdf-original",
+    "submitted_name": "f1a-pdf-original.pdf",
+    "input": "evidence/20261125-verification/downloads/f1a-pdf-original.pdf",
+    "bytes": 71502,
+    "sha256": "aa191e8ce0fb3870f85d018a902779a498941260b029bc466012da05c33bc0f0",
+    "http": 200,
+    "seconds": 0.4986367910023546,
+    "status": "PARSED",
+    "format": "pdf",
+    "blocks": 16,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "compass:survey",
+        "count": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0,
+        "sample": [
+          {
+            "md": 145.9,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 145.9,
+            "offset_north": 3.17,
+            "offset_east": -3.53,
+            "vertical_section": 0.0,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 2,
+            "source_line": 44,
+            "raw_text": "145.90 0.00 0.00 145.90 3.17 -3.53 0.00 0.000 0.000 0.000",
+            "raw_cells": [
+              "145.90",
+              "0.00",
+              "0.00",
+              "145.90",
+              "3.17",
+              "-3.53",
+              "0.00",
+              "0.000",
+              "0.000",
+              "0.000"
+            ],
+            "source_row": 44,
+            "north": 6478566.7,
+            "east": 435046.49
+          },
+          {
+            "md": 1663.4,
+            "inclination": 23.45,
+            "azimuth": 33.72,
+            "tvd": 1641.07,
+            "offset_north": 168.08,
+            "offset_east": -89.81,
+            "vertical_section": 185.32,
+            "dogleg": 2.841,
+            "build_rate": 2.841,
+            "turn_rate": 0.035,
+            "source_page": 4,
+            "source_line": 14,
+            "raw_text": "1,663.40 23.45 33.72 1,641.07 168.08 -89.81 185.32 2.841 2.841 0.035",
+            "raw_cells": [
+              "1,663.40",
+              "23.45",
+              "33.72",
+              "1,641.07",
+              "168.08",
+              "-89.81",
+              "185.32",
+              "2.841",
+              "2.841",
+              "0.035"
+            ],
+            "source_row": 14,
+            "north": 6478731.61,
+            "east": 434960.21
+          },
+          {
+            "md": 3682.0,
+            "inclination": 44.05,
+            "azimuth": 285.44,
+            "tvd": 3239.71,
+            "offset_north": 870.74,
+            "offset_east": -359.51,
+            "vertical_section": 937.77,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 5,
+            "source_line": 22,
+            "raw_text": "3,682.00 44.05 285.44 3,239.71 870.74 -359.51 937.77 0.000 0.000 0.000",
+            "raw_cells": [
+              "3,682.00",
+              "44.05",
+              "285.44",
+              "3,239.71",
+              "870.74",
+              "-359.51",
+              "937.77",
+              "0.000",
+              "0.000",
+              "0.000"
+            ],
+            "source_row": 22,
+            "north": 6479434.2700000005,
+            "east": 434690.51
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "download_sqlite",
+    "submitted_name": "f1a-sqlite.sqlite",
+    "input": "evidence/20261125-verification/downloads/f1a-sqlite.sqlite",
+    "bytes": 16384,
+    "sha256": "7668629d438ec9d45e64702c111e9172d14fcc8113cc095ad845194de3b6852f",
+    "http": 200,
+    "seconds": 0.14781991699783248,
+    "status": "PARSED",
+    "format": "sqlite",
+    "blocks": 0,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "exchange:survey",
+        "count": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0,
+        "sample": [
+          {
+            "md": 145.9,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "north": 6478566.687,
+            "east": 435046.488,
+            "tvd": 145.9,
+            "dogleg": 0.0,
+            "curvature": 0.0,
+            "source_row": 1
+          },
+          {
+            "md": 1663.4,
+            "inclination": 23.45,
+            "azimuth": 33.72,
+            "north": 6478731.602617,
+            "east": 434960.215466,
+            "tvd": 1641.065986,
+            "dogleg": 3.210034328461232,
+            "curvature": 0.0016526745762151466,
+            "source_row": 52
+          },
+          {
+            "md": 3682.0,
+            "inclination": 44.05,
+            "azimuth": 285.44,
+            "north": 6479434.260792,
+            "east": 434690.509493,
+            "tvd": 3239.706424,
+            "dogleg": 0.0,
+            "curvature": 0.0,
+            "source_row": 103
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "download_text-source",
+    "submitted_name": "f1a-text-source.txt",
+    "input": "evidence/20261125-verification/downloads/f1a-text-source.txt",
+    "bytes": 13673,
+    "sha256": "dede24a778eadd47f6e5417308444afa97ec18f3e4273da3d1efd98374816b6f",
+    "http": 200,
+    "seconds": 0.015609083999152062,
+    "status": "PARSED",
+    "format": "txt",
+    "blocks": 4,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "SURVEY LIST",
+        "count": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0,
+        "sample": [
+          {
+            "md": 145.9,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 145.9,
+            "offset_e": -3.534,
+            "offset_n": 3.165,
+            "east": 435046.488,
+            "north": 6478566.687,
+            "dls": 0.0,
+            "source_row": 46,
+            "raw_cells": [
+              "145.9",
+              "0",
+              "0",
+              "145.90",
+              "-3.534",
+              "3.165",
+              "435046.488",
+              "6478566.687",
+              "0.00"
+            ]
+          },
+          {
+            "md": 1663.4,
+            "inclination": 23.45,
+            "azimuth": 33.72,
+            "tvd": 1641.07,
+            "offset_e": -89.807,
+            "offset_n": 168.081,
+            "east": 434960.246,
+            "north": 6478731.545,
+            "dls": 2.84,
+            "source_row": 97,
+            "raw_cells": [
+              "1663.4",
+              "23.45",
+              "33.72",
+              "1641.07",
+              "-89.807",
+              "168.081",
+              "434960.246",
+              "6478731.545",
+              "2.84"
+            ]
+          },
+          {
+            "md": 3682.0,
+            "inclination": 44.05,
+            "azimuth": 285.44,
+            "tvd": 3239.71,
+            "offset_e": -359.513,
+            "offset_n": 870.739,
+            "east": 434690.633,
+            "north": 6479433.959,
+            "dls": 0.0,
+            "source_row": 148,
+            "raw_cells": [
+              "3682",
+              "44.05",
+              "285.44",
+              "3239.71",
+              "-359.513",
+              "870.739",
+              "434690.633",
+              "6479433.959",
+              "0.00"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "download_wbp",
+    "submitted_name": "f1a-wbp.wbp",
+    "input": "evidence/20261125-verification/downloads/f1a-wbp.wbp",
+    "bytes": 12115,
+    "sha256": "2ed9fb6abb14f13468a1f344d17c481efa8f265471c8945a5ad915c34897a164",
+    "http": 200,
+    "seconds": 0.01573650000136695,
+    "status": "PARSED",
+    "format": "wbp",
+    "blocks": 0,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "exchange:survey",
+        "count": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0,
+        "sample": [
+          {
+            "md": 145.9,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "north": 6478566.69,
+            "east": 435046.49,
+            "tvd": 145.9,
+            "dogleg": 0.0,
+            "curvature": 0.0,
+            "source_row": 1
+          },
+          {
+            "md": 1663.4,
+            "inclination": 23.45,
+            "azimuth": 33.72,
+            "north": 6478731.6,
+            "east": 434960.22,
+            "tvd": 1641.07,
+            "dogleg": 3.210034328461232,
+            "curvature": 0.0016526745762151466,
+            "source_row": 52
+          },
+          {
+            "md": 3682.0,
+            "inclination": 44.05,
+            "azimuth": 285.44,
+            "north": 6479434.26,
+            "east": 434690.51,
+            "tvd": 3239.71,
+            "dogleg": 0.0,
+            "curvature": 0.0,
+            "source_row": 103
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "download_wits0",
+    "submitted_name": "f1a-wits0.wits",
+    "input": "evidence/20261125-verification/downloads/f1a-wits0.wits",
+    "bytes": 5030,
+    "sha256": "065292630b491442f5aa7f2ba3fcf6635f638b7b138df4aab15a3540239e53f1",
+    "http": 200,
+    "seconds": 0.00728454199997941,
+    "status": "PARSED",
+    "format": "wits",
+    "blocks": 0,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "exchange:survey",
+        "count": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0,
+        "sample": [
+          {
+            "md": 145.9,
+            "inclination": 0.0,
+            "azimuth": 359.051928316,
+            "north": 0.0,
+            "east": 0.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "curvature": 0.0,
+            "source_row": 1
+          },
+          {
+            "md": 1663.4,
+            "inclination": 23.45,
+            "azimuth": 32.7719283164,
+            "north": 163.46555636150723,
+            "east": -88.98945333212555,
+            "tvd": 1495.1659858506926,
+            "dogleg": 3.2100343284612296,
+            "curvature": 0.0016526745762151453,
+            "source_row": 52
+          },
+          {
+            "md": 3682.0,
+            "inclination": 44.05,
+            "azimuth": 284.491928316,
+            "north": 861.564924732041,
+            "east": -370.28483923121223,
+            "tvd": 3093.8064235264887,
+            "dogleg": 0.0,
+            "curvature": 0.0,
+            "source_row": 103
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "download_wits1",
+    "submitted_name": "f1a-wits1.lis",
+    "input": "evidence/20261125-verification/downloads/f1a-wits1.lis",
+    "bytes": 12154,
+    "sha256": "4a87811e06bb127257ac089c3e7407e7b3bb594977666d14d4bcd8460534603d",
+    "http": 200,
+    "seconds": 0.007163417001720518,
+    "status": "PARSED",
+    "format": "lis",
+    "blocks": 0,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "exchange:survey",
+        "count": 103,
+        "min_md": 145.89999389648438,
+        "max_md": 3682.0,
+        "sample": [
+          {
+            "md": 145.89999389648438,
+            "inclination": 0.0,
+            "azimuth": 359.05194091796875,
+            "north": 0.0,
+            "east": 0.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "curvature": 0.0,
+            "source_row": 1
+          },
+          {
+            "md": 1663.4000244140625,
+            "inclination": 23.450000762939453,
+            "azimuth": 32.77192687988281,
+            "north": 163.46556434685937,
+            "east": -88.9894453714472,
+            "tvd": 1495.1660150639104,
+            "dogleg": 3.21003531529661,
+            "curvature": 0.0016526738940630206,
+            "source_row": 52
+          },
+          {
+            "md": 3682.0,
+            "inclination": 44.04999923706055,
+            "azimuth": 284.491943359375,
+            "north": 861.5648826638625,
+            "east": -370.28485673470647,
+            "tvd": 3093.806414883291,
+            "dogleg": 0.0,
+            "curvature": 0.0,
+            "source_row": 103
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "download_witsml141",
+    "submitted_name": "f1a-witsml141.xml",
+    "input": "evidence/20261125-verification/downloads/f1a-witsml141.xml",
+    "bytes": 56136,
+    "sha256": "b8f07577f9ec124fffbdc06435004baa1024521796a06f699e2fc50bb0ea956e",
+    "http": 200,
+    "seconds": 1.2105319160000363,
+    "status": "PARSED",
+    "format": "xml",
+    "blocks": 1,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "xml:trajectory:1",
+        "count": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0,
+        "sample": [
+          {
+            "md": 145.9,
+            "tvd": 145.9,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "north": 6478566.687,
+            "east": 435046.488,
+            "uid": "station-1",
+            "source_row": 1
+          },
+          {
+            "md": 1663.4,
+            "tvd": 1641.065986,
+            "inclination": 23.45,
+            "azimuth": 33.72,
+            "north": 6478731.602617,
+            "east": 434960.215466,
+            "uid": "station-52",
+            "source_row": 52
+          },
+          {
+            "md": 3682.0,
+            "tvd": 3239.706424,
+            "inclination": 44.05,
+            "azimuth": 285.44,
+            "north": 6479434.260792,
+            "east": 434690.509493,
+            "uid": "station-103",
+            "source_row": 103
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "download_witsml20",
+    "submitted_name": "f1a-witsml20.xml",
+    "input": "evidence/20261125-verification/downloads/f1a-witsml20.xml",
+    "bytes": 70155,
+    "sha256": "67543ebc3c17c2e0efeed916a28ac0658478085e24bba376d34548d0f6d107c0",
+    "http": 200,
+    "seconds": 1.8655512500008626,
+    "status": "PARSED",
+    "format": "xml",
+    "blocks": 1,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "xml:trajectory:1",
+        "count": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0,
+        "sample": [
+          {
+            "md": 145.9,
+            "tvd": 145.9,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "north": 6478566.687,
+            "east": 435046.488,
+            "uid": "station-1",
+            "source_row": 1
+          },
+          {
+            "md": 1663.4,
+            "tvd": 1641.065986,
+            "inclination": 23.45,
+            "azimuth": 33.72,
+            "north": 6478731.602617,
+            "east": 434960.215466,
+            "uid": "station-52",
+            "source_row": 52
+          },
+          {
+            "md": 3682.0,
+            "tvd": 3239.706424,
+            "inclination": 44.05,
+            "azimuth": 285.44,
+            "north": 6479434.260792,
+            "east": 434690.509493,
+            "uid": "station-103",
+            "source_row": 103
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "download_xlsx",
+    "submitted_name": "f1a-xlsx.xlsx",
+    "input": "evidence/20261125-verification/downloads/f1a-xlsx.xlsx",
+    "bytes": 13792,
+    "sha256": "937bf101dcd395d4a58a1a95ddf1de4f682f63a99f37b91243b79c0b460039db",
+    "http": 200,
+    "seconds": 0.7256192909990204,
+    "status": "PARSED",
+    "format": "xlsx",
+    "blocks": 2,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "sheet:轨迹数据:header:1",
+        "count": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0,
+        "sample": [
+          {
+            "md": 145.9,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "north": 6478566.687,
+            "east": 435046.488,
+            "tvd": 145.9,
+            "dogleg": 0.0,
+            "source_row": 2,
+            "raw_cells": [
+              "145.9",
+              "",
+              "",
+              "6478566.687",
+              "435046.488",
+              "145.9",
+              "",
+              ""
+            ]
+          },
+          {
+            "md": 1663.4,
+            "inclination": 23.45,
+            "azimuth": 33.72,
+            "north": 6478731.602617,
+            "east": 434960.215466,
+            "tvd": 1641.065986,
+            "dogleg": 3.210034328461232,
+            "source_row": 53,
+            "raw_cells": [
+              "1663.4",
+              "23.45",
+              "33.72",
+              "6478731.602617",
+              "434960.215466",
+              "1641.065986",
+              "3.210034328461232",
+              "0.001652674576215147"
+            ]
+          },
+          {
+            "md": 3682.0,
+            "inclination": 44.05,
+            "azimuth": 285.44,
+            "north": 6479434.260792,
+            "east": 434690.509493,
+            "tvd": 3239.706424,
+            "dogleg": 0.0,
+            "source_row": 104,
+            "raw_cells": [
+              "3682",
+              "44.05",
+              "285.44",
+              "6479434.260792",
+              "434690.509493",
+              "3239.706424",
+              "",
+              ""
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "download_双51-48YH5-原格式",
+    "submitted_name": "双51-48YH5-原格式.xls",
+    "input": "evidence/20261125-verification/downloads/双51-48YH5-原格式.xls",
+    "bytes": 350720,
+    "sha256": "c7c4b667e5b20ecb3748ab6a3b2ba65ab100362425a6963c7aa1280647f35a89",
+    "http": 200,
+    "seconds": 0.4054918750007346,
+    "status": "PARSED",
+    "format": "xls",
+    "blocks": 10,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "ACTUAL",
+        "locator": "sheet:单点数据 :header:2",
+        "count": 363,
+        "min_md": 0.0,
+        "max_md": 4444.0,
+        "sample": [
+          {
+            "md": 0.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "north": 0.0,
+            "east": 0.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "source_row": 3,
+            "raw_cells": [
+              "1.0",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "md": 2690.74,
+            "inclination": 63.5,
+            "azimuth": 0.5199999999999818,
+            "north": 362.98,
+            "east": -293.36,
+            "tvd": 2532.108619,
+            "dogleg": 3.54,
+            "source_row": 184,
+            "raw_cells": [
+              "182.0",
+              "2690.74",
+              "2532.108619",
+              "63.5",
+              "0.5199999999999818",
+              "362.98",
+              "",
+              "",
+              "-293.36",
+              "362.98",
+              "3.54",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "md": 4444.0,
+            "inclination": 89.4,
+            "azimuth": 358.19000000000005,
+            "north": 2105.29,
+            "east": -310.05,
+            "tvd": 2604.6474,
+            "dogleg": 0.85,
+            "source_row": 365,
+            "raw_cells": [
+              "363.0",
+              "4444.0",
+              "2604.6474",
+              "89.4",
+              "358.19000000000005",
+              "2124.95",
+              "",
+              "",
+              "-310.05",
+              "2105.29",
+              "0.85",
+              "",
+              "",
+              "19421267.371",
+              "4232266.767",
+              "",
+              "",
+              ""
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "download_双51-48YH5-设计原格式",
+    "submitted_name": "双51-48YH5-设计原格式.docx",
+    "input": "evidence/20261125-verification/downloads/双51-48YH5-设计原格式.docx",
+    "bytes": 2250369,
+    "sha256": "54a2a89ad44e61a88b66c6b2882d1fe29fc04c90e4ff5ca41cf8000f308cf767",
+    "http": 200,
+    "seconds": 1.0387647499992454,
+    "status": "PARSED",
+    "format": "docx",
+    "blocks": 310,
+    "diagnostics": [],
+    "trajectories": [
+      {
+        "kind": "DESIGN",
+        "locator": "table:13:header:1",
+        "count": 11,
+        "min_md": 0.0,
+        "max_md": 4464.81,
+        "sample": [
+          {
+            "md": 0.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "north": 0.0,
+            "east": 0.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "apparent_horizontal_length": 0.0,
+            "source_row": 2,
+            "raw_cells": [
+              "0.00",
+              "0.00",
+              "0.00",
+              "0.00",
+              "0.00",
+              "0.00",
+              "0.00",
+              "0.000"
+            ]
+          },
+          {
+            "md": 2964.81,
+            "inclination": 90.1,
+            "azimuth": 0.0,
+            "north": 619.52,
+            "east": -292.42,
+            "tvd": 2598.5,
+            "dogleg": 3.0,
+            "apparent_horizontal_length": 653.67,
+            "source_row": 7,
+            "raw_cells": [
+              "2964.81",
+              "90.10",
+              "0.00",
+              "2598.50",
+              "619.52",
+              "-292.42",
+              "653.67",
+              "3.000"
+            ]
+          },
+          {
+            "md": 4464.81,
+            "inclination": 90.13,
+            "azimuth": 0.0,
+            "north": 2119.52,
+            "east": -292.42,
+            "tvd": 2595.9,
+            "dogleg": 0.008,
+            "apparent_horizontal_length": 2139.6,
+            "source_row": 12,
+            "raw_cells": [
+              "4464.81",
+              "90.13",
+              "0.00",
+              "2595.90",
+              "2119.52",
+              "-292.42",
+              "2139.60",
+              "0.008"
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "DESIGN",
+        "locator": "table:14:header:1",
+        "count": 122,
+        "min_md": 1050.0,
+        "max_md": 4464.81,
+        "sample": [
+          {
+            "md": 1050.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "north": 0.0,
+            "east": 0.0,
+            "tvd": 1050.0,
+            "dogleg": 0.0,
+            "source_row": 2,
+            "raw_cells": [
+              "1050",
+              "0",
+              "0",
+              "1050",
+              "0",
+              "0",
+              "",
+              "0"
+            ]
+          },
+          {
+            "md": 2820.0,
+            "inclination": 75.61,
+            "azimuth": 0.0,
+            "north": 476.221156,
+            "east": -292.435968,
+            "tvd": 2580.557985,
+            "dogleg": 3.00000128573,
+            "source_row": 63,
+            "raw_cells": [
+              "2820",
+              "75.61",
+              "0",
+              "2580.557985",
+              "476.221156",
+              "-292.435968",
+              "",
+              "3.00000128573"
+            ]
+          },
+          {
+            "md": 4464.81,
+            "inclination": 90.13,
+            "azimuth": 0.0,
+            "north": 2119.520738,
+            "east": -292.435968,
+            "tvd": 2595.886903,
+            "dogleg": 0.0,
+            "source_row": 123,
+            "raw_cells": [
+              "4464.81",
+              "90.13",
+              "0",
+              "2595.886903",
+              "2119.520738",
+              "-292.435968",
+              "",
+              "0"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

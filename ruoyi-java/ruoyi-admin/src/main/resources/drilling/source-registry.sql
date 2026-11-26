@@ -1,4 +1,12 @@
 -- Shared assets, independent design/actual heads and immutable source provenance.
+CREATE TABLE IF NOT EXISTS drilling_source_measurement (
+ measurement_id BIGINT AUTO_INCREMENT PRIMARY KEY,source_id BIGINT NOT NULL,
+ field_id BIGINT NOT NULL,wellbore_id BIGINT NOT NULL,survey_version_id BIGINT NULL,
+ locator VARCHAR(255) NOT NULL,source_row INT NOT NULL,record_sha256 CHAR(64) NOT NULL,
+ md DOUBLE NULL,observed_at VARCHAR(64) NULL,values_json JSON NOT NULL,units_json JSON NOT NULL,
+ create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uk_source_measurement(source_id,wellbore_id,record_sha256),KEY idx_measurement_bore(wellbore_id,md)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 -- Existing task/version primary keys remain valid; no historical record is deleted.
 CREATE TABLE IF NOT EXISTS drilling_well_catalog (
  well_id BIGINT PRIMARY KEY, field_id BIGINT NOT NULL, identity_key VARCHAR(128) NOT NULL,

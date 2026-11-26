@@ -6,17 +6,34 @@ import {listWellbores,boreVersions,trajectoryVersion,boreNeighbors,registry,down
 import {useDrillingContext} from './useDrillingContext'
 import {exportDrillingReport} from '@/api/drilling'
 import {trajectoryColors} from '@/utils/trajectoryColors'
+import {listTargets,listTrajectoryTargetPoints} from '@/api/engineeringLibrary'
+import {bindTrajectoryTargets} from '@/utils/trajectoryTargets'
 import {isEvaluationNeighbor,neighborChanges,hasIncompatibleNeighborSelection} from '@/utils/neighborSelection'
 import {liveRequestMessage as readRequestMessage} from '@/utils/liveDrillingSelection'
 
 export function useTrajectoryTask(task){
   const context=useDrillingContext(),route=useRoute(),bores=ref([]),boreId=ref(),versions=ref([]),versionId=ref(),detail=ref(),design=ref(),neighbors=ref([]),neighborDetails=ref([]),busy=ref(false),result=ref(),title=ref(task==='anticollision'?'防碰评价':'轨迹再规划'),historyOpen=ref(false),history=ref([])
   const workspaceDraft=ref(null),historySnapshot=ref(null)
+  const targetPoints=ref([]),designTargets=ref([])
+  let targetSerial=0
+  watch(detail,async value=>{
+    const current=++targetSerial;targetPoints.value=[]
+    if(!value?.wellbore_id||!value?.survey_version_id)return
+    try{const points=await listTrajectoryTargetPoints(context.fieldId.value,value.wellbore_id,value.survey_version_id);if(!disposed&&current===targetSerial)targetPoints.value=bindTrajectoryTargets('ACTUAL',points||[])}
+    catch(e){if(!disposed&&current===targetSerial)loadError.value='靶点读取失败：'+readRequestMessage(e)}
+  })
   const listLoading=ref(false),versionLoading=ref(false),neighborLoading=ref(false),neighborRelationsLoaded=ref(false),loadError=ref(''),neighborError=ref('')
   const inputsLoading=computed(()=>listLoading.value||versionLoading.value||neighborLoading.value)
   const dataError=computed(()=>loadError.value||neighborError.value||(hasIncompatibleNeighborSelection(neighbors.value)?'已选邻井坐标基准不一致，请调整邻井关系':''))
   const silent={silentError:true},settled=promise=>promise.then(value=>({value}),error=>({error}))
   let serial=0,versionSerial=0,neighborSerial=0,disposed=false,hydrating=false
+  let designTargetSerial=0
+  watch([context.fieldId,boreId],async([field,bore])=>{
+    const current=++designTargetSerial;designTargets.value=[]
+    if(!field||!bore)return
+    try{const rows=await listTargets(field,bore);if(!disposed&&current===designTargetSerial)designTargets.value=bindTrajectoryTargets('DESIGN',rows||[])}
+    catch(e){if(!disposed&&current===designTargetSerial)loadError.value='靶区读取失败：'+readRequestMessage(e)}
+  })
   const parse=value=>typeof value==='string'?JSON.parse(value):value
   const bore=computed(()=>bores.value.find(b=>b.wellbore_id===boreId.value)),selectedVersion=computed(()=>versions.value.find(v=>v.survey_version_id===versionId.value))
   const humanName=engineeringName
@@ -46,9 +63,9 @@ export function useTrajectoryTask(task){
   })
   const selectedNeighbors=computed(()=>neighbors.value.filter(isEvaluationNeighbor))
   const baseTrajectories=computed(()=>[
-    ...(detail.value?.stations?.length?[{...trajectoryIdentity(bore.value),id:'actual',kind:'ACTUAL',label:'实钻轨迹',versionLabel:`${label(bore.value)} · v${detail.value.version_no}`,points:detail.value.plot_stations||detail.value.stations,color:trajectoryColors.ACTUAL}]:[]),
-    ...(design.value?.stations?.length?[{...trajectoryIdentity(bore.value),id:'design',kind:'DESIGN',label:'原始设计方案',versionLabel:`v${design.value.version_no}`,points:design.value.plot_stations||design.value.stations,color:trajectoryColors.DESIGN}]:[]),
-    ...neighborDetails.value.map(v=>({...trajectoryIdentity(neighbors.value.find(n=>n.survey_version_id===v.survey_version_id)),id:`bore-${v.wellbore_id}`,kind:'NEIGHBOR',trajectory_kind:v.trajectory_kind||'ACTUAL',label:label(neighbors.value.find(n=>n.survey_version_id===v.survey_version_id)||{}),versionLabel:`v${v.version_no}`,points:v.plot_stations||v.stations,color:trajectoryColors.NEIGHBOR}))
+    ...(detail.value?.stations?.length?[{...trajectoryIdentity(bore.value),id:'actual',kind:'ACTUAL',reference:detail.value.reference,targetPoints:targetPoints.value,label:'实钻轨迹',versionLabel:`${label(bore.value)} · v${detail.value.version_no}`,points:detail.value.plot_stations||detail.value.stations,color:trajectoryColors.ACTUAL}]:[]),
+    ...(design.value?.stations?.length?[{...trajectoryIdentity(bore.value),id:'design',kind:'DESIGN',reference:design.value.reference,targetPoints:designTargets.value,label:'原始设计方案',versionLabel:`v${design.value.version_no}`,points:design.value.plot_stations||design.value.stations,color:trajectoryColors.DESIGN}]:[]),
+    ...neighborDetails.value.map(v=>({...trajectoryIdentity(neighbors.value.find(n=>n.survey_version_id===v.survey_version_id)),id:`bore-${v.wellbore_id}`,kind:'NEIGHBOR',trajectory_kind:v.trajectory_kind||'ACTUAL',targetPoints:[],label:label(neighbors.value.find(n=>n.survey_version_id===v.survey_version_id)||{}),versionLabel:`v${v.version_no}`,points:v.plot_stations||v.stations,color:trajectoryColors.NEIGHBOR}))
   ])
   async function loadBores(){
     const p=context.fieldId.value,n=++serial;versionSerial++;neighborSerial++
@@ -222,6 +239,6 @@ export function useTrajectoryTask(task){
   function referencePayload(){const issue=inputIssue();if(issue)throw Error(issue);return {reference_well_id:detail.value.well_id,reference_survey_version_id:versionId.value,neighbors:selectedNeighbors.value.map(n=>({well_id:n.well_id,survey_version_id:n.survey_version_id}))}}
   watch(context.fieldId,loadBores,{immediate:true});watch(boreId,(value)=>{context.activeWellboreId.value=value||null;if(value)localStorage.setItem('drilling.activeWellboreId',String(value));else localStorage.removeItem('drilling.activeWellboreId');if(!hydrating)loadVersions()},{flush:'sync'})
   onBeforeUnmount(()=>{disposed=true;serial++;versionSerial++;neighborSerial++})
-  return {...context,bores,boreId,bore,borePath,wellboreOptions,versions,versionId,detail,design,neighbors,selectedNeighbors,neighborDetails,baseTrajectories,busy,result,title,historyOpen,history,workspaceDraft,historySnapshot,label,selectedVersion,inputsLoading,dataError,inputIssue,loadBores,loadDetail,loadNeighborDetails,saveNeighbors,save,rename,showHistory,restoreHistory,exportReport,referencePayload}
+  return {...context,bores,boreId,bore,borePath,wellboreOptions,versions,versionId,detail,design,targetPoints,designTargets,neighbors,selectedNeighbors,neighborDetails,baseTrajectories,busy,result,title,historyOpen,history,workspaceDraft,historySnapshot,label,selectedVersion,inputsLoading,dataError,inputIssue,loadBores,loadDetail,loadNeighborDetails,saveNeighbors,save,rename,showHistory,restoreHistory,exportReport,referencePayload}
 }
 export function input(v){const rows=v.stations||[],p=rows[0]||{};return {stations:rows.map(r=>({md:r.md,inclination:r.inclination,azimuth:r.azimuth})),origin_north:Number(p.north||0),origin_east:Number(p.east||0),origin_tvd:Number(p.tvd||0)}}

@@ -10,13 +10,17 @@ import csv
 import io
 import json
 import math
+import os
+from pathlib import Path
 import re
 import socket
+import sqlite3
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
 MAX_BYTES = 8 * 1024 * 1024
+MAX_WITSML_BYTES = 256 * 1024 * 1024
 
 
 def _records(content: bytes, suffix: str) -> list[dict]:
@@ -64,6 +68,21 @@ def _xml_measure(node: ET.Element | None, angle: bool = False):
     return node.text if factors[unit] == 1 else float(node.text) * factors[unit]
 
 
+def _mapped_records(content, suffix, config):
+    from .connector_sql import units
+    from .survey_io import _resolve_columns
+    records=_records(content,suffix)
+    if not records:return []
+    columns=_resolve_columns(list(records[0]))
+    length,angle=units(config)
+    def convert(value,factor):
+        if factor==1:return value
+        try:return float(value)*factor
+        except (TypeError,ValueError):return value  # Java's durable inbox isolates invalid source rows.
+    return [{**row,**{key:convert(row[label],length if key=='md' else angle)
+                     for key,label in columns.items() if key in {'md','inclination','azimuth'}}} for row in records]
+
+
 def read_connector(payload: dict) -> dict:
     kind = payload.get("type")
     config = payload.get("config") or {}
@@ -72,59 +91,78 @@ def read_connector(payload: dict) -> dict:
         raise ValueError("batchSize must be 1–2000")
     timeout = min(10, max(1, float(config.get("timeoutSeconds", 5))))
     endpoint = str(payload.get("endpoint") or "")
+    if kind in {"WITS_TCP", "SERIAL"} and payload.get("sessionKey"):
+        from .connector_stream import read_stream
+        return read_stream(payload)
     if kind in {"CSV", "EXCEL"}:
+        if "files" in payload:
+            files = payload["files"]
+            if not isinstance(files, list) or not 1 <= len(files) <= 50:
+                raise ValueError("每个连接器最多配置 50 个文件")
+            offsets = dict((payload.get("cursor") or {}).get("files") or {})
+            rows = []
+            identifiers = set()
+            for source in files:
+                key = str(source["fileId"])
+                if key in identifiers:
+                    raise ValueError("数据文件不能重复")
+                identifiers.add(key)
+                if len(rows) == limit:
+                    continue
+                records = _mapped_records(base64.b64decode(source["contentBase64"], validate=True), str(source.get("suffix", "csv")),config)
+                offset = min(len(records), max(0, int(offsets.get(key, 0))))
+                batch = records[offset:offset + limit - len(rows)]
+                rows.extend(batch)
+                offsets[key] = offset + len(batch)
+            return {"records": rows, "cursor": {"files": offsets}}
         raw = base64.b64decode(payload.get("contentBase64", ""), validate=True)
-        rows = _records(raw, str(payload.get("suffix", "csv")))
+        rows = _mapped_records(raw, str(payload.get("suffix", "csv")),config)
         # File reads are repeatable. The durable event key suppresses already committed rows.
         cursor = int((payload.get("cursor") or {}).get("offset", 0))
         offset = max(0, min(cursor, len(rows)))
         return {"records": rows[offset:offset + limit], "cursor": {"offset": min(len(rows), offset + limit)}}
     if kind in {"WITSML_1_4_1", "WITSML_2_0"}:
         parsed = urlparse(endpoint)
-        if parsed.scheme not in {"http", "https"} or parsed.username or parsed.password:
+        protocol=config.get('witsmlProtocol','XML_HTTP')
+        if parsed.scheme not in ({'ws','wss'} if protocol=='ETP12' else {"http", "https"}) or parsed.username or parsed.password:
             raise ValueError("WITSML trajectory XML endpoint must be HTTP(S) without embedded credentials")
         headers = {"Accept": "application/xml"}
         if payload.get("credential"):
             headers["Authorization"] = str(payload["credential"])
-        with urlopen(Request(endpoint, headers=headers), timeout=timeout) as response:
-            content = response.read(MAX_BYTES + 1)
-        if len(content) > MAX_BYTES or b"<!DOCTYPE" in content.upper() or b"<!ENTITY" in content.upper():
+        if protocol == 'ETP12':
+            if kind!='WITSML_2_0':raise ValueError('ETP连接必须选择WITSML 2.0')
+            from .witsml_etp import read_etp
+            content=read_etp(payload)
+        elif protocol == 'SOAP':
+            if kind != 'WITSML_1_4_1':raise ValueError('WITSML 2.0 不使用1.4.1 Store SOAP协议')
+            from .witsml_store import read_store
+            content = read_store(payload)
+        else:
+            with urlopen(Request(endpoint, headers=headers), timeout=timeout) as response:
+                content = response.read(MAX_WITSML_BYTES + 1)
+        if len(content) > MAX_WITSML_BYTES or b"<!DOCTYPE" in content.upper() or b"<!ENTITY" in content.upper():
             raise ValueError("unsafe or oversized XML")
         from .witsml_pds import stations_from_witsml, inspect_witsml
         document = inspect_witsml(content)
-        if kind.endswith("2_0") and document["version"] not in {"2.0", "UNKNOWN"}:
-            raise ValueError("连接器声明为 WITSML 2.0，但原文不是 2.0 文档")
-        rows = stations_from_witsml(content)
-        converted_units = bool(re.search(br"uom\s*=\s*['\"](?:ft|ftus|feet|rad|radian|radians)['\"]", content, re.I))
-        if document["version"] == "UNKNOWN" and not converted_units:
-            # Preserve the legacy connector contract for non-standard wrappers:
-            # untyped XML values remain strings and only canonical fields are
-            # exposed.  Standard WITSML documents use normalized numeric values.
-            rows = [{key: format(row[key], 'g') for key in ("md", "inclination", "azimuth")} for row in rows]
-        else:
-            rows = [{key: row[key] for key in ("md", "inclination", "azimuth")} for row in rows]
+        expected='2.0' if kind=='WITSML_2_0' else '1.4.1.1'
+        if document["version"]!=expected:
+            raise ValueError("WITSML 文档版本或命名空间与连接器配置不一致")
+        from .standard_exchange import validate_xml
+        validate_xml(content, 'read')
+        rows = stations_from_witsml(content,config.get('trajectoryUid'))
+        # Preserve authoritative source positions when present. The durable
+        # Java ingest validates the attitude but must not discard TVD/N/E and
+        # silently reconstruct another path from MD/I/A.
+        rows = [{key: row[key] for key in ("md", "inclination", "azimuth", "tvd", "north", "east", "north_reference", "coordinates_are_offsets") if key in row} for row in rows]
         if not rows:
             raise ValueError("XML contains no trajectory stations")
         offset = int((payload.get("cursor") or {}).get("offset", 0))
         if offset > len(rows):
             offset = 0
         return {"records": rows[offset:offset + limit], "cursor": {"offset": min(len(rows), offset + limit)}}
-    if kind == "SQL_SERVER":
-        import pyodbc
-        credential = str(payload.get("credential") or "")
-        if not credential:
-            raise ValueError("SQL Server requires a server environment credential reference")
-        table = str(config.get("table", ""))
-        columns = [str(config.get(key, default)) for key, default in [("mdColumn", "md"), ("incColumn", "inclination"), ("aziColumn", "azimuth")]]
-        if any(not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", x) for x in [table, *columns]):
-            raise ValueError("table and columns must be simple SQL identifiers")
-        with pyodbc.connect(credential, timeout=int(timeout), autocommit=True) as connection:
-            cur = connection.cursor()
-            cur.timeout = int(timeout)
-            # No arbitrary SQL or mutation endpoint is exposed.
-            sql = f"SELECT TOP {limit} [{columns[0]}],[{columns[1]}],[{columns[2]}] FROM [{table}] WHERE [{columns[0]}]>? ORDER BY [{columns[0]}]"
-            rows = [{"md": row[0], "inclination": row[1], "azimuth": row[2]} for row in cur.execute(sql, float((payload.get("cursor") or {}).get("md", -1)))]
-        return {"records": rows, "cursor": {"md": max((float(r["md"]) for r in rows), default=float((payload.get("cursor") or {}).get("md", -1)))}}
+    if kind in {"SQLITE", "SQL_SERVER"}:
+        from .connector_sql import read_database
+        return read_database(payload, limit)
     if kind == "WITS_TCP":
         parsed = urlparse(endpoint)
         if parsed.scheme != "tcp" or not parsed.hostname or not parsed.port:
@@ -132,7 +170,7 @@ def read_connector(payload: dict) -> dict:
         chunks = bytearray()
         with socket.create_connection((parsed.hostname, parsed.port), timeout=timeout) as connection:
             connection.settimeout(timeout)
-            while len(chunks) < MAX_BYTES and chunks.count(b"\n") <= limit:
+            while len(chunks) < MAX_BYTES:
                 try:
                     block = connection.recv(min(65536, MAX_BYTES - len(chunks)))
                 except socket.timeout:
@@ -142,6 +180,12 @@ def read_connector(payload: dict) -> dict:
                 chunks.extend(block)
         if not chunks:
             return {"records": [], "cursor": payload.get("cursor") or {}}
+        if b"&&" in chunks or (payload.get("cursor") or {}).get("partial"):
+            from .wits_ascii import decode
+            rows, partial = decode(bytes(chunks), config, str((payload.get("cursor") or {}).get("partial", "")))
+            if len(rows) > limit:
+                raise ValueError("WITS 本批记录过多，请调整数据源发送频率")
+            return {"records": rows, "cursor": {"partial": partial}}
         rows = _records(bytes(chunks), "csv")
         if len(rows) > limit:
             raise ValueError("TCP batch exceeds batchSize; increase batchSize or reduce upstream batch")
@@ -152,6 +196,21 @@ def read_connector(payload: dict) -> dict:
         if not (device.startswith("/dev/") or device.upper().startswith("COM")):
             raise ValueError("serial device must be /dev/... or COM...")
         with serial.Serial(device, int(config.get("baudrate", 9600)), timeout=timeout) as port:
+            if config.get('wireFormat') == 'WITS1':
+                from .wits_lis import decode
+                pending=base64.b64decode((payload.get('cursor') or {}).get('binaryPartial',''))
+                content=port.read(min(MAX_BYTES, int(config.get('batchSize',500))*256))
+                rows,partial=decode(pending+content,config)
+                return {'records':rows,'cursor':{'binaryPartial':base64.b64encode(partial).decode()}}
             content = port.read_until(b"\n", MAX_BYTES)
+            if content.lstrip().startswith(b"&&") or (payload.get("cursor") or {}).get("partial"):
+                while b"!!" not in content and len(content) < MAX_BYTES:
+                    extra = port.read_until(b"\n", MAX_BYTES - len(content))
+                    if not extra:
+                        break
+                    content += extra
+                from .wits_ascii import decode
+                rows, partial = decode(content, config, str((payload.get("cursor") or {}).get("partial", "")))
+                return {"records": rows, "cursor": {"partial": partial}}
         return {"records": _records(content, "csv") if content else [], "cursor": payload.get("cursor") or {}}
     raise ValueError("unsupported connector type")

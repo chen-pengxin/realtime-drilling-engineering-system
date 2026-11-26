@@ -1,0 +1,11 @@
+{
+  "connector": "temporary SQLite verification, removed",
+  "events_before_cleanup": [
+    {
+      "status": "COMMITTED",
+      "n": 103
+    }
+  ],
+  "original_version_before_and_after": 100,
+  "scheduler_automatic_read_verified": true
+}

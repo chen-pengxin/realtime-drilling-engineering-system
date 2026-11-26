@@ -1,0 +1,44 @@
+<template>
+  <ResizableDialog v-model="open" title="解析与清洗后的数据" width="min(1120px, calc(100vw - 32px))" append-to-body>
+    <div v-loading="loading" class="parsed-business-data">
+      <el-alert v-if="error" :title="error" type="error" :closable="false" />
+      <el-empty v-else-if="!loading && !datasets.length" description="未识别到系统所需业务数据" />
+      <el-collapse v-model="expanded" @change="openChanged">
+        <el-collapse-item v-for="item in datasets" :key="item.key" :name="item.key" :title="`${item.title}（${item.total}条）`">
+          <div v-loading="cache[item.key]?.loading" class="dataset-content">
+            <el-table :data="cache[item.key]?.rows || []" border max-height="420" class="dataset-table">
+              <el-table-column label="序号" width="70"><template #default="scope">{{ ((cache[item.key]?.pageNum || 1)-1)*(cache[item.key]?.pageSize || 20)+scope.$index+1 }}</template></el-table-column>
+              <el-table-column v-for="column in cache[item.key]?.columns || []" :key="column.key" :prop="column.key" :label="column.label" min-width="155" show-overflow-tooltip><template #default="scope">{{ format(scope.row[column.key],column.key) }}</template></el-table-column>
+            </el-table>
+            <el-pagination v-if="cache[item.key]" v-model:current-page="cache[item.key].pageNum" v-model:page-size="cache[item.key].pageSize" :page-sizes="[20,50,100]" layout="total, sizes, prev, pager, next, jumper" :total="item.total" @current-change="load(item.key)" @size-change="sizeChanged(item.key)" />
+          </div>
+        </el-collapse-item>
+      </el-collapse>
+    </div>
+    <template #footer><el-button @click="open=false">关闭</el-button></template>
+  </ResizableDialog>
+</template>
+<script setup>
+import {ref} from 'vue'
+import ResizableDialog from '@/components/ResizableDialog.vue'
+import {cleanedSourceData} from '@/api/drillingRegistry'
+const open=ref(false),loading=ref(false),error=ref(''),datasets=ref([]),expanded=ref([]),cache=ref({})
+let fieldId,sourceId,serial=0
+const format=(value,key)=>value==null?'—':({GRID_NORTH:'网格北',TRUE_NORTH:'真北',MAGNETIC_NORTH:'磁北',ACTIVE:'启用',DRAFT:'草稿',FORBIDDEN:'禁用',ABSOLUTE:'绝对坐标',RELATIVE:'相对坐标'}[value]|| (typeof value==='object'?JSON.stringify(value):String(value)))
+async function show(field,source){
+  fieldId=field;sourceId=source;const request=++serial;open.value=true;loading.value=true;error.value='';datasets.value=[];expanded.value=[];cache.value={}
+  try{const result=await cleanedSourceData(field,source);if(request!==serial)return;datasets.value=result.datasets;expanded.value=result.selected?[result.selected]:[];if(result.selected)cache.value[result.selected]={...result,loading:false}}
+  catch(e){if(request===serial)error.value=e.response?.data?.msg||e.message||'读取解析数据失败'}finally{if(request===serial)loading.value=false}
+}
+async function load(key){
+  const request=serial,state=cache.value[key]||{pageNum:1,pageSize:20};cache.value[key]={...state,loading:true}
+  try{const result=await cleanedSourceData(fieldId,sourceId,{dataset:key,pageNum:state.pageNum,pageSize:state.pageSize});if(request===serial)cache.value[key]={...result,loading:false}}
+  catch(e){if(request===serial){cache.value[key].loading=false;error.value=e.response?.data?.msg||e.message||'读取解析数据失败'}}
+}
+function sizeChanged(key){cache.value[key].pageNum=1;load(key)}
+function openChanged(keys){for(const key of keys)if(!cache.value[key])load(key)}
+defineExpose({show})
+</script>
+<style scoped>
+.parsed-business-data{min-height:150px;min-width:0}.dataset-content{min-width:0;max-width:100%;overflow-x:auto}.dataset-table{width:100%}.dataset-content .el-pagination{margin-top:14px;flex-wrap:wrap;gap:8px;justify-content:flex-end}.parsed-business-data :deep(.el-collapse-item__header){height:auto;min-height:44px;line-height:1.6;padding:10px 0;overflow-wrap:anywhere}
+</style>

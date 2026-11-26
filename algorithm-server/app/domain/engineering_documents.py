@@ -27,6 +27,9 @@ def _date(value):
 
 
 def describe_document(name: str, text: str = "", source_path: str = "") -> dict:
+    # Spreadsheet text retains cell separators. Treat them as boundaries,
+    # not as part of a well name; revision/plan titles are not bore identities.
+    text = '\n'.join(' '.join(c.strip() for c in line.split('|') if c.strip()) if '|' in line else line for line in text.splitlines())
     if re.search(r"(?:米|双|麒)\s*\d", name + text[:1400] + source_path):
         from app.domain.chinese_engineering import describe_chinese
         return {"source_project": "", "block_code": "", "source_namespace": {},
@@ -53,6 +56,11 @@ def describe_document(name: str, text: str = "", source_path: str = "") -> dict:
     site = heading("Site", "MD Reference|TVD Reference|North Reference")
     well = native.get("WELL NAME") or heading("Well", "North Reference|TVD Reference|MD Reference")
     bore = native.get("WELLBORE NAME") or heading("Wellbore", "Survey Calculation Method|Magnetics")
+    for label,key in (("井号",'well'),("井名",'well'),("井眼名称",'bore')):
+        found=re.search(r'(?im)^\s*'+label+r'\s*[:：]?\s+([^\n]+)',text)
+        if found:
+            if key=='well' and not well:well=found[1].strip()
+            if key=='bore' and not bore:bore=found[1].strip()
     outcome = native.get("SURVEY NAME") or heading("Design", "Database")
     # This Statoil export calls the COMPASS Project FIELD. Keep the alias and
     # the raw heading instead of interpreting it as geographic field/block.
@@ -79,6 +87,13 @@ def describe_document(name: str, text: str = "", source_path: str = "") -> dict:
             directory_well = parts[i + 1]
         if len(parts) > i + 3:
             directory_bore = parts[i + 2]
+    # Norwegian engineering workbooks often call the full branch identifier
+    # "Well". Preserve the heading, but do not create F-1 C as the parent well
+    # of an invented main bore. Revision/plan titles never match this rule.
+    source_well_heading=well
+    branch=re.fullmatch(r'(\d+[/_]\d+[-_](?:[A-Za-z][-_])?\d+)\s*([A-Za-z])',well)
+    if branch and (not bore or identity_name(bore)==identity_name(well)):
+        bore=well;well=branch[1]
     conflicts = []
     for key, body_value, folder_value in (("well", well, directory_well), ("wellbore", bore, directory_bore)):
         if body_value and folder_value and identity_name(body_value) != identity_name(folder_value):
@@ -138,4 +153,5 @@ def describe_document(name: str, text: str = "", source_path: str = "") -> dict:
         "extraction_date": _date(native.get("EXTRACTION DATE")),
         "conflicts": conflicts,
         "source_namespace": {k: native[k] for k in ("FIELD", "COMPANY") if k in native},
+        "source_well_heading":source_well_heading,
     }

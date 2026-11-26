@@ -44,9 +44,10 @@ public class EngineeringTableService {
       var tables=source.isEmpty()?Map.<String,Object>of():obj(source.get(0).get("engineering_tables"));
       result.put("design_nodes",savedRef.containsKey("design_nodes")?savedRef.get("design_nodes"):tables.getOrDefault("design_nodes",List.of()));
       result.put("nodes_are_offsets",savedRef.getOrDefault("design_nodes_are_offsets",true));
-      result.put("design_details",tables.getOrDefault("design_details",List.of()));
+      result.put("design_details",savedRef.getOrDefault("design_details",tables.getOrDefault("design_details",List.of())));
+      result.put("details_are_offsets",savedRef.getOrDefault("design_details_are_offsets",true));
       result.put("survey",tables.getOrDefault("survey",List.of()));
-      result.put("locators",tables.getOrDefault("locators",Map.of()));
+      result.put("locators",savedRef.getOrDefault("engineering_locators",tables.getOrDefault("locators",Map.of())));
       result.put("table_role",savedRef.getOrDefault("engineering_table_role","SOURCE"));
       result.put("version_id",versionId);
     }
@@ -67,6 +68,37 @@ public class EngineeringTableService {
     db.update("INSERT INTO drilling_audit_log(field_id,action,resource_type,resource_id,detail_json,user_id) VALUES(?,'UPDATE_BASIC_DATA','WELLBORE',?,?,?)",field,boreId,JSON.toJSONString(clean),ShiroUtils.getUserId());
   }
   /** Materialize only explicit source targets; no synthetic actual hitting records. */
+  public void importEntityBasic(Map<String,Object> confirmed,Map<String,Object> metadata){
+    var values=obj(obj(metadata.get("entity_basic")).get("values"));
+    for(String scope:List.of("BLOCK","FIELD","WELL")){
+      var incoming=obj(values.get(scope));Object target=confirmed.get("resolved_"+scope.toLowerCase(Locale.ROOT)+"_id");if(target==null||incoming.isEmpty())continue;
+      String table="drilling_"+scope.toLowerCase(Locale.ROOT),primary=scope.toLowerCase(Locale.ROOT)+"_id";
+      for(String column:List.of("operator_name","structural_position","location"))if(incoming.get(column)!=null)db.update("UPDATE "+table+" SET "+column+"=? WHERE "+primary+"=?",incoming.get(column),target);
+      if(!"WELL".equals(scope)){
+        for(String column:List.of("description","province"))if(incoming.get(column)!=null)db.update("UPDATE "+table+" SET "+column+"=? WHERE "+primary+"=?",incoming.get(column),target);
+      }else{
+        var extra=new LinkedHashMap<String,Object>();for(String key:List.of("engineer","project_name","design_depth_m","actual_depth_m","formation","description"))if(incoming.get(key)!=null)extra.put(key,incoming.get(key));
+        if(!extra.isEmpty())db.update("UPDATE drilling_well SET metadata_json=JSON_MERGE_PATCH(COALESCE(metadata_json,JSON_OBJECT()),CAST(? AS JSON)) WHERE well_id=?",JSON.toJSONString(extra),target);
+        String kind=Objects.toString(incoming.get("well_type"),"");kind=Map.of("直井","VERTICAL","定向井","DIRECTIONAL","水平井","HORIZONTAL","分支井","MULTILATERAL").getOrDefault(kind,kind.toUpperCase(Locale.ROOT));if(Set.of("VERTICAL","DIRECTIONAL","HORIZONTAL","MULTILATERAL","OTHER").contains(kind))db.update("UPDATE drilling_well SET well_type=? WHERE well_id=?",kind,target);
+      }
+    }
+  }
+
+  public void importMeasurements(Long field,Long bore,Long source,Long version,Map<String,Object> metadata){
+    var measurements=obj(metadata.get("business_measurements"));
+    if(!(measurements.get("records") instanceof List<?> records))return;
+    // The same archived bytes may be staged under another local filename.
+    // Business measurements belong to the bore/content, not to that filename.
+    // Keep their first provenance and do not duplicate or relabel them on a
+    // repeated upload; trajectory publication has its own version semantics.
+    Integer repeated=db.queryForObject("SELECT COUNT(*) FROM drilling_source_measurement m JOIN drilling_source_document old_source ON old_source.source_id=m.source_id JOIN data_file old_file ON old_file.file_id=old_source.file_id JOIN drilling_source_document incoming ON incoming.source_id=? JOIN data_file incoming_file ON incoming_file.file_id=incoming.file_id WHERE m.wellbore_id=? AND m.source_id<>? AND old_file.sha256=incoming_file.sha256",Integer.class,source,bore,source);
+    if(repeated!=null&&repeated>0)return;
+    for(Object item:records){var row=obj(item);var values=obj(row.get("values"));var units=obj(row.get("units"));
+      String hash=NativeEngineSupport.hash(SurveyVersionMetadata.canonical(List.of(row.get("locator"),row.get("source_row"),values,units)));
+      db.update("INSERT INTO drilling_source_measurement(source_id,field_id,wellbore_id,survey_version_id,locator,source_row,record_sha256,md,observed_at,values_json,units_json) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE survey_version_id=COALESCE(VALUES(survey_version_id),survey_version_id)",source,field,bore,version,row.get("locator"),row.get("source_row"),hash,values.get("md"),values.get("timestamp"),JSON.toJSONString(values),JSON.toJSONString(units));
+    }
+  }
+
   public void importTargets(Long field,Long boreId,Map<String,Object> metadata){
     var b=bore(field,boreId,false);var tables=obj(metadata.get("engineering_tables"));
     if(!(tables.get("targets") instanceof List<?> values))return;
@@ -79,8 +111,8 @@ public class EngineeringTableService {
   public void importActualTargets(Long field,Long bore,Long version,Map<String,Object> metadata){
     var rows=obj(metadata.get("engineering_tables")).get("target_points");if(!(rows instanceof List<?> points))return;
     for(Object item:points){var p=obj(item);if(p.get("target_no")==null||p.get("md")==null)continue;
-      var metrics=new LinkedHashMap<String,Object>();for(String k:List.of("closure_distance","closure_azimuth","offset","longitudinal_offset","lateral_offset"))if(p.get(k)!=null)metrics.put(k,p.get(k));
-      db.update("INSERT IGNORE INTO drilling_trajectory_target_point(field_id,wellbore_id,survey_version_id,target_no,md,tvd,inclination,azimuth,remark,metrics_json,status,create_by) VALUES(?,?,?,?,?,?,?,?,?,?,'ACTIVE',?)",field,bore,version,p.get("target_no"),p.get("md"),p.get("tvd"),p.get("inclination"),p.get("azimuth"),p.get("remark"),JSON.toJSONString(metrics),ShiroUtils.getLoginName());
+      var metrics=new LinkedHashMap<String,Object>();for(String k:List.of("closure_distance","closure_azimuth","target_azimuth","offset","longitudinal_offset","lateral_offset","vertical_offset"))if(p.get(k)!=null)metrics.put(k,p.get(k));
+      db.update("INSERT IGNORE INTO drilling_trajectory_target_point(field_id,wellbore_id,survey_version_id,target_no,md,north,east,tvd,inclination,azimuth,remark,metrics_json,status,create_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,'ACTIVE',?)",field,bore,version,p.get("target_no"),p.get("md"),p.get("north"),p.get("east"),p.get("tvd"),p.get("inclination"),p.get("azimuth"),p.get("remark"),JSON.toJSONString(metrics),ShiroUtils.getLoginName());
     }
   }
 

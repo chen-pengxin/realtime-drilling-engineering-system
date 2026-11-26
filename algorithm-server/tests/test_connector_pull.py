@@ -28,6 +28,17 @@ def test_file_paging_and_invalid_record_preservation():
     assert read_connector(dict(payload, cursor=second['cursor']))['records'] == []
 
 
+def test_batch_files_keep_independent_cursors():
+    files=[{'fileId':1,'suffix':'csv','contentBase64':base64.b64encode(b'md,inc,azi\n100,5,90\n120,6,90').decode()},
+           {'fileId':2,'suffix':'csv','contentBase64':base64.b64encode(b'md,inc,azi\n140,7,90\n160,8,90').decode()}]
+    payload={'type':'CSV','files':files,'config':{'batchSize':3}}
+    first=read_connector(payload)
+    assert [r['md'] for r in first['records']]==['100','120','140']
+    second=read_connector(dict(payload,cursor=first['cursor']))
+    assert [r['md'] for r in second['records']]==['160']
+    assert not read_connector(dict(payload,cursor=second['cursor']))['records']
+
+
 def test_excel_input_is_real_workbook():
     import pandas as pd
     output = io.BytesIO()
@@ -53,10 +64,16 @@ def test_tcp_reads_actual_socket_json_lines():
 @pytest.mark.parametrize('version', ['WITSML_1_4_1', 'WITSML_2_0'])
 def test_witsml_namespace_reader(monkeypatch, version):
     import app.adapters.connector_pull as module
-    content = b'<trajectories xmlns="urn:trajectory"><trajectoryStation><md uom="m">100</md><incl uom="dega">5</incl><azi uom="dega">90</azi></trajectoryStation></trajectories>'
+    from app.adapters.standard_exchange import export_data
+    from app.shared.trajectory.min_curvature import compute_minimum_curvature
+    content = export_data(compute_minimum_curvature([(100,5,90)]),'witsml20' if version=='WITSML_2_0' else 'witsml141')[0]
     monkeypatch.setattr(module, 'urlopen', lambda *a, **k: io.BytesIO(content))
     data = read_connector({'type': version, 'endpoint': 'https://source.invalid/trajectory'})
-    assert data['records'] == [{'md': '100', 'inclination': '5', 'azimuth': '90'}]
+    assert data['records'][0]['md'] == 100.0
+    assert data['records'][0]['inclination'] == 5.0
+    assert data['records'][0]['azimuth'] == 90.0
+    assert data['records'][0]['north_reference'] == 'GRID_NORTH'
+    assert all(key in data['records'][0] for key in ('tvd','north','east'))
 
 
 def test_witsml_rejects_external_entities(monkeypatch):
@@ -68,9 +85,12 @@ def test_witsml_rejects_external_entities(monkeypatch):
 
 def test_witsml_converts_units_before_ingestion(monkeypatch):
     import app.adapters.connector_pull as module
-    content = b'<trajectory><station><md uom="ft">100</md><incl uom="rad">0.5</incl><azi uom="rad">1</azi></station></trajectory>'
+    from app.adapters.standard_exchange import export_data
+    from app.shared.trajectory.min_curvature import compute_minimum_curvature
+    content=export_data(compute_minimum_curvature([(100,.5,1)]),'witsml141')[0]
+    content=content.replace(b'uom="m"',b'uom="ft"').replace(b'uom="dega"',b'uom="rad"')
     monkeypatch.setattr(module, 'urlopen', lambda *a, **k: io.BytesIO(content))
-    row = read_connector({'type': 'WITSML_2_0', 'endpoint': 'https://source.invalid/trajectory'})['records'][0]
+    row = read_connector({'type': 'WITSML_1_4_1', 'endpoint': 'https://source.invalid/trajectory'})['records'][0]
     assert row['md'] == pytest.approx(30.48)
     assert row['inclination'] == pytest.approx(28.6478897565)
     assert row['azimuth'] == pytest.approx(57.295779513)
@@ -119,3 +139,12 @@ def test_driver_errors_do_not_leak_credentials(monkeypatch):
 def test_batch_limit(size):
     with pytest.raises(ValueError):
         read_connector({'type': 'CSV', 'config': {'batchSize': size}})
+
+
+def test_csv_unit_settings_convert_valid_points_without_dropping_bad_rows():
+    raw=b'MD,INC,AZI\n100,0.1,1.0\nbad,0.2,2.0\n'
+    result=read_connector({'type':'CSV','suffix':'csv','contentBase64':base64.b64encode(raw).decode(),
+        'config':{'lengthUnit':'ft','angleUnit':'rad'}})
+    assert result['records'][0]['md']==pytest.approx(30.48)
+    assert result['records'][0]['inclination']==pytest.approx(5.7295779513)
+    assert result['records'][1]['md']=='bad'

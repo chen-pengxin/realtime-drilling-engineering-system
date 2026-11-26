@@ -1,0 +1,219 @@
+- link "实时钻井系统":
+  - /url: /drilling/realtime
+  - heading "实时钻井系统" [level=1]
+- menubar:
+  - menuitem "钻井工程" [expanded]:
+    - generic: 钻井工程
+    - menu:
+      - link "实时大屏":
+        - /url: /drilling/realtime
+        - menuitem "实时大屏":
+          - generic: 实时大屏
+      - menuitem "任务中心":
+        - generic: 任务中心
+      - menuitem "基础功能" [expanded]:
+        - generic: 基础功能
+        - menu:
+          - link "工程项目管理":
+            - /url: /drilling/basic/catalog
+            - menuitem "工程项目管理":
+              - generic "工程项目管理"
+          - link "实时数据接入":
+            - /url: /drilling/basic/realtime-data
+            - menuitem "实时数据接入":
+              - generic "实时数据接入"
+          - link "工程参数管理":
+            - /url: /drilling/basic/config
+            - menuitem "工程参数管理":
+              - generic "工程参数管理"
+  - menuitem "系统管理":
+    - generic: 系统管理
+- navigation "面包屑":
+  - link "钻井工程"
+- button:
+- generic "通知公告":
+- generic: 系统管理员
+- button "admin":
+  - generic "admin"
+- link "工程参数管理":
+  - /url: /drilling/basic/config?tab=versions
+  - text: 工程参数管理
+- button:
+- generic "刷新页面":
+  - text: 刷新
+- heading "工程参数管理" [level=1]
+- main:
+  - generic: 工程统一参数 v2
+  - button "保存新版本":
+    - generic: 保存新版本
+  - tablist:
+    - tab "防碰评价与误差模型" [active] [selected]
+    - tab "风险阈值"
+    - tab "轨迹再规划"
+    - tab "实时姿态预测与报警"
+    - tab "轨迹可视化"
+    - tab "井眼参数"
+  - tabpanel "防碰评价与误差模型":
+    - generic: 不确定性放大系数 K
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "不确定性放大系数 K": "1"
+    - generic: 轨道不确定性模型
+    - combobox "轨道不确定性模型"
+    - generic: ISCWSA Rev.0 协方差模型
+    - generic: 扫描步长（m）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "扫描步长（m）": "1"
+    - group "评价方式":
+      - generic: 评价方式
+      - generic: 井间距法 / 分离系数法
+    - group "分离系数计算公式":
+      - generic: 分离系数计算公式
+      - code: SF = D / [K × (r₁ + r₂)]
+      - generic: K 为不确定性放大系数（无量纲）；D 为两井中心距（m）；r₁、r₂ 为两井不确定半径（m）。rᵢ = √λmax(Cᵢ)，即位置协方差矩阵 Cᵢ（m²）最大特征值的平方根，对应误差椭球的最大半轴。
+    - generic: 曲线离散几何容差（m）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "曲线离散几何容差（m）": "0.01"
+    - table:
+      - rowgroup:
+        - row "计算公式 SF = D / [K × (r₁ + r₂)]":
+          - cell "计算公式"
+          - cell "SF = D / [K × (r₁ + r₂)]"
+        - row "参数含义 K 为不确定性放大系数（无量纲）；D 为两井中心距（m）；r₁、r₂ 为两井不确定半径（m）。rᵢ = √λmax(Cᵢ)，即位置协方差矩阵 Cᵢ（m²）最大特征值的平方根，对应误差椭球的最大半轴。":
+          - cell "参数含义"
+          - cell "K 为不确定性放大系数（无量纲）；D 为两井中心距（m）；r₁、r₂ 为两井不确定半径（m）。rᵢ = √λmax(Cᵢ)，即位置协方差矩阵 Cᵢ（m²）最大特征值的平方根，对应误差椭球的最大半轴。"
+    - heading "新版本默认误差参数" [level=4]
+    - button "轨道不确定性模型" [expanded]:
+      - generic: 轨道不确定性模型
+    - region "轨道不确定性模型":
+      - generic: 不确定性传播方法
+      - combobox "不确定性传播方法"
+      - generic: 最小曲率法
+      - button "测量误差参数" [expanded]:
+        - generic: 测量误差参数
+      - region "测量误差参数":
+        - generic: 磁倾角（°）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "磁倾角（°）": "58"
+        - generic: 深度比例误差（无量纲）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "深度比例误差（无量纲）": "0.00024"
+        - generic: 磁倾角标准差（°）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "磁倾角标准差（°）": "0.2"
+        - generic: 工具面角（°）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "工具面角（°）": "0"
+        - generic: 总磁场强度（nT）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "总磁场强度（nT）": "48000"
+        - generic: 地磁方位误差系数（°·nT）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "地磁方位误差系数（°·nT）": "5000"
+        - generic: Y 向安装误差（°）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "Y 向安装误差（°）": "0.06"
+        - generic: 磁传感器比例误差（无量纲）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "磁传感器比例误差（无量纲）": "0.0016"
+        - generic: 磁传感器偏置（nT）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "磁传感器偏置（nT）": "70"
+        - generic: 系统深度误差（m）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "系统深度误差（m）": "0"
+        - generic: 轴向磁干扰常数误差（°）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "轴向磁干扰常数误差（°）": "0.25"
+        - generic: 钻具下垂误差（°）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "钻具下垂误差（°）": "0.2"
+        - generic: 总磁场标准差（nT）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "总磁场标准差（nT）": "130"
+        - generic: 加速度计偏置（m/s²）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "加速度计偏置（m/s²）": "0.004"
+        - generic: 深度拉伸系数（1/m）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "深度拉伸系数（1/m）": "2.2e-7"
+        - generic: 轴向磁干扰方向误差（°）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "轴向磁干扰方向误差（°）": "0.6"
+        - generic: 加速度计比例误差（无量纲）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "加速度计比例误差（无量纲）": "0.0005"
+        - generic: X 向安装误差（°）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "X 向安装误差（°）": "0.06"
+        - generic: 磁偏角（°）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "磁偏角（°）": "2"
+        - generic: 重力加速度（m/s²）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "重力加速度（m/s²）": "9.80665"
+        - generic: 随机深度误差（m）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "随机深度误差（m）": "0.35"
+        - generic: 轴向加速度计比例误差重力归一化
+        - switch "轴向加速度计比例误差重力归一化" [checked]
+        - generic: 磁偏角标准差（°）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "磁偏角标准差（°）": "0.36"
+  - generic: 工程参数历史
+  - table:
+    - rowgroup:
+      - row "版本 状态 创建时间 操作":
+        - columnheader "版本":
+          - generic: 版本
+        - columnheader "状态":
+          - generic: 状态
+        - columnheader "创建时间":
+          - generic: 创建时间
+        - columnheader "操作":
+          - generic: 操作
+  - table:
+    - rowgroup:
+      - row "2 0 2026-11-20T17:09:09":
+        - cell "2":
+          - generic: "2"
+        - cell "0":
+          - generic: "0"
+        - cell "2026-11-20T17:09:09":
+          - generic: 2026-11-20T17:09:09
+        - cell
+      - row "1 1 2026-11-18T11:05:52 启用":
+        - cell "1":
+          - generic: "1"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-18T11:05:52":
+          - generic: 2026-11-18T11:05:52
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+- text: "* * *"

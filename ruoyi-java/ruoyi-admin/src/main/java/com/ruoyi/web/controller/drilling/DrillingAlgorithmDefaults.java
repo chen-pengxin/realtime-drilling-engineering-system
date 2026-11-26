@@ -104,6 +104,8 @@ final class DrillingAlgorithmDefaults
             // effective snapshot so old rows cannot revive it.
             ((Map<String, Object>) prediction).remove("fallbackMode");
         }
+        var oldGeomagnetic=result.get("geomagneticReference") instanceof Map<?,?> g?g:Map.of();
+        result.put("geomagneticReference",Map.of("source","local","model",oldGeomagnetic.get("model")==null?"auto":oldGeomagnetic.get("model"),"cacheTtlSeconds",oldGeomagnetic.get("cacheTtlSeconds")==null?86400:oldGeomagnetic.get("cacheTtlSeconds")));
         return result;
     }
 

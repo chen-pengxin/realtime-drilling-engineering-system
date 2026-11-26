@@ -35,9 +35,21 @@ def _compass_slots(pdf,extraction):
             if all(abs(_number(w['text'])-float(source[key]))<.011 for w,key in zip(numbers,('md','inclination','azimuth','tvd'))):matches.append(numbers)
         if len(matches)!=1:raise ValueError('PDF来源行无法唯一定位，请重新解析原件后导出')
         words=matches[0]
-        fields=['md','inclination','azimuth','tvd','offset_north','offset_east','apparent_horizontal_length','dogleg','build_rate','turn_rate']
-        if len(words)!=len(fields):raise ValueError('PDF测斜表列数与来源不一致，已停止导出')
-        slots.append((page_id,[(k,(w['x0']-1,w['top']-1,w['x1']+1,w['bottom']+1),w['text']) for k,w in zip(fields,words)]))
+        geographic='latitude' in source and 'longitude' in source
+        fields=(['md','inclination','azimuth','tvd','offset_north','offset_east','northing','easting'] if geographic else ['md','inclination','azimuth','tvd','offset_north','offset_east','apparent_horizontal_length','dogleg','build_rate','turn_rate'])
+        if len(words)<len(fields):raise ValueError('PDF测斜表列数与来源不一致，已停止导出')
+        entries=[(k,(w['x0']-.4,w['top']-.4,w['x1']+.4,w['bottom']+.4),w['text']) for k,w in zip(fields,words)]
+        if geographic:
+            # DMS seconds are numeric words too. They are NOT build/turn rates;
+            # retain each entire geographic cell as one independently mapped slot.
+            line=next(line for line in lines if words[0] in line)
+            remaining=[w for w in line if w['x0']>words[7]['x1']]
+            for key,hemispheres in (('latitude',('N','S')),('longitude',('E','W'))):
+                end=next((i for i,w in enumerate(remaining) if w['text'] in hemispheres),None)
+                if end is None:raise ValueError('PDF经纬度单元格无法定位')
+                group=remaining[:end+1];remaining=remaining[end+1:]
+                entries.append((key,(group[0]['x0']-.4,min(w['top'] for w in group)-.4,group[-1]['x1']+.4,max(w['bottom'] for w in group)+.4),' '.join(w['text'] for w in group)))
+        slots.append((page_id,entries))
     return slots
 
 
@@ -77,10 +89,36 @@ def patch_pdf(data,stations,extraction,reference):
     original_by_md={round(float(r['md']),6):r for r in extraction['rows']}
     for row in stations:
         record=dict(row)
+        old=original_by_md.get(round(float(row['md']),6),{})
+        for axis in ('north','east'):
+            if record.get(axis) is not None:record['northing' if axis=='north' else 'easting']=record[axis]
+        geographic=old.get('latitude') is not None
+        if geographic:
+            unchanged=all(abs(float(row.get(a,0))-float(old.get(a,0)))<.005 for a in ('north','east'))
+            if unchanged:
+                record.update(latitude=old['latitude'],longitude=old['longitude'])
+            else:
+                from pyproj import CRS,Transformer
+                crs=CRS.from_user_input(source_reference.get('crs') or source_reference.get('coordinate_system'))
+                lon,lat=Transformer.from_crs(crs,crs.geodetic_crs,always_xy=True).transform(float(row['east']),float(row['north']))
+                def dms(value,hemispheres):
+                    seconds=round(abs(value)*3600,4);degrees=int(seconds//3600);minutes=int((seconds-degrees*3600)//60);seconds-=degrees*3600+minutes*60
+                    return f"{degrees}° {minutes}' {seconds:.4f} {hemispheres[0 if value>=0 else 1]}"
+                record.update(latitude=dms(lat,('N','S')),longitude=dms(lon,('E','W')))
         for key,origin in (('north',n0),('east',e0)):
-            if record.get(key) is not None:record['offset_'+key]=float(record[key])-(0 if source_reference.get('coordinates_are_offsets') else origin)
+            if record.get(key) is not None:
+                if not source_reference.get('coordinates_are_offsets') and old.get(key) is not None and old.get('offset_'+key) is not None:
+                    # Printed site coordinates and printed absolute/offset
+                    # columns are rounded independently. Preserve the source
+                    # pair and apply the actual edit delta, rather than moving
+                    # every unchanged offset by a rounding centimetre.
+                    record['offset_'+key]=float(old['offset_'+key])+float(record[key])-float(old[key])
+                else:record['offset_'+key]=float(record[key])-(0 if source_reference.get('coordinates_are_offsets') else origin)
         if angle is not None and all(record.get('offset_'+key) is not None for key in ('north','east')):
-            record.setdefault('apparent_horizontal_length',record['offset_north']*math.cos(math.radians(float(angle)))+record['offset_east']*math.sin(math.radians(float(angle))))
+            a=math.radians(float(angle))
+            if old.get('vertical_section') is not None and old.get('north') is not None and old.get('east') is not None:
+                record['apparent_horizontal_length']=float(old['vertical_section'])+(float(row['north'])-float(old['north']))*math.cos(a)+(float(row['east'])-float(old['east']))*math.sin(a)
+            else:record.setdefault('apparent_horizontal_length',record['offset_north']*math.cos(a)+record['offset_east']*math.sin(a))
         if last is not None:
             length=float(row['md'])-float(last['md'])
             if length<=0:raise ValueError('导出测点井深必须递增')
@@ -122,7 +160,7 @@ def patch_pdf(data,stations,extraction,reference):
         for key,box,original in entries:
             value=record.get(key)
             if value is None:continue
-            text=str(value) if key=='remark' else (f'{float(value):,.{len(original.rsplit(".",1)[1]) if "." in original else 2}f}' if ',' in original else f'{float(value):.{len(original.rsplit(".",1)[1]) if "." in original else 2}f}')
+            text=str(value) if key in ('remark','latitude','longitude') else (f'{float(value):,.{len(original.rsplit(".",1)[1]) if "." in original else 2}f}' if ',' in original else f'{float(value):.{len(original.rsplit(".",1)[1]) if "." in original else 2}f}')
             rect=pymupdf.Rect(box);font_size=min(12,max(5,rect.height-2 if compass else (rect.height-3)*.85))
             while font_size>4 and pymupdf.get_text_length(text,fontsize=font_size)>rect.width-1:font_size-=.25
             if key=='remark' and any(ord(c)>127 for c in text):font='china-s'

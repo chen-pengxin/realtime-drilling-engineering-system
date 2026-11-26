@@ -211,6 +211,32 @@ public class SourceRegistryController {
     };
   }
 
+  /**
+   * Build the frame used by the uncertainty view from the stored, canonical
+   * survey stations.  Imported stations are normalized to grid north before
+   * they are persisted, while reference_json also retains the source file's
+   * original north reference for audit and round-trip export.  Passing that
+   * source reference directly to the uncertainty engine makes a TRUE_NORTH or
+   * MAGNETIC_NORTH source look like an un-normalized trajectory and is
+   * correctly rejected by the engine.  The view must therefore use the same
+   * common grid frame as anticollision preparation.
+   */
+  static Map<String, Object> uncertaintyCalculationFrame(
+      Map<String, Object> reference, List<Map<String, Object>> stations) {
+    var frame = new LinkedHashMap<String, Object>();
+    if (reference != null) frame.putAll(reference);
+    frame.put("north_reference", "GRID_NORTH");
+    frame.put("length_unit", "m");
+    frame.put("angle_unit", "deg");
+    if (stations != null && !stations.isEmpty()) {
+      var first = stations.get(0);
+      frame.put("origin_north", first.get("north"));
+      frame.put("origin_east", first.get("east"));
+      frame.put("origin_tvd", first.get("tvd"));
+    }
+    return frame;
+  }
+
   private void audit(Long p, String action, Object detail) {
     db.update(
         "INSERT INTO"
@@ -431,7 +457,7 @@ public class SourceRegistryController {
     var stationRows=(List<Map<String,Object>>)r.get("stations");
     for(var station:stationRows){
       Double n=numberOrNull(station.get("north")),e=numberOrNull(station.get("east"));
-      Object raw=station.get("raw_json");if(raw!=null){var extra=obj(raw);for(String key:List.of("remark","closure_distance","closure_azimuth","horizontal_length","apparent_horizontal_length","is_key_node"))if(extra.get(key)!=null)station.put(key,extra.get(key));}
+      Object raw=station.get("raw_json");if(raw!=null){var extra=obj(raw);for(String key:List.of("remark","closure_distance","closure_azimuth","horizontal_length","apparent_horizontal_length","is_key_node","source_covariance_nev_m2","source_tool_name"))if(extra.get(key)!=null)station.put(key,extra.get(key));}
     }
     var reference = obj(r.get("reference_json"));
     @SuppressWarnings("unchecked")
@@ -467,6 +493,52 @@ public class SourceRegistryController {
 
   // Internal callers need the immutable data, without view resampling.
   public Map<String,Object> version(Long fieldId,Long versionId){return version(fieldId,versionId,null,null);}
+
+  @PostMapping("/versions/{versionId}/geomagnetic-reference")
+  @RequiresPermissions("drilling:well:list")
+  public Map<String,Object> geomagneticReference(@PathVariable Long fieldId,@PathVariable Long versionId,@RequestBody Map<String,Object> body) {
+    var selected=version(fieldId,versionId);
+    var reference=exchangeReference(selected);
+    String date=required(body,"date",10);
+    try{java.time.LocalDate.parse(date);}catch(Exception e){throw new IllegalArgumentException("地磁参考日期应为年-月-日");}
+    var request=new LinkedHashMap<String,Object>();request.put("date",date);
+    request.put("service",DrillingAlgorithmDefaults.merged(engine.config(fieldId).get("algorithm_defaults_json")).get("geomagneticReference"));
+    for(String key:List.of("latitude","longitude","wellhead_north","wellhead_east","crs","ground_elevation_m"))if(reference.get(key)!=null)request.put(key,reference.get(key));
+    request.put("altitude",reference.getOrDefault("ground_elevation_m",0));
+    if(request.get("latitude")==null||request.get("longitude")==null)
+      if(request.get("crs")==null||request.get("wellhead_north")==null||request.get("wellhead_east")==null)
+        throw new IllegalArgumentException("当前版本缺少井位经纬度或可转换的井口坐标，请先核对坐标资料");
+    return engine.json("/survey/geomagnetic",request);
+  }
+
+  @PostMapping("/versions/{versionId}/uncertainty") @RequiresPermissions("drilling:well:list")
+  public Map<String,Object> uncertaintyView(@PathVariable Long fieldId,@PathVariable Long versionId,@RequestBody Map<String,Object> body){
+    var selected=version(fieldId,versionId);var defaults=DrillingAlgorithmDefaults.merged(engine.config(fieldId).get("algorithm_defaults_json"));
+    var profile=new LinkedHashMap<String,Object>(obj(selected.get("effective_uncertainty")));
+    if(body.get("settings") instanceof Map<?,?>)profile.put("settings",body.get("settings"));
+    @SuppressWarnings("unchecked")
+    var stations=(List<Map<String,Object>>)selected.get("stations");
+    profile.put("calculation_frame",uncertaintyCalculationFrame(obj(selected.get("reference")),stations));
+    return engine.json("/survey/uncertainty",Map.of("stations",selected.get("stations"),"profile",profile,"error_model",NativeEngineSupport.modelPayload(defaults)));
+  }
+
+  private Map<String,Object> exchangeReference(Map<String,Object> selected) {
+    var reference=new LinkedHashMap<String,Object>(obj(selected.get("reference")));
+    var keys=List.of("latitude","longitude","wellhead_north","wellhead_east","crs","ground_elevation_m","meridian_convergence","magnetic_declination");
+    if(keys.stream().allMatch(key->reference.get(key)!=null)||selected.get("source_file_id")==null)return reference;
+    var originals=db.queryForList("SELECT field_id,original_name FROM data_file WHERE file_id=?",selected.get("source_file_id"));
+    if(!originals.isEmpty())try {
+      var file=originals.get(0);
+      var inspected=engine.inspect(file.get("original_name").toString(),files.readBytes(id(file.get("field_id")),id(selected.get("source_file_id"))));
+      if(inspected.get("trajectories") instanceof List<?> paths)for(Object path:paths) {
+        var trajectory=obj(path);
+        if(!Objects.equals(trajectory.get("locator"),selected.get("source_locator"))&&!(selected.get("source_locator")==null&&paths.size()==1))continue;
+        var fresh=obj(trajectory.get("reference"));
+        for(String key:keys)if(reference.get(key)==null&&fresh.get(key)!=null)reference.put(key,fresh.get(key));
+      }
+    } catch(java.io.IOException e) {throw new IllegalArgumentException("来源井位资料读取失败，请检查原件");}
+    return reference;
+  }
 
   @GetMapping("/versions/{versionId}/reduction-export")
   @RequiresPermissions("drilling:well:list")
@@ -517,6 +589,8 @@ public class SourceRegistryController {
       throw new org.springframework.web.server.ResponseStatusException(
           org.springframework.http.HttpStatus.CONFLICT, "当前版本已变化，请刷新后重新操作");
     trajectories.setHead(bid, kind, versionId, well);
+    engineeringLibrary.registerImportedTrajectory(fieldId,well,bid,versionId,null,kind,
+        Objects.toString(v.get("label"),""),"","TRAJECTORY_DATA");
     var detail = new LinkedHashMap<String, Object>();
     detail.put("previousVersionId", previous);
     detail.put("versionId", versionId);
@@ -584,7 +658,7 @@ public class SourceRegistryController {
     if(target!=null){
       var association=new LinkedHashMap<String,Object>();association.put("documentRole",role);association.put("trajectoryKind",kind);
       if(target.get("upload_document_id")!=null){association.put("documentId",target.get("upload_document_id"));association.put("revisionId",target.get("upload_revision_id"));association.put("expectedEditionNo",target.get("upload_expected_edition_no"));}
-      boolean staging=Boolean.TRUE.equals(target.get("staging_scope"));
+      boolean staging=Boolean.TRUE.equals(target.get("staging_scope"))||Boolean.TRUE.equals(target.get("defer_trajectory"));
       var attached=staging ? Map.<String,Object>of("alreadyLinked",false) : engineeringLibrary.attachFile(id(target.get("node_id")),sourceId,association);
       result.put("document_id",staging?null:attached.get("documentId"));result.put("edition_no",staging?null:attached.get("editionNo"));result.put("file_unchanged",attached.get("alreadyLinked"));
       if (staging) { result.put("trajectory_status", "PENDING_CONFIRMATION"); }
@@ -615,7 +689,6 @@ public class SourceRegistryController {
         }
       }
     }
-    if(target!=null&&target.get("wellbore_id")!=null)engineeringTables.importTargets(fieldId,id(target.get("wellbore_id")),obj(source.get("metadata_json")));
     var file=db.queryForMap("SELECT original_name,display_name FROM data_file WHERE file_id=?",source.get("file_id"));
     result.put("original_name",file.get("original_name"));result.put("display_name",file.get("display_name"));
     Map<String,Object> parsedMetadata=obj(source.get("metadata_json"));
@@ -636,31 +709,73 @@ public class SourceRegistryController {
   private Map<String,Object> autoCreateTrajectoryVersion(Long fieldId,Map<String,Object> target,Long sourceId,String kind) {
     var entries=db.queryForList("SELECT extraction_id,payload_json FROM drilling_source_extraction WHERE source_id=? ORDER BY extraction_id",sourceId);
     Map<String,Object> chosen=null; Long extractionId=null;
-    for(var entry:entries){var payload=obj(entry.get("payload_json"));if(payload.get("rows") instanceof List<?> rows && rows.size()>=2 && (chosen==null||rows.size()>((List<?>)chosen.get("rows")).size())){chosen=payload;extractionId=id(entry.get("extraction_id"));}}
+    Long storageField=db.queryForObject("SELECT field_id FROM drilling_source_document WHERE source_id=?",Long.class,sourceId);
+    var review=sourceReview(storageField,sourceId);var confirmed=obj(review.get("confirmed"));
+    Long selectedExtraction=id(confirmed.get("selected_extraction_id"));
+    // A design's detailed points are its canonical geometry; its nodes are
+    // roles of that same business version, never independent publications.
+    for(var entry:entries){var payload=obj(entry.get("payload_json"));
+      if(selectedExtraction!=null&&!selectedExtraction.equals(id(entry.get("extraction_id"))))continue;
+      if(!kind.equals(Objects.toString(payload.get("kind"),kind)))continue;
+      if(payload.get("rows") instanceof List<?> rows && rows.size()>=2 && (chosen==null||rows.size()>((List<?>)chosen.get("rows")).size())){chosen=payload;extractionId=id(entry.get("extraction_id"));}}
     if(chosen==null||extractionId==null)return null;
+    // Re-uploading an unchanged original must not silently apply today's
+    // engineering defaults to yesterday's published measurement version.
+    // Parameter revisions are explicit operations, separate from file reuse.
+    if(!Boolean.TRUE.equals(confirmed.get("reference_edited"))){
+      String hash=db.queryForObject("SELECT f.sha256 FROM drilling_source_document s JOIN data_file f ON f.file_id=s.file_id WHERE s.source_id=?",String.class,sourceId);
+      String role=Objects.toString(confirmed.get("document_role"),"DESIGN".equals(kind)?"ENGINEERING_REPORT":"TRAJECTORY_DATA");
+      var previous=db.queryForList("SELECT DISTINCT t.survey_version_id,t.trajectory_version_no AS version_no,COALESCE(h.survey_version_id=t.survey_version_id,0) is_current FROM drilling_engineering_file_identity i JOIN drilling_engineering_node n ON n.node_id=i.node_id JOIN drilling_engineering_document_file df ON df.document_file_id=i.document_file_id JOIN drilling_source_document original ON original.source_id=df.source_id JOIN drilling_source_review reviewed ON reviewed.source_id=original.source_id AND reviewed.status='CONFIRMED' JOIN drilling_survey_version s ON s.source_file_id=original.file_id JOIN drilling_trajectory_version t ON t.survey_version_id=s.survey_version_id AND t.wellbore_id=n.wellbore_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=t.wellbore_id AND h.trajectory_kind=t.trajectory_kind WHERE n.wellbore_id=? AND i.document_role=? AND i.content_sha256=? AND t.trajectory_kind=? AND t.quality_status='READY' AND t.source_locator <=> ? ORDER BY is_current DESC,version_no DESC",target.get("wellbore_id"),role,hash,kind,chosen.get("locator"));
+      if(!previous.isEmpty()){
+        var reused=new LinkedHashMap<String,Object>(previous.get(0));reused.put("duplicate",true);reused.put("unchanged",true);
+        db.update("UPDATE drilling_source_extraction SET import_status='IMPORTED',survey_version_id=? WHERE extraction_id=?",reused.get("survey_version_id"),extractionId);
+        return reused;
+      }
+    }
     var reference=obj(chosen.get("reference"));
-    var review=sourceReview(fieldId,sourceId);var confirmed=obj(review.get("confirmed"));reference.putAll(obj(confirmed.get("reference")));
-    var tool=obj(reference.get("survey_tool"));if(Objects.toString(tool.get("name"),"").isBlank())throw new IllegalArgumentException("来源文件未注明测斜工具");
+    reference.putAll(obj(confirmed.get("reference")));
+    var firstSource=obj(((List<?>)chosen.get("rows")).get(0));
+    var sourceTables=obj(obj(review.get("metadata")).get("engineering_tables"));
+    if("DESIGN".equals(kind)&&sourceTables.get("design_nodes") instanceof List<?> nodes&&!nodes.isEmpty()){
+      var node=obj(nodes.get(0));if(finite(node.get("md"),"井深")<finite(firstSource.get("md"),"井深"))firstSource=node;
+    }
+    boolean sourceOffsets=JSON.toJSONString(chosen.get("headers")).matches("(?s).*(北坐标|东坐标|北位移|东位移|（N）值|（E）值).*");
+    for(String axis:List.of("north","east","tvd","md"))if(firstSource.get(axis)!=null){Object value=firstSource.get(axis);if(sourceOffsets&&Set.of("north","east").contains(axis)&&reference.get("wellhead_"+axis) instanceof Number anchor)value=((Number)value).doubleValue()+anchor.doubleValue();reference.putIfAbsent("origin_"+axis,value);}
+    var tool=obj(reference.get("survey_tool"));
+    if(Objects.toString(tool.get("name"),"").isBlank())reference.put("instrument_status","NOT_RECORDED");
     var uncertainty=obj(reference.get("uncertainty"));if(uncertainty.get("model_version")==null||uncertainty.get("settings")==null){var defaults=DrillingAlgorithmDefaults.merged(engine.config(fieldId).get("algorithm_defaults_json"));uncertainty.put("model_version",obj(defaults.get("errorModel")).get("modelVersion"));uncertainty.put("settings",obj(defaults.get("errorModel")).get("settings"));}
+    uncertainty.put("settings",SurveyVersionMetadata.withGeomagneticReference(obj(uncertainty.get("settings")),reference));
+    uncertainty.putIfAbsent("parameter_source","ENGINEERING_DEFAULT");
     uncertainty.put("confirmed",true);reference.put("uncertainty",uncertainty);
-    var body=new LinkedHashMap<String,Object>();body.put("wellboreId",target.get("wellbore_id"));body.put("kind",kind);Long parent=db.queryForObject("SELECT MAX(survey_version_id) FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind=?",Long.class,target.get("wellbore_id"),kind);
+    var boreRow=bore(fieldId,id(target.get("wellbore_id")));trajectories.lockWell(id(boreRow.get("well_id")));
+    var body=new LinkedHashMap<String,Object>();body.put("automaticPublication",true);body.put("wellboreId",target.get("wellbore_id"));body.put("kind",kind);Long parent=trajectories.head(id(target.get("wellbore_id")),kind);
     String mode="FULL";if(parent!=null&&"ACTUAL".equals(kind)){
       double max=db.queryForObject("SELECT max_md FROM drilling_survey_version WHERE survey_version_id=?",Double.class,parent);
-      double first=((Number)obj(((List<?>)chosen.get("rows")).get(0)).get("md")).doubleValue();mode=first>=max-0.000001?"INCREMENTAL":"RESURVEY";
+      double min=db.queryForObject("SELECT MIN(md) FROM drilling_survey_station WHERE survey_version_id=?",Double.class,parent);
+      double scale="ft".equals(reference.get("length_unit"))?.3048:1.;
+      var selectedRows=(List<?>)chosen.get("rows");double first=((Number)obj(selectedRows.get(0)).get("md")).doubleValue()*scale;double last=((Number)obj(selectedRows.get(selectedRows.size()-1)).get("md")).doubleValue()*scale;
+      // A complete source snapshot is not a sparse resurvey. In particular,
+      // LIS float32 MD quantisation must not double every historical station.
+      mode=first<=min+.001&&last>=max-.001?"FULL":first>=max-0.000001?"INCREMENTAL":last<=max+0.000001?"RESURVEY":"FULL";
     }
-    body.put("parentVersionId",parent);body.put("expectedCurrentVersionId",parent);body.put("importMode",mode);body.put("reference",reference);body.put("policy",Map.of("duplicate_tolerance",0.000001,"max_dls_deg_per_30m",30,"remove_anomalies",false));body.put("activate",true);body.put("label","");body.put("note","文件导入自动生成轨迹版本");body.put("documentRole","TRAJECTORY_DATA");
-    return commit(fieldId,extractionId,body);
+    body.put("parentVersionId",parent);body.put("expectedCurrentVersionId",parent);body.put("importMode",mode);body.put("reference",reference);body.put("policy",Map.of("duplicate_tolerance",0.000001,"max_dls_deg_per_30m",30,"remove_anomalies",false));body.put("activate",true);body.put("label","");body.put("note","文件导入自动生成轨迹版本");body.put("documentRole",Objects.toString(confirmed.get("document_role"),"TRAJECTORY_DATA"));
+    var published=commit(fieldId,extractionId,body);
+    if("DESIGN".equals(kind))for(var entry:entries){var payload=obj(entry.get("payload_json"));if("DESIGN".equals(payload.get("kind"))&&obj(sourceTables.get("locators")).containsValue(payload.get("locator")))db.update("UPDATE drilling_source_extraction SET import_status='IMPORTED',survey_version_id=? WHERE extraction_id=?",published.get("survey_version_id"),entry.get("extraction_id"));}
+    return published;
   }
 
   private String engineeringSystemName(Map<String,Object> target,String role,String kind,int version){
     Object well=target.get("well_id"); if(well==null)return null;
     String wellName=db.queryForObject("SELECT well_name FROM drilling_well WHERE well_id=?",String.class,well);
-    String type="DESIGN".equals(kind)?"设计方案":"ACTUAL".equals(kind)?"实测测斜":switch(role){case "ENGINEERING_REPORT"->"工程设计";case "TRAJECTORY_DATA"->"测斜数据";case "PRODUCTION_DATA"->"钻井报表";case "WELL_SUMMARY"->"完井数据";case "CEMENTING_DATA"->"固井数据";default->"工程资料";};
-    return (wellName==null||wellName.isBlank()?"井":wellName)+"_"+type+"_"+version;
+    Long bore=id(target.get("wellbore_id"));
+    String asset=bore==null?wellName:EngineeringFileIdentity.ownerName(Map.of("node_type","WELLBORE","well_name",wellName,"wellbore_name",db.queryForObject("SELECT wellbore_name FROM drilling_wellbore WHERE wellbore_id=?",String.class,bore)));
+    return EngineeringFileIdentity.defaultName(asset==null||asset.isBlank()?"井":asset,role,version);
   }
 
   private Map<String,Object> importSource(Long fieldId,MultipartFile file,
       Map<String,Object> target,String documentRole,String trajectoryKind,String displayName,String sourcePath,Map<String,Object> importScope) throws Exception {
+    long importStarted=System.nanoTime();
+    Object importScopeId=importScope!=null&&importScope.get("import_scope_node_id")!=null?importScope.get("import_scope_node_id"):target==null?null:target.get("node_id");
     write(fieldId);
     if (file.getSize() > 256L * 1024 * 1024) throw new IllegalArgumentException("单文件上限256MiB");
     String name = DrillingFileController.safeName(file.getOriginalFilename());
@@ -678,33 +793,37 @@ public class SourceRegistryController {
       var repeated=db.queryForList("SELECT sd.source_id FROM drilling_engineering_document_file df JOIN drilling_source_document sd ON sd.source_id=df.source_id JOIN data_file f ON f.file_id=sd.file_id WHERE df.document_id=? AND f.sha256=? ORDER BY df.edition_no DESC LIMIT 1",target.get("upload_document_id"),hash);
       if(!repeated.isEmpty()){
         Long sourceId=id(repeated.get(0).get("source_id"));
-        if(!sourceContents.exists(sourceId))saveInspectedContent(sourceId,engine.inspect(name,file.getBytes()));
-        return finishSourceUpload(fieldId,db.queryForMap("SELECT * FROM drilling_source_document WHERE source_id=?",sourceId),target,documentRole,trajectoryKind);
+        return timedSourceReuse(fieldId,db.queryForMap("SELECT * FROM drilling_source_document WHERE source_id=?",sourceId),target,documentRole,trajectoryKind,name,file,importStarted);
       }
     }
     if(target!=null&&target.get("wellbore_id")!=null){
       var sameTrajectory=db.queryForList("SELECT sd.source_id FROM drilling_engineering_document_file df JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id JOIN drilling_source_document sd ON sd.source_id=df.source_id JOIN data_file f ON f.file_id=sd.file_id WHERE sd.field_id=? AND n.wellbore_id=? AND f.sha256=? AND d.document_role=? AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(df.properties_json,'$.trajectory_kind')),CASE n.node_type WHEN 'PLAN' THEN 'DESIGN' WHEN 'SURVEY' THEN 'ACTUAL' END)=? ORDER BY df.edition_no DESC LIMIT 1",fieldId,target.get("wellbore_id"),hash,documentRole,trajectoryKind);
-      if(!sameTrajectory.isEmpty())throw new IllegalArgumentException("同一井眼、同一用途已有相同内容，未重复导入");
+      if(!sameTrajectory.isEmpty())return timedSourceReuse(fieldId,db.queryForMap("SELECT * FROM drilling_source_document WHERE source_id=?",sameTrajectory.get(0).get("source_id")),target,documentRole,trajectoryKind,name,file,importStarted);
     }
     var existing =
         db.queryForList(
             "SELECT s.source_id,s.file_id,s.field_id,s.source_path,s.source_key,s.source_format,s.parse_status,s.metadata_json,s.diagnostics_json,s.create_time,s.create_time AS source_created_at,f.original_name,f.display_name,f.sha256,f.file_size"
                 + " FROM drilling_source_document s JOIN data_file f ON f.file_id=s.file_id"
-                + " WHERE s.field_id=? AND f.sha256=? AND BINARY f.original_name=BINARY ? LIMIT 1",
+                + " WHERE s.field_id=? AND f.sha256=? AND BINARY f.original_name=BINARY ? AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(s.metadata_json,'$.import_scope_id')),'')=? LIMIT 1",
             fieldId,
-            hash,name);
+            hash,name,Objects.toString(importScopeId,""));
     if (!existing.isEmpty()) {
       Long sourceId=id(existing.get(0).get("source_id"));
-      if(!sourceContents.exists(sourceId))saveInspectedContent(sourceId,engine.inspect(name,file.getBytes()));
-      return finishSourceUpload(fieldId,existing.get(0),target,documentRole,trajectoryKind);
+      return timedSourceReuse(fieldId,existing.get(0),target,documentRole,trajectoryKind,name,file,importStarted);
     }
     // Directory names are parser context; the stored original filename stays
     // the basename used for download and audit.
-    var parsed = engine.inspect(relativePath, file.getBytes());
+    long parsingStarted=System.nanoTime();
+    String selectedWell="",selectedBore="";
+    if(target!=null&&target.get("well_id")!=null)selectedWell=db.queryForObject("SELECT well_code FROM drilling_well WHERE well_id=?",String.class,target.get("well_id"));
+    if(target!=null&&target.get("wellbore_id")!=null)selectedBore=db.queryForObject("SELECT wellbore_code FROM drilling_wellbore WHERE wellbore_id=?",String.class,target.get("wellbore_id"));
+    var parsed = engine.inspect(relativePath, file.getBytes(),selectedWell,selectedBore);
+    double parsingMs=(System.nanoTime()-parsingStarted)/1_000_000.0;
+    long storageStarted=System.nanoTime();
     var stored = files.upload(fieldId, file, "SURVEY", "SOURCE_DOCUMENT", null, false);
     Long fid = id(stored.containsKey("file_id") ? stored.get("file_id") : stored.get("fileId"));
     if(alias!=null)db.update("UPDATE data_file SET display_name=? WHERE file_id=?",alias,fid);
-    String sourceKey=NativeEngineSupport.hash(name+":"+hash);
+    String sourceKey=NativeEngineSupport.hash(name+":"+hash+":"+Objects.toString(importScopeId,"")+":"+relativePath);
     var sourceMetadata = obj(parsed.get("metadata"));
     if (importScope != null) sourceMetadata.putAll(importScope);
     sourceMetadata.put("original_name", name);
@@ -720,6 +839,7 @@ public class SourceRegistryController {
       sourceMetadata.put("import_scope_well_id", target.get("well_id"));
       sourceMetadata.put("import_scope_wellbore_id", target.get("wellbore_id"));
     }
+    if(importScope!=null){sourceMetadata.putAll(importScope);if("BLOCK".equals(importScope.get("import_scope_type"))){sourceMetadata.remove("import_scope_field_id");sourceMetadata.remove("import_scope_well_id");sourceMetadata.remove("import_scope_wellbore_id");}}
     if (parsed.get("engineering") != null) sourceMetadata.put("engineering", parsed.get("engineering"));
     // Keep a bounded text excerpt with source metadata so PDF/Word/TXT files
     // can be reviewed without modifying or replacing the original binary.
@@ -752,11 +872,23 @@ public class SourceRegistryController {
         "INSERT IGNORE INTO drilling_source_review(field_id,source_id,status,proposed_json) VALUES(?,?, 'PENDING',?)",
         fieldId, source, JSON.toJSONString(sourceMetadata));
     saveInspectedContent(source,parsed);
+    var timings=new LinkedHashMap<String,Object>(obj(parsed.get("timings")));
+    timings.put("gateway_parse_roundtrip_ms",parsingMs);timings.put("original_and_parse_database_ms",(System.nanoTime()-storageStarted)/1_000_000.0);
+    timings.put("upload_service_ms",(System.nanoTime()-importStarted)/1_000_000.0);
+    db.update("UPDATE drilling_source_document SET metadata_json=JSON_SET(metadata_json,'$.import_timings',CAST(? AS JSON)) WHERE source_id=?",JSON.toJSONString(timings),source);
     audit(
         fieldId,
         "IMPORT_SOURCE",
         Map.of("sourceId", source, "sha256", Objects.toString(parsed.get("sha256"))));
-    return finishSourceUpload(fieldId,db.queryForMap("SELECT * FROM drilling_source_document WHERE source_id=?", source),target,documentRole,trajectoryKind);
+    var uploaded=finishSourceUpload(fieldId,db.queryForMap("SELECT * FROM drilling_source_document WHERE source_id=?", source),target,documentRole,trajectoryKind);uploaded.put("timings",timings);return uploaded;
+  }
+
+  private Map<String,Object> timedSourceReuse(Long fieldId,Map<String,Object> source,Map<String,Object> target,String role,String kind,String name,MultipartFile file,long started) throws Exception {
+    var timings=new LinkedHashMap<String,Object>();boolean cached=sourceContents.exists(id(source.get("source_id")));
+    for(String key:List.of("decode_and_structure_ms","trajectory_extract_ms","business_clean_and_identity_ms","parse_total_ms","gateway_parse_roundtrip_ms","original_and_parse_database_ms"))timings.put(key,0.0);
+    if(!cached){long parsing=System.nanoTime();var parsed=engine.inspect(name,file.getBytes());long storage=System.nanoTime();saveInspectedContent(id(source.get("source_id")),parsed);timings.putAll(obj(parsed.get("timings")));timings.put("gateway_parse_roundtrip_ms",(storage-parsing)/1_000_000.0);timings.put("original_and_parse_database_ms",(System.nanoTime()-storage)/1_000_000.0);}
+    timings.put("cache_reused",cached);timings.put("deduplication_and_lookup_ms",(System.nanoTime()-started)/1_000_000.0);
+    var result=finishSourceUpload(fieldId,source,target,role,kind);timings.put("upload_service_ms",(System.nanoTime()-started)/1_000_000.0);result.put("timings",timings);result.put("cached_import_timings",obj(obj(source.get("metadata_json")).get("import_timings")));return result;
   }
 
   private void saveInspectedContent(Long sourceId,Map<String,Object> parsed){
@@ -864,9 +996,12 @@ public class SourceRegistryController {
   public org.springframework.http.ResponseEntity<byte[]> sourceExport(
       @PathVariable Long fieldId,
       @PathVariable Long versionId,
-      @RequestParam(defaultValue = "PATCHED") String mode, @RequestParam(defaultValue="") String tableRole)
+      @RequestParam(defaultValue = "PATCHED") String mode, @RequestParam(defaultValue="") String tableRole,
+      @RequestParam(defaultValue="SOURCE") String format, @RequestParam(defaultValue="CANONICAL") String schema)
       throws java.io.IOException {
     var version = version(fieldId, versionId);
+    if (!"SOURCE".equalsIgnoreCase(format))
+      return exchangeExport(fieldId, version, tableRole, format, schema);
     String exportMode = mode == null ? "PATCHED" : mode.toUpperCase(Locale.ROOT);
     if (!Set.of("ORIGINAL", "PATCHED").contains(exportMode))
       throw new IllegalArgumentException("导出模式必须是 ORIGINAL 或 PATCHED");
@@ -892,6 +1027,7 @@ public class SourceRegistryController {
       source = new LinkedHashMap<>(extractionRows.get(0));
     }
     var tableData=engineeringTables.data(fieldId,id(version.get("wellbore_id")),versionId);
+    if(tableRole.isBlank()&&"DESIGN".equals(version.get("trajectory_kind")))tableRole="designDetails";
     if(!"ORIGINAL".equals(exportMode)&&Set.of("designNodes","designDetails").contains(tableRole)){
       Object locator=obj(tableData.get("locators")).get("designNodes".equals(tableRole)?"design_nodes":"design_details");
       if(locator!=null){var entries=db.queryForList("SELECT payload_json FROM drilling_source_extraction WHERE extraction_id=(SELECT MAX(e.extraction_id) FROM drilling_source_extraction e JOIN drilling_source_document s ON s.source_id=e.source_id WHERE s.file_id=? AND e.locator=?)",version.get("source_file_id"),locator);if(!entries.isEmpty())source.put("payload_json",entries.get(0).get("payload_json"));}
@@ -927,10 +1063,31 @@ public class SourceRegistryController {
     mapped.put("mapping",mapping);source.put("payload_json",mapped);payload.put("extraction",mapped);
     var outputRows=new ArrayList<Map<String,Object>>();for(var row:exportStations){var copy=new LinkedHashMap<String,Object>(row);if(copy.get("curvature") instanceof Number c)copy.put("dogleg",c.doubleValue()*180/Math.PI*30);outputRows.add(copy);}exportStations=outputRows;
     payload.put("source_reference",sourceRef);payload.put("stations",exportStations);
-    byte[] output;
-    if(originalName.toLowerCase(Locale.ROOT).endsWith(".xls")) {
-      output=SourceSpreadsheetExporter.patch(original,obj(source.get("payload_json")),exportStations,sourceRef);
-    } else output = engine.binary("/source/export", payload);
+    byte[] output=original;
+    var patches=new ArrayList<Map<String,Object>>();patches.add(new LinkedHashMap<>(payload));
+    if("DESIGN".equals(version.get("trajectory_kind"))){
+      var locators=obj(tableData.get("locators"));
+      for(String key:List.of("design_nodes","design_details")){
+        String locator=Objects.toString(locators.get(key),"");if(locator.isBlank()||locator.equals(mapped.get("locator")))continue;
+        var entries=db.queryForList("SELECT payload_json FROM drilling_source_extraction WHERE extraction_id=(SELECT MAX(e.extraction_id) FROM drilling_source_extraction e JOIN drilling_source_document s ON s.source_id=e.source_id WHERE s.file_id=? AND e.locator=?)",version.get("source_file_id"),locator);
+        if(entries.isEmpty())continue;
+        var companion=obj(entries.get(0).get("payload_json"));var rows=new ArrayList<Map<String,Object>>();
+        Object values="design_nodes".equals(key)?tableData.get("design_nodes"):version.get("stations");
+        if(!(values instanceof List<?> records)||records.isEmpty())continue;
+        for(Object item:records){var row=new LinkedHashMap<String,Object>(obj(item));
+          if("design_nodes".equals(key)&&!Boolean.FALSE.equals(tableData.get("nodes_are_offsets")))for(String axis:List.of("north","east"))if(row.get(axis) instanceof Number number)row.put(axis,number.doubleValue()+((Number)sourceRef.getOrDefault("origin_"+axis,0)).doubleValue());
+          if(row.get("curvature") instanceof Number c)row.put("dogleg",c.doubleValue()*180/Math.PI*30);rows.add(row);
+        }
+        var patch=new LinkedHashMap<String,Object>(payload);patch.put("extraction",companion);patch.put("stations",rows);patches.add(patch);
+      }
+    }
+    // Rewrite later source tables first so adding source rows never moves a
+    // table that still needs patching. Both roles come from one version.
+    patches.sort(Comparator.comparingLong((Map<String,Object> p)->sourceTableOrder(Objects.toString(obj(p.get("extraction")).get("locator"),""))).reversed());
+    for(var patch:patches){
+      if(originalName.toLowerCase(Locale.ROOT).endsWith(".xls"))output=SourceSpreadsheetExporter.patch(output,obj(patch.get("extraction")),(List<Map<String,Object>>)patch.get("stations"),sourceRef);
+      else{patch.put("original_base64",Base64.getEncoder().encodeToString(output));output=engine.binary("/source/export",patch);}
+    }
     String name = originalName;
     if ("PATCHED".equals(exportMode)) {
       // A source without an extension must remain extensionless.  Adding a
@@ -948,9 +1105,62 @@ public class SourceRegistryController {
         .body(output);
   }
 
+  public org.springframework.http.ResponseEntity<byte[]> sourceExport(Long fieldId,Long versionId,String mode,String tableRole) throws java.io.IOException {
+    return sourceExport(fieldId,versionId,mode,tableRole,"SOURCE","CANONICAL");
+  }
+
+  @SuppressWarnings("unchecked")
+  private org.springframework.http.ResponseEntity<byte[]> exchangeExport(Long fieldId,Map<String,Object> version,String tableRole,String format,String schema) {
+    var extensions=Map.ofEntries(Map.entry("wits1","lis"),Map.entry("wbp","wbp"),Map.entry("csv","csv"),Map.entry("xlsx","xlsx"),Map.entry("witsml141","xml"),Map.entry("witsml20","xml"),Map.entry("las","las"),Map.entry("sqlite","sqlite"),Map.entry("sqlserver","sql"),Map.entry("wits0","wits"));
+    var media=Map.ofEntries(Map.entry("csv","text/csv"),Map.entry("xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),Map.entry("witsml141","application/xml"),Map.entry("witsml20","application/xml"),Map.entry("las","text/plain"),Map.entry("sqlite","application/vnd.sqlite3"),Map.entry("sqlserver","application/sql"),Map.entry("wits0","text/plain"),Map.entry("wits1","application/octet-stream"),Map.entry("wbp","text/plain"));
+    if(!extensions.containsKey(format)||!Set.of("CANONICAL","COMPASS","DRILLPLAN","LANDMARK","WELLPLAN").contains(schema))
+      throw new IllegalArgumentException("不支持的下载格式或字段方案");
+    List<Map<String,Object>> rows=(List<Map<String,Object>>)version.get("stations");
+    var reference=exchangeReference(version);
+    if("designNodes".equals(tableRole)) {
+      var tables=engineeringTables.data(fieldId,id(version.get("wellbore_id")),id(version.get("survey_version_id")));
+      if(tables.get("design_nodes") instanceof List<?> nodes&&!nodes.isEmpty()) {
+        rows=new ArrayList<>();
+        for(Object node:nodes) {
+          var row=new LinkedHashMap<String,Object>(obj(node));
+          if(!Boolean.FALSE.equals(tables.get("nodes_are_offsets")))
+            for(String axis:List.of("north","east"))if(row.get(axis) instanceof Number value)
+              row.put(axis,value.doubleValue()+((Number)reference.getOrDefault("wellhead_"+axis,reference.getOrDefault("origin_"+axis,0))).doubleValue());
+          rows.add(row);
+        }
+      }
+    }
+    if(rows.isEmpty())throw new IllegalArgumentException("所选版本没有可导出的轨迹数据");
+    var names=db.queryForMap("SELECT w.well_name,b.wellbore_name FROM drilling_wellbore b JOIN drilling_well w ON w.well_id=b.well_id WHERE b.wellbore_id=?",version.get("wellbore_id"));
+    String north=switch(Objects.toString(reference.get("north_reference"),"GRID_NORTH")) {
+      case "TRUE_NORTH" -> "true north";
+      case "MAGNETIC_NORTH" -> "magnetic north";
+      default -> "grid north";
+    };
+    var payload=new LinkedHashMap<String,Object>();
+    payload.put("format",format);payload.put("schema",schema);payload.put("stations",rows);
+    payload.put("canonical_coordinates",rows.stream().allMatch(row->row.get("north")!=null&&row.get("east")!=null&&row.get("tvd")!=null));
+    for(String axis:List.of("north","east","tvd"))payload.put("origin_"+axis,rows.get(0).getOrDefault(axis,0));
+    var metadata=new LinkedHashMap<String,Object>();
+    metadata.put("well_name",Objects.toString(names.get("well_name"),"井"));metadata.put("wellbore_name",Objects.toString(names.get("wellbore_name"),"井眼"));
+    metadata.put("north_reference",north);metadata.put("depth_datum",Objects.toString(reference.get("depth_datum"),"RKB"));
+    for(String key:List.of("crs","wellhead_north","wellhead_east","meridian_convergence","magnetic_declination"))if(reference.get(key)!=null)metadata.put(key,reference.get(key));
+    payload.put("metadata",metadata);
+    byte[] output=engine.binary("/survey/export",payload);
+    String well=Objects.toString(names.get("well_name"),"井").replaceAll("[\\\\/:*?\"<>|]","_");
+    String type="DESIGN".equals(version.get("trajectory_kind"))?"设计方案":"实测测斜";
+    String filename=well+"_"+type+"_"+version.get("version_no")+"."+extensions.get(format);
+    return org.springframework.http.ResponseEntity.ok().contentType(safeMediaType(media.get(format)))
+        .header("Content-Disposition",org.springframework.http.ContentDisposition.attachment().filename(filename,java.nio.charset.StandardCharsets.UTF_8).build().toString()).body(output);
+  }
+
   private static org.springframework.http.MediaType safeMediaType(String value) {
     try { return org.springframework.http.MediaType.parseMediaType(value); }
     catch (IllegalArgumentException ignored) { return org.springframework.http.MediaType.APPLICATION_OCTET_STREAM; }
+  }
+
+  private static long sourceTableOrder(String locator){
+    long table=0,header=0;var t=java.util.regex.Pattern.compile("(?:^|:)table:(\\d+)").matcher(locator);if(t.find())table=Long.parseLong(t.group(1));var h=java.util.regex.Pattern.compile(":header:(\\d+)").matcher(locator);if(h.find())header=Long.parseLong(h.group(1));return table*1000000+header;
   }
 
   private Map<String, Object> extraction(Long p, Long e) {
@@ -1088,6 +1298,7 @@ public class SourceRegistryController {
   @Transactional
   public Map<String,Object> confirmReview(@PathVariable Long fieldId, @PathVariable Long sourceId,
       @RequestBody Map<String,Object> body) {
+    long confirmationStarted=System.nanoTime();
     write(fieldId);
     var current = sourceReview(fieldId, sourceId);
     String status = text(body, "status", "CONFIRMED").toUpperCase(Locale.ROOT);
@@ -1095,6 +1306,16 @@ public class SourceRegistryController {
       throw new IllegalArgumentException("解析确认状态无效");
     Map<String,Object> confirmed = obj(body.get("confirmed"));
     if (confirmed.isEmpty()) confirmed = obj(current.get("proposed"));
+    if("CONFIRMED".equals(status)&&confirmed.get("associations") instanceof List<?> associations){
+      if(!Boolean.TRUE.equals(confirmed.get("association_confirmed"))||!Boolean.TRUE.equals(confirmed.get("data_parse_confirmed")))throw new IllegalArgumentException("请核对并勾选工程关联和解析数据确认项");
+      if(associations.isEmpty()||associations.size()>100)throw new IllegalArgumentException("请选择1～100组需要导入的轨迹数据");
+      var saved=new ArrayList<Map<String,Object>>();var publications=new ArrayList<Object>();
+      for(Object value:associations){var item=new LinkedHashMap<String,Object>(obj(value));item.remove("associations");item.put("association_confirmed",true);item.put("data_parse_confirmed",true);var result=confirmReview(fieldId,sourceId,Map.of("status","CONFIRMED","confirmed",item,"note",text(body,"note","")));saved.add(obj(result.get("confirmed")));if(result.get("publication")!=null)publications.add(result.get("publication"));}
+      confirmed.put("associations",saved);confirmed.put("publication",publications);
+      db.update("UPDATE drilling_source_review SET confirmed_json=? WHERE source_id=?",JSON.toJSONString(confirmed),sourceId);
+      db.update("UPDATE drilling_source_document SET metadata_json=JSON_SET(metadata_json,'$.confirmed_engineering',CAST(? AS JSON)) WHERE source_id=?",JSON.toJSONString(confirmed),sourceId);
+      var result=sourceReview(fieldId,sourceId);result.put("publication",publications);confirmationTimings(result,confirmationStarted);return result;
+    }
     if ("CONFIRMED".equals(status)) {
       if (!Boolean.TRUE.equals(confirmed.get("association_confirmed")))
         throw new IllegalArgumentException("请勾选“是否确认关联层级正确”后再确认");
@@ -1102,8 +1323,7 @@ public class SourceRegistryController {
         throw new IllegalArgumentException("请勾选“是否确认数据解析正确”后再确认");
       String reviewedKind=Objects.toString(confirmed.get("trajectory_kind"),"").trim().toUpperCase(Locale.ROOT);
       String reviewedRole=Objects.toString(confirmed.get("document_role"),"").trim().toUpperCase(Locale.ROOT);
-      if (!Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT","WELL_SUMMARY","ENGINEERING_REPORT","PRODUCTION_DATA","CEMENTING_DATA","ARCHIVE","REFERENCE").contains(reviewedRole))
-        reviewedRole="REFERENCE";
+      if (!EngineeringFileIdentity.ROLES.containsKey(reviewedRole))throw new IllegalArgumentException("文件用途仅支持工程设计、测斜数据、钻井报表、固井数据、完井数据");
       // The parser's initial role is only a proposal.  Persist the edited
       // role before attaching the source; otherwise a CSV initially classified
       // as TRAJECTORY_DATA still reaches attachFile with an empty kind even
@@ -1124,6 +1344,7 @@ public class SourceRegistryController {
       // whole operation is transactional, so a failed confirmation cannot
       // leave a half-created well in the engineering catalog.
       applyImportScopeMetadata(sourceId, confirmed);
+      validateParsedScopeIdentity(sourceId,confirmed);
       ensureConfirmedDirectory(fieldId, confirmed);
       Long resolvedFieldId = id(confirmed.get("resolved_field_id"));
       if (resolvedFieldId == null) resolvedFieldId = fieldId;
@@ -1184,7 +1405,8 @@ public class SourceRegistryController {
               + "AND (?='' OR b.wellbore_code=? OR b.wellbore_name=?) ORDER BY b.wellbore_id",
           resolvedFieldId, wellCode, wellCode, wellCode, wellCode, wellboreCode, wellboreCode, wellboreCode);
       Object candidatesValue = confirmed.get("neighbor_candidates");
-      if (!reference.isEmpty()) {
+      boolean editNeighbors=Boolean.TRUE.equals(confirmed.get("neighbors_edited"));
+      if (!reference.isEmpty() && editNeighbors) {
         // The edited form is authoritative for this source confirmation. A
         // previously selected candidate that was removed in the form must no
         // longer participate in a default scan.
@@ -1193,7 +1415,7 @@ public class SourceRegistryController {
             resolvedFieldId, referenceBore);
         if (!(candidatesValue instanceof List<?>)) candidatesValue = List.of();
       }
-      if (!reference.isEmpty() && candidatesValue instanceof List<?> candidates) {
+      if (!reference.isEmpty() && editNeighbors && candidatesValue instanceof List<?> candidates) {
         for (Object candidate : candidates) {
           String code = Objects.toString(candidate, "").trim();
           if (code.isBlank()) continue;
@@ -1210,7 +1432,19 @@ public class SourceRegistryController {
       }
     }
     audit(fieldId, "CONFIRM_SOURCE_REVIEW", Map.of("sourceId",sourceId,"status",status,"confirmed",confirmed));
-    return sourceReview(fieldId, sourceId);
+    var result=sourceReview(fieldId, sourceId);
+    result.put("publication",confirmed.get("publication"));
+    confirmationTimings(result,confirmationStarted);
+    return result;
+  }
+
+  private void confirmationTimings(Map<String,Object> result,long started){
+    var timings=new LinkedHashMap<String,Object>();long ready=System.nanoTime();
+    timings.put("confirmation_service_ms",(ready-started)/1_000_000.0);result.put("timings",timings);
+    if(org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive())
+      org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(new org.springframework.transaction.support.TransactionSynchronization(){
+        @Override public void afterCommit(){long ended=System.nanoTime();timings.put("confirmation_commit_finalize_ms",(ended-ready)/1_000_000.0);timings.put("confirmation_through_commit_ms",(ended-started)/1_000_000.0);}
+      });
   }
 
   private void validateImportScope(Long sourceId, Map<String,Object> confirmed, Long resolvedFieldId) {
@@ -1240,30 +1474,76 @@ public class SourceRegistryController {
     if(confirmed.get("_import_scope_type")!=null) confirmed.put("import_scope_type", confirmed.get("_import_scope_type"));
   }
 
+  private void validateParsedScopeIdentity(Long sourceId,Map<String,Object> confirmed){
+    // A locked bore cannot silently replace another bore explicitly identified
+    // in a trajectory source. Import at the parent level to correct a parser
+    // identity, or use the actual bore when the source identity is correct.
+    if(!"WELLBORE".equals(confirmed.get("_import_scope_type")))return;
+    Long bore=id(confirmed.get("_import_scope_wellbore_id"));if(bore==null)return;
+    var metadata=obj(db.queryForObject("SELECT metadata_json FROM drilling_source_document WHERE source_id=?",String.class,sourceId));
+    var engineering=obj(metadata.get("engineering"));
+    String parsed=Objects.toString(engineering.get("wellbore"),"");
+    Long selected=id(confirmed.get("selected_extraction_id"));
+    if(selected!=null){
+      var payloads=db.queryForList("SELECT payload_json FROM drilling_source_extraction WHERE source_id=? AND extraction_id=?",sourceId,selected);
+      if(payloads.isEmpty())throw new IllegalArgumentException("所选解析数据不属于当前来源文件");
+      var payload=obj(payloads.get(0).get("payload_json"));var reference=obj(payload.get("reference"));var raw=obj(reference.get("metadata"));
+      parsed=Objects.toString(reference.get("wellbore_name"),Objects.toString(raw.get("WELLBORE NAME"),parsed));
+    }
+    String expected=db.queryForObject("SELECT wellbore_name FROM drilling_wellbore WHERE wellbore_id=?",String.class,bore);
+    if(!parsed.isBlank()&&!sameEngineeringIdentity(parsed,expected))throw new IllegalArgumentException("原件识别的井眼“"+parsed+"”与当前井眼“"+expected+"”不一致。请在正确井眼导入；若原件识别有误，请在上级井中导入并修改解析归属后确认");
+  }
+  static boolean sameEngineeringIdentity(String left,String right){return engineeringIdentity(left).equals(engineeringIdentity(right));}
+  private static String engineeringIdentity(String value){return Objects.toString(value,"").trim().replaceFirst("(?i)^NO\\s*","").replaceFirst("(?i)^15[/_]9[-_ ]?","").replaceAll("[^\\p{L}\\p{N}]","").toLowerCase(Locale.ROOT);}
+
   private void attachConfirmedSource(Long sourceId, Map<String,Object> confirmed) {
     Long resolvedNode = id(confirmed.get("resolved_node_id"));
     Long resolvedField = id(confirmed.get("resolved_field_id"));
     if (resolvedNode == null || resolvedField == null) return;
     var metadataRows = db.queryForList("SELECT metadata_json FROM drilling_source_document WHERE source_id=?", sourceId);
     Map<String,Object> metadata = metadataRows.isEmpty() ? Map.of() : obj(metadataRows.get(0).get("metadata_json"));
+    String measurementLocator=Objects.toString(confirmed.get("measurement_locator"),"");
+    if(!measurementLocator.isBlank()){
+      metadata=new LinkedHashMap<>(metadata);var measurements=new LinkedHashMap<String,Object>(obj(metadata.get("business_measurements")));
+      if(measurements.get("records") instanceof List<?> records)measurements.put("records",records.stream().filter(item->measurementLocator.equals(obj(item).get("locator"))).toList());
+      metadata.put("business_measurements",measurements);
+    }
+    engineeringTables.importEntityBasic(confirmed,metadata);
     String role = Objects.toString(metadata.get("document_role"), Objects.toString(confirmed.get("document_role"), "REFERENCE"));
     String kind = Objects.toString(metadata.get("trajectory_kind"), Objects.toString(confirmed.get("trajectory_kind"), "")).toUpperCase(Locale.ROOT);
     if (!Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT","WELL_SUMMARY","ENGINEERING_REPORT","PRODUCTION_DATA","CEMENTING_DATA","ARCHIVE","REFERENCE").contains(role)) role = "REFERENCE";
     Long attachNode = resolvedNode;
-    if (Set.of("DESIGN","ACTUAL").contains(kind)) {
-      String nodeType = "DESIGN".equals(kind) ? "PLAN" : "SURVEY";
-      Long bore = id(confirmed.get("resolved_wellbore_id"));
-      if (bore != null) {
-        var resultNodes = db.queryForList("SELECT node_id FROM drilling_engineering_node WHERE field_id=? AND wellbore_id=? AND node_type=? AND status='ACTIVE' ORDER BY node_id LIMIT 1", resolvedField, bore, nodeType);
-        if (!resultNodes.isEmpty()) attachNode = id(resultNodes.get(0).get("node_id"));
-        else {
-          var body = new LinkedHashMap<String,Object>(); body.put("fieldId", resolvedField); body.put("parentId", resolvedNode); body.put("nodeType", nodeType); body.put("name", "DESIGN".equals(kind)?"设计轨迹":"实钻测斜"); body.put("code", nodeType);
-          attachNode = id(engineeringLibrary.createNode(body).get("node_id"));
+    var association = new LinkedHashMap<String,Object>(); association.put("documentRole", role); association.put("trajectoryKind", Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT").contains(role)?kind:""); association.put("title", Objects.toString(metadata.get("original_name"), "工程资料")); association.put("fileLabel", Objects.toString(metadata.get("original_name"), "工程资料"));
+    Long boreId=id(confirmed.get("resolved_wellbore_id"));
+    if(boreId!=null){
+      engineeringTables.importTargets(resolvedField,boreId,metadata);
+      engineeringTables.importMeasurements(resolvedField,boreId,sourceId,null,metadata);
+      if(Set.of("DESIGN","ACTUAL").contains(kind)&&"ACTIVE".equals(Objects.toString(confirmed.getOrDefault("file_usage_state","ACTIVE")))){
+        var target=new LinkedHashMap<String,Object>();target.put("wellbore_id",boreId);target.put("well_id",confirmed.get("resolved_well_id"));
+        long started=System.nanoTime();var published=autoCreateTrajectoryVersion(resolvedField,target,sourceId,kind);
+        if(published==null && Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT").contains(role))throw new IllegalArgumentException("没有可发布的有效轨迹表，请检查解析结果或将用途改为对应的工程资料");
+        if(published!=null){
+          engineeringTables.importMeasurements(resolvedField,boreId,sourceId,id(published.get("survey_version_id")),metadata);
+          confirmed.put("publication",Map.of("survey_version_id",published.get("survey_version_id"),"version_no",published.get("version_no"),"reused",Boolean.TRUE.equals(published.get("duplicate")),"publication_ms",(System.nanoTime()-started)/1_000_000.0));
+          db.update("UPDATE drilling_source_review SET confirmed_json=? WHERE source_id=?",JSON.toJSONString(confirmed),sourceId);
         }
       }
     }
-    var association = new LinkedHashMap<String,Object>(); association.put("documentRole", role); association.put("trajectoryKind", kind); association.put("title", Objects.toString(metadata.get("original_name"), "工程资料")); association.put("fileLabel", Objects.toString(metadata.get("original_name"), "工程资料"));
-    engineeringLibrary.attachFile(attachNode, sourceId, association);
+    // Publication already registers the original against the business
+    // version. The content-based attach below reuses that same file row.
+    if(Set.of("DESIGN","ACTUAL").contains(kind))association.put("trajectoryKind",kind);
+    var attached=engineeringLibrary.attachFile(attachNode,sourceId,association);
+    engineeringLibrary.applyFileMetadata(id(attached.get("documentId")),id(attached.get("sourceId")),confirmed);
+    if(boreId!=null&&!"ACTUAL".equals(kind)){
+      Long currentActual=trajectories.head(boreId,"ACTUAL");
+      if(currentActual!=null)engineeringTables.importActualTargets(resolvedField,boreId,currentActual,metadata);
+    }
+    if(confirmed.get("publication")!=null){
+      db.update("UPDATE drilling_engineering_document_file SET usage_state='ACTIVE' WHERE document_id=? AND edition_no=?",attached.get("documentId"),attached.get("editionNo"));
+    }
+    var namingTarget=new LinkedHashMap<String,Object>();namingTarget.put("well_id",confirmed.get("resolved_well_id"));namingTarget.put("wellbore_id",confirmed.get("resolved_wellbore_id"));
+    String generated=engineeringSystemName(namingTarget,role,kind,((Number)attached.get("editionNo")).intValue());
+    if(generated!=null)db.update("UPDATE drilling_engineering_document_file SET properties_json=JSON_SET(COALESCE(properties_json,JSON_OBJECT()),'$.auto_display_name',?) WHERE document_id=? AND edition_no=?",generated,attached.get("documentId"),attached.get("editionNo"));
   }
 
   /** Create missing well/wellbore directory nodes from a confirmed import. */
@@ -1282,7 +1562,7 @@ public class SourceRegistryController {
       var blocks = db.queryForList("SELECT block_id,block_code,block_name FROM drilling_block WHERE status='0' AND (block_code=? OR block_name=?) ORDER BY block_id LIMIT 1", blockCode, blockName);
       if (blocks.isEmpty()) {
         if (blockCode.isBlank()) blockCode = "IMPORT_BLOCK_" + NativeEngineSupport.hash(blockName).substring(0, 8);
-        db.update("INSERT INTO drilling_block(block_code,block_name,basin,province,authorized_user,coordinate_system,wellhead_n,wellhead_e,magnetic_declination,meridian_convergence,construction_status,enabled,create_by) VALUES(?,?,?,? ,?,?,NULL,NULL,NULL,NULL,'UNPLANNED','1',?)", blockCode, blockName, "未填写", "未填写", "未填写", null, ShiroUtils.getLoginName());
+        db.update("INSERT INTO drilling_block(block_code,block_name,basin,province,authorized_user,coordinate_system,wellhead_n,wellhead_e,magnetic_declination,meridian_convergence,construction_status,enabled,create_by) VALUES(?,?,?,? ,?,?,NULL,NULL,NULL,NULL,'UNPLANNED','1',?)", blockCode, blockName, "未填写", "未填写", "未填写", "UNCONFIRMED", ShiroUtils.getLoginName());
         blockId = db.queryForObject("SELECT block_id FROM drilling_block WHERE block_code=?", Long.class, blockCode);
       } else blockId = id(blocks.get(0).get("block_id"));
     }
@@ -1298,7 +1578,8 @@ public class SourceRegistryController {
       var fields = db.queryForList("SELECT field_id,field_name,field_code FROM drilling_field WHERE block_id=? AND status='0' AND (field_code=? OR field_name=?) ORDER BY field_id LIMIT 1", blockId, fieldCode, fieldName);
       if (fields.isEmpty()) {
         if (fieldCode.isBlank()) fieldCode = "IMPORT_FIELD_" + NativeEngineSupport.hash(fieldName).substring(0, 8);
-        db.update("INSERT INTO drilling_field(block_id,field_code,field_name,province,authorized_user,coordinate_system,wellhead_n,wellhead_e,magnetic_declination,meridian_convergence,construction_status,enabled,create_by) VALUES(?,?,?,? ,?,?,NULL,NULL,NULL,NULL,'UNPLANNED','1',?)", blockId, fieldCode, fieldName, "未填写", "未填写", null, ShiroUtils.getLoginName());
+        var parentBasic=db.queryForMap("SELECT province,authorized_user FROM drilling_block WHERE block_id=?",blockId);
+        db.update("INSERT INTO drilling_field(block_id,field_code,field_name,province,authorized_user,coordinate_system,wellhead_n,wellhead_e,magnetic_declination,meridian_convergence,construction_status,enabled,create_by) VALUES(?,?,?,? ,?,?,NULL,NULL,NULL,NULL,'UNPLANNED','1',?)", blockId, fieldCode, fieldName, parentBasic.get("province"), parentBasic.get("authorized_user"), "UNCONFIRMED", ShiroUtils.getLoginName());
         resolvedFieldId = db.queryForObject("SELECT field_id FROM drilling_field WHERE field_code=?", Long.class, fieldCode);
         DrillingDataScope.current().initializeField(resolvedFieldId);
       } else resolvedFieldId = id(fields.get(0).get("field_id"));
@@ -1389,6 +1670,14 @@ public class SourceRegistryController {
     if (!Set.of("ACTUAL", "DESIGN").contains(kind)
         || !Set.of("FULL", "INCREMENTAL", "RESURVEY").contains(mode))
       throw new IllegalArgumentException("轨道类型或导入方式无效");
+    if("DESIGN".equals(kind)){
+      var sources=db.queryForList("SELECT metadata_json FROM drilling_source_document WHERE source_id=?",entry.get("source_id"));
+      if(!sources.isEmpty()){
+        var tables=obj(obj(sources.get(0).get("metadata_json")).get("engineering_tables"));var merged=new TreeMap<Double,Map<String,Object>>();
+        for(String role:List.of("design_details","design_nodes"))if(tables.get(role) instanceof List<?> points)for(Object item:points){var point=obj(item);if(point.get("md") instanceof Number number)merged.put(number.doubleValue(),point);}
+        if(merged.size()>=2)payload.put("rows",new ArrayList<>(merged.values()));
+      }
+    }
     Long bid = id(body.get("wellboreId"));
     bore(fieldId, bid);
     var reference = obj(payload.get("reference"));
@@ -1473,6 +1762,11 @@ public class SourceRegistryController {
     if(!structured.isEmpty()){
       var tables=obj(obj(structured.get(0).get("metadata_json")).get("engineering_tables"));
       if(tables.get("design_nodes") instanceof List<?> nodes&&!nodes.isEmpty()){ref.put("design_nodes",nodes);ref.put("design_nodes_are_offsets",true);}
+      if("DESIGN".equals(kind)){
+        ref.put("design_details",stations);ref.put("design_details_are_offsets",false);
+        ref.put("engineering_locators",tables.getOrDefault("locators",Map.of()));
+        ref.put("design_business_version",true);
+      }
     }
     // Survey Program is stored as a parsed source section. Keep the original
     // interval records with the immutable trajectory version so the planner
@@ -1484,7 +1778,7 @@ public class SourceRegistryController {
     }
 
     var profile=obj(ref.get("uncertainty"));
-    if(Objects.toString(obj(ref.get("survey_tool")).get("name"),"").isBlank())throw new IllegalArgumentException("请填写本版本的测斜工具名称");
+    if(Objects.toString(obj(ref.get("survey_tool")).get("name"),"").isBlank()&&!Boolean.TRUE.equals(body.get("automaticPublication")))throw new IllegalArgumentException("请填写本版本的测斜工具名称");
     if(!Boolean.TRUE.equals(profile.get("confirmed")) || profile.get("settings")==null || profile.get("model_version")==null)
       throw new IllegalArgumentException("请在导入窗口核对并确认本版本的坐标、测斜工具及误差参数");
     SurveyVersionMetadata.requireCommonModel(profile,DrillingAlgorithmDefaults.merged(engine.config(fieldId).get("algorithm_defaults_json")));
@@ -1493,7 +1787,7 @@ public class SourceRegistryController {
     ref.put("uncertainty",profile);
     var canonical =
         stations.stream()
-            .map(r -> List.of(r.get("md"), r.get("inclination"), r.get("azimuth")))
+            .map(r -> {var point=new LinkedHashMap<String,Object>();for(String key:List.of("md","inclination","azimuth","north","east","tvd","source_covariance_nev_m2","source_tool_name"))if(r.get(key)!=null)point.put(key,r.get(key));return point;})
             .toList();
     var frame = new TreeMap<String, Object>();
     for (String key :
@@ -1517,6 +1811,7 @@ public class SourceRegistryController {
             "longitude",
             "formation")) frame.put(key, ref.get(key));
     frame.putAll(SurveyVersionMetadata.identity(ref));
+    if("DESIGN".equals(kind))frame.put("design_nodes",ref.get("design_nodes"));
     String fingerprint = NativeEngineSupport.hash(SurveyVersionMetadata.canonical(List.of(canonical, frame)));
     Long duplicate = null;
     var prior =
@@ -1527,12 +1822,9 @@ public class SourceRegistryController {
             kind,
             fingerprint);
     if (!prior.isEmpty()) duplicate = id(prior.get(0).get("survey_version_id"));
-    if (parent != null
-        && !"FULL".equals(mode)
-        && ((Number) obj(calculated.get("change_summary")).get("changed_points")).intValue() == 0
-        && SurveyVersionMetadata.canonical(SurveyVersionMetadata.identity(obj(version(fieldId,parent).get("reference")))).equals(SurveyVersionMetadata.canonical(SurveyVersionMetadata.identity(ref))))
-      duplicate = parent;
     if (duplicate != null) {
+      if(activate)trajectories.setHead(bid,kind,duplicate,well);
+      db.update("UPDATE drilling_engineering_document_file df JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id SET df.usage_state='ACTIVE' WHERE df.source_id=? AND n.wellbore_id=? AND df.usage_state='DRAFT'",entry.get("source_id"),bid);
       db.update(
           "UPDATE drilling_source_extraction SET import_status='IMPORTED',survey_version_id=? WHERE"
               + " extraction_id=?",
@@ -1790,12 +2082,18 @@ public class SourceRegistryController {
         reference.put("design_nodes",new ArrayList<>(stations));reference.put("design_nodes_are_offsets",false);
         var sample=new LinkedHashMap<String,Object>();sample.put("stations",stations);sample.put("canonical_coordinates",true);sample.put("step",10);sample.put("key_mds",stations.stream().map(p->p.get("md")).toList());
         stations=new ArrayList<>((List<Map<String,Object>>)engine.json("/survey/sample",sample).get("stations"));
-      }else if(data.get("design_nodes") instanceof List<?> nodes){reference.put("design_nodes",nodes);reference.put("design_nodes_are_offsets",data.getOrDefault("nodes_are_offsets",true));}
+      }else if(data.get("design_nodes") instanceof List<?> nodes&&!nodes.isEmpty()){
+        var sample=new LinkedHashMap<String,Object>();sample.put("stations",stations);sample.put("canonical_coordinates",true);sample.put("step",Math.max(10,((Number)stations.get(stations.size()-1).get("md")).doubleValue()+1));sample.put("key_mds",nodes.stream().map(n->obj(n).get("md")).toList());
+        var sampled=(List<Map<String,Object>>)engine.json("/survey/sample",sample).get("stations");var revisedNodes=new ArrayList<Map<String,Object>>();
+        for(Object item:nodes){var old=obj(item);for(var point:sampled)if(Math.abs(finite(point.get("md"),"井深")-finite(old.get("md"),"井深"))<1e-6){var copy=new LinkedHashMap<String,Object>(old);copy.putAll(point);revisedNodes.add(copy);break;}}
+        reference.put("design_nodes",revisedNodes);reference.put("design_nodes_are_offsets",false);
+      }
+      reference.put("design_details",new ArrayList<>(stations));reference.put("design_details_are_offsets",false);reference.put("design_business_version",true);
     }
     calculation.put("stations",stations);measures=(List<Map<String,Object>>)engine.json("/survey/calculate",calculation).get("stations");
     for(int i=0;i<stations.size();i++){stations.get(i).put("dogleg",measures.get(i).get("dogleg"));stations.get(i).put("curvature",measures.get(i).get("curvature"));}
     String revisionType="DESIGN".equals(kind)?"DESIGN_NODE_EDIT":"ACTUAL_TABLE_EDIT";
-    String fingerprint=NativeEngineSupport.hash(SurveyVersionMetadata.canonical(List.of(stations,SurveyVersionMetadata.identity(reference),revisionType)));
+    String fingerprint=NativeEngineSupport.hash(SurveyVersionMetadata.canonical(List.of(stations,SurveyVersionMetadata.identity(reference),revisionType,reference.getOrDefault("design_nodes",List.of()))));
     var duplicate=db.queryForList("SELECT survey_version_id FROM drilling_trajectory_version WHERE wellbore_id=? AND trajectory_kind=? AND content_sha256=?",bid,kind,fingerprint);
     if(!duplicate.isEmpty()){Long existing=id(duplicate.get(0).get("survey_version_id"));trajectories.setHead(bid,kind,existing,well);return version(fieldId,existing);}
     int snapshot=trajectories.nextSnapshotNumber(well), trajectoryNumber=trajectories.nextNumber(bid,kind);

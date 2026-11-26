@@ -40,6 +40,8 @@ def warm_replanning_workers():
 
 @app.on_event("shutdown")
 def close_replanning_workers():
+    from .adapters.connector_stream import close_all
+    close_all()
     from .tasks.replanning.execution import close_planning_workers
     close_planning_workers()
 def _stations(value: SurveyInput):
@@ -56,22 +58,44 @@ def health():
     return {"status": "UP", "service": "algorithm-server"}
 
 
-@app.post("/internal/connectors/read")
-def connector_read(payload: dict, request: Request):
+def authorize_connector_worker(request: Request):
     import os
     import secrets
-    from .adapters.connector_pull import read_connector
     token = os.getenv("DRILLING_CONNECTOR_TOKEN", "")
     if token:
         if not secrets.compare_digest(request.headers.get("X-Connector-Token", ""), token):
             raise HTTPException(403, "internal worker authentication required")
     elif request.client is None or request.client.host not in {"127.0.0.1", "::1", "testclient"}:
         raise HTTPException(403, "configure DRILLING_CONNECTOR_TOKEN for remote workers")
+
+
+@app.post("/internal/connectors/read")
+def connector_read(payload: dict, request: Request):
+    from .adapters.connector_pull import read_connector
+    authorize_connector_worker(request)
     try:
         return read_connector(payload)
     except Exception as exc:
         # Driver/network exceptions can contain credentials; never send their text to clients.
         raise HTTPException(422, f"connector read failed ({type(exc).__name__})") from exc
+
+
+@app.post("/internal/connectors/write")
+def connector_write(payload: dict, request: Request):
+    from .adapters.connector_push import write_connector
+    authorize_connector_worker(request)
+    try:
+        return write_connector(payload)
+    except Exception as exc:
+        raise HTTPException(422, f"connector write failed ({type(exc).__name__})") from exc
+
+
+@app.post("/internal/connectors/stop")
+def connector_stop(payload: dict, request: Request):
+    authorize_connector_worker(request)
+    from .adapters.connector_stream import stop_stream
+    stop_stream(str(payload.get('sessionKey') or ''))
+    return {'stopped': True}
 
 
 @app.post("/api/algorithm/survey/calculate")
@@ -157,16 +181,39 @@ def ingest_realtime(payload: RealtimeIngestInput):
 
 @app.post("/api/algorithm/survey/export")
 def export_survey(payload: SurveyExportInput):
+    from .adapters.standard_exchange import export_data
     stations = _stations(payload)
-    if payload.format == "csv":
-        return Response(stations_to_csv(stations, payload.export_schema, payload.field_mapping), media_type="text/csv", headers={"Content-Disposition": "attachment; filename=trajectory.csv"})
-    if payload.format == "json":
-        return Response(stations_to_json(stations, payload.export_schema, payload.field_mapping), media_type="application/json", headers={"Content-Disposition": "attachment; filename=trajectory.json"})
-    # WITSML has a fixed trajectoryStation vocabulary.  Still validate the
-    # selected preset/overrides so a typo cannot silently pass through an
-    # export request whose labels are not used by this XML dialect.
-    export_field_mapping(payload.export_schema, payload.field_mapping)
-    return Response(stations_to_witsml(stations), media_type="application/xml", headers={"Content-Disposition": "attachment; filename=trajectory.witsml"})
+    raw, extension, mime = export_data(stations, payload.format, payload.export_schema, payload.metadata, payload.field_mapping)
+    return Response(raw, media_type=mime, headers={"Content-Disposition": f"attachment; filename=trajectory.{extension}"})
+
+
+@app.post("/api/algorithm/survey/exchange-preview")
+def exchange_preview(payload: dict):
+    from .adapters.standard_exchange import import_data
+    try:
+        raw = base64.b64decode(payload.get("content_base64", ""), validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise ValueError("文件编码无效") from exc
+    if len(raw) > 32 * 1024 * 1024:
+        raise ValueError("交换文件不能超过 32 MiB")
+    stations = import_data(raw, str(payload.get("suffix", "csv")))
+    return {"stations": [s.to_dict() for s in stations], "count": len(stations)}
+
+
+@app.post("/api/algorithm/survey/log/read")
+def read_las_log(payload: dict):
+    from .adapters.las_exchange import read_log
+    try:
+        raw = base64.b64decode(payload.get("content_base64", ""), validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise ValueError("LAS 文件编码无效") from exc
+    return read_log(raw)
+
+
+@app.post("/api/algorithm/survey/log/write")
+def write_las_log(payload: dict):
+    from .adapters.las_exchange import write_log
+    return Response(write_log(payload), media_type="text/plain", headers={"Content-Disposition": "attachment; filename=log.las"})
 
 
 @app.post("/api/algorithm/survey/import")
@@ -496,9 +543,23 @@ def engine_catalog():
 
 @app.get('/api/algorithm/engine/tool-parameters')
 def engine_tool_parameters(name: str = 'ISCWSA MWD Rev5.11'):
-    from .tasks.anticollision.tool_parameters import tool_terms
+    from .tasks.anticollision.tool_parameters import tool_terms,tool_model_parameters
     import welleng as we
-    return {'models': we.error.get_error_models(), 'name': name, 'terms': tool_terms(name)}
+    return {'models': we.error.get_error_models(), 'name': name, 'terms': tool_terms(name),'tool_parameters':tool_model_parameters(name)}
+
+
+@app.post('/api/algorithm/survey/geomagnetic')
+def survey_geomagnetic(payload: dict):
+    from .adapters.welleng_reference import geomagnetic
+    try:
+        return geomagnetic(payload)
+    except (KeyError, TypeError) as exc:
+        raise ValueError("请填写有效的经纬度和参考日期") from exc
+
+@app.post('/api/algorithm/survey/uncertainty')
+def survey_uncertainty(payload:dict):
+    from .adapters.uncertainty_view import uncertainty_view
+    return uncertainty_view(payload)
 
 @app.post('/api/algorithm/engine/validate')
 def validate_engine(payload: dict):
@@ -515,10 +576,13 @@ def validate_engine(payload: dict):
       if not isinstance(options.get('n_segments'),int) or isinstance(options.get('n_segments'),bool) or options['n_segments'] not in range(1,6):raise ValueError('原生轨迹段数必须为1至5段')
     from .tasks.anticollision.parameter_validation import validate_settings
     kind=validate_settings(settings)
+    if payload.get('geomagnetic_reference') is not None:
+        from .adapters.welleng_reference import service_config
+        service_config(payload['geomagnetic_reference'])
     return {'valid':True,'model':kind,'engine':'wellpath-engine-1.0.0'}
 
 @app.post('/internal/sources/inspect')
-async def inspect_source(file: UploadFile = File(...)):
+async def inspect_source(file: UploadFile = File(...),well_filter:str='',wellbore_filter:str=''):
     import tempfile
     from .adapters.source_documents import inspect_document
     # Extension is metadata only; the adapter additionally detects the magic.
@@ -526,7 +590,7 @@ async def inspect_source(file: UploadFile = File(...)):
     with tempfile.NamedTemporaryFile(suffix=suffix) as f:
         content=await file.read(256*1024*1024+1)
         if len(content)>256*1024*1024:raise ValueError('单文件上限256MiB')
-        f.write(content);f.flush();return inspect_document(f.name,original_name=file.filename)
+        f.write(content);f.flush();return inspect_document(f.name,original_name=file.filename,selection={'well':well_filter,'wellbore':wellbore_filter})
 
 @app.post('/api/algorithm/source/preview')
 def source_preview(payload: dict):
@@ -554,6 +618,15 @@ def original_preview(payload: dict):
         if suffix=='.pdf':return Response(original,media_type='application/pdf')
         if suffix not in ('.doc','.docx','.xls','.xlsx','.wps','.rtf','.odt','.ods'):raise ValueError('此格式不需要Office原件阅读器')
         return Response(convert_office(original,suffix,'pdf'),media_type='application/pdf')
+    except (ValueError,TypeError,binascii.Error) as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+@app.post('/api/algorithm/source/workbook-preview')
+def workbook_preview(payload:dict):
+    from .adapters.workbook_preview import workbook_view
+    try:
+        raw=base64.b64decode(payload.get('original_base64',''),validate=True)
+        return workbook_view(raw,str(payload.get('original_name','')),payload.get('selection'))
     except (ValueError,TypeError,binascii.Error) as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
 
@@ -596,8 +669,11 @@ def reduce_survey(payload: dict):
     from .shared.trajectory.reduction import reduce_trajectory,standard_table,export_standard_xlsx
     stations=reduce_trajectory(payload['rows'],payload['reference'],target_reference=payload.get('target_reference'),preserve_stored=payload.get('preserve_stored',False))
     design=reduce_trajectory(payload['design']['rows'],payload['design']['reference']) if payload.get('design') else None
-    if payload.get('format')=='xlsx':return Response(export_standard_xlsx(stations,payload.get('name','井眼'),payload.get('kind','ACTUAL'),design),media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',headers={'Content-Disposition':'attachment; filename=trajectory-reduction.xlsx'})
-    return {'stations':[s.to_dict() for s in stations],'table':standard_table(stations,kind=payload.get('kind','ACTUAL'),design=design) if payload.get('include_table',True) else [],'reference':payload.get('target_reference') or payload['reference'],'method':'minimum_curvature','standard':'SY/T 5435-2012 §4, A.4/A.5'}
+    reference=payload.get('reference') or {};md_scale=.3048 if reference.get('length_unit')=='ft' else 1.
+    source_rows=[{**row,'md':float(row['md'])*md_scale} for row in payload.get('rows',[]) if row.get('md') is not None]
+    target_mds=[float(value)*md_scale for value in payload.get('target_mds',[]) if value is not None]
+    if payload.get('format')=='xlsx':return Response(export_standard_xlsx(stations,payload.get('name','井眼'),payload.get('kind','ACTUAL'),design,target_mds=target_mds,source_rows=source_rows),media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',headers={'Content-Disposition':'attachment; filename=trajectory-reduction.xlsx'})
+    return {'stations':[s.to_dict() for s in stations],'table':standard_table(stations,kind=payload.get('kind','ACTUAL'),design=design,target_mds=target_mds,source_rows=source_rows) if payload.get('include_table',True) else [],'reference':payload.get('target_reference') or payload['reference'],'method':'minimum_curvature','standard':'SY/T 5435-2012 §4, A.4/A.5'}
 
 @app.post('/api/algorithm/survey/horizontal-bounds')
 def survey_horizontal_bounds(payload: dict):

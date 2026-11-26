@@ -1,10 +1,10 @@
 // Fixed engineering legend colors.  They are semantic colors, so changing the
 // selected well never changes what a line means.
 export const trajectoryColors = Object.freeze({
-  ACTUAL: '#2563eb',
-  DESIGN: '#7c3aed',
+  ACTUAL: '#0057B8',
+  DESIGN: '#7E22CE',
   PREDICTED: '#16a34a',
-  NEIGHBOR: '#9ca3af',
+  NEIGHBOR: '#6B7280',
   PLANNED: '#000000'
 })
 

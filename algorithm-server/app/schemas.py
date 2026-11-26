@@ -28,6 +28,7 @@ class SurveyUncertaintyInput(BaseModel):
     settings: dict
     parameter_source: str = 'VERSION_CONFIRMED'
     tool: dict = Field(default_factory=dict)
+    calculation_frame: dict = Field(default_factory=dict)
 
 
 class SurveyInput(BaseModel):
@@ -318,7 +319,8 @@ class ReportInput(BaseModel):
 class SurveyExportInput(SurveyInput):
     field_id: int | None = Field(default=None, gt=0)
     model_config = ConfigDict(populate_by_name=True, extra="forbid")
-    format: str = Field(default="csv", pattern="^(csv|json|witsml)$")
+    format: str = Field(default="csv", pattern="^(csv|json|witsml|witsml141|witsml20|xlsx|sqlite|sqlserver|las|wits0|wits1|wbp)$")
+    metadata: dict[str, str | float | int | bool | None] = Field(default_factory=dict, max_length=30)
     # Presets reserve vendor-facing Compass/WellPlan labels without changing
     # the canonical N/E/TVD data contract.  ``field_mapping`` allows a site to
     # provide its exact licensed export labels when a preset is insufficient.
@@ -327,7 +329,7 @@ class SurveyExportInput(SurveyInput):
     # shadow BaseModel.schema and does not emit a Pydantic warning.
     export_schema: str = Field(
         default="CANONICAL",
-        pattern="^(CANONICAL|COMPASS|WELLPLAN)$",
+        pattern="^(CANONICAL|COMPASS|WELLPLAN|DRILLPLAN|LANDMARK)$",
         validation_alias=AliasChoices("schema", "export_schema"),
         serialization_alias="schema",
     )

@@ -1,5 +1,5 @@
 <template>
-  <DrillingPageFrame title="实时数据接入">
+  <DrillingPageFrame title="实时数据接入" :show-basic-field="managementTab==='connectors'">
     <el-tabs v-model="managementTab"><el-tab-pane v-for="tab in managementTabs" :key="tab.name" :name="tab.name" :label="tab.label" /></el-tabs>
     <EmbeddedDrilling v-if="managementTab==='connectors'"><ConnectorManager /></EmbeddedDrilling>
     <section v-else class="dashboard-grid">
@@ -51,7 +51,10 @@ import { useLiveDrilling } from '../composables/useLiveDrilling'
 import { enableCollisionAlarmSound,playCollisionAlarm } from '@/utils/realtimeCollision'
 const {fieldId}=useDrillingContext(),live=useLiveDrilling(),bores=ref([])
 const loading=ref(false),error=ref(''),result=ref(null),collisionError=ref(''),alarmSoundEnabled=ref(false)
-const collisionRefresh=live.network,futureRisk=live.futureRisk,refreshTrajectories=live.trajectories
+const collisionRefresh=live.network,futureRisk=live.futureRisk
+// The realtime data page is an actual-data monitor. Design is available from
+// the selectable realtime screen, but remains hidden on this operational view.
+const refreshTrajectories=computed(()=>live.trajectories.value.filter(t=>String(t.kind||'').toUpperCase()!=='DESIGN'))
 const form=reactive({source:'WITS-TCP',wellbore_id:null,reorder_window:3,flush:true,eventsText:'[\n  { "md": 1200, "inclination": 35.2, "azimuth": 128.4 }\n]'})
 const boreLabel=b=>[b?.block_name,b?.field_name,b?.well_name||b?.well_code,b?.wellbore_name||b?.wellbore_code].filter(Boolean).join(' / ')
 let requestSerial=0

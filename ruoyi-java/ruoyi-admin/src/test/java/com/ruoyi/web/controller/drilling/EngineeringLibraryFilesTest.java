@@ -25,8 +25,15 @@ class EngineeringLibraryFilesTest {
   @Test void repeatedFieldFileOperationsReuseTheSameFolder(){
     var library=new Fixture();library.jdbc.folderId=901L;
     assertEquals(901L,library.fileTarget(1L,FIELD_NODE).get("node_id"));
-    assertEquals(901L,library.uploadTarget(1L,FIELD_NODE,null,"ENGINEERING_REPORT","").get("node_id"));
-    assertTrue(library.creates.isEmpty());assertEquals(2,library.jdbc.locks);
+    var staged=library.uploadTarget(1L,FIELD_NODE,null,"ENGINEERING_REPORT","");
+    assertEquals(FIELD_NODE,staged.get("node_id"));assertEquals(true,staged.get("staging_scope"));
+    assertTrue(library.creates.isEmpty());assertEquals(1,library.jdbc.locks);
+  }
+
+  @Test void parsingAnEmptyFieldDoesNotCreateItsFileFolder(){
+    var library=new Fixture();
+    assertEquals(FIELD_NODE,library.uploadTarget(1L,FIELD_NODE,null,"REFERENCE","").get("node_id"));
+    assertTrue(library.creates.isEmpty());assertNull(library.jdbc.folderId);assertEquals(0,library.jdbc.locks);
   }
 
   @Test void existingFileFoldersAndWellboresNeverCreateOtherEngineeringNodes(){
@@ -55,6 +62,8 @@ class EngineeringLibraryFilesTest {
     assertThrows(IllegalArgumentException.class,()->EngineeringLibraryService.validateFileUsage(bore,"TRAJECTORY_DATA",""));
     assertThrows(IllegalArgumentException.class,()->EngineeringLibraryService.validateFileUsage(plan,"TRAJECTORY_DATA","ACTUAL"));
     assertDoesNotThrow(()->EngineeringLibraryService.validateFileUsage(plan,"TRAJECTORY_DATA","DESIGN"));
+    assertDoesNotThrow(()->EngineeringLibraryService.validateFileUsage(plan,"ENGINEERING_REPORT","DESIGN"));
+    assertThrows(IllegalArgumentException.class,()->EngineeringLibraryService.validateFileUsage(plan,"ENGINEERING_REPORT","ACTUAL"));
   }
 
   static final class Fixture extends EngineeringLibraryService {

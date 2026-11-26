@@ -1,0 +1,181 @@
+- link "实时钻井系统":
+  - /url: /drilling/realtime
+  - heading "实时钻井系统" [level=1]
+- menubar:
+  - menuitem "钻井工程" [expanded]:
+    - generic: 钻井工程
+    - menu:
+      - link "实时大屏":
+        - /url: /drilling/realtime
+        - menuitem "实时大屏":
+          - generic: 实时大屏
+      - menuitem "任务中心":
+        - generic: 任务中心
+      - menuitem "基础功能" [expanded]:
+        - generic: 基础功能
+        - menu:
+          - link "工程项目管理":
+            - /url: /drilling/basic/catalog
+            - menuitem "工程项目管理":
+              - generic "工程项目管理"
+          - link "实时数据接入":
+            - /url: /drilling/basic/realtime-data
+            - menuitem "实时数据接入":
+              - generic "实时数据接入"
+          - link "工程参数管理":
+            - /url: /drilling/basic/config
+            - menuitem "工程参数管理":
+              - generic "工程参数管理"
+  - menuitem "系统管理":
+    - generic: 系统管理
+- navigation "面包屑":
+  - link "钻井工程"
+- button:
+- generic "通知公告":
+- generic: 系统管理员
+- button "admin":
+  - generic "admin"
+- link "实时数据接入":
+  - /url: /drilling/basic/realtime-data?tab=connectors
+  - text: 实时数据接入
+- button:
+- generic "刷新页面":
+  - text: 刷新
+- heading "实时数据接入" [level=1]
+- generic: 工程井场
+- textbox "工程井场":
+  - /placeholder: ""
+  - text: 15/9区块 / Volve F
+- main:
+  - tablist:
+    - tab "实时数据批次"
+    - tab "连接器配置" [selected]
+  - tabpanel "连接器配置"
+  - heading "连接器管理" [level=1]
+  - main:
+    - generic: 关键词
+    - textbox "关键词":
+      - /placeholder: 请输入查询内容
+    - generic: 类型
+    - combobox "类型"
+    - generic: 全部
+    - generic: 状态
+    - combobox "状态"
+    - generic: 全部
+    - generic: 井
+    - combobox "井"
+    - generic: 全部
+    - generic: 时间
+    - combobox "时间"
+    - generic: 至
+    - combobox "结束日期"
+    - button "搜索":
+      - generic: 搜索
+    - button "重置":
+      - generic: 重置
+    - button "新增":
+      - generic: 新增
+    - button "批量启用" [disabled]:
+      - generic: 批量启用
+    - button "批量停用" [disabled]:
+      - generic: 批量停用
+    - button "立即读取" [disabled]:
+      - generic: 立即读取
+    - button "导出所选" [disabled]:
+      - generic: 导出所选
+    - button:
+    - button:
+    - table:
+      - rowgroup:
+        - row "选择所有行 编号 按 编号 排序 连接器名称 类型 井名 状态 按 状态 排序 最后心跳 按 最后心跳 排序 最近错误 时间 按 时间 排序 操作":
+          - columnheader "选择所有行":
+            - generic "选择所有行":
+              - checkbox "选择所有行" [disabled]
+          - columnheader "编号 按 编号 排序":
+            - text: 编号
+            - button "按 编号 排序"
+          - columnheader "连接器名称":
+            - generic: 连接器名称
+          - columnheader "类型":
+            - generic: 类型
+          - columnheader "井名":
+            - generic: 井名
+          - columnheader "状态 按 状态 排序":
+            - text: 状态
+            - button "按 状态 排序"
+          - columnheader "最后心跳 按 最后心跳 排序":
+            - text: 最后心跳
+            - button "按 最后心跳 排序"
+          - columnheader "最近错误":
+            - generic: 最近错误
+          - columnheader "时间 按 时间 排序":
+            - text: 时间
+            - button "按 时间 排序"
+          - columnheader "操作":
+            - generic: 操作
+    - table:
+      - rowgroup
+    - paragraph: 暂无记录
+  - dialog:
+    - generic: 新增连接器
+    - button "全屏显示":
+    - button "关闭此对话框":
+    - generic: "* 连接器名称"
+    - textbox "* 连接器名称"
+    - generic: "* 类型"
+    - combobox "* 类型" [expanded] [active]
+    - generic: WITS Level 0（TCP）
+    - generic: "* 所属井"
+    - combobox "* 所属井"
+    - generic: 请选择
+    - generic: "* 接入井眼"
+    - combobox "* 接入井眼"
+    - generic: 区块 / 井场 / 井 / 井眼
+    - generic: "* 连接地址"
+    - textbox "* 连接地址":
+      - /placeholder: tcp://主机:端口
+    - generic: 测深项码
+    - textbox "测深项码": "0708"
+    - generic: 井斜项码
+    - textbox "井斜项码": "0713"
+    - generic: 方位项码
+    - textbox "方位项码": "0715"
+    - generic: 长度单位
+    - combobox "长度单位"
+    - generic: 米
+    - generic: 角度单位
+    - combobox "角度单位"
+    - generic: 度
+    - generic: 接入方位基准
+    - combobox "接入方位基准"
+    - generic: 真北
+    - generic: 轮询间隔（s）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "轮询间隔（s）": "1"
+    - generic: 读取超时（s）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "读取超时（s）": "5"
+    - generic: 每次读取条数
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "每次读取条数": "500"
+    - generic: 乱序窗口（m）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "乱序窗口（m）": "3.0"
+    - button "取消":
+      - generic: 取消
+    - button "确定":
+      - generic: 确定
+- tooltip "WITS Level 0（TCP）":
+  - listbox:
+    - option "WITS Level 0（TCP）" [selected]
+    - option "WITS Level 1（串口）"
+    - option "WITSML 1.4.1.1"
+    - option "WITSML 2.0"
+    - option "CSV 批量文件"
+    - option "Excel 批量文件"
+    - option "SQL Server"
+    - option "SQLite"

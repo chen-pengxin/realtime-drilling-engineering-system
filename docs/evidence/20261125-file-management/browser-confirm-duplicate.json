@@ -1,0 +1,48 @@
+{
+  "tested_at": "2026-11-26T00:38:23.150084",
+  "source_id": 564,
+  "source_review_status": "CONFIRMED",
+  "publication": {
+    "reused": true,
+    "version_no": 1,
+    "publication_ms": 9.314958,
+    "survey_version_id": 100
+  },
+  "extractions": [
+    {
+      "extraction_id": 2916,
+      "import_status": "IMPORTED",
+      "survey_version_id": 100
+    }
+  ],
+  "retained_files": [
+    {
+      "document_file_id": 24,
+      "edition_no": 1,
+      "file_name": "F-1 A_工程设计_1"
+    },
+    {
+      "document_file_id": 42,
+      "edition_no": 2,
+      "file_name": "F-1 A_工程设计_2"
+    },
+    {
+      "document_file_id": 63,
+      "edition_no": 1,
+      "file_name": "F-1 A_测斜数据_1"
+    },
+    {
+      "document_file_id": 204,
+      "edition_no": 2,
+      "file_name": "F-1 A_测斜数据_2"
+    }
+  ],
+  "trajectory_heads_unchanged": true,
+  "file_count_unchanged": true,
+  "ui_check_one_disabled": true,
+  "ui_check_both_enabled": true,
+  "parsed_measurement_count": 103,
+  "parsed_page2_first_index": 21,
+  "conflicting_bore_submit_disabled_even_with_both_checks": true,
+  "browser_error_log": []
+}

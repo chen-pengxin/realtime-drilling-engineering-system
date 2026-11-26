@@ -61,6 +61,12 @@ def engineering_tables(document, text, metadata):
         raw = str(value).replace('，', ',').replace('：', ':')
         east = re.search(r'(?:E|东)\s*[:：]?\s*([-+]?\d+(?:\.\d+)?)', raw, re.I)
         north = re.search(r'(?:N|北)\s*[:：]?\s*([-+]?\d+(?:\.\d+)?)', raw, re.I)
+        # Some original card cells contain "E:19421273.68<TAB>4231960.89".
+        # The second ordinate is still in that same actual-value cell; do
+        # not substitute the neighbouring design coordinate when N is absent.
+        if east and not north:
+            pair=re.fullmatch(r'[\s,;]+([-+]?\d+(?:\.\d+)?)\s*',raw[east.end():])
+            if pair:return _first_number(east.group(1)),_first_number(pair.group(1))
         return (_first_number(east.group(1)) if east else None,
                 _first_number(north.group(1)) if north else None)
 
@@ -87,10 +93,8 @@ def engineering_tables(document, text, metadata):
                 continue
             label = re.sub(r'\s+', '', str(cells[1] or '')).replace('（', '(').replace('）', ')')
             actual = cells[3] if len(cells) > 3 else ''
-            # A few cards place the actual value in the last non-empty cell.
-            if actual in (None, ''):
-                non_empty = [v for v in cells[2:] if v not in (None, '')]
-                actual = non_empty[-1] if non_empty else ''
+            # An empty actual cell is unknown. Never backfill it from the
+            # design column and thereby manufacture a measured hit.
             if '井深' in label or '测深' in label:
                 value = _first_number(actual)
                 if value is not None: current['md'] = value

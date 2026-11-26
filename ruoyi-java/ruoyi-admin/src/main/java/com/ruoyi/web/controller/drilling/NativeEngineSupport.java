@@ -87,6 +87,10 @@ public class NativeEngineSupport {
   }
 
   public Map<String, Object> inspect(String name, byte[] bytes) {
+    return inspect(name,bytes,"","");
+  }
+
+  public Map<String,Object> inspect(String name,byte[] bytes,String well,String wellbore){
     try {
       String boundary = "source-" + UUID.randomUUID();
       var out = new java.io.ByteArrayOutputStream();
@@ -100,6 +104,7 @@ public class NativeEngineSupport {
       out.write(bytes);
       out.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
       String endpoint = base().replaceAll("/api/algorithm$", "") + "/internal/sources/inspect";
+      endpoint+="?well_filter="+java.net.URLEncoder.encode(Objects.toString(well,""),StandardCharsets.UTF_8)+"&wellbore_filter="+java.net.URLEncoder.encode(Objects.toString(wellbore,""),StandardCharsets.UTF_8);
       var req =
           HttpRequest.newBuilder(URI.create(endpoint))
               .timeout(Duration.ofSeconds(240))
@@ -136,7 +141,12 @@ public class NativeEngineSupport {
                 + " field_id=? AND status='0' AND effective_to IS NULL ORDER BY config_version"
                 + " DESC LIMIT 1",
             fieldId);
-    if (rows.isEmpty()) throw new IllegalArgumentException("井场没有有效配置");
+    if(rows.isEmpty()){
+      // New parser-confirmed fields use the same engineering policy as every
+      // existing field. A legacy per-field row is not a publication gate.
+      var field=jdbc.queryForMap("SELECT field_id,1 AS config_version,config_json AS algorithm_defaults_json FROM drilling_field WHERE field_id=? AND status='0'",fieldId);
+      return engineeringConfigs.effective(field);
+    }
     return engineeringConfigs.effective(rows.get(0));
   }
 
@@ -265,6 +275,7 @@ public class NativeEngineSupport {
     // segment counts and solver settings are validated only when a planning
     // task is submitted, so unrelated stale planning fields cannot block it.
     request.put("error_model", modelPayload(defaults));
+    request.put("geomagnetic_reference",defaults.get("geomagneticReference"));
     json("/engine/validate", request);
   }
 

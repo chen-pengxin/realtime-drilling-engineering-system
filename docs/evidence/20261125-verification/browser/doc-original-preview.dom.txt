@@ -1,0 +1,845 @@
+- link "实时钻井系统":
+  - /url: /drilling/realtime
+  - heading "实时钻井系统" [level=1]
+- menubar:
+  - menuitem "钻井工程" [expanded]:
+    - generic: 钻井工程
+    - menu:
+      - link "实时大屏":
+        - /url: /drilling/realtime
+        - menuitem "实时大屏":
+          - generic: 实时大屏
+      - menuitem "任务中心":
+        - generic: 任务中心
+      - menuitem "基础功能" [expanded]:
+        - generic: 基础功能
+        - menu:
+          - link "工程项目管理":
+            - /url: /drilling/basic/catalog
+            - menuitem "工程项目管理":
+              - generic "工程项目管理"
+          - link "实时数据接入":
+            - /url: /drilling/basic/realtime-data
+            - menuitem "实时数据接入":
+              - generic "实时数据接入"
+          - link "工程参数管理":
+            - /url: /drilling/basic/config
+            - menuitem "工程参数管理":
+              - generic "工程参数管理"
+  - menuitem "系统管理":
+    - generic: 系统管理
+- navigation "面包屑":
+  - link "钻井工程"
+- button:
+- generic "通知公告":
+- generic: 系统管理员
+- button "admin":
+  - generic "admin"
+- link "工程项目管理":
+  - /url: /drilling/basic/catalog
+  - text: 工程项目管理
+- button:
+- generic "刷新页面":
+  - text: 刷新
+- heading "工程项目管理" [level=1]
+- main:
+  - complementary:
+    - generic: 工程目录
+    - button "刷新目录":
+    - button "区块":
+      - generic: 区块
+    - textbox "搜索名称"
+    - tree:
+      - treeitem "15/9区块" [expanded]:
+        - generic: 15/9区块
+        - treeitem "15/09-Loke C" [expanded]:
+          - generic: 15/09-Loke C
+          - treeitem "15/9-19" [expanded]:
+            - generic: 15/9-19
+            - treeitem "15/9-19 BT2" [expanded]:
+              - generic: 15/9-19 BT2
+            - treeitem "15/9-19 SR" [expanded]:
+              - generic: 15/9-19 SR
+            - treeitem "15/9-19 A" [expanded]:
+              - generic: 15/9-19 A
+        - treeitem "Volve F" [expanded]:
+          - generic: Volve F
+          - treeitem "Relief well location 4" [expanded]:
+            - generic: Relief well location 4
+            - treeitem "F-15 D" [expanded]:
+              - generic: F-15 D
+            - treeitem "F-15 C Top Reservoir Intersection" [expanded]:
+              - generic: F-15 C Top Reservoir Intersection
+            - treeitem "F-1 C" [expanded]:
+              - generic: F-1 C
+            - treeitem "Relief well location 4" [expanded]:
+              - generic: Relief well location 4
+          - treeitem "F-2" [expanded]:
+            - generic: F-2
+            - treeitem "F-2" [expanded]:
+              - generic: F-2
+          - treeitem "Relief well location 2" [expanded]:
+            - generic: Relief well location 2
+            - treeitem "F-1 A Nortwest Injector 9 58 csg. shoe" [expanded]:
+              - generic: F-1 A Nortwest Injector 9 58 csg. shoe
+            - treeitem "F-1 North Upside Pilot 13 38 csg. shoe" [expanded]:
+              - generic: F-1 North Upside Pilot 13 38 csg. shoe
+            - treeitem "Relief well location 2" [expanded]:
+              - generic: Relief well location 2
+          - treeitem "F-3" [expanded]:
+            - generic: F-3
+            - treeitem "F-3" [expanded]:
+              - generic: F-3
+          - treeitem "Relief well location 1" [expanded]:
+            - generic: Relief well location 1
+            - treeitem "F-1 North Upside Pilot 13 38 csg. shoe" [expanded]:
+              - generic: F-1 North Upside Pilot 13 38 csg. shoe
+            - treeitem "F-1 B 9 58 csg.shoe" [expanded]:
+              - generic: F-1 B 9 58 csg.shoe
+            - treeitem "F-1 A Northwest Injector 9 58 csg. shoe" [expanded]:
+              - generic: F-1 A Northwest Injector 9 58 csg. shoe
+            - treeitem "Relief well location 1" [expanded]:
+              - generic: Relief well location 1
+          - treeitem "F-15" [expanded]:
+            - generic: F-15
+            - treeitem "F-15 A" [expanded]:
+              - generic: F-15 A
+            - treeitem "F-15 D" [expanded]:
+              - generic: F-15 D
+            - treeitem "F-15 B" [expanded]:
+              - generic: F-15 B
+            - treeitem "F-15 C" [expanded]:
+              - generic: F-15 C
+            - treeitem "F-15" [expanded]:
+              - generic: F-15
+          - treeitem "F-1" [expanded]:
+            - generic: F-1
+            - treeitem "F-1 A" [expanded]:
+              - generic: F-1 A
+            - treeitem "F-1 C" [expanded]:
+              - generic: F-1 C
+            - treeitem "F-1" [expanded]:
+              - generic: F-1
+            - treeitem "F-1 B" [expanded]:
+              - generic: F-1 B
+          - treeitem "F-14" [expanded]:
+            - generic: F-14
+            - treeitem "F-14" [expanded]:
+              - generic: F-14
+            - treeitem "F-14 A" [expanded]:
+              - generic: F-14 A
+          - treeitem "F-7" [expanded]:
+            - generic: F-7
+            - treeitem "F-7" [expanded]:
+              - generic: F-7
+          - treeitem "F-13" [expanded]:
+            - generic: F-13
+            - treeitem "F-13" [expanded]:
+              - generic: F-13
+          - treeitem "F-11" [expanded]:
+            - generic: F-11
+            - treeitem "Relief well 1049m West" [expanded]:
+              - generic: Relief well 1049m West
+            - treeitem "F-11 T2" [expanded]:
+              - generic: F-11 T2
+            - treeitem "F-11 B" [expanded]:
+              - generic: F-11 B
+            - treeitem "F-11 A" [expanded]:
+              - generic: F-11 A
+            - treeitem "Relief well 508m West" [expanded]:
+              - generic: Relief well 508m West
+            - treeitem "F-11" [expanded]:
+              - generic: F-11
+            - treeitem "Relief well 1352m South" [expanded]:
+              - generic: Relief well 1352m South
+            - treeitem "Relief well 966m North" [expanded]:
+              - generic: Relief well 966m North
+          - treeitem "Relief well location 5" [expanded]:
+            - generic: Relief well location 5
+            - treeitem "F-1 North Upside Pilot 13 38 csg.shoe" [expanded]:
+              - generic: F-1 North Upside Pilot 13 38 csg.shoe
+            - treeitem "F-1 B 9 58 csg.shoe" [expanded]:
+              - generic: F-1 B 9 58 csg.shoe
+            - treeitem "F-1 A Northwest Injector 9 58 csg.shoe" [expanded]:
+              - generic: F-1 A Northwest Injector 9 58 csg.shoe
+            - treeitem "F-12" [expanded]:
+              - generic: F-12
+            - treeitem "Relief well location 5" [expanded]:
+              - generic: Relief well location 5
+          - treeitem "F-8" [expanded]:
+            - generic: F-8
+            - treeitem "F-8" [expanded]:
+              - generic: F-8
+            - treeitem "F-8 A" [expanded]:
+              - generic: F-8 A
+          - treeitem "F-9" [expanded]:
+            - generic: F-9
+            - treeitem "F-9" [expanded]:
+              - generic: F-9
+            - treeitem "F-9 A" [expanded]:
+              - generic: F-9 A
+          - treeitem "F-10" [expanded]:
+            - generic: F-10
+            - treeitem "F-10 A" [expanded]:
+              - generic: F-10 A
+            - treeitem "F-10" [expanded]:
+              - generic: F-10
+          - treeitem "F-12" [expanded]:
+            - generic: F-12
+            - treeitem "F-12" [expanded]:
+              - generic: F-12
+          - treeitem "F-5" [expanded]:
+            - generic: F-5
+            - treeitem "F-5" [expanded]:
+              - generic: F-5
+          - treeitem "F-4" [expanded]:
+            - generic: F-4
+            - treeitem "F-4" [expanded]:
+              - generic: F-4
+          - treeitem "Relief well location 3" [expanded]:
+            - generic: Relief well location 3
+            - treeitem "F-15 C Top Resevoir Intersection" [expanded]:
+              - generic: F-15 C Top Resevoir Intersection
+            - treeitem "F-15 D" [expanded]:
+              - generic: F-15 D
+            - treeitem "F-12" [expanded]:
+              - generic: F-12
+            - treeitem "F-1 C" [expanded]:
+              - generic: F-1 C
+            - treeitem "Relief well location 3" [expanded]:
+              - generic: Relief well location 3
+          - treeitem "F-6" [expanded]:
+            - generic: F-6
+            - treeitem "F-6" [expanded]:
+              - generic: F-6
+      - treeitem "测试区块" [expanded]:
+        - generic: 测试区块
+        - treeitem "测试案例 A" [expanded]:
+          - generic: 测试案例 A
+          - treeitem "井1" [expanded]:
+            - generic: 井1
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井2" [expanded]:
+            - generic: 井2
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井3" [expanded]:
+            - generic: 井3
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井4" [expanded]:
+            - generic: 井4
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井5" [expanded]:
+            - generic: 井5
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井6" [expanded]:
+            - generic: 井6
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井7" [expanded]:
+            - generic: 井7
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井8" [expanded]:
+            - generic: 井8
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井9" [expanded]:
+            - generic: 井9
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井10" [expanded]:
+            - generic: 井10
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+        - treeitem "测试案例 B" [expanded]:
+          - generic: 测试案例 B
+          - treeitem "井1" [expanded]:
+            - generic: 井1
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井2" [expanded]:
+            - generic: 井2
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井3" [expanded]:
+            - generic: 井3
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井4" [expanded]:
+            - generic: 井4
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井5" [expanded]:
+            - generic: 井5
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井6" [expanded]:
+            - generic: 井6
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井7" [expanded]:
+            - generic: 井7
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井8" [expanded]:
+            - generic: 井8
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井9" [expanded]:
+            - generic: 井9
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井10" [expanded]:
+            - generic: 井10
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+        - treeitem "测试案例 C" [expanded]:
+          - generic: 测试案例 C
+          - treeitem "井1" [expanded]:
+            - generic: 井1
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井2" [expanded]:
+            - generic: 井2
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井3" [expanded]:
+            - generic: 井3
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井4" [expanded]:
+            - generic: 井4
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井5" [expanded]:
+            - generic: 井5
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井6" [expanded]:
+            - generic: 井6
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井7" [expanded]:
+            - generic: 井7
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井8" [expanded]:
+            - generic: 井8
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井9" [expanded]:
+            - generic: 井9
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井10" [expanded]:
+            - generic: 井10
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+      - treeitem "系统测试" [expanded]:
+        - generic: 系统测试
+        - treeitem "测试01" [expanded]:
+          - generic: 测试01
+          - treeitem "李20-32H2" [expanded]:
+            - generic: 李20-32H2
+            - treeitem "李20-32H2" [expanded]:
+              - generic: 李20-32H2
+      - treeitem "鄂尔多斯盆地伊陕斜坡" [expanded]:
+        - generic: 鄂尔多斯盆地伊陕斜坡
+        - treeitem "双47-62井场" [expanded]:
+          - generic: 双47-62井场
+          - treeitem "双47-62YH4" [expanded]:
+            - generic: 双47-62YH4
+            - treeitem "双47-62YH4" [expanded]:
+              - generic: 双47-62YH4
+        - treeitem "双48-45井场" [expanded]:
+          - generic: 双48-45井场
+          - treeitem "双48-45YH4" [expanded]:
+            - generic: 双48-45YH4
+            - treeitem "双48-45YH4" [expanded]:
+              - generic: 双48-45YH4
+        - treeitem "双48-61YH3井场" [expanded]:
+          - generic: 双48-61YH3井场
+          - treeitem "双48-61YH3" [expanded]:
+            - generic: 双48-61YH3
+            - treeitem "双48-61YH3" [expanded]:
+              - generic: 双48-61YH3
+        - treeitem "双51-48井场" [expanded]:
+          - generic: 双51-48井场
+          - treeitem "双51-48YH5" [expanded]:
+            - generic: 双51-48YH5
+            - treeitem "双51-48YH5" [expanded]:
+              - generic: 双51-48YH5
+          - treeitem "双51-48YH3" [expanded]:
+            - generic: 双51-48YH3
+            - treeitem "双51-48YH3" [expanded]:
+              - generic: 双51-48YH3
+        - treeitem "米125H井场" [expanded]:
+          - generic: 米125H井场
+          - treeitem "米125H" [expanded]:
+            - generic: 米125H
+            - treeitem "米125H" [expanded]:
+              - generic: 米125H
+        - treeitem "米41-37井场" [expanded]:
+          - generic: 米41-37井场
+          - treeitem "米41-37YH5" [expanded]:
+            - generic: 米41-37YH5
+            - treeitem "米41-37YH5" [expanded]:
+              - generic: 米41-37YH5
+          - treeitem "米41-37YH3" [expanded]:
+            - generic: 米41-37YH3
+            - treeitem "米41-37YH3" [expanded]:
+              - generic: 米41-37YH3
+        - treeitem "米45-30井场" [expanded]:
+          - generic: 米45-30井场
+          - treeitem "米45-30YH5" [expanded]:
+            - generic: 米45-30YH5
+            - treeitem "米45-30YH5" [expanded]:
+              - generic: 米45-30YH5
+          - treeitem "米45-30YH3" [expanded]:
+            - generic: 米45-30YH3
+            - treeitem "米45-30YH3" [expanded]:
+              - generic: 米45-30YH3
+        - treeitem "麒35H井场" [expanded]:
+          - generic: 麒35H井场
+          - treeitem "麒35H" [expanded]:
+            - generic: 麒35H
+            - treeitem "麒35H" [expanded]:
+              - generic: 麒35H
+            - treeitem "麒35" [expanded]:
+              - generic: 麒35
+  - main:
+    - navigation "面包屑":
+      - link "15/9区块"
+      - text: /
+      - link "Volve F"
+      - text: /
+      - link "F-1"
+      - text: /
+      - link "F-1 A"
+    - button "删除井眼":
+      - generic: 删除井眼
+    - table:
+      - rowgroup:
+        - row "名称 F-1 A 编码 F-1 A":
+          - cell "名称"
+          - cell "F-1 A"
+          - cell "编码"
+          - cell "F-1 A"
+        - row "施工状态 未填写 资料状态 启用":
+          - cell "施工状态"
+          - cell "未填写"
+          - cell "资料状态"
+          - cell "启用"
+    - button "编辑井眼":
+      - generic: 编辑井眼
+    - tablist:
+      - tab "基础数据"
+      - tab "靶区数据"
+      - tab "设计轨道节点数据"
+      - tab "设计轨道详细数据"
+      - tab "实际轨迹测斜数据"
+      - tab "实钻轨迹入靶数据"
+      - tab "文件管理" [selected]
+    - tabpanel "文件管理"
+    - generic: 名称
+    - textbox "名称":
+      - /placeholder: 系统名称或原始文件名
+    - generic: 用途
+    - combobox "用途"
+    - generic: 全部
+    - generic: 轨迹类别
+    - combobox "轨迹类别"
+    - generic: 全部
+    - button "查询":
+      - generic: 查询
+    - button "导入文件":
+      - generic: 导入文件
+    - button "导出所选文件" [disabled]:
+      - generic: 导出所选文件
+    - table:
+      - rowgroup:
+        - row "选择所有行 系统名称 工程层级 文件用途 轨迹类别 来源阶段 业务修订 表示格式 文件版次 文件状态 原始文件名 操作":
+          - columnheader "选择所有行":
+            - generic "选择所有行":
+              - checkbox "选择所有行"
+          - columnheader "系统名称":
+            - generic: 系统名称
+          - columnheader "工程层级":
+            - generic: 工程层级
+          - columnheader "文件用途":
+            - generic: 文件用途
+          - columnheader "轨迹类别":
+            - generic: 轨迹类别
+          - columnheader "来源阶段":
+            - generic: 来源阶段
+          - columnheader "业务修订":
+            - generic: 业务修订
+          - columnheader "表示格式":
+            - generic: 表示格式
+          - columnheader "文件版次":
+            - generic: 文件版次
+          - columnheader "文件状态":
+            - generic: 文件状态
+          - columnheader "原始文件名":
+            - generic: 原始文件名
+          - columnheader "操作":
+            - generic: 操作
+    - table:
+      - rowgroup:
+        - row "选择当前行 f1a_completion_pdf.pdf 15/9区块 / Volve F / F-1 / F-1 A 完井数据 — — pdf 第 1 版 历史资料 f1a_completion_pdf.pdf 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "f1a_completion_pdf.pdf":
+            - generic: f1a_completion_pdf.pdf
+          - cell "15/9区块 / Volve F / F-1 / F-1 A":
+            - generic: 15/9区块 / Volve F / F-1 / F-1 A
+          - cell "完井数据":
+            - generic: 完井数据
+          - cell "—":
+            - generic: —
+          - cell "—":
+            - generic: —
+          - cell
+          - cell "pdf":
+            - generic: pdf
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "历史资料":
+            - generic: 历史资料
+          - cell "f1a_completion_pdf.pdf":
+            - generic: f1a_completion_pdf.pdf
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 f1a_engineering_doc.doc 15/9区块 / Volve F / F-1 / F-1 A 工程设计 — — doc 第 1 版 历史资料 f1a_engineering_doc.doc 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "f1a_engineering_doc.doc":
+            - generic: f1a_engineering_doc.doc
+          - cell "15/9区块 / Volve F / F-1 / F-1 A":
+            - generic: 15/9区块 / Volve F / F-1 / F-1 A
+          - cell "工程设计":
+            - generic: 工程设计
+          - cell "—":
+            - generic: —
+          - cell "—":
+            - generic: —
+          - cell
+          - cell "doc":
+            - generic: doc
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "历史资料":
+            - generic: 历史资料
+          - cell "f1a_engineering_doc.doc":
+            - generic: f1a_engineering_doc.doc
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 f1a_actual_pdf.pdf 15/9区块 / Volve F / F-1 / F-1 A / F-1 A 测斜数据 实钻测斜 — pdf 第 1 版 历史资料 f1a_actual_pdf.pdf 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "f1a_actual_pdf.pdf":
+            - generic: f1a_actual_pdf.pdf
+          - cell "15/9区块 / Volve F / F-1 / F-1 A / F-1 A":
+            - generic: 15/9区块 / Volve F / F-1 / F-1 A / F-1 A
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "—":
+            - generic: —
+          - cell
+          - cell "pdf":
+            - generic: pdf
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "历史资料":
+            - generic: 历史资料
+          - cell "f1a_actual_pdf.pdf":
+            - generic: f1a_actual_pdf.pdf
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 f1a_actual_nosuffix 15/9区块 / Volve F / F-1 / F-1 A / F-1 A 测斜数据 实钻测斜 — text 第 1 版 历史资料 f1a_actual_nosuffix 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "f1a_actual_nosuffix":
+            - generic: f1a_actual_nosuffix
+          - cell "15/9区块 / Volve F / F-1 / F-1 A / F-1 A":
+            - generic: 15/9区块 / Volve F / F-1 / F-1 A / F-1 A
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "—":
+            - generic: —
+          - cell
+          - cell "text":
+            - generic: text
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "历史资料":
+            - generic: 历史资料
+          - cell "f1a_actual_nosuffix":
+            - generic: f1a_actual_nosuffix
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 F-1_实测测斜_1 15/9区块 / Volve F / F-1 / F-1 A 测斜数据 实钻测斜 — pdf 第 1 版 草稿 Standard Survey Report_Volve F_F-1_F-1 A_F-1 A_ACTUAL.pdf 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "F-1_实测测斜_1":
+            - generic: F-1_实测测斜_1
+          - cell "15/9区块 / Volve F / F-1 / F-1 A":
+            - generic: 15/9区块 / Volve F / F-1 / F-1 A
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "—":
+            - generic: —
+          - cell
+          - cell "pdf":
+            - generic: pdf
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "草稿":
+            - generic: 草稿
+          - cell "Standard Survey Report_Volve F_F-1_F-1 A_F-1 A_ACTUAL.pdf":
+            - generic: Standard Survey Report_Volve F_F-1_F-1 A_F-1 A_ACTUAL.pdf
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 F-1_实测测斜_1 15/9区块 / Volve F / F-1 / F-1 A 测斜数据 实钻测斜 — text 第 1 版 草稿 Volve F_F-1_F-1 B_F-1 B_ACTUAL 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "F-1_实测测斜_1":
+            - generic: F-1_实测测斜_1
+          - cell "15/9区块 / Volve F / F-1 / F-1 A":
+            - generic: 15/9区块 / Volve F / F-1 / F-1 A
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "—":
+            - generic: —
+          - cell
+          - cell "text":
+            - generic: text
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "草稿":
+            - generic: 草稿
+          - cell "Volve F_F-1_F-1 B_F-1 B_ACTUAL":
+            - generic: Volve F_F-1_F-1 B_F-1 B_ACTUAL
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 F-1_实测测斜_1 15/9区块 / Volve F / F-1 / F-1 A / F-1 A 测斜数据 实钻测斜 实钻 DATA-v5 text 第 1 版 历史资料 Volve F_F-1_F-1 A_F-1 A_ACTUAL 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "F-1_实测测斜_1":
+            - generic: F-1_实测测斜_1
+          - cell "15/9区块 / Volve F / F-1 / F-1 A / F-1 A":
+            - generic: 15/9区块 / Volve F / F-1 / F-1 A / F-1 A
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "实钻":
+            - generic: 实钻
+          - cell "DATA-v5":
+            - generic: DATA-v5
+          - cell "text":
+            - generic: text
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "历史资料":
+            - generic: 历史资料
+          - cell "Volve F_F-1_F-1 A_F-1 A_ACTUAL":
+            - generic: Volve F_F-1_F-1 A_F-1 A_ACTUAL
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 F-1_实测测斜_1 15/9区块 / Volve F / F-1 / F-1 A / F-1 A TRAJECTORY_REPORT 实钻测斜 实钻 ACTUAL-UNDATED pdf 第 1 版 历史资料 Standard Survey Report_Volve F_F-1_F-1 A_F-1 A_ACTUAL.pdf 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "F-1_实测测斜_1":
+            - generic: F-1_实测测斜_1
+          - cell "15/9区块 / Volve F / F-1 / F-1 A / F-1 A":
+            - generic: 15/9区块 / Volve F / F-1 / F-1 A / F-1 A
+          - cell "TRAJECTORY_REPORT":
+            - generic: TRAJECTORY_REPORT
+          - cell "实钻测斜":
+            - generic: 实钻测斜
+          - cell "实钻":
+            - generic: 实钻
+          - cell "ACTUAL-UNDATED":
+            - generic: ACTUAL-UNDATED
+          - cell "pdf":
+            - generic: pdf
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "历史资料":
+            - generic: 历史资料
+          - cell "Standard Survey Report_Volve F_F-1_F-1 A_F-1 A_ACTUAL.pdf":
+            - generic: Standard Survey Report_Volve F_F-1_F-1 A_F-1 A_ACTUAL.pdf
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 F-1_设计方案_1 15/9区块 / Volve F / F-1 / F-1 A / 15/9-F-1 A TRAJECTORY_REPORT 设计轨道 设计 rev0 pdf 第 1 版 历史资料 Standard Survey Report_Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN.pdf 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "F-1_设计方案_1":
+            - generic: F-1_设计方案_1
+          - cell "15/9区块 / Volve F / F-1 / F-1 A / 15/9-F-1 A":
+            - generic: 15/9区块 / Volve F / F-1 / F-1 A / 15/9-F-1 A
+          - cell "TRAJECTORY_REPORT":
+            - generic: TRAJECTORY_REPORT
+          - cell "设计轨道":
+            - generic: 设计轨道
+          - cell "设计":
+            - generic: 设计
+          - cell "rev0":
+            - generic: rev0
+          - cell "pdf":
+            - generic: pdf
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "历史资料":
+            - generic: 历史资料
+          - cell "Standard Survey Report_Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN.pdf":
+            - generic: Standard Survey Report_Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN.pdf
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 F-1_设计方案_1 15/9区块 / Volve F / F-1 / F-1 A / 15/9-F-1 A 测斜数据 设计轨道 设计 rev0 text 第 1 版 历史资料 Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "F-1_设计方案_1":
+            - generic: F-1_设计方案_1
+          - cell "15/9区块 / Volve F / F-1 / F-1 A / 15/9-F-1 A":
+            - generic: 15/9区块 / Volve F / F-1 / F-1 A / 15/9-F-1 A
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "设计轨道":
+            - generic: 设计轨道
+          - cell "设计":
+            - generic: 设计
+          - cell "rev0":
+            - generic: rev0
+          - cell "text":
+            - generic: text
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "历史资料":
+            - generic: 历史资料
+          - cell "Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN":
+            - generic: Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+    - generic: 共 10 条
+    - combobox
+    - generic: 20条/页
+    - button "上一页" [disabled]:
+    - list:
+      - listitem "第 1 页": "1"
+    - button "下一页" [disabled]:
+    - generic: 前往
+    - spinbutton "页": "1"
+    - generic: 页
+- dialog:
+  - banner:
+    - generic: 原件预览
+    - button "恢复窗口":
+    - button "关闭此对话框":
+  - region "原文档阅读器":
+    - button "上一页":
+      - generic: 上一页
+    - spinbutton "文档页码": "5"
+    - generic: / 54
+    - button "跳转" [active]:
+      - generic: 跳转
+    - button "下一页":
+      - generic: 下一页
+    - button "缩小":
+      - generic: 缩小
+    - button "放大":
+      - generic: 放大
+    - generic "原文档第 1 页"
+    - generic "原文档第 2 页"
+    - generic "原文档第 3 页"
+    - generic "原文档第 4 页"
+    - generic "原文档第 5 页"
+    - generic "原文档第 6 页"
+    - generic "原文档第 7 页"
+    - generic "原文档第 8 页"
+    - generic "原文档第 9 页"
+    - generic "原文档第 10 页"
+    - generic "原文档第 11 页"
+    - generic "原文档第 12 页"
+    - generic "原文档第 13 页"
+    - generic "原文档第 14 页"
+    - generic "原文档第 15 页"
+    - generic "原文档第 16 页"
+    - generic "原文档第 17 页"
+    - generic "原文档第 18 页"
+    - generic "原文档第 19 页"
+    - generic "原文档第 20 页"
+    - generic "原文档第 21 页"
+    - generic "原文档第 22 页"
+    - generic "原文档第 23 页"
+    - generic "原文档第 24 页"
+    - generic "原文档第 25 页"
+    - generic "原文档第 26 页"
+    - generic "原文档第 27 页"
+    - generic "原文档第 28 页"
+    - generic "原文档第 29 页"
+    - generic "原文档第 30 页"
+    - generic "原文档第 31 页"
+    - generic "原文档第 32 页"
+    - generic "原文档第 33 页"
+    - generic "原文档第 34 页"
+    - generic "原文档第 35 页"
+    - generic "原文档第 36 页"
+    - generic "原文档第 37 页"
+    - generic "原文档第 38 页"
+    - generic "原文档第 39 页"
+    - generic "原文档第 40 页"
+    - generic "原文档第 41 页"
+    - generic "原文档第 42 页"
+    - generic "原文档第 43 页"
+    - generic "原文档第 44 页"
+    - generic "原文档第 45 页"
+    - generic "原文档第 46 页"
+    - generic "原文档第 47 页"
+    - generic "原文档第 48 页"
+    - generic "原文档第 49 页"
+    - generic "原文档第 50 页"
+    - generic "原文档第 51 页"
+    - generic "原文档第 52 页"
+    - generic "原文档第 53 页"
+    - generic "原文档第 54 页"
+  - contentinfo:
+    - button "关闭":
+      - generic: 关闭
+    - button "下载原件":
+      - generic: 下载原件
+- text: "*"

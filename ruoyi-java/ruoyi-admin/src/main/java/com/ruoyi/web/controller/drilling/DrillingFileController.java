@@ -38,7 +38,7 @@ import com.ruoyi.common.utils.ShiroUtils;
 public class DrillingFileController
 {
     private static final Set<String> CATEGORIES = Set.of("DATASET", "SURVEY", "MODEL", "REPORT", "TEMPLATE", "OTHER");
-    private static final Set<String> EXTENSIONS = Set.of("csv", "tsv", "txt", "xlsx", "xls", "sqlite", "db", "xml", "witsml", "json", "py", "zip", "pt", "pth", "onnx", "docx", "doc", "wps", "pdf", "", "asc", "dat", "mwd", "survey", "jpg", "tif", "md");
+    private static final Set<String> EXTENSIONS = Set.of("las", "wits", "lis", "wbp", "sqlite3", "csv", "tsv", "txt", "xlsx", "xls", "sqlite", "db", "xml", "witsml", "json", "py", "zip", "pt", "pth", "onnx", "docx", "doc", "wps", "pdf", "", "asc", "dat", "mwd", "survey", "jpg", "tif", "md");
     private final JdbcTemplate jdbc;
     private final DrillingObjectStorage objectStorage;
 
@@ -283,6 +283,26 @@ public class DrillingFileController
                                                 @RequestBody Map<String,Object> body) {
         requireFieldRole(fieldId,"OWNER","ENGINEER");
         if (!body.containsKey("expectedDisplayName")) throw new IllegalArgumentException("请先刷新文件名称");
+        if(body.get("documentId")!=null){
+            Long documentId=SourceRegistryController.id(body.get("documentId"));
+            var scoped=jdbc.queryForList("SELECT df.document_file_id,df.properties_json,f.display_name,n.field_id FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id JOIN drilling_source_document sd ON sd.source_id=df.source_id JOIN data_file f ON f.file_id=sd.file_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE d.document_id=? AND f.file_id=? AND f.field_id=? ORDER BY df.edition_no DESC LIMIT 1 FOR UPDATE",documentId,fileId,fieldId);
+            if(scoped.isEmpty())throw new IllegalArgumentException("文件与所选工程资料不匹配，请刷新后重试");
+            var row=scoped.get(0);requireFieldRole(SourceRegistryController.id(row.get("field_id")),"OWNER","ENGINEER");
+            var properties=SourceRegistryController.obj(row.get("properties_json"));
+            String previous=java.util.Objects.toString(properties.getOrDefault("display_name",properties.getOrDefault("auto_display_name",row.get("display_name"))),"");
+            if(!previous.equals(java.util.Objects.toString(body.get("expectedDisplayName"),"")))throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"系统名称已更新，请刷新后重试");
+            String value=validateDisplayName(java.util.Objects.toString(body.get("displayName"),""));
+            if(value==null)throw new IllegalArgumentException("文件名称不能为空");
+            var identity=jdbc.queryForMap("SELECT node_id,document_role,edition_no FROM drilling_engineering_file_identity WHERE document_file_id=? FOR UPDATE",row.get("document_file_id"));
+            EngineeringFileIdentity.lock(jdbc,SourceRegistryController.id(identity.get("node_id")));
+            EngineeringFileIdentity.check(jdbc,SourceRegistryController.id(identity.get("node_id")),identity.get("document_role").toString(),((Number)identity.get("edition_no")).intValue(),value,SourceRegistryController.id(row.get("document_file_id")));
+            properties.put("display_name",value);
+            properties.put("name_source","MANUAL");
+            jdbc.update("UPDATE drilling_engineering_file_identity SET file_name=? WHERE document_file_id=?",value,row.get("document_file_id"));
+            jdbc.update("UPDATE drilling_engineering_document_file SET file_label=?,properties_json=? WHERE document_file_id=?",value,com.alibaba.fastjson.JSON.toJSONString(properties),row.get("document_file_id"));
+            jdbc.update("INSERT INTO drilling_audit_log(field_id,user_id,action,resource_type,resource_id,detail_json) VALUES(?,?,'RENAME_FILE_DISPLAY','DOCUMENT',?,?)",row.get("field_id"),ShiroUtils.getUserId(),documentId,com.alibaba.fastjson.JSON.toJSONString(Map.of("previousDisplayName",previous,"displayName",java.util.Objects.toString(value,""))));
+            return Map.of("file_id",fileId,"document_id",documentId,"display_name",value==null?java.util.Objects.toString(properties.get("auto_display_name"),""):value);
+        }
         var rows=jdbc.queryForList("SELECT file_id,original_name,display_name FROM data_file WHERE file_id=? AND field_id=? AND status='ACTIVE' FOR UPDATE",fileId,fieldId);
         if(rows.isEmpty())throw new IllegalArgumentException("文件不属于当前井场或已归档");
         var row=rows.get(0);

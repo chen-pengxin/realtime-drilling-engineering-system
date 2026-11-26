@@ -7,6 +7,25 @@ import java.util.*;
 final class SurveyVersionMetadata {
   private SurveyVersionMetadata() {}
 
+  static Map<String,Object> withGeomagneticReference(Map<String,Object> settings,Map<String,Object> reference) {
+    Map<String,Object> copy=JSON.parseObject(JSON.toJSONString(settings),Map.class);
+    Object field=reference.get("magnetic_field_strength"),dip=reference.get("magnetic_dip"),declination=reference.get("magnetic_declination");
+    if(!(field instanceof Number b)||!(dip instanceof Number i)||!(declination instanceof Number d))return copy;
+    if(!Double.isFinite(b.doubleValue())||b.doubleValue()<=0||!Double.isFinite(i.doubleValue())||Math.abs(i.doubleValue())>90||!Double.isFinite(d.doubleValue())||Math.abs(d.doubleValue())>180)
+      throw new IllegalArgumentException("原件地磁参考值超出有效范围");
+    var spec=SourceRegistryController.obj(copy.get("uncertainty_model"));
+    if("iscwsa_rev0".equals(spec.get("type"))) {
+      var parameters=SourceRegistryController.obj(spec.get("parameters"));
+      parameters.put("b_total_nt",b);parameters.put("dip_deg",i);parameters.put("declination_deg",d);
+      spec.put("parameters",parameters);copy.put("uncertainty_model",spec);
+    } else if("iscwsa".equals(spec.get("type"))) {
+      var header=SourceRegistryController.obj(copy.get("header"));
+      header.put("b_total",b);header.put("dip",i);header.put("declination",d);
+      copy.put("header",header);
+    }
+    return copy;
+  }
+
   static Map<String,Object> uncertainty(Map<String,Object> reference, Map<String,Object> defaults) {
     var stored=SourceRegistryController.obj(reference.get("uncertainty"));
     var result=new LinkedHashMap<String,Object>();
@@ -42,6 +61,9 @@ final class SurveyVersionMetadata {
   static Map<String,Object> identity(Map<String,Object> reference) {
     var result=new TreeMap<String,Object>();
     result.put("survey_tool",reference.get("survey_tool"));
+    for(String key:List.of("crs","depth_datum","depth_datum_elevation_m","origin_md","origin_north","origin_east","origin_tvd","wellhead_north","wellhead_east","meridian_convergence","magnetic_declination","magnetic_dip","magnetic_field_strength","latitude","longitude"))
+      result.put(key,reference.get(key));
+    for(String key:List.of("survey_tool_program","source_tool_error_terms","source_geomagnetic_reference","source_depth_datums"))if(reference.get(key)!=null)result.put(key,reference.get(key));
     var profile=SourceRegistryController.obj(reference.get("uncertainty"));
     // Reviewer and timestamp do not change a numerical version's identity.
     var budget=new TreeMap<String,Object>();

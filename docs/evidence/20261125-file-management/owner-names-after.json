@@ -1,0 +1,145 @@
+{
+  "corrected_generated_names": 210,
+  "remaining_files": 434,
+  "f1_files": [
+    {
+      "document_file_id": 325,
+      "node_type": "WELL",
+      "node_name": "F-1",
+      "document_role": "WELL_SUMMARY",
+      "edition_no": 1,
+      "file_name": "F-1_完井数据_1"
+    },
+    {
+      "document_file_id": 163,
+      "node_type": "WELLBORE",
+      "node_name": "F-1",
+      "document_role": "ENGINEERING_REPORT",
+      "edition_no": 1,
+      "file_name": "F-1_工程设计_1"
+    },
+    {
+      "document_file_id": 294,
+      "node_type": "WELLBORE",
+      "node_name": "F-1",
+      "document_role": "ENGINEERING_REPORT",
+      "edition_no": 2,
+      "file_name": "F-1_工程设计_2"
+    },
+    {
+      "document_file_id": 79,
+      "node_type": "WELLBORE",
+      "node_name": "F-1",
+      "document_role": "TRAJECTORY_DATA",
+      "edition_no": 1,
+      "file_name": "F-1_测斜数据_1"
+    },
+    {
+      "document_file_id": 242,
+      "node_type": "WELLBORE",
+      "node_name": "F-1",
+      "document_role": "TRAJECTORY_DATA",
+      "edition_no": 2,
+      "file_name": "F-1_测斜数据_2"
+    },
+    {
+      "document_file_id": 24,
+      "node_type": "WELLBORE",
+      "node_name": "F-1 A",
+      "document_role": "ENGINEERING_REPORT",
+      "edition_no": 1,
+      "file_name": "F-1 A_工程设计_1"
+    },
+    {
+      "document_file_id": 42,
+      "node_type": "WELLBORE",
+      "node_name": "F-1 A",
+      "document_role": "ENGINEERING_REPORT",
+      "edition_no": 2,
+      "file_name": "F-1 A_工程设计_2"
+    },
+    {
+      "document_file_id": 63,
+      "node_type": "WELLBORE",
+      "node_name": "F-1 A",
+      "document_role": "TRAJECTORY_DATA",
+      "edition_no": 1,
+      "file_name": "F-1 A_测斜数据_1"
+    },
+    {
+      "document_file_id": 204,
+      "node_type": "WELLBORE",
+      "node_name": "F-1 A",
+      "document_role": "TRAJECTORY_DATA",
+      "edition_no": 2,
+      "file_name": "F-1 A_测斜数据_2"
+    },
+    {
+      "document_file_id": 140,
+      "node_type": "WELLBORE",
+      "node_name": "F-1 B",
+      "document_role": "ENGINEERING_REPORT",
+      "edition_no": 1,
+      "file_name": "F-1 B_工程设计_1"
+    },
+    {
+      "document_file_id": 346,
+      "node_type": "WELLBORE",
+      "node_name": "F-1 B",
+      "document_role": "ENGINEERING_REPORT",
+      "edition_no": 2,
+      "file_name": "F-1 B_工程设计_2"
+    },
+    {
+      "document_file_id": 321,
+      "node_type": "WELLBORE",
+      "node_name": "F-1 B",
+      "document_role": "TRAJECTORY_DATA",
+      "edition_no": 1,
+      "file_name": "F-1 B_测斜数据_1"
+    },
+    {
+      "document_file_id": 331,
+      "node_type": "WELLBORE",
+      "node_name": "F-1 B",
+      "document_role": "TRAJECTORY_DATA",
+      "edition_no": 2,
+      "file_name": "F-1 B_测斜数据_2"
+    },
+    {
+      "document_file_id": 29,
+      "node_type": "WELLBORE",
+      "node_name": "F-1 C",
+      "document_role": "ENGINEERING_REPORT",
+      "edition_no": 1,
+      "file_name": "F-1 C_工程设计_1"
+    },
+    {
+      "document_file_id": 172,
+      "node_type": "WELLBORE",
+      "node_name": "F-1 C",
+      "document_role": "ENGINEERING_REPORT",
+      "edition_no": 2,
+      "file_name": "F-1 C_工程设计_2"
+    },
+    {
+      "document_file_id": 100,
+      "node_type": "WELLBORE",
+      "node_name": "F-1 C",
+      "document_role": "TRAJECTORY_DATA",
+      "edition_no": 1,
+      "file_name": "F-1 C_测斜数据_1"
+    },
+    {
+      "document_file_id": 139,
+      "node_type": "WELLBORE",
+      "node_name": "F-1 C",
+      "document_role": "TRAJECTORY_DATA",
+      "edition_no": 2,
+      "file_name": "F-1 C_测斜数据_2"
+    }
+  ],
+  "trajectory_heads_unchanged": true,
+  "same_level_duplicate_names": 0,
+  "same_level_duplicate_purpose_editions": 0
+}

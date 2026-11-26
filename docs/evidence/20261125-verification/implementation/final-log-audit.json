@@ -1,0 +1,41 @@
+{
+  "checked_at": "2026-11-25T23:16:18.294635+08:00",
+  "scope": "Latest service startup only; earlier failures are retained in original local logs",
+  "services": {
+    "java": {
+      "startup_marker": "Starting RuoYiApplication",
+      "lines_since_latest_start": 5130,
+      "unexpected_errors": [],
+      "startup_slow_sql_warnings": [
+        "22:37:21.354 [main] ERROR c.a.d.f.s.StatFilter - [internalAfterStatementExecute,518] - slow sql 1413 millis. INSERT IGNORE INTO drilling_source_review(field_id,source_id,status,proposed_json,confirmed_json,reviewed_by,reviewed_at,review_note) SELECT field_id,source_id,'CONFIRMED',COALESCE(metadata_json,JSON_OBJECT()),COALESCE(metadata_json,JSON_OBJECT()),'system-import',NOW(),'既有工程资料已完成确认；新增资料导入后需人工确认。' FROM drilling_source_document []"
+      ],
+      "http_4xx_5xx": [],
+      "legacy_jdk_unsafe_warning": true,
+      "pass": true
+    },
+    "algorithm": {
+      "startup_marker": "Started server process",
+      "lines_since_latest_start": 9,
+      "unexpected_errors": [],
+      "startup_slow_sql_warnings": [],
+      "http_4xx_5xx": [],
+      "legacy_jdk_unsafe_warning": false,
+      "pass": true
+    },
+    "frontend": {
+      "startup_marker": "VITE v",
+      "lines_since_latest_start": 8,
+      "unexpected_errors": [],
+      "startup_slow_sql_warnings": [],
+      "http_4xx_5xx": [],
+      "legacy_jdk_unsafe_warning": false,
+      "pass": true
+    }
+  },
+  "browser_checks": [
+    "browser-pdf-navigation-final.json",
+    "browser-locale-final.json"
+  ],
+  "live_listeners": "COMMAND   PID   USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME\nPython  49558 ermoon    9u  IPv4 0x5c272a06009978d3      0t0  TCP 127.0.0.1:8000 (LISTEN)\njava    49566 ermoon   47u  IPv6 0x2b6c7a7960ee9ff9      0t0  TCP *:8080 (LISTEN)\nnode    49602 ermoon   16u  IPv4 0xea4958b0e7c6f33d      0t0  TCP 127.0.0.1:5173 (LISTEN)\n",
+  "pass": true
+}

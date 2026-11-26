@@ -1,0 +1,650 @@
+[
+  {
+    "scope": "FIELD",
+    "format": "csv",
+    "source_id": 491,
+    "node_id": -2000000000018,
+    "upload_ms": 13.752917002420872,
+    "confirm_ms": 284.3509160011308,
+    "reupload_ms": 9.929459003615193,
+    "reconfirm_ms": 267.6234579994343,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 3,
+      "survey_version_id": 522,
+      "publication_ms": 255.620417
+    },
+    "database": {
+      "survey_version_id": 522,
+      "wellbore_id": 253,
+      "well_id": 109,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 522,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "FIELD",
+    "format": "xlsx",
+    "source_id": 492,
+    "node_id": -2000000000018,
+    "upload_ms": 12.399375002132729,
+    "confirm_ms": 270.01670799654676,
+    "reupload_ms": 11.424415999499615,
+    "reconfirm_ms": 247.2622909990605,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 3,
+      "survey_version_id": 523,
+      "publication_ms": 242.704584
+    },
+    "database": {
+      "survey_version_id": 523,
+      "wellbore_id": 254,
+      "well_id": 110,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 523,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "FIELD",
+    "format": "xml",
+    "source_id": 493,
+    "node_id": -2000000000018,
+    "upload_ms": 12.890584002889227,
+    "confirm_ms": 268.6827919969801,
+    "reupload_ms": 10.401667001133319,
+    "reconfirm_ms": 245.3732089998084,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 3,
+      "survey_version_id": 524,
+      "publication_ms": 242.260708
+    },
+    "database": {
+      "survey_version_id": 524,
+      "wellbore_id": 255,
+      "well_id": 111,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 524,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "FIELD",
+    "format": "las",
+    "source_id": 494,
+    "node_id": -2000000000018,
+    "upload_ms": 12.133791999076493,
+    "confirm_ms": 249.606916004268,
+    "reupload_ms": 9.827957997913472,
+    "reconfirm_ms": 247.0597089995863,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 3,
+      "survey_version_id": 525,
+      "publication_ms": 226.362875
+    },
+    "database": {
+      "survey_version_id": 525,
+      "wellbore_id": 256,
+      "well_id": 112,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 525,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "FIELD",
+    "format": "wits",
+    "source_id": 495,
+    "node_id": -2000000000018,
+    "upload_ms": 18.40483299747575,
+    "confirm_ms": 265.62095799454255,
+    "reupload_ms": 16.971666998870205,
+    "reconfirm_ms": 259.23916699684924,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 3,
+      "survey_version_id": 526,
+      "publication_ms": 244.117792
+    },
+    "database": {
+      "survey_version_id": 526,
+      "wellbore_id": 257,
+      "well_id": 113,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 526,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "FIELD",
+    "format": "lis",
+    "source_id": 496,
+    "node_id": -2000000000018,
+    "upload_ms": 17.69333400443429,
+    "confirm_ms": 263.7462500060792,
+    "reupload_ms": 16.460167003970128,
+    "reconfirm_ms": 234.02949999581324,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 3,
+      "survey_version_id": 527,
+      "publication_ms": 243.025375
+    },
+    "database": {
+      "survey_version_id": 527,
+      "wellbore_id": 258,
+      "well_id": 114,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 527,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "FIELD",
+    "format": "wbp",
+    "source_id": 497,
+    "node_id": -2000000000018,
+    "upload_ms": 21.228416000667494,
+    "confirm_ms": 269.7930409995024,
+    "reupload_ms": 18.1243330007419,
+    "reconfirm_ms": 232.95116699591745,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 3,
+      "survey_version_id": 528,
+      "publication_ms": 250.966583
+    },
+    "database": {
+      "survey_version_id": 528,
+      "wellbore_id": 259,
+      "well_id": 115,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 528,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "FIELD",
+    "format": "sqlite",
+    "source_id": 498,
+    "node_id": -2000000000018,
+    "upload_ms": 16.26191600371385,
+    "confirm_ms": 239.7436250030296,
+    "reupload_ms": 16.97641699865926,
+    "reconfirm_ms": 223.02316699642688,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 3,
+      "survey_version_id": 529,
+      "publication_ms": 227.213625
+    },
+    "database": {
+      "survey_version_id": 529,
+      "wellbore_id": 260,
+      "well_id": 116,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 529,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "WELL",
+    "format": "csv",
+    "source_id": 499,
+    "node_id": 919,
+    "upload_ms": 10.878375003812835,
+    "confirm_ms": 263.6717079949449,
+    "reupload_ms": 10.851500002900138,
+    "reconfirm_ms": 264.17816700268304,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 3,
+      "survey_version_id": 530,
+      "publication_ms": 236.234
+    },
+    "database": {
+      "survey_version_id": 530,
+      "wellbore_id": 261,
+      "well_id": 105,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 530,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "WELL",
+    "format": "xlsx",
+    "source_id": 500,
+    "node_id": 919,
+    "upload_ms": 11.495291997562163,
+    "confirm_ms": 280.7625000059488,
+    "reupload_ms": 10.541666997596622,
+    "reconfirm_ms": 251.79041699448135,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 3,
+      "survey_version_id": 531,
+      "publication_ms": 257.948208
+    },
+    "database": {
+      "survey_version_id": 531,
+      "wellbore_id": 262,
+      "well_id": 105,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 531,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "WELL",
+    "format": "xml",
+    "source_id": 501,
+    "node_id": 919,
+    "upload_ms": 11.509041003591847,
+    "confirm_ms": 267.4936249968596,
+    "reupload_ms": 9.804041997995228,
+    "reconfirm_ms": 232.1872499960591,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 3,
+      "survey_version_id": 532,
+      "publication_ms": 243.505834
+    },
+    "database": {
+      "survey_version_id": 532,
+      "wellbore_id": 263,
+      "well_id": 105,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 532,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "WELL",
+    "format": "las",
+    "source_id": 502,
+    "node_id": 919,
+    "upload_ms": 10.586708995106164,
+    "confirm_ms": 249.15512499865144,
+    "reupload_ms": 15.165958000579849,
+    "reconfirm_ms": 239.43479099398246,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 3,
+      "survey_version_id": 533,
+      "publication_ms": 227.628084
+    },
+    "database": {
+      "survey_version_id": 533,
+      "wellbore_id": 264,
+      "well_id": 105,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 533,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "WELL",
+    "format": "wits",
+    "source_id": 503,
+    "node_id": 919,
+    "upload_ms": 18.851125001674518,
+    "confirm_ms": 242.77550000260817,
+    "reupload_ms": 16.077749998657964,
+    "reconfirm_ms": 231.6953339977772,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 3,
+      "survey_version_id": 534,
+      "publication_ms": 224.978667
+    },
+    "database": {
+      "survey_version_id": 534,
+      "wellbore_id": 265,
+      "well_id": 105,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 534,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "WELL",
+    "format": "lis",
+    "source_id": 504,
+    "node_id": 919,
+    "upload_ms": 16.201042002649046,
+    "confirm_ms": 254.08049999532523,
+    "reupload_ms": 16.903333002119325,
+    "reconfirm_ms": 231.0084589989856,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 3,
+      "survey_version_id": 535,
+      "publication_ms": 229.657583
+    },
+    "database": {
+      "survey_version_id": 535,
+      "wellbore_id": 266,
+      "well_id": 105,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 535,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "WELL",
+    "format": "wbp",
+    "source_id": 505,
+    "node_id": 919,
+    "upload_ms": 19.991959001345094,
+    "confirm_ms": 251.01566699595423,
+    "reupload_ms": 17.319958002190106,
+    "reconfirm_ms": 232.4546250019921,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 3,
+      "survey_version_id": 536,
+      "publication_ms": 229.661292
+    },
+    "database": {
+      "survey_version_id": 536,
+      "wellbore_id": 267,
+      "well_id": 105,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 536,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "WELL",
+    "format": "sqlite",
+    "source_id": 506,
+    "node_id": 919,
+    "upload_ms": 19.16579200042179,
+    "confirm_ms": 270.4639580042567,
+    "reupload_ms": 18.15679200080922,
+    "reconfirm_ms": 246.76020899642026,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 3,
+      "survey_version_id": 537,
+      "publication_ms": 251.779292
+    },
+    "database": {
+      "survey_version_id": 537,
+      "wellbore_id": 268,
+      "well_id": 105,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 537,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "WELLBORE",
+    "format": "csv",
+    "source_id": 507,
+    "node_id": 920,
+    "upload_ms": 12.396541998896282,
+    "confirm_ms": 250.94237500161398,
+    "reupload_ms": 12.592167004186194,
+    "reconfirm_ms": 261.40604200190865,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": true,
+      "version_no": 14,
+      "survey_version_id": 513,
+      "publication_ms": 220.020166
+    },
+    "database": {
+      "survey_version_id": 513,
+      "wellbore_id": 245,
+      "well_id": 105,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 513,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "WELLBORE",
+    "format": "xlsx",
+    "source_id": 508,
+    "node_id": 920,
+    "upload_ms": 13.030207999690901,
+    "confirm_ms": 243.5323329991661,
+    "reupload_ms": 11.215999998967163,
+    "reconfirm_ms": 235.0982079951791,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": true,
+      "version_no": 14,
+      "survey_version_id": 513,
+      "publication_ms": 219.325625
+    },
+    "database": {
+      "survey_version_id": 513,
+      "wellbore_id": 245,
+      "well_id": 105,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 513,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "WELLBORE",
+    "format": "xml",
+    "source_id": 509,
+    "node_id": 920,
+    "upload_ms": 9.478832995228004,
+    "confirm_ms": 236.2514169944916,
+    "reupload_ms": 10.917458006588276,
+    "reconfirm_ms": 249.83866700495128,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": true,
+      "version_no": 14,
+      "survey_version_id": 513,
+      "publication_ms": 207.2785
+    },
+    "database": {
+      "survey_version_id": 513,
+      "wellbore_id": 245,
+      "well_id": 105,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 513,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "WELLBORE",
+    "format": "las",
+    "source_id": 510,
+    "node_id": 920,
+    "upload_ms": 13.9441249993979,
+    "confirm_ms": 256.15916699462105,
+    "reupload_ms": 10.479249998752493,
+    "reconfirm_ms": 234.23312500381144,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": true,
+      "version_no": 14,
+      "survey_version_id": 513,
+      "publication_ms": 231.124667
+    },
+    "database": {
+      "survey_version_id": 513,
+      "wellbore_id": 245,
+      "well_id": 105,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 513,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "WELLBORE",
+    "format": "wits",
+    "source_id": 511,
+    "node_id": 920,
+    "upload_ms": 19.569041003705934,
+    "confirm_ms": 266.31300000008196,
+    "reupload_ms": 18.47841600101674,
+    "reconfirm_ms": 232.61995799839497,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 15,
+      "survey_version_id": 538,
+      "publication_ms": 242.31725
+    },
+    "database": {
+      "survey_version_id": 538,
+      "wellbore_id": 245,
+      "well_id": 105,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 538,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "WELLBORE",
+    "format": "lis",
+    "source_id": 512,
+    "node_id": 920,
+    "upload_ms": 18.814499999280088,
+    "confirm_ms": 259.7840829985216,
+    "reupload_ms": 18.67974999913713,
+    "reconfirm_ms": 235.30879199824994,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": false,
+      "version_no": 16,
+      "survey_version_id": 539,
+      "publication_ms": 241.512959
+    },
+    "database": {
+      "survey_version_id": 539,
+      "wellbore_id": 245,
+      "well_id": 105,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 539,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "WELLBORE",
+    "format": "wbp",
+    "source_id": 513,
+    "node_id": 920,
+    "upload_ms": 19.65595799993025,
+    "confirm_ms": 238.94933400151785,
+    "reupload_ms": 21.731791995989624,
+    "reconfirm_ms": 254.29383300070185,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": true,
+      "version_no": 14,
+      "survey_version_id": 513,
+      "publication_ms": 218.44475
+    },
+    "database": {
+      "survey_version_id": 513,
+      "wellbore_id": 245,
+      "well_id": 105,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 513,
+      "station_count": 103
+    },
+    "pass": true
+  },
+  {
+    "scope": "WELLBORE",
+    "format": "sqlite",
+    "source_id": 514,
+    "node_id": 920,
+    "upload_ms": 22.287041996605694,
+    "confirm_ms": 253.25620800140314,
+    "reupload_ms": 22.690000005241018,
+    "reconfirm_ms": 220.7669160052319,
+    "parse_and_storage_timings": null,
+    "publication": {
+      "reused": true,
+      "version_no": 14,
+      "survey_version_id": 513,
+      "publication_ms": 230.143125
+    },
+    "database": {
+      "survey_version_id": 513,
+      "wellbore_id": 245,
+      "well_id": 105,
+      "field_id": 18,
+      "block_id": 7,
+      "current_id": 513,
+      "station_count": 103
+    },
+    "pass": true
+  }
+]

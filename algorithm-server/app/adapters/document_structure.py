@@ -456,6 +456,17 @@ def inspect_structure(data, name, kind='ACTUAL'):
             raise ValueError('复合文档不包含可读取的Word或Excel数据')
         if suffix.lstrip('.') != source_format:
             metadata['declared_extension'] = suffix
+    elif suffix == '.las':
+        from .las_exchange import read_log
+        log=read_log(data)
+        headers=[curve['mnemonic'] for curve in log['curves']]
+        columns=[{'label':curve['mnemonic'],'unit':curve['unit'],'description':curve['description']} for curve in log['curves']]
+        blocks=[dict(locator='las:curves',title='测井曲线',type='TABLE',semantic_type='LOG_CURVES',
+                     rows=[headers]+[list(row) for row in zip(*(curve['data'] for curve in log['curves']))],columns=columns)]
+        metadata={'las':{key:value for key,value in log.items() if key!='curves'},'las_curve_names':headers}
+        well=next((item['value'] for item in log['well'] if item['mnemonic'].upper()=='WELL'),None)
+        if well:metadata['well_name']=well
+        source_format='las'
     elif suffix in ('.doc', '.wps', '.rtf'):
         blocks = _docx(convert_office(data, suffix, 'docx'), kind, conversion='docx')
         source_format = suffix.lstrip('.')

@@ -1,0 +1,552 @@
+{
+  "collected_at": "2026-11-25T18:48:04.559820+08:00",
+  "query_seconds": 0.0699301659988123,
+  "type": "read-only actual MySQL ry",
+  "sources": [
+    {
+      "source_id": 15,
+      "file_id": 15,
+      "name": "Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN",
+      "format": "text",
+      "sha256": "2dd567d69a95958f6dc5a4bec01fd5c1beb291d413b9deef52bd99f9a820972b",
+      "parse_status": "PARSED",
+      "review_status": "CONFIRMED",
+      "extractions": [
+        {
+          "extraction_id": 7,
+          "status": "IMPORTED",
+          "version": 7,
+          "rows": 121
+        }
+      ]
+    },
+    {
+      "source_id": 17,
+      "file_id": 17,
+      "name": "双51-48YH5井井斜数据表.xls",
+      "format": "xls",
+      "sha256": "6754d3f6386d6b2d21306445c857e7074a5ad604fde8747ca0f1ea8838c42cb6",
+      "parse_status": "PARSED",
+      "review_status": "CONFIRMED",
+      "extractions": [
+        {
+          "extraction_id": 8,
+          "status": "IMPORTED",
+          "version": 8,
+          "rows": 363
+        }
+      ]
+    },
+    {
+      "source_id": 33,
+      "file_id": 33,
+      "name": "Standard Survey Report_Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN.pdf",
+      "format": "pdf",
+      "sha256": "38a8eaffa57648ddd18d2e3acaeb278e09c300d5a980183963d7f8310e38f880",
+      "parse_status": "PARSED",
+      "review_status": "CONFIRMED",
+      "extractions": [
+        {
+          "extraction_id": 2026,
+          "status": "PENDING",
+          "version": null,
+          "rows": 8
+        }
+      ]
+    },
+    {
+      "source_id": 52,
+      "file_id": 52,
+      "name": "Standard Survey Report_Volve F_F-1_F-1 A_F-1 A_ACTUAL.pdf",
+      "format": "pdf",
+      "sha256": "aa191e8ce0fb3870f85d018a902779a498941260b029bc466012da05c33bc0f0",
+      "parse_status": "PARSED",
+      "review_status": "CONFIRMED",
+      "extractions": [
+        {
+          "extraction_id": 2043,
+          "status": "PENDING",
+          "version": null,
+          "rows": 103
+        }
+      ]
+    },
+    {
+      "source_id": 83,
+      "file_id": 83,
+      "name": "Volve F_F-1_F-1 C_F-1 C_ACTUAL",
+      "format": "text",
+      "sha256": "b1ae2705afb06374c9312842f58a67817e6189c3f64bea6e3c51a434720518af",
+      "parse_status": "PARSED",
+      "review_status": "CONFIRMED",
+      "extractions": [
+        {
+          "extraction_id": 45,
+          "status": "IMPORTED",
+          "version": 45,
+          "rows": 112
+        }
+      ]
+    },
+    {
+      "source_id": 86,
+      "file_id": 86,
+      "name": "双51-48YH5井钻井工程设计.docx",
+      "format": "docx",
+      "sha256": "a325f70ac66b0a946bbab9fb5ddbaaf295bc396e1a685049afe6b5b8b03cfc12",
+      "parse_status": "PARSED",
+      "review_status": "CONFIRMED",
+      "extractions": [
+        {
+          "extraction_id": 47,
+          "status": "IMPORTED",
+          "version": 47,
+          "rows": 11
+        },
+        {
+          "extraction_id": 48,
+          "status": "IMPORTED",
+          "version": 48,
+          "rows": 122
+        }
+      ]
+    },
+    {
+      "source_id": 165,
+      "file_id": 164,
+      "name": "15_9-19_A_Standard Survey - Geographic.pdf",
+      "format": "pdf",
+      "sha256": "483e80f1802783f4efee694a0b392fc2e85ee45d9f5b83a90da71f9ddd7dc389",
+      "parse_status": "PARSED",
+      "review_status": "CONFIRMED",
+      "extractions": []
+    },
+    {
+      "source_id": 172,
+      "file_id": 171,
+      "name": "Volve F_F-1_F-1 A_F-1 A_ACTUAL",
+      "format": "text",
+      "sha256": "7152f2dceb59c72a2d9ed05b71d8708ffde0de36145da75ec0af1f049528772f",
+      "parse_status": "PARSED",
+      "review_status": "CONFIRMED",
+      "extractions": [
+        {
+          "extraction_id": 102,
+          "status": "IMPORTED",
+          "version": 100,
+          "rows": 103
+        }
+      ]
+    },
+    {
+      "source_id": 246,
+      "file_id": 245,
+      "name": "15_9-19 A_Standard_Survey_NPD.txt",
+      "format": "txt",
+      "sha256": "d6f4f91a46ebbf1c5029446623c2ca95317b2c246e13d80a82737311de14ef8a",
+      "parse_status": "PARSED",
+      "review_status": "CONFIRMED",
+      "extractions": [
+        {
+          "extraction_id": 145,
+          "status": "IMPORTED",
+          "version": 143,
+          "rows": 313
+        }
+      ]
+    },
+    {
+      "source_id": 271,
+      "file_id": 270,
+      "name": "Volve F_F-1_F-1 B_F-1 B_ACTUAL",
+      "format": "text",
+      "sha256": "43d4739828f60a1e5e2fdbcb36601f082d3f375e4d087cfb8d093ee18765a3ed",
+      "parse_status": "PARSED",
+      "review_status": "CONFIRMED",
+      "extractions": [
+        {
+          "extraction_id": 162,
+          "status": "IMPORTED",
+          "version": 158,
+          "rows": 97
+        }
+      ]
+    },
+    {
+      "source_id": 468,
+      "file_id": 468,
+      "name": "19a_actual_txt.txt",
+      "format": "txt",
+      "sha256": "d6f4f91a46ebbf1c5029446623c2ca95317b2c246e13d80a82737311de14ef8a",
+      "parse_status": "PARSED",
+      "review_status": "PENDING",
+      "extractions": [
+        {
+          "extraction_id": 2757,
+          "status": "PENDING",
+          "version": null,
+          "rows": 313
+        }
+      ]
+    },
+    {
+      "source_id": 469,
+      "file_id": 469,
+      "name": "f1a_actual_pdf.pdf",
+      "format": "pdf",
+      "sha256": "aa191e8ce0fb3870f85d018a902779a498941260b029bc466012da05c33bc0f0",
+      "parse_status": "PARSED",
+      "review_status": "CONFIRMED",
+      "extractions": [
+        {
+          "extraction_id": 2759,
+          "status": "PENDING",
+          "version": null,
+          "rows": 103
+        }
+      ]
+    },
+    {
+      "source_id": 470,
+      "file_id": 470,
+      "name": "f1a_actual_nosuffix",
+      "format": "text",
+      "sha256": "7152f2dceb59c72a2d9ed05b71d8708ffde0de36145da75ec0af1f049528772f",
+      "parse_status": "PARSED",
+      "review_status": "CONFIRMED",
+      "extractions": [
+        {
+          "extraction_id": 2758,
+          "status": "PENDING",
+          "version": null,
+          "rows": 103
+        }
+      ]
+    },
+    {
+      "source_id": 471,
+      "file_id": 471,
+      "name": "f1a_completion_pdf.pdf",
+      "format": "pdf",
+      "sha256": "30779865b5b25ab550951d4fedd3a2e4b43634dbcb845f3936aba8699e3abd95",
+      "parse_status": "PARSED",
+      "review_status": "CONFIRMED",
+      "extractions": []
+    },
+    {
+      "source_id": 472,
+      "file_id": 472,
+      "name": "f1a_engineering_doc.doc",
+      "format": "doc",
+      "sha256": "611ee7b4d2b6cae86eab9e0dd50b5b8baeb25549c1804e9d4c8d0d0546c62d06",
+      "parse_status": "REVIEW_REQUIRED",
+      "review_status": "CONFIRMED",
+      "extractions": []
+    },
+    {
+      "source_id": 473,
+      "file_id": 473,
+      "name": "f1a-csv.csv",
+      "format": "csv",
+      "sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+      "parse_status": "PARSED",
+      "review_status": "PENDING",
+      "extractions": [
+        {
+          "extraction_id": 2760,
+          "status": "PENDING",
+          "version": null,
+          "rows": 103
+        }
+      ]
+    },
+    {
+      "source_id": 474,
+      "file_id": 474,
+      "name": "f1a-xlsx.xlsx",
+      "format": "xlsx",
+      "sha256": "937bf101dcd395d4a58a1a95ddf1de4f682f63a99f37b91243b79c0b460039db",
+      "parse_status": "PARSED",
+      "review_status": "PENDING",
+      "extractions": [
+        {
+          "extraction_id": 2761,
+          "status": "PENDING",
+          "version": null,
+          "rows": 103
+        }
+      ]
+    },
+    {
+      "source_id": 475,
+      "file_id": 475,
+      "name": "f1a-las.las",
+      "format": "las",
+      "sha256": "0d3c888b1e70d1dc8c35113174cd972b41dbd065384a3de3b7b3222a907281bd",
+      "parse_status": "PARSED",
+      "review_status": "PENDING",
+      "extractions": [
+        {
+          "extraction_id": 2762,
+          "status": "PENDING",
+          "version": null,
+          "rows": 103
+        }
+      ]
+    },
+    {
+      "source_id": 476,
+      "file_id": 476,
+      "name": "f1a-wits0.wits",
+      "format": "wits",
+      "sha256": "065292630b491442f5aa7f2ba3fcf6635f638b7b138df4aab15a3540239e53f1",
+      "parse_status": "PARSED",
+      "review_status": "PENDING",
+      "extractions": [
+        {
+          "extraction_id": 2763,
+          "status": "PENDING",
+          "version": null,
+          "rows": 103
+        }
+      ]
+    },
+    {
+      "source_id": 477,
+      "file_id": 477,
+      "name": "f1a-sqlite.sqlite",
+      "format": "sqlite",
+      "sha256": "7668629d438ec9d45e64702c111e9172d14fcc8113cc095ad845194de3b6852f",
+      "parse_status": "PARSED",
+      "review_status": "PENDING",
+      "extractions": [
+        {
+          "extraction_id": 2764,
+          "status": "PENDING",
+          "version": null,
+          "rows": 103
+        }
+      ]
+    },
+    {
+      "source_id": 478,
+      "file_id": 478,
+      "name": "f1a-wits1.lis",
+      "format": "lis",
+      "sha256": "4a87811e06bb127257ac089c3e7407e7b3bb594977666d14d4bcd8460534603d",
+      "parse_status": "PARSED",
+      "review_status": "PENDING",
+      "extractions": [
+        {
+          "extraction_id": 2765,
+          "status": "PENDING",
+          "version": null,
+          "rows": 103
+        }
+      ]
+    },
+    {
+      "source_id": 479,
+      "file_id": 479,
+      "name": "f1a-wbp.wbp",
+      "format": "wbp",
+      "sha256": "2ed9fb6abb14f13468a1f344d17c481efa8f265471c8945a5ad915c34897a164",
+      "parse_status": "PARSED",
+      "review_status": "PENDING",
+      "extractions": [
+        {
+          "extraction_id": 2766,
+          "status": "PENDING",
+          "version": null,
+          "rows": 103
+        }
+      ]
+    },
+    {
+      "source_id": 480,
+      "file_id": 480,
+      "name": "f1a-witsml20.xml",
+      "format": "xml",
+      "sha256": "67543ebc3c17c2e0efeed916a28ac0658478085e24bba376d34548d0f6d107c0",
+      "parse_status": "PARSED",
+      "review_status": "PENDING",
+      "extractions": [
+        {
+          "extraction_id": 2767,
+          "status": "PENDING",
+          "version": null,
+          "rows": 103
+        }
+      ]
+    },
+    {
+      "source_id": 481,
+      "file_id": 481,
+      "name": "f1a-witsml141.xml",
+      "format": "xml",
+      "sha256": "b8f07577f9ec124fffbdc06435004baa1024521796a06f699e2fc50bb0ea956e",
+      "parse_status": "PARSED",
+      "review_status": "PENDING",
+      "extractions": [
+        {
+          "extraction_id": 2768,
+          "status": "PENDING",
+          "version": null,
+          "rows": 103
+        }
+      ]
+    },
+    {
+      "source_id": 482,
+      "file_id": 482,
+      "name": "f1c_engineering_xlsx.xlsx",
+      "format": "xlsx",
+      "sha256": "8c0f939a43ac4e828ad2c3de124e90bc181cfa3f311999940c39ef2b812e436a",
+      "parse_status": "PARSED",
+      "review_status": "PENDING",
+      "extractions": []
+    }
+  ],
+  "versions": [
+    {
+      "id": 116,
+      "well": "F-1",
+      "bore": "F-1",
+      "kind": "ACTUAL",
+      "number": 1,
+      "points": 100,
+      "current": 116,
+      "source_sha256": "62ee61e501f4838e5eae6e4e012b75a8e8f74763594f5237ce3a65c8433c6d78"
+    },
+    {
+      "id": 80,
+      "well": "F-1",
+      "bore": "F-1",
+      "kind": "DESIGN",
+      "number": 1,
+      "points": 136,
+      "current": 80,
+      "source_sha256": "32c5ade2c1309663a2895238b3b11313cb9e8e14866b289a688109e9fabf4156"
+    },
+    {
+      "id": 100,
+      "well": "F-1",
+      "bore": "F-1 A",
+      "kind": "ACTUAL",
+      "number": 1,
+      "points": 103,
+      "current": 100,
+      "source_sha256": "7152f2dceb59c72a2d9ed05b71d8708ffde0de36145da75ec0af1f049528772f"
+    },
+    {
+      "id": 7,
+      "well": "F-1",
+      "bore": "F-1 A",
+      "kind": "DESIGN",
+      "number": 1,
+      "points": 121,
+      "current": 7,
+      "source_sha256": "2dd567d69a95958f6dc5a4bec01fd5c1beb291d413b9deef52bd99f9a820972b"
+    },
+    {
+      "id": 158,
+      "well": "F-1",
+      "bore": "F-1 B",
+      "kind": "ACTUAL",
+      "number": 1,
+      "points": 97,
+      "current": 158,
+      "source_sha256": "43d4739828f60a1e5e2fdbcb36601f082d3f375e4d087cfb8d093ee18765a3ed"
+    },
+    {
+      "id": 171,
+      "well": "F-1",
+      "bore": "F-1 B",
+      "kind": "DESIGN",
+      "number": 1,
+      "points": 129,
+      "current": 171,
+      "source_sha256": "c1f2561ab4dd708da21cda5fc36563a166b211e06d8c4a2856d4782a63fe8984"
+    },
+    {
+      "id": 45,
+      "well": "F-1",
+      "bore": "F-1 C",
+      "kind": "ACTUAL",
+      "number": 1,
+      "points": 112,
+      "current": 45,
+      "source_sha256": "b1ae2705afb06374c9312842f58a67817e6189c3f64bea6e3c51a434720518af"
+    },
+    {
+      "id": 85,
+      "well": "F-1",
+      "bore": "F-1 C",
+      "kind": "DESIGN",
+      "number": 1,
+      "points": 143,
+      "current": 85,
+      "source_sha256": "f8777caa98837fdcf5fcdf29fc9b00367553dc2540f90bb26059980d7594760a"
+    },
+    {
+      "id": 143,
+      "well": "15/9-19",
+      "bore": "15/9-19 A",
+      "kind": "ACTUAL",
+      "number": 1,
+      "points": 313,
+      "current": 143,
+      "source_sha256": "d6f4f91a46ebbf1c5029446623c2ca95317b2c246e13d80a82737311de14ef8a"
+    },
+    {
+      "id": 79,
+      "well": "15/9-19",
+      "bore": "15/9-19 BT2",
+      "kind": "ACTUAL",
+      "number": 1,
+      "points": 284,
+      "current": 79,
+      "source_sha256": "5b04780131c7644bb9639bc401c52f7b7f6208ae3a833445747aaf599a5166fe"
+    },
+    {
+      "id": 46,
+      "well": "15/9-19",
+      "bore": "15/9-19 SR",
+      "kind": "ACTUAL",
+      "number": 1,
+      "points": 378,
+      "current": 46,
+      "source_sha256": "0cd7a85ef23e2f361b1771a0979d07818daed7f95ba79633ad79f3319f6504f3"
+    },
+    {
+      "id": 8,
+      "well": "双51-48YH5",
+      "bore": "双51-48YH5",
+      "kind": "ACTUAL",
+      "number": 1,
+      "points": 363,
+      "current": 8,
+      "source_sha256": "6754d3f6386d6b2d21306445c857e7074a5ad604fde8747ca0f1ea8838c42cb6"
+    },
+    {
+      "id": 47,
+      "well": "双51-48YH5",
+      "bore": "双51-48YH5",
+      "kind": "DESIGN",
+      "number": 1,
+      "points": 11,
+      "current": 48,
+      "source_sha256": "a325f70ac66b0a946bbab9fb5ddbaaf295bc396e1a685049afe6b5b8b03cfc12"
+    },
+    {
+      "id": 48,
+      "well": "双51-48YH5",
+      "bore": "双51-48YH5",
+      "kind": "DESIGN",
+      "number": 2,
+      "points": 122,
+      "current": 48,
+      "source_sha256": "a325f70ac66b0a946bbab9fb5ddbaaf295bc396e1a685049afe6b5b8b03cfc12"
+    }
+  ]
+}

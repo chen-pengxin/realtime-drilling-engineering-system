@@ -45,6 +45,7 @@ export const errorParameterMetadata = Object.freeze({
   radius_low_m: ['浅部井段不确定半径', 'm'], radius_mid_m: ['基准不确定半径', 'm'],
   slope_after_m2_m: ['半径随井深增长率', 'm/m'],
   tool_error_parameters: ['工具误差项幅值', ''],error_model: ['测量工具误差配置', ''], radius_m: ['井眼物理半径', 'm'],
+  tool_model_parameters: ['工具标定参数', ''],gxy_running_speed: ['横向陀螺运行速度','m/h'],gz_running_speed: ['轴向陀螺运行速度','m/h'],xy_static_gyro_end_inc: ['静态陀螺截止井斜','°'],noise_reduction_factor: ['噪声衰减系数','无量纲'],
   latitude: ['纬度', '°'], longitude: ['经度', '°'], altitude: ['海拔高程', 'm'],
   b_total: ['总磁场强度', 'nT'], dip: ['磁倾角', '°'], declination: ['磁偏角', '°'],
   convergence: ['子午线收敛角', '°'], azi_reference: ['方位基准', ''], dp_basis: ['深度误差传播方法', ''],
@@ -129,6 +130,7 @@ export function errorParameterRows(configuration = {}) {
   if (kind === 'iscwsa') {
     if (settings.error_model !== undefined) append('error_model', settings.error_model, '测量工具误差配置')
     if(settings.tool_error_parameters)append('tool_error_parameters',settings.tool_error_parameters,'工具误差项幅值')
+    if(settings.tool_model_parameters)append('tool_model_parameters',settings.tool_model_parameters,'工具标定参数')
     for (const [key, value] of Object.entries(settings.header || {})) {
       if (!['vertical_section_azimuth', 'xcl_representation'].includes(key)) append(key, value, '测量环境参数')
     }
@@ -151,7 +153,7 @@ export function separationFactorDetails(model = {}) {
   }
   return {
     major_axis_sum: { formula: 'SF = D / [K × (r₁ + r₂)]', definition: common + 'rᵢ = √λmax(Cᵢ)，即位置协方差矩阵 Cᵢ（m²）最大特征值的平方根，对应误差椭球的最大半轴。' },
-    directional_sum: { formula: 'SF = D / [K × (√(uᵀC₁u) + √(uᵀC₂u))]', definition: 'K 为不确定性放大系数（无量纲）；D 为两井中心距（m）；u 为中心连线单位向量；C₁、C₂ 为位置协方差矩阵（m²），分别沿 u 方向投影后开平方求和。' },
-    project_rss: { formula: 'SF = max(D − b, 0) / [K × √(uᵀ(C₁ + C₂)u + σpa²)]', definition: 'K 为不确定性放大系数（无量纲）；D 为两井中心距（m）；b 为两井物理半径与附加裕量之和（m）；σpa 为附加位置标准差（m）；u 为中心连线单位向量；C₁、C₂ 为位置协方差矩阵（m²），按两井误差相互独立计算。' }
+    directional_sum: { formula: 'SF = D / [K × (r₁ + r₂)]；rᵢ = √(uᵀCᵢu)', definition: 'K 为不确定性放大系数（无量纲）；D 为两井中心距（m）；u 为中心连线单位向量；r₁、r₂（m）分别为两井位置协方差 C₁、C₂（m²）沿连线方向投影后的标准差，不能用椭球最大半轴替代。' },
+    project_rss: { formula: 'SF = max(D − b, 0) / [K × √(r₁² + r₂² + σpa²)]；rᵢ = √(uᵀCᵢu)', definition: 'K 为不确定性放大系数（无量纲）；D 为中心距（m）；r₁、r₂ 为两井位置误差沿中心连线方向的投影标准差（m）；b 为两井物理半径与附加裕量之和（m）；σpa 为附加位置标准差（m）；本公式假定两井误差相互独立。' }
   }[model.sfMethod] || { formula: '—', definition: '当前配置未提供分离系数公式。' }
 }

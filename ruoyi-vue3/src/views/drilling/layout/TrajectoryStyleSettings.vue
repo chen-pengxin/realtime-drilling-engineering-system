@@ -31,7 +31,7 @@ const role = ref('REFERENCE'), type = ref('ACTUAL'), scope = ref('all'), wellbor
 const draft = reactive({})
 const gridStyle=computed(()=>props.engineering?resolveGridStyle(null,props.modelValue):appearance.gridStyle)
 function setGrid(value){const next={...gridStyle.value,...value};if(props.engineering)emit('update:modelValue',{...props.modelValue,grid:next});else appearance.applyGrid(next)}
-const colors = ['#2563eb','#7c3aed','#16a34a','#000000','#9ca3af','#b9a8d0','#0891b2','#475569']
+const colors = ['#0057B8','#7E22CE','#16A34A','#111827','#6B7280','#b9a8d0','#0891b2','#475569']
 const rows = computed(() => [...new Map(props.trajectories.filter(t => (props.engineering || trajectoryCategory(t).role === role.value) && Number(t.wellbore_id)>0).map(t => [Number(t.wellbore_id),t])).values()])
 const opacity = computed({get:()=>Math.round(draft.opacity*100),set:value=>{draft.opacity=value/100}})
 const dashArray = computed(() => ({solid:'',dash:'8 5',dot:'2 4',dashdot:'8 4 2 4'}[draft.dash]))

@@ -1,22 +1,99 @@
 <template>
- <div><el-descriptions :column="2" border><el-descriptions-item label="状态">{{({COMPLETED:'评价完成',INCOMPLETE:'评价未完成'}[network?.status]||'未执行')}}</el-descriptions-item><el-descriptions-item label="评价方法">井间距法 + 分离系数法</el-descriptions-item><el-descriptions-item label="最小中心距">{{fmt(network?.min_distance??network?.minimum_distance)}} m</el-descriptions-item><el-descriptions-item label="最小 SF">{{fmt(network?.minimum_sf)}}</el-descriptions-item></el-descriptions>
- <el-collapse :model-value="['pairs','risks','failures','alarms']"><el-collapse-item title="井对关系" name="pairs"><el-table :data="pairs" border @current-change="selected=$event"><el-table-column label="邻井 / 井眼" min-width="120"><template #default="s">{{name(s.row)}}</template></el-table-column><el-table-column v-if="!network?.demo_case" prop="neighbor_survey_version_id" label="版本 ID" width="90"/><el-table-column label="中心距（m）" width="110"><template #default="s">{{fmt(s.row.min_distance)}}</template></el-table-column><el-table-column label="SF" width="85"><template #default="s">{{fmt(s.row.sf)}}</template></el-table-column><el-table-column label="风险" width="85"><template #default="s"><el-tag size="small" effect="plain" :style="riskStyle(s.row.risk_level)">{{riskName(s.row.risk_level)}}</el-tag></template></el-table-column></el-table><pagination v-if="rows.length>10" v-model:page="page" v-model:limit="limit" :total="rows.length"/></el-collapse-item>
- <el-collapse-item v-if="rows.some(p=>p.profile?.length)" title="中心距与分离系数曲线" name="curves"><el-select v-model="selectedId" placeholder="选择井对"><el-option v-for="p in rows" :key="p.neighbor_survey_version_id" :label="name(p)" :value="p.neighbor_survey_version_id"/></el-select><div ref="chart" class="curve-chart"/></el-collapse-item>
- <el-collapse-item title="风险井段" name="risks"><el-table :data="network?.risk_segments||[]" border max-height="250"><el-table-column prop="neighbor_well_id" label="邻井 ID"/><el-table-column prop="start_md" label="起点 MD（m）"/><el-table-column prop="end_md" label="终点 MD（m）"/><el-table-column label="等级"><template #default="s"><el-tag size="small" effect="plain" :style="riskStyle(s.row.risk_level)">{{riskName(s.row.risk_level)}}</el-tag></template></el-table-column><el-table-column prop="min_sf" label="最小 SF"/></el-table></el-collapse-item>
- <el-collapse-item v-if="network?.screened_pairs?.length" title="粗筛排除依据" name="screened"><el-table :data="network.screened_pairs" border><el-table-column label="邻井"><template #default="s">{{name(s.row)}}</template></el-table-column><el-table-column prop="lower_bound_distance" label="中心距保守下界（m）"/><el-table-column prop="risk_limit_distance" label="风险距离保守上界（m）"/></el-table></el-collapse-item>
- <el-collapse-item v-if="network?.failed_pairs?.length" title="未完成评价" name="failures"><el-table :data="network.failed_pairs"><el-table-column label="邻井"><template #default="s">{{name(s.row)}}</template></el-table-column><el-table-column prop="reason" label="原因"/></el-table></el-collapse-item>
- <el-collapse-item v-if="alarms.length" title="风险报警" name="alarms"><el-table :data="alarms"><el-table-column prop="message" label="报警"/><el-table-column prop="status" label="状态" width="130"/><el-table-column label="处理" width="120"><template #default="s"><el-button v-if="s.row.status==='OPEN'" link @click="$emit('acknowledge',s.row)">确认</el-button><el-button link @click="$emit('resolve',s.row)">解除</el-button></template></el-table-column></el-table></el-collapse-item></el-collapse></div>
+ <div class="collision-results">
+  <el-descriptions :column="2" border>
+   <el-descriptions-item label="状态">{{({COMPLETED:'评价完成',INCOMPLETE:'评价未完成'}[network?.status]||'未执行')}}</el-descriptions-item>
+   <el-descriptions-item label="评价方法">井间距法 + 分离系数法</el-descriptions-item>
+   <el-descriptions-item label="最小中心距">{{fmt(network?.min_distance??network?.minimum_distance)}} m</el-descriptions-item>
+   <el-descriptions-item label="最小 SF">{{fmt(network?.minimum_sf)}}</el-descriptions-item>
+  </el-descriptions>
+  <el-collapse :model-value="['scan','sf','projection']" @change="refreshCharts">
+   <el-collapse-item title="井轨道防碰扫描数据" name="scan">
+    <el-table :data="scanRows" border stripe max-height="360" style="min-width:1420px" empty-text="暂无防碰扫描数据">
+     <el-table-column label="序号" width="72" align="center"><template #default="s">{{(scanPage-1)*scanLimit+s.$index+1}}</template></el-table-column>
+     <el-table-column prop="neighbor_name" label="井号 / 井眼" min-width="180"/>
+     <el-table-column prop="md" label="本井井深（m）" width="125"><template #default="s">{{fmt(s.row.md,2)}}</template></el-table-column>
+     <el-table-column prop="neighbor_md" label="邻井钻井井深（m）" width="145"><template #default="s">{{fmt(s.row.neighbor_md,2)}}</template></el-table-column>
+     <el-table-column prop="center_distance" label="两井间中心距离（m）" width="165"><template #default="s">{{fmt(s.row.center_distance,2)}}</template></el-table-column>
+     <el-table-column prop="horizontal_distance" label="水平投影距（m）" width="145"><template #default="s">{{fmt(s.row.horizontal_distance,2)}}</template></el-table-column>
+     <el-table-column prop="normal_distance" label="法面投影距（m）" width="145"><template #default="s">{{fmt(s.row.normal_distance,2)}}</template></el-table-column>
+     <el-table-column prop="error_envelope_radius" label="误差包络（m）" width="130"><template #default="s">{{fmt(s.row.error_envelope_radius,2)}}</template></el-table-column>
+     <el-table-column prop="net_distance" label="净距（m）" width="110"><template #default="s">{{fmt(s.row.net_distance,2)}}</template></el-table-column>
+     <el-table-column prop="sf" label="分离系数" width="110"><template #default="s">{{fmt(s.row.sf)}}</template></el-table-column>
+     <el-table-column prop="risk_level" label="风险等级" width="100"><template #default="s"><el-tag size="small" :style="riskStyle(s.row.risk_level)">{{riskName(s.row.risk_level)}}</el-tag></template></el-table-column>
+    </el-table>
+    <pagination v-if="scanTotal" v-model:page="scanPage" v-model:limit="scanLimit" :total="scanTotal" :page-sizes="[20,50,100]" />
+   </el-collapse-item>
+   <el-collapse-item title="邻井防碰安全系数示意图" name="sf">
+    <div class="chart-toolbar"><el-select v-model="selectedId" placeholder="选择邻井 / 井眼" style="min-width:240px"><el-option v-for="p in rows" :key="pairKey(p)" :label="name(p)" :value="pairKey(p)"/></el-select><span v-if="selectedPair">最小 SF {{fmt(selectedPair.sf)}}，中心距 {{fmt(selectedPair.min_distance)}} m</span></div>
+    <div v-if="selectedPair?.profile?.length" ref="sfChart" class="curve-chart" aria-label="邻井防碰安全系数示意图"/>
+    <el-empty v-else description="执行防碰扫描后显示安全系数曲线" :image-size="48" />
+    <el-alert v-if="chartError" :title="chartError" type="error" :closable="false" />
+   </el-collapse-item>
+   <el-collapse-item title="邻井防碰水平投影图" name="projection">
+    <div v-if="selectedPair" ref="projectionChart" class="projection-chart" aria-label="邻井防碰水平投影图"/>
+    <el-empty v-else description="执行防碰扫描并选择邻井后显示水平投影" :image-size="48" />
+   </el-collapse-item>
+  </el-collapse>
+ </div>
 </template>
 <script setup>
-import {ref,computed,watch,nextTick,onBeforeUnmount} from 'vue'
+import {ref,computed,watch,nextTick,onMounted,onBeforeUnmount} from 'vue'
 import {loadPlotly,chartPalette,plotConfig} from '@/utils/plotlyRuntime'
-import {riskColors,riskLabels} from '@/utils/trajectoryColors'
-const props=defineProps({network:Object,neighbors:{type:Array,default:()=>[]},alarms:{type:Array,default:()=>[]}})
-defineEmits(['acknowledge','resolve']);const page=ref(1),limit=ref(10),selected=ref(),selectedId=ref(),chart=ref();let P,observer,disposed=false
-const rows=computed(()=>props.network?.results||props.network?.pairs||[]),pairs=computed(()=>rows.value.slice((page.value-1)*limit.value,page.value*limit.value)),fmt=v=>v==null?'—':Number(v).toFixed(3),riskName=v=>riskLabels[v]||({GREEN:'安全'}[v]||v||'—'),riskStyle=v=>({color:riskColors[v]||riskColors.BLUE,borderColor:riskColors[v]||riskColors.BLUE}),name=p=>{if(p.scope==='REFERENCE')return '正钻井眼';const n=props.neighbors.find(n=>n.survey_version_id===p.neighbor_survey_version_id);return n?`${n.well_code} / ${n.wellbore_name}`:`邻井 ${p.neighbor_well_id}`}
-watch(()=>props.network,()=>{selectedId.value=rows.value[0]?.neighbor_survey_version_id;page.value=1},{immediate:true})
-watch(selected,v=>{if(v)selectedId.value=v.neighbor_survey_version_id})
-watch(selectedId,async()=>{await nextTick();const pair=rows.value.find(p=>p.neighbor_survey_version_id===selectedId.value);if(!chart.value||!pair)return;P=await loadPlotly();if(disposed)return;const r=pair.profile||[],c=chartPalette();await P.react(chart.value,[{x:r.map(x=>x.md),y:r.map(x=>x.sf),name:'分离系数 SF',type:'scatter',mode:'lines',line:{color:'#075985'}},{x:r.map(x=>x.md),y:r.map(x=>x.center_distance),name:'中心距（m）',yaxis:'y2',type:'scatter',mode:'lines',line:{color:'#9a3412'}}],{paper_bgcolor:c.background,plot_bgcolor:c.background,font:{color:c.text,size:11},xaxis:{title:{text:'正钻井 MD（m）'}},yaxis:{title:{text:'SF'}},yaxis2:{title:{text:'中心距（m）'},overlaying:'y',side:'right'},legend:{orientation:'h'},margin:{l:55,r:60,t:30,b:50}},plotConfig);if(!observer){observer=new ResizeObserver(()=>P?.Plots.resize(chart.value));observer.observe(chart.value)}})
-onBeforeUnmount(()=>{disposed=true;observer?.disconnect();if(P&&chart.value)P.purge(chart.value)})
+import {riskColors,riskLabels,trajectoryColors} from '@/utils/trajectoryColors'
+import useTrajectoryAppearance from '@/store/modules/trajectoryAppearance'
+const props=defineProps({network:Object,neighbors:{type:Array,default:()=>[]},trajectories:{type:Array,default:()=>[]},hidden:{type:Array,default:()=>[]},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},thresholds:{type:Object,default:()=>({})},alarms:{type:Array,default:()=>[]}})
+const scanPage=ref(1),scanLimit=ref(20),selectedId=ref(),sfChart=ref(),projectionChart=ref(),chartError=ref('');let P,disposed=false,resizeObserver
+const appearance=useTrajectoryAppearance()
+const rows=computed(()=>props.network?.results||props.network?.pairs||[])
+const pairKey=p=>String(p.neighbor_survey_version_id??p.neighbor_well_id??p.wellbore_id??'pair')
+const selectedPair=computed(()=>rows.value.find(p=>pairKey(p)===String(selectedId.value))||rows.value[0])
+const fmt=(v,precision=3)=>v==null||!Number.isFinite(Number(v))?'—':Number(v).toFixed(precision)
+const riskName=v=>riskLabels[v]||({GREEN:'安全'}[v]||v||'—')
+const riskStyle=v=>({color:riskColors[v]||riskColors.BLUE,borderColor:riskColors[v]||riskColors.BLUE})
+const name=p=>{if(p.scope==='REFERENCE')return '正钻井眼';const n=props.neighbors.find(n=>String(n.survey_version_id)===String(p.neighbor_survey_version_id)||String(n.well_id)===String(p.neighbor_well_id)||String(n.wellbore_id)===String(p.neighbor_well_id));return n?`${n.well_code||n.well_name||'邻井'} / ${n.wellbore_name||n.wellbore_code||''}`:`邻井 ${p.neighbor_well_id||''}`}
+const scanTotal=computed(()=>rows.value.reduce((total,pair)=>total+(pair.profile?.length||0),0))
+// Slice profiles before creating table rows: a full-field scan can contain
+// hundreds of thousands of points, but only one page belongs in the DOM.
+const scanRows=computed(()=>{
+ const start=(scanPage.value-1)*scanLimit.value,end=start+scanLimit.value,result=[];let offset=0
+ for(const pair of rows.value){const profile=pair.profile||[],next=offset+profile.length;if(next>start&&offset<end)for(const row of profile.slice(Math.max(0,start-offset),Math.min(profile.length,end-offset)))result.push({...row,neighbor_name:name(pair)});offset=next;if(offset>=end)break}
+ return result
+})
+function point(p){return Array.isArray(p)?{north:p[0],east:p[1],tvd:p[2]}:p||{}}
+function matchingTrajectories(pair){
+ const visible=props.trajectories.filter((t,i)=>!props.hidden.includes(String(t.id??i))&&(t.points||[]).length)
+ const selectedNeighbor=props.neighbors.find(n=>String(n.survey_version_id)===String(pair?.neighbor_survey_version_id)||String(n.well_id)===String(pair?.neighbor_well_id)||String(n.wellbore_id)===String(pair?.wellbore_id))
+ const neighbor=visible.find(t=>String(t.survey_version_id)===String(pair?.neighbor_survey_version_id))||visible.find(t=>selectedNeighbor&&String(t.wellbore_id)===String(selectedNeighbor.wellbore_id))
+ const planned=props.trajectories.some(t=>String(t.kind).toUpperCase()==='PLANNED')
+ const reference=planned?visible.find(t=>String(t.kind).toUpperCase()==='PLANNED'):visible.find(t=>String(t.kind).toUpperCase()==='ACTUAL'&&t.role!=='NEIGHBOR')
+ return {reference,neighbor}
+}
+async function renderCharts(){
+ const pair=selectedPair.value;if(!pair||!sfChart.value||!projectionChart.value)return
+ try{P=P||await loadPlotly();if(disposed)return;const palette=chartPalette(),profile=pair.profile||[]
+  const threshold=props.thresholds||{},shapes=[]
+  for(const [value,color,label] of [[threshold.redSf??threshold.red_sf,'#dc2626','危险界限'],[threshold.orangeSf??threshold.orange_sf,'#ea580c','警告界限'],[threshold.yellowSf??threshold.yellow_sf,'#ca8a04','关注界限']])if(Number.isFinite(Number(value)))shapes.push({type:'line',x0:0,x1:1,xref:'paper',y0:Number(value),y1:Number(value),line:{color,dash:'dash',width:1},label:{text:label,font:{size:10}}})
+  const {reference,neighbor}=matchingTrajectories(pair),planned=props.trajectories.some(t=>String(t.kind).toUpperCase()==='PLANNED')
+  const referenceLabel=reference?.label||(planned?'再规划段':'正钻井实钻轨迹')
+  const neighborLabel=name(pair)
+  const sfTraces=[{x:profile.map(r=>Number(r.md)),y:profile.map(r=>Number(r.sf??r.operating_sf)),name:`${neighborLabel} · 分离系数`,type:'scatter',mode:'lines',line:{color:trajectoryColors.ACTUAL,width:2.2},customdata:profile.map(r=>[r.neighbor_md,r.center_distance,r.risk_level]),hovertemplate:`${referenceLabel}<br>井深 MD %{x:.2f} m<br>分离系数 %{y:.3f}<br>邻井 MD %{customdata[0]:.2f} m<br>中心距 %{customdata[1]:.3f} m<extra></extra>`}]
+  await P.react(sfChart.value,sfTraces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:'井深 MD（m）'},showgrid:props.grid,gridcolor:palette.border},yaxis:{title:{text:'分离系数'},showgrid:props.grid,gridcolor:palette.border, rangemode:'tozero'},shapes,showlegend:props.legend,legend:{orientation:'h'},margin:{l:60,r:25,t:20,b:55}},plotConfig)
+  const traces=[],origin=point(reference?.points?.[0]||{})
+  for(const [trajectory,label,fallback] of [[reference,planned?'再规划段':'正钻井实钻轨迹',trajectoryColors.ACTUAL],[neighbor,'邻井实钻轨迹',trajectoryColors.NEIGHBOR]])if(trajectory){const pts=trajectory.points.map(point),style=appearance.styleFor(trajectory);traces.push({type:'scatter',mode:'lines',name:label,x:pts.map(p=>Number(p.east)-Number(origin.east||0)),y:pts.map(p=>Number(p.north)-Number(origin.north||0)),opacity:style.opacity,line:{color:style.color||fallback,width:style.width||2.2,dash:style.dash||'solid'},customdata:pts.map(p=>[p.md]),hovertemplate:`${label}<br>MD %{customdata[0]:.2f} m<br>东向偏移 %{x:.2f} m<br>北向偏移 %{y:.2f} m<extra></extra>`})}
+  const rp=point(pair.reference_point),np=point(pair.neighbor_point);if(!traces.length&&Number.isFinite(Number(rp.east))&&Number.isFinite(Number(np.east)))traces.push({type:'scatter',mode:'lines+markers',name:'最近中心距',x:[rp.east,np.east].map(value=>value-Number(origin.east||0)),y:[rp.north,np.north].map(value=>value-Number(origin.north||0)),line:{color:trajectoryColors.ACTUAL,width:2.2,dash:'dash'},marker:{color:trajectoryColors.ACTUAL,size:6}})
+  await P.react(projectionChart.value,traces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:'西（−）/东（+）（m）'},showgrid:props.grid,gridcolor:palette.border,zeroline:true},yaxis:{title:{text:'南（−）/北（+）（m）'},showgrid:props.grid,gridcolor:palette.border,zeroline:true,scaleanchor:'x',scaleratio:1},showlegend:props.legend,legend:{orientation:'h'},margin:{l:65,r:25,t:20,b:55}},plotConfig)
+  chartError.value=''
+  resizeObserver?.disconnect()
+  resizeObserver=new ResizeObserver(()=>{for(const element of [sfChart.value,projectionChart.value])if(!disposed&&element?.clientWidth&&element?._fullLayout)P.Plots.resize(element)})
+  resizeObserver.observe(sfChart.value);resizeObserver.observe(projectionChart.value)
+ }catch(e){if(!disposed)chartError.value='防碰图形加载失败：'+e.message}
+}
+async function refreshCharts(){await nextTick();if(!disposed)await renderCharts()}
+watch(()=>props.network,()=>{selectedId.value=rows.value[0]?pairKey(rows.value[0]):undefined;scanPage.value=1;refreshCharts()},{immediate:true})
+watch([selectedPair,()=>props.trajectories,()=>props.hidden,()=>props.grid,()=>props.legend,()=>props.thresholds,()=>appearance.preferences,()=>appearance.engineeringStyles],refreshCharts,{deep:true})
+onMounted(refreshCharts)
+onBeforeUnmount(()=>{disposed=true;resizeObserver?.disconnect();if(P){if(sfChart.value)P.purge(sfChart.value);if(projectionChart.value)P.purge(projectionChart.value)}})
 </script>
-<style scoped>.curve-chart{height:290px;min-width:0}.el-collapse{margin-top:12px}.el-select{max-width:100%}</style>
+<style scoped>
+.collision-results{min-width:0}.chart-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:var(--el-text-color-secondary)}.curve-chart,.projection-chart{height:320px;min-width:0}.el-collapse{margin-top:12px}.el-select{max-width:100%}
+</style>

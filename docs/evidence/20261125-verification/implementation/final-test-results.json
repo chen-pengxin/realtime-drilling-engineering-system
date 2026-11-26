@@ -1,0 +1,134 @@
+{
+  "java_suites": [
+    {
+      "name": "com.ruoyi.web.controller.drilling.TrajectoryReferenceFramesTest",
+      "tests": "8",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "0.165"
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.EngineeringLibraryEditingTest",
+      "tests": "4",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "0.005"
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.EngineeringLibraryFilesTest",
+      "tests": "6",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "0.047"
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.centers.ConnectorReferenceTest",
+      "tests": "5",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "0.009"
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.SourceSpreadsheetExporterTest",
+      "tests": "1",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "0.169"
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.EngineeringUsageGuardTest",
+      "tests": "3",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "0.219"
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.NeighborSelectionPolicyTest",
+      "tests": "9",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "0.012"
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.TrajectoryExchangeDownloadTest",
+      "tests": "3",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "0.021"
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.TrajectoryVisualizationSettingsTest",
+      "tests": "3",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "0.017"
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.CollisionResultStorageTest",
+      "tests": "2",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "0.373"
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.NeighborCoordinateIsolationTest",
+      "tests": "1",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "0.031"
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.GeomagneticVersionParametersTest",
+      "tests": "3",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "0.018"
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.EngineeringNodeHierarchyTest",
+      "tests": "6",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "0.038"
+    }
+  ],
+  "java_totals": {
+    "tests": 54,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "python_full_log": "........................................................................ [ 18%]\n......sss............................................................... [ 36%]\n........................................................................ [ 55%]\n........................................................................ [ 73%]\n........................................................................ [ 91%]\n................................                                         [100%]\n=============================== warnings summary ===============================\napp/main.py:33\n  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/main.py:33: DeprecationWarning: \n          on_event is deprecated, use lifespan event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    @app.on_event(\"startup\")\n\n.venv/lib/python3.15/site-packages/fastapi/applications.py:4723\n.venv/lib/python3.15/site-packages/fastapi/applications.py:4723\n  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/.venv/lib/python3.15/site-packages/fastapi/applications.py:4723: DeprecationWarning: \n          on_event is deprecated, use lifespan event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    return self.router.on_event(event_type)  # ty: ignore[deprecated]\n\napp/main.py:41\n  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/main.py:41: DeprecationWarning: \n          on_event is deprecated, use lifespan event handlers instead.\n  \n          Read more about it in the\n          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).\n          \n    @app.on_event(\"shutdown\")\n\n.venv/lib/python3.15/site-packages/fastapi/testclient.py:1\n  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/.venv/lib/python3.15/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\ntests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\ntests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\n  <frozen importlib._bootstrap>:549: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute\n\ntests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\ntests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\n  <frozen importlib._bootstrap>:549: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute\n\ntests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\n  <frozen importlib._bootstrap>:549: DeprecationWarning: builtin type swigvarlink has no __module__ attribute\n\ntests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\n  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/.venv/lib/python3.15/site-packages/pymupdf/__init__.py:470: DeprecationWarning: 'typing.ByteString' and 'collections.abc.ByteString' are deprecated and slated for removal in Python 3.17\n    ByteString = typing.ByteString\n\ntests/test_publication_support.py::test_real_engineering_xlsx_metafile_is_present_in_original_workbook_preview\n  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/.venv/lib/python3.15/site-packages/openpyxl/reader/drawings.py:67: UserWarning: wmf image format is not supported so the image is being dropped\n    warn(msg)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n389 passed, 3 skipped, 12 warnings in 107.91s (0:01:47)\n<sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute\n",
+  "python_card_latest_log": "................                                                         [100%]\n=============================== warnings summary ===============================\nalgorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\nalgorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\n  <frozen importlib._bootstrap>:549: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute\n\nalgorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\nalgorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\n  <frozen importlib._bootstrap>:549: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute\n\nalgorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\n  <frozen importlib._bootstrap>:549: DeprecationWarning: builtin type swigvarlink has no __module__ attribute\n\nalgorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\n  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/.venv/lib/python3.15/site-packages/pymupdf/__init__.py:470: DeprecationWarning: 'typing.ByteString' and 'collections.abc.ByteString' are deprecated and slated for removal in Python 3.17\n    ByteString = typing.ByteString\n\nalgorithm-server/tests/test_publication_support.py::test_real_engineering_xlsx_metafile_is_present_in_original_workbook_preview\n  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/.venv/lib/python3.15/site-packages/openpyxl/reader/drawings.py:67: UserWarning: wmf image format is not supported so the image is being dropped\n    warn(msg)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n16 passed, 7 warnings in 24.26s\n<sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute\n",
+  "frontend_test_log": "✔ standard table distinguishes dogleg angle from dogleg per 30 m and uses wellhead offsets (1.954666ms)\n✔ source curvature and unknown apparent length remain source faithful (0.10325ms)\n✔ grid overrides inherit engineering values and reject invalid stored values (0.235625ms)\n✔ horizontal length follows minimum curvature through a quarter-circle build (0.112625ms)\n✔ Volve absolute UTM columns never become million-metre wellhead displacement (0.109625ms)\n✔ only evaluation workspaces trigger mandatory parameter review (1.749541ms)\n✔ login confirmation session is stable across reloads and rotates after a new login (8.498208ms)\n✔ server review is mandatory and cannot be submitted without acknowledgement (1.313459ms)\n✔ confirmed parameters stay closed after backend rechecks in the same scope (0.488708ms)\n✔ a new wellbore is a new confirmation scope, while returning to a confirmed wellbore stays closed (0.366834ms)\n✔ a new login session and a changed configuration each require a fresh review (0.106584ms)\n✔ unrelated config version changes recheck safety parameters without reopening the dialog (0.106458ms)\n✔ an explicit backend-required event bypasses the local confirmation cache (0.055875ms)\n✔ configuration events during POST are queued and detect a changed budget (0.308583ms)\n✔ late responses from another field never override current scope (0.625583ms)\n✔ leaving the workspace discards pending errors and closes the dialog (0.379792ms)\n✔ network failure does not create an empty blocking dialog and retry recovers (0.342375ms)\n✔ configuration conflict fetches current parameters and requires a fresh acknowledgement (0.209667ms)\n✔ new wells use the selected field and capture its full path (2.400917ms)\n✔ all creation levels require the right parent (1.239583ms)\n✔ missing and cross-field ancestry cannot create an orphan (0.1055ms)\n✔ circular input terminates with an error rather than freezing the page (0.381541ms)\n✔ field files can be managed without granting permission to create wells (0.442333ms)\n✔ read-only accounts keep viewing and export access without version writes (0.070208ms)\n✔ file mutations require their own permissions and readable file context (0.101083ms)\n✔ reference and archived objects remain read-only even for an administrator (0.094125ms)\n✔ hierarchical imports stage downstream associations and still require trajectory classification (1.498333ms)\n✔ a linked offset cannot become the live wellbore of another field (0.973833ms)\n✔ API error bodies are not displayed as raw JSON (0.387458ms)\n✔ incompatible coordinate frames cannot enter evaluation through an old saved selection (0.133625ms)\n✔ preserves nonzero measured history and appends a later forecast (1.55825ms)\n✔ does not append an out-of-order or duplicate forecast (0.062083ms)\n✔ does not replace measured history when prediction is unavailable (0.042375ms)\n✔ empty states use brief operational status (0.271959ms)\n✔ does not call an already confirmed but excluded candidate an unconfirmed relation (0.044583ms)\n✔ automatic neighbors participate without a manual save (2.326833ms)\n✔ manual exclusions and additions save only edited relationships (0.402208ms)\n✔ clearing all neighbors still produces exclusions that can be saved (0.134125ms)\n✔ unchanged bulk selection does not freeze automatic relationships as manual (2.631958ms)\n✔ unusable versions never enter evaluation and pinned changes retain version identity (0.092875ms)\n✔ an incompatible saved neighbor can be explicitly excluded even though its checkbox is disabled (0.074209ms)\n✔ wellbore role and trajectory type remain independent (1.260833ms)\n✔ specific wellbore styles survive version changes and inherit global styles after reset (1.271084ms)\n✔ invalid stored style fields and wellbore keys cannot break plotting (0.546917ms)\n✔ risk classification colors are independent from user trajectory styling (0.148584ms)\n✔ view changes inherit unpublished and published engineering style fields correctly (0.321583ms)\nℹ tests 46\nℹ suites 0\nℹ pass 46\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70.245042\n",
+  "frontend_build_exit": 0,
+  "java_build_exit": 0,
+  "last_frontend_verification_at": "2026-11-25T23:06:24.394913+08:00",
+  "frontend_build_log": "frontend-navigation-final.log",
+  "frontend_tests_log": "frontend-tests-navigation-final.log",
+  "python_pdf_related_log": ".............................................                            [100%]\n=============================== warnings summary ===============================\nalgorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\nalgorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\n  <frozen importlib._bootstrap>:549: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute\n\nalgorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\nalgorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\n  <frozen importlib._bootstrap>:549: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute\n\nalgorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\n  <frozen importlib._bootstrap>:549: DeprecationWarning: builtin type swigvarlink has no __module__ attribute\n\nalgorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration\n  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/.venv/lib/python3.15/site-packages/pymupdf/__init__.py:470: DeprecationWarning: 'typing.ByteString' and 'collections.abc.ByteString' are deprecated and slated for removal in Python 3.17\n    ByteString = typing.ByteString\n\nalgorithm-server/tests/test_publication_support.py::test_real_engineering_xlsx_metafile_is_present_in_original_workbook_preview\n  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/.venv/lib/python3.15/site-packages/openpyxl/reader/drawings.py:67: UserWarning: wmf image format is not supported so the image is being dropped\n    warn(msg)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n45 passed, 7 warnings in 42.17s\n<sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute\n",
+  "python_full_counts": {
+    "passed": 389,
+    "skipped": 3,
+    "failed": 0,
+    "seconds": 107.91
+  },
+  "python_pdf_related_counts": {
+    "passed": 45,
+    "failed": 0,
+    "seconds": 42.17
+  }
+}

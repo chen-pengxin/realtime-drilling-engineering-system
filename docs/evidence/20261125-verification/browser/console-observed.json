@@ -1,0 +1,140 @@
+[
+  {
+    "level": "warn",
+    "message": "Unhandled error during execution of component event handler Proxy(Object) at <ElButton>\nat <ElDialogContent>\nat <ElFocusTrap>\nat <ElOverlay>\nat <BaseTransition>\nat <Transition>\nat <Teleport>\nat <ElDialog>\nat <ResizableDialog>\nat <SourceUploadDialog>\nat <DrillingPageFrame>\nat <CatalogPage>\nat <RouterView>\nat <Index>\nat <KeepAlive>\nat <BaseTransition>\nat <Transition>\nat <RouterView>\nat <AppMain>\nat <Index>\nat <RouterView>\nat <App> Array(22)",
+    "timestamp": "2026-11-25T10:37:41.693Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/element-plus.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Unhandled error during execution of native event handler Proxy(Object) at <ElButton>\nat <ElDialogContent>\nat <ElFocusTrap>\nat <ElOverlay>\nat <BaseTransition>\nat <Transition>\nat <Teleport>\nat <ElDialog>\nat <ResizableDialog>\nat <SourceUploadDialog>\nat <DrillingPageFrame>\nat <CatalogPage>\nat <RouterView>\nat <Index>\nat <KeepAlive>\nat <BaseTransition>\nat <Transition>\nat <RouterView>\nat <AppMain>\nat <Index>\nat <RouterView>\nat <App> Array(22)",
+    "timestamp": "2026-11-25T10:37:41.693Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/element-plus.js?v=965aecc5"
+  },
+  {
+    "level": "error",
+    "message": "TypeError: Cannot read properties of undefined (reading 'position')\n    at toggleFullscreen (http://127.0.0.1:5173/src/components/ResizableDialog.vue?t=1795599235335:29:32)\n    at http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5:12925:16\n    at callWithErrorHandling (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5:2342:19)\n    at callWithAsyncErrorHandling (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5:2349:17)\n    at emit (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5:5559:5)\n    at http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5:9124:45\n    at handleClick (http://127.0.0.1:5173/node_modules/.vite/deps/element-plus.js?v=965aecc5:8990:5)\n    at callWithErrorHandling (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5:2342:19)\n    at callWithAsyncErrorHandling (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5:2349:17)\n    at HTMLButtonElement.invoker (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5:11658:5)",
+    "timestamp": "2026-11-25T10:37:41.694Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Unhandled error during execution of component event handler Proxy(Object) at <ElButton>\nat <ElDialogContent>\nat <ElFocusTrap>\nat <ElOverlay>\nat <BaseTransition>\nat <Transition>\nat <Teleport>\nat <ElDialog>\nat <ResizableDialog>\nat <SourceUploadDialog>\nat <DrillingPageFrame>\nat <CatalogPage>\nat <RouterView>\nat <Index>\nat <KeepAlive>\nat <BaseTransition>\nat <Transition>\nat <RouterView>\nat <AppMain>\nat <Index>\nat <RouterView>\nat <App> Array(22)",
+    "timestamp": "2026-11-25T10:37:52.224Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/element-plus.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Unhandled error during execution of native event handler Proxy(Object) at <ElButton>\nat <ElDialogContent>\nat <ElFocusTrap>\nat <ElOverlay>\nat <BaseTransition>\nat <Transition>\nat <Teleport>\nat <ElDialog>\nat <ResizableDialog>\nat <SourceUploadDialog>\nat <DrillingPageFrame>\nat <CatalogPage>\nat <RouterView>\nat <Index>\nat <KeepAlive>\nat <BaseTransition>\nat <Transition>\nat <RouterView>\nat <AppMain>\nat <Index>\nat <RouterView>\nat <App> Array(22)",
+    "timestamp": "2026-11-25T10:37:52.224Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/element-plus.js?v=965aecc5"
+  },
+  {
+    "level": "error",
+    "message": "TypeError: Cannot read properties of undefined (reading 'position')\n    at toggleFullscreen (http://127.0.0.1:5173/src/components/ResizableDialog.vue?t=1795599235335:29:32)\n    at http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5:12925:16\n    at callWithErrorHandling (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5:2342:19)\n    at callWithAsyncErrorHandling (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5:2349:17)\n    at emit (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5:5559:5)\n    at http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5:9124:45\n    at handleClick (http://127.0.0.1:5173/node_modules/.vite/deps/element-plus.js?v=965aecc5:8990:5)\n    at callWithErrorHandling (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5:2342:19)\n    at callWithAsyncErrorHandling (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5:2349:17)\n    at HTMLButtonElement.invoker (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5:11658:5)",
+    "timestamp": "2026-11-25T10:37:52.224Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/chunk-VJNUWQGS.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.075Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.075Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.075Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.075Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.076Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.076Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.207Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.207Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.207Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.207Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.207Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.207Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.208Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.208Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.208Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.208Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  },
+  {
+    "level": "warn",
+    "message": "Warning: Knockout groups not supported.",
+    "timestamp": "2026-11-25T10:44:18.208Z",
+    "url": "http://127.0.0.1:5173/node_modules/.vite/deps/pdfjs-dist.js?v=965aecc5"
+  }
+]

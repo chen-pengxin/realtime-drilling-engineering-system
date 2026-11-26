@@ -15,7 +15,7 @@ from ..shared.trajectory.min_curvature import SurveyStation, compute_minimum_cur
 
 
 FIELD_ALIASES = {
-    "md": {"md", "measured_depth", "measureddepth", "井深", "测深"},
+    "md": {"md", "measured_depth", "measureddepth", "measured depth", "depth", "井深", "测深"},
     "inclination": {"inclination", "inc", "井斜", "井斜角"},
     "azimuth": {"azimuth", "azi", "方位", "方位角"},
 }
@@ -40,6 +40,16 @@ EXPORT_FIELD_MAPPINGS = {
         "north": "Northing", "east": "Easting", "tvd": "TVD",
         "dogleg": "DoglegSeverity", "curvature": "Curvature",
     },
+    "DRILLPLAN": {
+        "md": "MD", "inclination": "Inclination", "azimuth": "Azimuth",
+        "north": "Northing", "east": "Easting", "tvd": "TVD",
+        "dogleg": "DLS", "curvature": "Curvature",
+    },
+    "LANDMARK": {
+        "md": "MD", "inclination": "INC", "azimuth": "AZI",
+        "north": "NORTH", "east": "EAST", "tvd": "TVD",
+        "dogleg": "DLS", "curvature": "CURVATURE",
+    },
 }
 
 
@@ -52,7 +62,7 @@ def export_field_mapping(schema: str = "CANONICAL", custom: dict[str, str] | Non
     """
     key = str(schema or "CANONICAL").upper()
     if key not in EXPORT_FIELD_MAPPINGS:
-        raise ValueError("schema must be CANONICAL, COMPASS or WELLPLAN")
+        raise ValueError("不支持的交换字段方案")
     mapping = dict(EXPORT_FIELD_MAPPINGS[key])
     if custom:
         for source, target in custom.items():
@@ -61,6 +71,8 @@ def export_field_mapping(schema: str = "CANONICAL", custom: dict[str, str] | Non
             if not str(target).strip():
                 raise ValueError(f"survey export label for {source} cannot be empty")
             mapping[source] = str(target).strip()
+    if len(set(mapping.values())) != len(mapping):
+        raise ValueError("导出字段名称不能重复")
     return mapping
 
 
@@ -264,18 +276,28 @@ def parse_file(path: str | Path, origin: tuple[float, float, float] = (0, 0, 0),
         return _apply_project_reference(parse_witsml(path.read_text(encoding="utf-8")), origin, length_unit,
                                         angle_unit, north_reference, tvd_positive, magnetic_declination,
                                         meridian_convergence)
-    if suffix in {".sqlite", ".db"}:
+    if suffix in {".sqlite", ".sqlite3", ".db"}:
         return _apply_project_reference(parse_sqlite(path), origin, length_unit, angle_unit,
                                         north_reference, tvd_positive, magnetic_declination,
                                         meridian_convergence)
+    if suffix in {".las", ".wits", ".lis", ".wbp"}:
+        from .standard_exchange import import_data
+        stations = import_data(path.read_bytes(), suffix)
+        return _apply_project_reference(stations, origin, "m", "deg", north_reference,
+                                        tvd_positive, magnetic_declination, meridian_convergence)
     raise ValueError(f"unsupported survey format: {suffix}")
 
 
 def parse_sqlite(path: str | Path, table: str = "survey") -> list[SurveyStation]:
     if not table.replace("_", "").isalnum():
         raise ValueError("invalid SQLite table name")
-    with sqlite3.connect(path) as conn:
-        rows = conn.execute(f"SELECT md, inclination, azimuth FROM {table} ORDER BY md").fetchall()
+    with sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True) as conn:
+        headers = [r[1] for r in conn.execute(f'PRAGMA table_info("{table}")')]
+        columns = _resolve_columns(headers)
+        selected = [columns[k] for k in ("md", "inclination", "azimuth")]
+        if any('"' in c for c in selected):
+            raise ValueError("SQLite 字段名称无效")
+        rows = conn.execute('SELECT ' + ','.join(f'"{c}"' for c in selected) + f' FROM "{table}" ORDER BY "{selected[0]}"').fetchall()
     return compute_minimum_curvature(rows)
 
 
@@ -311,9 +333,5 @@ def stations_to_csv(stations: list[SurveyStation], schema: str = "CANONICAL",
 
 
 def stations_to_witsml(stations: list[SurveyStation]) -> str:
-    root = ET.Element("trajectory", {"version": "1.4.1.1"})
-    for station in stations:
-        node = ET.SubElement(root, "trajectoryStation")
-        for key, value in (("md", station.md), ("inclination", station.inclination), ("azimuth", station.azimuth)):
-            child = ET.SubElement(node, key); child.text = f"{value:.9g}"
-    return ET.tostring(root, encoding="unicode")
+    from .standard_exchange import export_data
+    return export_data(stations, "witsml141")[0].decode()

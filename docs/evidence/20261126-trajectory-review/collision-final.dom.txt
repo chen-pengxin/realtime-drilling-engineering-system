@@ -1,0 +1,2183 @@
+- link "实时钻井系统":
+  - /url: /drilling/realtime
+  - heading "实时钻井系统" [level=1]
+- menubar:
+  - menuitem "钻井工程" [expanded]:
+    - generic: 钻井工程
+    - menu:
+      - link "实时大屏":
+        - /url: /drilling/realtime
+        - menuitem "实时大屏":
+          - generic: 实时大屏
+      - menuitem "任务中心" [expanded]:
+        - generic: 任务中心
+        - menu:
+          - link "防碰评价":
+            - /url: /drilling/tasks/anticollision
+            - menuitem "防碰评价":
+              - generic: 防碰评价
+          - menuitem "井眼轨迹预测":
+            - generic "井眼轨迹预测"
+          - link "轨迹再规划":
+            - /url: /drilling/tasks/replanning
+            - menuitem "轨迹再规划":
+              - generic: 轨迹再规划
+      - menuitem "基础功能":
+        - generic: 基础功能
+  - menuitem "系统管理":
+    - generic: 系统管理
+- navigation "面包屑":
+  - link "钻井工程"
+- button:
+- generic "通知公告":
+- generic: 系统管理员
+- button "admin":
+  - generic "admin"
+- link "防碰评价":
+  - /url: /drilling/tasks/anticollision
+  - text: 防碰评价
+- button:
+- generic "刷新页面":
+  - text: 刷新
+- heading "防碰评价" [level=1]
+- generic: 工程井场
+- textbox "工程井场":
+  - /placeholder: ""
+  - text: 15/9区块 / Volve F
+- main:
+  - strong: 防碰评价
+  - generic: 15/9区块 / Volve F / F-1
+  - button "共享":
+    - generic: 共享
+  - button "保存":
+    - generic: 保存
+  - button "重命名":
+    - generic: 重命名
+  - button "历史":
+    - generic: 历史
+  - separator
+  - button "RKB / MSL":
+    - generic: RKB / MSL
+  - button "网格北":
+    - generic: 网格北
+  - button "连接门户":
+    - generic: 连接门户
+  - button "导入":
+    - generic: 导入
+  - button "导出":
+    - text: 导出
+  - button "生成报告/绘图":
+    - text: 生成报告/绘图
+  - button "全屏":
+    - generic: 全屏
+  - complementary:
+    - tablist:
+      - tab "输入与约束" [selected]
+      - tab "结果方案"
+    - tabpanel "输入与约束":
+      - button "井眼与数据版本" [expanded]:
+        - generic: 井眼与数据版本
+      - region "井眼与数据版本":
+        - generic: 正钻井眼
+        - textbox "正钻井眼":
+          - /placeholder: ""
+          - text: 15/9区块 / Volve F / F-1 / F-1
+        - generic: 实钻测斜版本
+        - combobox "实钻测斜版本"
+        - generic: v1 · Volve F_F-1_F-1_F-1_ACTUAL / SURVEY LIST（当前）
+      - button "参与扫描的邻井" [expanded]:
+        - generic: 参与扫描的邻井
+      - region "参与扫描的邻井":
+        - generic: 已选 21 / 22
+        - generic: 搜索范围 3000 m
+        - button "全选":
+          - generic: 全选
+        - button "清空":
+          - generic: 清空
+        - tree:
+          - treeitem "15/9区块":
+            - checkbox [checked=mixed]
+            - generic: 15/9区块
+          - treeitem "测试区块":
+            - checkbox
+            - generic: 测试区块
+        - generic: 已选邻井
+        - strong: 15/9区块 / Volve F / F-1 / F-1 A
+        - combobox
+        - generic: 当前实钻版本
+        - strong: 15/9区块 / Volve F / F-1 / F-1 B
+        - combobox
+        - generic: 当前实钻版本
+        - strong: 15/9区块 / Volve F / F-1 / F-1 C
+        - combobox
+        - generic: 当前实钻版本
+        - strong: 15/9区块 / Volve F / F-10
+        - combobox
+        - generic: 当前实钻版本
+        - strong: 15/9区块 / Volve F / F-10 / F-10 A
+        - combobox
+        - generic: 当前设计版本（无实钻数据）
+        - strong: 15/9区块 / Volve F / F-12
+        - combobox
+        - generic: 当前实钻版本
+        - strong: 15/9区块 / Volve F / F-13
+        - combobox
+        - generic: 当前设计版本（无实钻数据）
+        - strong: 15/9区块 / Volve F / F-14
+        - combobox
+        - generic: 当前实钻版本
+        - strong: 15/9区块 / Volve F / F-15
+        - combobox
+        - generic: 当前实钻版本
+        - strong: 15/9区块 / Volve F / F-15 / F-15 A
+        - combobox
+        - generic: 当前实钻版本
+        - strong: 15/9区块 / Volve F / F-15 / F-15 B
+        - combobox
+        - generic: 当前实钻版本
+        - strong: 15/9区块 / Volve F / F-15 / F-15 C
+        - combobox
+        - generic: 当前实钻版本
+        - strong: 15/9区块 / Volve F / F-15 / F-15 D
+        - combobox
+        - generic: 当前实钻版本
+        - strong: 15/9区块 / Volve F / F-2
+        - combobox
+        - generic: 当前设计版本（无实钻数据）
+        - strong: 15/9区块 / Volve F / F-3
+        - combobox
+        - generic: 当前设计版本（无实钻数据）
+        - strong: 15/9区块 / Volve F / F-4
+        - combobox
+        - generic: 当前实钻版本
+        - strong: 15/9区块 / Volve F / F-5
+        - combobox
+        - generic: 当前实钻版本
+        - strong: 15/9区块 / Volve F / F-7
+        - combobox
+        - generic: 当前实钻版本
+        - strong: 15/9区块 / Volve F / F-8
+        - combobox
+        - generic: 当前设计版本（无实钻数据）
+        - strong: 15/9区块 / Volve F / F-9
+        - combobox
+        - generic: 当前实钻版本
+        - strong: 15/9区块 / Volve F / F-9 / F-9 A
+        - combobox
+        - generic: 当前实钻版本
+        - button "保存邻井关系" [disabled]:
+          - generic: 保存邻井关系
+      - button "扫描设置" [expanded]:
+        - generic: 扫描设置
+      - region "扫描设置":
+        - generic: 最大扫描点间距（m）
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "最大扫描点间距（m）": "1"
+        - generic: 增量影响起点 MD（可选）
+        - spinbutton "增量影响起点 MD（可选）"
+        - generic: 增量影响终点 MD（可选）
+        - spinbutton "增量影响终点 MD（可选）"
+        - paragraph: 历史修订自动校验几何与协方差依赖；未变化井段复用，不依赖手填范围判断安全。
+        - button "执行防碰扫描":
+          - generic: 执行防碰扫描
+      - button "误差模型与评价规则":
+        - generic: 误差模型与评价规则
+  - separator "调整输入栏宽度"
+  - main:
+    - radiogroup "radio-group":
+      - radio "3D 轨迹"
+      - generic: 3D 轨迹
+      - radio "2D 投影"
+      - generic: 2D 投影
+      - radio "防碰详情" [checked]
+      - generic: 防碰详情
+    - button "视图设置":
+      - generic: 视图设置
+    - button "数据连接":
+      - generic: 数据连接
+    - table:
+      - rowgroup:
+        - row "状态 评价完成 评价方法 井间距法 + 分离系数法":
+          - cell "状态"
+          - cell "评价完成"
+          - cell "评价方法"
+          - cell "井间距法 + 分离系数法"
+        - row "最小中心距 0.000 m 最小 SF 0.000":
+          - cell "最小中心距"
+          - cell "0.000 m"
+          - cell "最小 SF"
+          - cell "0.000"
+    - button "井轨道防碰扫描数据" [expanded]:
+      - generic: 井轨道防碰扫描数据
+    - region "井轨道防碰扫描数据":
+      - table:
+        - rowgroup:
+          - row "序号 邻井 / 井眼 本井井深（m） 邻井钻井井深（m） 两井间中心距（m） 分离系数 风险":
+            - columnheader "序号":
+              - generic: 序号
+            - columnheader "邻井 / 井眼":
+              - generic: 邻井 / 井眼
+            - columnheader "本井井深（m）":
+              - generic: 本井井深（m）
+            - columnheader "邻井钻井井深（m）":
+              - generic: 邻井钻井井深（m）
+            - columnheader "两井间中心距（m）":
+              - generic: 两井间中心距（m）
+            - columnheader "分离系数":
+              - generic: 分离系数
+            - columnheader "风险":
+              - generic: 风险
+      - table:
+        - rowgroup:
+          - row "21 F-1 / F-1 A 164.29 164.29 0.00 0.000 危险":
+            - cell "21":
+              - generic: "21"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "164.29":
+              - generic: "164.29"
+            - cell "164.29":
+              - generic: "164.29"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "22 F-1 / F-1 A 165.25 165.25 0.00 0.000 危险":
+            - cell "22":
+              - generic: "22"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "165.25":
+              - generic: "165.25"
+            - cell "165.25":
+              - generic: "165.25"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "23 F-1 / F-1 A 166.20 166.20 0.00 0.000 危险":
+            - cell "23":
+              - generic: "23"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "166.20":
+              - generic: "166.20"
+            - cell "166.20":
+              - generic: "166.20"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "24 F-1 / F-1 A 167.16 167.16 0.00 0.000 危险":
+            - cell "24":
+              - generic: "24"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "167.16":
+              - generic: "167.16"
+            - cell "167.16":
+              - generic: "167.16"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "25 F-1 / F-1 A 168.12 168.12 0.00 0.000 危险":
+            - cell "25":
+              - generic: "25"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "168.12":
+              - generic: "168.12"
+            - cell "168.12":
+              - generic: "168.12"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "26 F-1 / F-1 A 169.08 169.08 0.00 0.000 危险":
+            - cell "26":
+              - generic: "26"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "169.08":
+              - generic: "169.08"
+            - cell "169.08":
+              - generic: "169.08"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "27 F-1 / F-1 A 170.04 170.04 0.00 0.000 危险":
+            - cell "27":
+              - generic: "27"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "170.04":
+              - generic: "170.04"
+            - cell "170.04":
+              - generic: "170.04"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "28 F-1 / F-1 A 171.01 171.01 0.00 0.000 危险":
+            - cell "28":
+              - generic: "28"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "171.01":
+              - generic: "171.01"
+            - cell "171.01":
+              - generic: "171.01"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "29 F-1 / F-1 A 171.99 171.99 0.00 0.000 危险":
+            - cell "29":
+              - generic: "29"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "171.99":
+              - generic: "171.99"
+            - cell "171.99":
+              - generic: "171.99"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "30 F-1 / F-1 A 172.97 172.97 0.00 0.000 危险":
+            - cell "30":
+              - generic: "30"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "172.97":
+              - generic: "172.97"
+            - cell "172.97":
+              - generic: "172.97"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "31 F-1 / F-1 A 173.94 173.94 0.00 0.000 危险":
+            - cell "31":
+              - generic: "31"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "173.94":
+              - generic: "173.94"
+            - cell "173.94":
+              - generic: "173.94"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "32 F-1 / F-1 A 174.91 174.91 0.00 0.000 危险":
+            - cell "32":
+              - generic: "32"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "174.91":
+              - generic: "174.91"
+            - cell "174.91":
+              - generic: "174.91"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "33 F-1 / F-1 A 175.89 175.89 0.00 0.000 危险":
+            - cell "33":
+              - generic: "33"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "175.89":
+              - generic: "175.89"
+            - cell "175.89":
+              - generic: "175.89"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "34 F-1 / F-1 A 176.86 176.86 0.00 0.000 危险":
+            - cell "34":
+              - generic: "34"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "176.86":
+              - generic: "176.86"
+            - cell "176.86":
+              - generic: "176.86"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "35 F-1 / F-1 A 177.84 177.84 0.00 0.000 危险":
+            - cell "35":
+              - generic: "35"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "177.84":
+              - generic: "177.84"
+            - cell "177.84":
+              - generic: "177.84"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "36 F-1 / F-1 A 178.81 178.81 0.00 0.000 危险":
+            - cell "36":
+              - generic: "36"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "178.81":
+              - generic: "178.81"
+            - cell "178.81":
+              - generic: "178.81"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "37 F-1 / F-1 A 179.79 179.79 0.00 0.000 危险":
+            - cell "37":
+              - generic: "37"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "179.79":
+              - generic: "179.79"
+            - cell "179.79":
+              - generic: "179.79"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "38 F-1 / F-1 A 180.78 180.78 0.00 0.000 危险":
+            - cell "38":
+              - generic: "38"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "180.78":
+              - generic: "180.78"
+            - cell "180.78":
+              - generic: "180.78"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "39 F-1 / F-1 A 181.78 181.78 0.00 0.000 危险":
+            - cell "39":
+              - generic: "39"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "181.78":
+              - generic: "181.78"
+            - cell "181.78":
+              - generic: "181.78"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "40 F-1 / F-1 A 182.78 182.78 0.00 0.000 危险":
+            - cell "40":
+              - generic: "40"
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "182.78":
+              - generic: "182.78"
+            - cell "182.78":
+              - generic: "182.78"
+            - cell "0.00":
+              - generic: "0.00"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+      - generic: 共 74235 条
+      - combobox
+      - generic: 20条/页
+      - button "上一页":
+      - list:
+        - listitem "第 1 页": "1"
+        - listitem "第 2 页": "2"
+        - listitem "第 3 页": "3"
+        - listitem "第 4 页": "4"
+        - listitem "第 5 页": "5"
+        - listitem "第 6 页": "6"
+        - listitem "向后 5 页":
+        - listitem "第 3712 页": "3712"
+      - button "下一页" [active]:
+      - generic: 前往
+      - spinbutton "页": "2"
+      - generic: 页
+    - button "邻井防碰安全系数示意图" [expanded]:
+      - generic: 邻井防碰安全系数示意图
+    - region "邻井防碰安全系数示意图":
+      - combobox
+      - generic: F-1 / F-1 A
+      - generic: 最小 SF 0.000，中心距 0.000 m
+      - generic "邻井防碰安全系数示意图":
+        - toolbar:
+          - button "导出图形":
+          - button "缩放":
+          - button "平移":
+          - button "放大":
+          - button "缩小":
+          - button "自动缩放":
+          - button "重置坐标轴":
+    - button "邻井防碰水平投影图" [expanded]:
+      - generic: 邻井防碰水平投影图
+    - region "邻井防碰水平投影图":
+      - generic "邻井防碰水平投影图":
+        - toolbar:
+          - button "导出图形":
+          - button "缩放":
+          - button "平移":
+          - button "放大":
+          - button "缩小":
+          - button "自动缩放":
+          - button "重置坐标轴":
+    - button "井对关系" [expanded]:
+      - generic: 井对关系
+    - region "井对关系":
+      - table:
+        - rowgroup:
+          - row "邻井 / 井眼 版本 ID 中心距（m） SF 风险":
+            - columnheader "邻井 / 井眼":
+              - generic: 邻井 / 井眼
+            - columnheader "版本 ID":
+              - generic: 版本 ID
+            - columnheader "中心距（m）":
+              - generic: 中心距（m）
+            - columnheader "SF":
+              - generic: SF
+            - columnheader "风险":
+              - generic: 风险
+      - table:
+        - rowgroup:
+          - row "F-1 / F-1 A 100 0.000 0.000 危险":
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "100":
+              - generic: "100"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "F-1 / F-1 A 158 0.000 0.000 危险":
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "158":
+              - generic: "158"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "F-1 / F-1 A 45 0.000 0.000 危险":
+            - cell "F-1 / F-1 A":
+              - generic: F-1 / F-1 A
+            - cell "45":
+              - generic: "45"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "0.000":
+              - generic: "0.000"
+            - cell "危险":
+              - generic: 危险
+          - row "F-10 / F-10 111 9.111 12.943 安全":
+            - cell "F-10 / F-10":
+              - generic: F-10 / F-10
+            - cell "111":
+              - generic: "111"
+            - cell "9.111":
+              - generic: "9.111"
+            - cell "12.943":
+              - generic: "12.943"
+            - cell "安全":
+              - generic: 安全
+          - row "F-12 / F-12 49 3.751 5.374 危险":
+            - cell "F-12 / F-12":
+              - generic: F-12 / F-12
+            - cell "49":
+              - generic: "49"
+            - cell "3.751":
+              - generic: "3.751"
+            - cell "5.374":
+              - generic: "5.374"
+            - cell "危险":
+              - generic: 危险
+          - row "F-13 / F-13 131 5.409 7.720 安全":
+            - cell "F-13 / F-13":
+              - generic: F-13 / F-13
+            - cell "131":
+              - generic: "131"
+            - cell "5.409":
+              - generic: "5.409"
+            - cell "7.720":
+              - generic: "7.720"
+            - cell "安全":
+              - generic: 安全
+          - row "F-14 / F-14 114 7.351 10.498 安全":
+            - cell "F-14 / F-14":
+              - generic: F-14 / F-14
+            - cell "114":
+              - generic: "114"
+            - cell "7.351":
+              - generic: "7.351"
+            - cell "10.498":
+              - generic: "10.498"
+            - cell "安全":
+              - generic: 安全
+          - row "F-15 / F-15 9 9.469 13.528 安全":
+            - cell "F-15 / F-15":
+              - generic: F-15 / F-15
+            - cell "9":
+              - generic: "9"
+            - cell "9.469":
+              - generic: "9.469"
+            - cell "13.528":
+              - generic: "13.528"
+            - cell "安全":
+              - generic: 安全
+          - row "F-2 / F-2 159 2.249 3.194 危险":
+            - cell "F-2 / F-2":
+              - generic: F-2 / F-2
+            - cell "159":
+              - generic: "159"
+            - cell "2.249":
+              - generic: "2.249"
+            - cell "3.194":
+              - generic: "3.194"
+            - cell "危险":
+              - generic: 危险
+          - row "F-3 / F-3 11 4.499 6.421 危险":
+            - cell "F-3 / F-3":
+              - generic: F-3 / F-3
+            - cell "11":
+              - generic: "11"
+            - cell "4.499":
+              - generic: "4.499"
+            - cell "6.421":
+              - generic: "6.421"
+            - cell "危险":
+              - generic: 危险
+      - generic: 共 21 条
+      - combobox
+      - generic: 10条/页
+      - button "上一页" [disabled]:
+      - list:
+        - listitem "第 1 页": "1"
+        - listitem "第 2 页": "2"
+        - listitem "第 3 页": "3"
+      - button "下一页":
+      - generic: 前往
+      - spinbutton "页": "1"
+      - generic: 页
+    - button "风险井段" [expanded]:
+      - generic: 风险井段
+    - region "风险井段":
+      - table:
+        - rowgroup:
+          - row "邻井 ID 起点 MD（m） 终点 MD（m） 等级 最小 SF":
+            - columnheader "邻井 ID":
+              - generic: 邻井 ID
+            - columnheader "起点 MD（m）":
+              - generic: 起点 MD（m）
+            - columnheader "终点 MD（m）":
+              - generic: 终点 MD（m）
+            - columnheader "等级":
+              - generic: 等级
+            - columnheader "最小 SF":
+              - generic: 最小 SF
+      - table:
+        - rowgroup:
+          - row "12 145.9 2885.15 危险 0":
+            - cell "12":
+              - generic: "12"
+            - cell "145.9":
+              - generic: "145.9"
+            - cell "2885.15":
+              - generic: "2885.15"
+            - cell "危险":
+              - generic: 危险
+            - cell "0":
+              - generic: "0"
+          - row "12 2886.145 2943.4634146341464 警告 1.0032927409505565":
+            - cell "12":
+              - generic: "12"
+            - cell "2886.145":
+              - generic: "2886.145"
+            - cell "2943.4634146341464":
+              - generic: "2943.4634146341464"
+            - cell "警告":
+              - generic: 警告
+            - cell "1.0032927409505565":
+              - generic: "1.0032927409505565"
+          - row "12 2944.4463414634147 3047.753658536585 关注 1.505036454460433":
+            - cell "12":
+              - generic: "12"
+            - cell "2944.4463414634147":
+              - generic: "2944.4463414634147"
+            - cell "3047.753658536585":
+              - generic: "3047.753658536585"
+            - cell "关注":
+              - generic: 关注
+            - cell "1.505036454460433":
+              - generic: "1.505036454460433"
+          - row "12 145.9 2689.7487804878047 危险 0":
+            - cell "12":
+              - generic: "12"
+            - cell "145.9":
+              - generic: "145.9"
+            - cell "2689.7487804878047":
+              - generic: "2689.7487804878047"
+            - cell "危险":
+              - generic: 危险
+            - cell "0":
+              - generic: "0"
+          - row "12 2690.7365853658534 2714.2902439024388 警告 1.0140363515086235":
+            - cell "12":
+              - generic: "12"
+            - cell "2690.7365853658534":
+              - generic: "2690.7365853658534"
+            - cell "2714.2902439024388":
+              - generic: "2714.2902439024388"
+            - cell "警告":
+              - generic: 警告
+            - cell "1.0140363515086235":
+              - generic: "1.0140363515086235"
+          - row "12 2715.270731707317 2752.6219512195125 关注 1.5220064896246848":
+            - cell "12":
+              - generic: "12"
+            - cell "2715.270731707317":
+              - generic: "2715.270731707317"
+            - cell "2752.6219512195125":
+              - generic: "2752.6219512195125"
+            - cell "关注":
+              - generic: 关注
+            - cell "1.5220064896246848":
+              - generic: "1.5220064896246848"
+          - row "12 145.9 1408.0487804878048 危险 0":
+            - cell "12":
+              - generic: "12"
+            - cell "145.9":
+              - generic: "145.9"
+            - cell "1408.0487804878048":
+              - generic: "1408.0487804878048"
+            - cell "危险":
+              - generic: 危险
+            - cell "0":
+              - generic: "0"
+          - row "12 1409.0463414634146 1413.0365853658536 警告 1.331329116492815":
+            - cell "12":
+              - generic: "12"
+            - cell "1409.0463414634146":
+              - generic: "1409.0463414634146"
+            - cell "1413.0365853658536":
+              - generic: "1413.0365853658536"
+            - cell "警告":
+              - generic: 警告
+            - cell "1.331329116492815":
+              - generic: "1.331329116492815"
+          - row "12 1414.0341463414634 1432.9146341463415 关注 1.535855965964239":
+            - cell "12":
+              - generic: "12"
+            - cell "1414.0341463414634":
+              - generic: "1414.0341463414634"
+            - cell "1432.9146341463415":
+              - generic: "1432.9146341463415"
+            - cell "关注":
+              - generic: 关注
+            - cell "1.535855965964239":
+              - generic: "1.535855965964239"
+          - row "29 146.75 258.98571428571427 危险 5.373673767671628":
+            - cell "29":
+              - generic: "29"
+            - cell "146.75":
+              - generic: "146.75"
+            - cell "258.98571428571427":
+              - generic: "258.98571428571427"
+            - cell "危险":
+              - generic: 危险
+            - cell "5.373673767671628":
+              - generic: "5.373673767671628"
+          - row "3 145.9 303.7769230769231 危险 3.1943257624591688":
+            - cell "3":
+              - generic: "3"
+            - cell "145.9":
+              - generic: "145.9"
+            - cell "303.7769230769231":
+              - generic: "303.7769230769231"
+            - cell "危险":
+              - generic: 危险
+            - cell "3.1943257624591688":
+              - generic: "3.1943257624591688"
+          - row "6 147.6 240.49285714285713 危险 6.421029978990253":
+            - cell "6":
+              - generic: "6"
+            - cell "147.6":
+              - generic: "147.6"
+            - cell "240.49285714285713":
+              - generic: "240.49285714285713"
+            - cell "危险":
+              - generic: 危险
+            - cell "6.421029978990253":
+              - generic: "6.421029978990253"
+          - row "15 145.9 305.7307692307692 危险 3.568127879819878":
+            - cell "15":
+              - generic: "15"
+            - cell "145.9":
+              - generic: "145.9"
+            - cell "305.7307692307692":
+              - generic: "305.7307692307692"
+            - cell "危险":
+              - generic: 危险
+            - cell "3.568127879819878":
+              - generic: "3.568127879819878"
+          - row "25 148.45000000000002 230.6259259259259 危险 6.769068866319318":
+            - cell "25":
+              - generic: "25"
+            - cell "148.45000000000002":
+              - generic: "148.45000000000002"
+            - cell "230.6259259259259":
+              - generic: "230.6259259259259"
+            - cell "危险":
+              - generic: 危险
+            - cell "6.769068866319318":
+              - generic: "6.769068866319318"
+    - button "风险报警" [expanded]:
+      - generic: 风险报警
+    - region "风险报警":
+      - table:
+        - rowgroup:
+          - row "报警 状态 处理":
+            - columnheader "报警":
+              - generic: 报警
+            - columnheader "状态":
+              - generic: 状态
+            - columnheader "处理":
+              - generic: 处理
+      - table:
+        - rowgroup:
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.742676986594057 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.742676986594057 m":
+              - generic: 正钻井与邻井最近中心距 4.742676986594057 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.4899082371574996 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.4899082371574996 m":
+              - generic: 正钻井与邻井最近中心距 2.4899082371574996 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 4.49861634252565 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 4.49861634252565 m":
+              - generic: 正钻井与邻井最近中心距 4.49861634252565 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 2.248501722998324 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 2.248501722998324 m":
+              - generic: 正钻井与邻井最近中心距 2.248501722998324 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 3.751182880136994 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 3.751182880136994 m":
+              - generic: 正钻井与邻井最近中心距 3.751182880136994 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+          - row "正钻井与邻井最近中心距 0.0 m OPEN 确认 解除":
+            - cell "正钻井与邻井最近中心距 0.0 m":
+              - generic: 正钻井与邻井最近中心距 0.0 m
+            - cell "OPEN":
+              - generic: OPEN
+            - cell "确认 解除":
+              - button "确认":
+                - generic: 确认
+              - button "解除":
+                - generic: 解除
+  - generic: 防碰评价
+  - generic: 最小中心距 0.00 m · SF 0.000 · 危险 · 14 个风险井段
+  - button "收起":
+    - generic: 收起
+  - generic: MD 0.0 m
+  - generic: 5331.0 m
+  - 'generic "危险: MD 145.9–2885.15"'
+  - 'generic "警告: MD 2886.145–2943.4634146341464"'
+  - 'generic "关注: MD 2944.4463414634147–3047.753658536585"'
+  - 'generic "危险: MD 145.9–2689.7487804878047"'
+  - 'generic "警告: MD 2690.7365853658534–2714.2902439024388"'
+  - 'generic "关注: MD 2715.270731707317–2752.6219512195125"'
+  - 'generic "危险: MD 145.9–1408.0487804878048"'
+  - 'generic "警告: MD 1409.0463414634146–1413.0365853658536"'
+  - 'generic "关注: MD 1414.0341463414634–1432.9146341463415"'
+  - 'generic "危险: MD 146.75–258.98571428571427"'
+  - 'generic "危险: MD 145.9–303.7769230769231"'
+  - 'generic "危险: MD 147.6–240.49285714285713"'
+  - 'generic "危险: MD 145.9–305.7307692307692"'
+  - 'generic "危险: MD 148.45000000000002–230.6259259259259"'
+  - generic: SF 红色 ≤ 1；橙色 ≤ 1.5；黄色 ≤ 2.5；中心距红线 5 m。两种评价同时执行

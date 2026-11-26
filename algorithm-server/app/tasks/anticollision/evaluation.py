@@ -7,6 +7,7 @@ invalidates downstream covariance blocks even where geometry happens to coincide
 from dataclasses import dataclass,field,asdict,replace
 from pathlib import Path
 import hashlib,json,math,os,sqlite3,time
+from copy import deepcopy
 import numpy as np
 from wellpath.api import calculate_uncertainty,evaluate_collision
 from wellpath.anticollision.error_models.registry import load_model_settings,MODEL_NAMES
@@ -32,7 +33,13 @@ class ErrorModelConfig:
         if profile is None:return self
         if not profile.get('model_version') or not profile.get('settings'):
             raise ValueError('测斜版本未提供完整的误差模型参数')
-        model=replace(self,model_version=profile['model_version'],settings=profile['settings'])
+        settings=deepcopy(profile['settings'])
+        if profile.get('calculation_frame'):
+            from .uncertainty_frames import convergence
+            frame=deepcopy(profile['calculation_frame'])
+            frame['meridian_convergence']=convergence(frame)
+            settings['_calculation_frame']=frame
+        model=replace(self,model_version=profile['model_version'],settings=settings)
         model.resolved()
         return model
     def resolved(self):
@@ -89,7 +96,10 @@ def _prepare(stations,step,model):
     uncertainty=calculate_uncertainty(propagation_md,raw[:,1],raw[:,2],raw[:,3:6],settings)
     # Densify using the engine's MC chord-height bound as well as max step.
     from wellpath.geometry.minimum_curvature import resample_minimum_curvature
-    md,p,inc,azi=resample_minimum_curvature(raw[:,0],raw[:,1],raw[:,2],raw[:,3:6],max_step_m=step,tolerance_m=model.curve_tolerance_m)
+    resample_input_md=propagation_md if kind in tie_on_models else raw[:,0]
+    md,p,inc,azi=resample_minimum_curvature(resample_input_md,raw[:,1],raw[:,2],raw[:,3:6],max_step_m=step,tolerance_m=model.curve_tolerance_m)
+    if kind in tie_on_models:
+        md=md+uncertainty_origin_md
     cov=uncertainty['covariance_nev_m2']
     dense_relative_md=md-uncertainty_origin_md if kind in tie_on_models else md
     dense={'model':uncertainty['model'],'covariance_nev_m2':None if cov is None else interpolate_cov(propagation_md,cov,dense_relative_md),'radius_m':np.interp(dense_relative_md,propagation_md,uncertainty['radius_m']),'uncertainty_origin_md':uncertainty_origin_md}
@@ -112,6 +122,25 @@ def _normal_projection(delta, direction):
     normal=delta-np.dot(delta,direction)*direction
     return float(np.linalg.norm(normal))
 
+def _pair_error_boundary(reference,neighbor,reference_uncertainty,neighbor_uncertainty,model,reference_index=None,neighbor_index=None):
+    """Return the same uncertainty denominator used by the native SF kernel."""
+    delta=np.asarray(neighbor,dtype=float)-np.asarray(reference,dtype=float)
+    distance=float(np.linalg.norm(delta))
+    direction=delta/distance if distance>1e-14 else np.zeros(3,dtype=float)
+    ca,cb=reference_uncertainty.get('covariance_nev_m2'),neighbor_uncertainty.get('covariance_nev_m2')
+    if ca is None or cb is None:
+        ra=float(np.asarray(reference_uncertainty['radius_m'])[reference_index if reference_index is not None else ...])
+        rb=float(np.asarray(neighbor_uncertainty['radius_m'])[neighbor_index if neighbor_index is not None else ...])
+        return float((1.0 if model.sf_method=='project_rss' else model.k)*(ra+rb))
+    c=np.asarray(ca,dtype=float);d=np.asarray(cb,dtype=float)
+    if c.ndim==3:c=c[reference_index]
+    if d.ndim==3:d=d[neighbor_index]
+    if model.sf_method=='major_axis_sum':
+        return float(model.k*(math.sqrt(max(float(np.linalg.eigvalsh(c)[-1]),0.0))+math.sqrt(max(float(np.linalg.eigvalsh(d)[-1]),0.0))))
+    va=max(float(direction@c@direction),0.0);vb=max(float(direction@d@direction),0.0)
+    if model.sf_method=='directional_sum':return float(model.k*(math.sqrt(va)+math.sqrt(vb)))
+    return float(model.k*math.sqrt(max(va+vb,0.0)+model.sigma_pa_m**2))
+
 def _block(md,p,inc,azi,u,neighbor,model,thresholds,db):
     nmd,np_,nu=neighbor
     key=_digest({'engine':'wellpath-engine-1.0.0','derived_metrics_version':2,'md':md,'p':p,'inc':inc,'azi':azi,'u':u,'neighbor':_digest([nmd,np_,nu]),'model':asdict(model),'thresholds':asdict(thresholds)})
@@ -121,12 +150,14 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db):
     sf=result['separation'];center=result['center_distance'];rows=[]
     for i,(sf_i,j) in enumerate(zip(sf['minimum_by_a'],sf['offset_indices_by_a'])):
         j=int(j);d=float(np.linalg.norm(p[i]-np_[j]));level=risk_level(d,float(sf_i),thresholds)
-        rows.append({'md':float(md[i]),'neighbor_md':float(nmd[j]),'reference_point':p[i].tolist(),'neighbor_point':np_[j].tolist(),'sf':float(sf_i),'operating_sf':float(sf_i),'center_distance':d,'horizontal_distance':float(np.linalg.norm((p[i]-np_[j])[:2])),'normal_distance':_normal_projection(p[i]-np_[j],tangent(inc[i],azi[i])),'risk_level':level,'operating_risk_level':level,'spacing_risk_level':'RED' if d<=thresholds.red_distance else 'BLUE','separation_factor_risk_level':risk_level(math.inf,float(sf_i),thresholds)})
+        boundary=_pair_error_boundary(p[i],np_[j],u,nu,model,i,j)
+        rows.append({'md':float(md[i]),'neighbor_md':float(nmd[j]),'reference_point':p[i].tolist(),'neighbor_point':np_[j].tolist(),'sf':float(sf_i),'operating_sf':float(sf_i),'center_distance':d,'horizontal_distance':float(np.linalg.norm((p[i]-np_[j])[:2])),'normal_distance':_normal_projection(p[i]-np_[j],tangent(inc[i],azi[i])),'error_envelope_radius':boundary,'net_distance':d-boundary,'risk_level':level,'operating_risk_level':level,'spacing_risk_level':'RED' if d<=thresholds.red_distance else 'BLUE','separation_factor_risk_level':risk_level(math.inf,float(sf_i),thresholds)})
     i=int(sf['reference_index']);j=int(sf['offset_index']);s=int(center['segment_a']);pa=np.asarray(center['point_a_m']);a,b=p[s],p[min(s+1,len(p)-1)];t=float(np.clip(np.dot(pa-a,b-a)/max(np.dot(b-a,b-a),1e-30),0,1));ns=int(center['segment_b']);na,nb=np_[ns],np_[min(ns+1,len(np_)-1)];nt=float(np.clip(np.dot(np.asarray(center['point_b_m'])-na,nb-na)/max(np.dot(nb-na,nb-na),1e-30),0,1))
     reference_md=md[s]+t*(md[min(s+1,len(md)-1)]-md[s])
     _,closest_inc,closest_azi=interpolate_minimum_curvature(md,inc,azi,p,[reference_md])
     normal_distance=_normal_projection(pa-np.asarray(center['point_b_m']),tangent(closest_inc[0],closest_azi[0]))
-    out=clean_json({'sf':sf['minimum_sf'],'sf_reference_md':md[i],'sf_neighbor_md':nmd[j],'sf_reference_point':p[i],'sf_neighbor_point':np_[j],'error_envelope_radius':sf.get('combined_error_boundary_m'),'min_distance':center['distance_m'],'reference_md':reference_md,'neighbor_md':nmd[ns]+nt*(nmd[min(ns+1,len(nmd)-1)]-nmd[ns]),'reference_point':center['point_a_m'],'neighbor_point':center['point_b_m'],'normal_distance':normal_distance,'profile':rows,'native_diagnostics':{'screening':sf.get('screening'),'center_distance':center}})
+    center_boundary=float(sf.get('combined_error_boundary_m')) if sf.get('combined_error_boundary_m') is not None else None
+    out=clean_json({'sf':sf['minimum_sf'],'sf_reference_md':md[i],'sf_neighbor_md':nmd[j],'sf_reference_point':p[i],'sf_neighbor_point':np_[j],'error_envelope_radius':center_boundary,'net_distance':None if center_boundary is None else float(center['distance_m'])-center_boundary,'min_distance':center['distance_m'],'reference_md':reference_md,'neighbor_md':nmd[ns]+nt*(nmd[min(ns+1,len(nmd)-1)]-nmd[ns]),'reference_point':center['point_a_m'],'neighbor_point':center['point_b_m'],'normal_distance':normal_distance,'profile':rows,'native_diagnostics':{'screening':sf.get('screening'),'center_distance':center}})
     db.execute('INSERT OR REPLACE INTO scan_block VALUES(?,?,?)',(key,json.dumps(out,allow_nan=False),time.time()))
     return out,False
 
@@ -161,7 +192,7 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
         else:risks.append({'start_md':r['md'],'end_md':r['md'],'risk_level':r['risk_level'],'min_sf':r['sf'],'min_center_distance':r['center_distance']})
     level=risk_level(ds['min_distance'],ss['sf'] if ss['sf'] is not None else math.inf,th)
     payload={k:v for k,v in ds.items() if k not in ('profile','native_diagnostics')};payload.update({k:v for k,v in ss.items() if k.startswith('sf_') or k in ('sf','error_envelope_radius')})
-    payload.update(mode='BOTH',risk_level=level,operating_risk_level=level,operating_sf=ss['sf'],spacing_risk_level='RED' if ds['min_distance']<=th.red_distance else 'BLUE',separation_factor_risk_level=risk_level(math.inf,ss['sf'] if ss['sf'] is not None else math.inf,th),profile=profile,risk_segments=risks,error_model={**asdict(model),'engine':'wellpath-engine-1.0.0','native_model':au['model']},uncertainty_origin_md={'reference':au.get('uncertainty_origin_md'),'neighbor':bu.get('uncertainty_origin_md')},interpolation_method='wellpath-minimum-curvature',normal_distance=ds['normal_distance'],normal_distance_definition='连接向量在正钻井原生最小曲率切向法平面上的投影长度；不是邻井与法平面的交点距离',horizontal_distance=float(np.linalg.norm(np.asarray(ds['reference_point'])[:2]-np.asarray(ds['neighbor_point'])[:2])),net_distance=None,net_distance_ratio=None,incremental={'reused_ranges':reused,'recomputed_ranges':computed,'reused_blocks':len(reused),'recomputed_blocks':len(computed),'dependency':'geometry+propagated_covariance+neighbor+configuration','cache':'persistent-sqlite'},evaluations={'spacing':{'method':'SPACING','min_distance':ds['min_distance'],'reference_md':ds['reference_md'],'neighbor_md':ds['neighbor_md']},'separation_factor':{'method':'SEPARATION_FACTOR','sf':ss['sf'],'reference_md':ss['sf_reference_md'],'neighbor_md':ss['sf_neighbor_md']}},geometry_tolerance_m=model.curve_tolerance_m)
+    payload.update(mode='BOTH',risk_level=level,operating_risk_level=level,operating_sf=ss['sf'],spacing_risk_level='RED' if ds['min_distance']<=th.red_distance else 'BLUE',separation_factor_risk_level=risk_level(math.inf,ss['sf'] if ss['sf'] is not None else math.inf,th),profile=profile,risk_segments=risks,error_model={**asdict(model),'engine':'wellpath-engine-1.0.0','native_model':au['model']},uncertainty_origin_md={'reference':au.get('uncertainty_origin_md'),'neighbor':bu.get('uncertainty_origin_md')},interpolation_method='wellpath-minimum-curvature',normal_distance=ds['normal_distance'],normal_distance_definition='连接向量在正钻井原生最小曲率切向法平面上的投影长度；不是邻井与法平面的交点距离',horizontal_distance=float(np.linalg.norm(np.asarray(ds['reference_point'])[:2]-np.asarray(ds['neighbor_point'])[:2])),net_distance=ds.get('net_distance'),net_distance_ratio=None,incremental={'reused_ranges':reused,'recomputed_ranges':computed,'reused_blocks':len(reused),'recomputed_blocks':len(computed),'dependency':'geometry+propagated_covariance+neighbor+configuration','cache':'persistent-sqlite'},evaluations={'spacing':{'method':'SPACING','min_distance':ds['min_distance'],'reference_md':ds['reference_md'],'neighbor_md':ds['neighbor_md']},'separation_factor':{'method':'SEPARATION_FACTOR','sf':ss['sf'],'reference_md':ss['sf_reference_md'],'neighbor_md':ss['sf_neighbor_md']}},geometry_tolerance_m=model.curve_tolerance_m)
     payload['spacing']=payload['evaluations']['spacing'];payload['separation_factor']=payload['evaluations']['separation_factor']
     payload['survey_models']={'reference':{'model_version':reference_model.model_version,'settings':reference_model.resolved(),'parameter_source':(reference_uncertainty or {}).get('parameter_source','FIELD_CONFIGURATION'),'tool':(reference_uncertainty or {}).get('tool',{})},'neighbor':{'model_version':neighbor_model.model_version,'settings':neighbor_model.resolved(),'parameter_source':(neighbor_uncertainty or {}).get('parameter_source','FIELD_CONFIGURATION'),'tool':(neighbor_uncertainty or {}).get('tool',{})}}
     return CollisionResult(clean_json(payload))

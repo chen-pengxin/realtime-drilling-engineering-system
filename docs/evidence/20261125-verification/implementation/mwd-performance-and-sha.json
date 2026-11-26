@@ -1,0 +1,23 @@
+{
+  "input": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_logs_pr_WELL/15_9-F-1/03.PRESSURE/FM_PRESS_RAW_RUN4_MWD_1.LAS",
+  "sha256": "1fd9f9b79f7f77b397905c4d759e93136caebaa22ee96640e70b57b1eb053ff4",
+  "staging_source_id": 518,
+  "original_measurement_source_id": 516,
+  "before_records": 5338,
+  "after_records": 5338,
+  "unchanged_business_data": true,
+  "new_name_same_content": true,
+  "upload_http_ms": 80.56262500031153,
+  "confirm_http_ms": 283.51000000111526,
+  "new_parse_timings": null,
+  "baseline_parse_timings": {
+    "parse_total_ms": 2626.3682920034626,
+    "business_clean_and_identity_ms": 163.9395830061403,
+    "trajectory_extract_ms": 2428.0980830008048,
+    "decode_and_structure_ms": 34.322125000471715,
+    "gateway_parse_roundtrip_ms": 2783.370083,
+    "original_and_parse_database_ms": 141.060417,
+    "upload_service_ms": 2936.248875
+  },
+  "pass": true
+}

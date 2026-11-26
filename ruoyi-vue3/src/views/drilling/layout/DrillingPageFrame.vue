@@ -1,7 +1,7 @@
 <template>
   <section class="drilling-page-frame" :class="embedded?'drilling-embedded':'app-container'">
     <h1 class="sr-only">{{ title }}</h1>
-    <el-form v-if="showField&&!embedded&&!basicOnly" inline class="drilling-field-search">
+    <el-form v-if="showField&&!embedded&&(!basicOnly||showBasicField)" inline class="drilling-field-search">
       <el-form-item label="工程井场"><el-cascader v-model="fieldPath" :options="fieldOptions" filterable :props="{emitPath:true}" placeholder="区块 / 井场" style="width:320px" /></el-form-item>
     </el-form>
     <!-- Engineering pages expose the block/field/well/wellbore hierarchy. -->
@@ -15,7 +15,7 @@ import useUserStore from '@/store/modules/user'
 import { moduleForPath } from '@/security/access'
 import { useDrillingContext } from '../composables/useDrillingContext'
 import './drilling.css'
-const props=defineProps({title:{type:String,required:true},showField:{type:Boolean,default:true},basicContext:{type:Boolean,default:false}})
+const props=defineProps({title:{type:String,required:true},showField:{type:Boolean,default:true},basicContext:{type:Boolean,default:false},showBasicField:{type:Boolean,default:false}})
 const embedded=inject('drillingEmbedded',false)
 const route=useRoute(),user=useUserStore()
 const basicOnly=computed(()=>props.basicContext||['alerts','versions','history','reports','connectors'].includes(moduleForPath(route.path,route.query)))

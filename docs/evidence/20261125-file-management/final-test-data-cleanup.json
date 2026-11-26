@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-26T00:40:34.533608",
+  "removed_nonbusiness_file_relations": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "package_originals_preserved": true,
+  "removed_negative_test_source": 565,
+  "removed_negative_test_file_metadata": 565,
+  "shared_original_reference_count": 0,
+  "physical_unreferenced_test_object_deleted": true,
+  "protected_historical_version": 562,
+  "protected_reason": "completed anti-collision task input snapshot; original retained"
+}

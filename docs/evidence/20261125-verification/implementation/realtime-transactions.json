@@ -1,0 +1,1192 @@
+[
+  {
+    "protocol": "WITS_TCP",
+    "simulation": true,
+    "test_reference_assumption": "模拟设备采用与基线一致的坐标轴，磁偏角和收敛角均明确设为0，不作为现场地磁参数验收",
+    "baseline_version": 498,
+    "connector_id": 11,
+    "wellbore_id": 285,
+    "input_stations": [
+      {
+        "md": 170.04,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 170.04,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 170.04, \"tvd\": 170.04, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      },
+      {
+        "md": 179.79,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 179.79,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 179.79, \"tvd\": 179.79, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      },
+      {
+        "md": 189.74,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 189.74,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 189.74, \"tvd\": 189.74, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      }
+    ],
+    "poll_http_ms": 164.18050000356743,
+    "response": {
+      "code": 200,
+      "results": [
+        {
+          "outcome": "SUCCESS",
+          "id": 11,
+          "count": 3,
+          "timings": {
+            "connector_prepare_ms": 0.347541,
+            "transport_decode_and_inbox_ms": 83.6515,
+            "coordinate_normalization_ms": 2.14575,
+            "ingest_gateway_ms": 48.385834,
+            "version_transaction_commit_ms": 29.864917,
+            "normalization_roundtrip_ms": 4.256334,
+            "deduplication_ms": 3.404416,
+            "gateway_validation_and_inbox_ms": 4.668333,
+            "gateway_total_ms": 42.194583,
+            "cursor_commit_ms": 1.3375,
+            "connector_processing_ms": 135.873875,
+            "connector_total_ms": 138.885875
+          }
+        }
+      ]
+    },
+    "sql_runs": [
+      {
+        "run_id": 146,
+        "connector_id": 11,
+        "outcome": "SUCCESS",
+        "record_count": 3,
+        "survey_version_id": 499,
+        "message": "已读取并完成持久化检查",
+        "create_by": "admin",
+        "create_time": "2026-11-25 22:05:56",
+        "timings_json": "{\"cursor_commit_ms\": 1.3375, \"deduplication_ms\": 3.404416, \"gateway_total_ms\": 42.194583, \"ingest_gateway_ms\": 48.385834, \"connector_prepare_ms\": 0.347541, \"connector_processing_ms\": 135.873875, \"normalization_roundtrip_ms\": 4.256334, \"coordinate_normalization_ms\": 2.14575, \"transport_decode_and_inbox_ms\": 83.6515, \"version_transaction_commit_ms\": 29.864917, \"gateway_validation_and_inbox_ms\": 4.668333}",
+        "field_id": 18
+      }
+    ],
+    "database_head": {
+      "survey_version_id": 499,
+      "n": 6
+    },
+    "replayed_head": 499,
+    "replay_http_ms": 39.90333300316706,
+    "replay": {
+      "field_id": 18,
+      "duplicates": 0,
+      "accepted": [
+        {
+          "inclination": 0.0,
+          "md": 170.04,
+          "raw": {
+            "raw_json": "{\"md\": 170.04, \"tvd\": 170.04, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 170.04,
+            "dogleg": 0.0,
+            "md": 170.04,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:11:wellbore:285",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:11:wellbore:285",
+          "well_id": "105"
+        },
+        {
+          "inclination": 0.0,
+          "md": 179.79,
+          "raw": {
+            "raw_json": "{\"md\": 179.79, \"tvd\": 179.79, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 179.79,
+            "dogleg": 0.0,
+            "md": 179.79,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:11:wellbore:285",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:11:wellbore:285",
+          "well_id": "105"
+        },
+        {
+          "inclination": 0.0,
+          "md": 189.74,
+          "raw": {
+            "raw_json": "{\"md\": 189.74, \"tvd\": 189.74, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 189.74,
+            "dogleg": 0.0,
+            "md": 189.74,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:11:wellbore:285",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:11:wellbore:285",
+          "well_id": "105"
+        }
+      ],
+      "source": "CONNECTOR:11:wellbore:285",
+      "flushed": [],
+      "duplicate_events": 0.0,
+      "out_of_order_events": [],
+      "out_of_order": 0,
+      "persistence_status": "NO_NEW_STATIONS",
+      "invalid": [],
+      "timings": {
+        "normalization_roundtrip_ms": 6.033083,
+        "version_transaction_commit_ms": 3.44675,
+        "gateway_validation_and_inbox_ms": 4.485042,
+        "gateway_total_ms": 21.934167,
+        "deduplication_ms": 7.969209
+      },
+      "commit_required": true
+    },
+    "pass": true
+  },
+  {
+    "protocol": "SERIAL",
+    "simulation": true,
+    "test_reference_assumption": "模拟设备采用与基线一致的坐标轴，磁偏角和收敛角均明确设为0，不作为现场地磁参数验收",
+    "baseline_version": 500,
+    "connector_id": 12,
+    "wellbore_id": 286,
+    "input_stations": [
+      {
+        "md": 170.04,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 170.04,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 170.04, \"tvd\": 170.04, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      },
+      {
+        "md": 179.79,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 179.79,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 179.79, \"tvd\": 179.79, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      },
+      {
+        "md": 189.74,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 189.74,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 189.74, \"tvd\": 189.74, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      }
+    ],
+    "poll_http_ms": 476.091999997152,
+    "response": {
+      "code": 200,
+      "results": [
+        {
+          "outcome": "SUCCESS",
+          "id": 12,
+          "count": 3,
+          "timings": {
+            "connector_prepare_ms": 0.1355,
+            "transport_decode_and_inbox_ms": 423.018,
+            "coordinate_normalization_ms": 3.045292,
+            "ingest_gateway_ms": 36.279417,
+            "version_transaction_commit_ms": 23.604791,
+            "normalization_roundtrip_ms": 2.12025,
+            "deduplication_ms": 4.253542,
+            "gateway_validation_and_inbox_ms": 4.692917,
+            "gateway_total_ms": 34.671584,
+            "cursor_commit_ms": 0.459458,
+            "connector_processing_ms": 462.939334,
+            "connector_total_ms": 463.661917
+          }
+        }
+      ]
+    },
+    "sql_runs": [
+      {
+        "run_id": 147,
+        "connector_id": 12,
+        "outcome": "SUCCESS",
+        "record_count": 3,
+        "survey_version_id": 501,
+        "message": "已读取并完成持久化检查",
+        "create_by": "admin",
+        "create_time": "2026-11-25 22:05:57",
+        "timings_json": "{\"cursor_commit_ms\": 0.459458, \"deduplication_ms\": 4.253542, \"gateway_total_ms\": 34.671584, \"ingest_gateway_ms\": 36.279417, \"connector_prepare_ms\": 0.1355, \"connector_processing_ms\": 462.939334, \"normalization_roundtrip_ms\": 2.12025, \"coordinate_normalization_ms\": 3.045292, \"transport_decode_and_inbox_ms\": 423.018, \"version_transaction_commit_ms\": 23.604791, \"gateway_validation_and_inbox_ms\": 4.692917}",
+        "field_id": 18
+      }
+    ],
+    "database_head": {
+      "survey_version_id": 501,
+      "n": 6
+    },
+    "replayed_head": 501,
+    "replay_http_ms": 28.454708997742273,
+    "replay": {
+      "field_id": 18,
+      "duplicates": 0,
+      "accepted": [
+        {
+          "inclination": 0.0,
+          "md": 170.04,
+          "raw": {
+            "raw_json": "{\"md\": 170.04, \"tvd\": 170.04, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 170.04,
+            "dogleg": 0.0,
+            "md": 170.04,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:12:wellbore:286",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:12:wellbore:286",
+          "well_id": "105"
+        },
+        {
+          "inclination": 0.0,
+          "md": 179.79,
+          "raw": {
+            "raw_json": "{\"md\": 179.79, \"tvd\": 179.79, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 179.79,
+            "dogleg": 0.0,
+            "md": 179.79,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:12:wellbore:286",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:12:wellbore:286",
+          "well_id": "105"
+        },
+        {
+          "inclination": 0.0,
+          "md": 189.74,
+          "raw": {
+            "raw_json": "{\"md\": 189.74, \"tvd\": 189.74, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 189.74,
+            "dogleg": 0.0,
+            "md": 189.74,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:12:wellbore:286",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:12:wellbore:286",
+          "well_id": "105"
+        }
+      ],
+      "source": "CONNECTOR:12:wellbore:286",
+      "flushed": [],
+      "duplicate_events": 0.0,
+      "out_of_order_events": [],
+      "out_of_order": 0,
+      "persistence_status": "NO_NEW_STATIONS",
+      "invalid": [],
+      "timings": {
+        "normalization_roundtrip_ms": 3.629375,
+        "version_transaction_commit_ms": 3.833792,
+        "gateway_validation_and_inbox_ms": 4.00625,
+        "gateway_total_ms": 15.068041,
+        "deduplication_ms": 3.598458
+      },
+      "commit_required": true
+    },
+    "pass": true
+  },
+  {
+    "protocol": "WITSML_1_4_1",
+    "simulation": true,
+    "test_reference_assumption": "模拟设备采用与基线一致的坐标轴，磁偏角和收敛角均明确设为0，不作为现场地磁参数验收",
+    "baseline_version": 502,
+    "connector_id": 13,
+    "wellbore_id": 287,
+    "input_stations": [
+      {
+        "md": 170.04,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 170.04,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 170.04, \"tvd\": 170.04, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      },
+      {
+        "md": 179.79,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 179.79,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 179.79, \"tvd\": 179.79, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      },
+      {
+        "md": 189.74,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 189.74,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 189.74, \"tvd\": 189.74, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      }
+    ],
+    "poll_http_ms": 1266.2313749970053,
+    "response": {
+      "code": 200,
+      "results": [
+        {
+          "outcome": "SUCCESS",
+          "id": 13,
+          "count": 6,
+          "timings": {
+            "connector_prepare_ms": 0.166834,
+            "transport_decode_and_inbox_ms": 1227.618916,
+            "coordinate_normalization_ms": 1.265167,
+            "ingest_gateway_ms": 26.578958,
+            "version_transaction_commit_ms": 14.696959,
+            "normalization_roundtrip_ms": 1.283,
+            "deduplication_ms": 6.348458,
+            "gateway_validation_and_inbox_ms": 3.248292,
+            "gateway_total_ms": 25.57675,
+            "cursor_commit_ms": 0.938125,
+            "connector_processing_ms": 1256.568584,
+            "connector_total_ms": 1257.013834
+          }
+        }
+      ]
+    },
+    "sql_runs": [
+      {
+        "run_id": 148,
+        "connector_id": 13,
+        "outcome": "SUCCESS",
+        "record_count": 6,
+        "survey_version_id": 503,
+        "message": "已读取并完成持久化检查",
+        "create_by": "admin",
+        "create_time": "2026-11-25 22:05:58",
+        "timings_json": "{\"cursor_commit_ms\": 0.938125, \"deduplication_ms\": 6.348458, \"gateway_total_ms\": 25.57675, \"ingest_gateway_ms\": 26.578958, \"connector_prepare_ms\": 0.166834, \"connector_processing_ms\": 1256.568584, \"normalization_roundtrip_ms\": 1.283, \"coordinate_normalization_ms\": 1.265167, \"transport_decode_and_inbox_ms\": 1227.618916, \"version_transaction_commit_ms\": 14.696959, \"gateway_validation_and_inbox_ms\": 3.248292}",
+        "field_id": 18
+      }
+    ],
+    "database_head": {
+      "survey_version_id": 503,
+      "n": 6
+    },
+    "replayed_head": 503,
+    "replay_http_ms": 15.893083000264596,
+    "replay": {
+      "field_id": 18,
+      "duplicates": 0,
+      "accepted": [
+        {
+          "inclination": 0.0,
+          "md": 170.04,
+          "raw": {
+            "raw_json": "{\"md\": 170.04, \"tvd\": 170.04, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 170.04,
+            "dogleg": 0.0,
+            "md": 170.04,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:13:wellbore:287",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:13:wellbore:287",
+          "well_id": "105"
+        },
+        {
+          "inclination": 0.0,
+          "md": 179.79,
+          "raw": {
+            "raw_json": "{\"md\": 179.79, \"tvd\": 179.79, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 179.79,
+            "dogleg": 0.0,
+            "md": 179.79,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:13:wellbore:287",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:13:wellbore:287",
+          "well_id": "105"
+        },
+        {
+          "inclination": 0.0,
+          "md": 189.74,
+          "raw": {
+            "raw_json": "{\"md\": 189.74, \"tvd\": 189.74, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 189.74,
+            "dogleg": 0.0,
+            "md": 189.74,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:13:wellbore:287",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:13:wellbore:287",
+          "well_id": "105"
+        }
+      ],
+      "source": "CONNECTOR:13:wellbore:287",
+      "flushed": [],
+      "duplicate_events": 0.0,
+      "out_of_order_events": [],
+      "out_of_order": 0,
+      "persistence_status": "NO_NEW_STATIONS",
+      "invalid": [],
+      "timings": {
+        "normalization_roundtrip_ms": 2.920916,
+        "version_transaction_commit_ms": 1.677209,
+        "gateway_validation_and_inbox_ms": 1.759375,
+        "gateway_total_ms": 8.767375,
+        "deduplication_ms": 2.40975
+      },
+      "commit_required": true
+    },
+    "pass": true
+  },
+  {
+    "protocol": "WITSML_2_0",
+    "simulation": true,
+    "test_reference_assumption": "模拟设备采用与基线一致的坐标轴，磁偏角和收敛角均明确设为0，不作为现场地磁参数验收",
+    "baseline_version": 504,
+    "connector_id": 14,
+    "wellbore_id": 288,
+    "input_stations": [
+      {
+        "md": 170.04,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 170.04,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 170.04, \"tvd\": 170.04, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      },
+      {
+        "md": 179.79,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 179.79,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 179.79, \"tvd\": 179.79, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      },
+      {
+        "md": 189.74,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 189.74,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 189.74, \"tvd\": 189.74, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      }
+    ],
+    "poll_http_ms": 746.7199160018936,
+    "response": {
+      "code": 200,
+      "results": [
+        {
+          "outcome": "SUCCESS",
+          "id": 14,
+          "count": 6,
+          "timings": {
+            "connector_prepare_ms": 0.178834,
+            "transport_decode_and_inbox_ms": 706.084958,
+            "coordinate_normalization_ms": 1.053708,
+            "ingest_gateway_ms": 29.517209,
+            "version_transaction_commit_ms": 18.516334,
+            "normalization_roundtrip_ms": 1.219,
+            "deduplication_ms": 5.636125,
+            "gateway_validation_and_inbox_ms": 2.987791,
+            "gateway_total_ms": 28.359291,
+            "cursor_commit_ms": 0.571041,
+            "connector_processing_ms": 737.406,
+            "connector_total_ms": 737.666542
+          }
+        }
+      ]
+    },
+    "sql_runs": [
+      {
+        "run_id": 149,
+        "connector_id": 14,
+        "outcome": "SUCCESS",
+        "record_count": 6,
+        "survey_version_id": 505,
+        "message": "已读取并完成持久化检查",
+        "create_by": "admin",
+        "create_time": "2026-11-25 22:05:59",
+        "timings_json": "{\"cursor_commit_ms\": 0.571041, \"deduplication_ms\": 5.636125, \"gateway_total_ms\": 28.359291, \"ingest_gateway_ms\": 29.517209, \"connector_prepare_ms\": 0.178834, \"connector_processing_ms\": 737.406, \"normalization_roundtrip_ms\": 1.219, \"coordinate_normalization_ms\": 1.053708, \"transport_decode_and_inbox_ms\": 706.084958, \"version_transaction_commit_ms\": 18.516334, \"gateway_validation_and_inbox_ms\": 2.987791}",
+        "field_id": 18
+      }
+    ],
+    "database_head": {
+      "survey_version_id": 505,
+      "n": 6
+    },
+    "replayed_head": 505,
+    "replay_http_ms": 18.697792002058122,
+    "replay": {
+      "field_id": 18,
+      "duplicates": 0,
+      "accepted": [
+        {
+          "inclination": 0.0,
+          "md": 170.04,
+          "raw": {
+            "raw_json": "{\"md\": 170.04, \"tvd\": 170.04, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 170.04,
+            "dogleg": 0.0,
+            "md": 170.04,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:14:wellbore:288",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:14:wellbore:288",
+          "well_id": "105"
+        },
+        {
+          "inclination": 0.0,
+          "md": 179.79,
+          "raw": {
+            "raw_json": "{\"md\": 179.79, \"tvd\": 179.79, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 179.79,
+            "dogleg": 0.0,
+            "md": 179.79,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:14:wellbore:288",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:14:wellbore:288",
+          "well_id": "105"
+        },
+        {
+          "inclination": 0.0,
+          "md": 189.74,
+          "raw": {
+            "raw_json": "{\"md\": 189.74, \"tvd\": 189.74, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 189.74,
+            "dogleg": 0.0,
+            "md": 189.74,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:14:wellbore:288",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:14:wellbore:288",
+          "well_id": "105"
+        }
+      ],
+      "source": "CONNECTOR:14:wellbore:288",
+      "flushed": [],
+      "duplicate_events": 0.0,
+      "out_of_order_events": [],
+      "out_of_order": 0,
+      "persistence_status": "NO_NEW_STATIONS",
+      "invalid": [],
+      "timings": {
+        "normalization_roundtrip_ms": 3.262292,
+        "version_transaction_commit_ms": 2.399541,
+        "gateway_validation_and_inbox_ms": 3.586291,
+        "gateway_total_ms": 12.008708,
+        "deduplication_ms": 2.760542
+      },
+      "commit_required": true
+    },
+    "pass": true
+  },
+  {
+    "protocol": "SQLITE",
+    "simulation": true,
+    "test_reference_assumption": "模拟设备采用与基线一致的坐标轴，磁偏角和收敛角均明确设为0，不作为现场地磁参数验收",
+    "baseline_version": 506,
+    "connector_id": 15,
+    "wellbore_id": 289,
+    "input_stations": [
+      {
+        "md": 170.04,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 170.04,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 170.04, \"tvd\": 170.04, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      },
+      {
+        "md": 179.79,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 179.79,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 179.79, \"tvd\": 179.79, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      },
+      {
+        "md": 189.74,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 189.74,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 189.74, \"tvd\": 189.74, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      }
+    ],
+    "poll_http_ms": 34.52537499833852,
+    "response": {
+      "code": 200,
+      "results": [
+        {
+          "outcome": "SUCCESS",
+          "id": 15,
+          "count": 6,
+          "timings": {
+            "connector_prepare_ms": 0.234625,
+            "transport_decode_and_inbox_ms": 2.358167,
+            "coordinate_normalization_ms": 0.820833,
+            "ingest_gateway_ms": 24.001708,
+            "version_transaction_commit_ms": 14.746959,
+            "normalization_roundtrip_ms": 1.117375,
+            "deduplication_ms": 3.158291,
+            "gateway_validation_and_inbox_ms": 3.977042,
+            "gateway_total_ms": 22.999708,
+            "cursor_commit_ms": 0.36475,
+            "connector_processing_ms": 27.780333,
+            "connector_total_ms": 28.009667
+          }
+        }
+      ]
+    },
+    "sql_runs": [
+      {
+        "run_id": 150,
+        "connector_id": 15,
+        "outcome": "SUCCESS",
+        "record_count": 6,
+        "survey_version_id": 507,
+        "message": "已读取并完成持久化检查",
+        "create_by": "admin",
+        "create_time": "2026-11-25 22:05:59",
+        "timings_json": "{\"cursor_commit_ms\": 0.36475, \"deduplication_ms\": 3.158291, \"gateway_total_ms\": 22.999708, \"ingest_gateway_ms\": 24.001708, \"connector_prepare_ms\": 0.234625, \"connector_processing_ms\": 27.780333, \"normalization_roundtrip_ms\": 1.117375, \"coordinate_normalization_ms\": 0.820833, \"transport_decode_and_inbox_ms\": 2.358167, \"version_transaction_commit_ms\": 14.746959, \"gateway_validation_and_inbox_ms\": 3.977042}",
+        "field_id": 18
+      }
+    ],
+    "database_head": {
+      "survey_version_id": 507,
+      "n": 6
+    },
+    "replayed_head": 507,
+    "replay_http_ms": 16.663041002175305,
+    "replay": {
+      "field_id": 18,
+      "duplicates": 0,
+      "accepted": [
+        {
+          "inclination": 0.0,
+          "md": 170.04,
+          "raw": {
+            "raw_json": "{\"md\": 170.04, \"tvd\": 170.04, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 170.04,
+            "dogleg": 0.0,
+            "md": 170.04,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:15:wellbore:289",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:15:wellbore:289",
+          "well_id": "105"
+        },
+        {
+          "inclination": 0.0,
+          "md": 179.79,
+          "raw": {
+            "raw_json": "{\"md\": 179.79, \"tvd\": 179.79, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 179.79,
+            "dogleg": 0.0,
+            "md": 179.79,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:15:wellbore:289",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:15:wellbore:289",
+          "well_id": "105"
+        },
+        {
+          "inclination": 0.0,
+          "md": 189.74,
+          "raw": {
+            "raw_json": "{\"md\": 189.74, \"tvd\": 189.74, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 189.74,
+            "dogleg": 0.0,
+            "md": 189.74,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:15:wellbore:289",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:15:wellbore:289",
+          "well_id": "105"
+        }
+      ],
+      "source": "CONNECTOR:15:wellbore:289",
+      "flushed": [],
+      "duplicate_events": 0.0,
+      "out_of_order_events": [],
+      "out_of_order": 0,
+      "persistence_status": "NO_NEW_STATIONS",
+      "invalid": [],
+      "timings": {
+        "normalization_roundtrip_ms": 2.941833,
+        "version_transaction_commit_ms": 1.649417,
+        "gateway_validation_and_inbox_ms": 2.453875,
+        "gateway_total_ms": 9.6125,
+        "deduplication_ms": 2.56725
+      },
+      "commit_required": true
+    },
+    "pass": true
+  },
+  {
+    "protocol": "CSV",
+    "simulation": true,
+    "test_reference_assumption": "模拟设备采用与基线一致的坐标轴，磁偏角和收敛角均明确设为0，不作为现场地磁参数验收",
+    "baseline_version": 508,
+    "connector_id": 16,
+    "wellbore_id": 290,
+    "input_stations": [
+      {
+        "md": 170.04,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 170.04,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 170.04, \"tvd\": 170.04, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      },
+      {
+        "md": 179.79,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 179.79,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 179.79, \"tvd\": 179.79, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      },
+      {
+        "md": 189.74,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 189.74,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 189.74, \"tvd\": 189.74, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      }
+    ],
+    "poll_http_ms": 40.01754199998686,
+    "response": {
+      "code": 200,
+      "results": [
+        {
+          "outcome": "SUCCESS",
+          "id": 16,
+          "count": 6,
+          "timings": {
+            "connector_prepare_ms": 0.110333,
+            "transport_decode_and_inbox_ms": 3.82775,
+            "coordinate_normalization_ms": 1.2035,
+            "ingest_gateway_ms": 25.268542,
+            "version_transaction_commit_ms": 14.149084,
+            "normalization_roundtrip_ms": 1.638583,
+            "deduplication_ms": 4.249625,
+            "gateway_validation_and_inbox_ms": 4.318833,
+            "gateway_total_ms": 24.356166,
+            "cursor_commit_ms": 0.420792,
+            "connector_processing_ms": 30.83125,
+            "connector_total_ms": 31.3055
+          }
+        }
+      ]
+    },
+    "sql_runs": [
+      {
+        "run_id": 151,
+        "connector_id": 16,
+        "outcome": "SUCCESS",
+        "record_count": 6,
+        "survey_version_id": 509,
+        "message": "已读取并完成持久化检查",
+        "create_by": "admin",
+        "create_time": "2026-11-25 22:06:00",
+        "timings_json": "{\"cursor_commit_ms\": 0.420792, \"deduplication_ms\": 4.249625, \"gateway_total_ms\": 24.356166, \"ingest_gateway_ms\": 25.268542, \"connector_prepare_ms\": 0.110333, \"connector_processing_ms\": 30.83125, \"normalization_roundtrip_ms\": 1.638583, \"coordinate_normalization_ms\": 1.2035, \"transport_decode_and_inbox_ms\": 3.82775, \"version_transaction_commit_ms\": 14.149084, \"gateway_validation_and_inbox_ms\": 4.318833}",
+        "field_id": 18
+      }
+    ],
+    "database_head": {
+      "survey_version_id": 509,
+      "n": 6
+    },
+    "replayed_head": 509,
+    "replay_http_ms": 14.875207998557016,
+    "replay": {
+      "field_id": 18,
+      "duplicates": 0,
+      "accepted": [
+        {
+          "inclination": 0.0,
+          "md": 170.04,
+          "raw": {
+            "raw_json": "{\"md\": 170.04, \"tvd\": 170.04, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 170.04,
+            "dogleg": 0.0,
+            "md": 170.04,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:16:wellbore:290",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:16:wellbore:290",
+          "well_id": "105"
+        },
+        {
+          "inclination": 0.0,
+          "md": 179.79,
+          "raw": {
+            "raw_json": "{\"md\": 179.79, \"tvd\": 179.79, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 179.79,
+            "dogleg": 0.0,
+            "md": 179.79,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:16:wellbore:290",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:16:wellbore:290",
+          "well_id": "105"
+        },
+        {
+          "inclination": 0.0,
+          "md": 189.74,
+          "raw": {
+            "raw_json": "{\"md\": 189.74, \"tvd\": 189.74, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 189.74,
+            "dogleg": 0.0,
+            "md": 189.74,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:16:wellbore:290",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:16:wellbore:290",
+          "well_id": "105"
+        }
+      ],
+      "source": "CONNECTOR:16:wellbore:290",
+      "flushed": [],
+      "duplicate_events": 0.0,
+      "out_of_order_events": [],
+      "out_of_order": 0,
+      "persistence_status": "NO_NEW_STATIONS",
+      "invalid": [],
+      "timings": {
+        "normalization_roundtrip_ms": 2.853125,
+        "version_transaction_commit_ms": 2.299459,
+        "gateway_validation_and_inbox_ms": 1.637541,
+        "gateway_total_ms": 9.389041,
+        "deduplication_ms": 2.598875
+      },
+      "commit_required": true
+    },
+    "pass": true
+  },
+  {
+    "protocol": "EXCEL",
+    "simulation": true,
+    "test_reference_assumption": "模拟设备采用与基线一致的坐标轴，磁偏角和收敛角均明确设为0，不作为现场地磁参数验收",
+    "baseline_version": 510,
+    "connector_id": 17,
+    "wellbore_id": 291,
+    "input_stations": [
+      {
+        "md": 170.04,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 170.04,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 170.04, \"tvd\": 170.04, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      },
+      {
+        "md": 179.79,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 179.79,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 179.79, \"tvd\": 179.79, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      },
+      {
+        "md": 189.74,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 189.74,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "raw_json": "{\"md\": 189.74, \"tvd\": 189.74, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}"
+      }
+    ],
+    "poll_http_ms": 313.5347499992349,
+    "response": {
+      "code": 200,
+      "results": [
+        {
+          "outcome": "SUCCESS",
+          "id": 17,
+          "count": 6,
+          "timings": {
+            "connector_prepare_ms": 0.113041,
+            "transport_decode_and_inbox_ms": 281.398667,
+            "coordinate_normalization_ms": 1.082333,
+            "ingest_gateway_ms": 24.011125,
+            "version_transaction_commit_ms": 16.904875,
+            "normalization_roundtrip_ms": 0.838791,
+            "deduplication_ms": 3.290625,
+            "gateway_validation_and_inbox_ms": 2.15925,
+            "gateway_total_ms": 23.193583,
+            "cursor_commit_ms": 0.243209,
+            "connector_processing_ms": 306.848666,
+            "connector_total_ms": 307.051333
+          }
+        }
+      ]
+    },
+    "sql_runs": [
+      {
+        "run_id": 152,
+        "connector_id": 17,
+        "outcome": "SUCCESS",
+        "record_count": 6,
+        "survey_version_id": 511,
+        "message": "已读取并完成持久化检查",
+        "create_by": "admin",
+        "create_time": "2026-11-25 22:06:00",
+        "timings_json": "{\"cursor_commit_ms\": 0.243209, \"deduplication_ms\": 3.290625, \"gateway_total_ms\": 23.193583, \"ingest_gateway_ms\": 24.011125, \"connector_prepare_ms\": 0.113041, \"connector_processing_ms\": 306.848666, \"normalization_roundtrip_ms\": 0.838791, \"coordinate_normalization_ms\": 1.082333, \"transport_decode_and_inbox_ms\": 281.398667, \"version_transaction_commit_ms\": 16.904875, \"gateway_validation_and_inbox_ms\": 2.15925}",
+        "field_id": 18
+      }
+    ],
+    "database_head": {
+      "survey_version_id": 511,
+      "n": 6
+    },
+    "replayed_head": 511,
+    "replay_http_ms": 14.40379200357711,
+    "replay": {
+      "field_id": 18,
+      "duplicates": 0,
+      "accepted": [
+        {
+          "inclination": 0.0,
+          "md": 170.04,
+          "raw": {
+            "raw_json": "{\"md\": 170.04, \"tvd\": 170.04, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 170.04,
+            "dogleg": 0.0,
+            "md": 170.04,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:17:wellbore:291",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:17:wellbore:291",
+          "well_id": "105"
+        },
+        {
+          "inclination": 0.0,
+          "md": 179.79,
+          "raw": {
+            "raw_json": "{\"md\": 179.79, \"tvd\": 179.79, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 179.79,
+            "dogleg": 0.0,
+            "md": 179.79,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:17:wellbore:291",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:17:wellbore:291",
+          "well_id": "105"
+        },
+        {
+          "inclination": 0.0,
+          "md": 189.74,
+          "raw": {
+            "raw_json": "{\"md\": 189.74, \"tvd\": 189.74, \"east\": 435046.488, \"north\": 6478566.687, \"dogleg\": 0.0, \"azimuth\": 0.0, \"curvature\": 0.0, \"inclination\": 0.0}",
+            "inclination": 0.0,
+            "east": 435046.488,
+            "tvd": 189.74,
+            "dogleg": 0.0,
+            "md": 189.74,
+            "north": 6478566.687,
+            "azimuth": 0.0,
+            "source": "CONNECTOR:17:wellbore:291",
+            "well_id": "105",
+            "curvature": 0.0
+          },
+          "azimuth": 0.0,
+          "source": "CONNECTOR:17:wellbore:291",
+          "well_id": "105"
+        }
+      ],
+      "source": "CONNECTOR:17:wellbore:291",
+      "flushed": [],
+      "duplicate_events": 0.0,
+      "out_of_order_events": [],
+      "out_of_order": 0,
+      "persistence_status": "NO_NEW_STATIONS",
+      "invalid": [],
+      "timings": {
+        "normalization_roundtrip_ms": 2.198458,
+        "version_transaction_commit_ms": 2.214334,
+        "gateway_validation_and_inbox_ms": 1.357,
+        "gateway_total_ms": 7.514542,
+        "deduplication_ms": 1.744625
+      },
+      "commit_required": true
+    },
+    "pass": true
+  }
+]

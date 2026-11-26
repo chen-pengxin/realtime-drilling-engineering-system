@@ -67,6 +67,7 @@ public class AlgorithmGatewayController
     private final HttpClient httpClient = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(5)).build();
     private final JdbcTemplate jdbc;
     @org.springframework.beans.factory.annotation.Autowired private TrajectoryVersionSupport trajectoryVersions;
+    @org.springframework.beans.factory.annotation.Autowired private EngineeringLibraryService engineeringLibrary;
     private final TransactionTemplate transactions;
     @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.CenterTaskSnapshots centerSnapshots;
     @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.BusinessEventService businessEvents;
@@ -261,6 +262,7 @@ public class AlgorithmGatewayController
 
     private ResponseEntity<byte[]> ingestRealtimePayload(Map<String,Object> payload, RealtimeSender sender, String actor)
         throws IOException, InterruptedException {
+        long ingestionStarted=System.nanoTime();
         Long fieldId = fieldId(payload);
         Long wellId = requiredLong(payload, "well_id");
         Long requestedBore=optionalLong(payload.get("wellbore_id"));
@@ -302,7 +304,9 @@ public class AlgorithmGatewayController
         outbound.put("replay", true);
         outbound.put("flush", true);
         byte[] outboundBody = JSON.toJSONBytes(outbound);
+        long normalizerStarted=System.nanoTime();
         ResponseEntity<byte[]> response = sender.send(outboundBody);
+        long normalizerFinished=System.nanoTime();
         if (!response.getStatusCode().is2xxSuccessful()) return response;
 
         Map<String, Object> result = parseJsonBody(response.getBody());
@@ -311,8 +315,10 @@ public class AlgorithmGatewayController
         markRealtimeEventsReady(fieldId, wellId, source, accepted);
         accepted.addAll(loadRealtimeReadyEvents(fieldId, wellId, source));
         List<Map<String, Object>> eventsToCommit = uniqueRealtimeEvents(accepted, source, wellId);
+        long persistenceStarted=System.nanoTime();
         Long committedVersion = eventsToCommit.isEmpty() ? null : transactions.execute(status ->
                 persistRealtimeSurvey(fieldId, wellId, boreId, streamSource, eventsToCommit, actor));
+        result.put("timings",Map.of("gateway_validation_and_inbox_ms",(normalizerStarted-ingestionStarted)/1_000_000.0,"normalization_roundtrip_ms",(normalizerFinished-normalizerStarted)/1_000_000.0,"deduplication_ms",(persistenceStarted-normalizerFinished)/1_000_000.0,"version_transaction_commit_ms",(System.nanoTime()-persistenceStarted)/1_000_000.0,"gateway_total_ms",(System.nanoTime()-ingestionStarted)/1_000_000.0));
         result.put("duplicate_events", number(result.get("duplicates"), 0.0) + repeatedCount);
         result.put("persisted_survey_version_id", committedVersion);
         result.put("persistence_status", accepted.isEmpty() ? "BUFFERED" :
@@ -1363,6 +1369,8 @@ public class AlgorithmGatewayController
                     rawSnapshot == null ? JSON.toJSONString(station) : rawSnapshot);
         }
         trajectoryVersions.registerActualSnapshot(versionId,currentVersionId,"INCREMENTAL",eventNumber(firstStation,"md"));
+        Long publishedBore=jdbc.queryForObject("SELECT wellbore_id FROM drilling_trajectory_version WHERE survey_version_id=?",Long.class,versionId);
+        engineeringLibrary.registerImportedTrajectory(fieldId,wellId,publishedBore,versionId,null,"ACTUAL","实时测斜","","TRAJECTORY_DATA");
         for (Map<String, Object> event : additions)
             updateRealtimeEvent(fieldId, wellId, textOr(event.get("source"), source),
                     realtimeEventKey(textOr(event.get("source"), source), wellId, event),

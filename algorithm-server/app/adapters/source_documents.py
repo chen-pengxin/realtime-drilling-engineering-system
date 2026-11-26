@@ -8,7 +8,7 @@ tables; a trajectory table needs an unambiguous MD/INC/AZI header.
 from __future__ import annotations
 from dataclasses import dataclass,field,asdict
 from pathlib import Path
-import csv,hashlib,io,json,math,re,subprocess,tempfile,zipfile
+import csv,hashlib,io,json,math,re,subprocess,tempfile,zipfile,time
 from copy import copy, deepcopy
 from typing import Any
 from app.shared.trajectory.min_curvature import compute_minimum_curvature
@@ -25,6 +25,9 @@ ALIASES={
  'closure_azimuth':('平移方位','闭合方位'),
  'horizontal_length':('水平长度',),
  'apparent_horizontal_length':('视平长','视平移'),
+ 'offset_north':('offset north','offset_north','+N/-S'),
+ 'offset_east':('offset east','offset_east','+E/-W'),
+ 'build_rate':('build rate','增斜率'), 'turn_rate':('turn rate','转向率'),
 }
 def norm(x):return re.sub(r'[\s_（）()°/\\\-\r\n\[\]]','',str(x or '')).lower()
 def columns(row):
@@ -99,14 +102,16 @@ def parse_statoil(text):
   try:
    values=list(map(number,cells))
    if len(values)<3:continue
-   row=dict(zip(('md','inclination','azimuth','tvd','offset_e','offset_n','east','north','dls'),values));row['source_row']=i+1;row['raw_cells']=cells;rows.append(row)
+   row=dict(zip(('md','inclination','azimuth','tvd','offset_e','offset_n','east','north','dogleg'),values));row['source_row']=i+1;row['raw_cells']=cells;rows.append(row)
   except ValueError:continue
  ref={'north_reference':'GRID_NORTH' if meta.get('North Reference','').lower()=='grid' else 'TRUE_NORTH','length_unit':'m','angle_unit':'deg','coordinate_system':f"{meta.get('Geo Datum','UNKNOWN')} / {meta.get('Map-Zone','UNKNOWN')}",'depth_datum':meta.get('Datum Name'),'vertical_section_azimuth':None,'metadata':meta}
  try:ref['vertical_section_azimuth']=number(meta.get('Vertical Section Direction','0').replace('deg',''))
  except ValueError:pass
  if rows:
   ref['origin_north']=rows[0].get('north',0.);ref['origin_east']=rows[0].get('east',0.);ref['origin_tvd']=rows[0].get('tvd',0.);ref['origin_md']=rows[0]['md'];ref['reference_status']='READY' if rows[0]['md']==0 else 'NEEDS_MD0_HISTORY'
- return [ExtractedTrajectory('SURVEY LIST',list(ALIASES),rows,{'md':0,'inclination':1,'azimuth':2},ref,'ACTUAL',meta.get('Survey Name',''))] if rows else []
+  ref['wellhead_north']=rows[0].get('north',0.)-rows[0].get('offset_n',0.);ref['wellhead_east']=rows[0].get('east',0.)-rows[0].get('offset_e',0.)
+ fields=('md','inclination','azimuth','tvd','offset_e','offset_n','east','north','dogleg')
+ return [ExtractedTrajectory('SURVEY LIST',list(fields),rows,dict(zip(fields,range(len(fields)))),ref,'ACTUAL',meta.get('Survey Name',''))] if rows else []
 
 def _text_tables(text,kind='ACTUAL'):
  native=parse_statoil(text)
@@ -122,13 +127,31 @@ def _text_tables(text,kind='ACTUAL'):
   else:rows.append(line.split())
  return extract_tables(rows,'text',{},kind)
 
-def inspect_document(path,*,original_name=None,default_kind=None):
+def inspect_document(path,*,original_name=None,default_kind=None,selection=None):
+ started=time.perf_counter()
+ result=_inspect_document(path,original_name=original_name,default_kind=default_kind,selection=selection)
+ result.setdefault('timings',{})['parse_total_ms']=(time.perf_counter()-started)*1000
+ result['metadata']['parse_timings']=result['timings']
+ return result
+
+def _inspect_document(path,*,original_name=None,default_kind=None,selection=None):
+ started=time.perf_counter();timings={}
  p=Path(path);data=p.read_bytes();name=original_name or p.name;suffix=Path(name).suffix.lower();kind=default_kind or ('DESIGN' if any(x in name.upper() for x in ('PLAN','PROTOTYPE','设计')) and 'ACTUAL' not in name.upper() else 'ACTUAL')
  result={'name':name,'sha256':hashlib.sha256(data).hexdigest(),'size':len(data),'format':suffix.lstrip('.') or 'text','trajectories':[],'diagnostics':[],'metadata':{},'text_excerpt':''}
  tables=[];alltext=''
  try:
   from .document_structure import inspect_structure
-  document,specialized=inspect_structure(data,name,kind)
+  edm=bool(suffix=='.xml' and (str(name).lower().endswith('.edm.xml') or b'DB_Version=EDM' in data[:5000] or re.search(br'<(?:\w+:)?CD_(?:PROJECT|WELL|SITE)\b',data[:500000])))
+  if edm:
+   from .welleng_exchange import inspect_edm
+   document,specialized=inspect_edm(p,selection)
+  elif suffix=='.zip' or suffix in ('.xml','.witsml') and re.search(br'<(?:\w+:)?log(?:s|\s|>)',data[:30000]) and b'1series' in data[:30000]:
+   from .welleng_exchange import inspect_witsml_package
+   document,specialized=inspect_witsml_package(p,selection)
+   if not document['blocks']:document,specialized=inspect_structure(data,name,kind)
+  else:document,specialized=inspect_structure(data,name,kind)
+  timings['decode_and_structure_ms']=(time.perf_counter()-started)*1000
+  stage=time.perf_counter()
   result['document']=document
   result['format']=document['format']
   result['metadata'].update(document.get('metadata',{}))
@@ -137,33 +160,43 @@ def inspect_document(path,*,original_name=None,default_kind=None):
   for block in document['blocks']:
    if block['type']=='TEXT':texts.append(block.get('text',''))
    if block['type']=='TABLE':
-    texts.extend(' | '.join(str(c) for c in row) for row in block.get('rows',[]))
-    if not specialized and not block.get('template') and not block['locator'].startswith('text:') and block['locator']!='text':
+    # Identity detection needs log headers, not millions of numerical curve
+    # cells. Keep the complete curves in the structured source instead.
+    texts.extend(' | '.join(str(c) for c in row) for row in (block.get('rows',[])[:1] if block.get('semantic_type')=='LOG_CURVES' else block.get('rows',[])))
+    if not specialized and block.get('semantic_type')!='LOG_CURVES' and not block.get('template') and not block['locator'].startswith('text:') and block['locator']!='text':
      table_kind='DESIGN' if block.get('semantic_type') in ('DESIGN_NODES','DESIGN_STATIONS') else kind
-     tables+=extract_tables(block.get('rows',[]),block['locator'],{},table_kind)
+     tables+=extract_tables(block.get('rows',[]),block['locator'],block.get('reference',{}),table_kind)
   alltext='\n'.join(texts)
   tables += [ExtractedTrajectory(**t) for t in specialized]
   if result['format'] in ('xls','xlsx'):
    result['metadata']['workbook_sheets']=list(dict.fromkeys(b['sheet'] for b in document['blocks'] if b.get('sheet')))
   if result['format'] in ('text','txt','csv','tsv','asc','dat','mwd','survey','md'):
    alltext,enc=decode(data);result['metadata']['encoding']=enc;tables=_text_tables(alltext,kind)
-  elif suffix in ('.xml','.witsml'):
-   import xml.etree.ElementTree as ET
-   root=ET.fromstring(data)
-   containers=[e for e in root.iter() if e.tag.rsplit('}',1)[-1].lower()=='trajectory'] or [root]
-   for ti,container in enumerate(containers,1):
-    rows=[];reference={};units={}
-    for si,station in enumerate(e for e in container.iter() if e.tag.rsplit('}',1)[-1].lower()=='trajectorystation'):
-     values={}
-     for child in station:
-      local=child.tag.rsplit('}',1)[-1].lower()
-      key={'md':'md','measureddepth':'md','incl':'inclination','inc':'inclination','inclination':'inclination','azi':'azimuth','azimuth':'azimuth','tvd':'tvd','north':'north','east':'east'}.get(local)
-      if key and child.text and child.text.strip():values[key]=number(child.text);units[key]=child.attrib.get('uom','')
-     if {'md','inclination','azimuth'}<=values.keys():rows.append({**values,'source_row':si+1})
+  elif suffix in ('.las','.sqlite','.sqlite3','.db','.wits','.lis','.wbp'):
+   from .standard_exchange import import_data
+   generic_log=False
+   if suffix=='.las':
+    names={str(name).upper() for name in result['metadata'].get('las_curve_names',[])}
+    generic_log=not (names&{'DEPT','DEPTH','MD'} and names&{'INC','INCL','INCLINATION'} and names&{'AZI','AZIM','AZIMUTH'})
+   parsed=[] if generic_log else import_data(data,suffix)
+   rows=[{**station.to_dict(),'source_row':i+1} for i,station in enumerate(parsed)]
+   reference={'length_unit':'m','angle_unit':'deg'}
+   tables=[]
+   if rows:tables.append(ExtractedTrajectory('exchange:survey',list(ALIASES),rows,{'md':0,'inclination':1,'azimuth':2},reference,kind,Path(name).stem))
+  elif suffix in ('.xml','.witsml') and not edm and result['format']!='witsml-log':
+   from .standard_exchange import validate_xml
+   from .witsml_pds import inspect_witsml
+   inspected=inspect_witsml(data)
+   if inspected['trajectories']:validate_xml(data,'read')
+   elif inspected['version']=='UNKNOWN':raise ValueError('缺少标准WITSML命名空间')
+   result['document']['parser_version']='source-content-2026.11.24.witsml.1'
+   result['metadata']['witsml_validator']='komle'
+   for ti,trajectory in enumerate(inspected['trajectories'],1):
+    rows=[{**row,'source_row':si+1} for si,row in enumerate(trajectory['stations'])]
     if rows:
-     reference={'length_unit':'ft' if units.get('md') in ('ft','ftUS') else 'm','angle_unit':'rad' if units.get('inclination')=='rad' else 'deg'}
-     tables.append(ExtractedTrajectory(f'xml:trajectory:{ti}',list(ALIASES),rows,{'md':0,'inclination':1,'azimuth':2},reference,kind,container.attrib.get('uid','')))
-   if not tables:raise ValueError('WITSML XML contains no trajectory stations')
+     reference={**trajectory.get('reference',{}),'witsml_version':inspected['version'],'trajectory_uid':trajectory.get('uid')}
+     tables.append(ExtractedTrajectory(f'xml:trajectory:{ti}',list(ALIASES),rows,{'md':0,'inclination':1,'azimuth':2},reference,kind,trajectory.get('name') or trajectory.get('uid') or ''))
+   if not tables and not any(o.get('type') in ('log','mudlog') for o in inspected.get('objects',[])):raise ValueError('WITSML XML中没有系统所需的轨迹或测量数据')
   elif document['status']=='UNSUPPORTED':result['diagnostics'].append({'code':'ATTACHMENT_ONLY','message':'原件归档；此文件类型未提取正文或表格'})
  except Exception as exc:
   from .document_structure import PARSER_VERSION
@@ -177,9 +210,22 @@ def inspect_document(path,*,original_name=None,default_kind=None):
   found=re.search(pattern,alltext,re.I)
   if found:result['metadata'][key]=float(found.group(1))
  from .engineering_tables import engineering_tables
+ timings['trajectory_extract_ms']=(time.perf_counter()-started)*1000-timings.get('decode_and_structure_ms',0)
+ stage=time.perf_counter()
  result['text_excerpt']=alltext[:250000]
  from app.domain.engineering_documents import describe_document
- result['engineering']=describe_document(name,result['text_excerpt'],str(p))
+ result['engineering']=describe_document(Path(name).name,result['text_excerpt'],str(name).replace('\\','/') if '/' in str(name) or '\\' in str(name) else str(p))
+ if result['format']=='las':
+  headers={str(v.get('mnemonic','')).upper():v.get('value') for v in result['metadata'].get('las',{}).get('well',[])}
+  if headers.get('WELL') and not result['engineering'].get('well'):result['engineering']['well']=str(headers['WELL'])
+  if headers.get('FLD') and not result['engineering'].get('source_project'):result['engineering']['source_project']=str(headers['FLD'])
+  if result['document'].get('blocks') and not tables:result['engineering']['document_role']='PRODUCTION_DATA'
+ relations=result['metadata'].get('engineering_relations') or []
+ if relations:
+  for key in ('well','wellbore','trajectory_kind'):
+   values={r.get(key) for r in relations if r.get(key)}
+   if len(values)==1:result['engineering'][key]=next(iter(values))
+  result['engineering']['document_role']='TRAJECTORY_DATA'
  # Engineering documents carry the coordinate/elevation evidence alongside
  # trajectory rows.  Preserve it as source metadata; a missing CRS or vertical
  # datum is intentionally left unresolved rather than guessed from coordinate
@@ -195,8 +241,24 @@ def inspect_document(path,*,original_name=None,default_kind=None):
   if value not in (None,''):
    result['metadata'][key]=value
  result['metadata']['engineering_tables']=engineering_tables(result.get('document',{}),alltext,result['metadata'])
+ from .business_fields import measurements,entity_basic
+ result['metadata']['business_measurements']=measurements(result.get('document',{}),data,name) if result.get('document',{}).get('status')!='FAILED' else {'records':[],'issues':[]}
+ result['metadata']['entity_basic']=entity_basic(result.get('document',{}))
+ # Exclude non-business sections from structured storage. Archived bytes are
+ # immutable and still provide the original preview and original download.
+ blocks=result.get('document',{}).get('blocks',[])
+ excluded=[b.get('locator') for b in blocks if b.get('semantic_type')=='CASING']
+ result['document']['blocks']=[b for b in blocks if b.get('semantic_type')!='CASING']
+ from .business_fields import _field
+ for block in result['document']['blocks']:
+  if block.get('semantic_type')=='LOG_CURVES' and block.get('rows'):
+   keep=[i for i,v in enumerate(block['rows'][0]) if _field(v)]
+   block['rows']=[[row[i] if i<len(row) else None for i in keep] for row in block['rows']]
+   block['columns']=[block.get('columns',[])[i] for i in keep if i<len(block.get('columns',[]))]
+ result['metadata']['business_cleaning']={'excluded_semantic_types':['CASING'],'excluded_locators':excluded,'original_preserved':True}
+ timings['business_clean_and_identity_ms']=(time.perf_counter()-stage)*1000
  for table in tables:
-  table.reference={**{k:v for k,v in result['metadata'].items() if k!='engineering_tables'},**table.reference}
+  table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations')},**table.reference}
   if engineering.get('coordinate_system_text'):
    table.reference.setdefault('coordinate_system_text',engineering['coordinate_system_text'])
   if engineering.get('coordinate_datum_name'):
@@ -206,6 +268,7 @@ def inspect_document(path,*,original_name=None,default_kind=None):
  result['trajectories']=[t.to_dict() for t in tables]
  attachment_codes={'ATTACHMENT_ONLY','BINARY_ATTACHMENT'}
  result['status']='REVIEW_REQUIRED' if any(d['code'] not in attachment_codes for d in result['diagnostics']) else 'PARSED' if tables or result.get('document',{}).get('blocks') else 'ATTACHMENT'
+ result['timings']=timings
  return result
 
 def map_source_table(data: bytes, original_name: str, selection: dict | None = None) -> dict:
@@ -327,7 +390,7 @@ def _station_values(row: dict, mapping: dict) -> dict:
     return {
         key: _export_number(row.get(key))
         for key in mapping
-        if key in set(ALIASES)|{"remark"}
+        if key in set(ALIASES)|{"remark","offset_n","offset_e","dls","northing","easting","latitude","longitude","vertical_section"}
     }
 
 
@@ -377,7 +440,7 @@ def _patch_rows(rows: list[list[Any]], extraction: dict, stations: list[dict], *
     return rows
 
 
-def _source_units(stations, reference):
+def _source_units(stations, reference, source_rows=None):
     """Invert the import normalization; source headers must describe the values."""
     unit = reference.get('length_unit', 'm')
     angle = reference.get('angle_unit', 'deg')
@@ -386,6 +449,11 @@ def _source_units(stations, reference):
     north = reference.get('north_reference', 'GRID_NORTH')
     correction = 0 if north == 'GRID_NORTH' else -float(reference.get('meridian_convergence', 0)) + (float(reference.get('magnetic_declination', 0)) if north == 'MAGNETIC_NORTH' else 0)
     result = []
+    first=(source_rows or [{}])[0]
+    # Statoil offset zero can differ from the first measured station. Derive
+    # that translation from paired source columns, never from an MD=0 guess.
+    n0=float(reference.get('wellhead_north',reference.get('site_north',float(first.get('north',0))-float(first.get('offset_n',first.get('offset_north',0))))))
+    e0=float(reference.get('wellhead_east',reference.get('site_east',float(first.get('east',0))-float(first.get('offset_e',first.get('offset_east',0))))))
     for row in stations:
         item = dict(row)
         for key in ('md', 'north', 'east', 'tvd', 'closure_distance', 'horizontal_length', 'apparent_horizontal_length'):
@@ -394,6 +462,21 @@ def _source_units(stations, reference):
                 item[key] = (float(item[key])-offset) / scale
         if item.get('inclination') is not None:item['inclination'] = float(item['inclination']) * angular_scale
         if item.get('azimuth') is not None:item['azimuth'] = ((float(item['azimuth']) - correction) % 360) * angular_scale
+        for axis,origin,short in (('north',n0,'n'),('east',e0,'e')):
+            if row.get(axis) is not None:
+                value=(float(row[axis])-origin)/scale
+                item['offset_'+axis]=value;item['offset_'+short]=value;item['northing' if axis=='north' else 'easting']=item[axis]
+        if item.get('dogleg') is not None:item['dls']=item['dogleg']
+        if item.get('offset_n') is not None and item.get('offset_e') is not None:
+            n,e=item['offset_n'],item['offset_e'];item['closure_distance']=math.hypot(n,e);item['closure_azimuth']=math.degrees(math.atan2(e,n))%360
+            if reference.get('vertical_section_azimuth') is not None:
+                a=math.radians(float(reference['vertical_section_azimuth']));item['vertical_section']=item['apparent_horizontal_length']=n*math.cos(a)+e*math.sin(a)
+        if result:
+            length=float(item['md'])-float(result[-1]['md'])
+            if length>0:
+                item['build_rate']=(float(item['inclination'])-float(result[-1]['inclination']))/angular_scale/length*(100 if unit=='ft' else 30)
+                item['turn_rate']=((float(item['azimuth'])-float(result[-1]['azimuth']))/angular_scale+180)%360-180
+                item['turn_rate']*= (100 if unit=='ft' else 30)/length
         result.append(item)
     return result
 
@@ -422,6 +505,18 @@ def export_source_document(data: bytes, original_name: str, stations: list[dict]
     mapping = extraction.get("mapping") or {}
     if not locator or not mapping:
         raise ValueError("来源提取表缺少 locator 或字段映射")
+    if suffix=='.las':
+        from .las_exchange import patch_survey
+        reference=source_reference or extraction.get('reference') or {}
+        # LAS curves can use mixed units (MD in ft, N/E in m). Invert only
+        # the source frame here; the LAS adapter restores units per curve.
+        rows=_source_units(stations,{**reference,'length_unit':'m','angle_unit':'deg'})
+        return patch_survey(data,rows),original_name,'text/plain'
+    if suffix in ('.xml','.witsml'):
+        from .witsml_pds import patch_witsml
+        reference=source_reference or extraction.get('reference') or {}
+        rows=_source_units(stations,{**reference,'length_unit':'m','angle_unit':'deg','coordinates_are_offsets':False})
+        return patch_witsml(data,rows,locator,reference),original_name,'application/xml'
     if suffix=='.doc' and data.startswith(bytes.fromhex('D0CF11E0')):
         from .legacy_word import word_blocks,patch_word
         blocks,_=word_blocks(data,'ACTUAL')
@@ -445,11 +540,21 @@ def export_source_document(data: bytes, original_name: str, stations: list[dict]
         if len(matches)!=1:raise ValueError('旧Word中的来源轨迹表无法唯一定位，已停止回写')
         patched,_,_=export_source_document(converted,'source.docx',stations,matches[0],mode='PATCHED',source_reference=source_reference or extraction.get('reference'))
         return convert_office(patched,'.docx',suffix.lstrip('.')),original_name,'application/msword' if suffix=='.doc' else 'application/octet-stream'
-    stations = _source_units(stations, source_reference or extraction.get('reference') or {})
+    if locator=='SURVEY LIST':
+        extraction=deepcopy(extraction)
+        fields=('md','inclination','azimuth','tvd','offset_e','offset_n','east','north','dogleg')
+        extraction['mapping']=dict(zip(fields,range(len(fields))))
+    reference = source_reference or extraction.get('reference') or {}
+    if suffix == '.pdf' and locator.startswith('compass:'):
+        # COMPASS contains separate absolute and site-offset columns. The
+        # gateway's generic Chinese-header hint must not subtract the wellhead
+        # from the absolute coordinates before those columns are mapped.
+        reference = {**reference, 'coordinates_are_offsets': False}
+    stations = _source_units(stations, reference, extraction.get('rows'))
 
     if suffix=='.pdf':
         from .pdf_source_export import patch_pdf
-        return patch_pdf(data,stations,extraction,source_reference or {}),original_name,'application/pdf'
+        return patch_pdf(data,stations,extraction,reference),original_name,'application/pdf'
 
     if suffix in (".xlsx", ".xlsm") or data.startswith(b"PK") and suffix in (".xlsx", ".xlsm"):
         from openpyxl import load_workbook
@@ -554,40 +659,5 @@ def export_source_document(data: bytes, original_name: str, stations: list[dict]
                     output_lines.append(''.join(parts))
                 else:output_lines.append("  ".join(row))
         return (newline.join(output_lines) + (newline if text.endswith(("\n", "\r")) else "")).encode(encoding), original_name, "text/plain; charset=" + encoding
-
-    if suffix in (".xml", ".witsml"):
-        import xml.etree.ElementTree as ET
-        root = ET.fromstring(data)
-        containers=[e for e in root.iter() if e.tag.rsplit('}',1)[-1].lower()=='trajectory'] or [root]
-        container_index=int(locator.rsplit(':',1)[-1])-1 if locator.startswith('xml:trajectory:') else 0
-        if not 0<=container_index<len(containers):raise ValueError('WITSML 来源轨迹不存在')
-        container=containers[container_index]
-        candidates = [e for e in container.iter() if e.tag.rsplit("}", 1)[-1].lower() == "trajectorystation"]
-        if not candidates:
-            raise ValueError("WITSML 未发现 trajectoryStation")
-        parents={child:parent for parent in container.iter() for child in parent}
-        used_uids = {e.get('uid') for e in container.iter() if e.get('uid')}
-        for index,row in enumerate(stations):
-            if index<len(candidates):station=candidates[index]
-            else:
-                station=deepcopy(candidates[-1]);parent=parents[candidates[-1]];parent.insert(list(parent).index(candidates[-1])+1+(index-len(candidates)),station)
-                # A cloned measurement is a new WITSML object. Reusing its
-                # predecessor's uid makes consumers overwrite the old station.
-                uid = f"station-{index + 1}"
-                while uid in used_uids:
-                    uid += '-new'
-                station.set('uid', uid)
-                used_uids.add(uid)
-            def child_value(names):
-                for child in station:
-                    if child.tag.rsplit("}", 1)[-1].lower() in {name.lower() for name in names}:
-                        return child
-                return None
-            for key, names in {"md": {"md", "measuredDepth"}, "inclination": {"incl", "inc", "inclination"}, "azimuth": {"azi", "azimuth"}}.items():
-                node = child_value(names)
-                if node is not None and key in row:
-                    node.text = _export_number(row[key])
-        for station in candidates[len(stations):]:parents[station].remove(station)
-        return ET.tostring(root, encoding="utf-8", xml_declaration=True), original_name, "application/xml"
 
     raise ValueError("该来源格式尚无可靠的轨迹表回写器，原件已保留")

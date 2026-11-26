@@ -53,6 +53,16 @@ public class SourceContentController {
     return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).header("Cache-Control","private, max-age=3600").body(engine.binary("/source/original-preview",payload));
   }
 
+  @GetMapping("/workbook-preview") @RequiresPermissions("drilling:file:list")
+  public Map<String,Object> workbookPreview(@PathVariable Long fieldId,@PathVariable Long sourceId,
+      @RequestParam(defaultValue="") String sheet,@RequestParam(defaultValue="0") int rowStart,
+      @RequestParam(defaultValue="0") int columnStart) throws IOException{
+    var file=source(fieldId,sourceId,false);var payload=new LinkedHashMap<String,Object>();
+    payload.put("original_base64",Base64.getEncoder().encodeToString(files.readBytes(fieldId,((Number)file.get("file_id")).longValue())));
+    payload.put("original_name",file.get("original_name"));payload.put("selection",Map.of("sheet",sheet,"row_start",rowStart,"column_start",columnStart,"row_count",150,"column_count",60));
+    return engine.json("/source/workbook-preview",payload);
+  }
+
   @GetMapping("/content/{sectionId}")
   @RequiresPermissions("drilling:file:list")
   public Map<String,Object> section(@PathVariable Long fieldId,@PathVariable Long sourceId,@PathVariable Long sectionId,

@@ -1,0 +1,57 @@
+{
+  "request": {
+    "crs": "EPSG:23031",
+    "wellhead_east": 435046.488,
+    "wellhead_north": 6478566.687,
+    "altitude": 0,
+    "date": "2013-08-18",
+    "source": "local"
+  },
+  "http": 200,
+  "seconds": 0.028024082999763777,
+  "response": {
+    "latitude": 58.44102603224374,
+    "longitude": 1.8858244197966332,
+    "altitude": 0.0,
+    "date": "2013-08-18",
+    "model": "IGRF14",
+    "source": "local-igrf",
+    "local_validity": [
+      1900,
+      2030
+    ],
+    "total_intensity_nt": 50482.2287720047,
+    "dip_deg": 71.60048978681678,
+    "declination_deg": -1.2091647351675088,
+    "reference": {
+      "source": "local-igrf",
+      "model_name": "IGRF14",
+      "field-value": {
+        "total-intensity": {
+          "value": 50482.2287720047,
+          "units": "nT"
+        },
+        "declination": {
+          "value": -1.2091647351675088,
+          "units": "deg"
+        },
+        "inclination": {
+          "value": 71.60048978681678,
+          "units": "deg"
+        },
+        "north-intensity": {
+          "value": 15930.709187489012,
+          "units": "nT"
+        },
+        "east-intensity": {
+          "value": -336.2501070558175,
+          "units": "nT"
+        },
+        "vertical-intensity": {
+          "value": 47901.51211014301,
+          "units": "nT"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "input": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_logs_pr_WELL/15_9-F-1/03.PRESSURE/FM_PRESS_RAW_RUN4_MWD_1.LAS",
+  "sha256": "1fd9f9b79f7f77b397905c4d759e93136caebaa22ee96640e70b57b1eb053ff4",
+  "source_id": 516,
+  "wellbore_id": 271,
+  "upload_ms": 3114.0115829985007,
+  "confirmation_ms": 883.2040420020348,
+  "verification_elapsed_ms": 6502.819749999617,
+  "parse_timings": {
+    "decode_and_structure_ms": 33.278834001976065,
+    "trajectory_extract_ms": 2334.2281660006847,
+    "business_clean_and_identity_ms": 129.62237499596085,
+    "parse_total_ms": 2497.1377920010127
+  },
+  "upload_timings": {
+    "parse_total_ms": 2626.3682920034626,
+    "business_clean_and_identity_ms": 163.9395830061403,
+    "trajectory_extract_ms": 2428.0980830008048,
+    "decode_and_structure_ms": 34.322125000471715,
+    "gateway_parse_roundtrip_ms": 2783.370083,
+    "original_and_parse_database_ms": 141.060417,
+    "upload_service_ms": 2936.248875
+  },
+  "database": {
+    "n": 5338,
+    "min_md": 3462.6,
+    "max_md": 3462.6
+  },
+  "sample_records": [
+    {
+      "locator": "las:curves",
+      "source_row": 2,
+      "md": 3462.6,
+      "values_json": {
+        "md": 3462.6,
+        "channels": {
+          "TEMP": 82.563,
+          "TIME": 2.1,
+          "DD_PRESS": 42.660112
+        },
+        "pressure": 42.660112,
+        "temperature": 82.563,
+        "elapsed_time_s": 2.1
+      },
+      "units_json": {
+        "md": "m",
+        "channels": {
+          "TEMP": "degC",
+          "TIME": "s",
+          "DD_PRESS": "MPa"
+        },
+        "pressure": "MPa",
+        "temperature": "degC",
+        "elapsed_time_s": "s"
+      }
+    },
+    {
+      "locator": "las:curves",
+      "source_row": 3,
+      "md": 3462.6,
+      "values_json": {
+        "md": 3462.6,
+        "channels": {
+          "TEMP": 82.563,
+          "TIME": 2.2,
+          "DD_PRESS": 42.662186000000005
+        },
+        "pressure": 42.662186000000005,
+        "temperature": 82.563,
+        "elapsed_time_s": 2.2
+      },
+      "units_json": {
+        "md": "m",
+        "channels": {
+          "TEMP": "degC",
+          "TIME": "s",
+          "DD_PRESS": "MPa"
+        },
+        "pressure": "MPa",
+        "temperature": "degC",
+        "elapsed_time_s": "s"
+      }
+    },
+    {
+      "locator": "las:curves",
+      "source_row": 4,
+      "md": 3462.6,
+      "values_json": {
+        "md": 3462.6,
+        "channels": {
+          "TEMP": 82.563,
+          "TIME": 2.3,
+          "DD_PRESS": 42.658421
+        },
+        "pressure": 42.658421,
+        "temperature": 82.563,
+        "elapsed_time_s": 2.3
+      },
+      "units_json": {
+        "md": "m",
+        "channels": {
+          "TEMP": "degC",
+          "TIME": "s",
+          "DD_PRESS": "MPa"
+        },
+        "pressure": "MPa",
+        "temperature": "degC",
+        "elapsed_time_s": "s"
+      }
+    }
+  ],
+  "parsed_channels": [
+    "TIME",
+    "DD_PRESS",
+    "TEMP"
+  ],
+  "cleaning_issues": [],
+  "no_fabricated_trajectory": true,
+  "pass": true
+}

@@ -90,6 +90,8 @@ public class EngineeringLibraryController {
   @PostMapping("/nodes/{nodeId}/documents") @RequiresPermissions("drilling:file:add") @Transactional
   @ResponseStatus(HttpStatus.CREATED)
   public Map<String,Object> attachDocument(@PathVariable Long fieldId,@PathVariable Long nodeId,@RequestBody Map<String,Object>b){var n=library.fileTarget(fieldId,nodeId);return library.attachFile(EngineeringLibraryService.id(n.get("node_id")),EngineeringLibraryService.id(b.get("sourceId")),b);}
+  @PostMapping("/nodes/{nodeId}/file-proposal") @RequiresPermissions("drilling:file:list")
+  public Map<String,Object> fileProposal(@PathVariable Long fieldId,@PathVariable Long nodeId,@RequestBody Map<String,Object> body){return library.fileProposal(fieldId,nodeId,body);}
   @PostMapping("/nodes/{nodeId}/revisions") @RequiresPermissions("drilling:well:survey:import") @Transactional
   @ResponseStatus(HttpStatus.CREATED)
   public Map<String,Object> createRevision(@PathVariable Long fieldId,@PathVariable Long nodeId,@RequestBody Map<String,Object>b){var n=library.nodeInField(fieldId,nodeId,true);if(nodeId<0)throw new IllegalArgumentException("请先选择设计或实测成果节点");return library.createRevision(nodeId,b);}
@@ -146,13 +148,13 @@ public class EngineeringLibraryController {
   }
   @PutMapping("/documents/{documentId}/status") @RequiresPermissions("drilling:file:upload") @Transactional
   public void updateFileStatus(@PathVariable Long fieldId,@PathVariable Long documentId,@RequestBody Map<String,Object> body){
-    library.updateFileStatus(fieldId,documentId,Objects.toString(body.get("usageState"),""));
+    library.updateFileStatus(fieldId,documentId,Objects.toString(body.get("usageState"),""),EngineeringLibraryService.id(body.get("documentFileId")));
   }
 
   @GetMapping("/documents/{documentId}/impact") @RequiresPermissions("drilling:file:list")
-  public Map<String,Object> fileImpact(@PathVariable Long fieldId,@PathVariable Long documentId){return library.fileImpact(fieldId,documentId);}
+  public Map<String,Object> fileImpact(@PathVariable Long fieldId,@PathVariable Long documentId,@RequestParam(required=false) Long documentFileId){return library.fileImpact(fieldId,documentId,documentFileId);}
   @DeleteMapping("/documents/{documentId}") @RequiresPermissions("drilling:file:remove")
-  public void deleteDocument(@PathVariable Long fieldId,@PathVariable Long documentId){library.deleteDocument(fieldId,documentId);}
+  public void deleteDocument(@PathVariable Long fieldId,@PathVariable Long documentId,@RequestParam(required=false) Long documentFileId){library.deleteDocument(fieldId,documentId,documentFileId);}
 
 
 }

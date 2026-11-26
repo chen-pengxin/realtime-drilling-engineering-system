@@ -25,16 +25,16 @@
         <main class="scene-panel">
           <div class="panel-heading"><h3>三维井眼轨迹</h3><span>{{ riskLabel }}</span></div>
           <div class="scene-wrap">
-            <TrajectoryPlot v-if="sceneTrajectories.length" :trajectories="sceneTrajectories" :hidden="hidden" view="3d" :grid="grid" :nearest-pair="nearestPair" :risk-segments="riskSegments" />
+            <TrajectoryPlot v-if="sceneTrajectories.length" :trajectories="sceneTrajectories" :hidden="hidden" :markers="false" :show-targets="showTargets" :show-start-point="showStartPoint" view="3d" :grid="grid" :nearest-pair="nearestPair" :risk-segments="riskSegments" />
             <div v-else class="panel-empty">暂无实时轨迹数据</div>
           </div>
           <div class="scene-footer"><span>参与邻井 {{ network?.neighbor_count ?? 0 }} 口</span><span v-if="neighborNotice">{{neighborNotice}}</span><span>最近中心距 {{ nearestDistance }}</span><span>全井网风险 <b :class="`risk-text-${riskLevel.toLowerCase()}`">{{ riskLevelText }}</b></span></div>
         </main>
 
-        <aside v-if="settingsOpen" class="live-settings"><div class="panel-heading"><h3>可视化设置</h3><el-button text icon="Close" aria-label="关闭可视化设置" @click="settingsOpen=false" /></div><el-collapse :model-value="['styles','display']"><el-collapse-item title="轨迹显示" name="tracks"><TrajectoryVisibility v-model="hidden" :trajectories="sceneTrajectories" /></el-collapse-item><el-collapse-item title="轨迹样式" name="styles"><TrajectoryStyleSettings :trajectories="sceneTrajectories" /></el-collapse-item><el-collapse-item title="显示设置" name="display"><el-checkbox v-model="grid">坐标网格</el-checkbox></el-collapse-item></el-collapse></aside>
+        <aside v-if="settingsOpen" class="live-settings"><div class="panel-heading"><h3>可视化设置</h3><el-button text icon="Close" aria-label="关闭可视化设置" @click="settingsOpen=false" /></div><el-collapse :model-value="['styles','display']"><el-collapse-item title="轨迹显示" name="tracks"><TrajectoryVisibility v-model="hidden" :trajectories="sceneTrajectories" /></el-collapse-item><el-collapse-item title="轨迹样式" name="styles"><TrajectoryStyleSettings :trajectories="sceneTrajectories" /></el-collapse-item><el-collapse-item title="显示设置" name="display"><el-checkbox v-model="showTargets">显示靶点</el-checkbox><el-checkbox v-model="showStartPoint">显示起始点</el-checkbox><el-checkbox v-model="grid">坐标网格</el-checkbox></el-collapse-item></el-collapse></aside>
         <aside class="projection-panel">
-          <section class="projection"><div class="panel-heading"><h3>垂直剖面</h3><el-input-number v-model="profileAzimuth" :min="0" :max="360" :precision="1" controls-position="right" aria-label="剖面方位角" style="width:110px"/></div><TrajectoryPlot :trajectories="sceneTrajectories" :hidden="hidden" view="vertical" :azimuth="profileAzimuth" :grid="grid" :risk-segments="riskSegments" /></section>
-          <section class="projection"><div class="panel-heading"><h3>水平投影</h3><span>E–N</span></div><TrajectoryPlot :trajectories="sceneTrajectories" :hidden="hidden" view="horizontal" :grid="grid" :risk-segments="riskSegments" /></section>
+          <section class="projection"><div class="panel-heading"><h3>垂直剖面</h3><el-input-number v-model="profileAzimuth" :min="0" :max="360" :precision="1" controls-position="right" aria-label="剖面方位角" style="width:110px"/></div><TrajectoryPlot :trajectories="sceneTrajectories" :hidden="hidden" :markers="false" :show-targets="showTargets" :show-start-point="showStartPoint" view="vertical" :azimuth="profileAzimuth" :grid="grid" :risk-segments="riskSegments" /></section>
+          <section class="projection"><div class="panel-heading"><h3>水平投影</h3><span>E–N</span></div><TrajectoryPlot :trajectories="sceneTrajectories" :hidden="hidden" :markers="false" :show-targets="showTargets" :show-start-point="showStartPoint" view="horizontal" :grid="grid" :risk-segments="riskSegments" /></section>
         </aside>
       </div>
     </section>
@@ -59,7 +59,7 @@ import TrajectoryPlot from '@/components/TrajectoryPlot'
 import { useLiveDrilling } from '../composables/useLiveDrilling'
 import { enableCollisionAlarmSound, playCollisionAlarm } from '@/utils/realtimeCollision'
 const live=useLiveDrilling(),{bores,boreId,bore,detail:surveyVersion,latest:latestReading,network,prediction,futureRisk,trajectories:sceneTrajectories,loading,error:liveError,neighborNotice}=live
-const settingsOpen=ref(false),hidden=ref([]),grid=ref(true)
+const settingsOpen=ref(false),hidden=ref(['design']),showTargets=ref(false),showStartPoint=ref(false),grid=ref(true)
 const screenRef=ref(null),fullscreen=ref(false),alarmSoundEnabled=ref(false),profileAzimuth=ref(0)
 const boreLabel=wellborePath
 const selectedWellName=computed(()=>bore.value?boreLabel(bore.value):'暂无正钻井眼')

@@ -89,7 +89,10 @@ def preview_revision(payload):
     if not clean:
         raise ValueError("没有有效的测斜点")
     incoming_mds={r['md'] for r in clean}
-    normalized = {**reference, "source_reference": deepcopy(reference), "source_north_reference": reference.get("north_reference", "GRID_NORTH"),
+    source_reference = deepcopy(reference.get('source_reference') or reference)
+    while isinstance(source_reference.get('source_reference'), dict):
+        source_reference = source_reference['source_reference']
+    normalized = {**reference, "source_reference": source_reference, "source_north_reference": reference.get("north_reference", "GRID_NORTH"),
                   "north_reference": "GRID_NORTH", "length_unit": "m", "angle_unit": "deg"}
     if payload.get('extracted_reference') is not None:
         normalized['extracted_reference'] = deepcopy(payload['extracted_reference'])
@@ -115,7 +118,7 @@ def preview_revision(payload):
                 normalized[key] = deepcopy(reference[key])
         if payload.get('extracted_reference') is not None:
             normalized['extracted_reference'] = deepcopy(payload['extracted_reference'])
-        normalized['source_reference'] = deepcopy(reference)
+        normalized['source_reference'] = source_reference
         normalized.update(north_reference="GRID_NORTH", length_unit="m", angle_unit="deg",
                           origin_north=parent_origin[0], origin_east=parent_origin[1], origin_tvd=parent_origin[2])
         if revision == "RESURVEY":
@@ -191,12 +194,17 @@ def preview_revision(payload):
     if len(stations) < 2:
         raise ValueError("至少需要两个有效测斜点")
     stored = [s.to_dict() for s in stations]
+    metadata_by_md={float(row['md']):row for row in clean}
+    for row in stored:
+        source=metadata_by_md.get(float(row['md']),{})
+        for key in ('remark','is_key_node','source_covariance_nev_m2','source_tool_name'):
+            if key in source:row[key]=deepcopy(source[key])
     # Return calculated positions in the diff without recomputing its MD scope.
     positions = {r["md"]: r for r in stored}
     for change in changes:
         change["after"] = positions.get(change["md"])
     return {"stations": stored, "normalized_reference": normalized,
-            "table": standard_table(stations, kind=kind), "issues": issues,
+            "table": standard_table(stations, kind=kind,target_mds=payload.get("target_mds",()),source_rows=clean), "issues": issues,
             "has_error": any(i["severity"] == "ERROR" for i in issues),
             "count": len(stations), "calculation_method": "wellpath minimum curvature",
             "incremental_from_md": summary["affected_from_md"],

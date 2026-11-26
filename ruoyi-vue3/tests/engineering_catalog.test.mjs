@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { catalogPath, catalogCreationTarget, catalogAccess, catalogFileTargetAllowed, catalogUploadError } from '../src/utils/engineeringCatalog.js'
+import { catalogPath, catalogCreationTarget, catalogAccess, catalogFileTargetAllowed, catalogUploadError, catalogBoreConflict } from '../src/utils/engineeringCatalog.js'
+
+test('locked bore import rejects another branch but accepts source aliases and well summaries',()=>{
+  assert.match(catalogBoreConflict('WELLBORE','F-1 B','F-1 A'),/不一致/)
+  assert.equal(catalogBoreConflict('WELLBORE','15\/9-F-15A','F-15 A'),'')
+  assert.equal(catalogBoreConflict('WELL','F-1 B',''),'')
+  assert.equal(catalogBoreConflict('WELLBORE','','F-1 A'),'')
+})
 
 const block={node_id:-1000000000001,node_type:'BLOCK',block_id:1,node_name:'测试区块'}
 const field={node_id:-2000000000001,parent_id:block.node_id,node_type:'FIELD',field_id:1,node_name:'测试井场'}
@@ -42,7 +49,7 @@ test('field files can be managed without granting permission to create wells',()
   assert.equal(access.writeData,false)
   assert.equal(catalogFileTargetAllowed(field),true)
   assert.equal(catalogFileTargetAllowed({node_type:'INBOX',status:'ACTIVE'}),true)
-  assert.equal(catalogFileTargetAllowed(block),false)
+  assert.equal(catalogFileTargetAllowed(block),true)
 })
 test('read-only accounts keep viewing and export access without version writes',()=>{
   const access=catalogAccess(bore,['drilling:well:list','drilling:file:list'])
@@ -67,11 +74,14 @@ test('reference and archived objects remain read-only even for an administrator'
     assert.ok(catalogUploadError(node,'REFERENCE',''))
   }
 })
-test('ordinary field reports and classified wellbore trajectories have distinct ownership',()=>{
+test('hierarchical imports stage downstream associations and still require trajectory classification',()=>{
   assert.equal(catalogUploadError(field,'ENGINEERING_REPORT',''),'')
   assert.equal(catalogUploadError(field,'REFERENCE',''),'')
-  assert.ok(catalogUploadError(field,'TRAJECTORY_DATA','ACTUAL'))
-  assert.ok(catalogUploadError(well,'TRAJECTORY_DATA','DESIGN'))
+  for(const parent of [block,field,well]){
+    assert.equal(catalogUploadError(parent,'TRAJECTORY_DATA','ACTUAL'),'')
+    assert.equal(catalogUploadError(parent,'TRAJECTORY_DATA','DESIGN'),'')
+    assert.ok(catalogUploadError(parent,'TRAJECTORY_DATA',''))
+  }
   assert.ok(catalogUploadError(bore,'TRAJECTORY_DATA',''))
   assert.equal(catalogUploadError(bore,'TRAJECTORY_DATA','ACTUAL'),'')
   assert.ok(catalogUploadError({...bore,node_type:'PLAN'},'TRAJECTORY_REPORT','ACTUAL'))

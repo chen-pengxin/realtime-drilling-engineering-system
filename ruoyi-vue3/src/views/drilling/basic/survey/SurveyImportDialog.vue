@@ -10,7 +10,7 @@
       </el-row>
       <el-form-item label="测斜文件" required>
         <el-button icon="Upload" @click="fileInput.click()">选择文件</el-button><span class="source-name">{{ sourceName || '支持 Excel、CSV、TXT、WITSML 和含测斜表的工程文档' }}</span>
-        <input ref="fileInput" type="file" hidden accept=".xls,.xlsx,.csv,.tsv,.txt,.xml,.witsml,.dat,.asc,.mwd,.doc,.docx,.pdf" @change="selectFile" />
+        <input ref="fileInput" type="file" hidden accept=".las,.wits,.lis,.wbp,.sqlite,.sqlite3,.db,.xls,.xlsx,.csv,.tsv,.txt,.xml,.witsml,.dat,.asc,.mwd,.doc,.docx,.pdf" @change="selectFile" />
       </el-form-item>
       <el-form-item v-if="tables.length" label="源表 / 工作表" required><el-select v-model="extractionId" filterable><el-option v-for="t in tables" :key="t.extraction_id" :value="t.extraction_id" :label="`${t.locator} · ${t.payload.rows?.length||0} 个原始测点`" /></el-select></el-form-item>
       <el-alert v-if="form.importMode==='RESURVEY'" class="mb16" title="按井深替换本次复测点，保留其他测点。" type="info" :closable="false" />
@@ -66,6 +66,7 @@
   <SourceReview ref="sourceReviewDialog" :field-id="fieldId" @confirmed="onSourceConfirmed"/>
 </template>
 <script setup>
+import {withGeomagneticReference} from '@/utils/geomagneticReference'
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import {
   computed,
@@ -197,6 +198,7 @@ function resetReference() {
   if(source.uncertainty_model_hint===defaults.modelVersion&&!profile){const model=catalog.value.models.find(m=>m.name===source.uncertainty_model_hint);if(model){reference.uncertainty.model_version=model.name;reference.uncertainty.settings=JSON.parse(JSON.stringify(model.settings))}}
   if(reference.uncertainty.model_version!==defaults.modelVersion)reference.uncertainty={model_version:defaults.modelVersion,settings:JSON.parse(JSON.stringify(defaults.settings)),parameter_source:'ENGINEERING_DEFAULT'}
   if(source.uncertainty_parameters){const spec=reference.uncertainty.settings.uncertainty_model||{};const values=spec.parameters||spec;for(const [key,value] of Object.entries(source.uncertainty_parameters))if(key in values)values[key]=value;reference.uncertainty.parameter_source='DOCUMENT_AND_REVIEW'}
+  reference.uncertainty.settings=withGeomagneticReference(reference.uncertainty.settings,source)
   // A named modern ISCWSA tool has an explicit registry code; do not infer it
   // merely from the generic words MWD or gyro.
   if(reference.uncertainty.settings.uncertainty_model?.type==='iscwsa'&&source.survey_tool?.code)reference.uncertainty.settings.error_model=source.survey_tool.code

@@ -1,0 +1,1188 @@
+- link "实时钻井系统":
+  - /url: /drilling/realtime
+  - heading "实时钻井系统" [level=1]
+- menubar:
+  - menuitem "钻井工程" [expanded]:
+    - generic: 钻井工程
+    - menu:
+      - link "实时大屏":
+        - /url: /drilling/realtime
+        - menuitem "实时大屏":
+          - generic: 实时大屏
+      - menuitem "任务中心":
+        - generic: 任务中心
+      - menuitem "基础功能" [expanded]:
+        - generic: 基础功能
+        - menu:
+          - link "工程项目管理":
+            - /url: /drilling/basic/catalog
+            - menuitem "工程项目管理":
+              - generic "工程项目管理"
+          - link "实时数据接入":
+            - /url: /drilling/basic/realtime-data
+            - menuitem "实时数据接入":
+              - generic "实时数据接入"
+          - link "工程参数管理":
+            - /url: /drilling/basic/config
+            - menuitem "工程参数管理":
+              - generic "工程参数管理"
+  - menuitem "系统管理":
+    - generic: 系统管理
+- navigation "面包屑":
+  - link "钻井工程"
+- button:
+- generic "通知公告":
+- generic: 系统管理员
+- button "admin":
+  - generic "admin"
+- link "防碰评价":
+  - /url: /drilling/tasks/anticollision
+  - text: 防碰评价
+- link "轨迹再规划":
+  - /url: /drilling/tasks/replanning
+  - text: 轨迹再规划
+- link "工程项目管理":
+  - /url: /drilling/basic/catalog
+  - text: 工程项目管理
+- button:
+- generic "刷新页面":
+  - text: 刷新
+- heading "工程项目管理" [level=1]
+- main:
+  - complementary:
+    - generic: 工程目录
+    - button "刷新目录":
+    - button "区块":
+      - generic: 区块
+    - textbox "搜索名称"
+    - tree:
+      - treeitem "15/9区块" [expanded]:
+        - generic: 15/9区块
+        - treeitem "15/09-Loke C" [expanded]:
+          - generic: 15/09-Loke C
+          - treeitem "15/9-19" [expanded]:
+            - generic: 15/9-19
+            - treeitem "15/9-19 BT2" [expanded]:
+              - generic: 15/9-19 BT2
+            - treeitem "15/9-19 SR" [expanded]:
+              - generic: 15/9-19 SR
+            - treeitem "15/9-19 A" [expanded]:
+              - generic: 15/9-19 A
+        - treeitem "Volve F" [expanded]:
+          - generic: Volve F
+          - treeitem "Relief well location 4" [expanded]:
+            - generic: Relief well location 4
+            - treeitem "F-15 D" [expanded]:
+              - generic: F-15 D
+            - treeitem "F-15 C Top Reservoir Intersection" [expanded]:
+              - generic: F-15 C Top Reservoir Intersection
+            - treeitem "F-1 C" [expanded]:
+              - generic: F-1 C
+            - treeitem "Relief well location 4" [expanded]:
+              - generic: Relief well location 4
+          - treeitem "F-2" [expanded]:
+            - generic: F-2
+            - treeitem "F-2" [expanded]:
+              - generic: F-2
+          - treeitem "Relief well location 2" [expanded]:
+            - generic: Relief well location 2
+            - treeitem "F-1 A Nortwest Injector 9 58 csg. shoe" [expanded]:
+              - generic: F-1 A Nortwest Injector 9 58 csg. shoe
+            - treeitem "F-1 North Upside Pilot 13 38 csg. shoe" [expanded]:
+              - generic: F-1 North Upside Pilot 13 38 csg. shoe
+            - treeitem "Relief well location 2" [expanded]:
+              - generic: Relief well location 2
+          - treeitem "F-3" [expanded]:
+            - generic: F-3
+            - treeitem "F-3" [expanded]:
+              - generic: F-3
+          - treeitem "Relief well location 1" [expanded]:
+            - generic: Relief well location 1
+            - treeitem "F-1 North Upside Pilot 13 38 csg. shoe" [expanded]:
+              - generic: F-1 North Upside Pilot 13 38 csg. shoe
+            - treeitem "F-1 B 9 58 csg.shoe" [expanded]:
+              - generic: F-1 B 9 58 csg.shoe
+            - treeitem "F-1 A Northwest Injector 9 58 csg. shoe" [expanded]:
+              - generic: F-1 A Northwest Injector 9 58 csg. shoe
+            - treeitem "Relief well location 1" [expanded]:
+              - generic: Relief well location 1
+          - treeitem "F-15" [expanded]:
+            - generic: F-15
+            - treeitem "F-15 A" [expanded]:
+              - generic: F-15 A
+            - treeitem "F-15 D" [expanded]:
+              - generic: F-15 D
+            - treeitem "F-15 B" [expanded]:
+              - generic: F-15 B
+            - treeitem "F-15 C" [expanded]:
+              - generic: F-15 C
+            - treeitem "F-15" [expanded]:
+              - generic: F-15
+          - treeitem "F-1" [expanded]:
+            - generic: F-1
+            - treeitem "F-1 A" [expanded]:
+              - generic: F-1 A
+            - treeitem "F-1 C" [expanded]:
+              - generic: F-1 C
+            - treeitem "F-1" [expanded]:
+              - generic: F-1
+            - treeitem "F-1 B" [expanded]:
+              - generic: F-1 B
+          - treeitem "F-14" [expanded]:
+            - generic: F-14
+            - treeitem "F-14" [expanded]:
+              - generic: F-14
+            - treeitem "F-14 A" [expanded]:
+              - generic: F-14 A
+          - treeitem "F-7" [expanded]:
+            - generic: F-7
+            - treeitem "F-7" [expanded]:
+              - generic: F-7
+          - treeitem "F-13" [expanded]:
+            - generic: F-13
+            - treeitem "F-13" [expanded]:
+              - generic: F-13
+          - treeitem "F-11" [expanded]:
+            - generic: F-11
+            - treeitem "Relief well 1049m West" [expanded]:
+              - generic: Relief well 1049m West
+            - treeitem "F-11 T2" [expanded]:
+              - generic: F-11 T2
+            - treeitem "F-11 B" [expanded]:
+              - generic: F-11 B
+            - treeitem "F-11 A" [expanded]:
+              - generic: F-11 A
+            - treeitem "Relief well 508m West" [expanded]:
+              - generic: Relief well 508m West
+            - treeitem "F-11" [expanded]:
+              - generic: F-11
+            - treeitem "Relief well 1352m South" [expanded]:
+              - generic: Relief well 1352m South
+            - treeitem "Relief well 966m North" [expanded]:
+              - generic: Relief well 966m North
+          - treeitem "Relief well location 5" [expanded]:
+            - generic: Relief well location 5
+            - treeitem "F-1 North Upside Pilot 13 38 csg.shoe" [expanded]:
+              - generic: F-1 North Upside Pilot 13 38 csg.shoe
+            - treeitem "F-1 B 9 58 csg.shoe" [expanded]:
+              - generic: F-1 B 9 58 csg.shoe
+            - treeitem "F-1 A Northwest Injector 9 58 csg.shoe" [expanded]:
+              - generic: F-1 A Northwest Injector 9 58 csg.shoe
+            - treeitem "F-12" [expanded]:
+              - generic: F-12
+            - treeitem "Relief well location 5" [expanded]:
+              - generic: Relief well location 5
+          - treeitem "F-8" [expanded]:
+            - generic: F-8
+            - treeitem "F-8" [expanded]:
+              - generic: F-8
+            - treeitem "F-8 A" [expanded]:
+              - generic: F-8 A
+          - treeitem "F-9" [expanded]:
+            - generic: F-9
+            - treeitem "F-9" [expanded]:
+              - generic: F-9
+            - treeitem "F-9 A" [expanded]:
+              - generic: F-9 A
+          - treeitem "F-10" [expanded]:
+            - generic: F-10
+            - treeitem "F-10 A" [expanded]:
+              - generic: F-10 A
+            - treeitem "F-10" [expanded]:
+              - generic: F-10
+          - treeitem "F-12" [expanded]:
+            - generic: F-12
+            - treeitem "F-12" [expanded]:
+              - generic: F-12
+          - treeitem "F-5" [expanded]:
+            - generic: F-5
+            - treeitem "F-5" [expanded]:
+              - generic: F-5
+          - treeitem "F-4" [expanded]:
+            - generic: F-4
+            - treeitem "F-4" [expanded]:
+              - generic: F-4
+          - treeitem "Relief well location 3" [expanded]:
+            - generic: Relief well location 3
+            - treeitem "F-15 C Top Resevoir Intersection" [expanded]:
+              - generic: F-15 C Top Resevoir Intersection
+            - treeitem "F-15 D" [expanded]:
+              - generic: F-15 D
+            - treeitem "F-12" [expanded]:
+              - generic: F-12
+            - treeitem "F-1 C" [expanded]:
+              - generic: F-1 C
+            - treeitem "Relief well location 3" [expanded]:
+              - generic: Relief well location 3
+          - treeitem "F-6" [expanded]:
+            - generic: F-6
+            - treeitem "F-6" [expanded]:
+              - generic: F-6
+      - treeitem "测试区块" [expanded]:
+        - generic: 测试区块
+        - treeitem "测试案例 A" [expanded]:
+          - generic: 测试案例 A
+          - treeitem "井1" [expanded]:
+            - generic: 井1
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井2" [expanded]:
+            - generic: 井2
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井3" [expanded]:
+            - generic: 井3
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井4" [expanded]:
+            - generic: 井4
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井5" [expanded]:
+            - generic: 井5
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井6" [expanded]:
+            - generic: 井6
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井7" [expanded]:
+            - generic: 井7
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井8" [expanded]:
+            - generic: 井8
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井9" [expanded]:
+            - generic: 井9
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井10" [expanded]:
+            - generic: 井10
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+        - treeitem "测试案例 B" [expanded]:
+          - generic: 测试案例 B
+          - treeitem "井1" [expanded]:
+            - generic: 井1
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井2" [expanded]:
+            - generic: 井2
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井3" [expanded]:
+            - generic: 井3
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井4" [expanded]:
+            - generic: 井4
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井5" [expanded]:
+            - generic: 井5
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井6" [expanded]:
+            - generic: 井6
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井7" [expanded]:
+            - generic: 井7
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井8" [expanded]:
+            - generic: 井8
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井9" [expanded]:
+            - generic: 井9
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井10" [expanded]:
+            - generic: 井10
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+        - treeitem "测试案例 C" [expanded]:
+          - generic: 测试案例 C
+          - treeitem "井1" [expanded]:
+            - generic: 井1
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井2" [expanded]:
+            - generic: 井2
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井3" [expanded]:
+            - generic: 井3
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井4" [expanded]:
+            - generic: 井4
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井5" [expanded]:
+            - generic: 井5
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井6" [expanded]:
+            - generic: 井6
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井7" [expanded]:
+            - generic: 井7
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井8" [expanded]:
+            - generic: 井8
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井9" [expanded]:
+            - generic: 井9
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井10" [expanded]:
+            - generic: 井10
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+      - treeitem "系统测试" [expanded]:
+        - generic: 系统测试
+        - treeitem "测试01" [expanded]:
+          - generic: 测试01
+          - treeitem "李20-32H2" [expanded]:
+            - generic: 李20-32H2
+            - treeitem "李20-32H2" [expanded]:
+              - generic: 李20-32H2
+      - treeitem "鄂尔多斯盆地伊陕斜坡" [expanded]:
+        - generic: 鄂尔多斯盆地伊陕斜坡
+        - treeitem "双47-62井场" [expanded]:
+          - generic: 双47-62井场
+          - treeitem "双47-62YH4" [expanded]:
+            - generic: 双47-62YH4
+            - treeitem "双47-62YH4" [expanded]:
+              - generic: 双47-62YH4
+        - treeitem "双48-45井场" [expanded]:
+          - generic: 双48-45井场
+          - treeitem "双48-45YH4" [expanded]:
+            - generic: 双48-45YH4
+            - treeitem "双48-45YH4" [expanded]:
+              - generic: 双48-45YH4
+        - treeitem "双48-61YH3井场" [expanded]:
+          - generic: 双48-61YH3井场
+          - treeitem "双48-61YH3" [expanded]:
+            - generic: 双48-61YH3
+            - treeitem "双48-61YH3" [expanded]:
+              - generic: 双48-61YH3
+        - treeitem "双51-48井场" [expanded]:
+          - generic: 双51-48井场
+          - treeitem "双51-48YH5" [expanded]:
+            - generic: 双51-48YH5
+            - treeitem "双51-48YH5" [expanded]:
+              - generic: 双51-48YH5
+          - treeitem "双51-48YH3" [expanded]:
+            - generic: 双51-48YH3
+            - treeitem "双51-48YH3" [expanded]:
+              - generic: 双51-48YH3
+        - treeitem "米125H井场" [expanded]:
+          - generic: 米125H井场
+          - treeitem "米125H" [expanded]:
+            - generic: 米125H
+            - treeitem "米125H" [expanded]:
+              - generic: 米125H
+        - treeitem "米41-37井场" [expanded]:
+          - generic: 米41-37井场
+          - treeitem "米41-37YH5" [expanded]:
+            - generic: 米41-37YH5
+            - treeitem "米41-37YH5" [expanded]:
+              - generic: 米41-37YH5
+          - treeitem "米41-37YH3" [expanded]:
+            - generic: 米41-37YH3
+            - treeitem "米41-37YH3" [expanded]:
+              - generic: 米41-37YH3
+        - treeitem "米45-30井场" [expanded]:
+          - generic: 米45-30井场
+          - treeitem "米45-30YH5" [expanded]:
+            - generic: 米45-30YH5
+            - treeitem "米45-30YH5" [expanded]:
+              - generic: 米45-30YH5
+          - treeitem "米45-30YH3" [expanded]:
+            - generic: 米45-30YH3
+            - treeitem "米45-30YH3" [expanded]:
+              - generic: 米45-30YH3
+        - treeitem "麒35H井场" [expanded]:
+          - generic: 麒35H井场
+          - treeitem "麒35H" [expanded]:
+            - generic: 麒35H
+            - treeitem "麒35H" [expanded]:
+              - generic: 麒35H
+            - treeitem "麒35" [expanded]:
+              - generic: 麒35
+  - main:
+    - navigation "面包屑":
+      - link "鄂尔多斯盆地伊陕斜坡"
+      - text: /
+      - link "双51-48井场"
+      - text: /
+      - link "双51-48YH5"
+      - text: /
+      - link "双51-48YH5"
+    - button "删除井眼":
+      - generic: 删除井眼
+    - table:
+      - rowgroup:
+        - row "名称 双51-48YH5 编码 双51-48YH5":
+          - cell "名称"
+          - cell "双51-48YH5"
+          - cell "编码"
+          - cell "双51-48YH5"
+        - row "施工状态 已完成 资料状态 启用":
+          - cell "施工状态"
+          - cell "已完成"
+          - cell "资料状态"
+          - cell "启用"
+    - button "编辑井眼":
+      - generic: 编辑井眼
+    - tablist:
+      - tab "基础数据"
+      - tab "靶区数据"
+      - tab "设计轨道节点数据"
+      - tab "设计轨道详细数据"
+      - tab "实际轨迹测斜数据" [selected]
+      - tab "实钻轨迹入靶数据"
+      - tab "文件管理"
+    - tabpanel "实际轨迹测斜数据"
+    - button "导入":
+      - generic: 导入
+    - button "导出":
+      - text: 导出
+    - button "可视化":
+      - generic: 可视化
+    - button "刷新":
+      - generic: 刷新
+    - paragraph: 计算方法：最小曲率法
+    - table:
+      - rowgroup:
+        - row "序号 井深 m 井斜角 (°) 方位角 (°) 垂深 m 北坐标 m 东坐标 m 水平位移 m 平移方位 (°) 视平长 m 井眼曲率 (°)/30m 备注 操作":
+          - columnheader "序号":
+            - generic: 序号
+          - columnheader "井深 m":
+            - generic: 井深 m
+          - columnheader "井斜角 (°)":
+            - generic: 井斜角 (°)
+          - columnheader "方位角 (°)":
+            - generic: 方位角 (°)
+          - columnheader "垂深 m":
+            - generic: 垂深 m
+          - columnheader "北坐标 m":
+            - generic: 北坐标 m
+          - columnheader "东坐标 m":
+            - generic: 东坐标 m
+          - columnheader "水平位移 m":
+            - generic: 水平位移 m
+          - columnheader "平移方位 (°)":
+            - generic: 平移方位 (°)
+          - columnheader "视平长 m":
+            - generic: 视平长 m
+          - columnheader "井眼曲率 (°)/30m":
+            - generic: 井眼曲率 (°)/30m
+          - columnheader "备注":
+            - generic: 备注
+          - columnheader "操作":
+            - generic: 操作
+    - table:
+      - rowgroup:
+        - row "1 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 — 0.000 井口；造斜点；增斜段 修改 删除":
+          - cell "1":
+            - generic: "1"
+          - cell "0.000":
+            - generic: "0.000"
+          - cell "0.000":
+            - generic: "0.000"
+          - cell "0.000":
+            - generic: "0.000"
+          - cell "0.000":
+            - generic: "0.000"
+          - cell "0.000":
+            - generic: "0.000"
+          - cell "0.000":
+            - generic: "0.000"
+          - cell "0.000":
+            - generic: "0.000"
+          - cell "0.000":
+            - generic: "0.000"
+          - cell "—":
+            - generic: —
+          - cell "0.000":
+            - generic: "0.000"
+          - cell "井口；造斜点；增斜段":
+            - generic: 井口；造斜点；增斜段
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "2 35.100 0.400 109.120 35.100 -0.040 0.116 0.123 109.120 — 0.342 — 修改 删除":
+          - cell "2":
+            - generic: "2"
+          - cell "35.100":
+            - generic: "35.100"
+          - cell "0.400":
+            - generic: "0.400"
+          - cell "109.120":
+            - generic: "109.120"
+          - cell "35.100":
+            - generic: "35.100"
+          - cell "-0.040":
+            - generic: "-0.040"
+          - cell "0.116":
+            - generic: "0.116"
+          - cell "0.123":
+            - generic: "0.123"
+          - cell "109.120":
+            - generic: "109.120"
+          - cell "—":
+            - generic: —
+          - cell "0.342":
+            - generic: "0.342"
+          - cell "—":
+            - generic: —
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "3 63.020 0.750 120.620 63.018 -0.165 0.365 0.401 114.336 — 0.394 降斜段 修改 删除":
+          - cell "3":
+            - generic: "3"
+          - cell "63.020":
+            - generic: "63.020"
+          - cell "0.750":
+            - generic: "0.750"
+          - cell "120.620":
+            - generic: "120.620"
+          - cell "63.018":
+            - generic: "63.018"
+          - cell "-0.165":
+            - generic: "-0.165"
+          - cell "0.365":
+            - generic: "0.365"
+          - cell "0.401":
+            - generic: "0.401"
+          - cell "114.336":
+            - generic: "114.336"
+          - cell "—":
+            - generic: —
+          - cell "0.394":
+            - generic: "0.394"
+          - cell "降斜段":
+            - generic: 降斜段
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "4 81.640 0.700 143.120 81.637 -0.318 0.538 0.625 120.590 — 0.463 — 修改 删除":
+          - cell "4":
+            - generic: "4"
+          - cell "81.640":
+            - generic: "81.640"
+          - cell "0.700":
+            - generic: "0.700"
+          - cell "143.120":
+            - generic: "143.120"
+          - cell "81.637":
+            - generic: "81.637"
+          - cell "-0.318":
+            - generic: "-0.318"
+          - cell "0.538":
+            - generic: "0.538"
+          - cell "0.625":
+            - generic: "0.625"
+          - cell "120.590":
+            - generic: "120.590"
+          - cell "—":
+            - generic: —
+          - cell "0.463":
+            - generic: "0.463"
+          - cell "—":
+            - generic: —
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "5 100.030 0.350 132.920 100.026 -0.446 0.647 0.786 124.606 — 0.589 增斜段 修改 删除":
+          - cell "5":
+            - generic: "5"
+          - cell "100.030":
+            - generic: "100.030"
+          - cell "0.350":
+            - generic: "0.350"
+          - cell "132.920":
+            - generic: "132.920"
+          - cell "100.026":
+            - generic: "100.026"
+          - cell "-0.446":
+            - generic: "-0.446"
+          - cell "0.647":
+            - generic: "0.647"
+          - cell "0.786":
+            - generic: "0.786"
+          - cell "124.606":
+            - generic: "124.606"
+          - cell "—":
+            - generic: —
+          - cell "0.589":
+            - generic: "0.589"
+          - cell "增斜段":
+            - generic: 增斜段
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "6 118.710 1.050 130.720 118.705 -0.597 0.818 1.013 126.104 — 1.125 降斜段 修改 删除":
+          - cell "6":
+            - generic: "6"
+          - cell "118.710":
+            - generic: "118.710"
+          - cell "1.050":
+            - generic: "1.050"
+          - cell "130.720":
+            - generic: "130.720"
+          - cell "118.705":
+            - generic: "118.705"
+          - cell "-0.597":
+            - generic: "-0.597"
+          - cell "0.818":
+            - generic: "0.818"
+          - cell "1.013":
+            - generic: "1.013"
+          - cell "126.104":
+            - generic: "126.104"
+          - cell "—":
+            - generic: —
+          - cell "1.125":
+            - generic: "1.125"
+          - cell "降斜段":
+            - generic: 降斜段
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "7 127.850 1.010 130.420 127.843 -0.704 0.943 1.177 126.728 — 0.132 — 修改 删除":
+          - cell "7":
+            - generic: "7"
+          - cell "127.850":
+            - generic: "127.850"
+          - cell "1.010":
+            - generic: "1.010"
+          - cell "130.420":
+            - generic: "130.420"
+          - cell "127.843":
+            - generic: "127.843"
+          - cell "-0.704":
+            - generic: "-0.704"
+          - cell "0.943":
+            - generic: "0.943"
+          - cell "1.177":
+            - generic: "1.177"
+          - cell "126.728":
+            - generic: "126.728"
+          - cell "—":
+            - generic: —
+          - cell "0.132":
+            - generic: "0.132"
+          - cell "—":
+            - generic: —
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "8 136.980 0.700 105.520 136.972 -0.771 1.058 1.309 126.071 — 1.567 增斜段 修改 删除":
+          - cell "8":
+            - generic: "8"
+          - cell "136.980":
+            - generic: "136.980"
+          - cell "0.700":
+            - generic: "0.700"
+          - cell "105.520":
+            - generic: "105.520"
+          - cell "136.972":
+            - generic: "136.972"
+          - cell "-0.771":
+            - generic: "-0.771"
+          - cell "1.058":
+            - generic: "1.058"
+          - cell "1.309":
+            - generic: "1.309"
+          - cell "126.071":
+            - generic: "126.071"
+          - cell "—":
+            - generic: —
+          - cell "1.567":
+            - generic: "1.567"
+          - cell "增斜段":
+            - generic: 增斜段
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "9 146.340 1.190 116.420 146.331 -0.829 1.200 1.459 124.643 — 1.666 — 修改 删除":
+          - cell "9":
+            - generic: "9"
+          - cell "146.340":
+            - generic: "146.340"
+          - cell "1.190":
+            - generic: "1.190"
+          - cell "116.420":
+            - generic: "116.420"
+          - cell "146.331":
+            - generic: "146.331"
+          - cell "-0.829":
+            - generic: "-0.829"
+          - cell "1.200":
+            - generic: "1.200"
+          - cell "1.459":
+            - generic: "1.459"
+          - cell "124.643":
+            - generic: "124.643"
+          - cell "—":
+            - generic: —
+          - cell "1.666":
+            - generic: "1.666"
+          - cell "—":
+            - generic: —
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "10 165.030 1.230 122.420 165.017 -1.023 1.543 1.852 123.543 — 0.213 降斜段 修改 删除":
+          - cell "10":
+            - generic: "10"
+          - cell "165.030":
+            - generic: "165.030"
+          - cell "1.230":
+            - generic: "1.230"
+          - cell "122.420":
+            - generic: "122.420"
+          - cell "165.017":
+            - generic: "165.017"
+          - cell "-1.023":
+            - generic: "-1.023"
+          - cell "1.543":
+            - generic: "1.543"
+          - cell "1.852":
+            - generic: "1.852"
+          - cell "123.543":
+            - generic: "123.543"
+          - cell "—":
+            - generic: —
+          - cell "0.213":
+            - generic: "0.213"
+          - cell "降斜段":
+            - generic: 降斜段
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "11 193.780 0.530 44.420 193.764 -1.094 1.897 2.190 119.966 — 1.288 增斜段 修改 删除":
+          - cell "11":
+            - generic: "11"
+          - cell "193.780":
+            - generic: "193.780"
+          - cell "0.530":
+            - generic: "0.530"
+          - cell "44.420":
+            - generic: "44.420"
+          - cell "193.764":
+            - generic: "193.764"
+          - cell "-1.094":
+            - generic: "-1.094"
+          - cell "1.897":
+            - generic: "1.897"
+          - cell "2.190":
+            - generic: "2.190"
+          - cell "119.966":
+            - generic: "119.966"
+          - cell "—":
+            - generic: —
+          - cell "1.288":
+            - generic: "1.288"
+          - cell "增斜段":
+            - generic: 增斜段
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "12 212.970 0.700 38.220 212.953 -0.938 2.032 2.238 114.788 — 0.285 降斜段 修改 删除":
+          - cell "12":
+            - generic: "12"
+          - cell "212.970":
+            - generic: "212.970"
+          - cell "0.700":
+            - generic: "0.700"
+          - cell "38.220":
+            - generic: "38.220"
+          - cell "212.953":
+            - generic: "212.953"
+          - cell "-0.938":
+            - generic: "-0.938"
+          - cell "2.032":
+            - generic: "2.032"
+          - cell "2.238":
+            - generic: "2.238"
+          - cell "114.788":
+            - generic: "114.788"
+          - cell "—":
+            - generic: —
+          - cell "0.285":
+            - generic: "0.285"
+          - cell "降斜段":
+            - generic: 降斜段
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "13 222.500 0.260 83.820 222.482 -0.890 2.089 2.271 113.078 — 1.733 增斜段 修改 删除":
+          - cell "13":
+            - generic: "13"
+          - cell "222.500":
+            - generic: "222.500"
+          - cell "0.260":
+            - generic: "0.260"
+          - cell "83.820":
+            - generic: "83.820"
+          - cell "222.482":
+            - generic: "222.482"
+          - cell "-0.890":
+            - generic: "-0.890"
+          - cell "2.089":
+            - generic: "2.089"
+          - cell "2.271":
+            - generic: "2.271"
+          - cell "113.078":
+            - generic: "113.078"
+          - cell "—":
+            - generic: —
+          - cell "1.733":
+            - generic: "1.733"
+          - cell "增斜段":
+            - generic: 增斜段
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "14 251.150 0.660 355.620 251.132 -0.719 2.141 2.258 108.553 — 0.735 降斜段 修改 删除":
+          - cell "14":
+            - generic: "14"
+          - cell "251.150":
+            - generic: "251.150"
+          - cell "0.660":
+            - generic: "0.660"
+          - cell "355.620":
+            - generic: "355.620"
+          - cell "251.132":
+            - generic: "251.132"
+          - cell "-0.719":
+            - generic: "-0.719"
+          - cell "2.141":
+            - generic: "2.141"
+          - cell "2.258":
+            - generic: "2.258"
+          - cell "108.553":
+            - generic: "108.553"
+          - cell "—":
+            - generic: —
+          - cell "0.735":
+            - generic: "0.735"
+          - cell "降斜段":
+            - generic: 降斜段
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "15 270.260 0.260 14.120 270.241 -0.567 2.143 2.217 104.813 — 0.662 增斜段 修改 删除":
+          - cell "15":
+            - generic: "15"
+          - cell "270.260":
+            - generic: "270.260"
+          - cell "0.260":
+            - generic: "0.260"
+          - cell "14.120":
+            - generic: "14.120"
+          - cell "270.241":
+            - generic: "270.241"
+          - cell "-0.567":
+            - generic: "-0.567"
+          - cell "2.143":
+            - generic: "2.143"
+          - cell "2.217":
+            - generic: "2.217"
+          - cell "104.813":
+            - generic: "104.813"
+          - cell "—":
+            - generic: —
+          - cell "0.662":
+            - generic: "0.662"
+          - cell "增斜段":
+            - generic: 增斜段
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "16 279.790 0.920 3.720 279.770 -0.469 2.154 2.204 102.298 — 2.096 降斜段 修改 删除":
+          - cell "16":
+            - generic: "16"
+          - cell "279.790":
+            - generic: "279.790"
+          - cell "0.920":
+            - generic: "0.920"
+          - cell "3.720":
+            - generic: "3.720"
+          - cell "279.770":
+            - generic: "279.770"
+          - cell "-0.469":
+            - generic: "-0.469"
+          - cell "2.154":
+            - generic: "2.154"
+          - cell "2.204":
+            - generic: "2.204"
+          - cell "102.298":
+            - generic: "102.298"
+          - cell "—":
+            - generic: —
+          - cell "2.096":
+            - generic: "2.096"
+          - cell "降斜段":
+            - generic: 降斜段
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "17 298.960 0.530 18.620 298.939 -0.232 2.192 2.204 96.039 — 0.673 — 修改 删除":
+          - cell "17":
+            - generic: "17"
+          - cell "298.960":
+            - generic: "298.960"
+          - cell "0.530":
+            - generic: "0.530"
+          - cell "18.620":
+            - generic: "18.620"
+          - cell "298.939":
+            - generic: "298.939"
+          - cell "-0.232":
+            - generic: "-0.232"
+          - cell "2.192":
+            - generic: "2.192"
+          - cell "2.204":
+            - generic: "2.204"
+          - cell "96.039":
+            - generic: "96.039"
+          - cell "—":
+            - generic: —
+          - cell "0.673":
+            - generic: "0.673"
+          - cell "—":
+            - generic: —
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "18 308.530 0.260 122.720 308.509 -0.202 2.224 2.233 95.181 — 2.021 增斜段 修改 删除":
+          - cell "18":
+            - generic: "18"
+          - cell "308.530":
+            - generic: "308.530"
+          - cell "0.260":
+            - generic: "0.260"
+          - cell "122.720":
+            - generic: "122.720"
+          - cell "308.509":
+            - generic: "308.509"
+          - cell "-0.202":
+            - generic: "-0.202"
+          - cell "2.224":
+            - generic: "2.224"
+          - cell "2.233":
+            - generic: "2.233"
+          - cell "95.181":
+            - generic: "95.181"
+          - cell "—":
+            - generic: —
+          - cell "2.021":
+            - generic: "2.021"
+          - cell "增斜段":
+            - generic: 增斜段
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "19 337.310 0.400 250.420 337.288 -0.271 2.184 2.201 97.062 — 0.621 降斜段 修改 删除":
+          - cell "19":
+            - generic: "19"
+          - cell "337.310":
+            - generic: "337.310"
+          - cell "0.400":
+            - generic: "0.400"
+          - cell "250.420":
+            - generic: "250.420"
+          - cell "337.288":
+            - generic: "337.288"
+          - cell "-0.271":
+            - generic: "-0.271"
+          - cell "2.184":
+            - generic: "2.184"
+          - cell "2.201":
+            - generic: "2.201"
+          - cell "97.062":
+            - generic: "97.062"
+          - cell "—":
+            - generic: —
+          - cell "0.621":
+            - generic: "0.621"
+          - cell "降斜段":
+            - generic: 降斜段
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+        - row "20 346.870 0.260 288.520 346.848 -0.275 2.132 2.150 97.346 — 0.793 — 修改 删除":
+          - cell "20":
+            - generic: "20"
+          - cell "346.870":
+            - generic: "346.870"
+          - cell "0.260":
+            - generic: "0.260"
+          - cell "288.520":
+            - generic: "288.520"
+          - cell "346.848":
+            - generic: "346.848"
+          - cell "-0.275":
+            - generic: "-0.275"
+          - cell "2.132":
+            - generic: "2.132"
+          - cell "2.150":
+            - generic: "2.150"
+          - cell "97.346":
+            - generic: "97.346"
+          - cell "—":
+            - generic: —
+          - cell "0.793":
+            - generic: "0.793"
+          - cell "—":
+            - generic: —
+          - cell "修改 删除":
+            - button "修改" [disabled]:
+              - generic: 修改
+            - button "删除" [disabled]:
+              - generic: 删除
+    - paragraph: 注：如有插入点，应在备注中注明。
+    - generic: 共 363 条
+    - combobox
+    - generic: 20条/页
+    - button "上一页" [disabled]:
+    - list:
+      - listitem "第 1 页": "1"
+      - listitem "第 2 页": "2"
+      - listitem "第 3 页": "3"
+      - listitem "第 4 页": "4"
+      - listitem "第 5 页": "5"
+      - listitem "第 6 页": "6"
+      - listitem "向后 5 页":
+      - listitem "第 19 页": "19"
+    - button "下一页":
+    - generic: 前往
+    - spinbutton "页": "1"
+    - generic: 页
+    - table:
+      - rowgroup:
+        - row "序号 井眼 数据版本 测点数 最大井深（m） 来源格式 状态 操作":
+          - columnheader "序号":
+            - generic: 序号
+          - columnheader "井眼":
+            - generic: 井眼
+          - columnheader "数据版本":
+            - generic: 数据版本
+          - columnheader "测点数":
+            - generic: 测点数
+          - columnheader "最大井深（m）":
+            - generic: 最大井深（m）
+          - columnheader "来源格式":
+            - generic: 来源格式
+          - columnheader "状态":
+            - generic: 状态
+          - columnheader "操作":
+            - generic: 操作
+    - table:
+      - rowgroup:
+        - row "1 鄂尔多斯盆地伊陕斜坡 / 双51-48井场 / 双51-48YH5 / 双51-48YH5 v1 363 4444.00 xls 当前":
+          - cell "1":
+            - generic: "1"
+          - cell "鄂尔多斯盆地伊陕斜坡 / 双51-48井场 / 双51-48YH5 / 双51-48YH5":
+            - generic: 鄂尔多斯盆地伊陕斜坡 / 双51-48井场 / 双51-48YH5 / 双51-48YH5
+          - cell "v1":
+            - generic: v1
+          - cell "363":
+            - generic: "363"
+          - cell "4444.00":
+            - generic: "4444.00"
+          - cell "xls":
+            - generic: xls
+          - cell "当前":
+            - generic: 当前
+          - cell
+- dialog:
+  - banner:
+    - generic: 轨迹可视化
+    - button "全屏显示":
+    - button "关闭此对话框":
+  - generic: 鄂尔多斯盆地伊陕斜坡 / 双51-48井场 / 双51-48YH5 / 双51-48YH5
+  - button "可视化设置":
+    - generic: 可视化设置
+  - button "误差椭球":
+    - generic: 误差椭球
+  - tablist:
+    - tab "3D"
+    - tab "平面" [active] [selected]
+  - tabpanel "平面":
+    - heading "垂直剖面" [level=4]
+    - toolbar:
+      - button "导出图形":
+      - button "缩放":
+      - button "平移":
+      - button "框选":
+      - button "套索选择":
+      - button "放大":
+      - button "缩小":
+      - button "自动缩放":
+      - button "重置坐标轴":
+    - heading "水平投影" [level=4]
+    - toolbar:
+      - button "导出图形":
+      - button "缩放":
+      - button "平移":
+      - button "框选":
+      - button "套索选择":
+      - button "放大":
+      - button "缩小":
+      - button "自动缩放":
+      - button "重置坐标轴":
+  - contentinfo:
+    - button "关闭":
+      - generic: 关闭

@@ -1,0 +1,129 @@
+[
+  {
+    "case": "wmm_offline",
+    "http_status": 200,
+    "elapsed_ms": 114.096833000076,
+    "response": {
+      "latitude": 58.4416,
+      "longitude": 1.8874,
+      "altitude": 0.0,
+      "date": "2026-11-26",
+      "model": "WMM2025",
+      "source": "local-wmm",
+      "local_validity": [
+        2025.0,
+        2030.0
+      ],
+      "total_intensity_nt": 50955.90396640001,
+      "dip_deg": 71.7157425133735,
+      "declination_deg": 1.504611507826101,
+      "reference": {
+        "field-value": {
+          "total-intensity": {
+            "value": 50955.90396640001,
+            "units": "nT"
+          },
+          "horizontal-intensity": {
+            "value": 15986.47632373681,
+            "units": "nT"
+          },
+          "north-intensity": {
+            "value": 15980.964424258464,
+            "units": "nT"
+          },
+          "east-intensity": {
+            "value": 419.7634095332169,
+            "units": "nT"
+          },
+          "vertical-intensity": {
+            "value": 48383.227711507454,
+            "units": "nT"
+          },
+          "inclination": {
+            "value": 71.7157425133735,
+            "units": "deg (down)"
+          },
+          "declination": {
+            "value": 1.504611507826101,
+            "units": "deg (east)"
+          }
+        },
+        "model_name": "WMM2025",
+        "model_base_date": "2026.9014",
+        "source": "local-wmm"
+      },
+      "service": {
+        "source": "local",
+        "model": "auto",
+        "cacheTtlSeconds": 86400.0
+      },
+      "cache_hit": false,
+      "elapsed_ms": 38.32749999855878
+    }
+  },
+  {
+    "case": "igrf_historical",
+    "http_status": 200,
+    "elapsed_ms": 48.03491600614507,
+    "response": {
+      "latitude": 58.4416,
+      "longitude": 1.8874,
+      "altitude": 0.0,
+      "date": "2013-08-18",
+      "model": "IGRF14",
+      "source": "local-igrf",
+      "local_validity": [
+        1900,
+        2030
+      ],
+      "total_intensity_nt": 50482.38568201424,
+      "dip_deg": 71.6008954331793,
+      "declination_deg": -1.2085503782608162,
+      "reference": {
+        "source": "local-igrf",
+        "model_name": "IGRF14",
+        "field-value": {
+          "total-intensity": {
+            "value": 50482.38568201424,
+            "units": "nT"
+          },
+          "declination": {
+            "value": -1.2085503782608162,
+            "units": "deg"
+          },
+          "inclination": {
+            "value": 71.6008954331793,
+            "units": "deg"
+          },
+          "north-intensity": {
+            "value": 15930.423246002887,
+            "units": "nT"
+          },
+          "east-intensity": {
+            "value": -336.0731808444801,
+            "units": "nT"
+          },
+          "vertical-intensity": {
+            "value": 47901.77381024594,
+            "units": "nT"
+          }
+        }
+      },
+      "service": {
+        "source": "local",
+        "model": "auto",
+        "cacheTtlSeconds": 86400.0
+      },
+      "cache_hit": false,
+      "elapsed_ms": 28.623167003388517
+    }
+  },
+  {
+    "case": "external_api_rejected",
+    "http_status": 422,
+    "elapsed_ms": 25.698834004288074,
+    "response": {
+      "detail": "内网部署仅允许本地地磁模型，不允许外部API或服务地址"
+    }
+  }
+]

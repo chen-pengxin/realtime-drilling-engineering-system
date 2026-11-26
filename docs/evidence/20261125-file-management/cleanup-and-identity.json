@@ -1,0 +1,798 @@
+{
+  "roles": [
+    {
+      "document_role": "ENGINEERING_REPORT",
+      "n": 249
+    },
+    {
+      "document_role": "WELL_SUMMARY",
+      "n": 62
+    },
+    {
+      "document_role": "TRAJECTORY_DATA",
+      "n": 124
+    }
+  ],
+  "states": [
+    {
+      "usage_state": "ACTIVE",
+      "n": 435
+    }
+  ],
+  "duplicates": [],
+  "duplicate_names": [],
+  "heads": [
+    {
+      "wellbore_id": 1,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 56
+    },
+    {
+      "wellbore_id": 1,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 121
+    },
+    {
+      "wellbore_id": 2,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 1
+    },
+    {
+      "wellbore_id": 3,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 159
+    },
+    {
+      "wellbore_id": 4,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 4
+    },
+    {
+      "wellbore_id": 4,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 76
+    },
+    {
+      "wellbore_id": 6,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 11
+    },
+    {
+      "wellbore_id": 7,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 26
+    },
+    {
+      "wellbore_id": 7,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 173
+    },
+    {
+      "wellbore_id": 8,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 5
+    },
+    {
+      "wellbore_id": 9,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 166
+    },
+    {
+      "wellbore_id": 9,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 129
+    },
+    {
+      "wellbore_id": 10,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 8
+    },
+    {
+      "wellbore_id": 10,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 48
+    },
+    {
+      "wellbore_id": 11,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 105
+    },
+    {
+      "wellbore_id": 12,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 100
+    },
+    {
+      "wellbore_id": 12,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 7
+    },
+    {
+      "wellbore_id": 13,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 123
+    },
+    {
+      "wellbore_id": 13,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 41
+    },
+    {
+      "wellbore_id": 14,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 9
+    },
+    {
+      "wellbore_id": 14,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 61
+    },
+    {
+      "wellbore_id": 15,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 45
+    },
+    {
+      "wellbore_id": 15,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 85
+    },
+    {
+      "wellbore_id": 16,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 114
+    },
+    {
+      "wellbore_id": 16,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 54
+    },
+    {
+      "wellbore_id": 17,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 10
+    },
+    {
+      "wellbore_id": 18,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 53
+    },
+    {
+      "wellbore_id": 18,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 12
+    },
+    {
+      "wellbore_id": 19,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 99
+    },
+    {
+      "wellbore_id": 19,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 65
+    },
+    {
+      "wellbore_id": 20,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 131
+    },
+    {
+      "wellbore_id": 21,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 34
+    },
+    {
+      "wellbore_id": 21,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 104
+    },
+    {
+      "wellbore_id": 23,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 162
+    },
+    {
+      "wellbore_id": 23,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 98
+    },
+    {
+      "wellbore_id": 24,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 79
+    },
+    {
+      "wellbore_id": 26,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 113
+    },
+    {
+      "wellbore_id": 26,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 82
+    },
+    {
+      "wellbore_id": 27,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 15
+    },
+    {
+      "wellbore_id": 28,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 19
+    },
+    {
+      "wellbore_id": 29,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 21
+    },
+    {
+      "wellbore_id": 30,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 52
+    },
+    {
+      "wellbore_id": 32,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 106
+    },
+    {
+      "wellbore_id": 32,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 58
+    },
+    {
+      "wellbore_id": 33,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 109
+    },
+    {
+      "wellbore_id": 33,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 160
+    },
+    {
+      "wellbore_id": 34,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 111
+    },
+    {
+      "wellbore_id": 35,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 49
+    },
+    {
+      "wellbore_id": 35,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 145
+    },
+    {
+      "wellbore_id": 36,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 43
+    },
+    {
+      "wellbore_id": 36,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 90
+    },
+    {
+      "wellbore_id": 37,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 174
+    },
+    {
+      "wellbore_id": 37,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 33
+    },
+    {
+      "wellbore_id": 38,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 29
+    },
+    {
+      "wellbore_id": 39,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 30
+    },
+    {
+      "wellbore_id": 39,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 170
+    },
+    {
+      "wellbore_id": 40,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 116
+    },
+    {
+      "wellbore_id": 40,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 80
+    },
+    {
+      "wellbore_id": 41,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 140
+    },
+    {
+      "wellbore_id": 41,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 39
+    },
+    {
+      "wellbore_id": 42,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 110
+    },
+    {
+      "wellbore_id": 42,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 108
+    },
+    {
+      "wellbore_id": 43,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 66
+    },
+    {
+      "wellbore_id": 43,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 44
+    },
+    {
+      "wellbore_id": 44,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 46
+    },
+    {
+      "wellbore_id": 46,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 177
+    },
+    {
+      "wellbore_id": 46,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 86
+    },
+    {
+      "wellbore_id": 48,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 96
+    },
+    {
+      "wellbore_id": 48,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 60
+    },
+    {
+      "wellbore_id": 49,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 164
+    },
+    {
+      "wellbore_id": 50,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 133
+    },
+    {
+      "wellbore_id": 50,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 132
+    },
+    {
+      "wellbore_id": 51,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 158
+    },
+    {
+      "wellbore_id": 51,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 171
+    },
+    {
+      "wellbore_id": 52,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 78
+    },
+    {
+      "wellbore_id": 53,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 84
+    },
+    {
+      "wellbore_id": 55,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 161
+    },
+    {
+      "wellbore_id": 57,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 92
+    },
+    {
+      "wellbore_id": 58,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 94
+    },
+    {
+      "wellbore_id": 59,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 143
+    },
+    {
+      "wellbore_id": 61,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 169
+    },
+    {
+      "wellbore_id": 65,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 122
+    },
+    {
+      "wellbore_id": 66,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 125
+    },
+    {
+      "wellbore_id": 68,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 130
+    },
+    {
+      "wellbore_id": 69,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 141
+    },
+    {
+      "wellbore_id": 70,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 144
+    },
+    {
+      "wellbore_id": 208,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 271
+    },
+    {
+      "wellbore_id": 208,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 272
+    },
+    {
+      "wellbore_id": 209,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 273
+    },
+    {
+      "wellbore_id": 209,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 274
+    },
+    {
+      "wellbore_id": 210,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 275
+    },
+    {
+      "wellbore_id": 210,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 276
+    },
+    {
+      "wellbore_id": 211,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 277
+    },
+    {
+      "wellbore_id": 211,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 278
+    },
+    {
+      "wellbore_id": 212,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 279
+    },
+    {
+      "wellbore_id": 212,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 280
+    },
+    {
+      "wellbore_id": 213,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 281
+    },
+    {
+      "wellbore_id": 213,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 282
+    },
+    {
+      "wellbore_id": 214,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 283
+    },
+    {
+      "wellbore_id": 214,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 284
+    },
+    {
+      "wellbore_id": 215,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 285
+    },
+    {
+      "wellbore_id": 215,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 286
+    },
+    {
+      "wellbore_id": 216,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 287
+    },
+    {
+      "wellbore_id": 216,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 288
+    },
+    {
+      "wellbore_id": 217,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 289
+    },
+    {
+      "wellbore_id": 217,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 290
+    },
+    {
+      "wellbore_id": 218,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 291
+    },
+    {
+      "wellbore_id": 218,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 292
+    },
+    {
+      "wellbore_id": 219,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 293
+    },
+    {
+      "wellbore_id": 219,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 294
+    },
+    {
+      "wellbore_id": 220,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 295
+    },
+    {
+      "wellbore_id": 220,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 296
+    },
+    {
+      "wellbore_id": 221,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 297
+    },
+    {
+      "wellbore_id": 221,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 298
+    },
+    {
+      "wellbore_id": 222,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 299
+    },
+    {
+      "wellbore_id": 222,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 300
+    },
+    {
+      "wellbore_id": 223,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 301
+    },
+    {
+      "wellbore_id": 223,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 302
+    },
+    {
+      "wellbore_id": 224,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 303
+    },
+    {
+      "wellbore_id": 224,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 304
+    },
+    {
+      "wellbore_id": 225,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 305
+    },
+    {
+      "wellbore_id": 225,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 306
+    },
+    {
+      "wellbore_id": 226,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 307
+    },
+    {
+      "wellbore_id": 226,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 308
+    },
+    {
+      "wellbore_id": 227,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 309
+    },
+    {
+      "wellbore_id": 227,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 310
+    },
+    {
+      "wellbore_id": 228,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 311
+    },
+    {
+      "wellbore_id": 228,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 312
+    },
+    {
+      "wellbore_id": 229,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 313
+    },
+    {
+      "wellbore_id": 229,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 314
+    },
+    {
+      "wellbore_id": 230,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 315
+    },
+    {
+      "wellbore_id": 230,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 316
+    },
+    {
+      "wellbore_id": 231,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 317
+    },
+    {
+      "wellbore_id": 231,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 318
+    },
+    {
+      "wellbore_id": 232,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 319
+    },
+    {
+      "wellbore_id": 232,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 320
+    },
+    {
+      "wellbore_id": 233,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 321
+    },
+    {
+      "wellbore_id": 233,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 322
+    },
+    {
+      "wellbore_id": 234,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 323
+    },
+    {
+      "wellbore_id": 234,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 324
+    },
+    {
+      "wellbore_id": 235,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 325
+    },
+    {
+      "wellbore_id": 235,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 326
+    },
+    {
+      "wellbore_id": 236,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 327
+    },
+    {
+      "wellbore_id": 236,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 328
+    },
+    {
+      "wellbore_id": 237,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 329
+    },
+    {
+      "wellbore_id": 237,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 330
+    }
+  ],
+  "index_count": [
+    {
+      "n": 435
+    }
+  ],
+  "config": [
+    {
+      "config_version": 9,
+      "settings": "{\"model\": \"auto\", \"source\": \"local\", \"cacheTtlSeconds\": \"86400\"}"
+    }
+  ],
+  "duplicates_physically_removed": 103,
+  "trajectory_heads_unchanged": true,
+  "before_roles": [
+    {
+      "document_role": "ARCHIVE",
+      "n": 6
+    },
+    {
+      "document_role": "REFERENCE",
+      "n": 6
+    },
+    {
+      "document_role": "ENGINEERING_REPORT",
+      "n": 118
+    },
+    {
+      "document_role": "TRAJECTORY_DATA",
+      "n": 245
+    },
+    {
+      "document_role": "WELL_SUMMARY",
+      "n": 116
+    },
+    {
+      "document_role": "TRAJECTORY_REPORT",
+      "n": 47
+    }
+  ],
+  "before_duplicate_groups": 108,
+  "checked_at": "2026-11-25T23:48:18.821452+08:00",
+  "pass": true
+}

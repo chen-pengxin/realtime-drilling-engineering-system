@@ -2,6 +2,7 @@
   <ResizableDialog v-model="visible" title="原件预览" width="min(1100px, calc(100vw - 24px))" append-to-body class="drilling-dialog" @closed="clear">
     <div v-loading="loading" class="preview-body">
       <SourcePdfReader v-if="kind === 'pdf' && url" :url="url" />
+      <SourceWorkbookReader v-else-if="kind === 'workbook' && source" :field-id="Number(source.source_field_id || source.field_id) || fieldId" :source-id="Number(source.source_id)" />
       <div v-else-if="kind === 'table'" class="sheet-frame"><table><thead><tr><th class="row-number">序号</th><th v-for="(cell,index) in tableRows[0] || []" :key="index">{{ cell }}</th></tr></thead><tbody><tr v-for="(row,rowIndex) in tableRows.slice(1)" :key="rowIndex"><td class="row-number">{{ rowIndex + 1 }}</td><td v-for="(cell,index) in row" :key="index">{{ cell }}</td></tr></tbody></table></div>
       <pre v-else-if="kind === 'text'" class="text-frame">{{ text }}</pre>
       <object v-else-if="kind === 'binary' && url" :data="url" :type="mimeType || undefined" class="binary-frame" aria-label="原始文档">
@@ -21,6 +22,7 @@ import { ElMessage } from 'element-plus'
 import { downloadSourceOriginal, downloadBlob } from '@/api/drillingRegistry'
 import request from '@/utils/request'
 import SourcePdfReader from './SourcePdfReader.vue'
+import SourceWorkbookReader from './SourceWorkbookReader.vue'
 
 const props = defineProps({ fieldId: Number })
 const visible = ref(false), loading = ref(false), error = ref(''), blob = ref(), url = ref(''), text = ref(''), tableRows = ref([]), kind = ref('binary'), mimeType = ref(''), source = ref()
@@ -35,6 +37,7 @@ async function show(row) {
     const ext = suffix(row.original_name)
     mimeType.value = blob.value.type || ''
     if (ext === 'pdf') { kind.value = 'pdf'; url.value = URL.createObjectURL(blob.value) }
+    else if (['xls','xlsx','xlsm'].includes(ext)) kind.value='workbook'
     else if (textSuffixes.has(ext) || !ext) { let metadata={};try{metadata=typeof row.metadata_json==='string'?JSON.parse(row.metadata_json):row.metadata_json||{}}catch(_){};let encoding=metadata.encoding||'utf-8';if(encoding==='utf-8-sig')encoding='utf-8';try{text.value=new TextDecoder(encoding).decode(await blob.value.arrayBuffer())}catch(_){text.value=await blob.value.text()} if(['csv','tsv'].includes(ext)||(!ext&&/[\t,;]/.test(text.value.split(/\r?\n/)[0]||''))){kind.value='table';const header=text.value.split(/\r?\n/)[0]||'';tableRows.value=parseDelimited(text.value,ext==='tsv'?'\t':(header.includes('\t')?'\t':header.includes(';')?';':','))}else kind.value='text' }
     else if(['doc','docx','xls','xlsx','wps','rtf','odt','ods'].includes(ext)){
       const rendered=await request({url:`/api/drilling/fields/${Number(row.source_field_id||row.field_id)||props.fieldId}/registry/sources/${row.source_id}/original-preview`,responseType:'blob',timeout:120000});kind.value='pdf';url.value=URL.createObjectURL(rendered)

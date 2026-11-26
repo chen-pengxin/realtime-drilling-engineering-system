@@ -1,0 +1,18 @@
+{
+  "checked_at": "2026-11-25T15:04:27.310Z",
+  "wellbore": "15/9区块 / Volve F / F-1 / F-1 A",
+  "version": 1,
+  "records": 103,
+  "toolbar": "",
+  "button_labels": [
+    "下载图像",
+    "缩放",
+    "平移",
+    "自由旋转",
+    "水平旋转",
+    "恢复默认视角",
+    "恢复已保存视角"
+  ],
+  "console_errors": [],
+  "pass": true
+}

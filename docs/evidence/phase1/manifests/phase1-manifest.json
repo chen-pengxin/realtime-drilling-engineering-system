@@ -1,0 +1,4472 @@
+{
+  "generated_at": "2026-11-25T06:13:03.958074+00:00",
+  "scope": {
+    "phase": "一期闭环验证",
+    "wells": [
+      "15/9-F-1 A",
+      "15/9-F-1 B",
+      "15/9-F-1 C",
+      "15/9-19 A"
+    ],
+    "rule": "只选一期系统需求文件；其余 Volve 文件不复制、不导入"
+  },
+  "sources": [
+    {
+      "id": "f1a_actual_nosuffix",
+      "well": "15/9-F-1",
+      "wellbore": "15/9-F-1 A",
+      "purpose": "测斜数据",
+      "kind": "ACTUAL",
+      "source_path": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_technical_data/WellWellbore/15_9-F-1/15_9-F-1 A/Volve F_F-1_F-1 A_F-1 A_ACTUAL",
+      "exists": true,
+      "input_file": "input/f1a_actual_nosuffix",
+      "input_file_link": "docs/evidence/phase1/input/f1a_actual_nosuffix",
+      "source_name": "Volve F_F-1_F-1 A_F-1 A_ACTUAL",
+      "bytes": 13862,
+      "sha256": "7152f2dceb59c72a2d9ed05b71d8708ffde0de36145da75ec0af1f049528772f",
+      "parse_elapsed_seconds": 0.018767,
+      "parse": {
+        "status": "PARSED",
+        "format": "text",
+        "sha256": "7152f2dceb59c72a2d9ed05b71d8708ffde0de36145da75ec0af1f049528772f",
+        "trajectories": [
+          {
+            "kind": "ACTUAL",
+            "rows": 103,
+            "locator": "SURVEY LIST",
+            "md_min": 145.9,
+            "md_max": 3682.0
+          }
+        ],
+        "blocks": [
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 27,
+            "locator": "text:metadata"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "text:original"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "SURVEY_STATIONS",
+            "rows": 105,
+            "locator": "text:survey"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TOOL_PROGRAM",
+            "rows": 7,
+            "locator": "text:tools"
+          }
+        ],
+        "text_excerpt": "HEADER INFORMATION (all units in Statoil default) \r\n----------------------------------------------------------------\r\nCOMPANY: Statoil Norway\r\nFIELD: SLEIPNER\r\nWELL NAME: F-1\r\nWELLBORE NAME: F-1 A\r\nDrilled From: F-1\r\nKick Off Depth: 2587.00m\r\nSurvey Name: F-1 A\r\nSurvey Date: 16.01.2014\r\nExtraction D"
+      }
+    },
+    {
+      "id": "f1b_actual_nosuffix",
+      "well": "15/9-F-1",
+      "wellbore": "15/9-F-1 B",
+      "purpose": "测斜数据",
+      "kind": "ACTUAL",
+      "source_path": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_technical_data/WellWellbore/15_9-F-1/15_9-F-1 B/Volve F_F-1_F-1 B_F-1 B_ACTUAL",
+      "exists": true,
+      "input_file": "input/f1b_actual_nosuffix",
+      "input_file_link": "docs/evidence/phase1/input/f1b_actual_nosuffix",
+      "source_name": "Volve F_F-1_F-1 B_F-1 B_ACTUAL",
+      "bytes": 13242,
+      "sha256": "43d4739828f60a1e5e2fdbcb36601f082d3f375e4d087cfb8d093ee18765a3ed",
+      "parse_elapsed_seconds": 0.006977,
+      "parse": {
+        "status": "PARSED",
+        "format": "text",
+        "sha256": "43d4739828f60a1e5e2fdbcb36601f082d3f375e4d087cfb8d093ee18765a3ed",
+        "trajectories": [
+          {
+            "kind": "ACTUAL",
+            "rows": 97,
+            "locator": "SURVEY LIST",
+            "md_min": 145.9,
+            "md_max": 3465.0
+          }
+        ],
+        "blocks": [
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 27,
+            "locator": "text:metadata"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "text:original"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "SURVEY_STATIONS",
+            "rows": 99,
+            "locator": "text:survey"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TOOL_PROGRAM",
+            "rows": 8,
+            "locator": "text:tools"
+          }
+        ],
+        "text_excerpt": "HEADER INFORMATION (all units in Statoil default) \r\n----------------------------------------------------------------\r\nCOMPANY: Statoil Norway\r\nFIELD: SLEIPNER\r\nWELL NAME: F-1\r\nWELLBORE NAME: F-1 B\r\nDrilled From: F-1\r\nKick Off Depth: 2587.00m\r\nSurvey Name: F-1 B\r\nSurvey Date: 16.01.2014\r\nExtraction D"
+      }
+    },
+    {
+      "id": "f1c_actual_nosuffix",
+      "well": "15/9-F-1",
+      "wellbore": "15/9-F-1 C",
+      "purpose": "测斜数据",
+      "kind": "ACTUAL",
+      "source_path": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_technical_data/WellWellbore/15_9-F-1/15_9-F-1 C/Volve F_F-1_F-1 C_F-1 C_ACTUAL",
+      "exists": true,
+      "input_file": "input/f1c_actual_nosuffix",
+      "input_file_link": "docs/evidence/phase1/input/f1c_actual_nosuffix",
+      "source_name": "Volve F_F-1_F-1 C_F-1 C_ACTUAL",
+      "bytes": 14984,
+      "sha256": "b1ae2705afb06374c9312842f58a67817e6189c3f64bea6e3c51a434720518af",
+      "parse_elapsed_seconds": 0.007902,
+      "parse": {
+        "status": "PARSED",
+        "format": "text",
+        "sha256": "b1ae2705afb06374c9312842f58a67817e6189c3f64bea6e3c51a434720518af",
+        "trajectories": [
+          {
+            "kind": "ACTUAL",
+            "rows": 112,
+            "locator": "SURVEY LIST",
+            "md_min": 145.9,
+            "md_max": 4094.0
+          }
+        ],
+        "blocks": [
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 27,
+            "locator": "text:metadata"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "text:original"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "SURVEY_STATIONS",
+            "rows": 114,
+            "locator": "text:survey"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TOOL_PROGRAM",
+            "rows": 8,
+            "locator": "text:tools"
+          }
+        ],
+        "text_excerpt": "HEADER INFORMATION (all units in Statoil default) \r\n----------------------------------------------------------------\r\nCOMPANY: Statoil Norway\r\nFIELD: SLEIPNER\r\nWELL NAME: F-1\r\nWELLBORE NAME: F-1 C\r\nDrilled From: F-1\r\nKick Off Depth: 1335.60m\r\nSurvey Name: F-1 C\r\nSurvey Date: 18.03.2014\r\nExtraction D"
+      }
+    },
+    {
+      "id": "19a_actual_txt",
+      "well": "15/9-19",
+      "wellbore": "15/9-19 A",
+      "purpose": "测斜数据",
+      "kind": "ACTUAL",
+      "source_path": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-19/15_9-19 A/15_9-19 A_Standard_Survey_NPD.txt",
+      "exists": true,
+      "input_file": "input/19a_actual_txt.txt",
+      "input_file_link": "docs/evidence/phase1/input/19a_actual_txt.txt",
+      "source_name": "15_9-19 A_Standard_Survey_NPD.txt",
+      "bytes": 37994,
+      "sha256": "d6f4f91a46ebbf1c5029446623c2ca95317b2c246e13d80a82737311de14ef8a",
+      "parse_elapsed_seconds": 0.017306,
+      "parse": {
+        "status": "PARSED",
+        "format": "txt",
+        "sha256": "d6f4f91a46ebbf1c5029446623c2ca95317b2c246e13d80a82737311de14ef8a",
+        "trajectories": [
+          {
+            "kind": "ACTUAL",
+            "rows": 313,
+            "locator": "SURVEY LIST",
+            "md_min": 109.0,
+            "md_max": 4131.0
+          }
+        ],
+        "blocks": [
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 27,
+            "locator": "text:metadata"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "text:original"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "SURVEY_STATIONS",
+            "rows": 315,
+            "locator": "text:survey"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TOOL_PROGRAM",
+            "rows": 4,
+            "locator": "text:tools"
+          }
+        ],
+        "text_excerpt": "HEADER INFORMATION (all units in Equinor default) \r\n----------------------------------------------------------------\r\nCOMPANY: Equinor Norway\r\nFIELD: Q0015 SLEIPNER\r\nWELL NAME: 15/9-19\r\nWELLBORE NAME: 15/9-19 A\r\nDrilled From: 15/9-19 SR\r\nKick Off Depth: 2182.95m\r\nSurvey Name: 15/9-19 A\r\nSurvey Date:"
+      }
+    },
+    {
+      "id": "19a_actual_pdf",
+      "well": "15/9-19",
+      "wellbore": "15/9-19 A",
+      "purpose": "测斜数据",
+      "kind": "ACTUAL",
+      "source_path": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-19/15_9-19 A/15_9-19_A_Standard Survey - Geographic.pdf",
+      "exists": true,
+      "input_file": "input/19a_actual_pdf.pdf",
+      "input_file_link": "docs/evidence/phase1/input/19a_actual_pdf.pdf",
+      "source_name": "15_9-19_A_Standard Survey - Geographic.pdf",
+      "bytes": 90728,
+      "sha256": "483e80f1802783f4efee694a0b392fc2e85ee45d9f5b83a90da71f9ddd7dc389",
+      "parse_elapsed_seconds": 0.446076,
+      "parse": {
+        "status": "PARSED",
+        "format": "pdf",
+        "sha256": "483e80f1802783f4efee694a0b392fc2e85ee45d9f5b83a90da71f9ddd7dc389",
+        "trajectories": [
+          {
+            "kind": "ACTUAL",
+            "rows": 313,
+            "locator": "compass:survey",
+            "md_min": 109.0,
+            "md_max": 4131.0
+          }
+        ],
+        "blocks": [
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 13,
+            "locator": "compass:base:header"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 6,
+            "locator": "compass:base:project"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 11,
+            "locator": "compass:base:site"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 11,
+            "locator": "compass:base:well"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 2,
+            "locator": "compass:base:wellbore"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 6,
+            "locator": "compass:base:design"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "MAGNETICS",
+            "rows": 3,
+            "locator": "compass:magnetics"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "VERTICAL_SECTION",
+            "rows": 3,
+            "locator": "compass:vertical_section"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TOOL_PROGRAM",
+            "rows": 5,
+            "locator": "compass:tools"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "SURVEY_STATIONS",
+            "rows": 315,
+            "locator": "compass:survey"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "CASING",
+            "rows": 6,
+            "locator": "compass:casing"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:1:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:2:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:3:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:4:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:5:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:6:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:7:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:8:text"
+          }
+        ],
+        "text_excerpt": "原文参数 | 原文值\nCompany | Norway\nLocal Co-ordinate Reference | Site 15/09-Loke C\nProject | Q0015 SLEIPNER\nTVD Reference | Byford Dolphin RT @ 25.00m\nSite | 15/09-Loke C\nMD Reference | Byford Dolphin RT @ 25.00m\nWell | 15/9-19\nNorth Reference | Grid\nWellbore | 15/9-19 A\nSurvey Calculation Method | Minimum"
+      }
+    },
+    {
+      "id": "f1a_design_nosuffix",
+      "well": "15/9-F-1",
+      "wellbore": "15/9-F-1 A",
+      "purpose": "工程设计",
+      "kind": "DESIGN",
+      "source_path": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_technical_data/WellWellbore/15_9-F-1/15_9-F-1 A/Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN",
+      "exists": true,
+      "input_file": "input/f1a_design_nosuffix",
+      "input_file_link": "docs/evidence/phase1/input/f1a_design_nosuffix",
+      "source_name": "Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN",
+      "bytes": 15943,
+      "sha256": "2dd567d69a95958f6dc5a4bec01fd5c1beb291d413b9deef52bd99f9a820972b",
+      "parse_elapsed_seconds": 0.008304,
+      "parse": {
+        "status": "PARSED",
+        "format": "text",
+        "sha256": "2dd567d69a95958f6dc5a4bec01fd5c1beb291d413b9deef52bd99f9a820972b",
+        "trajectories": [
+          {
+            "kind": "DESIGN",
+            "rows": 121,
+            "locator": "SURVEY LIST",
+            "md_min": 145.9,
+            "md_max": 3829.02
+          }
+        ],
+        "blocks": [
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 27,
+            "locator": "text:metadata"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "text:original"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "SURVEY_STATIONS",
+            "rows": 123,
+            "locator": "text:survey"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TOOL_PROGRAM",
+            "rows": 7,
+            "locator": "text:tools"
+          }
+        ],
+        "text_excerpt": "HEADER INFORMATION (all units in Statoil default) \r\n----------------------------------------------------------------\r\nCOMPANY: Statoil Norway\r\nFIELD: SLEIPNER\r\nWELL NAME: F-1\r\nWELLBORE NAME: F-1 A\r\nDrilled From: F-1\r\nKick Off Depth: 2587.00m\r\nSurvey Name: 15/9-F-1 A rev0\r\nSurvey Date: 22.08.2013\r\nEx"
+      }
+    },
+    {
+      "id": "f1a_design_pdf",
+      "well": "15/9-F-1",
+      "wellbore": "15/9-F-1 A",
+      "purpose": "工程设计",
+      "kind": "DESIGN",
+      "source_path": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_technical_data/WellWellbore/15_9-F-1/15_9-F-1 A/Standard Survey Report_Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN.pdf",
+      "exists": true,
+      "input_file": "input/f1a_design_pdf.pdf",
+      "input_file_link": "docs/evidence/phase1/input/f1a_design_pdf.pdf",
+      "source_name": "Standard Survey Report_Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN.pdf",
+      "bytes": 64943,
+      "sha256": "38a8eaffa57648ddd18d2e3acaeb278e09c300d5a980183963d7f8310e38f880",
+      "parse_elapsed_seconds": 0.04955,
+      "parse": {
+        "status": "PARSED",
+        "format": "pdf",
+        "sha256": "38a8eaffa57648ddd18d2e3acaeb278e09c300d5a980183963d7f8310e38f880",
+        "trajectories": [
+          {
+            "kind": "DESIGN",
+            "rows": 8,
+            "locator": "compass:planned_survey",
+            "md_min": 2587.0,
+            "md_max": 3829.03
+          }
+        ],
+        "blocks": [
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 13,
+            "locator": "compass:base:header"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 6,
+            "locator": "compass:base:project"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 11,
+            "locator": "compass:base:site"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 11,
+            "locator": "compass:base:well"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 2,
+            "locator": "compass:base:wellbore"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 6,
+            "locator": "compass:base:design"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "MAGNETICS",
+            "rows": 3,
+            "locator": "compass:magnetics"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "VERTICAL_SECTION",
+            "rows": 3,
+            "locator": "compass:vertical_section"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TOOL_PROGRAM",
+            "rows": 8,
+            "locator": "compass:tools"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "DESIGN_STATIONS",
+            "rows": 10,
+            "locator": "compass:planned_survey"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TARGETS",
+            "rows": 4,
+            "locator": "compass:targets"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "CASING",
+            "rows": 5,
+            "locator": "compass:casing"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:1:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:2:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:3:text"
+          }
+        ],
+        "text_excerpt": "原文参数 | 原文值\nCompany | Norway\nLocal Co-ordinate Reference | Site Volve F\nProject | SLEIPNER\nTVD Reference | Rotary Table @ 54.90m (Rotary Table)\nSite | Volve F\nMD Reference | Rotary Table @ 54.90m (Rotary Table)\nWell | F-1\nNorth Reference | Grid\nWellbore | F-1 A\nSurvey Calculation Method | Minimum Cur"
+      }
+    },
+    {
+      "id": "f1a_actual_pdf",
+      "well": "15/9-F-1",
+      "wellbore": "15/9-F-1 A",
+      "purpose": "测斜数据",
+      "kind": "ACTUAL",
+      "source_path": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_technical_data/WellWellbore/15_9-F-1/15_9-F-1 A/Standard Survey Report_Volve F_F-1_F-1 A_F-1 A_ACTUAL.pdf",
+      "exists": true,
+      "input_file": "input/f1a_actual_pdf.pdf",
+      "input_file_link": "docs/evidence/phase1/input/f1a_actual_pdf.pdf",
+      "source_name": "Standard Survey Report_Volve F_F-1_F-1 A_F-1 A_ACTUAL.pdf",
+      "bytes": 71502,
+      "sha256": "aa191e8ce0fb3870f85d018a902779a498941260b029bc466012da05c33bc0f0",
+      "parse_elapsed_seconds": 0.160097,
+      "parse": {
+        "status": "PARSED",
+        "format": "pdf",
+        "sha256": "aa191e8ce0fb3870f85d018a902779a498941260b029bc466012da05c33bc0f0",
+        "trajectories": [
+          {
+            "kind": "ACTUAL",
+            "rows": 103,
+            "locator": "compass:survey",
+            "md_min": 145.9,
+            "md_max": 3682.0
+          }
+        ],
+        "blocks": [
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 13,
+            "locator": "compass:base:header"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 6,
+            "locator": "compass:base:project"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 11,
+            "locator": "compass:base:site"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 11,
+            "locator": "compass:base:well"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 2,
+            "locator": "compass:base:wellbore"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 6,
+            "locator": "compass:base:design"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "MAGNETICS",
+            "rows": 3,
+            "locator": "compass:magnetics"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "VERTICAL_SECTION",
+            "rows": 3,
+            "locator": "compass:vertical_section"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TOOL_PROGRAM",
+            "rows": 8,
+            "locator": "compass:tools"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "SURVEY_STATIONS",
+            "rows": 105,
+            "locator": "compass:survey"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "CASING",
+            "rows": 5,
+            "locator": "compass:casing"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:1:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:2:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:3:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:4:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:5:text"
+          }
+        ],
+        "text_excerpt": "原文参数 | 原文值\nCompany | Norway\nLocal Co-ordinate Reference | Site Volve F\nProject | SLEIPNER\nTVD Reference | Rotary Table @ 54.90m (Rotary Table)\nSite | Volve F\nMD Reference | Rotary Table @ 54.90m (Rotary Table)\nWell | F-1\nNorth Reference | Grid\nWellbore | F-1 A\nSurvey Calculation Method | Minimum Cur"
+      }
+    },
+    {
+      "id": "f1c_engineering_xlsx",
+      "well": "15/9-F-1",
+      "wellbore": "15/9-F-1 C",
+      "purpose": "工程设计",
+      "kind": "DESIGN",
+      "source_path": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_logs/14.DIV. REPORTS/15_9-F-1 C/15_9_F_1_C_geosteering_decisions.xlsx",
+      "exists": true,
+      "input_file": "input/f1c_engineering_xlsx.xlsx",
+      "input_file_link": "docs/evidence/phase1/input/f1c_engineering_xlsx.xlsx",
+      "source_name": "15_9_F_1_C_geosteering_decisions.xlsx",
+      "bytes": 1363079,
+      "sha256": "8c0f939a43ac4e828ad2c3de124e90bc181cfa3f311999940c39ef2b812e436a",
+      "parse_elapsed_seconds": 0.116612,
+      "parse": {
+        "status": "PARSED",
+        "format": "xlsx",
+        "sha256": "8c0f939a43ac4e828ad2c3de124e90bc181cfa3f311999940c39ef2b812e436a",
+        "trajectories": [],
+        "blocks": [
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 20,
+            "locator": "sheet:table"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 0,
+            "locator": "sheet:.."
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 0,
+            "locator": "sheet:figure"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "figure:figure:xl/media/image1.emf"
+          }
+        ],
+        "text_excerpt": "Geosteering decision log |  |  |  |  |  |  |  | \n |  |  |  |  |  |  |  | \nwell:  |  | 15/9-F-1 C |  |  |  |  |  | \nfield:  |  | Volve |  |  |  |  |  | \nrig/installation:  |  | Mærsk Inspirer |  | KB: | 54,9 m |  |  | \nlogging company:  |  | Baker Hughes Inteq |  | main tool (s): | ZoneTrak G (GR ima"
+      }
+    },
+    {
+      "id": "f1c_drilling_report_pdf",
+      "well": "15/9-F-1",
+      "wellbore": "15/9-F-1 C",
+      "purpose": "钻井报表",
+      "kind": "REPORT",
+      "source_path": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_logs/14.DIV. REPORTS/15_9-F-1 C/DRILLING_REPORT_1.PDF",
+      "exists": true,
+      "input_file": "input/f1c_drilling_report_pdf.pdf",
+      "input_file_link": "docs/evidence/phase1/input/f1c_drilling_report_pdf.pdf",
+      "source_name": "DRILLING_REPORT_1.PDF",
+      "bytes": 14715590,
+      "sha256": "c71d1764b24fd531c6a2c665a18235ce580e9f68d5bcf77bffcae8406cba1c63",
+      "parse_elapsed_seconds": 25.6128,
+      "parse": {
+        "status": "PARSED",
+        "format": "pdf",
+        "sha256": "c71d1764b24fd531c6a2c665a18235ce580e9f68d5bcf77bffcae8406cba1c63",
+        "trajectories": [],
+        "blocks": [
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 13,
+            "locator": "compass:base:header"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 6,
+            "locator": "compass:base:project"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 11,
+            "locator": "compass:base:site"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 11,
+            "locator": "compass:base:well"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 2,
+            "locator": "compass:base:wellbore"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "BASE_DATA",
+            "rows": 6,
+            "locator": "compass:base:design"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "MAGNETICS",
+            "rows": 2,
+            "locator": "compass:magnetics"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "VERTICAL_SECTION",
+            "rows": 2,
+            "locator": "compass:vertical_section"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TOOL_PROGRAM",
+            "rows": 2,
+            "locator": "compass:tools"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "SURVEY_STATIONS",
+            "rows": 2,
+            "locator": "compass:survey"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "CASING",
+            "rows": 9,
+            "locator": "compass:casing"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:1:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:2:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:3:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:4:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:5:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:6:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:7:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:8:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:9:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:10:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:11:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:12:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:13:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:14:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:15:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:16:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:17:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:18:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:19:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:20:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:21:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:22:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:23:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:24:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:25:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:26:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:27:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:28:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:29:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:30:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:31:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:32:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:33:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:34:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:35:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:36:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:37:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:38:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:39:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:40:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:41:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:42:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:43:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:44:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:45:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:46:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:47:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:48:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:49:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:50:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:51:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:52:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:53:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:54:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:55:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:56:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:57:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:58:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:59:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:60:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:61:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:62:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:63:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:64:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:65:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:66:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:67:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:68:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:69:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:70:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:71:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:72:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:73:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:74:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:75:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:76:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:77:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:78:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:79:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:80:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:81:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:82:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:83:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:84:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:85:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:86:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:87:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:88:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:89:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:90:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:91:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:92:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:93:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:94:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:95:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:96:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:97:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:98:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:99:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:100:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:101:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:102:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:103:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:104:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:105:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:106:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:107:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:108:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:109:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:110:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:111:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:112:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:113:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:114:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:115:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:116:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:117:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:118:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:119:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:120:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:121:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:122:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:123:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:124:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:125:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:126:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:127:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:128:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:129:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:130:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:131:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:132:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:133:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:134:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:135:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:136:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:137:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:138:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:139:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:140:text"
+          }
+        ],
+        "text_excerpt": "原文参数 | 原文值\nCompany | Norway\nLocal Co-ordinate Reference | Site Volve F\nProject | SLEIPNER\nTVD Reference | Rotary Table @ 54,90m (Rotary Table)\nSite | Volve F\nMD Reference | Rotary Table @ 54,90m (Rotary Table)\nWell | F-1\nNorth Reference | Grid\nWellbore | F-1 C\nSurvey Calculation Method | Minimum Cur"
+      }
+    },
+    {
+      "id": "f1a_completion_pdf",
+      "well": "15/9-F-1",
+      "wellbore": "15/9-F-1 A",
+      "purpose": "完井数据",
+      "kind": "REPORT",
+      "source_path": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_logs/14.DIV. REPORTS/15_9-F-1 A/15-9-F-1 A_CompletionLog.pdf",
+      "exists": true,
+      "input_file": "input/f1a_completion_pdf.pdf",
+      "input_file_link": "docs/evidence/phase1/input/f1a_completion_pdf.pdf",
+      "source_name": "15-9-F-1 A_CompletionLog.pdf",
+      "bytes": 1109569,
+      "sha256": "30779865b5b25ab550951d4fedd3a2e4b43634dbcb845f3936aba8699e3abd95",
+      "parse_elapsed_seconds": 12.668076,
+      "parse": {
+        "status": "PARSED",
+        "format": "pdf",
+        "sha256": "30779865b5b25ab550951d4fedd3a2e4b43634dbcb845f3936aba8699e3abd95",
+        "trajectories": [],
+        "blocks": [
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:1:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:2:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:3:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:4:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:5:text"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:6:text"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 4,
+            "locator": "page:1:table:1"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 3,
+            "locator": "page:1:table:2"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 2,
+            "locator": "page:1:table:3"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 14,
+            "locator": "page:1:table:4"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 14,
+            "locator": "page:1:table:5"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 10,
+            "locator": "page:1:table:6"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 4,
+            "locator": "page:1:table:7"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 3,
+            "locator": "page:1:table:8"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 5,
+            "locator": "page:1:table:9"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 5,
+            "locator": "page:2:table:1"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 19,
+            "locator": "page:5:table:1"
+          }
+        ],
+        "text_excerpt": "FINAL LOG 12.02.2014\nFINAL WELL REPORT : NO 15/9-F-1 A\nENCLOSURE No. : 1\nCOMPLETION LOG / VOLVE\nCOMPLETION LOG\nVOLVE\nScale: 1 / 500\nWell: NO 15/9-F-1 A\nLocation Map\nKB Elevation 54.9 m Country Norway\nWater Depth 91 m Licence PL046 BS\nDepth Reference RKB\nOwners Statoil (59.6%, Op.),\nTotal Depth (Dril"
+      }
+    },
+    {
+      "id": "19a_drilling_report_pdf",
+      "well": "15/9-19",
+      "wellbore": "15/9-19 A",
+      "purpose": "钻井报表",
+      "kind": "REPORT",
+      "source_path": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_technical_data/Daily Drilling report - PDF Version/15_9_19_A_1997_10_03.pdf",
+      "exists": true,
+      "input_file": "input/19a_drilling_report_pdf.pdf",
+      "input_file_link": "docs/evidence/phase1/input/19a_drilling_report_pdf.pdf",
+      "source_name": "15_9_19_A_1997_10_03.pdf",
+      "bytes": 23146,
+      "sha256": "1ca300b5d766281d7c10cfa32d72fef94d84ad2140f8da8bb467611ac217e865",
+      "parse_elapsed_seconds": 0.088864,
+      "parse": {
+        "status": "PARSED",
+        "format": "pdf",
+        "sha256": "1ca300b5d766281d7c10cfa32d72fef94d84ad2140f8da8bb467611ac217e865",
+        "trajectories": [],
+        "blocks": [
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "pdf:page:1:text"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 2,
+            "locator": "page:1:table:1"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 17,
+            "locator": "page:1:table:2"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 7,
+            "locator": "page:1:table:3"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 10,
+            "locator": "page:1:table:4"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 3,
+            "locator": "page:1:table:5"
+          }
+        ],
+        "text_excerpt": "Summary report\nWellbore: 15/9-19 A Wellbore: Period: 1997-10-02 00:00 - 1997-10-03 00:00 Period:\nStatus: normal Dist Drilled (m): -999.99 Depth at Kick Off mMD: 2178\nReport creation time: 2018-05-03 13:53 Penetration rate (m/h): -999.99 Depth at Kick Off mTVD:\nReport number: 71 Hole Dia (): Depth mM"
+      }
+    },
+    {
+      "id": "f1a_engineering_doc",
+      "well": "15/9-F-1",
+      "wellbore": "15/9-F-1 A",
+      "purpose": "工程设计",
+      "kind": "DESIGN",
+      "source_path": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_logs/14.DIV. REPORTS/15_9-F-1 A/Feasibility Report_15_9_F1_F1A_2010.doc",
+      "exists": true,
+      "input_file": "input/f1a_engineering_doc.doc",
+      "input_file_link": "docs/evidence/phase1/input/f1a_engineering_doc.doc",
+      "source_name": "Feasibility Report_15_9_F1_F1A_2010.doc",
+      "bytes": 5934592,
+      "sha256": "611ee7b4d2b6cae86eab9e0dd50b5b8baeb25549c1804e9d4c8d0d0546c62d06",
+      "parse_elapsed_seconds": 0.376849,
+      "parse": {
+        "status": "PARSED",
+        "format": "doc",
+        "sha256": "611ee7b4d2b6cae86eab9e0dd50b5b8baeb25549c1804e9d4c8d0d0546c62d06",
+        "trajectories": [],
+        "blocks": [
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 3,
+            "locator": "legacy:table:1"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:1"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 32,
+            "locator": "legacy:table:2"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:2"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 8,
+            "locator": "legacy:table:3"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:3"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:4"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:5"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:6"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:7"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:8"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:9"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:10"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:11"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:12"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:13"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:14"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:15"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:16"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:17"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:18"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:19"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:20"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:21"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:22"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:23"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:24"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:25"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:26"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:27"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:28"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:29"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:30"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:31"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:32"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:33"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:34"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:35"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:36"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:37"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:38"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:39"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:40"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:41"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:42"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:43"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:44"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:45"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:46"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:47"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:48"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:49"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:50"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:51"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:52"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:53"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:54"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:55"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:56"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:57"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:58"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:59"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:60"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:61"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:62"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:63"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:64"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:65"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:66"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:67"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:68"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:69"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:70"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:71"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:72"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:73"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:74"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:75"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:76"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:77"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:78"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:79"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:80"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:81"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:82"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:83"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:84"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:85"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:86"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:87"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:88"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:89"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:90"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:91"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:92"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:93"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:94"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:95"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:96"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:97"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:98"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:99"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:100"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:101"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:102"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:103"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:104"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:105"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:106"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:107"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:108"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:109"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:110"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:111"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:112"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:113"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:114"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:115"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:116"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:117"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:118"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:119"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:120"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:121"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:122"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:123"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:124"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:125"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:126"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:127"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:128"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:129"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:130"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:131"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:132"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:133"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:134"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:135"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 32,
+            "locator": "legacy:table:4"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:136"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:137"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:138"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 9,
+            "locator": "legacy:table:5"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:139"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 29,
+            "locator": "legacy:table:6"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:140"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:141"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:142"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:143"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:144"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:145"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:146"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:147"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 4,
+            "locator": "legacy:table:7"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:148"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:149"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:150"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:151"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 4,
+            "locator": "legacy:table:8"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:152"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:153"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:154"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:155"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:156"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:157"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:158"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:159"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:160"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:161"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:162"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:163"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:164"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:165"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:166"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:167"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:168"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:169"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:170"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:171"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:172"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:173"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:174"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:175"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:176"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:177"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:178"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:179"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:180"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:181"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:182"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:183"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:184"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:185"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:186"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 3,
+            "locator": "legacy:table:9"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:187"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:188"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:189"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:190"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:191"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:192"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:193"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:194"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:195"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:196"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:197"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:198"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:199"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:200"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:201"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:202"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:203"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:204"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:205"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:206"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:207"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:208"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:209"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:210"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:211"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:212"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:213"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:214"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:215"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:216"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:217"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:218"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 4,
+            "locator": "legacy:table:10"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:219"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:220"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:221"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:222"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:223"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:224"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:225"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 3,
+            "locator": "legacy:table:11"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:226"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:227"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 3,
+            "locator": "legacy:table:12"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:228"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:229"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:230"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:231"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 4,
+            "locator": "legacy:table:13"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:232"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:233"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:234"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:235"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:236"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:237"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:238"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:239"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:240"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:241"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:242"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:243"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:244"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:245"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:246"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:247"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:248"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:249"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:250"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:251"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:252"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:253"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:254"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:255"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:256"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:257"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:258"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:259"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:260"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:261"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:262"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:263"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:264"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:265"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:266"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:267"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:268"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:269"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:270"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:271"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:272"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:273"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:274"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:275"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:276"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:277"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:278"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:279"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:280"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:281"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:282"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:283"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:284"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:285"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:286"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:287"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:288"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:289"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:290"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:291"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:292"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 7,
+            "locator": "legacy:table:14"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:293"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:294"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:295"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 7,
+            "locator": "legacy:table:15"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:296"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:297"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:298"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:299"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:300"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 6,
+            "locator": "legacy:table:16"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:301"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:302"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:303"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:304"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:305"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:306"
+          },
+          {
+            "type": "TABLE",
+            "semantic_type": "TABLE",
+            "rows": 5,
+            "locator": "legacy:table:17"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:307"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:308"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:309"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:310"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:311"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:312"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:313"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:314"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:paragraph:315"
+          },
+          {
+            "type": "TEXT",
+            "semantic_type": "TEXT",
+            "rows": 0,
+            "locator": "legacy:story:页眉与页脚"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:0"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:1"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:2"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:3"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:4"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:5"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:6"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:7"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:8"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:9"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:10"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:11"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:12"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:13"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:14"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:15"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:16"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:17"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:18"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:19"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:20"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:21"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:22"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:23"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:24"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:25"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:26"
+          },
+          {
+            "type": "FIGURE",
+            "semantic_type": "FIGURE",
+            "rows": 0,
+            "locator": "legacy:picture:27"
+          }
+        ],
+        "text_excerpt": "DG1 Report (Feasibility)\nWell NO 15/9-F-1 and F-1 A\nVolve\n\n\n(this page intentionally left blank)\nTitle: |  |  |  |  |  |  |  |  | \n | DG1 Report (Feasibility)\nWell NO 15/9-F-1 and F-1 A\nVolve |  |  |  |  |  |  |  | \nDocument no. : |  | Contract no.: |  |  |  |  | Project: |  | \n |  |  |  |  |  |  | "
+      }
+    }
+  ],
+  "trajectory_versions": [
+    {
+      "source_id": "f1a_actual_nosuffix",
+      "well": "15/9-F-1",
+      "wellbore": "15/9-F-1 A",
+      "purpose": "测斜数据",
+      "kind": "ACTUAL",
+      "points": 103,
+      "md_min": 145.9,
+      "md_max": 3682.0,
+      "source_sha256": "7152f2dceb59c72a2d9ed05b71d8708ffde0de36145da75ec0af1f049528772f",
+      "canonical_file": "output/f1a_actual_nosuffix_15-9-F-1_A_测斜数据_v1.csv",
+      "canonical_sha256": "595dfa9c651903048db4b192838ca141e1a13158be722687d7dc21661034e1cc",
+      "same_format": {
+        "file": "output/f1a_actual_nosuffix_15-9-F-1_A_测斜数据_v1_原格式.txt",
+        "sha256": "dede24a778eadd47f6e5417308444afa97ec18f3e4273da3d1efd98374816b6f",
+        "content_type": "text/plain; charset=cp1252",
+        "elapsed_seconds": 0.000643,
+        "points": 103,
+        "status": "PARSED"
+      }
+    },
+    {
+      "source_id": "f1b_actual_nosuffix",
+      "well": "15/9-F-1",
+      "wellbore": "15/9-F-1 B",
+      "purpose": "测斜数据",
+      "kind": "ACTUAL",
+      "points": 97,
+      "md_min": 145.9,
+      "md_max": 3465.0,
+      "source_sha256": "43d4739828f60a1e5e2fdbcb36601f082d3f375e4d087cfb8d093ee18765a3ed",
+      "canonical_file": "output/f1b_actual_nosuffix_15-9-F-1_B_测斜数据_v1.csv",
+      "canonical_sha256": "cce48dbb8449cb6543258382b8e6fe9b517501f70241683e6c0a30e4ac31e7e0",
+      "same_format": {
+        "file": "output/f1b_actual_nosuffix_15-9-F-1_B_测斜数据_v1_原格式.txt",
+        "sha256": "8849545bffa0a071c7b3452dc4d90bfa56db7b99ed8f189591c445018cd4570b",
+        "content_type": "text/plain; charset=cp1252",
+        "elapsed_seconds": 0.000574,
+        "points": 97,
+        "status": "PARSED"
+      }
+    },
+    {
+      "source_id": "f1c_actual_nosuffix",
+      "well": "15/9-F-1",
+      "wellbore": "15/9-F-1 C",
+      "purpose": "测斜数据",
+      "kind": "ACTUAL",
+      "points": 112,
+      "md_min": 145.9,
+      "md_max": 4094.0,
+      "source_sha256": "b1ae2705afb06374c9312842f58a67817e6189c3f64bea6e3c51a434720518af",
+      "canonical_file": "output/f1c_actual_nosuffix_15-9-F-1_C_测斜数据_v1.csv",
+      "canonical_sha256": "17bea1e9e50f233a6d40a5a386d39c20bea6a2fafad491d4a45217cafa3b8cca",
+      "same_format": {
+        "file": "output/f1c_actual_nosuffix_15-9-F-1_C_测斜数据_v1_原格式.txt",
+        "sha256": "21957d7bc7742ff4d54352fe3a55fe5caa16c2f7284d355ad5015dc1b2b9747b",
+        "content_type": "text/plain; charset=cp1252",
+        "elapsed_seconds": 0.000662,
+        "points": 112,
+        "status": "PARSED"
+      }
+    },
+    {
+      "source_id": "19a_actual_txt",
+      "well": "15/9-19",
+      "wellbore": "15/9-19 A",
+      "purpose": "测斜数据",
+      "kind": "ACTUAL",
+      "points": 313,
+      "md_min": 109.0,
+      "md_max": 4131.0,
+      "source_sha256": "d6f4f91a46ebbf1c5029446623c2ca95317b2c246e13d80a82737311de14ef8a",
+      "canonical_file": "output/19a_actual_txt_15-9-19_A_测斜数据_v1.csv",
+      "canonical_sha256": "12a2912bd4f65e040dda47a3ab0ca138ee41292a71a32b94b41568e5383cda86",
+      "same_format": {
+        "file": "output/19a_actual_txt_15-9-19_A_测斜数据_v1_原格式.txt",
+        "sha256": "c03b39ed3a6f00ee526573a56027f3465db42392a590846f59b1edaa36cb68cc",
+        "content_type": "text/plain; charset=cp1252",
+        "elapsed_seconds": 0.001346,
+        "points": 313,
+        "status": "PARSED"
+      }
+    },
+    {
+      "source_id": "19a_actual_pdf",
+      "well": "15/9-19",
+      "wellbore": "15/9-19 A",
+      "purpose": "测斜数据",
+      "kind": "ACTUAL",
+      "points": 313,
+      "md_min": 109.0,
+      "md_max": 4131.0,
+      "source_sha256": "483e80f1802783f4efee694a0b392fc2e85ee45d9f5b83a90da71f9ddd7dc389",
+      "canonical_file": "output/19a_actual_pdf_15-9-19_A_测斜数据_v1.csv",
+      "canonical_sha256": "04066faff4fc0b4272ef4ce421235a294b65d8471ae36bf1a51010f2c670884a",
+      "same_format": {
+        "file": "output/19a_actual_pdf_15-9-19_A_测斜数据_v1_原格式.pdf",
+        "sha256": "1cf693c7857821dfe135b12938e3e81d7343c6700f116e11184e948951c1805d",
+        "content_type": "application/pdf",
+        "elapsed_seconds": 10.441623,
+        "points": 0,
+        "status": "PARSED"
+      }
+    },
+    {
+      "source_id": "f1a_design_nosuffix",
+      "well": "15/9-F-1",
+      "wellbore": "15/9-F-1 A",
+      "purpose": "工程设计",
+      "kind": "DESIGN",
+      "points": 121,
+      "md_min": 145.9,
+      "md_max": 3829.02,
+      "source_sha256": "2dd567d69a95958f6dc5a4bec01fd5c1beb291d413b9deef52bd99f9a820972b",
+      "canonical_file": "output/f1a_design_nosuffix_15-9-F-1_A_工程设计_v1.csv",
+      "canonical_sha256": "130528cb6e0faf686ddc403dec439af0d1fee803ccab9584958011d3668b34c9",
+      "same_format": {
+        "file": "output/f1a_design_nosuffix_15-9-F-1_A_工程设计_v1_原格式.txt",
+        "sha256": "f32ed5cf38f325a8e1317681a48875e7bf032e751d04bd9df1d0c65fc2de9254",
+        "content_type": "text/plain; charset=cp1252",
+        "elapsed_seconds": 0.000687,
+        "points": 121,
+        "status": "PARSED"
+      }
+    },
+    {
+      "source_id": "f1a_design_pdf",
+      "well": "15/9-F-1",
+      "wellbore": "15/9-F-1 A",
+      "purpose": "工程设计",
+      "kind": "DESIGN",
+      "points": 8,
+      "md_min": 2587.0,
+      "md_max": 3829.03,
+      "source_sha256": "38a8eaffa57648ddd18d2e3acaeb278e09c300d5a980183963d7f8310e38f880",
+      "canonical_file": "output/f1a_design_pdf_15-9-F-1_A_工程设计_v1.csv",
+      "canonical_sha256": "6511920925917be2c5e10ec4e50ebdba1f527c805942e638198eb6f39d04a449",
+      "same_format": {
+        "file": "output/f1a_design_pdf_15-9-F-1_A_工程设计_v1_原格式.pdf",
+        "sha256": "f5f7dfd549687d043a25937aa2bc8ad30eea4f395eb9d34cf814ee9445ffea6a",
+        "content_type": "application/pdf",
+        "elapsed_seconds": 0.107622,
+        "points": 8,
+        "status": "PARSED"
+      }
+    },
+    {
+      "source_id": "f1a_actual_pdf",
+      "well": "15/9-F-1",
+      "wellbore": "15/9-F-1 A",
+      "purpose": "测斜数据",
+      "kind": "ACTUAL",
+      "points": 103,
+      "md_min": 145.9,
+      "md_max": 3682.0,
+      "source_sha256": "aa191e8ce0fb3870f85d018a902779a498941260b029bc466012da05c33bc0f0",
+      "canonical_file": "output/f1a_actual_pdf_15-9-F-1_A_测斜数据_v1.csv",
+      "canonical_sha256": "caa7a5015e05aeb10d8fec7a4601c14d5181864bb1ac03a1970cbc8425874586",
+      "same_format": {
+        "file": "output/f1a_actual_pdf_15-9-F-1_A_测斜数据_v1_原格式.pdf",
+        "sha256": "f5f86f3910e2ec940bbc94f65056130c338c482d6421e0df6ac7e5d1aa748850",
+        "content_type": "application/pdf",
+        "elapsed_seconds": 2.58178,
+        "points": 103,
+        "status": "PARSED"
+      }
+    }
+  ],
+  "roundtrips": [
+    {
+      "source_id": "f1a_actual_nosuffix",
+      "purpose": "测斜数据",
+      "wellbore": "15/9-F-1 A",
+      "trajectory_kind": "ACTUAL",
+      "source_points": 103,
+      "source_md_min": 145.9,
+      "source_md_max": 3682.0,
+      "canonical_download": {
+        "file": "output/f1a_actual_nosuffix_15-9-F-1_A_测斜数据_v1.csv",
+        "sha256": "595dfa9c651903048db4b192838ca141e1a13158be722687d7dc21661034e1cc",
+        "points": 103,
+        "status": "PARSED",
+        "elapsed_seconds": 0.000385,
+        "format": "csv"
+      },
+      "original_download": {
+        "file": "output/f1a_actual_nosuffix_15-9-F-1_A_测斜数据_v1_原件.txt",
+        "sha256": "7152f2dceb59c72a2d9ed05b71d8708ffde0de36145da75ec0af1f049528772f",
+        "status": "PARSED",
+        "points": 103
+      },
+      "same_format_download": {
+        "file": "output/f1a_actual_nosuffix_15-9-F-1_A_测斜数据_v1_原格式.txt",
+        "sha256": "dede24a778eadd47f6e5417308444afa97ec18f3e4273da3d1efd98374816b6f",
+        "content_type": "text/plain; charset=cp1252",
+        "elapsed_seconds": 0.000643,
+        "points": 103,
+        "status": "PARSED"
+      }
+    },
+    {
+      "source_id": "f1b_actual_nosuffix",
+      "purpose": "测斜数据",
+      "wellbore": "15/9-F-1 B",
+      "trajectory_kind": "ACTUAL",
+      "source_points": 97,
+      "source_md_min": 145.9,
+      "source_md_max": 3465.0,
+      "canonical_download": {
+        "file": "output/f1b_actual_nosuffix_15-9-F-1_B_测斜数据_v1.csv",
+        "sha256": "cce48dbb8449cb6543258382b8e6fe9b517501f70241683e6c0a30e4ac31e7e0",
+        "points": 97,
+        "status": "PARSED",
+        "elapsed_seconds": 0.000338,
+        "format": "csv"
+      },
+      "original_download": {
+        "file": "output/f1b_actual_nosuffix_15-9-F-1_B_测斜数据_v1_原件.txt",
+        "sha256": "43d4739828f60a1e5e2fdbcb36601f082d3f375e4d087cfb8d093ee18765a3ed",
+        "status": "PARSED",
+        "points": 97
+      },
+      "same_format_download": {
+        "file": "output/f1b_actual_nosuffix_15-9-F-1_B_测斜数据_v1_原格式.txt",
+        "sha256": "8849545bffa0a071c7b3452dc4d90bfa56db7b99ed8f189591c445018cd4570b",
+        "content_type": "text/plain; charset=cp1252",
+        "elapsed_seconds": 0.000574,
+        "points": 97,
+        "status": "PARSED"
+      }
+    },
+    {
+      "source_id": "f1c_actual_nosuffix",
+      "purpose": "测斜数据",
+      "wellbore": "15/9-F-1 C",
+      "trajectory_kind": "ACTUAL",
+      "source_points": 112,
+      "source_md_min": 145.9,
+      "source_md_max": 4094.0,
+      "canonical_download": {
+        "file": "output/f1c_actual_nosuffix_15-9-F-1_C_测斜数据_v1.csv",
+        "sha256": "17bea1e9e50f233a6d40a5a386d39c20bea6a2fafad491d4a45217cafa3b8cca",
+        "points": 112,
+        "status": "PARSED",
+        "elapsed_seconds": 0.000364,
+        "format": "csv"
+      },
+      "original_download": {
+        "file": "output/f1c_actual_nosuffix_15-9-F-1_C_测斜数据_v1_原件.txt",
+        "sha256": "b1ae2705afb06374c9312842f58a67817e6189c3f64bea6e3c51a434720518af",
+        "status": "PARSED",
+        "points": 112
+      },
+      "same_format_download": {
+        "file": "output/f1c_actual_nosuffix_15-9-F-1_C_测斜数据_v1_原格式.txt",
+        "sha256": "21957d7bc7742ff4d54352fe3a55fe5caa16c2f7284d355ad5015dc1b2b9747b",
+        "content_type": "text/plain; charset=cp1252",
+        "elapsed_seconds": 0.000662,
+        "points": 112,
+        "status": "PARSED"
+      }
+    },
+    {
+      "source_id": "19a_actual_txt",
+      "purpose": "测斜数据",
+      "wellbore": "15/9-19 A",
+      "trajectory_kind": "ACTUAL",
+      "source_points": 313,
+      "source_md_min": 109.0,
+      "source_md_max": 4131.0,
+      "canonical_download": {
+        "file": "output/19a_actual_txt_15-9-19_A_测斜数据_v1.csv",
+        "sha256": "12a2912bd4f65e040dda47a3ab0ca138ee41292a71a32b94b41568e5383cda86",
+        "points": 313,
+        "status": "PARSED",
+        "elapsed_seconds": 0.000742,
+        "format": "csv"
+      },
+      "original_download": {
+        "file": "output/19a_actual_txt_15-9-19_A_测斜数据_v1_原件.txt",
+        "sha256": "d6f4f91a46ebbf1c5029446623c2ca95317b2c246e13d80a82737311de14ef8a",
+        "status": "PARSED",
+        "points": 313
+      },
+      "same_format_download": {
+        "file": "output/19a_actual_txt_15-9-19_A_测斜数据_v1_原格式.txt",
+        "sha256": "c03b39ed3a6f00ee526573a56027f3465db42392a590846f59b1edaa36cb68cc",
+        "content_type": "text/plain; charset=cp1252",
+        "elapsed_seconds": 0.001346,
+        "points": 313,
+        "status": "PARSED"
+      }
+    },
+    {
+      "source_id": "19a_actual_pdf",
+      "purpose": "测斜数据",
+      "wellbore": "15/9-19 A",
+      "trajectory_kind": "ACTUAL",
+      "source_points": 313,
+      "source_md_min": 109.0,
+      "source_md_max": 4131.0,
+      "canonical_download": {
+        "file": "output/19a_actual_pdf_15-9-19_A_测斜数据_v1.csv",
+        "sha256": "04066faff4fc0b4272ef4ce421235a294b65d8471ae36bf1a51010f2c670884a",
+        "points": 313,
+        "status": "PARSED",
+        "elapsed_seconds": 0.000823,
+        "format": "csv"
+      },
+      "original_download": {
+        "file": "output/19a_actual_pdf_15-9-19_A_测斜数据_v1_原件.pdf",
+        "sha256": "483e80f1802783f4efee694a0b392fc2e85ee45d9f5b83a90da71f9ddd7dc389",
+        "status": "PARSED",
+        "points": 313
+      },
+      "same_format_download": {
+        "file": "output/19a_actual_pdf_15-9-19_A_测斜数据_v1_原格式.pdf",
+        "sha256": "1cf693c7857821dfe135b12938e3e81d7343c6700f116e11184e948951c1805d",
+        "content_type": "application/pdf",
+        "elapsed_seconds": 10.441623,
+        "points": 0,
+        "status": "PARSED"
+      }
+    },
+    {
+      "source_id": "f1a_design_nosuffix",
+      "purpose": "工程设计",
+      "wellbore": "15/9-F-1 A",
+      "trajectory_kind": "DESIGN",
+      "source_points": 121,
+      "source_md_min": 145.9,
+      "source_md_max": 3829.02,
+      "canonical_download": {
+        "file": "output/f1a_design_nosuffix_15-9-F-1_A_工程设计_v1.csv",
+        "sha256": "130528cb6e0faf686ddc403dec439af0d1fee803ccab9584958011d3668b34c9",
+        "points": 121,
+        "status": "PARSED",
+        "elapsed_seconds": 0.00045,
+        "format": "csv"
+      },
+      "original_download": {
+        "file": "output/f1a_design_nosuffix_15-9-F-1_A_工程设计_v1_原件.txt",
+        "sha256": "2dd567d69a95958f6dc5a4bec01fd5c1beb291d413b9deef52bd99f9a820972b",
+        "status": "PARSED",
+        "points": 121
+      },
+      "same_format_download": {
+        "file": "output/f1a_design_nosuffix_15-9-F-1_A_工程设计_v1_原格式.txt",
+        "sha256": "f32ed5cf38f325a8e1317681a48875e7bf032e751d04bd9df1d0c65fc2de9254",
+        "content_type": "text/plain; charset=cp1252",
+        "elapsed_seconds": 0.000687,
+        "points": 121,
+        "status": "PARSED"
+      }
+    },
+    {
+      "source_id": "f1a_design_pdf",
+      "purpose": "工程设计",
+      "wellbore": "15/9-F-1 A",
+      "trajectory_kind": "DESIGN",
+      "source_points": 8,
+      "source_md_min": 2587.0,
+      "source_md_max": 3829.03,
+      "canonical_download": {
+        "file": "output/f1a_design_pdf_15-9-F-1_A_工程设计_v1.csv",
+        "sha256": "6511920925917be2c5e10ec4e50ebdba1f527c805942e638198eb6f39d04a449",
+        "points": 8,
+        "status": "PARSED",
+        "elapsed_seconds": 0.000178,
+        "format": "csv"
+      },
+      "original_download": {
+        "file": "output/f1a_design_pdf_15-9-F-1_A_工程设计_v1_原件.pdf",
+        "sha256": "38a8eaffa57648ddd18d2e3acaeb278e09c300d5a980183963d7f8310e38f880",
+        "status": "PARSED",
+        "points": 8
+      },
+      "same_format_download": {
+        "file": "output/f1a_design_pdf_15-9-F-1_A_工程设计_v1_原格式.pdf",
+        "sha256": "f5f7dfd549687d043a25937aa2bc8ad30eea4f395eb9d34cf814ee9445ffea6a",
+        "content_type": "application/pdf",
+        "elapsed_seconds": 0.107622,
+        "points": 8,
+        "status": "PARSED"
+      }
+    },
+    {
+      "source_id": "f1a_actual_pdf",
+      "purpose": "测斜数据",
+      "wellbore": "15/9-F-1 A",
+      "trajectory_kind": "ACTUAL",
+      "source_points": 103,
+      "source_md_min": 145.9,
+      "source_md_max": 3682.0,
+      "canonical_download": {
+        "file": "output/f1a_actual_pdf_15-9-F-1_A_测斜数据_v1.csv",
+        "sha256": "caa7a5015e05aeb10d8fec7a4601c14d5181864bb1ac03a1970cbc8425874586",
+        "points": 103,
+        "status": "PARSED",
+        "elapsed_seconds": 0.000823,
+        "format": "csv"
+      },
+      "original_download": {
+        "file": "output/f1a_actual_pdf_15-9-F-1_A_测斜数据_v1_原件.pdf",
+        "sha256": "aa191e8ce0fb3870f85d018a902779a498941260b029bc466012da05c33bc0f0",
+        "status": "PARSED",
+        "points": 103
+      },
+      "same_format_download": {
+        "file": "output/f1a_actual_pdf_15-9-F-1_A_测斜数据_v1_原格式.pdf",
+        "sha256": "f5f86f3910e2ec940bbc94f65056130c338c482d6421e0df6ac7e5d1aa748850",
+        "content_type": "application/pdf",
+        "elapsed_seconds": 2.58178,
+        "points": 103,
+        "status": "PARSED"
+      }
+    }
+  ],
+  "unsupported_or_unverified": [
+    {
+      "purpose": "固井数据",
+      "status": "NO_SOURCE_FOUND",
+      "detail": "一期 Volve 资料中未找到可确认的固井/水泥原件，未生成伪造解析结果。"
+    }
+  ]
+}

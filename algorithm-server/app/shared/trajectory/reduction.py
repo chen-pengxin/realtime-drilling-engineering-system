@@ -56,8 +56,10 @@ def reduce_trajectory(rows,reference,*,target_reference=None,preserve_stored=Fal
         st=converted
     return st
 
-def standard_table(stations,*,kind='ACTUAL',design=None,inserted_md=()):
+def standard_table(stations,*,kind='ACTUAL',design=None,inserted_md=(),target_mds=(),source_rows=()):
     if not stations:return []
+    targets={round(float(value),3) for value in target_mds if value is not None}
+    source_by_md={round(float(row['md']),3):row for row in source_rows if row.get('md') is not None}
     origin=stations[0];horizontal=[0.]
     for a,b in zip(stations,stations[1:]):
         value=quad(lambda md:math.sin(math.radians(interpolate_segment(a,b,md).inclination)),a.md,b.md,epsabs=1e-5)[0]
@@ -78,18 +80,31 @@ def standard_table(stations,*,kind='ACTUAL',design=None,inserted_md=()):
                     value=quad(lambda q:math.sin(math.radians(interpolate_segment(a,b,q).inclination)),a.md,md,epsabs=1e-5)[0]
                     best=(d,design_h[j]['horizontal_length']+value)
             apparent=best[1]
-        out.append({**s.to_dict(),'horizontal_displacement':math.hypot(n,e),'closure_azimuth':math.degrees(math.atan2(e,n))%360 if n or e else None,'horizontal_length':horizontal[i],'apparent_horizontal_length':apparent,'dogleg_deg_per_30m':math.degrees(s.curvature)*30,'remark':'插入点' if s.md in inserted_md else ('井口/参考点' if i==0 else ''),'kind':kind})
+        labels=[]
+        if i==0:labels.append('井口')
+        if i>0 and abs(stations[i-1].inclination)<1e-8 and s.inclination>1e-8:labels.append('造斜点')
+        previous_delta=(stations[i-1].inclination-stations[i-2].inclination) if i>1 else 0.
+        current_delta=(s.inclination-stations[i-1].inclination) if i>0 else 0.
+        if i>0 and current_delta>1e-8 and previous_delta<=1e-8:labels.append('增斜段')
+        if i>0 and current_delta<-1e-8 and previous_delta>=-1e-8:labels.append('降斜段')
+        source=source_by_md.get(round(float(s.md),3),{})
+        if round(float(s.md),3) in targets or source.get('is_target') or source.get('target_no') or source.get('target_name'):labels.append('靶点')
+        if float(s.md) in inserted_md:labels.append('插入点')
+        if i==len(stations)-1:labels.append('井底')
+        existing=str(source.get('remark') or '').strip()
+        remark='；'.join([value for value in [existing,*[label for label in labels if label not in existing]] if value])
+        out.append({**s.to_dict(),'horizontal_displacement':math.hypot(n,e),'closure_azimuth':math.degrees(math.atan2(e,n))%360 if n or e else None,'horizontal_length':horizontal[i],'apparent_horizontal_length':apparent,'dogleg_deg_per_30m':math.degrees(s.curvature)*30,'remark':remark,'kind':kind})
     return out
 
 COLUMNS=[('md','井深\nm'),('inclination','井斜角\n(°)'),('azimuth','方位角（网格）\n(°)'),('tvd','垂深\nm'),('north','北坐标\nm'),('east','东坐标\nm'),('horizontal_displacement','水平位移\nm'),('closure_azimuth','平移方位\n(°)'),('apparent_horizontal_length','视平长\nm'),('dogleg_deg_per_30m','井眼曲率\n(°)/30m'),('remark','备注')]
 
-def export_standard_xlsx(stations,name='井眼',kind='ACTUAL',design=None):
+def export_standard_xlsx(stations,name='井眼',kind='ACTUAL',design=None,*,target_mds=(),source_rows=()):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment,Font,Border,Side
     import io
     wb=Workbook();ws=wb.active;ws.title='轨道归算';ws.append([f'{name} '+('设计轨道分点数据（A.4）' if kind=='DESIGN' else '实钻轨迹测斜数据（A.5）')]);ws.merge_cells('A1:K1');ws.append(['计算方法：最小曲率法；指北方向：网格北']);ws.merge_cells('A2:K2')
     cols=[(k if k!='apparent_horizontal_length' or kind!='DESIGN' else 'horizontal_length',v if k!='apparent_horizontal_length' or kind!='DESIGN' else '水平长度\nm') for k,v in COLUMNS];ws.append([v for k,v in cols])
-    for r in standard_table(stations,kind=kind,design=design):ws.append([r.get(k) for k,v in cols])
+    for r in standard_table(stations,kind=kind,design=design,target_mds=target_mds,source_rows=source_rows):ws.append([r.get(k) for k,v in cols])
     for row in ws:
         for c in row:
             c.alignment=Alignment(horizontal='center',vertical='center',wrap_text=True);c.font=Font(name='宋体',size=11,bold=c.row in (1,3));c.border=Border(*( [Side(style='thin',color='999999')]*4))

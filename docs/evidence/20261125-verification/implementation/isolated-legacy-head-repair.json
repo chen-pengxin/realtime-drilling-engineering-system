@@ -1,0 +1,34 @@
+{
+  "scope_block_id": 7,
+  "repairs": [
+    {
+      "field_id": 18,
+      "survey_version_id": 476
+    },
+    {
+      "field_id": 18,
+      "survey_version_id": 478
+    },
+    {
+      "field_id": 18,
+      "survey_version_id": 480
+    },
+    {
+      "field_id": 18,
+      "survey_version_id": 482
+    },
+    {
+      "field_id": 18,
+      "survey_version_id": 484
+    },
+    {
+      "field_id": 18,
+      "survey_version_id": 486
+    },
+    {
+      "field_id": 18,
+      "survey_version_id": 488
+    }
+  ],
+  "used_public_activate_endpoint": true
+}

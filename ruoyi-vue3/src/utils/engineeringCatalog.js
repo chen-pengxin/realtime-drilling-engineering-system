@@ -13,6 +13,12 @@ export function catalogFileTargetAllowed(node) {
   return catalogNodeWritable(node) && ['BLOCK', 'FIELD', 'INBOX', 'WELL', 'WELLBORE', 'PLAN', 'SURVEY'].includes(node.node_type)
 }
 
+export function catalogBoreConflict(scope, parsedBore, fixedBore) {
+  if (scope !== 'WELLBORE' || !parsedBore || !fixedBore) return ''
+  const identity = value => String(value).trim().replace(/^NO\s*/i, '').replace(/^15[/_]9[-_ ]?/i, '').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase()
+  return identity(parsedBore) === identity(fixedBore) ? '' : `原件识别的井眼“${parsedBore}”与当前井眼“${fixedBore}”不一致，请在正确井眼导入；如需修正识别结果，请在上级井中导入并修改归属后确认。`
+}
+
 export function catalogAccess(node, permissions = []) {
   const has = permission => permissions.includes('*:*:*') || permissions.includes(permission)
   const readFiles = has('drilling:file:list'), readData = has('drilling:well:list')

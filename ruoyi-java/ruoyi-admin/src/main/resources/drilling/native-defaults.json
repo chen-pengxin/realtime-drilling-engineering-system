@@ -115,14 +115,14 @@
     "styles": {
       "REFERENCE": {
         "ACTUAL": {
-          "color": "#2563eb",
+          "color": "#0057B8",
           "width": 2.2,
           "dash": "solid",
           "opacity": 1,
           "nodeSize": 5
         },
         "DESIGN": {
-          "color": "#7c3aed",
+          "color": "#7E22CE",
           "width": 2.2,
           "dash": "solid",
           "opacity": 1,
@@ -145,7 +145,7 @@
       },
       "NEIGHBOR": {
         "ACTUAL": {
-          "color": "#9ca3af",
+          "color": "#6B7280",
           "width": 2.2,
           "dash": "solid",
           "opacity": 1,
@@ -175,5 +175,10 @@
       }
     },
     "wellbores": {}
+  },
+  "geomagneticReference": {
+    "source": "local",
+    "model": "auto",
+    "cacheTtlSeconds": 86400
   }
 }

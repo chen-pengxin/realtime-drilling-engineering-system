@@ -1,0 +1,21 @@
+{
+  "collected_at": "2026-11-26T00:19:17.296603",
+  "removed_wrong_relation": 1059,
+  "retained_correct_relation": 321,
+  "source_id_retained": 271,
+  "trajectory_head_count": 146,
+  "trajectory_heads_unchanged": true,
+  "original_files_deleted": 0,
+  "actual_unique_index_tests": [
+    {
+      "case": "same_level_name",
+      "mysql_error": 1062,
+      "passed": true
+    },
+    {
+      "case": "same_level_purpose_edition",
+      "mysql_error": 1062,
+      "passed": true
+    }
+  ]
+}

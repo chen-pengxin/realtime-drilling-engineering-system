@@ -2,7 +2,7 @@
   <section class="appendix-table">
     <h3 v-if="showTitle && title">{{ title }}</h3><p v-if="calculation" class="calculation">计算方法：最小曲率法</p>
     <el-table :data="pageRows" border :max-height="height" :empty-text="'暂无数据'">
-      <el-table-column v-if="showIndex" type="index" label="序号" width="64" :index="i=>(page-1)*pageSize+i+1" />
+      <el-table-column v-if="showIndex" type="index" label="序号" width="64" class-name="appendix-index" :index="i=>(page-1)*pageSize+i+1" />
       <template v-for="column in columns" :key="column.key||column.label">
         <el-table-column v-if="column.children" :label="column.label" align="center">
           <el-table-column v-for="child in column.children" :key="child.key" :label="child.label" :width="child.width" align="center"><template #default="s">{{ format(s.row[child.key]) }}</template></el-table-column>
@@ -25,4 +25,5 @@ function format(v){if(v==null||v==='')return '—';if(typeof v==='number')return
 </script>
 <style scoped>
 .appendix-table{min-width:0}.appendix-table h3{text-align:center;font-size:17px;font-weight:600;margin:12px 0 16px;color:var(--el-text-color-primary)}.calculation{text-align:right;font-size:13px;margin:0 12px 8px}.appendix-table :deep(.el-table th .cell){white-space:pre-line;line-height:1.6;padding:6px 5px}.appendix-table :deep(.el-table td .cell){font-variant-numeric:tabular-nums;white-space:pre-wrap;line-height:1.6}.appendix-table :deep(.el-table th){background:var(--el-fill-color-light);font-weight:600;color:var(--el-text-color-primary)}.appendix-notes{border:1px solid var(--el-border-color-lighter);border-top:0;padding:0 12px;text-align:left;font-size:12px;line-height:1.8}.appendix-notes p{margin:6px 0}
+.appendix-table :deep(.el-table .appendix-index .cell){white-space:nowrap;padding-left:4px;padding-right:4px;text-align:center}
 </style>

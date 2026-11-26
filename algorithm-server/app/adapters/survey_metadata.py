@@ -4,10 +4,23 @@ The tool name alone is insufficient to choose an ISCWSA error-source profile.
 Extracted values are candidates for the import form, not confirmed parameters.
 """
 import re
+from datetime import datetime
 
 
 def survey_metadata(text):
     result, evidence, tool = {}, [], {}
+    for label,key in ((r'Surface\s+Latitude|井口纬度|纬度','latitude'),(r'Surface\s+Longitude|井口经度|经度','longitude')):
+        match=re.search(r'(?:'+label+r')\s*[:：|]\s*([+-]?\d+(?:\.\d+)?)(?:\s*[°º]\s*(\d+(?:\.\d+)?)\s*[\'′]\s*(\d+(?:\.\d+)?)\s*["″]?)?\s*([NSEW])?',text,re.I)
+        if match:
+            value=float(match.group(1))
+            if match.group(2):value=(abs(value)+float(match.group(2))/60+float(match.group(3))/3600)*(-1 if value<0 else 1)
+            if (match.group(4) or '').upper() in ('S','W'):value=-abs(value)
+            if abs(value)<=(90 if key=='latitude' else 180):
+                result[key]=value;evidence.append({'field':key,'text':match.group(0),'line':text.count('\n',0,match.start())+1})
+    match=re.search(r'(?:Survey\s+Date|测量日期|测斜日期)\s*[:：|]\s*(\d{4}-\d{2}-\d{2}|\d{2}\.\d{2}\.\d{4})',text,re.I)
+    if match:
+        try:result['survey_date']=datetime.strptime(match.group(1),'%Y-%m-%d' if '-' in match.group(1) else '%d.%m.%Y').date().isoformat()
+        except ValueError:pass
     # Datum + projection zone must both be explicit; a basin/field name or a
     # coordinate magnitude never determines a CRS.
     epsg_matches=list(re.finditer(r'\bEPSG\s*[:：]?\s*(\d{4,6})\b',text,re.I))
@@ -27,7 +40,7 @@ def survey_metadata(text):
     if datum:result['coordinate_datum_name']=datum.group(1).strip()
     if zone:result['projection_zone']=zone.group(1).strip()
     if datum and zone and not epsg_codes:
-        utm=re.search(r'UTM(?:\s+Zone)?\s*(\d{1,2})\s*([NS])\b',zone.group(1),re.I)
+        utm=re.search(r'(?:UTM(?:\s+Zone)?|Zone)\s*(\d{1,2})\s*([NS])\b',zone.group(1),re.I)
         if utm and 1<=int(utm.group(1))<=60:
             number=int(utm.group(1));hemisphere=utm.group(2).upper();name=datum.group(1)
             if re.search(r'European\s*1950|\bED\s*50\b',name,re.I) and hemisphere=='N' and 28<=number<=38:
@@ -44,6 +57,8 @@ def survey_metadata(text):
             if value:result[key]=value;evidence.append({'field':key,'text':found.group(0),'line':text.count('\n',0,found.start())+1})
     numeric={
         'depth_datum_elevation_m':r'(?:KB[- ]MSL|基准高程\s*[（(]m[）)])',
+        'wellhead_north':r'Surface\s+NS',
+        'wellhead_east':r'Surface\s+EW',
         'magnetic_declination':r'(?:Magnetic\s+Declination|磁偏角)(?:\s*[（(](?:deg|°)[）)])?',
         'meridian_convergence':r'(?:Grid\s+Convergence|Meridian\s+Convergence|子午线收敛角)(?:\s*[（(](?:deg|°)[）)])?',
     }
@@ -51,7 +66,7 @@ def survey_metadata(text):
         found=re.search(label+r'\s*[:：|]\s*([+-]?\d+(?:\.\d+)?)\s*(m|ft|deg|°)?',text,re.I)
         if found:
             value=float(found.group(1))
-            if key=='depth_datum_elevation_m' and (found.group(2) or '').lower()=='ft':value*=.3048
+            if key in ('depth_datum_elevation_m','wellhead_north','wellhead_east') and (found.group(2) or '').lower()=='ft':value*=.3048
             result[key]=value;evidence.append({'field':key,'text':found.group(0),'line':text.count('\n',0,found.start())+1})
     labels = {
         'name': r'Survey\s+Tool(?:\s+Name)?|Survey\s+Instrument|测斜(?:仪器|工具)(?:名称|型号)?|测量仪器',
