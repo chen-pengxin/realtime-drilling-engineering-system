@@ -284,6 +284,7 @@ def test_case_a_replanning_uses_native_workflow_and_adapts_all_nine_neighbors(ar
     error = config['errorModel']
     error_model = ErrorModelConfig(
         model_version=error['modelVersion'], k=error['k'],
+        radius_method='legacy',  # Preserve the published native comparison contract.
         sf_method=error['sfMethod'], settings=error['settings'],
         radii_margin_m=error['radiiMarginM'], sigma_pa_m=error['sigmaPaM'],
         curve_tolerance_m=error['curveToleranceM'],

@@ -292,6 +292,7 @@ class TrainingStartInput(BaseModel):
     device: str = "auto"
     hyperparameters: dict[str, object] = Field(default_factory=dict)
     base_model_path: str | None = None
+    idempotency_key: str | None = Field(default=None,min_length=1,max_length=200)
 
 
 class InferenceInput(BaseModel):

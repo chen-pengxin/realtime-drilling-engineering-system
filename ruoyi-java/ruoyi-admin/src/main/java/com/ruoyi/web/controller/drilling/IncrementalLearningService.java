@@ -29,10 +29,11 @@ public class IncrementalLearningService {
     private final JdbcTemplate jdbc;
     @org.springframework.beans.factory.annotation.Autowired private EngineeringConfigService engineeringConfigs;
     private final TransactionTemplate transactions;
+    private final String workerOwner=UUID.randomUUID().toString();
     private final TrainingTaskCallbackController models;
     @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.CenterTaskSnapshots centerSnapshots;
     private final HttpClient client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(5)).build();
-    @Value("${drilling.algorithm.url:http://localhost:8000}") private String algorithmUrl;
+    @Value("${drilling.training.url:${drilling.algorithm.url:http://localhost:8000}}") private String algorithmUrl;
 
     public IncrementalLearningService(JdbcTemplate jdbc, PlatformTransactionManager manager, TrainingTaskCallbackController models) {
         this.jdbc = jdbc; this.transactions = new TransactionTemplate(manager); this.models = models;
@@ -53,6 +54,7 @@ public class IncrementalLearningService {
         p.put("epochs", 3); p.put("learningRate", 0.0001); p.put("batchSize", 16);
         p.put("validationRatio", 0.2); p.put("replayRatio", 0.25); p.put("device", "auto");
         p.put("autoActivate", true);
+        p.put("maximumValidationLoss",1.0);p.put("maximumRegressionRatio",1.05);
         return p;
     }
 
@@ -81,6 +83,7 @@ public class IncrementalLearningService {
             Map<String, Object> row = jdbc.queryForMap("SELECT * FROM drilling_incremental_learning WHERE field_id=? FOR UPDATE", fieldId);
             Map<String, Object> old = object(row.get("policy_json"));
             Map<String, Object> state = object(row.get("state_json"));
+            if(number(state,"workerLeaseUntil",0)>System.currentTimeMillis())throw new IllegalArgumentException("后台正在提交本轮训练状态，请稍后保存策略");
             if (Boolean.TRUE.equals(policy.get("enabled"))) {
                 Map<String,Object> source = source(fieldId, policy);
                 policy.put("wellId", source.get("well_id")); policy.put("wellboreId", source.get("wellbore_id"));
@@ -94,8 +97,9 @@ public class IncrementalLearningService {
             }
             if (newWell || !state.containsKey("trainedThroughMd")) {
                 state.put("trainedThroughMd", Boolean.TRUE.equals(policy.get("enabled")) ? maximumMd(fieldId, policy) : 0);
+                state.put("trainedSurveyVersionId",Boolean.TRUE.equals(policy.get("enabled"))?source(fieldId,policy).get("survey_version_id"):null);
             }
-            state.remove("error"); state.put("nextCheckAt", 0);
+            state.remove("error");state.remove("retryBaseKey");state.put("retryGeneration",0); state.put("nextCheckAt", 0);
             jdbc.update("UPDATE drilling_incremental_learning SET policy_json=?, state_json=? WHERE field_id=?",
                 JSON.toJSONString(policy), JSON.toJSONString(state), fieldId);
         });
@@ -106,6 +110,12 @@ public class IncrementalLearningService {
         jdbc.update("INSERT IGNORE INTO drilling_incremental_learning(field_id, policy_json, state_json) VALUES (?, ?, '{}')", id, JSON.toJSONString(defaults()));
     }
 
+    /** Wake-up only. Existing sample count, cooldown and active task gates stay authoritative. */
+    public void dataCommitted(Long fieldId,Long bore){
+        ensure(fieldId);
+        jdbc.update("UPDATE drilling_incremental_learning SET state_json=JSON_SET(state_json,'$.dataAvailable',true) WHERE field_id=?",fieldId);
+    }
+
     @Scheduled(fixedDelayString = "${drilling.prediction.learning-poll-ms:10000}", initialDelay = 15000)
     public void poll() {
         for (Map<String, Object> row : jdbc.queryForList("""
@@ -113,13 +123,23 @@ public class IncrementalLearningService {
               JOIN drilling_field p ON p.field_id=l.field_id WHERE p.status='0'
             """)) {
             Long id = ((Number) row.get("field_id")).longValue();
-            try { transactions.executeWithoutResult(tx -> tick(id)); }
+            try { if(acquire(id))tick(id); }
             catch (Exception ex) { log.warn("Incremental model update for fieldId {} failed: {}", id, ex.getMessage()); }
         }
     }
 
+    private boolean acquire(Long fieldId){
+        return Boolean.TRUE.equals(transactions.execute(tx->{
+            var row=jdbc.queryForMap("SELECT policy_json,state_json FROM drilling_incremental_learning WHERE field_id=? FOR UPDATE",fieldId);
+            var state=object(row.get("state_json"));
+            if(number(state,"workerLeaseUntil",0)>System.currentTimeMillis())return false;
+            state.put("workerOwner",workerOwner);state.put("workerLeaseUntil",System.currentTimeMillis()+120000);
+            jdbc.update("UPDATE drilling_incremental_learning SET state_json=? WHERE field_id=?",JSON.toJSONString(state),fieldId);return true;
+        }));
+    }
     private void tick(Long fieldId) {
-        Map<String, Object> row = jdbc.queryForMap("SELECT * FROM drilling_incremental_learning WHERE field_id=? FOR UPDATE", fieldId);
+        // Network calls and dataset construction run outside a row-lock transaction.
+        Map<String, Object> row = jdbc.queryForMap("SELECT * FROM drilling_incremental_learning WHERE field_id=?", fieldId);
         Map<String, Object> p = defaults(); p.putAll(object(row.get("policy_json")));
         Map<String, Object> s = object(row.get("state_json"));
         try {
@@ -134,7 +154,8 @@ public class IncrementalLearningService {
             s.put("error", ex.getMessage());
             s.put("nextCheckAt", System.currentTimeMillis() + (long) number(p, "intervalSeconds", 300) * 1000);
         }
-        jdbc.update("UPDATE drilling_incremental_learning SET state_json=? WHERE field_id=?", JSON.toJSONString(s), fieldId);
+        s.remove("workerOwner");s.remove("workerLeaseUntil");
+        jdbc.update("UPDATE drilling_incremental_learning SET state_json=? WHERE field_id=? AND JSON_UNQUOTE(JSON_EXTRACT(state_json,'$.workerOwner'))=?", JSON.toJSONString(s), fieldId,workerOwner);
     }
 
     private void startIfReady(Long fieldId, Map<String, Object> p, Map<String, Object> s) throws Exception {
@@ -143,20 +164,34 @@ public class IncrementalLearningService {
         if (versionId == null) { s.put("status", "WAITING_FOR_DATA"); return; }
         double cursor = number(s, "trainedThroughMd", 0);
         Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM drilling_survey_station WHERE survey_version_id=? AND md>?", Integer.class, versionId, cursor);
-        s.put("newSamples", count); s.put("status", "WAITING_FOR_DATA");
-        if (count == null || count < number(p, "minimumNewSamples", 10)) return;
+        Object trained=s.get("trainedSurveyVersionId");
+        int revised=0;
+        if(trained!=null&&!String.valueOf(trained).equals(String.valueOf(versionId))){
+            revised=jdbc.queryForObject("SELECT COUNT(*) FROM drilling_survey_station n LEFT JOIN drilling_survey_station o ON o.survey_version_id=? AND o.md=n.md WHERE n.survey_version_id=? AND n.md<=? AND (o.md IS NULL OR NOT(n.inclination<=>o.inclination) OR NOT(n.azimuth<=>o.azimuth) OR NOT(n.north<=>o.north) OR NOT(n.east<=>o.east) OR NOT(n.tvd<=>o.tvd))",Integer.class,trained,versionId,cursor);
+            revised+=jdbc.queryForObject("SELECT COUNT(*) FROM drilling_survey_station o WHERE o.survey_version_id=? AND o.md<=? AND NOT EXISTS(SELECT 1 FROM drilling_survey_station n WHERE n.survey_version_id=? AND n.md=o.md)",Integer.class,trained,cursor,versionId);
+        }
+        s.put("newSamples", count);s.put("revisedSamples",revised);s.put("status", "WAITING_FOR_DATA");
+        if(revised==0 && (count == null || count < number(p, "minimumNewSamples", 10)))return;
         Map<String, Object> base = model(fieldId);
         Map<String, Object> script = template(fieldId, p.get("templateId"));
         // Window contains the latest real observations and a chronological replay tail.
-        List<Map<String, Object>> stations = jdbc.queryForList("SELECT md, inclination, azimuth, north, east, tvd FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md DESC LIMIT ?", versionId, ((Number) p.get("windowSize")).intValue());
+        List<Map<String,Object>> stations=revised>0
+            ?jdbc.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md DESC",versionId)
+            :jdbc.queryForList("SELECT md, inclination, azimuth, north, east, tvd FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md DESC LIMIT ?", versionId, ((Number) p.get("windowSize")).intValue());
+        if(stations.size()<2){s.put("status","WAITING_FOR_DATA");return;}
         Collections.reverse(stations);
         double through = ((Number) stations.get(stations.size()-1).get("md")).doubleValue();
         StringBuilder csv = new StringBuilder("md,inclination,azimuth,north,east,tvd,is_new\n");
         for (Map<String, Object> station : stations) {
             for (String key : List.of("md", "inclination", "azimuth", "north", "east", "tvd")) csv.append(station.get(key)).append(',');
-            csv.append(((Number)station.get("md")).doubleValue() > cursor ? 1 : 0).append('\n');
+            csv.append(revised>0 || ((Number)station.get("md")).doubleValue() > cursor ? 1 : 0).append('\n');
         }
-        String relative = "drilling-files/" + fieldId + "/incremental-" + UUID.randomUUID() + ".csv";
+        String baseKey=NativeEngineSupport.hash(fieldId+":"+source.get("wellbore_id")+":"+versionId+":"+cursor+":"+base.get("model_version_id")+":"+SurveyVersionMetadata.canonical(p));
+        if(!baseKey.equals(s.get("retryBaseKey"))){s.put("retryBaseKey",baseKey);s.put("retryGeneration",0);}
+        int generation=(int)number(s,"retryGeneration",0);
+        if(generation>=3){s.put("status","BLOCKED_TRAINING");s.put("error","同一批数据连续训练失败三次，保留原模型；请核查适配器、数据或模型后重新保存策略");return;}
+        String requestKey=baseKey+"-"+generation;
+        String relative = "drilling-files/" + fieldId + "/incremental-" + requestKey + ".csv";
         Path destination = Path.of(RuoYiConfig.getProfile(), relative);
         Files.createDirectories(destination.getParent());
         byte[] bytes = csv.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
@@ -164,34 +199,36 @@ public class IncrementalLearningService {
         String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
         jdbc.update("""
             INSERT INTO data_file(field_id,file_category,business_type,original_name,object_key,content_type,file_size,sha256,create_by)
-            VALUES (?,'DATASET','INCREMENTAL_MEASURED_SURVEY','增量实测数据.csv',?,'text/csv',?,?,'incremental-learning')
+            VALUES (?,'DATASET','INCREMENTAL_MEASURED_SURVEY','增量实测数据.csv',?,'text/csv',?,?,'incremental-learning') ON DUPLICATE KEY UPDATE object_key=VALUES(object_key)
             """, fieldId, relative, bytes.length, hash);
         Long fileId = jdbc.queryForObject("SELECT file_id FROM data_file WHERE object_key=?", Long.class, relative);
-        jdbc.update("INSERT INTO training_dataset(field_id,file_id,runtime_path,dataset_name,schema_json,create_by) VALUES (?,?,?,'自动增量实测窗口','{}','incremental-learning')", fieldId,fileId,relative);
+        jdbc.update("INSERT INTO training_dataset(field_id,file_id,runtime_path,dataset_name,schema_json,create_by) SELECT ?,?,?,'自动增量实测窗口','{}','incremental-learning' WHERE NOT EXISTS(SELECT 1 FROM training_dataset WHERE field_id=? AND file_id=?)", fieldId,fileId,relative,fieldId,fileId);
         Long datasetId = jdbc.queryForObject("SELECT dataset_id FROM training_dataset WHERE file_id=?", Long.class,fileId);
         Map<String,Object> params = new LinkedHashMap<>(p);
-        params.put("training_mode", "INCREMENTAL"); params.put("parent_model_version_id",base.get("model_version_id"));
+        params.put("training_mode", revised>0?"REVISION_REPLAY":"INCREMENTAL"); params.put("parent_model_version_id",base.get("model_version_id"));
         params.put("survey_version_id", versionId); params.put("wellbore_id", source.get("wellbore_id")); params.put("from_md",cursor); params.put("to_md",through);
         params.put("learning_rate",p.get("learningRate")); params.put("batch_size",p.get("batchSize"));
         params.put("validation_ratio",p.get("validationRatio")); params.put("replay_ratio",p.get("replayRatio"));
         Map<String,Object> input = new LinkedHashMap<>(); input.put("field_id",fieldId);
-        input.put("template",script.get("runtime_path")); input.put("dataset",relative);
+        input.put("template",script.get("runtime_path")); input.put("dataset",relative);input.put("idempotency_key",requestKey);
         input.put("base_model_path", artifact(base.get("object_key"))); input.put("device",p.get("device")); input.put("hyperparameters",params);
         Map<String,Object> task = call("POST","/train/start",input);
         jdbc.update("""
             INSERT INTO training_task(field_id,dataset_id,template_id,device,hyperparams_json,status,external_task_id,log_stream_key,create_by,update_time)
-            VALUES (?,?,?,?,?,?,?,?,'incremental-learning',CURRENT_TIMESTAMP)
+            VALUES (?,?,?,?,?,?,?,?,'incremental-learning',CURRENT_TIMESTAMP) ON DUPLICATE KEY UPDATE external_task_id=VALUES(external_task_id)
             """,fieldId,datasetId,p.get("templateId"),p.get("device"),JSON.toJSONString(params),task.get("status"),task.get("task_id"),"drilling:task:"+task.get("task_id"));
         Long centerId=jdbc.queryForObject("SELECT training_task_id FROM training_task WHERE external_task_id=?",Long.class,task.get("task_id"));
         centerSnapshots.capture("TRAINING",centerId,fieldId,input);
-        s.put("activeTaskId", task.get("task_id")); s.put("pendingThroughMd",through);
+        s.put("activeTaskId", task.get("task_id")); s.put("pendingThroughMd",through);s.put("pendingSurveyVersionId",versionId);
         s.put("parentModelVersionId",base.get("model_version_id")); s.put("status",task.get("status"));
         s.remove("error");
     }
 
     private void sync(Long fieldId, Map<String,Object> p, Map<String,Object> s) throws Exception {
         String taskId = String.valueOf(s.get("activeTaskId"));
-        Map<String,Object> task = call("GET","/train/status/"+taskId,null);
+        Map<String,Object> task;
+        try{task=call("GET","/train/status/"+taskId,null);}
+        catch(MissingTask e){task=Map.of("status","LOST","error","算法任务状态已丢失，保留原模型并进入有界重试");}
         String status = String.valueOf(task.get("status"));
         s.put("status",status);
         jdbc.update("UPDATE training_task SET status=?,metrics_json=?,error_message=?,update_time=CURRENT_TIMESTAMP WHERE external_task_id=? AND field_id=?",status,JSON.toJSONString(task.get("metrics")),task.get("error"),taskId,fieldId);
@@ -208,13 +245,18 @@ public class IncrementalLearningService {
                 artifact.put("name",modelName+".zip");
                 models.registerModelVersion(localId, fieldId, "incremental-learning",artifact,JSON.toJSONString(task.get("metrics")));
                 Long modelId=jdbc.queryForObject("SELECT model_version_id FROM training_task WHERE training_task_id=?",Long.class,localId);
-                s.put("trainedThroughMd",s.get("pendingThroughMd")); s.put("latestModelVersionId",modelId); s.put("newSamples",0);
-                if (Boolean.TRUE.equals(p.get("autoActivate"))) activateIfUnchanged(fieldId,s.get("parentModelVersionId"),modelId);
+                s.put("trainedThroughMd",s.get("pendingThroughMd"));s.put("trainedSurveyVersionId",s.get("pendingSurveyVersionId"));s.put("retryGeneration",0); s.put("latestModelVersionId",modelId); s.put("newSamples",0);
+                var parentRows=jdbc.queryForList("SELECT metrics_json FROM model_version WHERE model_version_id=?",s.get("parentModelVersionId"));
+                Object baseline=parentRows.isEmpty()?null:parentRows.get(0).get("metrics_json");
+                String rejection=ModelValidationGate.rejection(task.get("metrics"),baseline,p);
+                s.put("validationPassed",rejection==null);
+                if(rejection!=null)s.put("activationBlockedReason",rejection);else s.remove("activationBlockedReason");
+                if (Boolean.TRUE.equals(p.get("autoActivate"))&&rejection==null) activateIfUnchanged(fieldId,s.get("parentModelVersionId"),modelId);
             }
         }
         if (List.of("SUCCEEDED","FAILED","STOPPED","LOST").contains(status)) {
             s.remove("activeTaskId"); s.remove("artifactWaitSince");
-            if (!"SUCCEEDED".equals(status)) s.put("error",Objects.toString(task.get("error"),"模型更新未完成，保留原模型与数据进度"));
+            if (!"SUCCEEDED".equals(status)){s.put("retryGeneration",(int)number(s,"retryGeneration",0)+1);s.put("error",Objects.toString(task.get("error"),"模型更新未完成，保留原模型与数据进度"));}
             s.put("status",status); s.put("nextCheckAt",System.currentTimeMillis()+(long)number(p,"intervalSeconds",300)*1000);
             jdbc.update("UPDATE training_task SET status=?,finish_time=CURRENT_TIMESTAMP WHERE external_task_id=?",status,taskId);
         }
@@ -225,7 +267,6 @@ public class IncrementalLearningService {
     }
 
     private Map<String,Object> model(Long fieldId) {
-        Map<String,Object> config=jdbc.queryForMap("SELECT algorithm_defaults_json FROM drilling_field_config WHERE field_id=? AND status='0' AND effective_to IS NULL ORDER BY config_version DESC LIMIT 1",fieldId);
         Map<String,Object> prediction=object(engineeringConfigs.defaults().get("prediction"));
         List<Map<String,Object>> rows=jdbc.queryForList("SELECT mv.model_version_id,mv.model_name,f.object_key FROM model_version mv JOIN data_file f ON f.file_id=mv.file_id WHERE mv.model_version_id=? AND mv.status='READY' AND f.status='ACTIVE'",prediction.get("modelVersionId"));
         if(rows.isEmpty())throw new IllegalArgumentException("请先在模型仓库启用一个现有模型");
@@ -264,6 +305,7 @@ public class IncrementalLearningService {
         range(p,"minimumNewSamples",1,10000,true); range(p,"intervalSeconds",10,86400,true); range(p,"windowSize",2,10000,true);
         range(p,"epochs",1,1000,true); range(p,"batchSize",1,4096,true); range(p,"learningRate",0.00000001,1,false);
         range(p,"validationRatio",0,0.5,false); range(p,"replayRatio",0,0.9,false);
+        range(p,"maximumValidationLoss",0,1e12,false);range(p,"maximumRegressionRatio",1,10,false);
         if(number(p,"minimumNewSamples",10)>number(p,"windowSize",256))throw new IllegalArgumentException("新增样本阈值不能大于窗口长度");
         if(!List.of("auto","cpu","cuda:0").contains(String.valueOf(p.get("device"))))throw new IllegalArgumentException("invalid device");
     }
@@ -275,11 +317,14 @@ public class IncrementalLearningService {
     static Map<String,Object> object(Object raw) { if(raw==null)return new LinkedHashMap<>(); return new LinkedHashMap<>(JSON.parseObject(raw instanceof String text?text:JSON.toJSONString(raw))); }
     private static double number(Map<String,Object> p,String key,double fallback) { try{return p.get(key)==null?fallback:Double.parseDouble(String.valueOf(p.get(key)));}catch(NumberFormatException ex){return Double.NaN;} }
     static String artifact(Object raw) { String uri=String.valueOf(raw); return uri.substring(uri.lastIndexOf('/')+1); }
+    private static final class MissingTask extends RuntimeException {}
     public Map<String,Object> call(String method,String path,Map<String,Object> data) throws Exception {
         String base=algorithmUrl.replaceAll("/$",""); if(!base.endsWith("/api/algorithm"))base+="/api/algorithm";
         HttpRequest.Builder request=HttpRequest.newBuilder(URI.create(base+path)).timeout(Duration.ofSeconds(30)).header("Content-Type","application/json");
         request.method(method,data==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(JSON.toJSONString(data)));
         HttpResponse<String> response=client.send(request.build(),HttpResponse.BodyHandlers.ofString());
+        if(response.statusCode()==404)throw new MissingTask();
+        if(response.statusCode()>=500)throw new IllegalStateException("模型服务暂时不可用");
         if(response.statusCode()>=400)throw new IllegalArgumentException("模型服务: "+response.body());
         return object(response.body());
     }

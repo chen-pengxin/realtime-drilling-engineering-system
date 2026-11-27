@@ -64,6 +64,7 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequiresAuthentication
 public class AlgorithmGatewayController
 {
+    @org.springframework.beans.factory.annotation.Autowired private AlgorithmResultStore resultStore;
     private final HttpClient httpClient = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(5)).build();
     private final JdbcTemplate jdbc;
     @org.springframework.beans.factory.annotation.Autowired private TrajectoryVersionSupport trajectoryVersions;
@@ -631,7 +632,7 @@ public class AlgorithmGatewayController
         // configuration value as an origin (http://host:8000) so it is also
         // usable by the dedicated training controller, and add the prefix in
         // one place.  A value that already contains the prefix remains valid.
-        String target = algorithmBaseUrl() + path + (query == null ? "" : "?" + query);
+        String target = nativeEngine.endpoint(path) + (query == null ? "" : "?" + query);
         // 使用原始字节转发 multipart、Excel、Word、PDF 等内容，不能先解码为字符串。
         HttpRequest.BodyPublisher publisher = effectiveBody == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofByteArray(effectiveBody);
         // Replanning may run until convergence, configured iteration/function
@@ -807,59 +808,7 @@ public class AlgorithmGatewayController
 
     private void persistCollisionNetwork(Map<String, Object> payload, Map<String, Object> result)
     {
-        Long fieldId = fieldId(payload);
-        Long referenceWellId = requiredLong(payload, "reference_well_id");
-        Long referenceSurveyId = requiredLong(payload, "reference_survey_version_id");
-        Map<?, ?> errorModel = map(payload.get("error_model"));
-        Map<?, ?> thresholds = map(payload.get("thresholds"));
-        List<?> neighbors = (List<?>) payload.get("neighbors");
-        jdbc.update("""
-                INSERT INTO anti_collision_task
-                    (field_id, reference_well_id, reference_survey_version_id, evaluation_mode,
-                     scan_step, sf_k, threshold_json, error_model, status, result_summary_json,
-                     create_by, finish_time)
-                VALUES (?, ?, ?, 'BOTH', ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-                """, fieldId, referenceWellId, referenceSurveyId, number(payload.get("step"), 1.0),
-                number(errorModel.get("k"), 1.0), JSON.toJSONString(thresholds),
-                textOr(errorModel.get("mode"), "ISCWSA"), "COMPLETED".equals(result.get("status"))?"SUCCESS":"INCOMPLETE", JSON.toJSONString(CollisionResultStorage.summary(result)), ShiroUtils.getLoginName());
-        Long taskId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
-        result.put("task_id", taskId);
-        result.put("history_record_key", "COLLISION:" + taskId);
-        if (payload.get("_center_execution_id") instanceof Number execution) centerSnapshots.complete(execution.longValue(), "COLLISION", taskId);
-        jdbc.update("INSERT INTO anti_collision_task_well(task_id, well_id, survey_version_id, role) VALUES (?, ?, ?, 'REFERENCE')",
-                taskId, referenceWellId, referenceSurveyId);
-
-        Map<Long, Map<?, ?>> evaluated = new HashMap<>();
-        if (result.get("results") instanceof List<?> rows)
-            for (Object row : rows)
-                if (row instanceof Map<?, ?> value)
-                    evaluated.put(requiredLongFromValue(value.get("neighbor_survey_version_id")), value);
-        String thresholdJson = JSON.toJSONString(thresholds);
-        for (Object value : neighbors)
-        {
-            Map<?, ?> neighbor = (Map<?, ?>) value;
-            Long neighborWellId = requiredLongFromValue(neighbor.get("well_id"));
-            Long neighborSurveyId = requiredLongFromValue(neighbor.get("survey_version_id"));
-            jdbc.update("INSERT INTO anti_collision_task_well(task_id, well_id, survey_version_id, role) VALUES (?, ?, ?, 'NEIGHBOR')",
-                    taskId, neighborWellId, neighborSurveyId);
-            Map<?, ?> scan = evaluated.get(neighborSurveyId);
-            if (scan == null) continue;
-            String risk = textOr(scan.get("operating_risk_level"), textOr(scan.get("risk_level"), "BLUE")).toUpperCase();
-            jdbc.update("""
-                    INSERT INTO anti_collision_result
-                        (task_id, neighbor_well_id, min_distance, horizontal_distance, normal_distance,
-                         reference_md, neighbor_md, sf, risk_level, result_json)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """, taskId, neighborWellId, number(scan.get("min_distance"), 0.0),
-                    nullableNumber(scan.get("horizontal_distance")), nullableNumber(scan.get("normal_distance")),
-                    nullableNumber(scan.get("reference_md")), nullableNumber(scan.get("neighbor_md")),
-                    nullableNumber(scan.get("sf") == null ? scan.get("operating_sf") : scan.get("sf")),
-                    risk, JSON.toJSONString(scan));
-            Long resultId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
-            persistCollisionAlarm(fieldId, taskId, resultId, referenceWellId, neighborWellId,
-                    risk, number(scan.get("min_distance"), 0.0), thresholdJson);
-            persistPredictedAlarm(payload,scan,fieldId,taskId,resultId,referenceWellId,neighborWellId,thresholdJson);
-        }
+        resultStore.save("COLLISION",payload,result,ShiroUtils.getLoginName());
     }
 
     private void mergeIncrementalNetworkResult(Map<String, Object> payload, Map<String, Object> result)
@@ -1119,81 +1068,7 @@ public class AlgorithmGatewayController
 
     private void persistPlan(Map<String, Object> payload, Map<String, Object> result)
     {
-        Long fieldId = fieldId(payload);
-        Long wellId = requiredLong(payload, "well_id");
-        Long surveyId = requiredLong(payload, "current_survey_version_id");
-        Long targetId = optionalLong(payload.get("target_id"));
-        Map<?, ?> target = map(payload.get("target"));
-        if (targetId == null)
-        {
-            String kind = textOr(target.get("kind"), "POINT").toUpperCase();
-            if (!List.of("POINT", "RECTANGLE", "ELLIPSE").contains(kind))
-                throw new IllegalArgumentException("target kind must be POINT, RECTANGLE or ELLIPSE");
-            Map<String, Object> tolerance = new LinkedHashMap<>();
-            for (String key : List.of("tolerance_north", "tolerance_east", "tolerance_tvd",
-                    "shape_north", "shape_east", "shape_tvd"))
-                if (target.get(key) != null) tolerance.put(key, target.get(key));
-            jdbc.update("""
-                    INSERT INTO drilling_target
-                        (field_id, target_name, target_type, geometry_json, tolerance_json, create_by)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                    """, fieldId, "规划请求-" + java.util.UUID.randomUUID().toString().substring(0, 8),
-                    kind, JSON.toJSONString(target), JSON.toJSONString(tolerance), ShiroUtils.getLoginName());
-            targetId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
-        }
-
-        String status = textOr(result.get("status"), "BEST_EFFORT").toUpperCase();
-        // The native worker reports a feasible incumbent separately from
-        // solver convergence, and reports a configured patience stop as
-        // TIMEOUT. Both are valid terminal planning records and must remain
-        // visible to the operator instead of becoming a gateway error.
-        if (!List.of("SUCCESS", "FEASIBLE_NOT_CONVERGED", "TIMEOUT", "INFEASIBLE", "BEST_EFFORT").contains(status))
-            throw new IllegalArgumentException("algorithm returned an unsupported planning status: " + status);
-        String solver = textOr(payload.get("solver"), "SLSQP").toUpperCase();
-        jdbc.update("""
-                INSERT INTO trajectory_plan
-                    (field_id, well_id, current_survey_version_id, target_id, solver,
-                     constraint_json, objective_value, terminal_error, status, result_json, create_by, finish_time)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-                """, fieldId, wellId, surveyId, targetId, solver,
-                JSON.toJSONString(planConstraintSnapshot(payload)), nullableNumber(result.get("total_length")),
-                nullableNumber(result.get("target_error")), status, JSON.toJSONString(result),
-                ShiroUtils.getLoginName());
-        Long planId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
-        result.put("plan_id", planId);
-        result.put("history_record_key", "REPLANNING:" + planId);
-        if (payload.get("_center_execution_id") instanceof Number execution) centerSnapshots.complete(execution.longValue(), "REPLANNING", planId);
-        persistPlanCollisionDesign(fieldId, wellId, surveyId, planId, result);
-        Object segmentValue = result.get("segments");
-        if (!(segmentValue instanceof List<?> segments)) return;
-        List<?> trajectory = result.get("trajectory") instanceof List<?> points ? points : List.of();
-        for (Object item : segments)
-        {
-            if (!(item instanceof Map<?, ?> segment)) continue;
-            int segmentNo = (int) number(segment.get("segment_no"), 0);
-            // Dense output contains many rows per segment; array indices are
-            // not segment numbers. Bind persisted endpoints by their true MD.
-            double startMd=number(segment.get("start_md"),Double.NaN),endMd=number(segment.get("end_md"),Double.NaN);
-            Map<?,?> start=Map.of(),end=Map.of();
-            double sd=Double.POSITIVE_INFINITY,ed=Double.POSITIVE_INFINITY;
-            for(Object point:trajectory) {
-                Map<?,?> row=map(point);double md=number(row.get("md"),Double.NaN);
-                if(Math.abs(md-startMd)<sd){sd=Math.abs(md-startMd);start=row;}
-                if(Math.abs(md-endMd)<ed){ed=Math.abs(md-endMd);end=row;}
-            }
-            jdbc.update("""
-                    INSERT INTO trajectory_plan_segment
-                        (plan_id, segment_no, segment_length, curvature, toolface, start_md, end_md,
-                         start_north, start_east, start_tvd, end_north, end_east, end_tvd, dogleg, sliding_ratio)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """, planId, segmentNo, number(segment.get("segment_length"), 0.0),
-                    number(segment.get("curvature"),number(segment.get("curvature_signed_rad_per_m"), number(segment.get("curvature_rad_per_m"), 0.0))),
-                    number(segment.get("toolface_deg"), 0.0), nullableNumber(segment.get("start_md")),
-                    nullableNumber(segment.get("end_md")), nullableNumber(start.get("north")),
-                    nullableNumber(start.get("east")), nullableNumber(start.get("tvd")),
-                    nullableNumber(end.get("north")), nullableNumber(end.get("east")), nullableNumber(end.get("tvd")),
-                    nullableNumber(segment.get("dogleg_deg_per_30m")), nullableNumber(segment.get("sliding_ratio")));
-        }
+        resultStore.save("REPLANNING",payload,result,ShiroUtils.getLoginName());
     }
 
     private void persistPlanCollisionDesign(Long fieldId, Long wellId, Long surveyId,

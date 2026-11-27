@@ -15,7 +15,7 @@ public class GpuMonitorService {
   private final HttpClient client =
       HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
 
-  @Value("${drilling.algorithm.url:http://localhost:8000}")
+  @Value("${drilling.training.url:${drilling.algorithm.url:http://localhost:8000}}")
   private String algorithmUrl;
 
   private volatile Map<String, Object> local;

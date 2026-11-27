@@ -71,10 +71,10 @@ def stop():
             continue
         try:os.killpg(row['pid'],signal.SIGTERM)
         except ProcessLookupError:continue
-        deadline=time.monotonic()+12
+        deadline=time.monotonic()+45
         while same_process(row) and time.monotonic()<deadline:time.sleep(.2)
         if same_process(row):
-            print(name+': did not stop in 12 seconds; inspect PID '+str(row['pid']))
+            print(name+': did not stop in 45 seconds; inspect PID '+str(row['pid']))
         else:print(name+': stopped')
     remaining={k:v for k,v in state.items() if same_process(v)}
     STATE.write_text(json.dumps(remaining,indent=2))

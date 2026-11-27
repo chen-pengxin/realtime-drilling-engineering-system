@@ -51,7 +51,7 @@ public class PredictionTaskController
         this.models = models;
     }
 
-    @Value("${drilling.algorithm.url:http://localhost:8000}")
+    @Value("${drilling.prediction.url:${drilling.algorithm.url:http://localhost:8000}}")
     private String algorithmUrl;
 
     @PostMapping

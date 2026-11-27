@@ -1,0 +1,64 @@
+package com.ruoyi.web.controller.drilling;
+
+import com.alibaba.fastjson.JSON;
+import java.util.*;
+import org.apache.shiro.authz.annotation.RequiresAuthentication;
+import org.apache.shiro.authz.annotation.RequiresPermissions;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import com.ruoyi.framework.security.DrillingDataScope;
+
+/** Read-only delivery. Browsers never start or own the automatic pipeline. */
+@RestController
+@RequestMapping("/api/drilling/fields/{fieldId}/automation")
+@RequiresAuthentication
+public class AutomationController {
+  private final JdbcTemplate db;
+  private final AutomationInputs inputs;private final EngineeringConfigService configs;
+  private final AutomationEventStream stream;
+  public AutomationController(JdbcTemplate db,AutomationInputs inputs,EngineeringConfigService configs,AutomationEventStream stream){this.db=db;this.inputs=inputs;this.configs=configs;this.stream=stream;}
+  @GetMapping("/status") @RequiresPermissions("drilling:well:list")
+  public List<Map<String,Object>> status(@PathVariable Long fieldId){
+    DrillingDataScope.current().requireAccess(fieldId);
+    return db.queryForList("SELECT j.job_id,j.stage,j.status,j.attempts,j.error_message,j.result_json,j.created_at,j.finished_at,b.wellbore_name,w.well_name FROM drilling_automation_job j JOIN drilling_wellbore b ON b.wellbore_id=j.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id WHERE j.field_id=? ORDER BY j.job_id DESC LIMIT 40",fieldId);
+  }
+  @GetMapping("/latest") @RequiresPermissions("drilling:well:list")
+  public Map<String,Object> latest(@PathVariable Long fieldId,@RequestParam Long wellboreId){
+    DrillingDataScope.current().requireAccess(fieldId);
+    if(db.queryForObject("SELECT COUNT(*) FROM drilling_field_wellbore WHERE field_id=? AND wellbore_id=?",Integer.class,fieldId,wellboreId)!=1)throw new IllegalArgumentException("井眼不属于当前工程范围");
+    var out=new LinkedHashMap<String,Object>();
+    var heads=db.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind='ACTUAL'",wellboreId);
+    if(heads.isEmpty())return Map.of("jobs",List.of());
+    Object version=heads.get(0).get("survey_version_id");
+    var jobs=db.queryForList("SELECT job_id,event_id,stage,status,input_json,result_json,error_message,attempts,created_at,started_at,finished_at FROM drilling_automation_job "
+      +"WHERE field_id=? AND wellbore_id=? AND JSON_UNQUOTE(JSON_EXTRACT(input_json,'$.survey_version_id'))=? ORDER BY job_id DESC LIMIT 40",fieldId,wellboreId,version.toString());
+    var selected=new HashMap<String,Map<String,Object>>();
+    String scope=inputs.scopeHash(fieldId),configuration=String.valueOf(configs.current().get("config_version"));
+    for(var job:jobs){var sealed=AutomationInputs.obj(job.get("input_json"));
+      if(!Objects.equals(scope,sealed.get("scope_hash"))||!configuration.equals(String.valueOf(sealed.get("engineering_config_version"))))continue;
+      var result=AutomationInputs.obj(job.get("result_json"));job.remove("input_json");selected.putIfAbsent(job.get("stage").toString(),job);
+      if(!Set.of("SUCCEEDED","INCOMPLETE").contains(String.valueOf(job.get("status"))))continue;
+      String stage=job.get("stage").toString();
+      if((stage.equals("COLLISION")&&!out.containsKey("network"))||(stage.equals("PREDICTED_COLLISION")&&!out.containsKey("predicted_network"))){
+        String key=Objects.toString(result.get("record_key"),"");if(!key.startsWith("COLLISION:"))continue;
+        Long task=Long.valueOf(key.substring(10));var tasks=db.queryForList("SELECT result_summary_json FROM anti_collision_task WHERE task_id=? AND field_id=?",task,fieldId);
+        if(tasks.isEmpty())continue;var network=AutomationInputs.obj(tasks.get(0).get("result_summary_json"));
+        var pairs=new ArrayList<Map<String,Object>>();for(var row:db.queryForList("SELECT result_json FROM anti_collision_result WHERE task_id=? ORDER BY result_id",task))pairs.add(AutomationInputs.obj(row.get("result_json")));
+        network.put("results",pairs);network.put("task_id",task);out.put(stage.equals("COLLISION")?"network":"predicted_network",network);
+      }
+      if(stage.equals("PREDICTION")&&!out.containsKey("prediction")){
+        var tasks=db.queryForList("SELECT result_json FROM prediction_task WHERE task_id=? AND field_id=?",result.get("prediction_task_id"),fieldId);
+        if(!tasks.isEmpty())out.put("prediction",AutomationInputs.obj(tasks.get(0).get("result_json")));
+      }
+    }
+    out.put("survey_version_id",version);out.put("jobs",new ArrayList<>(selected.values()));return out;
+  }
+
+  @GetMapping(value="/events",produces="text/event-stream") @RequiresPermissions("drilling:well:list")
+  public SseEmitter events(@PathVariable Long fieldId,@RequestParam(defaultValue="0") long afterId){
+    DrillingDataScope.current().requireAccess(fieldId);
+    if(afterId<0)throw new IllegalArgumentException("报警游标不能为负数");
+    return stream.subscribe(fieldId,afterId);
+  }
+}

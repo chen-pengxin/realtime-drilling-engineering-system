@@ -1,0 +1,71 @@
+{
+  "host": "macOS-26.3.1-arm64-arm-64bit-Mach-O",
+  "processor": "arm",
+  "fixture": "合成测点，MD 0～1200 m，30 m 原始采样，1 m 扫描；50口相近邻井全部进入详细扫描",
+  "results": [
+    {
+      "case": "单邻井冷扫描",
+      "seconds": 0.04980083301779814,
+      "neighbor_count": 1,
+      "status": "COMPLETED",
+      "scanned": 1,
+      "screened": 0,
+      "incremental": {
+        "requested_from_md": null,
+        "requested_to_md": null,
+        "reused_blocks": 0,
+        "recomputed_blocks": 12,
+        "dependency_checked": true
+      },
+      "failed_pairs": []
+    },
+    {
+      "case": "50邻井冷扫描",
+      "seconds": 2.410442458000034,
+      "neighbor_count": 50,
+      "status": "COMPLETED",
+      "scanned": 50,
+      "screened": 0,
+      "incremental": {
+        "requested_from_md": null,
+        "requested_to_md": null,
+        "reused_blocks": 12,
+        "recomputed_blocks": 588,
+        "dependency_checked": true
+      },
+      "failed_pairs": []
+    },
+    {
+      "case": "50邻井热扫描",
+      "seconds": 0.6696650839876384,
+      "neighbor_count": 50,
+      "status": "COMPLETED",
+      "scanned": 50,
+      "screened": 0,
+      "incremental": {
+        "requested_from_md": null,
+        "requested_to_md": null,
+        "reused_blocks": 600,
+        "recomputed_blocks": 0,
+        "dependency_checked": true
+      },
+      "failed_pairs": []
+    },
+    {
+      "case": "50邻井新增测点",
+      "seconds": 0.7261920000019018,
+      "neighbor_count": 50,
+      "status": "COMPLETED",
+      "scanned": 50,
+      "screened": 0,
+      "incremental": {
+        "requested_from_md": 1200,
+        "requested_to_md": null,
+        "reused_blocks": 600,
+        "recomputed_blocks": 50,
+        "dependency_checked": true
+      },
+      "failed_pairs": []
+    }
+  ]
+}

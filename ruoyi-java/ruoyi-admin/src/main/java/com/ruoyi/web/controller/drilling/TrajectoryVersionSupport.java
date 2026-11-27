@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class TrajectoryVersionSupport {
   private final JdbcTemplate db;
+  @org.springframework.beans.factory.annotation.Autowired(required=false) private AutomationOutbox automation;
 
   public TrajectoryVersionSupport(SourceRegistrySupport registry) {
     db = registry.jdbc;
@@ -41,7 +42,9 @@ public class TrajectoryVersionSupport {
   }
 
   /** Call under the well lock, inside the same transaction as the version write. */
+  @org.springframework.transaction.annotation.Transactional
   public void setHead(Long bore, String kind, Long version, Long well) {
+    Long previous=automation==null?null:head(bore,kind);
     Integer valid =
         db.queryForObject(
             "SELECT COUNT(*) FROM drilling_trajectory_version t JOIN drilling_survey_version s ON"
@@ -71,9 +74,11 @@ public class TrajectoryVersionSupport {
       db.update(
           "UPDATE drilling_survey_version SET is_current='1' WHERE survey_version_id=?", version);
     }
+    if(automation!=null&&!Objects.equals(previous,version))automation.changed(bore,kind,version);
   }
 
   /** Every old import/stream append must also be visible to the new version page. */
+  @org.springframework.transaction.annotation.Transactional
   public void registerActualSnapshot(Long version, Long parent, String mode, Double affectedFrom) {
     var snapshot =
         db.queryForMap("SELECT * FROM drilling_survey_version WHERE survey_version_id=?", version);

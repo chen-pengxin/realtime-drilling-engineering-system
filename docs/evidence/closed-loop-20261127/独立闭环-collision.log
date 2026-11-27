@@ -1,0 +1,15 @@
+INFO:     Started server process [58284]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8165 (Press CTRL+C to quit)
+INFO:     127.0.0.1:54868 - "GET /health HTTP/1.1" 200 OK
+INFO:     防碰扫描开始 a794dfe8877b
+INFO:     防碰扫描完成 a794dfe8877b 1.531s
+INFO:     127.0.0.1:55317 - "POST /api/algorithm/anti-collision/network-scan HTTP/1.1" 200 OK
+INFO:     防碰扫描开始 43d32c52669e
+INFO:     防碰扫描完成 43d32c52669e 1.699s
+INFO:     127.0.0.1:55317 - "POST /api/algorithm/anti-collision/network-scan HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [58284]

@@ -152,7 +152,8 @@ public class TrainingTaskCallbackController
         }
     }
 
-    void registerModelVersion(Long trainingTaskId, Long fieldId, Object createBy,
+    @Transactional
+    public void registerModelVersion(Long trainingTaskId, Long fieldId, Object createBy,
                                       Map<?, ?> model, String metricsJson)
     {
         // The scheduler and a retried worker callback may finish the same task.
@@ -168,7 +169,7 @@ public class TrainingTaskCallbackController
         String modelName = modelName(suppliedName == null ? uri : suppliedName);
         Map<String,Object> training = jdbc.queryForMap("SELECT hyperparams_json FROM training_task WHERE training_task_id=?",trainingTaskId);
         Map<String,Object> params = IncrementalLearningService.object(training.get("hyperparams_json"));
-        if ("INCREMENTAL".equals(params.get("training_mode")) && params.get("parent_model_version_id") != null) {
+        if (java.util.Set.of("INCREMENTAL","REVISION_REPLAY").contains(String.valueOf(params.get("training_mode"))) && params.get("parent_model_version_id") != null) {
             modelName = jdbc.queryForObject("SELECT model_name FROM model_version WHERE model_version_id=? AND field_id=?",String.class,params.get("parent_model_version_id"),fieldId);
         }
         String originalName = suppliedName == null ? modelName + ".zip" : fileName(suppliedName);

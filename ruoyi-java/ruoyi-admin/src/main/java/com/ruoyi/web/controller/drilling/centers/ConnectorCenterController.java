@@ -55,7 +55,7 @@ public class ConnectorCenterController {
           .connectTimeout(Duration.ofSeconds(5))
           .build();
 
-  @Value("${drilling.algorithm.url:http://localhost:8000}")
+  @Value("${drilling.connector.url:${drilling.algorithm.url:http://localhost:8000}}")
   private String algorithmUrl;
 
   @Value("${drilling.connector.token:${DRILLING_CONNECTOR_TOKEN:}}")

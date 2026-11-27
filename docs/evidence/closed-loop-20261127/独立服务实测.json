@@ -1,0 +1,134 @@
+[
+  {
+    "role": "parsing",
+    "health": {
+      "status": "UP",
+      "service": "algorithm-server",
+      "role": "parsing",
+      "uptime_seconds": 0.098,
+      "continuous_72h_observed": false,
+      "process_rss_bytes": 131219456,
+      "memory_metric_source": "PROCESS_RSS_PS",
+      "memory_growth_24h_ratio": null,
+      "memory_growth_24h_pct": null,
+      "memory_growth_limit_pct_per_24h": 5.0,
+      "memory_observation_sufficient_for_24h": false,
+      "memory_within_limit_at_observed_baseline": null,
+      "memory_sample_count_24h": 1
+    },
+    "owned_endpoint": "/api/algorithm/survey/calculate",
+    "owned_status": 200,
+    "foreign_endpoint": "/api/algorithm/engine/catalog",
+    "foreign_status": 404
+  },
+  {
+    "role": "connector",
+    "health": {
+      "status": "UP",
+      "service": "algorithm-server",
+      "role": "connector",
+      "uptime_seconds": 0.058,
+      "continuous_72h_observed": false,
+      "process_rss_bytes": 129171456,
+      "memory_metric_source": "PROCESS_RSS_PS",
+      "memory_growth_24h_ratio": null,
+      "memory_growth_24h_pct": null,
+      "memory_growth_limit_pct_per_24h": 5.0,
+      "memory_observation_sufficient_for_24h": false,
+      "memory_within_limit_at_observed_baseline": null,
+      "memory_sample_count_24h": 1
+    },
+    "owned_endpoint": "/internal/connectors/read",
+    "owned_status": 403,
+    "foreign_endpoint": "/api/algorithm/engine/catalog",
+    "foreign_status": 404
+  },
+  {
+    "role": "prediction",
+    "health": {
+      "status": "UP",
+      "service": "algorithm-server",
+      "role": "prediction",
+      "uptime_seconds": 0.095,
+      "continuous_72h_observed": false,
+      "process_rss_bytes": 128925696,
+      "memory_metric_source": "PROCESS_RSS_PS",
+      "memory_growth_24h_ratio": null,
+      "memory_growth_24h_pct": null,
+      "memory_growth_limit_pct_per_24h": 5.0,
+      "memory_observation_sufficient_for_24h": false,
+      "memory_within_limit_at_observed_baseline": null,
+      "memory_sample_count_24h": 1
+    },
+    "owned_endpoint": "/api/algorithm/infer",
+    "owned_status": 422,
+    "foreign_endpoint": "/api/algorithm/engine/catalog",
+    "foreign_status": 404
+  },
+  {
+    "role": "training",
+    "health": {
+      "status": "UP",
+      "service": "algorithm-server",
+      "role": "training",
+      "uptime_seconds": 0.083,
+      "continuous_72h_observed": false,
+      "process_rss_bytes": 129171456,
+      "memory_metric_source": "PROCESS_RSS_PS",
+      "memory_growth_24h_ratio": null,
+      "memory_growth_24h_pct": null,
+      "memory_growth_limit_pct_per_24h": 5.0,
+      "memory_observation_sufficient_for_24h": false,
+      "memory_within_limit_at_observed_baseline": null,
+      "memory_sample_count_24h": 1
+    },
+    "owned_endpoint": "/api/algorithm/train/tasks",
+    "owned_status": 200,
+    "foreign_endpoint": "/api/algorithm/engine/catalog",
+    "foreign_status": 404
+  },
+  {
+    "role": "planning",
+    "health": {
+      "status": "UP",
+      "service": "algorithm-server",
+      "role": "planning",
+      "uptime_seconds": 0.107,
+      "continuous_72h_observed": false,
+      "process_rss_bytes": 129630208,
+      "memory_metric_source": "PROCESS_RSS_PS",
+      "memory_growth_24h_ratio": null,
+      "memory_growth_24h_pct": null,
+      "memory_growth_limit_pct_per_24h": 5.0,
+      "memory_observation_sufficient_for_24h": false,
+      "memory_within_limit_at_observed_baseline": null,
+      "memory_sample_count_24h": 1
+    },
+    "owned_endpoint": "/api/algorithm/trajectory-plan/solve",
+    "owned_status": 422,
+    "foreign_endpoint": "/api/algorithm/engine/catalog",
+    "foreign_status": 404
+  },
+  {
+    "role": "collision",
+    "health": {
+      "status": "UP",
+      "service": "algorithm-server",
+      "role": "collision",
+      "uptime_seconds": 0.104,
+      "continuous_72h_observed": false,
+      "process_rss_bytes": 129089536,
+      "memory_metric_source": "PROCESS_RSS_PS",
+      "memory_growth_24h_ratio": null,
+      "memory_growth_24h_pct": null,
+      "memory_growth_limit_pct_per_24h": 5.0,
+      "memory_observation_sufficient_for_24h": false,
+      "memory_within_limit_at_observed_baseline": null,
+      "memory_sample_count_24h": 1
+    },
+    "owned_endpoint": "/api/algorithm/engine/catalog",
+    "owned_status": 200,
+    "foreign_endpoint": "/api/algorithm/train/tasks",
+    "foreign_status": 404
+  }
+]

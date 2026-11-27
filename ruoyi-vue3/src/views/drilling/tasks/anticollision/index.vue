@@ -7,7 +7,7 @@
     <el-collapse-item title="参与扫描的邻井" name="neighbors">
       <NeighborSelector :field-id="t.fieldId.value" v-model="t.neighbors.value" @change="t.loadNeighborDetails" @save="t.saveNeighbors"/>
     </el-collapse-item>
-    <el-collapse-item title="扫描设置" name="scan"><el-form label-position="top"><el-form-item label="最大扫描点间距（m）"><el-input-number v-model="scanStep" :min="0.1" :max="100" :step="0.5"/></el-form-item><el-form-item label="增量影响起点 MD（可选）"><el-input-number v-model="fromMd" :min="0" :controls="false" clearable/></el-form-item><el-form-item label="增量影响终点 MD（可选）"><el-input-number v-model="toMd" :min="0" :controls="false" clearable/></el-form-item></el-form><p class="hint">历史修订自动校验几何与协方差依赖；未变化井段复用，不依赖手填范围判断安全。</p><el-button type="primary" icon="Search" :loading="t.busy.value" :disabled="!referenceEligible||!t.detail.value" @click="scan">执行防碰扫描</el-button></el-collapse-item>
+    <el-collapse-item title="扫描设置" name="scan"><el-form label-position="top"><el-form-item label="最大扫描点间距（m）"><el-input-number v-model="scanStep" :min="0.1" :max="100" :step="0.5"/></el-form-item><el-form-item label="增量影响起点 MD（可选）"><el-input-number v-model="fromMd" :min="0" :controls="false" clearable/></el-form-item><el-form-item label="增量影响终点 MD（可选）"><el-input-number v-model="toMd" :min="0" :controls="false" clearable/></el-form-item></el-form><p class="hint">历史修订自动校验几何与协方差依赖；未变化井段复用，不依赖手填范围判断安全。</p><el-button type="primary" icon="Search" :loading="t.busy.value" :disabled="!referenceEligible||!t.detail.value" @click="scan()">执行防碰扫描</el-button></el-collapse-item>
     <el-collapse-item title="误差模型与评价规则" name="rules"><el-descriptions :column="1" border><el-descriptions-item v-if="sfParameterKeys.includes('k')" label="不确定性放大系数 K">{{t.configForm.algorithmDefaults.errorModel.k}}</el-descriptions-item><el-descriptions-item label="轨道不确定性模型">{{errorModelName(t.configForm.algorithmDefaults.errorModel.modelVersion)}}</el-descriptions-item><el-descriptions-item label="分离系数计算公式">{{sfDetails.formula}}<p class="hint">{{sfDetails.definition}}</p></el-descriptions-item><el-descriptions-item label="评价方法">井间距法和分离系数法</el-descriptions-item><el-descriptions-item label="轨迹计算模型">最小曲率法</el-descriptions-item></el-descriptions><el-button link type="primary" @click="router.push('/drilling/basic/config?tab=errorModel')">修改工程配置</el-button></el-collapse-item>
    </el-collapse></template>
    <template #solutions><el-collapse :model-value="['summary','cache','history']"><el-collapse-item title="全井网结果" name="summary"><div class="live-status"><el-tag :type="autoRefresh?'success':'info'">{{autoRefresh?'自动更新已开启':'自动更新已暂停'}}</el-tag><span v-if="lastAutoRefresh">最近检查 {{lastAutoRefresh}}</span><el-switch v-model="autoRefresh" active-text="自动更新" /></div><el-descriptions :column="1" border><el-descriptions-item label="状态">{{({COMPLETED:'评价完成',INCOMPLETE:'评价未完成'}[displayNetwork?.status]||'未扫描')}}</el-descriptions-item><el-descriptions-item label="参与邻井">{{displayNetwork?.neighbor_count??'—'}}</el-descriptions-item><el-descriptions-item label="详细计算">{{displayNetwork?.candidate_count??'—'}}</el-descriptions-item><el-descriptions-item label="粗筛排除">{{displayNetwork?.prefiltered_count??'—'}}</el-descriptions-item><el-descriptions-item label="最小中心距">{{fmt(displayNetwork?.min_distance)}} m</el-descriptions-item><el-descriptions-item label="最小 SF">{{fmt(displayNetwork?.minimum_sf)}}</el-descriptions-item><el-descriptions-item label="算法耗时"><span :class="{'sla-breach':Number(displayNetwork?.elapsed_seconds)>5}">{{fmt(displayNetwork?.elapsed_seconds,3)}} s</span></el-descriptions-item><el-descriptions-item label="端到端耗时"><span :class="{'sla-breach':Number(displayNetwork?.timing?.gateway_total_seconds)>5}">{{fmt(displayNetwork?.timing?.gateway_total_seconds,3)}} s</span></el-descriptions-item></el-descriptions></el-collapse-item><el-collapse-item title="增量计算记录" name="cache"><p>复用 {{displayNetwork?.incremental?.reused_blocks??0}} 块；重算 {{displayNetwork?.incremental?.recomputed_blocks??0}} 块</p><p class="hint">{{displayNetwork?.incremental?.dependency||'等待计算'}}</p></el-collapse-item><el-collapse-item title="历史防碰扫描" name="history"><el-table :data="collisionHistory" size="small" max-height="260" empty-text="暂无历史防碰扫描"><el-table-column prop="record_id" label="任务" width="72"/><el-table-column prop="status" label="状态" width="90"/><el-table-column prop="created_at" label="时间" min-width="135"/><el-table-column label="操作" width="86" fixed="right"><template #default="s"><el-button link type="primary" @click="restore(s.row)">查看结果</el-button></template></el-table-column></el-table></el-collapse-item></el-collapse></template>
@@ -25,6 +25,7 @@ import {computed,ref,watch,onMounted,onBeforeUnmount,onActivated,onDeactivated} 
 import {coordinateReferenceLabel} from '@/utils/wellboreHierarchy'
 import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
+import request from '@/utils/request'
 import {scanAntiCollisionNetwork,listCollisionAlarms,acknowledgeCollisionAlarm,resolveCollisionAlarm} from '@/api/drilling'
 import {boreVersions,boreNeighbors} from '@/api/drillingRegistry'
 import DrillingPageFrame from '../../layout/DrillingPageFrame.vue'
@@ -65,10 +66,16 @@ async function refreshCollisionVersion(){
       fromMd.value=Number.isFinite(Number(summary.from_md))?Number(summary.from_md):Number.isFinite(oldMax)?oldMax:null
       toMd.value=Number.isFinite(Number(summary.to_md))?Number(summary.to_md):null
     }
-    if(!t.inputIssue()&&referenceEligible.value&&t.selectedNeighbors.value.length&&
-       (!network.value||completedScanKey!==scanIdentity())&&Date.now()-lastAttempt>=5000){
-      automaticError.value='';await scan(true)
+    if(t.configForm.algorithmDefaults.automation?.enabled!==false){
+      const saved=await request({url:`/api/drilling/fields/${field}/automation/latest`,params:{wellboreId:bore},silentError:true})
+      if(field!==t.fieldId.value||bore!==t.boreId.value)return
+      if(Number(saved.survey_version_id)===Number(t.versionId.value))network.value=saved.network||null
+      const failed=(saved.jobs||[]).find(j=>j.stage==='COLLISION'&&['FAILED','INCOMPLETE','WAITING_CONFIGURATION'].includes(j.status))
+      automaticError.value=failed?.error_message||(failed?JSON.parse(failed.result_json||'{}').message:'')||''
+      if(saved.network)await t.loadHistory()
+      lastAutoRefresh.value=new Date().toLocaleTimeString();return
     }
+    automaticError.value='后台自动评价已关闭，可点击执行防碰扫描进行手动计算'
     lastAutoRefresh.value=new Date().toLocaleTimeString()
   }catch(e){automaticError.value=e.message||'读取自动防碰数据失败'}
   finally{autoRefreshing.value=false}

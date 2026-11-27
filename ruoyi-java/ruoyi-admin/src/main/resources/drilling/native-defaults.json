@@ -185,5 +185,14 @@
     "source": "local",
     "model": "auto",
     "cacheTtlSeconds": 86400
+  },
+  "automation": {
+    "enabled": true,
+    "collisionEnabled": true,
+    "predictionEnabled": true,
+    "replanningEnabled": true,
+    "replanningMinimumLevel": "ORANGE",
+    "maxRetries": 8,
+    "replanningCooldownSeconds": 30
   }
 }

@@ -1,0 +1,184 @@
+{
+  "collected_at": "2026-11-27T21:57:29.501650+08:00",
+  "scope": "工作库只读快照，测试案例 C / 井1 / 主井眼",
+  "heads": [
+    {
+      "wellbore_id": 228,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 311
+    },
+    {
+      "wellbore_id": 228,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 312
+    }
+  ],
+  "stations": [
+    {
+      "survey_version_id": 311,
+      "md": "1184.466146",
+      "inclination": "25.614147",
+      "azimuth": "167.021289",
+      "north": "-73.916557",
+      "east": "65.458022",
+      "tvd": "1172.694930"
+    },
+    {
+      "survey_version_id": 311,
+      "md": "1184.000000",
+      "inclination": "25.578174",
+      "azimuth": "166.987354",
+      "north": "-73.720328",
+      "east": "65.412735",
+      "tvd": "1172.274531"
+    },
+    {
+      "survey_version_id": 311,
+      "md": "1183.000000",
+      "inclination": "25.501030",
+      "azimuth": "166.914256",
+      "north": "-73.300327",
+      "east": "65.315390",
+      "tvd": "1171.372244"
+    },
+    {
+      "survey_version_id": 311,
+      "md": "1182.000000",
+      "inclination": "25.423922",
+      "azimuth": "166.840744",
+      "north": "-72.881634",
+      "east": "65.217784",
+      "tvd": "1170.469377"
+    },
+    {
+      "survey_version_id": 311,
+      "md": "1181.000000",
+      "inclination": "25.346851",
+      "azimuth": "166.766814",
+      "north": "-72.464249",
+      "east": "65.119917",
+      "tvd": "1169.565932"
+    }
+  ],
+  "jobs": [
+    {
+      "job_id": 21,
+      "stage": "LEARNING",
+      "status": "SUCCEEDED",
+      "attempts": 1,
+      "error_message": null,
+      "result_json": "{\"message\":\"已通知后台增量训练调度器\"}",
+      "created_at": "2026-11-27 21:00:39.689000",
+      "finished_at": "2026-11-27 21:00:40.061000"
+    },
+    {
+      "job_id": 20,
+      "stage": "PREDICTION",
+      "status": "WAITING_MODEL",
+      "attempts": 1,
+      "error_message": null,
+      "result_json": "{\"message\":\"尚未配置已训练模型与推理适配器，未生成替代预测\"}",
+      "created_at": "2026-11-27 21:00:39.689000",
+      "finished_at": "2026-11-27 21:00:39.855000"
+    },
+    {
+      "job_id": 19,
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "attempts": 1,
+      "error_message": null,
+      "result_json": "{\"status\":\"COMPLETED\",\"record_key\":\"COLLISION:670\",\"elapsed_seconds\":4.030705875}",
+      "created_at": "2026-11-27 21:00:39.688000",
+      "finished_at": "2026-11-27 21:00:43.881000"
+    },
+    {
+      "job_id": 15,
+      "stage": "PREPARE",
+      "status": "SUCCEEDED",
+      "attempts": 1,
+      "error_message": null,
+      "result_json": "{\"reference_version\":311}",
+      "created_at": "2026-11-27 21:00:39.417000",
+      "finished_at": "2026-11-27 21:00:39.690000"
+    },
+    {
+      "job_id": 12,
+      "stage": "LEARNING",
+      "status": "SUCCEEDED",
+      "attempts": 1,
+      "error_message": null,
+      "result_json": "{\"message\":\"已通知后台增量训练调度器\"}",
+      "created_at": "2026-11-27 20:57:35.602000",
+      "finished_at": "2026-11-27 20:57:35.790000"
+    },
+    {
+      "job_id": 11,
+      "stage": "PREDICTION",
+      "status": "WAITING_MODEL",
+      "attempts": 1,
+      "error_message": null,
+      "result_json": "{\"message\":\"尚未配置已训练模型与推理适配器，未生成替代预测\"}",
+      "created_at": "2026-11-27 20:57:35.601000",
+      "finished_at": "2026-11-27 20:57:35.786000"
+    },
+    {
+      "job_id": 10,
+      "stage": "COLLISION",
+      "status": "WAITING_CONFIGURATION",
+      "attempts": 1,
+      "error_message": null,
+      "result_json": "{\"message\":\"请在工程参数中确认自动防碰和再规划使用的配置\"}",
+      "created_at": "2026-11-27 20:57:35.600000",
+      "finished_at": "2026-11-27 20:57:35.785000"
+    },
+    {
+      "job_id": 3,
+      "stage": "PREPARE",
+      "status": "SUCCEEDED",
+      "attempts": 1,
+      "error_message": null,
+      "result_json": "{\"reference_version\":311}",
+      "created_at": "2026-11-27 20:57:32.039000",
+      "finished_at": "2026-11-27 20:57:35.602000"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": 670,
+      "reference_survey_version_id": 311,
+      "status": "SUCCESS",
+      "scan_step": "1.000",
+      "create_by": "closed-loop",
+      "create_time": "2026-11-27 21:00:43",
+      "finish_time": "2026-11-27 21:00:43"
+    },
+    {
+      "task_id": 669,
+      "reference_survey_version_id": 311,
+      "status": "SUCCESS",
+      "scan_step": "1.000",
+      "create_by": "admin",
+      "create_time": "2026-11-27 17:19:02",
+      "finish_time": "2026-11-27 17:19:02"
+    },
+    {
+      "task_id": 668,
+      "reference_survey_version_id": 311,
+      "status": "SUCCESS",
+      "scan_step": "1.000",
+      "create_by": "admin",
+      "create_time": "2026-11-27 17:16:08",
+      "finish_time": "2026-11-27 17:16:08"
+    }
+  ],
+  "versions": [
+    {
+      "survey_version_id": 311,
+      "wellbore_id": 228,
+      "trajectory_kind": "ACTUAL",
+      "quality_status": "READY",
+      "source_file_id": 355,
+      "original_name": "井1-实钻测斜.csv"
+    }
+  ]
+}

@@ -636,6 +636,8 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
     data = {'original': h, 'history': h, 'neighbors': neighbor_data,
             'parameters': params, 'audit': {'tie_in': {'md_m': start.md}}}
     problem = ReplanningProblem(local_cfg, data, settings)
+    from .planning_policy import install_native_policy
+    install_native_policy(problem,c,start,obstacles,obstacle_uncertainties)
     # The native workflow logs progress to stdout; stdout is the worker's JSON
     # protocol, so route diagnostics to stderr.
     preparation_seconds = time.perf_counter() - begin
@@ -857,6 +859,8 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     # Same native API workflow, with timers around its public constituent
     # calls. Reusing the problem also avoids rebuilding uncertainty caches.
     problem=PlanningProblem(cfg)
+    from .planning_policy import install_policy
+    install_policy(problem,c,start,obstacles,reference_uncertainty,obstacle_uncertainties)
     preparation_seconds=time.perf_counter()-plan_started
     phase=time.perf_counter()
     with contextlib.redirect_stdout(sys.stderr):

@@ -23,11 +23,12 @@ def run_inference(model_path: str, script: str, payload: dict[str, Any], device:
     if not selected_model.is_relative_to(model_root) or not selected_model.exists():
         raise ValueError("model_path must exist under MODEL_ROOT")
     selected_device = normalize_device(device)
-    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".json", dir=model_root, delete=False) as handle:
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".json", delete=False) as handle:
         json.dump(payload, handle, ensure_ascii=False)
         input_path = Path(handle.name)
     try:
         env = os.environ.copy()
+        for key in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS','VECLIB_MAXIMUM_THREADS'):env.setdefault(key,'1')
         if selected_device.startswith("cuda:"):
             env["CUDA_VISIBLE_DEVICES"] = selected_device.split(":", 1)[1]
         else:

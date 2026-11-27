@@ -1,0 +1,33 @@
+........................................................................ [ 64%]
+.......................................                                  [100%]
+=============================== warnings summary ===============================
+tests/test_survey_revisions.py::test_http_preview_keeps_the_same_version_contract
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/main.py:93: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+tests/test_survey_revisions.py::test_http_preview_keeps_the_same_version_contract
+tests/test_survey_revisions.py::test_http_preview_keeps_the_same_version_contract
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/.venv/lib/python3.15/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+tests/test_survey_revisions.py::test_http_preview_keeps_the_same_version_contract
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/main.py:104: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+111 passed, 4 warnings in 16.11s

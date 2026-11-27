@@ -27,6 +27,12 @@ public class TrajectoryInputSupport {
 
   public Map<String,Object> version(Long fieldId, Long version) {
     DrillingDataScope.current().requireAccess(fieldId);
+    return versionForAutomation(fieldId,version);
+  }
+
+  // Package-scoped worker path. Membership remains in SQL; no HTTP endpoint
+  // can opt out of the authorization performed by version().
+  Map<String,Object> versionForAutomation(Long fieldId,Long version) {
     var rows=db.queryForList("""
       SELECT t.*,s.well_id,t.trajectory_version_no AS version_no FROM drilling_trajectory_version t
       JOIN drilling_survey_version s ON s.survey_version_id=t.survey_version_id

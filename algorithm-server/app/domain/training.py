@@ -22,7 +22,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
-from uuid import uuid4
+from uuid import uuid4,uuid5,NAMESPACE_URL
 
 
 def _now() -> str:
@@ -46,6 +46,8 @@ class TrainingTask:
     dataset: str
     output_dir: str
     field_id: int | None = None
+    idempotency_key: str | None = None
+    request_fingerprint: str | None = None
     created_at: str = field(default_factory=_now)
     started_at: str | None = None
     finished_at: str | None = None
@@ -67,6 +69,7 @@ class TrainingTask:
                 "task_id": self.task_id, "status": self.status, "device": self.device,
                 "template": self.template, "dataset": self.dataset, "output_dir": self.output_dir,
                 "field_id": self.field_id,
+                "idempotency_key":self.idempotency_key,"request_fingerprint":self.request_fingerprint,
                 "created_at": self.created_at, "started_at": self.started_at, "finished_at": self.finished_at,
                 "exit_code": self.exit_code, "error": self.error,
                 "model_artifact_uri": self.model_artifact_uri,
@@ -87,7 +90,8 @@ class TrainingManager:
         self.data_root.mkdir(parents=True, exist_ok=True)
         self.model_root.mkdir(parents=True, exist_ok=True)
         state_file = os.getenv("TRAINING_STATE_FILE")
-        self.state_file = Path(state_file).expanduser() if state_file else None
+        from app.service_roles import role
+        self.state_file = Path(state_file).expanduser() if state_file and role() in {'all','training'} else None
         self.redis_url = os.getenv("REDIS_URL")
         self.queue_stream = os.getenv("TRAINING_QUEUE_STREAM", "drilling:training:queue")
         self.queue_group = os.getenv("TRAINING_QUEUE_GROUP", "training-workers")
@@ -125,6 +129,7 @@ class TrainingManager:
                     task_id=str(row["task_id"]), status=status, device=str(row.get("device", "cpu")),
                     template=str(row.get("template", "")), dataset=str(row.get("dataset", "")),
                     output_dir=str(row.get("output_dir", "")), field_id=row.get("field_id"),
+                    idempotency_key=row.get('idempotency_key'),request_fingerprint=row.get('request_fingerprint'),
                     created_at=str(row.get("created_at", _now())),
                     started_at=row.get("started_at"), finished_at=row.get("finished_at"),
                     exit_code=row.get("exit_code"), error=row.get("error"),
@@ -145,7 +150,8 @@ class TrainingManager:
         can claim a queued message even when its in-memory task dictionary is
         empty. Redis remains optional for local CPU-only development.
         """
-        if not self.redis_url or os.getenv("TRAINING_QUEUE_ENABLED", "true").lower() in {"0", "false", "no"}:
+        from app.service_roles import role
+        if role() not in {'all','training'} or not self.redis_url or os.getenv("TRAINING_QUEUE_ENABLED", "true").lower() in {"0", "false", "no"}:
             return
         # Start the monitor even when Redis is down during API startup.  It
         # will keep the local fallback usable and automatically switch back
@@ -326,18 +332,19 @@ class TrainingManager:
         except (TypeError, ValueError, KeyError):
             pass
 
-    def _persist_state(self) -> None:
+    def _persist_state(self,strict=False) -> None:
         if self.state_file is None:
             return
         try:
-            self.state_file.parent.mkdir(parents=True, exist_ok=True)
-            with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=self.state_file.parent,
-                                             prefix=self.state_file.name + ".", delete=False) as handle:
-                json.dump([task.public() for task in self.tasks.values()], handle, ensure_ascii=False)
-                temporary = Path(handle.name)
-            temporary.replace(self.state_file)
+            with self._tasks_lock:
+                self.state_file.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=self.state_file.parent,
+                                                 prefix=self.state_file.name + ".", delete=False) as handle:
+                    json.dump([task.public() for task in self.tasks.values()], handle, ensure_ascii=False)
+                    temporary = Path(handle.name)
+                temporary.replace(self.state_file)
         except OSError:
-            pass
+            if strict:raise RuntimeError('无法持久化训练任务，未提交训练进程')
 
     def _resolve_template(self, template: str) -> Path:
         candidate = (self.template_root / template).resolve()
@@ -352,7 +359,7 @@ class TrainingManager:
         return candidate
 
     def start(self, template: str, dataset: str, device: str, hyperparameters: dict[str, Any],
-              field_id: int | None = None, base_model_path: str | None = None) -> TrainingTask:
+              field_id: int | None = None, base_model_path: str | None = None,idempotency_key: str | None = None) -> TrainingTask:
         script = self._resolve_template(template)
         data = self._resolve_dataset(dataset)
         if base_model_path:
@@ -360,14 +367,23 @@ class TrainingManager:
             if not _inside(candidate, self.model_root) or not candidate.is_file():
                 raise ValueError("incremental base model must exist under MODEL_ROOT")
         selected = normalize_device(device)
-        task_id = str(uuid4())
-        output_dir = self.model_root / task_id
-        output_dir.mkdir(parents=True, exist_ok=False)
-        task = TrainingTask(task_id, "QUEUED", selected, str(script.relative_to(self.template_root)),
-                            str(data.relative_to(self.data_root)), str(output_dir), field_id=field_id)
+        fingerprint=hashlib.sha256(json.dumps([template,dataset,selected,hyperparameters,field_id,base_model_path],sort_keys=True,allow_nan=False).encode()).hexdigest()
+        task_id=str(uuid5(NAMESPACE_URL,f'drilling-training:{field_id}:{idempotency_key}')) if idempotency_key else str(uuid4())
         with self._tasks_lock:
+            if task_id in self.tasks:
+                existing=self.tasks[task_id]
+                if existing.request_fingerprint!=fingerprint:raise ValueError('相同训练幂等键对应了不同输入')
+                return existing
+            output_dir = self.model_root / task_id
+            if output_dir.exists():raise RuntimeError('训练输出已存在但任务状态未恢复，请核验任务后重试，未重复启动训练')
+            output_dir.mkdir(parents=True, exist_ok=False)
+            task = TrainingTask(task_id, "QUEUED", selected, str(script.relative_to(self.template_root)),
+                                str(data.relative_to(self.data_root)), str(output_dir), field_id=field_id,
+                                idempotency_key=idempotency_key,request_fingerprint=fingerprint)
             self.tasks[task_id] = task
-            self._persist_state()
+            try:self._persist_state(strict=bool(idempotency_key))
+            except Exception:
+                self.tasks.pop(task_id,None);output_dir.rmdir();raise
         args = {str(k): v for k, v in hyperparameters.items() if k != "_base_model_path"}
         if base_model_path:
             args["_base_model_path"] = str(candidate)
@@ -496,6 +512,7 @@ class TrainingManager:
                 event = {"type": "metric", "at": _now(), **candidate}
                 with task._lock:
                     task.metrics.append(candidate)
+                    if len(task.metrics)>2000:del task.metrics[:500]
         except (json.JSONDecodeError, TypeError):
             pass
         with task._lock:
@@ -507,6 +524,7 @@ class TrainingManager:
     def _run(self, task: TrainingTask, script: Path, dataset: Path, hyperparameters: dict[str, Any]) -> None:
         device_lock = None
         redis_lock = None
+        watchdog=None;expired=threading.Event()
         try:
             device_lock, redis_lock = self._acquire_device(task)
             with task._lock:
@@ -527,6 +545,7 @@ class TrainingManager:
                     raise ValueError("incremental base model is unavailable")
                 command.extend(["--base-model-path", str(base)])
             env = os.environ.copy()
+            for key in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS','VECLIB_MAXIMUM_THREADS'):env.setdefault(key,'1')
             if task.device.startswith("cuda:"):
                 env["CUDA_VISIBLE_DEVICES"] = task.device.split(":", 1)[1]
             else:
@@ -538,6 +557,11 @@ class TrainingManager:
                                        env=env, start_new_session=(os.name != "nt"), creationflags=creationflags)
             with task._lock:
                 task._process = process
+            def timeout_process():
+                if process.poll() is None:
+                    expired.set();self._terminate(process)
+            seconds=max(1.,min(float(hyperparameters.get('maximum_runtime_seconds',os.getenv('TRAINING_MAX_SECONDS','3600'))),86400.))
+            watchdog=threading.Timer(seconds,timeout_process);watchdog.daemon=True;watchdog.start()
             assert process.stdout is not None
             for line in process.stdout:
                 self._append_log(task, line)
@@ -546,11 +570,11 @@ class TrainingManager:
             exit_code = process.wait()
             with task._lock:
                 task.exit_code = exit_code
-                task.status = "STOPPED" if task.stop_requested else "SUCCEEDED" if exit_code == 0 else "FAILED"
+                task.status = "STOPPED" if task.stop_requested else "FAILED" if expired.is_set() else "SUCCEEDED" if exit_code == 0 else "FAILED"
                 task.finished_at = _now()
                 task._process = None
                 if exit_code != 0 and not task.stop_requested:
-                    task.error = f"training process exited with code {exit_code}"
+                    task.error = '训练超过最大运行时长，已终止并保留原模型' if expired.is_set() else f"training process exited with code {exit_code}"
             self._persist_state()
             self._publish(task, {"type": "status", "status": task.status, "exit_code": exit_code,
                                  "output_dir": task.output_dir})
@@ -566,6 +590,7 @@ class TrainingManager:
             self._persist_state()
             self._publish(task, {"type": "status", "status": "FAILED", "error": str(exc)})
         finally:
+            if watchdog is not None:watchdog.cancel()
             self._release_device(device_lock, redis_lock)
 
     @staticmethod
@@ -583,6 +608,14 @@ class TrainingManager:
                 os.killpg(process.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
+
+    def close(self) -> None:
+        self._queue_stop.set()
+        with self._tasks_lock:tasks=list(self.tasks.values())
+        for task in tasks:
+            if task.status in {'RUNNING','QUEUED'}:self.stop(task.task_id)
+        self._persist_state()
+        self._callback_executor.shutdown(wait=False,cancel_futures=True)
 
     def stop(self, task_id: str) -> TrainingTask:
         task = self.get(task_id)

@@ -35,7 +35,7 @@ public class ReportCenterController {
           .connectTimeout(Duration.ofSeconds(5))
           .build();
 
-  @Value("${drilling.algorithm.url:http://localhost:8000}")
+  @Value("${drilling.collision.url:${drilling.algorithm.url:http://localhost:8000}}")
   private String algorithmUrl;
 
   public ReportCenterController(

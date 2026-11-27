@@ -158,3 +158,16 @@ def test_planned_scan_retains_history_covariance_but_excludes_history_geometry(t
     pair=network['results'][0]
     assert min(row['md'] for row in pair['profile'])==100
     assert pair['uncertainty_origin_md']['reference']==0
+
+
+def test_summary_sf_variables_refer_to_the_same_depth(tmp_path,monkeypatch):
+    from app.tasks.anticollision.evaluation import scan_pair
+    from app.shared.trajectory.min_curvature import compute_minimum_curvature
+    monkeypatch.setenv('DRILLING_SCAN_CACHE',str(tmp_path/'summary.sqlite3'))
+    a=compute_minimum_curvature([(0,0,0),(100,0,0),(200,0,0)])
+    b=compute_minimum_curvature([(0,0,0),(100,0,0),(200,0,0)],origin=(10,0,0))
+    result=scan_pair(a,b,step=10,error_model=ErrorModelConfig(radius_method='major_axis')).to_dict()
+    row=min((r for r in result['profile'] if r['sf'] is not None),key=lambda r:r['sf'])
+    assert result['reference_radius']==pytest.approx(row['reference_radius'])
+    assert result['neighbor_radius']==pytest.approx(row['neighbor_radius'])
+    assert result['distance_d']==pytest.approx(result['sf']*result['error_envelope_radius'])

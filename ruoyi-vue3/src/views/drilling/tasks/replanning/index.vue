@@ -228,8 +228,12 @@ watch(task.workspaceDraft,d=>{if(d?.params){Object.assign(form,d.params);constra
 watch(fieldId,async value=>{if(!value)return;try{const response=await taskHistory(value,'REPLANNING');history.value=response?.rows||response?.data?.rows||[]}catch{ /* 历史读取失败不阻断当前新规划 */ }},{immediate:true})
 watch(()=>[detail.value?.survey_version_id,visibleHistory.value.map(x=>x.record_key).join(',')],async()=>{if(!detail.value||result.value||!visibleHistory.value.length)return;await loadHistoryResult(visibleHistory.value[0],false)})
 async function retryHistoryCollision(event){if(Number(event.detail?.fieldId)!==Number(fieldId.value)||busy.value||result.value?.collision_evaluation?.results?.length)return;const row=visibleHistory.value.find(r=>r.record_key===selectedTablePlan.value)||visibleHistory.value[0];if(row)await loadHistoryResult(row,false)}
-onMounted(()=>window.addEventListener('drilling-engine-confirmed',retryHistoryCollision))
-onBeforeUnmount(()=>window.removeEventListener('drilling-engine-confirmed',retryHistoryCollision))
+async function refreshAutomaticHistory(event){
+  if(Number(event.detail?.fieldId)!==Number(fieldId.value)||busy.value)return
+  try{const response=await taskHistory(fieldId.value,'REPLANNING');history.value=response?.rows||response?.data?.rows||[];if(!result.value&&visibleHistory.value.length)await loadHistoryResult(visibleHistory.value[0],false)}catch{ElMessage.warning('自动规划记录暂时无法读取，请刷新重试')}
+}
+onMounted(()=>{window.addEventListener('drilling-engine-confirmed',retryHistoryCollision);window.addEventListener('drilling-automation-updated',refreshAutomaticHistory)})
+onBeforeUnmount(()=>{window.removeEventListener('drilling-engine-confirmed',retryHistoryCollision);window.removeEventListener('drilling-automation-updated',refreshAutomaticHistory)})
 watch(()=>catalog.value.algorithms,rows=>{if(rows?.length&&!solverOptions.value.includes(form.solver))form.solver=rows[0]},{immediate:true});engineCatalog().then(v=>catalog.value=v).catch(()=>{})
 </script>
 <style scoped>

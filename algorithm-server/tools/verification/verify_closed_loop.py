@@ -1,0 +1,87 @@
+"""Real Java/MySQL/numerical integration in a disposable, isolated database.
+
+MYSQL_PASSWORD is read from the process environment, never written to evidence.
+The script refuses to reuse databases and deletes only the database it created.
+"""
+from pathlib import Path
+import hashlib,json,os,shutil,socket,subprocess,sys,time,urllib.request,zipfile
+import numpy as np
+import pymysql
+ROOT=Path(__file__).resolve().parents[3]
+PROOF=ROOT/'docs/evidence/closed-loop-20261127';PROOF.mkdir(parents=True,exist_ok=True)
+name='rdes_automation_verify_'+str(int(time.time()))
+RUNTIME=ROOT/'.local-runtime/closed-loop-verification'/name;RUNTIME.mkdir(parents=True,exist_ok=True)
+connection=pymysql.connect(host=os.getenv('MYSQL_HOST','127.0.0.1'),user=os.getenv('MYSQL_USER','root'),password=os.environ['MYSQL_PASSWORD'],autocommit=True,cursorclass=pymysql.cursors.DictCursor)
+children=[];created=False;split=os.getenv("RDES_TEST_SPLIT")=="1"
+try:
+ with connection.cursor() as q:
+  q.execute('CREATE DATABASE `'+name+'` CHARACTER SET utf8mb4');created=True
+  q.execute('SHOW TABLES FROM ry');tables=[next(iter(r.values())) for r in q.fetchall()]
+  for table in tables:q.execute(f'CREATE TABLE `{name}`.`{table}` LIKE `ry`.`{table}`')
+  seeds=['drilling_block','drilling_field','drilling_well','drilling_wellbore','drilling_field_wellbore','drilling_neighbor_selection','drilling_trajectory_head','drilling_trajectory_version','drilling_trajectory_revision','drilling_survey_version','drilling_survey_station','drilling_source_document','drilling_source_review','drilling_engineering_node','drilling_engineering_document','drilling_engineering_document_file','data_file','drilling_engineering_config']
+  for table in seeds:q.execute(f'INSERT INTO `{name}`.`{table}` SELECT * FROM ry.`{table}`')
+  q.execute('USE `'+name+'`')
+  q.execute('DELETE FROM drilling_field_wellbore WHERE field_id<>13')
+  q.execute("UPDATE drilling_field SET status='1' WHERE field_id<>13")
+  q.execute('UPDATE drilling_neighbor_selection SET included=1 WHERE field_id=13')
+  q.execute('SELECT md,inclination,azimuth FROM drilling_survey_station WHERE survey_version_id=271 ORDER BY md');rows=q.fetchall()
+  # Baseline is genuinely fit to older observations; the new training run
+  # uses a later measured window and an independently held-out chronological tail.
+  n=max(3,int(len(rows)*.65));x=np.array([[1,r['md']/1000] for r in rows[:n]],float);y=np.array([[r['inclination'],r['azimuth']] for r in rows[:n]],float)
+  weights=np.linalg.lstsq(x,y,rcond=None)[0]
+  models=RUNTIME/'models';models.mkdir(exist_ok=True)
+  with zipfile.ZipFile(models/'base.zip','w') as z:z.writestr('weights.json',json.dumps({'weights':weights.tolist()}))
+  for file in ['closed_loop_train.py','closed_loop_infer.py']:shutil.copy2(Path(__file__).with_name('fixtures')/file,RUNTIME/file)
+  def register_file(filename,category,template=False):
+   content=(models/filename if filename=='base.zip' else RUNTIME/filename).read_bytes()
+   q.execute("INSERT INTO data_file(field_id,file_category,original_name,object_key,content_type,file_size,sha256,is_template,create_by) VALUES(13,%s,%s,%s,'application/octet-stream',%s,%s,%s,'isolated-runtime-test')",(category,filename,filename,len(content),hashlib.sha256(content).hexdigest(),'1' if template else '0'))
+   return q.lastrowid
+  model_file=register_file('base.zip','MODEL')
+  q.execute("INSERT INTO model_version(field_id,model_name,version_no,file_id,status,metrics_json,create_by) VALUES(13,'闭环验证线性模型',1,%s,'READY',%s,'isolated-runtime-test')",(model_file,json.dumps({'validation_loss':1e9})));model_id=q.lastrowid
+  for filename,title,capability in [('closed_loop_train.py','闭环验证训练适配器','TRAINING'),('closed_loop_infer.py','闭环验证推理适配器','INFERENCE')]:
+   file=register_file(filename,'TEMPLATE',True)
+   q.execute("INSERT INTO training_template(field_id,file_id,runtime_path,template_name,status,hyperparam_schema_json,create_by) VALUES(13,%s,%s,%s,'ACTIVE',%s,'isolated-runtime-test')",(file,filename,title,json.dumps({'capability':capability})))
+  q.execute('SELECT algorithm_defaults_json FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1');defaults=json.loads(q.fetchone()['algorithm_defaults_json'])
+  defaults['prediction'].update(modelVersionId=model_id,templateRuntimePath='closed_loop_infer.py',timeoutSeconds=10)
+  defaults['automation']={'enabled':True,'collisionEnabled':True,'predictionEnabled':True,'replanningEnabled':True,'maxRetries':2,'replanningMinimumLevel':'YELLOW','replanningCooldownSeconds':0}
+  # Deliberately high test-only thresholds exercise the trigger without
+  # modifying any geometry, tool covariance or production engineering setting.
+  defaults['thresholds'].update(redSf=1000,orangeSf=1500,yellowSf=2500)
+  defaults['planning'].update(realtimeBudgetSeconds=2,maxIterations=4)
+  q.execute("INSERT INTO drilling_engineering_config(algorithm_defaults_json,create_by) VALUES(%s,'isolated-trigger-test')",(json.dumps(defaults),))
+  (PROOF/'集成验证输入.json').write_text(json.dumps({'database_is_disposable':True,'reference_version':271,'new_station_md_increment':10,'real_observation_count':len(rows),'base_training_samples':n,'test_configuration':defaults},ensure_ascii=False,indent=2))
+ env=dict(os.environ,TRAIN_DATA_ROOT=str(RUNTIME),TRAIN_TEMPLATE_ROOT=str(RUNTIME),MODEL_ROOT=str(models),TRAINING_STATE_FILE=str(RUNTIME/'training-tasks.json'),DRILLING_SCAN_CACHE=str(RUNTIME/'scans.sqlite3'),DRILLING_SERVICE_ROLE='all',TASK_CALLBACK_URL='',REDIS_URL='',TRAINING_QUEUE_ENABLED='false')
+ # Start actual independent role processes when requested; storage remains shared.
+ roles=['parsing','connector','prediction','training','planning','collision'] if split else ['all']
+ routes={}
+ for index,role in enumerate(roles):
+  port=8160+index if split else 8129
+  with socket.socket() as sock:sock.bind(('127.0.0.1',port))
+  role_env=dict(env,DRILLING_SERVICE_ROLE=role)
+  log=(PROOF/(('独立闭环-'+role+'.log') if split else '集成算法服务.log')).open('w')
+  child=subprocess.Popen([sys.executable,'-m','uvicorn','app.main:app','--host','127.0.0.1','--port',str(port)],cwd=ROOT/'algorithm-server',env=role_env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+  children.append(child);address=f'http://127.0.0.1:{port}';routes[role]=address
+  deadline=time.monotonic()+45
+  while True:
+   try:
+    with urllib.request.urlopen(address+'/health',timeout=1) as response:
+     if response.status==200:break
+   except OSError:
+    if child.poll() is not None or time.monotonic()>deadline:raise RuntimeError(role+' numerical service failed; see evidence log')
+    time.sleep(.2)
+ mode='独立服务' if split else '合并数值服务'
+ env.update(RDES_AUTOMATION_TEST_JDBC=f'jdbc:mysql://127.0.0.1:3306/{name}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8',RDES_AUTOMATION_TEST_ENGINE=routes.get('collision',routes.get('all')),RDES_AUTOMATION_TEST_ROUTES=json.dumps(routes if split else {}),RDES_AUTOMATION_TEST_PROFILE=str(RUNTIME),RDES_AUTOMATION_TEST_EVIDENCE=str(PROOF/('完整闭环集成结果-'+mode+'.json')))
+ with (PROOF/('Java闭环集成测试-'+mode+'.log')).open('w') as output:
+  run=subprocess.run(['mvn','-q','-pl','ruoyi-admin','-am','test','-Dtest=AutomationRuntimeTest','-Dsurefire.failIfNoSpecifiedTests=false'],cwd=ROOT/'ruoyi-java',env=env,stdout=output,stderr=subprocess.STDOUT,timeout=240)
+ if run.returncode:raise RuntimeError('closed-loop integration assertions failed; see Java闭环集成测试.log')
+ print('Isolated real-service closed-loop integration passed.',flush=True)
+finally:
+ import signal
+ for child in children:
+  if child.poll() is None:os.killpg(child.pid,signal.SIGTERM)
+ for child in children:
+  try:child.wait(timeout=15)
+  except subprocess.TimeoutExpired:os.killpg(child.pid,signal.SIGKILL);child.wait()
+ if created:
+  with connection.cursor() as q:q.execute('DROP DATABASE IF EXISTS `'+name+'`')
+ connection.close()

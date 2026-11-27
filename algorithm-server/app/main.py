@@ -10,6 +10,7 @@ import logging
 import json
 import os
 import subprocess
+import sys
 import time
 from collections import deque
 from pathlib import Path
@@ -61,7 +62,7 @@ def _process_rss() -> tuple[int | None, str]:
     try:
         import resource
         rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        return int(rss * (1024 if os.name != "darwin" else 1)), "PROCESS_RSS_HIGH_WATER_FALLBACK"
+        return int(rss * (1 if sys.platform == "darwin" else 1024)), "PROCESS_RSS_HIGH_WATER_FALLBACK"
     except (ImportError, OSError, ValueError):
         return None, "UNAVAILABLE"
 
@@ -94,7 +95,8 @@ def warm_replanning_workers():
     # Process imports and native numerical modules are paid during service
     # startup, so the 30-second online wait measures the numerical task.
     from .tasks.replanning.execution import warm_planning_workers
-    warm_planning_workers()
+    from .service_roles import role
+    if role() in {'all','planning'}:warm_planning_workers()
     global _memory_sampler_task
     _memory_sampler_task = asyncio.create_task(_memory_sampler())
 
@@ -107,6 +109,7 @@ def close_replanning_workers():
         _memory_sampler_task = None
     from .adapters.connector_stream import close_all
     close_all()
+    training_manager.close()
     from .tasks.replanning.execution import close_planning_workers
     close_planning_workers()
 def _stations(value: SurveyInput):
@@ -127,6 +130,7 @@ def health():
     return {
         "status": "UP",
         "service": "algorithm-server",
+        "role": __import__('app.service_roles',fromlist=['role']).role(),
         "uptime_seconds": round(uptime_seconds, 3),
         "continuous_72h_observed": uptime_seconds >= 72 * 60 * 60,
         "process_rss_bytes": rss_bytes,
@@ -456,7 +460,7 @@ def training_tasks():
 def start_training(payload: TrainingStartInput):
     try:
         task = training_manager.start(payload.template, payload.dataset, payload.device, payload.hyperparameters,
-                                      payload.field_id, payload.base_model_path)
+                                      payload.field_id, payload.base_model_path,payload.idempotency_key)
         return task.public()
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -597,8 +601,12 @@ def download_model(model_path: str, field_id: int = Query(..., ge=1)):
 def infer(payload: InferenceInput):
     try:
         return run_inference(payload.model_path, payload.script, payload.input, payload.device, payload.timeout_seconds)
-    except (ValueError, RuntimeError) as exc:
+    except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except subprocess.TimeoutExpired as exc:
+        raise HTTPException(status_code=504, detail="推理超时，工作进程已结束") from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 @app.post("/api/algorithm/prediction/start", status_code=202)
@@ -811,3 +819,7 @@ def survey_horizontal_bounds(payload: dict):
         return {'bounds': horizontal_bounds(stations), 'method': 'WHOLE_TRAJECTORY_MC_HORIZONTAL_AABB'}
     except (KeyError, ValueError, TypeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+# Filter after route declaration so each process publishes only its own role.
+from .service_roles import restrict as _restrict_service
+_restrict_service(app)

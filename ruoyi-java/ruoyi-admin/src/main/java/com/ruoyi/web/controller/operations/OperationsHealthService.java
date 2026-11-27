@@ -16,8 +16,8 @@ public class OperationsHealthService {
   private final HttpClient client =
       HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
 
-  @Value("${drilling.algorithm.url:http://localhost:8000}")
-  private String algorithmUrl;
+  @org.springframework.beans.factory.annotation.Autowired
+  private com.ruoyi.web.controller.drilling.AlgorithmServiceRoutes routes;
 
   public OperationsHealthService(OperationsSupport ops, GpuMonitorService gpus) {
     this.ops = ops;
@@ -35,41 +35,24 @@ public class OperationsHealthService {
     } catch (Exception e) {
       result.put("database", Map.of("status", "DOWN", "message", "数据库连接失败"));
     }
-    start = System.nanoTime();
-    try {
-      HttpResponse<String> r =
-          client.send(
-              HttpRequest.newBuilder(URI.create(algorithmUrl.replaceAll("/+$", "") + "/health"))
-                  .timeout(Duration.ofSeconds(2))
-                  .GET()
-                  .build(),
-              HttpResponse.BodyHandlers.ofString());
-      String state = "DOWN";
-      if (r.statusCode() == 200) {
-        try {
-          Map<?, ?> body = JSON.parseObject(r.body(), Map.class);
-          if (body != null
-              && Set.of("ok", "healthy", "up")
-                  .contains(String.valueOf(body.get("status")).toLowerCase())) state = "UP";
-        } catch (Exception ignored) {
-        }
-      }
-      result.put(
-          "algorithm",
-          Map.of(
-              "status",
-              state,
-              "httpStatus",
-              r.statusCode(),
-              "latencyMs",
-              (System.nanoTime() - start) / 1000000));
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      result.put("algorithm", Map.of("status", "DOWN", "message", "健康检查已中断"));
-    } catch (Exception e) {
-      result.put("algorithm", Map.of("status", "DOWN", "message", "算法服务连接失败或超时"));
-    }
+    var checks=new LinkedHashMap<String,java.util.concurrent.CompletableFuture<Map<String,Object>>>();
+    var byAddress=new HashMap<String,java.util.concurrent.CompletableFuture<Map<String,Object>>>();
+    for(var entry:routes.healthEndpoints().entrySet())checks.put(entry.getKey(),byAddress.computeIfAbsent(entry.getValue(),address->java.util.concurrent.CompletableFuture.supplyAsync(()->checkAlgorithm(address))));
+    var nodes=new LinkedHashMap<String,Object>();boolean up=true;
+    for(var entry:checks.entrySet()){var value=entry.getValue().join();nodes.put(entry.getKey(),value);up&="UP".equals(value.get("status"));}
+    result.put("algorithm",Map.of("status",up?"UP":"DOWN","nodes",nodes));
     return result;
+  }
+
+  private Map<String,Object> checkAlgorithm(String address){
+    long started=System.nanoTime();
+    try{
+      var response=client.send(HttpRequest.newBuilder(URI.create(address)).timeout(Duration.ofSeconds(2)).GET().build(),HttpResponse.BodyHandlers.ofString());
+      var body=JSON.parseObject(response.body(),Map.class);
+      boolean ok=response.statusCode()==200&&body!=null&&Set.of("ok","healthy","up").contains(String.valueOf(body.get("status")).toLowerCase());
+      return Map.of("status",ok?"UP":"DOWN","httpStatus",response.statusCode(),"latencyMs",(System.nanoTime()-started)/1000000);
+    }catch(InterruptedException e){Thread.currentThread().interrupt();return Map.of("status","DOWN","message","健康检查已中断");}
+    catch(Exception e){return Map.of("status","DOWN","message","独立算法服务连接失败或超时");}
   }
 
   public Map<String, Object> snapshot() throws Exception {

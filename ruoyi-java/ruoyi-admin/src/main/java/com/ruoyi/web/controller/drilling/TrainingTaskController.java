@@ -43,7 +43,7 @@ public class TrainingTaskController
 
     public TrainingTaskController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
-    @Value("${drilling.algorithm.url:http://localhost:8000}")
+    @Value("${drilling.training.url:${drilling.algorithm.url:http://localhost:8000}}")
     private String algorithmUrl;
 
     @PostMapping("/submit")

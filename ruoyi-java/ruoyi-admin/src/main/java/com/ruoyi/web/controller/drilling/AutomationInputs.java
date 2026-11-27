@@ -1,0 +1,184 @@
+package com.ruoyi.web.controller.drilling;
+
+import com.alibaba.fastjson.JSON;
+import java.util.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+
+/** Trusted worker input binding. No client coordinates or session impersonation. */
+@Service
+public class AutomationInputs {
+  private final JdbcTemplate db;
+  private final TrajectoryInputSupport inputs;
+  private final NativeEngineSupport engine;
+  private final Map<String,Double[]> boundsCache=Collections.synchronizedMap(new LinkedHashMap<>(128,.75f,true){
+    protected boolean removeEldestEntry(Map.Entry<String,Double[]> e){return size()>512;}
+  });
+  public AutomationInputs(JdbcTemplate db,TrajectoryInputSupport inputs,NativeEngineSupport engine){this.db=db;this.inputs=inputs;this.engine=engine;}
+  static Long id(Object value){return Long.valueOf(value.toString());}
+  static Map<String,Object> obj(Object value){return SourceRegistryController.obj(value);}
+  @SuppressWarnings("unchecked") static List<Map<String,Object>> rows(Object value){return value instanceof List<?> v?(List<Map<String,Object>>)v:List.of();}
+
+  Map<String,Object> seal(Long field,Long bore,Map<String,Object> configuration){
+    String scopeHash=scopeHash(field);
+    var ref=db.queryForMap("SELECT h.survey_version_id,b.well_id,b.wellbore_id FROM drilling_trajectory_head h "
+      +"JOIN drilling_wellbore b ON b.wellbore_id=h.wellbore_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id "
+      +"JOIN drilling_well w ON w.well_id=b.well_id WHERE x.field_id=? AND b.wellbore_id=? AND h.trajectory_kind='ACTUAL' "
+      +"AND b.engineering_status='DRILLING' AND w.status<>'ARCHIVED'",field,bore);
+    var defaults=DrillingAlgorithmDefaults.merged(configuration.get("algorithm_defaults_json"));
+    var version=version(field,id(ref.get("survey_version_id")));
+    var target=obj(version.get("reference"));
+    var refBounds=bounds(version,target);
+    Object targetDesign=null;
+    for(var d:db.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind='DESIGN'",bore)){
+      targetDesign=d.get("survey_version_id");
+      var design=inputs.versionForAutomation(field,id(d.get("survey_version_id")));
+      if(TrajectoryReferenceFrames.incompatibility(obj(design.get("reference")),target)==null){
+        var b=bounds(design,target);refBounds=new Double[]{Math.min(refBounds[0],b[0]),Math.max(refBounds[1],b[1]),Math.min(refBounds[2],b[2]),Math.max(refBounds[3],b[3])};
+      }
+    }
+    var selected=new ArrayList<Map<String,Object>>();
+    for(var candidate:db.queryForList("""
+      SELECT b.wellbore_id,b.well_id,n.included,n.version_policy,n.pinned_version_id,
+             a.survey_version_id AS actual_id,d.survey_version_id AS design_id
+      FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id
+      JOIN drilling_well w ON w.well_id=b.well_id
+      LEFT JOIN drilling_neighbor_selection n ON n.field_id=x.field_id AND n.reference_wellbore_id=? AND n.neighbor_wellbore_id=b.wellbore_id
+      LEFT JOIN drilling_trajectory_head a ON a.wellbore_id=b.wellbore_id AND a.trajectory_kind='ACTUAL'
+      LEFT JOIN drilling_trajectory_head d ON d.wellbore_id=b.wellbore_id AND d.trajectory_kind='DESIGN'
+      WHERE x.field_id=? AND b.wellbore_id<>? AND w.status<>'ARCHIVED' AND b.engineering_status<>'ABANDONED'
+      AND LEFT(w.well_code,17)<>'__ARCHIVED_ALIAS_'
+      AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')
+      """,bore,field,bore)){
+      Boolean manual=candidate.get("included")==null?null:truth(candidate.get("included"));
+      if(Boolean.FALSE.equals(manual))continue;
+      Object chosen=candidate.get("actual_id");
+      if("PINNED".equals(candidate.get("version_policy"))&&candidate.get("pinned_version_id")!=null){
+        var pin=inputs.versionForAutomation(field,id(candidate.get("pinned_version_id")));
+        if(candidate.get("actual_id")==null||"ACTUAL".equals(pin.get("trajectory_kind")))chosen=candidate.get("pinned_version_id");
+      }
+      if(chosen==null)chosen=candidate.get("design_id");if(chosen==null)continue;
+      var v=version(field,id(chosen));
+      String issue=TrajectoryReferenceFrames.incompatibility(obj(v.get("reference")),target);
+      if(issue!=null){if(Boolean.TRUE.equals(manual))throw new IllegalArgumentException("已选择邻井坐标基准不兼容："+issue);continue;}
+      var decision=NeighborSelectionPolicy.evaluate(refBounds,bounds(v,target),NeighborSelectionPolicy.automaticMargin(defaults),NeighborSelectionPolicy.manualRadius(defaults),manual,true);
+      if(decision.included())selected.add(new LinkedHashMap<>(Map.of("wellbore_id",v.get("wellbore_id"),"well_id",v.get("well_id"),"survey_version_id",v.get("survey_version_id"),"trajectory_kind",v.get("trajectory_kind"),"role","NEIGHBOR")));
+    }
+    var out=new LinkedHashMap<String,Object>();out.putAll(ref);out.put("field_id",field);
+    out.put("neighbors",selected);out.put("defaults",defaults);out.put("engineering_config_version",configuration.get("config_version"));
+    out.put("target_design_version_id",targetDesign);out.put("scope_hash",scopeHash);
+    if(!scopeHash.equals(scopeHash(field)))throw new IllegalStateException("工程关系正在更新，稍后重试封存输入");
+    return out;
+  }
+  /** Metadata-only fingerprint also detects status, pinned-neighbor and membership changes. */
+  String scopeHash(Long field){
+    var heads=db.queryForList("SELECT x.wellbore_id,b.engineering_status,w.status,h.trajectory_kind,h.survey_version_id,t.quality_status,f.status AS file_status "
+      +"FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id "
+      +"LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id "
+      +"LEFT JOIN drilling_survey_version s ON s.survey_version_id=h.survey_version_id LEFT JOIN data_file f ON f.file_id=s.source_file_id "
+      +"WHERE x.field_id=? ORDER BY x.wellbore_id,h.trajectory_kind",field);
+    var selections=db.queryForList("SELECT reference_wellbore_id,neighbor_wellbore_id,included,version_policy,pinned_version_id FROM drilling_neighbor_selection WHERE field_id=? ORDER BY reference_wellbore_id,neighbor_wellbore_id",field);
+    return NativeEngineSupport.hash(SurveyVersionMetadata.canonical(Map.of("heads",heads,"neighbors",selections)));
+  }
+  /** Called only in the short publication transaction, never during an RPC. */
+  void lockPublication(Long field){
+    db.queryForList("SELECT w.well_id FROM drilling_well w JOIN drilling_wellbore b ON b.well_id=w.well_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? ORDER BY w.well_id FOR UPDATE",field);
+    db.queryForList("SELECT h.wellbore_id,h.trajectory_kind FROM drilling_trajectory_head h JOIN drilling_field_wellbore x ON x.wellbore_id=h.wellbore_id WHERE x.field_id=? ORDER BY h.wellbore_id,h.trajectory_kind FOR SHARE",field);
+    db.queryForList("SELECT config_version FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1 FOR SHARE");
+  }
+  List<Map<String,Object>> versionReferences(Map<String,Object> sealed){
+    var refs=new ArrayList<Map<String,Object>>(rows(sealed.get("neighbors")));
+    refs.add(new LinkedHashMap<>(Map.of("role","REFERENCE","wellbore_id",sealed.get("wellbore_id"),"survey_version_id",sealed.get("survey_version_id"),"trajectory_kind","ACTUAL")));
+    if(sealed.get("target_design_version_id")!=null)refs.add(new LinkedHashMap<>(Map.of("role","TARGET_DESIGN","wellbore_id",sealed.get("wellbore_id"),"survey_version_id",sealed.get("target_design_version_id"),"trajectory_kind","DESIGN")));
+    return refs;
+  }
+  private static boolean truth(Object v){return Boolean.TRUE.equals(v)||"1".equals(String.valueOf(v));}
+  Map<String,Object> version(Long field,Long id){
+    var v=inputs.versionForAutomation(field,id);
+    if(!"READY".equals(v.get("quality_status")))throw new IllegalArgumentException("正式轨迹尚不可用于计算");
+    var confirmed=db.queryForObject("SELECT COUNT(*) FROM drilling_survey_version s JOIN drilling_source_document d ON d.file_id=s.source_file_id "
+      +"JOIN drilling_source_review r ON r.source_id=d.source_id WHERE s.survey_version_id=? AND r.status='CONFIRMED'",Integer.class,id);
+    if(confirmed==null||confirmed==0)throw new IllegalArgumentException("来源文件尚未确认");
+    return v;
+  }
+  private Double[] bounds(Map<String,Object> v,Map<String,Object> target){
+    String key=v.get("survey_version_id")+":"+NativeEngineSupport.hash(SurveyVersionMetadata.canonical(target));
+    var hit=boundsCache.get(key);if(hit!=null)return hit;
+    var ref=obj(v.get("reference"));ref.put("north_reference","GRID_NORTH");ref.put("length_unit","m");ref.put("angle_unit","deg");
+    var stations=rows(v.get("stations"));if(stations.size()<2)throw new IllegalArgumentException("防碰轨迹至少需要两个测点");
+    for(var axis:List.of("north","east","tvd"))ref.put("origin_"+axis,stations.get(0).get(axis));
+    var response=engine.json("/survey/horizontal-bounds",Map.of("rows",stations,"reference",ref,"target_reference",target));
+    var b=(List<?>)response.get("bounds");var result=new Double[4];for(int i=0;i<4;i++)result[i]=Double.valueOf(b.get(i).toString());boundsCache.put(key,result);return result;
+  }
+  Map<String,Object> network(Map<String,Object> sealed){
+    Long field=id(sealed.get("field_id"));var defaults=obj(sealed.get("defaults"));
+    var v=version(field,id(sealed.get("survey_version_id")));var frame=obj(v.get("reference"));
+    var request=new LinkedHashMap<String,Object>();request.put("field_id",field);request.put("reference_well_id",v.get("well_id"));request.put("reference_survey_version_id",v.get("survey_version_id"));
+    request.put("reference",inputs.prepare(v,frame,defaults));
+    var revisions=db.queryForList("SELECT changed_from_md,changed_to_md FROM drilling_trajectory_revision WHERE survey_version_id=?",v.get("survey_version_id"));
+    if(!revisions.isEmpty()){
+      request.put("incremental_from_md",revisions.get(0).get("changed_from_md"));
+      request.put("incremental_to_md",revisions.get(0).get("changed_to_md"));
+    }
+    var neighbors=new ArrayList<Map<String,Object>>();
+    for(var link:rows(sealed.get("neighbors"))){var other=version(field,id(link.get("survey_version_id")));var prepared=inputs.prepare(other,frame,defaults);prepared.putAll(link);prepared.remove("wellbore_id");neighbors.add(prepared);}
+    request.put("neighbors",neighbors);request.put("step",defaults.getOrDefault("scanStep",1.));request.put("mode","BOTH");request.put("error_model",NativeEngineSupport.modelPayload(defaults));
+    var thresholds=obj(defaults.get("thresholds"));var rules=new LinkedHashMap<String,Object>();
+    for(var pair:new String[][]{{"redSf","red_sf"},{"orangeSf","orange_sf"},{"yellowSf","yellow_sf"},{"redDistance","red_distance"},{"errorNetRatioOrange","error_net_ratio_orange"},{"errorNetRatioYellow","error_net_ratio_yellow"}})if(thresholds.get(pair[0])!=null)rules.put(pair[1],thresholds.get(pair[0]));
+    request.put("thresholds",rules);request.put("input_versions",versionReferences(sealed));return request;
+  }
+  boolean approvedProfiles(Map<String,Object> sealed,Object approved){
+    Set<String> known=new HashSet<>();for(var p:JSON.parseArray(String.valueOf(approved),Map.class))known.add(profileKey(p));
+    var versions=new ArrayList<Map<String,Object>>(rows(sealed.get("neighbors")));versions.add(Map.of("survey_version_id",sealed.get("survey_version_id")));
+    for(var link:versions){var v=version(id(sealed.get("field_id")),id(link.get("survey_version_id")));
+      var profile=SurveyVersionMetadata.uncertainty(obj(v.get("reference")),obj(sealed.get("defaults")));
+      if(!known.contains(profileKey(profile)))return false;
+    }return true;
+  }
+  private static String profileKey(Map<String,Object> profile){return SurveyVersionMetadata.canonical(Map.of("model_version",profile.get("model_version"),"settings",profile.get("settings"),"tool",profile.get("tool")));}
+  Map<String,Object> planning(Map<String,Object> sealed){
+    var request=network(sealed);var defaults=obj(sealed.get("defaults"));var p=obj(defaults.get("planning"));
+    var history=obj(request.remove("reference"));var stations=rows(history.get("stations"));var last=stations.get(stations.size()-1);
+    var payload=new LinkedHashMap<String,Object>();payload.put("field_id",sealed.get("field_id"));payload.put("well_id",sealed.get("well_id"));payload.put("current_survey_version_id",sealed.get("survey_version_id"));
+    for(var key:List.of("md","north","east","tvd","inclination","azimuth"))payload.put("start_"+key,last.get(key));
+    var configured=obj(p.get("target"));
+    var target=new LinkedHashMap<String,Object>();target.put("kind","POINT");
+    if(sealed.get("target_design_version_id")!=null){
+      var design=version(id(sealed.get("field_id")),id(sealed.get("target_design_version_id")));
+      var prepared=inputs.prepare(design,obj(version(id(sealed.get("field_id")),id(sealed.get("survey_version_id"))).get("reference")),defaults);
+      var points=rows(prepared.get("stations"));var end=points.get(points.size()-1);
+      for(var key:List.of("north","east","tvd"))target.put(key,end.get(key));
+    }
+    for(var axis:List.of("north","east","tvd"))if(configured.get(axis)!=null)target.put(axis,configured.get(axis));
+    if(!target.keySet().containsAll(List.of("north","east","tvd")))throw new IllegalArgumentException("自动再规划缺少已确认设计终点或明确目标，请先确认设计方案");
+    double tolerance=Double.parseDouble(String.valueOf(p.getOrDefault("targetToleranceM",.5)));for(var axis:List.of("north","east","tvd"))target.put("tolerance_"+axis,tolerance);
+        if(!configured.isEmpty()){
+      for(var axis:List.of("north","east","tvd"))if(configured.get(axis)!=null)target.put(axis,configured.get(axis));
+      if(configured.get("inclination")!=null)payload.put("target_inclination",configured.get("inclination"));
+      if(configured.get("azimuth")!=null)payload.put("target_azimuth",configured.get("azimuth"));
+    }
+    payload.put("target",target);payload.put("history",history);payload.put("obstacles",request.get("neighbors"));payload.put("error_model",request.get("error_model"));
+    payload.put("solver",p.getOrDefault("solver","ALL"));payload.put("scan_step",defaults.getOrDefault("scanStep",1.));
+    for(var pair:new String[][]{{"minDoglegDegPer30m","min_dogleg_deg_per_30m"},{"maxDoglegDegPer30m","max_dogleg_deg_per_30m"},{"minSegmentLength","min_segment_length"},{"maxSegmentLength","max_segment_length"},{"maxToolfaceChangeDeg","max_toolface_change_deg"},{"minimumSf","minimum_sf"},{"targetToleranceM","target_tolerance_m"},{"maxIterations","max_iterations"}})if(p.get(pair[0])!=null)payload.put(pair[1],p.get(pair[0]));
+    var nativeOptions=obj(p.get("nativeOptions"));payload.put("native_options",nativeOptions);payload.put("centerline_min_distance_m",nativeOptions.getOrDefault("centerline_min_distance_m",5.));
+    payload.put("max_wait_seconds",p.getOrDefault("realtimeBudgetSeconds",30));
+    payload.put("constraint_mode",p.getOrDefault("constraintMode","GLOBAL"));
+    payload.put("segment_bounds",planningBounds(p));
+    payload.put("input_versions",versionReferences(sealed));return payload;
+  }
+  static List<Map<String,Object>> planningBounds(Map<String,Object> planning){
+    if(!"PER_SEGMENT".equals(planning.get("constraintMode")))return List.of();
+    var options=obj(planning.get("nativeOptions"));int count=((Number)options.getOrDefault("n_segments",3)).intValue();
+    var rows=rows(planning.get("segmentBounds"));if(rows.size()!=count)throw new IllegalArgumentException("请为每一个设计轨迹段配置约束");
+    String mode=String.valueOf(options.getOrDefault("trajectory_mode","arc-straight"));
+    var out=new ArrayList<Map<String,Object>>();
+    for(int i=0;i<count;i++){
+      var row=rows.get(i);var bound=new LinkedHashMap<String,Object>();
+      boolean straight=!"arc".equals(mode)&&((i%2==0)=="straight-arc".equals(mode));
+      bound.put("length_m",row.containsKey("length_m")?row.get("length_m"):List.of(row.get("minLength"),row.get("maxLength")));
+      bound.put("dls_deg_per_30m",straight?List.of(0,0):row.containsKey("dls_deg_per_30m")?row.get("dls_deg_per_30m"):List.of(row.get("minDls"),row.get("maxDls")));
+      if(row.get("start_toolface_deg")!=null)bound.put("start_toolface_deg",row.get("start_toolface_deg"));out.add(bound);
+    }return out;
+  }
+
+}

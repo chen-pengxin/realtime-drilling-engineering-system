@@ -6,6 +6,7 @@ wellbore diameters are distinct from uncertainty and do not enlarge covariance.
 import math
 import numpy as np
 from scipy.optimize import minimize
+from scipy.spatial import cKDTree
 
 DISTANCE_METHODS = ('closest', 'normal_plane', 'horizontal_plane')
 RADIUS_METHODS = ('legacy', 'auto', 'pedal_curve', 'ellipsoid_distance', 'ecou', 'major_axis')
@@ -71,38 +72,89 @@ support radii refer to that shared normal, rather than the longest axes.
     return answer.x / np.linalg.norm(answer.x)
 
 
+def _closest_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,nearby,model):
+    """Exact same closest-segment/major-axis policy, evaluated in bounded batches."""
+    chosen=np.empty(len(points),dtype=int);fraction=np.empty(len(points));centers=np.empty(len(points));q=np.empty_like(points,dtype=float)
+    for offset in range(0,len(points),128):
+        candidates=nearby[offset:offset+128];counts=np.array([len(ids) for ids in candidates])
+        ids=np.concatenate(candidates);owners=np.repeat(np.arange(len(counts)),counts)
+        relative=points[offset+owners]-start[ids]
+        t=np.clip(np.einsum('ij,ij->i',relative,segment[ids])/np.maximum(lengths2[ids],1e-30),0,1)
+        targets=start[ids]+t[:,None]*segment[ids]
+        d2=np.einsum('ij,ij->i',targets-points[offset+owners],targets-points[offset+owners])
+        begins=np.r_[0,np.cumsum(counts)[:-1]];minimum=np.minimum.reduceat(d2,begins)
+        # Sorted segment IDs preserve the scalar implementation's first-tie rule.
+        selected=np.minimum.reduceat(np.where(d2==minimum[owners],np.arange(len(ids)),len(ids)),begins)
+        limit=offset+len(counts);chosen[offset:limit]=ids[selected];fraction[offset:limit]=t[selected]
+        q[offset:limit]=targets[selected];centers[offset:limit]=np.sqrt(d2[selected])
+    neighbor_md=nmd[chosen]+fraction*(nmd[chosen+1]-nmd[chosen])
+    ca=u.get('covariance_nev_m2');cb=nu.get('covariance_nev_m2')
+    ra=np.asarray(u['radius_m']) if ca is None else np.sqrt(np.maximum(np.linalg.eigvalsh(ca)[:,-1],0))
+    if cb is None:rb=np.interp(neighbor_md,nmd,nu['radius_m'])
+    else:
+        covariance=(1-fraction[:,None,None])*cb[chosen]+fraction[:,None,None]*cb[chosen+1]
+        rb=np.sqrt(np.maximum(np.linalg.eigvalsh(covariance)[:,-1],0))
+    wall=(model.reference_diameter_m+model.neighbor_diameter_m)/2
+    clearance=np.maximum(0,centers-wall-model.radii_margin_m)
+    boundary=model.k*(np.sqrt(ra*ra+rb*rb+model.sigma_pa_m**2) if model.sf_method=='project_rss' else ra+rb)
+    sf=np.divide(clearance,boundary,out=np.where(clearance>0,np.inf,0.),where=boundary>0)
+    inc=np.deg2rad(inc);azi=np.deg2rad(azi)
+    tangent=np.column_stack((np.sin(inc)*np.cos(azi),np.sin(inc)*np.sin(azi),np.cos(inc)))
+    delta=q-points;normal=np.linalg.norm(delta-np.einsum('ij,ij->i',delta,tangent)[:,None]*tangent,axis=1)
+    return [{'md':float(md[i]),'neighbor_md':float(neighbor_md[i]),'reference_point':points[i].tolist(),'neighbor_point':q[i].tolist(),
+             'center_distance':float(centers[i]),'horizontal_distance':float(np.linalg.norm(delta[i,:2])),'normal_distance':float(normal[i]),
+             'distance_d':float(clearance[i]),'physical_clearance':float(max(0,centers[i]-wall)),
+             'reference_radius':float(ra[i]),'neighbor_radius':float(rb[i]),'reference_radius_method':'major_axis','neighbor_radius_method':'major_axis',
+             'distance_method':'closest','error_envelope_radius':float(boundary[i]),'net_distance':float(clearance[i]-boundary[i]),'sf':float(sf[i]),'operating_sf':float(sf[i])} for i in range(len(points))]
+
+
 def scan_policy(md, points, inc, azi, u, neighbor, model):
     from wellpath.geometry.arc import tangent
     nmd, offsets, nu = neighbor
     start, segment = offsets[:-1], np.diff(offsets, axis=0)
     lengths2 = np.einsum('ij,ij->i', segment, segment)
+    nearby=None
+    if model.distance_method=='closest':
+        # Exact candidate bound, not a k-nearest approximation: any segment
+        # improving upper has midpoint distance <= upper + half its length.
+        # Thus uneven sampling and a long crossing segment cannot be missed.
+        tree=cKDTree(start+segment/2)
+        guess=np.asarray(tree.query(points)[1],dtype=int)
+        frac=np.clip(np.einsum('ij,ij->i',points-start[guess],segment[guess])/np.maximum(lengths2[guess],1e-30),0,1)
+        upper=np.linalg.norm(points-start[guess]-frac[:,None]*segment[guess],axis=1)
+        nearby=tree.query_ball_point(points,upper+float(np.sqrt(lengths2).max())/2+1e-8,return_sorted=True)
     rows = []
     method1 = recommended_radius(u['model']) if model.radius_method == 'auto' else model.radius_method
     method2 = recommended_radius(nu['model']) if model.radius_method == 'auto' else model.radius_method
     if method1 == 'legacy':
         method1 = method2 = 'major_axis' if model.sf_method == 'major_axis_sum' else 'pedal_curve'
+    if model.distance_method=='closest' and method1==method2=='major_axis':
+        fast=_closest_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,nearby,model)
+        if fast is not None:return fast
     wall_margin = (model.reference_diameter_m + model.neighbor_diameter_m) / 2.
     for i, p in enumerate(points):
         direction = tangent(inc[i], azi[i])
-        relative = p - start
-        fractions = np.clip(np.einsum('ij,ij->i', relative, segment) / np.maximum(lengths2, 1e-30), 0., 1.)
-        valid = np.ones(len(segment), dtype=bool)
+        ids=np.asarray(nearby[i],dtype=int) if nearby is not None else np.arange(len(segment))
+        starts,segments,l2=start[ids],segment[ids],lengths2[ids]
+        relative = p - starts
+        fractions = np.clip(np.einsum('ij,ij->i', relative, segments) / np.maximum(l2, 1e-30), 0., 1.)
+        valid = np.ones(len(ids), dtype=bool)
         if model.distance_method != 'closest':
             normal = direction if model.distance_method == 'normal_plane' else np.array([0., 0., 1.])
-            denominator = segment @ normal
+            denominator = segments @ normal
             numerator = relative @ normal
             fractions = np.divide(numerator, denominator, out=np.zeros_like(numerator), where=np.abs(denominator)>1e-12)
             coincident = (np.abs(denominator)<=1e-12) & (np.abs(numerator)<=1e-8)
-            closest = np.clip(np.einsum('ij,ij->i', relative, segment) / np.maximum(lengths2, 1e-30), 0., 1.)
+            closest = np.clip(np.einsum('ij,ij->i', relative, segments) / np.maximum(l2, 1e-30), 0., 1.)
             fractions = np.where(coincident, closest, fractions)
             valid = ((np.abs(denominator)>1e-12) | coincident) & (fractions>=0.) & (fractions<=1.)
         if not np.any(valid):
             continue
-        candidates = start + fractions[:, None] * segment
+        candidates = starts + fractions[:, None] * segments
         distances = np.linalg.norm(candidates-p, axis=1)
         distances[~valid] = np.inf
-        j = int(np.argmin(distances)); t = float(fractions[j]); q = candidates[j]
-        delta = q-p; center = float(distances[j]); axis = delta / max(center, 1e-15)
+        local = int(np.argmin(distances));j=int(ids[local]);t = float(fractions[local]); q = candidates[local]
+        delta = q-p; center = float(distances[local]); axis = delta / max(center, 1e-15)
         cov1, cov2 = u.get('covariance_nev_m2'), nu.get('covariance_nev_m2')
         # Scalar envelopes are isotropic spheres; retain the selected geometry.
         ca = np.eye(3)*float(u['radius_m'][i])**2 if cov1 is None else np.asarray(cov1[i])

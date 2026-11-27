@@ -215,7 +215,7 @@ def _pair_error_boundary(reference,neighbor,reference_uncertainty,neighbor_uncer
     return float(model.k*math.sqrt(max(va+vb,0.0)+model.sigma_pa_m**2))
 
 def _block_key(md,p,inc,azi,u,neighbor_digest,model,thresholds):
-    digest=hashlib.sha256();digest.update(b'wellpath-engine-1.0.0\0distance-radius-policy-6\0')
+    digest=hashlib.sha256();digest.update(b'wellpath-engine-1.0.0\0distance-radius-policy-9\0')
     for name,value in (('md',md),('p',p),('inc',inc),('azi',azi),('u',u),('neighbor',neighbor_digest),('model',asdict(model)),('thresholds',asdict(thresholds))):
         digest.update(name.encode());digest.update(_binary_digest(value).encode())
     return digest.hexdigest()
@@ -228,7 +228,7 @@ def _merge_blocks(prefix,suffix):
     sf_candidates=[item for item in (prefix,suffix) if item.get('sf') is not None]
     sf=min(sf_candidates,key=lambda item:item['sf']) if sf_candidates else center
     merged={**center}
-    for key in ('sf','sf_reference_md','sf_neighbor_md','sf_reference_point','sf_neighbor_point','error_envelope_radius'):
+    for key in ('sf','sf_reference_md','sf_neighbor_md','sf_reference_point','sf_neighbor_point','error_envelope_radius','distance_d','reference_radius','neighbor_radius','reference_radius_method','neighbor_radius_method','physical_clearance','net_distance'):
         if key in sf:merged[key]=sf[key]
     merged['profile']=profile
     merged['native_diagnostics']={'center_distance':center.get('native_diagnostics',{}).get('center_distance'),
@@ -276,7 +276,7 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
                        separation_factor_risk_level=risk_level(math.inf,row['sf'],thresholds))
         center=min(rows,key=lambda row:row['center_distance']);sf=min(rows,key=lambda row:row['sf'])
         if model.distance_method=='closest':
-            from wellpath.anticollision.methods.center_distance import centerline_minimum_distance
+            from .continuous_distance import centerline_minimum_distance
             continuous=centerline_minimum_distance(p,np_)
             a,b=continuous['segment_a'],continuous['segment_b']
             pa,pb=np.asarray(continuous['point_a_m']),np.asarray(continuous['point_b_m'])
@@ -285,7 +285,7 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
             center={**center,'center_distance':continuous['distance_m'],'reference_point':pa.tolist(),'neighbor_point':pb.tolist(),
                     'md':float(md[a]+fraction(pa,p[a],p[a+1])*(md[a+1]-md[a])),
                     'neighbor_md':float(nmd[b]+fraction(pb,np_[b],np_[b+1])*(nmd[b+1]-nmd[b]))}
-        out=clean_json({**center,'sf':sf['sf'],'sf_reference_md':sf['md'],
+        out=clean_json({**center,**{k:sf[k] for k in ('distance_d','reference_radius','neighbor_radius','reference_radius_method','neighbor_radius_method','physical_clearance','net_distance') if k in sf},'sf':sf['sf'],'sf_reference_md':sf['md'],
             'sf_neighbor_md':sf['neighbor_md'],'sf_reference_point':sf['reference_point'],
             'sf_neighbor_point':sf['neighbor_point'],'min_distance':center['center_distance'],
             'reference_md':center['md'],'error_envelope_radius':sf['error_envelope_radius'],
@@ -399,7 +399,7 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
             last['min_center_distance']=min(last['min_center_distance'],r['center_distance'])
         else:risks.append({'start_md':r['md'],'end_md':r['md'],'risk_level':r['risk_level'],'min_sf':r['sf'],'min_center_distance':r['center_distance']})
     level=risk_level(ds['min_distance'],ss['sf'] if ss['sf'] is not None else math.inf,th)
-    payload={k:v for k,v in ds.items() if k not in ('profile','native_diagnostics')};payload.update({k:v for k,v in ss.items() if k.startswith('sf_') or k in ('sf','error_envelope_radius')})
+    payload={k:v for k,v in ds.items() if k not in ('profile','native_diagnostics')};payload.update({k:v for k,v in ss.items() if k.startswith('sf_') or k in ('sf','error_envelope_radius','distance_d','reference_radius','neighbor_radius','reference_radius_method','neighbor_radius_method','physical_clearance','net_distance')})
     payload.update(mode='BOTH',risk_level=level,operating_risk_level=level,operating_sf=ss['sf'],spacing_risk_level='RED' if ds['min_distance']<=th.red_distance else 'BLUE',separation_factor_risk_level=risk_level(math.inf,ss['sf'] if ss['sf'] is not None else math.inf,th),profile=profile,risk_segments=risks,error_model={**asdict(model),'engine':'wellpath-engine-1.0.0','native_model':au['model']},uncertainty_origin_md={'reference':au.get('uncertainty_origin_md'),'neighbor':bu.get('uncertainty_origin_md')},interpolation_method='wellpath-minimum-curvature',normal_distance=ds['normal_distance'],normal_distance_definition='连接向量在正钻井原生最小曲率切向法平面上的投影长度；不是邻井与法平面的交点距离',horizontal_distance=float(np.linalg.norm(np.asarray(ds['reference_point'])[:2]-np.asarray(ds['neighbor_point'])[:2])),net_distance=ds.get('net_distance'),net_distance_ratio=None,incremental={'reused_ranges':reused,'recomputed_ranges':computed,'reused_blocks':len(reused),'recomputed_blocks':len(computed),'dependency':'geometry+propagated_covariance+neighbor+configuration','cache':'persistent-sqlite'},evaluations={'spacing':{'method':'SPACING','min_distance':ds['min_distance'],'reference_md':ds['reference_md'],'neighbor_md':ds['neighbor_md']},'separation_factor':{'method':'SEPARATION_FACTOR','sf':ss['sf'],'reference_md':ss['sf_reference_md'],'neighbor_md':ss['sf_neighbor_md']}},geometry_tolerance_m=model.curve_tolerance_m)
     payload['spacing']=payload['evaluations']['spacing'];payload['separation_factor']=payload['evaluations']['separation_factor']
     payload['survey_models']={'reference':{'model_version':reference_model.model_version,'settings':reference_model.resolved(),'parameter_source':(reference_uncertainty or {}).get('parameter_source','FIELD_CONFIGURATION'),'tool':(reference_uncertainty or {}).get('tool',{})},'neighbor':{'model_version':neighbor_model.model_version,'settings':neighbor_model.resolved(),'parameter_source':(neighbor_uncertainty or {}).get('parameter_source','FIELD_CONFIGURATION'),'tool':(neighbor_uncertainty or {}).get('tool',{})}}

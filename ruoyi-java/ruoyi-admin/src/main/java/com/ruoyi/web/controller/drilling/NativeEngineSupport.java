@@ -34,6 +34,10 @@ public class NativeEngineSupport {
 
   @Value("${drilling.algorithm.url:http://localhost:8000}")
   private String url;
+  @org.springframework.beans.factory.annotation.Autowired(required=false) private AutomationOutbox automation;
+  @org.springframework.beans.factory.annotation.Autowired(required=false) private AlgorithmServiceRoutes services;
+
+  String endpoint(String path){return services==null?(path.startsWith("/internal/")?base().replaceAll("/api/algorithm$","")+path:base()+path):services.endpoint(path);}
 
   public NativeEngineSupport(JdbcTemplate jdbc) {
     this.jdbc = jdbc;
@@ -47,7 +51,7 @@ public class NativeEngineSupport {
   public Map<String, Object> json(String path, Object body) {
     try {
       var builder =
-          HttpRequest.newBuilder(URI.create(base() + path)).timeout(Duration.ofSeconds(path.equals("/engine/validate") ? 15 : path.equals("/survey/reduce") ? 30 : 180));
+          HttpRequest.newBuilder(URI.create(endpoint(path))).timeout(Duration.ofSeconds(path.equals("/engine/validate") ? 15 : path.equals("/survey/reduce") ? 30 : 180));
       var req =
           body == null
               ? builder.GET().build()
@@ -59,11 +63,12 @@ public class NativeEngineSupport {
       // process stays healthy. Retry only pure view sampling / GET reads;
       // replaying a solve, import or publication could duplicate side effects.
       var res = sendJson(req, body == null || "/survey/sample".equals(path));
+      if(res.statusCode()>=500)throw new IllegalStateException("计算工作进程暂时不可用："+res.body().substring(0,Math.min(800,res.body().length())));
       if (res.statusCode() >= 300)
         throw new IllegalArgumentException(
             "计算服务拒绝请求：" + res.body().substring(0, Math.min(1000, res.body().length())));
       return JSON.parseObject(res.body(), Map.class);
-    } catch (IllegalArgumentException e) {
+    } catch (IllegalArgumentException | IllegalStateException e) {
       throw e;
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
@@ -86,7 +91,7 @@ public class NativeEngineSupport {
   public byte[] binary(String path, Object body) {
     try {
       var req =
-          HttpRequest.newBuilder(URI.create(base() + path))
+          HttpRequest.newBuilder(URI.create(endpoint(path)))
               .timeout(Duration.ofSeconds(180))
               .header("Content-Type", "application/json")
               .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(body,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect)))
@@ -95,7 +100,7 @@ public class NativeEngineSupport {
       if (res.statusCode() >= 300)
         throw new IllegalArgumentException(new String(res.body(), StandardCharsets.UTF_8));
       return res.body();
-    } catch (IllegalArgumentException e) {
+    } catch (IllegalArgumentException | IllegalStateException e) {
       throw e;
     } catch (Exception e) {
       throw new IllegalStateException("导出服务不可用", e);
@@ -119,7 +124,7 @@ public class NativeEngineSupport {
               .getBytes(StandardCharsets.UTF_8));
       out.write(bytes);
       out.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
-      String endpoint = base().replaceAll("/api/algorithm$", "") + "/internal/sources/inspect";
+      String endpoint = endpoint("/internal/sources/inspect");
       endpoint+="?well_filter="+java.net.URLEncoder.encode(Objects.toString(well,""),StandardCharsets.UTF_8)+"&wellbore_filter="+java.net.URLEncoder.encode(Objects.toString(wellbore,""),StandardCharsets.UTF_8);
       var req =
           HttpRequest.newBuilder(URI.create(endpoint))
@@ -132,7 +137,7 @@ public class NativeEngineSupport {
         throw new IllegalArgumentException(
             "文档解析失败：" + res.body().substring(0, Math.min(500, res.body().length())));
       return JSON.parseObject(res.body(), Map.class);
-    } catch (IllegalArgumentException e) {
+    } catch (IllegalArgumentException | IllegalStateException e) {
       throw e;
     } catch (Exception e) {
       throw new IllegalStateException("文档解析服务不可用", e);
@@ -220,9 +225,10 @@ public class NativeEngineSupport {
             session,
             configHash);
     putTiming(timings, "confirmation_database_check_seconds", phase);
+    boolean backgroundApproved=!jdbc.queryForList("SELECT field_id FROM drilling_automation_approval WHERE field_id=? AND policy_hash=?",fieldId,automationPolicyHash(configuration)).isEmpty();
     Map<String, Object> result = Map.of(
         "confirmed",
-        count > 0,
+        count > 0 && (!AutomationPolicy.enabled(AutomationPolicy.from(configuration),"enabled")||backgroundApproved),
         "configHash",
         configHash,
         "configVersion",
@@ -250,6 +256,7 @@ public class NativeEngineSupport {
     return ((Number) row.getOrDefault("revision", 0)).longValue();
   }
 
+  @org.springframework.transaction.annotation.Transactional
   public void confirm(Long fieldId, String expectedHash) {
     var c = confirmation(fieldId);
     if (!c.get("configHash").equals(expectedHash))
@@ -272,6 +279,16 @@ public class NativeEngineSupport {
         JSON.toJSONString(Map.of("configuration",c.get("configuration"),"surveyProfiles",c.get("surveyProfiles")),
             com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect));
     confirmationCache.entrySet().removeIf(entry -> entry.getKey().startsWith(fieldId + ":" + ShiroUtils.getUserId() + ":"));
+    jdbc.update("INSERT INTO drilling_automation_approval(field_id,policy_hash,profiles_json,approved_by) VALUES(?,?,?,?) "
+      +"ON DUPLICATE KEY UPDATE policy_hash=VALUES(policy_hash),profiles_json=VALUES(profiles_json),approved_by=VALUES(approved_by),approved_at=CURRENT_TIMESTAMP(3)",
+      fieldId,automationPolicyHash((Map<String,Object>)c.get("configuration")),JSON.toJSONString(c.get("surveyProfiles"),com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect),ShiroUtils.getLoginName());
+    if(automation!=null)automation.policyChanged();
+  }
+
+  static String automationPolicyHash(Map<String,Object> defaults){
+    var snapshot=new TreeMap<String,Object>();
+    for(var key:List.of("errorModel","thresholds","planning","automation"))snapshot.put(key,defaults.get(key));
+    return hash(SurveyVersionMetadata.canonical(snapshot));
   }
 
   public void requireConfirmed(Long fieldId) {

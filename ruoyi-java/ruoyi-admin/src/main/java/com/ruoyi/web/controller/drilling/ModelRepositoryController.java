@@ -47,9 +47,10 @@ public class ModelRepositoryController
     @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.BusinessEventService versionEvents;
     private final HttpClient client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(5)).build();
 
-    @Value("${drilling.algorithm.url:http://localhost:8000}")
+    @Value("${drilling.training.url:${drilling.algorithm.url:http://localhost:8000}}")
     private String algorithmUrl;
 
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private AlgorithmServiceRoutes services;
     private final IncrementalLearningService learning;
     public ModelRepositoryController(JdbcTemplate jdbc, IncrementalLearningService learning) { this.jdbc = jdbc; this.learning = learning; }
 
@@ -227,7 +228,7 @@ public class ModelRepositoryController
         forwarded.put("device", text(body.get("device")) == null ? "cpu" : text(body.get("device")));
         Object timeout = body.get("timeout_seconds");
         forwarded.put("timeout_seconds", timeout == null ? 1 : timeout);
-        HttpRequest request = HttpRequest.newBuilder(URI.create(algorithmBaseUrl() + "/infer"))
+        HttpRequest request = HttpRequest.newBuilder(URI.create(services==null?algorithmBaseUrl()+"/infer":services.endpoint("/infer")))
                 .timeout(Duration.ofMinutes(6)).header("Accept", MediaType.APPLICATION_JSON_VALUE)
                 .header("Content-Type", MediaType.APPLICATION_JSON_VALUE)
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(forwarded))).build();

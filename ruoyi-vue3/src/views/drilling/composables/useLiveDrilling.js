@@ -1,11 +1,10 @@
 import {trajectoryIdentity,wellboreName} from '@/utils/wellboreHierarchy'
 import { computed, ref } from 'vue'
+import request from '@/utils/request'
 import { listWellbores, boreNeighbors, boreVersions, trajectoryVersion, registry } from '@/api/drillingRegistry'
 import { listTargets } from '@/api/engineeringLibrary'
-import { scanAntiCollisionNetwork } from '@/api/drilling'
-import { predictBitPosition, predictedNetworkRisk } from '@/utils/realtimeCollision'
+import { predictedNetworkRisk } from '@/utils/realtimeCollision'
 import {trajectoryColors} from '@/utils/trajectoryColors'
-import { buildEvaluationStations } from '@/utils/liveEvaluationStations'
 import { neighborEvaluationMessage } from '@/utils/neighborEvaluationMessage'
 import { isEvaluationNeighbor, hasIncompatibleNeighborSelection } from '@/utils/neighborSelection'
 import { liveWellboresForField, liveRequestMessage, incompatibleNeighborNotice } from '@/utils/liveDrillingSelection'
@@ -120,26 +119,19 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
       if(!confirmation.confirmed){network.value=null;futureRisk.value=null;prediction.value=null;error.value='请先核对并确认当前工程评价配置';window.dispatchEvent(new CustomEvent('drilling-engine-confirmation-required',{detail:{fieldId:p}}));return}
       // Preserve the last evaluation when unchanged inputs reuse its cache.
       if(reference.quality_status!=='READY'){error.value='当前版本不可用于防碰评价';return}
-      const predicted=await predictBitPosition({fieldId:p,predictionConfig:confirmation.configuration.prediction,stations:reference.stations||[]})
-      if(!valid())return
-      prediction.value=predicted
-      const predictedPoint=predicted?.point&&lastMeasured&&Number(predicted.point.md)>Number(lastMeasured.md)+1e-9
-        ? predicted.point
-        : null
-      const requestStations=buildEvaluationStations(measuredStations,predictedPoint)
-      const predictionKey=predictedPoint?[predictedPoint.md,predictedPoint.inclination,predictedPoint.azimuth,predictedPoint.north,predictedPoint.east,predictedPoint.tvd]:null
-      const key=JSON.stringify([p,chosen.wellbore_id,reference.survey_version_id,confirmation.configHash,selected.map(x=>x.survey_version_id),predictionKey])
-      if(!force&&key===lastScanKey){if(!selected.length&&!neighborNotice.value)neighborNotice.value=neighborEvaluationMessage(links);return}
-      error.value='';network.value=null;futureRisk.value=null
-      if(!selected.length){
-        neighborNotice.value=neighborNotice.value||neighborEvaluationMessage(links)
-        lastScanKey=key;return
+      {
+        if(ctx.configForm.algorithmDefaults.automation?.enabled===false||ctx.configForm.algorithmDefaults.automation?.collisionEnabled===false){network.value=null;prediction.value=null;futureRisk.value=null;neighborNotice.value='自动防碰评价已关闭，可在防碰评价页面手动扫描';return}
+        const saved=await request({url:`/api/drilling/fields/${p}/automation/latest`,params:{wellboreId:chosen.wellbore_id},silentError:true})
+        if(!valid())return
+        network.value=saved.network||null
+        const task=saved.prediction,pose=task?.result?.predicted_pose||task?.result?.predicted_stations?.at(-1)
+        prediction.value=pose?{source:'TRAINED_MODEL',point:{...pose,predicted:true,source:'PREDICTED_TRAINED_MODEL'},modelVersionId:task.model_version}:null
+        futureRisk.value=saved.predicted_network?predictedNetworkRisk(saved.predicted_network,lastMeasured?.md):null
+        const failed=(saved.jobs||[]).find(j=>j.stage==='COLLISION'&&['FAILED','INCOMPLETE','WAITING_CONFIGURATION'].includes(j.status))
+        if(failed)error.value=failed.error_message||JSON.parse(failed.result_json||'{}').message||'后台防碰任务等待处理'
+        else if(!network.value){const waiting=(saved.jobs||[]).find(j=>j.stage==='COLLISION'&&j.status==='NO_NEIGHBORS');neighborNotice.value=waiting?'当前没有符合选择关系、坐标基准和可用性要求的邻井':'后台防碰任务正在处理，页面仅展示已提交的正式结果'}
+        return
       }
-      if(measuredStations.length<2){error.value='当前实钻版本至少需要两个有效测点；尚未进行防碰评价';lastScanKey=key;return}
-      const result=await scanAntiCollisionNetwork({field_id:p,reference_well_id:reference.well_id,reference_survey_version_id:reference.survey_version_id,reference:{stations:requestStations},neighbors:selected.map(x=>({well_id:x.well_id,survey_version_id:x.survey_version_id})),step:Number(ctx.configForm.algorithmDefaults.scanStep||1),mode:'BOTH',incremental_from_md:calculatedIncrementalFrom??null,incremental_to_md:calculatedIncrementalTo??null},{silentError:true,timeout:5000})
-      if(!valid())return
-      network.value=result;futureRisk.value=predictedNetworkRisk(result,reference.stations?.at(-1)?.md);lastScanKey=key
-      if(result.failed_pairs?.length)error.value=result.failed_pairs.find(p=>p.scope==='REFERENCE')?.reason||`${result.failed_pairs.length} 个井对评价失败，请检查防碰详情`
     }catch(e){if(valid()){error.value=liveRequestMessage(e,'实时监测刷新失败');network.value=null;futureRisk.value=null}}
     finally{if(valid()){loading.value=false;refreshLatencyMs.value=Math.round(performance.now()-startedAt)}}
   })()

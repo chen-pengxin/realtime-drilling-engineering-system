@@ -34,7 +34,7 @@ function mergeDefaults(raw) {
   try { if (typeof raw === 'string') parsed = JSON.parse(raw) } catch (_) { parsed = null }
   if (!parsed) return base
   const model=parsed.errorModel?.settings ? parsed.errorModel : base.errorModel
-  return {...base,...parsed, geomagneticReference:{source:'local',model:parsed.geomagneticReference?.model||'auto',cacheTtlSeconds:Number(parsed.geomagneticReference?.cacheTtlSeconds??86400)}, visualization:normalizeTrajectoryStyles(parsed.visualization || base.visualization), reference:{...base.reference,...parsed.reference}, thresholds:{...base.thresholds,...parsed.thresholds},errorModel:{...base.errorModel,...model},planning:{...base.planning,...parsed.planning,nativeOptions:{...base.planning.nativeOptions,...parsed.planning?.nativeOptions}},prediction:{...base.prediction,...parsed.prediction}}
+  return {...base,...parsed, automation:{...base.automation,...parsed.automation}, geomagneticReference:{source:'local',model:parsed.geomagneticReference?.model||'auto',cacheTtlSeconds:Number(parsed.geomagneticReference?.cacheTtlSeconds??86400)}, visualization:normalizeTrajectoryStyles(parsed.visualization || base.visualization), reference:{...base.reference,...parsed.reference}, thresholds:{...base.thresholds,...parsed.thresholds},errorModel:{...base.errorModel,...model},planning:{...base.planning,...parsed.planning,nativeOptions:{...base.planning.nativeOptions,...parsed.planning?.nativeOptions}},prediction:{...base.prediction,...parsed.prediction}}
 
 }
 

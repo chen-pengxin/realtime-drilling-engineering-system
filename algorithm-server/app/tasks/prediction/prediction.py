@@ -78,7 +78,8 @@ class PredictionManager:
         self._tasks: dict[str, PredictionTask] = {}
         self._lock = RLock()
         configured = state_file or os.getenv("PREDICTION_STATE_FILE")
-        self._state_file = Path(configured).expanduser() if configured else None
+        from app.service_roles import role
+        self._state_file = Path(configured).expanduser() if configured and role() in {'all','prediction'} else None
         self._load()
 
     def _load(self) -> None:

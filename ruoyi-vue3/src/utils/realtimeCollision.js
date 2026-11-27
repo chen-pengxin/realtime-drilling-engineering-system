@@ -147,7 +147,7 @@ export function playCollisionAlarm() {
   try {
     if (navigator.vibrate) navigator.vibrate([220, 100, 220, 100, 220])
     const context = alarmAudioContext
-    if (!context || context.state !== 'running') return
+    if (!context || context.state !== 'running') return false
     const start = context.currentTime
     ;[0, 0.24, 0.48].forEach(offset => {
       const oscillator = context.createOscillator()
@@ -161,7 +161,9 @@ export function playCollisionAlarm() {
       oscillator.start(start + offset)
       oscillator.stop(start + offset + 0.17)
     })
+    return true
   } catch (_) {
+    return false
     // Browser autoplay policies may block Web Audio; the modal alert remains
     // the authoritative warning and the next user gesture can enable sound.
   }
