@@ -7,6 +7,10 @@ import csv
 import hashlib
 import math
 import json
+import os
+import subprocess
+import time
+from collections import deque
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, UploadFile, File, WebSocket, WebSocketDisconnect, Form, Query, Request
@@ -28,6 +32,60 @@ from .schemas import (CollisionInput, CollisionNetworkInput, IncrementalSurveyIn
 
 app = FastAPI(title="Drilling Trajectory Algorithm Service", version="0.1.0")
 realtime_ingest = RealtimeIngestService()
+_service_started_monotonic = time.monotonic()
+_memory_samples = deque(maxlen=2_000)
+_memory_sampler_task = None
+
+
+def _process_rss() -> tuple[int | None, str]:
+    try:
+        with open("/proc/self/status", encoding="ascii") as status:
+            for line in status:
+                if line.startswith("VmRSS:"):
+                    return int(line.split()[1]) * 1024, "PROCESS_RSS_PROC"
+    except (OSError, ValueError):
+        pass
+    try:
+        rss_kb = subprocess.run(
+            ["ps", "-o", "rss=", "-p", str(os.getpid())],
+            capture_output=True,
+            text=True,
+            timeout=1,
+            check=True,
+        ).stdout.strip()
+        if rss_kb:
+            return int(rss_kb.split()[0]) * 1024, "PROCESS_RSS_PS"
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    try:
+        import resource
+        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return int(rss * (1024 if os.name != "darwin" else 1)), "PROCESS_RSS_HIGH_WATER_FALLBACK"
+    except (ImportError, OSError, ValueError):
+        return None, "UNAVAILABLE"
+
+
+def _sample_memory(now: float | None = None) -> tuple[int | None, str, float | None]:
+    sampled_at = time.monotonic() if now is None else now
+    rss, source = _process_rss()
+    if rss is not None and (not _memory_samples or sampled_at - _memory_samples[-1][0] >= 60):
+        _memory_samples.append((sampled_at, rss))
+    cutoff = sampled_at - 24 * 60 * 60
+    while len(_memory_samples) > 1 and _memory_samples[1][0] <= cutoff:
+        _memory_samples.popleft()
+    baseline = next((sample for sample in reversed(_memory_samples) if sample[0] <= cutoff), None)
+    growth = None
+    if baseline and rss is not None and baseline[1] > 0:
+        age = sampled_at - baseline[0]
+        if age > 0:
+            growth = ((rss - baseline[1]) / baseline[1]) * (24 * 60 * 60 / age)
+    return rss, source, growth
+
+
+async def _memory_sampler() -> None:
+    while True:
+        _sample_memory()
+        await asyncio.sleep(60)
 
 
 @app.on_event("startup")
@@ -36,10 +94,16 @@ def warm_replanning_workers():
     # startup, so the 30-second online wait measures the numerical task.
     from .tasks.replanning.execution import warm_planning_workers
     warm_planning_workers()
+    global _memory_sampler_task
+    _memory_sampler_task = asyncio.create_task(_memory_sampler())
 
 
 @app.on_event("shutdown")
 def close_replanning_workers():
+    global _memory_sampler_task
+    if _memory_sampler_task is not None:
+        _memory_sampler_task.cancel()
+        _memory_sampler_task = None
     from .adapters.connector_stream import close_all
     close_all()
     from .tasks.replanning.execution import close_planning_workers
@@ -55,7 +119,24 @@ def _stations(value: SurveyInput):
 
 @app.get("/health")
 def health():
-    return {"status": "UP", "service": "algorithm-server"}
+    uptime_seconds = max(0.0, time.monotonic() - _service_started_monotonic)
+    rss_bytes, metric_source, growth = _sample_memory()
+    sample_count = len(_memory_samples)
+    baseline_available = growth is not None
+    return {
+        "status": "UP",
+        "service": "algorithm-server",
+        "uptime_seconds": round(uptime_seconds, 3),
+        "continuous_72h_observed": uptime_seconds >= 72 * 60 * 60,
+        "process_rss_bytes": rss_bytes,
+        "memory_metric_source": metric_source,
+        "memory_growth_24h_ratio": growth,
+        "memory_growth_24h_pct": None if growth is None else growth * 100.0,
+        "memory_growth_limit_pct_per_24h": 5.0,
+        "memory_observation_sufficient_for_24h": baseline_available,
+        "memory_within_limit_at_observed_baseline": None if growth is None else growth <= 0.05,
+        "memory_sample_count_24h": sample_count,
+    }
 
 
 def authorize_connector_worker(request: Request):
@@ -74,7 +155,12 @@ def connector_read(payload: dict, request: Request):
     from .adapters.connector_pull import read_connector
     authorize_connector_worker(request)
     try:
-        return read_connector(payload)
+        result = read_connector(payload)
+        if payload.get('includeArrivalMetadata'):
+            arrived_at = __import__('time').time_ns() // 1_000_000
+            for row in result.get('records', []):
+                row.setdefault('_connector_received_at_epoch_ms', arrived_at)
+        return result
     except Exception as exc:
         # Driver/network exceptions can contain credentials; never send their text to clients.
         raise HTTPException(422, f"connector read failed ({type(exc).__name__})") from exc

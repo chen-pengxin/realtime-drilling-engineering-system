@@ -14,7 +14,7 @@ import { bindTrajectoryTargets } from '@/utils/trajectoryTargets'
 
 // One live snapshot is shared by the dashboard, ingest page and layout monitor.
 // Results from an earlier field/request may never overwrite the current one.
-const bores=ref([]),boreId=ref(null),detail=ref(null),designDetail=ref(null),designTargets=ref([]),neighborDetails=ref([]),network=ref(null),prediction=ref(null),futureRisk=ref(null),loading=ref(false),error=ref(''),refreshedAt=ref(null)
+const bores=ref([]),boreId=ref(null),detail=ref(null),designDetail=ref(null),designTargets=ref([]),neighborDetails=ref([]),network=ref(null),prediction=ref(null),futureRisk=ref(null),loading=ref(false),error=ref(''),refreshedAt=ref(null),refreshLatencyMs=ref(null)
 const configuration=ref(null)
 const neighborNotice=ref('')
 let sequence=0,pending,lastScanKey='',selectedField=null
@@ -30,7 +30,7 @@ const trajectories=computed(()=>[
   ...neighborDetails.value.map(v=>({...trajectoryIdentity(v),id:`neighbor-${v.survey_version_id}`,kind:'NEIGHBOR',trajectory_kind:v.trajectory_kind||'ACTUAL',label:`${v.well_code||v.well_id} / ${v.wellbore_name||v.wellbore_id}`,versionLabel:`v${v.version_no}`,points:v.plot_stations||v.stations,color:trajectoryColors.NEIGHBOR}))
 ])
 
-export function clearLiveDrilling(){sequence++;pending=null;lastScanKey='';loading.value=false;bores.value=[];boreId.value=null;useDrillingContext().liveWellboreId.value=null;detail.value=null;designDetail.value=null;designTargets.value=[];neighborDetails.value=[];network.value=null;prediction.value=null;futureRisk.value=null;configuration.value=null;error.value='';neighborNotice.value='';refreshedAt.value=null}
+export function clearLiveDrilling(){sequence++;pending=null;lastScanKey='';loading.value=false;bores.value=[];boreId.value=null;useDrillingContext().liveWellboreId.value=null;detail.value=null;designDetail.value=null;designTargets.value=[];neighborDetails.value=[];network.value=null;prediction.value=null;futureRisk.value=null;configuration.value=null;error.value='';neighborNotice.value='';refreshedAt.value=null;refreshLatencyMs.value=null}
 
 export async function selectLiveBore(id){
   const p=useDrillingContext().fieldId.value
@@ -44,7 +44,7 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
   if(!p)return Promise.resolve()
   if(selectedField!==p){clearLiveDrilling();selectedField=p}
   if(pending)return pending
-  const n=++sequence,valid=()=>n===sequence&&p===ctx.fieldId.value
+  const n=++sequence,valid=()=>n===sequence&&p===ctx.fieldId.value,startedAt=performance.now()
   loading.value=true
   const operation=(async()=>{
     try{
@@ -68,8 +68,17 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
       const confirmationRequest=settled(registry(p,'/engine-confirmation','get',undefined,undefined,silent))
       const designVersionsRequest=settled(boreVersions(p,chosen.wellbore_id,'DESIGN',silent))
       const designTargetsRequest=settled(listTargets(p,chosen.wellbore_id))
+      const previousDetail=detail.value
       const reference=await trajectoryVersion(p,chosen.actual_version_id,undefined,silent)
       if(!valid())return
+      const changedVersion=Number(previousDetail?.survey_version_id)!==Number(reference.survey_version_id)
+      const revisionSummary=reference.revision_summary||{}
+      // Realtime connectors publish the affected MD window with the new
+      // immutable version. Use it automatically when the caller did not
+      // provide an explicit range, so a connector update never falls back to
+      // a cold full-network scan.
+      const calculatedIncrementalFrom=incrementalFrom??(changedVersion&&Number.isFinite(Number(revisionSummary.from_md))?Number(revisionSummary.from_md):undefined)
+      const calculatedIncrementalTo=incrementalTo??(changedVersion&&Number.isFinite(Number(revisionSummary.to_md))?Number(revisionSummary.to_md):undefined)
       // Measured data remains visible even if neighbor discovery, coordinate
       // conversion or the evaluation configuration cannot be loaded.
       if(Number(detail.value?.survey_version_id)!==Number(reference.survey_version_id)){
@@ -127,16 +136,16 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
         lastScanKey=key;return
       }
       if(measuredStations.length<2){error.value='当前实钻版本至少需要两个有效测点；尚未进行防碰评价';lastScanKey=key;return}
-      const result=await scanAntiCollisionNetwork({field_id:p,reference_well_id:reference.well_id,reference_survey_version_id:reference.survey_version_id,reference:{stations:requestStations},neighbors:selected.map(x=>({well_id:x.well_id,survey_version_id:x.survey_version_id})),step:Number(ctx.configForm.algorithmDefaults.scanStep||1),mode:'BOTH',incremental_from_md:incrementalFrom??null,incremental_to_md:incrementalTo??null},{silentError:true})
+      const result=await scanAntiCollisionNetwork({field_id:p,reference_well_id:reference.well_id,reference_survey_version_id:reference.survey_version_id,reference:{stations:requestStations},neighbors:selected.map(x=>({well_id:x.well_id,survey_version_id:x.survey_version_id})),step:Number(ctx.configForm.algorithmDefaults.scanStep||1),mode:'BOTH',incremental_from_md:calculatedIncrementalFrom??null,incremental_to_md:calculatedIncrementalTo??null},{silentError:true,timeout:5000})
       if(!valid())return
       network.value=result;futureRisk.value=predictedNetworkRisk(result,reference.stations?.at(-1)?.md);lastScanKey=key
       if(result.failed_pairs?.length)error.value=result.failed_pairs.find(p=>p.scope==='REFERENCE')?.reason||`${result.failed_pairs.length} 个井对评价失败，请检查防碰详情`
     }catch(e){if(valid()){error.value=liveRequestMessage(e,'实时监测刷新失败');network.value=null;futureRisk.value=null}}
-    finally{if(valid())loading.value=false}
+    finally{if(valid()){loading.value=false;refreshLatencyMs.value=Math.round(performance.now()-startedAt)}}
   })()
   pending=operation
   operation.finally(()=>{if(pending===operation)pending=null})
   return operation
 }
 
-export function useLiveDrilling(){return {bores,boreId,bore,detail,designDetail,designTargets,neighborDetails,latest,network,prediction,futureRisk,configuration,trajectories,loading,error,neighborNotice,refreshedAt,refresh:refreshLiveDrilling,selectBore:selectLiveBore}}
+export function useLiveDrilling(){return {bores,boreId,bore,detail,designDetail,designTargets,neighborDetails,latest,network,prediction,futureRisk,configuration,trajectories,loading,error,neighborNotice,refreshedAt,refreshLatencyMs,refresh:refreshLiveDrilling,selectBore:selectLiveBore}}

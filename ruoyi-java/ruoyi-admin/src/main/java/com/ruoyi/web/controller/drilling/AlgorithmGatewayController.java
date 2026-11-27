@@ -247,6 +247,8 @@ public class AlgorithmGatewayController
     @FunctionalInterface
     private interface RealtimeSender { ResponseEntity<byte[]> send(byte[] body) throws IOException, InterruptedException; }
 
+    private record RealtimeInputCounts(int invalid, int duplicates) {}
+
     /** Internal connector worker entry; callers enforce connector/fieldId authorization first. */
     public Map<String,Object> ingestConnectorBatch(Map<String,Object> payload, String actor) throws IOException, InterruptedException {
         ResponseEntity<byte[]> response=ingestRealtimePayload(payload, outbound -> {
@@ -282,7 +284,7 @@ public class AlgorithmGatewayController
         if(boreId!=null)source += ":wellbore:"+boreId;
         if (source.length() > 255) throw new IllegalArgumentException("source must be at most 255 characters");
         final String streamSource=source;
-        int repeatedCount = persistRealtimeInputs(payload, fieldId, wellId, source);
+        RealtimeInputCounts inputCounts = persistRealtimeInputs(payload, fieldId, wellId, source);
 
         List<Map<String, Object>> pendingEvents = jdbc.queryForList("""
                 SELECT raw_event_json FROM drilling_realtime_ingest_event
@@ -319,7 +321,8 @@ public class AlgorithmGatewayController
         Long committedVersion = eventsToCommit.isEmpty() ? null : transactions.execute(status ->
                 persistRealtimeSurvey(fieldId, wellId, boreId, streamSource, eventsToCommit, actor));
         result.put("timings",Map.of("gateway_validation_and_inbox_ms",(normalizerStarted-ingestionStarted)/1_000_000.0,"normalization_roundtrip_ms",(normalizerFinished-normalizerStarted)/1_000_000.0,"deduplication_ms",(persistenceStarted-normalizerFinished)/1_000_000.0,"version_transaction_commit_ms",(System.nanoTime()-persistenceStarted)/1_000_000.0,"gateway_total_ms",(System.nanoTime()-ingestionStarted)/1_000_000.0));
-        result.put("duplicate_events", number(result.get("duplicates"), 0.0) + repeatedCount);
+        result.put("duplicate_events", number(result.get("duplicates"), 0.0) + inputCounts.duplicates());
+        result.put("gateway_invalid_count", inputCounts.invalid());
         result.put("persisted_survey_version_id", committedVersion);
         result.put("persistence_status", accepted.isEmpty() ? "BUFFERED" :
                 committedVersion == null ? "NO_NEW_STATIONS" : "COMMITTED");
@@ -380,6 +383,21 @@ public class AlgorithmGatewayController
                         || effectivePayload.get("incremental_to_md") != null))
                     mergeIncrementalNetworkResult(effectivePayload, result);
                 Map<String, Object> timingForResponse = null;
+                if ("/anti-collision/network-scan".equals(path))
+                {
+                    // The Python result reports algorithm time. Add the
+                    // gateway and persistence portions so the live monitor
+                    // can verify the end-to-end five-second SLA.
+                    timingForResponse = result.get("timing") instanceof Map<?,?> existing
+                            ? new LinkedHashMap<>(stringMap(existing)) : new LinkedHashMap<>();
+                    timingForResponse.put("algorithm_seconds", (algorithmReturned-algorithmStarted)/1_000_000_000.0);
+                    timingForResponse.put("gateway_validation_seconds", (gatewayValidationFinished-gatewayValidationStarted)/1_000_000_000.0);
+                    timingForResponse.put("gateway_configuration_seconds", (gatewayConfigurationFinished-gatewayConfigurationStarted)/1_000_000_000.0);
+                    timingForResponse.put("gateway_configuration_breakdown", gatewayConfigurationTiming);
+                    timingForResponse.put("gateway_authorization_seconds", (gatewayAuthorizationFinished-gatewayAuthorizationStarted)/1_000_000_000.0);
+                    timingForResponse.put("gateway_snapshot_seconds", (gatewaySnapshotFinished-gatewaySnapshotStarted)/1_000_000_000.0);
+                    result.put("timing", timingForResponse);
+                }
                 // Network/CPU waits must not hold a database transaction or
                 // connection. Only the short result commit is transactional.
                 try {
@@ -1195,17 +1213,24 @@ public class AlgorithmGatewayController
     }
 
     /** Save raw events before calling FastAPI; PENDING rows are replayed on the next request. */
-    private int persistRealtimeInputs(Map<String, Object> payload, Long fieldId, Long wellId, String source)
+    private RealtimeInputCounts persistRealtimeInputs(Map<String, Object> payload, Long fieldId, Long wellId, String source)
     {
         Object rawEvents = payload.get("events");
         if (rawEvents != null && !(rawEvents instanceof List<?>))
             throw new IllegalArgumentException("events must be an array");
+        int invalidCount = 0;
         int duplicates = 0;
-        if (!(rawEvents instanceof List<?> events)) return duplicates;
+        if (!(rawEvents instanceof List<?> events)) return new RealtimeInputCounts(0, 0);
         for (Object raw : events)
         {
             if (!(raw instanceof Map<?, ?> sourceEvent))
-                throw new IllegalArgumentException("each realtime event must be an object");
+            {
+                invalidCount++;
+                businessEvents.quality(fieldId, wellId, null, "INVALID",
+                        "INVALID:" + source + ":NON_OBJECT:" + invalidCount,
+                        Map.of("value", raw == null ? "null" : String.valueOf(raw)), "实时事件必须是对象");
+                continue;
+            }
             Map<String, Object> event = new LinkedHashMap<>();
             sourceEvent.forEach((key, value) -> event.put(String.valueOf(key), value));
             // The enclosing authenticated connector defines stream identity.
@@ -1213,11 +1238,11 @@ public class AlgorithmGatewayController
             // leave durable inbox rows permanently in PENDING state.
             if(event.containsKey("source"))event.put("device_source",event.get("source"));
             event.put("source",source);
-            Object eventWellId = first(event, "well_id", "well", "wellName");
-            if (eventWellId != null && !wellId.equals(requiredLongFromValue(eventWellId)))
-                throw new IllegalArgumentException("event well_id must match the numeric well_id in the request");
-            event.put("well_id", String.valueOf(wellId));
             try {
+                Object eventWellId = first(event, "well_id", "well", "wellName");
+                if (eventWellId != null && !wellId.equals(requiredLongFromValue(eventWellId)))
+                    throw new IllegalArgumentException("event well_id must match the numeric well_id in the request");
+                event.put("well_id", String.valueOf(wellId));
                 double md = eventNumber(event, "md", "measured_depth", "measuredDepth");
                 double inclination = eventNumber(event, "inclination", "inc");
                 eventNumber(event, "azimuth", "azi");
@@ -1225,6 +1250,7 @@ public class AlgorithmGatewayController
                     throw new IllegalArgumentException("realtime MD or inclination is outside its valid range");
             } catch (IllegalArgumentException ex) {
                 businessEvents.quality(fieldId, wellId, null, "INVALID", "INVALID:" + source + ":" + JSON.toJSONString(event), event, ex.getMessage());
+                invalidCount++;
                 continue;
             }
             String key = realtimeEventKey(source, wellId, event);
@@ -1238,7 +1264,7 @@ public class AlgorithmGatewayController
                 businessEvents.quality(fieldId, wellId, null, "DUPLICATE", "DUPLICATE:"+source+":"+key, event, "重复事件已忽略，原记录保留");
             }
         }
-        return duplicates;
+        return new RealtimeInputCounts(invalidCount, duplicates);
     }
 
     private void markRealtimeRejectedEvents(Map<String, Object> result, Long fieldId, Long wellId,

@@ -28,6 +28,13 @@ def test_file_paging_and_invalid_record_preservation():
     assert read_connector(dict(payload, cursor=second['cursor']))['records'] == []
 
 
+def test_arrival_metadata_is_private_and_opt_in_for_the_worker():
+    payload = {'type': 'CSV', 'contentBase64': base64.b64encode(b'md,inc,azi\n100,5,90\n').decode()}
+    assert '_connector_received_at_epoch_ms' not in read_connector(payload)['records'][0]
+    worker = connector_read({**payload, 'includeArrivalMetadata': True}, request())
+    assert isinstance(worker['records'][0]['_connector_received_at_epoch_ms'], int)
+
+
 def test_batch_files_keep_independent_cursors():
     files=[{'fileId':1,'suffix':'csv','contentBase64':base64.b64encode(b'md,inc,azi\n100,5,90\n120,6,90').decode()},
            {'fileId':2,'suffix':'csv','contentBase64':base64.b64encode(b'md,inc,azi\n140,7,90\n160,8,90').decode()}]
@@ -74,6 +81,26 @@ def test_witsml_namespace_reader(monkeypatch, version):
     assert data['records'][0]['azimuth'] == 90.0
     assert data['records'][0]['north_reference'] == 'GRID_NORTH'
     assert all(key in data['records'][0] for key in ('tvd','north','east'))
+
+
+def test_witsml_backfill_uses_independent_snapshot_cursor(monkeypatch):
+    import app.adapters.connector_pull as module
+    from app.adapters.standard_exchange import export_data
+    from app.shared.trajectory.min_curvature import compute_minimum_curvature
+    content = export_data(compute_minimum_curvature([(100,5,90),(200,6,91)]), 'witsml141')[0]
+    monkeypatch.setattr(module, 'urlopen', lambda *a, **k: io.BytesIO(content))
+    payload = {'type':'WITSML_1_4_1','endpoint':'https://source.invalid/trajectory',
+               'config':{'batchSize':1},'cursor':{'offset':2,'backfill':{'mode':'OBJECT_SNAPSHOT'},'backfill_offset':0}}
+    first = read_connector(payload)
+    assert first['records'][0]['md'] == 100.0
+    assert first['cursor']['offset'] == 2
+    assert first['cursor']['backfill_offset'] == 1
+    second = read_connector(dict(payload, cursor=first['cursor']))
+    assert second['records'][0]['md'] == 200.0
+    assert second['cursor']['offset'] == 2
+    assert second['cursor']['backfill_done'] is True
+    normal = read_connector(dict(payload, cursor={'offset':second['cursor']['offset']}))
+    assert normal['records'] == []
 
 
 def test_witsml_rejects_external_entities(monkeypatch):
@@ -148,3 +175,21 @@ def test_csv_unit_settings_convert_valid_points_without_dropping_bad_rows():
     assert result['records'][0]['md']==pytest.approx(30.48)
     assert result['records'][0]['inclination']==pytest.approx(5.7295779513)
     assert result['records'][1]['md']=='bad'
+
+
+def test_malformed_json_line_does_not_discard_following_valid_records():
+    raw = base64.b64encode(b'{"md":bad}\n{"md":120,"inc":6,"azi":90}\n').decode()
+    rows = read_connector({'type': 'CSV', 'suffix': 'txt', 'contentBase64': raw})['records']
+    assert '_parse_error' in rows[0]
+    assert rows[1]['md'] == 120
+
+
+def test_invalid_wits_frame_isolated_between_valid_frames():
+    from app.adapters.wits_ascii import decode, encode
+    valid = encode([{'md': 100, 'inclination': 5, 'azimuth': 90}], {})
+    invalid = b'&&\r\n0708bad\r\n0713 5\r\n0715 90\r\n!!\r\n'
+    rows, partial = decode(valid + invalid + valid.replace(b'100', b'110', 1), {})
+    assert not partial
+    assert rows[0]['md'] == 100
+    assert '_parse_error' in rows[1]
+    assert rows[2]['md'] == 110

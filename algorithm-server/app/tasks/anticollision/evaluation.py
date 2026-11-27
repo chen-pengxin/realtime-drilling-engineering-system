@@ -7,7 +7,9 @@ invalidates downstream covariance blocks even where geometry happens to coincide
 from dataclasses import dataclass,field,asdict,replace
 from pathlib import Path
 import hashlib,json,math,os,sqlite3,time
+import threading
 from copy import deepcopy
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from wellpath.api import calculate_uncertainty,evaluate_collision
 from wellpath.anticollision.error_models.registry import load_model_settings,MODEL_NAMES
@@ -81,6 +83,25 @@ def risk_level(distance,sf,thresholds):
 
 def _digest(value):return hashlib.sha256(json.dumps(clean_json(value),sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
 
+def _binary_digest(value):
+    """Hash numeric cache inputs without expanding large NumPy arrays to JSON."""
+    if isinstance(value,np.ndarray):
+        array=np.ascontiguousarray(value)
+        digest=hashlib.sha256()
+        digest.update(array.dtype.str.encode());digest.update(repr(array.shape).encode());digest.update(array.tobytes())
+        return digest.hexdigest()
+    if isinstance(value,dict):
+        digest=hashlib.sha256()
+        for key in sorted(value,key=str):
+            digest.update(str(key).encode());digest.update(_binary_digest(value[key]).encode())
+        return digest.hexdigest()
+    if isinstance(value,(list,tuple)):
+        digest=hashlib.sha256();digest.update(str(len(value)).encode())
+        for item in value:digest.update(_binary_digest(item).encode())
+        return digest.hexdigest()
+    if isinstance(value,np.generic):return _binary_digest(value.item())
+    return _digest(value)
+
 def _prepare(stations,step,model):
     if len(stations)<2:raise ValueError('防碰至少需要两个真实测点')
     raw=np.asarray([[s.md,s.inclination,s.azimuth,s.north,s.east,s.tvd] for s in stations],dtype=float)
@@ -107,10 +128,23 @@ def _prepare(stations,step,model):
 
 def _slice(u,ids):return {'model':u['model'],'covariance_nev_m2':None if u['covariance_nev_m2'] is None else u['covariance_nev_m2'][ids],'radius_m':u['radius_m'][ids],'uncertainty_origin_md':u.get('uncertainty_origin_md')}
 
+_cache_setup_lock=threading.Lock()
+_cache_initialized=set()
+
 def _cache():
     path=Path(os.getenv('DRILLING_SCAN_CACHE','data/native_scan_cache.sqlite3'));path.parent.mkdir(parents=True,exist_ok=True)
     db=sqlite3.connect(path,timeout=30)
-    db.execute('PRAGMA journal_mode=WAL');db.execute('CREATE TABLE IF NOT EXISTS scan_block(cache_key TEXT PRIMARY KEY,payload TEXT NOT NULL,created REAL NOT NULL)')
+    db.execute('PRAGMA busy_timeout=30000')
+    cache_key=str(path.resolve())
+    with _cache_setup_lock:
+        # CREATE TABLE is intentionally checked on every connection. A test,
+        # operator cleanup, or container restart can recreate the SQLite file
+        # while this Python process is still alive; a path-only initialization
+        # flag must not make a fresh file look initialized.
+        db.execute('CREATE TABLE IF NOT EXISTS scan_block(cache_key TEXT PRIMARY KEY,payload TEXT NOT NULL,created REAL NOT NULL)')
+        if cache_key not in _cache_initialized:
+            db.execute('PRAGMA journal_mode=WAL')
+            _cache_initialized.add(cache_key)
     return db
 
 def _normal_projection(delta, direction):
@@ -141,11 +175,51 @@ def _pair_error_boundary(reference,neighbor,reference_uncertainty,neighbor_uncer
     if model.sf_method=='directional_sum':return float(model.k*(math.sqrt(va)+math.sqrt(vb)))
     return float(model.k*math.sqrt(max(va+vb,0.0)+model.sigma_pa_m**2))
 
-def _block(md,p,inc,azi,u,neighbor,model,thresholds,db):
+def _block_key(md,p,inc,azi,u,neighbor_digest,model,thresholds):
+    digest=hashlib.sha256();digest.update(b'wellpath-engine-1.0.0\0derived-metrics-3\0')
+    for name,value in (('md',md),('p',p),('inc',inc),('azi',azi),('u',u),('neighbor',neighbor_digest),('model',asdict(model)),('thresholds',asdict(thresholds))):
+        digest.update(name.encode());digest.update(_binary_digest(value).encode())
+    return digest.hexdigest()
+
+def _merge_blocks(prefix,suffix):
+    profile=prefix['profile']+suffix['profile']
+    if prefix['profile'] and suffix['profile'] and prefix['profile'][-1]['md']==suffix['profile'][0]['md']:
+        profile=prefix['profile']+suffix['profile'][1:]
+    center=min((prefix,suffix),key=lambda item:item['min_distance'])
+    sf_candidates=[item for item in (prefix,suffix) if item.get('sf') is not None]
+    sf=min(sf_candidates,key=lambda item:item['sf']) if sf_candidates else center
+    merged={**center}
+    for key in ('sf','sf_reference_md','sf_neighbor_md','sf_reference_point','sf_neighbor_point','error_envelope_radius'):
+        if key in sf:merged[key]=sf[key]
+    merged['profile']=profile
+    merged['native_diagnostics']={'center_distance':center.get('native_diagnostics',{}).get('center_distance'),
+                                  'screening':sf.get('native_diagnostics',{}).get('screening')}
+    return clean_json(merged)
+
+def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allow_split=True):
     nmd,np_,nu=neighbor
-    key=_digest({'engine':'wellpath-engine-1.0.0','derived_metrics_version':2,'md':md,'p':p,'inc':inc,'azi':azi,'u':u,'neighbor':_digest([nmd,np_,nu]),'model':asdict(model),'thresholds':asdict(thresholds)})
+    # The neighbor trajectory is immutable for one scan. Hash it once in
+    # scan_pair instead of serializing a large covariance array for every MD
+    # block, which is material for long real-time surveys.
+    neighbor_digest=neighbor_digest or _digest([nmd,np_,nu])
+    key=_block_key(md,p,inc,azi,u,neighbor_digest,model,thresholds)
     cached=db.execute('SELECT payload FROM scan_block WHERE cache_key=?',(key,)).fetchone()
     if cached:return json.loads(cached[0]),True
+    # When a survey only appends one station, the previous block is already
+    # cached with the same prefix. Evaluate the new segment against the full
+    # neighbor once, then merge its profile and minima into the cached block.
+    # This preserves exact results while avoiding a full 100 m block rescan.
+    if allow_split and len(md)>2:
+        prefix_md,prefix_p,prefix_inc,prefix_azi=md[:-1],p[:-1],inc[:-1],azi[:-1]
+        prefix_u=_slice(u,np.arange(len(md)-1))
+        prefix_key=_block_key(prefix_md,prefix_p,prefix_inc,prefix_azi,prefix_u,neighbor_digest,model,thresholds)
+        previous=db.execute('SELECT payload FROM scan_block WHERE cache_key=?',(prefix_key,)).fetchone()
+        if previous:
+            prefix=json.loads(previous[0])
+            suffix=_block(md[-2:],p[-2:],inc[-2:],azi[-2:],_slice(u,np.array([-2,-1])),neighbor,model,thresholds,db,neighbor_digest,False)[0]
+            merged=_merge_blocks(prefix,suffix)
+            db.execute('INSERT OR REPLACE INTO scan_block VALUES(?,?,?)',(key,json.dumps(merged,allow_nan=False),time.time()))
+            return merged,False
     result=evaluate_collision(p,np_,u,nu,k_sigma=model.k,sf_method=model.sf_method,screening=True,sf_levels=(thresholds.red_sf,thresholds.orange_sf,thresholds.yellow_sf),centerline_red_distance_m=thresholds.red_distance,radii_margin_m=model.radii_margin_m,sigma_pa_m=model.sigma_pa_m)
     sf=result['separation'];center=result['center_distance'];rows=[]
     for i,(sf_i,j) in enumerate(zip(sf['minimum_by_a'],sf['offset_indices_by_a'])):
@@ -175,11 +249,60 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
     # Fixed MD bands keep completed blocks stable as the well grows. Each
     # segment is included in a band, including its endpoint across the boundary.
     starts=np.floor(amd[:-1]/100).astype(int)
-    with _cache() as db:
-        for band in np.unique(starts):
-            ids=np.flatnonzero(starts==band);idx=np.arange(ids[0],ids[-1]+2)
-            r,hit=_block(amd[idx],ap[idx],ai[idx],aa[idx],_slice(au,idx),(bmd,bp,bu),model,th,db);blocks.append(r)
-            (reused if hit else computed).append([float(amd[idx[0]]),float(amd[idx[-1]])])
+    bands=[int(band) for band in np.unique(starts)]
+    neighbor_digest=_binary_digest([bmd,bp,bu])
+    parallel_blocks=bool(kwargs.pop('_parallel_blocks',True))
+
+    def evaluate_band(band,connection=None):
+        # Each worker owns its SQLite connection. WAL mode lets independent
+        # MD blocks calculate concurrently while preserving the same cache
+        # keys and transaction boundaries as the serial implementation.
+        ids=np.flatnonzero(starts==band);idx=np.arange(ids[0],ids[-1]+2)
+        if connection is None:
+            db=_cache()
+            try:
+                block,hit=_block(amd[idx],ap[idx],ai[idx],aa[idx],_slice(au,idx),
+                                 (bmd,bp,bu),model,th,db,neighbor_digest)
+                db.commit()
+            except Exception:
+                db.rollback()
+                raise
+            finally:
+                db.close()
+        else:
+            db=connection
+            try:
+                block,hit=_block(amd[idx],ap[idx],ai[idx],aa[idx],_slice(au,idx),
+                                 (bmd,bp,bu),model,th,db,neighbor_digest)
+                # Network scans evaluate independent neighbors concurrently.
+                # Commit each block so one thread never holds SQLite's single
+                # writer lock for the duration of its entire trajectory.
+                db.commit()
+            except Exception:
+                db.rollback()
+                raise
+        return band,block,hit,float(amd[idx[0]]),float(amd[idx[-1]])
+
+    # A single-neighbor refresh is latency-sensitive. Independent fixed-MD
+    # blocks are safe to evaluate concurrently; keep the serial path for
+    # short trajectories where thread startup would cost more than it saves.
+    if parallel_blocks and len(bands)>=8:
+        with ThreadPoolExecutor(max_workers=min(8,len(bands)),
+                                thread_name_prefix='anticollision-md') as pool:
+            results=list(pool.map(evaluate_band,bands))
+    else:
+        db=_cache()
+        try:
+            results=[evaluate_band(band,db) for band in bands]
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
+    for _,block,hit,start_md,end_md in sorted(results,key=lambda item:item[0]):
+        blocks.append(block)
+        (reused if hit else computed).append([start_md,end_md])
     ds=min(blocks,key=lambda r:r['min_distance']);ss=min(blocks,key=lambda r:math.inf if r['sf'] is None else r['sf'])
     profile=list({r['md']:r for block in blocks for r in block['profile']}.values());profile.sort(key=lambda r:r['md'])
     risks=[]
@@ -219,8 +342,8 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
     except ValueError as e:
         reference_error=str(e)
         failed.append({'scope':'REFERENCE','reason':reference_error})
-    ordered=[]
-    for (well_id,version_id,stations),profile in zip(neighbors if reference_error is None else [],profiles):
+    def prepare_neighbor(item):
+        (well_id,version_id,stations),profile=item
         try:
             survey_model=model.for_survey(profile)
             nlo,nhi,nr,nprepared=bound(stations,survey_model)
@@ -231,26 +354,70 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
             boundary=model.k*(rr+nr+model.radii_margin_m+model.sigma_pa_m)+model.radii_margin_m
             risk_limit=boundary*max(th.yellow_sf,1.0)+th.red_distance
             sf_lower=lower/boundary if boundary>0 else math.inf
-            ordered.append((lower,well_id,version_id,stations,risk_limit,sf_lower,profile,nprepared,survey_model))
-        except ValueError as e: failed.append({'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id,'reason':str(e)})
+            return ('OK',(lower,well_id,version_id,stations,risk_limit,sf_lower,profile,nprepared,survey_model))
+        except ValueError as e:
+            return ('FAILED',{'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id,'reason':str(e)})
+
+    neighbor_inputs=list(zip(neighbors if reference_error is None else [],profiles))
+    if len(neighbor_inputs)>=4:
+        with ThreadPoolExecutor(max_workers=min(8,len(neighbor_inputs)),thread_name_prefix='anticollision-bound') as pool:
+            prepared_neighbors=list(pool.map(prepare_neighbor,neighbor_inputs))
+    else:
+        prepared_neighbors=[prepare_neighbor(item) for item in neighbor_inputs]
+    ordered=[value for status,value in prepared_neighbors if status=='OK']
+    failed.extend(value for status,value in prepared_neighbors if status=='FAILED')
     ordered.sort(key=lambda x:x[0])
     best_distance=best_sf=math.inf
     reference_fine=rprepared if not reference_error and math.isclose(coarse_step,float(step)) else None
-    for lower,well_id,version_id,stations,risk_limit,sf_lower,profile,nprepared,survey_model in ordered:
-        # A box gap larger than every possible yellow threshold is a safe,
-        # conservative exclusion.  The lower bound is recorded for audit.
-        if pairs and lower>risk_limit and lower>best_distance and sf_lower>best_sf:
-            screened.append({'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id,'lower_bound_distance':lower,'risk_limit_distance':risk_limit,'reason':'uncertainty-expanded N/E/TVD boxes disjoint'})
-            continue
+    if ordered and reference_fine is None:
+        reference_fine=_prepare(reference,step,reference_model)
+
+    def evaluate_neighbor(item):
+        lower,well_id,version_id,stations,risk_limit,sf_lower,profile,nprepared,survey_model=item
         try:
-            if reference_fine is None:
-                reference_fine=_prepare(reference,step,reference_model)
             neighbor_fine=nprepared if math.isclose(coarse_step,float(step)) else _prepare(stations,step,survey_model)
-            pair={**scan_pair(reference,stations,step,error_model,thresholds,reference_uncertainty=reference_uncertainty,neighbor_uncertainty=profile,_prepared=(reference_fine,neighbor_fine)).to_dict(),'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id}
-            pairs.append(pair)
-            best_distance=min(best_distance,pair['min_distance'])
-            if pair['sf'] is not None:best_sf=min(best_sf,pair['sf'])
-        except ValueError as e:failed.append({'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id,'reason':str(e)})
+            pair={**scan_pair(reference,stations,step,error_model,thresholds,
+                              reference_uncertainty=reference_uncertainty,
+                              neighbor_uncertainty=profile,
+                              _prepared=(reference_fine,neighbor_fine),
+                              _parallel_blocks=False).to_dict(),
+                  'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id}
+            return ('OK',item,pair)
+        except ValueError as e:
+            return ('FAILED',item,{'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id,'reason':str(e)})
+
+    # Evaluate the nearest candidate first so the conservative AABB screen has
+    # a proven best distance/SF. Remaining candidates are independent and can
+    # run concurrently; using the first result as the screen baseline may do
+    # a little extra work, but never excludes a candidate that could be risky.
+    candidates=[]
+    if ordered:
+        first=evaluate_neighbor(ordered[0])
+        if first[0]=='OK':
+            pairs.append(first[2]);best_distance=min(best_distance,first[2]['min_distance'])
+            if first[2]['sf'] is not None:best_sf=min(best_sf,first[2]['sf'])
+        else: failed.append(first[2])
+        for item in ordered[1:]:
+            lower,well_id,version_id,stations,risk_limit,sf_lower,profile,nprepared,survey_model=item
+            if lower>risk_limit and lower>best_distance and sf_lower>best_sf:
+                screened.append({'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id,
+                                 'lower_bound_distance':lower,'risk_limit_distance':risk_limit,
+                                 'reason':'uncertainty-expanded N/E/TVD boxes disjoint'})
+            else:
+                candidates.append(item)
+    if len(candidates)>=2:
+        # Twelve workers is the stable point for the NumPy/SciPy kernels and
+        # SQLite cache on the service host; more threads add contention without
+        # reducing wall time for the 50-neighbor refresh.
+        with ThreadPoolExecutor(max_workers=min(12,len(candidates)),thread_name_prefix='anticollision-pair') as pool:
+            evaluated=list(pool.map(evaluate_neighbor,candidates))
+    else:
+        evaluated=[evaluate_neighbor(item) for item in candidates]
+    for status,item,value in evaluated:
+        if status=='FAILED':
+            failed.append(value);continue
+        pairs.append(value);best_distance=min(best_distance,value['min_distance'])
+        if value['sf'] is not None:best_sf=min(best_sf,value['sf'])
     nearest=min(pairs,key=lambda r:r['min_distance']) if pairs else None
     rank={'RED':0,'ORANGE':1,'YELLOW':2,'BLUE':3,'UNKNOWN':4}
     level=min((p['risk_level'] for p in pairs),key=rank.get,default=('BLUE' if screened and not failed else 'UNKNOWN'))

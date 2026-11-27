@@ -24,7 +24,7 @@
       <div class="panel status-panel">
         <div class="panel-title">实时处理摘要</div>
         <el-descriptions v-if="result" :column="1" border><el-descriptions-item label="持久化">{{ result.persistence_status || '—' }}</el-descriptions-item><el-descriptions-item label="测斜版本">{{ result.persisted_survey_version_id || '—' }}</el-descriptions-item><el-descriptions-item label="缓冲">{{ result.buffered?.length || 0 }}</el-descriptions-item><el-descriptions-item label="无效">{{ result.invalid?.length || 0 }}</el-descriptions-item></el-descriptions>
-        <template v-if="collisionRefresh"><el-divider/><div class="panel-title">实时防碰刷新</div><el-tag :type="riskType(collisionRefresh.operational_risk_level)">{{ collisionRefresh.operational_risk_level }}</el-tag><el-tag v-if="futureRisk" type="danger" class="future-risk-tag">预测钻头位置 {{ futureRisk.level }}</el-tag><p class="refresh-summary">最近中心距 {{ Number(collisionRefresh.min_distance??collisionRefresh.minimum_distance).toFixed(2) }} m · {{ collisionRefresh.candidate_count }} 口候选邻井</p><p class="refresh-summary">依赖核对后复用 {{ collisionRefresh.incremental?.reused_blocks??0 }} 块，重算 {{ collisionRefresh.incremental?.recomputed_blocks??0 }} 块</p><div class="refresh-grid"><div class="risk-band"><b>风险井对</b><span v-for="item in riskBand" :key="item.level" :class="item.level.toLowerCase()">{{ item.level }} {{ item.count }}</span></div><div class="refresh-charts"><TrajectoryPlot :trajectories="refreshTrajectories" view="vertical" :risk-segments="refreshRiskSegments"/><TrajectoryPlot :trajectories="refreshTrajectories" view="horizontal" :risk-segments="refreshRiskSegments"/></div><TrajectoryPlot :trajectories="refreshTrajectories" view="3d" :nearest-pair="refreshNearestPair" :risk-segments="refreshRiskSegments" /></div></template>
+        <template v-if="collisionRefresh"><el-divider/><div class="panel-title">实时防碰刷新</div><el-tag :type="riskType(collisionRefresh.operational_risk_level)">{{ collisionRefresh.operational_risk_level }}</el-tag><el-tag v-if="futureRisk" type="danger" class="future-risk-tag">预测钻头位置 {{ futureRisk.level }}</el-tag><el-tag v-if="live.refreshLatencyMs.value!=null" :type="live.refreshLatencyMs.value<=5000?'success':'danger'" class="latency-tag">刷新 {{ live.refreshLatencyMs.value }} ms</el-tag><p class="refresh-summary">最近中心距 {{ Number(collisionRefresh.min_distance??collisionRefresh.minimum_distance).toFixed(2) }} m · {{ collisionRefresh.candidate_count }} 口候选邻井</p><p class="refresh-summary">依赖核对后复用 {{ collisionRefresh.incremental?.reused_blocks??0 }} 块，重算 {{ collisionRefresh.incremental?.recomputed_blocks??0 }} 块</p><div class="refresh-grid"><div class="risk-band"><b>风险井对</b><span v-for="item in riskBand" :key="item.level" :class="item.level.toLowerCase()">{{ item.level }} {{ item.count }}</span></div><div class="refresh-charts"><TrajectoryPlot :trajectories="refreshTrajectories" view="vertical" :risk-segments="refreshRiskSegments"/><TrajectoryPlot :trajectories="refreshTrajectories" view="horizontal" :risk-segments="refreshRiskSegments"/></div><TrajectoryPlot :trajectories="refreshTrajectories" view="3d" :nearest-pair="refreshNearestPair" :risk-segments="refreshRiskSegments" /></div></template>
         <div v-else class="empty-result">尚未提交实时事件</div>
       </div>
     </section>
@@ -69,11 +69,15 @@ async function ingest(){
   result.value=await ingestRealtime({field_id:fieldId.value,well_id:selected.well_id,wellbore_id:selected.wellbore_id,source:form.source,reorder_window:form.reorder_window,flush:form.flush,events})
   ElMessage.success('实时批次已处理')
   if(result.value.persisted_survey_version_id){
-   await live.selectBore(selected.wellbore_id)
    const rows=[...(result.value.accepted||[]),...(result.value.flushed||[])].map(r=>Number(r.md)).filter(Number.isFinite)
    await live.refresh({force:true,wellboreId:selected.wellbore_id,incrementalFrom:rows.length?Math.min(...rows):undefined,incrementalTo:rows.length?Math.max(...rows):undefined})
    collisionError.value=live.error.value
-   window.dispatchEvent(new CustomEvent('drilling-survey-updated'))
+   window.dispatchEvent(new CustomEvent('drilling-survey-updated',{detail:{
+    fieldId:fieldId.value,
+    wellboreId:selected.wellbore_id,
+    incrementalFrom:rows.length?Math.min(...rows):undefined,
+    incrementalTo:rows.length?Math.max(...rows):undefined
+   }}))
   }
  }catch(e){error.value=e.message||'实时批次处理失败'}finally{loading.value=false}
 }

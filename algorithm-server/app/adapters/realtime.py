@@ -8,14 +8,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
+import math
 import csv
 import io
 import json
 import socket
 import threading
 import time
-from collections import deque
+from collections import OrderedDict, deque
 from typing import Any, Iterable, Iterator, Mapping, Protocol
+from .connector_metrics import parse_timestamp
 
 
 @dataclass(frozen=True)
@@ -147,6 +149,9 @@ class RealtimeBatchResult:
     invalid: tuple[dict[str, Any], ...] = ()
     flushed: tuple[SurveyEvent, ...] = ()
     late_events: tuple[SurveyEvent, ...] = ()
+    missing: tuple[dict[str, Any], ...] = ()
+    timestamp_skew_ms: float | None = None
+    timestamp_alignment_samples: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -156,6 +161,9 @@ class RealtimeBatchResult:
             "out_of_order_events": [event.to_dict() for event in self.late_events],
             "invalid": list(self.invalid),
             "flushed": [event.to_dict() for event in self.flushed],
+            "missing": list(self.missing),
+            "timestamp_skew_ms": self.timestamp_skew_ms,
+            "timestamp_alignment_samples": self.timestamp_alignment_samples,
         }
 
 
@@ -168,12 +176,24 @@ class RealtimeIngestService:
     accepted events and commit them with their project-level transaction.
     """
 
-    def __init__(self, default_reorder_window: float = 3.0, max_seen: int = 100_000):
+    def __init__(self, default_reorder_window: float = 3.0, max_seen: int = 100_000,
+                 timestamp_tolerance_seconds: float = 1.0, max_sources: int = 1024,
+                 max_aligned_stations: int = 100_000):
         if default_reorder_window < 0:
             raise ValueError("default_reorder_window must be non-negative")
         self.default_reorder_window = float(default_reorder_window)
         self.max_seen = int(max_seen)
-        self._streams: dict[str, ReorderDeduplicator] = {}
+        if timestamp_tolerance_seconds <= 0 or not math.isfinite(timestamp_tolerance_seconds):
+            raise ValueError("timestamp_tolerance_seconds must be positive")
+        self.timestamp_tolerance_seconds = float(timestamp_tolerance_seconds)
+        if max_sources < 1 or max_aligned_stations < 1:
+            raise ValueError("realtime cache limits must be positive")
+        self.max_sources = int(max_sources)
+        self.max_aligned_stations = int(max_aligned_stations)
+        self._streams: OrderedDict[str, ReorderDeduplicator] = OrderedDict()
+        self._station_timestamps: OrderedDict[tuple[str, float], dict[str, datetime]] = OrderedDict()
+        self._last_sequences: OrderedDict[tuple[str, str], int] = OrderedDict()
+        self._sequence_gaps: OrderedDict[tuple[str, str], list[tuple[int, int]]] = OrderedDict()
         self._lock = threading.RLock()
 
     def _stream(self, source: str, reorder_window: float | None) -> ReorderDeduplicator:
@@ -182,10 +202,14 @@ class RealtimeIngestService:
             raise ValueError("reorder_window must be non-negative")
         stream = self._streams.get(source)
         if stream is None:
+            if len(self._streams) >= self.max_sources:
+                raise ValueError("active realtime source limit reached")
             stream = ReorderDeduplicator(window, self.max_seen)
             self._streams[source] = stream
-        elif reorder_window is not None and stream.reorder_window != window:
-            raise ValueError("reorder_window cannot change for an active source")
+        else:
+            self._streams.move_to_end(source)
+            if reorder_window is not None and stream.reorder_window != window:
+                raise ValueError("reorder_window cannot change for an active source")
         return stream
 
     def ingest(
@@ -206,6 +230,10 @@ class RealtimeIngestService:
         duplicate_count = 0
         out_of_order_count = 0
         late_events: list[SurveyEvent] = []
+        missing: list[dict[str, Any]] = []
+        timestamp_skew_ms: float | None = None
+        timestamp_alignment_samples = 0
+        sequence_keys: set[tuple[str, str]] = set()
         with self._lock:
             if replay:
                 # A durable caller (the Java gateway) may be replaying rows
@@ -222,18 +250,102 @@ class RealtimeIngestService:
             for index, record in enumerate(records):
                 try:
                     event = normalize_event(record, source, default_well_id)
-                    decision = stream.ingest(event)
                 except (TypeError, ValueError) as exc:
                     invalid.append({"index": index, "reason": str(exc)})
                     continue
+                stamp = parse_timestamp(event.timestamp)
+                if event.timestamp is not None and stamp is None:
+                    invalid.append({"index": index, "reason": "invalid timestamp"})
+                    continue
+                # Compare only different sources. A source's consecutive
+                # stations are expected to advance in time and must not be
+                # rejected merely because the interval is greater than 1 s.
+                station_key = (event.well_id, round(event.md, 1))
+                source_stamps = self._station_timestamps.get(station_key, {})
+                other_stamps = [value for other_source, value in source_stamps.items()
+                                if other_source != source]
+                if stamp is not None and other_stamps:
+                    timestamp_alignment_samples += len(other_stamps)
+                    event_skew_ms = max(
+                        abs((stamp - other).total_seconds()) * 1000.0
+                        for other in other_stamps)
+                    timestamp_skew_ms = max(timestamp_skew_ms or 0.0, event_skew_ms)
+                    if event_skew_ms > self.timestamp_tolerance_seconds * 1000.0:
+                        invalid.append({"index": index, "reason": "source timestamp skew exceeds 1 second"})
+                        continue
+                if stamp is not None:
+                    if station_key not in self._station_timestamps:
+                        self._station_timestamps[station_key] = {}
+                    else:
+                        self._station_timestamps.move_to_end(station_key)
+                    station_sources = self._station_timestamps[station_key]
+                    if source not in station_sources and len(station_sources) >= 64:
+                        station_sources.pop(next(iter(station_sources)))
+                    station_sources[source] = stamp
+                    while len(self._station_timestamps) > self.max_aligned_stations:
+                        self._station_timestamps.popitem(last=False)
+                if event.sequence is not None and event.sequence.isdigit():
+                    sequence_number = int(event.sequence)
+                    sequence_key = (source, event.well_id)
+                    sequence_keys.add(sequence_key)
+                    gaps = self._sequence_gaps.setdefault(sequence_key, [])
+                    previous_sequence = self._last_sequences.get(sequence_key)
+                    if previous_sequence is not None and sequence_number > previous_sequence + 1:
+                        gaps.append((previous_sequence + 1, sequence_number - 1))
+                        self._sequence_gaps[sequence_key] = self._merge_sequence_gaps(gaps)
+                    self._sequence_gaps[sequence_key] = self._resolve_sequence_gap(
+                        self._sequence_gaps[sequence_key], sequence_number)
+                    if previous_sequence is None or sequence_number > previous_sequence:
+                        self._last_sequences[sequence_key] = sequence_number
+                        self._last_sequences.move_to_end(sequence_key)
+                        self._sequence_gaps.move_to_end(sequence_key)
+                        while len(self._last_sequences) > self.max_sources * 128:
+                            evicted, _ = self._last_sequences.popitem(last=False)
+                            self._sequence_gaps.pop(evicted, None)
+                # Do not let an invalid cross-source timestamp consume the
+                # idempotency key or alter the reorder watermark.
+                decision = stream.ingest(event)
                 accepted.extend(decision.accepted)
                 duplicate_count += int(decision.duplicate)
                 out_of_order_count += int(decision.out_of_order)
                 if decision.out_of_order:
                     late_events.append(event)
+            for sequence_key in sequence_keys:
+                for first, last in self._sequence_gaps.get(sequence_key, []):
+                    missing.append({
+                        "source": sequence_key[0],
+                        "well_id": sequence_key[1],
+                        "from_sequence": first,
+                        "to_sequence": last,
+                        "reason": "missing sequence records isolated for backfill",
+                    })
             flushed = stream.flush(source=source) if flush else ()
         return RealtimeBatchResult(tuple(accepted), duplicate_count,
-                                   out_of_order_count, tuple(invalid), tuple(flushed), tuple(late_events))
+                                   out_of_order_count, tuple(invalid), tuple(flushed), tuple(late_events),
+                                   tuple(missing), timestamp_skew_ms, timestamp_alignment_samples)
+
+    @staticmethod
+    def _merge_sequence_gaps(gaps: list[tuple[int, int]]) -> list[tuple[int, int]]:
+        merged: list[list[int]] = []
+        for first, last in sorted(gaps):
+            if merged and first <= merged[-1][1] + 1:
+                merged[-1][1] = max(merged[-1][1], last)
+            else:
+                merged.append([first, last])
+        return [(first, last) for first, last in merged]
+
+    @staticmethod
+    def _resolve_sequence_gap(gaps: list[tuple[int, int]], sequence: int) -> list[tuple[int, int]]:
+        remaining: list[tuple[int, int]] = []
+        for first, last in gaps:
+            if sequence < first or sequence > last:
+                remaining.append((first, last))
+            else:
+                if first < sequence:
+                    remaining.append((first, sequence - 1))
+                if sequence < last:
+                    remaining.append((sequence + 1, last))
+        return remaining
 
 
 def _number(value: Any, name: str) -> float:
@@ -258,19 +370,26 @@ def normalize_event(record: Mapping[str, Any], source: str, default_well_id: str
     timestamp = first("timestamp", "time", "datetime")
     if isinstance(timestamp, datetime):
         timestamp = timestamp.astimezone(timezone.utc).isoformat()
+    md = _number(first("md", "measured_depth", "measuredDepth"), "md")
+    inclination = _number(first("inclination", "inc"), "inclination")
+    azimuth = _number(first("azimuth", "azi"), "azimuth")
+    if md < 0 or not 0 <= inclination <= 180 or not 0 <= azimuth <= 360:
+        raise ValueError("invalid survey angles or measured depth")
     return SurveyEvent(source=source, well_id=well,
-                       md=_number(first("md", "measured_depth", "measuredDepth"), "md"),
-                       inclination=_number(first("inclination", "inc"), "inclination"),
-                       azimuth=_number(first("azimuth", "azi"), "azimuth"),
+                       md=md,
+                       inclination=inclination,
+                       azimuth=azimuth,
                        timestamp=str(timestamp) if timestamp is not None else None,
                        sequence=str(first("sequence", "seq", default="")) or None,
                        raw=dict(record))
 
 
 class ReconnectingAdapter:
-    def __init__(self, source: str, reconnect_initial: float = 1.0, reconnect_max: float = 30.0):
+    def __init__(self, source: str, reconnect_initial: float = 1.0, reconnect_max: float = 10.0):
         if reconnect_initial <= 0 or reconnect_max < reconnect_initial:
             raise ValueError("invalid reconnect backoff")
+        if reconnect_max > 10.0:
+            raise ValueError("reconnect_max must be no more than 10 seconds")
         self.source = source
         self.reconnect_initial = reconnect_initial
         self.reconnect_max = reconnect_max

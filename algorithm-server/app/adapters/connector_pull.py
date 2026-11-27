@@ -15,11 +15,24 @@ from pathlib import Path
 import re
 import socket
 import sqlite3
+import time
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
 MAX_BYTES = 8 * 1024 * 1024
+
+
+def _arrival_rows(rows: list[dict], received_at: int, include: bool) -> list[dict]:
+    """Keep transport timing metadata internal to the connector worker.
+
+    The Java gateway requests it explicitly for latency accounting. Direct
+    adapter callers receive only source fields, preserving the public parser
+    contract and avoiding leakage of implementation bookkeeping.
+    """
+    if not include:
+        return rows
+    return [{**row, "_connector_received_at_epoch_ms": received_at} for row in rows]
 MAX_WITSML_BYTES = 256 * 1024 * 1024
 
 
@@ -30,15 +43,31 @@ def _records(content: bytes, suffix: str) -> list[dict]:
         import pandas as pd
         frame = pd.read_excel(io.BytesIO(content)).where(lambda x: x.notna(), None)
         return json.loads(frame.to_json(orient="records"))
-    text = content.decode("utf-8-sig")
+    text = content.decode("utf-8-sig", errors="replace")
     if text.lstrip().startswith("["):
         rows = json.loads(text)
-        if not isinstance(rows, list) or any(not isinstance(x, dict) for x in rows):
+        if not isinstance(rows, list):
             raise ValueError("expected a record array")
-        return rows
+        return [row if isinstance(row, dict) else {
+            "_parse_error": "JSON数组元素不是对象",
+            "_raw": str(row)[:2000],
+        } for row in rows]
     lines = [line for line in text.splitlines() if line.strip()]
     if lines and lines[0].lstrip().startswith("{"):
-        return [json.loads(line) for line in lines]
+        rows = []
+        for index, line in enumerate(lines, start=1):
+            try:
+                row = json.loads(line)
+                rows.append(row if isinstance(row, dict) else {
+                    "_parse_error": f"JSON第{index}条记录不是对象",
+                    "_raw": line[:2000],
+                })
+            except json.JSONDecodeError as exc:
+                rows.append({
+                    "_parse_error": f"JSON第{index}条记录解析失败（第{exc.colno}列）",
+                    "_raw": line[:2000],
+                })
+        return rows
     if not lines:
         return []
     try:
@@ -73,19 +102,35 @@ def _mapped_records(content, suffix, config):
     from .survey_io import _resolve_columns
     records=_records(content,suffix)
     if not records:return []
-    columns=_resolve_columns(list(records[0]))
+    # A malformed JSON line is already an isolated record. Resolve the
+    # column mapping from the first usable row so it cannot discard the rest
+    # of an otherwise valid batch.
+    usable = next((row for row in records if isinstance(row, dict) and "_parse_error" not in row), None)
+    if usable is None:
+        return records
+    columns=_resolve_columns(list(usable))
     length,angle=units(config)
     def convert(value,factor):
         if factor==1:return value
         try:return float(value)*factor
         except (TypeError,ValueError):return value  # Java's durable inbox isolates invalid source rows.
-    return [{**row,**{key:convert(row[label],length if key=='md' else angle)
-                     for key,label in columns.items() if key in {'md','inclination','azimuth'}}} for row in records]
+    mapped = []
+    for row in records:
+        if not isinstance(row, dict) or row.get("_parse_error"):
+            mapped.append(row)
+            continue
+        mapped.append({**row, **{
+            key: convert(row[label], length if key == 'md' else angle)
+            for key, label in columns.items()
+            if key in {'md', 'inclination', 'azimuth'} and label in row
+        }})
+    return mapped
 
 
 def read_connector(payload: dict) -> dict:
     kind = payload.get("type")
     config = payload.get("config") or {}
+    include_arrival = bool(payload.get("includeArrivalMetadata"))
     limit = int(config.get("batchSize", 500))
     if not 1 <= limit <= 2000:
         raise ValueError("batchSize must be 1–2000")
@@ -114,13 +159,13 @@ def read_connector(payload: dict) -> dict:
                 batch = records[offset:offset + limit - len(rows)]
                 rows.extend(batch)
                 offsets[key] = offset + len(batch)
-            return {"records": rows, "cursor": {"files": offsets}}
+            return {"records": _arrival_rows(rows, int(time.time() * 1000), include_arrival), "cursor": {"files": offsets}}
         raw = base64.b64decode(payload.get("contentBase64", ""), validate=True)
         rows = _mapped_records(raw, str(payload.get("suffix", "csv")),config)
         # File reads are repeatable. The durable event key suppresses already committed rows.
         cursor = int((payload.get("cursor") or {}).get("offset", 0))
         offset = max(0, min(cursor, len(rows)))
-        return {"records": rows[offset:offset + limit], "cursor": {"offset": min(len(rows), offset + limit)}}
+        return {"records": _arrival_rows(rows[offset:offset + limit], int(time.time() * 1000), include_arrival), "cursor": {"offset": min(len(rows), offset + limit)}}
     if kind in {"WITSML_1_4_1", "WITSML_2_0"}:
         parsed = urlparse(endpoint)
         protocol=config.get('witsmlProtocol','XML_HTTP')
@@ -140,6 +185,7 @@ def read_connector(payload: dict) -> dict:
         else:
             with urlopen(Request(endpoint, headers=headers), timeout=timeout) as response:
                 content = response.read(MAX_WITSML_BYTES + 1)
+        received_at = int(time.time() * 1000)
         if len(content) > MAX_WITSML_BYTES or b"<!DOCTYPE" in content.upper() or b"<!ENTITY" in content.upper():
             raise ValueError("unsafe or oversized XML")
         from .witsml_pds import stations_from_witsml, inspect_witsml
@@ -156,10 +202,24 @@ def read_connector(payload: dict) -> dict:
         rows = [{key: row[key] for key in ("md", "inclination", "azimuth", "tvd", "north", "east", "north_reference", "coordinates_are_offsets") if key in row} for row in rows]
         if not rows:
             raise ValueError("XML contains no trajectory stations")
-        offset = int((payload.get("cursor") or {}).get("offset", 0))
+        cursor = payload.get("cursor") or {}
+        backfill = cursor.get("backfill") or {}
+        normal_offset = max(0, int(cursor.get("offset", 0)))
+        offset = max(0, int(cursor.get("backfill_offset", 0))) if backfill else normal_offset
         if offset > len(rows):
             offset = 0
-        return {"records": rows[offset:offset + limit], "cursor": {"offset": min(len(rows), offset + limit)}}
+        batch = rows[offset:offset + limit]
+        next_offset = min(len(rows), offset + limit)
+        next_cursor = {"offset": normal_offset if backfill else next_offset}
+        if backfill:
+            next_cursor["backfill_count"] = len(batch)
+            if next_offset < len(rows):
+                next_cursor["backfill"] = backfill
+                next_cursor["backfill_offset"] = next_offset
+            else:
+                next_cursor["backfill_done"] = True
+        return {"records": _arrival_rows(batch, received_at, include_arrival),
+                "cursor": next_cursor}
     if kind in {"SQLITE", "SQL_SERVER"}:
         from .connector_sql import read_database
         return read_database(payload, limit)
@@ -180,16 +240,22 @@ def read_connector(payload: dict) -> dict:
                 chunks.extend(block)
         if not chunks:
             return {"records": [], "cursor": payload.get("cursor") or {}}
+        received_at = int(time.time() * 1000)
         if b"&&" in chunks or (payload.get("cursor") or {}).get("partial"):
             from .wits_ascii import decode
-            rows, partial = decode(bytes(chunks), config, str((payload.get("cursor") or {}).get("partial", "")))
+            try:
+                rows, partial = decode(bytes(chunks), config, str((payload.get("cursor") or {}).get("partial", "")))
+            except (UnicodeError, ValueError) as exc:
+                rows, partial = [{"_parse_error": f"WITS帧解析失败：{exc}", "_raw": bytes(chunks)[-4096:].decode("ascii", errors="replace")}], ""
             if len(rows) > limit:
                 raise ValueError("WITS 本批记录过多，请调整数据源发送频率")
-            return {"records": rows, "cursor": {"partial": partial}}
+            return {"records": _arrival_rows(rows, received_at, include_arrival),
+                    "cursor": {"partial": partial}}
         rows = _records(bytes(chunks), "csv")
         if len(rows) > limit:
             raise ValueError("TCP batch exceeds batchSize; increase batchSize or reduce upstream batch")
-        return {"records": rows, "cursor": payload.get("cursor") or {}}
+        return {"records": _arrival_rows(rows, received_at, include_arrival),
+                "cursor": payload.get("cursor") or {}}
     if kind == "SERIAL":
         import serial
         device = endpoint
@@ -200,9 +266,12 @@ def read_connector(payload: dict) -> dict:
                 from .wits_lis import decode
                 pending=base64.b64decode((payload.get('cursor') or {}).get('binaryPartial',''))
                 content=port.read(min(MAX_BYTES, int(config.get('batchSize',500))*256))
+                received_at=int(time.time()*1000)
                 rows,partial=decode(pending+content,config)
-                return {'records':rows,'cursor':{'binaryPartial':base64.b64encode(partial).decode()}}
+                return {'records':_arrival_rows(rows, received_at, include_arrival),
+                        'cursor':{'binaryPartial':base64.b64encode(partial).decode()}}
             content = port.read_until(b"\n", MAX_BYTES)
+            received_at=int(time.time()*1000)
             if content.lstrip().startswith(b"&&") or (payload.get("cursor") or {}).get("partial"):
                 while b"!!" not in content and len(content) < MAX_BYTES:
                     extra = port.read_until(b"\n", MAX_BYTES - len(content))
@@ -210,7 +279,13 @@ def read_connector(payload: dict) -> dict:
                         break
                     content += extra
                 from .wits_ascii import decode
-                rows, partial = decode(content, config, str((payload.get("cursor") or {}).get("partial", "")))
-                return {"records": rows, "cursor": {"partial": partial}}
-        return {"records": _records(content, "csv") if content else [], "cursor": payload.get("cursor") or {}}
+                try:
+                    rows, partial = decode(content, config, str((payload.get("cursor") or {}).get("partial", "")))
+                except (UnicodeError, ValueError) as exc:
+                    rows, partial = [{"_parse_error": f"WITS帧解析失败：{exc}", "_raw": content[-4096:].decode("ascii", errors="replace")}], ""
+                return {"records": _arrival_rows(rows, received_at, include_arrival),
+                        "cursor": {"partial": partial}}
+        rows = _records(content, "csv") if content else []
+        return {"records": _arrival_rows(rows, received_at, include_arrival),
+                "cursor": payload.get("cursor") or {}}
     raise ValueError("unsupported connector type")

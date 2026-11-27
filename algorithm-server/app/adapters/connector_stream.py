@@ -58,6 +58,8 @@ class Session:
         self.write_lock = threading.Lock()
         self.error = None
         self.connected = False
+        self.reconnect_count = 0
+        self.ever_connected = False
         self.renew()
         with _db() as db:
             result = db.execute('SELECT partial FROM stream_state WHERE stream=?', (identity,)).fetchone()
@@ -82,29 +84,39 @@ class Session:
 
     def decode(self, content):
         config = self.payload.get('config') or {}
+        arrived_at = int(time.time() * 1000)
         combined = self.partial + content
-        if config.get('wireFormat', 'WITS0') == 'WITS1':
-            from .wits_lis import decode
-            rows, partial = decode(combined, config)
-        elif b'&&' in combined or config.get('wireFormat', 'WITS0') == 'WITS0':
-            from .wits_ascii import decode
-            rows, text = decode(combined, config)
-            partial = text.encode('ascii')
-        else:
-            from .connector_pull import _mapped_records
-            lines = combined.split(b'\n')
-            partial = lines.pop()
-            text = b'\n'.join(lines)
-            rows = _mapped_records(text, 'csv',config) if text.strip() else []
-            if lines and config.get('wireFormat')=='CSV':
-                from .survey_io import _resolve_columns
-                import csv
-                try:
-                    _resolve_columns(next(csv.reader([lines[0].decode('utf-8-sig')])))
-                    partial=lines[0]+b'\n'+partial
-                except (ValueError,StopIteration):pass
+        try:
+            if config.get('wireFormat', 'WITS0') == 'WITS1':
+                from .wits_lis import decode
+                rows, partial = decode(combined, config)
+            elif b'&&' in combined or config.get('wireFormat', 'WITS0') == 'WITS0':
+                from .wits_ascii import decode
+                rows, text = decode(combined, config)
+                partial = text.encode('ascii')
+            else:
+                from .connector_pull import _mapped_records
+                lines = combined.split(b'\n')
+                partial = lines.pop()
+                text = b'\n'.join(lines)
+                rows = _mapped_records(text, 'csv',config) if text.strip() else []
+                if lines and config.get('wireFormat')=='CSV':
+                    from .survey_io import _resolve_columns
+                    import csv
+                    try:
+                        _resolve_columns(next(csv.reader([lines[0].decode('utf-8-sig')])))
+                        partial=lines[0]+b'\n'+partial
+                    except (ValueError,StopIteration):pass
+        except (UnicodeError, ValueError) as exc:
+            # Preserve the receive transaction and isolate a malformed frame
+            # as one invalid record. A bad packet must not tear down the
+            # long-lived transport or lose valid packets already received.
+            rows = [{"_parse_error": f"实时帧解析失败：{exc}", "_raw": combined[-4096:].decode('ascii', errors='replace')}]
+            partial = b''
         if len(partial) > 1024 * 1024:
             raise ValueError('接入记录超过1MiB且未完成，需检查协议')
+        if self.payload.get('includeArrivalMetadata'):
+            rows = [{**row, '_connector_received_at_epoch_ms': arrived_at} for row in rows]
         # Records and trailing bytes form one durable receive transaction.
         with _db() as db:
             db.executemany('INSERT INTO inbox(stream,body) VALUES(?,?)', [(self.identity, json.dumps(row, allow_nan=False)) for row in rows])
@@ -120,7 +132,7 @@ class Session:
                     uri = urlparse(self.payload['endpoint'])
                     if uri.scheme != 'tcp' or not uri.hostname or not uri.port or uri.username or uri.password:
                         raise ValueError('TCP地址无效')
-                    peer = socket.create_connection((uri.hostname, uri.port), timeout=min(10, float(config.get('timeoutSeconds', 5))))
+                    peer = socket.create_connection((uri.hostname, uri.port), timeout=min(4, float(config.get('timeoutSeconds', 5))))
                     peer.settimeout(.5)
                 else:
                     import serial
@@ -128,6 +140,9 @@ class Session:
                 self.transport = peer
                 self.connected = True
                 self.error = None
+                if self.ever_connected:
+                    self.reconnect_count += 1
+                self.ever_connected = True
                 retry = .2
                 with peer:
                     while not self.stop.is_set() and time.monotonic() < self.expires:
@@ -150,7 +165,7 @@ class Session:
                 self.connected = False
                 self.transport = None
             self.stop.wait(retry)
-            retry = min(15, retry * 2)
+            retry = min(5, retry * 2)
 
 
 def read_stream(payload):
@@ -166,6 +181,7 @@ def read_stream(payload):
         session.renew()
     cursor = payload.get('cursor') or {}
     ack = max(0, int(cursor.get('sequence', 0))) if cursor.get('stream') == identity else 0
+    previous_reconnect_count = max(0, int(cursor.get('reconnectCount', 0))) if cursor.get('stream') == identity else 0
     limit = int(payload.get('config', {}).get('batchSize', 500))
     if not 1 <= limit <= 2000:raise ValueError('每批条数应为1～2000')
     # Briefly allow a newly opened stream to deliver; future polls are immediate.
@@ -178,9 +194,16 @@ def read_stream(payload):
         session.stop.wait(.02)
     if session.error and not received:
         raise ConnectionError('持续接收连接失败（' + session.error + '）')
-    return {'records': [json.loads(body) for _, body in received],
-            'cursor': {'stream': identity, 'sequence': received[-1][0] if received else ack},
-            'transport': 'CONNECTED' if session.connected else 'RECONNECTING'}
+    current_reconnect_count = session.reconnect_count
+    records = [json.loads(body) for _, body in received]
+    if not payload.get('includeArrivalMetadata'):
+        for row in records:
+            row.pop('_connector_received_at_epoch_ms', None)
+    return {'records': records,
+            'cursor': {'stream': identity, 'sequence': received[-1][0] if received else ack,
+                       'reconnectCount': current_reconnect_count},
+            'transport': 'CONNECTED' if session.connected else 'RECONNECTING',
+            'reconnectCount': max(0, current_reconnect_count - previous_reconnect_count)}
 
 
 def stop_stream(key):

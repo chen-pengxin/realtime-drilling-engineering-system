@@ -13,8 +13,10 @@ import java.net.URI;
 import java.net.http.*;
 import java.nio.file.*;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.lang.management.ManagementFactory;
 import org.apache.shiro.authz.annotation.*;
 import org.apache.shiro.subject.*;
 import org.springframework.beans.factory.annotation.Value;
@@ -58,6 +60,9 @@ public class ConnectorCenterController {
 
   @Value("${drilling.connector.token:${DRILLING_CONNECTOR_TOKEN:}}")
   private String workerToken;
+
+  @Value("${drilling.connector.credential-key:${DRILLING_CONNECTOR_CREDENTIAL_KEY:}}")
+  private String credentialKey;
 
   private static final Set<String> TYPES =
       Set.of(
@@ -135,7 +140,7 @@ public class ConnectorCenterController {
     r.put(
         "runs",
         s.jdbc.queryForList(
-            "SELECT r.run_id,r.outcome,r.record_count,r.survey_version_id,r.message,r.timings_json,r.create_by,r.create_time"
+            "SELECT r.run_id,r.outcome,r.record_count,r.received_count,r.sent_count,r.acknowledged_count,r.parsed_count,r.invalid_count,r.duplicate_count,r.isolated_count,r.backfill_count,r.completeness_ratio,r.parse_success_ratio,r.latency_avg_ms,r.latency_p50_ms,r.latency_p95_ms,r.reconnect_count,r.source_time_skew_ms,r.memory_start_bytes,r.memory_end_bytes,r.memory_growth_ratio,r.retention_until,r.survey_version_id,r.message,r.timings_json,r.create_by,r.create_time"
                 + " FROM drilling_connector_run r JOIN drilling_realtime_connector c"
                 + " ON c.connector_id=r.connector_id WHERE r.connector_id=? AND c.field_id=? ORDER BY"
                 + " r.run_id DESC LIMIT 100",
@@ -158,13 +163,17 @@ public class ConnectorCenterController {
     String name = text(b, "name", 128, true),
         type = text(b, "type", 32, true),
         endpoint = text(b, "endpoint", 512, false),
-        credential = text(b, "credentialRef", 255, false);
+        credential = text(b, "credential", 2048, false),
+        credentialReference = text(b, "credentialRef", 255, false);
     if (!TYPES.contains(type)) throw new IllegalArgumentException("连接器类型无效");
     if (endpoint.matches("(?i).*(password|passwd|pwd|token|secret|authorization)[=:].*")
         || endpoint.matches(".*://[^/]*@.*"))
       throw new IllegalArgumentException("连接地址不能包含账号或密钥，请使用服务端环境变量引用");
-    if (!credential.isEmpty() && !credential.matches("env:[A-Z][A-Z0-9_]{2,100}"))
-      throw new IllegalArgumentException("凭据必须使用 env:环境变量名 引用");
+    if (!credential.isEmpty() && !credentialReference.isEmpty())
+      throw new IllegalArgumentException("请只填写接口凭据或环境变量引用中的一项");
+    if (!credentialReference.isEmpty() && !credentialReference.matches("env:[A-Z][A-Z0-9_]{2,100}"))
+      throw new IllegalArgumentException("凭据环境变量引用格式无效");
+    if (!credential.isEmpty()) credential = ConnectorCredentialVault.encrypt(credential, credentialKey);
     Long well = com.ruoyi.framework.security.DrillingDataScope.number(b.get("wellId"));
     if (well == null
         || s.jdbc.queryForObject(
@@ -200,7 +209,9 @@ public class ConnectorCenterController {
             "objectUri",
             "northReference",
             "fileId",
-            "fileIds");
+            "fileIds",
+            "timestampColumn",
+            "backfillOnReconnect");
     if (!allowed.containsAll(c.keySet())) throw new IllegalArgumentException("配置包含不支持的字段或明文凭据");
     Long wellbore=com.ruoyi.framework.security.DrillingDataScope.number(c.get("wellboreId"));
     if(wellbore==null) {
@@ -228,7 +239,7 @@ public class ConnectorCenterController {
     String wireFormat = Objects.toString(c.getOrDefault("wireFormat", "WITS0"));
     if ("WITS_TCP".equals(type) && !"WITS0".equals(wireFormat))
       throw new IllegalArgumentException("WITS Level 0（TCP）必须使用ASCII记录");
-    if ("SERIAL".equals(type) && id == null && !"WITS1".equals(wireFormat))
+    if ("SERIAL".equals(type) && !"WITS1".equals(wireFormat))
       throw new IllegalArgumentException("WITS Level 1（串口）必须使用LIS二进制记录");
     if (!Set.of("m", "ft").contains(Objects.toString(c.getOrDefault("lengthUnit", "m")))
         || !Set.of("deg", "rad").contains(Objects.toString(c.getOrDefault("angleUnit", "deg"))))
@@ -261,6 +272,19 @@ public class ConnectorCenterController {
           throw new IllegalArgumentException("SQL表名和字段名只能使用简单标识符");
         c.put(field, value);
       }
+    if (Set.of("SQL_SERVER", "SQLITE").contains(type) && c.get("timestampColumn") != null
+        && !Objects.toString(c.get("timestampColumn"), "").isBlank()
+        && !Objects.toString(c.get("timestampColumn"), "").matches("[A-Za-z_][A-Za-z0-9_]{0,63}"))
+      throw new IllegalArgumentException("时间字段只能使用简单标识符");
+    if (Set.of("SQL_SERVER", "SQLITE").contains(type)
+        && c.get("timestampColumn") != null
+        && Set.of(Objects.toString(c.get("mdColumn"), "md"),
+                  Objects.toString(c.get("incColumn"), "inclination"),
+                  Objects.toString(c.get("aziColumn"), "azimuth"))
+            .contains(Objects.toString(c.get("timestampColumn"), "")))
+      throw new IllegalArgumentException("时间字段不能与测深、井斜或方位字段相同");
+    if (c.containsKey("backfillOnReconnect") && !(c.get("backfillOnReconnect") instanceof Boolean))
+      throw new IllegalArgumentException("断线补拉设置无效");
     if (type.equals("SQLITE")) {
       URI u = URI.create(endpoint);
       if (!"sqlite".equals(u.getScheme()) || u.getAuthority() != null || u.getQuery() != null
@@ -297,11 +321,12 @@ public class ConnectorCenterController {
           throw new IllegalArgumentException("数据文件不属于当前井场或已经停用");
       c.put("fileIds", sourceIds);
     }
-    String ref =
-        credential.isEmpty() ? Objects.toString(previous.get("credential_ref"), null) : credential;
+    String ref = !credential.isEmpty() ? credential
+        : !credentialReference.isEmpty() ? credentialReference
+        : Objects.toString(previous.get("credential_ref"), null);
     if (Boolean.TRUE.equals(b.get("clearCredential"))) ref = null;
     if ("SQL_SERVER".equals(type) && (ref == null || ref.isBlank()))
-      throw new IllegalArgumentException("SQL Server需要引用保存完整ODBC连接字符串的服务端环境变量");
+      throw new IllegalArgumentException("SQL Server需要配置完整的ODBC连接凭据");
     if (id == null) {
       s.jdbc.update(
           "INSERT INTO"
@@ -431,12 +456,8 @@ public class ConnectorCenterController {
       var asset = s.jdbc.queryForList("SELECT w.well_name,b.wellbore_name FROM drilling_wellbore b JOIN drilling_well w ON w.well_id=b.well_id WHERE b.wellbore_id=? AND w.status<>'ARCHIVED'", boreId);
       if (asset.size() != 1) throw new IllegalArgumentException("井或井眼已不可用");
       String credential = "";
-      if (connector.get("credential_ref") != null) {
-        String ref = connector.get("credential_ref").toString();
-        if (!ref.matches("env:[A-Z][A-Z0-9_]{2,100}")) throw new IllegalArgumentException("凭据引用无效");
-        credential = Objects.toString(System.getenv(ref.substring(4)), "");
-        if (credential.isBlank()) throw new IllegalArgumentException("服务端未配置凭据环境变量");
-      }
+      if (connector.get("credential_ref") != null)
+        credential = ConnectorCredentialVault.resolve(connector.get("credential_ref").toString(), credentialKey);
       var reference = object(version.get("reference"));
       String north = switch (Objects.toString(reference.get("north_reference"), "GRID_NORTH")) {
         case "TRUE_NORTH" -> "true north";
@@ -466,8 +487,14 @@ public class ConnectorCenterController {
       var result = object(response.body());
       s.audit(fieldId, "SEND", "CONNECTOR", id.toString(), Map.of("surveyVersionId", versionId,
           "count", result.getOrDefault("count", 0), "delivery", result.getOrDefault("delivery", "UNKNOWN")));
-      s.jdbc.update("INSERT INTO drilling_connector_run(connector_id,field_id,outcome,record_count,survey_version_id,message,create_by) VALUES(?,?,'SUCCESS',?,?,?,?)",
-          id, fieldId, result.getOrDefault("count", 0), versionId, "已按所选轨迹版本生成并发送数据", ShiroUtils.getLoginName());
+      int sentCount=integer(result.get("count"),0,0,2_000_000);
+      String delivery=Objects.toString(result.get("delivery"),"UNKNOWN");
+      int acknowledgedCount=Set.of("COMMITTED","TRANSPORT_SENT","REMOTE_ACCEPTED").contains(delivery)?sentCount:0;
+      double completeness=sentCount==0?1.0:(double)acknowledgedCount/sentCount;
+      String outcome="GENERATED".equals(delivery)?"GENERATED":(completeness>=0.995?"SUCCESS":"UNACKNOWLEDGED");
+      String message="GENERATED".equals(delivery)?"交换文件已生成，尚未确认外部接收":"已按所选轨迹版本发送，传输确认方式："+delivery;
+      s.jdbc.update("INSERT INTO drilling_connector_run(connector_id,field_id,outcome,record_count,sent_count,acknowledged_count,completeness_ratio,survey_version_id,message,retention_until,create_by) VALUES(?,?,?,?,?,?,?,?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 90 DAY),?)",
+          id, fieldId, outcome, sentCount, sentCount, acknowledgedCount, completeness, versionId, message, ShiroUtils.getLoginName());
       if (result.get("contentBase64") != null) {
         byte[] bytes = Base64.getDecoder().decode(result.get("contentBase64").toString());
         String extension = Objects.toString(result.get("extension"), "dat");
@@ -503,7 +530,10 @@ public class ConnectorCenterController {
 
   private Map<String, Object> run(Long fieldId, Long id, String actor) {
     if (!running.add(id)) return Map.of("id", id, "outcome", "BUSY");
-    long started=System.nanoTime();var timings=new LinkedHashMap<String,Object>();
+    long started=System.nanoTime();
+    long initialMemory=residentMemoryBytes();
+    var timings=new LinkedHashMap<String,Object>();
+    int reconnectCount=0, backfillCount=0;
     try {
       var c = load(fieldId, id);
       if ("DISABLED".equals(c.get("status"))) return Map.of("id", id, "outcome", "DISABLED");
@@ -512,11 +542,7 @@ public class ConnectorCenterController {
       String credential = "";
       if (c.get("credential_ref") != null) {
         String ref = c.get("credential_ref").toString();
-        if (!ref.startsWith("env:"))
-          throw new IllegalArgumentException("credential reference not configured");
-        credential = Objects.toString(System.getenv(ref.substring(4)), "");
-        if (credential.isEmpty())
-          throw new IllegalArgumentException("credential environment variable missing");
+        credential = ConnectorCredentialVault.resolve(ref, credentialKey);
       }
       List<Map<String, Object>> records;
       Map<String, Object> nextCursor;
@@ -535,6 +561,8 @@ public class ConnectorCenterController {
           request.put("endpoint", c.get("endpoint_uri"));
           request.put("config", config);
           request.put("cursor", cursor);
+          request.put("includeArrivalMetadata", true);
+          if (cursor.get("backfill") instanceof Map<?, ?> backfill) request.put("backfill", object(backfill));
           request.put("credential", credential);
           if (Set.of("CSV", "EXCEL").contains(c.get("connector_type"))) {
             List<Map<String,Object>> sourceData = new ArrayList<>();
@@ -571,6 +599,18 @@ public class ConnectorCenterController {
                 .stream().map(BusinessCenterSupport::object).toList();
         nextCursor = object(answer.get("cursor"));
         transport=Objects.toString(answer.get("transport"),"CONNECTED");
+        reconnectCount = Math.max(integer(nextCursor.get("reconnectCount"), 0, 0, 1_000_000),
+            integer(answer.get("reconnectCount"), 0, 0, 1_000_000));
+        backfillCount = integer(nextCursor.get("backfill_count"), 0, 0, 2_000_000);
+        if (config.get("backfillOnReconnect") instanceof Boolean enabled && enabled
+            && nextCursor.get("backfill") == null
+            && nextCursor.get("source_timestamp") != null) {
+          nextCursor.put("lastSourceTimestamp", nextCursor.get("source_timestamp"));
+        }
+        if (Boolean.TRUE.equals(nextCursor.remove("backfill_done"))) {
+          nextCursor.remove("backfill");
+          nextCursor.remove("backfill_offset");
+        }
         // Persist received transport data before normalization. Retry resumes this batch, not the
         // live socket.
         s.jdbc.update(
@@ -578,6 +618,18 @@ public class ConnectorCenterController {
             JSON.toJSONString(Map.of("pendingRecords", records, "nextCursor", nextCursor,"nextTransport",transport)),
             id);
       }
+      // Keep the transport arrival timestamp until durable ingest and its
+      // calculation have completed.  Measuring before the gateway call would
+      // omit the very work this SLA is intended to cover.
+      List<Long> receivedAtEpochMs=new ArrayList<>();
+      List<Map<String,Object>> cleanRecords=new ArrayList<>(records.size());
+      for(Map<String,Object> row:records){
+        Map<String,Object> clean=new LinkedHashMap<>(row);
+        Object receivedAt=clean.remove("_connector_received_at_epoch_ms");
+        receivedAtEpochMs.add(receivedAt instanceof Number n ? n.longValue() : null);
+        cleanRecords.add(clean);
+      }
+      records=cleanRecords;
       long geometryStarted=System.nanoTime();timings.put("transport_decode_and_inbox_ms",(geometryStarted-transportStarted)/1_000_000.0);
       // Normalize only received measurements; the immutable stored prefix is
       // already in the project's grid reference and must not rotate again.
@@ -608,7 +660,16 @@ public class ConnectorCenterController {
                       "flush",
                       true),
                   actor);
+      long persistedAndCalculatedAt=System.currentTimeMillis();
+      List<Double> recordLatencies=new ArrayList<>();
+      for(Long receivedAt:receivedAtEpochMs){
+        if(receivedAt!=null){
+          double elapsed=persistedAndCalculatedAt-receivedAt.doubleValue();
+          if(Double.isFinite(elapsed))recordLatencies.add(elapsed);
+        }
+      }
       long cursorStarted=System.nanoTime();timings.put("ingest_gateway_ms",(cursorStarted-ingestStarted)/1_000_000.0);timings.putAll(object(result.get("timings")));
+      timings.put("persisted_and_calculated_at_epoch_ms",persistedAndCalculatedAt);
       // A concurrent disable takes precedence over completion of an in-flight read.
       s.jdbc.update(
           "UPDATE drilling_realtime_connector SET"
@@ -617,20 +678,89 @@ public class ConnectorCenterController {
           "RECONNECTING".equals(transport)?"RECONNECTING":"CONNECTED",
           JSON.toJSONString(nextCursor),
           id);
-      timings.put("cursor_commit_ms",(System.nanoTime()-cursorStarted)/1_000_000.0);timings.put("connector_processing_ms",(System.nanoTime()-started)/1_000_000.0);
-      if(!records.isEmpty())s.jdbc.update(
-          "INSERT INTO"
-              + " drilling_connector_run(connector_id,field_id,outcome,record_count,survey_version_id,message,timings_json,create_by)"
-              + " VALUES(?,?,'SUCCESS',?,?,?,?,?)",
-          id,
-          fieldId,
-          records.size(),
-          result.get("persisted_survey_version_id"),
-          "已读取并完成持久化检查",
-          JSON.toJSONString(timings),
-          actor);
+      timings.put("cursor_commit_ms",(System.nanoTime()-cursorStarted)/1_000_000.0);
+      timings.put("connector_processing_ms",(System.nanoTime()-started)/1_000_000.0);
       timings.put("connector_total_ms",(System.nanoTime()-started)/1_000_000.0);
-      return Map.of("id", id, "outcome", "SUCCESS", "count", records.size(),"timings",timings);
+      if(!recordLatencies.isEmpty()){
+        timings.put("record_latency_p50_ms",percentile(recordLatencies,0.50));
+        timings.put("record_latency_p95_ms",percentile(recordLatencies,0.95));
+      }
+      timings.put("latency_sample_count",recordLatencies.size());
+      int receivedCount=records.size();
+      int sentCount=receivedCount;
+      int invalidCount=listSize(result.get("invalid"))
+          + integer(result.get("gateway_invalid_count"),0,0,2_000_000);
+      int lateCount=listSize(result.get("out_of_order_events"));
+      int duplicateCount=integer(result.get("duplicate_events"),
+          integer(result.get("duplicates"),0,0,2_000_000),0,2_000_000);
+      int parsedCount=Math.max(0,receivedCount-invalidCount);
+      int missingCount=missingSequenceCount(result.get("missing"));
+      int acknowledgedCount=Math.min(receivedCount,
+          listSize(result.get("accepted"))+listSize(result.get("flushed"))
+              +invalidCount+lateCount+duplicateCount);
+      int expectedCount=receivedCount+missingCount;
+      Double completeness=expectedCount==0?null:(double)acknowledgedCount/expectedCount;
+      Double parseSuccess=receivedCount==0?null:(double)parsedCount/receivedCount;
+      Double latencyAverage=recordLatencies.isEmpty()?null:recordLatencies.stream().mapToDouble(Double::doubleValue).average().orElseThrow();
+      Double latencyP50=percentile(recordLatencies,0.50), latencyP95=percentile(recordLatencies,0.95);
+      long memoryEnd=residentMemoryBytes();
+      String memorySource=memoryMetricSource();
+      long serviceStartedEpochMs=ManagementFactory.getRuntimeMXBean().getStartTime();
+      List<Map<String,Object>> baselineRows=s.jdbc.queryForList(
+          "SELECT memory_end_bytes,TIMESTAMPDIFF(MICROSECOND,create_time,CURRENT_TIMESTAMP(3))/1000.0 age_ms FROM drilling_connector_run WHERE memory_end_bytes IS NOT NULL"
+              + " AND create_time<=DATE_SUB(CURRENT_TIMESTAMP,INTERVAL 24 HOUR)"
+              + " AND create_time>=DATE_SUB(CURRENT_TIMESTAMP,INTERVAL 25 HOUR)"
+              + " AND JSON_UNQUOTE(JSON_EXTRACT(timings_json,'$.service_started_epoch_ms'))=?"
+              + " ORDER BY create_time DESC LIMIT 1",
+          Long.toString(serviceStartedEpochMs));
+      Long memoryBaseline=baselineRows.isEmpty()?null:((Number)baselineRows.get(0).get("memory_end_bytes")).longValue();
+      Double memoryBaselineAgeMs=baselineRows.isEmpty()?null:((Number)baselineRows.get(0).get("age_ms")).doubleValue();
+      long memoryStart=memoryBaseline==null?initialMemory:memoryBaseline;
+      Double growth=memoryBaseline==null||memoryBaseline<=0||memoryBaselineAgeMs==null||memoryBaselineAgeMs<=0||"JVM_HEAP_FALLBACK".equals(memorySource)?null:
+          ((double)(memoryEnd-memoryBaseline)/memoryBaseline)*(24.0*60*60*1000/memoryBaselineAgeMs);
+      timings.put("service_started_epoch_ms",serviceStartedEpochMs);
+      timings.put("service_uptime_ms",ManagementFactory.getRuntimeMXBean().getUptime());
+      timings.put("continuous_72h_observed",ManagementFactory.getRuntimeMXBean().getUptime()>=72L*60*60*1000);
+      timings.put("memory_24h_baseline_available",memoryBaseline!=null);
+      timings.put("memory_24h_baseline_age_ms",memoryBaselineAgeMs);
+      Object skew=result.get("timestamp_skew_ms");
+      int alignmentSamples=integer(result.get("timestamp_alignment_samples"),0,0,2_000_000);
+      timings.put("memory_metric_source",memorySource);
+      timings.put("received_count",receivedCount);
+      timings.put("expected_count",expectedCount);
+      timings.put("missing_sequence_count",missingCount);
+      timings.put("timestamp_alignment_samples",alignmentSamples);
+      boolean qualityMeasured=receivedCount>0 && recordLatencies.size()==receivedCount;
+      boolean qualityPass=qualityMeasured && completeness!=null && completeness>=0.995 && parseSuccess!=null && parseSuccess>=0.999
+          && recordLatencies.stream().allMatch(value->value>=0)
+          && latencyP50!=null && latencyP50<=2000
+          && latencyP95!=null && latencyP95<=5000
+          && (alignmentSamples==0 || (skew instanceof Number n && n.doubleValue()<=1000))
+          && (growth==null || growth<=0.05);
+      boolean evidenceComplete=qualityMeasured
+          && ManagementFactory.getRuntimeMXBean().getUptime()>=72L*60*60*1000
+          && memoryBaseline!=null && growth!=null && growth<=0.05;
+      timings.put("acceptance_evidence_complete",evidenceComplete);
+      String outcome=receivedCount==0?"NO_DATA":(!qualityPass?"QUALITY_FAILED":(evidenceComplete?"SUCCESS":"OBSERVING"));
+      s.jdbc.update("INSERT INTO drilling_connector_run(connector_id,field_id,outcome,record_count,received_count,sent_count,acknowledged_count,parsed_count,invalid_count,duplicate_count,isolated_count,backfill_count,completeness_ratio,parse_success_ratio,latency_avg_ms,latency_p50_ms,latency_p95_ms,reconnect_count,source_time_skew_ms,memory_start_bytes,memory_end_bytes,memory_growth_ratio,retention_until,survey_version_id,message,timings_json,create_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 90 DAY),?,?,?,?)",
+          id,fieldId,outcome,receivedCount,receivedCount,sentCount,acknowledgedCount,parsedCount,invalidCount,duplicateCount,invalidCount+lateCount,backfillCount,completeness,parseSuccess,latencyAverage,latencyP50,latencyP95,reconnectCount,skew,memoryStart,memoryEnd,growth,result.get("persisted_survey_version_id"),receivedCount==0?"本轮未收到新数据":qualityPass?(evidenceComplete?"本轮质量达标，72小时和24小时观察证据齐全":"本轮质量样本达标，仍在收集72小时运行和24小时内存基线") : "接入质量未达到配置阈值，请检查来源和链路",JSON.toJSONString(timings),actor);
+      Map<String,Object> metrics=new LinkedHashMap<>();
+      metrics.put("received",receivedCount);metrics.put("sent",sentCount);metrics.put("acknowledged",acknowledgedCount);
+      metrics.put("parsed",parsedCount);metrics.put("invalid",invalidCount);
+      metrics.put("duplicates",duplicateCount);metrics.put("isolated",invalidCount+lateCount);
+      metrics.put("expected",expectedCount);metrics.put("missing",missingCount);
+      metrics.put("completeness",completeness);metrics.put("parseSuccess",parseSuccess);
+      metrics.put("timestampAlignmentSamples",alignmentSamples);
+      metrics.put("latencyAverageMs",latencyAverage);metrics.put("latencyP50Ms",latencyP50);metrics.put("latencyP95Ms",latencyP95);metrics.put("reconnects",reconnectCount);
+      metrics.put("qualityMeasured",qualityMeasured);
+      metrics.put("backfill",backfillCount);metrics.put("memoryGrowth",growth);metrics.put("qualityPass",qualityPass);
+      metrics.put("acceptanceEvidenceComplete",evidenceComplete);
+      metrics.put("serviceUptimeMs",ManagementFactory.getRuntimeMXBean().getUptime());
+      if (receivedCount>0 && !qualityPass) try { events.alert(fieldId, BusinessEventService.number(c.get("well_id")),
+          "DATA_QUALITY", "CONNECTOR_QUALITY:"+id+":"+System.currentTimeMillis(),
+          "连接器接入质量未达标："+c.get("connector_name"), metrics); } catch (Exception ignored) { }
+      return Map.of("id", id, "outcome", outcome, "count", records.size(),"timings",timings,
+          "metrics",metrics);
     } catch (Exception e) {
       if (e instanceof InterruptedException) Thread.currentThread().interrupt();
       String message = "接入失败（" + e.getClass().getSimpleName() + "），请检查服务、协议、凭据引用及基线测斜版本";
@@ -640,7 +770,19 @@ public class ConnectorCenterController {
       cursor.put("failures", failures);
       cursor.put(
           "nextAttemptAt",
-          System.currentTimeMillis() + Math.min(300, 5L * (1L << Math.min(failures, 6))) * 1000);
+          System.currentTimeMillis() + Math.min(10, 1L * (1L << Math.min(failures - 1, 3))) * 1000);
+      Map<String,Object> failedConfig=object(c.get("config_json"));
+      String connectorType=Objects.toString(c.get("connector_type"),"");
+      if (Boolean.TRUE.equals(failedConfig.get("backfillOnReconnect"))
+          && cursor.get("lastSourceTimestamp") != null) {
+        cursor.put("backfill", Map.of("from", cursor.get("lastSourceTimestamp"), "to", Instant.now().toString()));
+      } else if (Set.of("WITSML_1_4_1","WITSML_2_0").contains(connectorType)) {
+        // WITSML object reads expose a complete trajectory snapshot instead of a
+        // standard time-window query. Replay the snapshot from its own cursor;
+        // the durable inbox makes already committed stations idempotent.
+        cursor.put("backfill", Map.of("mode","OBJECT_SNAPSHOT","from",Objects.toString(c.get("last_heartbeat"),""),"to",Instant.now().toString()));
+        cursor.put("backfill_offset",0);
+      }
       s.jdbc.update(
           "UPDATE drilling_realtime_connector SET"
               + " status=IF(status='DISABLED','DISABLED','RECONNECTING'),last_error=?,cursor_json=?"
@@ -649,8 +791,8 @@ public class ConnectorCenterController {
           JSON.toJSONString(cursor),
           id);
       s.jdbc.update(
-          "INSERT INTO drilling_connector_run(connector_id,field_id,outcome,message,timings_json,create_by)"
-              + " VALUES(?,?,'FAILED',?,?,?)",
+          "INSERT INTO drilling_connector_run(connector_id,field_id,outcome,message,timings_json,retention_until,create_by)"
+              + " VALUES(?,?,'FAILED',?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 90 DAY),?)",
           id,
           fieldId,
           message,
@@ -669,6 +811,68 @@ public class ConnectorCenterController {
     }
   }
 
+  private static int listSize(Object value) {
+    return value instanceof List<?> list ? list.size() : 0;
+  }
+
+  static Double percentile(List<Double> values, double probability) {
+    if (values.isEmpty()) return null;
+    values.sort(Double::compareTo);
+    int index=(int)Math.ceil(probability*values.size())-1;
+    return values.get(Math.max(0,Math.min(values.size()-1,index)));
+  }
+
+  private static long residentMemoryBytes() {
+    try {
+      Path status=Path.of("/proc/self/status");
+      if(Files.isReadable(status)) {
+        for(String line:Files.readAllLines(status)) {
+          if(line.startsWith("VmRSS:")) {
+            String value=line.substring("VmRSS:".length()).trim().split("\\s+")[0];
+            return Math.max(0L,Long.parseLong(value)*1024L);
+          }
+        }
+      }
+    } catch(Exception ignored) { }
+    try {
+      Process process=new ProcessBuilder("ps","-o","rss=","-p",Long.toString(ProcessHandle.current().pid()))
+          .redirectErrorStream(true).start();
+      String output=new String(process.getInputStream().readAllBytes(),java.nio.charset.StandardCharsets.US_ASCII).trim();
+      if(process.waitFor(1,java.util.concurrent.TimeUnit.SECONDS) && !output.isEmpty())
+        return Math.max(0L,Long.parseLong(output.split("\\s+")[0])*1024L);
+    } catch(Exception ignored) { }
+    Runtime runtime=Runtime.getRuntime();
+    return Math.max(0L, runtime.totalMemory()-runtime.freeMemory());
+  }
+
+  private static String memoryMetricSource() {
+    try {
+      Path status=Path.of("/proc/self/status");
+      if(Files.isReadable(status) && Files.readAllLines(status).stream().anyMatch(line->line.startsWith("VmRSS:"))) return "PROCESS_RSS_PROC";
+    } catch(Exception ignored) { }
+    try {
+      Process process=new ProcessBuilder("ps","-o","rss=","-p",Long.toString(ProcessHandle.current().pid())).start();
+      boolean available=process.waitFor(1,java.util.concurrent.TimeUnit.SECONDS);
+      process.destroyForcibly();
+      if(available) return "PROCESS_RSS_PS";
+    } catch(Exception ignored) { }
+    return "JVM_HEAP_FALLBACK";
+  }
+
+  private static int missingSequenceCount(Object value) {
+    if(!(value instanceof List<?> rows)) return 0;
+    long total=0;
+    for(Object row:rows) {
+      if(!(row instanceof Map<?,?> map)) continue;
+      try {
+        long from=Long.parseLong(String.valueOf(map.get("from_sequence")));
+        long to=Long.parseLong(String.valueOf(map.get("to_sequence")));
+        if(to>=from) total=Math.min(2_000_000L,total+to-from+1);
+      } catch(Exception ignored) { }
+    }
+    return (int)total;
+  }
+
   @Scheduled(initialDelay = 20000, fixedDelay = 1000)
   public void pollEnabled() {
     for (var c :
@@ -682,7 +886,7 @@ public class ConnectorCenterController {
       long now = System.currentTimeMillis();
       if (cursor.get("nextAttemptAt") instanceof Number n && n.longValue() > now) continue;
       java.util.Date heartbeat = c.get("last_heartbeat") instanceof java.util.Date d ? d : null;
-      if (heartbeat != null
+      if (!"RECONNECTING".equals(c.get("status")) && heartbeat != null
           && now - heartbeat.getTime() < integer(config.get("pollSeconds"), 1, 1, 3600) * 1000L)
         continue;
       String actor = Objects.toString(c.get("update_by"), Objects.toString(c.get("create_by"), ""));
@@ -713,6 +917,21 @@ public class ConnectorCenterController {
         } catch (Exception e) {disableRevoked(id);}
         finally{scheduled.remove(id);}
       }); } catch(java.util.concurrent.RejectedExecutionException full) {scheduled.remove(id);}
+    }
+  }
+
+  /** Keep connector run/audit evidence for at least the required 90 days. */
+  @Scheduled(initialDelay = 90000, fixedDelay = 86400000)
+  public void cleanupConnectorRunLedger() {
+    try {
+      Integer configured = s.jdbc.queryForObject(
+          "SELECT CAST(config_value AS UNSIGNED) FROM sys_config WHERE config_key='drilling.connector.logRetentionDays'",
+          Integer.class);
+      int days = configured == null ? 90 : Math.max(90, configured);
+      s.jdbc.update("DELETE FROM drilling_connector_run WHERE create_time < TIMESTAMPADD(DAY, -?, CURRENT_TIMESTAMP)", days);
+    } catch (Exception ignored) {
+      // Startup ordering and older installations may not have the optional setting yet;
+      // no cleanup is safer than deleting evidence with an unknown retention policy.
     }
   }
 

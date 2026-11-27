@@ -13,31 +13,37 @@ def mapping(config: dict) -> dict:
 
 
 def decode(content: bytes, config: dict, partial: str = "") -> tuple[list[dict], str]:
-    text = partial + content.decode("ascii")
+    text = partial + content.decode("ascii", errors="replace")
     items = mapping(config); rows = []
     while "!!" in text:
         packet, text = text.split("!!", 1)
+        raw_packet = packet[-4096:]
         if "&&" not in packet:
-            raise ValueError("WITS 缺少 && 记录起始标记")
+            rows.append({"_parse_error": "WITS 缺少 && 记录起始标记", "_raw": raw_packet})
+            continue
         packet = packet.rsplit("&&", 1)[1]
-        values = {}
-        for line in packet.splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            if len(line) < 5 or not line[:4].isdigit():
-                raise ValueError("WITS 项必须以四位项码开头")
-            values[line[:4]] = line[4:].strip()
-        row = {}
-        if not any(code in values for code in items.values()):
-            continue  # Other WITS record types are not trajectory measurements.
-        for key, code in items.items():
-            if code not in values:
-                raise ValueError("WITS 记录缺少已配置测斜项 " + code)
-            value = float(values[code])
-            if not math.isfinite(value):
-                raise ValueError("WITS 测点包含非有限数值")
-            row[key] = value
+        try:
+            values = {}
+            for line in packet.splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                if len(line) < 5 or not line[:4].isdigit():
+                    raise ValueError("WITS 项必须以四位项码开头")
+                values[line[:4]] = line[4:].strip()
+            if not any(code in values for code in items.values()):
+                continue  # Other WITS record types are not trajectory measurements.
+            row = {}
+            for key, code in items.items():
+                if code not in values:
+                    raise ValueError("WITS 记录缺少已配置测斜项 " + code)
+                value = float(values[code])
+                if not math.isfinite(value):
+                    raise ValueError("WITS 测点包含非有限数值")
+                row[key] = value
+        except (TypeError, ValueError) as exc:
+            rows.append({"_parse_error": f"WITS测点解析失败：{exc}", "_raw": packet[-4096:]})
+            continue
         if config.get("lengthUnit", "m") == "ft":
             row["md"] *= 0.3048
         if config.get("angleUnit", "deg") == "rad":

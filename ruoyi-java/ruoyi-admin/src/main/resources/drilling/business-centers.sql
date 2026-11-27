@@ -33,6 +33,17 @@ CREATE TABLE IF NOT EXISTS drilling_connector_run (
  run_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, connector_id BIGINT NOT NULL,
  field_id BIGINT NOT NULL, outcome VARCHAR(16) NOT NULL, record_count INT NOT NULL DEFAULT 0,
  survey_version_id BIGINT NULL, message VARCHAR(500) NULL, timings_json JSON NULL,
+ received_count INT NOT NULL DEFAULT 0, sent_count INT NOT NULL DEFAULT 0,
+ acknowledged_count INT NOT NULL DEFAULT 0, parsed_count INT NOT NULL DEFAULT 0,
+ invalid_count INT NOT NULL DEFAULT 0, duplicate_count INT NOT NULL DEFAULT 0,
+ isolated_count INT NOT NULL DEFAULT 0, backfill_count INT NOT NULL DEFAULT 0,
+ completeness_ratio DECIMAL(8,6) NULL DEFAULT NULL,
+ parse_success_ratio DECIMAL(8,6) NULL DEFAULT NULL,
+ latency_avg_ms DECIMAL(14,3) NULL,
+ latency_p50_ms DECIMAL(14,3) NULL, latency_p95_ms DECIMAL(14,3) NULL,
+ reconnect_count INT NOT NULL DEFAULT 0, source_time_skew_ms DECIMAL(14,3) NULL,
+ memory_start_bytes BIGINT NULL, memory_end_bytes BIGINT NULL,
+ memory_growth_ratio DECIMAL(12,8) NULL, retention_until DATETIME NULL,
  create_by VARCHAR(64) NOT NULL, create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  KEY idx_connector_run(connector_id,create_time),
  CONSTRAINT fk_connector_run FOREIGN KEY(connector_id) REFERENCES drilling_realtime_connector(connector_id)
@@ -52,6 +63,37 @@ SET @connector_timing_ddl = IF((SELECT COUNT(*) FROM information_schema.columns 
 PREPARE connector_timing_stmt FROM @connector_timing_ddl;
 EXECUTE connector_timing_stmt;
 DEALLOCATE PREPARE connector_timing_stmt;
+
+-- V70: durable connector quality and performance ledger.  Every statement is
+-- idempotent because this script is executed during application bootstrap.
+SET @connector_quality_ddl = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='drilling_connector_run' AND column_name='received_count')=0,
+ 'ALTER TABLE drilling_connector_run ADD COLUMN received_count INT NOT NULL DEFAULT 0, ADD COLUMN sent_count INT NOT NULL DEFAULT 0, ADD COLUMN acknowledged_count INT NOT NULL DEFAULT 0, ADD COLUMN parsed_count INT NOT NULL DEFAULT 0, ADD COLUMN invalid_count INT NOT NULL DEFAULT 0, ADD COLUMN duplicate_count INT NOT NULL DEFAULT 0, ADD COLUMN isolated_count INT NOT NULL DEFAULT 0, ADD COLUMN backfill_count INT NOT NULL DEFAULT 0, ADD COLUMN completeness_ratio DECIMAL(8,6) NULL DEFAULT NULL, ADD COLUMN parse_success_ratio DECIMAL(8,6) NULL DEFAULT NULL, ADD COLUMN latency_avg_ms DECIMAL(14,3) NULL, ADD COLUMN latency_p50_ms DECIMAL(14,3) NULL, ADD COLUMN latency_p95_ms DECIMAL(14,3) NULL, ADD COLUMN reconnect_count INT NOT NULL DEFAULT 0, ADD COLUMN source_time_skew_ms DECIMAL(14,3) NULL, ADD COLUMN memory_start_bytes BIGINT NULL, ADD COLUMN memory_end_bytes BIGINT NULL, ADD COLUMN memory_growth_ratio DECIMAL(12,8) NULL, ADD COLUMN retention_until DATETIME NULL', 'SELECT 1');
+PREPARE connector_quality_stmt FROM @connector_quality_ddl;
+EXECUTE connector_quality_stmt;
+DEALLOCATE PREPARE connector_quality_stmt;
+SET @connector_avg_latency_ddl = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='drilling_connector_run' AND column_name='latency_avg_ms')=0,'ALTER TABLE drilling_connector_run ADD COLUMN latency_avg_ms DECIMAL(14,3) NULL','SELECT 1');
+PREPARE connector_avg_latency_stmt FROM @connector_avg_latency_ddl;
+EXECUTE connector_avg_latency_stmt;
+DEALLOCATE PREPARE connector_avg_latency_stmt;
+ALTER TABLE drilling_connector_run MODIFY COLUMN completeness_ratio DECIMAL(8,6) NULL DEFAULT NULL, MODIFY COLUMN parse_success_ratio DECIMAL(8,6) NULL DEFAULT NULL;
+UPDATE drilling_connector_run SET completeness_ratio=NULL,parse_success_ratio=NULL WHERE received_count=0 AND sent_count=0 AND acknowledged_count=0 AND parsed_count=0;
+INSERT INTO sys_config(config_name,config_key,config_value,config_type,create_by,create_time,remark)
+SELECT '连接器运行日志保留天数','drilling.connector.logRetentionDays','90','Y','system',NOW(),'运行记录至少保留90天；仅清理超过保留期的连接器运行记录'
+WHERE NOT EXISTS(SELECT 1 FROM sys_config WHERE config_key='drilling.connector.logRetentionDays');
+INSERT IGNORE INTO drilling_schema_version(version_code,script_name,status,applied_by,notes)
+VALUES('V70','V70__connector_quality_metrics.sql','APPLIED','application','连接器对账、解析率、时延、重连、内存和日志保留指标');
+
+-- V71: submitted connector credentials are stored as authenticated ciphertext.
+SET @connector_credential_ddl = IF(
+ (SELECT character_maximum_length FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='drilling_realtime_connector' AND column_name='credential_ref') < 4096,
+ 'ALTER TABLE drilling_realtime_connector MODIFY COLUMN credential_ref VARCHAR(4096) NULL', 'SELECT 1');
+PREPARE connector_credential_stmt FROM @connector_credential_ddl;
+EXECUTE connector_credential_stmt;
+DEALLOCATE PREPARE connector_credential_stmt;
+INSERT IGNORE INTO drilling_schema_version(version_code,script_name,status,applied_by,notes)
+VALUES('V71','V71__encrypt_connector_credentials.sql','APPLIED','application','连接器凭据使用AES-GCM密文保存');
+INSERT IGNORE INTO drilling_schema_version(version_code,script_name,status,applied_by,notes)
+VALUES('V72','V72__connector_metric_evidence.sql','APPLIED','application','未采样的连接器质量比例保持未知，并记录平均延迟');
 
 INSERT IGNORE INTO sys_menu(menu_id,menu_name,parent_id,order_num,url,target,menu_type,visible,is_refresh,perms,icon,create_by,create_time)
 VALUES(7100,'业务管理',7000,4,'/drilling/centers','','M','0','1','','list','system',NOW());
