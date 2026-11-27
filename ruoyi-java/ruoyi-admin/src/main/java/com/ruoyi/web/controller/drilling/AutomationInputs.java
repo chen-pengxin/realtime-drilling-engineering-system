@@ -20,7 +20,7 @@ public class AutomationInputs {
   @SuppressWarnings("unchecked") static List<Map<String,Object>> rows(Object value){return value instanceof List<?> v?(List<Map<String,Object>>)v:List.of();}
 
   Map<String,Object> seal(Long field,Long bore,Map<String,Object> configuration){
-    String scopeHash=scopeHash(field);
+    String scopeHash=scopeHash(field),relations=relationsHash(field);long sealedAt=System.currentTimeMillis();
     var ref=db.queryForMap("SELECT h.survey_version_id,b.well_id,b.wellbore_id FROM drilling_trajectory_head h "
       +"JOIN drilling_wellbore b ON b.wellbore_id=h.wellbore_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id "
       +"JOIN drilling_well w ON w.well_id=b.well_id WHERE x.field_id=? AND b.wellbore_id=? AND h.trajectory_kind='ACTUAL' "
@@ -62,12 +62,13 @@ public class AutomationInputs {
       String issue=TrajectoryReferenceFrames.incompatibility(obj(v.get("reference")),target);
       if(issue!=null){if(Boolean.TRUE.equals(manual))throw new IllegalArgumentException("已选择邻井坐标基准不兼容："+issue);continue;}
       var decision=NeighborSelectionPolicy.evaluate(refBounds,bounds(v,target),NeighborSelectionPolicy.automaticMargin(defaults),NeighborSelectionPolicy.manualRadius(defaults),manual,true);
-      if(decision.included())selected.add(new LinkedHashMap<>(Map.of("wellbore_id",v.get("wellbore_id"),"well_id",v.get("well_id"),"survey_version_id",v.get("survey_version_id"),"trajectory_kind",v.get("trajectory_kind"),"role","NEIGHBOR")));
+      if(decision.included())selected.add(new LinkedHashMap<>(Map.of("wellbore_id",v.get("wellbore_id"),"well_id",v.get("well_id"),"survey_version_id",v.get("survey_version_id"),"trajectory_kind",v.get("trajectory_kind"),"role","NEIGHBOR","pinned","PINNED".equals(candidate.get("version_policy")))));
     }
     var out=new LinkedHashMap<String,Object>();out.putAll(ref);out.put("field_id",field);
     out.put("neighbors",selected);out.put("defaults",defaults);out.put("engineering_config_version",configuration.get("config_version"));
-    out.put("target_design_version_id",targetDesign);out.put("scope_hash",scopeHash);
-    if(!scopeHash.equals(scopeHash(field)))throw new IllegalStateException("工程关系正在更新，稍后重试封存输入");
+    out.put("target_design_version_id",targetDesign);out.put("scope_hash",scopeHash);out.put("relations_hash",relations);out.put("sealed_at_ms",sealedAt);
+    out.put("maximum_md",rows(version.get("stations")).get(rows(version.get("stations")).size()-1).get("md"));out.put("station_count",rows(version.get("stations")).size());
+    if(!relations.equals(relationsHash(field)))throw new IllegalStateException("工程关系正在更新，稍后重试封存输入");
     return out;
   }
   /** Metadata-only fingerprint also detects status, pinned-neighbor and membership changes. */
@@ -79,6 +80,26 @@ public class AutomationInputs {
       +"WHERE x.field_id=? ORDER BY x.wellbore_id,h.trajectory_kind",field);
     var selections=db.queryForList("SELECT reference_wellbore_id,neighbor_wellbore_id,included,version_policy,pinned_version_id FROM drilling_neighbor_selection WHERE field_id=? ORDER BY reference_wellbore_id,neighbor_wellbore_id",field);
     return NativeEngineSupport.hash(SurveyVersionMetadata.canonical(Map.of("heads",heads,"neighbors",selections)));
+  }
+  String relationsHash(Long field){
+    var relationships=db.queryForList("SELECT x.wellbore_id,b.engineering_status,w.status,h.trajectory_kind,CASE WHEN h.trajectory_kind='DESIGN' THEN h.survey_version_id ELSE NULL END AS design_version,t.quality_status,t.reference_json FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id WHERE x.field_id=? ORDER BY x.wellbore_id,h.trajectory_kind",field);
+    var selections=db.queryForList("SELECT reference_wellbore_id,neighbor_wellbore_id,included,version_policy,pinned_version_id FROM drilling_neighbor_selection WHERE field_id=? ORDER BY reference_wellbore_id,neighbor_wellbore_id",field);
+    return NativeEngineSupport.hash(SurveyVersionMetadata.canonical(Map.of("relationships",relationships,"selections",selections)));
+  }
+  boolean matchesHeads(Map<String,Object> sealed,boolean allowAppend){
+    if(!Objects.equals(sealed.get("relations_hash"),relationsHash(id(sealed.get("field_id")))))return false;
+    for(var link:versionReferences(sealed)){
+      if("TARGET_DESIGN".equals(link.get("role")))continue;
+      try{TrajectoryProvenance.confirmedRoot(db,id(link.get("survey_version_id")));}catch(IllegalArgumentException e){return false;}
+      if(Boolean.TRUE.equals(link.get("pinned")))continue;
+      var heads=db.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind=?",link.get("wellbore_id"),link.get("trajectory_kind"));
+      if(heads.isEmpty())return false;
+      Object latest=heads.get(0).get("survey_version_id"),old=link.get("survey_version_id");
+      if(Objects.equals(String.valueOf(latest),String.valueOf(old)))continue;
+      if(!allowAppend||!"ACTUAL".equals(link.get("trajectory_kind")))return false;
+      Integer ancestor=db.queryForObject("WITH RECURSIVE chain AS (SELECT survey_version_id,parent_version_id,import_mode,0 depth FROM drilling_survey_version WHERE survey_version_id=? UNION ALL SELECT p.survey_version_id,p.parent_version_id,p.import_mode,c.depth+1 FROM drilling_survey_version p JOIN chain c ON p.survey_version_id=c.parent_version_id WHERE c.import_mode='INCREMENTAL' AND c.depth<255) SELECT COUNT(*) FROM chain WHERE survey_version_id=?",Integer.class,latest,old);
+      if(ancestor==null||ancestor==0)return false;
+    }return true;
   }
   /** Called only in the short publication transaction, never during an RPC. */
   void lockPublication(Long field){
@@ -96,9 +117,7 @@ public class AutomationInputs {
   Map<String,Object> version(Long field,Long id){
     var v=inputs.versionForAutomation(field,id);
     if(!"READY".equals(v.get("quality_status")))throw new IllegalArgumentException("正式轨迹尚不可用于计算");
-    var confirmed=db.queryForObject("SELECT COUNT(*) FROM drilling_survey_version s JOIN drilling_source_document d ON d.file_id=s.source_file_id "
-      +"JOIN drilling_source_review r ON r.source_id=d.source_id WHERE s.survey_version_id=? AND r.status='CONFIRMED'",Integer.class,id);
-    if(confirmed==null||confirmed==0)throw new IllegalArgumentException("来源文件尚未确认");
+    TrajectoryProvenance.confirmedRoot(db,id);
     return v;
   }
   private Double[] bounds(Map<String,Object> v,Map<String,Object> target){

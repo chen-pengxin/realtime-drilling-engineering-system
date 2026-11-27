@@ -1,0 +1,14 @@
+{
+  "description": "按真实测试方法构造的标准化输入帧；不是现场设备原始报文抓包",
+  "field_id": 13,
+  "well_id": 68,
+  "wellbore_id": 208,
+  "source": "CONNECTOR:isolated-live-qa",
+  "events": [
+    {
+      "md": 1242.257111,
+      "inclination": 20.33674,
+      "azimuth": 138.783644
+    }
+  ]
+}

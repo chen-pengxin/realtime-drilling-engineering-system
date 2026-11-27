@@ -124,10 +124,11 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
         const saved=await request({url:`/api/drilling/fields/${p}/automation/latest`,params:{wellboreId:chosen.wellbore_id},silentError:true})
         if(!valid())return
         network.value=saved.network||null
-        const task=saved.prediction,pose=task?.result?.predicted_pose||task?.result?.predicted_stations?.at(-1)
+        const task=saved.prediction?.input_is_current===false?null:saved.prediction,pose=task?.result?.predicted_pose||task?.result?.predicted_stations?.at(-1)
         prediction.value=pose?{source:'TRAINED_MODEL',point:{...pose,predicted:true,source:'PREDICTED_TRAINED_MODEL'},modelVersionId:task.model_version}:null
         futureRisk.value=saved.predicted_network?predictedNetworkRisk(saved.predicted_network,lastMeasured?.md):null
         const failed=(saved.jobs||[]).find(j=>j.stage==='COLLISION'&&['FAILED','INCOMPLETE','WAITING_CONFIGURATION'].includes(j.status))
+        if(saved.network_is_current===false&&network.value){neighborNotice.value=`已扫描至 MD ${Number(network.value.covered_through_md).toFixed(2)} m，最新数据正在处理；该快照不作为当前安全结论`;return}
         if(failed)error.value=failed.error_message||JSON.parse(failed.result_json||'{}').message||'后台防碰任务等待处理'
         else if(!network.value){const waiting=(saved.jobs||[]).find(j=>j.stage==='COLLISION'&&j.status==='NO_NEIGHBORS');neighborNotice.value=waiting?'当前没有符合选择关系、坐标基准和可用性要求的邻井':'后台防碰任务正在处理，页面仅展示已提交的正式结果'}
         return

@@ -228,7 +228,7 @@ public class ModelRepositoryController
         forwarded.put("device", text(body.get("device")) == null ? "cpu" : text(body.get("device")));
         Object timeout = body.get("timeout_seconds");
         forwarded.put("timeout_seconds", timeout == null ? 1 : timeout);
-        HttpRequest request = HttpRequest.newBuilder(URI.create(services==null?algorithmBaseUrl()+"/infer":services.endpoint("/infer")))
+        HttpRequest request = com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(services==null?algorithmBaseUrl()+"/infer":services.endpoint("/infer")))
                 .timeout(Duration.ofMinutes(6)).header("Accept", MediaType.APPLICATION_JSON_VALUE)
                 .header("Content-Type", MediaType.APPLICATION_JSON_VALUE)
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(forwarded))).build();

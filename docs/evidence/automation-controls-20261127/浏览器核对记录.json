@@ -1,0 +1,21 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "browser": "ChatGPT in-app browser",
+  "url": "http://127.0.0.1:5173/drilling/basic/config",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "checks": [
+    "触发事件、测点、井深、间隔与重试字段可见",
+    "再规划触发方式下拉包含达到等级和升级达到等级",
+    "训练设置弹窗可打开并取消，井场自动训练仍关闭",
+    "分组可展开和收起",
+    "后台任务刷新后显示等待参数确认与等待模型配置",
+    "浏览器错误日志为空",
+    "最终后端构建重启后重新打开训练设置并取消，刷新页面后配置入口仍可用，未保存工程参数"
+  ],
+  "savedConfiguration": false,
+  "engineeringApprovalBypassed": false,
+  "recheckedAfterCheckedAndRuntimeTransportFix": true
+}

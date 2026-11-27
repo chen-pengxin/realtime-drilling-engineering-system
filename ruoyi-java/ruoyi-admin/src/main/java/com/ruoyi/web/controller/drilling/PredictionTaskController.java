@@ -218,7 +218,7 @@ public class PredictionTaskController
 
     private ResponseEntity<String> call(String method, String path, String body) throws IOException, InterruptedException
     {
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(algorithmTarget(path)))
+        HttpRequest.Builder builder = com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(algorithmTarget(path)))
                 .timeout(Duration.ofMinutes(10)).header("Accept", MediaType.APPLICATION_JSON_VALUE);
         if (body == null) builder.method(method, HttpRequest.BodyPublishers.noBody());
         else builder.header("Content-Type", MediaType.APPLICATION_JSON_VALUE)

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import com.ruoyi.framework.security.DrillingDataScope;
 
-/** Read-only delivery. Browsers never start or own the automatic pipeline. */
+/** Result delivery and per-user read receipts. Browsers never own computation. */
 @RestController
 @RequestMapping("/api/drilling/fields/{fieldId}/automation")
 @RequiresAuthentication
@@ -30,35 +30,55 @@ public class AutomationController {
     var out=new LinkedHashMap<String,Object>();
     var heads=db.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind='ACTUAL'",wellboreId);
     if(heads.isEmpty())return Map.of("jobs",List.of());
-    Object version=heads.get(0).get("survey_version_id");
-    var jobs=db.queryForList("SELECT job_id,event_id,stage,status,input_json,result_json,error_message,attempts,created_at,started_at,finished_at FROM drilling_automation_job "
-      +"WHERE field_id=? AND wellbore_id=? AND JSON_UNQUOTE(JSON_EXTRACT(input_json,'$.survey_version_id'))=? ORDER BY job_id DESC LIMIT 40",fieldId,wellboreId,version.toString());
-    var selected=new HashMap<String,Map<String,Object>>();
-    String scope=inputs.scopeHash(fieldId),configuration=String.valueOf(configs.current().get("config_version"));
-    for(var job:jobs){var sealed=AutomationInputs.obj(job.get("input_json"));
-      if(!Objects.equals(scope,sealed.get("scope_hash"))||!configuration.equals(String.valueOf(sealed.get("engineering_config_version"))))continue;
-      var result=AutomationInputs.obj(job.get("result_json"));job.remove("input_json");selected.putIfAbsent(job.get("stage").toString(),job);
-      if(!Set.of("SUCCEEDED","INCOMPLETE").contains(String.valueOf(job.get("status"))))continue;
-      String stage=job.get("stage").toString();
-      if((stage.equals("COLLISION")&&!out.containsKey("network"))||(stage.equals("PREDICTED_COLLISION")&&!out.containsKey("predicted_network"))){
+    Object version=heads.get(0).get("survey_version_id");out.put("survey_version_id",version);
+    String configuration=String.valueOf(configs.current().get("config_version")),relations=inputs.relationsHash(fieldId);
+    var jobs=db.queryForList("SELECT job_id,event_id,stage,status,input_json,result_json,error_message,attempts,created_at,started_at,finished_at FROM drilling_automation_job WHERE field_id=? AND wellbore_id=? ORDER BY job_id DESC LIMIT 200",fieldId,wellboreId);
+    var selected=new LinkedHashMap<String,Map<String,Object>>();
+    for(var job:jobs){
+      var sealed=AutomationInputs.obj(job.get("input_json"));
+      if(!configuration.equals(String.valueOf(sealed.get("engineering_config_version")))||!Objects.equals(relations,sealed.get("relations_hash")))continue;
+      String stage=job.get("stage").toString();var result=AutomationInputs.obj(job.get("result_json"));job.remove("input_json");selected.putIfAbsent(stage,job);
+      if(!Set.of("SUCCEEDED","INCOMPLETE","LAGGING").contains(String.valueOf(job.get("status"))))continue;
+      boolean fresh=inputs.matchesHeads(sealed,false);
+      if(!fresh&&!inputs.matchesHeads(sealed,true))continue;
+      if((stage.equals("COLLISION")&&!out.containsKey("network"))||(stage.equals("PREDICTED_COLLISION")&&fresh&&!out.containsKey("predicted_network"))){
         String key=Objects.toString(result.get("record_key"),"");if(!key.startsWith("COLLISION:"))continue;
         Long task=Long.valueOf(key.substring(10));var tasks=db.queryForList("SELECT result_summary_json FROM anti_collision_task WHERE task_id=? AND field_id=?",task,fieldId);
         if(tasks.isEmpty())continue;var network=AutomationInputs.obj(tasks.get(0).get("result_summary_json"));
         var pairs=new ArrayList<Map<String,Object>>();for(var row:db.queryForList("SELECT result_json FROM anti_collision_result WHERE task_id=? ORDER BY result_id",task))pairs.add(AutomationInputs.obj(row.get("result_json")));
-        network.put("results",pairs);network.put("task_id",task);out.put(stage.equals("COLLISION")?"network":"predicted_network",network);
+        network.put("results",pairs);network.put("task_id",task);network.put("input_is_current",fresh);network.put("data_pending",!fresh);network.put("covered_through_md",sealed.get("maximum_md"));network.put("covered_survey_version_id",sealed.get("survey_version_id"));
+        if(!fresh){network.put("last_completed_risk_level",network.get("operational_risk_level"));network.put("operational_risk_level","UNKNOWN");network.put("risk_level","UNKNOWN");}
+        out.put(stage.equals("COLLISION")?"network":"predicted_network",network);
+        if(stage.equals("COLLISION")){out.put("network_is_current",fresh);out.put("waiting_for_latest",!fresh);}
       }
       if(stage.equals("PREDICTION")&&!out.containsKey("prediction")){
         var tasks=db.queryForList("SELECT result_json FROM prediction_task WHERE task_id=? AND field_id=?",result.get("prediction_task_id"),fieldId);
-        if(!tasks.isEmpty())out.put("prediction",AutomationInputs.obj(tasks.get(0).get("result_json")));
+        if(!tasks.isEmpty()){var prediction=AutomationInputs.obj(tasks.get(0).get("result_json"));prediction.put("input_is_current",fresh);out.put("prediction",prediction);}
       }
     }
-    out.put("survey_version_id",version);out.put("jobs",new ArrayList<>(selected.values()));return out;
+    out.put("jobs",new ArrayList<>(selected.values()));return out;
   }
 
   @GetMapping(value="/events",produces="text/event-stream") @RequiresPermissions("drilling:well:list")
-  public SseEmitter events(@PathVariable Long fieldId,@RequestParam(defaultValue="0") long afterId){
+  public SseEmitter events(@PathVariable Long fieldId,@RequestParam(defaultValue="0") long afterId,jakarta.servlet.http.HttpServletRequest request){
     DrillingDataScope.current().requireAccess(fieldId);
     if(afterId<0)throw new IllegalArgumentException("报警游标不能为负数");
-    return stream.subscribe(fieldId,afterId);
+    request.setAttribute(AutomationStreamSecurityContext.SUBJECT_ATTRIBUTE,org.apache.shiro.SecurityUtils.getSubject());
+    return stream.subscribe(fieldId,afterId,com.ruoyi.common.utils.ShiroUtils.getUserId());
+  }
+  /** A rotating or disconnected event stream must not attempt a JSON response. */
+  @ExceptionHandler({org.springframework.web.context.request.async.AsyncRequestTimeoutException.class,org.springframework.web.context.request.async.AsyncRequestNotUsableException.class})
+  public void streamTimeout(){}
+  @GetMapping("/notifications") @RequiresPermissions("drilling:well:list")
+  public Map<String,Object> notifications(@PathVariable Long fieldId,@RequestParam(defaultValue="100") int limit){
+    DrillingDataScope.current().requireAccess(fieldId);
+    if(limit<1||limit>200)throw new IllegalArgumentException("通知分页数量应为1～200");
+    return AlarmNotifications.unread(db,fieldId,com.ruoyi.common.utils.ShiroUtils.getUserId(),limit);
+  }
+  @PostMapping("/notifications/{notificationId}/read") @RequiresPermissions("drilling:well:list")
+  public Map<String,Object> readNotification(@PathVariable Long fieldId,@PathVariable Long notificationId){
+    DrillingDataScope.current().requireAccess(fieldId);
+    AlarmNotifications.read(db,fieldId,com.ruoyi.common.utils.ShiroUtils.getUserId(),notificationId);
+    return Map.of("read",true);
   }
 }

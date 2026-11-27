@@ -47,7 +47,7 @@ public class OperationsHealthService {
   private Map<String,Object> checkAlgorithm(String address){
     long started=System.nanoTime();
     try{
-      var response=client.send(HttpRequest.newBuilder(URI.create(address)).timeout(Duration.ofSeconds(2)).GET().build(),HttpResponse.BodyHandlers.ofString());
+      var response=client.send(com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(address)).timeout(Duration.ofSeconds(2)).GET().build(),HttpResponse.BodyHandlers.ofString());
       var body=JSON.parseObject(response.body(),Map.class);
       boolean ok=response.statusCode()==200&&body!=null&&Set.of("ok","healthy","up").contains(String.valueOf(body.get("status")).toLowerCase());
       return Map.of("status",ok?"UP":"DOWN","httpStatus",response.statusCode(),"latencyMs",(System.nanoTime()-started)/1000000);

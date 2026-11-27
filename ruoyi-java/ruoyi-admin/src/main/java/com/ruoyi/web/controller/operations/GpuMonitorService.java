@@ -26,7 +26,7 @@ public class GpuMonitorService {
     try {
       HttpResponse<String> response =
           client.send(
-              HttpRequest.newBuilder(
+              com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(
                       URI.create(algorithmUrl.replaceAll("/+$", "") + "/api/algorithm/resources"))
                   .timeout(Duration.ofSeconds(6))
                   .GET()

@@ -2011,6 +2011,7 @@ public class SourceRegistryController {
     Object from=stations.isEmpty()?0:stations.get(0).get("md"),to=original.get("max_md");
     db.update("INSERT INTO drilling_trajectory_revision(survey_version_id,revision_type,parent_version_id,changed_from_md,changed_to_md,summary_json) VALUES(?,'FULL',?,?,?,?)",
         created,versionId,from,to,JSON.toJSONString(Map.of("revision_scope","MEASUREMENT_PARAMETERS","geometry_changed",false,"covariance_recalculation_from_md",from)));
+    if(db.queryForObject("SELECT source_file_id FROM drilling_survey_version WHERE survey_version_id=?",Long.class,versionId)==null)TrajectoryProvenance.confirmedEdit(db,created,versionId,ShiroUtils.getLoginName());
     if(activate)trajectories.setHead(bid,kind,created,well);
     var sources=db.queryForList("SELECT source_id FROM drilling_source_document WHERE file_id=? ORDER BY source_id DESC LIMIT 1",original.get("source_file_id"));
     if(!sources.isEmpty())engineeringLibrary.registerImportedTrajectory(fieldId,well,bid,created,id(sources.get(0).get("source_id")),kind,"测量参数修订 v"+trajectoryNumber,"","TRAJECTORY_DATA");
@@ -2106,6 +2107,7 @@ public class SourceRegistryController {
     db.update("INSERT INTO drilling_trajectory_version(survey_version_id,wellbore_id,trajectory_kind,trajectory_version_no,source_locator,content_sha256,reference_json,quality_status,label,revision_note) VALUES(?,?,?,?,?,?,?,?,?,?)",created,bid,kind,trajectoryNumber,original.get("source_locator"),fingerprint,JSON.toJSONString(reference),original.get("quality_status"),("DESIGN".equals(kind)?"设计轨道编辑 v":"实测测斜编辑 v")+trajectoryNumber,note);
     db.update("INSERT INTO drilling_trajectory_revision(survey_version_id,revision_type,parent_version_id,changed_from_md,changed_to_md,summary_json) VALUES(?,'FULL',?,?,?,?)",created,versionId,stations.get(0).get("md"),max,JSON.toJSONString(Map.of("revision_scope",revisionType,"station_count",stations.size())));
     trajectories.setHead(bid,kind,created,well);
+    if(db.queryForObject("SELECT source_file_id FROM drilling_survey_version WHERE survey_version_id=?",Long.class,versionId)==null)TrajectoryProvenance.confirmedEdit(db,created,versionId,ShiroUtils.getLoginName());
     audit(fieldId,"EDIT_TRAJECTORY_TABLE",Map.of("versionId",created,"parentVersionId",versionId,"trajectoryKind",kind,"stationCount",stations.size()));
     return version(fieldId,created);
   }

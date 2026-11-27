@@ -13,11 +13,12 @@ public class AlgorithmResultStore {
     private final JdbcTemplate jdbc;
     private final CenterTaskSnapshots centerSnapshots;
     private final ThreadLocal<String> actor=new ThreadLocal<>();
+    private final ThreadLocal<Boolean> escalateOnly=new ThreadLocal<>();
     public AlgorithmResultStore(JdbcTemplate jdbc,CenterTaskSnapshots snapshots){this.jdbc=jdbc;this.centerSnapshots=snapshots;}
     @Transactional public void save(String type,Map<String,Object> input,Map<String,Object> output,String by){
-        actor.set(by);
+        actor.set(by);escalateOnly.set(Boolean.TRUE.equals(input.get("_escalate_only")));
         try{if("REPLANNING".equals(type))persistPlan(input,output);else persistCollisionNetwork(input,output);}
-        finally{actor.remove();}
+        finally{actor.remove();escalateOnly.remove();}
     }
     private void persistCollisionNetwork(Map<String, Object> payload, Map<String, Object> result)
     {
@@ -71,6 +72,7 @@ public class AlgorithmResultStore {
                     risk, JSON.toJSONString(scan));
             Long resultId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
             // Future stations must never raise or resolve an actual-survey alarm.
+            if (Boolean.FALSE.equals(payload.get("_publish_alarms"))) continue;
             if (hasPredictedStations(payload))
                 persistPredictedAlarm(payload,scan,fieldId,taskId,resultId,referenceWellId,neighborWellId,thresholdJson);
             else persistCollisionAlarm(fieldId, taskId, resultId, referenceWellId, neighborWellId,
@@ -133,78 +135,8 @@ public class AlgorithmResultStore {
     private void persistCollisionAlarm(Long fieldId, Long taskId, Long resultId,
             Long referenceWellId, Long neighborWellId, String risk, double distance, String thresholdJson,String alarmCode)
     {
-        // Serialize scans for this pair, including the first scan where no alarm row exists yet.
-        long firstWell = Math.min(referenceWellId, neighborWellId);
-        long secondWell = Math.max(referenceWellId, neighborWellId);
-        jdbc.queryForList("SELECT well_id FROM drilling_well WHERE well_id IN (?, ?) ORDER BY well_id FOR UPDATE",
-                Long.class, firstWell, secondWell);
-
-        List<Map<String, Object>> latestRows = jdbc.queryForList("""
-                SELECT a.alarm_id, a.current_level, a.status
-                  FROM drilling_alarm a
-                  JOIN anti_collision_task_well r ON r.task_id=a.task_id AND r.role='REFERENCE'
-                  JOIN anti_collision_result n ON n.result_id=a.result_id
-                 WHERE a.field_id=? AND ((?='ANTI_COLLISION_RISK' AND a.alarm_code IN ('ANTI_COLLISION_RISK','ANTI_COLLISION_RED')) OR a.alarm_code=?)
-                   AND ((r.well_id=? AND n.neighbor_well_id=?) OR (r.well_id=? AND n.neighbor_well_id=?))
-                 ORDER BY a.alarm_id DESC LIMIT 1 FOR UPDATE
-                """, fieldId, alarmCode, alarmCode, referenceWellId, neighborWellId, neighborWellId, referenceWellId);
-        List<Map<String, Object>> activeRows = jdbc.queryForList("""
-                SELECT a.alarm_id, a.current_level, a.status
-                  FROM drilling_alarm a
-                  JOIN anti_collision_task_well r ON r.task_id=a.task_id AND r.role='REFERENCE'
-                  JOIN anti_collision_result n ON n.result_id=a.result_id
-                 WHERE a.field_id=? AND ((?='ANTI_COLLISION_RISK' AND a.alarm_code IN ('ANTI_COLLISION_RISK','ANTI_COLLISION_RED')) OR a.alarm_code=?)
-                   AND a.status IN ('OPEN', 'ACKNOWLEDGED')
-                   AND ((r.well_id=? AND n.neighbor_well_id=?) OR (r.well_id=? AND n.neighbor_well_id=?))
-                 ORDER BY a.alarm_id DESC LIMIT 1 FOR UPDATE
-                """, fieldId, alarmCode, alarmCode, referenceWellId, neighborWellId, neighborWellId, referenceWellId);
-        Map<String, Object> latest = latestRows.isEmpty() ? null : latestRows.get(0);
-        Map<String, Object> active = activeRows.isEmpty() ? null : activeRows.get(0);
-        String previous = latest == null ? null : String.valueOf(latest.get("current_level"));
-        String message = (alarmCode.equals("PREDICTED_COLLISION")?"预测井段与邻井最近中心距 ":"正钻井与邻井最近中心距 ") + distance + " m";
-
-        if ("BLUE".equals(risk))
-        {
-            if (active != null)
-            {
-                jdbc.update("""
-                        UPDATE drilling_alarm
-                           SET previous_level=current_level, current_level='BLUE', status='RESOLVED',
-                               task_id=?, result_id=?, well_id=?, message=?, resolved_by='system',
-                               resolved_at=CURRENT_TIMESTAMP
-                         WHERE alarm_id=?
-                        """, taskId, resultId, referenceWellId, message + "；风险已解除", active.get("alarm_id"));
-            }
-            return;
-        }
-
-        if (active != null && risk.equalsIgnoreCase(String.valueOf(active.get("current_level"))))
-        {
-            // Repeated scans refresh the evidence but do not reopen an acknowledged alarm.
-            jdbc.update("""
-                    UPDATE drilling_alarm SET task_id=?, result_id=?, well_id=?, message=?, rule_snapshot_json=?
-                     WHERE alarm_id=?
-                    """, taskId, resultId, referenceWellId, message, thresholdJson, active.get("alarm_id"));
-            return;
-        }
-
-        if (active != null)
-        {
-            jdbc.update("""
-                    UPDATE drilling_alarm SET status='RESOLVED', resolved_by='system',
-                           resolved_at=CURRENT_TIMESTAMP
-                     WHERE alarm_id=?
-                    """, active.get("alarm_id"));
-            previous = String.valueOf(active.get("current_level"));
-        }
-
-        jdbc.update("""
-                INSERT INTO drilling_alarm
-                    (field_id, task_id, result_id, well_id, alarm_code, previous_level,
-                     current_level, status, message, rule_snapshot_json, create_by)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?, ?)
-                """, fieldId, taskId, resultId, referenceWellId, alarmCode, previous, risk,
-                message, thresholdJson, actor.get());
+        CollisionAlarmWriter.write(jdbc,fieldId,taskId,resultId,referenceWellId,neighborWellId,
+                risk,distance,thresholdJson,alarmCode,actor.get(),Boolean.TRUE.equals(escalateOnly.get()));
     }
 
     private void persistPlan(Map<String, Object> payload, Map<String, Object> result)

@@ -78,6 +78,13 @@ public class GlobalExceptionHandler
     public AjaxResult handleRuntimeException(RuntimeException e, HttpServletRequest request)
     {
         String requestURI = request.getRequestURI();
+        // A cancelled browser response has no writable client. Keep genuine
+        // serialization, database and upstream failures on the error path.
+        if (org.springframework.web.util.DisconnectedClientHelper.isClientDisconnectedException(e))
+        {
+            log.debug("请求地址'{}',客户端响应连接已关闭", requestURI);
+            return null;
+        }
         log.error("请求地址'{}',发生未知异常.", requestURI, e);
         return AjaxResult.error(e.getMessage());
     }
@@ -89,6 +96,11 @@ public class GlobalExceptionHandler
     public AjaxResult handleException(Exception e, HttpServletRequest request)
     {
         String requestURI = request.getRequestURI();
+        if (org.springframework.web.util.DisconnectedClientHelper.isClientDisconnectedException(e))
+        {
+            log.debug("请求地址'{}',客户端响应连接已关闭", requestURI);
+            return null;
+        }
         log.error("请求地址'{}',发生系统异常.", requestURI, e);
         return AjaxResult.error(e.getMessage());
     }

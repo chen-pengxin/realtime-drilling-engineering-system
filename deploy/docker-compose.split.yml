@@ -3,6 +3,7 @@ x-role: &role
   build: ../algorithm-server
   restart: unless-stopped
   environment: &environment
+    DRILLING_SERVICE_TOKEN: ${DRILLING_SERVICE_TOKEN:?Set DRILLING_SERVICE_TOKEN}
     TRAIN_DATA_ROOT: /data/ruoyi/uploadPath
     TRAIN_TEMPLATE_ROOT: /data/ruoyi/uploadPath
     MODEL_ROOT: /app/models

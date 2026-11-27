@@ -480,7 +480,7 @@ public class ConnectorCenterController {
         if(reference.get(key)!=null)metadata.put(key,reference.get(key));
       payload.put("metadata",metadata);
       String base = algorithmUrl.replaceAll("/api/algorithm/?$", "").replaceAll("/$", "");
-      var call = HttpRequest.newBuilder(URI.create(base + "/internal/connectors/write"))
+      var call = com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(base + "/internal/connectors/write"))
           .timeout(Duration.ofSeconds(120)).header("Content-Type", "application/json")
           .header("X-Connector-Token", workerToken)
           .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(payload))).build();
@@ -584,7 +584,7 @@ public class ConnectorCenterController {
           }
           String base = algorithmUrl.replaceAll("/api/algorithm/?$", "").replaceAll("/$", "");
           var call =
-              HttpRequest.newBuilder(URI.create(base + "/internal/connectors/read"))
+              com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(base + "/internal/connectors/read"))
                   .timeout(Duration.ofSeconds(30))
                   .header("Content-Type", "application/json")
                   .header("X-Connector-Token", workerToken)
@@ -987,7 +987,7 @@ public class ConnectorCenterController {
   private void stopTransport(Long fieldId, Long id) {
     try {
       String base=algorithmUrl.replaceAll("/api/algorithm/?$", "").replaceAll("/$", "");
-      var call=HttpRequest.newBuilder(URI.create(base+"/internal/connectors/stop"))
+      var call=com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(base+"/internal/connectors/stop"))
           .timeout(Duration.ofSeconds(4)).header("Content-Type","application/json")
           .header("X-Connector-Token",workerToken)
           .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(Map.of("sessionKey",fieldId+":"+id)))).build();

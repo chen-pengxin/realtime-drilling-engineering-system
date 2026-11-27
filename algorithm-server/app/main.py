@@ -33,6 +33,8 @@ from .schemas import (CollisionInput, CollisionNetworkInput, IncrementalSurveyIn
                       SurveyQualityInput, TrainingStartInput, RealtimeIngestInput)
 
 app = FastAPI(title="Drilling Trajectory Algorithm Service", version="0.1.0")
+from .shared.service_security import AlgorithmServiceSecurity
+app.add_middleware(AlgorithmServiceSecurity)
 realtime_ingest = RealtimeIngestService()
 _service_started_monotonic = time.monotonic()
 _memory_samples = deque(maxlen=2_000)

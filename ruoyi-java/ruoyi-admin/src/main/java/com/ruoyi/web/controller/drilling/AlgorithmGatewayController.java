@@ -129,11 +129,9 @@ public class AlgorithmGatewayController
                        ref.well_code AS reference_well_code, neighbor.well_code AS neighbor_well_code,
                        r.min_distance, r.sf, r.reference_md, r.neighbor_md
                   FROM drilling_alarm a
-                  LEFT JOIN anti_collision_task_well n
-                    ON n.task_id=a.task_id AND n.role='NEIGHBOR'
-                  LEFT JOIN drilling_well ref ON ref.well_id=a.well_id
-                  LEFT JOIN drilling_well neighbor ON neighbor.well_id=n.well_id
                   LEFT JOIN anti_collision_result r ON r.result_id=a.result_id
+                  LEFT JOIN drilling_well ref ON ref.well_id=a.well_id
+                  LEFT JOIN drilling_well neighbor ON neighbor.well_id=r.neighbor_well_id
                  WHERE a.field_id=? AND a.alarm_code IN ('ANTI_COLLISION_RISK', 'ANTI_COLLISION_RED')
                 """ + statusClause + " ORDER BY a.create_time DESC, a.alarm_id DESC LIMIT 500";
         return "ALL".equals(normalizedStatus) || "ACTIVE".equals(normalizedStatus)
@@ -253,7 +251,7 @@ public class AlgorithmGatewayController
     /** Internal connector worker entry; callers enforce connector/fieldId authorization first. */
     public Map<String,Object> ingestConnectorBatch(Map<String,Object> payload, String actor) throws IOException, InterruptedException {
         ResponseEntity<byte[]> response=ingestRealtimePayload(payload, outbound -> {
-            HttpRequest call=HttpRequest.newBuilder(URI.create(algorithmBaseUrl()+"/realtime/ingest"))
+            HttpRequest call=com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(nativeEngine==null?algorithmBaseUrl()+"/realtime/ingest":nativeEngine.endpoint("/realtime/ingest")))
                 .timeout(Duration.ofSeconds(30)).header("Content-Type","application/json")
                 .POST(HttpRequest.BodyPublishers.ofByteArray(outbound)).build();
             HttpResponse<byte[]> answer=httpClient.send(call,HttpResponse.BodyHandlers.ofByteArray());
@@ -285,7 +283,7 @@ public class AlgorithmGatewayController
         if(boreId!=null)source += ":wellbore:"+boreId;
         if (source.length() > 255) throw new IllegalArgumentException("source must be at most 255 characters");
         final String streamSource=source;
-        RealtimeInputCounts inputCounts = persistRealtimeInputs(payload, fieldId, wellId, source);
+        RealtimeInputCounts inputCounts = transactions.execute(tx -> persistRealtimeInputs(payload, fieldId, wellId, streamSource));
 
         List<Map<String, Object>> pendingEvents = jdbc.queryForList("""
                 SELECT raw_event_json FROM drilling_realtime_ingest_event
@@ -640,7 +638,7 @@ public class AlgorithmGatewayController
         // a small guard above that value for response serialization.
         long planningTimeout = path.equals("/trajectory-plan/solve")
                 ? planningTransportTimeoutSeconds(effectiveBody) : 0L;
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(target)).timeout(
+        HttpRequest.Builder builder = com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(target)).timeout(
                 path.equals("/trajectory-plan/solve") ? Duration.ofSeconds(planningTimeout) : Duration.ofMinutes(10))
                 .header("Accept", MediaType.APPLICATION_JSON_VALUE).method(method, publisher);
         String contentType = contentTypeOverride;
@@ -1180,6 +1178,10 @@ public class AlgorithmGatewayController
                 continue;
             }
             String key = realtimeEventKey(source, wellId, event);
+            if(jdbc.update("INSERT IGNORE INTO drilling_realtime_event_identity(field_id,well_id,source_name,event_key) VALUES(?,?,?,?)",fieldId,wellId,source,key)==0){
+                duplicates++;
+                continue;
+            }
             int inserted = jdbc.update("""
                     INSERT IGNORE INTO drilling_realtime_ingest_event
                         (field_id, well_id, source_name, event_key, raw_event_json, status)
@@ -1371,6 +1373,7 @@ public class AlgorithmGatewayController
             updateRealtimeEvent(fieldId, wellId, textOr(event.get("source"), source),
                     realtimeEventKey(textOr(event.get("source"), source), wellId, event),
                     "COMMITTED", "survey version created", versionId);
+        TrajectoryProvenance.realtime(jdbc,versionId,currentVersionId,source,additions.size(),actor);
         businessEvents.versionChange(fieldId,actor,"INCREMENTAL","SURVEY","SURVEY:"+versionId,Map.of("parent_version_id",currentVersionId,"source",source,"appended_stations",additions.size()));
         return versionId;
     }
@@ -1388,7 +1391,7 @@ public class AlgorithmGatewayController
     {
         try
         {
-            HttpRequest request = HttpRequest.newBuilder(URI.create(algorithmBaseUrl() + "/survey/calculate"))
+            HttpRequest request = com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(nativeEngine==null?algorithmBaseUrl()+"/survey/calculate":nativeEngine.endpoint("/survey/calculate")))
                     .timeout(Duration.ofMinutes(2)).header("Accept", MediaType.APPLICATION_JSON_VALUE)
                     .header("Content-Type", MediaType.APPLICATION_JSON_VALUE)
                     .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(body))).build();

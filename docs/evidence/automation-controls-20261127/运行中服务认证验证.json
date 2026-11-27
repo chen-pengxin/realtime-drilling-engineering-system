@@ -1,0 +1,33 @@
+{
+  "public_health": {
+    "status": 200,
+    "body_keys": [
+      "status",
+      "service",
+      "role",
+      "uptime_seconds",
+      "continuous_72h_observed",
+      "process_rss_bytes",
+      "memory_metric_source",
+      "memory_growth_24h_ratio",
+      "memory_growth_24h_pct",
+      "memory_growth_limit_pct_per_24h",
+      "memory_observation_sufficient_for_24h",
+      "memory_within_limit_at_observed_baseline",
+      "memory_sample_count_24h"
+    ]
+  },
+  "missing_identity": {
+    "status": 403
+  },
+  "authenticated_resources": {
+    "status": 200,
+    "body_keys": [
+      "cpu",
+      "gpus",
+      "gpu_runtime_available",
+      "gpu_monitor",
+      "training_queue"
+    ]
+  }
+}

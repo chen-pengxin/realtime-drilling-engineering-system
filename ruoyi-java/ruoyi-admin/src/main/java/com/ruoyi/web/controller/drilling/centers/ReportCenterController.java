@@ -180,7 +180,7 @@ public class ReportCenterController {
                 "task_id", record.getOrDefault("plan_id", record.get("prediction_id"))));
       }
       var request =
-          HttpRequest.newBuilder(URI.create(base + "/report/export"))
+          com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(base + "/report/export"))
               .timeout(Duration.ofSeconds(120))
               .header("Content-Type", "application/json")
               .POST(

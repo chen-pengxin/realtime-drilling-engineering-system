@@ -11,7 +11,11 @@ while True:
  now=time.time();row={'time_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'elapsed_hours':(time.monotonic()-started)/3600,'read_only_observation':True};processes={}
  try:
   services=json.loads((ROOT/'.local-runtime/services.json').read_text());identity={k:(v['pid'],v.get('startedAt')) for k,v in services.items()}
-  if previous is not None and previous!=identity:healthy_since=time.monotonic()
+  if previous is not None and previous!=identity:
+   healthy_since=time.monotonic()
+   for name in history:
+    if previous.get(name)!=identity.get(name):history[name].clear()
+   row['managed_process_identity_changed']=True
   previous=identity
   for name,service in services.items():
    pid=int(service['pid']);r=subprocess.run(['ps','-p',str(pid),'-o','rss=,lstart='],capture_output=True,text=True);parts=r.stdout.strip().split(None,1)

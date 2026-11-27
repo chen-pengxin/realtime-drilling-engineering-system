@@ -1,0 +1,67 @@
+{
+  "heads_after_deployment": [
+    {
+      "wellbore_id": 208,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 271
+    },
+    {
+      "wellbore_id": 208,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 272
+    },
+    {
+      "wellbore_id": 218,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 291
+    },
+    {
+      "wellbore_id": 218,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 292
+    },
+    {
+      "wellbore_id": 228,
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 311
+    },
+    {
+      "wellbore_id": 228,
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 312
+    }
+  ],
+  "connector_count": 0,
+  "configuration": {
+    "config_version": 15,
+    "prediction_model_configured": false
+  },
+  "automation_history": [
+    {
+      "stage": "PREPARE",
+      "status": "SUCCEEDED",
+      "count": 12
+    },
+    {
+      "stage": "COLLISION",
+      "status": "WAITING_CONFIGURATION",
+      "count": 10
+    },
+    {
+      "stage": "PREDICTION",
+      "status": "WAITING_MODEL",
+      "count": 12
+    },
+    {
+      "stage": "LEARNING",
+      "status": "SUCCEEDED",
+      "count": 12
+    },
+    {
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "count": 2
+    }
+  ],
+  "note": "只读工作库状态；隔离测试数据没有写入工作库"
+}

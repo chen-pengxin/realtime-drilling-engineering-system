@@ -1,0 +1,103 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "scope": "只读核对最新构建启动后的服务；日志读取限定末尾512KB",
+  "services": {
+    "algorithm": {
+      "pid": 73634,
+      "startedAt": "Sat Nov 28 00:04:33 2026",
+      "url": "http://127.0.0.1:8000",
+      "alive": true,
+      "http_status": 200
+    },
+    "java": {
+      "pid": 73644,
+      "startedAt": "Sat Nov 28 00:04:35 2026",
+      "url": "http://127.0.0.1:8080",
+      "alive": true,
+      "http_status": 200
+    },
+    "frontend": {
+      "pid": 73689,
+      "startedAt": "Sat Nov 28 00:04:48 2026",
+      "url": "http://127.0.0.1:5173",
+      "alive": true,
+      "http_status": 200
+    }
+  },
+  "log_errors_after_readiness": {
+    "algorithm": {
+      "count": 0,
+      "entries": []
+    },
+    "java": {
+      "count": 10,
+      "entries": [
+        "00:12:12.226 [http-nio-8080-exec-88] ERROR o.a.c.c.C.[.[.[.[dispatcherServlet] - [log,170] - Servlet.service() for servlet [dispatcherServlet] threw exception",
+        "00:12:12.230 [http-nio-8080-exec-88] ERROR o.a.c.c.C.[.[.[.[dispatcherServlet] - [log,170] - Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [java.lang.RuntimeException: Error during asynchronous dispatch] with root cause",
+        "00:13:02.086 [http-nio-8080-exec-47] ERROR c.r.f.w.e.GlobalExceptionHandler - [handleRuntimeException,81] - 请求地址'/api/drilling/fields/15/registry/versions/325',发生未知异常.",
+        "00:13:02.090 [http-nio-8080-exec-45] ERROR c.r.f.w.e.GlobalExceptionHandler - [handleRuntimeException,81] - 请求地址'/api/drilling/fields/15/registry/versions/319',发生未知异常.",
+        "00:13:02.105 [http-nio-8080-exec-54] ERROR c.r.f.w.e.GlobalExceptionHandler - [handleRuntimeException,81] - 请求地址'/api/drilling/fields/15/registry/versions/327',发生未知异常.",
+        "00:13:02.106 [http-nio-8080-exec-40] ERROR c.r.f.w.e.GlobalExceptionHandler - [handleRuntimeException,81] - 请求地址'/api/drilling/fields/15/registry/versions/323',发生未知异常.",
+        "00:13:02.113 [http-nio-8080-exec-46] ERROR c.r.f.w.e.GlobalExceptionHandler - [handleRuntimeException,81] - 请求地址'/api/drilling/fields/15/registry/versions/321',发生未知异常.",
+        "00:13:55.793 [http-nio-8080-exec-15] ERROR o.a.c.c.C.[.[.[.[dispatcherServlet] - [log,170] - Servlet.service() for servlet [dispatcherServlet] threw exception",
+        "00:13:55.794 [http-nio-8080-exec-15] ERROR o.a.c.c.C.[.[.[.[dispatcherServlet] - [log,170] - Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [java.lang.RuntimeException: Error during asynchronous dispatch] with root cause",
+        "00:13:55.808 [http-nio-8080-exec-15] ERROR c.r.f.w.e.GlobalExceptionHandler - [handleRuntimeException,81] - 请求地址'/api/drilling/fields/15/automation/events',发生未知异常."
+      ]
+    },
+    "frontend": {
+      "count": 0,
+      "entries": []
+    }
+  },
+  "observer_alive": true,
+  "stability_observation": {
+    "samples": 10,
+    "failed_samples": 0,
+    "continuous_72h_confirmed": false,
+    "scope": "被动进程与健康观测；不等同于72小时持续业务负载、接入完整率或指定硬件验收",
+    "last_sample": {
+      "time_utc": "2026-11-27T16:15:53.523841+00:00",
+      "elapsed_hours": 0.15017147321777885,
+      "read_only_observation": true,
+      "algorithm_health": {
+        "status": "UP",
+        "service": "algorithm-server",
+        "role": "all",
+        "uptime_seconds": 679.024,
+        "continuous_72h_observed": false,
+        "process_rss_bytes": 26984448,
+        "memory_metric_source": "PROCESS_RSS_PSUTIL",
+        "memory_growth_24h_ratio": null,
+        "memory_growth_24h_pct": null,
+        "memory_growth_limit_pct_per_24h": 5.0,
+        "memory_observation_sufficient_for_24h": false,
+        "memory_within_limit_at_observed_baseline": null,
+        "memory_sample_count_24h": 12
+      },
+      "processes": {
+        "algorithm": {
+          "alive": true,
+          "rss_bytes": 18268160,
+          "memory_24h_observed": false,
+          "memory_growth_24h_ratio": null
+        },
+        "java": {
+          "alive": true,
+          "rss_bytes": 501432320,
+          "memory_24h_observed": false,
+          "memory_growth_24h_ratio": null,
+          "http_status": 200
+        },
+        "frontend": {
+          "alive": true,
+          "rss_bytes": 14893056,
+          "memory_24h_observed": false,
+          "memory_growth_24h_ratio": null,
+          "http_status": 200
+        }
+      },
+      "all_processes_healthy": true,
+      "consecutive_healthy_hours": 0.15018724817139123
+    }
+  }
+}

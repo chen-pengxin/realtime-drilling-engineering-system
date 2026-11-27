@@ -51,7 +51,7 @@ public class NativeEngineSupport {
   public Map<String, Object> json(String path, Object body) {
     try {
       var builder =
-          HttpRequest.newBuilder(URI.create(endpoint(path))).timeout(Duration.ofSeconds(path.equals("/engine/validate") ? 15 : path.equals("/survey/reduce") ? 30 : 180));
+          com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(endpoint(path))).timeout(Duration.ofSeconds(path.equals("/engine/validate") ? 15 : path.equals("/survey/reduce") ? 30 : 180));
       var req =
           body == null
               ? builder.GET().build()
@@ -91,7 +91,7 @@ public class NativeEngineSupport {
   public byte[] binary(String path, Object body) {
     try {
       var req =
-          HttpRequest.newBuilder(URI.create(endpoint(path)))
+          com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(endpoint(path)))
               .timeout(Duration.ofSeconds(180))
               .header("Content-Type", "application/json")
               .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(body,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect)))
@@ -127,7 +127,7 @@ public class NativeEngineSupport {
       String endpoint = endpoint("/internal/sources/inspect");
       endpoint+="?well_filter="+java.net.URLEncoder.encode(Objects.toString(well,""),StandardCharsets.UTF_8)+"&wellbore_filter="+java.net.URLEncoder.encode(Objects.toString(wellbore,""),StandardCharsets.UTF_8);
       var req =
-          HttpRequest.newBuilder(URI.create(endpoint))
+          com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(endpoint))
               .timeout(Duration.ofSeconds(240))
               .header("Content-Type", "multipart/form-data; boundary=" + boundary)
               .POST(HttpRequest.BodyPublishers.ofByteArray(out.toByteArray()))

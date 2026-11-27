@@ -194,6 +194,36 @@
     "replanningEnabled": true,
     "replanningMinimumLevel": "ORANGE",
     "maxRetries": 8,
-    "replanningCooldownSeconds": 30
+    "replanningCooldownSeconds": 30,
+    "triggerEvents": [
+      "VERSION_CHANGED",
+      "CONFIG_CHANGED",
+      "SCOPE_CHANGED",
+      "STARTUP"
+    ],
+    "eventBatchWindowMs": 200,
+    "collisionMinimumNewSamples": 1,
+    "collisionMinimumAdvanceM": 0.0,
+    "collisionMinimumIntervalSeconds": 0.0,
+    "predictionMinimumNewSamples": 1,
+    "predictionMinimumAdvanceM": 0.0,
+    "predictionMinimumIntervalSeconds": 0.0,
+    "recalculateOnRevision": true,
+    "maximumResultAgeSeconds": 5.0,
+    "replanningSources": [
+      "ACTUAL",
+      "PREDICTED"
+    ],
+    "replanningTriggerMode": "LEVEL",
+    "replanningConsecutiveResults": 1,
+    "alarmSources": [
+      "ACTUAL",
+      "PREDICTED"
+    ],
+    "alarmTransitions": [
+      "INITIAL",
+      "UPGRADE"
+    ],
+    "trainingEnabled": true
   }
 }

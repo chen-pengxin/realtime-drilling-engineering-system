@@ -53,7 +53,7 @@ public class IncrementalLearningService {
         p.put("minimumNewSamples", 10); p.put("intervalSeconds", 300); p.put("windowSize", 256);
         p.put("epochs", 3); p.put("learningRate", 0.0001); p.put("batchSize", 16);
         p.put("validationRatio", 0.2); p.put("replayRatio", 0.25); p.put("device", "auto");
-        p.put("autoActivate", true);
+        p.put("autoActivate", true);p.put("trainOnRevision",true);
         p.put("maximumValidationLoss",1.0);p.put("maximumRegressionRatio",1.05);
         return p;
     }
@@ -145,7 +145,7 @@ public class IncrementalLearningService {
         try {
             if (s.get("activeTaskId") != null) {
                 sync(fieldId, p, s);
-            } else if (Boolean.TRUE.equals(p.get("enabled")) && System.currentTimeMillis() >= number(s, "nextCheckAt", 0)) {
+            } else if (Boolean.TRUE.equals(p.get("enabled")) && automaticTrainingEnabled() && System.currentTimeMillis() >= number(s, "nextCheckAt", 0)) {
                 s.put("nextCheckAt", System.currentTimeMillis() + (long) number(p, "intervalSeconds", 300) * 1000);
                 startIfReady(fieldId, p, s);
             }
@@ -171,6 +171,7 @@ public class IncrementalLearningService {
             revised+=jdbc.queryForObject("SELECT COUNT(*) FROM drilling_survey_station o WHERE o.survey_version_id=? AND o.md<=? AND NOT EXISTS(SELECT 1 FROM drilling_survey_station n WHERE n.survey_version_id=? AND n.md=o.md)",Integer.class,trained,cursor,versionId);
         }
         s.put("newSamples", count);s.put("revisedSamples",revised);s.put("status", "WAITING_FOR_DATA");
+        if(revised>0&&!Boolean.TRUE.equals(p.get("trainOnRevision"))){s.put("status","WAITING_FOR_REVIEW");s.put("error","已关闭历史修订自动训练，请人工核查模型与修订数据");return;}
         if(revised==0 && (count == null || count < number(p, "minimumNewSamples", 10)))return;
         Map<String, Object> base = model(fieldId);
         Map<String, Object> script = template(fieldId, p.get("templateId"));
@@ -251,7 +252,7 @@ public class IncrementalLearningService {
                 String rejection=ModelValidationGate.rejection(task.get("metrics"),baseline,p);
                 s.put("validationPassed",rejection==null);
                 if(rejection!=null)s.put("activationBlockedReason",rejection);else s.remove("activationBlockedReason");
-                if (Boolean.TRUE.equals(p.get("autoActivate"))&&rejection==null) activateIfUnchanged(fieldId,s.get("parentModelVersionId"),modelId);
+                if (Boolean.TRUE.equals(p.get("enabled"))&&automaticTrainingEnabled()&&Boolean.TRUE.equals(p.get("autoActivate"))&&rejection==null) activateIfUnchanged(fieldId,s.get("parentModelVersionId"),modelId);
             }
         }
         if (List.of("SUCCEEDED","FAILED","STOPPED","LOST").contains(status)) {
@@ -260,6 +261,11 @@ public class IncrementalLearningService {
             s.put("status",status); s.put("nextCheckAt",System.currentTimeMillis()+(long)number(p,"intervalSeconds",300)*1000);
             jdbc.update("UPDATE training_task SET status=?,finish_time=CURRENT_TIMESTAMP WHERE external_task_id=?",status,taskId);
         }
+    }
+
+    private boolean automaticTrainingEnabled(){
+        var policy=AutomationPolicy.from(engineeringConfigs.defaults());
+        return AutomationPolicy.enabled(policy,"enabled")&&AutomationPolicy.enabled(policy,"trainingEnabled");
     }
 
     private void activateIfUnchanged(Long fieldId,Object previous,Long modelId) {
@@ -301,7 +307,7 @@ public class IncrementalLearningService {
         return value==null?0:value;
     }
     private static void validate(Map<String,Object> p) {
-        for(String key:List.of("enabled","autoActivate"))if(!(p.get(key) instanceof Boolean))throw new IllegalArgumentException(key+" must be boolean");
+        for(String key:List.of("enabled","autoActivate","trainOnRevision"))if(!(p.get(key) instanceof Boolean))throw new IllegalArgumentException(key+" must be boolean");
         range(p,"minimumNewSamples",1,10000,true); range(p,"intervalSeconds",10,86400,true); range(p,"windowSize",2,10000,true);
         range(p,"epochs",1,1000,true); range(p,"batchSize",1,4096,true); range(p,"learningRate",0.00000001,1,false);
         range(p,"validationRatio",0,0.5,false); range(p,"replayRatio",0,0.9,false);
@@ -320,7 +326,7 @@ public class IncrementalLearningService {
     private static final class MissingTask extends RuntimeException {}
     public Map<String,Object> call(String method,String path,Map<String,Object> data) throws Exception {
         String base=algorithmUrl.replaceAll("/$",""); if(!base.endsWith("/api/algorithm"))base+="/api/algorithm";
-        HttpRequest.Builder request=HttpRequest.newBuilder(URI.create(base+path)).timeout(Duration.ofSeconds(30)).header("Content-Type","application/json");
+        HttpRequest.Builder request=com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(base+path)).timeout(Duration.ofSeconds(30)).header("Content-Type","application/json");
         request.method(method,data==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(JSON.toJSONString(data)));
         HttpResponse<String> response=client.send(request.build(),HttpResponse.BodyHandlers.ofString());
         if(response.statusCode()==404)throw new MissingTask();

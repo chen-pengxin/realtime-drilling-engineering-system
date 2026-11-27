@@ -3,6 +3,28 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 class AutomationPolicyTest {
+ @Test void notificationTransitionsAndSourcesAreConfigurable(){
+   var p=AutomationPolicy.defaults();var display=Map.<String,Object>of("alertMinimumLevel","YELLOW");
+   assertTrue(AutomationPolicy.notify(p,display,"ACTUAL",null,"YELLOW"));
+   assertTrue(AutomationPolicy.notify(p,display,"ACTUAL","YELLOW","RED"));
+   assertFalse(AutomationPolicy.notify(p,display,"ACTUAL","RED","ORANGE"));
+   p.put("alarmTransitions",List.of("DOWNGRADE","RESOLVED"));
+   assertTrue(AutomationPolicy.notify(p,display,"ACTUAL","RED","ORANGE"));
+   assertTrue(AutomationPolicy.notify(p,display,"PREDICTED","RED","BLUE"));
+   p.put("alarmSources",List.of("ACTUAL"));
+   assertFalse(AutomationPolicy.notify(p,display,"PREDICTED","RED","BLUE"));
+   assertEquals("UNCHANGED",AutomationPolicy.transition("RED","RED"));
+ }
+ @Test void disabledStagesCannotRunQueuedAutomaticActions(){
+   var p=AutomationPolicy.defaults();p.put("trainingEnabled",false);assertFalse(AutomationPolicy.stageEnabled(p,"LEARNING"));assertTrue(AutomationPolicy.stageEnabled(p,"COLLISION"));
+   p.put("replanningEnabled",false);assertFalse(AutomationPolicy.stageEnabled(p,"REPLANNING"));
+   p.put("enabled",false);for(var stage:List.of("COLLISION","PREDICTION","LEARNING","REPLANNING"))assertFalse(AutomationPolicy.stageEnabled(p,stage));
+ }
+ @Test void invalidTriggerConfigurationCannotReachWorkers(){
+   for(var bad:List.of(Map.of("triggerEvents",List.of("SQL")),Map.of("alarmTransitions",List.of("UPGRADE","UPGRADE")),Map.of("collisionMinimumNewSamples",0),Map.of("maxRetries","3"),Map.of("predictionMinimumAdvanceM",Double.NaN),Map.of("maximumResultAgeSeconds",61),Map.of("replanningConsecutiveResults",0),Map.of("replanningTriggerMode","ANYTHING")))
+     assertThrows(IllegalArgumentException.class,()->AutomationPolicy.from(Map.of("automation",bad)));
+   assertEquals(List.of(),AutomationPolicy.from(Map.of("automation",Map.of("triggerEvents",List.of()))).get("triggerEvents"));
+ }
  @Test void defaultsAreExplicitAndInvalidLimitsFailClosed(){
    var p=AutomationPolicy.defaults();assertTrue(AutomationPolicy.enabled(p,"enabled"));
    assertEquals(2,AutomationPolicy.rank(p.get("replanningMinimumLevel")));

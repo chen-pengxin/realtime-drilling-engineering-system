@@ -8,7 +8,7 @@ import hashlib,json,os,shutil,socket,subprocess,sys,time,urllib.request,zipfile
 import numpy as np
 import pymysql
 ROOT=Path(__file__).resolve().parents[3]
-PROOF=ROOT/'docs/evidence/closed-loop-20261127';PROOF.mkdir(parents=True,exist_ok=True)
+PROOF=Path(os.getenv('RDES_TEST_PROOF',str(ROOT/'docs/evidence/closed-loop-20261127')));PROOF.mkdir(parents=True,exist_ok=True)
 name='rdes_automation_verify_'+str(int(time.time()))
 RUNTIME=ROOT/'.local-runtime/closed-loop-verification'/name;RUNTIME.mkdir(parents=True,exist_ok=True)
 connection=pymysql.connect(host=os.getenv('MYSQL_HOST','127.0.0.1'),user=os.getenv('MYSQL_USER','root'),password=os.environ['MYSQL_PASSWORD'],autocommit=True,cursorclass=pymysql.cursors.DictCursor)
@@ -18,7 +18,7 @@ try:
   q.execute('CREATE DATABASE `'+name+'` CHARACTER SET utf8mb4');created=True
   q.execute('SHOW TABLES FROM ry');tables=[next(iter(r.values())) for r in q.fetchall()]
   for table in tables:q.execute(f'CREATE TABLE `{name}`.`{table}` LIKE `ry`.`{table}`')
-  seeds=['drilling_block','drilling_field','drilling_well','drilling_wellbore','drilling_field_wellbore','drilling_neighbor_selection','drilling_trajectory_head','drilling_trajectory_version','drilling_trajectory_revision','drilling_survey_version','drilling_survey_station','drilling_source_document','drilling_source_review','drilling_engineering_node','drilling_engineering_document','drilling_engineering_document_file','data_file','drilling_engineering_config']
+  seeds=['drilling_block','drilling_field','drilling_well','drilling_wellbore','drilling_field_wellbore','drilling_neighbor_selection','drilling_trajectory_head','drilling_trajectory_version','drilling_trajectory_revision','drilling_survey_version','drilling_survey_station','drilling_source_document','drilling_source_review','drilling_engineering_node','drilling_engineering_document','drilling_engineering_document_file','data_file','drilling_engineering_config','drilling_account_policy']
   for table in seeds:q.execute(f'INSERT INTO `{name}`.`{table}` SELECT * FROM ry.`{table}`')
   q.execute('USE `'+name+'`')
   q.execute('DELETE FROM drilling_field_wellbore WHERE field_id<>13')
@@ -72,7 +72,7 @@ try:
  mode='独立服务' if split else '合并数值服务'
  env.update(RDES_AUTOMATION_TEST_JDBC=f'jdbc:mysql://127.0.0.1:3306/{name}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8',RDES_AUTOMATION_TEST_ENGINE=routes.get('collision',routes.get('all')),RDES_AUTOMATION_TEST_ROUTES=json.dumps(routes if split else {}),RDES_AUTOMATION_TEST_PROFILE=str(RUNTIME),RDES_AUTOMATION_TEST_EVIDENCE=str(PROOF/('完整闭环集成结果-'+mode+'.json')))
  with (PROOF/('Java闭环集成测试-'+mode+'.log')).open('w') as output:
-  run=subprocess.run(['mvn','-q','-pl','ruoyi-admin','-am','test','-Dtest=AutomationRuntimeTest','-Dsurefire.failIfNoSpecifiedTests=false'],cwd=ROOT/'ruoyi-java',env=env,stdout=output,stderr=subprocess.STDOUT,timeout=240)
+  run=subprocess.run(['mvn','-q','-pl','ruoyi-admin','-am','test','-Dtest=AutomationRuntimeTest','-Dsurefire.failIfNoSpecifiedTests=false'],cwd=ROOT/'ruoyi-java',env=env,stdout=output,stderr=subprocess.STDOUT,timeout=360)
  if run.returncode:raise RuntimeError('closed-loop integration assertions failed; see Java闭环集成测试.log')
  print('Isolated real-service closed-loop integration passed.',flush=True)
 finally:

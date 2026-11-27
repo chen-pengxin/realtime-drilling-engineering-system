@@ -1,0 +1,31 @@
+package com.ruoyi.web.controller.drilling;
+
+import com.alibaba.fastjson.JSON;
+import java.util.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+/** Immutable transitions plus per-user read receipts; browser storage is not the inbox. */
+final class AlarmNotifications {
+  private AlarmNotifications() {}
+  static void record(JdbcTemplate db,Long field,Long alarm,Object previous,String next,String source){
+    var raw=db.queryForObject("SELECT algorithm_defaults_json FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1",String.class);
+    var defaults=DrillingAlgorithmDefaults.merged(raw);var policy=AutomationPolicy.from(defaults);
+    var payload=db.queryForMap("SELECT alarm_id,well_id,alarm_code,status,message,reference_wellbore_id,neighbor_wellbore_id,neighbor_trajectory_kind FROM drilling_alarm WHERE alarm_id=?",alarm);
+    payload.put("previous_level",previous);payload.put("current_level",next);
+    String transition=AutomationPolicy.transition(previous,next);payload.put("transition_type",transition);
+    var prediction=SourceRegistryController.obj(defaults.get("prediction"));
+    boolean eligible=AutomationPolicy.notify(policy,prediction,source,previous,next);
+    db.update("INSERT INTO drilling_alarm_notification(alarm_id,field_id,transition_type,eligible,payload_json) VALUES(?,?,?,?,?)",alarm,field,transition,eligible,JSON.toJSONString(payload));
+  }
+  static Map<String,Object> unread(JdbcTemplate db,Long field,Long user,int limit){
+    var rows=db.queryForList("SELECT n.notification_id,n.payload_json,n.created_at,a.status AS latest_status,a.current_level AS latest_level FROM drilling_alarm_notification n JOIN drilling_alarm a ON a.alarm_id=n.alarm_id LEFT JOIN drilling_alarm_notification_read r ON r.notification_id=n.notification_id AND r.user_id=? WHERE n.field_id=? AND n.eligible=TRUE AND r.notification_id IS NULL ORDER BY n.notification_id LIMIT ?",user,field,limit);
+    var items=new ArrayList<Map<String,Object>>();
+    for(var row:rows){var item=SourceRegistryController.obj(row.get("payload_json"));item.put("notification_id",row.get("notification_id"));item.put("create_time",row.get("created_at"));item.put("latest_status",row.get("latest_status"));item.put("latest_level",row.get("latest_level"));items.add(item);}
+    Integer total=db.queryForObject("SELECT COUNT(*) FROM drilling_alarm_notification n LEFT JOIN drilling_alarm_notification_read r ON r.notification_id=n.notification_id AND r.user_id=? WHERE n.field_id=? AND n.eligible=TRUE AND r.notification_id IS NULL",Integer.class,user,field);
+    return Map.of("items",items,"total",total);
+  }
+  static void read(JdbcTemplate db,Long field,Long user,Long notification){
+    if(db.queryForObject("SELECT COUNT(*) FROM drilling_alarm_notification WHERE notification_id=? AND field_id=?",Integer.class,notification,field)!=1)throw new IllegalArgumentException("报警通知不属于当前工程范围");
+    db.update("INSERT IGNORE INTO drilling_alarm_notification_read(notification_id,user_id) VALUES(?,?)",notification,user);
+  }
+}
