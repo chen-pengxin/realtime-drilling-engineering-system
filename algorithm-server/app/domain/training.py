@@ -15,7 +15,7 @@ import os
 from pathlib import Path
 import shutil
 import signal
-import subprocess
+from app.shared import subprocess_safe as subprocess
 import sys
 import tempfile
 import threading
@@ -599,13 +599,21 @@ class TrainingManager:
             if os.name == "nt":
                 process.terminate()
             else:
-                os.killpg(process.pid, signal.SIGTERM)
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    # An immediate stop can precede the fresh interpreter's
+                    # setsid. Kill the owned child, never the server's group.
+                    process.terminate()
             process.wait(timeout=10)
         except subprocess.TimeoutExpired:
             if os.name == "nt":
                 process.kill()
             else:
-                os.killpg(process.pid, signal.SIGKILL)
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    process.kill()
         except ProcessLookupError:
             pass
 

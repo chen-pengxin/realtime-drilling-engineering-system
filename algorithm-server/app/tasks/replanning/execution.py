@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 import queue
 import signal
-import subprocess
+from app.shared import subprocess_safe as subprocess
 import sys
 import threading
 import time
@@ -37,15 +37,17 @@ class _PersistentWorker:
     def _start(self):
         working_directory = str(Path(__file__).resolve().parents[3])
         command = [sys.executable, '-m', 'app.tasks.replanning.persistent_worker']
-        if os.name == 'posix':
+        if os.name == 'posix' and sys.platform != 'darwin':
             bootstrap = ('import os,sys; os.setsid(); os.chdir(sys.argv[1]); '
                          'os.execvpe(sys.argv[2],sys.argv[2:],os.environ)')
             command = [sys.executable, '-c', bootstrap, working_directory, *command]
+        legacy_spawn = os.name == 'posix' and sys.platform != 'darwin'
         self._process = subprocess.Popen(
             command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL, text=True, bufsize=1,
-            cwd=None if os.name == 'posix' else working_directory,
-            env=self._environment(), close_fds=os.name != 'posix')
+            cwd=None if legacy_spawn else working_directory,
+            start_new_session=os.name == 'posix' and not legacy_spawn,
+            env=self._environment(), close_fds=not legacy_spawn)
 
     def _stop(self):
         process = self._process
@@ -59,7 +61,7 @@ class _PersistentWorker:
                 else:
                     process.kill()
             except ProcessLookupError:
-                pass
+                process.kill()
         try:
             process.communicate(timeout=1)
         except Exception:
@@ -172,17 +174,15 @@ def _run_worker(payload, seconds, command=None, pool=None):
            'PYTHONFAULTHANDLER': '1'}
     command=command or [sys.executable, '-m', 'app.tasks.replanning.worker']
     working_directory=str(Path(__file__).resolve().parents[3])
-    if os.name=='posix':
-        # Popen(cwd=..., start_new_session=True) falls back to fork_exec.
-        # Forking the threaded numerical server can crash on macOS before
-        # exec. Keep Popen eligible for posix_spawn; establish the process
-        # group and working directory in the new, single-threaded interpreter.
+    legacy_spawn = os.name == 'posix' and sys.platform != 'darwin'
+    if legacy_spawn:
+        # Retain the established posix_spawn path on non-macOS POSIX hosts.
         bootstrap='import os,sys; os.setsid(); os.chdir(sys.argv[1]); os.execvpe(sys.argv[2],sys.argv[2:],os.environ)'
         command=[sys.executable,'-c',bootstrap,working_directory,*command]
     process = subprocess.Popen(command,
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-        cwd=None if os.name=='posix' else working_directory, env=env,
-        close_fds=os.name!='posix')
+        cwd=None if legacy_spawn else working_directory, env=env,
+        start_new_session=os.name=='posix' and not legacy_spawn, close_fds=not legacy_spawn)
     try:
         output, diagnostic = process.communicate(json.dumps(payload, allow_nan=False), timeout=seconds)
     except BaseException as exc:

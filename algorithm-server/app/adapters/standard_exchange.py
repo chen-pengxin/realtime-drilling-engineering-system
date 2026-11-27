@@ -8,7 +8,7 @@ import math
 import os
 import re
 import sqlite3
-import subprocess
+from app.shared import subprocess_safe as subprocess
 import sys
 import tempfile
 from dataclasses import replace
@@ -32,15 +32,13 @@ FORMATS = {
 def komle(request: dict) -> dict:
     working_directory = str(Path(__file__).resolve().parents[2])
     command = [sys.executable, "-m", "app.adapters.komle_worker"]
-    if os.name == "posix":
-        # Keep posix_spawn available on macOS. Forking the threaded numerical
-        # service via Popen(cwd=...) can abort in Objective-C before exec.
+    legacy_spawn = os.name == "posix" and sys.platform != "darwin"
+    if legacy_spawn:
         bootstrap = "import os,sys,runpy; os.chdir(sys.argv[1]); runpy.run_module('app.adapters.komle_worker',run_name='__main__')"
         command = [sys.executable, "-c", bootstrap, working_directory]
     result = subprocess.run(command,
         input=json.dumps(request), text=True, capture_output=True, timeout=30,
-        cwd=None if os.name == "posix" else working_directory,
-        close_fds=os.name != "posix")
+        cwd=None if legacy_spawn else working_directory, close_fds=not legacy_spawn)
     if result.returncode:
         raise ValueError("WITSML 校验进程异常")
     answer = json.loads(result.stdout)

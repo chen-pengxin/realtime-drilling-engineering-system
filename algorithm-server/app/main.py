@@ -47,18 +47,17 @@ def _process_rss() -> tuple[int | None, str]:
                     return int(line.split()[1]) * 1024, "PROCESS_RSS_PROC"
     except (OSError, ValueError):
         pass
+    # psutil reads native counters directly. Launching `ps` here could crash
+    # a fork child of the threaded PROJ service on every health sample.
     try:
-        rss_kb = subprocess.run(
-            ["ps", "-o", "rss=", "-p", str(os.getpid())],
-            capture_output=True,
-            text=True,
-            timeout=1,
-            check=True,
-        ).stdout.strip()
-        if rss_kb:
-            return int(rss_kb.split()[0]) * 1024, "PROCESS_RSS_PS"
-    except (OSError, ValueError, subprocess.SubprocessError):
+        import psutil
+    except ImportError:
         pass
+    else:
+        try:
+            return int(psutil.Process().memory_info().rss), "PROCESS_RSS_PSUTIL"
+        except (OSError, ValueError, psutil.Error):
+            pass
     try:
         import resource
         rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss

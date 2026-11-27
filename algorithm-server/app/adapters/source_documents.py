@@ -8,7 +8,8 @@ tables; a trajectory table needs an unambiguous MD/INC/AZI header.
 from __future__ import annotations
 from dataclasses import dataclass,field,asdict
 from pathlib import Path
-import csv,hashlib,io,json,math,re,subprocess,tempfile,zipfile,time
+import csv,hashlib,io,json,math,re,tempfile,zipfile,time
+from app.shared import subprocess_safe as subprocess
 from copy import copy, deepcopy
 from typing import Any
 from app.shared.trajectory.min_curvature import compute_minimum_curvature

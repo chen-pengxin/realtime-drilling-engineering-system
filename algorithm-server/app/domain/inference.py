@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-import subprocess
+from app.shared import subprocess_safe as subprocess
 import sys
 import tempfile
 from typing import Any

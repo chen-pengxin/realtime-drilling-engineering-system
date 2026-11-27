@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import shutil
 import socket
-import subprocess
+from app.shared import subprocess_safe as subprocess
 import threading
 import time
 from copy import deepcopy

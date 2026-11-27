@@ -11,7 +11,7 @@ import io
 import json
 from pathlib import Path
 import shutil
-import subprocess
+from app.shared import subprocess_safe as subprocess
 import sys
 import tempfile
 import threading

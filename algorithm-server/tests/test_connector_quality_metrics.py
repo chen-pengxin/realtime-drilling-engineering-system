@@ -182,6 +182,6 @@ def test_health_exposes_uptime_and_process_memory_observation():
     assert result['continuous_72h_observed'] is False
     assert result['process_rss_bytes'] is None or result['process_rss_bytes'] > 0
     assert result['memory_metric_source'] in {
-        'PROCESS_RSS_PROC', 'PROCESS_RSS_PS', 'PROCESS_RSS_HIGH_WATER_FALLBACK', 'UNAVAILABLE'
+        'PROCESS_RSS_PROC', 'PROCESS_RSS_PSUTIL', 'PROCESS_RSS_HIGH_WATER_FALLBACK', 'UNAVAILABLE'
     }
     assert result['memory_growth_24h_pct'] is None or isinstance(result['memory_growth_24h_pct'], float)
