@@ -1,7 +1,7 @@
 <template>
  <div class="collision-results">
   <el-descriptions :column="2" border>
-   <el-descriptions-item label="状态">{{({COMPLETED:'评价完成',INCOMPLETE:'评价未完成'}[network?.status]||'未执行')}}</el-descriptions-item>
+   <el-descriptions-item label="状态">{{loading?'正在计算':({COMPLETED:'评价完成',INCOMPLETE:'评价未完成'}[network?.status]||'未执行')}}</el-descriptions-item>
    <el-descriptions-item label="评价方法">井间距法 + 分离系数法</el-descriptions-item>
    <el-descriptions-item label="最小中心距">{{fmt(network?.min_distance??network?.minimum_distance)}} m</el-descriptions-item>
    <el-descriptions-item label="最小 SF">{{fmt(network?.minimum_sf)}}</el-descriptions-item>
@@ -16,6 +16,9 @@
      <el-table-column prop="center_distance" label="两井间中心距离（m）" width="165"><template #default="s">{{fmt(s.row.center_distance,2)}}</template></el-table-column>
      <el-table-column prop="horizontal_distance" label="水平投影距（m）" width="145"><template #default="s">{{fmt(s.row.horizontal_distance,2)}}</template></el-table-column>
      <el-table-column prop="normal_distance" label="法面投影距（m）" width="145"><template #default="s">{{fmt(s.row.normal_distance,2)}}</template></el-table-column>
+     <el-table-column prop="distance_d" label="公式距离 D（m）" width="145"><template #default="s">{{fmt(s.row.distance_d,2)}}</template></el-table-column>
+     <el-table-column prop="reference_radius" label="本井 r₁（m）" width="125"><template #default="s">{{fmt(s.row.reference_radius,2)}}</template></el-table-column>
+     <el-table-column prop="neighbor_radius" label="邻井 r₂（m）" width="125"><template #default="s">{{fmt(s.row.neighbor_radius,2)}}</template></el-table-column>
      <el-table-column prop="error_envelope_radius" label="误差包络（m）" width="130"><template #default="s">{{fmt(s.row.error_envelope_radius,2)}}</template></el-table-column>
      <el-table-column prop="net_distance" label="净距（m）" width="110"><template #default="s">{{fmt(s.row.net_distance,2)}}</template></el-table-column>
      <el-table-column prop="sf" label="分离系数" width="110"><template #default="s">{{fmt(s.row.sf)}}</template></el-table-column>
@@ -41,7 +44,7 @@ import {ref,computed,watch,nextTick,onMounted,onBeforeUnmount} from 'vue'
 import {loadPlotly,chartPalette,plotConfig} from '@/utils/plotlyRuntime'
 import {riskColors,riskLabels,trajectoryColors} from '@/utils/trajectoryColors'
 import useTrajectoryAppearance from '@/store/modules/trajectoryAppearance'
-const props=defineProps({network:Object,neighbors:{type:Array,default:()=>[]},trajectories:{type:Array,default:()=>[]},hidden:{type:Array,default:()=>[]},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},thresholds:{type:Object,default:()=>({})},alarms:{type:Array,default:()=>[]}})
+const props=defineProps({loading:Boolean,network:Object,neighbors:{type:Array,default:()=>[]},trajectories:{type:Array,default:()=>[]},hidden:{type:Array,default:()=>[]},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},thresholds:{type:Object,default:()=>({})},alarms:{type:Array,default:()=>[]}})
 const scanPage=ref(1),scanLimit=ref(20),selectedId=ref(),sfChart=ref(),projectionChart=ref(),chartError=ref('');let P,disposed=false,resizeObserver
 const appearance=useTrajectoryAppearance()
 const rows=computed(()=>props.network?.results||props.network?.pairs||[])
@@ -76,7 +79,7 @@ async function renderCharts(){
   const {reference,neighbor}=matchingTrajectories(pair),planned=props.trajectories.some(t=>String(t.kind).toUpperCase()==='PLANNED')
   const referenceLabel=reference?.label||(planned?'再规划段':'正钻井实钻轨迹')
   const neighborLabel=name(pair)
-  const sfTraces=[{x:profile.map(r=>Number(r.md)),y:profile.map(r=>Number(r.sf??r.operating_sf)),name:`${neighborLabel} · 分离系数`,type:'scatter',mode:'lines',line:{color:trajectoryColors.ACTUAL,width:2.2},customdata:profile.map(r=>[r.neighbor_md,r.center_distance,r.risk_level]),hovertemplate:`${referenceLabel}<br>井深 MD %{x:.2f} m<br>分离系数 %{y:.3f}<br>邻井 MD %{customdata[0]:.2f} m<br>中心距 %{customdata[1]:.3f} m<extra></extra>`}]
+  const sfTraces=[{x:profile.map(r=>Number(r.md)),y:profile.map(r=>(r.sf??r.operating_sf)==null?null:Number(r.sf??r.operating_sf)),name:`${neighborLabel} · 分离系数`,type:'scatter',mode:'lines',line:{color:trajectoryColors.ACTUAL,width:2.2},customdata:profile.map(r=>[r.neighbor_md,r.center_distance,r.risk_level]),hovertemplate:`${referenceLabel}<br>井深 MD %{x:.2f} m<br>分离系数 %{y:.3f}<br>邻井 MD %{customdata[0]:.2f} m<br>中心距 %{customdata[1]:.3f} m<extra></extra>`}]
   await P.react(sfChart.value,sfTraces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:'井深 MD（m）'},showgrid:props.grid,gridcolor:palette.border},yaxis:{title:{text:'分离系数'},showgrid:props.grid,gridcolor:palette.border, rangemode:'tozero'},shapes,showlegend:props.legend,legend:{orientation:'h'},margin:{l:60,r:25,t:20,b:55}},plotConfig)
   const traces=[],origin=point(reference?.points?.[0]||{})
   for(const [trajectory,label,fallback] of [[reference,planned?'再规划段':'正钻井实钻轨迹',trajectoryColors.ACTUAL],[neighbor,'邻井实钻轨迹',trajectoryColors.NEIGHBOR]])if(trajectory){const pts=trajectory.points.map(point),style=appearance.styleFor(trajectory);traces.push({type:'scatter',mode:'lines',name:label,x:pts.map(p=>Number(p.east)-Number(origin.east||0)),y:pts.map(p=>Number(p.north)-Number(origin.north||0)),opacity:style.opacity,line:{color:style.color||fallback,width:style.width||2.2,dash:style.dash||'solid'},customdata:pts.map(p=>[p.md]),hovertemplate:`${label}<br>MD %{customdata[0]:.2f} m<br>东向偏移 %{x:.2f} m<br>北向偏移 %{y:.2f} m<extra></extra>`})}

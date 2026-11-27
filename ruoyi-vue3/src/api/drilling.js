@@ -110,3 +110,5 @@ export function exportPredictionTasks(fieldId) {
 export function testModelInference(fieldId, modelVersionId, data) {
   return request({ url: `/api/drilling/fields/${fieldId}/models/${modelVersionId}/infer-test`, method: 'post', data, timeout: 0 })
 }
+
+export function reviewSavedPlanCollision(fieldId,planId){return request({url:`/api/algorithm/trajectory-plan/${planId}/collision-review`,method:'post',params:{fieldId},timeout:0})}

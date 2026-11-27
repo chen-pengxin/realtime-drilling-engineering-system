@@ -331,6 +331,57 @@ public class AlgorithmGatewayController
         return ResponseEntity.status(response.getStatusCode()).headers(resultHeaders).body(resultBytes);
     }
 
+    /** Backfill a missing design audit from immutable plan/version data. Never
+     * re-run the optimizer or replace the saved geometry with browser points. */
+    @PostMapping("/trajectory-plan/{planId}/collision-review")
+    public Map<String,Object> reviewSavedPlan(@PathVariable Long planId, @RequestParam Long fieldId) {
+        authorizePath("/trajectory-plan/collision-review", "POST", Map.of("field_id",fieldId), null);
+        var plan=jdbc.queryForMap("SELECT * FROM trajectory_plan WHERE plan_id=? AND field_id=?",planId,fieldId);
+        var saved=SourceRegistryController.obj(plan.get("result_json"));
+        if (!(saved.get("trajectory") instanceof List<?> trajectory) || trajectory.size()<2)
+            throw new IllegalArgumentException("该历史方案没有可复核的规划轨迹");
+        var constraints=SourceRegistryController.obj(plan.get("constraint_json"));
+        var identities=constraints.get("input_versions") instanceof List<?> list?list:List.of();
+        var defaults=loadFieldDefaults(fieldId);
+        nativeEngine.requireConfirmed(fieldId);
+        Long referenceId=requiredLongFromValue(plan.get("current_survey_version_id"));
+        var version=trajectoryInputs.version(fieldId,referenceId);
+        var frame=SourceRegistryController.obj(version.get("reference"));
+        var reference=trajectoryInputs.prepare(version,frame,defaults);
+        double start=number(map(trajectory.get(0)).get("md"),Double.NaN);
+        if (!Double.isFinite(start))throw new IllegalArgumentException("规划轨迹缺少起点井深");
+        var points=new ArrayList<Map<String,Object>>();
+        for(Object value:(List<?>)reference.get("stations")) {
+            var row=stringMap(map(value));if(number(row.get("md"),Double.POSITIVE_INFINITY)<start-1e-7)points.add(row);
+        }
+        for(Object value:trajectory) {
+            var row=map(value);var point=new LinkedHashMap<String,Object>();
+            for(String key:List.of("md","inclination","azimuth","north","east","tvd"))point.put(key,row.get(key));
+            points.add(point);
+        }
+        reference.put("stations",points);
+        var neighbors=new ArrayList<Map<String,Object>>();
+        for(Object value:identities) {
+            var identity=map(value);if(!"NEIGHBOR".equals(identity.get("role")))continue;
+            var neighborVersion=trajectoryInputs.version(fieldId,requiredLongFromValue(identity.get("survey_version_id")));
+            var neighbor=trajectoryInputs.prepare(neighborVersion,frame,defaults);
+            neighbor.put("well_id",neighborVersion.get("well_id"));neighbor.put("survey_version_id",neighborVersion.get("survey_version_id"));neighbors.add(neighbor);
+        }
+        if(neighbors.isEmpty())throw new IllegalArgumentException("该历史方案未保存邻井版本，无法补算防碰设计；请按当前邻井重新生成方案");
+        var payload=new LinkedHashMap<String,Object>();
+        payload.put("field_id",fieldId);payload.put("reference_well_id",plan.get("well_id"));payload.put("reference_survey_version_id",referenceId);
+        payload.put("reference",reference);payload.put("neighbors",neighbors);payload.put("step",value(defaults,"scanStep",1.0));
+        payload.put("error_model",errorModel(defaults));payload.put("thresholds",collisionThresholds(defaults));payload.put("start_md",start);
+        var collision=nativeEngine.json("/trajectory-plan/collision-review",payload);
+        collision.put("audit_source","已存规划轨迹及已存邻井版本，按当前确认的工程防碰口径补算");
+        transactions.executeWithoutResult(status->{
+            saved.put("collision_evaluation",collision);
+            persistPlanCollisionDesign(fieldId,requiredLongFromValue(plan.get("well_id")),referenceId,planId,saved);
+            jdbc.update("UPDATE trajectory_plan SET result_json=? WHERE plan_id=? AND field_id=?",JSON.toJSONString(saved),planId,fieldId);
+        });
+        return collision;
+    }
+
     @PostMapping("/**")
     public ResponseEntity<byte[]> post(HttpServletRequest request, @RequestBody(required = false) byte[] body,
                                        @RequestHeader(value = "Authorization", required = false) String authorization)

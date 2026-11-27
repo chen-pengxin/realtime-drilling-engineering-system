@@ -63,7 +63,7 @@
         <el-divider />
         <el-descriptions :column="1" border><el-descriptions-item label="版本输入">{{ inputVersionSummary }}</el-descriptions-item><el-descriptions-item label="数据来源">{{ currentVersion?.source_format || '数据库测斜版本' }}</el-descriptions-item></el-descriptions>
       </template>
-      <template #collision="viewSettings"><CollisionResults :network="displayResult?.collision_evaluation" :neighbors="neighbors" :trajectories="collisionDesignTrajectories" :hidden="viewSettings.hidden" :grid="viewSettings.grid" :legend="viewSettings.legend" :thresholds="configForm.algorithmDefaults.thresholds" /><el-empty v-if="!displayResult?.collision_evaluation" :description="displayResult?'当前方案未选有效邻井，无防碰扫描结果':'生成方案后显示防碰扫描结果'" /></template>
+      <template #collision="viewSettings"><CollisionResults :network="displayResult?.collision_evaluation" :neighbors="neighbors" :trajectories="collisionDesignTrajectories" :hidden="viewSettings.hidden" :grid="viewSettings.grid" :legend="viewSettings.legend" :thresholds="configForm.algorithmDefaults.thresholds" /><el-alert v-if="collisionReviewError" :title="collisionReviewError" type="error" :closable="false"/><el-empty v-if="!displayResult?.collision_evaluation" :description="displayResult?'当前方案未选有效邻井，无防碰扫描结果':'生成方案后显示防碰扫描结果'" /></template>
       <template #table>
         <div class="drilling-toolbar"><el-select v-model="selectedTablePlan" style="width:260px" placeholder="选择求解结果" @change="switchTablePlan"><el-option v-for="item in tablePlanOptions" :key="item.value" :label="item.label" :value="item.value" /></el-select><el-button :disabled="!tableDisplayResult?.trajectory?.length" icon="Download" @click="exportTablePlan('csv')">导出 CSV</el-button><el-button :disabled="!tableDisplayResult?.trajectory?.length" icon="Download" @click="exportTablePlan('witsml')">导出 WITSML</el-button></div>
           <el-table :data="tableRows" height="100%" empty-text="生成方案后显示轨迹设计表"><el-table-column prop="sequence" label="序号" width="64"/><el-table-column prop="md" label="MD（m）" min-width="100"/><el-table-column prop="north" label="北坐标（m）" min-width="110"/><el-table-column prop="east" label="东坐标（m）" min-width="110"/><el-table-column prop="tvd" label="垂深（m）" min-width="100"/><el-table-column prop="inclination" label="井斜（°）" min-width="95"/><el-table-column prop="azimuth" label="方位（°）" min-width="95"/><el-table-column prop="dogleg" label="狗腿度（°/30m）" min-width="135"/><el-table-column prop="toolface" label="工具面（°）" min-width="105"/><el-table-column prop="slide" label="滑动比例" min-width="95"/><el-table-column prop="composite" label="复合比例" min-width="95"/><el-table-column prop="remark" label="备注" min-width="180"/><el-table-column prop="constraint" label="约束状态" min-width="90"><template #default="{row}">{{({PASS:'通过',FAIL:'未通过',FAILED:'未通过',VIOLATED:'未通过'}[row.constraint]||row.constraint)}}</template></el-table-column></el-table>
@@ -82,7 +82,7 @@
 </template>
 <script setup>
 import {trajectoryIdentity} from '@/utils/wellboreHierarchy'
-import {computed,reactive,ref,watch,onBeforeUnmount} from 'vue'
+import {computed,reactive,ref,watch,onBeforeUnmount,onMounted} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
 import {solveTrajectoryPlan,exportSurvey,exportDrillingReport} from '@/api/drilling'
@@ -96,6 +96,7 @@ import CollisionResults from '../../layout/CollisionResults.vue'
 import {useTrajectoryTask} from '../../composables/useTrajectoryTask'
 import {engineCatalog} from '@/api/drillingRegistry'
 import {downloadBlob} from '@/api/drillingRegistry'
+import {reviewSavedPlanCollision} from '@/api/drilling'
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import {trajectoryColors} from '@/utils/trajectoryColors'
 import {standardRows,versionTableRows} from '@/utils/appendixTables'
@@ -121,13 +122,14 @@ const segmentSequence=(count)=>{
 const realtimeAlert=computed(()=>String(route.query.alert||'')==='collision'),realtimeAlertDescription=computed(()=>`预测钻头 MD ${route.query.predictedMd||'—'} m，风险邻井 ${route.query.neighborId||'—'}。请确认终点和分段约束后生成方案。`),lastSurvey=computed(()=>detail.value?.stations?.at(-1)),planningStart=computed(()=>form.startFrom==='SURFACE'?(detail.value?.stations?.[0]||lastSurvey.value):lastSurvey.value),currentVersion=computed(()=>versions.value.find(v=>Number(v.survey_version_id)===Number(versionId.value))),boreLabel=computed(()=>bore.value?label(bore.value):''),datum=computed(()=>detail.value?.reference?.depth_datum||'—'),currentVersionLabel=computed(()=>currentVersion.value?`v${currentVersion.value.version_no} · MD ${num(currentVersion.value.max_md)} m`:'—'),inputVersionSummary=computed(()=>`${versionId.value||'—'} + ${selectedNeighbors.value.length} 个邻井版本`),surveyProgramRows=computed(()=>{const rows=detail.value?.reference?.survey_tool_program||detail.value?.reference?.survey_program||detail.value?.survey_tool_program||[];return Array.isArray(rows)?rows:[]}),surveyHeader=computed(()=>{const ref=detail.value?.reference||{};return {operator:ref.operator_name||ref.operator,project:ref.project||ref.project_name,site:ref.site||ref.site_name,well:ref.well||ref.well_name,wellbore:ref.wellbore||ref.wellbore_name,design:ref.design||ref.design_name,coordinate:ref.coordinate_system_text||ref.local_coordinate_reference,tvdReference:ref.depth_datum||ref.tvd_reference,mdReference:ref.md_datum||ref.md_reference,northReference:ref.north_reference,calculationMethod:ref.survey_calculation_method,database:ref.database,surveyProgramDate:ref.survey_program_date||ref.survey_program_date_text}})
 const pendingNeighborConfirmation=computed(()=>neighbors.value.some(n=>n.selection_dirty))
 const referenceSettings=computed(()=>({rkbElevation:form.rkbElevation,depthDatum:form.depthDatum||datum.value,mdDatum:form.mdDatum,northReference:form.northReference||'GRID_NORTH',gridConvergence:form.gridConvergence}))
+const collisionReviewError=ref('')
 const displayResult=result
 const tableDisplayResult=ref(null),selectedTablePlan=ref('latest'),historyResultOpen=ref(false),historyResultLoading=ref(false),historyResultError=ref(''),historyResult=ref(null),historyResultMeta=ref(null),historyResultKey=ref('')
-const riskSegments=computed(()=>displayResult.value?.collision_evaluation?.risk_segments||[]),riskLabel=computed(()=>displayResult.value?.collision_evaluation?.operational_risk_level||(displayResult.value?(displayResult.value.feasible_solution?'BLUE':'YELLOW'):'未评价')),minimumSf=computed(()=>displayResult.value?.solver_metadata?.minimum_sf??displayResult.value?.minimum_sf??null)
+const riskSegments=computed(()=>displayResult.value?.collision_evaluation?.risk_segments||[]),riskLabel=computed(()=>displayResult.value?.collision_evaluation?.operational_risk_level||(displayResult.value?(displayResult.value.feasible_solution?'BLUE':'YELLOW'):'未评价')),minimumSf=computed(()=>displayResult.value?.collision_evaluation?.minimum_sf??displayResult.value?.solver_metadata?.minimum_sf??displayResult.value?.minimum_sf??null)
 const originalTrajectories=computed(()=>baseTrajectories.value.filter(t=>t.kind==='DESIGN'||t.kind==='ACTUAL'||t.id!=='planned'))
 const planTrajectories=computed(()=>(result.value?.trajectory?.length?[...baseTrajectories.value,{...trajectoryIdentity(task.bore.value),id:'planned',label:'再规划方案',kind:'PLANNED',targetPoints:task.designTargets.value,points:result.value.trajectory,key_mds:(result.value.segments||[]).flatMap(s=>[s.start_md,s.end_md]),color:trajectoryColors.PLANNED}]:baseTrajectories.value))
 const collisionDesignTrajectories=computed(()=>planTrajectories.value.filter(t=>t.kind==='PLANNED'||t.kind==='NEIGHBOR'))
-const visibleHistory=computed(()=>history.value.filter(x=>!detail.value?.well_id||Number(x.well_id)===Number(detail.value.well_id)))
+const visibleHistory=computed(()=>history.value.filter(x=>String(x.record_key||'').startsWith('REPLANNING:')&&(!detail.value?.well_id||Number(x.well_id)===Number(detail.value.well_id))))
 const tablePlanOptions=computed(()=>[{value:'latest',label:'最新求解结果'},...visibleHistory.value.map(x=>({value:x.record_key,label:`${x.title||`任务 #${x.record_id}`} · ${resultState(x.status)}`}))])
 const tableRows=computed(()=>{const rows=standardRows(tableDisplayResult.value?.trajectory||[],{},true,{targetMds:task.designTargets.value.map(p=>p.md)}),segments=tableDisplayResult.value?.segments||[];return rows.map((r,i)=>{const s=segments.find(x=>Number(x.segment)===Number(r.segment))||segments[i-1]||{};return {sequence:i+1,remark:r.remark,md:num(r.md),north:num(r.north),east:num(r.east),tvd:num(r.tvd),inclination:num(r.inclination),azimuth:num(r.azimuth),dogleg:num(r.dogleg_deg_per_30m??r.dogleg),toolface:num(r.toolface??s.start_toolface_deg??s.toolface),slide:s.sliding_ratio==null?'—':`${(Number(s.sliding_ratio)*100).toFixed(1)}%`,composite:s.composite_ratio==null?'—':`${(Number(s.composite_ratio)*100).toFixed(1)}%`,constraint:s.constraint_status||s.constraintStatus||'通过'}})})
 const originalRows=computed(()=>{const rows=versionTableRows(design.value?.stations||[],[],design.value?.reference||{},{targetMds:task.designTargets.value.map(p=>p.md)});return rows.map((r,i)=>({sequence:i+1,remark:r.remark,md:num(r.md),north:num(r.north),east:num(r.east),tvd:num(r.tvd),inclination:num(r.inclination),azimuth:num(r.azimuth),dogleg:num(r.dogleg_deg_per_30m??r.dogleg)}))})
@@ -136,22 +138,30 @@ function num(v){return v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v
 function boundsPayload(){return constraintMode.value==='GLOBAL'?[]:segmentBoundsPayload(nativeTrajectoryMode.value,engineSegmentCount.value,segmentConstraints.value)}
 function parseHistoryValue(value){if(typeof value!=='string')return value;try{return JSON.parse(value)}catch{return null}}
 async function openHistory(){await showHistory();selectedTablePlan.value='latest'}
+let historyLoadSerial=0
 async function loadHistoryResult(row,open=true){
   if(!row?.record_key||!fieldId.value)return
+  const load=++historyLoadSerial,field=fieldId.value,bore=task.boreId.value
+  const valid=()=>load===historyLoadSerial&&field===fieldId.value&&bore===task.boreId.value
   historyResultLoading.value=true;historyResultError.value='';historyResultKey.value=row.record_key;historyResultMeta.value=row
   try{
     const stored=await taskHistoryDetail(fieldId.value,row.record_key)
+    if(!valid())return
     const record=stored?.record||{},data=parseHistoryValue(record.result_json||record.result_summary_json)
     if(!data||typeof data!=='object')throw Error('此任务没有保存可展示的轨道结果')
     const collisionSnapshot=stored?.collisionDesign?.[0]
     if(!data.collision_evaluation&&collisionSnapshot?.result_json){
       const savedCollision=parseHistoryValue(collisionSnapshot.result_json)
-      if(savedCollision&&typeof savedCollision==='object')data.collision_evaluation=savedCollision
+      if(savedCollision?.results?.length)data.collision_evaluation=savedCollision
     }
-    historyResult.value=data;tableDisplayResult.value=data;selectedTablePlan.value=row.record_key
+    if(!data.collision_evaluation?.results?.length&&data.trajectory?.length){
+      try{data.collision_evaluation=await reviewSavedPlanCollision(fieldId.value,row.record_id);collisionReviewError.value=''}catch(e){collisionReviewError.value=e.message||'历史防碰设计补算失败'}
+    }
+    if(!valid())return
+    historyResult.value=data;if((!result.value||!result.value.collision_evaluation?.results?.length)&&Number(record.current_survey_version_id||detail.value?.survey_version_id)===Number(versionId.value))result.value=data;tableDisplayResult.value=data;selectedTablePlan.value=row.record_key
     if(open){historyOpen.value=false;historyResultOpen.value=true}
-  }catch(e){historyResultError.value=e.message||'历史结果读取失败';if(open)historyResultOpen.value=true}
-  finally{historyResultLoading.value=false}
+  }catch(e){if(!valid())return;historyResultError.value=e.message||'历史结果读取失败';if(open)historyResultOpen.value=true}
+  finally{if(valid())historyResultLoading.value=false}
 }
 async function viewHistory(row){await loadHistoryResult(row,true)}
 function switchHistoryTable(){historyResultOpen.value=false;selectedTablePlan.value=historyResultKey.value;tableDisplayResult.value=historyResult.value}
@@ -216,7 +226,10 @@ watch(segmentCounts,rows=>{if(!rows.includes(nativeSegmentCount.value))nativeSeg
 watch(arcSegmentModels,rows=>{if(!rows.includes(nativeArcSegmentModel.value))nativeArcSegmentModel.value=rows[0]},{immediate:true})
 watch(task.workspaceDraft,d=>{if(d?.params){Object.assign(form,d.params);constraintMode.value=d.params.constraint_mode||constraintMode.value;nativeTrajectoryMode.value=d.params.engine_trajectory_mode||nativeTrajectoryMode.value;nativeArcSegmentModel.value=d.params.engine_arc_segment_model||nativeArcSegmentModel.value;nativeSegmentCount.value=Number(d.params.engine_segment_count||nativeSegmentCount.value)}if(d?.segmentConstraints)segmentConstraints.value=d.segmentConstraints},{deep:true})
 watch(fieldId,async value=>{if(!value)return;try{const response=await taskHistory(value,'REPLANNING');history.value=response?.rows||response?.data?.rows||[]}catch{ /* 历史读取失败不阻断当前新规划 */ }},{immediate:true})
-watch(()=>detail.value?.well_id,async well=>{if(!well||result.value||!visibleHistory.value.length)return;await loadHistoryResult(visibleHistory.value[0],false)})
+watch(()=>[detail.value?.survey_version_id,visibleHistory.value.map(x=>x.record_key).join(',')],async()=>{if(!detail.value||result.value||!visibleHistory.value.length)return;await loadHistoryResult(visibleHistory.value[0],false)})
+async function retryHistoryCollision(event){if(Number(event.detail?.fieldId)!==Number(fieldId.value)||busy.value||result.value?.collision_evaluation?.results?.length)return;const row=visibleHistory.value.find(r=>r.record_key===selectedTablePlan.value)||visibleHistory.value[0];if(row)await loadHistoryResult(row,false)}
+onMounted(()=>window.addEventListener('drilling-engine-confirmed',retryHistoryCollision))
+onBeforeUnmount(()=>window.removeEventListener('drilling-engine-confirmed',retryHistoryCollision))
 watch(()=>catalog.value.algorithms,rows=>{if(rows?.length&&!solverOptions.value.includes(form.solver))form.solver=rows[0]},{immediate:true});engineCatalog().then(v=>catalog.value=v).catch(()=>{})
 </script>
 <style scoped>

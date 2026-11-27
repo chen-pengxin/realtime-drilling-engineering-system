@@ -53,17 +53,33 @@ public class NativeEngineSupport {
               ? builder.GET().build()
               : builder
                   .header("Content-Type", "application/json")
-                  .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(body)))
+                  .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(body,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect)))
                   .build();
-      var res = http.send(req, HttpResponse.BodyHandlers.ofString());
+      // A pooled keep-alive connection may be reset while the algorithm
+      // process stays healthy. Retry only pure view sampling / GET reads;
+      // replaying a solve, import or publication could duplicate side effects.
+      var res = sendJson(req, body == null || "/survey/sample".equals(path));
       if (res.statusCode() >= 300)
         throw new IllegalArgumentException(
             "计算服务拒绝请求：" + res.body().substring(0, Math.min(1000, res.body().length())));
       return JSON.parseObject(res.body(), Map.class);
     } catch (IllegalArgumentException e) {
       throw e;
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("计算请求已取消，请重新读取", e);
     } catch (Exception e) {
-      throw new IllegalStateException("计算服务不可用，请启动算法服务", e);
+      throw new IllegalStateException("计算服务连接中断或超时，请检查算法服务与网络后重试", e);
+    }
+  }
+
+  private HttpResponse<String> sendJson(HttpRequest request, boolean retryable)
+      throws java.io.IOException, InterruptedException {
+    try {
+      return http.send(request, HttpResponse.BodyHandlers.ofString());
+    } catch (java.io.IOException error) {
+      if (!retryable || error instanceof HttpTimeoutException) throw error;
+      return http.send(request, HttpResponse.BodyHandlers.ofString());
     }
   }
 
@@ -73,7 +89,7 @@ public class NativeEngineSupport {
           HttpRequest.newBuilder(URI.create(base() + path))
               .timeout(Duration.ofSeconds(180))
               .header("Content-Type", "application/json")
-              .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(body)))
+              .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(body,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect)))
               .build();
       var res = http.send(req, HttpResponse.BodyHandlers.ofByteArray());
       if (res.statusCode() >= 300)
@@ -290,6 +306,10 @@ public class NativeEngineSupport {
           {"modelVersion", "model_version"},
           {"k", "k"},
           {"sfMethod", "sf_method"},
+          {"distanceMethod", "distance_method"},
+          {"radiusMethod", "radius_method"},
+          {"referenceDiameterM", "reference_diameter_m"},
+          {"neighborDiameterM", "neighbor_diameter_m"},
           {"settings", "settings"},
           {"radiiMarginM", "radii_margin_m"},
           {"sigmaPaM", "sigma_pa_m"},

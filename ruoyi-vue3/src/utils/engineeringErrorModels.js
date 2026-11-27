@@ -55,7 +55,7 @@ export const errorParameterMetadata = Object.freeze({
   depth_unit: ['深度单位', ''], surface_unit: ['地面坐标单位', ''],
   xcl_representation: ['协方差表示方式', ''], tie_on: ['采用接点误差', ''],
   first_station_allowance: ['首测点误差处理', ''],
-  k: ['不确定性放大系数 K', '无量纲'], radiiMarginM: ['两井物理半径与附加裕量之和', 'm'],
+  k: ['不确定性放大系数 K', '无量纲'], radiiMarginM: ['附加净距裕量', 'm'],
   sigmaPaM: ['附加位置标准差', 'm'], curveToleranceM: ['轨迹离散几何容差', 'm']
 })
 
@@ -96,9 +96,7 @@ const modelParameterKeys = Object.freeze({
 })
 
 export function separationFactorParameterKeys(configuration = {}) {
-  const scalar = (configuration.settings?.uncertainty_model?.type || configuration.modelVersion) === 'md_scalar_radius'
-  if (scalar && configuration.sfMethod === 'project_rss') return []
-  return configuration.sfMethod === 'project_rss' ? ['k', 'radiiMarginM', 'sigmaPaM'] : ['k']
+  return configuration.sfMethod === 'project_rss' ? ['k', 'radiiMarginM', 'sigmaPaM'] : ['k', 'radiiMarginM']
 }
 
 export function errorParameterRows(configuration = {}) {
@@ -144,16 +142,20 @@ export function errorParameterRows(configuration = {}) {
   return rows
 }
 
-export function separationFactorDetails(model = {}) {
-  const scalar = (model.settings?.uncertainty_model?.type || model.modelVersion) === 'md_scalar_radius'
-  const common = 'K 为不确定性放大系数（无量纲）；D 为两井中心距（m）；r₁、r₂ 为两井不确定半径（m）。'
-  if (scalar) return {
-    formula: model.sfMethod === 'project_rss' ? 'SF = D / (r₁ + r₂)' : 'SF = D / [K × (r₁ + r₂)]',
-    definition: model.sfMethod === 'project_rss' ? 'D 为两井中心距（m）；r₁、r₂ 为两井不确定半径（m），两井不确定半径直接相加。' : common + '两井不确定半径相加后乘以 K，不区分投影方向。'
-  }
-  return {
-    major_axis_sum: { formula: 'SF = D / [K × (r₁ + r₂)]', definition: common + 'rᵢ = √λmax(Cᵢ)，即位置协方差矩阵 Cᵢ（m²）最大特征值的平方根，对应误差椭球的最大半轴。' },
-    directional_sum: { formula: 'SF = D / [K × (r₁ + r₂)]；rᵢ = √(uᵀCᵢu)', definition: 'K 为不确定性放大系数（无量纲）；D 为两井中心距（m）；u 为中心连线单位向量；r₁、r₂（m）分别为两井位置协方差 C₁、C₂（m²）沿连线方向投影后的标准差，不能用椭球最大半轴替代。' },
-    project_rss: { formula: 'SF = max(D − b, 0) / [K × √(r₁² + r₂² + σpa²)]；rᵢ = √(uᵀCᵢu)', definition: 'K 为不确定性放大系数（无量纲）；D 为中心距（m）；r₁、r₂ 为两井位置误差沿中心连线方向的投影标准差（m）；b 为两井物理半径与附加裕量之和（m）；σpa 为附加位置标准差（m）；本公式假定两井误差相互独立。' }
-  }[model.sfMethod] || { formula: '—', definition: '当前配置未提供分离系数公式。' }
+export const radiusMethodNames={auto:'按各误差模型推荐方式',pedal_curve:'垂足曲线法',ellipsoid_distance:'误差椭球最小距离法',ecou:'不确定椭圆柱法（ECoU）',major_axis:'误差椭球长半轴（简化式）'}
+export const distanceMethodNames={closest:'最近距离',normal_plane:'法平面距离',horizontal_plane:'水平面距离'}
+export const modelCategory=name=>['iscwsa','wdw'].includes(name)?'standard':'simplified'
+export const recommendedRadius=name=>['iscwsa_rev0','md_scalar_radius'].includes(name)?'major_axis':'pedal_curve'
+export function separationFactorDetails(model={}) {
+  const distance=distanceMethodNames[model.distanceMethod||'closest']
+  const radius=model.radiusMethod||'auto',method=radius==='auto'?recommendedRadius(model.modelVersion):radius
+  const diameter=(Number(model.referenceDiameterM)||0)+(Number(model.neighborDiameterM)||0)
+  const margin=diameter/2+(Number(model.radiiMarginM)||0)
+  const interval=method==='ellipsoid_distance'?'n·Δx':'Dc'
+  const distanceDefinition=margin>0?`D = max(${interval} − (d₁+d₂)/2 − b, 0)`:`D = ${interval}`
+  const rms=model.sfMethod==='project_rss'
+  return {formula:`SF = D / [K × ${rms?'√(r₁²+r₂²+σpa²)':'(r₁+r₂)'}]`,
+    definition:`Dc 为两井轨迹按${distance}确定的中心间距（m）；${distanceDefinition}。${method==='ellipsoid_distance'?'n 为两误差椭球的公共分离法线，Δx 为所配对测点的中心连线。':''}d₁、d₂ 为两井直径（m），b 为附加裕量（m），K 为不确定性放大系数。r₁、r₂ 使用${radiusMethodNames[radius]||radiusMethodNames.major_axis}。`+
+    ({pedal_curve:'垂足半径为 √(uᵀCu)，即给定方向上椭球切平面的支撑距离。',ellipsoid_distance:rms?'先按独立误差合成协方差（含 σpa），再求合成椭球与中心位移的最短距离法线；r 为两井在该方向的支撑半径。':'以两椭球的公共分离法线求最近表面距离，r 为该法线方向支撑半径，分子使用法线方向中心间隔。',ecou:'将位置协方差投影到各井切线的法平面，采用无限椭圆柱的方向边界；轴向无有限边界时 SF 为0。',major_axis:'r = √λmax(C)，使用位置协方差最大特征值对应的长半轴。'}[method]||'')+
+    (radius==='auto'?' 各井使用其版本绑定的误差模型分别确定半径方式；工程默认推荐可人工覆盖。':'')}
 }

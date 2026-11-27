@@ -80,10 +80,24 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
   layout.yaxis={...layout.yaxis,autorange:false,range:[Math.max(1,depth)*1.05,0],constrain:'domain'}
   layout.yaxis2={...layout.yaxis2,autorange:false,range:[...layout.yaxis.range]}
  }
+ if(props.view!=='3d'&&traces.length){
+  const xs=traces.flatMap(t=>t.x||[]).filter(Number.isFinite),ys=traces.flatMap(t=>t.y||[]).filter(Number.isFinite)
+  if(xs.length&&ys.length){
+   const minX=xs.reduce((a,b)=>Math.min(a,b),Infinity),maxX=xs.reduce((a,b)=>Math.max(a,b),-Infinity),minY=props.view==='vertical'?0:ys.reduce((a,b)=>Math.min(a,b),Infinity),maxY=ys.reduce((a,b)=>Math.max(a,b),-Infinity)
+   const w=Math.max(80,el.value.clientWidth-layout.margin.l-layout.margin.r),h=Math.max(80,el.value.clientHeight-layout.margin.t-layout.margin.b)
+   const unit=Math.max((maxX-minX)/w,(maxY-minY)/h,1e-5)*1.08,cx=(minX+maxX)/2,cy=(minY+maxY)/2
+   layout.xaxis={...layout.xaxis,range:[cx-unit*w/2,cx+unit*w/2],autorange:false}
+   layout.yaxis={...layout.yaxis,scaleanchor:'x',constrain:'range',range:props.view==='vertical'?[unit*h,0]:[cy-unit*h/2,cy+unit*h/2],autorange:false}
+   layout.yaxis2={...layout.yaxis2,range:[...layout.yaxis.range],autorange:false}
+  }
+ }
  try{await P.react(el.value,traces,layout,{...plotConfig,toImageButtonOptions:{...plotConfig.toImageButtonOptions,format:props.view==='3d'?'png':'svg'}});error.value=''}catch(e){error.value='图形加载失败：'+e.message}
 }
-async function exportImage(format='png'){if(P&&el.value)await P.downloadImage(el.value,{format,filename:`trajectory-${props.view}`,width:1400,height:1000})}
-defineExpose({exportImage,resize:()=>P?.Plots.resize(el.value)})
+async function exportImage(format='png'){if(!P||!el.value)throw Error('轨迹图尚未生成');await P.downloadImage(el.value,{format,filename:props.view==='vertical'?'轨迹垂直投影':props.view==='horizontal'?'轨迹水平投影':'轨迹三维视图',width:1400,height:1000})}
+async function imageData(format='png'){if(!P||!el.value)throw Error('轨迹图尚未生成');return P.toImage(el.value,{format,width:1400,height:1000})}
+function captureView(){const layout=el.value?.layout;return layout?JSON.parse(JSON.stringify({camera:layout.scene?.camera,xRange:layout.xaxis?.range,yRange:layout.yaxis?.range,frame:{width:el.value.parentElement.clientWidth,height:el.value.parentElement.clientHeight}})):null}
+async function restoreView(saved){if(!saved||!P||!el.value)return;if(saved.frame&&props.view!=='3d'){const frame=el.value.parentElement;frame.style.width=`${Math.max(240,saved.frame.width)}px`;frame.style.height=`${Math.max(320,saved.frame.height)}px`;await P.Plots.resize(el.value)}const update=props.view==='3d'?{'scene.camera':saved.camera}:{'xaxis.range':saved.xRange,'yaxis.range':saved.yRange,'yaxis2.range':saved.yRange};P.relayout(el.value,update)}
+defineExpose({exportImage,imageData,captureView,restoreView,resize:()=>P?.Plots.resize(el.value)})
 watch(()=>[props.trajectories,props.view,props.azimuth,props.markers,props.showTargets,props.showStartPoint,props.grid,props.legend,props.hidden,props.targetMds,props.targetPoints,props.nearestPair,props.riskSegments,appearance.preferences,appearance.engineeringStyles],draw,{deep:true})
 onMounted(()=>{draw();observer=new ResizeObserver(()=>{if(P&&el.value?.clientWidth)P.Plots.resize(el.value)});observer.observe(el.value);theme=new MutationObserver(draw);theme.observe(document.documentElement,{attributes:true,attributeFilter:['class','style']})})
 onBeforeUnmount(()=>{disposed=true;serial++;observer?.disconnect();theme?.disconnect();if(P&&el.value)P.purge(el.value)})

@@ -6,6 +6,7 @@ import binascii
 import csv
 import hashlib
 import math
+import logging
 import json
 import os
 import subprocess
@@ -348,8 +349,38 @@ def anti_collision(payload: CollisionInput):
     return result.to_dict()
 
 
+# Multiple open workbenches can request the same immutable well network.
+# Share in-flight numerical work, but return independent copies for persistence.
+from concurrent.futures import Future
+from threading import Lock
+from copy import deepcopy
+_collision_flights = {}
+_collision_flights_lock = Lock()
+
 @app.post("/api/algorithm/anti-collision/network-scan")
 def anti_collision_network(payload: CollisionNetworkInput):
+    from .tasks.anticollision.evaluation import _digest
+    key=_digest(payload.model_dump())
+    with _collision_flights_lock:
+        for stale,(created,future) in list(_collision_flights.items()):
+            if future.done() and time.monotonic()-created>2:_collision_flights.pop(stale,None)
+        if key in _collision_flights:
+            future=_collision_flights[key][1];owner=False
+        else:
+            future=Future();_collision_flights[key]=(time.monotonic(),future);owner=True
+    if owner:
+        started=time.perf_counter()
+        logging.getLogger('uvicorn.error').info('防碰扫描开始 %s',key[:12])
+        try:
+            future.set_result(_compute_collision_network(payload))
+            logging.getLogger('uvicorn.error').info('防碰扫描完成 %s %.3fs',key[:12],time.perf_counter()-started)
+        except BaseException as error:
+            future.set_exception(error)
+            with _collision_flights_lock:_collision_flights.pop(key,None)
+            raise
+    return deepcopy(future.result())
+
+def _compute_collision_network(payload: CollisionNetworkInput,evaluation_from_md=None):
     result = scan_network(
         _stations(payload.reference),
         [(item.well_id, item.survey_version_id, _stations(item)) for item in payload.neighbors],
@@ -360,8 +391,17 @@ def anti_collision_network(payload: CollisionNetworkInput):
         payload.incremental_to_md,
         reference_uncertainty=payload.reference.uncertainty.model_dump() if payload.reference.uncertainty else None,
         neighbor_uncertainties=[item.uncertainty.model_dump() if item.uncertainty else None for item in payload.neighbors],
+        evaluation_from_md=evaluation_from_md,
     )
     return result
+
+
+from .schemas import PlanningCollisionReviewInput
+
+@app.post("/api/algorithm/trajectory-plan/collision-review")
+def planning_collision_review(payload: PlanningCollisionReviewInput):
+    from .tasks.anticollision.collision_policy import planned_interval
+    return planned_interval(_compute_collision_network(payload,payload.start_md),payload.start_md)
 
 
 @app.post("/api/algorithm/trajectory-plan/solve")

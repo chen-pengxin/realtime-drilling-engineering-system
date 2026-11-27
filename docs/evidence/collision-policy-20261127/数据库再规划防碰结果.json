@@ -1,0 +1,22 @@
+{
+  "plan_id": 42,
+  "field_id": 15,
+  "collision": {
+    "status": "COMPLETED",
+    "scope": "新增再规划段（协方差由已钻历史连续传播）",
+    "start_md": 1184.466146,
+    "minimum_sf": 14.59434081149138,
+    "min_distance": 32.710684183383016,
+    "audit_source": "已存规划轨迹及已存邻井版本，按当前确认的工程防碰口径补算"
+  },
+  "neighbor_pairs": 9,
+  "profile_rows": 17055,
+  "stored_designs": [
+    {
+      "design_id": 2,
+      "plan_id": 42,
+      "status": "BLUE",
+      "create_time": "2026-11-27 16:34:50"
+    }
+  ]
+}

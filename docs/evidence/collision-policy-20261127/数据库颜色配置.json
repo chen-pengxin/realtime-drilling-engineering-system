@@ -1,0 +1,100 @@
+[
+  {
+    "config_version": 15,
+    "create_time": "2026-11-27 17:03:48",
+    "errorModel": {
+      "k": 1,
+      "mode": "ISCWSA",
+      "settings": {
+        "uncertainty_model": {
+          "type": "iscwsa_rev0",
+          "parameters": {
+            "dip_deg": 58,
+            "gravity": 9.80665,
+            "sag_deg": 0.2,
+            "mag_scale": 0.0016,
+            "b_total_nt": 48000,
+            "dbh_deg_nt": 5000,
+            "accel_scale": 0.0005,
+            "depth_scale": 0.00024,
+            "mag_bias_nt": 70,
+            "toolface_deg": 0,
+            "dip_sigma_deg": 0.2,
+            "depth_random_m": 0.35,
+            "depth_system_m": 0,
+            "accel_bias_mps2": 0.004,
+            "declination_deg": 2,
+            "amid_constant_deg": 0.25,
+            "amid_direction_deg": 0.6,
+            "misalignment_x_deg": 0.06,
+            "misalignment_y_deg": 0.06,
+            "depth_stretch_per_m": 2.2e-07,
+            "total_field_sigma_nt": 130,
+            "asz_divide_by_gravity": true,
+            "declination_sigma_deg": 0.36
+          },
+          "propagation_basis": "minimum_curvature"
+        }
+      },
+      "sfMethod": "major_axis_sum",
+      "sigmaPaM": 0,
+      "modelVersion": "iscwsa_rev0",
+      "radiiMarginM": 0,
+      "radiusMethod": "auto",
+      "distanceMethod": "closest",
+      "ellipsoidColor": "#dc2626",
+      "curveToleranceM": 0.01,
+      "neighborDiameterM": 0,
+      "referenceDiameterM": 0
+    }
+  },
+  {
+    "config_version": 14,
+    "create_time": "2026-11-27 17:00:54",
+    "errorModel": {
+      "k": 1,
+      "mode": "ISCWSA",
+      "settings": {
+        "uncertainty_model": {
+          "type": "iscwsa_rev0",
+          "parameters": {
+            "dip_deg": 58,
+            "gravity": 9.80665,
+            "sag_deg": 0.2,
+            "mag_scale": 0.0016,
+            "b_total_nt": 48000,
+            "dbh_deg_nt": 5000,
+            "accel_scale": 0.0005,
+            "depth_scale": 0.00024,
+            "mag_bias_nt": 70,
+            "toolface_deg": 0,
+            "dip_sigma_deg": 0.2,
+            "depth_random_m": 0.35,
+            "depth_system_m": 0,
+            "accel_bias_mps2": 0.004,
+            "declination_deg": 2,
+            "amid_constant_deg": 0.25,
+            "amid_direction_deg": 0.6,
+            "misalignment_x_deg": 0.06,
+            "misalignment_y_deg": 0.06,
+            "depth_stretch_per_m": 2.2e-07,
+            "total_field_sigma_nt": 130,
+            "asz_divide_by_gravity": true,
+            "declination_sigma_deg": 0.36
+          },
+          "propagation_basis": "minimum_curvature"
+        }
+      },
+      "sfMethod": "major_axis_sum",
+      "sigmaPaM": 0,
+      "modelVersion": "iscwsa_rev0",
+      "radiiMarginM": 0,
+      "radiusMethod": "auto",
+      "distanceMethod": "closest",
+      "ellipsoidColor": "#7c3aed",
+      "curveToleranceM": 0.01,
+      "neighborDiameterM": 0,
+      "referenceDiameterM": 0
+    }
+  }
+]

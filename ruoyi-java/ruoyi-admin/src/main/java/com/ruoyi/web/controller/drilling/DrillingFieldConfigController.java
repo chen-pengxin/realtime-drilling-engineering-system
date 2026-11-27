@@ -276,6 +276,14 @@ public class DrillingFieldConfigController
             positive(error,"curveToleranceM",0.01);
             nonNegative(error,"radiiMarginM",0.0);
             nonNegative(error,"sigmaPaM",0.0);
+            nonNegative(error,"referenceDiameterM",0.0);
+            nonNegative(error,"neighborDiameterM",0.0);
+            if(!List.of("closest","normal_plane","horizontal_plane").contains(String.valueOf(defaultIfNull(error.get("distanceMethod"),"closest"))))
+                throw new IllegalArgumentException("未知中心距关系");
+            if(!List.of("auto","legacy","pedal_curve","ellipsoid_distance","ecou","major_axis").contains(String.valueOf(defaultIfNull(error.get("radiusMethod"),"auto"))))
+                throw new IllegalArgumentException("未知不确定性半径方法");
+            if(error.get("ellipsoidColor")!=null&&!error.get("ellipsoidColor").toString().matches("#[0-9a-fA-F]{6}"))
+                throw new IllegalArgumentException("椭球颜色必须是六位十六进制颜色");
             String method=String.valueOf(defaultIfNull(error.get("sfMethod"),"major_axis_sum"));
             if(!List.of("major_axis_sum","directional_sum","project_rss").contains(method)) throw new IllegalArgumentException("未知SF计算方法");
             if(!(error.get("settings") instanceof Map<?,?> settings) || !(settings.get("uncertainty_model") instanceof Map<?,?>)) throw new IllegalArgumentException("必须配置新引擎误差模型参数");

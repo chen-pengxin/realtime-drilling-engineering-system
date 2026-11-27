@@ -358,6 +358,26 @@ def _native_collision_summary(final, neighbors, obstacle_identities, thresholds=
     }
 
 
+def _configured_collision_review(trajectory, history, start, obstacles, identities, constraints, reference_uncertainty, obstacle_uncertainties):
+    from app.tasks.anticollision.collision_policy import planned_interval
+    planned=[SurveyStation(**{key:float(row.get(key,0)) for key in SurveyStation.__dataclass_fields__}) for row in trajectory]
+    full=[station for station in (history or []) if station.md<start.md-1e-7]+planned
+    network=scan_network(full,[(identities[i][0] or i+1,identities[i][1],stations) for i,stations in enumerate(obstacles)],constraints.scan_step,constraints.error_model,reference_uncertainty=reference_uncertainty,neighbor_uncertainties=obstacle_uncertainties,evaluation_from_md=start.md)
+    return planned_interval(network,start.md)
+
+
+def _enforce_configured_review(result, collision, constraints):
+    # Optimizer feasibility alone cannot certify a result under a different
+    # distance/radius policy. Always expose and enforce the configured audit.
+    if collision and (collision.get('status')!='COMPLETED' or not collision.get('results') or
+        collision.get('minimum_sf') is None or collision['minimum_sf']<constraints.minimum_sf or
+        collision.get('min_distance') is None or collision['min_distance']<constraints.centerline_min_distance_m):
+        result.update(status='INFEASIBLE',feasible_solution=False,solver_converged=False,
+                      failure_reason='未通过所配置距离关系和不确定半径方法的最终防碰复核')
+        result.setdefault('constraint_violations',[]).append('所配置防碰口径复核未通过')
+    return result
+
+
 def _compact_realtime_response(result, profile_step_m=5.0):
     """Reduce transport size without weakening the native safety audit.
 
@@ -782,13 +802,19 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
                 obstacle_identities or [(i + 1, None) for i in range(len(obstacles))],
             )
             collision['scope'] = '新增再规划段；固定实钻历史由所选实钻版本与既有防碰评价记录管理'
+            adaptation_seconds=time.perf_counter()-collision_started
+            policy=c.error_model
+            review_seconds=0.0
+            if policy.radius_method!='legacy' or policy.distance_method!='closest' or policy.reference_diameter_m or policy.neighbor_diameter_m or not collision.get('results'):
+                review_started=time.perf_counter()
+                collision=_configured_collision_review(native_result['trajectory'],history,start,obstacles,obstacle_identities or [(i+1,None) for i in range(len(obstacles))],c,reference_uncertainty,obstacle_uncertainties)
+                _enforce_configured_review(native_result,collision,c)
+                review_seconds=time.perf_counter()-review_started
             native_result['collision_evaluation'] = collision
-            # The native final verifier has already performed the continuous
-            # separation-factor review.  Keep the public stage at zero to
-            # avoid counting that work twice; expose the lightweight result
-            # adaptation separately for diagnostics.
-            native_result['timing']['collision_review_seconds'] = 0.0
-            native_result['timing']['collision_result_adaptation_seconds'] = time.perf_counter() - collision_started
+            # Only the separately executed policy audit belongs to this stage;
+            # the native solver's own verifier remains in its original timing.
+            native_result['timing']['collision_review_seconds'] = review_seconds
+            native_result['timing']['collision_result_adaptation_seconds'] = adaptation_seconds
         else:
             native_result['collision_evaluation'] = None
         native_result['elapsed_seconds'] = time.perf_counter() - plan_started
@@ -873,8 +899,9 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
         planned_rows=[SurveyStation(**{k:float(r.get(k,0)) for k in SurveyStation.__dataclass_fields__}) for r in trajectory]
         combined=[s for s in (history or []) if s.md<start.md-1e-7]+planned_rows
         identities=obstacle_identities or [(i+1,None) for i in range(len(obstacles))]
-        collision=scan_network(combined,[(identities[i][0] or i+1,identities[i][1],s) for i,s in enumerate(obstacles)],c.scan_step,c.error_model,reference_uncertainty=reference_uncertainty,neighbor_uncertainties=obstacle_uncertainties)
-        collision['scope']='已钻历史与再规划方案；约束是否通过以求解器密集复核为准'
+        collision=scan_network(combined,[(identities[i][0] or i+1,identities[i][1],s) for i,s in enumerate(obstacles)],c.scan_step,c.error_model,reference_uncertainty=reference_uncertainty,neighbor_uncertainties=obstacle_uncertainties,evaluation_from_md=start.md)
+        from app.tasks.anticollision.collision_policy import planned_interval
+        collision=planned_interval(collision,start.md)
         collision_review_seconds=time.perf_counter()-collision_started
     else:
         collision_review_seconds=0.0
@@ -893,6 +920,7 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
             'total_seconds':total_elapsed}
     outcome = _solver_outcome(report, feasible, cfg.get('solver'))
     payload={**outcome,'solver':solver,'total_length':float(np.sum(controls[:,2])) if controls is not None else None,'terminal_error':check.get('position_error_m'),'target_error':check.get('position_error_m'),'elapsed_seconds':total_elapsed,'timing':timing,'iterations':sum(r.get('iterations',0) for r in report.get('runs',[])),'constraint_violations':errors,'trajectory':trajectory,'segments':segments,'collision_evaluation':collision,'solver_metadata':{'actual_solver':solver,'engine':'wellpath-engine-1.0.0','objective':'minimum_total_length','initialization':initialization,'report':report,'configuration':cfg,'constraint_audit':check,'minimum_sf':check.get('minimum_sf'),'minimum_centerline_distance_m':check.get('minimum_centerline_distance_m'),'collision_constraint':c.collision_constraint},'best_effort':None,'failure_reason':None if feasible else report.get('status')}
+    _enforce_configured_review(payload,collision,c)
     serialization_started=time.perf_counter()
     result=clean_json(payload)
     if options.get('realtime_mode'):

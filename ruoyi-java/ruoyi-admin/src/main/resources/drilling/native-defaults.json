@@ -15,6 +15,11 @@
     "modelVersion": "iscwsa_rev0",
     "k": 1.0,
     "sfMethod": "major_axis_sum",
+    "distanceMethod": "closest",
+    "radiusMethod": "auto",
+    "ellipsoidColor": "#dc2626",
+    "referenceDiameterM": 0.0,
+    "neighborDiameterM": 0.0,
     "settings": {
       "uncertainty_model": {
         "type": "iscwsa_rev0",
