@@ -53,7 +53,7 @@ def units(config: dict) -> tuple[float, float]:
 @contextmanager
 def connection(payload: dict, *, write: bool = False):
     config = payload.get("config") or {}
-    timeout = min(10, max(1, float(config.get("timeoutSeconds", 5))))
+    timeout = min(5, max(1, float(config.get("timeoutSeconds", 5))))
     if payload["type"] == "SQLITE":
         path = sqlite_path(str(payload.get("endpoint", "")), create=write and bool(config.get("createTable")))
         mode = "rwc" if write and config.get("createTable") else "rw" if write else "ro"

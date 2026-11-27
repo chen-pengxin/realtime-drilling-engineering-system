@@ -134,7 +134,7 @@ def read_connector(payload: dict) -> dict:
     limit = int(config.get("batchSize", 500))
     if not 1 <= limit <= 2000:
         raise ValueError("batchSize must be 1–2000")
-    timeout = min(10, max(1, float(config.get("timeoutSeconds", 5))))
+    timeout = min(5, max(1, float(config.get("timeoutSeconds", 5))))
     endpoint = str(payload.get("endpoint") or "")
     if kind in {"WITS_TCP", "SERIAL"} and payload.get("sessionKey"):
         from .connector_stream import read_stream

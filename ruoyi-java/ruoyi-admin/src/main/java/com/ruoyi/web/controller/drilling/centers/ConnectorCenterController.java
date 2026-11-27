@@ -222,7 +222,9 @@ public class ConnectorCenterController {
     if(s.jdbc.queryForObject("SELECT COUNT(*) FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id WHERE x.field_id=? AND b.well_id=? AND b.wellbore_id=?",Integer.class,fieldId,well,wellbore)!=1)throw new IllegalArgumentException("连接器井眼与井场或井不符");
     c.put("wellboreId",wellbore);
     c.put("pollSeconds", integer(c.get("pollSeconds"), 1, 1, 3600));
-    c.put("timeoutSeconds", integer(c.get("timeoutSeconds"), 5, 1, 10));
+    // Keep transport detection below the 10-second reconnect requirement;
+    // the scheduler still needs time for its bounded retry backoff.
+    c.put("timeoutSeconds", integer(c.get("timeoutSeconds"), 5, 1, 5));
     c.put("batchSize", integer(c.get("batchSize"), 500, 1, 2000));
     c.put("baudrate", integer(c.get("baudrate"), 9600, 1200, 921600));
     double window =

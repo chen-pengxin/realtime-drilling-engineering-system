@@ -67,7 +67,7 @@ def _uri(payload):
 class Store:
     def __init__(self,payload):
         self.payload=payload
-        self.timeout=min(10,max(1,float((payload.get('config') or {}).get('timeoutSeconds',5))))
+        self.timeout=min(5,max(1,float((payload.get('config') or {}).get('timeoutSeconds',5))))
         self.message_id=1
 
     def __enter__(self):

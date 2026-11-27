@@ -22,7 +22,7 @@ def call(payload, operation, xml):
         ET.SubElement(method, key, {ET.QName('http://www.w3.org/2001/XMLSchema-instance','type'): 'xsd:string'}).text = value
     headers = {'Content-Type': 'text/xml; charset=utf-8', 'SOAPAction': '"http://www.witsml.org/action/120/Store.' + operation + '"'}
     if payload.get('credential'):headers['Authorization'] = str(payload['credential'])
-    timeout = min(10, max(1, float((payload.get('config') or {}).get('timeoutSeconds', 5))))
+    timeout = min(5, max(1, float((payload.get('config') or {}).get('timeoutSeconds', 5))))
     with urlopen(Request(payload['endpoint'], data=ET.tostring(envelope, encoding='utf-8', xml_declaration=True), headers=headers), timeout=timeout) as response:
         raw = response.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES or b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper():
