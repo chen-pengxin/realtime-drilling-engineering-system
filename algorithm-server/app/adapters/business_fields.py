@@ -5,10 +5,19 @@ import math
 import re
 
 FIELDS={
- 'md':('md','dept','depth','measureddepth','井深','测深'),
+ 'md':('md','dept','depth','measureddepth','井深','测深','测量深度'),
  'timestamp':('time','timestamp','dtime','datetime','时间','采集时间'),
  'inclination':('inc','incl','inclination','井斜','井斜角'),
- 'azimuth':('azi','azim','azimuth','方位','方位角'),
+ 'azimuth':('azi','azim','azimuth','方位','方位角','真方位','总方位'),
+ 'tvd':('tvd','垂深','垂直深度'),
+ 'horizontal_length':('horizontallength','水平长度','投影位移','投影长度'),
+ 'total_displacement':('totaldisplacement','总位移'),
+ 'offset_north':('offsetnorth','南北','南北位移','北向位移','n/s','ns'),
+ 'offset_east':('offseteast','东西','东西位移','东向位移','e/w','ew'),
+ 'closure_distance':('水平位移','闭合距'),
+ 'closure_azimuth':('平移方位','闭合方位'),
+ 'northing':('n坐标','北坐标','northing'),
+ 'easting':('e坐标','东坐标','easting'),
  'toolface':('tf','toolface','工具面','工具面角'),
  'rpm':('rpm','转速','rotaryspeed'), 'wob':('wob','钻压','weightonbit'),
  'rop':('rop','钻速','机械钻速','rateofpenetration'),

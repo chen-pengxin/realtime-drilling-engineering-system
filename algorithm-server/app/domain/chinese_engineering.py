@@ -8,11 +8,58 @@ from __future__ import annotations
 import re
 from pathlib import PurePosixPath
 
-WELL = r"(?:米|双|麒)\s*\d+(?:\s*-\s*\d+)?(?:\s*(?:YH|TH|H)\s*\d*)?"
+# A well identity is determined from a labelled well value or the nearby
+# ``井`` heading.  It must not depend on a surname/prefix allow-list: Chinese
+# source sets contain names such as 李20-24, 青石峁-12 and other local codes.
+# Keep this expression deliberately structural (letters + digits + an optional
+# branch/sequence suffix), and apply it only to identity contexts below.
+WELL = r"(?:[\u4e00-\u9fffA-Za-z]{1,12}\s*)?(?:\d+(?:\s*[-_/]\s*\d+)+(?:\s*[A-Za-z]{1,4}\s*\d*)?|\d+(?:\s*[A-Za-z]{1,4}\s*\d*)?)"
 
 
 def well_names(text: str) -> list[str]:
-    return list(dict.fromkeys(re.sub(r"\s+", "", x) for x in re.findall(WELL, text)))
+    values=[]
+    for value in re.findall(WELL, text):
+        value=re.sub(r"\s+", "", value)
+        if _valid_well_name(value): values.append(value)
+    return list(dict.fromkeys(values))
+
+
+def _valid_well_name(value: str) -> bool:
+    if not value or re.fullmatch(r"\d+(?:\.\d+)?m?", value, re.I): return False
+    first_digit=next((i for i,ch in enumerate(value) if ch.isdigit()), -1)
+    prefix=value[:first_digit] if first_digit>=0 else ""
+    if not prefix and not re.search(r"[-_/]", value): return False
+    if any(ch in prefix for ch in "井组口其它同"):
+        return False
+    return bool(re.search(r"[\u4e00-\u9fffA-Za-z]", value) or re.search(r"[-_/]", value))
+
+
+def _near_well_names(text: str) -> list[str]:
+    """Read names used immediately before a Chinese ``井`` heading."""
+    return list(dict.fromkeys(
+        re.sub(r"\s+", "", match.group(1))
+        for match in re.finditer(r"(" + WELL + r")\s*井", text)
+        if _valid_well_name(re.sub(r"\s+", "", match.group(1)))
+    ))
+
+
+def _label_value(text: str, labels: str) -> str:
+    # Source forms use both ``标签：值`` and wide-spaced Word cells such as
+    # ``工 程 师：巢发邦``. Expand only spaces *inside* each known label so the
+    # separator between the label and value remains a real boundary.
+    expanded=[]
+    for label in labels.split('|'):
+        chars=list(label)
+        expanded.append(''.join(re.escape(ch)+(r'[ \t]*' if i < len(chars)-1 and '\u4e00' <= ch <= '\u9fff' else '') for i,ch in enumerate(chars)))
+    label_pattern='|'.join(expanded)
+    match = re.search(r"(?im)^\s*(?:\d+[、.)]?[ \t]*)?(?:" + label_pattern + r")(?:[：:][ \t]*|[ \t]+)([^\n|；;]+)", text)
+    return re.sub(r"\s+", " ", match.group(1)).strip(" ，,。；;\t") if match else ""
+
+
+def _first_label_number(text: str, labels: str) -> float | None:
+    value = _label_value(text, labels)
+    match = re.search(r"[+-]?\d+(?:\.\d+)?", value)
+    return float(match.group()) if match else None
 
 
 def describe_chinese(name: str, text: str, source_path: str) -> dict:
@@ -21,12 +68,11 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     folder_well = (well_names(folder) or [""])[0]
     filename_well = (well_names(name) or [""])[0]
     # A neighbouring-well list or a numeric table is not a document title.
-    title = text.lstrip()[:1400]
-    body_titles = re.findall(
-        "(" + WELL + r")\s*井?\s*(?=井?钻井|井?基本数据|井?井斜|井?固井|井?完井|工程设计|地质设计|井?套管|井?工程班)",
-        title,
-    )
-    body_names = [re.sub(r"\s+", "", x) for x in body_titles]
+    title = text.lstrip()[:2000]
+    labelled_well = _label_value(title, r"井号|井名|井名称|Well")
+    body_names = _near_well_names(title)
+    body_names.extend(well_names(labelled_well))
+    body_names = list(dict.fromkeys(body_names))
     multi_title = re.match(r"[^\n]{0,35}[（(]([^\n）)]+)[）)]\s*井", title)
     multi = well_names(multi_title.group(1)) if multi_title else []
     if len(multi) > 1:
@@ -34,7 +80,9 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     else:
         # Full well names in a title beat truncated file names. Otherwise keep
         # folder evidence when it is a strict extension of a title/file alias.
-        cover_names = [n for n in well_names(title[:350]) if re.search(r"(?:YH|H)\d*$", n)]
+        cover_names = [n for n in _near_well_names(title[:600]) if n not in body_names]
+        if labelled_well:
+            cover_names.extend(well_names(labelled_well))
         chosen = body_names[0] if body_names else (cover_names[0] if cover_names else filename_well or folder_well)
         if (folder_well and chosen and folder_well.startswith(chosen) and chosen != folder_well
                 and not re.search(re.escape(chosen) + r"\s*井", name)):
@@ -47,7 +95,14 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
                               "evidence": "正文标题" if body_names or multi else "完整井名/来源目录"})
     group = re.search("(" + WELL + r")\s*井组", text[:1800])
     site = re.sub(r"\s+", "", group.group(1)) if group else ""
-    location = re.search(r"(?:井场位于|地理位置\s*[：:|]?\s*)(陕西省[^\n。；;|]{5,120})", text)
+    field = _label_value(text, r"井场名称|井场|平台|作业区")
+    field = field.split("井口坐标", 1)[0].strip()
+    block = _label_value(text, r"区块名称|开发区块|区块")
+    if not block:
+        # ``青石峁 地区 李20-24井`` is a block heading, not a field name.
+        block_match = re.search(r"([\u4e00-\u9fffA-Za-z0-9]{2,40}\s*(?:地区|区块|区域))", title)
+        block = re.sub(r"\s+", "", block_match.group(1)) if block_match else ""
+    location = re.search(r"(?:井场位于|地理位置\s*[：:|]?\s*)([^\n。；;|]{5,160})", text)
     location_value = location.group(1).strip() if location else ""
     if location_value:
         location_value = re.split(r"\s+(?:\d+[、.]|井场|本井|井口|地面|构造|坐标)", location_value, maxsplit=1)[0].strip(" ，,；;")
@@ -55,9 +110,10 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     gasfield = re.search(r"(神木气田|米脂气田)", text)
     development_block = re.search(r"(米脂北[—\-至]佳县区块|米脂北[—\-至]佳县)", text)
 
-    def scalar(patterns):
+    def scalar(patterns, source=None):
+        source = text if source is None else source
         for pattern in patterns:
-            for found in re.finditer(pattern, text, re.I):
+            for found in re.finditer(pattern, source, re.I):
                 # Ranges such as "850m～1260m" describe regional relief, not
                 # the wellhead value.  DMS latitude/longitude is retained as
                 # source text and is not reduced to the first degree number.
@@ -74,18 +130,16 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
         return None
 
     north = scalar((
-        r"(?:纵坐标\s*[（(]?\s*X\s*[)）]?|\bX)\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
-        r"(?:北坐标|北位移)\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
+        r"(?:纵\s*(?:坐标)?\s*[（(]\s*[Xx]\s*[)）]|纵坐标|北坐标|北位移|\bX)\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
     ))
     east = scalar((
-        r"(?:横坐标\s*[（(]?\s*Y\s*[)）]?|\bY)\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
-        r"(?:东坐标|东位移)\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
+        r"(?:横\s*(?:坐标)?\s*[（(]\s*[Yy]\s*[)）]|横坐标|东坐标|东位移|\bY)\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
     ))
     ground = scalar((
         r"地面(?:海拔|高程|高度)\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
         r"(?<!地面)海拔(?:高度)?\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
     ))
-    kb = scalar((r"补心(?:海拔|高程|高度|高)\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",))
+    kb = scalar((r"(?:转盘面海拔(?:\s*[（(]\s*补心高\s*[)）])?|补心(?:海拔|高程|高度|高))\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",))
     coordinate_system_text = ""
     if re.search(r"北京\s*54\s*坐标|北京54", text):
         coordinate_system_text = "北京54"
@@ -101,8 +155,23 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     actual_depth = scalar((
         r"(?:实际井深|完井井深|完钻井深)\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
     ))
-    formation_match = re.search(r"((?:本溪组|太原组|山西组|延安组|盒\s*\d+|\d+#\s*煤))", text)
+    formation_match = re.search(r"(?:完钻层位|目的层|目标层位)\s*[：:]?\s*([^\n|；;]+)", text)
+    if not formation_match:
+        formation_match = re.search(r"((?:本溪组|太原组|山西组|延安组|盒\s*\d+|\d+#\s*煤))", text)
     formation = formation_match.group(1).strip() if formation_match else ""
+    structural = _label_value(text, r"构造位置|所属构造|构造")
+    basin_match = re.search(r"([\u4e00-\u9fffA-Za-z]{2,30}盆地)", text)
+    basin = basin_match.group(1) if basin_match else ""
+    operator_name = _label_value(text, r"钻井单位|施工单位|作业单位|承包单位")
+    engineer = _label_value(text, r"工程师|责任工程师|钻井工程师")
+    well_type = _label_value(text, r"井型")
+    well_category = _label_value(text, r"井别")
+    project_name = _label_value(text, r"项目名称|工程名称")
+    magnetic_declination = _first_label_number(text, r"磁偏角")
+    well_bottom_section = re.search(r"井底坐标[：:]?(.{0,160})", text, re.S)
+    well_bottom_text = well_bottom_section.group(1) if well_bottom_section else ""
+    bottom_north = scalar((r"纵\s*(?:坐标)?\s*[（(]\s*[Xx]\s*[)）]\s*([+-]?\d+(?:\.\d+)?)",), well_bottom_text) if well_bottom_text else None
+    bottom_east = scalar((r"横\s*(?:坐标)?\s*[（(]\s*[Yy]\s*[)）]\s*([+-]?\d+(?:\.\d+)?)",), well_bottom_text) if well_bottom_text else None
     target_match = re.search(r"(?:靶点|目标点)\s*[：:]\s*[^\n]{1,160}", text)
     target_text = target_match.group(0).strip() if target_match else ""
     neighbours = []
@@ -140,9 +209,18 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     return {"well": targets[0] if targets else "", "source_wells": targets,
             "wellbore": "", "directory_well": folder_well,
             "filename_well": filename_well, "site": site,
-            "geological_structure": re.sub(r"\s+", "", structure.group()) if structure else "",
-            "basin": "鄂尔多斯盆地" if structure else "",
-            "structural_position": "鄂尔多斯盆地伊陕斜坡" if structure else "",
+            "geological_structure": re.sub(r"\s+", "", structure.group()) if structure else structural,
+            "basin": basin or ("鄂尔多斯盆地" if structure else ""),
+            "structural_position": structural or ("鄂尔多斯盆地伊陕斜坡" if structure else ""),
+            "block": block,
+            "field": field,
+            "site_kind": "FIELD" if field else ("WELL_GROUP" if site else ""),
+            "project_name": project_name,
+            "operator_name": operator_name,
+            "engineer": engineer,
+            "well_type": well_type,
+            "well_category": well_category,
+            "well_group": site,
             "oilfield": gasfield.group(1) if gasfield else "",
             "development_block": development_block.group(1) if development_block else "",
             "location": location_value,
@@ -151,6 +229,8 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
             "coordinate_datum_name": coordinate_system_text if coordinate_system_text == "北京54" else "",
             "wellhead_north": north,
             "wellhead_east": east,
+            "well_bottom_north": bottom_north,
+            "well_bottom_east": bottom_east,
             "ground_elevation_m": ground,
             "kelly_bushing_elevation_m": kb,
             "latitude": latitude,
@@ -158,6 +238,7 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
             "design_depth_m": design_depth,
             "actual_depth_m": actual_depth,
             "formation": formation,
+            "magnetic_declination": magnetic_declination,
             "target_metadata": target_text,
             "neighbor_candidates": neighbours,
             "document_role": role, "document_purpose": purpose, "phase": phase,

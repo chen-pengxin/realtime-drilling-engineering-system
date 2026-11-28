@@ -8,6 +8,15 @@ def engineering_tables(document, text, metadata):
     result = {'basic': {}, 'targets': [], 'design_nodes': [], 'design_details': [], 'survey': [], 'target_points': [], 'locators': {}}
     basic = result['basic']
     for key, candidates in {
+        'block': ('block', 'development_block'), 'field': ('field',),
+        'well': ('well',), 'wellbore': ('wellbore',),
+        'project_name': ('project_name',), 'operator_name': ('operator_name',),
+        'engineer': ('engineer',), 'well_type': ('well_type',),
+        'well_category': ('well_category',), 'well_group': ('well_group',),
+        'location': ('location', 'administrative_location'),
+        'structural_position': ('structural_position', 'geological_structure'),
+        'design_depth_m': ('design_depth_m',), 'actual_depth_m': ('actual_depth_m',),
+        'well_bottom_north': ('well_bottom_north',), 'well_bottom_east': ('well_bottom_east',),
         'coordinate_system': ('crs', 'coordinate_system', 'coordinate_system_text'),
         'north_reference': ('north_reference',), 'depth_datum': ('depth_datum',),
         'elevation': ('ground_elevation_m',), 'north': ('wellhead_north',), 'east': ('wellhead_east',),

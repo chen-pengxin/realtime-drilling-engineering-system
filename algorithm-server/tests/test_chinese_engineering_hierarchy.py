@@ -1,5 +1,6 @@
 from app.domain.chinese_engineering import build_manifest
 from app.domain.engineering_documents import describe_document
+from app.adapters.source_documents import extract_tables
 
 
 def record(folder, filename, text, trajectories=None):
@@ -94,3 +95,28 @@ def test_survey_files_are_actual_and_do_not_fabricate_business_revision_numbers(
     assert a["phase"] == b["phase"] == "ACTUAL"
     assert a["business_revision"] == b["business_revision"] == ""
     assert a["series_name"] == b["series_name"] == "实钻测斜"
+
+
+def test_labeled_chinese_identity_does_not_depend_on_prefix_allowlist():
+    text = """长庆油田分公司 宁榆天然气评价项目组\n青石峁 地区 李20-24 井\n钻井单位：甘肃鑫恒泰石油工程服务有限公司\n工程师：巢发邦\n2、井    型        定向井\n3、井    别        开发井\n构造位置  鄂尔多斯盆地天环坳陷\n井口坐标：横（Y） 18676004.94\n          纵（X） 4164039.31\n井底坐标：横（Y） 18676341.56\n          纵（X） 4164475.81\n地面海拔 1470.50 m\n转盘面海拔（补心高） 1478.50 m\n设计井深 3987.00 m\n完井井深 4029.00 m\n磁偏角 -4.10\n地理位置 宁夏回族自治区吴忠市盐池县冯记沟乡丁记掌村\n完钻层位 拉什仲组"""
+    d = describe_document("李20-24井钻井井史.doc", text)
+    assert d["well"] == "李20-24"
+    assert d["block"] == "青石峁地区"
+    assert d["field"] == ""
+    assert d["wellhead_east"] == 18676004.94 and d["wellhead_north"] == 4164039.31
+    assert d["well_bottom_east"] == 18676341.56 and d["well_bottom_north"] == 4164475.81
+    assert d["ground_elevation_m"] == 1470.5 and d["kelly_bushing_elevation_m"] == 1478.5
+    assert d["operator_name"] and d["engineer"] == "巢发邦"
+    assert d["well_type"] == "定向井" and d["well_category"] == "开发井"
+    assert d["magnetic_declination"] == -4.1 and d["formation"] == "拉什仲组"
+
+
+def test_chinese_trajectory_headers_cover_source_table_terms():
+    rows = [
+        ["序号", "测深", "井斜", "方位", "垂深", "投影\n位移", "南北", "东西", "闭合距", "闭合\n方位", "狗腿度", "真方位", "总方位", "E坐标", "N坐标"],
+        ["1", "100", "2", "30", "99", "8", "6", "5", "7.8", "40", "0.6", "29", "28", "5", "6"],
+    ]
+    tables = extract_tables(rows, "legacy:table:test")
+    assert len(tables) == 1
+    mapping = tables[0].mapping
+    assert {"md", "inclination", "azimuth", "tvd", "horizontal_length", "offset_north", "offset_east", "closure_distance", "closure_azimuth", "dogleg", "true_azimuth", "total_azimuth", "easting", "northing"} <= set(mapping)

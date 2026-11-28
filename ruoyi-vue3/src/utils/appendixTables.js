@@ -1,8 +1,9 @@
 const c=(key,label,unit='',width=112)=>({key,label:label+(unit?'\n'+unit:''),width})
 export const basicColumns=[
+  {label:'工程信息',children:[c('project_name','项目名称'),c('operator_name','施工单位'),c('engineer','工程师'),c('well_type','井型'),c('well_category','井别'),c('location','地理位置', '', 220),c('structural_position','构造位置', '', 220),c('design_depth_m','设计井深','m'),c('actual_depth_m','完井井深','m')]},
   {label:'参考系统',children:[c('coordinate_system','大地坐标系'),c('north_reference','指北方向'),c('depth_datum','深度基准')]},
-  {label:'井口坐标',children:[c('elevation','海拔高度','m'),c('north','纵坐标 X','m'),c('east','横坐标 Y','m')]},
-  {label:'相关数据',children:[c('meridian_convergence','子午线收敛角','(°)'),c('magnetic_declination','磁偏角','(°)'),c('kelly_height','补心高度','m'),c('pocket_length','口袋长度','m')]}
+  {label:'井口与井底坐标',children:[c('elevation','地面海拔','m'),c('kelly_height','转盘面海拔（补心高）','m'),c('north','井口纵坐标 X','m'),c('east','井口横坐标 Y','m'),c('well_bottom_north','井底纵坐标 X','m'),c('well_bottom_east','井底横坐标 Y','m')]},
+  {label:'相关数据',children:[c('meridian_convergence','子午线收敛角','(°)'),c('magnetic_declination','磁偏角','(°)'),c('pocket_length','口袋长度','m')]}
 ]
 export const targetColumns=[c('target_name','靶点名称','',150),{label:'靶点坐标',children:[c('elevation','海拔高度','m'),c('north','纵坐标 X','m'),c('east','横坐标 Y','m'),c('tvd','垂深','m'),c('closure_distance','水平位移','m'),c('closure_azimuth','平移方位','(°)')]},{label:'靶区几何',children:[c('shape','形状','',95),c('radius','半径','m'),c('height','高度','m'),c('width','宽度','m')]}]
 export const trajectoryColumns=actual=>[c('md','井深','m'),c('inclination','井斜角','(°)'),c('azimuth','方位角','(°)'),c('tvd','垂深','m'),c('north','北坐标','m'),c('east','东坐标','m'),c('closure_distance','水平位移','m'),c('closure_azimuth','平移方位','(°)'),c(actual?'apparent_horizontal_length':'horizontal_length',actual?'视平长':'水平长度','m'),c('dogleg','井眼曲率','(°)/30m'),c('remark','备注','',170)]

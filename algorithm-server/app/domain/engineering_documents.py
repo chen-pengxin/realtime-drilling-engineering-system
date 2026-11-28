@@ -30,7 +30,17 @@ def describe_document(name: str, text: str = "", source_path: str = "") -> dict:
     # Spreadsheet text retains cell separators. Treat them as boundaries,
     # not as part of a well name; revision/plan titles are not bore identities.
     text = '\n'.join(' '.join(c.strip() for c in line.split('|') if c.strip()) if '|' in line else line for line in text.splitlines())
-    if re.search(r"(?:米|双|麒)\s*\d", name + text[:1400] + source_path):
+    # Chinese engineering identity is selected by document structure and
+    # labelled fields, never by a hard-coded surname/prefix list.  This also
+    # covers names such as 李20-24 and files whose well code is only present
+    # in the title/body.
+    chinese_identity = (
+        r"(?:井号|井名|井名称|井眼名称|井场|区块|地区|构造位置|地理位置|"
+        r"钻井井史|井史|钻井单位|施工单位|工程师|井口坐标|井底坐标|"
+        r"转盘面海拔|地面海拔|完井井深|完钻井深)"
+    )
+    chinese_well_heading = r"(?:[\u4e00-\u9fffA-Za-z]{1,12}\s*)?(?:\d+(?:\s*[-_/]\s*\d+)+(?:\s*[A-Za-z]{1,4}\s*\d*)?|\d+(?:\s*[A-Za-z]{1,4}\s*\d*)?)\s*井"
+    if re.search(chinese_identity, name + text[:2500] + source_path, re.I) or re.search(chinese_well_heading, name + text[:2500], re.I):
         from app.domain.chinese_engineering import describe_chinese
         return {"source_project": "", "block_code": "", "source_namespace": {},
                 "directory_wellbore": "", "entity_kind": "WELL", "usage_state": "HISTORICAL",

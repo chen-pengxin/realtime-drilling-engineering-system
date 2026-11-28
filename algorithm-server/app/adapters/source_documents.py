@@ -24,10 +24,15 @@ ALIASES={
  'dogleg':('dogleg','dls','狗腿度','井眼曲率','全角变化率'),
  'closure_distance':('水平位移','闭合距'),
  'closure_azimuth':('平移方位','闭合方位'),
- 'horizontal_length':('水平长度',),
+ 'horizontal_length':('水平长度','投影位移','投影长度'),
  'apparent_horizontal_length':('视平长','视平移'),
- 'offset_north':('offset north','offset_north','+N/-S'),
- 'offset_east':('offset east','offset_east','+E/-W'),
+ 'total_displacement':('总位移','total displacement'),
+ 'offset_north':('offset north','offset_north','+N/-S','南北','南北位移','北向位移','N/S'),
+ 'offset_east':('offset east','offset_east','+E/-W','东西','东西位移','东向位移','E/W'),
+ 'northing':('northing','n坐标','N坐标','北坐标','绝对北坐标'),
+ 'easting':('easting','e坐标','E坐标','东坐标','绝对东坐标'),
+ 'true_azimuth':('true azimuth','真方位','真方位角'),
+ 'total_azimuth':('total azimuth','总方位','总方位角'),
  'build_rate':('build rate','增斜率'), 'turn_rate':('turn rate','转向率'),
 }
 def norm(x):return re.sub(r'[\s_（）()°/\\\-\r\n\[\]]','',str(x or '')).lower()
@@ -232,12 +237,13 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  # datum is intentionally left unresolved rather than guessed from coordinate
  # magnitudes.
  engineering=result['engineering']
- for key in ('basin','structural_position','geological_structure','oilfield',
+ for key in ('block','field','well','wellbore','site','site_kind','well_group','project_name','operator_name','engineer',
+             'well_type','well_category','basin','structural_position','geological_structure','oilfield',
              'development_block','location','administrative_location',
              'coordinate_system_text','coordinate_datum_name','wellhead_north',
-             'wellhead_east','ground_elevation_m','kelly_bushing_elevation_m',
+             'wellhead_east','well_bottom_north','well_bottom_east','ground_elevation_m','kelly_bushing_elevation_m',
              'latitude','longitude','design_depth_m','actual_depth_m',
-             'formation','target_metadata'):
+             'formation','magnetic_declination','target_metadata'):
   value=engineering.get(key)
   if value not in (None,''):
    result['metadata'][key]=value
