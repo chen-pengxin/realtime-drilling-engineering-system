@@ -1,15 +1,15 @@
 <template>
   <details open class="parameter-group">
-    <summary>自动处理与数据触发条件</summary>
+    <summary>自动处理触发条件</summary>
     <div class="field-grid">
-      <el-form-item label="启用后台自动闭环"><el-switch v-model="policy.enabled" /></el-form-item>
-      <el-form-item label="新数据自动防碰评价"><el-switch v-model="policy.collisionEnabled" /></el-form-item>
-      <el-form-item label="新数据自动姿态预测"><el-switch v-model="policy.predictionEnabled" /></el-form-item>
-      <el-form-item label="允许后台自动增量训练"><el-switch v-model="policy.trainingEnabled" /></el-form-item>
-      <el-form-item label="历史复测或数据修订自动重算"><el-switch v-model="policy.recalculateOnRevision" /></el-form-item>
+      <el-form-item label="启用自动处理"><el-switch v-model="policy.enabled" /></el-form-item>
+      <el-form-item label="新数据自动防碰"><el-switch v-model="policy.collisionEnabled" /></el-form-item>
+      <el-form-item label="新数据自动预测"><el-switch v-model="policy.predictionEnabled" /></el-form-item>
+      <el-form-item label="允许自动增量训练"><el-switch v-model="policy.trainingEnabled" /></el-form-item>
+      <el-form-item label="复测或数据修订后自动重算"><el-switch v-model="policy.recalculateOnRevision" /></el-form-item>
       <el-form-item label="触发事件" class="wide"><el-checkbox-group v-model="policy.triggerEvents"><el-checkbox value="VERSION_CHANGED">正式版本变化</el-checkbox><el-checkbox value="CONFIG_CHANGED">工程参数更新</el-checkbox><el-checkbox value="SCOPE_CHANGED">工程关系或邻井选择变化</el-checkbox><el-checkbox value="STARTUP">启动补偿</el-checkbox></el-checkbox-group></el-form-item>
-      <el-form-item label="数据事件合并窗口（毫秒）"><el-input-number v-model="policy.eventBatchWindowMs" :min="0" :max="5000" :precision="0" /></el-form-item>
-      <el-form-item label="保守升级报警最大输入滞后（秒）"><el-input-number v-model="policy.maximumResultAgeSeconds" :min="0" :max="60" :precision="1" /></el-form-item>
+      <el-form-item label="数据合并时间窗（毫秒）"><el-input-number v-model="policy.eventBatchWindowMs" :min="0" :max="5000" :precision="0" /></el-form-item>
+      <el-form-item label="报警结果允许滞后（秒）"><el-input-number v-model="policy.maximumResultAgeSeconds" :min="0" :max="60" :precision="1" /></el-form-item>
       <el-form-item label="失败最多重试次数"><el-input-number v-model="policy.maxRetries" :min="0" :max="20" :precision="0" /></el-form-item>
     </div>
     <div v-for="stage in stages" :key="stage.key" class="trigger-stage">
@@ -30,7 +30,7 @@
       <el-form-item label="连续风险命中次数"><el-input-number v-model="policy.replanningConsecutiveResults" :min="1" :max="100" :precision="0" /></el-form-item>
       <el-form-item label="最短再规划间隔（秒）"><el-input-number v-model="policy.replanningCooldownSeconds" :min="0" :max="86400" :precision="0" /></el-form-item>
       <el-form-item label="风险来源"><el-checkbox-group v-model="policy.replanningSources"><el-checkbox value="ACTUAL">实钻防碰</el-checkbox><el-checkbox value="PREDICTED">预测井段防碰</el-checkbox></el-checkbox-group></el-form-item>
-    </div><p>自动保存候选方案和设计防碰记录；正式设计启用仍由人工决定。</p>
+    </div><p>保存自动规划结果和防碰设计记录；正式设计由人工确认。</p>
   </details>
   <details open class="parameter-group">
     <summary>报警触发条件</summary><div class="field-grid">

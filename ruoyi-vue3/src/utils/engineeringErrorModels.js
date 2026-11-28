@@ -55,7 +55,7 @@ export const errorParameterMetadata = Object.freeze({
   depth_unit: ['深度单位', ''], surface_unit: ['地面坐标单位', ''],
   xcl_representation: ['协方差表示方式', ''], tie_on: ['采用接点误差', ''],
   first_station_allowance: ['首测点误差处理', ''],
-  k: ['不确定性放大系数 K', '无量纲'], radiiMarginM: ['附加净距裕量', 'm'],
+  k: ['不确定性放大系数 K', '无量纲'], radiiMarginM: ['附加净距', 'm'],
   sigmaPaM: ['附加位置标准差', 'm'], curveToleranceM: ['轨迹离散几何容差', 'm']
 })
 
