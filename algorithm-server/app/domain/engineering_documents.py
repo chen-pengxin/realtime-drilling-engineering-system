@@ -34,13 +34,20 @@ def describe_document(name: str, text: str = "", source_path: str = "") -> dict:
     # labelled fields, never by a hard-coded surname/prefix list.  This also
     # covers names such as 李20-24 and files whose well code is only present
     # in the title/body.
+    # Bilingual Compass reports contain labels such as ``井眼 / Wellpath``.
+    # Those are still English source documents and must use the Compass
+    # parser. Chinese extraction is selected by a Chinese filename or by
+    # strong Chinese engineering identity fields, not by a translated label.
     chinese_identity = (
-        r"(?:井号|井名|井名称|井眼名称|井场|区块|地区|构造位置|地理位置|"
+        r"(?:井号|井名|井名称|井型|井别|井场名称|区块名称|开发区块|地区|构造位置|地理位置|"
         r"钻井井史|井史|钻井单位|施工单位|工程师|井口坐标|井底坐标|"
-        r"转盘面海拔|地面海拔|完井井深|完钻井深)"
+        r"转盘面海拔|地面海拔|完井井深|完钻井深|靶区数据|定向井轨道)"
     )
     chinese_well_heading = r"(?:[\u4e00-\u9fffA-Za-z]{1,12}\s*)?(?:\d+(?:\s*[-_/]\s*\d+)+(?:\s*[A-Za-z]{1,4}\s*\d*)?|\d+(?:\s*[A-Za-z]{1,4}\s*\d*)?)\s*井"
-    if re.search(chinese_identity, name + text[:2500] + source_path, re.I) or re.search(chinese_well_heading, name + text[:2500], re.I):
+    chinese_filename = bool(re.search(r"[\u4e00-\u9fff]", name))
+    chinese_heading = re.search(chinese_well_heading, name + text[:2500], re.I)
+    chinese_heading_identity = bool(chinese_heading and re.search(r"[\u4e00-\u9fff]", chinese_heading.group(0).rstrip('井')))
+    if chinese_filename or re.search(chinese_identity, text[:2500], re.I) or chinese_heading_identity:
         from app.domain.chinese_engineering import describe_chinese
         return {"source_project": "", "block_code": "", "source_namespace": {},
                 "directory_wellbore": "", "entity_kind": "WELL", "usage_state": "HISTORICAL",
@@ -119,6 +126,11 @@ def describe_document(name: str, text: str = "", source_path: str = "") -> dict:
     if not outcome and phase_match:
         tokens = stem.rsplit("_", 1)[0].split("_")
         outcome = tokens[-1] if len(tokens) > 1 else stem
+    multi_well = bool(re.search(r"[,，].*(?:F[-_/]?\d|15[/_]9)", well or "", re.I))
+    if multi_well:
+        # A report containing F-1, F-1 A and F-1 B belongs to the well-level
+        # source collection. It must not be attached to the first wellbore.
+        bore = ""
     revision = re.search(r"\brev(?:ision)?\s*[#p]?\s*\d+(?:[.,]\d+)*", outcome, re.I)
     revision_label = revision.group().strip() if revision else ""
     family = outcome[:revision.start()].strip(" _-") if revision else outcome
@@ -150,7 +162,7 @@ def describe_document(name: str, text: str = "", source_path: str = "") -> dict:
     return {
         "source_project": source_project, "site": site,
         "block_code": block_match.group(1) if block_match else "",
-        "well": well, "wellbore": bore,
+        "well": well, "wellbore": bore, "multi_well": multi_well,
         "directory_well": directory_well, "directory_wellbore": directory_bore,
         "outcome_name": outcome, "series_name": family,
         "business_revision": revision_label, "phase": phase,

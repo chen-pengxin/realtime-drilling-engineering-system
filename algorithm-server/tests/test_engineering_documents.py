@@ -52,6 +52,19 @@ def test_summary_and_forbidden_and_archive_have_distinct_roles():
     assert describe_document("Volve production data.xlsx")["document_role"] == "PRODUCTION_DATA"
 
 
+def test_bilingual_well_summary_keeps_compass_well_identity():
+    text = "Company: Norway\nSite: Volve F\nWell: F-2\n井眼 / Wellpath\nWell Level Summary Report"
+    d = describe_document("Well Summary F-2.pdf", text, "/data/WellWellbore/15_9-F-2/Well Summary F-2.pdf")
+    assert d['well'] == 'F-2' and not d['wellbore']
+    assert d['document_role'] == 'WELL_SUMMARY'
+
+
+def test_multiwell_end_of_well_report_does_not_bind_first_bore():
+    text = "Project: SLEIPNER\nSite: Volve F\nWell Name: 15/9-F-1, F-1 A, F-1 B\nWellbore Name: 15/9-F-1"
+    d = describe_document("MUD_LOG_REPORT_15-9-F-1_15-9-F-1 A_15-9-F-1 B.pdf", text)
+    assert d['multi_well'] and d['wellbore'] == ''
+
+
 def test_unknown_document_does_not_invent_actual_or_project():
     d = describe_document("notes.txt", "memo")
     assert not d["source_project"] and d["trajectory_kind"] is None

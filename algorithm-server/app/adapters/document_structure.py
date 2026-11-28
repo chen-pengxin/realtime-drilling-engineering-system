@@ -63,7 +63,8 @@ def semantic_type(title, rows=(), kind='ACTUAL'):
 def table_block(locator, title, rows, *, merges=None, kind='ACTUAL', **extra):
     rows = [[cell_value(v) for v in row] for row in rows]
     return dict(locator=locator, type='TABLE', title=title, rows=rows, merges=merges or [],
-                header_rows=_header_count(rows), semantic_type=semantic_type(title, rows, kind), **extra)
+                header_rows=_header_count(rows), semantic_type=semantic_type(title, rows, kind),
+                trajectory_kind=kind, **extra)
 
 
 def _header_count(rows):

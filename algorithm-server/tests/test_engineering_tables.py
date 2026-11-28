@@ -76,3 +76,11 @@ def test_survey_appendix_hit_row_is_not_lost_after_long_station_table():
     ]}]}, '', {})
     assert data['target_points'][0]['md'] == 3834.71
     assert data['target_points'][0]['status'] == '内'
+
+
+def test_plan_text_station_records_are_stored_as_design_details():
+    data = engineering_tables({'blocks': [{
+        'type': 'TABLE', 'semantic_type': 'SURVEY_STATIONS', 'trajectory_kind': 'DESIGN',
+        'records': [{'md': 145.9, 'inclination': 0, 'azimuth': 0, 'tvd': 145.9}],
+    }]}, '', {})
+    assert len(data['design_details']) == 1 and data['survey'] == []

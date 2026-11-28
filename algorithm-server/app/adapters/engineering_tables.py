@@ -299,7 +299,7 @@ def engineering_tables(document, text, metadata):
             continue
         if records and semantic in ('DESIGN_STATIONS','SURVEY_STATIONS'):
             values=[{**r,**({'north':r['offset_north']} if 'offset_north' in r else {}),**({'east':r['offset_east']} if 'offset_east' in r else {}),**({'apparent_horizontal_length':r['vertical_section']} if 'vertical_section' in r else {})} for r in records if all(r.get(k) is not None for k in ('md','inclination','azimuth'))]
-            key='design_details' if semantic=='DESIGN_STATIONS' else 'survey'
+            key='design_details' if semantic=='DESIGN_STATIONS' or block.get('trajectory_kind') == 'DESIGN' else 'survey'
             result[key]=sorted(values,key=lambda r:r['md']);continue
         if not rows:
             continue

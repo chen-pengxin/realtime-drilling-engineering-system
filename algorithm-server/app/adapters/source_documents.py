@@ -250,7 +250,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
              'coordinate_system_text','coordinate_datum_name','wellhead_north',
              'wellhead_east','well_bottom_north','well_bottom_east','ground_elevation_m','kelly_bushing_elevation_m',
              'latitude','longitude','design_depth_m','design_tvd_m','actual_depth_m',
-             'formation','magnetic_declination','target_metadata'):
+             'formation','magnetic_declination','target_metadata','multi_well'):
   value=engineering.get(key)
   if value not in (None,''):
    result['metadata'][key]=value
