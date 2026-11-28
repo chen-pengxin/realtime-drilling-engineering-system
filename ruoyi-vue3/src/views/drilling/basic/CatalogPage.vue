@@ -28,6 +28,7 @@
             <el-tab-pane v-if="selectedNode.node_type==='WELLBORE' && access.readData" label="设计轨道详细数据" name="designDetails" />
             <el-tab-pane v-if="selectedNode.node_type==='WELLBORE' && access.readData" label="实际轨迹测斜数据" name="surveyData" />
             <el-tab-pane v-if="selectedNode.node_type==='WELLBORE' && access.readData" label="实钻轨迹入靶数据" name="targetPoints" />
+            <el-tab-pane v-if="selectedNode.node_type==='WELLBORE' && access.readData" label="轨迹误差参数" name="trajectoryParameters" />
             <el-tab-pane v-if="selectedNode.node_type!=='WELLBORE'" :label="childTabLabel || '下级列表'" name="children" />
             <el-tab-pane v-if="access.readFiles" label="文件管理" name="files" />
           </el-tabs>
@@ -69,6 +70,16 @@
           <section v-else-if="activeTab === 'targetPoints'" class="content-section">
             <div class="section-toolbar basic-toolbar"><div><el-select v-model="targetPointVersionId" clearable placeholder="选择实测版本" @change="loadTargetPoints"><el-option v-for="v in actualVersions" :key="v.survey_version_id" :value="v.survey_version_id" :label="`实测 v${v.version_no}${Number(v.is_current)?'（当前）':''}`" /></el-select><el-button v-if="canEditActual" icon="Plus" @click="newTargetPoint">新增</el-button><el-button icon="Refresh" @click="loadTargetPoints">刷新</el-button></div></div>
             <AppendixTable :show-title="false" :rows="targetPointRows" :columns="targetPointColumns" :notes="appendixNotes.targetPoints" actions :editable="()=>canEditActual" @edit="editTargetPoint" @delete="deleteTargetPoint" />
+          </section>
+          <section v-else-if="activeTab === 'trajectoryParameters'" class="content-section">
+            <div class="section-toolbar basic-toolbar"><div><el-button icon="Refresh" @click="loadTrajectoryParameters">刷新</el-button></div></div>
+            <el-table :data="trajectoryVersions" v-loading="contentLoading" border empty-text="当前井眼暂无轨迹版本">
+              <el-table-column label="类型" width="100"><template #default="s">{{s.row.trajectory_kind==='ACTUAL'?'实钻':'设计'}}</template></el-table-column>
+              <el-table-column prop="version_no" label="版本" width="90" />
+              <el-table-column prop="label" label="轨迹名称" min-width="220" show-overflow-tooltip />
+              <el-table-column label="状态" width="100"><template #default="s">{{Number(s.row.is_current)?'当前':'历史'}}</template></el-table-column>
+              <el-table-column label="操作" width="180"><template #default="s"><el-button link type="primary" @click="showTrajectoryParameters(s.row)">查看与修改</el-button></template></el-table-column>
+            </el-table>
           </section>
           <section v-else-if="['surveyData','designNodes','designDetails'].includes(activeTab)" class="content-section">
             <div class="section-toolbar"><span></span><div class="section-actions"><el-button v-if="canEditInlineTrajectory" icon="Plus" @click="addInlineRow">新增</el-button><el-button v-if="canUpload" icon="Upload" @click="catalogData.startImport(activeTab==='surveyData'?'ACTUAL':'DESIGN','AUTO')">导入</el-button><el-dropdown trigger="click" @command="exportCurrentTrajectory"><el-button icon="Download" :disabled="!inlineDetail">导出<el-icon><ArrowDown/></el-icon></el-button><template #dropdown><el-dropdown-menu><el-dropdown-item v-for="choice in trajectoryDownloadFormats" :key="choice.value" :command="choice.value" :disabled="!inlineDetail||(choice.value==='SOURCE'&&!inlineDetail.source_file_id)">{{ choice.label }}</el-dropdown-item></el-dropdown-menu></template></el-dropdown><el-button icon="View" :disabled="!inlineDetail" @click="showCurrentTrajectoryVisual">可视化</el-button><el-button icon="Refresh" @click="loadContents">刷新</el-button></div></div>
@@ -118,6 +129,7 @@
     <ResizableDialog v-model="fileStatusOpen" title="状态修改" width="420px"><el-select v-model="fileStatus"><el-option v-for="(label,key) in {DRAFT:'草稿',ACTIVE:'启用',FORBIDDEN:'禁用'}" :key="key" :label="label" :value="key"/></el-select><template #footer><el-button @click="fileStatusOpen=false">取消</el-button><el-button type="primary" @click="saveFileStatus">保存</el-button></template></ResizableDialog>
     <CatalogTrajectoryData ref="catalogData" :field-id="managementFieldId" :node="selectedNode" :table-role="activeTab" :wellbores="trajectoryWellbores" :writable-wellbore-ids="writableWellboreIds" :can-read-files="access.readFiles" :engineering-path="breadcrumbs.filter(n=>['BLOCK','FIELD','WELL','WELLBORE'].includes(n.node_type)).map(nodeLabel).join(' / ')" :versions="trajectoryVersions" :target-points="targetPointRows" @saved="load" />
     <DocumentContent ref="sourcePreview" :field-id="managementFieldId" @parsed="loadContents" />
+    <SurveyParametersDialog ref="trajectoryParametersDialog" :field-id="managementFieldId" :current-version-id="currentTrajectoryVersionId" @saved="loadContents" />
     <SourceOriginalPreview ref="sourceOriginalPreview" :field-id="managementFieldId" />
     <SourceUploadDialog ref="sourceUpload" :nodes="uploadNodes" :field-id="managementFieldId" :document-roles="documentRoles" @uploaded="sourcesUploaded" />
     <SourceLibrary ref="sourceReviewLibrary" :field-id="Number(reviewFieldId) || Number(managementFieldId)" @select="()=>{}" />
@@ -147,8 +159,9 @@ import {engineeringTableData,saveEngineeringBasic,engineeringFileImpact,deleteEn
 import SourceOriginalPreview from './survey/SourceOriginalPreview.vue'
 import SourceUploadDialog from './survey/SourceUploadDialog.vue'
 import SourceLibrary from './survey/SourceLibrary.vue'
+import SurveyParametersDialog from './survey/SurveyParametersDialog.vue'
 import { listAccounts } from '@/api/access'
-const catalogData=ref(),sourcePreview=ref(),sourceOriginalPreview=ref(),sourceUpload=ref(),sourceReviewLibrary=ref(),reviewFieldId=ref(null),route=useRoute()
+const catalogData=ref(),trajectoryParametersDialog=ref(),sourcePreview=ref(),sourceOriginalPreview=ref(),sourceUpload=ref(),sourceReviewLibrary=ref(),reviewFieldId=ref(null),route=useRoute()
 const nodeTarget=ref(null),editTarget=ref(null),catalogTarget=ref(null),revisionTarget=ref(null),dataLinkTarget=ref(null),targetOpen=ref(false),filesOpen=ref(false),targetEditId=ref(null),targetLoading=ref(false),targetSaving=ref(false),targetRows=ref([]),targetPointRows=ref([]),targetPointLoading=ref(false),targetPointVersionId=ref(null),targetPointOpen=ref(false),targetPointSaving=ref(false),targetPointEdit=ref(null),targetForm=reactive({name:'',type:'POINT',elevation:null,north:null,east:null,tvd:null,closureDistance:null,closureAzimuth:null,shape:'',radius:null,height:null,width:null,remark:''})
 const statusLabels={UNPLANNED:'待规划',PLANNED:'已规划',DRILLING:'正在钻进',SUSPENDED:'暂停',COMPLETED:'已完成',ABANDONED:'废弃',UNKNOWN:'未填写'}
 const catalogConstructionLabels={UNPLANNED:'未完成',COMPLETED:'完成',PLANNED:'已规划',DRILLING:'正在钻进',SUSPENDED:'暂停'}
@@ -218,6 +231,7 @@ const canDeleteSelected=computed(()=>!!selectedNode.value&&catalogNodeWritable(s
 const canDeleteNode=row=>Number(row?.node_id)>0&&catalogNodeWritable(row)&&hasPermission('drilling:well:remove')
 const displayedTrajectoryVersions=computed(()=>{const rows=activeTab.value==='surveyData'?trajectoryVersions.value.filter(row=>row.trajectory_kind==='ACTUAL'):trajectoryVersions.value.filter(row=>row.trajectory_kind==='DESIGN');return [...rows].sort((a,b)=>Number(b.is_current)-Number(a.is_current)||Number(b.source_review_status==='CONFIRMED')-Number(a.source_review_status==='CONFIRMED')||Number(b.quality_status==='READY')-Number(a.quality_status==='READY')||Number(b.version_no||0)-Number(a.version_no||0))})
 const actualVersions=computed(()=>trajectoryVersions.value.filter(row=>row.trajectory_kind==='ACTUAL').sort((a,b)=>Number(b.is_current)-Number(a.is_current)||Number(b.version_no||0)-Number(a.version_no||0)))
+const currentTrajectoryVersionId=computed(()=>trajectoryVersions.value.find(row=>Number(row.is_current))?.survey_version_id||null)
 const canAttach=computed(()=>!!managementFieldId.value&&access.value.attach)
 // A block can be selected before its first field is created. Keep the import
 // entry visible at that level so the user gets an explicit association message
@@ -305,7 +319,7 @@ async function loadOptions(){
 }
 watch(treeKeyword,v=>treeRef.value?.filter(v));onMounted(()=>{loadOptions();load()})
 function iconFor(type){return {BLOCK:'MapLocation',FIELD:'Location',INBOX:'Folder',WELL:'OfficeBuilding',WELLBORE:'Connection',PLAN:'Document',SURVEY:'Tickets'}[type]||'Document'}function filterNode(v,d){return !v||`${d.node_name} ${d.node_code||''}`.toLowerCase().includes(v.toLowerCase())}
-async function load(){loading.value=true;try{if(!fields.value.length)await loadFields({basicOnly:true});nodes.value=await catalogTree()||[];const visibleNodes=nodes.value.filter(n=>!['PLAN','SURVEY','INBOX'].includes(n.node_type));const active=fields.value.find(p=>Number(p.field_id)===Number(fieldId.value));const current=visibleNodes.find(n=>Number(n.node_id)===Number(selectedNode.value?.node_id))||visibleNodes.find(n=>n.scope_type==='FIELD'&&Number(n.field_id)===Number(active?.field_id))||visibleNodes.find(n=>n.scope_type==='FIELD')||visibleNodes[0];if(current){selectedNode.value=current;if(!['basicData','targetData','designNodes','designDetails','surveyData','targetPoints','files','children'].includes(activeTab.value))activeTab.value='basicData';await loadContents()}else{selectedNode.value=null;files.value=[];revisions.value=[];children.value=[];trajectoryVersions.value=[]}}catch(e){ElMessage.error(message(e))}finally{loading.value=false}}
+async function load(){loading.value=true;try{if(!fields.value.length)await loadFields({basicOnly:true});nodes.value=await catalogTree()||[];const visibleNodes=nodes.value.filter(n=>!['PLAN','SURVEY','INBOX'].includes(n.node_type));const active=fields.value.find(p=>Number(p.field_id)===Number(fieldId.value));const current=visibleNodes.find(n=>Number(n.node_id)===Number(selectedNode.value?.node_id))||visibleNodes.find(n=>n.scope_type==='FIELD'&&Number(n.field_id)===Number(active?.field_id))||visibleNodes.find(n=>n.scope_type==='FIELD')||visibleNodes[0];if(current){selectedNode.value=current;if(!['basicData','targetData','designNodes','designDetails','surveyData','targetPoints','trajectoryParameters','files','children'].includes(activeTab.value))activeTab.value='basicData';await loadContents()}else{selectedNode.value=null;files.value=[];revisions.value=[];children.value=[];trajectoryVersions.value=[]}}catch(e){ElMessage.error(message(e))}finally{loading.value=false}}
 let contentsRequest=0
 async function loadContents(){
  const ticket=++contentsRequest,n=selectedNode.value;if(!n)return
@@ -480,6 +494,13 @@ function trajectoryKindLabel(value){return {DESIGN:'设计轨道',ACTUAL:'实钻
 function phaseLabel(value){return {PLAN:'设计',DESIGN:'设计',ACTUAL:'实钻',PROTOTYPE:'方案草稿',DOCUMENT:'工程资料'}[value]||value||'—'}
 function numberText(value){return value==null?'—':Number(value).toFixed(2)}
 function showTrajectoryVersion(row){catalogData.value.show(row)}
+async function showTrajectoryParameters(row){
+  try{
+    const detail=await trajectoryVersion(managementFieldId.value,row.survey_version_id)
+    trajectoryParametersDialog.value?.show(detail)
+  }catch(e){ElMessage.error(message(e))}
+}
+async function loadTrajectoryParameters(){await loadContents()}
 function canPatchSource(row){const name=String(row.original_name||'').toLowerCase();return /\.(xlsx|xlsm|xls|docx|csv|tsv|txt|asc|dat|mwd|survey|xml|witsml)$/.test(name)||!name.includes('.')}
 function trajectoryExportName(row){const original=String(row.original_name||'trajectory');const dot=original.lastIndexOf('.');const suffix=dot>0&&dot<original.length-1?original.slice(dot):'';const well=String(row.well_name||row.wellbore_name||row.wellbore_code||'井眼').replace(/[\\/:*?"<>|]/g,'_');const type=row.trajectory_kind==='DESIGN'?'设计方案':'实测测斜';return `${well}_${type}_${row.version_no||1}${suffix}`}
 async function exportSource(row,mode,format='SOURCE',schema='CANONICAL'){try{const blob=await exportTrajectorySource(managementFieldId.value,row.survey_version_id,mode,activeTab.value,format,schema);const extension={csv:'csv',xlsx:'xlsx',witsml141:'xml',witsml20:'xml',las:'las',sqlite:'sqlite',sqlserver:'sql',wits0:'wits',wits1:'lis',wbp:'wbp'}[format];const original=trajectoryExportName(row);const name=extension?`${String(row.well_name||selectedNode.value?.well_name||row.wellbore_name||'井').replace(/[\\/:*?"<>|]/g,'_')}_${row.trajectory_kind==='DESIGN'?'设计方案':'实测测斜'}_${row.version_no||1}.${extension}`:original;downloadBlob(blob,name)}catch(e){ElMessage.error(message(e))}}
