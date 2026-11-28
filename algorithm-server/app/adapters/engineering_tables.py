@@ -10,7 +10,7 @@ def engineering_tables(document, text, metadata):
     for key, candidates in {
         'block': ('block', 'development_block'), 'field': ('field',),
         'well': ('well',), 'wellbore': ('wellbore',),
-        'project_name': ('project_name',), 'operator_name': ('operator_name',),
+        'project_name': ('project_name',), 'project_group': ('project_group',), 'operator_name': ('operator_name',),
         'engineer': ('engineer',), 'well_type': ('well_type',),
         'well_category': ('well_category',), 'well_group': ('well_group',),
         'location': ('location', 'administrative_location'),

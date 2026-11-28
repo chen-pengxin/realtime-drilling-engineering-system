@@ -237,7 +237,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  # datum is intentionally left unresolved rather than guessed from coordinate
  # magnitudes.
  engineering=result['engineering']
- for key in ('block','field','well','wellbore','site','site_kind','well_group','project_name','operator_name','engineer',
+ for key in ('block','field','well','wellbore','site','site_kind','well_group','project_name','project_group','operator_name','engineer',
              'well_type','well_category','basin','structural_position','geological_structure','oilfield',
              'development_block','location','administrative_location',
              'coordinate_system_text','coordinate_datum_name','wellhead_north',

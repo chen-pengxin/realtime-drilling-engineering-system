@@ -97,6 +97,18 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     site = re.sub(r"\s+", "", group.group(1)) if group else ""
     field = _label_value(text, r"井场名称|井场|平台|作业区")
     field = field.split("井口坐标", 1)[0].strip()
+    project_group_match = re.search(r"(?:^|[ \t])([\u4e00-\u9fffA-Za-z0-9]{2,40}评价项目组)", title)
+    if not project_group_match:
+        project_group_match = re.search(r"(?:^|[ \t])([\u4e00-\u9fffA-Za-z0-9]{2,40}项目组)", title)
+    project_group = project_group_match.group(1).strip() if project_group_match else ""
+    # In the supplied well history, “宁榆天然气评价项目组” is the field/site
+    # scope printed above the block and well. Keep it as a field value rather
+    # than leaving the hierarchy incomplete.
+    if not field:
+        # “李20-24井组，共2口” is the well-site/group level printed between
+        # the block heading and the individual well name.  The project group
+        # above it remains project metadata and must not replace this field.
+        field = site or project_group
     block = _label_value(text, r"区块名称|开发区块|区块")
     if not block:
         # ``青石峁 地区 李20-24井`` is a block heading, not a field name.
@@ -214,8 +226,9 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
             "structural_position": structural or ("鄂尔多斯盆地伊陕斜坡" if structure else ""),
             "block": block,
             "field": field,
-            "site_kind": "FIELD" if field else ("WELL_GROUP" if site else ""),
-            "project_name": project_name,
+            "site_kind": "WELL_GROUP" if site else ("FIELD" if field else ""),
+            "project_name": project_name or project_group,
+            "project_group": project_group,
             "operator_name": operator_name,
             "engineer": engineer,
             "well_type": well_type,

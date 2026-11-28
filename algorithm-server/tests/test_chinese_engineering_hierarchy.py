@@ -98,11 +98,12 @@ def test_survey_files_are_actual_and_do_not_fabricate_business_revision_numbers(
 
 
 def test_labeled_chinese_identity_does_not_depend_on_prefix_allowlist():
-    text = """长庆油田分公司 宁榆天然气评价项目组\n青石峁 地区 李20-24 井\n钻井单位：甘肃鑫恒泰石油工程服务有限公司\n工程师：巢发邦\n2、井    型        定向井\n3、井    别        开发井\n构造位置  鄂尔多斯盆地天环坳陷\n井口坐标：横（Y） 18676004.94\n          纵（X） 4164039.31\n井底坐标：横（Y） 18676341.56\n          纵（X） 4164475.81\n地面海拔 1470.50 m\n转盘面海拔（补心高） 1478.50 m\n设计井深 3987.00 m\n完井井深 4029.00 m\n磁偏角 -4.10\n地理位置 宁夏回族自治区吴忠市盐池县冯记沟乡丁记掌村\n完钻层位 拉什仲组"""
+    text = """长庆油田分公司 宁榆天然气评价项目组\n青石峁 地区 李20-24 井\n（李20-24井组，共2口，该井为第2口）\n钻井单位：甘肃鑫恒泰石油工程服务有限公司\n工程师：巢发邦\n2、井    型        定向井\n3、井    别        开发井\n构造位置  鄂尔多斯盆地天环坳陷\n井口坐标：横（Y） 18676004.94\n          纵（X） 4164039.31\n井底坐标：横（Y） 18676341.56\n          纵（X） 4164475.81\n地面海拔 1470.50 m\n转盘面海拔（补心高） 1478.50 m\n设计井深 3987.00 m\n完井井深 4029.00 m\n磁偏角 -4.10\n地理位置 宁夏回族自治区吴忠市盐池县冯记沟乡丁记掌村\n完钻层位 拉什仲组"""
     d = describe_document("李20-24井钻井井史.doc", text)
     assert d["well"] == "李20-24"
     assert d["block"] == "青石峁地区"
-    assert d["field"] == ""
+    assert d["field"] == "李20-24"
+    assert d["project_group"] == "宁榆天然气评价项目组"
     assert d["wellhead_east"] == 18676004.94 and d["wellhead_north"] == 4164039.31
     assert d["well_bottom_east"] == 18676341.56 and d["well_bottom_north"] == 4164475.81
     assert d["ground_elevation_m"] == 1470.5 and d["kelly_bushing_elevation_m"] == 1478.5
