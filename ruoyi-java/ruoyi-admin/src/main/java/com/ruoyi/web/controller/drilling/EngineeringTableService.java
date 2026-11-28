@@ -55,7 +55,7 @@ public class EngineeringTableService {
   }
   @Transactional public void saveBasic(Long field,Long boreId,Map<String,Object> body){
     var b=bore(field,boreId,true);var ref=obj(b.get("reference_json"));var clean=new LinkedHashMap<String,Object>();
-    for(String key:List.of("coordinate_system","north_reference","depth_datum","elevation","north","east","meridian_convergence","magnetic_declination","kelly_height","pocket_length")){
+    for(String key:List.of("coordinate_system","north_reference","depth_datum","elevation","kelly_bushing_elevation_m","design_tvd_m","north","east","meridian_convergence","magnetic_declination","kelly_height","pocket_length")){
       Object value=body.get(key);if(value==null||Objects.toString(value).isBlank())continue;
       if(!Set.of("coordinate_system","north_reference","depth_datum").contains(key)){
         double number;try{number=Double.parseDouble(value.toString());}catch(Exception e){throw new IllegalArgumentException("基础数据必须填写有效数值");}

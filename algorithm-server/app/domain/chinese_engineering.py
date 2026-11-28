@@ -97,18 +97,18 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     site = re.sub(r"\s+", "", group.group(1)) if group else ""
     field = _label_value(text, r"井场名称|井场|平台|作业区")
     field = field.split("井口坐标", 1)[0].strip()
+    field_match = re.search(r"属于\s*([\u4e00-\u9fffA-Za-z0-9_/\- \t]{2,60}?)\s*井场", text)
+    if not field and field_match:
+        field = re.sub(r"\s+", "", field_match.group(1))
     project_group_match = re.search(r"(?:^|[ \t])([\u4e00-\u9fffA-Za-z0-9]{2,40}评价项目组)", title)
     if not project_group_match:
         project_group_match = re.search(r"(?:^|[ \t])([\u4e00-\u9fffA-Za-z0-9]{2,40}项目组)", title)
     project_group = project_group_match.group(1).strip() if project_group_match else ""
-    # In the supplied well history, “宁榆天然气评价项目组” is the field/site
-    # scope printed above the block and well. Keep it as a field value rather
-    # than leaving the hierarchy incomplete.
     if not field:
         # “李20-24井组，共2口” is the well-site/group level printed between
         # the block heading and the individual well name.  The project group
         # above it remains project metadata and must not replace this field.
-        field = site or project_group
+        field = site
     block = _label_value(text, r"区块名称|开发区块|区块")
     if not block:
         # ``青石峁 地区 李20-24井`` is a block heading, not a field name.
@@ -129,7 +129,7 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
                 # Ranges such as "850m～1260m" describe regional relief, not
                 # the wellhead value.  DMS latitude/longitude is retained as
                 # source text and is not reduced to the first degree number.
-                tail = text[found.end(1):found.end(1) + 12]
+                tail = source[found.end(1):found.end(1) + 12]
                 if re.match(r"\s*(?:m|米)?\s*[～\-—至]", tail, re.I):
                     continue
                 if "计算" in tail[:8] or "范围" in tail[:8]:
@@ -148,10 +148,9 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
         r"(?:横\s*(?:坐标)?\s*[（(]\s*[Yy]\s*[)）]|横坐标|东坐标|东位移|\bY)\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
     ))
     ground = scalar((
-        r"地面(?:海拔|高程|高度)\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
-        r"(?<!地面)海拔(?:高度)?\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
+        r"地面\s*(?:海拔|高程|高度)\s*(?:[（(]\s*m\s*[)）])?\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
     ))
-    kb = scalar((r"(?:转盘面海拔(?:\s*[（(]\s*补心高\s*[)）])?|补心(?:海拔|高程|高度|高))\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",))
+    kb = scalar((r"(?:转盘面\s*海拔(?:\s*[（(]\s*补心高\s*[)）])?|补心\s*(?:海拔|高程|高度|高))\s*(?:[（(]\s*m\s*[)）])?\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",))
     coordinate_system_text = ""
     if re.search(r"北京\s*54\s*坐标|北京54", text):
         coordinate_system_text = "北京54"
@@ -164,10 +163,11 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
         r"设计井深\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
         r"设计完钻井深\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
     ))
+    design_tvd = scalar((r"设计垂深\s*(?:[（(]\s*m\s*[)）])?\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",))
     actual_depth = scalar((
         r"(?:实际井深|完井井深|完钻井深)\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
     ))
-    formation_match = re.search(r"(?:完钻层位|目的层|目标层位)\s*[：:]?\s*([^\n|；;]+)", text)
+    formation_match = re.search(r"(?:完钻层位|目的层|目标层位)\s*(?:[：:]\s*|\s+)([^\s|；;（）()]{2,30})", text)
     if not formation_match:
         formation_match = re.search(r"((?:本溪组|太原组|山西组|延安组|盒\s*\d+|\d+#\s*煤))", text)
     formation = formation_match.group(1).strip() if formation_match else ""
@@ -178,6 +178,9 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     engineer = _label_value(text, r"工程师|责任工程师|钻井工程师")
     well_type = _label_value(text, r"井型")
     well_category = _label_value(text, r"井别")
+    paired_type = re.search(r"井\s*别\s*([^\s|；;]+)\s+井\s*型\s*([^\s|；;]+)", text)
+    if paired_type:
+        well_category, well_type = paired_type.group(1).strip(), paired_type.group(2).strip()
     project_name = _label_value(text, r"项目名称|工程名称")
     magnetic_declination = _first_label_number(text, r"磁偏角")
     well_bottom_section = re.search(r"井底坐标[：:]?(.{0,160})", text, re.S)
@@ -209,6 +212,10 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
             role, purpose = r, p
             break
     phase = "ACTUAL" if role == "TRAJECTORY_DATA" else "PLAN" if re.search(r"设计|靶点|优化", name) and purpose != "工程指令与审批" else ""
+    if phase == 'PLAN':
+        # Design reports quote completed neighbours; their average TD is not
+        # an observation of the subject well's completed depth.
+        actual_depth = None
     revision = "变更" if re.search(r"变更", name) else "三开优化" if "三开优化" in name else ""
     relations = []
     compact = re.sub(r"\s+", "", text)
@@ -249,6 +256,7 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
             "latitude": latitude,
             "longitude": longitude,
             "design_depth_m": design_depth,
+            "design_tvd_m": design_tvd,
             "actual_depth_m": actual_depth,
             "formation": formation,
             "magnetic_declination": magnetic_declination,

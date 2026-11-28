@@ -15,11 +15,12 @@ def engineering_tables(document, text, metadata):
         'well_category': ('well_category',), 'well_group': ('well_group',),
         'location': ('location', 'administrative_location'),
         'structural_position': ('structural_position', 'geological_structure'),
-        'design_depth_m': ('design_depth_m',), 'actual_depth_m': ('actual_depth_m',),
+        'design_depth_m': ('design_depth_m',), 'design_tvd_m': ('design_tvd_m',), 'actual_depth_m': ('actual_depth_m',),
         'well_bottom_north': ('well_bottom_north',), 'well_bottom_east': ('well_bottom_east',),
         'coordinate_system': ('crs', 'coordinate_system', 'coordinate_system_text'),
         'north_reference': ('north_reference',), 'depth_datum': ('depth_datum',),
-        'elevation': ('ground_elevation_m',), 'north': ('wellhead_north',), 'east': ('wellhead_east',),
+        'elevation': ('ground_elevation_m',), 'kelly_bushing_elevation_m': ('kelly_bushing_elevation_m',),
+        'north': ('wellhead_north',), 'east': ('wellhead_east',),
         'meridian_convergence': ('meridian_convergence',), 'magnetic_declination': ('magnetic_declination',),
     }.items():
         for candidate in candidates:
@@ -207,15 +208,30 @@ def engineering_tables(document, text, metadata):
                 values=[]
                 for source in extraction.rows:
                     row={k:v for k,v in source.items() if k not in ('raw_cells',)}
+                    if source.get('raw_cells'):
+                        row['source_label']=str(source['raw_cells'][0]).strip()
                     remark_index=next((i for i,c in enumerate(extraction.headers) if re.search('备注|Comment',str(c),re.I)),None)
                     if remark_index is not None and remark_index<len(source['raw_cells']):row['remark']=source['raw_cells'][remark_index]
-                    if semantic=='DESIGN_NODES':row['is_key_node']=True
+                    row['source_locator']=extraction.locator
+                    if semantic=='DESIGN_NODES':
+                        row['is_key_node']=True
+                        row['remark']=row.get('remark') or row.get('source_label','')
                     values.append(row)
                 key={'DESIGN_NODES':'design_nodes','DESIGN_STATIONS':'design_details','SURVEY_STATIONS':'survey','TARGET_POINTS':'target_points'}[semantic]
                 # Keep the most complete actual survey; 25 m output is a
                 # derived representation, not an independent measurement.
-                if key!='survey' or len(values)>len(result[key]):
+                if key in ('design_nodes','design_details'):
+                    result[key].extend(values)
+                    result['locators'].setdefault(key,extraction.locator)
+                elif key == 'survey' and len(values)>len(result[key]):
                     result[key]=sorted(values,key=lambda r:r['md']);result['locators'][key]=extraction.locator
+    result['design_details']=sorted(result.get('design_details',[]),key=lambda r:r.get('md',0))
+    result['design_nodes']=sorted(result.get('design_nodes',[]),key=lambda r:r.get('md',0))
+    # Explicit subject form cells outrank whole-document matches, which also
+    # contain elevations and targets belonging to neighbouring wells.
+    form=metadata.get('subject_basic_form') or {}
+    basic.update(form.get('basic',{}))
+    result['targets'].extend(form.get('targets',[]))
     if basic.get('kelly_height') is not None and basic.get('elevation') is not None:
         basic.setdefault('depth_datum_elevation_m',basic['elevation']+basic['kelly_height'])
     for source,target in (('survey','survey'),('design_details','design_details')):
@@ -230,8 +246,8 @@ def engineering_tables(document, text, metadata):
             target['tvd']=basic['depth_datum_elevation_m']-target['elevation']
         if all(k in target and k in basic for k in ('north','east')):
             n,e=target['north']-basic['north'],target['east']-basic['east']
-            target['closure_distance']=math.hypot(n,e)
-            target['closure_azimuth']=math.degrees(math.atan2(e,n))%360
+            target.setdefault('closure_distance',math.hypot(n,e))
+            target.setdefault('closure_azimuth',math.degrees(math.atan2(e,n))%360)
     # Preserve the first occurrence for each target/MD pair if a source table
     # also exposes a conventional A.6 header.
     unique = {}

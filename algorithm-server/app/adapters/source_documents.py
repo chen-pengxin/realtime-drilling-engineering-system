@@ -221,6 +221,10 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  result['text_excerpt']=alltext[:250000]
  from app.domain.engineering_documents import describe_document
  result['engineering']=describe_document(Path(name).name,result['text_excerpt'],str(name).replace('\\','/') if '/' in str(name) or '\\' in str(name) else str(p))
+ from .engineering_forms import subject_basic_form
+ source_form=subject_basic_form(result.get('document',{}),result['engineering'].get('well',''))
+ result['engineering'].update(source_form['engineering'])
+ if source_form['evidence']:result['metadata']['subject_basic_form']=source_form
  if result['format']=='las':
   headers={str(v.get('mnemonic','')).upper():v.get('value') for v in result['metadata'].get('las',{}).get('well',[])}
   if headers.get('WELL') and not result['engineering'].get('well'):result['engineering']['well']=str(headers['WELL'])
@@ -242,7 +246,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
              'development_block','location','administrative_location',
              'coordinate_system_text','coordinate_datum_name','wellhead_north',
              'wellhead_east','well_bottom_north','well_bottom_east','ground_elevation_m','kelly_bushing_elevation_m',
-             'latitude','longitude','design_depth_m','actual_depth_m',
+             'latitude','longitude','design_depth_m','design_tvd_m','actual_depth_m',
              'formation','magnetic_declination','target_metadata'):
   value=engineering.get(key)
   if value not in (None,''):

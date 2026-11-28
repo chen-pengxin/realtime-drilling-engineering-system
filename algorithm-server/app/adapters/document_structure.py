@@ -48,7 +48,7 @@ def semantic_type(title, rows=(), kind='ACTUAL'):
     rules = [('TOOL_PROGRAM', r'Survey (?:Tool )?Program|测斜工具|仪器分段'),
              ('MAGNETICS', r'Magnetics|磁场参数'), ('TARGET_POINTS',r'实钻.*(?:入靶|中靶).*数据'), ('TARGETS', r'Design Targets|靶点数据|靶区数据'),
              ('CASING', r'Casing Points|套管'), ('BASE_DATA', r'基础数据|基本数据|基本信息|封[皮面]|扉页'),
-             ('DESIGN_NODES', r'节点数据|设计节点'), ('DESIGN_STATIONS', r'详细点|分点数据|Planned Survey'),
+             ('DESIGN_NODES', r'节点数据|设计节点|定向井剖面设计'), ('DESIGN_STATIONS', r'详细点|分点数据|轨道设计明细|Planned Survey'),
              ('SURVEY_STATIONS', r'单点|连斜|测斜数据|井斜数据|25\s*m|25\s*米'),
              ('PLANS', r'^Plans$|设计方案清单'), ('SURVEYS', r'^Surveys$|测斜记录清单')]
     for key, pattern in rules:
@@ -362,7 +362,11 @@ def _pdf(data, name, kind, warnings):
                 rows = table.extract()
                 if not rows:
                     continue
-                blocks.append(table_block(f'page:{i}:table:{j}', f'第{i}页 · 表{j}', rows, kind=kind, page=i))
+                captions = [line['text'] for line in pages[i-1]['lines']
+                            if 0 <= table.bbox[1] - line['top'] <= 90
+                            and re.match(r'^表\s*\d', line['text'])]
+                title = captions[-1] if captions else f'第{i}页 · 表{j}'
+                blocks.append(table_block(f'page:{i}:table:{j}', title, rows, kind=kind, page=i))
             if not found and any(line.get('ocr') for line in pages[i-1]['lines']):
                 from .document_ocr import scanned_tables
                 for j, rows in enumerate(scanned_tables(page, pages[i-1]['lines']), 1):
