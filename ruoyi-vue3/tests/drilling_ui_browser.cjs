@@ -67,7 +67,7 @@ function check(value, name) { checks.push({ name, passed: Boolean(value) }); if 
   await shot('well-dialog-desktop')
   await page.getByRole('button', { name: '取 消', exact: true }).click()
   await visit('/drilling/basic/config')
-  for (const label of ['坐标与测量', '防碰评价与误差模型', '风险阈值', '轨迹再规划', '实时姿态预测与报警']) {
+  for (const label of ['坐标与测量', '防碰评价与误差模型', '风险阈值', '轨迹再规划', '工程闭环配置']) {
     await page.getByRole('tab', { name: label, exact: true }).click()
     check(await page.getByRole('tabpanel').filter({ visible: true }).count() === 1, 'configuration group ' + label)
   }
