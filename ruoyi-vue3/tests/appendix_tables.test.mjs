@@ -10,7 +10,10 @@ test('source curvature and unknown apparent length remain source faithful',()=>{
  const rows=standardRows([{md:35.1,inclination:.4,azimuth:109.12,north:-.04,east:.12,dogleg:.34}],{},true)
  assert.equal(rows[0].dogleg,.34);assert.equal(rows[0].apparent_horizontal_length,undefined)
  assert.equal(trajectoryColumns(true)[8].label,'视平长\nm');assert.equal(trajectoryColumns(false)[8].label,'水平长度\nm')
- assert.equal(basicColumns[2].children[2].label,'补心高度\nm');assert.equal(targetPointColumns[7].label,'靶心距\nm')
+ const basicFields=basicColumns.flatMap(group=>group.children)
+ assert.equal(basicFields.find(column=>column.key==='kelly_bushing_elevation_m').label,'补心海拔\nm')
+ assert.equal(basicFields.find(column=>column.key==='kelly_height').label,'补心距\nm')
+ assert.equal(targetPointColumns[7].label,'靶心距\nm')
 })
 test('grid overrides inherit engineering values and reject invalid stored values',()=>{
  const saved=normalizeTrajectoryStyles({version:1,grid:{color:'#aabbcc',width:2}})
