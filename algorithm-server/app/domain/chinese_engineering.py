@@ -94,7 +94,8 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
             conflicts.append({"field": field, "value": value, "resolved_to": targets,
                               "evidence": "正文标题" if body_names or multi else "完整井名/来源目录"})
     group = re.search("(" + WELL + r")\s*井组", text[:1800])
-    site = re.sub(r"\s+", "", group.group(1)) if group else ""
+    labelled_site = _label_value(text, r"井组号|井组")
+    site = (well_names(labelled_site) or [re.sub(r"\s+", "", labelled_site)])[0] if labelled_site else (re.sub(r"\s+", "", group.group(1)) if group else "")
     field = _label_value(text, r"井场名称|井场|平台|作业区")
     field = field.split("井口坐标", 1)[0].strip()
     field_match = re.search(r"属于\s*([\u4e00-\u9fffA-Za-z0-9_/\- \t]{2,60}?)\s*井场", text)
@@ -109,6 +110,9 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
         # the block heading and the individual well name.  The project group
         # above it remains project metadata and must not replace this field.
         field = site
+    if field.startswith('地区') and len(field) > 2:
+        field = field[2:]
+    targets = [re.sub(r'^地区', '', target) for target in targets]
     block = _label_value(text, r"区块名称|开发区块|区块")
     if not block:
         # ``青石峁 地区 李20-24井`` is a block heading, not a field name.
@@ -165,7 +169,7 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     ))
     design_tvd = scalar((r"设计垂深\s*(?:[（(]\s*m\s*[)）])?\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",))
     actual_depth = scalar((
-        r"(?:实际井深|完井井深|完钻井深)\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
+        r"(?:实际井底井深|实际井深|完井井深|完钻井深)\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",
     ))
     formation_match = re.search(r"(?:完钻层位|目的层|目标层位)\s*(?:[：:]\s*|\s+)([^\s|；;（）()]{2,30})", text)
     if not formation_match:
@@ -176,11 +180,18 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     basin = basin_match.group(1) if basin_match else ""
     operator_name = _label_value(text, r"钻井单位|施工单位|作业单位|承包单位")
     engineer = _label_value(text, r"工程师|责任工程师|钻井工程师")
+    engineer = re.split(r"\s*(?:井史填写人|平台经理|钻井公司|钻井队)", engineer, maxsplit=1)[0].strip()
     well_type = _label_value(text, r"井型")
     well_category = _label_value(text, r"井别")
     paired_type = re.search(r"井\s*别\s*([^\s|；;]+)\s+井\s*型\s*([^\s|；;]+)", text)
     if paired_type:
         well_category, well_type = paired_type.group(1).strip(), paired_type.group(2).strip()
+    well_type = re.split(r"\s*井\s*别\s*[:：]?|\s*(?:构造|井口坐标)", well_type, maxsplit=1)[0].strip()
+    well_category = re.split(r"\s*井\s*型\s*[:：]?|\s*(?:构造|井口坐标)", well_category, maxsplit=1)[0].strip()
+    if not well_category:
+        category_match = re.search(r"井\s*别\s*[:：]?\s*([^\s|；;]+)", text)
+        if category_match:
+            well_category = category_match.group(1).strip()
     project_name = _label_value(text, r"项目名称|工程名称")
     magnetic_declination = _first_label_number(text, r"磁偏角")
     well_bottom_section = re.search(r"井底坐标[：:]?(.{0,160})", text, re.S)
@@ -225,7 +236,10 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
         relations.append({"pilot": relation.group(1), "sidetrack": relation.group(2),
                           "kickoff_md": float(kickoff.group(1)) if kickoff else None,
                           "evidence": compact[max(0, relation.start()-10):relation.end()+40]})
-    return {"well": targets[0] if targets else "", "source_wells": targets,
+    normalized_well = targets[0] if targets else ""
+    if normalized_well.startswith('地区') and len(normalized_well) > 2:
+        normalized_well = normalized_well[2:]
+    return {"well": normalized_well, "source_wells": targets,
             "wellbore": "", "directory_well": folder_well,
             "filename_well": filename_well, "site": site,
             "geological_structure": re.sub(r"\s+", "", structure.group()) if structure else structural,

@@ -121,3 +121,19 @@ def test_chinese_trajectory_headers_cover_source_table_terms():
     assert len(tables) == 1
     mapping = tables[0].mapping
     assert {"md", "inclination", "azimuth", "tvd", "horizontal_length", "offset_north", "offset_east", "closure_distance", "closure_azimuth", "dogleg", "true_azimuth", "total_azimuth", "easting", "northing"} <= set(mapping)
+
+
+def test_cover_group_and_depth_labels_do_not_become_numeric_site_or_design_depth():
+    text = """青石峁 地区李20-24井
+（李20-24井组，共2口，该井为第2口）
+实际井底井深：4029.00
+设计井深：3987.00
+工程师：巢发邦 井史填写人：巢发邦
+井型：定向井 井别：开发井"""
+    d = describe_document("李20-24井钻井工程井史.docx", text)
+    assert d["well"] == "李20-24"
+    assert d["field"] == "李20-24"
+    assert d["site"] == "李20-24"
+    assert d["actual_depth_m"] == 4029.0
+    assert d["design_depth_m"] == 3987.0
+    assert d["engineer"] == "巢发邦"
