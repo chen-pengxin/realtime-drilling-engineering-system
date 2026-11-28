@@ -14,26 +14,30 @@
   </details>
 </template>
 <script setup>
-import {ref,computed,nextTick,onBeforeUnmount,watch} from 'vue'
-import Plotly from 'plotly.js-dist-min'
-Plotly.register({moduleType:'locale',name:'zh-cn',dictionary:{'Download plot as a PNG':'下载图像','Zoom':'缩放','Pan':'平移','Orbital rotation':'自由旋转','Turntable rotation':'水平旋转','Reset camera to default':'恢复默认视角','Reset camera to last save':'恢复已保存视角'},format:{days:['星期日','星期一','星期二','星期三','星期四','星期五','星期六'],shortDays:['日','一','二','三','四','五','六'],months:['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'],shortMonths:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],date:'%Y-%m-%d'}})
-Plotly.setPlotConfig({locale:'zh-cn'})
+import {ref,shallowRef,computed,nextTick,onBeforeUnmount,watch} from 'vue'
+import {loadPlotly,plotConfig} from '@/utils/plotlyRuntime'
+import {createPlotScheduler} from '@/utils/plotScheduler'
 import {registry} from '@/api/drillingRegistry'
 import {trajectoryColors} from '@/utils/trajectoryColors'
 const props=defineProps({fieldId:Number,versionId:Number,settings:Object})
 import {useDrillingContext} from '../../composables/useDrillingContext'
 const {configForm}=useDrillingContext()
 const selectedPoint=ref(null)
-let resizeObserver
-const result=ref(),loading=ref(false),error=ref(''),page=ref(1),chart=ref()
+let resizeObserver,Plotly,disposed=false,revision=0
+const renderer=createPlotScheduler(renderChart,{onError:e=>{error.value=e.message}})
+const result=shallowRef(),loading=ref(false),error=ref(''),page=ref(1),chart=ref()
 const columns=computed(()=>[['md','MD（m）'],['radius_m','不确定半径（m）'],...(result.value?.records?.some(r=>r.source_radius_m!=null)?[['source_radius_m','源文件误差半径（m）']]:[]),['semi_major','长半轴（m）'],['semi_middle','中半轴（m）'],['semi_minor','短半轴（m）'],['sigma_n','北向标准差（m）'],['sigma_e','东向标准差（m）'],['sigma_t','垂向标准差（m）'],['cov_nn','Cnn（m²）'],['cov_ne','Cne（m²）'],['cov_nt','Cnt（m²）'],['cov_ee','Cee（m²）'],['cov_et','Cet（m²）'],['cov_tt','Ctt（m²）']])
 const pageRows=computed(()=>result.value?.records?.slice((page.value-1)*50,page.value*50)||[])
 const format=value=>value==null?'—':Number(value).toFixed(4)
-async function load(){loading.value=true;error.value='';try{result.value=await registry(props.fieldId,`/versions/${props.versionId}/uncertainty`,'post',{settings:props.settings});page.value=1;await nextTick();selectedPoint.value=null;draw()}catch(e){error.value=e.message}finally{loading.value=false}}
+async function load(){loading.value=true;error.value='';try{const response=await registry(props.fieldId,`/versions/${props.versionId}/uncertainty`,'post',{settings:props.settings});if(disposed)return;result.value=response;page.value=1;await nextTick();selectedPoint.value=null;draw()}catch(e){error.value=e.message}finally{loading.value=false}}
 function onToggle(e){if(e.target.open&&!result.value)load()}
 function selectPoint(row){selectedPoint.value=row;draw()}
-function draw(){
-  if(!result.value||!chart.value)return
+function draw(){renderer.request()}
+async function renderChart(){
+  if(disposed||!result.value||!chart.value)return
+  const current=revision,target=chart.value
+  Plotly=await loadPlotly()
+  if(disposed||current!==revision||!target.isConnected)return
   const row=selectedPoint.value,color=configForm.algorithmDefaults.errorModel.ellipsoidColor||'#dc2626'
   const records=result.value.records||[], traces=[]
   const trajectory=records.filter(p=>[p.north,p.east,p.tvd].every(v=>Number.isFinite(Number(v))))
@@ -57,9 +61,10 @@ function draw(){
   }
   const spans=['north','east','tvd'].map(key=>{const values=trajectory.map(p=>Number(p[key]));return Math.max(1,values.reduce((a,b)=>Math.max(a,b),-Infinity)-values.reduce((a,b)=>Math.min(a,b),Infinity))}),longest=Math.max(...spans)
   resizeObserver?.disconnect();resizeObserver=new ResizeObserver(()=>{if(chart.value?._fullLayout)Plotly.Plots.resize(chart.value)});resizeObserver.observe(chart.value)
-  Plotly.react(chart.value,traces,{title:{text:row?`MD ${row.md} m · 误差椭球与整轨关系`:'全轨迹误差椭球',font:{size:13}},margin:{t:40,b:0,l:0,r:0},showlegend:true,legend:{orientation:'h'},scene:{aspectmode:'manual',aspectratio:{x:spans[0]/longest,y:spans[1]/longest,z:spans[2]/longest},camera:{eye:{x:1.35,y:1.35,z:.8}},xaxis:{title:{text:'北向（m）'}},yaxis:{title:{text:'东向（m）'}},zaxis:{title:{text:'垂向（m）'},autorange:'reversed'}}},{responsive:true,displaylogo:false})
+  await Plotly.react(target,traces,{title:{text:row?`MD ${row.md} m · 误差椭球与整轨关系`:'全轨迹误差椭球',font:{size:13}},margin:{t:40,b:0,l:0,r:0},showlegend:true,legend:{orientation:'h'},scene:{aspectmode:'manual',aspectratio:{x:spans[0]/longest,y:spans[1]/longest,z:spans[2]/longest},camera:{eye:{x:1.35,y:1.35,z:.8}},xaxis:{title:{text:'北向（m）'}},yaxis:{title:{text:'东向（m）'}},zaxis:{title:{text:'垂向（m）'},autorange:'reversed'}}},plotConfig)
+  if(disposed||current!==revision||!target.isConnected)Plotly.purge(target)
 }
 watch(()=>configForm.algorithmDefaults.errorModel.ellipsoidColor,()=>draw())
-onBeforeUnmount(()=>{resizeObserver?.disconnect();if(chart.value)Plotly.purge(chart.value)})
+onBeforeUnmount(()=>{disposed=true;revision++;renderer.dispose();resizeObserver?.disconnect();if(Plotly&&chart.value)Plotly.purge(chart.value)})
 </script>
 <style scoped>.uncertainty-result{width:100%;margin:12px 0;padding:0 12px;border:1px solid var(--el-border-color-light)}summary{cursor:pointer;padding:12px 0;font-weight:600}.uncertainty-chart{height:440px;min-height:300px;resize:both;overflow:auto;max-width:100%}.uncertainty-result p{font-size:12px;line-height:1.6}</style>

@@ -6,7 +6,7 @@
       :well-label="boreLabel"
       :datum="datum"
       :reference-settings="referenceSettings"
-      :has-result="!!result"
+      :has-result="!!result" :inputs-loading="task.inputsLoading.value"
       :trajectories="planTrajectories"
       :target-points="task.targetPoints.value"
       :target-mds="task.targetPoints.value.map(p=>Number(p.md))"
@@ -21,6 +21,7 @@
       :minimum-sf="minimumSf"
       :minimum-centerline-distance="displayResult?.solver_metadata?.minimum_centerline_distance_m ?? displayResult?.constraint_audit?.minimum_centerline_distance_m"
       @save="saveDraft"
+      @share="shareWorkspace"
       @rename="renameDraft"
       @history="openHistory"
       @export="exportBundle($event?.format||'bundle', $event?.sections)"
@@ -83,7 +84,7 @@
 </template>
 <script setup>
 import {trajectoryIdentity} from '@/utils/wellboreHierarchy'
-import {computed,reactive,ref,watch,onBeforeUnmount,onMounted} from 'vue'
+import {computed,reactive,ref,shallowRef,watch,onBeforeUnmount,onMounted} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
 import {solveTrajectoryPlan,exportSurvey,exportDrillingReport} from '@/api/drilling'
@@ -102,6 +103,7 @@ import {reviewSavedPlanCollision} from '@/api/drilling'
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import {trajectoryColors} from '@/utils/trajectoryColors'
 import {versionTableRows} from '@/utils/appendixTables'
+import {replanningDesignTables} from '@/utils/replanningTables'
 const route=useRoute(),router=useRouter(),task=useTrajectoryTask('replanning'),{fieldId,currentFieldName,configForm,bores,boreId,bore,versions,versionId,detail,design,neighbors,selectedNeighbors,baseTrajectories,title,result,busy,save,rename,showHistory,historyOpen,history,label,saveNeighbors}=task
 const workspace=ref(),inputSections=ref(['well','wellInfo','target','bounds']),constraintMode=ref('GLOBAL'),segmentConstraints=ref([]),catalog=ref({algorithms:['SLSQP','trust-constr','COBYLA','COBYQA'],trajectory_modes:['arc','arc-straight','straight-arc'],segment_counts:[1,2,3,4,5]}),nativeTrajectoryMode=ref('arc-straight'),nativeArcSegmentModel=ref('minimum_curvature'),nativeSegmentCount=ref(3),form=reactive({solver:'ALL',north:0,east:0,tvd:0,targetTolerance:.5,minSegmentLength:3,maxSegmentLength:30,minDogleg:0,maxDogleg:6,minimumSf:1.5,centerlineMinDistance:5,maxIterations:500,constrainAttitude:false,targetInclination:1,targetAzimuth:0,wellType:'DIRECTIONAL',startFrom:'LAST_SURVEY',rkbElevation:null,depthDatum:'',mdDatum:'',northReference:'GRID_NORTH',gridConvergence:null})
 // Geometry and segment count are native engine capabilities, not business
@@ -126,7 +128,7 @@ const pendingNeighborConfirmation=computed(()=>neighbors.value.some(n=>n.selecti
 const referenceSettings=computed(()=>({rkbElevation:form.rkbElevation,depthDatum:form.depthDatum||datum.value,mdDatum:form.mdDatum,northReference:form.northReference||'GRID_NORTH',gridConvergence:form.gridConvergence}))
 const collisionReviewError=ref('')
 const displayResult=result
-const tableDisplayResult=ref(null),selectedTablePlan=ref('latest'),historyResultOpen=ref(false),historyResultLoading=ref(false),historyResultError=ref(''),historyResult=ref(null),historyResultMeta=ref(null),historyResultKey=ref('')
+const tableDisplayResult=shallowRef(null),selectedTablePlan=ref('latest'),historyResultOpen=ref(false),historyResultLoading=ref(false),historyResultError=ref(''),historyResult=shallowRef(null),historyResultMeta=ref(null),historyResultKey=ref('')
 const riskSegments=computed(()=>displayResult.value?.collision_evaluation?.risk_segments||[]),riskLabel=computed(()=>displayResult.value?.collision_evaluation?.operational_risk_level||(displayResult.value?(displayResult.value.feasible_solution?'BLUE':'YELLOW'):'未评价')),minimumSf=computed(()=>displayResult.value?.collision_evaluation?.minimum_sf??displayResult.value?.solver_metadata?.minimum_sf??displayResult.value?.minimum_sf??null)
 const originalTrajectories=computed(()=>baseTrajectories.value.filter(t=>t.kind==='DESIGN'||t.kind==='ACTUAL'||t.id!=='planned'))
 const planTrajectories=computed(()=>(result.value?.trajectory?.length?[...baseTrajectories.value,{...trajectoryIdentity(task.bore.value),id:'planned',label:'再规划方案',kind:'PLANNED',targetPoints:task.designTargets.value,points:result.value.trajectory,key_mds:(result.value.segments||[]).flatMap(s=>[s.start_md,s.end_md]),color:trajectoryColors.PLANNED}]:baseTrajectories.value))
@@ -216,13 +218,27 @@ async function solve(){
 const algorithmSeconds=computed(()=>displayResult.value?.timing?.execution_total_seconds??displayResult.value?.elapsed_seconds??null)
 const gatewaySeconds=computed(()=>displayResult.value?.timing?.gateway_total_seconds??null)
 watch(result,value=>{if(selectedTablePlan.value==='latest')tableDisplayResult.value=value},{immediate:true})
-async function saveDraft(){try{await save({params:{...form,engine_trajectory_mode:nativeTrajectoryMode.value,engine_arc_segment_model:nativeArcSegmentModel.value,engine_segment_count:engineSegmentCount.value},segmentConstraints:segmentConstraints.value})}catch(e){ElMessage.error(e.message||'保存失败')}}
+async function saveDraft(){try{await save({params:{...form,constraint_mode:constraintMode.value,engine_trajectory_mode:nativeTrajectoryMode.value,engine_arc_segment_model:nativeArcSegmentModel.value,engine_segment_count:engineSegmentCount.value},segmentConstraints:segmentConstraints.value});return true}catch(e){ElMessage.error(e.message||'保存失败');return false}}
+async function shareWorkspace(){await task.share({params:{...form,constraint_mode:constraintMode.value,engine_trajectory_mode:nativeTrajectoryMode.value,engine_arc_segment_model:nativeArcSegmentModel.value,engine_segment_count:engineSegmentCount.value},segmentConstraints:segmentConstraints.value},selectedTablePlan.value==='latest'?historyResultKey.value:selectedTablePlan.value)}
 function saveReferenceSettings(value){Object.assign(form,{rkbElevation:value.rkbElevation,depthDatum:value.depthDatum,mdDatum:value.mdDatum,northReference:value.northReference,gridConvergence:value.gridConvergence});saveDraft()}
 function openSurveyImport(){router.push({path:'/drilling/basic/surveys',query:{tab:'sources'}})}
 function openConnectionPortal(){router.push({path:'/drilling/basic/realtime-data',query:{tab:'connectors',fieldId:fieldId.value,returnTo:'replanning'}})}
-function generateReport(){if(!result.value){ElMessage.warning('请先生成规划方案，再导出工程报告');return}exportBundle('bundle',['trajectory','constraints','collision','sources'])}
+function generateReport(){if(!result.value){ElMessage.warning('请先生成规划方案，再导出工程报告');return}exportBundle('docx',['trajectory','constraints','collision','sources'])}
 async function renameDraft(){await rename()}
-async function exportBundle(format='bundle',sections){if(!result.value){ElMessage.warning('请先生成规划方案，再执行导出');return}try{if(['witsml','csv'].includes(format)){const b=await exportSurvey({field_id:fieldId.value,stations:result.value.trajectory||[],format});downloadBlob(b,`trajectory-plan.${format}`)}else{const b=await exportDrillingReport({field_id:fieldId.value,title:title.value||'轨迹再规划方案',format,payload:{...result.value,report_sections:sections,input_versions:[versionId.value,...selectedNeighbors.value.map(n=>n.survey_version_id)]}});downloadBlob(b,`trajectory-plan-report.${format==='bundle'?'zip':format}`);ElMessage.success('报告已生成并开始下载')}}catch(e){ElMessage.error(e.message||'导出失败')}}
+async function exportBundle(format='bundle',sections){
+ const report=workspace.value?.view==='table'?tableDisplayResult.value:result.value
+ if(!report){ElMessage.warning('请先生成规划方案，再执行导出');return}
+ try{
+  if(['witsml','csv'].includes(format)){const b=await exportSurvey({field_id:fieldId.value,stations:report.trajectory||[],format});downloadBlob(b,`trajectory-plan.${format}`)}
+  else{
+   const tables=replanningDesignTables(report,{reference:detail.value?.reference||{},targetMds:task.designTargets.value.map(point=>point.md)})
+   const b=await exportDrillingReport({field_id:fieldId.value,title:title.value||'轨迹再规划方案',format,payload:{...report,report_scope:'TRAJECTORY_PLANNING_REPORT',planning_profile:tables.profile,planning_details:tables.details,reference:detail.value?.reference||{},report_sections:sections,input_versions:[versionId.value,...selectedNeighbors.value.map(n=>n.survey_version_id)]}})
+   const name=(bore.value?.well_name||'井眼').replace(/[\/:*?"<>|]/g,'_')
+   downloadBlob(b,`${name}_工程设计_再规划.${format==='bundle'?'zip':format}`);ElMessage.success('报告已生成并开始下载')
+  }
+ }catch(e){ElMessage.error(e.message||'导出失败')}
+}
+
 watch(()=>configForm.algorithmDefaults.planning,p=>{if(!p)return;Object.assign(form,{solver:p.solver||'ALL',minSegmentLength:p.minSegmentLength??3,maxSegmentLength:p.maxSegmentLength??30,minDogleg:p.minDoglegDegPer30m??0,maxDogleg:p.maxDoglegDegPer30m??6,minimumSf:p.minimumSf??1.5,centerlineMinDistance:p.nativeOptions?.centerline_min_distance_m??5,targetTolerance:p.targetToleranceM??.5,maxIterations:p.maxIterations??500});constraintMode.value=p.constraintMode||'GLOBAL';nativeTrajectoryMode.value=p.nativeOptions?.trajectory_mode||'arc-straight';nativeArcSegmentModel.value=p.nativeOptions?.arc_segment_model||'minimum_curvature';nativeSegmentCount.value=Number(p.nativeOptions?.n_segments||3);segmentConstraints.value=JSON.parse(JSON.stringify(p.segmentBounds||[]));if(p.target)Object.assign(form,{north:p.target.north,east:p.target.east,tvd:p.target.tvd,targetInclination:p.target.inclination,targetAzimuth:p.target.azimuth,constrainAttitude:p.target.inclination!=null||p.target.azimuth!=null})},{immediate:true})
 watch(design,d=>{if(d?.stations?.length&&!configForm.algorithmDefaults.planning.target){const end=d.stations.at(-1);Object.assign(form,{north:end.north,east:end.east,tvd:end.tvd,targetInclination:end.inclination,targetAzimuth:end.azimuth})}})
 watch(trajectoryModes,rows=>{if(!rows.includes(nativeTrajectoryMode.value))nativeTrajectoryMode.value=rows[0]},{immediate:true})
@@ -230,7 +246,7 @@ watch(segmentCounts,rows=>{if(!rows.includes(nativeSegmentCount.value))nativeSeg
 watch(arcSegmentModels,rows=>{if(!rows.includes(nativeArcSegmentModel.value))nativeArcSegmentModel.value=rows[0]},{immediate:true})
 watch(task.workspaceDraft,d=>{if(d?.params){Object.assign(form,d.params);constraintMode.value=d.params.constraint_mode||constraintMode.value;nativeTrajectoryMode.value=d.params.engine_trajectory_mode||nativeTrajectoryMode.value;nativeArcSegmentModel.value=d.params.engine_arc_segment_model||nativeArcSegmentModel.value;nativeSegmentCount.value=Number(d.params.engine_segment_count||nativeSegmentCount.value)}if(d?.segmentConstraints)segmentConstraints.value=d.segmentConstraints},{deep:true})
 watch(fieldId,async value=>{if(!value)return;try{const response=await taskHistory(value,'REPLANNING');history.value=response?.rows||response?.data?.rows||[]}catch{ /* 历史读取失败不阻断当前新规划 */ }},{immediate:true})
-watch(()=>[detail.value?.survey_version_id,visibleHistory.value.map(x=>x.record_key).join(',')],async()=>{if(!detail.value||result.value||historyResultLoading.value||historyResultOpen.value||!visibleHistory.value.length)return;await loadHistoryResult(visibleHistory.value[0],false)})
+watch(()=>[detail.value?.survey_version_id,visibleHistory.value.map(x=>x.record_key).join(',')],async()=>{if(!detail.value||result.value||historyResultLoading.value||historyResultOpen.value||!visibleHistory.value.length)return;await loadHistoryResult(visibleHistory.value.find(row=>row.record_key===route.query.planRecordKey)||visibleHistory.value[0],false)})
 async function retryHistoryCollision(event){if(Number(event.detail?.fieldId)!==Number(fieldId.value)||busy.value||historyResultLoading.value||historyResultOpen.value||result.value?.collision_evaluation?.results?.length)return;const row=visibleHistory.value.find(r=>r.record_key===selectedTablePlan.value)||visibleHistory.value[0];if(row)await loadHistoryResult(row,false)}
 async function refreshAutomaticHistory(event){
   if(Number(event.detail?.fieldId)!==Number(fieldId.value)||busy.value)return

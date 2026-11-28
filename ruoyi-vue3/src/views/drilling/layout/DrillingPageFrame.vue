@@ -34,6 +34,7 @@ const fieldPath=computed({get(){const f=fields.value.find(f=>Number(f.field_id)=
 onMounted(async()=>{
   if(!props.showField||embedded)return
   if(basicOnly.value||!fields.value.length)await loadFields({basicOnly:basicOnly.value})
+  if(route.query.fieldId&&fields.value.some(field=>Number(field.field_id)===Number(route.query.fieldId))&&Number(fieldId.value)!==Number(route.query.fieldId))await selectField(Number(route.query.fieldId))
   else if(fieldId.value&&Number(currentConfig.value?.field_id)!==Number(fieldId.value))await loadFieldContext()
 })
 </script>

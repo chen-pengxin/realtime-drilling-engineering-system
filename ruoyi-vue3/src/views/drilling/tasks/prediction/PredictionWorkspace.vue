@@ -190,6 +190,6 @@ async function showHistory(row) {
 }
 function exportResults(){const keys=columns.map(item=>item.key);const text='\ufeff'+keys.join(',')+'\n'+predicted.value.map(row=>keys.map(key=>row[key]??'').join(',')).join('\n');downloadBlob(new Blob([text],{type:'text/csv;charset=utf-8'}),'井眼轨迹预测.csv')}
 watch(fieldId,()=>{clearPrediction();if(mounted){wellId.value=null;refresh()}})
-onMounted(async()=>{try{if(!fieldId.value||!wells.value.length)await loadFields();form.step=Number(configForm.algorithmDefaults.prediction.predictionStep||9);form.device=configForm.algorithmDefaults.prediction.device||'auto';mounted=true;await refresh();timer=window.setInterval(follow,15000)}catch(e){error.value=e.message||'工作区初始化失败'}})
-onBeforeUnmount(()=>{generation++;refreshGeneration++;window.clearInterval(timer)})
+onMounted(async()=>{try{if(!fieldId.value||!wells.value.length)await loadFields();if(disposed)return;form.step=Number(configForm.algorithmDefaults.prediction.predictionStep||9);form.device=configForm.algorithmDefaults.prediction.device||'auto';mounted=true;await refresh();if(disposed)return;timer=window.setInterval(follow,15000)}catch(e){error.value=e.message||'工作区初始化失败'}})
+onBeforeUnmount(()=>{disposed=true;mounted=false;generation++;refreshGeneration++;window.clearInterval(timer)})
 </script>

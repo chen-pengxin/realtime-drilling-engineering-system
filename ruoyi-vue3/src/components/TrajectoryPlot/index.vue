@@ -1,14 +1,16 @@
 <template><div class="trajectory-plot"><div ref="el" class="plot-canvas"/><el-empty v-if="!visibleTrajectories.length" description="暂无所选版本的轨迹数据" :image-size="50"/><div v-if="error" class="plot-error">{{error}}</div></div></template>
 <script setup>
-import {ref,computed,watch,onMounted,onBeforeUnmount} from 'vue'
+import {ref,computed,watch,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
 import {loadPlotly,chartPalette,plotConfig} from '@/utils/plotlyRuntime'
 import {riskColors,riskLabels} from '@/utils/trajectoryColors'
 import {trajectoryCategory} from '@/utils/trajectoryStyles'
 import {trajectoryTargets,targetPosition,projectTarget,targetCallout} from '@/utils/trajectoryTargets'
 import useTrajectoryAppearance from '@/store/modules/trajectoryAppearance'
+import {createPlotScheduler} from '@/utils/plotScheduler'
 const props=defineProps({trajectories:{type:Array,default:()=>[]},view:{type:String,default:'3d'},azimuth:{type:Number,default:0},markers:{type:Boolean,default:true},showTargets:{type:Boolean,default:false},showStartPoint:{type:Boolean,default:false},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},hidden:{type:Array,default:()=>[]},targetMds:{type:Array,default:()=>[]},targetPoints:{type:Array,default:()=>[]},nearestPair:{type:Object,default:null},riskSegments:{type:Array,default:()=>[]}})
 const el=ref(),error=ref('');let P,observer,theme,serial=0,disposed=false
 const appearance=useTrajectoryAppearance()
+const renderer=createPlotScheduler(()=>{if(!disposed)return draw()},{onError:e=>{error.value='图形加载失败：'+e.message}})
 const visibleTrajectories=computed(()=>props.trajectories.filter((t,i)=>!props.hidden.includes(String(t.id??i))&&(t.points||[]).length))
 const largeScene=computed(()=>props.view==='3d'&&visibleTrajectories.value.length>=50)
 const plotType=computed(()=>props.view==='3d'?'scatter3d':props.trajectories.length>=50?'scattergl':'scatter')
@@ -91,15 +93,18 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
    layout.yaxis2={...layout.yaxis2,range:[...layout.yaxis.range],autorange:false}
   }
  }
- try{await P.react(el.value,traces,layout,{...plotConfig,toImageButtonOptions:{...plotConfig.toImageButtonOptions,format:props.view==='3d'?'png':'svg'}});error.value=''}catch(e){error.value='图形加载失败：'+e.message}
+ const target=el.value;try{await P.react(target,traces,layout,{...plotConfig,toImageButtonOptions:{...plotConfig.toImageButtonOptions,format:props.view==='3d'?'png':'svg'}});if(disposed||n!==serial||!target.isConnected){P.purge(target);return}error.value=''}catch(e){if(!disposed)error.value='图形加载失败：'+e.message}
 }
 async function exportImage(format='png'){if(!P||!el.value)throw Error('轨迹图尚未生成');await P.downloadImage(el.value,{format,filename:props.view==='vertical'?'轨迹垂直投影':props.view==='horizontal'?'轨迹水平投影':'轨迹三维视图',width:1400,height:1000})}
 async function imageData(format='png'){if(!P||!el.value)throw Error('轨迹图尚未生成');return P.toImage(el.value,{format,width:1400,height:1000})}
 function captureView(){const layout=el.value?.layout;return layout?JSON.parse(JSON.stringify({camera:layout.scene?.camera,xRange:layout.xaxis?.range,yRange:layout.yaxis?.range,frame:{width:el.value.parentElement.clientWidth,height:el.value.parentElement.clientHeight}})):null}
 async function restoreView(saved){if(!saved||!P||!el.value)return;if(saved.frame&&props.view!=='3d'){const frame=el.value.parentElement;frame.style.width=`${Math.max(240,saved.frame.width)}px`;frame.style.height=`${Math.max(320,saved.frame.height)}px`;await P.Plots.resize(el.value)}const update=props.view==='3d'?{'scene.camera':saved.camera}:{'xaxis.range':saved.xRange,'yaxis.range':saved.yRange,'yaxis2.range':saved.yRange};P.relayout(el.value,update)}
 defineExpose({exportImage,imageData,captureView,restoreView,resize:()=>P?.Plots.resize(el.value)})
-watch(()=>[props.trajectories,props.view,props.azimuth,props.markers,props.showTargets,props.showStartPoint,props.grid,props.legend,props.hidden,props.targetMds,props.targetPoints,props.nearestPair,props.riskSegments,appearance.preferences,appearance.engineeringStyles],draw,{deep:true})
-onMounted(()=>{draw();observer=new ResizeObserver(()=>{if(P&&el.value?.clientWidth)P.Plots.resize(el.value)});observer.observe(el.value);theme=new MutationObserver(draw);theme.observe(document.documentElement,{attributes:true,attributeFilter:['class','style']})})
-onBeforeUnmount(()=>{disposed=true;serial++;observer?.disconnect();theme?.disconnect();if(P&&el.value)P.purge(el.value)})
+watch(()=>[props.trajectories,props.view,props.azimuth,props.markers,props.showTargets,props.showStartPoint,props.grid,props.legend,props.hidden,props.targetMds,props.targetPoints,props.nearestPair,props.riskSegments,appearance.preferences,appearance.engineeringStyles],renderer.request)
+function releasePlot(){disposed=true;serial++;observer?.disconnect();theme?.disconnect();if(P&&el.value?._fullLayout)P.purge(el.value)}
+onMounted(()=>{renderer.request();observer=new ResizeObserver(()=>{if(P&&el.value?.clientWidth)P.Plots.resize(el.value)});observer.observe(el.value);theme=new MutationObserver(renderer.request);theme.observe(document.documentElement,{attributes:true,attributeFilter:['class','style']})})
+onActivated(()=>{disposed=false;if(el.value)observer?.observe(el.value);theme?.observe(document.documentElement,{attributes:true,attributeFilter:['class','style']});renderer.request()})
+onDeactivated(releasePlot)
+onBeforeUnmount(()=>{renderer.dispose();releasePlot()})
 </script>
-<style scoped>.trajectory-plot{position:relative;width:100%;height:100%;min-width:0;min-height:220px;overflow:hidden}.plot-canvas{width:100%;height:100%;min-width:0}.el-empty{position:absolute;inset:0;pointer-events:none}.plot-error{position:absolute;bottom:10px;color:var(--el-color-danger);padding:12px}</style>
+<style scoped>.trajectory-plot{position:relative;width:100%;height:100%;min-width:0;min-height:220px;overflow:hidden}.plot-canvas{width:100%;height:100%;min-width:0}.plot-canvas :deep(.scrollbar){display:none!important;opacity:0!important}.el-empty{position:absolute;inset:0;pointer-events:none}.plot-error{position:absolute;bottom:10px;color:var(--el-color-danger);padding:12px}</style>

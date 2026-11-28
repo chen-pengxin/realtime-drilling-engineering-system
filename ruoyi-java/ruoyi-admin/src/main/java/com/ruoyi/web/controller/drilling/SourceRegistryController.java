@@ -2202,6 +2202,8 @@ public class SourceRegistryController {
     write(fieldId);
     if (!Set.of("anticollision", "replanning", "prediction").contains(task))
       throw new IllegalArgumentException("无效任务");
+    var previous=db.queryForList("SELECT payload_json FROM drilling_workspace_draft WHERE field_id=? AND user_id=? AND task_type=?",fieldId,ShiroUtils.getUserId(),task);
+    var merged=WorkspaceDraftPayload.merge(previous.isEmpty()?null:previous.get(0).get("payload_json"),body.get("payload"));
     db.update(
         "INSERT INTO drilling_workspace_draft(field_id,user_id,task_type,title,payload_json)"
             + " VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE"
@@ -2210,7 +2212,7 @@ public class SourceRegistryController {
         ShiroUtils.getUserId(),
         task,
         required(body, "title", 128),
-        JSON.toJSONString(body.get("payload")));
+        JSON.toJSONString(merged));
   }
 
   @GetMapping("/wellbores/{wellboreId}/neighbors")

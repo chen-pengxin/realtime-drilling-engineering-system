@@ -10,6 +10,7 @@ redis>=5,<7
 minio>=7.2,<8
 psutil>=5.9,<8
 python-docx>=1.1,<2
+matplotlib>=3.9,<4
 reportlab>=4.2,<5
 # Fixed user-supplied numerical engine; no legacy solver fallback.
 ./vendor/wellpath_engine-1.0.0-py3-none-any.whl

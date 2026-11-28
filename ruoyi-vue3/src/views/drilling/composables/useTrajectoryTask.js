@@ -1,7 +1,8 @@
 import {trajectoryIdentity,wellboresInField,engineeringName} from '@/utils/wellboreHierarchy'
-import {computed,ref,watch,onBeforeUnmount} from 'vue'
+import {computed,ref,shallowRef,watch,onBeforeUnmount} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import {useRoute} from 'vue-router'
+import {mergeWorkspaceDraft,workspaceLink,sharedWorkspace} from '@/utils/workspaceDraft'
 import {listWellbores,boreVersions,trajectoryVersion,boreNeighbors,registry,downloadBlob,taskHistory,taskHistoryDetail} from '@/api/drillingRegistry'
 import {useDrillingContext} from './useDrillingContext'
 import {exportDrillingReport} from '@/api/drilling'
@@ -12,8 +13,8 @@ import {isEvaluationNeighbor,neighborChanges,hasIncompatibleNeighborSelection} f
 import {liveRequestMessage as readRequestMessage} from '@/utils/liveDrillingSelection'
 
 export function useTrajectoryTask(task){
-  const context=useDrillingContext(),route=useRoute(),bores=ref([]),boreId=ref(),versions=ref([]),versionId=ref(),detail=ref(),design=ref(),neighbors=ref([]),neighborDetails=ref([]),busy=ref(false),result=ref(),title=ref(task==='anticollision'?'防碰评价':'轨迹再规划'),historyOpen=ref(false),history=ref([])
-  const workspaceDraft=ref(null),historySnapshot=ref(null)
+  const context=useDrillingContext(),route=useRoute(),bores=ref([]),boreId=ref(),versions=ref([]),versionId=ref(),detail=shallowRef(),design=shallowRef(),neighbors=ref([]),neighborDetails=shallowRef([]),busy=ref(false),result=shallowRef(),title=ref(task==='anticollision'?'防碰评价':'轨迹再规划'),historyOpen=ref(false),history=ref([])
+  const workspaceDraft=ref(null),historySnapshot=shallowRef(null)
   const targetPoints=ref([]),designTargets=ref([])
   let targetSerial=0
   watch(detail,async value=>{
@@ -86,15 +87,17 @@ export function useTrajectoryTask(task){
       const saved=savedResult.value
       let draft={}
       try{draft=parse(saved?.payload_json)||saved?.payload||{}}catch{ /* An unreadable saved draft cannot replace the current survey. */ }
+      const shared=sharedWorkspace(route.query)
+      if(shared)draft={...draft,...shared,surveyVersionId:Number(route.query.surveyVersionId)||draft.surveyVersionId,wellboreId:Number(route.query.wellboreId)||draft.wellboreId}
       const chosen=rows.find(b=>String(b.wellbore_id)===String(route.query.wellboreId||''))||rows.find(b=>String(b.well_id)===String(route.query.wellId||''))||rows.find(b=>Number(b.wellbore_id)===Number(draft.wellboreId))||rows.find(b=>Number(b.wellbore_id)===Number(boreId.value))||rows.find(b=>b.engineering_status==='DRILLING'&&b.actual_version_id)||rows.find(b=>b.actual_version_id)||rows[0]
       // Suppress only the synchronous assignment. Subsequent user selections
       // must load immediately, including while this first request is pending.
       hydrating=true;boreId.value=chosen?.wellbore_id;hydrating=false
       context.activeWellboreId.value=chosen?.wellbore_id||null
       if(chosen?.wellbore_id)localStorage.setItem('drilling.activeWellboreId',String(chosen.wellbore_id))
-      title.value=saved?.title||(task==='anticollision'?'防碰评价':'轨迹再规划')
+      title.value=shared?.title||saved?.title||(task==='anticollision'?'防碰评价':'轨迹再规划')
       const alert=route.query.alert==='collision'
-      await loadVersions(alert?{surveyVersionId:route.query.referenceVersionId}:chosen?.wellbore_id===draft.wellboreId?draft:null)
+      await loadVersions(alert?{surveyVersionId:route.query.referenceVersionId}:route.query.surveyVersionId?{surveyVersionId:Number(route.query.surveyVersionId)}:chosen?.wellbore_id===draft.wellboreId?draft:null)
       if(!disposed&&n===serial&&chosen?.wellbore_id===boreId.value)workspaceDraft.value=alert?null:draft
     }catch(e){if(n===serial&&!disposed)loadError.value=readRequestMessage(e,'井眼读取失败')}
     finally{if(n===serial&&!disposed)listLoading.value=false}
@@ -214,8 +217,20 @@ export function useTrajectoryTask(task){
       ElMessage.success('邻井关系已保存')
     }catch(e){if(!disposed&&p===context.fieldId.value&&b===boreId.value)ElMessage.error(readRequestMessage(e,'保存失败'))}
   }
-  async function save(payload={}){await registry(context.fieldId.value,`/workspace/${task}`,'put',{title:title.value,payload:{wellboreId:boreId.value,surveyVersionId:versionId.value,neighbors:selectedNeighbors.value.map(n=>({wellboreId:n.wellbore_id,versionId:n.survey_version_id})),...payload}});ElMessage.success('工作方案已保存')}
-  async function rename(){try{const {value}=await ElMessageBox.prompt('请输入方案名称','重命名',{inputValue:title.value,inputValidator:v=>v.trim().length>0&&v.trim().length<=128||'名称为1～128字'});title.value=value.trim();await save()}catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message)}}
+  async function save(payload={}){
+    if(inputsLoading.value||!context.fieldId.value||!boreId.value||!versionId.value)throw new Error('请等待井眼和测斜版本加载完成后保存')
+    let existing={};try{existing=parse(workspaceDraft.value?.payload_json)||workspaceDraft.value?.payload||workspaceDraft.value||{}}catch{}
+    const merged=mergeWorkspaceDraft(existing,{wellboreId:boreId.value,surveyVersionId:versionId.value,neighbors:selectedNeighbors.value.map(n=>({wellboreId:n.wellbore_id,versionId:n.survey_version_id})),...payload})
+    await registry(context.fieldId.value,`/workspace/${task}`,'put',{title:title.value,payload:merged});workspaceDraft.value=merged;ElMessage.success('工作方案已保存')}
+  async function rename(){try{const {value}=await ElMessageBox.prompt('请输入方案名称','重命名',{inputValue:title.value,inputValidator:v=>v.trim().length>0&&v.trim().length<=128||'名称为1～128字'});const name=value.trim();await registry(context.fieldId.value,`/workspace/${task}`,'put',{title:name,payload:{}});title.value=name;ElMessage.success('方案名称已修改')}catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message)}}
+  async function share(payload={},recordKey=''){
+    try{
+      await save(payload)
+      const url=workspaceLink(window.location.href,{fieldId:context.fieldId.value,wellboreId:boreId.value,surveyVersionId:versionId.value,recordKey,title:title.value,draft:workspaceDraft.value})
+      if(!navigator.clipboard?.writeText){await ElMessageBox.prompt('复制此方案链接','共享方案',{inputValue:url,confirmButtonText:'关闭',showCancelButton:false});return}
+      await navigator.clipboard.writeText(url);ElMessage.success('方案链接已复制')
+    }catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message||'共享失败')}
+  }
   async function loadHistoryForField(field=context.fieldId.value){
     if(!field){history.value=[];return []}
     try{
@@ -249,6 +264,6 @@ export function useTrajectoryTask(task){
   function referencePayload(){const issue=inputIssue();if(issue)throw Error(issue);return {reference_well_id:detail.value.well_id,reference_survey_version_id:versionId.value,neighbors:selectedNeighbors.value.map(n=>({well_id:n.well_id,survey_version_id:n.survey_version_id}))}}
   watch(context.fieldId,loadBores,{immediate:true});watch(boreId,(value)=>{context.activeWellboreId.value=value||null;if(value)localStorage.setItem('drilling.activeWellboreId',String(value));else localStorage.removeItem('drilling.activeWellboreId');if(!hydrating)loadVersions()},{flush:'sync'})
   onBeforeUnmount(()=>{disposed=true;serial++;versionSerial++;neighborSerial++})
-  return {...context,bores,boreId,bore,borePath,wellboreOptions,versions,versionId,detail,design,targetPoints,designTargets,neighbors,selectedNeighbors,neighborDetails,baseTrajectories,busy,result,title,historyOpen,history,workspaceDraft,historySnapshot,label,selectedVersion,inputsLoading,dataError,inputIssue,loadBores,loadDetail,loadNeighborDetails,saveNeighbors,save,rename,showHistory,loadHistory:loadHistoryForField,restoreHistory,exportReport,referencePayload}
+  return {...context,bores,boreId,bore,borePath,wellboreOptions,versions,versionId,detail,design,targetPoints,designTargets,neighbors,selectedNeighbors,neighborDetails,baseTrajectories,busy,result,title,historyOpen,history,workspaceDraft,historySnapshot,label,selectedVersion,inputsLoading,dataError,inputIssue,loadBores,loadDetail,loadNeighborDetails,saveNeighbors,save,share,rename,showHistory,loadHistory:loadHistoryForField,restoreHistory,exportReport,referencePayload}
 }
 export function input(v){const rows=v.stations||[],p=rows[0]||{};return {stations:rows.map(r=>({md:r.md,inclination:r.inclination,azimuth:r.azimuth})),origin_north:Number(p.north||0),origin_east:Number(p.east||0),origin_tvd:Number(p.tvd||0)}}

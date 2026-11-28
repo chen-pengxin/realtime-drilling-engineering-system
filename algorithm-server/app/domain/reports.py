@@ -12,7 +12,7 @@ from html import escape
 from typing import Any
 
 
-SECTION_LABELS = {'summary':'评价摘要','configuration_and_audit':'参数与约束审计','source_versions':'数据来源与版本','collision_profile':'防碰扫描明细','risk_segments':'风险井段','network_results':'井间关系与防碰结果','planning_segments':'规划分段参数','trajectory':'轨道数据','limitations':'使用说明'}
+SECTION_LABELS = {'summary':'评价摘要','configuration_and_audit':'参数与约束审计','source_versions':'数据来源与版本','planning_profile':'3.5.3 定向井剖面设计','profile_figure':'3.5.4 定向井轨道剖面图','collision_profile':'防碰扫描明细','risk_segments':'风险井段','network_results':'井间关系与防碰结果','planning_segments':'规划分段参数','trajectory':'轨道数据','limitations':'使用说明'}
 FIELD_LABELS = {'key':'字段','parameter':'参数','value':'数值','md':'MD (m)','neighbor_md':'邻井 MD (m)','center_distance':'中心距 (m)','horizontal_distance':'水平距 (m)','normal_distance':'法面距 (m)','sf':'分离系数 SF','risk_level':'风险等级','error_envelope_radius':'误差包络 (m)','net_distance':'净距 (m)','start_md':'起点 MD (m)','end_md':'终点 MD (m)','min_center_distance':'最小中心距 (m)','min_sf':'最小 SF','point_count':'测点数','neighbor_well_id':'邻井 ID','neighbor_survey_version_id':'邻井版本 ID','min_distance':'最小中心距 (m)','operating_sf':'最小 SF','operating_risk_level':'综合风险','reference_md':'正钻井 MD (m)','segment_no':'段号','segment_length':'段长 (m)','dogleg_deg_per_30m':'狗腿度 (°/30m)','toolface_deg':'工具面 (°)','toolface':'工具面 (°)','sliding_ratio':'滑动比例','composite_ratio':'复合比例','constraint_status':'约束状态','toolface_change_deg':'工具面变化 (°)','north':'N (m)','east':'E (m)','tvd':'TVD (m)','inclination':'井斜 (°)','azimuth':'方位 (°)','limitation':'说明'}
 FIELD_LABELS.update({'normal_distance':'法面投影距 (m)','status':'计算状态','solver':'求解器','total_length':'轨迹总长度 (m)','terminal_error':'终端位置误差 (m)','target_error':'中靶误差 (m)','elapsed_seconds':'计算耗时 (s)','iterations':'迭代次数','constraint_violations':'未满足的约束','best_effort':'近似不可行方案','failure_reason':'失败原因','report_scope':'报告类型','solver_metadata':'求解信息','actual_solver':'实际求解器','engine':'数值引擎','objective':'优化目标','constraint_audit':'约束复核','feasible':'方案可行','position_error_m':'位置误差 (m)','inclination_error_deg':'井斜误差 (°)','azimuth_error_deg':'方位误差 (°)','tangent_direction_error_deg':'切向误差 (°)','minimum_scaled_constraint':'最小归一化约束裕量','minimum_sf':'最小分离系数 SF','sf_threshold':'分离系数阈值','sf_margin':'分离系数裕量','minimum_centerline_distance_m':'最小中心距 (m)','centerline_minimum_m':'中心距下限 (m)','centerline_margin_m':'中心距裕量 (m)','verification':'复核方法','input_versions':'输入测斜版本','reference_version':'正钻井版本','wellbore':'井眼','neighbors':'邻井版本','error_model':'误差模型','normal_distance_definition':'法面投影距定义','mode':'评价方法','interpolation_method':'轨迹插值方法','geometry_tolerance_m':'圆弧离散容差 (m)'})
 
@@ -41,7 +41,7 @@ def _structured_sections(payload: dict[str, Any]) -> list[tuple[str, list[str], 
     # their own tables; serialising them into one ``value`` cell makes Word wrap
     # JSON at every character and produces an unreadable report.
     repeated_keys = {
-        "profile", "risk_segments", "segments", "trajectory", "observations",
+        "profile", "planning_profile", "planning_details", "reference", "risk_segments", "segments", "trajectory", "observations",
         "results", "pairs", "metric_summaries", "per_well_summaries", "limitations", "collision_evaluation", "solver_metadata", "error_model", "input_versions", "reference_version", "wellbore", "neighbors", "report_sections",
     }
     sections: list[tuple[str, list[str], list[list[Any]]]] = [
@@ -87,6 +87,10 @@ def _structured_sections(payload: dict[str, Any]) -> list[tuple[str, list[str], 
     if isinstance(segments, (list, tuple)) and segments:
         columns = ["segment_no", "start_md", "end_md", "segment_length", "dogleg_deg_per_30m", "toolface_deg", "sliding_ratio", "composite_ratio", "constraint_status", "toolface_change_deg"]
         sections.append(("planning_segments", columns, [[row.get(column) for column in columns] for row in segments if isinstance(row, dict)]))
+    planning_profile = payload.get("planning_profile")
+    if isinstance(planning_profile, (list, tuple)) and planning_profile:
+        columns = ["remark", "md", "inclination", "azimuth", "tvd", "north", "east", "apparent_horizontal_length", "dogleg"]
+        sections.append(("planning_profile", columns, [[row.get(column) for column in columns] for row in planning_profile if isinstance(row, dict)]))
     trajectory = payload.get("trajectory")
     if isinstance(trajectory, (list, tuple)) and trajectory:
         columns = ["md", "north", "east", "tvd", "inclination", "azimuth", "dogleg_deg_per_30m", "toolface"]
@@ -96,9 +100,12 @@ def _structured_sections(payload: dict[str, Any]) -> list[tuple[str, list[str], 
         sections.append(("limitations", ["limitation"], [[item] for item in limitations]))
     selected=payload.get('report_sections')
     if isinstance(selected,list):
-        groups={'trajectory':{'trajectory','planning_segments'},'constraints':{'configuration_and_audit','limitations'},'collision':{'collision_profile','risk_segments','network_results'},'sources':{'source_versions'}}
+        groups={'trajectory':{'trajectory','planning_segments','planning_profile'},'constraints':{'configuration_and_audit','limitations'},'collision':{'profile_figure','collision_profile','risk_segments','network_results'},'sources':{'source_versions'}}
         allowed={'summary'}|set().union(*(groups.get(name,set()) for name in selected))
         sections=[section for section in sections if section[0] in allowed]
+    if payload.get('report_scope') == 'TRAJECTORY_PLANNING_REPORT':
+        order=['summary','planning_profile','profile_figure','collision_profile','risk_segments','network_results','planning_segments','trajectory','configuration_and_audit','source_versions','limitations']
+        sections.sort(key=lambda section: order.index(section[0]) if section[0] in order else len(order))
     return sections
 
 
@@ -169,6 +176,9 @@ def _export_single(title: str, payload: dict[str, Any], file_format: str) -> Pat
                 sheet.auto_filter.ref = sheet.dimensions
             workbook.save(path)
     elif fmt == "docx":
+        if payload.get('report_scope') == 'TRAJECTORY_PLANNING_REPORT':
+            from .planning_report import export_planning_document
+            return export_planning_document(path, title, payload)
         try:
             from docx import Document
             from docx.enum.section import WD_ORIENT

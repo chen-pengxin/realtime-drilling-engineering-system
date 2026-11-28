@@ -40,12 +40,13 @@
  </div>
 </template>
 <script setup>
-import {ref,computed,watch,nextTick,onMounted,onBeforeUnmount} from 'vue'
+import {ref,computed,watch,nextTick,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
 import {loadPlotly,chartPalette,plotConfig} from '@/utils/plotlyRuntime'
 import {riskColors,riskLabels,trajectoryColors} from '@/utils/trajectoryColors'
 import useTrajectoryAppearance from '@/store/modules/trajectoryAppearance'
+import {createPlotScheduler} from '@/utils/plotScheduler'
 const props=defineProps({loading:Boolean,network:Object,neighbors:{type:Array,default:()=>[]},trajectories:{type:Array,default:()=>[]},hidden:{type:Array,default:()=>[]},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},thresholds:{type:Object,default:()=>({})},alarms:{type:Array,default:()=>[]}})
-const scanPage=ref(1),scanLimit=ref(20),selectedId=ref(),sfChart=ref(),projectionChart=ref(),chartError=ref('');let P,disposed=false,resizeObserver
+const scanPage=ref(1),scanLimit=ref(20),selectedId=ref(),sfChart=ref(),projectionChart=ref(),chartError=ref('');let P,disposed=false,revision=0,resizeObserver
 const appearance=useTrajectoryAppearance()
 const rows=computed(()=>props.network?.results||props.network?.pairs||[])
 const pairKey=p=>String(p.neighbor_survey_version_id??p.neighbor_well_id??p.wellbore_id??'pair')
@@ -72,30 +73,37 @@ function matchingTrajectories(pair){
  return {reference,neighbor}
 }
 async function renderCharts(){
- const pair=selectedPair.value;if(!pair||!sfChart.value||!projectionChart.value)return
- try{P=P||await loadPlotly();if(disposed)return;const palette=chartPalette(),profile=pair.profile||[]
+ const pair=selectedPair.value,sfTarget=sfChart.value,projectionTarget=projectionChart.value,current=revision;if(!pair||!sfTarget||!projectionTarget)return
+ const valid=()=>!disposed&&current===revision&&sfTarget.isConnected&&projectionTarget.isConnected
+ try{P=P||await loadPlotly();if(!valid())return;const palette=chartPalette(),profile=pair.profile||[]
   const threshold=props.thresholds||{},shapes=[]
   for(const [value,color,label] of [[threshold.redSf??threshold.red_sf,'#dc2626','危险界限'],[threshold.orangeSf??threshold.orange_sf,'#ea580c','警告界限'],[threshold.yellowSf??threshold.yellow_sf,'#ca8a04','关注界限']])if(Number.isFinite(Number(value)))shapes.push({type:'line',x0:0,x1:1,xref:'paper',y0:Number(value),y1:Number(value),line:{color,dash:'dash',width:1},label:{text:label,font:{size:10}}})
   const {reference,neighbor}=matchingTrajectories(pair),planned=props.trajectories.some(t=>String(t.kind).toUpperCase()==='PLANNED')
   const referenceLabel=reference?.label||(planned?'再规划段':'正钻井实钻轨迹')
   const neighborLabel=name(pair)
   const sfTraces=[{x:profile.map(r=>Number(r.md)),y:profile.map(r=>(r.sf??r.operating_sf)==null?null:Number(r.sf??r.operating_sf)),name:`${neighborLabel} · 分离系数`,type:'scatter',mode:'lines',line:{color:trajectoryColors.ACTUAL,width:2.2},customdata:profile.map(r=>[r.neighbor_md,r.center_distance,r.risk_level]),hovertemplate:`${referenceLabel}<br>井深 MD %{x:.2f} m<br>分离系数 %{y:.3f}<br>邻井 MD %{customdata[0]:.2f} m<br>中心距 %{customdata[1]:.3f} m<extra></extra>`}]
-  await P.react(sfChart.value,sfTraces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:'井深 MD（m）'},showgrid:props.grid,gridcolor:palette.border},yaxis:{title:{text:'分离系数'},showgrid:props.grid,gridcolor:palette.border, rangemode:'tozero'},shapes,showlegend:props.legend,legend:{orientation:'h'},margin:{l:60,r:25,t:20,b:55}},plotConfig)
+  await P.react(sfTarget,sfTraces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:'井深 MD（m）'},showgrid:props.grid,gridcolor:palette.border},yaxis:{title:{text:'分离系数'},showgrid:props.grid,gridcolor:palette.border, rangemode:'tozero'},shapes,showlegend:props.legend,legend:{orientation:'h'},margin:{l:60,r:25,t:20,b:55}},plotConfig)
+  if(!valid()){P.purge(sfTarget);return}
   const traces=[],origin=point(reference?.points?.[0]||{})
   for(const [trajectory,label,fallback] of [[reference,planned?'再规划段':'正钻井实钻轨迹',trajectoryColors.ACTUAL],[neighbor,'邻井实钻轨迹',trajectoryColors.NEIGHBOR]])if(trajectory){const pts=trajectory.points.map(point),style=appearance.styleFor(trajectory);traces.push({type:'scatter',mode:'lines',name:label,x:pts.map(p=>Number(p.east)-Number(origin.east||0)),y:pts.map(p=>Number(p.north)-Number(origin.north||0)),opacity:style.opacity,line:{color:style.color||fallback,width:style.width||2.2,dash:style.dash||'solid'},customdata:pts.map(p=>[p.md]),hovertemplate:`${label}<br>MD %{customdata[0]:.2f} m<br>东向偏移 %{x:.2f} m<br>北向偏移 %{y:.2f} m<extra></extra>`})}
   const rp=point(pair.reference_point),np=point(pair.neighbor_point);if(!traces.length&&Number.isFinite(Number(rp.east))&&Number.isFinite(Number(np.east)))traces.push({type:'scatter',mode:'lines+markers',name:'最近中心距',x:[rp.east,np.east].map(value=>value-Number(origin.east||0)),y:[rp.north,np.north].map(value=>value-Number(origin.north||0)),line:{color:trajectoryColors.ACTUAL,width:2.2,dash:'dash'},marker:{color:trajectoryColors.ACTUAL,size:6}})
-  await P.react(projectionChart.value,traces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:'西（−）/东（+）（m）'},showgrid:props.grid,gridcolor:palette.border,zeroline:true},yaxis:{title:{text:'南（−）/北（+）（m）'},showgrid:props.grid,gridcolor:palette.border,zeroline:true,scaleanchor:'x',scaleratio:1},showlegend:props.legend,legend:{orientation:'h'},margin:{l:65,r:25,t:20,b:55}},plotConfig)
+  await P.react(projectionTarget,traces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:'西（−）/东（+）（m）'},showgrid:props.grid,gridcolor:palette.border,zeroline:true},yaxis:{title:{text:'南（−）/北（+）（m）'},showgrid:props.grid,gridcolor:palette.border,zeroline:true,scaleanchor:'x',scaleratio:1},showlegend:props.legend,legend:{orientation:'h'},margin:{l:65,r:25,t:20,b:55}},plotConfig)
+  if(!valid()){P.purge(sfTarget);P.purge(projectionTarget);return}
   chartError.value=''
   resizeObserver?.disconnect()
   resizeObserver=new ResizeObserver(()=>{for(const element of [sfChart.value,projectionChart.value])if(!disposed&&element?.clientWidth&&element?._fullLayout)P.Plots.resize(element)})
-  resizeObserver.observe(sfChart.value);resizeObserver.observe(projectionChart.value)
+  resizeObserver.observe(sfTarget);resizeObserver.observe(projectionTarget)
  }catch(e){if(!disposed)chartError.value='防碰图形加载失败：'+e.message}
 }
-async function refreshCharts(){await nextTick();if(!disposed)await renderCharts()}
+const renderer=createPlotScheduler(async()=>{await nextTick();if(!disposed)await renderCharts()},{onError:e=>{chartError.value='防碰图形加载失败：'+e.message}})
+function refreshCharts(){renderer.request()}
 watch(()=>props.network,()=>{selectedId.value=rows.value[0]?pairKey(rows.value[0]):undefined;scanPage.value=1;refreshCharts()},{immediate:true})
-watch([selectedPair,()=>props.trajectories,()=>props.hidden,()=>props.grid,()=>props.legend,()=>props.thresholds,()=>appearance.preferences,()=>appearance.engineeringStyles],refreshCharts,{deep:true})
+watch([selectedPair,()=>props.trajectories,()=>props.hidden,()=>props.grid,()=>props.legend,()=>props.thresholds,()=>appearance.preferences,()=>appearance.engineeringStyles],refreshCharts)
 onMounted(refreshCharts)
-onBeforeUnmount(()=>{disposed=true;resizeObserver?.disconnect();if(P){if(sfChart.value)P.purge(sfChart.value);if(projectionChart.value)P.purge(projectionChart.value)}})
+function releaseCharts(){disposed=true;revision++;resizeObserver?.disconnect();if(P){if(sfChart.value?._fullLayout)P.purge(sfChart.value);if(projectionChart.value?._fullLayout)P.purge(projectionChart.value)}}
+onActivated(()=>{disposed=false;refreshCharts()})
+onDeactivated(releaseCharts)
+onBeforeUnmount(()=>{renderer.dispose();releaseCharts()})
 </script>
 <style scoped>
 .collision-results{min-width:0}.chart-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:var(--el-text-color-secondary)}.curve-chart,.projection-chart{height:320px;min-width:0}.el-collapse{margin-top:12px}.el-select{max-width:100%}

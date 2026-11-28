@@ -88,7 +88,7 @@ export function downloadModel(modelVersionId, fieldId) {
 }
 
 export function exportDrillingReport(data) {
-  return request({ url: '/api/algorithm/report/export', method: 'post', data, responseType: 'blob' })
+  return request({ url: '/api/algorithm/report/export', method: 'post', data, responseType: 'blob', timeout: 0 })
 }
 
 export function startPrediction(data) {

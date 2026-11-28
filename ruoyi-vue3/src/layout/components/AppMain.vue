@@ -2,7 +2,7 @@
   <section class="app-main">
     <router-view v-slot="{ Component, route }">
       <transition name="fade-transform" mode="out-in">
-        <keep-alive :include="tagsViewStore.cachedViews">
+        <keep-alive :include="cachedViewNames">
           <component v-if="!route.meta.link" :is="Component" :key="route.path"/>
         </keep-alive>
       </transition>
@@ -19,6 +19,10 @@ import useTagsViewStore from '@/store/modules/tagsView'
 
 const route = useRoute()
 const tagsViewStore = useTagsViewStore()
+const cachedViewNames = computed(() => {
+  const drillingNames = new Set(tagsViewStore.visitedViews.filter(view => view.path?.startsWith('/drilling')).map(view => view.name))
+  return tagsViewStore.cachedViews.filter(name => !drillingNames.has(name))
+})
 
 onMounted(() => {
   addIframe()

@@ -11,7 +11,7 @@ const props=defineProps({trajectories:{type:Array,default:()=>[]},modelValue:{ty
 const emit=defineEmits(['update:modelValue']),tree=ref()
 const nodes=computed(()=>wellboreTree(props.trajectories,{trajectories:true}))
 const ids=computed(()=>props.trajectories.map(t=>String(t.id)))
-watch(()=>[nodes.value,props.modelValue],()=>nextTick(()=>tree.value?.setCheckedKeys(ids.value.filter(id=>!props.modelValue.includes(id)))),{immediate:true,deep:true})
+watch(()=>[nodes.value,props.modelValue],()=>nextTick(()=>tree.value?.setCheckedKeys(ids.value.filter(id=>!props.modelValue.includes(id)))),{immediate:true})
 function change(_,state){const selected=new Set(state.checkedKeys);emit('update:modelValue',ids.value.filter(id=>!selected.has(id)))}
 function all(show){emit('update:modelValue',show?[]:[...ids.value])}
 </script>
