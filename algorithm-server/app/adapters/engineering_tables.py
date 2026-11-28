@@ -7,6 +7,7 @@ def engineering_tables(document, text, metadata):
     from .source_documents import columns, number, extract_tables
     result = {'basic': {}, 'targets': [], 'design_nodes': [], 'design_details': [], 'survey': [], 'target_points': [], 'locators': {}}
     basic = result['basic']
+    summary_design_candidates, summary_actual_candidates = [], []
     for key, candidates in {
         'block': ('block', 'development_block'), 'field': ('field',),
         'well': ('well',), 'wellbore': ('wellbore',),
@@ -137,12 +138,152 @@ def engineering_tables(document, text, metadata):
         # avoids converting design-only target lists into measured hit data.
         return [r for r in result_rows if r.get('md') is not None]
 
+    def _compact_header(value):
+        return re.sub(r'[\s\r\n（）()：:]', '', str(value or '')).lower()
+
+    def _header_index(header, patterns):
+        return next((i for i, value in enumerate(header)
+                     if any(re.search(pattern, _compact_header(value), re.I) for pattern in patterns)), None)
+
+    def _parse_target_point_table(rows, locator):
+        """Parse the appendix table appended after a survey table.
+
+        The source workbook keeps the measured hit row below the ordinary
+        survey rows. It has its own header (靶心距/中靶/靶区名称), so selecting
+        the longest survey table must not discard it.
+        """
+        header_index = next((i for i, row in enumerate(rows)
+                             if _header_index(row, (r'靶心距', r'靶区名称')) is not None
+                             and _header_index(row, (r'测深', r'井深', r'\bmd\b')) is not None), None)
+        if header_index is None:
+            return []
+        header = rows[header_index]
+        mapping = {
+            'md': _header_index(header, (r'测深', r'井深', r'\bmd\b')),
+            'inclination': _header_index(header, (r'井斜', r'斜度', r'\binc\b')),
+            'azimuth': _header_index(header, (r'网格方位', r'方位角', r'方位', r'\bazi\b')),
+            'tvd': _header_index(header, (r'垂深', r'垂直深度', r'\btvd\b')),
+            'north': _header_index(header, (r'北坐标', r'北位移', r'\bn\b')),
+            'east': _header_index(header, (r'东坐标', r'东西', r'\be\b')),
+            'closure_distance': _header_index(header, (r'闭合距', r'水平位移')),
+            'closure_azimuth': _header_index(header, (r'闭合方位', r'平移方位')),
+            'offset': _header_index(header, (r'靶心距', r'中靶距')),
+            'status': _header_index(header, (r'中靶', r'评价', r'状态')),
+            'target_no': _header_index(header, (r'靶区名称', r'靶点名称', r'目标名称')),
+        }
+        rows_out = []
+        for row_index, row in enumerate(rows[header_index + 1:], header_index + 2):
+            def cell(key):
+                index = mapping.get(key)
+                return row[index] if index is not None and index < len(row) else None
+            md = _first_number(cell('md'))
+            if md is None:
+                continue
+            item = {'md': md, 'source_locator': locator, 'source_row': row_index}
+            for key in ('inclination', 'azimuth', 'tvd', 'north', 'east', 'closure_distance',
+                        'closure_azimuth', 'offset'):
+                value = _first_number(cell(key))
+                if value is not None:
+                    item[key] = value
+            target_no = str(cell('target_no') or '').strip()
+            status = str(cell('status') or '').strip()
+            item['target_no'] = target_no or '靶点1'
+            if status:
+                item['status'] = status
+            rows_out.append(item)
+        return rows_out
+
+    def _parse_design_actual_target_table(rows, locator):
+        """Parse the Word target table with adjacent design/actual columns."""
+        if not rows:
+            return [], []
+        label_row_index = next((i for i, row in enumerate(rows[:8])
+                                if any('靶点' in _compact_header(value) for value in row)
+                                and i + 1 < len(rows)
+                                and sum('井深' in _compact_header(value) for value in rows[i + 1]) >= 2), None)
+        if label_row_index is None:
+            return [], []
+        header = rows[label_row_index + 1]
+        value_row = next((row for row in rows[label_row_index + 2:] if any(str(value or '').strip() for value in row)), None)
+        if value_row is None:
+            return [], []
+        md_columns = [i for i, value in enumerate(header) if '井深' in _compact_header(value) or '测深' in _compact_header(value)]
+        if len(md_columns) < 2:
+            return [], []
+        design_start, actual_start = md_columns[0], md_columns[1]
+        def num_at(index):
+            return _first_number(value_row[index]) if index is not None and index < len(value_row) else None
+        def index_after(start, patterns):
+            return next((i for i in range(start, min(len(header), actual_start if start == design_start else len(header)))
+                         if any(re.search(pattern, _compact_header(header[i]), re.I) for pattern in patterns)), None)
+        def index_range(start, end, patterns):
+            return next((i for i in range(start, min(end, len(header)))
+                         if any(re.search(pattern, _compact_header(header[i]), re.I) for pattern in patterns)), None)
+        def make(prefix, start, end):
+            indices = {
+                'md': index_range(start, end, (r'井深', r'测深')),
+                'tvd': index_range(start, end, (r'垂深', r'垂直深度')),
+                'inclination': index_range(start, end, (r'井斜', r'斜度')),
+                'azimuth': index_range(start, end, (r'方位', r'方位角')),
+                'closure_distance': index_range(start, end, (r'水平位移', r'闭合距')),
+                'radius': index_range(start, end, (r'靶半径', r'半径')),
+                'width': index_range(start, end, (r'靶半宽', r'宽度')),
+                'height': index_range(start, end, (r'靶半高', r'高度')),
+            }
+            target_name = str(value_row[0]).strip() or '靶点1'
+            item = {'target_no': target_name, 'name': target_name, 'source_locator': locator}
+            for key, index in indices.items():
+                value = num_at(index)
+                if value is not None:
+                    item[key] = value
+            return item if item.get('md') is not None else None
+        design = make('design', 0, actual_start)
+        actual = make('actual', actual_start, len(header))
+        if design:
+            design['coordinate_type'] = 'RELATIVE'
+        return ([design] if design else []), ([actual] if actual else [])
+
+    def _parse_summary_target_table(rows, locator):
+        """Fallback for the design/actual summary tables in a well history."""
+        if len(rows) < 3:
+            return [], []
+        text = ' '.join(_compact_header(value) for row in rows[:2] for value in row)
+        if not ('中靶半径' in text and ('设计数据' in text or '实钻数据' in text)):
+            return [], []
+        labels = rows[1]
+        values = rows[2]
+        first = {}
+        for index, label in enumerate(labels):
+            if index >= len(values):
+                continue
+            key = _compact_header(label)
+            value = _first_number(values[index])
+            if value is not None:
+                first[key] = value
+        md = next((value for key, value in first.items() if key == '井深m'), None)
+        tvd = next((value for key, value in first.items() if key == '垂深m'), None)
+        radius = next((value for key, value in first.items() if '中靶半径' in key), None)
+        if md is None:
+            return [], []
+        item = {'target_no': '最终靶点', 'name': '最终靶点', 'md': md, 'source_locator': locator}
+        if tvd is not None: item['tvd'] = tvd
+        if radius is not None: item['offset'] = radius
+        is_actual = '实钻数据' in ' '.join(str(value) for value in rows[0])
+        return ([], [item]) if is_actual else ([item], [])
+
     # Completion-card A.6 is a target block embedded in a table that is also
     # visually labelled as single-point survey data.  Parse it independently
     # of the generic semantic type, keeping the source table intact.
     for block in document.get('blocks', []):
         if block.get('type') == 'TABLE':
             result['target_points'].extend(_completion_card_targets(block.get('rows', [])))
+            design_targets, actual_targets = _parse_design_actual_target_table(block.get('rows', []), block.get('locator', ''))
+            result['targets'].extend(design_targets)
+            result['target_points'].extend(actual_targets)
+            summary_design, summary_actual = _parse_summary_target_table(block.get('rows', []), block.get('locator', ''))
+            summary_design_candidates.extend(summary_design)
+            summary_actual_candidates.extend(summary_actual)
+            result['target_points'].extend(_parse_target_point_table(block.get('rows', []), block.get('locator', '')))
 
     for block in document.get('blocks', []):
         if block.get('type') != 'TABLE' or block.get('template'):
@@ -232,6 +373,14 @@ def engineering_tables(document, text, metadata):
     form=metadata.get('subject_basic_form') or {}
     basic.update(form.get('basic',{}))
     result['targets'].extend(form.get('targets',[]))
+    # Summary rows are a fallback for old well-history files that have no
+    # dedicated target table. Prefer an explicit design/actual target table
+    # whenever one exists, because the summary also contains well-bottom
+    # metrics that are not measured target observations.
+    if not result['targets']:
+        result['targets'].extend(summary_design_candidates)
+    if not result['target_points']:
+        result['target_points'].extend(summary_actual_candidates)
     if basic.get('kelly_height') is not None and basic.get('elevation') is not None:
         basic.setdefault('depth_datum_elevation_m',basic['elevation']+basic['kelly_height'])
     for source,target in (('survey','survey'),('design_details','design_details')):
@@ -255,4 +404,15 @@ def engineering_tables(document, text, metadata):
         key = (str(row.get('target_no', '')).strip(), row.get('md'))
         unique.setdefault(key, row)
     result['target_points'] = sorted(unique.values(), key=lambda r: (float(r.get('md', 0)), str(r.get('target_no', ''))))
+    # A well-history Word file can contain both a compact summary and a
+    # detailed target table. Merge the same target instead of showing two
+    # versions of one physical point.
+    target_unique = {}
+    for row in result['targets']:
+        key = (str(row.get('target_no') or row.get('name') or '').strip(), row.get('md'))
+        if key not in target_unique:
+            target_unique[key] = dict(row)
+        else:
+            target_unique[key] = {**target_unique[key], **{k: v for k, v in row.items() if v not in (None, '')}}
+    result['targets'] = sorted(target_unique.values(), key=lambda r: (float(r.get('md', 0)) if r.get('md') is not None else math.inf, str(r.get('target_no') or r.get('name') or '')))
     return result

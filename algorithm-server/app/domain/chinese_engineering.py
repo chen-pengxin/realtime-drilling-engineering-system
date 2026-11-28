@@ -34,6 +34,18 @@ def _valid_well_name(value: str) -> bool:
     return bool(re.search(r"[\u4e00-\u9fffA-Za-z]", value) or re.search(r"[-_/]", value))
 
 
+def _canonical_well_name(value: str) -> str:
+    """Remove document prose that was captured before a labelled well name.
+
+    A cover can print ``青石峁 地区李20-24井`` without a separator.  The
+    structural matcher quite correctly sees the whole run, but ``地区`` is a
+    geographic marker and is never part of the asset identity.
+    """
+    value = re.sub(r"\s+", "", str(value or ""))
+    value = re.sub(r"^地区", "", value)
+    return value
+
+
 def _near_well_names(text: str) -> list[str]:
     """Read names used immediately before a Chinese ``井`` heading."""
     return list(dict.fromkeys(
@@ -70,7 +82,7 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     # A neighbouring-well list or a numeric table is not a document title.
     title = text.lstrip()[:2000]
     labelled_well = _label_value(title, r"井号|井名|井名称|Well")
-    body_names = _near_well_names(title)
+    body_names = [_canonical_well_name(value) for value in _near_well_names(title)]
     body_names.extend(well_names(labelled_well))
     body_names = list(dict.fromkeys(body_names))
     multi_title = re.match(r"[^\n]{0,35}[（(]([^\n）)]+)[）)]\s*井", title)
@@ -80,14 +92,14 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     else:
         # Full well names in a title beat truncated file names. Otherwise keep
         # folder evidence when it is a strict extension of a title/file alias.
-        cover_names = [n for n in _near_well_names(title[:600]) if n not in body_names]
+        cover_names = [_canonical_well_name(n) for n in _near_well_names(title[:600]) if _canonical_well_name(n) not in body_names]
         if labelled_well:
             cover_names.extend(well_names(labelled_well))
         chosen = body_names[0] if body_names else (cover_names[0] if cover_names else filename_well or folder_well)
         if (folder_well and chosen and folder_well.startswith(chosen) and chosen != folder_well
                 and not re.search(re.escape(chosen) + r"\s*井", name)):
             chosen = folder_well
-        targets = [chosen] if chosen else []
+        targets = [_canonical_well_name(chosen)] if chosen else []
     conflicts = []
     for field, value in (("filename", filename_well), ("directory", folder_well)):
         if value and targets and value not in targets:
@@ -112,7 +124,7 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
         field = site
     if field.startswith('地区') and len(field) > 2:
         field = field[2:]
-    targets = [re.sub(r'^地区', '', target) for target in targets]
+    targets = [_canonical_well_name(target) for target in targets]
     block = _label_value(text, r"区块名称|开发区块|区块")
     if not block:
         # ``青石峁 地区 李20-24井`` is a block heading, not a field name.
@@ -174,7 +186,7 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     formation_match = re.search(r"(?:完钻层位|目的层|目标层位)\s*(?:[：:]\s*|\s+)([^\s|；;（）()]{2,30})", text)
     if not formation_match:
         formation_match = re.search(r"((?:本溪组|太原组|山西组|延安组|盒\s*\d+|\d+#\s*煤))", text)
-    formation = formation_match.group(1).strip() if formation_match else ""
+    formation = formation_match.group(1).strip() if formation_match and not re.fullmatch(r"[+-]?\d+(?:\.\d+)?", formation_match.group(1).strip()) else ""
     structural = _label_value(text, r"构造位置|所属构造|构造")
     basin_match = re.search(r"([\u4e00-\u9fffA-Za-z]{2,30}盆地)", text)
     basin = basin_match.group(1) if basin_match else ""
@@ -192,12 +204,20 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
         category_match = re.search(r"井\s*别\s*[:：]?\s*([^\s|；;]+)", text)
         if category_match:
             well_category = category_match.group(1).strip()
+    # The application exposes two well-shape choices. Normalize equivalent
+    # wording before it reaches the review form.
+    well_type = {"垂直井": "直井", "直井": "直井", "定向井": "定向井", "水平井": "定向井"}.get(well_type, well_type)
     project_name = _label_value(text, r"项目名称|工程名称")
     magnetic_declination = _first_label_number(text, r"磁偏角")
     well_bottom_section = re.search(r"井底坐标[：:]?(.{0,160})", text, re.S)
     well_bottom_text = well_bottom_section.group(1) if well_bottom_section else ""
     bottom_north = scalar((r"纵\s*(?:坐标)?\s*[（(]\s*[Xx]\s*[)）]\s*([+-]?\d+(?:\.\d+)?)",), well_bottom_text) if well_bottom_text else None
     bottom_east = scalar((r"横\s*(?:坐标)?\s*[（(]\s*[Yy]\s*[)）]\s*([+-]?\d+(?:\.\d+)?)",), well_bottom_text) if well_bottom_text else None
+    # Some basic forms use labelled rows instead of a 井底坐标 heading.
+    if bottom_north is None:
+        bottom_north = scalar((r"井底\s*(?:纵坐标|北坐标|X)\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",), text)
+    if bottom_east is None:
+        bottom_east = scalar((r"井底\s*(?:横坐标|东坐标|Y)\s*[：:]?\s*([+-]?\d+(?:\.\d+)?)",), text)
     target_match = re.search(r"(?:靶点|目标点)\s*[：:]\s*[^\n]{1,160}", text)
     target_text = target_match.group(0).strip() if target_match else ""
     neighbours = []

@@ -50,3 +50,29 @@ def test_completion_card_merged_target_block_creates_actual_hit_rows_only():
     assert point['target_no']=='靶点A' and point['md']==2938
     assert point['east']==19421285.781 and point['north']==4230756.367
     assert point['closure_distance']==662.53
+
+
+def test_appendix_target_table_keeps_design_and_actual_rows_separate():
+    from app.adapters.engineering_tables import engineering_tables
+    data = engineering_tables({'blocks': [{'type': 'TABLE', 'locator': 'table:142', 'rows': [
+        ['靶点名称', '设计数据', '', '', '', '', '', '', '实际数据', '', '', '', ''],
+        ['靶点名称', '井深(m)', '垂深(m)', '井斜角(。)', '方位角(。)', '水平位移(m)', '设计靶半宽(m)', '设计靶半高(m)', '井深(m)', '垂深(m)', '井斜角(。)', '方位角(。)', '水平位移(m)'],
+        ['1', '3832.58', '3767.00', '14.91', '39.25', '506.89', '75', '30', '3834.71', '3767.00', '10.62', '33.53', '518.69'],
+    ]}]}, '', {})
+    assert data['targets'][0]['md'] == 3832.58
+    assert data['targets'][0]['inclination'] == 14.91
+    assert data['targets'][0]['width'] == 75.0 and data['targets'][0]['height'] == 30.0
+    assert data['target_points'][0]['md'] == 3834.71
+    assert data['target_points'][0]['inclination'] == 10.62
+
+
+def test_survey_appendix_hit_row_is_not_lost_after_long_station_table():
+    from app.adapters.engineering_tables import engineering_tables
+    data = engineering_tables({'blocks': [{'type': 'TABLE', 'locator': 'sheet:单点', 'rows': [
+        ['序号', '测深', '井斜角', '方位角', '垂深', '投影位移', '南北', '东西', '闭合距', '闭合方位', '全角'],
+        ['1', '100', '1', '20', '99', '2', '1', '1', '1.4', '45', '0.2'],
+        ['测深', '井斜', '网格方位', '垂深', '北坐标', '东坐标', '闭合距', '闭合方位', '靶心距', '中靶', '靶区名称'],
+        ['3834.71', '10.62', '33.53', '3767', '409.02', '318.97', '518.69', '37.95', '14.52', '内', '3767'],
+    ]}]}, '', {})
+    assert data['target_points'][0]['md'] == 3834.71
+    assert data['target_points'][0]['status'] == '内'

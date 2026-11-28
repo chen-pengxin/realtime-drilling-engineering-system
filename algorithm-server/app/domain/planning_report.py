@@ -104,7 +104,7 @@ def _figures(payload, folder):
 
 
 def _collision_horizontal_figure(payload, path):
-    """Draw the neighbour horizontal projection used in 3.5.5."""
+    """Draw the neighbour horizontal projection used in section 3."""
     import matplotlib
     matplotlib.use('Agg')
     from matplotlib.figure import Figure
@@ -220,9 +220,9 @@ def export_planning_document(path, title, payload):
                 for edge in ('top','left','bottom','right'):
                     border=OxmlElement('w:'+edge);border.set(qn('w:val'),'single');border.set(qn('w:sz'),'4');border.set(qn('w:color'),'000000');borders.append(border)
                 cell._tc.get_or_add_tcPr().append(borders)
-    heading('3.5.3 定向井轨道设计')
-    heading('3.5.3.1 定向井剖面设计',2)
-    caption('表3-5-2 定向井剖面设计表',True)
+    heading('1. 定向井轨道设计')
+    heading('1.1 井剖面设计表',2)
+    caption('表1-1 井剖面设计表',True)
     nodes=payload.get('planning_profile') or payload.get('design_nodes') or []
     points=payload.get('planning_details') or payload.get('trajectory') or []
     if not nodes and points:
@@ -230,21 +230,21 @@ def export_planning_document(path, title, payload):
         depths.update((float(points[0]['md']),float(points[-1]['md'])))
         nodes=[row for row in points if any(abs(float(row['md'])-md)<1e-4 for md in depths)]
     table(nodes)
-    heading('3.5.3.2 定向井轨道设计明细表',2)
-    caption('表3-5-3 定向井轨道设计明细表',True);table(points[:18],True)
+    heading('1.2 井轨道设计明细表',2)
+    caption('表1-2 井轨道设计明细表',True);table(points[:18],True)
     for start in range(18,len(points),38):
         page_break();table(points[start:start+38],True,start)
     with tempfile.TemporaryDirectory(prefix='drilling-report-') as temp:
         vertical,horizontal,safety=_figures(payload,Path(temp))
-        page_break();heading('3.5.4 定向井轨道剖面图')
-        document.add_picture(str(vertical),width=Mm(165));caption('图3-5-2 定向井轨道垂直投影图')
-        page_break();document.add_picture(str(horizontal),width=Mm(165));caption('图3-5-3 定向井轨道水平投影图')
-        page_break();heading('3.5.5 防碰设计')
+        page_break();heading('2. 定向井轨道剖面图')
+        document.add_picture(str(vertical),width=Mm(165));caption('图2-1 定向井轨道垂直投影图')
+        page_break();document.add_picture(str(horizontal),width=Mm(165));caption('图2-2 定向井轨道水平投影图')
+        page_break();heading('3. 防碰设计')
         collision=payload.get('collision_evaluation') or {}
         rows=_collision_report_rows(collision)
-        caption('表3-5-4 井轨道防碰扫描数据',True);collision_table(rows)
-        page_break();sf_figure=Path(temp)/'collision_sf.png';sf_figure=_figures({**payload,'trajectory':[]},Path(temp))[-1];document.add_picture(str(sf_figure),width=Mm(165));caption('图3-5-5 邻井防碰安全系数示意图')
-        page_break();horizontal_figure=_collision_horizontal_figure(payload,Path(temp)/'collision_horizontal.png');document.add_picture(str(horizontal_figure),width=Mm(165));caption('图3-5-6 邻井防碰水平投影图')
+        caption('表3-1 井轨道防碰扫描数据',True);collision_table(rows)
+        page_break();sf_figure=Path(temp)/'collision_sf.png';sf_figure=_figures({**payload,'trajectory':[]},Path(temp))[-1];document.add_picture(str(sf_figure),width=Mm(165));caption('图3-1 邻井防碰安全系数示意图')
+        page_break();horizontal_figure=_collision_horizontal_figure(payload,Path(temp)/'collision_horizontal.png');document.add_picture(str(horizontal_figure),width=Mm(165));caption('图3-2 邻井防碰水平投影图')
         if rows:
             sf=collision.get('minimum_sf');distance=collision.get('min_distance',collision.get('minimum_distance'))
             document.add_paragraph(f"1、报告仅保留井眼中心距小于等于 5.00 m 或分离系数小于等于 1.50 的点；若某一条件没有命中，则保留该指标的最小点。当前筛选后保留 {len(rows)} 个点。")

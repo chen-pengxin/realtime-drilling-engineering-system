@@ -9,7 +9,7 @@ def test_directional_word_report_has_reference_order_tables_and_three_figures():
     path=export_report('定向井轨道设计',payload,'docx')
     try:
         document=Document(path);text='\n'.join(p.text for p in document.paragraphs)
-        assert text.index('3.5.3 定向井轨道设计')<text.index('3.5.4 定向井轨道剖面图')<text.index('3.5.5 防碰设计')
+        assert text.index('1. 定向井轨道设计')<text.index('2. 定向井轨道剖面图')<text.index('3. 防碰设计')
         assert len(document.tables)==3
         assert len(document.tables[0].rows)==3
         assert len(document.tables[1].rows)==8
