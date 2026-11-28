@@ -24,7 +24,7 @@
      <el-table-column prop="sf" label="分离系数" width="110"><template #default="s">{{fmt(s.row.sf)}}</template></el-table-column>
      <el-table-column prop="risk_level" label="风险等级" width="100"><template #default="s"><el-tag size="small" :style="riskStyle(s.row.risk_level)">{{riskName(s.row.risk_level)}}</el-tag></template></el-table-column>
     </el-table>
-    <pagination v-if="scanTotal" v-model:page="scanPage" v-model:limit="scanLimit" :total="scanTotal" :page-sizes="[20,50,100]" />
+    <pagination v-if="filteredScanTotal" v-model:page="scanPage" v-model:limit="scanLimit" :total="filteredScanTotal" :page-sizes="[20,50,100]" />
    </el-collapse-item>
    <el-collapse-item title="邻井防碰安全系数示意图" name="sf">
     <div class="chart-toolbar"><el-select v-model="selectedId" placeholder="选择邻井 / 井眼" style="min-width:240px"><el-option v-for="p in rows" :key="pairKey(p)" :label="name(p)" :value="pairKey(p)"/></el-select><span v-if="selectedPair">最小 SF {{fmt(selectedPair.sf)}}，中心距 {{fmt(selectedPair.min_distance)}} m</span></div>
@@ -56,11 +56,21 @@ const riskName=v=>riskLabels[v]||({GREEN:'安全'}[v]||v||'—')
 const riskStyle=v=>({color:riskColors[v]||riskColors.BLUE,borderColor:riskColors[v]||riskColors.BLUE})
 const name=p=>{if(p.scope==='REFERENCE')return '正钻井眼';const n=props.neighbors.find(n=>String(n.survey_version_id)===String(p.neighbor_survey_version_id)||String(n.well_id)===String(p.neighbor_well_id)||String(n.wellbore_id)===String(p.neighbor_well_id));return n?`${n.well_code||n.well_name||'邻井'} / ${n.wellbore_name||n.wellbore_code||''}`:`邻井 ${p.neighbor_well_id||''}`}
 const scanTotal=computed(()=>rows.value.reduce((total,pair)=>total+(pair.profile?.length||0),0))
+const reportProfiles=computed(()=>rows.value.map(pair=>{
+ const profile=Array.isArray(pair.profile)?pair.profile:[]
+ const center=profile.filter(row=>Number.isFinite(Number(row.center_distance))&&Number(row.center_distance)<=5)
+ const sf=profile.filter(row=>Number.isFinite(Number(row.sf??row.operating_sf))&&Number(row.sf??row.operating_sf)<=1.5)
+ const selected=[...center,...sf]
+ if(!center.length&&profile.length)selected.push(profile.reduce((a,b)=>Number(b.center_distance)<Number(a.center_distance)?b:a,profile[0]))
+ if(!sf.length&&profile.length)selected.push(profile.reduce((a,b)=>Number(b.sf??b.operating_sf)<Number(a.sf??a.operating_sf)?b:a,profile[0]))
+ const seen=new Set();return {...pair,profile:selected.filter(row=>{const key=`${row.md}|${row.neighbor_md}`;if(seen.has(key))return false;seen.add(key);return true})}
+}))
+const filteredScanTotal=computed(()=>reportProfiles.value.reduce((total,pair)=>total+(pair.profile?.length||0),0))
 // Slice profiles before creating table rows: a full-field scan can contain
 // hundreds of thousands of points, but only one page belongs in the DOM.
 const scanRows=computed(()=>{
  const start=(scanPage.value-1)*scanLimit.value,end=start+scanLimit.value,result=[];let offset=0
- for(const pair of rows.value){const profile=pair.profile||[],next=offset+profile.length;if(next>start&&offset<end)for(const row of profile.slice(Math.max(0,start-offset),Math.min(profile.length,end-offset)))result.push({...row,neighbor_name:name(pair)});offset=next;if(offset>=end)break}
+ for(const pair of reportProfiles.value){const profile=pair.profile||[],next=offset+profile.length;if(next>start&&offset<end)for(const row of profile.slice(Math.max(0,start-offset),Math.min(profile.length,end-offset)))result.push({...row,neighbor_name:name(pair)});offset=next;if(offset>=end)break}
  return result
 })
 function point(p){return Array.isArray(p)?{north:p[0],east:p[1],tvd:p[2]}:p||{}}

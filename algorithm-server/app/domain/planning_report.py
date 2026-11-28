@@ -18,6 +18,50 @@ def _number(value):
     return f'{float(value):.2f}' if _finite(value) else '—'
 
 
+def _collision_pairs(collision):
+    if not isinstance(collision, dict):
+        return []
+    pairs = collision.get('pairs')
+    if isinstance(pairs, list):
+        return pairs
+    results = collision.get('results')
+    return results if isinstance(results, list) else []
+
+
+def _collision_report_rows(collision):
+    """Select only the points required in the engineering report.
+
+    Keep every point that meets either requested threshold. If one threshold
+    has no point, keep the corresponding minimum so the report still gives a
+    useful, traceable result without dumping the full scan.
+    """
+    pairs = _collision_pairs(collision)
+    rows = []
+    for pair_index, pair in enumerate(pairs):
+        if not isinstance(pair, dict):
+            continue
+        neighbor = pair.get('neighbor_name') or pair.get('neighbor_well_id') or f'邻井{pair_index + 1}'
+        for point in pair.get('profile') or []:
+            if not isinstance(point, dict):
+                continue
+            row = dict(point)
+            row['neighbor_name'] = neighbor
+            row['neighbor_well_id'] = pair.get('neighbor_well_id')
+            rows.append(row)
+    center_rows = [row for row in rows if _finite(row.get('center_distance')) and float(row['center_distance']) <= 5.0]
+    sf_rows = [row for row in rows if _finite(row.get('sf', row.get('operating_sf'))) and float(row.get('sf', row.get('operating_sf'))) <= 1.5]
+    selected = center_rows + [row for row in sf_rows if row not in center_rows]
+    if not center_rows and rows:
+        selected.append(min(rows, key=lambda row: float(row.get('center_distance')) if _finite(row.get('center_distance')) else math.inf))
+    if not sf_rows and rows:
+        selected.append(min(rows, key=lambda row: float(row.get('sf', row.get('operating_sf'))) if _finite(row.get('sf', row.get('operating_sf'))) else math.inf))
+    unique = {}
+    for row in selected:
+        key = (row.get('neighbor_well_id'), row.get('neighbor_name'), row.get('md'), row.get('neighbor_md'))
+        unique.setdefault(key, row)
+    return sorted(unique.values(), key=lambda row: (str(row.get('neighbor_name', '')), float(row.get('md')) if _finite(row.get('md')) else math.inf))
+
+
 def _figures(payload, folder):
     import matplotlib
     matplotlib.use('Agg')
@@ -39,7 +83,7 @@ def _figures(payload, folder):
             FigureCanvasAgg(fig);axis=fig.add_subplot(111)
             if kind=='sf':
                 collision=payload.get('collision_evaluation') or {}
-                for index,pair in enumerate(collision.get('results') or []):
+                for index,pair in enumerate(_collision_pairs(collision)):
                     profile=[row for row in pair.get('profile',[]) if _finite(row.get('md')) and _finite(row.get('sf',row.get('operating_sf')))]
                     if profile:axis.plot([row['md'] for row in profile],[row.get('sf',row.get('operating_sf')) for row in profile],color='#0057b8',linestyle=('-','--','-.',':')[index%4],linewidth=1.1,label=str(pair.get('neighbor_name') or f"邻井{pair.get('neighbor_well_id',index+1)}"))
                 if not axis.lines:axis.text(.5,.5,'当前方案没有防碰扫描结果',ha='center',va='center',transform=axis.transAxes)
@@ -57,6 +101,40 @@ def _figures(payload, folder):
             axis.grid(True,color='#d9d9d9',linewidth=.45);fig.tight_layout(pad=1.8)
             path=folder/f'{kind}.png';fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear();paths.append(path)
     return paths
+
+
+def _collision_horizontal_figure(payload, path):
+    """Draw the neighbour horizontal projection used in 3.5.5."""
+    import matplotlib
+    matplotlib.use('Agg')
+    from matplotlib.figure import Figure
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib import font_manager, rc_context
+    families={font.name for font in font_manager.fontManager.ttflist}
+    font=next((name for name in ('Songti SC','SimSun','Arial Unicode MS','Noto Sans CJK SC','DejaVu Sans') if name in families),'DejaVu Sans')
+    collision=payload.get('collision_evaluation') or {}
+    fig=Figure(figsize=(6.7,5.2),dpi=160);FigureCanvasAgg(fig);axis=fig.add_subplot(111)
+    with rc_context({'font.family':font,'axes.unicode_minus':False,'font.size':10}):
+        plotted=False
+        for index,pair in enumerate(_collision_pairs(collision)):
+            candidates=[pair]
+            candidates.extend(pair.get('profile') or [])
+            for candidate in candidates:
+                reference=candidate.get('reference_point') if isinstance(candidate,dict) else None
+                neighbor=candidate.get('neighbor_point') if isinstance(candidate,dict) else None
+                if not (isinstance(reference,(list,tuple)) and isinstance(neighbor,(list,tuple)) and len(reference)>=2 and len(neighbor)>=2):
+                    continue
+                x=[float(reference[1]),float(neighbor[1])];y=[float(reference[0]),float(neighbor[0])]
+                axis.plot(x,y,color='#0057b8',linewidth=1.0,alpha=.65)
+                axis.scatter(x,y,s=14,color=['#0057b8','#da751b'])
+                axis.text(x[-1],y[-1],str(pair.get('neighbor_name') or pair.get('neighbor_well_id') or f'邻井{index+1}'),fontsize=8)
+                plotted=True
+        if not plotted:
+            axis.text(.5,.5,'当前方案没有邻井防碰水平投影结果',ha='center',va='center',transform=axis.transAxes)
+        axis.set_xlabel('西（−）/东（+）（m）');axis.set_ylabel('南（−）/北（+）（m）');axis.set_title('邻井防碰水平投影图')
+        axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
+        fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+    return path
 
 
 def export_planning_document(path, title, payload):
@@ -117,6 +195,31 @@ def export_planning_document(path, title, payload):
                 for edge in ('top','left','bottom','right'):
                     border=OxmlElement('w:'+edge);border.set(qn('w:val'),'single');border.set(qn('w:sz'),'4');border.set(qn('w:color'),'000000');borders.append(border)
                 cell._tc.get_or_add_tcPr().append(borders)
+    def collision_table(rows):
+        headers=['邻井','本井 MD\nm','邻井 MD\nm','井眼中心距\nm','分离系数 SF','风险等级']
+        keys=['neighbor_name','md','neighbor_md','center_distance','sf','risk_level']
+        grid=document.add_table(rows=1,cols=len(headers));grid.alignment=WD_TABLE_ALIGNMENT.CENTER;grid.autofit=False
+        widths=[34,25,25,32,28,25]
+        for column,width in zip(grid.columns,widths):column.width=Mm(width)
+        repeat=OxmlElement('w:tblHeader');grid.rows[0]._tr.get_or_add_trPr().append(repeat)
+        for cell,text in zip(grid.rows[0].cells,headers):cell.text=text
+        data=rows or [{'neighbor_name':'无符合筛选条件的扫描点'}]
+        for row in data:
+            cells=grid.add_row().cells
+            for index,key in enumerate(keys):
+                value=row.get(key,row.get('operating_sf') if key=='sf' else None) if isinstance(row,dict) else None
+                cells[index].text=str(value) if key in ('neighbor_name','risk_level') and value not in (None,'') else _number(value)
+        for row in grid.rows:
+            no_split=OxmlElement('w:cantSplit');row._tr.get_or_add_trPr().append(no_split)
+            for index,cell in enumerate(row.cells):
+                cell.width=Mm(widths[index]);cell.vertical_alignment=WD_CELL_VERTICAL_ALIGNMENT.CENTER
+                for paragraph in cell.paragraphs:
+                    paragraph.alignment=WD_ALIGN_PARAGRAPH.CENTER;paragraph.paragraph_format.space_before=Pt(0);paragraph.paragraph_format.space_after=Pt(0);paragraph.paragraph_format.line_spacing=Pt(10.5)
+                    for run in paragraph.runs:run.font.size=Pt(9)
+                borders=OxmlElement('w:tcBorders')
+                for edge in ('top','left','bottom','right'):
+                    border=OxmlElement('w:'+edge);border.set(qn('w:val'),'single');border.set(qn('w:sz'),'4');border.set(qn('w:color'),'000000');borders.append(border)
+                cell._tc.get_or_add_tcPr().append(borders)
     heading('3.5.3 定向井轨道设计')
     heading('3.5.3.1 定向井剖面设计',2)
     caption('表3-5-2 定向井剖面设计表',True)
@@ -137,12 +240,15 @@ def export_planning_document(path, title, payload):
         document.add_picture(str(vertical),width=Mm(165));caption('图3-5-2 定向井轨道垂直投影图')
         page_break();document.add_picture(str(horizontal),width=Mm(165));caption('图3-5-3 定向井轨道水平投影图')
         page_break();heading('3.5.5 防碰设计')
-        document.add_picture(str(safety),width=Mm(165));caption('图3-5-4 本井与邻井分离系数')
         collision=payload.get('collision_evaluation') or {}
-        if collision.get('results'):
+        rows=_collision_report_rows(collision)
+        caption('表3-5-4 井轨道防碰扫描数据',True);collision_table(rows)
+        page_break();sf_figure=Path(temp)/'collision_sf.png';sf_figure=_figures({**payload,'trajectory':[]},Path(temp))[-1];document.add_picture(str(sf_figure),width=Mm(165));caption('图3-5-5 邻井防碰安全系数示意图')
+        page_break();horizontal_figure=_collision_horizontal_figure(payload,Path(temp)/'collision_horizontal.png');document.add_picture(str(horizontal_figure),width=Mm(165));caption('图3-5-6 邻井防碰水平投影图')
+        if rows:
             sf=collision.get('minimum_sf');distance=collision.get('min_distance',collision.get('minimum_distance'))
-            document.add_paragraph(f"1、防碰扫描共评价 {len(collision['results'])} 口邻井；最小分离系数 {_number(sf)}，最小中心距 {_number(distance)} m。")
-            document.add_paragraph('2、施工过程中根据新增实测测点更新防碰扫描，风险等级以当前工程参数和评价结果为准。')
+            document.add_paragraph(f"1、报告仅保留井眼中心距小于等于 5.00 m 或分离系数小于等于 1.50 的点；若某一条件没有命中，则保留该指标的最小点。当前筛选后保留 {len(rows)} 个点。")
+            document.add_paragraph(f"2、防碰扫描共评价 {len(_collision_pairs(collision))} 口邻井；全局最小分离系数 {_number(sf)}，最小井眼中心距 {_number(distance)} m。")
         else:document.add_paragraph('当前方案未形成防碰扫描结果，本节不提供安全结论。')
         for paragraph in list(document.paragraphs)+list(section.header.paragraphs)+list(section.footer.paragraphs)+[p for t in document.tables for row in t.rows for cell in row.cells for p in cell.paragraphs]:
             for run in paragraph.runs:
