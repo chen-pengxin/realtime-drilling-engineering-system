@@ -137,3 +137,20 @@ def test_cover_group_and_depth_labels_do_not_become_numeric_site_or_design_depth
     assert d["actual_depth_m"] == 4029.0
     assert d["design_depth_m"] == 3987.0
     assert d["engineer"] == "巢发邦"
+
+
+def test_inline_change_design_labels_are_normalized_and_kept():
+    text = """构 造：鄂尔多斯盆地
+井 别：开发评价井 井 型：水平井
+风险级别：二 级 风 险 井
+设计变更原因
+因地层变化提前完钻。
+设计依据
+变更依据
+项目组提供的提前完钻申请。"""
+    d = describe_document("米41-37YH3井钻井工程变更设计.pdf", text)
+    assert d["well"] == "米41-37YH3"
+    assert d["well_type"] == "定向井" and d["well_category"] == "开发评价井"
+    assert d["risk_level"] == "二级风险井"
+    assert d["change_reason"] == "因地层变化提前完钻"
+    assert d["design_basis"] == "项目组提供的提前完钻申请"

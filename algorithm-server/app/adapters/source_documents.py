@@ -245,7 +245,8 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  # magnitudes.
  engineering=result['engineering']
  for key in ('block','field','well','wellbore','site','site_kind','well_group','project_name','project_group','operator_name','engineer',
-             'well_type','well_category','basin','structural_position','geological_structure','oilfield',
+             'well_type','well_category','risk_level','change_reason','design_basis','completion_status','drilling_purpose',
+             'basin','structural_position','geological_structure','oilfield',
              'development_block','location','administrative_location',
              'coordinate_system_text','coordinate_datum_name','wellhead_north',
              'wellhead_east','well_bottom_north','well_bottom_east','ground_elevation_m','kelly_bushing_elevation_m',

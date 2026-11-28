@@ -69,6 +69,10 @@ def describe_document(name: str, text: str = "", source_path: str = "") -> dict:
         value = found.group(1).strip()
         return re.split(r"\s+(?:" + stops + r")\s*:", value, maxsplit=1, flags=re.I)[0].strip()
 
+    def inline_label(label):
+        found = re.search(r"(?im)(?:" + label + r")\s*(?:[：:]|\s{1,})\s*([^\n|；;]+)", text)
+        return found.group(1).strip() if found else ""
+
     source_project = heading("Project", "TVD Reference|Local Co-ordinate Reference")
     site = heading("Site", "MD Reference|TVD Reference|North Reference")
     well = native.get("WELL NAME") or heading("Well", "North Reference|TVD Reference|MD Reference")
@@ -78,6 +82,8 @@ def describe_document(name: str, text: str = "", source_path: str = "") -> dict:
         if found:
             if key=='well' and not well:well=found[1].strip()
             if key=='bore' and not bore:bore=found[1].strip()
+    well = well or inline_label(r"井号|井名|Well")
+    bore = bore or inline_label(r"井眼名称|Wellbore")
     outcome = native.get("SURVEY NAME") or heading("Design", "Database")
     # This Statoil export calls the COMPASS Project FIELD. Keep the alias and
     # the raw heading instead of interpreting it as geographic field/block.

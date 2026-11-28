@@ -77,7 +77,7 @@ public class EngineeringTableService {
       if(!"WELL".equals(scope)){
         for(String column:List.of("description","province"))if(incoming.get(column)!=null)db.update("UPDATE "+table+" SET "+column+"=? WHERE "+primary+"=?",incoming.get(column),target);
       }else{
-        var extra=new LinkedHashMap<String,Object>();for(String key:List.of("engineer","project_name","design_depth_m","actual_depth_m","formation","description"))if(incoming.get(key)!=null)extra.put(key,incoming.get(key));
+        var extra=new LinkedHashMap<String,Object>();for(String key:List.of("engineer","project_name","design_depth_m","actual_depth_m","formation","risk_level","change_reason","design_basis","completion_status","drilling_purpose","description"))if(incoming.get(key)!=null)extra.put(key,incoming.get(key));
         if(!extra.isEmpty())db.update("UPDATE drilling_well SET metadata_json=JSON_MERGE_PATCH(COALESCE(metadata_json,JSON_OBJECT()),CAST(? AS JSON)) WHERE well_id=?",JSON.toJSONString(extra),target);
         String kind=Objects.toString(incoming.get("well_type"),"");kind=Map.of("直井","VERTICAL","定向井","DIRECTIONAL").getOrDefault(kind,kind.toUpperCase(Locale.ROOT));if(Set.of("VERTICAL","DIRECTIONAL").contains(kind))db.update("UPDATE drilling_well SET well_type=? WHERE well_id=?",kind,target);
       }

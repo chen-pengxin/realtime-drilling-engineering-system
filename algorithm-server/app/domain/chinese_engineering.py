@@ -42,7 +42,7 @@ def _canonical_well_name(value: str) -> str:
     geographic marker and is never part of the asset identity.
     """
     value = re.sub(r"\s+", "", str(value or ""))
-    value = re.sub(r"^地区", "", value)
+    value = re.sub(r"^(?:关于|地区)", "", value)
     return value
 
 
@@ -65,13 +65,35 @@ def _label_value(text: str, labels: str) -> str:
         expanded.append(''.join(re.escape(ch)+(r'[ \t]*' if i < len(chars)-1 and '\u4e00' <= ch <= '\u9fff' else '') for i,ch in enumerate(chars)))
     label_pattern='|'.join(expanded)
     match = re.search(r"(?im)^\s*(?:\d+[、.)]?[ \t]*)?(?:" + label_pattern + r")(?:[：:][ \t]*|[ \t]+)([^\n|；;]+)", text)
-    return re.sub(r"\s+", " ", match.group(1)).strip(" ，,。；;\t") if match else ""
+    if not match:
+        # Chinese forms frequently put several labelled fields on one line,
+        # for example ``井别：开发评价井 井型：水平井``.
+        match = re.search(r"(?:" + label_pattern + r")(?:[：:][ \t]*|[ \t]+)([^\n|；;]+)", text)
+    return re.sub(r"\s+", " ", match.group(1)).strip(" ：:,。；;\t") if match else ""
 
 
 def _first_label_number(text: str, labels: str) -> float | None:
     value = _label_value(text, labels)
     match = re.search(r"[+-]?\d+(?:\.\d+)?", value)
     return float(match.group()) if match else None
+
+
+def _section_value(text: str, labels: str) -> str:
+    """Read a paragraph printed below a standalone Chinese heading."""
+    names = tuple(labels.split('|'))
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        compact = re.sub(r"\s+", "", line).strip('：:')
+        if compact not in names:
+            continue
+        for candidate in lines[index + 1:index + 4]:
+            value = re.sub(r"\s+", " ", candidate).strip(' ，,。；;\t')
+            if not value:
+                continue
+            if value in names or value in ('变更依据', '设计依据', '变更原因') or re.fullmatch(r"\d+(?:\.\d+)*\.?", value):
+                continue
+            return value
+    return ""
 
 
 def describe_chinese(name: str, text: str, source_path: str) -> dict:
@@ -197,7 +219,7 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     well_category = _label_value(text, r"井别")
     paired_type = re.search(r"井\s*别\s*([^\s|；;]+)\s+井\s*型\s*([^\s|；;]+)", text)
     if paired_type:
-        well_category, well_type = paired_type.group(1).strip(), paired_type.group(2).strip()
+        well_category, well_type = paired_type.group(1).strip(" ：:"), paired_type.group(2).strip(" ：:")
     well_type = re.split(r"\s*井\s*别\s*[:：]?|\s*(?:构造|井口坐标)", well_type, maxsplit=1)[0].strip()
     well_category = re.split(r"\s*井\s*型\s*[:：]?|\s*(?:构造|井口坐标)", well_category, maxsplit=1)[0].strip()
     if not well_category:
@@ -206,7 +228,22 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
             well_category = category_match.group(1).strip()
     # The application exposes two well-shape choices. Normalize equivalent
     # wording before it reaches the review form.
+    well_type = re.sub(r"\s+", "", well_type).strip("：:")
+    well_category = re.sub(r"\s+", "", well_category).strip("：:")
     well_type = {"垂直井": "直井", "直井": "直井", "定向井": "定向井", "水平井": "定向井"}.get(well_type, well_type)
+    risk_level = re.sub(r"\s+", "", _label_value(text, r"风险级别|风险等级"))
+    change_reason = _label_value(text, r"设计变更原因|变更原因")
+    if re.fullmatch(r"\d+(?:\.\d+)*\.?", change_reason or ""):
+        change_reason = ""
+    change_reason = change_reason or _section_value(text, '设计变更原因|变更原因')
+    design_basis = _label_value(text, r"设计依据|变更依据")
+    if re.fullmatch(r"\d+(?:\.\d+)*\.?", design_basis or ""):
+        design_basis = ""
+    design_basis = design_basis or _section_value(text, '设计依据|变更依据')
+    drilling_purpose = _label_value(text, r"钻探目的|作业目的")
+    if re.fullmatch(r"\d+(?:\.\d+)*\.?", drilling_purpose or ""):
+        drilling_purpose = _section_value(text, '钻探目的|作业目的')
+    completion_status = _label_value(text, r"完井状态|完钻状态")
     project_name = _label_value(text, r"项目名称|工程名称")
     magnetic_declination = _first_label_number(text, r"磁偏角")
     well_bottom_section = re.search(r"井底坐标[：:]?(.{0,160})", text, re.S)
@@ -274,6 +311,11 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
             "engineer": engineer,
             "well_type": well_type,
             "well_category": well_category,
+            "risk_level": risk_level,
+            "change_reason": change_reason,
+            "design_basis": design_basis,
+            "completion_status": completion_status,
+            "drilling_purpose": drilling_purpose,
             "well_group": site,
             "oilfield": gasfield.group(1) if gasfield else "",
             "development_block": development_block.group(1) if development_block else "",

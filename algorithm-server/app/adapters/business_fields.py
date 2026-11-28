@@ -40,6 +40,11 @@ ENTITY_FIELDS={
  'description':('说明','description'), 'province':('省份','省区','province'),
  'well_type':('井型','welltype'), 'engineer':('工程师','责任工程师','drillingengineer'),
  'project_name':('项目名称','工程名称','projectname'),
+ 'risk_level':('风险级别','风险等级','risklevel'),
+ 'change_reason':('设计变更原因','变更原因','changereason'),
+ 'design_basis':('设计依据','变更依据','designbasis'),
+ 'completion_status':('完井状态','完钻状态','completionstatus'),
+ 'drilling_purpose':('钻探目的','作业目的','drillingpurpose'),
  'design_depth_m':('设计井深','设计完钻井深'),'actual_depth_m':('完钻井深','实际井深'),
  'formation':('目的层','目标层位','formation'),
 }
