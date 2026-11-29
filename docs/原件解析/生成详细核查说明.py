@@ -5,6 +5,7 @@ from pathlib import Path
 from collections import Counter
 from urllib.parse import quote
 from 核查工具 import ROOT,DOCS,EVIDENCE,dump
+from 基础层级版本核查 import enrich
 
 LABEL_SOURCE=ROOT/'ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/SourceParsedDataController.java'
 APPENDIX=ROOT/'ruoyi-vue3/src/utils/appendixTables.js'
@@ -239,7 +240,7 @@ def basic_source(raw,key,value,metadata):
     supplied=[e for e in metadata.get('survey_metadata_evidence',[]) if e.get('field')==evidence_key]
     if supplied:return '；'.join('读取器保留的参数证据：'+str(e.get('text')) for e in supplied)
     patterns={'well':r'井号|井名|WellName|^Well$', 'well_type':r'井型|WellType','well_category':r'井别',
-      'operator_name':r'施工单位|钻井单位|承钻单位','engineer':r'工程师|编写|编制',
+      'operator_name':r'施工单位|钻井单位|钻井作业单位|承钻单位','engineer':r'工程师|编写|编制',
       'project_name':r'项目名称|项目组','project_group':r'项目组','risk_level':r'风险级别',
       'design_basis':r'设计依据|变更依据','change_reason':r'变更原因','location':r'地理位置|行政位置',
       'structural_position':r'构造位置|^构造','elevation':r'地面海拔|地面高程',
@@ -262,12 +263,19 @@ def basic_source(raw,key,value,metadata):
 
 def build():
     records=json.loads((EVIDENCE/'输入清单.json').read_text());summary=[]
-    parser_hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [ROOT/'algorithm-server/app/adapters/source_documents.py',ROOT/'algorithm-server/app/adapters/document_structure.py',ROOT/'algorithm-server/app/adapters/engineering_tables.py',LABEL_SOURCE,APPENDIX]}
+    java=ROOT/'ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling'
+    parser_hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [ROOT/'algorithm-server/app/adapters/source_documents.py',ROOT/'algorithm-server/app/adapters/document_structure.py',ROOT/'algorithm-server/app/adapters/engineering_tables.py',LABEL_SOURCE,APPENDIX,
+        java/'EngineeringFileIdentity.java',java/'EngineeringLibraryService.java',java/'SourceRegistryController.java',java/'EngineeringTableService.java',
+        ROOT/'ruoyi-vue3/src/views/drilling/basic/CatalogPage.vue',ROOT/'ruoyi-vue3/src/views/drilling/basic/survey/SourceUploadDialog.vue']}
     dump(EVIDENCE/'核查所依据代码指纹.json',parser_hashes)
     for item in records:
         n=item['number'];folder=EVIDENCE/f'{n:02d}'
         r=json.loads((folder/'当前解析器完整输出.json').read_text());raw=json.loads((folder/'未清洗原文结构.json').read_text());run=json.loads((folder/'本次运行.json').read_text())
         clean=json.loads((folder/'轨迹清洗结果.json').read_text());meta=r['metadata'];tables=meta['engineering_tables'];eng=r['engineering']
+        hierarchy_md,basic_md,identity_audit=enrich(n,r,raw,run,records,EVIDENCE,ROOT,mdtable,link,
+            list(dict.fromkeys(re.findall(r"c\('([^']+)'",ui.split('export const basicColumns=',1)[1].split('export const targetColumns=',1)[0]))),
+            {**LABELS,**dict(re.findall(r"c\('([^']+)','([^']+)'",ui.split('export const basicColumns=',1)[1].split('export const targetColumns=',1)[0]))})
+        dump(folder/'基本信息层级版本核查.json',identity_audit)
         gaps=gaps_for(n,r,raw);inventory=coverage(raw,r);dump(folder/'逐项缺口.json',gaps);dump(folder/'原文处理清单.json',inventory)
         source=Path(item['source']);title=source.name
         out=[f'# {title} 解析及系统匹配核查','',f'<!-- source-path: {source} -->','本次检查对象为 `realtime-drilling-engineering-system`。这里记录当前解析器真正返回的值及现有前后端接收关系；没有修改解析器、没有上传、没有确认发布、没有连接数据库。下文“已匹配”表示已有字段接收路径，不表示这份原件本次已经在系统页面或数据库中出现。','',
@@ -302,6 +310,7 @@ def build():
         if n in (12,14):out+=['本文件与12/14号均对应F-11 B实钻资料，均有299个测点。设计rev0与实钻必须分别维护当前指针；相同井眼不意味着相同轨迹类别或相同文件版次。','']
         if n in (20,21):out+=['20/21号原件SHA-256完全相同。文件名的“20”不能单独作为修订20的证据。按现有内容去重规则应复用同一内容，不因别名重复创建版本。本次没有执行该入库事务。','']
         if n in (16,19):out+=['变更设计PDF与DOCX是同一变更主题的不同表示。原文主要改变井身结构，没有MD/INC/AZI轨迹表；不能凭“变更设计”标题制造一条新轨迹。修订原因可登记，轨迹发布仍需真实轨迹。','']
+        out+=hierarchy_md
         out+=['版本与入库顺序：选定文件 → 当前解析器输出 → 逐文件确认层级/用途/修订信息和解析正确 → 确定井眼及所选提取表 → 校验清洗和参考系 → 建立或复用数据版本 → 更新对应设计/实钻当前指针。表结构存在、能够保存JSON、能够读取原文，都不等于上述确认事务已完成。','',
               '## 3 已解析的基础字段及对应位置','',f"当前 `engineering_tables.basic` 共{len(tables.get('basic',{}))}个字段。定位列是同值原文候选；没有直接来源证据的项明确注明，不能用同值碰巧出现代替来源关联。",'']
         out+=mdtable(['字段','中文含义','实际解析值','同值原文定位','前端去向'],[[k,LABELS.get(k,k),v,basic_source(raw,k,v,meta),
@@ -311,6 +320,7 @@ def build():
               '井眼基础数据和区块/井场/井的实体基础资料不是同一份对象。后者实际读取 `metadata.entity_basic.values`。不能只看到井眼basic字段就说实体基础资料已更新。','']
         entity_rows=[[scope,key,LABELS.get(key,key),value] for scope,values in entity.get('values',{}).items() for key,value in values.items()]
         out+=mdtable(['层级','字段','中文含义','实际输出'],entity_rows) if entity_rows else ['本文件 `entity_basic.values` 为空：没有输出可直接交给实体基础资料更新方法的数据。工程身份确认仍可关联层级，但不能据此声称施工单位等实体字段已更新。','']
+        out+=basic_md
         out+=['## 4 已解析的业务表和全部记录','']
         out+=mdtable(['数据组','记录数','对应前端位置','确认后接收位置（本次未执行）'],[[label,len(tables.get(k,[])),PAGES[k],TABLES[k]] for k,label in GROUPS.items()])
         for key,title in GROUPS.items():
@@ -363,27 +373,39 @@ def build():
             ['原件',link(source.name,source)],['未清洗结构（全部块/单元格）',link('未清洗原文结构.json',folder/'未清洗原文结构.json')],
             ['当前解析器原始返回（未经本报告补值）',link('当前解析器完整输出.json',folder/'当前解析器完整输出.json')],
             ['现有清洗函数输出及全部问题',link('轨迹清洗结果.json',folder/'轨迹清洗结果.json')],['逐项缺口',link('逐项缺口.json',folder/'逐项缺口.json')],
-            ['运行时间及前后原件指纹',link('本次运行.json',folder/'本次运行.json')]])
+            ['运行时间及前后原件指纹',link('本次运行.json',folder/'本次运行.json')],
+            ['基本信息/四级归属/文件版本专项核查',link('基本信息层级版本核查.json',folder/'基本信息层级版本核查.json')]])
         out += ['## 10 自检范围和实现依据','',
                 '已完成：用实际原件重跑当前读取器、单独读取未清洗结构、逐列核对前端白名单、列出完整业务输出和清洗记录、列明漏项/语义冲突、确认原件SHA-256未改变。未执行：上传、确认关联、发布、数据库写入、修改解析规则。上述未执行项不能从本报告推断为已通过。','',
                 '当前接收关系依据：'+link('解析入口',ROOT/'algorithm-server/app/adapters/source_documents.py')+'；'+link('业务表匹配',ROOT/'algorithm-server/app/adapters/engineering_tables.py')+'；'+link('解析内容接口',LABEL_SOURCE)+'；'+link('前端真实列定义',APPENDIX)+'；'+link('正式业务接收方法',ROOT/'ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/EngineeringTableService.java')+'。','']
         report=DOCS/item['report'];report.write_text('\n'.join(out),encoding='utf-8')
         summary.append({'number':n,'report':item['report'],'source':source.name,'sha256':run['sha256'],'gaps':len(gaps),'gap_categories':dict(Counter(g['类别'] for g in gaps)),
                         'parse_seconds':run['parse_seconds'],'counts':{k:len(tables.get(k,[])) for k in GROUPS},'trajectory_counts':[len(t['rows']) for t in r.get('trajectories',[])],
-                        'document_blocks':len(raw['blocks'])})
+                        'document_blocks':len(raw['blocks']),
+                        'entity_basic_count':sum(len(values) for values in meta.get('entity_basic',{}).get('values',{}).values()),
+                        'hierarchy':{key:eng.get(key) for key in ('block','block_code','field','site','well','wellbore')},
+                        'source_revision':eng.get('business_revision'),'same_sha_files':identity_audit['file_version']['same_sha_files'],
+                        'management_gap_count':len(identity_audit['gaps'])})
         print(n,item['report'],'缺口',len(gaps),flush=True)
     dump(EVIDENCE/'逐文件汇总.json',summary)
     for index,title,selected in [('README.md','21份原件逐文件核查索引',summary),('米41-37YH3解析说明索引.md','米41-37YH3六份原件逐文件核查索引',[s for s in summary if s['number']>=16])]:
         lines=['# '+title,'','项目：`realtime-drilling-engineering-system`。每份MD独立包含实际输出、字段/页面对应、漏解析、已解析未匹配、清洗记录和原文证据。不要只看PARSED或条数判断完成。','',
                '本次只改文档与核查工具，没有修改应用解析器，没有向系统上传、确认或入库。','']
         lines+=mdtable(['编号','逐份说明','靶区','设计节点','设计详细点','实测主表','实钻入靶（含问题记录）','缺口项数'],[[s['number'],link(s['report'],DOCS/s['report']),s['counts']['targets'],s['counts']['design_nodes'],s['counts']['design_details'],s['counts']['survey'],s['counts']['target_points'],s['gaps']] for s in selected])
+        lines+=['## 基本信息、层级归属和文件版本管理','',
+            '针对“（1）还有基本信息、层级归属和文件版本管理呢？”，已在每一份原MD内补写：2.3逐级归属及原文依据，2.4四级导入锁定范围，2.5文件管理八列，2.6文件/数据/业务版本与当前指针，2.7未完成项，3.2四级全部现有页面基本字段，3.3基本资料更新及恢复边界。所有原有数据全表和缺口说明保留。','',
+            '下表只显示解析结果，空值与未执行的系统版次不补造；点击各份报告查看原文证据与逐字段对应。没有查询数据库，不能据此填写实际版次/当前标记。','']
+        lines+=mdtable(['编号','实体基础候选字段数','区块名 / 编码','井场field / site','井','井眼','源业务修订号','相同SHA文件编号','管理专项限制数'],[
+            [s['number'],s['entity_basic_count'],str(s['hierarchy'].get('block') or '空')+' / '+str(s['hierarchy'].get('block_code') or '空'),
+             str(s['hierarchy'].get('field') or '空')+' / '+str(s['hierarchy'].get('site') or '空'),s['hierarchy'].get('well'),s['hierarchy'].get('wellbore'),s['source_revision'],s['same_sha_files'],s['management_gap_count']] for s in selected])
+        lines+=['目前21份中19份entity_basic.values为空，只有20/21输出WELL的4个候选字段，而且存在井型/设计深度语义问题；不能声称四级基本信息均已自动更新。自动发布没有透传源方案修订号，回退DATA-v…；PROTOTYPE的源草案状态也没有自动阻止默认启用发布。这些是当前实现缺口，已在每份报告说明，未在本次擅自改动应用。','']
         lines+=['## 已明确发现的问题','',
             '- 第15份多井PDF确有测斜/坐标及误差表，但当前轨迹提取为0。报告中提供第150页原文截图及页号，不再写“没有可读表格”。',
             '- 第18份井史的第4条“靶点D”来自提前完钻说明，不应当作第4个有效命中；横向/纵向偏差和方向也有遗漏。',
             '- 第20/21份设计的补心高程键、磁偏角角分、设计井深与实际井深、井型规范化、钻井目的和目的层位存在具体缺口。',
             '- 文本轨迹还存在井口坐标与相对偏移原点命名不一致；第14份投影分带被误读成BLIND DRILLING。',
             '', '这些问题已在相应文件MD第7节逐项说明原因与修复方向，本次没有替用户修改系统或写入修正值。','',
-            '## 复现与证据','',link('核查工具.py',DOCS/'核查工具.py')+' 执行extract；'+link('生成详细核查说明.py',DOCS/'生成详细核查说明.py')+' 根据保存的原始输出重建本批MD。运行时设置PYTHONDONTWRITEBYTECODE=1，使用项目algorithm-server/.venv/bin/python。',
+            '## 复现与证据','',link('核查工具.py',DOCS/'核查工具.py')+' 执行extract；'+link('生成详细核查说明.py',DOCS/'生成详细核查说明.py')+' 根据保存的原始输出重建本批MD；'+link('自检说明文档.py',DOCS/'自检说明文档.py')+' 核对完整数据保留、当前页面字段、归属值、源修订号、SHA、链接及修改范围。运行时设置PYTHONDONTWRITEBYTECODE=1，使用项目algorithm-server/.venv/bin/python。',
             '',link('逐文件汇总JSON',EVIDENCE/'逐文件汇总.json')+'；'+link('完整输入清单',EVIDENCE/'输入清单.json')+'；'+link('核查依据代码指纹',EVIDENCE/'核查所依据代码指纹.json')+'；'+link('说明文档自检结果',EVIDENCE/'说明文档自检结果.json')+'。','']
         (DOCS/index).write_text('\n'.join(lines),encoding='utf-8')
 

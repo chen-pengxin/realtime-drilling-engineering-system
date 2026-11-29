@@ -3,5 +3,11 @@
   "algorithm-server/app/adapters/document_structure.py": "4849277b955416d0e511645d3575b7ee131256dd0b9fd115829eb5a7966ee709",
   "algorithm-server/app/adapters/engineering_tables.py": "8a5392706076fad725dbe12de611a06dca90442f86a79d3b0c48d4acf22a830b",
   "ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/SourceParsedDataController.java": "2af6444ac7e32f01c5c26a08297b408d190e6fa3dc612d70ec86ae3598e82e3b",
-  "ruoyi-vue3/src/utils/appendixTables.js": "b2ae53964af21ddccd026dc3afcc64e80b1f0327bd52b6616898076e801586cd"
+  "ruoyi-vue3/src/utils/appendixTables.js": "b2ae53964af21ddccd026dc3afcc64e80b1f0327bd52b6616898076e801586cd",
+  "ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/EngineeringFileIdentity.java": "80a9e96f6d979311df41fe63796608ee32a43e9692b056edad6898f0391e4d8d",
+  "ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/EngineeringLibraryService.java": "183cb92cf6989497c7b09775382a3f010dab3704077db36e96a870eb83af54e4",
+  "ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/SourceRegistryController.java": "9bb4b72b8a5481401bb314652ed779e910ceb05c938287b538ed0ae505aafc8a",
+  "ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/EngineeringTableService.java": "7d8c2e1d27b374952c9197c1a356c5238187bcad8a5957b3bc1b46fb616246fa",
+  "ruoyi-vue3/src/views/drilling/basic/CatalogPage.vue": "dd415229558f1b48422df9534a755cb2664651d2121aea960fe7d277b9380682",
+  "ruoyi-vue3/src/views/drilling/basic/survey/SourceUploadDialog.vue": "83b9ac1ee285cd848cdae99290892af1553ab88e121273d7563fb2c9dab4d47c"
 }

@@ -120,6 +120,99 @@
 
 该文件是设计草案。`MAX`、`MOST`、`Injector`、`Producer`是不同设计场景，不是不同井眼；不能因为都属于F-2就覆盖成一个方案。原文没有正式修订号时，也不能把空修订号当相同方案。
 
+### 2.3 本文件区块、井场、井、井眼逐级归属
+
+本轮补充复用已保存的真实解析结果，另核对当前前后端代码。第1节的运行时间及耗时来自对应本次运行.json；本轮没有重复解析或新增上传/入库耗时。
+
+“应关联对象”是依据原文及既有目录提出的核对结论，不是对解析器补写结果。原文未明确的项保留待确认；目录和其他原件的证据不冒充本文件原文。
+
+| 层级 | 本文件原文依据/候选 | 当前解析值 | 应关联对象与确认边界 | 当前结论 |
+|---|---|---|---|---|
+| 区块 | 本文件参数FIELD=SLEIPNER属于源命名空间；15/9来自外部目录/同井PDF，不能写成此原件明确的区块字段。 | {"block":null,"block_code":""} | 15/9区块（按已有目录确认）；SLEIPNER是源工程项目，不自动当成本系统区块名。 | 本文件没有输出block/block_code。目录15_9-…和同井PDF只能作为跨文件核对依据，尚未自动回填本文件。 |
+| 井场 | 未找到明确的本层名称标签；当前原文范围见第8节。 | {"field":null,"site":"","well_group":null} | Volve F（PDF有Site原文；无后缀文本须用锁定井场或人工确认）。 | site/field为空，外部文件名Volve F不等于原文SITE字段。 |
+| 井 | text:metadata 第3行 第1列标签：WELL NAME / F-2 | {"well":"F-2"} | F-2 | 此值是本次识别出的井。目录井名只作校核，不用目录中的方案名替换井名。 |
+| 井眼 | text:metadata 第4行 第1列标签：WELLBORE NAME / F-2 | {"wellbore":"F-2"} | F-2 | 同井眼的PLAN/PROTOTYPE/ACTUAL、Max/Most、rev号都是数据/方案属性，不能增建井眼。 |
+
+### 2.4 在四级导入时，本文件分别锁定什么
+
+这里说明现有表单和后端校验的处理规则，未执行四级上传测试。下级候选使用2.3的实际值；原文缺失或冲突不因入口已选定而变成“已正确解析”。
+
+| 导入入口 | 固定不可修改 | 可核对修改的下级 | 本文件仍需处理 |
+|---|---|---|---|
+| 区块 | 当前区块 | 井场、井、井眼 | 以2.3的候选分级核对；本文件有多个数据集时逐组确认。 |
+| 井场 | 当前井场及区块 | 井、井眼 | 不允许把原文候选改掉已选井场；原文归属冲突需换正确入口或核实识别。 |
+| 井 | 当前井、井场、区块 | 井眼 | 不把方案名/rev号建立为井眼；井眼为空的实际文件不能直接声称已有轨迹归属。 |
+| 井眼 | 当前井眼、井、井场、区块 | 无可修改的工程身份 | 原文明确的井眼与入口不一致会阻止确认；缺失身份仍需检查来源是否确属该井眼。 |
+
+文件选择后仅进行上传暂存和解析。表单两个确认框均勾选并提交后，confirmReview才解析或创建下级关系；名称/编码不是四个可任意改动的文本。后端以锁定的ID重新校验祖先归属。任何异常会使该确认事务回滚。本次没有执行该事务。
+
+### 2.5 本文件在文件管理八列中是什么
+
+| 文件管理列 | 本文件依据/候选 | 系统如何管理及当前限制 |
+|---|---|---|
+| 文件名称 | F-2_工程设计_{N} | 这是名称模板，{N}须查询归属节点同用途已占用最大版次后生成，不是本次实际文件名；原始文件名仍保留用于溯源。 |
+| 工程层级 | 区块={"block": null, "block_code": ""}；井场={"field": null, "site": "", "well_group": null}；井={"well": "F-2"}；井眼={"wellbore": "F-2"} | 最终以已确认resolved_node_id为准，未确定井眼的文件不能写成井眼专属。 |
+| 文件用途 | 解析器原值=TRAJECTORY_DATA；建议=工程设计（按本文件业务建议，确认前可修改） | 允许的五类为工程设计、测斜数据、钻井报表、固井数据、完井数据。TRAJECTORY_REPORT是解析器旧内部值，确认时必须转为允许用途。设计类前端会转ENGINEERING_REPORT；本批01/11是设计、12是实测，不能都因Survey字样归测斜。 |
+| 文件版次 | 本次没有数据库版次值；源业务修订=Rev #0.0 | 同节点、同用途共享正整数版次序列，查MAX+1；不是每种格式各自从1开始，也不是原文rev号。存在相同SHA则复用已有版次。 |
+| 文件修订原因 | 本文件未自动形成修订原因输入值 | 原文变更原因与properties_json.revision_reason是不同字段。默认首次导入写首次导入，后续默认空；有原文原因也仍须填写确认，不声称已自动带入。文件行眼睛图标查看。 |
+| 文件状态 | 解析器usage_state=DRAFT；不等于用户文件状态 | 用户文件状态仅草稿DRAFT、启用ACTIVE、禁用FORBIDDEN。默认建议启用；业务修订内部HISTORICAL及轨迹当前/历史不能直接当文件状态。启用不表示当前计算一定引用它。 |
+| 文件格式 | text | 真实格式据魔数/读取器识别，representation_format保存来源格式。无后缀文本不是新井眼或无格式垃圾。 |
+| 操作 | 修改文件名称、导出文件、文件预览、状态修改、删除；工具栏导入/导出，修订原因查看 | 预览/原件下载的代码路径指向保留原件，解析内容查看是另一入口；本次未运行浏览器预览。改名不改变原件SHA或轨迹数值。禁用/删除须检查工程引用。 |
+
+### 2.6 本文件的文件版次、源修订和轨迹版本分别是什么
+
+| 版本事项 | 本文件实际值/结论 | 管理含义 |
+|---|---|---|
+| 源方案名 | F-2 Rev #0.0 LS150806 | 原名保留在engineering；不是工程节点名。 |
+| 源方案系列 | F-2 | 相同井眼的不同场景仍可有不同方案系列。 |
+| 源业务修订号 | Rev #0.0 | 原文rev/变更；不能直接当系统正整数文件版次。 |
+| 源报告版本字段 | 空值 | 报告Version与方案修订及系统版次分开。 |
+| 源阶段 | PROTOTYPE | PLAN/PROTOTYPE/ACTUAL为源语义；当前自动注册把设计统一写PLAN。 |
+| 源测斜/导出日期 | {"survey_date":"2006-08-22","extraction_date":"2018-04-03"} | 数据/导出日期不是本系统上传日期，不能据导入顺序假定设计新旧。 |
+| 文件字节指纹 | afe44262b6a7193ceaf0fcf44897234ac504fac5153b179239c33c6f65dcf47c | 同节点、同用途、相同SHA才复用文件身份；本批相同SHA编号=[] |
+| 本批文件关系 | 本文件属于F-2井眼的一项设计方案；Injector/Producer及Max/Most和修订号共同构成源方案身份。应保留并列方案，不能用文件上传顺序代表工程优先顺序。 | 文件去重与轨迹几何指纹去重分别进行。 |
+| 轨迹可发布条件 | 具备至少2个有效测点后仍须通过MD历史/坐标基准/清洗检查，且文件为启用、两个确认项已勾选；原文PROTOTYPE为草案，不应仅因解析成功将其默认为正式当前设计。 | 本次仅离线解析，未调用确认或发布。 |
+| 系统实际文件版次/数据版本/当前指针 | 未查询、未生成、未修改 | 不能给出虚构的v1/v2、source_id、node_id或当前标记。 |
+
+| 对象 | 存储/唯一性依据 | 与本文件的关系 |
+|---|---|---|
+| 原件及解析结果 | data_file.sha256；drilling_source_document；提取表drilling_source_extraction | 保留原始字节、全部来源结构、所选提取表及原始定位；不因系统名称变化重写原件。 |
+| 工程文件身份/版次 | drilling_engineering_file_identity：同node_id文件名唯一；同node_id+document_role+edition_no唯一；同node_id+document_role+SHA唯一 | 同井眼不同方案共享用途版次序列；PDF/DOCX/文本字节不同可各有版次。跨井眼可有相同内容，但应各自按所属井眼命名。 |
+| 几何与数据快照 | drilling_survey_version及station；drilling_trajectory_version | 指纹包含清洗后MD/INC/AZI、参考系和测量参数；设计还含design_nodes。同节点表与详细表归同一设计业务版本；不会因两个标签页分别发布。 |
+| 业务方案修订 | drilling_engineering_revision及revision_data | 自动注册按数据快照登记，空修订号回退DATA-v…；不能直接宣称已按源方案系列完整归档。 |
+| 当前计算指针 | drilling_trajectory_head：wellbore_id+trajectory_kind；工程发布head另存业务修订关联 | 设计与实钻分开。自动发布activate=true会选择新/复用版本；仅同SHA早退复用分支不主动恢复旧指针。当前值本次未读取。 |
+
+确认事务的实际次序：验证两个确认项及用途 → 验证导入固定层级 → 解析/创建确认的下级 → 写实体基础候选 → 导入有归属的靶区与测量 → 清洗并生成/复用轨迹快照、登记业务修订和当前指针 → 关联原件并保存人工文件元数据。confirmReview是事务入口，失败应回滚本次确认写入；此前已暂存的原件和解析记录不等于被物理删除。
+
+历史恢复通过轨迹表“切换版本”并确认，选择已保存的数据快照；不是改文件名称或文件版次。旧快照保留。切换后的工程引用/防碰计算由版本切换方法触发，本次没有执行恢复或验证计算结果。
+
+#### 2.6.1 与本批同井原件逐份比较
+
+这是原件/解析值比较表，未模拟数据库编号。修订号为空的不同场景不自动合并；相同修订号而不同点数/参考系也不直接认定为同一个数据快照。SHA短码仅用于扫读，完整指纹在各份报告。
+
+| 编号/原件说明 | 当前识别方案名 | 源阶段/修订号 | 源测斜日期 | 设计节点/详细点/实测点 | SHA前12位 |
+|---|---|---|---|---|---|
+| [1 01_F-2_标准测斜报告_rev2_PLAN.md](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/01_F-2_标准测斜报告_rev2_PLAN.md>) | F-2 rev#2 STGAL 151015 | PLAN / rev#2 | 空值 | 0 / 11 / 0 | 61316d0819d0 |
+| [2 02_F-2_注入井最大方案_PROTOTYPE.md](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/02_F-2_注入井最大方案_PROTOTYPE.md>) | F-2 Injector Max,MZ DRAFT FOR COST,211108 | PROTOTYPE / 空 | 2008-11-21 | 0 / 126 / 0 | e6010a769a67 |
+| [3 03_F-2_注入井最可能方案_PROTOTYPE.md](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/03_F-2_注入井最可能方案_PROTOTYPE.md>) | F-2 Injector Most DRAFT FOR COST ,MZ,211108 | PROTOTYPE / 空 | 2008-11-21 | 0 / 121 / 0 | 2c17e54c5d97 |
+| [4 04_F-2_生产井最大方案_PROTOTYPE.md](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/04_F-2_生产井最大方案_PROTOTYPE.md>) | F-2 Producer Max DRAFT FOR COST,MZ,211108 | PROTOTYPE / 空 | 2008-11-21 | 0 / 126 / 0 | c5c9feff0d96 |
+| [5 05_F-2_生产井最可能方案_PROTOTYPE.md](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/05_F-2_生产井最可能方案_PROTOTYPE.md>) | F-2 Producer Most DRAFT FOR COST,MZ,211108 | PROTOTYPE / 空 | 2008-11-21 | 0 / 106 / 0 | 395e61af79d2 |
+| [6 06_F-2_Rev00方案_PROTOTYPE.md](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/06_F-2_Rev00方案_PROTOTYPE.md>) | F-2 Rev #0.0 LS150806 | PROTOTYPE / Rev #0.0 | 2006-08-22 | 0 / 17 / 0 | afe44262b6a7 |
+| [7 07_F-2_rev1方案_PROTOTYPE.md](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/07_F-2_rev1方案_PROTOTYPE.md>) | F-2 rev#1 STGAL 141015 | PROTOTYPE / rev#1 | 2015-10-14 | 0 / 134 / 0 | 3fbfc8897735 |
+| [8 08_F-2_rev2方案_PLAN.md](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/08_F-2_rev2方案_PLAN.md>) | F-2 rev#2 STGAL 151015 | PLAN / rev#2 | 2015-10-14 | 0 / 136 / 0 | 02f3ae1b9d6f |
+| [9 09_F-2_注入方案170907_PROTOTYPE.md](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/09_F-2_注入方案170907_PROTOTYPE.md>) | F2 Injector 170907 | PROTOTYPE / 空 | 2007-09-17 | 0 / 121 / 0 | b19094e2cbba |
+| [10 10_F-2_井级汇总报告.md](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/10_F-2_井级汇总报告.md>) |  | 空 / 空 | 空值 | 0 / 0 / 0 | 54dc7b15bcca |
+
+### 2.7 本文件这三方面仍未完成的内容
+
+| 方面 | 已核实缺口或限制 | 应处理方式（本次未实施） |
+|---|---|---|
+| 基本信息 | entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。 | 补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。 |
+| 版本传递 | SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。 | 源business_revision=Rev #0.0、方案名=F-2 Rev #0.0 LS150806虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。 |
+| 文件状态与当前版本 | 解析器usage_state=DRAFT、phase=PROTOTYPE，但fileProposal默认ACTIVE，autoCreateTrajectoryVersion写activate=true，registerImportedTrajectory把DESIGN阶段写PLAN。 | 草案需要用户明确启用/发布选择；默认启用可能让后上传的成本草案替换正式rev#2。这是当前静态逻辑风险，本次未执行。 |
+
+以上状态、唯一性和事务说明的实现依据：[文件身份约束](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/EngineeringFileIdentity.java>)；[文件版次和自动修订登记](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/EngineeringLibraryService.java>)；[确认/层级/发布链](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/SourceRegistryController.java>)；[导入弹窗实际提交字段](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/views/drilling/basic/survey/SourceUploadDialog.vue>)。
+
 版本与入库顺序：选定文件 → 当前解析器输出 → 逐文件确认层级/用途/修订信息和解析正确 → 确定井眼及所选提取表 → 校验清洗和参考系 → 建立或复用数据版本 → 更新对应设计/实钻当前指针。表结构存在、能够保存JSON、能够读取原文，都不等于上述确认事务已完成。
 
 ## 3 已解析的基础字段及对应位置
@@ -141,6 +234,110 @@
 井眼基础数据和区块/井场/井的实体基础资料不是同一份对象。后者实际读取 `metadata.entity_basic.values`。不能只看到井眼basic字段就说实体基础资料已更新。
 
 本文件 `entity_basic.values` 为空：没有输出可直接交给实体基础资料更新方法的数据。工程身份确认仍可关联层级，但不能据此声称施工单位等实体字段已更新。
+
+### 3.2 四级基本信息逐字段对应当前页面
+
+下表按CatalogPage实际展示函数和井眼basicColumns列定义逐字段核对。“井实体基本信息”与“井眼基础数据”分开列出。区块/井场的授权用户和施工状态来自系统管理，不由文档随意覆盖；单井的坐标、海拔不得提升为区块/井场属性。空值仅表示本次解析输出为空，不能自动推断原件没有相关文字；已证实的原文漏项见第7节。
+
+#### 区块基本信息
+
+前端位置：工程项目管理 → 所选区块 → 基本信息标签页。
+
+| 页面字段 | 字段键 | 本文件实际解析候选 | 实体/业务接收路径 | 当前匹配结论 |
+|---|---|---|---|---|
+| 名称 | name | {"block": null, "block_code": ""} | 经确认表单解析到resolved_block_id；名称/编码归属详见2.3，不属于entity_basic更新。 | 工程身份候选；本次未建立实体 |
+| 编码 | code | {"block": null, "block_code": ""} | 经确认表单解析到resolved_block_id；名称/编码归属详见2.3，不属于entity_basic更新。 | 工程身份候选；本次未建立实体 |
+| 省份 | province | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.BLOCK.province → drilling_block.province | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 授权用户 | authorized_user | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 施工单位 | operator_name | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.BLOCK.operator_name → drilling_block.operator_name | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 位置 | location | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.BLOCK.location → drilling_block.location | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 所属构造 | structural_position | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.BLOCK.structural_position → drilling_block.structural_position | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 施工状态 | construction_status | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 是否启用 | enabled | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 说明 | description | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.BLOCK.description → drilling_block.description | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 资料状态 | status | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+
+#### 井场基本信息
+
+前端位置：工程项目管理 → 所选井场 → 基本信息标签页。
+
+| 页面字段 | 字段键 | 本文件实际解析候选 | 实体/业务接收路径 | 当前匹配结论 |
+|---|---|---|---|---|
+| 名称 | name | {"field": null, "site": "", "well_group": null} | 经确认表单解析到resolved_field_id；名称/编码归属详见2.3，不属于entity_basic更新。 | 工程身份候选；本次未建立实体 |
+| 编码 | code | {"field": null, "site": "", "well_group": null} | 经确认表单解析到resolved_field_id；名称/编码归属详见2.3，不属于entity_basic更新。 | 工程身份候选；本次未建立实体 |
+| 省份 | province | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.FIELD.province → drilling_field.province | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 授权用户 | authorized_user | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 施工单位 | operator_name | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.FIELD.operator_name → drilling_field.operator_name | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 位置 | location | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.FIELD.location → drilling_field.location | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 所属构造 | structural_position | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.FIELD.structural_position → drilling_field.structural_position | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 施工状态 | construction_status | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 是否启用 | enabled | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 说明 | description | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.FIELD.description → drilling_field.description | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 资料状态 | status | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+
+#### 井基本信息
+
+前端位置：工程项目管理 → 所选井 → 基本信息标签页。
+
+| 页面字段 | 字段键 | 本文件实际解析候选 | 实体/业务接收路径 | 当前匹配结论 |
+|---|---|---|---|---|
+| 井名 | name | {"well": "F-2"} | 经确认表单解析到resolved_well_id；名称/编码归属详见2.3，不属于entity_basic更新。 | 工程身份候选；本次未建立实体 |
+| 井号 | code | {"well": "F-2"} | 经确认表单解析到resolved_well_id；名称/编码归属详见2.3，不属于entity_basic更新。 | 工程身份候选；本次未建立实体 |
+| 井型 | well_type | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.WELL.well_type → drilling_well.well_type | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 井位置 | location | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.WELL.location → drilling_well.location | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 省份 | province | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | 井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。 | 当前自动实体更新未覆盖此显示字段 |
+| 井位坐标系 | coordinate_system | 井眼basic.coordinate_system=EPSG:23031（不等于井实体入库载荷） | 井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。 | 当前自动实体更新未覆盖此显示字段 |
+| 井口纵坐标（m） | wellhead_n | 井眼basic.north=6478564.735（不等于井实体入库载荷） | 井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。 | 当前自动实体更新未覆盖此显示字段 |
+| 井口横坐标（m） | wellhead_e | 井眼basic.east=435047.604（不等于井实体入库载荷） | 井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。 | 当前自动实体更新未覆盖此显示字段 |
+| 井口垂深（m） | wellhead_tvd | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | 井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。 | 当前自动实体更新未覆盖此显示字段 |
+| 磁偏角（°） | magnetic_declination | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | 井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。 | 当前自动实体更新未覆盖此显示字段 |
+| 子午线收敛角（°） | meridian_convergence | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | 井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。 | 当前自动实体更新未覆盖此显示字段 |
+| 作业单位 | operator_name | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.WELL.operator_name → drilling_well.operator_name | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 所属构造 | structural_position | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.WELL.structural_position → drilling_well.structural_position | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 施工状态 | well_status | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 资料状态 | status | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+
+#### 井眼基本信息
+
+前端位置：工程项目管理 → 所选井眼上方公共资料及“基础数据”标签页。
+
+| 页面字段 | 字段键 | 本文件实际解析候选 | 实体/业务接收路径 | 当前匹配结论 |
+|---|---|---|---|---|
+| 井眼名称 | name | {"wellbore": "F-2"} | 经确认表单解析到resolved_wellbore_id；名称/编码归属详见2.3，不属于entity_basic更新。 | 工程身份候选；本次未建立实体 |
+| 井眼编码 | code | {"wellbore": "F-2"} | 经确认表单解析到resolved_wellbore_id；名称/编码归属详见2.3，不属于entity_basic更新。 | 工程身份候选；本次未建立实体 |
+| 施工状态 | engineering_status | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 资料状态 | status | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 项目名称 | project_name | 空值 | engineering_tables.basic.project_name；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 施工单位 | operator_name | 空值 | engineering_tables.basic.operator_name；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 工程师 | engineer | 空值 | engineering_tables.basic.engineer；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 井型 | well_type | 空值 | engineering_tables.basic.well_type；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 井别 | well_category | 空值 | engineering_tables.basic.well_category；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 地理位置 | location | 空值 | engineering_tables.basic.location；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 构造位置 | structural_position | 空值 | engineering_tables.basic.structural_position；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 设计井深 | design_depth_m | 空值 | engineering_tables.basic.design_depth_m；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 设计垂深 | design_tvd_m | 空值 | engineering_tables.basic.design_tvd_m；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 完井井深 | actual_depth_m | 空值 | engineering_tables.basic.actual_depth_m；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 大地坐标系 | coordinate_system | EPSG:23031 | engineering_tables.basic.coordinate_system；正式关联后工程表接口从来源JSON/版本reference读取。 | 有同名基础表列；未实测前端/落库 |
+| 指北方向 | north_reference | GRID_NORTH | engineering_tables.basic.north_reference；正式关联后工程表接口从来源JSON/版本reference读取。 | 有同名基础表列；未实测前端/落库 |
+| 深度基准 | depth_datum | Maersk Inspirer(54.00m) | engineering_tables.basic.depth_datum；正式关联后工程表接口从来源JSON/版本reference读取。 | 有同名基础表列；未实测前端/落库 |
+| 地面海拔 | elevation | 空值 | engineering_tables.basic.elevation；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 补心海拔 | kelly_bushing_elevation_m | 空值 | engineering_tables.basic.kelly_bushing_elevation_m；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 井口纵坐标 X | north | 6478564.735 | engineering_tables.basic.north；正式关联后工程表接口从来源JSON/版本reference读取。 | 有同名基础表列；未实测前端/落库 |
+| 井口横坐标 Y | east | 435047.604 | engineering_tables.basic.east；正式关联后工程表接口从来源JSON/版本reference读取。 | 有同名基础表列；未实测前端/落库 |
+| 井底纵坐标 X | well_bottom_north | 空值 | engineering_tables.basic.well_bottom_north；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 井底横坐标 Y | well_bottom_east | 空值 | engineering_tables.basic.well_bottom_east；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 子午线收敛角 | meridian_convergence | 空值 | engineering_tables.basic.meridian_convergence；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 磁偏角 | magnetic_declination | 空值 | engineering_tables.basic.magnetic_declination；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 补心距 | kelly_height | 空值 | engineering_tables.basic.kelly_height；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 口袋长度 | pocket_length | 空值 | engineering_tables.basic.pocket_length；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+
+### 3.3 基本信息的更新与版本恢复边界
+
+entity_basic更新的是区块/井场/井的当前主资料字段，importEntityBasic没有为每个基本资料字段创建与轨迹快照一一对应的历史版本。轨迹切换也未显示会回滚这些主资料；因此不能把“轨迹可切换”说成“全部基础资料可按原文恢复”。井眼basic查询还会按source_id顺序合并可见来源，以所选/当前轨迹参考修订部分坐标基准，再合并井眼reference_json.engineering_basic的人工值；来源JSON中的值与实体表当前值可能不同。本文件哪些字段会有这种差别已在3.2列出。
+
+地面海拔elevation、补心海拔kelly_bushing_elevation_m、补心距kelly_height与深度基准高程depth_datum_elevation_m分别核对，不能互相代填。工程师、项目名称、井别即使保留在井metadata或井眼basic，也不代表当前井实体页面有同名展示项；3.2按现有页面列出，3节开头保留本文件实际完整basic值。
+
+本节页面清单依据：[四级页面与编辑表单](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/views/drilling/basic/CatalogPage.vue>)；[井眼基础列](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/utils/appendixTables.js>)；[实体基本资料接收和查询合并](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/EngineeringTableService.java>)。
 
 ## 4 已解析的业务表和全部记录
 
@@ -476,6 +673,7 @@
 | 现有清洗函数输出及全部问题 | [轨迹清洗结果.json](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/逐文件核查证据/06/轨迹清洗结果.json>) |
 | 逐项缺口 | [逐项缺口.json](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/逐文件核查证据/06/逐项缺口.json>) |
 | 运行时间及前后原件指纹 | [本次运行.json](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/逐文件核查证据/06/本次运行.json>) |
+| 基本信息/四级归属/文件版本专项核查 | [基本信息层级版本核查.json](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/逐文件核查证据/06/基本信息层级版本核查.json>) |
 
 ## 10 自检范围和实现依据
 
