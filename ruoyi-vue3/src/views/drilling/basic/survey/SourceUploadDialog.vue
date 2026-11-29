@@ -43,7 +43,7 @@
           <el-form-item label="区块" required><el-input v-model="entry.block" :disabled="editForm.reviewLocks.block" @change="refreshEditedDefaults" /></el-form-item>
           <el-form-item label="井场" required><el-input v-model="entry.field" :disabled="editForm.reviewLocks.field" @change="refreshEditedDefaults" /></el-form-item>
           <el-form-item label="井" required><el-input v-model="entry.well" :disabled="editForm.reviewLocks.well" @change="refreshEditedDefaults" /></el-form-item>
-          <el-form-item label="井眼"><el-input v-model="entry.wellbore" :disabled="editForm.reviewLocks.wellbore" @change="refreshEditedDefaults" /></el-form-item>
+          <el-form-item label="井眼"><el-select v-model="entry.wellbore" filterable allow-create clearable :disabled="editForm.reviewLocks.wellbore" placeholder="选择井眼或填写原文名称" @change="refreshEditedDefaults"><el-option v-for="name in boreOptions(entry)" :key="name" :value="name" :label="name" /></el-select></el-form-item>
           <el-form-item label="关联邻井" class="wide-field"><el-select v-model="entry.neighbor_candidates" multiple filterable @change="entry.neighbors_edited=true"><el-option v-for="option in editForm.reviewData?.neighbor_options || []" :key="option.wellbore_id" :value="option.wellbore_code" :label="option.wellbore_name || option.wellbore_code" /></el-select></el-form-item>
           <template v-if="multipleDatasets(editForm)">
             <el-form-item label="文件用途" required><el-select v-model="entry.document_role" @change="refreshEditedDefaults"><el-option v-for="(label,key) in documentRoles" :key="key" :label="label" :value="key" /></el-select></el-form-item>
@@ -69,7 +69,7 @@ import ParsedBusinessDataDialog from './ParsedBusinessDataDialog.vue'
 import { uploadSurveySource, sourceReview, confirmSourceReview } from '@/api/drillingRegistry'
 import { libraryDocument, proposeLibraryFile } from '@/api/engineeringLibrary'
 import { fileDisplayName } from '@/utils/fileNames'
-import {sourceConfirmation, initialSourceState} from '@/utils/sourceImport'
+import {sourceConfirmation, initialSourceState, sourceDatasets} from '@/utils/sourceImport'
 import { catalogFileTargetAllowed, catalogUploadError, catalogBoreConflict } from '@/utils/engineeringCatalog'
 
 const props = defineProps({ nodes: { type: Array, default: () => [] }, documentRoles: Object, fieldId: Number })
@@ -218,7 +218,12 @@ function reviewLocksFor(scope) {
   const value=String(scope||'').toUpperCase()
   return {block:['BLOCK','FIELD','WELL','WELLBORE'].includes(value),field:['FIELD','WELL','WELLBORE'].includes(value),well:['WELL','WELLBORE'].includes(value),wellbore:value==='WELLBORE'}
 }
-function datasetOptions(row){const trajectories=row.reviewData?.extractions||[],catalogue=row.reviewData?.metadata?.business_measurements?.catalogue||[];const extra=catalogue.filter(m=>!trajectories.some(t=>t.reference?.source_log_locator===m.locator)).map(m=>({extraction_id:'measurement:'+m.locator,label:m.name||m.locator,row_count:m.point_count,kind:'',measurement_locator:m.locator,reference:{well_name:m.well,wellbore_name:m.wellbore}}));return [...trajectories,...extra]}
+function datasetOptions(row){return sourceDatasets(row.reviewData)}
+function boreOptions(entry){
+  const wells=props.nodes.filter(node=>node.node_type==='WELL'&&[node.well_name,node.well_code,node.node_name].includes(entry.well)&&(!entry.field||[node.field_name,nodeFor(node.parent_id)?.node_name].includes(entry.field)))
+  const ids=new Set(wells.map(node=>Number(node.well_id)))
+  return [...new Set(props.nodes.filter(node=>node.node_type==='WELLBORE'&&ids.has(Number(node.well_id))).map(node=>node.wellbore_name||node.node_name).filter(Boolean))]
+}
 function multipleDatasets(row){const items=datasetOptions(row);return items.length>1&&(row.source?.source_format==='edm'||items.some(t=>t.measurement_locator)||new Set(items.map(t=>`${t.reference?.well_name||''}/${t.reference?.wellbore_name||''}`)).size>1)}
 function selectExtractions(row){row.reviewItems=(row.extractionIds||[]).map(id=>{const table=datasetOptions(row).find(t=>t.extraction_id===id),reference=table.reference||{},form={...row.review};if(!row.reviewLocks.well&&reference.well_name)form.well=reference.well_name;if(!row.reviewLocks.wellbore&&reference.wellbore_name)form.wellbore=reference.wellbore_name;return {...form,label:table.label,selected_extraction_id:typeof id==='number'?id:undefined,measurement_locator:table.measurement_locator||reference.source_log_locator,trajectory_kind:table.kind,document_role:table.measurement_locator?'PRODUCTION_DATA':table.kind==='DESIGN'?'ENGINEERING_REPORT':'TRAJECTORY_DATA',reference}})}
 async function loadReview(row) {

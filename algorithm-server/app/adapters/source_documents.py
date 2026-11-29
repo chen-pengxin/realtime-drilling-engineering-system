@@ -147,7 +147,7 @@ def inspect_document(path,*,original_name=None,default_kind=None,selection=None)
  result=_inspect_document(path,original_name=original_name,default_kind=default_kind,selection=selection)
  result.setdefault('timings',{})['parse_total_ms']=(time.perf_counter()-started)*1000
  result['metadata']['parse_timings']=result['timings']
- result['metadata']['business_parser_version']='source-business-2026.11.29.1'
+ result['metadata']['business_parser_version']='source-business-2026.11.29.2'
  return result
 
 def _inspect_document(path,*,original_name=None,default_kind=None,selection=None):
@@ -230,7 +230,10 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  stage=time.perf_counter()
  result['text_excerpt']=alltext[:250000]
  from app.domain.engineering_documents import describe_document
- result['engineering']=describe_document(Path(name).name,result['text_excerpt'],str(name).replace('\\','/') if '/' in str(name) or '\\' in str(name) else str(p))
+ # An HTTP upload lives in a random server temporary directory. Only the
+ # caller's original relative path is identity evidence, never that directory.
+ identity_path=str(name).replace('\\','/') if original_name is not None else str(p)
+ result['engineering']=describe_document(Path(name).name,result['text_excerpt'],identity_path)
  from .engineering_forms import subject_basic_form
  source_form=subject_basic_form(result.get('document',{}),result['engineering'].get('well',''))
  result['engineering'].update(source_form['engineering'])
@@ -296,7 +299,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  timings['business_clean_and_identity_ms']=(time.perf_counter()-stage)*1000
  for table in tables:
   table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations')},**table.reference}
-  table.reference['business_parser_version']='source-business-2026.11.29.1'
+  table.reference['business_parser_version']='source-business-2026.11.29.2'
   if engineering.get('coordinate_system_text'):
    table.reference.setdefault('coordinate_system_text',engineering['coordinate_system_text'])
   if engineering.get('coordinate_datum_name'):

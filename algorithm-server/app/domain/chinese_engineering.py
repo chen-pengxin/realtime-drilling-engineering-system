@@ -50,7 +50,7 @@ def _near_well_names(text: str) -> list[str]:
     """Read names used immediately before a Chinese ``井`` heading."""
     return list(dict.fromkeys(
         re.sub(r"\s+", "", match.group(1))
-        for match in re.finditer(r"(" + WELL + r")\s*井", text)
+        for match in re.finditer(r"(" + WELL + r")\s*井(?![组场])", text)
         if _valid_well_name(re.sub(r"\s+", "", match.group(1)))
     ))
 

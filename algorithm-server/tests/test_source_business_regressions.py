@@ -14,6 +14,24 @@ from app.shared.source_values import angle_degrees
 EVIDENCE=Path(__file__).resolve().parents[2]/'docs/原件解析/逐文件核查证据'
 
 
+def test_http_upload_does_not_use_server_temp_directories_or_well_groups_as_wells(tmp_path):
+    from docx import Document
+    directory=tmp_path/'j597vbcv'
+    directory.mkdir()
+    path=directory/'tmp-source.docx'
+    doc=Document()
+    doc.add_paragraph('米脂地区 米脂井')
+    doc.add_paragraph('（米41-37井组，共4口，该井为第3口）')
+    doc.add_paragraph('钻井井史')
+    doc.save(path)
+    result=inspect_document(path,original_name='米41-37YH3井钻井井史.docx')
+    assert result['engineering']['well']=='米41-37YH3'
+    assert result['engineering']['field']=='米41-37'
+    assert result['engineering']['directory_well']==''
+    assert result['engineering']['identity_evidence']=='原始文件名'
+    assert result['metadata']['engineering_tables']['basic']['well']=='米41-37YH3'
+
+
 @pytest.mark.parametrize('text,expected',[("（西偏）-3°41＇",-3-41/60),("(西偏)3°41",-3-41/60),("-0°30′",-.5),("3°41′30″",3+41/60+30/3600)])
 def test_source_dms_keeps_minutes_and_does_not_negate_west_twice(text,expected):
     assert angle_degrees(text)==pytest.approx(expected)

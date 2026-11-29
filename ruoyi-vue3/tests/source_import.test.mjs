@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {initialSourceState,sourceConfirmation} from '../src/utils/sourceImport.js'
+import {initialSourceState,sourceConfirmation,sourceDatasets} from '../src/utils/sourceImport.js'
 
 test('a new prototype remains a draft while unchanged file state is retained',()=>{
  const row={reviewData:{metadata:{engineering:{phase:'PROTOTYPE'}}}}
@@ -13,4 +13,13 @@ test('confirmation preserves source revision, file edition and neighbor edits se
  assert.equal(payload.business_revision,'rev#2');assert.equal(payload.file_edition_no,7)
  assert.equal(payload.document_scope,'WELLBORE');assert.equal(payload.activate_trajectory,true)
  assert.deepEqual(payload.neighbor_candidates,['F-1 B']);assert.equal(payload.neighbors_edited,true)
+})
+test('a survey that also supplies measurements is reviewed once while other logs remain separate',()=>{
+  const survey={extraction_id:10,locator:'legacy:table:15',kind:'ACTUAL',reference:{}}
+  const result=sourceDatasets({extractions:[survey],metadata:{business_measurements:{catalogue:[
+    {locator:'legacy:table:15',point_count:249},{locator:'legacy:table:30',point_count:5,name:'仪器测量'}
+  ]}}})
+  assert.equal(result.length,2)
+  assert.equal(result[0],survey)
+  assert.equal(result[1].measurement_locator,'legacy:table:30')
 })
