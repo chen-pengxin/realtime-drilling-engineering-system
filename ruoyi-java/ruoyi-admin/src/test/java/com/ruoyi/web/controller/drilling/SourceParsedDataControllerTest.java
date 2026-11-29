@@ -43,6 +43,41 @@ class SourceParsedDataControllerTest {
     });
   }
 
+  @Test void fullTrajectoryPayloadsKeepOrderAndPaginationWithoutDatabaseJsonSorting() throws Exception {
+    var stations = new ArrayList<Map<String,Object>>();
+    for(int i=3000;i>=0;i--)stations.add(Map.of("md",i,"inclination",35.0,"azimuth",80.0,"remark","模拟实钻测点"));
+    String large = JSON.toJSONString(Map.of("kind","ACTUAL","rows",stations));
+    withScope(() -> {
+      var jdbc = new JdbcTemplate() {
+        @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {
+          if(sql.contains("SELECT metadata_json"))return List.of(Map.of("metadata_json","{}"));
+          if(sql.contains("drilling_source_extraction")) {
+            assertFalse(sql.toUpperCase(Locale.ROOT).contains("ORDER BY"),"大JSON不得进入数据库排序");
+            return List.of(Map.of("extraction_id",20L,"payload_json",large),Map.of("extraction_id",3L,"payload_json",JSON.toJSONString(Map.of("kind","DESIGN","rows",List.of(Map.of("md",0))))));
+          }
+          if(sql.contains("SELECT s.section_order")) {
+            assertFalse(sql.toUpperCase(Locale.ROOT).contains("ORDER BY"));
+            return List.of();
+          }
+          throw new AssertionError("Unexpected query: "+sql);
+        }
+        @Override public int update(String sql,Object... args){throw new AssertionError("查看不能写入数据");}
+      };
+      var result = new SourceParsedDataController(new SourceRegistrySupport(jdbc)).view(1L,2L,"trajectory:20",2,2);
+      assertEquals(3001,result.get("total"));
+      assertEquals(List.of("trajectory:3","trajectory:20"),((List<?>)result.get("datasets")).stream().map(SourceRegistryController::obj).map(row->row.get("key")).toList());
+      assertEquals(List.of(2,3),rows(result).stream().map(row->((Number)row.get("md")).intValue()).toList());
+    });
+  }
+
+  @Test void storageErrorsDoNotExposeSqlOrConnectionDetails() {
+    var error = new org.springframework.jdbc.UncategorizedSQLException("read","SELECT payload_json FROM private_table",new java.sql.SQLException("Out of sort memory","HY001",1038));
+    var response = controller().storageError(error);
+    assertEquals(503,response.getStatusCode().value());
+    assertEquals("解析资料读取失败，请稍后重试",response.getBody().get("msg"));
+    assertFalse(response.getBody().toString().contains("SELECT"));
+  }
+
   private static List<Map<String,Object>> rows(Map<String,Object> result) {
     return ((List<?>) result.get("rows")).stream().map(SourceRegistryController::obj).toList();
   }
@@ -60,7 +95,7 @@ class SourceParsedDataControllerTest {
       @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {
         if(sql.contains("SELECT metadata_json")) return List.of(Map.of("metadata_json",metadata));
         if(sql.contains("SELECT extraction_id")) return List.of(Map.of("extraction_id",3L,"payload_json",JSON.toJSONString(Map.of("locator","nodes:header:1","kind","DESIGN","rows",nodes))));
-        if(sql.contains("SELECT s.semantic_type")) return List.of();
+        if(sql.contains("SELECT s.section_order")) return List.of();
         throw new AssertionError("Unexpected database query: " + sql);
       }
       @Override public int update(String sql,Object... args) { throw new AssertionError("A preview must not write data"); }

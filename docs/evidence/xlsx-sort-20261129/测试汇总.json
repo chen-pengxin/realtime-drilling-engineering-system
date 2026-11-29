@@ -1,0 +1,215 @@
+{
+  "result": "PASS",
+  "tests": {
+    "tests": 97,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "suites": [
+    {
+      "name": "com.ruoyi.web.controller.drilling.SourceImportPolicyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.AutomationTriggersTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.centers.ConnectorCredentialVaultTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.TrajectoryReferenceFramesTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.EngineeringLibraryEditingTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.EngineeringLibraryFilesTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.SourceParsedDataControllerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.centers.ConnectorLatencyMetricsTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.AutomationStreamSecurityContextTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.ReplanningScenariosTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.centers.ConnectorReferenceTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.SourceSpreadsheetExporterTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.AutomationRuntimeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.EngineeringUsageGuardTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.NeighborSelectionPolicyTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.SourceRegistrySupportTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.TrajectoryExchangeDownloadTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.NativeViewConnectionRetryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.TrajectoryVisualizationSettingsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.WorkspaceDraftPayloadTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.CollisionResultStorageTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.NeighborCoordinateIsolationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.GeomagneticVersionParametersTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.EngineeringNodeHierarchyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.AutomationPolicyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.EngineeringFileIdentityTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "skipped_details": [
+    {
+      "suite": "com.ruoyi.web.controller.drilling.AutomationRuntimeTest",
+      "test": "officialCommitDrivesDurableScansPredictionLearningAlarmAndPlanning",
+      "reason": null
+    }
+  ],
+  "post_browser_source_state": [
+    {
+      "source_id": 642,
+      "parse_status": "PARSED",
+      "review_status": "PENDING",
+      "formal_versions": 0
+    }
+  ],
+  "post_browser_database_config": {
+    "sort_buffer_bytes": 262144
+  },
+  "original_xlsx_unchanged": true,
+  "live_java_pid": 76420,
+  "live_jar": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/java-builds/205441bfe2bb5f820d9f89981ecab604b8ebb067bfcbabcc32b2c4b09314551e/ruoyi-admin.jar",
+  "scope": "同文件上传、待确认内容和测点分页；未提交层级确认或正式版本发布"
+}

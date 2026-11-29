@@ -56,7 +56,7 @@ public class SourceContentService {
   private Map<String,Object> parse(Long sourceId,Long referenceId,Long parseId) {
     String scope=sourceId!=null?"source_id":"reference_id";Long owner=sourceId!=null?sourceId:referenceId;
     var rows=parseId==null
-        ?db.queryForList("SELECT * FROM drilling_document_parse WHERE "+scope+"=? ORDER BY parse_id DESC LIMIT 1",owner)
+        ?db.queryForList("SELECT * FROM drilling_document_parse WHERE parse_id=(SELECT MAX(parse_id) FROM drilling_document_parse WHERE "+scope+"=?)",owner)
         :db.queryForList("SELECT * FROM drilling_document_parse WHERE "+scope+"=? AND parse_id=?",owner,parseId);
     if(rows.isEmpty())throw new IllegalArgumentException("该文件尚未生成文档内容，请重新解析");
     return rows.get(0);

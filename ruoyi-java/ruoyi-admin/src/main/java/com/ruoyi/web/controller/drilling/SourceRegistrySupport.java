@@ -1,6 +1,10 @@
 package com.ruoyi.web.controller.drilling;
 
 import jakarta.annotation.PostConstruct;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -12,6 +16,13 @@ import org.springframework.stereotype.Service;
 public class SourceRegistrySupport {
   public final JdbcTemplate jdbc;
   public SourceRegistrySupport(JdbcTemplate jdbc) { this.jdbc=jdbc; }
+
+  /** Keep large JSON payloads out of MySQL filesort, preserving numeric display order. */
+  static List<Map<String,Object>> orderedRows(List<Map<String,Object>> rows, String column) {
+    var ordered = new ArrayList<>(rows);
+    ordered.sort(Comparator.comparingLong(row -> ((Number) row.get(column)).longValue()));
+    return ordered;
+  }
   @PostConstruct public void initialize() {
     jdbc.execute((org.springframework.jdbc.core.ConnectionCallback<Void>) c->{
       ScriptUtils.executeSqlScript(c,new ClassPathResource("drilling/source-registry.sql"));

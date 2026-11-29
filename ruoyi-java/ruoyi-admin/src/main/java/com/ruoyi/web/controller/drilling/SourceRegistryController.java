@@ -707,7 +707,7 @@ public class SourceRegistryController {
    * fallback for documents with incomplete source metadata. */
   @SuppressWarnings("unchecked")
   private Map<String,Object> autoCreateTrajectoryVersion(Long fieldId,Map<String,Object> target,Long sourceId,String kind) {
-    var entries=db.queryForList("SELECT extraction_id,payload_json FROM drilling_source_extraction WHERE source_id=? ORDER BY extraction_id",sourceId);
+    var entries=SourceRegistrySupport.orderedRows(db.queryForList("SELECT extraction_id,payload_json FROM drilling_source_extraction WHERE source_id=?",sourceId),"extraction_id");
     Map<String,Object> chosen=null; Long extractionId=null;
     Long storageField=db.queryForObject("SELECT field_id FROM drilling_source_document WHERE source_id=?",Long.class,sourceId);
     var review=sourceReview(storageField,sourceId);var confirmed=obj(review.get("confirmed"));
@@ -964,12 +964,11 @@ public class SourceRegistryController {
   public List<Map<String, Object>> extractions(
       @PathVariable Long fieldId, @PathVariable Long sourceId) {
     read(fieldId);
-    return db.queryForList(
+    return SourceRegistrySupport.orderedRows(db.queryForList(
         "SELECT e.* FROM drilling_source_extraction e JOIN drilling_source_document s ON"
-            + " s.source_id=e.source_id WHERE s.field_id=? AND e.source_id=? ORDER BY"
-            + " extraction_id",
+            + " s.source_id=e.source_id WHERE s.field_id=? AND e.source_id=?",
         fieldId,
-        sourceId);
+        sourceId),"extraction_id");
   }
 
   @GetMapping("/sources/{sourceId}/original")
@@ -1222,9 +1221,9 @@ public class SourceRegistryController {
     // Keep the parser output visible in the review form.  These are source
     // extraction facts only; no extraction is considered usable until the
     // review itself is confirmed.
-    var extractionRows = db.queryForList(
+    var extractionRows = SourceRegistrySupport.orderedRows(db.queryForList(
         "SELECT extraction_id,locator,import_status,payload_json FROM drilling_source_extraction "
-            + "WHERE source_id=? ORDER BY extraction_id", sourceId);
+            + "WHERE source_id=?", sourceId),"extraction_id");
     var extractionSummary = new ArrayList<Map<String,Object>>();
     for (var extraction : extractionRows) {
       var payload = obj(extraction.get("payload_json"));
@@ -1796,7 +1795,7 @@ public class SourceRegistryController {
     // Survey Program is stored as a parsed source section. Keep the original
     // interval records with the immutable trajectory version so the planner
     // can display the same program that was confirmed during import.
-    var programSections=db.queryForList("SELECT s.payload_json FROM drilling_document_section s JOIN drilling_document_parse p ON p.parse_id=s.parse_id WHERE p.source_id=? AND s.semantic_type='TOOL_PROGRAM' ORDER BY s.section_order LIMIT 1",entry.get("source_id"));
+    var programSections=db.queryForList("SELECT payload_json FROM drilling_document_section WHERE section_id=(SELECT s.section_id FROM drilling_document_section s JOIN drilling_document_parse p ON p.parse_id=s.parse_id WHERE p.source_id=? AND s.semantic_type='TOOL_PROGRAM' ORDER BY s.section_order,s.section_id LIMIT 1)",entry.get("source_id"));
     if(!ref.containsKey("survey_tool_program")&&!programSections.isEmpty()){
       var programPayload=obj(programSections.get(0).get("payload_json"));
       if(programPayload.get("records") instanceof List<?> records&&!records.isEmpty())ref.put("survey_tool_program",records);

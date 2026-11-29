@@ -1,0 +1,169 @@
+{
+  "source_id": 642,
+  "original_xlsx": "/Users/ermoon/Desktop/模拟数据集/加密数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-13/模拟区块C-井组01-13_轨迹数据.xlsx",
+  "original_xlsx_sha256": "7f8a4bc99c30d14229d85cd2c3beda883a82691768e424a7b6d4c85d8c17aefa",
+  "queries": [
+    {
+      "sql": "SELECT extraction_id,payload_json FROM drilling_source_extraction WHERE source_id=%s",
+      "rows": 1,
+      "seconds": 0.025884208007482812,
+      "explain": [
+        {
+          "id": 1,
+          "select_type": "SIMPLE",
+          "table": "drilling_source_extraction",
+          "partitions": null,
+          "type": "ref",
+          "possible_keys": "uk_extraction",
+          "key": "uk_extraction",
+          "key_len": "8",
+          "ref": "const",
+          "rows": 1,
+          "filtered": 100.0,
+          "Extra": null
+        }
+      ]
+    },
+    {
+      "sql": "SELECT extraction_id,locator,import_status,payload_json FROM drilling_source_extraction WHERE source_id=%s",
+      "rows": 1,
+      "seconds": 0.012392707998515107,
+      "explain": [
+        {
+          "id": 1,
+          "select_type": "SIMPLE",
+          "table": "drilling_source_extraction",
+          "partitions": null,
+          "type": "ref",
+          "possible_keys": "uk_extraction",
+          "key": "uk_extraction",
+          "key_len": "8",
+          "ref": "const",
+          "rows": 1,
+          "filtered": 100.0,
+          "Extra": null
+        }
+      ]
+    },
+    {
+      "sql": "SELECT e.* FROM drilling_source_extraction e JOIN drilling_source_document s ON s.source_id=e.source_id WHERE s.field_id=%s AND e.source_id=%s",
+      "rows": 1,
+      "seconds": 0.007911916996818036,
+      "explain": [
+        {
+          "id": 1,
+          "select_type": "SIMPLE",
+          "table": "s",
+          "partitions": null,
+          "type": "const",
+          "possible_keys": "PRIMARY,uk_source_field",
+          "key": "PRIMARY",
+          "key_len": "8",
+          "ref": "const",
+          "rows": 1,
+          "filtered": 100.0,
+          "Extra": null
+        },
+        {
+          "id": 1,
+          "select_type": "SIMPLE",
+          "table": "e",
+          "partitions": null,
+          "type": "ref",
+          "possible_keys": "uk_extraction",
+          "key": "uk_extraction",
+          "key_len": "8",
+          "ref": "const",
+          "rows": 1,
+          "filtered": 100.0,
+          "Extra": null
+        }
+      ]
+    }
+  ],
+  "database_file_sha256": "7f8a4bc99c30d14229d85cd2c3beda883a82691768e424a7b6d4c85d8c17aefa",
+  "sort_buffer_bytes": 262144,
+  "trajectory_kind": "ACTUAL",
+  "parsed_rows": 2139,
+  "first_row": {
+    "md": 0.0,
+    "tvd": 0.0,
+    "east": 2000015.0,
+    "north": 2000004.0,
+    "dogleg": 0.0,
+    "azimuth": 83.09046644352911,
+    "easting": 2000015.0,
+    "northing": 2000004.0,
+    "raw_cells": [
+      "",
+      "",
+      "83.09046644352911",
+      "",
+      "2000004",
+      "2000015",
+      "",
+      "",
+      "",
+      "",
+      "井口"
+    ],
+    "source_row": 2,
+    "inclination": 0.0,
+    "closure_azimuth": 0.0,
+    "closure_distance": 0.0,
+    "horizontal_length": 0.0
+  },
+  "last_row": {
+    "md": 2138.0,
+    "tvd": 1928.276923342844,
+    "east": 2000766.2924858236,
+    "north": 2000095.0533635125,
+    "dogleg": 0.0,
+    "azimuth": 83.09163734252267,
+    "easting": 2000766.2924858236,
+    "northing": 2000095.0533635125,
+    "raw_cells": [
+      "2138",
+      "54.11089367032106",
+      "83.09163734252267",
+      "1928.2769233428442",
+      "2000095.0533635123",
+      "2000766.2924858236",
+      "756.7900067138405",
+      "83.08970427520947",
+      "756.7902998146099",
+      "",
+      "当前测点"
+    ],
+    "source_row": 2140,
+    "inclination": 54.11089367032106,
+    "closure_azimuth": 83.08970427520947,
+    "closure_distance": 756.7900067138405,
+    "horizontal_length": 756.7902998146099
+  },
+  "parsed_columns": [
+    "md",
+    "tvd",
+    "east",
+    "north",
+    "dogleg",
+    "azimuth",
+    "easting",
+    "northing",
+    "raw_cells",
+    "source_row",
+    "inclination",
+    "closure_azimuth",
+    "closure_distance",
+    "horizontal_length"
+  ],
+  "review_status": "PENDING",
+  "formal_version_count": 0,
+  "xlsx_sheets": [
+    "基本信息",
+    "实钻轨迹数据"
+  ],
+  "xlsx_rows": 2139,
+  "all_2139_rows_match_xlsx": true,
+  "result": "PASS"
+}

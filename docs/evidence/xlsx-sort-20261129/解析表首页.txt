@@ -1,0 +1,1120 @@
+- link:
+  - /url: /drilling/realtime
+- menubar:
+  - menuitem:
+  - menuitem:
+- navigation "面包屑":
+  - link "钻井工程"
+- generic "通知公告":
+- generic: 系统管理员
+- button "admin":
+  - generic "admin"
+- link "工程项目管理":
+  - /url: /drilling/basic/catalog
+  - text: 工程项目管理
+- button:
+- generic "刷新页面":
+  - text: 刷新
+- heading "工程项目管理" [level=1]
+- main:
+  - complementary:
+    - generic: 工程目录
+    - button "刷新目录":
+    - button "区块":
+      - generic: 区块
+    - textbox "搜索名称"
+    - tree:
+      - treeitem "15/9区块" [expanded]:
+        - generic: 15/9区块
+        - treeitem "15/09-Loke C" [expanded]:
+          - generic: 15/09-Loke C
+          - treeitem "15/9-19" [expanded]:
+            - generic: 15/9-19
+            - treeitem "15/9-19 BT2" [expanded]:
+              - generic: 15/9-19 BT2
+            - treeitem "15/9-19 SR" [expanded]:
+              - generic: 15/9-19 SR
+            - treeitem "15/9-19 A" [expanded]:
+              - generic: 15/9-19 A
+        - treeitem "Volve F" [expanded]:
+          - generic: Volve F
+          - treeitem "Relief well location 4" [expanded]:
+            - generic: Relief well location 4
+            - treeitem "F-15 D" [expanded]:
+              - generic: F-15 D
+            - treeitem "F-15 C Top Reservoir Intersection" [expanded]:
+              - generic: F-15 C Top Reservoir Intersection
+            - treeitem "F-1 C" [expanded]:
+              - generic: F-1 C
+            - treeitem "Relief well location 4" [expanded]:
+              - generic: Relief well location 4
+          - treeitem "F-2" [expanded]:
+            - generic: F-2
+            - treeitem "F-2" [expanded]:
+              - generic: F-2
+          - treeitem "Relief well location 2" [expanded]:
+            - generic: Relief well location 2
+            - treeitem "F-1 A Nortwest Injector 9 58 csg. shoe" [expanded]:
+              - generic: F-1 A Nortwest Injector 9 58 csg. shoe
+            - treeitem "F-1 North Upside Pilot 13 38 csg. shoe" [expanded]:
+              - generic: F-1 North Upside Pilot 13 38 csg. shoe
+            - treeitem "Relief well location 2" [expanded]:
+              - generic: Relief well location 2
+          - treeitem "F-3" [expanded]:
+            - generic: F-3
+            - treeitem "F-3" [expanded]:
+              - generic: F-3
+          - treeitem "Relief well location 1" [expanded]:
+            - generic: Relief well location 1
+            - treeitem "F-1 North Upside Pilot 13 38 csg. shoe" [expanded]:
+              - generic: F-1 North Upside Pilot 13 38 csg. shoe
+            - treeitem "F-1 B 9 58 csg.shoe" [expanded]:
+              - generic: F-1 B 9 58 csg.shoe
+            - treeitem "F-1 A Northwest Injector 9 58 csg. shoe" [expanded]:
+              - generic: F-1 A Northwest Injector 9 58 csg. shoe
+            - treeitem "Relief well location 1" [expanded]:
+              - generic: Relief well location 1
+          - treeitem "F-15" [expanded]:
+            - generic: F-15
+            - treeitem "F-15 A" [expanded]:
+              - generic: F-15 A
+            - treeitem "F-15 D" [expanded]:
+              - generic: F-15 D
+            - treeitem "F-15 B" [expanded]:
+              - generic: F-15 B
+            - treeitem "F-15 C" [expanded]:
+              - generic: F-15 C
+            - treeitem "F-15" [expanded]:
+              - generic: F-15
+          - treeitem "F-1" [expanded]:
+            - generic: F-1
+            - treeitem "F-1 A" [expanded]:
+              - generic: F-1 A
+            - treeitem "F-1 C" [expanded]:
+              - generic: F-1 C
+            - treeitem "F-1" [expanded]:
+              - generic: F-1
+            - treeitem "F-1 B" [expanded]:
+              - generic: F-1 B
+          - treeitem "F-14" [expanded]:
+            - generic: F-14
+            - treeitem "F-14" [expanded]:
+              - generic: F-14
+            - treeitem "F-14 A" [expanded]:
+              - generic: F-14 A
+          - treeitem "F-7" [expanded]:
+            - generic: F-7
+            - treeitem "F-7" [expanded]:
+              - generic: F-7
+          - treeitem "F-13" [expanded]:
+            - generic: F-13
+            - treeitem "F-13" [expanded]:
+              - generic: F-13
+          - treeitem "F-11" [expanded]:
+            - generic: F-11
+            - treeitem "Relief well 1049m West" [expanded]:
+              - generic: Relief well 1049m West
+            - treeitem "F-11 T2" [expanded]:
+              - generic: F-11 T2
+            - treeitem "F-11 B" [expanded]:
+              - generic: F-11 B
+            - treeitem "F-11 A" [expanded]:
+              - generic: F-11 A
+            - treeitem "Relief well 508m West" [expanded]:
+              - generic: Relief well 508m West
+            - treeitem "F-11" [expanded]:
+              - generic: F-11
+            - treeitem "Relief well 1352m South" [expanded]:
+              - generic: Relief well 1352m South
+            - treeitem "Relief well 966m North" [expanded]:
+              - generic: Relief well 966m North
+          - treeitem "Relief well location 5" [expanded]:
+            - generic: Relief well location 5
+            - treeitem "F-1 North Upside Pilot 13 38 csg.shoe" [expanded]:
+              - generic: F-1 North Upside Pilot 13 38 csg.shoe
+            - treeitem "F-1 B 9 58 csg.shoe" [expanded]:
+              - generic: F-1 B 9 58 csg.shoe
+            - treeitem "F-1 A Northwest Injector 9 58 csg.shoe" [expanded]:
+              - generic: F-1 A Northwest Injector 9 58 csg.shoe
+            - treeitem "F-12" [expanded]:
+              - generic: F-12
+            - treeitem "Relief well location 5" [expanded]:
+              - generic: Relief well location 5
+          - treeitem "F-8" [expanded]:
+            - generic: F-8
+            - treeitem "F-8" [expanded]:
+              - generic: F-8
+            - treeitem "F-8 A" [expanded]:
+              - generic: F-8 A
+          - treeitem "F-9" [expanded]:
+            - generic: F-9
+            - treeitem "F-9" [expanded]:
+              - generic: F-9
+            - treeitem "F-9 A" [expanded]:
+              - generic: F-9 A
+          - treeitem "F-10" [expanded]:
+            - generic: F-10
+            - treeitem "F-10 A" [expanded]:
+              - generic: F-10 A
+            - treeitem "F-10" [expanded]:
+              - generic: F-10
+          - treeitem "F-12" [expanded]:
+            - generic: F-12
+            - treeitem "F-12" [expanded]:
+              - generic: F-12
+          - treeitem "F-5" [expanded]:
+            - generic: F-5
+            - treeitem "F-5" [expanded]:
+              - generic: F-5
+          - treeitem "F-4" [expanded]:
+            - generic: F-4
+            - treeitem "F-4" [expanded]:
+              - generic: F-4
+          - treeitem "Relief well location 3" [expanded]:
+            - generic: Relief well location 3
+            - treeitem "F-15 C Top Resevoir Intersection" [expanded]:
+              - generic: F-15 C Top Resevoir Intersection
+            - treeitem "F-15 D" [expanded]:
+              - generic: F-15 D
+            - treeitem "F-12" [expanded]:
+              - generic: F-12
+            - treeitem "F-1 C" [expanded]:
+              - generic: F-1 C
+            - treeitem "Relief well location 3" [expanded]:
+              - generic: Relief well location 3
+          - treeitem "F-6" [expanded]:
+            - generic: F-6
+            - treeitem "F-6" [expanded]:
+              - generic: F-6
+      - treeitem "测试区块" [expanded]:
+        - generic: 测试区块
+        - treeitem "测试案例 A" [expanded]:
+          - generic: 测试案例 A
+          - treeitem "井1" [expanded]:
+            - generic: 井1
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井2" [expanded]:
+            - generic: 井2
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井3" [expanded]:
+            - generic: 井3
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井4" [expanded]:
+            - generic: 井4
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井5" [expanded]:
+            - generic: 井5
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井6" [expanded]:
+            - generic: 井6
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井7" [expanded]:
+            - generic: 井7
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井8" [expanded]:
+            - generic: 井8
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井9" [expanded]:
+            - generic: 井9
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井10" [expanded]:
+            - generic: 井10
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+        - treeitem "测试案例 B" [expanded]:
+          - generic: 测试案例 B
+          - treeitem "井1" [expanded]:
+            - generic: 井1
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井2" [expanded]:
+            - generic: 井2
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井3" [expanded]:
+            - generic: 井3
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井4" [expanded]:
+            - generic: 井4
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井5" [expanded]:
+            - generic: 井5
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井6" [expanded]:
+            - generic: 井6
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井7" [expanded]:
+            - generic: 井7
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井8" [expanded]:
+            - generic: 井8
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井9" [expanded]:
+            - generic: 井9
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井10" [expanded]:
+            - generic: 井10
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+        - treeitem "测试案例 C" [expanded]:
+          - generic: 测试案例 C
+          - treeitem "井1" [expanded]:
+            - generic: 井1
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井2" [expanded]:
+            - generic: 井2
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井3" [expanded]:
+            - generic: 井3
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井4" [expanded]:
+            - generic: 井4
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井5" [expanded]:
+            - generic: 井5
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井6" [expanded]:
+            - generic: 井6
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井7" [expanded]:
+            - generic: 井7
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井8" [expanded]:
+            - generic: 井8
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井9" [expanded]:
+            - generic: 井9
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井10" [expanded]:
+            - generic: 井10
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+      - treeitem "测试区块A" [expanded]:
+        - generic: 测试区块A
+      - treeitem "测试区块C" [expanded]:
+        - generic: 测试区块C
+      - treeitem "鄂尔多斯盆地伊陕斜坡" [expanded]:
+        - generic: 鄂尔多斯盆地伊陕斜坡
+        - treeitem "双47-62井场" [expanded]:
+          - generic: 双47-62井场
+          - treeitem "双47-62YH4" [expanded]:
+            - generic: 双47-62YH4
+            - treeitem "双47-62YH4" [expanded]:
+              - generic: 双47-62YH4
+        - treeitem "双48-45井场" [expanded]:
+          - generic: 双48-45井场
+          - treeitem "双48-45YH4" [expanded]:
+            - generic: 双48-45YH4
+            - treeitem "双48-45YH4" [expanded]:
+              - generic: 双48-45YH4
+        - treeitem "双48-61YH3井场" [expanded]:
+          - generic: 双48-61YH3井场
+          - treeitem "双48-61YH3" [expanded]:
+            - generic: 双48-61YH3
+            - treeitem "双48-61YH3" [expanded]:
+              - generic: 双48-61YH3
+        - treeitem "双51-48井场" [expanded]:
+          - generic: 双51-48井场
+          - treeitem "双51-48YH5" [expanded]:
+            - generic: 双51-48YH5
+            - treeitem "双51-48YH5" [expanded]:
+              - generic: 双51-48YH5
+          - treeitem "双51-48YH3" [expanded]:
+            - generic: 双51-48YH3
+            - treeitem "双51-48YH3" [expanded]:
+              - generic: 双51-48YH3
+        - treeitem "米125H井场" [expanded]:
+          - generic: 米125H井场
+          - treeitem "米125H" [expanded]:
+            - generic: 米125H
+            - treeitem "米125H" [expanded]:
+              - generic: 米125H
+        - treeitem "米41-37井场" [expanded]:
+          - generic: 米41-37井场
+          - treeitem "米41-37YH5" [expanded]:
+            - generic: 米41-37YH5
+            - treeitem "米41-37YH5" [expanded]:
+              - generic: 米41-37YH5
+          - treeitem "米41-37YH3" [expanded]:
+            - generic: 米41-37YH3
+            - treeitem "米41-37YH3" [expanded]:
+              - generic: 米41-37YH3
+        - treeitem "米45-30井场" [expanded]:
+          - generic: 米45-30井场
+          - treeitem "米45-30YH5" [expanded]:
+            - generic: 米45-30YH5
+            - treeitem "米45-30YH5" [expanded]:
+              - generic: 米45-30YH5
+          - treeitem "米45-30YH3" [expanded]:
+            - generic: 米45-30YH3
+            - treeitem "米45-30YH3" [expanded]:
+              - generic: 米45-30YH3
+        - treeitem "麒35H井场" [expanded]:
+          - generic: 麒35H井场
+          - treeitem "麒35H" [expanded]:
+            - generic: 麒35H
+            - treeitem "麒35H" [expanded]:
+              - generic: 麒35H
+            - treeitem "麒35" [expanded]:
+              - generic: 麒35
+  - main:
+    - navigation "面包屑":
+      - link "测试区块C"
+    - button "新增井场":
+      - generic: 新增井场
+    - button "编辑区块":
+      - generic: 编辑区块
+    - button "删除区块":
+      - generic: 删除区块
+    - tablist:
+      - tab "基础数据"
+      - tab "井场列表"
+      - tab "文件管理" [selected]
+    - tabpanel "文件管理"
+    - generic: 名称
+    - textbox "名称":
+      - /placeholder: 文件名称
+    - generic: 用途
+    - combobox "用途"
+    - generic: 全部
+    - button "查询":
+      - generic: 查询
+    - button "导入文件":
+      - generic: 导入文件
+    - button "导出所选文件" [disabled]:
+      - generic: 导出所选文件
+    - table:
+      - rowgroup:
+        - row "选择所有行 文件名称 工程层级 文件用途 文件版次 文件修订原因 文件状态 文件格式 操作":
+          - columnheader "选择所有行":
+            - generic "选择所有行":
+              - checkbox "选择所有行" [disabled]
+          - columnheader "文件名称":
+            - generic: 文件名称
+          - columnheader "工程层级":
+            - generic: 工程层级
+          - columnheader "文件用途":
+            - generic: 文件用途
+          - columnheader "文件版次":
+            - generic: 文件版次
+          - columnheader "文件修订原因":
+            - generic: 文件修订原因
+          - columnheader "文件状态":
+            - generic: 文件状态
+          - columnheader "文件格式":
+            - generic: 文件格式
+          - columnheader "操作":
+            - generic: 操作
+    - table:
+      - rowgroup
+    - generic: 暂无数据
+    - generic: 共 0 条
+    - button "上一页" [disabled]:
+    - list:
+      - listitem "第 1 页": "1"
+    - button "下一页" [disabled]:
+- dialog:
+  - banner:
+    - generic: 文件导入与解析
+    - button "全屏显示":
+    - button "关闭此对话框":
+  - generic: 当前工程层级
+  - strong: 测试区块C
+  - button "选择文件":
+    - generic: 选择文件
+  - button "选择文件夹":
+    - generic: 选择文件夹
+  - table:
+    - rowgroup:
+      - row "文件名称 文件夹路径 工程层级 文件用途 文件版次 文件修订原因 文件状态 文件格式 上传状态 解析状态 解析内容 操作":
+        - columnheader "文件名称":
+          - generic: 文件名称
+        - columnheader "文件夹路径":
+          - generic: 文件夹路径
+        - columnheader "工程层级":
+          - generic: 工程层级
+        - columnheader "文件用途":
+          - generic: 文件用途
+        - columnheader "文件版次":
+          - generic: 文件版次
+        - columnheader "文件修订原因":
+          - generic: 文件修订原因
+        - columnheader "文件状态":
+          - generic: 文件状态
+        - columnheader "文件格式":
+          - generic: 文件格式
+        - columnheader "上传状态":
+          - generic: 上传状态
+        - columnheader "解析状态":
+          - generic: 解析状态
+        - columnheader "解析内容":
+          - generic: 解析内容
+        - columnheader "操作":
+          - generic: 操作
+  - table:
+    - rowgroup:
+      - row "测试区块C_测斜数据_1 模拟区块C-井组01-13_轨迹数据.xlsx 测试区块C / 模拟区块C-井组01 测斜数据 第 1 版 查看模拟区块C-井组01-13_轨迹数据.xlsx修订原因 启用 XLSX 已上传 待确认 查看模拟区块C-井组01-13_轨迹数据.xlsx解析数据 修改 移除":
+        - cell "测试区块C_测斜数据_1":
+          - generic: 测试区块C_测斜数据_1
+        - cell "模拟区块C-井组01-13_轨迹数据.xlsx":
+          - generic: 模拟区块C-井组01-13_轨迹数据.xlsx
+        - cell "测试区块C / 模拟区块C-井组01":
+          - generic: 测试区块C / 模拟区块C-井组01
+        - cell "测斜数据":
+          - generic: 测斜数据
+        - cell "第 1 版":
+          - generic: 第 1 版
+        - cell "查看模拟区块C-井组01-13_轨迹数据.xlsx修订原因":
+          - button "查看模拟区块C-井组01-13_轨迹数据.xlsx修订原因":
+        - cell "启用":
+          - generic: 启用
+        - cell "XLSX":
+          - generic: XLSX
+        - cell "已上传":
+          - generic: 已上传
+        - cell "待确认":
+          - generic: 待确认
+        - cell "查看模拟区块C-井组01-13_轨迹数据.xlsx解析数据":
+          - button "查看模拟区块C-井组01-13_轨迹数据.xlsx解析数据":
+        - cell "修改 移除":
+          - button "修改":
+            - generic: 修改
+          - button "移除":
+            - generic: 移除
+  - checkbox "确认关联层级正确"
+  - generic: 确认关联层级正确
+  - checkbox "确认数据解析正确"
+  - generic: 确认数据解析正确
+  - contentinfo:
+    - button "取消":
+      - generic: 取消
+    - button "确认" [disabled]:
+      - generic: 确认
+- dialog:
+  - banner:
+    - generic: 解析与清洗后的数据
+    - button "恢复窗口" [active]:
+    - button "关闭此对话框":
+  - button "基础数据（1条）":
+    - generic: 基础数据（1条）
+  - button "实测轨迹 · sheet:实钻轨迹数据（2139条）" [expanded]:
+    - generic: 实测轨迹 · sheet:实钻轨迹数据（2139条）
+  - region "实测轨迹 · sheet:实钻轨迹数据（2139条）":
+    - table:
+      - rowgroup:
+        - row "序号 井深（m） 井斜（°） 方位（°） 垂深（m） 北坐标（m） 东坐标（m） 北坐标（m） 东坐标（m） 闭合距（m） 闭合方位（°） 投影位移（m） 井眼曲率（°/30m）":
+          - columnheader "序号":
+            - generic: 序号
+          - columnheader "井深（m）":
+            - generic: 井深（m）
+          - columnheader "井斜（°）":
+            - generic: 井斜（°）
+          - columnheader "方位（°）":
+            - generic: 方位（°）
+          - columnheader "垂深（m）":
+            - generic: 垂深（m）
+          - columnheader "北坐标（m）":
+            - generic: 北坐标（m）
+          - columnheader "东坐标（m）":
+            - generic: 东坐标（m）
+          - columnheader "北坐标（m）":
+            - generic: 北坐标（m）
+          - columnheader "东坐标（m）":
+            - generic: 东坐标（m）
+          - columnheader "闭合距（m）":
+            - generic: 闭合距（m）
+          - columnheader "闭合方位（°）":
+            - generic: 闭合方位（°）
+          - columnheader "投影位移（m）":
+            - generic: 投影位移（m）
+          - columnheader "井眼曲率（°/30m）":
+            - generic: 井眼曲率（°/30m）
+    - table:
+      - rowgroup:
+        - row "1 0 0 83.09046644352911 0 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "1":
+            - generic: "1"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "0":
+            - generic: "0"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "2 1 0 83.09046644352911 1 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "2":
+            - generic: "2"
+          - cell "1":
+            - generic: "1"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "1":
+            - generic: "1"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "3 2 0 83.09046644352911 2 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "3":
+            - generic: "3"
+          - cell "2":
+            - generic: "2"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "2":
+            - generic: "2"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "4 3 0 83.09046644352911 3 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "4":
+            - generic: "4"
+          - cell "3":
+            - generic: "3"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "3":
+            - generic: "3"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "5 4 0 83.09046644352911 4 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "5":
+            - generic: "5"
+          - cell "4":
+            - generic: "4"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "4":
+            - generic: "4"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "6 5 0 83.09046644352911 5 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "6":
+            - generic: "6"
+          - cell "5":
+            - generic: "5"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "5":
+            - generic: "5"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "7 6 0 83.09046644352911 6 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "7":
+            - generic: "7"
+          - cell "6":
+            - generic: "6"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "6":
+            - generic: "6"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "8 7 0 83.09046644352911 7 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "8":
+            - generic: "8"
+          - cell "7":
+            - generic: "7"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "7":
+            - generic: "7"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "9 8 0 83.09046644352911 8 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "9":
+            - generic: "9"
+          - cell "8":
+            - generic: "8"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "8":
+            - generic: "8"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "10 9 0 83.09046644352911 9 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "10":
+            - generic: "10"
+          - cell "9":
+            - generic: "9"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "9":
+            - generic: "9"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "11 10 0 83.09046644352911 10 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "11":
+            - generic: "11"
+          - cell "10":
+            - generic: "10"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "10":
+            - generic: "10"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "12 11 0 83.09046644352911 11 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "12":
+            - generic: "12"
+          - cell "11":
+            - generic: "11"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "11":
+            - generic: "11"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "13 12 0 83.09046644352911 12 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "13":
+            - generic: "13"
+          - cell "12":
+            - generic: "12"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "12":
+            - generic: "12"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "14 13 0 83.09046644352911 13 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "14":
+            - generic: "14"
+          - cell "13":
+            - generic: "13"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "13":
+            - generic: "13"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "15 14 0 83.09046644352911 14 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "15":
+            - generic: "15"
+          - cell "14":
+            - generic: "14"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "14":
+            - generic: "14"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "16 15 0 83.09046644352911 15 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "16":
+            - generic: "16"
+          - cell "15":
+            - generic: "15"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "15":
+            - generic: "15"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "17 16 0 83.09046644352911 16 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "17":
+            - generic: "17"
+          - cell "16":
+            - generic: "16"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "16":
+            - generic: "16"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "18 17 0 83.09046644352911 17 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "18":
+            - generic: "18"
+          - cell "17":
+            - generic: "17"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "17":
+            - generic: "17"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "19 18 0 83.09046644352911 18 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "19":
+            - generic: "19"
+          - cell "18":
+            - generic: "18"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "18":
+            - generic: "18"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+        - row "20 19 0 83.09046644352911 19 2000004 2000015 2000004 2000015 0 0 0 0":
+          - cell "20":
+            - generic: "20"
+          - cell "19":
+            - generic: "19"
+          - cell "0":
+            - generic: "0"
+          - cell "83.09046644352911":
+            - generic: "83.09046644352911"
+          - cell "19":
+            - generic: "19"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "2000004":
+            - generic: "2000004"
+          - cell "2000015":
+            - generic: "2000015"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+          - cell "0":
+            - generic: "0"
+    - generic: 共 2139 条
+    - combobox
+    - generic: 20条/页
+    - button "上一页" [disabled]:
+    - list:
+      - listitem "第 1 页": "1"
+      - listitem "第 2 页": "2"
+      - listitem "第 3 页": "3"
+      - listitem "第 4 页": "4"
+      - listitem "第 5 页": "5"
+      - listitem "第 6 页": "6"
+      - listitem "向后 5 页":
+      - listitem "第 107 页": "107"
+    - button "下一页":
+    - generic: 前往
+    - spinbutton "页": "1"
+    - generic: 页
+  - button "随钻测量数据（2139条）":
+    - generic: 随钻测量数据（2139条）
+  - contentinfo:
+    - button "关闭":
+      - generic: 关闭
