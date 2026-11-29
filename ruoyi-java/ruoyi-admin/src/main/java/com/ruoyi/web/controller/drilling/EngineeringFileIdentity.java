@@ -100,7 +100,7 @@ final class EngineeringFileIdentity {
     return node;
   }
   static void lock(JdbcTemplate db,Long node){db.queryForList("SELECT node_id FROM drilling_engineering_node WHERE node_id=? FOR UPDATE",node);}
-  static int nextEdition(JdbcTemplate db,Long node,String role){Integer maximum=db.queryForObject("SELECT MAX(edition_no) FROM drilling_engineering_file_identity WHERE node_id=? AND document_role=?",Integer.class,node,role);return maximum==null?1:maximum+1;}
+  static int nextEdition(JdbcTemplate db,Long node,String role){Integer maximum=db.queryForObject("SELECT MAX(i.edition_no) FROM drilling_engineering_file_identity i JOIN drilling_engineering_document_file df ON df.document_file_id=i.document_file_id WHERE i.node_id=? AND JSON_CONTAINS(COALESCE(JSON_EXTRACT(df.properties_json,'$.document_roles'),JSON_ARRAY(i.document_role)),JSON_QUOTE(?))",Integer.class,node,role);return maximum==null?1:maximum+1;}
   static String defaultName(String asset,String role,int edition){return asset.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]","_")+"_"+ROLES.getOrDefault(role,"工程设计")+"_"+edition;}
   static String name(Object value){String name=Objects.toString(value,"").trim();if(name.isBlank()||name.length()>255||name.matches("(?s).*[\\p{Cntrl}].*"))throw new IllegalArgumentException("文件名称不能为空，最多255个字符，不能含控制字符");return name;}
   static int edition(Object value,int fallback){if(value==null)return fallback;try{double number=Double.parseDouble(value.toString());if(!Double.isFinite(number)||number<1||number>Integer.MAX_VALUE||number!=Math.rint(number))throw new NumberFormatException();return (int)number;}catch(Exception e){throw new IllegalArgumentException("文件版次必须为正整数");}}
@@ -116,10 +116,11 @@ final class EngineeringFileIdentity {
     var row=db.queryForMap("SELECT * FROM drilling_engineering_file_identity WHERE document_file_id=? FOR UPDATE",file);Long node=id(row.get("node_id"));lock(db,node);
     String role=Objects.toString(row.get("document_role")),name=input.containsKey("file_name")?name(input.get("file_name")):Objects.toString(row.get("file_name"));int edition=edition(input.get("file_edition_no"),((Number)row.get("edition_no")).intValue());
     check(db,node,role,edition,name,file);
-    String state=Objects.toString(input.getOrDefault("file_usage_state","ACTIVE"));if(!Set.of("ACTIVE","DRAFT","FORBIDDEN").contains(state))throw new IllegalArgumentException("文件状态仅支持草稿、启用、禁用");
-    var old=db.queryForMap("SELECT df.properties_json,s.file_id FROM drilling_engineering_document_file df JOIN drilling_source_document s ON s.source_id=df.source_id WHERE df.document_file_id=?",file);
+    var old=db.queryForMap("SELECT df.properties_json,df.usage_state,s.file_id FROM drilling_engineering_document_file df JOIN drilling_source_document s ON s.source_id=df.source_id WHERE df.document_file_id=?",file);
+    String state=Objects.toString(input.getOrDefault("file_usage_state",old.getOrDefault("usage_state","ACTIVE")));if(!Set.of("ACTIVE","DRAFT","FORBIDDEN").contains(state))throw new IllegalArgumentException("文件状态仅支持草稿、启用、禁用");
     if(!"ACTIVE".equals(state))EngineeringUsageGuard.requireFileUnused(db,id(old.get("file_id")));
     var properties=SourceRegistryController.obj(old.get("properties_json"));properties.put("display_name",name);String reason=Objects.toString(input.getOrDefault("file_revision_reason",properties.getOrDefault("revision_reason","")),"").trim();if(reason.length()>1000)throw new IllegalArgumentException("文件修订原因最多1000字");properties.put("revision_reason",reason);
+    var roles=FilePurposes.normalize(input.getOrDefault("document_roles",properties.get("document_roles")),role);FilePurposes.check(db,node,edition,file,roles);properties.put("document_roles",roles);
     if(!name.equals(Objects.toString(row.get("file_name"))))properties.put("name_source","MANUAL");
     db.update("UPDATE drilling_engineering_file_identity SET file_name=?,edition_no=? WHERE document_file_id=?",name,edition,file);
     db.update("UPDATE drilling_engineering_document_file SET file_label=?,edition_no=?,usage_state=?,properties_json=? WHERE document_file_id=?",name,edition,state,JSON.toJSONString(properties),file);

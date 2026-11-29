@@ -64,6 +64,8 @@ final class DrillingAlgorithmDefaults
                     JSON.parseObject(JSON.toJSONString(settings), Map.class));
         }
         Object predictionValue = map.get("prediction");
+        if(predictionValue instanceof Map<?,?> oldPrediction && !oldPrediction.containsKey("modelSource") && oldPrediction.get("modelVersionId")!=null)((Map<String,Object>)result.get("prediction")).put("modelSource","CUSTOM");
+        if("ATTITUDE_V1".equals(((Map<?,?>)result.get("prediction")).get("modelSource")))((Map<String,Object>)result.get("prediction")).put("device","cpu");
         if (predictionValue instanceof Map<?, ?> prediction && prediction.containsKey("modelVersionId")
                 && prediction.get("modelVersionId") == null)
         {

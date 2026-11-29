@@ -1,0 +1,7400 @@
+{
+  "result": "PASS",
+  "files": 448,
+  "elapsed_seconds": 84.958,
+  "database_used": false,
+  "cases": [
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组01/模拟区块A-井组01-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2864,
+          "parsed_rows": 2864,
+          "first_md": 0.0,
+          "last_md": 2862.5995084386345,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组01/模拟区块A-井组01-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2876.729944,
+          "max_gap_m": 1449.066128
+        },
+        "design_details": {
+          "raw_rows": 2878,
+          "parsed_rows": 2878,
+          "first_md": 0.0,
+          "last_md": 2876.729944,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组01/模拟区块A-井组01-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2343,
+          "parsed_rows": 2343,
+          "first_md": 0.0,
+          "last_md": 2342.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组01/模拟区块A-井组01-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2789.204846,
+          "max_gap_m": 1343.575344
+        },
+        "design_details": {
+          "raw_rows": 2791,
+          "parsed_rows": 2791,
+          "first_md": 0.0,
+          "last_md": 2789.204846,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组02/模拟区块A-井组02-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 4059,
+          "parsed_rows": 4059,
+          "first_md": 0.0,
+          "last_md": 4057.7213853336393,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组02/模拟区块A-井组02-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 4062.785549,
+          "max_gap_m": 1952.880524
+        },
+        "design_details": {
+          "raw_rows": 4064,
+          "parsed_rows": 4064,
+          "first_md": 0.0,
+          "last_md": 4062.785549,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组03/模拟区块A-井组03-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3006,
+          "parsed_rows": 3006,
+          "first_md": 0.0,
+          "last_md": 3004.5641907466784,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组03/模拟区块A-井组03-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3007.574116,
+          "max_gap_m": 2167.380852
+        },
+        "design_details": {
+          "raw_rows": 3009,
+          "parsed_rows": 3009,
+          "first_md": 0.0,
+          "last_md": 3007.574116,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2832,
+          "parsed_rows": 2832,
+          "first_md": 0.0,
+          "last_md": 2830.2978495850866,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2833.182303,
+          "max_gap_m": 1685.725641
+        },
+        "design_details": {
+          "raw_rows": 2835,
+          "parsed_rows": 2835,
+          "first_md": 0.0,
+          "last_md": 2833.182303,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3095,
+          "parsed_rows": 3095,
+          "first_md": 0.0,
+          "last_md": 3093.8327142810103,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3079.629962,
+          "max_gap_m": 1846.37141
+        },
+        "design_details": {
+          "raw_rows": 3081,
+          "parsed_rows": 3081,
+          "first_md": 0.0,
+          "last_md": 3079.629962,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2127,
+          "parsed_rows": 2127,
+          "first_md": 0.0,
+          "last_md": 2126.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3050.46802,
+          "max_gap_m": 1641.338663
+        },
+        "design_details": {
+          "raw_rows": 3052,
+          "parsed_rows": 3052,
+          "first_md": 0.0,
+          "last_md": 3050.46802,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2658,
+          "parsed_rows": 2658,
+          "first_md": 0.0,
+          "last_md": 2656.9056913166824,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2663.769485,
+          "max_gap_m": 1663.957551
+        },
+        "design_details": {
+          "raw_rows": 2665,
+          "parsed_rows": 2665,
+          "first_md": 0.0,
+          "last_md": 2663.769485,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2813,
+          "parsed_rows": 2813,
+          "first_md": 0.0,
+          "last_md": 2811.2473387160903,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2811.971067,
+          "max_gap_m": 1652.305381
+        },
+        "design_details": {
+          "raw_rows": 2813,
+          "parsed_rows": 2813,
+          "first_md": 0.0,
+          "last_md": 2811.971067,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组06/模拟区块A-井组06-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3973,
+          "parsed_rows": 3973,
+          "first_md": 0.0,
+          "last_md": 3971.9914466132573,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组06/模拟区块A-井组06-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3968.142796,
+          "max_gap_m": 2301.102543
+        },
+        "design_details": {
+          "raw_rows": 3970,
+          "parsed_rows": 3970,
+          "first_md": 0.0,
+          "last_md": 3968.142796,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组06/模拟区块A-井组06-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 4094,
+          "parsed_rows": 4094,
+          "first_md": 0.0,
+          "last_md": 4092.4995993231073,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组06/模拟区块A-井组06-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 4095.037859,
+          "max_gap_m": 3250.806136
+        },
+        "design_details": {
+          "raw_rows": 4097,
+          "parsed_rows": 4097,
+          "first_md": 0.0,
+          "last_md": 4095.037859,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组07/模拟区块A-井组07-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3354,
+          "parsed_rows": 3354,
+          "first_md": 0.0,
+          "last_md": 3352.2691475098563,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组07/模拟区块A-井组07-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3359.559203,
+          "max_gap_m": 1676.162851
+        },
+        "design_details": {
+          "raw_rows": 3361,
+          "parsed_rows": 3361,
+          "first_md": 0.0,
+          "last_md": 3359.559203,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组07/模拟区块A-井组07-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3242,
+          "parsed_rows": 3242,
+          "first_md": 0.0,
+          "last_md": 3240.588418274417,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组07/模拟区块A-井组07-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3242.486598,
+          "max_gap_m": 1568.697482
+        },
+        "design_details": {
+          "raw_rows": 3244,
+          "parsed_rows": 3244,
+          "first_md": 0.0,
+          "last_md": 3242.486598,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组07/模拟区块A-井组07-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3427,
+          "parsed_rows": 3427,
+          "first_md": 0.0,
+          "last_md": 3425.1659822738284,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组07/模拟区块A-井组07-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3422.750629,
+          "max_gap_m": 1803.886948
+        },
+        "design_details": {
+          "raw_rows": 3424,
+          "parsed_rows": 3424,
+          "first_md": 0.0,
+          "last_md": 3422.750629,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组07/模拟区块A-井组07-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2212,
+          "parsed_rows": 2212,
+          "first_md": 0.0,
+          "last_md": 2211.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组07/模拟区块A-井组07-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3214.082931,
+          "max_gap_m": 2498.744682
+        },
+        "design_details": {
+          "raw_rows": 3216,
+          "parsed_rows": 3216,
+          "first_md": 0.0,
+          "last_md": 3214.082931,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组08/模拟区块A-井组08-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2745,
+          "parsed_rows": 2745,
+          "first_md": 0.0,
+          "last_md": 2743.3698237475883,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组08/模拟区块A-井组08-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2741.994813,
+          "max_gap_m": 1493.48255
+        },
+        "design_details": {
+          "raw_rows": 2743,
+          "parsed_rows": 2743,
+          "first_md": 0.0,
+          "last_md": 2741.994813,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组08/模拟区块A-井组08-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2887,
+          "parsed_rows": 2887,
+          "first_md": 0.0,
+          "last_md": 2885.999124328847,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组08/模拟区块A-井组08-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2881.469226,
+          "max_gap_m": 1838.368832
+        },
+        "design_details": {
+          "raw_rows": 2883,
+          "parsed_rows": 2883,
+          "first_md": 0.0,
+          "last_md": 2881.469226,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组08/模拟区块A-井组08-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2585,
+          "parsed_rows": 2585,
+          "first_md": 0.0,
+          "last_md": 2583.8015356171995,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组08/模拟区块A-井组08-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2584.652996,
+          "max_gap_m": 1647.398871
+        },
+        "design_details": {
+          "raw_rows": 2586,
+          "parsed_rows": 2586,
+          "first_md": 0.0,
+          "last_md": 2584.652996,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组09/模拟区块A-井组09-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 4008,
+          "parsed_rows": 4008,
+          "first_md": 0.0,
+          "last_md": 4006.42933720107,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组09/模拟区块A-井组09-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 4023.061283,
+          "max_gap_m": 2637.6017
+        },
+        "design_details": {
+          "raw_rows": 4025,
+          "parsed_rows": 4025,
+          "first_md": 0.0,
+          "last_md": 4023.061283,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组09/模拟区块A-井组09-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3761,
+          "parsed_rows": 3761,
+          "first_md": 0.0,
+          "last_md": 3759.7697515397817,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组09/模拟区块A-井组09-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3763.727038,
+          "max_gap_m": 2432.84396
+        },
+        "design_details": {
+          "raw_rows": 3765,
+          "parsed_rows": 3765,
+          "first_md": 0.0,
+          "last_md": 3763.727038,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组09/模拟区块A-井组09-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 4008,
+          "parsed_rows": 4008,
+          "first_md": 0.0,
+          "last_md": 4006.825865338651,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组09/模拟区块A-井组09-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 4015.136405,
+          "max_gap_m": 2311.418602
+        },
+        "design_details": {
+          "raw_rows": 4017,
+          "parsed_rows": 4017,
+          "first_md": 0.0,
+          "last_md": 4015.136405,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组10/模拟区块A-井组10-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2859,
+          "parsed_rows": 2859,
+          "first_md": 0.0,
+          "last_md": 2857.6523666778135,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组10/模拟区块A-井组10-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2847.68854,
+          "max_gap_m": 1949.093058
+        },
+        "design_details": {
+          "raw_rows": 2849,
+          "parsed_rows": 2849,
+          "first_md": 0.0,
+          "last_md": 2847.68854,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组10/模拟区块A-井组10-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2571,
+          "parsed_rows": 2571,
+          "first_md": 0.0,
+          "last_md": 2569.0102232659196,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组10/模拟区块A-井组10-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2568.68021,
+          "max_gap_m": 1538.536529
+        },
+        "design_details": {
+          "raw_rows": 2570,
+          "parsed_rows": 2570,
+          "first_md": 0.0,
+          "last_md": 2568.68021,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组10/模拟区块A-井组10-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2927,
+          "parsed_rows": 2927,
+          "first_md": 0.0,
+          "last_md": 2925.8705600736016,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组10/模拟区块A-井组10-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2925.961756,
+          "max_gap_m": 2114.923352
+        },
+        "design_details": {
+          "raw_rows": 2927,
+          "parsed_rows": 2927,
+          "first_md": 0.0,
+          "last_md": 2925.961756,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组10/模拟区块A-井组10-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 1553,
+          "parsed_rows": 1553,
+          "first_md": 0.0,
+          "last_md": 1552.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组10/模拟区块A-井组10-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2867.831618,
+          "max_gap_m": 2210.545331
+        },
+        "design_details": {
+          "raw_rows": 2869,
+          "parsed_rows": 2869,
+          "first_md": 0.0,
+          "last_md": 2867.831618,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组11/模拟区块A-井组11-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2523,
+          "parsed_rows": 2523,
+          "first_md": 0.0,
+          "last_md": 2521.062603203626,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组11/模拟区块A-井组11-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2518.644048,
+          "max_gap_m": 1343.189516
+        },
+        "design_details": {
+          "raw_rows": 2520,
+          "parsed_rows": 2520,
+          "first_md": 0.0,
+          "last_md": 2518.644048,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组11/模拟区块A-井组11-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2715,
+          "parsed_rows": 2715,
+          "first_md": 0.0,
+          "last_md": 2713.277376901984,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组11/模拟区块A-井组11-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2718.419853,
+          "max_gap_m": 1687.012247
+        },
+        "design_details": {
+          "raw_rows": 2720,
+          "parsed_rows": 2720,
+          "first_md": 0.0,
+          "last_md": 2718.419853,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组11/模拟区块A-井组11-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3350,
+          "parsed_rows": 3350,
+          "first_md": 0.0,
+          "last_md": 3348.5728904723583,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组11/模拟区块A-井组11-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3352.739815,
+          "max_gap_m": 1560.741879
+        },
+        "design_details": {
+          "raw_rows": 3354,
+          "parsed_rows": 3354,
+          "first_md": 0.0,
+          "last_md": 3352.739815,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组12/模拟区块A-井组12-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2940,
+          "parsed_rows": 2940,
+          "first_md": 0.0,
+          "last_md": 2938.601291654638,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组12/模拟区块A-井组12-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2935.588779,
+          "max_gap_m": 2082.228624
+        },
+        "design_details": {
+          "raw_rows": 2937,
+          "parsed_rows": 2937,
+          "first_md": 0.0,
+          "last_md": 2935.588779,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组12/模拟区块A-井组12-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2902,
+          "parsed_rows": 2902,
+          "first_md": 0.0,
+          "last_md": 2900.6812007579374,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组12/模拟区块A-井组12-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2909.150558,
+          "max_gap_m": 1262.438018
+        },
+        "design_details": {
+          "raw_rows": 2911,
+          "parsed_rows": 2911,
+          "first_md": 0.0,
+          "last_md": 2909.150558,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组12/模拟区块A-井组12-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2793,
+          "parsed_rows": 2793,
+          "first_md": 0.0,
+          "last_md": 2791.520775934237,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组12/模拟区块A-井组12-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2774.46933,
+          "max_gap_m": 1712.137914
+        },
+        "design_details": {
+          "raw_rows": 2776,
+          "parsed_rows": 2776,
+          "first_md": 0.0,
+          "last_md": 2774.46933,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组13/模拟区块A-井组13-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2800,
+          "parsed_rows": 2800,
+          "first_md": 0.0,
+          "last_md": 2798.1899927175587,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组13/模拟区块A-井组13-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2794.102338,
+          "max_gap_m": 1468.277846
+        },
+        "design_details": {
+          "raw_rows": 2796,
+          "parsed_rows": 2796,
+          "first_md": 0.0,
+          "last_md": 2794.102338,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组13/模拟区块A-井组13-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2618,
+          "parsed_rows": 2618,
+          "first_md": 0.0,
+          "last_md": 2616.0913837408566,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组13/模拟区块A-井组13-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2614.271232,
+          "max_gap_m": 1350.226424
+        },
+        "design_details": {
+          "raw_rows": 2616,
+          "parsed_rows": 2616,
+          "first_md": 0.0,
+          "last_md": 2614.271232,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组13/模拟区块A-井组13-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3139,
+          "parsed_rows": 3139,
+          "first_md": 0.0,
+          "last_md": 3137.9024744277913,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组13/模拟区块A-井组13-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3149.389818,
+          "max_gap_m": 1308.020428
+        },
+        "design_details": {
+          "raw_rows": 3151,
+          "parsed_rows": 3151,
+          "first_md": 0.0,
+          "last_md": 3149.389818,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组13/模拟区块A-井组13-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3128,
+          "parsed_rows": 3128,
+          "first_md": 0.0,
+          "last_md": 3126.3897263490644,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组13/模拟区块A-井组13-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3114.837937,
+          "max_gap_m": 1609.805929
+        },
+        "design_details": {
+          "raw_rows": 3116,
+          "parsed_rows": 3116,
+          "first_md": 0.0,
+          "last_md": 3114.837937,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组13/模拟区块A-井组13-05/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 1868,
+          "parsed_rows": 1868,
+          "first_md": 0.0,
+          "last_md": 1867.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组13/模拟区块A-井组13-05/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2972.938451,
+          "max_gap_m": 1729.230694
+        },
+        "design_details": {
+          "raw_rows": 2974,
+          "parsed_rows": 2974,
+          "first_md": 0.0,
+          "last_md": 2972.938451,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组14/模拟区块A-井组14-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3018,
+          "parsed_rows": 3018,
+          "first_md": 0.0,
+          "last_md": 3016.3914927671285,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组14/模拟区块A-井组14-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3019.018737,
+          "max_gap_m": 1604.547791
+        },
+        "design_details": {
+          "raw_rows": 3021,
+          "parsed_rows": 3021,
+          "first_md": 0.0,
+          "last_md": 3019.018737,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组14/模拟区块A-井组14-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2373,
+          "parsed_rows": 2373,
+          "first_md": 0.0,
+          "last_md": 2371.9375774479067,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组14/模拟区块A-井组14-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2373.678596,
+          "max_gap_m": 1231.372727
+        },
+        "design_details": {
+          "raw_rows": 2375,
+          "parsed_rows": 2375,
+          "first_md": 0.0,
+          "last_md": 2373.678596,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组14/模拟区块A-井组14-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2770,
+          "parsed_rows": 2770,
+          "first_md": 0.0,
+          "last_md": 2768.278815804476,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组14/模拟区块A-井组14-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2767.632755,
+          "max_gap_m": 1488.44196
+        },
+        "design_details": {
+          "raw_rows": 2769,
+          "parsed_rows": 2769,
+          "first_md": 0.0,
+          "last_md": 2767.632755,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组14/模拟区块A-井组14-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2636,
+          "parsed_rows": 2636,
+          "first_md": 0.0,
+          "last_md": 2634.629842864285,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组14/模拟区块A-井组14-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2635.675923,
+          "max_gap_m": 1699.7779
+        },
+        "design_details": {
+          "raw_rows": 2637,
+          "parsed_rows": 2637,
+          "first_md": 0.0,
+          "last_md": 2635.675923,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组15/模拟区块A-井组15-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2662,
+          "parsed_rows": 2662,
+          "first_md": 0.0,
+          "last_md": 2660.1542167209564,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组15/模拟区块A-井组15-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2660.870099,
+          "max_gap_m": 1450.790995
+        },
+        "design_details": {
+          "raw_rows": 2662,
+          "parsed_rows": 2662,
+          "first_md": 0.0,
+          "last_md": 2660.870099,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组15/模拟区块A-井组15-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2687,
+          "parsed_rows": 2687,
+          "first_md": 0.0,
+          "last_md": 2685.2519542483337,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组15/模拟区块A-井组15-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2677.613869,
+          "max_gap_m": 1754.721052
+        },
+        "design_details": {
+          "raw_rows": 2679,
+          "parsed_rows": 2679,
+          "first_md": 0.0,
+          "last_md": 2677.613869,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组15/模拟区块A-井组15-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2993,
+          "parsed_rows": 2993,
+          "first_md": 0.0,
+          "last_md": 2991.9615036414057,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组15/模拟区块A-井组15-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2991.039916,
+          "max_gap_m": 1649.230469
+        },
+        "design_details": {
+          "raw_rows": 2993,
+          "parsed_rows": 2993,
+          "first_md": 0.0,
+          "last_md": 2991.039916,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组15/模拟区块A-井组15-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3015,
+          "parsed_rows": 3015,
+          "first_md": 0.0,
+          "last_md": 3013.1079936052674,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组15/模拟区块A-井组15-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3035.434601,
+          "max_gap_m": 1401.42324
+        },
+        "design_details": {
+          "raw_rows": 3037,
+          "parsed_rows": 3037,
+          "first_md": 0.0,
+          "last_md": 3035.434601,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组16/模拟区块A-井组16-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2893,
+          "parsed_rows": 2893,
+          "first_md": 0.0,
+          "last_md": 2891.6628468551016,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组16/模拟区块A-井组16-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2907.04261,
+          "max_gap_m": 1462.833457
+        },
+        "design_details": {
+          "raw_rows": 2909,
+          "parsed_rows": 2909,
+          "first_md": 0.0,
+          "last_md": 2907.04261,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组16/模拟区块A-井组16-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2958,
+          "parsed_rows": 2958,
+          "first_md": 0.0,
+          "last_md": 2956.795292256825,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组16/模拟区块A-井组16-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2947.096847,
+          "max_gap_m": 1612.487437
+        },
+        "design_details": {
+          "raw_rows": 2949,
+          "parsed_rows": 2949,
+          "first_md": 0.0,
+          "last_md": 2947.096847,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组16/模拟区块A-井组16-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2910,
+          "parsed_rows": 2910,
+          "first_md": 0.0,
+          "last_md": 2908.0594627026258,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组16/模拟区块A-井组16-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2904.114567,
+          "max_gap_m": 1572.291044
+        },
+        "design_details": {
+          "raw_rows": 2906,
+          "parsed_rows": 2906,
+          "first_md": 0.0,
+          "last_md": 2904.114567,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组16/模拟区块A-井组16-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2966,
+          "parsed_rows": 2966,
+          "first_md": 0.0,
+          "last_md": 2964.602139548096,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组16/模拟区块A-井组16-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2965.668943,
+          "max_gap_m": 1914.887703
+        },
+        "design_details": {
+          "raw_rows": 2967,
+          "parsed_rows": 2967,
+          "first_md": 0.0,
+          "last_md": 2965.668943,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组16/模拟区块A-井组16-05/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3167,
+          "parsed_rows": 3167,
+          "first_md": 0.0,
+          "last_md": 3165.911316153046,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组16/模拟区块A-井组16-05/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3146.583359,
+          "max_gap_m": 1944.336041
+        },
+        "design_details": {
+          "raw_rows": 3148,
+          "parsed_rows": 3148,
+          "first_md": 0.0,
+          "last_md": 3146.583359,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组17/模拟区块A-井组17-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2515,
+          "parsed_rows": 2515,
+          "first_md": 0.0,
+          "last_md": 2513.336757173844,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组17/模拟区块A-井组17-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2510.993041,
+          "max_gap_m": 1179.984643
+        },
+        "design_details": {
+          "raw_rows": 2512,
+          "parsed_rows": 2512,
+          "first_md": 0.0,
+          "last_md": 2510.993041,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组17/模拟区块A-井组17-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2871,
+          "parsed_rows": 2871,
+          "first_md": 0.0,
+          "last_md": 2869.811244876978,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组17/模拟区块A-井组17-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2869.224097,
+          "max_gap_m": 1384.258915
+        },
+        "design_details": {
+          "raw_rows": 2871,
+          "parsed_rows": 2871,
+          "first_md": 0.0,
+          "last_md": 2869.224097,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组17/模拟区块A-井组17-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2888,
+          "parsed_rows": 2888,
+          "first_md": 0.0,
+          "last_md": 2886.435874126739,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组17/模拟区块A-井组17-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2878.488429,
+          "max_gap_m": 1723.575226
+        },
+        "design_details": {
+          "raw_rows": 2880,
+          "parsed_rows": 2880,
+          "first_md": 0.0,
+          "last_md": 2878.488429,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组17/模拟区块A-井组17-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2786,
+          "parsed_rows": 2786,
+          "first_md": 0.0,
+          "last_md": 2784.757984525451,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组17/模拟区块A-井组17-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2801.958585,
+          "max_gap_m": 1820.726288
+        },
+        "design_details": {
+          "raw_rows": 2803,
+          "parsed_rows": 2803,
+          "first_md": 0.0,
+          "last_md": 2801.958585,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组17/模拟区块A-井组17-05/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2479,
+          "parsed_rows": 2479,
+          "first_md": 0.0,
+          "last_md": 2477.6340032216035,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组17/模拟区块A-井组17-05/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2469.673908,
+          "max_gap_m": 1539.726518
+        },
+        "design_details": {
+          "raw_rows": 2471,
+          "parsed_rows": 2471,
+          "first_md": 0.0,
+          "last_md": 2469.673908,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组17/模拟区块A-井组17-06/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2575,
+          "parsed_rows": 2575,
+          "first_md": 0.0,
+          "last_md": 2573.6071518370536,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组17/模拟区块A-井组17-06/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2560.647215,
+          "max_gap_m": 1177.411415
+        },
+        "design_details": {
+          "raw_rows": 2562,
+          "parsed_rows": 2562,
+          "first_md": 0.0,
+          "last_md": 2560.647215,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组17/模拟区块A-井组17-07/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 1752,
+          "parsed_rows": 1752,
+          "first_md": 0.0,
+          "last_md": 1751.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块A/模拟区块A-井组17/模拟区块A-井组17-07/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3328.776208,
+          "max_gap_m": 1768.985071
+        },
+        "design_details": {
+          "raw_rows": 3330,
+          "parsed_rows": 3330,
+          "first_md": 0.0,
+          "last_md": 3328.776208,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组01/模拟区块B-井组01-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3330,
+          "parsed_rows": 3330,
+          "first_md": 0.0,
+          "last_md": 3328.5035982680843,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组01/模拟区块B-井组01-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3320.484073,
+          "max_gap_m": 1553.020881
+        },
+        "design_details": {
+          "raw_rows": 3322,
+          "parsed_rows": 3322,
+          "first_md": 0.0,
+          "last_md": 3320.484073,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组01/模拟区块B-井组01-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2572,
+          "parsed_rows": 2572,
+          "first_md": 0.0,
+          "last_md": 2571.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组01/模拟区块B-井组01-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3061.041476,
+          "max_gap_m": 1379.484441
+        },
+        "design_details": {
+          "raw_rows": 3063,
+          "parsed_rows": 3063,
+          "first_md": 0.0,
+          "last_md": 3061.041476,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组02/模拟区块B-井组02-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2752,
+          "parsed_rows": 2752,
+          "first_md": 0.0,
+          "last_md": 2750.519547523908,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组02/模拟区块B-井组02-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 4,
+          "parsed_rows": 4,
+          "first_md": 0.0,
+          "last_md": 2740.548187,
+          "max_gap_m": 1581.821303
+        },
+        "design_details": {
+          "raw_rows": 2742,
+          "parsed_rows": 2742,
+          "first_md": 0.0,
+          "last_md": 2740.548187,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组03/模拟区块B-井组03-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2585,
+          "parsed_rows": 2585,
+          "first_md": 0.0,
+          "last_md": 2583.8278173439803,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组03/模拟区块B-井组03-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 4,
+          "parsed_rows": 4,
+          "first_md": 0.0,
+          "last_md": 2584.060266,
+          "max_gap_m": 1669.110896
+        },
+        "design_details": {
+          "raw_rows": 2586,
+          "parsed_rows": 2586,
+          "first_md": 0.0,
+          "last_md": 2584.060266,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组04/模拟区块B-井组04-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2852,
+          "parsed_rows": 2852,
+          "first_md": 0.0,
+          "last_md": 2850.928000543886,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组04/模拟区块B-井组04-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2843.897097,
+          "max_gap_m": 1260.811115
+        },
+        "design_details": {
+          "raw_rows": 2845,
+          "parsed_rows": 2845,
+          "first_md": 0.0,
+          "last_md": 2843.897097,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组04/模拟区块B-井组04-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2511,
+          "parsed_rows": 2511,
+          "first_md": 0.0,
+          "last_md": 2509.635844679243,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组04/模拟区块B-井组04-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2508.171042,
+          "max_gap_m": 1231.140814
+        },
+        "design_details": {
+          "raw_rows": 2510,
+          "parsed_rows": 2510,
+          "first_md": 0.0,
+          "last_md": 2508.171042,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组04/模拟区块B-井组04-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2119,
+          "parsed_rows": 2119,
+          "first_md": 0.0,
+          "last_md": 2118.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组04/模拟区块B-井组04-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3035.148115,
+          "max_gap_m": 1768.660273
+        },
+        "design_details": {
+          "raw_rows": 3037,
+          "parsed_rows": 3037,
+          "first_md": 0.0,
+          "last_md": 3035.148115,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2966,
+          "parsed_rows": 2966,
+          "first_md": 0.0,
+          "last_md": 2964.9759008463993,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2973.992397,
+          "max_gap_m": 1640.559039
+        },
+        "design_details": {
+          "raw_rows": 2975,
+          "parsed_rows": 2975,
+          "first_md": 0.0,
+          "last_md": 2973.992397,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2559,
+          "parsed_rows": 2559,
+          "first_md": 0.0,
+          "last_md": 2557.3337076608327,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2557.338362,
+          "max_gap_m": 1024.977536
+        },
+        "design_details": {
+          "raw_rows": 2559,
+          "parsed_rows": 2559,
+          "first_md": 0.0,
+          "last_md": 2557.338362,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2712,
+          "parsed_rows": 2712,
+          "first_md": 0.0,
+          "last_md": 2710.5201378206807,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2713.19134,
+          "max_gap_m": 1333.893929
+        },
+        "design_details": {
+          "raw_rows": 2715,
+          "parsed_rows": 2715,
+          "first_md": 0.0,
+          "last_md": 2713.19134,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2919,
+          "parsed_rows": 2919,
+          "first_md": 0.0,
+          "last_md": 2917.271933373905,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2911.262699,
+          "max_gap_m": 1809.487223
+        },
+        "design_details": {
+          "raw_rows": 2913,
+          "parsed_rows": 2913,
+          "first_md": 0.0,
+          "last_md": 2911.262699,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2933,
+          "parsed_rows": 2933,
+          "first_md": 0.0,
+          "last_md": 2931.8769071274924,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2924.117707,
+          "max_gap_m": 1710.294941
+        },
+        "design_details": {
+          "raw_rows": 2926,
+          "parsed_rows": 2926,
+          "first_md": 0.0,
+          "last_md": 2924.117707,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3061,
+          "parsed_rows": 3061,
+          "first_md": 0.0,
+          "last_md": 3059.174520195048,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3075.633961,
+          "max_gap_m": 1627.349062
+        },
+        "design_details": {
+          "raw_rows": 3077,
+          "parsed_rows": 3077,
+          "first_md": 0.0,
+          "last_md": 3075.633961,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2673,
+          "parsed_rows": 2673,
+          "first_md": 0.0,
+          "last_md": 2671.678605535084,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2662.80127,
+          "max_gap_m": 1193.117151
+        },
+        "design_details": {
+          "raw_rows": 2664,
+          "parsed_rows": 2664,
+          "first_md": 0.0,
+          "last_md": 2662.80127,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2125,
+          "parsed_rows": 2125,
+          "first_md": 0.0,
+          "last_md": 2124.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3046.369168,
+          "max_gap_m": 1151.123563
+        },
+        "design_details": {
+          "raw_rows": 3048,
+          "parsed_rows": 3048,
+          "first_md": 0.0,
+          "last_md": 3046.369168,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组08/模拟区块B-井组08-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3032,
+          "parsed_rows": 3032,
+          "first_md": 0.0,
+          "last_md": 3030.783056510999,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组08/模拟区块B-井组08-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3029.693922,
+          "max_gap_m": 1593.706507
+        },
+        "design_details": {
+          "raw_rows": 3031,
+          "parsed_rows": 3031,
+          "first_md": 0.0,
+          "last_md": 3029.693922,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组08/模拟区块B-井组08-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2684,
+          "parsed_rows": 2684,
+          "first_md": 0.0,
+          "last_md": 2682.280687958673,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组08/模拟区块B-井组08-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2681.477663,
+          "max_gap_m": 1764.392196
+        },
+        "design_details": {
+          "raw_rows": 2683,
+          "parsed_rows": 2683,
+          "first_md": 0.0,
+          "last_md": 2681.477663,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组08/模拟区块B-井组08-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2441,
+          "parsed_rows": 2441,
+          "first_md": 0.0,
+          "last_md": 2439.447441969308,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组08/模拟区块B-井组08-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2436.463908,
+          "max_gap_m": 1243.030038
+        },
+        "design_details": {
+          "raw_rows": 2438,
+          "parsed_rows": 2438,
+          "first_md": 0.0,
+          "last_md": 2436.463908,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组09/模拟区块B-井组09-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3172,
+          "parsed_rows": 3172,
+          "first_md": 0.0,
+          "last_md": 3170.835519940849,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组09/模拟区块B-井组09-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3168.608344,
+          "max_gap_m": 1814.856777
+        },
+        "design_details": {
+          "raw_rows": 3170,
+          "parsed_rows": 3170,
+          "first_md": 0.0,
+          "last_md": 3168.608344,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组09/模拟区块B-井组09-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2846,
+          "parsed_rows": 2846,
+          "first_md": 0.0,
+          "last_md": 2844.470875277263,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组09/模拟区块B-井组09-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2842.557405,
+          "max_gap_m": 1124.766968
+        },
+        "design_details": {
+          "raw_rows": 2844,
+          "parsed_rows": 2844,
+          "first_md": 0.0,
+          "last_md": 2842.557405,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组09/模拟区块B-井组09-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2631,
+          "parsed_rows": 2631,
+          "first_md": 0.0,
+          "last_md": 2629.5193131017068,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组09/模拟区块B-井组09-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2635.5059,
+          "max_gap_m": 1668.467522
+        },
+        "design_details": {
+          "raw_rows": 2637,
+          "parsed_rows": 2637,
+          "first_md": 0.0,
+          "last_md": 2635.5059,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组10/模拟区块B-井组10-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3116,
+          "parsed_rows": 3116,
+          "first_md": 0.0,
+          "last_md": 3114.2421141353166,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组10/模拟区块B-井组10-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3127.220449,
+          "max_gap_m": 1487.649625
+        },
+        "design_details": {
+          "raw_rows": 3129,
+          "parsed_rows": 3129,
+          "first_md": 0.0,
+          "last_md": 3127.220449,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组10/模拟区块B-井组10-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2750,
+          "parsed_rows": 2750,
+          "first_md": 0.0,
+          "last_md": 2748.772341783544,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组10/模拟区块B-井组10-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2744.201164,
+          "max_gap_m": 1788.340439
+        },
+        "design_details": {
+          "raw_rows": 2746,
+          "parsed_rows": 2746,
+          "first_md": 0.0,
+          "last_md": 2744.201164,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组10/模拟区块B-井组10-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2763,
+          "parsed_rows": 2763,
+          "first_md": 0.0,
+          "last_md": 2761.801482896476,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组10/模拟区块B-井组10-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2748.227476,
+          "max_gap_m": 1070.529498
+        },
+        "design_details": {
+          "raw_rows": 2750,
+          "parsed_rows": 2750,
+          "first_md": 0.0,
+          "last_md": 2748.227476,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组10/模拟区块B-井组10-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2035,
+          "parsed_rows": 2035,
+          "first_md": 0.0,
+          "last_md": 2034.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组10/模拟区块B-井组10-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2873.461618,
+          "max_gap_m": 1347.071573
+        },
+        "design_details": {
+          "raw_rows": 2875,
+          "parsed_rows": 2875,
+          "first_md": 0.0,
+          "last_md": 2873.461618,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组11/模拟区块B-井组11-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3094,
+          "parsed_rows": 3094,
+          "first_md": 0.0,
+          "last_md": 3092.912768346151,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组11/模拟区块B-井组11-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3092.095745,
+          "max_gap_m": 1261.504374
+        },
+        "design_details": {
+          "raw_rows": 3094,
+          "parsed_rows": 3094,
+          "first_md": 0.0,
+          "last_md": 3092.095745,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组11/模拟区块B-井组11-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2889,
+          "parsed_rows": 2889,
+          "first_md": 0.0,
+          "last_md": 2887.2882659933016,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组11/模拟区块B-井组11-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2893.454809,
+          "max_gap_m": 1597.697032
+        },
+        "design_details": {
+          "raw_rows": 2895,
+          "parsed_rows": 2895,
+          "first_md": 0.0,
+          "last_md": 2893.454809,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组11/模拟区块B-井组11-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2999,
+          "parsed_rows": 2999,
+          "first_md": 0.0,
+          "last_md": 2997.898606732362,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组11/模拟区块B-井组11-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2999.769245,
+          "max_gap_m": 1442.385952
+        },
+        "design_details": {
+          "raw_rows": 3001,
+          "parsed_rows": 3001,
+          "first_md": 0.0,
+          "last_md": 2999.769245,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组12/模拟区块B-井组12-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3101,
+          "parsed_rows": 3101,
+          "first_md": 0.0,
+          "last_md": 3099.0593901479956,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组12/模拟区块B-井组12-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3107.496734,
+          "max_gap_m": 1832.973229
+        },
+        "design_details": {
+          "raw_rows": 3109,
+          "parsed_rows": 3109,
+          "first_md": 0.0,
+          "last_md": 3107.496734,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组12/模拟区块B-井组12-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3399,
+          "parsed_rows": 3399,
+          "first_md": 0.0,
+          "last_md": 3397.2974766929806,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组12/模拟区块B-井组12-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3404.883838,
+          "max_gap_m": 1880.805706
+        },
+        "design_details": {
+          "raw_rows": 3406,
+          "parsed_rows": 3406,
+          "first_md": 0.0,
+          "last_md": 3404.883838,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组12/模拟区块B-井组12-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3156,
+          "parsed_rows": 3156,
+          "first_md": 0.0,
+          "last_md": 3154.0133836308737,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组12/模拟区块B-井组12-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3159.274189,
+          "max_gap_m": 1977.863463
+        },
+        "design_details": {
+          "raw_rows": 3161,
+          "parsed_rows": 3161,
+          "first_md": 0.0,
+          "last_md": 3159.274189,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组13/模拟区块B-井组13-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3004,
+          "parsed_rows": 3004,
+          "first_md": 0.0,
+          "last_md": 3002.116948430658,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组13/模拟区块B-井组13-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2998.597071,
+          "max_gap_m": 1219.063788
+        },
+        "design_details": {
+          "raw_rows": 3000,
+          "parsed_rows": 3000,
+          "first_md": 0.0,
+          "last_md": 2998.597071,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组13/模拟区块B-井组13-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3235,
+          "parsed_rows": 3235,
+          "first_md": 0.0,
+          "last_md": 3233.084190009124,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组13/模拟区块B-井组13-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3243.670334,
+          "max_gap_m": 1671.275486
+        },
+        "design_details": {
+          "raw_rows": 3245,
+          "parsed_rows": 3245,
+          "first_md": 0.0,
+          "last_md": 3243.670334,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组13/模拟区块B-井组13-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3331,
+          "parsed_rows": 3331,
+          "first_md": 0.0,
+          "last_md": 3329.872920693503,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组13/模拟区块B-井组13-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3324.949099,
+          "max_gap_m": 2082.266964
+        },
+        "design_details": {
+          "raw_rows": 3326,
+          "parsed_rows": 3326,
+          "first_md": 0.0,
+          "last_md": 3324.949099,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组13/模拟区块B-井组13-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3096,
+          "parsed_rows": 3096,
+          "first_md": 0.0,
+          "last_md": 3094.6072018597497,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组13/模拟区块B-井组13-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3100.772697,
+          "max_gap_m": 1697.136887
+        },
+        "design_details": {
+          "raw_rows": 3102,
+          "parsed_rows": 3102,
+          "first_md": 0.0,
+          "last_md": 3100.772697,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组13/模拟区块B-井组13-05/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 1871,
+          "parsed_rows": 1871,
+          "first_md": 0.0,
+          "last_md": 1870.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组13/模拟区块B-井组13-05/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2979.10276,
+          "max_gap_m": 2369.043031
+        },
+        "design_details": {
+          "raw_rows": 2981,
+          "parsed_rows": 2981,
+          "first_md": 0.0,
+          "last_md": 2979.10276,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组14/模拟区块B-井组14-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2491,
+          "parsed_rows": 2491,
+          "first_md": 0.0,
+          "last_md": 2489.923783082024,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组14/模拟区块B-井组14-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2489.935822,
+          "max_gap_m": 1575.30276
+        },
+        "design_details": {
+          "raw_rows": 2491,
+          "parsed_rows": 2491,
+          "first_md": 0.0,
+          "last_md": 2489.935822,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组14/模拟区块B-井组14-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2987,
+          "parsed_rows": 2987,
+          "first_md": 0.0,
+          "last_md": 2985.687050569126,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组14/模拟区块B-井组14-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2982.424728,
+          "max_gap_m": 1384.16238
+        },
+        "design_details": {
+          "raw_rows": 2984,
+          "parsed_rows": 2984,
+          "first_md": 0.0,
+          "last_md": 2982.424728,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组14/模拟区块B-井组14-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3139,
+          "parsed_rows": 3139,
+          "first_md": 0.0,
+          "last_md": 3137.849527278737,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组14/模拟区块B-井组14-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3134.926223,
+          "max_gap_m": 1574.875025
+        },
+        "design_details": {
+          "raw_rows": 3136,
+          "parsed_rows": 3136,
+          "first_md": 0.0,
+          "last_md": 3134.926223,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组14/模拟区块B-井组14-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2815,
+          "parsed_rows": 2815,
+          "first_md": 0.0,
+          "last_md": 2813.433020332851,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组14/模拟区块B-井组14-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2804.188196,
+          "max_gap_m": 1858.441874
+        },
+        "design_details": {
+          "raw_rows": 2806,
+          "parsed_rows": 2806,
+          "first_md": 0.0,
+          "last_md": 2804.188196,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组15/模拟区块B-井组15-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2793,
+          "parsed_rows": 2793,
+          "first_md": 0.0,
+          "last_md": 2791.299549344274,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组15/模拟区块B-井组15-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2801.833705,
+          "max_gap_m": 1537.364226
+        },
+        "design_details": {
+          "raw_rows": 2803,
+          "parsed_rows": 2803,
+          "first_md": 0.0,
+          "last_md": 2801.833705,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组15/模拟区块B-井组15-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2912,
+          "parsed_rows": 2912,
+          "first_md": 0.0,
+          "last_md": 2910.5227705723937,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组15/模拟区块B-井组15-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2904.288942,
+          "max_gap_m": 1151.602026
+        },
+        "design_details": {
+          "raw_rows": 2906,
+          "parsed_rows": 2906,
+          "first_md": 0.0,
+          "last_md": 2904.288942,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组15/模拟区块B-井组15-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2867,
+          "parsed_rows": 2867,
+          "first_md": 0.0,
+          "last_md": 2865.573104978803,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组15/模拟区块B-井组15-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2864.131074,
+          "max_gap_m": 1778.947741
+        },
+        "design_details": {
+          "raw_rows": 2866,
+          "parsed_rows": 2866,
+          "first_md": 0.0,
+          "last_md": 2864.131074,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组15/模拟区块B-井组15-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2590,
+          "parsed_rows": 2590,
+          "first_md": 0.0,
+          "last_md": 2588.338608661866,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组15/模拟区块B-井组15-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2585.76737,
+          "max_gap_m": 1581.937806
+        },
+        "design_details": {
+          "raw_rows": 2587,
+          "parsed_rows": 2587,
+          "first_md": 0.0,
+          "last_md": 2585.76737,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组16/模拟区块B-井组16-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2460,
+          "parsed_rows": 2460,
+          "first_md": 0.0,
+          "last_md": 2458.621455996169,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组16/模拟区块B-井组16-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2456.51218,
+          "max_gap_m": 1295.236781
+        },
+        "design_details": {
+          "raw_rows": 2458,
+          "parsed_rows": 2458,
+          "first_md": 0.0,
+          "last_md": 2456.51218,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组16/模拟区块B-井组16-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2703,
+          "parsed_rows": 2703,
+          "first_md": 0.0,
+          "last_md": 2701.2114950606233,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组16/模拟区块B-井组16-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2698.241619,
+          "max_gap_m": 1743.112604
+        },
+        "design_details": {
+          "raw_rows": 2700,
+          "parsed_rows": 2700,
+          "first_md": 0.0,
+          "last_md": 2698.241619,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组16/模拟区块B-井组16-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2899,
+          "parsed_rows": 2899,
+          "first_md": 0.0,
+          "last_md": 2897.3102824681487,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组16/模拟区块B-井组16-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2901.752796,
+          "max_gap_m": 1751.961092
+        },
+        "design_details": {
+          "raw_rows": 2903,
+          "parsed_rows": 2903,
+          "first_md": 0.0,
+          "last_md": 2901.752796,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组16/模拟区块B-井组16-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3468,
+          "parsed_rows": 3468,
+          "first_md": 0.0,
+          "last_md": 3466.2316928163746,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组16/模拟区块B-井组16-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3463.644902,
+          "max_gap_m": 1638.575776
+        },
+        "design_details": {
+          "raw_rows": 3465,
+          "parsed_rows": 3465,
+          "first_md": 0.0,
+          "last_md": 3463.644902,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组16/模拟区块B-井组16-05/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2684,
+          "parsed_rows": 2684,
+          "first_md": 0.0,
+          "last_md": 2682.374292464214,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组16/模拟区块B-井组16-05/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2688.055448,
+          "max_gap_m": 1748.808437
+        },
+        "design_details": {
+          "raw_rows": 2690,
+          "parsed_rows": 2690,
+          "first_md": 0.0,
+          "last_md": 2688.055448,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组17/模拟区块B-井组17-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3461,
+          "parsed_rows": 3461,
+          "first_md": 0.0,
+          "last_md": 3459.299277207115,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组17/模拟区块B-井组17-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3458.825202,
+          "max_gap_m": 2311.897506
+        },
+        "design_details": {
+          "raw_rows": 3460,
+          "parsed_rows": 3460,
+          "first_md": 0.0,
+          "last_md": 3458.825202,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组17/模拟区块B-井组17-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3556,
+          "parsed_rows": 3556,
+          "first_md": 0.0,
+          "last_md": 3554.834539798013,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组17/模拟区块B-井组17-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3550.298313,
+          "max_gap_m": 2208.699295
+        },
+        "design_details": {
+          "raw_rows": 3552,
+          "parsed_rows": 3552,
+          "first_md": 0.0,
+          "last_md": 3550.298313,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组17/模拟区块B-井组17-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3386,
+          "parsed_rows": 3386,
+          "first_md": 0.0,
+          "last_md": 3384.695795171455,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组17/模拟区块B-井组17-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3376.050594,
+          "max_gap_m": 2270.497811
+        },
+        "design_details": {
+          "raw_rows": 3378,
+          "parsed_rows": 3378,
+          "first_md": 0.0,
+          "last_md": 3376.050594,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组17/模拟区块B-井组17-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3267,
+          "parsed_rows": 3267,
+          "first_md": 0.0,
+          "last_md": 3265.000464379849,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组17/模拟区块B-井组17-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3263.985067,
+          "max_gap_m": 1916.891047
+        },
+        "design_details": {
+          "raw_rows": 3265,
+          "parsed_rows": 3265,
+          "first_md": 0.0,
+          "last_md": 3263.985067,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组17/模拟区块B-井组17-05/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3054,
+          "parsed_rows": 3054,
+          "first_md": 0.0,
+          "last_md": 3052.684120322145,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组17/模拟区块B-井组17-05/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3047.214808,
+          "max_gap_m": 2161.500277
+        },
+        "design_details": {
+          "raw_rows": 3049,
+          "parsed_rows": 3049,
+          "first_md": 0.0,
+          "last_md": 3047.214808,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组17/模拟区块B-井组17-06/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3438,
+          "parsed_rows": 3438,
+          "first_md": 0.0,
+          "last_md": 3436.072509384791,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组17/模拟区块B-井组17-06/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3419.341263,
+          "max_gap_m": 2382.082837
+        },
+        "design_details": {
+          "raw_rows": 3421,
+          "parsed_rows": 3421,
+          "first_md": 0.0,
+          "last_md": 3419.341263,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组17/模拟区块B-井组17-07/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 1672,
+          "parsed_rows": 1672,
+          "first_md": 0.0,
+          "last_md": 1671.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块B/模拟区块B-井组17/模拟区块B-井组17-07/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3128.385116,
+          "max_gap_m": 2022.63641
+        },
+        "design_details": {
+          "raw_rows": 3130,
+          "parsed_rows": 3130,
+          "first_md": 0.0,
+          "last_md": 3128.385116,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3275,
+          "parsed_rows": 3275,
+          "first_md": 0.0,
+          "last_md": 3273.8086826961217,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3289.74643,
+          "max_gap_m": 1905.055645
+        },
+        "design_details": {
+          "raw_rows": 3291,
+          "parsed_rows": 3291,
+          "first_md": 0.0,
+          "last_md": 3289.74643,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3535,
+          "parsed_rows": 3535,
+          "first_md": 0.0,
+          "last_md": 3533.2261436680856,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3548.833427,
+          "max_gap_m": 1980.677321
+        },
+        "design_details": {
+          "raw_rows": 3550,
+          "parsed_rows": 3550,
+          "first_md": 0.0,
+          "last_md": 3548.833427,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2661,
+          "parsed_rows": 2661,
+          "first_md": 0.0,
+          "last_md": 2659.4151462704463,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2657.894401,
+          "max_gap_m": 1547.462784
+        },
+        "design_details": {
+          "raw_rows": 2659,
+          "parsed_rows": 2659,
+          "first_md": 0.0,
+          "last_md": 2657.894401,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3341,
+          "parsed_rows": 3341,
+          "first_md": 0.0,
+          "last_md": 3339.6137287246165,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3343.199373,
+          "max_gap_m": 2017.90635
+        },
+        "design_details": {
+          "raw_rows": 3345,
+          "parsed_rows": 3345,
+          "first_md": 0.0,
+          "last_md": 3343.199373,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-05/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3033,
+          "parsed_rows": 3033,
+          "first_md": 0.0,
+          "last_md": 3031.579878628055,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-05/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3027.845745,
+          "max_gap_m": 1887.352946
+        },
+        "design_details": {
+          "raw_rows": 3029,
+          "parsed_rows": 3029,
+          "first_md": 0.0,
+          "last_md": 3027.845745,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-06/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3232,
+          "parsed_rows": 3232,
+          "first_md": 0.0,
+          "last_md": 3230.0645695387075,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-06/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3226.848525,
+          "max_gap_m": 1528.266969
+        },
+        "design_details": {
+          "raw_rows": 3228,
+          "parsed_rows": 3228,
+          "first_md": 0.0,
+          "last_md": 3226.848525,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-07/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3274,
+          "parsed_rows": 3274,
+          "first_md": 0.0,
+          "last_md": 3272.5938641735784,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-07/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3269.288819,
+          "max_gap_m": 1642.129823
+        },
+        "design_details": {
+          "raw_rows": 3271,
+          "parsed_rows": 3271,
+          "first_md": 0.0,
+          "last_md": 3269.288819,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-08/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3071,
+          "parsed_rows": 3071,
+          "first_md": 0.0,
+          "last_md": 3069.6929260167462,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-08/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3057.722781,
+          "max_gap_m": 1863.839773
+        },
+        "design_details": {
+          "raw_rows": 3059,
+          "parsed_rows": 3059,
+          "first_md": 0.0,
+          "last_md": 3057.722781,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-09/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3170,
+          "parsed_rows": 3170,
+          "first_md": 0.0,
+          "last_md": 3168.6837823215587,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-09/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3168.809676,
+          "max_gap_m": 1773.56174
+        },
+        "design_details": {
+          "raw_rows": 3170,
+          "parsed_rows": 3170,
+          "first_md": 0.0,
+          "last_md": 3168.809676,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-10/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3375,
+          "parsed_rows": 3375,
+          "first_md": 0.0,
+          "last_md": 3373.849324878671,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-10/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3374.91868,
+          "max_gap_m": 2016.941883
+        },
+        "design_details": {
+          "raw_rows": 3376,
+          "parsed_rows": 3376,
+          "first_md": 0.0,
+          "last_md": 3374.91868,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-11/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3001,
+          "parsed_rows": 3001,
+          "first_md": 0.0,
+          "last_md": 3000.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-11/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3261.632298,
+          "max_gap_m": 1979.778427
+        },
+        "design_details": {
+          "raw_rows": 3263,
+          "parsed_rows": 3263,
+          "first_md": 0.0,
+          "last_md": 3261.632298,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-12/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2899,
+          "parsed_rows": 2899,
+          "first_md": 0.0,
+          "last_md": 2898.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-12/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3404.245267,
+          "max_gap_m": 2370.078936
+        },
+        "design_details": {
+          "raw_rows": 3406,
+          "parsed_rows": 3406,
+          "first_md": 0.0,
+          "last_md": 3404.245267,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-13/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2139,
+          "parsed_rows": 2139,
+          "first_md": 0.0,
+          "last_md": 2138.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-13/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3073.370699,
+          "max_gap_m": 1783.278548
+        },
+        "design_details": {
+          "raw_rows": 3075,
+          "parsed_rows": 3075,
+          "first_md": 0.0,
+          "last_md": 3073.370699,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3081,
+          "parsed_rows": 3081,
+          "first_md": 0.0,
+          "last_md": 3079.279812351455,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3086.093622,
+          "max_gap_m": 1304.122265
+        },
+        "design_details": {
+          "raw_rows": 3088,
+          "parsed_rows": 3088,
+          "first_md": 0.0,
+          "last_md": 3086.093622,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2997,
+          "parsed_rows": 2997,
+          "first_md": 0.0,
+          "last_md": 2995.0239296276804,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2991.299022,
+          "max_gap_m": 1960.61338
+        },
+        "design_details": {
+          "raw_rows": 2993,
+          "parsed_rows": 2993,
+          "first_md": 0.0,
+          "last_md": 2991.299022,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3050,
+          "parsed_rows": 3050,
+          "first_md": 0.0,
+          "last_md": 3048.4847570250517,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3053.635639,
+          "max_gap_m": 1557.879996
+        },
+        "design_details": {
+          "raw_rows": 3055,
+          "parsed_rows": 3055,
+          "first_md": 0.0,
+          "last_md": 3053.635639,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3176,
+          "parsed_rows": 3176,
+          "first_md": 0.0,
+          "last_md": 3174.585777775855,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3161.863008,
+          "max_gap_m": 2023.694328
+        },
+        "design_details": {
+          "raw_rows": 3163,
+          "parsed_rows": 3163,
+          "first_md": 0.0,
+          "last_md": 3161.863008,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-05/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3339,
+          "parsed_rows": 3339,
+          "first_md": 0.0,
+          "last_md": 3337.9088248043245,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-05/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3330.188166,
+          "max_gap_m": 1794.787516
+        },
+        "design_details": {
+          "raw_rows": 3332,
+          "parsed_rows": 3332,
+          "first_md": 0.0,
+          "last_md": 3330.188166,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-06/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3079,
+          "parsed_rows": 3079,
+          "first_md": 0.0,
+          "last_md": 3077.5378558502234,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-06/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3077.286449,
+          "max_gap_m": 2112.665053
+        },
+        "design_details": {
+          "raw_rows": 3079,
+          "parsed_rows": 3079,
+          "first_md": 0.0,
+          "last_md": 3077.286449,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-07/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3093,
+          "parsed_rows": 3093,
+          "first_md": 0.0,
+          "last_md": 3091.176563983744,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-07/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3081.2091,
+          "max_gap_m": 1240.098697
+        },
+        "design_details": {
+          "raw_rows": 3083,
+          "parsed_rows": 3083,
+          "first_md": 0.0,
+          "last_md": 3081.2091,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-08/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2655,
+          "parsed_rows": 2655,
+          "first_md": 0.0,
+          "last_md": 2653.445453835725,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-08/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2647.500741,
+          "max_gap_m": 1433.682413
+        },
+        "design_details": {
+          "raw_rows": 2649,
+          "parsed_rows": 2649,
+          "first_md": 0.0,
+          "last_md": 2647.500741,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-09/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3244,
+          "parsed_rows": 3244,
+          "first_md": 0.0,
+          "last_md": 3242.769689725205,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-09/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3247.966416,
+          "max_gap_m": 1815.724253
+        },
+        "design_details": {
+          "raw_rows": 3249,
+          "parsed_rows": 3249,
+          "first_md": 0.0,
+          "last_md": 3247.966416,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-10/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3114,
+          "parsed_rows": 3114,
+          "first_md": 0.0,
+          "last_md": 3112.8660388052162,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-10/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3106.839029,
+          "max_gap_m": 1873.274197
+        },
+        "design_details": {
+          "raw_rows": 3108,
+          "parsed_rows": 3108,
+          "first_md": 0.0,
+          "last_md": 3106.839029,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-11/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3089,
+          "parsed_rows": 3089,
+          "first_md": 0.0,
+          "last_md": 3087.564771750419,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-11/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3085.312411,
+          "max_gap_m": 1689.871158
+        },
+        "design_details": {
+          "raw_rows": 3087,
+          "parsed_rows": 3087,
+          "first_md": 0.0,
+          "last_md": 3085.312411,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-12/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2999,
+          "parsed_rows": 2999,
+          "first_md": 0.0,
+          "last_md": 2997.965464490133,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-12/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2999.040279,
+          "max_gap_m": 1278.026509
+        },
+        "design_details": {
+          "raw_rows": 3001,
+          "parsed_rows": 3001,
+          "first_md": 0.0,
+          "last_md": 2999.040279,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-13/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2949,
+          "parsed_rows": 2949,
+          "first_md": 0.0,
+          "last_md": 2947.4817415426182,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-13/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2947.409551,
+          "max_gap_m": 1907.224246
+        },
+        "design_details": {
+          "raw_rows": 2949,
+          "parsed_rows": 2949,
+          "first_md": 0.0,
+          "last_md": 2947.409551,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-14/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2696,
+          "parsed_rows": 2696,
+          "first_md": 0.0,
+          "last_md": 2694.932747908259,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-14/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2692.823483,
+          "max_gap_m": 1503.489791
+        },
+        "design_details": {
+          "raw_rows": 2694,
+          "parsed_rows": 2694,
+          "first_md": 0.0,
+          "last_md": 2692.823483,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-15/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3313,
+          "parsed_rows": 3313,
+          "first_md": 0.0,
+          "last_md": 3311.967372141746,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-15/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3303.673158,
+          "max_gap_m": 1528.277797
+        },
+        "design_details": {
+          "raw_rows": 3305,
+          "parsed_rows": 3305,
+          "first_md": 0.0,
+          "last_md": 3303.673158,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-16/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2281,
+          "parsed_rows": 2281,
+          "first_md": 0.0,
+          "last_md": 2280.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-16/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3347.553296,
+          "max_gap_m": 1840.686327
+        },
+        "design_details": {
+          "raw_rows": 3349,
+          "parsed_rows": 3349,
+          "first_md": 0.0,
+          "last_md": 3347.553296,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-17/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 1876,
+          "parsed_rows": 1876,
+          "first_md": 0.0,
+          "last_md": 1875.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-17/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2990.168187,
+          "max_gap_m": 1379.000519
+        },
+        "design_details": {
+          "raw_rows": 2992,
+          "parsed_rows": 2992,
+          "first_md": 0.0,
+          "last_md": 2990.168187,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-18/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 1438,
+          "parsed_rows": 1438,
+          "first_md": 0.0,
+          "last_md": 1437.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-18/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2744.585589,
+          "max_gap_m": 1935.500384
+        },
+        "design_details": {
+          "raw_rows": 2746,
+          "parsed_rows": 2746,
+          "first_md": 0.0,
+          "last_md": 2744.585589,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3070,
+          "parsed_rows": 3070,
+          "first_md": 0.0,
+          "last_md": 3068.8941607708234,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3075.612533,
+          "max_gap_m": 1808.378773
+        },
+        "design_details": {
+          "raw_rows": 3077,
+          "parsed_rows": 3077,
+          "first_md": 0.0,
+          "last_md": 3075.612533,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2446,
+          "parsed_rows": 2446,
+          "first_md": 0.0,
+          "last_md": 2444.9885084776784,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2449.939744,
+          "max_gap_m": 1122.631756
+        },
+        "design_details": {
+          "raw_rows": 2451,
+          "parsed_rows": 2451,
+          "first_md": 0.0,
+          "last_md": 2449.939744,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2529,
+          "parsed_rows": 2529,
+          "first_md": 0.0,
+          "last_md": 2527.4003131953996,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2522.18598,
+          "max_gap_m": 1522.351681
+        },
+        "design_details": {
+          "raw_rows": 2524,
+          "parsed_rows": 2524,
+          "first_md": 0.0,
+          "last_md": 2522.18598,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2790,
+          "parsed_rows": 2790,
+          "first_md": 0.0,
+          "last_md": 2788.463168203515,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2796.614427,
+          "max_gap_m": 1110.586578
+        },
+        "design_details": {
+          "raw_rows": 2798,
+          "parsed_rows": 2798,
+          "first_md": 0.0,
+          "last_md": 2796.614427,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-05/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3171,
+          "parsed_rows": 3171,
+          "first_md": 0.0,
+          "last_md": 3169.539760518514,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-05/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3165.847897,
+          "max_gap_m": 1297.635067
+        },
+        "design_details": {
+          "raw_rows": 3167,
+          "parsed_rows": 3167,
+          "first_md": 0.0,
+          "last_md": 3165.847897,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-06/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2745,
+          "parsed_rows": 2745,
+          "first_md": 0.0,
+          "last_md": 2743.6915938852353,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-06/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2742.589682,
+          "max_gap_m": 1099.78089
+        },
+        "design_details": {
+          "raw_rows": 2744,
+          "parsed_rows": 2744,
+          "first_md": 0.0,
+          "last_md": 2742.589682,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-07/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2811,
+          "parsed_rows": 2811,
+          "first_md": 0.0,
+          "last_md": 2809.376720415128,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-07/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2807.791033,
+          "max_gap_m": 1368.799917
+        },
+        "design_details": {
+          "raw_rows": 2809,
+          "parsed_rows": 2809,
+          "first_md": 0.0,
+          "last_md": 2807.791033,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-08/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3453,
+          "parsed_rows": 3453,
+          "first_md": 0.0,
+          "last_md": 3451.1480345946043,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-08/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3447.89977,
+          "max_gap_m": 1912.803298
+        },
+        "design_details": {
+          "raw_rows": 3449,
+          "parsed_rows": 3449,
+          "first_md": 0.0,
+          "last_md": 3447.89977,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-09/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2894,
+          "parsed_rows": 2894,
+          "first_md": 0.0,
+          "last_md": 2892.083298075667,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-09/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2887.239724,
+          "max_gap_m": 1015.424849
+        },
+        "design_details": {
+          "raw_rows": 2889,
+          "parsed_rows": 2889,
+          "first_md": 0.0,
+          "last_md": 2887.239724,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-10/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3053,
+          "parsed_rows": 3053,
+          "first_md": 0.0,
+          "last_md": 3051.2867816087105,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-10/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3050.265917,
+          "max_gap_m": 1584.974736
+        },
+        "design_details": {
+          "raw_rows": 3052,
+          "parsed_rows": 3052,
+          "first_md": 0.0,
+          "last_md": 3050.265917,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-11/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2889,
+          "parsed_rows": 2889,
+          "first_md": 0.0,
+          "last_md": 2887.8148465193553,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-11/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2888.244061,
+          "max_gap_m": 2044.96893
+        },
+        "design_details": {
+          "raw_rows": 2890,
+          "parsed_rows": 2890,
+          "first_md": 0.0,
+          "last_md": 2888.244061,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-12/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3026,
+          "parsed_rows": 3026,
+          "first_md": 0.0,
+          "last_md": 3024.4588986415574,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-12/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3023.231643,
+          "max_gap_m": 1693.002086
+        },
+        "design_details": {
+          "raw_rows": 3025,
+          "parsed_rows": 3025,
+          "first_md": 0.0,
+          "last_md": 3023.231643,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-13/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3104,
+          "parsed_rows": 3104,
+          "first_md": 0.0,
+          "last_md": 3102.8203571878985,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-13/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3087.648758,
+          "max_gap_m": 1459.360824
+        },
+        "design_details": {
+          "raw_rows": 3089,
+          "parsed_rows": 3089,
+          "first_md": 0.0,
+          "last_md": 3087.648758,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-14/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2560,
+          "parsed_rows": 2560,
+          "first_md": 0.0,
+          "last_md": 2558.0653147241746,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-14/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2553.02142,
+          "max_gap_m": 1102.858836
+        },
+        "design_details": {
+          "raw_rows": 2555,
+          "parsed_rows": 2555,
+          "first_md": 0.0,
+          "last_md": 2553.02142,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-15/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2672,
+          "parsed_rows": 2672,
+          "first_md": 0.0,
+          "last_md": 2670.664908605634,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-15/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2665.739729,
+          "max_gap_m": 1234.74128
+        },
+        "design_details": {
+          "raw_rows": 2667,
+          "parsed_rows": 2667,
+          "first_md": 0.0,
+          "last_md": 2665.739729,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-16/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3119,
+          "parsed_rows": 3119,
+          "first_md": 0.0,
+          "last_md": 3117.208174383343,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-16/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3113.399335,
+          "max_gap_m": 1188.289635
+        },
+        "design_details": {
+          "raw_rows": 3115,
+          "parsed_rows": 3115,
+          "first_md": 0.0,
+          "last_md": 3113.399335,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-17/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3346,
+          "parsed_rows": 3346,
+          "first_md": 0.0,
+          "last_md": 3344.8091332310632,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-17/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3340.809665,
+          "max_gap_m": 1870.362259
+        },
+        "design_details": {
+          "raw_rows": 3342,
+          "parsed_rows": 3342,
+          "first_md": 0.0,
+          "last_md": 3340.809665,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-18/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3117,
+          "parsed_rows": 3117,
+          "first_md": 0.0,
+          "last_md": 3115.297788794221,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-18/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3120.483483,
+          "max_gap_m": 1549.977788
+        },
+        "design_details": {
+          "raw_rows": 3122,
+          "parsed_rows": 3122,
+          "first_md": 0.0,
+          "last_md": 3120.483483,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-19/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3028,
+          "parsed_rows": 3028,
+          "first_md": 0.0,
+          "last_md": 3026.1011215991743,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-19/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3021.63187,
+          "max_gap_m": 1479.60423
+        },
+        "design_details": {
+          "raw_rows": 3023,
+          "parsed_rows": 3023,
+          "first_md": 0.0,
+          "last_md": 3021.63187,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-20/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2802,
+          "parsed_rows": 2802,
+          "first_md": 0.0,
+          "last_md": 2800.314431592003,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-20/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2806.133836,
+          "max_gap_m": 1368.110995
+        },
+        "design_details": {
+          "raw_rows": 2808,
+          "parsed_rows": 2808,
+          "first_md": 0.0,
+          "last_md": 2806.133836,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-21/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2973,
+          "parsed_rows": 2973,
+          "first_md": 0.0,
+          "last_md": 2971.887405778127,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-21/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2973.480847,
+          "max_gap_m": 2293.548
+        },
+        "design_details": {
+          "raw_rows": 2975,
+          "parsed_rows": 2975,
+          "first_md": 0.0,
+          "last_md": 2973.480847,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-22/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2877,
+          "parsed_rows": 2877,
+          "first_md": 0.0,
+          "last_md": 2875.9576617255416,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-22/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2872.483562,
+          "max_gap_m": 1514.918611
+        },
+        "design_details": {
+          "raw_rows": 2874,
+          "parsed_rows": 2874,
+          "first_md": 0.0,
+          "last_md": 2872.483562,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-23/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2959,
+          "parsed_rows": 2959,
+          "first_md": 0.0,
+          "last_md": 2957.788701013233,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-23/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2950.713818,
+          "max_gap_m": 1274.509405
+        },
+        "design_details": {
+          "raw_rows": 2952,
+          "parsed_rows": 2952,
+          "first_md": 0.0,
+          "last_md": 2950.713818,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-24/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3283,
+          "parsed_rows": 3283,
+          "first_md": 0.0,
+          "last_md": 3281.234511119331,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-24/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3282.375742,
+          "max_gap_m": 1753.55747
+        },
+        "design_details": {
+          "raw_rows": 3284,
+          "parsed_rows": 3284,
+          "first_md": 0.0,
+          "last_md": 3282.375742,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-25/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3161,
+          "parsed_rows": 3161,
+          "first_md": 0.0,
+          "last_md": 3159.7127698975883,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-25/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3153.438532,
+          "max_gap_m": 1852.362856
+        },
+        "design_details": {
+          "raw_rows": 3155,
+          "parsed_rows": 3155,
+          "first_md": 0.0,
+          "last_md": 3153.438532,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2781,
+          "parsed_rows": 2781,
+          "first_md": 0.0,
+          "last_md": 2779.7498825166404,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2768.256038,
+          "max_gap_m": 1566.465391
+        },
+        "design_details": {
+          "raw_rows": 2770,
+          "parsed_rows": 2770,
+          "first_md": 0.0,
+          "last_md": 2768.256038,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3279,
+          "parsed_rows": 3279,
+          "first_md": 0.0,
+          "last_md": 3277.857515678965,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3278.88112,
+          "max_gap_m": 1810.689086
+        },
+        "design_details": {
+          "raw_rows": 3280,
+          "parsed_rows": 3280,
+          "first_md": 0.0,
+          "last_md": 3278.88112,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3226,
+          "parsed_rows": 3226,
+          "first_md": 0.0,
+          "last_md": 3224.233914740059,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3232.266105,
+          "max_gap_m": 1610.123791
+        },
+        "design_details": {
+          "raw_rows": 3234,
+          "parsed_rows": 3234,
+          "first_md": 0.0,
+          "last_md": 3232.266105,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2623,
+          "parsed_rows": 2623,
+          "first_md": 0.0,
+          "last_md": 2621.7943347094183,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2611.139027,
+          "max_gap_m": 1531.945086
+        },
+        "design_details": {
+          "raw_rows": 2613,
+          "parsed_rows": 2613,
+          "first_md": 0.0,
+          "last_md": 2611.139027,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-05/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2875,
+          "parsed_rows": 2875,
+          "first_md": 0.0,
+          "last_md": 2873.8372871286892,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-05/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2870.158747,
+          "max_gap_m": 1475.923769
+        },
+        "design_details": {
+          "raw_rows": 2872,
+          "parsed_rows": 2872,
+          "first_md": 0.0,
+          "last_md": 2870.158747,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-06/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2769,
+          "parsed_rows": 2769,
+          "first_md": 0.0,
+          "last_md": 2767.146401951478,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-06/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2765.502304,
+          "max_gap_m": 1251.639193
+        },
+        "design_details": {
+          "raw_rows": 2767,
+          "parsed_rows": 2767,
+          "first_md": 0.0,
+          "last_md": 2765.502304,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-07/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2762,
+          "parsed_rows": 2762,
+          "first_md": 0.0,
+          "last_md": 2760.6997189803046,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-07/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2756.871389,
+          "max_gap_m": 1571.632693
+        },
+        "design_details": {
+          "raw_rows": 2758,
+          "parsed_rows": 2758,
+          "first_md": 0.0,
+          "last_md": 2756.871389,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-08/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2811,
+          "parsed_rows": 2811,
+          "first_md": 0.0,
+          "last_md": 2809.925524375446,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-08/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2813.415095,
+          "max_gap_m": 1568.331051
+        },
+        "design_details": {
+          "raw_rows": 2815,
+          "parsed_rows": 2815,
+          "first_md": 0.0,
+          "last_md": 2813.415095,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-09/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2726,
+          "parsed_rows": 2726,
+          "first_md": 0.0,
+          "last_md": 2724.9594751951695,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-09/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2731.221593,
+          "max_gap_m": 1246.490554
+        },
+        "design_details": {
+          "raw_rows": 2733,
+          "parsed_rows": 2733,
+          "first_md": 0.0,
+          "last_md": 2731.221593,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-10/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2768,
+          "parsed_rows": 2768,
+          "first_md": 0.0,
+          "last_md": 2766.2122934691547,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-10/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2755.322543,
+          "max_gap_m": 1432.98435
+        },
+        "design_details": {
+          "raw_rows": 2757,
+          "parsed_rows": 2757,
+          "first_md": 0.0,
+          "last_md": 2755.322543,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-11/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2864,
+          "parsed_rows": 2864,
+          "first_md": 0.0,
+          "last_md": 2862.304436307111,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-11/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2874.138422,
+          "max_gap_m": 1329.588015
+        },
+        "design_details": {
+          "raw_rows": 2876,
+          "parsed_rows": 2876,
+          "first_md": 0.0,
+          "last_md": 2874.138422,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-12/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3128,
+          "parsed_rows": 3128,
+          "first_md": 0.0,
+          "last_md": 3126.82086983731,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-12/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3103.89964,
+          "max_gap_m": 1729.146877
+        },
+        "design_details": {
+          "raw_rows": 3105,
+          "parsed_rows": 3105,
+          "first_md": 0.0,
+          "last_md": 3103.89964,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-13/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2641,
+          "parsed_rows": 2641,
+          "first_md": 0.0,
+          "last_md": 2639.349790501036,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-13/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2631.340824,
+          "max_gap_m": 1190.046335
+        },
+        "design_details": {
+          "raw_rows": 2633,
+          "parsed_rows": 2633,
+          "first_md": 0.0,
+          "last_md": 2631.340824,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-14/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2765,
+          "parsed_rows": 2765,
+          "first_md": 0.0,
+          "last_md": 2764.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-14/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3004.419112,
+          "max_gap_m": 1449.052556
+        },
+        "design_details": {
+          "raw_rows": 3006,
+          "parsed_rows": 3006,
+          "first_md": 0.0,
+          "last_md": 3004.419112,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-15/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2356,
+          "parsed_rows": 2356,
+          "first_md": 0.0,
+          "last_md": 2355.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-15/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3145.039111,
+          "max_gap_m": 1290.489932
+        },
+        "design_details": {
+          "raw_rows": 3147,
+          "parsed_rows": 3147,
+          "first_md": 0.0,
+          "last_md": 3145.039111,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2861,
+          "parsed_rows": 2861,
+          "first_md": 0.0,
+          "last_md": 2859.5931708224243,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2843.839175,
+          "max_gap_m": 1574.728238
+        },
+        "design_details": {
+          "raw_rows": 2845,
+          "parsed_rows": 2845,
+          "first_md": 0.0,
+          "last_md": 2843.839175,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2696,
+          "parsed_rows": 2696,
+          "first_md": 0.0,
+          "last_md": 2694.5437630636357,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2689.805563,
+          "max_gap_m": 928.515525
+        },
+        "design_details": {
+          "raw_rows": 2691,
+          "parsed_rows": 2691,
+          "first_md": 0.0,
+          "last_md": 2689.805563,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2657,
+          "parsed_rows": 2657,
+          "first_md": 0.0,
+          "last_md": 2655.1645607158766,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2651.661612,
+          "max_gap_m": 1725.871634
+        },
+        "design_details": {
+          "raw_rows": 2653,
+          "parsed_rows": 2653,
+          "first_md": 0.0,
+          "last_md": 2651.661612,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2700,
+          "parsed_rows": 2700,
+          "first_md": 0.0,
+          "last_md": 2698.36134388978,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2705.615743,
+          "max_gap_m": 1551.787175
+        },
+        "design_details": {
+          "raw_rows": 2707,
+          "parsed_rows": 2707,
+          "first_md": 0.0,
+          "last_md": 2705.615743,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-05/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3064,
+          "parsed_rows": 3064,
+          "first_md": 0.0,
+          "last_md": 3062.9705489466924,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-05/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3070.033465,
+          "max_gap_m": 1716.833492
+        },
+        "design_details": {
+          "raw_rows": 3072,
+          "parsed_rows": 3072,
+          "first_md": 0.0,
+          "last_md": 3070.033465,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-06/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3128,
+          "parsed_rows": 3128,
+          "first_md": 0.0,
+          "last_md": 3126.724918533002,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-06/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3109.186555,
+          "max_gap_m": 1438.782921
+        },
+        "design_details": {
+          "raw_rows": 3111,
+          "parsed_rows": 3111,
+          "first_md": 0.0,
+          "last_md": 3109.186555,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-07/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2937,
+          "parsed_rows": 2937,
+          "first_md": 0.0,
+          "last_md": 2935.627982646861,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-07/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2930.797746,
+          "max_gap_m": 1991.949327
+        },
+        "design_details": {
+          "raw_rows": 2932,
+          "parsed_rows": 2932,
+          "first_md": 0.0,
+          "last_md": 2930.797746,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-08/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2750,
+          "parsed_rows": 2750,
+          "first_md": 0.0,
+          "last_md": 2748.2064277614204,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-08/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2743.518681,
+          "max_gap_m": 1328.3877
+        },
+        "design_details": {
+          "raw_rows": 2745,
+          "parsed_rows": 2745,
+          "first_md": 0.0,
+          "last_md": 2743.518681,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-09/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2866,
+          "parsed_rows": 2866,
+          "first_md": 0.0,
+          "last_md": 2864.518310991182,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-09/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2864.230091,
+          "max_gap_m": 1667.387759
+        },
+        "design_details": {
+          "raw_rows": 2866,
+          "parsed_rows": 2866,
+          "first_md": 0.0,
+          "last_md": 2864.230091,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-10/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2586,
+          "parsed_rows": 2586,
+          "first_md": 0.0,
+          "last_md": 2584.114644421985,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-10/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2586.533788,
+          "max_gap_m": 1581.619839
+        },
+        "design_details": {
+          "raw_rows": 2588,
+          "parsed_rows": 2588,
+          "first_md": 0.0,
+          "last_md": 2586.533788,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-11/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2579,
+          "parsed_rows": 2579,
+          "first_md": 0.0,
+          "last_md": 2577.098821368507,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-11/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2580.472676,
+          "max_gap_m": 1600.953587
+        },
+        "design_details": {
+          "raw_rows": 2582,
+          "parsed_rows": 2582,
+          "first_md": 0.0,
+          "last_md": 2580.472676,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-12/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2704,
+          "parsed_rows": 2704,
+          "first_md": 0.0,
+          "last_md": 2702.8977756560034,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-12/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2695.111323,
+          "max_gap_m": 1866.429658
+        },
+        "design_details": {
+          "raw_rows": 2697,
+          "parsed_rows": 2697,
+          "first_md": 0.0,
+          "last_md": 2695.111323,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-13/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2695,
+          "parsed_rows": 2695,
+          "first_md": 0.0,
+          "last_md": 2693.4299835224874,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-13/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2691.006263,
+          "max_gap_m": 1051.66722
+        },
+        "design_details": {
+          "raw_rows": 2693,
+          "parsed_rows": 2693,
+          "first_md": 0.0,
+          "last_md": 2691.006263,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-14/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3098,
+          "parsed_rows": 3098,
+          "first_md": 0.0,
+          "last_md": 3096.755108452311,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-14/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3091.246657,
+          "max_gap_m": 2138.770484
+        },
+        "design_details": {
+          "raw_rows": 3093,
+          "parsed_rows": 3093,
+          "first_md": 0.0,
+          "last_md": 3091.246657,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-15/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2724,
+          "parsed_rows": 2724,
+          "first_md": 0.0,
+          "last_md": 2722.8785665613154,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-15/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2728.24195,
+          "max_gap_m": 1775.659519
+        },
+        "design_details": {
+          "raw_rows": 2730,
+          "parsed_rows": 2730,
+          "first_md": 0.0,
+          "last_md": 2728.24195,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-16/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2952,
+          "parsed_rows": 2952,
+          "first_md": 0.0,
+          "last_md": 2950.9992225084643,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-16/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2955.165488,
+          "max_gap_m": 1752.138605
+        },
+        "design_details": {
+          "raw_rows": 2957,
+          "parsed_rows": 2957,
+          "first_md": 0.0,
+          "last_md": 2955.165488,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-17/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2901,
+          "parsed_rows": 2901,
+          "first_md": 0.0,
+          "last_md": 2899.3506790401098,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-17/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2905.802088,
+          "max_gap_m": 1589.506709
+        },
+        "design_details": {
+          "raw_rows": 2907,
+          "parsed_rows": 2907,
+          "first_md": 0.0,
+          "last_md": 2905.802088,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-18/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 1841,
+          "parsed_rows": 1841,
+          "first_md": 0.0,
+          "last_md": 1840.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组02/模拟区块D-井组02-18/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2501.015154,
+          "max_gap_m": 1347.146474
+        },
+        "design_details": {
+          "raw_rows": 2503,
+          "parsed_rows": 2503,
+          "first_md": 0.0,
+          "last_md": 2501.015154,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2719,
+          "parsed_rows": 2719,
+          "first_md": 0.0,
+          "last_md": 2717.6930024139047,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2719.995861,
+          "max_gap_m": 1299.42606
+        },
+        "design_details": {
+          "raw_rows": 2721,
+          "parsed_rows": 2721,
+          "first_md": 0.0,
+          "last_md": 2719.995861,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2366,
+          "parsed_rows": 2366,
+          "first_md": 0.0,
+          "last_md": 2364.091523609272,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2359.225075,
+          "max_gap_m": 1001.637798
+        },
+        "design_details": {
+          "raw_rows": 2361,
+          "parsed_rows": 2361,
+          "first_md": 0.0,
+          "last_md": 2359.225075,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2892,
+          "parsed_rows": 2892,
+          "first_md": 0.0,
+          "last_md": 2890.2097861850875,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2905.550452,
+          "max_gap_m": 1765.709532
+        },
+        "design_details": {
+          "raw_rows": 2907,
+          "parsed_rows": 2907,
+          "first_md": 0.0,
+          "last_md": 2905.550452,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3067,
+          "parsed_rows": 3067,
+          "first_md": 0.0,
+          "last_md": 3065.969007970157,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3054.329914,
+          "max_gap_m": 1732.152324
+        },
+        "design_details": {
+          "raw_rows": 3056,
+          "parsed_rows": 3056,
+          "first_md": 0.0,
+          "last_md": 3054.329914,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-05/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2925,
+          "parsed_rows": 2925,
+          "first_md": 0.0,
+          "last_md": 2923.653562710665,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-05/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2928.751131,
+          "max_gap_m": 1141.384903
+        },
+        "design_details": {
+          "raw_rows": 2930,
+          "parsed_rows": 2930,
+          "first_md": 0.0,
+          "last_md": 2928.751131,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-06/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2780,
+          "parsed_rows": 2780,
+          "first_md": 0.0,
+          "last_md": 2778.4441299967384,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-06/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2795.611742,
+          "max_gap_m": 1571.908976
+        },
+        "design_details": {
+          "raw_rows": 2797,
+          "parsed_rows": 2797,
+          "first_md": 0.0,
+          "last_md": 2795.611742,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-07/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2974,
+          "parsed_rows": 2974,
+          "first_md": 0.0,
+          "last_md": 2972.500803507332,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-07/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2981.856311,
+          "max_gap_m": 1748.698799
+        },
+        "design_details": {
+          "raw_rows": 2983,
+          "parsed_rows": 2983,
+          "first_md": 0.0,
+          "last_md": 2981.856311,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-08/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3073,
+          "parsed_rows": 3073,
+          "first_md": 0.0,
+          "last_md": 3071.2460894430155,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-08/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3057.601486,
+          "max_gap_m": 1500.07153
+        },
+        "design_details": {
+          "raw_rows": 3059,
+          "parsed_rows": 3059,
+          "first_md": 0.0,
+          "last_md": 3057.601486,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-09/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2680,
+          "parsed_rows": 2680,
+          "first_md": 0.0,
+          "last_md": 2678.494288686155,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-09/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2674.937983,
+          "max_gap_m": 1566.082264
+        },
+        "design_details": {
+          "raw_rows": 2676,
+          "parsed_rows": 2676,
+          "first_md": 0.0,
+          "last_md": 2674.937983,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-10/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2796,
+          "parsed_rows": 2796,
+          "first_md": 0.0,
+          "last_md": 2794.0564906130717,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-10/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2802.696355,
+          "max_gap_m": 1343.234677
+        },
+        "design_details": {
+          "raw_rows": 2804,
+          "parsed_rows": 2804,
+          "first_md": 0.0,
+          "last_md": 2802.696355,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-11/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 2068,
+          "parsed_rows": 2068,
+          "first_md": 0.0,
+          "last_md": 2067.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-11/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2938.121944,
+          "max_gap_m": 1375.548977
+        },
+        "design_details": {
+          "raw_rows": 2940,
+          "parsed_rows": 2940,
+          "first_md": 0.0,
+          "last_md": 2938.121944,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-12/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 1646,
+          "parsed_rows": 1646,
+          "first_md": 0.0,
+          "last_md": 1645.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组03/模拟区块D-井组03-12/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 2864.905051,
+          "max_gap_m": 1680.584737
+        },
+        "design_details": {
+          "raw_rows": 2866,
+          "parsed_rows": 2866,
+          "first_md": 0.0,
+          "last_md": 2864.905051,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-01/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3743,
+          "parsed_rows": 3743,
+          "first_md": 0.0,
+          "last_md": 3741.724427039759,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-01/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3741.063699,
+          "max_gap_m": 2499.086981
+        },
+        "design_details": {
+          "raw_rows": 3743,
+          "parsed_rows": 3743,
+          "first_md": 0.0,
+          "last_md": 3741.063699,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-02/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3568,
+          "parsed_rows": 3568,
+          "first_md": 0.0,
+          "last_md": 3566.548485592599,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-02/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3550.734152,
+          "max_gap_m": 2521.013885
+        },
+        "design_details": {
+          "raw_rows": 3552,
+          "parsed_rows": 3552,
+          "first_md": 0.0,
+          "last_md": 3550.734152,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-03/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3400,
+          "parsed_rows": 3400,
+          "first_md": 0.0,
+          "last_md": 3398.9111716192137,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-03/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3400.697458,
+          "max_gap_m": 2011.364303
+        },
+        "design_details": {
+          "raw_rows": 3402,
+          "parsed_rows": 3402,
+          "first_md": 0.0,
+          "last_md": 3400.697458,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-04/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3714,
+          "parsed_rows": 3714,
+          "first_md": 0.0,
+          "last_md": 3712.681210642198,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-04/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3711.659962,
+          "max_gap_m": 2783.86312
+        },
+        "design_details": {
+          "raw_rows": 3713,
+          "parsed_rows": 3713,
+          "first_md": 0.0,
+          "last_md": 3711.659962,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-05/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3837,
+          "parsed_rows": 3837,
+          "first_md": 0.0,
+          "last_md": 3835.5665655460493,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-05/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3835.639453,
+          "max_gap_m": 2439.635645
+        },
+        "design_details": {
+          "raw_rows": 3837,
+          "parsed_rows": 3837,
+          "first_md": 0.0,
+          "last_md": 3835.639453,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-06/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3549,
+          "parsed_rows": 3549,
+          "first_md": 0.0,
+          "last_md": 3547.2405326166377,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-06/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3545.684114,
+          "max_gap_m": 2699.376298
+        },
+        "design_details": {
+          "raw_rows": 3547,
+          "parsed_rows": 3547,
+          "first_md": 0.0,
+          "last_md": 3545.684114,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-07/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3639,
+          "parsed_rows": 3639,
+          "first_md": 0.0,
+          "last_md": 3637.086334539577,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-07/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3653.479435,
+          "max_gap_m": 2767.946566
+        },
+        "design_details": {
+          "raw_rows": 3655,
+          "parsed_rows": 3655,
+          "first_md": 0.0,
+          "last_md": 3653.479435,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-08/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3606,
+          "parsed_rows": 3606,
+          "first_md": 0.0,
+          "last_md": 3604.837629054729,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-08/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3613.323269,
+          "max_gap_m": 2392.441923
+        },
+        "design_details": {
+          "raw_rows": 3615,
+          "parsed_rows": 3615,
+          "first_md": 0.0,
+          "last_md": 3613.323269,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-09/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3986,
+          "parsed_rows": 3986,
+          "first_md": 0.0,
+          "last_md": 3984.5932026144346,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-09/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3989.034255,
+          "max_gap_m": 3112.712045
+        },
+        "design_details": {
+          "raw_rows": 3991,
+          "parsed_rows": 3991,
+          "first_md": 0.0,
+          "last_md": 3989.034255,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-10/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 3453,
+          "parsed_rows": 3453,
+          "first_md": 0.0,
+          "last_md": 3451.346695620025,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-10/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3450.868011,
+          "max_gap_m": 1758.208099
+        },
+        "design_details": {
+          "raw_rows": 3452,
+          "parsed_rows": 3452,
+          "first_md": 0.0,
+          "last_md": 3450.868011,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-11/实钻轨迹.xlsx",
+      "result": "PASS",
+      "groups": {
+        "survey": {
+          "raw_rows": 1981,
+          "parsed_rows": 1981,
+          "first_md": 0.0,
+          "last_md": 1980.0,
+          "max_gap_m": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块D/模拟区块D-井组04/模拟区块D-井组04-11/设计文档.docx",
+      "result": "PASS",
+      "groups": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "first_md": 0.0,
+          "last_md": 3901.105463,
+          "max_gap_m": 3099.613077
+        },
+        "design_details": {
+          "raw_rows": 3903,
+          "parsed_rows": 3903,
+          "first_md": 0.0,
+          "last_md": 3901.105463,
+          "max_gap_m": 1.0
+        }
+      }
+    }
+  ]
+}

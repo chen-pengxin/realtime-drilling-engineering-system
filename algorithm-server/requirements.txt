@@ -33,3 +33,6 @@ websockets>=15,<18
 pyxb-x==1.2.6.4
 suds-py3==1.4.5.0
 ./vendor/komle-0.3+drilling.1-py3-none-any.whl
+
+# User-provided bit-attitude model runtime (CPU).
+xgboost==3.4.1

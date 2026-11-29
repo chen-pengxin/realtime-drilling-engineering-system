@@ -21,6 +21,7 @@ public class AutomationCoordinator {
   private final EngineeringConfigService configs;
   private final AlgorithmResultStore results;
   private final IncrementalLearningService learning;
+  @org.springframework.beans.factory.annotation.Autowired private BuiltinAttitudeService builtin;
   private final AutomationTriggers triggers;
   private final com.ruoyi.web.controller.drilling.centers.CenterTaskSnapshots snapshots;
   private final String owner=UUID.randomUUID().toString();
@@ -227,6 +228,11 @@ public class AutomationCoordinator {
   }
   private void predict(Map<String,Object> job,Map<String,Object> input){
     var defaults=AutomationInputs.obj(input.get("defaults"));var p=AutomationInputs.obj(defaults.get("prediction"));
+    Map<String,Object> prediction;
+    if(BuiltinAttitudeService.selected(p)){
+      var v=inputs.version(AutomationInputs.id(input.get("field_id")),AutomationInputs.id(input.get("survey_version_id")));
+      prediction=builtin.infer(AutomationInputs.id(input.get("wellbore_id")),AutomationInputs.rows(v.get("stations")),p,defaults);
+    }else{
     if(p.get("modelVersionId")==null||Objects.toString(p.get("templateRuntimePath"),"").isBlank())throw new Waiting("WAITING_MODEL","尚未配置已训练模型与推理适配器，未生成替代预测");
     var model=db.queryForList("SELECT m.model_version_id,f.object_key FROM model_version m JOIN data_file f ON f.file_id=m.file_id WHERE m.model_version_id=? AND m.status='READY' AND f.status='ACTIVE'",p.get("modelVersionId"));
     var templates=db.queryForList("SELECT t.template_id FROM training_template t JOIN data_file f ON f.file_id=t.file_id WHERE t.runtime_path=? AND t.status='ACTIVE' AND f.status='ACTIVE' AND f.file_category='TEMPLATE' AND f.is_template='1'",p.get("templateRuntimePath"));
@@ -235,19 +241,21 @@ public class AutomationCoordinator {
     var inference=new LinkedHashMap<String,Object>();String key=model.get(0).get("object_key").toString().replace('\\','/');inference.put("model_path",key.substring(key.lastIndexOf('/')+1));
     inference.put("script",p.get("templateRuntimePath"));inference.put("device",p.getOrDefault("device","auto"));inference.put("timeout_seconds",p.getOrDefault("timeoutSeconds",30));
     inference.put("input",Map.of("contract","drilling.pose-extrapolation.v1","stations",stations,"current_pose",new LinkedHashMap<>(stations.get(stations.size()-1)),"prediction_step",p.getOrDefault("predictionStep",9.),"prediction_steps",List.of(9,28,p.getOrDefault("predictionStep",9.))));
-    var response=engine.json("/infer",inference);var prediction=AutomationInputs.obj(response.get("result"));
+    prediction=AutomationInputs.obj(engine.json("/infer",inference).get("result"));
+    prediction.putIfAbsent("model_version",p.get("modelVersionId"));
+    }
     var points=AutomationInputs.rows(prediction.get("predicted_stations"));if(points.isEmpty()&&prediction.get("predicted_pose") instanceof Map<?,?>)points=List.of(AutomationInputs.obj(prediction.get("predicted_pose")));
     if(points.isEmpty())throw new IllegalArgumentException("模型结果缺少有效未来测点");
     var predicted=points;String task="automation-"+job.get("job_id");
-    var saved=new LinkedHashMap<String,Object>(Map.of("task_id",task,"status","SUCCEEDED","result",prediction,"model_version",p.get("modelVersionId"),"survey_version_id",input.get("survey_version_id"),"field_id",input.get("field_id"),"well_id",input.get("well_id")));
+    var saved=new LinkedHashMap<String,Object>(Map.of("task_id",task,"status","SUCCEEDED","result",prediction,"model_version",prediction.get("model_version"),"survey_version_id",input.get("survey_version_id"),"field_id",input.get("field_id"),"well_id",input.get("well_id")));
     tx.executeWithoutResult(s->{
       if(!own(job))return;inputs.lockPublication(AutomationInputs.id(input.get("field_id")));boolean fresh=current(input);
       saved.put("input_is_current",fresh);saved.put("covered_through_md",input.get("maximum_md"));
-      db.update("INSERT INTO prediction_task(task_id,field_id,well_id,survey_version_id,prediction_step,model_version,device,status,input_summary_json,result_json,create_by) VALUES(?,?,?,?,?,?,?,'SUCCEEDED',?,?,'closed-loop') ON DUPLICATE KEY UPDATE task_id=VALUES(task_id)",task,input.get("field_id"),input.get("well_id"),input.get("survey_version_id"),p.getOrDefault("predictionStep",9.),p.get("modelVersionId").toString(),p.getOrDefault("device","auto"),JSON.toJSONString(input),JSON.toJSONString(saved));
+      db.update("INSERT INTO prediction_task(task_id,field_id,well_id,survey_version_id,prediction_step,model_version,device,status,input_summary_json,result_json,create_by) VALUES(?,?,?,?,?,?,?,'SUCCEEDED',?,?,'closed-loop') ON DUPLICATE KEY UPDATE task_id=VALUES(task_id)",task,input.get("field_id"),input.get("well_id"),input.get("survey_version_id"),p.getOrDefault("predictionStep",9.),prediction.get("model_version").toString(),p.getOrDefault("device","auto"),JSON.toJSONString(input),JSON.toJSONString(saved));
       Long id=db.queryForObject("SELECT prediction_id FROM prediction_task WHERE task_id=?",Long.class,task);
       snapshots.capture("PREDICTION",id,AutomationInputs.id(input.get("field_id")),input);
       var next=new LinkedHashMap<>(input);next.put("predicted_stations",predicted);next.put("prediction_task_id",task);if(fresh&&AutomationPolicy.enabled(AutomationPolicy.from(defaults),"collisionEnabled"))enqueue(job,job.get("wellbore_id"),"PREDICTED_COLLISION",next);
-      triggers.fired(input,"PREDICTION");finish(job,fresh?"SUCCEEDED":"LAGGING",Map.of("prediction_task_id",task,"model_version_id",p.get("modelVersionId"),"input_is_current",fresh));
+      triggers.fired(input,"PREDICTION");finish(job,fresh?"SUCCEEDED":"LAGGING",Map.of("prediction_task_id",task,"model_version_id",prediction.get("model_version"),"input_is_current",fresh));
     });
   }
   private boolean deferReplanning(Map<String,Object> job,Map<String,Object> policy){

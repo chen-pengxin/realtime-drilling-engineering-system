@@ -1,0 +1,26 @@
+package com.ruoyi.web.controller.drilling;
+
+import java.util.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+
+/** The supplied, trained attitude model uses the same committed survey contract. */
+@Service
+public class BuiltinAttitudeService {
+ private final JdbcTemplate db;private final NativeEngineSupport engine;
+ public BuiltinAttitudeService(JdbcTemplate db,NativeEngineSupport engine){this.db=db;this.engine=engine;}
+ static boolean selected(Map<String,Object> settings){return "ATTITUDE_V1".equals(settings.get("modelSource"));}
+ public Map<String,Object> infer(Long bore,List<Map<String,Object>> stations,Map<String,Object> settings,Map<String,Object> defaults){
+  if(stations.size()<4)throw new IllegalArgumentException("姿态预测至少需要4个有效测点");
+  var input=new LinkedHashMap<String,Object>();input.put("wellbore_id",bore);input.put("stations",stations);input.put("current_pose",new LinkedHashMap<>(stations.get(stations.size()-1)));
+  input.put("prediction_step",settings.getOrDefault("predictionStep",9));input.put("sensor_offset_m",settings.getOrDefault("sensorOffsetM",10));
+  var design=db.queryForList("SELECT s.md,s.inclination,s.azimuth,s.north,s.east,s.tvd FROM drilling_trajectory_head h JOIN drilling_survey_station s ON s.survey_version_id=h.survey_version_id WHERE h.wellbore_id=? AND h.trajectory_kind='DESIGN' ORDER BY s.md",bore);
+  input.put("design_stations",design);
+  var automation=AutomationPolicy.from(defaults);boolean enabled=Boolean.TRUE.equals(settings.get("autoIncrementalTraining"))&&AutomationPolicy.enabled(automation,"trainingEnabled");
+  input.put("auto_incremental_training",enabled);
+  var policy=new LinkedHashMap<String,Object>();policy.put("minimumNewSamples",settings.getOrDefault("minimumNewSamples",10));policy.put("intervalSeconds",settings.getOrDefault("trainingIntervalSeconds",300));policy.put("validationRatio",.2);policy.put("autoActivate",true);input.put("training_policy",policy);
+  return engine.json("/prediction/attitude/infer",input);
+ }
+ public Map<String,Object> versions(){return engine.json("/prediction/attitude/models",null);}
+ public Map<String,Object> activate(String version){return engine.json("/prediction/attitude/models/activate",Map.of("version",version));}
+}

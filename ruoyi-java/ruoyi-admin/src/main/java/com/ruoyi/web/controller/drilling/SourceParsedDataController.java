@@ -42,7 +42,7 @@ public class SourceParsedDataController {
     var engineering=SourceRegistryController.obj(metadata.get("engineering"));
     for(String key:List.of("block","field","site","well","wellbore","project_name","project_group","operator_name","engineer","well_type","well_category","well_group","risk_level","change_reason","design_basis","completion_status","drilling_purpose","location","structural_position")){
       if("site".equals(key)&&"WELL_GROUP".equals(Objects.toString(engineering.get("site_kind"),"")))continue;
-      if(engineering.get(key)!=null)basic.put(key,engineering.get(key));
+      if(engineering.get(key)!=null&&!Objects.toString(engineering.get(key),"").isBlank())basic.put(key,engineering.get(key));
     }
     add(groups,titles,"basic","基础数据",basic.isEmpty()?List.of():List.of(basic));
     for(String[] entry:new String[][]{{"targets","靶区数据"},{"design_nodes","设计轨道节点数据"},{"design_details","设计轨道详细数据"},{"survey","实际轨迹测斜数据"},{"target_points","实钻轨迹入靶数据"},{"drilling_reports","钻井报表"},{"drilling_activities","作业记录"}}){
@@ -56,11 +56,20 @@ public class SourceParsedDataController {
       var payload=SourceRegistryController.obj(extraction.get("payload_json"));
       // The engineering node table and its extraction are the same parsed
       // dataset. Keep the dedicated node category without listing it twice.
-      if(groups.containsKey("design_nodes")&&Objects.equals(SourceRegistryController.obj(tables.get("locators")).get("design_nodes"),payload.get("locator")))continue;
-      if(payload.get("rows") instanceof List<?> rows){String key="trajectory:"+extraction.get("extraction_id");add(groups,titles,key,("DESIGN".equals(payload.get("kind"))?"设计轨迹":"实测轨迹")+" · "+Objects.toString(payload.get("label"),"测点数据"),rows.stream().map(SourceRegistryController::obj).toList());}
+      if("DESIGN".equals(payload.get("kind"))&&payload.get("locator")!=null&&groups.containsKey("design_nodes")&&Objects.equals(SourceRegistryController.obj(tables.get("locators")).get("design_nodes"),payload.get("locator")))continue;
+      if(payload.get("rows") instanceof List<?> rows){
+        String key="trajectory:"+extraction.get("extraction_id");
+        String title="DESIGN".equals(payload.get("kind"))?"设计轨道详细数据":"实际轨迹测斜数据";
+        if(payload.get("locator")!=null&&"DESIGN".equals(payload.get("kind"))&&Objects.equals(SourceRegistryController.obj(tables.get("locators")).get("design_nodes"),payload.get("locator")))title="设计轨道节点数据";
+        add(groups,titles,key,title,rows.stream().map(SourceRegistryController::obj).toList());
+      }
     }
     var measurements=SourceRegistryController.obj(metadata.get("business_measurements"));
-    if(measurements.get("records") instanceof List<?> records){List<Map<String,Object>> measured=new ArrayList<>();for(Object value:records){var row=SourceRegistryController.obj(value);var flat=new LinkedHashMap<String,Object>();for(String key:List.of("md","observed_at"))if(row.get(key)!=null)flat.put(key,row.get(key));flat.putAll(SourceRegistryController.obj(row.get("values")));measured.add(flat);}add(groups,titles,"mwd","随钻测量数据",measured);}
+    if(measurements.get("records") instanceof List<?> records){List<Map<String,Object>> measured=new ArrayList<>();for(Object value:records){var row=SourceRegistryController.obj(value);var flat=new LinkedHashMap<String,Object>();for(String key:List.of("md","observed_at"))if(row.get(key)!=null)flat.put(key,row.get(key));flat.putAll(SourceRegistryController.obj(row.get("values")));measured.add(flat);}Set<String> trajectoryColumns=Set.of("md","observed_at","inclination","azimuth","tvd","north","east","northing","easting","offset_north","offset_east","horizontal_length","total_displacement","closure_distance","closure_azimuth","dogleg","dls","build_rate","turn_rate","vertical_section","apparent_horizontal_length");
+      // Survey geometry is already displayed in its canonical trajectory group.
+      boolean hasParameters=measured.stream().anyMatch(row->row.keySet().stream().anyMatch(key->!trajectoryColumns.contains(key)));
+      if(hasParameters){for(var row:measured)row.keySet().removeIf(key->trajectoryColumns.contains(key)&&!Set.of("md","observed_at").contains(key));}
+      if(hasParameters||extractions.isEmpty()&&!groups.containsKey("survey"))add(groups,titles,"mwd",hasParameters?"钻井参数数据":"实际轨迹测斜数据",measured);}
     String selected=groups.containsKey(dataset)?dataset:groups.keySet().stream().findFirst().orElse("");List<Map<String,Object>> rows=groups.getOrDefault(selected,List.of());
     pageSize=Math.max(1,Math.min(100,pageSize));pageNum=Math.max(1,pageNum);int from=(int)Math.min(rows.size(),(long)(pageNum-1)*pageSize),to=Math.min(rows.size(),from+pageSize);
     List<Map<String,Object>> catalogue=new ArrayList<>();for(String key:groups.keySet())catalogue.add(Map.of("key",key,"title",titles.get(key),"total",groups.get(key).size()));
@@ -71,7 +80,7 @@ public class SourceParsedDataController {
     return Map.of("diagnostics",diagnostics,"parseStatus",Objects.toString(sources.get(0).get("parse_status"),"PARSED"),"datasets",catalogue,"selected",selected,"columns",columns.stream().map(key->Map.of("key",key,"label","basic".equals(selected)&&"elevation".equals(key)?"地面海拔（m）":LABELS.get(key))).toList(),"rows",rows.subList(from,to),"total",rows.size(),"pageNum",pageNum,"pageSize",pageSize);
   }
   private static void add(Map<String,List<Map<String,Object>>> groups,Map<String,String> titles,String key,String title,List<Map<String,Object>> values){
-    List<Map<String,Object>> rows=new ArrayList<>();int index=0;for(var value:values){var row=new LinkedHashMap<String,Object>();var normalized=new LinkedHashMap<>(value);if(value.get("offset_n")!=null)normalized.putIfAbsent("offset_north",value.get("offset_n"));if(value.get("offset_e")!=null)normalized.putIfAbsent("offset_east",value.get("offset_e"));if(value.get("flow")!=null)normalized.putIfAbsent("flow_rate",value.get("flow"));for(String column:LABELS.keySet()){Object item=normalized.get(column);if(item instanceof Number number&&!Double.isFinite(number.doubleValue()))continue;if(item!=null)row.put(column,item);}row.put("_source_index",index++);if(row.size()>1)rows.add(row);}
+    List<Map<String,Object>> rows=new ArrayList<>();int index=0;for(var value:values){var row=new LinkedHashMap<String,Object>();var normalized=new LinkedHashMap<>(value);if(normalized.get("field")==null&&normalized.get("site")!=null)normalized.put("field",normalized.get("site"));normalized.remove("site");if(value.get("offset_n")!=null)normalized.putIfAbsent("offset_north",value.get("offset_n"));if(value.get("offset_e")!=null)normalized.putIfAbsent("offset_east",value.get("offset_e"));if(value.get("flow")!=null)normalized.putIfAbsent("flow_rate",value.get("flow"));if(normalized.get("north")==null&&normalized.get("northing")!=null)normalized.put("north",normalized.get("northing"));if(normalized.get("east")==null&&normalized.get("easting")!=null)normalized.put("east",normalized.get("easting"));normalized.remove("northing");normalized.remove("easting");if(normalized.get("dogleg")==null&&normalized.get("dls")!=null)normalized.put("dogleg",normalized.get("dls"));normalized.remove("dls");for(String column:LABELS.keySet()){Object item=normalized.get(column);if(item instanceof Number number&&!Double.isFinite(number.doubleValue()))continue;if(item!=null)row.put(column,item);}row.put("_source_index",index++);if(row.size()>1)rows.add(row);}
     if(rows.isEmpty())return;
     if(rows.stream().allMatch(row->row.get("md") instanceof Number))rows.sort(Comparator.comparingDouble(row->((Number)row.get("md")).doubleValue()));
     groups.put(key,rows);titles.put(key,title);

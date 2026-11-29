@@ -1,13 +1,14 @@
 // Preserve source business identity separately from the editable file edition.
 export function sourceDatasets(review={}) {
-  const trajectories=review.extractions||[]
+  const locators=review.metadata?.engineering_tables?.locators||{}
+  const trajectories=(review.extractions||[]).map(table=>({...table,label:table.locator&&table.locator===locators.design_nodes?'设计轨道节点数据':table.kind==='DESIGN'?'设计轨道详细数据':'实际轨迹测斜数据'}))
   const catalogue=review.metadata?.business_measurements?.catalogue||[]
   // A survey can also supply MWD values. Its one source table is reviewed
   // once; separate MWD/log tables remain independently selectable.
   const measurements=catalogue.filter(item=>!trajectories.some(table=>
     table.locator===item.locator||table.reference?.source_log_locator===item.locator||
     (table.locator?.replace(/:header:\d+$/,'')===item.locator&&Number(table.row_count)===Number(item.point_count))))
-    .map(item=>({extraction_id:'measurement:'+item.locator,label:item.name||item.locator,row_count:item.point_count,kind:'',measurement_locator:item.locator,reference:{well_name:item.well,wellbore_name:item.wellbore}}))
+    .map(item=>({extraction_id:'measurement:'+item.locator,label:'钻井参数数据',source_table_name:item.name||item.locator,row_count:item.point_count,kind:'',measurement_locator:item.locator,reference:{well_name:item.well,wellbore_name:item.wellbore}}))
   return [...trajectories,...measurements]
 }
 
@@ -22,6 +23,7 @@ export function sourceConfirmation(row, entry, multiple=false) {
   const file=multiple?{file_name:entry.file_name,file_edition_no:entry.file_edition_no,file_usage_state:entry.file_usage_state,file_revision_reason:entry.file_revision_reason}
     :{file_name:row.displayName,file_edition_no:row.editionNo,file_usage_state:row.fileState,file_revision_reason:row.revisionReason}
   const result={association_confirmed:true,data_parse_confirmed:true,document_role:entry.document_role||row.role,
+    document_roles:[...new Set([entry.document_role||row.role,...(row.roles||[])])],
     trajectory_kind:entry.trajectory_kind||row.kind||'',selected_extraction_id:entry.selected_extraction_id,
     measurement_locator:entry.measurement_locator,document_scope:entry.wellbore?.trim()?'WELLBORE':'WELL',
     block:entry.block.trim(),field:entry.field.trim(),well:entry.well.trim(),wellbore:entry.wellbore.trim(),site:entry.field.trim(),
@@ -39,4 +41,8 @@ export function parsedSourceRole(parsedRole, kind, fileName, fallback='ENGINEERI
   if (kind==='DESIGN') return 'ENGINEERING_REPORT'
   if (kind==='ACTUAL' && /\.(csv|xlsx?|witsml|xml|las|wits|lis|wbp|sqlite3?|db)$/i.test(fileName)) return 'TRAJECTORY_DATA'
   return fallback
+}
+
+export function neighborOptionLabel(option={}) {
+  return option.engineering_label || [option.block_name,option.field_name,option.well_name||option.well_code,option.wellbore_name||option.wellbore_code].filter(Boolean).join(' / ')
 }

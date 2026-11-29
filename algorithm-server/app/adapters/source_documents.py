@@ -76,7 +76,15 @@ def extract_tables(rows,locator,metadata=None,kind='ACTUAL'):
  from .survey_metadata import survey_metadata
  tables=[];active=None;context=[]
  for ri,row in enumerate(rows):
-  row=list(row);mapping=columns(row)
+  row=list(row)
+  # Once a header is known, numerical stations cannot be another header.
+  # Avoid running all multilingual label regexes over thousands of data rows.
+  numeric_station=False
+  if active:
+   try:
+    numeric_station=all(active.mapping[k]<len(row) and math.isfinite(number(row[active.mapping[k]])) for k in ('md','inclination','azimuth'))
+   except (ValueError,TypeError,IndexError):pass
+  mapping={} if numeric_station else columns(row)
   if {'md','inclination','azimuth'}<=mapping.keys():
    if active and active.rows:tables.append(active)
    header=' '.join(str(v) for v in row)
@@ -147,7 +155,7 @@ def inspect_document(path,*,original_name=None,default_kind=None,selection=None)
  result=_inspect_document(path,original_name=original_name,default_kind=default_kind,selection=selection)
  result.setdefault('timings',{})['parse_total_ms']=(time.perf_counter()-started)*1000
  result['metadata']['parse_timings']=result['timings']
- result['metadata']['business_parser_version']='source-business-2026.11.29.5'
+ result['metadata']['business_parser_version']='source-business-2026.11.29.6'
  return result
 
 def _inspect_document(path,*,original_name=None,default_kind=None,selection=None):
@@ -184,7 +192,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
     # cells. Keep the complete curves in the structured source instead.
     texts.extend(' | '.join(str(c) for c in row) for row in (block.get('rows',[])[:1] if block.get('semantic_type')=='LOG_CURVES' else block.get('rows',[])))
     if not specialized and block.get('semantic_type')!='LOG_CURVES' and not block.get('template') and not block['locator'].startswith('text:') and block['locator']!='text':
-     table_kind='DESIGN' if block.get('semantic_type') in ('DESIGN_NODES','DESIGN_STATIONS') else kind
+     table_kind=block.get('trajectory_kind') or kind
      tables+=extract_tables(block.get('rows',[]),block['locator'],block.get('reference',{}),table_kind)
   alltext='\n'.join(texts)
   tables += [ExtractedTrajectory(**t) for t in specialized]
@@ -315,7 +323,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  timings['business_clean_and_identity_ms']=(time.perf_counter()-stage)*1000
  for table in tables:
   table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations')},**table.reference}
-  table.reference['business_parser_version']='source-business-2026.11.29.5'
+  table.reference['business_parser_version']='source-business-2026.11.29.6'
   if engineering.get('coordinate_system_text'):
    table.reference.setdefault('coordinate_system_text',engineering['coordinate_system_text'])
   if engineering.get('coordinate_datum_name'):
@@ -325,6 +333,10 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  result['trajectories']=[t.to_dict() for t in tables]
  attachment_codes={'ATTACHMENT_ONLY','BINARY_ATTACHMENT'}
  result['status']='REVIEW_REQUIRED' if any(d['code'] not in attachment_codes for d in result['diagnostics']) else 'PARSED' if tables or result.get('document',{}).get('blocks') else 'ATTACHMENT'
+ roles=[]
+ for role in [engineering.get('document_role'),*(['ENGINEERING_REPORT'] if any(t.kind=='DESIGN' for t in tables) else []),*(['TRAJECTORY_DATA'] if any(t.kind=='ACTUAL' for t in tables) else []),*(['WELL_SUMMARY'] if result['metadata']['engineering_tables'].get('target_points') else [])]:
+  if role in ('ENGINEERING_REPORT','TRAJECTORY_DATA','PRODUCTION_DATA','CEMENTING_DATA','WELL_SUMMARY') and role not in roles:roles.append(role)
+ engineering['document_roles']=roles;result['metadata']['document_roles']=roles
  result['timings']=timings
  if result['format']=='witsml-report':result['format']='xml'
  return result

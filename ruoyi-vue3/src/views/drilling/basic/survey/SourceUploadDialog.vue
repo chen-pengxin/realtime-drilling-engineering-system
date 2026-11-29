@@ -11,7 +11,7 @@
       <el-table-column label="文件名称" min-width="230" show-overflow-tooltip><template #default="s">{{ rowFileNames(s.row) || s.row.file.name }}</template></el-table-column>
       <el-table-column label="文件夹路径" min-width="200" show-overflow-tooltip><template #default="s">{{ s.row.relativePath || '—' }}</template></el-table-column>
       <el-table-column label="工程层级" min-width="300" show-overflow-tooltip><template #default="s">{{ rowEngineeringPaths(s.row) }}</template></el-table-column>
-      <el-table-column label="文件用途" width="115"><template #default="s">{{ documentRoles[s.row.role] || '待识别' }}</template></el-table-column>
+      <el-table-column label="文件用途" width="115"><template #default="s">{{ (s.row.roles?.length?s.row.roles:[s.row.role]).map(role=>documentRoles[role]||'待识别').join('、') }}</template></el-table-column>
       <el-table-column label="文件版次" width="95"><template #default="s">{{ s.row.editionNo ? `第 ${s.row.editionNo} 版` : '—' }}</template></el-table-column>
       <el-table-column label="文件修订原因" width="110"><template #default="s"><el-button :icon="View" link type="primary" :disabled="!s.row.revisionReason" :aria-label="`查看${s.row.file.name}修订原因`" @click="showReason(s.row)" /></template></el-table-column>
       <el-table-column label="文件状态" width="95"><template #default="s">{{ stateLabels[s.row.fileState] || '草稿' }}</template></el-table-column>
@@ -29,14 +29,14 @@
   <ResizableDialog v-model="editOpen" title="修改文件信息与工程关联" width="min(860px, calc(100vw - 32px))" append-to-body :close-on-click-modal="false">
     <el-form v-if="editForm" label-position="top" class="file-edit-form">
       <el-form-item label="原始文件名"><el-input :model-value="editForm.file.name" readonly /></el-form-item>
-      <el-form-item label="文件用途" required><el-select v-model="editForm.role" @change="editRoleChanged"><el-option v-for="(label,key) in documentRoles" :key="key" :label="label" :value="key" /></el-select></el-form-item>
+      <el-form-item label="文件用途" required><el-select v-model="editForm.roles" multiple @change="editRoleChanged"><el-option v-for="(label,key) in documentRoles" :key="key" :label="label" :value="key" /></el-select></el-form-item>
       <template v-if="!multipleDatasets(editForm)">
         <el-form-item label="文件名称" required><el-input v-model="editForm.displayName" maxlength="255" @input="editForm.metadataEdited=true" /></el-form-item>
         <el-form-item label="文件版次" required><el-input-number v-model="editForm.editionNo" :min="1" :precision="0" :disabled="editForm.fileUnchanged" @change="editForm.metadataEdited=true" /></el-form-item>
         <el-form-item label="文件状态" required><el-select v-model="editForm.fileState"><el-option v-for="(label,key) in stateLabels" :key="key" :label="label" :value="key" /></el-select></el-form-item>
         <el-form-item label="文件修订原因" class="wide-field"><el-input v-model="editForm.revisionReason" type="textarea" :rows="3" maxlength="1000" show-word-limit /></el-form-item>
       </template>
-      <el-form-item v-if="multipleDatasets(editForm)" label="导入数据" class="wide-field"><el-select v-model="editForm.extractionIds" multiple filterable @change="editExtractionsChanged"><el-option v-for="item in datasetOptions(editForm)" :key="item.extraction_id" :value="item.extraction_id" :label="`${item.label} · ${item.kind==='DESIGN'?'设计':item.measurement_locator?'随钻测量':'实测'} · ${item.row_count}点`" /></el-select></el-form-item>
+      <el-form-item v-if="multipleDatasets(editForm)" label="导入数据" class="wide-field"><el-select v-model="editForm.extractionIds" multiple filterable @change="editExtractionsChanged"><el-option v-for="item in datasetOptions(editForm)" :key="item.extraction_id" :value="item.extraction_id" :label="`${item.label} · ${item.row_count} 条`" /></el-select></el-form-item>
       <section v-for="(entry,index) in (editForm.reviewItems || [editForm.review])" :key="entry.selected_extraction_id || index" class="association-fields wide-field">
         <h4 v-if="entry.label">{{ entry.label }}</h4>
         <div class="file-edit-form">
@@ -44,7 +44,7 @@
           <el-form-item label="井场" required><el-input v-model="entry.field" :disabled="editForm.reviewLocks.field" @change="refreshEditedDefaults" /></el-form-item>
           <el-form-item label="井" required><el-input v-model="entry.well" :disabled="editForm.reviewLocks.well" @change="refreshEditedDefaults" /></el-form-item>
           <el-form-item label="井眼"><el-select v-model="entry.wellbore" filterable allow-create clearable :disabled="editForm.reviewLocks.wellbore" placeholder="选择井眼或填写原文名称" @change="refreshEditedDefaults"><el-option v-for="name in boreOptions(entry)" :key="name" :value="name" :label="name" /></el-select></el-form-item>
-          <el-form-item label="关联邻井" class="wide-field"><el-select v-model="entry.neighbor_candidates" multiple filterable @change="entry.neighbors_edited=true"><el-option v-for="option in editForm.reviewData?.neighbor_options || []" :key="option.wellbore_id" :value="option.wellbore_code" :label="option.wellbore_name || option.wellbore_code" /></el-select></el-form-item>
+          <el-form-item label="关联邻井" class="wide-field"><el-select v-model="entry.neighbor_candidates" multiple filterable @change="entry.neighbors_edited=true"><el-option v-for="option in editForm.reviewData?.neighbor_options || []" :key="option.wellbore_id" :value="`id:${option.wellbore_id}`" :label="neighborOptionLabel(option)" /></el-select></el-form-item><p class="wide-field">候选井眼来自当前井场。防碰计算会按轨迹范围和位置不确定性进行空间初筛。</p>
           <template v-if="multipleDatasets(editForm)">
             <el-form-item label="文件用途" required><el-select v-model="entry.document_role" @change="refreshEditedDefaults"><el-option v-for="(label,key) in documentRoles" :key="key" :label="label" :value="key" /></el-select></el-form-item>
             <el-form-item label="文件名称" required><el-input v-model="entry.file_name" maxlength="255" /></el-form-item><el-form-item label="文件版次" required><el-input-number v-model="entry.file_edition_no" :min="1" :precision="0" :disabled="entry.file_unchanged" /></el-form-item>
@@ -69,7 +69,7 @@ import ParsedBusinessDataDialog from './ParsedBusinessDataDialog.vue'
 import { uploadSurveySource, sourceReview, confirmSourceReview } from '@/api/drillingRegistry'
 import { libraryDocument, proposeLibraryFile } from '@/api/engineeringLibrary'
 import { fileDisplayName } from '@/utils/fileNames'
-import {sourceConfirmation, initialSourceState, sourceDatasets,parsedSourceRole} from '@/utils/sourceImport'
+import {sourceConfirmation, initialSourceState, sourceDatasets,parsedSourceRole,neighborOptionLabel} from '@/utils/sourceImport'
 import { catalogFileTargetAllowed, catalogUploadError, catalogBoreConflict } from '@/utils/engineeringCatalog'
 
 const props = defineProps({ nodes: { type: Array, default: () => [] }, documentRoles: Object, fieldId: Number })
@@ -162,7 +162,7 @@ function addFiles(inputFiles) {
   for (const file of files) {
     const relativePath=file.webkitRelativePath||file.name
     if (rows.value.some(r => r.file.name === file.name && r.file.size === file.size && r.file.lastModified === file.lastModified && r.relativePath === relativePath)) continue
-    const role=versionTarget.value?.document_role || inferRole(file); const kind=versionTarget.value?.trajectory_kind || ''; const row = { id: ++serial, file, relativePath, displayName: versionTarget.value?.display_name || generatedName(nodeFor(defaultNodeId.value),role,kind,versionTarget.value?.latest_edition_no?Number(versionTarget.value.latest_edition_no)+1:1), nodeId: defaultNodeId.value, role, kind, status: 'PENDING', uploadStatus: 'PENDING', parseStatus: 'PENDING', error: '' }; changeTarget(row);if(versionTarget.value?.trajectory_kind)row.kind=versionTarget.value.trajectory_kind; rows.value.push(row); added.push(rows.value[rows.value.length - 1])
+    const role=versionTarget.value?.document_role || inferRole(file); const kind=versionTarget.value?.trajectory_kind || ''; const row = { id: ++serial, file, relativePath, displayName: versionTarget.value?.display_name || generatedName(nodeFor(defaultNodeId.value),role,kind,versionTarget.value?.latest_edition_no?Number(versionTarget.value.latest_edition_no)+1:1), nodeId: defaultNodeId.value, role, roles:[role], kind, status: 'PENDING', uploadStatus: 'PENDING', parseStatus: 'PENDING', error: '' }; changeTarget(row);if(versionTarget.value?.trajectory_kind)row.kind=versionTarget.value.trajectory_kind; rows.value.push(row); added.push(rows.value[rows.value.length - 1])
   }
   if(added.length){associationConfirmed.value=false;parseConfirmed.value=false}
   if (!versionTarget.value && added.length) autoParseRows(added)
@@ -198,7 +198,7 @@ async function autoParseRows(items) {
         const kinds = [...new Set((row.reviewData?.extractions || []).map(item => item.kind).filter(kind => ['DESIGN','ACTUAL'].includes(kind)))]
         if (kinds.length === 1) row.kind = kinds[0]
       }
-      row.role=parsedSourceRole(parsedRole,row.kind,row.file.name,row.role)
+      row.role=parsedSourceRole(parsedRole,row.kind,row.file.name,row.role);row.roles=[...new Set([row.role,...(row.reviewData?.status==='CONFIRMED'?row.reviewData.confirmed?.document_roles||[]:parsedEngineering.document_roles||row.source?.parsed_metadata?.document_roles||[])])].filter(role=>props.documentRoles?.[role])
       await initializeMetadata(row)
     } catch(e) { row.status='FAILED';row.uploadStatus='FAILED';row.parseStatus='FAILED';row.error=e.response?.data?.msg||e.message||'解析失败' }
   }
@@ -222,7 +222,7 @@ function boreOptions(entry){
   const ids=new Set(wells.map(node=>Number(node.well_id)))
   return [...new Set(props.nodes.filter(node=>node.node_type==='WELLBORE'&&ids.has(Number(node.well_id))).map(node=>node.wellbore_name||node.node_name).filter(Boolean))]
 }
-function multipleDatasets(row){const items=datasetOptions(row);return items.length>1&&(row.source?.source_format==='edm'||items.some(t=>t.measurement_locator)||new Set(items.map(t=>`${t.reference?.well_name||''}/${t.reference?.wellbore_name||''}`)).size>1)}
+function multipleDatasets(row){const items=datasetOptions(row);return items.length>1&&(row.source?.source_format==='edm'||items.some(t=>t.measurement_locator)||new Set(items.map(t=>t.kind).filter(Boolean)).size>1||new Set(items.map(t=>`${t.reference?.well_name||''}/${t.reference?.wellbore_name||''}`)).size>1)}
 function selectExtractions(row){row.reviewItems=(row.extractionIds||[]).map(id=>{const table=datasetOptions(row).find(t=>t.extraction_id===id),reference=table.reference||{},form={...row.review};if(!row.reviewLocks.well&&reference.well_name)form.well=reference.well_name;if(!row.reviewLocks.wellbore&&reference.wellbore_name)form.wellbore=reference.wellbore_name;return {...form,label:table.label,selected_extraction_id:typeof id==='number'?id:undefined,measurement_locator:table.measurement_locator||reference.source_log_locator,trajectory_kind:table.kind,document_role:table.measurement_locator?'PRODUCTION_DATA':table.kind==='DESIGN'?'ENGINEERING_REPORT':'TRAJECTORY_DATA',reference}})}
 async function loadReview(row) {
   try {
@@ -275,7 +275,7 @@ const formatForRow=row=>String(row.source?.source_format==='text'?'TXT':row.sour
 const rowFileNames=row=>row.reviewItems?.length?row.reviewItems.map(entry=>entry.file_name||entry.label).join('；'):row.displayName
 const rowEngineeringPaths=row=>(row.reviewItems||[row.review]).filter(Boolean).map(entry=>[entry.block,entry.field,entry.well,entry.wellbore].filter(Boolean).join(' / ')).join('；')||fixedScopePath.value
 function showReason(row){reasonText.value=row.revisionReason||'';reasonOpen.value=true}
-async function proposal(row,entry,role){return proposeLibraryFile(Number(row.source?.source_field_id||row.source?.field_id||activeFieldId.value),activeNodeId.value,{sourceId:row.source.source_id,documentRole:role,...entry})}
+async function proposal(row,entry,role){return proposeLibraryFile(Number(row.source?.source_field_id||row.source?.field_id||activeFieldId.value),activeNodeId.value,{sourceId:row.source.source_id,documentRole:role,documentRoles:row.roles||[role],...entry})}
 async function initializeMetadata(row){
   if(multipleDatasets(row)){
     for(const entry of row.reviewItems||[]){const defaults=await proposal(row,entry,entry.document_role||row.role);Object.assign(entry,defaults,{file_usage_state:initialSourceState(row,defaults)})}
@@ -293,12 +293,13 @@ function reserveBatchEditions(){
     seen.add(prefix+'|'+row.editionNo)
   }
 }
-function editRow(row){editedRow=row;editError.value='';editForm.value={...row,review:JSON.parse(JSON.stringify(row.review)),reviewItems:row.reviewItems?JSON.parse(JSON.stringify(row.reviewItems)):undefined,extractionIds:[...(row.extractionIds||[])]};editOpen.value=true}
+function editRow(row){editedRow=row;editError.value='';editForm.value={...row,roles:[...(row.roles||[row.role])],review:JSON.parse(JSON.stringify(row.review)),reviewItems:row.reviewItems?JSON.parse(JSON.stringify(row.reviewItems)):undefined,extractionIds:[...(row.extractionIds||[])]};editOpen.value=true}
 async function refreshEditedDefaults(){defaultsLoading.value=true;editError.value='';try{await initializeMetadata(editForm.value)}catch(e){editError.value=e.response?.data?.msg||e.message}finally{defaultsLoading.value=false}}
-async function editRoleChanged(){const row=editForm.value;if(row.role==='TRAJECTORY_DATA')row.kind='ACTUAL';else if(row.role==='ENGINEERING_REPORT')row.kind=(row.reviewData.extractions||[]).some(entry=>entry.kind==='DESIGN')?'DESIGN':'';else row.kind='';await refreshEditedDefaults()}
+async function editRoleChanged(){const row=editForm.value;row.role=row.roles[0]||'';if(row.role==='TRAJECTORY_DATA')row.kind='ACTUAL';else if(row.role==='ENGINEERING_REPORT')row.kind=(row.reviewData.extractions||[]).some(entry=>entry.kind==='DESIGN')?'DESIGN':'';else row.kind='';await refreshEditedDefaults()}
 async function editExtractionsChanged(){selectExtractions(editForm.value);await refreshEditedDefaults()}
 function saveEditedRow(){
   const row=editForm.value;editError.value=''
+  if(!row.roles?.length){editError.value='请至少选择一种文件用途';return}
   if(!multipleDatasets(row)&&(!row.displayName?.trim()||!Number.isInteger(row.editionNo)||row.editionNo<1)){editError.value='请填写文件名称和正整数版次';return}
   if(multipleDatasets(row)&&!row.reviewItems?.length){editError.value='请选择需要导入的数据';return}
   for(const entry of row.reviewItems||[row.review]){if(!entry.block.trim()||!entry.field.trim()||!entry.well.trim()){editError.value='请核对区块、井场和井';return}}

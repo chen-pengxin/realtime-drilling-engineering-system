@@ -359,12 +359,17 @@
     "predictionStep": 9.0,
     "modelVersionId": null,
     "templateRuntimePath": "",
-    "device": "auto",
+    "device": "cpu",
     "allowFallback": false,
     "popupAlarmEnabled": true,
     "soundAlarmEnabled": true,
     "alertMinimumLevel": "YELLOW",
-    "timeoutSeconds": 1
+    "timeoutSeconds": 1,
+    "modelSource": "ATTITUDE_V1",
+    "sensorOffsetM": 10.0,
+    "autoIncrementalTraining": true,
+    "minimumNewSamples": 10,
+    "trainingIntervalSeconds": 300
   },
   "reference": {
     "crs": "",

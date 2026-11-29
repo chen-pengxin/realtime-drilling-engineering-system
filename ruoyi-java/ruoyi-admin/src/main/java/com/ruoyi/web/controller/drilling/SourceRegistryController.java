@@ -1291,11 +1291,12 @@ public class SourceRegistryController {
       String boreCode = Objects.toString(row.get("wellbore_code"), "");
       if (!referenceCode.isBlank()
           && (referenceCode.equals(wellCode) || referenceCode.equals(boreCode))) continue;
-      boolean suggested = proposed.contains(wellCode) || proposed.contains(boreCode)
+      boolean suggested = proposed.contains("id:"+row.get("wellbore_id")) || proposed.contains(wellCode) || proposed.contains(boreCode)
           || proposed.contains(Objects.toString(row.get("well_name"), ""))
           || proposed.contains(Objects.toString(row.get("wellbore_name"), ""));
-      if (suggested) matched.add(proposed.contains(wellCode) ? wellCode : boreCode);
+      if (suggested) for(String candidate:proposed)if(List.of("id:"+row.get("wellbore_id"),wellCode,boreCode,Objects.toString(row.get("well_name"),""),Objects.toString(row.get("wellbore_name"),"")).contains(candidate))matched.add(candidate);
       var option = new LinkedHashMap<String, Object>(row);
+      option.put("engineering_label",List.of(Objects.toString(row.get("block_name"),""),Objects.toString(row.get("field_name"),""),Objects.toString(row.get("well_name"),wellCode),Objects.toString(row.get("wellbore_name"),boreCode)).stream().filter(value->!value.isBlank()).collect(java.util.stream.Collectors.joining(" / ")));
       option.put("suggested", suggested);
       option.put("selected", suggested);
       options.add(option);
@@ -1346,6 +1347,8 @@ public class SourceRegistryController {
       String reviewedKind=Objects.toString(confirmed.get("trajectory_kind"),"").trim().toUpperCase(Locale.ROOT);
       String reviewedRole=Objects.toString(confirmed.get("document_role"),"").trim().toUpperCase(Locale.ROOT);
       if (!EngineeringFileIdentity.ROLES.containsKey(reviewedRole))throw new IllegalArgumentException("文件用途仅支持工程设计、测斜数据、钻井报表、固井数据、完井数据");
+      confirmed.put("document_roles",FilePurposes.normalize(confirmed.get("document_roles"),reviewedRole));
+      db.update("UPDATE drilling_source_document SET metadata_json=JSON_SET(COALESCE(metadata_json,JSON_OBJECT()),'$.document_roles',CAST(? AS JSON)) WHERE source_id=?",JSON.toJSONString(confirmed.get("document_roles")),sourceId);
       // The parser's initial role is only a proposal.  Persist the edited
       // role before attaching the source; otherwise a CSV initially classified
       // as TRAJECTORY_DATA still reaches attachFile with an empty kind even
@@ -1400,9 +1403,9 @@ public class SourceRegistryController {
         var neighbor = db.queryForList(
             "SELECT b.wellbore_id FROM drilling_well w JOIN drilling_wellbore b ON b.well_id=w.well_id "
                 + "JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id "
-                + "WHERE x.field_id=? AND (w.well_code=? OR w.well_name=? OR b.wellbore_code=? OR b.wellbore_name=?) "
-                + "ORDER BY b.wellbore_id", resolvedFieldId, code, code, code, code);
-        if (neighbor.isEmpty()) unresolved.add(code);
+                + "WHERE x.field_id=? AND (CONCAT('id:',b.wellbore_id)=? OR w.well_code=? OR w.well_name=? OR b.wellbore_code=? OR b.wellbore_name=?) "
+                + "ORDER BY b.wellbore_id", resolvedFieldId, code, code, code, code, code);
+        if (neighbor.size()!=1) unresolved.add(code);
       }
       if (!unresolved.isEmpty())
         throw new IllegalArgumentException("邻井候选未映射到当前工程井眼：" + String.join("、", unresolved)
@@ -1442,9 +1445,10 @@ public class SourceRegistryController {
           var neighbor = db.queryForList(
               "SELECT b.wellbore_id FROM drilling_well w JOIN drilling_wellbore b ON b.well_id=w.well_id "
                   + "JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? "
-                  + "AND (w.well_code=? OR w.well_name=? OR b.wellbore_code=? OR b.wellbore_name=?) "
-                  + "ORDER BY b.wellbore_id", resolvedFieldId, code, code, code, code);
-          if (neighbor.isEmpty()) continue; // pre-validation rejects this case
+                  + "AND (CONCAT('id:',b.wellbore_id)=? OR w.well_code=? OR w.well_name=? OR b.wellbore_code=? OR b.wellbore_name=?) "
+                  + "ORDER BY b.wellbore_id", resolvedFieldId, code, code, code, code, code);
+          if (neighbor.isEmpty()) throw new IllegalArgumentException("所选邻井已不存在，请刷新后重新选择");
+          if(neighbor.size()!=1)throw new IllegalArgumentException("邻井名称不唯一，请从完整层级列表中重新选择");
           Long referenceBore=id(reference.get(0).get("wellbore_id")), neighborBore=id(neighbor.get(0).get("wellbore_id"));
           if (referenceBore.equals(neighborBore)) continue;
           db.update("INSERT INTO drilling_neighbor_selection(field_id,reference_wellbore_id,neighbor_wellbore_id,included,version_policy) VALUES(?,?,?,TRUE,'CURRENT_ACTUAL') ON DUPLICATE KEY UPDATE included=TRUE,version_policy='CURRENT_ACTUAL',pinned_version_id=NULL", resolvedFieldId, referenceBore, neighborBore);
@@ -1535,6 +1539,7 @@ public class SourceRegistryController {
     if (!Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT","WELL_SUMMARY","ENGINEERING_REPORT","PRODUCTION_DATA","CEMENTING_DATA","ARCHIVE","REFERENCE").contains(role)) role = "REFERENCE";
     Long attachNode = resolvedNode;
     var association = new LinkedHashMap<String,Object>(); association.put("documentRole", role); association.put("trajectoryKind", Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT").contains(role)?kind:""); association.put("title", Objects.toString(metadata.get("original_name"), "工程资料")); association.put("fileLabel", Objects.toString(metadata.get("original_name"), "工程资料"));
+    association.put("documentRoles",FilePurposes.normalize(confirmed.get("document_roles"),role));
     Long boreId=id(confirmed.get("resolved_wellbore_id"));
     if(boreId!=null&&enabled){
       engineeringTables.importTargets(resolvedField,boreId,metadata);

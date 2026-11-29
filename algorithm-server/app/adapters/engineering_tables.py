@@ -364,11 +364,11 @@ def engineering_tables(document, text, metadata):
         # Coordinates of the wellhead in a target-coordinate table are
         # explicit absolute coordinates; trajectory N/E columns are offsets.
         if semantic == 'TARGETS':
-            header = next((r for r in rows[:5] if any(re.search('控制点|靶点名称|靶点名|Target Name', str(c), re.I) for c in r)), None)
+            header = next((r for r in rows[:5] if any(re.search('控制点|靶点名称|靶点名|^靶点$|Target Name', str(c), re.I) for c in r)), None)
             if header:
                 def index(pattern):
                     return next((i for i,c in enumerate(header) if re.search(pattern, re.sub(r'\s+', '', str(c)), re.I)), None)
-                mapping = {'name': index('控制点|靶点名称|靶点名|TargetName'), 'north': index('纵坐标|北坐标|North'),
+                mapping = {'name': index('控制点|靶点名称|靶点名|^靶点$|TargetName'), 'north': index('纵坐标|北坐标|North'),
                            'east': index('横坐标|东坐标|East'), 'elevation': index('海拔|Elevation'),
                            'tvd': index('垂深|TVD'), 'radius': index('半径|Radius'), 'height': index('高度|Height'),
                            'width': index('宽度|Width'), 'shape': index('形状|Shape'), 'remark': index('备注|Comment')}
@@ -388,18 +388,23 @@ def engineering_tables(document, text, metadata):
                             if '补心' in str(record.get('remark','')):basic['kelly_bushing_elevation_m']=record['elevation']
                         continue
                     if record.get('north') is not None and record.get('east') is not None:
+                        dim=index('尺寸|Dimensions')
+                        if dim is not None and dim<len(row):
+                            text_dim=str(row[dim]);values=re.findall(r'\d+(?:\.\d+)?',text_dim)
+                            if '半径' in text_dim and values:record['radius']=float(values[0])
+                            elif len(values)==3:record['geometry']={'length':float(values[0]),'width':float(values[1]),'height':float(values[2])}
                         record['coordinate_type']='ABSOLUTE'
                         result['targets'].append(record)
         if semantic=='TARGET_POINTS':
-            header=next((row for row in rows[:6] if any('靶点名称' in str(v) for v in row)),None)
+            header=next((row for row in rows[:6] if any(re.search(r'靶点(?:名称|编号|名)?',str(v)) for v in row)),None)
             if header:
-                keys={'target_no':'靶点名称','md':'井深|测深|MD','inclination':'井斜','azimuth':'方位角','tvd':'垂深','closure_distance':'水平位移|闭合距','closure_azimuth':'平移方位|闭合方位','offset':'靶心距','longitudinal_offset':'纵偏|北偏','lateral_offset':'横偏|东偏','remark':'备注'}
+                keys={'target_no':'靶点名称|靶点编号|^靶点$','md':'井深|测深|MD','inclination':'井斜','azimuth':'方位','tvd':'垂深|TVD','status':'状态','closure_distance':'水平位移|闭合距','closure_azimuth':'平移方位|闭合方位','north':'北坐标|纵坐标','east':'东坐标|横坐标','offset':'靶心距|与设计靶心距离','longitudinal_offset':'纵偏|北偏','lateral_offset':'横偏|东偏','remark':'备注'}
                 mapping={key:next((i for i,v in enumerate(header) if re.search(pattern,str(v))),None) for key,pattern in keys.items()}
                 for row in rows[rows.index(header)+1:]:
                     record={}
                     for key,i in mapping.items():
                         if i is None or i>=len(row) or row[i] in ('',None):continue
-                        try:record[key]=str(row[i]).strip() if key in ('target_no','remark') else number(row[i])
+                        try:record[key]=str(row[i]).strip() if key in ('target_no','remark','status') else number(row[i])
                         except (ValueError,TypeError):pass
                     if record.get('target_no') and record.get('md') is not None:result['target_points'].append(record)
             continue

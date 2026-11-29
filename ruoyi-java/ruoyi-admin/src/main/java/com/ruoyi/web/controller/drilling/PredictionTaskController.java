@@ -43,6 +43,7 @@ public class PredictionTaskController
     private final JdbcTemplate jdbc;
     @org.springframework.beans.factory.annotation.Autowired private EngineeringConfigService engineeringConfigs;
     private final ModelRepositoryController models;
+    @org.springframework.beans.factory.annotation.Autowired private BuiltinAttitudeService builtin;
     @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.CenterTaskSnapshots centerSnapshots;
 
     public PredictionTaskController(JdbcTemplate jdbc, ModelRepositoryController models)
@@ -97,7 +98,12 @@ public class PredictionTaskController
         if(!Double.isFinite(step)||step<=0||step>1000)throw new IllegalArgumentException("预测步长必须在 0–1000 m 范围内");
         payload.put("prediction_step",step);
         ResponseEntity<String> response;
-        if(prediction.get("modelVersionId") != null && !String.valueOf(prediction.getOrDefault("templateRuntimePath","")).isBlank()) {
+        if(BuiltinAttitudeService.selected(prediction)){
+            var stations=jdbc.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md",surveyVersionId).stream().map(PredictionTaskController::normalizeStation).toList();
+            var settings=new java.util.LinkedHashMap<String,Object>(prediction);settings.put("predictionStep",step);
+            var result=builtin.infer(((Number)source.get("wellbore_id")).longValue(),stations,settings,engineeringConfigs.defaults());payload.put("device","cpu");
+            var task=new java.util.LinkedHashMap<String,Object>();task.put("task_id",java.util.UUID.randomUUID().toString());task.put("status","SUCCEEDED");task.put("field_id",fieldId);task.put("well_id",wellId);task.put("survey_version_id",surveyVersionId);task.put("prediction_step",step);task.put("model_version",result.get("model_version"));task.put("result",result);task.put("created_at",java.time.Instant.now().toString());payload.put("model_version",result.get("model_version"));response=ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(JSON.toJSONString(task));
+        } else if(prediction.get("modelVersionId") != null && !String.valueOf(prediction.getOrDefault("templateRuntimePath","")).isBlank()) {
             List<Map<String,Object>> rawStations=jdbc.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md",surveyVersionId);
             // Normalize JDBC column labels before passing the contract to a
             // user supplied adapter. Drivers may expose labels in upper case.
@@ -148,6 +154,11 @@ public class PredictionTaskController
         centerSnapshots.capture("PREDICTION",centerSourceId,fieldId,payload,configRow,executionStarted);
         return response;
     }
+
+    @GetMapping("/builtin-models") @RequiresPermissions("drilling:prediction:list")
+    public Map<String,Object> builtinModels(){return builtin.versions();}
+    @PostMapping("/builtin-models/activate") @RequiresPermissions("drilling:training:run")
+    public Map<String,Object> activateBuiltin(@RequestBody Map<String,Object> body){return builtin.activate(String.valueOf(body.get("version")));}
 
     @GetMapping
     @RequiresPermissions("drilling:prediction:list")

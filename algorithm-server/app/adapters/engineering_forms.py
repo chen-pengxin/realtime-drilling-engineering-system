@@ -27,6 +27,12 @@ def subject_basic_form(document, well):
     engineering, basic, evidence, targets = {}, {}, [], []
     labels = {
         '井号': ('well', 'well'), '井名': ('well', 'well'),
+        '井名称': ('well', 'well'), '井口名': ('well', 'well'),
+        '区块': ('block', 'block'), '区块名称': ('block', 'block'),
+        '井组': ('field', 'field'), '井场': ('field', 'field'), '井场名称': ('field', 'field'),
+        '井眼名称': ('wellbore', 'wellbore'), '井眼名': ('wellbore', 'wellbore'),
+        '井口纵坐标N': ('wellhead_north', 'north'), '井口横坐标E': ('wellhead_east', 'east'),
+        '井口纵坐标': ('wellhead_north', 'north'), '井口横坐标': ('wellhead_east', 'east'),
         '井型': ('well_type', 'well_type'), '井别': ('well_category', 'well_category'),
         '构造位置': ('structural_position', 'structural_position'),
         '地理位置': ('location', 'location'),
@@ -40,7 +46,7 @@ def subject_basic_form(document, well):
         '完钻层位': ('formation', 'formation'),
     }
     numeric = {'elevation', 'kelly_bushing_elevation_m', 'magnetic_declination',
-               'design_depth_m', 'design_tvd_m'}
+               'design_depth_m', 'design_tvd_m', 'north', 'east'}
     target_labels = {'靶区半径': 'radius', '中靶垂深': 'tvd', '靶心海拔': 'elevation',
                      '靶点位移': 'closure_distance', '靶点方位': 'closure_azimuth'}
     for block in document.get('blocks', []):
@@ -50,8 +56,9 @@ def subject_basic_form(document, well):
         owners = [_compact(row[i + 1]).removesuffix('井') for row in rows
                   for i, cell in enumerate(row[:-1]) if _label(cell) in ('井号', '井名')]
         # An arbitrary numeric or neighbour table must never override this well.
-        if _compact(well).removesuffix('井') not in owners or not any(
-                '井口坐标' in _compact(cell) for row in rows for cell in row):
+        key_value = bool(rows and _label(rows[0][0]) == '字段' and len(set(owners)) == 1)
+        if (not key_value and _compact(well).removesuffix('井') not in owners) or not any(
+                re.search(r'井口.*坐标', _compact(cell)) for row in rows for cell in row):
             continue
         target, coordinate_group = {}, ''
         for row_index, row in enumerate(rows, 1):
@@ -77,6 +84,7 @@ def subject_basic_form(document, well):
                     if value is not None:
                         engineering[eng_key] = value
                         basic[key] = value
+                        if eng_key == 'field': engineering['site'] = value
                 elif label in target_labels:
                     key, value = target_labels[label], _number(raw)
                     if value is not None:

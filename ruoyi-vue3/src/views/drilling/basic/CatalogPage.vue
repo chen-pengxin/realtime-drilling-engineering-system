@@ -54,7 +54,7 @@
               <el-table-column type="selection" width="48"/>
               <el-table-column label="文件名称" min-width="240" show-overflow-tooltip><template #default="s">{{ displayFileName(s.row) }}</template></el-table-column>
               <el-table-column label="工程层级" min-width="280" show-overflow-tooltip><template #default="s">{{ s.row.engineering_path || '当前节点' }}</template></el-table-column>
-              <el-table-column label="文件用途" width="115"><template #default="s">{{ documentRoles[s.row.document_role] || '待修正' }}</template></el-table-column>
+              <el-table-column label="文件用途" width="115"><template #default="s">{{ (s.row.document_roles?.length?s.row.document_roles:[s.row.document_role]).map(role=>documentRoles[role]||'待修正').join('、') }}</template></el-table-column>
               <el-table-column label="文件版次" width="95"><template #default="s">第 {{ s.row.edition_no }} 版</template></el-table-column>
               <el-table-column label="文件修订原因" width="110"><template #default="s"><el-button :icon="View" link type="primary" :aria-label="`查看${displayFileName(s.row)}修订原因`" @click="showFileReason(s.row)" /></template></el-table-column>
               <el-table-column label="文件状态" width="95"><template #default="s">{{ fileStateLabel(s.row.file_usage_state) }}</template></el-table-column>

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {initialSourceState,sourceConfirmation,sourceDatasets,parsedSourceRole} from '../src/utils/sourceImport.js'
+import {initialSourceState,sourceConfirmation,sourceDatasets,parsedSourceRole,neighborOptionLabel} from '../src/utils/sourceImport.js'
 
 test('a new prototype remains a draft while unchanged file state is retained',()=>{
  const row={reviewData:{metadata:{engineering:{phase:'PROTOTYPE'}}}}
@@ -20,7 +20,7 @@ test('a survey that also supplies measurements is reviewed once while other logs
     {locator:'legacy:table:15',point_count:249},{locator:'legacy:table:30',point_count:5,name:'仪器测量'}
   ]}}})
   assert.equal(result.length,2)
-  assert.equal(result[0],survey)
+  assert.deepEqual(result[0],{...survey,label:'实际轨迹测斜数据'})
   assert.equal(result[1].measurement_locator,'legacy:table:30')
 })
 
@@ -33,4 +33,28 @@ test('a typed drilling report keeps its purpose when it also has survey stations
 test('unclassified exchange files still use trajectory kind as a fallback',()=>{
  assert.equal(parsedSourceRole('REFERENCE','ACTUAL','survey.xml'),'TRAJECTORY_DATA')
  assert.equal(parsedSourceRole('','DESIGN','plan.xml'),'ENGINEERING_REPORT')
+})
+
+
+test('design nodes and detailed stations use the system category names',()=>{
+ const items=sourceDatasets({metadata:{engineering_tables:{locators:{design_nodes:'table:3'}}},extractions:[{extraction_id:1,locator:'table:3',kind:'DESIGN'},{extraction_id:2,locator:'table:4',kind:'DESIGN'}]})
+ assert.deepEqual(items.map(i=>i.label),['设计轨道节点数据','设计轨道详细数据'])
+})
+test('one original sends every selected business purpose',()=>{
+ const row={role:'PRODUCTION_DATA',roles:['PRODUCTION_DATA','TRAJECTORY_DATA'],reviewData:{},displayName:'日报',editionNo:1,fileState:'ACTIVE'}
+ const request=sourceConfirmation(row,{block:'区块A',field:'井场A',well:'井1',wellbore:'主井眼'})
+ assert.deepEqual(request.document_roles,['PRODUCTION_DATA','TRAJECTORY_DATA'])
+})
+test('neighbor labels distinguish common main-bore names',()=>{
+ const a={block_name:'区块A',field_name:'井场A',well_name:'井1',wellbore_name:'主井眼'}
+ const b={...a,well_name:'井2'}
+ assert.equal(neighborOptionLabel(a),'区块A / 井场A / 井1 / 主井眼')
+ assert.notEqual(neighborOptionLabel(a),neighborOptionLabel(b))
+})
+
+
+test('independent MWD tables use the system parameter category',()=>{
+ const result=sourceDatasets({metadata:{business_measurements:{catalogue:[{locator:'sheet:仪器记录',name:'随钻测量数据',point_count:12}]}}})
+ assert.equal(result[0].label,'钻井参数数据')
+ assert.equal(result[0].source_table_name,'随钻测量数据')
 })

@@ -36,13 +36,40 @@ def _arrival_rows(rows: list[dict], received_at: int, include: bool) -> list[dic
 MAX_WITSML_BYTES = 256 * 1024 * 1024
 
 
-def _records(content: bytes, suffix: str) -> list[dict]:
+def _records(content: bytes, suffix: str, config=None) -> list[dict]:
     if len(content) > MAX_BYTES:
         raise ValueError("source exceeds 8 MB per poll")
     if suffix.lower() in {"xlsx", "xls"}:
-        import pandas as pd
-        frame = pd.read_excel(io.BytesIO(content)).where(lambda x: x.notna(), None)
-        return json.loads(frame.to_json(orient="records"))
+        # A workbook often starts with its cover. Locate the actual survey
+        # header instead of treating the first sheet as the data table.
+        from .source_documents import extract_tables
+        config=config or {};requested=config.get('sheetName') or config.get('sheet')
+        sheets=[]
+        if suffix.lower()=='xlsx':
+            from openpyxl import load_workbook
+            book=load_workbook(io.BytesIO(content),read_only=True,data_only=True)
+            try:
+                for sheet in book:
+                    if requested and sheet.title!=requested:continue
+                    sheets.append((sheet.title,[list(row) for row in sheet.values]))
+            finally:book.close()
+        else:
+            import xlrd
+            book=xlrd.open_workbook(file_contents=content,on_demand=True)
+            try:
+                for sheet in book.sheets():
+                    if requested and sheet.name!=requested:continue
+                    sheets.append((sheet.name,[sheet.row_values(i) for i in range(sheet.nrows)]))
+            finally:book.release_resources()
+        candidates=[]
+        for name,rows in sheets:
+            for table in extract_tables(rows,'sheet:'+name):
+                if table.rows and 'target_no' not in table.mapping:candidates.append((name,table))
+        if not candidates:raise ValueError('电子表格未找到测深、井斜、方位数据，请检查工作表和表头')
+        actual=[entry for entry in candidates if __import__('re').search(r'实钻|实际|测斜|井斜|actual|survey',entry[0],__import__('re').I)]
+        selected=actual or candidates
+        if len(selected)!=1:raise ValueError('电子表格存在多个轨迹表，请通过sheetName指定工作表，禁止混合不同井眼或版本')
+        return [{k:v for k,v in row.items() if k not in ('raw_cells','source_row')} for row in selected[0][1].rows]
     text = content.decode("utf-8-sig", errors="replace")
     if text.lstrip().startswith("["):
         rows = json.loads(text)
@@ -100,7 +127,7 @@ def _xml_measure(node: ET.Element | None, angle: bool = False):
 def _mapped_records(content, suffix, config):
     from .connector_sql import units
     from .survey_io import _resolve_columns
-    records=_records(content,suffix)
+    records=_records(content,suffix,config)
     if not records:return []
     # A malformed JSON line is already an isolated record. Resolve the
     # column mapping from the first usable row so it cannot discard the rest

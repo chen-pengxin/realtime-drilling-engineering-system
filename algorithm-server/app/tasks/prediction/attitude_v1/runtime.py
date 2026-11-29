@@ -1,0 +1,146 @@
+"""System-named inference, immutable model versions and causal incremental learning."""
+from pathlib import Path
+import json,hashlib,math,os,time,threading,uuid,copy
+from concurrent.futures import ThreadPoolExecutor
+import numpy as np
+from .package.src.attitude.predict_api import Online
+from .package.src.attitude import data as D,pipeline as P
+from .package.src.attitude.extrapolate import hits
+from app.shared.trajectory.min_curvature import compute_minimum_curvature
+
+BASE=Path(__file__).parent/'package'
+BASE_ID='att_t2_des_v1'
+WEIGHT=BASE/'model'/BASE_ID/'model.pkl'
+BASE_SHA=next(item['sha256'] for item in json.loads((Path(__file__).parent/'原始模型清单.json').read_text()) if item['file']=='model/'+BASE_ID+'/model.pkl')
+
+def finite(value,label):
+ try:number=float(value)
+ except (TypeError,ValueError):raise ValueError(label+'必须为有效数字')
+ if not math.isfinite(number):raise ValueError(label+'必须为有限数值')
+ return number
+
+def canonical_stations(values):
+ rows=[]
+ for raw in values:
+  row=dict(raw)
+  for key in ('md','inclination','azimuth'):row[key]=finite(raw.get(key),key)
+  if row['md']<0 or not 0<=row['inclination']<=180 or not 0<=row['azimuth']<360:raise ValueError('测点井深或姿态超出范围')
+  rows.append(row)
+ if len(rows)<4:raise ValueError('姿态预测至少需要4个有效测点')
+ if any(b['md']<=a['md'] for a,b in zip(rows,rows[1:])):raise ValueError('测点必须按井深严格递增，重复或乱序请先清洗')
+ return rows
+
+class Runtime:
+ def __init__(self,state_root=None):
+  self.root=Path(state_root or os.getenv('DRILLING_ATTITUDE_STATE_ROOT',str(Path.home()/'.ruoyi/prediction-models/attitude-v1')))
+  self.lock=threading.RLock();self.cache={};self.jobs={};self.pool=ThreadPoolExecutor(max_workers=1,thread_name_prefix='attitude-training')
+ def manifest(self):
+  path=self.root/'versions.json'
+  if path.is_file():return json.loads(path.read_text())
+  return {'active':BASE_ID,'versions':{BASE_ID:{'parent':None,'status':'ACTIVE','sha256':BASE_SHA,'source':'用户提供的钻头姿态预测模型包v1','created_at':'2026-11-28'}},'training_cursors':{}}
+ def save(self,value):
+  self.root.mkdir(parents=True,exist_ok=True);p=self.root/('versions.'+uuid.uuid4().hex+'.tmp');p.write_text(json.dumps(value,ensure_ascii=False,indent=2,allow_nan=False));p.replace(self.root/'versions.json')
+ def path(self,version):
+  if version==BASE_ID:return WEIGHT
+  if not version.startswith('attitude-') or any(c not in 'abcdefghijklmnopqrstuvwxyz0123456789-' for c in version):raise ValueError('模型版本名称无效')
+  return self.root/version/'model.pkl'
+ def status(self):
+  with self.lock:
+   m=self.manifest();return {'active_version':m['active'],'versions':[{'version':k,**v} for k,v in m['versions'].items()],'training':copy.deepcopy(self.jobs)}
+ def activate(self,version):
+  with self.lock:
+   m=self.manifest()
+   if version not in m['versions']:raise ValueError('模型版本不存在')
+   p=self.path(version)
+   if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest()!=m['versions'][version]['sha256']:raise ValueError('模型权重完整性检查失败')
+   old=m['active'];m['versions'][old]['status']='HISTORY';m['active']=version;m['versions'][version]['status']='ACTIVE';self.save(m)
+   return self.status()
+ def model(self,version):
+  path=self.path(version)
+  with self.lock:
+   if version not in self.cache:
+    if hashlib.sha256(path.read_bytes()).hexdigest()!=self.manifest()['versions'][version]['sha256']:raise ValueError('模型权重哈希与登记版本不一致')
+    if len(self.cache)>=3:self.cache.pop(next(iter(self.cache)))
+    self.cache[version]=Online(str(path))
+   return self.cache[version]
+ def infer(self,payload):
+  if payload.get('device') not in (None,'cpu','auto'):raise ValueError('当前钻头姿态模型使用CPU推理')
+  start=time.perf_counter();rows=canonical_stations(payload.get('stations') or []);offset=finite(payload.get('sensor_offset_m',10),'测斜传感器距钻头距离')
+  if not 3<=offset<=30:raise ValueError('测斜传感器距钻头距离应为3–30m，与模型训练口径一致')
+  bit=finite(payload.get('bit_md',rows[-1]['md']+offset),'钻头测深');known=[r for r in rows if r['md']+offset<=bit+1e-6]
+  if len(known)<4:raise ValueError('按传感器到达规则筛选后不足4个已知测点')
+  horizons=sorted({0.,9.,28.,finite(payload.get('prediction_step',9),'预测步长')})
+  if horizons[0]<0 or horizons[-1]>1000:raise ValueError('预测步长超出允许范围')
+  with self.lock:version=payload.get('model_version') or self.manifest()['active']
+  if version not in self.manifest()['versions']:raise ValueError('模型版本未登记')
+  plan=[]
+  for row in payload.get('design_stations') or []:
+   if all(row.get(k) is not None for k in ('md','inclination','azimuth','tvd','north','east')):plan.append(tuple(float(row[k]) for k in ('md','inclination','azimuth','tvd','north','east'))+(float(row.get('dogleg') or 0),))
+  operations=[]
+  for r in payload.get('drilling_parameters') or []:
+   if r.get('md') is not None and float(r['md'])<=bit:operations.append((float(r['md']),*[float(r[k]) if r.get(k) is not None else np.nan for k in ('wob','rpm','flow_rate')]))
+  daily=[]
+  for row in payload.get('daily_reports') or []:
+   if row.get('md') is not None and float(row['md'])<=bit:daily.append((float(row['md']),*[float(row[k]) if row.get(k) is not None else np.nan for k in ('wob','rpm','flow_rate')]))
+  runs=[]
+  for row in payload.get('bha_runs') or []:
+   runs.append({'id':row.get('bha_id',''), 'a':float(row['from_md']),'b':float(row['to_md']),'hole':row.get('hole_diameter_mm',np.nan),'motor_od':row.get('motor_od_mm',np.nan),'n_stab':row.get('stabilizer_count',0),'stab_od':row.get('stabilizer_diameter_mm',np.nan),'stab_pos':row.get('stabilizer_distance_from_bit_m',np.nan),'L0':offset})
+  tops=[(float(row['base_tvd']),str(row['formation'])) for row in payload.get('formation_tops') or []]
+  with self.lock:
+   output=self.model(version).predict(stations=[(r['md'],r['inclination'],r['azimuth']) for r in known],D_bit=bit,horizons=horizons,L0=offset,ops=operations,daily=daily,runs=runs or None,tops=tops,plan=plan or None,plan_tgt_md=payload.get('design_target_md'),name=str(payload.get('wellbore_id') or 'system'))
+  last=known[-1];anchor={k:finite(last.get(k, (payload.get('current_pose') or {}).get(k)),k) for k in ('north','east','tvd')}
+  seed={k:last[k] for k in ('md','inclination','azimuth')};points=[]
+  for h in horizons:
+   p=output[h];point={'md':bit+h,'inclination':p['inc'],'azimuth':p['azi'],'prediction_distance_m':h,'inclination_std_dev':p['sd_inc'],'azimuth_std_dev':p['sd_azi'],'azimuth_reliable':p['azi_reliable'],'inclination_hit_probability':p['hit_prob_inc']}
+   geometry=compute_minimum_curvature([seed,{k:point[k] for k in ('md','inclination','azimuth')}],(anchor['north'],anchor['east'],anchor['tvd']))[-1]
+   point.update(north=geometry.north,east=geometry.east,tvd=geometry.tvd);points.append(point);seed=point;anchor=point
+  result={'device':'cpu','source':'TRAINED_MODEL','model_version':version,'bit_md':bit,'sensor_offset_m':offset,'last_station_md':last['md'],'known_station_count':len(known),'excluded_future_station_count':len(rows)-len(known),'zero_length_pose':points[0],'zero_length_extrapolation':points[0],'forward_9m':next(p for p in points if p['prediction_distance_m']==9),'forward_28m':next(p for p in points if p['prediction_distance_m']==28),'predicted_stations':points,'predicted_pose':points[-1],'elapsed_ms':round((time.perf_counter()-start)*1000,3),'model_evaluation':{'note':'原包封存井参考成绩未达到用户技术指标；集成成功不代表预测精度达标','source':'原始模型包测试报告'}}
+  if payload.get('auto_incremental_training') is True:
+   self.schedule(known,payload,version)
+  result['training']=self.status()['training'];return result
+ def schedule(self,rows,payload,parent):
+  key=str(payload.get('wellbore_id') or payload.get('well_name') or 'system');policy=payload.get('training_policy') or {};minimum=int(policy.get('minimumNewSamples',10));interval=float(policy.get('intervalSeconds',300));through=rows[-1]['md']
+  with self.lock:
+   m=self.manifest();cursor=m.get('training_cursors',{}).get(key,{});job=self.jobs.get(key,{})
+   fingerprint=hashlib.sha256(json.dumps([(r['md'],r['inclination'],r['azimuth']) for r in rows]).encode()).hexdigest()
+   if not cursor:
+    m.setdefault('training_cursors',{})[key]={'through_md':through,'checked_at':time.time(),'content_hash':fingerprint,'baseline_only':True};self.save(m);self.jobs[key]={'status':'WAITING_FOR_DATA','message':'已记录当前测点，等待新增实测数据后训练','new_samples':0};return
+   if job.get('status')=='RUNNING' or time.time()-max(cursor.get('checked_at',0),job.get('checked_at',0))<interval:return
+   count=sum(r['md']>cursor.get('through_md',-1) for r in rows)
+   revised=through<=cursor.get('through_md',-1) and fingerprint!=cursor.get('content_hash')
+   if (count<minimum and not revised) or len(rows)<10:self.jobs[key]={'status':'WAITING_FOR_DATA','new_samples':count};return
+   self.jobs[key]={'status':'RUNNING','parent_version':parent,'through_md':through,'checked_at':time.time()};self.pool.submit(self.train,key,copy.deepcopy(rows),parent,dict(policy))
+ def train(self,key,rows,parent,policy):
+  start=time.perf_counter()
+  try:
+   model=self.model(parent).m;allw=D.load_wells64();old={};manifest=self.manifest()
+   for name in model.wells_tr:
+    if name in allw:old[name]=allw[name]
+    elif name in manifest.get('training_wells',{}):
+     path=self.root/manifest['training_wells'][name];saved=json.loads(path.read_text());old[name]=D.Well(name,*zip(*[(r['md'],r['inclination'],r['azimuth']) for r in saved]))
+    else:raise ValueError('缺少父模型历史训练井：'+name+'；禁止悄悄丢弃历史增量数据')
+   if len(old)<2:raise ValueError('缺少父模型的历史训练井，禁止用单井覆盖原模型')
+   name='system-'+key;arr=[(r['md'],r['inclination'],r['azimuth']) for r in rows];new=D.Well(name,*zip(*arr));cut=max(5,int(len(rows)*(1-float(policy.get('validationRatio',.2)))));prefix=D.Well(name,*zip(*arr[:cut]));cases=D.build_T2({name:new});mask=cases.D>=arr[cut-1][0];validation=cases.take(mask)
+   if len(validation)<3:raise ValueError('尚无足够成熟的留出标签，等待更多实测数据')
+   hp=dict(model.hp);hp['device']='cpu';hp['nthread']=1
+   if 'rounds' in policy:hp['rounds']=max(2,min(1000,int(policy['rounds'])))
+   shadow=P.AttitudeModel(model.name,hp,False,model.mech_prm).fit(D.build_T2({**old,name:prefix}))
+   def score(m):
+    out=m.predict(validation);return float(hits(validation,out['inc'],out['azi'])[0].mean())
+   before,after=score(model),score(shadow);passed=after+1e-12>=before-float(policy.get('maximumRegressionMargin',0));child=P.AttitudeModel(model.name,hp,False,model.mech_prm).fit(D.build_T2({**old,name:new}));version='attitude-'+uuid.uuid4().hex;directory=self.root/version;directory.mkdir(parents=True);weight=directory/'model.pkl';child.save(str(weight));metrics={'parent_hit_rate':before,'candidate_hit_rate':after,'validation_samples':len(validation),'chronological_cut_md':arr[cut-1][0],'new_observed_through_md':rows[-1]['md'],'passed':passed,'seconds':round(time.perf_counter()-start,3),'update_method':'历史训练井与新增实测样本合并重训，不是旧树续训'}
+   with self.lock:
+    m=self.manifest();activate=passed and m['active']==parent and policy.get('autoActivate',True);m['versions'][version]={'parent':parent,'status':'ACTIVE' if activate else 'CANDIDATE','sha256':hashlib.sha256(weight.read_bytes()).hexdigest(),'created_at':time.strftime('%Y-%m-%dT%H:%M:%S'),'metrics':metrics}
+    if activate:m['versions'][parent]['status']='HISTORY';m['active']=version
+    relative='training-data/'+hashlib.sha256(name.encode()).hexdigest()+'.json';data_path=self.root/relative;data_path.parent.mkdir(parents=True,exist_ok=True);data_path.write_text(json.dumps(rows,ensure_ascii=False,allow_nan=False));m.setdefault('training_wells',{})[name]=relative
+    m.setdefault('training_cursors',{})[key]={'through_md':rows[-1]['md'],'checked_at':time.time(),'content_hash':hashlib.sha256(json.dumps([(r['md'],r['inclination'],r['azimuth']) for r in rows]).encode()).hexdigest()};self.save(m);self.jobs[key]={'status':'SUCCEEDED' if passed else 'CANDIDATE','version':version,**metrics}
+  except Exception as error:
+   with self.lock:self.jobs[key]={'status':'WAITING_FOR_DATA' if isinstance(error,ValueError) else 'FAILED','message':str(error),'parent_version':parent,'checked_at':time.time()}
+  return self.jobs[key]
+
+_runtime=None
+_runtime_lock=threading.Lock()
+def runtime():
+ global _runtime
+ with _runtime_lock:
+  if _runtime is None:_runtime=Runtime()
+ return _runtime

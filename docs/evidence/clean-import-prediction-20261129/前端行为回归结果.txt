@@ -1,0 +1,23 @@
+✔ automatic neighbors participate without a manual save (1.019292ms)
+✔ manual exclusions and additions save only edited relationships (0.113125ms)
+✔ clearing all neighbors still produces exclusions that can be saved (0.049791ms)
+✔ unchanged bulk selection does not freeze automatic relationships as manual (0.325583ms)
+✔ unusable versions never enter evaluation and pinned changes retain version identity (0.043833ms)
+✔ an incompatible saved neighbor can be explicitly excluded even though its checkbox is disabled (0.051958ms)
+✔ a new prototype remains a draft while unchanged file state is retained (0.568833ms)
+✔ confirmation preserves source revision, file edition and neighbor edits separately (0.3845ms)
+✔ a survey that also supplies measurements is reviewed once while other logs remain separate (0.160917ms)
+✔ a typed drilling report keeps its purpose when it also has survey stations (0.0485ms)
+✔ unclassified exchange files still use trajectory kind as a fallback (0.122667ms)
+✔ design nodes and detailed stations use the system category names (0.046875ms)
+✔ one original sends every selected business purpose (0.046125ms)
+✔ neighbor labels distinguish common main-bore names (0.059958ms)
+✔ independent MWD tables use the system parameter category (0.195167ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43.989167

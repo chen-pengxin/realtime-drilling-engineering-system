@@ -246,7 +246,7 @@ public class EngineeringLibraryService {
     for(var row:rows){row.put("engineering_path",String.join(" / ",paths.getOrDefault(id(row.get("node_id")),List.of())));applyScopedDisplayName(row);}
   }
 
-  private void applyScopedDisplayName(Map<String,Object> row){var properties=obj(row.getOrDefault("file_properties",row.get("properties_json")));String name=Objects.toString(properties.getOrDefault("display_name",properties.get("auto_display_name")),"");if(!name.isBlank())row.put("display_name",name);row.put("file_revision_reason",Objects.toString(properties.getOrDefault("revision_reason",properties.get("note")),""));}
+  private void applyScopedDisplayName(Map<String,Object> row){var properties=obj(row.getOrDefault("file_properties",row.get("properties_json")));String name=Objects.toString(properties.getOrDefault("display_name",properties.get("auto_display_name")),"");if(!name.isBlank())row.put("display_name",name);row.put("file_revision_reason",Objects.toString(properties.getOrDefault("revision_reason",properties.get("note")),""));String primary=Objects.toString(row.get("document_role"),"");if(properties.get("document_roles") instanceof List<?>||EngineeringFileIdentity.ROLES.containsKey(primary))row.put("document_roles",FilePurposes.normalize(properties.get("document_roles"),primary));}
 
   public List<Map<String,Object>> sourceAssociations(Long sourceId){
     var rows=db.queryForList("SELECT DISTINCT n.node_id,n.node_type,n.node_name,n.field_id,n.well_id,n.wellbore_id,"
@@ -389,7 +389,7 @@ public class EngineeringLibraryService {
   }
   public Map<String,Object> contents(Long nodeId,String keyword,String role,String trajectoryKind,int page,int size,String sort,String order){
     var n=node(nodeId,false);size=Math.max(1,Math.min(size,100));page=Math.max(1,page);
-    String where=" FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id JOIN drilling_engineering_file_identity fi ON fi.document_file_id=df.document_file_id JOIN drilling_source_document s ON s.source_id=df.source_id JOIN data_file f ON f.file_id=s.file_id LEFT JOIN drilling_engineering_revision r ON r.revision_id=d.revision_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE df.usage_state<>'DELETED' AND JSON_EXTRACT(df.properties_json,'$.canonical_document_file_id') IS NULL AND d.node_id IN(SELECT node_id FROM scope) AND (?='' OR f.original_name LIKE ? OR d.document_title LIKE ? OR COALESCE(JSON_UNQUOTE(JSON_EXTRACT(df.properties_json,'$.display_name')),f.display_name) LIKE ?) AND (?='' OR d.document_role=?) AND (?='' OR "+FILE_KIND_SQL+"=?)";
+    String where=" FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id JOIN drilling_engineering_file_identity fi ON fi.document_file_id=df.document_file_id JOIN drilling_source_document s ON s.source_id=df.source_id JOIN data_file f ON f.file_id=s.file_id LEFT JOIN drilling_engineering_revision r ON r.revision_id=d.revision_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE df.usage_state<>'DELETED' AND JSON_EXTRACT(df.properties_json,'$.canonical_document_file_id') IS NULL AND d.node_id IN(SELECT node_id FROM scope) AND (?='' OR f.original_name LIKE ? OR d.document_title LIKE ? OR COALESCE(JSON_UNQUOTE(JSON_EXTRACT(df.properties_json,'$.display_name')),f.display_name) LIKE ?) AND (?='' OR JSON_CONTAINS(COALESCE(JSON_EXTRACT(df.properties_json,'$.document_roles'),JSON_ARRAY(d.document_role)),JSON_QUOTE(?))) AND (?='' OR "+FILE_KIND_SQL+"=?)";
     Object[] args={nodeId,keyword,"%"+keyword+"%","%"+keyword+"%","%"+keyword+"%",role,role,trajectoryKind,trajectoryKind};
     long total=db.queryForObject(descendants()+"SELECT COUNT(*)"+where,Long.class,args);
     String column=Map.of("name","f.original_name","date","df.create_time","role","d.document_role").getOrDefault(sort,"df.create_time");
@@ -429,7 +429,7 @@ public class EngineeringLibraryService {
     boolean blockScope="BLOCK".equals(scopeType(nodeId));
     String scopeWhere=blockScope?"n.field_id IN (SELECT field_id FROM drilling_field WHERE block_id=?)":"n.field_id=?";
     Object scopeId=blockScope?n.get("block_id"):fieldId;
-    String where=" FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id JOIN drilling_engineering_file_identity fi ON fi.document_file_id=df.document_file_id JOIN drilling_source_document s ON s.source_id=df.source_id JOIN data_file f ON f.file_id=s.file_id LEFT JOIN drilling_engineering_revision r ON r.revision_id=d.revision_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE n.status='ACTIVE' AND df.usage_state<>'DELETED' AND JSON_EXTRACT(df.properties_json,'$.canonical_document_file_id') IS NULL AND "+scopeWhere+" AND (?='' OR f.original_name LIKE ? OR d.document_title LIKE ? OR COALESCE(JSON_UNQUOTE(JSON_EXTRACT(df.properties_json,'$.display_name')),f.display_name) LIKE ?) AND (?='' OR d.document_role=?) AND (?='' OR "+FILE_KIND_SQL+"=?)";
+    String where=" FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id JOIN drilling_engineering_file_identity fi ON fi.document_file_id=df.document_file_id JOIN drilling_source_document s ON s.source_id=df.source_id JOIN data_file f ON f.file_id=s.file_id LEFT JOIN drilling_engineering_revision r ON r.revision_id=d.revision_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE n.status='ACTIVE' AND df.usage_state<>'DELETED' AND JSON_EXTRACT(df.properties_json,'$.canonical_document_file_id') IS NULL AND "+scopeWhere+" AND (?='' OR f.original_name LIKE ? OR d.document_title LIKE ? OR COALESCE(JSON_UNQUOTE(JSON_EXTRACT(df.properties_json,'$.display_name')),f.display_name) LIKE ?) AND (?='' OR JSON_CONTAINS(COALESCE(JSON_EXTRACT(df.properties_json,'$.document_roles'),JSON_ARRAY(d.document_role)),JSON_QUOTE(?))) AND (?='' OR "+FILE_KIND_SQL+"=?)";
     Object[] args={scopeId,keyword,"%"+keyword+"%","%"+keyword+"%","%"+keyword+"%",role,role,trajectoryKind,trajectoryKind};
     long total=db.queryForObject("SELECT COUNT(*)"+where,Long.class,args);
     String column=Map.of("name","f.original_name","date","df.create_time","role","d.document_role").getOrDefault(sort,"df.create_time");
@@ -546,7 +546,7 @@ public class EngineeringLibraryService {
   public Map<String,Object> detail(Long revisionId){
     var r=revision(revisionId,false);
     r.put("datasets",db.queryForList("SELECT rd.*,t.wellbore_id,t.trajectory_kind,t.trajectory_version_no AS version_no,s.max_md,s.parent_version_id,f.original_name,f.display_name,COALESCE(h.survey_version_id=t.survey_version_id,0) is_current FROM drilling_engineering_revision_data rd JOIN drilling_trajectory_version t ON t.survey_version_id=rd.survey_version_id JOIN drilling_survey_version s ON s.survey_version_id=t.survey_version_id LEFT JOIN data_file f ON f.file_id=s.source_file_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=t.wellbore_id AND h.trajectory_kind=t.trajectory_kind WHERE rd.revision_id=? ORDER BY s.survey_version_id",revisionId));
-    r.put("files",db.queryForList("SELECT d.document_role,df.*,s.source_path,f.original_name,f.display_name,f.sha256 FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id JOIN drilling_engineering_file_identity fi ON fi.document_file_id=df.document_file_id JOIN drilling_source_document s ON s.source_id=df.source_id JOIN data_file f ON f.file_id=s.file_id WHERE d.revision_id=? ORDER BY d.document_role,df.edition_no",revisionId));
+    r.put("files",db.queryForList("SELECT d.document_role,df.*,s.source_path,f.original_name,f.display_name,f.sha256 FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id JOIN drilling_engineering_file_identity fi ON fi.document_file_id=df.document_file_id JOIN drilling_source_document s ON s.source_id=df.source_id JOIN data_file f ON f.file_id=s.file_id WHERE (d.revision_id=? OR JSON_CONTAINS(COALESCE(JSON_EXTRACT(df.properties_json,'$.business_revision_ids'),JSON_ARRAY()),JSON_ARRAY(?))) ORDER BY d.document_role,df.edition_no",revisionId,revisionId));
     r.put("properties",obj(r.remove("properties_json")));return r;
   }
   @Transactional public Map<String,Object> createNode(Map<String,Object>b){
@@ -794,13 +794,27 @@ public class EngineeringLibraryService {
     String title=str(b,"title",s.get("original_name").toString());if(title.length()>255)throw new IllegalArgumentException("资料名称过长");
     Long document=id(b.get("documentId"));
     if(document==null){
-      var identical=db.queryForList("SELECT d.document_id,df.document_file_id,df.edition_no,df.source_id FROM drilling_engineering_file_identity i JOIN drilling_engineering_document_file df ON df.document_file_id=i.document_file_id JOIN drilling_engineering_document d ON d.document_id=df.document_id WHERE i.node_id=? AND i.document_role=? AND i.content_sha256=? ORDER BY df.document_file_id",nodeId,role,s.get("sha256"));
+      var identical=db.queryForList("SELECT d.document_id,d.document_role,df.document_file_id,df.edition_no,df.source_id,df.properties_json FROM drilling_engineering_file_identity i JOIN drilling_engineering_document_file df ON df.document_file_id=i.document_file_id JOIN drilling_engineering_document d ON d.document_id=df.document_id WHERE i.node_id=? AND i.content_sha256=? ORDER BY df.document_file_id",nodeId,s.get("sha256"));
       if(!identical.isEmpty()){
         var canonical=identical.get(0);
+        var originalProperties=obj(canonical.get("properties_json"));
+        var combined=new ArrayList<String>(FilePurposes.normalize(originalProperties.get("document_roles"),Objects.toString(canonical.get("document_role"))));
+        combined.addAll(FilePurposes.normalize(b.get("documentRoles"),role));
+        var purposes=FilePurposes.normalize(combined,Objects.toString(canonical.get("document_role")));
+        FilePurposes.check(db,nodeId,((Number)canonical.get("edition_no")).intValue(),id(canonical.get("document_file_id")),purposes);
+        db.update("UPDATE drilling_engineering_document_file SET properties_json=JSON_SET(COALESCE(properties_json,JSON_OBJECT()),'$.document_roles',CAST(? AS JSON)) WHERE document_file_id=?",JSON.toJSONString(purposes),canonical.get("document_file_id"));
         // Older imports attached once before publication and once against a
         // revision. Retain both audit relations, but expose one original.
         for(int i=1;i<identical.size();i++)db.update("UPDATE drilling_engineering_document_file SET properties_json=JSON_SET(COALESCE(properties_json,JSON_OBJECT()),'$.canonical_document_file_id',?) WHERE document_file_id=?",canonical.get("document_file_id"),identical.get(i).get("document_file_id"));
-        if(rid!=null)db.update("UPDATE drilling_engineering_document SET revision_id=? WHERE document_id=?",rid,canonical.get("document_id"));
+        if(rid!=null){
+          var revisions=new LinkedHashSet<Long>();Object saved=originalProperties.get("business_revision_ids");if(saved instanceof List<?> values)for(Object value:values)if(id(value)!=null)revisions.add(id(value));revisions.add(rid);
+          db.update("UPDATE drilling_engineering_document_file SET properties_json=JSON_SET(properties_json,'$.business_revision_ids',CAST(? AS JSON)) WHERE document_file_id=?",JSON.toJSONString(revisions),canonical.get("document_file_id"));
+          if(role.equals(canonical.get("document_role")))db.update("UPDATE drilling_engineering_document SET revision_id=? WHERE document_id=?",rid,canonical.get("document_id"));
+        }
+        if(!Objects.equals(id(canonical.get("source_id")),sourceId)&&SourceImportPolicy.currentParser(obj(s.get("metadata_json")))){
+          db.update("UPDATE drilling_engineering_document_file SET source_id=?,properties_json=JSON_SET(properties_json,'$.previous_parse_source_id',?,'$.business_parser_version',?) WHERE document_file_id=?",sourceId,canonical.get("source_id"),SourceImportPolicy.PARSER_VERSION,canonical.get("document_file_id"));
+          canonical.put("source_id",sourceId);
+        }
         return Map.of("documentId",canonical.get("document_id"),"sourceId",canonical.get("source_id"),"editionNo",canonical.get("edition_no"),"alreadyLinked",true);
       }
     }
@@ -833,7 +847,9 @@ public class EngineeringLibraryService {
     EngineeringFileIdentity.check(db,nodeId,role,edition,fileName,null);
     var properties=new LinkedHashMap<String,Object>();properties.put("assignedBy",ShiroUtils.getLoginName());properties.put("note",str(b,"note",""));properties.put("revision_reason",str(b,"note",""));properties.put("display_name",fileName);properties.put("reference_only",referenceOnly);
     properties.put("name_source","SYSTEM");
+    var purposes=FilePurposes.normalize(b.get("documentRoles"),role);FilePurposes.check(db,nodeId,edition,null,purposes);properties.put("document_roles",purposes);
     if(!trajectoryKind.isBlank())properties.put("trajectory_kind",trajectoryKind);
+    if(rid!=null)properties.put("business_revision_ids",List.of(rid));
     db.update("INSERT INTO drilling_engineering_document_file(document_id,source_id,edition_no,representation_format,file_label,properties_json,usage_state) VALUES(?,?,?,?,?,?,'ACTIVE') ON DUPLICATE KEY UPDATE edition_no=VALUES(edition_no),file_label=VALUES(file_label),properties_json=VALUES(properties_json),usage_state=VALUES(usage_state)",document,sourceId,edition,s.get("source_format"),fileName,JSON.toJSONString(properties));
     Long documentFileId=db.queryForObject("SELECT document_file_id FROM drilling_engineering_document_file WHERE document_id=? AND source_id=?",Long.class,document,sourceId);
     EngineeringFileIdentity.insert(db,documentFileId,nodeId,role,edition,fileName,Objects.toString(s.get("sha256")));
@@ -858,7 +874,7 @@ public class EngineeringLibraryService {
       var matching=db.queryForList("SELECT n.node_id FROM drilling_engineering_node n JOIN drilling_well w ON w.well_id=n.well_id LEFT JOIN drilling_wellbore b ON b.wellbore_id=n.wellbore_id WHERE n.field_id=? AND n.status='ACTIVE' AND (w.well_name=? OR w.well_code=?) AND ((?='' AND n.node_type='WELL') OR (?<>'' AND n.node_type='WELLBORE' AND (b.wellbore_name=? OR b.wellbore_code=?))) ORDER BY n.node_id LIMIT 1",targetField,well,well,bore,bore,bore,bore);
       resolved=matching.isEmpty()?null:id(matching.get(0).get("node_id"));
     }
-    int edition=resolved==null?1:EngineeringFileIdentity.nextEdition(db,resolved,role);
+    int edition=1;if(resolved!=null)for(String purpose:FilePurposes.normalize(body.get("documentRoles"),role))edition=Math.max(edition,EngineeringFileIdentity.nextEdition(db,resolved,purpose));
     String asset="WELLBORE".equals(scope.get("node_type"))?EngineeringFileIdentity.ownerName(scope):!bore.isBlank()?EngineeringFileIdentity.ownerName(Map.of("node_type","WELLBORE","node_name",bore,"well_name",well)):!well.isBlank()?well:EngineeringFileIdentity.ownerName(scope);
     var result=new LinkedHashMap<String,Object>();result.put("file_name",EngineeringFileIdentity.defaultName(asset,role,edition));result.put("file_edition_no",edition);result.put("file_usage_state","ACTIVE");result.put("file_revision_reason",edition==1?"首次导入":"");result.put("resolved_node_id",resolved);result.put("file_unchanged",false);
     if(resolved!=null&&body.get("sourceId")!=null){
@@ -869,9 +885,11 @@ public class EngineeringLibraryService {
   }
 
   public void applyFileMetadata(Long documentId,Long sourceId,Map<String,Object> body){
-    var rows=db.queryForList("SELECT document_file_id FROM drilling_engineering_document_file WHERE document_id=? AND source_id=?",documentId,sourceId);
+    var rows=db.queryForList("SELECT df.document_file_id,d.document_role FROM drilling_engineering_document_file df JOIN drilling_engineering_document d ON d.document_id=df.document_id WHERE df.document_id=? AND df.source_id=?",documentId,sourceId);
     if(rows.size()!=1)throw new IllegalArgumentException("确认后的文件版次无法定位");
-    EngineeringFileIdentity.metadata(db,id(rows.get(0).get("document_file_id")),body);
+    var metadata=new LinkedHashMap<String,Object>(body);
+    if(body.get("document_role")!=null&&!body.get("document_role").equals(rows.get(0).get("document_role")))for(String key:List.of("file_name","file_edition_no","file_usage_state","file_revision_reason"))metadata.remove(key);
+    EngineeringFileIdentity.metadata(db,id(rows.get(0).get("document_file_id")),metadata);
   }
 
   @Transactional public void updateFileStatus(Long fieldId,Long documentId,String usageState){updateFileStatus(fieldId,documentId,usageState,null);}

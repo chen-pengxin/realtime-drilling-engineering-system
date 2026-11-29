@@ -612,6 +612,24 @@ def download_model(model_path: str, field_id: int = Query(..., ge=1)):
                              headers={"Content-Disposition": f'attachment; filename="{Path(model_path).name}"'})
 
 
+@app.post('/api/algorithm/prediction/attitude/infer')
+def supplied_attitude_inference(payload: dict):
+    from .tasks.prediction.attitude_v1.runtime import runtime
+    try:return runtime().infer(payload)
+    except (ValueError,TypeError,KeyError) as exc:raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+@app.get('/api/algorithm/prediction/attitude/models')
+def supplied_attitude_versions():
+    from .tasks.prediction.attitude_v1.runtime import runtime
+    return runtime().status()
+
+@app.post('/api/algorithm/prediction/attitude/models/activate')
+def activate_supplied_attitude(payload:dict):
+    from .tasks.prediction.attitude_v1.runtime import runtime
+    try:return runtime().activate(str(payload.get('version','')))
+    except ValueError as exc:raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+
 @app.post("/api/algorithm/infer")
 def infer(payload: InferenceInput):
     try:

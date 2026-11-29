@@ -99,6 +99,21 @@ class SourceParsedDataControllerTest {
     });
   }
 
+  @Test void surveyGeometryIsDisplayedOnceWithCanonicalNames() throws Exception {
+    withScope(()->{
+      var point=Map.of("md",100,"inclination",20,"azimuth",30,"tvd",90);
+      var metadata=JSON.toJSONString(Map.of("engineering_tables",Map.of(),"business_measurements",Map.of("records",List.of(Map.of("md",100,"values",Map.of("inclination",20,"azimuth",30,"tvd",90))))));
+      var jdbc=new JdbcTemplate(){@Override public List<Map<String,Object>> queryForList(String sql,Object... args){
+        if(sql.contains("SELECT metadata_json"))return List.of(Map.of("metadata_json",metadata));
+        if(sql.contains("SELECT extraction_id"))return List.of(Map.of("extraction_id",7,"payload_json",JSON.toJSONString(Map.of("kind","ACTUAL","rows",List.of(point)))));
+        if(sql.contains("SELECT s.section_order"))return List.of();throw new AssertionError(sql);
+      }};
+      var view=new SourceParsedDataController(new SourceRegistrySupport(jdbc)).view(1L,2L,"",1,20);
+      var groups=((List<?>)view.get("datasets")).stream().map(SourceRegistryController::obj).toList();
+      assertEquals(1,groups.size());assertEquals("实际轨迹测斜数据",groups.get(0).get("title"));assertTrue(groups.stream().noneMatch(g->"mwd".equals(g.get("key"))));
+    });
+  }
+
   private static List<Map<String,Object>> rows(Map<String,Object> result) {
     return ((List<?>) result.get("rows")).stream().map(SourceRegistryController::obj).toList();
   }

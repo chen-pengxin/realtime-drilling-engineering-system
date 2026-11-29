@@ -46,9 +46,9 @@ def decode_text(data):
 def semantic_type(title, rows=(), kind='ACTUAL'):
     text = str(title) + ' ' + ' '.join(str(c) for row in list(rows)[:3] for c in row)
     rules = [('TOOL_PROGRAM', r'Survey (?:Tool )?Program|测斜工具|仪器分段'),
-             ('MAGNETICS', r'Magnetics|磁场参数'), ('TARGET_POINTS',r'实钻.*(?:入靶|中靶).*数据'), ('TARGETS', r'Design Targets|靶点数据|靶区数据'),
+             ('MAGNETICS', r'Magnetics|磁场参数'), ('TARGET_POINTS',r'实钻.*(?:入靶|中靶|靶点).*(?:数据|表)|实钻靶点'), ('TARGETS', r'Design Targets|设计靶点|靶点数据|靶区数据'),
              ('CASING', r'Casing Points|套管'), ('BASE_DATA', r'基础数据|基本数据|基本信息|封[皮面]|扉页'),
-             ('DESIGN_NODES', r'节点数据|设计节点|定向井剖面设计'), ('DESIGN_STATIONS', r'详细点|分点数据|轨道设计明细|Planned Survey'),
+             ('DESIGN_NODES', r'节点数据|设计节点|定向井剖面设计|井剖面设计表'), ('DESIGN_STATIONS', r'详细点|分点数据|轨道设计明细|Planned Survey'),
              ('SURVEY_STATIONS', r'单点|连斜|测斜数据|井斜数据|25\s*m|25\s*米'),
              ('PLANS', r'^Plans$|设计方案清单'), ('SURVEYS', r'^Surveys$|测斜记录清单')]
     for key, pattern in rules:
@@ -62,9 +62,11 @@ def semantic_type(title, rows=(), kind='ACTUAL'):
 
 def table_block(locator, title, rows, *, merges=None, kind='ACTUAL', **extra):
     rows = [[cell_value(v) for v in row] for row in rows]
+    semantic=semantic_type(title,rows,kind)
+    actual_kind='DESIGN' if semantic in ('DESIGN_NODES','DESIGN_STATIONS') else 'ACTUAL' if semantic=='TARGET_POINTS' or semantic=='SURVEY_STATIONS' and re.search(r'实钻|实际|实测|\bACTUAL\b',str(title),re.I) else kind
     return dict(locator=locator, type='TABLE', title=title, rows=rows, merges=merges or [],
-                header_rows=_header_count(rows), semantic_type=semantic_type(title, rows, kind),
-                trajectory_kind=kind, **extra)
+                header_rows=_header_count(rows), semantic_type=semantic,
+                trajectory_kind=actual_kind, **extra)
 
 
 def _header_count(rows):
@@ -108,6 +110,12 @@ def _xlsx(data, kind, *, conversion=None):
             blocks.append(table_block('sheet:' + sheet.title, sheet.title, rows, merges=merges, kind=kind,
                                       sheet=sheet.title, formulas=formula_cells, number_formats=formats,
                                       hidden=sheet.sheet_state != 'visible'))
+            # Actual target summaries can follow thousands of survey rows on
+            # the same sheet. Keep their own semantics and original row offset.
+            for ri, source_row in enumerate(rows):
+                if any(re.fullmatch(r'实钻.*(?:靶点|入靶).*(?:数据|表)?', str(v or '').strip()) for v in source_row):
+                    block=table_block(f'sheet:{sheet.title}:targets:{ri+1}', '实钻轨迹入靶数据', rows[ri+1:], kind='ACTUAL',sheet=sheet.title,source_row_offset=ri+1)
+                    block['semantic_type']='TARGET_POINTS';blocks.append(block)
             # Charts are real source objects; store their series and chart XML,
             # not a made-up image or a reconstruction of unknown curves.
             for i, chart in enumerate(sheet._charts, 1):
@@ -225,7 +233,7 @@ def _docx(data, kind, *, conversion=None):
                     flush()
                     heading = value.strip()
                 pending.append(value)
-                if re.match(r'^\s*[表图]\s*[\d一二三四五六七八九十]', value):
+                if re.match(r'^\s*[表图]\s*[\d一二三四五六七八九十]', value) or re.fullmatch(r'井基本信息|基础数据|靶区数据|井剖面设计表|设计轨道节点数据|井轨道设计明细表(?:.*)?|设计轨道详细数据|实际轨迹测斜数据|实钻轨迹数据|设计靶点(?:数据)?(?:表)?|实钻.*(?:靶点|入靶).*', value.strip()):
                     caption = value.strip()
             images = element.xpath('.//*[local-name()="blip" or local-name()="imagedata"]')
             for image in images:
@@ -241,7 +249,7 @@ def _docx(data, kind, *, conversion=None):
         elif element.tag.endswith('}tbl'):
             flush()
             table_index += 1
-            add_table(Table(element, document), f'table:{table_index}', caption if caption.startswith('表') else heading + f' · 表{table_index}')
+            add_table(Table(element, document), f'table:{table_index}', caption or heading + f' · 表{table_index}')
             caption = ''
     flush()
     # Media inside table cells, floating objects and headers must not disappear.

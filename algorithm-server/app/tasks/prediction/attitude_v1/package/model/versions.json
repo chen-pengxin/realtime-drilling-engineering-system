@@ -1,0 +1,34 @@
+{
+ "active": "att_t2_des_v1",
+ "versions": {
+  "att_t2_des_v1": {
+   "parent": null,
+   "created": "2026-11-28 23:27:00",
+   "config": "kf+xgb~des",
+   "hp": {
+    "rounds": 600,
+    "device": "cpu"
+   },
+   "train_wells": 44,
+   "new_wells": [],
+   "train_cases": 32624,
+   "train_seconds": 11.0,
+   "code": "bc73de0a1cf27b78",
+   "train_data": "64 口井中的 44 口开发井（outputs/split.json），T2 常规 MWD 口径",
+   "dev_cv_5fold": {
+    "h0": 0.673,
+    "h9": 0.576,
+    "h28": 0.705
+   },
+   "sealed_test_20wells": {
+    "h0": 0.636,
+    "h9": 0.53,
+    "h28": 0.665,
+    "note": "这 20 口井此前已被看过，只作参考"
+   },
+   "blind_parent_on_new": null,
+   "shadow": null,
+   "status": "active"
+  }
+ }
+}
