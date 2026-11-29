@@ -213,6 +213,8 @@ class PlanningInput(BaseModel):
     min_segment_length: float = Field(default=3.0, gt=0)
     max_segment_length: float = Field(default=30.0, gt=0)
     constraint_mode: str = Field(default="GLOBAL", pattern="^(GLOBAL|PER_SEGMENT)$")
+    max_inclination_rate_deg_per_30m: float | None = Field(default=None, gt=0)
+    max_azimuth_rate_deg_per_30m: float | None = Field(default=None, gt=0)
     max_toolface_change_deg: float = Field(default=180.0, ge=0, le=360)
     scan_step: float = Field(default=1.0, gt=0)
     minimum_sf: float = Field(default=1.5, gt=0)

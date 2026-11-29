@@ -95,6 +95,8 @@ class PlanningConstraints:
     min_segment_length:float=3.
     max_segment_length:float=30.
     constraint_mode:str='GLOBAL'
+    max_inclination_rate_deg_per_30m:float|None=None
+    max_azimuth_rate_deg_per_30m:float|None=None
     max_toolface_change_deg:float=180.
     scan_step:float=1.
     collision_constraint:str='SEPARATION_FACTOR_AND_CENTER_DISTANCE'
@@ -597,7 +599,7 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
         'default_segment_bounds': default_bounds, 'segment_bounds': segment_bounds or [],
         'inclination_bounds_deg': options.get('inclination_bounds_deg', [1e-6, 179.999999]),
         'max_segment_bend_deg': options.get('max_segment_bend_deg', 150.0),
-        'max_dls_deg_per_30m': c.max_dogleg_deg_per_30m,
+        'max_dls_deg_per_30m': max((float(row.get('dls_deg_per_30m',[0,c.max_dogleg_deg_per_30m])[1]) for row in (segment_bounds or [])),default=c.max_dogleg_deg_per_30m) if c.constraint_mode=='PER_SEGMENT' else c.max_dogleg_deg_per_30m,
         'collision_cells_per_arc': int(options.get('collision_cells_per_arc', 12)),
         'solver': solver_options,
     }
@@ -638,6 +640,8 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
     problem = ReplanningProblem(local_cfg, data, settings)
     from .planning_policy import install_native_policy
     install_native_policy(problem,c,start,obstacles,obstacle_uncertainties)
+    from .rate_constraints import install as install_rates
+    install_rates(problem,c,True)
     # The native workflow logs progress to stdout; stdout is the worker's JSON
     # protocol, so route diagnostics to stderr.
     preparation_seconds = time.perf_counter() - begin
@@ -829,6 +833,8 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
         # The gateway marks production calls through native_options. Keep the
         # offline comparison contract unchanged and compact only the response
         # sent by the bounded real-time profile.
+        from .rate_constraints import audit_result
+        audit_result(native_result,c)
         if options.get('realtime_mode'):
             _compact_realtime_response(native_result)
         serialization_started = time.perf_counter()
@@ -861,6 +867,8 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     problem=PlanningProblem(cfg)
     from .planning_policy import install_policy
     install_policy(problem,c,start,obstacles,reference_uncertainty,obstacle_uncertainties)
+    from .rate_constraints import install as install_rates
+    install_rates(problem,c)
     preparation_seconds=time.perf_counter()-plan_started
     phase=time.perf_counter()
     with contextlib.redirect_stdout(sys.stderr):
@@ -925,6 +933,8 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     outcome = _solver_outcome(report, feasible, cfg.get('solver'))
     payload={**outcome,'solver':solver,'total_length':float(np.sum(controls[:,2])) if controls is not None else None,'terminal_error':check.get('position_error_m'),'target_error':check.get('position_error_m'),'elapsed_seconds':total_elapsed,'timing':timing,'iterations':sum(r.get('iterations',0) for r in report.get('runs',[])),'constraint_violations':errors,'trajectory':trajectory,'segments':segments,'collision_evaluation':collision,'solver_metadata':{'actual_solver':solver,'engine':'wellpath-engine-1.0.0','objective':'minimum_total_length','initialization':initialization,'report':report,'configuration':cfg,'constraint_audit':check,'minimum_sf':check.get('minimum_sf'),'minimum_centerline_distance_m':check.get('minimum_centerline_distance_m'),'collision_constraint':c.collision_constraint},'best_effort':None,'failure_reason':None if feasible else report.get('status')}
     _enforce_configured_review(payload,collision,c)
+    from .rate_constraints import audit_result
+    audit_result(payload,c)
     serialization_started=time.perf_counter()
     result=clean_json(payload)
     if options.get('realtime_mode'):

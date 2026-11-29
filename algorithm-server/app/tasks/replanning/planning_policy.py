@@ -65,7 +65,7 @@ def install_policy(problem,constraints,start,obstacles,reference_uncertainty,nei
 def install_native_policy(problem,constraints,start,obstacles,neighbor_uncertainties):
     """Retain the specialized native workflow while replacing its SF block."""
     policy=constraints.error_model
-    if policy.radius_method=='legacy' and policy.distance_method=='closest' and not(policy.reference_diameter_m or policy.neighbor_diameter_m):return
+    configured=not(policy.radius_method=='legacy' and policy.distance_method=='closest' and not(policy.reference_diameter_m or policy.neighbor_diameter_m))
     from wellpath.planning.replanning_problem import path_at as native_path
     profiles=neighbor_uncertainties or [None]*len(obstacles)
     prepared=[_prepare(s,constraints.scan_step,policy.for_survey(p)) for s,p in zip(obstacles,profiles)]
@@ -105,11 +105,18 @@ def install_native_policy(problem,constraints,start,obstacles,neighbor_uncertain
 
     def final_verify(self,z):
         result=original_final(z)
-        pairs=scans(result['md'],result['positions'],result['inc'],result['azi'],result['cov'])
-        minimum=min((row['sf'] for rows in pairs for row in rows),default=0.)
-        check=self.check(z);center=result['check']['minimum_centerline_distance_m']
-        geometry=check['position_error_m']<=.5 and float(result['physical'][:,0].max())<6.
-        result['check'].update(feasible=bool(check['feasible'] and geometry and minimum>self.sf_threshold and center>self.settings['centerline_min_distance_m']),minimum_sf=minimum,separation_details=[{'neighbor':self.data['neighbors'][i]['name'],'minimum_sf':min((r['sf'] for r in rows),default=0.),'policy':policy.radius_method} for i,rows in enumerate(pairs)],verification='Configured distance/radius policy during optimization and final dense review')
+        check=self.check(z)
+        center=result['check']['minimum_centerline_distance_m']
+        if configured:
+            pairs=scans(result['md'],result['positions'],result['inc'],result['azi'],result['cov'])
+            minimum=min((row['sf'] for rows in pairs for row in rows),default=0.)
+            result['check'].update(minimum_sf=minimum,separation_details=[{'neighbor':self.data['neighbors'][i]['name'],'minimum_sf':min((r['sf'] for r in rows),default=0.),'policy':policy.radius_method} for i,rows in enumerate(pairs)])
+        else:minimum=result['check']['minimum_sf']
+        # self.check validates the configured position shape/tolerance, terminal
+        # attitude, inclination extrema, all segment bounds and rate constraints.
+        # The wheel's final helper hard-codes 6 and .5; retain its dense SF and
+        # continuous-distance certificates but use the actual scene geometry.
+        result['check'].update(feasible=bool(check['feasible'] and minimum>self.sf_threshold and center>self.settings['centerline_min_distance_m']),verification='Scene geometry and rates, final dense SF and continuous centerline review')
         return result
-    problem.evaluate=types.MethodType(evaluate,problem)
+    if configured:problem.evaluate=types.MethodType(evaluate,problem)
     problem.final_verify=types.MethodType(final_verify,problem)

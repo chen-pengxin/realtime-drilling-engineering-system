@@ -12,7 +12,8 @@ def calculate(payload):
     from app.tasks.anticollision.evaluation import ErrorModelConfig
     from app.shared.trajectory.min_curvature import SurveyStation, compute_minimum_curvature
     from .trajectory_planning import SteeringState, Target, PlanningConstraints, plan_trajectory
-    p = PlanningInput.model_validate(payload)
+    from .scenarios import resolve
+    p,scene_audit = resolve(payload)
 
     def stations(value):
         # The Java gateway has already reduced immutable source versions with
@@ -44,6 +45,7 @@ def calculate(payload):
         obstacle_identities=[(o.well_id, o.survey_version_id) for o in p.obstacles],
         reference_uncertainty=p.history.uncertainty.model_dump() if p.history and p.history.uncertainty else None,
         obstacle_uncertainties=[o.uncertainty.model_dump() if o.uncertainty else None for o in p.obstacles]).to_dict()
+    result['scene_audit']=scene_audit
     result.setdefault('timing', {})['input_preparation_seconds'] = input_preparation_seconds
     return result
 

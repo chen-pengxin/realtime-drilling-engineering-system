@@ -3,6 +3,7 @@ package com.ruoyi.web.controller.drilling;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.serializer.SerializerFeature;
 
 /**
  * Backend-owned example defaults for the drilling algorithms.
@@ -25,13 +26,13 @@ final class DrillingAlgorithmDefaults
 
     static String json(Object value)
     {
-        return value == null ? JSON.toJSONString(create())
-                : value instanceof String ? String.valueOf(value) : JSON.toJSONString(value);
+        return value == null ? JSON.toJSONString(create(),SerializerFeature.WriteMapNullValue)
+                : value instanceof String ? String.valueOf(value) : JSON.toJSONString(value,SerializerFeature.WriteMapNullValue);
     }
 
     static String snapshot(Object value)
     {
-        return JSON.toJSONString(merged(value));
+        return JSON.toJSONString(merged(value),SerializerFeature.WriteMapNullValue);
     }
 
     /** Deep-merge a stored partial configuration over the complete defaults. */
@@ -106,6 +107,8 @@ final class DrillingAlgorithmDefaults
         }
         var oldGeomagnetic=result.get("geomagneticReference") instanceof Map<?,?> g?g:Map.of();
         result.put("geomagneticReference",Map.of("source","local","model",oldGeomagnetic.get("model")==null?"auto":oldGeomagnetic.get("model"),"cacheTtlSeconds",oldGeomagnetic.get("cacheTtlSeconds")==null?86400:oldGeomagnetic.get("cacheTtlSeconds")));
+        Map<?,?> storedPlanning=compatible.get("planning") instanceof Map<?,?> storedMap?storedMap:Map.of();
+        ReplanningScenarios.normalize(planning,storedPlanning.get("scenarios"));
         return result;
     }
 

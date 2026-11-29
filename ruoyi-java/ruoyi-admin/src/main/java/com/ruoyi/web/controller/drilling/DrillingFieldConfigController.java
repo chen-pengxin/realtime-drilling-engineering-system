@@ -341,6 +341,7 @@ public class DrillingFieldConfigController
             if (!Double.isFinite(maxIterations) || maxIterations < 1 || maxIterations > 5000 || maxIterations != Math.rint(maxIterations))
                 throw new IllegalArgumentException("planning.maxIterations must be an integer between 1 and 5000");
         }
+        if(planning!=null)ReplanningScenarios.validateProfiles(planning);
         Map<?, ?> prediction = nestedMap(defaults.get("prediction"), "prediction");
         if (prediction != null)
         {

@@ -1664,7 +1664,10 @@ public class AlgorithmGatewayController
             payload.putIfAbsent("step",value(defaults,"scanStep",1.0));
             payload.putIfAbsent("thresholds",collisionThresholds(defaults));
         } else {
-            Map<?,?> p=map(defaults.get("planning"));
+            Map<?,?> configuredPlanning=map(defaults.get("planning"));
+            Map<?,?> requestedNative=map(payload.get("native_options"));
+            String requestedScene=String.valueOf(requestedNative.getOrDefault("planning_scene",null));
+            Map<?,?> p=ReplanningScenarios.SCENES.contains(requestedScene)?ReplanningScenarios.select(configuredPlanning,requestedScene):configuredPlanning;
             boolean perSegment="PER_SEGMENT".equalsIgnoreCase(textOr(payload.get("constraint_mode"),"GLOBAL"));
             Set<String> globalBounds=Set.of("max_dogleg_deg_per_30m","min_dogleg_deg_per_30m","min_segment_length","max_segment_length");
             for(String[] keys:new String[][]{{"solver","solver"},{"max_dogleg_deg_per_30m","maxDoglegDegPer30m"},{"min_dogleg_deg_per_30m","minDoglegDegPer30m"},{"min_segment_length","minSegmentLength"},{"max_segment_length","maxSegmentLength"},{"max_toolface_change_deg","maxToolfaceChangeDeg"},{"minimum_sf","minimumSf"},{"target_tolerance_m","targetToleranceM"},{"max_iterations","maxIterations"}})
@@ -1678,6 +1681,7 @@ public class AlgorithmGatewayController
             if(configuredOptions instanceof Map<?,?> configured) configured.forEach((k,v)->nativeOptions.put(String.valueOf(k),v));
             nativeOptions.remove("scenario_inclination_change_deg");
             nativeOptions.remove("scenario_azimuth_change_deg");
+            nativeOptions.put("scenario_profiles",configuredPlanning.get("scenarios"));
             Object requestedOptions=payload.get("native_options");
             if(requestedOptions instanceof Map<?,?> requested) {
                 // Only native geometry selectors may be changed per task; all
@@ -1685,6 +1689,8 @@ public class AlgorithmGatewayController
                 if(requested.get("trajectory_mode")!=null) nativeOptions.put("trajectory_mode",requested.get("trajectory_mode"));
                 if(requested.get("n_segments")!=null) nativeOptions.put("n_segments",requested.get("n_segments"));
                 if(requested.get("arc_segment_model")!=null) nativeOptions.put("arc_segment_model",requested.get("arc_segment_model"));
+                for(String key:List.of("planning_scene","scene_selection","target_inclination_tolerance_deg","target_azimuth_tolerance_deg"))
+                    if(requested.get(key)!=null)nativeOptions.put(key,requested.get(key));
             }
             // Online planning waits for convergence, configured iteration or
             // function-evaluation limits, or the configured patience value.
@@ -1703,6 +1709,8 @@ public class AlgorithmGatewayController
             // Geometry and segment layout are owned by the supplied engine
             // profile; legacy task presets cannot override this snapshot.
             payload.remove("scenario");
+            if(!payload.containsKey("max_inclination_rate_deg_per_30m"))payload.put("max_inclination_rate_deg_per_30m",p.get("maxInclinationRateDegPer30m"));
+            if(!payload.containsKey("max_azimuth_rate_deg_per_30m"))payload.put("max_azimuth_rate_deg_per_30m",p.get("maxAzimuthRateDegPer30m"));
             payload.remove("segment_count");
             payload.put("collision_constraint","SEPARATION_FACTOR_AND_CENTER_DISTANCE");
             // The centre-distance limit is a engineering-wide rule,

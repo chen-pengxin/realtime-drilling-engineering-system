@@ -411,8 +411,10 @@ def planning_collision_review(payload: PlanningCollisionReviewInput):
 
 @app.post("/api/algorithm/trajectory-plan/solve")
 def trajectory_plan(payload: PlanningInput):
+    from app.tasks.replanning.scenarios import resolve
     from app.tasks.replanning.execution import execute_planning, PlanningBusy, PlanningDeadline, PlanningWorkerFailed
     try:
+        payload,_ = resolve(payload.model_dump())
         return execute_planning(payload)
     except PlanningDeadline as exc:
         raise HTTPException(status_code=504, detail=str(exc)) from exc

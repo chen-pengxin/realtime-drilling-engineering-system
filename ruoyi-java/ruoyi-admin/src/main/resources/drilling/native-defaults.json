@@ -95,7 +95,316 @@
     },
     "taskTimeoutSeconds": 30,
     "realtimeBudgetSeconds": 30,
-    "realtimeExecutionTimeoutSeconds": 30
+    "realtimeExecutionTimeoutSeconds": 30,
+    "scenarios": {
+      "TREND": {
+        "solver": "ALL",
+        "maxDoglegDegPer30m": 6.0,
+        "minDoglegDegPer30m": 0.0,
+        "minSegmentLength": 3.0,
+        "maxSegmentLength": 30.0,
+        "maxToolfaceChangeDeg": 180.0,
+        "collisionConstraint": "SEPARATION_FACTOR_AND_CENTER_DISTANCE",
+        "minimumSf": 1.5,
+        "targetToleranceM": 0.5,
+        "maxIterations": 500,
+        "nativeOptions": {
+          "solver": {
+            "initial_search_attempts": 12,
+            "optimization_starts": 1,
+            "feasibility_max_nfev": 600,
+            "max_seconds_per_run": 30,
+            "max_function_evaluations": 3000,
+            "retain_feasible_iterates": true,
+            "planned_survey_interval_m": 30.0,
+            "planned_survey_max_step_m": 30.0,
+            "optimization_offset_scan_step_m": 10.0,
+            "optimization_cells_per_segment": 24,
+            "optimization_target_radius_m": 0.49,
+            "optimization_sf_buffer": 0.03,
+            "centerline_buffer_m": 0.1,
+            "scan_stations_per_arc": 5
+          },
+          "inclination_bounds_deg": [
+            1e-06,
+            179.999999
+          ],
+          "max_segment_bend_deg": 150,
+          "centerline_min_distance_m": 5.0,
+          "trajectory_mode": "arc-straight",
+          "n_segments": 3,
+          "arc_segment_model": "minimum_curvature"
+        },
+        "taskTimeoutSeconds": 30,
+        "realtimeBudgetSeconds": 30,
+        "realtimeExecutionTimeoutSeconds": 30,
+        "neighborMode": "SELECTED",
+        "targetConstraints": {
+          "constrainAttitude": false,
+          "inclinationToleranceDeg": 0.5,
+          "azimuthToleranceDeg": 0.5
+        },
+        "maxInclinationRateDegPer30m": null,
+        "maxAzimuthRateDegPer30m": null,
+        "constraintMode": "GLOBAL"
+      },
+      "BUILD": {
+        "solver": "ALL",
+        "maxDoglegDegPer30m": 6.0,
+        "minDoglegDegPer30m": 0.0,
+        "minSegmentLength": 3.0,
+        "maxSegmentLength": 30.0,
+        "maxToolfaceChangeDeg": 180.0,
+        "collisionConstraint": "SEPARATION_FACTOR_AND_CENTER_DISTANCE",
+        "minimumSf": 1.5,
+        "targetToleranceM": 0.5,
+        "maxIterations": 500,
+        "nativeOptions": {
+          "solver": {
+            "initial_search_attempts": 12,
+            "optimization_starts": 1,
+            "feasibility_max_nfev": 600,
+            "max_seconds_per_run": 30,
+            "max_function_evaluations": 3000,
+            "retain_feasible_iterates": true,
+            "planned_survey_interval_m": 30.0,
+            "planned_survey_max_step_m": 30.0,
+            "optimization_offset_scan_step_m": 10.0,
+            "optimization_cells_per_segment": 24,
+            "optimization_target_radius_m": 0.49,
+            "optimization_sf_buffer": 0.03,
+            "centerline_buffer_m": 0.1,
+            "scan_stations_per_arc": 5
+          },
+          "inclination_bounds_deg": [
+            1e-06,
+            179.999999
+          ],
+          "max_segment_bend_deg": 150,
+          "centerline_min_distance_m": 5.0,
+          "trajectory_mode": "arc-straight",
+          "n_segments": 3,
+          "arc_segment_model": "minimum_curvature"
+        },
+        "taskTimeoutSeconds": 30,
+        "realtimeBudgetSeconds": 30,
+        "realtimeExecutionTimeoutSeconds": 30,
+        "neighborMode": "SELECTED",
+        "targetConstraints": {
+          "constrainAttitude": false,
+          "inclinationToleranceDeg": 0.5,
+          "azimuthToleranceDeg": 0.5
+        },
+        "maxInclinationRateDegPer30m": null,
+        "maxAzimuthRateDegPer30m": null,
+        "constraintMode": "GLOBAL"
+      },
+      "DROP": {
+        "solver": "ALL",
+        "maxDoglegDegPer30m": 6.0,
+        "minDoglegDegPer30m": 0.0,
+        "minSegmentLength": 3.0,
+        "maxSegmentLength": 30.0,
+        "maxToolfaceChangeDeg": 180.0,
+        "collisionConstraint": "SEPARATION_FACTOR_AND_CENTER_DISTANCE",
+        "minimumSf": 1.5,
+        "targetToleranceM": 0.5,
+        "maxIterations": 500,
+        "nativeOptions": {
+          "solver": {
+            "initial_search_attempts": 12,
+            "optimization_starts": 1,
+            "feasibility_max_nfev": 600,
+            "max_seconds_per_run": 30,
+            "max_function_evaluations": 3000,
+            "retain_feasible_iterates": true,
+            "planned_survey_interval_m": 30.0,
+            "planned_survey_max_step_m": 30.0,
+            "optimization_offset_scan_step_m": 10.0,
+            "optimization_cells_per_segment": 24,
+            "optimization_target_radius_m": 0.49,
+            "optimization_sf_buffer": 0.03,
+            "centerline_buffer_m": 0.1,
+            "scan_stations_per_arc": 5
+          },
+          "inclination_bounds_deg": [
+            1e-06,
+            179.999999
+          ],
+          "max_segment_bend_deg": 150,
+          "centerline_min_distance_m": 5.0,
+          "trajectory_mode": "arc-straight",
+          "n_segments": 3,
+          "arc_segment_model": "minimum_curvature"
+        },
+        "taskTimeoutSeconds": 30,
+        "realtimeBudgetSeconds": 30,
+        "realtimeExecutionTimeoutSeconds": 30,
+        "neighborMode": "SELECTED",
+        "targetConstraints": {
+          "constrainAttitude": false,
+          "inclinationToleranceDeg": 0.5,
+          "azimuthToleranceDeg": 0.5
+        },
+        "maxInclinationRateDegPer30m": null,
+        "maxAzimuthRateDegPer30m": null,
+        "constraintMode": "GLOBAL"
+      },
+      "TURN": {
+        "solver": "ALL",
+        "maxDoglegDegPer30m": 6.0,
+        "minDoglegDegPer30m": 0.0,
+        "minSegmentLength": 3.0,
+        "maxSegmentLength": 30.0,
+        "maxToolfaceChangeDeg": 180.0,
+        "collisionConstraint": "SEPARATION_FACTOR_AND_CENTER_DISTANCE",
+        "minimumSf": 1.5,
+        "targetToleranceM": 0.5,
+        "maxIterations": 500,
+        "nativeOptions": {
+          "solver": {
+            "initial_search_attempts": 12,
+            "optimization_starts": 1,
+            "feasibility_max_nfev": 600,
+            "max_seconds_per_run": 30,
+            "max_function_evaluations": 3000,
+            "retain_feasible_iterates": true,
+            "planned_survey_interval_m": 30.0,
+            "planned_survey_max_step_m": 30.0,
+            "optimization_offset_scan_step_m": 10.0,
+            "optimization_cells_per_segment": 24,
+            "optimization_target_radius_m": 0.49,
+            "optimization_sf_buffer": 0.03,
+            "centerline_buffer_m": 0.1,
+            "scan_stations_per_arc": 5
+          },
+          "inclination_bounds_deg": [
+            1e-06,
+            179.999999
+          ],
+          "max_segment_bend_deg": 150,
+          "centerline_min_distance_m": 5.0,
+          "trajectory_mode": "arc-straight",
+          "n_segments": 3,
+          "arc_segment_model": "minimum_curvature"
+        },
+        "taskTimeoutSeconds": 30,
+        "realtimeBudgetSeconds": 30,
+        "realtimeExecutionTimeoutSeconds": 30,
+        "neighborMode": "SELECTED",
+        "targetConstraints": {
+          "constrainAttitude": false,
+          "inclinationToleranceDeg": 0.5,
+          "azimuthToleranceDeg": 0.5
+        },
+        "maxInclinationRateDegPer30m": null,
+        "maxAzimuthRateDegPer30m": null,
+        "constraintMode": "GLOBAL"
+      },
+      "HOLD": {
+        "solver": "ALL",
+        "maxDoglegDegPer30m": 6.0,
+        "minDoglegDegPer30m": 0.0,
+        "minSegmentLength": 3.0,
+        "maxSegmentLength": 30.0,
+        "maxToolfaceChangeDeg": 180.0,
+        "collisionConstraint": "SEPARATION_FACTOR_AND_CENTER_DISTANCE",
+        "minimumSf": 1.5,
+        "targetToleranceM": 0.5,
+        "maxIterations": 500,
+        "nativeOptions": {
+          "solver": {
+            "initial_search_attempts": 12,
+            "optimization_starts": 1,
+            "feasibility_max_nfev": 600,
+            "max_seconds_per_run": 30,
+            "max_function_evaluations": 3000,
+            "retain_feasible_iterates": true,
+            "planned_survey_interval_m": 30.0,
+            "planned_survey_max_step_m": 30.0,
+            "optimization_offset_scan_step_m": 10.0,
+            "optimization_cells_per_segment": 24,
+            "optimization_target_radius_m": 0.49,
+            "optimization_sf_buffer": 0.03,
+            "centerline_buffer_m": 0.1,
+            "scan_stations_per_arc": 5
+          },
+          "inclination_bounds_deg": [
+            1e-06,
+            179.999999
+          ],
+          "max_segment_bend_deg": 150,
+          "centerline_min_distance_m": 5.0,
+          "trajectory_mode": "arc-straight",
+          "n_segments": 3,
+          "arc_segment_model": "minimum_curvature"
+        },
+        "taskTimeoutSeconds": 30,
+        "realtimeBudgetSeconds": 30,
+        "realtimeExecutionTimeoutSeconds": 30,
+        "neighborMode": "SELECTED",
+        "targetConstraints": {
+          "constrainAttitude": false,
+          "inclinationToleranceDeg": 0.5,
+          "azimuthToleranceDeg": 0.5
+        },
+        "maxInclinationRateDegPer30m": null,
+        "maxAzimuthRateDegPer30m": null,
+        "constraintMode": "GLOBAL"
+      },
+      "OBSTACLE": {
+        "solver": "ALL",
+        "maxDoglegDegPer30m": 10,
+        "minDoglegDegPer30m": 0.0,
+        "minSegmentLength": 3.0,
+        "maxSegmentLength": 30.0,
+        "maxToolfaceChangeDeg": 180.0,
+        "collisionConstraint": "SEPARATION_FACTOR_AND_CENTER_DISTANCE",
+        "minimumSf": 1.5,
+        "targetToleranceM": 0.5,
+        "maxIterations": 500,
+        "nativeOptions": {
+          "solver": {
+            "initial_search_attempts": 12,
+            "optimization_starts": 1,
+            "feasibility_max_nfev": 600,
+            "max_seconds_per_run": 30,
+            "max_function_evaluations": 3000,
+            "retain_feasible_iterates": true,
+            "planned_survey_interval_m": 30.0,
+            "planned_survey_max_step_m": 30.0,
+            "optimization_offset_scan_step_m": 10.0,
+            "optimization_cells_per_segment": 24,
+            "optimization_target_radius_m": 0.49,
+            "optimization_sf_buffer": 0.03,
+            "centerline_buffer_m": 0.1,
+            "scan_stations_per_arc": 5
+          },
+          "inclination_bounds_deg": [
+            1e-06,
+            179.999999
+          ],
+          "max_segment_bend_deg": 150,
+          "centerline_min_distance_m": 5.0,
+          "trajectory_mode": "arc-straight",
+          "n_segments": 3,
+          "arc_segment_model": "minimum_curvature"
+        },
+        "taskTimeoutSeconds": 30,
+        "realtimeBudgetSeconds": 30,
+        "realtimeExecutionTimeoutSeconds": 30,
+        "neighborMode": "SELECTED",
+        "targetConstraints": {
+          "constrainAttitude": false,
+          "inclinationToleranceDeg": 0.5,
+          "azimuthToleranceDeg": 0.5
+        },
+        "maxInclinationRateDegPer30m": 8,
+        "maxAzimuthRateDegPer30m": 8,
+        "constraintMode": "GLOBAL"
+      }
+    },
+    "constraintMode": "GLOBAL"
   },
   "prediction": {
     "predictionStep": 9.0,
