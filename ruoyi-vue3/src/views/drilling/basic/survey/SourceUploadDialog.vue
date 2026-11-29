@@ -69,7 +69,7 @@ import ParsedBusinessDataDialog from './ParsedBusinessDataDialog.vue'
 import { uploadSurveySource, sourceReview, confirmSourceReview } from '@/api/drillingRegistry'
 import { libraryDocument, proposeLibraryFile } from '@/api/engineeringLibrary'
 import { fileDisplayName } from '@/utils/fileNames'
-import {sourceConfirmation, initialSourceState, sourceDatasets} from '@/utils/sourceImport'
+import {sourceConfirmation, initialSourceState, sourceDatasets,parsedSourceRole} from '@/utils/sourceImport'
 import { catalogFileTargetAllowed, catalogUploadError, catalogBoreConflict } from '@/utils/engineeringCatalog'
 
 const props = defineProps({ nodes: { type: Array, default: () => [] }, documentRoles: Object, fieldId: Number })
@@ -198,9 +198,7 @@ async function autoParseRows(items) {
         const kinds = [...new Set((row.reviewData?.extractions || []).map(item => item.kind).filter(kind => ['DESIGN','ACTUAL'].includes(kind)))]
         if (kinds.length === 1) row.kind = kinds[0]
       }
-      if(['DESIGN','ACTUAL'].includes(row.kind)&&row.role==='REFERENCE')row.role='TRAJECTORY_DATA'
-      if(row.kind==='ACTUAL'&&/\.(csv|xlsx?|witsml|xml|las|wits|lis|wbp|sqlite3?|db)$/i.test(row.file.name))row.role='TRAJECTORY_DATA'
-      if(row.kind==='DESIGN')row.role='ENGINEERING_REPORT'
+      row.role=parsedSourceRole(parsedRole,row.kind,row.file.name,row.role)
       await initializeMetadata(row)
     } catch(e) { row.status='FAILED';row.uploadStatus='FAILED';row.parseStatus='FAILED';row.error=e.response?.data?.msg||e.message||'解析失败' }
   }

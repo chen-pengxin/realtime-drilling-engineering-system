@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {initialSourceState,sourceConfirmation,sourceDatasets} from '../src/utils/sourceImport.js'
+import {initialSourceState,sourceConfirmation,sourceDatasets,parsedSourceRole} from '../src/utils/sourceImport.js'
 
 test('a new prototype remains a draft while unchanged file state is retained',()=>{
  const row={reviewData:{metadata:{engineering:{phase:'PROTOTYPE'}}}}
@@ -22,4 +22,15 @@ test('a survey that also supplies measurements is reviewed once while other logs
   assert.equal(result.length,2)
   assert.equal(result[0],survey)
   assert.equal(result[1].measurement_locator,'legacy:table:30')
+})
+
+
+test('a typed drilling report keeps its purpose when it also has survey stations',()=>{
+ assert.equal(parsedSourceRole('PRODUCTION_DATA','ACTUAL','report.xml'),'PRODUCTION_DATA')
+ assert.equal(parsedSourceRole('WELL_SUMMARY','ACTUAL','completion.xlsx'),'WELL_SUMMARY')
+ assert.equal(parsedSourceRole('CEMENTING_DATA','ACTUAL','cement.csv'),'CEMENTING_DATA')
+})
+test('unclassified exchange files still use trajectory kind as a fallback',()=>{
+ assert.equal(parsedSourceRole('REFERENCE','ACTUAL','survey.xml'),'TRAJECTORY_DATA')
+ assert.equal(parsedSourceRole('','DESIGN','plan.xml'),'ENGINEERING_REPORT')
 })

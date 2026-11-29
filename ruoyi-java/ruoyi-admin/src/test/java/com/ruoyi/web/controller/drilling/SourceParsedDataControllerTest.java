@@ -78,6 +78,27 @@ class SourceParsedDataControllerTest {
     assertFalse(response.getBody().toString().contains("SELECT"));
   }
 
+  @Test void drillingReportsHaveTheirOwnGroupsAndRetainBothElevationMeanings() throws Exception {
+    withScope(() -> {
+      String metadata=JSON.toJSONString(Map.of("engineering",Map.of("well","15/9-F-9 A","wellbore","15/9-F-9 A"),"engineering_tables",Map.of("basic",Map.of("kelly_bushing_elevation_m",54.9,"wellhead_elevation_m",20.9),"drilling_reports",List.of(Map.of("report_no","4","well","15/9-F-9 A","summary_24h","作业摘要提及F-15 D","operator_name","Maersk Drilling")),"drilling_activities",List.of(Map.of("from_time","2016-10-16T15:45:00+02:00","remark","作业记录")))));
+      var jdbc=new JdbcTemplate(){
+        @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
+          if(sql.contains("SELECT metadata_json"))return List.of(Map.of("metadata_json",metadata,"diagnostics_json","[]","parse_status","PARSED"));
+          if(sql.contains("drilling_source_extraction")||sql.contains("SELECT s.section_order"))return List.of();
+          throw new AssertionError(sql);
+        }
+      };
+      var controller=new SourceParsedDataController(new SourceRegistrySupport(jdbc));
+      var basic=controller.view(1L,2L,"basic",1,20);
+      assertEquals("井口海拔（m）",label(basic,"wellhead_elevation_m"));
+      assertEquals(54.9,((Number)rows(basic).get(0).get("kelly_bushing_elevation_m")).doubleValue());
+      var report=controller.view(1L,2L,"drilling_reports",1,20);
+      assertEquals(1,report.get("total"));assertEquals("15/9-F-9 A",rows(report).get(0).get("well"));
+      assertEquals("当日作业摘要",label(report,"summary_24h"));assertEquals("PARSED",report.get("parseStatus"));
+      assertEquals(List.of(),report.get("diagnostics"));
+    });
+  }
+
   private static List<Map<String,Object>> rows(Map<String,Object> result) {
     return ((List<?>) result.get("rows")).stream().map(SourceRegistryController::obj).toList();
   }

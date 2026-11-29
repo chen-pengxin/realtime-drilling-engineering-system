@@ -147,7 +147,7 @@ def inspect_document(path,*,original_name=None,default_kind=None,selection=None)
  result=_inspect_document(path,original_name=original_name,default_kind=default_kind,selection=selection)
  result.setdefault('timings',{})['parse_total_ms']=(time.perf_counter()-started)*1000
  result['metadata']['parse_timings']=result['timings']
- result['metadata']['business_parser_version']='source-business-2026.11.29.3'
+ result['metadata']['business_parser_version']='source-business-2026.11.29.5'
  return result
 
 def _inspect_document(path,*,original_name=None,default_kind=None,selection=None):
@@ -165,6 +165,10 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
    from .welleng_exchange import inspect_witsml_package
    document,specialized=inspect_witsml_package(p,selection)
    if not document['blocks']:document,specialized=inspect_structure(data,name,kind)
+  elif suffix in ('.xml','.witsml'):
+   from .witsml_reports import inspect_report
+   report=inspect_report(data)
+   document,specialized=report if report is not None else inspect_structure(data,name,kind)
   else:document,specialized=inspect_structure(data,name,kind)
   timings['decode_and_structure_ms']=(time.perf_counter()-started)*1000
   stage=time.perf_counter()
@@ -199,7 +203,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
    reference={'length_unit':'m','angle_unit':'deg'}
    tables=[]
    if rows:tables.append(ExtractedTrajectory('exchange:survey',list(ALIASES),rows,{'md':0,'inclination':1,'azimuth':2},reference,kind,Path(name).stem))
-  elif suffix in ('.xml','.witsml') and not edm and result['format']!='witsml-log':
+  elif suffix in ('.xml','.witsml') and not edm and result['format'] not in ('witsml-log','witsml-report'):
    from .standard_exchange import validate_xml
    from .witsml_pds import inspect_witsml
    inspected=inspect_witsml(data)
@@ -207,6 +211,11 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
    elif inspected['version']=='UNKNOWN':raise ValueError('缺少标准WITSML命名空间')
    result['document']['parser_version']='source-content-2026.11.24.witsml.1'
    result['metadata']['witsml_validator']='komle'
+   references=[t.get('reference',{}) for t in inspected['trajectories']]
+   result['metadata']['structured_engineering']={'document_role':'ENGINEERING_REPORT' if kind=='DESIGN' else 'TRAJECTORY_DATA','trajectory_kind':kind}
+   for source,target in [('well_name','well'),('wellbore_name','wellbore')]:
+    values={r[source] for r in references if r.get(source)}
+    if len(values)==1:result['metadata']['structured_engineering'][target]=next(iter(values))
    for ti,trajectory in enumerate(inspected['trajectories'],1):
     rows=[{**row,'source_row':si+1} for si,row in enumerate(trajectory['stations'])]
     if rows:
@@ -233,7 +242,10 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  # An HTTP upload lives in a random server temporary directory. Only the
  # caller's original relative path is identity evidence, never that directory.
  identity_path=str(name).replace('\\','/') if original_name is not None else str(p)
- result['engineering']=describe_document(Path(name).name,result['text_excerpt'],identity_path)
+ # XML identity comes from declared object fields, never from narrative or markup.
+ structured_xml=suffix in ('.xml','.witsml')
+ result['engineering']=describe_document(Path(name).name,'' if structured_xml else result['text_excerpt'],identity_path)
+ result['engineering'].update(result['metadata'].get('structured_engineering',{}))
  from .engineering_forms import subject_basic_form
  source_form=subject_basic_form(result.get('document',{}),result['engineering'].get('well',''))
  result['engineering'].update(source_form['engineering'])
@@ -261,7 +273,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  # magnitudes.
  engineering=result['engineering']
  result['metadata']['document_role']=engineering.get('document_role')
- result['metadata']['trajectory_kind']=engineering.get('trajectory_kind') or kind
+ result['metadata']['trajectory_kind']=engineering.get('trajectory_kind','') if result['format']=='witsml-report' else engineering.get('trajectory_kind') or kind
  result['metadata']['source_phase']=engineering.get('phase')
  if engineering.get('trajectory_kind')=='DESIGN' and result['format']=='text':
   for old,new in (('actual_depth_m','design_depth_m'),('actual_tvd_m','design_tvd_m')):
@@ -278,6 +290,10 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
   if value not in (None,''):
    result['metadata'][key]=value
  result['metadata']['engineering_tables']=engineering_tables(result.get('document',{}),alltext,result['metadata'])
+ report_business=result['metadata'].get('witsml_business',{})
+ for group in ('drilling_reports','drilling_activities'):
+  if report_business.get(group):result['metadata']['engineering_tables'][group]=report_business[group]
+ result['metadata']['engineering_tables']['basic'].update(report_business.get('basic',{}))
  business_basic=result['metadata']['engineering_tables']['basic']
  for key in ('magnetic_declination','formation','drilling_purpose','design_depth_m','design_tvd_m','actual_depth_m','actual_tvd_m','kelly_bushing_elevation_m'):
   if business_basic.get(key) not in (None,''):result['metadata'][key]=business_basic[key];engineering[key]=business_basic[key]
@@ -299,7 +315,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  timings['business_clean_and_identity_ms']=(time.perf_counter()-stage)*1000
  for table in tables:
   table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations')},**table.reference}
-  table.reference['business_parser_version']='source-business-2026.11.29.3'
+  table.reference['business_parser_version']='source-business-2026.11.29.5'
   if engineering.get('coordinate_system_text'):
    table.reference.setdefault('coordinate_system_text',engineering['coordinate_system_text'])
   if engineering.get('coordinate_datum_name'):
@@ -310,6 +326,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  attachment_codes={'ATTACHMENT_ONLY','BINARY_ATTACHMENT'}
  result['status']='REVIEW_REQUIRED' if any(d['code'] not in attachment_codes for d in result['diagnostics']) else 'PARSED' if tables or result.get('document',{}).get('blocks') else 'ATTACHMENT'
  result['timings']=timings
+ if result['format']=='witsml-report':result['format']='xml'
  return result
 
 def map_source_table(data: bytes, original_name: str, selection: dict | None = None) -> dict:
@@ -558,6 +575,9 @@ def export_source_document(data: bytes, original_name: str, stations: list[dict]
         from .witsml_pds import patch_witsml
         reference=source_reference or extraction.get('reference') or {}
         rows=_source_units(stations,{**reference,'length_unit':'m','angle_unit':'deg','coordinates_are_offsets':False})
+        if locator.startswith('xml:drillReport:'):
+            from .witsml_reports import patch_report_survey
+            return patch_report_survey(data,rows,locator),original_name,'application/xml'
         return patch_witsml(data,rows,locator,reference),original_name,'application/xml'
     if suffix=='.doc' and data.startswith(bytes.fromhex('D0CF11E0')):
         from .legacy_word import word_blocks,patch_word

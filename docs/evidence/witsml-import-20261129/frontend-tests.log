@@ -1,0 +1,13 @@
+✔ a new prototype remains a draft while unchanged file state is retained (0.560291ms)
+✔ confirmation preserves source revision, file edition and neighbor edits separately (0.602958ms)
+✔ a survey that also supplies measurements is reviewed once while other logs remain separate (0.124958ms)
+✔ a typed drilling report keeps its purpose when it also has survey stations (0.356375ms)
+✔ unclassified exchange files still use trajectory kind as a fallback (0.32625ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.029416

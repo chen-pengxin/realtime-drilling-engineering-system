@@ -3,6 +3,7 @@
     <div v-loading="loading" class="parsed-business-data">
       <el-alert v-if="error" :title="error" type="error" :closable="false" />
       <el-empty v-else-if="!loading && !datasets.length" description="未识别到系统所需业务数据" />
+      <el-alert v-for="(item,index) in diagnostics" :key="index" :title="item.message || '此文件有解析项需要核对'" type="warning" :closable="false" show-icon />
       <el-collapse v-model="expanded" @change="openChanged">
         <el-collapse-item v-for="item in datasets" :key="item.key" :name="item.key" :title="`${item.title}（${item.total}条）`">
           <div v-loading="cache[item.key]?.loading" class="dataset-content">
@@ -25,12 +26,12 @@ import ResizableDialog from '@/components/ResizableDialog.vue'
 import {cleanedSourceData,renameParsedTarget} from '@/api/drillingRegistry'
 import {ElMessageBox} from 'element-plus'
 const emit=defineEmits(['changed'])
-const open=ref(false),loading=ref(false),error=ref(''),datasets=ref([]),expanded=ref([]),cache=ref({})
+const open=ref(false),loading=ref(false),error=ref(''),diagnostics=ref([]),datasets=ref([]),expanded=ref([]),cache=ref({})
 let fieldId,sourceId,serial=0
 const format=(value,key)=>value==null?'—':({GRID_NORTH:'网格北',TRUE_NORTH:'真北',MAGNETIC_NORTH:'磁北',ACTIVE:'启用',DRAFT:'草稿',FORBIDDEN:'禁用',ABSOLUTE:'绝对坐标',RELATIVE:'相对坐标'}[value]|| (typeof value==='object'?JSON.stringify(value):String(value)))
 async function show(field,source){
-  fieldId=field;sourceId=source;const request=++serial;open.value=true;loading.value=true;error.value='';datasets.value=[];expanded.value=[];cache.value={}
-  try{const result=await cleanedSourceData(field,source);if(request!==serial)return;datasets.value=result.datasets;expanded.value=result.selected?[result.selected]:[];if(result.selected)cache.value[result.selected]={...result,loading:false}}
+  fieldId=field;sourceId=source;const request=++serial;open.value=true;loading.value=true;error.value='';diagnostics.value=[];datasets.value=[];expanded.value=[];cache.value={}
+  try{const result=await cleanedSourceData(field,source);if(request!==serial)return;diagnostics.value=result.diagnostics||[];datasets.value=result.datasets;expanded.value=result.selected?[result.selected]:[];if(result.selected)cache.value[result.selected]={...result,loading:false}}
   catch(e){if(request===serial)error.value=e.response?.data?.msg||e.message||'读取解析数据失败'}finally{if(request===serial)loading.value=false}
 }
 async function load(key){

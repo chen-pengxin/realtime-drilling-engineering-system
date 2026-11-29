@@ -31,3 +31,12 @@ export function sourceConfirmation(row, entry, multiple=false) {
   result.activate_trajectory=file.file_usage_state==='ACTIVE'
   return result
 }
+
+
+// A report may contain survey points without becoming a survey source file.
+export function parsedSourceRole(parsedRole, kind, fileName, fallback='ENGINEERING_REPORT') {
+  if (['ENGINEERING_REPORT','TRAJECTORY_DATA','PRODUCTION_DATA','CEMENTING_DATA','WELL_SUMMARY'].includes(parsedRole)) return parsedRole
+  if (kind==='DESIGN') return 'ENGINEERING_REPORT'
+  if (kind==='ACTUAL' && /\.(csv|xlsx?|witsml|xml|las|wits|lis|wbp|sqlite3?|db)$/i.test(fileName)) return 'TRAJECTORY_DATA'
+  return fallback
+}

@@ -26,13 +26,15 @@ public class SourceParsedDataController {
     for(var item:names)LABELS.put(item[0],item[1]);
     String[][] extra={{"actual_tvd_m","实际井底垂深（m）"},{"formation","目的层位"},{"dip_angle","倾角（°）"},{"dip_direction","靶面方位（°）"},{"geographic_coordinates","经纬度原文"},{"survey","测量记录"},{"tool_name","工具名称"},{"description","说明"},{"from_md","起始井深（m）"},{"to_md","终止井深（m）"},{"model","地磁模型"},{"sample_date","参考日期"},{"declination","磁偏角（°）"},{"field_strength","磁场强度（nT）"},{"principal","源主方案"},{"version","源报告版本"},{"effective_date","生效日期"},{"sigma_level","误差倍数"},{"highside_error","高边误差（m）"},{"highside_bias","高边偏差（m）"},{"lateral_error","侧向误差（m）"},{"lateral_bias","侧向偏差（m）"},{"vertical_error","垂向误差（m）"},{"vertical_bias","垂向偏差（m）"},{"bias_magnitude","偏差幅值（m）"},{"semi_major_error","长半轴误差（m）"},{"semi_minor_error","短半轴误差（m）"},{"ellipse_azimuth","误差椭圆方位（°）"},{"lateral_direction","横向偏差原文"},{"longitudinal_direction","纵向偏差原文"},{"vertical_direction","上下偏差原文"},{"geometry","靶区尺寸"},{"vertices","靶区顶点"}};
     for(var item:extra)LABELS.put(item[0],item[1]);
+    String[][] reportNames={{"report_no","报告编号"},{"from_time","开始时间"},{"to_time","结束时间"},{"spud_date","开钻日期"},{"completion_date","完钻日期"},{"source_operator","运营方"},{"rig_name","钻机名称"},{"kickoff_md","造斜点井深（m）"},{"wellhead_elevation_m","井口海拔（m）"},{"water_depth_m","水深（m）"},{"summary_24h","当日作业摘要"},{"forecast_24h","次日作业计划"},{"phase","作业阶段"},{"activity_code","作业类型"},{"activity_state","作业状态"}};
+    for(var item:reportNames)LABELS.put(item[0],item[1]);
     LABELS.put("longitudinal_offset","纵向偏差（m）");LABELS.put("lateral_offset","横向偏差（m）");LABELS.put("offset","靶心距（m）");
   }
   @GetMapping @RequiresPermissions("drilling:file:list")
   public Map<String,Object> view(@PathVariable Long fieldId,@PathVariable Long sourceId,
       @RequestParam(defaultValue="") String dataset,@RequestParam(defaultValue="1") int pageNum,@RequestParam(defaultValue="20") int pageSize){
     DrillingDataScope.current().requireAccess(fieldId);
-    var sources=db.queryForList("SELECT metadata_json FROM drilling_source_document WHERE field_id=? AND source_id=?",fieldId,sourceId);
+    var sources=db.queryForList("SELECT metadata_json,diagnostics_json,parse_status FROM drilling_source_document WHERE field_id=? AND source_id=?",fieldId,sourceId);
     if(sources.isEmpty())throw new IllegalArgumentException("来源文件不属于所选井场");
     var metadata=SourceRegistryController.obj(sources.get(0).get("metadata_json"));var tables=SourceRegistryController.obj(metadata.get("engineering_tables"));
     Map<String,List<Map<String,Object>>> groups=new LinkedHashMap<>();Map<String,String> titles=new LinkedHashMap<>();
@@ -43,7 +45,7 @@ public class SourceParsedDataController {
       if(engineering.get(key)!=null)basic.put(key,engineering.get(key));
     }
     add(groups,titles,"basic","基础数据",basic.isEmpty()?List.of():List.of(basic));
-    for(String[] entry:new String[][]{{"targets","靶区数据"},{"design_nodes","设计轨道节点数据"},{"design_details","设计轨道详细数据"},{"survey","实际轨迹测斜数据"},{"target_points","实钻轨迹入靶数据"}}){
+    for(String[] entry:new String[][]{{"targets","靶区数据"},{"design_nodes","设计轨道节点数据"},{"design_details","设计轨道详细数据"},{"survey","实际轨迹测斜数据"},{"target_points","实钻轨迹入靶数据"},{"drilling_reports","钻井报表"},{"drilling_activities","作业记录"}}){
       if(tables.get(entry[0]) instanceof List<?> rows)add(groups,titles,entry[0],entry[1],rows.stream().map(SourceRegistryController::obj).toList());
     }
     var extractions=SourceRegistrySupport.orderedRows(db.queryForList("SELECT extraction_id,payload_json FROM drilling_source_extraction WHERE source_id=?",sourceId),"extraction_id");
@@ -63,7 +65,10 @@ public class SourceParsedDataController {
     pageSize=Math.max(1,Math.min(100,pageSize));pageNum=Math.max(1,pageNum);int from=(int)Math.min(rows.size(),(long)(pageNum-1)*pageSize),to=Math.min(rows.size(),from+pageSize);
     List<Map<String,Object>> catalogue=new ArrayList<>();for(String key:groups.keySet())catalogue.add(Map.of("key",key,"title",titles.get(key),"total",groups.get(key).size()));
     Set<String> columns=new LinkedHashSet<>();for(String key:LABELS.keySet())if(rows.stream().anyMatch(row->row.containsKey(key)))columns.add(key);
-    return Map.of("datasets",catalogue,"selected",selected,"columns",columns.stream().map(key->Map.of("key",key,"label","basic".equals(selected)&&"elevation".equals(key)?"地面海拔（m）":LABELS.get(key))).toList(),"rows",rows.subList(from,to),"total",rows.size(),"pageNum",pageNum,"pageSize",pageSize);
+    Object rawDiagnostics=sources.get(0).get("diagnostics_json");
+    List<?> diagnostics=rawDiagnostics instanceof List<?> list?list:JSON.parseArray(Objects.toString(rawDiagnostics,"[]"));
+    if(diagnostics==null)diagnostics=List.of();
+    return Map.of("diagnostics",diagnostics,"parseStatus",Objects.toString(sources.get(0).get("parse_status"),"PARSED"),"datasets",catalogue,"selected",selected,"columns",columns.stream().map(key->Map.of("key",key,"label","basic".equals(selected)&&"elevation".equals(key)?"地面海拔（m）":LABELS.get(key))).toList(),"rows",rows.subList(from,to),"total",rows.size(),"pageNum",pageNum,"pageSize",pageSize);
   }
   private static void add(Map<String,List<Map<String,Object>>> groups,Map<String,String> titles,String key,String title,List<Map<String,Object>> values){
     List<Map<String,Object>> rows=new ArrayList<>();int index=0;for(var value:values){var row=new LinkedHashMap<String,Object>();var normalized=new LinkedHashMap<>(value);if(value.get("offset_n")!=null)normalized.putIfAbsent("offset_north",value.get("offset_n"));if(value.get("offset_e")!=null)normalized.putIfAbsent("offset_east",value.get("offset_e"));if(value.get("flow")!=null)normalized.putIfAbsent("flow_rate",value.get("flow"));for(String column:LABELS.keySet()){Object item=normalized.get(column);if(item instanceof Number number&&!Double.isFinite(number.doubleValue()))continue;if(item!=null)row.put(column,item);}row.put("_source_index",index++);if(row.size()>1)rows.add(row);}

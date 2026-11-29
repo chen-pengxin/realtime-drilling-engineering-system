@@ -1,0 +1,967 @@
+- link:
+  - /url: /drilling/realtime
+- menubar:
+  - menuitem:
+  - menuitem:
+- navigation "面包屑":
+  - link "钻井工程"
+- generic "通知公告":
+- generic: 系统管理员
+- button "admin":
+  - generic "admin"
+- link "工程项目管理":
+  - /url: /drilling/basic/catalog
+  - text: 工程项目管理
+- button:
+- generic "刷新页面":
+  - text: 刷新
+- heading "工程项目管理" [level=1]
+- main:
+  - complementary:
+    - generic: 工程目录
+    - button "刷新目录":
+    - button "区块":
+      - generic: 区块
+    - textbox "搜索名称"
+    - tree:
+      - treeitem "15/9区块" [expanded]:
+        - generic: 15/9区块
+        - treeitem "15/09-Loke C" [expanded]:
+          - generic: 15/09-Loke C
+          - treeitem "15/9-19" [expanded]:
+            - generic: 15/9-19
+            - treeitem "15/9-19 BT2" [expanded]:
+              - generic: 15/9-19 BT2
+            - treeitem "15/9-19 SR" [expanded]:
+              - generic: 15/9-19 SR
+            - treeitem "15/9-19 A" [expanded]:
+              - generic: 15/9-19 A
+        - treeitem "Volve F" [expanded]:
+          - generic: Volve F
+          - treeitem "Relief well location 4" [expanded]:
+            - generic: Relief well location 4
+            - treeitem "F-15 D" [expanded]:
+              - generic: F-15 D
+            - treeitem "F-15 C Top Reservoir Intersection" [expanded]:
+              - generic: F-15 C Top Reservoir Intersection
+            - treeitem "F-1 C" [expanded]:
+              - generic: F-1 C
+            - treeitem "Relief well location 4" [expanded]:
+              - generic: Relief well location 4
+          - treeitem "F-2" [expanded]:
+            - generic: F-2
+            - treeitem "F-2" [expanded]:
+              - generic: F-2
+          - treeitem "Relief well location 2" [expanded]:
+            - generic: Relief well location 2
+            - treeitem "F-1 A Nortwest Injector 9 58 csg. shoe" [expanded]:
+              - generic: F-1 A Nortwest Injector 9 58 csg. shoe
+            - treeitem "F-1 North Upside Pilot 13 38 csg. shoe" [expanded]:
+              - generic: F-1 North Upside Pilot 13 38 csg. shoe
+            - treeitem "Relief well location 2" [expanded]:
+              - generic: Relief well location 2
+          - treeitem "F-3" [expanded]:
+            - generic: F-3
+            - treeitem "F-3" [expanded]:
+              - generic: F-3
+          - treeitem "Relief well location 1" [expanded]:
+            - generic: Relief well location 1
+            - treeitem "F-1 North Upside Pilot 13 38 csg. shoe" [expanded]:
+              - generic: F-1 North Upside Pilot 13 38 csg. shoe
+            - treeitem "F-1 B 9 58 csg.shoe" [expanded]:
+              - generic: F-1 B 9 58 csg.shoe
+            - treeitem "F-1 A Northwest Injector 9 58 csg. shoe" [expanded]:
+              - generic: F-1 A Northwest Injector 9 58 csg. shoe
+            - treeitem "Relief well location 1" [expanded]:
+              - generic: Relief well location 1
+          - treeitem "F-15" [expanded]:
+            - generic: F-15
+            - treeitem "F-15 A" [expanded]:
+              - generic: F-15 A
+            - treeitem "F-15 D" [expanded]:
+              - generic: F-15 D
+            - treeitem "F-15 B" [expanded]:
+              - generic: F-15 B
+            - treeitem "F-15 C" [expanded]:
+              - generic: F-15 C
+            - treeitem "F-15" [expanded]:
+              - generic: F-15
+          - treeitem "F-1" [expanded]:
+            - generic: F-1
+            - treeitem "F-1 A" [expanded]:
+              - generic: F-1 A
+            - treeitem "F-1 C" [expanded]:
+              - generic: F-1 C
+            - treeitem "F-1" [expanded]:
+              - generic: F-1
+            - treeitem "F-1 B" [expanded]:
+              - generic: F-1 B
+          - treeitem "F-14" [expanded]:
+            - generic: F-14
+            - treeitem "F-14" [expanded]:
+              - generic: F-14
+            - treeitem "F-14 A" [expanded]:
+              - generic: F-14 A
+          - treeitem "F-7" [expanded]:
+            - generic: F-7
+            - treeitem "F-7" [expanded]:
+              - generic: F-7
+          - treeitem "F-13" [expanded]:
+            - generic: F-13
+            - treeitem "F-13" [expanded]:
+              - generic: F-13
+          - treeitem "F-11" [expanded]:
+            - generic: F-11
+            - treeitem "Relief well 1049m West" [expanded]:
+              - generic: Relief well 1049m West
+            - treeitem "F-11 T2" [expanded]:
+              - generic: F-11 T2
+            - treeitem "F-11 B" [expanded]:
+              - generic: F-11 B
+            - treeitem "F-11 A" [expanded]:
+              - generic: F-11 A
+            - treeitem "Relief well 508m West" [expanded]:
+              - generic: Relief well 508m West
+            - treeitem "F-11" [expanded]:
+              - generic: F-11
+            - treeitem "Relief well 1352m South" [expanded]:
+              - generic: Relief well 1352m South
+            - treeitem "Relief well 966m North" [expanded]:
+              - generic: Relief well 966m North
+          - treeitem "Relief well location 5" [expanded]:
+            - generic: Relief well location 5
+            - treeitem "F-1 North Upside Pilot 13 38 csg.shoe" [expanded]:
+              - generic: F-1 North Upside Pilot 13 38 csg.shoe
+            - treeitem "F-1 B 9 58 csg.shoe" [expanded]:
+              - generic: F-1 B 9 58 csg.shoe
+            - treeitem "F-1 A Northwest Injector 9 58 csg.shoe" [expanded]:
+              - generic: F-1 A Northwest Injector 9 58 csg.shoe
+            - treeitem "F-12" [expanded]:
+              - generic: F-12
+            - treeitem "Relief well location 5" [expanded]:
+              - generic: Relief well location 5
+          - treeitem "F-8" [expanded]:
+            - generic: F-8
+            - treeitem "F-8" [expanded]:
+              - generic: F-8
+            - treeitem "F-8 A" [expanded]:
+              - generic: F-8 A
+          - treeitem "F-9" [expanded]:
+            - generic: F-9
+            - treeitem "F-9" [expanded]:
+              - generic: F-9
+            - treeitem "F-9 A" [expanded]:
+              - generic: F-9 A
+          - treeitem "F-10" [expanded]:
+            - generic: F-10
+            - treeitem "F-10 A" [expanded]:
+              - generic: F-10 A
+            - treeitem "F-10" [expanded]:
+              - generic: F-10
+          - treeitem "F-12" [expanded]:
+            - generic: F-12
+            - treeitem "F-12" [expanded]:
+              - generic: F-12
+          - treeitem "F-5" [expanded]:
+            - generic: F-5
+            - treeitem "F-5" [expanded]:
+              - generic: F-5
+          - treeitem "F-4" [expanded]:
+            - generic: F-4
+            - treeitem "F-4" [expanded]:
+              - generic: F-4
+          - treeitem "Relief well location 3" [expanded]:
+            - generic: Relief well location 3
+            - treeitem "F-15 C Top Resevoir Intersection" [expanded]:
+              - generic: F-15 C Top Resevoir Intersection
+            - treeitem "F-15 D" [expanded]:
+              - generic: F-15 D
+            - treeitem "F-12" [expanded]:
+              - generic: F-12
+            - treeitem "F-1 C" [expanded]:
+              - generic: F-1 C
+            - treeitem "Relief well location 3" [expanded]:
+              - generic: Relief well location 3
+          - treeitem "F-6" [expanded]:
+            - generic: F-6
+            - treeitem "F-6" [expanded]:
+              - generic: F-6
+      - treeitem "测试区块" [expanded]:
+        - generic: 测试区块
+        - treeitem "测试案例 A" [expanded]:
+          - generic: 测试案例 A
+          - treeitem "井1" [expanded]:
+            - generic: 井1
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井2" [expanded]:
+            - generic: 井2
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井3" [expanded]:
+            - generic: 井3
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井4" [expanded]:
+            - generic: 井4
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井5" [expanded]:
+            - generic: 井5
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井6" [expanded]:
+            - generic: 井6
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井7" [expanded]:
+            - generic: 井7
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井8" [expanded]:
+            - generic: 井8
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井9" [expanded]:
+            - generic: 井9
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井10" [expanded]:
+            - generic: 井10
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+        - treeitem "测试案例 B" [expanded]:
+          - generic: 测试案例 B
+          - treeitem "井1" [expanded]:
+            - generic: 井1
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井2" [expanded]:
+            - generic: 井2
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井3" [expanded]:
+            - generic: 井3
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井4" [expanded]:
+            - generic: 井4
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井5" [expanded]:
+            - generic: 井5
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井6" [expanded]:
+            - generic: 井6
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井7" [expanded]:
+            - generic: 井7
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井8" [expanded]:
+            - generic: 井8
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井9" [expanded]:
+            - generic: 井9
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井10" [expanded]:
+            - generic: 井10
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+        - treeitem "测试案例 C" [expanded]:
+          - generic: 测试案例 C
+          - treeitem "井1" [expanded]:
+            - generic: 井1
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井2" [expanded]:
+            - generic: 井2
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井3" [expanded]:
+            - generic: 井3
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井4" [expanded]:
+            - generic: 井4
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井5" [expanded]:
+            - generic: 井5
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井6" [expanded]:
+            - generic: 井6
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井7" [expanded]:
+            - generic: 井7
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井8" [expanded]:
+            - generic: 井8
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井9" [expanded]:
+            - generic: 井9
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+          - treeitem "井10" [expanded]:
+            - generic: 井10
+            - treeitem "主井眼" [expanded]:
+              - generic: 主井眼
+      - treeitem "测试区块A" [expanded]:
+        - generic: 测试区块A
+      - treeitem "测试区块C" [expanded]:
+        - generic: 测试区块C
+      - treeitem "鄂尔多斯盆地伊陕斜坡" [expanded]:
+        - generic: 鄂尔多斯盆地伊陕斜坡
+        - treeitem "双47-62井场" [expanded]:
+          - generic: 双47-62井场
+          - treeitem "双47-62YH4" [expanded]:
+            - generic: 双47-62YH4
+            - treeitem "双47-62YH4" [expanded]:
+              - generic: 双47-62YH4
+        - treeitem "双48-45井场" [expanded]:
+          - generic: 双48-45井场
+          - treeitem "双48-45YH4" [expanded]:
+            - generic: 双48-45YH4
+            - treeitem "双48-45YH4" [expanded]:
+              - generic: 双48-45YH4
+        - treeitem "双48-61YH3井场" [expanded]:
+          - generic: 双48-61YH3井场
+          - treeitem "双48-61YH3" [expanded]:
+            - generic: 双48-61YH3
+            - treeitem "双48-61YH3" [expanded]:
+              - generic: 双48-61YH3
+        - treeitem "双51-48井场" [expanded]:
+          - generic: 双51-48井场
+          - treeitem "双51-48YH5" [expanded]:
+            - generic: 双51-48YH5
+            - treeitem "双51-48YH5" [expanded]:
+              - generic: 双51-48YH5
+          - treeitem "双51-48YH3" [expanded]:
+            - generic: 双51-48YH3
+            - treeitem "双51-48YH3" [expanded]:
+              - generic: 双51-48YH3
+        - treeitem "米125H井场" [expanded]:
+          - generic: 米125H井场
+          - treeitem "米125H" [expanded]:
+            - generic: 米125H
+            - treeitem "米125H" [expanded]:
+              - generic: 米125H
+        - treeitem "米41-37井场" [expanded]:
+          - generic: 米41-37井场
+          - treeitem "米41-37YH5" [expanded]:
+            - generic: 米41-37YH5
+            - treeitem "米41-37YH5" [expanded]:
+              - generic: 米41-37YH5
+          - treeitem "米41-37YH3" [expanded]:
+            - generic: 米41-37YH3
+            - treeitem "米41-37YH3" [expanded]:
+              - generic: 米41-37YH3
+        - treeitem "米45-30井场" [expanded]:
+          - generic: 米45-30井场
+          - treeitem "米45-30YH5" [expanded]:
+            - generic: 米45-30YH5
+            - treeitem "米45-30YH5" [expanded]:
+              - generic: 米45-30YH5
+          - treeitem "米45-30YH3" [expanded]:
+            - generic: 米45-30YH3
+            - treeitem "米45-30YH3" [expanded]:
+              - generic: 米45-30YH3
+        - treeitem "麒35H井场" [expanded]:
+          - generic: 麒35H井场
+          - treeitem "麒35H" [expanded]:
+            - generic: 麒35H
+            - treeitem "麒35H" [expanded]:
+              - generic: 麒35H
+            - treeitem "麒35" [expanded]:
+              - generic: 麒35
+  - main:
+    - navigation "面包屑":
+      - link "测试区块"
+      - text: /
+      - link "测试案例 C"
+    - button "新增井":
+      - generic: 新增井
+    - button "编辑井场":
+      - generic: 编辑井场
+    - button "删除井场":
+      - generic: 删除井场
+    - tablist:
+      - tab "基础数据"
+      - tab "井列表"
+      - tab "文件管理" [selected]
+    - tabpanel "文件管理"
+    - generic: 名称
+    - textbox "名称":
+      - /placeholder: 文件名称
+    - generic: 用途
+    - combobox "用途"
+    - generic: 全部
+    - button "查询":
+      - generic: 查询
+    - button "导入文件":
+      - generic: 导入文件
+    - button "导出所选文件" [disabled]:
+      - generic: 导出所选文件
+    - table:
+      - rowgroup:
+        - row "选择所有行 文件名称 工程层级 文件用途 文件版次 文件修订原因 文件状态 文件格式 操作":
+          - columnheader "选择所有行":
+            - generic "选择所有行":
+              - checkbox "选择所有行"
+          - columnheader "文件名称":
+            - generic: 文件名称
+          - columnheader "工程层级":
+            - generic: 工程层级
+          - columnheader "文件用途":
+            - generic: 文件用途
+          - columnheader "文件版次":
+            - generic: 文件版次
+          - columnheader "文件修订原因":
+            - generic: 文件修订原因
+          - columnheader "文件状态":
+            - generic: 文件状态
+          - columnheader "文件格式":
+            - generic: 文件格式
+          - columnheader "操作":
+            - generic: 操作
+    - table:
+      - rowgroup:
+        - row "选择当前行 井10_主井眼_工程设计_2 测试区块 / 测试案例 C / 井10 / 主井眼 工程设计 第 2 版 查看井10_主井眼_工程设计_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井10_主井眼_工程设计_2":
+            - generic: 井10_主井眼_工程设计_2
+          - cell "测试区块 / 测试案例 C / 井10 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井10 / 主井眼
+          - cell "工程设计":
+            - generic: 工程设计
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井10_主井眼_工程设计_2修订原因":
+            - button "查看井10_主井眼_工程设计_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井10_主井眼_测斜数据_2 测试区块 / 测试案例 C / 井10 / 主井眼 测斜数据 第 2 版 查看井10_主井眼_测斜数据_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井10_主井眼_测斜数据_2":
+            - generic: 井10_主井眼_测斜数据_2
+          - cell "测试区块 / 测试案例 C / 井10 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井10 / 主井眼
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井10_主井眼_测斜数据_2修订原因":
+            - button "查看井10_主井眼_测斜数据_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井9_主井眼_工程设计_2 测试区块 / 测试案例 C / 井9 / 主井眼 工程设计 第 2 版 查看井9_主井眼_工程设计_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井9_主井眼_工程设计_2":
+            - generic: 井9_主井眼_工程设计_2
+          - cell "测试区块 / 测试案例 C / 井9 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井9 / 主井眼
+          - cell "工程设计":
+            - generic: 工程设计
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井9_主井眼_工程设计_2修订原因":
+            - button "查看井9_主井眼_工程设计_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井9_主井眼_测斜数据_2 测试区块 / 测试案例 C / 井9 / 主井眼 测斜数据 第 2 版 查看井9_主井眼_测斜数据_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井9_主井眼_测斜数据_2":
+            - generic: 井9_主井眼_测斜数据_2
+          - cell "测试区块 / 测试案例 C / 井9 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井9 / 主井眼
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井9_主井眼_测斜数据_2修订原因":
+            - button "查看井9_主井眼_测斜数据_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井8_主井眼_工程设计_2 测试区块 / 测试案例 C / 井8 / 主井眼 工程设计 第 2 版 查看井8_主井眼_工程设计_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井8_主井眼_工程设计_2":
+            - generic: 井8_主井眼_工程设计_2
+          - cell "测试区块 / 测试案例 C / 井8 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井8 / 主井眼
+          - cell "工程设计":
+            - generic: 工程设计
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井8_主井眼_工程设计_2修订原因":
+            - button "查看井8_主井眼_工程设计_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井8_主井眼_测斜数据_2 测试区块 / 测试案例 C / 井8 / 主井眼 测斜数据 第 2 版 查看井8_主井眼_测斜数据_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井8_主井眼_测斜数据_2":
+            - generic: 井8_主井眼_测斜数据_2
+          - cell "测试区块 / 测试案例 C / 井8 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井8 / 主井眼
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井8_主井眼_测斜数据_2修订原因":
+            - button "查看井8_主井眼_测斜数据_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井7_主井眼_工程设计_2 测试区块 / 测试案例 C / 井7 / 主井眼 工程设计 第 2 版 查看井7_主井眼_工程设计_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井7_主井眼_工程设计_2":
+            - generic: 井7_主井眼_工程设计_2
+          - cell "测试区块 / 测试案例 C / 井7 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井7 / 主井眼
+          - cell "工程设计":
+            - generic: 工程设计
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井7_主井眼_工程设计_2修订原因":
+            - button "查看井7_主井眼_工程设计_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井7_主井眼_测斜数据_2 测试区块 / 测试案例 C / 井7 / 主井眼 测斜数据 第 2 版 查看井7_主井眼_测斜数据_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井7_主井眼_测斜数据_2":
+            - generic: 井7_主井眼_测斜数据_2
+          - cell "测试区块 / 测试案例 C / 井7 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井7 / 主井眼
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井7_主井眼_测斜数据_2修订原因":
+            - button "查看井7_主井眼_测斜数据_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井6_主井眼_工程设计_2 测试区块 / 测试案例 C / 井6 / 主井眼 工程设计 第 2 版 查看井6_主井眼_工程设计_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井6_主井眼_工程设计_2":
+            - generic: 井6_主井眼_工程设计_2
+          - cell "测试区块 / 测试案例 C / 井6 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井6 / 主井眼
+          - cell "工程设计":
+            - generic: 工程设计
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井6_主井眼_工程设计_2修订原因":
+            - button "查看井6_主井眼_工程设计_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井6_主井眼_测斜数据_2 测试区块 / 测试案例 C / 井6 / 主井眼 测斜数据 第 2 版 查看井6_主井眼_测斜数据_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井6_主井眼_测斜数据_2":
+            - generic: 井6_主井眼_测斜数据_2
+          - cell "测试区块 / 测试案例 C / 井6 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井6 / 主井眼
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井6_主井眼_测斜数据_2修订原因":
+            - button "查看井6_主井眼_测斜数据_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井5_主井眼_工程设计_2 测试区块 / 测试案例 C / 井5 / 主井眼 工程设计 第 2 版 查看井5_主井眼_工程设计_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井5_主井眼_工程设计_2":
+            - generic: 井5_主井眼_工程设计_2
+          - cell "测试区块 / 测试案例 C / 井5 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井5 / 主井眼
+          - cell "工程设计":
+            - generic: 工程设计
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井5_主井眼_工程设计_2修订原因":
+            - button "查看井5_主井眼_工程设计_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井5_主井眼_测斜数据_2 测试区块 / 测试案例 C / 井5 / 主井眼 测斜数据 第 2 版 查看井5_主井眼_测斜数据_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井5_主井眼_测斜数据_2":
+            - generic: 井5_主井眼_测斜数据_2
+          - cell "测试区块 / 测试案例 C / 井5 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井5 / 主井眼
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井5_主井眼_测斜数据_2修订原因":
+            - button "查看井5_主井眼_测斜数据_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井4_主井眼_工程设计_2 测试区块 / 测试案例 C / 井4 / 主井眼 工程设计 第 2 版 查看井4_主井眼_工程设计_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井4_主井眼_工程设计_2":
+            - generic: 井4_主井眼_工程设计_2
+          - cell "测试区块 / 测试案例 C / 井4 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井4 / 主井眼
+          - cell "工程设计":
+            - generic: 工程设计
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井4_主井眼_工程设计_2修订原因":
+            - button "查看井4_主井眼_工程设计_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井4_主井眼_测斜数据_2 测试区块 / 测试案例 C / 井4 / 主井眼 测斜数据 第 2 版 查看井4_主井眼_测斜数据_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井4_主井眼_测斜数据_2":
+            - generic: 井4_主井眼_测斜数据_2
+          - cell "测试区块 / 测试案例 C / 井4 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井4 / 主井眼
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井4_主井眼_测斜数据_2修订原因":
+            - button "查看井4_主井眼_测斜数据_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井3_主井眼_工程设计_2 测试区块 / 测试案例 C / 井3 / 主井眼 工程设计 第 2 版 查看井3_主井眼_工程设计_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井3_主井眼_工程设计_2":
+            - generic: 井3_主井眼_工程设计_2
+          - cell "测试区块 / 测试案例 C / 井3 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井3 / 主井眼
+          - cell "工程设计":
+            - generic: 工程设计
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井3_主井眼_工程设计_2修订原因":
+            - button "查看井3_主井眼_工程设计_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井3_主井眼_测斜数据_2 测试区块 / 测试案例 C / 井3 / 主井眼 测斜数据 第 2 版 查看井3_主井眼_测斜数据_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井3_主井眼_测斜数据_2":
+            - generic: 井3_主井眼_测斜数据_2
+          - cell "测试区块 / 测试案例 C / 井3 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井3 / 主井眼
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井3_主井眼_测斜数据_2修订原因":
+            - button "查看井3_主井眼_测斜数据_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井2_主井眼_工程设计_2 测试区块 / 测试案例 C / 井2 / 主井眼 工程设计 第 2 版 查看井2_主井眼_工程设计_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井2_主井眼_工程设计_2":
+            - generic: 井2_主井眼_工程设计_2
+          - cell "测试区块 / 测试案例 C / 井2 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井2 / 主井眼
+          - cell "工程设计":
+            - generic: 工程设计
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井2_主井眼_工程设计_2修订原因":
+            - button "查看井2_主井眼_工程设计_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井2_主井眼_测斜数据_2 测试区块 / 测试案例 C / 井2 / 主井眼 测斜数据 第 2 版 查看井2_主井眼_测斜数据_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井2_主井眼_测斜数据_2":
+            - generic: 井2_主井眼_测斜数据_2
+          - cell "测试区块 / 测试案例 C / 井2 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井2 / 主井眼
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井2_主井眼_测斜数据_2修订原因":
+            - button "查看井2_主井眼_测斜数据_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井1_主井眼_工程设计_2 测试区块 / 测试案例 C / 井1 / 主井眼 工程设计 第 2 版 查看井1_主井眼_工程设计_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井1_主井眼_工程设计_2":
+            - generic: 井1_主井眼_工程设计_2
+          - cell "测试区块 / 测试案例 C / 井1 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井1 / 主井眼
+          - cell "工程设计":
+            - generic: 工程设计
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井1_主井眼_工程设计_2修订原因":
+            - button "查看井1_主井眼_工程设计_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 井1_主井眼_测斜数据_2 测试区块 / 测试案例 C / 井1 / 主井眼 测斜数据 第 2 版 查看井1_主井眼_测斜数据_2修订原因 启用 CSV 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "井1_主井眼_测斜数据_2":
+            - generic: 井1_主井眼_测斜数据_2
+          - cell "测试区块 / 测试案例 C / 井1 / 主井眼":
+            - generic: 测试区块 / 测试案例 C / 井1 / 主井眼
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "第 2 版":
+            - generic: 第 2 版
+          - cell "查看井1_主井眼_测斜数据_2修订原因":
+            - button "查看井1_主井眼_测斜数据_2修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "CSV":
+            - generic: CSV
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+    - generic: 共 40 条
+    - button "上一页" [disabled]:
+    - list:
+      - listitem "第 1 页": "1"
+      - listitem "第 2 页": "2"
+    - button "下一页":
+- dialog:
+  - banner:
+    - generic: 文件导入与解析
+    - button "全屏显示":
+    - button "关闭此对话框":
+  - generic: 当前工程层级
+  - strong: 测试区块 / 测试案例 C
+  - button "选择文件":
+    - generic: 选择文件
+  - button "选择文件夹":
+    - generic: 选择文件夹
+  - table:
+    - rowgroup:
+      - row "文件名称 文件夹路径 工程层级 文件用途 文件版次 文件修订原因 文件状态 文件格式 上传状态 解析状态 解析内容 操作":
+        - columnheader "文件名称":
+          - generic: 文件名称
+        - columnheader "文件夹路径":
+          - generic: 文件夹路径
+        - columnheader "工程层级":
+          - generic: 工程层级
+        - columnheader "文件用途":
+          - generic: 文件用途
+        - columnheader "文件版次":
+          - generic: 文件版次
+        - columnheader "文件修订原因":
+          - generic: 文件修订原因
+        - columnheader "文件状态":
+          - generic: 文件状态
+        - columnheader "文件格式":
+          - generic: 文件格式
+        - columnheader "上传状态":
+          - generic: 上传状态
+        - columnheader "解析状态":
+          - generic: 解析状态
+        - columnheader "解析内容":
+          - generic: 解析内容
+        - columnheader "操作":
+          - generic: 操作
+  - table:
+    - rowgroup:
+      - row "15_9-F-9 A_钻井报表_1 15_9_F_9_A_2016_10_17.xml 测试区块 / 测试案例 C / 15/9-F-9 A / 15/9-F-9 A 钻井报表 第 1 版 查看15_9_F_9_A_2016_10_17.xml修订原因 启用 XML 已上传 待确认 查看15_9_F_9_A_2016_10_17.xml解析数据 修改 移除":
+        - cell "15_9-F-9 A_钻井报表_1":
+          - generic: 15_9-F-9 A_钻井报表_1
+        - cell "15_9_F_9_A_2016_10_17.xml":
+          - generic: 15_9_F_9_A_2016_10_17.xml
+        - cell "测试区块 / 测试案例 C / 15/9-F-9 A / 15/9-F-9 A":
+          - generic: 测试区块 / 测试案例 C / 15/9-F-9 A / 15/9-F-9 A
+        - cell "钻井报表":
+          - generic: 钻井报表
+        - cell "第 1 版":
+          - generic: 第 1 版
+        - cell "查看15_9_F_9_A_2016_10_17.xml修订原因":
+          - button "查看15_9_F_9_A_2016_10_17.xml修订原因":
+        - cell "启用":
+          - generic: 启用
+        - cell "XML":
+          - generic: XML
+        - cell "已上传":
+          - generic: 已上传
+        - cell "待确认":
+          - generic: 待确认
+        - cell "查看15_9_F_9_A_2016_10_17.xml解析数据":
+          - button "查看15_9_F_9_A_2016_10_17.xml解析数据":
+        - cell "修改 移除":
+          - button "修改":
+            - generic: 修改
+          - button "移除":
+            - generic: 移除
+      - row "15_9-19 A_钻井报表_1 15_9_19_A_1980_01_01.xml 测试区块 / 测试案例 C / 15/9-19 A / 15/9-19 A 钻井报表 第 1 版 查看15_9_19_A_1980_01_01.xml修订原因 启用 XML 已上传 待确认 查看15_9_19_A_1980_01_01.xml解析数据 修改 移除":
+        - cell "15_9-19 A_钻井报表_1":
+          - generic: 15_9-19 A_钻井报表_1
+        - cell "15_9_19_A_1980_01_01.xml":
+          - generic: 15_9_19_A_1980_01_01.xml
+        - cell "测试区块 / 测试案例 C / 15/9-19 A / 15/9-19 A":
+          - generic: 测试区块 / 测试案例 C / 15/9-19 A / 15/9-19 A
+        - cell "钻井报表":
+          - generic: 钻井报表
+        - cell "第 1 版":
+          - generic: 第 1 版
+        - cell "查看15_9_19_A_1980_01_01.xml修订原因":
+          - button "查看15_9_19_A_1980_01_01.xml修订原因":
+        - cell "启用":
+          - generic: 启用
+        - cell "XML":
+          - generic: XML
+        - cell "已上传":
+          - generic: 已上传
+        - cell "待确认":
+          - generic: 待确认
+        - cell "查看15_9_19_A_1980_01_01.xml解析数据":
+          - button "查看15_9_19_A_1980_01_01.xml解析数据":
+        - cell "修改 移除":
+          - button "修改":
+            - generic: 修改
+          - button "移除":
+            - generic: 移除
+  - checkbox "确认关联层级正确"
+  - generic: 确认关联层级正确
+  - checkbox "确认数据解析正确"
+  - generic: 确认数据解析正确
+  - contentinfo:
+    - button "取消":
+      - generic: 取消
+    - button "确认" [disabled]:
+      - generic: 确认
