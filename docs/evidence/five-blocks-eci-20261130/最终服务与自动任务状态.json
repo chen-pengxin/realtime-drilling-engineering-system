@@ -1,0 +1,31 @@
+{
+  "configuration_version": 19,
+  "default_checks": "PASS_GLOBAL_AND_ALL_FIVE_SCENARIOS",
+  "services": {
+    "algorithm": {
+      "pid": 16732,
+      "status": 200,
+      "url": "http://127.0.0.1:8000",
+      "cwd": [
+        "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server"
+      ]
+    },
+    "java": {
+      "pid": 20363,
+      "status": 200,
+      "url": "http://127.0.0.1:8080",
+      "cwd": [
+        "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-java"
+      ]
+    },
+    "frontend": {
+      "pid": 63759,
+      "status": 200,
+      "url": "http://127.0.0.1:5173",
+      "cwd": [
+        "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3"
+      ]
+    }
+  },
+  "acceptance": "新数据自动防碰与自动再规划仍待操作者确认工程参数，不标记为全部通过"
+}

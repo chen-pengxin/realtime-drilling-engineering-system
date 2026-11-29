@@ -1,0 +1,141 @@
+{
+  "result": "PASS",
+  "cases": [
+    {
+      "requested": "SLSQP_ECI",
+      "selected": "SLSQP_ECI",
+      "status": "FEASIBLE_NOT_CONVERGED",
+      "target_error": 0.49999999999975614,
+      "segments": 3,
+      "seconds": 5.170695708016865,
+      "audit": {
+        "feasible": true,
+        "position_error_m": 0.49999999999975614,
+        "position_error_components_m": [
+          -0.2502448149402028,
+          -0.0005787866597335799,
+          -0.43287087867088303
+        ],
+        "inclination_error_deg": -0.2044083597933124,
+        "azimuth_error_deg": -0.0029352488634843093,
+        "tangent_direction_error_deg": 0.20441703010508971,
+        "minimum_scaled_constraint": 0.0,
+        "minimum_sf": null,
+        "sf_threshold": 1.5,
+        "sf_margin": null,
+        "minimum_centerline_distance_m": null,
+        "centerline_minimum_m": 5.0,
+        "centerline_margin_m": null,
+        "separation_details": [],
+        "centerline_details": [],
+        "verification": "fine grid + continuous local refinement"
+      },
+      "execution": {
+        "timeout_seconds": 20,
+        "elapsed_seconds": 0.20434558298438787,
+        "execution_total_seconds": 0.20434558298438787,
+        "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回"
+      }
+    },
+    {
+      "requested": "ALL",
+      "selected": "SLSQP_ECI",
+      "status": "FEASIBLE_NOT_CONVERGED",
+      "target_error": 0.49999999999975614,
+      "segments": 3,
+      "seconds": 0.3312837079865858,
+      "audit": {
+        "feasible": true,
+        "position_error_m": 0.49999999999975614,
+        "position_error_components_m": [
+          -0.2502448149402028,
+          -0.0005787866597335799,
+          -0.43287087867088303
+        ],
+        "inclination_error_deg": -0.2044083597933124,
+        "azimuth_error_deg": -0.0029352488634843093,
+        "tangent_direction_error_deg": 0.20441703010508971,
+        "minimum_scaled_constraint": 0.0,
+        "minimum_sf": null,
+        "sf_threshold": 1.5,
+        "sf_margin": null,
+        "minimum_centerline_distance_m": null,
+        "centerline_minimum_m": 5.0,
+        "centerline_margin_m": null,
+        "separation_details": [],
+        "centerline_details": [],
+        "verification": "fine grid + continuous local refinement"
+      },
+      "execution": {
+        "timeout_seconds": 20,
+        "elapsed_seconds": 0.22165308299008757,
+        "execution_total_seconds": 0.22165308299008757,
+        "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回"
+      }
+    },
+    {
+      "requested": "ALL",
+      "selected": "SLSQP",
+      "status": "SUCCESS",
+      "target_error": 0.49999999927564165,
+      "segments": 3,
+      "seconds": 0.18033608299447224,
+      "audit": {
+        "feasible": true,
+        "position_error_m": 0.49999999927564165,
+        "position_error_components_m": [
+          -0.2507350836210094,
+          -3.4358362035282787e-06,
+          -0.4325874675778323
+        ],
+        "inclination_error_deg": -0.5000000146797561,
+        "azimuth_error_deg": 0.0008945352807207188,
+        "tangent_direction_error_deg": 0.5000003418534089,
+        "minimum_scaled_constraint": -4.893252025794936e-10,
+        "minimum_sf": null,
+        "sf_threshold": 1.5,
+        "sf_margin": null,
+        "minimum_centerline_distance_m": null,
+        "centerline_minimum_m": 5.0,
+        "centerline_margin_m": null,
+        "separation_details": [],
+        "centerline_details": [],
+        "verification": "fine grid + continuous local refinement"
+      },
+      "execution": {
+        "timeout_seconds": 20,
+        "elapsed_seconds": 0.14624004199868068,
+        "execution_total_seconds": 0.14624004199868068,
+        "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回"
+      }
+    }
+  ],
+  "input": {
+    "start_md": 1000,
+    "start_north": 0,
+    "start_east": 0,
+    "start_tvd": 1000,
+    "start_inclination": 20,
+    "start_azimuth": 0,
+    "target": {
+      "north": 149.49307700452985,
+      "east": 0.0,
+      "tvd": 1258.9296047516523
+    },
+    "target_inclination": 40,
+    "target_azimuth": 0,
+    "max_segment_length": 200,
+    "min_segment_length": 3,
+    "execution_timeout_seconds": 20,
+    "max_iterations": 150,
+    "native_options": {
+      "trajectory_mode": "arc-straight",
+      "n_segments": 3,
+      "arc_segment_model": "minimum_curvature",
+      "solver": {
+        "initial_search_attempts": 6,
+        "max_seconds_per_run": 10
+      }
+    }
+  }
+}

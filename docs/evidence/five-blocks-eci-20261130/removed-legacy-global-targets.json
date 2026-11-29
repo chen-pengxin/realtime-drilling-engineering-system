@@ -1,0 +1,48 @@
+{
+  "removed": {
+    "DEFAULT": {
+      "inclination": 89,
+      "east": 1000,
+      "tvd": 2200,
+      "north": -1333,
+      "azimuth": 145.9
+    },
+    "DROP": {
+      "inclination": 89,
+      "east": 1000,
+      "tvd": 2200,
+      "north": -1333,
+      "azimuth": 145.9
+    },
+    "BUILD": {
+      "inclination": 89,
+      "east": 1000,
+      "tvd": 2200,
+      "north": -1333,
+      "azimuth": 145.9
+    },
+    "TURN": {
+      "inclination": 89,
+      "east": 1000,
+      "tvd": 2200,
+      "north": -1333,
+      "azimuth": 145.9
+    },
+    "HOLD": {
+      "inclination": 89,
+      "east": 1000,
+      "tvd": 2200,
+      "north": -1333,
+      "azimuth": 145.9
+    },
+    "OBSTACLE": {
+      "inclination": 89,
+      "east": 1000,
+      "tvd": 2200,
+      "north": -1333,
+      "azimuth": 145.9
+    }
+  },
+  "new_config_version": 18,
+  "reason": "通用工程约束不携带其他井的目标坐标，任务目标使用当前井眼设计版本"
+}

@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "status": "FEASIBLE_NOT_CONVERGED",
+  "solver": "SLSQP_ECI",
+  "target_error": 0.4900000000000682,
+  "minimum_sf": 19.702876091779494,
+  "minimum_center_distance": 80.0,
+  "neighbor_count": 1,
+  "seconds": 19.600525041023502
+}

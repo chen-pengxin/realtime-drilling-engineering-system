@@ -1,0 +1,293 @@
+{
+  "engine": "wellpath-engine",
+  "version": "1.0.0",
+  "default_model": "iscwsa_rev0",
+  "default_solver": "ALL",
+  "models": [
+    {
+      "name": "iscwsa",
+      "settings": {
+        "uncertainty_model": {
+          "type": "iscwsa"
+        },
+        "error_model": "ISCWSA MWD Rev5.11",
+        "header": {
+          "latitude": 35.0,
+          "longitude": 110.0,
+          "b_total": 48000.0,
+          "dip": 58.0,
+          "declination": 2.0,
+          "convergence": 0.0,
+          "azi_reference": "true",
+          "dp_basis": "min_curve"
+        },
+        "start_cov_nev_m2": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "radius_m": 0.1
+      }
+    },
+    {
+      "name": "constant_covariance",
+      "settings": {
+        "uncertainty_model": {
+          "type": "constant_covariance",
+          "cov_nev_m2": [
+            [
+              0.25,
+              0,
+              0
+            ],
+            [
+              0,
+              0.25,
+              0
+            ],
+            [
+              0,
+              0,
+              0.25
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "constant_isotropic",
+      "settings": {
+        "uncertainty_model": {
+          "type": "constant_isotropic",
+          "sigma_m": 0.5
+        }
+      }
+    },
+    {
+      "name": "linear_std",
+      "settings": {
+        "uncertainty_model": {
+          "type": "linear_std",
+          "sigma0_nev_m": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "slope_nev_per_m": [
+            0.001,
+            0.001,
+            0.002
+          ]
+        }
+      }
+    },
+    {
+      "name": "random_walk",
+      "settings": {
+        "uncertainty_model": {
+          "type": "random_walk",
+          "sigma0_nev_m": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "q_nev_m2_per_m": [
+            0.0001,
+            0.0001,
+            0.0002
+          ]
+        }
+      }
+    },
+    {
+      "name": "tabulated_covariance",
+      "settings": {
+        "uncertainty_model": {
+          "type": "tabulated_covariance",
+          "md_m": [
+            0,
+            1000
+          ],
+          "cov_nev_m2": [
+            [
+              [
+                0.25,
+                0,
+                0
+              ],
+              [
+                0,
+                0.25,
+                0
+              ],
+              [
+                0,
+                0,
+                0.25
+              ]
+            ],
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "md_scalar_radius",
+      "settings": {
+        "uncertainty_model": {
+          "type": "md_scalar_radius",
+          "md_break_1_m": 500.0,
+          "md_break_2_m": 500.0,
+          "radius_low_m": 2.0,
+          "radius_mid_m": 2.0,
+          "slope_after_m2_m": 0.003
+        }
+      }
+    },
+    {
+      "name": "simplified_mwd",
+      "settings": {
+        "uncertainty_model": {
+          "type": "simplified_mwd",
+          "sigma_md_m": 0.6,
+          "sigma_inc_deg": 0.2,
+          "sigma_azi_deg": 0.3
+        }
+      }
+    },
+    {
+      "name": "iscwsa_rev0",
+      "settings": {
+        "uncertainty_model": {
+          "type": "iscwsa_rev0",
+          "parameters": {
+            "accel_bias_mps2": 0.004,
+            "accel_scale": 0.0005,
+            "mag_bias_nt": 70.0,
+            "mag_scale": 0.0016,
+            "sag_deg": 0.2,
+            "misalignment_x_deg": 0.06,
+            "misalignment_y_deg": 0.06,
+            "amid_constant_deg": 0.25,
+            "amid_direction_deg": 0.6,
+            "declination_sigma_deg": 0.36,
+            "dbh_deg_nt": 5000.0,
+            "dip_sigma_deg": 0.2,
+            "total_field_sigma_nt": 130.0,
+            "depth_random_m": 0.35,
+            "depth_system_m": 0.0,
+            "depth_scale": 0.00024,
+            "depth_stretch_per_m": 2.2e-07,
+            "b_total_nt": 48000.0,
+            "dip_deg": 58.0,
+            "declination_deg": 2.0,
+            "gravity": 9.80665,
+            "toolface_deg": 0.0,
+            "asz_divide_by_gravity": true
+          },
+          "propagation_basis": "minimum_curvature"
+        }
+      }
+    },
+    {
+      "name": "wdw",
+      "settings": {
+        "uncertainty_model": {
+          "type": "wdw",
+          "parameters": {
+            "compass_sigma_deg": 0.36,
+            "magnetization_sigma_deg": 0.0,
+            "gyro_sigma_deg": 0.0,
+            "inclination_sigma_deg": 1.0,
+            "depth_scale_sigma": 0.0025,
+            "misalignment_sigma_deg": 0.0,
+            "magnetization_mean_deg": 0.0
+          },
+          "propagation_basis": "minimum_curvature",
+          "quadrature_order": 16
+        }
+      }
+    }
+  ],
+  "algorithms": [
+    "SLSQP",
+    "trust-constr",
+    "COBYLA",
+    "COBYQA",
+    "SLSQP_ECI"
+  ],
+  "trajectory_modes": [
+    "arc",
+    "arc-straight",
+    "straight-arc"
+  ],
+  "segment_counts": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "arc_segment_models": [
+    "minimum_curvature",
+    "constant_toolface"
+  ],
+  "default_arc_segment_model": "minimum_curvature",
+  "sf_methods": [
+    {
+      "name": "major_axis_sum",
+      "formula": "SF = D / [K × (r₁ + r₂)]",
+      "definition": "K 为不确定性放大系数；D 为两井中心距；r₁、r₂ 为当前位置不确定半径。"
+    },
+    {
+      "name": "directional_sum",
+      "formula": "SF = D / [K × (√(uᵀC₁u) + √(uᵀC₂u))]",
+      "definition": "K 为不确定性放大系数；u 为两井中心连线单位向量；C₁、C₂ 为两井位置协方差矩阵。"
+    },
+    {
+      "name": "project_rss",
+      "formula": "SF = max(D − b, 0) / [K × √(uᵀ(C₁+C₂)u + σpa²)]",
+      "definition": "K 为不确定性放大系数；D 为两井中心距；b 为井径与附加裕量；σpa 为附加位置标准差；u 为中心连线单位向量。"
+    }
+  ],
+  "visualization": {
+    "renderer": "plotly",
+    "axes": [
+      "N (m)",
+      "E (m)",
+      "TVD (m)"
+    ],
+    "tvd_reversed": true,
+    "aspectmode": "data",
+    "marker": "circle",
+    "source": "wellpath.reports.planning.plot_run / ellipsoid"
+  }
+}

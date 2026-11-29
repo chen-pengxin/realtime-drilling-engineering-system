@@ -1,0 +1,147 @@
+{
+  "result": "PASS",
+  "seconds": 0.29014137500780635,
+  "prediction": {
+    "task_id": "49e5e8a9-2691-40d5-b45f-cabd051bf356",
+    "status": "SUCCEEDED",
+    "field_id": 23,
+    "well_id": 122,
+    "survey_version_id": 566,
+    "prediction_step": 9.0,
+    "model_version": "att_t2_des_v1",
+    "result": {
+      "model_version": "att_t2_des_v1",
+      "forward_28m": {
+        "inclination": 89.98595400150509,
+        "azimuth_reliable": true,
+        "east": 999893.0685204347,
+        "tvd": 2302.132720593991,
+        "md": 2900.599508,
+        "inclination_hit_probability": 0.8945121056569534,
+        "north": 998711.2645829908,
+        "inclination_std_dev": 0.6177372678764887,
+        "azimuth": 184.57466552335524,
+        "azimuth_std_dev": 0.731978081387514,
+        "prediction_distance_m": 28.0
+      },
+      "predicted_stations": [
+        {
+          "inclination": 90.07538827406034,
+          "azimuth_reliable": true,
+          "east": 999895.3083127367,
+          "tvd": 2302.1455866424617,
+          "md": 2872.599508,
+          "inclination_hit_probability": 0.9715412608501797,
+          "north": 998739.1748499335,
+          "inclination_std_dev": 0.22821629638057328,
+          "azimuth": 184.6016151377249,
+          "azimuth_std_dev": 0.39706454206022435,
+          "prediction_distance_m": 0.0
+        },
+        {
+          "inclination": 90.03795429482737,
+          "azimuth_reliable": true,
+          "east": 999894.586948047,
+          "tvd": 2302.1366847395107,
+          "md": 2881.599508,
+          "inclination_hit_probability": 0.828972137482895,
+          "north": 998730.2038103781,
+          "inclination_std_dev": 0.36525449393418435,
+          "azimuth": 184.5929527616775,
+          "azimuth_std_dev": 0.5131119526258477,
+          "prediction_distance_m": 9.0
+        },
+        {
+          "inclination": 89.98595400150509,
+          "azimuth_reliable": true,
+          "east": 999893.0685204347,
+          "tvd": 2302.132720593991,
+          "md": 2900.599508,
+          "inclination_hit_probability": 0.8945121056569534,
+          "north": 998711.2645829908,
+          "inclination_std_dev": 0.6177372678764887,
+          "azimuth": 184.57466552335524,
+          "azimuth_std_dev": 0.731978081387514,
+          "prediction_distance_m": 28.0
+        }
+      ],
+      "zero_length_extrapolation": {
+        "inclination": 90.07538827406034,
+        "azimuth_reliable": true,
+        "east": 999895.3083127367,
+        "tvd": 2302.1455866424617,
+        "md": 2872.599508,
+        "inclination_hit_probability": 0.9715412608501797,
+        "north": 998739.1748499335,
+        "inclination_std_dev": 0.22821629638057328,
+        "azimuth": 184.6016151377249,
+        "azimuth_std_dev": 0.39706454206022435,
+        "prediction_distance_m": 0.0
+      },
+      "training": {
+        "228": {
+          "new_samples": 0,
+          "status": "WAITING_FOR_DATA"
+        },
+        "319": {
+          "message": "已记录当前测点，等待新增实测数据后训练",
+          "new_samples": 0,
+          "status": "WAITING_FOR_DATA"
+        }
+      },
+      "source": "TRAINED_MODEL",
+      "predicted_pose": {
+        "inclination": 89.98595400150509,
+        "azimuth_reliable": true,
+        "east": 999893.0685204347,
+        "tvd": 2302.132720593991,
+        "md": 2900.599508,
+        "inclination_hit_probability": 0.8945121056569534,
+        "north": 998711.2645829908,
+        "inclination_std_dev": 0.6177372678764887,
+        "azimuth": 184.57466552335524,
+        "azimuth_std_dev": 0.731978081387514,
+        "prediction_distance_m": 28.0
+      },
+      "bit_md": 2872.599508,
+      "elapsed_ms": 144.146,
+      "known_station_count": 2864,
+      "zero_length_pose": {
+        "inclination": 90.07538827406034,
+        "azimuth_reliable": true,
+        "east": 999895.3083127367,
+        "tvd": 2302.1455866424617,
+        "md": 2872.599508,
+        "inclination_hit_probability": 0.9715412608501797,
+        "north": 998739.1748499335,
+        "inclination_std_dev": 0.22821629638057328,
+        "azimuth": 184.6016151377249,
+        "azimuth_std_dev": 0.39706454206022435,
+        "prediction_distance_m": 0.0
+      },
+      "forward_9m": {
+        "inclination": 90.03795429482737,
+        "azimuth_reliable": true,
+        "east": 999894.586948047,
+        "tvd": 2302.1366847395107,
+        "md": 2881.599508,
+        "inclination_hit_probability": 0.828972137482895,
+        "north": 998730.2038103781,
+        "inclination_std_dev": 0.36525449393418435,
+        "azimuth": 184.5929527616775,
+        "azimuth_std_dev": 0.5131119526258477,
+        "prediction_distance_m": 9.0
+      },
+      "sensor_offset_m": 10.0,
+      "model_evaluation": {
+        "note": "原包封存井参考成绩未达到用户技术指标；集成成功不代表预测精度达标",
+        "source": "原始模型包测试报告"
+      },
+      "device": "cpu",
+      "excluded_future_station_count": 0,
+      "last_station_md": 2862.599508
+    },
+    "created_at": "2026-11-29T18:00:02.919689Z"
+  },
+  "field_config_rows": 0
+}
