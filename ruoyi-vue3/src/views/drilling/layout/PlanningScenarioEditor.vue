@@ -33,7 +33,7 @@ import {planningScenes,sceneProfiles} from '@/utils/replanningScenarios'
 import SegmentConstraints from './SegmentConstraints.vue'
 import ParameterFields from './ParameterFields.vue'
 const props=defineProps({modelValue:{type:Object,required:true},catalog:{type:Object,default:()=>({algorithms:['SLSQP']})}})
-const scene=ref('TREND'),modes={arc:'圆弧','arc-straight':'圆弧—直线','straight-arc':'直线—圆弧'}
+const scene=ref('BUILD'),modes={arc:'圆弧','arc-straight':'圆弧—直线','straight-arc':'直线—圆弧'}
 watch(()=>props.modelValue,value=>{value.scenarios=sceneProfiles(value)},{immediate:true})
 const p=computed(()=>props.modelValue.scenarios[scene.value])
 const targetKeys=['optimization_target_radius_m']

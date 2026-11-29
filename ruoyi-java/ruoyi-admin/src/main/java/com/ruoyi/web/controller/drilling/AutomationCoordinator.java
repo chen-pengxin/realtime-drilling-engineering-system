@@ -184,8 +184,12 @@ public class AutomationCoordinator {
         for(var p:AutomationInputs.rows(input.get("predicted_stations"))){var row=new LinkedHashMap<>(p);row.put("source","PREDICTED_TRAINED_MODEL");row.put("predicted",true);stations.add(row);}
         ref.put("stations",stations);request.put("reference",ref);
       }
+      if("REPLANNING".equals(stage)&&input.get("risk_level")!=null&&!Set.of("BLUE","UNKNOWN").contains(String.valueOf(input.get("risk_level")))){
+        var options=new LinkedHashMap<>(AutomationInputs.obj(request.get("native_options")));options.put("known_collision_risk",true);request.put("native_options",options);
+      }
       var wire=new LinkedHashMap<>(request);wire.remove("input_versions");
       var output=engine.json("REPLANNING".equals(stage)?"/trajectory-plan/solve":"/anti-collision/network-scan",wire);
+      if("REPLANNING".equals(stage)&&"NOT_REQUIRED".equals(output.get("status"))){complete(job,"NOT_REQUIRED",Map.of("message",String.valueOf(output.get("message")),"scene_audit",output.get("scene_audit")));return;}
       output.put("automation_event_id",job.get("event_id"));output.put("automation_job_id",job.get("job_id"));
       output.put("engineering_config_version",input.get("engineering_config_version"));
       output.put("automatic_proposal","REPLANNING".equals(stage));

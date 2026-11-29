@@ -31,6 +31,10 @@ export function scanAntiCollisionNetwork(data, options = {}) {
   return request({ url: '/api/algorithm/anti-collision/network-scan', method: 'post', data, timeout: 0, ...options })
 }
 
+export function assessTrajectoryPlan(data, signal) {
+  return request({url:'/api/algorithm/trajectory-plan/assess',method:'post',data,signal,timeout:60000})
+}
+
 export function solveTrajectoryPlan(data, signal) {
   return request({ url: '/api/algorithm/trajectory-plan/solve', method: 'post', data, signal, timeout: 360000 })
 }

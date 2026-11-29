@@ -77,7 +77,7 @@ async function openTrainingSettings(){try{const result=await getIncrementalLearn
 function trainingSaved(result){trainingPolicy.value=result.policy||{}}
 const automationJobs=ref([])
 const automationStage={PREPARE:'绑定版本',COLLISION:'实钻防碰',PREDICTION:'姿态预测',PREDICTED_COLLISION:'预测防碰',REPLANNING:'自动再规划',LEARNING:'训练调度'}
-const automationState={QUEUED:'等待处理',RUNNING:'处理中',SUCCEEDED:'已完成',RETRY:'等待重试',FAILED:'失败，需检查',INCOMPLETE:'部分井对评价失败',WAITING_CONFIGURATION:'等待参数确认',WAITING_MODEL:'等待模型配置',WAITING_TARGET:'等待设计目标',SUPERSEDED:'已被新版本替代',NO_NEIGHBORS:'无有效邻井',DISABLED:'已停用',WAITING_TRIGGER:'未达到触发条件',LAGGING:'快照已计算，等待最新数据',NO_SOLUTION:'未得到可用方案'}
+const automationState={NOT_REQUIRED:'无需再规划',QUEUED:'等待处理',RUNNING:'处理中',SUCCEEDED:'已完成',RETRY:'等待重试',FAILED:'失败，需检查',INCOMPLETE:'部分井对评价失败',WAITING_CONFIGURATION:'等待参数确认',WAITING_MODEL:'等待模型配置',WAITING_TARGET:'等待设计目标',SUPERSEDED:'已被新版本替代',NO_NEIGHBORS:'无有效邻井',DISABLED:'已停用',WAITING_TRIGGER:'未达到触发条件',LAGGING:'快照已计算，等待最新数据',NO_SOLUTION:'未得到可用方案'}
 function automationMessage(row){try{return JSON.parse(row.result_json||'{}').message||''}catch{return ''}}
 async function loadAutomationJobs(){if(!fieldId.value)return;try{automationJobs.value=await request({url:`/api/drilling/fields/${fieldId.value}/automation/status`})}catch(e){ElMessage.error(e.message||'后台任务状态读取失败')}}
 const planning=computed(()=>configForm.algorithmDefaults.planning)

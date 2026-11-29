@@ -12,8 +12,9 @@ def calculate(payload):
     from app.tasks.anticollision.evaluation import ErrorModelConfig
     from app.shared.trajectory.min_curvature import SurveyStation, compute_minimum_curvature
     from .trajectory_planning import SteeringState, Target, PlanningConstraints, plan_trajectory
-    from .scenarios import resolve
+    from .scenarios import resolve,no_adjustment_result
     p,scene_audit = resolve(payload)
+    if scene_audit["selected_scene"]=="NO_ADJUSTMENT":return no_adjustment_result(scene_audit)
 
     def stations(value):
         # The Java gateway has already reduced immutable source versions with

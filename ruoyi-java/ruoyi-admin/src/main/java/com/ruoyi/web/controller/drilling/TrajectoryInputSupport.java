@@ -201,6 +201,8 @@ public class TrajectoryInputSupport {
     if(planning) {
       if(!"ACTUAL".equals(reference.get("trajectory_kind")))throw new IllegalArgumentException("再规划起点必须来自明确的实钻版本");
       payload.put("history",prepared);
+      var nativeOptions=new LinkedHashMap<>(SourceRegistryController.obj(payload.get("native_options")));
+      nativeOptions.remove("target_zone");var zone=ReplanningScenarios.targetZone(db,payload);if(!zone.isEmpty())nativeOptions.put("target_zone",zone);payload.put("native_options",nativeOptions);
       var stations=(List<Map<String,Object>>)prepared.get("stations");var last=stations.get(stations.size()-1);
       for(var k:List.of("md","north","east","tvd","inclination","azimuth"))payload.put("start_"+k,last.get(k));
       var selected=(List<Map<String,Object>>)payload.getOrDefault("obstacle_versions",List.of());

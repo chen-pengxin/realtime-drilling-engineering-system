@@ -180,7 +180,7 @@ public class AutomationInputs {
     payload.put("target",target);payload.put("history",history);payload.put("obstacles",request.get("neighbors"));payload.put("error_model",request.get("error_model"));
     payload.put("solver",p.getOrDefault("solver","ALL"));payload.put("scan_step",defaults.getOrDefault("scanStep",1.));
     for(var pair:new String[][]{{"minDoglegDegPer30m","min_dogleg_deg_per_30m"},{"maxDoglegDegPer30m","max_dogleg_deg_per_30m"},{"minSegmentLength","min_segment_length"},{"maxSegmentLength","max_segment_length"},{"maxToolfaceChangeDeg","max_toolface_change_deg"},{"minimumSf","minimum_sf"},{"targetToleranceM","target_tolerance_m"},{"maxIterations","max_iterations"}})if(p.get(pair[0])!=null)payload.put(pair[1],p.get(pair[0]));
-    var nativeOptions=new LinkedHashMap<>(obj(p.get("nativeOptions")));nativeOptions.put("scenario_profiles",p.get("scenarios"));payload.put("native_options",nativeOptions);payload.put("centerline_min_distance_m",nativeOptions.getOrDefault("centerline_min_distance_m",5.));
+    var nativeOptions=new LinkedHashMap<>(obj(p.get("nativeOptions")));nativeOptions.put("scenario_profiles",p.get("scenarios"));nativeOptions.remove("target_zone");var targetZone=ReplanningScenarios.targetZone(db,payload);if(!targetZone.isEmpty())nativeOptions.put("target_zone",targetZone);payload.put("native_options",nativeOptions);payload.put("centerline_min_distance_m",nativeOptions.getOrDefault("centerline_min_distance_m",5.));
     payload.put("max_wait_seconds",p.getOrDefault("realtimeBudgetSeconds",30));
     payload.put("constraint_mode",p.getOrDefault("constraintMode","GLOBAL"));
     payload.put("segment_bounds",planningBounds(p));

@@ -37,4 +37,20 @@ class ReplanningScenariosTest {
   var profiles=(Map<String,Object>)p.get("scenarios");((Map<String,Object>)profiles.get("DROP")).put("maxInclinationRateDegPer30m",0);
   assertThrows(IllegalArgumentException.class,()->ReplanningScenarios.validateProfiles(p));
  }
+ @Test void oldTrendProfileIsRemovedWithoutLosingFiveAdjustmentProfiles(){
+  var p=(Map<String,Object>)DrillingAlgorithmDefaults.create().get("planning");
+  ((Map<String,Object>)p.get("scenarios")).put("TREND",Map.of("solver","COBYLA"));
+  var result=(Map<?,?>)DrillingAlgorithmDefaults.merged(Map.of("planning",p)).get("planning");
+  var profiles=(Map<?,?>)result.get("scenarios");assertEquals(5,profiles.size());assertFalse(profiles.containsKey("TREND"));
+  assertDoesNotThrow(()->ReplanningScenarios.validateProfiles(p));
+ }
+ @Test void storedRegionRequiresMatchingTargetAndUsesHalfBoxDimensions(){
+  var db=new org.springframework.jdbc.core.JdbcTemplate(){
+   @Override public List<Map<String,Object>> queryForList(String sql,Object... args){return List.of(Map.of("geometry_json","{\"north\":10,\"east\":20,\"tvd\":30,\"shape\":{\"type\":\"长方体\",\"length_m\":30,\"width_m\":40,\"height_m\":50}}","target_type","BOX","tolerance_json","{}"));}
+  };
+  var payload=new LinkedHashMap<String,Object>(Map.of("field_id",1,"well_id",2,"target",Map.of("north",10,"east",20,"tvd",30)));
+  var region=ReplanningScenarios.targetZone(db,payload);
+  assertEquals("BOX",region.get("kind"));assertEquals(15.,region.get("tolerance_north"));assertEquals(20.,region.get("tolerance_east"));assertEquals(25.,region.get("tolerance_tvd"));
+  payload.put("target",Map.of("north",11,"east",20,"tvd",30));assertTrue(ReplanningScenarios.targetZone(db,payload).isEmpty());
+ }
 }

@@ -57,6 +57,10 @@ public class CenterTaskSnapshots {
     return key.getKey().longValue();
   }
 
+  public void notRequired(long execution) {
+    jdbc.update("UPDATE drilling_center_execution SET status='NOT_REQUIRED',finish_time=CURRENT_TIMESTAMP(3) WHERE execution_id=?",execution);
+  }
+
   public void complete(long execution, String type, long source) {
     jdbc.update(
         "INSERT INTO"

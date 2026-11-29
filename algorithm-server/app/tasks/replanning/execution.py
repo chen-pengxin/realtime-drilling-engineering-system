@@ -291,6 +291,9 @@ def _run_all_algorithms(payload, seconds):
 
 
 def execute_planning(payload):
+    from .scenarios import resolve,no_adjustment_result
+    payload,audit=resolve(payload.model_dump() if hasattr(payload,'model_dump') else payload)
+    if audit['selected_scene']=='NO_ADJUSTMENT':return no_adjustment_result(audit)
     if not _slots.acquire(blocking=False):
         raise PlanningBusy('再规划计算资源正忙，请稍后重试')
     try:

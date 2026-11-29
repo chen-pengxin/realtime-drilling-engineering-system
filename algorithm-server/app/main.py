@@ -409,12 +409,24 @@ def planning_collision_review(payload: PlanningCollisionReviewInput):
     return planned_interval(_compute_collision_network(payload,payload.start_md),payload.start_md)
 
 
+@app.post("/api/algorithm/trajectory-plan/assess")
+def trajectory_plan_assess(payload: PlanningInput):
+    from app.tasks.replanning.scenarios import resolve,no_adjustment_result
+    try:
+        data=payload.model_dump();data['native_options'].pop('scene_resolution',None)
+        _,audit=resolve(data)
+        if not audit['requires_adjustment']:return no_adjustment_result(audit)
+        return {'status':'ADJUSTMENT_REQUIRED','replanning_required':True,'scene_audit':audit}
+    except ValueError as exc:raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+
 @app.post("/api/algorithm/trajectory-plan/solve")
 def trajectory_plan(payload: PlanningInput):
     from app.tasks.replanning.scenarios import resolve
     from app.tasks.replanning.execution import execute_planning, PlanningBusy, PlanningDeadline, PlanningWorkerFailed
     try:
-        payload,_ = resolve(payload.model_dump())
+        raw=payload.model_dump();raw['native_options'].pop('scene_resolution',None)
+        payload,_ = resolve(raw)
         return execute_planning(payload)
     except PlanningDeadline as exc:
         raise HTTPException(status_code=504, detail=str(exc)) from exc

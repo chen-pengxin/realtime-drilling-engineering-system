@@ -389,7 +389,7 @@ public class AlgorithmGatewayController
         long requestStarted = System.nanoTime();
         String path = request.getRequestURI().substring("/api/algorithm".length());
         if ("/anti-collision/scan".equals(path) || "/anti-collision/network-scan".equals(path)
-                || "/trajectory-plan/solve".equals(path))
+                || "/trajectory-plan/solve".equals(path) || "/trajectory-plan/assess".equals(path))
         {
             long gatewayValidationStarted = System.nanoTime();
             Map<String, Object> payload = parseJsonBody(body);
@@ -412,6 +412,12 @@ public class AlgorithmGatewayController
             long gatewayAuthorizationFinished = System.nanoTime();
             String centerType = path.startsWith("/anti-collision") ? "COLLISION" : "REPLANNING";
             long gatewaySnapshotStarted = System.nanoTime();
+            // Read-only decision happens BEFORE any execution/history row.
+            if(path.startsWith("/trajectory-plan/")){
+                var assessment=nativeEngine.json("/trajectory-plan/assess",effectivePayload);
+                if("NOT_REQUIRED".equals(assessment.get("status"))||path.endsWith("/assess"))
+                    return ResponseEntity.ok().contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(JSON.toJSONString(assessment).getBytes(StandardCharsets.UTF_8));
+            }
             long executionId = centerSnapshots.start(centerType, effectivePayload);
             long gatewaySnapshotFinished = System.nanoTime();
             effectivePayload.put("_center_execution_id", executionId);
@@ -424,6 +430,11 @@ public class AlgorithmGatewayController
             {
                 Map<String, Object> result = parseJsonBody(response.getBody());
                 long algorithmReturned = System.nanoTime();
+                if("/trajectory-plan/solve".equals(path)&&"NOT_REQUIRED".equals(result.get("status"))){
+                    centerSnapshots.notRequired(executionId);
+                    return response;
+                }
+
                 // A partial scan must be merged with the latest successful
                 // profile before persistence. This keeps the newly scanned
                 // MD window incremental while retaining unchanged stations
@@ -1681,6 +1692,7 @@ public class AlgorithmGatewayController
             if(configuredOptions instanceof Map<?,?> configured) configured.forEach((k,v)->nativeOptions.put(String.valueOf(k),v));
             nativeOptions.remove("scenario_inclination_change_deg");
             nativeOptions.remove("scenario_azimuth_change_deg");
+            nativeOptions.remove("known_collision_risk");
             nativeOptions.put("scenario_profiles",configuredPlanning.get("scenarios"));
             Object requestedOptions=payload.get("native_options");
             if(requestedOptions instanceof Map<?,?> requested) {

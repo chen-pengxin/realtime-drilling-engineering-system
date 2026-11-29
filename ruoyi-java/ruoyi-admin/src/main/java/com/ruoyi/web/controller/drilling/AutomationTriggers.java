@@ -34,6 +34,9 @@ final class AutomationTriggers {
   }
   boolean replan(Map<String,Object> input,String source,String level,Map<String,Object> policy){
     if(!AutomationPolicy.contains(policy,"replanningSources",source))return false;
+    if(!Set.of("RED","ORANGE","YELLOW").contains(level)){
+      db.update("UPDATE drilling_automation_trigger_state SET high_count=0,triggered=FALSE,last_level=? WHERE field_id=? AND wellbore_id=? AND stage='RISK' AND source_key=?",level,input.get("field_id"),input.get("wellbore_id"),source);return false;
+    }
     db.update("INSERT IGNORE INTO drilling_automation_trigger_state(field_id,wellbore_id,stage,source_key) VALUES(?,?,'RISK',?)",input.get("field_id"),input.get("wellbore_id"),source);
     var row=db.queryForMap("SELECT * FROM drilling_automation_trigger_state WHERE field_id=? AND wellbore_id=? AND stage='RISK' AND source_key=? FOR UPDATE",input.get("field_id"),input.get("wellbore_id"),source);
     boolean sameConfig=Objects.equals(String.valueOf(row.get("config_version")),String.valueOf(input.get("engineering_config_version")));

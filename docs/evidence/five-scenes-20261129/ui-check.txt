@@ -1,0 +1,15 @@
+✔ scene profiles are independent and only obstacle defaults change (0.472542ms)
+✔ classify five adjustment scenes and a separate no-action state (0.842834ms)
+✔ task constraint sections use requested order (1.415416ms)
+✔ legacy per-segment obstacle upgrades arc limits without changing other scenes (0.189834ms)
+✔ explicit disabled rates and partial solver settings survive expansion (0.138875ms)
+✔ five options only, positive controls never become an adjustment profile (0.100084ms)
+✔ hitting the configured region requires no adjustment although its center is missed (0.199917ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43.638417

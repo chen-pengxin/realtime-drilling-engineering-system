@@ -1,0 +1,14 @@
+-------------------------------------------------------------------------------
+Test set: com.ruoyi.web.controller.drilling.ReplanningScenariosTest
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.841 s -- in com.ruoyi.web.controller.drilling.ReplanningScenariosTest
+
+-------------------------------------------------------------------------------
+Test set: com.ruoyi.web.controller.drilling.AutomationPolicyTest
+-------------------------------------------------------------------------------
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in com.ruoyi.web.controller.drilling.AutomationPolicyTest
+
+-------------------------------------------------------------------------------
+Test set: com.ruoyi.web.controller.drilling.AutomationTriggersTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.ruoyi.web.controller.drilling.AutomationTriggersTest

@@ -1,0 +1,92 @@
+[
+  {
+    "route": "assess",
+    "http_status": 200,
+    "input": {
+      "start_md": 1000,
+      "start_north": 0,
+      "start_east": 0,
+      "start_tvd": 1000,
+      "start_inclination": 45,
+      "start_azimuth": 0,
+      "target": {
+        "north": 100,
+        "east": 0,
+        "tvd": 1100
+      },
+      "native_options": {
+        "trajectory_mode": "arc-straight",
+        "n_segments": 3
+      }
+    },
+    "output": {
+      "status": "NOT_REQUIRED",
+      "replanning_required": false,
+      "scene_audit": {
+        "scene": "NO_ADJUSTMENT",
+        "requires_adjustment": false,
+        "trend_hits_target": true,
+        "collision_risk": false,
+        "trend_miss_m": 1.4210854715202004e-14,
+        "inclination_difference_deg": 0.0,
+        "azimuth_difference_deg": 0.0,
+        "nearest_channel_distance_m": null,
+        "selected_scene": "NO_ADJUSTMENT",
+        "selection": "AUTO"
+      },
+      "message": "当前趋势可进入目标范围且未识别到邻井碰撞风险，无需再规划",
+      "trajectory": [],
+      "segments": [],
+      "solver_converged": false,
+      "feasible_solution": false,
+      "constraint_violations": [],
+      "iterations": 0
+    },
+    "elapsed_seconds": 0.0120413330005249
+  },
+  {
+    "route": "solve",
+    "http_status": 200,
+    "input": {
+      "start_md": 1000,
+      "start_north": 0,
+      "start_east": 0,
+      "start_tvd": 1000,
+      "start_inclination": 45,
+      "start_azimuth": 0,
+      "target": {
+        "north": 100,
+        "east": 0,
+        "tvd": 1100
+      },
+      "native_options": {
+        "trajectory_mode": "arc-straight",
+        "n_segments": 3
+      }
+    },
+    "output": {
+      "status": "NOT_REQUIRED",
+      "replanning_required": false,
+      "scene_audit": {
+        "scene": "NO_ADJUSTMENT",
+        "requires_adjustment": false,
+        "trend_hits_target": true,
+        "collision_risk": false,
+        "trend_miss_m": 1.4210854715202004e-14,
+        "inclination_difference_deg": 0.0,
+        "azimuth_difference_deg": 0.0,
+        "nearest_channel_distance_m": null,
+        "selected_scene": "NO_ADJUSTMENT",
+        "selection": "AUTO"
+      },
+      "message": "当前趋势可进入目标范围且未识别到邻井碰撞风险，无需再规划",
+      "trajectory": [],
+      "segments": [],
+      "solver_converged": false,
+      "feasible_solution": false,
+      "constraint_violations": [],
+      "iterations": 0
+    },
+    "elapsed_seconds": 0.0009536660072626546
+  }
+]
