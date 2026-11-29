@@ -1,0 +1,34 @@
+[
+  {
+    "locator": "text:metadata",
+    "title": "文件参数",
+    "type": "TABLE",
+    "semantic": "TABLE",
+    "rows": 27,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "text:original",
+    "title": "原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "text:survey",
+    "title": "测斜数据 / SURVEY LIST",
+    "type": "TABLE",
+    "semantic": "SURVEY_STATIONS",
+    "rows": 17,
+    "state": "已形成轨迹提取表：17点"
+  },
+  {
+    "locator": "text:tools",
+    "title": "测斜工具分段 / Survey Program",
+    "type": "TABLE",
+    "semantic": "TOOL_PROGRAM",
+    "rows": 2,
+    "state": "工具分段records已提取，可由版本引用"
+  }
+]

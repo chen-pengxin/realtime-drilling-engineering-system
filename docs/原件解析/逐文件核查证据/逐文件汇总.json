@@ -1,0 +1,547 @@
+[
+  {
+    "number": 1,
+    "report": "01_F-2_标准测斜报告_rev2_PLAN.md",
+    "source": "Standard Survey Report_Volve F_F-2_F-2_F-2 rev#2 STGAL 151015_PLAN.pdf",
+    "sha256": "61316d0819d0dd3b602e2330ffd3eeea480c4bfd5ca3f129ce461c46a00d0508",
+    "gaps": 8,
+    "gap_categories": {
+      "已解析但未匹配到专用字段": 1,
+      "已解析但正式靶区未承接全部字段": 1,
+      "已解析但专用表未直接展示": 6
+    },
+    "parse_seconds": 0.11997687499388121,
+    "counts": {
+      "targets": 3,
+      "design_nodes": 0,
+      "design_details": 11,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [
+      11
+    ],
+    "document_blocks": 15
+  },
+  {
+    "number": 2,
+    "report": "02_F-2_注入井最大方案_PROTOTYPE.md",
+    "source": "Volve F_F-2_F-2_F-2 Injector Max,MZ DRAFT FOR COST,211108_PROTOTYPE",
+    "sha256": "e6010a769a6715ede1149d2ff6f2bc6343af7badcbd3e1d46074915423725bda",
+    "gaps": 12,
+    "gap_categories": {
+      "原文有但未解析为业务字段": 4,
+      "已解析但语义/参考点不一致": 1,
+      "已解析但不应匹配为工程节点": 1,
+      "原文缺少明确层级标签": 1,
+      "已解析但匹配不完整": 1,
+      "已解析但解析内容查看未匹配同名列": 2,
+      "已解析但专用表未直接展示": 2
+    },
+    "parse_seconds": 0.015294041993911378,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 126,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [
+      126
+    ],
+    "document_blocks": 4
+  },
+  {
+    "number": 3,
+    "report": "03_F-2_注入井最可能方案_PROTOTYPE.md",
+    "source": "Volve F_F-2_F-2_F-2 Injector Most DRAFT FOR COST ,MZ,211108_PROTOTYPE",
+    "sha256": "2c17e54c5d971dc365062efb6459b4b0df0ba7dace113acf90e4dd6aa3edd245",
+    "gaps": 12,
+    "gap_categories": {
+      "原文有但未解析为业务字段": 4,
+      "已解析但语义/参考点不一致": 1,
+      "已解析但不应匹配为工程节点": 1,
+      "原文缺少明确层级标签": 1,
+      "已解析但匹配不完整": 1,
+      "已解析但解析内容查看未匹配同名列": 2,
+      "已解析但专用表未直接展示": 2
+    },
+    "parse_seconds": 0.011732500002835877,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 121,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [
+      121
+    ],
+    "document_blocks": 4
+  },
+  {
+    "number": 4,
+    "report": "04_F-2_生产井最大方案_PROTOTYPE.md",
+    "source": "Volve F_F-2_F-2_F-2 Producer Max DRAFT FOR COST,MZ,211108_PROTOTYPE",
+    "sha256": "c5c9feff0d96ffce3ec03fc680ac0f624a8382886b0f873ec8bfa5094b1f14a7",
+    "gaps": 12,
+    "gap_categories": {
+      "原文有但未解析为业务字段": 4,
+      "已解析但语义/参考点不一致": 1,
+      "已解析但不应匹配为工程节点": 1,
+      "原文缺少明确层级标签": 1,
+      "已解析但匹配不完整": 1,
+      "已解析但解析内容查看未匹配同名列": 2,
+      "已解析但专用表未直接展示": 2
+    },
+    "parse_seconds": 0.012229584011947736,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 126,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [
+      126
+    ],
+    "document_blocks": 4
+  },
+  {
+    "number": 5,
+    "report": "05_F-2_生产井最可能方案_PROTOTYPE.md",
+    "source": "Volve F_F-2_F-2_F-2 Producer Most DRAFT FOR COST,MZ,211108_PROTOTYPE",
+    "sha256": "395e61af79d28b85922e27e707183f389f1fa095c73681ab0650b4b5f40c5602",
+    "gaps": 12,
+    "gap_categories": {
+      "原文有但未解析为业务字段": 4,
+      "已解析但语义/参考点不一致": 1,
+      "已解析但不应匹配为工程节点": 1,
+      "原文缺少明确层级标签": 1,
+      "已解析但匹配不完整": 1,
+      "已解析但解析内容查看未匹配同名列": 2,
+      "已解析但专用表未直接展示": 2
+    },
+    "parse_seconds": 0.010680042003514245,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 106,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [
+      106
+    ],
+    "document_blocks": 4
+  },
+  {
+    "number": 6,
+    "report": "06_F-2_Rev00方案_PROTOTYPE.md",
+    "source": "Volve F_F-2_F-2_F-2 Rev #00 LS150806_PROTOTYPE",
+    "sha256": "afe44262b6a7193ceaf0fcf44897234ac504fac5153b179239c33c6f65dcf47c",
+    "gaps": 12,
+    "gap_categories": {
+      "原文有但未解析为业务字段": 4,
+      "已解析但语义/参考点不一致": 1,
+      "已解析但不应匹配为工程节点": 1,
+      "原文缺少明确层级标签": 1,
+      "已解析但匹配不完整": 1,
+      "已解析但解析内容查看未匹配同名列": 2,
+      "已解析但专用表未直接展示": 2
+    },
+    "parse_seconds": 0.0042429169989191,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 17,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [
+      17
+    ],
+    "document_blocks": 4
+  },
+  {
+    "number": 7,
+    "report": "07_F-2_rev1方案_PROTOTYPE.md",
+    "source": "Volve F_F-2_F-2_F-2 rev#1 STGAL 141015_PROTOTYPE",
+    "sha256": "3fbfc8897735d78cb22aff84f1f3a502e4a114312307ab700cb9530749626215",
+    "gaps": 12,
+    "gap_categories": {
+      "原文有但未解析为业务字段": 4,
+      "已解析但语义/参考点不一致": 1,
+      "已解析但不应匹配为工程节点": 1,
+      "原文缺少明确层级标签": 1,
+      "已解析但匹配不完整": 1,
+      "已解析但解析内容查看未匹配同名列": 2,
+      "已解析但专用表未直接展示": 2
+    },
+    "parse_seconds": 0.01290437500574626,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 134,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [
+      134
+    ],
+    "document_blocks": 4
+  },
+  {
+    "number": 8,
+    "report": "08_F-2_rev2方案_PLAN.md",
+    "source": "Volve F_F-2_F-2_F-2 rev#2 STGAL 151015_PLAN",
+    "sha256": "02f3ae1b9d6f9f8da2fd4682b950ad49d585b9e4fceb6e8ef7706abd84dfffa6",
+    "gaps": 12,
+    "gap_categories": {
+      "原文有但未解析为业务字段": 4,
+      "已解析但语义/参考点不一致": 1,
+      "已解析但不应匹配为工程节点": 1,
+      "原文缺少明确层级标签": 1,
+      "已解析但匹配不完整": 1,
+      "已解析但解析内容查看未匹配同名列": 2,
+      "已解析但专用表未直接展示": 2
+    },
+    "parse_seconds": 0.013868542009731755,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 136,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [
+      136
+    ],
+    "document_blocks": 4
+  },
+  {
+    "number": 9,
+    "report": "09_F-2_注入方案170907_PROTOTYPE.md",
+    "source": "Volve F_F-2_F-2_F2 Injector 170907_PROTOTYPE",
+    "sha256": "b19094e2cbba4473f2661b04880aac24744a2f703ce8d7d59ece48f240cbd515",
+    "gaps": 12,
+    "gap_categories": {
+      "原文有但未解析为业务字段": 4,
+      "已解析但语义/参考点不一致": 1,
+      "已解析但不应匹配为工程节点": 1,
+      "原文缺少明确层级标签": 1,
+      "已解析但匹配不完整": 1,
+      "已解析但解析内容查看未匹配同名列": 2,
+      "已解析但专用表未直接展示": 2
+    },
+    "parse_seconds": 0.011693958003888838,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 121,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [
+      121
+    ],
+    "document_blocks": 4
+  },
+  {
+    "number": 10,
+    "report": "10_F-2_井级汇总报告.md",
+    "source": "Well Summary F-2.pdf",
+    "sha256": "54dc7b15bcca30639b2cc9a06aa41cad14117f4d8701a11b0a12b06710aa7505",
+    "gaps": 1,
+    "gap_categories": {
+      "已解析但未建立版本关联": 1
+    },
+    "parse_seconds": 0.04345108300913125,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [],
+    "document_blocks": 8
+  },
+  {
+    "number": 11,
+    "report": "11_F-11B_标准测斜报告_rev0_PLAN.md",
+    "source": "Standard Survey Report_Volve F_F-11_159-F-11 B_159-F-11 B IOR DG3 rev0_PLAN.pdf",
+    "sha256": "cf528c0b9e34c5dcb442498b10cd5e9d8b036fcc15c12f4b4e41d58a144442f7",
+    "gaps": 8,
+    "gap_categories": {
+      "已解析但未匹配到专用字段": 1,
+      "已解析但正式靶区未承接全部字段": 1,
+      "已解析但专用表未直接展示": 6
+    },
+    "parse_seconds": 0.09056374999636319,
+    "counts": {
+      "targets": 7,
+      "design_nodes": 0,
+      "design_details": 23,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [
+      23
+    ],
+    "document_blocks": 16
+  },
+  {
+    "number": 12,
+    "report": "12_F-11B_标准测斜报告_ACTUAL.md",
+    "source": "Standard Survey Report_Volve F_F-11_159-F-11 B_159-F-11 B_ACTUAL.pdf",
+    "sha256": "c0f012c6293a2c26b85d6b353ad3b78cc2d4cfa0909d6e90b4196e7ded4e87d7",
+    "gaps": 6,
+    "gap_categories": {
+      "已解析但未匹配到专用字段": 1,
+      "已解析但专用表未直接展示": 5
+    },
+    "parse_seconds": 0.3724831669969717,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 299,
+      "target_points": 0
+    },
+    "trajectory_counts": [
+      299
+    ],
+    "document_blocks": 21
+  },
+  {
+    "number": 13,
+    "report": "13_F-11B_rev0方案_PLAN.md",
+    "source": "Volve F_F-11_159-F-11 B_159-F-11 B IOR DG3 rev0_PLAN",
+    "sha256": "6c7f7ff2686967807242797dc2934a0d030eeba7c8d04ed19075d7fa649253fa",
+    "gaps": 11,
+    "gap_categories": {
+      "原文有但未解析为业务字段": 4,
+      "已解析但语义/参考点不一致": 1,
+      "原文缺少明确层级标签": 1,
+      "已解析但匹配不完整": 1,
+      "已解析但解析内容查看未匹配同名列": 2,
+      "已解析但专用表未直接展示": 2
+    },
+    "parse_seconds": 0.027771041000960395,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 340,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [
+      340
+    ],
+    "document_blocks": 4
+  },
+  {
+    "number": 14,
+    "report": "14_F-11B_ACTUAL文本.md",
+    "source": "Volve F_F-11_159-F-11 B_159-F-11 B_ACTUAL",
+    "sha256": "8d225055a457659f74b2874aba43fc0f76eb9d4a3a9a8ec514ab3065af1c823f",
+    "gaps": 12,
+    "gap_categories": {
+      "原文有但未解析为业务字段": 4,
+      "已解析但语义/参考点不一致": 1,
+      "原文缺少明确层级标签": 1,
+      "已解析但匹配不完整": 1,
+      "已解析但字段值错误": 1,
+      "已解析但解析内容查看未匹配同名列": 2,
+      "已解析但专用表未直接展示": 2
+    },
+    "parse_seconds": 0.02532020899525378,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 299,
+      "target_points": 0
+    },
+    "trajectory_counts": [
+      299
+    ],
+    "document_blocks": 4
+  },
+  {
+    "number": 15,
+    "report": "15_F-1多井EOW报告.md",
+    "source": "MUD_LOG_REPORT_15-9-F-1_15-9-F-1 A_15-9-F-1 B.pdf",
+    "sha256": "3702ac9c4ae9cb50cb43abe83498b55c03288cc64b1bc6f6cc518c3648db0dd1",
+    "gaps": 3,
+    "gap_categories": {
+      "原文有但未解析为业务轨迹": 1,
+      "原文有但未解析为误差数据": 1,
+      "已解析但层级含混": 1
+    },
+    "parse_seconds": 11.004554790997645,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [],
+    "document_blocks": 174
+  },
+  {
+    "number": 16,
+    "report": "16_米41-37YH3_变更设计_PDF.md",
+    "source": "米41-37YH3井钻井工程变更设计.pdf",
+    "sha256": "ca4bd52490a960feceb3bf062bc00e7a9e1c58e70204b5fcd57c3ff02cf40227",
+    "gaps": 5,
+    "gap_categories": {
+      "原文有但未解析为基础字段": 1,
+      "原文有但业务字段覆盖不全": 1,
+      "已解析但专用表未直接展示": 3
+    },
+    "parse_seconds": 0.3150217920046998,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [],
+    "document_blocks": 19
+  },
+  {
+    "number": 17,
+    "report": "17_米41-37YH3_井斜数据_XLS.md",
+    "source": "米41-37YH3井斜数据表.xls",
+    "sha256": "e685211293cf2fbaa3fdeccab75d4b23fb6b5f1f976713ea0c6ff33b70d9d494",
+    "gaps": 5,
+    "gap_categories": {
+      "已抽取原单元格但未匹配用途": 1,
+      "已抽取但不足以形成轨迹": 1,
+      "原文没有明确的专用表": 1,
+      "已解析但用途/版本尚未分开": 1,
+      "已解析但专用表未直接展示": 1
+    },
+    "parse_seconds": 0.8032737909961725,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 249,
+      "target_points": 0
+    },
+    "trajectory_counts": [
+      249,
+      137
+    ],
+    "document_blocks": 11
+  },
+  {
+    "number": 18,
+    "report": "18_米41-37YH3_井史_DOC.md",
+    "source": "米41-37YH3井钻井井史.doc",
+    "sha256": "509313187e15032eaa6fac3baa463ee693080f0b540e2007b2ad697160a1ed08",
+    "gaps": 8,
+    "gap_categories": {
+      "原文有但未解析为设计靶区": 1,
+      "原文有但未解析为偏差字段": 1,
+      "已解析但语义错误": 1,
+      "已解析但方向语义丢失": 1,
+      "已解析但专用表未直接展示": 4
+    },
+    "parse_seconds": 2.5700092909974046,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 249,
+      "target_points": 4
+    },
+    "trajectory_counts": [
+      249
+    ],
+    "document_blocks": 239
+  },
+  {
+    "number": 19,
+    "report": "19_米41-37YH3_变更设计_DOCX.md",
+    "source": "米41-37YH3井钻井工程变更设计.docx",
+    "sha256": "403168aa63c9570fdae40b32d97b8eeb22a774c65b27695a8b054a6589cdbd36",
+    "gaps": 5,
+    "gap_categories": {
+      "原文有但未解析为基础字段": 1,
+      "原文有但业务字段覆盖不全": 1,
+      "已解析但专用表未直接展示": 3
+    },
+    "parse_seconds": 0.05587812500016298,
+    "counts": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [],
+    "document_blocks": 36
+  },
+  {
+    "number": 20,
+    "report": "20_米41-37YH3_工程设计_DOCX.md",
+    "source": "米41-37YH3井钻井工程设计.docx",
+    "sha256": "d0553ddeed3e5e8e2cae4e97857dc6029786dae6c3c0f487d3a0024de19d977e",
+    "gaps": 9,
+    "gap_categories": {
+      "已解析但业务字段名未对齐": 1,
+      "已解析但数值不完整": 1,
+      "已解析但设计/实钻语义错误": 1,
+      "已解析但层间清洗不一致": 1,
+      "原文有但未匹配到业务字段": 1,
+      "已解析但专用表未直接展示": 4
+    },
+    "parse_seconds": 1.0169192499888595,
+    "counts": {
+      "targets": 6,
+      "design_nodes": 11,
+      "design_details": 130,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [
+      11,
+      130
+    ],
+    "document_blocks": 312
+  },
+  {
+    "number": 21,
+    "report": "21_米41-37YH3_工程设计20_DOCX.md",
+    "source": "米41-37YH3井钻井工程设计20.docx",
+    "sha256": "d0553ddeed3e5e8e2cae4e97857dc6029786dae6c3c0f487d3a0024de19d977e",
+    "gaps": 9,
+    "gap_categories": {
+      "已解析但业务字段名未对齐": 1,
+      "已解析但数值不完整": 1,
+      "已解析但设计/实钻语义错误": 1,
+      "已解析但层间清洗不一致": 1,
+      "原文有但未匹配到业务字段": 1,
+      "已解析但专用表未直接展示": 4
+    },
+    "parse_seconds": 1.002479000002495,
+    "counts": {
+      "targets": 6,
+      "design_nodes": 11,
+      "design_details": 130,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_counts": [
+      11,
+      130
+    ],
+    "document_blocks": 312
+  }
+]

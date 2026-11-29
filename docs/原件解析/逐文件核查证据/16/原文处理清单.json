@@ -1,0 +1,154 @@
+[
+  {
+    "locator": "pdf:page:1:text",
+    "title": "第1页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:2:text",
+    "title": "第2页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:3:text",
+    "title": "第3页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:4:text",
+    "title": "第4页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:5:text",
+    "title": "第5页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:6:text",
+    "title": "第6页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:7:text",
+    "title": "第7页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:8:text",
+    "title": "第8页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "page:6:table:1",
+    "title": "表 3-1-1 井身结构设计数据表",
+    "type": "TABLE",
+    "semantic": "CASING",
+    "rows": 2,
+    "state": "业务范围明确排除：套管；不计为解析失败"
+  },
+  {
+    "locator": "page:6:table:2",
+    "title": "第6页 · 表2",
+    "type": "TABLE",
+    "semantic": "TABLE",
+    "rows": 3,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "page:6:table:3",
+    "title": "第6页 · 表3",
+    "type": "TABLE",
+    "semantic": "TABLE",
+    "rows": 2,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "page:7:table:1",
+    "title": "表 3-2-1 套管柱设计表",
+    "type": "TABLE",
+    "semantic": "CASING",
+    "rows": 7,
+    "state": "业务范围明确排除：套管；不计为解析失败"
+  },
+  {
+    "locator": "page:7:table:2",
+    "title": "表 3-2-1 套管柱设计表",
+    "type": "TABLE",
+    "semantic": "CASING",
+    "rows": 2,
+    "state": "业务范围明确排除：套管；不计为解析失败"
+  },
+  {
+    "locator": "page:7:table:3",
+    "title": "表 3-2-1 套管柱设计表",
+    "type": "TABLE",
+    "semantic": "CASING",
+    "rows": 2,
+    "state": "业务范围明确排除：套管；不计为解析失败"
+  },
+  {
+    "locator": "page:7:table:4",
+    "title": "表 3-2-1 套管柱设计表",
+    "type": "TABLE",
+    "semantic": "CASING",
+    "rows": 2,
+    "state": "业务范围明确排除：套管；不计为解析失败"
+  },
+  {
+    "locator": "page:7:table:5",
+    "title": "表 3-2-1 套管柱设计表",
+    "type": "TABLE",
+    "semantic": "CASING",
+    "rows": 2,
+    "state": "业务范围明确排除：套管；不计为解析失败"
+  },
+  {
+    "locator": "page:7:table:6",
+    "title": "表 3-2-1 套管柱设计表",
+    "type": "TABLE",
+    "semantic": "CASING",
+    "rows": 2,
+    "state": "业务范围明确排除：套管；不计为解析失败"
+  },
+  {
+    "locator": "page:7:table:7",
+    "title": "表 3-2-1 套管柱设计表",
+    "type": "TABLE",
+    "semantic": "CASING",
+    "rows": 1,
+    "state": "业务范围明确排除：套管；不计为解析失败"
+  },
+  {
+    "locator": "page:7:table:8",
+    "title": "表 3-2-2 各层次套管串结构设计表",
+    "type": "TABLE",
+    "semantic": "CASING",
+    "rows": 2,
+    "state": "业务范围明确排除：套管；不计为解析失败"
+  }
+]

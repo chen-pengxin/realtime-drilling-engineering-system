@@ -1,0 +1,7 @@
+{
+  "algorithm-server/app/adapters/source_documents.py": "7f9a3915e4d7d8e9572105aea2cb1227bf3afdf0fbd971b25350134b12f33f32",
+  "algorithm-server/app/adapters/document_structure.py": "4849277b955416d0e511645d3575b7ee131256dd0b9fd115829eb5a7966ee709",
+  "algorithm-server/app/adapters/engineering_tables.py": "8a5392706076fad725dbe12de611a06dca90442f86a79d3b0c48d4acf22a830b",
+  "ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/SourceParsedDataController.java": "2af6444ac7e32f01c5c26a08297b408d190e6fa3dc612d70ec86ae3598e82e3b",
+  "ruoyi-vue3/src/utils/appendixTables.js": "b2ae53964af21ddccd026dc3afcc64e80b1f0327bd52b6616898076e801586cd"
+}

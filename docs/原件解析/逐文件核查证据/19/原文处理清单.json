@@ -1,0 +1,290 @@
+[
+  {
+    "locator": "figure:word/media/image1.png",
+    "title": "正文 · 原图",
+    "type": "FIGURE",
+    "semantic": "FIGURE",
+    "rows": 0,
+    "state": "原图/原图表保留；未把像素反推为业务数值"
+  },
+  {
+    "locator": "figure:word/media/image2.png",
+    "title": "正文 · 原图",
+    "type": "FIGURE",
+    "semantic": "FIGURE",
+    "rows": 0,
+    "state": "原图/原图表保留；未把像素反推为业务数值"
+  },
+  {
+    "locator": "paragraphs:1",
+    "title": "正文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:2",
+    "title": "1.1 设计变更原因\t1",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:3",
+    "title": "1.2 设计变更依据\t1",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:4",
+    "title": "2.1 环境风险\t2",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:5",
+    "title": "2.2 井控风险\t2",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:6",
+    "title": "2.3 施工安全风险\t2",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:7",
+    "title": "2.4 其他安全风险\t2",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:8",
+    "title": "3.1 井身结构\t3",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:9",
+    "title": "3.2套管串设计\t4",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:10",
+    "title": "变更原因及依据",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:11",
+    "title": "设计变更原因",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:12",
+    "title": "设计变更依据",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:13",
+    "title": "变更依据",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:14",
+    "title": "设计依据",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:15",
+    "title": "设计变更风险评估",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:16",
+    "title": "环境风险",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:17",
+    "title": "井控风险",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:18",
+    "title": "施工安全风险",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:19",
+    "title": "其他安全风险",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:20",
+    "title": "变更内容",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:21",
+    "title": "井身结构",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:22",
+    "title": "3.1.1井身结构设计数据表",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "table:1",
+    "title": "表3-1-1  井身结构设计数据表",
+    "type": "TABLE",
+    "semantic": "CASING",
+    "rows": 2,
+    "state": "业务范围明确排除：套管；不计为解析失败"
+  },
+  {
+    "locator": "paragraphs:23",
+    "title": "3.1.2井身结构图",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "figure:word/media/image3.png",
+    "title": "3.1.2井身结构图 · 原图",
+    "type": "FIGURE",
+    "semantic": "FIGURE",
+    "rows": 0,
+    "state": "原图/原图表保留；未把像素反推为业务数值"
+  },
+  {
+    "locator": "paragraphs:24",
+    "title": "3.1.2井身结构图",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:25",
+    "title": "3.2套管串设计",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:26",
+    "title": "3.2.1套管柱设计",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "table:2",
+    "title": "表3-2-1 套管柱设计表",
+    "type": "TABLE",
+    "semantic": "CASING",
+    "rows": 5,
+    "state": "业务范围明确排除：套管；不计为解析失败"
+  },
+  {
+    "locator": "paragraphs:27",
+    "title": "3.3.2各层次套管串结构设计",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "table:3",
+    "title": "表3-2-2  各层次套管串结构设计表",
+    "type": "TABLE",
+    "semantic": "CASING",
+    "rows": 2,
+    "state": "业务范围明确排除：套管；不计为解析失败"
+  },
+  {
+    "locator": "paragraphs:28",
+    "title": "未尽事宜",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "paragraphs:29",
+    "title": "附件",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "figure:word/media/image4.png",
+    "title": "附件 · 原图",
+    "type": "FIGURE",
+    "semantic": "FIGURE",
+    "rows": 0,
+    "state": "原图/原图表保留；未把像素反推为业务数值"
+  }
+]

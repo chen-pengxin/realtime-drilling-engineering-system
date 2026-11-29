@@ -1,0 +1,15 @@
+{
+  "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/采气二厂煤岩气完井资料+设计（11口）/米41-37YH3井完井资料/米41-37YH3井钻井工程变更设计.pdf",
+  "sha256": "ca4bd52490a960feceb3bf062bc00e7a9e1c58e70204b5fcd57c3ff02cf40227",
+  "source_bytes": 285788,
+  "report": "16_米41-37YH3_变更设计_PDF.md",
+  "number": 16,
+  "executed_at": "2026-11-29T13:55:08.431348+08:00",
+  "parse_seconds": 0.3150217920046998,
+  "independent_structure_seconds": 0.29900495799665805,
+  "source_sha256_after": "ca4bd52490a960feceb3bf062bc00e7a9e1c58e70204b5fcd57c3ff02cf40227",
+  "parser_version": "source-content-2026.11.17.1",
+  "format": "pdf",
+  "status": "PARSED",
+  "python": "3.15.0"
+}
