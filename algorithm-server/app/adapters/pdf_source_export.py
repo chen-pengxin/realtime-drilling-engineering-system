@@ -10,8 +10,10 @@ import math
 import re
 
 
-def _number(text):
-    try:return float(str(text).replace(',','').replace('−','-'))
+def _number(text,decimal_comma=False):
+    value=str(text).replace(' ','').replace('−','-')
+    value=value.replace(',','.') if decimal_comma and '.' not in value else value.replace(',','')
+    try:return float(value)
     except (ValueError,TypeError):return None
 
 
@@ -30,11 +32,18 @@ def _compass_slots(pdf,extraction):
         lines=page_lines.setdefault(page_id,_lines(pdf.pages[page_id]))
         matches=[]
         for line in lines:
-            numbers=[w for w in line if _number(w['text']) is not None]
+            comma=bool(re.match(r'\s*[+−-]?\d+(?: \d{3})*,\d+',source.get('raw_text','')))
+            numbers=[];pending=[]
+            for word in line:
+                if re.fullmatch(r'[+−-]?\d+',word['text']):pending.append(word);continue
+                if _number(word['text'],comma) is not None:
+                    group=pending+[word];text=' '.join(w['text'] for w in group)
+                    numbers.append(dict(text=text,x0=group[0]['x0'],x1=group[-1]['x1'],top=min(w['top'] for w in group),bottom=max(w['bottom'] for w in group)))
+                pending=[]
             if len(numbers)<4:continue
-            if all(abs(_number(w['text'])-float(source[key]))<.011 for w,key in zip(numbers,('md','inclination','azimuth','tvd'))):matches.append(numbers)
+            if all(abs(_number(w['text'],comma)-float(source[key]))<.011 for w,key in zip(numbers,('md','inclination','azimuth','tvd'))):matches.append((numbers,line))
         if len(matches)!=1:raise ValueError('PDF来源行无法唯一定位，请重新解析原件后导出')
-        words=matches[0]
+        words,line=matches[0]
         geographic='latitude' in source and 'longitude' in source
         fields=(['md','inclination','azimuth','tvd','offset_north','offset_east','northing','easting'] if geographic else ['md','inclination','azimuth','tvd','offset_north','offset_east','apparent_horizontal_length','dogleg','build_rate','turn_rate'])
         if len(words)<len(fields):raise ValueError('PDF测斜表列数与来源不一致，已停止导出')
@@ -42,7 +51,6 @@ def _compass_slots(pdf,extraction):
         if geographic:
             # DMS seconds are numeric words too. They are NOT build/turn rates;
             # retain each entire geographic cell as one independently mapped slot.
-            line=next(line for line in lines if words[0] in line)
             remaining=[w for w in line if w['x0']>words[7]['x1']]
             for key,hemispheres in (('latitude',('N','S')),('longitude',('E','W'))):
                 end=next((i for i,w in enumerate(remaining) if w['text'] in hemispheres),None)
@@ -160,7 +168,11 @@ def patch_pdf(data,stations,extraction,reference):
         for key,box,original in entries:
             value=record.get(key)
             if value is None:continue
-            text=str(value) if key in ('remark','latitude','longitude') else (f'{float(value):,.{len(original.rsplit(".",1)[1]) if "." in original else 2}f}' if ',' in original else f'{float(value):.{len(original.rsplit(".",1)[1]) if "." in original else 2}f}')
+            if key in ('remark','latitude','longitude'):text=str(value)
+            elif ',' in original and '.' not in original and re.search(r',\d+$',original):
+                decimals=len(original.rsplit(',',1)[1]);text=f'{float(value):,.{decimals}f}' if ' ' in original else f'{float(value):.{decimals}f}'
+                text=text.replace(',',' ').replace('.',',')
+            else:text=f'{float(value):,.{len(original.rsplit(".",1)[1]) if "." in original else 2}f}' if ',' in original else f'{float(value):.{len(original.rsplit(".",1)[1]) if "." in original else 2}f}'
             rect=pymupdf.Rect(box);font_size=min(12,max(5,rect.height-2 if compass else (rect.height-3)*.85))
             while font_size>4 and pymupdf.get_text_length(text,fontsize=font_size)>rect.width-1:font_size-=.25
             if key=='remark' and any(ord(c)>127 for c in text):font='china-s'

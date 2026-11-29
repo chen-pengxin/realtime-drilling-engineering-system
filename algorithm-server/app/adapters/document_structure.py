@@ -18,7 +18,7 @@ import zipfile
 
 from .office_conversion import convert_office
 
-PARSER_VERSION = 'source-content-2026.11.17.1'
+PARSER_VERSION = 'source-content-2026.11.29.1'
 TEXT_SUFFIXES = ('', '.txt', '.csv', '.tsv', '.asc', '.dat', '.mwd', '.survey', '.md')
 
 
@@ -281,7 +281,10 @@ def _text(data, name, kind):
             for i, line in enumerate(lines, 1):
                 match = re.match(r'\s*([A-Z])\s+(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s+(.*)', line)
                 if match and line in program[1]:
-                    records.append(dict(source_row=i, type=match[1], from_md=float(match[2]), to_md=float(match[3]), description=match[4]))
+                    survey,separator,description=match[4].partition(':')
+                    records.append(dict(source_row=i,type=match[1],from_md=float(match[2]),to_md=float(match[3]),
+                                        survey=survey.strip() if separator else '',tool_name=description.strip() if separator else '',
+                                        description=description.strip() if separator else match[4],raw_text=line))
             blocks.append(table_block('text:tools', '测斜工具分段 / Survey Program',
                                       [['类型', '起始井深（m）', '终止井深（m）', '测斜工具与说明']] + [[r['type'], r['from_md'], r['to_md'], r['description']] for r in records],
                                       records=records, kind=kind, semantic_source='Survey Program'))

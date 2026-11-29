@@ -34,7 +34,7 @@ FIELDS={
 MWD=set(FIELDS)-{'md','timestamp','inclination','azimuth'}
 
 ENTITY_FIELDS={
- 'operator_name':('施工单位','作业单位','drillingcontractor','operator'),
+ 'operator_name':('施工单位','作业单位','钻井作业单位','钻井单位','承钻单位','drillingcontractor','operator'),
  'structural_position':('所属构造','构造位置','structuralposition'),
  'location':('区块位置','井场位置','地理位置','location'),
  'description':('说明','description'), 'province':('省份','省区','province'),
@@ -44,13 +44,15 @@ ENTITY_FIELDS={
  'change_reason':('设计变更原因','变更原因','changereason'),
  'design_basis':('设计依据','变更依据','designbasis'),
  'completion_status':('完井状态','完钻状态','completionstatus'),
- 'drilling_purpose':('钻探目的','作业目的','drillingpurpose'),
+ 'drilling_purpose':('钻探目的','钻井目的','作业目的','drillingpurpose'),
  'design_depth_m':('设计井深','设计完钻井深'),'actual_depth_m':('完钻井深','实际井深'),
- 'formation':('目的层','目标层位','formation'),
+ 'formation':('目的层','目的层位','目标层位','formation'),
+ 'well_category':('井别','wellcategory'),
 }
 
 
-def entity_basic(document):
+def entity_basic(document,engineering=None,basic=None):
+    engineering=engineering or {};basic=basic or {}
     result={};evidence=[]
     for block in document.get('blocks',[]):
         if block.get('semantic_type')=='CASING':continue
@@ -66,12 +68,26 @@ def entity_basic(document):
                 if not value or len(value)>500 or value in ('—','-','未填写'):continue
                 scope='BLOCK' if '区块' in normalized else 'FIELD' if '井场' in normalized else context
                 if key in ('engineer','well_type','design_depth_m','actual_depth_m','formation'):scope='WELL'
+                if key=='actual_depth_m' and normalized=='完钻井深' and engineering.get('trajectory_kind')=='DESIGN':key='design_depth_m'
                 if key in ('design_depth_m','actual_depth_m'):
                     try:value=float(re.sub(r'\s*(?:m|米)$','',value))
                     except ValueError:continue
                     if not math.isfinite(value) or value<0:continue
                 result.setdefault(scope,{})[key]=value
                 evidence.append({'scope':scope,'field':key,'locator':block.get('locator'),'source_row':index})
+    # Subject business values already carry role-aware cleaning. Use the same
+    # values for the well entity; never propagate single-well data to parents.
+    well_keys=set(ENTITY_FIELDS)|{'coordinate_system','north_reference','depth_datum','elevation',
+        'kelly_bushing_elevation_m','kelly_height','magnetic_declination','meridian_convergence',
+        'north','east','design_tvd_m','actual_tvd_m','well_bottom_north','well_bottom_east'}
+    for key in sorted(well_keys):
+        if basic.get(key) not in (None,''):
+            value=basic[key]
+            if key=='structural_position':value=re.sub(r'(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])','',str(value))
+            result.setdefault('WELL',{})[key]=value
+            evidence.append({'scope':'WELL','field':key,'source_path':'engineering_tables.basic.'+key})
+    if engineering.get('well_type'):
+        result.setdefault('WELL',{})['well_type']={'水平井':'定向井','垂直井':'直井'}.get(engineering['well_type'],engineering['well_type'])
     return {'values':result,'evidence':evidence}
 
 
@@ -84,11 +100,14 @@ def _field(label):
 def measurements(document,raw=b'',name=''):
     tables=[]
     for block in document.get('blocks',[]):
-        if block.get('semantic_type')=='CASING':continue
+        if block.get('semantic_type') in ('CASING','DESIGN_NODES','DESIGN_STATIONS','TARGETS','TARGET_POINTS') or block.get('trajectory_kind')=='DESIGN':continue
         rows=block.get('rows') or []
         for i,row in enumerate(rows[:15]):
             mapping={j:_field(value) for j,value in enumerate(row) if _field(value)}
-            if set(mapping.values())&MWD and set(mapping.values())&{'md','timestamp'}:
+            # MD/TVD-only curves lack instrument/directional channels and may
+            # be design helper data in an actual survey workbook.
+            measured=set(mapping.values())&({'inclination','azimuth'} | (MWD-{'tvd','horizontal_length','total_displacement','offset_north','offset_east','closure_distance','closure_azimuth','northing','easting'}))
+            if measured and set(mapping.values())&{'md','timestamp'}:
                 tables.append((block.get('locator'),row,mapping,rows[i+1:],i+2,block.get('columns',[])));break
     if name.lower().endswith(('.witsml','.xml')) and document.get('format') not in ('edm','witsml-log'):
         if re.search(br'<!\s*(?:DOCTYPE|ENTITY)\b',raw,re.I):raise ValueError('XML禁止包含DOCTYPE或ENTITY')

@@ -121,7 +121,8 @@ def test_completion_card_never_substitutes_a_design_depth_for_missing_actual():
     from app.adapters.engineering_tables import engineering_tables
     d={'blocks':[{'type':'TABLE','semantic_type':'SURVEY_STATIONS','locator':'card','rows':[['靶点A','井深','2000',''],['','坐标','E:1 N:2',''],['靶点B','井深','2100','2110'],['','坐标','E:3 N:4','E:5 N:6']]}]}
     points=engineering_tables(d,'',{})['target_points']
-    assert len(points)==1 and points[0]=={'target_no':'靶点B','md':2110.,'east':5.,'north':6.}
+    assert len(points)==1 and {key:points[0][key] for key in ('target_no','md','east','north')}=={'target_no':'靶点B','md':2110.,'east':5.,'north':6.}
+    assert points[0]['source_locator']=='card' and points[0]['source_row']==3
     d['blocks'][0]['rows'][-1][-1]='E：5\t6'
     assert engineering_tables(d,'',{})['target_points'][0]['north']==6
 

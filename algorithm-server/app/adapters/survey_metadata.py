@@ -36,7 +36,9 @@ def survey_metadata(text):
         result['crs']=code
         evidence.append({'field':'crs','text':epsg.group(0),'line':text.count('\n',0,epsg.start())+1})
     datum=re.search(r'(?:Geo\s+Datum|Geodetic\s+Datum|大地基准|坐标基准)\s*[:：|]\s*([^\n|]{1,120})',text,re.I)
-    zone=re.search(r'(?:Map[- ]Zone|Projection|投影分带)\s*[:：|]\s*([^\n|]{1,120})',text,re.I)
+    zone=re.search(r'(?:Map[- ]Zone|投影分带)[ \t]*[:：|][ \t]*([^\n|]{1,120})',text,re.I)
+    if not zone:
+        zone=re.search(r'(?im)^[ \t]*Projection[ \t]*[:：|][ \t]*((?:UTM|Zone|Gauss)[^\n|]{1,120})',text)
     if datum:result['coordinate_datum_name']=datum.group(1).strip()
     if zone:result['projection_zone']=zone.group(1).strip()
     if datum and zone and not epsg_codes:
@@ -68,6 +70,12 @@ def survey_metadata(text):
             value=float(found.group(1))
             if key in ('depth_datum_elevation_m','wellhead_north','wellhead_east') and (found.group(2) or '').lower()=='ft':value*=.3048
             result[key]=value;evidence.append({'field':key,'text':found.group(0),'line':text.count('\n',0,found.start())+1})
+    for label,key in (('Bottom Hole MD','actual_depth_m'),('Bottom Hole TVD','actual_tvd_m'),
+                      ('Bottom Hole NS','well_bottom_north'),('Bottom Hole EW','well_bottom_east')):
+        found=re.search(r'(?im)^'+label+r'[ \t]*[:|][ \t]*([+-]?\d+(?:\.\d+)?)[ \t]*(m|ft)?',text)
+        if found:
+            result[key]=float(found[1])*(.3048 if (found[2] or '').lower()=='ft' else 1)
+            evidence.append({'field':key,'text':found[0],'line':text.count('\n',0,found.start())+1})
     labels = {
         'name': r'Survey\s+Tool(?:\s+Name)?|Survey\s+Instrument|测斜(?:仪器|工具)(?:名称|型号)?|测量仪器',
         'code': r'Tool\s+(?:Code|Model)|Instrument\s+Model|仪器型号|工具代码',

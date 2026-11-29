@@ -51,8 +51,9 @@ def columns(row):
 def number(x):
  if isinstance(x,(float,int)):return float(x)
  s=str(x).strip().replace(',','').replace('−','-').replace('–','-')
- if re.fullmatch(r'[+-]?\d+(?:\.\d+)?\s*[°º]\s*\d+(?:\.\d+)?[′\']?(?:\s*\d+(?:\.\d+)?[″"]?)?',s):
-  nums=list(map(float,re.findall(r'[+-]?\d+(?:\.\d+)?',s)));return nums[0]+(1 if nums[0]>=0 else -1)*(nums[1]/60+(nums[2]/3600 if len(nums)>2 else 0))
+ if any(mark in s for mark in ('°','º','＇','西偏','东偏')):
+  from app.shared.source_values import angle_degrees
+  return angle_degrees(s)
  return float(re.sub(r'[°º]$','',s))
 
 def decode(data):
@@ -118,7 +119,12 @@ def parse_statoil(text):
  except ValueError:pass
  if rows:
   ref['origin_north']=rows[0].get('north',0.);ref['origin_east']=rows[0].get('east',0.);ref['origin_tvd']=rows[0].get('tvd',0.);ref['origin_md']=rows[0]['md'];ref['reference_status']='READY' if rows[0]['md']==0 else 'NEEDS_MD0_HISTORY'
-  ref['wellhead_north']=rows[0].get('north',0.)-rows[0].get('offset_n',0.);ref['wellhead_east']=rows[0].get('east',0.)-rows[0].get('offset_e',0.)
+  for axis,source,offset in (('north','Surface NS','offset_n'),('east','Surface EW','offset_e')):
+   if meta.get(source):ref['wellhead_'+axis]=number(re.sub(r'\s*m$','',meta[source],flags=re.I))
+   if axis in rows[0] and offset in rows[0]:ref['source_offset_origin_'+axis]=rows[0][axis]-rows[0][offset]
+  for row in rows:
+   for old,new in (('offset_n','offset_north'),('offset_e','offset_east')):
+    if old in row:row[new]=row[old]
  fields=('md','inclination','azimuth','tvd','offset_e','offset_n','east','north','dogleg')
  return [ExtractedTrajectory('SURVEY LIST',list(fields),rows,dict(zip(fields,range(len(fields)))),ref,'ACTUAL',meta.get('Survey Name',''))] if rows else []
 
@@ -141,6 +147,7 @@ def inspect_document(path,*,original_name=None,default_kind=None,selection=None)
  result=_inspect_document(path,original_name=original_name,default_kind=default_kind,selection=selection)
  result.setdefault('timings',{})['parse_total_ms']=(time.perf_counter()-started)*1000
  result['metadata']['parse_timings']=result['timings']
+ result['metadata']['business_parser_version']='source-business-2026.11.29.1'
  return result
 
 def _inspect_document(path,*,original_name=None,default_kind=None,selection=None):
@@ -227,6 +234,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  from .engineering_forms import subject_basic_form
  source_form=subject_basic_form(result.get('document',{}),result['engineering'].get('well',''))
  result['engineering'].update(source_form['engineering'])
+ if result['engineering'].get('well_type')=='水平井':result['engineering']['well_type']='定向井'
  if source_form['evidence']:result['metadata']['subject_basic_form']=source_form
  if result['format']=='las':
   headers={str(v.get('mnemonic','')).upper():v.get('value') for v in result['metadata'].get('las',{}).get('well',[])}
@@ -239,11 +247,22 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
    values={r.get(key) for r in relations if r.get(key)}
    if len(values)==1:result['engineering'][key]=next(iter(values))
   result['engineering']['document_role']='TRAJECTORY_DATA'
+  result['engineering']['covered_wellbores']=list(dict.fromkeys(r['wellbore'] for r in relations if r.get('wellbore')))
+  sites={r.get('site') for r in relations if r.get('site')}
+  if len(sites)==1:result['engineering']['site']=next(iter(sites));result['engineering']['field']=next(iter(sites))
+  if result['metadata'].get('project'):result['engineering']['source_project']=result['metadata']['project']
+ if not result['engineering'].get('block_code') and result['metadata'].get('block_code'):result['engineering']['block_code']=result['metadata']['block_code']
  # Engineering documents carry the coordinate/elevation evidence alongside
  # trajectory rows.  Preserve it as source metadata; a missing CRS or vertical
  # datum is intentionally left unresolved rather than guessed from coordinate
  # magnitudes.
  engineering=result['engineering']
+ result['metadata']['document_role']=engineering.get('document_role')
+ result['metadata']['trajectory_kind']=engineering.get('trajectory_kind') or kind
+ result['metadata']['source_phase']=engineering.get('phase')
+ if engineering.get('trajectory_kind')=='DESIGN' and result['format']=='text':
+  for old,new in (('actual_depth_m','design_depth_m'),('actual_tvd_m','design_tvd_m')):
+   if old in result['metadata']:result['metadata'][new]=result['metadata'].pop(old)
  for key in ('block','field','well','wellbore','site','site_kind','well_group','project_name','project_group','operator_name','engineer',
              'well_type','well_category','risk_level','change_reason','design_basis','completion_status','drilling_purpose',
              'basin','structural_position','geological_structure','oilfield',
@@ -256,9 +275,12 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
   if value not in (None,''):
    result['metadata'][key]=value
  result['metadata']['engineering_tables']=engineering_tables(result.get('document',{}),alltext,result['metadata'])
+ business_basic=result['metadata']['engineering_tables']['basic']
+ for key in ('magnetic_declination','formation','drilling_purpose','design_depth_m','design_tvd_m','actual_depth_m','actual_tvd_m','kelly_bushing_elevation_m'):
+  if business_basic.get(key) not in (None,''):result['metadata'][key]=business_basic[key];engineering[key]=business_basic[key]
  from .business_fields import measurements,entity_basic
  result['metadata']['business_measurements']=measurements(result.get('document',{}),data,name) if result.get('document',{}).get('status')!='FAILED' else {'records':[],'issues':[]}
- result['metadata']['entity_basic']=entity_basic(result.get('document',{}))
+ result['metadata']['entity_basic']=entity_basic(result.get('document',{}),engineering,result['metadata']['engineering_tables']['basic'])
  # Exclude non-business sections from structured storage. Archived bytes are
  # immutable and still provide the original preview and original download.
  blocks=result.get('document',{}).get('blocks',[])
@@ -274,6 +296,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  timings['business_clean_and_identity_ms']=(time.perf_counter()-stage)*1000
  for table in tables:
   table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations')},**table.reference}
+  table.reference['business_parser_version']='source-business-2026.11.29.1'
   if engineering.get('coordinate_system_text'):
    table.reference.setdefault('coordinate_system_text',engineering['coordinate_system_text'])
   if engineering.get('coordinate_datum_name'):
@@ -469,6 +492,7 @@ def _source_units(stations, reference, source_rows=None):
     # that translation from paired source columns, never from an MD=0 guess.
     n0=float(reference.get('wellhead_north',reference.get('site_north',float(first.get('north',0))-float(first.get('offset_n',first.get('offset_north',0))))))
     e0=float(reference.get('wellhead_east',reference.get('site_east',float(first.get('east',0))-float(first.get('offset_e',first.get('offset_east',0))))))
+    n0=float(reference.get('source_offset_origin_north',n0));e0=float(reference.get('source_offset_origin_east',e0))
     for row in stations:
         item = dict(row)
         for key in ('md', 'north', 'east', 'tvd', 'closure_distance', 'horizontal_length', 'apparent_horizontal_length'):

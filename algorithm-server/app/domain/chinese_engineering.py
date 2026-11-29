@@ -240,12 +240,35 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     if re.fullmatch(r"\d+(?:\.\d+)*\.?", design_basis or ""):
         design_basis = ""
     design_basis = design_basis or _section_value(text, '设计依据|变更依据')
-    drilling_purpose = _label_value(text, r"钻探目的|作业目的")
+    # Read both numbered basis subsections, instead of returning only the
+    # first application paragraph from a change-design document.
+    basis_parts=[];lines=text.splitlines()
+    for index,line in enumerate(lines):
+        heading=re.sub(r'\s+','',line)
+        if not re.fullmatch(r'(?:\d+(?:\.\d+)*\.?)?(?:设计依据|变更依据)',heading):continue
+        part=[]
+        for following in lines[index+1:index+12]:
+            compact=re.sub(r'\s+','',following)
+            if not compact:continue
+            if re.fullmatch(r'\d+(?:\.\d+)*\.?',compact):continue
+            if re.match(r'^\d+\.\d+\s*[^\d]',compact) or re.fullmatch(r'(?:设计依据|变更依据)',compact):break
+            part.append(following.strip())
+            if following.rstrip().endswith(('。','；',';')):break
+        if part:
+            value=' '.join(part).strip(' ，,。；;\t')
+            if value not in basis_parts:basis_parts.append(value)
+    if basis_parts:design_basis='；'.join(basis_parts)
+    drilling_purpose = _label_value(text, r"钻探目的|钻井目的|作业目的")
     if re.fullmatch(r"\d+(?:\.\d+)*\.?", drilling_purpose or ""):
         drilling_purpose = _section_value(text, '钻探目的|作业目的')
     completion_status = _label_value(text, r"完井状态|完钻状态")
     project_name = _label_value(text, r"项目名称|工程名称")
     magnetic_declination = _first_label_number(text, r"磁偏角")
+    from app.shared.source_values import angle_degrees
+    angle=_label_value(text,r"磁偏角")
+    if angle:
+        try:magnetic_declination=angle_degrees(angle)
+        except ValueError:pass
     well_bottom_section = re.search(r"井底坐标[：:]?(.{0,160})", text, re.S)
     well_bottom_text = well_bottom_section.group(1) if well_bottom_section else ""
     bottom_north = scalar((r"纵\s*(?:坐标)?\s*[（(]\s*[Xx]\s*[)）]\s*([+-]?\d+(?:\.\d+)?)",), well_bottom_text) if well_bottom_text else None
@@ -259,7 +282,12 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     target_text = target_match.group(0).strip() if target_match else ""
     neighbours = []
     for match in re.finditer(r"(?:邻井|井场中有|同井组其它井口)[^\n。；;]{0,180}", text):
-        neighbours.extend(well_names(match.group(0)))
+        clause=re.sub(r'^(?:邻井|井场中有|同井组其它井口)','',match.group(0))
+        clause=re.sub(r'\d+\s*口(?:完钻)?井','',clause)
+        for fragment in re.split(r'[、，,]|(?:和|及)(?=[\u4e00-\u9fffA-Za-z]*\d)',clause):
+            fragment=re.sub(r'^[：:\s的]*(?:完钻井)?','',fragment)
+            for candidate in _near_well_names(fragment):
+                if not re.search('综合|预测|根据|参见|设计|附近|附图',candidate):neighbours.append(candidate)
     neighbours = [x for x in dict.fromkeys(neighbours) if x not in targets]
     role = "REFERENCE"
     purpose = "参考资料"

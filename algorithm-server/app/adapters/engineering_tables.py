@@ -19,7 +19,7 @@ def engineering_tables(document, text, metadata):
         'drilling_purpose': ('drilling_purpose',),
         'location': ('location', 'administrative_location'),
         'structural_position': ('structural_position', 'geological_structure'),
-        'design_depth_m': ('design_depth_m',), 'design_tvd_m': ('design_tvd_m',), 'actual_depth_m': ('actual_depth_m',),
+        'design_depth_m': ('design_depth_m',), 'design_tvd_m': ('design_tvd_m',), 'actual_depth_m': ('actual_depth_m',), 'actual_tvd_m': ('actual_tvd_m',),
         'well_bottom_north': ('well_bottom_north',), 'well_bottom_east': ('well_bottom_east',),
         'coordinate_system': ('crs', 'coordinate_system', 'coordinate_system_text'),
         'north_reference': ('north_reference',), 'depth_datum': ('depth_datum',),
@@ -40,9 +40,25 @@ def engineering_tables(document, text, metadata):
         found = re.search(pattern, text)
         if found:
             basic[key] = float(found.group(1))
+    magnetic_records=[record for block in document.get('blocks',[]) if block.get('semantic_type')=='MAGNETICS' for record in block.get('records',[])]
+    if len({r.get('declination') for r in magnetic_records})==1 and magnetic_records:
+        basic['magnetic_declination']=magnetic_records[0]['declination']
     # Merged office cells may leave several empty cells between a label and
     # its value. Read those original cells rather than dropping the value.
+    explicit_fields=set()
     for block in document.get('blocks',[]):
+        if metadata.get('trajectory_kind')=='DESIGN' and '提前完钻' in str(metadata.get('change_reason','')) and '井身结构设计' in block.get('title',''):
+            source_rows=block.get('rows',[])
+            header=source_rows[0] if source_rows else []
+            depth_col=next((i for i,v in enumerate(header) if re.sub(r'\s+','',str(v))=='井段m'),None)
+            if depth_col is not None:
+                depths=[]
+                for index,row in enumerate(source_rows[1:],2):
+                    if depth_col<len(row) and re.fullmatch(r'\d+(?:\.\d+)?',str(row[depth_col])):
+                        depths.append(float(row[depth_col]))
+                if depths:
+                    basic.setdefault('design_depth_m',max(depths))
+                    result.setdefault('basic_evidence',[]).append({'field':'design_depth_m','locator':block['locator'],'label':header[depth_col],'value':max(depths),'role':'提前完钻变更设计井段'})
         for row in block.get('rows',[]):
             for i,cell in enumerate(row):
                 label=re.sub(r'\s+','',str(cell))
@@ -53,8 +69,20 @@ def engineering_tables(document, text, metadata):
                     if match:basic[key]=float(match.group(1))
                 if label=='磁偏角':
                     value=next((str(v).strip() for v in row[i+1:] if str(v).strip()),'')
-                    angle=re.fullmatch(r'([（(]?[东西][偏]?[）)]?)?\s*([+-]?\d+(?:\.\d+)?)°(?:\s*(\d+(?:\.\d+)?)?[′\']?)?',value)
-                    if angle:basic['magnetic_declination']=(-1 if '西' in (angle.group(1) or '') else 1)*(float(angle.group(2))+float(angle.group(3) or 0)/60)
+                    from app.shared.source_values import angle_degrees
+                    try:basic['magnetic_declination']=angle_degrees(value)
+                    except ValueError:pass
+                field={'设计井深':'design_depth_m','设计完钻井深':'design_depth_m','实际井深':'actual_depth_m',
+                       '完井井深':'actual_depth_m','完钻井深':'design_depth_m' if metadata.get('trajectory_kind')=='DESIGN' else 'actual_depth_m',
+                       '钻井目的':'drilling_purpose','钻探目的':'drilling_purpose','目的层位':'formation','目的层':'formation'}.get(label)
+                if field and field not in explicit_fields:
+                    value=next((str(v).strip() for v in row[i+1:] if str(v).strip()),'')
+                    if field.endswith('_m'):
+                        try:
+                            parsed=float(re.sub(r'\s*(?:m|米)$','',value))
+                            if math.isfinite(parsed) and parsed>=0:basic[field]=parsed;explicit_fields.add(field)
+                        except ValueError:pass
+                    elif value and value not in ('—','/','-'):basic[field]=value;explicit_fields.add(field)
 
     def _first_number(value):
         """Return the first numeric value in a cell, preserving unknown text."""
@@ -84,29 +112,44 @@ def engineering_tables(document, text, metadata):
         return (_first_number(east.group(1)) if east else None,
                 _first_number(north.group(1)) if north else None)
 
-    def _completion_card_targets(rows):
+    def _completion_card_targets(rows,locator):
         """Parse the merged A.6-style completion-card table.
 
         The card uses one target block per group (靶点 A～F), with the third
         and fourth columns holding design and actual values.  It has no normal
-        header row, so the generic table extractor cannot recover A.6.  Only
-        the actual column is materialized here; the design values remain in
-        the source table and are never mistaken for measured hit data.
+        header row. Keep the design and actual columns in separate groups;
+        early completion is a well-bottom observation, never a target hit.
         """
         if not rows or not any(re.search(r'靶点\s*[A-Za-z0-9一二三四五六七八九十]+', str(r[0] if r else ''), re.I) for r in rows):
-            return []
-        result_rows = []
-        current = None
-        for row in rows:
+            return [],[]
+        result_rows,design_rows=[],[]
+        current=design=None
+        for source_row,row in enumerate(rows,1):
             cells = list(row) + [''] * max(0, 4 - len(row))
             marker = re.search(r'靶点\s*([A-Za-z0-9一二三四五六七八九十]+)', str(cells[0]), re.I)
             if marker:
-                current = {'target_no': f'靶点{marker.group(1)}'}
+                current = {'target_no': f'靶点{marker.group(1)}','source_locator':locator,'source_row':source_row}
+                design={'name':current['target_no'],'source_locator':locator,'source_row':source_row,'coordinate_type':'ABSOLUTE'}
                 result_rows.append(current)
+                design_rows.append(design)
             if current is None:
                 continue
             label = re.sub(r'\s+', '', str(cells[1] or '')).replace('（', '(').replace('）', ')')
             actual = cells[3] if len(cells) > 3 else ''
+            design_value=cells[2]
+            if re.search('提前完钻|未中靶|未到达|未钻达',str(actual)):
+                current['_not_hit']=True
+                basic.setdefault('completion_status',str(actual))
+            if design is not None:
+                design_key=next((key for pattern,key in ((r'井深|测深','md'),(r'垂深','tvd'),(r'闭合方位','closure_azimuth'),(r'靶方位','target_azimuth'),(r'水平位移','closure_distance')) if re.search(pattern,label)),None)
+                if design_key:
+                    parsed=_first_number(design_value)
+                    if parsed is not None:design[design_key]=parsed
+                elif '坐标' in label:
+                    east,north=_actual_coordinates(design_value)
+                    if east is not None:design['east']=east
+                    if north is not None:design['north']=north
+            if current.get('_not_hit'):continue
             # An empty actual cell is unknown. Never backfill it from the
             # design column and thereby manufacture a measured hit.
             if '井深' in label or '测深' in label:
@@ -119,15 +162,15 @@ def engineering_tables(document, text, metadata):
                 east, north = _actual_coordinates(actual)
                 if east is not None: current['east'] = east
                 if north is not None: current['north'] = north
-            elif '左右偏差' in label or '横偏' in label:
+            elif '左右偏差' in label or '横向偏差' in label or '横偏' in label:
                 value = _first_number(actual)
-                if value is not None: current['lateral_offset'] = value
-            elif '前后偏差' in label or '纵偏' in label:
+                if value is not None: current['lateral_offset'] = value;current['lateral_direction']=str(actual);current.setdefault('remark','');current['remark']+='横向偏差：'+str(actual)+'；'
+            elif '前后偏差' in label or '纵向偏差' in label or '纵偏' in label:
                 value = _first_number(actual)
-                if value is not None: current['longitudinal_offset'] = value
+                if value is not None: current['longitudinal_offset'] = value;current['longitudinal_direction']=str(actual);current.setdefault('remark','');current['remark']+='纵向偏差：'+str(actual)+'；'
             elif '上下偏差' in label:
                 value = _first_number(actual)
-                if value is not None: current['vertical_offset'] = value
+                if value is not None: current['vertical_offset'] = value;current['vertical_direction']=str(actual);current.setdefault('remark','');current['remark']+='上下偏差：'+str(actual)+'；'
             elif '闭合方位' in label:
                 value = _first_number(actual)
                 if value is not None: current['closure_azimuth'] = value
@@ -139,7 +182,7 @@ def engineering_tables(document, text, metadata):
                 if value is not None: current['closure_distance'] = value
         # A target is an A.6 record only when an actual MD is present.  This
         # avoids converting design-only target lists into measured hit data.
-        return [r for r in result_rows if r.get('md') is not None]
+        return [r for r in design_rows if r.get('md') is not None], [r for r in result_rows if r.get('md') is not None and not r.get('_not_hit')]
 
     def _compact_header(value):
         return re.sub(r'[\s\r\n（）()：:]', '', str(value or '')).lower()
@@ -279,7 +322,9 @@ def engineering_tables(document, text, metadata):
     # of the generic semantic type, keeping the source table intact.
     for block in document.get('blocks', []):
         if block.get('type') == 'TABLE':
-            result['target_points'].extend(_completion_card_targets(block.get('rows', [])))
+            card_design,card_actual=_completion_card_targets(block.get('rows', []),block.get('locator',''))
+            result['targets'].extend(card_design)
+            result['target_points'].extend(card_actual)
             design_targets, actual_targets = _parse_design_actual_target_table(block.get('rows', []), block.get('locator', ''))
             result['targets'].extend(design_targets)
             result['target_points'].extend(actual_targets)
@@ -296,7 +341,9 @@ def engineering_tables(document, text, metadata):
         records=block.get('records') or []
         if records and semantic=='TARGETS':
             for record in records:
-                target={key:record[source] for key,source in {'name':'name','north':'northing','east':'easting','tvd':'tvd','shape':'shape','remark':'notes'}.items() if record.get(source) is not None}
+                target={key:record[source] for key,source in {'name':'name','north':'northing','east':'easting','tvd':'tvd','shape':'shape','remark':'notes',
+                    'dip_angle':'dip_angle','dip_direction':'dip_direction','geographic_coordinates':'geographic_coordinates',
+                    'offset_north':'offset_north','offset_east':'offset_east','geometry':'geometry','vertices':'vertices','source_page':'source_page'}.items() if record.get(source) is not None}
                 if target.get('name') and target.get('north') is not None and target.get('east') is not None:
                     target['coordinate_type']='ABSOLUTE';result['targets'].append(target)
             continue
@@ -328,7 +375,9 @@ def engineering_tables(document, text, metadata):
                     if '井口' in record.get('name',''):
                         for key in ('north','east'): 
                             if key in record:basic[key]=record[key]
-                        if record.get('elevation') is not None:basic['depth_datum_elevation_m']=record['elevation']
+                        if record.get('elevation') is not None:
+                            basic['depth_datum_elevation_m']=record['elevation']
+                            if '补心' in str(record.get('remark','')):basic['kelly_bushing_elevation_m']=record['elevation']
                         continue
                     if record.get('north') is not None and record.get('east') is not None:
                         record['coordinate_type']='ABSOLUTE'
