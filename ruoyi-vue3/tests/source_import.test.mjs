@@ -15,7 +15,7 @@ test('confirmation preserves source revision, file edition and neighbor edits se
  assert.deepEqual(payload.neighbor_candidates,['F-1 B']);assert.equal(payload.neighbors_edited,true)
 })
 test('a survey that also supplies measurements is reviewed once while other logs remain separate',()=>{
-  const survey={extraction_id:10,locator:'legacy:table:15',kind:'ACTUAL',reference:{}}
+  const survey={extraction_id:10,locator:'legacy:table:15:header:2',row_count:249,kind:'ACTUAL',reference:{}}
   const result=sourceDatasets({extractions:[survey],metadata:{business_measurements:{catalogue:[
     {locator:'legacy:table:15',point_count:249},{locator:'legacy:table:30',point_count:5,name:'仪器测量'}
   ]}}})

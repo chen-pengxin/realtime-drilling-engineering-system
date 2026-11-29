@@ -5,7 +5,8 @@ export function sourceDatasets(review={}) {
   // A survey can also supply MWD values. Its one source table is reviewed
   // once; separate MWD/log tables remain independently selectable.
   const measurements=catalogue.filter(item=>!trajectories.some(table=>
-    table.locator===item.locator||table.reference?.source_log_locator===item.locator))
+    table.locator===item.locator||table.reference?.source_log_locator===item.locator||
+    (table.locator?.replace(/:header:\d+$/,'')===item.locator&&Number(table.row_count)===Number(item.point_count))))
     .map(item=>({extraction_id:'measurement:'+item.locator,label:item.name||item.locator,row_count:item.point_count,kind:'',measurement_locator:item.locator,reference:{well_name:item.well,wellbore_name:item.wellbore}}))
   return [...trajectories,...measurements]
 }
