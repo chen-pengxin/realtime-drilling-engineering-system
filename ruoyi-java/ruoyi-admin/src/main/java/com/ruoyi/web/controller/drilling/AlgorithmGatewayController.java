@@ -336,6 +336,8 @@ public class AlgorithmGatewayController
     public Map<String,Object> reviewSavedPlan(@PathVariable Long planId, @RequestParam Long fieldId) {
         authorizePath("/trajectory-plan/collision-review", "POST", Map.of("field_id",fieldId), null);
         var plan=jdbc.queryForMap("SELECT * FROM trajectory_plan WHERE plan_id=? AND field_id=?",planId,fieldId);
+        var existing=savedPlanCollision(jdbc,fieldId,planId);
+        if(!existing.isEmpty())return existing;
         var saved=SourceRegistryController.obj(plan.get("result_json"));
         if (!(saved.get("trajectory") instanceof List<?> trajectory) || trajectory.size()<2)
             throw new IllegalArgumentException("该历史方案没有可复核的规划轨迹");
@@ -1083,6 +1085,17 @@ public class AlgorithmGatewayController
     private void persistPlanCollisionDesign(Long fieldId, Long wellId, Long surveyId,
                                             Long planId, Map<String, Object> result)
     {
+        storePlanCollision(jdbc,fieldId,wellId,surveyId,planId,result,ShiroUtils.getLoginName());
+    }
+
+    static Map<String,Object> savedPlanCollision(JdbcTemplate db,Long fieldId,Long planId) {
+        var rows=db.queryForList("SELECT status,result_json FROM trajectory_plan_collision_design WHERE plan_id=? AND field_id=? LIMIT 1",planId,fieldId);
+        if(rows.isEmpty()||"NO_EVALUATION".equals(rows.get(0).get("status")))return Map.of();
+        return SourceRegistryController.obj(rows.get(0).get("result_json"));
+    }
+
+    static void storePlanCollision(JdbcTemplate db,Long fieldId,Long wellId,Long surveyId,
+                                   Long planId,Map<String,Object> result,String actor) {
         Map<String, Object> collision = new LinkedHashMap<>();
         if (result.get("collision_evaluation") instanceof Map<?, ?> raw)
             raw.forEach((key, value) -> collision.put(String.valueOf(key), value));
@@ -1090,13 +1103,18 @@ public class AlgorithmGatewayController
                 ? "NO_EVALUATION"
                 : textOr(collision.get("operational_risk_level"),
                     textOr(collision.get("status"), "COMPLETED")).toUpperCase();
-        jdbc.update("""
+        // Repeated backfill requests can overlap after the read above. The
+        // existing unique plan key must be reused, never inserted twice.
+        db.update("""
                 INSERT INTO trajectory_plan_collision_design
                     (plan_id, field_id, well_id, reference_survey_version_id, status,
                      result_json, create_by)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                    reference_survey_version_id=VALUES(reference_survey_version_id),
+                    status=VALUES(status),result_json=VALUES(result_json)
                 """, planId, fieldId, wellId, surveyId, status,
-                JSON.toJSONString(collision), ShiroUtils.getLoginName());
+                JSON.toJSONString(collision), actor);
     }
 
     /**
