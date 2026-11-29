@@ -82,7 +82,10 @@ public class AutomationInputs {
     return NativeEngineSupport.hash(SurveyVersionMetadata.canonical(Map.of("heads",heads,"neighbors",selections)));
   }
   String relationsHash(Long field){
-    var relationships=db.queryForList("SELECT x.wellbore_id,b.engineering_status,w.status,h.trajectory_kind,CASE WHEN h.trajectory_kind='DESIGN' THEN h.survey_version_id ELSE NULL END AS design_version,t.quality_status,t.reference_json FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id WHERE x.field_id=? ORDER BY x.wellbore_id,h.trajectory_kind",field);
+    // Reference documents include every design station. Sort only their fixed
+    // size digest, retaining change detection without MySQL filesort copying
+    // megabytes of document JSON per wellbore into its sort buffer.
+    var relationships=db.queryForList("SELECT x.wellbore_id,b.engineering_status,w.status,h.trajectory_kind,CASE WHEN h.trajectory_kind='DESIGN' THEN h.survey_version_id ELSE NULL END AS design_version,t.quality_status,SHA2(t.reference_json,256) AS reference_sha256 FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id WHERE x.field_id=? ORDER BY x.wellbore_id,h.trajectory_kind",field);
     var selections=db.queryForList("SELECT reference_wellbore_id,neighbor_wellbore_id,included,version_policy,pinned_version_id FROM drilling_neighbor_selection WHERE field_id=? ORDER BY reference_wellbore_id,neighbor_wellbore_id",field);
     return NativeEngineSupport.hash(SurveyVersionMetadata.canonical(Map.of("relationships",relationships,"selections",selections)));
   }
