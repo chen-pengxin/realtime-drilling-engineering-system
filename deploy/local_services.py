@@ -83,6 +83,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=['start','stop','restart','status'])
     parser.add_argument('--build',action='store_true',help='rebuild Java and Vue before starting')
+    parser.add_argument('--seed-test-cases',action='store_true',help='explicitly import local demonstration cases after startup')
     args=parser.parse_args();RUNTIME.mkdir(exist_ok=True)
     if args.action=='status':
         state=records()
@@ -157,7 +158,7 @@ def main():
                 if time.monotonic()>deadline:raise RuntimeError(name+' startup timed out. See '+state[name]['log'])
                 time.sleep(.5)
             print(name+': '+state[name]['url'],flush=True)
-            if name=='java':
+            if name=='java' and args.seed_test_cases:
                 seed_env=dict(env,MYSQL_PASSWORD=password,PYTHONPATH=str(algorithm))
                 subprocess.run([str(python),str(algorithm/'tools/import_test_cases.py'),'--profile',str(profile)],cwd=algorithm,env=seed_env,check=True)
         print('Open the frontend URL. Logs and process IDs: '+str(RUNTIME))

@@ -63,7 +63,7 @@ final class SurveyVersionMetadata {
     result.put("survey_tool",reference.get("survey_tool"));
     for(String key:List.of("crs","depth_datum","depth_datum_elevation_m","origin_md","origin_north","origin_east","origin_tvd","wellhead_north","wellhead_east","meridian_convergence","magnetic_declination","magnetic_dip","magnetic_field_strength","latitude","longitude"))
       result.put(key,reference.get(key));
-    for(String key:List.of("survey_tool_program","source_tool_error_terms","source_geomagnetic_reference","source_depth_datums"))if(reference.get(key)!=null)result.put(key,reference.get(key));
+    for(String key:List.of("survey_tool_program","source_tool_error_terms","source_geomagnetic_reference","source_depth_datums","source_position_uncertainty"))if(reference.get(key)!=null)result.put(key,reference.get(key));
     var profile=SourceRegistryController.obj(reference.get("uncertainty"));
     // Reviewer and timestamp do not change a numerical version's identity.
     var budget=new TreeMap<String,Object>();

@@ -614,7 +614,12 @@ public class EngineeringLibraryService {
     if(changed!=1)throw new ResponseStatusException(HttpStatus.CONFLICT,"节点已被他人修改，请刷新");
     if("WELL".equals(old.get("node_type"))){
       Long owner=db.queryForObject("SELECT field_id FROM drilling_well WHERE well_id=?",Long.class,old.get("well_id"));access(owner,true);
-      var metadata=obj(old.get("well_metadata_json"));
+      var metadata=obj(old.getOrDefault("well_metadata",old.get("well_metadata_json")));
+      var incoming=obj(b.get("wellMetadata"));for(String key:List.of("project_name","engineer","well_category","formation","design_depth_m","actual_depth_m"))if(incoming.containsKey(key)){
+        Object value=incoming.get(key);if(value==null){metadata.remove(key);continue;}
+        if(key.endsWith("_m")){double depth;try{depth=Double.parseDouble(value.toString());}catch(Exception e){throw new IllegalArgumentException("井深必须是有效数字");}if(!Double.isFinite(depth)||depth<0)throw new IllegalArgumentException("井深不能为负数或无效数值");value=depth;}
+        else if(value.toString().length()>255)throw new IllegalArgumentException("基本信息最多255字");metadata.put(key,value);
+      }
       for(String key:List.of("province","coordinateSystem","horizontalDatum")){Object value=b.get(key);if(value!=null){String metadataKey="province".equals(key)?"province":"coordinateSystem".equals(key)?"coordinate_system":"horizontal_datum";metadata.put(metadataKey,value);}}
       db.update("UPDATE drilling_well SET well_name=?,well_type=COALESCE(?,well_type),location=COALESCE(?,location),operator_name=COALESCE(?,operator_name),structural_position=COALESCE(?,structural_position),wellhead_n=COALESCE(?,wellhead_n),wellhead_e=COALESCE(?,wellhead_e),wellhead_tvd=COALESCE(?,wellhead_tvd),magnetic_declination=COALESCE(?,magnetic_declination),meridian_convergence=COALESCE(?,meridian_convergence),remark=COALESCE(?,remark),source_reference=COALESCE(?,source_reference),metadata_json=?,update_time=NOW() WHERE well_id=?",name,b.get("wellType"),b.get("location"),b.get("operatorName"),b.get("structuralPosition"),b.get("wellheadN"),b.get("wellheadE"),b.get("wellheadTvd"),b.get("magneticDeclination"),b.get("meridianConvergence"),b.get("remark"),b.get("sourceReference"),JSON.toJSONString(metadata),old.get("well_id"));
     }else if("WELLBORE".equals(old.get("node_type"))){
@@ -691,13 +696,19 @@ public class EngineeringLibraryService {
     var existingBores=db.queryForList("SELECT node_id FROM drilling_engineering_node WHERE field_id=? AND node_type='WELLBORE' AND wellbore_id=? AND status='ACTIVE' ORDER BY node_id",fieldId,wellboreId);
     if(existingBores.isEmpty())db.update("INSERT IGNORE INTO drilling_engineering_node(node_key,field_id,parent_id,node_type,node_name,node_code,well_id,wellbore_id,entity_kind,properties_json,create_by) VALUES(?,?,?,'WELLBORE',?,?,?,?, 'WELL','{}',?)",boreKey,fieldId,wellNode,asset.get("wellbore_name"),asset.get("wellbore_code"),wellId,wellboreId,ShiroUtils.getLoginName());
     Long boreNode=existingBores.isEmpty()?db.queryForObject("SELECT node_id FROM drilling_engineering_node WHERE node_key=?",Long.class,boreKey):id(existingBores.get(0).get("node_id"));
-    var version=db.queryForMap("SELECT t.trajectory_version_no AS version_no,s.parent_version_id,t.label,t.trajectory_kind FROM drilling_survey_version s JOIN drilling_trajectory_version t ON t.survey_version_id=s.survey_version_id WHERE s.survey_version_id=? AND t.wellbore_id=? AND t.trajectory_kind=?",versionId,wellboreId,kind);
+    var version=db.queryForMap("SELECT t.trajectory_version_no AS version_no,s.parent_version_id,t.label,t.trajectory_kind,t.reference_json FROM drilling_survey_version s JOIN drilling_trajectory_version t ON t.survey_version_id=s.survey_version_id WHERE s.survey_version_id=? AND t.wellbore_id=? AND t.trajectory_kind=?",versionId,wellboreId,kind);
     String title=sourceLabel==null||sourceLabel.isBlank()?Objects.toString(version.get("label"),asset.get("wellbore_name").toString()):sourceLabel;
     // A file label is not a new engineering result. Explicit separate plans
     // use createRevision/createNode; ordinary re-surveys stay in one series.
-    String outcome="DESIGN".equals(kind)?"设计轨迹":"实钻测斜";
+    var identity=new LinkedHashMap<String,Object>(obj(obj(version.get("reference_json")).get("source_business_identity")));
+    if(sourceId!=null){var sources=db.queryForList("SELECT metadata_json FROM drilling_source_document WHERE source_id=?",sourceId);if(!sources.isEmpty()){
+      var metadata=obj(sources.get(0).get("metadata_json"));identity.putAll(SourceImportPolicy.identity(metadata,obj(metadata.get("confirmed_engineering"))));
+    }}
+    if(identity.get("outcome_name")!=null&&!Objects.toString(identity.get("outcome_name")).isBlank())title=Objects.toString(identity.get("outcome_name"));
+    if((businessRevision==null||businessRevision.isBlank())&&identity.get("business_revision")!=null)businessRevision=identity.get("business_revision").toString();
+    String outcome=SourceImportPolicy.outcome(identity,kind);
     String nodeKey=NativeEngineSupport.hash(fieldId+":"+wellboreId+":"+nodeType+":"+outcome);
-    var existingResults=db.queryForList("SELECT DISTINCT n.node_id FROM drilling_engineering_node n LEFT JOIN drilling_engineering_revision r ON r.node_id=n.node_id LEFT JOIN drilling_engineering_revision_data rd ON rd.revision_id=r.revision_id WHERE n.field_id=? AND n.wellbore_id=? AND n.node_type=? AND n.status='ACTIVE' AND (rd.survey_version_id=? OR n.node_name=?) ORDER BY n.node_id",fieldId,wellboreId,nodeType,versionId,outcome);
+    var existingResults=db.queryForList("SELECT DISTINCT n.node_id FROM drilling_engineering_node n WHERE n.field_id=? AND n.wellbore_id=? AND n.node_type=? AND n.status='ACTIVE' AND n.node_name=? ORDER BY n.node_id",fieldId,wellboreId,nodeType,outcome);
     if(existingResults.isEmpty())db.update("INSERT IGNORE INTO drilling_engineering_node(node_key,field_id,parent_id,node_type,node_name,node_code,well_id,wellbore_id,entity_kind,properties_json,create_by) VALUES(?,?,?,?,?,?,?,?, 'WELL',?,?)",nodeKey,fieldId,boreNode,nodeType,outcome,outcome,wellId,wellboreId,JSON.toJSONString(Map.of("source","SURVEY_IMPORT")),ShiroUtils.getLoginName());
     Long resultNode=existingResults.isEmpty()?db.queryForObject("SELECT node_id FROM drilling_engineering_node WHERE node_key=?",Long.class,nodeKey):id(existingResults.get(0).get("node_id"));
     // Reuse the business revision for a repeated snapshot, while retaining
@@ -712,7 +723,9 @@ public class EngineeringLibraryService {
     String revisionKey=NativeEngineSupport.hash("SURVEY_VERSION:"+versionId);
     Long parentRevision=null;Long parentVersion=id(version.get("parent_version_id"));
     if(parentVersion!=null){var prior=db.queryForList("SELECT rd.revision_id FROM drilling_engineering_revision_data rd JOIN drilling_engineering_revision r ON r.revision_id=rd.revision_id WHERE r.node_id=? AND rd.survey_version_id=?",resultNode,parentVersion);if(!prior.isEmpty())parentRevision=id(prior.get(0).get("revision_id"));}
-    db.update("INSERT IGNORE INTO drilling_engineering_revision(node_id,revision_key,business_revision,outcome_name,phase,usage_state,parent_revision_id,properties_json,create_by) VALUES(?,?,?,?,?,'HISTORICAL',?,?,?)",resultNode,revisionKey,business,title,"DESIGN".equals(kind)?"PLAN":"ACTUAL",parentRevision,JSON.toJSONString(Map.of("survey_version_id",versionId,"trajectory_kind",kind)),ShiroUtils.getLoginName());
+    var properties=new LinkedHashMap<String,Object>();properties.put("survey_version_id",versionId);properties.put("trajectory_kind",kind);properties.put("source_business_identity",identity);
+    String sourcePhase=Objects.toString(identity.get("phase"),"");String phase="DESIGN".equals(kind)&&"PROTOTYPE".equals(sourcePhase)?"PROTOTYPE":"DESIGN".equals(kind)?"PLAN":"ACTUAL";
+    db.update("INSERT IGNORE INTO drilling_engineering_revision(node_id,revision_key,business_revision,outcome_name,phase,usage_state,parent_revision_id,properties_json,create_by) VALUES(?,?,?,?,?,'HISTORICAL',?,?,?)",resultNode,revisionKey,business,title,phase,parentRevision,JSON.toJSONString(properties),ShiroUtils.getLoginName());
     Long revisionId=db.queryForObject("SELECT revision_id FROM drilling_engineering_revision WHERE node_id=? AND revision_key=?",Long.class,resultNode,revisionKey);
     db.update("INSERT IGNORE INTO drilling_engineering_revision_data(revision_id,survey_version_id,data_label) VALUES(?,?,?)",revisionId,versionId,title);
     if(sourceId!=null){var body=new LinkedHashMap<String,Object>();body.put("documentRole",sourceRole==null?"TRAJECTORY_DATA":sourceRole);body.put("trajectoryKind",kind);body.put("revisionId",revisionId);body.put("title",title);body.put("fileLabel",title);attachFile(resultNode,sourceId,body);}

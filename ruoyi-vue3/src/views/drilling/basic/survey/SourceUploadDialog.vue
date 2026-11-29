@@ -44,6 +44,7 @@
           <el-form-item label="井场" required><el-input v-model="entry.field" :disabled="editForm.reviewLocks.field" @change="refreshEditedDefaults" /></el-form-item>
           <el-form-item label="井" required><el-input v-model="entry.well" :disabled="editForm.reviewLocks.well" @change="refreshEditedDefaults" /></el-form-item>
           <el-form-item label="井眼"><el-input v-model="entry.wellbore" :disabled="editForm.reviewLocks.wellbore" @change="refreshEditedDefaults" /></el-form-item>
+          <el-form-item label="关联邻井" class="wide-field"><el-select v-model="entry.neighbor_candidates" multiple filterable @change="entry.neighbors_edited=true"><el-option v-for="option in editForm.reviewData?.neighbor_options || []" :key="option.wellbore_id" :value="option.wellbore_code" :label="option.wellbore_name || option.wellbore_code" /></el-select></el-form-item>
           <template v-if="multipleDatasets(editForm)">
             <el-form-item label="文件用途" required><el-select v-model="entry.document_role" @change="refreshEditedDefaults"><el-option v-for="(label,key) in documentRoles" :key="key" :label="label" :value="key" /></el-select></el-form-item>
             <el-form-item label="文件名称" required><el-input v-model="entry.file_name" maxlength="255" /></el-form-item><el-form-item label="文件版次" required><el-input-number v-model="entry.file_edition_no" :min="1" :precision="0" :disabled="entry.file_unchanged" /></el-form-item>
@@ -56,7 +57,7 @@
     <template #footer><el-button @click="editOpen=false">取消</el-button><el-button type="primary" :loading="defaultsLoading" @click="saveEditedRow">确认</el-button></template>
   </ResizableDialog>
   <ResizableDialog v-model="reasonOpen" title="文件修订原因" width="560px" append-to-body><p class="reason-content">{{ reasonText }}</p><template #footer><el-button @click="reasonOpen=false">关闭</el-button></template></ResizableDialog>
-  <ParsedBusinessDataDialog ref="parsedData" />
+  <ParsedBusinessDataDialog ref="parsedData" @changed="associationConfirmed=false;parseConfirmed=false" />
 </template>
 
 <script setup>
@@ -68,6 +69,7 @@ import ParsedBusinessDataDialog from './ParsedBusinessDataDialog.vue'
 import { uploadSurveySource, sourceReview, confirmSourceReview } from '@/api/drillingRegistry'
 import { libraryDocument, proposeLibraryFile } from '@/api/engineeringLibrary'
 import { fileDisplayName } from '@/utils/fileNames'
+import {sourceConfirmation, initialSourceState} from '@/utils/sourceImport'
 import { catalogFileTargetAllowed, catalogUploadError, catalogBoreConflict } from '@/utils/engineeringCatalog'
 
 const props = defineProps({ nodes: { type: Array, default: () => [] }, documentRoles: Object, fieldId: Number })
@@ -227,7 +229,7 @@ async function loadReview(row) {
     const linked=review?.associations?.length===1?review.associations[0]:{}
     row.reviewData=review
     row.reviewLocks=reviewLocksFor(activeScopeType.value)
-    row.review={block:p.block||e.block||e.block_name||linked.block_name||'',field:p.field||e.field||e.field_name||e.site||linked.field_name||'',well:p.well||e.well||linked.well_code||linked.well_name||'',wellbore:p.wellbore||e.wellbore||linked.wellbore_code||linked.wellbore_name||'',neighborText:(p.neighbor_candidates||e.neighbor_candidates||[]).join(',')}
+    row.review={block:p.block||e.block||e.block_name||linked.block_name||'',field:p.field||e.field||e.field_name||e.site||linked.field_name||'',well:p.well||e.well||linked.well_code||linked.well_name||'',wellbore:p.wellbore||e.wellbore||linked.wellbore_code||linked.wellbore_name||'',neighbor_candidates:[...(p.neighbor_candidates||e.neighbor_candidates||[])],neighbors_edited:false}
     // The selected scope is authoritative, including when the source omits
     // an ancestor or names the well differently. Never lock an empty parser
     // result in place of the actual engineering relationship.
@@ -248,7 +250,7 @@ async function confirmAllInlineReviews() {
       const associations=(row.reviewItems||[row.review]).map(f=>{
         const kind=f.trajectory_kind||row.kind||'',role=f.document_role||row.role
         if(['TRAJECTORY_DATA','TRAJECTORY_REPORT'].includes(role)&&!['DESIGN','ACTUAL'].includes(kind))throw Error(`${row.file.name}：请选择设计方案或实钻测斜`)
-        return {association_confirmed:true,data_parse_confirmed:true,document_role:role,trajectory_kind:kind,selected_extraction_id:f.selected_extraction_id,measurement_locator:f.measurement_locator,document_scope:'WELL',block:f.block.trim(),field:f.field.trim(),well:f.well.trim(),wellbore:f.wellbore.trim(),site:f.field.trim(),reference:f.reference||row.reviewData?.proposed?.reference||{},...(multipleDatasets(row)?{file_name:f.file_name,file_edition_no:f.file_edition_no,file_usage_state:f.file_usage_state,file_revision_reason:f.file_revision_reason}:{file_name:row.displayName,file_edition_no:row.editionNo,file_usage_state:row.fileState,file_revision_reason:row.revisionReason})}
+        return sourceConfirmation(row,f,multipleDatasets(row))
       })
       const confirmed=multipleDatasets(row)?{association_confirmed:true,data_parse_confirmed:true,associations}:associations[0]
       const field=Number(row.source?.source_field_id||row.source?.field_id||activeFieldId.value)
@@ -273,11 +275,11 @@ function showReason(row){reasonText.value=row.revisionReason||'';reasonOpen.valu
 async function proposal(row,entry,role){return proposeLibraryFile(Number(row.source?.source_field_id||row.source?.field_id||activeFieldId.value),activeNodeId.value,{sourceId:row.source.source_id,documentRole:role,...entry})}
 async function initializeMetadata(row){
   if(multipleDatasets(row)){
-    for(const entry of row.reviewItems||[]){const defaults=await proposal(row,entry,entry.document_role||row.role);Object.assign(entry,defaults)}
+    for(const entry of row.reviewItems||[]){const defaults=await proposal(row,entry,entry.document_role||row.role);Object.assign(entry,defaults,{file_usage_state:initialSourceState(row,defaults)})}
     return
   }
   const defaults=await proposal(row,row.review,row.role)
-  row.displayName=defaults.file_name;row.editionNo=defaults.file_edition_no;row.fileState=defaults.file_usage_state;row.revisionReason=defaults.file_revision_reason;row.fileUnchanged=defaults.file_unchanged;row.metadataEdited=false
+  row.displayName=defaults.file_name;row.editionNo=defaults.file_edition_no;row.fileState=initialSourceState(row,defaults);row.revisionReason=defaults.file_revision_reason;row.fileUnchanged=defaults.file_unchanged;row.metadataEdited=false
 }
 function reserveBatchEditions(){
   const seen=new Set()

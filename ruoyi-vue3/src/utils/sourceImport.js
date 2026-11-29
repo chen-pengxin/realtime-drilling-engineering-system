@@ -1,0 +1,21 @@
+// Preserve source business identity separately from the editable file edition.
+export function initialSourceState(row, proposal) {
+  const identity=row.reviewData?.metadata?.engineering || row.source?.parsed_engineering || {}
+  return !proposal.file_unchanged && identity.phase==='PROTOTYPE' ? 'DRAFT' : proposal.file_usage_state
+}
+
+export function sourceConfirmation(row, entry, multiple=false) {
+  const identity={...(row.reviewData?.metadata?.engineering || row.source?.parsed_engineering || {})}
+  if(multiple&&entry.reference?.design_name){identity.outcome_name=entry.reference.design_name;identity.series_name=entry.reference.design_name.replace(/\brev(?:ision)?\s*#?\s*\d+(?:\.\d+)?.*$/i,'').trim()||entry.reference.design_name}
+  const file=multiple?{file_name:entry.file_name,file_edition_no:entry.file_edition_no,file_usage_state:entry.file_usage_state,file_revision_reason:entry.file_revision_reason}
+    :{file_name:row.displayName,file_edition_no:row.editionNo,file_usage_state:row.fileState,file_revision_reason:row.revisionReason}
+  const result={association_confirmed:true,data_parse_confirmed:true,document_role:entry.document_role||row.role,
+    trajectory_kind:entry.trajectory_kind||row.kind||'',selected_extraction_id:entry.selected_extraction_id,
+    measurement_locator:entry.measurement_locator,document_scope:entry.wellbore?.trim()?'WELLBORE':'WELL',
+    block:entry.block.trim(),field:entry.field.trim(),well:entry.well.trim(),wellbore:entry.wellbore.trim(),site:entry.field.trim(),
+    neighbor_candidates:[...(entry.neighbor_candidates||[])],neighbors_edited:!!entry.neighbors_edited,
+    reference:entry.reference||row.reviewData?.proposed?.reference||{},...file}
+  for(const key of ['outcome_name','series_name','business_revision','phase'])if(identity[key]!=null)result[key]=identity[key]
+  result.activate_trajectory=file.file_usage_state==='ACTIVE'
+  return result
+}

@@ -1,0 +1,30 @@
+package com.ruoyi.web.controller.drilling;
+
+import java.util.*;
+
+/** Source business identity and publication are independent of file editions. */
+final class SourceImportPolicy {
+  static final String PARSER_VERSION="source-business-2026.11.29.1";
+  static boolean currentParser(Map<String,Object> metadata){return PARSER_VERSION.equals(metadata.get("business_parser_version"));}
+  static Map<String,Object> identity(Map<String,Object> metadata,Map<String,Object> confirmed){
+    var result=new LinkedHashMap<String,Object>(SourceRegistryController.obj(metadata.get("engineering")));
+    for(String key:List.of("outcome_name","series_name","business_revision","phase")){
+      Object value=confirmed.get(key);if(value!=null)result.put(key,value);
+    }
+    return result;
+  }
+  static boolean activate(Map<String,Object> identity,Map<String,Object> confirmed){
+    if("PROTOTYPE".equals(identity.get("phase")))return Boolean.TRUE.equals(confirmed.get("activate_trajectory"));
+    return !Boolean.FALSE.equals(confirmed.get("activate_trajectory"));
+  }
+  static String outcome(Map<String,Object> identity,String kind){
+    String value=Objects.toString(identity.get("series_name"),"").trim();
+    return value.isBlank()?("DESIGN".equals(kind)?"设计轨迹":"实钻测斜"):value;
+  }
+  static void requireUniqueTargetNames(List<?> rows){
+    Set<String> names=new HashSet<>();
+    for(Object value:rows){String name=Objects.toString(SourceRegistryController.obj(value).get("name"),"").trim();
+      if(!name.isBlank()&&!names.add(name.toLowerCase(Locale.ROOT)))throw new IllegalArgumentException("源靶区名称重复："+name+"，请在解析内容的靶区数据中修改后确认");
+    }
+  }
+}

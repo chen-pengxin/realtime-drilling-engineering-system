@@ -24,11 +24,12 @@ public class EngineeringTableService {
   }
   public Map<String,Object> data(Long field,Long boreId,Long versionId){
     var b=bore(field,boreId,false);var basic=new LinkedHashMap<String,Object>();
-    var sources=db.queryForList("SELECT DISTINCT s.source_id FROM drilling_source_document s JOIN drilling_engineering_document_file df ON df.source_id=s.source_id JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE n.well_id=? AND (n.wellbore_id IS NULL OR n.wellbore_id=?) AND n.status='ACTIVE' AND df.usage_state NOT IN ('DELETED','FORBIDDEN','WITHDRAWN') ORDER BY s.source_id",b.get("well_id"),boreId);
+    var sources=db.queryForList("SELECT DISTINCT s.source_id FROM drilling_source_document s JOIN drilling_engineering_document_file df ON df.source_id=s.source_id JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE n.well_id=? AND (n.wellbore_id IS NULL OR n.wellbore_id=?) AND n.status='ACTIVE' AND df.usage_state='ACTIVE' ORDER BY s.source_id",b.get("well_id"),boreId);
     for(var source:sources){var values=obj(db.queryForObject("SELECT JSON_EXTRACT(metadata_json,'$.engineering_tables.basic') FROM drilling_source_document WHERE source_id=?",String.class,source.get("source_id")));basic.putAll(values);}
     Long basicVersion=versionId;
     if(basicVersion==null){var heads=db.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? ORDER BY (trajectory_kind='ACTUAL') DESC LIMIT 1",boreId);if(!heads.isEmpty())basicVersion=id(heads.get(0).get("survey_version_id"));}
     if(basicVersion!=null){var versionRef=obj(db.queryForObject("SELECT reference_json FROM drilling_trajectory_version WHERE survey_version_id=? AND wellbore_id=?",String.class,basicVersion,boreId));
+      basic.putAll(obj(versionRef.get("source_engineering_basic")));
       if(versionRef.get("north_reference")!=null)basic.put("north_reference",versionRef.get("north_reference"));
       Object coordinate=versionRef.getOrDefault("crs",versionRef.get("coordinate_system"));if(coordinate!=null)basic.putIfAbsent("coordinate_system",coordinate);
       Object datum=versionRef.get("depth_datum");if(datum!=null&&!Set.of("未确认","UNKNOWN","未注明").contains(datum.toString()))basic.putIfAbsent("depth_datum",datum);
@@ -77,8 +78,11 @@ public class EngineeringTableService {
       if(!"WELL".equals(scope)){
         for(String column:List.of("description","province"))if(incoming.get(column)!=null)db.update("UPDATE "+table+" SET "+column+"=? WHERE "+primary+"=?",incoming.get(column),target);
       }else{
-        var extra=new LinkedHashMap<String,Object>();for(String key:List.of("engineer","project_name","design_depth_m","actual_depth_m","formation","risk_level","change_reason","design_basis","completion_status","drilling_purpose","description"))if(incoming.get(key)!=null)extra.put(key,incoming.get(key));
+        var extra=new LinkedHashMap<String,Object>();for(String key:List.of("engineer","project_name","design_depth_m","design_tvd_m","actual_depth_m","actual_tvd_m","well_category","formation","risk_level","change_reason","design_basis","completion_status","drilling_purpose","description","coordinate_system","north_reference","depth_datum","elevation","kelly_bushing_elevation_m","kelly_height","well_bottom_north","well_bottom_east","province"))if(incoming.get(key)!=null)extra.put(key,incoming.get(key));
         if(!extra.isEmpty())db.update("UPDATE drilling_well SET metadata_json=JSON_MERGE_PATCH(COALESCE(metadata_json,JSON_OBJECT()),CAST(? AS JSON)) WHERE well_id=?",JSON.toJSONString(extra),target);
+        for(String[] coordinate:new String[][]{{"north","wellhead_n"},{"east","wellhead_e"},{"magnetic_declination","magnetic_declination"},{"meridian_convergence","meridian_convergence"}}){
+          Object value=incoming.get(coordinate[0]);if(value instanceof Number number&&Double.isFinite(number.doubleValue()))db.update("UPDATE drilling_well SET "+coordinate[1]+"=? WHERE well_id=?",value,target);
+        }
         String kind=Objects.toString(incoming.get("well_type"),"");kind=Map.of("直井","VERTICAL","定向井","DIRECTIONAL").getOrDefault(kind,kind.toUpperCase(Locale.ROOT));if(Set.of("VERTICAL","DIRECTIONAL").contains(kind))db.update("UPDATE drilling_well SET well_type=? WHERE well_id=?",kind,target);
       }
     }
@@ -102,6 +106,7 @@ public class EngineeringTableService {
   public void importTargets(Long field,Long boreId,Map<String,Object> metadata){
     var b=bore(field,boreId,false);var tables=obj(metadata.get("engineering_tables"));
     if(!(tables.get("targets") instanceof List<?> values))return;
+    SourceImportPolicy.requireUniqueTargetNames(values);
     for(Object value:values){var row=obj(value);String name=Objects.toString(row.get("name"),"");if(name.isBlank())continue;
       if(db.queryForObject("SELECT COUNT(*) FROM drilling_target WHERE field_id=? AND well_id=? AND target_name=?",Integer.class,field,b.get("well_id"),name)>0)continue;
       db.update("INSERT INTO drilling_target(field_id,well_id,target_name,target_type,geometry_json,tolerance_json,status,create_by) VALUES(?,?,?,'POINT',?,'{}','ACTIVE',?)",field,b.get("well_id"),name,JSON.toJSONString(row),ShiroUtils.getLoginName());
@@ -111,7 +116,7 @@ public class EngineeringTableService {
   public void importActualTargets(Long field,Long bore,Long version,Map<String,Object> metadata){
     var rows=obj(metadata.get("engineering_tables")).get("target_points");if(!(rows instanceof List<?> points))return;
     for(Object item:points){var p=obj(item);if(p.get("target_no")==null||p.get("md")==null)continue;
-      var metrics=new LinkedHashMap<String,Object>();for(String k:List.of("closure_distance","closure_azimuth","target_azimuth","offset","longitudinal_offset","lateral_offset","vertical_offset"))if(p.get(k)!=null)metrics.put(k,p.get(k));
+      var metrics=new LinkedHashMap<String,Object>();for(String k:List.of("closure_distance","closure_azimuth","target_azimuth","offset","longitudinal_offset","lateral_offset","vertical_offset","longitudinal_direction","lateral_direction","vertical_direction"))if(p.get(k)!=null)metrics.put(k,p.get(k));
       db.update("INSERT IGNORE INTO drilling_trajectory_target_point(field_id,wellbore_id,survey_version_id,target_no,md,north,east,tvd,inclination,azimuth,remark,metrics_json,status,create_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,'ACTIVE',?)",field,bore,version,p.get("target_no"),p.get("md"),p.get("north"),p.get("east"),p.get("tvd"),p.get("inclination"),p.get("azimuth"),p.get("remark"),JSON.toJSONString(metrics),ShiroUtils.getLoginName());
     }
   }

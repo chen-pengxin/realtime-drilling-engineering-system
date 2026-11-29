@@ -111,6 +111,7 @@
         <el-form-item v-if="editTarget?.node_type==='WELLBORE'" label="编码" required><el-input v-model="editForm.code" maxlength="128" /></el-form-item>
         <template v-if="editTarget?.node_type==='WELL'"><el-form-item label="井型"><el-select v-model="editForm.wellType" style="width:100%"><el-option v-for="item in wellTypeOptions" :key="item.value" :label="item.label" :value="item.value" /></el-select></el-form-item><el-form-item label="井位置"><el-input v-model="editForm.location" maxlength="255" /></el-form-item><el-form-item label="省份"><el-select v-model="editForm.province" filterable clearable style="width:100%"><el-option v-for="item in provinceOptions" :key="item" :label="item" :value="item" /></el-select></el-form-item><el-form-item label="坐标系"><el-select v-model="editForm.coordinateSystem" filterable style="width:100%"><el-option v-for="item in coordinateOptions" :key="item.value" :label="item.label" :value="item.value" /></el-select></el-form-item><el-form-item label="井口横坐标（m）"><el-input-number v-model="editForm.wellheadE" :controls="false" style="width:100%" /></el-form-item><el-form-item label="井口纵坐标（m）"><el-input-number v-model="editForm.wellheadN" :controls="false" style="width:100%" /></el-form-item><el-form-item label="井口垂深（m）"><el-input-number v-model="editForm.wellheadTvd" :controls="false" style="width:100%" /></el-form-item><el-form-item label="磁偏角（°）"><el-input-number v-model="editForm.magneticDeclination" :controls="false" style="width:100%" /></el-form-item><el-form-item label="子午线收敛角（°）"><el-input-number v-model="editForm.meridianConvergence" :controls="false" style="width:100%" /></el-form-item><el-form-item label="作业单位"><el-input v-model="editForm.operatorName" maxlength="128" /></el-form-item><el-form-item label="所属构造"><el-input v-model="editForm.structuralPosition" maxlength="255" /></el-form-item></template>
         <el-form-item v-if="editTarget?.node_type==='WELLBORE'" label="井眼状态"><el-select v-model="editForm.engineeringStatus"><el-option v-for="(label,key) in statusLabels" :key="key" :label="label" :value="key" /></el-select></el-form-item>
+        <template v-if="editTarget?.node_type==='WELL'"><el-form-item v-for="item in wellAdditionalFields" :key="item.key" :label="item.label"><el-input-number v-if="item.numeric" v-model="editForm.wellMetadata[item.key]" :min="0" :controls="false"/><el-input v-else v-model="editForm.wellMetadata[item.key]" maxlength="255"/></el-form-item></template>
         <el-form-item label="资料状态"><el-select v-model="editForm.status"><el-option label="启用" value="ACTIVE" /><el-option label="归档" value="ARCHIVED" /></el-select></el-form-item>
       </el-form>
       <template #footer><el-button @click="editOpen=false">取 消</el-button><el-button type="primary" :loading="saving" @click="saveEdit">保 存</el-button></template>
@@ -284,6 +285,7 @@ function wellDisplayFields(node){
     {key:'name',label:'井名',value:nodeLabel(node)},
     {key:'code',label:'井号',value:node?.well_code||node?.node_code},
     {key:'well_type',label:'井型',value:value('well_type')},
+    ...wellAdditionalFields.map(item=>({key:item.key,label:item.label,value:metadata[item.key]})),
     {key:'location',label:'井位置',value:value('well_location')||value('location')},
     {key:'province',label:'省份',value:metadata.province},
     {key:'coordinate_system',label:'井位坐标系',value:metadata.coordinate_system},
@@ -298,6 +300,7 @@ function wellDisplayFields(node){
     {key:'status',label:'资料状态',value:nodeStateLabel(node?.status)}
   ]
 }
+const wellAdditionalFields=[{key:'project_name',label:'项目名称'},{key:'engineer',label:'工程师'},{key:'well_category',label:'井别'},{key:'formation',label:'目的层位'},{key:'design_depth_m',label:'设计井深（m）',numeric:true},{key:'actual_depth_m',label:'实际井深（m）',numeric:true}]
 const hiddenSourceRoots=['采气二厂煤岩气完井资料+设计（11口）','采气二厂煤岩气完井资料+设计(11口)','Volve数据集','well_control_iscwsa'];
 function cleanSourceText(value){let text=String(value||'');for(const root of hiddenSourceRoots)text=text.replaceAll(root,'');text=text.replace(/^[/\\]+/,'').replaceAll('\\','/');return text}
 const displayFileName=fileDisplayName
@@ -418,7 +421,7 @@ function openEditDialog(){
     catalogTarget.value={node:{...n},path:nodePath(n).map(item=>({...item}))};catalogMode.value='edit';catalogType.value=n.node_type==='BLOCK'?'block':'field'
     Object.assign(catalogForm,{...emptyCatalogForm(),code:n.node_code||'',name:n.node_name||'',province:n.province||'',authorizedUser:n.authorized_user||'',location:n.location||'',operatorName:n.operator_name||'',structuralPosition:n.structural_position||'',constructionStatus:n.construction_status||'UNPLANNED',enabled:n.enabled==null?'1':String(n.enabled),description:n.description||''});catalogOpen.value=true;return
   }
-  editTarget.value={...n};Object.assign(editForm,{name:nodeLabel(n),code:n.node_code||n.wellbore_code||'',status:n.status,expectedVersion:n.row_version,engineeringStatus:n.engineering_status||'UNKNOWN',wellType:n.well_type||'',location:n.well_location||n.location||'',province:n.well_metadata?.province||'',coordinateSystem:n.well_metadata?.coordinate_system||'LOCAL_ENU',wellheadN:n.wellhead_n??null,wellheadE:n.wellhead_e??null,wellheadTvd:n.wellhead_tvd??null,magneticDeclination:n.magnetic_declination??null,meridianConvergence:n.meridian_convergence??null,operatorName:n.well_operator_name||n.operator_name||'',structuralPosition:n.well_structural_position||n.structural_position||''});editOpen.value=true
+  editTarget.value={...n};Object.assign(editForm,{wellMetadata:{...(n.well_metadata||{})},name:nodeLabel(n),code:n.node_code||n.wellbore_code||'',status:n.status,expectedVersion:n.row_version,engineeringStatus:n.engineering_status||'UNKNOWN',wellType:n.well_type||'',location:n.well_location||n.location||'',province:n.well_metadata?.province||'',coordinateSystem:n.well_metadata?.coordinate_system||'LOCAL_ENU',wellheadN:n.wellhead_n??null,wellheadE:n.wellhead_e??null,wellheadTvd:n.wellhead_tvd??null,magneticDeclination:n.magnetic_declination??null,meridianConvergence:n.meridian_convergence??null,operatorName:n.well_operator_name||n.operator_name||'',structuralPosition:n.well_structural_position||n.structural_position||''});editOpen.value=true
 }
 async function saveEdit(){
   if(saving.value||!editTarget.value)return
@@ -428,7 +431,7 @@ async function saveEdit(){
     const target=editTarget.value
     let payload
     if(target.node_type==='WELL'){
-      payload={name:editForm.name,status:editForm.status,expectedVersion:editForm.expectedVersion,wellType:editForm.wellType,location:editForm.location,province:editForm.province,coordinateSystem:editForm.coordinateSystem,wellheadN:editForm.wellheadN,wellheadE:editForm.wellheadE,wellheadTvd:editForm.wellheadTvd,magneticDeclination:editForm.magneticDeclination,meridianConvergence:editForm.meridianConvergence,operatorName:editForm.operatorName,structuralPosition:editForm.structuralPosition}
+      payload={wellMetadata:editForm.wellMetadata,name:editForm.name,status:editForm.status,expectedVersion:editForm.expectedVersion,wellType:editForm.wellType,location:editForm.location,province:editForm.province,coordinateSystem:editForm.coordinateSystem,wellheadN:editForm.wellheadN,wellheadE:editForm.wellheadE,wellheadTvd:editForm.wellheadTvd,magneticDeclination:editForm.magneticDeclination,meridianConvergence:editForm.meridianConvergence,operatorName:editForm.operatorName,structuralPosition:editForm.structuralPosition}
     }else{
       const {engineeringStatus,code,...rest}=editForm
       payload=rest

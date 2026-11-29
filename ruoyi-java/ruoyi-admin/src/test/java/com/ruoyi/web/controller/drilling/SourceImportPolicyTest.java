@@ -1,0 +1,29 @@
+package com.ruoyi.web.controller.drilling;
+
+import static org.junit.jupiter.api.Assertions.*;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+
+class SourceImportPolicyTest {
+  @Test void prototypeCannotActivateThroughADefaultAndExplicitApprovalCan(){
+    var prototype=Map.<String,Object>of("phase","PROTOTYPE");
+    assertFalse(SourceImportPolicy.activate(prototype,Map.of()));
+    assertTrue(SourceImportPolicy.activate(prototype,Map.of("activate_trajectory",true)));
+    assertTrue(SourceImportPolicy.activate(Map.of("phase","PLAN"),Map.of()));
+  }
+  @Test void sourceRevisionAndParallelScenariosDoNotBecomeFileEditionNumbers(){
+    var metadata=Map.<String,Object>of("engineering",Map.of("business_revision","rev#2","outcome_name","F-2 rev#2","series_name","F-2"));
+    var identity=SourceImportPolicy.identity(metadata,Map.of("file_edition_no",7));
+    assertEquals("rev#2",identity.get("business_revision"));
+    assertEquals("F-2",SourceImportPolicy.outcome(identity,"DESIGN"));
+    assertNotEquals(SourceImportPolicy.outcome(Map.of("series_name","Injector Max"),"DESIGN"),SourceImportPolicy.outcome(Map.of("series_name","Injector Most"),"DESIGN"));
+  }
+  @Test void duplicateSourceTargetNamesNeedCorrectionNotSilentLoss(){
+    assertThrows(IllegalArgumentException.class,()->SourceImportPolicy.requireUniqueTargetNames(List.of(Map.of("name","靶点E","md",3941),Map.of("name","靶点E","md",4241))));
+    assertDoesNotThrow(()->SourceImportPolicy.requireUniqueTargetNames(List.of(Map.of("name","靶点E"),Map.of("name","靶点F"))));
+  }
+  @Test void oldParsingMustNotBeReusedByAnUnchangedFileHash(){
+    assertFalse(SourceImportPolicy.currentParser(Map.of()));
+    assertTrue(SourceImportPolicy.currentParser(Map.of("business_parser_version",SourceImportPolicy.PARSER_VERSION)));
+  }
+}

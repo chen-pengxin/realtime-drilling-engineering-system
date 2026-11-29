@@ -36,6 +36,7 @@ class SourceParsedDataControllerTest {
       assertEquals(3, result.get("total"));
       assertEquals(460.0, ((Number) rows(result).get(0).get("md")).doubleValue());
       assertEquals("调整完", rows(result).get(0).get("remark"));
+      assertEquals(2, rows(result).get(0).get("_source_index"));
       var groups = (List<?>) result.get("datasets");
       assertEquals(1, groups.stream().filter(item -> "design_nodes".equals(((Map<?, ?>) item).get("key"))).count());
       assertTrue(groups.stream().noneMatch(item -> ((Map<?, ?>) item).get("key").toString().startsWith("trajectory:")));
@@ -59,6 +60,7 @@ class SourceParsedDataControllerTest {
       @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {
         if(sql.contains("SELECT metadata_json")) return List.of(Map.of("metadata_json",metadata));
         if(sql.contains("SELECT extraction_id")) return List.of(Map.of("extraction_id",3L,"payload_json",JSON.toJSONString(Map.of("locator","nodes:header:1","kind","DESIGN","rows",nodes))));
+        if(sql.contains("SELECT s.semantic_type")) return List.of();
         throw new AssertionError("Unexpected database query: " + sql);
       }
       @Override public int update(String sql,Object... args) { throw new AssertionError("A preview must not write data"); }

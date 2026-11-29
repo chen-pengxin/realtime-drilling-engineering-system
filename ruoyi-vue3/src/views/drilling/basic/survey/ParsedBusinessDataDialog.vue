@@ -9,6 +9,7 @@
             <el-table :data="cache[item.key]?.rows || []" border max-height="420" class="dataset-table">
               <el-table-column label="序号" width="70"><template #default="scope">{{ ((cache[item.key]?.pageNum || 1)-1)*(cache[item.key]?.pageSize || 20)+scope.$index+1 }}</template></el-table-column>
               <el-table-column v-for="column in cache[item.key]?.columns || []" :key="column.key" :prop="column.key" :label="column.label" min-width="155" show-overflow-tooltip><template #default="scope">{{ format(scope.row[column.key],column.key) }}</template></el-table-column>
+              <el-table-column v-if="item.key==='targets'" label="操作" width="90"><template #default="scope"><el-button link type="primary" @click="editTarget(scope.row)">修改名称</el-button></template></el-table-column>
             </el-table>
             <el-pagination v-if="cache[item.key]" v-model:current-page="cache[item.key].pageNum" v-model:page-size="cache[item.key].pageSize" :page-sizes="[20,50,100]" layout="total, sizes, prev, pager, next, jumper" :total="item.total" @current-change="load(item.key)" @size-change="sizeChanged(item.key)" />
           </div>
@@ -21,7 +22,9 @@
 <script setup>
 import {ref} from 'vue'
 import ResizableDialog from '@/components/ResizableDialog.vue'
-import {cleanedSourceData} from '@/api/drillingRegistry'
+import {cleanedSourceData,renameParsedTarget} from '@/api/drillingRegistry'
+import {ElMessageBox} from 'element-plus'
+const emit=defineEmits(['changed'])
 const open=ref(false),loading=ref(false),error=ref(''),datasets=ref([]),expanded=ref([]),cache=ref({})
 let fieldId,sourceId,serial=0
 const format=(value,key)=>value==null?'—':({GRID_NORTH:'网格北',TRUE_NORTH:'真北',MAGNETIC_NORTH:'磁北',ACTIVE:'启用',DRAFT:'草稿',FORBIDDEN:'禁用',ABSOLUTE:'绝对坐标',RELATIVE:'相对坐标'}[value]|| (typeof value==='object'?JSON.stringify(value):String(value)))
@@ -36,6 +39,7 @@ async function load(key){
   catch(e){if(request===serial){cache.value[key].loading=false;error.value=e.response?.data?.msg||e.message||'读取解析数据失败'}}
 }
 function sizeChanged(key){cache.value[key].pageNum=1;load(key)}
+async function editTarget(row){try{const {value}=await ElMessageBox.prompt('请核对原文靶点名称；修改仅用于本次关联，原件保留。','修改靶点名称',{inputValue:row.name,inputValidator:value=>!!value?.trim()||'请填写靶点名称'});await renameParsedTarget(fieldId,sourceId,row._source_index,value.trim());emit('changed');await load('targets')}catch(e){if(!['cancel','close'].includes(e))error.value=e.response?.data?.msg||e.message||'修改失败'}}
 function openChanged(keys){for(const key of keys)if(!cache.value[key])load(key)}
 defineExpose({show})
 </script>
