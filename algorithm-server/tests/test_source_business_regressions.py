@@ -72,6 +72,9 @@ def test_actual_history_targets_do_not_turn_early_completion_into_target_d():
     assert point['longitudinal_offset']==5.34 and '推后' in point['longitudinal_direction']
     assert '上偏' in point['remark']
     assert result['targets'][-1]['md']==4241
+    assert result['basic']['actual_tvd_m']==2434.9
+    assert result['basic']['well_bottom_north']==4183170.135
+    assert result['basic']['well_bottom_east']==19443791.87
 
 
 def test_design_form_cleans_once_for_entity_and_wellbore():

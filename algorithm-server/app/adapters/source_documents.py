@@ -147,7 +147,7 @@ def inspect_document(path,*,original_name=None,default_kind=None,selection=None)
  result=_inspect_document(path,original_name=original_name,default_kind=default_kind,selection=selection)
  result.setdefault('timings',{})['parse_total_ms']=(time.perf_counter()-started)*1000
  result['metadata']['parse_timings']=result['timings']
- result['metadata']['business_parser_version']='source-business-2026.11.29.2'
+ result['metadata']['business_parser_version']='source-business-2026.11.29.3'
  return result
 
 def _inspect_document(path,*,original_name=None,default_kind=None,selection=None):
@@ -299,7 +299,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  timings['business_clean_and_identity_ms']=(time.perf_counter()-stage)*1000
  for table in tables:
   table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations')},**table.reference}
-  table.reference['business_parser_version']='source-business-2026.11.29.2'
+  table.reference['business_parser_version']='source-business-2026.11.29.3'
   if engineering.get('coordinate_system_text'):
    table.reference.setdefault('coordinate_system_text',engineering['coordinate_system_text'])
   if engineering.get('coordinate_datum_name'):

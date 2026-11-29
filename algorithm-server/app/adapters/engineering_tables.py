@@ -140,6 +140,14 @@ def engineering_tables(document, text, metadata):
             if re.search('提前完钻|未中靶|未到达|未钻达',str(actual)):
                 current['_not_hit']=True
                 basic.setdefault('completion_status',str(actual))
+                # These are explicitly labelled well-bottom observations,
+                # not an actual hit at the surrounding design target.
+                for key,pattern in (('actual_depth_m',r'完钻井深\s*[:：；;]?\s*([\d.]+)'),('actual_tvd_m',r'完钻垂深\s*[:：；;]?\s*([\d.]+)')):
+                    found=re.search(pattern,str(actual))
+                    if found:basic[key]=float(found.group(1))
+                east,north=_actual_coordinates(actual)
+                if east is not None:basic['well_bottom_east']=east
+                if north is not None:basic['well_bottom_north']=north
             if design is not None:
                 design_key=next((key for pattern,key in ((r'井深|测深','md'),(r'垂深','tvd'),(r'闭合方位','closure_azimuth'),(r'靶方位','target_azimuth'),(r'水平位移','closure_distance')) if re.search(pattern,label)),None)
                 if design_key:
