@@ -8,9 +8,11 @@ class AutomationLatestFallbackTest {
   var db=new JdbcTemplate(){
    @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
     if(sql.contains("FROM anti_collision_task t")){
+     assertFalse(sql.substring(0,sql.indexOf("FROM")).contains("result_summary_json"));
      assertTrue(sql.contains("v.wellbore_id=?"));assertArrayEquals(new Object[]{13L,71L},args);
      return List.of(Map.of("task_id",9L,"reference_survey_version_id",123L,"result_summary_json","{\"profiles_stored_separately\":true,\"operational_risk_level\":\"RED\"}"));
     }
+    if(sql.startsWith("SELECT result_summary_json FROM anti_collision_task"))return List.of(Map.of("result_summary_json","{\"operational_risk_level\":\"RED\"}"));
     if(sql.contains("FROM anti_collision_result"))return List.of(Map.of("result_json","{\"neighbor_well_id\":7,\"neighbor_survey_version_id\":102,\"profile\":[{\"md\":300,\"sf\":0.8}]}"),Map.of("result_json","{\"neighbor_well_id\":7,\"neighbor_survey_version_id\":103,\"profile\":[{\"md\":300,\"sf\":2.8}]}"));
     throw new AssertionError(sql);
    }

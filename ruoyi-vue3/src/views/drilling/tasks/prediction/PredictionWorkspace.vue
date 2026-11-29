@@ -142,7 +142,7 @@ async function runPrediction() {
     if(result.status!=='SUCCEEDED') error.value=result.result?.message||'模型未返回预测结果'
     await loadHistory()
   } catch(e) {
-    if(run===generation) error.value=e.response?.data?.detail||e.message||'预测失败，请检查模型适配器'
+    if(run===generation){error.value=e.response?.data?.detail||e.message||'预测失败，请检查模型适配器';lastAutomaticInput=''}
   } finally { busy.value=false }
 }
 async function runAutomaticPrediction() {

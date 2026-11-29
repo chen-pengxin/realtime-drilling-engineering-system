@@ -97,10 +97,12 @@ public class EngineeringTableService {
     // repeated upload; trajectory publication has its own version semantics.
     Integer repeated=db.queryForObject("SELECT COUNT(*) FROM drilling_source_measurement m JOIN drilling_source_document old_source ON old_source.source_id=m.source_id JOIN data_file old_file ON old_file.file_id=old_source.file_id JOIN drilling_source_document incoming ON incoming.source_id=? JOIN data_file incoming_file ON incoming_file.file_id=incoming.file_id WHERE m.wellbore_id=? AND m.source_id<>? AND old_file.sha256=incoming_file.sha256",Integer.class,source,bore,source);
     if(repeated!=null&&repeated>0)return;
+    var batch=new ArrayList<Object[]>();
     for(Object item:records){var row=obj(item);var values=obj(row.get("values"));var units=obj(row.get("units"));
       String hash=NativeEngineSupport.hash(SurveyVersionMetadata.canonical(List.of(row.get("locator"),row.get("source_row"),values,units)));
-      db.update("INSERT INTO drilling_source_measurement(source_id,field_id,wellbore_id,survey_version_id,locator,source_row,record_sha256,md,observed_at,values_json,units_json) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE survey_version_id=COALESCE(VALUES(survey_version_id),survey_version_id)",source,field,bore,version,row.get("locator"),row.get("source_row"),hash,values.get("md"),values.get("timestamp"),JSON.toJSONString(values),JSON.toJSONString(units));
+      batch.add(new Object[]{source,field,bore,version,row.get("locator"),row.get("source_row"),hash,values.get("md"),values.get("timestamp"),JSON.toJSONString(values),JSON.toJSONString(units)});
     }
+    DrillingRowInsert.insert(db,"INSERT INTO drilling_source_measurement(source_id,field_id,wellbore_id,survey_version_id,locator,source_row,record_sha256,md,observed_at,values_json,units_json) VALUES",batch," ON DUPLICATE KEY UPDATE survey_version_id=COALESCE(VALUES(survey_version_id),survey_version_id)");
   }
 
   public void importTargets(Long field,Long boreId,Map<String,Object> metadata){

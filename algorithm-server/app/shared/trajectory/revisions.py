@@ -204,7 +204,7 @@ def preview_revision(payload):
     for change in changes:
         change["after"] = positions.get(change["md"])
     return {"stations": stored, "normalized_reference": normalized,
-            "table": standard_table(stations, kind=kind,target_mds=payload.get("target_mds",()),source_rows=clean), "issues": issues,
+            "table": standard_table(stations, kind=kind,target_mds=payload.get("target_mds",()),source_rows=clean) if payload.get("include_table",True) else [], "issues": issues,
             "has_error": any(i["severity"] == "ERROR" for i in issues),
             "count": len(stations), "calculation_method": "wellpath minimum curvature",
             "incremental_from_md": summary["affected_from_md"],

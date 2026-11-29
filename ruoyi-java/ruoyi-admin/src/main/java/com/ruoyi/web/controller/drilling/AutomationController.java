@@ -65,10 +65,14 @@ public class AutomationController {
   }
 
   static Map<String,Object> lastStoredNetwork(JdbcTemplate db,Long field,Long bore){
-    var tasks=db.queryForList("SELECT t.task_id,t.reference_survey_version_id,t.result_summary_json FROM anti_collision_task t JOIN drilling_trajectory_version v ON v.survey_version_id=t.reference_survey_version_id WHERE t.field_id=? AND v.wellbore_id=? AND t.status IN ('SUCCESS','INCOMPLETE') ORDER BY t.task_id DESC LIMIT 1",field,bore);
+    var tasks=db.queryForList("SELECT t.task_id,t.reference_survey_version_id FROM anti_collision_task t JOIN drilling_trajectory_version v ON v.survey_version_id=t.reference_survey_version_id WHERE t.field_id=? AND v.wellbore_id=? AND t.status IN ('SUCCESS','INCOMPLETE') ORDER BY t.task_id DESC LIMIT 1",field,bore);
     if(tasks.isEmpty())return Map.of();
     var task=tasks.get(0);var results=db.queryForList("SELECT result_json FROM anti_collision_result WHERE task_id=? ORDER BY result_id",task.get("task_id"));
-    var summary=AutomationInputs.obj(task.get("result_summary_json"));
+    // Keep large JSON out of ORDER BY filesort buffers. Fetch it by primary
+    // key only after selecting the newest task identity.
+    var summaries=db.queryForList("SELECT result_summary_json FROM anti_collision_task WHERE task_id=? AND field_id=?",task.get("task_id"),field);
+    if(summaries.isEmpty())return Map.of();
+    var summary=AutomationInputs.obj(summaries.get(0).get("result_summary_json"));
     // Network rows from older releases can lack the split-profile marker.
     // Persisted pair records are authoritative and preserve every wellbore.
     if(!results.isEmpty()){summary.putIfAbsent("results",List.of());summary.put("profiles_stored_separately",true);}

@@ -42,6 +42,7 @@ public class PredictionTaskController
     private final HttpClient client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(5)).build();
     private final JdbcTemplate jdbc;
     @org.springframework.beans.factory.annotation.Autowired private EngineeringConfigService engineeringConfigs;
+    @org.springframework.beans.factory.annotation.Autowired private NativeEngineSupport nativeEngine;
     private final ModelRepositoryController models;
     @org.springframework.beans.factory.annotation.Autowired private BuiltinAttitudeService builtin;
     @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.CenterTaskSnapshots centerSnapshots;
@@ -92,7 +93,7 @@ public class PredictionTaskController
                 """, Integer.class, inputFileId, fieldId);
         if (fileCount == null || fileCount == 0)
             throw new IllegalArgumentException("input_file_id must reference an active SURVEY or DATASET file in this field");
-        Map<String,Object> configRow=jdbc.queryForMap("SELECT * FROM drilling_field_config WHERE field_id=? AND status='0' AND effective_to IS NULL ORDER BY config_version DESC LIMIT 1",fieldId);
+        Map<String,Object> configRow=nativeEngine.config(fieldId);
         Map<String,Object> prediction=IncrementalLearningService.object(engineeringConfigs.defaults().get("prediction"));
         double step=number(payload.get("prediction_step"),number(prediction.get("predictionStep"),9));
         if(!Double.isFinite(step)||step<=0||step>1000)throw new IllegalArgumentException("预测步长必须在 0–1000 m 范围内");

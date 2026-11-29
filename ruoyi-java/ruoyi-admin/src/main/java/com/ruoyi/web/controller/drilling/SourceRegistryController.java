@@ -1774,6 +1774,9 @@ public class SourceRegistryController {
         && !Objects.equals(previous, id(body.get("expectedCurrentVersionId"))))
       throw new org.springframework.web.server.ResponseStatusException(
           org.springframework.http.HttpStatus.CONFLICT, "当前版本已变化，请刷新预览后再保存");
+    // Publication consumes canonical stations; the display table is built
+    // on demand by the separate preview/read endpoints.
+    payload.put("include_table",false);
     var calculated = engine.json("/source/preview", payload);
     if (Boolean.TRUE.equals(calculated.get("has_error")))
       throw new IllegalArgumentException("存在冲突或非法点，请处理后提交");
@@ -1914,11 +1917,9 @@ public class SourceRegistryController {
             r.get("curvature"),
             JSON.toJSONString(r)
           });
-    db.batchUpdate(
-        "INSERT INTO"
-            + " drilling_survey_station(survey_version_id,md,inclination,azimuth,north,east,tvd,dogleg,curvature,raw_json)"
-            + " VALUES(?,?,?,?,?,?,?,?,?,?)",
-        batch);
+    DrillingRowInsert.insert(db,
+        "INSERT INTO drilling_survey_station(survey_version_id,md,inclination,azimuth,north,east,tvd,dogleg,curvature,raw_json) VALUES",
+        batch,"");
     String referenceStatus = referenceStatus(ref, stations);
     ref.put("reference_status", referenceStatus);
     ref.put("evaluation_eligibility", "READY".equals(referenceStatus) ? "ELIGIBLE" : "BLOCKED");
