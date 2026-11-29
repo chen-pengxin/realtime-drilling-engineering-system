@@ -35,9 +35,10 @@ public class AutomationController {
     var jobs=db.queryForList("SELECT job_id,event_id,stage,status,input_json,result_json,error_message,attempts,created_at,started_at,finished_at FROM drilling_automation_job WHERE field_id=? AND wellbore_id=? ORDER BY job_id DESC LIMIT 200",fieldId,wellboreId);
     var selected=new LinkedHashMap<String,Map<String,Object>>();
     for(var job:jobs){
-      var sealed=AutomationInputs.obj(job.get("input_json"));
+      var sealed=AutomationInputs.obj(job.get("input_json"));job.remove("input_json");
+      String stage=job.get("stage").toString();selected.putIfAbsent(stage,job);
       if(!configuration.equals(String.valueOf(sealed.get("engineering_config_version")))||!Objects.equals(relations,sealed.get("relations_hash")))continue;
-      String stage=job.get("stage").toString();var result=AutomationInputs.obj(job.get("result_json"));job.remove("input_json");selected.putIfAbsent(stage,job);
+      var result=AutomationInputs.obj(job.get("result_json"));
       if(!Set.of("SUCCEEDED","INCOMPLETE","LAGGING").contains(String.valueOf(job.get("status"))))continue;
       boolean fresh=inputs.matchesHeads(sealed,false);
       if(!fresh&&!inputs.matchesHeads(sealed,true))continue;
@@ -56,7 +57,27 @@ public class AutomationController {
         if(!tasks.isEmpty()){var prediction=AutomationInputs.obj(tasks.get(0).get("result_json"));prediction.put("input_is_current",fresh);out.put("prediction",prediction);}
       }
     }
+    if(!out.containsKey("network")){
+      var saved=lastStoredNetwork(db,fieldId,wellboreId);
+      if(!saved.isEmpty()){out.put("network",saved);out.put("network_is_current",false);out.put("waiting_for_latest",true);}
+    }
     out.put("jobs",new ArrayList<>(selected.values()));return out;
+  }
+
+  static Map<String,Object> lastStoredNetwork(JdbcTemplate db,Long field,Long bore){
+    var tasks=db.queryForList("SELECT t.task_id,t.reference_survey_version_id,t.result_summary_json FROM anti_collision_task t JOIN drilling_trajectory_version v ON v.survey_version_id=t.reference_survey_version_id WHERE t.field_id=? AND v.wellbore_id=? AND t.status IN ('SUCCESS','INCOMPLETE') ORDER BY t.task_id DESC LIMIT 1",field,bore);
+    if(tasks.isEmpty())return Map.of();
+    var task=tasks.get(0);var results=db.queryForList("SELECT result_json FROM anti_collision_result WHERE task_id=? ORDER BY result_id",task.get("task_id"));
+    var summary=AutomationInputs.obj(task.get("result_summary_json"));
+    // Network rows from older releases can lack the split-profile marker.
+    // Persisted pair records are authoritative and preserve every wellbore.
+    if(!results.isEmpty()){summary.putIfAbsent("results",List.of());summary.put("profiles_stored_separately",true);}
+    var network=CollisionResultStorage.restore(summary,results);
+    network.put("task_id",task.get("task_id"));network.put("covered_survey_version_id",task.get("reference_survey_version_id"));
+    network.put("input_is_current",false);network.put("data_pending",true);network.put("history_restored",true);
+    network.put("last_completed_risk_level",network.get("operational_risk_level"));
+    network.put("operational_risk_level","UNKNOWN");network.put("risk_level","UNKNOWN");
+    return network;
   }
 
   @GetMapping(value="/events",produces="text/event-stream") @RequiresPermissions("drilling:well:list")

@@ -19,7 +19,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class NativeEngineSupport {
-  private static final String BOOT = UUID.randomUUID().toString();
   private static final long CONFIRMATION_CACHE_NANOS = java.time.Duration.ofMinutes(5).toNanos();
   private final ConcurrentMap<String, CachedConfirmation> confirmationCache = new ConcurrentHashMap<>();
 
@@ -188,7 +187,7 @@ public class NativeEngineSupport {
     long configVersion = ((Number) c.getOrDefault("engineering_config_version", 0)).longValue();
     long surveyRevision = surveyRevision(fieldId);
     putTiming(timings, "confirmation_survey_revision_seconds", phase);
-    String session = hash(BOOT + ":" + ShiroUtils.getSessionId());
+    String session = hash(String.valueOf(ShiroUtils.getSessionId()));
     String cacheKey = fieldId + ":" + ShiroUtils.getUserId() + ":" + session + ":" + configVersion + ":" + surveyRevision;
     var cached = confirmationCache.get(cacheKey);
     if (cached != null && cached.expiresAtNanos() > System.nanoTime()) {

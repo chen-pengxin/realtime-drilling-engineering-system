@@ -734,7 +734,7 @@ def validate_engine(payload: dict):
     from wellpath.api import calculate_uncertainty
     from wellpath.optimization.runner import ALGORITHMS
     model=ErrorModelConfig(**payload.get('error_model',{}));settings=model.resolved()
-    if payload.get('solver','SLSQP') not in (*ALGORITHMS, 'ALL'):raise ValueError('不支持的求解器')
+    if payload.get('solver','ALL') not in (*ALGORITHMS, 'ALL'):raise ValueError('不支持的求解器')
     if 'native_options' in payload:
       options=payload['native_options']
       from .tasks.replanning.native_profiles import ensure_native_profiles

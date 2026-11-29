@@ -69,8 +69,8 @@ async function refreshCollisionVersion(){
     if(t.configForm.algorithmDefaults.automation?.enabled!==false){
       const saved=await request({url:`/api/drilling/fields/${field}/automation/latest`,params:{wellboreId:bore},silentError:true})
       if(field!==t.fieldId.value||bore!==t.boreId.value)return
-      if(Number(saved.survey_version_id)===Number(t.versionId.value))network.value=saved.network||null
-      const failed=(saved.jobs||[]).find(j=>j.stage==='COLLISION'&&['FAILED','INCOMPLETE','WAITING_CONFIGURATION'].includes(j.status))
+      if(Number(saved.survey_version_id)===Number(t.versionId.value)&&saved.network)network.value=saved.network
+      const failed=(saved.jobs||[]).find(j=>['PREPARE','COLLISION'].includes(j.stage)&&['FAILED','INCOMPLETE','WAITING_CONFIGURATION','WAITING_APPROVAL','WAITING_INPUT','WAITING_NEIGHBORS'].includes(j.status))
       automaticError.value=failed?.error_message||(failed?JSON.parse(failed.result_json||'{}').message:'')||''
       if(saved.network)await t.loadHistory()
       lastAutoRefresh.value=new Date().toLocaleTimeString();return

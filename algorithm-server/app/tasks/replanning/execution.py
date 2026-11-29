@@ -18,7 +18,7 @@ import time
 
 _slots = threading.BoundedSemaphore(max(1, int(os.getenv('DRILLING_PLANNING_WORKERS', '2'))))
 _worker_count = max(1, int(os.getenv('DRILLING_PLANNING_WORKERS', '2')))
-_ALL_SOLVERS = ('SLSQP', 'trust-constr', 'COBYLA', 'COBYQA')
+from .algorithms import ALGORITHMS as _ALL_SOLVERS
 
 
 class _PersistentWorker:
@@ -71,15 +71,16 @@ class _PersistentWorker:
         self._stop()
         self._start()
 
-    def run(self, payload, seconds):
+    def run(self, payload, seconds, cancelled=None):
         with self._lock:
             if self._process is None or self._process.poll() is not None:
                 self._start()
             response_queue = queue.Queue(maxsize=1)
 
+            process=self._process
             def read_response():
                 try:
-                    line = self._process.stdout.readline()
+                    line = process.stdout.readline()
                     response_queue.put(line if line else None)
                 except Exception:
                     response_queue.put(None)
@@ -89,7 +90,18 @@ class _PersistentWorker:
             try:
                 self._process.stdin.write(json.dumps(payload, allow_nan=False) + '\n')
                 self._process.stdin.flush()
-                line = response_queue.get(timeout=seconds)
+                deadline=time.monotonic()+seconds
+                while True:
+                    if cancelled is not None and cancelled.is_set():
+                        self.restart()
+                        raise PlanningWorkerFailed('并行组已有结果，该算法已停止')
+                    remaining=deadline-time.monotonic()
+                    if remaining<=0:raise queue.Empty()
+                    try:
+                        line=response_queue.get(timeout=min(.05,remaining))
+                        break
+                    except queue.Empty:
+                        if time.monotonic()>=deadline:raise
             except queue.Empty as exc:
                 self.restart()
                 raise PlanningDeadline(
@@ -127,14 +139,15 @@ class _PersistentWorkerPool:
             for worker in self._workers:
                 self._available.put(worker)
 
-    def run(self, payload, seconds):
+    def run(self, payload, seconds, cancelled=None):
+        if cancelled is not None and cancelled.is_set():raise PlanningWorkerFailed('并行任务已停止')
         self.warm()
         try:
             worker = self._available.get(timeout=max(0.1, seconds))
         except queue.Empty as exc:
             raise PlanningBusy('再规划计算资源正忙，请稍后重试') from exc
         try:
-            return worker.run(payload, seconds)
+            return worker.run(payload, seconds, cancelled)
         finally:
             self._available.put(worker)
 
@@ -147,8 +160,8 @@ class _PersistentWorkerPool:
 
 
 _persistent_workers = _PersistentWorkerPool(_worker_count)
-# Keep a dedicated four-worker pool for an “all algorithms” request. Reusing
-# the normal pool here would serialize four solvers behind the default two
+# Keep a dedicated pool for all registered algorithms. Reusing
+# the normal pool here would serialize solvers behind the default two
 # worker slots and make the comparison misleading.
 _all_persistent_workers = _PersistentWorkerPool(len(_ALL_SOLVERS))
 
@@ -166,6 +179,8 @@ class PlanningWorkerFailed(RuntimeError):
 
 
 def _run_worker(payload, seconds, command=None, pool=None):
+    # A worker runs one optimizer; public ALL requests are expanded above it.
+    payload={**payload,'solver':payload.get('solver','SLSQP')}
     # Tests and explicit commands retain the disposable-process behavior. The
     # production path reuses a prewarmed process to remove import/startup cost.
     if command is None:
@@ -216,7 +231,7 @@ def _run_worker(payload, seconds, command=None, pool=None):
 def _run_all_algorithms(payload, seconds):
     """Race all native optimizers and return the first valid plan.
 
-    The four algorithms receive identical input.  The first result that has a
+    All registered algorithms receive identical input.  The first result that has a
     usable trajectory and passes the worker's terminal validation wins; later
     results are discarded.  This keeps the response latency equal to the
     fastest solver instead of waiting for the slowest or comparing objective
@@ -224,12 +239,17 @@ def _run_all_algorithms(payload, seconds):
     """
     started = time.monotonic()
     request = payload.model_dump() if hasattr(payload, 'model_dump') else dict(payload)
+    cancelled=threading.Event()
+    class RacePool:
+        def run(self,payload,budget):
+            return _all_persistent_workers.run(payload,budget,cancelled)
+    race_pool=RacePool()
     executor = ThreadPoolExecutor(max_workers=len(_ALL_SOLVERS), thread_name_prefix='planning-all')
     futures = {}
     for solver in _ALL_SOLVERS:
         item = dict(request)
         item['solver'] = solver
-        futures[executor.submit(_run_worker, item, seconds, None, _all_persistent_workers)] = solver
+        futures[executor.submit(_run_worker, item, seconds, None, race_pool)] = solver
 
     finished = []
     winner = None
@@ -247,7 +267,8 @@ def _run_all_algorithms(payload, seconds):
                     value = future.result()
                     finished.append((solver, value, None))
                     status = str(value.get('status') or '').upper() if isinstance(value, dict) else ''
-                    valid = status in {'SUCCESS', 'FEASIBLE_NOT_CONVERGED', 'BEST_EFFORT'} and bool(value.get('trajectory'))
+                    valid = (status in {'SUCCESS', 'FEASIBLE_NOT_CONVERGED', 'BEST_EFFORT'}
+                             and bool(value.get('trajectory')) and bool(value.get('feasible_solution')))
                     if valid and winner is None:
                         winner = (solver, value)
                         break
@@ -256,8 +277,9 @@ def _run_all_algorithms(payload, seconds):
             if winner is not None:
                 break
     finally:
-        # Running workers may finish their own bounded request in the
-        # background; their results are intentionally discarded.
+        # Stop sibling numerical processes as soon as one verified result
+        # wins; their pool slots must not stay busy until the full deadline.
+        cancelled.set()
         for future in futures:
             if not future.done():
                 future.cancel()

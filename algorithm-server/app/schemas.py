@@ -205,7 +205,7 @@ class PlanningInput(BaseModel):
     start_inclination: float = Field(ge=0, le=180)
     start_azimuth: float
     target: TargetInput
-    solver: str = "SLSQP"
+    solver: str = "ALL"
     # Geometry and segment layout use the native well_control_iscwsa fields in
     # native_options; no application-defined planning scenario is accepted.
     max_dogleg_deg_per_30m: float = Field(default=6.0, gt=0)

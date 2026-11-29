@@ -43,6 +43,7 @@ const labels={
   COBYLA:'COBYLA',
   COBYQA:'COBYQA',
   SLSQP:'SLSQP',
+  SLSQP_ECI:'SLSQP-ECI',
   maxiter:'最大迭代次数',
   gtol:'梯度容差',
   tol:'收敛容差',

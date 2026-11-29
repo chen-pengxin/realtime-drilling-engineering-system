@@ -25,3 +25,14 @@ export function neighborChanges(rows) {
     pinnedVersionId: row.version_policy === 'PINNED' ? row.survey_version_id : null
   }))
 }
+
+
+export function neighborForScan(neighbors, scan={}) {
+  const same=(a,b)=>a!=null&&b!=null&&String(a)===String(b)
+  const version=neighbors.find(row=>same(row.survey_version_id,scan.neighbor_survey_version_id))
+  if(version)return version
+  const bore=neighbors.find(row=>same(row.wellbore_id,scan.neighbor_wellbore_id??scan.wellbore_id))
+  if(bore)return bore
+  const wells=neighbors.filter(row=>same(row.well_id,scan.neighbor_well_id))
+  return wells.length===1?wells[0]:undefined
+}

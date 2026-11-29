@@ -49,3 +49,6 @@ from .tasks.anticollision.tool_parameters import install_tool_parameter_adapter
 install_tool_parameter_adapter()
 from .tasks.anticollision.uncertainty_frames import install_frame_adapter
 install_frame_adapter()
+
+from .tasks.replanning.algorithms import install as install_planning_algorithms
+install_planning_algorithms()

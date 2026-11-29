@@ -17,7 +17,7 @@ from wellpath.planning.problem import PlanningProblem
 from wellpath.planning.geometry_problem import samples
 from wellpath.planning.replanning_problem import ReplanningProblem
 from wellpath.workflows.scenario_replanning import make_initial as native_make_initial
-from wellpath.optimization.runner import solve_algorithm as native_solve_algorithm
+from app.tasks.replanning.algorithms import dispatch as native_solve_algorithm
 from wellpath.anticollision.error_models.propagation import rev0_covariance
 from wellpath.anticollision.uncertainty import interpolate_cov
 from app.tasks.anticollision.evaluation import (
@@ -746,7 +746,8 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
 def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),max_iterations=500,random_seed=17,*,history=None,segment_bounds=None,native_options=None,target_inclination=None,target_azimuth=None,obstacle_identities=None,reference_uncertainty=None,obstacle_uncertainties=None):
     plan_started = time.perf_counter()
     c=constraints or PlanningConstraints();settings=c.error_model.for_survey(reference_uncertainty).resolved()
-    if solver not in ('SLSQP','trust-constr','COBYLA','COBYQA'):raise ValueError('新引擎支持 SLSQP、trust-constr、COBYLA、COBYQA；旧GA/IPOPT已移除')
+    from .algorithms import ALGORITHMS
+    if solver not in ALGORITHMS:raise ValueError('不支持的求解算法：'+str(solver))
     if c.collision_constraint!='SEPARATION_FACTOR_AND_CENTER_DISTANCE':
         raise ValueError('再规划必须同时使用分离系数和中心距联合防碰约束')
     if not math.isfinite(c.centerline_min_distance_m) or c.centerline_min_distance_m <= 0:

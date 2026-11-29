@@ -40,6 +40,7 @@
  </div>
 </template>
 <script setup>
+import {neighborForScan} from '@/utils/neighborSelection'
 import {ref,computed,watch,nextTick,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
 import {loadPlotly,chartPalette,plotConfig} from '@/utils/plotlyRuntime'
 import {riskColors,riskLabels,trajectoryColors} from '@/utils/trajectoryColors'
@@ -54,7 +55,7 @@ const selectedPair=computed(()=>rows.value.find(p=>pairKey(p)===String(selectedI
 const fmt=(v,precision=3)=>v==null||!Number.isFinite(Number(v))?'—':Number(v).toFixed(precision)
 const riskName=v=>riskLabels[v]||({GREEN:'安全'}[v]||v||'—')
 const riskStyle=v=>({color:riskColors[v]||riskColors.BLUE,borderColor:riskColors[v]||riskColors.BLUE})
-const name=p=>{if(p.scope==='REFERENCE')return '正钻井眼';const n=props.neighbors.find(n=>String(n.survey_version_id)===String(p.neighbor_survey_version_id)||String(n.well_id)===String(p.neighbor_well_id)||String(n.wellbore_id)===String(p.neighbor_well_id));return n?`${n.well_code||n.well_name||'邻井'} / ${n.wellbore_name||n.wellbore_code||''}`:`邻井 ${p.neighbor_well_id||''}`}
+const name=p=>{if(p.scope==='REFERENCE')return '正钻井眼';const n=neighborForScan(props.neighbors,p);return n?`${n.well_code||n.well_name||'邻井'} / ${n.wellbore_name||n.wellbore_code||''}`:`邻井 ${p.neighbor_well_id||''}`}
 const scanTotal=computed(()=>rows.value.reduce((total,pair)=>total+(pair.profile?.length||0),0))
 const reportProfiles=computed(()=>rows.value.map(pair=>{
  const profile=Array.isArray(pair.profile)?pair.profile:[]
@@ -76,7 +77,7 @@ const scanRows=computed(()=>{
 function point(p){return Array.isArray(p)?{north:p[0],east:p[1],tvd:p[2]}:p||{}}
 function matchingTrajectories(pair){
  const visible=props.trajectories.filter((t,i)=>!props.hidden.includes(String(t.id??i))&&(t.points||[]).length)
- const selectedNeighbor=props.neighbors.find(n=>String(n.survey_version_id)===String(pair?.neighbor_survey_version_id)||String(n.well_id)===String(pair?.neighbor_well_id)||String(n.wellbore_id)===String(pair?.wellbore_id))
+ const selectedNeighbor=neighborForScan(props.neighbors,pair||{})
  const neighbor=visible.find(t=>String(t.survey_version_id)===String(pair?.neighbor_survey_version_id))||visible.find(t=>selectedNeighbor&&String(t.wellbore_id)===String(selectedNeighbor.wellbore_id))
  const planned=props.trajectories.some(t=>String(t.kind).toUpperCase()==='PLANNED')
  const reference=planned?visible.find(t=>String(t.kind).toUpperCase()==='PLANNED'):visible.find(t=>String(t.kind).toUpperCase()==='ACTUAL'&&t.role!=='NEIGHBOR')
