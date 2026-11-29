@@ -40,6 +40,16 @@ def survey_metadata(text):
     if not zone:
         zone=re.search(r'(?im)^[ \t]*Projection[ \t]*[:：|][ \t]*((?:UTM|Zone|Gauss)[^\n|]{1,120})',text)
     if datum:result['coordinate_datum_name']=datum.group(1).strip()
+    if datum:
+        value=datum.group(1).strip()
+        if re.search(r'绝对坐标|absolute\s+coordinates?',value,re.I):result['coordinates_are_offsets']=False
+        elif re.search(r'相对坐标|relative\s+coordinates?|offset\s+coordinates?',value,re.I):result['coordinates_are_offsets']=True
+        if re.search(r'局部坐标|本地坐标|模拟平面坐标|local\s+(?:cartesian\s+)?(?:grid|coordinate)',value,re.I):
+            result.update(coordinate_system='LOCAL_ENU',local_frame_id=value,local_frame_explicit=True)
+    tie=re.search(r'(?:测深与垂深基准|深度基准)\s*[:：|]\s*井口为\s*0\s*向下为正',text)
+    if tie:
+        result.update(depth_datum='WELLHEAD',depth_datum_elevation_m=0.)
+        evidence.append({'field':'depth_datum','text':tie.group(0),'line':text.count('\n',0,tie.start())+1})
     if zone:result['projection_zone']=zone.group(1).strip()
     if datum and zone and not epsg_codes:
         utm=re.search(r'(?:UTM(?:\s+Zone)?|Zone)\s*(\d{1,2})\s*([NS])\b',zone.group(1),re.I)

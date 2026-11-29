@@ -160,7 +160,7 @@ public class SourceRegistryController {
     boolean crs = ref.get("crs") != null && !Objects.toString(ref.get("crs"), "").isBlank();
     boolean confirmedLocal = !Objects.toString(ref.get("local_frame_id"), "").isBlank()
         && "LOCAL_ENU".equals(ref.get("coordinate_system"))
-        && Set.of("READY","CONFIRMED").contains(Objects.toString(ref.get("reference_status"), ""));
+        && (Set.of("READY","CONFIRMED").contains(Objects.toString(ref.get("reference_status"), "")) || Boolean.TRUE.equals(ref.get("local_frame_explicit")));
     boolean vertical = ref.get("depth_datum_elevation_m") != null
         && !Objects.toString(ref.get("depth_datum"), "").isBlank();
     boolean validSurvey = stations != null && stations.size() >= 2;
@@ -739,7 +739,7 @@ public class SourceRegistryController {
     if("DESIGN".equals(kind)&&sourceTables.get("design_nodes") instanceof List<?> nodes&&!nodes.isEmpty()){
       var node=obj(nodes.get(0));if(finite(node.get("md"),"井深")<finite(firstSource.get("md"),"井深"))firstSource=node;
     }
-    boolean sourceOffsets=JSON.toJSONString(chosen.get("headers")).matches("(?s).*(北坐标|东坐标|北位移|东位移|（N）值|（E）值).*");
+    boolean sourceOffsets=SourceCoordinateSemantics.offsets(reference,JSON.toJSONString(chosen.get("headers")));
     for(String axis:List.of("north","east","tvd","md"))if(firstSource.get(axis)!=null){Object value=firstSource.get(axis);if(sourceOffsets&&Set.of("north","east").contains(axis)&&reference.get("wellhead_"+axis) instanceof Number anchor)value=((Number)value).doubleValue()+anchor.doubleValue();reference.putIfAbsent("origin_"+axis,value);}
     var tool=obj(reference.get("survey_tool"));
     if(Objects.toString(tool.get("name"),"").isBlank())reference.put("instrument_status","NOT_RECORDED");
@@ -1071,7 +1071,7 @@ public class SourceRegistryController {
     var reference = obj(version.get("reference"));
     var sourceRef=reference.get("source_reference") instanceof Map<?,?>?obj(reference.get("source_reference")):obj(obj(source.get("payload_json")).get("reference"));
     String headers=JSON.toJSONString(obj(source.get("payload_json")).get("headers"));
-    boolean offsets=headers.matches("(?s).*(北坐标|东坐标|南北位移|东西位移|（N）值|（E）值).*");
+    boolean offsets=SourceCoordinateSemantics.offsets(sourceRef,headers);
     if(offsets){sourceRef.put("coordinates_are_offsets",true);sourceRef.put("origin_north",reference.getOrDefault("wellhead_north",reference.getOrDefault("origin_north",0)));sourceRef.put("origin_east",reference.getOrDefault("wellhead_east",reference.getOrDefault("origin_east",0)));}
     var exportStations=(List<Map<String,Object>>)version.get("stations");
     if("designNodes".equals(tableRole)&&tableData.get("design_nodes") instanceof List<?> nodes&&!nodes.isEmpty()){
@@ -1790,7 +1790,7 @@ public class SourceRegistryController {
       var tables=obj(obj(structured.get(0).get("metadata_json")).get("engineering_tables"));
       ref.put("source_engineering_basic",tables.getOrDefault("basic",Map.of()));
       if("DESIGN".equals(kind))ref.put("design_targets",tables.getOrDefault("targets",List.of()));
-      if(tables.get("design_nodes") instanceof List<?> nodes&&!nodes.isEmpty()){ref.put("design_nodes",nodes);ref.put("design_nodes_are_offsets",true);}
+      if(tables.get("design_nodes") instanceof List<?> nodes&&!nodes.isEmpty()){ref.put("design_nodes",nodes);ref.put("design_nodes_are_offsets",SourceCoordinateSemantics.offsets(obj(payload.get("reference")),JSON.toJSONString(payload.get("headers"))));}
       if("DESIGN".equals(kind)){
         ref.put("design_details",stations);ref.put("design_details_are_offsets",false);
         ref.put("engineering_locators",tables.getOrDefault("locators",Map.of()));

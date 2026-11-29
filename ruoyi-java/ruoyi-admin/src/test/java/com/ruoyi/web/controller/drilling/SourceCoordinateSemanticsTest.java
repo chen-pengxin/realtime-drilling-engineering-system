@@ -1,0 +1,18 @@
+package com.ruoyi.web.controller.drilling;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+class SourceCoordinateSemanticsTest {
+ @Test void absoluteCoordinatesNeverReceiveWellheadTwice(){
+  assertFalse(SourceCoordinateSemantics.offsets(Map.of("coordinates_are_offsets",false),"北坐标N 东坐标E"));
+  assertFalse(SourceCoordinateSemantics.offsets(Map.of("coordinate_datum_name","模拟平面坐标 网格北 N/E为绝对坐标"),"北坐标N 东坐标E"));
+  assertTrue(SourceCoordinateSemantics.offsets(Map.of(),"北坐标N 东坐标E"));
+  assertTrue(SourceCoordinateSemantics.offsets(Map.of("coordinates_are_offsets",true),"North East"));
+ }
+ @Test void explicitLocalFrameAndWellheadDatumAreUsableButNamedDatumAloneIsNot(){
+  var ref=new HashMap<String,Object>(Map.of("origin_north",1000000,"origin_east",999997,"coordinate_system","LOCAL_ENU","local_frame_id","declared-grid","local_frame_explicit",true,"depth_datum","WELLHEAD","depth_datum_elevation_m",0));
+  var rows=List.<Map<String,Object>>of(Map.of("md",0,"inclination",0,"azimuth",0,"north",1000000,"east",999997,"tvd",0),Map.of("md",1,"inclination",0,"azimuth",0,"north",1000000,"east",999997,"tvd",1));
+  assertEquals("READY",SourceRegistryController.referenceStatus(ref,rows));
+  ref.remove("local_frame_explicit");assertNotEquals("READY",SourceRegistryController.referenceStatus(ref,rows));
+ }
+}
