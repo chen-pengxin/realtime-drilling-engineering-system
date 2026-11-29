@@ -1318,7 +1318,7 @@ public class SourceRegistryController {
 
   @PutMapping("/sources/{sourceId}/review")
   @RequiresPermissions("drilling:well:survey:import")
-  @Transactional
+  @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
   public Map<String,Object> confirmReview(@PathVariable Long fieldId, @PathVariable Long sourceId,
       @RequestBody Map<String,Object> body) {
     long confirmationStarted=System.nanoTime();
