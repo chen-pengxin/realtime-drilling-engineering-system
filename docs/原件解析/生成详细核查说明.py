@@ -7,6 +7,8 @@ from urllib.parse import quote
 from 核查工具 import ROOT,DOCS,EVIDENCE,dump
 from 基础层级版本核查 import enrich
 
+SNAPSHOT_NOTICE=f'> 修复前审计快照：本文保留当时的原始结果。2026-11-29的代码修复、逐文件对照及浏览器证据请看 [解析匹配修复与回归结果.md](<{DOCS/"解析匹配修复与回归结果.md"}>)；不要把下文旧结果当作最新解析输出。'
+
 LABEL_SOURCE=ROOT/'ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/SourceParsedDataController.java'
 APPENDIX=ROOT/'ruoyi-vue3/src/utils/appendixTables.js'
 LABELS=dict(re.findall(r'\{"(\w+)","([^"]+)"\}',LABEL_SOURCE.read_text()))
@@ -278,7 +280,7 @@ def build():
         dump(folder/'基本信息层级版本核查.json',identity_audit)
         gaps=gaps_for(n,r,raw);inventory=coverage(raw,r);dump(folder/'逐项缺口.json',gaps);dump(folder/'原文处理清单.json',inventory)
         source=Path(item['source']);title=source.name
-        out=[f'# {title} 解析及系统匹配核查','',f'<!-- source-path: {source} -->','本次检查对象为 `realtime-drilling-engineering-system`。这里记录当前解析器真正返回的值及现有前后端接收关系；没有修改解析器、没有上传、没有确认发布、没有连接数据库。下文“已匹配”表示已有字段接收路径，不表示这份原件本次已经在系统页面或数据库中出现。','',
+        out=[f'# {title} 解析及系统匹配核查','',SNAPSHOT_NOTICE,'',f'<!-- source-path: {source} -->','本次检查对象为 `realtime-drilling-engineering-system`。这里记录当前解析器真正返回的值及现有前后端接收关系；没有修改解析器、没有上传、没有确认发布、没有连接数据库。下文“已匹配”表示已有字段接收路径，不表示这份原件本次已经在系统页面或数据库中出现。','',
              '## 1 原件和本次结论','',f'原件：{link(title,source)}。', '']
         out+=mdtable(['检查项','本次结果'],[['SHA-256',run['sha256']],['文件字节数',run['source_bytes']],['真实格式',run['format']],['检查时间',run['executed_at']],
              ['解析器状态',run['status']],['业务匹配结论','部分匹配，存在下列具体缺口' if gaps else '未发现已核对范围内的缺口'],['本次解析耗时（秒）',round(run['parse_seconds'],6)],
@@ -389,7 +391,7 @@ def build():
         print(n,item['report'],'缺口',len(gaps),flush=True)
     dump(EVIDENCE/'逐文件汇总.json',summary)
     for index,title,selected in [('README.md','21份原件逐文件核查索引',summary),('米41-37YH3解析说明索引.md','米41-37YH3六份原件逐文件核查索引',[s for s in summary if s['number']>=16])]:
-        lines=['# '+title,'','项目：`realtime-drilling-engineering-system`。每份MD独立包含实际输出、字段/页面对应、漏解析、已解析未匹配、清洗记录和原文证据。不要只看PARSED或条数判断完成。','',
+        lines=['# '+title,'',SNAPSHOT_NOTICE,'','项目：`realtime-drilling-engineering-system`。每份MD独立包含实际输出、字段/页面对应、漏解析、已解析未匹配、清洗记录和原文证据。不要只看PARSED或条数判断完成。','',
                '本次只改文档与核查工具，没有修改应用解析器，没有向系统上传、确认或入库。','',
                '集中阅读全部问题、原文依据、原因和修复表：'+link('21份原件解析与系统匹配问题汇总.md',DOCS/'21份原件解析与系统匹配问题汇总.md')+'。该文件包含完整汇总正文，不只是本索引的链接清单。','']
         lines+=mdtable(['编号','逐份说明','靶区','设计节点','设计详细点','实测主表','实钻入靶（含问题记录）','缺口项数'],[[s['number'],link(s['report'],DOCS/s['report']),s['counts']['targets'],s['counts']['design_nodes'],s['counts']['design_details'],s['counts']['survey'],s['counts']['target_points'],s['gaps']] for s in selected])

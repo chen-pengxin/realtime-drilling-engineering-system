@@ -1,0 +1,1062 @@
+{
+  "name": "Well Summary F-2.pdf",
+  "sha256": "54dc7b15bcca30639b2cc9a06aa41cad14117f4d8701a11b0a12b06710aa7505",
+  "size": 58521,
+  "format": "pdf",
+  "trajectories": [],
+  "diagnostics": [],
+  "metadata": {
+    "block_code": "15/9",
+    "company": "Norway",
+    "project": "SLEIPNER",
+    "well_name": "F-2",
+    "site_name": "Volve F",
+    "north_reference_text": "Grid",
+    "coordinate_datum_name": "European 1950 - Mean Using Well Reference Point",
+    "projection_zone": "Zone 31N (0 E to 6 E) Using geodetic scale factor",
+    "depth_datum": "Rotary Table @ 54.90m (Rotary Table)",
+    "site_north": 6478563.53,
+    "site_east": 435050.02,
+    "meridian_convergence": -0.95,
+    "depth_datum_elevation_m": 54.9,
+    "north_reference": "GRID_NORTH",
+    "crs": "EPSG:23031",
+    "wellhead_north": 6478564.74,
+    "wellhead_east": 435047.6,
+    "latitude": 58.44162352777777,
+    "longitude": 1.8874384166666667,
+    "survey_metadata_evidence": [
+      {
+        "field": "crs",
+        "text": "Geo Datum | European 1950 - Mean Using Well Reference Point; Map Zone | Zone 31N (0 E to 6 E) Using geodetic scale factor",
+        "line": 16
+      },
+      {
+        "field": "north_reference",
+        "text": "North Reference | Grid",
+        "line": 9
+      },
+      {
+        "field": "meridian_convergence",
+        "text": "Grid Convergence | -0.95 °",
+        "line": 28
+      }
+    ],
+    "document_role": "WELL_SUMMARY",
+    "trajectory_kind": "ACTUAL",
+    "source_phase": "",
+    "well": "F-2",
+    "site": "Volve F",
+    "multi_well": false,
+    "engineering_tables": {
+      "basic": {
+        "well": "F-2",
+        "coordinate_system": "EPSG:23031",
+        "north_reference": "GRID_NORTH",
+        "depth_datum": "Rotary Table @ 54.90m (Rotary Table)",
+        "north": 6478564.74,
+        "east": 435047.6,
+        "meridian_convergence": -0.95
+      },
+      "targets": [],
+      "design_nodes": [],
+      "design_details": [],
+      "survey": [],
+      "target_points": [],
+      "locators": {}
+    },
+    "business_measurements": {
+      "records": [],
+      "catalogue": [],
+      "issues": [],
+      "allowed_fields": [
+        "md",
+        "timestamp",
+        "inclination",
+        "azimuth",
+        "tvd",
+        "horizontal_length",
+        "total_displacement",
+        "offset_north",
+        "offset_east",
+        "closure_distance",
+        "closure_azimuth",
+        "northing",
+        "easting",
+        "toolface",
+        "rpm",
+        "wob",
+        "rop",
+        "flow",
+        "pressure",
+        "temperature",
+        "gamma",
+        "resistivity",
+        "gravity_x",
+        "gravity_y",
+        "gravity_z",
+        "magnetic_x",
+        "magnetic_y",
+        "magnetic_z",
+        "total_gravity",
+        "total_magnetic",
+        "shock",
+        "vibration"
+      ],
+      "excluded_business_types": [
+        "CASING",
+        "TUBULAR"
+      ]
+    },
+    "entity_basic": {
+      "values": {
+        "WELL": {
+          "coordinate_system": "EPSG:23031",
+          "depth_datum": "Rotary Table @ 54.90m (Rotary Table)",
+          "east": 435047.6,
+          "meridian_convergence": -0.95,
+          "north": 6478564.74,
+          "north_reference": "GRID_NORTH"
+        }
+      },
+      "evidence": [
+        {
+          "scope": "WELL",
+          "field": "coordinate_system",
+          "source_path": "engineering_tables.basic.coordinate_system"
+        },
+        {
+          "scope": "WELL",
+          "field": "depth_datum",
+          "source_path": "engineering_tables.basic.depth_datum"
+        },
+        {
+          "scope": "WELL",
+          "field": "east",
+          "source_path": "engineering_tables.basic.east"
+        },
+        {
+          "scope": "WELL",
+          "field": "meridian_convergence",
+          "source_path": "engineering_tables.basic.meridian_convergence"
+        },
+        {
+          "scope": "WELL",
+          "field": "north",
+          "source_path": "engineering_tables.basic.north"
+        },
+        {
+          "scope": "WELL",
+          "field": "north_reference",
+          "source_path": "engineering_tables.basic.north_reference"
+        }
+      ]
+    },
+    "business_cleaning": {
+      "excluded_semantic_types": [
+        "CASING"
+      ],
+      "excluded_locators": [],
+      "original_preserved": true
+    },
+    "parse_timings": {
+      "decode_and_structure_ms": 25.621583990869112,
+      "trajectory_extract_ms": 12.036000000080094,
+      "business_clean_and_identity_ms": 1.9321669969940558,
+      "parse_total_ms": 39.59541700896807
+    },
+    "business_parser_version": "source-business-2026.11.29.3"
+  },
+  "text_excerpt": "原文参数 | 原文值\nCompany | Norway\nLocal Co-ordinate Reference | Site Volve F\nProject | SLEIPNER\nTVD Reference | Rotary Table @ 54.90m (Rotary Table)\nSite | Volve F\nMD Reference | Rotary Table @ 54.90m (Rotary Table)\nWell | F-2\nNorth Reference | Grid\nSurvey Calculation Method | Minimum Curvature\nDatabase | Production EDM P246N\n原文参数 | 原文值\n名称 | SLEIPNER, Norway\nMap System | Universal Transverse Mercator\nSystem Datum | Mean Sea Level\nGeo Datum | European 1950 - Mean Using Well Reference Point\nMap Zone | Zone 31N (0 E to 6 E) Using geodetic scale factor\n原文参数 | 原文值\n名称 | Volve F, 15/9\nSite Position | \nNorthing | 6,478,563.53 m\nLatitude | 58° 26' 29.8068 N\nFrom | Map\nEasting | 435,050.02 m\nLongitude | 1° 53' 14.9285 E\nPosition Uncertainty | 0.00 m\nSlot Radius | 13.200 in\nGrid Convergence | -0.95 °\n原文参数 | 原文值\n名称 | F-2\nNorthing | 6,478,564.74 m\nLatitude | 58° 26' 29.8447 N\nWell Position +N/-S | 1.21 m\nEasting | 435,047.60 m\nLongitude | 1° 53' 14.7783 E\n+E/-W | -2.42 m\nWellhead Depth | 91.00 m\nWater Depth | 91.00 m\nPosition Uncertainty | 0.00 m\n井眼 / Wellpath | 测斜记录 / Survey | 起始井深 / From | 终止井深 / To | 日期 / Date | 版本 / Version\n |  | m | m |  | \n井眼 / Wellpath | 方案 / Plan | 主方案 / Principal Plan | 起始井深 / From | 终止井深 / To | 生效日期 / Effective Date | 版本 / Version\n |  |  | m | m |  | \nF-2 | F-2 rev#2 STGAL 151015 | Yes | 145.9 | 3849.85 |  | \nF-2 | F-2 Injector Max,MZ DRAFT FOR COST,211108 | No | 145.9 | 3708.99 |  | \nF-2 | F-2 Injector Most DRAFT FOR COST ,MZ,211108 | No | 145.9 | 3545.0 |  | \nF-2 | F-2 Producer Max DRAFT FOR COST,MZ,211108 | No | 145.9 | 3728.62 |  | \nF-2 | F-2 Producer Most DRAFT FOR COST,MZ,211108 | No | 145.9 | 3131.12 |  | \nF-2 | F-2 Rev #0.0 LS150806 | No | 145.9 | 524.9 |  | \nF-2 | F-2 rev#1 STGAL 141015 | No | 145.9 | 3925.74 |  | \nF-2 | F2 Injector 170907 | No | 145.9 | 3597.36 |  | \nNorway\nSLEIPNER\nVolve F\nF-2\nWell Summary Report\n11 april, 2018\nStatoil\nWell Level Summary Report\nCompany: Norway Local Co-ordinate Reference: Site Volve F\nProject: SLEIPNER TVD Reference: Rotary Table @ 54.90m (Rotary Table)\nSite: Volve F MD Reference: Rotary Table @ 54.90m (Rotary Table)\nWell: F-2 North Reference: Grid\nSurvey Calculation Method: Minimum Curvature\nDatabase: Production EDM P246N\nProject SLEIPNER, Norway\nMap System: Universal Transverse Mercator System Datum: Mean Sea Level\nGeo Datum: European 1950 - Mean Using Well Reference Point\nMap Zone: Zone 31N (0 E to 6 E) Using geodetic scale factor\nSite Volve F, 15/9\nSite Position: Northing: 6,478,563.53 m Latitude: 58° 26' 29.8068 N\nFrom: Map Easting: 435,050.02 m Longitude: 1° 53' 14.9285 E\nPosition Uncertainty: 0.00 m Slot Radius: 13.200 in Grid Convergence: -0.95 °\nWell F-2\nWell Position +N/-S 1.21 m Northing: 6,478,564.74 m Latitude: 58° 26' 29.8447 N\n+E/-W -2.42 m Easting: 435,047.60 m Longitude: 1° 53' 14.7783 E\nPosition Uncertainty 0.00 m Wellhead Depth: 91.00 m Water Depth: 91.00 m\nSurveys F-2 has no survey\nPlans\nPlan Depths\nWellpath Principal From To Effective\nPlan Plan (m) (m) Date Version\nF-2\nF-2 rev#2 STGAL 151015 Yes 145.90 3,849.85\nF-2 Injector Max,MZ DRAFT FOR COST,211108 No 145.90 3,708.99\nF-2 Injector Most DRAFT FOR COST ,MZ,211108 No 145.90 3,545.00\nF-2 Producer Max DRAFT FOR COST,MZ,211108 No 145.90 3,728.62\nF-2 Producer Most DRAFT FOR COST,MZ,211108 No 145.90 3,131.12\nF-2 Rev #0.0 LS150806 No 145.90 524.90\nF-2 rev#1 STGAL 141015 No 145.90 3,925.74\nF2 Injector 170907 No 145.90 3,597.36\n11.04.2018 09:40:44 Page 2 COMPASS 5000.14 Build 85F",
+  "document": {
+    "parser_version": "source-content-2026.11.29.1",
+    "format": "pdf",
+    "title": "Well Summary F-2",
+    "source_sha256": "54dc7b15bcca30639b2cc9a06aa41cad14117f4d8701a11b0a12b06710aa7505",
+    "metadata": {
+      "block_code": "15/9",
+      "company": "Norway",
+      "project": "SLEIPNER",
+      "well_name": "F-2",
+      "site_name": "Volve F",
+      "north_reference_text": "Grid",
+      "coordinate_datum_name": "European 1950 - Mean",
+      "projection_zone": "Zone 31N",
+      "depth_datum": "Rotary Table @ 54.90m (Rotary Table)",
+      "site_north": 6478563.53,
+      "site_east": 435050.02,
+      "meridian_convergence": -0.95,
+      "depth_datum_elevation_m": 54.9,
+      "north_reference": "GRID_NORTH",
+      "crs": "EPSG:23031",
+      "wellhead_north": 6478564.74,
+      "wellhead_east": 435047.6,
+      "latitude": 58.44162352777777,
+      "longitude": 1.8874384166666667
+    },
+    "blocks": [
+      {
+        "locator": "compass:base:header",
+        "type": "TABLE",
+        "semantic_type": "BASE_DATA",
+        "title": "报告信息",
+        "header_rows": 1,
+        "rows": [
+          [
+            "原文参数",
+            "原文值"
+          ],
+          [
+            "Company",
+            "Norway"
+          ],
+          [
+            "Local Co-ordinate Reference",
+            "Site Volve F"
+          ],
+          [
+            "Project",
+            "SLEIPNER"
+          ],
+          [
+            "TVD Reference",
+            "Rotary Table @ 54.90m (Rotary Table)"
+          ],
+          [
+            "Site",
+            "Volve F"
+          ],
+          [
+            "MD Reference",
+            "Rotary Table @ 54.90m (Rotary Table)"
+          ],
+          [
+            "Well",
+            "F-2"
+          ],
+          [
+            "North Reference",
+            "Grid"
+          ],
+          [
+            "Survey Calculation Method",
+            "Minimum Curvature"
+          ],
+          [
+            "Database",
+            "Production EDM P246N"
+          ]
+        ],
+        "records": [
+          {
+            "name": "Company",
+            "value": "Norway",
+            "source_page": 2,
+            "source_line": 3
+          },
+          {
+            "name": "Local Co-ordinate Reference",
+            "value": "Site Volve F",
+            "source_page": 2,
+            "source_line": 3
+          },
+          {
+            "name": "Project",
+            "value": "SLEIPNER",
+            "source_page": 2,
+            "source_line": 4
+          },
+          {
+            "name": "TVD Reference",
+            "value": "Rotary Table @ 54.90m (Rotary Table)",
+            "source_page": 2,
+            "source_line": 4
+          },
+          {
+            "name": "Site",
+            "value": "Volve F",
+            "source_page": 2,
+            "source_line": 5
+          },
+          {
+            "name": "MD Reference",
+            "value": "Rotary Table @ 54.90m (Rotary Table)",
+            "source_page": 2,
+            "source_line": 5
+          },
+          {
+            "name": "Well",
+            "value": "F-2",
+            "source_page": 2,
+            "source_line": 6
+          },
+          {
+            "name": "North Reference",
+            "value": "Grid",
+            "source_page": 2,
+            "source_line": 6
+          },
+          {
+            "name": "Survey Calculation Method",
+            "value": "Minimum Curvature",
+            "source_page": 2,
+            "source_line": 7
+          },
+          {
+            "name": "Database",
+            "value": "Production EDM P246N",
+            "source_page": 2,
+            "source_line": 8
+          }
+        ],
+        "pages": [
+          2
+        ],
+        "raw_lines": [
+          "Company: Norway Local Co-ordinate Reference: Site Volve F",
+          "Project: SLEIPNER TVD Reference: Rotary Table @ 54.90m (Rotary Table)",
+          "Site: Volve F MD Reference: Rotary Table @ 54.90m (Rotary Table)",
+          "Well: F-2 North Reference: Grid",
+          "Survey Calculation Method: Minimum Curvature",
+          "Database: Production EDM P246N"
+        ],
+        "row_count": 11,
+        "column_count": 2
+      },
+      {
+        "locator": "compass:base:project",
+        "type": "TABLE",
+        "semantic_type": "BASE_DATA",
+        "title": "坐标体系",
+        "header_rows": 1,
+        "rows": [
+          [
+            "原文参数",
+            "原文值"
+          ],
+          [
+            "名称",
+            "SLEIPNER, Norway"
+          ],
+          [
+            "Map System",
+            "Universal Transverse Mercator"
+          ],
+          [
+            "System Datum",
+            "Mean Sea Level"
+          ],
+          [
+            "Geo Datum",
+            "European 1950 - Mean Using Well Reference Point"
+          ],
+          [
+            "Map Zone",
+            "Zone 31N (0 E to 6 E) Using geodetic scale factor"
+          ]
+        ],
+        "records": [
+          {
+            "name": "Map System",
+            "value": "Universal Transverse Mercator",
+            "source_page": 2,
+            "source_line": 10
+          },
+          {
+            "name": "System Datum",
+            "value": "Mean Sea Level",
+            "source_page": 2,
+            "source_line": 10
+          },
+          {
+            "name": "Geo Datum",
+            "value": "European 1950 - Mean Using Well Reference Point",
+            "source_page": 2,
+            "source_line": 11
+          },
+          {
+            "name": "Map Zone",
+            "value": "Zone 31N (0 E to 6 E) Using geodetic scale factor",
+            "source_page": 2,
+            "source_line": 12
+          }
+        ],
+        "pages": [
+          2
+        ],
+        "raw_lines": [
+          "Project SLEIPNER, Norway",
+          "Map System: Universal Transverse Mercator System Datum: Mean Sea Level",
+          "Geo Datum: European 1950 - Mean Using Well Reference Point",
+          "Map Zone: Zone 31N (0 E to 6 E) Using geodetic scale factor"
+        ],
+        "row_count": 6,
+        "column_count": 2
+      },
+      {
+        "locator": "compass:base:site",
+        "type": "TABLE",
+        "semantic_type": "BASE_DATA",
+        "title": "井场信息",
+        "header_rows": 1,
+        "rows": [
+          [
+            "原文参数",
+            "原文值"
+          ],
+          [
+            "名称",
+            "Volve F, 15/9"
+          ],
+          [
+            "Site Position",
+            ""
+          ],
+          [
+            "Northing",
+            "6,478,563.53 m"
+          ],
+          [
+            "Latitude",
+            "58° 26' 29.8068 N"
+          ],
+          [
+            "From",
+            "Map"
+          ],
+          [
+            "Easting",
+            "435,050.02 m"
+          ],
+          [
+            "Longitude",
+            "1° 53' 14.9285 E"
+          ],
+          [
+            "Position Uncertainty",
+            "0.00 m"
+          ],
+          [
+            "Slot Radius",
+            "13.200 in"
+          ],
+          [
+            "Grid Convergence",
+            "-0.95 °"
+          ]
+        ],
+        "records": [
+          {
+            "name": "Site Position",
+            "value": "",
+            "source_page": 2,
+            "source_line": 14
+          },
+          {
+            "name": "Northing",
+            "value": "6,478,563.53 m",
+            "source_page": 2,
+            "source_line": 14
+          },
+          {
+            "name": "Latitude",
+            "value": "58° 26' 29.8068 N",
+            "source_page": 2,
+            "source_line": 14
+          },
+          {
+            "name": "From",
+            "value": "Map",
+            "source_page": 2,
+            "source_line": 15
+          },
+          {
+            "name": "Easting",
+            "value": "435,050.02 m",
+            "source_page": 2,
+            "source_line": 15
+          },
+          {
+            "name": "Longitude",
+            "value": "1° 53' 14.9285 E",
+            "source_page": 2,
+            "source_line": 15
+          },
+          {
+            "name": "Position Uncertainty",
+            "value": "0.00 m",
+            "source_page": 2,
+            "source_line": 16
+          },
+          {
+            "name": "Slot Radius",
+            "value": "13.200 in",
+            "source_page": 2,
+            "source_line": 16
+          },
+          {
+            "name": "Grid Convergence",
+            "value": "-0.95 °",
+            "source_page": 2,
+            "source_line": 16
+          }
+        ],
+        "pages": [
+          2
+        ],
+        "raw_lines": [
+          "Site Volve F, 15/9",
+          "Site Position: Northing: 6,478,563.53 m Latitude: 58° 26' 29.8068 N",
+          "From: Map Easting: 435,050.02 m Longitude: 1° 53' 14.9285 E",
+          "Position Uncertainty: 0.00 m Slot Radius: 13.200 in Grid Convergence: -0.95 °"
+        ],
+        "row_count": 11,
+        "column_count": 2
+      },
+      {
+        "locator": "compass:base:well",
+        "type": "TABLE",
+        "semantic_type": "BASE_DATA",
+        "title": "井信息",
+        "header_rows": 1,
+        "rows": [
+          [
+            "原文参数",
+            "原文值"
+          ],
+          [
+            "名称",
+            "F-2"
+          ],
+          [
+            "Northing",
+            "6,478,564.74 m"
+          ],
+          [
+            "Latitude",
+            "58° 26' 29.8447 N"
+          ],
+          [
+            "Well Position +N/-S",
+            "1.21 m"
+          ],
+          [
+            "Easting",
+            "435,047.60 m"
+          ],
+          [
+            "Longitude",
+            "1° 53' 14.7783 E"
+          ],
+          [
+            "+E/-W",
+            "-2.42 m"
+          ],
+          [
+            "Wellhead Depth",
+            "91.00 m"
+          ],
+          [
+            "Water Depth",
+            "91.00 m"
+          ],
+          [
+            "Position Uncertainty",
+            "0.00 m"
+          ]
+        ],
+        "records": [
+          {
+            "name": "Northing",
+            "value": "6,478,564.74 m",
+            "source_page": 2,
+            "source_line": 18
+          },
+          {
+            "name": "Latitude",
+            "value": "58° 26' 29.8447 N",
+            "source_page": 2,
+            "source_line": 18
+          },
+          {
+            "name": "Easting",
+            "value": "435,047.60 m",
+            "source_page": 2,
+            "source_line": 19
+          },
+          {
+            "name": "Longitude",
+            "value": "1° 53' 14.7783 E",
+            "source_page": 2,
+            "source_line": 19
+          },
+          {
+            "name": "Wellhead Depth",
+            "value": "91.00 m",
+            "source_page": 2,
+            "source_line": 20
+          },
+          {
+            "name": "Water Depth",
+            "value": "91.00 m",
+            "source_page": 2,
+            "source_line": 20
+          }
+        ],
+        "pages": [
+          2
+        ],
+        "raw_lines": [
+          "Well F-2",
+          "Well Position +N/-S 1.21 m Northing: 6,478,564.74 m Latitude: 58° 26' 29.8447 N",
+          "+E/-W -2.42 m Easting: 435,047.60 m Longitude: 1° 53' 14.7783 E",
+          "Position Uncertainty 0.00 m Wellhead Depth: 91.00 m Water Depth: 91.00 m",
+          "Surveys F-2 has no survey",
+          "Plans",
+          "Plan Depths",
+          "Wellpath Principal From To Effective",
+          "Plan Plan (m) (m) Date Version",
+          "F-2",
+          "F-2 rev#2 STGAL 151015 Yes 145.90 3,849.85",
+          "F-2 Injector Max,MZ DRAFT FOR COST,211108 No 145.90 3,708.99",
+          "F-2 Injector Most DRAFT FOR COST ,MZ,211108 No 145.90 3,545.00",
+          "F-2 Producer Max DRAFT FOR COST,MZ,211108 No 145.90 3,728.62",
+          "F-2 Producer Most DRAFT FOR COST,MZ,211108 No 145.90 3,131.12",
+          "F-2 Rev #0.0 LS150806 No 145.90 524.90",
+          "F-2 rev#1 STGAL 141015 No 145.90 3,925.74",
+          "F2 Injector 170907 No 145.90 3,597.36",
+          "11.04.2018 09:40:44 Page 2 COMPASS 5000.14 Build 85F"
+        ],
+        "row_count": 11,
+        "column_count": 2
+      },
+      {
+        "locator": "compass:surveys",
+        "type": "TABLE",
+        "title": "测斜记录清单 / Surveys",
+        "semantic_type": "SURVEYS",
+        "columns": [
+          {
+            "key": "wellbore",
+            "label": "井眼 / Wellpath",
+            "unit": ""
+          },
+          {
+            "key": "name",
+            "label": "测斜记录 / Survey",
+            "unit": ""
+          },
+          {
+            "key": "from_md",
+            "label": "起始井深 / From",
+            "unit": "m"
+          },
+          {
+            "key": "to_md",
+            "label": "终止井深 / To",
+            "unit": "m"
+          },
+          {
+            "key": "date",
+            "label": "日期 / Date",
+            "unit": ""
+          },
+          {
+            "key": "version",
+            "label": "版本 / Version",
+            "unit": ""
+          }
+        ],
+        "records": [],
+        "source_rows": [],
+        "raw_lines": [
+          "Surveys F-2 has no survey"
+        ],
+        "pages": [
+          2
+        ],
+        "notes": [
+          "Surveys F-2 has no survey"
+        ],
+        "header_rows": 2,
+        "rows": [
+          [
+            "井眼 / Wellpath",
+            "测斜记录 / Survey",
+            "起始井深 / From",
+            "终止井深 / To",
+            "日期 / Date",
+            "版本 / Version"
+          ],
+          [
+            "",
+            "",
+            "m",
+            "m",
+            "",
+            ""
+          ]
+        ],
+        "row_count": 2,
+        "column_count": 6
+      },
+      {
+        "locator": "compass:plans",
+        "type": "TABLE",
+        "title": "设计方案清单 / Plans",
+        "semantic_type": "PLANS",
+        "columns": [
+          {
+            "key": "wellbore",
+            "label": "井眼 / Wellpath",
+            "unit": ""
+          },
+          {
+            "key": "name",
+            "label": "方案 / Plan",
+            "unit": ""
+          },
+          {
+            "key": "principal",
+            "label": "主方案 / Principal Plan",
+            "unit": ""
+          },
+          {
+            "key": "from_md",
+            "label": "起始井深 / From",
+            "unit": "m"
+          },
+          {
+            "key": "to_md",
+            "label": "终止井深 / To",
+            "unit": "m"
+          },
+          {
+            "key": "effective_date",
+            "label": "生效日期 / Effective Date",
+            "unit": ""
+          },
+          {
+            "key": "version",
+            "label": "版本 / Version",
+            "unit": ""
+          }
+        ],
+        "records": [
+          {
+            "wellbore": "F-2",
+            "name": "F-2 rev#2 STGAL 151015",
+            "principal": "Yes",
+            "from_md": 145.9,
+            "to_md": 3849.85,
+            "effective_date": "",
+            "version": "",
+            "source_page": 2,
+            "source_line": 27,
+            "raw_text": "F-2 rev#2 STGAL 151015 Yes 145.90 3,849.85",
+            "raw_cells": []
+          },
+          {
+            "wellbore": "F-2",
+            "name": "F-2 Injector Max,MZ DRAFT FOR COST,211108",
+            "principal": "No",
+            "from_md": 145.9,
+            "to_md": 3708.99,
+            "effective_date": "",
+            "version": "",
+            "source_page": 2,
+            "source_line": 28,
+            "raw_text": "F-2 Injector Max,MZ DRAFT FOR COST,211108 No 145.90 3,708.99",
+            "raw_cells": []
+          },
+          {
+            "wellbore": "F-2",
+            "name": "F-2 Injector Most DRAFT FOR COST ,MZ,211108",
+            "principal": "No",
+            "from_md": 145.9,
+            "to_md": 3545.0,
+            "effective_date": "",
+            "version": "",
+            "source_page": 2,
+            "source_line": 29,
+            "raw_text": "F-2 Injector Most DRAFT FOR COST ,MZ,211108 No 145.90 3,545.00",
+            "raw_cells": []
+          },
+          {
+            "wellbore": "F-2",
+            "name": "F-2 Producer Max DRAFT FOR COST,MZ,211108",
+            "principal": "No",
+            "from_md": 145.9,
+            "to_md": 3728.62,
+            "effective_date": "",
+            "version": "",
+            "source_page": 2,
+            "source_line": 30,
+            "raw_text": "F-2 Producer Max DRAFT FOR COST,MZ,211108 No 145.90 3,728.62",
+            "raw_cells": []
+          },
+          {
+            "wellbore": "F-2",
+            "name": "F-2 Producer Most DRAFT FOR COST,MZ,211108",
+            "principal": "No",
+            "from_md": 145.9,
+            "to_md": 3131.12,
+            "effective_date": "",
+            "version": "",
+            "source_page": 2,
+            "source_line": 31,
+            "raw_text": "F-2 Producer Most DRAFT FOR COST,MZ,211108 No 145.90 3,131.12",
+            "raw_cells": []
+          },
+          {
+            "wellbore": "F-2",
+            "name": "F-2 Rev #0.0 LS150806",
+            "principal": "No",
+            "from_md": 145.9,
+            "to_md": 524.9,
+            "effective_date": "",
+            "version": "",
+            "source_page": 2,
+            "source_line": 32,
+            "raw_text": "F-2 Rev #0.0 LS150806 No 145.90 524.90",
+            "raw_cells": []
+          },
+          {
+            "wellbore": "F-2",
+            "name": "F-2 rev#1 STGAL 141015",
+            "principal": "No",
+            "from_md": 145.9,
+            "to_md": 3925.74,
+            "effective_date": "",
+            "version": "",
+            "source_page": 2,
+            "source_line": 33,
+            "raw_text": "F-2 rev#1 STGAL 141015 No 145.90 3,925.74",
+            "raw_cells": []
+          },
+          {
+            "wellbore": "F-2",
+            "name": "F2 Injector 170907",
+            "principal": "No",
+            "from_md": 145.9,
+            "to_md": 3597.36,
+            "effective_date": "",
+            "version": "",
+            "source_page": 2,
+            "source_line": 34,
+            "raw_text": "F2 Injector 170907 No 145.90 3,597.36",
+            "raw_cells": []
+          }
+        ],
+        "source_rows": [
+          {
+            "page": 2,
+            "line": 27
+          },
+          {
+            "page": 2,
+            "line": 28
+          },
+          {
+            "page": 2,
+            "line": 29
+          },
+          {
+            "page": 2,
+            "line": 30
+          },
+          {
+            "page": 2,
+            "line": 31
+          },
+          {
+            "page": 2,
+            "line": 32
+          },
+          {
+            "page": 2,
+            "line": 33
+          },
+          {
+            "page": 2,
+            "line": 34
+          }
+        ],
+        "raw_lines": [
+          "Plans",
+          "Plan Depths",
+          "Wellpath Principal From To Effective",
+          "Plan Plan (m) (m) Date Version",
+          "F-2",
+          "F-2 rev#2 STGAL 151015 Yes 145.90 3,849.85",
+          "F-2 Injector Max,MZ DRAFT FOR COST,211108 No 145.90 3,708.99",
+          "F-2 Injector Most DRAFT FOR COST ,MZ,211108 No 145.90 3,545.00",
+          "F-2 Producer Max DRAFT FOR COST,MZ,211108 No 145.90 3,728.62",
+          "F-2 Producer Most DRAFT FOR COST,MZ,211108 No 145.90 3,131.12",
+          "F-2 Rev #0.0 LS150806 No 145.90 524.90",
+          "F-2 rev#1 STGAL 141015 No 145.90 3,925.74",
+          "F2 Injector 170907 No 145.90 3,597.36"
+        ],
+        "pages": [
+          2
+        ],
+        "notes": [],
+        "header_rows": 2,
+        "rows": [
+          [
+            "井眼 / Wellpath",
+            "方案 / Plan",
+            "主方案 / Principal Plan",
+            "起始井深 / From",
+            "终止井深 / To",
+            "生效日期 / Effective Date",
+            "版本 / Version"
+          ],
+          [
+            "",
+            "",
+            "",
+            "m",
+            "m",
+            "",
+            ""
+          ],
+          [
+            "F-2",
+            "F-2 rev#2 STGAL 151015",
+            "Yes",
+            145.9,
+            3849.85,
+            "",
+            ""
+          ],
+          [
+            "F-2",
+            "F-2 Injector Max,MZ DRAFT FOR COST,211108",
+            "No",
+            145.9,
+            3708.99,
+            "",
+            ""
+          ],
+          [
+            "F-2",
+            "F-2 Injector Most DRAFT FOR COST ,MZ,211108",
+            "No",
+            145.9,
+            3545.0,
+            "",
+            ""
+          ],
+          [
+            "F-2",
+            "F-2 Producer Max DRAFT FOR COST,MZ,211108",
+            "No",
+            145.9,
+            3728.62,
+            "",
+            ""
+          ],
+          [
+            "F-2",
+            "F-2 Producer Most DRAFT FOR COST,MZ,211108",
+            "No",
+            145.9,
+            3131.12,
+            "",
+            ""
+          ],
+          [
+            "F-2",
+            "F-2 Rev #0.0 LS150806",
+            "No",
+            145.9,
+            524.9,
+            "",
+            ""
+          ],
+          [
+            "F-2",
+            "F-2 rev#1 STGAL 141015",
+            "No",
+            145.9,
+            3925.74,
+            "",
+            ""
+          ],
+          [
+            "F-2",
+            "F2 Injector 170907",
+            "No",
+            145.9,
+            3597.36,
+            "",
+            ""
+          ]
+        ],
+        "row_count": 10,
+        "column_count": 7
+      },
+      {
+        "locator": "pdf:page:1:text",
+        "title": "第1页原文",
+        "type": "TEXT",
+        "semantic_type": "TEXT",
+        "page": 1,
+        "text": "Norway\nSLEIPNER\nVolve F\nF-2\nWell Summary Report\n11 april, 2018",
+        "asset": {
+          "pdf_page": 1
+        }
+      },
+      {
+        "locator": "pdf:page:2:text",
+        "title": "第2页原文",
+        "type": "TEXT",
+        "semantic_type": "TEXT",
+        "page": 2,
+        "text": "Statoil\nWell Level Summary Report\nCompany: Norway Local Co-ordinate Reference: Site Volve F\nProject: SLEIPNER TVD Reference: Rotary Table @ 54.90m (Rotary Table)\nSite: Volve F MD Reference: Rotary Table @ 54.90m (Rotary Table)\nWell: F-2 North Reference: Grid\nSurvey Calculation Method: Minimum Curvature\nDatabase: Production EDM P246N\nProject SLEIPNER, Norway\nMap System: Universal Transverse Mercator System Datum: Mean Sea Level\nGeo Datum: European 1950 - Mean Using Well Reference Point\nMap Zone: Zone 31N (0 E to 6 E) Using geodetic scale factor\nSite Volve F, 15/9\nSite Position: Northing: 6,478,563.53 m Latitude: 58° 26' 29.8068 N\nFrom: Map Easting: 435,050.02 m Longitude: 1° 53' 14.9285 E\nPosition Uncertainty: 0.00 m Slot Radius: 13.200 in Grid Convergence: -0.95 °\nWell F-2\nWell Position +N/-S 1.21 m Northing: 6,478,564.74 m Latitude: 58° 26' 29.8447 N\n+E/-W -2.42 m Easting: 435,047.60 m Longitude: 1° 53' 14.7783 E\nPosition Uncertainty 0.00 m Wellhead Depth: 91.00 m Water Depth: 91.00 m\nSurveys F-2 has no survey\nPlans\nPlan Depths\nWellpath Principal From To Effective\nPlan Plan (m) (m) Date Version\nF-2\nF-2 rev#2 STGAL 151015 Yes 145.90 3,849.85\nF-2 Injector Max,MZ DRAFT FOR COST,211108 No 145.90 3,708.99\nF-2 Injector Most DRAFT FOR COST ,MZ,211108 No 145.90 3,545.00\nF-2 Producer Max DRAFT FOR COST,MZ,211108 No 145.90 3,728.62\nF-2 Producer Most DRAFT FOR COST,MZ,211108 No 145.90 3,131.12\nF-2 Rev #0.0 LS150806 No 145.90 524.90\nF-2 rev#1 STGAL 141015 No 145.90 3,925.74\nF2 Injector 170907 No 145.90 3,597.36\n11.04.2018 09:40:44 Page 2 COMPASS 5000.14 Build 85F",
+        "asset": {
+          "pdf_page": 2
+        }
+      }
+    ],
+    "warnings": [],
+    "status": "PARSED",
+    "content_sha256": "bd541284d87bd76421e1a42f433afcb5218b6bf744ebdb8cf36ad58fd30da0c3"
+  },
+  "engineering": {
+    "source_project": "SLEIPNER",
+    "site": "Volve F",
+    "block_code": "15/9",
+    "well": "F-2",
+    "wellbore": "",
+    "multi_well": false,
+    "directory_well": "15_9-F-2",
+    "directory_wellbore": "",
+    "outcome_name": "",
+    "series_name": "Well Summary F-2",
+    "business_revision": "",
+    "phase": "",
+    "trajectory_kind": null,
+    "document_role": "WELL_SUMMARY",
+    "entity_kind": "WELL",
+    "usage_state": "HISTORICAL",
+    "parent_wellbore": "",
+    "start_reference_text": "",
+    "kickoff_depth_raw": "",
+    "survey_date": null,
+    "extraction_date": null,
+    "conflicts": [],
+    "source_namespace": {
+      "COMPANY": "Norway Local Co-ordinate Reference: Site Volve F"
+    },
+    "source_well_heading": "F-2"
+  },
+  "status": "PARSED",
+  "timings": {
+    "decode_and_structure_ms": 25.621583990869112,
+    "trajectory_extract_ms": 12.036000000080094,
+    "business_clean_and_identity_ms": 1.9321669969940558,
+    "parse_total_ms": 39.59541700896807
+  }
+}

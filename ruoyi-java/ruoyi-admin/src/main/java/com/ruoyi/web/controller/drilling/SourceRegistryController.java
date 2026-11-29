@@ -1231,7 +1231,6 @@ public class SourceRegistryController {
       var summary = new LinkedHashMap<String,Object>();
       summary.put("extraction_id", extraction.get("extraction_id"));
       summary.put("locator", extraction.get("locator"));
-      summary.put("locator", extraction.get("locator"));
       summary.put("import_status", extraction.get("import_status"));
       summary.put("kind", payload.get("kind"));
       summary.put("label", payload.get("label"));

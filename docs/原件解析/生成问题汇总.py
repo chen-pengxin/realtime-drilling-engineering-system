@@ -15,7 +15,7 @@ from urllib.parse import unquote
 from zoneinfo import ZoneInfo
 
 from 核查工具 import ROOT, DOCS, EVIDENCE, dump
-from 生成详细核查说明 import GROUPS, basic_source, cell, link, mdtable
+from 生成详细核查说明 import GROUPS, basic_source, cell, link, mdtable, SNAPSHOT_NOTICE
 
 OUTPUT = DOCS/'21份原件解析与系统匹配问题汇总.md'
 MISSING = 'A 原文有，但没有形成完整业务数据'
@@ -250,7 +250,7 @@ def build():
         bundle.append({'item':item,'result':result,'raw':raw,'run':run,'audit':audit,'gaps':gaps,'management':management})
 
     counts=Counter(row['group'] for row in all_gaps)
-    out=['# 21份原件解析、匹配、基本信息、层级归属和版本管理问题汇总','',
+    out=['# 21份原件解析、匹配、基本信息、层级归属和版本管理问题汇总','',SNAPSHOT_NOTICE,'',
          '项目：`realtime-drilling-engineering-system`。本文件集中列出15份Volve原件和米41-37YH3的6份原件中已经证实的漏解析、未匹配、错误匹配及管理问题。逐项原因、修复步骤和验收要求直接写在表格中。','',
          '> 用户要求：你的汇总的MD文档呢？给出原文有没解析出来的内容和解析出来没匹配上的内容？以及出现原因和如何修复？用MD文档中的表格给出','',
          '## 1 核查结论与阅读方式','',
