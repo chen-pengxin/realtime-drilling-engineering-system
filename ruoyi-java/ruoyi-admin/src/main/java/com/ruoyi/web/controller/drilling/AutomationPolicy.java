@@ -66,5 +66,13 @@ public final class AutomationPolicy {
     return switch(stage){case "COLLISION"->enabled(p,"collisionEnabled");case "PREDICTED_COLLISION"->enabled(p,"collisionEnabled")&&enabled(p,"predictionEnabled");case "PREDICTION"->enabled(p,"predictionEnabled");case "REPLANNING"->enabled(p,"replanningEnabled");case "LEARNING"->enabled(p,"trainingEnabled");default->true;};
   }
   public static boolean enabled(Map<String,Object> p,String key){return Boolean.TRUE.equals(p.get(key));}
+  static boolean eventEnabled(Map<String,Object> policy,Object type){
+    return contains(policy,"triggerEvents","MODEL_CHANGED".equals(type)?"CONFIG_CHANGED":type);
+  }
+  static boolean collisionConfigurationMatches(Map<String,Object> previous,Map<String,Object> current){
+    var a=new TreeMap<String,Object>(previous);var b=new TreeMap<String,Object>(current);
+    a.remove("prediction");b.remove("prediction");
+    return SurveyVersionMetadata.canonical(a).equals(SurveyVersionMetadata.canonical(b));
+  }
   public static int rank(Object level){return switch(String.valueOf(level)){case "RED"->3;case "ORANGE"->2;case "YELLOW"->1;case "BLUE"->0;default->-1;};}
 }

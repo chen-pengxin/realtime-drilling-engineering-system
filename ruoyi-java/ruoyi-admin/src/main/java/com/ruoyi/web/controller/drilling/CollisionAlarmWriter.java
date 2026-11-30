@@ -6,6 +6,43 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /** Alarm state belongs to a directed bore pair and neighbor trajectory category. */
 final class CollisionAlarmWriter {
   private CollisionAlarmWriter() {}
+
+  static void resolveScreened(
+      JdbcTemplate db,
+      Long field,
+      Long task,
+      Long neighborSurveyVersion,
+      String code,
+      String rules,
+      double safeDistanceLowerBound) {
+    var scopes = db.queryForList(
+        "SELECT t.reference_well_id,ref.wellbore_id AS reference_bore,other.wellbore_id AS neighbor_bore,other.trajectory_kind AS neighbor_kind "
+            + "FROM anti_collision_task t JOIN drilling_trajectory_version ref ON ref.survey_version_id=t.reference_survey_version_id "
+            + "JOIN drilling_trajectory_version other ON other.survey_version_id=? WHERE t.task_id=? AND t.field_id=?",
+        neighborSurveyVersion, task, field);
+    if (scopes.isEmpty()) return;
+    var scope = scopes.get(0);
+    Object referenceBore = scope.get("reference_bore"), neighborBore = scope.get("neighbor_bore");
+    Object neighborKind = scope.get("neighbor_kind");
+    db.queryForList(
+        "SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id IN (?,?) ORDER BY wellbore_id FOR UPDATE",
+        referenceBore, neighborBore);
+    var active = db.queryForList(
+        "SELECT alarm_id,current_level FROM drilling_alarm WHERE field_id=? AND reference_wellbore_id=? AND neighbor_wellbore_id=? AND neighbor_trajectory_kind=? AND (alarm_code=? OR (?='ANTI_COLLISION_RISK' AND alarm_code='ANTI_COLLISION_RED')) AND status IN ('OPEN','ACKNOWLEDGED') ORDER BY alarm_id DESC LIMIT 1 FOR UPDATE",
+        field, referenceBore, neighborBore, neighborKind, code, code);
+    if (active.isEmpty()) return;
+
+    Long alarmId = AutomationInputs.id(active.get(0).get("alarm_id"));
+    Object previous = active.get(0).get("current_level");
+    String message = "正钻井眼 " + referenceBore + " 与邻井眼 " + neighborBore
+        + " 已通过安全粗筛，中心距下界 " + safeDistanceLowerBound + " m，原风险已解除";
+    db.update(
+        "UPDATE drilling_alarm SET previous_level=current_level,current_level='BLUE',status='RESOLVED',task_id=?,message=?,rule_snapshot_json=?,resolved_by='system',resolved_at=CURRENT_TIMESTAMP WHERE alarm_id=?",
+        task, message, rules, alarmId);
+    AlarmNotifications.record(db, field, alarmId, previous, "BLUE",
+        "PREDICTED_COLLISION".equals(code) ? "PREDICTED" : "ACTUAL");
+  }
+
   static void write(JdbcTemplate db,Long field,Long task,Long result,Long well,Long neighbor,
       String risk,double distance,String rules,String code,String actor,boolean escalateOnly){
     var scope=db.queryForMap("SELECT ref.wellbore_id AS reference_bore,other.wellbore_id AS neighbor_bore,other.trajectory_kind AS neighbor_kind "

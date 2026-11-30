@@ -25,8 +25,8 @@ public class AutomationEventStream {
       var sub=entry.getValue();
       try{
         for(var row:db.queryForList("SELECT n.notification_id,n.payload_json FROM drilling_alarm_notification n "
-          +"LEFT JOIN drilling_alarm_notification_read r ON r.notification_id=n.notification_id AND r.user_id=? "
-          +"WHERE n.field_id=? AND n.notification_id>? AND n.eligible=TRUE AND r.notification_id IS NULL ORDER BY n.notification_id LIMIT 100",sub.user,sub.field,sub.cursor)){
+          +"JOIN drilling_alarm a ON a.alarm_id=n.alarm_id LEFT JOIN drilling_alarm_notification_read r "
+          +"ON r.notification_id=n.notification_id AND r.user_id=? WHERE n.field_id=? AND a.alarm_code NOT IN ('TASK_FAILURE','MODEL_FAILURE') AND n.notification_id>? AND n.eligible=TRUE AND r.notification_id IS NULL ORDER BY n.notification_id LIMIT 100",sub.user,sub.field,sub.cursor)){
           var alarm=AutomationInputs.obj(row.get("payload_json"));alarm.put("notification_id",row.get("notification_id"));
           sub.emitter.send(SseEmitter.event().id(row.get("notification_id").toString()).name("alarm").data(JSON.toJSONString(alarm)));
           sub.cursor=AutomationInputs.id(row.get("notification_id"));

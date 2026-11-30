@@ -1,0 +1,54 @@
+{
+  "result": "PASS",
+  "isolated_database": true,
+  "old_version": 271,
+  "new_version": 394,
+  "design_head_unchanged": 272,
+  "elapsed_seconds": 14.514205042,
+  "control_scenarios": {
+    "data_gates": {
+      "sample_count_enforced": true,
+      "minimum_interval_enforced": true,
+      "md_advance_enforced": true
+    },
+    "replanning_gates": {
+      "consecutive_results": 2,
+      "upgrade_latch_enforced": true,
+      "source_filter_enforced": true
+    },
+    "configuration_roundtrip_and_rollback": true,
+    "continuous_updates": {
+      "saved_lagging_results": 1,
+      "maximum_pending_waves_per_bore": 0,
+      "delay_is_deliberate_not_a_performance_measurement": true,
+      "committed_versions": [
+        396,
+        397,
+        398,
+        399,
+        400,
+        401,
+        402,
+        403
+      ],
+      "fresh_result_after_quiet": true,
+      "actual_frames": 8
+    },
+    "wellbore_alarm_isolation": {
+      "numeric_values_are_synthetic_state_test": true,
+      "resolving_one_does_not_resolve_other": true,
+      "same_physical_neighbor_well": 69,
+      "neighbor_bores": [
+        209,
+        218
+      ]
+    },
+    "durable_unread_paging": {
+      "read_without_truncation": 324,
+      "page_size": 100,
+      "generated_test_notifications": 305,
+      "other_user_remains_unread": true
+    }
+  },
+  "actual_collision_first_stage_seconds": 5.854394167
+}

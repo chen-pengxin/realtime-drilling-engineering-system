@@ -281,7 +281,7 @@ public class NativeEngineSupport {
     jdbc.update("INSERT INTO drilling_automation_approval(field_id,policy_hash,profiles_json,approved_by) VALUES(?,?,?,?) "
       +"ON DUPLICATE KEY UPDATE policy_hash=VALUES(policy_hash),profiles_json=VALUES(profiles_json),approved_by=VALUES(approved_by),approved_at=CURRENT_TIMESTAMP(3)",
       fieldId,automationPolicyHash((Map<String,Object>)c.get("configuration")),JSON.toJSONString(c.get("surveyProfiles"),com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect),ShiroUtils.getLoginName());
-    if(automation!=null)automation.policyChanged();
+    if(automation!=null)automation.policyChanged(fieldId);
   }
 
   static String automationPolicyHash(Map<String,Object> defaults){

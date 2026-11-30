@@ -28,15 +28,17 @@ public class AlgorithmResultStore {
         Map<?, ?> errorModel = map(payload.get("error_model"));
         Map<?, ?> thresholds = map(payload.get("thresholds"));
         List<?> neighbors = (List<?>) payload.get("neighbors");
+        String evaluationScope = hasPredictedStations(payload) ? "PREDICTED" : "ACTUAL";
+        result.put("evaluation_scope", evaluationScope);
         jdbc.update("""
                 INSERT INTO anti_collision_task
                     (field_id, reference_well_id, reference_survey_version_id, evaluation_mode,
                      scan_step, sf_k, threshold_json, error_model, status, result_summary_json,
-                     create_by, finish_time)
-                VALUES (?, ?, ?, 'BOTH', ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                     create_by, trajectory_scope, finish_time)
+                VALUES (?, ?, ?, 'BOTH', ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                 """, fieldId, referenceWellId, referenceSurveyId, number(payload.get("step"), 1.0),
                 number(errorModel.get("k"), 1.0), JSON.toJSONString(thresholds),
-                textOr(errorModel.get("mode"), "ISCWSA"), "COMPLETED".equals(result.get("status"))?"SUCCESS":"INCOMPLETE", JSON.toJSONString(CollisionResultStorage.summary(result)), actor.get());
+                textOr(errorModel.get("mode"), "ISCWSA"), "COMPLETED".equals(result.get("status"))?"SUCCESS":"INCOMPLETE", JSON.toJSONString(CollisionResultStorage.summary(result)), actor.get(), evaluationScope);
         Long taskId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
         result.put("task_id", taskId);
         result.put("history_record_key", "COLLISION:" + taskId);
@@ -49,6 +51,11 @@ public class AlgorithmResultStore {
             for (Object row : rows)
                 if (row instanceof Map<?, ?> value)
                     evaluated.put(requiredLongFromValue(value.get("neighbor_survey_version_id")), value);
+        Map<Long, Map<?, ?>> screened = new HashMap<>();
+        if (result.get("screened_pairs") instanceof List<?> rows)
+            for (Object row : rows)
+                if (row instanceof Map<?, ?> value && value.get("neighbor_survey_version_id") != null)
+                    screened.put(requiredLongFromValue(value.get("neighbor_survey_version_id")), value);
         String thresholdJson = JSON.toJSONString(thresholds);
         for (Object value : neighbors)
         {
@@ -58,7 +65,21 @@ public class AlgorithmResultStore {
             jdbc.update("INSERT INTO anti_collision_task_well(task_id, well_id, survey_version_id, role) VALUES (?, ?, ?, 'NEIGHBOR')",
                     taskId, neighborWellId, neighborSurveyId);
             Map<?, ?> scan = evaluated.get(neighborSurveyId);
-            if (scan == null) continue;
+            if (scan == null) {
+                Map<?, ?> safeScreen = screened.get(neighborSurveyId);
+                if (safeScreen != null && !Boolean.TRUE.equals(escalateOnly.get())
+                        && !Boolean.FALSE.equals(payload.get("_publish_alarms"))) {
+                    Map<String, Object> evidence = new LinkedHashMap<>();
+                    evidence.put("thresholds", thresholds);
+                    evidence.put("screening", safeScreen);
+                    CollisionAlarmWriter.resolveScreened(
+                        jdbc, fieldId, taskId, neighborSurveyId,
+                        hasPredictedStations(payload) ? "PREDICTED_COLLISION" : "ANTI_COLLISION_RISK",
+                        JSON.toJSONString(evidence),
+                        number(safeScreen.get("lower_bound_distance"), 0.0));
+                }
+                continue;
+            }
             String risk = textOr(scan.get("operating_risk_level"), textOr(scan.get("risk_level"), "BLUE")).toUpperCase();
             jdbc.update("""
                     INSERT INTO anti_collision_result

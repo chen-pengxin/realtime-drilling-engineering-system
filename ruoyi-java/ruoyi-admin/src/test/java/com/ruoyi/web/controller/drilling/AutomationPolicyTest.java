@@ -3,6 +3,16 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 class AutomationPolicyTest {
+ @Test void predictionModelRevisionsDoNotInvalidateActualCollisionResults(){
+   var before=Map.<String,Object>of("scanStep",1,"thresholds",Map.of("redSf",1),"prediction",Map.of("modelVersionId",1));
+   var after=new HashMap<String,Object>(before);after.put("prediction",Map.of("modelVersionId",2));
+   assertTrue(AutomationPolicy.collisionConfigurationMatches(before,after));
+   after.put("thresholds",Map.of("redSf",1.5));
+   assertFalse(AutomationPolicy.collisionConfigurationMatches(before,after));
+   assertTrue(AutomationPolicy.eventEnabled(AutomationPolicy.defaults(),"MODEL_CHANGED"));
+   var policy=AutomationPolicy.defaults();policy.put("triggerEvents",List.of("VERSION_CHANGED"));
+   assertFalse(AutomationPolicy.eventEnabled(policy,"MODEL_CHANGED"));
+ }
  @Test void notificationTransitionsAndSourcesAreConfigurable(){
    var p=AutomationPolicy.defaults();var display=Map.<String,Object>of("alertMinimumLevel","YELLOW");
    assertTrue(AutomationPolicy.notify(p,display,"ACTUAL",null,"YELLOW"));

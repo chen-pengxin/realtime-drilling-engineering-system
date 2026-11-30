@@ -19,7 +19,32 @@ try:
   q.execute('SHOW TABLES FROM ry');tables=[next(iter(r.values())) for r in q.fetchall()]
   for table in tables:q.execute(f'CREATE TABLE `{name}`.`{table}` LIKE `ry`.`{table}`')
   seeds=['drilling_block','drilling_field','drilling_well','drilling_wellbore','drilling_field_wellbore','drilling_neighbor_selection','drilling_trajectory_head','drilling_trajectory_version','drilling_trajectory_revision','drilling_survey_version','drilling_survey_station','drilling_source_document','drilling_source_review','drilling_engineering_node','drilling_engineering_document','drilling_engineering_document_file','data_file','drilling_engineering_config','drilling_account_policy']
-  for table in seeds:q.execute(f'INSERT INTO `{name}`.`{table}` SELECT * FROM ry.`{table}`')
+  # Copy only the selected closed-loop case. Original document bodies and
+  # parsed workbooks for other fields can occupy gigabytes and are irrelevant
+  # to this numerical/transaction test.
+  bores='SELECT wellbore_id FROM ry.drilling_field_wellbore WHERE field_id=13'
+  wells=f'SELECT well_id FROM ry.drilling_wellbore WHERE wellbore_id IN ({bores})'
+  versions=f'SELECT survey_version_id FROM ry.drilling_survey_version WHERE well_id IN ({wells})'
+  filters={
+   'drilling_block':'block_id IN (SELECT block_id FROM ry.drilling_field WHERE field_id=13)',
+   'drilling_field':'field_id=13',
+   'drilling_well':f'well_id IN ({wells})',
+   'drilling_wellbore':f'wellbore_id IN ({bores})',
+   'drilling_field_wellbore':'field_id=13','drilling_neighbor_selection':'field_id=13',
+   'drilling_trajectory_head':f'wellbore_id IN ({bores})',
+   'drilling_trajectory_version':f'wellbore_id IN ({bores})',
+   'drilling_trajectory_revision':f'survey_version_id IN ({versions})',
+   'drilling_survey_version':f'well_id IN ({wells})',
+   'drilling_survey_station':f'survey_version_id IN ({versions})',
+   'drilling_source_document':'field_id=13','drilling_source_review':'field_id=13',
+   'drilling_engineering_node':'field_id=13',
+   'drilling_engineering_document':'node_id IN (SELECT node_id FROM ry.drilling_engineering_node WHERE field_id=13)',
+   'drilling_engineering_document_file':'document_id IN (SELECT d.document_id FROM ry.drilling_engineering_document d JOIN ry.drilling_engineering_node n ON n.node_id=d.node_id WHERE n.field_id=13)',
+   'data_file':f'field_id=13 OR file_id IN (SELECT source_file_id FROM ry.drilling_survey_version WHERE well_id IN ({wells}))',
+  }
+  for table in seeds:
+   predicate=' WHERE '+filters[table] if table in filters else ''
+   q.execute(f'INSERT INTO `{name}`.`{table}` SELECT * FROM ry.`{table}`'+predicate)
   q.execute('USE `'+name+'`')
   q.execute('DELETE FROM drilling_field_wellbore WHERE field_id<>13')
   q.execute("UPDATE drilling_field SET status='1' WHERE field_id<>13")
@@ -42,7 +67,7 @@ try:
    file=register_file(filename,'TEMPLATE',True)
    q.execute("INSERT INTO training_template(field_id,file_id,runtime_path,template_name,status,hyperparam_schema_json,create_by) VALUES(13,%s,%s,%s,'ACTIVE',%s,'isolated-runtime-test')",(file,filename,title,json.dumps({'capability':capability})))
   q.execute('SELECT algorithm_defaults_json FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1');defaults=json.loads(q.fetchone()['algorithm_defaults_json'])
-  defaults['prediction'].update(modelVersionId=model_id,templateRuntimePath='closed_loop_infer.py',timeoutSeconds=10)
+  defaults['prediction'].update(modelSource='CUSTOM',modelVersionId=model_id,templateRuntimePath='closed_loop_infer.py',timeoutSeconds=10)
   defaults['automation']={'enabled':True,'collisionEnabled':True,'predictionEnabled':True,'replanningEnabled':True,'maxRetries':2,'replanningMinimumLevel':'YELLOW','replanningCooldownSeconds':0}
   # Deliberately high test-only thresholds exercise the trigger without
   # modifying any geometry, tool covariance or production engineering setting.

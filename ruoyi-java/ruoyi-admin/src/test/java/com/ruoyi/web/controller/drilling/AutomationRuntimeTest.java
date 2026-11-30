@@ -78,7 +78,13 @@ class AutomationRuntimeTest {
    System.out.println("AUTOMATION_RUNTIME_JOBS="+JSON.toJSONString(jobs));
    for(String stage:List.of("COLLISION","PREDICTION","PREDICTED_COLLISION","REPLANNING","LEARNING"))assertTrue(jobs.stream().anyMatch(j->stage.equals(j.get("stage"))&&("SUCCEEDED".equals(j.get("status"))||(stage.equals("REPLANNING")&&"NO_SOLUTION".equals(j.get("status"))))),stage+" did not finish: "+JSON.toJSONString(jobs));
    assertTrue(db.queryForObject("SELECT COUNT(*) FROM anti_collision_task",Integer.class)>0);
+   assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM drilling_automation_job j JOIN drilling_automation_event e ON e.event_id=j.event_id WHERE e.event_type='MODEL_CHANGED' AND j.stage IN ('COLLISION','LEARNING')",Integer.class),"模型更新不能触发全工程实钻扫描或再次训练");
    assertTrue(db.queryForObject("SELECT COUNT(*) FROM drilling_alarm",Integer.class)>0);
+   Long actualTask=db.queryForObject("SELECT MAX(t.task_id) FROM anti_collision_task t JOIN drilling_trajectory_version v ON v.survey_version_id=t.reference_survey_version_id WHERE t.field_id=? AND v.wellbore_id=? AND t.trajectory_scope='ACTUAL'",Long.class,field,bore);
+   var recovered=AutomationController.lastStoredNetwork(db,field,bore);
+   assertEquals(actualTask,AutomationInputs.id(recovered.get("task_id")),"重建读取入口仍应恢复实钻详情，预测评价不能覆盖它");
+   assertFalse(AutomationInputs.rows(recovered.get("results")).isEmpty(),"完整井对明细必须从数据库恢复");
+   assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM drilling_alarm WHERE alarm_code IN ('TASK_FAILURE','MODEL_FAILURE')",Integer.class));
    assertTrue(db.queryForObject("SELECT COUNT(*) FROM trajectory_plan_collision_design",Integer.class)>0);
    assertEquals(design,versions.head(bore,"DESIGN"));
    var state=AutomationInputs.obj(learning.get(field).get("state"));assertEquals(true,state.get("validationPassed"));assertNotNull(state.get("latestModelVersionId"));

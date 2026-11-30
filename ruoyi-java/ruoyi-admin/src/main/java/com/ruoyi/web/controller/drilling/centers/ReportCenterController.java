@@ -141,7 +141,7 @@ public class ReportCenterController {
           "alarms",
           s.jdbc.queryForList(
               "SELECT alarm_code,current_level,status,COUNT(*) count FROM drilling_alarm WHERE"
-                  + " field_id=? GROUP BY alarm_code,current_level,status",
+                  + " field_id=? AND alarm_code NOT IN ('TASK_FAILURE','MODEL_FAILURE') GROUP BY alarm_code,current_level,status",
               fieldId));
     } else if (type.equals("SURVEY")) {
       var detail = VersionCenterController.details(s, fieldId, key);

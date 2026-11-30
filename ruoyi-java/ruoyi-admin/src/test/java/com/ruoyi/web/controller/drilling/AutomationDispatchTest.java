@@ -1,0 +1,82 @@
+package com.ruoyi.web.controller.drilling;
+
+import static org.junit.jupiter.api.Assertions.*;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.*;
+
+class AutomationDispatchTest {
+  private static AbstractPlatformTransactionManager transactions() {
+    return new AbstractPlatformTransactionManager() {
+      protected Object doGetTransaction() { return new Object(); }
+      protected void doBegin(Object t, TransactionDefinition d) {}
+      protected void doCommit(DefaultTransactionStatus s) {}
+      protected void doRollback(DefaultTransactionStatus s) {}
+    };
+  }
+
+  @Test void committedNeighborChangeQueuesOnlyItsAffectedActiveReferences() {
+    var pending = new ArrayList<Long>();
+    var db = new JdbcTemplate() {
+      @Override public List<Map<String,Object>> queryForList(String sql) { return queryForList(sql,new Object[0]); }
+      @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {
+        if(sql.startsWith("SELECT * FROM drilling_automation_event"))
+          return List.of(Map.of("event_id",7L,"field_id",13L,"wellbore_id",10L,"event_type","VERSION_CHANGED","trajectory_kind","ACTUAL"));
+        if(sql.startsWith("SELECT event_id FROM drilling_automation_event")) return List.of(Map.of("event_id",7L));
+        if(sql.startsWith("SELECT DISTINCT reference.wellbore_id")) return List.of(Map.of("wellbore_id",20L));
+        if(sql.startsWith("SELECT reference_wellbore_id")) return List.of(Map.of("reference_wellbore_id",30L));
+        if(sql.contains("AND b.wellbore_id=?")) return List.of(Map.of("wellbore_id",args[1]));
+        throw new AssertionError("普通测点事件不能读取整个工程的正钻井眼："+sql);
+      }
+      @Override public int update(String sql,Object... args) {
+        if(sql.startsWith("INSERT INTO drilling_automation_pending")) pending.add((Long)args[1]);
+        else assertTrue(sql.startsWith("UPDATE drilling_automation_event SET dispatched"));
+        return 1;
+      }
+    };
+    var configs = new EngineeringConfigService(db) {
+      @Override public Map<String,Object> defaults() { return Map.of(); }
+    };
+    var inputs = new AutomationInputs(db,null,null) {
+      @Override Collection<Long> newlyAffectedReferences(Long field,Long changed,Set<Long> known) {
+        assertFalse(TransactionSynchronizationManager.isActualTransactionActive(),"几何初筛不能持有事件行锁");
+        assertEquals(Set.of(20L,30L),known);return List.of();
+      }
+    };
+    try(var unused = new CoordinatorClose(new AutomationCoordinator(db,transactions(),null,inputs,null,configs,null,null,null))) {
+      unused.coordinator.dispatch();
+    }
+    assertEquals(List.of(10L,20L,30L),pending);
+  }
+
+  @Test void unchangedCommittedScopeAfterRestartDoesNotCreateStartupOrGlobalScan() {
+    var writes = new ArrayList<String>();
+    var db = new JdbcTemplate() {
+      @Override public List<Map<String,Object>> queryForList(String sql) { return queryForList(sql,new Object[0]); }
+      @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {
+        return List.of(Map.of("field_id",13L));
+      }
+      @Override public Map<String,Object> queryForMap(String sql,Object... args) {
+        return Map.of("scope_hash","previous-heads","relations_hash","same-relations");
+      }
+      @Override public int update(String sql,Object... args) { writes.add(sql);return 1; }
+    };
+    var inputs = new AutomationInputs(db,null,null) {
+      @Override String scopeHash(Long field) { return "new-heads"; }
+      @Override String relationsHash(Long field) { return "same-relations"; }
+    };
+    // A head update already owns a durable VERSION_CHANGED event. Reconcile
+    // must not convert it to a second global event on either process instance.
+    for(int restart=0;restart<2;restart++) {
+      var coordinator = new AutomationCoordinator(db,transactions(),null,inputs,null,null,null,null,null);
+      try { coordinator.reconcile(); } finally { coordinator.close(); }
+    }
+    assertTrue(writes.stream().noneMatch(sql->sql.startsWith("INSERT INTO drilling_automation_event")));
+  }
+
+  private record CoordinatorClose(AutomationCoordinator coordinator) implements AutoCloseable {
+    public void close() { coordinator.close(); }
+  }
+}

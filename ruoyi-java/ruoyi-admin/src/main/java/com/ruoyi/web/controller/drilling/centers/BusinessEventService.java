@@ -4,12 +4,14 @@ import com.alibaba.fastjson.JSON;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.*;
+import org.springframework.context.event.EventListener;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Collects actual persisted failures and quality defects; no synthetic demo alerts. */
+/** Collects closed-loop alarms, connection faults and data-quality defects. */
 @Service
 public class BusinessEventService {
   private final BusinessCenterSupport s;
@@ -18,6 +20,27 @@ public class BusinessEventService {
   public BusinessEventService(BusinessCenterSupport s, PlatformTransactionManager manager) {
     this.s = s;
     tx = new TransactionTemplate(manager);
+  }
+
+  /** Remove legacy task-fault alarms; current failures never enter this stream. */
+  @EventListener(ApplicationReadyEvent.class)
+  public void purgeRuntimeFaults() {
+    tx.executeWithoutResult(
+        status -> {
+          s.jdbc.update(
+              "DELETE r FROM drilling_alarm_notification_read r JOIN drilling_alarm_notification n"
+                  + " ON n.notification_id=r.notification_id JOIN drilling_alarm a ON"
+                  + " a.alarm_id=n.alarm_id WHERE a.alarm_code IN ('TASK_FAILURE','MODEL_FAILURE')");
+          s.jdbc.update(
+              "DELETE n FROM drilling_alarm_notification n JOIN drilling_alarm a ON"
+                  + " a.alarm_id=n.alarm_id WHERE a.alarm_code IN ('TASK_FAILURE','MODEL_FAILURE')");
+          s.jdbc.update(
+              "DELETE o FROM drilling_center_origin o WHERE o.origin_type='ALARM' AND EXISTS"
+                  + " (SELECT 1 FROM drilling_alarm a WHERE a.alarm_id=o.resource_id AND"
+                  + " a.alarm_code IN ('TASK_FAILURE','MODEL_FAILURE'))");
+          s.jdbc.update(
+              "DELETE FROM drilling_alarm WHERE alarm_code IN ('TASK_FAILURE','MODEL_FAILURE')");
+        });
   }
 
   public void quality(
@@ -85,6 +108,10 @@ public class BusinessEventService {
 
   public void alert(
       Long fieldId, Long well, String code, String origin, String message, Object snapshot) {
+    // Algorithm/worker execution faults are operational diagnostics, not
+    // business alarms. They are returned to the caller and logged by the
+    // execution service, but must never enter the persistent alarm stream.
+    if (Set.of("TASK_FAILURE", "MODEL_FAILURE").contains(code)) return;
     tx.executeWithoutResult(
         status -> {
           s.jdbc.queryForList(
@@ -211,23 +238,6 @@ public class BusinessEventService {
           "QUALITY:" + issue.get("issue_id"),
           "数据质量问题：" + issue.get("issue_type"),
           Map.of("issue_id", issue.get("issue_id"), "issue_type", issue.get("issue_type")));
-    for (var t :
-        s.jdbc.queryForList(
-            "SELECT * FROM ("
-                + TaskHistoryController.SOURCE
-                + ") q WHERE q.field_id=? AND q.status IN"
-                + " ('FAILED','LOST','MODEL_NOT_CONFIGURED','INFEASIBLE')",
-            fieldId))
-      alert(
-          fieldId,
-          number(t.get("well_id")),
-          (Set.of("TRAINING", "PREDICTION").contains(t.get("record_type"))
-                  || "MODEL_NOT_CONFIGURED".equals(t.get("status")))
-              ? "MODEL_FAILURE"
-              : "TASK_FAILURE",
-          "TASK:" + t.get("record_key"),
-          t.get("title") + "：" + t.get("status"),
-          Map.of("task_key", t.get("record_key"), "status", t.get("status")));
     for (var c :
         s.jdbc.queryForList(
             """

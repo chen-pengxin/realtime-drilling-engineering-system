@@ -4,12 +4,24 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import static org.junit.jupiter.api.Assertions.*;
 class AutomationLatestFallbackTest {
+ @Test void pollingTheSamePersistedTaskDoesNotReadOrTransferItsProfilesAgain(){
+  var db=new JdbcTemplate(){
+   @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
+    if(sql.contains("FROM anti_collision_task t"))return List.of(Map.of("task_id",9L,"reference_survey_version_id",123L));
+    if(sql.startsWith("SELECT result_summary_json"))return List.of(Map.of("result_summary_json","{\"profiles_stored_separately\":true,\"operational_risk_level\":\"RED\",\"results\":[]}"));
+    throw new AssertionError("重复轮询不应读取明细："+sql);
+   }
+  };
+  var restored=AutomationController.lastStoredNetwork(db,13L,71L,9L);
+  assertEquals(true,restored.get("results_unchanged"));assertFalse(restored.containsKey("results"));
+ }
  @Test void aNewControllerCanRestorePersistedScanWithoutAnAutomationJob(){
   var db=new JdbcTemplate(){
    @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
     if(sql.contains("FROM anti_collision_task t")){
      assertFalse(sql.substring(0,sql.indexOf("FROM")).contains("result_summary_json"));
      assertTrue(sql.contains("v.wellbore_id=?"));assertArrayEquals(new Object[]{13L,71L},args);
+     assertTrue(sql.contains("t.trajectory_scope='ACTUAL'"),"预测井段结果不能覆盖实钻防碰详情");
      return List.of(Map.of("task_id",9L,"reference_survey_version_id",123L,"result_summary_json","{\"profiles_stored_separately\":true,\"operational_risk_level\":\"RED\"}"));
     }
     if(sql.startsWith("SELECT result_summary_json FROM anti_collision_task"))return List.of(Map.of("result_summary_json","{\"operational_risk_level\":\"RED\"}"));

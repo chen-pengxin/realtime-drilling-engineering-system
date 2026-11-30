@@ -20,10 +20,7 @@ public class CenterTaskSnapshots {
 
   @jakarta.annotation.PostConstruct
   public void recoverInterrupted() {
-    jdbc.update(
-        "UPDATE drilling_center_execution SET"
-            + " status='FAILED',error_message='服务重启前调用未完成，输入已保留',finish_time=CURRENT_TIMESTAMP(3)"
-            + " WHERE status='RUNNING' AND source_id IS NULL");
+    jdbc.update("DELETE FROM drilling_center_execution WHERE status='RUNNING' AND source_id IS NULL");
   }
 
   @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -79,12 +76,7 @@ public class CenterTaskSnapshots {
 
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   public void fail(long execution, String message) {
-    jdbc.update(
-        "UPDATE drilling_center_execution SET"
-            + " status='FAILED',error_message=?,finish_time=CURRENT_TIMESTAMP(3) WHERE"
-            + " execution_id=?",
-        message == null ? "算法服务调用失败" : message.substring(0, Math.min(1000, message.length())),
-        execution);
+    jdbc.update("DELETE FROM drilling_center_execution WHERE execution_id=? AND source_id IS NULL", execution);
   }
 
   public void capture(String type, long source, Long fieldId, Object input) {

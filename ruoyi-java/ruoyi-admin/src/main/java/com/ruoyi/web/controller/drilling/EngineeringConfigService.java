@@ -66,6 +66,6 @@ public class EngineeringConfigService {
     prediction.put("modelVersionId",modelId);
     db.update("INSERT INTO drilling_engineering_config(algorithm_defaults_json,create_by) VALUES(?,'incremental-learning')",JSON.toJSONString(defaults));
     currentCache=null;
-    if(automation!=null)automation.policyChanged();
+    if(automation!=null)automation.modelChanged();
   }
 }

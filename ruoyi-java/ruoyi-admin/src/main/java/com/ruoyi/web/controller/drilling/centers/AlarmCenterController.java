@@ -18,6 +18,7 @@ public class AlarmCenterController {
         a.create_time created_at,a.acknowledged_by,a.acknowledged_at,a.resolved_by,a.resolved_at,
         a.task_id,a.result_id,a.rule_snapshot_json,(SELECT neighbor_well_id FROM anti_collision_result r WHERE r.result_id=a.result_id) neighbor_well_id
         FROM drilling_alarm a LEFT JOIN drilling_well w ON w.well_id=a.well_id
+       WHERE a.alarm_code NOT IN ('TASK_FAILURE','MODEL_FAILURE')
       """;
   private final BusinessCenterSupport s;
 

@@ -45,7 +45,7 @@ watch(()=>t.configForm.algorithmDefaults.scanStep,v=>scanStep.value=v,{immediate
 function scanIdentity(){return JSON.stringify([t.fieldId.value,t.boreId.value,t.versionId.value,t.selectedNeighbors.value.map(n=>[Number(n.wellbore_id),Number(n.survey_version_id)]).sort((a,b)=>a[0]-b[0]),t.configForm.algorithmDefaults.errorModel,t.configForm.algorithmDefaults.thresholds,scanStep.value])}
 let completedScanKey='',lastAttempt=0
 async function scan(background=false){const issue=t.inputIssue();if(issue){ElMessage.warning(issue);return}if(!t.selectedNeighbors.value.length){ElMessage.warning('请选择邻井');return}t.busy.value=true;try{const key=scanIdentity();lastAttempt=Date.now();const response=await scanAntiCollisionNetwork({field_id:t.fieldId.value,...t.referencePayload(),step:scanStep.value,mode:'BOTH',error_model:t.errorModelPayload(),thresholds:t.thresholdsPayload(),incremental_from_md:fromMd.value??null,incremental_to_md:toMd.value??null});if(key!==scanIdentity())return;network.value=response;completedScanKey=key;alarms.value=await listCollisionAlarms(t.fieldId.value,'ACTIVE');await t.loadHistory();if(!background)ElMessage[network.value.status==='COMPLETED'?'success':'warning'](network.value.status==='COMPLETED'?'防碰扫描完成':'部分井对计算失败，请查看详情')}catch(e){if(!background)ElMessage.error(e.message||'扫描失败');else automaticError.value=e.message||'自动防碰扫描失败'}finally{t.busy.value=false}}
-let refreshTimer,active=true
+let refreshTimer,active=true,deliveredNetwork=''
 async function refreshCollisionVersion(){
   if(!active||!autoRefresh.value||autoRefreshing.value||t.busy.value||t.inputsLoading.value||!t.fieldId.value||!t.boreId.value||!t.versionId.value)return
   autoRefreshing.value=true
@@ -66,13 +66,20 @@ async function refreshCollisionVersion(){
       fromMd.value=Number.isFinite(Number(summary.from_md))?Number(summary.from_md):Number.isFinite(oldMax)?oldMax:null
       toMd.value=Number.isFinite(Number(summary.to_md))?Number(summary.to_md):null
     }
+    const saved=await request({url:`/api/drilling/fields/${field}/automation/latest`,params:{wellboreId:bore,knownTaskId:network.value?.task_id,includePredicted:false},silentError:true})
+    if(field!==t.fieldId.value||bore!==t.boreId.value)return
+    if(Number(saved.survey_version_id)===Number(t.versionId.value)&&saved.network){
+      const identity=JSON.stringify([field,bore,saved.network.task_id,saved.network.input_is_current,saved.network.data_pending])
+      if(identity!==deliveredNetwork||!network.value){
+        network.value=saved.network.results_unchanged?{...saved.network,results:network.value?.results||[]}:saved.network
+        deliveredNetwork=identity
+        const [,currentAlarms]=await Promise.all([t.loadHistory(),listCollisionAlarms(field,'ACTIVE')])
+        if(field===t.fieldId.value&&bore===t.boreId.value)alarms.value=currentAlarms
+      }
+    }
     if(t.configForm.algorithmDefaults.automation?.enabled!==false){
-      const saved=await request({url:`/api/drilling/fields/${field}/automation/latest`,params:{wellboreId:bore},silentError:true})
-      if(field!==t.fieldId.value||bore!==t.boreId.value)return
-      if(Number(saved.survey_version_id)===Number(t.versionId.value)&&saved.network)network.value=saved.network
       const failed=(saved.jobs||[]).find(j=>['PREPARE','COLLISION'].includes(j.stage)&&['FAILED','INCOMPLETE','WAITING_CONFIGURATION','WAITING_APPROVAL','WAITING_INPUT','WAITING_NEIGHBORS'].includes(j.status))
       automaticError.value=failed?.error_message||(failed?JSON.parse(failed.result_json||'{}').message:'')||''
-      if(saved.network)await t.loadHistory()
       lastAutoRefresh.value=new Date().toLocaleTimeString();return
     }
     automaticError.value='后台自动评价已关闭，可点击执行防碰扫描进行手动计算'
