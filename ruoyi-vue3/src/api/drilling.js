@@ -35,8 +35,11 @@ export function assessTrajectoryPlan(data, signal) {
   return request({url:'/api/algorithm/trajectory-plan/assess',method:'post',data,signal,timeout:60000})
 }
 
-export function solveTrajectoryPlan(data, signal) {
-  return request({ url: '/api/algorithm/trajectory-plan/solve', method: 'post', data, signal, timeout: 360000 })
+export function solveTrajectoryPlan(data, signal, maxWaitSeconds = 30) {
+  // The gateway allows five seconds for result persistence and transport.
+  // Keep the browser's fallback close to that same deadline so a lost
+  // response cannot leave the page spinning for another fifteen seconds.
+  return request({ url: '/api/algorithm/trajectory-plan/solve', method: 'post', data, signal, timeout: Math.max(1, Number(maxWaitSeconds) * 1000 + 8000) })
 }
 
 export function ingestRealtime(data) {

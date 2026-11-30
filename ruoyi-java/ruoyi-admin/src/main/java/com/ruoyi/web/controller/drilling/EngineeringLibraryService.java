@@ -443,7 +443,10 @@ public class EngineeringLibraryService {
 
   public List<Map<String,Object>> targets(Long fieldId, Long wellboreId) {
     access(fieldId, false);
-    var rows = db.queryForList("SELECT target_id,field_id,well_id,target_name,target_type,geometry_json,tolerance_json,status,create_by,create_time,update_time FROM drilling_target WHERE field_id=? AND well_id=(SELECT well_id FROM drilling_wellbore WHERE wellbore_id=?) AND status='ACTIVE' ORDER BY target_id", fieldId, wellboreId);
+    var bore = db.queryForList("SELECT b.well_id FROM drilling_wellbore b JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? AND b.wellbore_id=?", fieldId, wellboreId);
+    if (bore.isEmpty()) return List.of();
+    Long wellId = id(bore.get(0).get("well_id"));
+    var rows = db.queryForList("SELECT target_id,field_id,well_id,target_name,target_type,geometry_json,tolerance_json,status,create_by,create_time,update_time FROM drilling_target WHERE field_id=? AND well_id=? AND status='ACTIVE' ORDER BY target_id", fieldId, wellId);
     for (var row : rows) {
       var geometry=obj(row.remove("geometry_json"));
       var tolerance=obj(row.remove("tolerance_json"));
@@ -488,7 +491,10 @@ public class EngineeringLibraryService {
     var bore = db.queryForList("SELECT b.well_id FROM drilling_wellbore b JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? AND b.wellbore_id=?", fieldId, wellboreId);
     if (bore.isEmpty()) throw new IllegalArgumentException("井眼不属于当前工程");
     Long selected = versionId;
-    if (selected == null) selected = db.queryForObject("SELECT h.survey_version_id FROM drilling_trajectory_head h JOIN drilling_trajectory_version v ON v.survey_version_id=h.survey_version_id WHERE h.wellbore_id=? AND h.trajectory_kind='ACTUAL'", Long.class, wellboreId);
+    if (selected == null) {
+      var current = db.queryForList("SELECT h.survey_version_id FROM drilling_trajectory_head h JOIN drilling_trajectory_version v ON v.survey_version_id=h.survey_version_id WHERE h.wellbore_id=? AND h.trajectory_kind='ACTUAL' ORDER BY h.survey_version_id DESC LIMIT 1", wellboreId);
+      if (!current.isEmpty()) selected = id(current.get(0).get("survey_version_id"));
+    }
     if (selected == null) return List.of();
     var points=db.queryForList("SELECT target_point_id,field_id,wellbore_id,survey_version_id,target_no,md,north,east,tvd,inclination,azimuth,tolerance,remark,status,metrics_json FROM drilling_trajectory_target_point WHERE field_id=? AND wellbore_id=? AND survey_version_id=? AND status='ACTIVE' ORDER BY md,target_no", fieldId,wellboreId,selected);
     if(!points.isEmpty()){

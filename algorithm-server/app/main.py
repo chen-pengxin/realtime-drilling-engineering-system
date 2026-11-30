@@ -422,11 +422,12 @@ def trajectory_plan_assess(payload: PlanningInput):
 
 @app.post("/api/algorithm/trajectory-plan/solve")
 def trajectory_plan(payload: PlanningInput):
-    from app.tasks.replanning.scenarios import resolve
     from app.tasks.replanning.execution import execute_planning, PlanningBusy, PlanningDeadline, PlanningWorkerFailed
     try:
-        raw=payload.model_dump();raw['native_options'].pop('scene_resolution',None)
-        payload,_ = resolve(raw)
+        # Scene recognition and the solver now share one deadline in
+        # execute_planning. Resolving here as well used to run the expensive
+        # trend/collision assessment twice and allowed the request to exceed
+        # the configured maximum wait before the worker even started.
         return execute_planning(payload)
     except PlanningDeadline as exc:
         raise HTTPException(status_code=504, detail=str(exc)) from exc

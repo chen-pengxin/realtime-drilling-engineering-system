@@ -414,11 +414,42 @@ public class AlgorithmGatewayController
             long gatewayAuthorizationFinished = System.nanoTime();
             String centerType = path.startsWith("/anti-collision") ? "COLLISION" : "REPLANNING";
             long gatewaySnapshotStarted = System.nanoTime();
-            // Read-only decision happens BEFORE any execution/history row.
-            if(path.startsWith("/trajectory-plan/")){
+            // A caller may request the read-only assessment explicitly. The
+            // solve request must not perform a second assessment: the Python
+            // execution path performs recognition once inside the same
+            // end-to-end deadline and returns NOT_REQUIRED without creating a
+            // durable execution result.
+            if(path.endsWith("/assess")){
                 var assessment=nativeEngine.json("/trajectory-plan/assess",effectivePayload);
-                if("NOT_REQUIRED".equals(assessment.get("status"))||path.endsWith("/assess"))
-                    return ResponseEntity.ok().contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(JSON.toJSONString(assessment).getBytes(StandardCharsets.UTF_8));
+                return ResponseEntity.ok().contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(JSON.toJSONString(assessment).getBytes(StandardCharsets.UTF_8));
+            }
+            if ("/trajectory-plan/solve".equals(path))
+            {
+                Map<?,?> options = effectivePayload.get("native_options") instanceof Map<?,?> value ? value : Map.of();
+                double maximumWait = number(options.get("realtime_max_wait_seconds"), 30.0);
+                long elapsed = System.nanoTime() - requestStarted;
+                int remaining = (int)Math.floor(maximumWait - elapsed / 1_000_000_000.0);
+                if (remaining < 1)
+                {
+                    Map<String,Object> timeout = new LinkedHashMap<>();
+                    timeout.put("status", "TIMEOUT");
+                    timeout.put("solver", effectivePayload.getOrDefault("solver", "ALL"));
+                    timeout.put("solver_converged", false);
+                    timeout.put("feasible_solution", false);
+                    timeout.put("stop_reason", "MAX_WAIT_SECONDS");
+                    timeout.put("time_limit_reached", true);
+                    timeout.put("max_wait_seconds", maximumWait);
+                    timeout.put("trajectory", List.of());
+                    timeout.put("segments", List.of());
+                    timeout.put("constraint_violations", List.of("场景识别和网关准备已耗尽最长等待时间，未启动算法。"));
+                    timeout.put("timing", Map.of("max_wait_seconds", maximumWait,
+                            "elapsed_seconds", elapsed / 1_000_000_000.0,
+                            "time_limit_reached", true, "stop_reason", "MAX_WAIT_SECONDS"));
+                    return ResponseEntity.ok().contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                            .body(JSON.toJSONBytes(timeout));
+                }
+                effectivePayload.put("execution_timeout_seconds", remaining);
+                effectiveBody = JSON.toJSONBytes(effectivePayload);
             }
             long executionId = centerSnapshots.start(centerType, effectivePayload);
             long gatewaySnapshotFinished = System.nanoTime();

@@ -111,7 +111,14 @@ def resolve(payload):
         options=deepcopy(profile.get('nativeOptions') or {});options.update(realtime)
         raw['constraint_mode']=profile.get('constraintMode','GLOBAL');raw['segment_bounds']=_segment_bounds(profile)
         raw['centerline_min_distance_m']=options.get('centerline_min_distance_m',5)
-        wait=int(profile.get('realtimeBudgetSeconds',raw.get('execution_timeout_seconds',30)))
+        # The Java gateway starts the end-to-end clock before authorization,
+        # configuration lookup and snapshot creation. It forwards the
+        # remaining seconds in execution_timeout_seconds; never replace that
+        # remainder with a fresh full scenario budget here.
+        configured_wait = int(profile.get('realtimeBudgetSeconds',
+                                          profile.get('taskTimeoutSeconds', 30)))
+        request_wait = int(raw.get('execution_timeout_seconds', configured_wait))
+        wait = min(configured_wait, request_wait)
         raw['execution_timeout_seconds']=wait
         if options.get('realtime_mode'):options['realtime_max_wait_seconds']=wait
         attitude=profile.get('targetConstraints') or {}

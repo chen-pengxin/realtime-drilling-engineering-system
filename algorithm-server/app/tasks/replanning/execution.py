@@ -71,10 +71,11 @@ class _PersistentWorker:
         self._stop()
         self._start()
 
-    def run(self, payload, seconds, cancelled=None):
+    def run(self, payload, seconds, cancelled=None, deadline=None):
         with self._lock:
             if self._process is None or self._process.poll() is not None:
                 self._start()
+            deadline = deadline if deadline is not None else time.monotonic() + seconds
             response_queue = queue.Queue(maxsize=1)
 
             process=self._process
@@ -90,7 +91,6 @@ class _PersistentWorker:
             try:
                 self._process.stdin.write(json.dumps(payload, allow_nan=False) + '\n')
                 self._process.stdin.flush()
-                deadline=time.monotonic()+seconds
                 while True:
                     if cancelled is not None and cancelled.is_set():
                         self.restart()
@@ -139,15 +139,26 @@ class _PersistentWorkerPool:
             for worker in self._workers:
                 self._available.put(worker)
 
-    def run(self, payload, seconds, cancelled=None):
+    def run(self, payload, seconds, cancelled=None, deadline=None):
         if cancelled is not None and cancelled.is_set():raise PlanningWorkerFailed('并行任务已停止')
         self.warm()
+        deadline = deadline if deadline is not None else time.monotonic() + seconds
+        while True:
+            if cancelled is not None and cancelled.is_set():
+                raise PlanningWorkerFailed('并行组已有结果，该算法已停止')
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise PlanningDeadline(f'再规划已达到 {seconds:g} 秒最大等待时间，计算已终止；算法未在等待时间内返回结果。')
+            try:
+                worker = self._available.get(timeout=min(0.05, remaining))
+                break
+            except queue.Empty:
+                continue
         try:
-            worker = self._available.get(timeout=max(0.1, seconds))
-        except queue.Empty as exc:
-            raise PlanningBusy('再规划计算资源正忙，请稍后重试') from exc
-        try:
-            return worker.run(payload, seconds, cancelled)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise PlanningDeadline(f'再规划已达到 {seconds:g} 秒最大等待时间，计算已终止；算法未在等待时间内返回结果。')
+            return worker.run(payload, remaining, cancelled, deadline)
         finally:
             self._available.put(worker)
 
@@ -178,13 +189,13 @@ class PlanningWorkerFailed(RuntimeError):
     pass
 
 
-def _run_worker(payload, seconds, command=None, pool=None):
+def _run_worker(payload, seconds, command=None, pool=None, deadline=None):
     # A worker runs one optimizer; public ALL requests are expanded above it.
     payload={**payload,'solver':payload.get('solver','SLSQP')}
     # Tests and explicit commands retain the disposable-process behavior. The
     # production path reuses a prewarmed process to remove import/startup cost.
     if command is None:
-        return (pool or _persistent_workers).run(payload, seconds)
+        return (pool or _persistent_workers).run(payload, seconds, deadline=deadline)
     env = {**os.environ, 'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1',
            'PYTHONFAULTHANDLER': '1'}
     command=command or [sys.executable, '-m', 'app.tasks.replanning.worker']
@@ -199,7 +210,8 @@ def _run_worker(payload, seconds, command=None, pool=None):
         cwd=None if legacy_spawn else working_directory, env=env,
         start_new_session=os.name=='posix' and not legacy_spawn, close_fds=not legacy_spawn)
     try:
-        output, diagnostic = process.communicate(json.dumps(payload, allow_nan=False), timeout=seconds)
+        remaining = max(0.0, (deadline - time.monotonic()) if deadline is not None else seconds)
+        output, diagnostic = process.communicate(json.dumps(payload, allow_nan=False), timeout=remaining)
     except BaseException as exc:
         if process.poll() is None:
             if os.name == 'posix':
@@ -228,7 +240,7 @@ def _run_worker(payload, seconds, command=None, pool=None):
     return result
 
 
-def _run_all_algorithms(payload, seconds):
+def _run_all_algorithms(payload, seconds, deadline=None):
     """Race all native optimizers and return the first valid plan.
 
     All registered algorithms receive identical input.  The first result that has a
@@ -238,26 +250,28 @@ def _run_all_algorithms(payload, seconds):
     values after all solvers finish.
     """
     started = time.monotonic()
+    deadline = deadline if deadline is not None else started + seconds
     request = payload.model_dump() if hasattr(payload, 'model_dump') else dict(payload)
     cancelled=threading.Event()
     class RacePool:
-        def run(self,payload,budget):
-            return _all_persistent_workers.run(payload,budget,cancelled)
+        def run(self,payload,budget,deadline=None):
+            return _all_persistent_workers.run(payload,budget,cancelled,deadline)
     race_pool=RacePool()
     executor = ThreadPoolExecutor(max_workers=len(_ALL_SOLVERS), thread_name_prefix='planning-all')
     futures = {}
     for solver in _ALL_SOLVERS:
         item = dict(request)
         item['solver'] = solver
-        futures[executor.submit(_run_worker, item, seconds, None, race_pool)] = solver
+        futures[executor.submit(_run_worker, item, seconds, None, race_pool, deadline)] = solver
 
     finished = []
     winner = None
-    deadline = started + seconds
     try:
         pending = set(futures)
         while pending:
-            remaining = max(0.05, deadline - time.monotonic())
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
             done, pending = wait(pending, timeout=remaining, return_when=FIRST_COMPLETED)
             if not done:
                 break
@@ -314,23 +328,43 @@ def _run_all_algorithms(payload, seconds):
 
 def execute_planning(payload):
     from .scenarios import resolve,no_adjustment_result
-    payload,audit=resolve(payload.model_dump() if hasattr(payload,'model_dump') else payload)
-    if audit['selected_scene']=='NO_ADJUSTMENT':return no_adjustment_result(audit)
+    from app.schemas import PlanningInput
+    if not isinstance(payload, PlanningInput):
+        payload = PlanningInput.model_validate(payload)
+    started = time.monotonic()
+    seconds = float(payload.execution_timeout_seconds)
+    deadline = started + seconds
     if not _slots.acquire(blocking=False):
         raise PlanningBusy('再规划计算资源正忙，请稍后重试')
     try:
-        start = time.monotonic()
         try:
+            payload,audit=resolve(payload.model_dump() if hasattr(payload,'model_dump') else payload)
+            if time.monotonic() >= deadline:
+                raise PlanningDeadline(f'再规划已达到 {seconds:g} 秒最大等待时间，计算已终止；算法未在等待时间内返回结果。')
+            if audit['selected_scene']=='NO_ADJUSTMENT':
+                result = no_adjustment_result(audit)
+                elapsed = time.monotonic() - started
+                result['execution'] = {
+                    'timeout_seconds': seconds,
+                    'elapsed_seconds': elapsed,
+                    'execution_total_seconds': elapsed,
+                    'scope': '场景识别及结果返回',
+                }
+                result.setdefault('timing', {})['execution_total_seconds'] = elapsed
+                return result
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise PlanningDeadline(f'再规划已达到 {seconds:g} 秒最大等待时间，计算已终止；算法未在等待时间内返回结果。')
             if str(payload.solver).upper() == 'ALL':
-                result = _run_all_algorithms(payload, payload.execution_timeout_seconds)
+                result = _run_all_algorithms(payload, remaining, deadline)
             else:
-                result = _run_worker(payload.model_dump(), payload.execution_timeout_seconds)
+                result = _run_worker(payload.model_dump(), remaining, deadline=deadline)
         except PlanningDeadline as exc:
             # The worker is intentionally killed at the configured outer
             # patience boundary.
             # Return a structured terminal state so the gateway and UI can
             # distinguish a patience timeout from a transport failure.
-            elapsed = time.monotonic() - start
+            elapsed = time.monotonic() - started
             result = {
                 'status': 'TIMEOUT',
                 'solver': payload.solver,
@@ -340,7 +374,7 @@ def execute_planning(payload):
                 'iteration_limit_reached': False,
                 'function_evaluation_limit_reached': False,
                 'time_limit_reached': True,
-                'max_wait_seconds': payload.execution_timeout_seconds,
+                'max_wait_seconds': seconds,
                 'total_length': None,
                 'terminal_error': None,
                 'target_error': None,
@@ -362,9 +396,9 @@ def execute_planning(payload):
                 },
             }
         else:
-            elapsed = time.monotonic() - start
+            elapsed = time.monotonic() - started
         result['execution'] = {
-            'timeout_seconds': payload.execution_timeout_seconds,
+            'timeout_seconds': seconds,
             'elapsed_seconds': elapsed,
             'execution_total_seconds': elapsed,
             'scope': '算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回',

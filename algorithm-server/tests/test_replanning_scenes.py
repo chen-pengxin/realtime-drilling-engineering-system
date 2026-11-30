@@ -9,8 +9,14 @@ class ReplanningScenesTest(unittest.TestCase):
         return dict(start_md=1000,start_north=0,start_east=0,start_tvd=1000,start_inclination=45,start_azimuth=0,target={'north':100,'east':0,'tvd':1100},native_options={'trajectory_mode':'arc-straight','n_segments':3})
     def test_five_independent_profiles(self):
         import json,pathlib
-        d=json.loads((pathlib.Path(__file__).parents[2]/'ruoyi-java/ruoyi-admin/src/main/resources/drilling/native-defaults.json').read_text())['planning']['scenarios']
+        defaults=json.loads((pathlib.Path(__file__).parents[2]/'ruoyi-java/ruoyi-admin/src/main/resources/drilling/native-defaults.json').read_text())['planning']
+        d=defaults['scenarios']
         self.assertEqual(len(d),5)
+        for profile in [defaults, *d.values()]:
+            self.assertEqual(profile['solver'],'ALL')
+            self.assertEqual(profile['nativeOptions']['trajectory_mode'],'arc-straight')
+            self.assertEqual(profile['nativeOptions']['n_segments'],3)
+            self.assertEqual(profile['nativeOptions']['arc_segment_model'],'minimum_curvature')
         self.assertEqual(d['OBSTACLE']['maxDoglegDegPer30m'],10)
         self.assertEqual(d['OBSTACLE']['maxInclinationRateDegPer30m'],8)
         for scene in ('BUILD','DROP','TURN','HOLD'):self.assertEqual(d[scene]['maxDoglegDegPer30m'],6)
@@ -37,6 +43,32 @@ class ReplanningScenesTest(unittest.TestCase):
         self.assertEqual(selected.target_azimuth,20);self.assertEqual(selected.execution_timeout_seconds,31)
         again,second=resolve(selected.model_dump())
         self.assertEqual(again.model_dump(),selected.model_dump());self.assertEqual(second,audit)
+
+    def test_scenario_resolution_preserves_gateway_remaining_deadline(self):
+        p=self.payload()
+        p['execution_timeout_seconds']=17
+        p['target']={'north':200,'east':0,'tvd':1050}
+        p['native_options'].update(
+            scene_selection='AUTO',realtime_mode=True,
+            scenario_profiles={'BUILD':{'realtimeBudgetSeconds':30,
+                'nativeOptions':{'realtime_mode':True,'trajectory_mode':'arc-straight',
+                    'n_segments':3,'arc_segment_model':'minimum_curvature'}}})
+        selected,_=resolve(p)
+        self.assertEqual(selected.execution_timeout_seconds,17)
+        self.assertEqual(selected.native_options['realtime_max_wait_seconds'],17)
+
+    def test_scenario_resolution_uses_smaller_profile_budget(self):
+        p=self.payload()
+        p['execution_timeout_seconds']=24
+        p['target']={'north':200,'east':0,'tvd':1050}
+        p['native_options'].update(
+            scene_selection='AUTO',realtime_mode=True,
+            scenario_profiles={'BUILD':{'realtimeBudgetSeconds':12,
+                'nativeOptions':{'realtime_mode':True,'trajectory_mode':'arc-straight',
+                    'n_segments':3,'arc_segment_model':'minimum_curvature'}}})
+        selected,_=resolve(p)
+        self.assertEqual(selected.execution_timeout_seconds,12)
+        self.assertEqual(selected.native_options['realtime_max_wait_seconds'],12)
     def test_explicit_null_rate_is_not_replaced_by_scene_default(self):
         p=self.payload();p['max_inclination_rate_deg_per_30m']=None
         p['native_options'].update(planning_scene='OBSTACLE',scene_selection='OBSTACLE',scenario_profiles={'OBSTACLE':{'maxInclinationRateDegPer30m':8}})

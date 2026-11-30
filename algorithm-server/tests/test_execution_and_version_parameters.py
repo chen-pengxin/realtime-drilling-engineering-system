@@ -80,7 +80,7 @@ def test_execute_planning_returns_structured_timeout(monkeypatch):
 
 def test_all_solver_selection_keeps_first_valid_parallel_result(monkeypatch):
     calls=[]
-    def fake_worker(payload, seconds, command=None, pool=None):
+    def fake_worker(payload, seconds, command=None, pool=None, deadline=None):
         calls.append(payload['solver'])
         time.sleep({'SLSQP':0.02,'trust-constr':0.15,'COBYLA':0.2,'COBYQA':0.25,'SLSQP_ECI':0.18}[payload['solver']])
         return {'status':'SUCCESS','solver_converged':True,'feasible_solution':True,
@@ -98,6 +98,51 @@ def test_all_solver_selection_keeps_first_valid_parallel_result(monkeypatch):
     assert result['selected_solver']=='SLSQP'
     assert 'algorithm_runs' not in result
     assert result['timing']['parallel_algorithms'] is True
+
+
+def test_parallel_race_keeps_the_original_end_to_end_deadline(monkeypatch):
+    from app.tasks.replanning.execution import _run_all_algorithms
+    deadlines = []
+
+    def fake_worker(payload, seconds, command=None, pool=None, deadline=None):
+        deadlines.append(deadline)
+        return {'status':'SUCCESS','solver_converged':True,'feasible_solution':True,
+                'trajectory':[{'md':1}],'segments':[],
+                'solver_metadata':{'actual_solver':payload['solver']}}
+
+    monkeypatch.setattr('app.tasks.replanning.execution._run_worker', fake_worker)
+    payload=PlanningInput(start_md=0,start_north=0,start_east=0,start_tvd=0,
+                          start_inclination=10,start_azimuth=0,
+                          target={'north':0,'east':0,'tvd':10},solver='ALL')
+    deadline=time.monotonic()+1.0
+    time.sleep(0.02)
+    remaining=deadline-time.monotonic()
+
+    result=_run_all_algorithms(payload,remaining,deadline)
+
+    assert result['selected_solver']
+    assert deadlines
+    assert all(value == deadline for value in deadlines)
+
+
+def test_parallel_worker_queue_does_not_restart_the_wait_budget():
+    from app.tasks.replanning.execution import _PersistentWorkerPool
+    pool = _PersistentWorkerPool(1)
+    received = []
+
+    class Worker:
+        def run(self, payload, seconds, cancelled=None, deadline=None):
+            received.append(seconds)
+            return {'status': 'SUCCESS'}
+
+    worker = Worker()
+    pool._workers = [worker]
+    threading = __import__('threading')
+    threading.Thread(target=lambda: (time.sleep(0.06), pool._available.put(worker)), daemon=True).start()
+    started = time.monotonic()
+    result = pool.run({}, 0.15, deadline=started + 0.15)
+    assert result['status'] == 'SUCCESS'
+    assert received[0] <= 0.10
 
 
 def test_real_worker_returns_a_validated_plan():
