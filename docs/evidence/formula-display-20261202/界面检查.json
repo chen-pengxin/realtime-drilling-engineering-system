@@ -1,0 +1,49 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "scope": "actual ConfigPage component, isolated API responses, no database writes",
+  "checks": [
+    {
+      "case": "默认线性叠加、长半轴公式和逐项参数",
+      "result": "PASS"
+    },
+    {
+      "case": "平方和开方切换及参数当前值联动",
+      "result": "PASS"
+    },
+    {
+      "case": "垂足曲线法",
+      "result": "PASS"
+    },
+    {
+      "case": "误差椭球最小距离法",
+      "result": "PASS"
+    },
+    {
+      "case": "不确定椭圆柱法（ECoU）",
+      "result": "PASS"
+    },
+    {
+      "case": "误差椭球长半轴（简化式）",
+      "result": "PASS"
+    },
+    {
+      "case": "1440px 页面无横向溢出、公式正常排版",
+      "result": "PASS"
+    },
+    {
+      "case": "1024px 页面无横向溢出、公式正常排版",
+      "result": "PASS"
+    },
+    {
+      "case": "768px 页面无横向溢出、公式正常排版",
+      "result": "PASS"
+    },
+    {
+      "case": "390px 页面无横向溢出、公式正常排版",
+      "result": "PASS"
+    }
+  ],
+  "errors": [],
+  "unexpected": [],
+  "writes": []
+}

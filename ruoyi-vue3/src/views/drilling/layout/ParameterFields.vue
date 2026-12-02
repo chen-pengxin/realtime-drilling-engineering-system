@@ -86,7 +86,7 @@ const labels={
   parameters:'测量误差参数',
   propagation_basis:'误差传播方法',
   sf_method:'分离系数计算方法',
-  k_sigma:'不确定性放大系数 K',
+  k_sigma:'不确定度扩展系数 K',
   sf_threshold:'分离系数阈值',
   centerline_optimization_buffer_m:'中心距优化裕量（m）'
 }

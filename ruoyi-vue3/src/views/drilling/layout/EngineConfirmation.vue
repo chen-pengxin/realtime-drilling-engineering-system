@@ -10,8 +10,7 @@
         </el-descriptions>
         <section class="formula-card">
           <h4>分离系数计算公式</h4>
-          <div class="formula">{{ sfDetails.formula }}</div>
-          <p>{{ sfDetails.definition }}</p>
+          <SeparationFactorFormula :model="errorConfiguration"/>
         </section>
         <el-collapse v-model="openSections" class="parameter-collapse">
           <el-collapse-item title="计算参数" name="parameters">
@@ -40,11 +39,12 @@
 </template>
 <script setup>
 import ResizableDialog from '@/components/ResizableDialog.vue'
+import SeparationFactorFormula from './SeparationFactorFormula.vue'
 import { computed, reactive, ref, toRefs, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import useUserStore from '@/store/modules/user'
 import { registry } from '@/api/drillingRegistry'
-import { errorModelName, errorParameterRows, separationFactorDetails } from '@/utils/engineeringErrorModels'
+import { errorModelName, errorParameterRows } from '@/utils/engineeringErrorModels'
 import { useDrillingContext } from '../composables/useDrillingContext'
 import { engineConfirmationOpen } from '../composables/engineConfirmationState'
 import { createEngineConfirmation, isEngineeringEvaluationRoute, readLoginSessionId, rotateLoginSessionId } from '@/utils/engineConfirmation'
@@ -71,7 +71,6 @@ const check = gate.check, confirm = gate.confirm
 const openSections = ref(['parameters'])
 const errorConfiguration = computed(() => snapshot.value?.configuration?.errorModel || {})
 const uncertaintyModelName = computed(() => errorModelName(errorConfiguration.value.settings?.uncertainty_model?.type || errorConfiguration.value.modelVersion))
-const sfDetails = computed(() => separationFactorDetails(errorConfiguration.value))
 const activeParameters = computed(() => errorParameterRows(errorConfiguration.value))
 const kParameter = computed(() => activeParameters.value.find(row => row.key === 'k'))
 const parameterRows = computed(() => activeParameters.value.filter(row => row.key !== 'k'))

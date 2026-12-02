@@ -55,8 +55,9 @@ export const errorParameterMetadata = Object.freeze({
   depth_unit: ['深度单位', ''], surface_unit: ['地面坐标单位', ''],
   xcl_representation: ['协方差表示方式', ''], tie_on: ['采用接点误差', ''],
   first_station_allowance: ['首测点误差处理', ''],
-  k: ['不确定性放大系数 K', '无量纲'], radiiMarginM: ['附加净距', 'm'],
-  sigmaPaM: ['附加位置标准差', 'm'], curveToleranceM: ['轨迹离散几何容差', 'm']
+  k: ['不确定度扩展系数 K', '无量纲'], radiiMarginM: ['井间安全裕度 Sₘ', 'm'],
+  referenceDiameterM: ['正钻井井眼直径 d₁', 'm'], neighborDiameterM: ['邻井井眼直径 d₂', 'm'],
+  sigmaPaM: ['独立位置误差标准差 σₚₐ', 'm'], curveToleranceM: ['轨迹离散弦高误差限 ε', 'm']
 })
 
 export const parameterMeta = key => errorParameterMetadata[key] || [key, '']
@@ -96,7 +97,8 @@ const modelParameterKeys = Object.freeze({
 })
 
 export function separationFactorParameterKeys(configuration = {}) {
-  return configuration.sfMethod === 'project_rss' ? ['k', 'radiiMarginM', 'sigmaPaM'] : ['k', 'radiiMarginM']
+  const keys = ['k', 'referenceDiameterM', 'neighborDiameterM', 'radiiMarginM']
+  return configuration.sfMethod === 'project_rss' ? [...keys, 'sigmaPaM'] : keys
 }
 
 export function errorParameterRows(configuration = {}) {
@@ -142,20 +144,83 @@ export function errorParameterRows(configuration = {}) {
   return rows
 }
 
-export const radiusMethodNames={auto:'按各误差模型推荐方式',pedal_curve:'垂足曲线法',ellipsoid_distance:'误差椭球最小距离法',ecou:'不确定椭圆柱法（ECoU）',major_axis:'误差椭球长半轴（简化式）'}
+export const radiusMethodNames={auto:'按各井误差模型确定',pedal_curve:'垂足曲线法',ellipsoid_distance:'误差椭球最小距离法',ecou:'不确定椭圆柱法（ECoU）',major_axis:'误差椭球长半轴（简化式）'}
 export const distanceMethodNames={closest:'最近距离',normal_plane:'法平面距离',horizontal_plane:'水平面距离'}
 export const modelCategory=name=>['iscwsa','wdw'].includes(name)?'standard':'simplified'
 export const recommendedRadius=name=>['iscwsa_rev0','md_scalar_radius'].includes(name)?'major_axis':'pedal_curve'
 export function separationFactorDetails(model={}) {
-  const distance=distanceMethodNames[model.distanceMethod||'closest']
-  const radius=model.radiusMethod||'auto',method=radius==='auto'?recommendedRadius(model.modelVersion):radius
-  const diameter=(Number(model.referenceDiameterM)||0)+(Number(model.neighborDiameterM)||0)
-  const margin=diameter/2+(Number(model.radiiMarginM)||0)
-  const interval=method==='ellipsoid_distance'?'n·Δx':'Dc'
-  const distanceDefinition=margin>0?`D = max(${interval} − (d₁+d₂)/2 − b, 0)`:`D = ${interval}`
-  const rms=model.sfMethod==='project_rss'
-  return {formula:`SF = D / [K × ${rms?'√(r₁²+r₂²+σpa²)':'(r₁+r₂)'}]`,
-    definition:`Dc 为两井轨迹按${distance}确定的中心间距（m）；${distanceDefinition}。${method==='ellipsoid_distance'?'n 为两误差椭球的公共分离法线，Δx 为所配对测点的中心连线。':''}d₁、d₂ 为两井直径（m），b 为附加裕量（m），K 为不确定性放大系数。r₁、r₂ 使用${radiusMethodNames[radius]||radiusMethodNames.major_axis}。`+
-    ({pedal_curve:'垂足半径为 √(uᵀCu)，即给定方向上椭球切平面的支撑距离。',ellipsoid_distance:rms?'先按独立误差合成协方差（含 σpa），再求合成椭球与中心位移的最短距离法线；r 为两井在该方向的支撑半径。':'以两椭球的公共分离法线求最近表面距离，r 为该法线方向支撑半径，分子使用法线方向中心间隔。',ecou:'将位置协方差投影到各井切线的法平面，采用无限椭圆柱的方向边界；轴向无有限边界时 SF 为0。',major_axis:'r = √λmax(C)，使用位置协方差最大特征值对应的长半轴。'}[method]||'')+
-    (radius==='auto'?' 各井使用其版本绑定的误差模型分别确定半径方式；工程默认推荐可人工覆盖。':'')}
+  const radius=model.radiusMethod||'auto'
+  const kind=model.settings?.uncertainty_model?.type||model.modelVersion
+  const method=radius==='auto'?recommendedRadius(kind):radius
+  const rss=model.sfMethod==='project_rss',ellipsoid=method==='ellipsoid_distance'
+  const distance=model.distanceMethod||'closest'
+  const interval=ellipsoid?'Dₙ':'D_c'
+  const formula=`SF = D / [K × ${rss?'√(r₁² + r₂² + σₚₐ²)':'(r₁ + r₂)'}]`
+  const distanceFormula=`D = max(${interval} − (d₁ + d₂)/2 − Sₘ, 0)`
+  const selectedDistance={closest:'取正钻井测点至邻井轨迹的最近点，计算两点的中心距离。',normal_plane:'取邻井轨迹与正钻井测点法平面的交点；有多个交点时取最近交点。',horizontal_plane:'取邻井轨迹与正钻井测点所在水平面的交点；有多个交点时取最近交点。'}[distance]
+  const notes=[selectedDistance||'按所选距离关系配对两井测点。','下标 1 表示正钻井，下标 2 表示邻井；Cᵢ 为 1σ 位置协方差矩阵，K 在分离系数分母中统一使用。']
+  if(radius==='auto')notes.push(`各井按轨迹版本的误差模型分别计算 rᵢ；下列半径公式对应当前默认模型${kind?`“${errorModelName(kind)}”`:''}。`)
+  const parameters=[]
+  const add=(symbol,name,unit,meaning,key)=>parameters.push({symbol,name,unit,meaning,value:key===undefined?'逐测点计算':model[key]??'未设置',key})
+  add('SF','分离系数','无量纲','有效井间距与两井位置不确定度组合值之比。')
+  add('D','有效井间距','m','从所选中心间隔扣除两井半径和井间安全裕度，负值取 0。')
+  add('D_c','井眼中心距','m',selectedDistance||'所配对两井测点的中心距离。')
+  add('d₁','正钻井井眼直径','m','正钻井井眼的物理直径。','referenceDiameterM')
+  add('d₂','邻井井眼直径','m','邻井井眼的物理直径。','neighborDiameterM')
+  add('Sₘ','井间安全裕度','m','在井眼物理半径之外预留的井间距离；取 0 时不增加预留距离。','radiiMarginM')
+  add('K','不确定度扩展系数','无量纲','两井 1σ 位置不确定度的统一放大倍数。','k')
+  const radiusMeaning=radius==='auto'?'按该井轨迹版本绑定的误差模型计算。':`按${radiusMethodNames[radius]||radiusMethodNames.major_axis}计算。`
+  add('r₁','正钻井位置不确定半径','m',radiusMeaning+'不等同于井眼物理半径。')
+  add('r₂','邻井位置不确定半径','m',radiusMeaning+'不等同于井眼物理半径。')
+  add('Cᵢ','位置协方差矩阵','m²','对应测点北向、东向、垂向位置误差的 1σ 协方差；标量半径模型按等效球体处理。')
+  if(rss)add('σₚₐ','独立位置误差标准差','m','与两井位置误差独立的附加位置误差，仅参与平方和开方组合。','sigmaPaM')
+
+  // Only fixed mathematical markup is emitted. Configuration values and
+  // instrument names remain Vue text bindings in the formula component.
+  const mi=s=>`<mi>${s}</mi>`,mo=s=>`<mo>${s}</mo>`,mn=s=>`<mn>${s}</mn>`,row=(...s)=>`<mrow>${s.join('')}</mrow>`
+  const sub=(s,i)=>`<msub>${s}${i}</msub>`,sup=(s,i)=>`<msup>${s}${i}</msup>`,sqrt=s=>`<msqrt>${s}</msqrt>`
+  const frac=(a,b)=>`<mfrac>${a}${b}</mfrac>`,br=s=>row(mo('('),s,mo(')')),eq=(a,b)=>row(a,mo('='),b)
+  const r=i=>sub(mi('r'),mn(i)),c=sub(mi('C'),mi('i')),ri=sub(mi('r'),mi('i'))
+  const dc=sub(mi('D'),mi('c')),dn=sub(mi('D'),mi('n')),sm=sub(mi('S'),mi('m')),sigma=sub(mi('σ'),mi('pa'))
+  const square=s=>sup(s,mn(2)),vector=s=>`<mi mathvariant="bold">${s}</mi>`,u=vector('u'),n=vector('n'),delta=row(mo('Δ'),vector('x'))
+  const transpose=s=>sup(s,mi('T'))
+  const combined=rss?sqrt(row(square(r(1)),mo('+'),square(r(2)),mo('+'),square(sigma))):br(row(r(1),mo('+'),r(2)))
+  const mathml=s=>`<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">${s}</math>`
+  const formulas=[{key:'sf',label:'分离系数',text:formula,mathml:mathml(eq(mi('SF'),frac(mi('D'),row(mi('K'),mo('×'),combined))))},
+    {key:'distance',label:'有效井间距',text:distanceFormula,mathml:mathml(eq(mi('D'),row(mi('max'),br(row(ellipsoid?dn:dc,mo('−'),frac(row(sub(mi('d'),mn(1)),mo('+'),sub(mi('d'),mn(2))),mn(2)),mo('−'),sm,mo(','),mn(0))))))}]
+  let radiusFormula
+  if(method==='major_axis'){
+    radiusFormula='rᵢ = √(λₘₐₓ(Cᵢ))'
+    formulas.push({key:'radius',label:'长半轴半径',text:radiusFormula,mathml:mathml(eq(ri,sqrt(row(sub(mi('λ'),mi('max')),br(c)))))})
+    add('λₘₐₓ(Cᵢ)','位置协方差矩阵最大特征值','m²','其平方根为 1σ 误差椭球的长半轴长度。')
+  }else if(method==='ecou'){
+    const p=sub(mi('P'),mi('i')),t=sub(vector('t'),mi('i')),v=sub(vector('v'),mi('i')),m=sub(mi('M'),mi('i'))
+    radiusFormula='Pᵢ = I − tᵢtᵢᵀ；vᵢ = Pᵢu；Mᵢ = PᵢCᵢPᵢ；rᵢ = 1/√(vᵢᵀMᵢ⁺vᵢ)'
+    formulas.push({key:'ecou-plane',label:'法平面投影',text:'Pᵢ = I − tᵢtᵢᵀ；vᵢ = Pᵢu；Mᵢ = PᵢCᵢPᵢ',mathml:mathml(row(eq(p,row(mi('I'),mo('−'),t,transpose(t))),mo(';'),eq(v,row(p,u)),mo(';'),eq(m,row(p,c,p))))},
+      {key:'radius',label:'椭圆柱方向半径',text:'rᵢ = 1/√(vᵢᵀMᵢ⁺vᵢ)',mathml:mathml(eq(ri,frac(mn(1),sqrt(row(transpose(v),sup(m,mo('+')),v)))))})
+    for(const [symbol,name,unit,meaning] of [['tᵢ','井轨迹单位切向量','无量纲','对应井眼测点处的轨迹方向。'],['I','单位矩阵','无量纲','三阶单位矩阵。'],['Pᵢ','法平面投影矩阵','无量纲','将向量投影到该井轨迹切向量的法平面。'],['vᵢ','井间方向的法平面投影','无量纲','井间单位方向向量 u 在该井法平面内的投影。'],['Mᵢ','法平面位置协方差矩阵','m²','位置协方差矩阵 Cᵢ 在该井法平面内的投影。'],['Mᵢ⁺','法平面协方差矩阵的广义逆','m⁻²','用于计算椭圆截面与井间方向射线的交点。']])add(symbol,name,unit,meaning)
+    notes.push('ECoU 公式适用于法平面内的非退化方向；井间方向沿椭圆柱轴线时半径无界，SF 取 0。零方差方向由退化截面的边界处理。')
+  }else{
+    const axis=ellipsoid?n:u
+    radiusFormula=`rᵢ = √(${ellipsoid?'n':'u'}ᵀCᵢ${ellipsoid?'n':'u'})`
+    formulas.push({key:'radius',label:'方向支撑半径',text:radiusFormula,mathml:mathml(eq(ri,sqrt(row(transpose(axis),c,axis))))})
+  }
+  if(ellipsoid){
+    const rn=i=>sqrt(row(transpose(n),sub(mi('C'),mn(i)),n))
+    const normalBoundary=rss?sqrt(row(square(rn(1)),mo('+'),square(rn(2)),mo('+'),square(sigma))):br(row(rn(1),mo('+'),rn(2)))
+    formulas.push({key:'normal',label:'公共分离法线',text:'n = arg max‖n‖=1 [nᵀΔx − K·组合半径(n)]',mathml:mathml(eq(n,row(`<munder><mo>arg max</mo>${row(mo('‖'),n,mo('‖'),mo('='),mn(1))}</munder>`,mo('['),transpose(n),delta,mo('−'),mi('K'),normalBoundary,mo(']'))))},
+      {key:'normal-distance',label:'法线方向中心间隔',text:'Dₙ = nᵀΔx',mathml:mathml(eq(dn,row(transpose(n),delta)))})
+    add('Dₙ','公共法线方向中心间隔','m','两井中心位移在公共分离法线方向上的投影，用于此方法的距离扣减。')
+    add('n','误差椭球公共单位分离法线','无量纲','按所选线性叠加或平方和开方组合求解的分离法线。')
+  }
+  if(method!=='major_axis'){
+    add('Δx','井间中心位移向量','m','邻井配对测点位置减去正钻井测点位置。')
+    if(!ellipsoid)add('u','井间单位方向向量','无量纲','u = Δx/‖Δx‖；两井中心重合时由重合边界条件处理。')
+    notes.push('上标 T 表示矩阵或向量转置；max(a, 0) 表示 a 与 0 中的较大值。')
+  }
+  const ci=sub(mi('C'),mi('i')),pi=sub(mi('P'),mi('i')),vi=sub(vector('v'),mi('i')),ti=sub(vector('t'),mi('i')),matrix=sub(mi('M'),mi('i'))
+  const symbols={'SF':mi('SF'),'D':mi('D'),'D_c':dc,'Dₙ':dn,'d₁':sub(mi('d'),mn(1)),'d₂':sub(mi('d'),mn(2)),'Sₘ':sm,'K':mi('K'),'r₁':r(1),'r₂':r(2),'Cᵢ':ci,'σₚₐ':sigma,'λₘₐₓ(Cᵢ)':row(sub(mi('λ'),mi('max')),br(ci)),'Δx':delta,'u':u,'n':n,'I':mi('I'),'Pᵢ':pi,'vᵢ':vi,'tᵢ':ti,'Mᵢ':matrix,'Mᵢ⁺':sup(matrix,mo('+'))}
+  for(const parameter of parameters)parameter.symbolMathml=mathml(symbols[parameter.symbol])
+  const definition=notes.join(' ')
+  return {formula,definition,distanceFormula,radiusFormula,formulas,parameters,notes,method,rss}
 }

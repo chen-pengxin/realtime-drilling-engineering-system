@@ -1,0 +1,79 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { separationFactorDetails, separationFactorParameterKeys, errorParameterRows, errorParameterLabel } from '../src/utils/engineeringErrorModels.js'
+
+const defaults={modelVersion:'iscwsa_rev0',radiusMethod:'auto',distanceMethod:'closest',sfMethod:'major_axis_sum',k:1,referenceDiameterM:0,neighborDiameterM:0,radiiMarginM:0,curveToleranceM:0.01}
+
+test('default formula has a real fraction, bounded square root and named parameters, including zero-valued settings',()=>{
+  const details=separationFactorDetails(defaults)
+  assert.match(details.formulas[0].mathml,/<mfrac>/)
+  assert.match(details.formulas.find(f=>f.key==='radius').mathml,/<msqrt><mrow><msub><mi>λ<\/mi>/)
+  for(const key of ['k','referenceDiameterM','neighborDiameterM','radiiMarginM'])assert.ok(details.parameters.some(p=>p.key===key))
+  assert.equal(details.parameters.find(p=>p.key==='radiiMarginM').value,0)
+  assert.ok(details.parameters.some(p=>p.symbol==='λₘₐₓ(Cᵢ)'&&p.unit==='m²'))
+  for(const item of details.parameters)assert.match(item.symbolMathml,/<math[^>]+>.+<\/math>/)
+  assert.doesNotMatch(JSON.stringify(details),/undefined|附加净距|工程默认推荐可人工覆盖|λmax/)
+})
+
+test('RSS exposes the extra independent standard deviation and does not label square-root-of-sum as RMS',()=>{
+  const details=separationFactorDetails({...defaults,sfMethod:'project_rss',sigmaPaM:1})
+  assert.equal(details.rss,true)
+  assert.match(details.formulas[0].mathml,/<msqrt>/)
+  assert.match(details.formula,/σₚₐ²/)
+  assert.ok(details.parameters.some(p=>p.symbol==='σₚₐ'&&p.value===1))
+  assert.ok(separationFactorParameterKeys({sfMethod:'project_rss'}).includes('sigmaPaM'))
+  assert.ok(!separationFactorParameterKeys(defaults).includes('sigmaPaM'))
+  assert.ok(!separationFactorDetails(defaults).parameters.some(p=>p.symbol==='σₚₐ'))
+})
+
+test('distance formula retains both half diameters and safety allowance when configured to zero or nonzero values',()=>{
+  for(const radiiMarginM of [0,1]){
+    const details=separationFactorDetails({...defaults,referenceDiameterM:2,neighborDiameterM:4,radiiMarginM})
+    assert.match(details.distanceFormula,/\(d₁ \+ d₂\)\/2 − Sₘ, 0/)
+    assert.equal(details.parameters.find(p=>p.key==='referenceDiameterM').value,2)
+    assert.equal(details.parameters.find(p=>p.key==='neighborDiameterM').value,4)
+    assert.equal(details.parameters.find(p=>p.key==='radiiMarginM').value,radiiMarginM)
+  }
+})
+
+test('default radius formula follows the effective model settings and named source-specific model selection',()=>{
+  const details=separationFactorDetails({...defaults,settings:{uncertainty_model:{type:'constant_covariance'}}})
+  assert.equal(details.method,'pedal_curve')
+  assert.match(details.radiusFormula,/uᵀCᵢu/)
+  assert.match(details.definition,/各井按轨迹版本/)
+  assert.ok(details.parameters.some(p=>p.symbol==='u'))
+})
+
+test('ellipsoid method declares the actual normal-projected numerator and its optimization for both denominator choices',()=>{
+  for(const sfMethod of ['major_axis_sum','project_rss']){
+    const details=separationFactorDetails({...defaults,radiusMethod:'ellipsoid_distance',sfMethod})
+    assert.match(details.distanceFormula,/Dₙ/)
+    assert.ok(details.formulas.some(f=>f.key==='normal'))
+    assert.ok(details.formulas.some(f=>f.key==='normal-distance'))
+    for(const symbol of ['Dₙ','n','Δx'])assert.ok(details.parameters.some(p=>p.symbol===symbol))
+    const normal=details.formulas.find(f=>f.key==='normal').mathml
+    assert.equal(normal.includes('<msqrt><mrow><msup><msqrt>'),sfMethod==='project_rss')
+  }
+})
+
+test('ECoU documents projection, pseudoinverse and axial unboundedness instead of a generic ellipsoid formula',()=>{
+  const details=separationFactorDetails({...defaults,radiusMethod:'ecou'})
+  for(const symbol of ['tᵢ','I','Pᵢ','vᵢ','Mᵢ','Mᵢ⁺','u'])assert.ok(details.parameters.some(p=>p.symbol===symbol))
+  assert.match(details.radiusFormula,/Mᵢ⁺/)
+  assert.match(details.definition,/半径无界，SF 取 0/)
+})
+
+test('normal-plane and horizontal-plane pairing descriptions follow the actual intersection calculation',()=>{
+  assert.match(separationFactorDetails({...defaults,distanceMethod:'normal_plane'}).parameters.find(p=>p.symbol==='D_c').meaning,/法平面.*交点/)
+  assert.match(separationFactorDetails({...defaults,distanceMethod:'horizontal_plane'}).parameters.find(p=>p.symbol==='D_c').meaning,/水平面.*交点/)
+})
+
+test('rendering does not mutate numerical settings and configuration text cannot enter mathematical markup',()=>{
+  const model={...defaults,modelVersion:'<img src=x onerror=alert(1)>'},original=structuredClone(model)
+  const details=separationFactorDetails(model)
+  assert.deepEqual(model,original)
+  assert.ok(details.formulas.every(f=>!f.mathml.includes('<img')))
+  const rows=errorParameterRows({...defaults,sfMethod:'project_rss',sigmaPaM:2})
+  for(const key of separationFactorParameterKeys({sfMethod:'project_rss'}))assert.ok(rows.some(r=>r.key===key))
+  assert.equal(errorParameterLabel('curveToleranceM'),'轨迹离散弦高误差限 ε（m）')
+})
