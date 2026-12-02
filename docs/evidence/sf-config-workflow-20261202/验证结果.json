@@ -1,0 +1,24 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "verified_at": "2026-12-02T22:23:12+08:00",
+  "section_order": [
+    "模型与扫描设置",
+    "默认误差参数",
+    "分离系数计算公式",
+    "邻井搜索与扫描精度",
+    "风险阈值"
+  ],
+  "finding": "errorNetRatioOrange和errorNetRatioYellow没有对应的指标计算，未参与当前风险判级；移除前端输入，保留旧字段兼容和历史配置原值。",
+  "effective_risk_parameters": [
+    "redSf",
+    "orangeSf",
+    "yellowSf",
+    "redDistance"
+  ],
+  "ui_checks_passed": 19,
+  "frontend_tests_passed": 22,
+  "risk_boundary_cases": 8,
+  "each_case_compares_two_legacy_settings": true,
+  "production_build": "PASS",
+  "ui_method": "独立无头Edge渲染实际ConfigPage组件，使用隔离接口及模拟保存；未写入正式数据库。"
+}
