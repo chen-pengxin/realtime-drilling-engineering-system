@@ -41,9 +41,11 @@ const defaults=JSON.parse(fs.readFileSync(path.join(__dirname,'../src/views/dril
     else if(endpoint==='/api/drilling/fields')body=[{field_id:1,block_id:1,block_name:'测试区块',field_name:'测试井场'}]
     else if(endpoint.endsWith('/configs/current'))body=current()
     else if(endpoint.endsWith('/configs'))body=[{config_version:version,status:'0'}]
-    else if(endpoint.endsWith('/models'))body={models:[]}
+    else if(endpoint.endsWith('/models'))body={models:[{model_version_id:91,model_name:'验证预测模型',version_no:2}]}
     else if(endpoint.endsWith('/registry/wellbores'))body=[]
-    else if(/\/(wells|files|training\/templates)$/.test(endpoint))body=[]
+    else if(endpoint.endsWith('/training/templates'))body=[{template_id:31,template_name:'验证推理模板',runtime_path:'isolated_inference.py',hyperparam_schema_json:{capability:'INFERENCE'}},{template_id:32,template_name:'验证训练模板',runtime_path:'isolated_training.py',hyperparam_schema_json:{capability:'TRAINING'}}]
+    else if(endpoint.endsWith('/models/incremental-learning'))body={policy:{enabled:false,minimumNewSamples:10,windowSize:80,intervalSeconds:300,templateId:32}}
+    else if(/\/(wells|files)$/.test(endpoint))body=[]
     else{unexpected.push(endpoint);return route.fulfill({status:500,json:{msg:'Unexpected fixture request'}})}
     await route.fulfill({json:body})
   })
@@ -178,8 +180,67 @@ const defaults=JSON.parse(fs.readFileSync(path.join(__dirname,'../src/views/dril
       assert.equal(await page.locator('#'+section).isVisible(),true)
       checks.push({case:`原标签地址 ${tab} 定位到防碰评价与误差模型内部对应分栏`,result:'PASS'})
     }
-    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);assert.equal(writes.length,2)
-    fs.writeFileSync(path.join(output,'界面检查.json'),JSON.stringify({project:'realtime-drilling-engineering-system',scope:'actual ConfigPage component, isolated API responses, no database writes',checks,errors,unexpected,mocked_config_saves:writes.map(w=>({radiusMethod:w.algorithmDefaults.errorModel.radiusMethod,sfMethod:w.algorithmDefaults.errorModel.sfMethod})),database_writes:0},null,2))
+    const closedLoopTab=page.getByRole('tab',{name:'工程闭环配置',exact:true})
+    await closedLoopTab.click()
+    const loop=page.locator('#pane-4 .automation-trigger-settings')
+    assert.deepEqual(await loop.locator(':scope > details > summary').allTextContents(),['自动总体控制','自动数据实时接入','自动轨迹预测','自动报警','自动轨道再规划'])
+    assert.equal(await page.locator('#pane-4').getByText('后台任务状态',{exact:true}).count(),0)
+    const general=page.locator('#automationGeneral'),ingestion=page.locator('#automationIngestion'),prediction=page.locator('#automationPrediction'),alarm=page.locator('#automationAlarm'),replanning=page.locator('#automationReplanning')
+    assert.deepEqual(await general.locator('.el-form-item__label').allTextContents(),['启用工程闭环自动处理','失败最多重试次数','触发事件'])
+    assert.equal(await general.getByRole('switch').count(),1)
+    assert.equal(await prediction.getByText('弹窗报警',{exact:true}).count(),0)
+    assert.equal(await alarm.getByText('预测步长（m）',{exact:true}).count(),0)
+    checks.push({case:'工程闭环严格按五栏排序，总控只保留公共控制；移除后台任务状态',result:'PASS'})
+    for(const group of await loop.locator(':scope > details').all())if(await group.evaluate(e=>e.open))await group.locator(':scope > summary').click()
+    await loop.screenshot({path:path.join(output,'工程闭环配置-五个分栏.png')})
+    const before=await page.evaluate(()=>JSON.parse(JSON.stringify(window.fixtureContext.configForm.algorithmDefaults)))
+    const open=async section=>{if(!await section.evaluate(e=>e.open))await section.locator(':scope > summary').click()}
+    const fill=async(section,label,value)=>{const input=section.getByRole('spinbutton',{name:label,exact:true});await input.fill(String(value));await input.press('Tab')}
+    const field=(section,label)=>section.locator('.el-form-item').filter({has:page.getByText(label,{exact:true})})
+    const select=async(section,label,option)=>{await field(section,label).locator('.el-select').click();await page.getByRole('option',{name:option,exact:true}).click()}
+    await open(general);await fill(general,'失败最多重试次数',5)
+    await open(ingestion);await fill(ingestion,'最少新增测点（个）',3)
+    assert.equal(await ingestion.getByRole('link',{name:'配置实时数据连接器',exact:true}).getAttribute('href'),'/drilling/basic/realtime-data?tab=connectors')
+    checks.push({case:'实时接入分栏保留连接器入口，并绑定发布后防碰、修订及数据门槛',result:'PASS'})
+    await open(prediction);await fill(prediction,'最少新增测点（个）',2);await fill(prediction,'预测步长（m）',12)
+    await field(prediction,'允许自动训练调度').locator('.el-switch').click()
+    assert.equal(await field(prediction,'姿态模型自动增量训练').getByRole('switch').isEnabled(),false)
+    await field(prediction,'允许自动训练调度').locator('.el-switch').click()
+    assert.equal(await field(prediction,'姿态模型自动增量训练').getByRole('switch').isEnabled(),true)
+    await prediction.screenshot({path:path.join(output,'自动轨迹预测-姿态模型.png')})
+    checks.push({case:'姿态模型参数与训练归入预测，训练调度关闭时禁用模型训练开关且保留原值',result:'PASS'})
+    await select(prediction,'预测模型来源','模型仓库中的模型')
+    await select(prediction,'训练模型版本','验证预测模型 · v2')
+    await select(prediction,'姿态推理模板','验证推理模板 · isolated_inference.py')
+    await prediction.screenshot({path:path.join(output,'自动轨迹预测-模型仓库.png')})
+    await prediction.getByRole('button',{name:'配置增量训练触发条件',exact:true}).click()
+    const trainingDialog=page.getByRole('dialog').filter({has:page.getByText('自动增量更新设置',{exact:true})})
+    await trainingDialog.waitFor();await trainingDialog.getByRole('button',{name:'取消',exact:true}).click();await trainingDialog.waitFor({state:'hidden'})
+    checks.push({case:'模型仓库版本、推理模板及原有增量训练配置弹窗均可操作',result:'PASS'})
+    await open(alarm)
+    await field(alarm,'弹窗报警').locator('.el-switch').click();await field(alarm,'声音报警').locator('.el-switch').click()
+    await alarm.screenshot({path:path.join(output,'自动报警-统一配置.png')})
+    await open(replanning);await fill(replanning,'最短再规划间隔（秒）',45)
+    const expectedPolicy={...before.automation,maxRetries:5,collisionMinimumNewSamples:3,predictionMinimumNewSamples:2,replanningCooldownSeconds:45}
+    const expectedPrediction={...before.prediction,predictionStep:12,modelSource:'CUSTOM',modelVersionId:91,templateRuntimePath:'isolated_inference.py',popupAlarmEnabled:false,soundAlarmEnabled:false}
+    await page.getByRole('button',{name:'保存为当前默认版本',exact:true}).click()
+    await page.waitForFunction(()=>window.fixtureContext.currentConfig.value?.engineering_config_version===4)
+    assert.deepEqual(writes[2].algorithmDefaults.automation,expectedPolicy)
+    assert.deepEqual(writes[2].algorithmDefaults.prediction,expectedPrediction)
+    await page.reload();await page.waitForFunction(()=>window.fixtureContext.currentConfig.value?.engineering_config_version===4)
+    await closedLoopTab.click()
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(JSON.stringify(window.fixtureContext.configForm.algorithmDefaults.automation))),expectedPolicy)
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(JSON.stringify(window.fixtureContext.configForm.algorithmDefaults.prediction))),expectedPrediction)
+    checks.push({case:'五栏编辑后沿用原字段模拟保存，刷新后完整恢复且未清除其他配置',result:'PASS'})
+    for(const width of [1440,1024,390]){
+      await page.setViewportSize({width,height:1000})
+      for(const group of await loop.locator(':scope > details').all())await open(group)
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true)
+      if(width===390)await alarm.screenshot({path:path.join(output,'自动报警-窄屏.png')})
+      checks.push({case:`工程闭环 ${width}px 无页面横向溢出`,result:'PASS'})
+    }
+    assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);assert.equal(writes.length,3)
+    fs.writeFileSync(path.join(output,'界面检查.json'),JSON.stringify({project:'realtime-drilling-engineering-system',scope:'actual ConfigPage component, isolated API responses, no database writes',checks,errors,unexpected,mocked_config_saves:writes.map(w=>({radiusMethod:w.algorithmDefaults.errorModel.radiusMethod,sfMethod:w.algorithmDefaults.errorModel.sfMethod,automation:w.algorithmDefaults.automation,prediction:w.algorithmDefaults.prediction})),database_writes:0},null,2))
     console.log('PASS:',checks.length,'UI checks; isolated saves, no database writes or runtime errors. Evidence:',output)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

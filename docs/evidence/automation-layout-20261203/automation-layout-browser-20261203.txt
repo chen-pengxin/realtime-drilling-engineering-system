@@ -1,0 +1,1 @@
+PASS: 33 UI checks; isolated saves, no database writes or runtime errors. Evidence: /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/automation-layout-ui-20261203

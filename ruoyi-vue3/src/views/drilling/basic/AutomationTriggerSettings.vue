@@ -1,51 +1,98 @@
 <template>
-  <details open class="parameter-group">
-    <summary>自动处理触发条件</summary>
-    <div class="field-grid">
-      <el-form-item label="启用自动处理"><el-switch v-model="policy.enabled" /></el-form-item>
-      <el-form-item label="新数据自动防碰"><el-switch v-model="policy.collisionEnabled" /></el-form-item>
-      <el-form-item label="新数据自动预测"><el-switch v-model="policy.predictionEnabled" /></el-form-item>
-      <el-form-item label="允许自动增量训练"><el-switch v-model="policy.trainingEnabled" /></el-form-item>
-      <el-form-item label="复测或数据修订后自动重算"><el-switch v-model="policy.recalculateOnRevision" /></el-form-item>
-      <el-form-item label="触发事件" class="wide"><el-checkbox-group v-model="policy.triggerEvents"><el-checkbox value="VERSION_CHANGED">正式版本变化</el-checkbox><el-checkbox value="CONFIG_CHANGED">工程参数更新</el-checkbox><el-checkbox value="SCOPE_CHANGED">工程关系或邻井选择变化</el-checkbox><el-checkbox value="STARTUP">启动补偿</el-checkbox></el-checkbox-group></el-form-item>
-      <el-form-item label="数据合并时间窗（毫秒）"><el-input-number v-model="policy.eventBatchWindowMs" :min="0" :max="5000" :precision="0" /></el-form-item>
-      <el-form-item label="报警结果允许滞后（秒）"><el-input-number v-model="policy.maximumResultAgeSeconds" :min="0" :max="60" :precision="1" /></el-form-item>
-      <el-form-item label="失败最多重试次数"><el-input-number v-model="policy.maxRetries" :min="0" :max="20" :precision="0" /></el-form-item>
-    </div>
-    <div v-for="stage in stages" :key="stage.key" class="trigger-stage">
-      <h4>{{ stage.label }}数据门槛</h4><div class="field-grid">
-        <el-form-item label="最少新增测点（个）"><el-input-number v-model="policy[stage.key+'MinimumNewSamples']" :min="1" :max="10000" :precision="0" /></el-form-item>
-        <el-form-item label="最少新增井深（m）"><el-input-number v-model="policy[stage.key+'MinimumAdvanceM']" :min="0" :max="10000" :precision="2" /></el-form-item>
-        <el-form-item label="最短处理间隔（秒）"><el-input-number v-model="policy[stage.key+'MinimumIntervalSeconds']" :min="0" :max="3600" :precision="1" /></el-form-item>
+  <section class="automation-trigger-settings">
+    <details open class="parameter-group" id="automationGeneral">
+      <summary>自动总体控制</summary>
+      <div class="field-grid">
+        <el-form-item label="启用工程闭环自动处理"><el-switch v-model="policy.enabled"/></el-form-item>
+        <el-form-item label="失败最多重试次数"><el-input-number v-model="policy.maxRetries" :min="0" :max="20" :precision="0"/></el-form-item>
+        <el-form-item label="触发事件" class="wide"><el-checkbox-group v-model="policy.triggerEvents"><el-checkbox value="VERSION_CHANGED">正式版本变化</el-checkbox><el-checkbox value="CONFIG_CHANGED">工程参数更新</el-checkbox><el-checkbox value="SCOPE_CHANGED">工程关系或邻井选择变化</el-checkbox><el-checkbox value="STARTUP">启动补偿</el-checkbox></el-checkbox-group></el-form-item>
       </div>
-    </div>
-    <p>新增测点数、井深和间隔同时满足后处理；邻井更新与已启用的参数、关系变化单独触发。仅正钻井、正式可用数据和已确认工程参数参与自动决策。</p>
-    <el-button @click="$emit('training')">配置增量训练触发条件</el-button>
-  </details>
-  <details open class="parameter-group">
-    <summary>自动再规划触发条件</summary><div class="field-grid">
-      <el-form-item label="启用自动再规划"><el-switch v-model="policy.replanningEnabled" /></el-form-item>
-      <el-form-item label="触发方式"><el-select v-model="policy.replanningTriggerMode"><el-option label="达到配置等级" value="LEVEL" /><el-option label="升级达到配置等级" value="UPGRADE" /></el-select></el-form-item>
-      <el-form-item label="最低风险等级"><el-select v-model="policy.replanningMinimumLevel"><el-option label="黄色及以上" value="YELLOW" /><el-option label="橙色及以上" value="ORANGE" /><el-option label="红色" value="RED" /></el-select></el-form-item>
-      <el-form-item label="连续风险命中次数"><el-input-number v-model="policy.replanningConsecutiveResults" :min="1" :max="100" :precision="0" /></el-form-item>
-      <el-form-item label="最短再规划间隔（秒）"><el-input-number v-model="policy.replanningCooldownSeconds" :min="0" :max="86400" :precision="0" /></el-form-item>
-      <el-form-item label="风险来源"><el-checkbox-group v-model="policy.replanningSources"><el-checkbox value="ACTUAL">实钻防碰</el-checkbox><el-checkbox value="PREDICTED">预测井段防碰</el-checkbox></el-checkbox-group></el-form-item>
-    </div><p>保存自动规划结果和防碰设计记录；正式设计由人工确认。</p>
-  </details>
-  <details open class="parameter-group">
-    <summary>报警触发条件</summary><div class="field-grid">
-      <el-form-item label="报警来源"><el-checkbox-group v-model="policy.alarmSources"><el-checkbox value="ACTUAL">实钻防碰</el-checkbox><el-checkbox value="PREDICTED">预测井段防碰</el-checkbox></el-checkbox-group></el-form-item>
-      <el-form-item label="提示的等级变化" class="wide"><el-checkbox-group v-model="policy.alarmTransitions"><el-checkbox value="INITIAL">首次风险</el-checkbox><el-checkbox value="UPGRADE">风险升级</el-checkbox><el-checkbox value="DOWNGRADE">风险降级</el-checkbox><el-checkbox value="RESOLVED">风险解除</el-checkbox></el-checkbox-group></el-form-item>
-    </div><p>最低报警等级、声音和弹窗开关在下方配置；降级和解除按变化前的等级判断门槛。通知按用户保存在后台，分页查看和刷新不会截断未读记录。</p>
-  </details>
+      <p>总控用于数据发布后的防碰、预测、训练和再规划调度。各阶段参数在对应分栏设置，连接器启停在实时数据接入中设置。</p>
+    </details>
+
+    <details class="parameter-group" id="automationIngestion">
+      <summary>自动数据实时接入</summary>
+      <p class="section-link"><router-link to="/drilling/basic/realtime-data?tab=connectors">配置实时数据连接器</router-link></p>
+      <p>接口协议、连接信息和启停按连接器管理。以下设置控制正式数据发布后的自动防碰与修订处理。</p>
+      <div class="field-grid">
+        <el-form-item label="新数据发布后自动防碰"><el-switch v-model="policy.collisionEnabled"/></el-form-item>
+        <el-form-item label="复测或数据修订后自动重算"><el-switch v-model="policy.recalculateOnRevision"/></el-form-item>
+        <el-form-item label="数据合并时间窗（毫秒）"><el-input-number v-model="policy.eventBatchWindowMs" :min="0" :max="5000" :precision="0"/></el-form-item>
+        <el-form-item label="最少新增测点（个）"><el-input-number v-model="policy.collisionMinimumNewSamples" :min="1" :max="10000" :precision="0"/></el-form-item>
+        <el-form-item label="最少新增进尺（m）"><el-input-number v-model="policy.collisionMinimumAdvanceM" :min="0" :max="10000" :precision="2"/></el-form-item>
+        <el-form-item label="最短防碰处理间隔（秒）"><el-input-number v-model="policy.collisionMinimumIntervalSeconds" :min="0" :max="3600" :precision="1"/></el-form-item>
+      </div>
+      <p>新增测点、进尺和时间间隔同时满足后触发防碰处理；邻井变化及已启用的参数、关系变化单独触发。</p>
+    </details>
+
+    <details class="parameter-group" id="automationPrediction">
+      <summary>自动轨迹预测</summary>
+      <h4>预测触发条件</h4>
+      <div class="field-grid">
+        <el-form-item label="启用自动轨迹预测"><el-switch v-model="policy.predictionEnabled"/></el-form-item>
+        <el-form-item label="最少新增测点（个）"><el-input-number v-model="policy.predictionMinimumNewSamples" :min="1" :max="10000" :precision="0"/></el-form-item>
+        <el-form-item label="最少新增进尺（m）"><el-input-number v-model="policy.predictionMinimumAdvanceM" :min="0" :max="10000" :precision="2"/></el-form-item>
+        <el-form-item label="最短预测处理间隔（秒）"><el-input-number v-model="policy.predictionMinimumIntervalSeconds" :min="0" :max="3600" :precision="1"/></el-form-item>
+      </div>
+      <h4>预测模型</h4>
+      <div class="field-grid">
+        <el-form-item label="预测模型来源"><el-select v-model="prediction.modelSource"><el-option label="钻头姿态预测模型" value="ATTITUDE_V1"/><el-option label="模型仓库中的模型" value="CUSTOM"/></el-select></el-form-item>
+        <el-form-item label="预测步长（m）"><el-input-number v-model="prediction.predictionStep" :min="0.1" :max="1000" :step="1"/></el-form-item>
+        <el-form-item v-if="builtinModel" label="测斜传感器距钻头（m）"><el-input-number v-model="prediction.sensorOffsetM" :min="3" :max="30"/></el-form-item>
+        <el-form-item v-if="!builtinModel" label="训练模型版本"><el-select v-model="prediction.modelVersionId" clearable filterable placeholder="未配置模型时不生成预测" @clear="prediction.modelVersionId=null"><el-option v-for="model in models" :key="model.model_version_id" :label="`${model.model_name} · v${model.version_no}`" :value="model.model_version_id"/></el-select></el-form-item>
+        <el-form-item v-if="!builtinModel" label="姿态推理模板"><el-select v-model="prediction.templateRuntimePath" clearable filterable placeholder="请选择推理适配器"><el-option v-for="template in templates" :key="template.template_id" :label="`${template.template_name} · ${template.runtime_path}`" :value="template.runtime_path"/></el-select></el-form-item>
+        <el-form-item v-if="builtinModel" label="模型版本"><router-link to="/drilling/tasks/prediction/overview">查看当前版本与历史版本</router-link></el-form-item>
+        <el-form-item label="推理设备"><el-select v-model="prediction.device" :disabled="builtinModel"><el-option label="自动" value="auto"/><el-option label="中央处理器" value="cpu"/><el-option label="图形处理器0" value="cuda:0"/></el-select></el-form-item>
+        <el-form-item v-if="!builtinModel" label="预测推理时限（秒）"><el-input-number v-model="prediction.timeoutSeconds" :min="1" :max="300"/></el-form-item>
+        <el-form-item label="模型异常处理"><el-tag>不生成预测点，仅评价实测轨迹</el-tag></el-form-item>
+      </div>
+      <el-alert v-if="!builtinModel && (!models.length || !templates.length)" title="训练模型或推理模板尚未登记" type="info" :closable="false">请在模型仓库登记模型与推理适配器。</el-alert>
+      <h4>增量训练</h4>
+      <div class="field-grid">
+        <el-form-item label="允许自动训练调度"><el-switch v-model="policy.trainingEnabled"/></el-form-item>
+        <el-form-item v-if="builtinModel" label="姿态模型自动增量训练"><el-switch v-model="prediction.autoIncrementalTraining" :disabled="!policy.trainingEnabled"/></el-form-item>
+        <el-form-item v-if="builtinModel" label="训练所需新增测点"><el-input-number v-model="prediction.minimumNewSamples" :min="10" :max="10000"/></el-form-item>
+        <el-form-item v-if="builtinModel" label="训练检查间隔（秒）"><el-input-number v-model="prediction.trainingIntervalSeconds" :min="10" :max="86400"/></el-form-item>
+      </div>
+      <p>训练调度开关适用于两类模型；姿态模型还需启用自身的自动增量训练。模型仓库中的模型可单独配置训练触发条件。</p>
+      <el-button @click="$emit('training')">配置增量训练触发条件</el-button>
+    </details>
+
+    <details class="parameter-group" id="automationAlarm">
+      <summary>自动报警</summary>
+      <div class="field-grid">
+        <el-form-item label="弹窗报警"><el-switch v-model="prediction.popupAlarmEnabled"/></el-form-item>
+        <el-form-item label="声音报警"><el-switch v-model="prediction.soundAlarmEnabled"/></el-form-item>
+        <el-form-item label="最低报警等级"><el-select v-model="prediction.alertMinimumLevel"><el-option label="黄色及以上" value="YELLOW"/><el-option label="橙色及以上" value="ORANGE"/><el-option label="红色" value="RED"/></el-select></el-form-item>
+        <el-form-item label="报警来源" class="wide"><el-checkbox-group v-model="policy.alarmSources"><el-checkbox value="ACTUAL">实钻防碰</el-checkbox><el-checkbox value="PREDICTED">预测井段防碰</el-checkbox></el-checkbox-group></el-form-item>
+        <el-form-item label="提示的等级变化" class="wide"><el-checkbox-group v-model="policy.alarmTransitions"><el-checkbox value="INITIAL">首次风险</el-checkbox><el-checkbox value="UPGRADE">风险升级</el-checkbox><el-checkbox value="DOWNGRADE">风险降级</el-checkbox><el-checkbox value="RESOLVED">风险解除</el-checkbox></el-checkbox-group></el-form-item>
+        <el-form-item label="报警结果允许滞后（秒）"><el-input-number v-model="policy.maximumResultAgeSeconds" :min="0" :max="60" :precision="1"/></el-form-item>
+      </div>
+      <p>降级和解除按变化前的等级判断最低报警门槛。声音、弹窗、来源和等级变化在此统一配置。</p>
+    </details>
+
+    <details class="parameter-group" id="automationReplanning">
+      <summary>自动轨道再规划</summary>
+      <div class="field-grid">
+        <el-form-item label="启用自动再规划"><el-switch v-model="policy.replanningEnabled"/></el-form-item>
+        <el-form-item label="触发方式"><el-select v-model="policy.replanningTriggerMode"><el-option label="达到配置等级" value="LEVEL"/><el-option label="升级达到配置等级" value="UPGRADE"/></el-select></el-form-item>
+        <el-form-item label="最低风险等级"><el-select v-model="policy.replanningMinimumLevel"><el-option label="黄色及以上" value="YELLOW"/><el-option label="橙色及以上" value="ORANGE"/><el-option label="红色" value="RED"/></el-select></el-form-item>
+        <el-form-item label="连续风险命中次数"><el-input-number v-model="policy.replanningConsecutiveResults" :min="1" :max="100" :precision="0"/></el-form-item>
+        <el-form-item label="最短再规划间隔（秒）"><el-input-number v-model="policy.replanningCooldownSeconds" :min="0" :max="86400" :precision="0"/></el-form-item>
+        <el-form-item label="风险来源" class="wide"><el-checkbox-group v-model="policy.replanningSources"><el-checkbox value="ACTUAL">实钻防碰</el-checkbox><el-checkbox value="PREDICTED">预测井段防碰</el-checkbox></el-checkbox-group></el-form-item>
+      </div>
+      <p>保存自动规划结果和防碰设计记录；正式设计由人工确认。</p>
+    </details>
+  </section>
 </template>
 <script setup>
 import { computed } from 'vue'
-const props=defineProps({modelValue:{type:Object,required:true}})
-const emit=defineEmits(['update:modelValue','training'])
+const props=defineProps({modelValue:{type:Object,required:true},prediction:{type:Object,required:true},models:{type:Array,default:()=>[]},templates:{type:Array,default:()=>[]}})
+const emit=defineEmits(['update:modelValue','update:prediction','training'])
 const policy=computed({get:()=>props.modelValue,set:value=>emit('update:modelValue',value)})
-const stages=[{key:'collision',label:'实钻防碰'},{key:'prediction',label:'姿态预测'}]
+const prediction=computed({get:()=>props.prediction,set:value=>emit('update:prediction',value)})
+const builtinModel=computed(()=>prediction.value.modelSource==='ATTITUDE_V1')
 </script>
 <style scoped>
-.parameter-group{border:1px solid var(--el-border-color-light);border-radius:4px;padding:0 14px;margin-bottom:12px}.parameter-group>summary{padding:12px 0;cursor:pointer;font-weight:600}.parameter-group[open]>summary{border-bottom:1px solid var(--el-border-color-lighter);margin-bottom:12px}.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 16px}.field-grid :deep(.el-select),.field-grid :deep(.el-input-number){width:100%}.wide{grid-column:1/-1}.trigger-stage h4{margin:12px 0}.parameter-group p{font-size:13px;line-height:1.7;color:var(--el-text-color-secondary)}.parameter-group>.el-button{margin-bottom:14px}
+.automation-trigger-settings{min-width:0}.parameter-group{border:1px solid var(--el-border-color-light);border-radius:4px;padding:0 14px;margin-bottom:12px;min-width:0}.parameter-group>summary{padding:12px 0;cursor:pointer;font-weight:600;line-height:1.5}.parameter-group[open]>summary{border-bottom:1px solid var(--el-border-color-lighter);margin-bottom:12px}.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:0 16px}.field-grid :deep(.el-select),.field-grid :deep(.el-input-number){width:100%}.field-grid :deep(.el-form-item){min-width:0}.field-grid :deep(.el-checkbox-group){display:flex;flex-wrap:wrap;gap:0 18px}.field-grid :deep(.el-checkbox){margin-right:0;max-width:100%;height:auto;min-height:32px}.field-grid :deep(.el-checkbox__label){white-space:normal;line-height:1.5}.field-grid :deep(.el-tag){height:auto;white-space:normal;line-height:1.6}.wide{grid-column:1/-1}.parameter-group h4{margin:14px 0 12px;font-size:14px;color:var(--el-text-color-primary)}.parameter-group p{font-size:13px;line-height:1.7;color:var(--el-text-color-secondary)}.parameter-group>.el-button{margin-bottom:14px}.section-link{margin-top:0}
 </style>

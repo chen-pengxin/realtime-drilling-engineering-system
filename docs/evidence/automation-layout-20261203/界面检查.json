@@ -1,0 +1,320 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "scope": "actual ConfigPage component, isolated API responses, no database writes",
+  "checks": [
+    {
+      "case": "公式及风险阈值均属于防碰评价与误差模型下的折叠分栏，顶层仅保留五个标签",
+      "result": "PASS"
+    },
+    {
+      "case": "自动初筛方法可配置：水平面轴对齐包围盒（AABB）",
+      "result": "PASS"
+    },
+    {
+      "case": "自动初筛方法可配置：三维轴对齐包围盒（AABB）",
+      "result": "PASS"
+    },
+    {
+      "case": "自动初筛方法可配置：三维有向包围盒（OBB）",
+      "result": "PASS"
+    },
+    {
+      "case": "自动初筛方法可配置：三维胶囊包络",
+      "result": "PASS"
+    },
+    {
+      "case": "自动和手动初筛分栏、范围及测深分段可设置，扫描精度说明其实际用途",
+      "result": "PASS"
+    },
+    {
+      "case": "按模型、误差参数、公式、扫描、风险阈值顺序配置，邻井搜索归入扫描设置，移除未参与判级的误差净比输入",
+      "result": "PASS"
+    },
+    {
+      "case": "风险阈值分栏可展开收起，修改值在收起和展开后保留",
+      "result": "PASS"
+    },
+    {
+      "case": "模型与扫描设置六项字段顺序保持一致",
+      "result": "PASS"
+    },
+    {
+      "case": "自动模式锁定公式，历史冲突值不能改变公式",
+      "result": "PASS"
+    },
+    {
+      "case": "初筛方法、自动范围、手动范围及分段长度模拟保存和刷新后保留",
+      "result": "PASS"
+    },
+    {
+      "case": "隔离保存及刷新后仍采用自动公式",
+      "result": "PASS"
+    },
+    {
+      "case": "选择具体计算方法后允许自定义组合公式及参数",
+      "result": "PASS"
+    },
+    {
+      "case": "切回自动模式立即恢复并锁定模型公式，保存值一致",
+      "result": "PASS"
+    },
+    {
+      "case": "切换模型类别和模型后自动公式同步更新",
+      "result": "PASS"
+    },
+    {
+      "case": "垂足曲线法",
+      "result": "PASS"
+    },
+    {
+      "case": "误差椭球最小距离法",
+      "result": "PASS"
+    },
+    {
+      "case": "不确定椭圆柱法（ECoU）",
+      "result": "PASS"
+    },
+    {
+      "case": "误差椭球长半轴（简化式）",
+      "result": "PASS"
+    },
+    {
+      "case": "1440px 页面无横向溢出、公式正常排版",
+      "result": "PASS"
+    },
+    {
+      "case": "1024px 页面无横向溢出、公式正常排版",
+      "result": "PASS"
+    },
+    {
+      "case": "768px 页面无横向溢出、公式正常排版",
+      "result": "PASS"
+    },
+    {
+      "case": "390px 页面无横向溢出、公式正常排版",
+      "result": "PASS"
+    },
+    {
+      "case": "原标签地址 separationFactor 定位到防碰评价与误差模型内部对应分栏",
+      "result": "PASS"
+    },
+    {
+      "case": "原标签地址 2 定位到防碰评价与误差模型内部对应分栏",
+      "result": "PASS"
+    },
+    {
+      "case": "工程闭环严格按五栏排序，总控只保留公共控制；移除后台任务状态",
+      "result": "PASS"
+    },
+    {
+      "case": "实时接入分栏保留连接器入口，并绑定发布后防碰、修订及数据门槛",
+      "result": "PASS"
+    },
+    {
+      "case": "姿态模型参数与训练归入预测，训练调度关闭时禁用模型训练开关且保留原值",
+      "result": "PASS"
+    },
+    {
+      "case": "模型仓库版本、推理模板及原有增量训练配置弹窗均可操作",
+      "result": "PASS"
+    },
+    {
+      "case": "五栏编辑后沿用原字段模拟保存，刷新后完整恢复且未清除其他配置",
+      "result": "PASS"
+    },
+    {
+      "case": "工程闭环 1440px 无页面横向溢出",
+      "result": "PASS"
+    },
+    {
+      "case": "工程闭环 1024px 无页面横向溢出",
+      "result": "PASS"
+    },
+    {
+      "case": "工程闭环 390px 无页面横向溢出",
+      "result": "PASS"
+    }
+  ],
+  "errors": [],
+  "unexpected": [],
+  "mocked_config_saves": [
+    {
+      "radiusMethod": "auto",
+      "sfMethod": "major_axis_sum",
+      "automation": {
+        "enabled": true,
+        "collisionEnabled": true,
+        "predictionEnabled": true,
+        "replanningEnabled": true,
+        "replanningMinimumLevel": "ORANGE",
+        "maxRetries": 8,
+        "replanningCooldownSeconds": 30,
+        "triggerEvents": [
+          "VERSION_CHANGED",
+          "CONFIG_CHANGED",
+          "SCOPE_CHANGED",
+          "STARTUP"
+        ],
+        "eventBatchWindowMs": 200,
+        "collisionMinimumNewSamples": 1,
+        "collisionMinimumAdvanceM": 0,
+        "collisionMinimumIntervalSeconds": 0,
+        "predictionMinimumNewSamples": 1,
+        "predictionMinimumAdvanceM": 0,
+        "predictionMinimumIntervalSeconds": 0,
+        "recalculateOnRevision": true,
+        "maximumResultAgeSeconds": 5,
+        "replanningSources": [
+          "ACTUAL",
+          "PREDICTED"
+        ],
+        "replanningTriggerMode": "LEVEL",
+        "replanningConsecutiveResults": 1,
+        "alarmSources": [
+          "ACTUAL",
+          "PREDICTED"
+        ],
+        "alarmTransitions": [
+          "INITIAL",
+          "UPGRADE"
+        ],
+        "trainingEnabled": true
+      },
+      "prediction": {
+        "predictionStep": 9,
+        "modelVersionId": null,
+        "templateRuntimePath": "",
+        "device": "cpu",
+        "allowFallback": false,
+        "popupAlarmEnabled": true,
+        "soundAlarmEnabled": true,
+        "alertMinimumLevel": "YELLOW",
+        "timeoutSeconds": 1,
+        "modelSource": "ATTITUDE_V1",
+        "sensorOffsetM": 10,
+        "autoIncrementalTraining": true,
+        "minimumNewSamples": 10,
+        "trainingIntervalSeconds": 300
+      }
+    },
+    {
+      "radiusMethod": "auto",
+      "sfMethod": "major_axis_sum",
+      "automation": {
+        "enabled": true,
+        "collisionEnabled": true,
+        "predictionEnabled": true,
+        "replanningEnabled": true,
+        "replanningMinimumLevel": "ORANGE",
+        "maxRetries": 8,
+        "replanningCooldownSeconds": 30,
+        "triggerEvents": [
+          "VERSION_CHANGED",
+          "CONFIG_CHANGED",
+          "SCOPE_CHANGED",
+          "STARTUP"
+        ],
+        "eventBatchWindowMs": 200,
+        "collisionMinimumNewSamples": 1,
+        "collisionMinimumAdvanceM": 0,
+        "collisionMinimumIntervalSeconds": 0,
+        "predictionMinimumNewSamples": 1,
+        "predictionMinimumAdvanceM": 0,
+        "predictionMinimumIntervalSeconds": 0,
+        "recalculateOnRevision": true,
+        "maximumResultAgeSeconds": 5,
+        "replanningSources": [
+          "ACTUAL",
+          "PREDICTED"
+        ],
+        "replanningTriggerMode": "LEVEL",
+        "replanningConsecutiveResults": 1,
+        "alarmSources": [
+          "ACTUAL",
+          "PREDICTED"
+        ],
+        "alarmTransitions": [
+          "INITIAL",
+          "UPGRADE"
+        ],
+        "trainingEnabled": true
+      },
+      "prediction": {
+        "predictionStep": 9,
+        "modelVersionId": null,
+        "templateRuntimePath": "",
+        "device": "cpu",
+        "allowFallback": false,
+        "popupAlarmEnabled": true,
+        "soundAlarmEnabled": true,
+        "alertMinimumLevel": "YELLOW",
+        "timeoutSeconds": 1,
+        "modelSource": "ATTITUDE_V1",
+        "sensorOffsetM": 10,
+        "autoIncrementalTraining": true,
+        "minimumNewSamples": 10,
+        "trainingIntervalSeconds": 300
+      }
+    },
+    {
+      "radiusMethod": "major_axis",
+      "sfMethod": "major_axis_sum",
+      "automation": {
+        "enabled": true,
+        "collisionEnabled": true,
+        "predictionEnabled": true,
+        "replanningEnabled": true,
+        "replanningMinimumLevel": "ORANGE",
+        "maxRetries": 5,
+        "replanningCooldownSeconds": 45,
+        "triggerEvents": [
+          "VERSION_CHANGED",
+          "CONFIG_CHANGED",
+          "SCOPE_CHANGED",
+          "STARTUP"
+        ],
+        "eventBatchWindowMs": 200,
+        "collisionMinimumNewSamples": 3,
+        "collisionMinimumAdvanceM": 0,
+        "collisionMinimumIntervalSeconds": 0,
+        "predictionMinimumNewSamples": 2,
+        "predictionMinimumAdvanceM": 0,
+        "predictionMinimumIntervalSeconds": 0,
+        "recalculateOnRevision": true,
+        "maximumResultAgeSeconds": 5,
+        "replanningSources": [
+          "ACTUAL",
+          "PREDICTED"
+        ],
+        "replanningTriggerMode": "LEVEL",
+        "replanningConsecutiveResults": 1,
+        "alarmSources": [
+          "ACTUAL",
+          "PREDICTED"
+        ],
+        "alarmTransitions": [
+          "INITIAL",
+          "UPGRADE"
+        ],
+        "trainingEnabled": true
+      },
+      "prediction": {
+        "predictionStep": 12,
+        "modelVersionId": 91,
+        "templateRuntimePath": "isolated_inference.py",
+        "device": "cpu",
+        "allowFallback": false,
+        "popupAlarmEnabled": false,
+        "soundAlarmEnabled": false,
+        "alertMinimumLevel": "YELLOW",
+        "timeoutSeconds": 1,
+        "modelSource": "CUSTOM",
+        "sensorOffsetM": 10,
+        "autoIncrementalTraining": true,
+        "minimumNewSamples": 10,
+        "trainingIntervalSeconds": 300
+      }
+    }
+  ],
+  "database_writes": 0
+}
