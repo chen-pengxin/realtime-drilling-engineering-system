@@ -223,6 +223,7 @@ public class TrajectoryInputSupport {
         var preparedNeighbors = prepareNeighbors(neighborVersions, target, defaults);
         for (int i=0; i<preparedNeighbors.size(); i++) { var n=preparedNeighbors.get(i); var v=neighborVersions.get(i); n.put("well_id",v.get("well_id")); n.put("survey_version_id",v.get("survey_version_id")); bound.add(n); }
         payload.put("neighbors",bound);
+        payload.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));
       } else {var v=version(fieldId,SourceRegistryController.id(payload.get("neighbor_survey_version_id")));payload.put("neighbor",prepare(v,target,defaults));versions.add(snapshot("NEIGHBOR",v,target,defaults));}
     }
     // Keep immutable identities in the task input snapshot.  The numerical

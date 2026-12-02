@@ -373,6 +373,7 @@ public class AlgorithmGatewayController
         payload.put("field_id",fieldId);payload.put("reference_well_id",plan.get("well_id"));payload.put("reference_survey_version_id",referenceId);
         payload.put("reference",reference);payload.put("neighbors",neighbors);payload.put("step",value(defaults,"scanStep",1.0));
         payload.put("error_model",errorModel(defaults));payload.put("thresholds",collisionThresholds(defaults));payload.put("start_md",start);
+        payload.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));
         var collision=nativeEngine.json("/trajectory-plan/collision-review",payload);
         collision.put("audit_source","已存规划轨迹及已存邻井版本，按当前确认的工程防碰口径补算");
         transactions.executeWithoutResult(status->{
@@ -1719,6 +1720,7 @@ public class AlgorithmGatewayController
         nativeEngine.requireConfirmed(fieldId, stageTiming);
         putStageTiming(stageTiming, "require_confirmation_total_seconds", stage);
         stage = System.nanoTime();
+        if(path.endsWith("/network-scan")||path.startsWith("/trajectory-plan/"))payload.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));
         if (path.startsWith("/anti-collision/")) {
             payload.put("mode","BOTH");
             payload.putIfAbsent("step",value(defaults,"scanStep",1.0));

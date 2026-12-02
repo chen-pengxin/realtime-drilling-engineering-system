@@ -487,5 +487,7 @@
       "UPGRADE"
     ],
     "trainingEnabled": true
-  }
+  },
+  "neighborScreeningMethod": "aabb2d",
+  "neighborScreeningSegmentLengthM": 100.0
 }

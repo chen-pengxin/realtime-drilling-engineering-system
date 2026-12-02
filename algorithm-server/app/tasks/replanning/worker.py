@@ -32,8 +32,8 @@ def calculate(payload):
             (value.origin_north, value.origin_east, value.origin_tvd))
         return result
 
-    constraints = PlanningConstraints(**{k: getattr(p, k) for k in PlanningConstraints.__dataclass_fields__ if k != 'error_model'},
-                                      error_model=ErrorModelConfig(**p.error_model.model_dump()))
+    constraints = PlanningConstraints(**{k: getattr(p, k) for k in PlanningConstraints.__dataclass_fields__ if k not in ('error_model','screening')},
+                                      error_model=ErrorModelConfig(**p.error_model.model_dump()),screening=p.screening.model_dump())
     neighbors = [stations(o) for o in p.obstacles]
     history = stations(p.history) if p.history else None
     input_preparation_seconds = time.perf_counter() - started

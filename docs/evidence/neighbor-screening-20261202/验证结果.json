@@ -1,0 +1,24 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "verified_at": "2026-12-02T23:15:41+08:00",
+  "algorithm_tests_passed": 118,
+  "java_tests_total": 134,
+  "java_tests_failed": 0,
+  "java_tests_errors": 0,
+  "java_tests_skipped": 1,
+  "frontend_tests_passed": 22,
+  "ui_checks_passed": 25,
+  "live_http_cases": 11,
+  "production_build": "PASS",
+  "service_restart": "PASS; frontend 5173, Java 8080, algorithm 8000 health probes returned 200",
+  "business_database_test_writes": 0,
+  "ui_scope": "真实ConfigPage组件，独立无头Edge，隔离接口及模拟配置保存；截图使用测试参数，不代表当前正式配置数值。",
+  "api_scope": "已运行算法服务的包络及候选接口；仅合成数据、纯计算，无业务数据库持久化。",
+  "tested_methods": [
+    "aabb2d",
+    "aabb3d",
+    "obb3d",
+    "capsule3d"
+  ],
+  "engineering_note": "不同井的测深不能相互作为空间排除依据。按各井测深分段，三维筛选比较统一基准垂深；水平面AABB保留全部深度。"
+}

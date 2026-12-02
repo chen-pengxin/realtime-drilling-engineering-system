@@ -409,7 +409,7 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
     payload['survey_models']={'reference':{'model_version':reference_model.model_version,'settings':reference_model.resolved(),'parameter_source':(reference_uncertainty or {}).get('parameter_source','FIELD_CONFIGURATION'),'tool':(reference_uncertainty or {}).get('tool',{})},'neighbor':{'model_version':neighbor_model.model_version,'settings':neighbor_model.resolved(),'parameter_source':(neighbor_uncertainty or {}).get('parameter_source','FIELD_CONFIGURATION'),'tool':(neighbor_uncertainty or {}).get('tool',{})}}
     return CollisionResult(clean_json(payload))
 
-def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,incremental_from_md=None,incremental_to_md=None,*,reference_uncertainty=None,neighbor_uncertainties=None,evaluation_from_md=None):
+def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,incremental_from_md=None,incremental_to_md=None,*,reference_uncertainty=None,neighbor_uncertainties=None,evaluation_from_md=None,screening=None):
     t=time.perf_counter();pairs=[];failed=[];screened=[]
     model=error_model or ErrorModelConfig(); th=thresholds or CollisionThresholds()
     coarse_step=max(float(step),10.)
@@ -455,6 +455,16 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
         prepared_neighbors=[prepare_neighbor(item) for item in neighbor_inputs]
     ordered=[value for status,value in prepared_neighbors if status=='OK']
     failed.extend(value for status,value in prepared_neighbors if status=='FAILED')
+    from .neighbor_screening import settings as screening_settings,describe_prepared,candidates as screening_candidates
+    screening_config=screening_settings(screening)
+    diagnostics={'method':screening_config['method'],'interpolation':'minimum_curvature'}
+    auto_candidates=set()
+    if ordered:
+        ref_descriptor=describe_prepared(rprepared,reference_model,screening_config['segment_length_m'])
+        descriptors=[{'id':i,'descriptor':describe_prepared(item[7],item[8],screening_config['segment_length_m'])} for i,item in enumerate(ordered)]
+        phase=screening_candidates([ref_descriptor],descriptors,screening_config,model,th)
+        auto_candidates={id(ordered[row['id']]) for row in phase['decisions'] if row['automatic']}
+        diagnostics=phase['diagnostics']
     ordered.sort(key=lambda x:x[0])
     best_distance=best_sf=math.inf
     reference_fine=rprepared if not reference_error and math.isclose(coarse_step,float(step)) else None
@@ -493,7 +503,7 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
         else: failed.append(first[2])
         for item in ordered[1:]:
             lower,well_id,version_id,stations,risk_limit,sf_lower,profile,nprepared,survey_model=item
-            if model.distance_method=='closest' and model.radius_method in ('legacy','auto','major_axis','pedal_curve') and not model.reference_diameter_m and not model.neighbor_diameter_m and lower>risk_limit and lower>best_distance and sf_lower>best_sf:
+            if id(item) not in auto_candidates and model.distance_method=='closest' and model.radius_method in ('legacy','auto','major_axis','pedal_curve') and not model.reference_diameter_m and not model.neighbor_diameter_m and lower>risk_limit and lower>best_distance and sf_lower>best_sf:
                 screened.append({'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id,
                                  'lower_bound_distance':lower,'risk_limit_distance':risk_limit,
                                  'reason':'uncertainty-expanded N/E/TVD boxes disjoint'})
@@ -520,4 +530,4 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
     if failed and level=='BLUE':level='UNKNOWN'
     reused_ranges=[{'from_md':r[0],'to_md':r[1],'neighbor_well_id':p['neighbor_well_id'],'neighbor_survey_version_id':p['neighbor_survey_version_id']} for p in pairs for r in p['incremental']['reused_ranges']]
     recomputed_ranges=[{'from_md':r[0],'to_md':r[1],'neighbor_well_id':p['neighbor_well_id'],'neighbor_survey_version_id':p['neighbor_survey_version_id']} for p in pairs for r in p['incremental']['recomputed_ranges']]
-    return {'evaluation_from_md':evaluation_from_md,'status':'INCOMPLETE' if failed else 'COMPLETED','mode':'BOTH','risk_level':level,'operating_risk_level':level,'pairs':pairs,'results':pairs,'candidate_count':len(pairs),'prefiltered_count':len(screened),'operational_risk_level':level,'nearest_pair':nearest,'candidate_pairs':[p['neighbor_well_id'] for p in pairs],'candidate_well_ids':[p['neighbor_well_id'] for p in pairs],'screened_well_ids':[p['neighbor_well_id'] for p in screened],'screened_pairs':screened,'neighbor_count':len(neighbors),'scanned_pair_count':len(pairs),'screened_pair_count':len(screened),'failed_pairs':failed,'minimum_sf':min((p['sf'] for p in pairs if p['sf'] is not None),default=None),'min_distance':nearest['min_distance'] if nearest else None,'risk_segments':[{**s,'neighbor_well_id':p['neighbor_well_id'],'neighbor_survey_version_id':p['neighbor_survey_version_id']} for p in pairs for s in p['risk_segments']],'reused_md_ranges':reused_ranges,'recomputed_md_ranges':recomputed_ranges,'affected_md_range':[incremental_from_md,incremental_to_md],'incremental':{'requested_from_md':incremental_from_md,'requested_to_md':incremental_to_md,'reused_blocks':sum(p['incremental']['reused_blocks'] for p in pairs),'recomputed_blocks':sum(p['incremental']['recomputed_blocks'] for p in pairs),'dependency_checked':True},'elapsed_seconds':time.perf_counter()-t,'screening':{'method':'native-safe-uncertainty-expanded-aabb','note':'仅当不可能达到黄色阈值时排除；候选井对进入连续最小曲率详细评价'},'engine':'wellpath-engine-1.0.0'}
+    return {'evaluation_from_md':evaluation_from_md,'status':'INCOMPLETE' if failed else 'COMPLETED','mode':'BOTH','risk_level':level,'operating_risk_level':level,'pairs':pairs,'results':pairs,'candidate_count':len(pairs),'prefiltered_count':len(screened),'operational_risk_level':level,'nearest_pair':nearest,'candidate_pairs':[p['neighbor_well_id'] for p in pairs],'candidate_well_ids':[p['neighbor_well_id'] for p in pairs],'screened_well_ids':[p['neighbor_well_id'] for p in screened],'screened_pairs':screened,'neighbor_count':len(neighbors),'scanned_pair_count':len(pairs),'screened_pair_count':len(screened),'failed_pairs':failed,'minimum_sf':min((p['sf'] for p in pairs if p['sf'] is not None),default=None),'min_distance':nearest['min_distance'] if nearest else None,'risk_segments':[{**s,'neighbor_well_id':p['neighbor_well_id'],'neighbor_survey_version_id':p['neighbor_survey_version_id']} for p in pairs for s in p['risk_segments']],'reused_md_ranges':reused_ranges,'recomputed_md_ranges':recomputed_ranges,'affected_md_range':[incremental_from_md,incremental_to_md],'incremental':{'requested_from_md':incremental_from_md,'requested_to_md':incremental_to_md,'reused_blocks':sum(p['incremental']['reused_blocks'] for p in pairs),'recomputed_blocks':sum(p['incremental']['recomputed_blocks'] for p in pairs),'dependency_checked':True},'elapsed_seconds':time.perf_counter()-t,'screening':{**diagnostics,'note':'候选段按最小曲率几何、各井误差包络和安全距离初筛；精细扫描复用未变化测深块'},'engine':'wellpath-engine-1.0.0'}

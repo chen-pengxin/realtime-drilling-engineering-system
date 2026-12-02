@@ -1,0 +1,30 @@
+✔ only evaluation workspaces trigger mandatory parameter review (0.833417ms)
+✔ login confirmation session is stable across reloads and rotates after a new login (1.363083ms)
+✔ server review is mandatory and cannot be submitted without acknowledgement (0.8705ms)
+✔ confirmed parameters stay closed after backend rechecks in the same scope (0.191459ms)
+✔ a new wellbore is a new confirmation scope, while returning to a confirmed wellbore stays closed (0.155625ms)
+✔ a new login session and a changed configuration each require a fresh review (0.079542ms)
+✔ unrelated config version changes recheck safety parameters without reopening the dialog (0.10175ms)
+✔ an explicit backend-required event bypasses the local confirmation cache (0.053167ms)
+✔ configuration events during POST are queued and detect a changed budget (0.241167ms)
+✔ late responses from another field never override current scope (0.308125ms)
+✔ leaving the workspace discards pending errors and closes the dialog (0.596291ms)
+✔ network failure does not create an empty blocking dialog and retry recovers (0.151334ms)
+✔ configuration conflict fetches current parameters and requires a fresh acknowledgement (0.079875ms)
+✔ default formula has a real fraction, bounded square root and named parameters, including zero-valued settings (1.034041ms)
+✔ RSS exposes the extra independent standard deviation and does not label square-root-of-sum as RMS (0.212458ms)
+✔ distance formula retains both half diameters and safety allowance when configured to zero or nonzero values (0.119166ms)
+✔ default radius formula follows the effective model settings and named source-specific model selection (0.114833ms)
+✔ ellipsoid method declares the actual normal-projected numerator and its optimization for both denominator choices (0.312542ms)
+✔ ECoU documents projection, pseudoinverse and axial unboundedness instead of a generic ellipsoid formula (0.068583ms)
+✔ normal-plane and horizontal-plane pairing descriptions follow the actual intersection calculation (0.137708ms)
+✔ rendering does not mutate numerical settings and configuration text cannot enter mathematical markup (0.746916ms)
+✔ model-controlled formula is locked and normalizes a conflicting historical choice consistently (0.689375ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43.7225

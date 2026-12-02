@@ -25,9 +25,14 @@ class NeighborCoordinateIsolationTest {
         @Override public Map<String,Object> version(Long fieldId,Long versionId){
           var ref=versionId==309L?Map.<String,Object>of("crs","","depth_datum_elevation_m",0):
               Map.<String,Object>of("crs","EPSG:23031","depth_datum_elevation_m",versionId==100L?54.9:25.0);
-          return Map.of("reference",ref,"stations",List.of(
+          return Map.of("survey_version_id",versionId,"reference",ref,"stations",List.of(
               Map.of("md",109.0,"north",6477887.0,"east",437506.0,"tvd",109.0),
               Map.of("md",139.0,"north",6477888.0,"east",437507.0,"tvd",139.0)));
+        }
+        @Override public Map<String,Object> prepare(Map<String,Object> version,Map<String,Object> target,Map<String,Object> defaults){
+          assertEquals("EPSG:23031",target.get("crs"));
+          assertEquals("EPSG:23031",((Map<?,?>)version.get("reference")).get("crs"));
+          return Map.of("stations",version.get("stations"),"canonical_coordinates",true);
         }
       };
       var controller=new SourceRegistryController(new SourceRegistrySupport(jdbc),engine,null,null,inputs,null,null,new DataSourceTransactionManager());
@@ -39,7 +44,7 @@ class NeighborCoordinateIsolationTest {
       assertEquals(false,invalid.get("usable"));assertEquals(false,invalid.get("coordinate_compatible"));
       assertEquals(true,invalid.get("requested_included"));assertEquals("MANUAL",invalid.get("relationship_source"));
       assertTrue(invalid.get("evaluation_message").toString().contains("坐标基准不一致"));
-      assertEquals(2,engine.calls); // reference and valid neighbor, never the incompatible local test.
+      assertEquals(3,engine.calls); // two authorized descriptors and one batch; incompatible geometry never enters the engine.
     } finally {beanFactoryField.set(null,previous);}
   }
 
@@ -47,11 +52,10 @@ class NeighborCoordinateIsolationTest {
     int calls;BoundsEngine(){super(new JdbcTemplate());}
     @Override public Map<String,Object> config(Long fieldId){return Map.of();}
     @Override public Map<String,Object> json(String path,Object body){
-      assertEquals("/survey/horizontal-bounds",path);calls++;
-      var input=(Map<?,?>)body;
-      assertEquals("EPSG:23031",((Map<?,?>)input.get("reference")).get("crs"));
-      assertEquals("EPSG:23031",((Map<?,?>)input.get("target_reference")).get("crs"));
-      return Map.of("bounds",List.of(6477887.0,6477888.0,437506.0,437507.0));
+      calls++;
+      if(path.endsWith("/describe"))return Map.of("bounds",List.of(6477887.0,6477888.0,437506.0,437507.0));
+      assertEquals("/anti-collision/screening/candidates",path);
+      return Map.of("decisions",List.of(Map.of("id",101L,"automatic",true,"horizontal_box_distance_m",0.0,"candidate_segment_pairs",1)));
     }
   }
   static final class NeighborJdbc extends JdbcTemplate {

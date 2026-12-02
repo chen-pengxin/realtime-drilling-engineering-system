@@ -11,16 +11,14 @@ public class AutomationInputs {
   private final JdbcTemplate db;
   private final TrajectoryInputSupport inputs;
   private final NativeEngineSupport engine;
+  private final NeighborScreeningSupport neighborScreening;
   // Official trajectory references are immutable: edits publish a new version.
   // The same versions participate in many engineering scopes; hash their
   // original document metadata once rather than on every scheduler/browser poll.
   private final Map<Long,String> referenceDigests=Collections.synchronizedMap(new LinkedHashMap<>(256,.75f,true){
     protected boolean removeEldestEntry(Map.Entry<Long,String> e){return size()>4096;}
   });
-  private final Map<String,Double[]> boundsCache=Collections.synchronizedMap(new LinkedHashMap<>(128,.75f,true){
-    protected boolean removeEldestEntry(Map.Entry<String,Double[]> e){return size()>512;}
-  });
-  public AutomationInputs(JdbcTemplate db,TrajectoryInputSupport inputs,NativeEngineSupport engine){this.db=db;this.inputs=inputs;this.engine=engine;}
+  public AutomationInputs(JdbcTemplate db,TrajectoryInputSupport inputs,NativeEngineSupport engine){this.db=db;this.inputs=inputs;this.engine=engine;this.neighborScreening=new NeighborScreeningSupport(inputs,engine);}
   static Long id(Object value){return Long.valueOf(value.toString());}
   static Map<String,Object> obj(Object value){return SourceRegistryController.obj(value);}
   @SuppressWarnings("unchecked") static List<Map<String,Object>> rows(Object value){return value instanceof List<?> v?(List<Map<String,Object>>)v:List.of();}
@@ -34,16 +32,17 @@ public class AutomationInputs {
     var defaults=DrillingAlgorithmDefaults.merged(configuration.get("algorithm_defaults_json"));
     var version=version(field,id(ref.get("survey_version_id")));
     var target=obj(version.get("reference"));
-    var refBounds=bounds(version,target);
+    var referenceVersions=new ArrayList<Map<String,Object>>();referenceVersions.add(version);
     Object targetDesign=null;
     for(var d:db.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind='DESIGN'",bore)){
       targetDesign=d.get("survey_version_id");
       var design=inputs.versionForAutomation(field,id(d.get("survey_version_id")));
       if(TrajectoryReferenceFrames.incompatibility(obj(design.get("reference")),target)==null){
-        var b=bounds(design,target);refBounds=new Double[]{Math.min(refBounds[0],b[0]),Math.max(refBounds[1],b[1]),Math.min(refBounds[2],b[2]),Math.max(refBounds[3],b[3])};
+        referenceVersions.add(design);
       }
     }
     var selected=new ArrayList<Map<String,Object>>();
+    var pendingVersions=new ArrayList<Map<String,Object>>();var pendingManual=new HashMap<Long,Boolean>();var pendingLinks=new HashMap<Long,Map<String,Object>>();
     for(var candidate:db.queryForList("""
       SELECT b.wellbore_id,b.well_id,n.included,n.version_policy,n.pinned_version_id,
              a.survey_version_id AS actual_id,d.survey_version_id AS design_id
@@ -67,9 +66,11 @@ public class AutomationInputs {
       var v=version(field,id(chosen));
       String issue=TrajectoryReferenceFrames.incompatibility(obj(v.get("reference")),target);
       if(issue!=null){if(Boolean.TRUE.equals(manual))throw new IllegalArgumentException("已选择邻井坐标基准不兼容："+issue);continue;}
-      var decision=NeighborSelectionPolicy.evaluate(refBounds,bounds(v,target),NeighborSelectionPolicy.automaticMargin(defaults),NeighborSelectionPolicy.manualRadius(defaults),manual,true);
-      if(decision.included())selected.add(new LinkedHashMap<>(Map.of("wellbore_id",v.get("wellbore_id"),"well_id",v.get("well_id"),"survey_version_id",v.get("survey_version_id"),"trajectory_kind",v.get("trajectory_kind"),"role","NEIGHBOR","pinned","PINNED".equals(candidate.get("version_policy")))));
+      Long vid=id(v.get("survey_version_id"));pendingVersions.add(v);if(manual!=null)pendingManual.put(vid,manual);
+      pendingLinks.put(vid,new LinkedHashMap<>(Map.of("wellbore_id",v.get("wellbore_id"),"well_id",v.get("well_id"),"survey_version_id",v.get("survey_version_id"),"trajectory_kind",v.get("trajectory_kind"),"role","NEIGHBOR","pinned","PINNED".equals(candidate.get("version_policy")))));
     }
+    var screened=neighborScreening.evaluate(referenceVersions,pendingVersions,target,defaults);
+    for(var v:pendingVersions){Long vid=id(v.get("survey_version_id"));if(NeighborScreeningSupport.decision(screened.get(vid),defaults,pendingManual.get(vid),true).included())selected.add(pendingLinks.get(vid));}
     var out=new LinkedHashMap<String,Object>();out.putAll(ref);out.put("field_id",field);
     out.put("neighbors",selected);out.put("defaults",defaults);out.put("engineering_config_version",configuration.get("config_version"));
     out.put("target_design_version_id",targetDesign);out.put("scope_hash",scopeHash);out.put("relations_hash",relations);out.put("sealed_at_ms",sealedAt);
@@ -96,14 +97,14 @@ public class AutomationInputs {
       catch(IllegalArgumentException unavailable) { continue; }
       var frame=obj(reference.get("reference"));
       if(TrajectoryReferenceFrames.incompatibility(obj(changedVersion.get("reference")),frame)!=null)continue;
-      var refBounds=bounds(reference,frame);
+      var referenceVersions=new ArrayList<Map<String,Object>>();referenceVersions.add(reference);
       for(var d:db.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind='DESIGN'",bore)) {
         var design=inputs.versionForAutomation(field,id(d.get("survey_version_id")));
         if(TrajectoryReferenceFrames.incompatibility(obj(design.get("reference")),frame)!=null)continue;
-        var b=bounds(design,frame);
-        refBounds=new Double[]{Math.min(refBounds[0],b[0]),Math.max(refBounds[1],b[1]),Math.min(refBounds[2],b[2]),Math.max(refBounds[3],b[3])};
+        referenceVersions.add(design);
       }
-      if(NeighborSelectionPolicy.evaluate(refBounds,bounds(changedVersion,frame),NeighborSelectionPolicy.automaticMargin(defaults),NeighborSelectionPolicy.manualRadius(defaults),manual,true).included())affected.add(bore);
+      var screened=neighborScreening.evaluate(referenceVersions,List.of(changedVersion),frame,defaults);
+      if(NeighborScreeningSupport.decision(screened.get(id(changedVersion.get("survey_version_id"))),defaults,manual,true).included())affected.add(bore);
     }
     return affected;
   }
@@ -166,15 +167,6 @@ public class AutomationInputs {
     TrajectoryProvenance.confirmedRoot(db,id);
     return v;
   }
-  private Double[] bounds(Map<String,Object> v,Map<String,Object> target){
-    String key=v.get("survey_version_id")+":"+NativeEngineSupport.hash(SurveyVersionMetadata.canonical(target));
-    var hit=boundsCache.get(key);if(hit!=null)return hit;
-    var ref=obj(v.get("reference"));ref.put("north_reference","GRID_NORTH");ref.put("length_unit","m");ref.put("angle_unit","deg");
-    var stations=rows(v.get("stations"));if(stations.size()<2)throw new IllegalArgumentException("防碰轨迹至少需要两个测点");
-    for(var axis:List.of("north","east","tvd"))ref.put("origin_"+axis,stations.get(0).get(axis));
-    var response=engine.json("/survey/horizontal-bounds",Map.of("rows",stations,"reference",ref,"target_reference",target));
-    var b=(List<?>)response.get("bounds");var result=new Double[4];for(int i=0;i<4;i++)result[i]=Double.valueOf(b.get(i).toString());boundsCache.put(key,result);return result;
-  }
   Map<String,Object> network(Map<String,Object> sealed){
     Long field=id(sealed.get("field_id"));var defaults=obj(sealed.get("defaults"));
     var v=version(field,id(sealed.get("survey_version_id")));var frame=obj(v.get("reference"));
@@ -187,6 +179,7 @@ public class AutomationInputs {
     }
     var neighbors=new ArrayList<Map<String,Object>>();
     for(var link:rows(sealed.get("neighbors"))){var other=version(field,id(link.get("survey_version_id")));var prepared=inputs.prepare(other,frame,defaults);prepared.putAll(link);prepared.remove("wellbore_id");neighbors.add(prepared);}
+    request.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));
     request.put("neighbors",neighbors);request.put("step",defaults.getOrDefault("scanStep",1.));request.put("mode","BOTH");request.put("error_model",NativeEngineSupport.modelPayload(defaults));
     var thresholds=obj(defaults.get("thresholds"));var rules=new LinkedHashMap<String,Object>();
     for(var pair:new String[][]{{"redSf","red_sf"},{"orangeSf","orange_sf"},{"yellowSf","yellow_sf"},{"redDistance","red_distance"},{"errorNetRatioOrange","error_net_ratio_orange"},{"errorNetRatioYellow","error_net_ratio_yellow"}})if(thresholds.get(pair[0])!=null)rules.put(pair[1],thresholds.get(pair[0]));
@@ -204,7 +197,7 @@ public class AutomationInputs {
   Map<String,Object> planning(Map<String,Object> sealed){
     var request=network(sealed);var defaults=obj(sealed.get("defaults"));var p=obj(defaults.get("planning"));
     var history=obj(request.remove("reference"));var stations=rows(history.get("stations"));var last=stations.get(stations.size()-1);
-    var payload=new LinkedHashMap<String,Object>();payload.put("field_id",sealed.get("field_id"));payload.put("well_id",sealed.get("well_id"));payload.put("current_survey_version_id",sealed.get("survey_version_id"));
+    var payload=new LinkedHashMap<String,Object>();payload.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));payload.put("field_id",sealed.get("field_id"));payload.put("well_id",sealed.get("well_id"));payload.put("current_survey_version_id",sealed.get("survey_version_id"));
     for(var key:List.of("md","north","east","tvd","inclination","azimuth"))payload.put("start_"+key,last.get(key));
     var configured=obj(p.get("target"));
     var target=new LinkedHashMap<String,Object>();target.put("kind","POINT");

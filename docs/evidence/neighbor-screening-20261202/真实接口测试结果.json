@@ -1,0 +1,891 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "database_writes": 0,
+  "results": [
+    {
+      "case": "生成主井最小曲率包络",
+      "http_status": 200,
+      "elapsed_ms": 15.897,
+      "response": {
+        "segments": [
+          {
+            "md": [
+              0.0,
+              141.421356
+            ],
+            "lo": [
+              -0.01,
+              -0.01,
+              -0.01
+            ],
+            "hi": [
+              100.00999983219685,
+              100.00999983219684,
+              0.01000000000000866
+            ],
+            "center": [
+              49.999999916098425,
+              49.99999991609842,
+              4.3298697960381105e-15
+            ],
+            "axes": [
+              [
+                0.7071067811865476,
+                0.7071067811865475,
+                6.123233995736766e-17
+              ],
+              [
+                -0.7071067811506794,
+                0.7071067811506795,
+                1.0072237426600518e-05
+              ],
+              [
+                7.122147386026869e-06,
+                -7.122147386113466e-06,
+                0.9999999999492749
+              ]
+            ],
+            "obb_center": [
+              49.999999916098425,
+              49.99999991609842,
+              4.329778977009086e-15
+            ],
+            "half": [
+              70.720678,
+              0.010000000000002668,
+              0.01
+            ],
+            "start": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "end": [
+              99.99999983219685,
+              99.99999983219683,
+              8.659560547823917e-15
+            ],
+            "deviation_m": 0.010000000000020097,
+            "uncertainty_radius_m": 0.0,
+            "epsilon_m": 0.01
+          }
+        ],
+        "bounds": [
+          -0.01,
+          100.00999983219685,
+          -0.01,
+          100.00999983219684
+        ],
+        "unbounded": false,
+        "interpolation": "minimum_curvature",
+        "incremental": {
+          "reused_segments": 0,
+          "rebuilt_segments": 1
+        }
+      }
+    },
+    {
+      "case": "生成平行邻井最小曲率包络",
+      "http_status": 200,
+      "elapsed_ms": 1.042,
+      "response": {
+        "segments": [
+          {
+            "md": [
+              0.0,
+              141.421356
+            ],
+            "lo": [
+              -0.01,
+              49.99,
+              -0.01
+            ],
+            "hi": [
+              100.00999983219685,
+              150.00999983219683,
+              0.01000000000000866
+            ],
+            "center": [
+              49.999999916098425,
+              99.99999991609842,
+              4.3298697960381105e-15
+            ],
+            "axes": [
+              [
+                0.7071067811865476,
+                0.7071067811865475,
+                6.123233995736766e-17
+              ],
+              [
+                -0.7071067811683575,
+                0.7071067811683576,
+                7.172807380756888e-06
+              ],
+              [
+                5.071940739034816e-06,
+                -5.071940739121412e-06,
+                0.9999999999742755
+              ]
+            ],
+            "obb_center": [
+              49.999999916098425,
+              99.99999991609842,
+              4.329776941044728e-15
+            ],
+            "half": [
+              70.720678,
+              0.010000000000009722,
+              0.01
+            ],
+            "start": [
+              0.0,
+              50.0,
+              0.0
+            ],
+            "end": [
+              99.99999983219685,
+              149.99999983219683,
+              8.659560547823917e-15
+            ],
+            "deviation_m": 0.010000000000028422,
+            "uncertainty_radius_m": 0.0,
+            "epsilon_m": 0.01
+          }
+        ],
+        "bounds": [
+          -0.01,
+          100.00999983219685,
+          49.99,
+          150.00999983219683
+        ],
+        "unbounded": false,
+        "interpolation": "minimum_curvature",
+        "incremental": {
+          "reused_segments": 0,
+          "rebuilt_segments": 1
+        }
+      }
+    },
+    {
+      "case": "比较初筛方法 aabb2d",
+      "http_status": 200,
+      "elapsed_ms": 1.515,
+      "response": {
+        "decisions": [
+          {
+            "id": 11,
+            "automatic": true,
+            "horizontal_box_distance_m": 0.0,
+            "candidate_segment_pairs": 1,
+            "retained_unbounded": false
+          }
+        ],
+        "diagnostics": {
+          "method": "aabb2d",
+          "interpolation": "minimum_curvature",
+          "spatial_index": "kd_tree",
+          "interval_axis": "none_horizontal_projection",
+          "interval_algorithm": "sweep_and_prune",
+          "kd_candidate_pairs": 1,
+          "interval_candidate_pairs": 1,
+          "envelope_tests": 1,
+          "candidate_segment_pairs": 1,
+          "total_segment_pairs": 1,
+          "range_m": 0.0,
+          "segment_length_m": 1000.0,
+          "uncertainty_expansion": true,
+          "safe_distance_expansion": true
+        }
+      }
+    },
+    {
+      "case": "比较初筛方法 aabb3d",
+      "http_status": 200,
+      "elapsed_ms": 0.626,
+      "response": {
+        "decisions": [
+          {
+            "id": 11,
+            "automatic": true,
+            "horizontal_box_distance_m": 0.0,
+            "candidate_segment_pairs": 1,
+            "retained_unbounded": false
+          }
+        ],
+        "diagnostics": {
+          "method": "aabb3d",
+          "interpolation": "minimum_curvature",
+          "spatial_index": "kd_tree",
+          "interval_axis": "common_frame_tvd",
+          "interval_algorithm": "sweep_and_prune",
+          "kd_candidate_pairs": 1,
+          "interval_candidate_pairs": 1,
+          "envelope_tests": 1,
+          "candidate_segment_pairs": 1,
+          "total_segment_pairs": 1,
+          "range_m": 0.0,
+          "segment_length_m": 1000.0,
+          "uncertainty_expansion": true,
+          "safe_distance_expansion": true
+        }
+      }
+    },
+    {
+      "case": "比较初筛方法 obb3d",
+      "http_status": 200,
+      "elapsed_ms": 0.581,
+      "response": {
+        "decisions": [
+          {
+            "id": 11,
+            "automatic": false,
+            "horizontal_box_distance_m": 0.0,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          }
+        ],
+        "diagnostics": {
+          "method": "obb3d",
+          "interpolation": "minimum_curvature",
+          "spatial_index": "kd_tree",
+          "interval_axis": "common_frame_tvd",
+          "interval_algorithm": "sweep_and_prune",
+          "kd_candidate_pairs": 1,
+          "interval_candidate_pairs": 1,
+          "envelope_tests": 1,
+          "candidate_segment_pairs": 0,
+          "total_segment_pairs": 1,
+          "range_m": 0.0,
+          "segment_length_m": 1000.0,
+          "uncertainty_expansion": true,
+          "safe_distance_expansion": true
+        }
+      }
+    },
+    {
+      "case": "比较初筛方法 capsule3d",
+      "http_status": 200,
+      "elapsed_ms": 0.471,
+      "response": {
+        "decisions": [
+          {
+            "id": 11,
+            "automatic": false,
+            "horizontal_box_distance_m": 0.0,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          }
+        ],
+        "diagnostics": {
+          "method": "capsule3d",
+          "interpolation": "minimum_curvature",
+          "spatial_index": "kd_tree",
+          "interval_axis": "common_frame_tvd",
+          "interval_algorithm": "sweep_and_prune",
+          "kd_candidate_pairs": 1,
+          "interval_candidate_pairs": 1,
+          "envelope_tests": 1,
+          "candidate_segment_pairs": 0,
+          "total_segment_pairs": 1,
+          "range_m": 0.0,
+          "segment_length_m": 1000.0,
+          "uncertainty_expansion": true,
+          "safe_distance_expansion": true
+        }
+      }
+    },
+    {
+      "case": "生成不同测深起点且空间重合的井段",
+      "http_status": 200,
+      "elapsed_ms": 0.783,
+      "response": {
+        "segments": [
+          {
+            "md": [
+              5000.0,
+              5141.421356
+            ],
+            "lo": [
+              -0.01,
+              -0.01,
+              -0.01
+            ],
+            "hi": [
+              100.00999983219673,
+              100.00999983219671,
+              0.01000000000000866
+            ],
+            "center": [
+              49.99999991609836,
+              49.99999991609835,
+              4.3298697960381105e-15
+            ],
+            "axes": [
+              [
+                0.7071067811865477,
+                0.7071067811865474,
+                6.123233995736765e-17
+              ],
+              [
+                -0.7071067811806047,
+                0.707106781180605,
+                -4.0997607784996435e-06
+              ],
+              [
+                -2.8989686477630344e-06,
+                2.89896864767644e-06,
+                0.9999999999915958
+              ]
+            ],
+            "obb_center": [
+              49.99999991609836,
+              49.99999991609835,
+              4.329782112307462e-15
+            ],
+            "half": [
+              70.72067799999992,
+              0.010000000000010653,
+              0.01
+            ],
+            "start": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "end": [
+              99.99999983219672,
+              99.9999998321967,
+              8.659560547823906e-15
+            ],
+            "deviation_m": 0.010000000000020097,
+            "uncertainty_radius_m": 0.0,
+            "epsilon_m": 0.01
+          }
+        ],
+        "bounds": [
+          -0.01,
+          100.00999983219673,
+          -0.01,
+          100.00999983219671
+        ],
+        "unbounded": false,
+        "interpolation": "minimum_curvature",
+        "incremental": {
+          "reused_segments": 0,
+          "rebuilt_segments": 1
+        }
+      }
+    },
+    {
+      "case": "不同井测深区间不重叠仍保留空间相交候选",
+      "http_status": 200,
+      "elapsed_ms": 0.454,
+      "response": {
+        "decisions": [
+          {
+            "id": 12,
+            "automatic": true,
+            "horizontal_box_distance_m": 0.0,
+            "candidate_segment_pairs": 1,
+            "retained_unbounded": false
+          }
+        ],
+        "diagnostics": {
+          "method": "aabb3d",
+          "interpolation": "minimum_curvature",
+          "spatial_index": "kd_tree",
+          "interval_axis": "common_frame_tvd",
+          "interval_algorithm": "sweep_and_prune",
+          "kd_candidate_pairs": 1,
+          "interval_candidate_pairs": 1,
+          "envelope_tests": 1,
+          "candidate_segment_pairs": 1,
+          "total_segment_pairs": 1,
+          "range_m": 0.0,
+          "segment_length_m": 1000.0,
+          "uncertainty_expansion": true,
+          "safe_distance_expansion": true
+        }
+      }
+    },
+    {
+      "case": "生成垂直井参考包络",
+      "http_status": 200,
+      "elapsed_ms": 0.713,
+      "response": {
+        "segments": [
+          {
+            "md": [
+              0.0,
+              200.0
+            ],
+            "lo": [
+              -0.01,
+              -0.01,
+              -0.01
+            ],
+            "hi": [
+              0.01,
+              0.01,
+              200.01
+            ],
+            "center": [
+              0.0,
+              0.0,
+              100.0
+            ],
+            "axes": [
+              [
+                0.0,
+                0.0,
+                1.0000000000000002
+              ],
+              [
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                -1.0000000000000002,
+                -0.0,
+                -0.0
+              ]
+            ],
+            "obb_center": [
+              0.0,
+              0.0,
+              100.0
+            ],
+            "half": [
+              100.01000000000003,
+              0.01,
+              0.01
+            ],
+            "start": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "end": [
+              0.0,
+              0.0,
+              200.0
+            ],
+            "deviation_m": 0.010000000000014211,
+            "uncertainty_radius_m": 0.0,
+            "epsilon_m": 0.01
+          }
+        ],
+        "bounds": [
+          -0.01,
+          0.01,
+          -0.01,
+          0.01
+        ],
+        "unbounded": false,
+        "interpolation": "minimum_curvature",
+        "incremental": {
+          "reused_segments": 0,
+          "rebuilt_segments": 1
+        }
+      }
+    },
+    {
+      "case": "50口邻井水平AABB初筛",
+      "http_status": 200,
+      "elapsed_ms": 1.576,
+      "response": {
+        "decisions": [
+          {
+            "id": 1000,
+            "automatic": true,
+            "horizontal_box_distance_m": 99.97999999999999,
+            "candidate_segment_pairs": 1,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1001,
+            "automatic": true,
+            "horizontal_box_distance_m": 199.98000000000002,
+            "candidate_segment_pairs": 1,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1002,
+            "automatic": true,
+            "horizontal_box_distance_m": 299.98,
+            "candidate_segment_pairs": 1,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1003,
+            "automatic": true,
+            "horizontal_box_distance_m": 399.98,
+            "candidate_segment_pairs": 1,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1004,
+            "automatic": true,
+            "horizontal_box_distance_m": 499.98,
+            "candidate_segment_pairs": 1,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1005,
+            "automatic": false,
+            "horizontal_box_distance_m": 599.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1006,
+            "automatic": false,
+            "horizontal_box_distance_m": 699.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1007,
+            "automatic": false,
+            "horizontal_box_distance_m": 799.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1008,
+            "automatic": false,
+            "horizontal_box_distance_m": 899.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1009,
+            "automatic": false,
+            "horizontal_box_distance_m": 999.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1010,
+            "automatic": false,
+            "horizontal_box_distance_m": 1099.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1011,
+            "automatic": false,
+            "horizontal_box_distance_m": 1199.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1012,
+            "automatic": false,
+            "horizontal_box_distance_m": 1299.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1013,
+            "automatic": false,
+            "horizontal_box_distance_m": 1399.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1014,
+            "automatic": false,
+            "horizontal_box_distance_m": 1499.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1015,
+            "automatic": false,
+            "horizontal_box_distance_m": 1599.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1016,
+            "automatic": false,
+            "horizontal_box_distance_m": 1699.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1017,
+            "automatic": false,
+            "horizontal_box_distance_m": 1799.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1018,
+            "automatic": false,
+            "horizontal_box_distance_m": 1899.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1019,
+            "automatic": false,
+            "horizontal_box_distance_m": 1999.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1020,
+            "automatic": false,
+            "horizontal_box_distance_m": 2099.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1021,
+            "automatic": false,
+            "horizontal_box_distance_m": 2199.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1022,
+            "automatic": false,
+            "horizontal_box_distance_m": 2299.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1023,
+            "automatic": false,
+            "horizontal_box_distance_m": 2399.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1024,
+            "automatic": false,
+            "horizontal_box_distance_m": 2499.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1025,
+            "automatic": false,
+            "horizontal_box_distance_m": 2599.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1026,
+            "automatic": false,
+            "horizontal_box_distance_m": 2699.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1027,
+            "automatic": false,
+            "horizontal_box_distance_m": 2799.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1028,
+            "automatic": false,
+            "horizontal_box_distance_m": 2899.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1029,
+            "automatic": false,
+            "horizontal_box_distance_m": 2999.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1030,
+            "automatic": false,
+            "horizontal_box_distance_m": 3099.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1031,
+            "automatic": false,
+            "horizontal_box_distance_m": 3199.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1032,
+            "automatic": false,
+            "horizontal_box_distance_m": 3299.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1033,
+            "automatic": false,
+            "horizontal_box_distance_m": 3399.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1034,
+            "automatic": false,
+            "horizontal_box_distance_m": 3499.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1035,
+            "automatic": false,
+            "horizontal_box_distance_m": 3599.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1036,
+            "automatic": false,
+            "horizontal_box_distance_m": 3699.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1037,
+            "automatic": false,
+            "horizontal_box_distance_m": 3799.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1038,
+            "automatic": false,
+            "horizontal_box_distance_m": 3899.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1039,
+            "automatic": false,
+            "horizontal_box_distance_m": 3999.9799999999996,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1040,
+            "automatic": false,
+            "horizontal_box_distance_m": 4099.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1041,
+            "automatic": false,
+            "horizontal_box_distance_m": 4199.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1042,
+            "automatic": false,
+            "horizontal_box_distance_m": 4299.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1043,
+            "automatic": false,
+            "horizontal_box_distance_m": 4399.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1044,
+            "automatic": false,
+            "horizontal_box_distance_m": 4499.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1045,
+            "automatic": false,
+            "horizontal_box_distance_m": 4599.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1046,
+            "automatic": false,
+            "horizontal_box_distance_m": 4699.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1047,
+            "automatic": false,
+            "horizontal_box_distance_m": 4799.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1048,
+            "automatic": false,
+            "horizontal_box_distance_m": 4899.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          },
+          {
+            "id": 1049,
+            "automatic": false,
+            "horizontal_box_distance_m": 4999.98,
+            "candidate_segment_pairs": 0,
+            "retained_unbounded": false
+          }
+        ],
+        "diagnostics": {
+          "method": "aabb2d",
+          "interpolation": "minimum_curvature",
+          "spatial_index": "kd_tree",
+          "interval_axis": "none_horizontal_projection",
+          "interval_algorithm": "sweep_and_prune",
+          "kd_candidate_pairs": 7,
+          "interval_candidate_pairs": 7,
+          "envelope_tests": 7,
+          "candidate_segment_pairs": 5,
+          "total_segment_pairs": 50,
+          "range_m": 500.0,
+          "segment_length_m": 1000.0,
+          "uncertainty_expansion": true,
+          "safe_distance_expansion": true
+        }
+      }
+    },
+    {
+      "case": "拒绝未实现的初筛方法",
+      "http_status": 422,
+      "elapsed_ms": 0.458,
+      "response": {
+        "detail": [
+          {
+            "type": "string_pattern_mismatch",
+            "loc": [
+              "body",
+              "screening",
+              "method"
+            ],
+            "msg": "String should match pattern '^(aabb2d|aabb3d|obb3d|capsule3d)$'",
+            "input": "unknown",
+            "ctx": {
+              "pattern": "^(aabb2d|aabb3d|obb3d|capsule3d)$"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

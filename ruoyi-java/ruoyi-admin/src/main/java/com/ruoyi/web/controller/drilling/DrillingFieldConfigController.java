@@ -256,6 +256,7 @@ public class DrillingFieldConfigController
         var neighborSettings = new java.util.LinkedHashMap<String, Object>();
         defaults.forEach((key, item) -> neighborSettings.put(String.valueOf(key), item));
         NeighborSelectionPolicy.automaticMargin(neighborSettings);
+        NeighborSelectionPolicy.screeningSettings(neighborSettings);
         NeighborSelectionPolicy.manualRadius(neighborSettings);
         Map<?, ?> thresholds = nestedMap(defaults.get("thresholds"), "thresholds");
         if (thresholds != null)

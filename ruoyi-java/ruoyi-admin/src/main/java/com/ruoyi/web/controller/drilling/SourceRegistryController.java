@@ -47,6 +47,7 @@ public class SourceRegistryController {
   private final DrillingFileController files;
   private final TrajectoryVersionSupport trajectories;
   private final TrajectoryInputSupport trajectoryInputs;
+  private final NeighborScreeningSupport neighborScreening;
   private final EngineeringLibraryService engineeringLibrary;
   private final SourceContentService sourceContents;
   private final EngineeringTableService engineeringTables;
@@ -66,6 +67,7 @@ public class SourceRegistryController {
     this.files = files;
     this.trajectories = trajectories;
     this.trajectoryInputs = trajectoryInputs;
+    this.neighborScreening = new NeighborScreeningSupport(trajectoryInputs,engine);
     this.engineeringLibrary = engineeringLibrary;
     this.sourceContents = sourceContents;
     this.engineeringTables=new EngineeringTableService(support);
@@ -2304,23 +2306,30 @@ public class SourceRegistryController {
     // The active version is the coordinate authority for neighbor discovery.
     // Discover against the entire known drilling corridor (actual plus its design continuation).
     // Each neighbor still contributes exactly one actual-preferred trajectory, never both versions.
-    Double[] refBounds = null;
+    var referenceVersions = new ArrayList<Map<String,Object>>();
     for (var head : heads) {
       Long headId=id(head.get("survey_version_id"));
       var headVersion=trajectoryInputs.version(fieldId,headId);
       if(TrajectoryReferenceFrames.incompatibility(obj(headVersion.get("reference")),target)==null)
-        refBounds=union(refBounds,bounds(fieldId,headId,target));
+        referenceVersions.add(headVersion);
     }
     double margin = NeighborSelectionPolicy.automaticMargin(defaults);
     double radius = NeighborSelectionPolicy.manualRadius(defaults);
     List<Map<String,Object>> filtered = new ArrayList<>();
+    var candidateVersions=new LinkedHashMap<Long,Map<String,Object>>();
+    var compatibleVersions=new ArrayList<Map<String,Object>>();
+    for(var row:rows){
+      Long v=id(row.get("survey_version_id"));var candidate=trajectoryInputs.version(fieldId,v);candidateVersions.put(v,candidate);
+      if(TrajectoryReferenceFrames.incompatibility(obj(candidate.get("reference")),target)==null)compatibleVersions.add(candidate);
+    }
+    var screened=neighborScreening.evaluate(referenceVersions,compatibleVersions,target,defaults);
     for (var row : rows) {
       Long selectedVersion = id(row.get("survey_version_id"));
       boolean explicit = row.get("selection_included") != null;
       boolean manuallyIncluded = Boolean.TRUE.equals(row.get("selection_included"))
           || "1".equals(Objects.toString(row.get("selection_included"), ""))
           || row.get("selection_included") instanceof Number n && n.intValue() != 0;
-      var candidateVersion=trajectoryInputs.version(fieldId,selectedVersion);
+      var candidateVersion=candidateVersions.get(selectedVersion);
       String frameIssue=TrajectoryReferenceFrames.incompatibility(obj(candidateVersion.get("reference")),target);
       if(frameIssue!=null){
         row.put("coordinate_compatible",false);row.put("evaluation_message",frameIssue);
@@ -2331,11 +2340,12 @@ public class SourceRegistryController {
         row.remove("selection_included");filtered.add(row);continue;
       }
       row.put("coordinate_compatible",true);
-      Double[] candidateBounds = bounds(fieldId,selectedVersion,target);
       boolean usable = "READY".equals(Objects.toString(row.get("quality_status"), ""))
           && "CONFIRMED".equals(Objects.toString(row.get("source_review_status"), ""));
-      var decision = NeighborSelectionPolicy.evaluate(refBounds, candidateBounds, margin, radius,
+      var decision = NeighborScreeningSupport.decision(screened.get(selectedVersion),defaults,
           explicit ? manuallyIncluded : null, usable);
+      row.put("screening_method",NeighborSelectionPolicy.screeningSettings(defaults).get("method"));
+      row.put("candidate_segment_pairs",screened.get(selectedVersion).get("candidate_segment_pairs"));
       if (!decision.visible()) continue;
       row.put("usable", usable && decision.inRange());
       row.put("included", decision.included());
@@ -2350,37 +2360,6 @@ public class SourceRegistryController {
       filtered.add(row);
     }
     return filtered;
-  }
-
-  private final Map<String,Double[]> horizontalBoundsCache = Collections.synchronizedMap(
-      new LinkedHashMap<String,Double[]>(128,.75f,true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<String,Double[]> entry) { return size()>512; }
-      });
-
-  private static Double[] union(Double[] a,Double[] b) {
-    if(a==null)return b;if(b==null)return a;
-    return new Double[]{Math.min(a[0],b[0]),Math.max(a[1],b[1]),Math.min(a[2],b[2]),Math.max(a[3],b[3])};
-  }
-
-  private Double[] bounds(Long fieldId,Long versionId,Map<String,Object> target) {
-    if(versionId==null)return null;
-    // Authorization is always checked, including cache hits. Versions are immutable.
-    read(fieldId);
-    String key=versionId+":"+NativeEngineSupport.hash(JSON.toJSONString(target,
-        com.alibaba.fastjson.serializer.SerializerFeature.MapSortField));
-    var cached=horizontalBoundsCache.get(key);
-    if(cached!=null)return cached;
-    var version=trajectoryInputs.version(fieldId,versionId);
-    var rows=(List<Map<String,Object>>)version.get("stations");
-    if(rows.isEmpty())return null;
-    var source=obj(version.get("reference"));
-    source.put("north_reference","GRID_NORTH");source.put("length_unit","m");source.put("angle_unit","deg");
-    for(String axis:List.of("north","east","tvd"))source.put("origin_"+axis,rows.get(0).get(axis));
-    var response=engine.json("/survey/horizontal-bounds",Map.of("rows",rows,"reference",source,"target_reference",target));
-    var values=(List<Number>)response.get("bounds");
-    var result=new Double[]{values.get(0).doubleValue(),values.get(1).doubleValue(),values.get(2).doubleValue(),values.get(3).doubleValue()};
-    horizontalBoundsCache.put(key,result);
-    return result;
   }
 
   @PutMapping("/wellbores/{wellboreId}/neighbors")
@@ -2426,11 +2405,13 @@ public class SourceRegistryController {
               + "WHERE h.wellbore_id=? AND v.quality_status='READY' ORDER BY h.trajectory_kind", wellboreId);
           if (heads.isEmpty()) throw new IllegalArgumentException("当前井眼没有可用轨迹版本");
           var target = obj(trajectoryInputs.version(fieldId, id(heads.get(0).get("survey_version_id"))).get("reference"));
-          Double[] referenceBounds = null;
-          for (var head : heads) referenceBounds = union(referenceBounds, bounds(fieldId, id(head.get("survey_version_id")), target));
+          var referenceVersions=new ArrayList<Map<String,Object>>();
+          for(var head:heads){var v=trajectoryInputs.version(fieldId,id(head.get("survey_version_id")));if(TrajectoryReferenceFrames.incompatibility(obj(v.get("reference")),target)==null)referenceVersions.add(v);}
           var defaults = DrillingAlgorithmDefaults.merged(engine.config(fieldId).get("algorithm_defaults_json"));
-          var pinnedRange = NeighborSelectionPolicy.evaluate(referenceBounds, bounds(fieldId, pinned, target),
-              NeighborSelectionPolicy.automaticMargin(defaults), NeighborSelectionPolicy.manualRadius(defaults), true,
+          var pinnedVersion=trajectoryInputs.version(fieldId,pinned);
+          String frameIssue=TrajectoryReferenceFrames.incompatibility(obj(pinnedVersion.get("reference")),target);if(frameIssue!=null)throw new IllegalArgumentException(frameIssue);
+          var screened=neighborScreening.evaluate(referenceVersions,List.of(pinnedVersion),target,defaults);
+          var pinnedRange = NeighborScreeningSupport.decision(screened.get(pinned),defaults,true,
               "READY".equals(pv.get("quality_status")) && "CONFIRMED".equals(pv.get("source_review_status")));
           if (!pinnedRange.included()) throw new IllegalArgumentException("所选历史版本超出搜索范围或不可用");
         }

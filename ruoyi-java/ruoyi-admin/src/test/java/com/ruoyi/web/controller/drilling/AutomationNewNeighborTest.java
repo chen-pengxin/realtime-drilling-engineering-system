@@ -21,13 +21,24 @@ class AutomationNewNeighborTest {
     };
     var engine=new NativeEngineSupport(db) {
       @Override public Map<String,Object> json(String path,Object body) {
-        assertEquals("/survey/horizontal-bounds",path);
-        var rows=AutomationInputs.rows(((Map<?,?>)body).get("rows"));
-        double n=((Number)rows.get(0).get("north")).doubleValue();
-        return Map.of("bounds",List.of(n,n+10,0.,10.));
+        var input=(Map<?,?>)body;
+        if(path.endsWith("/describe")){
+          var rows=AutomationInputs.rows(((Map<?,?>)input.get("survey")).get("stations"));
+          double n=((Number)rows.get(0).get("north")).doubleValue();return Map.of("north",n);
+        }
+        assertEquals("/anti-collision/screening/candidates",path);
+        var reference=AutomationInputs.rows(input.get("references")).get(0);
+        double own=((Number)reference.get("north")).doubleValue();
+        var neighbor=AutomationInputs.rows(input.get("neighbors")).get(0);
+        double other=((Number)((Map<?,?>)neighbor.get("descriptor")).get("north")).doubleValue();
+        double gap=Math.max(0,Math.abs(own-other)-10);
+        return Map.of("decisions",List.of(Map.of("id",neighbor.get("id"),"automatic",gap<=100,"horizontal_box_distance_m",gap)));
       }
     };
-    var inputs=new AutomationInputs(db,null,engine) {
+    var trajectories=new TrajectoryInputSupport(db,engine){
+      @Override public Map<String,Object> prepare(Map<String,Object> version,Map<String,Object> target,Map<String,Object> defaults){return Map.of("stations",version.get("stations"));}
+    };
+    var inputs=new AutomationInputs(db,trajectories,engine) {
       @Override Map<String,Object> version(Long field,Long id) {
         assertFalse(Set.of(30L,40L).contains(id),"人工排除或固定版本不应加载轨迹");
         double n=id.equals(20L)?5000.:id.equals(99L)?30.:0.;

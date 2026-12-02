@@ -23,11 +23,22 @@
               <el-form-item v-if="sfParameterKeys.includes('radiiMarginM')" :label="errorParameterLabel('radiiMarginM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.radiiMarginM" :min="0" :step="0.1"/></el-form-item>
               <el-form-item v-if="sfParameterKeys.includes('sigmaPaM')" :label="errorParameterLabel('sigmaPaM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.sigmaPaM" :min="0" :step="0.01"/></el-form-item>
             </div><SeparationFactorFormula :model="configForm.algorithmDefaults.errorModel"/></div></details>
-            <details class="parameter-group" id="scanPrecision"><summary>邻井搜索与扫描精度</summary><div class="config-section"><div class="field-grid search-scan-grid">
-              <el-form-item label="自动邻井外扩距离（m）"><el-input-number v-model="configForm.algorithmDefaults.neighborSearchMarginM" :min="0" :step="50"/></el-form-item>
-              <el-form-item label="手动邻井搜索距离（m）"><el-input-number v-model="configForm.algorithmDefaults.neighborManualSearchRadiusM" :min="0" :step="100"/></el-form-item>
-              <el-form-item :label="errorParameterLabel('curveToleranceM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.curveToleranceM" :min="0.00001" :step="0.001"/><p class="parameter-help">最小曲率轨迹圆弧与离散弦段的最大允许偏差，用于控制扫描几何精度。</p></el-form-item>
-            </div></div></details>
+            <details class="parameter-group" id="scanPrecision"><summary>邻井搜索与扫描精度</summary><div class="config-section">
+              <details open class="parameter-group" id="automaticScreening"><summary>自动初筛</summary>
+                <p class="parameter-help">轨迹插值固定使用最小曲率法，按测深分段建立含位置不确定性的包络。使用 KD 树检索候选段，三维方法同时按统一基准下的垂深区间筛选。</p>
+                <div class="field-grid automatic-screening-grid">
+                  <el-form-item label="自动初筛方法"><el-select v-model="configForm.algorithmDefaults.neighborScreeningMethod"><el-option v-for="option in neighborScreeningMethods" :key="option.value" :value="option.value" :label="option.label"/></el-select></el-form-item>
+                  <el-form-item label="自动初筛外扩范围（m）"><el-input-number v-model="configForm.algorithmDefaults.neighborSearchMarginM" :min="0" :step="50"/></el-form-item>
+                  <el-form-item label="测深分段长度（m）"><el-input-number v-model="configForm.algorithmDefaults.neighborScreeningSegmentLengthM" :min="1" :max="1000" :step="10"/></el-form-item>
+                </div><p class="parameter-help">外扩范围作用于误差包络之外，同时保留可能达到风险阈值的井段。水平面 AABB 不按垂深排除井段；不同井的测深区间不直接比较。新数据到达时复用未变化的包络和扫描结果。</p>
+              </details>
+              <details class="parameter-group" id="manualScreening"><summary>手动初筛</summary><div class="field-grid">
+                <el-form-item label="手动初筛范围（m）"><el-input-number v-model="configForm.algorithmDefaults.neighborManualSearchRadiusM" :min="0" :step="100"/></el-form-item>
+              </div><p class="parameter-help">按整条轨迹水平包围盒之间的距离列出可选邻井。可在邻井列表中手动纳入或排除；手动排除不会被自动初筛覆盖。</p></details>
+              <details class="parameter-group" id="geometryPrecision"><summary>扫描精度</summary><div class="field-grid">
+                <el-form-item :label="errorParameterLabel('curveToleranceM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.curveToleranceM" :min="0.00001" :step="0.001"/></el-form-item>
+              </div><p class="parameter-help">弦高误差限控制最小曲率圆弧离散时的最大允许几何偏差，实际用于轨迹加密和初筛包络外扩。数值越小，离散点通常越多、计算量越大。扫描步长在“模型与扫描设置”中配置。</p></details>
+            </div></details>
             <details :open="['2','riskThresholds'].includes(route.query.tab)" class="parameter-group" id="riskThresholds"><summary>风险阈值</summary><div class="config-section"><div class="field-grid">
               <el-form-item label="红色分离系数上限"><el-input-number v-model="configForm.algorithmDefaults.thresholds.redSf" :min="0"/></el-form-item>
               <el-form-item label="橙色分离系数上限"><el-input-number v-model="configForm.algorithmDefaults.thresholds.orangeSf" :min="0"/></el-form-item>
@@ -53,6 +64,7 @@
 import {modelCategory,radiusMethodNames,distanceMethodNames,separationMethodNames,separationFormulaLocked,effectiveSeparationMethod,recommendedSeparationMethod} from '@/utils/engineeringErrorModels'
 
 import { computed, onMounted, ref, watch } from 'vue'
+import { neighborScreeningMethods } from '@/utils/neighborScreening'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import request from '@/utils/request'

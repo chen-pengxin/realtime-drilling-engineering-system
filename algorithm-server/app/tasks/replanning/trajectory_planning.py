@@ -103,6 +103,7 @@ class PlanningConstraints:
     minimum_sf:float=1.5
     centerline_min_distance_m:float=5.0
     error_model:ErrorModelConfig=field(default_factory=ErrorModelConfig)
+    screening:dict=field(default_factory=dict)
     target_tolerance_m:float=.5
 class PlanningResult:
     def __init__(self,payload):self.payload=payload
@@ -364,7 +365,7 @@ def _configured_collision_review(trajectory, history, start, obstacles, identiti
     from app.tasks.anticollision.collision_policy import planned_interval
     planned=[SurveyStation(**{key:float(row.get(key,0)) for key in SurveyStation.__dataclass_fields__}) for row in trajectory]
     full=[station for station in (history or []) if station.md<start.md-1e-7]+planned
-    network=scan_network(full,[(identities[i][0] or i+1,identities[i][1],stations) for i,stations in enumerate(obstacles)],constraints.scan_step,constraints.error_model,reference_uncertainty=reference_uncertainty,neighbor_uncertainties=obstacle_uncertainties,evaluation_from_md=start.md)
+    network=scan_network(full,[(identities[i][0] or i+1,identities[i][1],stations) for i,stations in enumerate(obstacles)],constraints.scan_step,constraints.error_model,reference_uncertainty=reference_uncertainty,neighbor_uncertainties=obstacle_uncertainties,evaluation_from_md=start.md,screening=constraints.screening)
     return planned_interval(network,start.md)
 
 
@@ -912,7 +913,7 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
         planned_rows=[SurveyStation(**{k:float(r.get(k,0)) for k in SurveyStation.__dataclass_fields__}) for r in trajectory]
         combined=[s for s in (history or []) if s.md<start.md-1e-7]+planned_rows
         identities=obstacle_identities or [(i+1,None) for i in range(len(obstacles))]
-        collision=scan_network(combined,[(identities[i][0] or i+1,identities[i][1],s) for i,s in enumerate(obstacles)],c.scan_step,c.error_model,reference_uncertainty=reference_uncertainty,neighbor_uncertainties=obstacle_uncertainties,evaluation_from_md=start.md)
+        collision=scan_network(combined,[(identities[i][0] or i+1,identities[i][1],s) for i,s in enumerate(obstacles)],c.scan_step,c.error_model,reference_uncertainty=reference_uncertainty,neighbor_uncertainties=obstacle_uncertainties,evaluation_from_md=start.md,screening=c.screening)
         from app.tasks.anticollision.collision_policy import planned_interval
         collision=planned_interval(collision,start.md)
         collision_review_seconds=time.perf_counter()-collision_started

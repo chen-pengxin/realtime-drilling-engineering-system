@@ -14,6 +14,23 @@ final class NeighborSelectionPolicy {
     return distanceSetting(defaults, "neighborManualSearchRadiusM", 3000.0);
   }
 
+  static Map<String,Object> screeningSettings(Map<String,Object> defaults) {
+    String method=String.valueOf(defaults.getOrDefault("neighborScreeningMethod","aabb2d"));
+    if(!java.util.Set.of("aabb2d","aabb3d","obb3d","capsule3d").contains(method))
+      throw new IllegalArgumentException("未知邻井自动初筛方法");
+    double segment=distanceSetting(defaults,"neighborScreeningSegmentLengthM",100.0);
+    if(segment<1||segment>1000)throw new IllegalArgumentException("测深分段长度须在1～1000m之间");
+    return Map.of("method",method,"range_m",automaticMargin(defaults),"segment_length_m",segment);
+  }
+
+  static Decision evaluate(boolean automatic,Double distance,double radius,Boolean manualSelection,boolean versionUsable) {
+    if(distance==null||!Double.isFinite(distance))return new Decision(false,manualSelection!=null,false,false,null,manualSelection!=null);
+    boolean inRange=automatic||distance<=radius;
+    boolean confirmed=manualSelection!=null||automatic;
+    boolean included=versionUsable&&inRange&&(manualSelection!=null?manualSelection:automatic);
+    return new Decision(automatic,confirmed,included,inRange,distance,inRange||manualSelection!=null);
+  }
+
   private static double distanceSetting(Map<String, Object> defaults, String key, double fallback) {
     double value;
     try { value = Double.parseDouble(String.valueOf(defaults.getOrDefault(key, fallback))); }

@@ -397,6 +397,7 @@ def _compute_collision_network(payload: CollisionNetworkInput,evaluation_from_md
         reference_uncertainty=payload.reference.uncertainty.model_dump() if payload.reference.uncertainty else None,
         neighbor_uncertainties=[item.uncertainty.model_dump() if item.uncertainty else None for item in payload.neighbors],
         evaluation_from_md=evaluation_from_md,
+        screening=payload.screening.model_dump(),
     )
     return result
 
@@ -853,6 +854,32 @@ def survey_horizontal_bounds(payload: dict):
         return {'bounds': horizontal_bounds(stations), 'method': 'WHOLE_TRAJECTORY_MC_HORIZONTAL_AABB'}
     except (KeyError, ValueError, TypeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+from .schemas import ScreeningDescriptionInput, NeighborScreeningInput
+
+@app.post('/api/algorithm/anti-collision/screening/describe')
+def screening_describe(payload: ScreeningDescriptionInput):
+    from .tasks.anticollision.neighbor_screening import describe_survey
+    try:
+        model = ErrorModelConfig(**payload.error_model.model_dump()).for_survey(
+            payload.survey.uncertainty.model_dump() if payload.survey.uncertainty else None)
+        return describe_survey(_stations(payload.survey), model, payload.screening.model_dump())
+    except (ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post('/api/algorithm/anti-collision/screening/candidates')
+def screening_candidates(payload: dict):
+    from .tasks.anticollision.neighbor_screening import candidates
+    from .schemas import ErrorModelInput, ThresholdInput
+    try:
+        config = NeighborScreeningInput(**payload.get('screening', {}))
+        model = ErrorModelConfig(**ErrorModelInput(**payload.get('error_model', {})).model_dump())
+        thresholds = CollisionThresholds(**ThresholdInput(**payload.get('thresholds', {})).model_dump())
+        return candidates(payload['references'], payload['neighbors'], config.model_dump(), model, thresholds)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
 
 # Filter after route declaration so each process publishes only its own role.
 from .service_roles import restrict as _restrict_service

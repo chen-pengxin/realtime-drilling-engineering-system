@@ -121,6 +121,19 @@ class ThresholdInput(BaseModel):
         return self
 
 
+class NeighborScreeningInput(BaseModel):
+    model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
+    method: str = Field(default='aabb2d', pattern='^(aabb2d|aabb3d|obb3d|capsule3d)$')
+    range_m: float = Field(default=500, ge=0)
+    segment_length_m: float = Field(default=100, ge=1, le=1000)
+
+
+class ScreeningDescriptionInput(BaseModel):
+    survey: SurveyInput
+    error_model: ErrorModelInput = ErrorModelInput()
+    screening: NeighborScreeningInput = NeighborScreeningInput()
+
+
 class CollisionInput(BaseModel):
     # Optional for direct, isolated algorithm tests.  The Java gateway requires
     # this field for production field-scoped collision requests.
@@ -160,6 +173,7 @@ class CollisionNetworkInput(BaseModel):
     # Immutable version identities are attached by the Java gateway.  They are
     # kept in the task result for audit and are never interpreted as geometry.
     input_versions: list[dict[str, object]] = Field(default_factory=list, max_length=201)
+    screening: NeighborScreeningInput = NeighborScreeningInput()
 
     @model_validator(mode="after")
     def validate_neighbors(self):
@@ -247,6 +261,7 @@ class PlanningInput(BaseModel):
         'arc_segment_model': 'minimum_curvature',
     })
     error_model: ErrorModelInput = ErrorModelInput()
+    screening: NeighborScreeningInput = NeighborScreeningInput()
     obstacles: list[ObstacleSurveyInput] = Field(default_factory=list, max_length=100)
     random_seed: int = 17
     max_iterations: int = Field(default=500, ge=1, le=5000)
