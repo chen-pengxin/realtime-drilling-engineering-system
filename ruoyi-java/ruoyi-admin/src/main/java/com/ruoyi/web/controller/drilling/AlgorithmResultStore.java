@@ -14,6 +14,25 @@ public class AlgorithmResultStore {
     private final CenterTaskSnapshots centerSnapshots;
     private final ThreadLocal<String> actor=new ThreadLocal<>();
     private final ThreadLocal<Boolean> escalateOnly=new ThreadLocal<>();
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private org.springframework.transaction.PlatformTransactionManager timingManager;
+
+    void completeTimingAfterCommit(Map<String,Object> input,Map<String,Object> output,CollisionTiming.Measurement measurement,Map<String,Object> job){
+        Runnable finalize=()->{
+            Map<String,Object> timing=measurement.complete();String json=JSON.toJSONString(timing);
+            Runnable persist=()->{
+                jdbc.update("UPDATE anti_collision_task SET result_summary_json=JSON_SET(COALESCE(result_summary_json,'{}'),'$.timing',CAST(? AS JSON)) WHERE task_id=? AND field_id=?",json,output.get("task_id"),input.get("field_id"));
+                if(job!=null)jdbc.update("UPDATE drilling_automation_job SET result_json=JSON_SET(COALESCE(result_json,'{}'),'$.timing',CAST(? AS JSON)) WHERE job_id=? AND event_id=?",json,job.get("job_id"),job.get("event_id"));
+            };
+            var manager=timingManager;
+            if(manager==null&&jdbc.getDataSource()!=null)manager=new org.springframework.jdbc.datasource.DataSourceTransactionManager(jdbc.getDataSource());
+            if(manager==null)persist.run();
+            else {var tx=new org.springframework.transaction.support.TransactionTemplate(manager);tx.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);tx.executeWithoutResult(s->persist.run());}
+        };
+        if(org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive())
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(new org.springframework.transaction.support.TransactionSynchronization(){@Override public void afterCommit(){finalize.run();}});
+        else finalize.run();
+    }
     public AlgorithmResultStore(JdbcTemplate jdbc,CenterTaskSnapshots snapshots){this.jdbc=jdbc;this.centerSnapshots=snapshots;}
     @Transactional public void save(String type,Map<String,Object> input,Map<String,Object> output,String by){
         actor.set(by);escalateOnly.set(Boolean.TRUE.equals(input.get("_escalate_only")));

@@ -54,7 +54,7 @@ public class AutomationController {
       if((stage.equals("COLLISION")&&!out.containsKey("network"))||(stage.equals("PREDICTED_COLLISION")&&fresh&&!out.containsKey("predicted_network"))){
         String key=Objects.toString(result.get("record_key"),"");if(!key.startsWith("COLLISION:"))continue;
         Long task=Long.valueOf(key.substring(10));var tasks=db.queryForList("SELECT result_summary_json FROM anti_collision_task WHERE task_id=? AND field_id=?",task,fieldId);
-        if(tasks.isEmpty())continue;var network=AutomationInputs.obj(tasks.get(0).get("result_summary_json"));
+        if(tasks.isEmpty())continue;var network=AutomationInputs.obj(tasks.get(0).get("result_summary_json"));CollisionTiming.recover(db,network);
         if(stage.equals("COLLISION")&&task.equals(knownTaskId)){network.remove("results");network.put("results_unchanged",true);}
         else {var pairs=new ArrayList<Map<String,Object>>();for(var row:db.queryForList("SELECT result_json FROM anti_collision_result WHERE task_id=? ORDER BY result_id",task))pairs.add(AutomationInputs.obj(row.get("result_json")));network.put("results",pairs);}
         network.put("task_id",task);network.put("input_is_current",fresh);network.put("data_pending",!fresh);network.put("covered_through_md",sealed.get("maximum_md"));network.put("covered_survey_version_id",sealed.get("survey_version_id"));
@@ -91,6 +91,7 @@ public class AutomationController {
     // Persisted pair records are authoritative and preserve every wellbore.
     if(!results.isEmpty()){summary.putIfAbsent("results",List.of());summary.put("profiles_stored_separately",true);}
     var network=CollisionResultStorage.restore(summary,results);
+    CollisionTiming.recover(db,network);
     if(unchanged){network.remove("results");network.put("results_unchanged",true);}
     network.put("task_id",task.get("task_id"));network.put("covered_survey_version_id",task.get("reference_survey_version_id"));
     network.put("input_is_current",false);network.put("data_pending",true);network.put("history_restored",true);

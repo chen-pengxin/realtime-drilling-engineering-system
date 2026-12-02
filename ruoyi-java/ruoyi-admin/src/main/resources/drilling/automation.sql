@@ -2,6 +2,7 @@ CREATE TABLE IF NOT EXISTS drilling_automation_event (
  event_id BIGINT PRIMARY KEY AUTO_INCREMENT,
  field_id BIGINT NOT NULL, wellbore_id BIGINT NOT NULL, survey_version_id BIGINT NOT NULL,
  trajectory_kind VARCHAR(16) NOT NULL, event_key VARCHAR(128) NOT NULL, dispatched BOOLEAN NOT NULL DEFAULT FALSE,
+ timing_json LONGTEXT NULL,
  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
  UNIQUE KEY uq_automation_event(event_key,field_id), KEY ix_automation_event_field(field_id,event_id)
 );

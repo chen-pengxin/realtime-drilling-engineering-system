@@ -261,8 +261,13 @@ public class AlgorithmGatewayController
         return parseJsonBody(response.getBody());
     }
 
+    public Map<String,Object> ingestConnectorBatch(Map<String,Object> payload,String actor,long receivedAt) throws IOException,InterruptedException {
+        try(var scope=CollisionTiming.received(receivedAt>0?receivedAt:System.currentTimeMillis(),receivedAt>0?"CONNECTOR_RECEIVE":"GATEWAY_RECEIVE")){return ingestConnectorBatch(payload,actor);}
+    }
+
     private ResponseEntity<byte[]> ingestRealtimePayload(Map<String,Object> payload, RealtimeSender sender, String actor)
         throws IOException, InterruptedException {
+        try(var timingScope=CollisionTiming.gatewayReceived()){
         long ingestionStarted=System.nanoTime();
         Long fieldId = fieldId(payload);
         Long wellId = requiredLong(payload, "well_id");
@@ -328,6 +333,7 @@ public class AlgorithmGatewayController
         byte[] resultBytes=JSON.toJSONBytes(result);
         HttpHeaders resultHeaders=new HttpHeaders();resultHeaders.putAll(response.getHeaders());resultHeaders.setContentLength(resultBytes.length);
         return ResponseEntity.status(response.getStatusCode()).headers(resultHeaders).body(resultBytes);
+        }
     }
 
     /** Backfill a missing design audit from immutable plan/version data. Never
@@ -390,6 +396,7 @@ public class AlgorithmGatewayController
             throws IOException, InterruptedException
     {
         long requestStarted = System.nanoTime();
+        long requestReceivedEpochMs=System.currentTimeMillis();
         String path = request.getRequestURI().substring("/api/algorithm".length());
         if ("/anti-collision/scan".equals(path) || "/anti-collision/network-scan".equals(path)
                 || "/trajectory-plan/solve".equals(path) || "/trajectory-plan/assess".equals(path))
@@ -493,6 +500,8 @@ public class AlgorithmGatewayController
                     timingForResponse.put("gateway_snapshot_seconds", (gatewaySnapshotFinished-gatewaySnapshotStarted)/1_000_000_000.0);
                     result.put("timing", timingForResponse);
                 }
+                final CollisionTiming.Measurement collisionMeasurement="/anti-collision/network-scan".equals(path)
+                    ?CollisionTiming.manual(result,requestStarted,requestReceivedEpochMs,algorithmStarted,algorithmReturned):null;
                 // Network/CPU waits must not hold a database transaction or
                 // connection. Only the short result commit is transactional.
                 try {
@@ -500,6 +509,7 @@ public class AlgorithmGatewayController
                         if ("/anti-collision/scan".equals(path)) persistCollision(effectivePayload, result);
                         else if ("/anti-collision/network-scan".equals(path)) persistCollisionNetwork(effectivePayload, result);
                         else persistPlan(effectivePayload, result);
+                        if(collisionMeasurement!=null)resultStore.completeTimingAfterCommit(effectivePayload,result,collisionMeasurement,null);
                     });
                 } catch (RuntimeException ex) {
                     centerSnapshots.fail(executionId, "结果保存失败，输入快照已保留");

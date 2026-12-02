@@ -8,6 +8,7 @@ final class AutomationSchema {
   static void upgrade(JdbcTemplate db) {
     db.update("INSERT IGNORE INTO drilling_realtime_event_identity(field_id,well_id,source_name,event_key) SELECT DISTINCT field_id,well_id,source_name,event_key FROM drilling_realtime_ingest_event WHERE field_id IS NOT NULL");
     column(db,"drilling_automation_event","event_type","VARCHAR(24) NOT NULL DEFAULT 'VERSION_CHANGED'");
+    column(db,"drilling_automation_event","timing_json","LONGTEXT NULL");
     column(db,"drilling_automation_scope","relations_hash","CHAR(64) NOT NULL DEFAULT ''");
     if(db.queryForObject("SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='drilling_automation_job' AND INDEX_NAME='ix_automation_bore_history'",Integer.class)==0)
       db.execute("CREATE INDEX ix_automation_bore_history ON drilling_automation_job(field_id,wellbore_id,job_id)");

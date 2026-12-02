@@ -152,14 +152,17 @@ public class AutomationCoordinator {
   }
   private void execute(Map<String,Object> job){
     long started=System.nanoTime();String stage=job.get("stage").toString();
+    long startedEpoch=System.currentTimeMillis();
     var input=AutomationInputs.obj(job.get("input_json"));
     try{
       var policy=AutomationPolicy.from(configs.defaults());
       if(!AutomationPolicy.stageEnabled(policy,stage)){complete(job,"DISABLED",Map.of("message","当前策略已关闭本阶段自动处理"));return;}
       if("PREPARE".equals(stage)){
         String eventType=Objects.toString(input.get("event_type"),"VERSION_CHANGED");
+        var timingContext=CollisionTiming.eventContext(db,job.get("event_id"));
         input=inputs.seal(AutomationInputs.id(job.get("field_id")),AutomationInputs.id(job.get("wellbore_id")),configs.current());
         input.put("event_id",job.get("event_id"));input.put("event_type",eventType);
+        timingContext.put("preparation_seconds",(System.nanoTime()-started)/1e9);input.put("timing_context",timingContext);
         var sealed=input;
         tx.executeWithoutResult(s->{
           if(!own(job))return;
@@ -173,7 +176,7 @@ public class AutomationCoordinator {
       if("REPLANNING".equals(stage)&&Boolean.TRUE.equals(input.get("refresh_before_planning"))&&(!appendCompatible(input,stage)||("PREDICTED".equals(input.get("risk_source"))&&!current(input,stage)))){complete(job,"SUPERSEDED",Map.of("message","原触发风险的参数、工程关系或预测输入已变化，等待重新评价"));return;}
       if((Set.of("COLLISION","PREDICTION").contains(stage)&&appendCompatible(input,stage)&&!current(input,stage))||("REPLANNING".equals(stage)&&Boolean.TRUE.equals(input.get("refresh_before_planning")))){
         var before=input;input=inputs.seal(AutomationInputs.id(job.get("field_id")),AutomationInputs.id(job.get("wellbore_id")),configs.current());
-        for(var key:List.of("event_type","event_id","risk_job_id","risk_level","risk_source","refresh_before_planning"))if(before.containsKey(key))input.put(key,before.get(key));
+        for(var key:List.of("event_type","event_id","risk_job_id","risk_level","risk_source","refresh_before_planning","timing_context"))if(before.containsKey(key))input.put(key,before.get(key));
         db.update("UPDATE drilling_automation_job SET input_json=? WHERE job_id=? AND owner=?",JSON.toJSONString(input),job.get("job_id"),owner);
       }
       if(!current(input,stage)&&!appendCompatible(input,stage)){complete(job,"SUPERSEDED",Map.of("message","工程关系、参数或非增量轨迹已变化，等待新输入"));return;}
@@ -217,7 +220,9 @@ public class AutomationCoordinator {
         var options=new LinkedHashMap<>(AutomationInputs.obj(request.get("native_options")));options.put("known_collision_risk",true);request.put("native_options",options);
       }
       var wire=new LinkedHashMap<>(request);wire.remove("input_versions");
+      long algorithmStarted=System.nanoTime();
       var output=engine.json("REPLANNING".equals(stage)?"/trajectory-plan/solve":"/anti-collision/network-scan",wire);
+      long algorithmFinished=System.nanoTime();
       if("REPLANNING".equals(stage)&&"NOT_REQUIRED".equals(output.get("status"))){complete(job,"NOT_REQUIRED",Map.of("message",String.valueOf(output.get("message")),"scene_audit",output.get("scene_audit")));return;}
       output.put("automation_event_id",job.get("event_id"));output.put("automation_job_id",job.get("job_id"));
       output.put("engineering_config_version",input.get("engineering_config_version"));
@@ -225,6 +230,9 @@ public class AutomationCoordinator {
       output.put("activation_state","REPLANNING".equals(stage)?"PROPOSED":"NOT_APPLICABLE");
       output.put("closed_loop_seconds",(System.nanoTime()-started)/1e9);
       var bound=input;
+      final CollisionTiming.Measurement measurement="REPLANNING".equals(stage)?null:CollisionTiming.automatic(output,
+          bound.get("timing_context") instanceof Map<?,?>?AutomationInputs.obj(bound.get("timing_context")):CollisionTiming.eventContext(db,job.get("event_id")),
+          started,startedEpoch,algorithmStarted,algorithmFinished);
       tx.executeWithoutResult(s->{
         if(!own(job))return;
         inputs.lockPublication(AutomationInputs.id(bound.get("field_id")));
@@ -233,6 +241,7 @@ public class AutomationCoordinator {
         output.put("input_is_current",fresh);output.put("covered_survey_version_id",bound.get("survey_version_id"));output.put("covered_through_md",bound.get("maximum_md"));
         if(!fresh)output.put("activation_state","OUTDATED");
         results.save(stage,request,output,"closed-loop");triggers.fired(bound,stage);
+        if(measurement!=null)results.completeTimingAfterCommit(request,output,measurement,job);
         snapshots.capture("REPLANNING".equals(stage)?"REPLANNING":"COLLISION",AutomationInputs.id(output.get("REPLANNING".equals(stage)?"plan_id":"task_id")),AutomationInputs.id(bound.get("field_id")),bound,Map.of("engineering_config_version",bound.get("engineering_config_version"),"defaults",sealedDefaults),new Timestamp(System.currentTimeMillis()-(long)((System.nanoTime()-started)/1e6)));
         if(!"REPLANNING".equals(stage)&&"COMPLETED".equals(output.get("status"))&&(fresh||conservative)&&AutomationPolicy.enabled(policy,"replanningEnabled")){
           String source="COLLISION".equals(stage)?"ACTUAL":"PREDICTED";

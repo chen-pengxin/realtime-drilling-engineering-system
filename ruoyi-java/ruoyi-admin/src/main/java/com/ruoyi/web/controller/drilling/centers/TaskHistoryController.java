@@ -129,7 +129,7 @@ public class TaskHistoryController {
       r.put("riskResults",riskResults);
       var resultSummary=BusinessCenterSupport.object(raw.get("result_summary_json"));
       raw.put("result_summary_json",com.alibaba.fastjson.JSON.toJSONString(
-          com.ruoyi.web.controller.drilling.CollisionResultStorage.restore(resultSummary,riskResults)));
+          com.ruoyi.web.controller.drilling.CollisionTiming.recover(s.jdbc,com.ruoyi.web.controller.drilling.CollisionResultStorage.restore(resultSummary,riskResults))));
     }
     if (type.equals("REPLANNING"))
     {

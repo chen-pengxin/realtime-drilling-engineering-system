@@ -1,0 +1,30 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "verified_at": "2026-12-03T00:03:18+08:00",
+  "java_default_tests_total": 141,
+  "java_default_tests_failed": 0,
+  "java_default_tests_errors": 0,
+  "java_default_tests_skipped": 2,
+  "java_unit_tests_passed": 139,
+  "isolated_mysql_test_passed": 1,
+  "isolated_mysql_note": "默认运行中跳过的MySQL测试已单独启用并通过，临时数据库已物理删除；整套自动运行集成测试未启用。",
+  "frontend_tests_passed": 26,
+  "browser_checks_passed": 6,
+  "frontend_production_build": "PASS",
+  "scope": "前端使用实际防碰页面脚本与模板，工作区外壳和接口隔离；页面示例数值不是正式井网性能实测。MySQL测试仅建三个元数据表，验证真正提交后另开事务保存耗时和回滚不发布。",
+  "business_trajectory_rows_created": 0,
+  "restarted_services_health": [
+    {
+      "service": "algorithm",
+      "http_status": 200
+    },
+    {
+      "service": "java",
+      "http_status": 200
+    },
+    {
+      "service": "frontend",
+      "http_status": 200
+    }
+  ]
+}

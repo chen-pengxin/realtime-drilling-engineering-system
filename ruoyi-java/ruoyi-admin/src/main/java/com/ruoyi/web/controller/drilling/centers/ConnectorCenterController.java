@@ -661,7 +661,7 @@ public class ConnectorCenterController {
                       config.getOrDefault("reorderWindow", 3),
                       "flush",
                       true),
-                  actor);
+                  actor, receivedAtEpochMs.stream().filter(java.util.Objects::nonNull).min(Long::compare).orElse(0L));
       long persistedAndCalculatedAt=System.currentTimeMillis();
       List<Double> recordLatencies=new ArrayList<>();
       for(Long receivedAt:receivedAtEpochMs){
