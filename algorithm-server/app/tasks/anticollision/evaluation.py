@@ -19,6 +19,7 @@ from wellpath.anticollision.uncertainty import interpolate_cov
 from wellpath.geometry.arc import tangent
 from wellpath.geometry.minimum_curvature import interpolate_minimum_curvature
 from app.shared.trajectory.min_curvature import SurveyStation,resample_trajectory
+from app.shared.trajectory.uncertainty_policy import effective_sf_method
 
 @dataclass(frozen=True)
 class ErrorModelConfig:
@@ -34,6 +35,9 @@ class ErrorModelConfig:
     radius_method:str='auto'
     reference_diameter_m:float=0.0
     neighbor_diameter_m:float=0.0
+    def __post_init__(self):
+        object.__setattr__(self,'sf_method',effective_sf_method(
+            self.sf_method,self.radius_method,self.model_version,self.settings))
     def for_survey(self,profile):
         # K and the separation rule are one common engineering policy. Each
         # immutable survey supplies its own instrument/error budget.

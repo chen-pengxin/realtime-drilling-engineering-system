@@ -312,9 +312,10 @@ public class NativeEngineSupport {
   }
 
   public static Map<String, Object> modelPayload(Map<String, Object> defaults) {
-    Map<?, ?> m = (Map<?, ?>) defaults.get("errorModel");
-    if (m == null || !m.containsKey("settings"))
+    Map<?, ?> raw = (Map<?, ?>) defaults.get("errorModel");
+    if (raw == null || !raw.containsKey("settings"))
       throw new IllegalArgumentException("旧误差配置已停用，请在工程配置中选择新引擎模型");
+    Map<?, ?> m = SeparationFactorPolicy.effective(raw);
     Map<String, Object> out = new LinkedHashMap<>();
     for (String[] pair :
         new String[][] {

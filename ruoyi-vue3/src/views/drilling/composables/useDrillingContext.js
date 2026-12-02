@@ -20,6 +20,7 @@ let fieldsRequestKey = ''
 import {sceneProfiles} from '@/utils/replanningScenarios'
 import nativeDefaults from './native-defaults.json'
 import { normalizeTrajectoryStyles } from '@/utils/trajectoryStyles'
+import { effectiveSeparationMethod } from '@/utils/engineeringErrorModels'
 const defaults=()=>JSON.parse(JSON.stringify(nativeDefaults))
 
 const configForm = reactive({
@@ -35,7 +36,9 @@ function mergeDefaults(raw) {
   try { if (typeof raw === 'string') parsed = JSON.parse(raw) } catch (_) { parsed = null }
   if (!parsed) return base
   const model=parsed.errorModel?.settings ? parsed.errorModel : base.errorModel
-  return {...base,...parsed, automation:{...base.automation,...parsed.automation}, geomagneticReference:{source:'local',model:parsed.geomagneticReference?.model||'auto',cacheTtlSeconds:Number(parsed.geomagneticReference?.cacheTtlSeconds??86400)}, visualization:normalizeTrajectoryStyles(parsed.visualization || base.visualization), reference:{...base.reference,...parsed.reference}, thresholds:{...base.thresholds,...parsed.thresholds},errorModel:{...base.errorModel,...model},planning:{...base.planning,...parsed.planning,scenarios:sceneProfiles({...base.planning,...parsed.planning,scenarios:parsed.planning?.scenarios}),nativeOptions:{...base.planning.nativeOptions,...parsed.planning?.nativeOptions}},prediction:{...base.prediction,...parsed.prediction}}
+  const errorModel={...base.errorModel,...model}
+  errorModel.sfMethod=effectiveSeparationMethod(errorModel)
+  return {...base,...parsed, automation:{...base.automation,...parsed.automation}, geomagneticReference:{source:'local',model:parsed.geomagneticReference?.model||'auto',cacheTtlSeconds:Number(parsed.geomagneticReference?.cacheTtlSeconds??86400)}, visualization:normalizeTrajectoryStyles(parsed.visualization || base.visualization), reference:{...base.reference,...parsed.reference}, thresholds:{...base.thresholds,...parsed.thresholds},errorModel,planning:{...base.planning,...parsed.planning,scenarios:sceneProfiles({...base.planning,...parsed.planning,scenarios:parsed.planning?.scenarios}),nativeOptions:{...base.planning.nativeOptions,...parsed.planning?.nativeOptions}},prediction:{...base.prediction,...parsed.prediction}}
 
 }
 
@@ -92,7 +95,7 @@ function selectField(value, options = {}) {
 }
 
 function errorModelPayload(model = configForm.algorithmDefaults.errorModel) {
-  return { mode:model.mode, model_version:model.modelVersion, k:Number(model.k), sf_method:model.sfMethod, distance_method:model.distanceMethod||'closest', radius_method:model.radiusMethod||'auto', reference_diameter_m:Number(model.referenceDiameterM||0), neighbor_diameter_m:Number(model.neighborDiameterM||0), settings:model.settings, radii_margin_m:Number(model.radiiMarginM), sigma_pa_m:Number(model.sigmaPaM), curve_tolerance_m:Number(model.curveToleranceM) }
+  return { mode:model.mode, model_version:model.modelVersion, k:Number(model.k), sf_method:effectiveSeparationMethod(model), distance_method:model.distanceMethod||'closest', radius_method:model.radiusMethod||'auto', reference_diameter_m:Number(model.referenceDiameterM||0), neighbor_diameter_m:Number(model.neighborDiameterM||0), settings:model.settings, radii_margin_m:Number(model.radiiMarginM), sigma_pa_m:Number(model.sigmaPaM), curve_tolerance_m:Number(model.curveToleranceM) }
 }
 
 function thresholdsPayload() {

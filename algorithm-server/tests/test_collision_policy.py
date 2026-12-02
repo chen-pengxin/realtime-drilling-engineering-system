@@ -20,6 +20,25 @@ def test_api_and_engine_defaults_use_model_recommendations():
         assert model.reference_diameter_m==model.neighbor_diameter_m==0
 
 
+@pytest.mark.parametrize('kind,expected',[
+    ('iscwsa_rev0','major_axis_sum'),('md_scalar_radius','major_axis_sum'),
+    ('iscwsa','directional_sum'),('wdw','directional_sum'),('constant_covariance','directional_sum'),
+])
+def test_automatic_formula_is_fixed_at_validation_and_engine_entry(kind,expected):
+    from app.schemas import ErrorModelInput
+    data={'model_version':kind,'radius_method':'auto','sf_method':'project_rss',
+          'settings':{'uncertainty_model':{'type':kind}}}
+    assert ErrorModelInput(**data).sf_method==expected
+    assert ErrorModelConfig(**data).sf_method==expected
+
+
+@pytest.mark.parametrize('radius',['major_axis','pedal_curve','ellipsoid_distance','ecou'])
+def test_manual_radius_keeps_custom_rss_formula(radius):
+    from app.schemas import ErrorModelInput
+    assert ErrorModelInput(radius_method=radius,sf_method='project_rss').sf_method=='project_rss'
+    assert ErrorModelConfig(radius_method=radius,sf_method='project_rss').sf_method=='project_rss'
+
+
 def test_rss_formula_applies_diameter_and_margin_once():
     row=scan_policy(*data(),ErrorModelConfig(radius_method='pedal_curve',sf_method='project_rss',k=2.,sigma_pa_m=1.,reference_diameter_m=2.,neighbor_diameter_m=4.,radii_margin_m=1.))[0]
     assert row['distance_d']==6.

@@ -1,0 +1,75 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "scope": "actual ConfigPage component, isolated API responses, no database writes",
+  "checks": [
+    {
+      "case": "六项设置严格按指定顺序展示，公式独立成栏",
+      "result": "PASS"
+    },
+    {
+      "case": "自动模式锁定公式，历史冲突值不能改变公式",
+      "result": "PASS"
+    },
+    {
+      "case": "隔离保存及刷新后仍采用自动公式",
+      "result": "PASS"
+    },
+    {
+      "case": "选择具体计算方法后允许自定义组合公式及参数",
+      "result": "PASS"
+    },
+    {
+      "case": "切回自动模式立即恢复并锁定模型公式，保存值一致",
+      "result": "PASS"
+    },
+    {
+      "case": "切换模型类别和模型后自动公式同步更新",
+      "result": "PASS"
+    },
+    {
+      "case": "垂足曲线法",
+      "result": "PASS"
+    },
+    {
+      "case": "误差椭球最小距离法",
+      "result": "PASS"
+    },
+    {
+      "case": "不确定椭圆柱法（ECoU）",
+      "result": "PASS"
+    },
+    {
+      "case": "误差椭球长半轴（简化式）",
+      "result": "PASS"
+    },
+    {
+      "case": "1440px 页面无横向溢出、公式正常排版",
+      "result": "PASS"
+    },
+    {
+      "case": "1024px 页面无横向溢出、公式正常排版",
+      "result": "PASS"
+    },
+    {
+      "case": "768px 页面无横向溢出、公式正常排版",
+      "result": "PASS"
+    },
+    {
+      "case": "390px 页面无横向溢出、公式正常排版",
+      "result": "PASS"
+    }
+  ],
+  "errors": [],
+  "unexpected": [],
+  "mocked_config_saves": [
+    {
+      "radiusMethod": "auto",
+      "sfMethod": "major_axis_sum"
+    },
+    {
+      "radiusMethod": "auto",
+      "sfMethod": "major_axis_sum"
+    }
+  ],
+  "database_writes": 0
+}

@@ -1,0 +1,48 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "verified_at": "2026-12-02T22:04:52+08:00",
+  "changes": [
+    "六项参数按指定顺序展示",
+    "分离系数计算公式独立成栏",
+    "自动计算方法锁定模型决定的组合公式，具体计算方法可自定义组合公式",
+    "前端读取和保存、Java网关、Python算法入口使用一致规则"
+  ],
+  "verification": {
+    "frontend_tests_passed": 22,
+    "python_tests_passed": 91,
+    "java_tests_total": 130,
+    "java_tests_failed": 0,
+    "java_tests_errors": 0,
+    "java_tests_skipped": 1,
+    "java_skip_reason": "opt-in integration test disabled by default",
+    "ui_checks_passed": 14,
+    "production_frontend_build": "PASS",
+    "java_package": "PASS"
+  },
+  "ui_method": "独立无头 Edge 加载真实 ConfigPage 组件，接口响应及两次配置保存均隔离模拟；未写入正式数据库。",
+  "runtime_health": [
+    {
+      "service": "算法服务",
+      "url": "http://127.0.0.1:8000/health",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response_bytes": 407,
+      "status": "UP"
+    },
+    {
+      "service": "后端服务",
+      "url": "http://127.0.0.1:8080/captcha/captchaImage?type=math",
+      "http_status": 200,
+      "content_type": "image/jpeg",
+      "response_bytes": 2818
+    },
+    {
+      "service": "前端服务",
+      "url": "http://127.0.0.1:5173/login",
+      "http_status": 200,
+      "content_type": "text/html",
+      "response_bytes": 5373
+    }
+  ],
+  "database_configuration_writes": 0
+}

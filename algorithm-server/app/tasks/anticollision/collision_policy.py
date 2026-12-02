@@ -7,19 +7,12 @@ import math
 import numpy as np
 from scipy.optimize import minimize
 from scipy.spatial import cKDTree
+from app.shared.trajectory.uncertainty_policy import RECOMMENDED_RADIUS, recommended_radius
 
 DISTANCE_METHODS = ('closest', 'normal_plane', 'horizontal_plane')
 RADIUS_METHODS = ('legacy', 'auto', 'pedal_curve', 'ellipsoid_distance', 'ecou', 'major_axis')
 # Application defaults, shown explicitly in the UI; these are not claims that
 # an instrument standard prescribes one unique collision-clearance algorithm.
-RECOMMENDED_RADIUS = {'iscwsa': 'pedal_curve', 'wdw': 'pedal_curve',
-                      'iscwsa_rev0': 'major_axis', 'md_scalar_radius': 'major_axis'}
-
-
-def recommended_radius(kind):
-    return RECOMMENDED_RADIUS.get(kind, 'pedal_curve')
-
-
 def covariance_radius(cov, direction, method, tangent):
     cov = np.asarray(cov, dtype=float)
     direction = np.asarray(direction, dtype=float)

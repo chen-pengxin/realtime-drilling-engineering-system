@@ -98,7 +98,7 @@ const modelParameterKeys = Object.freeze({
 
 export function separationFactorParameterKeys(configuration = {}) {
   const keys = ['k', 'referenceDiameterM', 'neighborDiameterM', 'radiiMarginM']
-  return configuration.sfMethod === 'project_rss' ? [...keys, 'sigmaPaM'] : keys
+  return effectiveSeparationMethod(configuration) === 'project_rss' ? [...keys, 'sigmaPaM'] : keys
 }
 
 export function errorParameterRows(configuration = {}) {
@@ -148,11 +148,21 @@ export const radiusMethodNames={auto:'按各井误差模型确定',pedal_curve:'
 export const distanceMethodNames={closest:'最近距离',normal_plane:'法平面距离',horizontal_plane:'水平面距离'}
 export const modelCategory=name=>['iscwsa','wdw'].includes(name)?'standard':'simplified'
 export const recommendedRadius=name=>['iscwsa_rev0','md_scalar_radius'].includes(name)?'major_axis':'pedal_curve'
+export const separationMethodNames={major_axis_sum:'不确定半径线性叠加',directional_sum:'不确定半径线性叠加',project_rss:'独立误差平方和开方'}
+export const separationFormulaLocked=(model={})=>(model.radiusMethod||'auto')==='auto'
+export function recommendedSeparationMethod(model={}) {
+  const kind=model.settings?.uncertainty_model?.type||model.modelVersion||'iscwsa_rev0'
+  const radius=(model.radiusMethod||'auto')==='auto'?recommendedRadius(kind):model.radiusMethod
+  return radius==='major_axis'?'major_axis_sum':'directional_sum'
+}
+export function effectiveSeparationMethod(model={}) {
+  return separationFormulaLocked(model)?recommendedSeparationMethod(model):(model.sfMethod||recommendedSeparationMethod(model))
+}
 export function separationFactorDetails(model={}) {
   const radius=model.radiusMethod||'auto'
   const kind=model.settings?.uncertainty_model?.type||model.modelVersion
   const method=radius==='auto'?recommendedRadius(kind):radius
-  const rss=model.sfMethod==='project_rss',ellipsoid=method==='ellipsoid_distance'
+  const rss=effectiveSeparationMethod(model)==='project_rss',ellipsoid=method==='ellipsoid_distance'
   const distance=model.distanceMethod||'closest'
   const interval=ellipsoid?'Dₙ':'D_c'
   const formula=`SF = D / [K × ${rss?'√(r₁² + r₂² + σₚₐ²)':'(r₁ + r₂)'}]`

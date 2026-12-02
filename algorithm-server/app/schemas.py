@@ -96,6 +96,12 @@ class ErrorModelInput(BaseModel):
     reference_diameter_m: float = Field(default=0, ge=0)
     neighbor_diameter_m: float = Field(default=0, ge=0)
 
+    @model_validator(mode="after")
+    def model_controlled_separation_formula(self):
+        from app.shared.trajectory.uncertainty_policy import effective_sf_method
+        self.sf_method = effective_sf_method(self.sf_method,self.radius_method,self.model_version,self.settings)
+        return self
+
 
 class ThresholdInput(BaseModel):
     model_config = ConfigDict(extra="forbid")

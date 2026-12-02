@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { separationFactorDetails, separationFactorParameterKeys, errorParameterRows, errorParameterLabel } from '../src/utils/engineeringErrorModels.js'
+import { separationFactorDetails, separationFactorParameterKeys, errorParameterRows, errorParameterLabel, effectiveSeparationMethod, separationFormulaLocked } from '../src/utils/engineeringErrorModels.js'
 
 const defaults={modelVersion:'iscwsa_rev0',radiusMethod:'auto',distanceMethod:'closest',sfMethod:'major_axis_sum',k:1,referenceDiameterM:0,neighborDiameterM:0,radiiMarginM:0,curveToleranceM:0.01}
 
@@ -16,12 +16,12 @@ test('default formula has a real fraction, bounded square root and named paramet
 })
 
 test('RSS exposes the extra independent standard deviation and does not label square-root-of-sum as RMS',()=>{
-  const details=separationFactorDetails({...defaults,sfMethod:'project_rss',sigmaPaM:1})
+  const details=separationFactorDetails({...defaults,radiusMethod:'major_axis',sfMethod:'project_rss',sigmaPaM:1})
   assert.equal(details.rss,true)
   assert.match(details.formulas[0].mathml,/<msqrt>/)
   assert.match(details.formula,/σₚₐ²/)
   assert.ok(details.parameters.some(p=>p.symbol==='σₚₐ'&&p.value===1))
-  assert.ok(separationFactorParameterKeys({sfMethod:'project_rss'}).includes('sigmaPaM'))
+  assert.ok(separationFactorParameterKeys({radiusMethod:'major_axis',sfMethod:'project_rss'}).includes('sigmaPaM'))
   assert.ok(!separationFactorParameterKeys(defaults).includes('sigmaPaM'))
   assert.ok(!separationFactorDetails(defaults).parameters.some(p=>p.symbol==='σₚₐ'))
 })
@@ -73,7 +73,20 @@ test('rendering does not mutate numerical settings and configuration text cannot
   const details=separationFactorDetails(model)
   assert.deepEqual(model,original)
   assert.ok(details.formulas.every(f=>!f.mathml.includes('<img')))
-  const rows=errorParameterRows({...defaults,sfMethod:'project_rss',sigmaPaM:2})
-  for(const key of separationFactorParameterKeys({sfMethod:'project_rss'}))assert.ok(rows.some(r=>r.key===key))
+  const rows=errorParameterRows({...defaults,radiusMethod:'major_axis',sfMethod:'project_rss',sigmaPaM:2})
+  for(const key of separationFactorParameterKeys({radiusMethod:'major_axis',sfMethod:'project_rss'}))assert.ok(rows.some(r=>r.key===key))
   assert.equal(errorParameterLabel('curveToleranceM'),'轨迹离散弦高误差限 ε（m）')
+})
+
+test('model-controlled formula is locked and normalizes a conflicting historical choice consistently',()=>{
+  for(const [kind,expected] of [['iscwsa_rev0','major_axis_sum'],['md_scalar_radius','major_axis_sum'],['iscwsa','directional_sum'],['wdw','directional_sum'],['constant_covariance','directional_sum']]){
+    const model={...defaults,modelVersion:kind,sfMethod:'project_rss'}
+    assert.equal(separationFormulaLocked(model),true)
+    assert.equal(effectiveSeparationMethod(model),expected)
+    assert.equal(separationFactorDetails(model).rss,false)
+    assert.ok(!separationFactorParameterKeys(model).includes('sigmaPaM'))
+    assert.equal(model.sfMethod,'project_rss')
+  }
+  assert.equal(separationFormulaLocked({...defaults,radiusMethod:'pedal_curve'}),false)
+  assert.equal(effectiveSeparationMethod({...defaults,radiusMethod:'pedal_curve',sfMethod:'project_rss'}),'project_rss')
 })

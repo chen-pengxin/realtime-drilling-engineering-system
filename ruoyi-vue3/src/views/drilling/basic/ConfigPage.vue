@@ -5,23 +5,28 @@
       <div class="panel"><div class="panel-title"><span>工程统一参数 v{{ currentConfig?.engineering_config_version || '—' }}</span><el-button type="primary" :loading="saving" @click="save">保存为当前默认版本</el-button></div>
         <el-form :model="configForm" label-position="top" class="config-form">
           <el-tabs v-model="configTab">
-          <el-tab-pane label="防碰评价与误差模型" name="1"><details open class="parameter-group"><summary>防碰评价与误差模型</summary><div class="config-section"><div class="field-grid">
-            <el-form-item v-if="sfParameterKeys.includes('k')" :label="errorParameterLabel('k')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.k" :min="0.01" :step="0.1" /></el-form-item>
-            <el-form-item label="轨道不确定性模型类别"><el-select v-model="modelClass"><el-option label="标准" value="standard"/><el-option label="简化" value="simplified"/></el-select></el-form-item><el-form-item label="轨道不确定性模型"><el-select :model-value="configForm.algorithmDefaults.errorModel.modelVersion" @change="changeModel"><el-option v-for="m in categoryModels" :key="m.name" :label="errorModelName(m.name)" :value="m.name" /></el-select></el-form-item>
-            <el-form-item label="中心距关系"><el-select v-model="configForm.algorithmDefaults.errorModel.distanceMethod"><el-option v-for="(label,key) in distanceMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
-            <el-form-item label="不确定性半径计算方法"><el-select v-model="configForm.algorithmDefaults.errorModel.radiusMethod"><el-option v-for="(label,key) in radiusMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
-            <el-form-item :label="errorParameterLabel('referenceDiameterM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.referenceDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
-            <el-form-item :label="errorParameterLabel('neighborDiameterM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.neighborDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
-            <el-form-item label="误差椭球指示颜色"><div class="ellipsoid-color"><input type="color" aria-label="选择误差椭球颜色" :value="ellipsoidColor" @input="configForm.algorithmDefaults.errorModel.ellipsoidColor=$event.target.value"/><el-input v-model="configForm.algorithmDefaults.errorModel.ellipsoidColor" aria-label="误差椭球颜色值" placeholder="#dc2626" maxlength="7"/></div></el-form-item>
-            <el-form-item label="扫描步长（m）"><el-input-number v-model="configForm.algorithmDefaults.scanStep" :min="0.1" :step="0.5"/></el-form-item><el-form-item label="评价方式"><el-tag type="success">井间距法 / 分离系数法</el-tag></el-form-item>
-            <el-form-item class="formula-field" label="分离系数计算公式"><el-select v-model="configForm.algorithmDefaults.errorModel.sfMethod" class="mb12"><el-option label="不确定半径线性叠加" value="major_axis_sum"/><el-option v-if="configForm.algorithmDefaults.errorModel.sfMethod==='directional_sum'" label="方向不确定半径线性叠加" value="directional_sum"/><el-option label="独立误差平方和开方" value="project_rss"/></el-select><SeparationFactorFormula :model="configForm.algorithmDefaults.errorModel"/></el-form-item>
-            <el-form-item v-if="sfParameterKeys.includes('radiiMarginM')" :label="errorParameterLabel('radiiMarginM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.radiiMarginM" :min="0" :step="0.1" /></el-form-item>
-            <el-form-item v-if="sfParameterKeys.includes('sigmaPaM')" :label="errorParameterLabel('sigmaPaM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.sigmaPaM" :min="0" :step="0.01" /></el-form-item>
-            <el-form-item :label="errorParameterLabel('curveToleranceM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.curveToleranceM" :min="0.00001" :step="0.001" /><p class="parameter-help">最小曲率轨迹圆弧与离散弦段的最大允许偏差，用于控制扫描几何精度。</p></el-form-item>
-          </div>
-          <details open class="parameter-group"><summary>默认误差参数</summary><ErrorModelSettings v-model="configForm.algorithmDefaults.errorModel.settings" /></details>
-
-          </div></details></el-tab-pane>
+          <el-tab-pane label="防碰评价与误差模型" name="1">
+            <details open class="parameter-group"><summary>模型与扫描设置</summary><div class="config-section"><div class="field-grid model-selection-grid">
+              <el-form-item label="不确定性模型类别"><el-select v-model="modelClass"><el-option label="标准" value="standard"/><el-option label="简化" value="simplified"/></el-select></el-form-item>
+              <el-form-item label="不确定性模型"><el-select :model-value="configForm.algorithmDefaults.errorModel.modelVersion" @change="changeModel"><el-option v-for="m in categoryModels" :key="m.name" :label="errorModelName(m.name)" :value="m.name"/></el-select></el-form-item>
+              <el-form-item label="不确定模型计算方法"><el-select v-model="configForm.algorithmDefaults.errorModel.radiusMethod"><el-option v-for="(label,key) in radiusMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
+              <el-form-item label="井筒中心距计算"><el-select v-model="configForm.algorithmDefaults.errorModel.distanceMethod"><el-option v-for="(label,key) in distanceMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
+              <el-form-item label="扫描步长（m）"><el-input-number v-model="configForm.algorithmDefaults.scanStep" :min="0.1" :step="0.5"/></el-form-item>
+              <el-form-item label="误差椭球颜色"><div class="ellipsoid-color"><input type="color" aria-label="选择误差椭球颜色" :value="ellipsoidColor" @input="configForm.algorithmDefaults.errorModel.ellipsoidColor=$event.target.value"/><el-input v-model="configForm.algorithmDefaults.errorModel.ellipsoidColor" aria-label="误差椭球颜色值" placeholder="#dc2626" maxlength="7"/></div></el-form-item>
+            </div></div></details>
+            <details open class="parameter-group"><summary>默认误差参数</summary><ErrorModelSettings v-model="configForm.algorithmDefaults.errorModel.settings"/></details>
+            <details class="parameter-group"><summary>扫描精度</summary><div class="config-section field-grid"><el-form-item :label="errorParameterLabel('curveToleranceM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.curveToleranceM" :min="0.00001" :step="0.001"/><p class="parameter-help">最小曲率轨迹圆弧与离散弦段的最大允许偏差，用于控制扫描几何精度。</p></el-form-item></div></details>
+          </el-tab-pane>
+          <el-tab-pane label="分离系数计算公式" name="separationFactor">
+            <details open class="parameter-group"><summary>分离系数计算公式</summary><div class="config-section"><div class="field-grid">
+              <el-form-item class="formula-field" label="分离系数组合方法"><el-select v-model="sfMethodSelection" :disabled="sfFormulaLocked" class="mb12"><el-option v-for="option in sfMethodOptions" :key="option.value" :label="option.label" :value="option.value"/></el-select><p v-if="sfFormulaLocked" class="parameter-help">由“按各井误差模型确定”自动设置；如需自定义，先在模型与扫描设置中选择具体计算方法。</p></el-form-item>
+              <el-form-item v-if="sfParameterKeys.includes('k')" :label="errorParameterLabel('k')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.k" :min="0.01" :step="0.1"/></el-form-item>
+              <el-form-item :label="errorParameterLabel('referenceDiameterM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.referenceDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
+              <el-form-item :label="errorParameterLabel('neighborDiameterM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.neighborDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
+              <el-form-item v-if="sfParameterKeys.includes('radiiMarginM')" :label="errorParameterLabel('radiiMarginM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.radiiMarginM" :min="0" :step="0.1"/></el-form-item>
+              <el-form-item v-if="sfParameterKeys.includes('sigmaPaM')" :label="errorParameterLabel('sigmaPaM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.sigmaPaM" :min="0" :step="0.01"/></el-form-item>
+            </div><SeparationFactorFormula :model="configForm.algorithmDefaults.errorModel"/></div></details>
+          </el-tab-pane>
           <el-tab-pane label="地磁参考" name="geomagnetic"><details open class="parameter-group"><summary>地磁参考</summary><div class="config-section"><GeomagneticSettings v-model="configForm.algorithmDefaults.geomagneticReference"/></div></details></el-tab-pane>
           <el-tab-pane label="风险阈值" name="2"><details open class="parameter-group"><summary>风险阈值</summary><div class="config-section"><div class="field-grid"><el-form-item label="自动邻井外扩距离（m）"><el-input-number v-model="configForm.algorithmDefaults.neighborSearchMarginM" :min="0" :step="50" /></el-form-item><el-form-item label="手动邻井搜索距离（m）"><el-input-number v-model="configForm.algorithmDefaults.neighborManualSearchRadiusM" :min="0" :step="100" /></el-form-item><el-form-item label="红色 SF"><el-input-number v-model="configForm.algorithmDefaults.thresholds.redSf" :min="0"/></el-form-item><el-form-item label="橙色 SF"><el-input-number v-model="configForm.algorithmDefaults.thresholds.orangeSf" :min="0"/></el-form-item><el-form-item label="黄色 SF"><el-input-number v-model="configForm.algorithmDefaults.thresholds.yellowSf" :min="0"/></el-form-item><el-form-item label="红色中心距（m）"><el-input-number v-model="configForm.algorithmDefaults.thresholds.redDistance" :min="0"/></el-form-item><el-form-item label="误差净比橙色"><el-input-number v-model="configForm.algorithmDefaults.thresholds.errorNetRatioOrange" :min="0"/></el-form-item><el-form-item label="误差净比黄色"><el-input-number v-model="configForm.algorithmDefaults.thresholds.errorNetRatioYellow" :min="0"/></el-form-item></div></div></details></el-tab-pane>
           <el-tab-pane label="轨迹再规划" name="planning"><PlanningScenarioEditor v-model="configForm.algorithmDefaults.planning" :catalog="catalog"/></el-tab-pane>
@@ -38,7 +43,7 @@
 </template>
 
 <script setup>
-import {modelCategory,radiusMethodNames,distanceMethodNames} from '@/utils/engineeringErrorModels'
+import {modelCategory,radiusMethodNames,distanceMethodNames,separationMethodNames,separationFormulaLocked,effectiveSeparationMethod,recommendedSeparationMethod} from '@/utils/engineeringErrorModels'
 
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -65,12 +70,22 @@ const route=useRoute()
 const scalarModel=computed(()=>configForm.algorithmDefaults.errorModel.settings?.uncertainty_model?.type==='md_scalar_radius')
 const settingsJson=ref('')
 const sfParameterKeys=computed(()=>separationFactorParameterKeys(configForm.algorithmDefaults.errorModel))
+const sfFormulaLocked=computed(()=>separationFormulaLocked(configForm.algorithmDefaults.errorModel))
+const sfMethodSelection=computed({get:()=>effectiveSeparationMethod(configForm.algorithmDefaults.errorModel),set:value=>{if(!sfFormulaLocked.value)configForm.algorithmDefaults.errorModel.sfMethod=value}})
+const sfMethodOptions=computed(()=>{const value=sfMethodSelection.value==='project_rss'?recommendedSeparationMethod(configForm.algorithmDefaults.errorModel):sfMethodSelection.value;return [{value,label:separationMethodNames.major_axis_sum},{value:'project_rss',label:separationMethodNames.project_rss}]})
 function syncSettingsJson(){settingsJson.value=JSON.stringify(configForm.algorithmDefaults.errorModel.settings,null,2)}
 function applySettingsJson(value){try{const s=JSON.parse(value);if(!catalog.value.models.some(m=>m.name===s.uncertainty_model?.type))throw Error('请选择支持的轨道不确定性模型');configForm.algorithmDefaults.errorModel.settings=s;configForm.algorithmDefaults.errorModel.modelVersion=s.uncertainty_model.type;syncSettingsJson()}catch(e){ElMessage.error('模型配置无效：'+e.message)}}
 const modelClass=computed({get:()=>modelCategory(configForm.algorithmDefaults.errorModel.modelVersion),set:category=>{const first=catalog.value.models.find(m=>modelCategory(m.name)===category);if(first)changeModel(first.name)}})
 const categoryModels=computed(()=>catalog.value.models.filter(m=>modelCategory(m.name)===modelClass.value))
 function changeModel(name){const model=catalog.value.models.find(m=>m.name===name);if(model){configForm.algorithmDefaults.errorModel.modelVersion=name;configForm.algorithmDefaults.errorModel.mode=name==='md_scalar_radius'?'NATIVE_RADIUS':'ISCWSA';configForm.algorithmDefaults.errorModel.settings=JSON.parse(JSON.stringify(model.settings));syncSettingsJson()}}
-const { fields,fieldId, currentConfig, configForm, loadFields, loadFieldContext } = useDrillingContext(); const versions=ref([]); const models=ref([]); const templates=ref([]); const saving=ref(false); const configTab=ref(['visualization'].includes(route.query.tab)?route.query.tab:'1')
+const { fields,fieldId, currentConfig, configForm, loadFields, loadFieldContext } = useDrillingContext(); const versions=ref([]); const models=ref([]); const templates=ref([]); const saving=ref(false); const configTab=ref(['visualization','separationFactor'].includes(route.query.tab)?route.query.tab:'1')
+watch(()=>[configForm.algorithmDefaults.errorModel.radiusMethod,configForm.algorithmDefaults.errorModel.modelVersion,configForm.algorithmDefaults.errorModel.settings?.uncertainty_model?.type,configForm.algorithmDefaults.errorModel.sfMethod],(value,previous)=>{
+  const model=configForm.algorithmDefaults.errorModel
+  if(separationFormulaLocked(model)){
+    const method=effectiveSeparationMethod(model)
+    if(model.sfMethod!==method)model.sfMethod=method
+  }else if(previous&&value[0]!==previous[0])model.sfMethod=recommendedSeparationMethod(model)
+},{immediate:true,flush:'sync'})
 const ellipsoidColor=computed(()=>/^#[0-9a-f]{6}$/i.test(configForm.algorithmDefaults.errorModel.ellipsoidColor||'')?configForm.algorithmDefaults.errorModel.ellipsoidColor:'#dc2626')
 const trainingVisible=ref(false),trainingPolicy=ref({})
 const trainingTemplates=computed(()=>templates.value.filter(t=>{try{return (typeof t.hyperparam_schema_json==='string'?JSON.parse(t.hyperparam_schema_json||'{}'):t.hyperparam_schema_json||{}).capability!=='INFERENCE'}catch{return true}}))
@@ -110,12 +125,13 @@ async function save(){if(!fieldId.value)return;if(!/^#[0-9a-f]{6}$/i.test(config
     p.nativeOptions={...p.nativeOptions,solver:{...p.nativeOptions?.solver,maxiter:p.maxIterations}}
     p.realtimeBudgetSeconds=sceneWait;p.realtimeExecutionTimeoutSeconds=sceneWait;p.taskTimeoutSeconds=sceneWait
   }
-  const algorithmDefaults={...configForm.algorithmDefaults,planning}
+  const errorModel={...configForm.algorithmDefaults.errorModel,sfMethod:effectiveSeparationMethod(configForm.algorithmDefaults.errorModel)}
+  const algorithmDefaults={...configForm.algorithmDefaults,errorModel,planning}
   await createFieldConfig(fieldId.value,{...configForm,engineeringConfigVersion:currentConfig.value?.engineering_config_version,algorithmDefaults});await loadFieldContext();await load();ElMessage.success('新工程参数版本已保存并设为当前默认')}catch(e){ElMessage.error(e.message||'配置保存失败')}finally{saving.value=false}}
 async function activate(version){try{await activateFieldConfig(fieldId.value,version);await loadFieldContext();await load();ElMessage.success(`已启用配置 v${version}`)}catch(e){ElMessage.error(e.message||'配置启用失败')}}
 const parameterBores=ref([])
 watch(fields,async rows=>{const results=await Promise.allSettled(rows.map(async f=>(await listWellbores(f.field_id)).map(b=>({...b,access_field_id:f.field_id}))));const unique=new Map();for(const result of results)if(result.status==='fulfilled')for(const b of result.value)if(!unique.has(b.wellbore_id))unique.set(b.wellbore_id,b);parameterBores.value=[...unique.values()]},{immediate:true})
-watch(fieldId,async()=>{await load();syncSettingsJson()});watch(()=>configForm.algorithmDefaults.errorModel.settings,syncSettingsJson,{deep:true});watch(()=>route.query.tab,value=>{if(value==='errorModel')configTab.value='1';if(value==='visualization')configTab.value=value});onMounted(async()=>{try{catalog.value=await engineCatalog()}catch(e){ElMessage.error('读取引擎配置失败：'+e.message)}await loadFields();await load();syncSettingsJson()})
+watch(fieldId,async()=>{await load();syncSettingsJson()});watch(()=>configForm.algorithmDefaults.errorModel.settings,syncSettingsJson,{deep:true});watch(()=>route.query.tab,value=>{if(value==='errorModel')configTab.value='1';if(['visualization','separationFactor'].includes(value))configTab.value=value});onMounted(async()=>{try{catalog.value=await engineCatalog()}catch(e){ElMessage.error('读取引擎配置失败：'+e.message)}await loadFields();await load();syncSettingsJson()})
 </script>
 
 <style scoped>.config-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.panel{padding:16px;border:1px solid var(--el-border-color-light);background:var(--el-bg-color);min-width:0}.panel-title{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--el-text-color-primary);font-weight:600;margin-bottom:14px}.config-form{min-width:0}.config-form :deep(.el-form-item__label){height:auto;line-height:1.5;white-space:normal}.config-form :deep(.el-collapse-item__header){height:auto;min-height:44px;line-height:1.5;padding-block:8px}.config-form :deep(.el-tabs__nav-wrap){max-width:100%}.config-section{padding:14px 0;border-top:1px solid var(--el-border-color-light)}.config-section:first-child{border-top:0;padding-top:0}.config-section h3,.config-section h4{margin:0 0 12px;color:var(--el-text-color-primary)}.config-section h4{font-size:12px;color:var(--el-text-color-regular)}.formula-field{grid-column:1/-1;min-width:0}.formula-field :deep(.el-form-item__content){min-width:0;max-width:100%}.parameter-help{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--el-text-color-regular)}.field-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}.field-grid :deep(.el-input-number),.field-grid :deep(.el-select),.field-grid :deep(.el-input){width:100%}.field-grid :deep(.el-tag){white-space:nowrap}@media(max-width:1200px){.field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:900px){.config-layout{grid-template-columns:1fr}.field-grid{grid-template-columns:minmax(0,1fr)}}
