@@ -23,7 +23,7 @@ const defaults=JSON.parse(fs.readFileSync(path.join(__dirname,'../src/views/dril
   const user=useUserStore();user.id='formula-isolated-ui';user.token='fixture';user.permissions=['*:*:*'];
   const router=createRouter({history:createMemoryHistory(),routes:[{path:'/:pathMatch(.*)*',component:{render:()=>null}}]});app.use(router);
   await router.push('/drilling/basic/config?tab=errorModel');await router.isReady();app.mount('#app');
-  window.fixtureContext=useDrillingContext();window.fixtureReady=true;
+  window.fixtureContext=useDrillingContext();window.fixtureRouter=router;window.fixtureReady=true;
   </script></html>`
   const errors=[],unexpected=[],writes=[],checks=[]
   let saved=structuredClone(defaults),version=1
@@ -51,8 +51,9 @@ const defaults=JSON.parse(fs.readFileSync(path.join(__dirname,'../src/views/dril
     await page.goto(base+'/__sf_display__')
     await page.waitForFunction(()=>window.fixtureReady&&window.fixtureContext.currentConfig.value?.engineering_config_version===1)
     const modelTab=page.getByRole('tab',{name:'防碰评价与误差模型',exact:true})
-    const formulaTab=page.getByRole('tab',{name:'分离系数计算公式',exact:true})
-    const formulaPane=page.locator('#pane-separationFactor')
+    const formulaPane=page.locator('#pane-1 #separationFactor')
+    const riskPane=page.locator('#pane-1 #riskThresholds')
+    const openFormula=async()=>{await modelTab.click();if(!await formulaPane.evaluate(el=>el.open))await formulaPane.locator(':scope > summary').click()}
     const formulaSelect=page.getByRole('combobox',{name:'分离系数组合方法',exact:true})
     const selectRadius=async label=>{
       await modelTab.click()
@@ -60,10 +61,27 @@ const defaults=JSON.parse(fs.readFileSync(path.join(__dirname,'../src/views/dril
       await item.locator('.el-select').click();await page.getByRole('option',{name:label,exact:true}).click()
     }
     assert.deepEqual(await page.locator('.model-selection-grid > .el-form-item > .el-form-item__label').allTextContents(),['不确定性模型类别','不确定性模型','不确定模型计算方法','井筒中心距计算','扫描步长（m）','误差椭球颜色'])
-    assert.equal(await page.locator('#pane-1 .sf-formula').count(),0)
+    assert.deepEqual(await page.getByRole('tab').allTextContents(),['防碰评价与误差模型','地磁参考','轨迹再规划','工程闭环配置','轨迹可视化'])
+    assert.deepEqual(await page.locator('#pane-1 > details > summary').allTextContents(),['模型与扫描设置','默认误差参数','扫描精度','分离系数计算公式','风险阈值'])
+    assert.equal(await page.locator('#pane-1 .sf-formula').count(),1)
+    assert.equal(await formulaPane.evaluate(el=>el.open),false)
+    assert.equal(await riskPane.evaluate(el=>el.open),false)
+    for(const group of await page.locator('#pane-1 > details').all())if(await group.evaluate(el=>el.open))await group.locator(':scope > summary').click()
+    await page.locator('.panel').first().screenshot({path:path.join(output,'防碰评价与误差模型-分栏.png')})
+    await page.locator('#pane-1 > details').first().locator(':scope > summary').click()
+    checks.push({case:'公式及风险阈值均属于防碰评价与误差模型下的折叠分栏，顶层仅保留五个标签',result:'PASS'})
+    await riskPane.locator(':scope > summary').click()
+    const redSf=riskPane.getByRole('spinbutton',{name:'红色 SF',exact:true})
+    await redSf.fill('1.1');await redSf.press('Tab')
+    await riskPane.locator(':scope > summary').click()
+    await riskPane.locator(':scope > summary').click()
+    assert.equal(await redSf.inputValue(),'1.1')
+    await riskPane.screenshot({path:path.join(output,'风险阈值-内部分栏.png')})
+    await riskPane.locator(':scope > summary').click()
+    checks.push({case:'风险阈值分栏可展开收起，修改值在收起和展开后保留',result:'PASS'})
     await page.locator('.model-selection-grid').screenshot({path:path.join(output,'模型与扫描设置-顺序.png')})
-    checks.push({case:'六项设置严格按指定顺序展示，公式独立成栏',result:'PASS'})
-    await formulaTab.click()
+    checks.push({case:'模型与扫描设置六项字段顺序保持一致',result:'PASS'})
+    await openFormula()
     await page.locator('.sf-formula math').first().waitFor()
     assert.equal(await formulaSelect.isEnabled(),false)
     assert.equal(await page.locator('.sf-formula .sf-equation mfrac').count(),2)
@@ -75,12 +93,12 @@ const defaults=JSON.parse(fs.readFileSync(path.join(__dirname,'../src/views/dril
     checks.push({case:'自动模式锁定公式，历史冲突值不能改变公式',result:'PASS'})
     await page.getByRole('button',{name:'保存为当前默认版本',exact:true}).click()
     await page.waitForFunction(()=>window.fixtureContext.currentConfig.value?.engineering_config_version===2)
-    assert.equal(writes.length,1);assert.equal(writes[0].algorithmDefaults.errorModel.sfMethod,'major_axis_sum')
+    assert.equal(writes.length,1);assert.equal(writes[0].algorithmDefaults.errorModel.sfMethod,'major_axis_sum');assert.equal(writes[0].algorithmDefaults.thresholds.redSf,1.1)
     await page.reload()
     await page.waitForFunction(()=>window.fixtureContext.currentConfig.value?.engineering_config_version===2)
-    await formulaTab.click();assert.equal(await formulaSelect.isEnabled(),false)
+    await openFormula();assert.equal(await formulaSelect.isEnabled(),false)
     checks.push({case:'隔离保存及刷新后仍采用自动公式',result:'PASS'})
-    await selectRadius('误差椭球长半轴（简化式）');await formulaTab.click()
+    await selectRadius('误差椭球长半轴（简化式）');await openFormula()
     assert.equal(await formulaSelect.isEnabled(),true)
     const allowance=page.getByRole('spinbutton',{name:'井间安全裕度 Sₘ（m）',exact:true})
     await allowance.fill('1.5');await allowance.press('Tab')
@@ -92,7 +110,7 @@ const defaults=JSON.parse(fs.readFileSync(path.join(__dirname,'../src/views/dril
     assert.ok(await page.locator('.sf-equation').first().locator('msqrt').count()>0)
     await formulaPane.screenshot({path:path.join(output,'公式与参数-手动配置.png')})
     checks.push({case:'选择具体计算方法后允许自定义组合公式及参数',result:'PASS'})
-    await selectRadius('按各井误差模型确定');await formulaTab.click()
+    await selectRadius('按各井误差模型确定');await openFormula()
     assert.equal(await formulaSelect.isEnabled(),false)
     assert.equal(await page.getByRole('spinbutton',{name:'独立位置误差标准差 σₚₐ（m）',exact:true}).count(),0)
     await page.getByRole('button',{name:'保存为当前默认版本',exact:true}).click()
@@ -102,12 +120,12 @@ const defaults=JSON.parse(fs.readFileSync(path.join(__dirname,'../src/views/dril
     await modelTab.click()
     await page.locator('.model-selection-grid > .el-form-item').nth(0).locator('.el-select').click()
     await page.getByRole('option',{name:'标准',exact:true}).click()
-    await formulaTab.click()
+    await openFormula()
     assert.equal(await formulaSelect.isEnabled(),false)
     assert.equal(await page.evaluate(()=>window.fixtureContext.configForm.algorithmDefaults.errorModel.sfMethod),'directional_sum')
     checks.push({case:'切换模型类别和模型后自动公式同步更新',result:'PASS'})
     for(const label of ['垂足曲线法','误差椭球最小距离法','不确定椭圆柱法（ECoU）','误差椭球长半轴（简化式）']){
-      await selectRadius(label);await formulaTab.click()
+      await selectRadius(label);await openFormula()
       assert.equal(await formulaSelect.isEnabled(),true)
       assert.ok(await page.locator('.sf-formula math').count()>=3)
       assert.doesNotMatch(await page.locator('.sf-formula').innerText(),/undefined|NaN/)
@@ -122,6 +140,15 @@ const defaults=JSON.parse(fs.readFileSync(path.join(__dirname,'../src/views/dril
       for(const m of size.math){assert.equal(m.namespace,'http://www.w3.org/1998/Math/MathML');assert.ok(m.width>0&&m.height>0)}
       if(width===390)await formulaPane.screenshot({path:path.join(output,'公式与参数-窄屏.png')})
       checks.push({case:`${width}px 页面无横向溢出、公式正常排版`,result:'PASS'})
+    }
+    await page.setViewportSize({width:1440,height:1000})
+    for(const [tab,section] of [['separationFactor','separationFactor'],['2','riskThresholds']]){
+      await page.getByRole('tab',{name:'地磁参考',exact:true}).click()
+      await page.evaluate(tab=>window.fixtureRouter.push('/drilling/basic/config?tab='+tab),tab)
+      await page.waitForFunction(section=>document.getElementById(section).open,section)
+      assert.equal(await modelTab.getAttribute('aria-selected'),'true')
+      assert.equal(await page.locator('#'+section).isVisible(),true)
+      checks.push({case:`原标签地址 ${tab} 定位到防碰评价与误差模型内部对应分栏`,result:'PASS'})
     }
     assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);assert.equal(writes.length,2)
     fs.writeFileSync(path.join(output,'界面检查.json'),JSON.stringify({project:'realtime-drilling-engineering-system',scope:'actual ConfigPage component, isolated API responses, no database writes',checks,errors,unexpected,mocked_config_saves:writes.map(w=>({radiusMethod:w.algorithmDefaults.errorModel.radiusMethod,sfMethod:w.algorithmDefaults.errorModel.sfMethod})),database_writes:0},null,2))
