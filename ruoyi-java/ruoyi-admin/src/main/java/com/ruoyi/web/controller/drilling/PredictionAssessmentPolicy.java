@@ -44,7 +44,7 @@ final class PredictionAssessmentPolicy {
       var row=new LinkedHashMap<>(raw);row.put("source","PREDICTED_TRAINED_MODEL");row.put("predicted",true);combined.add(row);
     }
     var finalPoint=new LinkedHashMap<>(endpoint);finalPoint.put("source","PREDICTED_TRAINED_MODEL");finalPoint.put("predicted",true);combined.add(finalPoint);
-    reference.put("stations",combined);request.put("reference",reference);request.put("incremental_from_md",measuredMd);request.remove("incremental_to_md");
+    reference.put("stations",combined);request.put("reference",reference);request.put("incremental_from_md",measuredMd);request.put("evaluation_from_md",measuredMd);request.remove("incremental_to_md");
   }
   private static double number(Map<String,Object> values,String key,double min,double max,boolean integer){return number(values,key,min,max,integer,Double.NaN);}
   private static double number(Map<String,Object> values,String key,double min,double max,boolean integer,double fallback){

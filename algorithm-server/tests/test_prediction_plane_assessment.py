@@ -79,9 +79,18 @@ def test_vertical_and_horizontal_projection_can_be_selected_independently():
 
 def test_control_point_is_not_substituted_for_np_endpoint():
     c=context();c['predicted_stations'][1]['east']=20
-    assert not evaluate(c,1000)['requires_adjustment']
-    c['predicted_stations'][-1]['east']=20
     assert evaluate(c,1000)['requires_adjustment']
+    c=context();c['predicted_stations'][-1]['east']=20
+    assert evaluate(c,1000)['requires_adjustment']
+
+
+def test_each_np_rod_endpoint_is_returned_and_can_trigger_deviation():
+    c=context();c['predicted_stations'][2]['east']=20
+    audit=evaluate(c,1000)
+    assert [sample['md'] for sample in audit['plane_samples']]==[1010,1020,1030,1040]
+    assert audit['plane_samples'][2]['planes']['normal']['exceeded']
+    assert audit['requires_adjustment'] and audit['scene']=='TURN'
+    assert audit['planes']['normal']['md']==1030 and audit['planes']['normal']['exceeded']
 
 
 @pytest.mark.parametrize('mutation',[
@@ -125,7 +134,8 @@ def test_mid_window_collision_overrides_an_in_tolerance_endpoint(tmp_path,monkey
         {'md':0,'inclination':0,'azimuth':0,'north':x,'east':20,'tvd':900},
         {'md':300,'inclination':0,'azimuth':0,'north':x,'east':20,'tvd':1200}])]
     audit=recognize(p)
-    assert not audit['exceeded_planes']
+    assert not any(row['exceeded'] for row in audit['plane_samples'][-1]['planes'].values())
+    assert any(row['exceeded'] for sample in audit['plane_samples'] for row in sample['planes'].values())
     assert audit['collision_risk'] and audit['scene']=='OBSTACLE'
     assert audit['nearest_channel_distance_m']<=5
     assert audit['collision_evaluated_to_md']==1040

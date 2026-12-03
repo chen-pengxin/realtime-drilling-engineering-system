@@ -26,7 +26,7 @@ class PredictionAssessmentPolicyTest {
   var rows=AutomationInputs.rows(SourceRegistryController.obj(request.get("reference")).get("stations"));
   assertEquals(List.of(1000,1010,1030,1040),rows.stream().map(r->r.get("md")).toList());
   assertTrue(rows.stream().skip(1).allMatch(r->Boolean.TRUE.equals(r.get("predicted"))));
-  assertFalse(request.containsKey("incremental_to_md"));assertFalse(request.containsKey("evaluation_from_md"));
+  assertFalse(request.containsKey("incremental_to_md"));assertEquals(1000.,request.get("evaluation_from_md"));
   assertEquals(1000.,request.get("incremental_from_md"));
  }
  @Test void incomplete_np_evaluation_never_creates_a_partial_scan_window(){

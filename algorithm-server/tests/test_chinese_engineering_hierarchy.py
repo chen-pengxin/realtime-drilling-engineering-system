@@ -120,7 +120,8 @@ def test_chinese_trajectory_headers_cover_source_table_terms():
     tables = extract_tables(rows, "legacy:table:test")
     assert len(tables) == 1
     mapping = tables[0].mapping
-    assert {"md", "inclination", "azimuth", "tvd", "horizontal_length", "offset_north", "offset_east", "closure_distance", "closure_azimuth", "dogleg", "true_azimuth", "total_azimuth", "easting", "northing"} <= set(mapping)
+    assert {"md", "inclination", "azimuth", "tvd", "horizontal_length", "offset_north", "offset_east", "closure_distance", "closure_azimuth", "dogleg", "true_azimuth", "total_azimuth", "east", "north"} <= set(mapping)
+    assert not {"easting", "northing"} & set(mapping)
 
 
 def test_cover_group_and_depth_labels_do_not_become_numeric_site_or_design_depth():

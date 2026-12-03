@@ -45,27 +45,38 @@ def evaluate(context, start_md):
     bit=float(context.get('bit_md',start_md+windows.zero_length_m))
     if not math.isfinite(bit) or bit<start_md:raise ValueError('钻头测深不能小于最新实测点测深')
     positions=windows.positions(start_md,bit)
+    policy=DeviationPlanes.model_validate(context.get('planes') or {})
     md=positions['trend_end_md']
     predicted=station_at(context.get('predicted_stations') or [],md)
-    policy=DeviationPlanes.model_validate(context.get('planes') or {})
     if not any(getattr(policy,k).enabled for k in ('horizontal','vertical','normal')):
         return {'status':'COMPLETED','scene':'NO_ADJUSTMENT','requires_adjustment':False,'assessment_basis':'COLLISION_ONLY',
                 'prediction_window':positions,'predicted_endpoint':predicted.to_dict(),'exceeded_planes':[],
                 'planes':{k:{**getattr(policy,k).model_dump(),'value_m':None,'exceeded':False} for k in ('horizontal','vertical','normal')},
                 'reason':'未选择偏离判断平面，仅按完整预测井段的防碰结果判断'}
-    design=station_at(context.get('design_stations') or [],md)
-    delta=np.array([predicted.north-design.north,predicted.east-design.east,predicted.tvd-design.tvd])
-    i,a=np.radians([design.inclination,design.azimuth])
-    along=float(delta@np.array([math.cos(a),math.sin(a),0]))
-    lateral=float(delta@np.array([-math.sin(a),math.cos(a),0]))
-    normal_i=along*math.cos(i)-float(delta[2])*math.sin(i)
-    magnitudes={'horizontal':math.hypot(delta[0],delta[1]),
-                'vertical':math.hypot(along,delta[2]),
-                'normal':math.hypot(normal_i,lateral)}
-    planes={name:{**limit.model_dump(),'value_m':magnitudes[name],
-                  'exceeded':limit.enabled and magnitudes[name]>limit.threshold_m}
-            for name,limit in ((k,getattr(policy,k)) for k in ('horizontal','vertical','normal'))}
-    active=[k for k,row in planes.items() if row['exceeded']]
+    samples=[]
+    for index in range(windows.trend_rods+1):
+        horizon=0. if index==0 else index*windows.rod_length_m
+        point_md=positions['bit_md']+horizon
+        point=station_at(context.get('predicted_stations') or [],point_md)
+        design_point=station_at(context.get('design_stations') or [],point_md)
+        delta=np.array([point.north-design_point.north,point.east-design_point.east,point.tvd-design_point.tvd])
+        i,a=np.radians([design_point.inclination,design_point.azimuth])
+        along=float(delta@np.array([math.cos(a),math.sin(a),0]))
+        lateral=float(delta@np.array([-math.sin(a),math.cos(a),0]))
+        normal_i=along*math.cos(i)-float(delta[2])*math.sin(i)
+        magnitudes={'horizontal':math.hypot(delta[0],delta[1]),'vertical':math.hypot(along,delta[2]),'normal':math.hypot(normal_i,lateral)}
+        planes={name:{**limit.model_dump(),'value_m':magnitudes[name],'exceeded':limit.enabled and magnitudes[name]>limit.threshold_m}
+                for name,limit in ((k,getattr(policy,k)) for k in ('horizontal','vertical','normal'))}
+        samples.append({'index':index,'horizon_m':horizon,'md':point_md,'design':design_point.to_dict(),'predicted':point.to_dict(),
+                        'planes':planes,'delta_north_m':float(delta[0]),'delta_east_m':float(delta[1]),'delta_tvd_m':float(delta[2]),
+                        'normal_inclination_component_m':normal_i,'lateral_component_m':lateral})
+    final=samples[-1]
+    planes={}
+    for name in ('horizontal','vertical','normal'):
+        limit=getattr(policy,name);worst=max(samples,key=lambda sample:sample['planes'][name]['value_m'])
+        planes[name]={**limit.model_dump(),'value_m':worst['planes'][name]['value_m'],'md':worst['md'],
+                      'exceeded':any(sample['planes'][name]['exceeded'] for sample in samples)}
+    active=sorted(name for name,row in planes.items() if row['exceeded'])
     scene='NO_ADJUSTMENT'
     if active:
         # Use only the selected, exceeded planes to identify the correction.
@@ -73,17 +84,18 @@ def evaluate(context, start_md):
         turn=0.; inclination=0.; signed=0.
         for name in active:
             threshold=planes[name]['threshold_m']
-            if name in ('horizontal','normal'):turn=max(turn,abs(lateral)/threshold)
-            component=along*math.cos(i) if name=='horizontal' else normal_i
+            strongest=max((sample for sample in samples if sample['planes'][name]['exceeded']),key=lambda sample:sample['planes'][name]['value_m'])
+            if name in ('horizontal','normal'):turn=max(turn,abs(strongest['lateral_component_m'])/threshold)
+            component=strongest['delta_north_m'] if name=='horizontal' else strongest['normal_inclination_component_m']
             score=abs(component)/threshold
             if score>inclination:inclination=score;signed=component
         if abs(math.sin(i))<1e-8 and (abs(along)>1e-8 or abs(lateral)>1e-8):scene='BUILD'
         elif turn>inclination:scene='TURN'
         elif abs(signed)>1e-8:scene='BUILD' if signed<0 else 'DROP'
         else:scene='HOLD'
-    return {'status':'COMPLETED','scene':scene,'requires_adjustment':bool(active),'assessment_basis':'PREDICTED_ENDPOINT_PLANES',
-            'prediction_window':positions,'planes':planes,'exceeded_planes':active,
-            'design_endpoint':design.to_dict(),'predicted_endpoint':predicted.to_dict(),
-            'north_difference_m':float(delta[0]),'east_difference_m':float(delta[1]),
-            'tvd_difference_m':float(delta[2]),'normal_inclination_component_m':normal_i,
-            'lateral_component_m':lateral,'reason':'预测Np终点的所选平面偏差超限' if active else '预测Np终点的所选平面偏差未超限'}
+    return {'status':'COMPLETED','scene':scene,'requires_adjustment':bool(active),'assessment_basis':'PREDICTED_ROD_ENDPOINT_PLANES',
+            'prediction_window':positions,'planes':planes,'plane_samples':samples,'exceeded_planes':active,
+            'design_endpoint':final['design'],'predicted_endpoint':final['predicted'],
+            'north_difference_m':final['delta_north_m'],'east_difference_m':final['delta_east_m'],'tvd_difference_m':final['delta_tvd_m'],
+            'normal_inclination_component_m':final['normal_inclination_component_m'],'lateral_component_m':final['lateral_component_m'],
+            'reason':'Np单根范围内的所选平面存在超限位置' if active else 'Np单根范围内的所选平面均未超限'}

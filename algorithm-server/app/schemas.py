@@ -170,6 +170,7 @@ class CollisionNetworkInput(BaseModel):
     thresholds: ThresholdInput = ThresholdInput()
     incremental_from_md: float | None = Field(default=None, ge=0)
     incremental_to_md: float | None = Field(default=None, ge=0)
+    evaluation_from_md: float | None = Field(default=None, ge=0)
     # Immutable version identities are attached by the Java gateway.  They are
     # kept in the task result for audit and are never interpreted as geometry.
     input_versions: list[dict[str, object]] = Field(default_factory=list, max_length=201)
@@ -185,6 +186,8 @@ class CollisionNetworkInput(BaseModel):
         if self.incremental_to_md is not None and self.incremental_from_md is not None \
                 and self.incremental_to_md < self.incremental_from_md:
             raise ValueError("incremental_to_md must be >= incremental_from_md")
+        if self.evaluation_from_md is not None and self.evaluation_from_md > self.reference.stations[-1].md:
+            raise ValueError("evaluation_from_md exceeds the reference trajectory")
         return self
 
 

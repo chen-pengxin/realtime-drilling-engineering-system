@@ -69,7 +69,8 @@ def test_execute_planning_returns_structured_timeout(monkeypatch):
     monkeypatch.setattr('app.tasks.replanning.execution._run_worker', timeout)
     payload = PlanningInput(start_md=0, start_north=0, start_east=0, start_tvd=0,
                             start_inclination=10, start_azimuth=0,
-                            target={'north': 0, 'east': 0, 'tvd': 10})
+                            target={'north': 0, 'east': 0, 'tvd': 10},
+                            native_options={'trajectory_mode':'arc-straight','n_segments':3,'scene_selection':'MANUAL','planning_scene':'BUILD'})
     result = execute_planning(payload)
     assert result['status'] == 'TIMEOUT'
     assert result['solver_converged'] is False
@@ -90,7 +91,8 @@ def test_all_solver_selection_keeps_first_valid_parallel_result(monkeypatch):
     monkeypatch.setattr('app.tasks.replanning.execution._run_worker', fake_worker)
     payload=PlanningInput(start_md=0,start_north=0,start_east=0,start_tvd=0,
                           start_inclination=10,start_azimuth=0,
-                          target={'north':0,'east':0,'tvd':10},solver='ALL')
+                          target={'north':0,'east':0,'tvd':10},solver='ALL',
+                          native_options={'trajectory_mode':'arc-straight','n_segments':3,'scene_selection':'MANUAL','planning_scene':'BUILD'})
     result=execute_planning(payload)
     from app.tasks.replanning.algorithms import ALGORITHMS
     assert set(calls)==set(ALGORITHMS)
@@ -147,7 +149,7 @@ def test_parallel_worker_queue_does_not_restart_the_wait_budget():
 
 def test_real_worker_returns_a_validated_plan():
     point=minimum_curvature_increment(30,20,0,24,2)[0]
-    result=_run_worker({'start_md':0,'start_north':0,'start_east':0,'start_tvd':0,'start_inclination':20,'start_azimuth':0,'target':dict(zip(('north','east','tvd'),point)),'native_options':{'trajectory_mode':'arc','n_segments':1}},10)
+    result=_run_worker({'start_md':0,'start_north':0,'start_east':0,'start_tvd':0,'start_inclination':20,'start_azimuth':0,'target':dict(zip(('north','east','tvd'),point)),'native_options':{'trajectory_mode':'arc','n_segments':1,'scene_selection':'MANUAL','planning_scene':'BUILD'}},10)
     assert result['status']=='SUCCESS'
     assert result['solver_metadata']['actual_solver']=='SLSQP'
     assert result['timing']['worker_json_serialization_seconds'] >= 0

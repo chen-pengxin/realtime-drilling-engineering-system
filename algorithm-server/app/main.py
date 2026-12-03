@@ -396,7 +396,7 @@ def _compute_collision_network(payload: CollisionNetworkInput,evaluation_from_md
         payload.incremental_to_md,
         reference_uncertainty=payload.reference.uncertainty.model_dump() if payload.reference.uncertainty else None,
         neighbor_uncertainties=[item.uncertainty.model_dump() if item.uncertainty else None for item in payload.neighbors],
-        evaluation_from_md=evaluation_from_md,
+        evaluation_from_md=evaluation_from_md if evaluation_from_md is not None else payload.evaluation_from_md,
         screening=payload.screening.model_dump(),
     )
     return result
