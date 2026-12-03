@@ -6,7 +6,7 @@ from app.shared.engineering_units import convert_quantity
 from app.adapters.source_documents import extract_tables,columns,_source_units
 from app.adapters.business_fields import measurements
 from app.schemas import TargetInput
-from app.tasks.replanning.target_regions import ray_hit,native_target,install
+from app.tasks.replanning.target_regions import basis,ray_hit,native_target,install
 
 
 @pytest.mark.parametrize('unit,expected',[('°/25m',1.2),('度/100米',.3),('deg/100ft',30/30.48),('rad/30m',180/math.pi)])
@@ -94,3 +94,43 @@ def test_native_evaluation_appends_actual_circle_constraints_without_mutating_ca
     result=problem.evaluate(None)
     assert len(result['g'])==5 and min(result['g'])<0
     assert len(cached['g'])==2 and len(problem.evaluate(None)['g'])==5
+
+
+def test_target_a_screenshot_deviations_use_the_design_bearing_and_preserve_distance():
+    # User screenshot 2026-12-03 17.30.24. The first coordinate is interpreted
+    # as East, the second as North; both positions must share the same datum.
+    center=np.array([4191723.08,19391412.54,2816.97])
+    measured=np.array([4191757.33,19391410.95,2819.52])
+    target=TargetInput(kind='BOX',north=center[0],east=center[1],tvd=center[2],
+                       longitudinal_tolerance_m=30,lateral_tolerance_m=17,
+                       vertical_tolerance_m=3,axis_azimuth_deg=26.57)
+    delta=measured-center
+    error=basis(target)@delta
+    assert delta==pytest.approx([34.25,-1.59,2.55],abs=1e-8)
+    assert error==pytest.approx([29.9216157437,-16.7417893693,2.55],abs=1e-8)
+    assert np.linalg.norm(error[:2])==pytest.approx(34.2868867061,abs=1e-8)
+    # Source-reported left/longitudinal offsets are retained as evidence, not
+    # treated as independently reproduced calculation values.
+    assert abs(np.linalg.norm(error[:2])-math.hypot(16.92,29.72))>.08
+    reference=np.array([4191323.08,19391212.54,0.])
+    assert basis(target)@((measured-reference)-(center-reference))==pytest.approx(error,abs=1e-8)
+
+
+@pytest.mark.parametrize('length,lateral,vertical,expected',[
+    (30,17,3,True),(29.9,17,3,False),(30,16.7,3,False),(30,17,2.5,False)])
+def test_target_a_screenshot_checks_each_rotated_box_boundary(length,lateral,vertical,expected):
+    # Tolerances below are deliberate test boundaries, NOT values in the image.
+    center=np.array([4191723.08,19391412.54,2816.97])
+    measured=np.array([4191757.33,19391410.95,2819.52])
+    target=TargetInput(kind='BOX',north=center[0],east=center[1],tvd=center[2],
+                       longitudinal_tolerance_m=length,lateral_tolerance_m=lateral,
+                       vertical_tolerance_m=vertical,axis_azimuth_deg=26.57)
+    problem=SimpleNamespace(pt=center,evaluate=lambda z:{'p':measured,'g':np.ones(2)})
+    install(problem,target)
+    assert bool(np.min(problem.evaluate(None)['g'])>=0) is expected
+    assert ray_hit(measured,np.array([0.,0.,1.]),target,.5) is expected
+    if lateral==16.7:
+        # An axis-aligned initializer alone would accept this point; the exact
+        # rotated-box constraints must reject its lateral overrun.
+        bounds=native_target(target,.5)['position_tolerance_m']
+        assert np.all(np.abs(measured-center)<=np.asarray(bounds))

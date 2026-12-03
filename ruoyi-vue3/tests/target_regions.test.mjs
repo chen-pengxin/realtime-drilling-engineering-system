@@ -37,3 +37,12 @@ test('nested shapes preserve their outer target orientation',()=>{
  assert.equal(box.axis_azimuth_deg,75)
  assert.equal(box.longitudinal_tolerance_m,20)
 })
+test('target A screenshot uses the design bearing and all three box bounds',()=>{
+ const measured=[4191757.33,19391410.95,2819.52]
+ const box={kind:'BOX',north:4191723.08,east:19391412.54,tvd:2816.97,longitudinal_tolerance_m:30,lateral_tolerance_m:17,vertical_tolerance_m:3,axis_azimuth_deg:26.57}
+ // These tolerances are test inputs: the screenshot contains no allowed widths.
+ assert.equal(rayHitsTarget(measured,[0,0,1],box),true)
+ for(const overrides of [{longitudinal_tolerance_m:29.9},{lateral_tolerance_m:16.7},{vertical_tolerance_m:2.5},{axis_azimuth_deg:24.56},{axis_azimuth_deg:0}]){
+  assert.equal(rayHitsTarget(measured,[0,0,1],{...box,...overrides}),false,JSON.stringify(overrides))
+ }
+})
