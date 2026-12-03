@@ -30,7 +30,7 @@ def main():
             records.append(record)
             if i%10==0:print(record,flush=True)
     with (args.output/'memory-samples.csv').open('w',newline='',encoding='utf-8-sig') as stream:
-        writer=csv.DictWriter(stream,fieldnames=records[0]);writer.writeheader();writer.writerows(records)
+        writer=csv.DictWriter(stream,fieldnames=records[0],lineterminator="\n");writer.writeheader();writer.writerows(records)
     measured=records[args.warmup:];baseline=measured[0]['rss_bytes'];peak=max(r['rss_bytes'] for r in measured)
     summary=dict(samples=args.samples,warmup=args.warmup,duration_seconds=records[-1]['elapsed_seconds'],baseline_rss_bytes=baseline,final_rss_bytes=measured[-1]['rss_bytes'],peak_rss_bytes=peak,final_growth_percent=(measured[-1]['rss_bytes']/baseline-1)*100,peak_growth_percent=(peak/baseline-1)*100,observation='SHORT_STRESS_ONLY',observed_24_hours=False,extrapolated_24h_growth_percent=None)
     (args.output/'memory-summary.txt').write_text(json.dumps(summary,ensure_ascii=False,indent=2));print(summary)
