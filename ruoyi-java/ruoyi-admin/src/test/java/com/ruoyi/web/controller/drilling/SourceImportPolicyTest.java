@@ -22,6 +22,12 @@ class SourceImportPolicyTest {
     assertThrows(IllegalArgumentException.class,()->SourceImportPolicy.requireUniqueTargetNames(List.of(Map.of("name","靶点E","md",3941),Map.of("name","靶点E","md",4241))));
     assertDoesNotThrow(()->SourceImportPolicy.requireUniqueTargetNames(List.of(Map.of("name","靶点E"),Map.of("name","靶点F"))));
   }
+  @Test void changed_custom_conversion_requires_new_parse_but_display_preferences_do_not(){
+    var custom=List.of(Map.of("dimension","length","symbol","span","scale",2,"offset",0));
+    assertTrue(SourceImportPolicy.currentUnits(Map.of(),List.of()));
+    assertFalse(SourceImportPolicy.currentUnits(Map.of(),custom));
+    assertTrue(SourceImportPolicy.currentUnits(Map.of("parser_custom_units",custom),custom));
+  }
   @Test void oldParsingMustNotBeReusedByAnUnchangedFileHash(){
     assertFalse(SourceImportPolicy.currentParser(Map.of()));
     assertTrue(SourceImportPolicy.currentParser(Map.of("business_parser_version",SourceImportPolicy.PARSER_VERSION)));

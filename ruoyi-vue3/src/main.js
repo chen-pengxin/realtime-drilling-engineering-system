@@ -31,6 +31,8 @@ import { parseTime, resetForm, addDateRange, handleTree, selectDictLabel, select
 
 // 分页组件
 import Pagination from '@/components/Pagination'
+import QuantityInput from '@/components/QuantityInput'
+import QuantityColumn from '@/components/QuantityColumn'
 // 自定义表格工具组件
 import RightToolbar from '@/components/RightToolbar'
 // 富文本组件
@@ -60,6 +62,8 @@ app.config.globalProperties.selectDictLabels = selectDictLabels
 // 全局组件挂载
 app.component('DictTag', DictTag)
 app.component('Pagination', Pagination)
+app.component('QuantityInput', QuantityInput)
+app.component('QuantityColumn', QuantityColumn)
 app.component('FileUpload', FileUpload)
 app.component('ImageUpload', ImageUpload)
 app.component('ImagePreview', ImagePreview)

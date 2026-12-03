@@ -6,7 +6,7 @@ class ReplanningScenariosTest {
  @Test void legacyDefaultsExpandToIndependentFullScenes(){
   var result=DrillingAlgorithmDefaults.merged(Map.of("planning",Map.of("maxDoglegDegPer30m",5.0,"maxIterations",700)));
   var planning=(Map<?,?>)result.get("planning");
-  var build=ReplanningScenarios.select(planning,"BUILD");var drop=ReplanningScenarios.select(planning,"DROP");var obstacle=ReplanningScenarios.select(planning,"OBSTACLE");
+  var build=ReplanningScenarios.select(planning,"DEVIATION");var drop=ReplanningScenarios.select(planning,"COLLISION");var obstacle=ReplanningScenarios.select(planning,"COLLISION");
   assertEquals(5.0,((Number)build.get("maxDoglegDegPer30m")).doubleValue());assertEquals(700,((Number)drop.get("maxIterations")).intValue());
   assertEquals(10.0,((Number)obstacle.get("maxDoglegDegPer30m")).doubleValue());assertEquals(8.0,((Number)obstacle.get("maxInclinationRateDegPer30m")).doubleValue());
   ((Map<String,Object>)build.get("nativeOptions")).put("n_segments",5);
@@ -14,34 +14,34 @@ class ReplanningScenariosTest {
  }
  @Test void savedSceneIsAtomicAndDoesNotInheritOtherScenes(){
   var base=DrillingAlgorithmDefaults.create();var planning=(Map<String,Object>)base.get("planning");
-  var profiles=(Map<String,Object>)planning.get("scenarios");var build=(Map<String,Object>)profiles.get("BUILD");build.put("minimumSf",2.0);
+  var profiles=(Map<String,Object>)planning.get("scenarios");var build=(Map<String,Object>)profiles.get("DEVIATION");build.put("minimumSf",2.0);
   var merged=DrillingAlgorithmDefaults.merged(base);var p=(Map<?,?>)merged.get("planning");
-  assertEquals(2.,((Number)ReplanningScenarios.select(p,"BUILD").get("minimumSf")).doubleValue());assertEquals(1.5,((Number)ReplanningScenarios.select(p,"DROP").get("minimumSf")).doubleValue());
+  assertEquals(2.,((Number)ReplanningScenarios.select(p,"DEVIATION").get("minimumSf")).doubleValue());assertEquals(1.5,((Number)ReplanningScenarios.select(p,"COLLISION").get("minimumSf")).doubleValue());
  }
  @Test void obstaclePerSegmentAndDisabledRateArePreserved(){
   var legacy=Map.of("planning",Map.of("nativeOptions",Map.of("trajectory_mode","arc","n_segments",1),"constraintMode","PER_SEGMENT","segmentBounds",List.of(Map.of("minLength",3,"maxLength",100,"minDls",0,"maxDls",5.999))));
   var planning=(Map<?,?>)DrillingAlgorithmDefaults.merged(legacy).get("planning");
-  var obstacle=ReplanningScenarios.select(planning,"OBSTACLE");
+  var obstacle=ReplanningScenarios.select(planning,"COLLISION");
   assertEquals(10.,((Number)((Map<?,?>)((List<?>)obstacle.get("segmentBounds")).get(0)).get("maxDls")).doubleValue());
   var saved=new LinkedHashMap<String,Object>();saved.put("maxInclinationRateDegPer30m",null);saved.put("maxAzimuthRateDegPer30m",null);
-  var withNull=Map.of("planning",Map.of("scenarios",Map.of("OBSTACLE",saved)));
+  var withNull=Map.of("planning",Map.of("scenarios",Map.of("COLLISION",saved)));
   var normalized=(Map<?,?>)DrillingAlgorithmDefaults.merged(withNull).get("planning");
-  var selected=ReplanningScenarios.select(normalized,"OBSTACLE");
+  var selected=ReplanningScenarios.select(normalized,"COLLISION");
   assertTrue(selected.containsKey("maxInclinationRateDegPer30m"));assertNull(selected.get("maxInclinationRateDegPer30m"));
   var restored=(Map<?,?>)DrillingAlgorithmDefaults.merged(DrillingAlgorithmDefaults.snapshot(withNull)).get("planning");
-  assertNull(ReplanningScenarios.select(restored,"OBSTACLE").get("maxInclinationRateDegPer30m"));
+  assertNull(ReplanningScenarios.select(restored,"COLLISION").get("maxInclinationRateDegPer30m"));
  }
  @Test void invalidSceneIsRejectedIndependently(){
   var p=(Map<String,Object>)DrillingAlgorithmDefaults.create().get("planning");
   assertDoesNotThrow(()->ReplanningScenarios.validateProfiles(p));
-  var profiles=(Map<String,Object>)p.get("scenarios");((Map<String,Object>)profiles.get("DROP")).put("maxInclinationRateDegPer30m",0);
+  var profiles=(Map<String,Object>)p.get("scenarios");((Map<String,Object>)profiles.get("COLLISION")).put("maxInclinationRateDegPer30m",0);
   assertThrows(IllegalArgumentException.class,()->ReplanningScenarios.validateProfiles(p));
  }
  @Test void oldTrendProfileIsRemovedWithoutLosingFiveAdjustmentProfiles(){
   var p=(Map<String,Object>)DrillingAlgorithmDefaults.create().get("planning");
   ((Map<String,Object>)p.get("scenarios")).put("TREND",Map.of("solver","COBYLA"));
   var result=(Map<?,?>)DrillingAlgorithmDefaults.merged(Map.of("planning",p)).get("planning");
-  var profiles=(Map<?,?>)result.get("scenarios");assertEquals(5,profiles.size());assertFalse(profiles.containsKey("TREND"));
+  var profiles=(Map<?,?>)result.get("scenarios");assertEquals(2,profiles.size());assertFalse(profiles.containsKey("TREND"));
   assertDoesNotThrow(()->ReplanningScenarios.validateProfiles(p));
  }
  @Test void storedRegionRequiresMatchingTargetAndUsesHalfBoxDimensions(){

@@ -7,7 +7,7 @@
         <el-form label-position="top">
           <el-form-item label="当前井眼"><WellboreSelect v-model="boreId" :rows="bores" @change="changeWell" /></el-form-item>
           <el-form-item label="测斜数据版本"><el-select v-model="versionId" @change="changeVersion"><el-option v-for="version in versions" :key="version.survey_version_id" :value="version.survey_version_id" :label="`v${version.version_no} · MD ${formatNumber(version.max_md, 1)}`" /></el-select></el-form-item>
-          <el-form-item label="向前预测距离（m）"><el-input-number :model-value="predictionRange.trend" :controls="false" disabled /><router-link to="/drilling/basic/config?tab=4">工程闭环配置</router-link></el-form-item>
+          <el-form-item label="向前预测距离"><QuantityInput quantity="length" canonical-unit="m" :model-value="predictionRange.trend" :controls="false" disabled /><router-link to="/drilling/basic/config?tab=4">工程闭环配置</router-link></el-form-item>
           <el-form-item label="推理设备"><el-select v-model="form.device" @change="clearPrediction"><el-option label="自动选择" value="auto"/><el-option label="CPU" value="cpu"/><el-option label="GPU 0" value="cuda:0"/></el-select></el-form-item>
           <el-form-item label="实时跟随"><el-switch v-model="autoFollow" active-text="跟随最新测斜版本" /></el-form-item>
           <el-button type="primary" :loading="busy" :disabled="!latest || !modelReady" style="width:100%" @click="runPrediction">运行轨迹预测</el-button>

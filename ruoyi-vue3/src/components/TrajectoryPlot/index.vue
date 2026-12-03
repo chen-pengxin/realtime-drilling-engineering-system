@@ -1,5 +1,7 @@
 <template><div class="trajectory-plot"><div ref="el" class="plot-canvas"/><el-empty v-if="!visibleTrajectories.length" description="暂无所选版本的轨迹数据" :image-size="50"/><div v-if="error" class="plot-error">{{error}}</div></div></template>
 <script setup>
+import {trajectoryPlotUnits} from '@/utils/plotUnits'
+import {useDrillingContext} from '@/views/drilling/composables/useDrillingContext'
 import {ref,computed,watch,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
 import {loadPlotly,chartPalette,plotConfig} from '@/utils/plotlyRuntime'
 import {riskColors,riskLabels} from '@/utils/trajectoryColors'
@@ -10,6 +12,8 @@ import {createPlotScheduler} from '@/utils/plotScheduler'
 const props=defineProps({trajectories:{type:Array,default:()=>[]},view:{type:String,default:'3d'},azimuth:{type:Number,default:0},markers:{type:Boolean,default:true},showTargets:{type:Boolean,default:false},showStartPoint:{type:Boolean,default:false},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},hidden:{type:Array,default:()=>[]},targetMds:{type:Array,default:()=>[]},targetPoints:{type:Array,default:()=>[]},nearestPair:{type:Object,default:null},riskSegments:{type:Array,default:()=>[]}})
 const el=ref(),error=ref('');let P,observer,theme,serial=0,disposed=false
 const appearance=useTrajectoryAppearance()
+const {configForm}=useDrillingContext()
+watch(()=>configForm.algorithmDefaults.quantityUnits,()=>renderer.request(),{deep:true})
 const renderer=createPlotScheduler(()=>{if(!disposed)return draw()},{onError:e=>{error.value='图形加载失败：'+e.message}})
 const visibleTrajectories=computed(()=>props.trajectories.filter((t,i)=>!props.hidden.includes(String(t.id??i))&&(t.points||[]).length))
 const largeScene=computed(()=>props.view==='3d'&&visibleTrajectories.value.length>=50)
@@ -93,6 +97,7 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
    layout.yaxis2={...layout.yaxis2,range:[...layout.yaxis.range],autorange:false}
   }
  }
+ trajectoryPlotUnits(traces,layout,configForm.algorithmDefaults.quantityUnits||{})
  const target=el.value;try{await P.react(target,traces,layout,{...plotConfig,toImageButtonOptions:{...plotConfig.toImageButtonOptions,format:props.view==='3d'?'png':'svg'}});if(disposed||n!==serial||!target.isConnected){P.purge(target);return}error.value=''}catch(e){if(!disposed)error.value='图形加载失败：'+e.message}
 }
 async function exportImage(format='png'){if(!P||!el.value)throw Error('轨迹图尚未生成');await P.downloadImage(el.value,{format,filename:props.view==='vertical'?'轨迹垂直投影':props.view==='horizontal'?'轨迹水平投影':'轨迹三维视图',width:1400,height:1000})}

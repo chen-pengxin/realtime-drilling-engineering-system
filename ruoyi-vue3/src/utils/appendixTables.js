@@ -1,5 +1,5 @@
-import {doglegUnit,displayRate} from './engineeringUnits.js'
-const c=(key,label,unit='',width=112)=>({key,label:label+(unit?'\n'+unit:''),width})
+import {doglegUnit,displayRow,displayUnit,unitLabel,fieldDimension} from './engineeringUnits.js'
+const c=(key,label,unit='',width=112)=>({key,label:label+(unit?'\n'+unit:''),unit,width})
 export const basicColumns=[
   {label:'工程信息',children:[c('project_name','项目名称'),c('operator_name','施工单位'),c('engineer','工程师'),c('well_type','井型'),c('well_category','井别'),c('location','地理位置', '', 220),c('structural_position','构造位置', '', 220),c('design_depth_m','设计井深','m'),c('design_tvd_m','设计垂深','m'),c('actual_depth_m','完井井深','m')]},
   {label:'参考系统',children:[c('coordinate_system','大地坐标系'),c('north_reference','指北方向'),c('depth_datum','深度基准')]},
@@ -7,7 +7,7 @@ export const basicColumns=[
   {label:'相关数据',children:[c('meridian_convergence','子午线收敛角','(°)'),c('magnetic_declination','磁偏角','(°)'),c('kelly_height','补心距','m'),c('pocket_length','口袋长度','m')]}
 ]
 export const targetColumns=[c('target_name','靶点名称','',150),{label:'靶点坐标',children:[c('elevation','海拔高度','m'),c('north','纵坐标 X','m'),c('east','横坐标 Y','m'),c('tvd','垂深','m'),c('closure_distance','水平位移','m'),c('closure_azimuth','平移方位','(°)')]},{label:'靶区几何',children:[c('shape','形状','',95),c('radius','半径','m'),c('longitudinal_tolerance_m','纵向允许偏差','±m'),c('lateral_tolerance_m','横向允许偏差','±m'),c('vertical_tolerance_m','上下允许偏差','±m')]}]
-export const trajectoryColumns=(actual,units={})=>[c('md','井深','m'),c('inclination','井斜角','(°)'),c('azimuth','方位角','(°)'),c('tvd','垂深','m'),c('north','北坐标','m'),c('east','东坐标','m'),c('closure_distance','水平位移','m'),c('closure_azimuth','平移方位','(°)'),c(actual?'apparent_horizontal_length':'horizontal_length',actual?'视平长':'水平长度','m'),c('dogleg','井眼曲率',doglegUnit(units)),c('remark','备注','',170)]
+export const trajectoryColumns=(actual,units={})=>[c('md','井深','m'),c('inclination','井斜角','(°)'),c('azimuth','方位角','(°)'),c('tvd','垂深','m'),c('north','北坐标','m'),c('east','东坐标','m'),c('closure_distance','水平位移','m'),c('closure_azimuth','平移方位','(°)'),c(actual?'apparent_horizontal_length':'horizontal_length',actual?'视平长':'水平长度','m'),c('dogleg','井眼曲率',doglegUnit(units)),c('remark','备注','',170)].map(column=>column.unit&&fieldDimension(column.key)?{...column,label:column.label.split('\n')[0]+'\n'+unitLabel(displayUnit(column.key,units))}:column)
 export const targetPointColumns=[c('target_no','靶点名称','',150),...trajectoryColumns(false).slice(0,4),c('closure_distance','水平位移','m'),c('closure_azimuth','平移方位','(°)'),c('offset','靶心距','m'),c('longitudinal_offset','纵偏','m'),c('lateral_offset','横偏','m'),c('remark','备注','',180)]
 export const appendixNotes={targetData:['注：靶区几何中的几何尺寸数据应依靶区形状填写。'],designNodes:['注：备注中宜注明井口点、造斜点、靶点等主要节点。'],designDetails:['注：宜包含输出井段内的节点，并在备注中注明。'],surveyData:['注：如有插入点，应在备注中注明。'],targetPoints:['注 1：术语纵偏和横偏宜随靶平面的摆放姿态而变化；如水平靶，宜用北偏和东偏。','注 2：备注中宜列出中靶或脱靶等信息。']}
 export function sortMd(rows=[]){return [...rows].sort((a,b)=>Number(a.md)-Number(b.md))}
@@ -31,7 +31,6 @@ export function standardRows(rows=[],reference={},sourceOffsets=false,options={}
     let extra={};try{extra=typeof row.raw_json==='string'?JSON.parse(row.raw_json):row.raw_json||{}}catch{}
     const r={...extra,...row}; const n=Number(r.north),e=Number(r.east)
     if(!sourceOffsets){if(r.curvature!=null)r.dogleg=Number(r.curvature)*180/Math.PI*30;if(r.north!=null)r.north=n-n0;if(r.east!=null)r.east=e-e0}
-    for(const key of ['dogleg','build_rate','turn_rate'])if(r[key]!=null)r[key]=displayRate(r[key],options.units)
     if(r.north!=null&&r.east!=null){r.closure_distance??=Math.hypot(Number(r.north),Number(r.east));r.closure_azimuth??=(Math.atan2(Number(r.east),Number(r.north))*180/Math.PI+360)%360}
     if(previous)h+=horizontalSegmentLength(previous,r)
     r.horizontal_length??=h
@@ -50,7 +49,7 @@ export function standardRows(rows=[],reference={},sourceOffsets=false,options={}
     const merged=[existing,...labels.filter(label=>!existing.split(/[；;、,，]/).map(value=>value.trim()).includes(label))].filter(Boolean)
     if(merged.length)r.remark=merged.join('；')
     previous=r
-    return r
+    return {...displayRow(r,options.units),_display_units:true}
   })
 }
 // A version's stored stations are the authoritative grid geometry. Source

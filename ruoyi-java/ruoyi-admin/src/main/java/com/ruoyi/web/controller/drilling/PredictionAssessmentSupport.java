@@ -36,7 +36,7 @@ public class PredictionAssessmentSupport {
       prediction=predict(bore,rows,readOnly,defaults);
     }
     Object designId=null;Map<String,Object> design=Map.of("stations",List.of());
-    boolean needsDesign=PredictionAssessmentPolicy.planes(settings).values().stream().map(SourceRegistryController::obj).anyMatch(row->Boolean.TRUE.equals(row.get("enabled")));
+    boolean needsDesign=ReplanningDeviationPolicy.planes(SourceRegistryController.obj(defaults.get("planning"))).values().stream().map(SourceRegistryController::obj).anyMatch(row->Boolean.TRUE.equals(row.get("enabled")));
     if(needsDesign){
     for(var identity:AutomationInputs.rows(payload.get("input_versions")))if("TARGET_DESIGN".equals(identity.get("role")))designId=identity.get("survey_version_id");
     if(designId==null){var heads=db.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind='DESIGN'",bore);if(!heads.isEmpty())designId=heads.get(0).get("survey_version_id");}
@@ -46,7 +46,7 @@ public class PredictionAssessmentSupport {
     TrajectoryProvenance.confirmedRoot(db,AutomationInputs.id(designId));
     design=trajectories.prepare(designVersion,frame,defaults);
     }
-    var context=new LinkedHashMap<String,Object>();context.put("windows",PredictionAssessmentPolicy.windows(settings));context.put("planes",PredictionAssessmentPolicy.planes(settings));
+    var context=new LinkedHashMap<String,Object>();context.put("windows",PredictionAssessmentPolicy.windows(settings));context.put("planes",ReplanningDeviationPolicy.planes(SourceRegistryController.obj(defaults.get("planning"))));
     context.put("predicted_stations",prediction.getOrDefault("predicted_stations",List.of()));context.put("design_stations",design.get("stations"));
     context.put("design_version_id",designId);context.put("actual_version_id",versionId);context.put("model_version",prediction.getOrDefault("model_version",""));
     double start=((Number)rows.get(rows.size()-1).get("md")).doubleValue();

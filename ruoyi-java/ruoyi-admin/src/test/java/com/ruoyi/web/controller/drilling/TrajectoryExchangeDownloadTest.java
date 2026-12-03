@@ -12,6 +12,7 @@ class TrajectoryExchangeDownloadTest {
     var response=controller.sourceExport(7L,52L,"ORIGINAL","surveyData","csv","COMPASS");
     assertEquals("/survey/export",engine.path);
     assertEquals("COMPASS",engine.payload.get("schema"));
+    assertEquals("ft",((Map<?,?>)((Map<?,?>)((Map<?,?>)engine.payload.get("metadata")).get("quantity_units")).get("displayUnits")).get("length"));
     assertEquals(2,((List<?>)engine.payload.get("stations")).size());
     assertEquals(true,engine.payload.get("canonical_coordinates"));
     assertEquals(145.9,engine.payload.get("origin_tvd"));
@@ -39,6 +40,7 @@ class TrajectoryExchangeDownloadTest {
   static class CapturingEngine extends NativeEngineSupport {
     String path;Map<String,Object> payload;
     CapturingEngine(JdbcTemplate jdbc){super(jdbc);}
+    @Override public Map<String,Object> config(Long fieldId){return Map.of("algorithm_defaults_json",Map.of("quantityUnits",Map.of("displayUnits",Map.of("length","ft"))));}
     @Override public byte[] binary(String path,Object body){this.path=path;this.payload=(Map<String,Object>)body;return new byte[]{1,2,3};}
   }
   static class Fixture extends SourceRegistryController {

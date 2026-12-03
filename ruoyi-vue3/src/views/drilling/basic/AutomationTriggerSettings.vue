@@ -17,10 +17,10 @@
       <div class="field-grid">
         <el-form-item label="新数据发布后自动防碰"><el-switch v-model="policy.collisionEnabled"/></el-form-item>
         <el-form-item label="复测或数据修订后自动重算"><el-switch v-model="policy.recalculateOnRevision"/></el-form-item>
-        <el-form-item label="数据合并时间窗（毫秒）"><el-input-number v-model="policy.eventBatchWindowMs" :min="0" :max="5000" :precision="0"/></el-form-item>
+        <el-form-item label="数据合并时间窗"><QuantityInput quantity="time" canonical-unit="ms" v-model="policy.eventBatchWindowMs" :min="0" :max="5000" :precision="0"/></el-form-item>
         <el-form-item label="最少新增测点（个）"><el-input-number v-model="policy.collisionMinimumNewSamples" :min="1" :max="10000" :precision="0"/></el-form-item>
-        <el-form-item label="最少新增进尺（m）"><el-input-number v-model="policy.collisionMinimumAdvanceM" :min="0" :max="10000" :precision="2"/></el-form-item>
-        <el-form-item label="最短防碰处理间隔（秒）"><el-input-number v-model="policy.collisionMinimumIntervalSeconds" :min="0" :max="3600" :precision="1"/></el-form-item>
+        <el-form-item label="最少新增进尺"><QuantityInput quantity="collisionMinimumAdvanceM" canonical-unit="m" v-model="policy.collisionMinimumAdvanceM" :min="0" :max="10000" :precision="2"/></el-form-item>
+        <el-form-item label="最短防碰处理间隔"><QuantityInput quantity="collisionMinimumIntervalSeconds" canonical-unit="s" v-model="policy.collisionMinimumIntervalSeconds" :min="0" :max="3600" :precision="1"/></el-form-item>
       </div>
       <p>新增测点、进尺和时间间隔同时满足后触发防碰处理；邻井变化及已启用的参数、关系变化单独触发。</p>
     </details>
@@ -31,8 +31,8 @@
       <div class="field-grid">
         <el-form-item label="启用自动轨迹预测"><el-switch v-model="policy.predictionEnabled"/></el-form-item>
         <el-form-item label="最少新增测点（个）"><el-input-number v-model="policy.predictionMinimumNewSamples" :min="1" :max="10000" :precision="0"/></el-form-item>
-        <el-form-item label="最少新增进尺（m）"><el-input-number v-model="policy.predictionMinimumAdvanceM" :min="0" :max="10000" :precision="2"/></el-form-item>
-        <el-form-item label="最短预测处理间隔（秒）"><el-input-number v-model="policy.predictionMinimumIntervalSeconds" :min="0" :max="3600" :precision="1"/></el-form-item>
+        <el-form-item label="最少新增进尺"><QuantityInput quantity="predictionMinimumAdvanceM" canonical-unit="m" v-model="policy.predictionMinimumAdvanceM" :min="0" :max="10000" :precision="2"/></el-form-item>
+        <el-form-item label="最短预测处理间隔"><QuantityInput quantity="predictionMinimumIntervalSeconds" canonical-unit="s" v-model="policy.predictionMinimumIntervalSeconds" :min="0" :max="3600" :precision="1"/></el-form-item>
       </div>
       <h4>预测模型</h4>
       <div class="field-grid">
@@ -41,17 +41,17 @@
         <el-form-item v-if="!builtinModel" label="姿态推理模板"><el-select v-model="prediction.templateRuntimePath" clearable filterable placeholder="请选择推理适配器"><el-option v-for="template in templates" :key="template.template_id" :label="`${template.template_name} · ${template.runtime_path}`" :value="template.runtime_path"/></el-select></el-form-item>
         <el-form-item v-if="builtinModel" label="模型版本"><router-link to="/drilling/tasks/prediction/overview">查看当前版本与历史版本</router-link></el-form-item>
         <el-form-item label="推理设备"><el-select v-model="prediction.device" :disabled="builtinModel"><el-option label="自动" value="auto"/><el-option label="中央处理器" value="cpu"/><el-option label="图形处理器0" value="cuda:0"/></el-select></el-form-item>
-        <el-form-item v-if="!builtinModel" label="预测推理时限（秒）"><el-input-number v-model="prediction.timeoutSeconds" :min="1" :max="300"/></el-form-item>
+        <el-form-item v-if="!builtinModel" label="预测推理时限"><QuantityInput quantity="timeoutSeconds" canonical-unit="s" v-model="prediction.timeoutSeconds" :min="1" :max="300"/></el-form-item>
         <el-form-item label="模型异常处理"><el-tag>不生成预测点，仅评价实测轨迹</el-tag></el-form-item>
       </div>
       <el-alert v-if="!builtinModel && (!models.length || !templates.length)" title="训练模型或推理模板尚未登记" type="info" :closable="false">请在模型仓库登记模型与推理适配器。</el-alert>
-      <PredictionDeviationSettings v-model="prediction"/>
+      <PredictionRangeSettings v-model="prediction"/>
       <h4>增量训练</h4>
       <div class="field-grid">
         <el-form-item label="允许自动训练调度"><el-switch v-model="policy.trainingEnabled"/></el-form-item>
         <el-form-item v-if="builtinModel" label="姿态模型自动增量训练"><el-switch v-model="prediction.autoIncrementalTraining" :disabled="!policy.trainingEnabled"/></el-form-item>
         <el-form-item v-if="builtinModel" label="训练所需新增测点"><el-input-number v-model="prediction.minimumNewSamples" :min="10" :max="10000"/></el-form-item>
-        <el-form-item v-if="builtinModel" label="训练检查间隔（秒）"><el-input-number v-model="prediction.trainingIntervalSeconds" :min="10" :max="86400"/></el-form-item>
+        <el-form-item v-if="builtinModel" label="训练检查间隔"><QuantityInput quantity="trainingIntervalSeconds" canonical-unit="s" v-model="prediction.trainingIntervalSeconds" :min="10" :max="86400"/></el-form-item>
       </div>
       <p>训练调度开关适用于两类模型；姿态模型还需启用自身的自动增量训练。模型仓库中的模型可单独配置训练触发条件。</p>
       <el-button @click="$emit('training')">配置增量训练触发条件</el-button>
@@ -65,7 +65,7 @@
         <el-form-item label="最低报警等级"><el-select v-model="prediction.alertMinimumLevel"><el-option label="黄色及以上" value="YELLOW"/><el-option label="橙色及以上" value="ORANGE"/><el-option label="红色" value="RED"/></el-select></el-form-item>
         <el-form-item label="报警来源" class="wide"><el-checkbox-group v-model="policy.alarmSources"><el-checkbox value="ACTUAL">实钻防碰</el-checkbox><el-checkbox value="PREDICTED">预测井段防碰</el-checkbox></el-checkbox-group></el-form-item>
         <el-form-item label="提示的等级变化" class="wide"><el-checkbox-group v-model="policy.alarmTransitions"><el-checkbox value="INITIAL">首次风险</el-checkbox><el-checkbox value="UPGRADE">风险升级</el-checkbox><el-checkbox value="DOWNGRADE">风险降级</el-checkbox><el-checkbox value="RESOLVED">风险解除</el-checkbox></el-checkbox-group></el-form-item>
-        <el-form-item label="报警结果允许滞后（秒）"><el-input-number v-model="policy.maximumResultAgeSeconds" :min="0" :max="60" :precision="1"/></el-form-item>
+        <el-form-item label="报警结果允许滞后"><QuantityInput quantity="maximumResultAgeSeconds" canonical-unit="s" v-model="policy.maximumResultAgeSeconds" :min="0" :max="60" :precision="1"/></el-form-item>
       </div>
       <p>降级和解除按变化前的等级判断最低报警门槛。声音、弹窗、来源和等级变化在此统一配置。</p>
     </details>
@@ -74,24 +74,27 @@
       <summary>自动轨道再规划</summary>
       <div class="field-grid">
         <el-form-item label="启用自动再规划"><el-switch v-model="policy.replanningEnabled"/></el-form-item>
-        <el-form-item label="预测平面偏差超限时再规划"><el-switch v-model="policy.replanningDeviationEnabled"/></el-form-item>
+        <el-form-item label="偏离超限时再规划"><el-switch v-model="policy.replanningDeviationEnabled"/></el-form-item>
         <el-form-item label="触发方式"><el-select v-model="policy.replanningTriggerMode"><el-option label="达到配置等级" value="LEVEL"/><el-option label="升级达到配置等级" value="UPGRADE"/></el-select></el-form-item>
         <el-form-item label="最低风险等级"><el-select v-model="policy.replanningMinimumLevel"><el-option label="黄色及以上" value="YELLOW"/><el-option label="橙色及以上" value="ORANGE"/><el-option label="红色" value="RED"/></el-select></el-form-item>
         <el-form-item label="连续风险命中次数"><el-input-number v-model="policy.replanningConsecutiveResults" :min="1" :max="100" :precision="0"/></el-form-item>
-        <el-form-item label="最短再规划间隔（秒）"><el-input-number v-model="policy.replanningCooldownSeconds" :min="0" :max="86400" :precision="0"/></el-form-item>
+        <el-form-item label="最短再规划间隔"><QuantityInput quantity="replanningCooldownSeconds" canonical-unit="s" v-model="policy.replanningCooldownSeconds" :min="0" :max="86400" :precision="0"/></el-form-item>
         <el-form-item label="风险来源" class="wide"><el-checkbox-group v-model="policy.replanningSources"><el-checkbox value="ACTUAL">实钻防碰</el-checkbox><el-checkbox value="PREDICTED">预测轨迹偏离与防碰</el-checkbox></el-checkbox-group></el-form-item>
       </div>
+      <ReplanningDeviationSettings v-model="planning.deviation"/>
       <p>保存自动规划结果和防碰设计记录；正式设计由人工确认。</p>
     </details>
   </section>
 </template>
 <script setup>
 import { computed } from 'vue'
-import PredictionDeviationSettings from './PredictionDeviationSettings.vue'
-const props=defineProps({modelValue:{type:Object,required:true},prediction:{type:Object,required:true},models:{type:Array,default:()=>[]},templates:{type:Array,default:()=>[]}})
-const emit=defineEmits(['update:modelValue','update:prediction','training'])
+import PredictionRangeSettings from './PredictionRangeSettings.vue'
+import ReplanningDeviationSettings from './ReplanningDeviationSettings.vue'
+const props=defineProps({modelValue:{type:Object,required:true},prediction:{type:Object,required:true},planning:{type:Object,required:true},models:{type:Array,default:()=>[]},templates:{type:Array,default:()=>[]}})
+const emit=defineEmits(['update:modelValue','update:prediction','update:planning','training'])
 const policy=computed({get:()=>props.modelValue,set:value=>emit('update:modelValue',value)})
 const prediction=computed({get:()=>props.prediction,set:value=>emit('update:prediction',value)})
+const planning=computed({get:()=>props.planning,set:value=>emit('update:planning',value)})
 const builtinModel=computed(()=>prediction.value.modelSource==='ATTITUDE_V1')
 </script>
 <style scoped>

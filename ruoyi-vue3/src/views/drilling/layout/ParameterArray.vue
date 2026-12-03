@@ -2,16 +2,16 @@
   <el-table v-if="matrix" :data="matrixRows" border size="small" class="array-table">
     <el-table-column prop="axis" label="方向" width="95" />
     <el-table-column v-for="(axis,c) in axes" :key="axis" :label="axis" min-width="135">
-      <template #default="{row}"><el-input-number :model-value="row.values[c]" :controls="false" @update:model-value="setMatrix(row.index,c,$event)" /></template>
+      <template #default="{row}"><QuantityInput v-if="quantity" :quantity="quantity" :canonical-unit="canonicalUnit" :model-value="row.values[c]" @update:model-value="setMatrix(row.index,c,$event)"/><el-input-number v-else :model-value="row.values[c]" :controls="false" @update:model-value="setMatrix(row.index,c,$event)" /></template>
     </el-table-column>
   </el-table>
   <div v-else class="vector-fields">
-    <label v-for="(value,i) in modelValue" :key="i"><span>{{axes[i] || `第 ${i+1} 项`}}</span><el-input-number :model-value="value" :controls="false" @update:model-value="setVector(i,$event)" /></label>
+    <label v-for="(value,i) in modelValue" :key="i"><span>{{axes[i] || `第 ${i+1} 项`}}</span><QuantityInput v-if="quantity" :quantity="quantity" :canonical-unit="canonicalUnit" :model-value="value" @update:model-value="setVector(i,$event)"/><el-input-number v-else :model-value="value" :controls="false" @update:model-value="setVector(i,$event)" /></label>
   </div>
 </template>
 <script setup>
 import {computed} from 'vue'
-const props=defineProps({modelValue:{type:Array,required:true},symmetric:Boolean,axisLabels:{type:Array,default:()=>['北向 N','东向 E','垂向 TVD']}})
+const props=defineProps({modelValue:{type:Array,required:true},symmetric:Boolean,quantity:String,canonicalUnit:String,axisLabels:{type:Array,default:()=>['北向 N','东向 E','垂向 TVD']}})
 const emit=defineEmits(['update:modelValue'])
 const axes=computed(()=>props.axisLabels)
 const matrix=computed(()=>Array.isArray(props.modelValue[0]))

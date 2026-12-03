@@ -29,6 +29,7 @@ public class SourceParsedDataController {
     for(var item:extra)LABELS.put(item[0],item[1]);
     String[][] reportNames={{"report_no","报告编号"},{"from_time","开始时间"},{"to_time","结束时间"},{"spud_date","开钻日期"},{"completion_date","完钻日期"},{"source_operator","运营方"},{"rig_name","钻机名称"},{"kickoff_md","造斜点井深（m）"},{"wellhead_elevation_m","井口海拔（m）"},{"water_depth_m","水深（m）"},{"summary_24h","当日作业摘要"},{"forecast_24h","次日作业计划"},{"phase","作业阶段"},{"activity_code","作业类型"},{"activity_state","作业状态"}};
     for(var item:reportNames)LABELS.put(item[0],item[1]);
+    for(var item:new String[][]{{"torque","扭矩"},{"mud_density","钻井液密度"},{"viscosity","动力黏度"},{"plastic_viscosity","塑性黏度"},{"apparent_viscosity","表观黏度"}})LABELS.put(item[0],item[1]);
     LABELS.put("longitudinal_offset","纵向偏差（m）");LABELS.put("lateral_offset","横向偏差（m）");LABELS.put("offset","靶心距（m）");
   }
   @GetMapping @RequiresPermissions("drilling:file:list")
@@ -78,15 +79,16 @@ public class SourceParsedDataController {
       boolean hasParameters=measured.stream().anyMatch(row->row.keySet().stream().anyMatch(key->LABELS.containsKey(key)&&!trajectoryColumns.contains(key)));
       if(hasParameters){for(var row:measured)row.keySet().removeIf(key->trajectoryColumns.contains(key)&&!Set.of("md","timestamp").contains(key));}
       if(hasParameters||extractions.isEmpty()&&!groups.containsKey("survey"))add(groups,titles,"mwd",hasParameters?"钻井参数数据":"实际轨迹测斜数据",measured);}
-    double displayInterval=EngineeringUnits.interval(engineeringConfig==null?Map.of():engineeringConfig.defaults());
+    var unitPolicy=SourceRegistryController.obj(engineeringConfig==null?Map.of():engineeringConfig.defaults().get("quantityUnits"));
+    double displayInterval=EngineeringUnits.interval(Map.of("quantityUnits",unitPolicy));
     String selected=groups.containsKey(dataset)?dataset:groups.keySet().stream().findFirst().orElse("");List<Map<String,Object>> rows=groups.getOrDefault(selected,List.of());
     pageSize=Math.max(1,Math.min(100,pageSize));pageNum=Math.max(1,pageNum);int from=(int)Math.min(rows.size(),(long)(pageNum-1)*pageSize),to=Math.min(rows.size(),from+pageSize);
     List<Map<String,Object>> catalogue=new ArrayList<>();for(String key:groups.keySet())catalogue.add(Map.of("key",key,"title",titles.get(key),"total",groups.get(key).size()));
     Set<String> columns=new LinkedHashSet<>();for(String key:LABELS.keySet())if(rows.stream().anyMatch(row->row.containsKey(key)))columns.add(key);
-    for(var row:rows)for(String key:EngineeringUnits.RATES)if(row.get(key) instanceof Number n)row.put(key,n.doubleValue()*displayInterval/30);
+
     var columnMetadata=new ArrayList<Map<String,Object>>();
     for(String key:columns){
-      String unit=EngineeringUnits.unit(key,displayInterval);var sourceUnits=new TreeSet<String>();var storedUnits=new TreeSet<String>();
+      String unit=QuantityUnitPolicy.dimension(key)==null?EngineeringUnits.unit(key,displayInterval):QuantityUnitPolicy.label(QuantityUnitPolicy.displayUnit(key,unitPolicy));var sourceUnits=new TreeSet<String>();var storedUnits=new TreeSet<String>();
       for(var row:rows){
         var stored=SourceRegistryController.obj(row.get("_units"));var source=SourceRegistryController.obj(row.get("_source_units"));
         if(stored.containsKey(key)&&row.get(key) instanceof Number)storedUnits.add(Objects.toString(stored.get(key),"").isBlank()?"未声明":stored.get(key).toString());
@@ -95,6 +97,7 @@ public class SourceParsedDataController {
       if(storedUnits.contains("未声明"))unit="未声明";
       else if(storedUnits.size()==1&&!EngineeringUnits.RATES.contains(key)&&"—".equals(unit))unit=storedUnits.first();
       else if(storedUnits.size()>1&&!EngineeringUnits.RATES.contains(key))unit="多种单位（按行查看）";
+      if(!unit.equals("未声明")&&!unit.equals("多种单位（按行查看）"))for(var row:rows)if(row.get(key) instanceof Number)row.put(key,QuantityUnitPolicy.display(row.get(key),key,unitPolicy));
       String sourceUnit=sourceUnits.isEmpty()?"未声明":String.join("、",sourceUnits);
       String name="basic".equals(selected)&&"elevation".equals(key)?"地面海拔":EngineeringUnits.baseLabel(LABELS.get(key));
       columnMetadata.add(Map.of("key",key,"name",name,"label",name+("—".equals(unit)?"":"（"+unit+"）"),"unit",unit,"sourceUnit",sourceUnit.isBlank()?"未声明":sourceUnit));

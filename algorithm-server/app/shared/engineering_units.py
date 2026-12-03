@@ -2,18 +2,78 @@
 import math
 import re
 
-LENGTH_FIELDS={'md','tvd','north','east','northing','easting','offset_north','offset_east','offset_n','offset_e','closure_distance','horizontal_length','apparent_horizontal_length','total_displacement','vertical_section'}
-ANGLE_FIELDS={'inclination','azimuth','true_azimuth','total_azimuth','closure_azimuth','toolface','dip_angle','dip_direction'}
-RATE_FIELDS={'dogleg','dls','build_rate','turn_rate'}
-CANONICAL_UNITS={**dict.fromkeys(LENGTH_FIELDS,'m'),**dict.fromkeys(ANGLE_FIELDS,'deg'),
- **dict.fromkeys(RATE_FIELDS,'deg/30m'),'curvature':'rad/m','dogleg_angle':'deg',
- 'wob':'kN','rop':'m/h','rpm':'r/min','flow_rate':'L/s','pressure':'MPa','standpipe_pressure':'MPa',
- 'temperature':'°C','gamma':'API','resistivity':'ohm.m',
- **dict.fromkeys(('gravity_x','gravity_y','gravity_z','total_gravity'),'m/s²'),
- **dict.fromkeys(('magnetic_x','magnetic_y','magnetic_z','total_magnetic'),'nT'), 'elapsed_time_s':'s'}
+from pathlib import Path
+import csv
+from contextvars import ContextVar
+from contextlib import contextmanager
+
+ROOT=Path(__file__).parent
+with (ROOT/'engineering_units.tsv').open() as f:CATALOG=list(csv.DictReader(f,delimiter='\t'))
+with (ROOT/'engineering_fields.tsv').open() as f:FIELD_DIMENSIONS={r['field']:r['dimension'] for r in csv.DictReader(f,delimiter='\t')}
+CANONICAL_BY_DIMENSION={r['dimension']:r['canonical'] for r in CATALOG}
+CANONICAL_UNITS={k:CANONICAL_BY_DIMENSION[d] for k,d in FIELD_DIMENSIONS.items()}
+LENGTH_FIELDS={k for k,d in FIELD_DIMENSIONS.items() if d=='length'}
+ANGLE_FIELDS={k for k,d in FIELD_DIMENSIONS.items() if d=='angle'}
+RATE_FIELDS={k for k,d in FIELD_DIMENSIONS.items() if d=='angularRate'}
+_POLICY=ContextVar('engineering_unit_policy',default={})
 
 def normalized_unit(unit):
-    return re.sub(r'\s+','',str(unit or '').lower()).replace('℃','degc').replace('℉','degf').replace('／','/').replace('°','deg').replace('度','deg').replace('米','m').replace('英尺','ft').replace('²','2').replace('³','3').replace('·','.')
+    return re.sub(r'\s+','',str(unit or '')).lower().replace('℃','degc').replace('℉','degf').replace('／','/').replace('°','deg').replace('度','deg').replace('英尺','ft').replace('米','m').replace('²','2').replace('³','3').replace('·','.').replace('μ','µ')
+
+def dimension(field):
+    if field in FIELD_DIMENSIONS:return FIELD_DIMENSIONS[field]
+    if field.endswith(('_m','_error','_bias')):return 'length'
+    if field.endswith(('_deg','_degrees')):return 'angle'
+    if field.endswith(('_seconds','_s')):return 'time'
+    return None
+
+def units_for(dim,policy=None):
+    units={}
+    for row in CATALOG:
+        if row['dimension']!=dim:continue
+        for alias in [row['symbol'],*row['aliases'].split('|')]:
+            if alias:units[normalized_unit(alias)]=(float(row['scale']),float(row['offset']),row['symbol'])
+    for row in (policy if policy is not None else _POLICY.get()).get('customUnits',[]):
+        if row['dimension']!=dim:continue
+        key=normalized_unit(row['symbol'])
+        if key in units:raise ValueError('自定义单位不能覆盖标准单位')
+        scale=float(row['scale']);offset=float(row.get('offset',0))
+        if not math.isfinite(scale) or scale<=0 or not math.isfinite(offset):raise ValueError('单位换算系数必须为正有限数，偏移量必须有限')
+        units[key]=(scale,offset,row['symbol'])
+    return units
+
+def unit_definition(dim,unit,policy=None):
+    normalized=normalized_unit(unit)
+    found=units_for(dim,policy).get(normalized)
+    if found:return found
+    if dim=='length':
+        normalized=re.sub(r'(rkb|kb|msl)$','',normalized)
+        if normalized in units_for(dim,policy):return units_for(dim,policy)[normalized]
+    if dim=='angularRate':
+        match=re.fullmatch(r'(deg|rad)/(\d+(?:\.\d+)?)(m|ft)',normalized)
+        if match:
+            base=float(match[2])*(.3048 if match[3]=='ft' else 1.)
+            if base>0:return ((180/math.pi if match[1]=='rad' else 1.)*30/base,0,str(unit))
+    raise ValueError('单位与字段量纲不匹配或未登记：'+str(unit))
+
+def convert_between(value,dim,source_unit,target_unit,policy=None):
+    n=float(value)
+    if not math.isfinite(n):raise ValueError('数值必须有限')
+    a,b,_=unit_definition(dim,source_unit,policy);c,d,_=unit_definition(dim,target_unit,policy)
+    result=(n*a+b-d)/c
+    if not math.isfinite(result):raise ValueError('换算结果超出有限范围')
+    return result
+
+@contextmanager
+def unit_policy(policy):
+    token=_POLICY.set(policy or {})
+    try:yield
+    finally:_POLICY.reset(token)
+
+
+def current_custom_units():
+    from copy import deepcopy
+    return deepcopy(_POLICY.get().get("customUnits",[]))
 
 def header_unit(label):
     text=str(label or '')
@@ -22,37 +82,19 @@ def header_unit(label):
     rate=re.search(r'(?:°|度|deg|rad)\s*/\s*\d+(?:\.\d+)?\s*(?:m|米|ft|英尺)',text,re.I)
     return rate.group() if rate else parts[-1].strip() if parts else ''
 
-def convert_quantity(value,field,unit):
-    """Return (canonical value, unit); unknown units are rejected, never relabelled."""
+def convert_quantity(value,field,unit,policy=None):
+    """Convert explicitly declared sources to canonical units, never infer mass as force."""
     number=float(value)
     if not math.isfinite(number):raise ValueError('数值必须有限')
-    u=normalized_unit(unit)
-    if not u:return number,''
-    canonical=CANONICAL_UNITS.get(field)
-    if field in RATE_FIELDS:
-        match=re.fullmatch(r'(deg|rad)/(\d+(?:\.\d+)?)(m|ft)',u)
-        if not match:raise ValueError('变化率单位应明确角度、基长及长度单位')
-        length=float(match[2])*(.3048 if match[3]=='ft' else 1.)
-        if length<=0:raise ValueError('变化率基长必须大于0')
-        return number*(180/math.pi if match[1]=='rad' else 1)*30/length,'deg/30m'
-    if field in LENGTH_FIELDS:
-        u=re.sub(r'(rkb|kb|msl)$','',u)
-        factors={'m':1.,'meter':1.,'metre':1.,'ft':.3048,'feet':.3048,'cm':.01,'mm':.001}
-    elif field in ANGLE_FIELDS or field=='dogleg_angle':factors={'deg':1.,'dega':1.,'degree':1.,'rad':180/math.pi}
-    elif field in ('pressure','standpipe_pressure'):factors={'mpa':1.,'pa':1e-6,'kpa':.001,'bar':.1,'psi':.006894757293}
-    elif field=='wob':factors={'kn':1.,'n':.001,'lbf':.0044482216152605,'klbf':4.4482216152605,'tonf':9.80665,'tf':9.80665}
-    elif field=='rop':factors={'m/h':1.,'m/hr':1.,'m/min':60.,'ft/h':.3048,'ft/hr':.3048,'ft/min':18.288}
-    elif field=='flow_rate':factors={'l/s':1.,'l/min':1/60,'m3/s':1000.,'m3/min':1000/60,'gpm':.0630901964,'usgal/min':.0630901964}
-    elif field=='rpm':factors={'rpm':1.,'r/min':1.,'rev/min':1.,'r/s':60.,'hz':60.}
-    elif field in ('gravity_x','gravity_y','gravity_z','total_gravity'):factors={'m/s2':1.,'g':9.80665,'mg':.00980665}
-    elif field in ('magnetic_x','magnetic_y','magnetic_z','total_magnetic'):factors={'nt':1.,'ut':1000.,'µt':1000.,'t':1e9,'gauss':1e5}
-    elif field=='resistivity':factors={'ohm.m':1.,'ohmm':1.,'ω.m':1.,'ωm':1.}
-    elif field=='gamma':factors={'api':1.,'gapi':1.}
-    elif field=='temperature':
-        if u in ('c','degc'):return number,'°C'
-        if u in ('f','degf'):return (number-32)/1.8,'°C'
-        if u=='k':return number-273.15,'°C'
-        raise ValueError('不支持的温度单位')
-    else:return number,str(unit)
-    if u not in factors:raise ValueError('单位与字段量纲不匹配：'+str(unit))
-    return number*factors[u],canonical
+    if not normalized_unit(unit):return number,''
+    dim=dimension(field)
+    if dim is None:return number,str(unit)
+    canonical=CANONICAL_BY_DIMENSION[dim]
+    return convert_between(number,dim,unit,canonical,policy),canonical
+
+
+def display_unit(field,policy=None):
+    policy=policy if policy is not None else _POLICY.get()
+    dim=dimension(field)
+    if dim is None:return ''
+    return policy.get('fieldUnits',{}).get(field) or policy.get('displayUnits',{}).get(dim) or (f"deg/{float(policy.get('doglegIntervalM',30)):g}m" if dim=='angularRate' else CANONICAL_BY_DIMENSION[dim])

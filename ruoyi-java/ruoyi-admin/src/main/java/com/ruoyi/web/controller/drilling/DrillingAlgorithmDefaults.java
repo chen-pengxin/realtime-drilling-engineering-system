@@ -21,8 +21,10 @@ final class DrillingAlgorithmDefaults
     {
         try (var input = new org.springframework.core.io.ClassPathResource("drilling/native-defaults.json").getInputStream()) {
             var defaults=JSON.parseObject(new String(input.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8),Map.class);
-            defaults.put("quantityUnits",new LinkedHashMap<>(Map.of("doglegIntervalM",30.0)));
+            defaults.put("quantityUnits",QuantityUnitPolicy.defaults());
             ((Map<String,Object>)defaults.get("prediction")).put("trajectoryAssessment",PredictionAssessmentPolicy.defaults());
+            ((Map<String,Object>)defaults.get("planning")).put("deviation",ReplanningDeviationPolicy.defaults());
+            ReplanningScenarios.normalize((Map<String,Object>)defaults.get("planning"),((Map<?,?>)defaults.get("planning")).get("scenarios"));
             return defaults;
         } catch (java.io.IOException ex) { throw new IllegalStateException("缺少固定版本引擎默认配置",ex); }
     }
@@ -80,6 +82,11 @@ final class DrillingAlgorithmDefaults
             ((Map<String, Object>) result.get("prediction")).put("modelVersionId", null);
         }
         Map<String, Object> planning = (Map<String, Object>) result.get("planning");
+        var forecast=(Map<String,Object>)result.get("prediction");var windows=SourceRegistryController.obj(forecast.get("trajectoryAssessment"));
+        var planningInput=SourceRegistryController.obj(map.get("planning"));
+        if(!planningInput.containsKey("deviation")&&windows.get("planes") instanceof Map<?,?> oldPlanes)planning.put("deviation",new LinkedHashMap<>(Map.of("planes",oldPlanes)));
+        windows.remove("planes");forecast.put("trajectoryAssessment",windows);
+
         planning.remove("segmentCount");
         // Replanning has one safety contract.  Historical snapshots that
         // stored the former SF-only value are migrated in memory so the

@@ -6,6 +6,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 final class AutomationSchema {
   private AutomationSchema() {}
   static void upgrade(JdbcTemplate db) {
+    // The engineering-confirmation gate has been removed. Recheck waiting
+    // inputs through the normal version, quality and configuration guards.
+    db.update("UPDATE drilling_automation_job SET status='QUEUED',owner=NULL,lease_until=NULL,available_at=CURRENT_TIMESTAMP(3),attempts=0,error_message=NULL,finished_at=NULL WHERE status='WAITING_CONFIGURATION'");
     db.update("INSERT IGNORE INTO drilling_realtime_event_identity(field_id,well_id,source_name,event_key) SELECT DISTINCT field_id,well_id,source_name,event_key FROM drilling_realtime_ingest_event WHERE field_id IS NOT NULL");
     column(db,"drilling_automation_event","event_type","VARCHAR(24) NOT NULL DEFAULT 'VERSION_CHANGED'");
     column(db,"drilling_automation_event","timing_json","LONGTEXT NULL");
@@ -14,7 +17,7 @@ final class AutomationSchema {
       db.execute("CREATE INDEX ix_automation_bore_history ON drilling_automation_job(field_id,wellbore_id,job_id)");
     if(db.queryForObject("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='anti_collision_task' AND COLUMN_NAME='trajectory_scope'",Integer.class)==0){
       column(db,"anti_collision_task","trajectory_scope","VARCHAR(16) NOT NULL DEFAULT 'ACTUAL'");
-      db.update("UPDATE anti_collision_task t JOIN drilling_automation_job j ON j.job_id=CAST(JSON_UNQUOTE(JSON_EXTRACT(t.result_summary_json,'$.automation_job_id')) AS UNSIGNED) SET t.trajectory_scope='PREDICTED' WHERE j.stage='PREDICTED_COLLISION' AND JSON_VALID(t.result_summary_json)");
+      db.update("UPDATE anti_collision_task t JOIN drilling_automation_job j ON j.job_id=CAST(JSON_UNQUOTE(JSON_EXTRACT(t.result_summary_json,'$.automation_job_id')) AS UNSIGNED) SET t.trajectory_scope='PREDICTED' WHERE j.stage IN ('PREDICTED_COLLISION','REPLANNING_ASSESSMENT') AND JSON_VALID(t.result_summary_json)");
     }
     if(db.queryForObject("SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='anti_collision_task' AND INDEX_NAME='ix_collision_reference_scope'",Integer.class)==0)
       db.execute("CREATE INDEX ix_collision_reference_scope ON anti_collision_task(field_id,reference_survey_version_id,trajectory_scope,task_id)");

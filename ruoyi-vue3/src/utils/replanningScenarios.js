@@ -1,9 +1,7 @@
 import {rayHitsTarget,targetRegion} from './targetRegions.js'
 // Each scene owns a complete planning snapshot; callers receive fresh objects.
-export const planningScenes = [
-  ['DROP','降斜'],['BUILD','增斜'],
-  ['TURN','扭方位'],['HOLD','稳斜调整'],['OBSTACLE','绕障']
-].map(([value,label])=>({value,label}))
+export const planningScenes=[{value:'DEVIATION',label:'偏离'},{value:'COLLISION',label:'防碰'}]
+export const normalizeScene=scene=>({BUILD:'DEVIATION',DROP:'DEVIATION',TURN:'DEVIATION',HOLD:'DEVIATION',OBSTACLE:'COLLISION'}[scene]||scene)
 const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v))
 const merge=(base,override)=>{
   const out=clone(base)
@@ -13,11 +11,11 @@ const merge=(base,override)=>{
 export function sceneProfiles(planning={}) {
   const {scenarios,...base}=planning
   return Object.fromEntries(planningScenes.map(({value})=>{
-    const saved=scenarios?.[value],p=merge(base,saved)
+    const saved=scenarios?.[value]??scenarios?.[value==='COLLISION'?'OBSTACLE':'BUILD'],p=merge(base,saved)
     p.nativeOptions??={}
     p.neighborMode??='SELECTED'
     p.targetConstraints={constrainAttitude:p.target?.inclination!=null||p.target?.azimuth!=null,inclinationToleranceDeg:.5,azimuthToleranceDeg:.5,...p.targetConstraints}
-    if(!saved&&value==='OBSTACLE'){
+    if(!saved&&value==='COLLISION'){
       p.maxDoglegDegPer30m=10
       p.segmentBounds=(p.segmentBounds||[]).map((row,index)=>{
         const mode=p.nativeOptions.trajectory_mode||'arc-straight'
@@ -26,8 +24,8 @@ export function sceneProfiles(planning={}) {
       })
     }
     // Explicit null means disabled; do not turn it back into a default.
-    if(!saved||!Object.hasOwn(saved,'maxInclinationRateDegPer30m'))p.maxInclinationRateDegPer30m=value==='OBSTACLE'?8:(p.maxInclinationRateDegPer30m??null)
-    if(!saved||!Object.hasOwn(saved,'maxAzimuthRateDegPer30m'))p.maxAzimuthRateDegPer30m=value==='OBSTACLE'?8:(p.maxAzimuthRateDegPer30m??null)
+    if(!saved||!Object.hasOwn(saved,'maxInclinationRateDegPer30m'))p.maxInclinationRateDegPer30m=value==='COLLISION'?8:(p.maxInclinationRateDegPer30m??null)
+    if(!saved||!Object.hasOwn(saved,'maxAzimuthRateDegPer30m'))p.maxAzimuthRateDegPer30m=value==='COLLISION'?8:(p.maxAzimuthRateDegPer30m??null)
     return [value,p]
   }))
 }

@@ -122,6 +122,10 @@ public class NativeEngineSupport {
                   + "\"\r\nContent-Type: application/octet-stream\r\n\r\n")
               .getBytes(StandardCharsets.UTF_8));
       out.write(bytes);
+      if(engineeringConfigs!=null){
+        String units=JSON.toJSONString(engineeringConfigs.defaults().get("quantityUnits"));
+        out.write(("\r\n--"+boundary+"\r\nContent-Disposition: form-data; name=\"unit_configuration\"\r\n\r\n"+units).getBytes(StandardCharsets.UTF_8));
+      }
       out.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
       String endpoint = endpoint("/internal/sources/inspect");
       endpoint+="?well_filter="+java.net.URLEncoder.encode(Objects.toString(well,""),StandardCharsets.UTF_8)+"&wellbore_filter="+java.net.URLEncoder.encode(Objects.toString(wellbore,""),StandardCharsets.UTF_8);
@@ -135,13 +139,17 @@ public class NativeEngineSupport {
       if (res.statusCode() >= 300)
         throw new IllegalArgumentException(
             "文档解析失败：" + res.body().substring(0, Math.min(500, res.body().length())));
-      return JSON.parseObject(res.body(), Map.class);
+      var parsed=JSON.parseObject(res.body(), Map.class);
+      var metadata=SourceRegistryController.obj(parsed.get("metadata"));metadata.put("parser_custom_units",parserCustomUnits());parsed.put("metadata",metadata);
+      return parsed;
     } catch (IllegalArgumentException | IllegalStateException e) {
       throw e;
     } catch (Exception e) {
       throw new IllegalStateException("文档解析服务不可用", e);
     }
   }
+
+  public Object parserCustomUnits(){return engineeringConfigs==null?List.of():SourceRegistryController.obj(engineeringConfigs.defaults().get("quantityUnits")).getOrDefault("customUnits",List.of());}
 
   public static String hash(String text) {
     try {
@@ -214,20 +222,9 @@ public class NativeEngineSupport {
     phase = System.nanoTime();
     var safetyPolicy=new LinkedHashMap<String,Object>(modelPayload(configuration));
     String configHash = hash(SurveyVersionMetadata.canonical(Map.of("policy",safetyPolicy,"surveyProfiles",profiles.keySet())));
-    int count =
-        jdbc.queryForObject(
-            "SELECT COUNT(*) FROM drilling_engine_confirmation WHERE field_id=? AND user_id=? AND"
-                + " session_hash=? AND config_hash=?",
-            Integer.class,
-            fieldId,
-            ShiroUtils.getUserId(),
-            session,
-            configHash);
-    putTiming(timings, "confirmation_database_check_seconds", phase);
-    boolean backgroundApproved=!jdbc.queryForList("SELECT field_id FROM drilling_automation_approval WHERE field_id=? AND policy_hash=?",fieldId,automationPolicyHash(configuration)).isEmpty();
     Map<String, Object> result = Map.of(
         "confirmed",
-        count > 0 && (!AutomationPolicy.enabled(AutomationPolicy.from(configuration),"enabled")||backgroundApproved),
+        true,
         "configHash",
         configHash,
         "configVersion",
@@ -290,20 +287,20 @@ public class NativeEngineSupport {
     return hash(SurveyVersionMetadata.canonical(snapshot));
   }
 
-  public void requireConfirmed(Long fieldId) {
-    requireConfirmed(fieldId, null);
+  public void requireConfiguration(Long fieldId) {
+    requireConfiguration(fieldId, null);
   }
 
-  public void requireConfirmed(Long fieldId, Map<String, Object> timings) {
+  public void requireConfiguration(Long fieldId, Map<String, Object> timings) {
     long started = System.nanoTime();
-    if (!Boolean.TRUE.equals(confirmation(fieldId, timings).get("confirmed")))
-      throw new ResponseStatusException(HttpStatus.PRECONDITION_REQUIRED, "请先核对并确认当前误差模型、SF口径和参数");
+    var current=config(fieldId);var defaults=DrillingAlgorithmDefaults.merged(current.get("algorithm_defaults_json"));
+    modelPayload(defaults);QuantityUnitPolicy.validate(SourceRegistryController.obj(defaults.get("quantityUnits")));
     putTiming(timings, "confirmation_total_seconds", started);
   }
 
   public void validate(Map<String, Object> defaults) {
     Map<String,Object> request = new LinkedHashMap<>();
-    // The mandatory confirmation is an anticollision safety gate. Planning
+    // Validate effective engineering parameters without a confirmation gate. Planning
     // segment counts and solver settings are validated only when a planning
     // task is submitted, so unrelated stale planning fields cannot block it.
     request.put("error_model", modelPayload(defaults));

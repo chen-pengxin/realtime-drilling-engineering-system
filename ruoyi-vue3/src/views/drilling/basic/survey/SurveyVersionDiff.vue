@@ -14,7 +14,7 @@
         <el-descriptions-item label="重算范围">{{ result.affected_from_md == null ? '无变化' : `${result.affected_from_md}～${result.affected_to_md} m` }}</el-descriptions-item>
       </el-descriptions>
       <el-table :data="pageRows" border max-height="420" empty-text="两版本测点井深、井斜和方位一致">
-        <el-table-column prop="md" label="MD（m）" width="110" />
+        <QuantityColumn prop="md" label="MD（m）" width="110" />
         <el-table-column label="变化" width="90"><template #default="s">{{ changeLabels[s.row.change] }}</template></el-table-column>
         <el-table-column label="原井斜（°）"><template #default="s">{{ fmt(s.row.before?.inclination) }}</template></el-table-column>
         <el-table-column label="新井斜（°）"><template #default="s">{{ fmt(s.row.after?.inclination) }}</template></el-table-column>

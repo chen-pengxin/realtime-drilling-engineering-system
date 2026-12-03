@@ -49,10 +49,14 @@ def komle(request: dict) -> dict:
 
 def validate_xml(raw: bytes, purpose: str = 'write') -> dict:
     from .witsml_pds import inspect_witsml
-    version = inspect_witsml(raw)["version"]
+    # XML whitespace after the document element has no semantic content.
+    # Keep transfer bytes intact while avoiding megabytes of padding across
+    # the schema-validation subprocess boundary during a live ETP session.
+    validation_bytes = raw.rstrip(b' \t\r\n')
+    version = inspect_witsml(validation_bytes)["version"]
     if version == "UNKNOWN":
         raise ValueError("缺少标准 WITSML 命名空间")
-    return komle({"action": "validate", "version": version, "purpose": purpose, "content": base64.b64encode(raw).decode()})
+    return komle({"action": "validate", "version": version, "purpose": purpose, "content": base64.b64encode(validation_bytes).decode()})
 
 
 def _identifier(value: str) -> str:
@@ -89,18 +93,29 @@ def export_data(stations, format: str, schema: str = "CANONICAL", metadata: dict
         raise ValueError("轨迹含无效数值")
     fields = list(columns)
     meta = metadata or {}
+    policy=meta.get('quantity_units') or {}
+    configured=bool(policy.get('displayUnits') or policy.get('fieldUnits') or float(policy.get('doglegIntervalM',30))!=30)
+    export_units={}
+    if configured and format in ('csv','xlsx','las'):
+        from app.shared.engineering_units import dimension,display_unit,convert_between,CANONICAL_BY_DIMENSION
+        export_units={key:display_unit(key,policy) for key in fields if dimension(key)}
+        rows=[{key:convert_between(value,dimension(key),CANONICAL_BY_DIMENSION[dimension(key)],export_units[key],policy) if key in export_units else value for key,value in row.items()} for row in rows]
+
     if format == "csv":
         # Keep the generated CSV byte-compatible with the existing download
         # endpoint. Excel accepts UTF-8 without a BOM when the user chooses
         # the explicit CSV format, and legacy callers expect the header at byte
         # zero.
-        raw = stations_to_csv(stations, schema, mapping).encode("utf-8")
+        if configured:
+            import csv
+            output=io.StringIO();writer=csv.writer(output);writer.writerow([columns[f]+(' ('+export_units[f]+')' if f in export_units else '') for f in fields]);writer.writerows([[row[f] for f in fields] for row in rows]);raw=output.getvalue().encode('utf-8-sig')
+        else:raw = stations_to_csv(stations, schema, mapping).encode("utf-8")
     elif format == "json":
         raw = stations_to_json(stations, schema, mapping).encode()
     elif format == "xlsx":
         from openpyxl import Workbook
         book = Workbook(); sheet = book.active; sheet.title = "轨迹数据"
-        sheet.append([columns[f] for f in fields])
+        sheet.append([columns[f]+(" ("+export_units[f]+")" if f in export_units else "") for f in fields])
         for row in rows:
             sheet.append([row[f] for f in fields])
         sheet.freeze_panes = "A2"; sheet.auto_filter.ref = sheet.dimensions
@@ -111,6 +126,8 @@ def export_data(stations, format: str, schema: str = "CANONICAL", metadata: dict
                      ("曲率单位", "rad/m"), ("北向基准", meta.get("north_reference", "true north")),
                      ("深度基准", meta.get("depth_datum", "RKB")), ("字段方案", schema)]:
             info.append(item)
+        if configured:
+            for key,unit in export_units.items():info.append((columns[key],unit))
         output = io.BytesIO(); book.save(output); raw = output.getvalue()
     elif format in {"sqlite", "sqlserver"}:
         labels = [_identifier(columns[f]) for f in fields]
@@ -149,7 +166,7 @@ def export_data(stations, format: str, schema: str = "CANONICAL", metadata: dict
         for key, mnemonic, unit in [("md", "DEPT", "M"), ("inclination", "INC", "DEG"),
                                    ("azimuth", "AZI", "DEG"), ("tvd", "TVD", "M"),
                                    ("north", "NORTH", "M"), ("east", "EAST", "M")]:
-            las.append_curve(mnemonic, [row[key] for row in rows], unit=unit, descr=key)
+            las.append_curve(mnemonic, [row[key] for row in rows], unit=export_units.get(key,unit), descr=key)
         output = io.StringIO(); las.write(output, version=2.0, wrap=False, fmt="%.12f"); raw = output.getvalue().encode()
     extension, mime = FORMATS[format]
     return raw, extension, mime
@@ -235,6 +252,23 @@ def import_data(raw: bytes, suffix: str) -> list:
         from .witsml_pds import stations_from_witsml
         records=stations_from_witsml(raw)
         return _restore_coordinates(compute_minimum_curvature(records),records)
+    if suffix in ('csv','txt','tsv','xlsx','xls'):
+        from .document_structure import inspect_structure
+        from .source_documents import extract_tables
+        document,_=inspect_structure(raw,'trajectory.'+suffix)
+        candidates=[]
+        for block in document.get('blocks',[]):candidates.extend(extract_tables(block.get('rows') or [],block.get('locator','')))
+        selected=next((t for t in candidates if t.reference.get('source_units')),None)
+        if selected:
+            from app.shared.engineering_units import convert_quantity,dimension
+            canonical=[]
+            for raw_row in selected.rows:
+                row=dict(raw_row)
+                for key,value in list(row.items()):
+                    declared=selected.reference.get('field_units',{}).get(key)
+                    if declared and isinstance(value,(int,float)) and dimension(key):row[key]=convert_quantity(value,key,declared)[0]
+                canonical.append(row)
+            return _restore_coordinates(compute_minimum_curvature(canonical),canonical)
     with tempfile.NamedTemporaryFile(suffix="." + suffix) as source:
         source.write(raw); source.flush()
         stations=parse_file(source.name)

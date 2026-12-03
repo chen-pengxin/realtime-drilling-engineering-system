@@ -135,6 +135,22 @@ def extract_tables(rows,locator,metadata=None,kind='ACTUAL'):
     else:
      active.reference.setdefault('unit_issues',[]).append({'field':key,'source_unit':'未声明','source_row':ri+1,'message':'变化率未声明基长，已隔离原值；发布轨迹时由有效测点计算'})
      values.pop(key)
+   # Extended source units are normalized before reduction. Existing m/ft and
+   # deg/rad declarations retain their established reduction contract.
+   for key in list(values):
+    unit=active.reference['source_units'].get(key)
+    if not unit or key in RATE_FIELDS or key not in CANONICAL_UNITS:continue
+    from app.shared.engineering_units import dimension,normalized_unit
+    dim=dimension(key)
+    if dim=='length' and normalized_unit(unit) in ('m','ft','feet') or dim=='angle' and normalized_unit(unit) in ('deg','dega','rad'):continue
+    try:
+     values[key],active.reference['field_units'][key]=convert_quantity(values[key],key,unit)
+     if key=='md':active.reference['length_unit']='m'
+     if key=='inclination':active.reference['angle_unit']='deg'
+    except ValueError as error:
+     active.reference.setdefault('unit_issues',[]).append({'field':key,'source_unit':unit,'source_row':ri+1,'message':str(error)})
+     values.pop(key)
+   if not {'md','inclination','azimuth'}<=values.keys():continue
    active.rows.append({**values,'source_row':ri+1,'raw_cells':[str(v or '') for v in row]})
    context=[]
   except (ValueError,TypeError):
@@ -195,7 +211,10 @@ def inspect_document(path,*,original_name=None,default_kind=None,selection=None)
   result['status']='REVIEW_REQUIRED'
  result.setdefault('timings',{})['parse_total_ms']=(time.perf_counter()-started)*1000
  result['metadata']['parse_timings']=result['timings']
- result['metadata']['business_parser_version']='source-business-2026.12.03.3'
+ result['metadata']['business_parser_version']='source-business-2026.12.03.4'
+ from app.shared.engineering_units import current_custom_units
+ result['metadata']['parser_custom_units']=current_custom_units()
+ for trajectory in result.get('trajectories',[]):trajectory.setdefault('reference',{})['parser_custom_units']=current_custom_units()
  return result
 
 def _inspect_document(path,*,original_name=None,default_kind=None,selection=None):
@@ -371,7 +390,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  timings['business_clean_and_identity_ms']=(time.perf_counter()-stage)*1000
  for table in tables:
   table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations')},**table.reference}
-  table.reference['business_parser_version']='source-business-2026.12.03.3'
+  table.reference['business_parser_version']='source-business-2026.12.03.4'
   if engineering.get('coordinate_system_text'):
    table.reference.setdefault('coordinate_system_text',engineering['coordinate_system_text'])
   if engineering.get('coordinate_datum_name'):
@@ -589,8 +608,14 @@ def _source_units(stations, reference, source_rows=None):
         for key in RATE_FIELDS & item.keys():
             original_unit=reference.get('source_units',{}).get(key)
             if original_unit:
-                factor,_=convert_quantity(1,key,original_unit)
+                factor,_=convert_quantity(1,key,original_unit,{'customUnits':reference.get('parser_custom_units',[])})
                 item[key]=float(item[key])/factor
+        from app.shared.engineering_units import convert_between,dimension,CANONICAL_BY_DIMENSION
+        for key,declared_unit in reference.get('source_units',{}).items():
+            dim=dimension(key)
+            if key not in item or dim is None or key in RATE_FIELDS or item[key] is None:continue
+            canonical_value=float(item[key])*scale if dim=='length' else float(item[key])/angular_scale if dim=='angle' else float(item[key])
+            item[key]=convert_between(canonical_value,dim,CANONICAL_BY_DIMENSION[dim],declared_unit,{'customUnits':reference.get('parser_custom_units',[])})
         if item.get('dogleg') is not None:item['dls']=item['dogleg']
         if item.get('offset_n') is not None and item.get('offset_e') is not None:
             n,e=item['offset_n'],item['offset_e'];item['closure_distance']=math.hypot(n,e);item['closure_azimuth']=math.degrees(math.atan2(e,n))%360

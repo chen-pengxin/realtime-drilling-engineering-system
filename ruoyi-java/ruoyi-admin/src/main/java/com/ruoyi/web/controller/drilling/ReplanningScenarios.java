@@ -6,14 +6,17 @@ import com.alibaba.fastjson.serializer.SerializerFeature;
 
 /** Complete, independent engineering defaults for each replanning scene. */
 final class ReplanningScenarios {
-    static final List<String> SCENES=List.of("DROP","BUILD","TURN","HOLD","OBSTACLE");
+    static final List<String> SCENES=List.of("DEVIATION","COLLISION");
+    static String canonicalScene(String value){return switch(value){case "BUILD","DROP","TURN","HOLD"->"DEVIATION";case "OBSTACLE"->"COLLISION";default->value;};}
     private ReplanningScenarios() {}
     @SuppressWarnings("unchecked")
     static Map<String,Object> copy(Map<?,?> value){return JSON.parseObject(JSON.toJSONString(value,SerializerFeature.WriteMapNullValue),Map.class);}
     @SuppressWarnings("unchecked")
     static void normalize(Map<String,Object> planning, Object stored) {
         var base=copy(planning);base.remove("scenarios");
-        Map<?,?> existing=stored instanceof Map<?,?> map?map:Map.of();
+        var existing=new LinkedHashMap<String,Object>();if(stored instanceof Map<?,?> map)map.forEach((k,v)->existing.put(String.valueOf(k),v));
+        if(!existing.containsKey("DEVIATION")&&existing.containsKey("BUILD"))existing.put("DEVIATION",existing.get("BUILD"));
+        if(!existing.containsKey("COLLISION")&&existing.containsKey("OBSTACLE"))existing.put("COLLISION",existing.get("OBSTACLE"));
         var result=new LinkedHashMap<String,Object>();
         for(String scene:SCENES){
             var p=copy(base);
@@ -29,7 +32,7 @@ final class ReplanningScenarios {
             var attitude=new LinkedHashMap<String,Object>(Map.of("constrainAttitude",target.get("inclination")!=null||target.get("azimuth")!=null,"inclinationToleranceDeg",.5,"azimuthToleranceDeg",.5));
             if(p.get("targetConstraints") instanceof Map<?,?> savedAttitude)attitude.putAll(copy(savedAttitude));
             p.put("targetConstraints",attitude);
-            if(!existing.containsKey(scene)&&scene.equals("OBSTACLE")){
+            if(!existing.containsKey(scene)&&scene.equals("COLLISION")){
                 p.put("maxDoglegDegPer30m",10.0);
                 if(p.get("segmentBounds") instanceof List<?> bounds){
                     String mode=String.valueOf(((Map<?,?>)p.get("nativeOptions")).getOrDefault("trajectory_mode",null));
@@ -41,8 +44,8 @@ final class ReplanningScenarios {
                     }
                 }
             }
-            if(!(existing.get(scene) instanceof Map<?,?> saved)||!saved.containsKey("maxInclinationRateDegPer30m"))p.put("maxInclinationRateDegPer30m",scene.equals("OBSTACLE")?8.0:null);
-            if(!(existing.get(scene) instanceof Map<?,?> saved)||!saved.containsKey("maxAzimuthRateDegPer30m"))p.put("maxAzimuthRateDegPer30m",scene.equals("OBSTACLE")?8.0:null);
+            if(!(existing.get(scene) instanceof Map<?,?> saved)||!saved.containsKey("maxInclinationRateDegPer30m"))p.put("maxInclinationRateDegPer30m",scene.equals("COLLISION")?8.0:null);
+            if(!(existing.get(scene) instanceof Map<?,?> saved)||!saved.containsKey("maxAzimuthRateDegPer30m"))p.put("maxAzimuthRateDegPer30m",scene.equals("COLLISION")?8.0:null);
             result.put(scene,p);
         }
         planning.put("scenarios",result);
@@ -73,7 +76,7 @@ final class ReplanningScenarios {
     }
     static void validateProfiles(Map<?,?> planning){
         if(!(planning.get("scenarios") instanceof Map<?,?> stored))return;
-        for(Object key:stored.keySet())if(!SCENES.contains(String.valueOf(key))&&!"TREND".equals(String.valueOf(key)))throw new IllegalArgumentException("未知再规划场景："+key);
+        for(Object key:stored.keySet())if(!SCENES.contains(canonicalScene(String.valueOf(key)))&&!"TREND".equals(String.valueOf(key)))throw new IllegalArgumentException("未知再规划场景："+key);
         var normalized=copy(planning);normalize(normalized,stored);
         for(String scene:SCENES){
             var p=select(normalized,scene);
@@ -108,6 +111,7 @@ final class ReplanningScenarios {
         if(!Double.isFinite(value))throw new IllegalArgumentException(key+"必须是有限数字");return value;
     }
     static Map<String,Object> select(Map<?,?> planning,String scene){
+        scene=canonicalScene(scene);
         if(!SCENES.contains(scene))throw new IllegalArgumentException("未知再规划场景");
         var profiles=(Map<?,?>)planning.get("scenarios");return copy((Map<?,?>)profiles.get(scene));
     }

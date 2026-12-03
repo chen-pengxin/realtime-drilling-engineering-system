@@ -9,7 +9,6 @@
       </div>
       <app-main />
       <RealtimeMonitor />
-      <EngineConfirmation />
       <settings ref="settingRef" />
     </div>
   </div>
@@ -21,7 +20,6 @@ import Sidebar from './components/Sidebar/index.vue'
 import { AppMain, Navbar, Settings, TagsView } from './components'
 import useAppStore from '@/store/modules/app'
 import useSettingsStore from '@/store/modules/settings'
-import EngineConfirmation from '@/views/drilling/layout/EngineConfirmation.vue'
 import RealtimeMonitor from '@/views/drilling/layout/RealtimeMonitor.vue'
 
 const settingsStore = useSettingsStore()

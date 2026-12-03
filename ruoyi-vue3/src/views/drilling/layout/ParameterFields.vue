@@ -10,8 +10,9 @@
         <el-tag v-if="key==='type'" type="info">{{errorModelName(value)}}</el-tag>
         <el-select v-else-if="parameterChoices[key]" :model-value="value" @update:model-value="set(key,$event)"><el-option v-for="(text,code) in parameterChoices[key]" :key="code" :label="text" :value="code" /></el-select>
         <el-switch v-else-if="typeof value==='boolean'" :model-value="value" @update:model-value="set(key,$event)" />
+        <QuantityInput v-else-if="typeof value==='number'&&fieldDimension(key)" :quantity="key" :canonical-unit="nativeUnit(key)" :model-value="value" :step="step(value)" @update:model-value="set(key,$event)"/>
         <el-input-number v-else-if="typeof value==='number'" :model-value="value" controls-position="right" :step="step(value)" @update:model-value="set(key,$event)" />
-        <ParameterArray v-else-if="Array.isArray(value)&&!Array.isArray(value[0]?.[0])" :model-value="value" :symmetric="['cov_nev_m2','start_cov_nev_m2','correlation'].includes(key)" :axis-labels="key==='inclination_bounds_deg'?['下限','上限']:undefined" @update:model-value="set(key,$event)" />
+        <ParameterArray :quantity="fieldDimension(key)?key:undefined" :canonical-unit="nativeUnit(key)" v-else-if="Array.isArray(value)&&!Array.isArray(value[0]?.[0])" :model-value="value" :symmetric="['cov_nev_m2','start_cov_nev_m2','correlation'].includes(key)" :axis-labels="key==='inclination_bounds_deg'?['下限','上限']:undefined" @update:model-value="set(key,$event)" />
         <el-input v-else-if="Array.isArray(value)" :model-value="JSON.stringify(value)" type="textarea" :autosize="{minRows:2,maxRows:10}" @change="array(key,$event)" />
         <el-input v-else :model-value="value" @update:model-value="set(key,$event)" />
       </el-form-item>
@@ -24,6 +25,7 @@
 import {computed,reactive,watch} from 'vue'
 import {ElMessage} from 'element-plus'
 import {errorModelName,errorParameterLabel,errorParameterMetadata,parameterChoices} from '@/utils/engineeringErrorModels'
+import {fieldDimension} from '@/utils/engineeringUnits'
 import ParameterArray from './ParameterArray.vue'
 import CovarianceTable from './CovarianceTable.vue'
 defineOptions({name:'ParameterFields'})
@@ -90,7 +92,8 @@ const labels={
   sf_threshold:'分离系数阈值',
   centerline_optimization_buffer_m:'中心距优化裕量（m）'
 }
-const label=k=>errorParameterMetadata[k]?errorParameterLabel(k):labels[k]||k
+const label=k=>{const name=errorParameterMetadata[k]?errorParameterLabel(k):labels[k]||k;return fieldDimension(k)?name.replace(/[（(][^()（）]+[）)]$/,''):name}
+const nativeUnit=key=>{const unit=errorParameterMetadata[key]?.[1];return unit&&unit!=='无量纲'?unit:undefined}
 const step=v=>v===0?0.01:Math.min(1,10**Math.floor(Math.log10(Math.abs(v))))
 const expanded=reactive({})
 watch(()=>Object.keys(props.modelValue),keys=>{for(const key of keys)if(!expanded[key])expanded[key]=[key]},{immediate:true})

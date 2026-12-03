@@ -151,7 +151,7 @@ public class AutomationCoordinator {
       parent.get("event_id"),parent.get("field_id"),bore,stage,JSON.toJSONString(input,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect));
   }
   private void execute(Map<String,Object> job){
-    long started=System.nanoTime();String stage=job.get("stage").toString();
+    long started=System.nanoTime();String stage="PREDICTED_COLLISION".equals(job.get("stage"))?"REPLANNING_ASSESSMENT":job.get("stage").toString();
     long startedEpoch=System.currentTimeMillis();
     var input=AutomationInputs.obj(job.get("input_json"));
     try{
@@ -191,15 +191,14 @@ public class AutomationCoordinator {
         complete(job,"SUCCEEDED",Map.of("message","已通知后台增量训练调度器"));return;
       }
       if("PREDICTION".equals(stage)){predict(job,input);return;}
-      if("PREDICTED_COLLISION".equals(stage)){
+      if("REPLANNING_ASSESSMENT".equals(stage)){
         var base=db.queryForList("SELECT status FROM drilling_automation_job WHERE field_id=? AND wellbore_id=? AND stage='COLLISION' AND status IN ('RUNNING','QUEUED','RETRY') LIMIT 1",job.get("field_id"),job.get("wellbore_id"));
         if(!base.isEmpty()){
           db.update("UPDATE drilling_automation_job SET status='QUEUED',attempts=GREATEST(0,attempts-1),owner=NULL,lease_until=NULL,available_at=TIMESTAMPADD(MICROSECOND,250000,CURRENT_TIMESTAMP(3)) WHERE job_id=? AND owner=?",job.get("job_id"),owner);return;
         }
       }
-      var approved=db.queryForList("SELECT policy_hash,profiles_json FROM drilling_automation_approval WHERE field_id=? AND policy_hash=?",input.get("field_id"),NativeEngineSupport.automationPolicyHash(sealedDefaults));
-      if(approved.isEmpty())throw new Waiting("WAITING_CONFIGURATION","请在工程参数中确认自动防碰和再规划使用的配置");
-      if(!inputs.approvedProfiles(input,approved.get(0).get("profiles_json")))throw new Waiting("WAITING_CONFIGURATION","当前轨迹使用了新的测量工具或误差参数，请人工核对后确认配置");
+      NativeEngineSupport.modelPayload(sealedDefaults);
+      QuantityUnitPolicy.validate(AutomationInputs.obj(sealedDefaults.get("quantityUnits")));
       Map<String,Object> request;
       if("REPLANNING".equals(stage)){
         if(deferReplanning(job,policy))return;
@@ -219,7 +218,7 @@ public class AutomationCoordinator {
         try{predictionAssessment.attach(request,sealedDefaults,AutomationInputs.obj(input.get("prediction_result")));}
         catch(IllegalArgumentException e){if(!Boolean.TRUE.equals(AutomationInputs.obj(request.get("native_options")).get("known_collision_risk")))throw new Waiting("WAITING_PREDICTION",e.getMessage());}
       }
-      if("PREDICTED_COLLISION".equals(stage)){
+      if("REPLANNING_ASSESSMENT".equals(stage)){
         try{
           var planning=new LinkedHashMap<String,Object>();planning.put("field_id",input.get("field_id"));planning.put("current_survey_version_id",input.get("survey_version_id"));planning.put("history",request.get("reference"));planning.put("input_versions",request.get("input_versions"));
           var context=predictionAssessment.attach(planning,sealedDefaults,AutomationInputs.obj(input.get("prediction_result")));
@@ -230,7 +229,7 @@ public class AutomationCoordinator {
         }catch(IllegalArgumentException e){throw new Waiting("WAITING_INPUT",e.getMessage());}
       }
       var finalDeviationAudit=deviationAudit;
-      if("PREDICTED_COLLISION".equals(stage)&&AutomationInputs.rows(request.get("neighbors")).isEmpty()){completeDeviationOnly(job,input,deviationAudit,policy);return;}
+      if("REPLANNING_ASSESSMENT".equals(stage)&&AutomationInputs.rows(request.get("neighbors")).isEmpty()){completeDeviationOnly(job,input,deviationAudit,policy);return;}
       var wire=new LinkedHashMap<>(request);wire.remove("input_versions");
       long algorithmStarted=System.nanoTime();
       var output=engine.json("REPLANNING".equals(stage)?"/trajectory-plan/solve":"/anti-collision/network-scan",wire);
@@ -261,7 +260,7 @@ public class AutomationCoordinator {
           String source="COLLISION".equals(stage)?"ACTUAL":"PREDICTED";
           String level=riskLevel(stage,bound,output);output.put("replanning_risk_level",level);
           boolean collisionTrigger=triggers.replan(bound,source,level,policy);
-          boolean deviationTrigger="PREDICTED_COLLISION".equals(stage)&&"COMPLETED".equals(finalDeviationAudit.get("status"))&&triggers.deviation(bound,Boolean.TRUE.equals(finalDeviationAudit.get("requires_adjustment")),policy);
+          boolean deviationTrigger="REPLANNING_ASSESSMENT".equals(stage)&&"COMPLETED".equals(finalDeviationAudit.get("status"))&&triggers.deviation(bound,Boolean.TRUE.equals(finalDeviationAudit.get("requires_adjustment")),policy);
           if(collisionTrigger||deviationTrigger){
             var next=new LinkedHashMap<>(bound);next.put("risk_job_id",job.get("job_id"));next.put("risk_level",level);next.put("risk_source",source);next.put("refresh_before_planning",true);enqueue(job,job.get("wellbore_id"),"REPLANNING",next);
           }
@@ -293,7 +292,7 @@ public class AutomationCoordinator {
       db.update("INSERT INTO prediction_task(task_id,field_id,well_id,survey_version_id,prediction_step,model_version,device,status,input_summary_json,result_json,create_by) VALUES(?,?,?,?,?,?,?,'SUCCEEDED',?,?,'closed-loop') ON DUPLICATE KEY UPDATE task_id=VALUES(task_id)",task,input.get("field_id"),input.get("well_id"),input.get("survey_version_id"),PredictionAssessmentPolicy.trendLength(p),prediction.get("model_version").toString(),p.getOrDefault("device","auto"),JSON.toJSONString(input),JSON.toJSONString(saved));
       Long id=db.queryForObject("SELECT prediction_id FROM prediction_task WHERE task_id=?",Long.class,task);
       snapshots.capture("PREDICTION",id,AutomationInputs.id(input.get("field_id")),input);
-      var next=new LinkedHashMap<>(input);next.put("predicted_stations",predicted);next.put("prediction_result",prediction);next.put("prediction_task_id",task);if(fresh&&AutomationPolicy.stageEnabled(AutomationPolicy.from(defaults),"PREDICTED_COLLISION"))enqueue(job,job.get("wellbore_id"),"PREDICTED_COLLISION",next);
+      var next=new LinkedHashMap<>(input);next.put("predicted_stations",predicted);next.put("prediction_result",prediction);next.put("prediction_task_id",task);if(fresh&&AutomationPolicy.stageEnabled(AutomationPolicy.from(defaults),"REPLANNING_ASSESSMENT"))enqueue(job,job.get("wellbore_id"),"REPLANNING_ASSESSMENT",next);
       triggers.fired(input,"PREDICTION");finish(job,fresh?"SUCCEEDED":"LAGGING",Map.of("prediction_task_id",task,"model_version_id",prediction.get("model_version"),"input_is_current",fresh));
     });
   }
@@ -303,7 +302,7 @@ public class AutomationCoordinator {
   void completeDeviationOnly(Map<String,Object> job,Map<String,Object> input,Map<String,Object> audit,Map<String,Object> policy){
     tx.executeWithoutResult(s->{
       if(!own(job))return;inputs.lockPublication(AutomationInputs.id(input.get("field_id")));
-      boolean fresh=current(input,"PREDICTED_COLLISION"),completed="COMPLETED".equals(audit.get("status"));
+      boolean fresh=current(input,"REPLANNING_ASSESSMENT"),completed="COMPLETED".equals(audit.get("status"));
       persistDeviation(input,audit);
       if(fresh&&completed&&AutomationPolicy.enabled(policy,"replanningEnabled")&&triggers.deviation(input,Boolean.TRUE.equals(audit.get("requires_adjustment")),policy)){
         var next=new LinkedHashMap<>(input);next.put("risk_source","PREDICTED");next.put("risk_job_id",job.get("job_id"));next.put("refresh_before_planning",true);enqueue(job,job.get("wellbore_id"),"REPLANNING",next);
@@ -330,7 +329,7 @@ public class AutomationCoordinator {
   private boolean current(Map<String,Object> input,String stage){return configurationCurrent(input,stage)&&inputs.matchesHeads(input,false);}
   private boolean appendCompatible(Map<String,Object> input,String stage){return configurationCurrent(input,stage)&&inputs.matchesHeads(input,true);}
   private static String riskLevel(String stage,Map<String,Object> input,Map<String,Object> output){
-    if(!"PREDICTED_COLLISION".equals(stage))return String.valueOf(output.get("operational_risk_level"));
+    if(!"REPLANNING_ASSESSMENT".equals(stage))return String.valueOf(output.get("operational_risk_level"));
     double measured=((Number)input.get("maximum_md")).doubleValue();String level="BLUE";
     for(var pair:AutomationInputs.rows(output.get("results")))for(var point:AutomationInputs.rows(pair.get("profile")))
       if(point.get("md") instanceof Number n&&n.doubleValue()>measured&&AutomationPolicy.rank(point.get("operating_risk_level"))>AutomationPolicy.rank(level))level=String.valueOf(point.get("operating_risk_level"));

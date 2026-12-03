@@ -14,7 +14,10 @@ def reduce_trajectory(rows,reference,*,target_reference=None,preserve_stored=Fal
     source=dict(reference);unit=source.get('length_unit','m');angle=source.get('angle_unit','deg')
     if unit not in ('m','ft') or angle not in ('deg','rad'):raise ValueError('不支持的单位')
     scale=.3048 if unit=='ft' else 1.;ascale=180/math.pi if angle=='rad' else 1.
-    normalized=[{**r,'md':float(r['md'])*scale,'inclination':float(r['inclination'])*ascale,'azimuth':grid_azimuth(float(r['azimuth'])*ascale,source.get('north_reference','GRID_NORTH'),float(source.get('magnetic_declination',0)),float(source.get('meridian_convergence',0)))} for r in rows]
+    from app.shared.engineering_units import convert_quantity
+    declared=source.get('field_units') or {}
+    def quantity(row,key):return convert_quantity(row[key],key,declared.get(key) or (unit if key=='md' else angle))[0]
+    normalized=[{**r,'md':quantity(r,'md'),'inclination':quantity(r,'inclination'),'azimuth':grid_azimuth(quantity(r,'azimuth'),source.get('north_reference','GRID_NORTH'),float(source.get('magnetic_declination',0)),float(source.get('meridian_convergence',0)))} for r in rows]
     origin=tuple(float(source.get(k,0))*scale for k in ('origin_north','origin_east','origin_tvd'))
     st=compute_minimum_curvature(normalized,origin)
     if preserve_stored:

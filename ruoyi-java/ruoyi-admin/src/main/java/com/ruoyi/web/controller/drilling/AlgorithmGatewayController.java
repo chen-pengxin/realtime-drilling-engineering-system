@@ -351,7 +351,7 @@ public class AlgorithmGatewayController
         var constraints=SourceRegistryController.obj(plan.get("constraint_json"));
         var identities=constraints.get("input_versions") instanceof List<?> list?list:List.of();
         var defaults=loadFieldDefaults(fieldId);
-        nativeEngine.requireConfirmed(fieldId);
+        nativeEngine.requireConfiguration(fieldId);
         Long referenceId=requiredLongFromValue(plan.get("current_survey_version_id"));
         var version=trajectoryInputs.version(fieldId,referenceId);
         var frame=SourceRegistryController.obj(version.get("reference"));
@@ -1728,7 +1728,7 @@ public class AlgorithmGatewayController
         Map<String, Object> defaults = loadFieldDefaults(fieldId, stageTiming);
         putStageTiming(stageTiming, "field_defaults_total_seconds", stage);
         stage = System.nanoTime();
-        nativeEngine.requireConfirmed(fieldId, stageTiming);
+        nativeEngine.requireConfiguration(fieldId, stageTiming);
         putStageTiming(stageTiming, "require_confirmation_total_seconds", stage);
         stage = System.nanoTime();
         if(path.endsWith("/network-scan")||path.startsWith("/trajectory-plan/"))payload.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));

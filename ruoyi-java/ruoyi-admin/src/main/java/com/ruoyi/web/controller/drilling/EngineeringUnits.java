@@ -24,10 +24,10 @@ final class EngineeringUnits {
     var units=SourceRegistryController.obj(reference.get("field_units"));
     var canonicalUnits=new LinkedHashMap<String,Object>();
     for(var entry:units.entrySet())if(row.get(entry.getKey()) instanceof Number n){
-      String key=entry.getKey(),u=entry.getValue().toString().toLowerCase(Locale.ROOT).replace(" ","");
-      if(LENGTH.contains(key)&&Set.of("ft","feet").contains(u))row.put(key,n.doubleValue()*.3048);
-      if(ANGLES.contains(key)&&"rad".equals(u))row.put(key,Math.toDegrees(n.doubleValue()));
-      canonicalUnits.put(key,unit(key,30));
+      String key=entry.getKey(),u=entry.getValue().toString();String dimension=QuantityUnitPolicy.dimension(key);
+      if(dimension!=null){try{row.put(key,QuantityUnitPolicy.convert(n.doubleValue(),dimension,u,QuantityUnitPolicy.CANONICAL.get(dimension),Map.of()));canonicalUnits.put(key,QuantityUnitPolicy.CANONICAL.get(dimension));}catch(IllegalArgumentException error){row.remove(key);}}
+      else canonicalUnits.put(key,u);
+
     }
     // Ordinary Chinese survey N/E columns are wellhead offsets. Only an
     // explicitly projected source with a declared wellhead can be translated.

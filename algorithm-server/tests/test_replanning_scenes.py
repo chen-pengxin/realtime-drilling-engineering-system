@@ -28,13 +28,13 @@ class ReplanningScenesTest(unittest.TestCase):
         self.assertNotIn('maxiter',d['DROP']['nativeOptions']['solver'])
     def test_recognition(self):
         for expected in ('NO_ADJUSTMENT','BUILD','DROP','TURN','HOLD'):
-            _,audit=resolve(self.payload(expected));self.assertEqual(audit['selected_scene'],expected)
+            _,audit=resolve(self.payload(expected));self.assertEqual(audit['selected_scene'],'NO_ADJUSTMENT' if expected=='NO_ADJUSTMENT' else 'DEVIATION')
     def test_rates_and_rejection(self):
         di,da=rates(np.array([0,30]),np.array([45,54]),np.array([359,1]));self.assertEqual(di[0],9);self.assertEqual(da[0],2)
         r={'trajectory':[dict(md=0,inclination=45,azimuth=0),dict(md=30,inclination=54,azimuth=0)],'status':'SUCCESS','feasible_solution':True}
         audit_result(r,PlanningConstraints(max_inclination_rate_deg_per_30m=8));self.assertFalse(r['feasible_solution'])
     def test_obstacle_profile_background(self):
-        p=self.payload();p['native_options'].update(planning_scene='OBSTACLE',known_collision_risk=True);q,a=resolve(p);self.assertEqual(a['selected_scene'],'OBSTACLE')
+        p=self.payload();p['native_options'].update(planning_scene='OBSTACLE',known_collision_risk=True);q,a=resolve(p);self.assertEqual(a['selected_scene'],'COLLISION')
 
     def test_profile_target_bounds_and_worker_resolution_are_atomic(self):
         p=self.payload('BUILD')
@@ -91,7 +91,7 @@ class ReplanningScenesTest(unittest.TestCase):
         p=self.payload('BUILD');p['target']={'north':200,'east':0,'tvd':1050}
         p['native_options'].update(planning_scene='BUILD',scene_selection='AUTO',scenario_profiles={'BUILD':{'maxDoglegDegPer30m':6}})
         selected,audit=resolve(p)
-        self.assertEqual(audit['selected_scene'],'BUILD')
+        self.assertEqual(audit['selected_scene'],'DEVIATION')
         again,second=resolve(selected.model_dump());self.assertEqual(second,audit)
 
     def test_no_adjustment_skips_all_solver_workers(self):
@@ -105,7 +105,7 @@ class ReplanningScenesTest(unittest.TestCase):
                 self.assertEqual(result['status'],'NOT_REQUIRED');self.assertEqual(result['trajectory'],[])
     def test_collision_risk_overrides_a_target_hitting_trend(self):
         p=self.payload();p['native_options']['known_collision_risk']=True
-        _,audit=resolve(p);self.assertEqual(audit['selected_scene'],'OBSTACLE')
+        _,audit=resolve(p);self.assertEqual(audit['selected_scene'],'COLLISION')
     def test_legacy_trend_is_migrated_to_a_state_not_a_scene(self):
         p=self.payload();p['native_options']['planning_scene']='TREND'
         _,audit=resolve(p);self.assertEqual(audit['selected_scene'],'NO_ADJUSTMENT')
@@ -134,11 +134,11 @@ class ReplanningScenesTest(unittest.TestCase):
             for row in p['native_options']['prediction_assessment'][key]:row['north']+=1000*s;row['tvd']+=1000*s-1000
         p['history']={'canonical_coordinates':True,'stations':[{'md':0,'inclination':45,'azimuth':0,'north':0,'east':0,'tvd':0},{'md':1000,'inclination':45,'azimuth':0,'north':1000*s,'east':0,'tvd':1000*s}]}
         p['obstacles']=[{'canonical_coordinates':True,'stations':[{'md':0,'inclination':45,'azimuth':0,'north':0,'east':6,'tvd':0},{'md':2200,'inclination':45,'azimuth':0,'north':2200*s,'east':6,'tvd':2200*s}]}]
-        _,audit=resolve(p);self.assertFalse(audit['exceeded_planes']);self.assertEqual(audit['selected_scene'],'OBSTACLE')
+        _,audit=resolve(p);self.assertFalse(audit['exceeded_planes']);self.assertEqual(audit['selected_scene'],'COLLISION')
         p['target']['east']=100
         p['native_options']['prediction_assessment']['predicted_stations'][-1]['east']=100
         p['native_options'].update(planning_scene='BUILD',scene_selection='AUTO',scenario_profiles={'OBSTACLE':{'maxDoglegDegPer30m':10,'nativeOptions':{'trajectory_mode':'arc-straight','n_segments':3}}})
-        selected,audit=resolve(p);self.assertTrue(audit['exceeded_planes']);self.assertEqual(audit['selected_scene'],'OBSTACLE');self.assertEqual(selected.max_dogleg_deg_per_30m,10)
+        selected,audit=resolve(p);self.assertTrue(audit['exceeded_planes']);self.assertEqual(audit['selected_scene'],'COLLISION');self.assertEqual(selected.max_dogleg_deg_per_30m,10)
 
 if __name__=='__main__':unittest.main()
 

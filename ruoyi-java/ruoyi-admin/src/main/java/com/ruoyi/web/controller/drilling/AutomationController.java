@@ -38,7 +38,7 @@ public class AutomationController {
     var selected=new LinkedHashMap<String,Map<String,Object>>();
     for(var job:jobs){
       var sealed=AutomationInputs.obj(job.get("input_json"));job.remove("input_json");
-      String stage=job.get("stage").toString();selected.putIfAbsent(stage,job);
+      String stage="REPLANNING_ASSESSMENT".equals(job.get("stage"))?"PREDICTED_COLLISION":job.get("stage").toString();selected.putIfAbsent(stage,job);
       if(!Set.of("COLLISION","PREDICTED_COLLISION","PREDICTION").contains(stage))continue;
       if(!includePredicted&&!"COLLISION".equals(stage))continue;
       String resultKey=stage.equals("COLLISION")?"network":stage.equals("PREDICTED_COLLISION")?"predicted_network":"prediction";

@@ -77,22 +77,7 @@ def evaluate(context, start_md):
         planes[name]={**limit.model_dump(),'value_m':worst['planes'][name]['value_m'],'md':worst['md'],
                       'exceeded':any(sample['planes'][name]['exceeded'] for sample in samples)}
     active=sorted(name for name,row in planes.items() if row['exceeded'])
-    scene='NO_ADJUSTMENT'
-    if active:
-        # Use only the selected, exceeded planes to identify the correction.
-        # These are spatial errors, never fixed inclination/azimuth gates.
-        turn=0.; inclination=0.; signed=0.
-        for name in active:
-            threshold=planes[name]['threshold_m']
-            strongest=max((sample for sample in samples if sample['planes'][name]['exceeded']),key=lambda sample:sample['planes'][name]['value_m'])
-            if name in ('horizontal','normal'):turn=max(turn,abs(strongest['lateral_component_m'])/threshold)
-            component=strongest['delta_north_m'] if name=='horizontal' else strongest['normal_inclination_component_m']
-            score=abs(component)/threshold
-            if score>inclination:inclination=score;signed=component
-        if abs(math.sin(i))<1e-8 and (abs(along)>1e-8 or abs(lateral)>1e-8):scene='BUILD'
-        elif turn>inclination:scene='TURN'
-        elif abs(signed)>1e-8:scene='BUILD' if signed<0 else 'DROP'
-        else:scene='HOLD'
+    scene='DEVIATION' if active else 'NO_ADJUSTMENT'
     return {'status':'COMPLETED','scene':scene,'requires_adjustment':bool(active),'assessment_basis':'PREDICTED_ROD_ENDPOINT_PLANES',
             'prediction_window':positions,'planes':planes,'plane_samples':samples,'exceeded_planes':active,
             'design_endpoint':final['design'],'predicted_endpoint':final['predicted'],

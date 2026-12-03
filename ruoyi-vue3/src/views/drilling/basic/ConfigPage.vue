@@ -11,46 +11,46 @@
               <el-form-item label="不确定性模型"><el-select :model-value="configForm.algorithmDefaults.errorModel.modelVersion" @change="changeModel"><el-option v-for="m in categoryModels" :key="m.name" :label="errorModelName(m.name)" :value="m.name"/></el-select></el-form-item>
               <el-form-item label="不确定模型计算方法"><el-select v-model="configForm.algorithmDefaults.errorModel.radiusMethod"><el-option v-for="(label,key) in radiusMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
               <el-form-item label="井筒中心距计算"><el-select v-model="configForm.algorithmDefaults.errorModel.distanceMethod"><el-option v-for="(label,key) in distanceMethodNames" :key="key" :value="key" :label="label"/></el-select></el-form-item>
-              <el-form-item label="扫描步长（m）"><el-input-number v-model="configForm.algorithmDefaults.scanStep" :min="0.1" :step="0.5"/></el-form-item>
+              <el-form-item label="扫描步长"><QuantityInput quantity="scanStep" canonical-unit="m" v-model="configForm.algorithmDefaults.scanStep" :min="0.1" :step="0.5"/></el-form-item>
               <el-form-item label="误差椭球颜色"><div class="ellipsoid-color"><input type="color" aria-label="选择误差椭球颜色" :value="ellipsoidColor" @input="configForm.algorithmDefaults.errorModel.ellipsoidColor=$event.target.value"/><el-input v-model="configForm.algorithmDefaults.errorModel.ellipsoidColor" aria-label="误差椭球颜色值" placeholder="#dc2626" maxlength="7"/></div></el-form-item>
             </div></div></details>
             <details open class="parameter-group"><summary>默认误差参数</summary><ErrorModelSettings v-model="configForm.algorithmDefaults.errorModel.settings"/></details>
             <details :open="route.query.tab==='separationFactor'" class="parameter-group" id="separationFactor"><summary>分离系数计算公式</summary><div class="config-section"><div class="field-grid">
               <el-form-item class="formula-field" label="分离系数组合方法"><el-select v-model="sfMethodSelection" :disabled="sfFormulaLocked" class="mb12"><el-option v-for="option in sfMethodOptions" :key="option.value" :label="option.label" :value="option.value"/></el-select><p v-if="sfFormulaLocked" class="parameter-help">由“按各井误差模型确定”自动设置；如需自定义，先在模型与扫描设置中选择具体计算方法。</p></el-form-item>
               <el-form-item v-if="sfParameterKeys.includes('k')" :label="errorParameterLabel('k')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.k" :min="0.01" :step="0.1"/></el-form-item>
-              <el-form-item :label="errorParameterLabel('referenceDiameterM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.referenceDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
-              <el-form-item :label="errorParameterLabel('neighborDiameterM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.neighborDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
-              <el-form-item v-if="sfParameterKeys.includes('radiiMarginM')" :label="errorParameterLabel('radiiMarginM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.radiiMarginM" :min="0" :step="0.1"/></el-form-item>
-              <el-form-item v-if="sfParameterKeys.includes('sigmaPaM')" :label="errorParameterLabel('sigmaPaM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.sigmaPaM" :min="0" :step="0.01"/></el-form-item>
+              <el-form-item :label="errorParameterLabel('referenceDiameterM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="referenceDiameterM" v-model="configForm.algorithmDefaults.errorModel.referenceDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
+              <el-form-item :label="errorParameterLabel('neighborDiameterM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="neighborDiameterM" v-model="configForm.algorithmDefaults.errorModel.neighborDiameterM" :min="0" :precision="4" :step="0.01"/></el-form-item>
+              <el-form-item v-if="sfParameterKeys.includes('radiiMarginM')" :label="errorParameterLabel('radiiMarginM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="radiiMarginM" v-model="configForm.algorithmDefaults.errorModel.radiiMarginM" :min="0" :step="0.1"/></el-form-item>
+              <el-form-item v-if="sfParameterKeys.includes('sigmaPaM')" :label="errorParameterLabel('sigmaPaM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="sigmaPaM" v-model="configForm.algorithmDefaults.errorModel.sigmaPaM" :min="0" :step="0.01"/></el-form-item>
             </div><SeparationFactorFormula :model="configForm.algorithmDefaults.errorModel"/></div></details>
             <details class="parameter-group" id="scanPrecision"><summary>邻井搜索与扫描精度</summary><div class="config-section">
               <details open class="parameter-group" id="automaticScreening"><summary>自动初筛</summary>
                 <p class="parameter-help">轨迹插值固定使用最小曲率法，按测深分段建立含位置不确定性的包络。使用 KD 树检索候选段，三维方法同时按统一基准下的垂深区间筛选。</p>
                 <div class="field-grid automatic-screening-grid">
                   <el-form-item label="自动初筛方法"><el-select v-model="configForm.algorithmDefaults.neighborScreeningMethod"><el-option v-for="option in neighborScreeningMethods" :key="option.value" :value="option.value" :label="option.label"/></el-select></el-form-item>
-                  <el-form-item label="自动初筛外扩范围（m）"><el-input-number v-model="configForm.algorithmDefaults.neighborSearchMarginM" :min="0" :step="50"/></el-form-item>
-                  <el-form-item label="测深分段长度（m）"><el-input-number v-model="configForm.algorithmDefaults.neighborScreeningSegmentLengthM" :min="1" :max="1000" :step="10"/></el-form-item>
+                  <el-form-item label="自动初筛外扩范围"><QuantityInput quantity="neighborSearchMarginM" canonical-unit="m" v-model="configForm.algorithmDefaults.neighborSearchMarginM" :min="0" :step="50"/></el-form-item>
+                  <el-form-item label="测深分段长度"><QuantityInput quantity="neighborScreeningSegmentLengthM" canonical-unit="m" v-model="configForm.algorithmDefaults.neighborScreeningSegmentLengthM" :min="1" :max="1000" :step="10"/></el-form-item>
                 </div><p class="parameter-help">外扩范围作用于误差包络之外，同时保留可能达到风险阈值的井段。水平面 AABB 不按垂深排除井段；不同井的测深区间不直接比较。新数据到达时复用未变化的包络和扫描结果。</p>
               </details>
               <details class="parameter-group" id="manualScreening"><summary>手动初筛</summary><div class="field-grid">
-                <el-form-item label="手动初筛范围（m）"><el-input-number v-model="configForm.algorithmDefaults.neighborManualSearchRadiusM" :min="0" :step="100"/></el-form-item>
+                <el-form-item label="手动初筛范围"><QuantityInput quantity="neighborManualSearchRadiusM" canonical-unit="m" v-model="configForm.algorithmDefaults.neighborManualSearchRadiusM" :min="0" :step="100"/></el-form-item>
               </div><p class="parameter-help">按整条轨迹水平包围盒之间的距离列出可选邻井。可在邻井列表中手动纳入或排除；手动排除不会被自动初筛覆盖。</p></details>
               <details class="parameter-group" id="geometryPrecision"><summary>扫描精度</summary><div class="field-grid">
-                <el-form-item :label="errorParameterLabel('curveToleranceM')"><el-input-number v-model="configForm.algorithmDefaults.errorModel.curveToleranceM" :min="0.00001" :step="0.001"/></el-form-item>
+                <el-form-item :label="errorParameterLabel('curveToleranceM').replace(/[（(].*[）)]$/,'')"><QuantityInput quantity="curveToleranceM" v-model="configForm.algorithmDefaults.errorModel.curveToleranceM" :min="0.00001" :step="0.001"/></el-form-item>
               </div><p class="parameter-help">弦高误差限控制最小曲率圆弧离散时的最大允许几何偏差，实际用于轨迹加密和初筛包络外扩。数值越小，离散点通常越多、计算量越大。扫描步长在“模型与扫描设置”中配置。</p></details>
             </div></details>
             <details :open="['2','riskThresholds'].includes(route.query.tab)" class="parameter-group" id="riskThresholds"><summary>风险阈值</summary><div class="config-section"><div class="field-grid">
               <el-form-item label="红色分离系数上限"><el-input-number v-model="configForm.algorithmDefaults.thresholds.redSf" :min="0"/></el-form-item>
               <el-form-item label="橙色分离系数上限"><el-input-number v-model="configForm.algorithmDefaults.thresholds.orangeSf" :min="0"/></el-form-item>
               <el-form-item label="黄色分离系数上限"><el-input-number v-model="configForm.algorithmDefaults.thresholds.yellowSf" :min="0"/></el-form-item>
-              <el-form-item label="红色井筒中心距上限（m）"><el-input-number v-model="configForm.algorithmDefaults.thresholds.redDistance" :min="0"/></el-form-item>
+              <el-form-item label="红色井筒中心距上限"><QuantityInput quantity="redDistance" canonical-unit="m" v-model="configForm.algorithmDefaults.thresholds.redDistance" :min="0"/></el-form-item>
             </div><p class="parameter-help">井筒中心距小于或等于红色上限时，直接判为红色；其余按分离系数上限由红、橙、黄依次判级，超过黄色上限为蓝色。</p></div></details>
           </el-tab-pane>
           <el-tab-pane label="单位" name="units"><QuantityUnitSettings v-model="configForm.algorithmDefaults.quantityUnits"/></el-tab-pane>
           <el-tab-pane label="地磁参考" name="geomagnetic"><details open class="parameter-group"><summary>地磁参考</summary><div class="config-section"><GeomagneticSettings v-model="configForm.algorithmDefaults.geomagneticReference"/></div></details></el-tab-pane>
           <el-tab-pane label="轨迹再规划" name="planning"><PlanningScenarioEditor v-model="configForm.algorithmDefaults.planning" :catalog="catalog"/></el-tab-pane>
           <el-tab-pane label="工程闭环配置" name="4">
-            <AutomationTriggerSettings v-model="configForm.algorithmDefaults.automation" v-model:prediction="configForm.algorithmDefaults.prediction" :models="models" :templates="templates" @training="openTrainingSettings"/>
+            <AutomationTriggerSettings v-model="configForm.algorithmDefaults.automation" v-model:prediction="configForm.algorithmDefaults.prediction" v-model:planning="configForm.algorithmDefaults.planning" :models="models" :templates="templates" @training="openTrainingSettings"/>
             <IncrementalLearningDialog v-model="trainingVisible" :field-id="fieldId" :policy="trainingPolicy" :templates="trainingTemplates" :field-name="fields.find(f=>Number(f.field_id)===Number(fieldId))?.field_name" @saved="trainingSaved"/>
           </el-tab-pane>
           <el-tab-pane label="轨迹可视化" name="visualization"><details open class="parameter-group"><summary>轨迹可视化</summary><div class="config-section visualization-config"><TrajectoryStyleSettings v-model="configForm.algorithmDefaults.visualization" :trajectories="parameterBores" engineering /></div></details></el-tab-pane>

@@ -9,7 +9,7 @@
         <el-form :model="form" label-position="top">
           <el-form-item label="数据源"><el-input v-model="form.source" placeholder="WITS-TCP / WITSML-2.0 / SERIAL" /></el-form-item>
           <el-form-item label="接入井眼"><WellboreSelect v-model="form.wellbore_id" :rows="bores" /></el-form-item>
-          <el-form-item label="乱序窗口（m）"><el-input-number v-model="form.reorder_window" :min="0" :max="1000" style="width:100%" /></el-form-item>
+          <el-form-item label="乱序窗口"><QuantityInput quantity="length" canonical-unit="m" v-model="form.reorder_window" :min="0" :max="1000" style="width:100%" /></el-form-item>
           <el-form-item><el-checkbox v-model="form.flush">提交后立即刷新测斜版本</el-checkbox></el-form-item>
           <el-button type="primary" :loading="loading" @click="ingest">提交实时批次</el-button>
         </el-form>

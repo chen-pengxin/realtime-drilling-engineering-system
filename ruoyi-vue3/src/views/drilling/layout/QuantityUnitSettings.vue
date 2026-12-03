@@ -1,14 +1,37 @@
 <template>
-  <details open class="quantity-units"><summary>量纲与单位</summary>
-    <el-form-item label="狗腿度、造斜率与转向率的显示基长（m）"><el-input-number :model-value="modelValue.doglegIntervalM" :min=".0001" :max="10000" :controls="false" @update:model-value="$emit('update:modelValue',{...modelValue,doglegIntervalM:$event})" /></el-form-item>
-    <p>默认按30m表示，可改为25m、100m等基长。数值同步换算，不会只改单位文字。计算与存储仍使用米、度和度/30m。</p>
-    <el-table :data="rows" border><el-table-column prop="name" label="物理量"/><el-table-column prop="unit" label="系统计算单位"/><el-table-column prop="display" label="显示单位"/></el-table>
+ <details open class="quantity-units"><summary>量纲与单位</summary>
+  <p>选择各物理量的显示和输入单位，数值同步换算。数据库和算法仍采用规范单位；原件声明的单位优先用于解析，未声明时保留“未声明”。</p>
+  <el-form-item label="常用单位制"><el-select :model-value="'CUSTOM'" @update:model-value="preset"><el-option label="逐项配置" value="CUSTOM"/><el-option label="公制" value="METRIC"/><el-option label="石油工程英制" value="OILFIELD"/></el-select></el-form-item>
+  <el-form-item label="变化率自定义基长（m）"><el-input-number :model-value="modelValue.doglegIntervalM??30" :min="0.0001" :max="10000" :controls="false" @update:model-value="baseChanged"/></el-form-item>
+  <el-table :data="rows" border max-height="560"><el-table-column prop="name" label="物理量" min-width="190"/><el-table-column label="规范单位" min-width="110"><template #default="s">{{unitLabel(s.row.canonical)}}</template></el-table-column><el-table-column label="显示及输入单位" min-width="220"><template #default="s"><el-select :model-value="selection(s.row.dimension)" @update:model-value="value=>select(s.row.dimension,value)"><el-option v-for="u in options(s.row.dimension)" :key="u.symbol" :value="u.symbol" :label="unitLabel(u.symbol)"/></el-select></template></el-table-column></el-table>
+  <details class="field-units"><summary>单独设置字段单位</summary><p>未单独设置的字段使用上方物理量单位。例如长度使用英尺时，可以将两井井眼直径单独设置为英寸。</p>
+   <el-table :data="overrideRows" border max-height="420"><el-table-column prop="label" label="参数" min-width="180"/><el-table-column label="显示及输入单位" min-width="220"><template #default="s"><el-select :model-value="modelValue.fieldUnits?.[s.row.key]||''" @update:model-value="v=>override(s.row.key,v)"><el-option label="跟随物理量设置" value=""/><el-option v-for="u in unitOptions(fieldDimension(s.row.key),modelValue)" :key="u.symbol" :value="u.symbol" :label="unitLabel(u.symbol)"/></el-select></template></el-table-column></el-table>
   </details>
+  <details class="custom-units"><summary>自定义单位</summary><p>规范值＝输入值×比例系数＋偏移量。仅可为同一物理量增加单位，不可覆盖标准单位或将质量当作力。</p>
+   <el-table :data="modelValue.customUnits||[]" border><el-table-column label="物理量" min-width="150"><template #default="s"><el-select :model-value="s.row.dimension" @update:model-value="v=>custom(s.$index,'dimension',v)"><el-option v-for="(label,key) in dimensionLabels" :key="key" :value="key" :label="label"/></el-select></template></el-table-column><el-table-column label="单位符号" min-width="110"><template #default="s"><el-input :model-value="s.row.symbol" @update:model-value="v=>custom(s.$index,'symbol',v)"/></template></el-table-column><el-table-column label="比例系数" min-width="135"><template #default="s"><el-input-number :model-value="s.row.scale" :controls="false" @update:model-value="v=>custom(s.$index,'scale',v)"/></template></el-table-column><el-table-column label="偏移量" min-width="135"><template #default="s"><el-input-number :model-value="s.row.offset" :controls="false" @update:model-value="v=>custom(s.$index,'offset',v)"/></template></el-table-column><el-table-column label="操作" width="75"><template #default="s"><el-button link type="danger" @click="remove(s.$index)">删除</el-button></template></el-table-column></el-table>
+   <el-button @click="add">添加单位</el-button>
+  </details>
+  <details class="unit-converter"><summary>单位换算核对</summary><div class="converter-grid"><el-select v-model="trial.dimension"><el-option v-for="(label,key) in dimensionLabels" :key="key" :value="key" :label="label"/></el-select><el-input-number v-model="trial.value" :controls="false"/><el-select v-model="trial.from"><el-option v-for="u in options(trial.dimension)" :key="u.symbol" :value="u.symbol" :label="unitLabel(u.symbol)"/></el-select><span>→</span><el-select v-model="trial.to"><el-option v-for="u in options(trial.dimension)" :key="u.symbol" :value="u.symbol" :label="unitLabel(u.symbol)"/></el-select><output>{{result}}</output></div></details>
+  <p>1 in＝25.4 mm；1 tf＝9.80665 kN；1 bar＝0.1 MPa；1 atm＝0.101325 MPa；1 at＝0.0980665 MPa；1 cP＝0.001 Pa·s。质量、力、动力黏度和运动黏度分别换算，量纲不匹配时拒绝对应数值。</p>
+ </details>
 </template>
 <script setup>
-import {computed} from 'vue'
-const props=defineProps({modelValue:{type:Object,default:()=>({doglegIntervalM:30})}})
-defineEmits(['update:modelValue'])
-const rows=computed(()=>[{name:'测深、垂深、位移、半径与允许偏差',unit:'m',display:'m'},{name:'井斜、方位、靶面倾角',unit:'°',display:'°'},{name:'狗腿度、造斜率、转向率',unit:'°/30m',display:`°/${props.modelValue.doglegIntervalM}m`},{name:'轨迹曲率',unit:'rad/m',display:'rad/m'},{name:'钻压',unit:'kN',display:'kN'},{name:'机械钻速',unit:'m/h',display:'m/h'},{name:'排量',unit:'L/s',display:'L/s'},{name:'压力',unit:'MPa',display:'MPa'},{name:'温度',unit:'℃',display:'℃'},{name:'转速',unit:'r/min',display:'r/min'},{name:'重力分量',unit:'m/s²',display:'m/s²'},{name:'磁场分量',unit:'nT',display:'nT'}])
+import {computed,reactive,watch} from 'vue'
+import {dimensionLabels,canonicalUnits,unitOptions,displayUnit,unitLabel,convertUnits,fieldDimension} from '@/utils/engineeringUnits'
+const props=defineProps({modelValue:{type:Object,required:true}}),emit=defineEmits(['update:modelValue'])
+const rows=Object.entries(dimensionLabels).map(([dimension,name])=>({dimension,name,canonical:canonicalUnits[dimension]}))
+const overrideRows=Object.entries({md:'测深',tvd:'垂深',north:'北坐标',east:'东坐标',inclination:'井斜',azimuth:'方位',dogleg:'狗腿度',build_rate:'造斜率',turn_rate:'转向率',referenceDiameterM:'正钻井井眼直径',neighborDiameterM:'邻井井眼直径',scanStep:'防碰扫描步长',thresholdM:'再规划允许偏差',rodLengthM:'预测单根长度',sensorOffsetM:'钻头零长段长度',wob:'钻压',torque:'扭矩',standpipe_pressure:'立管压力',differential_pressure:'压差',temperature:'温度',rop:'机械钻速',flow_rate:'排量',mud_density:'钻井液密度',viscosity:'动力黏度',plastic_viscosity:'塑性黏度',apparent_viscosity:'表观黏度',gamma:'自然伽马',resistivity:'电阻率'}).map(([key,label])=>({key,label}))
+function override(key,value){const fields={...props.modelValue.fieldUnits};if(value)fields[key]=value;else delete fields[key];emit('update:modelValue',{...props.modelValue,fieldUnits:fields})}
+const options=d=>{const out=unitOptions(d,props.modelValue),selected=selection(d);if(!out.some(u=>u.symbol===selected))out.push({symbol:selected});return out}
+const selection=d=>displayUnit(d,props.modelValue)
+function select(d,value){emit('update:modelValue',{...props.modelValue,displayUnits:{...props.modelValue.displayUnits,[d]:value}})}
+function baseChanged(v){const displayUnits={...props.modelValue.displayUnits};delete displayUnits.angularRate;emit('update:modelValue',{...props.modelValue,doglegIntervalM:v,displayUnits})}
+function preset(value){if(value==='CUSTOM')return;const units=value==='METRIC'?{}:{length:'ft',force:'klbf',pressure:'psi',temperature:'°F',speed:'ft/h',flow:'USgal/min',density:'lb/USgal',torque:'lbf.ft',volume:'bbl',angularRate:'deg/100ft'};emit('update:modelValue',{...props.modelValue,displayUnits:units})}
+function custom(index,key,value){emit('update:modelValue',{...props.modelValue,customUnits:props.modelValue.customUnits.map((row,i)=>i===index?{...row,[key]:value}:row)})}
+function add(){emit('update:modelValue',{...props.modelValue,customUnits:[...(props.modelValue.customUnits||[]),{dimension:'length',symbol:'',scale:1,offset:0}]})}
+function remove(index){emit('update:modelValue',{...props.modelValue,customUnits:props.modelValue.customUnits.filter((_,i)=>i!==index)})}
+const trial=reactive({dimension:'length',value:1,from:'in',to:'mm'})
+watch(()=>trial.dimension,d=>{trial.from=canonicalUnits[d];trial.to=canonicalUnits[d]})
+const result=computed(()=>{try{return `${Number(convertUnits(trial.value,trial.dimension,trial.from,trial.to,props.modelValue).toPrecision(12))} ${unitLabel(trial.to)}`}catch(e){return e.message}})
 </script>
-<style scoped>.quantity-units{padding:14px;border:1px solid var(--el-border-color-light)}summary{font-weight:600;margin-bottom:16px}p{line-height:1.7;font-size:13px;color:var(--el-text-color-regular)}</style>
+<style scoped>.quantity-units{padding:14px;border:1px solid var(--el-border-color-light);min-width:0}summary{font-weight:600;cursor:pointer;margin-bottom:16px}p{font-size:13px;line-height:1.7;color:var(--el-text-color-secondary)}.field-units,.custom-units,.unit-converter{margin-top:18px}.converter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:center}.quantity-units :deep(.el-select),.quantity-units :deep(.el-input-number){width:100%;min-width:0}.custom-units>.el-button{margin-top:10px}output{font-weight:600;overflow-wrap:anywhere}</style>

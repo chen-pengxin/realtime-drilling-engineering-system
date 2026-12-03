@@ -5,9 +5,7 @@ import java.util.*;
 /** One system-wide contract for prediction windows and selected plane limits. */
 final class PredictionAssessmentPolicy {
   static Map<String,Object> defaults(){
-    var planes=new LinkedHashMap<String,Object>();
-    for(String name:List.of("horizontal","vertical","normal"))planes.put(name,new LinkedHashMap<>(Map.of("enabled",name.equals("normal"),"thresholdM",5.)));
-    return new LinkedHashMap<>(Map.of("rodLengthM",9.,"controlRods",1,"trendRods",3,"planes",planes));
+    return new LinkedHashMap<>(Map.of("rodLengthM",9.,"controlRods",1,"trendRods",3));
   }
   static Map<String,Object> settings(Map<String,Object> prediction){
     var result=defaults();ReplanningScenarios.merge(result,SourceRegistryController.obj(prediction.get("trajectoryAssessment")));return result;
@@ -18,16 +16,8 @@ final class PredictionAssessmentPolicy {
     if(nc>np||rod*np>1000)throw new IllegalArgumentException("Nc不能大于Np，Np预测长度不能超过1000m");
     return new LinkedHashMap<>(Map.of("zero_length_m",zero,"rod_length_m",rod,"control_rods",(int)nc,"trend_rods",(int)np));
   }
-  static Map<String,Object> planes(Map<String,Object> prediction){
-    var configured=SourceRegistryController.obj(settings(prediction).get("planes"));var result=new LinkedHashMap<String,Object>();
-    if(!Set.of("horizontal","vertical","normal").containsAll(configured.keySet()))throw new IllegalArgumentException("未知偏离判断平面");
-    for(String name:List.of("horizontal","vertical","normal")){
-      var row=SourceRegistryController.obj(configured.get(name));if(!(row.get("enabled") instanceof Boolean))throw new IllegalArgumentException("判断平面启用值必须为布尔值");
-      result.put(name,Map.of("enabled",row.get("enabled"),"threshold_m",number(row,"thresholdM",0,10000,false)));
-    }return result;
-  }
   static double trendLength(Map<String,Object> prediction){var w=windows(prediction);return ((Number)w.get("rod_length_m")).doubleValue()*((Number)w.get("trend_rods")).intValue();}
-  static void validate(Map<String,Object> prediction){windows(prediction);planes(prediction);}
+  static void validate(Map<String,Object> prediction){windows(prediction);}
   static List<Double> horizons(Map<String,Object> prediction){
     var w=windows(prediction);double length=((Number)w.get("rod_length_m")).doubleValue();int count=((Number)w.get("trend_rods")).intValue();
     var result=new ArrayList<Double>();for(int j=0;j<=count;j++)result.add(j*length);return result;

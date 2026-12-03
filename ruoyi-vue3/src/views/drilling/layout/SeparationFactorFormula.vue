@@ -20,8 +20,20 @@
 <script setup>
 import { computed } from 'vue'
 import { separationFactorDetails } from '@/utils/engineeringErrorModels'
+import { useDrillingContext } from '@/views/drilling/composables/useDrillingContext'
+import { displayQuantity,displayUnit,unitLabel,fieldDimension } from '@/utils/engineeringUnits'
 const props=defineProps({model:{type:Object,default:()=>({})},compact:{type:Boolean,default:false}})
-const details=computed(()=>separationFactorDetails(props.model))
+const {configForm}=useDrillingContext()
+const details=computed(()=>{
+  const details=separationFactorDetails(props.model),units=configForm.algorithmDefaults.quantityUnits
+  details.parameters=details.parameters.map(item=>{
+    const key=fieldDimension(item.key)?item.key:item.unit==='m'?'length':item.unit==='m²'?'area':null
+    if(!key)return item
+    const value=typeof item.value==='number'?Number(displayQuantity(item.value,key,units).toPrecision(10)):item.value
+    return {...item,value,unit:unitLabel(displayUnit(key,units))}
+  })
+  return details
+})
 </script>
 <style scoped>
 .sf-formula{box-sizing:border-box;width:100%;min-width:0;padding:12px 14px;border:1px solid var(--el-border-color-light);background:var(--el-fill-color-lighter);color:var(--el-text-color-primary)}

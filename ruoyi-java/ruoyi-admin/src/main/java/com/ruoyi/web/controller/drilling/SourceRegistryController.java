@@ -890,10 +890,10 @@ public class SourceRegistryController {
   private Map<String,Object> timedSourceReuse(Long fieldId,Map<String,Object> source,Map<String,Object> target,String role,String kind,String name,MultipartFile file,long started) throws Exception {
     boolean refreshed=false;var refreshTimings=new LinkedHashMap<String,Object>();
     var oldMetadata=obj(source.get("metadata_json"));Object scope=target==null?oldMetadata.get("import_scope_id"):target.get("node_id");
-    if(!SourceImportPolicy.currentParser(oldMetadata)||!Objects.equals(Objects.toString(scope,""),Objects.toString(oldMetadata.get("import_scope_id"),""))){
+    if(!SourceImportPolicy.currentParser(oldMetadata)||!SourceImportPolicy.currentUnits(oldMetadata,engine.parserCustomUnits())||!Objects.equals(Objects.toString(scope,""),Objects.toString(oldMetadata.get("import_scope_id"),""))){
       // New parser/scope gets a new staged parse, while the archived bytes,
       // canonical file edition and already-published snapshots stay intact.
-      String key=NativeEngineSupport.hash(source.get("file_id")+":"+SourceImportPolicy.PARSER_VERSION+":"+scope);
+      String key=NativeEngineSupport.hash(source.get("file_id")+":"+SourceImportPolicy.PARSER_VERSION+":"+scope+":"+SurveyVersionMetadata.canonical(engine.parserCustomUnits()));
       var staged=db.queryForList("SELECT * FROM drilling_source_document WHERE field_id=? AND source_key=?",fieldId,key);
       if(!staged.isEmpty())source=staged.get(0);
       else {
@@ -1169,6 +1169,7 @@ public class SourceRegistryController {
     metadata.put("well_name",Objects.toString(names.get("well_name"),"井"));metadata.put("wellbore_name",Objects.toString(names.get("wellbore_name"),"井眼"));
     metadata.put("north_reference",north);metadata.put("depth_datum",Objects.toString(reference.get("depth_datum"),"RKB"));
     for(String key:List.of("crs","wellhead_north","wellhead_east","meridian_convergence","magnetic_declination"))if(reference.get(key)!=null)metadata.put(key,reference.get(key));
+    metadata.put("quantity_units",DrillingAlgorithmDefaults.merged(engine.config(fieldId).get("algorithm_defaults_json")).get("quantityUnits"));
     payload.put("metadata",metadata);
     byte[] output=engine.binary("/survey/export",payload);
     String well=Objects.toString(names.get("well_name"),"井").replaceAll("[\\\\/:*?\"<>|]","_");

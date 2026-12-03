@@ -38,7 +38,7 @@ def test_windows_are_configured_in_rods_beyond_the_bit_not_added_twice():
 @pytest.mark.parametrize('delta,scene',[((0,0,0),'NO_ADJUSTMENT'),((-12,0,12),'BUILD'),((12,0,-12),'DROP'),((0,12,0),'TURN')])
 def test_scene_uses_spatial_endpoint_errors(delta,scene):
     audit=evaluate(context(delta),1000)
-    assert audit['scene']==scene
+    assert audit['scene']==('NO_ADJUSTMENT' if scene=='NO_ADJUSTMENT' else 'DEVIATION')
     assert audit['prediction_window']['trend_end_md']==1040
 
 
@@ -48,7 +48,7 @@ def test_unchosen_planes_and_configured_thresholds_never_trigger_deviation():
     c['planes']['horizontal'].update(enabled=True,threshold_m=25)
     assert evaluate(c,1000)['scene']=='NO_ADJUSTMENT'
     c['planes']['horizontal']['threshold_m']=15
-    assert evaluate(c,1000)['scene']=='TURN'
+    assert evaluate(c,1000)['scene']=='DEVIATION'
     c['planes']['horizontal']['threshold_m']=20
     assert not evaluate(c,1000)['requires_adjustment']
 
@@ -67,14 +67,14 @@ def test_vertical_and_horizontal_projection_can_be_selected_independently():
     assert audit['planes']['normal']['value_m']==pytest.approx(0,abs=1e-12)
     assert not audit['requires_adjustment']
     c['planes']['vertical']['enabled']=True
-    assert evaluate(c,1000)['scene']=='HOLD'
+    assert evaluate(c,1000)['scene']=='DEVIATION'
     c=context((0,0,12),inclination=90)
     c['planes']['normal']['enabled']=False;c['planes']['horizontal']['enabled']=True
     assert not evaluate(c,1000)['requires_adjustment']
     c['planes']['vertical']['enabled']=True
-    assert evaluate(c,1000)['scene']=='BUILD'
+    assert evaluate(c,1000)['scene']=='DEVIATION'
     c=context((12,0,0),inclination=0)
-    assert evaluate(c,1000)['scene']=='BUILD'
+    assert evaluate(c,1000)['scene']=='DEVIATION'
 
 
 def test_control_point_is_not_substituted_for_np_endpoint():
@@ -89,7 +89,7 @@ def test_each_np_rod_endpoint_is_returned_and_can_trigger_deviation():
     audit=evaluate(c,1000)
     assert [sample['md'] for sample in audit['plane_samples']]==[1010,1020,1030,1040]
     assert audit['plane_samples'][2]['planes']['normal']['exceeded']
-    assert audit['requires_adjustment'] and audit['scene']=='TURN'
+    assert audit['requires_adjustment'] and audit['scene']=='DEVIATION'
     assert audit['planes']['normal']['md']==1030 and audit['planes']['normal']['exceeded']
 
 
@@ -136,6 +136,6 @@ def test_mid_window_collision_overrides_an_in_tolerance_endpoint(tmp_path,monkey
     audit=recognize(p)
     assert not any(row['exceeded'] for row in audit['plane_samples'][-1]['planes'].values())
     assert any(row['exceeded'] for sample in audit['plane_samples'] for row in sample['planes'].values())
-    assert audit['collision_risk'] and audit['scene']=='OBSTACLE'
+    assert audit['collision_risk'] and audit['scene']=='COLLISION'
     assert audit['nearest_channel_distance_m']<=5
     assert audit['collision_evaluated_to_md']==1040

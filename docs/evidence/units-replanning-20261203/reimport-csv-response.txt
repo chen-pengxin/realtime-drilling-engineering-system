@@ -1,0 +1,1 @@
+{"stations":[{"md":0.0,"inclination":0.0,"azimuth":0.0,"north":0.0,"east":0.0,"tvd":0.0,"dogleg_angle":0.0,"curvature":0.0,"dogleg":0.0},{"md":29.999999999999996,"inclination":2.0,"azimuth":90.0,"north":0.0,"east":0.523545612,"tvd":29.993908023000003,"dogleg_angle":2.0,"curvature":0.0011635528346628865,"dogleg":2.0000000000000004}],"count":2}

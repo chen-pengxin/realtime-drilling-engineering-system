@@ -1,7 +1,8 @@
 """Scene recognition from canonical measurements, target and selected neighbors."""
 import math
 import numpy as np
-SCENES=('DROP','BUILD','TURN','HOLD','OBSTACLE')
+SCENES=('DEVIATION','COLLISION')
+LEGACY_SCENES={'BUILD':'DEVIATION','DROP':'DEVIATION','TURN':'DEVIATION','HOLD':'DEVIATION','OBSTACLE':'COLLISION'}
 
 def ray_hits_target(start,direction,target,tolerance):
     from .target_regions import ray_hit
@@ -40,7 +41,7 @@ def recognize(p):
     context=p.native_options.get('prediction_assessment')
     known=bool(p.native_options.get('known_collision_risk'))
     if not context:
-        if known:return {'scene':'OBSTACLE','requires_adjustment':True,'collision_risk':True,'assessment_basis':'CONFIRMED_COLLISION','reason':'已确认的井段存在碰撞风险'}
+        if known:return {'scene':'COLLISION','requires_adjustment':True,'collision_risk':True,'assessment_basis':'CONFIRMED_COLLISION','reason':'已确认的井段存在碰撞风险'}
         return {'scene':'PENDING','requires_adjustment':False,'collision_risk':None,'reason':'等待模型预测、设计轨迹及Np终点评价'}
     audit=evaluate(context,p.start_md)
     anchor=context.get('last_measured_station')
@@ -50,7 +51,7 @@ def recognize(p):
     predicted.append(audit['predicted_endpoint'])
     collision,nearest=_future_collision(p,predicted) if p.obstacles else (False,math.inf)
     if known or collision:
-        audit.update(scene='OBSTACLE',requires_adjustment=True,reason='预测井段中存在防碰风险，需要绕障')
+        audit.update(scene='COLLISION',requires_adjustment=True,reason='预测井段中存在防碰风险，需要绕障')
     audit.update(collision_risk=known or collision,nearest_channel_distance_m=nearest if math.isfinite(nearest) else None,
                  collision_evaluated_from_md=p.start_md,collision_evaluated_to_md=end)
     return audit
@@ -74,10 +75,12 @@ def resolve(payload):
     from copy import deepcopy
     from app.schemas import PlanningInput
     raw=deepcopy(payload);options=dict(raw.get('native_options') or {});profiles=options.pop('scenario_profiles',{})
+    profiles={**profiles,**{key:profiles[old] for key,old in (('DEVIATION','BUILD'),('COLLISION','OBSTACLE')) if key not in profiles and old in profiles}}
+    if options.get('planning_scene') in LEGACY_SCENES:options['planning_scene']=LEGACY_SCENES[options['planning_scene']]
     # A request crosses the HTTP handler and its isolated worker. Resolve only
     # once so the selected profile's target/tolerance cannot reclassify itself.
     resolved=options.get('scene_resolution')
-    if resolved and not profiles and resolved.get('selected_scene')!='TREND':
+    if resolved and not profiles and resolved.get('selected_scene') in (*SCENES,'NO_ADJUSTMENT'):
         raw['native_options']=options
         return PlanningInput.model_validate(raw),resolved
     if options.get('planning_scene')=='TREND':options.pop('planning_scene');options['scene_selection']='AUTO'
@@ -89,7 +92,7 @@ def resolve(payload):
     # without a scene still perform the same geometry classification here.
     if selection=='AUTO':scene=identified['scene']
     if identified['scene']=='PENDING' and selection=='AUTO':raise ValueError(identified['reason'])
-    if identified['scene']=='OBSTACLE':scene='OBSTACLE'
+    if identified['scene']=='COLLISION':scene='COLLISION'
     if identified['scene']=='NO_ADJUSTMENT':
         scene='NO_ADJUSTMENT'
         audit={**identified,'selected_scene':scene,'selection':selection}

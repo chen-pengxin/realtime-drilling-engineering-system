@@ -11,7 +11,7 @@
         <el-form-item label="实测数据来源井眼"><WellboreSelect v-model="form.wellboreId" :rows="bores" @change="form.wellId=bores.find(b=>Number(b.wellbore_id)===Number($event))?.well_id" /></el-form-item>
         <el-form-item label="增量更新适配器"><el-select v-model="form.templateId" placeholder="支持继续训练的模型脚本"><el-option v-for="item in templates" :key="item.template_id" :value="item.template_id" :label="item.template_name"/></el-select></el-form-item>
         <el-form-item label="触发阈值：新增实测点数"><el-input-number v-model="form.minimumNewSamples" :min="1" :max="10000" :precision="0"/></el-form-item>
-        <el-form-item label="更新间隔（秒）"><el-input-number v-model="form.intervalSeconds" :min="10" :max="86400" :precision="0"/></el-form-item>
+        <el-form-item label="更新间隔"><QuantityInput quantity="time" canonical-unit="s" v-model="form.intervalSeconds" :min="10" :max="86400" :precision="0"/></el-form-item>
         <el-form-item label="实测窗口长度（点）"><el-input-number v-model="form.windowSize" :min="2" :max="10000" :precision="0"/></el-form-item>
         <el-form-item label="每次更新轮数（Epoch）"><el-input-number v-model="form.epochs" :min="1" :max="1000" :precision="0"/></el-form-item>
         <el-form-item label="学习率"><el-input-number v-model="form.learningRate" :min="0.00000001" :max="1" :step="0.00001" :precision="8"/></el-form-item>

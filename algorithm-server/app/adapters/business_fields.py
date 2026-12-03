@@ -34,6 +34,8 @@ FIELDS={
  'magnetic_x':('hx','bx','mx','磁场x'),'magnetic_y':('hy','by','my','磁场y'),'magnetic_z':('hz','bz','mz','磁场z'),
  'total_gravity':('gtot','gtotal','总重力'),'total_magnetic':('btot','btotal','总磁场'),
  'shock':('shock','冲击'),'vibration':('vibration','振动'),
+ 'torque':('torque','扭矩','钻头扭矩'), 'mud_density':('mudweight','mud density','mudweightin','泥浆密度','钻井液密度'),
+ 'viscosity':('viscosity','动力黏度','动力粘度'), 'plastic_viscosity':('plasticviscosity','塑性黏度','塑性粘度'), 'apparent_viscosity':('apparentviscosity','表观黏度','表观粘度'),
 }
 MWD=set(FIELDS)-{'md','timestamp','inclination','azimuth'}
 

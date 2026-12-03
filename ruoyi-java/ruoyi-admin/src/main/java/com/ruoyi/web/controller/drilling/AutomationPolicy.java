@@ -63,7 +63,7 @@ public final class AutomationPolicy {
   }
   public static boolean stageEnabled(Map<String,Object> p,String stage){
     if(!enabled(p,"enabled"))return false;
-    return switch(stage){case "COLLISION"->enabled(p,"collisionEnabled");case "PREDICTED_COLLISION"->enabled(p,"predictionEnabled")&&(enabled(p,"collisionEnabled")||enabled(p,"replanningEnabled"));case "PREDICTION"->enabled(p,"predictionEnabled");case "REPLANNING"->enabled(p,"replanningEnabled");case "LEARNING"->enabled(p,"trainingEnabled");default->true;};
+    return switch(stage){case "COLLISION"->enabled(p,"collisionEnabled");case "PREDICTED_COLLISION","REPLANNING_ASSESSMENT"->enabled(p,"predictionEnabled")&&(enabled(p,"collisionEnabled")||enabled(p,"replanningEnabled"));case "PREDICTION"->enabled(p,"predictionEnabled");case "REPLANNING"->enabled(p,"replanningEnabled");case "LEARNING"->enabled(p,"trainingEnabled");default->true;};
   }
   public static boolean enabled(Map<String,Object> p,String key){return Boolean.TRUE.equals(p.get(key));}
   static boolean eventEnabled(Map<String,Object> policy,Object type){

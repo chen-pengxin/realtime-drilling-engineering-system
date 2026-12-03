@@ -7,7 +7,7 @@
     <el-table-column prop="record_type" label="问题类型" min-width="150"><template #default="{row}">{{ label(row.record_type) }}</template></el-table-column>
     <el-table-column prop="well_name" label="井名" min-width="120" />
     <el-table-column prop="survey_version_id" label="测斜版本" width="110" />
-    <el-table-column prop="md" label="MD（m）" width="110" sortable="custom" />
+    <QuantityColumn prop="md" label="MD（m）" width="110" sortable="custom" />
     <el-table-column prop="status" label="状态" width="110" sortable="custom"><template #default="{row}"><el-tag :type="statusType(row.status)">{{ row.status==='RESOLVED'?'已处理':label(row.status) }}</el-tag></template></el-table-column>
     <el-table-column prop="resolution_note" label="说明" min-width="240" show-overflow-tooltip />
     <template #actions="{row,fieldId}"><el-button link type="primary" @click="detail=row">详情</el-button><el-button v-hasPermi="['drilling:quality:resolve']" link type="primary" @click="open([row],fieldId)">处理</el-button></template>

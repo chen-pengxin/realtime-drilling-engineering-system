@@ -85,7 +85,7 @@ public final class CollisionTiming {
   public static Map<String,Object> recover(JdbcTemplate db,Map<String,Object> output){
     if(number(map(output).get("end_to_end_seconds"))!=null)return output;
     if(!(output.get("automation_job_id") instanceof Number id))return output;
-    var rows=db.queryForList("SELECT j.started_at,j.finished_at,e.created_at AS event_created_at FROM drilling_automation_job j JOIN drilling_automation_event e ON e.event_id=j.event_id WHERE j.job_id=? AND j.stage IN ('COLLISION','PREDICTED_COLLISION')",id.longValue());
+    var rows=db.queryForList("SELECT j.started_at,j.finished_at,e.created_at AS event_created_at FROM drilling_automation_job j JOIN drilling_automation_event e ON e.event_id=j.event_id WHERE j.job_id=? AND j.stage IN ('COLLISION','PREDICTED_COLLISION','REPLANNING_ASSESSMENT')",id.longValue());
     if(rows.isEmpty())return output;
     var row=rows.get(0);Long start=epoch(row.get("event_created_at")),end=epoch(row.get("finished_at"));
     if(start==null||end==null||end<start)return output;

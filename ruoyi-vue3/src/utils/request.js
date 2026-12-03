@@ -127,8 +127,7 @@ service.interceptors.response.use(async res => {
       let data = error.config?.data
       try { if (typeof data === 'string') data = JSON.parse(data) } catch (_) { data = {} }
       const fieldId = data?.field_id || error.config?.url?.match(/\/fields\/(\d+)/)?.[1]
-      window.dispatchEvent(new CustomEvent('drilling-engine-confirmation-required', { detail: { fieldId } }))
-      return Promise.reject(new Error(payload?.msg || '请先确认工程评价参数'))
+      return Promise.reject(new Error(payload?.msg || '工程配置无效，请检查工程参数'))
     }
     if (payload?.code === 460) {
       useUserStore().mustChangePassword = true

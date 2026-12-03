@@ -10,13 +10,13 @@ class PredictionAssessmentPolicyTest {
   assertEquals(45.,PredictionAssessmentPolicy.trendLength(prediction));
   assertEquals(List.of(0.,9.,18.,27.,36.,45.),PredictionAssessmentPolicy.horizons(prediction));
   assertEquals(10.,PredictionAssessmentPolicy.windows(prediction).get("zero_length_m"));
-  assertEquals(Map.of("enabled",true,"threshold_m",12.),PredictionAssessmentPolicy.planes(prediction).get("horizontal"));
-  assertEquals(false,((Map<?,?>)PredictionAssessmentPolicy.planes(prediction).get("normal")).get("enabled"));
-  assertEquals(5.,((Map<?,?>)PredictionAssessmentPolicy.planes(Map.of()).get("normal")).get("threshold_m"));
+  assertEquals(Map.of("enabled",true,"threshold_m",12.),ReplanningDeviationPolicy.planes(Map.of("deviation",SourceRegistryController.obj(prediction.get("trajectoryAssessment")))).get("horizontal"));
+  assertEquals(false,((Map<?,?>)ReplanningDeviationPolicy.planes(Map.of("deviation",SourceRegistryController.obj(prediction.get("trajectoryAssessment")))).get("normal")).get("enabled"));
+  assertEquals(5.,((Map<?,?>)ReplanningDeviationPolicy.planes(Map.of()).get("normal")).get("threshold_m"));
  }
  @Test void invalid_windows_and_thresholds_are_rejected_before_saving(){
   for(var settings:List.of(Map.of("controlRods",5,"trendRods",2),Map.of("rodLengthM",30,"trendRods",100),Map.of("planes",Map.of("normal",Map.of("thresholdM",0))),Map.of("planes",Map.of("horizontal",Map.of("enabled","false")))))
-   assertThrows(IllegalArgumentException.class,()->PredictionAssessmentPolicy.validate(Map.of("trajectoryAssessment",settings)));
+   assertThrows(IllegalArgumentException.class,()->{PredictionAssessmentPolicy.validate(Map.of("trajectoryAssessment",settings));ReplanningDeviationPolicy.planes(Map.of("deviation",settings));});
  }
  @Test void network_uses_the_same_model_curve_and_interpolated_np_endpoint(){
   var request=new LinkedHashMap<String,Object>(Map.of("reference",Map.of("canonical_coordinates",true,"stations",List.of(Map.of("md",1000),Map.of("md",1060,"predicted",true))),"incremental_to_md",1000));

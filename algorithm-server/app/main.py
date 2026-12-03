@@ -758,8 +758,16 @@ def validate_engine(payload: dict):
         service_config(payload['geomagnetic_reference'])
     return {'valid':True,'model':kind,'engine':'wellpath-engine-1.0.0'}
 
+@app.post('/api/algorithm/units/convert')
+def convert_engineering_units(payload: dict):
+    from .shared.engineering_units import convert_between
+    try:
+        return {'value':convert_between(payload['value'],payload['dimension'],payload['from_unit'],payload['to_unit'],payload.get('configuration') or {}),'unit':payload['to_unit']}
+    except (ValueError,KeyError,TypeError) as error:raise HTTPException(status_code=422,detail=str(error)) from error
+
+
 @app.post('/internal/sources/inspect')
-async def inspect_source(file: UploadFile = File(...),well_filter:str='',wellbore_filter:str=''):
+async def inspect_source(file: UploadFile = File(...),well_filter:str='',wellbore_filter:str='',unit_configuration:str=Form('{}')):
     import tempfile
     from .adapters.source_documents import inspect_document
     # Extension is metadata only; the adapter additionally detects the magic.
@@ -767,7 +775,9 @@ async def inspect_source(file: UploadFile = File(...),well_filter:str='',wellbor
     with tempfile.NamedTemporaryFile(suffix=suffix) as f:
         content=await file.read(256*1024*1024+1)
         if len(content)>256*1024*1024:raise ValueError('单文件上限256MiB')
-        f.write(content);f.flush();return inspect_document(f.name,original_name=file.filename,selection={'well':well_filter,'wellbore':wellbore_filter})
+        from .shared.engineering_units import unit_policy
+        with unit_policy(json.loads(unit_configuration)):
+            f.write(content);f.flush();return inspect_document(f.name,original_name=file.filename,selection={'well':well_filter,'wellbore':wellbore_filter})
 
 @app.post('/api/algorithm/source/preview')
 def source_preview(payload: dict):

@@ -1,0 +1,129 @@
+dimension	canonical	symbol	scale	offset	aliases
+length	m	m	1	0	meter|metre|meters|metres|米
+length	m	ft	0.3048	0	feet|foot|英尺
+length	m	in	0.0254	0	inch|inches|英寸
+length	m	mm	0.001	0	毫米
+length	m	cm	0.01	0	
+length	m	km	1000	0	
+length	m	yd	0.9144	0	yard
+angle	deg	deg	1	0	°|degree|degrees|dega|度
+angle	deg	rad	57.29577951308232	0	
+angle	deg	gon	0.9	0	
+angularRate	deg/30m	deg/30m	1	0	°/30m|度/30米
+angularRate	deg/30m	deg/25m	1.2	0	°/25m
+angularRate	deg/30m	deg/100m	0.3	0	°/100m
+angularRate	deg/30m	deg/100ft	0.984251968503937	0	°/100ft
+angularRate	deg/30m	rad/m	1718.8733853924698	0	
+curvature	rad/m	rad/m	1	0	
+curvature	rad/m	rad/ft	3.280839895013123	0	
+curvature	rad/m	1/m	1	0	
+curvature	rad/m	1/ft	3.280839895013123	0	
+force	kN	kN	1	0	
+force	kN	N	0.001	0	
+force	kN	lbf	0.0044482216152605	0	
+force	kN	klbf	4.4482216152605	0	kip
+force	kN	tf	9.80665	0	tonf|tonne-force|吨力
+force	kN	kgf	0.00980665	0	
+pressure	MPa	MPa	1	0	
+pressure	MPa	kPa	0.001	0	
+pressure	MPa	Pa	1e-06	0	
+pressure	MPa	bar	0.1	0	巴
+pressure	MPa	psi	0.006894757293168	0	
+pressure	MPa	ksi	6.894757293168	0	
+pressure	MPa	atm	0.101325	0	标准大气压
+pressure	MPa	at	0.0980665	0	kgf/cm2|kgf/cm²|工程大气压
+pressure	MPa	mbar	0.0001	0	
+temperature	°C	°C	1	0	C|degC|℃
+temperature	°C	°F	0.5555555555555556	-17.77777777777778	F|degF|℉
+temperature	°C	K	1	-273.15	
+speed	m/h	m/h	1	0	m/hr
+speed	m/h	ft/h	0.3048	0	ft/hr
+speed	m/h	m/min	60	0	
+speed	m/h	ft/min	18.288	0	
+speed	m/h	m/s	3600	0	
+flow	L/s	L/s	1	0	
+flow	L/s	L/min	0.016666666666666666	0	
+flow	L/s	m3/s	1000	0	m³/s
+flow	L/s	m3/min	16.666666666666668	0	m³/min
+flow	L/s	m3/h	0.2777777777777778	0	m³/h
+flow	L/s	USgal/min	0.06309019639999999	0	gpm|USgpm
+flow	L/s	UKgal/min	0.07576816666666668	0	UKgpm|Impgal/min
+flow	L/s	bbl/min	2.6497882488	0	
+flow	L/s	bbl/d	0.0018401307283333335	0	bpd
+rotation	r/min	r/min	1	0	rpm|rev/min
+rotation	r/min	r/s	60	0	
+rotation	r/min	Hz	60	0	
+rotation	r/min	rad/s	9.549296585513721	0	
+acceleration	m/s²	m/s²	1	0	m/s2
+acceleration	m/s²	g	9.80665	0	
+acceleration	m/s²	mg	0.00980665	0	
+acceleration	m/s²	ft/s2	0.3048	0	ft/s²
+magnetic	nT	nT	1	0	
+magnetic	nT	µT	1000	0	uT|μT
+magnetic	nT	T	1000000000.0	0	
+magnetic	nT	gauss	100000.0	0	G
+resistivity	ohm.m	ohm.m	1	0	ohmm|Ω·m|Ω.m|Ωm
+resistivity	ohm.m	ohm.ft	0.3048	0	Ω·ft
+gamma	API	API	1	0	gAPI
+density	kg/m3	kg/m3	1	0	kg/m³
+density	kg/m3	g/cm3	1000	0	g/cm³|g/cc
+density	kg/m3	lb/USgal	119.826427316	0	ppg|lb/gal
+density	kg/m3	lb/ft3	16.018463374	0	lb/ft³
+density	kg/m3	SG	1000	0	sg_water
+dynamicViscosity	Pa.s	Pa.s	1	0	Pa·s
+dynamicViscosity	Pa.s	mPa.s	0.001	0	mPa·s
+dynamicViscosity	Pa.s	cP	0.001	0	CP|厘泊
+dynamicViscosity	Pa.s	P	0.1	0	poise
+kinematicViscosity	m2/s	m2/s	1	0	m²/s
+kinematicViscosity	m2/s	mm2/s	1e-06	0	mm²/s|cSt
+kinematicViscosity	m2/s	St	0.0001	0	
+torque	N.m	N.m	1	0	N·m
+torque	N.m	kN.m	1000	0	kN·m
+torque	N.m	lbf.ft	1.3558179483314	0	lbf·ft|ft·lbf|ft-lbf
+torque	N.m	klbf.ft	1355.8179483314	0	klbf·ft
+mass	kg	kg	1	0	
+mass	kg	g	0.001	0	
+mass	kg	t	1000	0	tonne|metricton|吨
+mass	kg	lb	0.45359237	0	lbs|lbm
+mass	kg	short_ton	907.18474	0	
+mass	kg	long_ton	1016.0469088	0	
+volume	m3	m3	1	0	m³
+volume	m3	L	0.001	0	litre|liter
+volume	m3	bbl	0.158987294928	0	
+volume	m3	ft3	0.028316846592	0	ft³
+volume	m3	USgal	0.003785411784	0	
+volume	m3	UKgal	0.00454609	0	
+area	m2	m2	1	0	m²
+area	m2	ft2	0.09290304	0	ft²
+area	m2	in2	0.00064516	0	in²
+time	s	s	1	0	sec|秒
+time	s	ms	0.001	0	
+time	s	min	60	0	分钟
+time	s	h	3600	0	hr|小时
+time	s	d	86400	0	day|天
+power	kW	kW	1	0	
+power	kW	W	0.001	0	
+power	kW	hp	0.74569987158227	0	
+power	kW	PS	0.73549875	0	
+energy	J	J	1	0	
+energy	J	kJ	1000	0	
+energy	J	kWh	3600000	0	
+energy	J	Btu_IT	1055.05585262	0	
+frequency	Hz	Hz	1	0	
+frequency	Hz	kHz	1000	0	
+frequency	Hz	1/min	0.016666666666666666	0	
+dimensionless	1	1	1	0	
+dimensionless	1	%	0.01	0	
+dimensionless	1	ppm	1e-06	0	
+permeability	m2	m2	1	0	m²
+permeability	m2	D	9.869233e-13	0	darcy
+permeability	m2	mD	9.869233e-16	0	
+inverseLength	1/m	1/m	1	0	
+inverseLength	1/m	1/ft	3.280839895013123	0	
+varianceRate	m2/m	m2/m	1	0	m²/m
+varianceRate	m2/m	ft2/ft	0.3048	0	ft²/ft
+angularMagnetic	deg.nT	deg.nT	1	0	°·nT
+angularMagnetic	deg.nT	rad.nT	57.29577951308232	0	
+rotation	r/min	rad/h	0.0026525823848649226	0	
+dimensionless	1	m/m	1	0	
+dimensionless	1	ft/ft	1	0	
