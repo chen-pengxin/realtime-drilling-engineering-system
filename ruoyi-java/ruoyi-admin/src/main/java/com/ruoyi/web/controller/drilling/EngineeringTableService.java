@@ -98,7 +98,7 @@ public class EngineeringTableService {
     Integer repeated=db.queryForObject("SELECT COUNT(*) FROM drilling_source_measurement m JOIN drilling_source_document old_source ON old_source.source_id=m.source_id JOIN data_file old_file ON old_file.file_id=old_source.file_id JOIN drilling_source_document incoming ON incoming.source_id=? JOIN data_file incoming_file ON incoming_file.file_id=incoming.file_id WHERE m.wellbore_id=? AND m.source_id<>? AND old_file.sha256=incoming_file.sha256",Integer.class,source,bore,source);
     if(repeated!=null&&repeated>0)return;
     var batch=new ArrayList<Object[]>();
-    for(Object item:records){var row=obj(item);var values=obj(row.get("values"));var units=obj(row.get("units"));
+    for(Object item:records){var row=obj(item);var values=EngineeringFieldNames.normalizeMeasurements(obj(row.get("values")));var units=EngineeringFieldNames.normalizeMeasurements(obj(row.get("units")));
       String hash=NativeEngineSupport.hash(SurveyVersionMetadata.canonical(List.of(row.get("locator"),row.get("source_row"),values,units)));
       batch.add(new Object[]{source,field,bore,version,row.get("locator"),row.get("source_row"),hash,values.get("md"),values.get("timestamp"),JSON.toJSONString(values),JSON.toJSONString(units)});
     }

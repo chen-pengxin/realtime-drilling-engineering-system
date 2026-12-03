@@ -3,7 +3,7 @@
 Coordinates are N/E/TVD positive down, azimuth clockwise from PROJECT GRID NORTH.
 No numerical trajectory implementation is maintained in this application.
 """
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, replace
 import math
 import numpy as np
 from wellpath.geometry.arc import tangent, minimum_curvature_increment as _increment
@@ -17,9 +17,22 @@ class SurveyStation:
     north: float = 0.0
     east: float = 0.0
     tvd: float = 0.0
-    dogleg: float = 0.0
+    # The interval angle and the per-30-m severity are different quantities.
+    # Unknown legacy interval angles remain absent; never infer them from a
+    # historic `dogleg` column whose units were not recorded.
+    dogleg_angle: float | None = None
     curvature: float = 0.0
-    def to_dict(self): return asdict(self)
+    def to_dict(self):
+        row=asdict(self)
+        if self.dogleg_angle is None:row.pop('dogleg_angle')
+        row['dogleg']=math.degrees(self.curvature)*30
+        return row
+
+    @classmethod
+    def from_record(cls,row):
+        values={key:float(row.get(key) or 0) for key in cls.__dataclass_fields__ if key!='dogleg_angle'}
+        values['dogleg_angle']=float(row['dogleg_angle']) if row.get('dogleg_angle') is not None else None
+        return cls(**values)
 
 _direction = tangent
 
@@ -39,7 +52,7 @@ def compute_minimum_curvature(rows, origin=(0.,0.,0.)):
     if not records:return []
     p=np.asarray(origin,dtype=float)
     if p.shape!=(3,) or not np.isfinite(p).all():raise ValueError('井口/首测点N/E/TVD必须为有限数')
-    out=[SurveyStation(*records[0],*p)]
+    out=[SurveyStation(*records[0],*p,0.,0.)]
     for a,b in zip(records,records[1:]):
         delta,dogleg,k=minimum_curvature_increment(b[0]-a[0],a[1],a[2],b[1],b[2]);p=p+delta
         out.append(SurveyStation(*b,*p,dogleg,k))
@@ -47,8 +60,8 @@ def compute_minimum_curvature(rows, origin=(0.,0.,0.)):
 
 def interpolate_segment(a,b,md):
     p,i,z=interpolate_minimum_curvature([a.md,b.md],[a.inclination,b.inclination],[a.azimuth,b.azimuth],[[a.north,a.east,a.tvd],[b.north,b.east,b.tvd]],[md])
-    _,d,k=minimum_curvature_increment(b.md-a.md,a.inclination,a.azimuth,b.inclination,b.azimuth)
-    return SurveyStation(float(md),float(i[0]),float(z[0]),*map(float,p[0]),d,k)
+    _,_,k=minimum_curvature_increment(b.md-a.md,a.inclination,a.azimuth,b.inclination,b.azimuth)
+    return SurveyStation(float(md),float(i[0]),float(z[0]),*map(float,p[0]),math.degrees(k)*(md-a.md),k)
 
 def resample_trajectory(stations,step=1.):
     if not math.isfinite(step) or step<=0:raise ValueError('扫描步长必须为正有限数')
@@ -56,5 +69,7 @@ def resample_trajectory(stations,step=1.):
     out=[stations[0]]
     for a,b in zip(stations,stations[1:]):
         count=max(1,math.ceil((b.md-a.md)/step))
-        out.extend(interpolate_segment(a,b,a.md+(b.md-a.md)*j/count) for j in range(1,count+1))
+        for j in range(1,count+1):
+            station=interpolate_segment(a,b,a.md+(b.md-a.md)*j/count)
+            out.append(replace(station,dogleg_angle=math.degrees(station.curvature)*(station.md-out[-1].md)))
     return out

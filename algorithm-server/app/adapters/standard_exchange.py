@@ -80,10 +80,9 @@ def export_data(stations, format: str, schema: str = "CANONICAL", metadata: dict
     if format not in FORMATS:
         raise ValueError("不支持的交换格式")
     columns = export_field_mapping(schema, mapping)
-    # SurveyStation.dogleg is the interval angle (degrees). Vendor DLS
-    # columns use deg/30m and must not receive that unnormalised angle.
-    export_stations = [replace(s, dogleg=math.degrees(s.curvature) * 30) for s in stations] if schema != "CANONICAL" else stations
-    rows = [s.to_dict() for s in export_stations]
+    # Canonical and vendor DLS columns share the same deg/30m quantity.
+    # The separate dogleg_angle value is an interval angle in degrees.
+    rows = [s.to_dict() for s in stations]
     if not rows:
         raise ValueError("没有可导出的测点")
     if any(not all(math.isfinite(float(v)) for v in r.values() if isinstance(v, (float, int))) for r in rows):
@@ -95,9 +94,9 @@ def export_data(stations, format: str, schema: str = "CANONICAL", metadata: dict
         # endpoint. Excel accepts UTF-8 without a BOM when the user chooses
         # the explicit CSV format, and legacy callers expect the header at byte
         # zero.
-        raw = stations_to_csv(export_stations, schema, mapping).encode("utf-8")
+        raw = stations_to_csv(stations, schema, mapping).encode("utf-8")
     elif format == "json":
-        raw = stations_to_json(export_stations, schema, mapping).encode()
+        raw = stations_to_json(stations, schema, mapping).encode()
     elif format == "xlsx":
         from openpyxl import Workbook
         book = Workbook(); sheet = book.active; sheet.title = "轨迹数据"
@@ -108,7 +107,7 @@ def export_data(stations, format: str, schema: str = "CANONICAL", metadata: dict
         for cell in sheet[1]:
             sheet.column_dimensions[cell.column_letter].width = 19
         info = book.create_sheet("单位与基准")
-        for item in [("长度单位", "m"), ("角度单位", "deg"), ("狗腿单位", "deg/30m" if schema != "CANONICAL" else "deg"),
+        for item in [("长度单位", "m"), ("角度单位", "deg"), ("狗腿单位", "deg/30m"),
                      ("曲率单位", "1/m"), ("北向基准", meta.get("north_reference", "true north")),
                      ("深度基准", meta.get("depth_datum", "RKB")), ("字段方案", schema)]:
             info.append(item)

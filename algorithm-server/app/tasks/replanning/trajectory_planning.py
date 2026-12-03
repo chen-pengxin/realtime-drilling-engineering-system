@@ -363,7 +363,7 @@ def _native_collision_summary(final, neighbors, obstacle_identities, thresholds=
 
 def _configured_collision_review(trajectory, history, start, obstacles, identities, constraints, reference_uncertainty, obstacle_uncertainties):
     from app.tasks.anticollision.collision_policy import planned_interval
-    planned=[SurveyStation(**{key:float(row.get(key,0)) for key in SurveyStation.__dataclass_fields__}) for row in trajectory]
+    planned=[SurveyStation.from_record(row) for row in trajectory]
     full=[station for station in (history or []) if station.md<start.md-1e-7]+planned
     network=scan_network(full,[(identities[i][0] or i+1,identities[i][1],stations) for i,stations in enumerate(obstacles)],constraints.scan_step,constraints.error_model,reference_uncertainty=reference_uncertainty,neighbor_uncertainties=obstacle_uncertainties,evaluation_from_md=start.md,screening=constraints.screening)
     return planned_interval(network,start.md)
@@ -910,7 +910,7 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     collision=None
     if trajectory and obstacles:
         collision_started=time.perf_counter()
-        planned_rows=[SurveyStation(**{k:float(r.get(k,0)) for k in SurveyStation.__dataclass_fields__}) for r in trajectory]
+        planned_rows=[SurveyStation.from_record(r) for r in trajectory]
         combined=[s for s in (history or []) if s.md<start.md-1e-7]+planned_rows
         identities=obstacle_identities or [(i+1,None) for i in range(len(obstacles))]
         collision=scan_network(combined,[(identities[i][0] or i+1,identities[i][1],s) for i,s in enumerate(obstacles)],c.scan_step,c.error_model,reference_uncertainty=reference_uncertainty,neighbor_uncertainties=obstacle_uncertainties,evaluation_from_md=start.md,screening=c.screening)

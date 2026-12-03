@@ -172,6 +172,7 @@ def preview_revision(payload):
             summary['metadata_changed']=True
             summary['affected_from_md']=float(clean[0]['md'])
             summary['affected_to_md']=float(clean[-1]['md'])
+    preserved_severity = {}
     if existing and summary["changed_from_md"] == float(existing[0]["md"]):
         # Correcting the first measurement also changes the initial tangent.
         stations = reduce_trajectory(clean, normalized)
@@ -181,8 +182,13 @@ def preview_revision(payload):
         # re-running the entire prefix would accumulate rounding drift.
         affected = summary["affected_from_md"]
         prefix = [r for r in existing if affected is None or float(r["md"]) <= affected]
-        stations = [SurveyStation(**{key: float(row.get(key) or 0)
-                     for key in SurveyStation.__dataclass_fields__}) for row in prefix]
+        # New-contract records explicitly distinguish angle from severity.
+        # Keep an unchanged prefix's already rounded severity too; deriving
+        # it again from DECIMAL-rounded curvature would introduce drift.
+        # An unlabelled legacy dogleg is ambiguous and cannot use this path.
+        preserved_severity = {float(r['md']): r['dogleg'] for r in prefix
+                              if r.get('dogleg_angle') is not None and r.get('dogleg') is not None}
+        stations = [SurveyStation.from_record(row) for row in prefix]
         if affected is not None:
             anchor = prefix[-1]
             suffix = [r for r in clean if float(r["md"]) >= affected]
@@ -194,6 +200,8 @@ def preview_revision(payload):
     if len(stations) < 2:
         raise ValueError("至少需要两个有效测斜点")
     stored = [s.to_dict() for s in stations]
+    for row in stored:
+        if row['md'] in preserved_severity:row['dogleg'] = preserved_severity[row['md']]
     metadata_by_md={float(row['md']):row for row in clean}
     for row in stored:
         source=metadata_by_md.get(float(row['md']),{})

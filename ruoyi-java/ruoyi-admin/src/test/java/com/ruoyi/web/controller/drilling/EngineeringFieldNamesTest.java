@@ -33,4 +33,21 @@ class EngineeringFieldNamesTest {
     var result=SourceRegistryController.obj("{\"engineering\":{\"site\":\"A\",\"well_group\":\"A\"}}");
     assertEquals(Map.of("field","A"),result.get("engineering"));
   }
+  @Test void measurementAliasesDoNotMergePhysicalQuantities() {
+    var input=Map.<String,Object>of("observed_at","2026-12-03T10:00:00+08:00","flow",25,
+      "toolface_deg",60,"northing",6478000,"north",100,"offset_n",3,"pressure",20,"standpipe_pressure",10);
+    var result=EngineeringFieldNames.normalizeMeasurements(input);
+    assertEquals("2026-12-03T10:00:00+08:00",result.get("timestamp"));
+    assertEquals(25,result.get("flow_rate"));assertEquals(60,result.get("toolface"));
+    assertEquals(6478000,result.get("northing"));assertEquals(100,result.get("north"));
+    assertEquals(3,result.get("offset_north"));assertEquals(20,result.get("pressure"));assertEquals(10,result.get("standpipe_pressure"));
+    for(String alias:List.of("observed_at","flow","toolface_deg","offset_n"))assertFalse(result.containsKey(alias));
+    assertEquals(result,EngineeringFieldNames.normalizeMeasurements(result));
+  }
+  @Test void historicDoglegAngleIsNotDisplayedAsSeverityAndRecordIsNotRewritten() {
+    var input=Map.<String,Object>of("dogleg",6.,"curvature",Math.toRadians(6)/60);
+    var result=EngineeringFieldNames.normalizeMeasurements(input);
+    assertEquals(3.,((Number)result.get("dogleg")).doubleValue(),1e-9);
+    assertFalse(result.containsKey("dogleg_angle"));assertEquals(6.,input.get("dogleg"));
+  }
 }

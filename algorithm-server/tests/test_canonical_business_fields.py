@@ -3,7 +3,7 @@ import re
 import pytest
 from app.domain.engineering_identity import IDENTITY_ALIASES, normalize_identity
 from app.domain.engineering_documents import describe_document
-from app.adapters.business_fields import _field, measurements
+from app.adapters.business_fields import FIELDS, _field, measurements
 from app.adapters.source_documents import inspect_document
 
 
@@ -78,3 +78,66 @@ def test_python_and_java_identity_alias_contracts_match():
     java_aliases = {key: tuple(re.findall(r'"([^"]+)"', names))
                     for key, names in re.findall(r'aliases.put\("([^"]+)",List.of\(([^)]+)\)\)', java)}
     assert java_aliases == IDENTITY_ALIASES
+
+
+@pytest.mark.parametrize('key', FIELDS)
+def test_every_canonical_measurement_key_can_be_imported_again(key):
+    assert _field(key) == key
+    assert _field(key.upper() + ' (unit)') == key
+
+
+def test_pressure_channels_and_observation_time_remain_distinct():
+    document = {'blocks': [{'locator': 'sheet:1', 'rows': [
+        ['md', 'timestamp', 'SPP', 'pressure'], [30, '2026-12-03T10:00:00+08:00', 100, 200]],
+        'columns': [{'unit': unit} for unit in ('m', '', 'bar', 'bar')]}]}
+    record = measurements(document)['records'][0]
+    assert record['values']['standpipe_pressure'] == 10
+    assert record['values']['pressure'] == 20
+    assert record['values']['timestamp'] == '2026-12-03T10:00:00+08:00'
+    assert record['units']['standpipe_pressure'] == record['units']['pressure'] == 'MPa'
+
+
+def test_canonical_trajectory_columns_are_recognized_without_translated_headers():
+    from app.adapters.source_documents import ALIASES, columns
+    for key in ALIASES:
+        assert columns([key]).get(key) == 0
+
+
+def test_dogleg_angle_severity_and_curvature_keep_their_own_units():
+    import math
+    from app.shared.trajectory.min_curvature import compute_minimum_curvature, resample_trajectory, SurveyStation
+    from app.adapters.standard_exchange import export_data
+    import csv, io
+    stations = compute_minimum_curvature([(0, 0, 0), (60, 6, 0)])
+    point = stations[-1].to_dict()
+    assert point['dogleg_angle'] == pytest.approx(6)
+    assert point['dogleg'] == pytest.approx(3)
+    assert point['curvature'] == pytest.approx(math.radians(6) / 60)
+    assert SurveyStation.from_record(point).to_dict() == point
+    legacy = {'md': 60, 'inclination': 6, 'azimuth': 0, 'dogleg': 6, 'curvature': point['curvature']}
+    restored = SurveyStation.from_record(legacy).to_dict()
+    assert restored['dogleg'] == pytest.approx(3)
+    assert 'dogleg_angle' not in restored and legacy['dogleg'] == 6
+    samples = resample_trajectory(stations, 15)
+    assert sum(row.to_dict()['dogleg_angle'] for row in samples) == pytest.approx(6)
+    assert all(row.to_dict()['dogleg'] == pytest.approx(3) for row in samples[1:])
+    for schema, name in [('CANONICAL', 'dogleg'), ('COMPASS', 'DLS'), ('WELLPLAN', 'DoglegSeverity')]:
+        raw, _, _ = export_data(stations, 'csv', schema)
+        rows = list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig'))))
+        assert float(rows[-1][name]) == pytest.approx(3)
+
+
+def test_python_java_frontend_identity_contracts_match():
+    import json, subprocess
+    root = Path(__file__).resolve().parents[2]
+    result = subprocess.run(['node', '--input-type=module', '-e',
+        "import {sourceIdentityAliases} from './ruoyi-vue3/src/utils/sourceImport.js'; console.log(JSON.stringify(sourceIdentityAliases))"],
+        cwd=root, capture_output=True, text=True, check=True)
+    assert {k: tuple(v) for k, v in json.loads(result.stdout).items()} == IDENTITY_ALIASES
+
+
+def test_cleaned_data_api_can_label_all_parser_measurement_fields():
+    root = Path(__file__).resolve().parents[2]
+    java = (root / 'ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/SourceParsedDataController.java').read_text()
+    labels = set(re.findall(r'\{"([a-z_]+)","', java))
+    assert set(FIELDS) <= labels

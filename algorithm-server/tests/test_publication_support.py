@@ -102,7 +102,7 @@ def test_native_witsml_logs_keep_source_units_and_separate_bores(tmp_path):
     assert table['rows'][0]['azimuth']==20
     assert 'business_measurements' not in table['reference']
     records=result['metadata']['business_measurements']['records']
-    assert len(records)==1 and records[0]['values']['pressure']==10
+    assert len(records)==1 and records[0]['values']['standpipe_pressure']==10
     assert records[0]['units']['md']=='m' and records[0]['units']['inclination']=='deg'
     assert 'CasingDiameter' not in json.dumps(result['document'])
     assert len(result['metadata']['witsml_log_catalogue'])==1

@@ -69,7 +69,7 @@ import ParsedBusinessDataDialog from './ParsedBusinessDataDialog.vue'
 import { uploadSurveySource, sourceReview, confirmSourceReview } from '@/api/drillingRegistry'
 import { libraryDocument, proposeLibraryFile } from '@/api/engineeringLibrary'
 import { fileDisplayName } from '@/utils/fileNames'
-import {sourceConfirmation, initialSourceState, sourceDatasets,parsedSourceRole,neighborOptionLabel} from '@/utils/sourceImport'
+import {sourceConfirmation, initialSourceState, sourceDatasets,parsedSourceRole,neighborOptionLabel,normalizeSourceIdentity} from '@/utils/sourceImport'
 import { catalogFileTargetAllowed, catalogUploadError, catalogBoreConflict } from '@/utils/engineeringCatalog'
 
 const props = defineProps({ nodes: { type: Array, default: () => [] }, documentRoles: Object, fieldId: Number })
@@ -99,7 +99,7 @@ const targetTree = computed(() => {
 const nodeFor = id => nodeMap.value.get(Number(id))
 const nodePath = id => nodeFor(id)?.engineering_path || ''
 const fixedScopePath = computed(() => nodePath(activeNodeId.value) || nodePath(defaultNodeId.value))
-const parsedPath = (engineering, metadata={}) => { const e=engineering||{}; return [e.block||e.block_name, e.field||e.field_name||e.site, e.well||e.well_name, e.wellbore||e.wellbore_name].filter(Boolean).join(' / ') || metadata?.import_scope_path || '未识别，待确认' }
+const parsedPath = (engineering, metadata={}) => { const e=normalizeSourceIdentity(engineering||{}); return [e.block||e.block_name, e.field||e.field_name, e.well||e.well_name, e.wellbore||e.wellbore_name].filter(Boolean).join(' / ') || metadata?.import_scope_path || '未识别，待确认' }
 const uploadStatusLabel = value => ({PENDING:'待上传',UPLOADING:'上传中',SUCCESS:'已上传',FAILED:'上传失败'}[value]||'待上传')
 const uploadTagType = value => ({SUCCESS:'success',FAILED:'danger',UPLOADING:'warning'}[value]||'info')
 const parseStatusLabel = value => ({PENDING:'待解析',PARSING:'解析中',PARSED:'待确认',CONFIRMED:'已确认',FAILED:'解析失败'}[value]||'待解析')
@@ -228,11 +228,11 @@ async function loadReview(row) {
   try {
     const field=Number(row.source?.source_field_id||row.source?.field_id||activeFieldId.value)
     const review=await sourceReview(field,row.source.source_id)
-    const p=review?.status==='CONFIRMED'?review.confirmed:review?.proposed||{},e=p.engineering||p
+    const p=normalizeSourceIdentity((review?.status==='CONFIRMED'?review.confirmed:review?.proposed)||{}),e=normalizeSourceIdentity(p.engineering||p)
     const linked=review?.associations?.length===1?review.associations[0]:{}
     row.reviewData=review
     row.reviewLocks=reviewLocksFor(activeScopeType.value)
-    row.review={block:p.block||e.block||e.block_name||linked.block_name||'',field:p.field||e.field||e.field_name||e.site||linked.field_name||'',well:p.well||e.well||linked.well_code||linked.well_name||'',wellbore:p.wellbore||e.wellbore||linked.wellbore_code||linked.wellbore_name||'',neighbor_candidates:[...(p.neighbor_candidates||e.neighbor_candidates||[])],neighbors_edited:false}
+    row.review={block:p.block||e.block||e.block_name||linked.block_name||'',field:p.field||e.field||e.field_name||linked.field_name||'',well:p.well||e.well||linked.well_code||linked.well_name||'',wellbore:p.wellbore||e.wellbore||linked.wellbore_code||linked.wellbore_name||'',neighbor_candidates:[...(p.neighbor_candidates||e.neighbor_candidates||[])],neighbors_edited:false}
     // The selected scope is authoritative, including when the source omits
     // an ancestor or names the well differently. Never lock an empty parser
     // result in place of the actual engineering relationship.

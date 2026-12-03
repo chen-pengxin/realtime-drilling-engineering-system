@@ -11,7 +11,7 @@ def engineering_tables(document, text, metadata):
     basic = result['basic']
     summary_design_candidates, summary_actual_candidates = [], []
     for key, candidates in {
-        'block': ('block', 'development_block'), 'field': ('field',),
+        'block': ('block',), 'field': ('field',),
         'well': ('well',), 'wellbore': ('wellbore',),
         'project_name': ('project_name',), 'project_group': ('project_group',), 'operator_name': ('operator_name',),
         'engineer': ('engineer',), 'well_type': ('well_type',),
@@ -19,8 +19,8 @@ def engineering_tables(document, text, metadata):
         'risk_level': ('risk_level',), 'change_reason': ('change_reason',),
         'design_basis': ('design_basis',), 'completion_status': ('completion_status',),
         'drilling_purpose': ('drilling_purpose',),
-        'location': ('location', 'administrative_location'),
-        'structural_position': ('structural_position', 'geological_structure'),
+        'location': ('location',),
+        'structural_position': ('structural_position',),
         'design_depth_m': ('design_depth_m',), 'design_tvd_m': ('design_tvd_m',), 'actual_depth_m': ('actual_depth_m',), 'actual_tvd_m': ('actual_tvd_m',),
         'well_bottom_north': ('well_bottom_north',), 'well_bottom_east': ('well_bottom_east',),
         'coordinate_system': ('crs', 'coordinate_system', 'coordinate_system_text'),

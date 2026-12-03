@@ -114,6 +114,56 @@ class SourceParsedDataControllerTest {
     });
   }
 
+  @Test void parserMeasurementKeysHaveVisibleColumnsWithoutDuplicateSurveyGroups() throws Exception {
+    withScope(()->{
+      var values=new LinkedHashMap<String,Object>();
+      values.put("md",30);values.put("timestamp","2026-12-03T10:00:00+08:00");
+      values.put("flow_rate",25);values.put("standpipe_pressure",10);values.put("pressure",20);
+      values.put("total_gravity",9.8);values.put("total_magnetic",48000);
+      values.put("channels",Map.of("SPP",10));
+      var metadata=Map.<String,Object>of("business_measurements",Map.of("records",List.of(Map.of("values",values))));
+      var result=controller(metadata).view(1L,2L,"mwd",1,20);
+      assertEquals("采集时间",label(result,"timestamp"));assertEquals("流量",label(result,"flow_rate"));
+      assertEquals(10,rows(result).get(0).get("standpipe_pressure"));assertEquals(20,rows(result).get(0).get("pressure"));
+      assertEquals("总重力",label(result,"total_gravity"));assertEquals("总磁场",label(result,"total_magnetic"));
+      assertFalse(rows(result).get(0).containsKey("observed_at"));
+    });
+  }
+
+  @Test void originalChannelsDoNotCreateAnExtraMwdTableForPureSurveyGeometry() throws Exception {
+    withScope(()->{
+      var geometry=Map.of("md",30,"inclination",2,"azimuth",90,"timestamp","2026-12-03T10:00:00Z","channels",Map.of("INC",2));
+      var metadata=Map.<String,Object>of("engineering_tables",Map.of("survey",List.of(Map.of("md",30,"inclination",2,"azimuth",90))),
+          "business_measurements",Map.of("records",List.of(Map.of("values",geometry))));
+      var result=controller(metadata).view(1L,2L,"",1,20);
+      var groups=((List<?>)result.get("datasets")).stream().map(SourceRegistryController::obj).toList();
+      assertEquals(1,groups.size());assertEquals("survey",groups.get(0).get("key"));
+    });
+  }
+
+  @Test void absoluteCoordinatesAndOffsetsRemainVisibleInTheirOwnColumns() throws Exception {
+    withScope(()->{
+      var point=Map.of("md",30,"north",10,"east",20,"northing",6478000,"easting",435000,"offset_n",3,"offset_e",4);
+      var result=controller(Map.of("engineering_tables",Map.of("design_nodes",List.of(point)))).view(1L,2L,"design_nodes",1,20);
+      var row=rows(result).get(0);
+      assertEquals(10,row.get("north"));assertEquals(6478000,row.get("northing"));assertEquals(3,row.get("offset_north"));
+      assertEquals(20,row.get("east"));assertEquals(435000,row.get("easting"));assertEquals(4,row.get("offset_east"));
+      assertEquals("绝对北坐标（m）",label(result,"northing"));assertEquals("南北位移（m）",label(result,"offset_north"));
+    });
+  }
+
+  private static SourceParsedDataController controller(Map<String,Object> metadata){
+    var jdbc=new JdbcTemplate(){
+      @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
+        if(sql.contains("SELECT metadata_json"))return List.of(Map.of("metadata_json",JSON.toJSONString(metadata)));
+        if(sql.contains("SELECT extraction_id")||sql.contains("SELECT s.section_order"))return List.of();
+        throw new AssertionError(sql);
+      }
+      @Override public int update(String sql,Object... args){throw new AssertionError("查看不得修改数据库");}
+    };
+    return new SourceParsedDataController(new SourceRegistrySupport(jdbc));
+  }
+
   private static List<Map<String,Object>> rows(Map<String,Object> result) {
     return ((List<?>) result.get("rows")).stream().map(SourceRegistryController::obj).toList();
   }

@@ -22,7 +22,8 @@ FIELDS={
  'rpm':('rpm','转速','rotaryspeed'), 'wob':('wob','钻压','weightonbit'),
  'rop':('rop','钻速','机械钻速','rateofpenetration'),
  'flow_rate':('flow','flowrate','flowin','排量','流量'),
- 'pressure':('spp','standpipepressure','立管压力','泵压','pressure','bhpr','ddpress','fpress'),
+ 'standpipe_pressure':('spp','standpipepressure','立管压力','泵压'),
+ 'pressure':('pressure','压力','bhpr','ddpress','fpress'),
  'temperature':('temp','temperature','温度','井下温度'),
  'gamma':('gr','gamma','gammaray','自然伽马','伽马'),
  'resistivity':('res','resistivity','电阻率','racehm','racelm','rd','rm','rpcehm','rpcelm','rt'),
@@ -91,10 +92,24 @@ def entity_basic(document,engineering=None,basic=None):
     return {'values':result,'evidence':evidence}
 
 
-def _field(label):
+def _field_label(label):
     text=re.split(r'[\[(（]',str(label))[0]
-    text=re.sub(r'[\s_/-]','',text).lower()
-    return next((k for k,aliases in FIELDS.items() if text in aliases),None)
+    return re.sub(r'[\s_/-]','',text).lower()
+
+
+# Normalize both sides. Every canonical system key must be accepted on import,
+# not just the human or vendor labels listed alongside it.
+_FIELD_LOOKUP={}
+for _key,_aliases in FIELDS.items():
+    for _alias in (_key,*_aliases):
+        _label=_field_label(_alias)
+        if _label in _FIELD_LOOKUP and _FIELD_LOOKUP[_label]!=_key:
+            raise ValueError(f'业务字段别名冲突: {_alias}')
+        _FIELD_LOOKUP[_label]=_key
+
+
+def _field(label):
+    return _FIELD_LOOKUP.get(_field_label(label))
 
 
 def measurements(document,raw=b'',name=''):
@@ -155,8 +170,8 @@ def measurements(document,raw=b'',name=''):
                     if key=='md' and unit in ('ft','feet'):value*=.3048;units[key]='m'
                     if key in ('inclination','azimuth','toolface') and unit=='rad':value=math.degrees(value);units[key]='deg'
                     if key=='temperature' and unit in ('f','°f','degf'):value=(value-32)/1.8;units[key]='°C'
-                    if key=='pressure' and unit=='psi':value*=.006894757293;units[key]='MPa'
-                    if key=='pressure' and unit=='bar':value*=.1;units[key]='MPa'
+                    if key in ('pressure','standpipe_pressure') and unit=='psi':value*=.006894757293;units[key]='MPa'
+                    if key in ('pressure','standpipe_pressure') and unit=='bar':value*=.1;units[key]='MPa'
                     if key=='md' and value<0 or key=='inclination' and not 0<=value<=180 or key=='azimuth' and not 0<=value<=360:raise ValueError()
                     values[key]=value
                     channels[str(headers[col])]=value;channel_units[str(headers[col])]=units[key]

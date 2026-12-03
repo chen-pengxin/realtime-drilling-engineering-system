@@ -1,6 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {initialSourceState,sourceConfirmation,sourceDatasets,parsedSourceRole,neighborOptionLabel} from '../src/utils/sourceImport.js'
+import {initialSourceState,sourceConfirmation,sourceDatasets,parsedSourceRole,neighborOptionLabel,normalizeSourceIdentity} from '../src/utils/sourceImport.js'
+
+test('legacy identities normalize at the input boundary without changing raw evidence',()=>{
+ const input={field:' ',well_group:'井组A',administrative_location:'盐池',northing:100,offset_north:3,rows:[['site','A']]}
+ const result=normalizeSourceIdentity(input)
+ assert.deepEqual(result,{field:'井组A',location:'盐池',northing:100,offset_north:3,rows:[['site','A']]})
+ assert.equal(input.well_group,'井组A')
+ assert.deepEqual(normalizeSourceIdentity(result),result)
+})
+
+test('conflicting source labels remain evidence for review',()=>{
+ const result=normalizeSourceIdentity({field:'井场A',site:'井场B'})
+ assert.equal(result.field,'井场A');assert.equal(Object.hasOwn(result,'site'),false)
+ assert.deepEqual(result.field_alias_conflicts,[{field:'field',canonical_value:'井场A',source_key:'site',source_value:'井场B'}])
+ assert.deepEqual(normalizeSourceIdentity(result),result)
+})
 
 test('confirmation sends one canonical field name and no redundant site alias',()=>{
  const row={role:'TRAJECTORY_DATA',reviewData:{},displayName:'测斜',editionNo:1,fileState:'ACTIVE'}

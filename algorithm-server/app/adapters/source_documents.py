@@ -45,7 +45,7 @@ def columns(row):
   for i,v in enumerate(row):
    text=norm(v)
    if not text:continue
-   if any(text==norm(a) or text.startswith(norm(a)) and (len(norm(a))>3 or any('\u4e00'<=c<='\u9fff' for c in a) or text[len(norm(a)):].startswith(('m','deg','rad','rkb'))) for a in aliases):out[key]=i;break
+   if any(text==norm(a) or text.startswith(norm(a)) and (len(norm(a))>3 or any('\u4e00'<=c<='\u9fff' for c in a) or text[len(norm(a)):].startswith(('m','deg','rad','rkb'))) for a in (key,*aliases)):out[key]=i;break
  return out
 
 def number(x):
@@ -160,7 +160,7 @@ def inspect_document(path,*,original_name=None,default_kind=None,selection=None)
   result['status']='REVIEW_REQUIRED'
  result.setdefault('timings',{})['parse_total_ms']=(time.perf_counter()-started)*1000
  result['metadata']['parse_timings']=result['timings']
- result['metadata']['business_parser_version']='source-business-2026.12.03.1'
+ result['metadata']['business_parser_version']='source-business-2026.12.03.2'
  return result
 
 def _inspect_document(path,*,original_name=None,default_kind=None,selection=None):
@@ -269,15 +269,16 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
   if headers.get('WELL') and not result['engineering'].get('well'):result['engineering']['well']=str(headers['WELL'])
   if headers.get('FLD') and not result['engineering'].get('source_project'):result['engineering']['source_project']=str(headers['FLD'])
   if result['document'].get('blocks') and not tables:result['engineering']['document_role']='PRODUCTION_DATA'
- relations=result['metadata'].get('engineering_relations') or []
+ from app.domain.engineering_identity import normalize_identity
+ relations=[normalize_identity(r) for r in result['metadata'].get('engineering_relations') or []]
  if relations:
   for key in ('well','wellbore','trajectory_kind'):
    values={r.get(key) for r in relations if r.get(key)}
    if len(values)==1:result['engineering'][key]=next(iter(values))
   result['engineering']['document_role']='TRAJECTORY_DATA'
   result['engineering']['covered_wellbores']=list(dict.fromkeys(r['wellbore'] for r in relations if r.get('wellbore')))
-  sites={r.get('site') for r in relations if r.get('site')}
-  if len(sites)==1:result['engineering']['field']=next(iter(sites))
+  fields={r.get('field') for r in relations if r.get('field')}
+  if len(fields)==1:result['engineering']['field']=next(iter(fields))
   if result['metadata'].get('project'):result['engineering']['source_project']=result['metadata']['project']
  if not result['engineering'].get('block_code') and result['metadata'].get('block_code'):result['engineering']['block_code']=result['metadata']['block_code']
  # Engineering documents carry the coordinate/elevation evidence alongside
@@ -293,8 +294,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
    if old in result['metadata']:result['metadata'][new]=result['metadata'].pop(old)
  for key in ('block','field','well','wellbore','project_name','project_group','operator_name','engineer',
              'well_type','well_category','risk_level','change_reason','design_basis','completion_status','drilling_purpose',
-             'basin','structural_position','geological_structure','oilfield',
-             'development_block','location','administrative_location',
+             'basin','structural_position','oilfield','location',
              'coordinate_system_text','coordinate_datum_name','wellhead_north',
              'wellhead_east','well_bottom_north','well_bottom_east','ground_elevation_m','kelly_bushing_elevation_m',
              'latitude','longitude','design_depth_m','design_tvd_m','actual_depth_m',
@@ -328,7 +328,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  timings['business_clean_and_identity_ms']=(time.perf_counter()-stage)*1000
  for table in tables:
   table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations')},**table.reference}
-  table.reference['business_parser_version']='source-business-2026.12.03.1'
+  table.reference['business_parser_version']='source-business-2026.12.03.2'
   if engineering.get('coordinate_system_text'):
    table.reference.setdefault('coordinate_system_text',engineering['coordinate_system_text'])
   if engineering.get('coordinate_datum_name'):

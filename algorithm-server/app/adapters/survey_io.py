@@ -310,7 +310,10 @@ def parse_witsml(content: str) -> list[SurveyStation]:
 
 def _mapped_station(station: SurveyStation, mapping: dict[str, str]) -> dict[str, object]:
     values = station.to_dict()
-    return {mapping.get(key, key): value for key, value in values.items()}
+    # A named exchange schema exposes its declared columns only. Internal
+    # quantities such as the interval angle must not leak into a vendor DLS
+    # document under an untranslated extra key.
+    return {label: values[key] for key, label in mapping.items() if key in values}
 
 
 def stations_to_json(stations: list[SurveyStation], schema: str = "CANONICAL",

@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Source business identity and publication are independent of file editions. */
 final class SourceImportPolicy {
-  static final String PARSER_VERSION="source-business-2026.12.03.1";
+  static final String PARSER_VERSION="source-business-2026.12.03.2";
   static boolean currentParser(Map<String,Object> metadata){return PARSER_VERSION.equals(metadata.get("business_parser_version"));}
   static Map<String,Object> identity(Map<String,Object> metadata,Map<String,Object> confirmed){
     var result=new LinkedHashMap<String,Object>(SourceRegistryController.obj(metadata.get("engineering")));

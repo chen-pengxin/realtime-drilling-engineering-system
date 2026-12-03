@@ -1,3 +1,30 @@
+// Compatibility belongs at the input boundary, not in each business form.
+export const sourceIdentityAliases = Object.freeze({
+  field: ['site', 'well_group', 'site_name'],
+  block: ['development_block'],
+  location: ['administrative_location'],
+  structural_position: ['geological_structure']
+})
+
+export function normalizeSourceIdentity(value = {}) {
+  const result = { ...value }, conflicts = [...(value.field_alias_conflicts || [])]
+  for (const [canonical, aliases] of Object.entries(sourceIdentityAliases)) {
+    let selected
+    for (const key of [canonical, ...aliases]) {
+      const item = typeof result[key] === 'string' ? result[key].trim() : result[key]
+      if (item == null || item === '') continue
+      if (selected === undefined) { selected = item; result[canonical] = item }
+      else if (item !== selected) {
+        const conflict = { field: canonical, canonical_value: selected, source_key: key, source_value: item }
+        if (!conflicts.some(previous => Object.entries(conflict).every(([k, v]) => previous[k] === v))) conflicts.push(conflict)
+      }
+    }
+    aliases.forEach(key => delete result[key])
+  }
+  if (conflicts.length) result.field_alias_conflicts = conflicts
+  return result
+}
+
 // Preserve source business identity separately from the editable file edition.
 export function sourceDatasets(review={}) {
   const locators=review.metadata?.engineering_tables?.locators||{}
