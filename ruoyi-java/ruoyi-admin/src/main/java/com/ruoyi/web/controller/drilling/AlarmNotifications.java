@@ -10,8 +10,9 @@ final class AlarmNotifications {
   static void record(JdbcTemplate db,Long field,Long alarm,Object previous,String next,String source){
     var raw=db.queryForObject("SELECT algorithm_defaults_json FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1",String.class);
     var defaults=DrillingAlgorithmDefaults.merged(raw);var policy=AutomationPolicy.from(defaults);
-    var payload=db.queryForMap("SELECT alarm_id,well_id,alarm_code,status,message,reference_wellbore_id,neighbor_wellbore_id,neighbor_trajectory_kind FROM drilling_alarm WHERE alarm_id=?",alarm);
+    var payload=db.queryForMap("SELECT alarm_id,well_id,alarm_code,status,message,reference_wellbore_id,neighbor_wellbore_id,neighbor_trajectory_kind,rule_snapshot_json FROM drilling_alarm WHERE alarm_id=?",alarm);
     if(Set.of("TASK_FAILURE","MODEL_FAILURE").contains(String.valueOf(payload.get("alarm_code")))) return;
+    var rules=SourceRegistryController.obj(payload.get("rule_snapshot_json"));payload.put("alarm_position",rules.get("alarm_position"));payload.put("alarm_end_md",rules.get("alarm_end_md"));payload.put("alarm_positions",rules.get("alarm_positions"));
     payload.put("previous_level",previous);payload.put("current_level",next);
     String transition=AutomationPolicy.transition(previous,next);payload.put("transition_type",transition);
     var prediction=SourceRegistryController.obj(defaults.get("prediction"));

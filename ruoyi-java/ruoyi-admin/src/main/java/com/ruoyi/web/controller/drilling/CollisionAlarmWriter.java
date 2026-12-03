@@ -57,6 +57,8 @@ final class CollisionAlarmWriter {
     Object previous=latest.isEmpty()?null:latest.get(0).get("current_level");
     String source=code.equals("PREDICTED_COLLISION")?"PREDICTED":"ACTUAL";
     String message=(source.equals("PREDICTED")?"预测井段":"实钻井眼")+" "+refBore+" 与邻井眼 "+otherBore+" 最近中心距 "+distance+" m";
+    var interval=SourceRegistryController.obj(rules);
+    if(source.equals("PREDICTED")&&interval.get("alarm_position")!=null)message+="；报警范围："+switch(interval.get("alarm_position").toString()){case "BIT"->"延拓钻头位置";case "NC"->"未来 Nc 位置";case "NP"->"未来 Np 位置";default->"测点位置";}+"，至 MD "+interval.get("alarm_end_md")+" m";
     if(escalateOnly&&AutomationPolicy.rank(risk)<=AutomationPolicy.rank(previous))return;
     if("BLUE".equals(risk)){
       if(!active.isEmpty()){

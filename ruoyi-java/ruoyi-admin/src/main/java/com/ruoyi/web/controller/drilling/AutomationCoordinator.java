@@ -221,16 +221,21 @@ public class AutomationCoordinator {
       if("REPLANNING_ASSESSMENT".equals(stage)){
         try{
           var planning=new LinkedHashMap<String,Object>();planning.put("field_id",input.get("field_id"));planning.put("current_survey_version_id",input.get("survey_version_id"));planning.put("history",request.get("reference"));planning.put("input_versions",request.get("input_versions"));
-          var context=predictionAssessment.attach(planning,sealedDefaults,AutomationInputs.obj(input.get("prediction_result")));
-          deviationAudit=engine.json("/trajectory-plan/deviation-assess",Map.of("context",context,"start_md",input.get("maximum_md")));
-          PredictionAssessmentPolicy.bindForecast(request,context,deviationAudit,((Number)input.get("maximum_md")).doubleValue());
+          var context=predictionAssessment.forecastContext(planning,sealedDefaults,AutomationInputs.obj(input.get("prediction_result")));
+          var forecastWindow=engine.json("/trajectory-plan/deviation-assess",Map.of("context",context,"start_md",input.get("maximum_md")));
+          PredictionAssessmentPolicy.bindForecast(request,context,forecastWindow,((Number)input.get("maximum_md")).doubleValue());
+          try{
+            var designContext=predictionAssessment.attach(planning,sealedDefaults,AutomationInputs.obj(input.get("prediction_result")));
+            deviationAudit=engine.json("/trajectory-plan/deviation-assess",Map.of("context",designContext,"start_md",input.get("maximum_md")));
+          }catch(IllegalArgumentException missingDesign){deviationAudit=Map.of("status","WAITING_DESIGN","reason",Objects.toString(missingDesign.getMessage(),"设计数据不完整"));}
+          request.put("_prediction_bit_md",context.get("bit_md"));
           var forecast=new LinkedHashMap<>(AutomationInputs.obj(input.get("prediction_result")));forecast.put("predicted_stations",context.get("predicted_stations"));forecast.put("bit_md",context.get("bit_md"));forecast.put("model_version",context.get("model_version"));input.put("prediction_result",forecast);input.put("predicted_stations",context.get("predicted_stations"));
           db.update("UPDATE drilling_automation_job SET input_json=? WHERE job_id=? AND owner=?",JSON.toJSONString(input,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect),job.get("job_id"),owner);
         }catch(IllegalArgumentException e){throw new Waiting("WAITING_INPUT",e.getMessage());}
       }
       var finalDeviationAudit=deviationAudit;
       if("REPLANNING_ASSESSMENT".equals(stage)&&AutomationInputs.rows(request.get("neighbors")).isEmpty()){completeDeviationOnly(job,input,deviationAudit,policy);return;}
-      var wire=new LinkedHashMap<>(request);wire.remove("input_versions");
+      var wire=new LinkedHashMap<>(request);wire.remove("input_versions");wire.remove("_prediction_bit_md");
       long algorithmStarted=System.nanoTime();
       var output=engine.json("REPLANNING".equals(stage)?"/trajectory-plan/solve":"/anti-collision/network-scan",wire);
       long algorithmFinished=System.nanoTime();
@@ -249,10 +254,10 @@ public class AutomationCoordinator {
         if(!own(job))return;
         inputs.lockPublication(AutomationInputs.id(bound.get("field_id")));
         boolean fresh=current(bound,stage),conservative=!fresh&&"COLLISION".equals(stage)&&appendCompatible(bound,stage)&&System.currentTimeMillis()-((Number)bound.get("sealed_at_ms")).longValue()<=((Number)policy.get("maximumResultAgeSeconds")).doubleValue()*1000;
-        request.put("_publish_alarms",fresh||conservative);request.put("_escalate_only",conservative);
+        request.put("_alarm_defaults",sealedDefaults);request.put("_publish_alarms",fresh||conservative);request.put("_escalate_only",conservative);
         output.put("input_is_current",fresh);output.put("covered_survey_version_id",bound.get("survey_version_id"));output.put("covered_through_md",bound.get("maximum_md"));
         if(!fresh)output.put("activation_state","OUTDATED");
-        if(!finalDeviationAudit.isEmpty())persistDeviation(bound,finalDeviationAudit);
+
         results.save(stage,request,output,"closed-loop");triggers.fired(bound,stage);
         if(measurement!=null)results.completeTimingAfterCommit(request,output,measurement,job);
         snapshots.capture("REPLANNING".equals(stage)?"REPLANNING":"COLLISION",AutomationInputs.id(output.get("REPLANNING".equals(stage)?"plan_id":"task_id")),AutomationInputs.id(bound.get("field_id")),bound,Map.of("engineering_config_version",bound.get("engineering_config_version"),"defaults",sealedDefaults),new Timestamp(System.currentTimeMillis()-(long)((System.nanoTime()-started)/1e6)));
@@ -296,14 +301,10 @@ public class AutomationCoordinator {
       triggers.fired(input,"PREDICTION");finish(job,fresh?"SUCCEEDED":"LAGGING",Map.of("prediction_task_id",task,"model_version_id",prediction.get("model_version"),"input_is_current",fresh));
     });
   }
-  private void persistDeviation(Map<String,Object> input,Map<String,Object> audit){
-    if(input.get("prediction_task_id")!=null)db.update("UPDATE prediction_task SET result_json=JSON_SET(result_json,'$.result.prediction_deviation',CAST(? AS JSON)) WHERE task_id=?",JSON.toJSONString(audit),input.get("prediction_task_id"));
-  }
   void completeDeviationOnly(Map<String,Object> job,Map<String,Object> input,Map<String,Object> audit,Map<String,Object> policy){
     tx.executeWithoutResult(s->{
       if(!own(job))return;inputs.lockPublication(AutomationInputs.id(input.get("field_id")));
       boolean fresh=current(input,"REPLANNING_ASSESSMENT"),completed="COMPLETED".equals(audit.get("status"));
-      persistDeviation(input,audit);
       if(fresh&&completed&&AutomationPolicy.enabled(policy,"replanningEnabled")&&triggers.deviation(input,Boolean.TRUE.equals(audit.get("requires_adjustment")),policy)){
         var next=new LinkedHashMap<>(input);next.put("risk_source","PREDICTED");next.put("risk_job_id",job.get("job_id"));next.put("refresh_before_planning",true);enqueue(job,job.get("wellbore_id"),"REPLANNING",next);
       }

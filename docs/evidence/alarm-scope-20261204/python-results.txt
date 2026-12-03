@@ -1,0 +1,188 @@
+.................................................................s...... [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+........sss............................................................. [ 32%]
+........................................................................ [ 40%]
+........................................................................ [ 48%]
+........................................................................ [ 56%]
+........................................................................ [ 64%]
+........................................................................ [ 72%]
+........................................................................ [ 81%]
+........................................................................ [ 89%]
+........................................................................ [ 97%]
+........................                                                 [100%]
+=============================== warnings summary ===============================
+algorithm-server/app/main.py:94
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/main.py:94: DeprecationWarning:
+          on_event is deprecated, use lifespan event handlers instead.
+
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+    @app.on_event("startup")
+
+algorithm-server/.venv/lib/python3.15/site-packages/fastapi/applications.py:4723
+algorithm-server/.venv/lib/python3.15/site-packages/fastapi/applications.py:4723
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/.venv/lib/python3.15/site-packages/fastapi/applications.py:4723: DeprecationWarning:
+          on_event is deprecated, use lifespan event handlers instead.
+
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+algorithm-server/app/main.py:105
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/main.py:105: DeprecationWarning:
+          on_event is deprecated, use lifespan event handlers instead.
+
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+
+    @app.on_event("shutdown")
+
+algorithm-server/.venv/lib/python3.15/site-packages/fastapi/testclient.py:1
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/.venv/lib/python3.15/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:135: UserWarning: Glyph 35199 (\N{CJK UNIFIED IDEOGRAPH-897F}) missing from font(s) DejaVu Sans.
+    axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:135: UserWarning: Glyph 65288 (\N{FULLWIDTH LEFT PARENTHESIS}) missing from font(s) DejaVu Sans.
+    axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:135: UserWarning: Glyph 65289 (\N{FULLWIDTH RIGHT PARENTHESIS}) missing from font(s) DejaVu Sans.
+    axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:135: UserWarning: Glyph 19996 (\N{CJK UNIFIED IDEOGRAPH-4E1C}) missing from font(s) DejaVu Sans.
+    axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:135: UserWarning: Glyph 21335 (\N{CJK UNIFIED IDEOGRAPH-5357}) missing from font(s) DejaVu Sans.
+    axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:135: UserWarning: Glyph 21271 (\N{CJK UNIFIED IDEOGRAPH-5317}) missing from font(s) DejaVu Sans.
+    axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:135: UserWarning: Glyph 37051 (\N{CJK UNIFIED IDEOGRAPH-90BB}) missing from font(s) DejaVu Sans.
+    axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:135: UserWarning: Glyph 20117 (\N{CJK UNIFIED IDEOGRAPH-4E95}) missing from font(s) DejaVu Sans.
+    axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:135: UserWarning: Glyph 38450 (\N{CJK UNIFIED IDEOGRAPH-9632}) missing from font(s) DejaVu Sans.
+    axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:135: UserWarning: Glyph 30896 (\N{CJK UNIFIED IDEOGRAPH-78B0}) missing from font(s) DejaVu Sans.
+    axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:135: UserWarning: Glyph 27700 (\N{CJK UNIFIED IDEOGRAPH-6C34}) missing from font(s) DejaVu Sans.
+    axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:135: UserWarning: Glyph 24179 (\N{CJK UNIFIED IDEOGRAPH-5E73}) missing from font(s) DejaVu Sans.
+    axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:135: UserWarning: Glyph 25237 (\N{CJK UNIFIED IDEOGRAPH-6295}) missing from font(s) DejaVu Sans.
+    axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:135: UserWarning: Glyph 24433 (\N{CJK UNIFIED IDEOGRAPH-5F71}) missing from font(s) DejaVu Sans.
+    axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:135: UserWarning: Glyph 22270 (\N{CJK UNIFIED IDEOGRAPH-56FE}) missing from font(s) DejaVu Sans.
+    axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:136: UserWarning: Glyph 21335 (\N{CJK UNIFIED IDEOGRAPH-5357}) missing from font(s) DejaVu Sans.
+    fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:136: UserWarning: Glyph 65288 (\N{FULLWIDTH LEFT PARENTHESIS}) missing from font(s) DejaVu Sans.
+    fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:136: UserWarning: Glyph 65289 (\N{FULLWIDTH RIGHT PARENTHESIS}) missing from font(s) DejaVu Sans.
+    fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:136: UserWarning: Glyph 21271 (\N{CJK UNIFIED IDEOGRAPH-5317}) missing from font(s) DejaVu Sans.
+    fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:136: UserWarning: Glyph 37051 (\N{CJK UNIFIED IDEOGRAPH-90BB}) missing from font(s) DejaVu Sans.
+    fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:136: UserWarning: Glyph 20117 (\N{CJK UNIFIED IDEOGRAPH-4E95}) missing from font(s) DejaVu Sans.
+    fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:136: UserWarning: Glyph 38450 (\N{CJK UNIFIED IDEOGRAPH-9632}) missing from font(s) DejaVu Sans.
+    fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:136: UserWarning: Glyph 30896 (\N{CJK UNIFIED IDEOGRAPH-78B0}) missing from font(s) DejaVu Sans.
+    fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:136: UserWarning: Glyph 27700 (\N{CJK UNIFIED IDEOGRAPH-6C34}) missing from font(s) DejaVu Sans.
+    fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:136: UserWarning: Glyph 24179 (\N{CJK UNIFIED IDEOGRAPH-5E73}) missing from font(s) DejaVu Sans.
+    fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:136: UserWarning: Glyph 25237 (\N{CJK UNIFIED IDEOGRAPH-6295}) missing from font(s) DejaVu Sans.
+    fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:136: UserWarning: Glyph 24433 (\N{CJK UNIFIED IDEOGRAPH-5F71}) missing from font(s) DejaVu Sans.
+    fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:136: UserWarning: Glyph 22270 (\N{CJK UNIFIED IDEOGRAPH-56FE}) missing from font(s) DejaVu Sans.
+    fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:136: UserWarning: Glyph 35199 (\N{CJK UNIFIED IDEOGRAPH-897F}) missing from font(s) DejaVu Sans.
+    fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+
+algorithm-server/tests/test_planning_report_layout.py::test_directional_word_report_has_reference_order_tables_and_three_figures
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/domain/planning_report.py:136: UserWarning: Glyph 19996 (\N{CJK UNIFIED IDEOGRAPH-4E1C}) missing from font(s) DejaVu Sans.
+    fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+
+algorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration
+algorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration
+  <frozen importlib._bootstrap>:549: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+algorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration
+algorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration
+  <frozen importlib._bootstrap>:549: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+algorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration
+  <frozen importlib._bootstrap>:549: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+algorithm-server/tests/test_publication_support.py::test_real_geographic_pdf_313_points_survive_restoration
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/.venv/lib/python3.15/site-packages/pymupdf/__init__.py:470: DeprecationWarning: 'typing.ByteString' and 'collections.abc.ByteString' are deprecated and slated for removal in Python 3.17
+    ByteString = typing.ByteString
+
+algorithm-server/tests/test_publication_support.py::test_real_engineering_xlsx_metafile_is_present_in_original_workbook_preview
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/.venv/lib/python3.15/site-packages/openpyxl/reader/drawings.py:67: UserWarning: wmf image format is not supported so the image is being dropped
+    warn(msg)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+884 passed, 4 skipped, 42 warnings in 446.14s (0:07:26)
+<sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

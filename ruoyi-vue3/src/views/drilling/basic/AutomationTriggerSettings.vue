@@ -63,10 +63,11 @@
         <el-form-item label="弹窗报警"><el-switch v-model="prediction.popupAlarmEnabled"/></el-form-item>
         <el-form-item label="声音报警"><el-switch v-model="prediction.soundAlarmEnabled"/></el-form-item>
         <el-form-item label="最低报警等级"><el-select v-model="prediction.alertMinimumLevel"><el-option label="黄色及以上" value="YELLOW"/><el-option label="橙色及以上" value="ORANGE"/><el-option label="红色" value="RED"/></el-select></el-form-item>
-        <el-form-item label="报警来源" class="wide"><el-checkbox-group v-model="policy.alarmSources"><el-checkbox value="ACTUAL">实钻防碰</el-checkbox><el-checkbox value="PREDICTED">预测井段防碰</el-checkbox></el-checkbox-group></el-form-item>
+        <el-form-item label="报警评价范围" class="wide"><div><div class="alarm-position-options"><el-checkbox v-for="position in alarmPositions" :key="position.value" :model-value="selectedPositions.includes(position.value)" @update:model-value="checked=>selectPosition(position.value,checked)">{{position.label}}<span class="alarm-distance">{{positionDistance(position.value)}}</span></el-checkbox></div><p>选择较远位置时自动包含前面的全部位置和中间井段；取消某位置时同时取消更远位置。全部取消后不生成新的防碰报警。</p></div></el-form-item>
         <el-form-item label="提示的等级变化" class="wide"><el-checkbox-group v-model="policy.alarmTransitions"><el-checkbox value="INITIAL">首次风险</el-checkbox><el-checkbox value="UPGRADE">风险升级</el-checkbox><el-checkbox value="DOWNGRADE">风险降级</el-checkbox><el-checkbox value="RESOLVED">风险解除</el-checkbox></el-checkbox-group></el-form-item>
         <el-form-item label="报警结果允许滞后"><QuantityInput quantity="maximumResultAgeSeconds" canonical-unit="s" v-model="policy.maximumResultAgeSeconds" :min="0" :max="60" :precision="1"/></el-form-item>
       </div>
+      <p>各位置的长度在“自动轨迹预测”中配置。</p>
       <p>降级和解除按变化前的等级判断最低报警门槛。声音、弹窗、来源和等级变化在此统一配置。</p>
     </details>
 
@@ -88,6 +89,10 @@
 </template>
 <script setup>
 import { computed } from 'vue'
+import {alarmPositions,alarmSelection,toggleAlarmPosition} from '@/utils/alarmScope'
+import {predictionDistances} from '@/utils/predictionAssessment'
+import {displayQuantity,displayUnit,unitLabel} from '@/utils/engineeringUnits'
+import {useDrillingContext} from '@/views/drilling/composables/useDrillingContext'
 import PredictionRangeSettings from './PredictionRangeSettings.vue'
 import ReplanningDeviationSettings from './ReplanningDeviationSettings.vue'
 const props=defineProps({modelValue:{type:Object,required:true},prediction:{type:Object,required:true},planning:{type:Object,required:true},models:{type:Array,default:()=>[]},templates:{type:Array,default:()=>[]}})
@@ -95,8 +100,12 @@ const emit=defineEmits(['update:modelValue','update:prediction','update:planning
 const policy=computed({get:()=>props.modelValue,set:value=>emit('update:modelValue',value)})
 const prediction=computed({get:()=>props.prediction,set:value=>emit('update:prediction',value)})
 const planning=computed({get:()=>props.planning,set:value=>emit('update:planning',value)})
+const {configForm}=useDrillingContext()
+const selectedPositions=computed(()=>alarmSelection(policy.value))
+function selectPosition(position,checked){policy.value=toggleAlarmPosition(policy.value,position,checked)}
+function positionDistance(position){if(position==='MEASURED')return '最新有效测点';const d=predictionDistances(prediction.value),value=d.zero+(position==='NC'?d.control:position==='NP'?d.trend:0),units=configForm.algorithmDefaults.quantityUnits;return `测点前方 ${Number(displayQuantity(value,'length',units).toPrecision(8))} ${unitLabel(displayUnit('length',units))}` }
 const builtinModel=computed(()=>prediction.value.modelSource==='ATTITUDE_V1')
 </script>
 <style scoped>
-.automation-trigger-settings{min-width:0}.parameter-group{border:1px solid var(--el-border-color-light);border-radius:4px;padding:0 14px;margin-bottom:12px;min-width:0}.parameter-group>summary{padding:12px 0;cursor:pointer;font-weight:600;line-height:1.5}.parameter-group[open]>summary{border-bottom:1px solid var(--el-border-color-lighter);margin-bottom:12px}.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:0 16px}.field-grid :deep(.el-select),.field-grid :deep(.el-input-number){width:100%}.field-grid :deep(.el-form-item){min-width:0}.field-grid :deep(.el-checkbox-group){display:flex;flex-wrap:wrap;gap:0 18px}.field-grid :deep(.el-checkbox){margin-right:0;max-width:100%;height:auto;min-height:32px}.field-grid :deep(.el-checkbox__label){white-space:normal;line-height:1.5}.field-grid :deep(.el-tag){height:auto;white-space:normal;line-height:1.6}.wide{grid-column:1/-1}.parameter-group h4{margin:14px 0 12px;font-size:14px;color:var(--el-text-color-primary)}.parameter-group p{font-size:13px;line-height:1.7;color:var(--el-text-color-secondary)}.parameter-group>.el-button{margin-bottom:14px}.section-link{margin-top:0}
+.alarm-position-options{display:flex;flex-wrap:wrap;gap:6px 24px}.alarm-distance{margin-left:8px;color:var(--el-text-color-secondary);font-size:12px}.automation-trigger-settings{min-width:0}.parameter-group{border:1px solid var(--el-border-color-light);border-radius:4px;padding:0 14px;margin-bottom:12px;min-width:0}.parameter-group>summary{padding:12px 0;cursor:pointer;font-weight:600;line-height:1.5}.parameter-group[open]>summary{border-bottom:1px solid var(--el-border-color-lighter);margin-bottom:12px}.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:0 16px}.field-grid :deep(.el-select),.field-grid :deep(.el-input-number){width:100%}.field-grid :deep(.el-form-item){min-width:0}.field-grid :deep(.el-checkbox-group){display:flex;flex-wrap:wrap;gap:0 18px}.field-grid :deep(.el-checkbox){margin-right:0;max-width:100%;height:auto;min-height:32px}.field-grid :deep(.el-checkbox__label){white-space:normal;line-height:1.5}.field-grid :deep(.el-tag){height:auto;white-space:normal;line-height:1.6}.wide{grid-column:1/-1}.parameter-group h4{margin:14px 0 12px;font-size:14px;color:var(--el-text-color-primary)}.parameter-group p{font-size:13px;line-height:1.7;color:var(--el-text-color-secondary)}.parameter-group>.el-button{margin-bottom:14px}.section-link{margin-top:0}
 </style>

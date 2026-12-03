@@ -1,0 +1,66 @@
+{
+  "reference_well_id": 1,
+  "reference_survey_version_id": 11,
+  "reference": {
+    "canonical_coordinates": true,
+    "stations": [
+      {
+        "md": 0,
+        "inclination": 0,
+        "azimuth": 0,
+        "north": 0,
+        "east": 0,
+        "tvd": 0
+      },
+      {
+        "md": 100,
+        "inclination": 0,
+        "azimuth": 0,
+        "north": 0,
+        "east": 0,
+        "tvd": 100
+      }
+    ]
+  },
+  "neighbors": [
+    {
+      "well_id": 2,
+      "survey_version_id": 22,
+      "canonical_coordinates": true,
+      "stations": [
+        {
+          "md": 0,
+          "inclination": 0,
+          "azimuth": 0,
+          "north": 20,
+          "east": 0,
+          "tvd": 0
+        },
+        {
+          "md": 100,
+          "inclination": 0,
+          "azimuth": 0,
+          "north": 20,
+          "east": 0,
+          "tvd": 100
+        }
+      ]
+    }
+  ],
+  "step": 17,
+  "evaluation_from_md": 10.3,
+  "evaluation_checkpoints_md": [
+    10.3,
+    28.3,
+    55.3
+  ],
+  "error_model": {
+    "model_version": "constant_isotropic",
+    "settings": {
+      "uncertainty_model": {
+        "type": "constant_isotropic",
+        "sigma_m": 1
+      }
+    }
+  }
+}

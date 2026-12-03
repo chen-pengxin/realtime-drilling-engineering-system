@@ -54,5 +54,5 @@ for format in ('csv','xlsx','las'):
     assert math.isclose(restored['stations'][-1]['md'],30,abs_tol=.001)
     assert math.isclose(restored['stations'][-1]['inclination'],2,abs_tol=.001)
 with (OUT/'http-results.csv').open('w',encoding='utf-8-sig',newline='') as f:
-    writer=csv.writer(f);writer.writerow(['case','http_status','expected_status','request_response_ms']);writer.writerows(results)
+    writer=csv.writer(f,lineterminator='\n');writer.writerow(['case','http_status','expected_status','request_response_ms']);writer.writerows(results)
 print(f'{len(results)} HTTP checks passed; evidence: {OUT}')

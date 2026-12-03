@@ -21,6 +21,7 @@ final class DrillingAlgorithmDefaults
     {
         try (var input = new org.springframework.core.io.ClassPathResource("drilling/native-defaults.json").getInputStream()) {
             var defaults=JSON.parseObject(new String(input.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8),Map.class);
+            defaults.put("automation",AutomationPolicy.from(defaults));
             defaults.put("quantityUnits",QuantityUnitPolicy.defaults());
             ((Map<String,Object>)defaults.get("prediction")).put("trajectoryAssessment",PredictionAssessmentPolicy.defaults());
             ((Map<String,Object>)defaults.get("planning")).put("deviation",ReplanningDeviationPolicy.defaults());
@@ -123,6 +124,7 @@ final class DrillingAlgorithmDefaults
         result.put("geomagneticReference",Map.of("source","local","model",oldGeomagnetic.get("model")==null?"auto":oldGeomagnetic.get("model"),"cacheTtlSeconds",oldGeomagnetic.get("cacheTtlSeconds")==null?86400:oldGeomagnetic.get("cacheTtlSeconds")));
         Map<?,?> storedPlanning=compatible.get("planning") instanceof Map<?,?> storedMap?storedMap:Map.of();
         ReplanningScenarios.normalize(planning,storedPlanning.get("scenarios"));
+        var automation=SourceRegistryController.obj(result.get("automation"));AlarmEvaluationRange.normalize(automation,SourceRegistryController.obj(map.get("automation")));result.put("automation",automation);
         return result;
     }
 

@@ -11,6 +11,7 @@ import com.ruoyi.web.controller.drilling.centers.CenterTaskSnapshots;
 @Service
 public class AlgorithmResultStore {
     private final JdbcTemplate jdbc;
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private EngineeringConfigService engineeringConfigs;
     private final CenterTaskSnapshots centerSnapshots;
     private final ThreadLocal<String> actor=new ThreadLocal<>();
     private final ThreadLocal<Boolean> escalateOnly=new ThreadLocal<>();
@@ -49,6 +50,12 @@ public class AlgorithmResultStore {
         List<?> neighbors = (List<?>) payload.get("neighbors");
         String evaluationScope = hasPredictedStations(payload) ? "PREDICTED" : "ACTUAL";
         result.put("evaluation_scope", evaluationScope);
+        var alarmDefaults=payload.get("_alarm_defaults") instanceof Map<?,?>?SourceRegistryController.obj(payload.get("_alarm_defaults")):engineeringConfigs==null?DrillingAlgorithmDefaults.create():engineeringConfigs.defaults();
+        var alarmPolicy=AutomationPolicy.from(alarmDefaults);
+        boolean publishSource=AutomationPolicy.contains(alarmPolicy,"alarmSources",evaluationScope);
+        result.put("alarm_positions",alarmPolicy.get("alarmPositions"));
+        String thresholdJson = JSON.toJSONString(Map.of("thresholds",thresholds,"alarm_positions",alarmPolicy.get("alarmPositions")));
+
         jdbc.update("""
                 INSERT INTO anti_collision_task
                     (field_id, reference_well_id, reference_survey_version_id, evaluation_mode,
@@ -75,7 +82,6 @@ public class AlgorithmResultStore {
             for (Object row : rows)
                 if (row instanceof Map<?, ?> value && value.get("neighbor_survey_version_id") != null)
                     screened.put(requiredLongFromValue(value.get("neighbor_survey_version_id")), value);
-        String thresholdJson = JSON.toJSONString(thresholds);
         for (Object value : neighbors)
         {
             Map<?, ?> neighbor = (Map<?, ?>) value;
@@ -87,10 +93,10 @@ public class AlgorithmResultStore {
             if (scan == null) {
                 Map<?, ?> safeScreen = screened.get(neighborSurveyId);
                 if (safeScreen != null && !Boolean.TRUE.equals(escalateOnly.get())
-                        && !Boolean.FALSE.equals(payload.get("_publish_alarms"))) {
+                        && publishSource && !Boolean.FALSE.equals(payload.get("_publish_alarms"))) {
                     Map<String, Object> evidence = new LinkedHashMap<>();
                     evidence.put("thresholds", thresholds);
-                    evidence.put("screening", safeScreen);
+                    evidence.put("screening", safeScreen);evidence.put("alarm_positions",alarmPolicy.get("alarmPositions"));evidence.put("alarm_position",AlarmEvaluationRange.selected(alarmPolicy));
                     CollisionAlarmWriter.resolveScreened(
                         jdbc, fieldId, taskId, neighborSurveyId,
                         hasPredictedStations(payload) ? "PREDICTED_COLLISION" : "ANTI_COLLISION_RISK",
@@ -112,11 +118,15 @@ public class AlgorithmResultStore {
                     risk, JSON.toJSONString(scan));
             Long resultId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
             // Future stations must never raise or resolve an actual-survey alarm.
-            if (Boolean.FALSE.equals(payload.get("_publish_alarms"))) continue;
+            if (!publishSource || Boolean.FALSE.equals(payload.get("_publish_alarms"))) continue;
             if (hasPredictedStations(payload))
-                persistPredictedAlarm(payload,scan,fieldId,taskId,resultId,referenceWellId,neighborWellId,thresholdJson);
-            else persistCollisionAlarm(fieldId, taskId, resultId, referenceWellId, neighborWellId,
-                    risk, number(scan.get("min_distance"), 0.0), thresholdJson);
+                persistPredictedAlarm(payload,scan,fieldId,taskId,resultId,referenceWellId,neighborWellId,thresholdJson,alarmDefaults);
+            else {
+                var measuredAudit=AlarmEvaluationRange.measuredRisk(payload,scan,alarmDefaults);
+                if(measuredAudit.isEmpty())continue;
+                var evidence=new LinkedHashMap<>(measuredAudit);evidence.put("thresholds",thresholds);
+                persistCollisionAlarm(fieldId,taskId,resultId,referenceWellId,neighborWellId,measuredAudit.get("risk_level").toString(),((Number)measuredAudit.get("min_distance")).doubleValue(),JSON.toJSONString(evidence));
+            }
         }
     }
 
@@ -127,43 +137,13 @@ public class AlgorithmResultStore {
     }
 
     private void persistPredictedAlarm(Map<String, Object> payload, Map<?, ?> scan, Long fieldId,
-            Long task, Long resultId, Long well, Long neighbor, String rules)
+            Long task, Long resultId, Long well, Long neighbor, String rules,Map<String,Object> defaults)
     {
-        Map<?, ?> reference = map(payload.get("reference"));
-        double measuredMd = -1;
-        double predictedMd = -1;
-        // Only the configured model is allowed to create a future-risk alarm.
-        // Geometric extrapolation labels from pre-production payloads are not
-        // treated as predicted drilling positions.
-        Set<String> predictionSources = Set.of("TRAINED_MODEL", "PREDICTED_TRAINED_MODEL");
-        for (Object raw : listOf(reference.get("stations")))
-        {
-            if (!(raw instanceof Map<?, ?> station)) continue;
-            double md = number(station.get("md"), -1);
-            if (predictionSources.contains(textOr(station.get("source"), "")))
-                predictedMd = Math.max(predictedMd, md);
-            else measuredMd = Math.max(measuredMd, md);
-        }
-        if (predictedMd <= measuredMd || measuredMd < 0) return;
-        String risk = "BLUE";
-        double distance = Double.POSITIVE_INFINITY;
-        boolean evaluated = false;
-        for (Object raw : listOf(scan.get("profile")))
-        {
-            if (!(raw instanceof Map<?, ?> row) || number(row.get("md"), -1) <= measuredMd) continue;
-            evaluated = true;
-            String level = textOr(row.get("operating_risk_level"), textOr(row.get("risk_level"), "BLUE")).toUpperCase();
-            if (riskRank(level) > riskRank(risk)) risk = level;
-            distance = Math.min(distance, number(row.get("center_distance"), Double.POSITIVE_INFINITY));
-        }
-        if (!evaluated) return;
-        Map<String, Object> snapshot = new LinkedHashMap<>();
-        snapshot.put("thresholds", JSON.parse(rules));
-        snapshot.put("measured_md", measuredMd);
-        snapshot.put("predicted_md", predictedMd);
-        snapshot.put("neighbor_well_id", neighbor);
-        persistCollisionAlarm(fieldId, task, resultId, well, neighbor, risk,
-                Double.isFinite(distance) ? distance : 0, JSON.toJSONString(snapshot), "PREDICTED_COLLISION");
+        var audit=AlarmEvaluationRange.futureRisk(payload,scan,defaults);
+        if(audit.isEmpty())return;
+        var snapshot=new LinkedHashMap<String,Object>(audit);snapshot.put("thresholds",JSON.parse(rules));snapshot.put("neighbor_well_id",neighbor);
+        persistCollisionAlarm(fieldId,task,resultId,well,neighbor,audit.get("risk_level").toString(),
+            ((Number)audit.get("min_distance")).doubleValue(),JSON.toJSONString(snapshot),"PREDICTED_COLLISION");
     }
 
     private void persistCollisionAlarm(Long fieldId, Long taskId, Long resultId,

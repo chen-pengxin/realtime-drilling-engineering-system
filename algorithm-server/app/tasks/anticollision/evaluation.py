@@ -169,6 +169,29 @@ def _prepare(stations,step,model):
                 _,old=_prepared_cache.popitem(last=False);_prepared_bytes-=old[1]
     return answer
 
+def _checkpoint_arrays(prepared,stations,checkpoints):
+    """Keep exact bit/Nc/Np boundaries, with the same MC and covariance interpolation."""
+    from app.shared.trajectory.min_curvature import interpolate_segment
+    md,points,inc,azi,u=prepared
+    extra=sorted({float(v) for v in checkpoints if not np.any(np.isclose(md,float(v),atol=1e-7,rtol=0))})
+    if not extra:return prepared
+    dense_md=np.sort(np.concatenate((md,np.asarray(extra))))
+    base_md=np.asarray([s.md for s in stations])
+    geometry={}
+    for value in extra:
+        index=int(np.searchsorted(base_md,value,side='right'))-1
+        if index<0 or index>=len(stations)-1:raise ValueError('报警评价位置不在有效预测范围内')
+        geometry[value]=interpolate_segment(stations[index],stations[index+1],value)
+    new_points=[];new_inc=[];new_azi=[]
+    for value in dense_md:
+        point=geometry.get(float(value))
+        if point is not None:new_points.append([point.north,point.east,point.tvd]);new_inc.append(point.inclination);new_azi.append(point.azimuth)
+        else:
+            index=int(np.searchsorted(md,value));new_points.append(points[index]);new_inc.append(inc[index]);new_azi.append(azi[index])
+    dense={**u,'radius_m':np.interp(dense_md,md,u['radius_m']),'covariance_nev_m2':None if u['covariance_nev_m2'] is None else interpolate_cov(md,u['covariance_nev_m2'],dense_md)}
+    return dense_md,np.asarray(new_points),np.asarray(new_inc),np.asarray(new_azi),dense
+
+
 def _slice(u,ids):return {'model':u['model'],'covariance_nev_m2':None if u['covariance_nev_m2'] is None else u['covariance_nev_m2'][ids],'radius_m':u['radius_m'][ids],'uncertainty_origin_md':u.get('uncertainty_origin_md')}
 
 _cache_setup_lock=threading.Lock()
@@ -409,7 +432,7 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
     payload['survey_models']={'reference':{'model_version':reference_model.model_version,'settings':reference_model.resolved(),'parameter_source':(reference_uncertainty or {}).get('parameter_source','FIELD_CONFIGURATION'),'tool':(reference_uncertainty or {}).get('tool',{})},'neighbor':{'model_version':neighbor_model.model_version,'settings':neighbor_model.resolved(),'parameter_source':(neighbor_uncertainty or {}).get('parameter_source','FIELD_CONFIGURATION'),'tool':(neighbor_uncertainty or {}).get('tool',{})}}
     return CollisionResult(clean_json(payload))
 
-def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,incremental_from_md=None,incremental_to_md=None,*,reference_uncertainty=None,neighbor_uncertainties=None,evaluation_from_md=None,screening=None):
+def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,incremental_from_md=None,incremental_to_md=None,*,reference_uncertainty=None,neighbor_uncertainties=None,evaluation_from_md=None,screening=None,evaluation_checkpoints_md=()):
     t=time.perf_counter();pairs=[];failed=[];screened=[]
     model=error_model or ErrorModelConfig(); th=thresholds or CollisionThresholds()
     coarse_step=max(float(step),10.)
@@ -470,6 +493,8 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
     reference_fine=rprepared if not reference_error and math.isclose(coarse_step,float(step)) else None
     if ordered and reference_fine is None:
         reference_fine=_prepare(reference,step,reference_model)
+    if reference_fine is not None and evaluation_checkpoints_md:
+        reference_fine=_checkpoint_arrays(reference_fine,reference,evaluation_checkpoints_md)
     if reference_fine is not None and evaluation_from_md is not None:
         md,points,inc,azi,u=reference_fine
         ids=np.flatnonzero(md>=float(evaluation_from_md)-1e-7)

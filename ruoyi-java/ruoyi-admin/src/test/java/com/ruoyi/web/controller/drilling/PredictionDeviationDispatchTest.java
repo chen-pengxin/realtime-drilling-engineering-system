@@ -20,8 +20,8 @@ class PredictionDeviationDispatchTest {
   @Override public int update(String sql,Object... args){
    assertFalse(sql.contains("anti_collision_task"),"没有邻井时不伪造防碰任务");
    if(sql.startsWith("INSERT IGNORE INTO drilling_automation_job"))stages.add(args[3].toString());
-   if(sql.startsWith("UPDATE drilling_automation_job SET status=?"))statuses.add(args[0].toString());
-   if(sql.startsWith("UPDATE prediction_task"))auditSaved=true;
+   if(sql.startsWith("UPDATE drilling_automation_job SET status=?")){statuses.add(args[0].toString());auditSaved=java.util.Arrays.stream(args).anyMatch(arg->arg instanceof String text&&text.contains("scene_audit"));}
+   assertFalse(sql.startsWith("UPDATE prediction_task"),"偏离评价属于再规划，不写回预测任务");
    return 1;
   }
  }

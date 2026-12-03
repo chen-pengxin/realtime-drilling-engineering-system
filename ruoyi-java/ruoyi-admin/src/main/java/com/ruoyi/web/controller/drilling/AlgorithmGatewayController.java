@@ -996,47 +996,6 @@ public class AlgorithmGatewayController
         Map<String, Object> target = new LinkedHashMap<>(); source.forEach((key, value) -> target.put(String.valueOf(key), value)); return target;
     }
 
-    /** Persist the future interval separately so its alert retains the measured/predicted boundary. */
-    private void persistPredictedAlarm(Map<String, Object> payload, Map<?, ?> scan, Long fieldId,
-            Long task, Long resultId, Long well, Long neighbor, String rules)
-    {
-        Map<?, ?> reference = map(payload.get("reference"));
-        double measuredMd = -1;
-        double predictedMd = -1;
-        // Only the configured model is allowed to create a future-risk alarm.
-        // Geometric extrapolation labels from pre-production payloads are not
-        // treated as predicted drilling positions.
-        Set<String> predictionSources = Set.of("TRAINED_MODEL", "PREDICTED_TRAINED_MODEL");
-        for (Object raw : listOf(reference.get("stations")))
-        {
-            if (!(raw instanceof Map<?, ?> station)) continue;
-            double md = number(station.get("md"), -1);
-            if (predictionSources.contains(textOr(station.get("source"), "")))
-                predictedMd = Math.max(predictedMd, md);
-            else measuredMd = Math.max(measuredMd, md);
-        }
-        if (predictedMd <= measuredMd || measuredMd < 0) return;
-        String risk = "BLUE";
-        double distance = Double.POSITIVE_INFINITY;
-        boolean evaluated = false;
-        for (Object raw : listOf(scan.get("profile")))
-        {
-            if (!(raw instanceof Map<?, ?> row) || number(row.get("md"), -1) <= measuredMd) continue;
-            evaluated = true;
-            String level = textOr(row.get("operating_risk_level"), textOr(row.get("risk_level"), "BLUE")).toUpperCase();
-            if (riskRank(level) > riskRank(risk)) risk = level;
-            distance = Math.min(distance, number(row.get("center_distance"), Double.POSITIVE_INFINITY));
-        }
-        if (!evaluated) return;
-        Map<String, Object> snapshot = new LinkedHashMap<>();
-        snapshot.put("thresholds", JSON.parse(rules));
-        snapshot.put("measured_md", measuredMd);
-        snapshot.put("predicted_md", predictedMd);
-        snapshot.put("neighbor_well_id", neighbor);
-        persistCollisionAlarm(fieldId, task, resultId, well, neighbor, risk,
-                Double.isFinite(distance) ? distance : 0, JSON.toJSONString(snapshot), "PREDICTED_COLLISION");
-    }
-
     /** One open alarm per well pair and alarm type; escalation preserves the previous level. */
     private void persistCollisionAlarm(Long fieldId, Long taskId, Long resultId,
             Long referenceWellId, Long neighborWellId, String risk, double distance, String thresholdJson)

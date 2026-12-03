@@ -23,7 +23,9 @@ public class PredictionAssessmentSupport {
     inference.put("input",Map.of("contract","drilling.pose-extrapolation.v1","stations",stations,"current_pose",new LinkedHashMap<>(stations.get(stations.size()-1)),"prediction_step",distance,"prediction_steps",PredictionAssessmentPolicy.horizons(settings),"prediction_windows",window));
     var result=new LinkedHashMap<>(SourceRegistryController.obj(engine.json("/infer",inference).get("result")));result.putIfAbsent("model_version",settings.get("modelVersionId"));return result;
   }
-  Map<String,Object> attach(Map<String,Object> payload,Map<String,Object> defaults,Map<String,Object> suppliedPrediction){
+  Map<String,Object> attach(Map<String,Object> payload,Map<String,Object> defaults,Map<String,Object> suppliedPrediction){return context(payload,defaults,suppliedPrediction,true);}
+  Map<String,Object> forecastContext(Map<String,Object> payload,Map<String,Object> defaults,Map<String,Object> suppliedPrediction){return context(payload,defaults,suppliedPrediction,false);}
+  private Map<String,Object> context(Map<String,Object> payload,Map<String,Object> defaults,Map<String,Object> suppliedPrediction,boolean assessDeviation){
     var settings=SourceRegistryController.obj(defaults.get("prediction"));
     Long field=AutomationInputs.id(payload.get("field_id")),versionId=AutomationInputs.id(payload.get("current_survey_version_id"));
     var version=trajectories.versionForAutomation(field,versionId);Long bore=AutomationInputs.id(version.get("wellbore_id"));
@@ -36,17 +38,18 @@ public class PredictionAssessmentSupport {
       prediction=predict(bore,rows,readOnly,defaults);
     }
     Object designId=null;Map<String,Object> design=Map.of("stations",List.of());
-    boolean needsDesign=ReplanningDeviationPolicy.planes(SourceRegistryController.obj(defaults.get("planning"))).values().stream().map(SourceRegistryController::obj).anyMatch(row->Boolean.TRUE.equals(row.get("enabled")));
+    boolean needsDesign=assessDeviation&&ReplanningDeviationPolicy.planes(SourceRegistryController.obj(defaults.get("planning"))).values().stream().map(SourceRegistryController::obj).anyMatch(row->Boolean.TRUE.equals(row.get("enabled")));
     if(needsDesign){
     for(var identity:AutomationInputs.rows(payload.get("input_versions")))if("TARGET_DESIGN".equals(identity.get("role")))designId=identity.get("survey_version_id");
     if(designId==null){var heads=db.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind='DESIGN'",bore);if(!heads.isEmpty())designId=heads.get(0).get("survey_version_id");}
-    if(designId==null)throw new IllegalArgumentException("预测偏离判断缺少已确认的设计版本");
+    if(designId==null)throw new IllegalArgumentException("再规划偏离判断缺少已确认的设计版本");
     var designVersion=trajectories.versionForAutomation(field,AutomationInputs.id(designId));
-    if(!Objects.equals(bore,AutomationInputs.id(designVersion.get("wellbore_id")))||!"DESIGN".equals(designVersion.get("trajectory_kind"))||!"READY".equals(designVersion.get("quality_status")))throw new IllegalArgumentException("预测偏离判断必须使用同一井眼的有效设计版本");
+    if(!Objects.equals(bore,AutomationInputs.id(designVersion.get("wellbore_id")))||!"DESIGN".equals(designVersion.get("trajectory_kind"))||!"READY".equals(designVersion.get("quality_status")))throw new IllegalArgumentException("再规划偏离判断必须使用同一井眼的有效设计版本");
     TrajectoryProvenance.confirmedRoot(db,AutomationInputs.id(designId));
     design=trajectories.prepare(designVersion,frame,defaults);
     }
     var context=new LinkedHashMap<String,Object>();context.put("windows",PredictionAssessmentPolicy.windows(settings));context.put("planes",ReplanningDeviationPolicy.planes(SourceRegistryController.obj(defaults.get("planning"))));
+    if(!assessDeviation){var planes=new LinkedHashMap<String,Object>();for(String key:List.of("horizontal","vertical","normal"))planes.put(key,Map.of("enabled",false,"threshold_m",5.));context.put("planes",planes);}
     context.put("predicted_stations",prediction.getOrDefault("predicted_stations",List.of()));context.put("design_stations",design.get("stations"));
     context.put("design_version_id",designId);context.put("actual_version_id",versionId);context.put("model_version",prediction.getOrDefault("model_version",""));
     double start=((Number)rows.get(rows.size()-1).get("md")).doubleValue();

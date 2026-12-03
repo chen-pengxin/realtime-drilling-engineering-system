@@ -116,7 +116,6 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
       // to the native uncertainty model.
       const measuredStations=Array.isArray(reference.stations)?reference.stations:[]
       const lastMeasured=measuredStations.at(-1)
-      if(!confirmation.confirmed){network.value=null;futureRisk.value=null;prediction.value=null;error.value='请先核对并确认当前工程评价配置';window.dispatchEvent(new CustomEvent('drilling-engine-confirmation-required',{detail:{fieldId:p}}));return}
       // Preserve the last evaluation when unchanged inputs reuse its cache.
       if(reference.quality_status!=='READY'){error.value='当前版本不可用于防碰评价';return}
       {
@@ -128,7 +127,7 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
         prediction.value=pose?{source:'TRAINED_MODEL',point:{...pose,predicted:true,source:'PREDICTED_TRAINED_MODEL'},modelVersionId:task.model_version}:null
         futureRisk.value=saved.predicted_network?predictedNetworkRisk(saved.predicted_network,lastMeasured?.md):null
         const failed=(saved.jobs||[]).find(j=>j.stage==='COLLISION'&&['FAILED','INCOMPLETE','WAITING_CONFIGURATION'].includes(j.status))
-        if(saved.network_is_current===false&&network.value){neighborNotice.value=`已扫描至 MD ${Number(network.value.covered_through_md).toFixed(2)} m，最新数据正在处理；该快照不作为当前安全结论`;return}
+        if(saved.network_is_current===false&&network.value){neighborNotice.value=`已扫描至 MD ${Number(network.value.covered_through_md).toFixed(2)} m，最新数据正在处理；该结果不作为当前安全结论`;return}
         if(failed)error.value=failed.error_message||JSON.parse(failed.result_json||'{}').message||'后台防碰任务等待处理'
         else if(!network.value){const waiting=(saved.jobs||[]).find(j=>j.stage==='COLLISION'&&j.status==='NO_NEIGHBORS');neighborNotice.value=waiting?'当前没有符合选择关系、坐标基准和可用性要求的邻井':'后台防碰任务正在处理，页面仅展示已提交的正式结果'}
         return
