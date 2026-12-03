@@ -13,7 +13,7 @@ def test_body_title_corrects_reversed_filename_without_changing_the_original_pat
                "长庆油田分公司采气二厂气田产能建设项目组\n双48-45YH4井\n（双48-45井组，共3口）\n钻井液完井总结")
     d = describe_document("双45-48YH4钻井液完井总结.doc", r["text_excerpt"], r["relative_path"])
     assert d["well"] == "双48-45YH4"
-    assert d["site"] == "双48-45"
+    assert d["field"] == "双48-45"
     assert d["conflicts"][0]["value"] == "双45-48YH4"
     assert d["source_project"] == d["block_code"] == ""
 
@@ -39,14 +39,14 @@ def test_shared_pad_is_a_parent_and_not_a_merged_well():
                for n in ("米41-37YH3", "米41-37YH5")]
     m = build_manifest(records)
     assert len(m["primary_wells"]) == 2
-    assert {t["site"] for f in m["files"] for t in f["targets"]} == {"米41-37"}
+    assert {t["field"] for f in m["files"] for t in f["targets"]} == {"米41-37"}
 
 
 def test_same_numeric_prefix_alone_does_not_infer_shared_pad():
     records = [record(n, n+"井工程设计.docx", n+"井工程设计") for n in ("米41-37YH3", "米41-37YH5")]
     m = build_manifest(records)
-    assert len({t["site"] for f in m["files"] for t in f["targets"]}) == 2
-    assert all(t["site_basis"].endswith("待确认）") for f in m["files"] for t in f["targets"])
+    assert len({t["field"] for f in m["files"] for t in f["targets"]}) == 2
+    assert all(t["field_basis"].endswith("待确认）") for f in m["files"] for t in f["targets"])
 
 
 def test_catalog_manifest_exposes_only_the_four_confirmed_engineering_levels():
@@ -85,7 +85,7 @@ def test_pilot_is_a_separate_bore_only_when_explicitly_supported():
 def test_neighbouring_wells_and_a_geological_structure_are_not_catalog_entities():
     d = describe_document("米125H井工程设计.pdf", "米125H井工程设计\n构造：鄂尔多斯盆地伊陕斜坡\n邻井米126井", "")
     assert d["source_wells"] == ["米125H"]
-    assert d["geological_structure"] == "鄂尔多斯盆地伊陕斜坡"
+    assert d["structural_position"] == "鄂尔多斯盆地伊陕斜坡"
     assert d["block_code"] == ""
 
 
@@ -133,7 +133,7 @@ def test_cover_group_and_depth_labels_do_not_become_numeric_site_or_design_depth
     d = describe_document("李20-24井钻井工程井史.docx", text)
     assert d["well"] == "李20-24"
     assert d["field"] == "李20-24"
-    assert d["site"] == "李20-24"
+    assert d["field"] == "李20-24"
     assert d["actual_depth_m"] == 4029.0
     assert d["design_depth_m"] == 3987.0
     assert d["engineer"] == "巢发邦"

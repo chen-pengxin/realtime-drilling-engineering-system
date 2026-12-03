@@ -120,9 +120,9 @@ public class SourceRegistryController {
     if (x instanceof Map<?, ?> m) {
       Map<String, Object> r = new LinkedHashMap<>();
       m.forEach((k, v) -> r.put(k.toString(), v));
-      return r;
+      return EngineeringFieldNames.normalize(r);
     }
-    return JSON.parseObject(x.toString(), Map.class);
+    return EngineeringFieldNames.normalize(JSON.parseObject(x.toString(), Map.class));
   }
 
   static Long id(Object x) {
@@ -844,7 +844,7 @@ public class SourceRegistryController {
       sourceMetadata.put("import_scope_wellbore_id", target.get("wellbore_id"));
     }
     if(importScope!=null){sourceMetadata.putAll(importScope);if("BLOCK".equals(importScope.get("import_scope_type"))){sourceMetadata.remove("import_scope_field_id");sourceMetadata.remove("import_scope_well_id");sourceMetadata.remove("import_scope_wellbore_id");}}
-    if (parsed.get("engineering") != null) sourceMetadata.put("engineering", parsed.get("engineering"));
+    if (parsed.get("engineering") != null) sourceMetadata.put("engineering", EngineeringFieldNames.normalize(obj(parsed.get("engineering"))));
     // Keep a bounded text excerpt with source metadata so PDF/Word/TXT files
     // can be reviewed without modifying or replacing the original binary.
     Object excerpt = parsed.get("text_excerpt");
@@ -1329,7 +1329,8 @@ public class SourceRegistryController {
     String status = text(body, "status", "CONFIRMED").toUpperCase(Locale.ROOT);
     if (!Set.of("CONFIRMED", "REJECTED", "PENDING").contains(status))
       throw new IllegalArgumentException("解析确认状态无效");
-    Map<String,Object> confirmed = obj(body.get("confirmed"));
+    Map<String,Object> confirmed = EngineeringFieldNames.normalize(
+        body.get("confirmed") instanceof Map<?,?> raw ? new LinkedHashMap<>((Map<String,Object>)raw) : obj(body.get("confirmed")),true);
     if (confirmed.isEmpty()) confirmed = obj(current.get("proposed"));
     if("CONFIRMED".equals(status)&&confirmed.get("associations") instanceof List<?> associations){
       if(!Boolean.TRUE.equals(confirmed.get("association_confirmed"))||!Boolean.TRUE.equals(confirmed.get("data_parse_confirmed")))throw new IllegalArgumentException("请核对并勾选工程关联和解析数据确认项");
@@ -1594,7 +1595,7 @@ public class SourceRegistryController {
         blockId = db.queryForObject("SELECT block_id FROM drilling_block WHERE block_code=?", Long.class, blockCode);
       } else blockId = id(blocks.get(0).get("block_id"));
     }
-    String fieldName = Objects.toString(confirmed.get("field"), Objects.toString(engineering.get("field"), Objects.toString(confirmed.get("site"), Objects.toString(currentScope.get("field_name"), "")))).trim();
+    String fieldName = Objects.toString(confirmed.get("field"), Objects.toString(engineering.get("field"), Objects.toString(currentScope.get("field_name"), ""))).trim();
     String fieldCode = Objects.toString(confirmed.get("field_code"), Objects.toString(engineering.get("field_code"), fieldName)).trim();
     Long resolvedFieldId = fieldId;
     Long expectedFieldId=id(confirmed.get("_import_scope_field_id"));

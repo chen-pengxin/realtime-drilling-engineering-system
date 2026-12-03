@@ -26,7 +26,7 @@ export function sourceConfirmation(row, entry, multiple=false) {
     document_roles:[...new Set([entry.document_role||row.role,...(row.roles||[])])],
     trajectory_kind:entry.trajectory_kind||row.kind||'',selected_extraction_id:entry.selected_extraction_id,
     measurement_locator:entry.measurement_locator,document_scope:entry.wellbore?.trim()?'WELLBORE':'WELL',
-    block:entry.block.trim(),field:entry.field.trim(),well:entry.well.trim(),wellbore:entry.wellbore.trim(),site:entry.field.trim(),
+    block:entry.block.trim(),field:entry.field.trim(),well:entry.well.trim(),wellbore:entry.wellbore.trim(),
     neighbor_candidates:[...(entry.neighbor_candidates||[])],neighbors_edited:!!entry.neighbors_edited,
     reference:entry.reference||row.reviewData?.proposed?.reference||{},...file}
   for(const key of ['outcome_name','series_name','business_revision','phase'])if(identity[key]!=null)result[key]=identity[key]

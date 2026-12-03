@@ -84,7 +84,6 @@ def subject_basic_form(document, well):
                     if value is not None:
                         engineering[eng_key] = value
                         basic[key] = value
-                        if eng_key == 'field': engineering['site'] = value
                 elif label in target_labels:
                     key, value = target_labels[label], _number(raw)
                     if value is not None:

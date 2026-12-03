@@ -326,13 +326,11 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
         normalized_well = normalized_well[2:]
     return {"well": normalized_well, "source_wells": targets,
             "wellbore": "", "directory_well": folder_well,
-            "filename_well": filename_well, "site": site,
-            "geological_structure": re.sub(r"\s+", "", structure.group()) if structure else structural,
+            "filename_well": filename_well,
             "basin": basin or ("鄂尔多斯盆地" if structure else ""),
             "structural_position": structural or ("鄂尔多斯盆地伊陕斜坡" if structure else ""),
-            "block": block,
+            "block": block or (development_block.group(1) if development_block else ""),
             "field": field,
-            "site_kind": "WELL_GROUP" if site else ("FIELD" if field else ""),
             "project_name": project_name or project_group,
             "project_group": project_group,
             "operator_name": operator_name,
@@ -344,11 +342,8 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
             "design_basis": design_basis,
             "completion_status": completion_status,
             "drilling_purpose": drilling_purpose,
-            "well_group": site,
             "oilfield": gasfield.group(1) if gasfield else "",
-            "development_block": development_block.group(1) if development_block else "",
             "location": location_value,
-            "administrative_location": location_value,
             "coordinate_system_text": coordinate_system_text,
             "coordinate_datum_name": coordinate_system_text if coordinate_system_text == "北京54" else "",
             "wellhead_north": north,
@@ -370,6 +365,8 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
             "trajectory_kind": "ACTUAL" if phase == "ACTUAL" else "DESIGN" if phase == "PLAN" else None,
             "business_revision": revision, "series_name": purpose,
             "outcome_name": purpose, "conflicts": conflicts, "bore_relationships": relations,
+            "field_alias_conflicts": ([{"field": "field", "canonical_value": field,
+                "source_key": "井组原文", "source_value": site}] if field and site and field != site else []),
             "identity_evidence": "正文标题" if body_names or multi or (not multi and cover_names) else "原始文件名" if filename_well else "来源目录"}
 
 
@@ -386,11 +383,11 @@ def build_manifest(records: list[dict]) -> dict:
     sites, evidence = {}, {}
     for path, d in descriptors.items():
         for source_well in d["source_wells"]:
-            if source_well not in identities or not d["site"]:
+            if source_well not in identities or not d["field"]:
                 continue
             canonical = relations.get(source_well, {}).get("sidetrack", source_well)
-            sites.setdefault(canonical, d["site"])
-            evidence.setdefault(canonical, []).append({"source_path": path, "site": d["site"],
+            sites.setdefault(canonical, d["field"])
+            evidence.setdefault(canonical, []).append({"source_path": path, "field": d["field"],
                                                        "location": d["location"]})
     # No shared group is invented from a numeric prefix. Single-well site
     # labels are derived administrative labels, clearly marked as such.
@@ -408,8 +405,8 @@ def build_manifest(records: list[dict]) -> dict:
                 continue
             canonical = relations.get(name, {}).get("sidetrack", name)
             targets.append({"well": canonical, "wellbore": name,
-                            "site": sites.get(canonical, canonical),
-                            "site_basis": "井组资料" if canonical in sites else "独立井场管理名称（待确认）"})
+                            "field": sites.get(canonical, canonical),
+                            "field_basis": "井组资料" if canonical in sites else "独立井场管理名称（待确认）"})
         extractions = []
         for t in r.get("trajectories", []):
             target = dict(targets[0])
@@ -422,6 +419,6 @@ def build_manifest(records: list[dict]) -> dict:
         files.append({"path": path, "sha256": r.get("sha256"), "descriptor": d,
                       "targets": targets, "extractions": extractions})
     return {"primary_wells": primaries, "bore_relationships": list(relations.values()),
-            "site_evidence": evidence, "files": sorted(files, key=lambda f: f["path"]),
+            "field_evidence": evidence, "files": sorted(files, key=lambda f: f["path"]),
             "block_status": "UNCONFIRMED",
             "scope_order": ["BLOCK", "FIELD", "WELL", "WELLBORE", "PLAN/SURVEY"]}

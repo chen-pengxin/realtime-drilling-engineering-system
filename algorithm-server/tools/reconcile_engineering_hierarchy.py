@@ -132,11 +132,11 @@ def main(argv=None):
         field_for = {}
         for f in manifest["files"]:
             for t in f["targets"]:
-                code = "COALBED-" + key(t["site"])[:12].upper()
-                evidence = manifest["site_evidence"].get(t["well"], [])
+                code = "COALBED-" + key(t["field"])[:12].upper()
+                evidence = manifest["field_evidence"].get(t["well"], [])
                 field = ensure("drilling_field", "field_code", code,
-                               {"block_id": block, "field_name": t["site"] + "井场",
-                                "description": (t["site_basis"]+"；证据："+"；".join(x["source_path"].split("/")[-1] for x in evidence))[:500],
+                               {"block_id": block, "field_name": t["field"] + "井场",
+                                "description": (t["field_basis"]+"；证据："+"；".join(x["source_path"].split("/")[-1] for x in evidence))[:500],
                                 "operator_name": "长庆油田分公司第二采气厂", "create_by": "system"}, "field_id")
                 field_for[t["well"]] = field
                 w = primaries[t["well"]]

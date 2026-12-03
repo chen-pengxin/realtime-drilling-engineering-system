@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 from pathlib import PurePosixPath
+from .engineering_identity import normalize_identity
 
 
 def identity_name(value: str) -> str:
@@ -27,6 +28,10 @@ def _date(value):
 
 
 def describe_document(name: str, text: str = "", source_path: str = "") -> dict:
+    return normalize_identity(_describe_document(name, text, source_path))
+
+
+def _describe_document(name: str, text: str = "", source_path: str = "") -> dict:
     # Spreadsheet text retains cell separators. Treat them as boundaries,
     # not as part of a well name; revision/plan titles are not bore identities.
     text = '\n'.join(' '.join(c.strip() for c in line.split('|') if c.strip()) if '|' in line else line for line in text.splitlines())
@@ -166,7 +171,7 @@ def describe_document(name: str, text: str = "", source_path: str = "") -> dict:
         source_project = heading("工程名称|项目名称", "建设单位|井号")
     block_match = re.search(r"(?im)^\s*Site\s+[^\n,]+,\s*(\d+/\d+)\s*$", text)
     return {
-        "source_project": source_project, "site": site,
+        "source_project": source_project, "field": site,
         "block_code": block_match.group(1) if block_match else "",
         "well": well, "wellbore": bore, "multi_well": multi_well,
         "directory_well": directory_well, "directory_wellbore": directory_bore,

@@ -2,6 +2,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {initialSourceState,sourceConfirmation,sourceDatasets,parsedSourceRole,neighborOptionLabel} from '../src/utils/sourceImport.js'
 
+test('confirmation sends one canonical field name and no redundant site alias',()=>{
+ const row={role:'TRAJECTORY_DATA',reviewData:{},displayName:'测斜',editionNo:1,fileState:'ACTIVE'}
+ const request=sourceConfirmation(row,{block:'区块A',field:'井组A',well:'井1',wellbore:'主井眼'})
+ assert.equal(request.field,'井组A')
+ assert.equal(Object.hasOwn(request,'site'),false)
+ assert.equal(Object.hasOwn(request,'well_group'),false)
+})
+
 test('a new prototype remains a draft while unchanged file state is retained',()=>{
  const row={reviewData:{metadata:{engineering:{phase:'PROTOTYPE'}}}}
  assert.equal(initialSourceState(row,{file_usage_state:'ACTIVE',file_unchanged:false}),'DRAFT')

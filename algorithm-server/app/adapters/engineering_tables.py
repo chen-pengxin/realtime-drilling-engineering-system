@@ -5,6 +5,8 @@ import re
 
 def engineering_tables(document, text, metadata):
     from .source_documents import columns, number, extract_tables
+    from app.domain.engineering_identity import normalize_identity
+    metadata = normalize_identity(metadata)
     result = {'basic': {}, 'targets': [], 'design_nodes': [], 'design_details': [], 'survey': [], 'target_points': [], 'locators': {}}
     basic = result['basic']
     summary_design_candidates, summary_actual_candidates = [], []
@@ -13,7 +15,7 @@ def engineering_tables(document, text, metadata):
         'well': ('well',), 'wellbore': ('wellbore',),
         'project_name': ('project_name',), 'project_group': ('project_group',), 'operator_name': ('operator_name',),
         'engineer': ('engineer',), 'well_type': ('well_type',),
-        'well_category': ('well_category',), 'well_group': ('well_group',),
+        'well_category': ('well_category',),
         'risk_level': ('risk_level',), 'change_reason': ('change_reason',),
         'design_basis': ('design_basis',), 'completion_status': ('completion_status',),
         'drilling_purpose': ('drilling_purpose',),

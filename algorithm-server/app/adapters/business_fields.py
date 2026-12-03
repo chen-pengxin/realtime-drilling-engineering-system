@@ -21,7 +21,7 @@ FIELDS={
  'toolface':('tf','toolface','工具面','工具面角'),
  'rpm':('rpm','转速','rotaryspeed'), 'wob':('wob','钻压','weightonbit'),
  'rop':('rop','钻速','机械钻速','rateofpenetration'),
- 'flow':('flow','flowin','排量','流量'),
+ 'flow_rate':('flow','flowrate','flowin','排量','流量'),
  'pressure':('spp','standpipepressure','立管压力','泵压','pressure','bhpr','ddpress','fpress'),
  'temperature':('temp','temperature','温度','井下温度'),
  'gamma':('gr','gamma','gammaray','自然伽马','伽马'),
