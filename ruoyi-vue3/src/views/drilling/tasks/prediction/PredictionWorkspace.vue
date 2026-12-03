@@ -7,7 +7,7 @@
         <el-form label-position="top">
           <el-form-item label="当前井眼"><WellboreSelect v-model="boreId" :rows="bores" @change="changeWell" /></el-form-item>
           <el-form-item label="测斜数据版本"><el-select v-model="versionId" @change="changeVersion"><el-option v-for="version in versions" :key="version.survey_version_id" :value="version.survey_version_id" :label="`v${version.version_no} · MD ${formatNumber(version.max_md, 1)}`" /></el-select></el-form-item>
-          <el-form-item label="向前预测距离（m）"><el-input-number v-model="form.step" :min="0.1" :max="1000" :step="1" @change="clearPrediction" /></el-form-item>
+          <el-form-item label="向前预测距离（m）"><el-input-number :model-value="predictionRange.trend" :controls="false" disabled /><router-link to="/drilling/basic/config?tab=4">工程闭环配置</router-link></el-form-item>
           <el-form-item label="推理设备"><el-select v-model="form.device" @change="clearPrediction"><el-option label="自动选择" value="auto"/><el-option label="CPU" value="cpu"/><el-option label="GPU 0" value="cuda:0"/></el-select></el-form-item>
           <el-form-item label="实时跟随"><el-switch v-model="autoFollow" active-text="跟随最新测斜版本" /></el-form-item>
           <el-button type="primary" :loading="busy" :disabled="!latest || !modelReady" style="width:100%" @click="runPrediction">运行轨迹预测</el-button>
@@ -39,7 +39,7 @@
           <el-tab-pane label="预测轨迹表" name="table"><div class="pose-table"><el-table empty-text="未生成预测结果" :data="predicted" max-height="520"><el-table-column v-for="column in columns" :key="column.key" :label="column.label" min-width="100"><template #default="{row}">{{ formatNumber(row[column.key]) }}</template></el-table-column></el-table></div></el-tab-pane>
           <el-tab-pane label="预测历史" name="history"><div class="pose-table"><el-table :data="history" max-height="520"><el-table-column prop="create_time" label="时间" min-width="160"/><el-table-column prop="model_version" label="模型版本" width="100"/><el-table-column prop="prediction_step" label="预测距离（m）" width="130"/><el-table-column prop="status" label="状态" min-width="150"/><el-table-column label="结果" width="80"><template #default="{row}"><el-button link type="primary" @click="showHistory(row)">查看</el-button></template></el-table-column></el-table></div></el-tab-pane>
         </el-tabs>
-        <div class="pose-result-strip"><div><small>当前姿态 · 井斜 / 方位</small><b>{{task?.result?.zero_length_pose?`${formatNumber(task.result.zero_length_pose.inclination)}° / ${formatNumber(task.result.zero_length_pose.azimuth)}°`:'— / —'}}</b></div><div><small>前方 9 m · 井斜 / 方位</small><b>{{ attitudeAt(9) }}</b></div><div><small>前方 28 m · 井斜 / 方位</small><b>{{ attitudeAt(28) }}</b></div><div><small>预测来源</small><b>{{ predicted.length ? '训练模型' : '等待模型结果' }}</b><em>{{ task?.created_at || '未运行' }}</em></div></div>
+        <div class="pose-result-strip"><div><small>当前姿态 · 井斜 / 方位</small><b>{{task?.result?.zero_length_pose?`${formatNumber(task.result.zero_length_pose.inclination)}° / ${formatNumber(task.result.zero_length_pose.azimuth)}°`:'— / —'}}</b></div><div><small>控制范围 {{predictionRange.control}} m · 井斜 / 方位</small><b>{{ attitudeAt(predictionRange.control) }}</b></div><div><small>趋势范围 {{predictionRange.trend}} m · 井斜 / 方位</small><b>{{ attitudeAt(predictionRange.trend) }}</b></div><div><small>预测来源</small><b>{{ predicted.length ? '训练模型' : '等待模型结果' }}</b><em>{{ task?.created_at || '未运行' }}</em></div></div>
       </section>
     </section>
     <aside class="pose-context">
@@ -53,6 +53,7 @@
   <footer class="pose-bottom"><span>当前井 <b>{{ currentWell?.well_code || '—' }}</b></span><span>实测站点 <b>{{ measured.length }}</b> · 预测站点 <b>{{ predicted.length }}</b></span><span>数据刷新 <b>{{ updatedAt }}</b></span></footer>
 </template>
 <script setup>
+import {predictionDistances} from '@/utils/predictionAssessment'
 import WellboreSelect from '@/views/drilling/layout/WellboreSelect.vue'
 import { computed, onMounted, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -79,6 +80,8 @@ const styleTrajectories=computed(()=>['ACTUAL','PREDICTED'].map(kind=>({...traje
 const currentWell=computed(()=>wells.value.find(row=>Number(row.well_id)===Number(wellId.value)))
 const currentVersion=computed(()=>versions.value.find(row=>Number(row.survey_version_id)===Number(versionId.value)))
 const latest=computed(()=>measured.value.at(-1))
+const predictionRange=computed(()=>predictionDistances(configForm.algorithmDefaults.prediction))
+watch(predictionRange,value=>{form.step=value.trend;clearPrediction()},{immediate:true})
 const builtin=ref(null)
 const builtinTraining=computed(()=>builtin.value?.training?.[String(boreId.value)]||{})
 const builtinSelected=computed(()=>configForm.algorithmDefaults.prediction.modelSource==='ATTITUDE_V1')
@@ -199,6 +202,6 @@ async function switchBuiltinVersion(version){
 }
 function exportResults(){const keys=columns.map(item=>item.key);const text='\ufeff'+keys.join(',')+'\n'+predicted.value.map(row=>keys.map(key=>row[key]??'').join(',')).join('\n');downloadBlob(new Blob([text],{type:'text/csv;charset=utf-8'}),'井眼轨迹预测.csv')}
 watch(fieldId,()=>{clearPrediction();if(mounted){wellId.value=null;refresh()}})
-onMounted(async()=>{try{if(!fieldId.value||!wells.value.length)await loadFields();if(disposed)return;form.step=Number(configForm.algorithmDefaults.prediction.predictionStep||9);form.device=configForm.algorithmDefaults.prediction.device||'auto';mounted=true;await refresh();if(disposed)return;timer=window.setInterval(follow,15000)}catch(e){error.value=e.message||'工作区初始化失败'}})
+onMounted(async()=>{try{if(!fieldId.value||!wells.value.length)await loadFields();if(disposed)return;form.step=predictionRange.value.trend;form.device=configForm.algorithmDefaults.prediction.device||'auto';mounted=true;await refresh();if(disposed)return;timer=window.setInterval(follow,15000)}catch(e){error.value=e.message||'工作区初始化失败'}})
 onBeforeUnmount(()=>{disposed=true;mounted=false;generation++;refreshGeneration++;window.clearInterval(timer)})
 </script>

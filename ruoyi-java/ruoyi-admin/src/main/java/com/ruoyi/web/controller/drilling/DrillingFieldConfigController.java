@@ -347,6 +347,7 @@ public class DrillingFieldConfigController
         Map<?, ?> prediction = nestedMap(defaults.get("prediction"), "prediction");
         if (prediction != null)
         {
+            PredictionAssessmentPolicy.validate(SourceRegistryController.obj(prediction));
             positive(prediction, "predictionStep", 9.0);
             double timeout = number(prediction, "timeoutSeconds", 1.0);
             if (!Double.isFinite(timeout) || timeout < 1 || timeout > 300 || timeout != Math.rint(timeout))

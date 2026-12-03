@@ -7,11 +7,12 @@ const base={maxDoglegDegPer30m:6,nativeOptions:{solver:{maxiter:500}}},p=scenePr
 assert.equal(p.OBSTACLE.maxDoglegDegPer30m,10);assert.equal(p.OBSTACLE.maxInclinationRateDegPer30m,8)
 p.BUILD.nativeOptions.solver.maxiter=9;assert.equal(p.DROP.nativeOptions.solver.maxiter,500)
 })
-test('classify five adjustment scenes and a separate no-action state',()=>{
+test('local geometry waits for model endpoint and collision assessment',()=>{
  const start={north:0,east:0,tvd:1000,inclination:45,azimuth:0}
- for(const [scene,target] of [['NO_ADJUSTMENT',[100,0,1100]],['BUILD',[200,0,1050]],['DROP',[50,0,1200]],['TURN',[100,100,1100]],['HOLD',[100,0,1095]]])assert.equal(recognizePlanningScene(start,Object.fromEntries(['north','east','tvd'].map((k,i)=>[k,target[i]]))).scene,scene)
- const n=[[{north:50,east:-10,tvd:1050},{north:50,east:10,tvd:1050}]]
- assert.equal(recognizePlanningScene(start,{north:100,east:0,tvd:1100},n).scene,'OBSTACLE')
+ const state=recognizePlanningScene(start,{north:100,east:0,tvd:1100})
+ assert.equal(state.scene,'PENDING')
+ assert.equal(state.requiresAdjustment,false)
+ assert.match(state.reason,/Np/)
 })
 test('task constraint sections use requested order',()=>{
  const t=fs.readFileSync(new URL('../src/views/drilling/tasks/replanning/index.vue',import.meta.url),'utf8')
@@ -42,8 +43,8 @@ test('five options only, positive controls never become an adjustment profile',(
  assert.equal(recognizePlanningScene({north:0,east:0,tvd:1000,inclination:45,azimuth:0},{north:100,east:0,tvd:1100}).requiresAdjustment,false)
 })
 
-test('hitting the configured region requires no adjustment although its center is missed',()=>{
+test('a ray hitting the target does not certify the configured prediction window',()=>{
  const start={north:0,east:0,tvd:1000,inclination:45,azimuth:0}
  const target=planningTargetRegion({north:100,east:10,tvd:1100,tolerance:.5},[{north:100,east:10,tvd:1100,geometry:{radius:70}}])
- assert.equal(recognizePlanningScene(start,target).scene,'NO_ADJUSTMENT')
+ assert.equal(recognizePlanningScene(start,target).scene,'PENDING')
 })

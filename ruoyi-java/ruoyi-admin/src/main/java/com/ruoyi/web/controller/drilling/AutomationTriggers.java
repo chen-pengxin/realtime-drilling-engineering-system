@@ -49,4 +49,18 @@ final class AutomationTriggers {
     db.update("UPDATE drilling_automation_trigger_state SET high_count=?,last_level=?,triggered=?,survey_version_id=?,config_version=? WHERE field_id=? AND wellbore_id=? AND stage='RISK' AND source_key=?",count,level,latched,input.get("survey_version_id"),input.get("engineering_config_version"),input.get("field_id"),input.get("wellbore_id"),source);
     return allow;
   }
+  boolean deviation(Map<String,Object> input,boolean exceeded,Map<String,Object> policy){
+    if(!AutomationPolicy.enabled(policy,"replanningDeviationEnabled")||!AutomationPolicy.contains(policy,"replanningSources","PREDICTED"))return false;
+    String source="DEVIATION";
+    db.update("INSERT IGNORE INTO drilling_automation_trigger_state(field_id,wellbore_id,stage,source_key) VALUES(?,?,'RISK',?)",input.get("field_id"),input.get("wellbore_id"),source);
+    var row=db.queryForMap("SELECT * FROM drilling_automation_trigger_state WHERE field_id=? AND wellbore_id=? AND stage='RISK' AND source_key=? FOR UPDATE",input.get("field_id"),input.get("wellbore_id"),source);
+    boolean same=Objects.equals(String.valueOf(row.get("config_version")),String.valueOf(input.get("engineering_config_version")));
+    int count=same&&exceeded?((Number)row.get("high_count")).intValue():0;
+    boolean latched=same&&exceeded&&(Boolean.TRUE.equals(row.get("triggered"))||"1".equals(String.valueOf(row.get("triggered"))));
+    if(exceeded&&(!Objects.equals(String.valueOf(row.get("survey_version_id")),String.valueOf(input.get("survey_version_id")))||!same||count==0))count++;
+    boolean allow=exceeded&&count>=((Number)policy.get("replanningConsecutiveResults")).intValue()&&(!"UPGRADE".equals(policy.get("replanningTriggerMode"))||!latched);
+    if(allow)latched=true;
+    db.update("UPDATE drilling_automation_trigger_state SET high_count=?,last_level=?,triggered=?,survey_version_id=?,config_version=? WHERE field_id=? AND wellbore_id=? AND stage='RISK' AND source_key=?",count,exceeded?"DEVIATED":"NORMAL",latched,input.get("survey_version_id"),input.get("engineering_config_version"),input.get("field_id"),input.get("wellbore_id"),source);
+    return allow;
+  }
 }

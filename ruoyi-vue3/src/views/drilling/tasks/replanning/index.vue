@@ -33,7 +33,7 @@
     >
       <template #input>
         <el-alert v-if="realtimeAlert" title="已从实时防碰预警进入绕障再规划" :description="realtimeAlertDescription" type="warning" show-icon :closable="false" />
-        <el-form label-position="top" class="task-form"><el-form-item label="再规划场景"><el-select v-model="sceneMode"><el-option label="自动识别" value="AUTO"/><el-option v-for="s in planningScenes" :key="s.value" :label="s.label" :value="s.value"/></el-select></el-form-item><div class="field-help">{{sceneLabel}}：{{sceneMode==='AUTO'?recognizedScene.reason:'已选择该场景的独立配置'}}</div><el-collapse v-model="inputSections"><el-collapse-item title="井眼与测斜版本" name="well">
+        <el-form label-position="top" class="task-form"><el-form-item label="再规划场景"><el-select v-model="sceneMode"><el-option label="自动识别" value="AUTO"/><el-option v-for="s in planningScenes" :key="s.value" :label="s.label" :value="s.value"/></el-select></el-form-item><div class="field-help">{{sceneLabel}}：{{sceneMode==='AUTO'?recognizedScene.reason:'已选择该场景的独立配置'}}</div><div v-if="trendAssessment?.scene_audit?.planes" class="field-help">Nₚ终点测深：{{num(trendAssessment.scene_audit.prediction_window?.trend_end_md)}} m。<span v-for="(plane,key) in trendAssessment.scene_audit.planes" :key="key">{{({horizontal:'水平面',vertical:'垂直剖面',normal:'法平面'})[key]}}：{{plane.enabled?`${num(plane.value_m)} m / 允许 ${plane.threshold_m} m${plane.exceeded?'（超限）':''}`:'未参与'}}；</span></div><el-collapse v-model="inputSections"><el-collapse-item title="井眼与测斜版本" name="well">
           <el-form-item label="正钻井眼"><el-cascader v-model="task.borePath.value" :options="task.wellboreOptions.value" :props="{emitPath:true,checkStrictly:false}" :show-all-levels="true" filterable clearable placeholder="区块 / 井场 / 井 / 井眼" style="width:100%" /></el-form-item>
           <el-form-item label="当前实钻版本"><el-select v-model="versionId" filterable style="width:100%" @change="task.loadDetail"><el-option v-for="v in versions" :key="v.survey_version_id" :value="v.survey_version_id" :label="`v${v.version_no} · MD ${num(v.max_md)} m`" /></el-select></el-form-item>
           <div v-if="planningStart" class="start-state"><b>{{ form.startFrom==='SURFACE'?'井口':'最新测点' }} · MD {{ num(planningStart.md) }} m</b><span>INC {{ num(planningStart.inclination) }}° · AZI {{ num(planningStart.azimuth) }}°</span><small>N {{ num(planningStart.north) }} · E {{ num(planningStart.east) }} · TVD {{ num(planningStart.tvd) }}</small></div>
@@ -134,11 +134,8 @@ const geometricScene=computed(()=>recognizePlanningScene(planningStart.value,rec
 // Geometry alone cannot certify safety: SF may be unsafe even beyond 5 m.
 const trendAssessment=shallowRef(null),trendAssessmentError=ref('')
 const recognizedScene=computed(()=>{
-  const local=geometricScene.value
-  if(local.scene!=='NO_ADJUSTMENT')return local
-  if(!trendAssessment.value)return {...local,scene:'PENDING',reason:trendAssessmentError.value||'正在核对当前趋势的防碰结果'}
-  const audit=trendAssessment.value.scene_audit
-  return {...local,scene:audit.scene,requiresAdjustment:audit.requires_adjustment,reason:audit.collision_risk?'当前钻进趋势存在邻井碰撞风险':'当前趋势可进入目标范围且未发现碰撞风险，无需再规划'}
+ const audit=trendAssessment.value?.scene_audit
+ return audit?{...audit,requiresAdjustment:audit.requires_adjustment}:{scene:'PENDING',requiresAdjustment:false,reason:trendAssessmentError.value||geometricScene.value.reason}
 })
 let assessmentSerial=0,assessmentTimer,assessmentController
 function cancelTrendAssessment(){assessmentSerial++;clearTimeout(assessmentTimer);assessmentController?.abort();trendAssessment.value=null}
@@ -221,7 +218,7 @@ function planningPayload(){
 }
 watch(()=>[geometricScene.value,fieldId.value,versionId.value,neighbors.value.some(n=>n.selection_dirty),selectedNeighbors.value.map(n=>[n.well_id,n.survey_version_id]),configForm.algorithmDefaults],()=>{
   cancelTrendAssessment();trendAssessmentError.value=''
-  if(geometricScene.value.scene!=='NO_ADJUSTMENT'||!detail.value||pendingNeighborConfirmation.value)return
+  if(!detail.value||!versionId.value||!planningStart.value||pendingNeighborConfirmation.value)return
   const serial=assessmentSerial
   assessmentTimer=setTimeout(async()=>{
     assessmentController=new AbortController()
@@ -231,7 +228,7 @@ watch(()=>[geometricScene.value,fieldId.value,versionId.value,neighbors.value.so
       payload.native_options.scene_selection='AUTO'
       const response=await assessTrajectoryPlan(payload,assessmentController.signal)
       if(serial===assessmentSerial)trendAssessment.value=response
-    }catch(e){if(serial===assessmentSerial&&e.code!=='ERR_CANCELED')trendAssessmentError.value=e.message||'当前趋势防碰检查失败，请刷新后重试'}
+    }catch(e){if(serial===assessmentSerial&&e.code!=='ERR_CANCELED')trendAssessmentError.value=e.message||'预测终点偏离及预测井段防碰评价未完成'}
   },350)
 },{deep:true,flush:'post'})
 onBeforeUnmount(cancelTrendAssessment)

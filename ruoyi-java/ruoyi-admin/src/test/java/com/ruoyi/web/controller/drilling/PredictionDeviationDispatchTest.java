@@ -1,0 +1,46 @@
+package com.ruoyi.web.controller.drilling;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.AbstractPlatformTransactionManager;
+import org.springframework.transaction.support.DefaultTransactionStatus;
+import static org.junit.jupiter.api.Assertions.*;
+
+class PredictionDeviationDispatchTest {
+ static AbstractPlatformTransactionManager transactions(){return new AbstractPlatformTransactionManager(){
+  protected Object doGetTransaction(){return new Object();}protected void doBegin(Object o,TransactionDefinition d){}
+  protected void doCommit(DefaultTransactionStatus s){}protected void doRollback(DefaultTransactionStatus s){}
+ };}
+ static class Db extends JdbcTemplate {
+  List<String> stages=new ArrayList<>(),statuses=new ArrayList<>();boolean auditSaved=false;
+  @Override public List<Map<String,Object>> queryForList(String sql,Object... args){assertTrue(sql.startsWith("SELECT job_id"));return List.of(Map.of("job_id",7));}
+  @Override public <T>T queryForObject(String sql,Class<T> type){assertTrue(sql.contains("MAX(config_version)"));return type.cast("3");}
+  @Override public Map<String,Object> queryForMap(String sql,Object... args){assertTrue(sql.contains("trigger_state"));return Map.of("high_count",0,"triggered",false);}
+  @Override public int update(String sql,Object... args){
+   assertFalse(sql.contains("anti_collision_task"),"没有邻井时不伪造防碰任务");
+   if(sql.startsWith("INSERT IGNORE INTO drilling_automation_job"))stages.add(args[3].toString());
+   if(sql.startsWith("UPDATE drilling_automation_job SET status=?"))statuses.add(args[0].toString());
+   if(sql.startsWith("UPDATE prediction_task"))auditSaved=true;
+   return 1;
+  }
+ }
+ @Test void no_neighbor_still_dispatches_deviation_replanning_and_persists_the_audit(){
+  verify("COMPLETED",true,true,"SUCCEEDED");
+ }
+ @Test void safe_or_unavailable_deviation_does_not_dispatch(){
+  verify("COMPLETED",false,false,"SUCCEEDED");verify("WAITING_INPUT",false,false,"WAITING_INPUT");
+ }
+ private void verify(String status,boolean exceeded,boolean enqueued,String expected){
+  var db=new Db();var inputs=new AutomationInputs(db,null,null){
+   @Override void lockPublication(Long field){}@Override boolean matchesHeads(Map<String,Object> input,boolean append){return true;}
+  };
+  var coordinator=new AutomationCoordinator(db,transactions(),null,inputs,null,null,null,null,null);
+  try{
+   var job=Map.<String,Object>of("job_id",7,"event_id",8,"field_id",1,"wellbore_id",2);
+   var input=Map.<String,Object>of("field_id",1,"wellbore_id",2,"survey_version_id",10,"engineering_config_version",3,"prediction_task_id","test-prediction");
+   coordinator.completeDeviationOnly(job,input,Map.of("status",status,"requires_adjustment",exceeded),AutomationPolicy.defaults());
+   assertEquals(enqueued?List.of("REPLANNING"):List.of(),db.stages);assertEquals(List.of(expected),db.statuses);assertTrue(db.auditSaved);
+  }finally{coordinator.close();}
+ }
+}

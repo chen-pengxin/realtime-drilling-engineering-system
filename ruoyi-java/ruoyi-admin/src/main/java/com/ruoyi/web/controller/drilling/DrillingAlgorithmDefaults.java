@@ -22,6 +22,7 @@ final class DrillingAlgorithmDefaults
         try (var input = new org.springframework.core.io.ClassPathResource("drilling/native-defaults.json").getInputStream()) {
             var defaults=JSON.parseObject(new String(input.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8),Map.class);
             defaults.put("quantityUnits",new LinkedHashMap<>(Map.of("doglegIntervalM",30.0)));
+            ((Map<String,Object>)defaults.get("prediction")).put("trajectoryAssessment",PredictionAssessmentPolicy.defaults());
             return defaults;
         } catch (java.io.IOException ex) { throw new IllegalStateException("缺少固定版本引擎默认配置",ex); }
     }

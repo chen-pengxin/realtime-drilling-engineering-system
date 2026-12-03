@@ -37,8 +37,6 @@
       <h4>预测模型</h4>
       <div class="field-grid">
         <el-form-item label="预测模型来源"><el-select v-model="prediction.modelSource"><el-option label="钻头姿态预测模型" value="ATTITUDE_V1"/><el-option label="模型仓库中的模型" value="CUSTOM"/></el-select></el-form-item>
-        <el-form-item label="预测步长（m）"><el-input-number v-model="prediction.predictionStep" :min="0.1" :max="1000" :step="1"/></el-form-item>
-        <el-form-item v-if="builtinModel" label="测斜传感器距钻头（m）"><el-input-number v-model="prediction.sensorOffsetM" :min="3" :max="30"/></el-form-item>
         <el-form-item v-if="!builtinModel" label="训练模型版本"><el-select v-model="prediction.modelVersionId" clearable filterable placeholder="未配置模型时不生成预测" @clear="prediction.modelVersionId=null"><el-option v-for="model in models" :key="model.model_version_id" :label="`${model.model_name} · v${model.version_no}`" :value="model.model_version_id"/></el-select></el-form-item>
         <el-form-item v-if="!builtinModel" label="姿态推理模板"><el-select v-model="prediction.templateRuntimePath" clearable filterable placeholder="请选择推理适配器"><el-option v-for="template in templates" :key="template.template_id" :label="`${template.template_name} · ${template.runtime_path}`" :value="template.runtime_path"/></el-select></el-form-item>
         <el-form-item v-if="builtinModel" label="模型版本"><router-link to="/drilling/tasks/prediction/overview">查看当前版本与历史版本</router-link></el-form-item>
@@ -47,6 +45,7 @@
         <el-form-item label="模型异常处理"><el-tag>不生成预测点，仅评价实测轨迹</el-tag></el-form-item>
       </div>
       <el-alert v-if="!builtinModel && (!models.length || !templates.length)" title="训练模型或推理模板尚未登记" type="info" :closable="false">请在模型仓库登记模型与推理适配器。</el-alert>
+      <PredictionDeviationSettings v-model="prediction"/>
       <h4>增量训练</h4>
       <div class="field-grid">
         <el-form-item label="允许自动训练调度"><el-switch v-model="policy.trainingEnabled"/></el-form-item>
@@ -75,11 +74,12 @@
       <summary>自动轨道再规划</summary>
       <div class="field-grid">
         <el-form-item label="启用自动再规划"><el-switch v-model="policy.replanningEnabled"/></el-form-item>
+        <el-form-item label="预测平面偏差超限时再规划"><el-switch v-model="policy.replanningDeviationEnabled"/></el-form-item>
         <el-form-item label="触发方式"><el-select v-model="policy.replanningTriggerMode"><el-option label="达到配置等级" value="LEVEL"/><el-option label="升级达到配置等级" value="UPGRADE"/></el-select></el-form-item>
         <el-form-item label="最低风险等级"><el-select v-model="policy.replanningMinimumLevel"><el-option label="黄色及以上" value="YELLOW"/><el-option label="橙色及以上" value="ORANGE"/><el-option label="红色" value="RED"/></el-select></el-form-item>
         <el-form-item label="连续风险命中次数"><el-input-number v-model="policy.replanningConsecutiveResults" :min="1" :max="100" :precision="0"/></el-form-item>
         <el-form-item label="最短再规划间隔（秒）"><el-input-number v-model="policy.replanningCooldownSeconds" :min="0" :max="86400" :precision="0"/></el-form-item>
-        <el-form-item label="风险来源" class="wide"><el-checkbox-group v-model="policy.replanningSources"><el-checkbox value="ACTUAL">实钻防碰</el-checkbox><el-checkbox value="PREDICTED">预测井段防碰</el-checkbox></el-checkbox-group></el-form-item>
+        <el-form-item label="风险来源" class="wide"><el-checkbox-group v-model="policy.replanningSources"><el-checkbox value="ACTUAL">实钻防碰</el-checkbox><el-checkbox value="PREDICTED">预测轨迹偏离与防碰</el-checkbox></el-checkbox-group></el-form-item>
       </div>
       <p>保存自动规划结果和防碰设计记录；正式设计由人工确认。</p>
     </details>
@@ -87,6 +87,7 @@
 </template>
 <script setup>
 import { computed } from 'vue'
+import PredictionDeviationSettings from './PredictionDeviationSettings.vue'
 const props=defineProps({modelValue:{type:Object,required:true},prediction:{type:Object,required:true},models:{type:Array,default:()=>[]},templates:{type:Array,default:()=>[]}})
 const emit=defineEmits(['update:modelValue','update:prediction','training'])
 const policy=computed({get:()=>props.modelValue,set:value=>emit('update:modelValue',value)})

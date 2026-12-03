@@ -31,7 +31,8 @@ class BuiltinAttitudeServiceTest {
     var result=service.infer(12L,rows,Map.of("predictionStep",28,"sensorOffsetM",10),Map.of());
     assertEquals("/prediction/attitude/infer",engine.endpoint);
     assertSame(rows,engine.input.get("stations"));assertSame(db.design,engine.input.get("design_stations"));
-    assertEquals(12L,engine.input.get("wellbore_id"));assertEquals(10,engine.input.get("sensor_offset_m"));assertEquals(28,engine.input.get("prediction_step"));
+    assertEquals(3,((Map<?,?>)engine.input.get("prediction_windows")).get("trend_rods"));
+    assertEquals(12L,engine.input.get("wellbore_id"));assertEquals(10,engine.input.get("sensor_offset_m"));assertEquals(27.,engine.input.get("prediction_step"));
     assertNotSame(rows.get(3),engine.input.get("current_pose"));
     assertEquals("att_t2_des_v1",result.get("model_version"));
   }

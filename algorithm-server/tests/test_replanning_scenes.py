@@ -5,8 +5,12 @@ from app.tasks.replanning.trajectory_planning import PlanningConstraints
 from app.tasks.replanning.scenarios import resolve
 
 class ReplanningScenesTest(unittest.TestCase):
-    def payload(self):
-        return dict(start_md=1000,start_north=0,start_east=0,start_tvd=1000,start_inclination=45,start_azimuth=0,target={'north':100,'east':0,'tvd':1100},native_options={'trajectory_mode':'arc-straight','n_segments':3})
+    def payload(self,scene='NO_ADJUSTMENT'):
+        from test_prediction_plane_assessment import context
+        delta={'NO_ADJUSTMENT':(0,0,0),'BUILD':(-12,0,12),'DROP':(12,0,-12),'TURN':(0,12,0),'HOLD':(10,0,10)}[scene]
+        c=context(delta)
+        if scene=='HOLD':c['planes']['vertical']['enabled']=True
+        return dict(start_md=1000,start_north=0,start_east=0,start_tvd=1000,start_inclination=45,start_azimuth=0,target={'north':100,'east':0,'tvd':1100},native_options={'trajectory_mode':'arc-straight','n_segments':3,'prediction_assessment':c})
     def test_five_independent_profiles(self):
         import json,pathlib
         defaults=json.loads((pathlib.Path(__file__).parents[2]/'ruoyi-java/ruoyi-admin/src/main/resources/drilling/native-defaults.json').read_text())['planning']
@@ -23,8 +27,8 @@ class ReplanningScenesTest(unittest.TestCase):
         d['BUILD']['nativeOptions']['solver']['maxiter']=9
         self.assertNotIn('maxiter',d['DROP']['nativeOptions']['solver'])
     def test_recognition(self):
-        for expected,target in [('NO_ADJUSTMENT',[100,0,1100]),('BUILD',[200,0,1050]),('DROP',[50,0,1200]),('TURN',[100,100,1100]),('HOLD',[100,0,1095])]:
-            p=self.payload();p['target']=dict(zip(('north','east','tvd'),target));_,audit=resolve(p);self.assertEqual(audit['selected_scene'],expected)
+        for expected in ('NO_ADJUSTMENT','BUILD','DROP','TURN','HOLD'):
+            _,audit=resolve(self.payload(expected));self.assertEqual(audit['selected_scene'],expected)
     def test_rates_and_rejection(self):
         di,da=rates(np.array([0,30]),np.array([45,54]),np.array([359,1]));self.assertEqual(di[0],9);self.assertEqual(da[0],2)
         r={'trajectory':[dict(md=0,inclination=45,azimuth=0),dict(md=30,inclination=54,azimuth=0)],'status':'SUCCESS','feasible_solution':True}
@@ -33,7 +37,7 @@ class ReplanningScenesTest(unittest.TestCase):
         p=self.payload();p['native_options'].update(planning_scene='OBSTACLE',known_collision_risk=True);q,a=resolve(p);self.assertEqual(a['selected_scene'],'OBSTACLE')
 
     def test_profile_target_bounds_and_worker_resolution_are_atomic(self):
-        p=self.payload()
+        p=self.payload('BUILD')
         profile=dict(solver='SLSQP',maxDoglegDegPer30m=10,maxInclinationRateDegPer30m=8,maxAzimuthRateDegPer30m=8,constraintMode='PER_SEGMENT',segmentBounds=[dict(minLength=3,maxLength=600,minDls=0,maxDls=10)],target={'north':200,'east':50,'tvd':1400,'inclination':60,'azimuth':20},targetConstraints={'constrainAttitude':True,'inclinationToleranceDeg':.2,'azimuthToleranceDeg':.3},nativeOptions={'trajectory_mode':'arc','n_segments':1},realtimeBudgetSeconds=31)
         p['target']={'north':200,'east':0,'tvd':1050}
         p['native_options'].update(scenario_profiles={'BUILD':profile},scene_selection='AUTO')
@@ -45,7 +49,7 @@ class ReplanningScenesTest(unittest.TestCase):
         self.assertEqual(again.model_dump(),selected.model_dump());self.assertEqual(second,audit)
 
     def test_scenario_resolution_preserves_gateway_remaining_deadline(self):
-        p=self.payload()
+        p=self.payload('BUILD')
         p['execution_timeout_seconds']=17
         p['target']={'north':200,'east':0,'tvd':1050}
         p['native_options'].update(
@@ -58,7 +62,7 @@ class ReplanningScenesTest(unittest.TestCase):
         self.assertEqual(selected.native_options['realtime_max_wait_seconds'],17)
 
     def test_scenario_resolution_uses_smaller_profile_budget(self):
-        p=self.payload()
+        p=self.payload('BUILD')
         p['execution_timeout_seconds']=24
         p['target']={'north':200,'east':0,'tvd':1050}
         p['native_options'].update(
@@ -84,7 +88,7 @@ class ReplanningScenesTest(unittest.TestCase):
             self.assertEqual(problem.final_verify(None)['check']['feasible'],expected)
 
     def test_auto_ui_scene_is_stable_after_its_target_override(self):
-        p=self.payload();p['target']={'north':200,'east':0,'tvd':1050}
+        p=self.payload('BUILD');p['target']={'north':200,'east':0,'tvd':1050}
         p['native_options'].update(planning_scene='BUILD',scene_selection='AUTO',scenario_profiles={'BUILD':{'maxDoglegDegPer30m':6}})
         selected,audit=resolve(p)
         self.assertEqual(audit['selected_scene'],'BUILD')
@@ -111,13 +115,13 @@ class ReplanningScenesTest(unittest.TestCase):
         for scene in ('DROP','BUILD','TURN','HOLD','OBSTACLE'):
             p=self.payload();p['native_options'].update(planning_scene=scene,scene_selection=scene)
             self.assertEqual(execute_planning(p)['status'],'NOT_REQUIRED')
-    def test_target_region_not_center_controls_no_action(self):
+    def test_target_region_does_not_replace_prediction_plane_limits(self):
         p=self.payload();p['target']['east']=10
         p['native_options']['target_zone']={'kind':'SPHERE','radius':70}
         self.assertEqual(resolve(p)[1]['selected_scene'],'NO_ADJUSTMENT')
         p['target'].update(kind='BOX',tolerance_north=15,tolerance_east=15,tolerance_tvd=15);p['native_options'].pop('target_zone')
         self.assertEqual(resolve(p)[1]['selected_scene'],'NO_ADJUSTMENT')
-        p['target']['east']=16
+        p['native_options']['prediction_assessment']['predicted_stations'][-1]['east']=16
         self.assertNotEqual(resolve(p)[1]['selected_scene'],'NO_ADJUSTMENT')
 
     def test_sf_risk_is_not_ignored_when_center_distance_exceeds_five(self):
@@ -126,12 +130,15 @@ class ReplanningScenesTest(unittest.TestCase):
         self.enterContext(patch.dict('os.environ', {'DRILLING_SCAN_CACHE': str(self.enterContext(tempfile.TemporaryDirectory()) + '/scan.sqlite3')}))
         p=self.payload();s=2**-.5
         p.update(start_north=1000*s,start_tvd=1000*s,target={'north':2000*s,'east':0,'tvd':2000*s})
+        for key in ('design_stations','predicted_stations'):
+            for row in p['native_options']['prediction_assessment'][key]:row['north']+=1000*s;row['tvd']+=1000*s-1000
         p['history']={'canonical_coordinates':True,'stations':[{'md':0,'inclination':45,'azimuth':0,'north':0,'east':0,'tvd':0},{'md':1000,'inclination':45,'azimuth':0,'north':1000*s,'east':0,'tvd':1000*s}]}
         p['obstacles']=[{'canonical_coordinates':True,'stations':[{'md':0,'inclination':45,'azimuth':0,'north':0,'east':6,'tvd':0},{'md':2200,'inclination':45,'azimuth':0,'north':2200*s,'east':6,'tvd':2200*s}]}]
-        _,audit=resolve(p);self.assertTrue(audit['trend_hits_target']);self.assertEqual(audit['selected_scene'],'OBSTACLE')
+        _,audit=resolve(p);self.assertFalse(audit['exceeded_planes']);self.assertEqual(audit['selected_scene'],'OBSTACLE')
         p['target']['east']=100
+        p['native_options']['prediction_assessment']['predicted_stations'][-1]['east']=100
         p['native_options'].update(planning_scene='BUILD',scene_selection='AUTO',scenario_profiles={'OBSTACLE':{'maxDoglegDegPer30m':10,'nativeOptions':{'trajectory_mode':'arc-straight','n_segments':3}}})
-        selected,audit=resolve(p);self.assertFalse(audit['trend_hits_target']);self.assertEqual(audit['selected_scene'],'OBSTACLE');self.assertEqual(selected.max_dogleg_deg_per_30m,10)
+        selected,audit=resolve(p);self.assertTrue(audit['exceeded_planes']);self.assertEqual(audit['selected_scene'],'OBSTACLE');self.assertEqual(selected.max_dogleg_deg_per_30m,10)
 
 if __name__=='__main__':unittest.main()
 

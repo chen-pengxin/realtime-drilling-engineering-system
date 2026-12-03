@@ -95,7 +95,7 @@ public class PredictionTaskController
             throw new IllegalArgumentException("input_file_id must reference an active SURVEY or DATASET file in this field");
         Map<String,Object> configRow=nativeEngine.config(fieldId);
         Map<String,Object> prediction=IncrementalLearningService.object(engineeringConfigs.defaults().get("prediction"));
-        double step=number(payload.get("prediction_step"),number(prediction.get("predictionStep"),9));
+        double step=PredictionAssessmentPolicy.trendLength(prediction);
         if(!Double.isFinite(step)||step<=0||step>1000)throw new IllegalArgumentException("预测步长必须在 0–1000 m 范围内");
         payload.put("prediction_step",step);
         ResponseEntity<String> response;
@@ -116,7 +116,7 @@ public class PredictionTaskController
             inference.put("timeout_seconds",prediction.get("timeoutSeconds"));
             // Fastjson encodes repeated object identities as $ref. The model
             // contract is ordinary JSON, so the current pose must be a copy.
-            inference.put("input",Map.of("contract","drilling.pose-extrapolation.v1","prediction_step",step,"prediction_steps",List.of(9,28,step),"stations",stations,"current_pose",new java.util.LinkedHashMap<>(stations.get(stations.size()-1))));
+            inference.put("input",Map.of("contract","drilling.pose-extrapolation.v1","prediction_step",step,"prediction_steps",PredictionAssessmentPolicy.horizons(prediction),"prediction_windows",PredictionAssessmentPolicy.windows(prediction),"stations",stations,"current_pose",new java.util.LinkedHashMap<>(stations.get(stations.size()-1))));
             long modelId=Long.parseLong(String.valueOf(prediction.get("modelVersionId")));
             ResponseEntity<String> inferred=models.inferConfigured(modelId,inference);
             if(!inferred.getStatusCode().is2xxSuccessful())return inferred;

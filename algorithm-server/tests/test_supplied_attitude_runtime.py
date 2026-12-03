@@ -56,3 +56,13 @@ def test_automatic_training_requires_explicit_enable_and_mature_sample_gate(runt
 def test_unknown_version_cannot_be_activated(runtime):
  with pytest.raises(ValueError):runtime.activate('../../foreign')
  assert runtime.manifest()['active']==BASE_ID
+
+def test_real_weights_cover_each_rod_and_the_configured_control_and_trend_endpoints(runtime,payload):
+ payload['prediction_windows']={'zero_length_m':10,'rod_length_m':9,'control_rods':2,'trend_rods':5}
+ out=runtime.infer(payload)
+ assert [p['md'] for p in out['predicted_stations']]==[730,739,748,757,766,775]
+ assert out['zero_length_pose']['md']==730
+ assert out['control_end_pose']['md']==748
+ assert out['trend_end_pose']['md']==775
+ assert out['prediction_window']['trend_end_md']==775
+ assert not (runtime.root/'versions.json').exists()

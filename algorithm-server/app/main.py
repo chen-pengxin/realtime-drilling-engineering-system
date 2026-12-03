@@ -410,6 +410,14 @@ def planning_collision_review(payload: PlanningCollisionReviewInput):
     return planned_interval(_compute_collision_network(payload,payload.start_md),payload.start_md)
 
 
+@app.post("/api/algorithm/trajectory-plan/deviation-assess")
+def prediction_deviation_assess(payload: dict):
+    from app.tasks.replanning.prediction_assessment import evaluate
+    try:
+        return evaluate(payload.get('context') or {},float(payload['start_md']))
+    except (ValueError,KeyError,TypeError) as exc:raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+
 @app.post("/api/algorithm/trajectory-plan/assess")
 def trajectory_plan_assess(payload: PlanningInput):
     from app.tasks.replanning.scenarios import resolve,no_adjustment_result

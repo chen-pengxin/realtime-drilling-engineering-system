@@ -8,7 +8,7 @@ public final class AutomationPolicy {
   public static Map<String,Object> defaults(){
     var p=new LinkedHashMap<String,Object>();
     p.put("enabled",true);p.put("collisionEnabled",true);p.put("predictionEnabled",true);
-    p.put("replanningEnabled",true);p.put("trainingEnabled",true);p.put("replanningMinimumLevel","ORANGE");
+    p.put("replanningDeviationEnabled",true);p.put("replanningEnabled",true);p.put("trainingEnabled",true);p.put("replanningMinimumLevel","ORANGE");
     p.put("maxRetries",8);p.put("replanningCooldownSeconds",30);
     p.put("triggerEvents",new ArrayList<>(List.of("VERSION_CHANGED","CONFIG_CHANGED","SCOPE_CHANGED","STARTUP")));
     p.put("eventBatchWindowMs",200);
@@ -24,7 +24,7 @@ public final class AutomationPolicy {
     var p=defaults();p.putAll(SourceRegistryController.obj(defaults.get("automation")));validate(p);return p;
   }
   public static void validate(Map<String,Object> p){
-    for(var key:List.of("enabled","collisionEnabled","predictionEnabled","replanningEnabled","trainingEnabled","recalculateOnRevision"))
+    for(var key:List.of("enabled","collisionEnabled","predictionEnabled","replanningEnabled","trainingEnabled","recalculateOnRevision","replanningDeviationEnabled"))
       if(p.containsKey(key)&&!(p.get(key) instanceof Boolean))throw new IllegalArgumentException("后台自动处理开关必须为布尔值："+key);
     if(p.containsKey("replanningMinimumLevel")&&!Set.of("YELLOW","ORANGE","RED").contains(String.valueOf(p.get("replanningMinimumLevel"))))
       throw new IllegalArgumentException("自动再规划触发等级无效");
@@ -63,7 +63,7 @@ public final class AutomationPolicy {
   }
   public static boolean stageEnabled(Map<String,Object> p,String stage){
     if(!enabled(p,"enabled"))return false;
-    return switch(stage){case "COLLISION"->enabled(p,"collisionEnabled");case "PREDICTED_COLLISION"->enabled(p,"collisionEnabled")&&enabled(p,"predictionEnabled");case "PREDICTION"->enabled(p,"predictionEnabled");case "REPLANNING"->enabled(p,"replanningEnabled");case "LEARNING"->enabled(p,"trainingEnabled");default->true;};
+    return switch(stage){case "COLLISION"->enabled(p,"collisionEnabled");case "PREDICTED_COLLISION"->enabled(p,"predictionEnabled")&&(enabled(p,"collisionEnabled")||enabled(p,"replanningEnabled"));case "PREDICTION"->enabled(p,"predictionEnabled");case "REPLANNING"->enabled(p,"replanningEnabled");case "LEARNING"->enabled(p,"trainingEnabled");default->true;};
   }
   public static boolean enabled(Map<String,Object> p,String key){return Boolean.TRUE.equals(p.get(key));}
   static boolean eventEnabled(Map<String,Object> policy,Object type){

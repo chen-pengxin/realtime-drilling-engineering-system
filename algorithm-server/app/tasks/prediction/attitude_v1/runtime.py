@@ -69,7 +69,10 @@ class Runtime:
   if not 3<=offset<=30:raise ValueError('测斜传感器距钻头距离应为3–30m，与模型训练口径一致')
   bit=finite(payload.get('bit_md',rows[-1]['md']+offset),'钻头测深');known=[r for r in rows if r['md']+offset<=bit+1e-6]
   if len(known)<4:raise ValueError('按传感器到达规则筛选后不足4个已知测点')
-  horizons=sorted({0.,9.,28.,finite(payload.get('prediction_step',9),'预测步长')})
+  from app.shared.prediction_windows import PredictionWindows
+  window=PredictionWindows.model_validate(payload['prediction_windows']) if payload.get('prediction_windows') else None
+  if window and abs(window.zero_length_m-offset)>1e-6:raise ValueError("零长段长度必须与测斜传感器距钻头距离一致")
+  horizons=window.horizons() if window else sorted({0.,9.,28.,finite(payload.get('prediction_step',9),'预测步长')})
   if horizons[0]<0 or horizons[-1]>1000:raise ValueError('预测步长超出允许范围')
   with self.lock:version=payload.get('model_version') or self.manifest()['active']
   if version not in self.manifest()['versions']:raise ValueError('模型版本未登记')
@@ -94,7 +97,11 @@ class Runtime:
    p=output[h];point={'md':bit+h,'inclination':p['inc'],'azimuth':p['azi'],'prediction_distance_m':h,'inclination_std_dev':p['sd_inc'],'azimuth_std_dev':p['sd_azi'],'azimuth_reliable':p['azi_reliable'],'inclination_hit_probability':p['hit_prob_inc']}
    geometry=compute_minimum_curvature([seed,{k:point[k] for k in ('md','inclination','azimuth')}],(anchor['north'],anchor['east'],anchor['tvd']))[-1]
    point.update(north=geometry.north,east=geometry.east,tvd=geometry.tvd);points.append(point);seed=point;anchor=point
-  result={'device':'cpu','source':'TRAINED_MODEL','model_version':version,'bit_md':bit,'sensor_offset_m':offset,'last_station_md':last['md'],'known_station_count':len(known),'excluded_future_station_count':len(rows)-len(known),'zero_length_pose':points[0],'zero_length_extrapolation':points[0],'forward_9m':next(p for p in points if p['prediction_distance_m']==9),'forward_28m':next(p for p in points if p['prediction_distance_m']==28),'predicted_stations':points,'predicted_pose':points[-1],'elapsed_ms':round((time.perf_counter()-start)*1000,3),'model_evaluation':{'note':'原包封存井参考成绩未达到用户技术指标；集成成功不代表预测精度达标','source':'原始模型包测试报告'}}
+  result={'device':'cpu','source':'TRAINED_MODEL','model_version':version,'bit_md':bit,'sensor_offset_m':offset,'last_station_md':last['md'],'known_station_count':len(known),'excluded_future_station_count':len(rows)-len(known),'zero_length_pose':points[0],'zero_length_extrapolation':points[0],'forward_9m':next((p for p in points if p['prediction_distance_m']==9),None),'forward_28m':next((p for p in points if p['prediction_distance_m']==28),None),'predicted_stations':points,'predicted_pose':points[-1],'elapsed_ms':round((time.perf_counter()-start)*1000,3),'model_evaluation':{'note':'原包封存井参考成绩未达到用户技术指标；集成成功不代表预测精度达标','source':'原始模型包测试报告'}}
+  if window:
+   result['prediction_window']=window.positions(last['md'],bit)
+   result['control_end_pose']=next(p for p in points if abs(p['md']-result['prediction_window']['control_end_md'])<1e-6)
+   result['trend_end_pose']=points[-1]
   if payload.get('auto_incremental_training') is True:
    self.schedule(known,payload,version)
   result['training']=self.status()['training'];return result

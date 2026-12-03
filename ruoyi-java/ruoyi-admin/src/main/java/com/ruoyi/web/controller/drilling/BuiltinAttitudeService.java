@@ -13,7 +13,8 @@ public class BuiltinAttitudeService {
  public Map<String,Object> infer(Long bore,List<Map<String,Object>> stations,Map<String,Object> settings,Map<String,Object> defaults){
   if(stations.size()<4)throw new IllegalArgumentException("姿态预测至少需要4个有效测点");
   var input=new LinkedHashMap<String,Object>();input.put("wellbore_id",bore);input.put("stations",stations);input.put("current_pose",new LinkedHashMap<>(stations.get(stations.size()-1)));
-  input.put("prediction_step",settings.getOrDefault("predictionStep",9));input.put("sensor_offset_m",settings.getOrDefault("sensorOffsetM",10));
+  input.put("prediction_step",PredictionAssessmentPolicy.trendLength(settings));input.put("sensor_offset_m",settings.getOrDefault("sensorOffsetM",10));
+  input.put("prediction_windows",PredictionAssessmentPolicy.windows(settings));
   var design=db.queryForList("SELECT s.md,s.inclination,s.azimuth,s.north,s.east,s.tvd FROM drilling_trajectory_head h JOIN drilling_survey_station s ON s.survey_version_id=h.survey_version_id WHERE h.wellbore_id=? AND h.trajectory_kind='DESIGN' ORDER BY s.md",bore);
   input.put("design_stations",design);
   var automation=AutomationPolicy.from(defaults);boolean enabled=Boolean.TRUE.equals(settings.get("autoIncrementalTraining"))&&AutomationPolicy.enabled(automation,"trainingEnabled");

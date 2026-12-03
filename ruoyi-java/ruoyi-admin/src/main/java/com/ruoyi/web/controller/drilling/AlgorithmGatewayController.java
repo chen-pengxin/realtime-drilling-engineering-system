@@ -84,6 +84,7 @@ public class AlgorithmGatewayController
 
     @org.springframework.beans.factory.annotation.Autowired private NativeEngineSupport nativeEngine;
     @org.springframework.beans.factory.annotation.Autowired private TrajectoryInputSupport trajectoryInputs;
+    @org.springframework.beans.factory.annotation.Autowired private PredictionAssessmentSupport predictionAssessment;
 
     @GetMapping("/**")
     public ResponseEntity<byte[]> get(HttpServletRequest request, @RequestHeader(value = "Authorization", required = false) String authorization)
@@ -1801,6 +1802,10 @@ public class AlgorithmGatewayController
         // Confirmed fieldId error budgets cannot be silently overridden by a task request.
         payload.put("error_model",errorModel(defaults));
         trajectoryInputs.bind(path,payload,defaults);
+        if(path.startsWith("/trajectory-plan/")&&!path.endsWith("/collision-review")){
+            var opts=SourceRegistryController.obj(payload.get("native_options"));
+            if(path.endsWith("/assess")||"AUTO".equals(opts.getOrDefault("scene_selection","AUTO")))predictionAssessment.attach(payload,defaults,null);
+        }
         putStageTiming(stageTiming, "trajectory_input_binding_seconds", stage);
         // Repeated source/settings maps are values, not JSON references.
         // Python and archived snapshots require each version's full budget.
