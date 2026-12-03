@@ -9,7 +9,7 @@ class NeighborScreeningSupportTest {
   @Test void immutableDescriptorsAreCachedButMethodAndRangeAlwaysReachEngine() {
     var engine=new RecordingEngine();
     var inputs=new TrajectoryInputSupport(new JdbcTemplate(),engine){
-      @Override public Map<String,Object> prepare(Map<String,Object> v,Map<String,Object> target,Map<String,Object> defaults){return Map.of("identity",v.get("survey_version_id"));}
+      @Override public Map<String,Object> prepareNeighbor(Map<String,Object> v,Map<String,Object> target,Map<String,Object> defaults){return Map.of("identity",v.get("survey_version_id"));}
     };
     var support=new NeighborScreeningSupport(inputs,engine);
     var config=DrillingAlgorithmDefaults.create();

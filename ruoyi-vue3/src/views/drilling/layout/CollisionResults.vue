@@ -8,7 +8,7 @@
   </el-descriptions>
   <el-collapse :model-value="['scan','sf','projection']" @change="refreshCharts">
    <el-collapse-item title="井轨道防碰扫描数据" name="scan">
-    <el-table :data="scanRows" border stripe max-height="360" style="min-width:1420px" empty-text="暂无防碰扫描数据">
+    <el-table v-loading="tableLoading" :data="scanRows" border stripe max-height="360" style="min-width:1420px" empty-text="暂无防碰扫描数据">
      <el-table-column label="序号" width="72" align="center"><template #default="s">{{(scanPage-1)*scanLimit+s.$index+1}}</template></el-table-column>
      <el-table-column prop="neighbor_name" label="井号 / 井眼" min-width="180"/>
      <QuantityColumn prop="md" label="本井井深（m）" width="125"/>
@@ -29,7 +29,7 @@
    <el-collapse-item title="邻井防碰安全系数示意图" name="sf">
     <div class="chart-toolbar"><el-select v-model="selectedId" placeholder="选择邻井 / 井眼" style="min-width:240px"><el-option v-for="p in rows" :key="pairKey(p)" :label="name(p)" :value="pairKey(p)"/></el-select><span v-if="selectedPair">最小 SF {{fmt(selectedPair.sf)}}，中心距 {{lengthText(selectedPair.min_distance)}}</span></div>
     <div v-if="selectedPair?.profile?.length" ref="sfChart" class="curve-chart" aria-label="邻井防碰安全系数示意图"/>
-    <el-empty v-else description="执行防碰扫描后显示安全系数曲线" :image-size="48" />
+    <el-empty v-else :description="profileLoading?'正在读取安全系数曲线':'暂无安全系数曲线'" :image-size="48" />
     <el-alert v-if="chartError" :title="chartError" type="error" :closable="false" />
    </el-collapse-item>
    <el-collapse-item title="邻井防碰水平投影图" name="projection">
@@ -43,6 +43,7 @@
 import {displayQuantity,displayUnit,unitLabel} from '@/utils/engineeringUnits'
 import {useDrillingContext} from '@/views/drilling/composables/useDrillingContext'
 import {neighborForScan} from '@/utils/neighborSelection'
+import request from '@/utils/request'
 import {ref,computed,watch,nextTick,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
 import {loadPlotly,chartPalette,plotConfig} from '@/utils/plotlyRuntime'
 import {riskColors,riskLabels,trajectoryColors} from '@/utils/trajectoryColors'
@@ -51,13 +52,34 @@ import {createPlotScheduler} from '@/utils/plotScheduler'
 const props=defineProps({loading:Boolean,network:Object,neighbors:{type:Array,default:()=>[]},trajectories:{type:Array,default:()=>[]},hidden:{type:Array,default:()=>[]},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},thresholds:{type:Object,default:()=>({})},alarms:{type:Array,default:()=>[]}})
 const scanPage=ref(1),scanLimit=ref(20),selectedId=ref(),sfChart=ref(),projectionChart=ref(),chartError=ref('');let P,disposed=false,revision=0,resizeObserver
 const appearance=useTrajectoryAppearance()
-const {configForm}=useDrillingContext(),unitPolicy=computed(()=>configForm.algorithmDefaults.quantityUnits||{})
+const {configForm,fieldId}=useDrillingContext(),unitPolicy=computed(()=>configForm.algorithmDefaults.quantityUnits||{})
 const lengthUnit=computed(()=>unitLabel(displayUnit('length',unitPolicy.value)))
 const length=value=>value==null?null:displayQuantity(Number(value),'length',unitPolicy.value)
 const lengthText=value=>`${fmt(length(value))} ${lengthUnit.value}`
 const rows=computed(()=>props.network?.results||props.network?.pairs||[])
 const pairKey=p=>String(p.neighbor_survey_version_id??p.neighbor_well_id??p.wellbore_id??'pair')
-const selectedPair=computed(()=>rows.value.find(p=>pairKey(p)===String(selectedId.value))||rows.value[0])
+const loadedPair=ref(null),remoteRows=ref([]),remoteTotal=ref(0)
+const profileLoading=ref(false),tableLoading=ref(false)
+const selectedSummary=computed(()=>rows.value.find(p=>pairKey(p)===String(selectedId.value))||rows.value[0])
+const selectedPair=computed(()=>loadedPair.value&&pairKey(loadedPair.value)===pairKey(selectedSummary.value||{})?loadedPair.value:selectedSummary.value)
+const remote=computed(()=>!!props.network?.task_id&&rows.value.some(p=>Array.isArray(p.profile_blocks)))
+let detailRequest=0,tableRequest=0
+async function loadSelectedProfile(){
+ const revision=++detailRequest;loadedPair.value=null;profileLoading.value=false
+ if(!remote.value||!selectedSummary.value||disposed)return
+ profileLoading.value=true
+ try{const pair=await request({url:`/api/drilling/fields/${fieldId.value}/automation/collision-profile`,params:{taskId:props.network.task_id,surveyVersionId:selectedSummary.value.neighbor_survey_version_id},silentError:true});if(revision===detailRequest&&!disposed)loadedPair.value=pair}
+ catch(error){if(revision===detailRequest&&!disposed)chartError.value=error.message||'防碰明细读取失败'}
+ finally{if(revision===detailRequest)profileLoading.value=false}
+}
+async function loadScanPage(){
+ const revision=++tableRequest
+ if(!remote.value||disposed)return
+ tableLoading.value=true
+ try{const data=await request({url:`/api/drilling/fields/${fieldId.value}/automation/collision-rows`,params:{taskId:props.network.task_id,page:scanPage.value,limit:scanLimit.value},silentError:true});if(revision===tableRequest&&!disposed){remoteRows.value=data.rows.map(row=>({...row,neighbor_name:name(row)}));remoteTotal.value=data.total}}
+ catch(error){if(revision===tableRequest&&!disposed)chartError.value=error.message||'防碰扫描表读取失败'}
+ finally{if(revision===tableRequest)tableLoading.value=false}
+}
 const fmt=(v,precision=3)=>v==null||!Number.isFinite(Number(v))?'—':Number(v).toFixed(precision)
 const riskName=v=>riskLabels[v]||({GREEN:'安全'}[v]||v||'—')
 const riskStyle=v=>({color:riskColors[v]||riskColors.BLUE,borderColor:riskColors[v]||riskColors.BLUE})
@@ -72,10 +94,11 @@ const reportProfiles=computed(()=>rows.value.map(pair=>{
  if(!sf.length&&profile.length)selected.push(profile.reduce((a,b)=>Number(b.sf??b.operating_sf)<Number(a.sf??a.operating_sf)?b:a,profile[0]))
  const seen=new Set();return {...pair,profile:selected.filter(row=>{const key=`${row.md}|${row.neighbor_md}`;if(seen.has(key))return false;seen.add(key);return true})}
 }))
-const filteredScanTotal=computed(()=>reportProfiles.value.reduce((total,pair)=>total+(pair.profile?.length||0),0))
+const filteredScanTotal=computed(()=>remote.value?remoteTotal.value:reportProfiles.value.reduce((total,pair)=>total+(pair.profile?.length||0),0))
 // Slice profiles before creating table rows: a full-field scan can contain
 // hundreds of thousands of points, but only one page belongs in the DOM.
 const scanRows=computed(()=>{
+ if(remote.value)return remoteRows.value
  const start=(scanPage.value-1)*scanLimit.value,end=start+scanLimit.value,result=[];let offset=0
  for(const pair of reportProfiles.value){const profile=pair.profile||[],next=offset+profile.length;if(next>start&&offset<end)for(const row of profile.slice(Math.max(0,start-offset),Math.min(profile.length,end-offset)))result.push({...row,neighbor_name:name(pair)});offset=next;if(offset>=end)break}
  return result
@@ -115,11 +138,13 @@ async function renderCharts(){
 const renderer=createPlotScheduler(async()=>{await nextTick();if(!disposed)await renderCharts()},{onError:e=>{chartError.value='防碰图形加载失败：'+e.message}})
 function refreshCharts(){renderer.request()}
 watch(()=>props.network,()=>{selectedId.value=rows.value[0]?pairKey(rows.value[0]):undefined;scanPage.value=1;refreshCharts()},{immediate:true})
+watch([()=>props.network?.task_id,selectedId],loadSelectedProfile,{immediate:true})
+watch([()=>props.network?.task_id,scanPage,scanLimit],loadScanPage,{immediate:true})
 watch([selectedPair,()=>props.trajectories,()=>props.hidden,()=>props.grid,()=>props.legend,()=>props.thresholds,()=>appearance.preferences,()=>appearance.engineeringStyles],refreshCharts)
 watch(unitPolicy,refreshCharts,{deep:true})
 onMounted(refreshCharts)
-function releaseCharts(){disposed=true;revision++;resizeObserver?.disconnect();if(P){if(sfChart.value?._fullLayout)P.purge(sfChart.value);if(projectionChart.value?._fullLayout)P.purge(projectionChart.value)}}
-onActivated(()=>{disposed=false;refreshCharts()})
+function releaseCharts(){disposed=true;revision++;detailRequest++;tableRequest++;loadedPair.value=null;remoteRows.value=[];resizeObserver?.disconnect();if(P){if(sfChart.value?._fullLayout)P.purge(sfChart.value);if(projectionChart.value?._fullLayout)P.purge(projectionChart.value)}}
+onActivated(()=>{disposed=false;loadSelectedProfile();loadScanPage();refreshCharts()})
 onDeactivated(releaseCharts)
 onBeforeUnmount(()=>{renderer.dispose();releaseCharts()})
 </script>

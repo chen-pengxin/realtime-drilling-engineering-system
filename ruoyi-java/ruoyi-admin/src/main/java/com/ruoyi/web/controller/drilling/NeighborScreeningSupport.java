@@ -36,10 +36,10 @@ final class NeighborScreeningSupport {
   private Map<String,Object> describe(Map<String,Object> version,Map<String,Object> target,Map<String,Object> defaults){
     var config=NeighborSelectionPolicy.screeningSettings(defaults);
     String key=NativeEngineSupport.hash(SurveyVersionMetadata.canonical(Map.of(
-        "version",version.get("survey_version_id"),"target",target,"error_model",NativeEngineSupport.modelPayload(defaults),
+        "version",version.get("survey_version_id"),"target",TrajectoryInputSupport.calculationFrame(target),"error_model",NativeEngineSupport.modelPayload(defaults),
         "segment_length_m",config.get("segment_length_m"))));
     var hit=cache.get(key);if(hit!=null)return hit;
-    var descriptor=engine.json("/anti-collision/screening/describe",Map.of("survey",inputs.prepare(version,target,defaults),
+    var descriptor=engine.json("/anti-collision/screening/describe",Map.of("survey",inputs.prepareNeighbor(version,target,defaults),
         "error_model",NativeEngineSupport.modelPayload(defaults),"screening",config));
     cache.put(key,descriptor);return descriptor;
   }

@@ -20,10 +20,16 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class NativeEngineSupport {
   private static final long CONFIRMATION_CACHE_NANOS = java.time.Duration.ofMinutes(5).toNanos();
-  private final ConcurrentMap<String, CachedConfirmation> confirmationCache = new ConcurrentHashMap<>();
+  private final Map<String, CachedConfirmation> confirmationCache = Collections.synchronizedMap(
+      new LinkedHashMap<>(64,.75f,true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String,CachedConfirmation> entry) { return size()>128; }
+      });
 
   private record CachedConfirmation(long expiresAtNanos, Map<String, Object> value) {}
   private final JdbcTemplate jdbc;
+  private final Map<String,Boolean> collisionGeometry=Collections.synchronizedMap(new LinkedHashMap<>(128,.75f,true){
+    @Override protected boolean removeEldestEntry(Map.Entry<String,Boolean> entry){return size()>256;}
+  });
   @org.springframework.beans.factory.annotation.Autowired private EngineeringConfigService engineeringConfigs;
   private final HttpClient http =
       HttpClient.newBuilder()
@@ -47,7 +53,35 @@ public class NativeEngineSupport {
     return s.endsWith("/api/algorithm") ? s : s + "/api/algorithm";
   }
 
+  @SuppressWarnings("unchecked")
   public Map<String, Object> json(String path, Object body) {
+    if("/anti-collision/network-scan".equals(path) && body instanceof Map<?,?> request) {
+      var complete=new LinkedHashMap<String,Object>();request.forEach((k,v)->complete.put(k.toString(),v));
+      var keys=new ArrayList<String>();var neighbors=new ArrayList<Map<String,Object>>();
+      for(Object item:(List<?>)complete.get("neighbors")) {
+        // These are already canonical server-bound inputs. Normalizing a
+        // neighbor map recursively would clone all its immutable stations.
+        var row=new LinkedHashMap<>((Map<String,Object>)item);var identity=new LinkedHashMap<String,Object>();
+        for(String column:List.of("survey_version_id","canonical_coordinates","origin_north","origin_east","origin_tvd"))identity.put(column,row.get(column));
+        identity.put("frame",SourceRegistryController.obj(row.get("uncertainty")).get("calculation_frame"));
+        String key=hash(SurveyVersionMetadata.canonical(identity));row.put("geometry_key",key);keys.add(key);neighbors.add(row);
+      }
+      complete.put("neighbors",neighbors);var compact=new LinkedHashMap<>(complete);var sent=new ArrayList<Map<String,Object>>();
+      for(var row:neighbors){var copy=new LinkedHashMap<>(row);if(collisionGeometry.containsKey(row.get("geometry_key")))copy.remove("stations");sent.add(copy);}
+      compact.put("neighbors",sent);
+      Map<String,Object> result;
+      try {result=jsonRequest(path,compact);}catch(IllegalArgumentException error){
+        if(error.getMessage()==null||!error.getMessage().contains("COLLISION_GEOMETRY_CACHE_MISS"))throw error;
+        // Pure evaluation only: a restarted/evicted worker safely requests
+        // full immutable geometry before doing numerical work or persistence.
+        collisionGeometry.clear();result=jsonRequest(path,complete);
+      }
+      for(String key:keys)collisionGeometry.put(key,true);return result;
+    }
+    return jsonRequest(path,body);
+  }
+
+  private Map<String,Object> jsonRequest(String path,Object body) {
     try {
       var builder =
           com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(endpoint(path))).timeout(Duration.ofSeconds(path.equals("/engine/validate") ? 15 : path.equals("/survey/reduce") ? 30 : 180));
@@ -235,7 +269,11 @@ public class NativeEngineSupport {
         new ArrayList<>(profiles.values()),
         "sessionHash",
         session);
-    confirmationCache.put(cacheKey, new CachedConfirmation(System.nanoTime() + CONFIRMATION_CACHE_NANOS, result));
+    synchronized (confirmationCache) {
+      long now=System.nanoTime();
+      confirmationCache.values().removeIf(value -> value.expiresAtNanos() <= now);
+      confirmationCache.put(cacheKey, new CachedConfirmation(now + CONFIRMATION_CACHE_NANOS, result));
+    }
     return result;
   }
 
@@ -274,7 +312,9 @@ public class NativeEngineSupport {
         c.get("configVersion"),
         JSON.toJSONString(Map.of("configuration",c.get("configuration"),"surveyProfiles",c.get("surveyProfiles")),
             com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect));
-    confirmationCache.entrySet().removeIf(entry -> entry.getKey().startsWith(fieldId + ":" + ShiroUtils.getUserId() + ":"));
+    synchronized (confirmationCache) {
+      confirmationCache.entrySet().removeIf(entry -> entry.getKey().startsWith(fieldId + ":" + ShiroUtils.getUserId() + ":"));
+    }
     jdbc.update("INSERT INTO drilling_automation_approval(field_id,policy_hash,profiles_json,approved_by) VALUES(?,?,?,?) "
       +"ON DUPLICATE KEY UPDATE policy_hash=VALUES(policy_hash),profiles_json=VALUES(profiles_json),approved_by=VALUES(approved_by),approved_at=CURRENT_TIMESTAMP(3)",
       fieldId,automationPolicyHash((Map<String,Object>)c.get("configuration")),JSON.toJSONString(c.get("surveyProfiles"),com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect),ShiroUtils.getLoginName());

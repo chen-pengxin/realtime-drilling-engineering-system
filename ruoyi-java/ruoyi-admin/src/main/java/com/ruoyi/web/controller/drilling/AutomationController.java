@@ -25,7 +25,8 @@ public class AutomationController {
   }
   @GetMapping("/latest") @RequiresPermissions("drilling:well:list")
   public Map<String,Object> latest(@PathVariable Long fieldId,@RequestParam Long wellboreId,
-      @RequestParam(required=false) Long knownTaskId,@RequestParam(defaultValue="true") boolean includePredicted){
+      @RequestParam(required=false) Long knownTaskId,@RequestParam(defaultValue="true") boolean includePredicted,
+      @RequestParam(defaultValue="true") boolean includeProfiles){
     DrillingDataScope.current().requireAccess(fieldId);
     if(db.queryForObject("SELECT COUNT(*) FROM drilling_field_wellbore WHERE field_id=? AND wellbore_id=?",Integer.class,fieldId,wellboreId)!=1)throw new IllegalArgumentException("井眼不属于当前工程范围");
     var out=new LinkedHashMap<String,Object>();
@@ -56,7 +57,7 @@ public class AutomationController {
         Long task=Long.valueOf(key.substring(10));var tasks=db.queryForList("SELECT result_summary_json FROM anti_collision_task WHERE task_id=? AND field_id=?",task,fieldId);
         if(tasks.isEmpty())continue;var network=AutomationInputs.obj(tasks.get(0).get("result_summary_json"));CollisionTiming.recover(db,network);
         if(stage.equals("COLLISION")&&task.equals(knownTaskId)){network.remove("results");network.put("results_unchanged",true);}
-        else {var pairs=new ArrayList<Map<String,Object>>();for(var row:db.queryForList("SELECT result_json FROM anti_collision_result WHERE task_id=? ORDER BY result_id",task))pairs.add(AutomationInputs.obj(row.get("result_json")));network.put("results",pairs);}
+        else {var pairs=new ArrayList<Map<String,Object>>();for(var row:db.queryForList("SELECT result_json FROM anti_collision_result WHERE task_id=? ORDER BY result_id",task)){var pair=AutomationInputs.obj(row.get("result_json"));pairs.add(includeProfiles?CollisionProfileBlocks.expand(db,pair):pair);}network.put("results",pairs);}
         network.put("task_id",task);network.put("input_is_current",fresh);network.put("data_pending",!fresh);network.put("covered_through_md",sealed.get("maximum_md"));network.put("covered_survey_version_id",sealed.get("survey_version_id"));
         if(!fresh){network.put("last_completed_risk_level",network.get("operational_risk_level"));network.put("operational_risk_level","UNKNOWN");network.put("risk_level","UNKNOWN");}
         out.put(stage.equals("COLLISION")?"network":"predicted_network",network);
@@ -68,16 +69,28 @@ public class AutomationController {
       }
     }
     if(!out.containsKey("network")){
-      var saved=lastStoredNetwork(db,fieldId,wellboreId,knownTaskId);
+      var saved=lastStoredNetwork(db,fieldId,wellboreId,knownTaskId,includeProfiles);
       if(!saved.isEmpty()){out.put("network",saved);out.put("network_is_current",false);out.put("waiting_for_latest",true);}
     }
     out.put("jobs",new ArrayList<>(selected.values()));return out;
+  }
+
+  /** Detailed curves are read for the selected pair, independently of live status delivery. */
+  @GetMapping("/collision-profile") @RequiresPermissions("drilling:well:list")
+  public Map<String,Object> profile(@PathVariable Long fieldId,@RequestParam Long taskId,@RequestParam Long surveyVersionId){
+    DrillingDataScope.current().requireAccess(fieldId);
+    var rows=db.queryForList("SELECT r.result_json FROM anti_collision_result r JOIN anti_collision_task t ON t.task_id=r.task_id WHERE t.field_id=? AND t.task_id=?",fieldId,taskId);
+    for(var row:rows){var pair=AutomationInputs.obj(row.get("result_json"));if(surveyVersionId.equals(SourceRegistryController.id(pair.get("neighbor_survey_version_id"))))return CollisionProfileBlocks.expand(db,pair);}
+    throw new IllegalArgumentException("所选井对不属于当前防碰任务");
   }
 
   static Map<String,Object> lastStoredNetwork(JdbcTemplate db,Long field,Long bore){
     return lastStoredNetwork(db,field,bore,null);
   }
   static Map<String,Object> lastStoredNetwork(JdbcTemplate db,Long field,Long bore,Long knownTaskId){
+    return lastStoredNetwork(db,field,bore,knownTaskId,true);
+  }
+  static Map<String,Object> lastStoredNetwork(JdbcTemplate db,Long field,Long bore,Long knownTaskId,boolean includeProfiles){
     var tasks=db.queryForList("SELECT t.task_id,t.reference_survey_version_id FROM anti_collision_task t JOIN drilling_trajectory_version v ON v.survey_version_id=t.reference_survey_version_id WHERE t.field_id=? AND v.wellbore_id=? AND t.trajectory_scope='ACTUAL' AND t.status IN ('SUCCESS','INCOMPLETE') ORDER BY t.task_id DESC LIMIT 1",field,bore);
     if(tasks.isEmpty())return Map.of();
     var task=tasks.get(0);boolean unchanged=Objects.equals(AutomationInputs.id(task.get("task_id")),knownTaskId);
@@ -90,7 +103,7 @@ public class AutomationController {
     // Network rows from older releases can lack the split-profile marker.
     // Persisted pair records are authoritative and preserve every wellbore.
     if(!results.isEmpty()){summary.putIfAbsent("results",List.of());summary.put("profiles_stored_separately",true);}
-    var network=CollisionResultStorage.restore(summary,results);
+    var network=includeProfiles?CollisionResultStorage.restore(db,summary,results):CollisionResultStorage.restore(summary,results);
     CollisionTiming.recover(db,network);
     if(unchanged){network.remove("results");network.put("results_unchanged",true);}
     network.put("task_id",task.get("task_id"));network.put("covered_survey_version_id",task.get("reference_survey_version_id"));
@@ -98,6 +111,28 @@ public class AutomationController {
     network.put("last_completed_risk_level",network.get("operational_risk_level"));
     network.put("operational_risk_level","UNKNOWN");network.put("risk_level","UNKNOWN");
     return network;
+  }
+
+  @GetMapping("/collision-rows") @RequiresPermissions("drilling:well:list")
+  public Map<String,Object> scanRows(@PathVariable Long fieldId,@RequestParam Long taskId,
+      @RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="20") int limit){
+    DrillingDataScope.current().requireAccess(fieldId);
+    if(page<1||limit<1||limit>100)throw new IllegalArgumentException("防碰明细分页参数无效");
+    long start=(long)(page-1)*limit,total=0;var selected=new ArrayList<Map<String,Object>>();
+    for(var raw:db.queryForList("SELECT r.result_json FROM anti_collision_result r JOIN anti_collision_task t ON t.task_id=r.task_id WHERE t.field_id=? AND t.task_id=? ORDER BY r.result_id",fieldId,taskId)){
+      var pair=CollisionProfileBlocks.expand(db,AutomationInputs.obj(raw.get("result_json")));var profile=AutomationInputs.rows(pair.get("profile"));
+      var points=new LinkedHashMap<String,Map<String,Object>>();
+      var center=profile.stream().filter(r->AlarmEvaluationRange.number(r.get("center_distance"),Double.POSITIVE_INFINITY)<=5).toList();
+      var sf=profile.stream().filter(r->AlarmEvaluationRange.number(r.get("sf"),Double.POSITIVE_INFINITY)<=1.5).toList();
+      var candidates=new ArrayList<Map<String,Object>>();candidates.addAll(center);candidates.addAll(sf);
+      if(center.isEmpty())profile.stream().min(Comparator.comparingDouble(r->AlarmEvaluationRange.number(r.get("center_distance"),Double.POSITIVE_INFINITY))).ifPresent(candidates::add);
+      if(sf.isEmpty())profile.stream().filter(r->r.get("sf") instanceof Number).min(Comparator.comparingDouble(r->AlarmEvaluationRange.number(r.get("sf"),Double.POSITIVE_INFINITY))).ifPresent(candidates::add);
+      for(var row:candidates)points.putIfAbsent(row.get("md")+"|"+row.get("neighbor_md"),row);
+      for(var row:points.values()){
+        if(total>=start&&selected.size()<limit){var item=new LinkedHashMap<>(row);item.put("neighbor_well_id",pair.get("neighbor_well_id"));item.put("neighbor_survey_version_id",pair.get("neighbor_survey_version_id"));selected.add(item);}total++;
+      }
+    }
+    return Map.of("rows",selected,"total",total,"page",page,"limit",limit);
   }
 
   @GetMapping(value="/events",produces="text/event-stream") @RequiresPermissions("drilling:well:list")

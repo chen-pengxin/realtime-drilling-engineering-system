@@ -135,13 +135,15 @@ public class AutomationInputs {
   }
   boolean matchesHeads(Map<String,Object> sealed,boolean allowAppend,String currentRelations){
     if(!Objects.equals(sealed.get("relations_hash"),currentRelations))return false;
-    for(var link:versionReferences(sealed)){
-      if("TARGET_DESIGN".equals(link.get("role")))continue;
-      try{TrajectoryProvenance.confirmedRoot(db,id(link.get("survey_version_id")));}catch(IllegalArgumentException e){return false;}
+    var links=versionReferences(sealed).stream().filter(link->!"TARGET_DESIGN".equals(link.get("role"))).toList();
+    var required=links.stream().map(link->id(link.get("survey_version_id"))).toList();
+    if(!TrajectoryProvenance.confirmedVersions(db,required).containsAll(required))return false;
+    var heads=new HashMap<String,Object>();
+    for(var row:db.queryForList("SELECT h.wellbore_id,h.trajectory_kind,h.survey_version_id FROM drilling_trajectory_head h JOIN drilling_field_wellbore x ON x.wellbore_id=h.wellbore_id WHERE x.field_id=?",sealed.get("field_id")))heads.put(row.get("wellbore_id")+":"+row.get("trajectory_kind"),row.get("survey_version_id"));
+    for(var link:links){
       if(Boolean.TRUE.equals(link.get("pinned")))continue;
-      var heads=db.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind=?",link.get("wellbore_id"),link.get("trajectory_kind"));
-      if(heads.isEmpty())return false;
-      Object latest=heads.get(0).get("survey_version_id"),old=link.get("survey_version_id");
+      Object latest=heads.get(link.get("wellbore_id")+":"+link.get("trajectory_kind")),old=link.get("survey_version_id");
+      if(latest==null)return false;
       if(Objects.equals(String.valueOf(latest),String.valueOf(old)))continue;
       if(!allowAppend||!"ACTUAL".equals(link.get("trajectory_kind")))return false;
       Integer ancestor=db.queryForObject("WITH RECURSIVE chain AS (SELECT survey_version_id,parent_version_id,import_mode,0 depth FROM drilling_survey_version WHERE survey_version_id=? UNION ALL SELECT p.survey_version_id,p.parent_version_id,p.import_mode,c.depth+1 FROM drilling_survey_version p JOIN chain c ON p.survey_version_id=c.parent_version_id WHERE c.import_mode='INCREMENTAL' AND c.depth<255) SELECT COUNT(*) FROM chain WHERE survey_version_id=?",Integer.class,latest,old);
@@ -178,12 +180,12 @@ public class AutomationInputs {
       request.put("incremental_to_md",revisions.get(0).get("changed_to_md"));
     }
     var neighbors=new ArrayList<Map<String,Object>>();
-    for(var link:rows(sealed.get("neighbors"))){var other=version(field,id(link.get("survey_version_id")));var prepared=inputs.prepare(other,frame,defaults);prepared.putAll(link);prepared.remove("wellbore_id");neighbors.add(prepared);}
+    for(var link:rows(sealed.get("neighbors"))){var other=version(field,id(link.get("survey_version_id")));var prepared=inputs.prepareNeighbor(other,frame,defaults);prepared.putAll(link);prepared.remove("wellbore_id");neighbors.add(prepared);}
     request.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));
     request.put("neighbors",neighbors);request.put("step",defaults.getOrDefault("scanStep",1.));request.put("mode","BOTH");request.put("error_model",NativeEngineSupport.modelPayload(defaults));
     var thresholds=obj(defaults.get("thresholds"));var rules=new LinkedHashMap<String,Object>();
     for(var pair:new String[][]{{"redSf","red_sf"},{"orangeSf","orange_sf"},{"yellowSf","yellow_sf"},{"redDistance","red_distance"},{"errorNetRatioOrange","error_net_ratio_orange"},{"errorNetRatioYellow","error_net_ratio_yellow"}})if(thresholds.get(pair[0])!=null)rules.put(pair[1],thresholds.get(pair[0]));
-    request.put("thresholds",rules);request.put("input_versions",versionReferences(sealed));return request;
+    request.put("thresholds",rules);request.put("input_versions",versionReferences(sealed));CollisionProfileBlocks.bindKnown(db,request);return request;
   }
   boolean approvedProfiles(Map<String,Object> sealed,Object approved){
     Set<String> known=new HashSet<>();for(var p:JSON.parseArray(String.valueOf(approved),Map.class))known.add(profileKey(p));

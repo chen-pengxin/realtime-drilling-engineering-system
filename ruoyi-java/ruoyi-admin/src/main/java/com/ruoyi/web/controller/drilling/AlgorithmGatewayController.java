@@ -1357,46 +1357,32 @@ public class AlgorithmGatewayController
                 SELECT survey_version_id FROM drilling_survey_version WHERE well_id=? AND version_no=?
                 """, Long.class, wellId, nextVersion);
 
-        Map<BigDecimal, Map<String, Object>> eventByMd = new java.util.TreeMap<>();
-        for (Map<String, Object> event : additions) eventByMd.put(decimalKey(eventNumber(event, "md")), event);
-        Map<BigDecimal, Map<String, Object>> oldByMd = new java.util.TreeMap<>();
-        for (Map<String, Object> station : previous) oldByMd.put(decimalKey(station.get("md")), station);
-        List<Object> nextSnapshot = new ArrayList<>(previous);
-        nextSnapshot.addAll(calculatedRows.subList(1,calculatedRows.size()));
-        for (Object row : nextSnapshot)
-        {
-            if (!(row instanceof Map<?, ?> raw)) throw new IllegalStateException("calculated station must be an object");
-            Map<String, Object> station = stringMap(raw);
-            BigDecimal mdKey = decimalKey(station.get("md"));
-            Map<String, Object> event = eventByMd.get(mdKey);
-            Object rawSnapshot;
-            Timestamp sourceTimestamp = null;
-            if (event != null)
-            {
-                Map<String, Object> stationRaw = new LinkedHashMap<>(station);
-                stationRaw.put("realtime", event);
-                stationRaw.put("source", source);
-                rawSnapshot = JSON.toJSONString(stationRaw);
-                sourceTimestamp = parseSourceTimestamp(event.get("timestamp"));
-            }
-            else
-            {
-                Map<String, Object> old = oldByMd.get(mdKey);
-                rawSnapshot = old == null ? JSON.toJSONString(station) : old.get("raw_json");
-                Object timestamp = old == null ? null : old.get("source_timestamp");
-                if (timestamp instanceof Timestamp ts) sourceTimestamp = ts;
-            }
-            jdbc.update("""
-                    INSERT INTO drilling_survey_station
-                        (survey_version_id, md, inclination, azimuth, north, east, tvd,
-                         dogleg, curvature, source_timestamp, raw_json)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """, versionId, eventNumber(station, "md"), eventNumber(station, "inclination"),
-                    eventNumber(station, "azimuth"), eventNumber(station, "north"), eventNumber(station, "east"),
-                    eventNumber(station, "tvd"), nullableNumber(station.get("dogleg")),
-                    nullableNumber(station.get("curvature")), sourceTimestamp,
-                    rawSnapshot == null ? JSON.toJSONString(station) : rawSnapshot);
+        // The historical prefix is immutable. Copy it inside MySQL in one
+        // statement, retaining raw source values and timestamps exactly; a
+        // per-station JDBC INSERT made one incoming frame cost thousands of
+        // database round trips before the scan could even be scheduled.
+        int copied=jdbc.update("""
+                INSERT INTO drilling_survey_station
+                    (survey_version_id,md,inclination,azimuth,north,east,tvd,dogleg,curvature,source_timestamp,raw_json)
+                SELECT ?,md,inclination,azimuth,north,east,tvd,dogleg,curvature,source_timestamp,raw_json
+                FROM drilling_survey_station WHERE survey_version_id=?
+                """,versionId,currentVersionId);
+        if(copied!=previous.size())throw new IllegalStateException("历史测点复制数量不一致，已回滚版本");
+        List<Object[]> newRows=new ArrayList<>();
+        for(int i=1;i<calculatedRows.size();i++) {
+            if(!(calculatedRows.get(i) instanceof Map<?,?> raw))throw new IllegalStateException("calculated station must be an object");
+            var station=stringMap(raw);var event=additions.get(i-1);
+            var audit=new LinkedHashMap<>(station);audit.put("realtime",event);audit.put("source",source);
+            newRows.add(new Object[]{versionId,eventNumber(station,"md"),eventNumber(station,"inclination"),
+                eventNumber(station,"azimuth"),eventNumber(station,"north"),eventNumber(station,"east"),eventNumber(station,"tvd"),
+                nullableNumber(station.get("dogleg")),nullableNumber(station.get("curvature")),
+                parseSourceTimestamp(event.get("timestamp")),JSON.toJSONString(audit)});
         }
+        jdbc.batchUpdate("""
+                INSERT INTO drilling_survey_station
+                    (survey_version_id,md,inclination,azimuth,north,east,tvd,dogleg,curvature,source_timestamp,raw_json)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?)
+                """,newRows);
         trajectoryVersions.registerActualSnapshot(versionId,currentVersionId,"INCREMENTAL",eventNumber(firstStation,"md"));
         Long publishedBore=jdbc.queryForObject("SELECT wellbore_id FROM drilling_trajectory_version WHERE survey_version_id=?",Long.class,versionId);
         engineeringLibrary.registerImportedTrajectory(fieldId,wellId,publishedBore,versionId,null,"ACTUAL","实时测斜","","TRAJECTORY_DATA");

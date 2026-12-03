@@ -154,6 +154,13 @@ class CollisionNeighborInput(SurveyInput):
     """One field-scoped neighbor included in a network scan."""
     well_id: int = Field(gt=0)
     survey_version_id: int = Field(gt=0)
+    stations: list[StationInput] = Field(default_factory=list)
+    geometry_key: str | None = Field(default=None,pattern='^[a-f0-9]{64}$')
+
+    @model_validator(mode='after')
+    def geometry_or_stations(self):
+        if not self.stations and not self.geometry_key:raise ValueError('邻井缺少测点及轨迹缓存标识')
+        return self
 
 
 class CollisionNetworkInput(BaseModel):
@@ -172,6 +179,10 @@ class CollisionNetworkInput(BaseModel):
     incremental_to_md: float | None = Field(default=None, ge=0)
     evaluation_from_md: float | None = Field(default=None, ge=0)
     evaluation_checkpoints_md: list[float] = Field(default_factory=list, max_length=4)
+    # Trusted gateway requests immutable MD blocks. Old blocks are already
+    # durable in MySQL; only changed blocks cross the live calculation link.
+    profile_mode: str = Field(default='full', pattern='^(full|blocks)$')
+    known_profile_blocks: list[str] = Field(default_factory=list, max_length=20000)
     # Immutable version identities are attached by the Java gateway.  They are
     # kept in the task result for audit and are never interpreted as geometry.
     input_versions: list[dict[str, object]] = Field(default_factory=list, max_length=201)

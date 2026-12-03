@@ -118,7 +118,10 @@ public class CenterTaskSnapshots {
    */
   @SuppressWarnings("unchecked")
   private Map<String, Object> auditInput(String type, Map<String, Object> input) {
-    if (!"REPLANNING".equalsIgnoreCase(type) || input == null) return input;
+    if (input == null || !("REPLANNING".equalsIgnoreCase(type) || "COLLISION".equalsIgnoreCase(type))) return input;
+    // Standalone/pair scans without immutable version links still need their
+    // literal input. Never discard geometry that cannot be recovered.
+    if (!(input.get("input_versions") instanceof List<?> links) || links.isEmpty()) return input;
     Map<String, Object> out = new LinkedHashMap<>();
     for (var entry : input.entrySet()) {
       String key = entry.getKey();
@@ -139,6 +142,19 @@ public class CenterTaskSnapshots {
       }
     }
     out.put("snapshot_kind", "VERSION_REFERENCES");
+    // Model-produced future points do not exist in the measured station table.
+    // Preserve this suffix plus its anchor for reproducible predicted scans.
+    if (input.get("reference") instanceof Map<?,?> ref && ref.get("stations") instanceof List<?> stations) {
+      List<Object> extension = new ArrayList<>(); Object previous = null;
+      for (Object item : stations) {
+        if (item instanceof Map<?,?> row && Boolean.TRUE.equals(row.get("predicted"))) {
+          if (extension.isEmpty() && previous != null) extension.add(previous);
+          extension.add(item);
+        }
+        previous = item;
+      }
+      if (!extension.isEmpty()) out.put("predicted_extension", extension);
+    }
     return out;
   }
 }

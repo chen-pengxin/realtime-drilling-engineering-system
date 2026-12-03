@@ -120,7 +120,7 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
       if(reference.quality_status!=='READY'){error.value='当前版本不可用于防碰评价';return}
       {
         if(ctx.configForm.algorithmDefaults.automation?.enabled===false||ctx.configForm.algorithmDefaults.automation?.collisionEnabled===false){network.value=null;prediction.value=null;futureRisk.value=null;neighborNotice.value='自动防碰评价已关闭，可在防碰评价页面手动扫描';return}
-        const saved=await request({url:`/api/drilling/fields/${p}/automation/latest`,params:{wellboreId:chosen.wellbore_id},silentError:true})
+        const saved=await request({url:`/api/drilling/fields/${p}/automation/latest`,params:{wellboreId:chosen.wellbore_id,includeProfiles:false},silentError:true})
         if(!valid())return
         network.value=saved.network||null
         const task=saved.prediction?.input_is_current===false?null:saved.prediction,pose=task?.result?.predicted_pose||task?.result?.predicted_stations?.at(-1)

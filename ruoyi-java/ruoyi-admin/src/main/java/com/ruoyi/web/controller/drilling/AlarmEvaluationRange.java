@@ -26,7 +26,8 @@ final class AlarmEvaluationRange {
   }
   static Map<String,Object> measuredRisk(Map<String,Object> payload,Map<?,?> scan,Map<String,Object> defaults){
     var policy=AutomationPolicy.from(defaults);if(!AutomationPolicy.contains(policy,"alarmPositions","MEASURED"))return Map.of();
-    double measured=AutomationInputs.rows(SourceRegistryController.obj(payload.get("reference")).get("stations")).stream().filter(row->!predicted(row)).mapToDouble(row->number(row.get("md"),-1)).max().orElse(-1);
+    var reference=payload.get("reference") instanceof Map<?,?> value?value:Map.of();
+    double measured=AutomationInputs.rows(reference.get("stations")).stream().filter(row->!predicted(row)).mapToDouble(row->number(row.get("md"),-1)).max().orElse(-1);
     if(measured<0)return Map.of();
     for(var row:AutomationInputs.rows(scan.get("profile")))if(Math.abs(number(row.get("md"),-1)-measured)<1e-6){
       String level=Objects.toString(row.getOrDefault("operating_risk_level",row.getOrDefault("risk_level","UNKNOWN")));
@@ -36,7 +37,7 @@ final class AlarmEvaluationRange {
   }
   static Map<String,Object> futureRisk(Map<String,Object> payload,Map<?,?> scan,Map<String,Object> defaults){
     var policy=AutomationPolicy.from(defaults);if(!future(policy))return Map.of();
-    var reference=SourceRegistryController.obj(payload.get("reference"));var stations=AutomationInputs.rows(reference.get("stations"));
+    var reference=payload.get("reference") instanceof Map<?,?> value?value:Map.of();var stations=AutomationInputs.rows(reference.get("stations"));
     double measured=-1,predicted=-1;for(var row:stations){double md=number(row.get("md"),-1);if(predicted(row))predicted=Math.max(predicted,md);else measured=Math.max(measured,md);}
     if(measured<0||predicted<=measured)return Map.of();
     var prediction=SourceRegistryController.obj(defaults.get("prediction"));double bit=number(payload.get("_prediction_bit_md"),measured+((Number)PredictionAssessmentPolicy.windows(prediction).get("zero_length_m")).doubleValue());

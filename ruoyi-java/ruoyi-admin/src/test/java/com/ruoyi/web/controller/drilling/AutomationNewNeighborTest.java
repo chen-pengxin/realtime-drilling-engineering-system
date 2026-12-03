@@ -36,7 +36,7 @@ class AutomationNewNeighborTest {
       }
     };
     var trajectories=new TrajectoryInputSupport(db,engine){
-      @Override public Map<String,Object> prepare(Map<String,Object> version,Map<String,Object> target,Map<String,Object> defaults){return Map.of("stations",version.get("stations"));}
+      @Override public Map<String,Object> prepareNeighbor(Map<String,Object> version,Map<String,Object> target,Map<String,Object> defaults){return Map.of("stations",version.get("stations"));}
     };
     var inputs=new AutomationInputs(db,trajectories,engine) {
       @Override Map<String,Object> version(Long field,Long id) {

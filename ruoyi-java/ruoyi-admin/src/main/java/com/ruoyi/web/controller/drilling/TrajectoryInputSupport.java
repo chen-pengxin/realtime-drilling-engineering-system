@@ -3,8 +3,6 @@ package com.ruoyi.web.controller.drilling;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import com.ruoyi.framework.security.DrillingDataScope;
@@ -18,11 +16,11 @@ public class TrajectoryInputSupport {
    * Survey reduction is deterministic for an immutable survey version and its
    * calculation reference.  Replanning repeatedly uses the same nine
    * neighbors, so keeping the reduced stations avoids another HTTP round trip
-   * for every task.  The cache is bounded by coarse eviction; version IDs are
+   * for every task. Both caches have station and entry limits; version IDs are
    * immutable and a new import receives a new ID.
    */
-  private final ConcurrentMap<String, List<Map<String, Object>>> reducedCache =
-      new ConcurrentHashMap<>();
+  private final TrajectoryStationCache reducedCache = new TrajectoryStationCache(256,200_000);
+  private final TrajectoryStationCache storedCache = new TrajectoryStationCache(256,200_000);
   public TrajectoryInputSupport(JdbcTemplate db, NativeEngineSupport engine) { this.db=db; this.engine=engine; }
 
   public Map<String,Object> version(Long fieldId, Long version) {
@@ -45,7 +43,15 @@ public class TrajectoryInputSupport {
     // separate quality-management module, but the neighbor selector and
     // task pages expose only READY and source-confirmed versions.
     v.put("reference",SourceRegistryController.obj(v.get("reference_json")));
-    v.put("stations",db.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md",version));
+    // Membership and version status are checked above on every use. Only
+    // immutable station geometry is cached, never authorization or heads.
+    var stations=storedCache.readOnly(String.valueOf(version));
+    if(stations==null) {
+      stations=db.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md",version);
+      storedCache.put(String.valueOf(version),stations);
+      var retained=storedCache.readOnly(String.valueOf(version));if(retained!=null)stations=retained;
+    }
+    v.put("stations",stations);
     return v;
   }
 
@@ -56,12 +62,19 @@ public class TrajectoryInputSupport {
 
   @SuppressWarnings("unchecked")
   public Map<String,Object> prepare(Map<String,Object> v, Map<String,Object> target, Map<String,Object> defaults) {
+    return prepare(v,target,defaults,false);
+  }
+  Map<String,Object> prepareNeighbor(Map<String,Object> v,Map<String,Object> target,Map<String,Object> defaults) {
+    return prepare(v,target,defaults,true);
+  }
+  @SuppressWarnings("unchecked")
+  private Map<String,Object> prepare(Map<String,Object> v,Map<String,Object> target,Map<String,Object> defaults,boolean readOnly) {
     var rows=(List<Map<String,Object>>)v.get("stations");
     if(rows.size()<2)throw new IllegalArgumentException("轨迹至少需要两个测点");
     var ref=SourceRegistryController.obj(v.get("reference"));
     ref.put("north_reference","GRID_NORTH");ref.put("length_unit","m");ref.put("angle_unit","deg");
     for(var axis:List.of("north","east","tvd"))ref.put("origin_"+axis,rows.get(0).get(axis));
-    var stations = reducedStations(v, rows, ref, target);
+    var stations = reducedStations(v, rows, ref, target,readOnly);
     var out=new LinkedHashMap<String,Object>();
     out.put("stations",stations);out.put("canonical_coordinates",true);
     if(defaults!=null) {
@@ -82,11 +95,11 @@ public class TrajectoryInputSupport {
 
   @SuppressWarnings("unchecked")
   private List<Map<String,Object>> reducedStations(Map<String,Object> version,
-      List<Map<String,Object>> rows, Map<String,Object> reference, Map<String,Object> target) {
+      List<Map<String,Object>> rows, Map<String,Object> reference, Map<String,Object> target,boolean readOnly) {
     Object id = version.get("survey_version_id");
-    String key = String.valueOf(id) + ":" + NativeEngineSupport.hash(SourceRegistryController.obj(target).toString());
-    var cached = reducedCache.get(key);
-    if (cached != null) return copyStations(cached);
+    String key = String.valueOf(id) + ":" + NativeEngineSupport.hash(SurveyVersionMetadata.canonical(calculationFrame(target)));
+    var cached = readOnly?reducedCache.readOnly(key):reducedCache.get(key);
+    if (id != null && cached != null) return cached;
 
     // Imported trajectory versions are reduced once during ingestion and the
     // canonical N/E/TVD coordinates are stored with every station. Re-running
@@ -99,17 +112,23 @@ public class TrajectoryInputSupport {
         || "CONFIRMED".equalsIgnoreCase(String.valueOf(referenceStatus));
     if (canonical && TrajectoryReferenceFrames.sameFrame(reference,target) && rows.stream().allMatch(row -> row.get("north") != null
         && row.get("east") != null && row.get("tvd") != null)) {
-      var immutable = copyStations(rows);
-      if (reducedCache.size() >= 512) reducedCache.clear();
-      reducedCache.putIfAbsent(key, immutable);
-      return copyStations(immutable);
+      if(id!=null)reducedCache.put(key,rows);
+      if(readOnly && id!=null) {var retained=reducedCache.readOnly(key);if(retained!=null)return retained;}
+      return copyStations(rows);
     }
     var reduced=engine.json("/survey/reduce",Map.of("rows",rows,"reference",reference,"target_reference",target,"preserve_stored",true,"include_table",false));
     var stations=(List<Map<String,Object>>)reduced.get("stations");
     var immutable = copyStations(stations);
-    if (reducedCache.size() >= 512) reducedCache.clear();
-    reducedCache.putIfAbsent(key, immutable);
-    return copyStations(immutable);
+    if(id!=null)reducedCache.put(key, immutable);
+    if(readOnly && id!=null) {var retained=reducedCache.readOnly(key);if(retained!=null)return retained;}
+    return immutable;
+  }
+
+  static Map<String,Object> calculationFrame(Map<String,Object> reference) {
+    var frame=new LinkedHashMap<String,Object>();
+    if(reference!=null)for(String key:List.of("crs","depth_datum_elevation_m","depth_datum","meridian_convergence",
+        "local_frame_id","coordinate_system","coordinate_system_text","origin_north","origin_east","wellhead_north","wellhead_east"))if(reference.get(key)!=null)frame.put(key,reference.get(key));
+    return frame;
   }
 
   private static List<Map<String,Object>> copyStations(List<Map<String,Object>> rows) {
@@ -123,7 +142,7 @@ public class TrajectoryInputSupport {
     if (versions.isEmpty()) return List.of();
     var futures = new ArrayList<CompletableFuture<Map<String,Object>>>(versions.size());
     for (var version : versions)
-      futures.add(CompletableFuture.supplyAsync(() -> prepare(version, target, defaults)));
+      futures.add(CompletableFuture.supplyAsync(() -> prepareNeighbor(version, target, defaults)));
     var result = new ArrayList<Map<String,Object>>(versions.size());
     for (var future : futures) {
       try { result.add(future.join()); }

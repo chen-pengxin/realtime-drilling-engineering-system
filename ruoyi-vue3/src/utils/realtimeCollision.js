@@ -117,7 +117,7 @@ export function predictedNetworkRisk(network, currentMd) {
   if (!network || !Number.isFinite(Number(currentMd))) return null
   const rows = []
   for (const pair of network.results || []) {
-    const future = (pair.profile || []).filter(row => Number(row.md) > Number(currentMd) + 1e-6)
+    const future = (pair.profile || pair.evaluation_profile || []).filter(row => Number(row.md) > Number(currentMd) + 1e-6)
     if (!future.length) continue
     const selected = future.reduce((best, row) => {
       const bestLevel = String(best?.operating_risk_level || best?.risk_level || 'BLUE').toUpperCase()

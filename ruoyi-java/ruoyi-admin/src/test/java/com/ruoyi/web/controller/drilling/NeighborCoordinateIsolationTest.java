@@ -29,7 +29,7 @@ class NeighborCoordinateIsolationTest {
               Map.of("md",109.0,"north",6477887.0,"east",437506.0,"tvd",109.0),
               Map.of("md",139.0,"north",6477888.0,"east",437507.0,"tvd",139.0)));
         }
-        @Override public Map<String,Object> prepare(Map<String,Object> version,Map<String,Object> target,Map<String,Object> defaults){
+        @Override public Map<String,Object> prepareNeighbor(Map<String,Object> version,Map<String,Object> target,Map<String,Object> defaults){
           assertEquals("EPSG:23031",target.get("crs"));
           assertEquals("EPSG:23031",((Map<?,?>)version.get("reference")).get("crs"));
           return Map.of("stations",version.get("stations"),"canonical_coordinates",true);

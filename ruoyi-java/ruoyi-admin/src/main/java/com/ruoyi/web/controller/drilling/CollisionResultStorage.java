@@ -9,6 +9,7 @@ public final class CollisionResultStorage {
 
   public static Map<String,Object> summary(Map<String,Object> result) {
     var out=new LinkedHashMap<String,Object>(result);
+    out.remove("profile_block_data");
     Object pairs=result.containsKey("results")?result.get("results"):result.get("pairs");
     out.remove("pairs");
     if(pairs instanceof List<?> rows)out.put("results",rows.stream().map(CollisionResultStorage::withoutProfile).toList());
@@ -22,7 +23,7 @@ public final class CollisionResultStorage {
     if(!(value instanceof Map<?,?> row))return value;
     var out=new LinkedHashMap<String,Object>();
     row.forEach((k,v)->{if(!"profile".equals(k))out.put(k.toString(),v);});
-    if(row.get("profile") instanceof List<?> profile)out.put("profile_count",profile.size());
+    if(!row.containsKey("profile_count") && row.get("profile") instanceof List<?> profile)out.put("profile_count",profile.size());
     return out;
   }
 
@@ -38,6 +39,12 @@ public final class CollisionResultStorage {
     if(summary.containsKey("results"))out.put("results",pairs);
     else if(!pairs.isEmpty())out.putAll(pairs.get(0));
     out.remove("profiles_stored_separately");
+    return out;
+  }
+
+  public static Map<String,Object> restore(org.springframework.jdbc.core.JdbcTemplate db,Map<String,Object> summary,List<Map<String,Object>> records) {
+    var restored=restore(summary,records);var out=new LinkedHashMap<>(restored);
+    if(out.get("results") instanceof List<?> pairs)out.put("results",pairs.stream().map(value->CollisionProfileBlocks.expand(db,SourceRegistryController.obj(value))).toList());
     return out;
   }
 }

@@ -1,0 +1,13 @@
+{
+  "samples": 30,
+  "warmup": 15,
+  "duration_seconds": 74.5646716659976,
+  "baseline_rss_bytes": 318914560,
+  "final_rss_bytes": 311902208,
+  "peak_rss_bytes": 322584576,
+  "final_growth_percent": -2.198818391985613,
+  "peak_growth_percent": 1.1507834574878029,
+  "observation": "SHORT_STRESS_ONLY",
+  "observed_24_hours": false,
+  "extrapolated_24h_growth_percent": null
+}

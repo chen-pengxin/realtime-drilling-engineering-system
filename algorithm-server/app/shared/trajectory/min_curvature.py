@@ -36,6 +36,27 @@ class SurveyStation:
 
 _direction = tangent
 
+def canonical_stations(rows):
+    """Read already reduced coordinates; derive interval dogleg without re-integrating them.
+
+    The gateway binds immutable stored coordinates. Re-integrating every metre
+    only to discard those coordinates costs O(50 * station count) Python/native
+    calls on every live refresh. Vectorized tangent angles are the same formula
+    as minimum_curvature_increment, including azimuth wrap and near-zero bends.
+    """
+    if not rows:return []
+    values=np.asarray([[r[k] for k in ('md','inclination','azimuth','north','east','tvd')] for r in rows],float)
+    if not np.isfinite(values).all() or np.any(values[:,0]<0) or np.any((values[:,1]<0)|(values[:,1]>180)):
+        raise ValueError('测点必须为有限数，MD≥0、井斜0～180°，归算坐标须完整')
+    lengths=np.diff(values[:,0])
+    if np.any(lengths<=0):raise ValueError('MD values must be strictly increasing')
+    values[:,2]%=360
+    inc,azi=np.deg2rad(values[:,1:3]).T
+    directions=np.column_stack((np.sin(inc)*np.cos(azi),np.sin(inc)*np.sin(azi),np.cos(inc)))
+    bends=np.arctan2(np.linalg.norm(np.cross(directions[:-1],directions[1:]),axis=1),np.einsum('ij,ij->i',directions[:-1],directions[1:]))
+    angles=np.r_[0.,np.rad2deg(bends)];curvatures=np.r_[0.,bends/lengths]
+    return [SurveyStation(*v,float(a),float(k)) for v,a,k in zip(values,angles,curvatures)]
+
 def minimum_curvature_increment(md_delta, inclination_1, azimuth_1, inclination_2, azimuth_2):
     if not math.isfinite(md_delta) or md_delta < 0: raise ValueError('段长必须是非负有限数')
     a,b=tangent(inclination_1,azimuth_1),tangent(inclination_2,azimuth_2)

@@ -69,7 +69,7 @@ async function refreshCollisionVersion(){
       fromMd.value=Number.isFinite(Number(summary.from_md))?Number(summary.from_md):Number.isFinite(oldMax)?oldMax:null
       toMd.value=Number.isFinite(Number(summary.to_md))?Number(summary.to_md):null
     }
-    const saved=await request({url:`/api/drilling/fields/${field}/automation/latest`,params:{wellboreId:bore,knownTaskId:network.value?.task_id,includePredicted:false},silentError:true})
+    const saved=await request({url:`/api/drilling/fields/${field}/automation/latest`,params:{wellboreId:bore,knownTaskId:network.value?.task_id,includePredicted:false,includeProfiles:false},silentError:true})
     if(field!==t.fieldId.value||bore!==t.boreId.value)return
     if(Number(saved.survey_version_id)===Number(t.versionId.value)&&saved.network){
       const identity=JSON.stringify([field,bore,collisionDeliveryKey(saved.network)])
@@ -93,10 +93,10 @@ async function refreshCollisionVersion(){
 }
 watch(()=>[t.inputsLoading.value,t.versionId.value,t.selectedNeighbors.value.map(n=>n.survey_version_id).join(','),t.configForm.algorithmDefaults.errorModel],()=>refreshCollisionVersion(),{deep:true})
 function onSurveyUpdated(){refreshCollisionVersion()}
-onMounted(()=>{refreshTimer=setInterval(refreshCollisionVersion,3000);window.addEventListener('drilling-survey-updated',onSurveyUpdated);window.addEventListener('drilling-survey-version-changed',onSurveyUpdated)})
+onMounted(()=>{refreshTimer=setInterval(refreshCollisionVersion,1000);window.addEventListener('drilling-survey-updated',onSurveyUpdated);window.addEventListener('drilling-survey-version-changed',onSurveyUpdated);window.addEventListener('drilling-automation-updated',onSurveyUpdated)})
 onActivated(()=>{active=true;refreshCollisionVersion()})
 onDeactivated(()=>{active=false})
-onBeforeUnmount(()=>{active=false;clearInterval(refreshTimer);window.removeEventListener('drilling-survey-updated',onSurveyUpdated);window.removeEventListener('drilling-survey-version-changed',onSurveyUpdated)})
+onBeforeUnmount(()=>{active=false;clearInterval(refreshTimer);window.removeEventListener('drilling-survey-updated',onSurveyUpdated);window.removeEventListener('drilling-survey-version-changed',onSurveyUpdated);window.removeEventListener('drilling-automation-updated',onSurveyUpdated)})
 async function ack(row){await acknowledgeCollisionAlarm(row.alarm_id);alarms.value=await listCollisionAlarms(t.fieldId.value,'ACTIVE')}
 async function resolve(row){await resolveCollisionAlarm(row.alarm_id);alarms.value=await listCollisionAlarms(t.fieldId.value,'ACTIVE')}
 async function restore(row){pageUpdateSeconds.value=null;autoRefresh.value=false;const stored=await t.restoreHistory(row);if(stored){scanStep.value=stored.input.step??1;workspace.value.view='details'}}

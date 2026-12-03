@@ -8,6 +8,7 @@ import hashlib
 import math
 import logging
 import json
+import orjson
 import os
 import subprocess
 import sys
@@ -114,12 +115,11 @@ def close_replanning_workers():
     from .tasks.replanning.execution import close_planning_workers
     close_planning_workers()
 def _stations(value: SurveyInput):
-    rows=compute_minimum_curvature([s.model_dump() for s in value.stations], (value.origin_north, value.origin_east, value.origin_tvd))
     if value.canonical_coordinates:
-        from dataclasses import replace
+        from .shared.trajectory.min_curvature import canonical_stations
         if any(s.north is None or s.east is None or s.tvd is None for s in value.stations):raise ValueError('归算坐标不完整')
-        rows=[replace(r,north=s.north,east=s.east,tvd=s.tvd) for r,s in zip(rows,value.stations)]
-    return rows
+        return canonical_stations([s.model_dump() for s in value.stations])
+    return compute_minimum_curvature([s.model_dump() for s in value.stations], (value.origin_north, value.origin_east, value.origin_tvd))
 
 
 @app.get("/health")
@@ -355,7 +355,8 @@ def anti_collision(payload: CollisionInput):
 
 
 # Multiple open workbenches can request the same immutable well network.
-# Share in-flight numerical work, but return independent copies for persistence.
+# Share only in-flight work. Completed multi-megabyte profiles must not become
+# an unbounded response cache as new real-time versions arrive.
 from concurrent.futures import Future
 from threading import Lock
 from copy import deepcopy
@@ -363,32 +364,40 @@ _collision_flights = {}
 _collision_flights_lock = Lock()
 
 @app.post("/api/algorithm/anti-collision/network-scan")
-def anti_collision_network(payload: CollisionNetworkInput):
-    from .tasks.anticollision.evaluation import _digest
-    key=_digest(payload.model_dump())
+def anti_collision_network(payload: CollisionNetworkInput, request: Request = None):
+    key=hashlib.sha256(orjson.dumps(payload.model_dump(),option=orjson.OPT_SORT_KEYS)).hexdigest()
     with _collision_flights_lock:
-        for stale,(created,future) in list(_collision_flights.items()):
-            if future.done() and time.monotonic()-created>2:_collision_flights.pop(stale,None)
         if key in _collision_flights:
-            future=_collision_flights[key][1];owner=False
+            future=_collision_flights[key];owner=False
         else:
-            future=Future();_collision_flights[key]=(time.monotonic(),future);owner=True
+            future=Future();_collision_flights[key]=future;owner=True
     if owner:
         started=time.perf_counter()
         logging.getLogger('uvicorn.error').info('防碰扫描开始 %s',key[:12])
         try:
-            future.set_result(_compute_collision_network(payload))
+            result=_compute_collision_network(payload)
+            # Internal numerical callers retain the pairs alias. The HTTP
+            # contract uses results once, and nearest_pair is a summary rather
+            # than a third copy of its full per-metre profile.
+            wire={k:v for k,v in result.items() if k!='pairs'}
+            if wire.get('nearest_pair'):
+                wire['nearest_pair']={k:v for k,v in wire['nearest_pair'].items() if k!='profile'}
+            encoded=orjson.dumps(wire)
+            future.set_result((result,encoded))
             logging.getLogger('uvicorn.error').info('防碰扫描完成 %s %.3fs',key[:12],time.perf_counter()-started)
         except BaseException as error:
             future.set_exception(error)
-            with _collision_flights_lock:_collision_flights.pop(key,None)
             raise
-    return deepcopy(future.result())
+        finally:
+            with _collision_flights_lock:_collision_flights.pop(key,None)
+    result,encoded=future.result()
+    return Response(content=encoded,media_type='application/json') if request is not None else deepcopy(result)
 
 def _compute_collision_network(payload: CollisionNetworkInput,evaluation_from_md=None):
+    from .tasks.anticollision.geometry_cache import resolve
     result = scan_network(
         _stations(payload.reference),
-        [(item.well_id, item.survey_version_id, _stations(item)) for item in payload.neighbors],
+        [(item.well_id, item.survey_version_id, resolve(item,_stations)) for item in payload.neighbors],
         payload.step,
         ErrorModelConfig(**payload.error_model.model_dump()),
         CollisionThresholds(**payload.thresholds.model_dump()),
@@ -399,6 +408,9 @@ def _compute_collision_network(payload: CollisionNetworkInput,evaluation_from_md
         evaluation_from_md=evaluation_from_md if evaluation_from_md is not None else payload.evaluation_from_md,
         evaluation_checkpoints_md=payload.evaluation_checkpoints_md,
         screening=payload.screening.model_dump(),
+        profile_mode=payload.profile_mode,
+        known_profile_blocks=payload.known_profile_blocks,
+        profile_from_md=max((s.md for s in payload.reference.stations if not s.predicted),default=0),
     )
     return result
 

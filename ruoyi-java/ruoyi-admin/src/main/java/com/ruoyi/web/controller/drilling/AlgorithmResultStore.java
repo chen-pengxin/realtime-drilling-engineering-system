@@ -35,6 +35,7 @@ public class AlgorithmResultStore {
         else finalize.run();
     }
     public AlgorithmResultStore(JdbcTemplate jdbc,CenterTaskSnapshots snapshots){this.jdbc=jdbc;this.centerSnapshots=snapshots;}
+    @jakarta.annotation.PostConstruct public void initializeProfileBlocks(){CollisionProfileBlocks.initialize(jdbc);}
     @Transactional public void save(String type,Map<String,Object> input,Map<String,Object> output,String by){
         actor.set(by);escalateOnly.set(Boolean.TRUE.equals(input.get("_escalate_only")));
         try{if("REPLANNING".equals(type))persistPlan(input,output);else persistCollisionNetwork(input,output);}
@@ -42,6 +43,9 @@ public class AlgorithmResultStore {
     }
     private void persistCollisionNetwork(Map<String, Object> payload, Map<String, Object> result)
     {
+        long phase=System.nanoTime();var phases=new LinkedHashMap<String,Object>();
+        CollisionProfileBlocks.store(jdbc,result);
+        phases.put("profile_blocks_seconds",(System.nanoTime()-phase)/1e9);phase=System.nanoTime();
         Long fieldId = fieldId(payload);
         Long referenceWellId = requiredLong(payload, "reference_well_id");
         Long referenceSurveyId = requiredLong(payload, "reference_survey_version_id");
@@ -82,52 +86,82 @@ public class AlgorithmResultStore {
             for (Object row : rows)
                 if (row instanceof Map<?, ?> value && value.get("neighbor_survey_version_id") != null)
                     screened.put(requiredLongFromValue(value.get("neighbor_survey_version_id")), value);
+        var pairRows=new ArrayList<Object[]>();var wellRows=new ArrayList<Object[]>();
+        for(Object raw:neighbors) {
+            var neighbor=(Map<?,?>)raw;Long neighborWell=requiredLongFromValue(neighbor.get("well_id"));Long version=requiredLongFromValue(neighbor.get("survey_version_id"));
+            wellRows.add(new Object[]{taskId,neighborWell,version,"NEIGHBOR"});var scan=evaluated.get(version);if(scan==null)continue;
+            String risk=textOr(scan.get("operating_risk_level"),textOr(scan.get("risk_level"),"BLUE")).toUpperCase();
+            pairRows.add(new Object[]{taskId,neighborWell,number(scan.get("min_distance"),0.),nullableNumber(scan.get("horizontal_distance")),nullableNumber(scan.get("normal_distance")),nullableNumber(scan.get("reference_md")),nullableNumber(scan.get("neighbor_md")),nullableNumber(scan.get("sf")==null?scan.get("operating_sf"):scan.get("sf")),risk,JSON.toJSONString(CollisionProfileBlocks.persistedPair(scan))});
+        }
+        insertRows("anti_collision_task_well(task_id,well_id,survey_version_id,role)",wellRows,4);
+        insertRows("anti_collision_result(task_id,neighbor_well_id,min_distance,horizontal_distance,normal_distance,reference_md,neighbor_md,sf,risk_level,result_json)",pairRows,10);
+        var resultIds=new HashMap<Long,Long>();
+        if(!pairRows.isEmpty())for(var row:jdbc.queryForList("SELECT result_id,JSON_UNQUOTE(JSON_EXTRACT(result_json,'$.neighbor_survey_version_id')) AS version FROM anti_collision_result WHERE task_id=?",taskId))resultIds.put(requiredLongFromValue(row.get("version")),requiredLongFromValue(row.get("result_id")));
+        // Serialize notification transitions once per reference. Safe pairs
+        // with no active alarm need no per-pair locks/queries or writes.
+        var activeVersions=new HashSet<Long>();var activeAlarms=new HashMap<Long,Map<String,Object>>();
+        if(publishSource&&!Boolean.FALSE.equals(payload.get("_publish_alarms"))&&(!evaluated.isEmpty()||(!Boolean.TRUE.equals(escalateOnly.get())&&!screened.isEmpty()))) {
+            Long referenceBore=jdbc.queryForObject("SELECT wellbore_id FROM drilling_trajectory_version WHERE survey_version_id=?",Long.class,referenceSurveyId);
+            jdbc.queryForList("SELECT b.wellbore_id FROM drilling_wellbore b JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? ORDER BY b.wellbore_id FOR UPDATE",fieldId);
+            String alarmCode="PREDICTED".equals(evaluationScope)?"PREDICTED_COLLISION":"ANTI_COLLISION_RISK";
+            for(var row:jdbc.queryForList("SELECT v.survey_version_id,a.alarm_id,a.current_level,a.neighbor_wellbore_id,a.reference_wellbore_id FROM drilling_alarm a JOIN drilling_trajectory_version v ON v.wellbore_id=a.neighbor_wellbore_id AND v.trajectory_kind=a.neighbor_trajectory_kind WHERE a.field_id=? AND a.reference_wellbore_id=? AND a.status IN ('OPEN','ACKNOWLEDGED') AND (a.alarm_code=? OR (?='ANTI_COLLISION_RISK' AND a.alarm_code='ANTI_COLLISION_RED')) ORDER BY a.alarm_id DESC",fieldId,referenceBore,alarmCode,alarmCode)){
+              Long version=requiredLongFromValue(row.get("survey_version_id"));activeVersions.add(version);activeAlarms.putIfAbsent(version,row);
+            }
+        }
+        phases.put("task_and_pairs_seconds",(System.nanoTime()-phase)/1e9);phase=System.nanoTime();
         for (Object value : neighbors)
         {
             Map<?, ?> neighbor = (Map<?, ?>) value;
             Long neighborWellId = requiredLongFromValue(neighbor.get("well_id"));
             Long neighborSurveyId = requiredLongFromValue(neighbor.get("survey_version_id"));
-            jdbc.update("INSERT INTO anti_collision_task_well(task_id, well_id, survey_version_id, role) VALUES (?, ?, ?, 'NEIGHBOR')",
-                    taskId, neighborWellId, neighborSurveyId);
             Map<?, ?> scan = evaluated.get(neighborSurveyId);
             if (scan == null) {
                 Map<?, ?> safeScreen = screened.get(neighborSurveyId);
                 if (safeScreen != null && !Boolean.TRUE.equals(escalateOnly.get())
-                        && publishSource && !Boolean.FALSE.equals(payload.get("_publish_alarms"))) {
+                        && publishSource && !Boolean.FALSE.equals(payload.get("_publish_alarms")) && activeVersions.contains(neighborSurveyId)) {
                     Map<String, Object> evidence = new LinkedHashMap<>();
                     evidence.put("thresholds", thresholds);
                     evidence.put("screening", safeScreen);evidence.put("alarm_positions",alarmPolicy.get("alarmPositions"));evidence.put("alarm_position",AlarmEvaluationRange.selected(alarmPolicy));
                     CollisionAlarmWriter.resolveScreened(
                         jdbc, fieldId, taskId, neighborSurveyId,
-                        hasPredictedStations(payload) ? "PREDICTED_COLLISION" : "ANTI_COLLISION_RISK",
+                        "PREDICTED".equals(evaluationScope) ? "PREDICTED_COLLISION" : "ANTI_COLLISION_RISK",
                         JSON.toJSONString(evidence),
                         number(safeScreen.get("lower_bound_distance"), 0.0));
                 }
                 continue;
             }
-            String risk = textOr(scan.get("operating_risk_level"), textOr(scan.get("risk_level"), "BLUE")).toUpperCase();
-            jdbc.update("""
-                    INSERT INTO anti_collision_result
-                        (task_id, neighbor_well_id, min_distance, horizontal_distance, normal_distance,
-                         reference_md, neighbor_md, sf, risk_level, result_json)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """, taskId, neighborWellId, number(scan.get("min_distance"), 0.0),
-                    nullableNumber(scan.get("horizontal_distance")), nullableNumber(scan.get("normal_distance")),
-                    nullableNumber(scan.get("reference_md")), nullableNumber(scan.get("neighbor_md")),
-                    nullableNumber(scan.get("sf") == null ? scan.get("operating_sf") : scan.get("sf")),
-                    risk, JSON.toJSONString(scan));
-            Long resultId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
+            Long resultId = resultIds.get(neighborSurveyId);
             // Future stations must never raise or resolve an actual-survey alarm.
             if (!publishSource || Boolean.FALSE.equals(payload.get("_publish_alarms"))) continue;
-            if (hasPredictedStations(payload))
+            if ("PREDICTED".equals(evaluationScope)) {
+                var audit=AlarmEvaluationRange.futureRisk(payload,scan,alarmDefaults);
+                if("BLUE".equals(audit.get("risk_level"))&&!activeVersions.contains(neighborSurveyId))continue;
                 persistPredictedAlarm(payload,scan,fieldId,taskId,resultId,referenceWellId,neighborWellId,thresholdJson,alarmDefaults);
+            }
             else {
                 var measuredAudit=AlarmEvaluationRange.measuredRisk(payload,scan,alarmDefaults);
                 if(measuredAudit.isEmpty())continue;
+                if("BLUE".equals(measuredAudit.get("risk_level"))&&!activeVersions.contains(neighborSurveyId))continue;
                 var evidence=new LinkedHashMap<>(measuredAudit);evidence.put("thresholds",thresholds);
+                var active=activeAlarms.get(neighborSurveyId);
+                if(active!=null&&Objects.equals(active.get("current_level"),measuredAudit.get("risk_level"))) {
+                    // No grade transition: retain the same business alarm and
+                    // update its evidence once. New/changed grades still use
+                    // the full transition writer and durable notification.
+                    if(Boolean.TRUE.equals(escalateOnly.get()))continue;
+                    int updated=jdbc.update("UPDATE drilling_alarm SET task_id=?,result_id=?,message=?,rule_snapshot_json=? WHERE alarm_id=? AND status IN ('OPEN','ACKNOWLEDGED')",taskId,resultId,
+                        "实钻井眼 "+active.get("reference_wellbore_id")+" 与邻井眼 "+active.get("neighbor_wellbore_id")+" 最近中心距 "+measuredAudit.get("min_distance")+" m",JSON.toJSONString(evidence),active.get("alarm_id"));
+                    if(updated>0)continue;
+                }
                 persistCollisionAlarm(fieldId,taskId,resultId,referenceWellId,neighborWellId,measuredAudit.get("risk_level").toString(),((Number)measuredAudit.get("min_distance")).doubleValue(),JSON.toJSONString(evidence));
             }
         }
+        phases.put("alarms_seconds",(System.nanoTime()-phase)/1e9);CollisionTiming.map(result).put("persistence_breakdown",phases);
+    }
+
+    private void insertRows(String table,List<Object[]> rows,int columns) {
+        String tuple="("+String.join(",",Collections.nCopies(columns,"?"))+")";
+        for(int start=0;start<rows.size();start+=50){var batch=rows.subList(start,Math.min(start+50,rows.size()));var args=new ArrayList<Object>();for(var row:batch)Collections.addAll(args,row);jdbc.update("INSERT INTO "+table+" VALUES "+String.join(",",Collections.nCopies(batch.size(),tuple)),args.toArray());}
     }
 
     static boolean hasPredictedStations(Map<String,Object> payload) {
