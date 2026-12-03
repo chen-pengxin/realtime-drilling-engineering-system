@@ -1,5 +1,5 @@
 """Business-contract adapter for the supplied wellpath planning engine only."""
-from dataclasses import dataclass,field,asdict
+from dataclasses import dataclass,field,asdict,replace
 import contextlib
 import io
 import sys
@@ -88,6 +88,14 @@ class Target:
     shape_north:float|None=None
     shape_east:float|None=None
     shape_tvd:float|None=None
+    radius_m:float|None=None
+    longitudinal_tolerance_m:float|None=None
+    lateral_tolerance_m:float|None=None
+    vertical_tolerance_m:float|None=None
+    axis_azimuth_deg:float=0.
+    dip_angle:float=0.
+    dip_direction:float=0.
+    plane_tolerance_m:float=.001
 @dataclass(frozen=True)
 class PlanningConstraints:
     max_dogleg_deg_per_30m:float=6.
@@ -638,11 +646,14 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
         neighbor_data.append({'name': name, 'scan': scan, 'opt': opt})
     data = {'original': h, 'history': h, 'neighbors': neighbor_data,
             'parameters': params, 'audit': {'tie_in': {'md_m': start.md}}}
+    from .target_regions import native_target,install as install_target
+    local_cfg['target'].update(native_target(target,c.target_tolerance_m))
     problem = ReplanningProblem(local_cfg, data, settings)
     from .planning_policy import install_native_policy
     install_native_policy(problem,c,start,obstacles,obstacle_uncertainties)
     from .rate_constraints import install as install_rates
     install_rates(problem,c,True)
+    install_target(problem,target)
     # The native workflow logs progress to stdout; stdout is the worker's JSON
     # protocol, so route diagnostics to stderr.
     preparation_seconds = time.perf_counter() - begin
@@ -772,6 +783,11 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     # selected. Requests without an obstacle history use the fallback
     # PlanningProblem path and must receive the same configured policy.
     options=_realtime_native_options(dict(native_options or {}))
+    zone=options.get('target_zone') or {}
+    if zone and all(k in zone and abs(float(zone[k])-getattr(target,k))<=.01 for k in ('north','east','tvd')):
+        updates={k:v for k,v in zone.items() if k in Target.__dataclass_fields__ and v is not None}
+        if zone.get('radius') is not None:updates['radius_m']=zone['radius']
+        target=replace(target,**updates)
     # The typed project constraint is authoritative.  Do not let an archived
     # native-options snapshot silently re-enable a different centre-distance
     # limit than the one shown and confirmed for this planning request.
@@ -788,7 +804,8 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     if c.constraint_mode=='PER_SEGMENT' and (not segment_bounds or len(segment_bounds)!=n_segments):raise ValueError('分段约束模式必须为每个轨迹段提供约束')
     maximum_length=sum(float(row.get('length_m',[c.min_segment_length,c.max_segment_length])[1]) for row in segment_bounds) if segment_bounds else n_segments*c.max_segment_length
     distance=math.dist((start.north,start.east,start.tvd),(target.north,target.east,target.tvd))
-    tolerance=math.sqrt(target.tolerance_north**2+target.tolerance_east**2+target.tolerance_tvd**2) if target.kind.upper() in ('BOX','RECTANGLE') else c.target_tolerance_m
+    from .target_regions import bounding_radius
+    tolerance=bounding_radius(target,c.target_tolerance_m)
     if distance-tolerance>maximum_length+1e-6:
         raise ValueError(f'目标直线距离 {distance:.2f} m，超过 {n_segments} 段允许的总长上限 {maximum_length:.2f} m（目标容差 {tolerance:.2f} m）。请调整目标点或段长上限。')
     neighbor_models=[c.error_model.for_survey(profile) for profile in (obstacle_uncertainties or [None]*len(obstacles))]
@@ -866,11 +883,14 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     }
     # Same native API workflow, with timers around its public constituent
     # calls. Reusing the problem also avoids rebuilding uncertainty caches.
+    from .target_regions import native_target,install as install_target
+    cfg['target'].update(native_target(target,c.target_tolerance_m))
     problem=PlanningProblem(cfg)
     from .planning_policy import install_policy
     install_policy(problem,c,start,obstacles,reference_uncertainty,obstacle_uncertainties)
     from .rate_constraints import install as install_rates
     install_rates(problem,c)
+    install_target(problem,target)
     preparation_seconds=time.perf_counter()-plan_started
     phase=time.perf_counter()
     with contextlib.redirect_stdout(sys.stderr):

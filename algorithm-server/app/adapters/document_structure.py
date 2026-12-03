@@ -276,7 +276,7 @@ def _text(data, name, kind):
         if parsed:
             columns = [('md', '测深', 'm RKB'), ('inclination', '井斜', 'deg'), ('azimuth', '方位', 'deg'),
                        ('tvd', '垂深', 'm RKB'), ('offset_e', '东西位移', 'm'), ('offset_n', '南北位移', 'm'),
-                       ('east', '绝对东坐标', 'm'), ('north', '绝对北坐标', 'm'), ('dls', '狗腿度', 'deg/30m')]
+                       ('east', '原文投影东坐标', 'm'), ('north', '原文投影北坐标', 'm'), ('dls', '狗腿度', 'deg/30m')]
             records = parsed[0].rows
             block = table_block('text:survey', '测斜数据 / SURVEY LIST',
                                 [[v[1] for v in columns], [v[2] for v in columns]] + [r['raw_cells'] for r in records], kind=kind,

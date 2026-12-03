@@ -50,7 +50,7 @@ class ReplanningScenariosTest {
   };
   var payload=new LinkedHashMap<String,Object>(Map.of("field_id",1,"well_id",2,"target",Map.of("north",10,"east",20,"tvd",30)));
   var region=ReplanningScenarios.targetZone(db,payload);
-  assertEquals("BOX",region.get("kind"));assertEquals(15.,region.get("tolerance_north"));assertEquals(20.,region.get("tolerance_east"));assertEquals(25.,region.get("tolerance_tvd"));
+  assertEquals("BOX",region.get("kind"));assertEquals(15.,region.get("longitudinal_tolerance_m"));assertEquals(20.,region.get("lateral_tolerance_m"));assertEquals(25.,region.get("vertical_tolerance_m"));
   payload.put("target",Map.of("north",11,"east",20,"tvd",30));assertTrue(ReplanningScenarios.targetZone(db,payload).isEmpty());
  }
 }

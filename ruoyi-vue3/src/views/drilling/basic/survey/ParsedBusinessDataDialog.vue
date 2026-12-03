@@ -7,9 +7,10 @@
       <el-collapse v-model="expanded" @change="openChanged">
         <el-collapse-item v-for="item in datasets" :key="item.key" :name="item.key" :title="`${item.title}（${item.total}条）`">
           <div v-loading="cache[item.key]?.loading" class="dataset-content">
+            <details class="unit-definitions"><summary>字段单位</summary><el-table :data="cache[item.key]?.columns || []" border max-height="190"><el-table-column prop="name" label="变量名称" min-width="160"/><el-table-column prop="sourceUnit" label="原文单位" min-width="130"/><el-table-column prop="unit" label="系统显示单位" min-width="130"/></el-table></details>
             <el-table :data="cache[item.key]?.rows || []" border max-height="420" class="dataset-table">
               <el-table-column label="序号" width="70"><template #default="scope">{{ ((cache[item.key]?.pageNum || 1)-1)*(cache[item.key]?.pageSize || 20)+scope.$index+1 }}</template></el-table-column>
-              <el-table-column v-for="column in cache[item.key]?.columns || []" :key="column.key" :prop="column.key" :label="column.label" min-width="155" show-overflow-tooltip><template #default="scope">{{ format(scope.row[column.key],column.key) }}</template></el-table-column>
+              <el-table-column v-for="column in cache[item.key]?.columns || []" :key="column.key" :prop="column.key" :label="column.label" min-width="155" show-overflow-tooltip><template #default="scope">{{ format(scope.row[column.key],column.key,column.unit,scope.row) }}</template></el-table-column>
               <el-table-column v-if="item.key==='targets'" label="操作" width="90"><template #default="scope"><el-button link type="primary" @click="editTarget(scope.row)">修改名称</el-button></template></el-table-column>
             </el-table>
             <el-pagination v-if="cache[item.key]" v-model:current-page="cache[item.key].pageNum" v-model:page-size="cache[item.key].pageSize" :page-sizes="[20,50,100]" layout="total, sizes, prev, pager, next, jumper" :total="item.total" @current-change="load(item.key)" @size-change="sizeChanged(item.key)" />
@@ -28,7 +29,7 @@ import {ElMessageBox} from 'element-plus'
 const emit=defineEmits(['changed'])
 const open=ref(false),loading=ref(false),error=ref(''),diagnostics=ref([]),datasets=ref([]),expanded=ref([]),cache=ref({})
 let fieldId,sourceId,serial=0
-const format=(value,key)=>value==null?'—':({GRID_NORTH:'网格北',TRUE_NORTH:'真北',MAGNETIC_NORTH:'磁北',ACTIVE:'启用',DRAFT:'草稿',FORBIDDEN:'禁用',ABSOLUTE:'绝对坐标',RELATIVE:'相对坐标'}[value]|| (typeof value==='object'?JSON.stringify(value):String(value)))
+const format=(value,key,unit,row)=>unit==='多种单位（按行查看）'?`${value} ${row?._units?.[key]||'未声明'}`:value==null?'—':({GRID_NORTH:'网格北',TRUE_NORTH:'真北',MAGNETIC_NORTH:'磁北',ACTIVE:'启用',DRAFT:'草稿',FORBIDDEN:'禁用',ABSOLUTE:'原文投影坐标',RELATIVE:'相对坐标'}[value]|| (typeof value==='object'?JSON.stringify(value):String(value)))
 async function show(field,source){
   fieldId=field;sourceId=source;const request=++serial;open.value=true;loading.value=true;error.value='';diagnostics.value=[];datasets.value=[];expanded.value=[];cache.value={}
   try{const result=await cleanedSourceData(field,source);if(request!==serial)return;diagnostics.value=result.diagnostics||[];datasets.value=result.datasets;expanded.value=result.selected?[result.selected]:[];if(result.selected)cache.value[result.selected]={...result,loading:false}}
@@ -45,5 +46,5 @@ function openChanged(keys){for(const key of keys)if(!cache.value[key])load(key)}
 defineExpose({show})
 </script>
 <style scoped>
-.parsed-business-data{min-height:150px;min-width:0}.dataset-content{min-width:0;max-width:100%;overflow-x:auto}.dataset-table{width:100%}.dataset-content .el-pagination{margin-top:14px;flex-wrap:wrap;gap:8px;justify-content:flex-end}.parsed-business-data :deep(.el-collapse-item__header){height:auto;min-height:44px;line-height:1.6;padding:10px 0;overflow-wrap:anywhere}
+.parsed-business-data{min-height:150px;min-width:0}.dataset-content{min-width:0;max-width:100%;overflow-x:auto}.dataset-table{width:100%}.unit-definitions{margin-bottom:12px}.unit-definitions summary{cursor:pointer;margin-bottom:8px}.dataset-content .el-pagination{margin-top:14px;flex-wrap:wrap;gap:8px;justify-content:flex-end}.parsed-business-data :deep(.el-collapse-item__header){height:auto;min-height:44px;line-height:1.6;padding:10px 0;overflow-wrap:anywhere}
 </style>

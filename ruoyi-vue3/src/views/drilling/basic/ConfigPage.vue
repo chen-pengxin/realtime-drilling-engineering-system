@@ -46,6 +46,7 @@
               <el-form-item label="红色井筒中心距上限（m）"><el-input-number v-model="configForm.algorithmDefaults.thresholds.redDistance" :min="0"/></el-form-item>
             </div><p class="parameter-help">井筒中心距小于或等于红色上限时，直接判为红色；其余按分离系数上限由红、橙、黄依次判级，超过黄色上限为蓝色。</p></div></details>
           </el-tab-pane>
+          <el-tab-pane label="单位" name="units"><QuantityUnitSettings v-model="configForm.algorithmDefaults.quantityUnits"/></el-tab-pane>
           <el-tab-pane label="地磁参考" name="geomagnetic"><details open class="parameter-group"><summary>地磁参考</summary><div class="config-section"><GeomagneticSettings v-model="configForm.algorithmDefaults.geomagneticReference"/></div></details></el-tab-pane>
           <el-tab-pane label="轨迹再规划" name="planning"><PlanningScenarioEditor v-model="configForm.algorithmDefaults.planning" :catalog="catalog"/></el-tab-pane>
           <el-tab-pane label="工程闭环配置" name="4">
@@ -82,6 +83,7 @@ import AutomationTriggerSettings from './AutomationTriggerSettings.vue'
 import IncrementalLearningDialog from '../tasks/prediction/IncrementalLearningDialog.vue'
 import {getIncrementalLearning} from '../tasks/prediction/api'
 import GeomagneticSettings from '../layout/GeomagneticSettings.vue'
+import QuantityUnitSettings from '../layout/QuantityUnitSettings.vue'
 import {errorModelName,errorParameterLabel,separationFactorParameterKeys} from '@/utils/engineeringErrorModels'
 import { useDrillingContext } from '../composables/useDrillingContext'
 const catalog=ref({models:[],algorithms:['SLSQP'],sf_methods:[]})

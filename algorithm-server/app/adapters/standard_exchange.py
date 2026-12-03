@@ -108,7 +108,7 @@ def export_data(stations, format: str, schema: str = "CANONICAL", metadata: dict
             sheet.column_dimensions[cell.column_letter].width = 19
         info = book.create_sheet("单位与基准")
         for item in [("长度单位", "m"), ("角度单位", "deg"), ("狗腿单位", "deg/30m"),
-                     ("曲率单位", "1/m"), ("北向基准", meta.get("north_reference", "true north")),
+                     ("曲率单位", "rad/m"), ("北向基准", meta.get("north_reference", "true north")),
                      ("深度基准", meta.get("depth_datum", "RKB")), ("字段方案", schema)]:
             info.append(item)
         output = io.BytesIO(); book.save(output); raw = output.getvalue()

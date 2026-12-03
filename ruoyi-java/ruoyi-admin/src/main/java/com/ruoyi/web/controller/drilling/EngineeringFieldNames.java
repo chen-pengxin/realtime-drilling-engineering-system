@@ -36,7 +36,8 @@ final class EngineeringFieldNames {
     var result=new LinkedHashMap<String,Object>(input);
     // Historical station.dogleg held an interval angle. Curvature is the
     // unambiguous source for severity; never rewrite the persisted record.
-    if(result.get("curvature") instanceof Number curvature&&Double.isFinite(curvature.doubleValue()))
+    var declared=result.get("_units") instanceof Map<?,?> map?map:Map.of();
+    if(!result.containsKey("dogleg_angle")&&!declared.containsKey("dogleg")&&result.get("curvature") instanceof Number curvature&&Double.isFinite(curvature.doubleValue()))
       result.put("dogleg",Math.toDegrees(curvature.doubleValue())*30);
     return normalizeAliases(result,MEASUREMENT_ALIASES,false);
   }

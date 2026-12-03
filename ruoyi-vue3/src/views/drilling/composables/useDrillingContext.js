@@ -21,7 +21,7 @@ import {sceneProfiles} from '@/utils/replanningScenarios'
 import nativeDefaults from './native-defaults.json'
 import { normalizeTrajectoryStyles } from '@/utils/trajectoryStyles'
 import { effectiveSeparationMethod } from '@/utils/engineeringErrorModels'
-const defaults=()=>JSON.parse(JSON.stringify(nativeDefaults))
+const defaults=()=>({...JSON.parse(JSON.stringify(nativeDefaults)),quantityUnits:{doglegIntervalM:30}})
 
 const configForm = reactive({
   engineeringConfigVersion:null, coordinateSystem: 'LOCAL_ENU', northReference: 'GRID_NORTH', lengthUnit: 'm', angleUnit: 'deg', tvdPositive: 'D',
@@ -38,7 +38,7 @@ function mergeDefaults(raw) {
   const model=parsed.errorModel?.settings ? parsed.errorModel : base.errorModel
   const errorModel={...base.errorModel,...model}
   errorModel.sfMethod=effectiveSeparationMethod(errorModel)
-  return {...base,...parsed, automation:{...base.automation,...parsed.automation}, geomagneticReference:{source:'local',model:parsed.geomagneticReference?.model||'auto',cacheTtlSeconds:Number(parsed.geomagneticReference?.cacheTtlSeconds??86400)}, visualization:normalizeTrajectoryStyles(parsed.visualization || base.visualization), reference:{...base.reference,...parsed.reference}, thresholds:{...base.thresholds,...parsed.thresholds},errorModel,planning:{...base.planning,...parsed.planning,scenarios:sceneProfiles({...base.planning,...parsed.planning,scenarios:parsed.planning?.scenarios}),nativeOptions:{...base.planning.nativeOptions,...parsed.planning?.nativeOptions}},prediction:{...base.prediction,...parsed.prediction}}
+  return {...base,...parsed, quantityUnits:{...base.quantityUnits,...parsed.quantityUnits},automation:{...base.automation,...parsed.automation}, geomagneticReference:{source:'local',model:parsed.geomagneticReference?.model||'auto',cacheTtlSeconds:Number(parsed.geomagneticReference?.cacheTtlSeconds??86400)}, visualization:normalizeTrajectoryStyles(parsed.visualization || base.visualization), reference:{...base.reference,...parsed.reference}, thresholds:{...base.thresholds,...parsed.thresholds},errorModel,planning:{...base.planning,...parsed.planning,scenarios:sceneProfiles({...base.planning,...parsed.planning,scenarios:parsed.planning?.scenarios}),nativeOptions:{...base.planning.nativeOptions,...parsed.planning?.nativeOptions}},prediction:{...base.prediction,...parsed.prediction}}
 
 }
 

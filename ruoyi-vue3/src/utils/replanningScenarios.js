@@ -1,3 +1,4 @@
+import {rayHitsTarget,targetRegion} from './targetRegions.js'
 // Each scene owns a complete planning snapshot; callers receive fresh objects.
 export const planningScenes = [
   ['DROP','降斜'],['BUILD','增斜'],
@@ -44,33 +45,15 @@ function segmentDistance(p,q,a,b){
   if(den>1e-20){const s=(bb*ee-cc*dd)/den,t=(aa*ee-bb*dd)/den;if(s>=0&&s<=1&&t>=0&&t<=1)values.push(candidate(s,t))}
   return Math.min(...values)
 }
-export function rayHitsPlanningTarget(start,direction,target,tolerance){
- const center=[target.north,target.east,target.tvd].map(Number)
- if(['BOX','RECTANGLE'].includes(String(target.kind||'').toUpperCase())){
-   const half=[target.tolerance_north,target.tolerance_east,target.tolerance_tvd].map(Number);let lo=0,hi=Infinity
-   for(let k=0;k<3;k++){const delta=center[k]-start[k],axis=direction[k];if(Math.abs(axis)<1e-12){if(Math.abs(delta)>half[k])return false}else{const values=[(delta-half[k])/axis,(delta+half[k])/axis].sort((a,b)=>a-b);lo=Math.max(lo,values[0]);hi=Math.min(hi,values[1])}}
-   return hi>=lo&&hi>=0
- }
- const d=sub(center,start),along=Math.max(0,dot(d,direction));return Math.hypot(...d.map((x,k)=>x-along*direction[k]))<=tolerance+1e-9
-}
-export function planningTargetRegion(point,rows=[]){
- const target=rows.find(r=>['north','east','tvd'].every(k=>Number.isFinite(Number(r[k])))&&Math.hypot(...['north','east','tvd'].map(k=>Number(r[k])-Number(point[k])))<=.01)
- if(!target)return point
- const g=target.geometry||target,shape=typeof g.shape==='object'?g.shape:g,kind=String(shape.type||g.shape||target.target_type||'').toUpperCase()
- if(kind.includes('BOX')||kind.includes('RECT')||kind.includes('长方体')){
-  const half=[shape.length_m??shape.length,shape.width_m??shape.width,shape.height_m??shape.height].map(x=>Number(x)/2)
-  if(half.every(x=>x>0&&Number.isFinite(x)))return {...point,kind:'BOX',tolerance_north:half[0],tolerance_east:half[1],tolerance_tvd:half[2]}
- }
- const radius=Number(shape.radius_m??shape.radius??target.radius??target.tolerance?.radius)
- return radius>0?{...point,kind:'SPHERE',radius,tolerance:radius}:point
-}
+export function rayHitsPlanningTarget(start,direction,target,tolerance){return rayHitsTarget(start,direction,target,tolerance)}
+export function planningTargetRegion(point,rows=[]){return targetRegion(point,rows)}
 export function recognizePlanningScene(start,target,neighbors=[],threshold=5,risk=false){
   if(!start||!target)return {scene:'PENDING',requiresAdjustment:false,reason:'等待当前测点和设计目标'}
   const s=[start.north,start.east,start.tvd].map(Number),t=[target.north,target.east,target.tvd].map(Number),d=sub(t,s),range=Math.hypot(...d)
   const i=Number(start.inclination)*Math.PI/180,a=Number(start.azimuth)*Math.PI/180,v=[Math.sin(i)*Math.cos(a),Math.sin(i)*Math.sin(a),Math.cos(i)]
   const along=Math.max(0,dot(d,v)),miss=Math.hypot(...d.map((x,k)=>x-along*v[k]))
   const desiredI=Math.atan2(Math.hypot(d[0],d[1]),d[2])*180/Math.PI,desiredA=Math.atan2(d[1],d[0])*180/Math.PI
-  const di=desiredI-Number(start.inclination),da=angleDifference(desiredA,Number(start.azimuth)),tolerance=Number(target.tolerance??target.radius??target.tolerance_north??.5)
+  const di=desiredI-Number(start.inclination),da=angleDifference(desiredA,Number(start.azimuth)),tolerance=Number(target.radius_m??target.tolerance??target.radius??target.tolerance_north??.5)
   const trendEnd=s.map((x,k)=>x+v[k]*Math.max(along,range))
   let nearest=Infinity
   for(const rows of neighbors){for(let j=1;j<rows.length;j++){const xyz=r=>[r.north,r.east,r.tvd].map(Number);nearest=Math.min(nearest,segmentDistance(s,trendEnd,xyz(rows[j-1]),xyz(rows[j])))}}

@@ -249,6 +249,7 @@ public class DrillingFieldConfigController
         if (!(value instanceof Map<?, ?> defaults))
             throw new IllegalArgumentException("algorithmDefaults must be an object");
         TrajectoryVisualizationSettings.validate(defaults.get("visualization"));
+        EngineeringUnits.interval(SourceRegistryController.obj(defaults));
         Object mode = defaults.get("evaluationMode");
         if (mode != null && !"BOTH".equalsIgnoreCase(String.valueOf(mode)))
             throw new IllegalArgumentException("evaluationMode must be BOTH; the system always calculates spacing and separation factor together");

@@ -194,6 +194,7 @@ class ObstacleSurveyInput(SurveyInput):
 
 
 class TargetInput(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     kind: str = "POINT"
     north: float
     east: float
@@ -204,6 +205,22 @@ class TargetInput(BaseModel):
     shape_north: float | None = Field(default=None, gt=0)
     shape_east: float | None = Field(default=None, gt=0)
     shape_tvd: float | None = Field(default=None, gt=0)
+    radius_m: float | None = Field(default=None, gt=0)
+    longitudinal_tolerance_m: float | None = Field(default=None, gt=0)
+    lateral_tolerance_m: float | None = Field(default=None, gt=0)
+    vertical_tolerance_m: float | None = Field(default=None, gt=0)
+    axis_azimuth_deg: float = 0
+    dip_angle: float = Field(default=0, ge=0, le=90)
+    dip_direction: float = 0
+    plane_tolerance_m: float = Field(default=.001, gt=0)
+
+    @model_validator(mode='after')
+    def complete_target_region(self):
+        tolerances=(self.longitudinal_tolerance_m,self.lateral_tolerance_m,self.vertical_tolerance_m)
+        if any(v is not None for v in tolerances) and not all(v is not None for v in tolerances):
+            raise ValueError('盒体的纵向、横向和上下允许偏差须全部填写')
+        if self.kind.upper()=='CIRCLE' and self.radius_m is None:raise ValueError('圆形靶区须填写半径')
+        return self
 
 
 class PlanningCollisionReviewInput(CollisionNetworkInput):

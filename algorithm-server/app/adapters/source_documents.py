@@ -32,18 +32,24 @@ ALIASES={
  'total_displacement':('总位移','total displacement'),
  'offset_north':('offset north','offset_north','+N/-S','南北','南北位移','北向位移','N/S'),
  'offset_east':('offset east','offset_east','+E/-W','东西','东西位移','东向位移','E/W'),
- 'northing':('northing','n坐标','N坐标','北坐标','绝对北坐标'),
- 'easting':('easting','e坐标','E坐标','东坐标','绝对东坐标'),
+ 'northing':('utmnorthing','utmns','原文投影北坐标'),
+ 'easting':('utmeasting','utmew','原文投影东坐标'),
  'true_azimuth':('true azimuth','真方位','真方位角'),
  'total_azimuth':('total azimuth','总方位','总方位角'),
  'build_rate':('build rate','增斜率'), 'turn_rate':('turn rate','转向率'),
 }
 def norm(x):return re.sub(r'[\s_（）()°/\\\-\r\n\[\]]','',str(x or '')).lower()
 def columns(row):
+ from app.shared.engineering_units import header_unit,convert_quantity,CANONICAL_UNITS
  out={}
  for key,aliases in ALIASES.items():
   for i,v in enumerate(row):
-   text=norm(v)
+   label=str(v or '');unit=header_unit(label)
+   if unit and key in CANONICAL_UNITS:
+    try:
+     convert_quantity(1,key,unit);label=label.replace(unit,'')
+    except ValueError:pass
+   text=norm(label)
    if not text:continue
    if any(text==norm(a) or text.startswith(norm(a)) and (len(norm(a))>3 or any('\u4e00'<=c<='\u9fff' for c in a) or text[len(norm(a)):].startswith(('m','deg','rad','rkb'))) for a in (key,*aliases)):out[key]=i;break
  return out
@@ -74,6 +80,7 @@ class ExtractedTrajectory:
 
 def extract_tables(rows,locator,metadata=None,kind='ACTUAL'):
  from .survey_metadata import survey_metadata
+ from app.shared.engineering_units import header_unit,convert_quantity,RATE_FIELDS,CANONICAL_UNITS
  tables=[];active=None;context=[]
  for ri,row in enumerate(rows):
   row=list(row)
@@ -89,6 +96,11 @@ def extract_tables(rows,locator,metadata=None,kind='ACTUAL'):
    if active and active.rows:tables.append(active)
    header=' '.join(str(v) for v in row)
    ref={**(metadata or {}),**survey_metadata('\n'.join(context))}
+   ref['source_units']={key:header_unit(row[col]) for key,col in mapping.items() if header_unit(row[col])}
+   ref['field_units']=dict(ref['source_units'])
+   for key,ref_key in (('md','length_unit'),('inclination','angle_unit')):
+    unit=ref['source_units'].get(key)
+    if unit in ('m','ft','rad','deg','°'):ref[ref_key]='deg' if unit=='°' else unit
    context=[]
    if '网格' in header:ref['north_reference']='GRID_NORTH'
    elif '磁方位' in header:ref['north_reference']='MAGNETIC_NORTH'
@@ -96,10 +108,33 @@ def extract_tables(rows,locator,metadata=None,kind='ACTUAL'):
    active=ExtractedTrajectory(f'{locator}:header:{ri+1}',[str(v or '') for v in row],[],mapping,ref,kind,locator);continue
   if not active:
    context.append(' | '.join(str(v or '') for v in row));context=context[-100:];continue
+  if not active.rows and not numeric_station:
+   # A second header row often carries units separately from field names.
+   for key,col in active.mapping.items():
+    if key not in CANONICAL_UNITS:continue
+    unit=str(row[col] or '').strip() if col<len(row) else ''
+    try:
+     if unit:convert_quantity(1,key,unit)
+     else:continue
+    except ValueError:continue
+    active.reference['source_units'][key]=unit;active.reference['field_units'][key]=unit
+   for key,ref_key in (('md','length_unit'),('inclination','angle_unit')):
+    unit=active.reference['source_units'].get(key)
+    if unit in ('m','ft','rad','deg','°'):active.reference[ref_key]='deg' if unit=='°' else unit
   try:
    values={k:number(row[c]) for k,c in active.mapping.items() if c<len(row) and str(row[c]).strip() not in ('','None')}
    if not {'md','inclination','azimuth'}<=values.keys():
     context.append(' | '.join(str(v or '') for v in row));context=context[-100:];continue
+   for key in RATE_FIELDS & values.keys():
+    unit=active.reference['source_units'].get(key)
+    if unit:
+     try:values[key],active.reference['field_units'][key]=convert_quantity(values[key],key,unit)
+     except ValueError as error:
+      active.reference.setdefault('unit_issues',[]).append({'field':key,'source_unit':unit,'source_row':ri+1,'message':str(error)})
+      values.pop(key)
+    else:
+     active.reference.setdefault('unit_issues',[]).append({'field':key,'source_unit':'未声明','source_row':ri+1,'message':'变化率未声明基长，已隔离原值；发布轨迹时由有效测点计算'})
+     values.pop(key)
    active.rows.append({**values,'source_row':ri+1,'raw_cells':[str(v or '') for v in row]})
    context=[]
   except (ValueError,TypeError):
@@ -160,7 +195,7 @@ def inspect_document(path,*,original_name=None,default_kind=None,selection=None)
   result['status']='REVIEW_REQUIRED'
  result.setdefault('timings',{})['parse_total_ms']=(time.perf_counter()-started)*1000
  result['metadata']['parse_timings']=result['timings']
- result['metadata']['business_parser_version']='source-business-2026.12.03.2'
+ result['metadata']['business_parser_version']='source-business-2026.12.03.3'
  return result
 
 def _inspect_document(path,*,original_name=None,default_kind=None,selection=None):
@@ -303,6 +338,14 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
   if value not in (None,''):
    result['metadata'][key]=value
  result['metadata']['engineering_tables']=engineering_tables(result.get('document',{}),alltext,result['metadata'])
+ unit_metadata={}
+ for group in ('design_nodes','design_details','survey'):
+  locator=result['metadata']['engineering_tables'].get('locators',{}).get(group)
+  matches=[t for t in tables if locator and t.locator==locator]
+  if matches:unit_metadata[group]={k:v for k,v in matches[0].reference.items() if k in ('source_units','field_units','length_unit','angle_unit','wellhead_north','wellhead_east','coordinates_are_offsets')}
+ result['metadata']['engineering_tables']['unit_metadata']=unit_metadata
+ for table in tables:
+  for issue in table.reference.get('unit_issues',[]):result['diagnostics'].append({'code':'UNIT_MISMATCH','message':f"{table.locator} 第{issue['source_row']}行 {issue['field']} 的单位无效，已隔离该值：{issue['source_unit']}"})
  report_business=result['metadata'].get('witsml_business',{})
  for group in ('drilling_reports','drilling_activities'):
   if report_business.get(group):result['metadata']['engineering_tables'][group]=report_business[group]
@@ -328,7 +371,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  timings['business_clean_and_identity_ms']=(time.perf_counter()-stage)*1000
  for table in tables:
   table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations')},**table.reference}
-  table.reference['business_parser_version']='source-business-2026.12.03.2'
+  table.reference['business_parser_version']='source-business-2026.12.03.3'
   if engineering.get('coordinate_system_text'):
    table.reference.setdefault('coordinate_system_text',engineering['coordinate_system_text'])
   if engineering.get('coordinate_datum_name'):
@@ -542,6 +585,12 @@ def _source_units(stations, reference, source_rows=None):
             if row.get(axis) is not None:
                 value=(float(row[axis])-origin)/scale
                 item['offset_'+axis]=value;item['offset_'+short]=value;item['northing' if axis=='north' else 'easting']=item[axis]
+        from app.shared.engineering_units import convert_quantity,RATE_FIELDS
+        for key in RATE_FIELDS & item.keys():
+            original_unit=reference.get('source_units',{}).get(key)
+            if original_unit:
+                factor,_=convert_quantity(1,key,original_unit)
+                item[key]=float(item[key])/factor
         if item.get('dogleg') is not None:item['dls']=item['dogleg']
         if item.get('offset_n') is not None and item.get('offset_e') is not None:
             n,e=item['offset_n'],item['offset_e'];item['closure_distance']=math.hypot(n,e);item['closure_azimuth']=math.degrees(math.atan2(e,n))%360

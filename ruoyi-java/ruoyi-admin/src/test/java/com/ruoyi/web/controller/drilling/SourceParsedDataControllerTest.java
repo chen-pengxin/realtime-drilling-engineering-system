@@ -123,9 +123,9 @@ class SourceParsedDataControllerTest {
       values.put("channels",Map.of("SPP",10));
       var metadata=Map.<String,Object>of("business_measurements",Map.of("records",List.of(Map.of("values",values))));
       var result=controller(metadata).view(1L,2L,"mwd",1,20);
-      assertEquals("采集时间",label(result,"timestamp"));assertEquals("流量",label(result,"flow_rate"));
+      assertEquals("采集时间",label(result,"timestamp"));assertEquals("流量（L/s）",label(result,"flow_rate"));
       assertEquals(10,rows(result).get(0).get("standpipe_pressure"));assertEquals(20,rows(result).get(0).get("pressure"));
-      assertEquals("总重力",label(result,"total_gravity"));assertEquals("总磁场",label(result,"total_magnetic"));
+      assertEquals("总重力（m/s²）",label(result,"total_gravity"));assertEquals("总磁场（nT）",label(result,"total_magnetic"));
       assertFalse(rows(result).get(0).containsKey("observed_at"));
     });
   }
@@ -141,14 +141,40 @@ class SourceParsedDataControllerTest {
     });
   }
 
-  @Test void absoluteCoordinatesAndOffsetsRemainVisibleInTheirOwnColumns() throws Exception {
+  @Test void projectedCoordinatesRemainEvidenceAndBusinessCoordinatesStayRelative() throws Exception {
     withScope(()->{
       var point=Map.of("md",30,"north",10,"east",20,"northing",6478000,"easting",435000,"offset_n",3,"offset_e",4);
       var result=controller(Map.of("engineering_tables",Map.of("design_nodes",List.of(point)))).view(1L,2L,"design_nodes",1,20);
       var row=rows(result).get(0);
-      assertEquals(10,row.get("north"));assertEquals(6478000,row.get("northing"));assertEquals(3,row.get("offset_north"));
-      assertEquals(20,row.get("east"));assertEquals(435000,row.get("easting"));assertEquals(4,row.get("offset_east"));
-      assertEquals("绝对北坐标（m）",label(result,"northing"));assertEquals("南北位移（m）",label(result,"offset_north"));
+      assertEquals(10,row.get("north"));assertEquals(6478000,SourceRegistryController.obj(row.get("_source_coordinates")).get("northing"));assertEquals(3,row.get("offset_north"));
+      assertEquals(20,row.get("east"));assertEquals(435000,SourceRegistryController.obj(row.get("_source_coordinates")).get("easting"));assertEquals(4,row.get("offset_east"));
+      assertFalse(row.containsKey("northing"));assertEquals("南北位移（m）",label(result,"offset_north"));
+    });
+  }
+
+  @Test void configured_display_base_changes_both_value_and_its_unit() throws Exception {
+    withScope(()->{
+      var record=Map.of("values",Map.of("md",25,"inclination",1,"azimuth",90,"dogleg",1.2),
+          "units",Map.of("dogleg","deg/30m"),"source_units",Map.of("dogleg","°/25m"));
+      var controller=controller(Map.of("business_measurements",Map.of("records",List.of(record))));
+      try{
+        var field=SourceParsedDataController.class.getDeclaredField("engineeringConfig");field.setAccessible(true);
+        field.set(controller,new EngineeringConfigService(new JdbcTemplate()){
+          @Override public Map<String,Object> defaults(){return Map.of("quantityUnits",Map.of("doglegIntervalM",25));}
+        });
+      }catch(ReflectiveOperationException e){throw new AssertionError(e);}
+      var result=controller.view(1L,2L,"mwd",1,20);
+      assertEquals(1.,((Number)rows(result).get(0).get("dogleg")).doubleValue(),1e-12);
+      assertEquals("井眼曲率（°/25m）",label(result,"dogleg"));
+      var column=((List<?>)result.get("columns")).stream().map(SourceRegistryController::obj).filter(c->"dogleg".equals(c.get("key"))).findFirst().orElseThrow();
+      assertEquals("°/25m",column.get("unit"));assertEquals("°/25m",column.get("sourceUnit"));
+    });
+  }
+
+  @Test void missing_pressure_unit_is_visible_as_unknown_and_not_silently_labelled_mpa() throws Exception {
+    withScope(()->{
+      var result=controller(Map.of("business_measurements",Map.of("records",List.of(Map.of("values",Map.of("md",30,"pressure",100),"units",Map.of("pressure","")))))).view(1L,2L,"mwd",1,20);
+      assertEquals("压力（未声明）",label(result,"pressure"));
     });
   }
 

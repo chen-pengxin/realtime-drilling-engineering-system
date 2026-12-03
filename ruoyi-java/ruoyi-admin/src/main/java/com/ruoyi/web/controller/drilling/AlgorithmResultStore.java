@@ -189,8 +189,8 @@ public class AlgorithmResultStore {
         if (targetId == null)
         {
             String kind = textOr(target.get("kind"), "POINT").toUpperCase();
-            if (!List.of("POINT", "RECTANGLE", "ELLIPSE").contains(kind))
-                throw new IllegalArgumentException("target kind must be POINT, RECTANGLE or ELLIPSE");
+            if (!List.of("CIRCLE", "SPHERE", "BOX", "POINT", "RECTANGLE", "ELLIPSE").contains(kind))
+                throw new IllegalArgumentException("靶区类型无效");
             Map<String, Object> tolerance = new LinkedHashMap<>();
             for (String key : List.of("tolerance_north", "tolerance_east", "tolerance_tvd",
                     "shape_north", "shape_east", "shape_tvd"))

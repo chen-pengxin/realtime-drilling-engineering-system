@@ -64,16 +64,10 @@ final class ReplanningScenarios {
             if(geometry==null)continue;
             try{
                 if(Math.sqrt(Math.pow(number(geometry,"north")-number(point,"north"),2)+Math.pow(number(geometry,"east")-number(point,"east"),2)+Math.pow(number(geometry,"tvd")-number(point,"tvd"),2))>.01)continue;
-                var zone=copy(geometry);String kind=String.valueOf(geometry.getOrDefault("shape",row.get("target_type"))).toUpperCase(Locale.ROOT);
-                var shape=geometry.get("shape") instanceof Map<?,?> shapeMap?shapeMap:geometry;
-                if(shape.get("type")!=null)kind=String.valueOf(shape.get("type")).toUpperCase(Locale.ROOT);
-                if(kind.contains("BOX")||kind.contains("RECT")||kind.contains("长方体")){
-                    zone.put("kind","BOX");zone.put("tolerance_north",number(shape,shape.containsKey("length_m")?"length_m":"length")/2);zone.put("tolerance_east",number(shape,shape.containsKey("width_m")?"width_m":"width")/2);zone.put("tolerance_tvd",number(shape,shape.containsKey("height_m")?"height_m":"height")/2);return zone;
-                }
-                Object radius=shape.containsKey("radius_m")?shape.get("radius_m"):shape.get("radius");
-                if(radius==null){var tolerance=JSON.parseObject(String.valueOf(row.get("tolerance_json")),Map.class);if(tolerance!=null)radius=tolerance.get("radius");}
-                if(radius!=null&&Double.parseDouble(radius.toString())>0){zone.put("kind","SPHERE");zone.put("radius",Double.parseDouble(radius.toString()));return zone;}
-            }catch(NumberFormatException|NullPointerException ignored){ /* No unverified region is invented. */ }
+                var tolerance=SourceRegistryController.obj(row.get("tolerance_json"));
+                var zone=TargetRegions.zone(row.get("target_type"),geometry,tolerance);
+                if(!zone.isEmpty())return zone;
+            }catch(IllegalArgumentException|NullPointerException ignored){ /* No unverified region is invented. */ }
         }
         return Map.of();
     }

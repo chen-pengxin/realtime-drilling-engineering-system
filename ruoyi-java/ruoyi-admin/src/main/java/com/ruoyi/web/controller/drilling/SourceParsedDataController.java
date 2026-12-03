@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/drilling/fields/{fieldId}/registry/sources/{sourceId}/cleaned-data")
 public class SourceParsedDataController {
   private final JdbcTemplate db;
+  @org.springframework.beans.factory.annotation.Autowired(required=false) private EngineeringConfigService engineeringConfig;
   public SourceParsedDataController(SourceRegistrySupport schema){db=schema.jdbc;}
   @ExceptionHandler(org.springframework.dao.DataAccessException.class)
   public org.springframework.http.ResponseEntity<Map<String,Object>> storageError(org.springframework.dao.DataAccessException error){
@@ -22,7 +23,7 @@ public class SourceParsedDataController {
   }
   private static final Map<String,String> LABELS=new LinkedHashMap<>();
   static {
-    String[][] names={{"block","区块"},{"field","井场"},{"well","井"},{"wellbore","井眼"},{"project_name","项目名称"},{"project_group","项目组"},{"operator_name","施工单位"},{"engineer","工程师"},{"well_type","井型"},{"well_category","井别"},{"risk_level","风险级别"},{"change_reason","变更原因"},{"design_basis","设计依据"},{"completion_status","完井状态"},{"drilling_purpose","钻探目的"},{"location","地理位置"},{"structural_position","构造位置"},{"design_depth_m","设计井深（m）"},{"design_tvd_m","设计垂深（m）"},{"actual_depth_m","完井井深（m）"},{"well_bottom_north","井底纵坐标（m）"},{"well_bottom_east","井底横坐标（m）"},{"name","名称"},{"target_no","靶点编号"},{"md","井深（m）"},{"inclination","井斜（°）"},{"azimuth","方位（°）"},{"true_azimuth","真方位（°）"},{"total_azimuth","总方位（°）"},{"tvd","垂深（m）"},{"north","北坐标（m）"},{"east","东坐标（m）"},{"northing","绝对北坐标（m）"},{"easting","绝对东坐标（m）"},{"elevation","海拔高度（m）"},{"kelly_bushing_elevation_m","补心海拔（m）"},{"kelly_height","补心距（m）"},{"radius","靶区半径（m）"},{"radius_operator","半径限制"},{"coordinate_type","坐标类型"},{"coordinate_system","大地坐标系"},{"north_reference","指北方向"},{"depth_datum","深度基准"},{"depth_datum_elevation_m","基准高程（m）"},{"magnetic_declination","磁偏角（°）"},{"meridian_convergence","子午线收敛角（°）"},{"closure_distance","闭合距（m）"},{"closure_azimuth","闭合方位（°）"},{"horizontal_length","投影位移（m）"},{"total_displacement","总位移（m）"},{"vertical_section","垂直剖面位移（m）"},{"apparent_horizontal_length","视平长（m）"},{"dogleg","井眼曲率（°/30m）"},{"dogleg_angle","相邻测点夹角（°）"},{"curvature","轨迹曲率（rad/m）"},{"build_rate","造斜率（°/30m）"},{"turn_rate","转向率（°/30m）"},{"offset_north","南北位移（m）"},{"offset_east","东西位移（m）"},{"target_azimuth","靶向（°）"},{"vertical_offset","垂向偏差（m）"},{"tolerance","容差"},{"status","状态"},{"remark","说明"},{"timestamp","采集时间"},{"elapsed_time_s","相对时间（s）"},{"toolface","工具面（°）"},{"rpm","转速（r/min）"},{"wob","钻压"},{"rop","机械钻速"},{"flow_rate","流量"},{"standpipe_pressure","立管压力（MPa）"},{"pressure","压力（MPa）"},{"temperature","温度（℃）"},{"gamma","伽马"},{"resistivity","电阻率"},{"magnetic_x","磁场X"},{"magnetic_y","磁场Y"},{"magnetic_z","磁场Z"},{"gravity_x","重力X"},{"gravity_y","重力Y"},{"gravity_z","重力Z"},{"total_gravity","总重力"},{"total_magnetic","总磁场"},{"shock","冲击"},{"vibration","振动"}};
+    String[][] names={{"block","区块"},{"field","井场"},{"well","井"},{"wellbore","井眼"},{"project_name","项目名称"},{"project_group","项目组"},{"operator_name","施工单位"},{"engineer","工程师"},{"well_type","井型"},{"well_category","井别"},{"risk_level","风险级别"},{"change_reason","变更原因"},{"design_basis","设计依据"},{"completion_status","完井状态"},{"drilling_purpose","钻探目的"},{"location","地理位置"},{"structural_position","构造位置"},{"design_depth_m","设计井深（m）"},{"design_tvd_m","设计垂深（m）"},{"actual_depth_m","完井井深（m）"},{"well_bottom_north","井底纵坐标（m）"},{"well_bottom_east","井底横坐标（m）"},{"name","名称"},{"target_no","靶点编号"},{"md","井深（m）"},{"inclination","井斜（°）"},{"azimuth","方位（°）"},{"true_azimuth","真方位（°）"},{"total_azimuth","总方位（°）"},{"tvd","垂深（m）"},{"north","北坐标（m）"},{"east","东坐标（m）"},{"northing","原文投影北坐标（m）"},{"easting","原文投影东坐标（m）"},{"elevation","海拔高度（m）"},{"kelly_bushing_elevation_m","补心海拔（m）"},{"kelly_height","补心距（m）"},{"radius","靶区半径（m）"},{"radius_operator","半径限制"},{"coordinate_type","坐标类型"},{"coordinate_system","大地坐标系"},{"north_reference","指北方向"},{"depth_datum","深度基准"},{"depth_datum_elevation_m","基准高程（m）"},{"magnetic_declination","磁偏角（°）"},{"meridian_convergence","子午线收敛角（°）"},{"closure_distance","闭合距（m）"},{"closure_azimuth","闭合方位（°）"},{"horizontal_length","投影位移（m）"},{"total_displacement","总位移（m）"},{"vertical_section","垂直剖面位移（m）"},{"apparent_horizontal_length","视平长（m）"},{"dogleg","井眼曲率（°/30m）"},{"dogleg_angle","相邻测点夹角（°）"},{"curvature","轨迹曲率（rad/m）"},{"build_rate","造斜率（°/30m）"},{"turn_rate","转向率（°/30m）"},{"offset_north","南北位移（m）"},{"offset_east","东西位移（m）"},{"target_azimuth","靶向（°）"},{"vertical_offset","垂向偏差（m）"},{"tolerance","容差"},{"status","状态"},{"remark","说明"},{"timestamp","采集时间"},{"elapsed_time_s","相对时间（s）"},{"toolface","工具面（°）"},{"rpm","转速（r/min）"},{"wob","钻压"},{"rop","机械钻速"},{"flow_rate","流量"},{"standpipe_pressure","立管压力（MPa）"},{"pressure","压力（MPa）"},{"temperature","温度（℃）"},{"gamma","伽马"},{"resistivity","电阻率"},{"magnetic_x","磁场X"},{"magnetic_y","磁场Y"},{"magnetic_z","磁场Z"},{"gravity_x","重力X"},{"gravity_y","重力Y"},{"gravity_z","重力Z"},{"total_gravity","总重力"},{"total_magnetic","总磁场"},{"shock","冲击"},{"vibration","振动"}};
     for(var item:names)LABELS.put(item[0],item[1]);
     String[][] extra={{"actual_tvd_m","实际井底垂深（m）"},{"formation","目的层位"},{"dip_angle","倾角（°）"},{"dip_direction","靶面方位（°）"},{"geographic_coordinates","经纬度原文"},{"survey","测量记录"},{"tool_name","工具名称"},{"description","说明"},{"from_md","起始井深（m）"},{"to_md","终止井深（m）"},{"model","地磁模型"},{"sample_date","参考日期"},{"declination","磁偏角（°）"},{"field_strength","磁场强度（nT）"},{"principal","源主方案"},{"version","源报告版本"},{"effective_date","生效日期"},{"sigma_level","误差倍数"},{"highside_error","高边误差（m）"},{"highside_bias","高边偏差（m）"},{"lateral_error","侧向误差（m）"},{"lateral_bias","侧向偏差（m）"},{"vertical_error","垂向误差（m）"},{"vertical_bias","垂向偏差（m）"},{"bias_magnitude","偏差幅值（m）"},{"semi_major_error","长半轴误差（m）"},{"semi_minor_error","短半轴误差（m）"},{"ellipse_azimuth","误差椭圆方位（°）"},{"lateral_direction","横向偏差原文"},{"longitudinal_direction","纵向偏差原文"},{"vertical_direction","上下偏差原文"},{"geometry","靶区尺寸"},{"vertices","靶区顶点"}};
     for(var item:extra)LABELS.put(item[0],item[1]);
@@ -45,7 +46,14 @@ public class SourceParsedDataController {
     }
     add(groups,titles,"basic","基础数据",basic.isEmpty()?List.of():List.of(basic));
     for(String[] entry:new String[][]{{"targets","靶区数据"},{"design_nodes","设计轨道节点数据"},{"design_details","设计轨道详细数据"},{"survey","实际轨迹测斜数据"},{"target_points","实钻轨迹入靶数据"},{"drilling_reports","钻井报表"},{"drilling_activities","作业记录"}}){
-      if(tables.get(entry[0]) instanceof List<?> rows)add(groups,titles,entry[0],entry[1],rows.stream().map(SourceRegistryController::obj).toList());
+      if(tables.get(entry[0]) instanceof List<?> rows){
+        var values=rows.stream().map(SourceRegistryController::obj).toList();
+        if(Set.of("design_nodes","design_details","survey").contains(entry[0])){
+          var reference=new LinkedHashMap<String,Object>(metadata);reference.putAll(SourceRegistryController.obj(SourceRegistryController.obj(tables.get("unit_metadata")).get(entry[0])));
+          values=values.stream().map(row->EngineeringUnits.sourceRow(row,reference)).toList();
+        }
+        add(groups,titles,entry[0],entry[1],values);
+      }
     }
     var extractions=SourceRegistrySupport.orderedRows(db.queryForList("SELECT extraction_id,payload_json FROM drilling_source_extraction WHERE source_id=?",sourceId),"extraction_id");
     var sections=SourceRegistrySupport.orderedRows(db.queryForList("SELECT s.section_order,s.semantic_type,s.title,s.payload_json FROM drilling_document_section s JOIN drilling_document_parse p ON p.parse_id=s.parse_id WHERE p.source_id=? AND p.parse_id=(SELECT MAX(parse_id) FROM drilling_document_parse WHERE source_id=p.source_id) AND s.semantic_type IN ('TOOL_PROGRAM','MAGNETICS','UNCERTAINTY','PLANS','SURVEYS')",sourceId),"section_order");
@@ -60,23 +68,41 @@ public class SourceParsedDataController {
         String key="trajectory:"+extraction.get("extraction_id");
         String title="DESIGN".equals(payload.get("kind"))?"设计轨道详细数据":"实际轨迹测斜数据";
         if(payload.get("locator")!=null&&"DESIGN".equals(payload.get("kind"))&&Objects.equals(SourceRegistryController.obj(tables.get("locators")).get("design_nodes"),payload.get("locator")))title="设计轨道节点数据";
-        add(groups,titles,key,title,rows.stream().map(SourceRegistryController::obj).toList());
+        var reference=new LinkedHashMap<String,Object>(metadata);reference.putAll(SourceRegistryController.obj(payload.get("reference")));
+        add(groups,titles,key,title,rows.stream().map(SourceRegistryController::obj).map(row->EngineeringUnits.sourceRow(row,reference)).toList());
       }
     }
     var measurements=SourceRegistryController.obj(metadata.get("business_measurements"));
-    if(measurements.get("records") instanceof List<?> records){List<Map<String,Object>> measured=new ArrayList<>();for(Object value:records){var row=SourceRegistryController.obj(value);var flat=new LinkedHashMap<String,Object>();for(String key:List.of("md","timestamp","observed_at"))if(row.get(key)!=null)flat.put(key,row.get(key));flat.putAll(SourceRegistryController.obj(row.get("values")));measured.add(EngineeringFieldNames.normalizeMeasurements(flat));}Set<String> trajectoryColumns=Set.of("md","timestamp","inclination","azimuth","tvd","north","east","northing","easting","offset_north","offset_east","horizontal_length","total_displacement","closure_distance","closure_azimuth","dogleg","dogleg_angle","curvature","build_rate","turn_rate","vertical_section","apparent_horizontal_length");
+    if(measurements.get("records") instanceof List<?> records){List<Map<String,Object>> measured=new ArrayList<>();for(Object value:records){var row=SourceRegistryController.obj(value);var flat=new LinkedHashMap<String,Object>();for(String key:List.of("md","timestamp","observed_at"))if(row.get(key)!=null)flat.put(key,row.get(key));flat.putAll(SourceRegistryController.obj(row.get("values")));flat.put("_units",SourceRegistryController.obj(row.get("units")));flat.put("_source_units",SourceRegistryController.obj(row.get("source_units")));measured.add(EngineeringFieldNames.normalizeMeasurements(flat));}Set<String> trajectoryColumns=Set.of("md","timestamp","inclination","azimuth","tvd","north","east","northing","easting","offset_north","offset_east","horizontal_length","total_displacement","closure_distance","closure_azimuth","dogleg","dogleg_angle","curvature","build_rate","turn_rate","vertical_section","apparent_horizontal_length");
       // Survey geometry is already displayed in its canonical trajectory group.
       boolean hasParameters=measured.stream().anyMatch(row->row.keySet().stream().anyMatch(key->LABELS.containsKey(key)&&!trajectoryColumns.contains(key)));
       if(hasParameters){for(var row:measured)row.keySet().removeIf(key->trajectoryColumns.contains(key)&&!Set.of("md","timestamp").contains(key));}
       if(hasParameters||extractions.isEmpty()&&!groups.containsKey("survey"))add(groups,titles,"mwd",hasParameters?"钻井参数数据":"实际轨迹测斜数据",measured);}
+    double displayInterval=EngineeringUnits.interval(engineeringConfig==null?Map.of():engineeringConfig.defaults());
     String selected=groups.containsKey(dataset)?dataset:groups.keySet().stream().findFirst().orElse("");List<Map<String,Object>> rows=groups.getOrDefault(selected,List.of());
     pageSize=Math.max(1,Math.min(100,pageSize));pageNum=Math.max(1,pageNum);int from=(int)Math.min(rows.size(),(long)(pageNum-1)*pageSize),to=Math.min(rows.size(),from+pageSize);
     List<Map<String,Object>> catalogue=new ArrayList<>();for(String key:groups.keySet())catalogue.add(Map.of("key",key,"title",titles.get(key),"total",groups.get(key).size()));
     Set<String> columns=new LinkedHashSet<>();for(String key:LABELS.keySet())if(rows.stream().anyMatch(row->row.containsKey(key)))columns.add(key);
+    for(var row:rows)for(String key:EngineeringUnits.RATES)if(row.get(key) instanceof Number n)row.put(key,n.doubleValue()*displayInterval/30);
+    var columnMetadata=new ArrayList<Map<String,Object>>();
+    for(String key:columns){
+      String unit=EngineeringUnits.unit(key,displayInterval);var sourceUnits=new TreeSet<String>();var storedUnits=new TreeSet<String>();
+      for(var row:rows){
+        var stored=SourceRegistryController.obj(row.get("_units"));var source=SourceRegistryController.obj(row.get("_source_units"));
+        if(stored.containsKey(key)&&row.get(key) instanceof Number)storedUnits.add(Objects.toString(stored.get(key),"").isBlank()?"未声明":stored.get(key).toString());
+        if(source.get(key)!=null&&!source.get(key).toString().isBlank())sourceUnits.add(source.get(key).toString());
+      }
+      if(storedUnits.contains("未声明"))unit="未声明";
+      else if(storedUnits.size()==1&&!EngineeringUnits.RATES.contains(key)&&"—".equals(unit))unit=storedUnits.first();
+      else if(storedUnits.size()>1&&!EngineeringUnits.RATES.contains(key))unit="多种单位（按行查看）";
+      String sourceUnit=sourceUnits.isEmpty()?"未声明":String.join("、",sourceUnits);
+      String name="basic".equals(selected)&&"elevation".equals(key)?"地面海拔":EngineeringUnits.baseLabel(LABELS.get(key));
+      columnMetadata.add(Map.of("key",key,"name",name,"label",name+("—".equals(unit)?"":"（"+unit+"）"),"unit",unit,"sourceUnit",sourceUnit.isBlank()?"未声明":sourceUnit));
+    }
     Object rawDiagnostics=sources.get(0).get("diagnostics_json");
     List<?> diagnostics=rawDiagnostics instanceof List<?> list?list:JSON.parseArray(Objects.toString(rawDiagnostics,"[]"));
     if(diagnostics==null)diagnostics=List.of();
-    return Map.of("diagnostics",diagnostics,"parseStatus",Objects.toString(sources.get(0).get("parse_status"),"PARSED"),"datasets",catalogue,"selected",selected,"columns",columns.stream().map(key->Map.of("key",key,"label","basic".equals(selected)&&"elevation".equals(key)?"地面海拔（m）":LABELS.get(key))).toList(),"rows",rows.subList(from,to),"total",rows.size(),"pageNum",pageNum,"pageSize",pageSize);
+    return Map.of("diagnostics",diagnostics,"parseStatus",Objects.toString(sources.get(0).get("parse_status"),"PARSED"),"datasets",catalogue,"selected",selected,"columns",columnMetadata,"rows",rows.subList(from,to),"total",rows.size(),"pageNum",pageNum,"pageSize",pageSize);
   }
   private static void add(Map<String,List<Map<String,Object>>> groups,Map<String,String> titles,String key,String title,List<Map<String,Object>> values){
     List<Map<String,Object>> rows=new ArrayList<>();int index=0;
@@ -88,6 +114,7 @@ public class SourceParsedDataController {
         if(item instanceof Number number&&!Double.isFinite(number.doubleValue()))continue;
         if(item!=null)row.put(column,item);
       }
+      for(String extra:List.of("_units","_source_units","_source_coordinates"))if(normalized.get(extra)!=null)row.put(extra,normalized.get(extra));
       row.put("_source_index",index++);
       if(row.size()>1)rows.add(row);
     }

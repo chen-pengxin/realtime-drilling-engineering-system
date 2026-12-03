@@ -463,9 +463,10 @@ public class EngineeringLibraryService {
     var bore = db.queryForList("SELECT b.well_id FROM drilling_wellbore b JOIN drilling_well w ON w.well_id=b.well_id WHERE b.wellbore_id=? AND w.field_id=?", wellboreId, fieldId);
     if (bore.isEmpty()) throw new IllegalArgumentException("井眼不属于当前井场");
     String name = required(body, "name", 128), type = required(body, "type", 16);
-    if (!Set.of("POINT","RECTANGLE","ELLIPSE").contains(type)) throw new IllegalArgumentException("靶区类型无效");
+    if (!Set.of("CIRCLE","SPHERE","BOX","POINT","RECTANGLE","ELLIPSE").contains(type)) throw new IllegalArgumentException("靶区类型无效");
     Object geometry = body.get("geometry"), tolerance = body.get("tolerance");
     if (geometry == null) throw new IllegalArgumentException("几何参数不能为空");
+    TargetRegions.validate(type,SourceRegistryController.obj(geometry),SourceRegistryController.obj(tolerance));
     db.update("INSERT INTO drilling_target(field_id,well_id,target_name,target_type,geometry_json,tolerance_json,status,create_by) VALUES(?,?,?,?,?,?,'ACTIVE',?)", fieldId, id(bore.get(0).get("well_id")), name, type, JSON.toJSONString(geometry), tolerance == null ? "{}" : JSON.toJSONString(tolerance), ShiroUtils.getLoginName());
     Long targetId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
     return db.queryForMap("SELECT * FROM drilling_target WHERE target_id=?", targetId);
@@ -476,6 +477,8 @@ public class EngineeringLibraryService {
     var current = db.queryForList("SELECT * FROM drilling_target WHERE target_id=? AND field_id=? AND status='ACTIVE'", targetId, fieldId);
     if (current.isEmpty()) throw new IllegalArgumentException("靶区不存在");
     String name = required(body, "name", 128), type = required(body, "type", 16);
+    if(!Set.of("CIRCLE","SPHERE","BOX","POINT","RECTANGLE","ELLIPSE").contains(type))throw new IllegalArgumentException("靶区类型无效");
+    TargetRegions.validate(type,SourceRegistryController.obj(body.get("geometry")),SourceRegistryController.obj(body.get("tolerance")));
     db.update("UPDATE drilling_target SET target_name=?,target_type=?,geometry_json=?,tolerance_json=?,update_time=NOW() WHERE target_id=? AND field_id=?", name, type, JSON.toJSONString(body.get("geometry")), JSON.toJSONString(body.getOrDefault("tolerance", Map.of())), targetId, fieldId);
     return db.queryForMap("SELECT * FROM drilling_target WHERE target_id=?", targetId);
   }

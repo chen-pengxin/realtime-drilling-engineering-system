@@ -10,14 +10,17 @@ FIELDS={
  'inclination':('inc','incl','inclination','井斜','井斜角'),
  'azimuth':('azi','azim','azimuth','方位','方位角','真方位','总方位'),
  'tvd':('tvd','垂深','垂直深度'),
+ 'dogleg':('dls','dogleg','doglegrate','狗腿度','井眼曲率'),
+ 'build_rate':('buildrate','造斜率','增斜率'), 'turn_rate':('turnrate','转向率'),
  'horizontal_length':('horizontallength','水平长度','投影位移','投影长度'),
  'total_displacement':('totaldisplacement','总位移'),
  'offset_north':('offsetnorth','南北','南北位移','北向位移','n/s','ns'),
  'offset_east':('offseteast','东西','东西位移','东向位移','e/w','ew'),
  'closure_distance':('水平位移','闭合距'),
  'closure_azimuth':('平移方位','闭合方位'),
- 'northing':('n坐标','北坐标','northing'),
- 'easting':('e坐标','东坐标','easting'),
+ 'northing':('utmns','utmnorthing','原文投影北坐标'),
+ 'easting':('utmew','utmeasting','原文投影东坐标'),
+ 'north':('n坐标','北坐标','north'), 'east':('e坐标','东坐标','east'),
  'toolface':('tf','toolface','工具面','工具面角'),
  'rpm':('rpm','转速','rotaryspeed'), 'wob':('wob','钻压','weightonbit'),
  'rop':('rop','钻速','机械钻速','rateofpenetration'),
@@ -93,7 +96,10 @@ def entity_basic(document,engineering=None,basic=None):
 
 
 def _field_label(label):
+    from app.shared.engineering_units import header_unit
     text=re.split(r'[\[(（]',str(label))[0]
+    unit=header_unit(text)
+    if unit:text=text.replace(unit,'')
     return re.sub(r'[\s_/-]','',text).lower()
 
 
@@ -113,6 +119,7 @@ def _field(label):
 
 
 def measurements(document,raw=b'',name=''):
+    from app.shared.engineering_units import convert_quantity,header_unit
     tables=[]
     for block in document.get('blocks',[]):
         if block.get('semantic_type') in ('CASING','DESIGN_NODES','DESIGN_STATIONS','TARGETS','TARGET_POINTS') or block.get('trajectory_kind')=='DESIGN':continue
@@ -121,7 +128,7 @@ def measurements(document,raw=b'',name=''):
             mapping={j:_field(value) for j,value in enumerate(row) if _field(value)}
             # MD/TVD-only curves lack instrument/directional channels and may
             # be design helper data in an actual survey workbook.
-            measured=set(mapping.values())&({'inclination','azimuth'} | (MWD-{'tvd','horizontal_length','total_displacement','offset_north','offset_east','closure_distance','closure_azimuth','northing','easting'}))
+            measured=set(mapping.values())&({'inclination','azimuth'} | (MWD-{'tvd','horizontal_length','total_displacement','offset_north','offset_east','closure_distance','closure_azimuth','northing','easting','north','east','dogleg','build_rate','turn_rate'}))
             if measured and set(mapping.values())&{'md','timestamp'}:
                 tables.append((block.get('locator'),row,mapping,rows[i+1:],i+2,block.get('columns',[])));break
     if name.lower().endswith(('.witsml','.xml')) and document.get('format') not in ('edm','witsml-log'):
@@ -142,14 +149,15 @@ def measurements(document,raw=b'',name=''):
     fixed_depth=las_headers.get('DEPTHMD')
     for locator,headers,mapping,rows,first,columns in tables:
         for i,row in enumerate(rows,first):
-            values={};units={};channels={};channel_units={}
+            values={};units={};source_units={};channels={};channel_units={}
             for col,key in mapping.items():
                 if col>=len(row) or row[col] in ('',None):continue
                 text=str(row[col]).strip()
                 if text.lower() in ('null','none','nan','n/a','na','-999.25','-9999','-999.00'):continue
                 unit=columns[col].get('unit','') if col<len(columns) else ''
                 if not unit:
-                    match=re.search(r'[\[(（]([^\])）]+)',str(headers[col]));unit=match[1] if match else ''
+                    unit=header_unit(headers[col])
+                source_units[key]=unit
                 units[key]=unit
                 if key=='timestamp':
                     if unit.lower() in ('s','sec','seconds','ms','min','h'):
@@ -166,16 +174,11 @@ def measurements(document,raw=b'',name=''):
                 try:
                     value=float(text.replace(',',''))
                     if not math.isfinite(value):raise ValueError()
-                    unit=unit.lower().strip()
-                    if key=='md' and unit in ('ft','feet'):value*=.3048;units[key]='m'
-                    if key in ('inclination','azimuth','toolface') and unit=='rad':value=math.degrees(value);units[key]='deg'
-                    if key=='temperature' and unit in ('f','°f','degf'):value=(value-32)/1.8;units[key]='°C'
-                    if key in ('pressure','standpipe_pressure') and unit=='psi':value*=.006894757293;units[key]='MPa'
-                    if key in ('pressure','standpipe_pressure') and unit=='bar':value*=.1;units[key]='MPa'
+                    value,units[key]=convert_quantity(value,key,unit)
                     if key=='md' and value<0 or key=='inclination' and not 0<=value<=180 or key=='azimuth' and not 0<=value<=360:raise ValueError()
                     values[key]=value
                     channels[str(headers[col])]=value;channel_units[str(headers[col])]=units[key]
-                except (ValueError,TypeError):issues.append({'locator':locator,'source_row':i,'field':key,'reason':'非法数值已排除'})
+                except (ValueError,TypeError) as error:issues.append({'locator':locator,'source_row':i,'field':key,'source_unit':unit,'reason':'数值或单位无效，已隔离：'+str(error)})
             if fixed_depth and 'md' not in values:
                 try:
                     depth=float(fixed_depth['value']);unit=str(fixed_depth.get('unit','')).lower()
@@ -185,7 +188,7 @@ def measurements(document,raw=b'',name=''):
                 except (ValueError,TypeError,KeyError):pass
             if set(values)&MWD and set(values)&{'md','timestamp','elapsed_time_s'}:
                 values['channels']=channels;units['channels']=channel_units
-                records.append({'locator':locator,'source_row':i,'values':values,'units':units})
+                records.append({'locator':locator,'source_row':i,'values':values,'units':units,'source_units':source_units})
     catalogue=[]
     for block in document.get('blocks',[]):
         if any(r['locator']==block.get('locator') for r in records):

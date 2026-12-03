@@ -4,18 +4,9 @@ import numpy as np
 SCENES=('DROP','BUILD','TURN','HOLD','OBSTACLE')
 
 def ray_hits_target(start,direction,target,tolerance):
-    """Forward-ray hit, not simply distance from the current point to the center."""
-    center=np.array([target.north,target.east,target.tvd],float)
-    if target.kind.upper() in ('BOX','RECTANGLE'):
-        half=np.array([target.tolerance_north,target.tolerance_east,target.tolerance_tvd]);lo,hi=0.,math.inf
-        for delta,axis,extent in zip(center-start,direction,half):
-            if abs(axis)<1e-12:
-                if abs(delta)>extent:return False
-            else:
-                x,y=sorted(((delta-extent)/axis,(delta+extent)/axis));lo=max(lo,x);hi=min(hi,y)
-        return bool(hi>=lo and hi>=0)
-    distance=center-start;along=max(0.,float(distance@direction))
-    return bool(np.linalg.norm(distance-along*direction)<=tolerance+1e-9)
+    from .target_regions import ray_hit
+    return ray_hit(start,direction,target,tolerance)
+
 
 
 def _stations(survey):

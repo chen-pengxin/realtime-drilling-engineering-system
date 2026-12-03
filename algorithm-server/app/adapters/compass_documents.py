@@ -26,7 +26,7 @@ GEOGRAPHIC_SURVEY_COLUMNS = [
     ('md', '测深 / Measured Depth', 'm'), ('inclination', '井斜 / Inclination', '°'),
     ('azimuth', '方位 / Azimuth', '°'), ('tvd', '垂深 / Vertical Depth', 'm'),
     ('offset_north', '南北位移 / +N/-S', 'm'), ('offset_east', '东西位移 / +E/-W', 'm'),
-    ('northing', '绝对北坐标 / Northing', 'm'), ('easting', '绝对东坐标 / Easting', 'm'),
+    ('northing', '原文投影北坐标 / Northing', 'm'), ('easting', '原文投影东坐标 / Easting', 'm'),
     ('latitude', '纬度 / Latitude', ''), ('longitude', '经度 / Longitude', '')]
 
 DEFINITIONS = {
@@ -47,7 +47,7 @@ DEFINITIONS = {
         ('name', '靶点名称 / Target Name', ''), ('dip_angle', '靶面倾角 / Dip Angle', '°'),
         ('dip_direction', '靶面方位 / Dip Dir.', '°'), ('tvd', '垂深 / TVD', 'm'),
         ('offset_north', '南北位移 / +N/-S', 'm'), ('offset_east', '东西位移 / +E/-W', 'm'),
-        ('northing', '绝对北坐标 / Northing', 'm'), ('easting', '绝对东坐标 / Easting', 'm'),
+        ('northing', '原文投影北坐标 / Northing', 'm'), ('easting', '原文投影东坐标 / Easting', 'm'),
         ('geographic_coordinates', '经纬度 / Latitude Longitude', ''),
         ('shape', '靶区形状 / Shape', ''), ('notes', '中靶说明与靶区顶点', '')]),
     'casing': ('套管点 / Casing Points', 'CASING', [
@@ -75,6 +75,30 @@ def number(value,decimal_comma=None):
 
 def _columns(definition):
     return [dict(key=k, label=l, unit=u) for k, l, u in definition]
+
+
+def _rate_units(item):
+    """Use actual PDF header units, not the template's default denominator."""
+    from app.shared.engineering_units import RATE_FIELDS,convert_quantity
+    keys=[c['key'] for c in item['columns'] if c['key'] in RATE_FIELDS]
+    dimensional=[c for c in item['columns'] if c.get('unit')]
+    found={key:[] for key in keys}
+    for line in item.get('raw_lines',[]):
+        cells=re.findall(r'\(([^()]*)\)',line)
+        if len(cells)==len(dimensional):
+            for col,unit in zip(dimensional,cells):
+                if col['key'] in found:found[col['key']].append(unit.strip())
+            continue
+        units=re.findall(r'(?:°|deg|rad)\s*/\s*\d+(?:\.\d+)?\s*(?:m|ft)\b',line,re.I)
+        if len(units)==len(keys):
+            for key,unit in zip(keys,units):found[key].append(unit)
+        elif len(units)==1:
+            labelled=[key for key,word in [('dogleg','dogleg'),('build_rate','build'),('turn_rate','turn')] if key in keys and word in line.lower()]
+            for key in labelled or keys:found[key].append(units[0])
+    for key,units in found.items():
+        factors=[convert_quantity(1,key,unit)[0] for unit in units]
+        if factors and any(abs(f-factors[0])>1e-12 for f in factors):raise ValueError('同一测斜表跨页变化率单位不一致，请核对原件后分段解析')
+    return {key:units[0] for key,units in found.items() if units}
 
 
 def _section(text):
@@ -310,6 +334,9 @@ def _parse_compass_report(pages,parse_number=number):
         if item['locator'].startswith('compass:base:'):
             continue
         cols = item['columns']
+        rate_units=_rate_units(item) if item['locator'] in ('compass:survey','compass:planned_survey') else {}
+        for col in cols:
+            if col['key'] in rate_units:col['unit']=rate_units[col['key']]
         item['header_rows'] = 2
         item['rows'] = [[c['label'] for c in cols], [c['unit'] for c in cols]] + [
             ['\n'.join(r.get(c['key'], [])) if isinstance(r.get(c['key']), list) else r.get(c['key'], '') for c in cols]
@@ -319,6 +346,9 @@ def _parse_compass_report(pages,parse_number=number):
         rows = []
         for source in item['records']:
             row = dict(source, source_row=source['source_line'])
+            from app.shared.engineering_units import convert_quantity
+            for key,unit in rate_units.items():
+                if row.get(key) is not None:row[key]=convert_quantity(row[key],key,unit)[0]
             if source.get('northing') is not None and source.get('easting') is not None:
                 row.update(north=source['northing'], east=source['easting'])
             elif metadata.get('site_north') is not None and metadata.get('site_east') is not None:
@@ -329,6 +359,8 @@ def _parse_compass_report(pages,parse_number=number):
                          origin_md=rows[0]['md'], origin_tvd=rows[0]['tvd'],
                          origin_north=rows[0].get('north'), origin_east=rows[0].get('east'),
                          reference_status='READY' if rows[0]['md'] == 0 else 'NEEDS_MD0_HISTORY')
+        reference['source_units']=rate_units
+        reference['field_units']={key:'deg/30m' for key in rate_units}
         if by_key.get('tools'):
             reference['survey_tool_program'] = by_key['tools']['records']
         if by_key.get('magnetics') and by_key['magnetics']['records']:
