@@ -2,12 +2,42 @@
 from pathlib import Path
 from docx import Document
 from openpyxl import Workbook
+import pytest
 from app.adapters.source_documents import inspect_document
 from app.adapters.connector_pull import _records
 
 BASIC=[['字段','内容'],['区块','模拟区块C'],['井组','井组01'],['井名','C-08'],['井眼名称','C-08-井眼01'],['井口纵坐标N（m）',2000004],['井口横坐标E（m）',1999985]]
 HEADER=['MD（m）','井斜（°）','网格方位（°）','TVD（m）','北坐标N（m）','东坐标E（m）','备注']
 ROWS=[[0,0,30,0,2000004,1999985,'井口'],[300,0,30,300,2000004,1999985,'造斜点'],[900,45,30,830,2000080,2000100,'靶点']]
+
+@pytest.mark.parametrize('state',['已完成','正钻','待钻'])
+@pytest.mark.parametrize('suffix',['.docx','.xlsx'])
+def test_explicit_construction_state_is_retained_in_generic_office_sources(tmp_path,state,suffix):
+ path=tmp_path/('设计文档' if suffix=='.docx' else '实钻轨迹');path=path.with_suffix(suffix)
+ cover=[*BASIC,['施工状态',state]]
+ if suffix=='.docx':
+  doc=Document()
+  for title,rows in [('井基本信息',cover),('井轨道设计明细表',[HEADER,*ROWS])]:
+   doc.add_paragraph(title);table=doc.add_table(rows=0,cols=len(rows[0]))
+   for row in rows:
+    for cell,value in zip(table.add_row().cells,row):cell.text=str(value)
+  doc.save(path)
+ else:
+  book=Workbook();book.active.title='基本信息'
+  for row in cover:book.active.append(row)
+  sheet=book.create_sheet('实钻轨迹数据')
+  for row in [HEADER,*ROWS]:sheet.append(row)
+  book.save(path)
+ result=inspect_document(path)
+ assert result['metadata']['engineering_tables']['basic']['construction_status']==state
+ assert result['engineering']['construction_status']==state
+ assert result['metadata']['construction_status']==state
+
+
+def test_completion_information_does_not_guess_a_construction_state():
+ from app.adapters.engineering_tables import engineering_tables
+ result=engineering_tables({'blocks':[]},'设计方案已完成',{'completion_status':'已完成'})
+ assert 'construction_status' not in result['basic']
 
 def test_design_identity_targets_nodes_and_details_have_distinct_roles(tmp_path):
  doc=Document()

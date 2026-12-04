@@ -169,7 +169,9 @@ public class NativeEngineSupport {
               .header("Content-Type", "multipart/form-data; boundary=" + boundary)
               .POST(HttpRequest.BodyPublishers.ofByteArray(out.toByteArray()))
               .build();
-      var res = http.send(req, HttpResponse.BodyHandlers.ofString());
+      // Inspection only reads the supplied bytes; persistence happens later
+      // in the gateway. A dropped keep-alive connection is safe to retry once.
+      var res = sendJson(req, true);
       if (res.statusCode() >= 300)
         throw new IllegalArgumentException(
             "文档解析失败：" + res.body().substring(0, Math.min(500, res.body().length())));
@@ -178,6 +180,9 @@ public class NativeEngineSupport {
       return parsed;
     } catch (IllegalArgumentException | IllegalStateException e) {
       throw e;
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("文档解析已取消，请重新选择文件", e);
     } catch (Exception e) {
       throw new IllegalStateException("文档解析服务不可用", e);
     }

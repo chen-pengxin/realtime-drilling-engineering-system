@@ -780,13 +780,16 @@ def convert_engineering_units(payload: dict):
 
 
 @app.post('/internal/sources/inspect')
-async def inspect_source(file: UploadFile = File(...),well_filter:str='',wellbore_filter:str='',unit_configuration:str=Form('{}')):
+def inspect_source(file: UploadFile = File(...),well_filter:str='',wellbore_filter:str='',unit_configuration:str=Form('{}')):
     import tempfile
     from .adapters.source_documents import inspect_document
     # Extension is metadata only; the adapter additionally detects the magic.
     suffix=Path(file.filename or '').suffix
     with tempfile.NamedTemporaryFile(suffix=suffix) as f:
-        content=await file.read(256*1024*1024+1)
+        # FastAPI runs this synchronous endpoint in its worker pool. Office
+        # parsing must not block the event loop that accepts concurrent uploads,
+        # serves health probes and reads live calculation results.
+        content=file.file.read(256*1024*1024+1)
         if len(content)>256*1024*1024:raise ValueError('单文件上限256MiB')
         from .shared.engineering_units import unit_policy
         with unit_policy(json.loads(unit_configuration)):

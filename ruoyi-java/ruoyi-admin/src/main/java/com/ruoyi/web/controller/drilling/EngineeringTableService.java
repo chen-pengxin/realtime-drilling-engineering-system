@@ -70,6 +70,11 @@ public class EngineeringTableService {
   }
   /** Materialize only explicit source targets; no synthetic actual hitting records. */
   public void importEntityBasic(Map<String,Object> confirmed,Map<String,Object> metadata){
+    // Bootstrap an unresolved bore from an explicitly confirmed source value.
+    // Historical designs must not roll back an established operational state.
+    String status=SourceImportPolicy.constructionStatus(obj(obj(metadata.get("engineering_tables")).get("basic")).get("construction_status"));
+    Object boreId=confirmed.get("resolved_wellbore_id");
+    if(boreId!=null&&status!=null)db.update("UPDATE drilling_wellbore SET engineering_status=?,update_time=NOW() WHERE wellbore_id=? AND engineering_status IN ('UNPLANNED','UNKNOWN') AND engineering_status<>?",status,boreId,status);
     var values=obj(obj(metadata.get("entity_basic")).get("values"));
     for(String scope:List.of("BLOCK","FIELD","WELL")){
       var incoming=obj(values.get(scope));Object target=confirmed.get("resolved_"+scope.toLowerCase(Locale.ROOT)+"_id");if(target==null||incoming.isEmpty())continue;

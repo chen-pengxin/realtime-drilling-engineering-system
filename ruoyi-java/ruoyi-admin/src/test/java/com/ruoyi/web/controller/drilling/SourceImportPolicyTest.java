@@ -5,6 +5,16 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 class SourceImportPolicyTest {
+  @Test void constructionStateComesFromAnExplicitRecognizedSourceValue(){
+    assertEquals("COMPLETED",SourceImportPolicy.constructionStatus("已完成"));
+    assertEquals("DRILLING",SourceImportPolicy.constructionStatus("正钻"));
+    assertEquals("PLANNED",SourceImportPolicy.constructionStatus("待钻"));
+    assertEquals("SUSPENDED",SourceImportPolicy.constructionStatus("暂停钻进"));
+    assertEquals("COMPLETED",SourceImportPolicy.constructionStatus(" completed "));
+    assertNull(SourceImportPolicy.constructionStatus(null));
+    assertNull(SourceImportPolicy.constructionStatus("未确认"));
+    assertNull(SourceImportPolicy.constructionStatus("设计方案已完成"));
+  }
   @Test void prototypeCannotActivateThroughADefaultAndExplicitApprovalCan(){
     var prototype=Map.<String,Object>of("phase","PROTOTYPE");
     assertFalse(SourceImportPolicy.activate(prototype,Map.of()));

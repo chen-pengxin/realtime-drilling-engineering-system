@@ -1,0 +1,1111 @@
+{
+  "events": [
+    {
+      "event_id": 18257,
+      "event_type": "VERSION_CHANGED",
+      "trajectory_kind": "ACTUAL"
+    },
+    {
+      "event_id": 18258,
+      "event_type": "STARTUP",
+      "trajectory_kind": "ACTUAL"
+    }
+  ],
+  "collision_jobs": [
+    {
+      "job_id": 14097,
+      "event_id": 18257,
+      "status": "SUCCEEDED",
+      "result_json": {
+        "status": "COMPLETED",
+        "timing": {
+          "mode": "AUTOMATIC",
+          "scope": "EVENT_TO_RESULT_COMMIT",
+          "origin": "EVENT",
+          "complete": true,
+          "algorithm_seconds": 1.1471165410039248,
+          "end_to_end_seconds": 8.590222625,
+          "started_at_epoch_ms": 1796366840278,
+          "completed_at_epoch_ms": 1796366848868,
+          "job_execution_seconds": 3.475222625,
+          "persistence_breakdown": {
+            "alarms_seconds": 0.010055,
+            "profile_blocks_seconds": 0.131892125,
+            "task_and_pairs_seconds": 0.083563459
+          },
+          "algorithm_http_seconds": 3.058816584,
+          "job_started_at_epoch_ms": 1796366845393,
+          "input_preparation_seconds": 0.044709958,
+          "trigger_to_result_seconds": 8.59,
+          "queue_and_upstream_seconds": 5.115,
+          "result_persistence_seconds": 0.371696083,
+          "upstream_preparation_seconds": 4.710916167
+        },
+        "message": "",
+        "record_key": "COLLISION:2240",
+        "elapsed_seconds": 3.375097292,
+        "input_is_current": true,
+        "covered_through_md": 100.0
+      }
+    },
+    {
+      "job_id": 14101,
+      "event_id": 18258,
+      "status": "SUCCEEDED",
+      "result_json": {
+        "status": "COMPLETED",
+        "timing": {
+          "mode": "AUTOMATIC",
+          "scope": "EVENT_TO_RESULT_COMMIT",
+          "origin": "EVENT",
+          "complete": true,
+          "algorithm_seconds": 0.5475083750061458,
+          "end_to_end_seconds": 8.322073542,
+          "started_at_epoch_ms": 1796366841291,
+          "completed_at_epoch_ms": 1796366849613,
+          "job_execution_seconds": 0.678073542,
+          "persistence_breakdown": {
+            "alarms_seconds": 0.001264334,
+            "profile_blocks_seconds": 0.000533958,
+            "task_and_pairs_seconds": 0.028702125
+          },
+          "algorithm_http_seconds": 0.55951175,
+          "job_started_at_epoch_ms": 1796366848935,
+          "input_preparation_seconds": 0.075658084,
+          "trigger_to_result_seconds": 8.322,
+          "queue_and_upstream_seconds": 7.644,
+          "result_persistence_seconds": 0.042903708,
+          "upstream_preparation_seconds": 0.102584625
+        },
+        "message": "",
+        "record_key": "COLLISION:2241",
+        "elapsed_seconds": 0.674676917,
+        "input_is_current": true,
+        "covered_through_md": 100.0
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": 2240,
+      "reference_well_id": 446,
+      "reference_survey_version_id": 1225,
+      "evaluation_mode": "BOTH",
+      "scan_step": "1.000",
+      "sf_k": "1.000",
+      "threshold_json": "{\"red_sf\": 1, \"orange_sf\": 1.5, \"yellow_sf\": 2.5, \"red_distance\": 5, \"error_net_ratio_orange\": 0.5, \"error_net_ratio_yellow\": 1}",
+      "error_model": "ISCWSA",
+      "status": "SUCCESS",
+      "create_by": "closed-loop",
+      "create_time": "2026-12-04 14:47:28",
+      "finish_time": "2026-12-04 14:47:28",
+      "field_id": 67,
+      "trajectory_scope": "ACTUAL",
+      "summary": {
+        "status": "COMPLETED",
+        "neighbor_count": 50,
+        "candidate_count": 50,
+        "scanned_pair_count": 50,
+        "covered_through_md": 100.0,
+        "input_is_current": true,
+        "operational_risk_level": "BLUE",
+        "automation_job_id": 14097,
+        "automation_event_id": 18257,
+        "timing": {
+          "mode": "AUTOMATIC",
+          "scope": "EVENT_TO_RESULT_COMMIT",
+          "origin": "EVENT",
+          "complete": true,
+          "algorithm_seconds": 1.1471165410039248,
+          "end_to_end_seconds": 8.590222625,
+          "started_at_epoch_ms": 1796366840278,
+          "completed_at_epoch_ms": 1796366848868,
+          "job_execution_seconds": 3.475222625,
+          "persistence_breakdown": {
+            "alarms_seconds": 0.010055,
+            "profile_blocks_seconds": 0.131892125,
+            "task_and_pairs_seconds": 0.083563459
+          },
+          "algorithm_http_seconds": 3.058816584,
+          "job_started_at_epoch_ms": 1796366845393,
+          "input_preparation_seconds": 0.044709958,
+          "trigger_to_result_seconds": 8.59,
+          "queue_and_upstream_seconds": 5.115,
+          "result_persistence_seconds": 0.371696083,
+          "upstream_preparation_seconds": 4.710916167
+        }
+      },
+      "pair_metrics": [
+        {
+          "neighbor_well_id": 423,
+          "neighbor_survey_version_id": 1179,
+          "risk_level": "BLUE",
+          "min_distance": 24.73863375370596,
+          "sf": 35.257416791448435,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 430,
+          "neighbor_survey_version_id": 1193,
+          "risk_level": "BLUE",
+          "min_distance": 16.0,
+          "sf": 22.803145649814528,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 431,
+          "neighbor_survey_version_id": 1195,
+          "risk_level": "BLUE",
+          "min_distance": 17.08800749063506,
+          "sf": 24.35377022962956,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 438,
+          "neighbor_survey_version_id": 1209,
+          "risk_level": "BLUE",
+          "min_distance": 8.0,
+          "sf": 11.401572824907264,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 439,
+          "neighbor_survey_version_id": 1211,
+          "risk_level": "BLUE",
+          "min_distance": 10.0,
+          "sf": 14.25196603113408,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 421,
+          "neighbor_survey_version_id": 1175,
+          "risk_level": "BLUE",
+          "min_distance": 24.73863375370596,
+          "sf": 35.257416791448435,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 429,
+          "neighbor_survey_version_id": 1191,
+          "risk_level": "BLUE",
+          "min_distance": 17.08800749063506,
+          "sf": 24.35377022962956,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 437,
+          "neighbor_survey_version_id": 1207,
+          "risk_level": "BLUE",
+          "min_distance": 10.0,
+          "sf": 14.25196603113408,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 445,
+          "neighbor_survey_version_id": 1223,
+          "risk_level": "BLUE",
+          "min_distance": 6.0,
+          "sf": 8.551179618680449,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 428,
+          "neighbor_survey_version_id": 1189,
+          "risk_level": "BLUE",
+          "min_distance": 20.0,
+          "sf": 28.50393206226816,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 432,
+          "neighbor_survey_version_id": 1197,
+          "risk_level": "BLUE",
+          "min_distance": 20.0,
+          "sf": 28.50393206226816,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 436,
+          "neighbor_survey_version_id": 1205,
+          "risk_level": "BLUE",
+          "min_distance": 14.422205101855956,
+          "sf": 20.55447772056997,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 440,
+          "neighbor_survey_version_id": 1213,
+          "risk_level": "BLUE",
+          "min_distance": 14.422205101855956,
+          "sf": 20.55447772056997,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 444,
+          "neighbor_survey_version_id": 1221,
+          "risk_level": "BLUE",
+          "min_distance": 12.0,
+          "sf": 17.102359237360897,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 425,
+          "neighbor_survey_version_id": 1183,
+          "risk_level": "BLUE",
+          "min_distance": 30.0,
+          "sf": 42.75589809340224,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 433,
+          "neighbor_survey_version_id": 1199,
+          "risk_level": "BLUE",
+          "min_distance": 24.08318915758459,
+          "sf": 34.32327937952722,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 441,
+          "neighbor_survey_version_id": 1215,
+          "risk_level": "BLUE",
+          "min_distance": 19.697715603592208,
+          "sf": 28.073117367333587,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 422,
+          "neighbor_survey_version_id": 1177,
+          "risk_level": "BLUE",
+          "min_distance": 24.0,
+          "sf": 34.204718474721794,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 434,
+          "neighbor_survey_version_id": 1201,
+          "risk_level": "BLUE",
+          "min_distance": 28.844410203711913,
+          "sf": 41.10895544113994,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 442,
+          "neighbor_survey_version_id": 1217,
+          "risk_level": "BLUE",
+          "min_distance": 25.298221281347036,
+          "sf": 36.05493903498712,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 420,
+          "neighbor_survey_version_id": 1173,
+          "risk_level": "BLUE",
+          "min_distance": 26.83281572999748,
+          "sf": 38.242037830360424,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 424,
+          "neighbor_survey_version_id": 1181,
+          "risk_level": "BLUE",
+          "min_distance": 26.83281572999748,
+          "sf": 38.242037830360424,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 435,
+          "neighbor_survey_version_id": 1203,
+          "risk_level": "BLUE",
+          "min_distance": 34.0,
+          "sf": 48.456684505855875,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 443,
+          "neighbor_survey_version_id": 1219,
+          "risk_level": "BLUE",
+          "min_distance": 31.04834939252005,
+          "sf": 44.250002086497815,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 414,
+          "neighbor_survey_version_id": 1161,
+          "risk_level": "BLUE",
+          "min_distance": 32.0,
+          "sf": 45.606291299629056,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 415,
+          "neighbor_survey_version_id": 1163,
+          "risk_level": "BLUE",
+          "min_distance": 32.55764119219941,
+          "sf": 46.40103963250777,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 413,
+          "neighbor_survey_version_id": 1159,
+          "risk_level": "BLUE",
+          "min_distance": 32.55764119219941,
+          "sf": 46.40103963250777,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 426,
+          "neighbor_survey_version_id": 1185,
+          "risk_level": "BLUE",
+          "min_distance": 33.94112549695428,
+          "sf": 48.37277676410512,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 412,
+          "neighbor_survey_version_id": 1157,
+          "risk_level": "BLUE",
+          "min_distance": 34.17601498127012,
+          "sf": 48.70754045925912,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 416,
+          "neighbor_survey_version_id": 1165,
+          "risk_level": "BLUE",
+          "min_distance": 34.17601498127012,
+          "sf": 48.70754045925912,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 417,
+          "neighbor_survey_version_id": 1167,
+          "risk_level": "BLUE",
+          "min_distance": 36.71511950137164,
+          "sf": 52.326263596257704,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 427,
+          "neighbor_survey_version_id": 1187,
+          "risk_level": "BLUE",
+          "min_distance": 38.41874542459709,
+          "sf": 54.75426547501456,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 418,
+          "neighbor_survey_version_id": 1169,
+          "risk_level": "BLUE",
+          "min_distance": 40.0,
+          "sf": 57.00786412453632,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 406,
+          "neighbor_survey_version_id": 1145,
+          "risk_level": "BLUE",
+          "min_distance": 40.0,
+          "sf": 57.00786412453632,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 407,
+          "neighbor_survey_version_id": 1147,
+          "risk_level": "BLUE",
+          "min_distance": 40.44749683231337,
+          "sf": 57.64563508985334,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 405,
+          "neighbor_survey_version_id": 1143,
+          "risk_level": "BLUE",
+          "min_distance": 40.44749683231337,
+          "sf": 57.64563508985334,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 404,
+          "neighbor_survey_version_id": 1141,
+          "risk_level": "BLUE",
+          "min_distance": 41.7612260356422,
+          "sf": 59.51795748784848,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 408,
+          "neighbor_survey_version_id": 1149,
+          "risk_level": "BLUE",
+          "min_distance": 41.7612260356422,
+          "sf": 59.51795748784848,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 419,
+          "neighbor_survey_version_id": 1171,
+          "risk_level": "BLUE",
+          "min_distance": 43.86342439892262,
+          "sf": 62.514003454266295,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 409,
+          "neighbor_survey_version_id": 1151,
+          "risk_level": "BLUE",
+          "min_distance": 43.86342439892262,
+          "sf": 62.514003454266295,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 410,
+          "neighbor_survey_version_id": 1153,
+          "risk_level": "BLUE",
+          "min_distance": 46.647615158762406,
+          "sf": 66.4820226676097,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 398,
+          "neighbor_survey_version_id": 1129,
+          "risk_level": "BLUE",
+          "min_distance": 48.0,
+          "sf": 68.40943694944359,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 399,
+          "neighbor_survey_version_id": 1131,
+          "risk_level": "BLUE",
+          "min_distance": 48.373546489791295,
+          "sf": 68.94181413779907,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 397,
+          "neighbor_survey_version_id": 1127,
+          "risk_level": "BLUE",
+          "min_distance": 48.373546489791295,
+          "sf": 68.94181413779907,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 396,
+          "neighbor_survey_version_id": 1125,
+          "risk_level": "BLUE",
+          "min_distance": 49.47726750741192,
+          "sf": 70.51483358289687,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 400,
+          "neighbor_survey_version_id": 1133,
+          "risk_level": "BLUE",
+          "min_distance": 49.47726750741192,
+          "sf": 70.51483358289687,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 411,
+          "neighbor_survey_version_id": 1155,
+          "risk_level": "BLUE",
+          "min_distance": 50.0,
+          "sf": 71.2598301556704,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 401,
+          "neighbor_survey_version_id": 1135,
+          "risk_level": "BLUE",
+          "min_distance": 51.264022471905186,
+          "sf": 73.06131068888868,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 402,
+          "neighbor_survey_version_id": 1137,
+          "risk_level": "BLUE",
+          "min_distance": 53.665631459994955,
+          "sf": 76.48407566072085,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 403,
+          "neighbor_survey_version_id": 1139,
+          "risk_level": "BLUE",
+          "min_distance": 56.60388679233962,
+          "sf": 80.67166717945832,
+          "reference_md": 0.0,
+          "profile_count": 101
+        }
+      ]
+    },
+    {
+      "task_id": 2241,
+      "reference_well_id": 446,
+      "reference_survey_version_id": 1225,
+      "evaluation_mode": "BOTH",
+      "scan_step": "1.000",
+      "sf_k": "1.000",
+      "threshold_json": "{\"red_sf\": 1, \"orange_sf\": 1.5, \"yellow_sf\": 2.5, \"red_distance\": 5, \"error_net_ratio_orange\": 0.5, \"error_net_ratio_yellow\": 1}",
+      "error_model": "ISCWSA",
+      "status": "SUCCESS",
+      "create_by": "closed-loop",
+      "create_time": "2026-12-04 14:47:29",
+      "finish_time": "2026-12-04 14:47:29",
+      "field_id": 67,
+      "trajectory_scope": "ACTUAL",
+      "summary": {
+        "status": "COMPLETED",
+        "neighbor_count": 50,
+        "candidate_count": 50,
+        "scanned_pair_count": 50,
+        "covered_through_md": 100.0,
+        "input_is_current": true,
+        "operational_risk_level": "BLUE",
+        "automation_job_id": 14101,
+        "automation_event_id": 18258,
+        "timing": {
+          "mode": "AUTOMATIC",
+          "scope": "EVENT_TO_RESULT_COMMIT",
+          "origin": "EVENT",
+          "complete": true,
+          "algorithm_seconds": 0.5475083750061458,
+          "end_to_end_seconds": 8.322073542,
+          "started_at_epoch_ms": 1796366841291,
+          "completed_at_epoch_ms": 1796366849613,
+          "job_execution_seconds": 0.678073542,
+          "persistence_breakdown": {
+            "alarms_seconds": 0.001264334,
+            "profile_blocks_seconds": 0.000533958,
+            "task_and_pairs_seconds": 0.028702125
+          },
+          "algorithm_http_seconds": 0.55951175,
+          "job_started_at_epoch_ms": 1796366848935,
+          "input_preparation_seconds": 0.075658084,
+          "trigger_to_result_seconds": 8.322,
+          "queue_and_upstream_seconds": 7.644,
+          "result_persistence_seconds": 0.042903708,
+          "upstream_preparation_seconds": 0.102584625
+        }
+      },
+      "pair_metrics": [
+        {
+          "neighbor_well_id": 423,
+          "neighbor_survey_version_id": 1179,
+          "risk_level": "BLUE",
+          "min_distance": 24.73863375370596,
+          "sf": 35.257416791448435,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 430,
+          "neighbor_survey_version_id": 1193,
+          "risk_level": "BLUE",
+          "min_distance": 16.0,
+          "sf": 22.803145649814528,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 431,
+          "neighbor_survey_version_id": 1195,
+          "risk_level": "BLUE",
+          "min_distance": 17.08800749063506,
+          "sf": 24.35377022962956,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 438,
+          "neighbor_survey_version_id": 1209,
+          "risk_level": "BLUE",
+          "min_distance": 8.0,
+          "sf": 11.401572824907264,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 439,
+          "neighbor_survey_version_id": 1211,
+          "risk_level": "BLUE",
+          "min_distance": 10.0,
+          "sf": 14.25196603113408,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 421,
+          "neighbor_survey_version_id": 1175,
+          "risk_level": "BLUE",
+          "min_distance": 24.73863375370596,
+          "sf": 35.257416791448435,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 429,
+          "neighbor_survey_version_id": 1191,
+          "risk_level": "BLUE",
+          "min_distance": 17.08800749063506,
+          "sf": 24.35377022962956,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 437,
+          "neighbor_survey_version_id": 1207,
+          "risk_level": "BLUE",
+          "min_distance": 10.0,
+          "sf": 14.25196603113408,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 445,
+          "neighbor_survey_version_id": 1223,
+          "risk_level": "BLUE",
+          "min_distance": 6.0,
+          "sf": 8.551179618680449,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 428,
+          "neighbor_survey_version_id": 1189,
+          "risk_level": "BLUE",
+          "min_distance": 20.0,
+          "sf": 28.50393206226816,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 432,
+          "neighbor_survey_version_id": 1197,
+          "risk_level": "BLUE",
+          "min_distance": 20.0,
+          "sf": 28.50393206226816,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 436,
+          "neighbor_survey_version_id": 1205,
+          "risk_level": "BLUE",
+          "min_distance": 14.422205101855956,
+          "sf": 20.55447772056997,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 440,
+          "neighbor_survey_version_id": 1213,
+          "risk_level": "BLUE",
+          "min_distance": 14.422205101855956,
+          "sf": 20.55447772056997,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 444,
+          "neighbor_survey_version_id": 1221,
+          "risk_level": "BLUE",
+          "min_distance": 12.0,
+          "sf": 17.102359237360897,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 425,
+          "neighbor_survey_version_id": 1183,
+          "risk_level": "BLUE",
+          "min_distance": 30.0,
+          "sf": 42.75589809340224,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 433,
+          "neighbor_survey_version_id": 1199,
+          "risk_level": "BLUE",
+          "min_distance": 24.08318915758459,
+          "sf": 34.32327937952722,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 441,
+          "neighbor_survey_version_id": 1215,
+          "risk_level": "BLUE",
+          "min_distance": 19.697715603592208,
+          "sf": 28.073117367333587,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 422,
+          "neighbor_survey_version_id": 1177,
+          "risk_level": "BLUE",
+          "min_distance": 24.0,
+          "sf": 34.204718474721794,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 434,
+          "neighbor_survey_version_id": 1201,
+          "risk_level": "BLUE",
+          "min_distance": 28.844410203711913,
+          "sf": 41.10895544113994,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 442,
+          "neighbor_survey_version_id": 1217,
+          "risk_level": "BLUE",
+          "min_distance": 25.298221281347036,
+          "sf": 36.05493903498712,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 420,
+          "neighbor_survey_version_id": 1173,
+          "risk_level": "BLUE",
+          "min_distance": 26.83281572999748,
+          "sf": 38.242037830360424,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 424,
+          "neighbor_survey_version_id": 1181,
+          "risk_level": "BLUE",
+          "min_distance": 26.83281572999748,
+          "sf": 38.242037830360424,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 435,
+          "neighbor_survey_version_id": 1203,
+          "risk_level": "BLUE",
+          "min_distance": 34.0,
+          "sf": 48.456684505855875,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 443,
+          "neighbor_survey_version_id": 1219,
+          "risk_level": "BLUE",
+          "min_distance": 31.04834939252005,
+          "sf": 44.250002086497815,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 414,
+          "neighbor_survey_version_id": 1161,
+          "risk_level": "BLUE",
+          "min_distance": 32.0,
+          "sf": 45.606291299629056,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 415,
+          "neighbor_survey_version_id": 1163,
+          "risk_level": "BLUE",
+          "min_distance": 32.55764119219941,
+          "sf": 46.40103963250777,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 413,
+          "neighbor_survey_version_id": 1159,
+          "risk_level": "BLUE",
+          "min_distance": 32.55764119219941,
+          "sf": 46.40103963250777,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 426,
+          "neighbor_survey_version_id": 1185,
+          "risk_level": "BLUE",
+          "min_distance": 33.94112549695428,
+          "sf": 48.37277676410512,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 412,
+          "neighbor_survey_version_id": 1157,
+          "risk_level": "BLUE",
+          "min_distance": 34.17601498127012,
+          "sf": 48.70754045925912,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 416,
+          "neighbor_survey_version_id": 1165,
+          "risk_level": "BLUE",
+          "min_distance": 34.17601498127012,
+          "sf": 48.70754045925912,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 417,
+          "neighbor_survey_version_id": 1167,
+          "risk_level": "BLUE",
+          "min_distance": 36.71511950137164,
+          "sf": 52.326263596257704,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 427,
+          "neighbor_survey_version_id": 1187,
+          "risk_level": "BLUE",
+          "min_distance": 38.41874542459709,
+          "sf": 54.75426547501456,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 418,
+          "neighbor_survey_version_id": 1169,
+          "risk_level": "BLUE",
+          "min_distance": 40.0,
+          "sf": 57.00786412453632,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 406,
+          "neighbor_survey_version_id": 1145,
+          "risk_level": "BLUE",
+          "min_distance": 40.0,
+          "sf": 57.00786412453632,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 407,
+          "neighbor_survey_version_id": 1147,
+          "risk_level": "BLUE",
+          "min_distance": 40.44749683231337,
+          "sf": 57.64563508985334,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 405,
+          "neighbor_survey_version_id": 1143,
+          "risk_level": "BLUE",
+          "min_distance": 40.44749683231337,
+          "sf": 57.64563508985334,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 404,
+          "neighbor_survey_version_id": 1141,
+          "risk_level": "BLUE",
+          "min_distance": 41.7612260356422,
+          "sf": 59.51795748784848,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 408,
+          "neighbor_survey_version_id": 1149,
+          "risk_level": "BLUE",
+          "min_distance": 41.7612260356422,
+          "sf": 59.51795748784848,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 419,
+          "neighbor_survey_version_id": 1171,
+          "risk_level": "BLUE",
+          "min_distance": 43.86342439892262,
+          "sf": 62.514003454266295,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 409,
+          "neighbor_survey_version_id": 1151,
+          "risk_level": "BLUE",
+          "min_distance": 43.86342439892262,
+          "sf": 62.514003454266295,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 410,
+          "neighbor_survey_version_id": 1153,
+          "risk_level": "BLUE",
+          "min_distance": 46.647615158762406,
+          "sf": 66.4820226676097,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 398,
+          "neighbor_survey_version_id": 1129,
+          "risk_level": "BLUE",
+          "min_distance": 48.0,
+          "sf": 68.40943694944359,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 399,
+          "neighbor_survey_version_id": 1131,
+          "risk_level": "BLUE",
+          "min_distance": 48.373546489791295,
+          "sf": 68.94181413779907,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 397,
+          "neighbor_survey_version_id": 1127,
+          "risk_level": "BLUE",
+          "min_distance": 48.373546489791295,
+          "sf": 68.94181413779907,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 396,
+          "neighbor_survey_version_id": 1125,
+          "risk_level": "BLUE",
+          "min_distance": 49.47726750741192,
+          "sf": 70.51483358289687,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 400,
+          "neighbor_survey_version_id": 1133,
+          "risk_level": "BLUE",
+          "min_distance": 49.47726750741192,
+          "sf": 70.51483358289687,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 411,
+          "neighbor_survey_version_id": 1155,
+          "risk_level": "BLUE",
+          "min_distance": 50.0,
+          "sf": 71.2598301556704,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 401,
+          "neighbor_survey_version_id": 1135,
+          "risk_level": "BLUE",
+          "min_distance": 51.264022471905186,
+          "sf": 73.06131068888868,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 402,
+          "neighbor_survey_version_id": 1137,
+          "risk_level": "BLUE",
+          "min_distance": 53.665631459994955,
+          "sf": 76.48407566072085,
+          "reference_md": 0.0,
+          "profile_count": 101
+        },
+        {
+          "neighbor_well_id": 403,
+          "neighbor_survey_version_id": 1139,
+          "risk_level": "BLUE",
+          "min_distance": 56.60388679233962,
+          "sf": 80.67166717945832,
+          "reference_md": 0.0,
+          "profile_count": 101
+        }
+      ]
+    }
+  ],
+  "risk_counts": [
+    {
+      "task_id": 2240,
+      "risk_level": "BLUE",
+      "n": 50,
+      "min_distance": "6.000000",
+      "min_sf": "8.551180"
+    },
+    {
+      "task_id": 2241,
+      "risk_level": "BLUE",
+      "n": 50,
+      "min_distance": "6.000000",
+      "min_sf": "8.551180"
+    }
+  ],
+  "alarms": []
+}

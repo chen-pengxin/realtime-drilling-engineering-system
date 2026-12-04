@@ -4,7 +4,19 @@ import java.util.*;
 
 /** Source business identity and publication are independent of file editions. */
 final class SourceImportPolicy {
-  static final String PARSER_VERSION="source-business-2026.12.03.4";
+  static final String PARSER_VERSION="source-business-2026.12.04.2";
+  static String constructionStatus(Object value){
+    String status=Objects.toString(value,"").trim().toUpperCase(Locale.ROOT);
+    return Map.ofEntries(
+        Map.entry("待规划","UNPLANNED"),Map.entry("待钻","PLANNED"),Map.entry("已规划","PLANNED"),
+        Map.entry("正钻","DRILLING"),Map.entry("钻进中","DRILLING"),Map.entry("正在钻进","DRILLING"),
+        Map.entry("暂停","SUSPENDED"),Map.entry("暂停钻进","SUSPENDED"),
+        Map.entry("已完成","COMPLETED"),Map.entry("已完钻","COMPLETED"),Map.entry("完钻","COMPLETED"),
+        Map.entry("废弃","ABANDONED"),Map.entry("已废弃","ABANDONED"),
+        Map.entry("UNPLANNED","UNPLANNED"),Map.entry("PLANNED","PLANNED"),Map.entry("DRILLING","DRILLING"),
+        Map.entry("SUSPENDED","SUSPENDED"),Map.entry("COMPLETED","COMPLETED"),Map.entry("ABANDONED","ABANDONED")
+    ).get(status);
+  }
   static boolean currentParser(Map<String,Object> metadata){return PARSER_VERSION.equals(metadata.get("business_parser_version"));}
   static boolean currentUnits(Map<String,Object> metadata,Object definitions){return SurveyVersionMetadata.canonical(metadata.getOrDefault("parser_custom_units",List.of())).equals(SurveyVersionMetadata.canonical(definitions));}
   static Map<String,Object> identity(Map<String,Object> metadata,Map<String,Object> confirmed){

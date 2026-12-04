@@ -18,6 +18,7 @@ def engineering_tables(document, text, metadata):
         'well_category': ('well_category',),
         'risk_level': ('risk_level',), 'change_reason': ('change_reason',),
         'design_basis': ('design_basis',), 'completion_status': ('completion_status',),
+        'construction_status': ('construction_status',),
         'drilling_purpose': ('drilling_purpose',),
         'location': ('location',),
         'structural_position': ('structural_position',),
@@ -76,7 +77,8 @@ def engineering_tables(document, text, metadata):
                     except ValueError:pass
                 field={'设计井深':'design_depth_m','设计完钻井深':'design_depth_m','实际井深':'actual_depth_m',
                        '完井井深':'actual_depth_m','完钻井深':'design_depth_m' if metadata.get('trajectory_kind')=='DESIGN' else 'actual_depth_m',
-                       '钻井目的':'drilling_purpose','钻探目的':'drilling_purpose','目的层位':'formation','目的层':'formation'}.get(label)
+                       '钻井目的':'drilling_purpose','钻探目的':'drilling_purpose','目的层位':'formation','目的层':'formation',
+                       '施工状态':'construction_status','井眼施工状态':'construction_status'}.get(label)
                 if field and field not in explicit_fields:
                     value=next((str(v).strip() for v in row[i+1:] if str(v).strip()),'')
                     if field.endswith('_m'):

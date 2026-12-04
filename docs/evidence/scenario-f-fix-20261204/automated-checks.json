@@ -1,0 +1,31 @@
+{
+  "java": {
+    "tests": 188,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3,
+    "command": "mvn -q -f ruoyi-java/pom.xml -pl ruoyi-admin -am package -DskipTests=false",
+    "additional_state_test_command": "mvn -q -f ruoyi-java/pom.xml -pl ruoyi-admin -am test -Dtest=SourceConstructionStatusImportTest -Dsurefire.failIfNoSpecifiedTests=false"
+  },
+  "python": {
+    "tests": 33,
+    "passed": 33,
+    "command": "algorithm-server/.venv/bin/python -m pytest algorithm-server/tests/test_simulated_business_import.py algorithm-server/tests/test_engineering_tables.py algorithm-server/tests/test_source_inspection_concurrency.py algorithm-server/tests/test_source_business_regressions.py -q"
+  },
+  "node": {
+    "tests": 12,
+    "passed": 12,
+    "command": "node --test ruoyi-vue3/tests/source_import.test.mjs"
+  },
+  "frontend_build": {
+    "passed": true,
+    "command": "npm --prefix ruoyi-vue3 run build:prod"
+  },
+  "fault_injection": [
+    "Lost inspection response: original multipart bytes replayed once and succeeds",
+    "Permanent disconnect: stops after two attempts",
+    "HTTP 422 validation failure: no retry",
+    "Blocking office parser: async probe responds before parser release",
+    "Unresolved construction state is initialized; established drilling/completed state retained"
+  ]
+}

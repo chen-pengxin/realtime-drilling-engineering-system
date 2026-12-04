@@ -211,7 +211,7 @@ def inspect_document(path,*,original_name=None,default_kind=None,selection=None)
   result['status']='REVIEW_REQUIRED'
  result.setdefault('timings',{})['parse_total_ms']=(time.perf_counter()-started)*1000
  result['metadata']['parse_timings']=result['timings']
- result['metadata']['business_parser_version']='source-business-2026.12.03.4'
+ result['metadata']['business_parser_version']='source-business-2026.12.04.2'
  from app.shared.engineering_units import current_custom_units
  result['metadata']['parser_custom_units']=current_custom_units()
  for trajectory in result.get('trajectories',[]):trajectory.setdefault('reference',{})['parser_custom_units']=current_custom_units()
@@ -370,7 +370,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
   if report_business.get(group):result['metadata']['engineering_tables'][group]=report_business[group]
  result['metadata']['engineering_tables']['basic'].update(report_business.get('basic',{}))
  business_basic=result['metadata']['engineering_tables']['basic']
- for key in ('magnetic_declination','formation','drilling_purpose','design_depth_m','design_tvd_m','actual_depth_m','actual_tvd_m','kelly_bushing_elevation_m'):
+ for key in ('magnetic_declination','formation','drilling_purpose','construction_status','design_depth_m','design_tvd_m','actual_depth_m','actual_tvd_m','kelly_bushing_elevation_m'):
   if business_basic.get(key) not in (None,''):result['metadata'][key]=business_basic[key];engineering[key]=business_basic[key]
  from .business_fields import measurements,entity_basic
  result['metadata']['business_measurements']=measurements(result.get('document',{}),data,name) if result.get('document',{}).get('status')!='FAILED' else {'records':[],'issues':[]}
@@ -390,7 +390,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  timings['business_clean_and_identity_ms']=(time.perf_counter()-stage)*1000
  for table in tables:
   table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations')},**table.reference}
-  table.reference['business_parser_version']='source-business-2026.12.03.4'
+  table.reference['business_parser_version']='source-business-2026.12.04.2'
   if engineering.get('coordinate_system_text'):
    table.reference.setdefault('coordinate_system_text',engineering['coordinate_system_text'])
   if engineering.get('coordinate_datum_name'):

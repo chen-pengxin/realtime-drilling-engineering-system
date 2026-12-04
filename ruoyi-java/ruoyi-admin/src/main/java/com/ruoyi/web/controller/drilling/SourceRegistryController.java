@@ -1219,7 +1219,7 @@ public class SourceRegistryController {
     result.put("proposed", obj(result.get("proposed_json")));
     result.put("confirmed", obj(result.get("confirmed_json")));
     result.remove("proposed_json"); result.remove("confirmed_json");
-    result.put("metadata", obj(result.get("metadata_json")));
+    result.put("metadata", obj(result.remove("metadata_json")));
     result.put("associations",engineeringLibrary.sourceAssociations(sourceId));
     // Keep the parser output visible in the review form.  These are source
     // extraction facts only; no extraction is considered usable until the

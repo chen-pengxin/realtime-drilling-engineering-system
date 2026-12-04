@@ -1,0 +1,5384 @@
+{
+  "started_at": "2026-12-04T06:33:04.142Z",
+  "method": "Visible frontend controls only",
+  "range": [
+    1,
+    50
+  ],
+  "events": [
+    {
+      "test": "Proposal response pending: row still parsing and final confirmation disabled",
+      "passed": true,
+      "at": "2026-12-04T06:33:16.503Z"
+    },
+    {
+      "test": "All rows ready with correct bore, edition and enabled usage",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1388/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1389/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1390/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1391/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1392/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/notices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1393/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1394/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1395/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1396/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1397/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1398/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1399/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1400/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1401/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1402/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1403/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1404/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1405/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1406/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1407/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1408/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1409/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1410/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/notices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1411/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1412/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1413/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1414/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1416/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1415/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1417/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1418/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1419/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1420/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/notices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1421/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1422/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1423/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1424/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1425/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1426/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1427/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1428/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1429/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1430/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1431/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/notices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1432/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1433/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1435/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1434/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1436/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1437/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1438/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1439/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1440/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1442/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1441/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/notices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/automation/events",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/automation/notifications",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1443/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1444/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1445/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1446/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1447/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1448/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1449/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1450/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1451/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1452/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/notices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1453/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1454/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1456/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1455/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1457/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1458/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1459/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1460/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1461/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1462/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1463/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1464/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/notices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1465/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1466/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1467/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1468/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1470/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1469/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1471/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1472/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1473/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1474/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1475/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1476/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/notices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1477/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1478/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1479/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1480/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1481/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1482/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1483/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1484/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1485/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1486/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1487/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1391/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1388/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1392/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1389/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/notices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1394/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1390/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1396/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1393/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1398/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1395/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1400/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1397/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1402/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1399/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1404/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1401/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1406/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1403/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1408/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1405/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1409/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1407/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1412/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1410/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1414/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1411/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1416/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1413/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1418/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/notices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1415/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/automation/events",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/automation/notifications",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1420/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1417/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1423/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1419/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1424/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1421/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1426/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1422/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1428/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1425/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1429/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1427/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1432/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1430/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1435/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1431/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1436/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1433/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1438/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1434/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1440/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1437/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1442/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/notices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1439/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1443/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1441/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1446/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1444/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1448/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1445/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1450/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1447/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1453/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1449/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1454/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1451/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1456/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1452/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1458/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1455/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1460/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1457/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1462/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1459/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1464/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/notices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1461/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1466/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1463/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1468/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1465/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1470/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1467/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1471/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1469/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1474/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1472/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1476/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1473/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1478/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1475/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1480/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1477/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1482/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1479/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1484/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/settings",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/reference/navigation",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/notices",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1481/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1486/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1483/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1487/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1485/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/library/tree",
+      "method": "GET",
+      "status": 200
+    }
+  ],
+  "selected_at": "2026-12-04T06:33:04.819Z",
+  "ready_count": 97,
+  "rows": [
+    "模拟区块F-井组01-01-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-01 / 模拟区块F-井组01-01-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-01-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-01 / 模拟区块F-井组01-01-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-02-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-02 / 模拟区块F-井组01-02-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-02-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-02 / 模拟区块F-井组01-02-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-03-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-03 / 模拟区块F-井组01-03-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-03-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-03 / 模拟区块F-井组01-03-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-04-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-04 / 模拟区块F-井组01-04-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-04-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-04 / 模拟区块F-井组01-04-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-05-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-05 / 模拟区块F-井组01-05-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-05-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-05 / 模拟区块F-井组01-05-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-06-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-06 / 模拟区块F-井组01-06-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-06-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-06 / 模拟区块F-井组01-06-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-07-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-07 / 模拟区块F-井组01-07-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-07-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-07 / 模拟区块F-井组01-07-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-08-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-08 / 模拟区块F-井组01-08-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-08-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-08 / 模拟区块F-井组01-08-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-09-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-09 / 模拟区块F-井组01-09-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-09-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-09 / 模拟区块F-井组01-09-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-10-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-10 / 模拟区块F-井组01-10-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-10-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-10 / 模拟区块F-井组01-10-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-11-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-11 / 模拟区块F-井组01-11-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-11-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-11 / 模拟区块F-井组01-11-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-12-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-12 / 模拟区块F-井组01-12-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-12-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-12 / 模拟区块F-井组01-12-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-13-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-13 / 模拟区块F-井组01-13-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-13-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-13 / 模拟区块F-井组01-13-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-14-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-14 / 模拟区块F-井组01-14-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-14-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-14 / 模拟区块F-井组01-14-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-15-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-15 / 模拟区块F-井组01-15-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-15-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-15 / 模拟区块F-井组01-15-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-16-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-16 / 模拟区块F-井组01-16-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-16-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-16 / 模拟区块F-井组01-16-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-17-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-17 / 模拟区块F-井组01-17-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-17-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-17 / 模拟区块F-井组01-17-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-18-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-18 / 模拟区块F-井组01-18-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-18-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-18 / 模拟区块F-井组01-18-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-19-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-19 / 模拟区块F-井组01-19-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-19-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-19 / 模拟区块F-井组01-19-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-20-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-20 / 模拟区块F-井组01-20-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-20-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-20 / 模拟区块F-井组01-20-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-21-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-21 / 模拟区块F-井组01-21-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-21-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-21 / 模拟区块F-井组01-21-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-22-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-22 / 模拟区块F-井组01-22-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-22-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-22 / 模拟区块F-井组01-22-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-23-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-23 / 模拟区块F-井组01-23-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-23-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-23 / 模拟区块F-井组01-23-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-24-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-24 / 模拟区块F-井组01-24-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-24-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-24 / 模拟区块F-井组01-24-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-25-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-25 / 模拟区块F-井组01-25-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-25-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-25 / 模拟区块F-井组01-25-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-26-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-26 / 模拟区块F-井组01-26-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-26-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-26 / 模拟区块F-井组01-26-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-27-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-27 / 模拟区块F-井组01-27-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-27-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-27 / 模拟区块F-井组01-27-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-28-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-28 / 模拟区块F-井组01-28-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-28-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-28 / 模拟区块F-井组01-28-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-29-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-29 / 模拟区块F-井组01-29-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-29-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-29 / 模拟区块F-井组01-29-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-30-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-30 / 模拟区块F-井组01-30-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-30-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-30 / 模拟区块F-井组01-30-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-31-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-31 / 模拟区块F-井组01-31-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-31-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-31 / 模拟区块F-井组01-31-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-32-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-32 / 模拟区块F-井组01-32-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-32-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-32 / 模拟区块F-井组01-32-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-33-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-33 / 模拟区块F-井组01-33-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-33-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-33 / 模拟区块F-井组01-33-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-34-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-34 / 模拟区块F-井组01-34-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-34-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-34 / 模拟区块F-井组01-34-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-35-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-35 / 模拟区块F-井组01-35-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-35-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-35 / 模拟区块F-井组01-35-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-36-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-36 / 模拟区块F-井组01-36-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-36-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-36 / 模拟区块F-井组01-36-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-37-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-37 / 模拟区块F-井组01-37-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-37-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-37 / 模拟区块F-井组01-37-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-38-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-38 / 模拟区块F-井组01-38-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-38-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-38 / 模拟区块F-井组01-38-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-39-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-39 / 模拟区块F-井组01-39-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-39-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-39 / 模拟区块F-井组01-39-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-40-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-40 / 模拟区块F-井组01-40-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-40-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-40 / 模拟区块F-井组01-40-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-41-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-41 / 模拟区块F-井组01-41-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-41-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-41 / 模拟区块F-井组01-41-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-42-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-42 / 模拟区块F-井组01-42-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-42-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-42 / 模拟区块F-井组01-42-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-43-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-43 / 模拟区块F-井组01-43-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-43-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-43 / 模拟区块F-井组01-43-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-44-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-44 / 模拟区块F-井组01-44-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-44-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-44 / 模拟区块F-井组01-44-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-45-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-45 / 模拟区块F-井组01-45-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-45-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-45 / 模拟区块F-井组01-45-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-46-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-46 / 模拟区块F-井组01-46-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-46-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-46 / 模拟区块F-井组01-46-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-47-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-47 / 模拟区块F-井组01-47-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-47-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-47 / 模拟区块F-井组01-47-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-48-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-48 / 模拟区块F-井组01-48-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-48-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-48 / 模拟区块F-井组01-48-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-49-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-49 / 模拟区块F-井组01-49-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-49-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-49 / 模拟区块F-井组01-49-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除",
+    "模拟区块F-井组01-50-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-50 / 模拟区块F-井组01-50-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-50-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-50 / 模拟区块F-井组01-50-井眼01测斜数据、完井数据第 1 版启用XLSX已上传待确认修改移除"
+  ],
+  "parsed_at": "2026-12-04T06:41:16.335Z",
+  "confirm_clicked_at": "2026-12-04T06:41:16.935Z",
+  "completed_at": "2026-12-04T06:45:51.262Z",
+  "timings": {
+    "started_at": "2026-12-04T06:33:12.131Z",
+    "completed_at": "2026-12-04T06:45:48.433Z",
+    "selection_to_confirmation_ms": 756297,
+    "confirmation_to_result_ms": 271398.1999999881,
+    "operator_review_ms": 878.9000000059605,
+    "rows": [
+      {
+        "name": "设计文档.docx",
+        "source_id": 1391,
+        "publication": {
+          "publication_ms": 1928.757667,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1124
+        },
+        "timings": {
+          "decode_and_structure_ms": 11315.955416997895,
+          "trajectory_extract_ms": 480.3397499927087,
+          "business_clean_and_identity_ms": 547.5770420016488,
+          "parse_total_ms": 12351.266166995629,
+          "gateway_parse_roundtrip_ms": 12679.315709,
+          "original_and_parse_database_ms": 108.866917,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 13502.770625,
+          "upload_service_ms": 13508.677125,
+          "upload_network_ms": 13934.5,
+          "upload_to_review_render_ms": 484016,
+          "confirmation_service_ms": 2307.862958,
+          "confirmation_commit_finalize_ms": 9.291125,
+          "confirmation_through_commit_ms": 2317.154083,
+          "publication_ms": 1928.757667,
+          "confirmation_network_ms": 2406.1000000089407
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1388,
+        "publication": {
+          "publication_ms": 2165.789875,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1125
+        },
+        "timings": {
+          "decode_and_structure_ms": 484.22604201186914,
+          "trajectory_extract_ms": 514.4587919930927,
+          "business_clean_and_identity_ms": 1257.035000002361,
+          "parse_total_ms": 2263.025499996729,
+          "gateway_parse_roundtrip_ms": 2659.228667,
+          "original_and_parse_database_ms": 359.642125,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 3219.34425,
+          "upload_service_ms": 3235.542833,
+          "upload_network_ms": 3815.2000000029802,
+          "upload_to_review_render_ms": 484015.5,
+          "confirmation_service_ms": 3284.426042,
+          "confirmation_commit_finalize_ms": 72.916042,
+          "confirmation_through_commit_ms": 3357.342084,
+          "publication_ms": 2165.789875,
+          "confirmation_network_ms": 3739.0999999940395
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1392,
+        "publication": {
+          "publication_ms": 1642.973459,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1126
+        },
+        "timings": {
+          "decode_and_structure_ms": 12440.743917002692,
+          "trajectory_extract_ms": 694.2465829924913,
+          "business_clean_and_identity_ms": 559.7875829989789,
+          "parse_total_ms": 13706.267708999803,
+          "gateway_parse_roundtrip_ms": 13905.609667,
+          "original_and_parse_database_ms": 128.800625,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 14405.113917,
+          "upload_service_ms": 14410.816208,
+          "upload_network_ms": 14827,
+          "upload_to_review_render_ms": 484015.299999997,
+          "confirmation_service_ms": 2133.714292,
+          "confirmation_commit_finalize_ms": 9.543333,
+          "confirmation_through_commit_ms": 2143.257625,
+          "publication_ms": 1642.973459,
+          "confirmation_network_ms": 2521.6000000089407
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1389,
+        "publication": {
+          "publication_ms": 1492.680833,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1127
+        },
+        "timings": {
+          "decode_and_structure_ms": 2184.371291004936,
+          "trajectory_extract_ms": 396.76725000026636,
+          "business_clean_and_identity_ms": 1590.7394159876276,
+          "parse_total_ms": 4182.623624990811,
+          "gateway_parse_roundtrip_ms": 4578.965625,
+          "original_and_parse_database_ms": 403.181459,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 5692.419625,
+          "upload_service_ms": 5709.426667,
+          "upload_network_ms": 6285.5,
+          "upload_to_review_render_ms": 484015.299999997,
+          "confirmation_service_ms": 2304.232292,
+          "confirmation_commit_finalize_ms": 40.480083,
+          "confirmation_through_commit_ms": 2344.712375,
+          "publication_ms": 1492.680833,
+          "confirmation_network_ms": 2618.4000000059605
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1394,
+        "publication": {
+          "publication_ms": 1371.568792,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1128
+        },
+        "timings": {
+          "decode_and_structure_ms": 12628.806374996202,
+          "trajectory_extract_ms": 653.527500006021,
+          "business_clean_and_identity_ms": 501.2132090050727,
+          "parse_total_ms": 13796.744375009439,
+          "gateway_parse_roundtrip_ms": 13947.602375,
+          "original_and_parse_database_ms": 101.912625,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 14232.559416,
+          "upload_service_ms": 14237.04425,
+          "upload_network_ms": 14427.59999999404,
+          "upload_to_review_render_ms": 477345.09999999404,
+          "confirmation_service_ms": 1723.422125,
+          "confirmation_commit_finalize_ms": 5.603167,
+          "confirmation_through_commit_ms": 1729.025292,
+          "publication_ms": 1371.568792,
+          "confirmation_network_ms": 1986.9000000059605
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1390,
+        "publication": {
+          "publication_ms": 1588.055416,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1129
+        },
+        "timings": {
+          "decode_and_structure_ms": 620.3236250003101,
+          "trajectory_extract_ms": 418.41537501022685,
+          "business_clean_and_identity_ms": 1398.736707997159,
+          "parse_total_ms": 2448.3070410060463,
+          "gateway_parse_roundtrip_ms": 2928.837459,
+          "original_and_parse_database_ms": 411.035292,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 3479.277083,
+          "upload_service_ms": 3498.055667,
+          "upload_network_ms": 3763.9000000059605,
+          "upload_to_review_render_ms": 476921.5,
+          "confirmation_service_ms": 2267.340708,
+          "confirmation_commit_finalize_ms": 33.802125,
+          "confirmation_through_commit_ms": 2301.142833,
+          "publication_ms": 1588.055416,
+          "confirmation_network_ms": 2511.800000011921
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1396,
+        "publication": {
+          "publication_ms": 1305.734334,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1130
+        },
+        "timings": {
+          "decode_and_structure_ms": 12604.295333003392,
+          "trajectory_extract_ms": 747.9947079991689,
+          "business_clean_and_identity_ms": 714.8352090007393,
+          "parse_total_ms": 14075.27062499139,
+          "gateway_parse_roundtrip_ms": 14300.175958,
+          "original_and_parse_database_ms": 122.514,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 14480.708125,
+          "upload_service_ms": 14485.794834,
+          "upload_network_ms": 14655.10000000894,
+          "upload_to_review_render_ms": 472484.799999997,
+          "confirmation_service_ms": 1607.226792,
+          "confirmation_commit_finalize_ms": 9.033958,
+          "confirmation_through_commit_ms": 1616.26075,
+          "publication_ms": 1305.734334,
+          "confirmation_network_ms": 1792.6000000089407
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1393,
+        "publication": {
+          "publication_ms": 1696.276459,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1131
+        },
+        "timings": {
+          "decode_and_structure_ms": 853.1939159875037,
+          "trajectory_extract_ms": 396.881000007852,
+          "business_clean_and_identity_ms": 1369.0095000056317,
+          "parse_total_ms": 2627.895500001614,
+          "gateway_parse_roundtrip_ms": 3038.612958,
+          "original_and_parse_database_ms": 339.182709,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 3536.257417,
+          "upload_service_ms": 3551.93475,
+          "upload_network_ms": 3864.8999999910593,
+          "upload_to_review_render_ms": 469740.39999999106,
+          "confirmation_service_ms": 2424.696292,
+          "confirmation_commit_finalize_ms": 30.52025,
+          "confirmation_through_commit_ms": 2455.216542,
+          "publication_ms": 1696.276459,
+          "confirmation_network_ms": 2670.3999999910593
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1398,
+        "publication": {
+          "publication_ms": 1466.618833,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1132
+        },
+        "timings": {
+          "decode_and_structure_ms": 13888.037249998888,
+          "trajectory_extract_ms": 686.9947499944828,
+          "business_clean_and_identity_ms": 724.9098330066772,
+          "parse_total_ms": 15310.134208004456,
+          "gateway_parse_roundtrip_ms": 15536.211917,
+          "original_and_parse_database_ms": 227.276375,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 15830.706208,
+          "upload_service_ms": 15835.834458,
+          "upload_network_ms": 16062.09999999404,
+          "upload_to_review_render_ms": 468805.1999999881,
+          "confirmation_service_ms": 1820.758375,
+          "confirmation_commit_finalize_ms": 7.560083,
+          "confirmation_through_commit_ms": 1828.318458,
+          "publication_ms": 1466.618833,
+          "confirmation_network_ms": 2058
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1395,
+        "publication": {
+          "publication_ms": 1835.328083,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1133
+        },
+        "timings": {
+          "decode_and_structure_ms": 2164.855249997345,
+          "trajectory_extract_ms": 417.1172500064131,
+          "business_clean_and_identity_ms": 1285.4394580062944,
+          "parse_total_ms": 3877.193708991399,
+          "gateway_parse_roundtrip_ms": 4257.6225,
+          "original_and_parse_database_ms": 284.119542,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 4684.255625,
+          "upload_service_ms": 4701.076875,
+          "upload_network_ms": 5289.4000000059605,
+          "upload_to_review_render_ms": 465226.09999999404,
+          "confirmation_service_ms": 2935.772584,
+          "confirmation_commit_finalize_ms": 36.724208,
+          "confirmation_through_commit_ms": 2972.496792,
+          "publication_ms": 1835.328083,
+          "confirmation_network_ms": 3226.4000000059605
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1400,
+        "publication": {
+          "publication_ms": 1813.462875,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1134
+        },
+        "timings": {
+          "decode_and_structure_ms": 14249.688790994696,
+          "trajectory_extract_ms": 659.0284170088125,
+          "business_clean_and_identity_ms": 582.3099999979604,
+          "parse_total_ms": 15503.366749995621,
+          "gateway_parse_roundtrip_ms": 15735.775209,
+          "original_and_parse_database_ms": 106.900042,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 15883.759209,
+          "upload_service_ms": 15887.983167,
+          "upload_network_ms": 16024.5,
+          "upload_to_review_render_ms": 462604.299999997,
+          "confirmation_service_ms": 3029.676167,
+          "confirmation_commit_finalize_ms": 5.702375,
+          "confirmation_through_commit_ms": 3035.378542,
+          "publication_ms": 1813.462875,
+          "confirmation_network_ms": 3236.1000000089407
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1397,
+        "publication": {
+          "publication_ms": 1619.9345,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1135
+        },
+        "timings": {
+          "decode_and_structure_ms": 1437.9772080137627,
+          "trajectory_extract_ms": 452.0558749936754,
+          "business_clean_and_identity_ms": 1389.2975829949137,
+          "parse_total_ms": 3287.4712079938035,
+          "gateway_parse_roundtrip_ms": 3693.271709,
+          "original_and_parse_database_ms": 296.198167,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 4074.088291,
+          "upload_service_ms": 4088.223583,
+          "upload_network_ms": 4399.399999991059,
+          "upload_to_review_render_ms": 459166.1999999881,
+          "confirmation_service_ms": 2554.953041,
+          "confirmation_commit_finalize_ms": 54.905959,
+          "confirmation_through_commit_ms": 2609.859,
+          "publication_ms": 1619.9345,
+          "confirmation_network_ms": 2915.3999999910593
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1402,
+        "publication": {
+          "publication_ms": 1246.257875,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1136
+        },
+        "timings": {
+          "decode_and_structure_ms": 15047.020625002915,
+          "trajectory_extract_ms": 881.2469580007019,
+          "business_clean_and_identity_ms": 660.5997500009835,
+          "parse_total_ms": 16602.35095799726,
+          "gateway_parse_roundtrip_ms": 16865.815042,
+          "original_and_parse_database_ms": 140.97375,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 17163.340042,
+          "upload_service_ms": 17168.830042,
+          "upload_network_ms": 17344.39999999106,
+          "upload_to_review_render_ms": 457467.6999999881,
+          "confirmation_service_ms": 1575.725583,
+          "confirmation_commit_finalize_ms": 5.476084,
+          "confirmation_through_commit_ms": 1581.201667,
+          "publication_ms": 1246.257875,
+          "confirmation_network_ms": 1934.2999999970198
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1399,
+        "publication": {
+          "publication_ms": 1500.307917,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1137
+        },
+        "timings": {
+          "decode_and_structure_ms": 1365.0812920095632,
+          "trajectory_extract_ms": 618.0437909933971,
+          "business_clean_and_identity_ms": 1585.4215410072356,
+          "parse_total_ms": 3580.157332995441,
+          "gateway_parse_roundtrip_ms": 4145.431709,
+          "original_and_parse_database_ms": 421.69825,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 4728.686167,
+          "upload_service_ms": 4749.344959,
+          "upload_network_ms": 5090.300000011921,
+          "upload_to_review_render_ms": 454190.5,
+          "confirmation_service_ms": 2506.859959,
+          "confirmation_commit_finalize_ms": 32.188583,
+          "confirmation_through_commit_ms": 2539.048542,
+          "publication_ms": 1500.307917,
+          "confirmation_network_ms": 2732.7999999970198
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1404,
+        "publication": {
+          "publication_ms": 1366.716167,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1138
+        },
+        "timings": {
+          "decode_and_structure_ms": 15202.72279100027,
+          "trajectory_extract_ms": 789.3755840050289,
+          "business_clean_and_identity_ms": 1919.2123749962775,
+          "parse_total_ms": 17929.467291993205,
+          "gateway_parse_roundtrip_ms": 18311.082083,
+          "original_and_parse_database_ms": 167.369791,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 18610.261292,
+          "upload_service_ms": 18618.445375,
+          "upload_network_ms": 18814.40000000596,
+          "upload_to_review_render_ms": 452256.09999999404,
+          "confirmation_service_ms": 1643.752958,
+          "confirmation_commit_finalize_ms": 5.82125,
+          "confirmation_through_commit_ms": 1649.574208,
+          "publication_ms": 1366.716167,
+          "confirmation_network_ms": 1840.5
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1401,
+        "publication": {
+          "publication_ms": 1568.840583,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1139
+        },
+        "timings": {
+          "decode_and_structure_ms": 2143.934833991807,
+          "trajectory_extract_ms": 545.5643330060411,
+          "business_clean_and_identity_ms": 1851.6500419937074,
+          "parse_total_ms": 4552.6675839937525,
+          "gateway_parse_roundtrip_ms": 5054.161,
+          "original_and_parse_database_ms": 487.255667,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 5650.438208,
+          "upload_service_ms": 5669.333167,
+          "upload_network_ms": 6020.9000000059605,
+          "upload_to_review_render_ms": 448419.59999999404,
+          "confirmation_service_ms": 2312.471166,
+          "confirmation_commit_finalize_ms": 31.546167,
+          "confirmation_through_commit_ms": 2344.017333,
+          "publication_ms": 1568.840583,
+          "confirmation_network_ms": 2566
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1406,
+        "publication": {
+          "publication_ms": 1133.96475,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1140
+        },
+        "timings": {
+          "decode_and_structure_ms": 19067.97912500042,
+          "trajectory_extract_ms": 802.0631660037907,
+          "business_clean_and_identity_ms": 597.4923749890877,
+          "parse_total_ms": 20478.904416013393,
+          "gateway_parse_roundtrip_ms": 20749.270625,
+          "original_and_parse_database_ms": 122.378292,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 20894.332583,
+          "upload_service_ms": 20899.072417,
+          "upload_network_ms": 21081.80000001192,
+          "upload_to_review_render_ms": 446208,
+          "confirmation_service_ms": 1397.836708,
+          "confirmation_commit_finalize_ms": 5.397167,
+          "confirmation_through_commit_ms": 1403.233875,
+          "publication_ms": 1133.96475,
+          "confirmation_network_ms": 1595.800000011921
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1403,
+        "publication": {
+          "publication_ms": 1825.646125,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1141
+        },
+        "timings": {
+          "decode_and_structure_ms": 1516.008790989872,
+          "trajectory_extract_ms": 569.1617499978747,
+          "business_clean_and_identity_ms": 1879.406416992424,
+          "parse_total_ms": 3974.3205410049995,
+          "gateway_parse_roundtrip_ms": 4504.550167,
+          "original_and_parse_database_ms": 373.618041,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 4992.2395,
+          "upload_service_ms": 5022.391083,
+          "upload_network_ms": 5414.199999988079,
+          "upload_to_review_render_ms": 441587.6999999881,
+          "confirmation_service_ms": 2563.79525,
+          "confirmation_commit_finalize_ms": 64.702125,
+          "confirmation_through_commit_ms": 2628.497375,
+          "publication_ms": 1825.646125,
+          "confirmation_network_ms": 2833.5999999940395
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1408,
+        "publication": {
+          "publication_ms": 1142.242666,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1142
+        },
+        "timings": {
+          "decode_and_structure_ms": 18839.002583001275,
+          "trajectory_extract_ms": 1046.2895420059795,
+          "business_clean_and_identity_ms": 1090.9677909949096,
+          "parse_total_ms": 20995.441917009884,
+          "gateway_parse_roundtrip_ms": 21354.050791,
+          "original_and_parse_database_ms": 199.042542,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 21616.141083,
+          "upload_service_ms": 21623.677583,
+          "upload_network_ms": 21833.09999999404,
+          "upload_to_review_render_ms": 439662.39999999106,
+          "confirmation_service_ms": 1391.575083,
+          "confirmation_commit_finalize_ms": 14.443208,
+          "confirmation_through_commit_ms": 1406.018291,
+          "publication_ms": 1142.242666,
+          "confirmation_network_ms": 1600.5999999940395
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1405,
+        "publication": {
+          "publication_ms": 1892.354167,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1143
+        },
+        "timings": {
+          "decode_and_structure_ms": 1312.968375001219,
+          "trajectory_extract_ms": 674.7964169917395,
+          "business_clean_and_identity_ms": 1633.8532079971628,
+          "parse_total_ms": 3632.45629100129,
+          "gateway_parse_roundtrip_ms": 4094.7725,
+          "original_and_parse_database_ms": 476.750667,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 4706.684542,
+          "upload_service_ms": 4729.259792,
+          "upload_network_ms": 5157.20000000298,
+          "upload_to_review_render_ms": 434542.59999999404,
+          "confirmation_service_ms": 2815.227833,
+          "confirmation_commit_finalize_ms": 47.193042,
+          "confirmation_through_commit_ms": 2862.420875,
+          "publication_ms": 1892.354167,
+          "confirmation_network_ms": 3079.9000000059605
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1409,
+        "publication": {
+          "publication_ms": 1400.293709,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1144
+        },
+        "timings": {
+          "decode_and_structure_ms": 15755.20562499878,
+          "trajectory_extract_ms": 1521.0821249929722,
+          "business_clean_and_identity_ms": 1540.6316659937147,
+          "parse_total_ms": 18926.66808400827,
+          "gateway_parse_roundtrip_ms": 19384.701084,
+          "original_and_parse_database_ms": 172.180958,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 19652.982792,
+          "upload_service_ms": 19661.797125,
+          "upload_network_ms": 19893.20000000298,
+          "upload_to_review_render_ms": 432950.09999999404,
+          "confirmation_service_ms": 1667.092417,
+          "confirmation_commit_finalize_ms": 5.993292,
+          "confirmation_through_commit_ms": 1673.085709,
+          "publication_ms": 1400.293709,
+          "confirmation_network_ms": 1865.1000000089407
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1407,
+        "publication": {
+          "publication_ms": 1875.724583,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1145
+        },
+        "timings": {
+          "decode_and_structure_ms": 2877.607500005979,
+          "trajectory_extract_ms": 620.2108339930419,
+          "business_clean_and_identity_ms": 2348.488625008031,
+          "parse_total_ms": 5862.378584002727,
+          "gateway_parse_roundtrip_ms": 6534.716042,
+          "original_and_parse_database_ms": 544.654042,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 7367.408125,
+          "upload_service_ms": 7395.949417,
+          "upload_network_ms": 7871.70000000298,
+          "upload_to_review_render_ms": 428473.89999999106,
+          "confirmation_service_ms": 2851.072625,
+          "confirmation_commit_finalize_ms": 830.47875,
+          "confirmation_through_commit_ms": 3681.551375,
+          "publication_ms": 1875.724583,
+          "confirmation_network_ms": 4479.70000000298
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1412,
+        "publication": {
+          "publication_ms": 1655.503334,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1146
+        },
+        "timings": {
+          "decode_and_structure_ms": 24013.135833010892,
+          "trajectory_extract_ms": 753.7567089893855,
+          "business_clean_and_identity_ms": 1061.1959999951068,
+          "parse_total_ms": 25839.542417001212,
+          "gateway_parse_roundtrip_ms": 26275.767292,
+          "original_and_parse_database_ms": 192.387875,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 26494.316666,
+          "upload_service_ms": 26502.90675,
+          "upload_network_ms": 26698.89999999106,
+          "upload_to_review_render_ms": 424710.89999999106,
+          "confirmation_service_ms": 2001.301375,
+          "confirmation_commit_finalize_ms": 7.998625,
+          "confirmation_through_commit_ms": 2009.3,
+          "publication_ms": 1655.503334,
+          "confirmation_network_ms": 2269.9000000059605
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1410,
+        "publication": {
+          "publication_ms": 1613.897,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1147
+        },
+        "timings": {
+          "decode_and_structure_ms": 2712.0244999969145,
+          "trajectory_extract_ms": 1483.925749998889,
+          "business_clean_and_identity_ms": 3210.801791996346,
+          "parse_total_ms": 7438.337790998048,
+          "gateway_parse_roundtrip_ms": 8507.434542,
+          "original_and_parse_database_ms": 763.541625,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 9378.056042,
+          "upload_service_ms": 9415.955084,
+          "upload_network_ms": 9919,
+          "upload_to_review_render_ms": 419646.59999999404,
+          "confirmation_service_ms": 2706.351208,
+          "confirmation_commit_finalize_ms": 25.35425,
+          "confirmation_through_commit_ms": 2731.705458,
+          "publication_ms": 1613.897,
+          "confirmation_network_ms": 3033.5
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1414,
+        "publication": {
+          "publication_ms": 1470.901833,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1148
+        },
+        "timings": {
+          "decode_and_structure_ms": 24203.502667005523,
+          "trajectory_extract_ms": 1395.442875000299,
+          "business_clean_and_identity_ms": 1108.613125004922,
+          "parse_total_ms": 26720.96775000682,
+          "gateway_parse_roundtrip_ms": 26987.177292,
+          "original_and_parse_database_ms": 155.13925,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 27262.013333,
+          "upload_service_ms": 27268.852625,
+          "upload_network_ms": 27498.19999998808,
+          "upload_to_review_render_ms": 417286.6999999881,
+          "confirmation_service_ms": 1740.204,
+          "confirmation_commit_finalize_ms": 18.721541,
+          "confirmation_through_commit_ms": 1758.925541,
+          "publication_ms": 1470.901833,
+          "confirmation_network_ms": 1930.2999999970198
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1411,
+        "publication": {
+          "publication_ms": 1442.42025,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1149
+        },
+        "timings": {
+          "decode_and_structure_ms": 1925.184125007945,
+          "trajectory_extract_ms": 1020.4588329943363,
+          "business_clean_and_identity_ms": 2987.8371249942575,
+          "parse_total_ms": 5954.257040997618,
+          "gateway_parse_roundtrip_ms": 6735.723417,
+          "original_and_parse_database_ms": 821.744917,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 7689.760458,
+          "upload_service_ms": 7738.658042,
+          "upload_network_ms": 8983.29999999702,
+          "upload_to_review_render_ms": 412431.1999999881,
+          "confirmation_service_ms": 2157.564666,
+          "confirmation_commit_finalize_ms": 28.190167,
+          "confirmation_through_commit_ms": 2185.754833,
+          "publication_ms": 1442.42025,
+          "confirmation_network_ms": 2386.2999999970198
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1416,
+        "publication": {
+          "publication_ms": 1209.680625,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1150
+        },
+        "timings": {
+          "decode_and_structure_ms": 20698.62291699974,
+          "trajectory_extract_ms": 1503.1874580017757,
+          "business_clean_and_identity_ms": 1310.7836250128457,
+          "parse_total_ms": 23526.78741600539,
+          "gateway_parse_roundtrip_ms": 24589.90225,
+          "original_and_parse_database_ms": 252.9525,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 24897.880875,
+          "upload_service_ms": 24912.044167,
+          "upload_network_ms": 25333.70000000298,
+          "upload_to_review_render_ms": 408521.39999999106,
+          "confirmation_service_ms": 1442.456125,
+          "confirmation_commit_finalize_ms": 10.120792,
+          "confirmation_through_commit_ms": 1452.576917,
+          "publication_ms": 1209.680625,
+          "confirmation_network_ms": 1586.0999999940395
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1413,
+        "publication": {
+          "publication_ms": 1696.14075,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1151
+        },
+        "timings": {
+          "decode_and_structure_ms": 2762.2549170046113,
+          "trajectory_extract_ms": 894.2581250012154,
+          "business_clean_and_identity_ms": 3013.7834170018323,
+          "parse_total_ms": 6683.355749992188,
+          "gateway_parse_roundtrip_ms": 7231.530833,
+          "original_and_parse_database_ms": 817.246833,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 8204.463083,
+          "upload_service_ms": 8270.154125,
+          "upload_network_ms": 8768,
+          "upload_to_review_render_ms": 402187.40000000596,
+          "confirmation_service_ms": 2483.972666,
+          "confirmation_commit_finalize_ms": 25.723375,
+          "confirmation_through_commit_ms": 2509.696041,
+          "publication_ms": 1696.14075,
+          "confirmation_network_ms": 2740.4000000059605
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1418,
+        "publication": {
+          "publication_ms": 1220.046166,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1152
+        },
+        "timings": {
+          "decode_and_structure_ms": 21580.707416011137,
+          "trajectory_extract_ms": 1560.0493339879904,
+          "business_clean_and_identity_ms": 1782.5205840053968,
+          "parse_total_ms": 24974.22854199249,
+          "gateway_parse_roundtrip_ms": 25494.175667,
+          "original_and_parse_database_ms": 375.11675,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 26502.272666,
+          "upload_service_ms": 26519.980291,
+          "upload_network_ms": 26831.79999999702,
+          "upload_to_review_render_ms": 397405.6999999881,
+          "confirmation_service_ms": 1492.892209,
+          "confirmation_commit_finalize_ms": 5.563416,
+          "confirmation_through_commit_ms": 1498.455625,
+          "publication_ms": 1220.046166,
+          "confirmation_network_ms": 1668.3999999910593
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1415,
+        "publication": {
+          "publication_ms": 1526.169667,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1153
+        },
+        "timings": {
+          "decode_and_structure_ms": 2487.85874999885,
+          "trajectory_extract_ms": 714.4790419988567,
+          "business_clean_and_identity_ms": 3554.1020419914275,
+          "parse_total_ms": 6782.951416011201,
+          "gateway_parse_roundtrip_ms": 7664.238209,
+          "original_and_parse_database_ms": 631.040417,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 8399.049625,
+          "upload_service_ms": 8480.357625,
+          "upload_network_ms": 9966.70000000298,
+          "upload_to_review_render_ms": 391879.09999999404,
+          "confirmation_service_ms": 2169.38825,
+          "confirmation_commit_finalize_ms": 48.353791,
+          "confirmation_through_commit_ms": 2217.742041,
+          "publication_ms": 1526.169667,
+          "confirmation_network_ms": 2413.9000000059605
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1420,
+        "publication": {
+          "publication_ms": 1332.391792,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1154
+        },
+        "timings": {
+          "decode_and_structure_ms": 30260.17337500525,
+          "trajectory_extract_ms": 3501.5918749995762,
+          "business_clean_and_identity_ms": 2768.8788329978706,
+          "parse_total_ms": 36601.19729199505,
+          "gateway_parse_roundtrip_ms": 37837.298541,
+          "original_and_parse_database_ms": 843.602334,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 39492.383584,
+          "upload_service_ms": 39529.136042,
+          "upload_network_ms": 39849.30000001192,
+          "upload_to_review_render_ms": 389263.5,
+          "confirmation_service_ms": 1596.944458,
+          "confirmation_commit_finalize_ms": 12.62225,
+          "confirmation_through_commit_ms": 1609.566708,
+          "publication_ms": 1332.391792,
+          "confirmation_network_ms": 1799.2999999970198
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1417,
+        "publication": {
+          "publication_ms": 1598.457708,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1155
+        },
+        "timings": {
+          "decode_and_structure_ms": 1270.5179999902612,
+          "trajectory_extract_ms": 755.7131670037052,
+          "business_clean_and_identity_ms": 2743.496708004386,
+          "parse_total_ms": 4791.015374998096,
+          "gateway_parse_roundtrip_ms": 5679.955791,
+          "original_and_parse_database_ms": 938.505875,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 6779.852,
+          "upload_service_ms": 7152.401417,
+          "upload_network_ms": 8404.39999999106,
+          "upload_to_review_render_ms": 381144.89999999106,
+          "confirmation_service_ms": 2313.9005,
+          "confirmation_commit_finalize_ms": 30.225875,
+          "confirmation_through_commit_ms": 2344.126375,
+          "publication_ms": 1598.457708,
+          "confirmation_network_ms": 2563.699999988079
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1423,
+        "publication": {
+          "publication_ms": 1553.067584,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1156
+        },
+        "timings": {
+          "decode_and_structure_ms": 46458.20845900744,
+          "trajectory_extract_ms": 1596.1840829986613,
+          "business_clean_and_identity_ms": 1294.6153329976369,
+          "parse_total_ms": 49374.44291599968,
+          "gateway_parse_roundtrip_ms": 49713.691958,
+          "original_and_parse_database_ms": 290.775125,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 50185.04425,
+          "upload_service_ms": 50196.06225,
+          "upload_network_ms": 50503.29999999702,
+          "upload_to_review_render_ms": 380272.59999999404,
+          "confirmation_service_ms": 1856.596,
+          "confirmation_commit_finalize_ms": 16.191625,
+          "confirmation_through_commit_ms": 1872.787625,
+          "publication_ms": 1553.067584,
+          "confirmation_network_ms": 2079.5
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1419,
+        "publication": {
+          "publication_ms": 2469.024333,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1157
+        },
+        "timings": {
+          "decode_and_structure_ms": 1363.8368329993682,
+          "trajectory_extract_ms": 1005.823125000461,
+          "business_clean_and_identity_ms": 3676.0089169983985,
+          "parse_total_ms": 6087.24408299895,
+          "gateway_parse_roundtrip_ms": 7486.441333,
+          "original_and_parse_database_ms": 1584.093375,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 9285.25525,
+          "upload_service_ms": 9346.874042,
+          "upload_network_ms": 10019.5,
+          "upload_to_review_render_ms": 370953.299999997,
+          "confirmation_service_ms": 3514.951584,
+          "confirmation_commit_finalize_ms": 33.443166,
+          "confirmation_through_commit_ms": 3548.39475,
+          "publication_ms": 2469.024333,
+          "confirmation_network_ms": 3812.0999999940395
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1424,
+        "publication": {
+          "publication_ms": 2000.185125,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1158
+        },
+        "timings": {
+          "decode_and_structure_ms": 40430.078042001696,
+          "trajectory_extract_ms": 1159.2323330114596,
+          "business_clean_and_identity_ms": 793.0320409941487,
+          "parse_total_ms": 42397.729999996955,
+          "gateway_parse_roundtrip_ms": 42889.191375,
+          "original_and_parse_database_ms": 196.885958,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 43220.687125,
+          "upload_service_ms": 43228.250834,
+          "upload_network_ms": 43564.5,
+          "upload_to_review_render_ms": 369642.89999999106,
+          "confirmation_service_ms": 2752.172458,
+          "confirmation_commit_finalize_ms": 13.090167,
+          "confirmation_through_commit_ms": 2765.262625,
+          "publication_ms": 2000.185125,
+          "confirmation_network_ms": 2971
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1421,
+        "publication": {
+          "publication_ms": 1599.427875,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1159
+        },
+        "timings": {
+          "decode_and_structure_ms": 5255.814292002469,
+          "trajectory_extract_ms": 2188.5648329916876,
+          "business_clean_and_identity_ms": 4613.719333996414,
+          "parse_total_ms": 12088.110791999497,
+          "gateway_parse_roundtrip_ms": 13784.076125,
+          "original_and_parse_database_ms": 1207.883417,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 15649.43175,
+          "upload_service_ms": 15721.488625,
+          "upload_network_ms": 17463.79999999702,
+          "upload_to_review_render_ms": 358919.89999999106,
+          "confirmation_service_ms": 2519.566583,
+          "confirmation_commit_finalize_ms": 41.931167,
+          "confirmation_through_commit_ms": 2561.49775,
+          "publication_ms": 1599.427875,
+          "confirmation_network_ms": 2795.8999999910593
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1426,
+        "publication": {
+          "publication_ms": 1761.174917,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1160
+        },
+        "timings": {
+          "decode_and_structure_ms": 27609.07804199087,
+          "trajectory_extract_ms": 1224.5087080082158,
+          "business_clean_and_identity_ms": 1211.5335419948678,
+          "parse_total_ms": 30063.04383400129,
+          "gateway_parse_roundtrip_ms": 30676.564458,
+          "original_and_parse_database_ms": 223.47375,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 32061.897791,
+          "upload_service_ms": 32072.622208,
+          "upload_network_ms": 32527,
+          "upload_to_review_render_ms": 348271.09999999404,
+          "confirmation_service_ms": 2147.89075,
+          "confirmation_commit_finalize_ms": 8.792917,
+          "confirmation_through_commit_ms": 2156.683667,
+          "publication_ms": 1761.174917,
+          "confirmation_network_ms": 2368.2999999970198
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1422,
+        "publication": {
+          "publication_ms": 1596.937542,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1161
+        },
+        "timings": {
+          "decode_and_structure_ms": 1156.5657089959132,
+          "trajectory_extract_ms": 866.0788330016658,
+          "business_clean_and_identity_ms": 3148.595833001309,
+          "parse_total_ms": 5187.089541010209,
+          "gateway_parse_roundtrip_ms": 5817.293792,
+          "original_and_parse_database_ms": 840.9675,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 6811.902667,
+          "upload_service_ms": 6858.509208,
+          "upload_network_ms": 7432.29999999702,
+          "upload_to_review_render_ms": 339689.89999999106,
+          "confirmation_service_ms": 2461.1375,
+          "confirmation_commit_finalize_ms": 23.774833,
+          "confirmation_through_commit_ms": 2484.912333,
+          "publication_ms": 1596.937542,
+          "confirmation_network_ms": 2726.4000000059605
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1428,
+        "publication": {
+          "publication_ms": 1845.911375,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1162
+        },
+        "timings": {
+          "decode_and_structure_ms": 24733.878333005123,
+          "trajectory_extract_ms": 1361.1791669973172,
+          "business_clean_and_identity_ms": 1882.5366249948274,
+          "parse_total_ms": 28002.53829199937,
+          "gateway_parse_roundtrip_ms": 28483.439625,
+          "original_and_parse_database_ms": 264.864458,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 28789.465334,
+          "upload_service_ms": 28801.377042,
+          "upload_network_ms": 29063.20000000298,
+          "upload_to_review_render_ms": 330901.299999997,
+          "confirmation_service_ms": 2116.315708,
+          "confirmation_commit_finalize_ms": 5.929583,
+          "confirmation_through_commit_ms": 2122.245291,
+          "publication_ms": 1845.911375,
+          "confirmation_network_ms": 2303.3999999910593
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1425,
+        "publication": {
+          "publication_ms": 1510.926708,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1163
+        },
+        "timings": {
+          "decode_and_structure_ms": 2076.7082499951357,
+          "trajectory_extract_ms": 1171.9853340036934,
+          "business_clean_and_identity_ms": 3378.749625000637,
+          "parse_total_ms": 6643.453000011505,
+          "gateway_parse_roundtrip_ms": 7268.325875,
+          "original_and_parse_database_ms": 767.310458,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 8741.721334,
+          "upload_service_ms": 8813.34725,
+          "upload_network_ms": 9351.20000000298,
+          "upload_to_review_render_ms": 329094.799999997,
+          "confirmation_service_ms": 2209.155792,
+          "confirmation_commit_finalize_ms": 40.718083,
+          "confirmation_through_commit_ms": 2249.873875,
+          "publication_ms": 1510.926708,
+          "confirmation_network_ms": 2466.5
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1429,
+        "publication": {
+          "publication_ms": 1396.448583,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1164
+        },
+        "timings": {
+          "decode_and_structure_ms": 18917.182917008176,
+          "trajectory_extract_ms": 1502.3268749937415,
+          "business_clean_and_identity_ms": 1903.6746250058059,
+          "parse_total_ms": 22352.80925000552,
+          "gateway_parse_roundtrip_ms": 23367.947208,
+          "original_and_parse_database_ms": 385.782459,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 24031.99475,
+          "upload_service_ms": 24050.272208,
+          "upload_network_ms": 24441.5,
+          "upload_to_review_render_ms": 325572.5,
+          "confirmation_service_ms": 1669.782292,
+          "confirmation_commit_finalize_ms": 6.972333,
+          "confirmation_through_commit_ms": 1676.754625,
+          "publication_ms": 1396.448583,
+          "confirmation_network_ms": 1852.8999999910593
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1427,
+        "publication": {
+          "publication_ms": 1446.212584,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1165
+        },
+        "timings": {
+          "decode_and_structure_ms": 1814.4140000076732,
+          "trajectory_extract_ms": 954.352040993399,
+          "business_clean_and_identity_ms": 2413.020583000616,
+          "parse_total_ms": 5193.816541999695,
+          "gateway_parse_roundtrip_ms": 5848.191625,
+          "original_and_parse_database_ms": 880.25025,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 7468.086791,
+          "upload_service_ms": 7512.9195,
+          "upload_network_ms": 8481.09999999404,
+          "upload_to_review_render_ms": 318320.6999999881,
+          "confirmation_service_ms": 2288.719792,
+          "confirmation_commit_finalize_ms": 49.831416,
+          "confirmation_through_commit_ms": 2338.551208,
+          "publication_ms": 1446.212584,
+          "confirmation_network_ms": 2570
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1432,
+        "publication": {
+          "publication_ms": 1262.747583,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1166
+        },
+        "timings": {
+          "decode_and_structure_ms": 24994.995041008224,
+          "trajectory_extract_ms": 1476.0475419898285,
+          "business_clean_and_identity_ms": 2185.622290999163,
+          "parse_total_ms": 28680.09254199569,
+          "gateway_parse_roundtrip_ms": 29112.44925,
+          "original_and_parse_database_ms": 266.850667,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 29412.024667,
+          "upload_service_ms": 29421.553417,
+          "upload_network_ms": 29692.70000000298,
+          "upload_to_review_render_ms": 315086.59999999404,
+          "confirmation_service_ms": 1559.56775,
+          "confirmation_commit_finalize_ms": 7.752,
+          "confirmation_through_commit_ms": 1567.31975,
+          "publication_ms": 1262.747583,
+          "confirmation_network_ms": 1828.6000000089407
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1430,
+        "publication": {
+          "publication_ms": 1722.997625,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1167
+        },
+        "timings": {
+          "decode_and_structure_ms": 5098.051958993892,
+          "trajectory_extract_ms": 1128.2987910090014,
+          "business_clean_and_identity_ms": 3345.2875000075437,
+          "parse_total_ms": 9596.292917005485,
+          "gateway_parse_roundtrip_ms": 10325.217792,
+          "original_and_parse_database_ms": 536.708917,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 11135.993,
+          "upload_service_ms": 11163.316875,
+          "upload_network_ms": 11804.20000000298,
+          "upload_to_review_render_ms": 307771.60000000894,
+          "confirmation_service_ms": 2484.933291,
+          "confirmation_commit_finalize_ms": 48.340209,
+          "confirmation_through_commit_ms": 2533.2735,
+          "publication_ms": 1722.997625,
+          "confirmation_network_ms": 2788.4000000059605
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1435,
+        "publication": {
+          "publication_ms": 1147.360041,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1168
+        },
+        "timings": {
+          "decode_and_structure_ms": 28650.849333993392,
+          "trajectory_extract_ms": 1418.3814160060138,
+          "business_clean_and_identity_ms": 1764.278959002695,
+          "parse_total_ms": 31879.820166999707,
+          "gateway_parse_roundtrip_ms": 32765.923584,
+          "original_and_parse_database_ms": 385.22725,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 33204.452292,
+          "upload_service_ms": 33228.467625,
+          "upload_network_ms": 33785.70000000298,
+          "upload_to_review_render_ms": 300702.60000000894,
+          "confirmation_service_ms": 1422.28325,
+          "confirmation_commit_finalize_ms": 6.331542,
+          "confirmation_through_commit_ms": 1428.614792,
+          "publication_ms": 1147.360041,
+          "confirmation_network_ms": 1642.5999999940395
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1431,
+        "publication": {
+          "publication_ms": 1773.738416,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1169
+        },
+        "timings": {
+          "decode_and_structure_ms": 2682.6823330047773,
+          "trajectory_extract_ms": 1023.9598750049481,
+          "business_clean_and_identity_ms": 3795.7852090039523,
+          "parse_total_ms": 7529.5458330074325,
+          "gateway_parse_roundtrip_ms": 8350.988458,
+          "original_and_parse_database_ms": 572.61925,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 9279.506333,
+          "upload_service_ms": 9314.192625,
+          "upload_network_ms": 9800.29999999702,
+          "upload_to_review_render_ms": 299991.90000000596,
+          "confirmation_service_ms": 2862.26475,
+          "confirmation_commit_finalize_ms": 61.076875,
+          "confirmation_through_commit_ms": 2923.341625,
+          "publication_ms": 1773.738416,
+          "confirmation_network_ms": 3147.3999999910593
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1436,
+        "publication": {
+          "publication_ms": 2076.158958,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1170
+        },
+        "timings": {
+          "decode_and_structure_ms": 30003.1127090042,
+          "trajectory_extract_ms": 1777.8909159969771,
+          "business_clean_and_identity_ms": 1128.47400001192,
+          "parse_total_ms": 32934.23508400156,
+          "gateway_parse_roundtrip_ms": 33318.141333,
+          "original_and_parse_database_ms": 183.963625,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 33619.255209,
+          "upload_service_ms": 33627.529417,
+          "upload_network_ms": 34144.60000000894,
+          "upload_to_review_render_ms": 294620.10000000894,
+          "confirmation_service_ms": 2494.573208,
+          "confirmation_commit_finalize_ms": 9.611375,
+          "confirmation_through_commit_ms": 2504.184583,
+          "publication_ms": 2076.158958,
+          "confirmation_network_ms": 2842.9000000059605
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1433,
+        "publication": {
+          "publication_ms": 1720.979834,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1171
+        },
+        "timings": {
+          "decode_and_structure_ms": 2918.627084000036,
+          "trajectory_extract_ms": 1378.4872079995694,
+          "business_clean_and_identity_ms": 3194.8105829942506,
+          "parse_total_ms": 7512.318458000664,
+          "gateway_parse_roundtrip_ms": 8387.1485,
+          "original_and_parse_database_ms": 1007.495791,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 9647.411917,
+          "upload_service_ms": 9689.038167,
+          "upload_network_ms": 10444.70000000298,
+          "upload_to_review_render_ms": 288985.40000000596,
+          "confirmation_service_ms": 2741.586417,
+          "confirmation_commit_finalize_ms": 63.521083,
+          "confirmation_through_commit_ms": 2805.1075,
+          "publication_ms": 1720.979834,
+          "confirmation_network_ms": 3105
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1438,
+        "publication": {
+          "publication_ms": 1347.195291,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1172
+        },
+        "timings": {
+          "decode_and_structure_ms": 29981.988041996374,
+          "trajectory_extract_ms": 1485.760208001011,
+          "business_clean_and_identity_ms": 1188.2646669982933,
+          "parse_total_ms": 32673.52724999364,
+          "gateway_parse_roundtrip_ms": 33365.186833,
+          "original_and_parse_database_ms": 255.966541,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 34125.66175,
+          "upload_service_ms": 34137.056416,
+          "upload_network_ms": 34660.70000000298,
+          "upload_to_review_render_ms": 284473.40000000596,
+          "confirmation_service_ms": 1648.691959,
+          "confirmation_commit_finalize_ms": 6.582041,
+          "confirmation_through_commit_ms": 1655.274,
+          "publication_ms": 1347.195291,
+          "confirmation_network_ms": 2118.5999999940395
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1434,
+        "publication": {
+          "publication_ms": 1930.566041,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1173
+        },
+        "timings": {
+          "decode_and_structure_ms": 1597.6524580037221,
+          "trajectory_extract_ms": 1417.0722089911578,
+          "business_clean_and_identity_ms": 3862.8536670003086,
+          "parse_total_ms": 6928.452167005162,
+          "gateway_parse_roundtrip_ms": 7844.8375,
+          "original_and_parse_database_ms": 955.572583,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 9037.60125,
+          "upload_service_ms": 9092.296792,
+          "upload_network_ms": 9676.89999999106,
+          "upload_to_review_render_ms": 276211.799999997,
+          "confirmation_service_ms": 2848.919834,
+          "confirmation_commit_finalize_ms": 59.618583,
+          "confirmation_through_commit_ms": 2908.538417,
+          "publication_ms": 1930.566041,
+          "confirmation_network_ms": 3136.9000000059605
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1440,
+        "publication": {
+          "publication_ms": 1550.444375,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1174
+        },
+        "timings": {
+          "decode_and_structure_ms": 24809.98066700704,
+          "trajectory_extract_ms": 1498.5766659956425,
+          "business_clean_and_identity_ms": 1815.8537919953233,
+          "parse_total_ms": 28167.336291997344,
+          "gateway_parse_roundtrip_ms": 28832.350375,
+          "original_and_parse_database_ms": 199.800208,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 29386.2745,
+          "upload_service_ms": 29396.261,
+          "upload_network_ms": 29989.90000000596,
+          "upload_to_review_render_ms": 264594.700000003,
+          "confirmation_service_ms": 1876.270667,
+          "confirmation_commit_finalize_ms": 7.679208,
+          "confirmation_through_commit_ms": 1883.949875,
+          "publication_ms": 1550.444375,
+          "confirmation_network_ms": 2145.199999988079
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1437,
+        "publication": {
+          "publication_ms": 1559.933291,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1175
+        },
+        "timings": {
+          "decode_and_structure_ms": 1842.2856669931207,
+          "trajectory_extract_ms": 908.4601659997134,
+          "business_clean_and_identity_ms": 3321.8338750011753,
+          "parse_total_ms": 6096.412416998646,
+          "gateway_parse_roundtrip_ms": 6778.770291,
+          "original_and_parse_database_ms": 627.932291,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 9110.171541,
+          "upload_service_ms": 9151.16325,
+          "upload_network_ms": 9723.300000011921,
+          "upload_to_review_render_ms": 263404.60000000894,
+          "confirmation_service_ms": 2350.985125,
+          "confirmation_commit_finalize_ms": 18.19325,
+          "confirmation_through_commit_ms": 2369.178375,
+          "publication_ms": 1559.933291,
+          "confirmation_network_ms": 2587.0999999940395
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1442,
+        "publication": {
+          "publication_ms": 1301.022167,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1176
+        },
+        "timings": {
+          "decode_and_structure_ms": 25718.74699999171,
+          "trajectory_extract_ms": 1887.1754580031848,
+          "business_clean_and_identity_ms": 1230.7995000010123,
+          "parse_total_ms": 28856.521707988577,
+          "gateway_parse_roundtrip_ms": 29160.046959,
+          "original_and_parse_database_ms": 296.994625,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 29497.570833,
+          "upload_service_ms": 29507.779125,
+          "upload_network_ms": 29968.79999999702,
+          "upload_to_review_render_ms": 259880.90000000596,
+          "confirmation_service_ms": 1551.741583,
+          "confirmation_commit_finalize_ms": 6.977125,
+          "confirmation_through_commit_ms": 1558.718708,
+          "publication_ms": 1301.022167,
+          "confirmation_network_ms": 1710.5
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1439,
+        "publication": {
+          "publication_ms": 1680.724916,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1177
+        },
+        "timings": {
+          "decode_and_structure_ms": 2243.861333001405,
+          "trajectory_extract_ms": 1201.8038749956759,
+          "business_clean_and_identity_ms": 2659.7509999992326,
+          "parse_total_ms": 6123.267584000132,
+          "gateway_parse_roundtrip_ms": 6865.675084,
+          "original_and_parse_database_ms": 727.632625,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 7942.637459,
+          "upload_service_ms": 7980.42375,
+          "upload_network_ms": 8449.10000000894,
+          "upload_to_review_render_ms": 252112.40000000596,
+          "confirmation_service_ms": 2584.400542,
+          "confirmation_commit_finalize_ms": 66.444792,
+          "confirmation_through_commit_ms": 2650.845334,
+          "publication_ms": 1680.724916,
+          "confirmation_network_ms": 3809.5
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1443,
+        "publication": {
+          "publication_ms": 1381.892083,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1178
+        },
+        "timings": {
+          "decode_and_structure_ms": 23787.07662501256,
+          "trajectory_extract_ms": 1841.6141659981804,
+          "business_clean_and_identity_ms": 1556.4298329991288,
+          "parse_total_ms": 27205.815374996746,
+          "gateway_parse_roundtrip_ms": 27682.380084,
+          "original_and_parse_database_ms": 177.217791,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 27914.539416,
+          "upload_service_ms": 27922.4535,
+          "upload_network_ms": 28238.5,
+          "upload_to_review_render_ms": 248988,
+          "confirmation_service_ms": 1778.746167,
+          "confirmation_commit_finalize_ms": 11.261083,
+          "confirmation_through_commit_ms": 1790.00725,
+          "publication_ms": 1381.892083,
+          "confirmation_network_ms": 2378.2000000029802
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1441,
+        "publication": {
+          "publication_ms": 2252.420583,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1179
+        },
+        "timings": {
+          "decode_and_structure_ms": 2157.8752500063274,
+          "trajectory_extract_ms": 1359.4835410040105,
+          "business_clean_and_identity_ms": 4632.686999990256,
+          "parse_total_ms": 8188.282915987656,
+          "gateway_parse_roundtrip_ms": 9548.942584,
+          "original_and_parse_database_ms": 682.943,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 10446.393542,
+          "upload_service_ms": 10476.2665,
+          "upload_network_ms": 11692.09999999404,
+          "upload_to_review_render_ms": 241340.79999999702,
+          "confirmation_service_ms": 3271.897084,
+          "confirmation_commit_finalize_ms": 36.161833,
+          "confirmation_through_commit_ms": 3308.058917,
+          "publication_ms": 2252.420583,
+          "confirmation_network_ms": 3523.2999999970198
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1446,
+        "publication": {
+          "publication_ms": 1268.806333,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1180
+        },
+        "timings": {
+          "decode_and_structure_ms": 26829.54704100848,
+          "trajectory_extract_ms": 1668.591291992925,
+          "business_clean_and_identity_ms": 1447.8064580034697,
+          "parse_total_ms": 29980.946374998894,
+          "gateway_parse_roundtrip_ms": 30447.76325,
+          "original_and_parse_database_ms": 187.886917,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 30718.12375,
+          "upload_service_ms": 30726.853041,
+          "upload_network_ms": 31055.40000000596,
+          "upload_to_review_render_ms": 233837.20000000298,
+          "confirmation_service_ms": 1539.292459,
+          "confirmation_commit_finalize_ms": 8.166,
+          "confirmation_through_commit_ms": 1547.458459,
+          "publication_ms": 1268.806333,
+          "confirmation_network_ms": 1748.5
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1444,
+        "publication": {
+          "publication_ms": 2100.474,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1181
+        },
+        "timings": {
+          "decode_and_structure_ms": 1761.9614580034977,
+          "trajectory_extract_ms": 1208.871166993049,
+          "business_clean_and_identity_ms": 4298.033458006103,
+          "parse_total_ms": 7295.710999998846,
+          "gateway_parse_roundtrip_ms": 8326.25375,
+          "original_and_parse_database_ms": 866.316834,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 9549.402125,
+          "upload_service_ms": 9601.78025,
+          "upload_network_ms": 10310.70000000298,
+          "upload_to_review_render_ms": 227852.60000000894,
+          "confirmation_service_ms": 2983.170334,
+          "confirmation_commit_finalize_ms": 49.20225,
+          "confirmation_through_commit_ms": 3032.372584,
+          "publication_ms": 2100.474,
+          "confirmation_network_ms": 3272.7000000029802
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1448,
+        "publication": {
+          "publication_ms": 1403.530708,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1182
+        },
+        "timings": {
+          "decode_and_structure_ms": 27577.06424999924,
+          "trajectory_extract_ms": 1374.232333007967,
+          "business_clean_and_identity_ms": 984.6096250112168,
+          "parse_total_ms": 29977.46041699429,
+          "gateway_parse_roundtrip_ms": 30309.231792,
+          "original_and_parse_database_ms": 190.1885,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 30834.330417,
+          "upload_service_ms": 30843.177083,
+          "upload_network_ms": 31190.09999999404,
+          "upload_to_review_render_ms": 226691.20000000298,
+          "confirmation_service_ms": 1678.184708,
+          "confirmation_commit_finalize_ms": 9.585125,
+          "confirmation_through_commit_ms": 1687.769833,
+          "publication_ms": 1403.530708,
+          "confirmation_network_ms": 1957.2999999970198
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1445,
+        "publication": {
+          "publication_ms": 1816.894333,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1183
+        },
+        "timings": {
+          "decode_and_structure_ms": 1345.5342079978436,
+          "trajectory_extract_ms": 1746.8883340043249,
+          "business_clean_and_identity_ms": 3067.276542002219,
+          "parse_total_ms": 6219.191124997451,
+          "gateway_parse_roundtrip_ms": 7996.158625,
+          "original_and_parse_database_ms": 626.94,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 8769.065583,
+          "upload_service_ms": 8806.233083,
+          "upload_network_ms": 9348.90000000596,
+          "upload_to_review_render_ms": 220091.90000000596,
+          "confirmation_service_ms": 2585.823708,
+          "confirmation_commit_finalize_ms": 51.9225,
+          "confirmation_through_commit_ms": 2637.746208,
+          "publication_ms": 1816.894333,
+          "confirmation_network_ms": 2884
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1450,
+        "publication": {
+          "publication_ms": 1394.468,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1184
+        },
+        "timings": {
+          "decode_and_structure_ms": 25004.498916998273,
+          "trajectory_extract_ms": 1735.0205420079874,
+          "business_clean_and_identity_ms": 1791.0082919988781,
+          "parse_total_ms": 28550.001166004222,
+          "gateway_parse_roundtrip_ms": 28988.850208,
+          "original_and_parse_database_ms": 232.70725,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 30142.888708,
+          "upload_service_ms": 30152.717542,
+          "upload_network_ms": 30482.30000001192,
+          "upload_to_review_render_ms": 215473.70000000298,
+          "confirmation_service_ms": 1717.645625,
+          "confirmation_commit_finalize_ms": 7.900042,
+          "confirmation_through_commit_ms": 1725.545667,
+          "publication_ms": 1394.468,
+          "confirmation_network_ms": 2038
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1447,
+        "publication": {
+          "publication_ms": 1625.649834,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1185
+        },
+        "timings": {
+          "decode_and_structure_ms": 2393.7042500037933,
+          "trajectory_extract_ms": 1104.774624996935,
+          "business_clean_and_identity_ms": 3432.121666002786,
+          "parse_total_ms": 6953.306499999599,
+          "gateway_parse_roundtrip_ms": 7820.863167,
+          "original_and_parse_database_ms": 945.900416,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 8885.925333,
+          "upload_service_ms": 8928.111916,
+          "upload_network_ms": 9835.79999999702,
+          "upload_to_review_render_ms": 209566.5,
+          "confirmation_service_ms": 2357.722375,
+          "confirmation_commit_finalize_ms": 34.601833,
+          "confirmation_through_commit_ms": 2392.324208,
+          "publication_ms": 1625.649834,
+          "confirmation_network_ms": 2595.0999999940395
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1453,
+        "publication": {
+          "publication_ms": 1303.810458,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1186
+        },
+        "timings": {
+          "decode_and_structure_ms": 31233.709874999477,
+          "trajectory_extract_ms": 2004.63112500438,
+          "business_clean_and_identity_ms": 1677.0331660081865,
+          "parse_total_ms": 34947.56541699462,
+          "gateway_parse_roundtrip_ms": 35662.484416,
+          "original_and_parse_database_ms": 392.230916,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 36160.746375,
+          "upload_service_ms": 36178.67975,
+          "upload_network_ms": 36499.5,
+          "upload_to_review_render_ms": 202188.89999999106,
+          "confirmation_service_ms": 1609.628667,
+          "confirmation_commit_finalize_ms": 22.706208,
+          "confirmation_through_commit_ms": 1632.334875,
+          "publication_ms": 1303.810458,
+          "confirmation_network_ms": 1904.6000000089407
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1449,
+        "publication": {
+          "publication_ms": 2043.094292,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1187
+        },
+        "timings": {
+          "decode_and_structure_ms": 2184.46191700059,
+          "trajectory_extract_ms": 855.1498750020983,
+          "business_clean_and_identity_ms": 2783.828166007879,
+          "parse_total_ms": 5845.659708997118,
+          "gateway_parse_roundtrip_ms": 6746.05075,
+          "original_and_parse_database_ms": 1118.862375,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 7999.392125,
+          "upload_service_ms": 8130.303291,
+          "upload_network_ms": 8804.39999999106,
+          "upload_to_review_render_ms": 197778.59999999404,
+          "confirmation_service_ms": 3031.501125,
+          "confirmation_commit_finalize_ms": 42.493375,
+          "confirmation_through_commit_ms": 3073.9945,
+          "publication_ms": 2043.094292,
+          "confirmation_network_ms": 3330.4000000059605
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1454,
+        "publication": {
+          "publication_ms": 1222.341875,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1188
+        },
+        "timings": {
+          "decode_and_structure_ms": 30126.50566699449,
+          "trajectory_extract_ms": 1350.9288330096751,
+          "business_clean_and_identity_ms": 1073.8334159977967,
+          "parse_total_ms": 32569.089750002604,
+          "gateway_parse_roundtrip_ms": 32899.0325,
+          "original_and_parse_database_ms": 171.957667,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 33179.669542,
+          "upload_service_ms": 33189.25225,
+          "upload_network_ms": 33426.20000000298,
+          "upload_to_review_render_ms": 194885.70000000298,
+          "confirmation_service_ms": 1482.018833,
+          "confirmation_commit_finalize_ms": 8.7335,
+          "confirmation_through_commit_ms": 1490.752333,
+          "publication_ms": 1222.341875,
+          "confirmation_network_ms": 1732
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1451,
+        "publication": {
+          "publication_ms": 1390.575625,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1189
+        },
+        "timings": {
+          "decode_and_structure_ms": 2157.4284169910243,
+          "trajectory_extract_ms": 1072.0937500009313,
+          "business_clean_and_identity_ms": 3073.777792000328,
+          "parse_total_ms": 6322.136041999329,
+          "gateway_parse_roundtrip_ms": 7070.283042,
+          "original_and_parse_database_ms": 908.162667,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 8190.494875,
+          "upload_service_ms": 8230.877208,
+          "upload_network_ms": 8806.800000011921,
+          "upload_to_review_render_ms": 187182.20000000298,
+          "confirmation_service_ms": 2087.57875,
+          "confirmation_commit_finalize_ms": 72.371333,
+          "confirmation_through_commit_ms": 2159.950083,
+          "publication_ms": 1390.575625,
+          "confirmation_network_ms": 2396
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1456,
+        "publication": {
+          "publication_ms": 1381.058,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1190
+        },
+        "timings": {
+          "decode_and_structure_ms": 23960.280165993026,
+          "trajectory_extract_ms": 1643.2282919995487,
+          "business_clean_and_identity_ms": 1997.4856250046287,
+          "parse_total_ms": 27645.709541990072,
+          "gateway_parse_roundtrip_ms": 28699.74575,
+          "original_and_parse_database_ms": 572.674,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 30229.979083,
+          "upload_service_ms": 30246.210167,
+          "upload_network_ms": 31356.70000000298,
+          "upload_to_review_render_ms": 184134.70000000298,
+          "confirmation_service_ms": 1675.949167,
+          "confirmation_commit_finalize_ms": 7.615333,
+          "confirmation_through_commit_ms": 1683.5645,
+          "publication_ms": 1381.058,
+          "confirmation_network_ms": 1924.7999999970198
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1452,
+        "publication": {
+          "publication_ms": 1407.750958,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1191
+        },
+        "timings": {
+          "decode_and_structure_ms": 1314.1080839995993,
+          "trajectory_extract_ms": 686.9029160006903,
+          "business_clean_and_identity_ms": 2830.153375005466,
+          "parse_total_ms": 4854.312166004092,
+          "gateway_parse_roundtrip_ms": 5827.398291,
+          "original_and_parse_database_ms": 655.71125,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 6607.395083,
+          "upload_service_ms": 6644.160041,
+          "upload_network_ms": 7181.5999999940395,
+          "upload_to_review_render_ms": 177057.79999999702,
+          "confirmation_service_ms": 2170.805834,
+          "confirmation_commit_finalize_ms": 34.911416,
+          "confirmation_through_commit_ms": 2205.71725,
+          "publication_ms": 1407.750958,
+          "confirmation_network_ms": 2434.7999999970198
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1458,
+        "publication": {
+          "publication_ms": 1480.529416,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1192
+        },
+        "timings": {
+          "decode_and_structure_ms": 22311.67879200075,
+          "trajectory_extract_ms": 1400.3626670019003,
+          "business_clean_and_identity_ms": 1396.7328340077074,
+          "parse_total_ms": 25135.658958999556,
+          "gateway_parse_roundtrip_ms": 25657.569667,
+          "original_and_parse_database_ms": 269.493625,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 26332.57375,
+          "upload_service_ms": 26343.207958,
+          "upload_network_ms": 26665.19999998808,
+          "upload_to_review_render_ms": 167474.89999999106,
+          "confirmation_service_ms": 1783.331042,
+          "confirmation_commit_finalize_ms": 11.7875,
+          "confirmation_through_commit_ms": 1795.118542,
+          "publication_ms": 1480.529416,
+          "confirmation_network_ms": 2073
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1455,
+        "publication": {
+          "publication_ms": 1699.800417,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1193
+        },
+        "timings": {
+          "decode_and_structure_ms": 2866.115875003743,
+          "trajectory_extract_ms": 1150.0458749942482,
+          "business_clean_and_identity_ms": 4088.8412920030532,
+          "parse_total_ms": 8159.052000002703,
+          "gateway_parse_roundtrip_ms": 9691.56075,
+          "original_and_parse_database_ms": 1232.625,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 11110.746667,
+          "upload_service_ms": 11140.3845,
+          "upload_network_ms": 12277.90000000596,
+          "upload_to_review_render_ms": 164752.79999999702,
+          "confirmation_service_ms": 4027.617334,
+          "confirmation_commit_finalize_ms": 55.354208,
+          "confirmation_through_commit_ms": 4082.971542,
+          "publication_ms": 1699.800417,
+          "confirmation_network_ms": 4326.199999988079
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1460,
+        "publication": {
+          "publication_ms": 1283.869708,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1194
+        },
+        "timings": {
+          "decode_and_structure_ms": 25405.815584002994,
+          "trajectory_extract_ms": 1274.7748749970924,
+          "business_clean_and_identity_ms": 1124.598166992655,
+          "parse_total_ms": 27832.943459012313,
+          "gateway_parse_roundtrip_ms": 28453.6865,
+          "original_and_parse_database_ms": 446.211125,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 28962.870084,
+          "upload_service_ms": 28985.201667,
+          "upload_network_ms": 29711,
+          "upload_to_review_render_ms": 160883.59999999404,
+          "confirmation_service_ms": 1567.606666,
+          "confirmation_commit_finalize_ms": 9.725417,
+          "confirmation_through_commit_ms": 1577.332083,
+          "publication_ms": 1283.869708,
+          "confirmation_network_ms": 1801.0999999940395
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1457,
+        "publication": {
+          "publication_ms": 2474.692333,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1195
+        },
+        "timings": {
+          "decode_and_structure_ms": 1292.1831249987008,
+          "trajectory_extract_ms": 955.5232919956325,
+          "business_clean_and_identity_ms": 3067.025249998551,
+          "parse_total_ms": 5340.923208990716,
+          "gateway_parse_roundtrip_ms": 6905.146541,
+          "original_and_parse_database_ms": 1033.97675,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 8118.478875,
+          "upload_service_ms": 8157.077541,
+          "upload_network_ms": 8675.40000000596,
+          "upload_to_review_render_ms": 151790.20000000298,
+          "confirmation_service_ms": 3602.285167,
+          "confirmation_commit_finalize_ms": 45.767916,
+          "confirmation_through_commit_ms": 3648.053083,
+          "publication_ms": 2474.692333,
+          "confirmation_network_ms": 3913.3999999910593
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1462,
+        "publication": {
+          "publication_ms": 1530.411083,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1196
+        },
+        "timings": {
+          "decode_and_structure_ms": 26766.20279099734,
+          "trajectory_extract_ms": 1504.4913340097992,
+          "business_clean_and_identity_ms": 1234.0930420032237,
+          "parse_total_ms": 29535.243999998784,
+          "gateway_parse_roundtrip_ms": 29876.379042,
+          "original_and_parse_database_ms": 188.569834,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 30117.965583,
+          "upload_service_ms": 30125.771667,
+          "upload_network_ms": 30430.79999999702,
+          "upload_to_review_render_ms": 150841.59999999404,
+          "confirmation_service_ms": 1880.426416,
+          "confirmation_commit_finalize_ms": 14.831584,
+          "confirmation_through_commit_ms": 1895.258,
+          "publication_ms": 1530.411083,
+          "confirmation_network_ms": 2164.2000000029802
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1459,
+        "publication": {
+          "publication_ms": 1744.111875,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1197
+        },
+        "timings": {
+          "decode_and_structure_ms": 1560.4913749994012,
+          "trajectory_extract_ms": 1393.805790998158,
+          "business_clean_and_identity_ms": 3372.97666700033,
+          "parse_total_ms": 6358.984292004607,
+          "gateway_parse_roundtrip_ms": 7522.695666,
+          "original_and_parse_database_ms": 541.058834,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 8213.980792,
+          "upload_service_ms": 8254.467667,
+          "upload_network_ms": 8793.29999999702,
+          "upload_to_review_render_ms": 141855.89999999106,
+          "confirmation_service_ms": 3270.795958,
+          "confirmation_commit_finalize_ms": 32.226834,
+          "confirmation_through_commit_ms": 3303.022792,
+          "publication_ms": 1744.111875,
+          "confirmation_network_ms": 3820
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1464,
+        "publication": {
+          "publication_ms": 2727.139167,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1198
+        },
+        "timings": {
+          "decode_and_structure_ms": 24260.320916000637,
+          "trajectory_extract_ms": 1509.8894170077983,
+          "business_clean_and_identity_ms": 1114.5785830012755,
+          "parse_total_ms": 26900.006833006046,
+          "gateway_parse_roundtrip_ms": 27357.1535,
+          "original_and_parse_database_ms": 181.975708,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 29034.42425,
+          "upload_service_ms": 29043.772542,
+          "upload_network_ms": 29295.89999999106,
+          "upload_to_review_render_ms": 140112.89999999106,
+          "confirmation_service_ms": 3178.308333,
+          "confirmation_commit_finalize_ms": 15.063125,
+          "confirmation_through_commit_ms": 3193.371458,
+          "publication_ms": 2727.139167,
+          "confirmation_network_ms": 3476.2000000029802
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1461,
+        "publication": {
+          "publication_ms": 2357.273666,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1199
+        },
+        "timings": {
+          "decode_and_structure_ms": 1311.0979999910342,
+          "trajectory_extract_ms": 883.4060000081081,
+          "business_clean_and_identity_ms": 2597.5718749978114,
+          "parse_total_ms": 4816.5299170068465,
+          "gateway_parse_roundtrip_ms": 6765.12325,
+          "original_and_parse_database_ms": 542.3155,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 7417.020917,
+          "upload_service_ms": 7446.666959,
+          "upload_network_ms": 7867.899999991059,
+          "upload_to_review_render_ms": 131330.39999999106,
+          "confirmation_service_ms": 3811.924083,
+          "confirmation_commit_finalize_ms": 79.773792,
+          "confirmation_through_commit_ms": 3891.697875,
+          "publication_ms": 2357.273666,
+          "confirmation_network_ms": 4183.5
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1466,
+        "publication": {
+          "publication_ms": 1264.541875,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1200
+        },
+        "timings": {
+          "decode_and_structure_ms": 24026.84758300893,
+          "trajectory_extract_ms": 1375.229582990869,
+          "business_clean_and_identity_ms": 1896.0522919951472,
+          "parse_total_ms": 27376.295207999647,
+          "gateway_parse_roundtrip_ms": 27803.2265,
+          "original_and_parse_database_ms": 350.453792,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 28756.7115,
+          "upload_service_ms": 28777.328625,
+          "upload_network_ms": 29342.20000000298,
+          "upload_to_review_render_ms": 129447.20000000298,
+          "confirmation_service_ms": 1584.285042,
+          "confirmation_commit_finalize_ms": 8.0425,
+          "confirmation_through_commit_ms": 1592.327542,
+          "publication_ms": 1264.541875,
+          "confirmation_network_ms": 1839.0999999940395
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1463,
+        "publication": {
+          "publication_ms": 2060.268625,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1201
+        },
+        "timings": {
+          "decode_and_structure_ms": 2131.1319160013227,
+          "trajectory_extract_ms": 882.6934170065215,
+          "business_clean_and_identity_ms": 2643.824416998541,
+          "parse_total_ms": 5675.99266700563,
+          "gateway_parse_roundtrip_ms": 6477.590708,
+          "original_and_parse_database_ms": 686.050958,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 7278.124917,
+          "upload_service_ms": 7323.587833,
+          "upload_network_ms": 7883.5,
+          "upload_to_review_render_ms": 122353.70000000298,
+          "confirmation_service_ms": 2976.977458,
+          "confirmation_commit_finalize_ms": 60.473542,
+          "confirmation_through_commit_ms": 3037.451,
+          "publication_ms": 2060.268625,
+          "confirmation_network_ms": 3304.7000000029802
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1468,
+        "publication": {
+          "publication_ms": 2232.817417,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1202
+        },
+        "timings": {
+          "decode_and_structure_ms": 26594.76849999919,
+          "trajectory_extract_ms": 1250.3092919941992,
+          "business_clean_and_identity_ms": 1022.4842080060625,
+          "parse_total_ms": 28901.485124995816,
+          "gateway_parse_roundtrip_ms": 29326.245667,
+          "original_and_parse_database_ms": 203.541959,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 29862.254458,
+          "upload_service_ms": 29874.103125,
+          "upload_network_ms": 30105.5,
+          "upload_to_review_render_ms": 119821.70000000298,
+          "confirmation_service_ms": 3791.513834,
+          "confirmation_commit_finalize_ms": 9.252666,
+          "confirmation_through_commit_ms": 3800.7665,
+          "publication_ms": 2232.817417,
+          "confirmation_network_ms": 4103.70000000298
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1465,
+        "publication": {
+          "publication_ms": 1775.295292,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1203
+        },
+        "timings": {
+          "decode_and_structure_ms": 2489.1237920091953,
+          "trajectory_extract_ms": 1013.6033749877242,
+          "business_clean_and_identity_ms": 2914.8730830056593,
+          "parse_total_ms": 6437.560708000092,
+          "gateway_parse_roundtrip_ms": 7341.904292,
+          "original_and_parse_database_ms": 650.54575,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 8119.682,
+          "upload_service_ms": 8159.13875,
+          "upload_network_ms": 8717.20000000298,
+          "upload_to_review_render_ms": 113244.40000000596,
+          "confirmation_service_ms": 2746.8395,
+          "confirmation_commit_finalize_ms": 36.517542,
+          "confirmation_through_commit_ms": 2783.357042,
+          "publication_ms": 1775.295292,
+          "confirmation_network_ms": 3039.9000000059605
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1470,
+        "publication": {
+          "publication_ms": 1179.35425,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1204
+        },
+        "timings": {
+          "decode_and_structure_ms": 22295.97587499302,
+          "trajectory_extract_ms": 1066.0441250074655,
+          "business_clean_and_identity_ms": 1031.1627500050236,
+          "parse_total_ms": 24408.93308300292,
+          "gateway_parse_roundtrip_ms": 24867.946333,
+          "original_and_parse_database_ms": 583.134792,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 26010.375834,
+          "upload_service_ms": 26026.587125,
+          "upload_network_ms": 26774.09999999404,
+          "upload_to_review_render_ms": 110173.90000000596,
+          "confirmation_service_ms": 1466.030667,
+          "confirmation_commit_finalize_ms": 5.175292,
+          "confirmation_through_commit_ms": 1471.205959,
+          "publication_ms": 1179.35425,
+          "confirmation_network_ms": 1708
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1467,
+        "publication": {
+          "publication_ms": 1314.732708,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1205
+        },
+        "timings": {
+          "decode_and_structure_ms": 2287.8119999950286,
+          "trajectory_extract_ms": 933.477500002482,
+          "business_clean_and_identity_ms": 2682.187750004232,
+          "parse_total_ms": 5914.924416996655,
+          "gateway_parse_roundtrip_ms": 6843.603917,
+          "original_and_parse_database_ms": 618.75525,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 7730.856916,
+          "upload_service_ms": 7778.575833,
+          "upload_network_ms": 8211.29999999702,
+          "upload_to_review_render_ms": 103279.20000000298,
+          "confirmation_service_ms": 1976.833833,
+          "confirmation_commit_finalize_ms": 32.699834,
+          "confirmation_through_commit_ms": 2009.533667,
+          "publication_ms": 1314.732708,
+          "confirmation_network_ms": 2204.5
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1471,
+        "publication": {
+          "publication_ms": 1414.533625,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1206
+        },
+        "timings": {
+          "decode_and_structure_ms": 18261.11900000251,
+          "trajectory_extract_ms": 1404.5909580017906,
+          "business_clean_and_identity_ms": 1883.5838329978287,
+          "parse_total_ms": 21570.4314159957,
+          "gateway_parse_roundtrip_ms": 22035.659792,
+          "original_and_parse_database_ms": 189.447583,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 22666.536125,
+          "upload_service_ms": 22674.601792,
+          "upload_network_ms": 22922.5,
+          "upload_to_review_render_ms": 99365.20000000298,
+          "confirmation_service_ms": 1735.272417,
+          "confirmation_commit_finalize_ms": 5.102292,
+          "confirmation_through_commit_ms": 1740.374709,
+          "publication_ms": 1414.533625,
+          "confirmation_network_ms": 1958.4000000059605
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1469,
+        "publication": {
+          "publication_ms": 1444.111958,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1207
+        },
+        "timings": {
+          "decode_and_structure_ms": 2966.490499995416,
+          "trajectory_extract_ms": 956.4326249965234,
+          "business_clean_and_identity_ms": 3371.805292001227,
+          "parse_total_ms": 7322.592332988279,
+          "gateway_parse_roundtrip_ms": 8261.762375,
+          "original_and_parse_database_ms": 1042.542792,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 9442.674917,
+          "upload_service_ms": 9558.170834,
+          "upload_network_ms": 10041.90000000596,
+          "upload_to_review_render_ms": 93813.40000000596,
+          "confirmation_service_ms": 2152.825709,
+          "confirmation_commit_finalize_ms": 32.7675,
+          "confirmation_through_commit_ms": 2185.593209,
+          "publication_ms": 1444.111958,
+          "confirmation_network_ms": 2402.4000000059605
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1474,
+        "publication": {
+          "publication_ms": 1444.115125,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1208
+        },
+        "timings": {
+          "decode_and_structure_ms": 23647.92899999884,
+          "trajectory_extract_ms": 1370.6980830029352,
+          "business_clean_and_identity_ms": 989.6169590065256,
+          "parse_total_ms": 26026.855457996135,
+          "gateway_parse_roundtrip_ms": 26565.801292,
+          "original_and_parse_database_ms": 183.89075,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 26876.56675,
+          "upload_service_ms": 26885.04875,
+          "upload_network_ms": 27146.69999998808,
+          "upload_to_review_render_ms": 89058.5,
+          "confirmation_service_ms": 1763.946542,
+          "confirmation_commit_finalize_ms": 23.86175,
+          "confirmation_through_commit_ms": 1787.808292,
+          "publication_ms": 1444.115125,
+          "confirmation_network_ms": 2003.9000000059605
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1472,
+        "publication": {
+          "publication_ms": 2363.201584,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1209
+        },
+        "timings": {
+          "decode_and_structure_ms": 2381.206583988387,
+          "trajectory_extract_ms": 1493.1877909984905,
+          "business_clean_and_identity_ms": 3659.598458005348,
+          "parse_total_ms": 7562.413166000624,
+          "gateway_parse_roundtrip_ms": 8435.999875,
+          "original_and_parse_database_ms": 953.923583,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 9544.28375,
+          "upload_service_ms": 9582.331375,
+          "upload_network_ms": 10105,
+          "upload_to_review_render_ms": 82452,
+          "confirmation_service_ms": 3346.165209,
+          "confirmation_commit_finalize_ms": 42.633916,
+          "confirmation_through_commit_ms": 3388.799125,
+          "publication_ms": 2363.201584,
+          "confirmation_network_ms": 3641.7999999970198
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1476,
+        "publication": {
+          "publication_ms": 1295.867041,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1210
+        },
+        "timings": {
+          "decode_and_structure_ms": 26215.43375001056,
+          "trajectory_extract_ms": 1152.309791999869,
+          "business_clean_and_identity_ms": 1335.1824169949396,
+          "parse_total_ms": 28732.18699998688,
+          "gateway_parse_roundtrip_ms": 29164.595125,
+          "original_and_parse_database_ms": 432.351459,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 29652.230958,
+          "upload_service_ms": 29664.015541,
+          "upload_network_ms": 29968.20000000298,
+          "upload_to_review_render_ms": 81730.40000000596,
+          "confirmation_service_ms": 1605.565417,
+          "confirmation_commit_finalize_ms": 6.210625,
+          "confirmation_through_commit_ms": 1611.776042,
+          "publication_ms": 1295.867041,
+          "confirmation_network_ms": 1967.7000000029802
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1473,
+        "publication": {
+          "publication_ms": 2364.85325,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1211
+        },
+        "timings": {
+          "decode_and_structure_ms": 2604.5460830064258,
+          "trajectory_extract_ms": 1099.9590839928715,
+          "business_clean_and_identity_ms": 2777.923750007176,
+          "parse_total_ms": 6499.958375003189,
+          "gateway_parse_roundtrip_ms": 7439.711125,
+          "original_and_parse_database_ms": 587.161708,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 8176.823542,
+          "upload_service_ms": 8208.693959,
+          "upload_network_ms": 8685.70000000298,
+          "upload_to_review_render_ms": 75746.30000001192,
+          "confirmation_service_ms": 3386.837125,
+          "confirmation_commit_finalize_ms": 69.747,
+          "confirmation_through_commit_ms": 3456.584125,
+          "publication_ms": 2364.85325,
+          "confirmation_network_ms": 3727.199999988079
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1478,
+        "publication": {
+          "publication_ms": 1513.08425,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1212
+        },
+        "timings": {
+          "decode_and_structure_ms": 24002.544584000134,
+          "trajectory_extract_ms": 1137.0487079984741,
+          "business_clean_and_identity_ms": 1324.3332499987446,
+          "parse_total_ms": 26494.391166997957,
+          "gateway_parse_roundtrip_ms": 26933.4515,
+          "original_and_parse_database_ms": 264.729875,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 27557.572625,
+          "upload_service_ms": 27571.724083,
+          "upload_network_ms": 27871,
+          "upload_to_review_render_ms": 71233.70000000298,
+          "confirmation_service_ms": 1811.579666,
+          "confirmation_commit_finalize_ms": 7.571834,
+          "confirmation_through_commit_ms": 1819.1515,
+          "publication_ms": 1513.08425,
+          "confirmation_network_ms": 2237.1000000089407
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1475,
+        "publication": {
+          "publication_ms": 1886.755708,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1213
+        },
+        "timings": {
+          "decode_and_structure_ms": 2874.505166997551,
+          "trajectory_extract_ms": 980.4475830023875,
+          "business_clean_and_identity_ms": 3547.0069169969065,
+          "parse_total_ms": 7426.765915995929,
+          "gateway_parse_roundtrip_ms": 8121.534792,
+          "original_and_parse_database_ms": 832.955042,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 9105.389417,
+          "upload_service_ms": 9147.615583,
+          "upload_network_ms": 9561.60000000894,
+          "upload_to_review_render_ms": 65839.80000001192,
+          "confirmation_service_ms": 2943.196292,
+          "confirmation_commit_finalize_ms": 22.974291,
+          "confirmation_through_commit_ms": 2966.170583,
+          "publication_ms": 1886.755708,
+          "confirmation_network_ms": 3179.6000000089407
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1480,
+        "publication": {
+          "publication_ms": 1511.918417,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1214
+        },
+        "timings": {
+          "decode_and_structure_ms": 24665.721875004238,
+          "trajectory_extract_ms": 1630.3674999944633,
+          "business_clean_and_identity_ms": 1056.2104580021696,
+          "parse_total_ms": 27371.95950000023,
+          "gateway_parse_roundtrip_ms": 27710.365292,
+          "original_and_parse_database_ms": 239.395625,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 28582.328917,
+          "upload_service_ms": 28591.13675,
+          "upload_network_ms": 28862.40000000596,
+          "upload_to_review_render_ms": 60173.10000000894,
+          "confirmation_service_ms": 1757.587958,
+          "confirmation_commit_finalize_ms": 7.207667,
+          "confirmation_through_commit_ms": 1764.795625,
+          "publication_ms": 1511.918417,
+          "confirmation_network_ms": 1995
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1477,
+        "publication": {
+          "publication_ms": 1519.309958,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1215
+        },
+        "timings": {
+          "decode_and_structure_ms": 2787.23866600194,
+          "trajectory_extract_ms": 958.2357500039507,
+          "business_clean_and_identity_ms": 2861.8415420060046,
+          "parse_total_ms": 6635.11233299505,
+          "gateway_parse_roundtrip_ms": 7522.712959,
+          "original_and_parse_database_ms": 758.001042,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 8390.358167,
+          "upload_service_ms": 8432.840917,
+          "upload_network_ms": 8853.29999999702,
+          "upload_to_review_render_ms": 55175.10000000894,
+          "confirmation_service_ms": 2268.207292,
+          "confirmation_commit_finalize_ms": 18.858375,
+          "confirmation_through_commit_ms": 2287.065667,
+          "publication_ms": 1519.309958,
+          "confirmation_network_ms": 2508.2999999970198
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1482,
+        "publication": {
+          "publication_ms": 2939.339583,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1216
+        },
+        "timings": {
+          "decode_and_structure_ms": 24964.70408300229,
+          "trajectory_extract_ms": 1352.1428749954794,
+          "business_clean_and_identity_ms": 1048.7804579897784,
+          "parse_total_ms": 27396.205958008068,
+          "gateway_parse_roundtrip_ms": 27950.127166,
+          "original_and_parse_database_ms": 260.672542,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 28282.050417,
+          "upload_service_ms": 28291.896209,
+          "upload_network_ms": 28844.20000000298,
+          "upload_to_review_render_ms": 51042.80000001192,
+          "confirmation_service_ms": 5128.107334,
+          "confirmation_commit_finalize_ms": 11.704083,
+          "confirmation_through_commit_ms": 5139.811417,
+          "publication_ms": 2939.339583,
+          "confirmation_network_ms": 5353
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1479,
+        "publication": {
+          "publication_ms": 2657.5155,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1217
+        },
+        "timings": {
+          "decode_and_structure_ms": 2203.230707993498,
+          "trajectory_extract_ms": 872.4277090077521,
+          "business_clean_and_identity_ms": 2701.79058299982,
+          "parse_total_ms": 5792.7516250056215,
+          "gateway_parse_roundtrip_ms": 6433.967375,
+          "original_and_parse_database_ms": 718.416208,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 7315.877208,
+          "upload_service_ms": 7359.823958,
+          "upload_network_ms": 7789.0999999940395,
+          "upload_to_review_render_ms": 45166,
+          "confirmation_service_ms": 3974.260792,
+          "confirmation_commit_finalize_ms": 55.136875,
+          "confirmation_through_commit_ms": 4029.397667,
+          "publication_ms": 2657.5155,
+          "confirmation_network_ms": 4414.300000011921
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1484,
+        "publication": {
+          "publication_ms": 1961.720917,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1218
+        },
+        "timings": {
+          "decode_and_structure_ms": 24952.41941700806,
+          "trajectory_extract_ms": 1291.4920000039274,
+          "business_clean_and_identity_ms": 1226.4494169940008,
+          "parse_total_ms": 27491.186832994572,
+          "gateway_parse_roundtrip_ms": 27821.547292,
+          "original_and_parse_database_ms": 365.100208,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 28222.6495,
+          "upload_service_ms": 28250.4505,
+          "upload_network_ms": 28510.70000000298,
+          "upload_to_review_render_ms": 42649.29999999702,
+          "confirmation_service_ms": 2386.706958,
+          "confirmation_commit_finalize_ms": 10.970333,
+          "confirmation_through_commit_ms": 2397.677291,
+          "publication_ms": 1961.720917,
+          "confirmation_network_ms": 2650.4000000059605
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1481,
+        "publication": {
+          "publication_ms": 2648.774167,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1219
+        },
+        "timings": {
+          "decode_and_structure_ms": 2821.1764579900773,
+          "trajectory_extract_ms": 844.0602920018137,
+          "business_clean_and_identity_ms": 2764.2449580016546,
+          "parse_total_ms": 6443.165083008353,
+          "gateway_parse_roundtrip_ms": 7041.62225,
+          "original_and_parse_database_ms": 477.844,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 8604.071208,
+          "upload_service_ms": 8629.82725,
+          "upload_network_ms": 9037.70000000298,
+          "upload_to_review_render_ms": 35188.29999999702,
+          "confirmation_service_ms": 4077.660833,
+          "confirmation_commit_finalize_ms": 71.7805,
+          "confirmation_through_commit_ms": 4149.441333,
+          "publication_ms": 2648.774167,
+          "confirmation_network_ms": 4976.800000011921
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1486,
+        "publication": {
+          "publication_ms": 1678.204167,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1220
+        },
+        "timings": {
+          "decode_and_structure_ms": 23189.69325000944,
+          "trajectory_extract_ms": 2301.967416991829,
+          "business_clean_and_identity_ms": 1028.2986249949317,
+          "parse_total_ms": 26538.667708009598,
+          "gateway_parse_roundtrip_ms": 26913.198125,
+          "original_and_parse_database_ms": 193.883708,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 27142.522917,
+          "upload_service_ms": 27150.237125,
+          "upload_network_ms": 27419,
+          "upload_to_review_render_ms": 30649,
+          "confirmation_service_ms": 2110.621208,
+          "confirmation_commit_finalize_ms": 9.551417,
+          "confirmation_through_commit_ms": 2120.172625,
+          "publication_ms": 1678.204167,
+          "confirmation_network_ms": 2531.2000000029802
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1483,
+        "publication": {
+          "publication_ms": 2428.387708,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1221
+        },
+        "timings": {
+          "decode_and_structure_ms": 2040.7015419914387,
+          "trajectory_extract_ms": 1044.9928750022082,
+          "business_clean_and_identity_ms": 2372.909332989366,
+          "parse_total_ms": 5481.272834003903,
+          "gateway_parse_roundtrip_ms": 6547.864625,
+          "original_and_parse_database_ms": 791.85075,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 7761.4995,
+          "upload_service_ms": 7813.533,
+          "upload_network_ms": 8290.90000000596,
+          "upload_to_review_render_ms": 24862,
+          "confirmation_service_ms": 3437.449334,
+          "confirmation_commit_finalize_ms": 76.571333,
+          "confirmation_through_commit_ms": 3514.020667,
+          "publication_ms": 2428.387708,
+          "confirmation_network_ms": 3791.199999988079
+        }
+      },
+      {
+        "name": "设计文档.docx",
+        "source_id": 1487,
+        "publication": {
+          "publication_ms": 3088.119834,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1222
+        },
+        "timings": {
+          "decode_and_structure_ms": 18449.263957998483,
+          "trajectory_extract_ms": 963.243042002432,
+          "business_clean_and_identity_ms": 749.4328339962522,
+          "parse_total_ms": 20175.92233400501,
+          "gateway_parse_roundtrip_ms": 20475.244833,
+          "original_and_parse_database_ms": 168.810833,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 20685.461833,
+          "upload_service_ms": 20693.797375,
+          "upload_network_ms": 20961.60000000894,
+          "upload_to_review_render_ms": 21428.40000000596,
+          "confirmation_service_ms": 3711.489208,
+          "confirmation_commit_finalize_ms": 17.338292,
+          "confirmation_through_commit_ms": 3728.8275,
+          "publication_ms": 3088.119834,
+          "confirmation_network_ms": 4278.29999999702
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1485,
+        "publication": {
+          "publication_ms": 3127.296375,
+          "reused": true,
+          "version_no": 1,
+          "survey_version_id": 1223
+        },
+        "timings": {
+          "decode_and_structure_ms": 1583.8582919968758,
+          "trajectory_extract_ms": 868.5168329975568,
+          "business_clean_and_identity_ms": 2578.113708004821,
+          "parse_total_ms": 5044.131624992588,
+          "gateway_parse_roundtrip_ms": 5847.663,
+          "original_and_parse_database_ms": 553.777083,
+          "parser_refreshed": true,
+          "cache_reused": false,
+          "deduplication_and_lookup_ms": 7714.350375,
+          "upload_service_ms": 7753.473666,
+          "upload_network_ms": 10035.5,
+          "upload_to_review_render_ms": 15422.09999999404,
+          "confirmation_service_ms": 5222.589542,
+          "confirmation_commit_finalize_ms": 90.473041,
+          "confirmation_through_commit_ms": 5313.062583,
+          "publication_ms": 3127.296375,
+          "confirmation_network_ms": 5886.79999999702
+        }
+      }
+    ]
+  },
+  "passed": true
+}

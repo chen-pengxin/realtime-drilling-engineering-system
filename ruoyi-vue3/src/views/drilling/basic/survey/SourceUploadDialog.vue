@@ -62,7 +62,7 @@
 
 <script setup>
 import ResizableDialog from '@/components/ResizableDialog.vue'
-import { computed, ref, nextTick } from 'vue'
+import { computed, ref, nextTick, markRaw } from 'vue'
 import { ElMessage } from 'element-plus'
 import { View } from '@element-plus/icons-vue'
 import ParsedBusinessDataDialog from './ParsedBusinessDataDialog.vue'
@@ -125,7 +125,7 @@ function generatedName(node, role, kind, edition=1) {
 const completed = computed(() => rows.value.filter(r => ['SUCCESS','CONFIRMED'].includes(r.status)))
 const pending = computed(() => rows.value.filter(r => r.status !== 'SUCCESS'))
 const reviewRows = computed(() => rows.value.filter(r => r.status === 'PARSED' && r.review))
-const progress = computed(() => Math.round(100 * rows.value.filter(r => ['SUCCESS','FAILED'].includes(r.status)).length / Math.max(rows.value.length,1)))
+const progress = computed(() => Math.round(100 * rows.value.filter(r => ['PARSED','CONFIRMED','SUCCESS','FAILED'].includes(r.status)).length / Math.max(rows.value.length,1)))
 const sizeText = size => size >= 1048576 ? `${(size / 1048576).toFixed(1)} MB` : `${Math.ceil(size / 1024)} KB`
 let serial = 0, batchStarted = 0, batchStartedAt = '', parsedReadyAt = 0
 function show(node) {
@@ -184,7 +184,10 @@ async function autoParseRows(items) {
       const awaitingKind = ['TRAJECTORY_DATA','TRAJECTORY_REPORT'].includes(requestedRole) && !row.kind
       // Classification depends on the parsed tables. Stage the source first;
       // the reviewed purpose and kind are submitted by confirmAllInlineReviews.
-      row.source=await uploadSurveySource(storageFieldId,row.file,{nodeId:row.nodeId,sourcePath:row.relativePath||row.file.name,documentRole:awaitingKind?'REFERENCE':requestedRole,trajectoryKind:awaitingKind?'':row.kind,deferTrajectory:true})
+      // Immutable parser payloads can contain thousands of stations. Keep them
+      // outside the table's deep reactive traversal; only editable row fields
+      // and the small confirmation form need to drive rendering.
+      row.source=markRaw(await uploadSurveySource(storageFieldId,row.file,{nodeId:row.nodeId,sourcePath:row.relativePath||row.file.name,documentRole:awaitingKind?'REFERENCE':requestedRole,trajectoryKind:awaitingKind?'':row.kind,deferTrajectory:true}))
       row.timings={...row.source?.timings,upload_network_ms:performance.now()-row.startedAt};
       const parsedEngineering=row.source?.parsed_engineering||row.source?.parsed_metadata?.engineering||{}
       const parsedKind=parsedEngineering.trajectory_kind||row.source?.parsed_metadata?.trajectory_kind||''
@@ -192,7 +195,7 @@ async function autoParseRows(items) {
       const parsedRole=parsedEngineering.document_role||(awaitingKind?requestedRole:row.source?.parsed_metadata?.document_role)||''
       if(parsedRole && Object.prototype.hasOwnProperty.call(props.documentRoles || {},parsedRole)) row.role=parsedRole
       refreshDisplayName(row)
-      row.status='PARSED'; row.uploadStatus='SUCCESS'; row.parseStatus='PARSED'
+      row.uploadStatus='SUCCESS'
       await loadReview(row)
       if (!['DESIGN','ACTUAL'].includes(row.kind)) {
         const kinds = [...new Set((row.reviewData?.extractions || []).map(item => item.kind).filter(kind => ['DESIGN','ACTUAL'].includes(kind)))]
@@ -200,6 +203,7 @@ async function autoParseRows(items) {
       }
       row.role=parsedSourceRole(parsedRole,row.kind,row.file.name,row.role);row.roles=[...new Set([row.role,...(row.reviewData?.status==='CONFIRMED'?row.reviewData.confirmed?.document_roles||[]:parsedEngineering.document_roles||row.source?.parsed_metadata?.document_roles||[])])].filter(role=>props.documentRoles?.[role])
       await initializeMetadata(row)
+      row.status='PARSED'; row.parseStatus='PARSED'
     } catch(e) { row.status='FAILED';row.uploadStatus='FAILED';row.parseStatus='FAILED';row.error=e.response?.data?.msg||e.message||'解析失败' }
   }
   try {
@@ -230,7 +234,7 @@ async function loadReview(row) {
     const review=await sourceReview(field,row.source.source_id)
     const p=normalizeSourceIdentity((review?.status==='CONFIRMED'?review.confirmed:review?.proposed)||{}),e=normalizeSourceIdentity(p.engineering||p)
     const linked=review?.associations?.length===1?review.associations[0]:{}
-    row.reviewData=review
+    row.reviewData=markRaw(review)
     row.reviewLocks=reviewLocksFor(activeScopeType.value)
     row.review={block:p.block||e.block||e.block_name||linked.block_name||'',field:p.field||e.field||e.field_name||linked.field_name||'',well:p.well||e.well||linked.well_code||linked.well_name||'',wellbore:p.wellbore||e.wellbore||linked.wellbore_code||linked.wellbore_name||'',neighbor_candidates:[...(p.neighbor_candidates||e.neighbor_candidates||[])],neighbors_edited:false}
     // The selected scope is authoritative, including when the source omits
@@ -242,7 +246,7 @@ async function loadReview(row) {
     }
     row.scopeConflict=multipleDatasets(row)?'':catalogBoreConflict(activeScopeType.value,e.wellbore||p.wellbore,row.review.wellbore)
     if(multipleDatasets(row)){row.extractionIds=(review.confirmed?.associations||[]).map(a=>a.selected_extraction_id).filter(Boolean);selectExtractions(row)}else if(!review.extractions?.length&&datasetOptions(row).length===1){const item=datasetOptions(row)[0];row.review.measurement_locator=item.measurement_locator;if(!row.reviewLocks.well&&!row.review.well)row.review.well=item.reference.well_name||'';if(!row.reviewLocks.wellbore&&!row.review.wellbore)row.review.wellbore=item.reference.wellbore_name||'';row.role='PRODUCTION_DATA';row.kind=''}
-  } catch(e) { row.error=e.response?.data?.msg||e.message||'解析结果读取失败';row.status='FAILED' }
+  } catch(e) { row.error=e.response?.data?.msg||e.message||'解析结果读取失败';throw e }
 }
 async function confirmAllInlineReviews() {
   if(!associationConfirmed.value||!parseConfirmed.value||!reviewRows.value.length)return
@@ -257,7 +261,7 @@ async function confirmAllInlineReviews() {
       })
       const confirmed=multipleDatasets(row)?{association_confirmed:true,data_parse_confirmed:true,associations}:associations[0]
       const field=Number(row.source?.source_field_id||row.source?.field_id||activeFieldId.value)
-      const rowConfirmStarted=performance.now();row.source={...row.source,...await confirmSourceReview(field,row.source.source_id,{status:'CONFIRMED',confirmed,note:row.revisionReason||'文件导入确认'})}
+      const rowConfirmStarted=performance.now();row.source=markRaw({...row.source,...await confirmSourceReview(field,row.source.source_id,{status:'CONFIRMED',confirmed,note:row.revisionReason||'文件导入确认'})})
       const publications=Array.isArray(row.source.publication)?row.source.publication:[row.source.publication].filter(Boolean)
       row.timings={...row.timings,...row.source.timings,publication_ms:publications.reduce((total,item)=>total+Number(item.publication_ms||0),0),confirmation_network_ms:performance.now()-rowConfirmStarted};row.status='CONFIRMED';row.parseStatus='CONFIRMED'
     }
