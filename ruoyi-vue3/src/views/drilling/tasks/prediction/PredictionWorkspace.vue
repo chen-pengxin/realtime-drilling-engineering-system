@@ -1,16 +1,18 @@
 <template>
   <el-alert v-if="error" :title="error" type="error" show-icon :closable="false" class="pose-error" />
+  <el-alert v-if="!loadingTargets && !targetBores.length" :title="noDrillingTargetMessage" type="info" show-icon :closable="false" class="pose-error" />
+  <el-alert v-if="viewingHistory" :title="`正在查看历史结果：${boreLabel(selectedBore)}（只读）`" type="info" :closable="false" class="pose-error" />
   <div class="pose-workspace">
     <aside class="pose-panel">
       <header class="pose-panel-header"><h3>预测输入</h3></header>
       <div class="pose-panel-body">
         <el-form label-position="top">
-          <el-form-item label="当前井眼"><WellboreSelect v-model="boreId" :rows="bores" @change="changeWell" /></el-form-item>
-          <el-form-item label="测斜数据版本"><el-select v-model="versionId" @change="changeVersion"><el-option v-for="version in versions" :key="version.survey_version_id" :value="version.survey_version_id" :label="`v${version.version_no} · MD ${formatNumber(version.max_md, 1)}`" /></el-select></el-form-item>
+          <el-form-item :label="viewingHistory?'历史井眼（只读）':'正钻井眼'"><div v-if="viewingHistory">{{boreLabel(selectedBore)}}</div><WellboreSelect v-else v-model="boreId" :rows="targetBores" @change="changeWell" /></el-form-item>
+          <el-form-item label="测斜数据版本"><el-select v-model="versionId" :disabled="viewingHistory" @change="changeVersion"><el-option v-for="version in versions" :key="version.survey_version_id" :value="version.survey_version_id" :label="`v${version.version_no} · MD ${formatNumber(version.max_md, 1)}`" /></el-select></el-form-item>
           <el-form-item label="向前预测距离"><QuantityInput quantity="length" canonical-unit="m" :model-value="predictionRange.trend" :controls="false" disabled /><router-link to="/drilling/basic/config?tab=4">工程闭环配置</router-link></el-form-item>
           <el-form-item label="推理设备"><el-select v-model="form.device" @change="clearPrediction"><el-option label="自动选择" value="auto"/><el-option label="CPU" value="cpu"/><el-option label="GPU 0" value="cuda:0"/></el-select></el-form-item>
-          <el-form-item label="实时跟随"><el-switch v-model="autoFollow" active-text="跟随最新测斜版本" /></el-form-item>
-          <el-button type="primary" :loading="busy" :disabled="!latest || !modelReady" style="width:100%" @click="runPrediction">运行轨迹预测</el-button>
+          <el-form-item label="实时跟随"><el-switch v-model="autoFollow" :disabled="!targetEligible || viewingHistory" active-text="跟随最新测斜版本" /></el-form-item>
+          <el-button type="primary" :loading="busy" :disabled="!targetEligible || viewingHistory || !latest || !modelReady" style="width:100%" @click="runPrediction">运行轨迹预测</el-button>
           <el-button :disabled="busy" style="width:100%;margin:10px 0 0" @click="refresh">刷新实测数据</el-button>
         </el-form>
         <el-divider />
@@ -28,7 +30,7 @@
         <el-descriptions-item label="当前方位">{{ formatNumber(latest?.azimuth) }} °</el-descriptions-item>
         <el-descriptions-item label="预测终点 MD">{{ formatNumber(predicted.at(-1)?.md,1) }} m</el-descriptions-item>
       </el-descriptions>
-      <el-alert v-if="!modelReady" title="预测模型尚未配置" type="info" :closable="false" class="pose-error">请先在模型仓库启用模型。</el-alert>
+      <el-alert v-if="targetEligible && !viewingHistory && !modelReady" title="预测模型尚未配置" type="info" :closable="false" class="pose-error">请先在模型仓库启用模型。</el-alert>
       <section class="pose-panel pose-view">
         <div class="pose-panel-header"><h3>预测结果</h3><div><el-button icon="Setting" @click="settingsOpen=true">视图设置</el-button><el-button :disabled="!predicted.length" @click="exportResults">导出预测 CSV</el-button></div></div>
         <div class="pose-legend"><span><i :style="{background:actualStyle.color,opacity:actualStyle.opacity}"></i>实测轨迹</span><span><i :style="{background:predictedStyle.color,opacity:predictedStyle.opacity}"></i>模型预测</span><span>坐标 N / E / TVD · m</span></div>
@@ -37,7 +39,7 @@
           <el-tab-pane label="2D 投影" name="2d"><div v-if="activeView==='2d' && measured.length" class="pose-projections"><TrajectoryPlot :camera="sceneCamera" @camera-change="onSceneCamera" v-for="view in ['vertical','horizontal']" :key="view" :view="view" :trajectories="trajectories" :hidden="hidden" @visibility-change="hidden=$event" :grid="grid" :legend="legend" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :azimuth="azimuth" /></div><div v-else-if="activeView==='2d'" class="pose-empty">暂无测斜数据</div></el-tab-pane>
           <el-tab-pane label="姿态趋势" name="attitude"><PredictionPlots v-if="activeView==='attitude' && measured.length" :wellbore="selectedBore" :measured="measured" :predicted="predicted" :grid="grid" :legend="legend" @visibility-change="hidden=$event" :hidden="hidden" attitude/><div v-else-if="activeView==='attitude'" class="pose-empty">暂无姿态数据</div></el-tab-pane>
           <el-tab-pane label="预测轨迹表" name="table"><div class="pose-table"><el-table empty-text="未生成预测结果" :data="predicted" max-height="520"><el-table-column v-for="column in columns" :key="column.key" :label="column.label" min-width="100"><template #default="{row}">{{ formatNumber(row[column.key]) }}</template></el-table-column></el-table></div></el-tab-pane>
-          <el-tab-pane label="预测历史" name="history"><div class="pose-table"><el-table :data="history" max-height="520"><el-table-column prop="create_time" label="时间" min-width="160"/><el-table-column prop="model_version" label="模型版本" width="100"/><el-table-column prop="prediction_step" label="预测距离（m）" width="130"/><el-table-column prop="status" label="状态" min-width="150"/><el-table-column label="结果" width="80"><template #default="{row}"><el-button link type="primary" @click="showHistory(row)">查看</el-button></template></el-table-column></el-table></div></el-tab-pane>
+          <el-tab-pane label="预测历史" name="history"><div class="pose-table"><el-table :data="history" max-height="520"><el-table-column prop="well_name" label="井" min-width="140"/><el-table-column prop="wellbore_name" label="井眼" min-width="110"/><el-table-column prop="create_time" label="时间" min-width="160"/><el-table-column prop="model_version" label="模型版本" width="100"/><el-table-column prop="prediction_step" label="预测距离（m）" width="130"/><el-table-column prop="status" label="状态" min-width="150"/><el-table-column label="结果" width="80"><template #default="{row}"><el-button link type="primary" @click="showHistory(row)">查看</el-button></template></el-table-column></el-table></div></el-tab-pane>
         </el-tabs>
         <div class="pose-result-strip"><div><small>当前姿态 · 井斜 / 方位</small><b>{{task?.result?.zero_length_pose?`${formatNumber(task.result.zero_length_pose.inclination)}° / ${formatNumber(task.result.zero_length_pose.azimuth)}°`:'— / —'}}</b></div><div><small>控制范围 {{predictionRange.control}} m · 井斜 / 方位</small><b>{{ attitudeAt(predictionRange.control) }}</b></div><div><small>趋势范围 {{predictionRange.trend}} m · 井斜 / 方位</small><b>{{ attitudeAt(predictionRange.trend) }}</b></div><div><small>预测来源</small><b>{{ predicted.length ? '训练模型' : '等待模型结果' }}</b><em>{{ task?.created_at || '未运行' }}</em></div></div>
       </section>
@@ -66,17 +68,21 @@ import PredictionPlots from './PredictionPlots.vue'
 import { useDrillingContext } from '../../composables/useDrillingContext'
 import { decode, downloadBlob, formatNumber, getIncrementalLearning, learningStatus,readBuiltinPredictionModels,activateBuiltinPredictionModel } from './api'
 import {trajectoryIdentity} from '@/utils/wellboreHierarchy'
+import {drillingTargets,noDrillingTargetMessage} from '@/utils/drillingTarget'
 import TrajectoryViewSettings from '../../layout/TrajectoryViewSettings.vue'
 import {provideTrajectoryAppearance} from '../../composables/useTrajectoryAppearance'
 const { fieldId, wells, configForm, loadFields, loadFieldContext } = useDrillingContext()
 const bores=ref([]),boreId=ref(null),measuredPlot=ref([]),wellId=ref(null), versionId=ref(null), versions=ref([]), measured=ref([]), task=ref(null), models=ref([]), history=ref([]), learning=ref(null)
 const boreLabel=b=>[b?.block_name,b?.field_name,b?.well_name||b?.well_code,b?.wellbore_name||b?.wellbore_code].filter(Boolean).join(' / ')
 const busy=ref(false), error=ref(''), autoFollow=ref(true), showMeasured=ref(true), showPredicted=ref(true), activeView=ref('3d'), updatedAt=ref('—')
+const viewingHistory=ref(false),loadingTargets=ref(true)
 const form=reactive({step:9,device:'auto'})
 let disposed=false, generation=0, refreshGeneration=0, timer, mounted=false, refreshing=false, following=false, lastAutomaticInput=''
 const settingsOpen=ref(false),appearance=provideTrajectoryAppearance('prediction')
 const hidden=ref([]),markers=ref(false),showTargets=ref(false),showStartPoint=ref(false),grid=ref(true),legend=ref(true),azimuth=ref(0)
 const selectedBore=computed(()=>bores.value.find(b=>Number(b.wellbore_id)===Number(boreId.value))||{})
+const targetBores=computed(()=>drillingTargets(bores.value,fieldId.value))
+const targetEligible=computed(()=>targetBores.value.some(b=>Number(b.wellbore_id)===Number(boreId.value)))
 const actualStyle=computed(()=>appearance.styleFor({...trajectoryIdentity(selectedBore.value),kind:'ACTUAL'}))
 const predictedStyle=computed(()=>appearance.styleFor({...trajectoryIdentity(selectedBore.value),kind:'PREDICTED'}))
 const currentWell=computed(()=>wells.value.find(row=>Number(row.well_id)===Number(wellId.value)))
@@ -108,15 +114,16 @@ function attitudeAt(step) {
   return row?`${formatNumber(row.inclination)}° / ${formatNumber(row.azimuth)}°`:'— / —'
 }
 async function loadHistory() {
-  const id=fieldId.value, well=wellId.value
+  const id=fieldId.value
   const rows=await listPredictionTasks(id)||[]
-  if(id===fieldId.value && well===wellId.value) history.value=rows.filter(row=>Number(row.well_id)===Number(well)&&versions.value.some(v=>Number(v.survey_version_id)===Number(row.survey_version_id)))
+  if(!disposed&&id===fieldId.value) history.value=rows
 }
 async function changeWell() {
   clearPrediction()
-  const run=generation, id=fieldId.value, well=wellId.value
-  measured.value=[]; versions.value=[]; history.value=[]; versionId.value=null
-  const selected=bores.value.find(b=>Number(b.wellbore_id)===Number(boreId.value))
+  viewingHistory.value=false
+  const run=generation, id=fieldId.value
+  measured.value=[];measuredPlot.value=[];versions.value=[];versionId.value=null;wellId.value=null
+  const selected=targetBores.value.find(b=>Number(b.wellbore_id)===Number(boreId.value))
   if(!selected)return
   wellId.value=selected.well_id
   const rows=await boreVersions(id,selected.wellbore_id,'ACTUAL')||[]
@@ -124,13 +131,14 @@ async function changeWell() {
   versions.value=rows
   versionId.value=(rows.find(row=>Number(row.is_active)===1)||rows[0])?.survey_version_id||null
   await changeVersion()
-  await loadHistory()
-  if(autoFollow.value) await runAutomaticPrediction()
+  // Loading the workspace must finish before inference, so status polling
+  // remains able to invalidate a slow prediction when the bore completes.
+  if(autoFollow.value) void runAutomaticPrediction()
 }
 async function changeVersion() {
   clearPrediction()
   const run=generation
-  measured.value=[]
+  measured.value=[];measuredPlot.value=[]
   if(!versionId.value) return
   const detail=await trajectoryVersion(fieldId.value,versionId.value)
   if(run!==generation) return
@@ -139,21 +147,21 @@ async function changeVersion() {
   updatedAt.value=new Date().toLocaleTimeString('zh-CN')
 }
 async function runPrediction() {
-  if(busy.value||!latest.value||!modelReady.value) return
+  if(disposed||busy.value||!targetEligible.value||viewingHistory.value||!latest.value||!modelReady.value) return
   const run=generation
   busy.value=true; error.value='';task.value=null
   try {
     const result=await startPrediction({field_id:fieldId.value,well_id:wellId.value,survey_version_id:versionId.value,prediction_step:form.step,device:form.device,input_summary:{source:'prediction-workspace'}})
-    if(run!==generation) return
+    if(disposed||run!==generation||!targetEligible.value||viewingHistory.value) return
     task.value=result
     if(result.status!=='SUCCEEDED') error.value=result.result?.message||'模型未返回预测结果'
     await loadHistory()
   } catch(e) {
-    if(run===generation){task.value=null;error.value=e.response?.data?.detail||e.response?.data?.msg||e.message||'预测失败，请检查模型适配器'}
+    if(!disposed&&run===generation){task.value=null;error.value=e.response?.data?.detail||e.response?.data?.message||e.response?.data?.msg||e.message||'预测失败，请检查模型适配器'}
   } finally { busy.value=false }
 }
 async function runAutomaticPrediction() {
-  if(busy.value||!latest.value||!modelReady.value) return
+  if(!autoFollow.value||viewingHistory.value||!targetEligible.value||busy.value||!latest.value||!modelReady.value) return
   const signature=[fieldId.value,wellId.value,versionId.value,activeModel.value.model_version_id,configForm.algorithmDefaults.prediction.templateRuntimePath,form.step,form.device].join(':')
   if(signature===lastAutomaticInput) return
   lastAutomaticInput=signature
@@ -168,19 +176,32 @@ async function refresh() {
     const [modelRows,learningData,builtinData]=await Promise.all([listModels(id).catch(()=>({models:[]})),getIncrementalLearning(id).catch(()=>null),builtinSelected.value?readBuiltinPredictionModels().catch(()=>null):Promise.resolve(null)])
     if(request!==refreshGeneration||id!==fieldId.value) return
     models.value=modelRows.models||[]; learning.value=learningData;builtin.value=builtinData;if(builtinSelected.value&&!builtinData)error.value='预测模型服务暂时不可用，实钻数据可正常查看'
-    bores.value=await listWellbores(id)
-    if(!bores.value.some(b=>Number(b.wellbore_id)===Number(boreId.value)))boreId.value=bores.value.find(b=>b.engineering_status==='DRILLING'&&b.actual_version_id)?.wellbore_id||bores.value.find(b=>b.actual_version_id)?.wellbore_id||null
+    const rows=await listWellbores(id)
+    if(disposed||request!==refreshGeneration||id!==fieldId.value)return
+    bores.value=rows;loadingTargets.value=false
+    if(!targetEligible.value)boreId.value=targetBores.value.find(b=>b.actual_version_id)?.wellbore_id||targetBores.value[0]?.wellbore_id||null
+    await loadHistory()
     await changeWell()
   } catch(e) { if(request===refreshGeneration) error.value=e.message||'加载预测工作区失败' }
-  finally { if(request===refreshGeneration) refreshing=false }
+  finally { if(request===refreshGeneration){refreshing=false;loadingTargets.value=false} }
 }
 async function follow() {
-  if(!autoFollow.value||busy.value||refreshing||following||!wellId.value) return
+  if(disposed||refreshing||following||!fieldId.value) return
   following=true
   const id=fieldId.value, well=wellId.value, run=generation
   const modelBefore=activeModel.value?.model_version_id
   const scriptBefore=configForm.algorithmDefaults.prediction.templateRuntimePath
   try {
+    const available=await listWellbores(id)
+    if(disposed||id!==fieldId.value||run!==generation)return
+    bores.value=available
+    // Status refresh also runs while inference is pending or follow is off.
+    // A completion invalidates that inference's generation before it returns.
+    if(!viewingHistory.value&&!targetEligible.value){
+      boreId.value=targetBores.value.find(b=>b.actual_version_id)?.wellbore_id||targetBores.value[0]?.wellbore_id||null
+      await changeWell();return
+    }
+    if(!autoFollow.value||viewingHistory.value||busy.value||!targetEligible.value||!wellId.value)return
     const [rows,learningData,modelRows,builtinData]=await Promise.all([boreVersions(id,boreId.value,'ACTUAL'),getIncrementalLearning(id).catch(()=>null),listModels(id).catch(()=>({models:[]})),builtinSelected.value?readBuiltinPredictionModels().catch(()=>null):Promise.resolve(null)])
     await loadFieldContext()
     if(id!==fieldId.value||well!==wellId.value||run!==generation) return
@@ -197,15 +218,24 @@ async function follow() {
 async function showHistory(row) {
   const stored=decode(row.result_json)
   if(!stored.result?.predicted_pose&&!stored.result?.predicted_stations) { ElMessage.info(stored.result?.message||'该记录没有预测轨迹'); return }
-  autoFollow.value=false; versionId.value=row.survey_version_id
+  autoFollow.value=false;viewingHistory.value=true
+  clearPrediction()
+  const run=generation,id=fieldId.value
+  const detail=await trajectoryVersion(id,row.survey_version_id)
+  if(disposed||run!==generation||id!==fieldId.value)return
+  boreId.value=detail.wellbore_id;wellId.value=detail.well_id
+  versions.value=await boreVersions(id,detail.wellbore_id,'ACTUAL')||[]
+  if(disposed||run!==generation||id!==fieldId.value)return
+  versionId.value=row.survey_version_id
   await changeVersion()
+  if(disposed||id!==fieldId.value||Number(versionId.value)!==Number(row.survey_version_id)||!viewingHistory.value)return
   task.value=stored; activeView.value='3d'
 }
 async function switchBuiltinVersion(version){
  try{await ElMessageBox.confirm('确认切换姿态预测模型版本？历史预测记录仍保留原版本。','切换模型版本',{type:'warning',confirmButtonText:'确认',cancelButtonText:'取消'});builtin.value=await activateBuiltinPredictionModel(version);clearPrediction();await runAutomaticPrediction()}catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message||'模型版本切换失败')}
 }
 function exportResults(){const keys=columns.map(item=>item.key);const text='\ufeff'+keys.join(',')+'\n'+predicted.value.map(row=>keys.map(key=>row[key]??'').join(',')).join('\n');downloadBlob(new Blob([text],{type:'text/csv;charset=utf-8'}),'井眼轨迹预测.csv')}
-watch(fieldId,()=>{clearPrediction();if(mounted){wellId.value=null;refresh()}})
+watch(fieldId,()=>{clearPrediction();viewingHistory.value=false;loadingTargets.value=true;bores.value=[];measured.value=[];measuredPlot.value=[];versions.value=[];history.value=[];boreId.value=null;wellId.value=null;versionId.value=null;if(mounted)refresh()})
 onMounted(async()=>{try{if(!fieldId.value||!wells.value.length)await loadFields();if(disposed)return;form.step=predictionRange.value.trend;form.device=configForm.algorithmDefaults.prediction.device||'auto';mounted=true;await refresh();if(disposed)return;timer=window.setInterval(follow,15000)}catch(e){error.value=e.message||'工作区初始化失败'}})
 onBeforeUnmount(()=>{disposed=true;mounted=false;generation++;refreshGeneration++;window.clearInterval(timer)})
 </script>

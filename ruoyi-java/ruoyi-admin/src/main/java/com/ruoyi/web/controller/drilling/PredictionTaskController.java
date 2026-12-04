@@ -69,7 +69,7 @@ public class PredictionTaskController
         Long surveyVersionId = requiredLong(payload, "survey_version_id");
         Long inputFileId = longValue(payload.get("input_file_id"));
         List<Map<String,Object>> sources = jdbc.queryForList("""
-                SELECT b.wellbore_id,t.quality_status
+                SELECT b.wellbore_id,b.engineering_status,w.status AS well_status,t.quality_status
                   FROM drilling_trajectory_version t
                   JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id
                   JOIN drilling_field_wellbore pb ON pb.wellbore_id=b.wellbore_id
@@ -83,6 +83,7 @@ public class PredictionTaskController
         if (sources.size()!=1)
             throw new IllegalArgumentException("请选择当前井场拥有或引用的井眼实钻版本");
         Map<String,Object> source=sources.get(0);
+        DrillingTargetPolicy.require(source);
         if (payload.get("wellbore_id")!=null && !String.valueOf(payload.get("wellbore_id")).equals(String.valueOf(source.get("wellbore_id"))))
             throw new IllegalArgumentException("井眼与实钻版本不一致");
         payload.put("wellbore_id",source.get("wellbore_id"));
@@ -151,6 +152,8 @@ public class PredictionTaskController
             response=ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(JSON.toJSONString(failed));
         }
         if (!response.getStatusCode().is2xxSuccessful()) return response;
+        if(!DrillingTargetPolicy.current(jdbc,fieldId,source.get("wellbore_id")))
+            throw new IllegalArgumentException("井眼已非正钻状态，本次预测结果不再发布");
         Map<String, Object> task = object(response.getBody());
         String externalId = String.valueOf(task.get("task_id"));
         jdbc.update("""
@@ -181,7 +184,10 @@ public class PredictionTaskController
     public List<Map<String, Object>> list(@RequestParam(required = false) Long fieldId)
     {
         if (fieldId != null) requireFieldAccess(fieldId);
-        return jdbc.queryForList("SELECT t.* FROM prediction_task t WHERE (? IS NULL OR t.field_id=?) AND ("+com.ruoyi.framework.security.DrillingDataScope.current().predicate("t.field_id")+") ORDER BY t.prediction_id DESC",fieldId,fieldId);
+        return jdbc.queryForList("SELECT t.*,v.wellbore_id,b.wellbore_name,w.well_name,w.well_code FROM prediction_task t "
+                +"LEFT JOIN drilling_trajectory_version v ON v.survey_version_id=t.survey_version_id "
+                +"LEFT JOIN drilling_wellbore b ON b.wellbore_id=v.wellbore_id LEFT JOIN drilling_well w ON w.well_id=t.well_id "
+                +"WHERE (? IS NULL OR t.field_id=?) AND ("+com.ruoyi.framework.security.DrillingDataScope.current().predicate("t.field_id")+") ORDER BY t.prediction_id DESC",fieldId,fieldId);
     }
 
     @GetMapping("/{taskId}")

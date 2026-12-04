@@ -509,7 +509,11 @@ public class AlgorithmGatewayController
                     transactions.executeWithoutResult(status -> {
                         if ("/anti-collision/scan".equals(path)) persistCollision(effectivePayload, result);
                         else if ("/anti-collision/network-scan".equals(path)) persistCollisionNetwork(effectivePayload, result);
-                        else persistPlan(effectivePayload, result);
+                        else {
+                            if(!DrillingTargetPolicy.current(jdbc,effectivePayload.get("field_id"),effectivePayload.get("wellbore_id")))
+                                throw new IllegalArgumentException("井眼已非正钻状态，本次再规划结果不再发布");
+                            persistPlan(effectivePayload, result);
+                        }
                         if(collisionMeasurement!=null)resultStore.completeTimingAfterCommit(effectivePayload,result,collisionMeasurement,null);
                     });
                 } catch (RuntimeException ex) {

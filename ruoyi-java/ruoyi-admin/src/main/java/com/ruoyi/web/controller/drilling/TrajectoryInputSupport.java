@@ -32,9 +32,10 @@ public class TrajectoryInputSupport {
   // can opt out of the authorization performed by version().
   Map<String,Object> versionForAutomation(Long fieldId,Long version) {
     var rows=db.queryForList("""
-      SELECT t.*,s.well_id,b.wellbore_name,t.trajectory_version_no AS version_no FROM drilling_trajectory_version t
+      SELECT t.*,s.well_id,b.wellbore_name,b.engineering_status,w.status AS well_status,t.trajectory_version_no AS version_no FROM drilling_trajectory_version t
       JOIN drilling_survey_version s ON s.survey_version_id=t.survey_version_id
       JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id
+      JOIN drilling_well w ON w.well_id=b.well_id
       JOIN drilling_field_wellbore x ON x.wellbore_id=t.wellbore_id
       WHERE x.field_id=? AND t.survey_version_id=?
       """,fieldId,version);
@@ -226,6 +227,13 @@ public class TrajectoryInputSupport {
     Long fieldId=SourceRegistryController.id(payload.get("field_id"));
     boolean planning=path.startsWith("/trajectory-plan/");
     var reference=version(fieldId,SourceRegistryController.id(payload.get(planning?"current_survey_version_id":"reference_survey_version_id")));
+    if(planning) {
+      DrillingTargetPolicy.require(reference);
+      if(payload.get("well_id")!=null&&!Objects.equals(SourceRegistryController.id(payload.get("well_id")),SourceRegistryController.id(reference.get("well_id"))))
+        throw new IllegalArgumentException("再规划井与实钻版本不一致");
+      payload.put("well_id",reference.get("well_id"));
+      payload.put("wellbore_id",reference.get("wellbore_id"));
+    }
     var target=SourceRegistryController.obj(reference.get("reference"));
     var referenceStations=(List<Map<String,Object>>)reference.get("stations");
     if(!referenceStations.isEmpty())for(String axis:List.of("north","east"))

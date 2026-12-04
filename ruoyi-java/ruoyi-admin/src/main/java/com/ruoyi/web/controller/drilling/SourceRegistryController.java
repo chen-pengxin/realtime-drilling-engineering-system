@@ -256,7 +256,7 @@ public class SourceRegistryController {
     read(fieldId);
     return db.queryForList(
         """
-        SELECT b.*,w.well_id,w.well_code,w.well_name,w.wellhead_n,w.wellhead_e,w.wellhead_tvd,x.purpose,
+        SELECT b.*,w.well_id,w.well_code,w.well_name,w.status AS well_status,w.wellhead_n,w.wellhead_e,w.wellhead_tvd,x.purpose,
         a.survey_version_id AS actual_version_id,d.survey_version_id AS design_version_id,
         av.quality_status AS actual_quality_status,dv.quality_status AS design_quality_status,
         f.field_id,f.field_name,k.block_id,k.block_name,w.field_id AS owner_field_id,x.field_id AS context_field_id

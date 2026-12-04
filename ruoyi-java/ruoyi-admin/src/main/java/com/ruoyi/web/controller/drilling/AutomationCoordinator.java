@@ -155,6 +155,10 @@ public class AutomationCoordinator {
     long startedEpoch=System.currentTimeMillis();
     var input=AutomationInputs.obj(job.get("input_json"));
     try{
+      if(Set.of("PREPARE","PREDICTION","REPLANNING_ASSESSMENT","REPLANNING").contains(stage)
+          &&!DrillingTargetPolicy.current(db,job.get("field_id"),job.get("wellbore_id"))){
+        complete(job,"SUPERSEDED",Map.of("message","井眼已非正钻状态，停止新的预测和再规划"));return;
+      }
       var policy=AutomationPolicy.from(configs.defaults());
       if(!AutomationPolicy.stageEnabled(policy,stage)){complete(job,"DISABLED",Map.of("message","当前策略已关闭本阶段自动处理"));return;}
       if("PREPARE".equals(stage)){

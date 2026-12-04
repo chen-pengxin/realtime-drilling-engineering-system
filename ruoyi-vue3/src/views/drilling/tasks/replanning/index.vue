@@ -1,6 +1,7 @@
 <template>
   <DrillingPageFrame title="轨迹再规划">
     <el-alert v-if="task.dataError.value" :title="task.dataError.value" type="warning" :closable="false" />
+    <el-alert v-if="task.targetNotice.value" :title="task.targetNotice.value" type="info" :closable="false" show-icon />
     <EngineeringWorkspace ref="workspace" task-type="replanning"
       :title="title"
       :well-label="boreLabel"
@@ -144,7 +145,7 @@ const activeScene=computed(()=>sceneMode.value==='AUTO'?recognizedScene.value.sc
 const sceneLabel=computed(()=>planningScenes.find(s=>s.value===activeScene.value)?.label||(activeScene.value==='NO_ADJUSTMENT'?'无需再规划':'等待数据'))
 const profiles=computed(()=>sceneProfiles(configForm.algorithmDefaults.planning))
 const activePlanning=computed(()=>profiles.value[activeScene.value]||configForm.algorithmDefaults.planning)
-const adjustmentRequired=computed(()=>planningScenes.some(s=>s.value===activeScene.value))
+const adjustmentRequired=computed(()=>task.targetEligible.value&&planningScenes.some(s=>s.value===activeScene.value))
 const sceneContext=computed(()=>`${boreId.value||''}:${versionId.value||''}`)
 const pendingNeighborConfirmation=computed(()=>neighbors.value.some(n=>n.selection_dirty))
 const referenceSettings=computed(()=>({rkbElevation:form.rkbElevation,depthDatum:form.depthDatum||datum.value,mdDatum:form.mdDatum,northReference:form.northReference||'GRID_NORTH',gridConvergence:form.gridConvergence}))
@@ -199,7 +200,7 @@ const solveError=ref(''),solveStarted=ref(0),elapsedSeconds=ref(0),clientSeconds
 const taskTimeout=computed(()=>Number(activePlanning.value?.realtimeBudgetSeconds||activePlanning.value?.taskTimeoutSeconds||30))
 let solveSerial=0,solveController,elapsedTimer
 function abandonSolve(){clientSeconds.value=null;elapsedSeconds.value=0;solveSerial++;solveController?.abort();clearInterval(elapsedTimer);if(solveStarted.value)busy.value=false;solveStarted.value=0;solveError.value=''}
-watch(()=>[fieldId.value,boreId.value,versionId.value],abandonSolve)
+watch(()=>[fieldId.value,boreId.value,versionId.value,task.targetEligible.value],abandonSolve)
 watch(()=>[fieldId.value,boreId.value,versionId.value],()=>{historyLoadSerial++;selectedTablePlan.value='latest';tableDisplayResult.value=null;historyResultLoading.value=false;historyResultError.value='';historyResultOpen.value=false;historyResult.value=null})
 onBeforeUnmount(abandonSolve)
 function planningPayload(){
@@ -216,9 +217,9 @@ function planningPayload(){
     if(constraintMode.value==='GLOBAL')Object.assign(payload,{max_dogleg_deg_per_30m:Number(form.maxDogleg),min_dogleg_deg_per_30m:Number(form.minDogleg),min_segment_length:Number(form.minSegmentLength),max_segment_length:Number(form.maxSegmentLength)})
     return payload
 }
-watch(()=>[geometricScene.value,fieldId.value,versionId.value,neighbors.value.some(n=>n.selection_dirty),selectedNeighbors.value.map(n=>[n.well_id,n.survey_version_id]),configForm.algorithmDefaults],()=>{
+watch(()=>[task.targetEligible.value,task.historySnapshot.value,geometricScene.value,fieldId.value,versionId.value,neighbors.value.some(n=>n.selection_dirty),selectedNeighbors.value.map(n=>[n.well_id,n.survey_version_id]),configForm.algorithmDefaults],()=>{
   cancelTrendAssessment();trendAssessmentError.value=''
-  if(!detail.value||!versionId.value||!planningStart.value||pendingNeighborConfirmation.value)return
+  if(!task.targetEligible.value||task.historySnapshot.value||!detail.value||!versionId.value||!planningStart.value||pendingNeighborConfirmation.value)return
   const serial=assessmentSerial
   assessmentTimer=setTimeout(async()=>{
     assessmentController=new AbortController()
@@ -234,9 +235,9 @@ watch(()=>[geometricScene.value,fieldId.value,versionId.value,neighbors.value.so
 onBeforeUnmount(cancelTrendAssessment)
 async function solve(){
   if(busy.value)return
-  if(!adjustmentRequired.value){ElMessage.info(recognizedScene.value.reason);return}
   const inputIssue=task.inputIssue()
   if(inputIssue){ElMessage.warning(inputIssue);return}
+  if(!adjustmentRequired.value){ElMessage.info(recognizedScene.value.reason);return}
   if(pendingNeighborConfirmation.value){ElMessage.warning('请先保存确认所选邻井关系');return}
   if(!detail.value||!versionId.value){ElMessage.warning('请选择已复核的实钻轨迹版本');return}
   if(!form.north&&!form.east&&!form.tvd){ElMessage.warning('请配置轨迹终点');return}
