@@ -35,3 +35,10 @@ export function planningTargetRegion(point,rows=[]){return targetRegion(point,ro
 export function recognizePlanningScene(start,target){
  return {scene:'PENDING',requiresAdjustment:false,reason:!start||!target?'等待当前测点和设计轨迹':'等待模型预测Np终点偏差及预测井段防碰评价'}
 }
+
+export function standardObstacleScene(origin,target,cylinders=[]){
+ const dn=target.north-origin.north,de=target.east-origin.east,vt=Math.hypot(dn,de)
+ if(!cylinders.length||vt<1e-9)return {scene:'PENDING',requiresAdjustment:false,reason:'请配置障碍圆柱及非零水平位移靶点'}
+ const required=cylinders.some(row=>{const n=row.north-origin.north,e=row.east-origin.east,along=(n*dn+e*de)/vt,lateral=(-n*de+e*dn)/vt;return row.radius_m>0&&along>0&&along<vt&&Math.abs(lateral)<row.radius_m})
+ return {scene:required?'COLLISION':'DEVIATION',requiresAdjustment:true,reason:required?'水平投影障碍域满足绕障必要性判别条件':'水平投影障碍域不满足绕障必要性判别条件；按设计目标调整'}
+}

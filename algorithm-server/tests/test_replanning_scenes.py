@@ -7,7 +7,7 @@ from app.tasks.replanning.scenarios import resolve
 class ReplanningScenesTest(unittest.TestCase):
     def payload(self,scene='NO_ADJUSTMENT'):
         from test_prediction_plane_assessment import context
-        delta={'NO_ADJUSTMENT':(0,0,0),'BUILD':(-12,0,12),'DROP':(12,0,-12),'TURN':(0,12,0),'HOLD':(10,0,10)}[scene]
+        delta={'NO_ADJUSTMENT':(0,0,0),'BUILD':(-12,0,12),'DROP':(12,0,-12),'TURN':(0,12,0),'HOLD':(0,0,12)}[scene]
         c=context(delta)
         if scene=='HOLD':c['planes']['vertical']['enabled']=True
         return dict(start_md=1000,start_north=0,start_east=0,start_tvd=1000,start_inclination=45,start_azimuth=0,target={'north':100,'east':0,'tvd':1100},native_options={'trajectory_mode':'arc-straight','n_segments':3,'prediction_assessment':c})

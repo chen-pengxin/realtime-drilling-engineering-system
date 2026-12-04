@@ -5,6 +5,20 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import static org.junit.jupiter.api.Assertions.*;
 /** Execute real result persistence and notification selection against an isolated JDBC fixture. */
 class AlarmScopePersistenceTest {
+ @Test void actual_reference_against_design_neighbor_publishes_notice(){
+   var db=new Db(){
+     @Override public Map<String,Object> queryForMap(String sql,Object... args){
+       if(sql.contains("SELECT ref.wellbore_id"))return Map.of("reference_bore",10L,"neighbor_bore",20L,"neighbor_kind","DESIGN");
+       return new HashMap<>(Map.of("alarm_id",1L,"alarm_code","DESIGN_COLLISION_NOTICE","status","OPEN"));
+     }
+   };
+   CollisionAlarmWriter.write(db,1L,1L,1L,1L,2L,"RED",1.234567,"{}","ANTI_COLLISION_RISK","test",false);
+   assertEquals("DESIGN_COLLISION_NOTICE",db.alarms.get(0)[4]);
+   assertTrue(db.alarms.get(0)[7].toString().contains("1.23 m"));
+   assertTrue(db.notification);
+   assertEquals("DESIGN_COLLISION_NOTICE",CollisionAlarmWriter.notificationCode("ANTI_COLLISION_RISK","DESIGN"));
+   assertEquals("ANTI_COLLISION_RISK",CollisionAlarmWriter.notificationCode("ANTI_COLLISION_RISK","ACTUAL"));
+ }
  @Test void predrill_design_result_is_not_persisted_as_actual_collision(){
    var db=new Db(){
      @Override public int update(String sql,Object... args){

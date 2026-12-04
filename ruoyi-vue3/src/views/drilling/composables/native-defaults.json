@@ -92,7 +92,17 @@
       "centerline_min_distance_m": 5.0,
       "trajectory_mode": "straight-arc",
       "n_segments": 3,
-      "arc_segment_model": "minimum_curvature"
+      "arc_segment_model": "minimum_curvature",
+      "target_position_method": "COORDINATE_CLOSURE",
+      "target_plane_inclination_deg": 0,
+      "target_plane_azimuth_deg": 0,
+      "target_deviation_limits_m": [
+        0.5,
+        0.5,
+        0.001
+      ],
+      "collision_scene_method": "PREDICTED_INTERVAL_RISK",
+      "obstacle_cylinders": []
     },
     "taskTimeoutSeconds": 30,
     "realtimeBudgetSeconds": 30,
@@ -135,7 +145,17 @@
           "centerline_min_distance_m": 5.0,
           "trajectory_mode": "straight-arc",
           "n_segments": 3,
-          "arc_segment_model": "minimum_curvature"
+          "arc_segment_model": "minimum_curvature",
+          "target_position_method": "COORDINATE_CLOSURE",
+          "target_plane_inclination_deg": 0,
+          "target_plane_azimuth_deg": 0,
+          "target_deviation_limits_m": [
+            0.5,
+            0.5,
+            0.001
+          ],
+          "collision_scene_method": "PREDICTED_INTERVAL_RISK",
+          "obstacle_cylinders": []
         },
         "taskTimeoutSeconds": 30,
         "realtimeBudgetSeconds": 30,
@@ -186,7 +206,17 @@
           "centerline_min_distance_m": 5.0,
           "trajectory_mode": "straight-arc",
           "n_segments": 3,
-          "arc_segment_model": "minimum_curvature"
+          "arc_segment_model": "minimum_curvature",
+          "target_position_method": "COORDINATE_CLOSURE",
+          "target_plane_inclination_deg": 0,
+          "target_plane_azimuth_deg": 0,
+          "target_deviation_limits_m": [
+            0.5,
+            0.5,
+            0.001
+          ],
+          "collision_scene_method": "PREDICTED_INTERVAL_RISK",
+          "obstacle_cylinders": []
         },
         "taskTimeoutSeconds": 30,
         "realtimeBudgetSeconds": 30,
@@ -237,7 +267,17 @@
           "centerline_min_distance_m": 5.0,
           "trajectory_mode": "straight-arc",
           "n_segments": 3,
-          "arc_segment_model": "minimum_curvature"
+          "arc_segment_model": "minimum_curvature",
+          "target_position_method": "COORDINATE_CLOSURE",
+          "target_plane_inclination_deg": 0,
+          "target_plane_azimuth_deg": 0,
+          "target_deviation_limits_m": [
+            0.5,
+            0.5,
+            0.001
+          ],
+          "collision_scene_method": "PREDICTED_INTERVAL_RISK",
+          "obstacle_cylinders": []
         },
         "taskTimeoutSeconds": 30,
         "realtimeBudgetSeconds": 30,
@@ -288,7 +328,17 @@
           "centerline_min_distance_m": 5.0,
           "trajectory_mode": "straight-arc",
           "n_segments": 3,
-          "arc_segment_model": "minimum_curvature"
+          "arc_segment_model": "minimum_curvature",
+          "target_position_method": "COORDINATE_CLOSURE",
+          "target_plane_inclination_deg": 0,
+          "target_plane_azimuth_deg": 0,
+          "target_deviation_limits_m": [
+            0.5,
+            0.5,
+            0.001
+          ],
+          "collision_scene_method": "PREDICTED_INTERVAL_RISK",
+          "obstacle_cylinders": []
         },
         "taskTimeoutSeconds": 30,
         "realtimeBudgetSeconds": 30,
@@ -339,7 +389,17 @@
           "centerline_min_distance_m": 5.0,
           "trajectory_mode": "straight-arc",
           "n_segments": 3,
-          "arc_segment_model": "minimum_curvature"
+          "arc_segment_model": "minimum_curvature",
+          "target_position_method": "COORDINATE_CLOSURE",
+          "target_plane_inclination_deg": 0,
+          "target_plane_azimuth_deg": 0,
+          "target_deviation_limits_m": [
+            0.5,
+            0.5,
+            0.001
+          ],
+          "collision_scene_method": "PREDICTED_INTERVAL_RISK",
+          "obstacle_cylinders": []
         },
         "taskTimeoutSeconds": 30,
         "realtimeBudgetSeconds": 30,

@@ -28,7 +28,7 @@
     <pagination v-if="filteredScanTotal" v-model:page="scanPage" v-model:limit="scanLimit" :total="filteredScanTotal" :page-sizes="[20,50,100]" />
    </el-collapse-item>
    <el-collapse-item title="邻井防碰安全系数示意图" name="sf">
-    <div class="chart-toolbar"><el-select v-model="selectedId" placeholder="选择邻井 / 井眼" style="min-width:240px"><el-option v-for="p in rows" :key="pairKey(p)" :label="name(p)" :value="pairKey(p)"/></el-select><el-button size="small" :disabled="!selectedPair?.profile?.length" @click="focusProfile">聚焦</el-button><span v-if="selectedPair">最小 SF {{fmt(selectedPair.sf)}}，中心距 {{lengthText(selectedPair.min_distance)}}</span></div>
+    <div class="chart-toolbar"><el-select v-model="selectedId" placeholder="选择邻井 / 井眼" style="min-width:240px"><el-option v-for="p in rows" :key="pairKey(p)" :label="name(p)" :value="pairKey(p)"/></el-select><span v-if="selectedPair">最小 SF {{fmt(selectedPair.sf)}}，中心距 {{lengthText(selectedPair.min_distance)}}</span></div>
     <div v-if="selectedPair?.profile?.length" ref="sfChart" class="curve-chart" aria-label="邻井防碰安全系数示意图"/>
     <el-empty v-else :description="profileLoading?'正在读取安全系数曲线':'暂无安全系数曲线'" :image-size="48" />
     <el-alert v-if="chartError" :title="chartError" type="error" :closable="false" />
@@ -118,8 +118,12 @@ function focusProfile(){
  const target=referenceFocusPoint(props.trajectories),el=sfChart.value,profile=selectedPair.value?.profile||[]
  if(!P||!target||!el?._fullLayout||!profile.length)return
  const row=profile.reduce((best,row)=>Math.abs(row.md-target.md)<Math.abs(best.md-target.md)?row:best)
- const xr=centeredRange(el._fullLayout.xaxis.range,length(target.md)),sf=Number(row.sf??row.operating_sf),yr=centeredRange(el._fullLayout.yaxis.range,sf)
- if(xr)P.relayout(el,{'xaxis.range':xr,...(yr?{'yaxis.range':yr}:{})})
+ const local=profile.filter(r=>Math.abs(r.md-target.md)<=50)
+ if(!local.length)return
+ const values=local.map(r=>Number(r.sf??r.operating_sf)).filter(Number.isFinite)
+ if(!values.length)return
+ const lo=Math.min(...values),hi=Math.max(...values),pad=Math.max(.1,(hi-lo)*.1)
+ P.relayout(el,{'xaxis.range':[length(target.md-50),length(target.md+50)],'yaxis.range':[Math.max(0,lo-pad),hi+pad]})
 }
 async function renderCharts(){
  const pair=selectedPair.value,sfTarget=sfChart.value,current=revision;if(!pair||!sfTarget)return
@@ -131,7 +135,7 @@ async function renderCharts(){
   const referenceLabel=reference?.label||(planned?'再规划段':'正钻井实钻轨迹')
   const neighborLabel=name(pair)
   const sfTraces=[{x:profile.map(r=>length(r.md)),y:profile.map(r=>(r.sf??r.operating_sf)==null?null:Number(r.sf??r.operating_sf)),name:`${neighborLabel} · 分离系数`,type:'scatter',mode:'lines',line:{color:trajectoryColors.ACTUAL,width:2.2},customdata:profile.map(r=>[length(r.neighbor_md),length(r.center_distance),r.risk_level]),hovertemplate:`${referenceLabel}<br>井深 MD %{x:.2f} ${lengthUnit.value}<br>分离系数 %{y:.3f}<br>邻井 MD %{customdata[0]:.2f} ${lengthUnit.value}<br>中心距 %{customdata[1]:.3f} ${lengthUnit.value}<extra></extra>`}]
-  await P.react(sfTarget,sfTraces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:`井深 MD（${lengthUnit.value}）`},showgrid:props.grid,gridcolor:palette.border},yaxis:{title:{text:'分离系数'},showgrid:props.grid,gridcolor:palette.border, rangemode:'tozero'},shapes,showlegend:props.legend,legend:{orientation:'h'},margin:{l:60,r:25,t:20,b:55}},plotConfig)
+  await P.react(sfTarget,sfTraces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:`井深 MD（${lengthUnit.value}）`},showgrid:props.grid,gridcolor:palette.border},yaxis:{title:{text:'分离系数'},showgrid:props.grid,gridcolor:palette.border, rangemode:'tozero'},shapes,showlegend:props.legend,legend:{orientation:'h'},margin:{l:60,r:25,t:20,b:55}},{...plotConfig,modeBarButtons:[['toImage'],['zoom2d','pan2d','zoomIn2d','zoomOut2d',{name:'聚焦局部',icon:P.Icons.zoom_plus,click:focusProfile},{name:'重置全井视图',icon:P.Icons.home||P.Icons.autoscale,click:()=>P.relayout(sfTarget,{'xaxis.autorange':true,'yaxis.autorange':true})}]]})
   if(!valid()){P.purge(sfTarget);return}
   chartError.value=''
   resizeObserver?.disconnect()

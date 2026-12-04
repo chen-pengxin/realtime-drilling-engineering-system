@@ -49,7 +49,7 @@
           <el-form-item label="最大迭代次数"><el-input-number v-model="form.maxIterations" :min="1" :max="5000" /></el-form-item></el-collapse-item><el-collapse-item title="目标点约束" name="target">
           <div class="three-fields"><el-form-item label="北坐标"><QuantityInput quantity="north" canonical-unit="m" v-model="form.north" :controls="false" /></el-form-item><el-form-item label="东坐标"><QuantityInput quantity="east" canonical-unit="m" v-model="form.east" :controls="false" /></el-form-item><el-form-item label="垂深"><QuantityInput quantity="tvd" canonical-unit="m" v-model="form.tvd" :controls="false" /></el-form-item></div>
           <el-form-item label="目标容差"><QuantityInput quantity="length" canonical-unit="m" v-model="form.targetTolerance" :min="0.01" :step="0.1" /></el-form-item>
-          <el-checkbox v-model="form.constrainAttitude">约束终端井斜与方位</el-checkbox><div v-if="form.constrainAttitude" class="two-fields"><el-form-item label="目标井斜"><QuantityInput quantity="targetInclination" canonical-unit="deg" v-model="form.targetInclination" :min="0.001" :max="179.999" /></el-form-item><el-form-item label="目标方位"><QuantityInput quantity="targetAzimuth" canonical-unit="deg" v-model="form.targetAzimuth" :min="0" :max="359.999" /></el-form-item></div></el-collapse-item><el-collapse-item title="防碰约束" name="neighbors"><el-form-item label="防碰约束"><el-tag type="success">分离系数 + 中心距联合约束</el-tag></el-form-item><div class="two-fields"><el-form-item label="场景 SF 下限"><el-input-number v-model="form.minimumSf" :min="0.01" :step="0.1" disabled /></el-form-item><el-form-item label="场景最小中心距"><QuantityInput quantity="length" canonical-unit="m" v-model="form.centerlineMinDistance" :min="0.1" :step="0.1" disabled /></el-form-item></div><div class="field-help">分离系数和中心距下限在工程参数管理中按场景配置。</div><el-form-item label="参与规划的邻井"><NeighborSelector :field-id="fieldId" v-model="neighbors" @change="task.loadNeighborDetails" @save="saveNeighbors" /></el-form-item></el-collapse-item><el-collapse-item title="其他工程约束" name="bounds">
+          <StandardGeometrySettings :model-value="standardOptions" section="target"/><el-checkbox v-model="form.constrainAttitude">约束终端井斜与方位</el-checkbox><div v-if="form.constrainAttitude" class="two-fields"><el-form-item label="目标井斜"><QuantityInput quantity="targetInclination" canonical-unit="deg" v-model="form.targetInclination" :min="0" :max="179.999" /></el-form-item><el-form-item label="目标方位"><QuantityInput quantity="targetAzimuth" canonical-unit="deg" v-model="form.targetAzimuth" :min="0" :max="359.999" /></el-form-item></div></el-collapse-item><el-collapse-item title="防碰约束" name="neighbors"><StandardGeometrySettings :model-value="standardOptions" section="obstacles"/><el-form-item label="防碰约束"><el-tag type="success">分离系数 + 中心距联合约束</el-tag></el-form-item><div class="two-fields"><el-form-item label="场景 SF 下限"><el-input-number v-model="form.minimumSf" :min="0.01" :step="0.1" disabled /></el-form-item><el-form-item label="场景最小中心距"><QuantityInput quantity="length" canonical-unit="m" v-model="form.centerlineMinDistance" :min="0.1" :step="0.1" disabled /></el-form-item></div><div class="field-help">分离系数和中心距下限在工程参数管理中按场景配置。</div><el-form-item label="参与规划的邻井"><NeighborSelector :field-id="fieldId" v-model="neighbors" @change="task.loadNeighborDetails" @save="saveNeighbors" /></el-form-item></el-collapse-item><el-collapse-item title="其他工程约束" name="bounds">
           <div class="two-fields"><el-form-item label="最大井斜变化率"><el-switch :model-value="form.maxInclinationRate!=null" @update:model-value="v=>form.maxInclinationRate=v?8:null"/><QuantityInput quantity="maxInclinationRate" canonical-unit="deg/30m" v-if="form.maxInclinationRate!=null" v-model="form.maxInclinationRate" :min=".01"/></el-form-item><el-form-item label="最大方位变化率"><el-switch :model-value="form.maxAzimuthRate!=null" @update:model-value="v=>form.maxAzimuthRate=v?8:null"/><QuantityInput quantity="maxAzimuthRate" canonical-unit="deg/30m" v-if="form.maxAzimuthRate!=null" v-model="form.maxAzimuthRate" :min=".01"/></el-form-item></div><SegmentConstraints v-model="segmentConstraints" v-model:mode="constraintMode" :trajectory-mode="nativeTrajectoryMode" :count="engineSegmentCount" v-model:min-length="form.minSegmentLength" v-model:max-length="form.maxSegmentLength" v-model:min-dls="form.minDogleg" v-model:max-dls="form.maxDogleg" />
           </el-collapse-item>
         </el-collapse>
@@ -94,6 +94,7 @@ import {assessTrajectoryPlan,solveTrajectoryPlan,exportSurvey,exportDrillingRepo
 import {taskHistory,taskHistoryDetail} from '@/api/drillingRegistry'
 import DrillingPageFrame from '../../layout/DrillingPageFrame.vue'
 import EngineeringWorkspace from '../../layout/EngineeringWorkspace.vue'
+import StandardGeometrySettings from '../../layout/StandardGeometrySettings.vue'
 import SegmentConstraints from '../../layout/SegmentConstraints.vue'
 import ReplanningDesignTables from './ReplanningDesignTables.vue'
 import {segmentBoundsPayload} from '@/utils/segmentConstraints'
@@ -103,7 +104,7 @@ import {useTrajectoryTask} from '../../composables/useTrajectoryTask'
 import {setNeighborIncluded} from '@/utils/neighborSelection'
 import {surfacePlanningDefaults} from '@/utils/surfacePlanning'
 import {segmentRows} from '@/utils/segmentConstraints'
-import {normalizeScene,planningScenes,sceneProfiles,recognizePlanningScene,planningTargetRegion} from '@/utils/replanningScenarios'
+import {normalizeScene,planningScenes,sceneProfiles,recognizePlanningScene,planningTargetRegion,standardObstacleScene} from '@/utils/replanningScenarios'
 import {engineCatalog} from '@/api/drillingRegistry'
 import {downloadBlob} from '@/api/drillingRegistry'
 import {reviewSavedPlanCollision} from '@/api/drilling'
@@ -112,6 +113,7 @@ import {trajectoryColors} from '@/utils/trajectoryColors'
 import {versionTableRows} from '@/utils/appendixTables'
 import {replanningDesignTables} from '@/utils/replanningTables'
 const route=useRoute(),router=useRouter(),task=useTrajectoryTask('replanning'),{fieldId,currentFieldName,configForm,bores,boreId,bore,versions,versionId,detail,design,neighbors,selectedNeighbors,baseTrajectories,title,result,busy,save,rename,showHistory,historyOpen,history,label,saveNeighbors}=task
+const standardOptions=reactive({target_position_method:'COORDINATE_CLOSURE',target_plane_inclination_deg:0,target_plane_azimuth_deg:0,target_deviation_limits_m:[.5,.5,.001],collision_scene_method:'PREDICTED_INTERVAL_RISK',obstacle_cylinders:[]})
 const sceneMode=ref('AUTO'),sceneDrafts=reactive({})
 const planningDefaultsRevision=74
 let appliedScene=null,appliedContext=null,baselineNeighbors=[]
@@ -139,6 +141,7 @@ const geometricScene=computed(()=>recognizePlanningScene(planningStart.value,rec
 // Geometry alone cannot certify safety: SF may be unsafe even beyond 5 m.
 const trendAssessment=shallowRef(null),trendAssessmentError=ref('')
 const recognizedScene=computed(()=>{
+ if(task.referenceKind.value==='DESIGN'&&standardOptions.collision_scene_method==='SYT_5435_9_3_4'&&planningStart.value)return standardObstacleScene(planningStart.value,{north:form.north,east:form.east,tvd:form.tvd},standardOptions.obstacle_cylinders)
  if(task.referenceKind.value==='DESIGN')return {scene:'DEVIATION',requiresAdjustment:true,reason:'调整待钻设计：从设计起点按目标与约束重新规划，不依赖实钻预测'}
  const audit=trendAssessment.value?.scene_audit
  return audit?{...audit,requiresAdjustment:audit.requires_adjustment}:{scene:'PENDING',requiresAdjustment:false,reason:trendAssessmentError.value||geometricScene.value.reason}
@@ -211,7 +214,7 @@ onBeforeUnmount(abandonSolve)
 function planningPayload(){
     const planning=activePlanning.value||{}
     const obstacles=selectedNeighbors.value.map(n=>({well_id:n.well_id,survey_version_id:n.survey_version_id}))
-    const nativeOptions={...(planning.nativeOptions||{}),trajectory_mode:nativeTrajectoryMode.value,arc_segment_model:nativeArcSegmentModel.value,n_segments:Number(engineSegmentCount.value)}
+    const nativeOptions={...(planning.nativeOptions||{}),...deepCopy(standardOptions),trajectory_mode:nativeTrajectoryMode.value,arc_segment_model:nativeArcSegmentModel.value,n_segments:Number(engineSegmentCount.value)}
     const payload={field_id:fieldId.value,well_id:detail.value.well_id,current_survey_version_id:versionId.value,
       start_md:Number(planningStart.value?.md??0),start_north:Number(planningStart.value?.north??0),start_east:Number(planningStart.value?.east??0),start_tvd:Number(planningStart.value?.tvd??0),start_inclination:Number(planningStart.value?.inclination??0),start_azimuth:Number(planningStart.value?.azimuth??0),target:{kind:'POINT',north:Number(form.north),east:Number(form.east),tvd:Number(form.tvd),tolerance_north:Number(form.targetTolerance),tolerance_east:Number(form.targetTolerance),tolerance_tvd:Number(form.targetTolerance)},
       max_inclination_rate_deg_per_30m:form.maxInclinationRate??null,max_azimuth_rate_deg_per_30m:form.maxAzimuthRate??null,solver:form.solver,constraint_mode:constraintMode.value,
@@ -222,7 +225,7 @@ function planningPayload(){
     if(constraintMode.value==='GLOBAL')Object.assign(payload,{max_dogleg_deg_per_30m:Number(form.maxDogleg),min_dogleg_deg_per_30m:Number(form.minDogleg),min_segment_length:Number(form.minSegmentLength),max_segment_length:Number(form.maxSegmentLength)})
     return payload
 }
-const assessmentInputKey=computed(()=>JSON.stringify([task.targetEligible.value,!!task.historySnapshot.value,fieldId.value,versionId.value,detail.value?.quality_status,task.inputsLoading.value,pendingNeighborConfirmation.value,selectedNeighbors.value.map(n=>[n.well_id,n.survey_version_id]),recognitionTarget.value,planningStart.value,geometricScene.value,referenceSettings.value,form.targetTolerance,form.minimumSf,configForm.algorithmDefaults.prediction,configForm.algorithmDefaults.planning.deviation,configForm.algorithmDefaults.errorModel,configForm.algorithmDefaults.thresholds]))
+const assessmentInputKey=computed(()=>JSON.stringify([task.targetEligible.value,!!task.historySnapshot.value,fieldId.value,versionId.value,detail.value?.quality_status,task.inputsLoading.value,pendingNeighborConfirmation.value,selectedNeighbors.value.map(n=>[n.well_id,n.survey_version_id]),recognitionTarget.value,planningStart.value,geometricScene.value,referenceSettings.value,standardOptions,form.targetTolerance,form.minimumSf,configForm.algorithmDefaults.prediction,configForm.algorithmDefaults.planning.deviation,configForm.algorithmDefaults.errorModel,configForm.algorithmDefaults.thresholds]))
 watch(assessmentInputKey,()=>{
   cancelTrendAssessment();trendAssessmentError.value=''
   if(task.referenceKind.value==='DESIGN'||task.inputsLoading.value||!task.targetEligible.value||task.historySnapshot.value||!detail.value||!versionId.value||!planningStart.value||pendingNeighborConfirmation.value)return
@@ -295,7 +298,7 @@ async function exportBundle(format='bundle',sections){
 const sceneFields=['solver','north','east','tvd','targetTolerance','minSegmentLength','maxSegmentLength','minDogleg','maxDogleg','maxInclinationRate','maxAzimuthRate','minimumSf','centerlineMinDistance','maxIterations','constrainAttitude','targetInclination','targetAzimuth']
 const deepCopy=value=>JSON.parse(JSON.stringify(value))
 function neighborSnapshot(){return neighbors.value.map(n=>({id:n.wellbore_id,included:!!n.included,version:n.survey_version_id,policy:n.version_policy}))}
-function captureScene(){return {form:Object.fromEntries(sceneFields.map(k=>[k,form[k]])),constraintMode:constraintMode.value,segmentConstraints:deepCopy(segmentConstraints.value),mode:nativeTrajectoryMode.value,arc:nativeArcSegmentModel.value,count:nativeSegmentCount.value,neighbors:neighborSnapshot()}}
+function captureScene(){return {standardOptions:deepCopy(standardOptions),form:Object.fromEntries(sceneFields.map(k=>[k,form[k]])),constraintMode:constraintMode.value,segmentConstraints:deepCopy(segmentConstraints.value),mode:nativeTrajectoryMode.value,arc:nativeArcSegmentModel.value,count:nativeSegmentCount.value,neighbors:neighborSnapshot()}}
 function sceneDraftPayload(){return {sceneContext:sceneContext.value,planningDefaultsRevision,sceneDrafts:{...deepCopy(sceneDrafts),...(adjustmentRequired.value?{[activeScene.value]:captureScene()}:{})}}}
 function restoreSceneNeighbors(saved){
   if(!neighbors.value.length)return
@@ -312,13 +315,15 @@ function restoreSceneNeighbors(saved){
 }
 function applyScene(){
   const p=activePlanning.value;if(!p)return
+  const initializeOptions=appliedContext!==sceneContext.value||!appliedScene
   if(appliedContext!==sceneContext.value){for(const k of Object.keys(sceneDrafts))delete sceneDrafts[k];baselineNeighbors=[];appliedScene=null;appliedContext=sceneContext.value}
   if(!adjustmentRequired.value)return
   if(appliedScene&&appliedScene!==activeScene.value)sceneDrafts[appliedScene]=captureScene()
   appliedScene=activeScene.value
   const saved=sceneDrafts[appliedScene]
-  if(saved){Object.assign(form,deepCopy(saved.form));constraintMode.value=saved.constraintMode;segmentConstraints.value=deepCopy(saved.segmentConstraints);nativeTrajectoryMode.value=saved.mode;nativeArcSegmentModel.value=saved.arc;nativeSegmentCount.value=saved.count}
+  if(saved){if(initializeOptions)Object.assign(standardOptions,deepCopy(saved.standardOptions||standardOptions));Object.assign(form,deepCopy(saved.form));constraintMode.value=saved.constraintMode;segmentConstraints.value=deepCopy(saved.segmentConstraints);nativeTrajectoryMode.value=saved.mode;nativeArcSegmentModel.value=saved.arc;nativeSegmentCount.value=saved.count}
   else{
+    if(initializeOptions)for(const key of Object.keys(standardOptions))if(p.nativeOptions?.[key]!==undefined)standardOptions[key]=deepCopy(p.nativeOptions[key])
     const target=p.target||design.value?.stations?.at(-1)||{}
     Object.assign(form,{solver:p.solver||'ALL',minSegmentLength:p.minSegmentLength??3,maxSegmentLength:p.maxSegmentLength??30,minDogleg:p.minDoglegDegPer30m??0,maxDogleg:p.maxDoglegDegPer30m??6,maxInclinationRate:p.maxInclinationRateDegPer30m??null,maxAzimuthRate:p.maxAzimuthRateDegPer30m??null,constrainAttitude:p.targetConstraints?.constrainAttitude??false,minimumSf:p.minimumSf??1.5,centerlineMinDistance:p.nativeOptions?.centerline_min_distance_m??5,targetTolerance:p.targetToleranceM??.5,maxIterations:p.maxIterations??500,north:target.north??0,east:target.east??0,tvd:target.tvd??0,targetInclination:target.inclination??1,targetAzimuth:target.azimuth??0})
     constraintMode.value=p.constraintMode||'GLOBAL';nativeTrajectoryMode.value=p.nativeOptions?.trajectory_mode||'arc-straight';nativeArcSegmentModel.value=p.nativeOptions?.arc_segment_model||'minimum_curvature';nativeSegmentCount.value=Number(p.nativeOptions?.n_segments||3);segmentConstraints.value=deepCopy(p.segmentBounds||[])

@@ -654,6 +654,8 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
     from .rate_constraints import install as install_rates
     install_rates(problem,c,True)
     install_target(problem,target)
+    from .standard_constraints import install as install_standard_constraints
+    install_standard_constraints(problem,target,options,c.target_tolerance_m)
     # The native workflow logs progress to stdout; stdout is the worker's JSON
     # protocol, so route diagnostics to stderr.
     preparation_seconds = time.perf_counter() - begin
@@ -847,6 +849,8 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
         native_result['elapsed_seconds'] = time.perf_counter() - plan_started
         native_result['timing']['algorithm_total_seconds'] = native_result['elapsed_seconds']
         native_result['timing']['total_seconds'] = native_result['elapsed_seconds']
+        from .standard_constraints import audit_result as audit_target_result
+        audit_target_result(native_result,target,options,c.target_tolerance_m)
         native_result.pop('_native_neighbors', None)
         # Dense verifier arrays have been adapted above. Sending them again
         # would duplicate every profile and slow JSON transfer and rendering.
@@ -894,10 +898,15 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     from .rate_constraints import install as install_rates
     install_rates(problem,c)
     install_target(problem,target)
+    from .standard_constraints import install as install_standard_constraints
+    install_standard_constraints(problem,target,options,c.target_tolerance_m)
     preparation_seconds=time.perf_counter()-plan_started
     phase=time.perf_counter()
     with contextlib.redirect_stdout(sys.stderr):
-        starts,initialization=feasible_starts(problem)
+        from .surface_start import vertical_start
+        vertical=vertical_start(problem,bool(options.get('surface_start')))
+        if vertical is None:starts,initialization=feasible_starts(problem)
+        else:starts,initialization=[vertical],{'status':'feasible','basis':'VERTICAL_LINE','attempts':[]}
     initialization_seconds=time.perf_counter()-phase
     phase=time.perf_counter()
     with contextlib.redirect_stdout(sys.stderr):
@@ -960,6 +969,8 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     _enforce_configured_review(payload,collision,c)
     from .rate_constraints import audit_result
     audit_result(payload,c)
+    from .standard_constraints import audit_result as audit_target_result
+    audit_target_result(payload,target,options,c.target_tolerance_m)
     serialization_started=time.perf_counter()
     result=clean_json(payload)
     if options.get('realtime_mode'):

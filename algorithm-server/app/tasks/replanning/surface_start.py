@@ -42,3 +42,21 @@ def build_surface_problem(problem_type,cfg,surface):
     if cfg['target']['inclination_deg']==0:
         problem.tt=np.array([0.,0.,1.]);problem.cfg['target']=deepcopy(cfg['target'])
     return problem
+
+
+def vertical_start(problem,surface):
+    if not surface or not np.array_equal(problem.t0,[0.,0.,1.]):return None
+    delta=problem.pt-problem.p0
+    if np.linalg.norm(delta[:2])>1e-8 or delta[2]<=0 or np.any(problem.lower[:,0]>0):return None
+    for overrun in (0.,1e-4):
+        physical=problem.lower.copy();physical[:,0]=0.
+        physical[:,1]=np.clip(0.,problem.lower[:,1],problem.upper[:,1])
+        remaining=float(delta[2])+overrun-float(physical[:,2].sum())
+        if remaining<0:continue
+        for i in range(problem.n):
+            extra=min(remaining,float(problem.upper[i,2]-physical[i,2]))
+            physical[i,2]+=extra;remaining-=extra
+        if remaining>1e-7:continue
+        z=problem.pack(physical)
+        if problem.check(z,dense=True)['feasible']:return z
+    return None

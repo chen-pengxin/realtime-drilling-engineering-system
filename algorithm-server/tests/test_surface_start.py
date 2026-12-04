@@ -5,6 +5,24 @@ from app.tasks.replanning.surface_start import surface_bounds,build_surface_prob
 from app.tasks.replanning.trajectory_planning import SteeringState,PlanningConstraints
 
 class SurfaceStartTest(unittest.TestCase):
+    def test_exact_vertical_target_passes_contract_and_native_plan(self):
+        from app.schemas import PlanningInput
+        from app.tasks.replanning.trajectory_planning import plan_trajectory,Target
+        p=PlanningInput(start_md=0,start_north=0,start_east=0,start_tvd=0,
+            start_inclination=0,start_azimuth=0,target={'north':0,'east':0,'tvd':600},target_inclination=0)
+        self.assertEqual(p.target_inclination,0)
+        result=plan_trajectory(SteeringState(0,9510000,9510000,0,0,0),Target(north=9510000,east=9510000,tvd=600),
+            PlanningConstraints(max_segment_length=3000,scan_step=20,constraint_mode='PER_SEGMENT'),
+            segment_bounds=[{'length_m':[300,1800],'dls_deg_per_30m':[0,0]},
+                            {'length_m':[10,2200],'dls_deg_per_30m':[0,5.999]},
+                            {'length_m':[10,1800],'dls_deg_per_30m':[0,0]}],
+            native_options={'surface_start':True,'initial_vertical_minimum_m':300,
+                'trajectory_mode':'straight-arc','n_segments':3,'inclination_bounds_deg':[.1,95]},
+            target_inclination=0,target_azimuth=0,max_iterations=200).to_dict()
+        self.assertTrue(result['feasible_solution'],result.get('constraint_violations'))
+        self.assertLess(result['terminal_error'],.5)
+        self.assertGreaterEqual(result['segments'][0]['length_m'],300-1e-6)
+
     def test_only_initial_vertical_straight_gets_300_m_minimum(self):
         start=SteeringState(0,0,0,0,0,0)
         options={'surface_start':True,'initial_vertical_minimum_m':300,'trajectory_mode':'straight-arc','n_segments':5}

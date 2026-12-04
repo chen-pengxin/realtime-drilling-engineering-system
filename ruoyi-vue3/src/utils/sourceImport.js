@@ -73,3 +73,11 @@ export function parsedSourceRole(parsedRole, kind, fileName, fallback='ENGINEERI
 export function neighborOptionLabel(option={}) {
   return option.engineering_label || [option.block_name,option.field_name,option.well_name||option.well_code,option.wellbore_name||option.wellbore_code].filter(Boolean).join(' / ')
 }
+export function reviewScopeIdentity(review){
+  const metadata=review?.metadata||{},scope=metadata.import_scope_type
+  const key={WELLBORE:'wellbore_id',WELL:'well_id',FIELD:'field_id',BLOCK:'block_id'}[scope]
+  if(!key)return {}
+  const id=Number(metadata[`import_scope_${key}`])
+  if(!id)return {}
+  return (review.neighbor_options||[]).find(row=>Number(row[key])===id)||{}
+}

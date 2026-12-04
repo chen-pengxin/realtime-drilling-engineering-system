@@ -59,7 +59,7 @@ public final class AutomationPolicy {
   }
   public static boolean notify(Map<String,Object> policy,Map<String,Object> prediction,String source,Object previous,Object next){
     String change=transition(previous,next);
-    if(!contains(policy,"alarmSources",source)||!contains(policy,"alarmTransitions",change))return false;
+    if((!"DESIGN".equals(source)&&!contains(policy,"alarmSources",source))||!contains(policy,"alarmTransitions",change))return false;
     int level=Set.of("DOWNGRADE","RESOLVED").contains(change)?rank(previous):rank(next);
     return level>=rank(prediction.getOrDefault("alertMinimumLevel","YELLOW"));
   }

@@ -37,7 +37,7 @@ import CollisionResults from '../../layout/CollisionResults.vue'
 import SeparationFactorFormula from '../../layout/SeparationFactorFormula.vue'
 import {useTrajectoryTask} from '../../composables/useTrajectoryTask'
 import {errorModelName,separationFactorParameterKeys} from '@/utils/engineeringErrorModels'
-import {collisionTiming,formatCollisionSeconds,collisionDeliveryKey} from '@/utils/collisionTiming'
+import {collisionTiming,formatCollisionSeconds,collisionDeliveryKey,acceptsCollisionDelivery} from '@/utils/collisionTiming'
 const t=useTrajectoryTask('anticollision'),router=useRouter(),workspace=ref(),sections=ref(['well','neighbors','scan']),fromMd=ref(),toMd=ref(),alarms=ref([]),scanStep=ref(1),autoRefresh=ref(true),autoRefreshing=ref(false),lastAutoRefresh=ref('')
 const automaticError=ref('')
 const pageUpdateSeconds=ref(null),timingSummary=computed(()=>collisionTiming(displayNetwork.value))
@@ -73,12 +73,13 @@ async function refreshCollisionVersion(){
     }
     const saved=await request({url:`/api/drilling/fields/${field}/automation/latest`,params:{wellboreId:bore,knownTaskId:network.value?.task_id,includePredicted:false,includeProfiles:false},silentError:true})
     if(field!==t.fieldId.value||bore!==t.boreId.value)return
-    if(Number(saved.survey_version_id)===Number(t.versionId.value)&&saved.network){
+    if(!t.busy.value&&Number(saved.survey_version_id)===Number(t.versionId.value)&&acceptsCollisionDelivery(network.value,saved.network)){
       const identity=JSON.stringify([field,bore,collisionDeliveryKey(saved.network)])
       if(identity!==deliveredNetwork||!network.value){
+        const isNewTask=Number(saved.network.task_id)!==Number(network.value?.task_id)
         network.value=saved.network.results_unchanged?{...saved.network,results:network.value?.results||[]}:saved.network
         deliveredNetwork=identity
-        await nextTick();pageUpdateSeconds.value=(performance.now()-pageStarted)/1000
+        await nextTick();if(isNewTask)pageUpdateSeconds.value=(performance.now()-pageStarted)/1000
         const [,currentAlarms]=await Promise.all([t.loadHistory(),listCollisionAlarms(field,'ACTIVE')])
         if(field===t.fieldId.value&&bore===t.boreId.value)alarms.value=currentAlarms
       }

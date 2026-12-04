@@ -13,18 +13,25 @@ final class AlarmNotifications {
     var payload=db.queryForMap("SELECT alarm_id,well_id,alarm_code,status,message,reference_wellbore_id,neighbor_wellbore_id,neighbor_trajectory_kind,rule_snapshot_json FROM drilling_alarm WHERE alarm_id=?",alarm);
     if(Set.of("TASK_FAILURE","MODEL_FAILURE").contains(String.valueOf(payload.get("alarm_code")))) return;
     var rules=SourceRegistryController.obj(payload.get("rule_snapshot_json"));payload.put("alarm_position",rules.get("alarm_position"));payload.put("alarm_end_md",rules.get("alarm_end_md"));payload.put("alarm_positions",rules.get("alarm_positions"));
+    payload.put("evaluation_scope",source);payload.put("notification_kind","ACTUAL".equals(source)?"ALARM":"NOTICE");
     payload.put("previous_level",previous);payload.put("current_level",next);
     String transition=AutomationPolicy.transition(previous,next);payload.put("transition_type",transition);
     var prediction=SourceRegistryController.obj(defaults.get("prediction"));
     boolean eligible=AutomationPolicy.notify(policy,prediction,source,previous,next);
     db.update("INSERT INTO drilling_alarm_notification(alarm_id,field_id,transition_type,eligible,payload_json) VALUES(?,?,?,?,?)",alarm,field,transition,eligible,JSON.toJSONString(payload));
   }
-  static Map<String,Object> unread(JdbcTemplate db,Long field,Long user,int limit){
-    var rows=db.queryForList("SELECT n.notification_id,n.payload_json,n.created_at,a.status AS latest_status,a.current_level AS latest_level FROM drilling_alarm_notification n JOIN drilling_alarm a ON a.alarm_id=n.alarm_id LEFT JOIN drilling_alarm_notification_read r ON r.notification_id=n.notification_id AND r.user_id=? WHERE n.field_id=? AND a.alarm_code NOT IN ('TASK_FAILURE','MODEL_FAILURE') AND n.eligible=TRUE AND r.notification_id IS NULL ORDER BY n.notification_id LIMIT ?",user,field,limit);
+  static Map<String,Object> unread(JdbcTemplate db,Long field,Long user,int limit){return unread(db,field,user,limit,0L);}
+  static Map<String,Object> unread(JdbcTemplate db,Long field,Long user,int limit,Long after){
+    return unread(db,field,user,limit,after,0L);
+  }
+  static Map<String,Object> unread(JdbcTemplate db,Long field,Long user,int limit,Long after,Long throughEvent){
+    Long event=throughEvent!=null&&throughEvent>0?throughEvent:db.queryForObject("SELECT COALESCE(MAX(event_id),0) FROM drilling_automation_event WHERE field_id=?",Long.class,field);
+    var rows=db.queryForList("SELECT n.notification_id,n.payload_json,n.created_at,a.status AS latest_status,a.current_level AS latest_level,rb.wellbore_name AS reference_name,nb.wellbore_name AS neighbor_name FROM drilling_alarm_notification n JOIN drilling_alarm a ON a.alarm_id=n.alarm_id LEFT JOIN drilling_wellbore rb ON rb.wellbore_id=a.reference_wellbore_id LEFT JOIN drilling_wellbore nb ON nb.wellbore_id=a.neighbor_wellbore_id LEFT JOIN drilling_alarm_notification_read r ON r.notification_id=n.notification_id AND r.user_id=? WHERE n.field_id=? AND a.alarm_code NOT IN ('TASK_FAILURE','MODEL_FAILURE') AND n.eligible=TRUE AND r.notification_id IS NULL AND n.notification_id>? ORDER BY n.notification_id LIMIT ?",user,field,after,limit);
     var items=new ArrayList<Map<String,Object>>();
-    for(var row:rows){var item=SourceRegistryController.obj(row.get("payload_json"));item.put("notification_id",row.get("notification_id"));item.put("create_time",row.get("created_at"));item.put("latest_status",row.get("latest_status"));item.put("latest_level",row.get("latest_level"));items.add(item);}
-    Integer total=db.queryForObject("SELECT COUNT(*) FROM drilling_alarm_notification n JOIN drilling_alarm a ON a.alarm_id=n.alarm_id LEFT JOIN drilling_alarm_notification_read r ON r.notification_id=n.notification_id AND r.user_id=? WHERE n.field_id=? AND a.alarm_code NOT IN ('TASK_FAILURE','MODEL_FAILURE') AND n.eligible=TRUE AND r.notification_id IS NULL",Integer.class,user,field);
-    return Map.of("items",items,"total",total);
+    for(var row:rows){var item=SourceRegistryController.obj(row.get("payload_json"));item.put("reference_name",row.get("reference_name"));item.put("neighbor_name",row.get("neighbor_name"));item.put("notification_id",row.get("notification_id"));item.put("create_time",row.get("created_at"));item.put("latest_status",row.get("latest_status"));item.put("latest_level",row.get("latest_level"));items.add(item);}
+    Integer total=db.queryForObject("SELECT COUNT(*) FROM drilling_alarm_notification n JOIN drilling_alarm a ON a.alarm_id=n.alarm_id LEFT JOIN drilling_wellbore rb ON rb.wellbore_id=a.reference_wellbore_id LEFT JOIN drilling_wellbore nb ON nb.wellbore_id=a.neighbor_wellbore_id LEFT JOIN drilling_alarm_notification_read r ON r.notification_id=n.notification_id AND r.user_id=? WHERE n.field_id=? AND a.alarm_code NOT IN ('TASK_FAILURE','MODEL_FAILURE') AND n.eligible=TRUE AND r.notification_id IS NULL",Integer.class,user,field);
+    Integer pending=db.queryForObject("SELECT (SELECT COUNT(*) FROM drilling_automation_event WHERE field_id=? AND event_id<=? AND dispatched=FALSE)+(SELECT COUNT(*) FROM drilling_automation_job WHERE field_id=? AND event_id<=? AND stage IN ('PREPARE','COLLISION','PREDICTION','PREDICTED_COLLISION','REPLANNING_ASSESSMENT') AND status IN ('QUEUED','RUNNING','RETRY'))",Integer.class,field,event,field,event);
+    return Map.of("items",items,"total",total,"risk_batch_event_id",event,"pending_risk_evaluations",pending);
   }
   static void read(JdbcTemplate db,Long field,Long user,Long notification){
     if(db.queryForObject("SELECT COUNT(*) FROM drilling_alarm_notification WHERE notification_id=? AND field_id=?",Integer.class,notification,field)!=1)throw new IllegalArgumentException("报警通知不属于当前工程范围");

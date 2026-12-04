@@ -1,4 +1,4 @@
-"""Endpoint plane deviations against the design at the same measured depth."""
+"""Normal-plane and design-surface projection deviations at predicted positions."""
 import math
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
@@ -53,22 +53,30 @@ def evaluate(context, start_md):
                 'prediction_window':positions,'predicted_endpoint':predicted.to_dict(),'exceeded_planes':[],
                 'planes':{k:{**getattr(policy,k).model_dump(),'value_m':None,'exceeded':False} for k in ('horizontal','vertical','normal')},
                 'reason':'未选择偏离判断平面，仅按完整预测井段的防碰结果判断'}
+    from app.shared.trajectory.standard_geometry import comparison_point,position
+    station_at(context.get('design_stations') or [], md)
+    design_rows=[SurveyStation.from_record(r) for r in context.get('design_stations',[])]
+    if len(design_rows)<2:raise ValueError('偏差评价需要完整设计轨道')
+    previous_normal=previous_horizontal=None
     samples=[]
     for index in range(windows.trend_rods+1):
         horizon=0. if index==0 else index*windows.rod_length_m
         point_md=positions['bit_md']+horizon
         point=station_at(context.get('predicted_stations') or [],point_md)
-        design_point=station_at(context.get('design_stations') or [],point_md)
-        delta=np.array([point.north-design_point.north,point.east-design_point.east,point.tvd-design_point.tvd])
+        design_point,normal_extended=comparison_point(design_rows,point,'normal',previous_normal)
+        projected,horizontal_extended=comparison_point(design_rows,point,'horizontal',previous_horizontal)
+        previous_normal,previous_horizontal=design_point.md,projected.md
+        delta=position(point)-position(design_point)
+        projection_delta=position(point)-position(projected)
         i,a=np.radians([design_point.inclination,design_point.azimuth])
         along=float(delta@np.array([math.cos(a),math.sin(a),0]))
         lateral=float(delta@np.array([-math.sin(a),math.cos(a),0]))
         normal_i=along*math.cos(i)-float(delta[2])*math.sin(i)
-        magnitudes={'horizontal':math.hypot(delta[0],delta[1]),'vertical':math.hypot(along,delta[2]),'normal':math.hypot(normal_i,lateral)}
+        magnitudes={'horizontal':math.hypot(projection_delta[0],projection_delta[1]),'vertical':abs(float(projection_delta[2])),'normal':float(np.linalg.norm(delta))}
         planes={name:{**limit.model_dump(),'value_m':magnitudes[name],'exceeded':limit.enabled and magnitudes[name]>limit.threshold_m}
                 for name,limit in ((k,getattr(policy,k)) for k in ('horizontal','vertical','normal'))}
         samples.append({'index':index,'horizon_m':horizon,'md':point_md,'design':design_point.to_dict(),'predicted':point.to_dict(),
-                        'planes':planes,'delta_north_m':float(delta[0]),'delta_east_m':float(delta[1]),'delta_tvd_m':float(delta[2]),
+                        'projection_design':projected.to_dict(),'normal_trend_extended':normal_extended,'projection_trend_extended':horizontal_extended,'planes':planes,'delta_north_m':float(delta[0]),'delta_east_m':float(delta[1]),'delta_tvd_m':float(delta[2]),
                         'normal_inclination_component_m':normal_i,'lateral_component_m':lateral})
     final=samples[-1]
     planes={}
@@ -78,7 +86,7 @@ def evaluate(context, start_md):
                       'exceeded':any(sample['planes'][name]['exceeded'] for sample in samples)}
     active=sorted(name for name,row in planes.items() if row['exceeded'])
     scene='DEVIATION' if active else 'NO_ADJUSTMENT'
-    return {'status':'COMPLETED','scene':scene,'requires_adjustment':bool(active),'assessment_basis':'PREDICTED_ROD_ENDPOINT_PLANES',
+    return {'status':'COMPLETED','scene':scene,'requires_adjustment':bool(active),'assessment_basis':'DESIGN_NORMAL_AND_SURFACE_PROJECTION',
             'prediction_window':positions,'planes':planes,'plane_samples':samples,'exceeded_planes':active,
             'design_endpoint':final['design'],'predicted_endpoint':final['predicted'],
             'north_difference_m':final['delta_north_m'],'east_difference_m':final['delta_east_m'],'tvd_difference_m':final['delta_tvd_m'],

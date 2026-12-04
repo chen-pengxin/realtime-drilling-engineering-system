@@ -36,9 +36,33 @@ def _future_collision(p,predicted):
     return risk,nearest
 
 
+def standard_obstacle_audit(p):
+    options=p.native_options
+    rows=options.get('obstacle_cylinders') or []
+    if not rows:raise ValueError('绕障必要性判别需要明确障碍圆柱中心和安全绕障半径')
+    origin=_stations(p.history)[0] if p.history else None
+    n0,e0=(origin.north,origin.east) if origin else (p.start_north,p.start_east)
+    dn,de=p.target.north-n0,p.target.east-e0
+    vt=math.hypot(dn,de)
+    if vt<=1e-9:raise ValueError('靶点水平位移为零，不能使用水平投影绕障必要性判别')
+    c,s=dn/vt,de/vt;result=[]
+    for row in rows:
+        n,e,r=float(row['north'])-n0,float(row['east'])-e0,float(row['radius_m'])
+        if not all(map(math.isfinite,(n,e,r))) or r<=0:raise ValueError('障碍圆柱中心须为有限数，安全绕障半径须大于0')
+        xi,eta=n*c+e*s,-n*s+e*c
+        result.append({'name':row.get('name','障碍域'),'along_m':xi,'lateral_m':eta,'radius_m':r,'requires_avoidance':0<xi<vt and abs(eta)<r,'direction':'LEFT' if eta<0 else 'RIGHT' if eta>0 else 'EITHER'})
+    return {'method':'SYT_5435_9_3_4','target_displacement_m':vt,'obstacles':result,'required':any(r['requires_avoidance'] for r in result)}
+
+
 def recognize(p):
     from .prediction_assessment import evaluate
+    method=p.native_options.get('collision_scene_method','PREDICTED_INTERVAL_RISK')
+    if method not in ('PREDICTED_INTERVAL_RISK','SYT_5435_9_3_4'):raise ValueError('未知绕障判别方法')
+    obstacle_audit=standard_obstacle_audit(p) if method=='SYT_5435_9_3_4' else None
+    if p.native_options.get('design_adjustment') and obstacle_audit and obstacle_audit['required']:
+        return {'scene':'COLLISION','requires_adjustment':True,'collision_risk':None,'obstacle_audit':obstacle_audit,'assessment_basis':method,'reason':'水平投影障碍域满足绕障必要性判别条件'}
     if p.native_options.get('design_adjustment'):
+
         return {'scene':'DEVIATION','requires_adjustment':True,'collision_risk':None,
                 'assessment_basis':'DESIGN_ADJUSTMENT','reason':'按所选设计起点、目标及约束重新调整设计；不依赖实钻预测'}
     context=p.native_options.get('prediction_assessment')
@@ -53,8 +77,9 @@ def recognize(p):
     predicted=[r for r in context['predicted_stations'] if p.start_md<float(r['md'])<end-1e-6]
     predicted.append(audit['predicted_endpoint'])
     collision,nearest=_future_collision(p,predicted) if p.obstacles else (False,math.inf)
+    if obstacle_audit is not None:collision=obstacle_audit['required'];known=False;audit['obstacle_audit']=obstacle_audit
     if known or collision:
-        audit.update(scene='COLLISION',requires_adjustment=True,reason='预测井段中存在防碰风险，需要绕障')
+        audit.update(scene='COLLISION',requires_adjustment=True,reason='水平投影障碍域满足绕障必要性判别条件' if obstacle_audit else '预测井段中存在防碰风险，需要绕障')
     audit.update(collision_risk=known or collision,nearest_channel_distance_m=nearest if math.isfinite(nearest) else None,
                  collision_evaluated_from_md=p.start_md,collision_evaluated_to_md=end)
     return audit
@@ -109,7 +134,7 @@ def resolve(payload):
         if not isinstance(profile,dict):raise ValueError('缺少当前场景的完整配置')
         for key,field in {'solver':'solver','maxDoglegDegPer30m':'max_dogleg_deg_per_30m','minDoglegDegPer30m':'min_dogleg_deg_per_30m','minSegmentLength':'min_segment_length','maxSegmentLength':'max_segment_length','minimumSf':'minimum_sf','targetToleranceM':'target_tolerance_m','maxIterations':'max_iterations','maxToolfaceChangeDeg':'max_toolface_change_deg','maxInclinationRateDegPer30m':'max_inclination_rate_deg_per_30m','maxAzimuthRateDegPer30m':'max_azimuth_rate_deg_per_30m'}.items():
             if key in profile or key in ('maxInclinationRateDegPer30m','maxAzimuthRateDegPer30m'):raw[field]=profile.get(key)
-        realtime={k:v for k,v in options.items() if k.startswith('realtime_') or k in ('prediction_assessment','known_collision_risk','design_adjustment','surface_start','initial_vertical_minimum_m','initial_vertical_enabled')}
+        realtime={k:v for k,v in options.items() if k.startswith('realtime_') or k in ('prediction_assessment','known_collision_risk','design_adjustment','surface_start','initial_vertical_minimum_m','initial_vertical_enabled','target_position_method','target_plane_inclination_deg','target_plane_azimuth_deg','target_deviation_limits_m','collision_scene_method','obstacle_cylinders')}
         options=deepcopy(profile.get('nativeOptions') or {});options.update(realtime)
         raw['constraint_mode']=profile.get('constraintMode','GLOBAL');raw['segment_bounds']=_segment_bounds(profile)
         raw['centerline_min_distance_m']=options.get('centerline_min_distance_m',5)

@@ -58,7 +58,7 @@ public class AlgorithmResultStore {
         result.put("evaluation_scope", evaluationScope);
         var alarmDefaults=payload.get("_alarm_defaults") instanceof Map<?,?>?SourceRegistryController.obj(payload.get("_alarm_defaults")):engineeringConfigs==null?DrillingAlgorithmDefaults.create():engineeringConfigs.defaults();
         var alarmPolicy=AutomationPolicy.from(alarmDefaults);
-        boolean publishSource=AutomationPolicy.contains(alarmPolicy,"alarmSources",evaluationScope);
+        boolean publishSource="DESIGN".equals(evaluationScope)||AutomationPolicy.contains(alarmPolicy,"alarmSources",evaluationScope);
         result.put("alarm_positions",alarmPolicy.get("alarmPositions"));
         String thresholdJson = JSON.toJSONString(Map.of("thresholds",thresholds,"alarm_positions",alarmPolicy.get("alarmPositions")));
 
@@ -105,8 +105,8 @@ public class AlgorithmResultStore {
         if(publishSource&&!Boolean.FALSE.equals(payload.get("_publish_alarms"))&&(!evaluated.isEmpty()||(!Boolean.TRUE.equals(escalateOnly.get())&&!screened.isEmpty()))) {
             Long referenceBore=jdbc.queryForObject("SELECT wellbore_id FROM drilling_trajectory_version WHERE survey_version_id=?",Long.class,referenceSurveyId);
             jdbc.queryForList("SELECT b.wellbore_id FROM drilling_wellbore b JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? ORDER BY b.wellbore_id FOR UPDATE",fieldId);
-            String alarmCode="PREDICTED".equals(evaluationScope)?"PREDICTED_COLLISION":"ANTI_COLLISION_RISK";
-            for(var row:jdbc.queryForList("SELECT v.survey_version_id,a.alarm_id,a.current_level,a.neighbor_wellbore_id,a.reference_wellbore_id FROM drilling_alarm a JOIN drilling_trajectory_version v ON v.wellbore_id=a.neighbor_wellbore_id AND v.trajectory_kind=a.neighbor_trajectory_kind WHERE a.field_id=? AND a.reference_wellbore_id=? AND a.status IN ('OPEN','ACKNOWLEDGED') AND (a.alarm_code=? OR (?='ANTI_COLLISION_RISK' AND a.alarm_code='ANTI_COLLISION_RED')) ORDER BY a.alarm_id DESC",fieldId,referenceBore,alarmCode,alarmCode)){
+            String alarmCode="DESIGN".equals(evaluationScope)?"DESIGN_COLLISION_NOTICE":"PREDICTED".equals(evaluationScope)?"PREDICTED_COLLISION":"ANTI_COLLISION_RISK";
+            for(var row:jdbc.queryForList("SELECT v.survey_version_id,a.alarm_id,a.current_level,a.alarm_code,a.neighbor_wellbore_id,a.reference_wellbore_id FROM drilling_alarm a JOIN drilling_trajectory_version v ON v.wellbore_id=a.neighbor_wellbore_id AND v.trajectory_kind=a.neighbor_trajectory_kind WHERE a.field_id=? AND a.reference_wellbore_id=? AND a.status IN ('OPEN','ACKNOWLEDGED') AND (a.alarm_code=CASE WHEN ?='ANTI_COLLISION_RISK' AND a.neighbor_trajectory_kind<>'ACTUAL' THEN 'DESIGN_COLLISION_NOTICE' ELSE ? END OR (?='ANTI_COLLISION_RISK' AND a.neighbor_trajectory_kind='ACTUAL' AND a.alarm_code='ANTI_COLLISION_RED')) ORDER BY a.alarm_id DESC",fieldId,referenceBore,alarmCode,alarmCode,alarmCode)){
               Long version=requiredLongFromValue(row.get("survey_version_id"));activeVersions.add(version);activeAlarms.putIfAbsent(version,row);
             }
         }
@@ -126,7 +126,7 @@ public class AlgorithmResultStore {
                     evidence.put("screening", safeScreen);evidence.put("alarm_positions",alarmPolicy.get("alarmPositions"));evidence.put("alarm_position",AlarmEvaluationRange.selected(alarmPolicy));
                     CollisionAlarmWriter.resolveScreened(
                         jdbc, fieldId, taskId, neighborSurveyId,
-                        "PREDICTED".equals(evaluationScope) ? "PREDICTED_COLLISION" : "ANTI_COLLISION_RISK",
+                        "DESIGN".equals(evaluationScope)?"DESIGN_COLLISION_NOTICE":"PREDICTED".equals(evaluationScope) ? "PREDICTED_COLLISION" : "ANTI_COLLISION_RISK",
                         JSON.toJSONString(evidence),
                         number(safeScreen.get("lower_bound_distance"), 0.0));
                 }
@@ -135,7 +135,11 @@ public class AlgorithmResultStore {
             Long resultId = resultIds.get(neighborSurveyId);
             // Future stations must never raise or resolve an actual-survey alarm.
             if (!publishSource || Boolean.FALSE.equals(payload.get("_publish_alarms"))) continue;
-            if ("PREDICTED".equals(evaluationScope)) {
+            if ("DESIGN".equals(evaluationScope)) {
+                if(!"BLUE".equals(scan.get("risk_level"))||activeVersions.contains(neighborSurveyId))
+                    persistCollisionAlarm(fieldId,taskId,resultId,referenceWellId,neighborWellId,String.valueOf(scan.get("risk_level")),number(scan.get("min_distance"),0),JSON.toJSONString(Map.of("thresholds",thresholds,"evaluation_scope","DESIGN")),"DESIGN_COLLISION_NOTICE");
+            }
+            else if ("PREDICTED".equals(evaluationScope)) {
                 var audit=AlarmEvaluationRange.futureRisk(payload,scan,alarmDefaults);
                 if("BLUE".equals(audit.get("risk_level"))&&!activeVersions.contains(neighborSurveyId))continue;
                 persistPredictedAlarm(payload,scan,fieldId,taskId,resultId,referenceWellId,neighborWellId,thresholdJson,alarmDefaults);
@@ -152,7 +156,7 @@ public class AlgorithmResultStore {
                     // the full transition writer and durable notification.
                     if(Boolean.TRUE.equals(escalateOnly.get()))continue;
                     int updated=jdbc.update("UPDATE drilling_alarm SET task_id=?,result_id=?,message=?,rule_snapshot_json=? WHERE alarm_id=? AND status IN ('OPEN','ACKNOWLEDGED')",taskId,resultId,
-                        "实钻井眼 "+active.get("reference_wellbore_id")+" 与邻井眼 "+active.get("neighbor_wellbore_id")+" 最近中心距 "+measuredAudit.get("min_distance")+" m",JSON.toJSONString(evidence),active.get("alarm_id"));
+                        CollisionAlarmWriter.description(String.valueOf(active.get("alarm_code")),number(measuredAudit.get("min_distance"),0)),JSON.toJSONString(evidence),active.get("alarm_id"));
                     if(updated>0)continue;
                 }
                 persistCollisionAlarm(fieldId,taskId,resultId,referenceWellId,neighborWellId,measuredAudit.get("risk_level").toString(),((Number)measuredAudit.get("min_distance")).doubleValue(),JSON.toJSONString(evidence));

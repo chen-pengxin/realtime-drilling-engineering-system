@@ -63,7 +63,7 @@
     </template>
     <template #footer><el-button :disabled="busy" @click="open=false">取 消</el-button><el-button :loading="busy" :disabled="!extractionId" @click="calculatePreview">预览差异</el-button><el-button type="primary" :loading="saving" :disabled="busy || !preview || preview.has_error" @click="save">确定导入</el-button></template>
   </ResizableDialog>
-  <SourceReview ref="sourceReviewDialog" :field-id="fieldId" @confirmed="onSourceConfirmed"/>
+  <SourceReview ref="sourceReviewDialog" :field-id="fieldId" :defer-trajectory="true" @confirmed="onSourceConfirmed"/>
 </template>
 <script setup>
 import {withGeomagneticReference} from '@/utils/geomagneticReference'

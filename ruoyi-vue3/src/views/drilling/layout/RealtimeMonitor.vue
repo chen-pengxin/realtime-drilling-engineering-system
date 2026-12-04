@@ -1,11 +1,12 @@
 <template><span class="sr-only" aria-live="polite">{{futureRisk?`预测防碰风险 ${futureRisk.level}`:''}}</span></template>
 <script setup>
-import {watch,onMounted,onBeforeUnmount} from 'vue'
+import {ref,watch,onMounted,onBeforeUnmount,h} from 'vue'
 import {useRoute} from 'vue-router'
-import {ElMessageBox,ElMessage} from 'element-plus'
+import {ElMessageBox} from 'element-plus'
 import {subscribeAutomation} from '@/utils/automationStream'
 import {snapshotChanges,latestUpdateQueue} from '@/utils/drillingUpdates'
 import request from '@/utils/request'
+import {riskNotificationBatch,batchHasActualAlarm} from '@/utils/riskNotifications'
 import {enableCollisionAlarmSound} from '@/utils/realtimeCollision'
 import useUserStore from '@/store/modules/user'
 import {useDrillingContext} from '../composables/useDrillingContext'
@@ -33,6 +34,7 @@ watch(()=>route.path,(path,previous)=>{
     clearLiveDrilling();return
   }
   refresh()
+  if(isEngineeringEvaluationRoute(path))loadInbox()
 })
 function confirmed(event){
   if(!canMonitor())return
@@ -43,43 +45,71 @@ function confirmed(event){
     refresh({force:true,wellboreId:detail.wellboreId,incrementalFrom:detail.incrementalFrom,incrementalTo:detail.incrementalTo})
   else if(sameField)refresh({force:true,wellboreId:detail.wellboreId})
 }
-let pendingAlarms=[],inboxKey='',soundNotice=false,inboxLoading=null,inboxRetry
-function ringAlarm(){
-  if(playCollisionAlarm()===false&&!soundNotice){soundNotice=true;ElMessage.warning({message:'浏览器尚未允许声音报警，请点击页面启用声音；弹窗和报警记录仍有效',duration:7000})}
+let pendingAlarms=[],inboxKey='',inboxLoading=null,inboxRetry,batchTimer,batchEvent=0,pendingRisk=0,batchRang=false
+const batchItems=ref([]),batchPending=ref(false),soundBlocked=ref(false)
+function ringBatch(){
+ if(!batchRang&&ctx.configForm.algorithmDefaults.prediction?.soundAlarmEnabled&&batchHasActualAlarm(riskNotificationBatch(batchItems.value))){batchRang=true;soundBlocked.value=playCollisionAlarm()===false}
 }
 async function loadInbox(){
   const field=ctx.fieldId.value
   if(disposed||!field||!backendEnabled())return
   if(inboxLoading)return inboxLoading
   inboxLoading=(async()=>{
-    const result=await request({url:`/api/drilling/fields/${field}/automation/notifications`,params:{limit:100},silentError:true})
-    if(field===ctx.fieldId.value&&!disposed){pendingAlarms=result.items||[];showQueuedAlarms()}
+    const all=[];let afterId=0,remaining=null
+    for(;;){
+      const result=await request({url:`/api/drilling/fields/${field}/automation/notifications`,params:{limit:200,afterId,throughEventId:open?batchEvent:0},silentError:true})
+      pendingRisk=Number(result.pending_risk_evaluations||0);if(!open)batchEvent=Number(result.risk_batch_event_id||0)
+      const items=result.items||[];if(remaining===null)remaining=Number(result.unread_count??result.total??items.length)
+      all.push(...items.slice(0,remaining));remaining-=items.length
+      if(items.length<200||remaining<=0)break
+      afterId=items.at(-1).notification_id
+    }
+    const result={items:all}
+    if(field===ctx.fieldId.value&&!disposed){
+      pendingAlarms=result.items||[];batchPending.value=pendingRisk>0
+      if(open){batchItems.value=[...pendingAlarms];ringBatch()}
+      else {clearTimeout(batchTimer);batchTimer=setTimeout(showQueuedAlarms,500)}
+      if(pendingRisk>0){clearTimeout(inboxRetry);inboxRetry=setTimeout(loadInbox,500)}
+    }
   })().catch(()=>{if(!disposed){clearTimeout(inboxRetry);inboxRetry=setTimeout(loadInbox,2000)}}).finally(()=>{inboxLoading=null})
   return inboxLoading
 }
 async function showQueuedAlarms(){
-  if(open||disposed||document.hidden||engineConfirmationOpen.value||!pendingAlarms.length||!ctx.configForm.algorithmDefaults.prediction?.popupAlarmEnabled)return
+  if(open||disposed||!canMonitor()||engineConfirmationOpen.value||!pendingAlarms.length||!ctx.configForm.algorithmDefaults.prediction?.popupAlarmEnabled)return
   open=true
-  const alarm=pendingAlarms[0],scope=inboxKey,field=ctx.fieldId.value;let acknowledged=false
+  batchItems.value=[...pendingAlarms];batchPending.value=pendingRisk>0;batchRang=false;soundBlocked.value=false
+  const scope=inboxKey,field=ctx.fieldId.value;let acknowledged=false,batch=[]
   try{
-    const labels={INITIAL:'首次风险',UPGRADE:'风险升级',DOWNGRADE:'风险降级',RESOLVED:'风险解除'}
-    const historical=alarm.latest_status==='RESOLVED'&&alarm.transition_type!=='RESOLVED'
-    const message=(historical?'历史通知（当前记录已解除）\n':'')+(alarm.message||'后台检测到防碰状态变化')
-    await ElMessageBox.alert(message,labels[alarm.transition_type]||'后台防碰报警',{type:alarm.transition_type==='RESOLVED'?'success':'warning',confirmButtonText:'已阅',closeOnClickModal:false})
-    await request({url:`/api/drilling/fields/${field}/automation/notifications/${alarm.notification_id}/read`,method:'post'})
+    ringBatch()
+    const details=()=>{const rows=riskNotificationBatch(batchItems.value);return h('div',{class:'risk-notification-batch',style:'max-height:60vh;overflow:auto'},[
+      h('p',`共 ${rows.length} 组井间风险：实钻报警 ${rows.filter(r=>r.kind==='ALARM').length} 组，设计／预测提示 ${rows.filter(r=>r.kind==='NOTICE').length} 组。`),
+      ...(soundBlocked.value?[h('p','浏览器尚未允许声音报警；点击页面可启用声音。')]:[]),
+      ...(batchPending.value?[h('p',{role:'status'},'正在汇总本批井眼的防碰结果，后续风险将追加在此处。')]:[]),
+      ...rows.map((row,index)=>h('section',{style:'padding:10px 0;border-top:1px solid #dcdfe6'},[
+        h('strong',`${index+1}. ${row.kind==='ALARM'?'实钻报警':row.alarm_code==='DESIGN_COLLISION_NOTICE'?'设计提示':'预测提示'} · ${row.levelLabel}`),
+        h('p',`参考井眼：${row.reference_name||row.reference_wellbore_id}；邻井眼：${row.neighbor_name||row.neighbor_wellbore_id}`),
+        h('p',`${row.changes.join('、')}${row.latest_status==='RESOLVED'?'；当前已解除':''}`),
+        h('p',row.message||'防碰评价发现风险'),
+        ...(row.alarm_end_md!=null?[h('p',`评价至 MD ${Number(row.alarm_end_md).toFixed(2)} m`)]:[])
+      ]))
+    ])}
+    await ElMessageBox.alert(details,'井间防碰报警与提示',{confirmButtonText:'全部已阅',showClose:false,closeOnPressEscape:false,closeOnClickModal:false,customClass:'risk-notification-dialog',beforeClose(action,instance,done){if(action==='confirm'&&batchPending.value)return;done()}})
+    batch=[...batchItems.value]
+    for(let i=0;i<batch.length;i+=200)await request({url:`/api/drilling/fields/${field}/automation/notifications/read-batch`,method:'post',data:{ids:batch.slice(i,i+200).map(row=>row.notification_id)}})
     acknowledged=true
   }catch{}finally{
-    if(acknowledged&&scope===inboxKey)pendingAlarms=pendingAlarms.filter(a=>a.notification_id!==alarm.notification_id)
+    if(acknowledged&&scope===inboxKey){const ids=new Set(batch.map(row=>row.notification_id));pendingAlarms=pendingAlarms.filter(a=>!ids.has(a.notification_id))}
     open=false
-    if(acknowledged){if(pendingAlarms.length)showQueuedAlarms();else loadInbox()}
+    if(acknowledged)loadInbox()
   }
 }
+
 function bindStream(){
   stopStream?.();stopStream=null
   if(!ctx.fieldId.value||user.demoOnly||user.mustChangePassword)return
   const field=ctx.fieldId.value
   let previousSnapshot=null
-  inboxKey=`${user.id||user.name||'session'}.${field}`;pendingAlarms=[];inboxLoading=null
+  inboxKey=`${user.id||user.name||'session'}.${field}`;pendingAlarms=[];batchEvent=0;pendingRisk=0;inboxLoading=null
   loadInbox()
   stopStream=subscribeAutomation(field,{
     cursorKey:`drilling.alarm.notification.cursor.v2.${inboxKey}`,
@@ -88,7 +118,6 @@ function bindStream(){
       const config=ctx.configForm.algorithmDefaults.prediction||{}
       // Eligibility and transition type were frozen by the backend policy.
       // The durable per-user inbox, rather than this cursor, owns unread data.
-      if(config.soundAlarmEnabled)ringAlarm()
       if(config.popupAlarmEnabled)loadInbox()
     },
     onSnapshot(snapshot){
@@ -105,5 +134,5 @@ watch([ctx.fieldId,()=>ctx.configForm.algorithmDefaults.automation?.enabled],bin
 function onVisibilityChange(){if(!document.hidden){refresh();loadInbox();showQueuedAlarms()}}
 watch(engineConfirmationOpen,()=>{if(!engineConfirmationOpen.value)showQueuedAlarms()})
 onMounted(()=>{bindStream();window.addEventListener('pointerdown',unlockSound,{once:true});refresh();document.addEventListener('visibilitychange',onVisibilityChange);window.addEventListener('drilling-engine-confirmed',confirmed);window.addEventListener('drilling-survey-updated',confirmed);window.addEventListener('drilling-survey-version-changed',confirmed);window.addEventListener('drilling-neighbors-changed',confirmed)})
-onBeforeUnmount(()=>{disposed=true;updates.close();clearTimeout(inboxRetry);stopStream?.();window.removeEventListener('pointerdown',unlockSound);document.removeEventListener('visibilitychange',onVisibilityChange);clearLiveDrilling();window.removeEventListener('drilling-engine-confirmed',confirmed);window.removeEventListener('drilling-survey-updated',confirmed);window.removeEventListener('drilling-survey-version-changed',confirmed);window.removeEventListener('drilling-neighbors-changed',confirmed)})
+onBeforeUnmount(()=>{disposed=true;updates.close();clearTimeout(inboxRetry);clearTimeout(batchTimer);stopStream?.();window.removeEventListener('pointerdown',unlockSound);document.removeEventListener('visibilitychange',onVisibilityChange);clearLiveDrilling();window.removeEventListener('drilling-engine-confirmed',confirmed);window.removeEventListener('drilling-survey-updated',confirmed);window.removeEventListener('drilling-survey-version-changed',confirmed);window.removeEventListener('drilling-neighbors-changed',confirmed)})
 </script>

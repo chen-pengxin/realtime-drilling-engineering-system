@@ -30,3 +30,9 @@ export function collisionDeliveryKey(result) {
   return JSON.stringify([result?.task_id, result?.input_is_current, result?.data_pending, result?.evaluation_state,
     result?.timing?.complete, result?.timing?.completed_at_epoch_ms, result?.timing?.end_to_end_seconds])
 }
+
+export function acceptsCollisionDelivery(current,incoming){
+  if(!incoming)return false
+  if(!current?.task_id||!incoming.task_id)return true
+  return Number(incoming.task_id)>=Number(current.task_id)
+}

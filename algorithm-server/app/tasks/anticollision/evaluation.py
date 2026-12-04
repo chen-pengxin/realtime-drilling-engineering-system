@@ -558,7 +558,7 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
 
     neighbor_inputs=list(zip(neighbors if reference_error is None else [],profiles))
     if len(neighbor_inputs)>=4:
-        with ThreadPoolExecutor(max_workers=min(8,len(neighbor_inputs)),thread_name_prefix='anticollision-bound') as pool:
+        with ThreadPoolExecutor(max_workers=min(4,len(neighbor_inputs)),thread_name_prefix='anticollision-bound') as pool:
             prepared_neighbors=list(pool.map(prepare_neighbor,neighbor_inputs))
     else:
         prepared_neighbors=[prepare_neighbor(item) for item in neighbor_inputs]
@@ -624,10 +624,9 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
             else:
                 candidates.append(item)
     if len(candidates)>=2:
-        # Twelve workers is the stable point for the NumPy/SciPy kernels and
-        # SQLite cache on the service host; more threads add contention without
-        # reducing wall time for the 50-neighbor refresh.
-        with ThreadPoolExecutor(max_workers=min(12,len(candidates)),thread_name_prefix='anticollision-pair') as pool:
+        # Bound each scan's native kernels so simultaneous wells do not
+        # multiply runnable threads and compete with interactive requests.
+        with ThreadPoolExecutor(max_workers=min(4,len(candidates)),thread_name_prefix='anticollision-pair') as pool:
             evaluated=list(pool.map(evaluate_neighbor,candidates))
     else:
         evaluated=[evaluate_neighbor(item) for item in candidates]

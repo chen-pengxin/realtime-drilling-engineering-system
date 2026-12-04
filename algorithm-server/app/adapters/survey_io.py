@@ -222,15 +222,10 @@ def _apply_project_reference(stations: list[SurveyStation], origin: tuple[float,
         raise ValueError("tvd_positive must be D or U")
     scale = 0.3048 if unit in {"ft", "foot", "feet"} else 1.0
     angle_scale = 180.0 / math.pi if angle in {"rad", "radian", "radians"} else 1.0
-    # Bearings are clockwise from the declared north.  East-positive
-    # declination/convergence rotate those bearings onto true north.  Only the
-    # correction belonging to the selected reference is applied.
-    if north == "MAGNETIC_NORTH":
-        azimuth_offset = float(magnetic_declination) * angle_scale
-    elif north == "GRID_NORTH":
-        azimuth_offset = float(meridian_convergence) * angle_scale
-    else:
-        azimuth_offset = 0.0
+    # SY/T 5435 §4.2: all output bearings use project grid north.
+    gamma=float(meridian_convergence)*angle_scale
+    declination=float(magnetic_declination)*angle_scale
+    azimuth_offset=(declination-gamma if north=='MAGNETIC_NORTH' else -gamma if north=='TRUE_NORTH' else 0.)
     origin_north, origin_east, origin_tvd = map(float, origin)
     rows = [
         (station.md * scale, station.inclination * angle_scale,
@@ -239,15 +234,8 @@ def _apply_project_reference(stations: list[SurveyStation], origin: tuple[float,
     ]
     converted = compute_minimum_curvature(
         rows,
-        (origin_north * scale, origin_east * scale, origin_tvd * scale),
+        (origin_north * scale, origin_east * scale, (-origin_tvd if tvd_direction=="U" else origin_tvd) * scale),
     )
-    if tvd_direction == "U":
-        # ``compute_minimum_curvature`` uses the internal convention TVD
-        # positive down.  An external survey declared positive up therefore
-        # needs the complete coordinate reflected, including both the origin
-        # and every computed increment.  Negating only the origin would leave
-        # a downward-positive increment attached to an upward-positive value.
-        return [replace(station, tvd=-station.tvd) for station in converted]
     return converted
 
 

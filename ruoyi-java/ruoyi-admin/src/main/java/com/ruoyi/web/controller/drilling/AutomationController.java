@@ -208,10 +208,19 @@ public class AutomationController {
   @ExceptionHandler({org.springframework.web.context.request.async.AsyncRequestTimeoutException.class,org.springframework.web.context.request.async.AsyncRequestNotUsableException.class})
   public void streamTimeout(){}
   @GetMapping("/notifications") @RequiresPermissions("drilling:well:list")
-  public Map<String,Object> notifications(@PathVariable Long fieldId,@RequestParam(defaultValue="100") int limit){
+  @org.springframework.transaction.annotation.Transactional(readOnly=true)
+  public Map<String,Object> notifications(@PathVariable Long fieldId,@RequestParam(defaultValue="100") int limit,@RequestParam(defaultValue="0") Long afterId,@RequestParam(defaultValue="0") Long throughEventId){
     DrillingDataScope.current().requireAccess(fieldId);
     if(limit<1||limit>200)throw new IllegalArgumentException("通知分页数量应为1～200");
-    return AlarmNotifications.unread(db,fieldId,com.ruoyi.common.utils.ShiroUtils.getUserId(),limit);
+    return AlarmNotifications.unread(db,fieldId,com.ruoyi.common.utils.ShiroUtils.getUserId(),limit,afterId,throughEventId);
+  }
+  @PostMapping("/notifications/read-batch") @RequiresPermissions("drilling:well:list")
+  @org.springframework.transaction.annotation.Transactional
+  public Map<String,Object> readNotifications(@PathVariable Long fieldId,@RequestBody Map<String,Object> body){
+    DrillingDataScope.current().requireAccess(fieldId);
+    if(!(body.get("ids") instanceof List<?> ids)||ids.isEmpty()||ids.size()>200)throw new IllegalArgumentException("请选择1～200条通知");
+    for(Object raw:ids)AlarmNotifications.read(db,fieldId,com.ruoyi.common.utils.ShiroUtils.getUserId(),AutomationInputs.id(raw));
+    return Map.of("read",true);
   }
   @PostMapping("/notifications/{notificationId}/read") @RequiresPermissions("drilling:well:list")
   public Map<String,Object> readNotification(@PathVariable Long fieldId,@PathVariable Long notificationId){

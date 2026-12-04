@@ -336,12 +336,18 @@ async def import_survey(file: UploadFile = File(...), coordinate_system: str = F
             )
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    return {"stations": [s.to_dict() for s in stations], "count": len(stations),
-            "reference": {"coordinate_system": coordinate_system, "internal_coordinate_system": "LOCAL_ENU",
-                          "length_unit": length_unit, "angle_unit": angle_unit,
-                          "north_reference": north_reference, "tvd_positive": tvd_positive,
-                          "magnetic_declination": magnetic_declination,
-                          "meridian_convergence": meridian_convergence}}
+    source_reference={"coordinate_system":coordinate_system,"length_unit":length_unit,"angle_unit":angle_unit,
+        "north_reference":north_reference,"tvd_positive":tvd_positive,"magnetic_declination":magnetic_declination,
+        "meridian_convergence":meridian_convergence,"origin_north":origin_north,"origin_east":origin_east,"origin_tvd":origin_tvd}
+    angular_scale=180/math.pi if angle_unit.lower() in ('rad','radian','radians') else 1.
+    first=stations[0] if stations else None
+    return {"stations":[s.to_dict() for s in stations],"count":len(stations),"reference":{
+        "coordinate_system":coordinate_system,"internal_coordinate_system":"GRID_NE_TVD",
+        "length_unit":"m","angle_unit":"deg","north_reference":"GRID_NORTH","tvd_positive":"D",
+        "magnetic_declination":magnetic_declination*angular_scale,"meridian_convergence":meridian_convergence*angular_scale,
+        "origin_north":first.north if first else 0,"origin_east":first.east if first else 0,"origin_tvd":first.tvd if first else 0,
+        "source_reference":source_reference}}
+
 
 
 @app.post("/api/algorithm/anti-collision/scan")

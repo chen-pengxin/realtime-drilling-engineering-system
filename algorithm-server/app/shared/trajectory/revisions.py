@@ -10,6 +10,7 @@ import math
 from ...adapters.source_documents import clean_rows
 from .reduction import grid_azimuth, reduce_trajectory, standard_table
 from .min_curvature import SurveyStation
+from .standard_geometry import reference_convergence
 
 
 def _incoming(rows, reference):
@@ -85,6 +86,19 @@ def preview_revision(payload):
     if revision == "FULL" and existing:
         raise ValueError("完整导入不得隐式合并父版本")
     reference = dict(payload.get("reference", {}))
+    if existing:
+        parent_reference = dict(payload.get("parent_reference", {}))
+        for field in ("crs", "depth_datum", "depth_datum_elevation_m"):
+            a, b = reference.get(field), parent_reference.get(field)
+            same = (math.isclose(float(a), float(b), abs_tol=1e-6, rel_tol=0)
+                    if field == "depth_datum_elevation_m" and a is not None and b is not None
+                    else str(a).casefold() == str(b).casefold())
+            if a is not None and b is not None and not same:
+                raise ValueError("复测/增量数据必须沿用父版本的坐标和深度基准")
+        for field in ("origin_north", "origin_east", "origin_tvd"):
+            if reference.get(field) is None:
+                reference[field] = parent_reference.get(field, existing[0][field.removeprefix("origin_")])
+    reference["meridian_convergence"] = reference_convergence(reference)
     clean, issues = clean_rows(_incoming(rows, reference), payload.get("policy"))
     if not clean:
         raise ValueError("没有有效的测斜点")
@@ -98,14 +112,6 @@ def preview_revision(payload):
         normalized['extracted_reference'] = deepcopy(payload['extracted_reference'])
     replacement = None
     if existing:
-        parent_reference = dict(payload.get("parent_reference", {}))
-        for field in ("crs", "depth_datum", "depth_datum_elevation_m"):
-            a, b = reference.get(field), parent_reference.get(field)
-            same = (math.isclose(float(a), float(b), abs_tol=1e-6, rel_tol=0)
-                    if field == "depth_datum_elevation_m" and a is not None and b is not None
-                    else str(a).casefold() == str(b).casefold())
-            if a is not None and b is not None and not same:
-                raise ValueError("复测/增量数据必须沿用父版本的坐标和深度基准")
         # Validate, but never clean or discard points of the immutable parent.
         parent_origin = tuple(float(existing[0][k]) for k in ("north", "east", "tvd"))
         reduce_trajectory(existing, {"origin_north": parent_origin[0],

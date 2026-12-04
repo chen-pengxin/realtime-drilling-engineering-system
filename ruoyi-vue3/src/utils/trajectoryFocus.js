@@ -26,3 +26,25 @@ export function focusedCamera(camera,scene,position){
   }
   return next
 }
+
+export function localFocusPoints(trajectories=[],windowM=100){
+ const reference=trajectories.filter(t=>trajectoryCategory(t).role==='REFERENCE'&&t.points?.length)
+ const future=reference.find(t=>trajectoryCategory(t).type==='PLANNED')||reference.find(t=>trajectoryCategory(t).type==='PREDICTED')
+ if(future)return future.points
+ const point=referenceFocusPoint(trajectories)
+ if(!point)return []
+ const track=reference.find(t=>trajectoryCategory(t).type==='ACTUAL')||reference.find(t=>trajectoryCategory(t).type==='DESIGN')
+ return track.points.filter(p=>Number(p.md)>=Number(point.md)-windowM)
+}
+export function paddedRange(values,padding=25,reversed=false){
+ const valid=values.filter(Number.isFinite)
+ if(!valid.length)return null
+ let low=Infinity,high=-Infinity
+ for(const v of valid){low=Math.min(low,v);high=Math.max(high,v)}
+ const range=[low-padding,high+padding]
+ return reversed?range.reverse():range
+}
+export function evaluationTrack(trajectories=[],taskType='anticollision'){
+ const refs=trajectories.filter(t=>trajectoryCategory(t).role==='REFERENCE'&&t.points?.length)
+ return (taskType==='replanning'?refs.find(t=>trajectoryCategory(t).type==='PLANNED'):taskType==='prediction'?refs.find(t=>trajectoryCategory(t).type==='PREDICTED'):null)||refs.find(t=>trajectoryCategory(t).type==='ACTUAL')||refs.find(t=>trajectoryCategory(t).type==='DESIGN')||refs[0]
+}

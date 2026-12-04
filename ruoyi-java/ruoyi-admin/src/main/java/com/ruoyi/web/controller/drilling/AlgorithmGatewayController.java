@@ -1723,7 +1723,7 @@ public class AlgorithmGatewayController
                 if(requested.get("trajectory_mode")!=null) nativeOptions.put("trajectory_mode",requested.get("trajectory_mode"));
                 if(requested.get("n_segments")!=null) nativeOptions.put("n_segments",requested.get("n_segments"));
                 if(requested.get("arc_segment_model")!=null) nativeOptions.put("arc_segment_model",requested.get("arc_segment_model"));
-                for(String key:List.of("planning_scene","scene_selection","target_inclination_tolerance_deg","target_azimuth_tolerance_deg","start_from"))
+                for(String key:List.of("planning_scene","scene_selection","target_inclination_tolerance_deg","target_azimuth_tolerance_deg","start_from","target_position_method","target_plane_inclination_deg","target_plane_azimuth_deg","target_deviation_limits_m","collision_scene_method","obstacle_cylinders"))
                     if(requested.get(key)!=null)nativeOptions.put(key,requested.get(key));
             }
             // Online planning waits for convergence, configured iteration or

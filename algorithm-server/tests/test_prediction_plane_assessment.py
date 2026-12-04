@@ -83,12 +83,12 @@ def test_collision_only_selection_does_not_require_an_unused_design():
 
 
 def test_vertical_and_horizontal_projection_can_be_selected_independently():
-    # Axial advance: zero normal-plane error; other projections are nonzero.
+    # Axial advance follows the same design line: every geometric deviation is zero.
     c=context((10,0,10));audit=evaluate(c,1000)
     assert audit['planes']['normal']['value_m']==pytest.approx(0,abs=1e-12)
     assert not audit['requires_adjustment']
     c['planes']['vertical']['enabled']=True
-    assert evaluate(c,1000)['scene']=='DEVIATION'
+    assert evaluate(c,1000)['scene']=='NO_ADJUSTMENT'
     c=context((0,0,12),inclination=90)
     c['planes']['normal']['enabled']=False;c['planes']['horizontal']['enabled']=True
     assert not evaluate(c,1000)['requires_adjustment']

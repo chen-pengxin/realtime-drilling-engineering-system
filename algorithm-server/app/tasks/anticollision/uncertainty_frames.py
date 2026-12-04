@@ -21,15 +21,8 @@ def convergence(frame):
         if not crs:
             # An explicit local grid has no projection convergence.
             return 0.0
-        from pyproj import CRS, Proj, Transformer
-        projection = CRS.from_user_input(crs)
-        if not projection.is_projected:
-            raise ValueError('误差计算的米制轨迹需要投影或局部坐标基准')
-        n, e = frame.get('origin_north'), frame.get('origin_east')
-        if n is None or e is None:
-            raise ValueError('缺少计算基准的收敛角或投影坐标')
-        lon, lat = Transformer.from_crs(projection, projection.geodetic_crs, always_xy=True).transform(float(e), float(n))
-        value = Proj(projection).get_factors(lon, lat).meridian_convergence
+        from app.shared.trajectory.standard_geometry import reference_convergence
+        value=reference_convergence(frame)
     if isinstance(value, bool) or not math.isfinite(float(value)) or abs(float(value)) > 180:
         raise ValueError('计算基准的子午线收敛角无效')
     return float(value)

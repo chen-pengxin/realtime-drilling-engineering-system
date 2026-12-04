@@ -58,7 +58,7 @@ def native_target(target,fallback):
     if local_box:
         return {'position_mode':'box','position_tolerance_m':(np.abs(basis(target)).T@half_extents(target)).tolist()}
     return {'position_mode':'box' if kind(target) in ('BOX','RECTANGLE') and not local_box else 'sphere',
-            'position_tolerance_m':half_extents(target).tolist() if kind(target) in ('BOX','RECTANGLE') and not local_box else bounding_radius(target,fallback)}
+            'position_tolerance_m':half_extents(target).tolist() if kind(target) in ('BOX','RECTANGLE') and not local_box else min(bounding_radius(target,fallback),fallback)}
 
 def install(problem,target):
     """Append exact circle/rotated-box constraints inside native bounding geometry."""

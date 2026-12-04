@@ -1,0 +1,41 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {riskNotificationBatch,batchHasActualAlarm} from '../src/utils/riskNotifications.js'
+import {localFocusPoints,paddedRange,evaluationTrack} from '../src/utils/trajectoryFocus.js'
+import {standardObstacleScene} from '../src/utils/replanningScenarios.js'
+
+test('one batch contains every neighbor and deduplicates pair transitions; only actual risk rings',()=>{
+ const base={reference_wellbore_id:1,neighbor_wellbore_id:2,neighbor_trajectory_kind:'ACTUAL',evaluation_scope:'ACTUAL',alarm_code:'ANTI_COLLISION_RISK'}
+ const items=[{...base,notification_id:1,transition_type:'INITIAL',current_level:'YELLOW'},{...base,notification_id:2,transition_type:'UPGRADE',current_level:'RED'},{...base,neighbor_wellbore_id:3,evaluation_scope:'DESIGN',alarm_code:'DESIGN_COLLISION_NOTICE',notification_id:3,current_level:'RED'}]
+ const rows=riskNotificationBatch(items)
+ assert.equal(rows.length,2);assert.equal(rows[0].current_level,'RED');assert.deepEqual(rows[0].notificationIds,[1,2]);assert.equal(rows[1].kind,'NOTICE')
+ assert(batchHasActualAlarm(rows));assert(!batchHasActualAlarm([rows[1]]));assert(!batchHasActualAlarm([{...rows[0],latest_status:'RESOLVED'}]))
+ assert(!batchHasActualAlarm([{...base,neighbor_trajectory_kind:'DESIGN',current_level:'RED'}]))
+ assert(!batchHasActualAlarm([{...base,alarm_code:'DESIGN_COLLISION_NOTICE',current_level:'RED'}]))
+})
+test('local range uses the changed segment and does not include distant neighbors',()=>{
+ const actual={kind:'ACTUAL',points:[{md:0,north:0},{md:1000,north:900}]},planned={kind:'PLANNED',points:[{md:1000,north:900},{md:1050,north:950}]},neighbor={kind:'NEIGHBOR',points:[{md:9000,north:30000}]}
+ assert.equal(localFocusPoints([neighbor,actual,planned]),planned.points)
+ assert.deepEqual(paddedRange([900,950]),[875,975]);assert.deepEqual(paddedRange([900,950],25,true),[975,875])
+ assert.equal(evaluationTrack([neighbor,actual]),actual);assert.equal(evaluationTrack([neighbor,actual,planned],'replanning'),planned)
+ const prediction={kind:'PREDICTED',points:[{md:1010},{md:1040}]};assert.equal(evaluationTrack([actual,prediction],'prediction'),prediction)
+})
+test('standard obstacle necessity keeps strict longitudinal and lateral boundaries',()=>{
+ const origin={north:100,east:200},target={north:200,east:200}
+ const classify=(north,east)=>standardObstacleScene(origin,target,[{north,east,radius_m:5}]).scene
+ assert.equal(classify(150,203),'COLLISION');assert.equal(classify(150,205),'DEVIATION');assert.equal(classify(100,200),'DEVIATION');assert.equal(classify(200,200),'DEVIATION')
+})
+
+const {acceptsCollisionDelivery}=await import('../src/utils/collisionTiming.js')
+test('a delayed automatic response cannot replace a newer manual evaluation',()=>{
+ assert(!acceptsCollisionDelivery({task_id:3281},{task_id:3280}))
+ assert(acceptsCollisionDelivery({task_id:3281},{task_id:3282}))
+ assert(acceptsCollisionDelivery({task_id:3281},{task_id:3281,input_is_current:false}))
+})
+
+const {reviewScopeIdentity}=await import('../src/utils/sourceImport.js')
+test('a header-only survey retains the selected wellbore identity before its first association',()=>{
+ const selected={wellbore_id:646,well_id:449,well_name:'验收参考井',wellbore_name:'验收参考井眼'}
+ assert.equal(reviewScopeIdentity({metadata:{import_scope_type:'WELLBORE',import_scope_wellbore_id:646},neighbor_options:[{wellbore_id:645},selected]}),selected)
+ assert.deepEqual(reviewScopeIdentity({metadata:{import_scope_type:'WELLBORE'},neighbor_options:[selected]}),{})
+})

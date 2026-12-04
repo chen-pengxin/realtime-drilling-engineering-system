@@ -302,7 +302,7 @@ class PlanningInput(BaseModel):
     )
     centerline_min_distance_m: float = Field(default=5.0, gt=0)
     target_tolerance_m: float = Field(default=0.5, gt=0)
-    target_inclination: float | None = Field(default=None, gt=0, lt=180)
+    target_inclination: float | None = Field(default=None, ge=0, lt=180)
     target_azimuth: float | None = None
     history: SurveyInput | None = None
     segment_bounds: list[dict] = Field(default_factory=list)

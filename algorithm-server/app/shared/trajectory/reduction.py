@@ -1,9 +1,8 @@
 """SY/T 5435-2012 §4, §10.5 and A.4/A.5 output around native MC geometry."""
 import math
 import numpy as np
-from scipy.integrate import quad
-from scipy.optimize import minimize_scalar
 from .min_curvature import compute_minimum_curvature,interpolate_segment
+from .standard_geometry import horizontal_increment, comparison_point, horizontal_length_at, reference_convergence
 
 def grid_azimuth(azimuth,north_reference='GRID_NORTH',magnetic_declination=0.,meridian_convergence=0.):
     if north_reference not in ('GRID_NORTH','TRUE_NORTH','MAGNETIC_NORTH'):raise ValueError('必须明确输入指北方向')
@@ -11,7 +10,7 @@ def grid_azimuth(azimuth,north_reference='GRID_NORTH',magnetic_declination=0.,me
     return (float(azimuth)+correction)%360
 
 def reduce_trajectory(rows,reference,*,target_reference=None,preserve_stored=False):
-    source=dict(reference);unit=source.get('length_unit','m');angle=source.get('angle_unit','deg')
+    source=dict(reference);source['meridian_convergence']=reference_convergence(source);unit=source.get('length_unit','m');angle=source.get('angle_unit','deg')
     if unit not in ('m','ft') or angle not in ('deg','rad'):raise ValueError('不支持的单位')
     scale=.3048 if unit=='ft' else 1.;ascale=180/math.pi if angle=='rad' else 1.
     from app.shared.engineering_units import convert_quantity
@@ -54,7 +53,7 @@ def reduce_trajectory(rows,reference,*,target_reference=None,preserve_stored=Fal
             d=s.tvd+(float(target_height)-float(source_height) if source_height is not None and target_height is not None else 0.)
             # Recompute azimuth in target grid from source true heading and
             # source/target meridian convergence; not from two noisy points.
-            az=(s.azimuth+float(source.get('meridian_convergence',0))-float(target_reference.get('meridian_convergence',0)))%360
+            az=(s.azimuth+float(source.get('meridian_convergence',0))-reference_convergence(target_reference))%360
             converted.append(replace(s,east=float(e),north=float(n),tvd=d,azimuth=az))
         st=converted
     return st
@@ -65,26 +64,18 @@ def standard_table(stations,*,kind='ACTUAL',design=None,inserted_md=(),target_md
     source_by_md={round(float(row['md']),3):row for row in source_rows if row.get('md') is not None}
     origin=stations[0];horizontal=[0.]
     for a,b in zip(stations,stations[1:]):
-        value=quad(lambda md:math.sin(math.radians(interpolate_segment(a,b,md).inclination)),a.md,b.md,epsabs=1e-5)[0]
+        value=horizontal_increment(a,b)
         horizontal.append(horizontal[-1]+value)
-    design_h=None
-    if design:
-        design_h=standard_table(design,kind='DESIGN')
+    previous_projection_md=None
     out=[]
     for i,s in enumerate(stations):
         n=s.north-origin.north;e=s.east-origin.east;apparent=None
         if design and len(design)>1:
-            best=None
-            for j,(a,b) in enumerate(zip(design,design[1:])):
-                def dist(md):
-                    p=interpolate_segment(a,b,md);return (p.north-s.north)**2+(p.east-s.east)**2
-                opt=minimize_scalar(dist,bounds=(a.md,b.md),method='bounded',options={'xatol':1e-7});candidates=[(a.md,dist(a.md)),(b.md,dist(b.md)),(opt.x,opt.fun)];md,d=min(candidates,key=lambda x:x[1])
-                if best is None or d<best[0]:
-                    value=quad(lambda q:math.sin(math.radians(interpolate_segment(a,b,q).inclination)),a.md,md,epsabs=1e-5)[0]
-                    best=(d,design_h[j]['horizontal_length']+value)
-            apparent=best[1]
+            projected,_=comparison_point(design,s,'horizontal',previous_projection_md)
+            previous_projection_md=projected.md
+            apparent=horizontal_length_at(design,projected.md)
         labels=[]
-        if i==0:labels.append('井口')
+        if i==0:labels.append('井口' if abs(s.md)<1e-8 else '首测点')
         if i>0 and abs(stations[i-1].inclination)<1e-8 and s.inclination>1e-8:labels.append('造斜点')
         previous_delta=(stations[i-1].inclination-stations[i-2].inclination) if i>1 else 0.
         current_delta=(s.inclination-stations[i-1].inclination) if i>0 else 0.

@@ -29,6 +29,26 @@ from app.schemas import ReportInput
 from app.tasks.prediction.prediction import PredictionManager
 
 
+def test_import_http_returns_canonical_reference_without_double_conversion():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    with TestClient(app) as client:
+        response=client.post('/api/algorithm/survey/import',
+            files={'file':('survey.csv',b'md,inclination,azimuth\n0,90,90\n100,90,90\n','text/csv')},
+            data={'coordinate_system':'LOCAL_NE','length_unit':'ft','angle_unit':'deg',
+                  'north_reference':'MAGNETIC_NORTH','tvd_positive':'U',
+                  'magnetic_declination':5,'meridian_convergence':2,'origin_tvd':100})
+    assert response.status_code==200,response.text
+    result=response.json();reference=result['reference']
+    assert reference['north_reference']=='GRID_NORTH'
+    assert reference['length_unit']=='m' and reference['angle_unit']=='deg'
+    assert reference['tvd_positive']=='D'
+    assert result['stations'][-1]['azimuth']==pytest.approx(93)
+    assert result['stations'][-1]['md']==pytest.approx(30.48)
+    assert reference['source_reference']['north_reference']=='MAGNETIC_NORTH'
+    assert reference['origin_tvd']==pytest.approx(-30.48)
+
+
 def test_minimum_curvature_vertical_and_horizontal():
     vertical = compute_minimum_curvature([(0, 0, 0), (100, 0, 0)])
     assert math.isclose(vertical[-1].tvd, 100.0, abs_tol=1e-10)
@@ -208,9 +228,8 @@ def test_import_converts_units_north_reference_and_tvd_sign(tmp_path):
         angle_unit="rad",
         north_reference="MAGNETIC_NORTH",
         tvd_positive="U",
-        # Declination and convergence use the same angle unit as the survey
-        # file. Grid convergence is ignored when the source bearing is
-        # magnetic.
+        # Magnetic bearing + declination - convergence gives grid bearing;
+        # all three input angles use the declared source angle unit.
         magnetic_declination=math.pi / 2,
         meridian_convergence=math.pi,
     )
@@ -219,11 +238,11 @@ def test_import_converts_units_north_reference_and_tvd_sign(tmp_path):
     assert math.isclose(stations[0].east, 6.096, abs_tol=1e-9)
     assert math.isclose(stations[0].tvd, -30.48, abs_tol=1e-9)
     assert math.isclose(stations[-1].north, stations[0].north, abs_tol=1e-8)
-    assert math.isclose(stations[-1].east - stations[0].east, 30.48, abs_tol=1e-8)
+    assert math.isclose(stations[-1].east - stations[0].east, -30.48, abs_tol=1e-8)
     assert math.isclose(stations[-1].tvd, stations[0].tvd, abs_tol=1e-8)
 
 
-def test_import_tvd_positive_up_reflects_vertical_increments(tmp_path):
+def test_import_tvd_positive_up_converts_datum_and_keeps_downward_increments(tmp_path):
     survey = tmp_path / "vertical-up.csv"
     survey.write_text(
         "md,inclination,azimuth\n0,0,0\n100,0,0\n",
@@ -237,7 +256,7 @@ def test_import_tvd_positive_up_reflects_vertical_increments(tmp_path):
         tvd_positive="U",
     )
     assert stations[0].tvd == pytest.approx(-100.0)
-    assert stations[-1].tvd == pytest.approx(-200.0)
+    assert stations[-1].tvd == pytest.approx(0.0)
 
 
 def test_realtime_adapter_normalizes_and_reorders_idempotently():

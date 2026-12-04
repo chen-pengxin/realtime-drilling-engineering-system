@@ -1,0 +1,32 @@
+[
+  {
+    "type": "scatter3d",
+    "predicted": [
+      {
+        "name": "模型预测延伸",
+        "visible": true
+      }
+    ],
+    "neighbors": 14
+  },
+  {
+    "type": "scatter",
+    "predicted": [
+      {
+        "name": "模型预测延伸",
+        "visible": true
+      }
+    ],
+    "neighbors": 14
+  },
+  {
+    "type": "scatter",
+    "predicted": [
+      {
+        "name": "模型预测延伸",
+        "visible": true
+      }
+    ],
+    "neighbors": 14
+  }
+]

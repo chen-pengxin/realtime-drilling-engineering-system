@@ -1538,6 +1538,8 @@ public class SourceRegistryController {
   private static String engineeringIdentity(String value){return Objects.toString(value,"").trim().replaceFirst("(?i)^NO\\s*","").replaceFirst("(?i)^15[/_]9[-_ ]?","").replaceAll("[^\\p{L}\\p{N}]","").toLowerCase(Locale.ROOT);}
 
   private void attachConfirmedSource(Long sourceId, Map<String,Object> confirmed) {
+    // The version dialog publishes only after its geometry and uncertainty preview.
+    if (Boolean.TRUE.equals(confirmed.get("defer_trajectory"))) return;
     Long resolvedNode = id(confirmed.get("resolved_node_id"));
     Long resolvedField = id(confirmed.get("resolved_field_id"));
     if (resolvedNode == null || resolvedField == null) return;
