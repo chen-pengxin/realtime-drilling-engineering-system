@@ -114,6 +114,8 @@ def close_replanning_workers():
     training_manager.close()
     from .tasks.replanning.execution import close_planning_workers
     close_planning_workers()
+    from .adapters.source_inspection import close_inspection_workers
+    close_inspection_workers()
 def _stations(value: SurveyInput):
     if value.canonical_coordinates:
         from .shared.trajectory.min_curvature import canonical_stations
@@ -782,7 +784,7 @@ def convert_engineering_units(payload: dict):
 @app.post('/internal/sources/inspect')
 def inspect_source(file: UploadFile = File(...),well_filter:str='',wellbore_filter:str='',unit_configuration:str=Form('{}')):
     import tempfile
-    from .adapters.source_documents import inspect_document
+    from .adapters.source_inspection import inspect_in_worker
     # Extension is metadata only; the adapter additionally detects the magic.
     suffix=Path(file.filename or '').suffix
     with tempfile.NamedTemporaryFile(suffix=suffix) as f:
@@ -791,9 +793,9 @@ def inspect_source(file: UploadFile = File(...),well_filter:str='',wellbore_filt
         # serves health probes and reads live calculation results.
         content=file.file.read(256*1024*1024+1)
         if len(content)>256*1024*1024:raise ValueError('单文件上限256MiB')
-        from .shared.engineering_units import unit_policy
-        with unit_policy(json.loads(unit_configuration)):
-            f.write(content);f.flush();return inspect_document(f.name,original_name=file.filename,selection={'well':well_filter,'wellbore':wellbore_filter})
+        f.write(content);f.flush()
+        del content
+        return inspect_in_worker(f.name,file.filename,{'well':well_filter,'wellbore':wellbore_filter},json.loads(unit_configuration))
 
 @app.post('/api/algorithm/source/preview')
 def source_preview(payload: dict):

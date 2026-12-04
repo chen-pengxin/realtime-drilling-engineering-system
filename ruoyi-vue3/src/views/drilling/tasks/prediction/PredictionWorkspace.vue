@@ -15,7 +15,7 @@
         </el-form>
         <el-divider />
         <div class="pose-title-small">显示图层</div>
-        <div class="pose-display-options"><el-checkbox v-model="showMeasured">实测井眼轨迹</el-checkbox><el-checkbox v-model="showPredicted">预测轨迹</el-checkbox></div>
+        <div class="pose-display-options"><el-checkbox v-model="showMeasured" @change="updateLayers">实测井眼轨迹</el-checkbox><el-checkbox v-model="showPredicted" @change="updateLayers">预测轨迹</el-checkbox></div>
         <el-divider />
 
         <router-link :to="{ name:'DrillingPredictionModels' }"><el-button link type="primary">模型管理</el-button></router-link>
@@ -33,9 +33,9 @@
         <div class="pose-panel-header"><h3>预测结果</h3><div><el-button icon="Setting" @click="settingsOpen=true">视图设置</el-button><el-button :disabled="!predicted.length" @click="exportResults">导出预测 CSV</el-button></div></div>
         <div class="pose-legend"><span><i :style="{background:actualStyle.color,opacity:actualStyle.opacity}"></i>实测轨迹</span><span><i :style="{background:predictedStyle.color,opacity:predictedStyle.opacity}"></i>模型预测</span><span>坐标 N / E / TVD · m</span></div>
         <el-tabs v-model="activeView">
-          <el-tab-pane label="3D 轨迹" name="3d"><div v-if="activeView==='3d'" class="pose-scene"><TrajectoryPlot v-if="trajectories.length" :trajectories="trajectories" view="3d"/><el-empty v-else description="暂无井眼轨迹" class="pose-empty" /></div></el-tab-pane>
-          <el-tab-pane label="2D 投影" name="2d"><PredictionPlots v-if="activeView==='2d' && measured.length" :wellbore="selectedBore" :measured="showMeasured ? measured : []" :predicted="showPredicted ? predicted : []"/><div v-else-if="activeView==='2d'" class="pose-empty">暂无测斜数据</div></el-tab-pane>
-          <el-tab-pane label="姿态趋势" name="attitude"><PredictionPlots v-if="activeView==='attitude' && measured.length" :wellbore="selectedBore" :measured="measured" :predicted="predicted" attitude/><div v-else-if="activeView==='attitude'" class="pose-empty">暂无姿态数据</div></el-tab-pane>
+          <el-tab-pane label="3D 轨迹" name="3d"><div v-if="activeView==='3d'" class="pose-scene"><TrajectoryPlot v-if="trajectories.length" :trajectories="trajectories" :hidden="hidden" @visibility-change="hidden=$event" :grid="grid" :legend="legend" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :azimuth="azimuth" view="3d"/><el-empty v-else description="暂无井眼轨迹" class="pose-empty" /></div></el-tab-pane>
+          <el-tab-pane label="2D 投影" name="2d"><div v-if="activeView==='2d' && measured.length" class="pose-projections"><TrajectoryPlot v-for="view in ['vertical','horizontal']" :key="view" :view="view" :trajectories="trajectories" :hidden="hidden" @visibility-change="hidden=$event" :grid="grid" :legend="legend" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :azimuth="azimuth" /></div><div v-else-if="activeView==='2d'" class="pose-empty">暂无测斜数据</div></el-tab-pane>
+          <el-tab-pane label="姿态趋势" name="attitude"><PredictionPlots v-if="activeView==='attitude' && measured.length" :wellbore="selectedBore" :measured="measured" :predicted="predicted" :grid="grid" :legend="legend" @visibility-change="hidden=$event" :hidden="hidden" attitude/><div v-else-if="activeView==='attitude'" class="pose-empty">暂无姿态数据</div></el-tab-pane>
           <el-tab-pane label="预测轨迹表" name="table"><div class="pose-table"><el-table empty-text="未生成预测结果" :data="predicted" max-height="520"><el-table-column v-for="column in columns" :key="column.key" :label="column.label" min-width="100"><template #default="{row}">{{ formatNumber(row[column.key]) }}</template></el-table-column></el-table></div></el-tab-pane>
           <el-tab-pane label="预测历史" name="history"><div class="pose-table"><el-table :data="history" max-height="520"><el-table-column prop="create_time" label="时间" min-width="160"/><el-table-column prop="model_version" label="模型版本" width="100"/><el-table-column prop="prediction_step" label="预测距离（m）" width="130"/><el-table-column prop="status" label="状态" min-width="150"/><el-table-column label="结果" width="80"><template #default="{row}"><el-button link type="primary" @click="showHistory(row)">查看</el-button></template></el-table-column></el-table></div></el-tab-pane>
         </el-tabs>
@@ -49,7 +49,7 @@
       <section class="pose-panel"><header class="pose-panel-header"><h3>自动增量更新</h3><el-tag :type="learningPolicy?.enabled?'success':'info'">{{ learningPolicy?.enabled?'已开启':'未开启' }}</el-tag></header><div class="pose-panel-body"><dl class="pose-facts"><div><dt>状态</dt><dd>{{ learningStatus(learningState?.status) }}</dd></div><div><dt>新增样本</dt><dd>{{ learningState?.newSamples ?? 0 }} / {{ learningPolicy?.minimumNewSamples ?? 10 }}</dd></div><div><dt>已训练至</dt><dd>{{ formatNumber(learningState?.trainedThroughMd,1) }} m</dd></div></dl><el-alert v-if="learningState?.activationBlockedReason" :title="learningState.activationBlockedReason" type="warning" :closable="false"/><p v-if="learningState?.error" class="pose-muted">{{ learningState.error }}</p></div></section>
     </aside>
   </div>
-  <el-drawer v-model="settingsOpen" title="可视化设置" size="min(340px, 100vw)"><TrajectoryStyleSettings :trajectories="styleTrajectories" /></el-drawer>
+  <el-drawer v-model="settingsOpen" title="可视化设置" size="min(340px, 100vw)"><TrajectoryViewSettings :trajectories="trajectories" v-model:hidden="hidden" v-model:markers="markers" v-model:show-targets="showTargets" v-model:show-start-point="showStartPoint" v-model:grid="grid" v-model:legend="legend" v-model:azimuth="azimuth" /></el-drawer>
   <footer class="pose-bottom"><span>当前井 <b>{{ currentWell?.well_code || '—' }}</b></span><span>实测站点 <b>{{ measured.length }}</b> · 预测站点 <b>{{ predicted.length }}</b></span><span>数据刷新 <b>{{ updatedAt }}</b></span></footer>
 </template>
 <script setup>
@@ -64,24 +64,24 @@ import PredictionPlots from './PredictionPlots.vue'
 import { useDrillingContext } from '../../composables/useDrillingContext'
 import { decode, downloadBlob, formatNumber, getIncrementalLearning, learningStatus,readBuiltinPredictionModels,activateBuiltinPredictionModel } from './api'
 import {trajectoryIdentity} from '@/utils/wellboreHierarchy'
-import TrajectoryStyleSettings from '../../layout/TrajectoryStyleSettings.vue'
-import useTrajectoryAppearance from '@/store/modules/trajectoryAppearance'
+import TrajectoryViewSettings from '../../layout/TrajectoryViewSettings.vue'
+import {provideTrajectoryAppearance} from '../../composables/useTrajectoryAppearance'
 const { fieldId, wells, configForm, loadFields, loadFieldContext } = useDrillingContext()
 const bores=ref([]),boreId=ref(null),measuredPlot=ref([]),wellId=ref(null), versionId=ref(null), versions=ref([]), measured=ref([]), task=ref(null), models=ref([]), history=ref([]), learning=ref(null)
 const boreLabel=b=>[b?.block_name,b?.field_name,b?.well_name||b?.well_code,b?.wellbore_name||b?.wellbore_code].filter(Boolean).join(' / ')
 const busy=ref(false), error=ref(''), autoFollow=ref(true), showMeasured=ref(true), showPredicted=ref(true), activeView=ref('3d'), updatedAt=ref('—')
 const form=reactive({step:9,device:'auto'})
 let disposed=false, generation=0, refreshGeneration=0, timer, mounted=false, refreshing=false, following=false, lastAutomaticInput=''
-const settingsOpen=ref(false),appearance=useTrajectoryAppearance()
+const settingsOpen=ref(false),appearance=provideTrajectoryAppearance('prediction')
+const hidden=ref([]),markers=ref(false),showTargets=ref(false),showStartPoint=ref(false),grid=ref(true),legend=ref(true),azimuth=ref(0)
 const selectedBore=computed(()=>bores.value.find(b=>Number(b.wellbore_id)===Number(boreId.value))||{})
 const actualStyle=computed(()=>appearance.styleFor({...trajectoryIdentity(selectedBore.value),kind:'ACTUAL'}))
 const predictedStyle=computed(()=>appearance.styleFor({...trajectoryIdentity(selectedBore.value),kind:'PREDICTED'}))
-const styleTrajectories=computed(()=>['ACTUAL','PREDICTED'].map(kind=>({...trajectoryIdentity(selectedBore.value),kind})))
 const currentWell=computed(()=>wells.value.find(row=>Number(row.well_id)===Number(wellId.value)))
 const currentVersion=computed(()=>versions.value.find(row=>Number(row.survey_version_id)===Number(versionId.value)))
 const latest=computed(()=>measured.value.at(-1))
 const predictionRange=computed(()=>predictionDistances(configForm.algorithmDefaults.prediction))
-watch(predictionRange,value=>{form.step=value.trend;clearPrediction()},{immediate:true})
+watch(()=>predictionRange.value.trend,value=>{form.step=value;clearPrediction()},{immediate:true})
 const builtin=ref(null)
 const builtinTraining=computed(()=>builtin.value?.training?.[String(boreId.value)]||{})
 const builtinSelected=computed(()=>configForm.algorithmDefaults.prediction.modelSource==='ATTITUDE_V1')
@@ -90,7 +90,9 @@ const learningState=computed(()=>builtinSelected.value?{...builtinTraining.value
 const activeModel=computed(()=>builtinSelected.value?(builtin.value?{model_version_id:builtin.value.active_version,model_name:'钻头姿态预测模型',version_no:builtin.value.active_version}:null):models.value.find(row=>Number(row.model_version_id)===Number(configForm.algorithmDefaults.prediction.modelVersionId)))
 const modelReady=computed(()=>Boolean(activeModel.value && (builtinSelected.value || configForm.algorithmDefaults.prediction.templateRuntimePath)))
 const predicted=computed(()=>{const result=task.value?.result;return result?.predicted_stations || (result?.predicted_pose?[result.predicted_pose]:[])})
-const trajectories=computed(()=>{const lines=[];if(showMeasured.value&&measured.value.length>1)lines.push({...trajectoryIdentity(selectedBore.value),id:'measured',kind:'ACTUAL',label:'实测井眼轨迹',points:measuredPlot.value.length?measuredPlot.value:measured.value});if(showPredicted.value&&predicted.value.length)lines.push({...trajectoryIdentity(selectedBore.value),id:'predicted',kind:'PREDICTED',label:'模型预测轨迹',points:[...measured.value.slice(-1),...predicted.value]});return lines})
+const trajectories=computed(()=>{const lines=[];if(measured.value.length>1)lines.push({...trajectoryIdentity(selectedBore.value),id:'measured',kind:'ACTUAL',label:'实测井眼轨迹',points:measuredPlot.value.length?measuredPlot.value:measured.value});if(predicted.value.length)lines.push({...trajectoryIdentity(selectedBore.value),id:'predicted',kind:'PREDICTED',label:'模型预测轨迹',points:[...measured.value.slice(-1),...predicted.value]});return lines})
+function updateLayers(){hidden.value=[...hidden.value.filter(id=>!['measured','predicted'].includes(id)),...(!showMeasured.value?['measured']:[]),...(!showPredicted.value?['predicted']:[])]}
+watch(hidden,value=>{showMeasured.value=!value.includes('measured');showPredicted.value=!value.includes('predicted')})
 const columns=[{key:'md',label:'MD（m）'},{key:'inclination',label:'井斜（°）'},{key:'azimuth',label:'方位（°）'},{key:'north',label:'N（m）'},{key:'east',label:'E（m）'},{key:'tvd',label:'TVD（m）'}]
 function clearPrediction() {
   generation++

@@ -9,7 +9,7 @@
     <el-form-item label="线型"><el-select v-model="draft.dash" aria-label="轨迹线型" @change="engineeringChanged"><el-option v-for="(label,key) in trajectoryLineTypes" :key="key" :label="label" :value="key" /></el-select></el-form-item>
     <el-form-item label="不透明度（%）"><el-input-number v-model="opacity" :min="10" :max="100" :step="5" controls-position="right" aria-label="轨迹不透明度" @change="engineeringChanged" /></el-form-item>
     <el-form-item v-if="type==='DESIGN'||type==='PLANNED'" label="设计节点大小（px）"><el-input-number v-model="draft.nodeSize" :min="2" :max="12" :step="1" controls-position="right" aria-label="设计节点大小" @change="engineeringChanged" /></el-form-item>
-    <el-form-item label="三维网格颜色"><el-color-picker :model-value="gridStyle.color" @update:model-value="v=>setGrid({color:v})"/></el-form-item><el-form-item label="三维网格线宽（px）"><el-input-number :model-value="gridStyle.width" :min="0.5" :max="5" :step="0.5" @update:model-value="v=>setGrid({width:v})"/></el-form-item>
+    <el-form-item label="网格颜色"><el-color-picker :model-value="gridStyle.color" @update:model-value="v=>setGrid({color:v})"/></el-form-item><el-form-item label="网格线宽（px）"><el-input-number :model-value="gridStyle.width" :min="0.5" :max="5" :step="0.5" @update:model-value="v=>setGrid({width:v})"/></el-form-item>
     <div class="style-preview" aria-label="轨迹样式预览"><svg viewBox="0 0 180 30" role="img"><path d="M 10 23 L 70 8 L 120 17 L 170 5" fill="none" :stroke="draft.color" :stroke-width="draft.width" :stroke-dasharray="dashArray" :opacity="draft.opacity" /></svg></div>
     <div class="style-actions"><el-button type="primary" :disabled="scope==='selected'&&!wellboreIds.length" @click="apply(false)">{{engineering?'更新样式':'应用样式'}}</el-button><el-button :disabled="scope==='selected'&&!wellboreIds.length" @click="apply(true)">{{scope==='selected'?'恢复同类样式':engineering?'恢复默认':'恢复工程配置'}}</el-button></div>
     <p class="style-note">{{engineering?'用于全系统的二维、三维轨迹，保存新版本后生效。':'以工程统一参数为基础调整显示，当前账号的调整保存在本浏览器。'}}指定井眼设置优先，风险井段按评价等级着色。</p>
@@ -21,7 +21,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import WellboreSelect from './WellboreSelect.vue'
-import useTrajectoryAppearance from '@/store/modules/trajectoryAppearance'
+import useTrajectoryAppearance from '@/views/drilling/composables/useTrajectoryAppearance'
 import { trajectoryRoles, trajectoryTypes, trajectoryLineTypes, trajectoryCategory, resolveTrajectoryStyle, setTrajectoryStyle, emptyTrajectoryStyles,resolveGridStyle } from '@/utils/trajectoryStyles'
 
 const props = defineProps({ trajectories: { type: Array, default: () => [] }, engineering:Boolean, modelValue:Object })
@@ -40,7 +40,7 @@ function loadDraft() {
   Object.assign(draft, props.engineering?resolveTrajectoryStyle(props.modelValue,trajectory):appearance.styleFor(trajectory))
 }
 watch([role, rows], () => { wellboreIds.value=wellboreIds.value.filter(id=>rows.value.some(t=>Number(t.wellbore_id)===id)) })
-watch([role,type,scope,wellboreIds,()=>appearance.preferences,()=>appearance.engineeringStyles,()=>props.modelValue], loadDraft, {immediate:true,deep:true})
+watch([role,type,scope,wellboreIds,()=>appearance.preferences,()=>JSON.stringify(appearance.engineeringStyles),()=>props.modelValue], loadDraft, {immediate:true,deep:true})
 function engineeringChanged() {
   if(!props.engineering || scope.value==='selected'&&!wellboreIds.value.length || !/^#[0-9a-f]{6}$/i.test(draft.color||''))return
   emit('update:modelValue',setTrajectoryStyle(props.modelValue,{role:role.value,type:type.value,wellboreIds:scope.value==='selected'?wellboreIds.value:[],style:draft}))

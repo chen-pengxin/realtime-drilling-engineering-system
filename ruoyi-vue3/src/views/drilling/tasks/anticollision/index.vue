@@ -39,7 +39,7 @@ import {collisionTiming,formatCollisionSeconds,collisionDeliveryKey} from '@/uti
 const t=useTrajectoryTask('anticollision'),router=useRouter(),workspace=ref(),sections=ref(['well','neighbors','scan']),fromMd=ref(),toMd=ref(),alarms=ref([]),scanStep=ref(1),autoRefresh=ref(true),autoRefreshing=ref(false),lastAutoRefresh=ref('')
 const automaticError=ref('')
 const pageUpdateSeconds=ref(null),timingSummary=computed(()=>collisionTiming(displayNetwork.value))
-const network=t.result,displayNetwork=network,displayTrajectories=t.baseTrajectories,threshold=computed(()=>t.configForm.algorithmDefaults.thresholds),nearestPair=computed(()=>displayNetwork.value?.nearest_pair?{reference:displayNetwork.value.nearest_pair.reference_point,neighbor:displayNetwork.value.nearest_pair.neighbor_point}:null)
+const network=t.result,displayNetwork=network,displayTrajectories=t.baseTrajectories,threshold=computed(()=>t.configForm.algorithmDefaults.thresholds),nearestPair=computed(()=>displayNetwork.value?.nearest_pair?{reference:displayNetwork.value.nearest_pair.reference_point,neighbor:displayNetwork.value.nearest_pair.neighbor_point,neighbor_well_id:displayNetwork.value.nearest_pair.neighbor_well_id}:null)
 const sfParameterKeys=computed(()=>separationFactorParameterKeys(t.configForm.algorithmDefaults.errorModel))
 const referenceEligible=computed(()=>t.detail.value?.reference?.evaluation_eligibility!=='BLOCKED')
 const columns={md:'MD（m）',inclination:'井斜（°）',azimuth:'网格方位（°）',tvd:'垂深（m）',north:'北坐标（m）',east:'东坐标（m）'},fmt=v=>v==null?'—':Number(v).toFixed(3)

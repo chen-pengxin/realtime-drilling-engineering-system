@@ -12,8 +12,8 @@ export const compareTrajectoryVersions=(p,from,to)=>registry(p,`/versions/${from
 function sourceUploadData(data,association={}){for(const key of ['nodeId','wellboreId','documentRole','trajectoryKind','documentId','expectedEditionNo','displayName','deferTrajectory','sourcePath']){const value=association[key];if(value!=null&&value!=='')data.append(key,value)}return data}
 export const uploadSurveySource=(p,file,association={})=>{const data=new FormData();data.append('file',file);sourceUploadData(data,association);return request({url:root(p)+'/sources',method:'post',data,headers:{'Content-Type':undefined,repeatSubmit:false},timeout:240000})}
 export const sourceExtractions=(p,s)=>registry(p,`/sources/${s}/extractions`)
-export const sourceReview=(p,s)=>registry(p,`/sources/${s}/review`)
-export const confirmSourceReview=(p,s,data)=>registry(p,`/sources/${s}/review`,'put',data)
+export const sourceReview=(p,s,summary=false)=>registry(p,`/sources/${s}/${summary?'review-summary':'review'}`)
+export const confirmSourceReview=(p,s,data,summary=false)=>registry(p,`/sources/${s}/${summary?'review-summary':'review'}`,'put',data)
 export const previewSurveyRevision=(p,e,data)=>registry(p,`/extractions/${e}/preview`,'post',data)
 export const commitSurveyRevision=(p,e,data)=>registry(p,`/extractions/${e}/commit`,'post',data)
 export const engineToolParameters=name=>request({url:'/api/algorithm/engine/tool-parameters',params:{name}})

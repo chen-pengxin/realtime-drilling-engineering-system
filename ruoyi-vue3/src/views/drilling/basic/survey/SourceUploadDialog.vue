@@ -231,7 +231,7 @@ function selectExtractions(row){row.reviewItems=(row.extractionIds||[]).map(id=>
 async function loadReview(row) {
   try {
     const field=Number(row.source?.source_field_id||row.source?.field_id||activeFieldId.value)
-    const review=await sourceReview(field,row.source.source_id)
+    const review=await sourceReview(field,row.source.source_id,true)
     const p=normalizeSourceIdentity((review?.status==='CONFIRMED'?review.confirmed:review?.proposed)||{}),e=normalizeSourceIdentity(p.engineering||p)
     const linked=review?.associations?.length===1?review.associations[0]:{}
     row.reviewData=markRaw(review)
@@ -261,7 +261,7 @@ async function confirmAllInlineReviews() {
       })
       const confirmed=multipleDatasets(row)?{association_confirmed:true,data_parse_confirmed:true,associations}:associations[0]
       const field=Number(row.source?.source_field_id||row.source?.field_id||activeFieldId.value)
-      const rowConfirmStarted=performance.now();row.source=markRaw({...row.source,...await confirmSourceReview(field,row.source.source_id,{status:'CONFIRMED',confirmed,note:row.revisionReason||'文件导入确认'})})
+      const rowConfirmStarted=performance.now();row.source=markRaw({...row.source,...await confirmSourceReview(field,row.source.source_id,{status:'CONFIRMED',confirmed,note:row.revisionReason||'文件导入确认'},true)})
       const publications=Array.isArray(row.source.publication)?row.source.publication:[row.source.publication].filter(Boolean)
       row.timings={...row.timings,...row.source.timings,publication_ms:publications.reduce((total,item)=>total+Number(item.publication_ms||0),0),confirmation_network_ms:performance.now()-rowConfirmStarted};row.status='CONFIRMED';row.parseStatus='CONFIRMED'
     }
@@ -352,6 +352,7 @@ async function submit() {
 function close() {
   open.value = false
   if (completed.value.length) emit('uploaded', completed.value.map(r => ({ ...r.source, target: nodeFor(r.nodeId) })))
+  rows.value=[];editForm.value=null;editedRow=null
 }
 function beforeClose(done) { if (!uploading.value) { close(); done() } }
 defineExpose({ show, showVersion })

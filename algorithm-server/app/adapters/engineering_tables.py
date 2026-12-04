@@ -3,7 +3,7 @@ import math
 import re
 
 
-def engineering_tables(document, text, metadata):
+def engineering_tables(document, text, metadata, *, extractions=None):
     from .source_documents import columns, number, extract_tables
     from app.domain.engineering_identity import normalize_identity
     metadata = normalize_identity(metadata)
@@ -414,7 +414,8 @@ def engineering_tables(document, text, metadata):
             continue
         if semantic in ('DESIGN_NODES','DESIGN_STATIONS','SURVEY_STATIONS','TARGET_POINTS'):
             kind = 'DESIGN' if semantic.startswith('DESIGN') else 'ACTUAL'
-            for extraction in extract_tables(rows, block['locator'], {}, kind):
+            cached=None if extractions is None else extractions.get(block['locator'])
+            for extraction in cached if cached is not None else extract_tables(rows, block['locator'], {}, kind):
                 values=[]
                 for source in extraction.rows:
                     row={k:v for k,v in source.items() if k not in ('raw_cells',)}

@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-04T08:26:49.946Z",
+  "plots": [
+    {
+      "traces": 5,
+      "points": 3543
+    },
+    {
+      "traces": 54,
+      "points": 3493
+    },
+    {
+      "traces": 54,
+      "points": 3493
+    }
+  ],
+  "interaction": {
+    "frames": 161,
+    "medianMs": 16.699999999953434,
+    "p95Ms": 16.700000000186265,
+    "over50Ms": 1
+  }
+}

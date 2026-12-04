@@ -1,0 +1,26 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "java": {
+    "tests": 189,
+    "skipped": 3,
+    "failures": 0,
+    "errors": 0,
+    "package": "PASS"
+  },
+  "python": {
+    "passed": 50,
+    "skipped": 3,
+    "targeted": [
+      "test_simulated_business_import.py",
+      "test_engineering_tables.py",
+      "test_document_content.py",
+      "test_source_business_regressions.py",
+      "test_source_inspection_concurrency.py"
+    ]
+  },
+  "node": {
+    "passed": 15,
+    "failed": 0
+  },
+  "frontend_production_build": "PASS"
+}

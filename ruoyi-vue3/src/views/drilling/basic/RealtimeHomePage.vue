@@ -25,16 +25,16 @@
         <main class="scene-panel">
           <div class="panel-heading"><h3>三维井眼轨迹</h3><span>{{ riskLabel }}</span></div>
           <div class="scene-wrap">
-            <TrajectoryPlot v-if="sceneTrajectories.length" :trajectories="sceneTrajectories" :hidden="hidden" :markers="false" :show-targets="showTargets" :show-start-point="showStartPoint" view="3d" :grid="grid" :nearest-pair="nearestPair" :risk-segments="riskSegments" />
+            <TrajectoryPlot @visibility-change="hidden=$event" v-if="sceneTrajectories.length" :trajectories="sceneTrajectories" :hidden="hidden" :markers="markers" :legend="legend" :show-targets="showTargets" :show-start-point="showStartPoint" view="3d" :azimuth="profileAzimuth" :grid="grid" :nearest-pair="nearestPair" :risk-segments="riskSegments" />
             <div v-else class="panel-empty">暂无实时轨迹数据</div>
           </div>
           <div class="scene-footer"><span>参与邻井 {{ network?.neighbor_count ?? 0 }} 口</span><span v-if="neighborNotice">{{neighborNotice}}</span><span>最近中心距 {{ nearestDistance }}</span><span>全井网风险 <b :class="`risk-text-${riskLevel.toLowerCase()}`">{{ riskLevelText }}</b></span></div>
         </main>
 
-        <aside v-if="settingsOpen" class="live-settings"><div class="panel-heading"><h3>可视化设置</h3><el-button text icon="Close" aria-label="关闭可视化设置" @click="settingsOpen=false" /></div><el-collapse :model-value="['styles','display']"><el-collapse-item title="轨迹显示" name="tracks"><TrajectoryVisibility v-model="hidden" :trajectories="sceneTrajectories" /></el-collapse-item><el-collapse-item title="轨迹样式" name="styles"><TrajectoryStyleSettings :trajectories="sceneTrajectories" /></el-collapse-item><el-collapse-item title="显示设置" name="display"><el-checkbox v-model="showTargets">显示靶点</el-checkbox><el-checkbox v-model="showStartPoint">显示起始点</el-checkbox><el-checkbox v-model="grid">坐标网格</el-checkbox></el-collapse-item></el-collapse></aside>
+        <aside v-if="settingsOpen" class="live-settings"><div class="panel-heading"><h3>可视化设置</h3><el-button text icon="Close" aria-label="关闭可视化设置" @click="settingsOpen=false" /></div><TrajectoryViewSettings :trajectories="sceneTrajectories" v-model:hidden="hidden" v-model:markers="markers" v-model:show-targets="showTargets" v-model:show-start-point="showStartPoint" v-model:grid="grid" v-model:legend="legend" v-model:azimuth="profileAzimuth" /></aside>
         <aside class="projection-panel">
-          <section class="projection"><div class="panel-heading"><h3>垂直剖面</h3><el-input-number v-model="profileAzimuth" :min="0" :max="360" :precision="1" controls-position="right" aria-label="剖面方位角" style="width:110px"/></div><TrajectoryPlot :trajectories="sceneTrajectories" :hidden="hidden" :markers="false" :show-targets="showTargets" :show-start-point="showStartPoint" view="vertical" :azimuth="profileAzimuth" :grid="grid" :risk-segments="riskSegments" /></section>
-          <section class="projection"><div class="panel-heading"><h3>水平投影</h3><span>E–N</span></div><TrajectoryPlot :trajectories="sceneTrajectories" :hidden="hidden" :markers="false" :show-targets="showTargets" :show-start-point="showStartPoint" view="horizontal" :grid="grid" :risk-segments="riskSegments" /></section>
+          <section class="projection"><div class="panel-heading"><h3>垂直剖面</h3><el-input-number v-model="profileAzimuth" :min="0" :max="360" :precision="1" controls-position="right" aria-label="剖面方位角" style="width:110px"/></div><TrajectoryPlot @visibility-change="hidden=$event" :trajectories="sceneTrajectories" :hidden="hidden" :markers="markers" :legend="legend" :show-targets="showTargets" :show-start-point="showStartPoint" view="vertical" :azimuth="profileAzimuth" :grid="grid" :risk-segments="riskSegments" /></section>
+          <section class="projection"><div class="panel-heading"><h3>水平投影</h3><span>E–N</span></div><TrajectoryPlot @visibility-change="hidden=$event" :trajectories="sceneTrajectories" :hidden="hidden" :markers="markers" :legend="legend" :show-targets="showTargets" :show-start-point="showStartPoint" view="horizontal" :grid="grid" :risk-segments="riskSegments" /></section>
         </aside>
       </div>
     </section>
@@ -42,8 +42,8 @@
 </template>
 
 <script setup>
-import TrajectoryVisibility from '../layout/TrajectoryVisibility.vue'
-import TrajectoryStyleSettings from '@/views/drilling/layout/TrajectoryStyleSettings.vue'
+import TrajectoryViewSettings from '../layout/TrajectoryViewSettings.vue'
+import {provideTrajectoryAppearance} from '../composables/useTrajectoryAppearance'
 import WellboreSelect from '@/views/drilling/layout/WellboreSelect.vue'
 import {wellborePath} from '@/utils/wellboreHierarchy'
 import {defineAsyncComponent} from 'vue'
@@ -58,8 +58,9 @@ import DrillingPageFrame from '../layout/DrillingPageFrame.vue'
 import TrajectoryPlot from '@/components/TrajectoryPlot'
 import { useLiveDrilling } from '../composables/useLiveDrilling'
 import { enableCollisionAlarmSound, playCollisionAlarm } from '@/utils/realtimeCollision'
+provideTrajectoryAppearance('realtime')
 const live=useLiveDrilling(),{bores,boreId,bore,detail:surveyVersion,latest:latestReading,network,prediction,futureRisk,trajectories:sceneTrajectories,loading,error:liveError,neighborNotice}=live
-const settingsOpen=ref(false),hidden=ref(['design']),showTargets=ref(false),showStartPoint=ref(false),grid=ref(true)
+const settingsOpen=ref(false),hidden=ref(['design']),showTargets=ref(false),showStartPoint=ref(false),grid=ref(true),legend=ref(true),markers=ref(false)
 const screenRef=ref(null),fullscreen=ref(false),alarmSoundEnabled=ref(false),profileAzimuth=ref(0)
 const boreLabel=wellborePath
 const selectedWellName=computed(()=>bore.value?boreLabel(bore.value):'暂无正钻井眼')
@@ -72,7 +73,7 @@ const connectionType=computed(()=>liveError.value?'warning':network.value?'succe
 const surveyVersionLabel=computed(()=>surveyVersion.value?`v${surveyVersion.value.version_no} · MD ${formatValue(surveyVersion.value.max_md)} m`:'—')
 const predictionSourceLabel=computed(()=>prediction.value?.source==='TRAINED_MODEL'?'训练模型':prediction.value?.source==='MODEL_ERROR'?'模型执行失败':'未生成模型预测')
 const nearestDistance=computed(()=>network.value?.nearest_pair?.min_distance!=null?`${formatValue(network.value.nearest_pair.min_distance)} m`:'—')
-const nearestPair=computed(()=>network.value?.nearest_pair?{reference:network.value.nearest_pair.reference_point,neighbor:network.value.nearest_pair.neighbor_point}:null)
+const nearestPair=computed(()=>network.value?.nearest_pair?{reference:network.value.nearest_pair.reference_point,neighbor:network.value.nearest_pair.neighbor_point,neighbor_well_id:network.value.nearest_pair.neighbor_well_id}:null)
 const riskSegments=computed(()=>network.value?.risk_segments||[])
 const telemetry=computed(()=>{const row=latestReading.value||{},origin=surveyVersion.value?.stations?.[0];const displacement=origin&&row.north!=null&&row.east!=null?Math.hypot(Number(row.north)-Number(origin.north),Number(row.east)-Number(origin.east)):null;return [
 {label:'测深 MD',value:formatValue(row.md),unit:'m'}, {label:'井斜角',value:formatValue(row.inclination),unit:'°'}, {label:'网格方位角',value:formatValue(row.azimuth),unit:'°'}, {label:'垂深 TVD',value:formatValue(row.tvd),unit:'m'}, {label:'水平位移',value:formatValue(displacement),unit:'m'}, {label:'北坐标',value:formatValue(row.north),unit:'m'}, {label:'东坐标',value:formatValue(row.east),unit:'m'}, {label:'模型预测 MD',value:prediction.value?.source==='TRAINED_MODEL'?formatValue(prediction.value?.point?.md):'—',unit:'m'}]})

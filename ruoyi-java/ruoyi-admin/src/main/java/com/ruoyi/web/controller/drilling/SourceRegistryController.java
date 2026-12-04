@@ -701,7 +701,7 @@ public class SourceRegistryController {
     result.put("associations",engineeringLibrary.sourceAssociations(sourceId));
     result.put("review_status",db.queryForObject("SELECT status FROM drilling_source_review WHERE field_id=? AND source_id=?",String.class,fieldId,sourceId));
     if(target!=null)result.put("upload_node_id",target.get("node_id"));
-    return result;
+    return target!=null&&Boolean.TRUE.equals(target.get("defer_trajectory"))?SourceReviewSummary.compact(result):result;
   }
 
   /** Build and publish a trajectory immediately when a source upload contains
@@ -1317,6 +1317,19 @@ public class SourceRegistryController {
   @RequiresPermissions("drilling:file:list")
   public Map<String,Object> review(@PathVariable Long fieldId, @PathVariable Long sourceId) {
     return sourceReview(fieldId, sourceId);
+  }
+
+  @GetMapping("/sources/{sourceId}/review-summary")
+  @RequiresPermissions("drilling:file:list")
+  public Map<String,Object> reviewSummary(@PathVariable Long fieldId,@PathVariable Long sourceId){
+    return SourceReviewSummary.compact(sourceReview(fieldId,sourceId));
+  }
+
+  @PutMapping("/sources/{sourceId}/review-summary")
+  @RequiresPermissions("drilling:well:survey:import")
+  @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
+  public Map<String,Object> confirmReviewSummary(@PathVariable Long fieldId,@PathVariable Long sourceId,@RequestBody Map<String,Object> body){
+    return SourceReviewSummary.compact(confirmReview(fieldId,sourceId,body));
   }
 
   @PutMapping("/sources/{sourceId}/review")

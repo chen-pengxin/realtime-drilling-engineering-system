@@ -4,3 +4,5 @@
 .pose-workspace>aside,.pose-model-layout>aside{padding:0;margin:0;border-radius:0;background:transparent;line-height:normal}.pose-workspace>aside.pose-panel{background:var(--el-bg-color)}.pose-workspace .pose-scene .scene{height:100%!important;min-height:100%}
 
 .prediction-summary{margin-bottom:16px}
+
+.pose-projections>.trajectory-plot{height:280px;min-height:280px}

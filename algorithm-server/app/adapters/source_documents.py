@@ -211,7 +211,7 @@ def inspect_document(path,*,original_name=None,default_kind=None,selection=None)
   result['status']='REVIEW_REQUIRED'
  result.setdefault('timings',{})['parse_total_ms']=(time.perf_counter()-started)*1000
  result['metadata']['parse_timings']=result['timings']
- result['metadata']['business_parser_version']='source-business-2026.12.04.2'
+ result['metadata']['business_parser_version']='source-business-2026.12.04.3'
  from app.shared.engineering_units import current_custom_units
  result['metadata']['parser_custom_units']=current_custom_units()
  for trajectory in result.get('trajectories',[]):trajectory.setdefault('reference',{})['parser_custom_units']=current_custom_units()
@@ -221,7 +221,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  started=time.perf_counter();timings={}
  p=Path(path);data=p.read_bytes();name=original_name or p.name;suffix=Path(name).suffix.lower();kind=default_kind or ('DESIGN' if any(x in name.upper() for x in ('PLAN','PROTOTYPE','设计')) and 'ACTUAL' not in name.upper() else 'ACTUAL')
  result={'name':name,'sha256':hashlib.sha256(data).hexdigest(),'size':len(data),'format':suffix.lstrip('.') or 'text','trajectories':[],'diagnostics':[],'metadata':{},'text_excerpt':''}
- tables=[];alltext=''
+ tables=[];alltext='';block_extractions={}
  try:
   from .document_structure import inspect_structure
   edm=bool(suffix=='.xml' and (str(name).lower().endswith('.edm.xml') or b'DB_Version=EDM' in data[:5000] or re.search(br'<(?:\w+:)?CD_(?:PROJECT|WELL|SITE)\b',data[:500000])))
@@ -252,7 +252,8 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
     texts.extend(' | '.join(str(c) for c in row) for row in (block.get('rows',[])[:1] if block.get('semantic_type')=='LOG_CURVES' else block.get('rows',[])))
     if not specialized and block.get('semantic_type')!='LOG_CURVES' and not block.get('template') and not block['locator'].startswith('text:') and block['locator']!='text':
      table_kind=block.get('trajectory_kind') or kind
-     tables+=extract_tables(block.get('rows',[]),block['locator'],block.get('reference',{}),table_kind)
+     extracted=extract_tables(block.get('rows',[]),block['locator'],block.get('reference',{}),table_kind)
+     tables+=extracted;block_extractions[block['locator']]=extracted
   alltext='\n'.join(texts)
   tables += [ExtractedTrajectory(**t) for t in specialized]
   if result['format'] in ('xls','xlsx'):
@@ -356,7 +357,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
   value=engineering.get(key)
   if value not in (None,''):
    result['metadata'][key]=value
- result['metadata']['engineering_tables']=engineering_tables(result.get('document',{}),alltext,result['metadata'])
+ result['metadata']['engineering_tables']=engineering_tables(result.get('document',{}),alltext,result['metadata'],extractions=block_extractions)
  unit_metadata={}
  for group in ('design_nodes','design_details','survey'):
   locator=result['metadata']['engineering_tables'].get('locators',{}).get(group)
@@ -390,7 +391,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  timings['business_clean_and_identity_ms']=(time.perf_counter()-stage)*1000
  for table in tables:
   table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations')},**table.reference}
-  table.reference['business_parser_version']='source-business-2026.12.04.2'
+  table.reference['business_parser_version']='source-business-2026.12.04.3'
   if engineering.get('coordinate_system_text'):
    table.reference.setdefault('coordinate_system_text',engineering['coordinate_system_text'])
   if engineering.get('coordinate_datum_name'):

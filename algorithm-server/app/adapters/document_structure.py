@@ -201,13 +201,19 @@ def _docx(data, kind, *, conversion=None):
             pending = []
 
     def add_table(table, locator, title):
-        rows, positions = [], {}
+        rows, positions, nested_tables = [], {}, []
         for ri, row in enumerate(table.rows):
             cells = []
             for ci, cell in enumerate(row.cells):
                 key = cell._tc
                 positions.setdefault(key, []).append((ri, ci))
-                cells.append(cell.text if positions[key][0] == (ri, ci) else '')
+                first = positions[key][0] == (ri, ci)
+                # Read paragraph XML once; no extra Cell/Paragraph wrappers
+                # and no second walk over every cell just to find nested tables.
+                cells.append('\n'.join(p.text for p in key.p_lst) if first else '')
+                if first:
+                    for i, nested in enumerate(key.tbl_lst, 1):
+                        nested_tables.append((Table(nested, cell), f'{locator}:cell:{ri}:{ci}:table:{i}'))
             rows.append(cells)
         merges = []
         for locations in positions.values():
@@ -216,12 +222,8 @@ def _docx(data, kind, *, conversion=None):
                 merges.append(dict(row=r0, column=c0, rowspan=max(r for r, c in locations)-r0+1,
                                    colspan=max(c for r, c in locations)-c0+1))
         blocks.append(table_block(locator, title, rows, merges=merges, kind=kind))
-        for ri, row in enumerate(table.rows):
-            for ci, cell in enumerate(row.cells):
-                if positions[cell._tc][0] != (ri, ci):
-                    continue
-                for i, nested in enumerate(cell.tables, 1):
-                    add_table(nested, f'{locator}:cell:{ri}:{ci}:table:{i}', title + ' · 内嵌表')
+        for nested, nested_locator in nested_tables:
+            add_table(nested, nested_locator, title + ' · 内嵌表')
 
     for element in document.element.body:
         if element.tag.endswith('}p'):
