@@ -355,6 +355,13 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
         amd,ap,ai,aa,au=prepared[0];bmd,bp,bi,ba,bu=prepared[1]
     else:
         amd,ap,ai,aa,au=_prepare(reference,step,reference_model);bmd,bp,bi,ba,bu=_prepare(neighbor,step,neighbor_model)
+    shared_until=kwargs.pop('_shared_until_md',None)
+    if shared_until is not None:
+        # Preserve the full uncertainty history, then split the comparison
+        # domains at the documented junction. Never crop before propagation.
+        if amd[0]<=shared_until<=amd[-1]:
+            amd,ap,ai,aa,au=_checkpoint_arrays((amd,ap,ai,aa,au),reference,[shared_until])
+        bmd,bp,bi,ba,bu=_checkpoint_arrays((bmd,bp,bi,ba,bu),neighbor,[shared_until])
     blocks=[];reused=[];computed=[]
     # Fixed MD bands keep completed blocks stable as the well grows. Each
     # segment is included in a band, including its endpoint across the boundary.
@@ -364,13 +371,29 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
     # incorrectly fail an otherwise valid well pair.
     if model.distance_method!='closest':starts=np.zeros_like(starts)
     bands=[int(band) for band in np.unique(starts)]
-    neighbor_digest=_binary_digest([bmd,bp,bu])
+    domains={}
+    for band in bands:
+        ids=np.flatnonzero(starts==band)
+        if shared_until is None:domains[(band,False)]=np.arange(ids[0],ids[-1]+2)
+        else:
+            for common in (True,False):
+                selected=ids[(amd[ids]<shared_until-1e-8)==common]
+                if len(selected):domains[(band,common)]=np.arange(selected[0],selected[-1]+2)
+    bands=list(domains)
+    suffix=np.flatnonzero(bmd>=shared_until-1e-8) if shared_until is not None else np.arange(len(bmd))
+    if shared_until is not None and len(suffix)<2:
+        bands=[band for band in bands if not band[1]]
+    if not bands:raise ValueError('该井对仅包含已核验公共井段，没有可独立评价的井段')
+    neighbor_domains={False:(bmd,bp,bu)}
+    if shared_until is not None:neighbor_domains[True]=(bmd[suffix],bp[suffix],_slice(bu,suffix))
+    neighbor_domains={key:(*value,_binary_digest(value)) for key,value in neighbor_domains.items()}
     parallel_blocks=bool(kwargs.pop('_parallel_blocks',True))
     block_mode=kwargs.pop('_profile_mode','full')=='blocks'
     known_blocks=kwargs.pop('_known_profile_blocks',frozenset())
     profile_from_md=kwargs.pop('_profile_from_md',0.)
 
-    def block_result(md,p,inc,azi,u,db):
+    def block_result(md,p,inc,azi,u,db,neighbor_domain):
+        bmd,bp,bu,neighbor_digest=neighbor_domain
         if not block_mode:return _block(md,p,inc,azi,u,(bmd,bp,bu),model,th,db,neighbor_digest)
         key=_block_key(md,p,inc,azi,u,neighbor_digest,model,th)
         summary_key=key+':'+float(step).hex()
@@ -398,11 +421,12 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
         # Each worker owns its SQLite connection. WAL mode lets independent
         # MD blocks calculate concurrently while preserving the same cache
         # keys and transaction boundaries as the serial implementation.
-        ids=np.flatnonzero(starts==band);idx=np.arange(ids[0],ids[-1]+2)
+        idx=domains[band]
+        neighbor_domain=neighbor_domains[band[1]]
         if connection is None:
             db=_cache()
             try:
-                block,hit=block_result(amd[idx],ap[idx],ai[idx],aa[idx],_slice(au,idx),db)
+                block,hit=block_result(amd[idx],ap[idx],ai[idx],aa[idx],_slice(au,idx),db,neighbor_domain)
                 db.commit()
             except Exception:
                 db.rollback()
@@ -412,7 +436,7 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
         else:
             db=connection
             try:
-                block,hit=block_result(amd[idx],ap[idx],ai[idx],aa[idx],_slice(au,idx),db)
+                block,hit=block_result(amd[idx],ap[idx],ai[idx],aa[idx],_slice(au,idx),db,neighbor_domain)
                 # Network scans evaluate independent neighbors concurrently.
                 # Commit each block so one thread never holds SQLite's single
                 # writer lock for the duration of its entire trajectory.
@@ -484,7 +508,7 @@ def _merge_risk_segments(segments,step):
         else:merged.append(dict(r))
     return merged
 
-def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,incremental_from_md=None,incremental_to_md=None,*,reference_uncertainty=None,neighbor_uncertainties=None,evaluation_from_md=None,screening=None,evaluation_checkpoints_md=(),profile_mode='full',known_profile_blocks=(),profile_from_md=0.):
+def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,incremental_from_md=None,incremental_to_md=None,*,reference_uncertainty=None,neighbor_uncertainties=None,reference_topology=None,neighbor_topologies=None,evaluation_from_md=None,screening=None,evaluation_checkpoints_md=(),profile_mode='full',known_profile_blocks=(),profile_from_md=0.):
     t=time.perf_counter();pairs=[];failed=[];screened=[]
     model=error_model or ErrorModelConfig(); th=thresholds or CollisionThresholds()
     coarse_step=max(float(step),10.)
@@ -500,6 +524,11 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
         radius=float(np.max(np.asarray(u.get('radius_m',0),dtype=float)))
         return pts.min(axis=0)-model.curve_tolerance_m,pts.max(axis=0)+model.curve_tolerance_m,radius,prepared
     profiles=neighbor_uncertainties or [None]*len(neighbors)
+    from .branch_topology import shared_prefix,POLICY_VERSION
+    topology_inputs=neighbor_topologies or [None]*len(neighbors)
+    if len(topology_inputs)!=len(neighbors):raise ValueError('邻井分支资料与所选版本数不一致')
+    topology={version:shared_prefix(reference,stations,reference_topology,topo)
+              for (_,version,stations),topo in zip(neighbors,topology_inputs)}
     if len(profiles)!=len(neighbors):raise ValueError('邻井误差参数与所选版本数不一致')
     reference_error=None
     try:
@@ -562,9 +591,11 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
                               reference_uncertainty=reference_uncertainty,
                               neighbor_uncertainty=profile,
                               _prepared=(reference_fine,neighbor_fine),
+                              _shared_until_md=topology[version_id].get('through_md'),
                               _profile_mode=profile_mode,_known_profile_blocks=known_profile_blocks,_profile_from_md=profile_from_md,
                               _parallel_blocks=False).to_dict(),
                   'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id}
+            pair['branch_evaluation']=topology[version_id]
             return ('OK',item,pair)
         except ValueError as e:
             return ('FAILED',item,{'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id,'reason':str(e)})
@@ -610,4 +641,4 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
     reused_ranges=[{'from_md':r[0],'to_md':r[1],'neighbor_well_id':p['neighbor_well_id'],'neighbor_survey_version_id':p['neighbor_survey_version_id']} for p in pairs for r in p['incremental']['reused_ranges']]
     recomputed_ranges=[{'from_md':r[0],'to_md':r[1],'neighbor_well_id':p['neighbor_well_id'],'neighbor_survey_version_id':p['neighbor_survey_version_id']} for p in pairs for r in p['incremental']['recomputed_ranges']]
     new_profile_blocks={row['key']:row for p in pairs for row in p.pop('_new_profile_blocks',[])}
-    return {'profile_block_data':list(new_profile_blocks.values()),'evaluation_from_md':evaluation_from_md,'status':'INCOMPLETE' if failed else 'COMPLETED','mode':'BOTH','risk_level':level,'operating_risk_level':level,'pairs':pairs,'results':pairs,'candidate_count':len(pairs),'prefiltered_count':len(screened),'operational_risk_level':level,'nearest_pair':nearest,'candidate_pairs':[p['neighbor_well_id'] for p in pairs],'candidate_well_ids':[p['neighbor_well_id'] for p in pairs],'screened_well_ids':[p['neighbor_well_id'] for p in screened],'screened_pairs':screened,'neighbor_count':len(neighbors),'scanned_pair_count':len(pairs),'screened_pair_count':len(screened),'failed_pairs':failed,'minimum_sf':min((p['sf'] for p in pairs if p['sf'] is not None),default=None),'min_distance':nearest['min_distance'] if nearest else None,'risk_segments':[{**s,'neighbor_well_id':p['neighbor_well_id'],'neighbor_survey_version_id':p['neighbor_survey_version_id']} for p in pairs for s in p['risk_segments']],'reused_md_ranges':reused_ranges,'recomputed_md_ranges':recomputed_ranges,'affected_md_range':[incremental_from_md,incremental_to_md],'incremental':{'requested_from_md':incremental_from_md,'requested_to_md':incremental_to_md,'reused_blocks':sum(p['incremental']['reused_blocks'] for p in pairs),'recomputed_blocks':sum(p['incremental']['recomputed_blocks'] for p in pairs),'dependency_checked':True},'elapsed_seconds':time.perf_counter()-t,'screening':{**diagnostics,'note':'候选段按最小曲率几何、各井误差包络和安全距离初筛；精细扫描复用未变化测深块'},'engine':'wellpath-engine-1.0.0'}
+    return {'evaluation_policy_version':POLICY_VERSION,'topology_warnings':[{'neighbor_survey_version_id':vid,**info} for vid,info in topology.items() if info['status']=='UNCONFIRMED_SHARED_PREFIX'],'profile_block_data':list(new_profile_blocks.values()),'evaluation_from_md':evaluation_from_md,'status':'INCOMPLETE' if failed else 'COMPLETED','mode':'BOTH','risk_level':level,'operating_risk_level':level,'pairs':pairs,'results':pairs,'candidate_count':len(pairs),'prefiltered_count':len(screened),'operational_risk_level':level,'nearest_pair':nearest,'candidate_pairs':[p['neighbor_well_id'] for p in pairs],'candidate_well_ids':[p['neighbor_well_id'] for p in pairs],'screened_well_ids':[p['neighbor_well_id'] for p in screened],'screened_pairs':screened,'neighbor_count':len(neighbors),'scanned_pair_count':len(pairs),'screened_pair_count':len(screened),'failed_pairs':failed,'minimum_sf':min((p['sf'] for p in pairs if p['sf'] is not None),default=None),'min_distance':nearest['min_distance'] if nearest else None,'risk_segments':[{**s,'neighbor_well_id':p['neighbor_well_id'],'neighbor_survey_version_id':p['neighbor_survey_version_id']} for p in pairs for s in p['risk_segments']],'reused_md_ranges':reused_ranges,'recomputed_md_ranges':recomputed_ranges,'affected_md_range':[incremental_from_md,incremental_to_md],'incremental':{'requested_from_md':incremental_from_md,'requested_to_md':incremental_to_md,'reused_blocks':sum(p['incremental']['reused_blocks'] for p in pairs),'recomputed_blocks':sum(p['incremental']['recomputed_blocks'] for p in pairs),'dependency_checked':True},'elapsed_seconds':time.perf_counter()-t,'screening':{**diagnostics,'note':'候选段按最小曲率几何、各井误差包络和安全距离初筛；精细扫描复用未变化测深块'},'engine':'wellpath-engine-1.0.0'}

@@ -32,8 +32,9 @@ public class TrajectoryInputSupport {
   // can opt out of the authorization performed by version().
   Map<String,Object> versionForAutomation(Long fieldId,Long version) {
     var rows=db.queryForList("""
-      SELECT t.*,s.well_id,t.trajectory_version_no AS version_no FROM drilling_trajectory_version t
+      SELECT t.*,s.well_id,b.wellbore_name,t.trajectory_version_no AS version_no FROM drilling_trajectory_version t
       JOIN drilling_survey_version s ON s.survey_version_id=t.survey_version_id
+      JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id
       JOIN drilling_field_wellbore x ON x.wellbore_id=t.wellbore_id
       WHERE x.field_id=? AND t.survey_version_id=?
       """,fieldId,version);
@@ -77,6 +78,7 @@ public class TrajectoryInputSupport {
     var stations = reducedStations(v, rows, ref, target,readOnly);
     var out=new LinkedHashMap<String,Object>();
     out.put("stations",stations);out.put("canonical_coordinates",true);
+    var topology=branchTopology(v);if(!topology.isEmpty())out.put("branch_topology",topology);
     if(defaults!=null) {
       var uncertainty=SurveyVersionMetadata.uncertainty(SourceRegistryController.obj(v.get("reference")),defaults);
       var frame=new LinkedHashMap<String,Object>();
@@ -90,6 +92,25 @@ public class TrajectoryInputSupport {
       uncertainty.put("calculation_frame",frame);out.put("uncertainty",uncertainty);
     }
     for(var axis:List.of("north","east","tvd"))out.put("origin_"+axis,stations.get(0).get(axis));
+    return out;
+  }
+
+  static Map<String,Object> branchTopology(Map<String,Object> version){
+    if(version.get("well_id")==null||version.get("wellbore_id")==null||version.get("wellbore_name")==null)return Map.of();
+    var metadata=SourceRegistryController.obj(SourceRegistryController.obj(version.get("reference")).get("metadata"));
+    var out=new LinkedHashMap<String,Object>();out.put("well_id",version.get("well_id"));out.put("bore_id",version.get("wellbore_id"));
+    out.put("bore_name",version.get("wellbore_name"));out.put("source_version_id",version.get("survey_version_id"));
+    for(var pair:new String[][]{{"WELL NAME","document_well_name"},{"WELLBORE NAME","document_bore_name"}})
+      if(metadata.get(pair[0])!=null)out.put(pair[1],metadata.get(pair[0]).toString().trim());
+    out.put("trajectory_kind",version.get("trajectory_kind"));
+    // Only immutable, source-confirmed document metadata can grant an
+    // exemption. Client supplied names, cutoffs and geometric guesses cannot.
+    Object parent=metadata.get("Drilled From"),kickoff=metadata.get("Kick Off Depth");
+    if(parent!=null&&!parent.toString().isBlank())out.put("parent_name",parent.toString().trim());
+    if(kickoff!=null){
+      var match=java.util.regex.Pattern.compile("^\\s*([0-9]+(?:\\.[0-9]+)?)\\s*(?:m|metres?|meters?)?\\s*$",java.util.regex.Pattern.CASE_INSENSITIVE).matcher(kickoff.toString());
+      if(match.matches()){double md=Double.parseDouble(match.group(1));if(Double.isFinite(md))out.put("kickoff_md",md);}
+    }
     return out;
   }
 
@@ -243,6 +264,7 @@ public class TrajectoryInputSupport {
         for (int i=0; i<preparedNeighbors.size(); i++) { var n=preparedNeighbors.get(i); var v=neighborVersions.get(i); n.put("well_id",v.get("well_id")); n.put("survey_version_id",v.get("survey_version_id")); bound.add(n); }
         payload.put("neighbors",bound);
         payload.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));
+        payload.put("evaluation_context",CollisionEvaluationContext.capture(db,fieldId,reference.get("survey_version_id"),bound,defaults));
       } else {var v=version(fieldId,SourceRegistryController.id(payload.get("neighbor_survey_version_id")));payload.put("neighbor",prepare(v,target,defaults));versions.add(snapshot("NEIGHBOR",v,target,defaults));}
     }
     // Keep immutable identities in the task input snapshot.  The numerical

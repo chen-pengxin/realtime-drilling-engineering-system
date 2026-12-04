@@ -56,6 +56,7 @@ public class AutomationController {
         String key=Objects.toString(result.get("record_key"),"");if(!key.startsWith("COLLISION:"))continue;
         Long task=Long.valueOf(key.substring(10));var tasks=db.queryForList("SELECT result_summary_json FROM anti_collision_task WHERE task_id=? AND field_id=?",task,fieldId);
         if(tasks.isEmpty())continue;var network=AutomationInputs.obj(tasks.get(0).get("result_summary_json"));CollisionTiming.recover(db,network);
+        if(!CollisionEvaluationContext.POLICY.equals(AutomationInputs.obj(network.get("evaluation_context")).get("policy_version")))continue;
         if(stage.equals("COLLISION")&&task.equals(knownTaskId)){network.remove("results");network.put("results_unchanged",true);}
         else {var pairs=new ArrayList<Map<String,Object>>();for(var row:db.queryForList("SELECT result_json FROM anti_collision_result WHERE task_id=? ORDER BY result_id",task)){var pair=AutomationInputs.obj(row.get("result_json"));pairs.add(includeProfiles?CollisionProfileBlocks.expand(db,pair):pair);}network.put("results",pairs);}
         network.put("task_id",task);network.put("input_is_current",fresh);network.put("data_pending",!fresh);network.put("covered_through_md",sealed.get("maximum_md"));network.put("covered_survey_version_id",sealed.get("survey_version_id"));
@@ -68,11 +69,46 @@ public class AutomationController {
         if(!tasks.isEmpty()){var prediction=AutomationInputs.obj(tasks.get(0).get("result_json"));prediction.put("input_is_current",fresh);out.put("prediction",prediction);}
       }
     }
-    if(!out.containsKey("network")){
-      var saved=lastStoredNetwork(db,fieldId,wellboreId,knownTaskId,includeProfiles);
-      if(!saved.isEmpty()){out.put("network",saved);out.put("network_is_current",false);out.put("waiting_for_latest",true);}
+    boolean newerStored=!out.containsKey("network");
+    if(!newerStored){
+      var latestStored=db.queryForList("SELECT t.task_id FROM anti_collision_task t JOIN drilling_trajectory_version v ON v.survey_version_id=t.reference_survey_version_id WHERE t.field_id=? AND v.wellbore_id=? AND t.trajectory_scope='ACTUAL' AND t.status IN ('SUCCESS','INCOMPLETE') ORDER BY t.task_id DESC LIMIT 1",fieldId,wellboreId);
+      newerStored=!latestStored.isEmpty()&&AutomationInputs.id(latestStored.get(0).get("task_id"))>AutomationInputs.id(AutomationInputs.obj(out.get("network")).get("task_id"));
     }
+    if(newerStored){
+      var saved=lastStoredNetwork(db,fieldId,wellboreId,knownTaskId,includeProfiles);
+      if(!saved.isEmpty()){
+        boolean current=false;
+        try{current=CollisionEvaluationContext.matches(AutomationInputs.obj(saved.get("evaluation_context")),inputs.collisionContext(fieldId,wellboreId,currentConfig));}
+        catch(IllegalArgumentException unavailable){saved.put("validation_message",unavailable.getMessage());}
+        saved.put("input_is_current",current);
+        if(current){saved.put("operational_risk_level",saved.get("last_completed_risk_level"));saved.put("risk_level",saved.get("last_completed_risk_level"));}
+        out.put("network",saved);out.put("network_is_current",current);
+      }
+    }
+    applyEvaluationState(out,selected.get("COLLISION"));
     out.put("jobs",new ArrayList<>(selected.values()));return out;
+  }
+
+  static void applyEvaluationState(Map<String,Object> out,Map<String,Object> collisionJob){
+    var network=AutomationInputs.obj(out.get("network"));
+
+    String jobState=collisionJob==null?"":Objects.toString(collisionJob.get("status"),"");
+    String state=Boolean.TRUE.equals(out.get("network_is_current"))?"CURRENT":
+      Set.of("RUNNING","DISPATCHED").contains(jobState)?"RUNNING":
+      Set.of("QUEUED","PENDING","RETRY").contains(jobState)?"QUEUED":
+      Set.of("FAILED","INCOMPLETE","WAITING_CONFIGURATION","WAITING_INPUT","WAITING_APPROVAL","WAITING_NEIGHBORS").contains(jobState)?"FAILED":
+      network.isEmpty()?"NOT_SCHEDULED":"REVIEW_REQUIRED";
+    boolean pending=Set.of("RUNNING","QUEUED").contains(state);
+    out.put("evaluation_state",state);out.put("waiting_for_latest",pending);
+    if(!network.isEmpty()){
+      network.put("evaluation_state",state);network.put("data_pending",pending);
+      if(!Boolean.TRUE.equals(out.get("network_is_current"))){
+        network.put("risk_segments",List.of());network.put("nearest_pair",null);network.put("minimum_sf",null);network.put("min_distance",null);
+        network.put("results",List.of());network.put("results_unchanged",false);network.put("operating_risk_level","UNKNOWN");
+        network.put("operational_risk_level","UNKNOWN");network.put("risk_level","UNKNOWN");
+      }
+    }
+    if(!network.isEmpty())out.put("network",network);
   }
 
   /** Detailed curves are read for the selected pair, independently of live status delivery. */
@@ -107,7 +143,7 @@ public class AutomationController {
     CollisionTiming.recover(db,network);
     if(unchanged){network.remove("results");network.put("results_unchanged",true);}
     network.put("task_id",task.get("task_id"));network.put("covered_survey_version_id",task.get("reference_survey_version_id"));
-    network.put("input_is_current",false);network.put("data_pending",true);network.put("history_restored",true);
+    network.put("input_is_current",false);network.put("data_pending",false);network.put("history_restored",true);
     network.put("last_completed_risk_level",network.get("operational_risk_level"));
     network.put("operational_risk_level","UNKNOWN");network.put("risk_level","UNKNOWN");
     return network;

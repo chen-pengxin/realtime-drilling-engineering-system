@@ -27,6 +27,6 @@ export function formatCollisionSeconds(value) {
   return number === null ? '未记录' : `${number.toFixed(3)} s`
 }
 export function collisionDeliveryKey(result) {
-  return JSON.stringify([result?.task_id, result?.input_is_current, result?.data_pending,
+  return JSON.stringify([result?.task_id, result?.input_is_current, result?.data_pending, result?.evaluation_state,
     result?.timing?.complete, result?.timing?.completed_at_epoch_ms, result?.timing?.end_to_end_seconds])
 }

@@ -24,11 +24,14 @@ public class AutomationInputs {
   @SuppressWarnings("unchecked") static List<Map<String,Object>> rows(Object value){return value instanceof List<?> v?(List<Map<String,Object>>)v:List.of();}
 
   Map<String,Object> seal(Long field,Long bore,Map<String,Object> configuration){
+    return seal(field,bore,configuration,true);
+  }
+  private Map<String,Object> seal(Long field,Long bore,Map<String,Object> configuration,boolean requireDrilling){
     String scopeHash=scopeHash(field),relations=relationsHash(field);long sealedAt=System.currentTimeMillis();
     var ref=db.queryForMap("SELECT h.survey_version_id,b.well_id,b.wellbore_id FROM drilling_trajectory_head h "
       +"JOIN drilling_wellbore b ON b.wellbore_id=h.wellbore_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id "
       +"JOIN drilling_well w ON w.well_id=b.well_id WHERE x.field_id=? AND b.wellbore_id=? AND h.trajectory_kind='ACTUAL' "
-      +"AND b.engineering_status='DRILLING' AND w.status<>'ARCHIVED'",field,bore);
+      +(requireDrilling?"AND b.engineering_status='DRILLING' ":"")+"AND w.status<>'ARCHIVED'",field,bore);
     var defaults=DrillingAlgorithmDefaults.merged(configuration.get("algorithm_defaults_json"));
     var version=version(field,id(ref.get("survey_version_id")));
     var target=obj(version.get("reference"));
@@ -77,6 +80,17 @@ public class AutomationInputs {
     out.put("maximum_md",rows(version.get("stations")).get(rows(version.get("stations")).size()-1).get("md"));out.put("station_count",rows(version.get("stations")).size());
     if(!relations.equals(relationsHash(field)))throw new IllegalStateException("工程关系正在更新，稍后重试封存输入");
     return out;
+  }
+  private final Map<String,Map<String,Object>> collisionContexts=Collections.synchronizedMap(new LinkedHashMap<>(64,.75f,true){
+    protected boolean removeEldestEntry(Map.Entry<String,Map<String,Object>> e){return size()>128;}
+  });
+  Map<String,Object> collisionContext(Long field,Long bore,Map<String,Object> configuration){
+    var defaults=DrillingAlgorithmDefaults.merged(configuration.get("algorithm_defaults_json"));
+    String key=field+":"+bore+":"+CollisionEvaluationContext.scope(db,field)+":"+NativeEngineSupport.hash(SurveyVersionMetadata.canonical(defaults));
+    var cached=collisionContexts.get(key);if(cached!=null)return cached;
+    var sealed=seal(field,bore,configuration,false);
+    var context=CollisionEvaluationContext.capture(db,field,sealed.get("survey_version_id"),rows(sealed.get("neighbors")),defaults);
+    collisionContexts.put(key,context);return context;
   }
   /** Discover references newly reached by a changed trajectory, before acquiring outbox locks. */
   Collection<Long> newlyAffectedReferences(Long field,Long changed,Set<Long> known) {
@@ -185,7 +199,9 @@ public class AutomationInputs {
     request.put("neighbors",neighbors);request.put("step",defaults.getOrDefault("scanStep",1.));request.put("mode","BOTH");request.put("error_model",NativeEngineSupport.modelPayload(defaults));
     var thresholds=obj(defaults.get("thresholds"));var rules=new LinkedHashMap<String,Object>();
     for(var pair:new String[][]{{"redSf","red_sf"},{"orangeSf","orange_sf"},{"yellowSf","yellow_sf"},{"redDistance","red_distance"},{"errorNetRatioOrange","error_net_ratio_orange"},{"errorNetRatioYellow","error_net_ratio_yellow"}})if(thresholds.get(pair[0])!=null)rules.put(pair[1],thresholds.get(pair[0]));
-    request.put("thresholds",rules);request.put("input_versions",versionReferences(sealed));CollisionProfileBlocks.bindKnown(db,request);return request;
+    request.put("thresholds",rules);request.put("input_versions",versionReferences(sealed));
+    request.put("evaluation_context",CollisionEvaluationContext.capture(db,field,v.get("survey_version_id"),neighbors,defaults));
+    CollisionProfileBlocks.bindKnown(db,request);return request;
   }
   boolean approvedProfiles(Map<String,Object> sealed,Object approved){
     Set<String> known=new HashSet<>();for(var p:JSON.parseArray(String.valueOf(approved),Map.class))known.add(profileKey(p));

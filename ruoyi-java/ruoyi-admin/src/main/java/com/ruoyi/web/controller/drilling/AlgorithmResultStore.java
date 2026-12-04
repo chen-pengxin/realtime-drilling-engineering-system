@@ -44,6 +44,8 @@ public class AlgorithmResultStore {
     private void persistCollisionNetwork(Map<String, Object> payload, Map<String, Object> result)
     {
         long phase=System.nanoTime();var phases=new LinkedHashMap<String,Object>();
+        // Copy the trusted gateway context, never an algorithm/client claim.
+        result.put("evaluation_context",payload.getOrDefault("evaluation_context",Map.of()));
         CollisionProfileBlocks.store(jdbc,result);
         phases.put("profile_blocks_seconds",(System.nanoTime()-phase)/1e9);phase=System.nanoTime();
         Long fieldId = fieldId(payload);

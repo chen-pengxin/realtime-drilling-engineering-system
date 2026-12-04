@@ -1,0 +1,44 @@
+const rank={BLUE:1,YELLOW:2,ORANGE:3,RED:4}
+
+// One risk envelope for every projection and MD band, independent of pair order.
+export function mergeRiskSegments(input=[]){
+ const segments=input.filter(s=>rank[s.risk_level]&&Number.isFinite(Number(s.start_md))&&Number.isFinite(Number(s.end_md))&&Number(s.end_md)>=Number(s.start_md)).map(s=>({...s,start_md:Number(s.start_md),end_md:Number(s.end_md)}))
+ const boundaries=[...new Set(segments.flatMap(s=>[s.start_md,s.end_md]))].sort((a,b)=>a-b),result=[]
+ for(let i=1;i<boundaries.length;i++){
+  const start=boundaries[i-1],end=boundaries[i],middle=(start+end)/2
+  const active=segments.filter(s=>s.start_md<=middle&&s.end_md>=middle).sort((a,b)=>rank[b.risk_level]-rank[a.risk_level])
+  if(!active.length)continue
+  const level=active[0].risk_level,last=result.at(-1)
+  if(last&&last.risk_level===level&&last.end_md===start)last.end_md=end
+  else result.push({start_md:start,end_md:end,risk_level:level})
+ }
+ for(const s of segments.filter(s=>s.start_md===s.end_md))if(!result.some(r=>r.start_md<=s.start_md&&r.end_md>=s.end_md&&rank[r.risk_level]>=rank[s.risk_level]))result.push({...s})
+ // Highest priority singleton points are painted last at exact boundaries.
+ return result.sort((a,b)=>rank[a.risk_level]-rank[b.risk_level]||a.start_md-b.start_md)
+}
+
+export function insertRiskBoundaries(points,segments){
+ const values=[...new Set(segments.flatMap(s=>[s.start_md,s.end_md]))].filter(Number.isFinite).sort((a,b)=>a-b)
+ if(points.length<2||!values.length)return points
+ const output=[],first=Number(points[0].md),last=Number(points.at(-1).md)
+ let cursor=0
+ for(let i=0;i<points.length;i++){
+  const p=points[i],next=points[i+1];output.push(p)
+  if(!next)break
+  while(cursor<values.length&&values[cursor]<=Number(p.md))cursor++
+  while(cursor<values.length&&values[cursor]<Number(next.md)){
+   const md=values[cursor++]
+   if(md<=first||md>=last)continue
+   const fraction=(md-Number(p.md))/(Number(next.md)-Number(p.md)),extra={md}
+   for(const key of ['north','east','tvd','inclination'])extra[key]=Number(p[key])+(Number(next[key])-Number(p[key]))*fraction
+   extra.azimuth=(Number(p.azimuth)+(((Number(next.azimuth)-Number(p.azimuth)+540)%360)-180)*fraction+360)%360
+   output.push(extra)
+  }
+ }
+ return output
+}
+
+export function evaluationNotice(saved={}){
+ const state=saved.evaluation_state||saved.network?.evaluation_state
+ return ({RUNNING:'最新防碰任务正在计算',QUEUED:'最新防碰任务已排队',FAILED:'最新防碰任务未完成，请在防碰评价页面查看原因',REVIEW_REQUIRED:'已有历史扫描，但尚未通过当前版本、邻井及评价规则核验，请重新执行防碰扫描',NOT_SCHEDULED:'当前没有正在执行的防碰任务，可在防碰评价页面手动扫描'})[state]||'当前防碰结果待核验，请重新执行防碰扫描'
+}

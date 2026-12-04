@@ -1,10 +1,11 @@
 <template>
  <div class="collision-results">
   <el-descriptions :column="2" border>
-   <el-descriptions-item label="状态">{{loading?'正在计算':({COMPLETED:'评价完成',INCOMPLETE:'评价未完成'}[network?.status]||'未执行')}}</el-descriptions-item>
+   <el-descriptions-item label="状态">{{loading?'正在计算':network?.input_is_current===false?'历史结果待核验':({COMPLETED:'评价完成',INCOMPLETE:'评价未完成'}[network?.status]||'未执行')}}</el-descriptions-item>
    <el-descriptions-item label="评价方法">井间距法 + 分离系数法</el-descriptions-item>
    <el-descriptions-item label="最小中心距">{{lengthText(network?.min_distance??network?.minimum_distance)}}</el-descriptions-item>
    <el-descriptions-item label="最小 SF">{{fmt(network?.minimum_sf)}}</el-descriptions-item>
+   <el-descriptions-item v-if="branchPairs.length" label="分支井处理" :span="2"><p v-for="pair in branchPairs" :key="pairKey(pair)">{{name(pair)}}：{{pair.branch_evaluation.status==='VERIFIED_SHARED_PREFIX'?`${pair.branch_evaluation.evidence_kind==='IDENTICAL_CONFIRMED_SURVEY_HISTORY'?'依据原件完全一致的测斜历史核验公共段':'依据原件分支关系核验公共段'} MD ${lengthText(pair.branch_evaluation.from_md)}～${lengthText(pair.branch_evaluation.through_md)}，仅排除公共段之间的自身比较；连接点和分支回靠仍按风险阈值评价`:pair.branch_evaluation.reason}}</p></el-descriptions-item>
   </el-descriptions>
   <el-collapse :model-value="['scan','sf','projection']" @change="refreshCharts">
    <el-collapse-item title="井轨道防碰扫描数据" name="scan">
@@ -32,8 +33,8 @@
     <el-empty v-else :description="profileLoading?'正在读取安全系数曲线':'暂无安全系数曲线'" :image-size="48" />
     <el-alert v-if="chartError" :title="chartError" type="error" :closable="false" />
    </el-collapse-item>
-   <el-collapse-item title="邻井防碰水平投影图" name="projection">
-    <div v-if="selectedPair" ref="projectionChart" class="projection-chart" aria-label="邻井防碰水平投影图"/>
+   <el-collapse-item title="防碰井网水平投影图" name="projection">
+    <TrajectoryPlot v-if="selectedPair" class="projection-chart" aria-label="防碰井网水平投影图" :trajectories="trajectories" :hidden="hidden" :grid="grid" :legend="legend" :markers="false" :risk-segments="network?.risk_segments||[]" view="horizontal" @visibility-change="emit('visibility-change',$event)"/>
     <el-empty v-else description="执行防碰扫描并选择邻井后显示水平投影" :image-size="48" />
    </el-collapse-item>
   </el-collapse>
@@ -47,16 +48,17 @@ import request from '@/utils/request'
 import {ref,computed,watch,nextTick,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
 import {loadPlotly,chartPalette,plotConfig} from '@/utils/plotlyRuntime'
 import {riskColors,riskLabels,trajectoryColors} from '@/utils/trajectoryColors'
-import useTrajectoryAppearance from '@/store/modules/trajectoryAppearance'
+import TrajectoryPlot from '@/components/TrajectoryPlot'
 import {createPlotScheduler} from '@/utils/plotScheduler'
 const props=defineProps({loading:Boolean,network:Object,neighbors:{type:Array,default:()=>[]},trajectories:{type:Array,default:()=>[]},hidden:{type:Array,default:()=>[]},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},thresholds:{type:Object,default:()=>({})},alarms:{type:Array,default:()=>[]}})
-const scanPage=ref(1),scanLimit=ref(20),selectedId=ref(),sfChart=ref(),projectionChart=ref(),chartError=ref('');let P,disposed=false,revision=0,resizeObserver
-const appearance=useTrajectoryAppearance()
+const scanPage=ref(1),scanLimit=ref(20),selectedId=ref(),sfChart=ref(),chartError=ref('');let P,disposed=false,revision=0,resizeObserver
+const emit=defineEmits(['visibility-change'])
 const {configForm,fieldId}=useDrillingContext(),unitPolicy=computed(()=>configForm.algorithmDefaults.quantityUnits||{})
 const lengthUnit=computed(()=>unitLabel(displayUnit('length',unitPolicy.value)))
 const length=value=>value==null?null:displayQuantity(Number(value),'length',unitPolicy.value)
 const lengthText=value=>`${fmt(length(value))} ${lengthUnit.value}`
 const rows=computed(()=>props.network?.results||props.network?.pairs||[])
+const branchPairs=computed(()=>rows.value.filter(p=>['VERIFIED_SHARED_PREFIX','UNCONFIRMED_SHARED_PREFIX'].includes(p.branch_evaluation?.status)))
 const pairKey=p=>String(p.neighbor_survey_version_id??p.neighbor_well_id??p.wellbore_id??'pair')
 const loadedPair=ref(null),remoteRows=ref([]),remoteTotal=ref(0)
 const profileLoading=ref(false),tableLoading=ref(false)
@@ -103,7 +105,6 @@ const scanRows=computed(()=>{
  for(const pair of reportProfiles.value){const profile=pair.profile||[],next=offset+profile.length;if(next>start&&offset<end)for(const row of profile.slice(Math.max(0,start-offset),Math.min(profile.length,end-offset)))result.push({...row,neighbor_name:name(pair)});offset=next;if(offset>=end)break}
  return result
 })
-function point(p){return Array.isArray(p)?{north:p[0],east:p[1],tvd:p[2]}:p||{}}
 function matchingTrajectories(pair){
  const visible=props.trajectories.filter((t,i)=>!props.hidden.includes(String(t.id??i))&&(t.points||[]).length)
  const selectedNeighbor=neighborForScan(props.neighbors,pair||{})
@@ -113,8 +114,8 @@ function matchingTrajectories(pair){
  return {reference,neighbor}
 }
 async function renderCharts(){
- const pair=selectedPair.value,sfTarget=sfChart.value,projectionTarget=projectionChart.value,current=revision;if(!pair||!sfTarget||!projectionTarget)return
- const valid=()=>!disposed&&current===revision&&sfTarget.isConnected&&projectionTarget.isConnected
+ const pair=selectedPair.value,sfTarget=sfChart.value,current=revision;if(!pair||!sfTarget)return
+ const valid=()=>!disposed&&current===revision&&sfTarget.isConnected
  try{P=P||await loadPlotly();if(!valid())return;const palette=chartPalette(),profile=pair.profile||[]
   const threshold=props.thresholds||{},shapes=[]
   for(const [value,color,label] of [[threshold.redSf??threshold.red_sf,'#dc2626','危险界限'],[threshold.orangeSf??threshold.orange_sf,'#ea580c','警告界限'],[threshold.yellowSf??threshold.yellow_sf,'#ca8a04','关注界限']])if(Number.isFinite(Number(value)))shapes.push({type:'line',x0:0,x1:1,xref:'paper',y0:Number(value),y1:Number(value),line:{color,dash:'dash',width:1},label:{text:label,font:{size:10}}})
@@ -124,15 +125,10 @@ async function renderCharts(){
   const sfTraces=[{x:profile.map(r=>length(r.md)),y:profile.map(r=>(r.sf??r.operating_sf)==null?null:Number(r.sf??r.operating_sf)),name:`${neighborLabel} · 分离系数`,type:'scatter',mode:'lines',line:{color:trajectoryColors.ACTUAL,width:2.2},customdata:profile.map(r=>[length(r.neighbor_md),length(r.center_distance),r.risk_level]),hovertemplate:`${referenceLabel}<br>井深 MD %{x:.2f} ${lengthUnit.value}<br>分离系数 %{y:.3f}<br>邻井 MD %{customdata[0]:.2f} ${lengthUnit.value}<br>中心距 %{customdata[1]:.3f} ${lengthUnit.value}<extra></extra>`}]
   await P.react(sfTarget,sfTraces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:`井深 MD（${lengthUnit.value}）`},showgrid:props.grid,gridcolor:palette.border},yaxis:{title:{text:'分离系数'},showgrid:props.grid,gridcolor:palette.border, rangemode:'tozero'},shapes,showlegend:props.legend,legend:{orientation:'h'},margin:{l:60,r:25,t:20,b:55}},plotConfig)
   if(!valid()){P.purge(sfTarget);return}
-  const traces=[],origin=point(reference?.points?.[0]||{})
-  for(const [trajectory,label,fallback] of [[reference,planned?'再规划段':'正钻井实钻轨迹',trajectoryColors.ACTUAL],[neighbor,'邻井实钻轨迹',trajectoryColors.NEIGHBOR]])if(trajectory){const pts=trajectory.points.map(point),style=appearance.styleFor(trajectory);traces.push({type:'scatter',mode:'lines',name:label,x:pts.map(p=>length(Number(p.east)-Number(origin.east||0))),y:pts.map(p=>length(Number(p.north)-Number(origin.north||0))),opacity:style.opacity,line:{color:style.color||fallback,width:style.width||2.2,dash:style.dash||'solid'},customdata:pts.map(p=>[length(p.md)]),hovertemplate:`${label}<br>MD %{customdata[0]:.2f} ${lengthUnit.value}<br>东向偏移 %{x:.2f} ${lengthUnit.value}<br>北向偏移 %{y:.2f} ${lengthUnit.value}<extra></extra>`})}
-  const rp=point(pair.reference_point),np=point(pair.neighbor_point);if(!traces.length&&Number.isFinite(Number(rp.east))&&Number.isFinite(Number(np.east)))traces.push({type:'scatter',mode:'lines+markers',name:'最近中心距',x:[rp.east,np.east].map(value=>length(value-Number(origin.east||0))),y:[rp.north,np.north].map(value=>length(value-Number(origin.north||0))),line:{color:trajectoryColors.ACTUAL,width:2.2,dash:'dash'},marker:{color:trajectoryColors.ACTUAL,size:6}})
-  await P.react(projectionTarget,traces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:`西（−）/东（+）（${lengthUnit.value}）`},showgrid:props.grid,gridcolor:palette.border,zeroline:true},yaxis:{title:{text:`南（−）/北（+）（${lengthUnit.value}）`},showgrid:props.grid,gridcolor:palette.border,zeroline:true,scaleanchor:'x',scaleratio:1},showlegend:props.legend,legend:{orientation:'h'},margin:{l:65,r:25,t:20,b:55}},plotConfig)
-  if(!valid()){P.purge(sfTarget);P.purge(projectionTarget);return}
   chartError.value=''
   resizeObserver?.disconnect()
-  resizeObserver=new ResizeObserver(()=>{for(const element of [sfChart.value,projectionChart.value])if(!disposed&&element?.clientWidth&&element?._fullLayout)P.Plots.resize(element)})
-  resizeObserver.observe(sfTarget);resizeObserver.observe(projectionTarget)
+  resizeObserver=new ResizeObserver(()=>{for(const element of [sfChart.value])if(!disposed&&element?.clientWidth&&element?._fullLayout)P.Plots.resize(element)})
+  resizeObserver.observe(sfTarget)
  }catch(e){if(!disposed)chartError.value='防碰图形加载失败：'+e.message}
 }
 const renderer=createPlotScheduler(async()=>{await nextTick();if(!disposed)await renderCharts()},{onError:e=>{chartError.value='防碰图形加载失败：'+e.message}})
@@ -140,10 +136,10 @@ function refreshCharts(){renderer.request()}
 watch(()=>props.network,()=>{selectedId.value=rows.value[0]?pairKey(rows.value[0]):undefined;scanPage.value=1;refreshCharts()},{immediate:true})
 watch([()=>props.network?.task_id,selectedId],loadSelectedProfile,{immediate:true})
 watch([()=>props.network?.task_id,scanPage,scanLimit],loadScanPage,{immediate:true})
-watch([selectedPair,()=>props.trajectories,()=>props.hidden,()=>props.grid,()=>props.legend,()=>props.thresholds,()=>appearance.preferences,()=>appearance.engineeringStyles],refreshCharts)
+watch([selectedPair,()=>props.trajectories,()=>props.hidden,()=>props.grid,()=>props.legend,()=>props.thresholds],refreshCharts)
 watch(unitPolicy,refreshCharts,{deep:true})
 onMounted(refreshCharts)
-function releaseCharts(){disposed=true;revision++;detailRequest++;tableRequest++;loadedPair.value=null;remoteRows.value=[];resizeObserver?.disconnect();if(P){if(sfChart.value?._fullLayout)P.purge(sfChart.value);if(projectionChart.value?._fullLayout)P.purge(projectionChart.value)}}
+function releaseCharts(){disposed=true;revision++;detailRequest++;tableRequest++;loadedPair.value=null;remoteRows.value=[];resizeObserver?.disconnect();if(P){if(sfChart.value?._fullLayout)P.purge(sfChart.value);}}
 onActivated(()=>{disposed=false;loadSelectedProfile();loadScanPage();refreshCharts()})
 onDeactivated(releaseCharts)
 onBeforeUnmount(()=>{renderer.dispose();releaseCharts()})

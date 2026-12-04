@@ -4,6 +4,24 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import static org.junit.jupiter.api.Assertions.*;
 class AutomationLatestFallbackTest {
+ @Test void historyWithoutAnActiveJobDoesNotClaimProcessingOrColorCurrentTrajectories(){
+  var out=new LinkedHashMap<String,Object>(Map.of("network_is_current",false,"network",Map.of("operational_risk_level","RED","operating_risk_level","RED","risk_segments",List.of(Map.of("start_md",109)),"results",List.of(Map.of("risk_level","RED")),"nearest_pair",Map.of("min_distance",0))));
+  AutomationController.applyEvaluationState(out,null);
+  assertEquals("REVIEW_REQUIRED",out.get("evaluation_state"));assertEquals(false,out.get("waiting_for_latest"));
+  var network=AutomationInputs.obj(out.get("network"));
+  assertEquals("UNKNOWN",network.get("operating_risk_level"));assertEquals(List.of(),network.get("risk_segments"));
+  assertEquals(List.of(),network.get("results"));assertNull(network.get("nearest_pair"));
+ }
+ @Test void queuedRunningFailedAndCurrentEvaluationsHaveDifferentStates(){
+  for(var entry:Map.of("QUEUED","QUEUED","RUNNING","RUNNING","FAILED","FAILED").entrySet()){
+   var out=new LinkedHashMap<String,Object>(Map.of("network_is_current",false));
+   AutomationController.applyEvaluationState(out,Map.of("status",entry.getKey()));assertEquals(entry.getValue(),out.get("evaluation_state"));
+   assertEquals(!entry.getKey().equals("FAILED"),out.get("waiting_for_latest"));
+  }
+  var out=new LinkedHashMap<String,Object>(Map.of("network_is_current",true,"network",Map.of("risk_segments",List.of(Map.of("risk_level","RED")))));
+  AutomationController.applyEvaluationState(out,null);assertEquals("CURRENT",out.get("evaluation_state"));
+  assertFalse(AutomationInputs.rows(AutomationInputs.obj(out.get("network")).get("risk_segments")).isEmpty());
+ }
  @Test void pollingTheSamePersistedTaskDoesNotReadOrTransferItsProfilesAgain(){
   var db=new JdbcTemplate(){
    @Override public List<Map<String,Object>> queryForList(String sql,Object... args){

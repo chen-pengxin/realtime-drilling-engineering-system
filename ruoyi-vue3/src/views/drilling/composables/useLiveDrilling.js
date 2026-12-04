@@ -4,6 +4,7 @@ import request from '@/utils/request'
 import { listWellbores, boreNeighbors, boreVersions, trajectoryVersion, registry } from '@/api/drillingRegistry'
 import { listTargets } from '@/api/engineeringLibrary'
 import { predictedNetworkRisk } from '@/utils/realtimeCollision'
+import {evaluationNotice} from '@/utils/collisionRiskDisplay'
 import {trajectoryColors} from '@/utils/trajectoryColors'
 import { neighborEvaluationMessage } from '@/utils/neighborEvaluationMessage'
 import { isEvaluationNeighbor, hasIncompatibleNeighborSelection } from '@/utils/neighborSelection'
@@ -37,7 +38,7 @@ const trajectories=computed(()=>[
   // Missing or failed inference leaves the future portion empty and keeps
   // the evaluation on the measured version.
   ...(prediction.value?.source==='TRAINED_MODEL'&&prediction.value?.point&&latest.value?[{...trajectoryIdentity(bore.value),id:'forecast',kind:'PREDICTED',label:'模型预测延伸',dash:true,points:[latest.value,prediction.value.point],color:trajectoryColors.PREDICTED}]:[]),
-  ...neighborDetails.value.map(v=>({...trajectoryIdentity(v),id:`neighbor-${v.survey_version_id}`,kind:'NEIGHBOR',trajectory_kind:v.trajectory_kind||'ACTUAL',label:`${v.well_code||v.well_id} / ${v.wellbore_name||v.wellbore_id}`,versionLabel:`v${v.version_no}`,points:v.plot_stations||v.stations,color:trajectoryColors.NEIGHBOR}))
+  ...neighborDetails.value.map(v=>({...trajectoryIdentity(v),id:`neighbor-${v.survey_version_id}`,kind:'NEIGHBOR',survey_version_id:v.survey_version_id,trajectory_kind:v.trajectory_kind||'ACTUAL',label:`${v.well_code||v.well_id} / ${v.wellbore_name||v.wellbore_id}`,versionLabel:`v${v.version_no}`,points:v.plot_stations||v.stations,color:trajectoryColors.NEIGHBOR}))
 ])
 
 export function clearLiveDrilling(){trajectoryCache.clear();sequence++;pending=null;lastScanKey='';loading.value=false;bores.value=[];boreId.value=null;useDrillingContext().liveWellboreId.value=null;detail.value=null;designDetail.value=null;designTargets.value=[];neighborDetails.value=[];network.value=null;prediction.value=null;futureRisk.value=null;configuration.value=null;error.value='';neighborNotice.value='';refreshedAt.value=null;refreshLatencyMs.value=null}
@@ -142,12 +143,11 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
         futureRisk.value=saved.predicted_network?predictedNetworkRisk(saved.predicted_network,lastMeasured?.md):null
         const failed=(saved.jobs||[]).find(j=>j.stage==='COLLISION'&&['FAILED','INCOMPLETE','WAITING_CONFIGURATION'].includes(j.status))
         if(saved.network_is_current===false&&network.value){
-          const covered=network.value.covered_through_md
-          const progress=covered!=null&&covered!==''&&Number.isFinite(Number(covered))?`已扫描至 MD ${Number(covered).toFixed(2)} m`:'历史扫描缺少有效进度'
-          neighborNotice.value=`${progress}，最新数据正在处理；该结果不作为当前安全结论`;return
+          neighborNotice.value=evaluationNotice(saved);return
         }
         if(failed)error.value=failed.error_message||JSON.parse(failed.result_json||'{}').message||'后台防碰任务等待处理'
-        else if(!network.value){const waiting=(saved.jobs||[]).find(j=>j.stage==='COLLISION'&&j.status==='NO_NEIGHBORS');neighborNotice.value=waiting?'当前没有符合选择关系、坐标基准和可用性要求的邻井':'后台防碰任务正在处理，页面仅展示已提交的正式结果'}
+        else if(!network.value){const waiting=(saved.jobs||[]).find(j=>j.stage==='COLLISION'&&j.status==='NO_NEIGHBORS');neighborNotice.value=waiting?'当前没有符合选择关系、坐标基准和可用性要求的邻井':evaluationNotice(saved)}
+        if(network.value?.topology_warnings?.length)neighborNotice.value=network.value.topology_warnings.map(w=>w.reason).join('；')
         return
       }
     }catch(e){if(valid()){error.value=liveRequestMessage(e,'实时监测刷新失败');network.value=null;futureRisk.value=null}}

@@ -31,6 +31,19 @@ class SurveyUncertaintyInput(BaseModel):
     calculation_frame: dict = Field(default_factory=dict)
 
 
+class BranchTopologyInput(BaseModel):
+    model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
+    well_id: int = Field(gt=0)
+    bore_id: int = Field(gt=0)
+    bore_name: str
+    parent_name: str | None = None
+    kickoff_md: float | None = Field(default=None, ge=0)
+    source_version_id: int = Field(gt=0)
+    trajectory_kind: str | None = None
+    document_well_name: str | None = None
+    document_bore_name: str | None = None
+
+
 class SurveyInput(BaseModel):
     canonical_coordinates: bool = False
     stations: list[StationInput] = Field(min_length=1)
@@ -38,6 +51,7 @@ class SurveyInput(BaseModel):
     origin_east: float = 0
     origin_tvd: float = 0
     uncertainty: SurveyUncertaintyInput | None = None
+    branch_topology: BranchTopologyInput | None = None
 
 
 class SurveyQualityInput(BaseModel):
@@ -186,6 +200,7 @@ class CollisionNetworkInput(BaseModel):
     # Immutable version identities are attached by the Java gateway.  They are
     # kept in the task result for audit and are never interpreted as geometry.
     input_versions: list[dict[str, object]] = Field(default_factory=list, max_length=201)
+    evaluation_context: dict = Field(default_factory=dict)
     screening: NeighborScreeningInput = NeighborScreeningInput()
 
     @model_validator(mode="after")

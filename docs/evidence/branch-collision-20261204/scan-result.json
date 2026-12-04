@@ -1,0 +1,266 @@
+{
+  "task": 2246,
+  "status": "COMPLETED",
+  "risk": "RED",
+  "failed_pairs": [],
+  "policy": "documented-shared-prefix-v2",
+  "topology_warnings": [],
+  "timing": {
+    "queue_and_upstream_seconds": 0,
+    "result_persistence_seconds": 0.222717333,
+    "gateway_snapshot_seconds": 0.091548458,
+    "algorithm_http_seconds": 0.324853083,
+    "origin": "MANUAL_REQUEST",
+    "algorithm_seconds": 0.24976266699377447,
+    "persistence_breakdown": {
+      "task_and_pairs_seconds": 0.181700125,
+      "alarms_seconds": 0.007571375,
+      "profile_blocks_seconds": 0.000037875
+    },
+    "mode": "MANUAL",
+    "gateway_authorization_seconds": 0.002162583,
+    "gateway_configuration_breakdown": {
+      "confirmation_total_seconds": 0.0028725,
+      "trajectory_input_binding_seconds": 0.003668417,
+      "engineering_defaults_cache_seconds": 0.00073775,
+      "field_defaults_total_seconds": 0.001051416,
+      "require_confirmation_total_seconds": 0.003294834,
+      "field_access_seconds": 0.000305083,
+      "request_policy_merge_seconds": 0.000030125
+    },
+    "end_to_end_seconds": 0.654130416,
+    "input_preparation_seconds": 0.10656,
+    "completed_at_epoch_ms": 1796384237110,
+    "job_execution_seconds": 0.654130416,
+    "gateway_configuration_seconds": 0.010658583,
+    "scope": "REQUEST_TO_RESULT_COMMIT",
+    "started_at_epoch_ms": 1796384236456,
+    "job_started_at_epoch_ms": 1796384236456,
+    "gateway_validation_seconds": 0.002166959,
+    "complete": true
+  },
+  "pairs": [
+    {
+      "version": 79,
+      "branch": {
+        "through_md": 2182.95,
+        "policy_version": "documented-shared-prefix-v2",
+        "note": "仅排除公共段与公共段的自身比较；连接点及分支回靠风险按原阈值评价，保留完整误差传播历史",
+        "evidence": [
+          {
+            "parent_name": "15/9-19 SR",
+            "source_version_id": 143,
+            "document_well_name": "15/9-19",
+            "kickoff_md": 2182.95,
+            "bore_id": 59,
+            "document_bore_name": "15/9-19 A",
+            "bore_name": "15/9-19 A",
+            "trajectory_kind": "ACTUAL",
+            "well_id": 20
+          },
+          {
+            "parent_name": "15/9-19 B",
+            "source_version_id": 79,
+            "document_well_name": "15/9-19",
+            "kickoff_md": 2911,
+            "bore_id": 24,
+            "document_bore_name": "15/9-19 BT2",
+            "bore_name": "15/9-19 BT2",
+            "trajectory_kind": "ACTUAL",
+            "well_id": 20
+          }
+        ],
+        "evidence_kind": "IDENTICAL_CONFIRMED_SURVEY_HISTORY",
+        "status": "VERIFIED_SHARED_PREFIX",
+        "from_md": 109
+      },
+      "min_distance": 0,
+      "reference_md": 2182.95,
+      "sf": 0,
+      "uncertainty_origin_md": {
+        "reference": 109,
+        "neighbor": 109
+      },
+      "first_profile_point": {
+        "reference_radius": 0,
+        "reference_point": [
+          6477887.468,
+          437506.858,
+          109
+        ],
+        "horizontal_distance": 1104.6533940237662,
+        "reference_radius_method": "major_axis",
+        "distance_d": 1879.4467783524929,
+        "normal_distance": 1104.6533940237662,
+        "operating_sf": 122.3699766872988,
+        "neighbor_point": [
+          6478169.769025,
+          436438.885504,
+          1629.546307
+        ],
+        "error_envelope_radius": 15.358724658052232,
+        "distance_method": "closest",
+        "neighbor_radius": 15.358724658052232,
+        "neighbor_radius_method": "major_axis",
+        "spacing_risk_level": "BLUE",
+        "operating_risk_level": "BLUE",
+        "risk_level": "BLUE",
+        "sf": 122.3699766872988,
+        "center_distance": 1879.4467783524929,
+        "md": 109,
+        "physical_clearance": 1879.4467783524929,
+        "neighbor_md": 2182.95,
+        "net_distance": 1864.0880536944403,
+        "separation_factor_risk_level": "BLUE"
+      },
+      "risk_segments": [
+        {
+          "risk_level": "YELLOW",
+          "start_md": 2108.934,
+          "min_sf": 1.5091223579026054,
+          "end_md": 2137.48,
+          "min_center_distance": 45.46998151666438
+        },
+        {
+          "risk_level": "ORANGE",
+          "start_md": 2138.39,
+          "min_sf": 1.0228674475594326,
+          "end_md": 2151.94,
+          "min_center_distance": 31.009993339996463
+        },
+        {
+          "risk_level": "RED",
+          "start_md": 2152.94,
+          "min_sf": 0,
+          "end_md": 2505,
+          "min_center_distance": 0
+        },
+        {
+          "risk_level": "ORANGE",
+          "start_md": 2506,
+          "min_sf": 1.0084112558704057,
+          "end_md": 2554,
+          "min_center_distance": 37.07131618461021
+        },
+        {
+          "risk_level": "YELLOW",
+          "start_md": 2555,
+          "min_sf": 1.5028934642866416,
+          "end_md": 2634,
+          "min_center_distance": 55.98182686327941
+        }
+      ]
+    },
+    {
+      "version": 46,
+      "branch": {
+        "through_md": 2182.95,
+        "policy_version": "documented-shared-prefix-v2",
+        "note": "仅排除公共段与公共段的自身比较；连接点及分支回靠风险按原阈值评价，保留完整误差传播历史",
+        "evidence": [
+          {
+            "parent_name": "15/9-19 SR",
+            "source_version_id": 143,
+            "document_well_name": "15/9-19",
+            "kickoff_md": 2182.95,
+            "bore_id": 59,
+            "document_bore_name": "15/9-19 A",
+            "bore_name": "15/9-19 A",
+            "trajectory_kind": "ACTUAL",
+            "well_id": 20
+          },
+          {
+            "parent_name": "15/9-19 S",
+            "source_version_id": 46,
+            "document_well_name": "15/9-19",
+            "kickoff_md": 3570,
+            "bore_id": 44,
+            "document_bore_name": "15/9-19 SR",
+            "bore_name": "15/9-19 SR",
+            "trajectory_kind": "ACTUAL",
+            "well_id": 20
+          }
+        ],
+        "evidence_kind": "DOCUMENTED_RELATIONSHIP",
+        "status": "VERIFIED_SHARED_PREFIX",
+        "from_md": 109
+      },
+      "min_distance": 0,
+      "reference_md": 2182.95,
+      "sf": 0,
+      "uncertainty_origin_md": {
+        "reference": 109,
+        "neighbor": 109
+      },
+      "first_profile_point": {
+        "reference_radius": 0,
+        "reference_point": [
+          6477887.468,
+          437506.858,
+          109
+        ],
+        "horizontal_distance": 1104.6533940237662,
+        "reference_radius_method": "major_axis",
+        "distance_d": 1879.4467783524929,
+        "normal_distance": 1104.6533940237662,
+        "operating_sf": 122.3699766872988,
+        "neighbor_point": [
+          6478169.769025,
+          436438.885504,
+          1629.546307
+        ],
+        "error_envelope_radius": 15.358724658052232,
+        "distance_method": "closest",
+        "neighbor_radius": 15.358724658052232,
+        "neighbor_radius_method": "major_axis",
+        "spacing_risk_level": "BLUE",
+        "operating_risk_level": "BLUE",
+        "risk_level": "BLUE",
+        "sf": 122.3699766872988,
+        "center_distance": 1879.4467783524929,
+        "md": 109,
+        "physical_clearance": 1879.4467783524929,
+        "neighbor_md": 2182.95,
+        "net_distance": 1864.0880536944403,
+        "separation_factor_risk_level": "BLUE"
+      },
+      "risk_segments": [
+        {
+          "risk_level": "YELLOW",
+          "start_md": 2108.934,
+          "min_sf": 1.5091223579026054,
+          "end_md": 2137.48,
+          "min_center_distance": 45.46998151666438
+        },
+        {
+          "risk_level": "ORANGE",
+          "start_md": 2138.39,
+          "min_sf": 1.0228674475594326,
+          "end_md": 2151.94,
+          "min_center_distance": 31.009993339996463
+        },
+        {
+          "risk_level": "RED",
+          "start_md": 2152.94,
+          "min_sf": 0,
+          "end_md": 2407,
+          "min_center_distance": 0
+        },
+        {
+          "risk_level": "ORANGE",
+          "start_md": 2408,
+          "min_sf": 1.0034261254009436,
+          "end_md": 2468,
+          "min_center_distance": 36.025040158926515
+        },
+        {
+          "risk_level": "YELLOW",
+          "start_md": 2469,
+          "min_sf": 1.5082455422765595,
+          "end_md": 2569,
+          "min_center_distance": 55.94865098602471
+        }
+      ]
+    }
+  ]
+}

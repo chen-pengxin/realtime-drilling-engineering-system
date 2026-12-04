@@ -1,0 +1,985 @@
+{
+  "result": "PASS",
+  "source": "visible Chrome, buttons and mouse interactions",
+  "latest": {
+    "evaluation_state": "CURRENT",
+    "network_is_current": true,
+    "waiting_for_latest": false,
+    "task_id": 2246,
+    "status": "COMPLETED",
+    "risk": "RED",
+    "policy": "documented-shared-prefix-v2",
+    "failed_pairs": [],
+    "jobs": []
+  },
+  "commonSurveyRows": {
+    "count": 209,
+    "maximumInclinationDifference": 0,
+    "maximumAzimuthDifference": 0,
+    "maximumCoordinateDifference": 0,
+    "throughMD": 2182.95
+  },
+  "oldIncorrectRedStartMD": 109,
+  "newRedStartMD": 2152.94,
+  "matchingRiskIntervalsAndColors": true,
+  "main3d": [
+    {
+      "view": "垂直剖面位移（m）<br>方位 0.00°",
+      "camera": {
+        "up": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        "center": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "eye": {
+          "x": 1.7319121124709868e-16,
+          "y": -2.8284271247461903,
+          "z": 1.2
+        },
+        "projection": {
+          "type": "perspective"
+        }
+      },
+      "traces": [
+        {
+          "name": "实钻轨迹",
+          "id": "actual",
+          "color": "#0057b8",
+          "visible": true
+        },
+        {
+          "name": "15/9区块 / 15/…/9-19 BT2",
+          "id": "bore-24",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "15/9区块 / 15/…5/9-19 SR",
+          "id": "bore-44",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "关注 MD 2108.934–2137.48",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2108.934,
+            2137.48
+          ]
+        },
+        {
+          "name": "关注 MD 2505–2506",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2505,
+            2506
+          ]
+        },
+        {
+          "name": "关注 MD 2554–2634",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2554,
+            2634
+          ]
+        },
+        {
+          "name": "警告 MD 2138.39–2151.94",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": true,
+          "mds": [
+            2138.39,
+            2151.94
+          ]
+        },
+        {
+          "name": "警告 MD 2506–2554",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": true,
+          "mds": [
+            2506,
+            2554
+          ]
+        },
+        {
+          "name": "危险 MD 2152.94–2505",
+          "id": "actual",
+          "risk": "RED",
+          "color": "#dc2626",
+          "visible": true,
+          "mds": [
+            2152.94,
+            2505
+          ]
+        },
+        {
+          "name": "最近中心距",
+          "color": "#dc2626"
+        }
+      ]
+    }
+  ],
+  "main2d": [
+    {
+      "view": "垂直剖面位移（m）<br>方位 0.00°",
+      "camera": {
+        "up": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        "eye": {
+          "x": 0,
+          "y": -2.8284271247461903,
+          "z": 1.2
+        }
+      },
+      "traces": [
+        {
+          "name": "实钻轨迹",
+          "id": "actual",
+          "color": "#0057b8",
+          "visible": true
+        },
+        {
+          "name": "15/9区块 / 15/…/9-19 BT2",
+          "id": "bore-24",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "15/9区块 / 15/…5/9-19 SR",
+          "id": "bore-44",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "关注 MD 2108.934–2137.48",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2108.934,
+            2137.48
+          ]
+        },
+        {
+          "name": "关注 MD 2505–2506",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2505,
+            2506
+          ]
+        },
+        {
+          "name": "关注 MD 2554–2634",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2554,
+            2634
+          ]
+        },
+        {
+          "name": "警告 MD 2138.39–2151.94",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": true,
+          "mds": [
+            2138.39,
+            2151.94
+          ]
+        },
+        {
+          "name": "警告 MD 2506–2554",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": true,
+          "mds": [
+            2506,
+            2554
+          ]
+        },
+        {
+          "name": "危险 MD 2152.94–2505",
+          "id": "actual",
+          "risk": "RED",
+          "color": "#dc2626",
+          "visible": true,
+          "mds": [
+            2152.94,
+            2505
+          ]
+        },
+        {}
+      ]
+    },
+    {
+      "view": "西（−）/东（+）（m）",
+      "camera": {
+        "up": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        "eye": {
+          "x": 0,
+          "y": -2.8284271247461903,
+          "z": 1.2
+        }
+      },
+      "traces": [
+        {
+          "name": "实钻轨迹",
+          "id": "actual",
+          "color": "#0057b8",
+          "visible": true
+        },
+        {
+          "name": "15/9区块 / 15/…/9-19 BT2",
+          "id": "bore-24",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "15/9区块 / 15/…5/9-19 SR",
+          "id": "bore-44",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "关注 MD 2108.934–2137.48",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2108.934,
+            2137.48
+          ]
+        },
+        {
+          "name": "关注 MD 2505–2506",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2505,
+            2506
+          ]
+        },
+        {
+          "name": "关注 MD 2554–2634",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2554,
+            2634
+          ]
+        },
+        {
+          "name": "警告 MD 2138.39–2151.94",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": true,
+          "mds": [
+            2138.39,
+            2151.94
+          ]
+        },
+        {
+          "name": "警告 MD 2506–2554",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": true,
+          "mds": [
+            2506,
+            2554
+          ]
+        },
+        {
+          "name": "危险 MD 2152.94–2505",
+          "id": "actual",
+          "risk": "RED",
+          "color": "#dc2626",
+          "visible": true,
+          "mds": [
+            2152.94,
+            2505
+          ]
+        },
+        {}
+      ]
+    }
+  ],
+  "hidden2d": [
+    {
+      "view": "垂直剖面位移（m）<br>方位 0.00°",
+      "camera": {
+        "up": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        "eye": {
+          "x": 0,
+          "y": -2.8284271247461903,
+          "z": 1.2
+        }
+      },
+      "traces": [
+        {
+          "name": "实钻轨迹",
+          "id": "actual",
+          "color": "#0057b8",
+          "visible": "legendonly"
+        },
+        {
+          "name": "15/9区块 / 15/…/9-19 BT2",
+          "id": "bore-24",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "15/9区块 / 15/…5/9-19 SR",
+          "id": "bore-44",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "关注 MD 2108.934–2137.48",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": "legendonly",
+          "mds": [
+            2108.934,
+            2137.48
+          ]
+        },
+        {
+          "name": "关注 MD 2505–2506",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": "legendonly",
+          "mds": [
+            2505,
+            2506
+          ]
+        },
+        {
+          "name": "关注 MD 2554–2634",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": "legendonly",
+          "mds": [
+            2554,
+            2634
+          ]
+        },
+        {
+          "name": "警告 MD 2138.39–2151.94",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": "legendonly",
+          "mds": [
+            2138.39,
+            2151.94
+          ]
+        },
+        {
+          "name": "警告 MD 2506–2554",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": "legendonly",
+          "mds": [
+            2506,
+            2554
+          ]
+        },
+        {
+          "name": "危险 MD 2152.94–2505",
+          "id": "actual",
+          "risk": "RED",
+          "color": "#dc2626",
+          "visible": "legendonly",
+          "mds": [
+            2152.94,
+            2505
+          ]
+        },
+        {}
+      ]
+    },
+    {
+      "view": "西（−）/东（+）（m）",
+      "camera": {
+        "up": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        "eye": {
+          "x": 0,
+          "y": -2.8284271247461903,
+          "z": 1.2
+        }
+      },
+      "traces": [
+        {
+          "name": "实钻轨迹",
+          "id": "actual",
+          "color": "#0057b8",
+          "visible": "legendonly"
+        },
+        {
+          "name": "15/9区块 / 15/…/9-19 BT2",
+          "id": "bore-24",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "15/9区块 / 15/…5/9-19 SR",
+          "id": "bore-44",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "关注 MD 2108.934–2137.48",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": "legendonly",
+          "mds": [
+            2108.934,
+            2137.48
+          ]
+        },
+        {
+          "name": "关注 MD 2505–2506",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": "legendonly",
+          "mds": [
+            2505,
+            2506
+          ]
+        },
+        {
+          "name": "关注 MD 2554–2634",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": "legendonly",
+          "mds": [
+            2554,
+            2634
+          ]
+        },
+        {
+          "name": "警告 MD 2138.39–2151.94",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": "legendonly",
+          "mds": [
+            2138.39,
+            2151.94
+          ]
+        },
+        {
+          "name": "警告 MD 2506–2554",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": "legendonly",
+          "mds": [
+            2506,
+            2554
+          ]
+        },
+        {
+          "name": "危险 MD 2152.94–2505",
+          "id": "actual",
+          "risk": "RED",
+          "color": "#dc2626",
+          "visible": "legendonly",
+          "mds": [
+            2152.94,
+            2505
+          ]
+        },
+        {}
+      ]
+    }
+  ],
+  "hidden3d": [
+    {
+      "view": "垂直剖面位移（m）<br>方位 0.00°",
+      "camera": {
+        "up": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        "center": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "eye": {
+          "x": 3.463824224941973e-16,
+          "y": -2.82842712474619,
+          "z": 1.2000000000000004
+        },
+        "projection": {
+          "type": "perspective"
+        }
+      },
+      "traces": [
+        {
+          "name": "实钻轨迹",
+          "id": "actual",
+          "color": "#0057b8",
+          "visible": "legendonly"
+        },
+        {
+          "name": "15/9区块 / 15/…/9-19 BT2",
+          "id": "bore-24",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "15/9区块 / 15/…5/9-19 SR",
+          "id": "bore-44",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "关注 MD 2108.934–2137.48",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": "legendonly",
+          "mds": [
+            2108.934,
+            2137.48
+          ]
+        },
+        {
+          "name": "关注 MD 2505–2506",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": "legendonly",
+          "mds": [
+            2505,
+            2506
+          ]
+        },
+        {
+          "name": "关注 MD 2554–2634",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": "legendonly",
+          "mds": [
+            2554,
+            2634
+          ]
+        },
+        {
+          "name": "警告 MD 2138.39–2151.94",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": "legendonly",
+          "mds": [
+            2138.39,
+            2151.94
+          ]
+        },
+        {
+          "name": "警告 MD 2506–2554",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": "legendonly",
+          "mds": [
+            2506,
+            2554
+          ]
+        },
+        {
+          "name": "危险 MD 2152.94–2505",
+          "id": "actual",
+          "risk": "RED",
+          "color": "#dc2626",
+          "visible": "legendonly",
+          "mds": [
+            2152.94,
+            2505
+          ]
+        }
+      ]
+    }
+  ],
+  "detailsProjectionMatchesMain": true,
+  "branchDescription": "状态\t评价完成\t评价方法\t井间距法 + 分离系数法\n最小中心距\t0.000 m\t最小 SF\t0.000\n分支井处理\t\n\n15/9-19 / 15/9-19 BT2：依据原件完全一致的测斜历史核验公共段 MD 109.000 m～2182.950 m，仅排除公共段之间的自身比较；连接点和分支回靠仍按风险阈值评价\n\n15/9-19 / 15/9-19 SR：依据原件分支关系核验公共段 MD 109.000 m～2182.950 m，仅排除公共段之间的自身比较；连接点和分支回靠仍按风险阈值评价",
+  "realtime": [
+    {
+      "view": "垂直剖面位移（m）<br>方位 0.00°",
+      "camera": {
+        "up": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        "center": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "eye": {
+          "x": 1.7319121124709868e-16,
+          "y": -2.8284271247461903,
+          "z": 1.2
+        },
+        "projection": {
+          "type": "perspective"
+        }
+      },
+      "traces": [
+        {
+          "name": "15/9-19 / 15/9-19 A",
+          "id": "actual",
+          "color": "#0057b8",
+          "visible": true
+        },
+        {
+          "name": "15/9-19 / 15/9-19 BT2",
+          "id": "neighbor-79",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "15/9-19 / 15/9-19 SR",
+          "id": "neighbor-46",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "关注 MD 2108.934–2137.48",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2108.934,
+            2137.48
+          ]
+        },
+        {
+          "name": "关注 MD 2505–2506",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2505,
+            2506
+          ]
+        },
+        {
+          "name": "关注 MD 2554–2634",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2554,
+            2634
+          ]
+        },
+        {
+          "name": "警告 MD 2138.39–2151.94",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": true,
+          "mds": [
+            2138.39,
+            2151.94
+          ]
+        },
+        {
+          "name": "警告 MD 2506–2554",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": true,
+          "mds": [
+            2506,
+            2554
+          ]
+        },
+        {
+          "name": "危险 MD 2152.94–2505",
+          "id": "actual",
+          "risk": "RED",
+          "color": "#dc2626",
+          "visible": true,
+          "mds": [
+            2152.94,
+            2505
+          ]
+        },
+        {
+          "name": "最近中心距",
+          "color": "#dc2626"
+        }
+      ]
+    },
+    {
+      "view": "垂直剖面位移（m）<br>方位 0.00°",
+      "camera": {
+        "up": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        "eye": {
+          "x": 0,
+          "y": -2.8284271247461903,
+          "z": 1.2
+        }
+      },
+      "traces": [
+        {
+          "name": "15/9-19 / 15/9-19 A",
+          "id": "actual",
+          "color": "#0057b8",
+          "visible": true
+        },
+        {
+          "name": "15/9-19 / 15/9-19 BT2",
+          "id": "neighbor-79",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "15/9-19 / 15/9-19 SR",
+          "id": "neighbor-46",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "关注 MD 2108.934–2137.48",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2108.934,
+            2137.48
+          ]
+        },
+        {
+          "name": "关注 MD 2505–2506",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2505,
+            2506
+          ]
+        },
+        {
+          "name": "关注 MD 2554–2634",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2554,
+            2634
+          ]
+        },
+        {
+          "name": "警告 MD 2138.39–2151.94",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": true,
+          "mds": [
+            2138.39,
+            2151.94
+          ]
+        },
+        {
+          "name": "警告 MD 2506–2554",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": true,
+          "mds": [
+            2506,
+            2554
+          ]
+        },
+        {
+          "name": "危险 MD 2152.94–2505",
+          "id": "actual",
+          "risk": "RED",
+          "color": "#dc2626",
+          "visible": true,
+          "mds": [
+            2152.94,
+            2505
+          ]
+        },
+        {}
+      ]
+    },
+    {
+      "view": "西（−）/东（+）（m）",
+      "camera": {
+        "up": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        "eye": {
+          "x": 0,
+          "y": -2.8284271247461903,
+          "z": 1.2
+        }
+      },
+      "traces": [
+        {
+          "name": "15/9-19 / 15/9-19 A",
+          "id": "actual",
+          "color": "#0057b8",
+          "visible": true
+        },
+        {
+          "name": "15/9-19 / 15/9-19 BT2",
+          "id": "neighbor-79",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "15/9-19 / 15/9-19 SR",
+          "id": "neighbor-46",
+          "color": "#6b7280",
+          "visible": true
+        },
+        {
+          "name": "关注 MD 2108.934–2137.48",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2108.934,
+            2137.48
+          ]
+        },
+        {
+          "name": "关注 MD 2505–2506",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2505,
+            2506
+          ]
+        },
+        {
+          "name": "关注 MD 2554–2634",
+          "id": "actual",
+          "risk": "YELLOW",
+          "color": "#ca8a04",
+          "visible": true,
+          "mds": [
+            2554,
+            2634
+          ]
+        },
+        {
+          "name": "警告 MD 2138.39–2151.94",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": true,
+          "mds": [
+            2138.39,
+            2151.94
+          ]
+        },
+        {
+          "name": "警告 MD 2506–2554",
+          "id": "actual",
+          "risk": "ORANGE",
+          "color": "#ea580c",
+          "visible": true,
+          "mds": [
+            2506,
+            2554
+          ]
+        },
+        {
+          "name": "危险 MD 2152.94–2505",
+          "id": "actual",
+          "risk": "RED",
+          "color": "#dc2626",
+          "visible": true,
+          "mds": [
+            2152.94,
+            2505
+          ]
+        },
+        {}
+      ]
+    }
+  ],
+  "browserErrors": []
+}
