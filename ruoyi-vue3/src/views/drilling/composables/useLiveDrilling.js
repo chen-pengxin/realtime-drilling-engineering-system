@@ -141,7 +141,11 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
         if(JSON.stringify(prediction.value)!==JSON.stringify(nextPrediction))prediction.value=nextPrediction
         futureRisk.value=saved.predicted_network?predictedNetworkRisk(saved.predicted_network,lastMeasured?.md):null
         const failed=(saved.jobs||[]).find(j=>j.stage==='COLLISION'&&['FAILED','INCOMPLETE','WAITING_CONFIGURATION'].includes(j.status))
-        if(saved.network_is_current===false&&network.value){neighborNotice.value=`已扫描至 MD ${Number(network.value.covered_through_md).toFixed(2)} m，最新数据正在处理；该结果不作为当前安全结论`;return}
+        if(saved.network_is_current===false&&network.value){
+          const covered=network.value.covered_through_md
+          const progress=covered!=null&&covered!==''&&Number.isFinite(Number(covered))?`已扫描至 MD ${Number(covered).toFixed(2)} m`:'历史扫描缺少有效进度'
+          neighborNotice.value=`${progress}，最新数据正在处理；该结果不作为当前安全结论`;return
+        }
         if(failed)error.value=failed.error_message||JSON.parse(failed.result_json||'{}').message||'后台防碰任务等待处理'
         else if(!network.value){const waiting=(saved.jobs||[]).find(j=>j.stage==='COLLISION'&&j.status==='NO_NEIGHBORS');neighborNotice.value=waiting?'当前没有符合选择关系、坐标基准和可用性要求的邻井':'后台防碰任务正在处理，页面仅展示已提交的正式结果'}
         return
