@@ -803,10 +803,12 @@ public class AlgorithmGatewayController
                    AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.field_id=w.field_id
                      AND en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF'
                      AND en.status='ACTIVE')
-                   AND COALESCE((SELECT sr.status FROM drilling_source_review sr JOIN drilling_source_document sd ON sd.source_id=sr.source_id WHERE sd.file_id=s.source_file_id ORDER BY sr.review_id DESC LIMIT 1),'PENDING')='CONFIRMED'
                 """, Integer.class, fieldId, wellId, surveyId);
         if (count == null || count == 0)
-            throw new IllegalArgumentException("井眼和轨迹版本必须属于当前井场，且来源解析结果必须先完成人工确认");
+            throw new IllegalArgumentException("井眼和轨迹版本必须属于当前井场，且不能为待钻救援井");
+        // Live snapshots have no uploaded source_file_id. Validate their
+        // confirmed root and committed receipts using the same audit as ingest.
+        TrajectoryProvenance.confirmedRoot(jdbc, surveyId);
     }
 
     private void persistCollision(Map<String, Object> payload, Map<String, Object> result)

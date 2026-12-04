@@ -5,6 +5,7 @@ stored after its database transaction; an HTTP retry therefore replays data.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 import base64
 import hashlib
 import json
@@ -26,14 +27,31 @@ def _path():
     return path
 
 
+_DB_INIT_LOCK = threading.Lock()
+_DB_INITIALIZED = {}
+
+
+@contextmanager
 def _db():
-    db = sqlite3.connect(_path(), timeout=15)
-    db.execute('PRAGMA journal_mode=WAL')
-    db.execute('PRAGMA synchronous=FULL')
-    db.execute('CREATE TABLE IF NOT EXISTS inbox (seq INTEGER PRIMARY KEY AUTOINCREMENT, stream TEXT NOT NULL, body TEXT NOT NULL)')
-    db.execute('CREATE INDEX IF NOT EXISTS inbox_stream ON inbox(stream,seq)')
-    db.execute('CREATE TABLE IF NOT EXISTS stream_state (stream TEXT PRIMARY KEY, partial BLOB NOT NULL)')
-    return db
+    path = _path().resolve()
+    db = sqlite3.connect(path, timeout=15)
+    try:
+        with _DB_INIT_LOCK:
+            stat = path.stat()
+            file_identity = (stat.st_dev, stat.st_ino)
+            if _DB_INITIALIZED.get(path) != file_identity:
+                db.execute('PRAGMA journal_mode=WAL')
+                db.execute('CREATE TABLE IF NOT EXISTS inbox (seq INTEGER PRIMARY KEY AUTOINCREMENT, stream TEXT NOT NULL, body TEXT NOT NULL)')
+                db.execute('CREATE INDEX IF NOT EXISTS inbox_stream ON inbox(stream,seq)')
+                db.execute('CREATE TABLE IF NOT EXISTS stream_state (stream TEXT PRIMARY KEY, partial BLOB NOT NULL)')
+                db.commit()
+                _DB_INITIALIZED[path] = file_identity
+        db.execute('PRAGMA synchronous=FULL')
+        with db:
+            yield db
+    finally:
+        # sqlite3.Connection.__exit__ commits but does not close the handle.
+        db.close()
 
 
 def _identity(payload):

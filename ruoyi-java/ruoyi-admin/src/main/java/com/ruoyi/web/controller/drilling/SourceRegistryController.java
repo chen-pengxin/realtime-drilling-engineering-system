@@ -2031,6 +2031,12 @@ public class SourceRegistryController {
     var defaults=DrillingAlgorithmDefaults.merged(engine.config(fieldId).get("algorithm_defaults_json"));
     SurveyVersionMetadata.requireCommonModel(profile,defaults);
     var ref=obj(original.get("reference"));ref.put("survey_tool",tool);ref.put("uncertainty",profile);
+    for(var entry:obj(body.get("reference")).entrySet()){
+      if(!Set.of("meridian_convergence","magnetic_declination").contains(entry.getKey()))throw new IllegalArgumentException("测量参数不支持修改该参考字段");
+      if(entry.getValue()==null)continue;
+      if(!(entry.getValue() instanceof Number n)||!Double.isFinite(n.doubleValue())||Math.abs(n.doubleValue())>180)throw new IllegalArgumentException("方位改正参数必须在 -180～180 度范围内");
+      ref.put(entry.getKey(),entry.getValue());
+    }
     var effective=SurveyVersionMetadata.uncertainty(ref,defaults);
     var model=new LinkedHashMap<String,Object>(NativeEngineSupport.modelPayload(defaults));
     model.put("model_version",effective.get("model_version"));model.put("settings",effective.get("settings"));

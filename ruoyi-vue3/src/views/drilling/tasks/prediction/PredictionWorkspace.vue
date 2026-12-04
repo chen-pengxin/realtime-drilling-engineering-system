@@ -33,8 +33,8 @@
         <div class="pose-panel-header"><h3>预测结果</h3><div><el-button icon="Setting" @click="settingsOpen=true">视图设置</el-button><el-button :disabled="!predicted.length" @click="exportResults">导出预测 CSV</el-button></div></div>
         <div class="pose-legend"><span><i :style="{background:actualStyle.color,opacity:actualStyle.opacity}"></i>实测轨迹</span><span><i :style="{background:predictedStyle.color,opacity:predictedStyle.opacity}"></i>模型预测</span><span>坐标 N / E / TVD · m</span></div>
         <el-tabs v-model="activeView">
-          <el-tab-pane label="3D 轨迹" name="3d"><div v-if="activeView==='3d'" class="pose-scene"><TrajectoryPlot v-if="trajectories.length" :trajectories="trajectories" :hidden="hidden" @visibility-change="hidden=$event" :grid="grid" :legend="legend" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :azimuth="azimuth" view="3d"/><el-empty v-else description="暂无井眼轨迹" class="pose-empty" /></div></el-tab-pane>
-          <el-tab-pane label="2D 投影" name="2d"><div v-if="activeView==='2d' && measured.length" class="pose-projections"><TrajectoryPlot v-for="view in ['vertical','horizontal']" :key="view" :view="view" :trajectories="trajectories" :hidden="hidden" @visibility-change="hidden=$event" :grid="grid" :legend="legend" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :azimuth="azimuth" /></div><div v-else-if="activeView==='2d'" class="pose-empty">暂无测斜数据</div></el-tab-pane>
+          <el-tab-pane label="3D 轨迹" name="3d"><div v-if="activeView==='3d'" class="pose-scene"><TrajectoryPlot :camera="sceneCamera" @camera-change="onSceneCamera" v-if="trajectories.length" :trajectories="trajectories" :hidden="hidden" @visibility-change="hidden=$event" :grid="grid" :legend="legend" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :azimuth="azimuth" view="3d"/><el-empty v-else description="暂无井眼轨迹" class="pose-empty" /></div></el-tab-pane>
+          <el-tab-pane label="2D 投影" name="2d"><div v-if="activeView==='2d' && measured.length" class="pose-projections"><TrajectoryPlot :camera="sceneCamera" @camera-change="onSceneCamera" v-for="view in ['vertical','horizontal']" :key="view" :view="view" :trajectories="trajectories" :hidden="hidden" @visibility-change="hidden=$event" :grid="grid" :legend="legend" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :azimuth="azimuth" /></div><div v-else-if="activeView==='2d'" class="pose-empty">暂无测斜数据</div></el-tab-pane>
           <el-tab-pane label="姿态趋势" name="attitude"><PredictionPlots v-if="activeView==='attitude' && measured.length" :wellbore="selectedBore" :measured="measured" :predicted="predicted" :grid="grid" :legend="legend" @visibility-change="hidden=$event" :hidden="hidden" attitude/><div v-else-if="activeView==='attitude'" class="pose-empty">暂无姿态数据</div></el-tab-pane>
           <el-tab-pane label="预测轨迹表" name="table"><div class="pose-table"><el-table empty-text="未生成预测结果" :data="predicted" max-height="520"><el-table-column v-for="column in columns" :key="column.key" :label="column.label" min-width="100"><template #default="{row}">{{ formatNumber(row[column.key]) }}</template></el-table-column></el-table></div></el-tab-pane>
           <el-tab-pane label="预测历史" name="history"><div class="pose-table"><el-table :data="history" max-height="520"><el-table-column prop="create_time" label="时间" min-width="160"/><el-table-column prop="model_version" label="模型版本" width="100"/><el-table-column prop="prediction_step" label="预测距离（m）" width="130"/><el-table-column prop="status" label="状态" min-width="150"/><el-table-column label="结果" width="80"><template #default="{row}"><el-button link type="primary" @click="showHistory(row)">查看</el-button></template></el-table-column></el-table></div></el-tab-pane>
@@ -53,6 +53,8 @@
   <footer class="pose-bottom"><span>当前井 <b>{{ currentWell?.well_code || '—' }}</b></span><span>实测站点 <b>{{ measured.length }}</b> · 预测站点 <b>{{ predicted.length }}</b></span><span>数据刷新 <b>{{ updatedAt }}</b></span></footer>
 </template>
 <script setup>
+const sceneCamera=ref(null)
+function onSceneCamera(event){sceneCamera.value=event.camera;azimuth.value=event.azimuth}
 import {predictionDistances} from '@/utils/predictionAssessment'
 import WellboreSelect from '@/views/drilling/layout/WellboreSelect.vue'
 import { computed, onMounted, onBeforeUnmount, reactive, ref, watch } from 'vue'
@@ -139,7 +141,7 @@ async function changeVersion() {
 async function runPrediction() {
   if(busy.value||!latest.value||!modelReady.value) return
   const run=generation
-  busy.value=true; error.value=''
+  busy.value=true; error.value='';task.value=null
   try {
     const result=await startPrediction({field_id:fieldId.value,well_id:wellId.value,survey_version_id:versionId.value,prediction_step:form.step,device:form.device,input_summary:{source:'prediction-workspace'}})
     if(run!==generation) return
@@ -147,7 +149,7 @@ async function runPrediction() {
     if(result.status!=='SUCCEEDED') error.value=result.result?.message||'模型未返回预测结果'
     await loadHistory()
   } catch(e) {
-    if(run===generation){error.value=e.response?.data?.detail||e.message||'预测失败，请检查模型适配器';lastAutomaticInput=''}
+    if(run===generation){task.value=null;error.value=e.response?.data?.detail||e.response?.data?.msg||e.message||'预测失败，请检查模型适配器'}
   } finally { busy.value=false }
 }
 async function runAutomaticPrediction() {
@@ -163,9 +165,9 @@ async function refresh() {
   refreshing=true
   try {
     await loadFieldContext()
-    const [modelRows,learningData,builtinData]=await Promise.all([listModels(id),getIncrementalLearning(id),builtinSelected.value?readBuiltinPredictionModels():Promise.resolve(null)])
+    const [modelRows,learningData,builtinData]=await Promise.all([listModels(id).catch(()=>({models:[]})),getIncrementalLearning(id).catch(()=>null),builtinSelected.value?readBuiltinPredictionModels().catch(()=>null):Promise.resolve(null)])
     if(request!==refreshGeneration||id!==fieldId.value) return
-    models.value=modelRows.models||[]; learning.value=learningData;builtin.value=builtinData
+    models.value=modelRows.models||[]; learning.value=learningData;builtin.value=builtinData;if(builtinSelected.value&&!builtinData)error.value='预测模型服务暂时不可用，实钻数据可正常查看'
     bores.value=await listWellbores(id)
     if(!bores.value.some(b=>Number(b.wellbore_id)===Number(boreId.value)))boreId.value=bores.value.find(b=>b.engineering_status==='DRILLING'&&b.actual_version_id)?.wellbore_id||bores.value.find(b=>b.actual_version_id)?.wellbore_id||null
     await changeWell()
@@ -179,7 +181,7 @@ async function follow() {
   const modelBefore=activeModel.value?.model_version_id
   const scriptBefore=configForm.algorithmDefaults.prediction.templateRuntimePath
   try {
-    const [rows,learningData,modelRows,builtinData]=await Promise.all([boreVersions(id,boreId.value,'ACTUAL'),getIncrementalLearning(id),listModels(id),builtinSelected.value?readBuiltinPredictionModels():Promise.resolve(null)])
+    const [rows,learningData,modelRows,builtinData]=await Promise.all([boreVersions(id,boreId.value,'ACTUAL'),getIncrementalLearning(id).catch(()=>null),listModels(id).catch(()=>({models:[]})),builtinSelected.value?readBuiltinPredictionModels().catch(()=>null):Promise.resolve(null)])
     await loadFieldContext()
     if(id!==fieldId.value||well!==wellId.value||run!==generation) return
     learning.value=learningData; models.value=modelRows.models||[];builtin.value=builtinData

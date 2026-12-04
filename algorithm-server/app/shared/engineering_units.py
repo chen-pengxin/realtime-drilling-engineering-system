@@ -1,4 +1,5 @@
 """Explicit quantity conversions. Calculation/storage units never follow a UI preference."""
+from functools import lru_cache
 import math
 import re
 
@@ -18,6 +19,10 @@ RATE_FIELDS={k for k,d in FIELD_DIMENSIONS.items() if d=='angularRate'}
 _POLICY=ContextVar('engineering_unit_policy',default={})
 
 def normalized_unit(unit):
+    return _normalized_unit(str(unit or ''))
+
+@lru_cache(maxsize=1024)
+def _normalized_unit(unit):
     return re.sub(r'\s+','',str(unit or '')).lower().replace('℃','degc').replace('℉','degf').replace('／','/').replace('°','deg').replace('度','deg').replace('英尺','ft').replace('米','m').replace('²','2').replace('³','3').replace('·','.').replace('μ','µ')
 
 def dimension(field):
@@ -27,12 +32,18 @@ def dimension(field):
     if field.endswith(('_seconds','_s')):return 'time'
     return None
 
+_STANDARD_UNITS = {}
+for _row in CATALOG:
+    _units = _STANDARD_UNITS.setdefault(_row['dimension'], {})
+    for _alias in [_row['symbol'], *_row['aliases'].split('|')]:
+        if _alias:
+            _units[normalized_unit(_alias)] = (float(_row['scale']), float(_row['offset']), _row['symbol'])
+
+
 def units_for(dim,policy=None):
-    units={}
-    for row in CATALOG:
-        if row['dimension']!=dim:continue
-        for alias in [row['symbol'],*row['aliases'].split('|')]:
-            if alias:units[normalized_unit(alias)]=(float(row['scale']),float(row['offset']),row['symbol'])
+    # Standard definitions never depend on a field's unit policy. Only custom
+    # additions are evaluated per request, so no project's policy is cached.
+    units=dict(_STANDARD_UNITS.get(dim, {}))
     for row in (policy if policy is not None else _POLICY.get()).get('customUnits',[]):
         if row['dimension']!=dim:continue
         key=normalized_unit(row['symbol'])
@@ -76,7 +87,10 @@ def current_custom_units():
     return deepcopy(_POLICY.get().get("customUnits",[]))
 
 def header_unit(label):
-    text=str(label or '')
+    return _header_unit(str(label or ''))
+
+@lru_cache(maxsize=1024)
+def _header_unit(text):
     parts=re.findall(r'[（(\[]([^）)\]]+)[）)\]]',text)
     # Decimal-rate headers sometimes omit parentheses: DLS °/100ft.
     rate=re.search(r'(?:°|度|deg|rad)\s*/\s*\d+(?:\.\d+)?\s*(?:m|米|ft|英尺)',text,re.I)

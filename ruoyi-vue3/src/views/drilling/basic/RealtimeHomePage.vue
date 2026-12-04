@@ -25,7 +25,7 @@
         <main class="scene-panel">
           <div class="panel-heading"><h3>三维井眼轨迹</h3><span>{{ riskLabel }}</span></div>
           <div class="scene-wrap">
-            <TrajectoryPlot @visibility-change="hidden=$event" v-if="sceneTrajectories.length" :trajectories="sceneTrajectories" :hidden="hidden" :markers="markers" :legend="legend" :show-targets="showTargets" :show-start-point="showStartPoint" view="3d" :azimuth="profileAzimuth" :grid="grid" :nearest-pair="nearestPair" :risk-segments="riskSegments" />
+            <TrajectoryPlot :camera="sceneCamera" @camera-change="onSceneCamera" @visibility-change="hidden=$event" v-if="sceneTrajectories.length" :trajectories="sceneTrajectories" :hidden="hidden" :markers="markers" :legend="legend" :show-targets="showTargets" :show-start-point="showStartPoint" view="3d" :azimuth="profileAzimuth" :grid="grid" :nearest-pair="nearestPair" :risk-segments="riskSegments" />
             <div v-else class="panel-empty">暂无实时轨迹数据</div>
           </div>
           <div class="scene-footer"><span>参与邻井 {{ network?.neighbor_count ?? 0 }} 口</span><span v-if="neighborNotice">{{neighborNotice}}</span><span>最近中心距 {{ nearestDistance }}</span><span>全井网风险 <b :class="`risk-text-${riskLevel.toLowerCase()}`">{{ riskLevelText }}</b></span></div>
@@ -33,8 +33,8 @@
 
         <aside v-if="settingsOpen" class="live-settings"><div class="panel-heading"><h3>可视化设置</h3><el-button text icon="Close" aria-label="关闭可视化设置" @click="settingsOpen=false" /></div><TrajectoryViewSettings :trajectories="sceneTrajectories" v-model:hidden="hidden" v-model:markers="markers" v-model:show-targets="showTargets" v-model:show-start-point="showStartPoint" v-model:grid="grid" v-model:legend="legend" v-model:azimuth="profileAzimuth" /></aside>
         <aside class="projection-panel">
-          <section class="projection"><div class="panel-heading"><h3>垂直剖面</h3><el-input-number v-model="profileAzimuth" :min="0" :max="360" :precision="1" controls-position="right" aria-label="剖面方位角" style="width:110px"/></div><TrajectoryPlot @visibility-change="hidden=$event" :trajectories="sceneTrajectories" :hidden="hidden" :markers="markers" :legend="legend" :show-targets="showTargets" :show-start-point="showStartPoint" view="vertical" :azimuth="profileAzimuth" :grid="grid" :risk-segments="riskSegments" /></section>
-          <section class="projection"><div class="panel-heading"><h3>水平投影</h3><span>E–N</span></div><TrajectoryPlot @visibility-change="hidden=$event" :trajectories="sceneTrajectories" :hidden="hidden" :markers="markers" :legend="legend" :show-targets="showTargets" :show-start-point="showStartPoint" view="horizontal" :grid="grid" :risk-segments="riskSegments" /></section>
+          <section class="projection"><div class="panel-heading"><h3>垂直剖面</h3><el-input-number v-model="profileAzimuth" :min="0" :max="360" :precision="1" controls-position="right" aria-label="剖面方位角" style="width:110px"/></div><TrajectoryPlot :camera="sceneCamera" @camera-change="onSceneCamera" @visibility-change="hidden=$event" :trajectories="sceneTrajectories" :hidden="hidden" :markers="markers" :legend="legend" :show-targets="showTargets" :show-start-point="showStartPoint" view="vertical" :azimuth="profileAzimuth" :grid="grid" :risk-segments="riskSegments" /></section>
+          <section class="projection"><div class="panel-heading"><h3>水平投影</h3><span>E–N</span></div><TrajectoryPlot :camera="sceneCamera" @camera-change="onSceneCamera" @visibility-change="hidden=$event" :trajectories="sceneTrajectories" :hidden="hidden" :markers="markers" :legend="legend" :show-targets="showTargets" :show-start-point="showStartPoint" view="horizontal" :grid="grid" :risk-segments="riskSegments" /></section>
         </aside>
       </div>
     </section>
@@ -42,6 +42,8 @@
 </template>
 
 <script setup>
+const sceneCamera=ref(null)
+function onSceneCamera(event){sceneCamera.value=event.camera;profileAzimuth.value=event.azimuth}
 import TrajectoryViewSettings from '../layout/TrajectoryViewSettings.vue'
 import {provideTrajectoryAppearance} from '../composables/useTrajectoryAppearance'
 import WellboreSelect from '@/views/drilling/layout/WellboreSelect.vue'

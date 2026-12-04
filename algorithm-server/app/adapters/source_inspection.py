@@ -1,4 +1,5 @@
 """Bounded CPU workers for independent source inspections, separate from the ASGI loop."""
+import orjson
 import multiprocessing
 import os
 from concurrent.futures import ProcessPoolExecutor
@@ -13,7 +14,10 @@ def _inspect(path, original_name, selection, units):
     from .source_documents import inspect_document
     from app.shared.engineering_units import unit_policy
     with unit_policy(units):
-        return inspect_document(path, original_name=original_name, selection=selection)
+        result = inspect_document(path, original_name=original_name, selection=selection)
+    # Return compact bytes across the process boundary; the ASGI process need
+    # not rebuild the Office object graph or traverse it again for JSON.
+    return orjson.dumps(result)
 
 
 def inspect_in_worker(path, original_name, selection, units):

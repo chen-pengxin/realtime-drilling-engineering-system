@@ -98,11 +98,14 @@ public class PredictionTaskController
         double step=PredictionAssessmentPolicy.trendLength(prediction);
         if(!Double.isFinite(step)||step<=0||step>1000)throw new IllegalArgumentException("预测步长必须在 0–1000 m 范围内");
         payload.put("prediction_step",step);
+        if(BuiltinAttitudeService.selected(prediction) && jdbc.queryForObject("SELECT COUNT(*) FROM drilling_survey_station WHERE survey_version_id=?",Integer.class,surveyVersionId)<4)
+            throw new IllegalArgumentException("姿态预测至少需要4个有效测点");
         ResponseEntity<String> response;
+        try {
         if(BuiltinAttitudeService.selected(prediction)){
             var stations=jdbc.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md",surveyVersionId).stream().map(PredictionTaskController::normalizeStation).toList();
             var settings=new java.util.LinkedHashMap<String,Object>(prediction);settings.put("predictionStep",step);
-            var result=builtin.infer(((Number)source.get("wellbore_id")).longValue(),stations,settings,engineeringConfigs.defaults());payload.put("device","cpu");
+            var result=builtin.infer(((Number)source.get("wellbore_id")).longValue(),stations,settings,engineeringConfigs.defaults());PredictionModelResponse.validate(result);payload.put("device","cpu");
             var task=new java.util.LinkedHashMap<String,Object>();task.put("task_id",java.util.UUID.randomUUID().toString());task.put("status","SUCCEEDED");task.put("field_id",fieldId);task.put("well_id",wellId);task.put("survey_version_id",surveyVersionId);task.put("prediction_step",step);task.put("model_version",result.get("model_version"));task.put("result",result);task.put("created_at",java.time.Instant.now().toString());payload.put("model_version",result.get("model_version"));response=ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(JSON.toJSONString(task));
         } else if(prediction.get("modelVersionId") != null && !String.valueOf(prediction.getOrDefault("templateRuntimePath","")).isBlank()) {
             List<Map<String,Object>> rawStations=jdbc.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md",surveyVersionId);
@@ -119,8 +122,11 @@ public class PredictionTaskController
             inference.put("input",Map.of("contract","drilling.pose-extrapolation.v1","prediction_step",step,"prediction_steps",PredictionAssessmentPolicy.horizons(prediction),"prediction_windows",PredictionAssessmentPolicy.windows(prediction),"stations",stations,"current_pose",new java.util.LinkedHashMap<>(stations.get(stations.size()-1))));
             long modelId=Long.parseLong(String.valueOf(prediction.get("modelVersionId")));
             ResponseEntity<String> inferred=models.inferConfigured(modelId,inference);
-            if(!inferred.getStatusCode().is2xxSuccessful())return inferred;
+            if(inferred.getStatusCode().value()==408||inferred.getStatusCode().value()==504)throw new java.net.http.HttpTimeoutException("model timeout");
+            if(inferred.getStatusCode().is5xxServerError())throw new IllegalStateException("model unavailable");
+            if(!inferred.getStatusCode().is2xxSuccessful())throw new IllegalArgumentException("model rejected inference");
             Map<String,Object> modelResult=object(inferred.getBody());
+            PredictionModelResponse.validate(IncrementalLearningService.object(modelResult.get("result")));
             Map<String,Object> task=new java.util.LinkedHashMap<>();
             task.put("task_id",java.util.UUID.randomUUID().toString()); task.put("status","SUCCEEDED");
             task.put("field_id",fieldId); task.put("well_id",wellId); task.put("survey_version_id",surveyVersionId);
@@ -134,6 +140,15 @@ public class PredictionTaskController
             task.put("result",Map.of("code","MODEL_NOT_CONFIGURED","message","请在模型仓库启用模型并选择推理适配器；当前未生成预测结果"));
             task.put("created_at",java.time.Instant.now().toString());
             response=ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(JSON.toJSONString(task));
+        }
+        } catch(org.springframework.dao.DataAccessException | org.apache.shiro.authz.AuthorizationException infrastructure) {
+            throw infrastructure;
+        } catch(IOException | IllegalStateException | IllegalArgumentException failure) {
+            var failed=new java.util.LinkedHashMap<String,Object>();
+            failed.put("task_id",java.util.UUID.randomUUID().toString());failed.put("status","FAILED");
+            failed.put("field_id",fieldId);failed.put("well_id",wellId);failed.put("survey_version_id",surveyVersionId);
+            failed.put("created_at",java.time.Instant.now().toString());failed.put("result",PredictionModelResponse.failure(failure));
+            response=ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(JSON.toJSONString(failed));
         }
         if (!response.getStatusCode().is2xxSuccessful()) return response;
         Map<String, Object> task = object(response.getBody());
@@ -279,7 +294,11 @@ public class PredictionTaskController
     private static Map<String, Object> object(String body)
     {
         if (body == null || body.isBlank()) throw new IllegalArgumentException("JSON request body is required");
-        try { return JSON.parseObject(body, Map.class); }
+        try {
+            Map<String,Object> parsed = JSON.parseObject(body, Map.class);
+            if (parsed == null) throw new IllegalArgumentException("JSON object is required");
+            return parsed;
+        }
         catch (RuntimeException ex) { throw new IllegalArgumentException("invalid JSON request body", ex); }
     }
 

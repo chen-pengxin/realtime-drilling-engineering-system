@@ -795,7 +795,7 @@ def inspect_source(file: UploadFile = File(...),well_filter:str='',wellbore_filt
         if len(content)>256*1024*1024:raise ValueError('单文件上限256MiB')
         f.write(content);f.flush()
         del content
-        return inspect_in_worker(f.name,file.filename,{'well':well_filter,'wellbore':wellbore_filter},json.loads(unit_configuration))
+        return Response(content=inspect_in_worker(f.name,file.filename,{'well':well_filter,'wellbore':wellbore_filter},json.loads(unit_configuration)),media_type='application/json')
 
 @app.post('/api/algorithm/source/preview')
 def source_preview(payload: dict):

@@ -13,7 +13,7 @@ def test_office_inspection_does_not_block_the_server_event_loop(monkeypatch):
     def inspect(*args, **kwargs):
         started.set()
         assert release.wait(5), 'test did not release the parser'
-        return {'status': 'PARSED'}
+        return b'{"status":"PARSED"}'
 
     monkeypatch.setattr('app.adapters.source_inspection.inspect_in_worker', inspect)
     app = FastAPI()

@@ -1,4 +1,5 @@
 <template>
+  <el-alert title="连接器用于持续实时接入；离线设计文件和实钻文件请在工程目录导入。" type="info" :closable="false" show-icon style="margin-bottom:12px"/>
   <CenterList ref="list" title="连接器管理" module="connectors" :types="options(kinds)" :statuses="options(['DISABLED','ENABLED','CONNECTED','RECONNECTING','ERROR'])" :action-width="210">
     <template #toolbar="{selected,fieldId,reload}">
       <el-col :span="1.5"><el-button v-hasPermi="['drilling:connectors:save']" type="primary" plain icon="Plus" :disabled="!fieldId" @click="open(null,fieldId)">新增</el-button></el-col>
@@ -12,7 +13,7 @@
     <el-table-column prop="status" label="状态" min-width="120" sortable="custom"><template #default="{row}"><el-tag :type="statusType(row.status)">{{ label(row.status) }}</el-tag></template></el-table-column>
     <el-table-column prop="last_heartbeat" label="最后心跳" min-width="174" sortable="custom"><template #default="{row}">{{ formatTime(row.last_heartbeat) }}</template></el-table-column>
     <el-table-column prop="last_error" label="最近错误" min-width="220" show-overflow-tooltip />
-    <template #actions="{row,fieldId,reload}"><el-button link type="primary" @click="show(row,fieldId)">详情</el-button><el-button v-hasPermi="['drilling:connectors:save']" link type="primary" :disabled="row.status!=='DISABLED'" @click="open(row,fieldId)">修改</el-button><el-button v-hasPermi="['drilling:connectors:save']" link :type="row.status==='DISABLED'?'success':'danger'" :disabled="busy" @click="state(row.status==='DISABLED'?'enable':'disable',[row],fieldId,reload)">{{ row.status==='DISABLED'?'启用':'停用' }}</el-button></template>
+    <template #actions="{row,fieldId,reload}"><el-button link type="primary" @click="show(row,fieldId)">详情</el-button><el-button v-hasPermi="['drilling:connectors:save']" link type="primary" :disabled="row.status!=='DISABLED'||['CSV','EXCEL'].includes(row.record_type)" @click="open(row,fieldId)">修改</el-button><el-button v-hasPermi="['drilling:connectors:save']" link :type="row.status==='DISABLED'?'success':'danger'" :disabled="busy||(row.status==='DISABLED'&&['CSV','EXCEL'].includes(row.record_type))" @click="state(row.status==='DISABLED'?'enable':'disable',[row],fieldId,reload)">{{ row.status==='DISABLED'?'启用':'停用' }}</el-button></template>
   </CenterList>
   <ResizableDialog v-model="visible" :title="form.id?'修改连接器':'新增连接器'" width="760px" class="drilling-dialog" :close-on-click-modal="false">
     <el-form ref="formRef" :model="form" :rules="rules" label-width="140px" v-loading="formLoading">
@@ -56,18 +57,18 @@ import WellboreSelect from '@/views/drilling/layout/WellboreSelect.vue'
 import { fileDisplayName } from '@/utils/fileNames'
 import {computed,onUnmounted,ref} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
-import {centerAction,centerGet,connectorFiles} from '@/api/drillingCenters'
+import {centerAction,centerGet} from '@/api/drillingCenters'
 import {listWellbores} from '@/api/drillingRegistry'
 import {useDrillingContext} from '../../composables/useDrillingContext'
 import CenterList from '../shared/CenterList.vue'
 import RecordDetails from '../shared/RecordDetails.vue'
 import {label,options,statusType,formatTime} from '../shared/labels'
-const kinds=['WITS_TCP','SERIAL','WITSML_1_4_1','WITSML_2_0','CSV','EXCEL','SQL_SERVER','SQLITE']
+const kinds=['WITS_TCP','SERIAL','WITSML_1_4_1','WITSML_2_0','SQL_SERVER','SQLITE']
 const {wells}=useDrillingContext(),list=ref(),formRef=ref(),visible=ref(false),saving=ref(false),busy=ref(false),formLoading=ref(false),detail=ref(null),files=ref([]),wellbores=ref([]),fieldId=ref()
 const defaults=()=>({id:null,name:'',type:'WITS_TCP',wellId:null,endpoint:'',credential:'',credentialRef:'',clearCredential:false,config:{wellboreId:null,pollSeconds:1,timeoutSeconds:5,batchSize:500,reorderWindow:3,baudrate:9600,table:'',mdColumn:'md',incColumn:'inclination',aziColumn:'azimuth',timestampColumn:'',backfillOnReconnect:false,fileId:null,fileIds:[],trajectoryUid:'',wellUid:'',wellboreUid:'',witsmlProtocol:'XML_HTTP',objectUri:'',wireFormat:'WITS0',northReference:'TRUE_NORTH',witsItems:{md:'0708',inclination:'0713',azimuth:'0715'},lengthUnit:'m',angleUnit:'deg'}})
 const form=ref(defaults()),required={required:true,message:'请填写或选择此项',trigger:'change'},rules={name:[required],type:[required],wellId:[required],endpoint:[required],'config.wellboreId':[required],'config.fileIds':[required],'config.table':[required]}
 const endpointPlaceholder=computed(()=>form.value.type==='SQLITE'?'sqlite:///服务端授权目录/数据库.sqlite':form.value.type==='WITSML_2_0'&&form.value.config.witsmlProtocol==='ETP12'?'wss://主机/etp':form.value.type==='SERIAL'?'/dev/ttyUSB0':form.value.type==='WITS_TCP'?'tcp://主机:端口':'https://主机/trajectory.xml')
-async function open(row,id){fieldId.value=id;form.value=defaults();visible.value=true;formLoading.value=true;try{[files.value,wellbores.value]=await Promise.all([connectorFiles(id),listWellbores(id)]);if(row){const r=await centerGet('connectors',id,row.record_key);form.value={...defaults(),id:r.connector_id,name:r.connector_name,type:r.connector_type,wellId:r.well_id,endpoint:r.endpoint_uri||'',credentialConfigured:r.credentialConfigured,credentialRef:'',config:{...defaults().config,...r.config,fileIds:r.config.fileIds?.length?r.config.fileIds:r.config.fileId?[r.config.fileId]:[]}}}}finally{formLoading.value=false}}
+async function open(row,id){fieldId.value=id;form.value=defaults();visible.value=true;formLoading.value=true;try{wellbores.value=await listWellbores(id);if(row){const r=await centerGet('connectors',id,row.record_key);form.value={...defaults(),id:r.connector_id,name:r.connector_name,type:r.connector_type,wellId:r.well_id,endpoint:r.endpoint_uri||'',credentialConfigured:r.credentialConfigured,credentialRef:'',config:{...defaults().config,...r.config,fileIds:r.config.fileIds?.length?r.config.fileIds:r.config.fileId?[r.config.fileId]:[]}}}}finally{formLoading.value=false}}
 function onTypeChange(type){form.value.config.witsmlProtocol='XML_HTTP';form.value.config.wireFormat=type==='SERIAL'?'WITS1':'WITS0';form.value.config.northReference=['SERIAL','WITS_TCP'].includes(type)?'TRUE_NORTH':'GRID_NORTH'}
 async function save(){if(!await formRef.value.validate().catch(()=>false))return;saving.value=true;try{await centerAction('connectors',fieldId.value,'',form.value);visible.value=false;ElMessage.success('连接器已保存');await list.value.load()}finally{saving.value=false}}
 async function state(action,rows,id,reload){try{await ElMessageBox.confirm(`确认${action==='enable'?'启用':'停用'}所选 ${rows.length} 个连接器？`,'操作确认',{type:'warning'});busy.value=true;await centerAction('connectors',id,'state',{action,ids:rows.map(x=>x.record_key)});ElMessage.success('状态已更新');await reload()}catch(e){if(!['cancel','close'].includes(e))console.error(e)}finally{busy.value=false}}

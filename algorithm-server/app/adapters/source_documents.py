@@ -6,6 +6,7 @@ fabricated surveys. Word and PDF engineering documents may contain many unrelate
 tables; a trajectory table needs an unambiguous MD/INC/AZI header.
 """
 from __future__ import annotations
+from functools import lru_cache
 from dataclasses import dataclass,field,asdict
 from pathlib import Path
 import csv,hashlib,io,json,math,re,tempfile,zipfile,time
@@ -38,7 +39,9 @@ ALIASES={
  'total_azimuth':('total azimuth','总方位','总方位角'),
  'build_rate':('build rate','增斜率'), 'turn_rate':('turn rate','转向率'),
 }
-def norm(x):return re.sub(r'[\s_（）()°/\\\-\r\n\[\]]','',str(x or '')).lower()
+def norm(x):return _norm_text(str(x or ''))
+@lru_cache(maxsize=4096)
+def _norm_text(x):return re.sub(r'[\s_（）()°/\\\-\r\n\[\]]','',str(x or '')).lower()
 def columns(row):
  from app.shared.engineering_units import header_unit,convert_quantity,CANONICAL_UNITS
  out={}

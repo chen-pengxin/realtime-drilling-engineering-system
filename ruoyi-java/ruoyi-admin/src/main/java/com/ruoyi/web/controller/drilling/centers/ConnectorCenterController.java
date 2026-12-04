@@ -165,6 +165,7 @@ public class ConnectorCenterController {
         endpoint = text(b, "endpoint", 512, false),
         credential = text(b, "credential", 2048, false),
         credentialReference = text(b, "credentialRef", 255, false);
+    if (Set.of("CSV", "EXCEL").contains(type)) throw new IllegalArgumentException("离线文件请从工程目录导入；连接器仅用于持续实时接入");
     if (!TYPES.contains(type)) throw new IllegalArgumentException("连接器类型无效");
     if (endpoint.matches("(?i).*(password|passwd|pwd|token|secret|authorization)[=:].*")
         || endpoint.matches(".*://[^/]*@.*"))
@@ -400,6 +401,8 @@ public class ConnectorCenterController {
     }
     if (action.equals("enable")) ShiroUtils.getSubject().checkPermission("drilling:connectors:run");
     for (String id : ids) {
+      if (action.equals("enable") && Set.of("CSV", "EXCEL").contains(load(fieldId,Long.valueOf(id)).get("connector_type")))
+        throw new IllegalArgumentException("历史离线文件连接器不可启用，请从工程目录导入原件");
       s.jdbc.update(
           "UPDATE drilling_realtime_connector SET"
               + " status=?,last_error=NULL,update_by=?,update_time=NOW() WHERE field_id=? AND"
@@ -423,7 +426,25 @@ public class ConnectorCenterController {
     var ids = keys(b);
     if (ids.size() > 5) throw new IllegalArgumentException("立即读取每批最多5个连接器；启用后由后台持续轮询");
     for (String id : ids) s.row(SOURCE, fieldId, id, false);
-    for (String id : ids) results.add(run(fieldId, Long.valueOf(id), ShiroUtils.getLoginName()));
+    String actor=ShiroUtils.getLoginName();
+    Subject subject=ShiroUtils.getSubject();
+    var futures=new ArrayList<java.util.concurrent.Future<Map<String,Object>>>();
+    for (String id : ids) {
+      if (Set.of("CSV", "EXCEL").contains(load(fieldId,Long.valueOf(id)).get("connector_type")))
+        throw new IllegalArgumentException("离线文件请从工程目录导入");
+    }
+    for (String id : ids) {
+      try { futures.add(workers.submit(subject.associateWith((java.util.concurrent.Callable<Map<String,Object>>)()->{
+        subject.checkPermission("drilling:connectors:run");s.write(fieldId);
+        return run(fieldId,Long.valueOf(id),actor);
+      }))); }
+      catch(java.util.concurrent.RejectedExecutionException full) {
+        futures.add(java.util.concurrent.CompletableFuture.completedFuture(Map.of("id",Long.valueOf(id),"outcome","BUSY")));
+      }
+    }
+    for(var future:futures)try{results.add(future.get());}
+      catch(InterruptedException interrupted){Thread.currentThread().interrupt();throw new IllegalStateException("读取等待已取消；后台已接收的批次仍会完成",interrupted);}
+      catch(java.util.concurrent.ExecutionException failed){throw new IllegalStateException("连接器读取失败，请查看接入记录",failed.getCause());}
     return Map.of("code", 200, "results", results);
   }
 
@@ -691,10 +712,9 @@ public class ConnectorCenterController {
       int receivedCount=records.size();
       int sentCount=receivedCount;
       int invalidCount=listSize(result.get("invalid"))
-          + integer(result.get("gateway_invalid_count"),0,0,2_000_000);
+          + metricCount(result.get("gateway_invalid_count"));
       int lateCount=listSize(result.get("out_of_order_events"));
-      int duplicateCount=integer(result.get("duplicate_events"),
-          integer(result.get("duplicates"),0,0,2_000_000),0,2_000_000);
+      int duplicateCount=metricCount(result.getOrDefault("duplicate_events",result.get("duplicates")));
       int parsedCount=Math.max(0,receivedCount-invalidCount);
       int missingCount=missingSequenceCount(result.get("missing"));
       int acknowledgedCount=Math.min(receivedCount,
@@ -766,6 +786,7 @@ public class ConnectorCenterController {
     } catch (Exception e) {
       if (e instanceof InterruptedException) Thread.currentThread().interrupt();
       String message = "接入失败（" + e.getClass().getSimpleName() + "），请检查服务、协议、凭据引用及基线测斜版本";
+      if(e instanceof IllegalArgumentException && Set.of("基线测斜版本缺少子午线收敛角，请先核对测量参数","基线测斜版本缺少磁偏角，请先核对测量参数","接入井眼尚未建立实钻基线").contains(e.getMessage()))message=e.getMessage();
       var c = load(fieldId, id);
       Map<String, Object> cursor = object(c.get("cursor_json"));
       int failures = integer(cursor.get("failures"), 0, 0, 1000000) + 1;
@@ -811,6 +832,15 @@ public class ConnectorCenterController {
     } finally {
       running.remove(id);
     }
+  }
+
+  static int metricCount(Object value) {
+    if(value==null)return 0;
+    if(value instanceof Number n){
+      double count=n.doubleValue();
+      if(Double.isFinite(count)&&count>=0&&count<=2_000_000&&count==Math.rint(count))return (int)count;
+    }
+    throw new IllegalArgumentException("接入计数必须为非负整数");
   }
 
   private static int listSize(Object value) {
@@ -881,6 +911,7 @@ public class ConnectorCenterController {
         s.jdbc.queryForList(
             "SELECT * FROM drilling_realtime_connector WHERE status IN"
                 + " ('ENABLED','CONNECTED','RECONNECTING')")) {
+      if (Set.of("CSV", "EXCEL").contains(c.get("connector_type"))) continue;
       Long fieldId = BusinessEventService.number(c.get("field_id")),
           id = BusinessEventService.number(c.get("connector_id"));
       Map<String, Object> cursor = object(c.get("cursor_json")),
