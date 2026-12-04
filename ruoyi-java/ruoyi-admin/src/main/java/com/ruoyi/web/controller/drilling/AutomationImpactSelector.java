@@ -15,7 +15,8 @@ final class AutomationImpactSelector {
       Collection<Long> fieldBores,
       Collection<Long> dependentReferences) {
     if (FIELD_EVENTS.contains(eventType)) return distinct(fieldBores);
-    if (!"VERSION_CHANGED".equals(eventType) || !"ACTUAL".equals(trajectoryKind)) return List.of();
+    if ("NEIGHBORS_CHANGED".equals(eventType)) return changedWellbore==null?List.of():List.of(changedWellbore);
+    if (!"VERSION_CHANGED".equals(eventType) || !Set.of("ACTUAL","DESIGN").contains(trajectoryKind)) return List.of();
 
     var result = new LinkedHashSet<Long>();
     if (changedWellbore != null) result.add(changedWellbore);

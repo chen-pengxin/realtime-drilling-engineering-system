@@ -2,10 +2,19 @@ export function setNeighborIncluded(row, included) {
   const value = !!included
   // An unavailable saved selection is deliberately returned unchecked. It
   // still needs an explicit exclusion to replace the persisted relationship.
-  if (!!row.included === value && !(row.requested_included && !value)) return
+  if (!!row.included === value && !(row.requested_included && !value) && !row.reset_automatic) return
+  row.reset_automatic = false
   row.included = value
   if (!value) row.requested_included = false
   row.selection_dirty = true
+}
+
+export function restoreAutomaticNeighbors(rows) {
+  for (const row of rows) {
+    row.included = !!row.auto_candidate && row.usable !== false
+    row.reset_automatic = true
+    row.selection_dirty = true
+  }
 }
 
 export function hasIncompatibleNeighborSelection(rows) {
@@ -22,7 +31,8 @@ export function neighborChanges(rows) {
   return rows.filter(row => row.selection_dirty).map(row => ({
     wellboreId: row.wellbore_id, included: !!row.included,
     versionPolicy: row.version_policy,
-    pinnedVersionId: row.version_policy === 'PINNED' ? row.survey_version_id : null
+    pinnedVersionId: row.version_policy === 'PINNED' ? row.survey_version_id : null,
+    ...(row.reset_automatic?{resetAutomatic:true}:{})
   }))
 }
 

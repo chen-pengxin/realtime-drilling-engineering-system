@@ -18,6 +18,13 @@ public class AutomationController {
   private final AutomationInputs inputs;private final EngineeringConfigService configs;
   private final AutomationEventStream stream;
   public AutomationController(JdbcTemplate db,AutomationInputs inputs,EngineeringConfigService configs,AutomationEventStream stream){this.db=db;this.inputs=inputs;this.configs=configs;this.stream=stream;}
+  @org.springframework.beans.factory.annotation.Autowired private AutomationCoordinator coordinator;
+  @org.springframework.beans.factory.annotation.Autowired private BuiltinAttitudeService builtin;
+  @PostMapping("/ensure-collision") @RequiresPermissions("drilling:well:list")
+  public Map<String,Object> ensureCollision(@PathVariable Long fieldId,@RequestParam Long wellboreId){
+    DrillingDataScope.current().requireAccess(fieldId);
+    return coordinator.ensureCollision(fieldId,wellboreId);
+  }
   @GetMapping("/status") @RequiresPermissions("drilling:well:list")
   public List<Map<String,Object>> status(@PathVariable Long fieldId){
     DrillingDataScope.current().requireAccess(fieldId);
@@ -30,7 +37,7 @@ public class AutomationController {
     DrillingDataScope.current().requireAccess(fieldId);
     if(db.queryForObject("SELECT COUNT(*) FROM drilling_field_wellbore WHERE field_id=? AND wellbore_id=?",Integer.class,fieldId,wellboreId)!=1)throw new IllegalArgumentException("井眼不属于当前工程范围");
     var out=new LinkedHashMap<String,Object>();
-    var heads=db.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind='ACTUAL'",wellboreId);
+    var heads=db.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? ORDER BY trajectory_kind LIMIT 1",wellboreId);
     if(heads.isEmpty())return Map.of("jobs",List.of());
     Object version=heads.get(0).get("survey_version_id");out.put("survey_version_id",version);
     var currentConfig=configs.current();var currentDefaults=DrillingAlgorithmDefaults.merged(currentConfig.get("algorithm_defaults_json"));
@@ -71,7 +78,7 @@ public class AutomationController {
     }
     boolean newerStored=!out.containsKey("network");
     if(!newerStored){
-      var latestStored=db.queryForList("SELECT t.task_id FROM anti_collision_task t JOIN drilling_trajectory_version v ON v.survey_version_id=t.reference_survey_version_id WHERE t.field_id=? AND v.wellbore_id=? AND t.trajectory_scope='ACTUAL' AND t.status IN ('SUCCESS','INCOMPLETE') ORDER BY t.task_id DESC LIMIT 1",fieldId,wellboreId);
+      var latestStored=db.queryForList("SELECT t.task_id FROM anti_collision_task t JOIN drilling_trajectory_version v ON v.survey_version_id=t.reference_survey_version_id WHERE t.field_id=? AND v.wellbore_id=? AND t.trajectory_scope IN ('ACTUAL','DESIGN') AND t.trajectory_scope=(SELECT h.trajectory_kind FROM drilling_trajectory_head h WHERE h.wellbore_id=v.wellbore_id ORDER BY h.trajectory_kind LIMIT 1) AND t.status IN ('SUCCESS','INCOMPLETE') ORDER BY t.task_id DESC LIMIT 1",fieldId,wellboreId);
       newerStored=!latestStored.isEmpty()&&AutomationInputs.id(latestStored.get(0).get("task_id"))>AutomationInputs.id(AutomationInputs.obj(out.get("network")).get("task_id"));
     }
     if(newerStored){
@@ -83,6 +90,25 @@ public class AutomationController {
         saved.put("input_is_current",current);
         if(current){saved.put("operational_risk_level",saved.get("last_completed_risk_level"));saved.put("risk_level",saved.get("last_completed_risk_level"));}
         out.put("network",saved);out.put("network_is_current",current);
+      }
+    }
+    if(includePredicted){
+      // A manual forecast is also an official result. Accept only the exact
+      // measured version and current prediction settings, never a test draft.
+      var predictionSettings=AutomationInputs.obj(currentDefaults.get("prediction"));
+      Object activeModel=predictionSettings.get("modelVersionId");
+      if(BuiltinAttitudeService.selected(predictionSettings)){
+        try{activeModel=builtin.versions().get("active_version");}catch(RuntimeException unavailable){activeModel=null;}
+      }
+      var previousPrediction=AutomationInputs.obj(out.get("prediction"));
+      if(activeModel==null||!String.valueOf(activeModel).equals(String.valueOf(previousPrediction.get("model_version"))))out.remove("prediction");
+      for(var row:db.queryForList("SELECT task_id,model_version,input_summary_json,result_json FROM prediction_task WHERE field_id=? AND survey_version_id=? AND status='SUCCEEDED' ORDER BY prediction_id DESC LIMIT 10",fieldId,version)){
+        var summary=AutomationInputs.obj(row.get("input_summary_json"));
+        Object settings=summary.getOrDefault("prediction_configuration",AutomationInputs.obj(summary.get("defaults")).get("prediction"));
+        if(!SurveyVersionMetadata.canonical(currentDefaults.get("prediction")).equals(SurveyVersionMetadata.canonical(settings)))continue;
+        if(activeModel==null||!String.valueOf(activeModel).equals(String.valueOf(row.get("model_version"))))continue;
+        var prediction=AutomationInputs.obj(row.get("result_json"));
+        prediction.put("input_is_current",true);out.put("prediction",prediction);break;
       }
     }
     applyEvaluationState(out,selected.get("COLLISION"));
@@ -127,7 +153,7 @@ public class AutomationController {
     return lastStoredNetwork(db,field,bore,knownTaskId,true);
   }
   static Map<String,Object> lastStoredNetwork(JdbcTemplate db,Long field,Long bore,Long knownTaskId,boolean includeProfiles){
-    var tasks=db.queryForList("SELECT t.task_id,t.reference_survey_version_id FROM anti_collision_task t JOIN drilling_trajectory_version v ON v.survey_version_id=t.reference_survey_version_id WHERE t.field_id=? AND v.wellbore_id=? AND t.trajectory_scope='ACTUAL' AND t.status IN ('SUCCESS','INCOMPLETE') ORDER BY t.task_id DESC LIMIT 1",field,bore);
+    var tasks=db.queryForList("SELECT t.task_id,t.reference_survey_version_id FROM anti_collision_task t JOIN drilling_trajectory_version v ON v.survey_version_id=t.reference_survey_version_id WHERE t.field_id=? AND v.wellbore_id=? AND t.trajectory_scope IN ('ACTUAL','DESIGN') AND t.trajectory_scope=(SELECT h.trajectory_kind FROM drilling_trajectory_head h WHERE h.wellbore_id=v.wellbore_id ORDER BY h.trajectory_kind LIMIT 1) AND t.status IN ('SUCCESS','INCOMPLETE') ORDER BY t.task_id DESC LIMIT 1",field,bore);
     if(tasks.isEmpty())return Map.of();
     var task=tasks.get(0);boolean unchanged=Objects.equals(AutomationInputs.id(task.get("task_id")),knownTaskId);
     var results=unchanged?List.<Map<String,Object>>of():db.queryForList("SELECT result_json FROM anti_collision_result WHERE task_id=? ORDER BY result_id",task.get("task_id"));

@@ -90,7 +90,7 @@
       ],
       "max_segment_bend_deg": 150,
       "centerline_min_distance_m": 5.0,
-      "trajectory_mode": "arc-straight",
+      "trajectory_mode": "straight-arc",
       "n_segments": 3,
       "arc_segment_model": "minimum_curvature"
     },
@@ -133,7 +133,7 @@
           ],
           "max_segment_bend_deg": 150,
           "centerline_min_distance_m": 5.0,
-          "trajectory_mode": "arc-straight",
+          "trajectory_mode": "straight-arc",
           "n_segments": 3,
           "arc_segment_model": "minimum_curvature"
         },
@@ -184,7 +184,7 @@
           ],
           "max_segment_bend_deg": 150,
           "centerline_min_distance_m": 5.0,
-          "trajectory_mode": "arc-straight",
+          "trajectory_mode": "straight-arc",
           "n_segments": 3,
           "arc_segment_model": "minimum_curvature"
         },
@@ -235,7 +235,7 @@
           ],
           "max_segment_bend_deg": 150,
           "centerline_min_distance_m": 5.0,
-          "trajectory_mode": "arc-straight",
+          "trajectory_mode": "straight-arc",
           "n_segments": 3,
           "arc_segment_model": "minimum_curvature"
         },
@@ -286,7 +286,7 @@
           ],
           "max_segment_bend_deg": 150,
           "centerline_min_distance_m": 5.0,
-          "trajectory_mode": "arc-straight",
+          "trajectory_mode": "straight-arc",
           "n_segments": 3,
           "arc_segment_model": "minimum_curvature"
         },
@@ -337,7 +337,7 @@
           ],
           "max_segment_bend_deg": 150,
           "centerline_min_distance_m": 5.0,
-          "trajectory_mode": "arc-straight",
+          "trajectory_mode": "straight-arc",
           "n_segments": 3,
           "arc_segment_model": "minimum_curvature"
         },
@@ -353,6 +353,17 @@
         "maxInclinationRateDegPer30m": 8,
         "maxAzimuthRateDegPer30m": 8
       }
+    },
+    "surfaceDefaults": {
+      "enabled": true,
+      "initialVerticalEnabled": true,
+      "initialVerticalMinimumM": 300.0,
+      "maxSegmentLengthM": 3000.0,
+      "trajectoryMode": "straight-arc",
+      "segmentCount": 3,
+      "followTargetType": true,
+      "roundTargetLastSegment": "straight",
+      "boxFirstTargetLastSegment": "arc"
     }
   },
   "prediction": {

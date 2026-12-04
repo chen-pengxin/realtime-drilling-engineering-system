@@ -11,7 +11,7 @@ import {listTargets,listTrajectoryTargetPoints} from '@/api/engineeringLibrary'
 import {bindTrajectoryTargets} from '@/utils/trajectoryTargets'
 import {isEvaluationNeighbor,neighborChanges,hasIncompatibleNeighborSelection} from '@/utils/neighborSelection'
 import {liveRequestMessage as readRequestMessage} from '@/utils/liveDrillingSelection'
-import {isDrillingTarget,noDrillingTargetMessage,evaluationTrajectoryKind,drillingStageNotice} from '@/utils/drillingTarget'
+import {isPlanningTarget,noPlanningTargetMessage,evaluationTrajectoryKind,drillingStageNotice} from '@/utils/drillingTarget'
 import {latestUpdateQueue} from '@/utils/drillingUpdates'
 
 export function useTrajectoryTask(task){
@@ -39,11 +39,11 @@ export function useTrajectoryTask(task){
   })
   const parse=value=>typeof value==='string'?JSON.parse(value):value
   const bore=computed(()=>bores.value.find(b=>b.wellbore_id===boreId.value)),selectedVersion=computed(()=>versions.value.find(v=>v.survey_version_id===versionId.value))
-  const targetBores=computed(()=>task==='replanning'?bores.value.filter(isDrillingTarget):bores.value)
-  const targetEligible=computed(()=>task!=='replanning'||isDrillingTarget(bore.value))
-  const targetNotice=computed(()=>task==='replanning'&&!listLoading.value&&!targetBores.value.length?noDrillingTargetMessage:'')
+  const targetBores=computed(()=>task==='replanning'?bores.value.filter(isPlanningTarget):bores.value)
+  const targetEligible=computed(()=>task!=='replanning'||isPlanningTarget(bore.value))
+  const targetNotice=computed(()=>task==='replanning'&&!listLoading.value&&!targetBores.value.length?noPlanningTargetMessage:'')
   const stageNotice=computed(()=>drillingStageNotice(bores.value))
-  const referenceKind=computed(()=>task==='anticollision'?evaluationTrajectoryKind(bore.value):'ACTUAL')
+  const referenceKind=computed(()=>['anticollision','replanning'].includes(task)?evaluationTrajectoryKind(bore.value):'ACTUAL')
   const humanName=engineeringName
   const wellLabel=b=>humanName(b?.well_name)||`井 ${humanName(b?.well_code)||'未命名'}`
   const wellboreLabel=b=>{const name=humanName(b?.wellbore_name||b?.wellbore_code);return name||'主井眼'}
@@ -71,8 +71,8 @@ export function useTrajectoryTask(task){
   })
   const selectedNeighbors=computed(()=>neighbors.value.filter(isEvaluationNeighbor))
   const baseTrajectories=computed(()=>[
-    ...(detail.value?.stations?.length?[{...trajectoryIdentity(bore.value),id:'actual',kind:detail.value.trajectory_kind||'ACTUAL',reference:detail.value.reference,targetPoints:targetPoints.value,label:detail.value.trajectory_kind==='DESIGN'?'待钻设计轨迹':'实钻轨迹',versionLabel:`${label(bore.value)} · v${detail.value.version_no}`,points:detail.value.plot_stations||detail.value.stations,color:trajectoryColors[detail.value.trajectory_kind||'ACTUAL']}]:[]),
-    ...(design.value?.stations?.length?[{...trajectoryIdentity(bore.value),id:'design',kind:'DESIGN',reference:design.value.reference,targetPoints:designTargets.value,label:'原始设计方案',versionLabel:`v${design.value.version_no}`,points:design.value.plot_stations||design.value.stations,color:trajectoryColors.DESIGN}]:[]),
+    ...(detail.value?.stations?.length?[{...trajectoryIdentity(bore.value),id:'actual',kind:detail.value.trajectory_kind||'ACTUAL',reference:detail.value.reference,focusPoint:detail.value.stations.at(-1),targetPoints:targetPoints.value,label:detail.value.trajectory_kind==='DESIGN'?'待钻设计轨迹':'实钻轨迹',versionLabel:`${label(bore.value)} · v${detail.value.version_no}`,points:detail.value.plot_stations||detail.value.stations,color:trajectoryColors[detail.value.trajectory_kind||'ACTUAL']}]:[]),
+    ...(design.value?.stations?.length&&detail.value?.trajectory_kind!=='DESIGN'?[{...trajectoryIdentity(bore.value),id:'design',kind:'DESIGN',reference:design.value.reference,targetPoints:designTargets.value,label:'原始设计方案',versionLabel:`v${design.value.version_no}`,points:design.value.plot_stations||design.value.stations,color:trajectoryColors.DESIGN}]:[]),
     ...neighborDetails.value.map(v=>({...trajectoryIdentity(neighbors.value.find(n=>n.survey_version_id===v.survey_version_id)),id:`bore-${v.wellbore_id}`,kind:'NEIGHBOR',survey_version_id:v.survey_version_id,trajectory_kind:v.trajectory_kind||'ACTUAL',targetPoints:[],label:label(neighbors.value.find(n=>n.survey_version_id===v.survey_version_id)||{}),versionLabel:`v${v.version_no}`,points:v.plot_stations||v.stations,color:trajectoryColors.NEIGHBOR}))
   ])
   async function loadBores(){
@@ -142,7 +142,7 @@ export function useTrajectoryTask(task){
   async function loadCurrentDesign(p,request,valid){
     const response=await request
     if(!valid())return
-    if(detail.value?.trajectory_kind==='DESIGN'){design.value=null;return}
+    if(detail.value?.trajectory_kind==='DESIGN'){design.value=task==='replanning'?detail.value:null;return}
     if(response.error){loadError.value='设计版本读取失败：'+readRequestMessage(response.error);return}
     const selected=response.value.find(v=>Number(v.is_active))||response.value[0]
     await loadDesign(p,selected,valid)

@@ -39,7 +39,8 @@ class AutomationLatestFallbackTest {
     if(sql.contains("FROM anti_collision_task t")){
      assertFalse(sql.substring(0,sql.indexOf("FROM")).contains("result_summary_json"));
      assertTrue(sql.contains("v.wellbore_id=?"));assertArrayEquals(new Object[]{13L,71L},args);
-     assertTrue(sql.contains("t.trajectory_scope='ACTUAL'"),"预测井段结果不能覆盖实钻防碰详情");
+     assertTrue(sql.contains("t.trajectory_scope IN ('ACTUAL','DESIGN')"),"预测井段结果不能覆盖实钻或设计防碰详情");
+     assertTrue(sql.contains("ORDER BY h.trajectory_kind LIMIT 1"),"仅恢复当前参考轨迹类型的扫描");
      return List.of(Map.of("task_id",9L,"reference_survey_version_id",123L,"result_summary_json","{\"profiles_stored_separately\":true,\"operational_risk_level\":\"RED\"}"));
     }
     if(sql.startsWith("SELECT result_summary_json FROM anti_collision_task"))return List.of(Map.of("result_summary_json","{\"operational_risk_level\":\"RED\"}"));

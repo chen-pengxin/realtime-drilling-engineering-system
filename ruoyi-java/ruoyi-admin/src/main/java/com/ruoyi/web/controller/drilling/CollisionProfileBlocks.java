@@ -16,12 +16,14 @@ final class CollisionProfileBlocks {
     request.put("profile_mode","blocks");
     // Fixed-size task summaries already contain the immutable block manifest.
     // A block is advertised as reusable only while present in this database.
-    var tasks=db.queryForList("SELECT task_id FROM anti_collision_task WHERE field_id=? AND reference_well_id=? AND status IN ('SUCCESS','INCOMPLETE') ORDER BY task_id DESC LIMIT 1",request.get("field_id"),request.get("reference_well_id"));
+    var tasks=db.queryForList("SELECT task_id FROM anti_collision_task WHERE field_id=? AND reference_well_id=? AND status IN ('SUCCESS','INCOMPLETE') ORDER BY task_id DESC LIMIT 4",request.get("field_id"),request.get("reference_well_id"));
     if(tasks.isEmpty()) {request.put("known_profile_blocks",List.of());return;}
     var keys=new LinkedHashSet<String>();
-    for(var row:db.queryForList("SELECT result_json FROM anti_collision_result WHERE task_id=?",tasks.get(0).get("task_id"))) {
+    // A forecast/subset task may be newer than the complete actual scan.
+    // Include several bounded manifests so it does not force full retransfers.
+    for(var task:tasks)for(var row:db.queryForList("SELECT result_json FROM anti_collision_result WHERE task_id=?",task.get("task_id"))) {
       var pair=AutomationInputs.obj(row.get("result_json"));
-      for(var block:AutomationInputs.rows(pair.get("profile_blocks")))keys.add(String.valueOf(block.get("key")));
+      for(var block:AutomationInputs.rows(pair.get("profile_blocks")))if(keys.size()<20000)keys.add(String.valueOf(block.get("key")));
     }
     var existing=new ArrayList<String>();var list=new ArrayList<>(keys);
     for(int start=0;start<list.size();start+=500) {
@@ -37,8 +39,16 @@ final class CollisionProfileBlocks {
     // their exact JSON representation after UNCOMPRESS.
     for(int start=0;start<blocks.size();start+=25) {
       var batch=blocks.subList(start,Math.min(start+25,blocks.size()));var parameters=new ArrayList<Object>();
-      for(var row:batch){parameters.add(String.valueOf(row.get("key")));parameters.add(JSON.toJSONString(row.get("payload")));}
-      db.update("INSERT IGNORE INTO drilling_collision_profile_block(block_key,payload) VALUES "+String.join(",",Collections.nCopies(batch.size(),"(?,COMPRESS(?))")),parameters.toArray());
+      var values=new ArrayList<String>();
+      for(var row:batch){
+        parameters.add(String.valueOf(row.get("key")));
+        if(row.get("compressed_payload") instanceof String encoded){
+          byte[] bytes=Base64.getDecoder().decode(encoded);
+          if(bytes.length<6)throw new IllegalArgumentException("防碰明细压缩块无效");
+          parameters.add(bytes);values.add("(?,?)");
+        }else{parameters.add(JSON.toJSONString(row.get("payload")));values.add("(?,COMPRESS(?))");}
+      }
+      db.update("INSERT IGNORE INTO drilling_collision_profile_block(block_key,payload) VALUES "+String.join(",",values),parameters.toArray());
     }
     // Never allow a task to reference a missing historical block after a
     // partial import, database restore, or algorithm-cache eviction.

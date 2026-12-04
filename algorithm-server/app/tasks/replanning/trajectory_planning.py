@@ -766,7 +766,7 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
         raise ValueError('最小中心距约束必须为正的有限数')
     if c.constraint_mode not in ('GLOBAL','PER_SEGMENT'):raise ValueError('constraint_mode must be GLOBAL or PER_SEGMENT')
     if c.constraint_mode=='GLOBAL' and segment_bounds:raise ValueError('全局约束模式不能同时提交分段约束')
-    if not 0<start.inclination<180:raise ValueError('所提供引擎的规划入口要求起点井斜在0～180°之间（不含端点），请选取有效定向段起点')
+    if not (0<start.inclination<180 or (start.inclination==0 and (native_options or {}).get('surface_start'))):raise ValueError('所提供引擎的规划入口要求起点井斜在0～180°之间（不含端点），请选取有效定向段起点')
     # Error propagation is tied to the real current station.  A nonzero
     # absolute start MD is valid; the native model receives a local tie-on
     # while the returned trajectory and collision scan retain absolute MD.
@@ -802,6 +802,8 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     if not isinstance(n_segments,int) or isinstance(n_segments,bool) or n_segments not in range(1,6):raise ValueError('n_segments must be an integer from 1 to 5')
     if segment_bounds and len(segment_bounds)!=n_segments:raise ValueError('segment bounds must match the selected native segment count')
     if c.constraint_mode=='PER_SEGMENT' and (not segment_bounds or len(segment_bounds)!=n_segments):raise ValueError('分段约束模式必须为每个轨迹段提供约束')
+    from .surface_start import surface_bounds
+    c,segment_bounds=surface_bounds(start,c,segment_bounds,options)
     maximum_length=sum(float(row.get('length_m',[c.min_segment_length,c.max_segment_length])[1]) for row in segment_bounds) if segment_bounds else n_segments*c.max_segment_length
     distance=math.dist((start.north,start.east,start.tvd),(target.north,target.east,target.tvd))
     from .target_regions import bounding_radius
@@ -885,7 +887,8 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     # calls. Reusing the problem also avoids rebuilding uncertainty caches.
     from .target_regions import native_target,install as install_target
     cfg['target'].update(native_target(target,c.target_tolerance_m))
-    problem=PlanningProblem(cfg)
+    from .surface_start import build_surface_problem
+    problem=build_surface_problem(PlanningProblem,cfg,bool(options.get("surface_start")))
     from .planning_policy import install_policy
     install_policy(problem,c,start,obstacles,reference_uncertainty,obstacle_uncertainties)
     from .rate_constraints import install as install_rates

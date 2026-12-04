@@ -28,7 +28,7 @@
     <pagination v-if="filteredScanTotal" v-model:page="scanPage" v-model:limit="scanLimit" :total="filteredScanTotal" :page-sizes="[20,50,100]" />
    </el-collapse-item>
    <el-collapse-item title="邻井防碰安全系数示意图" name="sf">
-    <div class="chart-toolbar"><el-select v-model="selectedId" placeholder="选择邻井 / 井眼" style="min-width:240px"><el-option v-for="p in rows" :key="pairKey(p)" :label="name(p)" :value="pairKey(p)"/></el-select><span v-if="selectedPair">最小 SF {{fmt(selectedPair.sf)}}，中心距 {{lengthText(selectedPair.min_distance)}}</span></div>
+    <div class="chart-toolbar"><el-select v-model="selectedId" placeholder="选择邻井 / 井眼" style="min-width:240px"><el-option v-for="p in rows" :key="pairKey(p)" :label="name(p)" :value="pairKey(p)"/></el-select><el-button size="small" :disabled="!selectedPair?.profile?.length" @click="focusProfile">聚焦</el-button><span v-if="selectedPair">最小 SF {{fmt(selectedPair.sf)}}，中心距 {{lengthText(selectedPair.min_distance)}}</span></div>
     <div v-if="selectedPair?.profile?.length" ref="sfChart" class="curve-chart" aria-label="邻井防碰安全系数示意图"/>
     <el-empty v-else :description="profileLoading?'正在读取安全系数曲线':'暂无安全系数曲线'" :image-size="48" />
     <el-alert v-if="chartError" :title="chartError" type="error" :closable="false" />
@@ -46,6 +46,7 @@ import {useDrillingContext} from '@/views/drilling/composables/useDrillingContex
 import {neighborForScan} from '@/utils/neighborSelection'
 import request from '@/utils/request'
 import {ref,computed,watch,nextTick,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
+import {referenceFocusPoint,centeredRange} from '@/utils/trajectoryFocus'
 import {loadPlotly,chartPalette,plotConfig} from '@/utils/plotlyRuntime'
 import {riskColors,riskLabels,trajectoryColors} from '@/utils/trajectoryColors'
 import TrajectoryPlot from '@/components/TrajectoryPlot'
@@ -112,6 +113,13 @@ function matchingTrajectories(pair){
  const planned=props.trajectories.some(t=>String(t.kind).toUpperCase()==='PLANNED')
  const reference=planned?visible.find(t=>String(t.kind).toUpperCase()==='PLANNED'):visible.find(t=>String(t.kind).toUpperCase()==='ACTUAL'&&t.role!=='NEIGHBOR')
  return {reference,neighbor}
+}
+function focusProfile(){
+ const target=referenceFocusPoint(props.trajectories),el=sfChart.value,profile=selectedPair.value?.profile||[]
+ if(!P||!target||!el?._fullLayout||!profile.length)return
+ const row=profile.reduce((best,row)=>Math.abs(row.md-target.md)<Math.abs(best.md-target.md)?row:best)
+ const xr=centeredRange(el._fullLayout.xaxis.range,length(target.md)),sf=Number(row.sf??row.operating_sf),yr=centeredRange(el._fullLayout.yaxis.range,sf)
+ if(xr)P.relayout(el,{'xaxis.range':xr,...(yr?{'yaxis.range':yr}:{})})
 }
 async function renderCharts(){
  const pair=selectedPair.value,sfTarget=sfChart.value,current=revision;if(!pair||!sfTarget)return

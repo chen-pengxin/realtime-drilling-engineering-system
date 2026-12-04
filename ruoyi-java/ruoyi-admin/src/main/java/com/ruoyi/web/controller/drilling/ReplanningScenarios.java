@@ -75,6 +75,12 @@ final class ReplanningScenarios {
         return Map.of();
     }
     static void validateProfiles(Map<?,?> planning){
+        if(planning.get("surfaceDefaults") instanceof Map<?,?> surface){
+            if(number(surface,"initialVerticalMinimumM")<=0||number(surface,"maxSegmentLengthM")<number(surface,"initialVerticalMinimumM"))throw new IllegalArgumentException("井口默认段长范围不正确");
+            if(!List.of("arc","arc-straight","straight-arc").contains(surface.get("trajectoryMode")))throw new IllegalArgumentException("井口默认段型不正确");
+            if(!List.of(3,4,5).contains(((Number)surface.get("segmentCount")).intValue()))throw new IllegalArgumentException("井口默认段数须为3、4或5");
+            for(String key:List.of("roundTargetLastSegment","boxFirstTargetLastSegment"))if(!List.of("straight","arc").contains(surface.get(key)))throw new IllegalArgumentException("靶点默认接入段型不正确");
+        }
         if(!(planning.get("scenarios") instanceof Map<?,?> stored))return;
         for(Object key:stored.keySet())if(!SCENES.contains(canonicalScene(String.valueOf(key)))&&!"TREND".equals(String.valueOf(key)))throw new IllegalArgumentException("未知再规划场景："+key);
         var normalized=copy(planning);normalize(normalized,stored);

@@ -131,7 +131,14 @@ def _prepare(stations,step,model):
         raise ValueError('测斜数据须为有限数，井深非负且严格递增，井斜角为0～180°')
     settings=model.resolved()
     global _prepared_bytes
-    cache_key=_binary_digest([raw,settings,float(step),model.curve_tolerance_m])
+    angles=np.radians(raw[:,1:3]);vectors=np.column_stack((np.sin(angles[:,0])*np.cos(angles[:,1]),np.sin(angles[:,0])*np.sin(angles[:,1]),np.cos(angles[:,0])))
+    beta=np.arccos(np.clip(np.einsum('ij,ij->i',vectors[:-1],vectors[1:]),-1,1))
+    sagitta=np.diff(raw[:,0])*np.where(beta>1e-10,(1-np.cos(beta/2))/np.maximum(beta,1e-30),0)
+    stored_sampling=bool(np.all(np.diff(raw[:,0])<=step+1e-8) and np.all(sagitta<=model.curve_tolerance_m))
+    # Coarse discovery and fine scanning have exactly the same geometry when
+    # the immutable source already meets both spacing/chord-height bounds.
+    # Propagate its covariance once instead of twice for every neighbor.
+    cache_key=_binary_digest([raw,settings,'stored' if stored_sampling else float(step),model.curve_tolerance_m])
     with _prepared_lock:
         hit=_prepared_cache.get(cache_key)
         if hit is not None:
@@ -146,10 +153,7 @@ def _prepare(stations,step,model):
     # Densify using the engine's MC chord-height bound as well as max step.
     from wellpath.geometry.minimum_curvature import resample_minimum_curvature
     resample_input_md=propagation_md if kind in tie_on_models else raw[:,0]
-    angles=np.radians(raw[:,1:3]);vectors=np.column_stack((np.sin(angles[:,0])*np.cos(angles[:,1]),np.sin(angles[:,0])*np.sin(angles[:,1]),np.cos(angles[:,0])))
-    beta=np.arccos(np.clip(np.einsum('ij,ij->i',vectors[:-1],vectors[1:]),-1,1))
-    sagitta=np.diff(raw[:,0])*np.where(beta>1e-10,(1-np.cos(beta/2))/np.maximum(beta,1e-30),0)
-    if np.all(np.diff(raw[:,0])<=step+1e-8) and np.all(sagitta<=model.curve_tolerance_m):
+    if stored_sampling:
         md,p,inc,azi=raw[:,0].copy(),raw[:,3:6].copy(),raw[:,1].copy(),raw[:,2].copy()
     else:
         md,p,inc,azi=resample_minimum_curvature(resample_input_md,raw[:,1],raw[:,2],raw[:,3:6],max_step_m=step,tolerance_m=model.curve_tolerance_m)

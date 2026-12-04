@@ -1,0 +1,372 @@
+{
+  "slowBeforeScopeFix": {
+    "task": 2925,
+    "count": 50,
+    "timing": {
+      "algorithm_seconds": 3.6300305420008954,
+      "gateway_validation_seconds": 0.121337208,
+      "gateway_configuration_seconds": 0.751771084,
+      "gateway_configuration_breakdown": {
+        "field_access_seconds": 0.010580708,
+        "engineering_defaults_cache_seconds": 0.00241475,
+        "field_defaults_total_seconds": 0.013048542,
+        "confirmation_total_seconds": 0.018723041,
+        "require_confirmation_total_seconds": 0.021505042,
+        "request_policy_merge_seconds": 0.000097375,
+        "trajectory_input_binding_seconds": 0.716992166
+      },
+      "gateway_authorization_seconds": 0.009175875,
+      "gateway_snapshot_seconds": 0.322735083,
+      "mode": "MANUAL",
+      "scope": "REQUEST_TO_RESULT_COMMIT",
+      "origin": "MANUAL_REQUEST",
+      "started_at_epoch_ms": 1796402333529,
+      "job_started_at_epoch_ms": 1796402333529,
+      "algorithm_http_seconds": 8.171402666,
+      "input_preparation_seconds": 1.205128459,
+      "queue_and_upstream_seconds": 0,
+      "complete": true,
+      "persistence_breakdown": {
+        "profile_blocks_seconds": 0.087203667,
+        "task_and_pairs_seconds": 0.200221875,
+        "alarms_seconds": 0.002991208
+      },
+      "completed_at_epoch_ms": 1796402343287,
+      "job_execution_seconds": 9.757669209,
+      "result_persistence_seconds": 0.381138084,
+      "end_to_end_seconds": 9.757669209,
+      "response_serialization_seconds": 0.004136209,
+      "gateway_total_seconds": 10.021612542,
+      "max_wait_seconds": 30,
+      "time_limit_reached": false,
+      "gateway_non_algorithm_seconds": 1.8502098759999992
+    },
+    "transport": {
+      "response_characters": 123388,
+      "request_characters": 4447816,
+      "http_round_trip_seconds": 6.359571542,
+      "request_serialization_seconds": 0.122900208,
+      "response_decode_seconds": 0.004329583
+    },
+    "httpObservedSeconds": 10.918118416999933
+  },
+  "repeat": {
+    "task": 2934,
+    "count": 50,
+    "timing": {
+      "algorithm_seconds": 1.1629222909978125,
+      "gateway_validation_seconds": 0.004768083,
+      "gateway_configuration_seconds": 0.294407958,
+      "gateway_configuration_breakdown": {
+        "field_access_seconds": 0.0006225,
+        "engineering_defaults_cache_seconds": 0.001594583,
+        "field_defaults_total_seconds": 0.002225167,
+        "confirmation_total_seconds": 0.010628208,
+        "require_confirmation_total_seconds": 0.010682875,
+        "request_policy_merge_seconds": 0.000015208,
+        "trajectory_input_binding_seconds": 0.281393333
+      },
+      "gateway_authorization_seconds": 0.003066084,
+      "gateway_snapshot_seconds": 0.033172459,
+      "mode": "MANUAL",
+      "scope": "REQUEST_TO_RESULT_COMMIT",
+      "origin": "MANUAL_REQUEST",
+      "started_at_epoch_ms": 1796402380443,
+      "job_started_at_epoch_ms": 1796402380443,
+      "algorithm_http_seconds": 1.721528792,
+      "input_preparation_seconds": 0.335426083,
+      "queue_and_upstream_seconds": 0,
+      "complete": true,
+      "persistence_breakdown": {
+        "profile_blocks_seconds": 0.003609,
+        "task_and_pairs_seconds": 0.020239417,
+        "alarms_seconds": 0.001883208
+      },
+      "completed_at_epoch_ms": 1796402382531,
+      "job_execution_seconds": 2.08831625,
+      "result_persistence_seconds": 0.031361375,
+      "end_to_end_seconds": 2.08831625,
+      "response_serialization_seconds": 0.001240875,
+      "gateway_total_seconds": 2.101442625,
+      "max_wait_seconds": 30,
+      "time_limit_reached": false,
+      "gateway_non_algorithm_seconds": 0.3799138329999998
+    },
+    "transport": {
+      "response_characters": 123410,
+      "request_characters": 4438436,
+      "http_round_trip_seconds": 1.32410775,
+      "request_serialization_seconds": 0.0909605,
+      "response_decode_seconds": 0.000981125
+    }
+  },
+  "fullRecomputeAt099": {
+    "task": 2941,
+    "count": 50,
+    "incremental": {
+      "dependency_checked": true,
+      "reused_blocks": 0,
+      "recomputed_blocks": 252
+    },
+    "timing": {
+      "algorithm_seconds": 16.25574045898975,
+      "gateway_validation_seconds": 0.005139208,
+      "gateway_configuration_seconds": 0.1868275,
+      "gateway_configuration_breakdown": {
+        "field_access_seconds": 0.000725542,
+        "engineering_defaults_cache_seconds": 0.001283333,
+        "field_defaults_total_seconds": 0.002026458,
+        "confirmation_total_seconds": 0.004187041,
+        "require_confirmation_total_seconds": 0.005039,
+        "request_policy_merge_seconds": 0.000112958,
+        "trajectory_input_binding_seconds": 0.179627709
+      },
+      "gateway_authorization_seconds": 0.001996833,
+      "gateway_snapshot_seconds": 0.024354333,
+      "mode": "MANUAL",
+      "scope": "REQUEST_TO_RESULT_COMMIT",
+      "origin": "MANUAL_REQUEST",
+      "started_at_epoch_ms": 1796402637245,
+      "job_started_at_epoch_ms": 1796402637245,
+      "algorithm_http_seconds": 19.815518875,
+      "input_preparation_seconds": 0.2183515,
+      "queue_and_upstream_seconds": 0,
+      "complete": true,
+      "persistence_breakdown": {
+        "profile_blocks_seconds": 0.502656542,
+        "task_and_pairs_seconds": 0.147300417,
+        "alarms_seconds": 0.004210708
+      },
+      "completed_at_epoch_ms": 1796402658156,
+      "job_execution_seconds": 20.910742667,
+      "result_persistence_seconds": 0.876872292,
+      "end_to_end_seconds": 20.910742667,
+      "response_serialization_seconds": 0.001800375,
+      "gateway_total_seconds": 20.934369417,
+      "max_wait_seconds": 30,
+      "time_limit_reached": false,
+      "gateway_non_algorithm_seconds": 1.1188505420000006
+    },
+    "transport": {
+      "response_characters": 11223132,
+      "request_characters": 4437769,
+      "http_round_trip_seconds": 19.294243791,
+      "request_serialization_seconds": 0.047976709,
+      "response_decode_seconds": 0.03131775
+    }
+  },
+  "coldDefaultStep1": {
+    "task": 2948,
+    "count": 50,
+    "incremental": {
+      "dependency_checked": true,
+      "reused_blocks": 0,
+      "recomputed_blocks": 252
+    },
+    "timing": {
+      "algorithm_seconds": 5.775102666026214,
+      "gateway_validation_seconds": 0.016767625,
+      "gateway_configuration_seconds": 2.4647905,
+      "gateway_configuration_breakdown": {
+        "field_access_seconds": 0.002615625,
+        "engineering_defaults_cache_seconds": 0.003380875,
+        "field_defaults_total_seconds": 0.006014625,
+        "confirmation_total_seconds": 0.007592167,
+        "require_confirmation_total_seconds": 0.007672416,
+        "request_policy_merge_seconds": 0.000016083,
+        "trajectory_input_binding_seconds": 2.451067916
+      },
+      "gateway_authorization_seconds": 0.004071292,
+      "gateway_snapshot_seconds": 0.017640792,
+      "mode": "MANUAL",
+      "scope": "REQUEST_TO_RESULT_COMMIT",
+      "origin": "MANUAL_REQUEST",
+      "started_at_epoch_ms": 1796402760431,
+      "job_started_at_epoch_ms": 1796402760431,
+      "algorithm_http_seconds": 7.160799167,
+      "input_preparation_seconds": 2.503285041,
+      "queue_and_upstream_seconds": 0,
+      "complete": true,
+      "persistence_breakdown": {
+        "profile_blocks_seconds": 0.110220417,
+        "task_and_pairs_seconds": 0.0358545,
+        "alarms_seconds": 0.001743334
+      },
+      "completed_at_epoch_ms": 1796402770248,
+      "job_execution_seconds": 9.817290958,
+      "result_persistence_seconds": 0.15320675,
+      "end_to_end_seconds": 9.817290958,
+      "response_serialization_seconds": 0.001357792,
+      "gateway_total_seconds": 9.830246333,
+      "max_wait_seconds": 30,
+      "time_limit_reached": false,
+      "gateway_non_algorithm_seconds": 2.6694471659999994
+    },
+    "transport": {
+      "response_characters": 123387,
+      "request_characters": 4454650,
+      "http_round_trip_seconds": 6.826251417,
+      "request_serialization_seconds": 0.058806333,
+      "response_decode_seconds": 0.001296958
+    },
+    "note": "算法首次完整重算；未启用有效 cProfile 记录"
+  },
+  "finalColdDefaultStep1": {
+    "task": 2977,
+    "count": 50,
+    "timing": {
+      "algorithm_seconds": 10.627410792018054,
+      "gateway_validation_seconds": 0.051475166,
+      "gateway_configuration_seconds": 6.032449333,
+      "gateway_configuration_breakdown": {
+        "field_access_seconds": 0.002763459,
+        "engineering_defaults_cache_seconds": 0.006040875,
+        "field_defaults_total_seconds": 0.008823375,
+        "confirmation_total_seconds": 0.013358959,
+        "require_confirmation_total_seconds": 0.01340725,
+        "request_policy_merge_seconds": 0.000020458,
+        "trajectory_input_binding_seconds": 6.010176917
+      },
+      "gateway_authorization_seconds": 0.0841205,
+      "gateway_snapshot_seconds": 0.3387085,
+      "mode": "MANUAL",
+      "scope": "REQUEST_TO_RESULT_COMMIT",
+      "origin": "MANUAL_REQUEST",
+      "started_at_epoch_ms": 1796403106455,
+      "job_started_at_epoch_ms": 1796403106455,
+      "algorithm_http_seconds": 12.886511875,
+      "input_preparation_seconds": 6.506777167,
+      "queue_and_upstream_seconds": 0,
+      "complete": true,
+      "persistence_breakdown": {
+        "profile_blocks_seconds": 0.025350375,
+        "task_and_pairs_seconds": 0.0252745,
+        "alarms_seconds": 0.0014445
+      },
+      "completed_at_epoch_ms": 1796403125905,
+      "job_execution_seconds": 19.449813334,
+      "result_persistence_seconds": 0.056524292,
+      "end_to_end_seconds": 19.449813334,
+      "response_serialization_seconds": 0.0014935,
+      "gateway_total_seconds": 19.458103042,
+      "max_wait_seconds": 30,
+      "time_limit_reached": false,
+      "gateway_non_algorithm_seconds": 6.571591167000001
+    },
+    "transport": {
+      "response_characters": 123388,
+      "request_characters": 4453444,
+      "http_round_trip_seconds": 12.568155834,
+      "request_serialization_seconds": 0.100226625,
+      "response_decode_seconds": 0.00091975
+    },
+    "incremental": {
+      "dependency_checked": true,
+      "reused_blocks": 0,
+      "recomputed_blocks": 252
+    }
+  },
+  "restoredNeighbors": {
+    "exactMatch": true,
+    "includedWellboreIds": [
+      487,
+      488,
+      489,
+      490,
+      491,
+      492,
+      493,
+      494,
+      495,
+      496,
+      497,
+      498,
+      499,
+      501
+    ]
+  },
+  "automaticRestoreVerification": {
+    "checkedAt": "2026-12-04T17:00:26.533Z",
+    "task": 3015,
+    "neighborCount": 14,
+    "networkIsCurrent": true,
+    "evaluationState": "CURRENT",
+    "waitingForLatest": false,
+    "originalNeighborSelectionExactMatch": true,
+    "latestJobs": [
+      {
+        "jobId": 16513,
+        "eventId": 18412,
+        "stage": "LEARNING",
+        "status": "SUCCEEDED",
+        "result": {
+          "message": "已通知后台增量训练调度器"
+        }
+      },
+      {
+        "jobId": 16512,
+        "eventId": 18412,
+        "stage": "PREDICTION",
+        "status": "WAITING_TRIGGER",
+        "result": {
+          "message": "输入未变化，复用已完成结果"
+        }
+      },
+      {
+        "jobId": 16511,
+        "eventId": 18412,
+        "stage": "COLLISION",
+        "status": "WAITING_TRIGGER",
+        "result": {
+          "message": "输入未变化，复用已完成结果"
+        }
+      },
+      {
+        "jobId": 16510,
+        "eventId": 18412,
+        "stage": "PREPARE",
+        "status": "SUCCEEDED",
+        "result": {
+          "reference_version": 939
+        }
+      },
+      {
+        "jobId": 16505,
+        "eventId": 18404,
+        "stage": "REPLANNING_ASSESSMENT",
+        "status": "SUCCEEDED",
+        "result": {
+          "status": "COMPLETED",
+          "timing": {
+            "mode": "AUTOMATIC",
+            "scope": "EVENT_TO_RESULT_COMMIT",
+            "origin": "EVENT",
+            "complete": true,
+            "algorithm_seconds": 5.584866583987605,
+            "end_to_end_seconds": 962.026993792,
+            "started_at_epoch_ms": 1796402633630,
+            "completed_at_epoch_ms": 1796403595657,
+            "job_execution_seconds": 10.387993792,
+            "persistence_breakdown": {
+              "alarms_seconds": 0.014892583,
+              "profile_blocks_seconds": 0.066550292,
+              "task_and_pairs_seconds": 0.072013
+            },
+            "algorithm_http_seconds": 5.761348625,
+            "job_started_at_epoch_ms": 1796403585269,
+            "input_preparation_seconds": 1.569600334,
+            "trigger_to_result_seconds": 962.027,
+            "queue_and_upstream_seconds": 951.639,
+            "result_persistence_seconds": 3.057044833,
+            "upstream_preparation_seconds": 14.731369333
+          },
+          "message": "",
+          "record_key": "COLLISION:3017",
+          "elapsed_seconds": 10.380729042,
+          "input_is_current": true,
+          "covered_through_md": 2764
+        }
+      }
+    ]
+  }
+}

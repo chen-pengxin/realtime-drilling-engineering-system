@@ -36,13 +36,13 @@
       <template #input>
         <el-alert v-if="realtimeAlert" title="已从实时防碰预警进入绕障再规划" :description="realtimeAlertDescription" type="warning" show-icon :closable="false" />
         <el-form label-position="top" class="task-form"><el-form-item label="再规划场景"><el-select v-model="sceneMode"><el-option label="自动识别" value="AUTO"/><el-option v-for="s in planningScenes" :key="s.value" :label="s.label" :value="s.value"/></el-select></el-form-item><div class="field-help">{{sceneLabel}}：{{sceneMode==='AUTO'?recognizedScene.reason:'已选择该场景的独立配置'}}</div><div v-if="trendAssessment?.scene_audit?.planes" class="field-help">Np单根范围终点测深：{{num(trendAssessment.scene_audit.prediction_window?.trend_end_md)}} m，已评价{{trendAssessment.scene_audit.plane_samples?.length||0}}个预测位置。<span v-for="(plane,key) in trendAssessment.scene_audit.planes" :key="key">{{({horizontal:'水平面',vertical:'垂直剖面',normal:'法平面'})[key]}}：{{plane.enabled?`${num(plane.value_m)} m（MD ${num(plane.md)}）/ 允许 ${plane.threshold_m} m${plane.exceeded?'（超限）':''}`:'未参与'}}；</span></div><el-collapse v-model="inputSections"><el-collapse-item title="井眼与测斜版本" name="well">
-          <el-form-item label="正钻井眼"><el-cascader v-model="task.borePath.value" :options="task.wellboreOptions.value" :props="{emitPath:true,checkStrictly:false}" :show-all-levels="true" filterable clearable placeholder="区块 / 井场 / 井 / 井眼" style="width:100%" /></el-form-item>
-          <el-form-item label="当前实钻版本"><el-select v-model="versionId" filterable style="width:100%" @change="task.loadDetail"><el-option v-for="v in versions" :key="v.survey_version_id" :value="v.survey_version_id" :label="`v${v.version_no} · MD ${num(v.max_md)} m`" /></el-select></el-form-item>
-          <div v-if="planningStart" class="start-state"><b>{{ form.startFrom==='SURFACE'?'井口':'最新测点' }} · MD {{ num(planningStart.md) }} m</b><span>INC {{ num(planningStart.inclination) }}° · AZI {{ num(planningStart.azimuth) }}°</span><small>N {{ num(planningStart.north) }} · E {{ num(planningStart.east) }} · TVD {{ num(planningStart.tvd) }}</small></div>
+          <el-form-item label="规划井眼（正钻 / 待钻设计）"><el-cascader v-model="task.borePath.value" :options="task.wellboreOptions.value" :props="{emitPath:true,checkStrictly:false}" :show-all-levels="true" filterable clearable placeholder="区块 / 井场 / 井 / 井眼" style="width:100%" /></el-form-item>
+          <el-form-item :label="task.referenceKind.value==='DESIGN'?'当前设计版本':'当前实钻版本'"><el-select v-model="versionId" filterable style="width:100%" @change="task.loadDetail"><el-option v-for="v in versions" :key="v.survey_version_id" :value="v.survey_version_id" :label="`v${v.version_no} · MD ${num(v.max_md)} m`" /></el-select></el-form-item>
+          <div v-if="planningStart" class="start-state"><b>{{ task.referenceKind.value==='DESIGN'?'设计起点':form.startFrom==='SURFACE'?'井口':'最新测点' }} · MD {{ num(planningStart.md) }} m</b><span>INC {{ num(planningStart.inclination) }}° · AZI {{ num(planningStart.azimuth) }}°</span><small>N {{ num(planningStart.north) }} · E {{ num(planningStart.east) }} · TVD {{ num(planningStart.tvd) }}</small></div>
           </el-collapse-item><el-collapse-item title="井身信息" name="wellInfo">
           <el-form-item label="井型"><el-radio-group v-model="form.wellType"><el-radio value="VERTICAL">直井</el-radio><el-radio value="DIRECTIONAL">定向井</el-radio></el-radio-group></el-form-item>
-          <el-form-item label="规划起算点"><el-radio-group v-model="form.startFrom"><el-radio value="SURFACE">井口</el-radio><el-radio value="LAST_SURVEY">最新测点</el-radio></el-radio-group></el-form-item>
-          <div class="field-help">井口使用井眼基本资料中的井口位置；最新测点使用当前实钻版本的末测点。</div>
+          <el-form-item label="规划起算点"><el-radio-group v-model="form.startFrom" :disabled="task.referenceKind.value==='DESIGN'"><el-radio value="SURFACE">井口</el-radio><el-radio value="LAST_SURVEY">最新测点</el-radio></el-radio-group></el-form-item>
+          <div class="field-help">设计井默认从井口起算；井口首直井段最小 {{configForm.algorithmDefaults.planning.surfaceDefaults?.initialVerticalMinimumM??300}} m，其他直线段使用普通段长约束。默认值可在工程参数管理中修改。</div>
         </el-collapse-item><el-collapse-item title="算法配置" name="solver"><el-form-item label="求解器"><el-select v-model="form.solver" style="width:100%"><el-option v-for="s in solverOptions" :key="s" :label="solverLabel(s)" :value="s" /></el-select></el-form-item>
           <div class="two-fields"><el-form-item label="轨迹段组合"><el-select v-model="nativeTrajectoryMode" style="width:100%"><el-option v-for="mode in trajectoryModes" :key="mode" :label="trajectoryModeLabel(mode)" :value="mode" /></el-select></el-form-item><el-form-item label="轨迹段数"><el-select v-model="nativeSegmentCount" style="width:100%"><el-option v-for="count in segmentCounts" :key="count" :label="`${count} 段（${segmentSequence(count)}）`" :value="count" /></el-select></el-form-item></div>
           <el-form-item label="圆弧段计算模型"><el-select v-model="nativeArcSegmentModel" style="width:100%"><el-option v-for="model in arcSegmentModels" :key="model" :label="arcSegmentModelLabel(model)" :value="model" /></el-select></el-form-item>
@@ -73,8 +73,8 @@
         <ReplanningDesignTables v-loading="historyResultLoading" :result="tableDisplayResult" :reference="detail?.reference||{}" :target-mds="task.designTargets.value.map(p=>p.md)" />
       </template>
       <template #context>
-        <el-descriptions :column="1" border><el-descriptions-item label="工程路径">{{ boreLabel || '—' }}</el-descriptions-item><el-descriptions-item label="实钻版本">{{ currentVersionLabel }}</el-descriptions-item><el-descriptions-item label="最新 MD">{{ num(lastSurvey?.md) }} m</el-descriptions-item><el-descriptions-item label="数据时间">{{ lastSurvey?.recorded_at || lastSurvey?.survey_time || '—' }}</el-descriptions-item></el-descriptions>
-        <el-tag :type="lastSurvey ? 'success' : 'info'" class="source-tag">{{ lastSurvey ? '已加载实钻测斜版本' : '尚未加载测斜版本' }}</el-tag>
+        <el-descriptions :column="1" border><el-descriptions-item label="工程路径">{{ boreLabel || '—' }}</el-descriptions-item><el-descriptions-item :label="task.referenceKind.value==='DESIGN'?'设计版本':'实钻版本'">{{ currentVersionLabel }}</el-descriptions-item><el-descriptions-item label="最新 MD">{{ num(lastSurvey?.md) }} m</el-descriptions-item><el-descriptions-item label="数据时间">{{ lastSurvey?.recorded_at || lastSurvey?.survey_time || '—' }}</el-descriptions-item></el-descriptions>
+        <el-tag :type="lastSurvey ? 'success' : 'info'" class="source-tag">{{ lastSurvey ? (task.referenceKind.value==='DESIGN'?'已加载设计轨迹版本':'已加载实钻测斜版本') : '尚未加载测斜版本' }}</el-tag>
       </template>
       <template #original><div class="workspace-scroll original-table"><div class="table-caption">原始轨道设计表{{ design?.version_no ? ` · v${design.version_no}` : '' }}</div><el-table :data="originalRows" height="100%" empty-text="暂无原始轨道设计表"><el-table-column prop="sequence" label="序号" width="64"/><QuantityColumn prop="md" label="MD（m）" min-width="100"/><QuantityColumn prop="north" label="北坐标（m）" min-width="110"/><QuantityColumn prop="east" label="东坐标（m）" min-width="110"/><QuantityColumn prop="tvd" label="垂深（m）" min-width="100"/><QuantityColumn prop="inclination" label="井斜（°）" min-width="95"/><QuantityColumn prop="azimuth" label="方位（°）" min-width="95"/><QuantityColumn prop="dogleg" label="狗腿度（°/30m）" min-width="135"/><el-table-column prop="remark" label="备注" min-width="180"/></el-table></div></template>
       <template #survey><div class="survey-program-page"><el-descriptions :column="2" border title="测斜报告"><el-descriptions-item label="施工单位">{{ surveyHeader.operator || '—' }}</el-descriptions-item><el-descriptions-item label="项目">{{ surveyHeader.project || '—' }}</el-descriptions-item><el-descriptions-item label="井场">{{ surveyHeader.field || currentFieldName || '—' }}</el-descriptions-item><el-descriptions-item label="井">{{ surveyHeader.well || bore?.well_name || '—' }}</el-descriptions-item><el-descriptions-item label="井眼">{{ surveyHeader.wellbore || boreLabel || '—' }}</el-descriptions-item><el-descriptions-item label="设计">{{ surveyHeader.design || '—' }}</el-descriptions-item><el-descriptions-item label="本地坐标参考">{{ surveyHeader.coordinate || '—' }}</el-descriptions-item><el-descriptions-item label="TVD 基准">{{ surveyHeader.tvdReference || '—' }}</el-descriptions-item><el-descriptions-item label="MD 基准">{{ surveyHeader.mdReference || '—' }}</el-descriptions-item><el-descriptions-item label="北向参考">{{ surveyHeader.northReference || '—' }}</el-descriptions-item><el-descriptions-item label="测斜计算方法">{{ surveyHeader.calculationMethod || '—' }}</el-descriptions-item><el-descriptions-item label="数据库">{{ surveyHeader.database || '—' }}</el-descriptions-item></el-descriptions><div class="table-caption">测斜工具分段 <span v-if="surveyHeader.surveyProgramDate">· 日期 {{ surveyHeader.surveyProgramDate }}</span></div><el-table :data="surveyProgramRows" border empty-text="原文未提供测斜程序"><el-table-column type="index" label="序号" width="64"/><el-table-column prop="from_md" label="起始井深（m）" width="130"/><el-table-column prop="to_md" label="终止井深（m）" width="130"/><el-table-column prop="survey" label="测量记录（井眼）" min-width="190"/><el-table-column prop="tool_name" label="工具名称" min-width="180"/><el-table-column prop="description" label="说明" min-width="280" show-overflow-tooltip/></el-table><div class="field-help">字段顺序和内容按附件原始测斜报告表格组织；没有原文证据的字段保持空值。</div></div></template>
@@ -101,6 +101,8 @@ import NeighborSelector from '../../layout/NeighborSelector.vue'
 import CollisionResults from '../../layout/CollisionResults.vue'
 import {useTrajectoryTask} from '../../composables/useTrajectoryTask'
 import {setNeighborIncluded} from '@/utils/neighborSelection'
+import {surfacePlanningDefaults} from '@/utils/surfacePlanning'
+import {segmentRows} from '@/utils/segmentConstraints'
 import {normalizeScene,planningScenes,sceneProfiles,recognizePlanningScene,planningTargetRegion} from '@/utils/replanningScenarios'
 import {engineCatalog} from '@/api/drillingRegistry'
 import {downloadBlob} from '@/api/drillingRegistry'
@@ -131,12 +133,13 @@ const segmentSequence=(count)=>{
   const other=first==='直线'?'圆弧':'直线'
   return Array.from({length:n},(_,index)=>index%2===0?first:other).join('—')
 }
-const realtimeAlert=computed(()=>String(route.query.alert||'')==='collision'),realtimeAlertDescription=computed(()=>`预测钻头 MD ${route.query.predictedMd||'—'} m，风险邻井 ${route.query.neighborId||'—'}。请确认终点和分段约束后生成方案。`),lastSurvey=computed(()=>detail.value?.stations?.at(-1)),planningStart=computed(()=>{if(form.startFrom!=='SURFACE')return lastSurvey.value;const first=detail.value?.stations?.[0]||{};const ref=detail.value?.reference||{};return {md:0,inclination:first.inclination||0,azimuth:first.azimuth||0,north:ref.wellhead_north??ref.origin_north??first.north??0,east:ref.wellhead_east??ref.origin_east??first.east??0,tvd:ref.wellhead_tvd??ref.origin_tvd??first.tvd??0}}),currentVersion=computed(()=>versions.value.find(v=>Number(v.survey_version_id)===Number(versionId.value))),boreLabel=computed(()=>bore.value?label(bore.value):''),datum=computed(()=>detail.value?.reference?.depth_datum||'—'),currentVersionLabel=computed(()=>currentVersion.value?`v${currentVersion.value.version_no} · MD ${num(currentVersion.value.max_md)} m`:'—'),inputVersionSummary=computed(()=>`${versionId.value||'—'} + ${selectedNeighbors.value.length} 个邻井版本`),surveyProgramRows=computed(()=>{const rows=detail.value?.reference?.survey_tool_program||detail.value?.reference?.survey_program||detail.value?.survey_tool_program||[];return Array.isArray(rows)?rows:[]}),surveyHeader=computed(()=>{const ref=detail.value?.reference||{};return {operator:ref.operator_name||ref.operator,project:ref.project||ref.project_name,field:ref.field,well:ref.well||ref.well_name,wellbore:ref.wellbore||ref.wellbore_name,design:ref.design||ref.design_name,coordinate:ref.coordinate_system_text||ref.local_coordinate_reference,tvdReference:ref.depth_datum||ref.tvd_reference,mdReference:ref.md_datum||ref.md_reference,northReference:ref.north_reference,calculationMethod:ref.survey_calculation_method,database:ref.database,surveyProgramDate:ref.survey_program_date||ref.survey_program_date_text}})
+const realtimeAlert=computed(()=>String(route.query.alert||'')==='collision'),realtimeAlertDescription=computed(()=>`预测钻头 MD ${route.query.predictedMd||'—'} m，风险邻井 ${route.query.neighborId||'—'}。请确认终点和分段约束后生成方案。`),lastSurvey=computed(()=>detail.value?.stations?.at(-1)),planningStart=computed(()=>{if(task.referenceKind.value==='DESIGN'){const first=detail.value?.stations?.[0];return first?{...first,inclination:0}:null;}if(form.startFrom!=='SURFACE')return lastSurvey.value;const first=detail.value?.stations?.[0]||{};const ref=detail.value?.reference||{};return {md:0,inclination:0,azimuth:first.azimuth||0,north:ref.wellhead_north??ref.origin_north??first.north??0,east:ref.wellhead_east??ref.origin_east??first.east??0,tvd:ref.wellhead_tvd??ref.origin_tvd??first.tvd??0}}),currentVersion=computed(()=>versions.value.find(v=>Number(v.survey_version_id)===Number(versionId.value))),boreLabel=computed(()=>bore.value?label(bore.value):''),datum=computed(()=>detail.value?.reference?.depth_datum||'—'),currentVersionLabel=computed(()=>currentVersion.value?`v${currentVersion.value.version_no} · MD ${num(currentVersion.value.max_md)} m`:'—'),inputVersionSummary=computed(()=>`${versionId.value||'—'} + ${selectedNeighbors.value.length} 个邻井版本`),surveyProgramRows=computed(()=>{const rows=detail.value?.reference?.survey_tool_program||detail.value?.reference?.survey_program||detail.value?.survey_tool_program||[];return Array.isArray(rows)?rows:[]}),surveyHeader=computed(()=>{const ref=detail.value?.reference||{};return {operator:ref.operator_name||ref.operator,project:ref.project||ref.project_name,field:ref.field,well:ref.well||ref.well_name,wellbore:ref.wellbore||ref.wellbore_name,design:ref.design||ref.design_name,coordinate:ref.coordinate_system_text||ref.local_coordinate_reference,tvdReference:ref.depth_datum||ref.tvd_reference,mdReference:ref.md_datum||ref.md_reference,northReference:ref.north_reference,calculationMethod:ref.survey_calculation_method,database:ref.database,surveyProgramDate:ref.survey_program_date||ref.survey_program_date_text}})
 const recognitionTarget=computed(()=>planningTargetRegion({...((design.value?.stations||[]).at(-1)||{north:form.north,east:form.east,tvd:form.tvd}),tolerance:configForm.algorithmDefaults.planning.targetToleranceM??.5},task.designTargets.value))
 const geometricScene=computed(()=>recognizePlanningScene(planningStart.value,recognitionTarget.value,baseTrajectories.value.filter(t=>t.kind==='NEIGHBOR').map(t=>t.points||[]),form.centerlineMinDistance,realtimeAlert.value))
 // Geometry alone cannot certify safety: SF may be unsafe even beyond 5 m.
 const trendAssessment=shallowRef(null),trendAssessmentError=ref('')
 const recognizedScene=computed(()=>{
+ if(task.referenceKind.value==='DESIGN')return {scene:'DEVIATION',requiresAdjustment:true,reason:'调整待钻设计：从设计起点按目标与约束重新规划，不依赖实钻预测'}
  const audit=trendAssessment.value?.scene_audit
  return audit?{...audit,requiresAdjustment:audit.requires_adjustment}:{scene:'PENDING',requiresAdjustment:false,reason:trendAssessmentError.value||geometricScene.value.reason}
 })
@@ -222,7 +225,7 @@ function planningPayload(){
 const assessmentInputKey=computed(()=>JSON.stringify([task.targetEligible.value,!!task.historySnapshot.value,fieldId.value,versionId.value,detail.value?.quality_status,task.inputsLoading.value,pendingNeighborConfirmation.value,selectedNeighbors.value.map(n=>[n.well_id,n.survey_version_id]),recognitionTarget.value,planningStart.value,geometricScene.value,referenceSettings.value,form.targetTolerance,form.minimumSf,configForm.algorithmDefaults.prediction,configForm.algorithmDefaults.planning.deviation,configForm.algorithmDefaults.errorModel,configForm.algorithmDefaults.thresholds]))
 watch(assessmentInputKey,()=>{
   cancelTrendAssessment();trendAssessmentError.value=''
-  if(task.inputsLoading.value||!task.targetEligible.value||task.historySnapshot.value||!detail.value||!versionId.value||!planningStart.value||pendingNeighborConfirmation.value)return
+  if(task.referenceKind.value==='DESIGN'||task.inputsLoading.value||!task.targetEligible.value||task.historySnapshot.value||!detail.value||!versionId.value||!planningStart.value||pendingNeighborConfirmation.value)return
   const serial=assessmentSerial
   assessmentTimer=setTimeout(async()=>{
     assessmentController=new AbortController()
@@ -242,7 +245,7 @@ async function solve(){
   if(inputIssue){ElMessage.warning(inputIssue);return}
   if(!adjustmentRequired.value){ElMessage.info(recognizedScene.value.reason);return}
   if(pendingNeighborConfirmation.value){ElMessage.warning('请先保存确认所选邻井关系');return}
-  if(!detail.value||!versionId.value){ElMessage.warning('请选择已复核的实钻轨迹版本');return}
+  if(!detail.value||!versionId.value){ElMessage.warning('请选择已复核的轨迹版本');return}
   if(!form.north&&!form.east&&!form.tvd){ElMessage.warning('请配置轨迹终点');return}
   const request=++solveSerial,field=fieldId.value,version=versionId.value,clientStarted=performance.now()
   solveController=new AbortController();busy.value=true;solveError.value='';clientSeconds.value=null;solveStarted.value=Date.now();elapsedSeconds.value=0
@@ -254,6 +257,7 @@ async function solve(){
     if(request!==solveSerial||field!==fieldId.value||version!==versionId.value)return
     if(response.status==='NOT_REQUIRED'){result.value=null;tableDisplayResult.value=null;ElMessage.info(response.message||'当前趋势无需再规划');return}
     result.value=response
+    if(response.status==='FAILED')solveError.value=response.constraint_violations?.join('；')||'求解未完成，请检查目标及约束'
     tableDisplayResult.value=response
     selectedTablePlan.value='latest'
     clientSeconds.value=(performance.now()-clientStarted)/1000
@@ -320,9 +324,26 @@ function applyScene(){
     constraintMode.value=p.constraintMode||'GLOBAL';nativeTrajectoryMode.value=p.nativeOptions?.trajectory_mode||'arc-straight';nativeArcSegmentModel.value=p.nativeOptions?.arc_segment_model||'minimum_curvature';nativeSegmentCount.value=Number(p.nativeOptions?.n_segments||3);segmentConstraints.value=deepCopy(p.segmentBounds||[])
   }
   restoreSceneNeighbors(saved)
+  if(!saved)applySurfaceDefaults()
 }
 watch([activeScene,profiles,sceneContext],applyScene,{immediate:true})
 watch(neighbors,()=>restoreSceneNeighbors(sceneDrafts[activeScene.value]))
+function applySurfaceDefaults(){
+ if(task.referenceKind.value==='DESIGN')form.startFrom='SURFACE'
+ if(task.inputsLoading.value||!detail.value||task.historySnapshot.value||(task.referenceKind.value!=='DESIGN'&&form.startFrom!=='SURFACE'))return
+ const defaults=configForm.algorithmDefaults.planning.surfaceDefaults
+ if(!defaults||defaults.enabled===false||sceneDrafts[activeScene.value])return
+ const selected=surfacePlanningDefaults(defaults,recognitionTarget.value.kind)
+ nativeTrajectoryMode.value=selected.mode;nativeSegmentCount.value=selected.count
+ form.maxSegmentLength=defaults.maxSegmentLengthM
+ segmentConstraints.value=segmentRows(selected.mode,selected.count,{minLength:form.minSegmentLength,maxLength:form.maxSegmentLength,minDls:form.minDogleg,maxDls:form.maxDogleg},segmentConstraints.value)
+ if(defaults.initialVerticalEnabled!==false&&selected.mode==='straight-arc'&&segmentConstraints.value.length){
+  const first=segmentConstraints.value[0]
+  first.minLength=Math.max(Number(first.minLength||form.minSegmentLength),Number(defaults.initialVerticalMinimumM))
+  first.minDls=0;first.maxDls=0
+ }
+}
+watch(()=>[task.referenceKind.value,detail.value?.survey_version_id,versionId.value,task.inputsLoading.value,activeScene.value,form.startFrom,recognitionTarget.value.kind,JSON.stringify(configForm.algorithmDefaults.planning.surfaceDefaults)],applySurfaceDefaults,{flush:'post'})
 watch(design,d=>{if(d?.stations?.length&&!activePlanning.value.target&&!sceneDrafts[activeScene.value]){const end=d.stations.at(-1);Object.assign(form,{north:end.north,east:end.east,tvd:end.tvd,targetInclination:end.inclination,targetAzimuth:end.azimuth})}})
 watch(trajectoryModes,rows=>{if(!rows.includes(nativeTrajectoryMode.value))nativeTrajectoryMode.value=rows[0]},{immediate:true})
 watch(segmentCounts,rows=>{if(!rows.includes(nativeSegmentCount.value))nativeSegmentCount.value=rows[0]},{immediate:true})

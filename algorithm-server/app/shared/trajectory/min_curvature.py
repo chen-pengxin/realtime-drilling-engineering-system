@@ -46,6 +46,13 @@ def canonical_stations(rows):
     """
     if not rows:return []
     values=np.asarray([[r[k] for k in ('md','inclination','azimuth','north','east','tvd')] for r in rows],float)
+    return canonical_station_values(values)
+
+
+def canonical_station_values(values):
+    """Apply the same survey checks and dogleg calculation to a numeric matrix."""
+    values=np.array(values,dtype=float,copy=True)
+    if values.ndim!=2 or values.shape[1]!=6 or not len(values):raise ValueError('归算轨迹须包含六列测点数据')
     if not np.isfinite(values).all() or np.any(values[:,0]<0) or np.any((values[:,1]<0)|(values[:,1]>180)):
         raise ValueError('测点必须为有限数，MD≥0、井斜0～180°，归算坐标须完整')
     lengths=np.diff(values[:,0])

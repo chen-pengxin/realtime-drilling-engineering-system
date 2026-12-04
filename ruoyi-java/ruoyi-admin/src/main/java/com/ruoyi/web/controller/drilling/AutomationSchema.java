@@ -13,6 +13,8 @@ final class AutomationSchema {
     column(db,"drilling_automation_event","event_type","VARCHAR(24) NOT NULL DEFAULT 'VERSION_CHANGED'");
     column(db,"drilling_automation_event","timing_json","LONGTEXT NULL");
     column(db,"drilling_automation_scope","relations_hash","CHAR(64) NOT NULL DEFAULT ''");
+    if(db.queryForObject("SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='drilling_automation_job' AND INDEX_NAME='ix_automation_stage_event'",Integer.class)==0)
+      db.execute("CREATE INDEX ix_automation_stage_event ON drilling_automation_job(field_id,wellbore_id,stage,event_id,status)");
     if(db.queryForObject("SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='drilling_automation_job' AND INDEX_NAME='ix_automation_bore_history'",Integer.class)==0)
       db.execute("CREATE INDEX ix_automation_bore_history ON drilling_automation_job(field_id,wellbore_id,job_id)");
     if(db.queryForObject("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='anti_collision_task' AND COLUMN_NAME='trajectory_scope'",Integer.class)==0){

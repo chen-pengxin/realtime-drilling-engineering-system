@@ -56,7 +56,10 @@ public class NativeEngineSupport {
   @SuppressWarnings("unchecked")
   public Map<String, Object> json(String path, Object body) {
     if("/anti-collision/network-scan".equals(path) && body instanceof Map<?,?> request) {
-      var complete=new LinkedHashMap<String,Object>();request.forEach((k,v)->complete.put(k.toString(),v));
+      var complete=new LinkedHashMap<String,Object>();request.forEach((k,v)->{if(!k.toString().startsWith("_"))complete.put(k.toString(),v);});
+      // Audit metadata stays on the authoritative gateway request/snapshot.
+      // Numerical scanning reads geometry, topology and uncertainty only.
+      complete.remove("input_versions");complete.remove("evaluation_context");
       var keys=new ArrayList<String>();var neighbors=new ArrayList<Map<String,Object>>();
       for(Object item:(List<?>)complete.get("neighbors")) {
         // These are already canonical server-bound inputs. Normalizing a
@@ -67,14 +70,16 @@ public class NativeEngineSupport {
         String key=hash(SurveyVersionMetadata.canonical(identity));row.put("geometry_key",key);keys.add(key);neighbors.add(row);
       }
       complete.put("neighbors",neighbors);var compact=new LinkedHashMap<>(complete);var sent=new ArrayList<Map<String,Object>>();
-      for(var row:neighbors){var copy=new LinkedHashMap<>(row);if(collisionGeometry.containsKey(row.get("geometry_key")))copy.remove("stations");sent.add(copy);}
+      for(var row:neighbors)sent.add(CollisionGeometryWire.neighbor(row,collisionGeometry.containsKey(row.get("geometry_key"))));
       compact.put("neighbors",sent);
       Map<String,Object> result;
       try {result=jsonRequest(path,compact);}catch(IllegalArgumentException error){
         if(error.getMessage()==null||!error.getMessage().contains("COLLISION_GEOMETRY_CACHE_MISS"))throw error;
         // Pure evaluation only: a restarted/evicted worker safely requests
         // full immutable geometry before doing numerical work or persistence.
-        collisionGeometry.clear();result=jsonRequest(path,complete);
+        collisionGeometry.clear();
+        complete.put("neighbors",neighbors.stream().map(row->CollisionGeometryWire.neighbor(row,false)).toList());
+        result=jsonRequest(path,complete);
       }
       for(String key:keys)collisionGeometry.put(key,true);return result;
     }
@@ -83,6 +88,9 @@ public class NativeEngineSupport {
 
   private Map<String,Object> jsonRequest(String path,Object body) {
     try {
+      long serializationStarted=System.nanoTime();
+      String encoded=body==null?null:JSON.toJSONString(body,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect);
+      long serialized=System.nanoTime();
       var builder =
           com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(endpoint(path))).timeout(Duration.ofSeconds(path.equals("/engine/validate") ? 15 : path.equals("/survey/reduce") ? 30 : 180));
       var req =
@@ -90,17 +98,24 @@ public class NativeEngineSupport {
               ? builder.GET().build()
               : builder
                   .header("Content-Type", "application/json")
-                  .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(body,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect)))
+                  .POST(HttpRequest.BodyPublishers.ofString(encoded))
                   .build();
       // A pooled keep-alive connection may be reset while the algorithm
       // process stays healthy. Retry only pure view sampling / GET reads;
       // replaying a solve, import or publication could duplicate side effects.
       var res = sendJson(req, body == null || "/survey/sample".equals(path));
+      long returned=System.nanoTime();
       if(res.statusCode()>=500)throw new IllegalStateException("计算工作进程暂时不可用："+res.body().substring(0,Math.min(800,res.body().length())));
       if (res.statusCode() >= 300)
         throw new IllegalArgumentException(
             "计算服务拒绝请求：" + res.body().substring(0, Math.min(1000, res.body().length())));
-      return JSON.parseObject(res.body(), Map.class);
+      var result=JSON.parseObject(res.body(), Map.class);
+      if("/anti-collision/network-scan".equals(path))result.put("transport_timing",Map.of(
+          "request_serialization_seconds",(serialized-serializationStarted)/1e9,
+          "http_round_trip_seconds",(returned-serialized)/1e9,
+          "response_decode_seconds",(System.nanoTime()-returned)/1e9,
+          "request_characters",encoded.length(),"response_characters",res.body().length()));
+      return result;
     } catch (IllegalArgumentException | IllegalStateException e) {
       throw e;
     } catch (InterruptedException e) {

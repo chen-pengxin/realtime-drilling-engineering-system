@@ -69,7 +69,7 @@ public final class AutomationPolicy {
   }
   public static boolean enabled(Map<String,Object> p,String key){return Boolean.TRUE.equals(p.get(key));}
   static boolean eventEnabled(Map<String,Object> policy,Object type){
-    return contains(policy,"triggerEvents","MODEL_CHANGED".equals(type)?"CONFIG_CHANGED":type);
+    return contains(policy,"triggerEvents","MODEL_CHANGED".equals(type)?"CONFIG_CHANGED":"NEIGHBORS_CHANGED".equals(type)?"SCOPE_CHANGED":type);
   }
   static boolean collisionConfigurationMatches(Map<String,Object> previous,Map<String,Object> current){
     var a=new TreeMap<String,Object>(previous);var b=new TreeMap<String,Object>(current);

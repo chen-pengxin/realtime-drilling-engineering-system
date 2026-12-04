@@ -168,7 +168,7 @@ public class PredictionTaskController
                 inputFileId, surveyVersionId,
                 number(payload.get("prediction_step"), 9.0), text(payload.get("model_version")),
                 textOr(payload.get("device"), "auto"), textOr(task.get("status"), "MODEL_NOT_CONFIGURED"),
-                json(payload.get("input_summary")), JSON.toJSONString(task), ShiroUtils.getLoginName());
+                JSON.toJSONString(Map.of("prediction_configuration",DrillingAlgorithmDefaults.merged(configRow.get("algorithm_defaults_json")).get("prediction"))), JSON.toJSONString(task), ShiroUtils.getLoginName());
         Long centerSourceId=jdbc.queryForObject("SELECT prediction_id FROM prediction_task WHERE task_id=?",Long.class,externalId);
         centerSnapshots.capture("PREDICTION",centerSourceId,fieldId,payload,configRow,executionStarted);
         return response;

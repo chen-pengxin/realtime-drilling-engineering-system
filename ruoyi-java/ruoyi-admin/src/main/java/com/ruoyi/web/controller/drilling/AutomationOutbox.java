@@ -41,6 +41,6 @@ public class AutomationOutbox {
       +"SELECT x.field_id,MIN(h.wellbore_id),MIN(h.survey_version_id),'ACTUAL',CONCAT(?,':',x.field_id),? "
       +"FROM drilling_trajectory_head h JOIN drilling_field_wellbore x ON x.wellbore_id=h.wellbore_id "
       +"JOIN drilling_wellbore b ON b.wellbore_id=h.wellbore_id JOIN drilling_field f ON f.field_id=x.field_id "
-      +"WHERE h.trajectory_kind='ACTUAL' AND b.engineering_status='DRILLING' AND f.status='0' AND (? IS NULL OR x.field_id=?) GROUP BY x.field_id",UUID.randomUUID().toString(),type,field,field);
+      +"WHERE h.trajectory_kind IN ('ACTUAL','DESIGN') AND b.engineering_status<>'ABANDONED' AND f.status='0' AND (? IS NULL OR x.field_id=?) GROUP BY x.field_id",UUID.randomUUID().toString(),type,field,field);
   }
 }

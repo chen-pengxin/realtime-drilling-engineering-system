@@ -384,6 +384,16 @@ def anti_collision_network(payload: CollisionNetworkInput, request: Request = No
             wire={k:v for k,v in result.items() if k!='pairs'}
             if wire.get('nearest_pair'):
                 wire['nearest_pair']={k:v for k,v in wire['nearest_pair'].items() if k!='profile'}
+            # Encode immutable profiles once with the fast serializer, then
+            # transfer the MySQL COMPRESS-compatible bytes. The gateway can
+            # commit them without rebuilding millions of JSON map entries.
+            if wire.get('profile_block_data'):
+                import base64,struct,zlib
+                compact=[]
+                for block in wire['profile_block_data']:
+                    raw=orjson.dumps(block['payload'])
+                    compact.append({'key':block['key'],'compressed_payload':base64.b64encode(struct.pack('<I',len(raw))+zlib.compress(raw,1)).decode('ascii')})
+                wire['profile_block_data']=compact
             encoded=orjson.dumps(wire)
             future.set_result((result,encoded))
             logging.getLogger('uvicorn.error').info('防碰扫描完成 %s %.3fs',key[:12],time.perf_counter()-started)
@@ -397,9 +407,17 @@ def anti_collision_network(payload: CollisionNetworkInput, request: Request = No
 
 def _compute_collision_network(payload: CollisionNetworkInput,evaluation_from_md=None):
     from .tasks.anticollision.geometry_cache import resolve
+    from .tasks.anticollision import network_cache
+    started=time.perf_counter()
+    neighbors=[(item.well_id,item.survey_version_id,resolve(item,_stations)) for item in payload.neighbors]
+    cache_key=network_cache.key(payload,neighbors) if payload.profile_mode=='blocks' and evaluation_from_md is None else None
+    cached=network_cache.read(cache_key,frozenset(payload.known_profile_blocks)) if cache_key else None
+    if cached is not None:
+        cached.update(pairs=cached['results'],profile_block_data=[],elapsed_seconds=time.perf_counter()-started,reused_network=True)
+        return cached
     result = scan_network(
         _stations(payload.reference),
-        [(item.well_id, item.survey_version_id, resolve(item,_stations)) for item in payload.neighbors],
+        neighbors,
         payload.step,
         ErrorModelConfig(**payload.error_model.model_dump()),
         CollisionThresholds(**payload.thresholds.model_dump()),
@@ -416,6 +434,7 @@ def _compute_collision_network(payload: CollisionNetworkInput,evaluation_from_md
         known_profile_blocks=payload.known_profile_blocks,
         profile_from_md=max((s.md for s in payload.reference.stations if not s.predicted),default=0),
     )
+    if cache_key:network_cache.put(cache_key,result)
     return result
 
 

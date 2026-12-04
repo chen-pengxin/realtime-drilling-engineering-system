@@ -21,11 +21,9 @@ class AutomationImpactSelectorTest {
               event, "ACTUAL", 10L, List.of(10L, 20L, 30L, 20L), List.of()));
   }
 
-  @Test void designHeadsAndUnknownEventsDoNotStartActualCollisionScans() {
-    assertTrue(
-        AutomationImpactSelector.targets(
-                "VERSION_CHANGED", "DESIGN", 10L, List.of(10L, 20L), List.of(20L))
-            .isEmpty());
+  @Test void designChangesRefreshTheirReferenceAndDependentsButUnknownEventsDoNot() {
+    assertEquals(List.of(10L,20L),AutomationImpactSelector.targets(
+                "VERSION_CHANGED", "DESIGN", 10L, List.of(10L, 20L), List.of(20L)));
     assertTrue(
         AutomationImpactSelector.targets(
                 "UNSUPPORTED", "ACTUAL", 10L, List.of(10L, 20L), List.of(20L))

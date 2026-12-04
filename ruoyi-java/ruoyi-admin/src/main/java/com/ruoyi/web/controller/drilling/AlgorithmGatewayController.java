@@ -25,6 +25,8 @@ import java.util.Comparator;
 import java.util.Set;
 import java.util.List;
 import java.util.Map;
+import java.util.Collections;
+import java.util.Objects;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -458,14 +460,21 @@ public class AlgorithmGatewayController
                             .body(JSON.toJSONBytes(timeout));
                 }
                 effectivePayload.put("execution_timeout_seconds", remaining);
-                effectiveBody = JSON.toJSONBytes(effectivePayload);
+                effectiveBody = JSON.toJSONBytes(effectivePayload,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect);
             }
             long executionId = centerSnapshots.start(centerType, effectivePayload);
             long gatewaySnapshotFinished = System.nanoTime();
             effectivePayload.put("_center_execution_id", executionId);
             long algorithmStarted = System.nanoTime();
             ResponseEntity<byte[]> response;
-            try { response = forward(request, "POST", effectiveBody, authorization, request.getContentType(), false, false); }
+            try {
+                // Manual and automatic scans share immutable geometry caching
+                // and block transport. Detailed curves remain available on demand.
+                response = "/anti-collision/network-scan".equals(path)
+                    ? ResponseEntity.ok().contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .body(JSON.toJSONBytes(nativeEngine.json(path,effectivePayload)))
+                    : forward(request, "POST", effectiveBody, authorization, request.getContentType(), false, false);
+            }
             catch (IOException | InterruptedException | RuntimeException ex) { centerSnapshots.fail(executionId, "算法调用失败: " + ex.getClass().getSimpleName()); throw ex; }
             if (!response.getStatusCode().is2xxSuccessful()) centerSnapshots.fail(executionId, "算法服务返回 HTTP " + response.getStatusCode().value());
             if (response.getStatusCode().is2xxSuccessful())
@@ -510,8 +519,8 @@ public class AlgorithmGatewayController
                         if ("/anti-collision/scan".equals(path)) persistCollision(effectivePayload, result);
                         else if ("/anti-collision/network-scan".equals(path)) persistCollisionNetwork(effectivePayload, result);
                         else {
-                            if(!DrillingTargetPolicy.current(jdbc,effectivePayload.get("field_id"),effectivePayload.get("wellbore_id")))
-                                throw new IllegalArgumentException("井眼已非正钻状态，本次再规划结果不再发布");
+                            if(!DrillingTargetPolicy.currentPlanning(jdbc,effectivePayload.get("field_id"),effectivePayload.get("wellbore_id"),effectivePayload.get("current_survey_version_id")))
+                                throw new IllegalArgumentException("井眼状态已变化，本次规划结果不再发布");
                             persistPlan(effectivePayload, result);
                         }
                         if(collisionMeasurement!=null)resultStore.completeTimingAfterCommit(effectivePayload,result,collisionMeasurement,null);
@@ -754,18 +763,18 @@ public class AlgorithmGatewayController
             throw new IllegalArgumentException("neighbors must contain at least one fieldId well");
         if (!"BOTH".equalsIgnoreCase(textOr(payload.get("mode"), "BOTH")))
             throw new IllegalArgumentException("anti-collision scans must calculate SPACING and SEPARATION_FACTOR together");
-        requireWellSurvey(fieldId, referenceWellId, referenceSurveyId);
+        var required=new LinkedHashMap<Long,Long>();required.put(referenceSurveyId,referenceWellId);
         Set<Long> unique = new HashSet<>();
-        for (Object value : neighbors)
-        {
-            if (!(value instanceof Map<?, ?> neighbor))
-                throw new IllegalArgumentException("each neighbor must be an object");
-            Long wellId = requiredLongFromValue(neighbor.get("well_id"));
-            Long surveyId = requiredLongFromValue(neighbor.get("survey_version_id"));
-            if (referenceSurveyId.equals(surveyId)) throw new IllegalArgumentException("reference well cannot be included in neighbors");
-            if (!unique.add(surveyId)) throw new IllegalArgumentException("neighbor wells must be unique");
-            requireWellSurvey(fieldId, wellId, surveyId);
+        for (Object value : neighbors){
+            if (!(value instanceof Map<?, ?> neighbor))throw new IllegalArgumentException("each neighbor must be an object");
+            Long wellId=requiredLongFromValue(neighbor.get("well_id")),surveyId=requiredLongFromValue(neighbor.get("survey_version_id"));
+            if(referenceSurveyId.equals(surveyId)||!unique.add(surveyId))throw new IllegalArgumentException("邻井版本重复或包含参考井自身");
+            required.put(surveyId,wellId);
         }
+        var parameters=new ArrayList<Object>();parameters.add(fieldId);parameters.addAll(required.keySet());
+        var bound=jdbc.queryForList("SELECT tv.survey_version_id,s.well_id FROM drilling_trajectory_version tv JOIN drilling_survey_version s ON s.survey_version_id=tv.survey_version_id JOIN drilling_well w ON w.well_id=s.well_id JOIN drilling_field_wellbore x ON x.wellbore_id=tv.wellbore_id WHERE x.field_id=? AND tv.survey_version_id IN ("+String.join(",",Collections.nCopies(required.size(),"?"))+") AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.field_id=w.field_id AND en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')",parameters.toArray());
+        if(bound.size()!=required.size()||bound.stream().anyMatch(row->!Objects.equals(required.get(requiredLongFromValue(row.get("survey_version_id"))),requiredLongFromValue(row.get("well_id")))))throw new IllegalArgumentException("井眼和轨迹版本必须属于当前井场，且不能为待钻救援井");
+        if(!TrajectoryProvenance.confirmedVersions(jdbc,required.keySet()).containsAll(required.keySet()))throw new IllegalArgumentException("轨迹来源尚未确认，不可评价");
         // A network scan may intentionally use a selected subset of fieldId
         // neighbors.  The anticollision workbench defaults to all active
         // neighbors, while the operator can narrow the set for a focused
@@ -1714,7 +1723,7 @@ public class AlgorithmGatewayController
                 if(requested.get("trajectory_mode")!=null) nativeOptions.put("trajectory_mode",requested.get("trajectory_mode"));
                 if(requested.get("n_segments")!=null) nativeOptions.put("n_segments",requested.get("n_segments"));
                 if(requested.get("arc_segment_model")!=null) nativeOptions.put("arc_segment_model",requested.get("arc_segment_model"));
-                for(String key:List.of("planning_scene","scene_selection","target_inclination_tolerance_deg","target_azimuth_tolerance_deg"))
+                for(String key:List.of("planning_scene","scene_selection","target_inclination_tolerance_deg","target_azimuth_tolerance_deg","start_from"))
                     if(requested.get(key)!=null)nativeOptions.put(key,requested.get(key));
             }
             // Online planning waits for convergence, configured iteration or
@@ -1753,11 +1762,15 @@ public class AlgorithmGatewayController
         // Confirmed fieldId error budgets cannot be silently overridden by a task request.
         payload.put("error_model",errorModel(defaults));
         trajectoryInputs.bind(path,payload,defaults);
+        if(path.endsWith("/network-scan"))CollisionProfileBlocks.bindKnown(jdbc,payload);
         if(path.startsWith("/trajectory-plan/")&&!path.endsWith("/collision-review")){
             var opts=SourceRegistryController.obj(payload.get("native_options"));
-            if(path.endsWith("/assess")||"AUTO".equals(opts.getOrDefault("scene_selection","AUTO")))predictionAssessment.attach(payload,defaults,null);
+            if(!Boolean.TRUE.equals(opts.get("design_adjustment"))&&(path.endsWith("/assess")||"AUTO".equals(opts.getOrDefault("scene_selection","AUTO"))))predictionAssessment.attach(payload,defaults,null);
         }
         putStageTiming(stageTiming, "trajectory_input_binding_seconds", stage);
+        // Network scans use NativeEngineSupport's compact, trusted map below.
+        // Serializing its full audit snapshot here produces an unused body.
+        if(path.endsWith("/network-scan"))return new byte[0];
         // Repeated source/settings maps are values, not JSON references.
         // Python and archived snapshots require each version's full budget.
         return JSON.toJSONString(payload,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect).getBytes(StandardCharsets.UTF_8);

@@ -21,9 +21,13 @@ class AutomationDispatchTest {
     var pending = new ArrayList<Long>();
     var db = new JdbcTemplate() {
       @Override public List<Map<String,Object>> queryForList(String sql) { return queryForList(sql,new Object[0]); }
+      @Override public <T> T queryForObject(String sql,Class<T> type,Object... args) {
+        assertTrue(sql.startsWith("SELECT COUNT(*) FROM drilling_trajectory_head"));
+        assertEquals(71L,args[2]);return type.cast(1);
+      }
       @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {
         if(sql.startsWith("SELECT * FROM drilling_automation_event"))
-          return List.of(Map.of("event_id",7L,"field_id",13L,"wellbore_id",10L,"event_type","VERSION_CHANGED","trajectory_kind","ACTUAL"));
+          return List.of(Map.of("event_id",7L,"field_id",13L,"wellbore_id",10L,"survey_version_id",71L,"event_type","VERSION_CHANGED","trajectory_kind","ACTUAL"));
         if(sql.startsWith("SELECT event_id FROM drilling_automation_event")) return List.of(Map.of("event_id",7L));
         if(sql.startsWith("SELECT DISTINCT reference.wellbore_id")) return List.of(Map.of("wellbore_id",20L));
         if(sql.startsWith("SELECT reference_wellbore_id")) return List.of(Map.of("reference_wellbore_id",30L));
@@ -32,7 +36,7 @@ class AutomationDispatchTest {
       }
       @Override public int update(String sql,Object... args) {
         if(sql.startsWith("INSERT INTO drilling_automation_pending")) pending.add((Long)args[1]);
-        else assertTrue(sql.startsWith("UPDATE drilling_automation_event SET dispatched"));
+        else assertTrue(sql.startsWith("UPDATE drilling_automation_event SET dispatched")||sql.startsWith("UPDATE drilling_automation_job SET status='SUPERSEDED'"));
         return 1;
       }
     };
@@ -49,6 +53,52 @@ class AutomationDispatchTest {
       unused.coordinator.dispatch();
     }
     assertEquals(List.of(10L,20L,30L),pending);
+  }
+
+  @Test void supersededVersionEventDoesNotDiscoverNeighbors() {
+    var writes=new ArrayList<String>();
+    var db=new JdbcTemplate(){
+      @Override public List<Map<String,Object>> queryForList(String sql){
+        assertTrue(sql.startsWith("SELECT * FROM drilling_automation_event"));
+        return List.of(Map.of("event_id",7L,"field_id",13L,"wellbore_id",10L,"survey_version_id",70L,"event_type","VERSION_CHANGED","trajectory_kind","ACTUAL"));
+      }
+      @Override public <T> T queryForObject(String sql,Class<T> type,Object... args){return type.cast(0);}
+      @Override public int update(String sql,Object... args){writes.add(sql);return 1;}
+    };
+    var configs=new EngineeringConfigService(db){@Override public Map<String,Object> defaults(){return Map.of();}};
+    try(var unused=new CoordinatorClose(new AutomationCoordinator(db,transactions(),null,null,null,configs,null,null,null))){unused.coordinator.dispatch();}
+    assertEquals(List.of("UPDATE drilling_automation_event SET dispatched=TRUE WHERE event_id=?"),writes);
+  }
+
+  @Test void neighborSelectionsForDifferentReferencesDoNotCoalesceOrScanTheField() {
+    var pending=new ArrayList<Long>();
+    var db=new JdbcTemplate(){
+      @Override public List<Map<String,Object>> queryForList(String sql){
+        return List.of(20L,10L).stream().map(bore->Map.<String,Object>of("event_id",bore,"field_id",13L,"wellbore_id",bore,"survey_version_id",bore+100,"event_type","NEIGHBORS_CHANGED","trajectory_kind","ACTUAL")).toList();
+      }
+      @Override public <T>T queryForObject(String sql,Class<T> type,Object... args){
+        assertTrue(sql.contains("AND wellbore_id=? AND event_type=?"));
+        assertEquals(13L,args[0]);assertEquals("NEIGHBORS_CHANGED",args[2]);return type.cast(0);
+      }
+      @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
+        if(sql.startsWith("SELECT event_id FROM drilling_automation_event"))return List.of(Map.of("event_id",args[0]));
+        assertTrue(sql.contains("AND b.wellbore_id=?"),"不能查询整个井场或发现其他井的邻井");
+        return List.of(Map.of("wellbore_id",args[1]));
+      }
+      @Override public int update(String sql,Object... args){
+        if(sql.startsWith("INSERT INTO drilling_automation_pending"))pending.add((Long)args[1]);
+        else {
+          assertTrue(sql.startsWith("UPDATE drilling_automation_event SET dispatched")||sql.startsWith("UPDATE drilling_automation_job SET status='SUPERSEDED'"));
+          if(sql.startsWith("UPDATE drilling_automation_job")){
+            assertTrue(sql.contains("status IN ('QUEUED','RETRY') AND event_id<?"));
+            assertArrayEquals(new Object[]{13L,args[1],args[1]},args);
+          }
+        }return 1;
+      }
+    };
+    var configs=new EngineeringConfigService(db){@Override public Map<String,Object> defaults(){return Map.of();}};
+    try(var unused=new CoordinatorClose(new AutomationCoordinator(db,transactions(),null,null,null,configs,null,null,null))){unused.coordinator.dispatch();}
+    assertEquals(List.of(20L,10L),pending);
   }
 
   @Test void unchangedCommittedScopeAfterRestartDoesNotCreateStartupOrGlobalScan() {

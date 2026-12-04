@@ -1,8 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {isEvaluationNeighbor,setNeighborIncluded,neighborChanges,hasIncompatibleNeighborSelection} from '../src/utils/neighborSelection.js'
+import {isEvaluationNeighbor,setNeighborIncluded,neighborChanges,hasIncompatibleNeighborSelection,restoreAutomaticNeighbors} from '../src/utils/neighborSelection.js'
 
 const automatic=()=>({wellbore_id:10,included:true,relationship_confirmed:true,relationship_source:'AUTO',survey_version_id:20,quality_status:'READY',source_review_status:'CONFIRMED',version_policy:'CURRENT_ACTUAL'})
+
+test('restoring automatic selection removes overrides and an explicit later click stays manual',()=>{
+ const rows=[{...automatic(),included:false,auto_candidate:true},{...automatic(),wellbore_id:11,auto_candidate:false}]
+ restoreAutomaticNeighbors(rows)
+ assert.deepEqual(rows.map(r=>r.included),[true,false])
+ assert.ok(neighborChanges(rows).every(r=>r.resetAutomatic))
+ setNeighborIncluded(rows[0],false)
+ assert.equal(neighborChanges(rows)[0].resetAutomatic,undefined)
+})
 
 test('automatic neighbors participate without a manual save',()=>{
   const row=automatic()

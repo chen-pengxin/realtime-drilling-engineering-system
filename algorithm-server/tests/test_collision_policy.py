@@ -164,6 +164,20 @@ def test_preparation_cache_changes_with_geometry_and_budget():
     assert not first[1].flags.writeable
 
 
+def test_dense_source_shares_exact_preparation_between_discovery_and_fine_scan():
+    from app.tasks.anticollision.evaluation import _prepare
+    from app.shared.trajectory.min_curvature import compute_minimum_curvature
+    records=[dict(md=i,inclination=i*.1,azimuth=30) for i in range(40)]
+    rows=compute_minimum_curvature(records,(100,200,0))
+    model=ErrorModelConfig()
+    coarse=_prepare(rows,10,model)
+    assert _prepare(rows,1,model) is coarse
+    fine=_prepare(rows,.5,model)
+    assert fine is not coarse and len(fine[0])>len(coarse[0])
+    assert np.all(np.diff(fine[0])<=.5+1e-8)
+    assert not coarse[1].flags.writeable and not fine[1].flags.writeable
+
+
 def test_planned_scan_retains_history_covariance_but_excludes_history_geometry(tmp_path,monkeypatch):
     from app.tasks.anticollision.evaluation import scan_network
     from app.shared.trajectory.min_curvature import compute_minimum_curvature

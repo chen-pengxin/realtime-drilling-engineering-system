@@ -233,7 +233,7 @@ public class AlgorithmResultStore {
         // solver convergence, and reports a configured patience stop as
         // TIMEOUT. Both are valid terminal planning records and must remain
         // visible to the operator instead of becoming a gateway error.
-        if (!List.of("SUCCESS", "FEASIBLE_NOT_CONVERGED", "TIMEOUT", "INFEASIBLE", "BEST_EFFORT").contains(status))
+        if (!List.of("SUCCESS", "FEASIBLE_NOT_CONVERGED", "TIMEOUT", "INFEASIBLE", "BEST_EFFORT", "FAILED").contains(status))
             throw new IllegalArgumentException("algorithm returned an unsupported planning status: " + status);
         String solver = textOr(payload.get("solver"), "SLSQP").toUpperCase();
         jdbc.update("""

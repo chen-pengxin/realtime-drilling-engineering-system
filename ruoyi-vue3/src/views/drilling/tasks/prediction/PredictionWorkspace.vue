@@ -66,16 +66,18 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { listModels, listPredictionTasks, startPrediction } from '@/api/drilling'
 import request from '@/utils/request'
 import {latestUpdateQueue} from '@/utils/drillingUpdates'
-import { listWellbores,boreVersions,trajectoryVersion } from '@/api/drillingRegistry'
+import { listWellbores,boreVersions,trajectoryVersion,boreNeighbors } from '@/api/drillingRegistry'
 import TrajectoryPlot from '@/components/TrajectoryPlot'
 import PredictionPlots from './PredictionPlots.vue'
 import { useDrillingContext } from '../../composables/useDrillingContext'
 import { decode, downloadBlob, formatNumber, getIncrementalLearning, learningStatus,readBuiltinPredictionModels,activateBuiltinPredictionModel } from './api'
+import {isEvaluationNeighbor} from '@/utils/neighborSelection'
 import {trajectoryIdentity} from '@/utils/wellboreHierarchy'
 import {drillingTargets,noDrillingTargetMessage,drillingStageNotice} from '@/utils/drillingTarget'
 import TrajectoryViewSettings from '../../layout/TrajectoryViewSettings.vue'
 import {provideTrajectoryAppearance} from '../../composables/useTrajectoryAppearance'
 const { fieldId, wells, configForm, loadFields, loadFieldContext } = useDrillingContext()
+const neighborTracks=ref([]),referenceFrame=ref(null)
 const bores=ref([]),boreId=ref(null),measuredPlot=ref([]),wellId=ref(null), versionId=ref(null), versions=ref([]), measured=ref([]), task=ref(null), models=ref([]), history=ref([]), learning=ref(null)
 const boreLabel=b=>[b?.block_name,b?.field_name,b?.well_name||b?.well_code,b?.wellbore_name||b?.wellbore_code].filter(Boolean).join(' / ')
 const busy=ref(false), error=ref(''), autoFollow=ref(true), showMeasured=ref(true), showPredicted=ref(true), activeView=ref('3d'), updatedAt=ref('—')
@@ -105,7 +107,7 @@ const activeModel=computed(()=>builtinSelected.value?(builtin.value?{model_versi
 const modelReady=computed(()=>Boolean(activeModel.value && (builtinSelected.value || configForm.algorithmDefaults.prediction.templateRuntimePath)))
 const predicted=computed(()=>{const result=task.value?.result;return result?.predicted_stations || (result?.predicted_pose?[result.predicted_pose]:[])})
 const predictionStale=computed(()=>Boolean(task.value&&Number(task.value.survey_version_id)!==Number(versionId.value)))
-const trajectories=computed(()=>{const lines=[];if(measured.value.length>1)lines.push({...trajectoryIdentity(selectedBore.value),id:'measured',kind:'ACTUAL',label:'实测井眼轨迹',points:measuredPlot.value.length?measuredPlot.value:measured.value});if(predicted.value.length)lines.push({...trajectoryIdentity(selectedBore.value),id:'predicted',kind:'PREDICTED',label:'模型预测轨迹',points:[...measured.value.slice(-1),...predicted.value]});return lines})
+const trajectories=computed(()=>{const lines=[];if(measured.value.length>1)lines.push({...trajectoryIdentity(selectedBore.value),id:'measured',kind:'ACTUAL',reference:referenceFrame.value,focusPoint:latest.value,label:'实测井眼轨迹',points:measuredPlot.value.length?measuredPlot.value:measured.value});if(predicted.value.length)lines.push({...trajectoryIdentity(selectedBore.value),id:'predicted',kind:'PREDICTED',label:'模型预测轨迹',points:[...measured.value.slice(-1),...predicted.value]});return [...lines,...neighborTracks.value]})
 function updateLayers(){hidden.value=[...hidden.value.filter(id=>!['measured','predicted'].includes(id)),...(!showMeasured.value?['measured']:[]),...(!showPredicted.value?['predicted']:[])]}
 watch(hidden,value=>{showMeasured.value=!value.includes('measured');showPredicted.value=!value.includes('predicted')})
 const columns=[{key:'md',label:'MD（m）'},{key:'inclination',label:'井斜（°）'},{key:'azimuth',label:'方位（°）'},{key:'north',label:'N（m）'},{key:'east',label:'E（m）'},{key:'tvd',label:'TVD（m）'}]
@@ -130,7 +132,7 @@ async function changeWell() {
   clearPrediction()
   viewingHistory.value=false
   const run=generation, id=fieldId.value
-  measured.value=[];measuredPlot.value=[];versions.value=[];versionId.value=null;wellId.value=null
+  measured.value=[];measuredPlot.value=[];neighborTracks.value=[];referenceFrame.value=null;versions.value=[];versionId.value=null;wellId.value=null
   const selected=targetBores.value.find(b=>Number(b.wellbore_id)===Number(boreId.value))
   if(!selected)return
   wellId.value=selected.well_id
@@ -146,9 +148,20 @@ async function changeVersion() {
   if(!versionId.value) return
   const detail=await trajectoryVersion(fieldId.value,versionId.value)
   if(run!==generation) return
+  referenceFrame.value=detail.reference
   measuredPlot.value=detail.plot_stations||[]
   measured.value=[...(detail.stations||[])].sort((a,b)=>Number(a.md)-Number(b.md))
+  await loadNeighbors(run)
   updatedAt.value=new Date().toLocaleTimeString('zh-CN')
+}
+async function loadNeighbors(run=generation){
+  const field=fieldId.value,bore=boreId.value,version=versionId.value
+  if(!field||!bore||!version){neighborTracks.value=[];return}
+  const links=await boreNeighbors(field,bore)
+  const selected=links.filter(isEvaluationNeighbor)
+  const rows=await Promise.all(selected.map(n=>trajectoryVersion(field,n.survey_version_id,version)))
+  if(disposed||run!==generation||field!==fieldId.value||bore!==boreId.value||version!==versionId.value)return
+  neighborTracks.value=rows.map((v,i)=>({...trajectoryIdentity(selected[i]),id:`neighbor-${v.wellbore_id}`,kind:'NEIGHBOR',trajectory_kind:v.trajectory_kind,label:selected[i].wellbore_name||selected[i].well_name,survey_version_id:v.survey_version_id,points:v.plot_stations||v.stations}))
 }
 async function runPrediction() {
   if(disposed||busy.value||!targetEligible.value||viewingHistory.value||!latest.value||!modelReady.value) return
@@ -230,6 +243,7 @@ async function follow(update={}) {
     versionId.value=current;predictionPending.value=true
     await changeVersion()
   }
+  if(update.inputsChanged||update.configurationChanged)await loadNeighbors()
   await loadCurrentPrediction()
   if(update.resultsChanged)await loadHistory()
 }
@@ -259,7 +273,7 @@ async function switchBuiltinVersion(version){
  try{await ElMessageBox.confirm('确认切换姿态预测模型版本？历史预测记录仍保留原版本。','切换模型版本',{type:'warning',confirmButtonText:'确认',cancelButtonText:'取消'});builtin.value=await activateBuiltinPredictionModel(version);clearPrediction();await loadCurrentPrediction()}catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message||'模型版本切换失败')}
 }
 function exportResults(){const keys=columns.map(item=>item.key);const text='\ufeff'+keys.join(',')+'\n'+predicted.value.map(row=>keys.map(key=>row[key]??'').join(',')).join('\n');downloadBlob(new Blob([text],{type:'text/csv;charset=utf-8'}),'井眼轨迹预测.csv')}
-watch(fieldId,()=>{clearPrediction();viewingHistory.value=false;loadingTargets.value=true;bores.value=[];measured.value=[];measuredPlot.value=[];versions.value=[];history.value=[];boreId.value=null;wellId.value=null;versionId.value=null;if(mounted)refresh()})
+watch(fieldId,()=>{clearPrediction();viewingHistory.value=false;loadingTargets.value=true;bores.value=[];measured.value=[];measuredPlot.value=[];neighborTracks.value=[];referenceFrame.value=null;versions.value=[];history.value=[];boreId.value=null;wellId.value=null;versionId.value=null;if(mounted)refresh()})
 onMounted(async()=>{window.addEventListener('drilling-automation-updated',onSourceUpdate);window.addEventListener('drilling-survey-updated',onSourceUpdate);window.addEventListener('drilling-survey-version-changed',onSourceUpdate);try{if(!fieldId.value||!wells.value.length)await loadFields();if(disposed)return;form.step=predictionRange.value.trend;form.device=configForm.algorithmDefaults.prediction.device||'auto';mounted=true;await refresh();if(disposed)return}catch(e){error.value=e.message||'工作区初始化失败'}})
 onBeforeUnmount(()=>{disposed=true;mounted=false;generation++;refreshGeneration++;sourceUpdates.close();window.removeEventListener('drilling-automation-updated',onSourceUpdate);window.removeEventListener('drilling-survey-updated',onSourceUpdate);window.removeEventListener('drilling-survey-version-changed',onSourceUpdate)})
 </script>

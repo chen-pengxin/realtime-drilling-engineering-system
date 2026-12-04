@@ -33,12 +33,12 @@ async function cachedTrajectory(field,version,reference,options,force=false){
 const bore=computed(()=>bores.value.find(b=>Number(b.wellbore_id)===Number(boreId.value)))
 const latest=computed(()=>detail.value?.stations?.at(-1)||null)
 const trajectories=computed(()=>[
-  ...(detail.value?.stations?.length?[{...trajectoryIdentity(bore.value),id:'actual',kind:'ACTUAL',reference:detail.value.reference,label:`${bore.value?.well_code||'正钻井'} / ${wellboreName(bore.value)}`,points:detail.value.plot_stations||detail.value.stations,color:trajectoryColors.ACTUAL}]:[]),
-  ...(designDetail.value?.stations?.length?[{...trajectoryIdentity(bore.value),id:detail.value?'design':'planned-design',kind:'DESIGN',reference:designDetail.value.reference,targetPoints:designTargets.value,label:detail.value?'原始设计方案':'待钻设计轨迹',versionLabel:`v${designDetail.value.version_no}`,points:designDetail.value.plot_stations||designDetail.value.stations,color:trajectoryColors.DESIGN}]:[]),
+  ...(detail.value?.stations?.length?[{...trajectoryIdentity(bore.value),id:'actual',kind:'ACTUAL',reference:detail.value.reference,focusPoint:latest.value,label:`${bore.value?.well_code||'正钻井'} / ${wellboreName(bore.value)}`,points:detail.value.plot_stations||detail.value.stations,color:trajectoryColors.ACTUAL}]:[]),
+  ...(designDetail.value?.stations?.length?[{...trajectoryIdentity(bore.value),id:detail.value?'design':'planned-design',kind:'DESIGN',reference:designDetail.value.reference,focusPoint:designDetail.value.stations.at(-1),targetPoints:designTargets.value,label:detail.value?'原始设计方案':'待钻设计轨迹',versionLabel:`v${designDetail.value.version_no}`,points:designDetail.value.plot_stations||designDetail.value.stations,color:trajectoryColors.DESIGN}]:[]),
   // Only a successful trained-model response gets a future visual line.
   // Missing or failed inference leaves the future portion empty and keeps
   // the evaluation on the measured version.
-  ...(prediction.value?.source==='TRAINED_MODEL'&&prediction.value?.point&&latest.value?[{...trajectoryIdentity(bore.value),id:'forecast',kind:'PREDICTED',label:'模型预测延伸',dash:true,points:[latest.value,prediction.value.point],color:trajectoryColors.PREDICTED}]:[]),
+  ...(prediction.value?.source==='TRAINED_MODEL'&&prediction.value?.point&&latest.value?[{...trajectoryIdentity(bore.value),id:'forecast',kind:'PREDICTED',label:'模型预测延伸',dash:true,points:[latest.value,...(prediction.value.points||[prediction.value.point])],color:trajectoryColors.PREDICTED}]:[]),
   ...neighborDetails.value.map(v=>({...trajectoryIdentity(v),id:`neighbor-${v.survey_version_id}`,kind:'NEIGHBOR',survey_version_id:v.survey_version_id,trajectory_kind:v.trajectory_kind||'ACTUAL',label:`${v.well_code||v.well_id} / ${v.wellbore_name||v.wellbore_id}`,versionLabel:`v${v.version_no}`,points:v.plot_stations||v.stations,color:trajectoryColors.NEIGHBOR}))
 ])
 
@@ -131,9 +131,7 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
         network.value=null;futureRisk.value=null;error.value='已选邻井坐标基准不一致，请调整邻井关系';return
       }
       if(kind==='DESIGN'){
-        network.value=null;prediction.value=null;futureRisk.value=null
-        neighborNotice.value='待钻井：展示设计轨迹，可在防碰评价中执行钻前扫描；开钻并接入实钻测点后进行模型预测。'
-        return
+        prediction.value=null;futureRisk.value=null
       }
       // The collision request must retain the complete measured history.  A
       // previous implementation sent only the optional prediction point,
@@ -144,12 +142,14 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
       // Preserve the last evaluation when unchanged inputs reuse its cache.
       if(reference.quality_status!=='READY'){error.value='当前版本不可用于防碰评价';return}
       {
-        if(ctx.configForm.algorithmDefaults.automation?.enabled===false||ctx.configForm.algorithmDefaults.automation?.collisionEnabled===false){network.value=null;prediction.value=null;futureRisk.value=null;neighborNotice.value='自动防碰评价已关闭，可在防碰评价页面手动扫描';return}
         const saved=await request({url:`/api/drilling/fields/${p}/automation/latest`,params:{wellboreId:chosen.wellbore_id,includeProfiles:false},silentError:true})
+        if(!valid())return
+        if(['NOT_SCHEDULED','REVIEW_REQUIRED'].includes(saved.evaluation_state)&&ctx.configForm.algorithmDefaults.automation?.enabled!==false)
+          await request({url:`/api/drilling/fields/${p}/automation/ensure-collision`,method:'post',params:{wellboreId:chosen.wellbore_id},silentError:true})
         if(!valid())return
         if(JSON.stringify(network.value)!==JSON.stringify(saved.network||null))network.value=saved.network||null
         const task=!isDrillingTarget(chosen)||saved.prediction?.input_is_current===false?null:saved.prediction,pose=task?.result?.predicted_pose||task?.result?.predicted_stations?.at(-1)
-        const nextPrediction=pose?{source:'TRAINED_MODEL',point:{...pose,predicted:true,source:'PREDICTED_TRAINED_MODEL'},modelVersionId:task.model_version}:null
+        const nextPrediction=pose?{points:task.result?.predicted_stations||[pose],source:'TRAINED_MODEL',point:{...pose,predicted:true,source:'PREDICTED_TRAINED_MODEL'},modelVersionId:task.model_version}:null
         if(JSON.stringify(prediction.value)!==JSON.stringify(nextPrediction))prediction.value=nextPrediction
         futureRisk.value=saved.predicted_network?predictedNetworkRisk(saved.predicted_network,lastMeasured?.md):null
         const failed=(saved.jobs||[]).find(j=>j.stage==='COLLISION'&&['FAILED','INCOMPLETE','WAITING_CONFIGURATION'].includes(j.status))

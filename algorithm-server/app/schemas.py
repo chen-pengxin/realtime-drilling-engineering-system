@@ -170,10 +170,14 @@ class CollisionNeighborInput(SurveyInput):
     survey_version_id: int = Field(gt=0)
     stations: list[StationInput] = Field(default_factory=list)
     geometry_key: str | None = Field(default=None,pattern='^[a-f0-9]{64}$')
+    # Internal gateway encoding: six IEEE754 doubles per canonical station.
+    geometry_f64le_zlib: str | None = Field(default=None,max_length=12_900_000)
 
     @model_validator(mode='after')
     def geometry_or_stations(self):
-        if not self.stations and not self.geometry_key:raise ValueError('邻井缺少测点及轨迹缓存标识')
+        if self.geometry_f64le_zlib is not None and (self.stations or not self.canonical_coordinates):
+            raise ValueError('压缩邻井轨迹必须为唯一的归算坐标输入')
+        if not self.stations and not self.geometry_key and not self.geometry_f64le_zlib:raise ValueError('邻井缺少测点及轨迹缓存标识')
         return self
 
 

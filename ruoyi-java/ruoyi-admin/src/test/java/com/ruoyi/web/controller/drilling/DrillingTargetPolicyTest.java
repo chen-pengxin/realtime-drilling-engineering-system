@@ -23,6 +23,15 @@ class DrillingTargetPolicyTest {
     assertThrows(IllegalArgumentException.class,()->DrillingTargetPolicy.require(inconsistent));
   }
 
+  @Test void designAdjustmentIsIndependentOfForecastEligibility(){
+    for(String status:List.of("PLANNED","UNPLANNED","UNKNOWN")){
+      var design=new HashMap<>(version(status));design.put("trajectory_kind","DESIGN");
+      assertDoesNotThrow(()->DrillingTargetPolicy.requirePlanning(design));
+      assertThrows(IllegalArgumentException.class,()->DrillingTargetPolicy.require(design));
+      design.put("engineering_status","COMPLETED");
+      assertThrows(IllegalArgumentException.class,()->DrillingTargetPolicy.requirePlanning(design));
+    }
+  }
   static class Prepared extends RuntimeException {}
   @Test void planningRejectsCompletedVersionsBeforeGeometryButCollisionStillAcceptsThem() {
     for(String status:List.of("COMPLETED","UNKNOWN","DRILLING")) {
@@ -65,7 +74,7 @@ class DrillingTargetPolicyTest {
   }
 
   @Test void queuedPredictionAndReplanningStopAfterCompletionWithoutCallingModels() throws Exception {
-    for(String stage:List.of("PREPARE","PREDICTION","REPLANNING_ASSESSMENT","REPLANNING")) {
+    for(String stage:List.of("PREDICTION","REPLANNING_ASSESSMENT","REPLANNING")) {
       var states=new ArrayList<String>();
       var db=new JdbcTemplate() {
         @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {

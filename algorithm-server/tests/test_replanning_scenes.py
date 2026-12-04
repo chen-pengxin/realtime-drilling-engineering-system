@@ -18,7 +18,7 @@ class ReplanningScenesTest(unittest.TestCase):
         self.assertEqual(len(d),5)
         for profile in [defaults, *d.values()]:
             self.assertEqual(profile['solver'],'ALL')
-            self.assertEqual(profile['nativeOptions']['trajectory_mode'],'arc-straight')
+            self.assertEqual(profile['nativeOptions']['trajectory_mode'],'straight-arc')
             self.assertEqual(profile['nativeOptions']['n_segments'],3)
             self.assertEqual(profile['nativeOptions']['arc_segment_model'],'minimum_curvature')
         self.assertEqual(d['OBSTACLE']['maxDoglegDegPer30m'],10)
@@ -26,6 +26,18 @@ class ReplanningScenesTest(unittest.TestCase):
         for scene in ('BUILD','DROP','TURN','HOLD'):self.assertEqual(d[scene]['maxDoglegDegPer30m'],6)
         d['BUILD']['nativeOptions']['solver']['maxiter']=9
         self.assertNotIn('maxiter',d['DROP']['nativeOptions']['solver'])
+    def test_design_adjustment_requires_no_measured_forecast_and_survives_worker_resolution(self):
+        p=self.payload()
+        p['native_options'].pop('prediction_assessment')
+        p['native_options']['design_adjustment']=True
+        selected,audit=resolve(p)
+        self.assertTrue(audit['requires_adjustment'])
+        self.assertEqual(audit['assessment_basis'],'DESIGN_ADJUSTMENT')
+        self.assertEqual(audit['selected_scene'],'DEVIATION')
+        again,worker_audit=resolve(selected.model_dump())
+        self.assertEqual(again.model_dump(),selected.model_dump())
+        self.assertEqual(worker_audit,audit)
+
     def test_recognition(self):
         for expected in ('NO_ADJUSTMENT','BUILD','DROP','TURN','HOLD'):
             _,audit=resolve(self.payload(expected));self.assertEqual(audit['selected_scene'],'NO_ADJUSTMENT' if expected=='NO_ADJUSTMENT' else 'DEVIATION')

@@ -57,6 +57,24 @@ public class TrajectoryInputSupport {
     return v;
   }
 
+  /** One authorization and membership read for a network, not one per neighbor. */
+  Map<Long,Map<String,Object>> versions(Long field,Collection<Long> ids){
+    DrillingDataScope.current().requireAccess(field);
+    var unique=new LinkedHashSet<>(ids);var parameters=new ArrayList<Object>();parameters.add(field);parameters.addAll(unique);
+    var rows=db.queryForList("SELECT t.*,s.well_id,b.wellbore_name,b.engineering_status,w.status AS well_status,t.trajectory_version_no AS version_no FROM drilling_trajectory_version t JOIN drilling_survey_version s ON s.survey_version_id=t.survey_version_id JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? AND t.survey_version_id IN ("+String.join(",",Collections.nCopies(unique.size(),"?"))+")",parameters.toArray());
+    if(rows.size()!=unique.size())throw new IllegalArgumentException("所选轨迹版本不属于当前井场");
+    var stations=new HashMap<Long,List<Map<String,Object>>>();
+    // Retain this request's immutable references before other workers can
+    // evict them from the bounded shared cache.
+    for(Long id:unique){var points=storedCache.readOnly(String.valueOf(id));if(points!=null)stations.put(id,points);}
+    var missing=unique.stream().filter(id->!stations.containsKey(id)).toList();
+    if(!missing.isEmpty())for(var row:db.queryForList("SELECT survey_version_id,md,inclination,azimuth,north,east,tvd FROM drilling_survey_station WHERE survey_version_id IN ("+String.join(",",Collections.nCopies(missing.size(),"?"))+") ORDER BY survey_version_id,md",missing.toArray()))stations.computeIfAbsent(SourceRegistryController.id(row.remove("survey_version_id")),key->new ArrayList<>()).add(row);
+    for(Long id:missing)storedCache.put(String.valueOf(id),stations.getOrDefault(id,List.of()));
+    var result=new LinkedHashMap<Long,Map<String,Object>>();
+    for(var row:rows){Long id=SourceRegistryController.id(row.get("survey_version_id"));row.put("reference",SourceRegistryController.obj(row.get("reference_json")));row.put("stations",stations.getOrDefault(id,List.of()));result.put(id,row);}
+    return result;
+  }
+
   @SuppressWarnings("unchecked")
   public Map<String,Object> prepare(Map<String,Object> v, Map<String,Object> target) {
     return prepare(v,target,null);
@@ -226,9 +244,13 @@ public class TrajectoryInputSupport {
   public void bind(String path, Map<String,Object> payload, Map<String,Object> defaults) {
     Long fieldId=SourceRegistryController.id(payload.get("field_id"));
     boolean planning=path.startsWith("/trajectory-plan/");
-    var reference=version(fieldId,SourceRegistryController.id(payload.get(planning?"current_survey_version_id":"reference_survey_version_id")));
+    Long referenceId=SourceRegistryController.id(payload.get(planning?"current_survey_version_id":"reference_survey_version_id"));
+    var requested=new ArrayList<Long>();requested.add(referenceId);
+    if(!planning&&path.endsWith("/network-scan")&&payload.get("neighbors") instanceof List<?> items&&!items.isEmpty())for(var n:(List<Map<String,Object>>)payload.get("neighbors"))requested.add(SourceRegistryController.id(n.get("survey_version_id")));
+    var boundVersions=requested.size()>1?versions(fieldId,requested):Map.of(referenceId,version(fieldId,referenceId));
+    var reference=boundVersions.get(referenceId);
     if(planning) {
-      DrillingTargetPolicy.require(reference);
+      DrillingTargetPolicy.requirePlanning(reference);
       if(payload.get("well_id")!=null&&!Objects.equals(SourceRegistryController.id(payload.get("well_id")),SourceRegistryController.id(reference.get("well_id"))))
         throw new IllegalArgumentException("再规划井与实钻版本不一致");
       payload.put("well_id",reference.get("well_id"));
@@ -247,11 +269,25 @@ public class TrajectoryInputSupport {
     List<Map<String,Object>> versions=new ArrayList<>();
     versions.add(snapshot("REFERENCE",reference,target,defaults));
     if(planning) {
-      if(!"ACTUAL".equals(reference.get("trajectory_kind")))throw new IllegalArgumentException("再规划起点必须来自明确的实钻版本");
+      boolean designAdjustment="DESIGN".equals(reference.get("trajectory_kind"));
       payload.put("history",prepared);
       var nativeOptions=new LinkedHashMap<>(SourceRegistryController.obj(payload.get("native_options")));
+      nativeOptions.remove("design_adjustment");if(designAdjustment)nativeOptions.put("design_adjustment",true);
       nativeOptions.remove("target_zone");var zone=ReplanningScenarios.targetZone(db,payload);if(!zone.isEmpty())nativeOptions.put("target_zone",zone);payload.put("native_options",nativeOptions);
-      var stations=(List<Map<String,Object>>)prepared.get("stations");var last=stations.get(stations.size()-1);
+      var stations=(List<Map<String,Object>>)prepared.get("stations");
+      boolean surface=designAdjustment||"SURFACE".equals(nativeOptions.get("start_from"));
+      var last=new LinkedHashMap<>(stations.get(surface?0:stations.size()-1));
+      nativeOptions.remove("surface_start");nativeOptions.remove("initial_vertical_minimum_m");nativeOptions.remove("initial_vertical_enabled");
+      if(surface){
+        if(Math.abs(Double.parseDouble(String.valueOf(last.get("md"))))>1e-7)throw new IllegalArgumentException("所选版本缺少MD=0井口，无法从井口规划");
+        last.put("inclination",0.0);last.put("md",0.0);
+        var prefix=new LinkedHashMap<>(prepared);prefix.put("stations",List.of(last));payload.put("history",prefix);
+        nativeOptions.put("surface_start",true);
+        var surfaceDefaults=SourceRegistryController.obj(SourceRegistryController.obj(defaults.get("planning")).get("surfaceDefaults"));
+        nativeOptions.put("initial_vertical_enabled",!Boolean.FALSE.equals(surfaceDefaults.get("enabled"))&&!Boolean.FALSE.equals(surfaceDefaults.get("initialVerticalEnabled")));
+        nativeOptions.put("initial_vertical_minimum_m",surfaceDefaults.getOrDefault("initialVerticalMinimumM",300.));
+      }
+      payload.put("native_options",nativeOptions);
       for(var k:List.of("md","north","east","tvd","inclination","azimuth"))payload.put("start_"+k,last.get(k));
       var selected=(List<Map<String,Object>>)payload.getOrDefault("obstacle_versions",List.of());
       if(!selected.isEmpty()) {
@@ -266,7 +302,7 @@ public class TrajectoryInputSupport {
       payload.put("reference",prepared);
       if(path.endsWith("/network-scan")) {
         var neighbors=(List<Map<String,Object>>)payload.get("neighbors");var neighborVersions=new ArrayList<Map<String,Object>>();
-        for(var item:neighbors){var v=version(fieldId,SourceRegistryController.id(item.get("survey_version_id")));if(v.get("wellbore_id").equals(reference.get("wellbore_id")))throw new IllegalArgumentException("不可扫描同一井眼的两个版本"); neighborVersions.add(v); versions.add(snapshot("NEIGHBOR",v,target,defaults));}
+        for(var item:neighbors){var v=boundVersions.get(SourceRegistryController.id(item.get("survey_version_id")));if(v.get("wellbore_id").equals(reference.get("wellbore_id")))throw new IllegalArgumentException("不可扫描同一井眼的两个版本"); neighborVersions.add(v); versions.add(snapshot("NEIGHBOR",v,target,defaults));}
         var bound=new ArrayList<Map<String,Object>>();
         var preparedNeighbors = prepareNeighbors(neighborVersions, target, defaults);
         for (int i=0; i<preparedNeighbors.size(); i++) { var n=preparedNeighbors.get(i); var v=neighborVersions.get(i); n.put("well_id",v.get("well_id")); n.put("survey_version_id",v.get("survey_version_id")); bound.add(n); }

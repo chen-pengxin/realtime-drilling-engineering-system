@@ -1,6 +1,8 @@
-<template><div class="trajectory-plot"><div ref="el" class="plot-canvas"/><el-empty v-if="!visibleTrajectories.length" description="暂无所选版本的轨迹数据" :image-size="50"/><div v-if="error" class="plot-error">{{error}}</div></div></template>
+<template><div class="trajectory-plot"><div ref="el" class="plot-canvas"/><el-button v-if="focusPoint" class="focus-current" size="small" title="聚焦当前测点／设计终点，保留方向、缩放与设置" @click="focusCurrent">聚焦</el-button><el-empty v-if="!visibleTrajectories.length" description="暂无所选版本的轨迹数据" :image-size="50"/><div v-if="error" class="plot-error">{{error}}</div></div></template>
 <script setup>
+import {referenceFocusPoint,centeredRange,focusedCamera} from '@/utils/trajectoryFocus'
 import {trajectoryPlotUnits} from '@/utils/plotUnits'
+import {displayQuantity} from '@/utils/engineeringUnits'
 import {useDrillingContext} from '@/views/drilling/composables/useDrillingContext'
 import {ref,computed,watch,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
 import {loadPlotly,chartPalette,plotConfig} from '@/utils/plotlyRuntime'
@@ -115,7 +117,14 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
   if(props.view==='3d'){const camera=renderedCamera();if(camera){currentCamera=camera;layout.scene.camera=camera}}
   else for(const axis of ['xaxis','yaxis','yaxis2']){const previous=el.value.layout?.[axis];if(previous?.range){layout[axis]={...layout[axis],range:[...previous.range],autorange:false}}}
  }
- const target=el.value;try{await P.react(target,traces,layout,{...plotConfig,toImageButtonOptions:{...plotConfig.toImageButtonOptions,format:props.view==='3d'?'png':'svg'}});if(disposed||n!==serial||!target.isConnected){P.purge(target);return}
+ const target=el.value;try{
+ // A WebGL pick belongs to the previous trace buffers. Clear it before
+ // replacing/batching lines, otherwise Plotly can read a removed point while
+ // the pointer is still over the scene.
+ const selection=target._fullLayout?.scene?._scene?.glplot?.selection
+ if(selection)selection.object=null
+ if(target._fullLayout)P.Fx?.unhover(target)
+ await P.react(target,traces,layout,{...plotConfig,toImageButtonOptions:{...plotConfig.toImageButtonOptions,format:props.view==='3d'?'png':'svg'}});if(disposed||n!==serial||!target.isConnected){P.purge(target);return}
  renderedIdentity=identity;target.removeAllListeners?.('plotly_relayout');target.removeAllListeners?.('plotly_relayouting');target.on('plotly_relayout',event=>{cameraChanged(event);clearTimeout(cameraTimer);publishCamera()});target.on('plotly_relayouting',cameraChanged);
  target.removeAllListeners?.('plotly_legendclick');target.removeAllListeners?.('plotly_legenddoubleclick');
  const change=(event,isolate)=>{const ids=traces[event.curveNumber]?._trajectoryIds;if(ids?.length){emit('visibility-change',legendVisibility(props.hidden,ids,isolate,props.trajectories.map((t,i)=>String(t.id??i))));return false}};
@@ -123,9 +132,28 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
 }
 async function exportImage(format='png'){if(!P||!el.value)throw Error('轨迹图尚未生成');await P.downloadImage(el.value,{format,filename:props.view==='vertical'?'轨迹垂直投影':props.view==='horizontal'?'轨迹水平投影':'轨迹三维视图',width:1400,height:1000})}
 async function imageData(format='png'){if(!P||!el.value)throw Error('轨迹图尚未生成');return P.toImage(el.value,{format,width:1400,height:1000})}
+const focusPoint=computed(()=>referenceFocusPoint(props.trajectories))
+async function focusCurrent(){
+ if(!P||!el.value?._fullLayout||!focusPoint.value)return
+ const reference=props.trajectories.find(t=>trajectoryCategory(t).role==='REFERENCE')
+ const first=point(reference?.points?.[0]||{}),frame=reference?.reference||{}
+ const units=configForm.algorithmDefaults.quantityUnits||{},display=v=>displayQuantity(v,'length',units)
+ const north=display(Number(focusPoint.value.north)-(frame.wellhead_north??frame.origin_north??first.north??0))
+ const east=display(Number(focusPoint.value.east)-(frame.wellhead_east??frame.origin_east??first.east??0))
+ const tvd=display(Number(focusPoint.value.tvd)),layout=el.value._fullLayout
+ if(props.view==='3d'){
+   clearTimeout(cameraTimer);cameraTimer=null;pendingCamera=null
+   const camera=focusedCamera(renderedCamera()||currentCamera,layout.scene,{x:north,y:east,z:tvd})
+   if(camera){currentCamera=camera;await P.relayout(el.value,{'scene.camera':camera})}
+ }else{
+   const a=props.azimuth*Math.PI/180,x=props.view==='horizontal'?east:north*Math.cos(a)+east*Math.sin(a),y=props.view==='horizontal'?north:tvd
+   const xr=centeredRange(layout.xaxis.range,x),yr=centeredRange(layout.yaxis.range,y)
+   if(xr&&yr)await P.relayout(el.value,{'xaxis.range':xr,'yaxis.range':yr,'yaxis2.range':yr})
+ }
+}
 function captureView(){const layout=el.value?.layout;return layout?JSON.parse(JSON.stringify({camera:renderedCamera()||layout.scene?.camera,xRange:layout.xaxis?.range,yRange:layout.yaxis?.range,frame:{width:el.value.parentElement.clientWidth,height:el.value.parentElement.clientHeight}})):null}
 async function restoreView(saved){if(!saved||!P||!el.value)return;if(saved.frame&&props.view!=='3d'){const frame=el.value.parentElement;frame.style.width=`${Math.max(240,saved.frame.width)}px`;frame.style.height=`${Math.max(320,saved.frame.height)}px`;await P.Plots.resize(el.value)}const update=props.view==='3d'?{'scene.camera':saved.camera}:{'xaxis.range':saved.xRange,'yaxis.range':saved.yRange,'yaxis2.range':saved.yRange};P.relayout(el.value,update)}
-defineExpose({exportImage,imageData,captureView,restoreView,resize:()=>P?.Plots.resize(el.value)})
+defineExpose({focusCurrent,exportImage,imageData,captureView,restoreView,whenRendered:renderer.whenIdle,resize:()=>P?.Plots.resize(el.value)})
 watch(()=>[props.trajectories,props.view,props.markers,props.showTargets,props.showStartPoint,props.grid,props.legend,props.hidden,props.targetMds,props.targetPoints,props.nearestPair,props.riskSegments,appearance.preferences,appearance.engineeringStyles],renderer.request)
 watch(()=>props.azimuth,value=>{if(props.view!=='3d'){renderer.request();return}if(lastCameraAzimuth!==null&&sameAzimuth(value,lastCameraAzimuth))return;clearTimeout(cameraTimer);cameraTimer=null;pendingCamera=null;currentCamera=cameraAtAzimuth(value,currentCamera);if(P&&el.value?._fullLayout)P.relayout(el.value,{'scene.camera':currentCamera})})
 let resizeFrame
@@ -136,4 +164,6 @@ onActivated(()=>{disposed=false;if(el.value)observer?.observe(el.value);theme?.o
 onDeactivated(releasePlot)
 onBeforeUnmount(()=>{renderer.dispose();releasePlot()})
 </script>
-<style scoped>.trajectory-plot{position:relative;width:100%;height:100%;min-width:0;min-height:220px;overflow:hidden}.plot-canvas{width:100%;height:100%;min-width:0}.plot-canvas :deep(.scrollbar){display:none!important;opacity:0!important}.el-empty{position:absolute;inset:0;pointer-events:none}.plot-error{position:absolute;bottom:10px;color:var(--el-color-danger);padding:12px}</style>
+<style scoped>
+.focus-current{position:absolute;right:12px;bottom:12px;z-index:2;opacity:.9}
+.trajectory-plot{position:relative;width:100%;height:100%;min-width:0;min-height:220px;overflow:hidden}.plot-canvas{width:100%;height:100%;min-width:0}.plot-canvas :deep(.scrollbar){display:none!important;opacity:0!important}.el-empty{position:absolute;inset:0;pointer-events:none}.plot-error{position:absolute;bottom:10px;color:var(--el-color-danger);padding:12px}</style>

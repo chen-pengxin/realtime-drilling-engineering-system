@@ -19,6 +19,14 @@ test('disposing a chart cancels its pending work',()=>{
  scheduler.request();scheduler.dispose();frame();scheduler.request()
  assert.equal(removed,true);assert.equal(calls,0)
 })
+test('render completion waits for the queued follow-up and settles on disposal',async()=>{
+ let frame,finish,done=false
+ const scheduler=createPlotScheduler(()=>new Promise(resolve=>finish=resolve),{requestFrame:f=>{frame=f;return 1},cancelFrame:()=>{}})
+ scheduler.request();const idle=scheduler.whenIdle().then(()=>done=true)
+ frame();scheduler.request();finish();await new Promise(resolve=>setImmediate(resolve));assert.equal(done,false)
+ frame();finish();await idle;assert.equal(done,true)
+ scheduler.request();const disposed=scheduler.whenIdle();scheduler.dispose();await disposed
+})
 test('draft edits preserve parameters and selecting another bore clears old values',()=>{
  const old={wellboreId:1,params:{north:3,solver:'ALL'},segmentConstraints:[{length:12}]}
  assert.deepEqual(mergeWorkspaceDraft(old,{params:{north:4}}),{wellboreId:1,params:{north:4,solver:'ALL'},segmentConstraints:[{length:12}]})

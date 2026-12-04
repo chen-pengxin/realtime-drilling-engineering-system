@@ -59,3 +59,53 @@ def test_missing_known_block_is_resent_and_future_points_remain_for_alarm(tmp_pa
         assert a['profile']==b['profile']
         assert a['profile'][0]['md']==last['md']
         assert a['profile'][-1]['md']==last['md']+25
+
+
+def test_summary_cache_requires_exact_input_and_all_persisted_blocks(tmp_path,monkeypatch):
+    monkeypatch.setenv('DRILLING_SCAN_CACHE',str(tmp_path/'scan.sqlite3'))
+    payload=fixture()
+    first=_compute_collision_network(CollisionNetworkInput(**payload,profile_mode='blocks'))
+    known=[b['key'] for p in first['results'] for b in p['profile_blocks']]
+    hit=_compute_collision_network(CollisionNetworkInput(**payload,profile_mode='blocks',known_profile_blocks=known))
+    assert hit['reused_network'] is True
+    assert hit['minimum_sf']==first['minimum_sf']
+    hit['results'][0]['sf']=-1
+    assert _compute_collision_network(CollisionNetworkInput(**payload,profile_mode='blocks',known_profile_blocks=known))['results'][0]['sf']>=0
+    missing=_compute_collision_network(CollisionNetworkInput(**payload,profile_mode='blocks',known_profile_blocks=known[:-1]))
+    assert not missing.get('reused_network')
+    assert len(missing['profile_block_data'])==1
+    changed=copy.deepcopy(payload);changed['neighbors'][0]['stations'][1]['east']+=1
+    assert not _compute_collision_network(CollisionNetworkInput(**changed,profile_mode='blocks',known_profile_blocks=known)).get('reused_network')
+    changed=copy.deepcopy(payload);changed['thresholds']={'red_distance':500}
+    assert not _compute_collision_network(CollisionNetworkInput(**changed,profile_mode='blocks',known_profile_blocks=known)).get('reused_network')
+
+
+def test_wire_profiles_are_losslessly_mysql_compress_compatible(tmp_path,monkeypatch):
+    import base64,json,struct,zlib
+    from app.main import anti_collision_network
+    monkeypatch.setenv('DRILLING_SCAN_CACHE',str(tmp_path/'scan.sqlite3'))
+    payload=CollisionNetworkInput(**fixture(),profile_mode='blocks')
+    expected=_compute_collision_network(payload)
+    wire=json.loads(anti_collision_network(payload,object()).body)
+    blocks={b['key']:b['payload'] for b in expected['profile_block_data']}
+    assert len(wire['profile_block_data'])==len(blocks)>0
+    for row in wire['profile_block_data']:
+        compressed=base64.b64decode(row['compressed_payload'])
+        raw=zlib.decompress(compressed[4:])
+        assert struct.unpack('<I',compressed[:4])[0]==len(raw)
+        assert json.loads(raw)==blocks[row['key']]
+
+
+def test_compressed_neighbor_transport_has_identical_full_evaluation(tmp_path,monkeypatch):
+    import base64,struct,zlib
+    monkeypatch.setenv('DRILLING_SCAN_CACHE',str(tmp_path/'wire.sqlite3'))
+    payload=fixture()
+    original=_compute_collision_network(CollisionNetworkInput(**payload))
+    for neighbor in payload['neighbors']:
+        raw=b''.join(struct.pack('<6d',*(r[k] for k in ('md','inclination','azimuth','north','east','tvd'))) for r in neighbor.pop('stations'))
+        neighbor['geometry_f64le_zlib']=base64.b64encode(zlib.compress(raw,1)).decode()
+    compressed=_compute_collision_network(CollisionNetworkInput(**payload))
+    for a,b in zip(compressed['results'],original['results']):
+        assert {k:v for k,v in a.items() if k!='incremental'}=={k:v for k,v in b.items() if k!='incremental'}
+    for key in ('minimum_sf','min_distance','risk_level'):
+        assert compressed[key]==original[key]

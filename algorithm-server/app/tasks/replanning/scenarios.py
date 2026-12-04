@@ -38,6 +38,9 @@ def _future_collision(p,predicted):
 
 def recognize(p):
     from .prediction_assessment import evaluate
+    if p.native_options.get('design_adjustment'):
+        return {'scene':'DEVIATION','requires_adjustment':True,'collision_risk':None,
+                'assessment_basis':'DESIGN_ADJUSTMENT','reason':'按所选设计起点、目标及约束重新调整设计；不依赖实钻预测'}
     context=p.native_options.get('prediction_assessment')
     known=bool(p.native_options.get('known_collision_risk'))
     if not context:
@@ -106,7 +109,7 @@ def resolve(payload):
         if not isinstance(profile,dict):raise ValueError('缺少当前场景的完整配置')
         for key,field in {'solver':'solver','maxDoglegDegPer30m':'max_dogleg_deg_per_30m','minDoglegDegPer30m':'min_dogleg_deg_per_30m','minSegmentLength':'min_segment_length','maxSegmentLength':'max_segment_length','minimumSf':'minimum_sf','targetToleranceM':'target_tolerance_m','maxIterations':'max_iterations','maxToolfaceChangeDeg':'max_toolface_change_deg','maxInclinationRateDegPer30m':'max_inclination_rate_deg_per_30m','maxAzimuthRateDegPer30m':'max_azimuth_rate_deg_per_30m'}.items():
             if key in profile or key in ('maxInclinationRateDegPer30m','maxAzimuthRateDegPer30m'):raw[field]=profile.get(key)
-        realtime={k:v for k,v in options.items() if k.startswith('realtime_') or k in ('prediction_assessment','known_collision_risk')}
+        realtime={k:v for k,v in options.items() if k.startswith('realtime_') or k in ('prediction_assessment','known_collision_risk','design_adjustment','surface_start','initial_vertical_minimum_m','initial_vertical_enabled')}
         options=deepcopy(profile.get('nativeOptions') or {});options.update(realtime)
         raw['constraint_mode']=profile.get('constraintMode','GLOBAL');raw['segment_bounds']=_segment_bounds(profile)
         raw['centerline_min_distance_m']=options.get('centerline_min_distance_m',5)

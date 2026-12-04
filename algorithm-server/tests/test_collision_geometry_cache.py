@@ -27,3 +27,34 @@ def test_geometry_cache_obeys_station_and_entry_limits(monkeypatch):
         assert cache._points<=10 and len(cache._entries)<=2
     with pytest.raises(HTTPException):cache.resolve(survey(1,stations=False),_stations)
     assert len(cache.resolve(survey(99,stations=False),_stations))==3
+
+
+def packed(rows):
+    import base64,struct,zlib
+    raw=b''.join(struct.pack('<6d',*(row[k] for k in ('md','inclination','azimuth','north','east','tvd'))) for row in rows)
+    return base64.b64encode(zlib.compress(raw,1)).decode()
+
+
+def test_compressed_geometry_preserves_coordinates_dogleg_and_cache_identity(monkeypatch):
+    monkeypatch.setattr(cache,'_entries',cache.OrderedDict());monkeypatch.setattr(cache,'_points',0)
+    source=survey('wire').model_dump();source['stations'][1].update(inclination=20,azimuth=359.5,north=-6.12,east=435052.248)
+    expected=cache.resolve(CollisionNeighborInput(**source),_stations)
+    encoded=packed(source.pop('stations'));source['geometry_f64le_zlib']=encoded
+    assert cache.resolve(CollisionNeighborInput(**source),_stations) is expected
+    source['geometry_key']=None
+    assert cache.resolve(CollisionNeighborInput(**source),_stations)==expected
+
+
+@pytest.mark.parametrize('case',['base64','truncated','nonfinite','decreasing','oversized','trailing'])
+def test_bad_compressed_geometry_is_rejected_before_evaluation(monkeypatch,case):
+    import base64,zlib
+    rows=survey('invalid').model_dump()['stations']
+    if case=='nonfinite':rows[1]['north']=float('nan')
+    if case=='decreasing':rows[1]['md']=0
+    encoded=packed(rows)
+    if case=='base64':encoded='!!invalid'
+    if case=='truncated':encoded=base64.b64encode(zlib.compress(b'12345')).decode()
+    if case=='oversized':monkeypatch.setattr(cache,'MAX_POINTS',2)
+    if case=='trailing':encoded=base64.b64encode(base64.b64decode(encoded)+b'extra').decode()
+    with pytest.raises(HTTPException) as error:cache.decode(encoded)
+    assert error.value.status_code==422

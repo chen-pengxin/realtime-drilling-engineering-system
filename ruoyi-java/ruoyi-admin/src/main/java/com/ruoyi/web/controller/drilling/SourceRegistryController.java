@@ -2402,6 +2402,10 @@ public class SourceRegistryController {
       Long n = id(r.get("wellboreId"));
       bore(fieldId, n);
       if (n.equals(wellboreId)) throw new IllegalArgumentException("不能选择当前井眼");
+      if(Boolean.TRUE.equals(r.get("resetAutomatic"))){
+        db.update("DELETE FROM drilling_neighbor_selection WHERE field_id=? AND reference_wellbore_id=? AND neighbor_wellbore_id=?",fieldId,wellboreId,n);
+        continue;
+      }
       boolean included = Boolean.TRUE.equals(r.get("included"));
       if (included && (allowed.get(n) == null || !Boolean.TRUE.equals(allowed.get(n).get("usable"))))
         throw new IllegalArgumentException("邻井超出搜索范围或没有可用轨迹版本");
@@ -2450,6 +2454,9 @@ public class SourceRegistryController {
           pinned);
     }
     audit(fieldId, "SELECT_NEIGHBORS", rows);
+    // This relationship belongs to one reference. A field-wide reconciliation
+    // would unnecessarily rescan every other well and evict their geometry.
+    if(!rows.isEmpty())db.update("INSERT INTO drilling_automation_event(field_id,wellbore_id,survey_version_id,trajectory_kind,event_key,event_type) SELECT ?,h.wellbore_id,h.survey_version_id,h.trajectory_kind,?,'NEIGHBORS_CHANGED' FROM drilling_trajectory_head h WHERE h.wellbore_id=? ORDER BY h.trajectory_kind LIMIT 1",fieldId,UUID.randomUUID().toString(),wellboreId);
   }
 
   @GetMapping("/engine-confirmation")

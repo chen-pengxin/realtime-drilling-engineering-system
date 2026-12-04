@@ -1,5 +1,16 @@
 <template>
   <div class="scenario-editor">
+    <details open><summary>井口起算默认设置</summary><div class="fields">
+      <el-form-item label="启用井口默认组合"><el-switch v-model="modelValue.surfaceDefaults.enabled"/></el-form-item>
+      <el-form-item label="首段直井"><el-switch v-model="modelValue.surfaceDefaults.initialVerticalEnabled"/></el-form-item>
+      <el-form-item label="首直井段最小长度"><QuantityInput quantity="length" canonical-unit="m" v-model="modelValue.surfaceDefaults.initialVerticalMinimumM" :min=".1"/></el-form-item>
+      <el-form-item label="井口规划默认段长上限"><QuantityInput quantity="length" canonical-unit="m" v-model="modelValue.surfaceDefaults.maxSegmentLengthM" :min=".1"/></el-form-item>
+      <el-form-item label="默认轨迹组合"><el-select v-model="modelValue.surfaceDefaults.trajectoryMode"><el-option v-for="(label,value) in modes" :key="value" :label="label" :value="value"/></el-select></el-form-item>
+      <el-form-item label="默认段数"><el-select v-model="modelValue.surfaceDefaults.segmentCount"><el-option v-for="n in [3,4,5]" :key="n" :label="`${n}段`" :value="n"/></el-select></el-form-item>
+      <el-form-item label="按靶区类型选择末段"><el-switch v-model="modelValue.surfaceDefaults.followTargetType"/></el-form-item>
+      <el-form-item label="圆形 / 球形靶点末段"><el-select v-model="modelValue.surfaceDefaults.roundTargetLastSegment"><el-option label="直线" value="straight"/><el-option label="圆弧" value="arc"/></el-select></el-form-item>
+      <el-form-item label="盒体首靶点接入段"><el-select v-model="modelValue.surfaceDefaults.boxFirstTargetLastSegment"><el-option label="圆弧" value="arc"/><el-option label="直线" value="straight"/></el-select></el-form-item>
+    </div><p>300 m 只用于从井口出发的首直井段，其他直线段仍使用各自段长约束。这里是可修改的默认值，任务页面仍可修改段型与段数。</p></details>
     <el-form-item label="再规划原因"><el-select v-model="scene"><el-option v-for="s in planningScenes" :key="s.value" :label="s.label" :value="s.value"/></el-select></el-form-item>
     <details open><summary>算法配置</summary><div class="fields">
       <el-form-item label="求解算法"><el-select v-model="p.solver"><el-option label="全部并行" value="ALL"/><el-option v-for="s in catalog.algorithms" :key="s" :label="s" :value="s"/></el-select></el-form-item>
