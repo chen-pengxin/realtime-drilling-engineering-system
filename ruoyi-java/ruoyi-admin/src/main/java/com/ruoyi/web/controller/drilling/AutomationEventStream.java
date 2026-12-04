@@ -20,7 +20,8 @@ public class AutomationEventStream {
     Runnable remove=()->subscriptions.remove(key);emitter.onCompletion(remove);emitter.onTimeout(()->{remove.run();emitter.complete();});emitter.onError(e->remove.run());
     return emitter;
   }
-  @Scheduled(fixedDelay=200,initialDelay=20000) public void deliver(){
+  @Scheduled(fixedDelay=1000,initialDelay=20000) public void deliver(){
+    var fieldSnapshots=new HashMap<Long,Map<String,Object>>();
     for(var entry:subscriptions.entrySet()){
       var sub=entry.getValue();
       try{
@@ -31,8 +32,9 @@ public class AutomationEventStream {
           sub.emitter.send(SseEmitter.event().id(row.get("notification_id").toString()).name("alarm").data(JSON.toJSONString(alarm)));
           sub.cursor=AutomationInputs.id(row.get("notification_id"));
         }
-        var snapshot=db.queryForMap("SELECT COUNT(*) AS finished,COALESCE(MAX(job_id),0) AS job FROM drilling_automation_job WHERE field_id=? AND finished_at IS NOT NULL",sub.field).toString();
-        if(!snapshot.equals(sub.snapshot)){sub.emitter.send(SseEmitter.event().name("snapshot").data("{}"));sub.snapshot=snapshot;}
+        var snapshot=fieldSnapshots.computeIfAbsent(sub.field,this::snapshot);
+        String identity=JSON.toJSONString(snapshot);
+        if(!identity.equals(sub.snapshot)){sub.emitter.send(SseEmitter.event().name("snapshot").data(identity));sub.snapshot=identity;}
         if(System.currentTimeMillis()-sub.heartbeat>15000){sub.emitter.send(SseEmitter.event().comment("heartbeat"));sub.heartbeat=System.currentTimeMillis();}
       }catch(Exception e){
         subscriptions.remove(entry.getKey());
@@ -40,6 +42,21 @@ public class AutomationEventStream {
         sub.emitter.complete();
       }
     }
+  }
+  Map<String,Object> snapshot(Long field){
+    // Only small identities cross this boundary. Geometry and model values
+    // are fetched after a revision changes, including while jobs are running
+    // or automation is disabled. Each field is read once per delivery pass.
+    var heads=db.queryForList("SELECT b.wellbore_id,b.engineering_status,w.status AS well_status,b.update_time AS bore_updated,w.update_time AS well_updated,h.trajectory_kind,h.survey_version_id "
+      +"FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id "
+      +"LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id WHERE x.field_id=? ORDER BY b.wellbore_id,h.trajectory_kind",field);
+    var selections=db.queryForList("SELECT reference_wellbore_id,neighbor_wellbore_id,included,version_policy,pinned_version_id FROM drilling_neighbor_selection WHERE field_id=? ORDER BY reference_wellbore_id,neighbor_wellbore_id",field);
+    var events=db.queryForMap("SELECT COALESCE(MAX(event_id),0) AS event FROM drilling_automation_event WHERE field_id=?",field);
+    String config=db.queryForObject("SELECT COALESCE(MAX(config_version),0) FROM drilling_engineering_config",String.class);
+    var jobs=db.queryForList("SELECT stage,status,COUNT(*) AS count,MAX(job_id) AS job,MAX(finished_at) AS finished FROM drilling_automation_job WHERE field_id=? GROUP BY stage,status ORDER BY stage,status",field);
+    var results=db.queryForMap("SELECT (SELECT COALESCE(MAX(prediction_id),0) FROM prediction_task WHERE field_id=?) AS prediction,(SELECT COALESCE(MAX(plan_id),0) FROM trajectory_plan WHERE field_id=?) AS plan,(SELECT COALESCE(MAX(task_id),0) FROM anti_collision_task WHERE field_id=?) AS collision",field,field,field);
+    return Map.of("input_revision",NativeEngineSupport.hash(SurveyVersionMetadata.canonical(Map.of("heads",heads,"selections",selections,"events",events))),
+      "result_revision",NativeEngineSupport.hash(SurveyVersionMetadata.canonical(Map.of("jobs",jobs,"results",results))),"config_version",Objects.toString(config,"0"));
   }
   @org.springframework.context.event.EventListener(org.springframework.context.event.ContextClosedEvent.class)
   public void close(){for(var sub:subscriptions.values())sub.emitter.complete();subscriptions.clear();}

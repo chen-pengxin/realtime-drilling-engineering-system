@@ -2,6 +2,8 @@
   <el-alert v-if="error" :title="error" type="error" show-icon :closable="false" class="pose-error" />
   <el-alert v-if="!loadingTargets && !targetBores.length" :title="noDrillingTargetMessage" type="info" show-icon :closable="false" class="pose-error" />
   <el-alert v-if="viewingHistory" :title="`正在查看历史结果：${boreLabel(selectedBore)}（只读）`" type="info" :closable="false" class="pose-error" />
+  <el-alert v-if="predictionPending || predictionStale" :title="predictionPending?'正在等待对应版本的预测结果；上次结果暂供参考':'当前展示上一输入版本的预测，仅供参考；最新输入尚无可用预测结果'" type="info" :closable="false" class="pose-error" />
+  <el-alert v-if="stageNotice" :title="stageNotice" type="info" :closable="false" class="pose-error" />
   <div class="pose-workspace">
     <aside class="pose-panel">
       <header class="pose-panel-header"><h3>预测输入</h3></header>
@@ -62,13 +64,15 @@ import WellboreSelect from '@/views/drilling/layout/WellboreSelect.vue'
 import { computed, onMounted, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { listModels, listPredictionTasks, startPrediction } from '@/api/drilling'
+import request from '@/utils/request'
+import {latestUpdateQueue} from '@/utils/drillingUpdates'
 import { listWellbores,boreVersions,trajectoryVersion } from '@/api/drillingRegistry'
 import TrajectoryPlot from '@/components/TrajectoryPlot'
 import PredictionPlots from './PredictionPlots.vue'
 import { useDrillingContext } from '../../composables/useDrillingContext'
 import { decode, downloadBlob, formatNumber, getIncrementalLearning, learningStatus,readBuiltinPredictionModels,activateBuiltinPredictionModel } from './api'
 import {trajectoryIdentity} from '@/utils/wellboreHierarchy'
-import {drillingTargets,noDrillingTargetMessage} from '@/utils/drillingTarget'
+import {drillingTargets,noDrillingTargetMessage,drillingStageNotice} from '@/utils/drillingTarget'
 import TrajectoryViewSettings from '../../layout/TrajectoryViewSettings.vue'
 import {provideTrajectoryAppearance} from '../../composables/useTrajectoryAppearance'
 const { fieldId, wells, configForm, loadFields, loadFieldContext } = useDrillingContext()
@@ -77,11 +81,13 @@ const boreLabel=b=>[b?.block_name,b?.field_name,b?.well_name||b?.well_code,b?.we
 const busy=ref(false), error=ref(''), autoFollow=ref(true), showMeasured=ref(true), showPredicted=ref(true), activeView=ref('3d'), updatedAt=ref('—')
 const viewingHistory=ref(false),loadingTargets=ref(true)
 const form=reactive({step:9,device:'auto'})
-let disposed=false, generation=0, refreshGeneration=0, timer, mounted=false, refreshing=false, following=false, lastAutomaticInput=''
+let disposed=false, generation=0, refreshGeneration=0, mounted=false, refreshing=false,automaticPredictionId=null,pendingSourceUpdate=null
+const predictionPending=ref(false)
 const settingsOpen=ref(false),appearance=provideTrajectoryAppearance('prediction')
 const hidden=ref([]),markers=ref(false),showTargets=ref(false),showStartPoint=ref(false),grid=ref(true),legend=ref(true),azimuth=ref(0)
 const selectedBore=computed(()=>bores.value.find(b=>Number(b.wellbore_id)===Number(boreId.value))||{})
 const targetBores=computed(()=>drillingTargets(bores.value,fieldId.value))
+const stageNotice=computed(()=>drillingStageNotice(bores.value))
 const targetEligible=computed(()=>targetBores.value.some(b=>Number(b.wellbore_id)===Number(boreId.value)))
 const actualStyle=computed(()=>appearance.styleFor({...trajectoryIdentity(selectedBore.value),kind:'ACTUAL'}))
 const predictedStyle=computed(()=>appearance.styleFor({...trajectoryIdentity(selectedBore.value),kind:'PREDICTED'}))
@@ -98,6 +104,7 @@ const learningState=computed(()=>builtinSelected.value?{...builtinTraining.value
 const activeModel=computed(()=>builtinSelected.value?(builtin.value?{model_version_id:builtin.value.active_version,model_name:'钻头姿态预测模型',version_no:builtin.value.active_version}:null):models.value.find(row=>Number(row.model_version_id)===Number(configForm.algorithmDefaults.prediction.modelVersionId)))
 const modelReady=computed(()=>Boolean(activeModel.value && (builtinSelected.value || configForm.algorithmDefaults.prediction.templateRuntimePath)))
 const predicted=computed(()=>{const result=task.value?.result;return result?.predicted_stations || (result?.predicted_pose?[result.predicted_pose]:[])})
+const predictionStale=computed(()=>Boolean(task.value&&Number(task.value.survey_version_id)!==Number(versionId.value)))
 const trajectories=computed(()=>{const lines=[];if(measured.value.length>1)lines.push({...trajectoryIdentity(selectedBore.value),id:'measured',kind:'ACTUAL',label:'实测井眼轨迹',points:measuredPlot.value.length?measuredPlot.value:measured.value});if(predicted.value.length)lines.push({...trajectoryIdentity(selectedBore.value),id:'predicted',kind:'PREDICTED',label:'模型预测轨迹',points:[...measured.value.slice(-1),...predicted.value]});return lines})
 function updateLayers(){hidden.value=[...hidden.value.filter(id=>!['measured','predicted'].includes(id)),...(!showMeasured.value?['measured']:[]),...(!showPredicted.value?['predicted']:[])]}
 watch(hidden,value=>{showMeasured.value=!value.includes('measured');showPredicted.value=!value.includes('predicted')})
@@ -105,8 +112,9 @@ const columns=[{key:'md',label:'MD（m）'},{key:'inclination',label:'井斜（�
 function clearPrediction() {
   generation++
   task.value=null
+  automaticPredictionId=null
   error.value=''
-  lastAutomaticInput=''
+  predictionPending.value=false
 }
 function attitudeAt(step) {
   const baseMd=task.value?.result?.bit_md ?? latest.value?.md
@@ -131,14 +139,10 @@ async function changeWell() {
   versions.value=rows
   versionId.value=(rows.find(row=>Number(row.is_active)===1)||rows[0])?.survey_version_id||null
   await changeVersion()
-  // Loading the workspace must finish before inference, so status polling
-  // remains able to invalidate a slow prediction when the bore completes.
-  if(autoFollow.value) void runAutomaticPrediction()
+  if(autoFollow.value) await loadCurrentPrediction()
 }
 async function changeVersion() {
-  clearPrediction()
-  const run=generation
-  measured.value=[];measuredPlot.value=[]
+  const run=++generation
   if(!versionId.value) return
   const detail=await trajectoryVersion(fieldId.value,versionId.value)
   if(run!==generation) return
@@ -149,27 +153,42 @@ async function changeVersion() {
 async function runPrediction() {
   if(disposed||busy.value||!targetEligible.value||viewingHistory.value||!latest.value||!modelReady.value) return
   const run=generation
-  busy.value=true; error.value='';task.value=null
+  busy.value=true; error.value='';predictionPending.value=true
   try {
     const result=await startPrediction({field_id:fieldId.value,well_id:wellId.value,survey_version_id:versionId.value,prediction_step:form.step,device:form.device,input_summary:{source:'prediction-workspace'}})
     if(disposed||run!==generation||!targetEligible.value||viewingHistory.value) return
-    task.value=result
+    task.value=result;predictionPending.value=false
     if(result.status!=='SUCCEEDED') error.value=result.result?.message||'模型未返回预测结果'
     await loadHistory()
   } catch(e) {
-    if(!disposed&&run===generation){task.value=null;error.value=e.response?.data?.detail||e.response?.data?.message||e.response?.data?.msg||e.message||'预测失败，请检查模型适配器'}
+    if(!disposed&&run===generation){predictionPending.value=false;error.value=e.response?.data?.detail||e.response?.data?.message||e.response?.data?.msg||e.message||'预测失败，请检查模型适配器'}
   } finally { busy.value=false }
 }
-async function runAutomaticPrediction() {
-  if(!autoFollow.value||viewingHistory.value||!targetEligible.value||busy.value||!latest.value||!modelReady.value) return
-  const signature=[fieldId.value,wellId.value,versionId.value,activeModel.value.model_version_id,configForm.algorithmDefaults.prediction.templateRuntimePath,form.step,form.device].join(':')
-  if(signature===lastAutomaticInput) return
-  lastAutomaticInput=signature
-  await runPrediction()
+async function loadCurrentPrediction() {
+  if(disposed||viewingHistory.value||!targetEligible.value||!versionId.value)return
+  const id=fieldId.value,bore=boreId.value,version=versionId.value,run=generation
+  const saved=await request({url:`/api/drilling/fields/${id}/automation/latest`,params:{wellboreId:bore,includeProfiles:false},silentError:true})
+  if(disposed||id!==fieldId.value||bore!==boreId.value||version!==versionId.value||run!==generation||viewingHistory.value)return
+  const next=saved.prediction
+  if(next?.input_is_current!==false&&next?.status==='SUCCEEDED'&&Number(next.survey_version_id)===Number(version)){
+    // A manual run also publishes a result event. That event must not
+    // replace the new manual result with the already displayed worker task.
+    if(next.task_id!==automaticPredictionId||!task.value||predictionStale.value){
+      if(JSON.stringify(task.value)!==JSON.stringify(next))task.value=next
+    }
+    automaticPredictionId=next.task_id
+    predictionPending.value=false;error.value=''
+  }else{
+    const job=(saved.jobs||[]).find(j=>j.stage==='PREDICTION')
+    const waiting=['QUEUED','PENDING','DISPATCHED','RUNNING','RETRY'].includes(job?.status)
+    predictionPending.value=waiting
+    if(job&&!waiting&&job.status!=='SUCCEEDED')error.value=job.error_message||decode(job.result_json).message||'当前数据尚无可用预测结果，请检查模型与自动化配置'
+  }
 }
 async function refresh() {
   if(!fieldId.value) return
   const request=++refreshGeneration, id=fieldId.value
+  pendingSourceUpdate=null
   refreshing=true
   try {
     await loadFieldContext()
@@ -183,38 +202,43 @@ async function refresh() {
     await loadHistory()
     await changeWell()
   } catch(e) { if(request===refreshGeneration) error.value=e.message||'加载预测工作区失败' }
-  finally { if(request===refreshGeneration){refreshing=false;loadingTargets.value=false} }
+  finally { if(request===refreshGeneration){refreshing=false;loadingTargets.value=false;if(pendingSourceUpdate){const update=pendingSourceUpdate;pendingSourceUpdate=null;sourceUpdates.push(update)}} }
 }
-async function follow() {
-  if(disposed||refreshing||following||!fieldId.value) return
-  following=true
-  const id=fieldId.value, well=wellId.value, run=generation
-  const modelBefore=activeModel.value?.model_version_id
-  const scriptBefore=configForm.algorithmDefaults.prediction.templateRuntimePath
-  try {
-    const available=await listWellbores(id)
-    if(disposed||id!==fieldId.value||run!==generation)return
-    bores.value=available
-    // Status refresh also runs while inference is pending or follow is off.
-    // A completion invalidates that inference's generation before it returns.
-    if(!viewingHistory.value&&!targetEligible.value){
-      boreId.value=targetBores.value.find(b=>b.actual_version_id)?.wellbore_id||targetBores.value[0]?.wellbore_id||null
-      await changeWell();return
-    }
-    if(!autoFollow.value||viewingHistory.value||busy.value||!targetEligible.value||!wellId.value)return
-    const [rows,learningData,modelRows,builtinData]=await Promise.all([boreVersions(id,boreId.value,'ACTUAL'),getIncrementalLearning(id).catch(()=>null),listModels(id).catch(()=>({models:[]})),builtinSelected.value?readBuiltinPredictionModels().catch(()=>null):Promise.resolve(null)])
-    await loadFieldContext()
-    if(id!==fieldId.value||well!==wellId.value||run!==generation) return
-    learning.value=learningData; models.value=modelRows.models||[];builtin.value=builtinData
-    const current=rows.find(row=>Number(row.is_active)===1)||rows[0]
-    if(current&&Number(current.survey_version_id)!==Number(versionId.value)) {
-      versions.value=rows; versionId.value=current.survey_version_id
-      await changeVersion()
-    } else if(modelBefore!==activeModel.value?.model_version_id||scriptBefore!==configForm.algorithmDefaults.prediction.templateRuntimePath) clearPrediction()
-    await runAutomaticPrediction()
-  } catch(e) { if(id===fieldId.value) error.value=e.message||'实时预测刷新失败' }
-  finally { following=false }
+async function follow(update={}) {
+  if(disposed||!fieldId.value)return
+  if(refreshing){pendingSourceUpdate=update;return}
+  const id=fieldId.value,before=boreId.value
+  const available=await listWellbores(id)
+  if(disposed||id!==fieldId.value||before!==boreId.value)return
+  if(JSON.stringify(available)!==JSON.stringify(bores.value))bores.value=available
+  if(!viewingHistory.value&&!targetEligible.value){
+    boreId.value=targetBores.value.find(b=>b.actual_version_id)?.wellbore_id||targetBores.value[0]?.wellbore_id||null
+    if(before!==boreId.value||measured.value.length)await changeWell()
+    return
+  }
+  if(!autoFollow.value||viewingHistory.value||!targetEligible.value)return
+  if(update.configurationChanged){
+    clearPrediction()
+    const [modelRows,learningData,builtinData]=await Promise.all([listModels(id),getIncrementalLearning(id).catch(()=>null),builtinSelected.value?readBuiltinPredictionModels().catch(()=>null):null])
+    if(disposed||id!==fieldId.value)return
+    models.value=modelRows.models||[];learning.value=learningData;builtin.value=builtinData
+  }
+  const current=selectedBore.value.actual_version_id
+  if(current&&Number(current)!==Number(versionId.value)){
+    versions.value=await boreVersions(id,boreId.value,'ACTUAL')||[]
+    if(disposed||id!==fieldId.value||before!==boreId.value)return
+    versionId.value=current;predictionPending.value=true
+    await changeVersion()
+  }
+  await loadCurrentPrediction()
+  if(update.resultsChanged)await loadHistory()
 }
+const sourceUpdates=latestUpdateQueue(follow,e=>{if(!disposed)error.value=e.message||'新数据读取失败'})
+function onSourceUpdate(event){
+  const update=event.detail||{}
+  if(Number(update.fieldId)===Number(fieldId.value))sourceUpdates.push(update)
+}
+watch(autoFollow,value=>{if(value&&!viewingHistory.value)sourceUpdates.push({inputsChanged:true,resultsChanged:true})})
 async function showHistory(row) {
   const stored=decode(row.result_json)
   if(!stored.result?.predicted_pose&&!stored.result?.predicted_stations) { ElMessage.info(stored.result?.message||'该记录没有预测轨迹'); return }
@@ -232,10 +256,10 @@ async function showHistory(row) {
   task.value=stored; activeView.value='3d'
 }
 async function switchBuiltinVersion(version){
- try{await ElMessageBox.confirm('确认切换姿态预测模型版本？历史预测记录仍保留原版本。','切换模型版本',{type:'warning',confirmButtonText:'确认',cancelButtonText:'取消'});builtin.value=await activateBuiltinPredictionModel(version);clearPrediction();await runAutomaticPrediction()}catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message||'模型版本切换失败')}
+ try{await ElMessageBox.confirm('确认切换姿态预测模型版本？历史预测记录仍保留原版本。','切换模型版本',{type:'warning',confirmButtonText:'确认',cancelButtonText:'取消'});builtin.value=await activateBuiltinPredictionModel(version);clearPrediction();await loadCurrentPrediction()}catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message||'模型版本切换失败')}
 }
 function exportResults(){const keys=columns.map(item=>item.key);const text='\ufeff'+keys.join(',')+'\n'+predicted.value.map(row=>keys.map(key=>row[key]??'').join(',')).join('\n');downloadBlob(new Blob([text],{type:'text/csv;charset=utf-8'}),'井眼轨迹预测.csv')}
 watch(fieldId,()=>{clearPrediction();viewingHistory.value=false;loadingTargets.value=true;bores.value=[];measured.value=[];measuredPlot.value=[];versions.value=[];history.value=[];boreId.value=null;wellId.value=null;versionId.value=null;if(mounted)refresh()})
-onMounted(async()=>{try{if(!fieldId.value||!wells.value.length)await loadFields();if(disposed)return;form.step=predictionRange.value.trend;form.device=configForm.algorithmDefaults.prediction.device||'auto';mounted=true;await refresh();if(disposed)return;timer=window.setInterval(follow,15000)}catch(e){error.value=e.message||'工作区初始化失败'}})
-onBeforeUnmount(()=>{disposed=true;mounted=false;generation++;refreshGeneration++;window.clearInterval(timer)})
+onMounted(async()=>{window.addEventListener('drilling-automation-updated',onSourceUpdate);window.addEventListener('drilling-survey-updated',onSourceUpdate);window.addEventListener('drilling-survey-version-changed',onSourceUpdate);try{if(!fieldId.value||!wells.value.length)await loadFields();if(disposed)return;form.step=predictionRange.value.trend;form.device=configForm.algorithmDefaults.prediction.device||'auto';mounted=true;await refresh();if(disposed)return}catch(e){error.value=e.message||'工作区初始化失败'}})
+onBeforeUnmount(()=>{disposed=true;mounted=false;generation++;refreshGeneration++;sourceUpdates.close();window.removeEventListener('drilling-automation-updated',onSourceUpdate);window.removeEventListener('drilling-survey-updated',onSourceUpdate);window.removeEventListener('drilling-survey-version-changed',onSourceUpdate)})
 </script>

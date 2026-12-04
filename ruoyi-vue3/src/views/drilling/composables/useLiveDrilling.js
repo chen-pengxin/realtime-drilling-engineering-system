@@ -11,6 +11,7 @@ import { isEvaluationNeighbor, hasIncompatibleNeighborSelection } from '@/utils/
 import { liveWellboresForField, liveRequestMessage, incompatibleNeighborNotice } from '@/utils/liveDrillingSelection'
 import { useDrillingContext } from './useDrillingContext'
 import { bindTrajectoryTargets } from '@/utils/trajectoryTargets'
+import {evaluationTrajectoryKind,isDrillingTarget} from '@/utils/drillingTarget'
 
 // One live snapshot is shared by the dashboard, ingest page and layout monitor.
 // Results from an earlier field/request may never overwrite the current one.
@@ -33,7 +34,7 @@ const bore=computed(()=>bores.value.find(b=>Number(b.wellbore_id)===Number(boreI
 const latest=computed(()=>detail.value?.stations?.at(-1)||null)
 const trajectories=computed(()=>[
   ...(detail.value?.stations?.length?[{...trajectoryIdentity(bore.value),id:'actual',kind:'ACTUAL',reference:detail.value.reference,label:`${bore.value?.well_code||'正钻井'} / ${wellboreName(bore.value)}`,points:detail.value.plot_stations||detail.value.stations,color:trajectoryColors.ACTUAL}]:[]),
-  ...(designDetail.value?.stations?.length?[{...trajectoryIdentity(bore.value),id:'design',kind:'DESIGN',reference:designDetail.value.reference,targetPoints:designTargets.value,label:'原始设计方案',versionLabel:`v${designDetail.value.version_no}`,points:designDetail.value.plot_stations||designDetail.value.stations,color:trajectoryColors.DESIGN}]:[]),
+  ...(designDetail.value?.stations?.length?[{...trajectoryIdentity(bore.value),id:detail.value?'design':'planned-design',kind:'DESIGN',reference:designDetail.value.reference,targetPoints:designTargets.value,label:detail.value?'原始设计方案':'待钻设计轨迹',versionLabel:`v${designDetail.value.version_no}`,points:designDetail.value.plot_stations||designDetail.value.stations,color:trajectoryColors.DESIGN}]:[]),
   // Only a successful trained-model response gets a future visual line.
   // Missing or failed inference leaves the future portion empty and keeps
   // the evaluation on the measured version.
@@ -54,7 +55,7 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
   const ctx=useDrillingContext(),p=ctx.fieldId.value
   if(!p)return Promise.resolve()
   if(selectedField!==p){clearLiveDrilling();selectedField=p}
-  if(pending)return pending
+  if(pending)return pending.then(()=>refreshLiveDrilling({force,wellboreId,incrementalFrom,incrementalTo}))
   const n=++sequence,valid=()=>n===sequence&&p===ctx.fieldId.value,startedAt=performance.now()
   loading.value=true
   const operation=(async()=>{
@@ -73,14 +74,15 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
       boreId.value=chosen?.wellbore_id
       if(chosen)localStorage.setItem(`drilling.liveBoreId.${p}`,String(chosen.wellbore_id))
       ctx.liveWellboreId.value=chosen?.wellbore_id||null
-      if(!chosen?.actual_version_id){detail.value=null;network.value=null;error.value='当前井眼没有实钻测斜版本';return}
+      const kind=evaluationTrajectoryKind(chosen),referenceId=kind==='DESIGN'?chosen?.design_version_id:chosen?.actual_version_id
+      if(!referenceId){detail.value=null;network.value=null;error.value='当前井眼没有可用的实钻或设计轨迹版本';return}
       const settled=promise=>promise.then(value=>({value}),error=>({error}))
       const linksRequest=settled(boreNeighbors(p,chosen.wellbore_id,silent))
       const confirmationRequest=settled(registry(p,'/engine-confirmation','get',undefined,undefined,silent))
       const designVersionsRequest=settled(boreVersions(p,chosen.wellbore_id,'DESIGN',silent))
       const designTargetsRequest=settled(listTargets(p,chosen.wellbore_id))
-      const previousDetail=detail.value
-      const reference=await cachedTrajectory(p,chosen.actual_version_id,undefined,silent,force)
+      const previousDetail=kind==='DESIGN'?designDetail.value:detail.value
+      const reference=await cachedTrajectory(p,referenceId,undefined,silent)
       if(!valid())return
       const changedVersion=Number(previousDetail?.survey_version_id)!==Number(reference.survey_version_id)
       const revisionSummary=reference.revision_summary||{}
@@ -95,15 +97,19 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
       if(Number(detail.value?.survey_version_id)!==Number(reference.survey_version_id)){
         prediction.value=null;futureRisk.value=null;network.value=null
       }
-      detail.value=reference;refreshedAt.value=new Date();error.value='';neighborNotice.value=''
+      if(kind==='ACTUAL'&&Number(detail.value?.survey_version_id)!==Number(referenceId))detail.value=reference
+      if(kind==='DESIGN')detail.value=null
+      refreshedAt.value=new Date();error.value='';neighborNotice.value=''
       const [linksResult,confirmationResult,designVersionsResult,designTargetsResult]=await Promise.all([linksRequest,confirmationRequest,designVersionsRequest,designTargetsRequest])
       if(!valid())return
       const designVersion=(designVersionsResult.value||[]).find(v=>Number(v.is_active))||(designVersionsResult.value||[])[0]
       const loadedTargets=bindTrajectoryTargets('DESIGN',designTargetsResult.value||[])
       if(JSON.stringify(designTargets.value)!==JSON.stringify(loadedTargets))designTargets.value=loadedTargets
-      if(designVersion){
-        const designResponse=await settled(cachedTrajectory(p,designVersion.survey_version_id,reference.survey_version_id,silent,force))
-        if(valid())designDetail.value=designResponse.value||null
+      if(kind==='DESIGN'){
+        if(Number(designDetail.value?.survey_version_id)!==Number(referenceId))designDetail.value=reference
+      }else if(designVersion){
+        const designResponse=await settled(cachedTrajectory(p,designVersion.survey_version_id,reference.survey_version_id,silent))
+        if(valid()&&designDetail.value!==designResponse.value)designDetail.value=designResponse.value||null
       }else designDetail.value=null
       if(!valid())return
       if(linksResult.error||confirmationResult.error){
@@ -113,16 +119,21 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
       const links=linksResult.value,confirmation=confirmationResult.value
       configuration.value=confirmation.configuration
       const selected=reference.quality_status!=='READY'?[]:links.filter(isEvaluationNeighbor)
-      const neighborResults=await Promise.all(selected.map(async x=>settled(cachedTrajectory(p,x.survey_version_id,reference.survey_version_id,silent,force).then(value=>({...x,...value})))))
+      const neighborResults=await Promise.all(selected.map(async x=>settled(cachedTrajectory(p,x.survey_version_id,reference.survey_version_id,silent).then(value=>({...x,...value})))))
       if(!valid())return
       const loadedNeighbors=neighborResults.filter(result=>!result.error).map(result=>result.value)
-      if(force||JSON.stringify(neighborDetails.value.map(v=>[v.survey_version_id,v.label,v.wellbore_name]))!==JSON.stringify(loadedNeighbors.map(v=>[v.survey_version_id,v.label,v.wellbore_name])))neighborDetails.value=loadedNeighbors
+      if(changedVersion||JSON.stringify(neighborDetails.value.map(v=>[v.survey_version_id,v.label,v.wellbore_name]))!==JSON.stringify(loadedNeighbors.map(v=>[v.survey_version_id,v.label,v.wellbore_name])))neighborDetails.value=loadedNeighbors
       neighborNotice.value=incompatibleNeighborNotice(links)
       if(neighborResults.some(result=>result.error)){
         network.value=null;futureRisk.value=null;error.value='部分邻井轨迹读取失败，尚未完成防碰评价';return
       }
       if(hasIncompatibleNeighborSelection(links)){
         network.value=null;futureRisk.value=null;error.value='已选邻井坐标基准不一致，请调整邻井关系';return
+      }
+      if(kind==='DESIGN'){
+        network.value=null;prediction.value=null;futureRisk.value=null
+        neighborNotice.value='待钻井：展示设计轨迹，可在防碰评价中执行钻前扫描；开钻并接入实钻测点后进行模型预测。'
+        return
       }
       // The collision request must retain the complete measured history.  A
       // previous implementation sent only the optional prediction point,
@@ -137,7 +148,7 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
         const saved=await request({url:`/api/drilling/fields/${p}/automation/latest`,params:{wellboreId:chosen.wellbore_id,includeProfiles:false},silentError:true})
         if(!valid())return
         if(JSON.stringify(network.value)!==JSON.stringify(saved.network||null))network.value=saved.network||null
-        const task=saved.prediction?.input_is_current===false?null:saved.prediction,pose=task?.result?.predicted_pose||task?.result?.predicted_stations?.at(-1)
+        const task=!isDrillingTarget(chosen)||saved.prediction?.input_is_current===false?null:saved.prediction,pose=task?.result?.predicted_pose||task?.result?.predicted_stations?.at(-1)
         const nextPrediction=pose?{source:'TRAINED_MODEL',point:{...pose,predicted:true,source:'PREDICTED_TRAINED_MODEL'},modelVersionId:task.model_version}:null
         if(JSON.stringify(prediction.value)!==JSON.stringify(nextPrediction))prediction.value=nextPrediction
         futureRisk.value=saved.predicted_network?predictedNetworkRisk(saved.predicted_network,lastMeasured?.md):null

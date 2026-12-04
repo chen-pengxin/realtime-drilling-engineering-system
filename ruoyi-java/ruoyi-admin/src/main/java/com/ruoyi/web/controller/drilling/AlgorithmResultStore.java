@@ -54,7 +54,7 @@ public class AlgorithmResultStore {
         Map<?, ?> errorModel = map(payload.get("error_model"));
         Map<?, ?> thresholds = map(payload.get("thresholds"));
         List<?> neighbors = (List<?>) payload.get("neighbors");
-        String evaluationScope = hasPredictedStations(payload) ? "PREDICTED" : "ACTUAL";
+        String evaluationScope = evaluationScope(payload);
         result.put("evaluation_scope", evaluationScope);
         var alarmDefaults=payload.get("_alarm_defaults") instanceof Map<?,?>?SourceRegistryController.obj(payload.get("_alarm_defaults")):engineeringConfigs==null?DrillingAlgorithmDefaults.create():engineeringConfigs.defaults();
         var alarmPolicy=AutomationPolicy.from(alarmDefaults);
@@ -164,6 +164,14 @@ public class AlgorithmResultStore {
     private void insertRows(String table,List<Object[]> rows,int columns) {
         String tuple="("+String.join(",",Collections.nCopies(columns,"?"))+")";
         for(int start=0;start<rows.size();start+=50){var batch=rows.subList(start,Math.min(start+50,rows.size()));var args=new ArrayList<Object>();for(var row:batch)Collections.addAll(args,row);jdbc.update("INSERT INTO "+table+" VALUES "+String.join(",",Collections.nCopies(batch.size(),tuple)),args.toArray());}
+    }
+
+    static String evaluationScope(Map<String,Object> payload) {
+        // input_versions was bound by the gateway to immutable source versions.
+        // A pre-drill design scan must never become the latest actual scan.
+        for(Object raw:listOf(payload.get("input_versions")))
+            if(raw instanceof Map<?,?> version && "REFERENCE".equals(version.get("role")) && "DESIGN".equals(version.get("trajectory_kind")))return "DESIGN";
+        return hasPredictedStations(payload)?"PREDICTED":"ACTUAL";
     }
 
     static boolean hasPredictedStations(Map<String,Object> payload) {

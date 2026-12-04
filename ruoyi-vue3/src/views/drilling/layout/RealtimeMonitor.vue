@@ -4,6 +4,7 @@ import {watch,onMounted,onBeforeUnmount} from 'vue'
 import {useRoute} from 'vue-router'
 import {ElMessageBox,ElMessage} from 'element-plus'
 import {subscribeAutomation} from '@/utils/automationStream'
+import {snapshotChanges,latestUpdateQueue} from '@/utils/drillingUpdates'
 import request from '@/utils/request'
 import {enableCollisionAlarmSound} from '@/utils/realtimeCollision'
 import useUserStore from '@/store/modules/user'
@@ -13,10 +14,17 @@ import {playCollisionAlarm} from '@/utils/realtimeCollision'
 import {isEngineeringEvaluationRoute} from '@/utils/engineConfirmation'
 import {engineConfirmationOpen} from '../composables/engineConfirmationState'
 const route=useRoute(),user=useUserStore(),ctx=useDrillingContext(),live=useLiveDrilling(),{futureRisk}=live
-let stopStream,lastBackendRefresh=0;const backendEnabled=()=>ctx.configForm.algorithmDefaults.automation?.enabled!==false
-let timer,open=false,disposed=false
+let stopStream;const backendEnabled=()=>ctx.configForm.algorithmDefaults.automation?.enabled!==false
+let open=false,disposed=false
 const canMonitor=()=>isEngineeringEvaluationRoute(route.path)&&!document.hidden&&!user.demoOnly&&!user.mustChangePassword&&(user.permissions.includes('*:*:*')||user.permissions.includes('drilling:collision:run'))
-async function refresh(options={}){if(backendEnabled()&&!options.force&&Date.now()-lastBackendRefresh<5000)return;lastBackendRefresh=Date.now();if(!disposed&&ctx.fieldId.value&&canMonitor())await live.refresh(options)}
+async function refresh(options={}){if(!disposed&&ctx.fieldId.value&&canMonitor())await live.refresh(options)}
+const updates=latestUpdateQueue(async update=>{
+  if(disposed||Number(update.fieldId)!==Number(ctx.fieldId.value))return
+  if(update.configurationChanged)await ctx.loadFieldContext()
+  if(disposed||Number(update.fieldId)!==Number(ctx.fieldId.value))return
+  window.dispatchEvent(new CustomEvent('drilling-automation-updated',{detail:update}))
+  await refresh()
+})
 watch(ctx.fieldId,()=>{if(open)ElMessageBox.close();clearLiveDrilling();refresh()})
 // Page navigation shares the same live snapshot and in-flight scan. Clearing
 // it here used to start concurrent full scans for an unchanged wellbore.
@@ -68,8 +76,9 @@ async function showQueuedAlarms(){
 }
 function bindStream(){
   stopStream?.();stopStream=null
-  if(!ctx.fieldId.value||!backendEnabled()||user.demoOnly||user.mustChangePassword)return
+  if(!ctx.fieldId.value||user.demoOnly||user.mustChangePassword)return
   const field=ctx.fieldId.value
+  let previousSnapshot=null
   inboxKey=`${user.id||user.name||'session'}.${field}`;pendingAlarms=[];inboxLoading=null
   loadInbox()
   stopStream=subscribeAutomation(field,{
@@ -82,7 +91,12 @@ function bindStream(){
       if(config.soundAlarmEnabled)ringAlarm()
       if(config.popupAlarmEnabled)loadInbox()
     },
-    onSnapshot(){loadInbox();refresh({force:true});window.dispatchEvent(new CustomEvent('drilling-automation-updated',{detail:{fieldId:field}}))},
+    onSnapshot(snapshot){
+      if(disposed||field!==ctx.fieldId.value)return
+      const changes=snapshotChanges(previousSnapshot,snapshot)
+      previousSnapshot=snapshot
+      if(changes){if(changes.resultsChanged)loadInbox();updates.push({fieldId:field,...changes})}
+    },
     onError(){/* Unread notifications survive any browser cursor or storage loss. */}
   })
 }
@@ -90,6 +104,6 @@ function unlockSound(){enableCollisionAlarmSound().catch(()=>{})}
 watch([ctx.fieldId,()=>ctx.configForm.algorithmDefaults.automation?.enabled],bindStream)
 function onVisibilityChange(){if(!document.hidden){refresh();loadInbox();showQueuedAlarms()}}
 watch(engineConfirmationOpen,()=>{if(!engineConfirmationOpen.value)showQueuedAlarms()})
-onMounted(()=>{bindStream();window.addEventListener('pointerdown',unlockSound,{once:true});refresh();timer=setInterval(refresh,500);document.addEventListener('visibilitychange',onVisibilityChange);window.addEventListener('drilling-engine-confirmed',confirmed);window.addEventListener('drilling-survey-updated',confirmed);window.addEventListener('drilling-survey-version-changed',confirmed);window.addEventListener('drilling-neighbors-changed',confirmed)})
-onBeforeUnmount(()=>{disposed=true;clearTimeout(inboxRetry);stopStream?.();window.removeEventListener('pointerdown',unlockSound);clearInterval(timer);document.removeEventListener('visibilitychange',onVisibilityChange);clearLiveDrilling();window.removeEventListener('drilling-engine-confirmed',confirmed);window.removeEventListener('drilling-survey-updated',confirmed);window.removeEventListener('drilling-survey-version-changed',confirmed);window.removeEventListener('drilling-neighbors-changed',confirmed)})
+onMounted(()=>{bindStream();window.addEventListener('pointerdown',unlockSound,{once:true});refresh();document.addEventListener('visibilitychange',onVisibilityChange);window.addEventListener('drilling-engine-confirmed',confirmed);window.addEventListener('drilling-survey-updated',confirmed);window.addEventListener('drilling-survey-version-changed',confirmed);window.addEventListener('drilling-neighbors-changed',confirmed)})
+onBeforeUnmount(()=>{disposed=true;updates.close();clearTimeout(inboxRetry);stopStream?.();window.removeEventListener('pointerdown',unlockSound);document.removeEventListener('visibilitychange',onVisibilityChange);clearLiveDrilling();window.removeEventListener('drilling-engine-confirmed',confirmed);window.removeEventListener('drilling-survey-updated',confirmed);window.removeEventListener('drilling-survey-version-changed',confirmed);window.removeEventListener('drilling-neighbors-changed',confirmed)})
 </script>

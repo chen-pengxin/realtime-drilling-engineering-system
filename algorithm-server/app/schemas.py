@@ -265,6 +265,7 @@ class PlanningInput(BaseModel):
     # requires it before forwarding a production planning request.
     field_id: int | None = Field(default=None, gt=0)
     well_id: int | None = Field(default=None, gt=0)
+    wellbore_id: int | None = Field(default=None, gt=0)
     current_survey_version_id: int | None = Field(default=None, gt=0)
     target_id: int | None = Field(default=None, gt=0)
     start_md: float = Field(ge=0)

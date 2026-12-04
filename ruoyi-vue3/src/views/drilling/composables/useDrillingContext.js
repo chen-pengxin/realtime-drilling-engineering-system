@@ -79,12 +79,13 @@ async function loadFieldContext(options = {}) {
     currentConfig.value = config
     wells.value = wellRows || []
     fieldFiles.value = [...(files || []), ...(templateFiles || [])]
+    const nextDefaults=mergeDefaults(config.algorithm_defaults_json || config.config_json)
     Object.assign(configForm, {
       engineeringConfigVersion: config.engineering_config_version, coordinateSystem: config.coordinate_system, northReference: config.north_reference, lengthUnit: config.length_unit,
       angleUnit: config.angle_unit, tvdPositive: config.tvd_positive, originNorth: Number(config.origin_north || 0),
       originEast: Number(config.origin_east || 0), originTvd: Number(config.origin_tvd || 0),
       magneticDeclination: Number(config.magnetic_declination || 0), meridianConvergence: Number(config.meridian_convergence || 0),
-      algorithmDefaults: mergeDefaults(config.algorithm_defaults_json || config.config_json)
+      ...(JSON.stringify(configForm.algorithmDefaults)===JSON.stringify(nextDefaults)?{}:{algorithmDefaults:nextDefaults})
     })
   } finally { if (requestId === contextRequest) loading.value = false }
 }

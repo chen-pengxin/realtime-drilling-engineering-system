@@ -2,6 +2,7 @@
   <DrillingPageFrame title="轨迹再规划">
     <el-alert v-if="task.dataError.value" :title="task.dataError.value" type="warning" :closable="false" />
     <el-alert v-if="task.targetNotice.value" :title="task.targetNotice.value" type="info" :closable="false" show-icon />
+    <el-alert v-if="task.stageNotice.value" :title="task.stageNotice.value" type="info" :closable="false" />
     <EngineeringWorkspace ref="workspace" task-type="replanning"
       :title="title"
       :well-label="boreLabel"
@@ -85,6 +86,7 @@
 </template>
 <script setup>
 import {trajectoryIdentity} from '@/utils/wellboreHierarchy'
+import {liveRequestMessage as readRequestMessage} from '@/utils/liveDrillingSelection'
 import {computed,reactive,ref,shallowRef,watch,onBeforeUnmount,onMounted} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
@@ -217,9 +219,10 @@ function planningPayload(){
     if(constraintMode.value==='GLOBAL')Object.assign(payload,{max_dogleg_deg_per_30m:Number(form.maxDogleg),min_dogleg_deg_per_30m:Number(form.minDogleg),min_segment_length:Number(form.minSegmentLength),max_segment_length:Number(form.maxSegmentLength)})
     return payload
 }
-watch(()=>[task.targetEligible.value,task.historySnapshot.value,geometricScene.value,fieldId.value,versionId.value,neighbors.value.some(n=>n.selection_dirty),selectedNeighbors.value.map(n=>[n.well_id,n.survey_version_id]),configForm.algorithmDefaults],()=>{
+const assessmentInputKey=computed(()=>JSON.stringify([task.targetEligible.value,!!task.historySnapshot.value,fieldId.value,versionId.value,detail.value?.quality_status,task.inputsLoading.value,pendingNeighborConfirmation.value,selectedNeighbors.value.map(n=>[n.well_id,n.survey_version_id]),recognitionTarget.value,planningStart.value,geometricScene.value,referenceSettings.value,form.targetTolerance,form.minimumSf,configForm.algorithmDefaults.prediction,configForm.algorithmDefaults.planning.deviation,configForm.algorithmDefaults.errorModel,configForm.algorithmDefaults.thresholds]))
+watch(assessmentInputKey,()=>{
   cancelTrendAssessment();trendAssessmentError.value=''
-  if(!task.targetEligible.value||task.historySnapshot.value||!detail.value||!versionId.value||!planningStart.value||pendingNeighborConfirmation.value)return
+  if(task.inputsLoading.value||!task.targetEligible.value||task.historySnapshot.value||!detail.value||!versionId.value||!planningStart.value||pendingNeighborConfirmation.value)return
   const serial=assessmentSerial
   assessmentTimer=setTimeout(async()=>{
     assessmentController=new AbortController()
@@ -229,7 +232,7 @@ watch(()=>[task.targetEligible.value,task.historySnapshot.value,geometricScene.v
       payload.native_options.scene_selection='AUTO'
       const response=await assessTrajectoryPlan(payload,assessmentController.signal)
       if(serial===assessmentSerial)trendAssessment.value=response
-    }catch(e){if(serial===assessmentSerial&&e.code!=='ERR_CANCELED')trendAssessmentError.value=e.message||'预测终点偏离及预测井段防碰评价未完成'}
+    }catch(e){if(serial===assessmentSerial&&e.code!=='ERR_CANCELED')trendAssessmentError.value=readRequestMessage(e,'预测终点偏离及预测井段防碰评价未完成')}
   },350)
 },{deep:true,flush:'post'})
 onBeforeUnmount(cancelTrendAssessment)
@@ -365,8 +368,8 @@ watch(fieldId,async value=>{if(!value)return;try{const response=await taskHistor
 watch(()=>[detail.value?.survey_version_id,visibleHistory.value.map(x=>x.record_key).join(',')],async()=>{if(!detail.value||result.value||historyResultLoading.value||historyResultOpen.value||!visibleHistory.value.length)return;await loadHistoryResult(visibleHistory.value.find(row=>row.record_key===route.query.planRecordKey)||visibleHistory.value[0],false)})
 async function retryHistoryCollision(event){if(Number(event.detail?.fieldId)!==Number(fieldId.value)||busy.value||historyResultLoading.value||historyResultOpen.value||result.value?.collision_evaluation?.results?.length)return;const row=visibleHistory.value.find(r=>r.record_key===selectedTablePlan.value)||visibleHistory.value[0];if(row)await loadHistoryResult(row,false)}
 async function refreshAutomaticHistory(event){
-  if(Number(event.detail?.fieldId)!==Number(fieldId.value)||busy.value)return
-  try{const response=await taskHistory(fieldId.value,'REPLANNING');history.value=response?.rows||response?.data?.rows||[];if(!result.value&&!historyResultLoading.value&&!historyResultOpen.value&&visibleHistory.value.length)await loadHistoryResult(visibleHistory.value[0],false)}catch{ElMessage.warning('自动规划记录暂时无法读取，请刷新重试')}
+  if(Number(event.detail?.fieldId)!==Number(fieldId.value)||busy.value||!event.detail?.resultsChanged)return
+  try{const response=await taskHistory(fieldId.value,'REPLANNING');const rows=response?.rows||response?.data?.rows||[];if(JSON.stringify(rows)!==JSON.stringify(history.value))history.value=rows;if(!result.value&&!historyResultLoading.value&&!historyResultOpen.value&&visibleHistory.value.length)await loadHistoryResult(visibleHistory.value[0],false)}catch{ElMessage.warning('自动规划记录暂时无法读取，请刷新重试')}
 }
 onMounted(()=>{window.addEventListener('drilling-engine-confirmed',retryHistoryCollision);window.addEventListener('drilling-automation-updated',refreshAutomaticHistory)})
 onBeforeUnmount(()=>{window.removeEventListener('drilling-engine-confirmed',retryHistoryCollision);window.removeEventListener('drilling-automation-updated',refreshAutomaticHistory)})

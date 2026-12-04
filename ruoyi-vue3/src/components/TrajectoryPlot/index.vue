@@ -14,7 +14,7 @@ import {cameraAtAzimuth,sectionAzimuth,sameAzimuth} from '@/utils/trajectoryCame
 import {createPlotScheduler} from '@/utils/plotScheduler'
 const props=defineProps({trajectories:{type:Array,default:()=>[]},view:{type:String,default:'3d'},azimuth:{type:Number,default:0},camera:{type:Object,default:null},markers:{type:Boolean,default:true},showTargets:{type:Boolean,default:false},showStartPoint:{type:Boolean,default:false},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},hidden:{type:Array,default:()=>[]},targetMds:{type:Array,default:()=>[]},targetPoints:{type:Array,default:()=>[]},nearestPair:{type:Object,default:null},riskSegments:{type:Array,default:()=>[]}})
 const emit=defineEmits(['visibility-change','camera-change'])
-const el=ref(),error=ref('');let P,observer,theme,serial=0,disposed=false
+const el=ref(),error=ref('');let P,observer,theme,serial=0,disposed=false,renderedIdentity=''
 let currentCamera=props.camera&&sameAzimuth(sectionAzimuth(props.camera),props.azimuth)?props.camera:cameraAtAzimuth(props.azimuth,props.camera),lastCameraAzimuth=null,cameraTimer=null,pendingCamera=null
 function publishCamera(){cameraTimer=null;if(!pendingCamera||disposed)return;currentCamera=pendingCamera;pendingCamera=null;lastCameraAzimuth=sectionAzimuth(currentCamera,props.azimuth);emit('camera-change',{camera:currentCamera,azimuth:lastCameraAzimuth})}
 function cameraChanged(event){if(props.view!=='3d'||!event['scene.camera'])return;pendingCamera=JSON.parse(JSON.stringify(event['scene.camera']));if(!cameraTimer)cameraTimer=setTimeout(publishCamera,100)}
@@ -82,7 +82,7 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
    traces.push(targetTrace)
   }
  }
- if(role==='REFERENCE'&&['ACTUAL','PLANNED','PREDICTED'].includes(type))for(const seg of riskSegments){const pts=points.filter(p=>p.md>=seg.start_md&&p.md<=seg.end_md);if(!pts.length)continue;const idx=points.indexOf(pts[0]);const sub=coords.slice(idx,idx+pts.length);riskTraces.push({...base,_neighbor:false,_riskLevel:seg.risk_level,mode:pts.length===1?'markers':'lines',opacity:1,x:sub.map(p=>p[0]),y:sub.map(p=>p[1]),...(props.view==='3d'?{z:sub.map(p=>p[2])}:{}),customdata:base.customdata.slice(idx,idx+pts.length),marker:{...base.marker,color:risks[seg.risk_level],size:pts.length===1?3:0},hovertemplate:`${riskLabels[seg.risk_level]||seg.risk_level}<br>${base.hovertemplate}`,name:`${riskLabels[seg.risk_level]||seg.risk_level} MD ${seg.start_md}–${seg.end_md}`,line:{color:risks[seg.risk_level]||c,width:Math.max(style.width+.25,props.view==='3d'?1.65:1.35),dash:'solid'},showlegend:false})}
+ if(role==='REFERENCE'&&['ACTUAL','DESIGN','PLANNED','PREDICTED'].includes(type))for(const seg of riskSegments){const pts=points.filter(p=>p.md>=seg.start_md&&p.md<=seg.end_md);if(!pts.length)continue;const idx=points.indexOf(pts[0]);const sub=coords.slice(idx,idx+pts.length);riskTraces.push({...base,_neighbor:false,_riskLevel:seg.risk_level,mode:pts.length===1?'markers':'lines',opacity:1,x:sub.map(p=>p[0]),y:sub.map(p=>p[1]),...(props.view==='3d'?{z:sub.map(p=>p[2])}:{}),customdata:base.customdata.slice(idx,idx+pts.length),marker:{...base.marker,color:risks[seg.risk_level],size:pts.length===1?3:0},hovertemplate:`${riskLabels[seg.risk_level]||seg.risk_level}<br>${base.hovertemplate}`,name:`${riskLabels[seg.risk_level]||seg.risk_level} MD ${seg.start_md}–${seg.end_md}`,line:{color:risks[seg.risk_level]||c,width:Math.max(style.width+.25,props.view==='3d'?1.65:1.35),dash:'solid'},showlegend:false})}
  })
  traces.push(...riskTraces)
  // Plotly only draws an overlay axis when a trace references it. The invisible
@@ -110,8 +110,13 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
  }
  trajectoryPlotUnits(traces,layout,configForm.algorithmDefaults.quantityUnits||{})
  if(largeScene.value)traces=batchNeighborTraces(traces)
+ const identity=JSON.stringify([props.view,props.view==='vertical'?props.azimuth:null,reference?.wellbore_id||reference?.id,reference?.reference?.crs,configForm.algorithmDefaults.quantityUnits])
+ if(identity===renderedIdentity&&el.value._fullLayout){
+  if(props.view==='3d'){const camera=renderedCamera();if(camera){currentCamera=camera;layout.scene.camera=camera}}
+  else for(const axis of ['xaxis','yaxis','yaxis2']){const previous=el.value.layout?.[axis];if(previous?.range){layout[axis]={...layout[axis],range:[...previous.range],autorange:false}}}
+ }
  const target=el.value;try{await P.react(target,traces,layout,{...plotConfig,toImageButtonOptions:{...plotConfig.toImageButtonOptions,format:props.view==='3d'?'png':'svg'}});if(disposed||n!==serial||!target.isConnected){P.purge(target);return}
- target.removeAllListeners?.('plotly_relayout');target.removeAllListeners?.('plotly_relayouting');target.on('plotly_relayout',event=>{cameraChanged(event);clearTimeout(cameraTimer);publishCamera()});target.on('plotly_relayouting',cameraChanged);
+ renderedIdentity=identity;target.removeAllListeners?.('plotly_relayout');target.removeAllListeners?.('plotly_relayouting');target.on('plotly_relayout',event=>{cameraChanged(event);clearTimeout(cameraTimer);publishCamera()});target.on('plotly_relayouting',cameraChanged);
  target.removeAllListeners?.('plotly_legendclick');target.removeAllListeners?.('plotly_legenddoubleclick');
  const change=(event,isolate)=>{const ids=traces[event.curveNumber]?._trajectoryIds;if(ids?.length){emit('visibility-change',legendVisibility(props.hidden,ids,isolate,props.trajectories.map((t,i)=>String(t.id??i))));return false}};
  target.on('plotly_legendclick',event=>change(event,false));target.on('plotly_legenddoubleclick',event=>change(event,true));error.value=''}catch(e){if(!disposed)error.value='图形加载失败：'+e.message}

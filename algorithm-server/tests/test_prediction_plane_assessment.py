@@ -26,6 +26,27 @@ def planning(c):
                          target={'north':1000,'east':0,'tvd':2000},native_options={'trajectory_mode':'arc-straight','n_segments':3,'prediction_assessment':c})
 
 
+def test_gateway_wellbore_identity_is_accepted_by_both_planning_endpoints(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    import app.tasks.replanning.execution as execution
+    payload=planning(context()).model_dump()
+    payload.update(field_id=13,well_id=68,wellbore_id=208,current_survey_version_id=271)
+    received=[]
+    def solve(value):
+        received.append(value.wellbore_id)
+        return {'status':'NOT_REQUIRED'}
+    monkeypatch.setattr(execution,'execute_planning',solve)
+    client=TestClient(app)
+    for route in ('assess','solve'):
+        response=client.post('/api/algorithm/trajectory-plan/'+route,json=payload)
+        assert response.status_code==200,response.text
+        assert 'extra_forbidden' not in response.text
+    assert received==[208]
+    payload['wellbore_id']=0
+    assert client.post('/api/algorithm/trajectory-plan/assess',json=payload).status_code==422
+
+
 def test_windows_are_configured_in_rods_beyond_the_bit_not_added_twice():
     w=PredictionWindows(zero_length_m=10,rod_length_m=9,control_rods=2,trend_rods=5)
     assert w.horizons()==[0,9,18,27,36,45]

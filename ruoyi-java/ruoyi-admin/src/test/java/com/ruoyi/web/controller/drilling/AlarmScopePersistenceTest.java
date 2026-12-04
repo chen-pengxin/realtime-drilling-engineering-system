@@ -5,6 +5,19 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import static org.junit.jupiter.api.Assertions.*;
 /** Execute real result persistence and notification selection against an isolated JDBC fixture. */
 class AlarmScopePersistenceTest {
+ @Test void predrill_design_result_is_not_persisted_as_actual_collision(){
+   var db=new Db(){
+     @Override public int update(String sql,Object... args){
+       if(sql.contains("INSERT INTO anti_collision_task\n"))assertEquals("DESIGN",args[args.length-1]);
+       return super.update(sql,args);
+     }
+   };
+   var payload=new LinkedHashMap<String,Object>(Map.of("field_id",1,"reference_well_id",1,"reference_survey_version_id",11,"neighbors",List.of(),"input_versions",List.of(Map.of("role","REFERENCE","trajectory_kind","DESIGN"))));
+   var output=new LinkedHashMap<String,Object>(Map.of("status","COMPLETED","results",List.of()));
+   new AlgorithmResultStore(db,null).save("COLLISION",payload,output,"isolated-test");
+   assertEquals("DESIGN",output.get("evaluation_scope"));
+   assertTrue(db.alarms.isEmpty());assertFalse(db.notification);
+ }
  static class Db extends JdbcTemplate {
   List<Object[]> alarms=new ArrayList<>();boolean notification=false;
   @Override public <T>T queryForObject(String sql,Class<T> type){return queryForObject(sql,type,new Object[0]);}

@@ -31,7 +31,7 @@ export function subscribeAutomation(fieldId, { onAlarm, onSnapshot, onError, cur
           if (type === 'alarm' && data.length) {
             await onAlarm?.(JSON.parse(data.join('\n')))
             if (id) localStorage.setItem(cursorKey, id)
-          } else if (type === 'snapshot') onSnapshot?.()
+          } else if (type === 'snapshot' && data.length) await onSnapshot?.(JSON.parse(data.join('\n')))
         }
         if (buffer.length > 1024 * 1024) throw Error('报警消息超过允许长度')
       }

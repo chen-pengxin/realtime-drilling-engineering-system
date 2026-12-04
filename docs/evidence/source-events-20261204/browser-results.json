@@ -1,0 +1,110 @@
+{
+  "replanning": {
+    "assessment": {
+      "status": 200,
+      "extraForbidden": false
+    },
+    "quietSeconds": 40,
+    "drillingRequests": 0,
+    "afterplots": 0,
+    "sseStatus": 200,
+    "pageErrors": []
+  },
+  "prediction": {
+    "manualHttp": 200,
+    "status": "SUCCEEDED",
+    "manualRetainedAfterNotification": true,
+    "quietSeconds": 25,
+    "afterplots": 0,
+    "cameraRetained": true
+  },
+  "duplicateSnapshots": {
+    "seconds": 23.556,
+    "streamReconnects": 24,
+    "businessReads": 0,
+    "afterplots": 0
+  },
+  "newInput": {
+    "md": 1233.3,
+    "samePlotNode": true,
+    "camera": {
+      "up": {
+        "x": 0,
+        "y": 0,
+        "z": 1
+      },
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eye": {
+        "x": 1.7319121124709866e-16,
+        "y": -2.82842712474619,
+        "z": 1.2000000000000004
+      },
+      "projection": {
+        "type": "perspective"
+      }
+    },
+    "referenceLabel": [
+      "正在等待对应版本的预测结果；上次结果暂供参考"
+    ],
+    "cameraRetained": true
+  },
+  "newResult": {
+    "oldResultNoticeGone": true,
+    "automaticPredictionPosts": 0,
+    "cameraRetained": true
+  },
+  "projection": {
+    "rangesPreserved": true,
+    "samePlotNodes": true
+  },
+  "completion": {
+    "noticeVisible": true,
+    "runDisabled": true,
+    "plots": 0
+  },
+  "plannedDashboard": {
+    "designVisible": true,
+    "noMeasuredPose": true,
+    "neighbors": "已加载邻井 9 口\n待钻井：展示设计轨迹，可在防碰评价中执行钻前扫描；开钻并接入实钻测点后进行模型预测。\n最近中心距 —\n全井网风险 未评价",
+    "automaticPredictionPosts": 0
+  },
+  "plannedScan": {
+    "http": 200,
+    "status": "COMPLETED",
+    "evaluation_scope": "DESIGN",
+    "task_id": 2247,
+    "failed_pairs": 0,
+    "referenceVersion": 272
+  },
+  "plannedPrediction": {
+    "disabled": true,
+    "notice": [
+      "当前井场没有正钻井眼，无需预测和再规划。已完钻井眼可查看历史结果并作为防碰邻井。",
+      "1 个井眼使用设计轨迹，可进行钻前防碰；开钻并接入有效实钻数据后参与预测和再规划。"
+    ]
+  },
+  "plannedReplanning": {
+    "disabled": true
+  },
+  "dashboard": {
+    "plots": 3,
+    "rotationAzimuth": 343.6,
+    "projectionLinked": true,
+    "zoomChanged": true,
+    "rangesPreservedDuringRedraw": true
+  },
+  "final": {
+    "pageErrors": [],
+    "failedResponses": [],
+    "allBrowserMocksRemoved": true
+  },
+  "initialization": {
+    "stateChangeBuffered": true,
+    "runDisabled": true,
+    "reads": 3
+  }
+}

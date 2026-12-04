@@ -4,7 +4,7 @@
     <EmbeddedDrilling v-if="managementTab==='alerts'"><AlertRecords /></EmbeddedDrilling>
     <section v-else ref="screenRef" class="live-screen" :class="{ 'is-fullscreen': fullscreen }">
       <header class="live-toolbar">
-        <div><strong>实时测斜数据展示</strong><span>{{ selectedWellName }} · 数据更新时间 {{ refreshedAt }}</span></div>
+        <div><strong>{{designOnly?'待钻设计轨迹展示':'实时测斜数据展示'}}</strong><span>{{ selectedWellName }} · 数据更新时间 {{ refreshedAt }}</span></div>
         <div class="toolbar-actions"><el-tag :type="connectionType">{{ connectionLabel }}</el-tag><el-tag v-if="futureRisk" type="danger" effect="dark">预测防碰 {{ futureRisk.level }}</el-tag><el-button :type="alarmSoundEnabled ? 'success' : 'warning'" @click="enableAlarmSound">{{ alarmSoundEnabled ? '声音报警已启用' : '启用声音报警' }}</el-button><el-button :loading="loading" @click="refreshScreen()">刷新</el-button><el-button icon="Setting" @click="settingsOpen=!settingsOpen">视图设置</el-button><el-button icon="FullScreen" @click="toggleFullscreen">{{ fullscreen?'退出全屏':'全屏展示' }}</el-button></div>
       </header>
 
@@ -18,7 +18,7 @@
               <span>{{ item.label }}</span><b>{{ item.value }}<em v-if="item.unit"> {{ item.unit }}</em></b>
             </div>
           </div>
-          <div class="telemetry-footer"><span>测斜版本</span><b>{{ surveyVersionLabel }}</b></div>
+          <div class="telemetry-footer"><span>{{designOnly?'设计版本':'测斜版本'}}</span><b>{{ surveyVersionLabel }}</b></div>
           <div class="telemetry-footer"><span>预测方式</span><b>{{ predictionSourceLabel }}</b></div>
         </aside>
 
@@ -28,7 +28,7 @@
             <TrajectoryPlot :camera="sceneCamera" @camera-change="onSceneCamera" @visibility-change="hidden=$event" v-if="sceneTrajectories.length" :trajectories="sceneTrajectories" :hidden="hidden" :markers="markers" :legend="legend" :show-targets="showTargets" :show-start-point="showStartPoint" view="3d" :azimuth="profileAzimuth" :grid="grid" :nearest-pair="nearestPair" :risk-segments="riskSegments" />
             <div v-else class="panel-empty">暂无实时轨迹数据</div>
           </div>
-          <div class="scene-footer"><span>参与邻井 {{ network?.neighbor_count ?? 0 }} 口</span><span v-if="neighborNotice">{{neighborNotice}}</span><span>最近中心距 {{ nearestDistance }}</span><span>全井网风险 <b :class="`risk-text-${riskLevel.toLowerCase()}`">{{ riskLevelText }}</b></span></div>
+          <div class="scene-footer"><span>已加载邻井 {{ live.neighborDetails.value.length }} 口</span><span v-if="neighborNotice">{{neighborNotice}}</span><span>最近中心距 {{ nearestDistance }}</span><span>全井网风险 <b :class="`risk-text-${riskLevel.toLowerCase()}`">{{ riskLevelText }}</b></span></div>
         </main>
 
         <aside v-if="settingsOpen" class="live-settings"><div class="panel-heading"><h3>可视化设置</h3><el-button text icon="Close" aria-label="关闭可视化设置" @click="settingsOpen=false" /></div><TrajectoryViewSettings :trajectories="sceneTrajectories" v-model:hidden="hidden" v-model:markers="markers" v-model:show-targets="showTargets" v-model:show-start-point="showStartPoint" v-model:grid="grid" v-model:legend="legend" v-model:azimuth="profileAzimuth" /></aside>
@@ -66,13 +66,14 @@ const settingsOpen=ref(false),hidden=ref(['design']),showTargets=ref(false),show
 const screenRef=ref(null),fullscreen=ref(false),alarmSoundEnabled=ref(false),profileAzimuth=ref(0)
 const boreLabel=wellborePath
 const selectedWellName=computed(()=>bore.value?boreLabel(bore.value):'暂无正钻井眼')
+const designOnly=computed(()=>!surveyVersion.value&&!!live.designDetail.value)
 const refreshedAt=computed(()=>live.refreshedAt.value?new Intl.DateTimeFormat('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(live.refreshedAt.value):'—')
 const riskLevel=computed(()=>futureRisk.value?.level||network.value?.operational_risk_level||'未评价')
 const riskLevelText=computed(()=>({RED:'危险',ORANGE:'警告',YELLOW:'关注',BLUE:'安全',UNKNOWN:'待核验'}[riskLevel.value]||riskLevel.value))
 const riskLabel=computed(()=>network.value?`全井网风险 · ${riskLevelText.value}`:'未评价')
-const connectionLabel=computed(()=>liveError.value?'待处理':network.value?.input_is_current===true?'评价已同步':network.value?'评价待核验':latestReading.value?'已接收测斜':'等待数据')
+const connectionLabel=computed(()=>liveError.value?'待处理':designOnly.value?'设计展示 · 等待开钻':network.value?.input_is_current===true?'评价已同步':network.value?'评价待核验':latestReading.value?'已接收测斜':'等待数据')
 const connectionType=computed(()=>liveError.value?'warning':network.value?.input_is_current===true?'success':'info')
-const surveyVersionLabel=computed(()=>surveyVersion.value?`v${surveyVersion.value.version_no} · MD ${formatValue(surveyVersion.value.max_md)} m`:'—')
+const surveyVersionLabel=computed(()=>{const version=surveyVersion.value||live.designDetail.value;return version?`v${version.version_no} · MD ${formatValue(version.max_md)} m`:'—'})
 const predictionSourceLabel=computed(()=>prediction.value?.source==='TRAINED_MODEL'?'训练模型':prediction.value?.source==='MODEL_ERROR'?'模型执行失败':'未生成模型预测')
 const nearestDistance=computed(()=>network.value?.input_is_current!==false&&network.value?.nearest_pair?.min_distance!=null?`${formatValue(network.value.nearest_pair.min_distance)} m`:'—')
 const nearestPair=computed(()=>network.value?.input_is_current!==false&&network.value?.nearest_pair?{reference:network.value.nearest_pair.reference_point,neighbor:network.value.nearest_pair.neighbor_point,risk_level:network.value.nearest_pair.risk_level,neighbor_well_id:network.value.nearest_pair.neighbor_well_id,neighbor_survey_version_id:network.value.nearest_pair.neighbor_survey_version_id}:null)
