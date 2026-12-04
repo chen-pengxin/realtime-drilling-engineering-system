@@ -1,0 +1,37 @@
+{
+  "field_tables_checked": 47,
+  "field_residuals": {},
+  "request_path_residuals": {
+    "sys_oper_log": 0,
+    "drilling_system_audit": 0
+  },
+  "passed": true,
+  "source_root_residuals": 0,
+  "engineering_node_name_residuals": 0,
+  "checked_at": "2026-12-04T17:54:41+0800",
+  "verification_scope": "47 ownership tables; all selected primary keys after restart; source roots; engineering names; request paths; uploaded objects; transport inbox; browser state",
+  "scenes": {
+    "F": {
+      "deleted_rows": 4825,
+      "deleted_upload_objects": 2,
+      "upload_residuals": 0,
+      "other_rows_preserved": true
+    },
+    "G": {
+      "deleted_rows": 4580,
+      "deleted_upload_objects": 2,
+      "upload_residuals": 0,
+      "other_rows_preserved": true
+    }
+  },
+  "id_residuals": {
+    "F": 0,
+    "G": 0
+  },
+  "transport_residuals": {
+    "inbox": 0,
+    "stream_state": 0
+  },
+  "running_jar_matches_build": true,
+  "extra_all_text_search": "Stopped as optional: scanning unrelated multi-gigabyte historical JSON. No assertion of a completed full-content text scan."
+}

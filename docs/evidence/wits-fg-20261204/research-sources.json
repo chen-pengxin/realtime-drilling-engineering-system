@@ -1,0 +1,43 @@
+[
+  {
+    "title": "openpyxl optimized modes",
+    "url": "https://openpyxl.readthedocs.io/en/stable/optimized.html",
+    "status": 200,
+    "bytes": 17915
+  },
+  {
+    "title": "FastAPI direct response",
+    "url": "https://fastapi.tiangolo.com/advanced/response-directly/",
+    "status": 200,
+    "bytes": 114519
+  },
+  {
+    "title": "Apache Tika server async",
+    "url": "https://cwiki.apache.org/confluence/display/TIKA/TikaServer",
+    "status": 200,
+    "bytes": 103327
+  },
+  {
+    "title": "python-docx table performance issues",
+    "url": "https://api.github.com/search/issues?q=repo%3Apython-openxml%2Fpython-docx+table+performance+slow&per_page=4",
+    "status": 200,
+    "issues": [
+      {
+        "title": "Slow table parsing for huge tables",
+        "url": "https://github.com/python-openxml/python-docx/issues/1516"
+      },
+      {
+        "title": "Large Table Creation Slow",
+        "url": "https://github.com/python-openxml/python-docx/issues/174"
+      },
+      {
+        "title": "Large table creation - how to detect page break within tables ?",
+        "url": "https://github.com/python-openxml/python-docx/issues/1047"
+      },
+      {
+        "title": "added cache for table cells",
+        "url": "https://github.com/python-openxml/python-docx/pull/1051"
+      }
+    ]
+  }
+]

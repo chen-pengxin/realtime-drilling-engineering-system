@@ -1,0 +1,11 @@
+{
+  "field_tables_checked": 47,
+  "field_residuals": {},
+  "request_path_residuals": {
+    "sys_oper_log": 0,
+    "drilling_system_audit": 0
+  },
+  "passed": true,
+  "source_root_residuals": 0,
+  "engineering_node_name_residuals": 0
+}

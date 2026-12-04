@@ -1,0 +1,67 @@
+{
+  "camera": {
+    "up": {
+      "x": 0,
+      "y": 0,
+      "z": 1
+    },
+    "center": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "eye": {
+      "x": -2.5006684361846365,
+      "y": -1.1629657523443282,
+      "z": 1.354314598290986
+    },
+    "projection": {
+      "type": "perspective"
+    }
+  },
+  "expected": 294.94134626821995,
+  "displayed": 294.94,
+  "plots": [
+    {
+      "title": "垂直剖面位移（m）<br>方位 294.94°",
+      "range": [
+        108.00000000000001,
+        0
+      ],
+      "styles": [
+        {
+          "name": "实钻轨迹",
+          "color": "#0057b8",
+          "visible": true
+        },
+        {
+          "name": "原始设计方案",
+          "color": "#7e22ce",
+          "visible": "legendonly"
+        },
+        {}
+      ]
+    },
+    {
+      "title": "西（−）/东（+）（m）",
+      "range": [
+        -0.0010152000000000002,
+        0.0010152000000000002
+      ],
+      "styles": [
+        {
+          "name": "实钻轨迹",
+          "color": "#0057b8",
+          "visible": true
+        },
+        {
+          "name": "原始设计方案",
+          "color": "#7e22ce",
+          "visible": "legendonly"
+        },
+        {}
+      ]
+    }
+  ],
+  "method": "visible mouse drag; actual rendered scene camera; independent anticollision module"
+}

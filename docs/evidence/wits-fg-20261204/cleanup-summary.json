@@ -1,0 +1,18 @@
+{
+  "target_field_ids": [
+    68,
+    69
+  ],
+  "target_block_ids": [
+    16,
+    17
+  ],
+  "delete_operation": "hard delete from business database and remove uploaded objects",
+  "original_dataset_retained": true,
+  "evidence_retained": true,
+  "total_rows_deleted": 9405,
+  "total_uploaded_objects_deleted": 4,
+  "id_scope_residuals": 0,
+  "connector_queue_residuals": 0,
+  "frontend_no_FG": true
+}

@@ -1,0 +1,162 @@
+{
+  "phase": "optimized-warm",
+  "method": "Read-only algorithm inspection HTTP benchmark; no business import",
+  "checks": [
+    {
+      "iteration": 0,
+      "file": "模拟区块F/模拟区块F-井组01/模拟区块F-井组01-51/设计文档.docx",
+      "seconds": 1.5337170840066392,
+      "bytes": 3198108,
+      "canonical_sha256": "d3ca71c43862b177ff40eb69d154fcc6dc6691879e1bba078c7df35ea2a85f87",
+      "timings": {
+        "decode_and_structure_ms": 1047.6771670073504,
+        "trajectory_extract_ms": 207.0251660043141,
+        "business_clean_and_identity_ms": 250.54604098841082,
+        "parse_total_ms": 1511.9923330057645
+      }
+    },
+    {
+      "iteration": 0,
+      "file": "模拟区块F/模拟区块F-井组01/模拟区块F-井组01-51/实钻轨迹.xlsx",
+      "seconds": 0.03798950000782497,
+      "bytes": 189333,
+      "canonical_sha256": "d364638cd524288847efbe3fb89d236d3bcf4d093f17fa7c40a6cfb9227571ac",
+      "timings": {
+        "decode_and_structure_ms": 16.171457988093607,
+        "trajectory_extract_ms": 5.866625011549331,
+        "business_clean_and_identity_ms": 12.65150000108406,
+        "parse_total_ms": 34.95170899259392
+      }
+    },
+    {
+      "iteration": 0,
+      "file": "模拟区块G/模拟区块G-井组01/模拟区块G-井组01-101/设计文档.docx",
+      "seconds": 1.5762497910036473,
+      "bytes": 3136916,
+      "canonical_sha256": "eee5aeff7554ae42fdada6fe6629a162d78d5fb6694945b6b3cdfb3406476ef1",
+      "timings": {
+        "decode_and_structure_ms": 1030.4236250085523,
+        "trajectory_extract_ms": 246.1518329946557,
+        "business_clean_and_identity_ms": 279.9762500071665,
+        "parse_total_ms": 1565.421207997133
+      }
+    },
+    {
+      "iteration": 0,
+      "file": "模拟区块G/模拟区块G-井组01/模拟区块G-井组01-101/实钻轨迹.xlsx",
+      "seconds": 0.02744374999019783,
+      "bytes": 120813,
+      "canonical_sha256": "0124bb19b3788f81a58d0d3afe965c66f06789997d0dbf5290a0c63c38b60023",
+      "timings": {
+        "decode_and_structure_ms": 9.415332999196835,
+        "trajectory_extract_ms": 5.298292002407834,
+        "business_clean_and_identity_ms": 10.150042013265193,
+        "parse_total_ms": 25.069958006497473
+      }
+    },
+    {
+      "iteration": 1,
+      "file": "模拟区块F/模拟区块F-井组01/模拟区块F-井组01-51/设计文档.docx",
+      "seconds": 1.568332750000991,
+      "bytes": 3198104,
+      "canonical_sha256": "d3ca71c43862b177ff40eb69d154fcc6dc6691879e1bba078c7df35ea2a85f87",
+      "timings": {
+        "decode_and_structure_ms": 1072.170166997239,
+        "trajectory_extract_ms": 224.2959580034949,
+        "business_clean_and_identity_ms": 256.1618330073543,
+        "parse_total_ms": 1560.5066249991069
+      }
+    },
+    {
+      "iteration": 1,
+      "file": "模拟区块F/模拟区块F-井组01/模拟区块F-井组01-51/实钻轨迹.xlsx",
+      "seconds": 0.03071712498785928,
+      "bytes": 189337,
+      "canonical_sha256": "d364638cd524288847efbe3fb89d236d3bcf4d093f17fa7c40a6cfb9227571ac",
+      "timings": {
+        "decode_and_structure_ms": 10.378416001913138,
+        "trajectory_extract_ms": 5.569875007495284,
+        "business_clean_and_identity_ms": 12.566250006784685,
+        "parse_total_ms": 28.747042000759393
+      }
+    },
+    {
+      "iteration": 1,
+      "file": "模拟区块G/模拟区块G-井组01/模拟区块G-井组01-101/设计文档.docx",
+      "seconds": 1.5072934159979923,
+      "bytes": 3136918,
+      "canonical_sha256": "eee5aeff7554ae42fdada6fe6629a162d78d5fb6694945b6b3cdfb3406476ef1",
+      "timings": {
+        "decode_and_structure_ms": 1020.9785409970209,
+        "trajectory_extract_ms": 224.0702919953037,
+        "business_clean_and_identity_ms": 248.7395420030225,
+        "parse_total_ms": 1500.1830419932958
+      }
+    },
+    {
+      "iteration": 1,
+      "file": "模拟区块G/模拟区块G-井组01/模拟区块G-井组01-101/实钻轨迹.xlsx",
+      "seconds": 0.02287816599709913,
+      "bytes": 120809,
+      "canonical_sha256": "0124bb19b3788f81a58d0d3afe965c66f06789997d0dbf5290a0c63c38b60023",
+      "timings": {
+        "decode_and_structure_ms": 7.701875001657754,
+        "trajectory_extract_ms": 4.459874995518476,
+        "business_clean_and_identity_ms": 8.368875001906417,
+        "parse_total_ms": 20.69258299889043
+      }
+    },
+    {
+      "iteration": 2,
+      "file": "模拟区块F/模拟区块F-井组01/模拟区块F-井组01-51/设计文档.docx",
+      "seconds": 1.4371176249987911,
+      "bytes": 3198106,
+      "canonical_sha256": "d3ca71c43862b177ff40eb69d154fcc6dc6691879e1bba078c7df35ea2a85f87",
+      "timings": {
+        "decode_and_structure_ms": 968.5939160117414,
+        "trajectory_extract_ms": 206.02245899499394,
+        "business_clean_and_identity_ms": 247.0115410105791,
+        "parse_total_ms": 1429.1741250053747
+      }
+    },
+    {
+      "iteration": 2,
+      "file": "模拟区块F/模拟区块F-井组01/模拟区块F-井组01-51/实钻轨迹.xlsx",
+      "seconds": 0.03169141699618194,
+      "bytes": 189337,
+      "canonical_sha256": "d364638cd524288847efbe3fb89d236d3bcf4d093f17fa7c40a6cfb9227571ac",
+      "timings": {
+        "decode_and_structure_ms": 11.418540991144255,
+        "trajectory_extract_ms": 5.592708999756724,
+        "business_clean_and_identity_ms": 12.362166991806589,
+        "parse_total_ms": 29.590582998935133
+      }
+    },
+    {
+      "iteration": 2,
+      "file": "模拟区块G/模拟区块G-井组01/模拟区块G-井组01-101/设计文档.docx",
+      "seconds": 1.3966854579921346,
+      "bytes": 3136918,
+      "canonical_sha256": "eee5aeff7554ae42fdada6fe6629a162d78d5fb6694945b6b3cdfb3406476ef1",
+      "timings": {
+        "decode_and_structure_ms": 905.3063330065925,
+        "trajectory_extract_ms": 220.45312498812564,
+        "business_clean_and_identity_ms": 257.2635830001673,
+        "parse_total_ms": 1389.7466670023277
+      }
+    },
+    {
+      "iteration": 2,
+      "file": "模拟区块G/模拟区块G-井组01/模拟区块G-井组01-101/实钻轨迹.xlsx",
+      "seconds": 0.022606708997045644,
+      "bytes": 120811,
+      "canonical_sha256": "0124bb19b3788f81a58d0d3afe965c66f06789997d0dbf5290a0c63c38b60023",
+      "timings": {
+        "decode_and_structure_ms": 7.766791997710243,
+        "trajectory_extract_ms": 4.452583001693711,
+        "business_clean_and_identity_ms": 8.269416997791268,
+        "parse_total_ms": 20.646374992793426
+      }
+    }
+  ]
+}

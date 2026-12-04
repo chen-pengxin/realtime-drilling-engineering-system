@@ -1,0 +1,328 @@
+{
+  "checks": [
+    {
+      "scene": "F",
+      "field_id": 68,
+      "survey_version_id": 1233,
+      "wellbore_id": 644,
+      "actual_stations": 101,
+      "expected_stations": 101,
+      "max_md": 100.0,
+      "every_md_inc_azi_equal": true
+    },
+    {
+      "scene": "G",
+      "field_id": 69,
+      "survey_version_id": 1235,
+      "wellbore_id": 645,
+      "actual_stations": 61,
+      "expected_stations": 61,
+      "max_md": 60.0,
+      "every_md_inc_azi_equal": true
+    }
+  ],
+  "connectors": [
+    {
+      "connector_id": 18,
+      "field_id": 68,
+      "status": "CONNECTED",
+      "last_error": null
+    },
+    {
+      "connector_id": 19,
+      "field_id": 69,
+      "status": "CONNECTED",
+      "last_error": null
+    }
+  ],
+  "runs": [
+    {
+      "connector_id": 18,
+      "outcome": "OBSERVING",
+      "received_count": 1,
+      "parsed_count": 1,
+      "invalid_count": 0,
+      "duplicate_count": 1,
+      "acknowledged_count": 1,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 1, \"received_count\": 1, \"cursor_commit_ms\": 0.463958, \"deduplication_ms\": 0.356375, \"gateway_total_ms\": 5.52625, \"ingest_gateway_ms\": 8.45325, \"service_uptime_ms\": 73353, \"connector_total_ms\": 53.022708, \"connector_prepare_ms\": 5.1845, \"latency_sample_count\": 1, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 36.0, \"record_latency_p95_ms\": 36.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 53.021875, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 3.219, \"coordinate_normalization_ms\": 2.321958, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 36.596875, \"version_transaction_commit_ms\": 0.016459, \"gateway_validation_and_inbox_ms\": 1.933458, \"persisted_and_calculated_at_epoch_ms\": 1796375582627}",
+      "create_time": "2026-12-04 17:13:02"
+    },
+    {
+      "connector_id": 19,
+      "outcome": "OBSERVING",
+      "received_count": 1,
+      "parsed_count": 1,
+      "invalid_count": 0,
+      "duplicate_count": 1,
+      "acknowledged_count": 1,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 1, \"received_count\": 1, \"cursor_commit_ms\": 0.487666, \"deduplication_ms\": 0.359667, \"gateway_total_ms\": 3.716292, \"ingest_gateway_ms\": 4.183667, \"service_uptime_ms\": 73353, \"connector_total_ms\": 52.255958, \"connector_prepare_ms\": 4.407125, \"latency_sample_count\": 1, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 36.0, \"record_latency_p95_ms\": 36.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 52.255875, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 2.583958, \"coordinate_normalization_ms\": 1.622417, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 41.554583, \"version_transaction_commit_ms\": 0.01625, \"gateway_validation_and_inbox_ms\": 0.7555, \"persisted_and_calculated_at_epoch_ms\": 1796375582627}",
+      "create_time": "2026-12-04 17:13:02"
+    },
+    {
+      "connector_id": 18,
+      "outcome": "OBSERVING",
+      "received_count": 17,
+      "parsed_count": 17,
+      "invalid_count": 0,
+      "duplicate_count": 17,
+      "acknowledged_count": 17,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 17, \"received_count\": 17, \"cursor_commit_ms\": 0.312959, \"deduplication_ms\": 0.232292, \"gateway_total_ms\": 5.654708, \"ingest_gateway_ms\": 5.939791, \"service_uptime_ms\": 74340, \"connector_total_ms\": 30.530584, \"connector_prepare_ms\": 9.591, \"latency_sample_count\": 17, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 509.0, \"record_latency_p95_ms\": 973.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 30.5305, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 2.186333, \"coordinate_normalization_ms\": 1.502834, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 13.1835, \"version_transaction_commit_ms\": 0.00075, \"gateway_validation_and_inbox_ms\": 3.23525, \"persisted_and_calculated_at_epoch_ms\": 1796375583615}",
+      "create_time": "2026-12-04 17:13:03"
+    },
+    {
+      "connector_id": 19,
+      "outcome": "OBSERVING",
+      "received_count": 17,
+      "parsed_count": 17,
+      "invalid_count": 0,
+      "duplicate_count": 17,
+      "acknowledged_count": 17,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 17, \"received_count\": 17, \"cursor_commit_ms\": 0.43425, \"deduplication_ms\": 0.267083, \"gateway_total_ms\": 5.429334, \"ingest_gateway_ms\": 5.738583, \"service_uptime_ms\": 74340, \"connector_total_ms\": 26.641084, \"connector_prepare_ms\": 8.456375, \"latency_sample_count\": 17, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 493.0, \"record_latency_p95_ms\": 967.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 26.641, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 1.929834, \"coordinate_normalization_ms\": 1.477292, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 10.534042, \"version_transaction_commit_ms\": 0.000875, \"gateway_validation_and_inbox_ms\": 3.2315, \"persisted_and_calculated_at_epoch_ms\": 1796375583614}",
+      "create_time": "2026-12-04 17:13:03"
+    },
+    {
+      "connector_id": 18,
+      "outcome": "OBSERVING",
+      "received_count": 18,
+      "parsed_count": 18,
+      "invalid_count": 0,
+      "duplicate_count": 18,
+      "acknowledged_count": 18,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 18, \"received_count\": 18, \"cursor_commit_ms\": 0.422791, \"deduplication_ms\": 0.118625, \"gateway_total_ms\": 2.945333, \"ingest_gateway_ms\": 3.024125, \"service_uptime_ms\": 75332, \"connector_total_ms\": 12.887833, \"connector_prepare_ms\": 4.608125, \"latency_sample_count\": 18, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 470.0, \"record_latency_p95_ms\": 982.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 12.887792, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 0.623125, \"coordinate_normalization_ms\": 0.693292, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 4.139125, \"version_transaction_commit_ms\": 0.0005, \"gateway_validation_and_inbox_ms\": 2.203041, \"persisted_and_calculated_at_epoch_ms\": 1796375584610}",
+      "create_time": "2026-12-04 17:13:04"
+    },
+    {
+      "connector_id": 19,
+      "outcome": "OBSERVING",
+      "received_count": 17,
+      "parsed_count": 17,
+      "invalid_count": 0,
+      "duplicate_count": 17,
+      "acknowledged_count": 17,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 17, \"received_count\": 17, \"cursor_commit_ms\": 0.324041, \"deduplication_ms\": 0.146417, \"gateway_total_ms\": 3.308042, \"ingest_gateway_ms\": 3.456667, \"service_uptime_ms\": 75332, \"connector_total_ms\": 11.246708, \"connector_prepare_ms\": 3.692083, \"latency_sample_count\": 17, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 506.0, \"record_latency_p95_ms\": 974.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 11.246625, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 0.873166, \"coordinate_normalization_ms\": 0.857792, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 2.915708, \"version_transaction_commit_ms\": 0.000417, \"gateway_validation_and_inbox_ms\": 2.287959, \"persisted_and_calculated_at_epoch_ms\": 1796375584610}",
+      "create_time": "2026-12-04 17:13:04"
+    },
+    {
+      "connector_id": 18,
+      "outcome": "OBSERVING",
+      "received_count": 17,
+      "parsed_count": 17,
+      "invalid_count": 0,
+      "duplicate_count": 17,
+      "acknowledged_count": 17,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 17, \"received_count\": 17, \"cursor_commit_ms\": 1.485625, \"deduplication_ms\": 0.411917, \"gateway_total_ms\": 6.903916, \"ingest_gateway_ms\": 7.274041, \"service_uptime_ms\": 76366, \"connector_total_ms\": 25.965208, \"connector_prepare_ms\": 10.482292, \"latency_sample_count\": 17, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 518.0, \"record_latency_p95_ms\": 973.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 25.965167, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 2.18575, \"coordinate_normalization_ms\": 1.57925, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 5.142125, \"version_transaction_commit_ms\": 0.002375, \"gateway_validation_and_inbox_ms\": 4.303833, \"persisted_and_calculated_at_epoch_ms\": 1796375585637}",
+      "create_time": "2026-12-04 17:13:05"
+    },
+    {
+      "connector_id": 19,
+      "outcome": "OBSERVING",
+      "received_count": 18,
+      "parsed_count": 18,
+      "invalid_count": 0,
+      "duplicate_count": 18,
+      "acknowledged_count": 18,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 18, \"received_count\": 18, \"cursor_commit_ms\": 1.058792, \"deduplication_ms\": 0.233625, \"gateway_total_ms\": 5.651208, \"ingest_gateway_ms\": 5.933083, \"service_uptime_ms\": 76366, \"connector_total_ms\": 20.84875, \"connector_prepare_ms\": 7.579166, \"latency_sample_count\": 18, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 495.0, \"record_latency_p95_ms\": 1014.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 20.848583, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 1.84525, \"coordinate_normalization_ms\": 1.634333, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 4.642209, \"version_transaction_commit_ms\": 0.00075, \"gateway_validation_and_inbox_ms\": 3.571542, \"persisted_and_calculated_at_epoch_ms\": 1796375585638}",
+      "create_time": "2026-12-04 17:13:05"
+    },
+    {
+      "connector_id": 19,
+      "outcome": "OBSERVING",
+      "received_count": 4,
+      "parsed_count": 4,
+      "invalid_count": 0,
+      "duplicate_count": 4,
+      "acknowledged_count": 4,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 4, \"received_count\": 4, \"cursor_commit_ms\": 0.472166, \"deduplication_ms\": 0.165708, \"gateway_total_ms\": 2.133083, \"ingest_gateway_ms\": 2.250792, \"service_uptime_ms\": 77350, \"connector_total_ms\": 9.813458, \"connector_prepare_ms\": 3.880666, \"latency_sample_count\": 4, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 826.0, \"record_latency_p95_ms\": 947.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 9.813375, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 0.824334, \"coordinate_normalization_ms\": 0.742417, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 2.466875, \"version_transaction_commit_ms\": 0.000417, \"gateway_validation_and_inbox_ms\": 1.142583, \"persisted_and_calculated_at_epoch_ms\": 1796375586627}",
+      "create_time": "2026-12-04 17:13:06"
+    },
+    {
+      "connector_id": 18,
+      "outcome": "OBSERVING",
+      "received_count": 18,
+      "parsed_count": 18,
+      "invalid_count": 0,
+      "duplicate_count": 18,
+      "acknowledged_count": 18,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 18, \"received_count\": 18, \"cursor_commit_ms\": 0.296167, \"deduplication_ms\": 0.172834, \"gateway_total_ms\": 3.017875, \"ingest_gateway_ms\": 3.117708, \"service_uptime_ms\": 77351, \"connector_total_ms\": 12.723791, \"connector_prepare_ms\": 4.353666, \"latency_sample_count\": 18, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 479.0, \"record_latency_p95_ms\": 994.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 12.723708, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 0.807166, \"coordinate_normalization_ms\": 0.757667, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 4.198125, \"version_transaction_commit_ms\": 0.000625, \"gateway_validation_and_inbox_ms\": 2.037209, \"persisted_and_calculated_at_epoch_ms\": 1796375586629}",
+      "create_time": "2026-12-04 17:13:06"
+    },
+    {
+      "connector_id": 18,
+      "outcome": "OBSERVING",
+      "received_count": 17,
+      "parsed_count": 17,
+      "invalid_count": 0,
+      "duplicate_count": 17,
+      "acknowledged_count": 17,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 17, \"received_count\": 17, \"cursor_commit_ms\": 0.564958, \"deduplication_ms\": 0.216, \"gateway_total_ms\": 4.58975, \"ingest_gateway_ms\": 4.810625, \"service_uptime_ms\": 78374, \"connector_total_ms\": 18.729333, \"connector_prepare_ms\": 7.707667, \"latency_sample_count\": 17, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 530.0, \"record_latency_p95_ms\": 970.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 18.729167, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 1.451666, \"coordinate_normalization_ms\": 1.089334, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 4.556041, \"version_transaction_commit_ms\": 0.000792, \"gateway_validation_and_inbox_ms\": 2.921209, \"persisted_and_calculated_at_epoch_ms\": 1796375587644}",
+      "create_time": "2026-12-04 17:13:07"
+    },
+    {
+      "connector_id": 18,
+      "outcome": "OBSERVING",
+      "received_count": 9,
+      "parsed_count": 9,
+      "invalid_count": 0,
+      "duplicate_count": 9,
+      "acknowledged_count": 9,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 9, \"received_count\": 9, \"cursor_commit_ms\": 2.438208, \"deduplication_ms\": 31.025833, \"gateway_total_ms\": 412.384208, \"ingest_gateway_ms\": 413.222584, \"service_uptime_ms\": 80117, \"connector_total_ms\": 634.417917, \"connector_prepare_ms\": 68.446375, \"latency_sample_count\": 9, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 1419.0, \"record_latency_p95_ms\": 1653.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 634.417625, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 6.583292, \"coordinate_normalization_ms\": 19.651416, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 130.655334, \"version_transaction_commit_ms\": 0.004834, \"gateway_validation_and_inbox_ms\": 374.770166, \"persisted_and_calculated_at_epoch_ms\": 1796375589310}",
+      "create_time": "2026-12-04 17:13:09"
+    },
+    {
+      "connector_id": 18,
+      "outcome": "OBSERVING",
+      "received_count": 1,
+      "parsed_count": 1,
+      "invalid_count": 0,
+      "duplicate_count": 1,
+      "acknowledged_count": 1,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 1, \"received_count\": 1, \"cursor_commit_ms\": 0.788917, \"deduplication_ms\": 0.327667, \"gateway_total_ms\": 3.72225, \"ingest_gateway_ms\": 3.970833, \"service_uptime_ms\": 173741, \"connector_total_ms\": 18.334125, \"connector_prepare_ms\": 8.345208, \"latency_sample_count\": 1, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 11.0, \"record_latency_p95_ms\": 11.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 18.333917, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 2.345458, \"coordinate_normalization_ms\": 1.169792, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 4.058375, \"version_transaction_commit_ms\": 0.001333, \"gateway_validation_and_inbox_ms\": 1.04775, \"persisted_and_calculated_at_epoch_ms\": 1796375683014}",
+      "create_time": "2026-12-04 17:14:43"
+    },
+    {
+      "connector_id": 19,
+      "outcome": "OBSERVING",
+      "received_count": 1,
+      "parsed_count": 1,
+      "invalid_count": 0,
+      "duplicate_count": 1,
+      "acknowledged_count": 1,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 1, \"received_count\": 1, \"cursor_commit_ms\": 0.4845, \"deduplication_ms\": 0.301333, \"gateway_total_ms\": 2.894708, \"ingest_gateway_ms\": 3.082791, \"service_uptime_ms\": 173912, \"connector_total_ms\": 188.383833, \"connector_prepare_ms\": 7.278542, \"latency_sample_count\": 1, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 19.0, \"record_latency_p95_ms\": 19.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 188.383625, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 1.656917, \"coordinate_normalization_ms\": 1.582, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 175.95525, \"version_transaction_commit_ms\": 0.000959, \"gateway_validation_and_inbox_ms\": 0.935416, \"persisted_and_calculated_at_epoch_ms\": 1796375683186}",
+      "create_time": "2026-12-04 17:14:43"
+    },
+    {
+      "connector_id": 18,
+      "outcome": "OBSERVING",
+      "received_count": 18,
+      "parsed_count": 18,
+      "invalid_count": 0,
+      "duplicate_count": 18,
+      "acknowledged_count": 18,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 18, \"received_count\": 18, \"cursor_commit_ms\": 0.635459, \"deduplication_ms\": 0.619916, \"gateway_total_ms\": 11.758916, \"ingest_gateway_ms\": 12.188375, \"service_uptime_ms\": 174891, \"connector_total_ms\": 36.61125, \"connector_prepare_ms\": 11.141083, \"latency_sample_count\": 18, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 482.0, \"record_latency_p95_ms\": 1003.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 36.611041, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 4.04375, \"coordinate_normalization_ms\": 2.567666, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 10.076292, \"version_transaction_commit_ms\": 0.002, \"gateway_validation_and_inbox_ms\": 7.093125, \"persisted_and_calculated_at_epoch_ms\": 1796375684056}",
+      "create_time": "2026-12-04 17:14:44"
+    },
+    {
+      "connector_id": 19,
+      "outcome": "OBSERVING",
+      "received_count": 15,
+      "parsed_count": 15,
+      "invalid_count": 0,
+      "duplicate_count": 15,
+      "acknowledged_count": 15,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 15, \"received_count\": 15, \"cursor_commit_ms\": 0.984166, \"deduplication_ms\": 0.66725, \"gateway_total_ms\": 14.018417, \"ingest_gateway_ms\": 14.371125, \"service_uptime_ms\": 174926, \"connector_total_ms\": 39.0905, \"connector_prepare_ms\": 12.622709, \"latency_sample_count\": 15, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 436.0, \"record_latency_p95_ms\": 845.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 39.090209, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 5.397084, \"coordinate_normalization_ms\": 1.801625, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 9.30825, \"version_transaction_commit_ms\": 0.002541, \"gateway_validation_and_inbox_ms\": 7.951458, \"persisted_and_calculated_at_epoch_ms\": 1796375684060}",
+      "create_time": "2026-12-04 17:14:44"
+    },
+    {
+      "connector_id": 19,
+      "outcome": "OBSERVING",
+      "received_count": 20,
+      "parsed_count": 20,
+      "invalid_count": 0,
+      "duplicate_count": 20,
+      "acknowledged_count": 20,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 20, \"received_count\": 20, \"cursor_commit_ms\": 56.024333, \"deduplication_ms\": 3.954667, \"gateway_total_ms\": 14.5815, \"ingest_gateway_ms\": 15.068958, \"service_uptime_ms\": 176073, \"connector_total_ms\": 187.346584, \"connector_prepare_ms\": 54.790125, \"latency_sample_count\": 20, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 618.0, \"record_latency_p95_ms\": 1102.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 187.346167, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 3.017083, \"coordinate_normalization_ms\": 7.21575, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 54.239709, \"version_transaction_commit_ms\": 0.004291, \"gateway_validation_and_inbox_ms\": 7.605375, \"persisted_and_calculated_at_epoch_ms\": 1796375685250}",
+      "create_time": "2026-12-04 17:14:45"
+    },
+    {
+      "connector_id": 18,
+      "outcome": "OBSERVING",
+      "received_count": 18,
+      "parsed_count": 18,
+      "invalid_count": 0,
+      "duplicate_count": 18,
+      "acknowledged_count": 18,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 18, \"received_count\": 18, \"cursor_commit_ms\": 1.784084, \"deduplication_ms\": 4.562917, \"gateway_total_ms\": 157.03975, \"ingest_gateway_ms\": 158.1615, \"service_uptime_ms\": 176150, \"connector_total_ms\": 330.9255, \"connector_prepare_ms\": 32.433417, \"latency_sample_count\": 18, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 811.0, \"record_latency_p95_ms\": 1315.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 330.925209, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 9.753583, \"coordinate_normalization_ms\": 19.722625, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 118.819083, \"version_transaction_commit_ms\": 0.004083, \"gateway_validation_and_inbox_ms\": 142.719083, \"persisted_and_calculated_at_epoch_ms\": 1796375685392}",
+      "create_time": "2026-12-04 17:14:45"
+    },
+    {
+      "connector_id": 18,
+      "outcome": "OBSERVING",
+      "received_count": 19,
+      "parsed_count": 19,
+      "invalid_count": 0,
+      "duplicate_count": 19,
+      "acknowledged_count": 19,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 19, \"received_count\": 19, \"cursor_commit_ms\": 0.876959, \"deduplication_ms\": 0.583917, \"gateway_total_ms\": 10.230625, \"ingest_gateway_ms\": 10.702041, \"service_uptime_ms\": 176886, \"connector_total_ms\": 39.878541, \"connector_prepare_ms\": 16.031833, \"latency_sample_count\": 19, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 538.0, \"record_latency_p95_ms\": 1041.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 39.878083, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 3.958875, \"coordinate_normalization_ms\": 4.013292, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 8.249875, \"version_transaction_commit_ms\": 0.00175, \"gateway_validation_and_inbox_ms\": 5.686, \"persisted_and_calculated_at_epoch_ms\": 1796375686149}",
+      "create_time": "2026-12-04 17:14:46"
+    },
+    {
+      "connector_id": 19,
+      "outcome": "OBSERVING",
+      "received_count": 17,
+      "parsed_count": 17,
+      "invalid_count": 0,
+      "duplicate_count": 17,
+      "acknowledged_count": 17,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 17, \"received_count\": 17, \"cursor_commit_ms\": 0.834958, \"deduplication_ms\": 1.08475, \"gateway_total_ms\": 9.219416, \"ingest_gateway_ms\": 9.627083, \"service_uptime_ms\": 176887, \"connector_total_ms\": 35.447209, \"connector_prepare_ms\": 14.922792, \"latency_sample_count\": 17, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 488.0, \"record_latency_p95_ms\": 963.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 35.446917, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 2.426166, \"coordinate_normalization_ms\": 2.111542, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 7.94825, \"version_transaction_commit_ms\": 0.003667, \"gateway_validation_and_inbox_ms\": 5.70475, \"persisted_and_calculated_at_epoch_ms\": 1796375686151}",
+      "create_time": "2026-12-04 17:14:46"
+    },
+    {
+      "connector_id": 19,
+      "outcome": "OBSERVING",
+      "received_count": 4,
+      "parsed_count": 4,
+      "invalid_count": 0,
+      "duplicate_count": 4,
+      "acknowledged_count": 4,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 4, \"received_count\": 4, \"cursor_commit_ms\": 0.65525, \"deduplication_ms\": 0.47875, \"gateway_total_ms\": 10.189417, \"ingest_gateway_ms\": 10.674583, \"service_uptime_ms\": 177909, \"connector_total_ms\": 35.294625, \"connector_prepare_ms\": 14.741417, \"latency_sample_count\": 4, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 895.0, \"record_latency_p95_ms\": 1012.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 35.294334, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 3.731, \"coordinate_normalization_ms\": 4.050792, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 5.170833, \"version_transaction_commit_ms\": 0.001667, \"gateway_validation_and_inbox_ms\": 5.977958, \"persisted_and_calculated_at_epoch_ms\": 1796375687172}",
+      "create_time": "2026-12-04 17:14:47"
+    },
+    {
+      "connector_id": 18,
+      "outcome": "OBSERVING",
+      "received_count": 18,
+      "parsed_count": 18,
+      "invalid_count": 0,
+      "duplicate_count": 18,
+      "acknowledged_count": 18,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 18, \"received_count\": 18, \"cursor_commit_ms\": 0.810208, \"deduplication_ms\": 0.374459, \"gateway_total_ms\": 8.829542, \"ingest_gateway_ms\": 9.1305, \"service_uptime_ms\": 177930, \"connector_total_ms\": 53.847917, \"connector_prepare_ms\": 26.676542, \"latency_sample_count\": 18, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 511.0, \"record_latency_p95_ms\": 1014.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 53.847625, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 2.341291, \"coordinate_normalization_ms\": 3.159875, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 14.068833, \"version_transaction_commit_ms\": 0.001666, \"gateway_validation_and_inbox_ms\": 6.112042, \"persisted_and_calculated_at_epoch_ms\": 1796375687178}",
+      "create_time": "2026-12-04 17:14:47"
+    },
+    {
+      "connector_id": 18,
+      "outcome": "OBSERVING",
+      "received_count": 18,
+      "parsed_count": 18,
+      "invalid_count": 0,
+      "duplicate_count": 18,
+      "acknowledged_count": 18,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 18, \"received_count\": 18, \"cursor_commit_ms\": 0.871583, \"deduplication_ms\": 0.415708, \"gateway_total_ms\": 5.723375, \"ingest_gateway_ms\": 6.016917, \"service_uptime_ms\": 178886, \"connector_total_ms\": 25.058041, \"connector_prepare_ms\": 10.400791, \"latency_sample_count\": 18, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 475.0, \"record_latency_p95_ms\": 989.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 25.057916, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 1.96425, \"coordinate_normalization_ms\": 1.920417, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 5.8465, \"version_transaction_commit_ms\": 0.001667, \"gateway_validation_and_inbox_ms\": 3.341709, \"persisted_and_calculated_at_epoch_ms\": 1796375688155}",
+      "create_time": "2026-12-04 17:14:48"
+    },
+    {
+      "connector_id": 18,
+      "outcome": "OBSERVING",
+      "received_count": 5,
+      "parsed_count": 5,
+      "invalid_count": 0,
+      "duplicate_count": 5,
+      "acknowledged_count": 5,
+      "survey_version_id": null,
+      "timings_json": "{\"expected_count\": 5, \"received_count\": 5, \"cursor_commit_ms\": 0.529958, \"deduplication_ms\": 0.263125, \"gateway_total_ms\": 3.070458, \"ingest_gateway_ms\": 3.239917, \"service_uptime_ms\": 179882, \"connector_total_ms\": 15.737958, \"connector_prepare_ms\": 6.902, \"latency_sample_count\": 5, \"memory_metric_source\": \"PROCESS_RSS_PS\", \"record_latency_p50_ms\": 866.0, \"record_latency_p95_ms\": 980.0, \"missing_sequence_count\": 0, \"connector_processing_ms\": 15.737708, \"continuous_72h_observed\": false, \"service_started_epoch_ms\": 1796375509572, \"normalization_roundtrip_ms\": 1.375125, \"coordinate_normalization_ms\": 1.270792, \"timestamp_alignment_samples\": 0, \"acceptance_evidence_complete\": false, \"memory_24h_baseline_available\": false, \"transport_decode_and_inbox_ms\": 3.793958, \"version_transaction_commit_ms\": 0.000959, \"gateway_validation_and_inbox_ms\": 1.431166, \"persisted_and_calculated_at_epoch_ms\": 1796375689154}",
+      "create_time": "2026-12-04 17:14:49"
+    }
+  ]
+}
