@@ -1,0 +1,6 @@
+{
+  "wellbores": true,
+  "heads": true,
+  "stations": true,
+  "neighbors": true
+}

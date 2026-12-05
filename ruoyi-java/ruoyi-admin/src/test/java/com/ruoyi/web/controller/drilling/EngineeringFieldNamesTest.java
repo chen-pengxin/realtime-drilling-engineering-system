@@ -50,4 +50,9 @@ class EngineeringFieldNamesTest {
     assertEquals(3.,((Number)result.get("dogleg")).doubleValue(),1e-9);
     assertFalse(result.containsKey("dogleg_angle"));assertEquals(6.,input.get("dogleg"));
   }
+  @org.junit.jupiter.api.Test void nullJsonObjectsNormalizeToEmptyMaps(){
+    org.junit.jupiter.api.Assertions.assertTrue(EngineeringFieldNames.normalize(null).isEmpty());
+    org.junit.jupiter.api.Assertions.assertTrue(EngineeringFieldNames.normalizeMeasurements(null).isEmpty());
+    org.junit.jupiter.api.Assertions.assertTrue(SourceRegistryController.obj("null").isEmpty());
+  }
 }

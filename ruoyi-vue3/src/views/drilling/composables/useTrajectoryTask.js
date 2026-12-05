@@ -246,13 +246,13 @@ export function useTrajectoryTask(task){
   async function loadHistoryForField(field=context.fieldId.value){
     if(!field){history.value=[];return []}
     try{
-      const response=await taskHistory(field,task)
+      const response=await taskHistory(field,task,bore.value?.well_id)
       const rows=response?.rows||response?.data?.rows||[]
       if(field===context.fieldId.value)history.value=rows
       return rows
-    }catch(e){return []}
+    }catch(e){ElMessage.error(e.message||'任务历史读取失败');return []}
   }
-  async function showHistory(){await loadHistoryForField();historyOpen.value=true}
+  async function showHistory(){historyOpen.value=true;await loadHistoryForField()}
   async function restoreHistory(row){
     busy.value=true
     try{

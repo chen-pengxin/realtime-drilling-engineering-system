@@ -36,7 +36,7 @@ const props = defineProps({
   title: { type: String, default: '' },
   width: { type: [String, Number], default: 'min(620px, calc(100vw - 32px))' }
 })
-const emit = defineEmits(['update:modelValue', 'close', 'open', 'closed'])
+const emit = defineEmits(['update:modelValue', 'close', 'open', 'opened', 'closed'])
 const slots = useSlots()
 const fullscreen = ref(false)
 const dialogRef = ref(null)
@@ -112,6 +112,7 @@ function onPointerUp() {
   window.removeEventListener('pointermove', onPointerMove)
 }
 function onOpened() {
+  emit('opened')
   nextTick(() => {
     dialogEl = headerRef.value?.closest('.el-dialog') || null
     dialogEl?.addEventListener('pointerdown', onPointerDown, true)

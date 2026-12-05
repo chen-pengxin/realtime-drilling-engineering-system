@@ -9,6 +9,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Map;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -43,6 +44,7 @@ import com.ruoyi.common.utils.ShiroUtils;
 public class ModelRepositoryController
 {
     private final JdbcTemplate jdbc;
+    @org.springframework.beans.factory.annotation.Autowired private BuiltinAttitudeService builtin;
     @org.springframework.beans.factory.annotation.Autowired private EngineeringConfigService engineeringConfigs;
     @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.BusinessEventService versionEvents;
     private final HttpClient client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(5)).build();
@@ -133,7 +135,12 @@ public class ModelRepositoryController
             row.put("download_url", "/api/drilling/fields/" + fieldId + "/models/"
                     + row.get("model_version_id") + "/download");
         }
-        return Map.of("models", rows);
+        String unavailable="";
+        try{var inventory=builtin.versions();for(var version:AutomationInputs.rows(inventory.get("versions"))){
+          var row=new java.util.LinkedHashMap<String,Object>();String key=Objects.toString(version.get("version"),"");
+          row.putAll(version);row.put("model_version_id",key);row.put("runtime_version",key);row.put("model_source","ATTITUDE_V1");row.put("model_name","钻头姿态预测模型");row.put("version_no",key);row.put("is_active",key.equals(inventory.get("active_version")));row.put("status",version.get("status"));row.put("create_time",version.get("created_at"));row.put("create_by",key.startsWith("attitude-")?"incremental-learning":"trained-model");row.put("metrics_json",version.get("metrics"));row.put("original_name","model.pkl");rows.add(row);
+        }}catch(RuntimeException error){unavailable="姿态模型仓库暂时不可用";}
+        return Map.of("models",rows,"unavailable",unavailable);
     }
 
     @GetMapping("/{modelVersionId}/download")

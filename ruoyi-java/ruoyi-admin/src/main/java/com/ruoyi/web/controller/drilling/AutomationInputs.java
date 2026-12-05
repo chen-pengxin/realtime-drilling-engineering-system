@@ -125,7 +125,7 @@ public class AutomationInputs {
   }
 
   String scopeHash(Long field){
-    var heads=db.queryForList("SELECT x.wellbore_id,b.engineering_status,w.status,h.trajectory_kind,h.survey_version_id,t.quality_status,f.status AS file_status "
+    var heads=db.queryForList("SELECT x.wellbore_id,b.engineering_status,SHA2(COALESCE(CAST(JSON_EXTRACT(b.reference_json,'$.engineering_equipment.bha_runs') AS CHAR),'[]'),256) AS bha_signature,w.status,h.trajectory_kind,h.survey_version_id,t.quality_status,f.status AS file_status "
       +"FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id "
       +"LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id "
       +"LEFT JOIN drilling_survey_version s ON s.survey_version_id=h.survey_version_id LEFT JOIN data_file f ON f.file_id=s.source_file_id "
@@ -137,7 +137,7 @@ public class AutomationInputs {
     // Reference documents include every design station. Sort only their fixed
     // size digest, retaining change detection without MySQL filesort copying
     // megabytes of document JSON per wellbore into its sort buffer.
-    var relationships=db.queryForList("SELECT x.wellbore_id,b.engineering_status,w.status,h.trajectory_kind,CASE WHEN h.trajectory_kind='DESIGN' THEN h.survey_version_id ELSE NULL END AS design_version,t.quality_status,h.survey_version_id AS reference_version FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id WHERE x.field_id=? ORDER BY x.wellbore_id,h.trajectory_kind",field);
+    var relationships=db.queryForList("SELECT x.wellbore_id,b.engineering_status,SHA2(COALESCE(CAST(JSON_EXTRACT(b.reference_json,'$.engineering_equipment.bha_runs') AS CHAR),'[]'),256) AS bha_signature,w.status,h.trajectory_kind,CASE WHEN h.trajectory_kind='DESIGN' THEN h.survey_version_id ELSE NULL END AS design_version,t.quality_status,h.survey_version_id AS reference_version FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id WHERE x.field_id=? ORDER BY x.wellbore_id,h.trajectory_kind",field);
     for(var row:relationships){
       Object version=row.remove("reference_version");
       row.put("reference_sha256",version==null?null:referenceDigests.computeIfAbsent(id(version),key->db.queryForObject("SELECT SHA2(reference_json,256) FROM drilling_trajectory_version WHERE survey_version_id=?",String.class,key)));

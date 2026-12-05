@@ -33,7 +33,7 @@ final class EngineeringFieldNames {
   }
   /** Canonical business measurements; absolute coordinates are not aliases of offsets. */
   static Map<String,Object> normalizeMeasurements(Map<String,Object> input) {
-    var result=new LinkedHashMap<String,Object>(input);
+    var result=new LinkedHashMap<String,Object>(input==null?Map.of():input);
     // Historical station.dogleg held an interval angle. Curvature is the
     // unambiguous source for severity; never rewrite the persisted record.
     var declared=result.get("_units") instanceof Map<?,?> map?map:Map.of();
@@ -42,7 +42,7 @@ final class EngineeringFieldNames {
     return normalizeAliases(result,MEASUREMENT_ALIASES,false);
   }
   private static Map<String,Object> normalizeAliases(Map<String,Object> input,Map<String,List<String>> aliases,boolean strict) {
-    var result=new LinkedHashMap<String,Object>(input);
+    var result=new LinkedHashMap<String,Object>(input==null?Map.of():input);
     var conflicts=new ArrayList<Object>();
     if(result.get("field_alias_conflicts") instanceof List<?> previous)conflicts.addAll(previous);
     for(var entry:aliases.entrySet()){

@@ -23,7 +23,6 @@
       :minimum-sf="minimumSf"
       :minimum-centerline-distance="displayResult?.solver_metadata?.minimum_centerline_distance_m ?? displayResult?.constraint_audit?.minimum_centerline_distance_m"
       @save="saveDraft"
-      @share="shareWorkspace"
       @rename="renameDraft"
       @history="openHistory"
       @export="exportBundle($event?.format||'bundle', $event?.sections)"
@@ -85,7 +84,7 @@
       <template #survey><div class="survey-program-page"><el-descriptions :column="2" border title="测斜报告"><el-descriptions-item label="施工单位">{{ surveyHeader.operator || '—' }}</el-descriptions-item><el-descriptions-item label="项目">{{ surveyHeader.project || '—' }}</el-descriptions-item><el-descriptions-item label="井场">{{ surveyHeader.field || currentFieldName || '—' }}</el-descriptions-item><el-descriptions-item label="井">{{ surveyHeader.well || bore?.well_name || '—' }}</el-descriptions-item><el-descriptions-item label="井眼">{{ surveyHeader.wellbore || boreLabel || '—' }}</el-descriptions-item><el-descriptions-item label="设计">{{ surveyHeader.design || '—' }}</el-descriptions-item><el-descriptions-item label="本地坐标参考">{{ surveyHeader.coordinate || '—' }}</el-descriptions-item><el-descriptions-item label="TVD 基准">{{ surveyHeader.tvdReference || '—' }}</el-descriptions-item><el-descriptions-item label="MD 基准">{{ surveyHeader.mdReference || '—' }}</el-descriptions-item><el-descriptions-item label="北向参考">{{ surveyHeader.northReference || '—' }}</el-descriptions-item><el-descriptions-item label="测斜计算方法">{{ surveyHeader.calculationMethod || '—' }}</el-descriptions-item><el-descriptions-item label="数据库">{{ surveyHeader.database || '—' }}</el-descriptions-item></el-descriptions><div class="table-caption">测斜工具分段 <span v-if="surveyHeader.surveyProgramDate">· 日期 {{ surveyHeader.surveyProgramDate }}</span></div><el-table :data="surveyProgramRows" border empty-text="原文未提供测斜程序"><el-table-column type="index" label="序号" width="64"/><el-table-column prop="from_md" label="起始井深（m）" width="130"/><el-table-column prop="to_md" label="终止井深（m）" width="130"/><el-table-column prop="survey" label="测量记录（井眼）" min-width="190"/><el-table-column prop="tool_name" label="工具名称" min-width="180"/><el-table-column prop="description" label="说明" min-width="280" show-overflow-tooltip/></el-table><div class="field-help">字段顺序和内容按附件原始测斜报告表格组织；没有原文证据的字段保持空值。</div></div></template>
       <template #bottom><span>规划方案与原始方案、邻井轨迹均来自已选版本。</span></template>
     </EngineeringWorkspace>
-    <el-drawer v-model="historyOpen" title="再规划任务历史" size="520px"><el-table :data="visibleHistory" empty-text="暂无历史任务"><el-table-column prop="record_id" label="任务" width="90"/><el-table-column prop="status" label="状态"/><el-table-column prop="created_at" label="时间"/><el-table-column label="操作"><template #default="s"><el-button link type="primary" @click="viewHistory(s.row)">查看结果</el-button></template></el-table-column></el-table></el-drawer>
+    <ResizableDialog v-model="historyOpen" title="再规划任务历史" width="min(1100px,calc(100vw - 32px))" append-to-body><el-table :data="visibleHistory" empty-text="暂无历史任务"><el-table-column prop="record_id" label="任务" width="90"/><el-table-column prop="status" label="状态"/><el-table-column prop="created_at" label="时间"/><el-table-column label="操作"><template #default="s"><el-button link type="primary" @click="viewHistory(s.row)">查看结果</el-button></template></el-table-column></el-table></ResizableDialog>
     <ResizableDialog v-model="historyResultOpen" title="再规划结果" width="min(1200px, calc(100vw - 24px))" class="drilling-dialog"><div v-loading="historyResultLoading" class="history-result"><el-alert v-if="historyResultError" :title="historyResultError" type="error" :closable="false"/><template v-if="historyResult"><el-descriptions :column="3" border><el-descriptions-item label="任务">{{ historyResultMeta?.title || '轨迹再规划' }}</el-descriptions-item><el-descriptions-item label="状态">{{ resultState(historyResult.status) }}</el-descriptions-item><el-descriptions-item label="算法">{{ solverLabel(historyResult.selected_solver || historyResult.solver) }}</el-descriptions-item><el-descriptions-item label="收敛">{{ historyResult.solver_converged ? '已收敛' : historyResult.feasible_solution ? '可行但未收敛' : '未得到可行解' }}</el-descriptions-item><el-descriptions-item label="轨迹总长">{{ num(historyResult.total_length) }} m</el-descriptions-item><el-descriptions-item label="终点误差">{{ num(historyResult.target_error) }} m</el-descriptions-item><el-descriptions-item label="最小 SF">{{ num(historyResult.solver_metadata?.minimum_sf ?? historyResult.minimum_sf) }}</el-descriptions-item><el-descriptions-item label="最小中心距">{{ num(historyResult.solver_metadata?.minimum_centerline_distance_m ?? historyResult.constraint_audit?.minimum_centerline_distance_m) }} m</el-descriptions-item><el-descriptions-item label="迭代次数">{{ historyResult.iterations ?? '—' }}</el-descriptions-item><el-descriptions-item label="停止原因">{{ stopReason(historyResult.stop_reason) }}</el-descriptions-item><el-descriptions-item label="算法耗时">{{ num(historyResult.timing?.execution_total_seconds ?? historyResult.elapsed_seconds) }} s</el-descriptions-item><el-descriptions-item label="网关总耗时">{{ num(historyResult.timing?.gateway_total_seconds) }} s</el-descriptions-item><el-descriptions-item label="约束审计">{{ historyResult.constraint_violations?.length ? historyResult.constraint_violations.join('；') : '通过' }}</el-descriptions-item></el-descriptions><el-divider content-position="left">防碰设计记录</el-divider><template v-if="historyResult.collision_evaluation"><el-descriptions :column="3" border><el-descriptions-item label="评价状态">{{ historyResult.collision_evaluation.operational_risk_level || historyResult.collision_evaluation.status || '已保存' }}</el-descriptions-item><el-descriptions-item label="邻井数量">{{ historyResult.collision_evaluation.neighbor_count ?? historyResult.collision_evaluation.results?.length ?? 0 }}</el-descriptions-item><el-descriptions-item label="最小 SF">{{ num(historyResult.collision_evaluation.minimum_sf) }}</el-descriptions-item><el-descriptions-item label="最小中心距">{{ num(historyResult.collision_evaluation.min_distance ?? historyResult.collision_evaluation.minimum_distance) }} m</el-descriptions-item></el-descriptions><el-table :data="historyResult.collision_evaluation.results||[]" border size="small" max-height="260"><el-table-column prop="neighbor_well_id" label="邻井" width="90"/><el-table-column prop="operating_risk_level" label="风险" width="90"/><QuantityColumn prop="min_distance" label="最小中心距（m）"/><el-table-column prop="sf" label="分离系数"/><QuantityColumn prop="reference_md" label="正钻井 MD（m）"/><QuantityColumn prop="neighbor_md" label="邻井 MD（m）"/></el-table></template><el-empty v-else description="该历史方案未形成防碰设计结果" :image-size="48"/><el-divider content-position="left">分段参数</el-divider><el-table v-if="historyResult.segments?.length" :data="historyResult.segments" border size="small"><el-table-column prop="segment" label="段号" width="80"/><el-table-column prop="type" label="段型"/><el-table-column prop="length" label="段长（m）"><template #default="{row}">{{ num(row.length ?? row.segment_length) }}</template></el-table-column><QuantityColumn prop="dogleg" label="狗腿度（°/30m）"/><QuantityColumn prop="start_md" label="起始 MD（m）"/><QuantityColumn prop="end_md" label="结束 MD（m）"/></el-table><el-empty v-else description="暂无分段结果" :image-size="48"/><el-divider content-position="left">轨道设计表</el-divider><ReplanningDesignTables :result="historyResult" :reference="detail?.reference||{}" /></template></div><template #footer><el-button @click="historyResultOpen=false">关闭</el-button><el-button type="primary" @click="switchHistoryTable">切换轨道表</el-button></template></ResizableDialog>
   </DrillingPageFrame>
 </template>
@@ -94,7 +93,7 @@ import {trajectoryIdentity} from '@/utils/wellboreHierarchy'
 import {liveRequestMessage as readRequestMessage} from '@/utils/liveDrillingSelection'
 import {computed,reactive,ref,shallowRef,watch,onBeforeUnmount,onMounted} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
-import {ElMessage} from 'element-plus'
+import {ElMessage,ElMessageBox} from 'element-plus'
 import {assessTrajectoryPlan,solveTrajectoryPlan,exportSurvey,exportDrillingReport} from '@/api/drilling'
 import {taskHistory,taskHistoryDetail} from '@/api/drillingRegistry'
 import DrillingPageFrame from '../../layout/DrillingPageFrame.vue'
@@ -109,8 +108,8 @@ import {useTrajectoryTask} from '../../composables/useTrajectoryTask'
 import {setNeighborIncluded} from '@/utils/neighborSelection'
 import {surfacePlanningDefaults} from '@/utils/surfacePlanning'
 import {segmentRows} from '@/utils/segmentConstraints'
-import {normalizeScene,planningScenes,sceneProfiles,recognizePlanningScene,planningTargetRegion,standardObstacleScene} from '@/utils/replanningScenarios'
-import {engineCatalog} from '@/api/drillingRegistry'
+import {normalizeScene,planningScenes,sceneProfiles,recognizePlanningScene,planningTargetRegion,standardObstacleScene,neighborObstacleDomains} from '@/utils/replanningScenarios'
+import {registry,engineCatalog} from '@/api/drillingRegistry'
 import {downloadBlob} from '@/api/drillingRegistry'
 import {reviewSavedPlanCollision} from '@/api/drilling'
 import ResizableDialog from '@/components/ResizableDialog.vue'
@@ -147,7 +146,7 @@ const geometricScene=computed(()=>recognizePlanningScene(planningStart.value,rec
 const trendAssessment=shallowRef(null),trendAssessmentError=ref('')
 const surfaceDesign=computed(()=>task.referenceKind.value==='DESIGN'||form.startFrom==='SURFACE')
 const recognizedScene=computed(()=>{
- if(surfaceDesign.value&&standardOptions.collision_scene_method==='SYT_5435_9_3_4'&&planningStart.value)return standardObstacleScene(planningStart.value,{north:form.north,east:form.east,tvd:form.tvd},standardOptions.obstacle_cylinders)
+ if(surfaceDesign.value&&standardOptions.collision_scene_method==='SYT_5435_9_3_4'&&planningStart.value)return standardObstacleScene(planningStart.value,{north:form.north,east:form.east,tvd:form.tvd},neighborObstacleDomains(baseTrajectories.value.filter(t=>t.kind==='NEIGHBOR'),form.centerlineMinDistance))
  if(surfaceDesign.value)return {scene:'DEVIATION',requiresAdjustment:true,reason:'从井口按目标与约束重新设计'}
  const audit=trendAssessment.value?.scene_audit
  return audit?{...audit,requiresAdjustment:audit.requires_adjustment}:{scene:'PENDING',requiresAdjustment:false,reason:trendAssessmentError.value||geometricScene.value.reason}
@@ -195,9 +194,6 @@ async function loadHistoryResult(row,open=true){
     if(!data.collision_evaluation&&collisionSnapshot?.result_json){
       const savedCollision=parseHistoryValue(collisionSnapshot.result_json)
       if(savedCollision?.results?.length)data.collision_evaluation=savedCollision
-    }
-    if(!data.collision_evaluation?.results?.length&&data.trajectory?.length){
-      try{data.collision_evaluation=await reviewSavedPlanCollision(fieldId.value,row.record_id);collisionReviewError.value=''}catch(e){collisionReviewError.value=e.message||'历史防碰设计补算失败'}
     }
     if(!valid())return
     historyResult.value=data;if((!result.value||!result.value.collision_evaluation?.results?.length)&&Number(record.current_survey_version_id||detail.value?.survey_version_id)===Number(versionId.value))result.value=data;tableDisplayResult.value=data;selectedTablePlan.value=row.record_key
@@ -280,12 +276,24 @@ async function solve(){
 const algorithmSeconds=computed(()=>displayResult.value?.timing?.execution_total_seconds??displayResult.value?.elapsed_seconds??null)
 const gatewaySeconds=computed(()=>displayResult.value?.timing?.gateway_total_seconds??null)
 watch(result,value=>{if(selectedTablePlan.value==='latest')tableDisplayResult.value=value},{immediate:true})
-async function saveDraft(){try{await save({...sceneDraftPayload(),params:{...form,scene_mode:sceneMode.value,constraint_mode:constraintMode.value,engine_trajectory_mode:nativeTrajectoryMode.value,engine_arc_segment_model:nativeArcSegmentModel.value,engine_segment_count:engineSegmentCount.value},segmentConstraints:segmentConstraints.value});return true}catch(e){ElMessage.error(e.message||'保存失败');return false}}
-async function shareWorkspace(){await task.share({...sceneDraftPayload(),params:{...form,scene_mode:sceneMode.value,constraint_mode:constraintMode.value,engine_trajectory_mode:nativeTrajectoryMode.value,engine_arc_segment_model:nativeArcSegmentModel.value,engine_segment_count:engineSegmentCount.value},segmentConstraints:segmentConstraints.value},selectedTablePlan.value==='latest'?historyResultKey.value:selectedTablePlan.value)}
-function saveReferenceSettings(value){Object.assign(form,{rkbElevation:value.rkbElevation,depthDatum:value.depthDatum,mdDatum:value.mdDatum,northReference:value.northReference,gridConvergence:value.gridConvergence});saveDraft()}
+const publishing=ref(false)
+function savedPlanId(){if(selectedTablePlan.value!=='latest')return Number(String(selectedTablePlan.value).split(':')[1]);return result.value?.plan_id||Number(String(historyResultKey.value).split(':')[1])||historyResultMeta.value?.record_id}
+async function saveDraft(){
+ if(publishing.value)return;
+ const id=savedPlanId();if(!id||!tableDisplayResult.value?.trajectory?.length&&!result.value?.trajectory?.length){ElMessage.warning('请先生成或查看一份可行的计算结果');return}
+ try{await ElMessageBox.confirm('确认将此次计算结果作为当前井眼的设计方案，保存为新的设计轨迹版本？','保存设计方案',{confirmButtonText:'确认保存',cancelButtonText:'取消',type:'warning'});publishing.value=true;
+ const saved=await registry(fieldId.value,`/plans/${id}/publish-design`,'post',{expectedDesignVersionId:design.value?.survey_version_id||null});
+ ElMessage.success(`设计方案已保存为 v${saved.version_no}`);await task.loadDetail()
+ }catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message||'设计方案保存失败')}finally{publishing.value=false}
+}
+
+async function saveReferenceSettings(value){
+ Object.assign(form,{rkbElevation:value.rkbElevation,depthDatum:value.depthDatum,mdDatum:value.mdDatum,northReference:value.northReference,gridConvergence:value.gridConvergence})
+ try{await save({...sceneDraftPayload(),params:{...form,scene_mode:sceneMode.value,constraint_mode:constraintMode.value,engine_trajectory_mode:nativeTrajectoryMode.value,engine_arc_segment_model:nativeArcSegmentModel.value,engine_segment_count:engineSegmentCount.value},segmentConstraints:segmentConstraints.value})}catch(e){ElMessage.error(e.message||'参考设置保存失败')}
+}
 function openConnectionPortal(){router.push({path:'/drilling/basic/realtime-data',query:{tab:'connectors',fieldId:fieldId.value,returnTo:'replanning'}})}
 function generateReport(){if(!result.value){ElMessage.warning('请先生成规划方案，再导出工程报告');return}exportBundle('docx',['trajectory','constraints','collision','sources'])}
-async function renameDraft(){await rename()}
+async function renameDraft(){const id=savedPlanId();if(!id){ElMessage.warning('请先选择已保存的计算结果');return}try{const {value}=await ElMessageBox.prompt('请输入设计方案名称','重命名设计方案',{inputValue:result.value?.design_name||title.value,inputValidator:v=>!!v.trim()&&v.trim().length<=128||'名称为1～128字'});await registry(fieldId.value,`/plans/${id}/name`,'put',{name:value.trim()});if(result.value)result.value={...result.value,design_name:value.trim()};title.value=value.trim();await task.loadHistory();ElMessage.success('设计方案名称已修改')}catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message||'重命名失败')}}
 async function exportBundle(format='bundle',sections){
  const report=workspace.value?.view==='table'?tableDisplayResult.value:result.value
  if(!report){ElMessage.warning('请先生成规划方案，再执行导出');return}
@@ -395,7 +403,7 @@ watch(task.workspaceDraft,d=>{
   if(d?.segmentConstraints)segmentConstraints.value=d.segmentConstraints
   if(legacyDefaults)applyScene()
 },{deep:true})
-watch(fieldId,async value=>{if(!value)return;try{const response=await taskHistory(value,'REPLANNING');history.value=response?.rows||response?.data?.rows||[]}catch{ /* 历史读取失败不阻断当前新规划 */ }},{immediate:true})
+watch(fieldId,async value=>{if(!value)return;try{const response=await taskHistory(value,'REPLANNING',detail.value?.well_id);history.value=response?.rows||response?.data?.rows||[]}catch{ /* 历史读取失败不阻断当前新规划 */ }},{immediate:true})
 watch(()=>[detail.value?.survey_version_id,visibleHistory.value.map(x=>x.record_key).join(',')],async()=>{if(!detail.value||result.value||historyResultLoading.value||historyResultOpen.value||!visibleHistory.value.length)return;await loadHistoryResult(visibleHistory.value.find(row=>row.record_key===route.query.planRecordKey)||visibleHistory.value[0],false)})
 async function retryHistoryCollision(event){if(Number(event.detail?.fieldId)!==Number(fieldId.value)||busy.value||historyResultLoading.value||historyResultOpen.value||result.value?.collision_evaluation?.results?.length)return;const row=visibleHistory.value.find(r=>r.record_key===selectedTablePlan.value)||visibleHistory.value[0];if(row)await loadHistoryResult(row,false)}
 async function refreshAutomaticHistory(event){

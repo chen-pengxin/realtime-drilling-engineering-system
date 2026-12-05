@@ -485,4 +485,6 @@ def engineering_tables(document, text, metadata, *, extractions=None):
         else:
             target_unique[key] = {**target_unique[key], **{k: v for k, v in row.items() if v not in (None, '')}}
     result['targets'] = sorted(target_unique.values(), key=lambda r: (float(r.get('md', 0)) if r.get('md') is not None else math.inf, str(r.get('target_no') or r.get('name') or '')))
+    from .well_history_equipment import equipment_tables
+    result.update(equipment_tables(document))
     return result

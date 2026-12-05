@@ -37,21 +37,31 @@ def _future_collision(p,predicted):
 
 
 def standard_obstacle_audit(p):
-    options=p.native_options
-    rows=options.get('obstacle_cylinders') or []
-    if not rows:raise ValueError('绕障必要性判别需要明确障碍圆柱中心和安全绕障半径')
     origin=_stations(p.history)[0] if p.history else None
     n0,e0=(origin.north,origin.east) if origin else (p.start_north,p.start_east)
     dn,de=p.target.north-n0,p.target.east-e0
     vt=math.hypot(dn,de)
-    if vt<=1e-9:raise ValueError('靶点水平位移为零，不能使用水平投影绕障必要性判别')
+    if not p.obstacles:return {'method':'SYT_5435_9_3_4','status':'NO_NEIGHBORS','obstacles':[],'required':False}
+    if vt<=1e-9:return {'method':'SYT_5435_9_3_4','status':'ZERO_HORIZONTAL_DISPLACEMENT','obstacles':[],'required':False}
     c,s=dn/vt,de/vt;result=[]
-    for row in rows:
-        n,e,r=float(row['north'])-n0,float(row['east'])-e0,float(row['radius_m'])
-        if not all(map(math.isfinite,(n,e,r))) or r<=0:raise ValueError('障碍圆柱中心须为有限数，安全绕障半径须大于0')
-        xi,eta=n*c+e*s,-n*s+e*c
-        result.append({'name':row.get('name','障碍域'),'along_m':xi,'lateral_m':eta,'radius_m':r,'requires_avoidance':0<xi<vt and abs(eta)<r,'direction':'LEFT' if eta<0 else 'RIGHT' if eta>0 else 'EITHER'})
+    radius=p.centerline_min_distance_m
+    for i,obstacle in enumerate(p.obstacles):
+        points=_stations(obstacle)
+        for a,b in zip(points,points[1:]):
+            x0,y0=(a.north-n0)*c+(a.east-e0)*s,-(a.north-n0)*s+(a.east-e0)*c
+            x1,y1=(b.north-n0)*c+(b.east-e0)*s,-(b.north-n0)*s+(b.east-e0)*c
+            eligible=max(x0,x1)>0 and min(x0,x1)<vt
+            lo,hi=0.,1.
+            if eligible and abs(x1-x0)>1e-12:
+                clip=sorted((-x0/(x1-x0),(vt-x0)/(x1-x0)))
+                lo,hi=max(lo,clip[0]),min(hi,clip[1])
+                eligible=lo<=hi
+            t=min(hi,max(lo,-y0/(y1-y0))) if eligible and abs(y1-y0)>1e-12 else lo
+            xi,eta=x0+t*(x1-x0),y0+t*(y1-y0)
+            result.append({'name':f'邻井{i+1}','from_md':a.md,'to_md':b.md,'along_m':xi,'lateral_m':eta,'radius_m':radius,
+                           'requires_avoidance':bool(eligible and abs(eta)<radius),'direction':'LEFT' if eta<0 else 'RIGHT' if eta>0 else 'EITHER'})
     return {'method':'SYT_5435_9_3_4','target_displacement_m':vt,'obstacles':result,'required':any(r['requires_avoidance'] for r in result)}
+
 
 
 def recognize(p):

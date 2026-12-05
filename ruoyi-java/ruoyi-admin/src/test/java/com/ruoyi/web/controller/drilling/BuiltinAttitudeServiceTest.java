@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BuiltinAttitudeServiceTest {
   static class ReadOnlyDb extends JdbcTemplate {
+    @Override public <T>T queryForObject(String sql,Class<T> type,Object... args){assertTrue(sql.contains("drilling_wellbore"));return type.cast("{}");}
     final List<Map<String,Object>> design=List.of(Map.of("md",0,"inclination",0,"azimuth",20,"north",100,"east",200,"tvd",0));
     @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
       assertTrue(sql.contains("trajectory_kind='DESIGN'"));

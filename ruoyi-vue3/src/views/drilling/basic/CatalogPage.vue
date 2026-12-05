@@ -28,6 +28,7 @@
             <el-tab-pane v-if="selectedNode.node_type==='WELLBORE' && access.readData" label="设计轨道详细数据" name="designDetails" />
             <el-tab-pane v-if="selectedNode.node_type==='WELLBORE' && access.readData" label="实际轨迹测斜数据" name="surveyData" />
             <el-tab-pane v-if="selectedNode.node_type==='WELLBORE' && access.readData" label="实钻轨迹入靶数据" name="targetPoints" />
+            <el-tab-pane v-for="(label,key) in {formations:'地层数据',tools:'钻具数据',motors:'螺杆数据',bits:'钻头数据',drilling_time:'钻时数据'}" :key="key" v-if="selectedNode.node_type==='WELLBORE' && access.readData" :label="label" :name="key" />
             <el-tab-pane v-if="selectedNode.node_type==='WELLBORE' && access.readData" label="轨迹误差参数" name="trajectoryParameters" />
             <el-tab-pane v-if="selectedNode.node_type!=='WELLBORE'" :label="childTabLabel || '下级列表'" name="children" />
             <el-tab-pane v-if="access.readFiles" label="文件管理" name="files" />
@@ -88,6 +89,7 @@
               <el-table-column type="index" label="序号" width="66"/><el-table-column label="井眼" min-width="240"><template #default="s">{{ trajectoryLabel(s.row) }}</template></el-table-column><el-table-column label="数据版本" width="100"><template #default="s">v{{ s.row.version_no }}</template></el-table-column><el-table-column prop="station_count" label="测点数" width="100"/><el-table-column label="最大井深（m）" width="140"><template #default="s">{{ numberText(s.row.max_md) }}</template></el-table-column><el-table-column prop="source_format" label="来源格式" width="110"/><el-table-column label="状态" width="90"><template #default="s">{{ Number(s.row.is_current)?'当前':'历史' }}</template></el-table-column><el-table-column label="操作" width="110"><template #default="s"><el-button v-if="!Number(s.row.is_current)&&canWriteTrajectory(s.row)" link type="primary" @click="activateTrajectory(s.row)">切换版本</el-button></template></el-table-column>
             </el-table>
           </section>
+          <EngineeringEquipmentTables v-else-if="['formations','tools','motors','bits','drilling_time'].includes(activeTab)" :field-id="Number(managementFieldId)" :bore-id="Number(selectedNode.wellbore_id)" :category="activeTab" :equipment="engineeringData.equipment" :revision="engineeringData.equipment_revision" :writable="access.writeData" @saved="engineeringData=$event"/>
           <section v-else-if="activeTab === 'revisions'" class="content-section"><div class="section-toolbar"><el-button v-if="access.writeData" type="primary" plain icon="Plus" @click="openRevisionDialog">新增修订</el-button></div><el-table :data="revisions" v-loading="contentLoading" border><el-table-column prop="business_revision" label="修订号" width="150" /><el-table-column prop="outcome_name" label="名称" min-width="220" show-overflow-tooltip /><el-table-column label="阶段" width="100"><template #default="s">{{ phaseLabel(s.row.phase) }}</template></el-table-column><el-table-column label="使用状态" width="110"><template #default="s">{{ fileStateLabel(s.row.usage_state) }}</template></el-table-column><el-table-column prop="dataset_count" label="数据版本数" width="90" /><el-table-column label="操作" width="240"><template #default="s"><el-button link type="primary" @click="showRevision(s.row)">查看</el-button><el-button v-if="access.writeData && canLinkData" link type="primary" @click="openDataLink(s.row)">选择数据版本</el-button><el-button v-if="access.writeData" link type="warning" :disabled="!!s.row.published_revision_id" @click="publishRevision(s.row)">发布</el-button></template></el-table-column></el-table></section>
 
         </template><el-empty v-else description="请从左侧选择区块、井场、井或井眼" /></main>
@@ -144,6 +146,7 @@
   </DrillingPageFrame>
 </template>
 <script setup>
+import EngineeringEquipmentTables from './survey/EngineeringEquipmentTables.vue'
 import {useDrillingContext as useUnitContext} from '../composables/useDrillingContext'
 import {canonicalTrajectoryRates,canonicalQuantity,displayQuantity,fieldDimension} from '@/utils/engineeringUnits'
 const {configForm:quantityConfiguration}=useUnitContext()

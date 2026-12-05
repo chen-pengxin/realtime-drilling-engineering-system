@@ -36,12 +36,11 @@
       </div>
       <h4>预测模型</h4>
       <div class="field-grid">
-        <el-form-item label="预测模型来源"><el-select v-model="prediction.modelSource"><el-option label="钻头姿态预测模型" value="ATTITUDE_V1"/><el-option label="模型仓库中的模型" value="CUSTOM"/></el-select></el-form-item>
-        <el-form-item v-if="!builtinModel" label="训练模型版本"><el-select v-model="prediction.modelVersionId" clearable filterable placeholder="未配置模型时不生成预测" @clear="prediction.modelVersionId=null"><el-option v-for="model in models" :key="model.model_version_id" :label="`${model.model_name} · v${model.version_no}`" :value="model.model_version_id"/></el-select></el-form-item>
-        <el-form-item v-if="!builtinModel" label="姿态推理模板"><el-select v-model="prediction.templateRuntimePath" clearable filterable placeholder="请选择推理适配器"><el-option v-for="template in templates" :key="template.template_id" :label="`${template.template_name} · ${template.runtime_path}`" :value="template.runtime_path"/></el-select></el-form-item>
-        <el-form-item v-if="builtinModel" label="模型版本"><router-link to="/drilling/tasks/prediction/overview">查看当前版本与历史版本</router-link></el-form-item>
+        <el-form-item label="预测模型来源"><router-link to="/drilling/tasks/prediction/models">模型仓库</router-link></el-form-item>
+        <el-form-item label="预测模型"><el-select :model-value="selectedModelKey" @update:model-value="chooseModel" filterable placeholder="请选择模型仓库版本"><el-option v-for="model in models.filter(m=>!m.runtime_version||m.is_active)" :key="model.model_version_id" :label="`${model.model_name} · ${model.runtime_version||'v'+model.version_no}`" :value="String(model.model_version_id)"/></el-select></el-form-item>
+        <el-form-item v-if="!builtinModel" label="姿态推理模板"><el-select v-model="prediction.templateRuntimePath" clearable filterable placeholder="请选择推理适配器"><el-option v-for="template in templates" :key="template.template_id" :label="template.template_name" :value="template.runtime_path"/></el-select></el-form-item>
         <el-form-item label="推理设备"><el-select v-model="prediction.device" :disabled="builtinModel"><el-option label="自动" value="auto"/><el-option label="中央处理器" value="cpu"/><el-option label="图形处理器0" value="cuda:0"/></el-select></el-form-item>
-        <el-form-item v-if="!builtinModel" label="预测推理时限"><QuantityInput quantity="timeoutSeconds" canonical-unit="s" v-model="prediction.timeoutSeconds" :min="1" :max="300"/></el-form-item>
+        <el-form-item label="预测推理时限"><QuantityInput quantity="timeoutSeconds" canonical-unit="s" v-model="prediction.timeoutSeconds" :min="1" :max="300"/></el-form-item>
         <el-form-item label="模型异常处理"><el-tag>不生成预测点，仅评价实测轨迹</el-tag></el-form-item>
       </div>
       <el-alert v-if="!builtinModel && (!models.length || !templates.length)" title="训练模型或推理模板尚未登记" type="info" :closable="false">请在模型仓库登记模型与推理适配器。</el-alert>
@@ -50,10 +49,11 @@
       <div class="field-grid">
         <el-form-item label="允许自动训练调度"><el-switch v-model="policy.trainingEnabled"/></el-form-item>
         <el-form-item v-if="builtinModel" label="姿态模型自动增量训练"><el-switch v-model="prediction.autoIncrementalTraining" :disabled="!policy.trainingEnabled"/></el-form-item>
+        <el-form-item v-if="builtinModel" label="验证通过后自动切换"><el-switch :model-value="prediction.autoActivate!==false" @update:model-value="prediction.autoActivate=$event"/></el-form-item>
         <el-form-item v-if="builtinModel" label="训练所需新增测点"><el-input-number v-model="prediction.minimumNewSamples" :min="10" :max="10000"/></el-form-item>
         <el-form-item v-if="builtinModel" label="训练检查间隔"><QuantityInput quantity="trainingIntervalSeconds" canonical-unit="s" v-model="prediction.trainingIntervalSeconds" :min="10" :max="86400"/></el-form-item>
       </div>
-      <p>训练调度开关适用于两类模型；姿态模型还需启用自身的自动增量训练。模型仓库中的模型可单独配置训练触发条件。</p>
+      <p>训练成功后保存独立模型版本；验证未通过的版本保留为候选版本。</p>
       <el-button @click="$emit('training')">配置增量训练触发条件</el-button>
     </details>
 
@@ -65,24 +65,31 @@
         <el-form-item label="最低报警等级"><el-select v-model="prediction.alertMinimumLevel"><el-option label="黄色及以上" value="YELLOW"/><el-option label="橙色及以上" value="ORANGE"/><el-option label="红色" value="RED"/></el-select></el-form-item>
         <el-form-item label="报警评价范围" class="wide"><div><div class="alarm-position-options"><el-checkbox v-for="position in alarmPositions" :key="position.value" :model-value="selectedPositions.includes(position.value)" @update:model-value="checked=>selectPosition(position.value,checked)">{{position.label}}<span class="alarm-distance">{{positionDistance(position.value)}}</span></el-checkbox></div><p>选择较远位置时自动包含前面的全部位置和中间井段；取消某位置时同时取消更远位置。全部取消后不生成新的防碰报警。</p></div></el-form-item>
         <el-form-item label="提示的等级变化" class="wide"><el-checkbox-group v-model="policy.alarmTransitions"><el-checkbox value="INITIAL">首次风险</el-checkbox><el-checkbox value="UPGRADE">风险升级</el-checkbox><el-checkbox value="DOWNGRADE">风险降级</el-checkbox><el-checkbox value="RESOLVED">风险解除</el-checkbox></el-checkbox-group></el-form-item>
-        <el-form-item label="报警结果允许滞后"><QuantityInput quantity="maximumResultAgeSeconds" canonical-unit="s" v-model="policy.maximumResultAgeSeconds" :min="0" :max="60" :precision="1"/></el-form-item>
+        <el-form-item label="追加数据时风险升级结果有效时限"><QuantityInput quantity="maximumResultAgeSeconds" canonical-unit="s" v-model="policy.maximumResultAgeSeconds" :min="0" :max="60" :precision="1"/></el-form-item>
       </div>
+      <p>此时限仅允许使用追加测点前仍有效的风险升级结果；修订、参数变化和邻井变化均不适用，也不能用旧结果解除风险。0 表示禁用。</p>
       <p>各位置的长度在“自动轨迹预测”中配置。</p>
       <p>降级和解除按变化前的等级判断最低报警门槛。声音、弹窗、来源和等级变化在此统一配置。</p>
     </details>
 
     <details class="parameter-group" id="automationReplanning">
       <summary>自动轨道再规划</summary>
-      <div class="field-grid">
-        <el-form-item label="启用自动再规划"><el-switch v-model="policy.replanningEnabled"/></el-form-item>
+      <el-form-item label="启用自动再规划"><el-switch v-model="policy.replanningEnabled"/></el-form-item>
+      <div v-if="policy.replanningEnabled">
+        <h4>自动再规划触发条件</h4><h4>通用配置</h4>
+        <div class="field-grid">
+          <el-form-item label="连续风险命中次数"><el-input-number v-model="policy.replanningConsecutiveResults" :min="1" :max="100" :precision="0"/></el-form-item>
+          <el-form-item label="最短再规划间隔"><QuantityInput quantity="replanningCooldownSeconds" canonical-unit="s" v-model="policy.replanningCooldownSeconds" :min="0" :max="86400" :precision="0"/></el-form-item>
+          <el-form-item label="风险来源" class="wide"><el-checkbox-group v-model="policy.replanningSources"><el-checkbox value="ACTUAL">实钻防碰</el-checkbox><el-checkbox value="PREDICTED">预测轨迹偏离与防碰</el-checkbox></el-checkbox-group></el-form-item>
+        </div>
+        <h4>偏离场景触发条件</h4>
         <el-form-item label="偏离超限时再规划"><el-switch v-model="policy.replanningDeviationEnabled"/></el-form-item>
-        <el-form-item label="触发方式"><el-select v-model="policy.replanningTriggerMode"><el-option label="达到配置等级" value="LEVEL"/><el-option label="升级达到配置等级" value="UPGRADE"/></el-select></el-form-item>
-        <el-form-item label="最低风险等级"><el-select v-model="policy.replanningMinimumLevel"><el-option label="黄色及以上" value="YELLOW"/><el-option label="橙色及以上" value="ORANGE"/><el-option label="红色" value="RED"/></el-select></el-form-item>
-        <el-form-item label="连续风险命中次数"><el-input-number v-model="policy.replanningConsecutiveResults" :min="1" :max="100" :precision="0"/></el-form-item>
-        <el-form-item label="最短再规划间隔"><QuantityInput quantity="replanningCooldownSeconds" canonical-unit="s" v-model="policy.replanningCooldownSeconds" :min="0" :max="86400" :precision="0"/></el-form-item>
-        <el-form-item label="风险来源" class="wide"><el-checkbox-group v-model="policy.replanningSources"><el-checkbox value="ACTUAL">实钻防碰</el-checkbox><el-checkbox value="PREDICTED">预测轨迹偏离与防碰</el-checkbox></el-checkbox-group></el-form-item>
+        <ReplanningDeviationSettings v-if="policy.replanningDeviationEnabled" v-model="planning.deviation"/>
+        <h4>绕障场景触发条件</h4><div class="field-grid">
+          <el-form-item label="触发方式"><el-select v-model="policy.replanningTriggerMode"><el-option label="达到配置等级" value="LEVEL"/><el-option label="首次达到或升级至配置等级" value="UPGRADE"/></el-select></el-form-item>
+          <el-form-item label="最低风险等级"><el-select v-model="policy.replanningMinimumLevel"><el-option label="黄色及以上" value="YELLOW"/><el-option label="橙色及以上" value="ORANGE"/><el-option label="红色" value="RED"/></el-select></el-form-item>
+        </div>
       </div>
-      <ReplanningDeviationSettings v-model="planning.deviation"/>
       <p>保存自动规划结果和防碰设计记录；正式设计由人工确认。</p>
     </details>
   </section>
@@ -104,6 +111,8 @@ const {configForm}=useDrillingContext()
 const selectedPositions=computed(()=>alarmSelection(policy.value))
 function selectPosition(position,checked){policy.value=toggleAlarmPosition(policy.value,position,checked)}
 function positionDistance(position){if(position==='MEASURED')return '最新有效测点';const d=predictionDistances(prediction.value),value=d.zero+(position==='NC'?d.control:position==='NP'?d.trend:0),units=configForm.algorithmDefaults.quantityUnits;return `测点前方 ${Number(displayQuantity(value,'length',units).toPrecision(8))} ${unitLabel(displayUnit('length',units))}` }
+const selectedModelKey=computed(()=>builtinModel.value?String(props.models.find(m=>m.model_source==='ATTITUDE_V1'&&m.is_active)?.model_version_id||''):String(prediction.value.modelVersionId||''))
+function chooseModel(key){const row=props.models.find(m=>String(m.model_version_id)===key);if(!row)return;if(row.runtime_version){prediction.value.modelSource='ATTITUDE_V1';prediction.value.modelVersionId=null}else{prediction.value.modelSource='CUSTOM';prediction.value.modelVersionId=row.model_version_id}}
 const builtinModel=computed(()=>prediction.value.modelSource==='ATTITUDE_V1')
 </script>
 <style scoped>

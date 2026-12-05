@@ -54,7 +54,7 @@ final class AutomationTriggers {
     boolean latched=sameConfig&&(Boolean.TRUE.equals(row.get("triggered"))||"1".equals(String.valueOf(row.get("triggered"))));
     boolean high=AutomationPolicy.rank(level)>=AutomationPolicy.rank(policy.get("replanningMinimumLevel"));
     if(!high){count=0;latched=false;}else if(!Objects.equals(String.valueOf(row.get("survey_version_id")),String.valueOf(input.get("survey_version_id")))||!sameConfig||count==0)count++;
-    boolean allow=high&&count>=((Number)policy.get("replanningConsecutiveResults")).intValue()&&(!"UPGRADE".equals(policy.get("replanningTriggerMode"))||!latched);
+    boolean allow=high&&count>=((Number)policy.get("replanningConsecutiveResults")).intValue()&&(!"UPGRADE".equals(policy.get("replanningTriggerMode"))||!latched||(AutomationPolicy.rank(row.get("last_level"))>=0&&AutomationPolicy.rank(level)>AutomationPolicy.rank(row.get("last_level"))));
     if(allow)latched=true;
     db.update("UPDATE drilling_automation_trigger_state SET high_count=?,last_level=?,triggered=?,survey_version_id=?,config_version=? WHERE field_id=? AND wellbore_id=? AND stage='RISK' AND source_key=?",count,level,latched,input.get("survey_version_id"),input.get("engineering_config_version"),input.get("field_id"),input.get("wellbore_id"),source);
     return allow;

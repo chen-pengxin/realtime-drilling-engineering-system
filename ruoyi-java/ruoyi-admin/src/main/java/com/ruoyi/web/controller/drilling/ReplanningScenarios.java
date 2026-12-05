@@ -111,10 +111,6 @@ final class ReplanningScenarios {
                 double normal=number(options,"target_plane_inclination_deg");if(normal<0||normal>180)throw new IllegalArgumentException("靶面法线井斜须为0～180°");
                 number(options,"target_plane_azimuth_deg");
                 if(!(options.get("target_deviation_limits_m") instanceof List<?> limits)||limits.size()!=3||limits.stream().anyMatch(v->!(v instanceof Number)||!Double.isFinite(((Number)v).doubleValue())||((Number)v).doubleValue()<=0))throw new IllegalArgumentException("中靶偏差限值不正确");
-                if("SYT_5435_9_3_4".equals(options.get("collision_scene_method"))){
-                    if(!(options.get("obstacle_cylinders") instanceof List<?> cylinders)||cylinders.isEmpty())throw new IllegalArgumentException("请配置障碍圆柱");
-                    for(Object cylinder:cylinders){var row=(Map<?,?>)cylinder;number(row,"north");number(row,"east");if(number(row,"radius_m")<=0)throw new IllegalArgumentException("安全绕障半径须大于0");}
-                }
                 double count=number(options,"n_segments");
                 if(count<1||count>5||count!=Math.rint(count)||number(options,"centerline_min_distance_m")<=0)throw new IllegalArgumentException("段数或中心距不正确");
                 if(!List.of("arc","arc-straight","straight-arc").contains(options.get("trajectory_mode")))throw new IllegalArgumentException("轨迹段组合不正确");

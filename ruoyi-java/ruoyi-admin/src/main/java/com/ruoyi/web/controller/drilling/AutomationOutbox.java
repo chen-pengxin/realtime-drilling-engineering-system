@@ -36,6 +36,10 @@ public class AutomationOutbox {
   public void modelChanged(){
     configurationEvent(null,"MODEL_CHANGED");
   }
+  @Transactional(propagation=org.springframework.transaction.annotation.Propagation.MANDATORY)
+  public void engineeringChanged(Long field,Long bore){
+    db.update("INSERT INTO drilling_automation_event(field_id,wellbore_id,survey_version_id,trajectory_kind,event_key,event_type) SELECT ?,?,h.survey_version_id,h.trajectory_kind,?,'SCOPE_CHANGED' FROM drilling_trajectory_head h WHERE h.wellbore_id=? ORDER BY (h.trajectory_kind='ACTUAL') DESC LIMIT 1",field,bore,UUID.randomUUID().toString(),bore);
+  }
   private void configurationEvent(Long field,String type){
     db.update("INSERT INTO drilling_automation_event(field_id,wellbore_id,survey_version_id,trajectory_kind,event_key,event_type) "
       +"SELECT x.field_id,MIN(h.wellbore_id),MIN(h.survey_version_id),'ACTUAL',CONCAT(?,':',x.field_id),? "

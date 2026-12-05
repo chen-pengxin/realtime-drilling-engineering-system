@@ -21,7 +21,7 @@ export const engineCatalog=()=>request({url:'/api/algorithm/engine/catalog'})
 export const downloadBlob=(blob,name)=>{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name||'工程资料';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 export function surveyInput(version){const rows=version?.stations||[];const p=rows[0]||{};return {origin_north:Number(p.north||0),origin_east:Number(p.east||0),origin_tvd:Number(p.tvd||0),stations:rows.map(r=>({md:Number(r.md),inclination:Number(r.inclination),azimuth:Number(r.azimuth)}))}}
 export const exportReduction=(p,v)=>request({url:`${root(p)}/versions/${v}/reduction-export`,method:'get',responseType:'blob'})
-export const taskHistory=(p,type)=>request({url:'/api/drilling/centers/history',method:'get',params:{fieldId:p,type:type==='anticollision'?'COLLISION':'REPLANNING',pageNum:1,pageSize:50},timeout:120000})
+export const taskHistory=(p,type,wellId)=>request({url:'/api/drilling/centers/history',method:'get',params:{fieldId:p,type:type==='anticollision'?'COLLISION':type.toUpperCase(),wellId,pageNum:1,pageSize:100},timeout:120000})
 export const taskHistoryDetail=(p,key)=>request({url:`/api/drilling/centers/history/${encodeURIComponent(key)}`,params:{fieldId:p},timeout:120000})
 export const downloadSourceOriginal=(p,s)=>request({url:`${root(p)}/sources/${s}/original`,method:'get',responseType:'blob'})
 export const exportTrajectorySource=(p,v,mode='PATCHED',tableRole='',format='SOURCE',schema='CANONICAL')=>request({url:`${root(p)}/versions/${v}/source-export`,method:'get',params:{mode,tableRole,format,schema},responseType:'blob',timeout:240000})

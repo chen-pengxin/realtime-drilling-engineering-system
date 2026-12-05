@@ -86,4 +86,15 @@ public class EngineeringConfigService {
     currentCache=null;
     if(automation!=null)automation.modelChanged();
   }
+  @Transactional
+  public void activateAttitudeModel(String next){
+    var active=db.queryForMap("SELECT * FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1 FOR UPDATE");
+    var defaults=DrillingAlgorithmDefaults.merged(active.get("algorithm_defaults_json"));
+    var prediction=SourceRegistryController.obj(defaults.get("prediction"));
+    if(!BuiltinAttitudeService.selected(prediction)||Objects.equals(prediction.getOrDefault("activeRuntimeVersion","att_t2_des_v1"),next))return;
+    prediction.put("activeRuntimeVersion",next);defaults.put("prediction",prediction);
+    db.update("INSERT INTO drilling_engineering_config(algorithm_defaults_json,create_by) VALUES(?,'model-repository')",JSON.toJSONString(defaults));currentCache=null;
+    if(automation!=null)automation.modelChanged();
+  }
+
 }

@@ -38,7 +38,18 @@ export function recognizePlanningScene(start,target){
 
 export function standardObstacleScene(origin,target,cylinders=[]){
  const dn=target.north-origin.north,de=target.east-origin.east,vt=Math.hypot(dn,de)
- if(!cylinders.length||vt<1e-9)return {scene:'PENDING',requiresAdjustment:false,reason:'请配置障碍圆柱及非零水平位移靶点'}
- const required=cylinders.some(row=>{const n=row.north-origin.north,e=row.east-origin.east,along=(n*dn+e*de)/vt,lateral=(-n*de+e*dn)/vt;return row.radius_m>0&&along>0&&along<vt&&Math.abs(lateral)<row.radius_m})
+ if(!cylinders.length||vt<1e-9)return {scene:'DEVIATION',requiresAdjustment:true,reason:!cylinders.length?'暂无已选邻井，按设计目标调整':'靶点水平位移为零，按设计目标调整'}
+ const required=cylinders.some(row=>{
+  const project=(n,e)=>[((n-origin.north)*dn+(e-origin.east)*de)/vt,(-(n-origin.north)*de+(e-origin.east)*dn)/vt]
+  const [x0,y0]=project(row.north,row.east),[x1,y1]=project(row.end_north??row.north,row.end_east??row.east)
+  if(!(row.radius_m>0)||Math.max(x0,x1)<=0||Math.min(x0,x1)>=vt)return false
+  let lo=0,hi=1
+  if(Math.abs(x1-x0)>1e-12){const bounds=[-x0/(x1-x0),(vt-x0)/(x1-x0)].sort((a,b)=>a-b);lo=Math.max(lo,bounds[0]);hi=Math.min(hi,bounds[1])}
+  if(lo>hi)return false
+  const t=Math.abs(y1-y0)>1e-12?Math.min(hi,Math.max(lo,-y0/(y1-y0))):lo
+  return Math.abs(y0+t*(y1-y0))<row.radius_m
+ })
  return {scene:required?'COLLISION':'DEVIATION',requiresAdjustment:true,reason:required?'水平投影障碍域满足绕障必要性判别条件':'水平投影障碍域不满足绕障必要性判别条件；按设计目标调整'}
 }
+
+export function neighborObstacleDomains(tracks=[],radius=5){return tracks.flatMap(track=>(track.points||[]).slice(1).map((b,i)=>{const a=track.points[i];return {name:track.label,north:a.north,east:a.east,end_north:b.north,end_east:b.east,radius_m:radius}}))}

@@ -16,7 +16,7 @@ public class TaskHistoryController {
       UNION ALL SELECT CONCAT('PREDICTION:',prediction_id),'PREDICTION',prediction_id,field_id,well_id,
         CONCAT('姿态预测 #',prediction_id),status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time,update_time FROM prediction_task
       UNION ALL SELECT CONCAT('REPLANNING:',plan_id),'REPLANNING',plan_id,field_id,well_id,
-        CONCAT('轨迹再规划 #',plan_id),status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time,finish_time FROM trajectory_plan
+        COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(result_json,'$.design_name')),''),CONCAT('轨迹再规划 #',plan_id)),status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time,finish_time FROM trajectory_plan
       UNION ALL SELECT CONCAT('TRAINING:',t.training_task_id),'TRAINING',t.training_task_id,COALESCE(t.field_id,d.field_id),NULL,
         CONCAT('模型更新 #',t.training_task_id),t.status COLLATE utf8mb4_general_ci,t.create_by COLLATE utf8mb4_general_ci,t.create_time,t.finish_time
         FROM training_task t JOIN training_dataset d ON d.dataset_id=t.dataset_id

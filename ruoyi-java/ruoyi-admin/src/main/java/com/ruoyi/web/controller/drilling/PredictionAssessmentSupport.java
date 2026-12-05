@@ -10,6 +10,7 @@ public class PredictionAssessmentSupport {
   private final JdbcTemplate db;private final BuiltinAttitudeService builtin;private final NativeEngineSupport engine;private final TrajectoryInputSupport trajectories;
   public PredictionAssessmentSupport(JdbcTemplate db,BuiltinAttitudeService builtin,NativeEngineSupport engine,TrajectoryInputSupport trajectories){this.db=db;this.builtin=builtin;this.engine=engine;this.trajectories=trajectories;}
   Map<String,Object> predict(Long bore,List<Map<String,Object>> stations,Map<String,Object> settings,Map<String,Object> defaults){
+    if(stations!=null&&!stations.isEmpty())settings=EngineeringEquipmentData.effectivePrediction(settings,SourceRegistryController.obj(db.queryForObject("SELECT reference_json FROM drilling_wellbore WHERE wellbore_id=?",String.class,bore)),((Number)stations.get(stations.size()-1).get("md")).doubleValue());
     PredictionAssessmentPolicy.validate(settings);
     if(stations==null||stations.isEmpty())throw new IllegalArgumentException("预测缺少有效的实测轨迹");
     if(BuiltinAttitudeService.selected(settings)){
@@ -53,6 +54,7 @@ public class PredictionAssessmentSupport {
     TrajectoryProvenance.confirmedRoot(db,AutomationInputs.id(designId));
     design=trajectories.prepare(designVersion,frame,defaults);
     }
+    settings=EngineeringEquipmentData.effectivePrediction(settings,SourceRegistryController.obj(db.queryForObject("SELECT reference_json FROM drilling_wellbore WHERE wellbore_id=?",String.class,bore)),((Number)rows.get(rows.size()-1).get("md")).doubleValue());
     var context=new LinkedHashMap<String,Object>();context.put("windows",PredictionAssessmentPolicy.windows(settings));context.put("planes",ReplanningDeviationPolicy.planes(SourceRegistryController.obj(defaults.get("planning"))));
     if(!assessDeviation){var planes=new LinkedHashMap<String,Object>();for(String key:List.of("horizontal","vertical","normal"))planes.put(key,Map.of("enabled",false,"threshold_m",5.));context.put("planes",planes);}
     context.put("predicted_stations",prediction.getOrDefault("predicted_stations",List.of()));context.put("design_stations",design.get("stations"));

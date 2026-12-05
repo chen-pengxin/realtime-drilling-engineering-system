@@ -2,27 +2,35 @@
  <div class="prediction-range-settings">
   <h4>预测范围</h4>
   <div class="field-grid">
-   <el-form-item label="N₀ 零长段长度"><QuantityInput quantity="sensorOffsetM" canonical-unit="m" :model-value="modelValue.sensorOffsetM" @update:model-value="updateZero" :min="3" :max="30" :controls="false"/></el-form-item>
+   <el-form-item label="零长段来源"><el-select :model-value="modelValue.sensorOffsetSource||'BHA'" @update:model-value="value=>$emit('update:modelValue',{...modelValue,sensorOffsetSource:value})"><el-option label="当前井段钻具组合" value="BHA"/><el-option label="手动配置" value="MANUAL"/></el-select></el-form-item>
+   <el-form-item :label="modelValue.sensorOffsetSource==='MANUAL'?'N₀ 零长段长度':'N₀ 零长段长度（钻具组合／默认值）'"><QuantityInput quantity="sensorOffsetM" canonical-unit="m" :model-value="effectiveZero" @update:model-value="updateZero" :min="3" :max="30" :controls="false"/></el-form-item>
    <el-form-item label="单根长度"><QuantityInput quantity="rodLengthM" canonical-unit="m" :model-value="settings.rodLengthM" @update:model-value="value=>updateSetting('rodLengthM',value)" :min="0.1" :max="30" :controls="false"/></el-form-item>
    <el-form-item label="N꜀ 轨迹控制范围（根）"><el-input-number :key="`control:${settings.trendRods}`" :model-value="settings.controlRods" @update:model-value="value=>updateSetting('controlRods',value)" :min="1" :max="settings.trendRods" :precision="0" :controls="false"/></el-form-item>
    <el-form-item label="Nₚ 趋势判断范围（根）"><el-input-number :key="`trend:${settings.controlRods}`" :model-value="settings.trendRods" @update:model-value="value=>updateSetting('trendRods',value)" :min="settings.controlRods" :max="100" :precision="0" :controls="false"/></el-form-item>
   </div>
+  <p v-if="activeBha&&modelValue.sensorOffsetSource!=='MANUAL'">当前组合 {{activeBha.combination_no}} · 使用井段 {{activeBha.from_md}}～{{activeBha.to_md}} m</p>
+  <p v-if="modelValue.sensorOffsetSource!=='MANUAL'">按井眼当前使用井段的钻具组合读取测斜传感器距钻头距离；未登记时使用默认值。</p>
   <p>从最新测斜点预测至钻头零长段末端，再从钻头位置向前预测。控制范围为{{length(distances.control)}}，趋势判断终点位于钻头前方{{length(distances.trend)}}；N꜀不能大于Nₚ，趋势预测长度不得超过{{length(1000)}}。</p>
 
  </div>
 </template>
 <script setup>
-import {computed} from 'vue'
+import {computed,ref,watch} from 'vue'
 import {useDrillingContext} from '@/views/drilling/composables/useDrillingContext'
 import {displayQuantity,displayUnit,unitLabel} from '@/utils/engineeringUnits'
 import {predictionDistances,predictionAssessment} from '@/utils/predictionAssessment'
 const props=defineProps({modelValue:{type:Object,required:true}})
-const {configForm}=useDrillingContext()
+import {engineeringTableData} from '@/api/engineeringLibrary'
+const {configForm,fieldId,selectedWellboreId}=useDrillingContext()
+const activeBha=ref(null)
+let equipmentRead=0
+watch([fieldId,selectedWellboreId],async([field,bore])=>{const run=++equipmentRead;activeBha.value=null;if(!field||!bore)return;try{const data=await engineeringTableData(field,bore);if(run!==equipmentRead)return;activeBha.value=[...(data.equipment?.bha_runs||[])].sort((a,b)=>b.from_md-a.from_md).find(row=>data.drilled_md>=row.from_md&&data.drilled_md<=row.to_md)||null}catch{}},{immediate:true})
+const effectiveZero=computed(()=>props.modelValue.sensorOffsetSource!=='MANUAL'&&activeBha.value?.sensor_offset_m!=null?activeBha.value.sensor_offset_m:props.modelValue.sensorOffsetM)
 const length=value=>`${Number(displayQuantity(value,'length',configForm.algorithmDefaults.quantityUnits).toPrecision(8))} ${unitLabel(displayUnit('length',configForm.algorithmDefaults.quantityUnits))}`
 const emit=defineEmits(['update:modelValue'])
 const settings=computed(()=>predictionAssessment(props.modelValue.trajectoryAssessment))
 const distances=computed(()=>predictionDistances(props.modelValue))
-function updateZero(value){emit('update:modelValue',{...props.modelValue,sensorOffsetM:value})}
+function updateZero(value){emit('update:modelValue',{...props.modelValue,sensorOffsetSource:'MANUAL',sensorOffsetM:value})}
 function updateSetting(key,value){emit('update:modelValue',{...props.modelValue,trajectoryAssessment:{...settings.value,[key]:value}})}
 </script>
 <style scoped>

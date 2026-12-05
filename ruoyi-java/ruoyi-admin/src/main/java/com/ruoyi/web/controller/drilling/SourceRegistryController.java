@@ -2172,6 +2172,68 @@ public class SourceRegistryController {
     catch(Exception e){throw new IllegalArgumentException(label+"必须为有效数值");}
   }
 
+  @PutMapping("/plans/{planId}/name")
+  @RequiresPermissions("drilling:well:survey:import") @Transactional
+  public Map<String,Object> renamePlan(@PathVariable Long fieldId,@PathVariable Long planId,@RequestBody Map<String,Object> body){
+    write(fieldId);String name=required(body,"name",128);
+    var plan=db.queryForMap("SELECT p.*,t.wellbore_id FROM trajectory_plan p JOIN drilling_trajectory_version t ON t.survey_version_id=p.current_survey_version_id WHERE p.plan_id=? AND p.field_id=? FOR UPDATE",planId,fieldId);
+    writeBore(fieldId,id(plan.get("wellbore_id")));
+    db.update("UPDATE trajectory_plan SET result_json=JSON_SET(COALESCE(result_json,JSON_OBJECT()),'$.design_name',?) WHERE plan_id=?",name,planId);
+    db.update("UPDATE drilling_trajectory_version SET label=? WHERE wellbore_id=? AND JSON_EXTRACT(reference_json,'$.source_plan_id')=?",name,plan.get("wellbore_id"),planId);
+    audit(fieldId,"RENAME_DESIGN_PLAN",Map.of("planId",planId,"name",name));return Map.of("name",name);
+  }
+
+  @PostMapping("/plans/{planId}/publish-design")
+  @RequiresPermissions("drilling:well:survey:import")
+  @Transactional(isolation=org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
+  public Map<String,Object> publishPlan(@PathVariable Long fieldId,@PathVariable Long planId,@RequestBody Map<String,Object> body){
+    write(fieldId);
+    var plan=db.queryForMap("SELECT p.*,t.wellbore_id FROM trajectory_plan p JOIN drilling_trajectory_version t ON t.survey_version_id=p.current_survey_version_id WHERE p.plan_id=? AND p.field_id=? FOR UPDATE",planId,fieldId);
+    Long bid=id(plan.get("wellbore_id")),well=id(plan.get("well_id"));writeBore(fieldId,bid);trajectories.lockWell(well);
+    if(!Set.of("UNPLANNED","PLANNED","DRILLING","SUSPENDED").contains(db.queryForObject("SELECT engineering_status FROM drilling_wellbore WHERE wellbore_id=?",String.class,bid)))throw new IllegalArgumentException("当前井眼施工状态不支持发布设计方案");
+    var already=db.queryForList("SELECT survey_version_id FROM drilling_trajectory_version WHERE wellbore_id=? AND trajectory_kind='DESIGN' AND JSON_EXTRACT(reference_json,'$.source_plan_id')=?",bid,planId);
+    if(!already.isEmpty())return version(fieldId,id(already.get(0).get("survey_version_id")));
+    Long current=trajectories.head(bid,"DESIGN"),expected=id(body.get("expectedDesignVersionId"));
+    if(!Objects.equals(current,expected))throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"设计版本已变更，请刷新后确认");
+    Long sourceVersion=id(plan.get("current_survey_version_id"));var original=version(fieldId,sourceVersion);
+    if(!Objects.equals(sourceVersion,trajectories.head(bid,Objects.toString(original.get("trajectory_kind")))))throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"计算所用轨迹版本已更新，请重新计算");
+    var output=obj(plan.get("result_json"));
+    if(!Set.of("SUCCESS","FEASIBLE_NOT_CONVERGED").contains(Objects.toString(plan.get("status")))||!Boolean.TRUE.equals(output.get("feasible_solution"))||(output.get("constraint_violations") instanceof List<?> violations&&!violations.isEmpty()))throw new IllegalArgumentException("此计算结果未通过约束审计，不能发布为设计方案");
+    if(Boolean.FALSE.equals(output.get("input_is_current"))||"OUTDATED".equals(output.get("activation_state")))throw new IllegalArgumentException("此计算结果的输入已过期，请重新计算");
+    var snapshots=db.queryForList("SELECT config_snapshot_json FROM drilling_center_snapshot WHERE task_type='REPLANNING' AND source_id=? AND field_id=?",planId,fieldId);
+    if(snapshots.isEmpty())throw new IllegalArgumentException("此历史方案缺少工程计算配置快照，请重新计算后保存");
+    {
+      var config=obj(snapshots.get(0).get("config_snapshot_json"));
+      if(config.isEmpty())throw new IllegalArgumentException("此历史方案缺少工程计算配置快照，请重新计算后保存");
+      var savedDefaults=config.containsKey("defaults")?obj(config.get("defaults")):DrillingAlgorithmDefaults.merged(config.get("algorithm_defaults_json"));
+      if(!EngineeringComputationConfig.matches(savedDefaults,DrillingAlgorithmDefaults.merged(engine.config(fieldId).get("algorithm_defaults_json")),"REPLANNING"))throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"工程计算参数已更新，请重新计算后保存");
+    }
+    var constraints=obj(plan.get("constraint_json"));
+    for(var link:AutomationInputs.rows(constraints.get("input_versions"))){
+      Long linkedBore=id(link.get("wellbore_id")),linkedVersion=id(link.get("survey_version_id"));
+      String kind=Objects.toString(link.get("trajectory_kind"),"");
+      if(linkedBore!=null&&linkedVersion!=null&&Set.of("ACTUAL","DESIGN").contains(kind)&&!Objects.equals(linkedVersion,trajectories.head(linkedBore,kind)))
+        throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"计算所用本井或邻井轨迹已更新，请重新计算");
+    }
+    var points=AutomationInputs.rows(output.get("trajectory"));if(points.size()<2)throw new IllegalArgumentException("此计算结果缺少有效轨迹");
+    var reference=obj(original.get("reference"));var rows=new ArrayList<Map<String,Object>>();double from=finite(points.get(0).get("md"),"规划起点MD");
+    for(var old:AutomationInputs.rows(original.get("stations")))if(finite(old.get("md"),"MD")<from-1e-6)rows.add(new LinkedHashMap<>(old));
+    rows.addAll(points);double previous=-1;
+    for(var row:rows){double md=finite(row.get("md"),"MD");if(md<=previous)throw new IllegalArgumentException("计算结果MD未严格递增");for(String key:List.of("inclination","azimuth","north","east","tvd"))finite(row.get(key),key);previous=md;}
+    if(Math.abs(finite(rows.get(0).get("md"),"MD"))>1e-6)throw new IllegalArgumentException("设计方案必须包含井口及完整井段");
+    reference.put("source_plan_id",planId);reference.put("trajectory_kind","DESIGN");reference.put("source_phase","PLAN");reference.put("design_business_version",true);reference.put("design_details",rows);reference.put("design_details_are_offsets",false);reference.put("design_nodes",List.of());reference.put("design_nodes_are_offsets",false);
+    int snapshot=trajectories.nextSnapshotNumber(well),number=trajectories.nextNumber(bid,"DESIGN");
+    db.update("INSERT INTO drilling_survey_version(well_id,version_no,parent_version_id,source_file_id,config_version,import_mode,source_format,max_md,is_current,quality_summary_json,config_snapshot_json,create_by) SELECT well_id,?,?,source_file_id,config_version,'FULL','REPLANNING',?,'0',quality_summary_json,config_snapshot_json,? FROM drilling_survey_version WHERE survey_version_id=?",snapshot,current,previous,ShiroUtils.getLoginName(),sourceVersion);
+    Long created=db.queryForObject("SELECT survey_version_id FROM drilling_survey_version WHERE well_id=? AND version_no=?",Long.class,well,snapshot);
+    var batch=new ArrayList<Object[]>();for(var row:rows)batch.add(new Object[]{created,row.get("md"),row.get("inclination"),row.get("azimuth"),row.get("north"),row.get("east"),row.get("tvd"),row.get("dogleg"),row.get("curvature"),JSON.toJSONString(row)});
+    db.batchUpdate("INSERT INTO drilling_survey_station(survey_version_id,md,inclination,azimuth,north,east,tvd,dogleg,curvature,raw_json) VALUES(?,?,?,?,?,?,?,?,?,?)",batch);
+    String name=Objects.toString(output.getOrDefault("design_name","再规划设计方案 #"+planId));
+    db.update("INSERT INTO drilling_trajectory_version(survey_version_id,wellbore_id,trajectory_kind,trajectory_version_no,content_sha256,reference_json,quality_status,label,revision_note) VALUES(?,?,'DESIGN',?,?,?,'READY',?,?)",created,bid,number,NativeEngineSupport.hash(SurveyVersionMetadata.canonical(rows)),JSON.toJSONString(reference),name,"确认再规划任务 #"+planId);
+    db.update("INSERT INTO drilling_trajectory_revision(survey_version_id,revision_type,parent_version_id,changed_from_md,changed_to_md,summary_json) VALUES(?,'FULL',?,?,?,?)",created,current,from,previous,JSON.toJSONString(Map.of("plan_id",planId,"station_count",rows.size())));
+    trajectories.setHead(bid,"DESIGN",created,well);TrajectoryProvenance.confirmedEdit(db,created,sourceVersion,ShiroUtils.getLoginName());
+    audit(fieldId,"PUBLISH_DESIGN_PLAN",Map.of("planId",planId,"versionId",created,"wellboreId",bid));return version(fieldId,created);
+  }
+
   @GetMapping("/versions/{versionId}/compare")
   @RequiresPermissions("drilling:well:list")
   public Map<String, Object> compare(

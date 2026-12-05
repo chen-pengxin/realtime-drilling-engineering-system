@@ -39,4 +39,14 @@ class AutomationTriggersTest {
    assertFalse(triggers.replan(input,"ACTUAL","RED",policy));
    assertFalse(triggers.deviation(input,true,policy));
  }
+ @Test void anEscalationAboveALatchedOrangeRiskStillTriggersUpgradeMode(){
+   var cursor=Map.<String,Object>of("survey_version_id",1L,"config_version",26L,"high_count",2,"triggered",true,"last_level","ORANGE");
+   var db=new JdbcTemplate(){@Override public Map<String,Object> queryForMap(String sql,Object... args){return cursor;}@Override public int update(String sql,Object... args){return 1;}};
+   var configs=new EngineeringConfigService(db){@Override boolean computationMatches(Object a,Object b,String stage){return true;}};
+   var p=AutomationPolicy.defaults();p.put("replanningTriggerMode","UPGRADE");
+   var input=Map.<String,Object>of("field_id",1L,"wellbore_id",2L,"survey_version_id",2L,"engineering_config_version",26L);
+   assertFalse(new AutomationTriggers(db,configs).replan(input,"ACTUAL","ORANGE",p));
+   assertTrue(new AutomationTriggers(db,configs).replan(input,"ACTUAL","RED",p));
+ }
+
 }

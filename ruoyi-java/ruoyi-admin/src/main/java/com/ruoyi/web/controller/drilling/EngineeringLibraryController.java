@@ -22,6 +22,8 @@ public class EngineeringLibraryController {
 
   @GetMapping("/wellbores/{wellboreId}/engineering-data") @RequiresPermissions("drilling:well:list")
   public Map<String,Object> engineeringData(@PathVariable Long fieldId,@PathVariable Long wellboreId,@RequestParam(required=false) Long versionId){return tables.data(fieldId,wellboreId,versionId);}
+  @PutMapping("/wellbores/{wellboreId}/engineering-data/{group}") @RequiresPermissions("drilling:well:edit")
+  public Map<String,Object> saveEquipment(@PathVariable Long fieldId,@PathVariable Long wellboreId,@PathVariable String group,@RequestBody Map<String,Object> body){return tables.saveEquipment(fieldId,wellboreId,group,body);}
   @PutMapping("/wellbores/{wellboreId}/basic-data") @RequiresPermissions("drilling:well:edit")
   public void saveBasic(@PathVariable Long fieldId,@PathVariable Long wellboreId,@RequestBody Map<String,Object> body){tables.saveBasic(fieldId,wellboreId,body);}
 

@@ -46,7 +46,7 @@ public class CenterTaskSnapshots {
           ps.setObject(2, well);
           ps.setString(3, type);
           ps.setString(4, JSON.toJSONString(auditInput));
-          ps.setString(5, JSON.toJSONString(configs.isEmpty() ? null : engineeringConfigs.effective(configs.get(0))));
+          ps.setString(5, JSON.toJSONString(engineeringConfigs.effective(configs.isEmpty() ? Map.of() : configs.get(0))));
           ps.setString(6, ShiroUtils.getLoginName());
           return ps;
         },
@@ -90,7 +90,7 @@ public class CenterTaskSnapshots {
         source,
         fieldId,
         input,
-        configs.isEmpty() ? null : engineeringConfigs.effective(configs.get(0)),
+        engineeringConfigs.effective(configs.isEmpty() ? Map.of() : configs.get(0)),
         new Timestamp(System.currentTimeMillis()));
   }
 
