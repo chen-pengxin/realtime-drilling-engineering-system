@@ -811,7 +811,7 @@ def convert_engineering_units(payload: dict):
 @app.post('/internal/sources/inspect')
 def inspect_source(file: UploadFile = File(...),well_filter:str='',wellbore_filter:str='',unit_configuration:str=Form('{}')):
     import tempfile
-    from .adapters.source_inspection import inspect_in_worker
+    from .adapters.source_inspection import inspect_in_worker, InspectionWorkerUnavailable
     # Extension is metadata only; the adapter additionally detects the magic.
     suffix=Path(file.filename or '').suffix
     with tempfile.NamedTemporaryFile(suffix=suffix) as f:
@@ -822,7 +822,11 @@ def inspect_source(file: UploadFile = File(...),well_filter:str='',wellbore_filt
         if len(content)>256*1024*1024:raise ValueError('单文件上限256MiB')
         f.write(content);f.flush()
         del content
-        return Response(content=inspect_in_worker(f.name,file.filename,{'well':well_filter,'wellbore':wellbore_filter},json.loads(unit_configuration)),media_type='application/json')
+        try:
+            result=inspect_in_worker(f.name,file.filename,{'well':well_filter,'wellbore':wellbore_filter},json.loads(unit_configuration))
+        except InspectionWorkerUnavailable as error:
+            raise HTTPException(status_code=503,detail=str(error)) from error
+        return Response(content=result,media_type='application/json')
 
 @app.post('/api/algorithm/source/preview')
 def source_preview(payload: dict):

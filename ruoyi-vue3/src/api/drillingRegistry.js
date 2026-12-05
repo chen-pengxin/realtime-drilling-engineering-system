@@ -10,7 +10,7 @@ export const saveTrajectoryStations=(p,v,stations,note='',options={})=>registry(
 export const saveDesignStations=saveTrajectoryStations
 export const compareTrajectoryVersions=(p,from,to)=>registry(p,`/versions/${from}/compare`,'get',undefined,{otherId:to})
 function sourceUploadData(data,association={}){for(const key of ['nodeId','wellboreId','documentRole','trajectoryKind','documentId','expectedEditionNo','displayName','deferTrajectory','sourcePath']){const value=association[key];if(value!=null&&value!=='')data.append(key,value)}return data}
-export const uploadSurveySource=(p,file,association={})=>{const data=new FormData();data.append('file',file);sourceUploadData(data,association);return request({url:root(p)+'/sources',method:'post',data,headers:{'Content-Type':undefined,repeatSubmit:false},timeout:240000})}
+export const uploadSurveySource=(p,file,association={},options={})=>{const data=new FormData();data.append('file',file);sourceUploadData(data,association);return request({url:root(p)+'/sources',method:'post',data,headers:{'Content-Type':undefined,repeatSubmit:false},timeout:240000,silentError:options.silentError===true})}
 export const sourceExtractions=(p,s)=>registry(p,`/sources/${s}/extractions`)
 export const sourceReview=(p,s,summary=false)=>registry(p,`/sources/${s}/${summary?'review-summary':'review'}`)
 export const confirmSourceReview=(p,s,data,summary=false)=>registry(p,`/sources/${s}/${summary?'review-summary':'review'}`,'put',data)

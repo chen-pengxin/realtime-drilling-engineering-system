@@ -187,7 +187,7 @@ async function autoParseRows(items) {
       // Immutable parser payloads can contain thousands of stations. Keep them
       // outside the table's deep reactive traversal; only editable row fields
       // and the small confirmation form need to drive rendering.
-      row.source=markRaw(await uploadSurveySource(storageFieldId,row.file,{nodeId:row.nodeId,sourcePath:row.relativePath||row.file.name,documentRole:awaitingKind?'REFERENCE':requestedRole,trajectoryKind:awaitingKind?'':row.kind,deferTrajectory:true}))
+      row.source=markRaw(await uploadSurveySource(storageFieldId,row.file,{nodeId:row.nodeId,sourcePath:row.relativePath||row.file.name,documentRole:awaitingKind?'REFERENCE':requestedRole,trajectoryKind:awaitingKind?'':row.kind,deferTrajectory:true},{silentError:true}))
       row.timings={...row.source?.timings,upload_network_ms:performance.now()-row.startedAt};
       const parsedEngineering=row.source?.parsed_engineering||row.source?.parsed_metadata?.engineering||{}
       const parsedKind=parsedEngineering.trajectory_kind||row.source?.parsed_metadata?.trajectory_kind||''
@@ -213,6 +213,8 @@ async function autoParseRows(items) {
     // parser and MySQL.
     const workerCount=Math.min(4,queue.length)
     await Promise.all(Array.from({length:workerCount},async()=>{while(queue.length) await parseOne(queue.shift())}))
+    const failed=items.filter(row=>row.status==='FAILED').length
+    if(failed)error.value=`本批 ${items.length} 个文件：${items.length-failed} 个解析完成，${failed} 个解析失败。失败原因见下方文件列表。`
     reserveBatchEditions();await nextTick();for(const row of items)if(row.status==='PARSED')row.timings={...row.timings,upload_to_review_render_ms:performance.now()-row.startedAt};parsedReadyAt=performance.now()
   } finally { uploading.value=false }
 }

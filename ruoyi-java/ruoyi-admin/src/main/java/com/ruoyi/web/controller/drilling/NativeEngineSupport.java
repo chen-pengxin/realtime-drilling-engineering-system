@@ -194,9 +194,16 @@ public class NativeEngineSupport {
       // Inspection only reads the supplied bytes; persistence happens later
       // in the gateway. A dropped keep-alive connection is safe to retry once.
       var res = sendJson(req, true);
-      if (res.statusCode() >= 300)
-        throw new IllegalArgumentException(
-            "文档解析失败：" + res.body().substring(0, Math.min(500, res.body().length())));
+      if (res.statusCode() >= 300) {
+        String message="文档解析服务暂时不可用，请稍后重新上传";
+        try {
+          Object detail=JSON.parseObject(res.body()).get("detail");
+          if(detail instanceof String text && !text.isBlank())message=text.substring(0,Math.min(500,text.length()));
+        } catch (RuntimeException ignored) {
+          // Native server tracebacks and HTML error pages stay in service logs.
+        }
+        throw new IllegalArgumentException("文档解析失败：" + message);
+      }
       var parsed=JSON.parseObject(res.body(), Map.class);
       var metadata=SourceRegistryController.obj(parsed.get("metadata"));metadata.put("parser_custom_units",parserCustomUnits());parsed.put("metadata",metadata);
       return parsed;
