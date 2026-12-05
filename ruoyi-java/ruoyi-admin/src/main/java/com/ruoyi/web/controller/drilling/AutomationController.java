@@ -119,13 +119,18 @@ public class AutomationController {
     var network=AutomationInputs.obj(out.get("network"));
 
     String jobState=collisionJob==null?"":Objects.toString(collisionJob.get("status"),"");
-    String state=Boolean.TRUE.equals(out.get("network_is_current"))?"CURRENT":
+    boolean complete="COMPLETED".equals(network.get("status"))&&AutomationInputs.rows(network.get("failed_pairs")).isEmpty();
+    String state=Boolean.TRUE.equals(out.get("network_is_current"))&&complete?"CURRENT":
       Set.of("RUNNING","DISPATCHED").contains(jobState)?"RUNNING":
       Set.of("QUEUED","PENDING","RETRY").contains(jobState)?"QUEUED":
+      "INCOMPLETE".equals(network.get("status"))?"FAILED":
       Set.of("FAILED","INCOMPLETE","WAITING_CONFIGURATION","WAITING_INPUT","WAITING_APPROVAL","WAITING_NEIGHBORS").contains(jobState)?"FAILED":
       network.isEmpty()?"NOT_SCHEDULED":"REVIEW_REQUIRED";
     boolean pending=Set.of("RUNNING","QUEUED").contains(state);
     out.put("evaluation_state",state);out.put("waiting_for_latest",pending);
+    boolean missingProfiles=AutomationInputs.rows(network.get("failed_pairs")).stream()
+      .anyMatch(pair->Objects.toString(pair.get("reason"),"").contains("防碰明细块缺失"));
+    out.put("repair_recommended","FAILED".equals(state)&&missingProfiles);
     if(!network.isEmpty()){
       network.put("evaluation_state",state);network.put("data_pending",pending);
       if(!Boolean.TRUE.equals(out.get("network_is_current"))){

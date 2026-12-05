@@ -1,0 +1,39 @@
+{
+  "task_id": 3834,
+  "status": "COMPLETED",
+  "evaluation_scope": "ACTUAL",
+  "failed_pairs": [],
+  "neighbor_count": 9,
+  "scanned_pair_count": 9,
+  "min_distance": 6.0,
+  "minimum_sf": 3.2651259887800705,
+  "timing": {
+    "mode": "AUTOMATIC",
+    "scope": "EVENT_TO_RESULT_COMMIT",
+    "origin": "EVENT",
+    "complete": true,
+    "algorithm_seconds": 0.12857604198507033,
+    "end_to_end_seconds": 1.430116834,
+    "started_at_epoch_ms": 1796485087593,
+    "completed_at_epoch_ms": 1796485089023,
+    "job_execution_seconds": 0.502116834,
+    "persistence_breakdown": {
+      "alarms_seconds": 0.005330166,
+      "profile_blocks_seconds": 0.00116025,
+      "task_and_pairs_seconds": 0.018672209
+    },
+    "algorithm_http_seconds": 0.336345334,
+    "job_started_at_epoch_ms": 1796485088521,
+    "input_preparation_seconds": 0.122850625,
+    "trigger_to_result_seconds": 1.43,
+    "queue_and_upstream_seconds": 0.928,
+    "result_persistence_seconds": 0.042920875,
+    "upstream_preparation_seconds": 0.567202916
+  },
+  "incremental": {
+    "reused_blocks": 108,
+    "requested_to_md": 1232.257111,
+    "recomputed_blocks": 9,
+    "dependency_checked": true
+  }
+}

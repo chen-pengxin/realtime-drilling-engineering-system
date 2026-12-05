@@ -80,6 +80,31 @@ def test_summary_cache_requires_exact_input_and_all_persisted_blocks(tmp_path,mo
     assert not _compute_collision_network(CollisionNetworkInput(**changed,profile_mode='blocks',known_profile_blocks=known)).get('reused_network')
 
 
+@pytest.mark.parametrize('persisted',[False,True])
+def test_missing_local_profiles_are_recomputed_from_exact_inputs(tmp_path,monkeypatch,persisted):
+    import sqlite3
+    from app.tasks.anticollision import network_cache
+    cache=tmp_path/'evicted.sqlite3'
+    monkeypatch.setenv('DRILLING_SCAN_CACHE',str(cache))
+    monkeypatch.setattr(network_cache,'read',lambda *args:None)
+    payload=fixture()
+    first=_compute_collision_network(CollisionNetworkInput(**payload,profile_mode='blocks'))
+    blocks={row['key']:row['payload'] for row in first['profile_block_data']}
+    expected_profiles={pair['neighbor_survey_version_id']:restore(pair,blocks) for pair in first['results']}
+    with sqlite3.connect(cache) as db:
+        assert db.execute('SELECT COUNT(*) FROM scan_block_summary').fetchone()[0]>0
+        db.execute('DELETE FROM scan_block')
+    recovered=_compute_collision_network(CollisionNetworkInput(**payload,profile_mode='blocks',known_profile_blocks=list(blocks) if persisted else []))
+    assert recovered['status']=='COMPLETED'
+    assert not recovered['failed_pairs']
+    blocks.update({row['key']:row['payload'] for row in recovered['profile_block_data']})
+    for actual,expected in zip(recovered['results'],first['results']):
+        assert restore(actual,blocks)==expected_profiles[actual['neighbor_survey_version_id']]
+        for key in ('sf','min_distance','risk_segments','profile_count'):
+            assert actual[key]==expected[key]
+    assert recovered['incremental']['recomputed_blocks']>0
+
+
 def test_wire_profiles_are_losslessly_mysql_compress_compatible(tmp_path,monkeypatch):
     import base64,json,struct,zlib
     from app.main import anti_collision_network

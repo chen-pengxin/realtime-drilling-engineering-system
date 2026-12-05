@@ -1,0 +1,16 @@
+{
+  "taskId": 3834,
+  "status": "COMPLETED",
+  "state": "CURRENT",
+  "repair": false,
+  "neighborCount": 9,
+  "scannedPairCount": 9,
+  "failedPairs": [],
+  "alerts": [],
+  "sfCurveVisible": true,
+  "tableRows": 18,
+  "qa": {
+    "errors": [],
+    "httpErrors": []
+  }
+}

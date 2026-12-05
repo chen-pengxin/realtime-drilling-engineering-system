@@ -21,7 +21,7 @@
  </DrillingPageFrame>
 </template>
 <script setup>
-import {evaluationNotice} from '@/utils/collisionRiskDisplay'
+import {evaluationNotice,collisionFailureNotice} from '@/utils/collisionRiskDisplay'
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import {computed,ref,watch,nextTick,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
 import {coordinateReferenceLabel} from '@/utils/wellboreHierarchy'
@@ -41,8 +41,10 @@ import {errorModelName,separationFactorParameterKeys} from '@/utils/engineeringE
 import {collisionTiming,formatCollisionSeconds,collisionDeliveryKey,acceptsCollisionDelivery} from '@/utils/collisionTiming'
 const t=useTrajectoryTask('anticollision'),router=useRouter(),workspace=ref(),sections=ref(['well','neighbors','scan']),fromMd=ref(),toMd=ref(),alarms=ref([]),scanStep=ref(1),autoRefresh=ref(true),autoRefreshing=ref(false),lastAutoRefresh=ref('')
 const automaticError=ref('')
+watch(()=>[t.fieldId.value,t.boreId.value,t.versionId.value],()=>{automaticError.value=''})
 const pageUpdateSeconds=ref(null),timingSummary=computed(()=>collisionTiming(displayNetwork.value))
 const network=t.result,displayNetwork=network,displayTrajectories=t.baseTrajectories,threshold=computed(()=>t.configForm.algorithmDefaults.thresholds),nearestPair=computed(()=>displayNetwork.value?.nearest_pair?{reference:displayNetwork.value.nearest_pair.reference_point,neighbor:displayNetwork.value.nearest_pair.neighbor_point,risk_level:displayNetwork.value.nearest_pair.risk_level,neighbor_well_id:displayNetwork.value.nearest_pair.neighbor_well_id,neighbor_survey_version_id:displayNetwork.value.nearest_pair.neighbor_survey_version_id}:null)
+watch(network,value=>{if(value?.status==='COMPLETED'&&value.input_is_current!==false&&!value.failed_pairs?.length)automaticError.value=''})
 const sfParameterKeys=computed(()=>separationFactorParameterKeys(t.configForm.algorithmDefaults.errorModel))
 const referenceEligible=computed(()=>t.detail.value?.reference?.evaluation_eligibility!=='BLOCKED')
 const columns={md:'MD（m）',inclination:'井斜（°）',azimuth:'网格方位（°）',tvd:'垂深（m）',north:'北坐标（m）',east:'东坐标（m）'},fmt=v=>v==null?'—':Number(v).toFixed(3)
@@ -86,15 +88,15 @@ async function refreshCollisionVersion(){
       }
     }
     if(t.configForm.algorithmDefaults.automation?.enabled!==false){
-      if(['NOT_SCHEDULED','REVIEW_REQUIRED'].includes(saved.evaluation_state)&&!t.neighbors.value.some(n=>n.selection_dirty))
+      if((['NOT_SCHEDULED','REVIEW_REQUIRED'].includes(saved.evaluation_state)||saved.repair_recommended)&&!t.neighbors.value.some(n=>n.selection_dirty))
         await ensureCollision(field,bore)
-      const failed=(saved.jobs||[]).find(j=>['PREPARE','COLLISION'].includes(j.stage)&&['FAILED','INCOMPLETE','WAITING_CONFIGURATION','WAITING_APPROVAL','WAITING_INPUT','WAITING_NEIGHBORS'].includes(j.status))
-      automaticError.value=failed?.error_message||(failed?JSON.parse(failed.result_json||'{}').message:'')||''
+      if(field!==t.fieldId.value||bore!==t.boreId.value)return
+      automaticError.value=collisionFailureNotice({...saved,network:network.value})
       lastAutoRefresh.value=new Date().toLocaleTimeString();return
     }
     automaticError.value='后台自动评价已关闭，可点击执行防碰扫描进行手动计算'
     lastAutoRefresh.value=new Date().toLocaleTimeString()
-  }catch(e){automaticError.value=e.message||'读取自动防碰数据失败'}
+  }catch(e){if(field===t.fieldId.value&&bore===t.boreId.value)automaticError.value=e.message||'读取自动防碰数据失败'}
   finally{autoRefreshing.value=false}
 }
 watch(()=>[t.inputsLoading.value,t.versionId.value,t.selectedNeighbors.value.map(n=>n.survey_version_id).join(','),t.configForm.algorithmDefaults.errorModel],()=>refreshCollisionVersion(),{deep:true})

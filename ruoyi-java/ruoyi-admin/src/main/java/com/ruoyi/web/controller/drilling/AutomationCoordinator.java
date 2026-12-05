@@ -74,7 +74,7 @@ public class AutomationCoordinator {
     var heads=db.queryForList("SELECT h.survey_version_id,h.trajectory_kind FROM drilling_trajectory_head h JOIN drilling_wellbore b ON b.wellbore_id=h.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? AND b.wellbore_id=? AND b.engineering_status<>'ABANDONED' AND w.status<>'ARCHIVED' ORDER BY h.trajectory_kind",field,bore);
     if(heads.isEmpty())return Map.of("status","NO_INPUT");
     var head=heads.get(0);
-    String key=NativeEngineSupport.hash("collision-repair-v2:"+field+":"+bore+":"+inputs.scopeHash(field)+":"+SurveyVersionMetadata.canonical(configs.defaults())+":"+CollisionEvaluationContext.POLICY);
+    String key=NativeEngineSupport.hash("collision-repair-v3:"+field+":"+bore+":"+inputs.scopeHash(field)+":"+SurveyVersionMetadata.canonical(configs.defaults())+":"+CollisionEvaluationContext.POLICY);
     return tx.execute(s->{
       db.queryForList("SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id=? FOR UPDATE",bore);
       if(db.queryForObject("SELECT COUNT(*) FROM drilling_automation_job WHERE field_id=? AND wellbore_id=? AND stage IN ('PREPARE','COLLISION') AND status IN ('QUEUED','RUNNING','RETRY')",Integer.class,field,bore)>0)return Map.of("status","QUEUED");

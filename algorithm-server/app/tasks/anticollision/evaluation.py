@@ -403,6 +403,11 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
         summary_key=key+':'+float(step).hex()
         cached=db.execute('SELECT payload FROM scan_block_summary WHERE cache_key=?',(summary_key,)).fetchone()
         full=None
+        needs_profile=key not in known_blocks or float(md[-1])>=profile_from_md-1e-7
+        if cached and needs_profile:
+            stored=db.execute('SELECT payload FROM scan_block WHERE cache_key=?',(key,)).fetchone()
+            if stored is None:cached=None
+            else:full=orjson.loads(stored[0])
         if cached:
             meta=orjson.loads(cached[0]);hit=True
         else:
@@ -411,11 +416,6 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
             meta['profile_count']=len(full['profile'])
             meta['stored_risk_segments']=_risk_segments(full['profile'],step)
             db.execute('INSERT OR REPLACE INTO scan_block_summary VALUES(?,?)',(summary_key,orjson.dumps(meta).decode()))
-        needs_profile=key not in known_blocks or float(md[-1])>=profile_from_md-1e-7
-        if needs_profile and full is None:
-            stored=db.execute('SELECT payload FROM scan_block WHERE cache_key=?',(key,)).fetchone()
-            if stored is None:raise ValueError('防碰明细块缺失，不能发布不完整结果')
-            full=orjson.loads(stored[0])
         result={**meta,'profile':[r for r in full['profile'] if r['md']>=profile_from_md-1e-7] if full else [],
                 'profile_block':{'key':key,'from_md':float(md[0]),'to_md':float(md[-1]),'count':meta['profile_count']}}
         if key not in known_blocks:result['new_profile_block']={'key':key,'payload':full['profile']}

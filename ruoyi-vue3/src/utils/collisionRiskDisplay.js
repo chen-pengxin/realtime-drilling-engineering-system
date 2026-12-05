@@ -42,3 +42,19 @@ export function evaluationNotice(saved={}){
  const state=saved.evaluation_state||saved.network?.evaluation_state
  return ({RUNNING:'最新防碰任务正在计算',QUEUED:'最新防碰任务已排队',FAILED:'最新防碰任务未完成，请在防碰评价页面查看原因',REVIEW_REQUIRED:'历史防碰结果不适用于当前输入，等待自动补评',NOT_SCHEDULED:'当前没有防碰任务，请检查自动评价设置和输入条件'})[state]||'当前防碰结果待核验'
 }
+
+export function collisionFailureNotice(saved={}){
+ const network=saved.network||{}
+ if(network.input_is_current!==false&&network.status==='COMPLETED'&&!network.failed_pairs?.length)return ''
+ if(['RUNNING','QUEUED'].includes(saved.evaluation_state))return ''
+ const failures=network.failed_pairs||[]
+ if(failures.length){
+  const reasons=[...new Set(failures.map(pair=>pair.reason).filter(Boolean))]
+  return `${failures.length} 个井对评价未完成${reasons.length?'：'+reasons.join('；'):''}`
+ }
+ const failed=(saved.jobs||[]).find(job=>['PREPARE','COLLISION'].includes(job.stage)&&['FAILED','INCOMPLETE','WAITING_CONFIGURATION','WAITING_APPROVAL','WAITING_INPUT','WAITING_NEIGHBORS'].includes(job.status))
+ if(!failed)return ''
+ let result=failed.result_json
+ if(typeof result==='string'){try{result=JSON.parse(result)}catch{result=null}}
+ return failed.error_message||result?.message||'防碰任务未完成，请检查输入及工程配置'
+}

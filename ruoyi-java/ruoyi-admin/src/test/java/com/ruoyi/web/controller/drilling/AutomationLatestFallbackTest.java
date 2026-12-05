@@ -18,9 +18,26 @@ class AutomationLatestFallbackTest {
    AutomationController.applyEvaluationState(out,Map.of("status",entry.getKey()));assertEquals(entry.getValue(),out.get("evaluation_state"));
    assertEquals(!entry.getKey().equals("FAILED"),out.get("waiting_for_latest"));
   }
-  var out=new LinkedHashMap<String,Object>(Map.of("network_is_current",true,"network",Map.of("risk_segments",List.of(Map.of("risk_level","RED")))));
+  var out=new LinkedHashMap<String,Object>(Map.of("network_is_current",true,"network",Map.of("status","COMPLETED","risk_segments",List.of(Map.of("risk_level","RED")))));
   AutomationController.applyEvaluationState(out,null);assertEquals("CURRENT",out.get("evaluation_state"));
   assertFalse(AutomationInputs.rows(AutomationInputs.obj(out.get("network")).get("risk_segments")).isEmpty());
+ }
+ @Test void currentInputsDoNotTurnAnIncompleteScanIntoACompletedEvaluation(){
+  var network=Map.<String,Object>of("status","INCOMPLETE","failed_pairs",List.of(Map.of("reason","防碰明细块缺失，不能发布不完整结果")),"risk_segments",List.of(Map.of("risk_level","RED")));
+  var out=new LinkedHashMap<String,Object>(Map.of("network_is_current",true,"network",network));
+  AutomationController.applyEvaluationState(out,Map.of("status","INCOMPLETE"));
+  assertEquals("FAILED",out.get("evaluation_state"));assertEquals(true,out.get("repair_recommended"));
+  assertFalse(AutomationInputs.rows(AutomationInputs.obj(out.get("network")).get("risk_segments")).isEmpty());
+  AutomationController.applyEvaluationState(out,Map.of("status","QUEUED"));
+  assertEquals("QUEUED",out.get("evaluation_state"));assertEquals(false,out.get("repair_recommended"));
+ }
+ @Test void aCurrentCompletedScanSupersedesAnOldFailedJobWithoutConcealingInvalidInput(){
+  var out=new LinkedHashMap<String,Object>(Map.of("network_is_current",true,"network",Map.of("status","COMPLETED","failed_pairs",List.of())));
+  AutomationController.applyEvaluationState(out,Map.of("status","INCOMPLETE"));
+  assertEquals("CURRENT",out.get("evaluation_state"));assertEquals(false,out.get("repair_recommended"));
+  out.put("network",Map.of("status","INCOMPLETE","failed_pairs",List.of(Map.of("reason","测点数据无效"))));
+  AutomationController.applyEvaluationState(out,Map.of("status","INCOMPLETE"));
+  assertEquals("FAILED",out.get("evaluation_state"));assertEquals(false,out.get("repair_recommended"));
  }
  @Test void pollingTheSamePersistedTaskDoesNotReadOrTransferItsProfilesAgain(){
   var db=new JdbcTemplate(){

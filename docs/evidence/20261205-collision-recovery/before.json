@@ -1,0 +1,53 @@
+{
+  "taskId": 3770,
+  "status": "INCOMPLETE",
+  "state": "CURRENT",
+  "failedPairs": [
+    {
+      "reason": "防碰明细块缺失，不能发布不完整结果",
+      "neighbor_well_id": 69,
+      "neighbor_survey_version_id": 273
+    },
+    {
+      "reason": "防碰明细块缺失，不能发布不完整结果",
+      "neighbor_well_id": 70,
+      "neighbor_survey_version_id": 275
+    },
+    {
+      "reason": "防碰明细块缺失，不能发布不完整结果",
+      "neighbor_well_id": 71,
+      "neighbor_survey_version_id": 277
+    },
+    {
+      "reason": "防碰明细块缺失，不能发布不完整结果",
+      "neighbor_well_id": 72,
+      "neighbor_survey_version_id": 279
+    },
+    {
+      "reason": "防碰明细块缺失，不能发布不完整结果",
+      "neighbor_well_id": 73,
+      "neighbor_survey_version_id": 281
+    },
+    {
+      "reason": "防碰明细块缺失，不能发布不完整结果",
+      "neighbor_well_id": 74,
+      "neighbor_survey_version_id": 283
+    },
+    {
+      "reason": "防碰明细块缺失，不能发布不完整结果",
+      "neighbor_well_id": 75,
+      "neighbor_survey_version_id": 285
+    },
+    {
+      "reason": "防碰明细块缺失，不能发布不完整结果",
+      "neighbor_well_id": 76,
+      "neighbor_survey_version_id": 287
+    },
+    {
+      "reason": "防碰明细块缺失，不能发布不完整结果",
+      "neighbor_well_id": 77,
+      "neighbor_survey_version_id": 289
+    }
+  ],
+  "neighborCount": 9
+}

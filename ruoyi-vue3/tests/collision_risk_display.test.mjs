@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mergeRiskSegments,insertRiskBoundaries,evaluationNotice} from '../src/utils/collisionRiskDisplay.js'
+import {mergeRiskSegments,insertRiskBoundaries,evaluationNotice,collisionFailureNotice} from '../src/utils/collisionRiskDisplay.js'
 
 test('overlapping well pairs always display the highest engineering risk regardless of order',()=>{
  const segments=[{start_md:0,end_md:100,risk_level:'YELLOW'},{start_md:20,end_md:60,risk_level:'RED'},{start_md:40,end_md:80,risk_level:'ORANGE'}]
@@ -21,4 +21,16 @@ test('a history record without an active job never claims that computation is ru
  assert.doesNotMatch(evaluationNotice({evaluation_state:'REVIEW_REQUIRED'}),/正在|排队/)
  assert.match(evaluationNotice({evaluation_state:'RUNNING'}),/正在计算/)
  assert.match(evaluationNotice({evaluation_state:'NOT_SCHEDULED'}),/检查自动评价设置和输入条件/)
+})
+
+test('a completed current scan clears old failed-job notices and pending repairs suppress old errors',()=>{
+ const jobs=[{stage:'COLLISION',status:'INCOMPLETE',result_json:'{"message":"旧任务失败"}'}]
+ assert.equal(collisionFailureNotice({network:{status:'COMPLETED',input_is_current:true,failed_pairs:[]},jobs}),'')
+ assert.equal(collisionFailureNotice({evaluation_state:'QUEUED',network:{status:'INCOMPLETE',failed_pairs:[{reason:'缺少明细'}]},jobs}),'')
+ assert.equal(collisionFailureNotice({network:{status:'COMPLETED',input_is_current:false},jobs}),'旧任务失败')
+})
+test('incomplete pairs retain concrete reasons and malformed job results do not break the page',()=>{
+ const failed_pairs=[{reason:'防碰明细块缺失'},{reason:'防碰明细块缺失'},{reason:'坐标无效'}]
+ assert.equal(collisionFailureNotice({network:{status:'INCOMPLETE',failed_pairs}}),'3 个井对评价未完成：防碰明细块缺失；坐标无效')
+ assert.match(collisionFailureNotice({jobs:[{stage:'COLLISION',status:'FAILED',result_json:'invalid'}]}),/检查输入及工程配置/)
 })
