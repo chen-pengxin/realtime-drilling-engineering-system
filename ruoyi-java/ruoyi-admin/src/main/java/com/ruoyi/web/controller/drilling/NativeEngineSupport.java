@@ -87,12 +87,19 @@ public class NativeEngineSupport {
   }
 
   private Map<String,Object> jsonRequest(String path,Object body) {
+    return jsonRequest(path,body,Duration.ofSeconds(path.equals("/engine/validate") ? 15 : path.equals("/survey/reduce") ? 30 : 180));
+  }
+  public Map<String,Object> json(String path,Object body,Duration timeout) {
+    if(timeout==null||timeout.isZero()||timeout.isNegative())throw new IllegalArgumentException("计算超时时间必须大于0");
+    return jsonRequest(path,body,timeout);
+  }
+  private Map<String,Object> jsonRequest(String path,Object body,Duration timeout) {
     try {
       long serializationStarted=System.nanoTime();
       String encoded=body==null?null:JSON.toJSONString(body,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect);
       long serialized=System.nanoTime();
       var builder =
-          com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(endpoint(path))).timeout(Duration.ofSeconds(path.equals("/engine/validate") ? 15 : path.equals("/survey/reduce") ? 30 : 180));
+          com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(endpoint(path))).timeout(timeout);
       var req =
           body == null
               ? builder.GET().build()

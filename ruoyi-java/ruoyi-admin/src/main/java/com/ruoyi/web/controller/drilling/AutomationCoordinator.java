@@ -74,14 +74,14 @@ public class AutomationCoordinator {
     var heads=db.queryForList("SELECT h.survey_version_id,h.trajectory_kind FROM drilling_trajectory_head h JOIN drilling_wellbore b ON b.wellbore_id=h.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? AND b.wellbore_id=? AND b.engineering_status<>'ABANDONED' AND w.status<>'ARCHIVED' ORDER BY h.trajectory_kind",field,bore);
     if(heads.isEmpty())return Map.of("status","NO_INPUT");
     var head=heads.get(0);
-    String key=NativeEngineSupport.hash(field+":"+bore+":"+inputs.scopeHash(field)+":"+configs.current().get("config_version")+":"+CollisionEvaluationContext.POLICY);
+    String key=NativeEngineSupport.hash("collision-repair-v2:"+field+":"+bore+":"+inputs.scopeHash(field)+":"+SurveyVersionMetadata.canonical(configs.defaults())+":"+CollisionEvaluationContext.POLICY);
     return tx.execute(s->{
       db.queryForList("SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id=? FOR UPDATE",bore);
       if(db.queryForObject("SELECT COUNT(*) FROM drilling_automation_job WHERE field_id=? AND wellbore_id=? AND stage IN ('PREPARE','COLLISION') AND status IN ('QUEUED','RUNNING','RETRY')",Integer.class,field,bore)>0)return Map.of("status","QUEUED");
-      int created=db.update("INSERT IGNORE INTO drilling_automation_event(field_id,wellbore_id,survey_version_id,trajectory_kind,event_key,event_type,dispatched) VALUES(?,?,?,?,?,'STARTUP',TRUE)",field,bore,head.get("survey_version_id"),head.get("trajectory_kind"),key);
+      int created=db.update("INSERT IGNORE INTO drilling_automation_event(field_id,wellbore_id,survey_version_id,trajectory_kind,event_key,event_type,dispatched) VALUES(?,?,?,?,?,'COLLISION_REPAIR',TRUE)",field,bore,head.get("survey_version_id"),head.get("trajectory_kind"),key);
       if(created>0){
         Long event=db.queryForObject("SELECT event_id FROM drilling_automation_event WHERE field_id=? AND event_key=?",Long.class,field,key);
-        db.update("INSERT INTO drilling_automation_pending(field_id,wellbore_id,event_id,event_type) VALUES(?,?,?,'STARTUP') ON DUPLICATE KEY UPDATE event_id=GREATEST(event_id,VALUES(event_id)),event_type='STARTUP'",field,bore,event);
+        db.update("INSERT INTO drilling_automation_pending(field_id,wellbore_id,event_id,event_type) VALUES(?,?,?,'COLLISION_REPAIR') ON DUPLICATE KEY UPDATE event_id=GREATEST(event_id,VALUES(event_id)),event_type='COLLISION_REPAIR'",field,bore,event);
       }
       return Map.of("status",created>0?"QUEUED":"ALREADY_REQUESTED");
     });
@@ -161,7 +161,9 @@ public class AutomationCoordinator {
     });
   }
   private Map<String,Object> claim(boolean fast){
-    var candidates=db.queryForList("SELECT job_id FROM drilling_automation_job WHERE status IN ('QUEUED','RETRY') AND available_at<=CURRENT_TIMESTAMP(3) AND stage "+(fast?"IN":"NOT IN")+" ('PREPARE','COLLISION') ORDER BY CASE stage WHEN 'COLLISION' THEN 0 WHEN 'PREPARE' THEN 1 ELSE 2 END,job_id DESC LIMIT 8");
+    // The changed well is enqueued before its dependent references. Keep FIFO
+    // within each stage so a large neighbor fan-out cannot reverse that order.
+    var candidates=db.queryForList("SELECT job_id FROM drilling_automation_job WHERE status IN ('QUEUED','RETRY') AND available_at<=CURRENT_TIMESTAMP(3) AND stage "+(fast?"IN":"NOT IN")+" ('PREPARE','COLLISION') ORDER BY CASE stage WHEN 'COLLISION' THEN 0 WHEN 'PREPARE' THEN 1 ELSE 2 END,job_id ASC LIMIT 8");
     for(var candidate:candidates){
       var claimed=tx.execute(s->{
         var rows=db.queryForList("SELECT * FROM drilling_automation_job WHERE job_id=? AND status IN ('QUEUED','RETRY') AND available_at<=CURRENT_TIMESTAMP(3) FOR UPDATE SKIP LOCKED",candidate.get("job_id"));
@@ -202,8 +204,8 @@ public class AutomationCoordinator {
           if(!own(job))return;
           db.update("UPDATE drilling_automation_job SET input_json=? WHERE job_id=?",JSON.toJSONString(sealed),job.get("job_id"));
           if(!"MODEL_CHANGED".equals(eventType)&&AutomationPolicy.enabled(policy,"collisionEnabled"))enqueue(job,job.get("wellbore_id"),"COLLISION",sealed);
-          if(DrillingTargetPolicy.current(db,job.get("field_id"),job.get("wellbore_id"))&&AutomationPolicy.enabled(policy,"predictionEnabled"))enqueue(job,job.get("wellbore_id"),"PREDICTION",sealed);
-          if(DrillingTargetPolicy.current(db,job.get("field_id"),job.get("wellbore_id"))&&!"MODEL_CHANGED".equals(eventType)&&AutomationPolicy.enabled(policy,"trainingEnabled"))enqueue(job,job.get("wellbore_id"),"LEARNING",sealed);
+          if(!"COLLISION_REPAIR".equals(eventType)&&DrillingTargetPolicy.current(db,job.get("field_id"),job.get("wellbore_id"))&&AutomationPolicy.enabled(policy,"predictionEnabled"))enqueue(job,job.get("wellbore_id"),"PREDICTION",sealed);
+          if(!"COLLISION_REPAIR".equals(eventType)&&DrillingTargetPolicy.current(db,job.get("field_id"),job.get("wellbore_id"))&&!"MODEL_CHANGED".equals(eventType)&&AutomationPolicy.enabled(policy,"trainingEnabled"))enqueue(job,job.get("wellbore_id"),"LEARNING",sealed);
           finish(job,"SUCCEEDED",Map.of("reference_version",sealed.get("survey_version_id")));
         });return;
       }

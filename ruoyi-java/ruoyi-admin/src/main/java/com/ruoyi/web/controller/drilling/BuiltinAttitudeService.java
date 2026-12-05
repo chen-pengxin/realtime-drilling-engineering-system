@@ -20,7 +20,9 @@ public class BuiltinAttitudeService {
   var automation=AutomationPolicy.from(defaults);boolean enabled=Boolean.TRUE.equals(settings.get("autoIncrementalTraining"))&&AutomationPolicy.enabled(automation,"trainingEnabled");
   input.put("auto_incremental_training",enabled);
   var policy=new LinkedHashMap<String,Object>();policy.put("minimumNewSamples",settings.getOrDefault("minimumNewSamples",10));policy.put("intervalSeconds",settings.getOrDefault("trainingIntervalSeconds",300));policy.put("validationRatio",.2);policy.put("autoActivate",true);input.put("training_policy",policy);
-  return engine.json("/prediction/attitude/infer",input);
+  double seconds=Double.parseDouble(String.valueOf(settings.getOrDefault("timeoutSeconds",30)));
+  if(!Double.isFinite(seconds)||seconds<=0)throw new IllegalArgumentException("预测超时时间必须大于0");
+  return engine.json("/prediction/attitude/infer",input,java.time.Duration.ofMillis(Math.max(1,Math.round(seconds*1000))));
  }
  public Map<String,Object> versions(){return engine.json("/prediction/attitude/models",null);}
  public Map<String,Object> activate(String version){return engine.json("/prediction/attitude/models/activate",Map.of("version",version));}

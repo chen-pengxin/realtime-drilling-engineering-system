@@ -2,17 +2,22 @@ import { getToken } from '@/utils/auth'
 
 /** Resumable authenticated SSE. Cursor advances only after the caller accepts an event. */
 export function subscribeAutomation(fieldId, { onAlarm, onSnapshot, onError, cursorKey }) {
-  let closed = false, controller, retry
+  let closed = false, controller, retry, failures = 0
   async function connect() {
     if (closed) return
     controller = new AbortController()
+    let reader
     try {
       const cursor = Number(localStorage.getItem(cursorKey) || 0)
       const token = getToken(), headers = { Accept: 'text/event-stream', 'X-Requested-With': 'XMLHttpRequest' }
       if (token && token !== 'shiro-session') headers.Authorization = `Bearer ${token}`
       const response = await fetch(`${import.meta.env.VITE_APP_BASE_API}/api/drilling/fields/${fieldId}/automation/events?afterId=${cursor}`, { headers, credentials: 'include', signal: controller.signal })
-      if (!response.ok || !response.body) throw Error(`报警连接失败（${response.status}）`)
-      const reader = response.body.getReader(), decoder = new TextDecoder()
+      if (!response.ok || !response.body) {
+        if ([401, 403, 404].includes(response.status)) closed = true
+        throw Error(`报警连接失败（${response.status}）`)
+      }
+      reader = response.body.getReader()
+      const decoder = new TextDecoder()
       let buffer = ''
       while (!closed) {
         const { value, done } = await reader.read()
@@ -32,11 +37,13 @@ export function subscribeAutomation(fieldId, { onAlarm, onSnapshot, onError, cur
             await onAlarm?.(JSON.parse(data.join('\n')))
             if (id) localStorage.setItem(cursorKey, id)
           } else if (type === 'snapshot' && data.length) await onSnapshot?.(JSON.parse(data.join('\n')))
+          failures = 0
         }
         if (buffer.length > 1024 * 1024) throw Error('报警消息超过允许长度')
       }
-    } catch (error) { if (!closed) onError?.(error) }
-    if (!closed) retry = setTimeout(connect, 1000)
+    } catch (error) { if (error.name !== 'AbortError') onError?.(error) }
+    finally { await reader?.cancel().catch(() => {}); reader?.releaseLock() }
+    if (!closed) retry = setTimeout(connect, Math.min(30000, 1000 * 2 ** Math.min(failures++, 5)))
   }
   connect()
   return () => { closed = true; clearTimeout(retry); controller?.abort() }

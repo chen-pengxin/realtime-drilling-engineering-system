@@ -28,6 +28,7 @@ import {coordinateReferenceLabel} from '@/utils/wellboreHierarchy'
 import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
 import request from '@/utils/request'
+import {ensureCollision} from '@/api/drillingAutomation'
 import {scanAntiCollisionNetwork,listCollisionAlarms,acknowledgeCollisionAlarm,resolveCollisionAlarm} from '@/api/drilling'
 import {boreVersions,boreNeighbors} from '@/api/drillingRegistry'
 import DrillingPageFrame from '../../layout/DrillingPageFrame.vue'
@@ -86,7 +87,7 @@ async function refreshCollisionVersion(){
     }
     if(t.configForm.algorithmDefaults.automation?.enabled!==false){
       if(['NOT_SCHEDULED','REVIEW_REQUIRED'].includes(saved.evaluation_state)&&!t.neighbors.value.some(n=>n.selection_dirty))
-        await request({url:`/api/drilling/fields/${field}/automation/ensure-collision`,method:'post',params:{wellboreId:bore},silentError:true})
+        await ensureCollision(field,bore)
       const failed=(saved.jobs||[]).find(j=>['PREPARE','COLLISION'].includes(j.stage)&&['FAILED','INCOMPLETE','WAITING_CONFIGURATION','WAITING_APPROVAL','WAITING_INPUT','WAITING_NEIGHBORS'].includes(j.status))
       automaticError.value=failed?.error_message||(failed?JSON.parse(failed.result_json||'{}').message:'')||''
       lastAutoRefresh.value=new Date().toLocaleTimeString();return

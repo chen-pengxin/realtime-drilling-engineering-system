@@ -1,6 +1,7 @@
 import {trajectoryIdentity,wellboreName} from '@/utils/wellboreHierarchy'
 import { computed, ref, shallowRef } from 'vue'
 import request from '@/utils/request'
+import {ensureCollision} from '@/api/drillingAutomation'
 import { listWellbores, boreNeighbors, boreVersions, trajectoryVersion, registry } from '@/api/drillingRegistry'
 import { listTargets } from '@/api/engineeringLibrary'
 import { predictedNetworkRisk } from '@/utils/realtimeCollision'
@@ -145,7 +146,7 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
         const saved=await request({url:`/api/drilling/fields/${p}/automation/latest`,params:{wellboreId:chosen.wellbore_id,includeProfiles:false},silentError:true})
         if(!valid())return
         if(['NOT_SCHEDULED','REVIEW_REQUIRED'].includes(saved.evaluation_state)&&ctx.configForm.algorithmDefaults.automation?.enabled!==false)
-          await request({url:`/api/drilling/fields/${p}/automation/ensure-collision`,method:'post',params:{wellboreId:chosen.wellbore_id},silentError:true})
+          await ensureCollision(p,chosen.wellbore_id)
         if(!valid())return
         if(JSON.stringify(network.value)!==JSON.stringify(saved.network||null))network.value=saved.network||null
         const task=!isDrillingTarget(chosen)||saved.prediction?.input_is_current===false?null:saved.prediction,pose=task?.result?.predicted_pose||task?.result?.predicted_stations?.at(-1)

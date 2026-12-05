@@ -11,6 +11,9 @@ final class AutomationTriggers {
   record Gate(boolean ready,long delayMillis,String message){}
   Gate data(Map<String,Object> input,String stage,Map<String,Object> policy){
     if(!Set.of("COLLISION","PREDICTION").contains(stage))return new Gate(true,0,"");
+    // A validated result is missing; the normal data cursor cannot prove
+    // that a result from an older evaluation policy is reusable.
+    if("COLLISION".equals(stage)&&"COLLISION_REPAIR".equals(input.get("event_type")))return new Gate(true,0,"");
     var rows=db.queryForList("SELECT * FROM drilling_automation_trigger_state WHERE field_id=? AND wellbore_id=? AND stage=? AND source_key=''",input.get("field_id"),input.get("wellbore_id"),stage);
     if(rows.isEmpty())return new Gate(true,0,"");
     var last=rows.get(0);String prefix=stage.equals("COLLISION")?"collision":"prediction";

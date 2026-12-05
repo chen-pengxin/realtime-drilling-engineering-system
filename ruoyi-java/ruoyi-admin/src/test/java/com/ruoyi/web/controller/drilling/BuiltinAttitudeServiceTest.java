@@ -15,11 +15,12 @@ class BuiltinAttitudeServiceTest {
     }
   }
   static class CapturingEngine extends NativeEngineSupport {
-    String endpoint;Map<String,Object> input;
+    String endpoint;Map<String,Object> input;java.time.Duration timeout;
     CapturingEngine(){super(new JdbcTemplate());}
     @Override @SuppressWarnings("unchecked") public Map<String,Object> json(String path,Object body){
       endpoint=path;input=(Map<String,Object>)body;return Map.of("model_version","att_t2_des_v1");
     }
+    @Override public Map<String,Object> json(String path,Object body,java.time.Duration timeout){this.timeout=timeout;return json(path,body);}
   }
   static List<Map<String,Object>> stations(){
     var result=new ArrayList<Map<String,Object>>();
@@ -51,5 +52,11 @@ class BuiltinAttitudeServiceTest {
     var engine=new CapturingEngine();var service=new BuiltinAttitudeService(new ReadOnlyDb(),engine);
     assertThrows(IllegalArgumentException.class,()->service.infer(12L,List.of(),Map.of(),Map.of()));
     assertNull(engine.endpoint);
+  }
+  @Test void configuredInferenceDeadlineIsForwarded(){
+    var engine=new CapturingEngine();var service=new BuiltinAttitudeService(new ReadOnlyDb(),engine);
+    service.infer(12L,stations(),Map.of("timeoutSeconds",1),Map.of());
+    assertEquals(java.time.Duration.ofSeconds(1),engine.timeout);
+    assertThrows(IllegalArgumentException.class,()->service.infer(12L,stations(),Map.of("timeoutSeconds",0),Map.of()));
   }
 }

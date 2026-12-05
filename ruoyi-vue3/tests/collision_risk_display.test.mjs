@@ -17,8 +17,8 @@ test('short intervals retain exact display endpoints and isolated red evaluation
  assert.equal(points.length,2);assert(mergeRiskSegments(segments).some(s=>s.risk_level==='RED'&&s.start_md===s.end_md))
 })
 test('a history record without an active job never claims that computation is running',()=>{
- assert.match(evaluationNotice({evaluation_state:'REVIEW_REQUIRED'}),/重新执行/)
+ assert.match(evaluationNotice({evaluation_state:'REVIEW_REQUIRED'}),/等待自动补评/)
  assert.doesNotMatch(evaluationNotice({evaluation_state:'REVIEW_REQUIRED'}),/正在|排队/)
  assert.match(evaluationNotice({evaluation_state:'RUNNING'}),/正在计算/)
- assert.match(evaluationNotice({evaluation_state:'NOT_SCHEDULED'}),/没有正在执行/)
+ assert.match(evaluationNotice({evaluation_state:'NOT_SCHEDULED'}),/检查自动评价设置和输入条件/)
 })

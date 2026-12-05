@@ -1,0 +1,79 @@
+{
+  "field": 13,
+  "bore": 208,
+  "state": "REVIEW_REQUIRED",
+  "jobs": [
+    {
+      "job_id": 17059,
+      "event_id": 18458,
+      "stage": "LEARNING",
+      "status": "SUCCEEDED",
+      "result_json": "{\"message\":\"已通知后台增量训练调度器\"}",
+      "error_message": null,
+      "attempts": 1,
+      "created_at": "2026-12-05 10:45:58",
+      "started_at": "2026-12-05 10:45:58",
+      "finished_at": "2026-12-05 10:45:58"
+    },
+    {
+      "job_id": 17058,
+      "event_id": 18458,
+      "stage": "PREDICTION",
+      "status": "WAITING_TRIGGER",
+      "result_json": "{\"message\":\"输入未变化，复用已完成结果\"}",
+      "error_message": null,
+      "attempts": 1,
+      "created_at": "2026-12-05 10:45:58",
+      "started_at": "2026-12-05 10:45:58",
+      "finished_at": "2026-12-05 10:45:58"
+    },
+    {
+      "job_id": 17057,
+      "event_id": 18458,
+      "stage": "COLLISION",
+      "status": "WAITING_TRIGGER",
+      "result_json": "{\"message\":\"输入未变化，复用已完成结果\"}",
+      "error_message": null,
+      "attempts": 1,
+      "created_at": "2026-12-05 10:45:58",
+      "started_at": "2026-12-05 10:45:58",
+      "finished_at": "2026-12-05 10:45:58"
+    },
+    {
+      "job_id": 17056,
+      "event_id": 18458,
+      "stage": "PREPARE",
+      "status": "SUCCEEDED",
+      "result_json": "{\"reference_version\":271}",
+      "error_message": null,
+      "attempts": 1,
+      "created_at": "2026-12-05 10:45:58",
+      "started_at": "2026-12-05 10:45:58",
+      "finished_at": "2026-12-05 10:45:58"
+    },
+    {
+      "job_id": 16814,
+      "event_id": 18364,
+      "stage": "REPLANNING",
+      "status": "SUCCEEDED",
+      "result_json": "{\"status\":\"SUCCESS\",\"covered_through_md\":1232.257111,\"message\":\"\",\"input_is_current\":true,\"record_key\":\"REPLANNING:1234\",\"elapsed_seconds\":19.954543167}",
+      "error_message": null,
+      "attempts": 1,
+      "created_at": "2026-12-05 01:12:38",
+      "started_at": "2026-12-05 01:12:38",
+      "finished_at": "2026-12-05 01:12:58"
+    },
+    {
+      "job_id": 16811,
+      "event_id": 18364,
+      "stage": "REPLANNING_ASSESSMENT",
+      "status": "SUCCEEDED",
+      "result_json": "{\"status\": \"COMPLETED\", \"timing\": {\"mode\": \"AUTOMATIC\", \"scope\": \"EVENT_TO_RESULT_COMMIT\", \"origin\": \"EVENT\", \"complete\": true, \"algorithm_seconds\": 0.8329719159810338, \"end_to_end_seconds\": 1730.921105667, \"started_at_epoch_ms\": 1796402627355, \"completed_at_epoch_ms\": 1796404358276, \"job_execution_seconds\": 1.365105667, \"persistence_breakdown\": {\"alarms_seconds\": 0.000658208, \"profile_blocks_seconds\": 0.000248416, \"task_and_pairs_seconds\": 0.01505875}, \"algorithm_http_seconds\": 0.867769292, \"job_started_at_epoch_ms\": 1796404356911, \"input_preparation_seconds\": 0.468292667, \"trigger_to_result_seconds\": 1730.921, \"queue_and_upstream_seconds\": 1729.556, \"result_persistence_seconds\": 0.029043708, \"upstream_preparation_seconds\": 2.443197958}, \"message\": \"\", \"record_key\": \"COLLISION:3258\", \"elapsed_seconds\": 1.358991084, \"input_is_current\": true, \"covered_through_md\": 1232.257111}",
+      "error_message": null,
+      "attempts": 1,
+      "created_at": "2026-12-05 01:12:36",
+      "started_at": "2026-12-05 01:12:36",
+      "finished_at": "2026-12-05 01:12:38"
+    }
+  ]
+}

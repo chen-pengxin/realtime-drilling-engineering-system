@@ -1,0 +1,54 @@
+{
+  "modules": [
+    {
+      "name": "防碰评价",
+      "url": "http://127.0.0.1:5173/drilling/tasks/anticollision?fieldId=13&wellboreId=208",
+      "errorToasts": [],
+      "checkedAt": 1796440664750
+    },
+    {
+      "name": "预测展示",
+      "url": "http://127.0.0.1:5173/drilling/tasks/prediction/overview?fieldId=13&wellboreId=208",
+      "errorToasts": [],
+      "checkedAt": 1796440665578
+    },
+    {
+      "name": "轨迹再规划",
+      "url": "http://127.0.0.1:5173/drilling/tasks/replanning?fieldId=13&wellboreId=208",
+      "errorToasts": [],
+      "checkedAt": 1796440666418
+    }
+  ],
+  "pageErrors": [],
+  "unexpectedResponses": [],
+  "maintenanceRestartResponses": [
+    {
+      "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/13/automation/events?afterId=0",
+      "status": 500
+    },
+    {
+      "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/13/automation/events?afterId=0",
+      "status": 500
+    },
+    {
+      "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/13/automation/events?afterId=0",
+      "status": 500
+    },
+    {
+      "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/13/automation/events?afterId=0",
+      "status": 500
+    }
+  ],
+  "canvasWarnings": [
+    "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ]
+}
