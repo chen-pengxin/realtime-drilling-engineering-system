@@ -1,5 +1,30 @@
 const rank={BLUE:1,YELLOW:2,ORANGE:3,RED:4}
 
+export function combinedRiskLevel(actual,predicted){
+ const levels=[actual,predicted].filter(level=>rank[level])
+ const highest=levels.sort((a,b)=>rank[b]-rank[a])[0]
+ if(highest&&highest!=='BLUE')return highest
+ if(!rank[actual]||(predicted!=null&&!rank[predicted]))return 'UNKNOWN'
+ return highest||'UNKNOWN'
+}
+
+/** A future-window conclusion requires a complete, applicable evaluation. */
+export function predictedNetworkRisk(network,currentMd){
+ if(!network||network.status!=='COMPLETED'||network.input_is_current===false||network.failed_pairs?.length||currentMd==null||!Number.isFinite(Number(currentMd)))return null
+ const rows=[];let unknown=false
+ for(const pair of network.results||[]){
+  const future=(pair.profile||pair.evaluation_profile||[]).filter(row=>Number(row.md)>Number(currentMd)+1e-6)
+  for(const point of future){
+   const level=String(point.operating_risk_level||point.risk_level||'UNKNOWN').toUpperCase()
+   if(!rank[level]){unknown=true;continue}
+   const number=value=>value!=null&&Number.isFinite(Number(value))?Number(value):null
+   rows.push({level,rank:rank[level]-1,neighborWellId:pair.neighbor_well_id,predictedMd:Number(point.md),distance:number(point.center_distance??point.min_distance),sf:number(point.operating_sf??point.sf),referencePoint:point.reference_point,neighborPoint:point.neighbor_point,pair})
+  }
+ }
+ const highest=rows.sort((a,b)=>b.rank-a.rank||(a.sf??Infinity)-(b.sf??Infinity))[0]||null
+ return unknown&&highest?.level==='BLUE'?null:highest
+}
+
 // One risk envelope for every projection and MD band, independent of pair order.
 export function mergeRiskSegments(input=[]){
  const segments=input.filter(s=>rank[s.risk_level]&&Number.isFinite(Number(s.start_md))&&Number.isFinite(Number(s.end_md))&&Number(s.end_md)>=Number(s.start_md)).map(s=>({...s,start_md:Number(s.start_md),end_md:Number(s.end_md)}))
@@ -40,7 +65,7 @@ export function insertRiskBoundaries(points,segments){
 
 export function evaluationNotice(saved={}){
  const state=saved.evaluation_state||saved.network?.evaluation_state
- return ({RUNNING:'最新防碰任务正在计算',QUEUED:'最新防碰任务已排队',FAILED:'最新防碰任务未完成，请在防碰评价页面查看原因',REVIEW_REQUIRED:'历史防碰结果不适用于当前输入，等待自动补评',NOT_SCHEDULED:'当前没有防碰任务，请检查自动评价设置和输入条件'})[state]||'当前防碰结果待核验'
+ return ({RUNNING:'最新防碰任务正在计算',QUEUED:'最新防碰任务已排队',NO_NEIGHBORS:'当前没有符合选择关系、坐标基准和可用性要求的邻井',FAILED:'最新防碰任务未完成，请在防碰评价页面查看原因',REVIEW_REQUIRED:'历史防碰结果不适用于当前输入，等待自动补评',NOT_SCHEDULED:'当前没有防碰任务，请检查自动评价设置和输入条件'})[state]||'当前防碰结果待核验'
 }
 
 export function collisionFailureNotice(saved={}){

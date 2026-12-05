@@ -76,8 +76,7 @@ public class DrillingFieldConfigController
         requireFieldRole(fieldId, "OWNER");
         var defaults=DrillingAlgorithmDefaults.merged(body.get("algorithmDefaults"));
         validateAlgorithmDefaults(defaults);
-        nativeEngine.validate(defaults);
-        validatePredictionResources(fieldId,defaults);
+        validateComputationChange(fieldId,defaults);
         var expected=body.get("engineeringConfigVersion");
         Long version=expected==null?null:Long.valueOf(expected.toString());
         return engineeringConfigs.save(defaults,version,currentUserName());
@@ -91,7 +90,7 @@ public class DrillingFieldConfigController
         requireFieldRole(fieldId, "OWNER");
         var saved=jdbc.queryForMap("SELECT algorithm_defaults_json FROM drilling_engineering_config WHERE config_version=?",version);
         var defaults=DrillingAlgorithmDefaults.merged(saved.get("algorithm_defaults_json"));
-        validateAlgorithmDefaults(defaults);nativeEngine.validate(defaults);validatePredictionResources(fieldId,defaults);
+        validateAlgorithmDefaults(defaults);validateComputationChange(fieldId,defaults);
         return engineeringConfigs.save(defaults,((Number)engineeringConfigs.current().get("config_version")).longValue(),currentUserName());
     }
 
@@ -151,6 +150,12 @@ public class DrillingFieldConfigController
     }
 
     private String currentUserName() { return ShiroUtils.getLoginName(); }
+
+    private void validateComputationChange(Long fieldId,Map<String,Object> defaults){
+        if(EngineeringComputationConfig.matches(engineeringConfigs.defaults(),defaults,null))return;
+        nativeEngine.validate(defaults);
+        validatePredictionResources(fieldId,defaults);
+    }
 
     private void validatePredictionResources(Long fieldId, Map<String, Object> defaults)
     {

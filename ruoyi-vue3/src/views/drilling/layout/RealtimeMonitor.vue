@@ -1,4 +1,4 @@
-<template><span class="sr-only" aria-live="polite">{{futureRisk?`预测防碰风险 ${futureRisk.level}`:''}}</span></template>
+<template><span class="sr-only" aria-live="polite">{{futureRisk?`预测防碰风险 ${riskLabels[futureRisk.level]||'待核验'}`:''}}</span></template>
 <script setup>
 import {ref,watch,onMounted,onBeforeUnmount,h} from 'vue'
 import {useRoute} from 'vue-router'
@@ -7,6 +7,7 @@ import {subscribeAutomation} from '@/utils/automationStream'
 import {snapshotChanges,latestUpdateQueue} from '@/utils/drillingUpdates'
 import request from '@/utils/request'
 import {riskNotificationBatch,batchHasActualAlarm} from '@/utils/riskNotifications'
+import {riskLabels} from '@/utils/trajectoryColors'
 import {enableCollisionAlarmSound} from '@/utils/realtimeCollision'
 import useUserStore from '@/store/modules/user'
 import {useDrillingContext} from '../composables/useDrillingContext'

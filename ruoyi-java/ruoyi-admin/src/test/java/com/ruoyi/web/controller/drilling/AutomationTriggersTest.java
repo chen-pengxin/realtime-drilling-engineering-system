@@ -20,8 +20,23 @@ class AutomationTriggersTest {
    for(String level:List.of("BLUE","UNKNOWN")){
      var db=new RecordingDb();var policy=AutomationPolicy.defaults();policy.put("replanningMinimumLevel","BLUE");
      assertFalse(new AutomationTriggers(db).replan(Map.of("field_id",1,"wellbore_id",2),"ACTUAL",level,policy));
-     assertEquals(1,db.writes.size());assertTrue(db.writes.get(0).startsWith("UPDATE "));
+     assertEquals(level.equals("UNKNOWN")?0:1,db.writes.size());
+     if(!db.writes.isEmpty())assertTrue(db.writes.get(0).startsWith("UPDATE "));
      assertFalse(db.writes.stream().anyMatch(s->s.startsWith("INSERT")));
    }
+ }
+ @Test void styleRevisionsPreserveDataCursorAndRiskConsecutiveCount(){
+   var cursor=Map.<String,Object>of("survey_version_id",1L,"last_md",100.,"scope_hash","scope","config_version",25L,"high_count",1,"triggered",true);
+   var db=new JdbcTemplate(){
+     @Override public List<Map<String,Object>> queryForList(String sql,Object... args){return List.of(cursor);}
+     @Override public Map<String,Object> queryForMap(String sql,Object... args){return cursor;}
+     @Override public int update(String sql,Object... args){return 1;}
+   };
+   var configs=new EngineeringConfigService(db){@Override boolean computationMatches(Object before,Object after,String stage){assertEquals(25L,before);assertEquals(26L,after);return true;}};
+   var triggers=new AutomationTriggers(db,configs);var input=Map.<String,Object>of("field_id",13L,"wellbore_id",208L,"survey_version_id",1L,"maximum_md",100.,"scope_hash","scope","engineering_config_version",26L);
+   assertFalse(triggers.data(input,"COLLISION",AutomationPolicy.defaults()).ready());
+   var policy=AutomationPolicy.defaults();policy.put("replanningTriggerMode","UPGRADE");
+   assertFalse(triggers.replan(input,"ACTUAL","RED",policy));
+   assertFalse(triggers.deviation(input,true,policy));
  }
 }

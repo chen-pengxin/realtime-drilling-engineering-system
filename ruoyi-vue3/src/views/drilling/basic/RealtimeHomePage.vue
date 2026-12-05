@@ -5,7 +5,7 @@
     <section v-else ref="screenRef" class="live-screen" :class="{ 'is-fullscreen': fullscreen }">
       <header class="live-toolbar">
         <div><strong>{{designOnly?'待钻设计轨迹展示':'实时测斜数据展示'}}</strong><span>{{ selectedWellName }} · 数据更新时间 {{ refreshedAt }}</span></div>
-        <div class="toolbar-actions"><el-tag :type="connectionType">{{ connectionLabel }}</el-tag><el-tag v-if="futureRisk" type="danger" effect="dark">预测防碰 {{ futureRisk.level }}</el-tag><el-button :type="alarmSoundEnabled ? 'success' : 'warning'" @click="enableAlarmSound">{{ alarmSoundEnabled ? '声音报警已启用' : '启用声音报警' }}</el-button><el-button :loading="loading" @click="refreshScreen()">刷新</el-button><el-button icon="Setting" @click="settingsOpen=!settingsOpen">视图设置</el-button><el-button icon="FullScreen" @click="toggleFullscreen">{{ fullscreen?'退出全屏':'全屏展示' }}</el-button></div>
+        <div class="toolbar-actions"><el-tag :type="connectionType">{{ connectionLabel }}</el-tag><el-tag v-if="futureRisk" :style="{backgroundColor:riskColors[futureRisk.level],borderColor:riskColors[futureRisk.level]}" :type="({RED:'danger',ORANGE:'warning',YELLOW:'warning',BLUE:'success'}[futureRisk.level]||'info')" effect="dark">预测防碰 {{ riskLabels[futureRisk.level]||'待核验' }}</el-tag><el-button :type="alarmSoundEnabled ? 'success' : 'warning'" @click="enableAlarmSound">{{ alarmSoundEnabled ? '声音报警已启用' : '启用声音报警' }}</el-button><el-button :loading="loading" @click="refreshScreen()">刷新</el-button><el-button icon="Setting" @click="settingsOpen=!settingsOpen">视图设置</el-button><el-button icon="FullScreen" @click="toggleFullscreen">{{ fullscreen?'退出全屏':'全屏展示' }}</el-button></div>
       </header>
 
       <el-alert v-if="liveError" :title="liveError" type="warning" :closable="false" />
@@ -51,6 +51,8 @@ import {watch} from 'vue'
 const selectedContext=useDrillingContext()
 watch([selectedContext.fieldId,selectedContext.selectedWellboreId],()=>live.refresh({force:true}))
 import {wellborePath} from '@/utils/wellboreHierarchy'
+import {riskLabels,riskColors} from '@/utils/trajectoryColors'
+import {combinedRiskLevel} from '@/utils/collisionRiskDisplay'
 import {defineAsyncComponent} from 'vue'
 import EmbeddedDrilling from '../layout/EmbeddedDrilling.vue'
 import {useManagementTabs} from '../composables/useManagementTabs'
@@ -71,11 +73,12 @@ const boreLabel=wellborePath
 const selectedWellName=computed(()=>bore.value?boreLabel(bore.value):'暂无正钻井眼')
 const designOnly=computed(()=>!surveyVersion.value&&!!live.designDetail.value)
 const refreshedAt=computed(()=>live.refreshedAt.value?new Intl.DateTimeFormat('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(live.refreshedAt.value):'—')
-const riskLevel=computed(()=>futureRisk.value?.level||network.value?.operational_risk_level||'未评价')
+const riskLevel=computed(()=>combinedRiskLevel(network.value?.operational_risk_level,futureRisk.value?.level))
 const riskLevelText=computed(()=>({RED:'危险',ORANGE:'警告',YELLOW:'关注',BLUE:'安全',UNKNOWN:'待核验'}[riskLevel.value]||riskLevel.value))
 const riskLabel=computed(()=>network.value?`全井网风险 · ${riskLevelText.value}`:'未评价')
-const connectionLabel=computed(()=>liveError.value?'待处理':designOnly.value?'设计展示 · 等待开钻':network.value?.input_is_current===true?'评价已同步':network.value?'评价待核验':latestReading.value?'已接收测斜':'等待数据')
-const connectionType=computed(()=>liveError.value?'warning':network.value?.input_is_current===true?'success':'info')
+const evaluationComplete=computed(()=>network.value?.input_is_current===true&&network.value?.status==='COMPLETED'&&!network.value?.failed_pairs?.length)
+const connectionLabel=computed(()=>liveError.value?'待处理':designOnly.value?'设计展示 · 等待开钻':evaluationComplete.value?'评价已同步':network.value?'评价待核验':latestReading.value?'已接收测斜':'等待数据')
+const connectionType=computed(()=>liveError.value?'warning':evaluationComplete.value?'success':'info')
 const surveyVersionLabel=computed(()=>{const version=surveyVersion.value||live.designDetail.value;return version?`v${version.version_no} · MD ${formatValue(version.max_md)} m`:'—'})
 const predictionSourceLabel=computed(()=>prediction.value?.source==='TRAINED_MODEL'?'训练模型':prediction.value?.source==='MODEL_ERROR'?'模型执行失败':'未生成模型预测')
 const nearestDistance=computed(()=>network.value?.input_is_current!==false&&network.value?.nearest_pair?.min_distance!=null?`${formatValue(network.value.nearest_pair.min_distance)} m`:'—')

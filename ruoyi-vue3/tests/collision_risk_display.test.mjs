@@ -1,6 +1,26 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mergeRiskSegments,insertRiskBoundaries,evaluationNotice,collisionFailureNotice} from '../src/utils/collisionRiskDisplay.js'
+import {mergeRiskSegments,insertRiskBoundaries,evaluationNotice,collisionFailureNotice,combinedRiskLevel,predictedNetworkRisk} from '../src/utils/collisionRiskDisplay.js'
+
+test('a safe forecast cannot override an actual hazard and missing evidence cannot imply safety',()=>{
+ assert.equal(combinedRiskLevel('RED','BLUE'),'RED')
+ assert.equal(combinedRiskLevel('ORANGE','RED'),'RED')
+ assert.equal(combinedRiskLevel('BLUE','BLUE'),'BLUE')
+ assert.equal(combinedRiskLevel('UNKNOWN','BLUE'),'UNKNOWN')
+ assert.equal(combinedRiskLevel('BLUE','UNKNOWN'),'UNKNOWN')
+ assert.equal(combinedRiskLevel('RED','UNKNOWN'),'RED')
+ assert.equal(combinedRiskLevel('BLUE',null),'BLUE')
+})
+test('forecast risk requires complete current evidence and uses only future measured-depth rows',()=>{
+ const result={status:'COMPLETED',input_is_current:true,results:[{neighbor_well_id:2,profile:[{md:90,risk_level:'RED',sf:.1},{md:110,risk_level:'BLUE',sf:4}]}]}
+ assert.equal(predictedNetworkRisk(result,100).level,'BLUE')
+ for(const invalid of [{...result,status:'INCOMPLETE'},{...result,input_is_current:false},{...result,failed_pairs:[{reason:'missing'}]}])assert.equal(predictedNetworkRisk(invalid,100),null)
+ const unknown={...result,results:[{profile:[{md:110,risk_level:'UNKNOWN'},{md:120,risk_level:'BLUE'}]}]}
+ assert.equal(predictedNetworkRisk(unknown,100),null)
+ result.results[0].profile.push({md:120,operating_risk_level:'RED',sf:.8})
+ assert.equal(predictedNetworkRisk(result,100).level,'RED')
+ assert.equal(predictedNetworkRisk(result,null),null)
+})
 
 test('overlapping well pairs always display the highest engineering risk regardless of order',()=>{
  const segments=[{start_md:0,end_md:100,risk_level:'YELLOW'},{start_md:20,end_md:60,risk_level:'RED'},{start_md:40,end_md:80,risk_level:'ORANGE'}]
@@ -21,6 +41,7 @@ test('a history record without an active job never claims that computation is ru
  assert.doesNotMatch(evaluationNotice({evaluation_state:'REVIEW_REQUIRED'}),/正在|排队/)
  assert.match(evaluationNotice({evaluation_state:'RUNNING'}),/正在计算/)
  assert.match(evaluationNotice({evaluation_state:'NOT_SCHEDULED'}),/检查自动评价设置和输入条件/)
+ assert.match(evaluationNotice({evaluation_state:'NO_NEIGHBORS'}),/没有.*邻井/)
 })
 
 test('a completed current scan clears old failed-job notices and pending repairs suppress old errors',()=>{

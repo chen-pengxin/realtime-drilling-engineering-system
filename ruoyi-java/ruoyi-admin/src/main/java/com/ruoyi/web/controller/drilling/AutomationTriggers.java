@@ -7,7 +7,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /** User-configured gates share durable cursors across browser and service restarts. */
 final class AutomationTriggers {
   private final JdbcTemplate db;
-  AutomationTriggers(JdbcTemplate db){this.db=db;}
+  private final EngineeringConfigService configs;
+  AutomationTriggers(JdbcTemplate db){this(db,new EngineeringConfigService(db));}
+  AutomationTriggers(JdbcTemplate db,EngineeringConfigService configs){this.db=db;this.configs=configs;}
+  private boolean sameConfig(Map<String,Object> last,Map<String,Object> input,String stage){
+    return configs.computationMatches(last.get("config_version"),input.get("engineering_config_version"),stage);
+  }
   record Gate(boolean ready,long delayMillis,String message){}
   Gate data(Map<String,Object> input,String stage,Map<String,Object> policy){
     if(!Set.of("COLLISION","PREDICTION").contains(stage))return new Gate(true,0,"");
@@ -20,7 +25,7 @@ final class AutomationTriggers {
     double oldMd=last.get("last_md")==null?0:((Number)last.get("last_md")).doubleValue();
     double md=((Number)input.get("maximum_md")).doubleValue();
     boolean same=Objects.equals(String.valueOf(last.get("survey_version_id")),String.valueOf(input.get("survey_version_id")));
-    if(same&&Objects.equals(last.get("scope_hash"),input.get("scope_hash"))&&Objects.equals(String.valueOf(last.get("config_version")),String.valueOf(input.get("engineering_config_version"))))return new Gate(false,0,"输入未变化，复用已完成结果");
+    if(same&&Objects.equals(last.get("scope_hash"),input.get("scope_hash"))&&sameConfig(last,input,stage))return new Gate(false,0,"输入未变化，复用已完成结果");
     // A neighbor update must be evaluated even if this reference has no new MD.
     if(!same&&"VERSION_CHANGED".equals(input.get("event_type"))){
       int count=db.queryForObject("SELECT COUNT(*) FROM drilling_survey_station WHERE survey_version_id=? AND md>?",Integer.class,input.get("survey_version_id"),oldMd);
@@ -37,12 +42,14 @@ final class AutomationTriggers {
   }
   boolean replan(Map<String,Object> input,String source,String level,Map<String,Object> policy){
     if(!AutomationPolicy.contains(policy,"replanningSources",source))return false;
+    // Missing evidence cannot clear a previously observed hazard or its latch.
+    if(AutomationPolicy.rank(level)<0)return false;
     if(!Set.of("RED","ORANGE","YELLOW").contains(level)){
       db.update("UPDATE drilling_automation_trigger_state SET high_count=0,triggered=FALSE,last_level=? WHERE field_id=? AND wellbore_id=? AND stage='RISK' AND source_key=?",level,input.get("field_id"),input.get("wellbore_id"),source);return false;
     }
     db.update("INSERT IGNORE INTO drilling_automation_trigger_state(field_id,wellbore_id,stage,source_key) VALUES(?,?,'RISK',?)",input.get("field_id"),input.get("wellbore_id"),source);
     var row=db.queryForMap("SELECT * FROM drilling_automation_trigger_state WHERE field_id=? AND wellbore_id=? AND stage='RISK' AND source_key=? FOR UPDATE",input.get("field_id"),input.get("wellbore_id"),source);
-    boolean sameConfig=Objects.equals(String.valueOf(row.get("config_version")),String.valueOf(input.get("engineering_config_version")));
+    boolean sameConfig=sameConfig(row,input,"COLLISION".equals(source)||"ACTUAL".equals(source)?"COLLISION":"REPLANNING_ASSESSMENT");
     int count=sameConfig?((Number)row.get("high_count")).intValue():0;
     boolean latched=sameConfig&&(Boolean.TRUE.equals(row.get("triggered"))||"1".equals(String.valueOf(row.get("triggered"))));
     boolean high=AutomationPolicy.rank(level)>=AutomationPolicy.rank(policy.get("replanningMinimumLevel"));
@@ -57,7 +64,7 @@ final class AutomationTriggers {
     String source="DEVIATION";
     db.update("INSERT IGNORE INTO drilling_automation_trigger_state(field_id,wellbore_id,stage,source_key) VALUES(?,?,'RISK',?)",input.get("field_id"),input.get("wellbore_id"),source);
     var row=db.queryForMap("SELECT * FROM drilling_automation_trigger_state WHERE field_id=? AND wellbore_id=? AND stage='RISK' AND source_key=? FOR UPDATE",input.get("field_id"),input.get("wellbore_id"),source);
-    boolean same=Objects.equals(String.valueOf(row.get("config_version")),String.valueOf(input.get("engineering_config_version")));
+    boolean same=sameConfig(row,input,"REPLANNING_ASSESSMENT");
     int count=same&&exceeded?((Number)row.get("high_count")).intValue():0;
     boolean latched=same&&exceeded&&(Boolean.TRUE.equals(row.get("triggered"))||"1".equals(String.valueOf(row.get("triggered"))));
     if(exceeded&&(!Objects.equals(String.valueOf(row.get("survey_version_id")),String.valueOf(input.get("survey_version_id")))||!same||count==0))count++;

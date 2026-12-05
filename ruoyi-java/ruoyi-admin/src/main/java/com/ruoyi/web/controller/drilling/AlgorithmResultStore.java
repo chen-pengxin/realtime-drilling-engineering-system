@@ -43,6 +43,7 @@ public class AlgorithmResultStore {
     }
     private void persistCollisionNetwork(Map<String, Object> payload, Map<String, Object> result)
     {
+        if("COMPLETED".equals(result.get("status"))&&!AutomationInputs.rows(result.get("failed_pairs")).isEmpty())result.put("status","INCOMPLETE");
         long phase=System.nanoTime();var phases=new LinkedHashMap<String,Object>();
         // Copy the trusted gateway context, never an algorithm/client claim.
         result.put("evaluation_context",payload.getOrDefault("evaluation_context",Map.of()));

@@ -6,6 +6,18 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 class CollisionAlarmPersistenceTest {
+  @Test void completedLabelWithFailedPairsCannotBePersistedAsSuccess(){
+    var states=new ArrayList<Object>();
+    var db=new JdbcTemplate(){
+      @Override public <T>T queryForObject(String sql,Class<T> type){return type.cast(1L);}
+      @Override public int update(String sql,Object... args){if(sql.contains("INSERT INTO anti_collision_task\n"))states.add(args[7]);return 1;}
+    };
+    var output=new LinkedHashMap<String,Object>(Map.of("status","COMPLETED","failed_pairs",List.of(Map.of("reason","missing profile"))));
+    var payload=Map.<String,Object>of("field_id",13L,"reference_well_id",1L,"reference_survey_version_id",101L,"neighbors",List.of(),"_publish_alarms",false);
+    new AlgorithmResultStore(db,null).save("COLLISION",payload,output,"test");
+    assertEquals("INCOMPLETE",output.get("status"));assertEquals(List.of("INCOMPLETE"),states);
+  }
+
   @Test void safeScreenResolvesTheActiveBusinessAlarmAndRecordsItsTransition() {
     var updates = new ArrayList<String>();
     var db = new JdbcTemplate() {

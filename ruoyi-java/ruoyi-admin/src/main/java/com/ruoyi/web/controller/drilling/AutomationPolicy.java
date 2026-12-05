@@ -72,9 +72,7 @@ public final class AutomationPolicy {
     return contains(policy,"triggerEvents","COLLISION_REPAIR".equals(type)?"STARTUP":"MODEL_CHANGED".equals(type)?"CONFIG_CHANGED":"NEIGHBORS_CHANGED".equals(type)?"SCOPE_CHANGED":type);
   }
   static boolean collisionConfigurationMatches(Map<String,Object> previous,Map<String,Object> current){
-    var a=new TreeMap<String,Object>(previous);var b=new TreeMap<String,Object>(current);
-    a.remove("prediction");b.remove("prediction");
-    return SurveyVersionMetadata.canonical(a).equals(SurveyVersionMetadata.canonical(b));
+    return EngineeringComputationConfig.matches(previous,current,"COLLISION");
   }
   public static int rank(Object level){return switch(String.valueOf(level)){case "RED"->3;case "ORANGE"->2;case "YELLOW"->1;case "BLUE"->0;default->-1;};}
 }

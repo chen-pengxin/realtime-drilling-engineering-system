@@ -11,7 +11,10 @@ public class PredictionAssessmentSupport {
   public PredictionAssessmentSupport(JdbcTemplate db,BuiltinAttitudeService builtin,NativeEngineSupport engine,TrajectoryInputSupport trajectories){this.db=db;this.builtin=builtin;this.engine=engine;this.trajectories=trajectories;}
   Map<String,Object> predict(Long bore,List<Map<String,Object>> stations,Map<String,Object> settings,Map<String,Object> defaults){
     PredictionAssessmentPolicy.validate(settings);
-    if(BuiltinAttitudeService.selected(settings))return builtin.infer(bore,stations,settings,defaults);
+    if(stations==null||stations.isEmpty())throw new IllegalArgumentException("预测缺少有效的实测轨迹");
+    if(BuiltinAttitudeService.selected(settings)){
+      var result=builtin.infer(bore,stations,settings,defaults);PredictionModelResponse.validate(result);return result;
+    }
     if(settings.get("modelVersionId")==null||Objects.toString(settings.get("templateRuntimePath"),"").isBlank())throw new IllegalArgumentException("尚未配置已训练预测模型与推理适配器");
     var models=db.queryForList("SELECT f.object_key FROM model_version m JOIN data_file f ON f.file_id=m.file_id WHERE m.model_version_id=? AND m.status='READY' AND f.status='ACTIVE'",settings.get("modelVersionId"));
     var scripts=db.queryForList("SELECT t.template_id FROM training_template t JOIN data_file f ON f.file_id=t.file_id WHERE t.runtime_path=? AND t.status='ACTIVE' AND f.status='ACTIVE' AND f.file_category='TEMPLATE' AND f.is_template='1'",settings.get("templateRuntimePath"));
@@ -21,7 +24,8 @@ public class PredictionAssessmentSupport {
     inference.put("script",settings.get("templateRuntimePath"));inference.put("device",settings.getOrDefault("device","auto"));inference.put("timeout_seconds",settings.getOrDefault("timeoutSeconds",30));
     double distance=((Number)window.get("rod_length_m")).doubleValue()*((Number)window.get("trend_rods")).intValue();
     inference.put("input",Map.of("contract","drilling.pose-extrapolation.v1","stations",stations,"current_pose",new LinkedHashMap<>(stations.get(stations.size()-1)),"prediction_step",distance,"prediction_steps",PredictionAssessmentPolicy.horizons(settings),"prediction_windows",window));
-    var result=new LinkedHashMap<>(SourceRegistryController.obj(engine.json("/infer",inference).get("result")));result.putIfAbsent("model_version",settings.get("modelVersionId"));return result;
+    var result=new LinkedHashMap<>(SourceRegistryController.obj(engine.json("/infer",inference).get("result")));result.putIfAbsent("model_version",settings.get("modelVersionId"));
+    PredictionModelResponse.validate(result);return result;
   }
   Map<String,Object> attach(Map<String,Object> payload,Map<String,Object> defaults,Map<String,Object> suppliedPrediction){return context(payload,defaults,suppliedPrediction,true);}
   Map<String,Object> forecastContext(Map<String,Object> payload,Map<String,Object> defaults,Map<String,Object> suppliedPrediction){return context(payload,defaults,suppliedPrediction,false);}

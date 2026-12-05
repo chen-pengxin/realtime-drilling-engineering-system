@@ -33,8 +33,9 @@ public class AutomationCoordinator {
       AutomationInputs inputs,NativeEngineSupport engine,EngineeringConfigService configs,
       AlgorithmResultStore results,IncrementalLearningService learning,
       com.ruoyi.web.controller.drilling.centers.CenterTaskSnapshots snapshots){
-    this.db=db;triggers=new AutomationTriggers(db);tx=new TransactionTemplate(manager);this.inputs=inputs;this.engine=engine;
+    this.db=db;tx=new TransactionTemplate(manager);this.inputs=inputs;this.engine=engine;
     this.configs=configs;this.results=results;this.learning=learning;this.snapshots=snapshots;
+    triggers=new AutomationTriggers(db,configs);
   }
   @Scheduled(fixedDelayString="${drilling.automation.poll-ms:200}",initialDelay=20000)
   public void poll(){
@@ -70,11 +71,11 @@ public class AutomationCoordinator {
   /** Repair missing/stale results once per committed scope, shared by all browsers. */
   public Map<String,Object> ensureCollision(Long field,Long bore){
     var policy=AutomationPolicy.from(configs.defaults());
-    if(!AutomationPolicy.stageEnabled(policy,"COLLISION"))return Map.of("status","DISABLED");
+    if(!AutomationPolicy.stageEnabled(policy,"COLLISION")||!AutomationPolicy.eventEnabled(policy,"COLLISION_REPAIR"))return Map.of("status","DISABLED");
     var heads=db.queryForList("SELECT h.survey_version_id,h.trajectory_kind FROM drilling_trajectory_head h JOIN drilling_wellbore b ON b.wellbore_id=h.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? AND b.wellbore_id=? AND b.engineering_status<>'ABANDONED' AND w.status<>'ARCHIVED' ORDER BY h.trajectory_kind",field,bore);
     if(heads.isEmpty())return Map.of("status","NO_INPUT");
     var head=heads.get(0);
-    String key=NativeEngineSupport.hash("collision-repair-v3:"+field+":"+bore+":"+inputs.scopeHash(field)+":"+SurveyVersionMetadata.canonical(configs.defaults())+":"+CollisionEvaluationContext.POLICY);
+    String key=NativeEngineSupport.hash("collision-repair-v4:"+field+":"+bore+":"+inputs.scopeHash(field)+":"+EngineeringComputationConfig.signature(configs.defaults(),"COLLISION")+":"+CollisionEvaluationContext.POLICY);
     return tx.execute(s->{
       db.queryForList("SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id=? FOR UPDATE",bore);
       if(db.queryForObject("SELECT COUNT(*) FROM drilling_automation_job WHERE field_id=? AND wellbore_id=? AND stage IN ('PREPARE','COLLISION') AND status IN ('QUEUED','RUNNING','RETRY')",Integer.class,field,bore)>0)return Map.of("status","QUEUED");
@@ -195,6 +196,9 @@ public class AutomationCoordinator {
       if("PREPARE".equals(stage)){
         if(db.queryForObject("SELECT COUNT(*) FROM drilling_automation_job WHERE field_id=? AND wellbore_id=? AND stage='PREPARE' AND event_id>?",Integer.class,job.get("field_id"),job.get("wellbore_id"),job.get("event_id"))>0){complete(job,"SUPERSEDED",Map.of("message","已合并到较新的输入事件"));return;}
         String eventType=Objects.toString(input.get("event_type"),"VERSION_CHANGED");
+        if("CONFIG_CHANGED".equals(eventType)&&unchangedConfigurationEvent(job)){
+          complete(job,"SUPERSEDED",Map.of("message","计算输入未变化，保留已有结果及其后续任务"));return;
+        }
         var timingContext=CollisionTiming.eventContext(db,job.get("event_id"));
         input=inputs.seal(AutomationInputs.id(job.get("field_id")),AutomationInputs.id(job.get("wellbore_id")),configs.current());
         input.put("event_id",job.get("event_id"));input.put("event_type",eventType);
@@ -294,7 +298,8 @@ public class AutomationCoordinator {
         output.put("input_is_current",fresh);output.put("covered_survey_version_id",bound.get("survey_version_id"));output.put("covered_through_md",bound.get("maximum_md"));
         if(!fresh)output.put("activation_state","OUTDATED");
 
-        results.save(stage,request,output,"closed-loop");triggers.fired(bound,stage);
+        results.save(stage,request,output,"closed-loop");
+        if("COMPLETED".equals(output.get("status"))&&AutomationInputs.rows(output.get("failed_pairs")).isEmpty())triggers.fired(bound,stage);
         if(measurement!=null)results.completeTimingAfterCommit(request,output,measurement,job);
         snapshots.capture("REPLANNING".equals(stage)?"REPLANNING":"COLLISION",AutomationInputs.id(output.get("REPLANNING".equals(stage)?"plan_id":"task_id")),AutomationInputs.id(bound.get("field_id")),bound,Map.of("engineering_config_version",bound.get("engineering_config_version"),"defaults",sealedDefaults),new Timestamp(System.currentTimeMillis()-(long)((System.nanoTime()-started)/1e6)));
         if(!"REPLANNING".equals(stage)&&"COMPLETED".equals(output.get("status"))&&(fresh||conservative)&&AutomationPolicy.enabled(policy,"replanningEnabled")&&DrillingTargetPolicy.current(db,bound.get("field_id"),bound.get("wellbore_id"))){
@@ -360,8 +365,18 @@ public class AutomationCoordinator {
     }));
   }
   private boolean configurationCurrent(Map<String,Object> input,String stage){
-    if("COLLISION".equals(stage))return AutomationPolicy.collisionConfigurationMatches(AutomationInputs.obj(input.get("defaults")),configs.defaults());
-    return Objects.equals(db.queryForObject("SELECT MAX(config_version) FROM drilling_engineering_config",String.class),String.valueOf(input.get("engineering_config_version")));
+    return input.get("defaults") instanceof Map<?,?>&&EngineeringComputationConfig.matches(AutomationInputs.obj(input.get("defaults")),configs.defaults(),stage);
+  }
+  /** Legacy display-only events can already be queued when the service upgrades. */
+  boolean unchangedConfigurationEvent(Map<String,Object> job){
+    var rows=db.queryForList("SELECT job_id FROM drilling_automation_job WHERE field_id=? AND wellbore_id=? AND stage='PREPARE' AND status='SUCCEEDED' AND event_id<? ORDER BY job_id DESC LIMIT 1",job.get("field_id"),job.get("wellbore_id"),job.get("event_id"));
+    if(rows.isEmpty())return false;
+    var snapshots=db.queryForList("SELECT input_json FROM drilling_automation_job WHERE job_id=?",rows.get(0).get("job_id"));
+    if(snapshots.isEmpty())return false;
+    var previous=AutomationInputs.obj(snapshots.get(0).get("input_json"));
+    // Compare every computational setting here, including prediction. A
+    // genuine model/threshold change must still prepare its own stages.
+    return configurationCurrent(previous,null)&&inputs.matchesHeads(previous,false);
   }
   private boolean current(Map<String,Object> input,String stage){return configurationCurrent(input,stage)&&inputs.matchesHeads(input,false);}
   private boolean appendCompatible(Map<String,Object> input,String stage){return configurationCurrent(input,stage)&&inputs.matchesHeads(input,true);}

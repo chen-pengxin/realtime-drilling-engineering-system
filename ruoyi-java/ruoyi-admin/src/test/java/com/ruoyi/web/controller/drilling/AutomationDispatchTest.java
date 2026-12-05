@@ -129,4 +129,22 @@ class AutomationDispatchTest {
   private record CoordinatorClose(AutomationCoordinator coordinator) implements AutoCloseable {
     public void close() { coordinator.close(); }
   }
+
+  @Test void legacyDisplayEventReusesCurrentPreparedInputsButComputationalChangesDoNot(){
+    var previous=new LinkedHashMap<String,Object>(Map.of("defaults",Map.of("scanStep",1,"visualization",Map.of("dash","dash")),"engineering_config_version",25L));
+    var db=new JdbcTemplate(){@Override public List<Map<String,Object>> queryForList(String sql,Object... args){
+      if(sql.startsWith("SELECT job_id")){assertTrue(sql.contains("stage='PREPARE' AND status='SUCCEEDED' AND event_id<?"));return List.of(Map.of("job_id",10L));}
+      assertEquals("SELECT input_json FROM drilling_automation_job WHERE job_id=?",sql);return List.of(Map.of("input_json",previous));
+    }};
+    var defaults=new LinkedHashMap<String,Object>(Map.of("scanStep",1,"visualization",Map.of("dash","solid")));
+    var configs=new EngineeringConfigService(db){@Override public Map<String,Object> defaults(){return defaults;}};
+    boolean[] headsCurrent={true};
+    var inputs=new AutomationInputs(db,null,null){@Override boolean matchesHeads(Map<String,Object> input,boolean append){return headsCurrent[0];}};
+    try(var unused=new CoordinatorClose(new AutomationCoordinator(db,transactions(),null,inputs,null,configs,null,null,null))){
+      var job=Map.<String,Object>of("field_id",13L,"wellbore_id",208L,"event_id",99L);
+      assertTrue(unused.coordinator.unchangedConfigurationEvent(job));
+      defaults.put("scanStep",2);assertFalse(unused.coordinator.unchangedConfigurationEvent(job));
+      defaults.put("scanStep",1);headsCurrent[0]=false;assertFalse(unused.coordinator.unchangedConfigurationEvent(job));
+    }
+  }
 }

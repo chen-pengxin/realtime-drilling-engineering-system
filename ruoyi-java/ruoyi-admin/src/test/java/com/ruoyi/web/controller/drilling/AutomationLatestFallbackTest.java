@@ -27,9 +27,14 @@ class AutomationLatestFallbackTest {
   var out=new LinkedHashMap<String,Object>(Map.of("network_is_current",true,"network",network));
   AutomationController.applyEvaluationState(out,Map.of("status","INCOMPLETE"));
   assertEquals("FAILED",out.get("evaluation_state"));assertEquals(true,out.get("repair_recommended"));
+  assertEquals("UNKNOWN",AutomationInputs.obj(out.get("network")).get("operational_risk_level"));
   assertFalse(AutomationInputs.rows(AutomationInputs.obj(out.get("network")).get("risk_segments")).isEmpty());
   AutomationController.applyEvaluationState(out,Map.of("status","QUEUED"));
   assertEquals("QUEUED",out.get("evaluation_state"));assertEquals(false,out.get("repair_recommended"));
+ }
+ @Test void noNeighborsDoesNotPretendToBeUnscheduledOrSafe(){
+  var out=new LinkedHashMap<String,Object>();AutomationController.applyEvaluationState(out,Map.of("status","NO_NEIGHBORS"));
+  assertEquals("NO_NEIGHBORS",out.get("evaluation_state"));assertEquals(false,out.get("evaluation_complete"));assertEquals(false,out.get("waiting_for_latest"));
  }
  @Test void aCurrentCompletedScanSupersedesAnOldFailedJobWithoutConcealingInvalidInput(){
   var out=new LinkedHashMap<String,Object>(Map.of("network_is_current",true,"network",Map.of("status","COMPLETED","failed_pairs",List.of())));

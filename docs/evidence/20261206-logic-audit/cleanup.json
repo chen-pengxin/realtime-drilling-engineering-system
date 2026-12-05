@@ -1,0 +1,77 @@
+{
+  "drilling_automation_event": {
+    "before": {
+      "maximum": 18713,
+      "count": 14000
+    },
+    "after": {
+      "maximum": 18713,
+      "count": 14000
+    },
+    "unchanged": true
+  },
+  "drilling_automation_job": {
+    "before": {
+      "maximum": 19233,
+      "count": 18910
+    },
+    "after": {
+      "maximum": 19233,
+      "count": 18910
+    },
+    "unchanged": true
+  },
+  "anti_collision_task": {
+    "before": {
+      "maximum": 4213,
+      "count": 4089
+    },
+    "after": {
+      "maximum": 4213,
+      "count": 4089
+    },
+    "unchanged": true
+  },
+  "prediction_task": {
+    "before": {
+      "maximum": 2932,
+      "count": 2887
+    },
+    "after": {
+      "maximum": 2932,
+      "count": 2887
+    },
+    "unchanged": true
+  },
+  "trajectory_plan": {
+    "before": {
+      "maximum": 1285,
+      "count": 1273
+    },
+    "after": {
+      "maximum": 1285,
+      "count": 1273
+    },
+    "unchanged": true
+  },
+  "source_data": {
+    "bores": true,
+    "heads": true,
+    "stations": true,
+    "neighbors": true
+  },
+  "test_configs_removed": [
+    27,
+    28
+  ],
+  "test_audits_removed": [
+    11159,
+    11160,
+    11161,
+    11162,
+    11163
+  ],
+  "active_config": 26,
+  "original_solid_style_preserved": true,
+  "final_extra_business_audits": []
+}

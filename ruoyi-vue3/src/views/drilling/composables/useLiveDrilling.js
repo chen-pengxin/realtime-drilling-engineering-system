@@ -6,7 +6,7 @@ import {ensureCollision} from '@/api/drillingAutomation'
 import { listWellbores, boreNeighbors, boreVersions, trajectoryVersion, registry } from '@/api/drillingRegistry'
 import { listTargets } from '@/api/engineeringLibrary'
 import { predictedNetworkRisk } from '@/utils/realtimeCollision'
-import {evaluationNotice} from '@/utils/collisionRiskDisplay'
+import {evaluationNotice,collisionFailureNotice} from '@/utils/collisionRiskDisplay'
 import {trajectoryColors} from '@/utils/trajectoryColors'
 import { neighborEvaluationMessage } from '@/utils/neighborEvaluationMessage'
 import { isEvaluationNeighbor, hasIncompatibleNeighborSelection } from '@/utils/neighborSelection'
@@ -148,7 +148,7 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
       {
         const saved=await request({url:`/api/drilling/fields/${p}/automation/latest`,params:{wellboreId:chosen.wellbore_id,includeProfiles:false},silentError:true})
         if(!valid())return
-        if(['NOT_SCHEDULED','REVIEW_REQUIRED'].includes(saved.evaluation_state)&&ctx.configForm.algorithmDefaults.automation?.enabled!==false)
+        if((['NOT_SCHEDULED','REVIEW_REQUIRED'].includes(saved.evaluation_state)||saved.repair_recommended)&&ctx.configForm.algorithmDefaults.automation?.enabled!==false)
           await ensureCollision(p,chosen.wellbore_id)
         if(!valid())return
         if(JSON.stringify(network.value)!==JSON.stringify(saved.network||null))network.value=saved.network||null
@@ -156,12 +156,11 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
         const nextPrediction=pose?{points:task.result?.predicted_stations||[pose],source:'TRAINED_MODEL',point:{...pose,predicted:true,source:'PREDICTED_TRAINED_MODEL'},modelVersionId:task.model_version}:null
         if(JSON.stringify(prediction.value)!==JSON.stringify(nextPrediction))prediction.value=nextPrediction
         futureRisk.value=saved.predicted_network?predictedNetworkRisk(saved.predicted_network,lastMeasured?.md):null
-        const failed=(saved.jobs||[]).find(j=>j.stage==='COLLISION'&&['FAILED','INCOMPLETE','WAITING_CONFIGURATION'].includes(j.status))
         if(saved.network_is_current===false&&network.value){
           neighborNotice.value=evaluationNotice(saved);return
         }
-        if(failed)error.value=failed.error_message||JSON.parse(failed.result_json||'{}').message||'后台防碰任务等待处理'
-        else if(!network.value){const waiting=(saved.jobs||[]).find(j=>j.stage==='COLLISION'&&j.status==='NO_NEIGHBORS');neighborNotice.value=waiting?'当前没有符合选择关系、坐标基准和可用性要求的邻井':evaluationNotice(saved)}
+        error.value=collisionFailureNotice(saved)
+        if(!network.value)neighborNotice.value=evaluationNotice(saved)
         if(network.value?.topology_warnings?.length)neighborNotice.value=network.value.topology_warnings.map(w=>w.reason).join('；')
         return
       }

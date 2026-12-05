@@ -1,0 +1,19 @@
+{
+  "visibleBrowser": true,
+  "case": "测试区块 / 测试案例 A / 井1 / 主井眼",
+  "actualVersion": 271,
+  "designVersion": 272,
+  "neighbors": 9,
+  "state": "CURRENT",
+  "task": 4152,
+  "minimumSf": 3.2651259887800705,
+  "minDistance": 6,
+  "styleChangedThroughUI": true,
+  "threeViewsFollowStyle": true,
+  "restoredSolid": true,
+  "scriptErrors": [],
+  "failedBusinessHttp": [],
+  "predictionLoaded": true,
+  "predictionLabel": "已生成预测",
+  "surfacePlanningEnabled": true
+}

@@ -87,7 +87,7 @@ public class AutomationInputs {
   });
   Map<String,Object> collisionContext(Long field,Long bore,Map<String,Object> configuration){
     var defaults=DrillingAlgorithmDefaults.merged(configuration.get("algorithm_defaults_json"));
-    String key=field+":"+bore+":"+CollisionEvaluationContext.scope(db,field)+":"+NativeEngineSupport.hash(SurveyVersionMetadata.canonical(defaults));
+    String key=field+":"+bore+":"+CollisionEvaluationContext.scope(db,field)+":"+NativeEngineSupport.hash(EngineeringComputationConfig.signature(defaults,"COLLISION"));
     var cached=collisionContexts.get(key);if(cached!=null)return cached;
     var sealed=seal(field,bore,configuration,false);
     var context=CollisionEvaluationContext.capture(db,field,sealed.get("survey_version_id"),rows(sealed.get("neighbors")),defaults);

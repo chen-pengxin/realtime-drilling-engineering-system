@@ -41,7 +41,7 @@ public class AutomationController {
     if(heads.isEmpty())return Map.of("jobs",List.of());
     Object version=heads.get(0).get("survey_version_id");out.put("survey_version_id",version);
     var currentConfig=configs.current();var currentDefaults=DrillingAlgorithmDefaults.merged(currentConfig.get("algorithm_defaults_json"));
-    String configuration=String.valueOf(currentConfig.get("config_version")),relations=inputs.relationsHash(fieldId);
+    String relations=inputs.relationsHash(fieldId);
     var jobs=db.queryForList("SELECT job_id,event_id,stage,status,input_json,result_json,error_message,attempts,created_at,started_at,finished_at FROM drilling_automation_job WHERE field_id=? AND wellbore_id=? ORDER BY job_id DESC LIMIT 200",fieldId,wellboreId);
     var selected=new LinkedHashMap<String,Map<String,Object>>();
     for(var job:jobs){
@@ -51,7 +51,7 @@ public class AutomationController {
       if(!includePredicted&&!"COLLISION".equals(stage))continue;
       String resultKey=stage.equals("COLLISION")?"network":stage.equals("PREDICTED_COLLISION")?"predicted_network":"prediction";
       if(out.containsKey(resultKey))continue;
-      boolean compatible="COLLISION".equals(stage)?AutomationPolicy.collisionConfigurationMatches(AutomationInputs.obj(sealed.get("defaults")),currentDefaults):configuration.equals(String.valueOf(sealed.get("engineering_config_version")));
+      boolean compatible=sealed.get("defaults") instanceof Map<?,?>&&EngineeringComputationConfig.matches(AutomationInputs.obj(sealed.get("defaults")),currentDefaults,stage);
       if(!compatible||!Objects.equals(relations,sealed.get("relations_hash")))continue;
       var result=AutomationInputs.obj(job.get("result_json"));
       if(!Set.of("SUCCEEDED","INCOMPLETE","LAGGING").contains(String.valueOf(job.get("status"))))continue;
@@ -111,7 +111,10 @@ public class AutomationController {
         prediction.put("input_is_current",true);out.put("prediction",prediction);break;
       }
     }
-    applyEvaluationState(out,selected.get("COLLISION"));
+    var collision=selected.get("COLLISION");var prepare=selected.get("PREPARE");
+    if(prepare!=null&&Set.of("QUEUED","RUNNING","RETRY").contains(String.valueOf(prepare.get("status")))
+        &&(collision==null||AutomationInputs.id(prepare.get("job_id"))>AutomationInputs.id(collision.get("job_id"))))collision=prepare;
+    applyEvaluationState(out,collision);
     out.put("jobs",new ArrayList<>(selected.values()));return out;
   }
 
@@ -120,9 +123,11 @@ public class AutomationController {
 
     String jobState=collisionJob==null?"":Objects.toString(collisionJob.get("status"),"");
     boolean complete="COMPLETED".equals(network.get("status"))&&AutomationInputs.rows(network.get("failed_pairs")).isEmpty();
+    out.put("evaluation_complete",complete);
     String state=Boolean.TRUE.equals(out.get("network_is_current"))&&complete?"CURRENT":
       Set.of("RUNNING","DISPATCHED").contains(jobState)?"RUNNING":
       Set.of("QUEUED","PENDING","RETRY").contains(jobState)?"QUEUED":
+      "NO_NEIGHBORS".equals(jobState)?"NO_NEIGHBORS":
       "INCOMPLETE".equals(network.get("status"))?"FAILED":
       Set.of("FAILED","INCOMPLETE","WAITING_CONFIGURATION","WAITING_INPUT","WAITING_APPROVAL","WAITING_NEIGHBORS").contains(jobState)?"FAILED":
       network.isEmpty()?"NOT_SCHEDULED":"REVIEW_REQUIRED";
@@ -133,6 +138,9 @@ public class AutomationController {
     out.put("repair_recommended","FAILED".equals(state)&&missingProfiles);
     if(!network.isEmpty()){
       network.put("evaluation_state",state);network.put("data_pending",pending);
+      if(!complete){
+        network.put("operating_risk_level","UNKNOWN");network.put("operational_risk_level","UNKNOWN");network.put("risk_level","UNKNOWN");
+      }
       if(!Boolean.TRUE.equals(out.get("network_is_current"))){
         network.put("risk_segments",List.of());network.put("nearest_pair",null);network.put("minimum_sf",null);network.put("min_distance",null);
         network.put("results",List.of());network.put("results_unchanged",false);network.put("operating_risk_level","UNKNOWN");
@@ -185,12 +193,15 @@ public class AutomationController {
       @RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="20") int limit){
     DrillingDataScope.current().requireAccess(fieldId);
     if(page<1||limit<1||limit>100)throw new IllegalArgumentException("防碰明细分页参数无效");
+    var task=db.queryForList("SELECT threshold_json FROM anti_collision_task WHERE field_id=? AND task_id=?",fieldId,taskId);
+    if(task.isEmpty())throw new IllegalArgumentException("所选防碰任务不存在于当前工程");
+    var thresholds=AutomationInputs.obj(task.get(0).get("threshold_json"));
     long start=(long)(page-1)*limit,total=0;var selected=new ArrayList<Map<String,Object>>();
     for(var raw:db.queryForList("SELECT r.result_json FROM anti_collision_result r JOIN anti_collision_task t ON t.task_id=r.task_id WHERE t.field_id=? AND t.task_id=? ORDER BY r.result_id",fieldId,taskId)){
       var pair=CollisionProfileBlocks.expand(db,AutomationInputs.obj(raw.get("result_json")));var profile=AutomationInputs.rows(pair.get("profile"));
       var points=new LinkedHashMap<String,Map<String,Object>>();
-      var center=profile.stream().filter(r->AlarmEvaluationRange.number(r.get("center_distance"),Double.POSITIVE_INFINITY)<=5).toList();
-      var sf=profile.stream().filter(r->AlarmEvaluationRange.number(r.get("sf"),Double.POSITIVE_INFINITY)<=1.5).toList();
+      var center=profile.stream().filter(r->AlarmEvaluationRange.number(r.get("center_distance"),Double.POSITIVE_INFINITY)<=AlarmEvaluationRange.number(thresholds.get("redDistance"),5)).toList();
+      var sf=profile.stream().filter(r->AlarmEvaluationRange.number(r.get("sf"),Double.POSITIVE_INFINITY)<=AlarmEvaluationRange.number(thresholds.get("yellowSf"),2.5)).toList();
       var candidates=new ArrayList<Map<String,Object>>();candidates.addAll(center);candidates.addAll(sf);
       if(center.isEmpty())profile.stream().min(Comparator.comparingDouble(r->AlarmEvaluationRange.number(r.get("center_distance"),Double.POSITIVE_INFINITY))).ifPresent(candidates::add);
       if(sf.isEmpty())profile.stream().filter(r->r.get("sf") instanceof Number).min(Comparator.comparingDouble(r->AlarmEvaluationRange.number(r.get("sf"),Double.POSITIVE_INFINITY))).ifPresent(candidates::add);

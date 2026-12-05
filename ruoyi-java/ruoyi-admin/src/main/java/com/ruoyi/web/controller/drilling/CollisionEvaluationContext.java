@@ -21,6 +21,10 @@ final class CollisionEvaluationContext {
     return new LinkedHashMap<>(Map.of("policy_version",POLICY,"scope_hash",scope(db,field,reference),"reference_version",reference,"neighbor_versions",versions,"defaults",defaults));
   }
   static boolean matches(Map<String,Object> saved,Map<String,Object> current){
-    return POLICY.equals(saved.get("policy_version"))&&SurveyVersionMetadata.canonical(saved).equals(SurveyVersionMetadata.canonical(current));
+    if(!POLICY.equals(saved.get("policy_version"))||!(saved.get("defaults") instanceof Map<?,?>)||!(current.get("defaults") instanceof Map<?,?>))return false;
+    var a=new TreeMap<String,Object>(saved);var b=new TreeMap<String,Object>(current);
+    a.remove("defaults");b.remove("defaults");
+    return SurveyVersionMetadata.canonical(a).equals(SurveyVersionMetadata.canonical(b))
+        &&AutomationPolicy.collisionConfigurationMatches(AutomationInputs.obj(saved.get("defaults")),AutomationInputs.obj(current.get("defaults")));
   }
 }
