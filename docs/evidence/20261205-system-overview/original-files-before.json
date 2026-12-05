@@ -1,0 +1,16 @@
+{
+  "docs/实时数据自动处理与轨迹决策流程.md": "4208b33aa0e7bd0891f81d9d1d18774bed8eebedbc0aa9b7ac370239873c8345",
+  "docs/SYT5435与轨迹关键问题公式对照.md": "bd6822a3e67b9b409b14eba6178f7a94ec0a1442e0241275db472b2d5d41be35",
+  "docs/diagrams/automation-20261205/01-realtime-ingest.drawio": "fa250a65c1f9f07cc556a15666105e148a653b7caafae5d8b430994c82337925",
+  "docs/diagrams/automation-20261205/01-realtime-ingest.svg": "8e7203f79f37d1d8db9ee061dc3b642383c77196b75e2192b213fdcce50eddd8",
+  "docs/diagrams/automation-20261205/02-automation-collision.drawio": "fc8ebe713cad91bfa2327df05893c67d40130546f2f5c48e9bde984a2194ce2d",
+  "docs/diagrams/automation-20261205/02-automation-collision.svg": "6d12fb6660565d2d3c8e6b44648dbe60e7ba6915dfa69370b60fea7fca94b3ab",
+  "docs/diagrams/automation-20261205/03-prediction-planning.drawio": "8c9c3998fa6411e109d7e44f2e2aa31e25256c97c840bb2ca6d02e3860a74412",
+  "docs/diagrams/automation-20261205/03-prediction-planning.svg": "97c2e6b977303675aee5f19f035b32ca7f52502233ceafa2b4bf4f7dde910654",
+  "docs/diagrams/automation-20261205/04-publication-faults.drawio": "852a889e47f8c29eafd89b2b7b426f70851ceeeffe97b87f439bacc6ef839aca",
+  "docs/diagrams/automation-20261205/04-publication-faults.svg": "83dbe958ecc65b8b3757692df7c123036a258019b764694c1b35956cc16c714f",
+  "docs/diagrams/automation-20261205/05-sequence-realtime.drawio": "6365a29de974594f267515aab1a2936b62b47d431cc53b3b822a447088292b74",
+  "docs/diagrams/automation-20261205/05-sequence-realtime.svg": "953dd429287581c6ee930d6e89427162d9c3d5759394783a37b1d5e4fe80aaa4",
+  "docs/diagrams/automation-20261205/06-sequence-repair.drawio": "e8e8508e3f0a98757fc71852e5d0533b4e5ce7cbb0e92c2af5a7b29423045ddf",
+  "docs/diagrams/automation-20261205/06-sequence-repair.svg": "c8c95f3ddac4787caaf1239e9e50f934b59a61392d1aff2d0f65c82feadc40ab"
+}

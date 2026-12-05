@@ -1,0 +1,82 @@
+{
+  "visibleBrowser": true,
+  "images": [
+    {
+      "src": "diagrams/system-overview-20261205/system-complete-flow.svg",
+      "complete": true,
+      "width": 4600,
+      "height": 14592
+    },
+    {
+      "src": "diagrams/system-overview-20261205/system-complete-sequence.svg",
+      "complete": true,
+      "width": 5651,
+      "height": 13957
+    }
+  ],
+  "links": [
+    {
+      "url": "http://127.0.0.1:8767/docs/diagrams/system-overview-20261205/system-complete-flow.svg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8767/docs/diagrams/system-overview-20261205/system-complete-flow.drawio",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8767/docs/diagrams/system-overview-20261205/system-complete-sequence.svg",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8767/docs/diagrams/system-overview-20261205/system-complete-sequence.drawio",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8767/docs/evidence/20261205-automation/tcp-fifo-current.png",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8767/docs/evidence/20261205-automation/tcp-full-path.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8767/docs/evidence/20261205-automation/replanning-after-tcp.png",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8767/docs/SYT5435%E4%B8%8E%E8%BD%A8%E8%BF%B9%E5%85%B3%E9%94%AE%E9%97%AE%E9%A2%98%E5%85%AC%E5%BC%8F%E5%AF%B9%E7%85%A7.md",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8767/docs/evidence/20261205-automation/automation-boundaries.png",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8767/docs/evidence/20261205-automation/tcp-reference-required.png",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8767/docs/evidence/20261205-automation/verification.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8767/docs/evidence/20261205-automation/cleanup.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8767/docs/evidence/20261205-automation/effective-configuration.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8767/docs/evidence/20261205-system-overview/original-files-before.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8767/docs/evidence/20261205-system-overview/validation.json",
+      "status": 200
+    }
+  ],
+  "errors": [],
+  "tables": 14,
+  "businessPagesOpened": false
+}
