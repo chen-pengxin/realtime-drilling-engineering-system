@@ -12,7 +12,7 @@
       <div class="live-grid" :class="{'with-settings':settingsOpen}">
         <aside class="telemetry-panel">
           <div class="panel-heading"><h3>实时数据</h3><span>最新测斜点</span></div>
-          <WellboreSelect :model-value="boreId" :rows="bores" style="margin-bottom:12px" @change="live.selectBore" />
+          <p class="selected-bore">{{selectedWellName}}</p>
           <div class="telemetry-list">
             <div v-for="item in telemetry" :key="item.label" class="telemetry-item">
               <span>{{ item.label }}</span><b>{{ item.value }}<em v-if="item.unit"> {{ item.unit }}</em></b>
@@ -46,7 +46,10 @@ const sceneCamera=ref(null)
 function onSceneCamera(event){sceneCamera.value=event.camera;profileAzimuth.value=event.azimuth}
 import TrajectoryViewSettings from '../layout/TrajectoryViewSettings.vue'
 import {provideTrajectoryAppearance} from '../composables/useTrajectoryAppearance'
-import WellboreSelect from '@/views/drilling/layout/WellboreSelect.vue'
+import {useDrillingContext} from '../composables/useDrillingContext'
+import {watch} from 'vue'
+const selectedContext=useDrillingContext()
+watch([selectedContext.fieldId,selectedContext.selectedWellboreId],()=>live.refresh({force:true}))
 import {wellborePath} from '@/utils/wellboreHierarchy'
 import {defineAsyncComponent} from 'vue'
 import EmbeddedDrilling from '../layout/EmbeddedDrilling.vue'

@@ -12,6 +12,8 @@ const fieldId = ref(Number(localStorage.getItem('drilling.fieldId')) || null)
 // wellbore can re-check once, while opening a project/file page cannot.
 const activeWellboreId = ref(Number(localStorage.getItem('drilling.activeWellboreId')) || null)
 const liveWellboreId = ref(null)
+const selectedWellboreId = ref(null)
+const wellboreStatus = ref('')
 const currentConfig = ref(null)
 const wells = ref([])
 const fieldFiles = ref([])
@@ -92,6 +94,7 @@ async function loadFieldContext(options = {}) {
 
 function selectField(value, options = {}) {
   fieldId.value = value
+  if (!options.preserveWellbore) selectedWellboreId.value = null
   activeWellboreId.value = null
   liveWellboreId.value = null
   localStorage.removeItem('drilling.activeWellboreId')
@@ -108,5 +111,5 @@ function thresholdsPayload() {
 }
 
 export function useDrillingContext() {
-  return { fields, fieldId, activeWellboreId, liveWellboreId, currentConfig, wells, fieldFiles, loading, configForm, currentFieldName, defaults, loadFields, loadFieldContext, selectField, errorModelPayload, thresholdsPayload }
+  return { fields, fieldId, activeWellboreId, liveWellboreId, selectedWellboreId, wellboreStatus, currentConfig, wells, fieldFiles, loading, configForm, currentFieldName, defaults, loadFields, loadFieldContext, selectField, errorModelPayload, thresholdsPayload }
 }

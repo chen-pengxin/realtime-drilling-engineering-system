@@ -1,0 +1,120 @@
+{
+  "source_sha256": {
+    "实钻轨迹.xlsx": "7dd64007be030a8e60f7b0d1516295c477cfa1675cfafc3bbb6fe0cf655ce7f6",
+    "设计文档.docx": "c68d1dfe3cf8778f74b8f0cbf93b4c1676a047229546ec22cfb04e34e28f6427"
+  },
+  "prefix_stations": 101,
+  "config_version": 25,
+  "planes": {
+    "normal": {
+      "enabled": true,
+      "threshold_m": 90
+    },
+    "vertical": {
+      "enabled": true,
+      "threshold_m": 90
+    },
+    "horizontal": {
+      "enabled": true,
+      "threshold_m": 90
+    }
+  },
+  "windows": {
+    "zero_length_m": 10,
+    "rod_length_m": 9,
+    "control_rods": 1,
+    "trend_rods": 3
+  },
+  "cases": [
+    {
+      "name": "01-增斜",
+      "end_md": 1200.0,
+      "inclination": 10.0,
+      "azimuth": 109.69776,
+      "scene": "DEVIATION",
+      "normal_m": 145.0885391411439,
+      "inclination_component_m": -145.08853395989254,
+      "lateral_component_m": 0.03877473861975744,
+      "nearest_centerline_m": null,
+      "model_version": "att_t2_des_v1",
+      "model_elapsed_ms": 50.831,
+      "design": "原始设计",
+      "stations": 1201
+    },
+    {
+      "name": "02-降斜",
+      "end_md": 1200.0,
+      "inclination": 30.0,
+      "azimuth": 109.69776,
+      "scene": "DEVIATION",
+      "normal_m": 145.18193228731408,
+      "inclination_component_m": 145.18192917501506,
+      "lateral_component_m": 0.030061589482308193,
+      "nearest_centerline_m": null,
+      "model_version": "att_t2_des_v1",
+      "model_elapsed_ms": 11.272,
+      "design": "原始设计",
+      "stations": 1201
+    },
+    {
+      "name": "03-扭方位",
+      "end_md": 1500.0,
+      "inclination": 20.0,
+      "azimuth": 153.69776000000002,
+      "scene": "DEVIATION",
+      "normal_m": 162.49967827424084,
+      "inclination_component_m": -48.79727833903939,
+      "lateral_component_m": 154.99990666427544,
+      "nearest_centerline_m": null,
+      "model_version": "att_t2_des_v1",
+      "model_elapsed_ms": 12.512,
+      "design": "原始设计",
+      "stations": 1501
+    },
+    {
+      "name": "04-稳斜微调",
+      "end_md": 1700.0,
+      "inclination": 20.75,
+      "azimuth": 109.69776,
+      "scene": "DEVIATION",
+      "normal_m": 151.35148485395442,
+      "inclination_component_m": 151.35148116038798,
+      "lateral_component_m": 0.03343730729444161,
+      "nearest_centerline_m": null,
+      "model_version": "att_t2_des_v1",
+      "model_elapsed_ms": 12.381,
+      "design": "原始设计",
+      "stations": 1701
+    },
+    {
+      "name": "05-水平微调",
+      "end_md": 5000.0,
+      "inclination": 90.8,
+      "azimuth": 109.69776007593912,
+      "scene": "DEVIATION",
+      "normal_m": 188.96076537087615,
+      "inclination_component_m": 188.96076446374036,
+      "lateral_component_m": -0.018515564975062633,
+      "nearest_centerline_m": null,
+      "model_version": "att_t2_des_v1",
+      "model_elapsed_ms": 26.979,
+      "design": "水平段测试设计",
+      "stations": 5003
+    },
+    {
+      "name": "06-绕障",
+      "end_md": 1500.0,
+      "inclination": 20.0,
+      "azimuth": 109.69776,
+      "scene": "COLLISION",
+      "normal_m": 0.0524009494423929,
+      "inclination_component_m": -0.040312035266540466,
+      "lateral_component_m": 0.0334783409853806,
+      "nearest_centerline_m": 0.34044471491712225,
+      "model_version": "att_t2_des_v1",
+      "model_elapsed_ms": 11.341,
+      "design": "原始设计",
+      "stations": 1501
+    }
+  ]
+}

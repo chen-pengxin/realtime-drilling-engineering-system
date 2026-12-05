@@ -1,0 +1,80 @@
+[
+  {
+    "case": "01-增斜",
+    "source_id": 1614,
+    "stations": 1201,
+    "max_errors": {
+      "md": 0.0,
+      "inclination": 4.440892098500626e-16,
+      "azimuth": 0.0,
+      "north": 0.0,
+      "east": 0.0,
+      "tvd": 2.2737367544323206e-13
+    }
+  },
+  {
+    "case": "03-扭方位",
+    "source_id": 1615,
+    "stations": 1501,
+    "max_errors": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 2.842170943040401e-14,
+      "north": 0.0,
+      "east": 0.0,
+      "tvd": 2.2737367544323206e-13
+    }
+  },
+  {
+    "case": "02-降斜",
+    "source_id": 1616,
+    "stations": 1201,
+    "max_errors": {
+      "md": 0.0,
+      "inclination": 3.552713678800501e-15,
+      "azimuth": 0.0,
+      "north": 0.0,
+      "east": 0.0,
+      "tvd": 1.1368683772161603e-13
+    }
+  },
+  {
+    "case": "04-稳斜微调",
+    "source_id": 1617,
+    "stations": 1701,
+    "max_errors": {
+      "md": 0.0,
+      "inclination": 3.552713678800501e-15,
+      "azimuth": 0.0,
+      "north": 0.0,
+      "east": 0.0,
+      "tvd": 2.2737367544323206e-13
+    }
+  },
+  {
+    "case": "06-绕障",
+    "source_id": 1618,
+    "stations": 1501,
+    "max_errors": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0,
+      "north": 0.0,
+      "east": 0.0,
+      "tvd": 2.2737367544323206e-13
+    }
+  },
+  {
+    "case": "05-水平微调",
+    "source_id": 1619,
+    "stations": 5003,
+    "max_errors": {
+      "md": 0.0,
+      "inclination": 1.4210854715202004e-14,
+      "azimuth": 0.0,
+      "north": 0.0,
+      "east": 0.0,
+      "tvd": 4.547473508864641e-13
+    }
+  }
+]

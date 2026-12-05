@@ -9,9 +9,9 @@
   </el-descriptions>
   <el-collapse :model-value="['scan','sf','projection']" @change="refreshCharts">
    <el-collapse-item title="井轨道防碰扫描数据" name="scan">
-    <el-table v-loading="tableLoading" :data="scanRows" border stripe max-height="360" style="min-width:1420px" empty-text="暂无防碰扫描数据">
-     <el-table-column label="序号" width="72" align="center"><template #default="s">{{(scanPage-1)*scanLimit+s.$index+1}}</template></el-table-column>
-     <el-table-column prop="neighbor_name" label="井号 / 井眼" min-width="180"/>
+    <el-table v-loading="tableLoading" :data="scanRows" border stripe max-height="360" style="width:100%;min-width:0" empty-text="暂无防碰扫描数据">
+     <el-table-column label="序号" fixed="left" width="72" align="center"><template #default="s">{{(scanPage-1)*scanLimit+s.$index+1}}</template></el-table-column>
+     <el-table-column prop="neighbor_name" label="井号 / 井眼" fixed="left" min-width="180" show-overflow-tooltip/>
      <QuantityColumn prop="md" label="本井井深（m）" width="125"/>
      <QuantityColumn prop="neighbor_md" label="邻井钻井井深（m）" width="145"/>
      <QuantityColumn prop="center_distance" label="两井间中心距离（m）" width="165"/>
@@ -29,6 +29,7 @@
    </el-collapse-item>
    <el-collapse-item title="邻井防碰安全系数示意图" name="sf">
     <div class="chart-toolbar"><el-select v-model="selectedId" placeholder="选择邻井 / 井眼" style="min-width:240px"><el-option v-for="p in rows" :key="pairKey(p)" :label="name(p)" :value="pairKey(p)"/></el-select><span v-if="selectedPair">最小 SF {{fmt(selectedPair.sf)}}，中心距 {{lengthText(selectedPair.min_distance)}}</span></div>
+    <div v-if="selectedPair?.profile?.length" class="threshold-legend"><span v-for="entry in thresholdEntries" :key="entry.label"><i :style="{borderColor:entry.color}" />{{entry.label}} SF = {{entry.value}}</span></div>
     <div v-if="selectedPair?.profile?.length" ref="sfChart" class="curve-chart" aria-label="邻井防碰安全系数示意图"/>
     <el-empty v-else :description="profileLoading?'正在读取安全系数曲线':'暂无安全系数曲线'" :image-size="48" />
     <el-alert v-if="chartError" :title="chartError" type="error" :closable="false" />
@@ -52,6 +53,7 @@ import {riskColors,riskLabels,trajectoryColors} from '@/utils/trajectoryColors'
 import TrajectoryPlot from '@/components/TrajectoryPlot'
 import {createPlotScheduler} from '@/utils/plotScheduler'
 const props=defineProps({loading:Boolean,network:Object,neighbors:{type:Array,default:()=>[]},trajectories:{type:Array,default:()=>[]},hidden:{type:Array,default:()=>[]},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},thresholds:{type:Object,default:()=>({})},alarms:{type:Array,default:()=>[]}})
+const thresholdEntries=computed(()=>[['危险界限','#dc2626',props.thresholds.redSf??props.thresholds.red_sf],['警告界限','#ea580c',props.thresholds.orangeSf??props.thresholds.orange_sf],['关注界限','#ca8a04',props.thresholds.yellowSf??props.thresholds.yellow_sf]].filter(([, ,v])=>v!=null&&Number.isFinite(Number(v))).map(([label,color,value])=>({label,color,value})))
 const scanPage=ref(1),scanLimit=ref(20),selectedId=ref(),sfChart=ref(),chartError=ref('');let P,disposed=false,revision=0,resizeObserver
 const emit=defineEmits(['visibility-change'])
 const {configForm,fieldId}=useDrillingContext(),unitPolicy=computed(()=>configForm.algorithmDefaults.quantityUnits||{})
@@ -129,13 +131,12 @@ async function renderCharts(){
  const pair=selectedPair.value,sfTarget=sfChart.value,current=revision;if(!pair||!sfTarget)return
  const valid=()=>!disposed&&current===revision&&sfTarget.isConnected
  try{P=P||await loadPlotly();if(!valid())return;const palette=chartPalette(),profile=pair.profile||[]
-  const threshold=props.thresholds||{},shapes=[]
-  for(const [value,color,label] of [[threshold.redSf??threshold.red_sf,'#dc2626','危险界限'],[threshold.orangeSf??threshold.orange_sf,'#ea580c','警告界限'],[threshold.yellowSf??threshold.yellow_sf,'#ca8a04','关注界限']])if(Number.isFinite(Number(value)))shapes.push({type:'line',x0:0,x1:1,xref:'paper',y0:Number(value),y1:Number(value),line:{color,dash:'dash',width:1},label:{text:label,font:{size:10}}})
+  const shapes=[]
+  for(const {value,color} of thresholdEntries.value)shapes.push({type:'line',x0:0,x1:1,xref:'paper',y0:Number(value),y1:Number(value),line:{color,dash:'dash',width:1}})
   const {reference,neighbor}=matchingTrajectories(pair),planned=props.trajectories.some(t=>String(t.kind).toUpperCase()==='PLANNED')
   const referenceLabel=reference?.label||(planned?'再规划段':'正钻井实钻轨迹')
-  const neighborLabel=name(pair)
-  const sfTraces=[{x:profile.map(r=>length(r.md)),y:profile.map(r=>(r.sf??r.operating_sf)==null?null:Number(r.sf??r.operating_sf)),name:`${neighborLabel} · 分离系数`,type:'scatter',mode:'lines',line:{color:trajectoryColors.ACTUAL,width:2.2},customdata:profile.map(r=>[length(r.neighbor_md),length(r.center_distance),r.risk_level]),hovertemplate:`${referenceLabel}<br>井深 MD %{x:.2f} ${lengthUnit.value}<br>分离系数 %{y:.3f}<br>邻井 MD %{customdata[0]:.2f} ${lengthUnit.value}<br>中心距 %{customdata[1]:.3f} ${lengthUnit.value}<extra></extra>`}]
-  await P.react(sfTarget,sfTraces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:`井深 MD（${lengthUnit.value}）`},showgrid:props.grid,gridcolor:palette.border},yaxis:{title:{text:'分离系数'},showgrid:props.grid,gridcolor:palette.border, rangemode:'tozero'},shapes,showlegend:props.legend,legend:{orientation:'h'},margin:{l:60,r:25,t:20,b:55}},{...plotConfig,modeBarButtons:[['toImage'],['zoom2d','pan2d','zoomIn2d','zoomOut2d',{name:'聚焦局部',icon:P.Icons.zoom_plus,click:focusProfile},{name:'重置全井视图',icon:P.Icons.home||P.Icons.autoscale,click:()=>P.relayout(sfTarget,{'xaxis.autorange':true,'yaxis.autorange':true})}]]})
+  const sfTraces=[{x:profile.map(r=>length(r.md)),y:profile.map(r=>(r.sf??r.operating_sf)==null?null:Number(r.sf??r.operating_sf)),name:'分离系数',type:'scatter',mode:'lines',line:{color:trajectoryColors.ACTUAL,width:2.2},customdata:profile.map(r=>[length(r.neighbor_md),length(r.center_distance),r.risk_level]),hovertemplate:`${referenceLabel}<br>井深 MD %{x:.2f} ${lengthUnit.value}<br>分离系数 %{y:.3f}<br>邻井 MD %{customdata[0]:.2f} ${lengthUnit.value}<br>中心距 %{customdata[1]:.3f} ${lengthUnit.value}<extra></extra>`}]
+  await P.react(sfTarget,sfTraces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:`井深 MD（${lengthUnit.value}）`,standoff:14},automargin:true,showgrid:props.grid,gridcolor:palette.border},yaxis:{title:{text:'分离系数',standoff:12},automargin:true,showgrid:props.grid,gridcolor:palette.border, rangemode:'tozero'},shapes,showlegend:props.legend,legend:{orientation:'h',y:1.02,yanchor:'bottom',maxheight:45},margin:{l:65,r:25,t:48,b:70}},{...plotConfig,modeBarButtons:[['toImage'],['zoom2d','pan2d','zoomIn2d','zoomOut2d',{name:'聚焦局部',icon:P.Icons.zoom_plus,click:focusProfile},{name:'重置全井视图',icon:P.Icons.home||P.Icons.autoscale,click:()=>P.relayout(sfTarget,{'xaxis.autorange':true,'yaxis.autorange':true})}]]})
   if(!valid()){P.purge(sfTarget);return}
   chartError.value=''
   resizeObserver?.disconnect()
@@ -157,5 +158,5 @@ onDeactivated(releaseCharts)
 onBeforeUnmount(()=>{renderer.dispose();releaseCharts()})
 </script>
 <style scoped>
-.collision-results{min-width:0}.chart-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:var(--el-text-color-secondary)}.curve-chart,.projection-chart{height:320px;min-width:0}.el-collapse{margin-top:12px}.el-select{max-width:100%}
+.collision-results{min-width:0;max-width:100%;width:100%}.threshold-legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;padding:4px 0}.threshold-legend span{display:inline-flex;align-items:center;gap:6px}.threshold-legend i{width:24px;border-top:2px dashed}.collision-results :deep(.el-table .cell){overflow-wrap:anywhere;white-space:normal}.collision-results :deep(.pagination-container){height:auto;min-height:42px;overflow-x:auto}.chart-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:var(--el-text-color-secondary)}.curve-chart,.projection-chart{height:320px;min-width:0}.el-collapse{margin-top:12px}.el-select{max-width:100%}
 </style>

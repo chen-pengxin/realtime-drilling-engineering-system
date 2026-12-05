@@ -3,14 +3,13 @@
   <el-alert v-if="!loadingTargets && !targetBores.length" :title="noDrillingTargetMessage" type="info" show-icon :closable="false" class="pose-error" />
   <el-alert v-if="viewingHistory" :title="`正在查看历史结果：${boreLabel(selectedBore)}（只读）`" type="info" :closable="false" class="pose-error" />
   <el-alert v-if="predictionPending || predictionStale" :title="predictionPending?'正在等待对应版本的预测结果；上次结果暂供参考':'当前展示上一输入版本的预测，仅供参考；最新输入尚无可用预测结果'" type="info" :closable="false" class="pose-error" />
+  <el-alert v-if="!loadingTargets && boreId && !targetEligible && !viewingHistory" title="当前井眼不参与轨迹预测：设计井可在再规划页面调整，已钻井可查看历史结果。" type="info" :closable="false" class="pose-error" />
   <el-alert v-if="stageNotice" :title="stageNotice" type="info" :closable="false" class="pose-error" />
   <div class="pose-workspace">
     <aside class="pose-panel">
       <header class="pose-panel-header"><h3>预测输入</h3></header>
       <div class="pose-panel-body">
         <el-form label-position="top">
-          <el-form-item :label="viewingHistory?'历史井眼（只读）':'正钻井眼'"><div v-if="viewingHistory">{{boreLabel(selectedBore)}}</div><WellboreSelect v-else v-model="boreId" :rows="targetBores" @change="changeWell" /></el-form-item>
-          <el-form-item label="测斜数据版本"><el-select v-model="versionId" :disabled="viewingHistory" @change="changeVersion"><el-option v-for="version in versions" :key="version.survey_version_id" :value="version.survey_version_id" :label="`v${version.version_no} · MD ${formatNumber(version.max_md, 1)}`" /></el-select></el-form-item>
           <el-form-item label="向前预测距离"><QuantityInput quantity="length" canonical-unit="m" :model-value="predictionRange.trend" :controls="false" disabled /><router-link to="/drilling/basic/config?tab=4">工程闭环配置</router-link></el-form-item>
           <el-form-item label="推理设备"><el-select v-model="form.device" @change="clearPrediction"><el-option label="自动选择" value="auto"/><el-option label="CPU" value="cpu"/><el-option label="GPU 0" value="cuda:0"/></el-select></el-form-item>
           <el-form-item label="实时跟随"><el-switch v-model="autoFollow" :disabled="!targetEligible || viewingHistory" active-text="跟随最新测斜版本" /></el-form-item>
@@ -60,7 +59,6 @@
 const sceneCamera=ref(null)
 function onSceneCamera(event){sceneCamera.value=event.camera;azimuth.value=event.azimuth}
 import {predictionDistances} from '@/utils/predictionAssessment'
-import WellboreSelect from '@/views/drilling/layout/WellboreSelect.vue'
 import { computed, onMounted, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { listModels, listPredictionTasks, startPrediction } from '@/api/drilling'
@@ -76,7 +74,7 @@ import {trajectoryIdentity} from '@/utils/wellboreHierarchy'
 import {drillingTargets,noDrillingTargetMessage,drillingStageNotice} from '@/utils/drillingTarget'
 import TrajectoryViewSettings from '../../layout/TrajectoryViewSettings.vue'
 import {provideTrajectoryAppearance} from '../../composables/useTrajectoryAppearance'
-const { fieldId, wells, configForm, loadFields, loadFieldContext } = useDrillingContext()
+const { fieldId, selectedWellboreId, wells, configForm, loadFields, loadFieldContext } = useDrillingContext()
 const neighborTracks=ref([]),referenceFrame=ref(null)
 const bores=ref([]),boreId=ref(null),measuredPlot=ref([]),wellId=ref(null), versionId=ref(null), versions=ref([]), measured=ref([]), task=ref(null), models=ref([]), history=ref([]), learning=ref(null)
 const boreLabel=b=>[b?.block_name,b?.field_name,b?.well_name||b?.well_code,b?.wellbore_name||b?.wellbore_code].filter(Boolean).join(' / ')
@@ -211,7 +209,7 @@ async function refresh() {
     const rows=await listWellbores(id)
     if(disposed||request!==refreshGeneration||id!==fieldId.value)return
     bores.value=rows;loadingTargets.value=false
-    if(!targetEligible.value)boreId.value=targetBores.value.find(b=>b.actual_version_id)?.wellbore_id||targetBores.value[0]?.wellbore_id||null
+    boreId.value=selectedWellboreId.value||null
     await loadHistory()
     await changeWell()
   } catch(e) { if(request===refreshGeneration) error.value=e.message||'加载预测工作区失败' }
@@ -225,7 +223,7 @@ async function follow(update={}) {
   if(disposed||id!==fieldId.value||before!==boreId.value)return
   if(JSON.stringify(available)!==JSON.stringify(bores.value))bores.value=available
   if(!viewingHistory.value&&!targetEligible.value){
-    boreId.value=targetBores.value.find(b=>b.actual_version_id)?.wellbore_id||targetBores.value[0]?.wellbore_id||null
+    boreId.value=selectedWellboreId.value||null
     if(before!==boreId.value||measured.value.length)await changeWell()
     return
   }
@@ -273,7 +271,7 @@ async function switchBuiltinVersion(version){
  try{await ElMessageBox.confirm('确认切换姿态预测模型版本？历史预测记录仍保留原版本。','切换模型版本',{type:'warning',confirmButtonText:'确认',cancelButtonText:'取消'});builtin.value=await activateBuiltinPredictionModel(version);clearPrediction();await loadCurrentPrediction()}catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message||'模型版本切换失败')}
 }
 function exportResults(){const keys=columns.map(item=>item.key);const text='\ufeff'+keys.join(',')+'\n'+predicted.value.map(row=>keys.map(key=>row[key]??'').join(',')).join('\n');downloadBlob(new Blob([text],{type:'text/csv;charset=utf-8'}),'井眼轨迹预测.csv')}
-watch(fieldId,()=>{clearPrediction();viewingHistory.value=false;loadingTargets.value=true;bores.value=[];measured.value=[];measuredPlot.value=[];neighborTracks.value=[];referenceFrame.value=null;versions.value=[];history.value=[];boreId.value=null;wellId.value=null;versionId.value=null;if(mounted)refresh()})
+watch([fieldId,selectedWellboreId],()=>{clearPrediction();viewingHistory.value=false;loadingTargets.value=true;bores.value=[];measured.value=[];measuredPlot.value=[];neighborTracks.value=[];referenceFrame.value=null;versions.value=[];history.value=[];boreId.value=null;wellId.value=null;versionId.value=null;if(mounted)refresh()})
 onMounted(async()=>{window.addEventListener('drilling-automation-updated',onSourceUpdate);window.addEventListener('drilling-survey-updated',onSourceUpdate);window.addEventListener('drilling-survey-version-changed',onSourceUpdate);try{if(!fieldId.value||!wells.value.length)await loadFields();if(disposed)return;form.step=predictionRange.value.trend;form.device=configForm.algorithmDefaults.prediction.device||'auto';mounted=true;await refresh();if(disposed)return}catch(e){error.value=e.message||'工作区初始化失败'}})
 onBeforeUnmount(()=>{disposed=true;mounted=false;generation++;refreshGeneration++;sourceUpdates.close();window.removeEventListener('drilling-automation-updated',onSourceUpdate);window.removeEventListener('drilling-survey-updated',onSourceUpdate);window.removeEventListener('drilling-survey-version-changed',onSourceUpdate)})
 </script>

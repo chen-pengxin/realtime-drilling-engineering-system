@@ -1,3 +1,4 @@
+import {selectedWellbore} from '@/utils/engineeringSelection'
 import {trajectoryIdentity,wellboreName} from '@/utils/wellboreHierarchy'
 import { computed, ref, shallowRef } from 'vue'
 import request from '@/utils/request'
@@ -57,7 +58,8 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
   if(!p)return Promise.resolve()
   if(selectedField!==p){clearLiveDrilling();selectedField=p}
   if(pending)return pending.then(()=>refreshLiveDrilling({force,wellboreId,incrementalFrom,incrementalTo}))
-  const n=++sequence,valid=()=>n===sequence&&p===ctx.fieldId.value,startedAt=performance.now()
+  const selection=Number(wellboreId||ctx.selectedWellboreId.value||0)
+  const n=++sequence,valid=()=>n===sequence&&p===ctx.fieldId.value&&Number(wellboreId||ctx.selectedWellboreId.value||0)===selection,startedAt=performance.now()
   loading.value=true
   const operation=(async()=>{
     try{
@@ -68,13 +70,14 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
       if(!valid())return
       const ownedRows=liveWellboresForField(rows,p)
       if(JSON.stringify(bores.value)!==JSON.stringify(ownedRows))bores.value=ownedRows
-      const chosen=ownedRows.find(b=>Number(b.wellbore_id)===Number(wellboreId||boreId.value||localStorage.getItem(`drilling.liveBoreId.${p}`)))||ownedRows.find(b=>b.engineering_status==='DRILLING'&&b.actual_version_id)||ownedRows.find(b=>b.actual_version_id)||ownedRows[0]
+      const chosen=selectedWellbore(ownedRows,wellboreId||ctx.selectedWellboreId.value,p)
       if(Number(chosen?.wellbore_id)!==Number(boreId.value)){
         detail.value=null;designDetail.value=null;designTargets.value=[];neighborDetails.value=[];network.value=null;prediction.value=null;futureRisk.value=null;neighborNotice.value='';lastScanKey=''
       }
       boreId.value=chosen?.wellbore_id
       if(chosen)localStorage.setItem(`drilling.liveBoreId.${p}`,String(chosen.wellbore_id))
       ctx.liveWellboreId.value=chosen?.wellbore_id||null
+      if(!chosen){error.value='';return}
       const kind=evaluationTrajectoryKind(chosen),referenceId=kind==='DESIGN'?chosen?.design_version_id:chosen?.actual_version_id
       if(!referenceId){detail.value=null;network.value=null;error.value='当前井眼没有可用的实钻或设计轨迹版本';return}
       const settled=promise=>promise.then(value=>({value}),error=>({error}))

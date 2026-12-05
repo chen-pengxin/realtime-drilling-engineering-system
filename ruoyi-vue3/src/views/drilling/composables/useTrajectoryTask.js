@@ -1,3 +1,4 @@
+import {selectedWellbore} from '@/utils/engineeringSelection'
 import {trajectoryIdentity,wellboresInField,engineeringName} from '@/utils/wellboreHierarchy'
 import {computed,ref,shallowRef,watch,onBeforeUnmount} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
@@ -41,7 +42,7 @@ export function useTrajectoryTask(task){
   const bore=computed(()=>bores.value.find(b=>b.wellbore_id===boreId.value)),selectedVersion=computed(()=>versions.value.find(v=>v.survey_version_id===versionId.value))
   const targetBores=computed(()=>task==='replanning'?bores.value.filter(isPlanningTarget):bores.value)
   const targetEligible=computed(()=>task!=='replanning'||isPlanningTarget(bore.value))
-  const targetNotice=computed(()=>task==='replanning'&&!listLoading.value&&!targetBores.value.length?noPlanningTargetMessage:'')
+  const targetNotice=computed(()=>task==='replanning'&&!listLoading.value?(!targetEligible.value&&bore.value?'当前井眼已结束施工，不参与再规划。可查看历史结果或作为防碰邻井。':!targetBores.value.length?noPlanningTargetMessage:''):'')
   const stageNotice=computed(()=>drillingStageNotice(bores.value))
   const referenceKind=computed(()=>['anticollision','replanning'].includes(task)?evaluationTrajectoryKind(bore.value):'ACTUAL')
   const humanName=engineeringName
@@ -97,8 +98,7 @@ export function useTrajectoryTask(task){
       try{draft=parse(saved?.payload_json)||saved?.payload||{}}catch{ /* An unreadable saved draft cannot replace the current survey. */ }
       const shared=sharedWorkspace(route.query)
       if(shared)draft={...draft,...shared,surveyVersionId:Number(route.query.surveyVersionId)||draft.surveyVersionId,wellboreId:Number(route.query.wellboreId)||draft.wellboreId}
-      const targets=targetBores.value
-      const chosen=targets.find(b=>String(b.wellbore_id)===String(route.query.wellboreId||''))||targets.find(b=>String(b.well_id)===String(route.query.wellId||''))||targets.find(b=>Number(b.wellbore_id)===Number(draft.wellboreId))||targets.find(b=>Number(b.wellbore_id)===Number(boreId.value))||targets.find(b=>b.engineering_status==='DRILLING'&&b.actual_version_id)||targets.find(b=>b.actual_version_id)||targets[0]
+      const chosen=selectedWellbore(rows,context.selectedWellboreId.value,p)||(!context.selectedWellboreId.value&&route.query.wellboreId?selectedWellbore(rows,route.query.wellboreId,p):undefined)
       // Suppress only the synchronous assignment. Subsequent user selections
       // must load immediately, including while this first request is pending.
       hydrating=true;boreId.value=chosen?.wellbore_id;hydrating=false
@@ -115,8 +115,8 @@ export function useTrajectoryTask(task){
     const p=context.fieldId.value,b=boreId.value,n=++versionSerial
     const valid=()=>!disposed&&n===versionSerial&&p===context.fieldId.value&&b===boreId.value
     neighborSerial++;versions.value=[];versionId.value=null;detail.value=null;design.value=null;result.value=null;historySnapshot.value=null;neighbors.value=[];neighborDetails.value=[]
-    loadError.value='';neighborError.value='';neighborRelationsLoaded.value=false;versionLoading.value=!!(p&&b);neighborLoading.value=false
-    if(!p||!b)return
+    loadError.value='';neighborError.value='';neighborRelationsLoaded.value=false;versionLoading.value=!!(p&&b&&(task!=='replanning'||targetEligible.value));neighborLoading.value=false
+    if(!p||!b||(task==='replanning'&&!targetEligible.value))return
     const designRequest=settled(boreVersions(p,b,'DESIGN',silent))
     const linksRequest=settled(boreNeighbors(p,b,silent))
     try{
@@ -285,7 +285,7 @@ export function useTrajectoryTask(task){
       const next=wellboresInField(rows,p)
       if(JSON.stringify(next)!==JSON.stringify(bores.value))bores.value=next
       if(boreId.value&&!targetEligible.value&&!historySnapshot.value)boreId.value=undefined
-      if(!boreId.value&&targetBores.value.length){await loadBores();return}
+      if(!boreId.value&&context.selectedWellboreId.value){await loadBores();return}
       const latest=referenceKind.value==='DESIGN'?bore.value?.design_version_id:bore.value?.actual_version_id
       if(latest&&Number(latest)!==Number(versionId.value)){
         const vs=await boreVersions(p,boreId.value,referenceKind.value,silent)
@@ -306,7 +306,7 @@ export function useTrajectoryTask(task){
   const sourceUpdates=latestUpdateQueue(refreshSourceInputs)
   function onSourceUpdate(event){if(Number(event.detail?.fieldId)===Number(context.fieldId.value))sourceUpdates.push(event.detail)}
   window.addEventListener('drilling-automation-updated',onSourceUpdate)
-  watch(context.fieldId,loadBores,{immediate:true});watch(boreId,(value)=>{context.activeWellboreId.value=value||null;if(value)localStorage.setItem('drilling.activeWellboreId',String(value));else localStorage.removeItem('drilling.activeWellboreId');if(!hydrating)loadVersions()},{flush:'sync'})
+  watch([context.fieldId,context.selectedWellboreId],loadBores,{immediate:true});watch(boreId,(value)=>{context.activeWellboreId.value=value||null;if(value)localStorage.setItem('drilling.activeWellboreId',String(value));else localStorage.removeItem('drilling.activeWellboreId');if(!hydrating)loadVersions()},{flush:'sync'})
   onBeforeUnmount(()=>{disposed=true;serial++;versionSerial++;neighborSerial++;sourceUpdates.close();window.removeEventListener('drilling-automation-updated',onSourceUpdate)})
   return {...context,bores,boreId,bore,borePath,wellboreOptions,targetEligible,targetNotice,stageNotice,referenceKind,versions,versionId,detail,design,targetPoints,designTargets,neighbors,selectedNeighbors,neighborDetails,baseTrajectories,busy,result,title,historyOpen,history,workspaceDraft,historySnapshot,label,selectedVersion,inputsLoading,dataError,inputIssue,loadBores,loadDetail,loadNeighborDetails,saveNeighbors,save,share,rename,showHistory,loadHistory:loadHistoryForField,restoreHistory,exportReport,referencePayload}
 }

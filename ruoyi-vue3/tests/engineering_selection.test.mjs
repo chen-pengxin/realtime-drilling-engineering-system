@@ -1,0 +1,26 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {catalogWellbores, selectedWellbore, selectionStatus} from '../src/utils/engineeringSelection.js'
+
+test('flat catalog supplies the complete ancestry without changing source nodes',()=>{
+  const nodes=[{node_id:1,node_type:'BLOCK',block_id:11,node_name:'区块'},
+    {node_id:2,parent_id:1,node_type:'FIELD',field_id:21,node_name:'井场'},
+    {node_id:3,parent_id:2,node_type:'WELL',well_id:31,node_name:'井'},
+    {node_id:4,parent_id:3,node_type:'WELLBORE',well_id:31,wellbore_id:41,node_name:'分支',engineering_status:'DRILLING'}]
+  const snapshot=structuredClone(nodes),[row]=catalogWellbores(nodes)
+  assert.equal(row.block_name,'区块');assert.equal(row.field_id,21)
+  assert.equal(row.field_name,'井场');assert.equal(row.well_name,'井');assert.equal(row.wellbore_name,'分支')
+  assert.deepEqual(nodes,snapshot)
+})
+test('empty, removed and cross-field selections never substitute another wellbore',()=>{
+  const rows=[{wellbore_id:1,field_id:2},{wellbore_id:2,field_id:3,owner_field_id:2}]
+  assert.equal(selectedWellbore(rows,null,2),undefined)
+  assert.equal(selectedWellbore(rows,99,2),undefined)
+  assert.equal(selectedWellbore(rows,1,3),undefined)
+  assert.equal(selectedWellbore(rows,2,2),rows[1])
+})
+test('status filter preserves unknown construction status and handles unstarted designs',()=>{
+  assert.equal(selectionStatus({engineering_status:'UNPLANNED'}),'PLANNED')
+  assert.equal(selectionStatus({engineering_status:'UNKNOWN'}),'UNKNOWN')
+  assert.equal(selectionStatus({engineering_status:'COMPLETED'}),'COMPLETED')
+})
