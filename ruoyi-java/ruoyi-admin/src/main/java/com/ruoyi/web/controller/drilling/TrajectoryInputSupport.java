@@ -272,10 +272,10 @@ public class TrajectoryInputSupport {
       boolean designAdjustment="DESIGN".equals(reference.get("trajectory_kind"));
       payload.put("history",prepared);
       var nativeOptions=new LinkedHashMap<>(SourceRegistryController.obj(payload.get("native_options")));
-      nativeOptions.remove("design_adjustment");if(designAdjustment)nativeOptions.put("design_adjustment",true);
       nativeOptions.remove("target_zone");var zone=ReplanningScenarios.targetZone(db,payload);if(!zone.isEmpty())nativeOptions.put("target_zone",zone);payload.put("native_options",nativeOptions);
       var stations=(List<Map<String,Object>>)prepared.get("stations");
       boolean surface=designAdjustment||"SURFACE".equals(nativeOptions.get("start_from"));
+      nativeOptions.remove("design_adjustment");if(surface)nativeOptions.put("design_adjustment",true);
       var last=new LinkedHashMap<>(stations.get(surface?0:stations.size()-1));
       nativeOptions.remove("surface_start");nativeOptions.remove("initial_vertical_minimum_m");nativeOptions.remove("initial_vertical_enabled");
       if(surface){

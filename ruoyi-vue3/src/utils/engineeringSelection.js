@@ -33,3 +33,12 @@ export function selectedWellbore(rows, id, fieldId) {
   return rows.find(row => Number(row.wellbore_id) === Number(id)
     && Number(row.owner_field_id || row.field_id) === Number(fieldId))
 }
+
+export function rememberedWellbore(rows, cookie) {
+  try {
+    const id = Number(JSON.parse(cookie)?.wellboreId)
+    if (!Number.isSafeInteger(id) || id <= 0) return undefined
+    return rows.find(row => Number(row.wellbore_id) === id
+      && wellboreStates.some(state => state.value === selectionStatus(row)))
+  } catch { return undefined }
+}

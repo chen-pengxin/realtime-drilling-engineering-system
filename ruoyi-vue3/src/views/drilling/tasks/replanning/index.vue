@@ -34,13 +34,22 @@
     >
       <template #input>
         <el-alert v-if="realtimeAlert" title="已从实时防碰预警进入绕障再规划" :description="realtimeAlertDescription" type="warning" show-icon :closable="false" />
-        <el-form label-position="top" class="task-form"><el-form-item label="再规划场景"><el-select v-model="sceneMode"><el-option label="自动识别" value="AUTO"/><el-option v-for="s in planningScenes" :key="s.value" :label="s.label" :value="s.value"/></el-select></el-form-item><div class="field-help">{{sceneLabel}}：{{sceneMode==='AUTO'?recognizedScene.reason:'已选择该场景的独立配置'}}</div><div v-if="trendAssessment?.scene_audit?.planes" class="field-help">Np单根范围终点测深：{{num(trendAssessment.scene_audit.prediction_window?.trend_end_md)}} m，已评价{{trendAssessment.scene_audit.plane_samples?.length||0}}个预测位置。<span v-for="(plane,key) in trendAssessment.scene_audit.planes" :key="key">{{({horizontal:'水平面',vertical:'垂直剖面',normal:'法平面'})[key]}}：{{plane.enabled?`${num(plane.value_m)} m（MD ${num(plane.md)}）/ 允许 ${plane.threshold_m} m${plane.exceeded?'（超限）':''}`:'未参与'}}；</span></div><el-collapse v-model="inputSections"><el-collapse-item title="规划起点" name="well">
-          <div v-if="planningStart" class="start-state"><b>{{ task.referenceKind.value==='DESIGN'?'设计起点':form.startFrom==='SURFACE'?'井口':'最新测点' }} · MD {{ num(planningStart.md) }} m</b><span>INC {{ num(planningStart.inclination) }}° · AZI {{ num(planningStart.azimuth) }}°</span><small>N {{ num(planningStart.north) }} · E {{ num(planningStart.east) }} · TVD {{ num(planningStart.tvd) }}</small></div>
-          </el-collapse-item><el-collapse-item title="井身信息" name="wellInfo">
-          <el-form-item label="井型"><el-radio-group v-model="form.wellType"><el-radio value="VERTICAL">直井</el-radio><el-radio value="DIRECTIONAL">定向井</el-radio></el-radio-group></el-form-item>
-          <el-form-item label="规划起算点"><el-radio-group v-model="form.startFrom" :disabled="task.referenceKind.value==='DESIGN'"><el-radio value="SURFACE">井口</el-radio><el-radio value="LAST_SURVEY">最新测点</el-radio></el-radio-group></el-form-item>
-          <div class="field-help">设计井默认从井口起算；井口首直井段最小 {{configForm.algorithmDefaults.planning.surfaceDefaults?.initialVerticalMinimumM??300}} m，其他直线段使用普通段长约束。默认值可在工程参数管理中修改。</div>
-        </el-collapse-item><el-collapse-item title="算法配置" name="solver"><el-form-item label="求解器"><el-select v-model="form.solver" style="width:100%"><el-option v-for="s in solverOptions" :key="s" :label="solverLabel(s)" :value="s" /></el-select></el-form-item>
+        <el-form label-position="top" class="task-form">
+          <el-collapse v-model="inputSections">
+            <el-collapse-item title="井身信息" name="wellInfo">
+              <el-form-item label="井型"><el-radio-group v-model="form.wellType"><el-radio value="VERTICAL">直井</el-radio><el-radio value="DIRECTIONAL">定向井</el-radio></el-radio-group></el-form-item>
+            </el-collapse-item>
+            <el-collapse-item title="规划起点" name="well">
+              <el-form-item label="规划起算点"><el-radio-group v-model="form.startFrom" :disabled="task.referenceKind.value==='DESIGN'"><el-radio value="SURFACE">井口</el-radio><el-radio value="LAST_SURVEY">最新测点</el-radio></el-radio-group></el-form-item>
+              <div v-if="planningStart" class="start-state"><b>{{ form.startFrom==='SURFACE'?'井口':'最新测点' }} · MD {{ num(planningStart.md) }} m</b><span>INC {{ num(planningStart.inclination) }}° · AZI {{ num(planningStart.azimuth) }}°</span><small>N {{ num(planningStart.north) }} · E {{ num(planningStart.east) }} · TVD {{ num(planningStart.tvd) }}</small></div>
+              <div class="field-help">井口起算按目标与约束重新设计；首直井段最小 {{configForm.algorithmDefaults.planning.surfaceDefaults?.initialVerticalMinimumM??300}} m，默认值可在工程参数管理中修改。</div>
+            </el-collapse-item>
+            <el-collapse-item title="再规划场景" name="scene">
+              <el-form-item><el-select v-model="sceneMode" aria-label="再规划场景"><el-option label="自动识别" value="AUTO"/><el-option v-for="s in planningScenes" :key="s.value" :label="s.label" :value="s.value"/></el-select></el-form-item>
+              <div class="field-help">{{sceneLabel}}：{{sceneMode==='AUTO'?recognizedScene.reason:'已选择该场景的独立配置'}}</div>
+              <div v-if="!surfaceDesign&&trendAssessment?.scene_audit?.planes" class="field-help">Np单根范围终点测深：{{num(trendAssessment.scene_audit.prediction_window?.trend_end_md)}} m，已评价{{trendAssessment.scene_audit.plane_samples?.length||0}}个预测位置。<span v-for="(plane,key) in trendAssessment.scene_audit.planes" :key="key">{{({horizontal:'水平面',vertical:'垂直剖面',normal:'法平面'})[key]}}：{{plane.enabled?`${num(plane.value_m)} m（MD ${num(plane.md)}）/ 允许 ${plane.threshold_m} m${plane.exceeded?'（超限）':''}`:'未参与'}}；</span></div>
+            </el-collapse-item>
+            <el-collapse-item title="算法配置" name="solver"><el-form-item label="求解器"><el-select v-model="form.solver" style="width:100%"><el-option v-for="s in solverOptions" :key="s" :label="solverLabel(s)" :value="s" /></el-select></el-form-item>
           <div class="two-fields"><el-form-item label="轨迹段组合"><el-select v-model="nativeTrajectoryMode" style="width:100%"><el-option v-for="mode in trajectoryModes" :key="mode" :label="trajectoryModeLabel(mode)" :value="mode" /></el-select></el-form-item><el-form-item label="轨迹段数"><el-select v-model="nativeSegmentCount" style="width:100%"><el-option v-for="count in segmentCounts" :key="count" :label="`${count} 段（${segmentSequence(count)}）`" :value="count" /></el-select></el-form-item></div>
           <el-form-item label="圆弧段计算模型"><el-select v-model="nativeArcSegmentModel" style="width:100%"><el-option v-for="model in arcSegmentModels" :key="model" :label="arcSegmentModelLabel(model)" :value="model" /></el-select></el-form-item>
           <el-form-item label="最大迭代次数"><el-input-number v-model="form.maxIterations" :min="1" :max="5000" /></el-form-item></el-collapse-item><el-collapse-item title="目标点约束" name="target">
@@ -113,7 +122,7 @@ const standardOptions=reactive({target_position_method:'COORDINATE_CLOSURE',targ
 const sceneMode=ref('AUTO'),sceneDrafts=reactive({})
 const planningDefaultsRevision=74
 let appliedScene=null,appliedContext=null,baselineNeighbors=[]
-const workspace=ref(),inputSections=ref(['well','wellInfo','solver','target','neighbors','bounds']),constraintMode=ref('GLOBAL'),segmentConstraints=ref([]),catalog=ref({algorithms:['SLSQP','trust-constr','COBYLA','COBYQA','SLSQP_ECI'],trajectory_modes:['arc','arc-straight','straight-arc'],segment_counts:[1,2,3,4,5]}),nativeTrajectoryMode=ref('arc-straight'),nativeArcSegmentModel=ref('minimum_curvature'),nativeSegmentCount=ref(3),form=reactive({solver:'ALL',north:0,east:0,tvd:0,targetTolerance:.5,minSegmentLength:3,maxSegmentLength:30,minDogleg:0,maxDogleg:6,maxInclinationRate:null,maxAzimuthRate:null,minimumSf:1.5,centerlineMinDistance:5,maxIterations:500,constrainAttitude:false,targetInclination:1,targetAzimuth:0,wellType:'DIRECTIONAL',startFrom:'LAST_SURVEY',rkbElevation:null,depthDatum:'',mdDatum:'',northReference:'GRID_NORTH',gridConvergence:null})
+const workspace=ref(),inputSections=ref(['wellInfo','well','scene','solver','target','neighbors','bounds']),constraintMode=ref('GLOBAL'),segmentConstraints=ref([]),catalog=ref({algorithms:['SLSQP','trust-constr','COBYLA','COBYQA','SLSQP_ECI'],trajectory_modes:['arc','arc-straight','straight-arc'],segment_counts:[1,2,3,4,5]}),nativeTrajectoryMode=ref('arc-straight'),nativeArcSegmentModel=ref('minimum_curvature'),nativeSegmentCount=ref(3),form=reactive({solver:'ALL',north:0,east:0,tvd:0,targetTolerance:.5,minSegmentLength:3,maxSegmentLength:30,minDogleg:0,maxDogleg:6,maxInclinationRate:null,maxAzimuthRate:null,minimumSf:1.5,centerlineMinDistance:5,maxIterations:500,constrainAttitude:false,targetInclination:1,targetAzimuth:0,wellType:'DIRECTIONAL',startFrom:'LAST_SURVEY',rkbElevation:null,depthDatum:'',mdDatum:'',northReference:'GRID_NORTH',gridConvergence:null})
 // Geometry and segment count are native engine capabilities, not business
 // Geometry modes and segment counts come from the supplied native engine.
 const trajectoryModes=computed(()=>catalog.value.trajectory_modes||['arc','arc-straight','straight-arc']),arcSegmentModels=computed(()=>catalog.value.arc_segment_models||['minimum_curvature','constant_toolface']),segmentCounts=computed(()=>catalog.value.segment_counts||[1,2,3,4,5]),engineSegmentCount=computed(()=>Number(nativeSegmentCount.value||3)),solverOptions=computed(()=>['ALL',...(catalog.value.algorithms||['SLSQP','trust-constr','COBYLA','COBYQA','SLSQP_ECI'])].filter((s,i,a)=>a.indexOf(s)===i))
@@ -136,9 +145,10 @@ const recognitionTarget=computed(()=>planningTargetRegion({...((design.value?.st
 const geometricScene=computed(()=>recognizePlanningScene(planningStart.value,recognitionTarget.value,baseTrajectories.value.filter(t=>t.kind==='NEIGHBOR').map(t=>t.points||[]),form.centerlineMinDistance,realtimeAlert.value))
 // Geometry alone cannot certify safety: SF may be unsafe even beyond 5 m.
 const trendAssessment=shallowRef(null),trendAssessmentError=ref('')
+const surfaceDesign=computed(()=>task.referenceKind.value==='DESIGN'||form.startFrom==='SURFACE')
 const recognizedScene=computed(()=>{
- if(task.referenceKind.value==='DESIGN'&&standardOptions.collision_scene_method==='SYT_5435_9_3_4'&&planningStart.value)return standardObstacleScene(planningStart.value,{north:form.north,east:form.east,tvd:form.tvd},standardOptions.obstacle_cylinders)
- if(task.referenceKind.value==='DESIGN')return {scene:'DEVIATION',requiresAdjustment:true,reason:'调整待钻设计：从设计起点按目标与约束重新规划，不依赖实钻预测'}
+ if(surfaceDesign.value&&standardOptions.collision_scene_method==='SYT_5435_9_3_4'&&planningStart.value)return standardObstacleScene(planningStart.value,{north:form.north,east:form.east,tvd:form.tvd},standardOptions.obstacle_cylinders)
+ if(surfaceDesign.value)return {scene:'DEVIATION',requiresAdjustment:true,reason:'从井口按目标与约束重新设计'}
  const audit=trendAssessment.value?.scene_audit
  return audit?{...audit,requiresAdjustment:audit.requires_adjustment}:{scene:'PENDING',requiresAdjustment:false,reason:trendAssessmentError.value||geometricScene.value.reason}
 })
@@ -204,7 +214,7 @@ const solveError=ref(''),solveStarted=ref(0),elapsedSeconds=ref(0),clientSeconds
 const taskTimeout=computed(()=>Number(activePlanning.value?.realtimeBudgetSeconds||activePlanning.value?.taskTimeoutSeconds||30))
 let solveSerial=0,solveController,elapsedTimer
 function abandonSolve(){clientSeconds.value=null;elapsedSeconds.value=0;solveSerial++;solveController?.abort();clearInterval(elapsedTimer);if(solveStarted.value)busy.value=false;solveStarted.value=0;solveError.value=''}
-watch(()=>[fieldId.value,boreId.value,versionId.value,task.targetEligible.value],abandonSolve)
+watch(()=>[fieldId.value,boreId.value,versionId.value,task.targetEligible.value,form.startFrom],abandonSolve)
 watch(()=>[fieldId.value,boreId.value,versionId.value],()=>{historyLoadSerial++;selectedTablePlan.value='latest';tableDisplayResult.value=null;historyResultLoading.value=false;historyResultError.value='';historyResultOpen.value=false;historyResult.value=null})
 onBeforeUnmount(abandonSolve)
 function planningPayload(){
@@ -221,10 +231,10 @@ function planningPayload(){
     if(constraintMode.value==='GLOBAL')Object.assign(payload,{max_dogleg_deg_per_30m:Number(form.maxDogleg),min_dogleg_deg_per_30m:Number(form.minDogleg),min_segment_length:Number(form.minSegmentLength),max_segment_length:Number(form.maxSegmentLength)})
     return payload
 }
-const assessmentInputKey=computed(()=>JSON.stringify([task.targetEligible.value,!!task.historySnapshot.value,fieldId.value,versionId.value,detail.value?.quality_status,task.inputsLoading.value,pendingNeighborConfirmation.value,selectedNeighbors.value.map(n=>[n.well_id,n.survey_version_id]),recognitionTarget.value,planningStart.value,geometricScene.value,referenceSettings.value,standardOptions,form.targetTolerance,form.minimumSf,configForm.algorithmDefaults.prediction,configForm.algorithmDefaults.planning.deviation,configForm.algorithmDefaults.errorModel,configForm.algorithmDefaults.thresholds]))
+const assessmentInputKey=computed(()=>JSON.stringify([surfaceDesign.value,task.targetEligible.value,!!task.historySnapshot.value,fieldId.value,versionId.value,detail.value?.quality_status,task.inputsLoading.value,pendingNeighborConfirmation.value,selectedNeighbors.value.map(n=>[n.well_id,n.survey_version_id]),recognitionTarget.value,planningStart.value,geometricScene.value,referenceSettings.value,standardOptions,form.targetTolerance,form.minimumSf,configForm.algorithmDefaults.prediction,configForm.algorithmDefaults.planning.deviation,configForm.algorithmDefaults.errorModel,configForm.algorithmDefaults.thresholds]))
 watch(assessmentInputKey,()=>{
   cancelTrendAssessment();trendAssessmentError.value=''
-  if(task.referenceKind.value==='DESIGN'||task.inputsLoading.value||!task.targetEligible.value||task.historySnapshot.value||!detail.value||!versionId.value||!planningStart.value||pendingNeighborConfirmation.value)return
+  if(surfaceDesign.value||task.inputsLoading.value||!task.targetEligible.value||task.historySnapshot.value||!detail.value||!versionId.value||!planningStart.value||pendingNeighborConfirmation.value)return
   const serial=assessmentSerial
   assessmentTimer=setTimeout(async()=>{
     assessmentController=new AbortController()

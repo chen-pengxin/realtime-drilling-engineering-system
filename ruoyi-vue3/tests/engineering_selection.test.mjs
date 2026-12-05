@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {catalogWellbores, selectedWellbore, selectionStatus} from '../src/utils/engineeringSelection.js'
+import {catalogWellbores, selectedWellbore, selectionStatus, rememberedWellbore} from '../src/utils/engineeringSelection.js'
 
 test('flat catalog supplies the complete ancestry without changing source nodes',()=>{
   const nodes=[{node_id:1,node_type:'BLOCK',block_id:11,node_name:'区块'},
@@ -23,4 +23,13 @@ test('status filter preserves unknown construction status and handles unstarted 
   assert.equal(selectionStatus({engineering_status:'UNPLANNED'}),'PLANNED')
   assert.equal(selectionStatus({engineering_status:'UNKNOWN'}),'UNKNOWN')
   assert.equal(selectionStatus({engineering_status:'COMPLETED'}),'COMPLETED')
+})
+
+test('remembered selection is revalidated against current accessible bores and status',()=>{
+  const completed={wellbore_id:41,field_id:21,engineering_status:'COMPLETED'}
+  const rows=[completed,{wellbore_id:42,engineering_status:'UNKNOWN'}]
+  assert.equal(rememberedWellbore(rows,'{"wellboreId":41}'),completed)
+  assert.equal(rememberedWellbore(rows,'{"wellboreId":99}'),undefined)
+  assert.equal(rememberedWellbore(rows,'{"wellboreId":42}'),undefined)
+  for(const cookie of [undefined,'invalid','null','{}','{"wellboreId":-1}'])assert.equal(rememberedWellbore(rows,cookie),undefined)
 })

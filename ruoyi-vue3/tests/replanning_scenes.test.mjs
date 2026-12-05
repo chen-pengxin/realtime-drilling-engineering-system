@@ -16,7 +16,7 @@ test('local geometry waits for model endpoint and collision assessment',()=>{
 })
 test('task constraint sections use requested order',()=>{
  const t=fs.readFileSync(new URL('../src/views/drilling/tasks/replanning/index.vue',import.meta.url),'utf8')
- const labels=['算法配置','目标点约束','防碰约束','其他工程约束'].map(x=>t.indexOf(`title="${x}"`))
+ const labels=['井身信息','规划起点','再规划场景','算法配置','目标点约束','防碰约束','其他工程约束'].map(x=>t.indexOf(`title="${x}"`))
  assert.ok(labels.every(x=>x>0));assert.deepEqual([...labels].sort((a,b)=>a-b),labels)
 })
 

@@ -33,6 +33,28 @@ class DrillingTargetPolicyTest {
     }
   }
   static class Prepared extends RuntimeException {}
+  @Test void actualSurfaceDesignDoesNotRequireAForecastButLatestSurveyStillDoes() {
+    var first=Map.<String,Object>of("md",0.,"inclination",0.,"azimuth",25.,"north",100.,"east",200.,"tvd",0.);
+    var last=Map.<String,Object>of("md",100.,"inclination",0.,"azimuth",25.,"north",100.,"east",200.,"tvd",100.);
+    var source=new HashMap<>(version("DRILLING"));source.put("stations",List.of(first,last));
+    var defaults=Map.<String,Object>of("errorModel",Map.of("modelVersion","iscwsa_rev0","settings",Map.of("uncertainty_model",Map.of("type","iscwsa_rev0"))));
+    var inputs=new TrajectoryInputSupport(new JdbcTemplate(),null) {
+      @Override public Map<String,Object> version(Long field,Long id){return source;}
+      @Override public Map<String,Object> prepare(Map<String,Object> v,Map<String,Object> frame,Map<String,Object> defaults){return new HashMap<>(Map.of("stations",List.of(first,last)));}
+    };
+    for(String start:List.of("SURFACE","LAST_SURVEY")) {
+      var payload=new HashMap<String,Object>(Map.of("field_id",3L,"well_id",20L,"current_survey_version_id",143L,
+          "native_options",Map.of("start_from",start,"design_adjustment",true)));
+      inputs.bind("/trajectory-plan/solve",payload,defaults);
+      var options=(Map<?,?>)payload.get("native_options");
+      var history=(List<?>)((Map<?,?>)payload.get("history")).get("stations");
+      assertEquals("SURFACE".equals(start),Boolean.TRUE.equals(options.get("design_adjustment")));
+      assertEquals("SURFACE".equals(start),Boolean.TRUE.equals(options.get("surface_start")));
+      assertEquals("SURFACE".equals(start)?1:2,history.size());
+      assertEquals("SURFACE".equals(start)?0.:100.,payload.get("start_md"));
+    }
+    assertEquals(2,((List<?>)source.get("stations")).size());
+  }
   @Test void planningRejectsCompletedVersionsBeforeGeometryButCollisionStillAcceptsThem() {
     for(String status:List.of("COMPLETED","UNKNOWN","DRILLING")) {
       var inputs=new TrajectoryInputSupport(new JdbcTemplate(),null) {
