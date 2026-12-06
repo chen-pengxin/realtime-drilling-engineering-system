@@ -62,10 +62,11 @@ import { ElMessage } from 'element-plus'
 import DrillingPageFrame from '../layout/DrillingPageFrame.vue'
 import TrajectoryPlot from '@/components/TrajectoryPlot'
 import { useLiveDrilling } from '../composables/useLiveDrilling'
+import {useTrajectoryVisibility} from '../composables/useTrajectoryVisibility'
 import { enableCollisionAlarmSound, playCollisionAlarm } from '@/utils/realtimeCollision'
 provideTrajectoryAppearance('realtime')
 const live=useLiveDrilling(),{bores,boreId,bore,detail:surveyVersion,latest:latestReading,network,prediction,futureRisk,trajectories:sceneTrajectories,loading,error:liveError,neighborNotice}=live
-const settingsOpen=ref(false),hidden=ref(['design']),showTargets=ref(false),showStartPoint=ref(false),grid=ref(true),legend=ref(true),markers=ref(false)
+const settingsOpen=ref(false),hidden=useTrajectoryVisibility(sceneTrajectories,['design']),showTargets=ref(false),showStartPoint=ref(false),grid=ref(true),legend=ref(true),markers=ref(false)
 const screenRef=ref(null),fullscreen=ref(false),alarmSoundEnabled=ref(false),profileAzimuth=ref(0)
 const designOnly=computed(()=>!surveyVersion.value&&!!live.designDetail.value)
 const refreshedAt=computed(()=>live.refreshedAt.value?new Intl.DateTimeFormat('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(live.refreshedAt.value):'—')

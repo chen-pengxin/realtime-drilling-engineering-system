@@ -68,6 +68,7 @@ import ResizableDialog from '@/components/ResizableDialog.vue'
 import TaskHistoryDialog from '../../layout/TaskHistoryDialog.vue'
 import PredictionHistoryResult from './PredictionHistoryResult.vue'
 import {useTaskHistory} from '../../composables/useTaskHistory'
+import {useTrajectoryVisibility} from '../../composables/useTrajectoryVisibility'
 import {parseHistoryValue,requireHistoryScope} from '@/utils/taskHistory'
 import {predictionDistances} from '@/utils/predictionAssessment'
 import { computed, onMounted, onBeforeUnmount, reactive, ref, watch } from 'vue'
@@ -95,7 +96,7 @@ const form=reactive({step:9,device:'auto'})
 let disposed=false, generation=0, refreshGeneration=0, mounted=false, refreshing=false,automaticPredictionId=null,pendingSourceUpdate=null
 const predictionPending=ref(false)
 const settingsOpen=ref(false),appearance=provideTrajectoryAppearance('prediction')
-const hidden=ref([]),markers=ref(false),showTargets=ref(false),showStartPoint=ref(false),grid=ref(true),legend=ref(true),azimuth=ref(0)
+const markers=ref(false),showTargets=ref(false),showStartPoint=ref(false),grid=ref(true),legend=ref(true),azimuth=ref(0)
 const selectedBore=computed(()=>bores.value.find(b=>Number(b.wellbore_id)===Number(boreId.value))||{})
 const targetBores=computed(()=>drillingTargets(bores.value,fieldId.value))
 const stageNotice=computed(()=>drillingStageNotice(bores.value))
@@ -119,6 +120,7 @@ const modelReady=computed(()=>Boolean(activeModel.value && (builtinSelected.valu
 const predicted=computed(()=>{const result=task.value?.result;return result?.predicted_stations || (result?.predicted_pose?[result.predicted_pose]:[])})
 const predictionStale=computed(()=>Boolean(task.value&&Number(task.value.survey_version_id)!==Number(versionId.value)))
 const trajectories=computed(()=>{const lines=[];if(measured.value.length>1)lines.push({...trajectoryIdentity(selectedBore.value),id:'measured',kind:'ACTUAL',reference:referenceFrame.value,focusPoint:latest.value,label:'实测井眼轨迹',points:measuredPlot.value.length?measuredPlot.value:measured.value});if(predicted.value.length)lines.push({...trajectoryIdentity(selectedBore.value),id:'predicted',kind:'PREDICTED',label:'模型预测轨迹',points:[...measured.value.slice(-1),...predicted.value]});return [...lines,...neighborTracks.value]})
+const hidden=useTrajectoryVisibility(trajectories)
 function updateLayers(){hidden.value=[...hidden.value.filter(id=>!['measured','predicted'].includes(id)),...(!showMeasured.value?['measured']:[]),...(!showPredicted.value?['predicted']:[])]}
 watch(hidden,value=>{showMeasured.value=!value.includes('measured');showPredicted.value=!value.includes('predicted')})
 const columns=[{key:'md',label:'MD（m）'},{key:'inclination',label:'井斜（°）'},{key:'azimuth',label:'方位（°）'},{key:'north',label:'N（m）'},{key:'east',label:'E（m）'},{key:'tvd',label:'TVD（m）'}]

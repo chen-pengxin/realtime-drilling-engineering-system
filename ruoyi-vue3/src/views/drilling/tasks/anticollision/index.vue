@@ -40,6 +40,7 @@ import request from '@/utils/request'
 import {ensureCollision} from '@/api/drillingAutomation'
 import {scanAntiCollisionNetwork,listCollisionAlarms,acknowledgeCollisionAlarm,resolveCollisionAlarm} from '@/api/drilling'
 import {boreVersions,boreNeighbors,taskHistoryDetail,trajectoryVersion} from '@/api/drillingRegistry'
+import {useTrajectoryVisibility} from '../../composables/useTrajectoryVisibility'
 import DrillingPageFrame from '../../layout/DrillingPageFrame.vue'
 import EngineeringWorkspace from '../../layout/EngineeringWorkspace.vue'
 import NeighborSelector from '../../layout/NeighborSelector.vue'
@@ -116,7 +117,7 @@ onDeactivated(()=>{active=false})
 onBeforeUnmount(()=>{active=false;window.removeEventListener('drilling-survey-updated',onSurveyUpdated);window.removeEventListener('drilling-survey-version-changed',onSurveyUpdated);window.removeEventListener('drilling-automation-updated',onSurveyUpdated)})
 async function ack(row){await acknowledgeCollisionAlarm(row.alarm_id);alarms.value=await listCollisionAlarms(t.fieldId.value,'ACTIVE')}
 async function resolve(row){await resolveCollisionAlarm(row.alarm_id);alarms.value=await listCollisionAlarms(t.fieldId.value,'ACTIVE')}
-const historyResultOpen=ref(false),historyResultLoading=ref(false),historyResultError=ref(''),historyResultMeta=ref(null),historyNetwork=ref(null),historyNeighbors=ref([]),historyTrajectories=ref([]),historyThresholds=ref({}),historyHidden=ref([])
+const historyResultOpen=ref(false),historyResultLoading=ref(false),historyResultError=ref(''),historyResultMeta=ref(null),historyNetwork=ref(null),historyNeighbors=ref([]),historyTrajectories=ref([]),historyThresholds=ref({}),historyHidden=useTrajectoryVisibility(historyTrajectories)
 let historySerial=0
 watch(()=>[t.fieldId.value,t.boreId.value],()=>{historySerial++;historyResultOpen.value=false;historyResultLoading.value=false;historyNetwork.value=null})
 onBeforeUnmount(()=>historySerial++)
@@ -138,7 +139,7 @@ async function viewHistory(row){
     const tracks=await Promise.allSettled(surveys.map(async v=>{
       const detail=await trajectoryVersion(field,v.survey_version_id,stored.record.reference_survey_version_id)
       const points=v.role==='REFERENCE'?historicalCollisionPoints(detail,input):detail.plot_stations||detail.stations
-      return {id:v.role==='REFERENCE'?'actual':`bore-${v.wellbore_id}`,well_id:detail.well_id,wellbore_id:detail.wellbore_id,survey_version_id:v.survey_version_id,kind:v.role==='REFERENCE'?(detail.trajectory_kind||'ACTUAL'):'NEIGHBOR',reference:detail.reference,label:[v.well_name,v.wellbore_name].filter(Boolean).join(' / ')||`井眼 ${detail.wellbore_id}`,points}
+      return {id:v.role==='REFERENCE'?'actual':`bore-${v.wellbore_id}`,well_id:detail.well_id,wellbore_id:detail.wellbore_id,survey_version_id:v.survey_version_id,kind:v.role==='REFERENCE'?(detail.trajectory_kind||'ACTUAL'):'NEIGHBOR',trajectory_kind:detail.trajectory_kind,reference:detail.reference,label:[v.well_name,v.wellbore_name].filter(Boolean).join(' / ')||`井眼 ${detail.wellbore_id}`,points}
     }))
     if(!valid())return
     historyTrajectories.value=tracks.filter(r=>r.status==='fulfilled').map(r=>r.value)
