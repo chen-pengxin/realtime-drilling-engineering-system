@@ -16,7 +16,7 @@
     </el-row>
     <el-table ref="tableRef" :data="rows" v-loading="loading" row-key="record_key" @selection-change="selected=$event" @sort-change="sort">
       <el-table-column type="selection" width="48" />
-      <el-table-column prop="record_id" label="编号" width="90" sortable="custom" />
+      <el-table-column type="index" label="序号" width="80" :index="index=>(query.pageNum-1)*query.pageSize+index+1" />
       <slot :rows="rows" :field-id="fieldId" />
       <el-table-column prop="created_at" label="时间" min-width="174" sortable="custom"><template #default="{row}">{{ formatTime(row.created_at) }}</template></el-table-column>
       <el-table-column label="操作" :width="actionWidth" :fixed="mobile?false:'right'"><template #default="{row}"><slot name="actions" :row="row" :field-id="fieldId" :reload="load" /></template></el-table-column>

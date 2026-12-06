@@ -4,7 +4,7 @@
     <EmbeddedDrilling v-if="managementTab==='alerts'"><AlertRecords /></EmbeddedDrilling>
     <section v-else ref="screenRef" class="live-screen" :class="{ 'is-fullscreen': fullscreen }">
       <header class="live-toolbar">
-        <div><strong>{{designOnly?'待钻设计轨迹展示':'实时测斜数据展示'}}</strong><span>{{ selectedWellName }} · 数据更新时间 {{ refreshedAt }}</span></div>
+        <div><strong>{{designOnly?'待钻设计轨迹展示':'实时测斜数据展示'}}</strong><span>数据更新时间 {{ refreshedAt }}</span></div>
         <div class="toolbar-actions"><el-tag :type="connectionType">{{ connectionLabel }}</el-tag><el-tag v-if="futureRisk" :style="{backgroundColor:riskColors[futureRisk.level],borderColor:riskColors[futureRisk.level]}" :type="({RED:'danger',ORANGE:'warning',YELLOW:'warning',BLUE:'success'}[futureRisk.level]||'info')" effect="dark">预测防碰 {{ riskLabels[futureRisk.level]||'待核验' }}</el-tag><el-button :type="alarmSoundEnabled ? 'success' : 'warning'" @click="enableAlarmSound">{{ alarmSoundEnabled ? '声音报警已启用' : '启用声音报警' }}</el-button><el-button :loading="loading" @click="refreshScreen()">刷新</el-button><el-button icon="Setting" @click="settingsOpen=!settingsOpen">视图设置</el-button><el-button icon="FullScreen" @click="toggleFullscreen">{{ fullscreen?'退出全屏':'全屏展示' }}</el-button></div>
       </header>
 
@@ -12,7 +12,6 @@
       <div class="live-grid" :class="{'with-settings':settingsOpen}">
         <aside class="telemetry-panel">
           <div class="panel-heading"><h3>实时数据</h3><span>最新测斜点</span></div>
-          <p class="selected-bore">{{selectedWellName}}</p>
           <div class="telemetry-list">
             <div v-for="item in telemetry" :key="item.label" class="telemetry-item">
               <span>{{ item.label }}</span><b>{{ item.value }}<em v-if="item.unit"> {{ item.unit }}</em></b>
@@ -50,7 +49,6 @@ import {useDrillingContext} from '../composables/useDrillingContext'
 import {watch} from 'vue'
 const selectedContext=useDrillingContext()
 watch([selectedContext.fieldId,selectedContext.selectedWellboreId],()=>live.refresh({force:true}))
-import {wellborePath} from '@/utils/wellboreHierarchy'
 import {riskLabels,riskColors} from '@/utils/trajectoryColors'
 import {combinedRiskLevel} from '@/utils/collisionRiskDisplay'
 import {defineAsyncComponent} from 'vue'
@@ -69,8 +67,6 @@ provideTrajectoryAppearance('realtime')
 const live=useLiveDrilling(),{bores,boreId,bore,detail:surveyVersion,latest:latestReading,network,prediction,futureRisk,trajectories:sceneTrajectories,loading,error:liveError,neighborNotice}=live
 const settingsOpen=ref(false),hidden=ref(['design']),showTargets=ref(false),showStartPoint=ref(false),grid=ref(true),legend=ref(true),markers=ref(false)
 const screenRef=ref(null),fullscreen=ref(false),alarmSoundEnabled=ref(false),profileAzimuth=ref(0)
-const boreLabel=wellborePath
-const selectedWellName=computed(()=>bore.value?boreLabel(bore.value):'暂无正钻井眼')
 const designOnly=computed(()=>!surveyVersion.value&&!!live.designDetail.value)
 const refreshedAt=computed(()=>live.refreshedAt.value?new Intl.DateTimeFormat('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(live.refreshedAt.value):'—')
 const riskLevel=computed(()=>combinedRiskLevel(network.value?.operational_risk_level,futureRisk.value?.level))

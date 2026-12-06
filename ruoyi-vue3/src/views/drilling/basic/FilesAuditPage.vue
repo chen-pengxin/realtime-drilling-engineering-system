@@ -20,7 +20,7 @@
       </el-tab-pane>
       <el-tab-pane v-if="canFiles" label="文件操作记录" name="audit">
         <div class="drilling-toolbar"><el-button icon="Refresh" @click="loadAudit">刷新</el-button></div>
-        <el-table :data="auditRows"><el-table-column prop="audit_id" label="编号" width="80" /><el-table-column prop="action" label="动作" width="150" /><el-table-column prop="resource_type" label="资源" width="150" /><el-table-column prop="resource_id" label="资源编号" width="110" /><el-table-column prop="detail_json" label="详情" min-width="260" show-overflow-tooltip /><el-table-column prop="create_time" label="时间" min-width="170" /></el-table>
+        <el-table :data="auditRows"><el-table-column type="index" label="序号" width="80" /><el-table-column prop="action" label="动作" width="150" /><el-table-column prop="resource_type" label="资源" width="150" /><el-table-column prop="resource_id" label="资源编号" width="110" /><el-table-column prop="detail_json" label="详情" min-width="260" show-overflow-tooltip /><el-table-column prop="create_time" label="时间" min-width="170" /></el-table>
       </el-tab-pane>
       <el-tab-pane v-if="canFiles" label="参考资料" name="references" lazy>
         <el-alert title="参考资料为系统级原件，不属于工程树。SY/T 5435-2012 附录 A.1–A.6 为扫描版空白表格；此处展示原文表头、单位和注释，预览或下载查看原件。" type="info" :closable="false" class="reference-note" />
