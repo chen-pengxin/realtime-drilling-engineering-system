@@ -45,6 +45,15 @@ final class TrajectoryProvenance {
     }
     return confirmed;
   }
+  static List<Map<String,Object>> reviewStatus(JdbcTemplate db,List<Map<String,Object>> rows) {
+    var ids=rows.stream().map(row->SourceRegistryController.id(row.get("survey_version_id"))).filter(Objects::nonNull).toList();
+    var confirmed=confirmedVersions(db,ids);
+    for(var row:rows) {
+      if(confirmed.contains(SourceRegistryController.id(row.get("survey_version_id"))))row.put("source_review_status","CONFIRMED");
+      else if("CONFIRMED".equals(row.get("source_review_status")))row.put("source_review_status","PENDING");
+    }
+    return rows;
+  }
   static void realtime(JdbcTemplate db,Long version,Long parent,String source,int count,String actor){
     Long root=confirmedRoot(db,parent);
     int committed=db.queryForObject("SELECT COUNT(DISTINCT event_key) FROM drilling_realtime_ingest_event WHERE survey_version_id=? AND source_name=? AND status='COMMITTED' AND status_message='survey version created'",Integer.class,version,source);

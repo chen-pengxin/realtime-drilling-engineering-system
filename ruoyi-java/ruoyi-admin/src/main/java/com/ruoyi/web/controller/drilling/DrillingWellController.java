@@ -116,7 +116,7 @@ public class DrillingWellController
     {
         requireFieldAccess(fieldId);
         requireWell(fieldId, wellId);
-        return jdbc.queryForList("""
+        return RealtimeDataVersions.businessVersions(jdbc.queryForList("""
                 SELECT v.survey_version_id, v.well_id, COALESCE(t.trajectory_version_no,v.version_no) AS version_no, v.parent_version_id, v.source_file_id,
                        v.config_version, v.config_snapshot_json, v.import_mode, v.source_format, v.max_md, v.is_current, v.quality_summary_json,
                        v.create_by, v.create_time,t.wellbore_id,t.trajectory_kind,r.revision_type
@@ -124,7 +124,7 @@ public class DrillingWellController
                   LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=v.survey_version_id
                   LEFT JOIN drilling_trajectory_revision r ON r.survey_version_id=v.survey_version_id
                   WHERE v.well_id=? AND (t.trajectory_kind='ACTUAL' OR t.trajectory_kind IS NULL) ORDER BY v.version_no DESC
-                """, wellId);
+                """, wellId));
     }
 
     /**

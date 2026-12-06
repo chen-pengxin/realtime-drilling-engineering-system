@@ -66,6 +66,11 @@ public class AutomationInputs {
         if(candidate.get("actual_id")==null||"ACTUAL".equals(pin.get("trajectory_kind")))chosen=candidate.get("pinned_version_id");
       }
       if(chosen==null)chosen=candidate.get("design_id");if(chosen==null)continue;
+      var candidateData=inputs.versionForAutomation(field,id(chosen));
+      if(!"READY".equals(candidateData.get("quality_status"))) {
+        if(Boolean.TRUE.equals(manual))throw new IllegalArgumentException("已选择邻井尚不可用于计算："+candidateData.get("wellbore_name"));
+        continue;
+      }
       var v=version(field,id(chosen));
       String issue=TrajectoryReferenceFrames.incompatibility(obj(v.get("reference")),target);
       if(issue!=null){if(Boolean.TRUE.equals(manual))throw new IllegalArgumentException("已选择邻井坐标基准不兼容："+issue);continue;}

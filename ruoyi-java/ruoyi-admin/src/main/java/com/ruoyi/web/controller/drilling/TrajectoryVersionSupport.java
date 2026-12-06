@@ -124,6 +124,12 @@ public class TrajectoryVersionSupport {
         bore,
         well);
     int publicNumber=nextNumber(bore,"ACTUAL");
+    var metadata=RealtimeDataVersions.summary(snapshot.get("quality_summary_json"));
+    if("REALTIME".equals(snapshot.get("source_format")) && metadata.get("realtime_series_key")!=null
+        && metadata.get("data_version_no")==null) {
+      metadata.put("data_version_no",publicNumber);
+      db.update("UPDATE drilling_survey_version SET quality_summary_json=? WHERE survey_version_id=?",JSON.toJSONString(metadata),version);
+    }
     db.update(
         "INSERT INTO"
             + " drilling_trajectory_version(survey_version_id,wellbore_id,trajectory_kind,trajectory_version_no,content_sha256,reference_json,quality_status,label)"

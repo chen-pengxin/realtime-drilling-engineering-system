@@ -405,9 +405,9 @@ public class SourceRegistryController {
     bore(fieldId, wellboreId);
     if (!kind.isEmpty() && !Set.of("ACTUAL", "DESIGN").contains(kind))
       throw new IllegalArgumentException("轨道类型无效");
-    return db.queryForList(
+    return TrajectoryProvenance.reviewStatus(db,RealtimeDataVersions.businessVersions(db.queryForList(
         """
-        SELECT t.*,t.trajectory_version_no AS version_no,s.max_md,s.parent_version_id,s.source_file_id,s.import_mode,s.config_version,
+        SELECT t.*,t.trajectory_version_no AS version_no,s.quality_summary_json AS realtime_quality_summary,s.source_format,s.max_md,s.parent_version_id,s.source_file_id,s.import_mode,s.config_version,
           s.create_by,s.create_time AS imported_at,COALESCE(h.survey_version_id=t.survey_version_id,0) AS is_active,
           f.original_name,f.display_name,p.trajectory_version_no AS parent_version_no,COALESCE(r.revision_type,s.import_mode) AS revision_type,
           r.changed_from_md,r.changed_to_md,r.summary_json,COALESCE(sr.status,'PENDING') AS source_review_status
@@ -421,7 +421,7 @@ public class SourceRegistryController {
         """,
         wellboreId,
         kind,
-        kind);
+        kind)));
   }
 
   @GetMapping("/versions/{versionId}")
@@ -432,7 +432,7 @@ public class SourceRegistryController {
     var rows =
         db.queryForList(
             """
-            SELECT t.*,t.trajectory_version_no AS version_no,s.well_id,s.source_file_id,s.parent_version_id,s.import_mode,s.max_md,
+            SELECT t.*,t.trajectory_version_no AS version_no,s.quality_summary_json AS realtime_quality_summary,s.source_format,s.well_id,s.source_file_id,s.parent_version_id,s.import_mode,s.max_md,
               s.config_snapshot_json,s.create_by,COALESCE(r.revision_type,s.import_mode) AS revision_type,
               r.changed_from_md,r.changed_to_md,r.summary_json,COALESCE(h.survey_version_id=t.survey_version_id,0) AS is_active,
               COALESCE(sr.status,'PENDING') AS source_review_status
@@ -444,7 +444,8 @@ public class SourceRegistryController {
             """,
             versionId);
     if (rows.isEmpty()) throw new IllegalArgumentException("轨迹版本不存在");
-    var r = rows.get(0);
+    TrajectoryProvenance.reviewStatus(db,rows);
+    var r = RealtimeDataVersions.decorate(rows.get(0));
     bore(fieldId, id(r.get("wellbore_id")));
     r.put(
         "stations",
@@ -2337,7 +2338,7 @@ public class SourceRegistryController {
     var rows = db.queryForList(
         """
         WITH available AS (
-          SELECT tv.*,tv.trajectory_version_no AS version_no,
+          SELECT tv.*,tv.trajectory_version_no AS version_no,sv.import_mode,sv.source_format,sv.quality_summary_json AS realtime_quality_summary,
             COALESCE(sr.status,'PENDING') AS source_review_status
           FROM drilling_trajectory_version tv
           JOIN drilling_survey_version sv ON sv.survey_version_id=tv.survey_version_id
@@ -2374,10 +2375,11 @@ public class SourceRegistryController {
               AND en.well_id=w.well_id AND en.node_type='WELL'
               AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')
         )
-        SELECT c.*,v.trajectory_kind,v.version_no,v.quality_status,v.source_review_status
+        SELECT c.*,v.trajectory_kind,v.version_no,v.import_mode,v.source_format,v.realtime_quality_summary,v.quality_status,v.source_review_status
         FROM selected c JOIN available v ON v.survey_version_id=c.survey_version_id
         ORDER BY c.block_name,c.field_name,c.well_name,c.wellbore_name
         """, wellboreId, fieldId, wellboreId);
+    TrajectoryProvenance.reviewStatus(db,rows);
     var heads = db.queryForList("SELECT h.survey_version_id FROM drilling_trajectory_head h "
         + "JOIN drilling_trajectory_version v ON v.survey_version_id=h.survey_version_id "
         + "WHERE h.wellbore_id=? AND v.quality_status='READY' ORDER BY h.trajectory_kind", wellboreId);
@@ -2401,6 +2403,7 @@ public class SourceRegistryController {
     var candidateVersions=new LinkedHashMap<Long,Map<String,Object>>();
     var compatibleVersions=new ArrayList<Map<String,Object>>();
     for(var row:rows){
+      RealtimeDataVersions.decorate(row);
       Long v=id(row.get("survey_version_id"));var candidate=trajectoryInputs.version(fieldId,v);candidateVersions.put(v,candidate);
       if(TrajectoryReferenceFrames.incompatibility(obj(candidate.get("reference")),target)==null)compatibleVersions.add(candidate);
     }

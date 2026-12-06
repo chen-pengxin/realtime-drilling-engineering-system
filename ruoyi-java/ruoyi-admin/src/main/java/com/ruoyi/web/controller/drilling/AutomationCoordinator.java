@@ -327,6 +327,8 @@ public class AutomationCoordinator {
   private void predict(Map<String,Object> job,Map<String,Object> input){
     var defaults=AutomationInputs.obj(input.get("defaults"));var p=AutomationInputs.obj(defaults.get("prediction"));
     var prepared=inputs.network(input);var canonical=AutomationInputs.rows(AutomationInputs.obj(prepared.get("reference")).get("stations"));
+    if(BuiltinAttitudeService.selected(p)&&canonical.size()<4)
+      throw new Waiting("WAITING_INPUT","姿态预测至少需要4个有效测点，等待新测点接入");
     var prediction=predictionAssessment.predict(AutomationInputs.id(input.get("wellbore_id")),canonical,p,defaults);
     var points=AutomationInputs.rows(prediction.get("predicted_stations"));if(points.isEmpty()&&prediction.get("predicted_pose") instanceof Map<?,?>)points=List.of(AutomationInputs.obj(prediction.get("predicted_pose")));
     if(points.isEmpty())throw new IllegalArgumentException("模型结果缺少有效未来测点");

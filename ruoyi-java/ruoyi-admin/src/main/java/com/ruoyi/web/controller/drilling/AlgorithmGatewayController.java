@@ -1275,10 +1275,10 @@ public class AlgorithmGatewayController
     {
         lockWell(wellId);
         Map<String, Object> current = boreId==null ? jdbc.queryForMap("""
-                SELECT survey_version_id, version_no, config_version, config_snapshot_json
+                SELECT survey_version_id, version_no, config_version, config_snapshot_json, source_format, import_mode, quality_summary_json
                   FROM drilling_survey_version
                  WHERE well_id=? AND is_current='1' FOR UPDATE
-                """, wellId) : jdbc.queryForMap("SELECT v.survey_version_id,v.version_no,v.config_version,v.config_snapshot_json FROM drilling_trajectory_head h JOIN drilling_survey_version v ON v.survey_version_id=h.survey_version_id WHERE h.wellbore_id=? AND h.trajectory_kind='ACTUAL' AND v.well_id=? FOR UPDATE",boreId,wellId);
+                """, wellId) : jdbc.queryForMap("SELECT v.survey_version_id,v.version_no,v.config_version,v.config_snapshot_json,v.source_format,v.import_mode,v.quality_summary_json FROM drilling_trajectory_head h JOIN drilling_survey_version v ON v.survey_version_id=h.survey_version_id WHERE h.wellbore_id=? AND h.trajectory_kind='ACTUAL' AND v.well_id=? FOR UPDATE",boreId,wellId);
         Long currentVersionId = ((Number) current.get("survey_version_id")).longValue();
         List<Map<String, Object>> previous = jdbc.queryForList("""
                 SELECT station_id, md, inclination, azimuth, north, east, tvd, dogleg, curvature,
@@ -1365,8 +1365,7 @@ public class AlgorithmGatewayController
                      source_format, max_md, is_current, quality_summary_json, config_snapshot_json, create_by)
                 VALUES (?, ?, ?, ?, 'INCREMENTAL', 'REALTIME', ?, '1', ?, ?, ?)
                 """, wellId, nextVersion, currentVersionId, current.get("config_version"), finalMd,
-                JSON.toJSONString(Map.of("source", source, "appended_stations", additions.size(),
-                        "ingest_events", additions.size())), current.get("config_snapshot_json"),
+                JSON.toJSONString(RealtimeDataVersions.metadata(current, source, additions.size())), current.get("config_snapshot_json"),
                 actor);
         Long versionId = jdbc.queryForObject("""
                 SELECT survey_version_id FROM drilling_survey_version WHERE well_id=? AND version_no=?

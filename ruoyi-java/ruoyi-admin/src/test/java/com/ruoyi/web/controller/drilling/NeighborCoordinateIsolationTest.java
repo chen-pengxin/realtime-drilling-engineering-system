@@ -59,6 +59,10 @@ class NeighborCoordinateIsolationTest {
     }
   }
   static final class NeighborJdbc extends JdbcTemplate {
+    @Override public <T>List<T> queryForList(String sql,Class<T> type,Object...args){
+      assertTrue(sql.startsWith("SELECT s.survey_version_id"));
+      return List.of(type.cast(101L),type.cast(309L));
+    }
     @Override public List<Map<String,Object>> queryForList(String sql,Object...args){
       if(sql.contains("SELECT b.*"))return List.of(Map.of("wellbore_id",31L));
       if(sql.contains("WITH available")){
