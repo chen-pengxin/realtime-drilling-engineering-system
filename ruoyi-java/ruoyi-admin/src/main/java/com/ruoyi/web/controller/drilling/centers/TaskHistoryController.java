@@ -36,6 +36,11 @@ public class TaskHistoryController {
   @RequiresPermissions("drilling:history:list")
   public Map<String, Object> list(
       @RequestParam Long fieldId, @RequestParam Map<String, String> p) {
+    return listPage(s, fieldId, p);
+  }
+
+  public static Map<String, Object> listPage(
+      BusinessCenterSupport s, Long fieldId, Map<String, String> p) {
     return s.page(
         "SELECT q.*,IF(q.finished_at IS"
             + " NULL,NULL,TIMESTAMPDIFF(MICROSECOND,COALESCE(s.started_at,q.created_at),COALESCE(s.finished_at,q.finished_at))/1000000.0)"
@@ -125,10 +130,10 @@ public class TaskHistoryController {
       r.put(
           "surveys",
           s.jdbc.queryForList(
-              "SELECT tw.well_id,w.well_name,tw.survey_version_id,COALESCE(tv.trajectory_version_no,v.version_no) AS version_no,tv.trajectory_kind,tv.wellbore_id,tw.role FROM"
+              "SELECT tw.well_id,w.well_name,w.well_code,b.wellbore_name,b.wellbore_code,tw.survey_version_id,COALESCE(tv.trajectory_version_no,v.version_no) AS version_no,tv.trajectory_kind,tv.wellbore_id,tw.role FROM"
                   + " anti_collision_task_well tw JOIN drilling_survey_version v ON"
                   + " v.survey_version_id=tw.survey_version_id LEFT JOIN drilling_trajectory_version tv ON tv.survey_version_id=v.survey_version_id JOIN drilling_well w ON"
-                  + " w.well_id=tw.well_id WHERE tw.task_id=?",
+                  + " w.well_id=tw.well_id LEFT JOIN drilling_wellbore b ON b.wellbore_id=tv.wellbore_id WHERE tw.task_id=?",
               summary.get("record_id")));
       var riskResults=s.jdbc.queryForList("SELECT * FROM anti_collision_result WHERE task_id=? ORDER BY result_id",summary.get("record_id"));
       r.put("riskResults",riskResults);

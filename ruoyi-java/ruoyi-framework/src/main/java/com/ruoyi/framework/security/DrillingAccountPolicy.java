@@ -122,6 +122,17 @@ public class DrillingAccountPolicy {
     }
     /** Module mapping for engineering API requests. Unmapped business paths fail closed. */
     public List<String> requiredModules(String path) {
+        if(path.matches("/api/drilling/fields/\\d+/automation/(collision-profile|collision-rows)"))
+            return List.of("anticollision", "replanning", "realtime");
+        if(path.matches("/api/drilling/fields/\\d+/registry/wellbores/\\d+/task-history/[A-Z]+(/[^/]+)?")) {
+            String type=path.split("/task-history/",2)[1].split("/",2)[0];
+            return switch(type) {
+                case "COLLISION" -> List.of("anticollision");
+                case "PREDICTION" -> List.of("prediction");
+                case "REPLANNING" -> List.of("replanning");
+                default -> List.of();
+            };
+        }
         if(path.startsWith("/api/drilling/centers/")) {
             String key=path.substring("/api/drilling/centers/".length()).split("/")[0];
             return Set.of("alerts","history","quality","reports","connectors","versions").contains(key)?List.of(key):List.of();

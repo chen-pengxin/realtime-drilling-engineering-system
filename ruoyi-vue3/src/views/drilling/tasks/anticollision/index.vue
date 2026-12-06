@@ -31,7 +31,7 @@
 import {evaluationNotice,collisionFailureNotice} from '@/utils/collisionRiskDisplay'
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import TaskHistoryDialog from '../../layout/TaskHistoryDialog.vue'
-import {parseHistoryValue,requireHistoryScope} from '@/utils/taskHistory'
+import {parseHistoryValue,requireHistoryScope,historicalCollisionPoints} from '@/utils/taskHistory'
 import {computed,ref,watch,nextTick,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
 import {coordinateReferenceLabel} from '@/utils/wellboreHierarchy'
 import {useRouter} from 'vue-router'
@@ -125,7 +125,7 @@ async function viewHistory(row){
   const valid=()=>run===historySerial&&field===t.fieldId.value&&bore===t.boreId.value
   t.historyOpen.value=false;historyResultOpen.value=true;historyResultLoading.value=true;historyResultError.value='';historyNetwork.value=null;historyNeighbors.value=[];historyTrajectories.value=[];historyHidden.value=[];historyResultMeta.value=row
   try{
-    const stored=await taskHistoryDetail(field,row.record_key)
+    const stored=await taskHistoryDetail(field,row.record_key,bore)
     if(!valid())return
     requireHistoryScope(stored.summary,field,bore,'COLLISION')
     const data=parseHistoryValue(stored.record?.result_summary_json)
@@ -137,7 +137,8 @@ async function viewHistory(row){
     const surveys=stored.surveys?.length?stored.surveys:[{survey_version_id:stored.record.reference_survey_version_id,role:'REFERENCE'}]
     const tracks=await Promise.allSettled(surveys.map(async v=>{
       const detail=await trajectoryVersion(field,v.survey_version_id,stored.record.reference_survey_version_id)
-      return {id:v.role==='REFERENCE'?'actual':`bore-${v.wellbore_id}`,well_id:detail.well_id,wellbore_id:detail.wellbore_id,survey_version_id:v.survey_version_id,kind:v.role==='REFERENCE'?(detail.trajectory_kind||'ACTUAL'):'NEIGHBOR',reference:detail.reference,label:v.well_name||`井眼 ${detail.wellbore_id}`,points:detail.plot_stations||detail.stations}
+      const points=v.role==='REFERENCE'?historicalCollisionPoints(detail,input):detail.plot_stations||detail.stations
+      return {id:v.role==='REFERENCE'?'actual':`bore-${v.wellbore_id}`,well_id:detail.well_id,wellbore_id:detail.wellbore_id,survey_version_id:v.survey_version_id,kind:v.role==='REFERENCE'?(detail.trajectory_kind||'ACTUAL'):'NEIGHBOR',reference:detail.reference,label:[v.well_name,v.wellbore_name].filter(Boolean).join(' / ')||`井眼 ${detail.wellbore_id}`,points}
     }))
     if(!valid())return
     historyTrajectories.value=tracks.filter(r=>r.status==='fulfilled').map(r=>r.value)

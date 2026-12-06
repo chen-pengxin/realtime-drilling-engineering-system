@@ -266,7 +266,7 @@ async function showHistory(row) {
   const valid=()=>!disposed&&run===historySerial&&field===fieldId.value&&bore===boreId.value
   historyState.historyOpen.value=false;historyResultOpen.value=true;historyResultLoading.value=true;historyResultError.value='';historyResult.value=null;historyResultMeta.value=row
   try{
-    const stored=await taskHistoryDetail(field,row.record_key)
+    const stored=await taskHistoryDetail(field,row.record_key,bore)
     if(!valid())return
     requireHistoryScope(stored.summary,field,bore,'PREDICTION')
     const record=stored.record||{},data=parseHistoryValue(record.result_json),prediction=data?.result
