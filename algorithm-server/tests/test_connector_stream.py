@@ -75,3 +75,17 @@ def test_stream_retains_connection_replays_until_ack_and_survives_restart(tmp_pa
             assert read_stream(dict(payload,cursor=second['cursor']))['records']==[]
         finally:
             done.set();stop_stream('10:20');worker.join(4)
+
+
+def test_reset_clears_only_selected_source_including_partial_frame(tmp_path, monkeypatch):
+    from app.adapters.connector_stream import _db, reset_stream
+    monkeypatch.setenv('DRILLING_CONNECTOR_INBOX', str(tmp_path/'reset.sqlite'))
+    with _db() as db:
+        db.executemany('INSERT INTO inbox(stream,body) VALUES(?,?)', [('71:59:a','{}'),('71:59:b','{}'),('71:590:a','{}'),('72:59:a','{}')])
+        db.executemany('INSERT INTO stream_state VALUES(?,?)', [('71:59:a',b'0708'),('71:590:a',b'other')])
+    assert reset_stream('71:59') == {'frames_deleted':2,'states_deleted':1}
+    with _db() as db:
+        assert db.execute('SELECT stream FROM inbox ORDER BY stream').fetchall() == [('71:590:a',),('72:59:a',)]
+        assert db.execute('SELECT stream FROM stream_state').fetchall() == [('71:590:a',)]
+    import pytest
+    with pytest.raises(ValueError):reset_stream('71:%')

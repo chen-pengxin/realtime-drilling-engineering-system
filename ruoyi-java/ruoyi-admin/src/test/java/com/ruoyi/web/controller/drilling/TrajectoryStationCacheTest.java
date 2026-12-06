@@ -12,7 +12,7 @@ class TrajectoryStationCacheTest {
     for(int i=0;i<10000;i++) {cache.put("v"+i,rows(40));assertTrue(cache.stationCount()<=100);assertTrue(cache.size()<=3);}
     assertNull(cache.get("v0"));assertNotNull(cache.get("v9999"));
     var a=cache.get("v9999");assertFalse(a.get(0).containsKey("unused_document"));a.get(0).put("north",999);a.clear();
-    assertEquals(0,cache.get("v9999").get(0).get("north"));
+    assertEquals(0.,cache.get("v9999").get(0).get("north"));
     assertThrows(UnsupportedOperationException.class,()->cache.readOnly("v9999").get(0).put("north",999));
     assertThrows(UnsupportedOperationException.class,()->cache.readOnly("v9999").clear());
     cache.put("v9999",rows(10));assertEquals(50,cache.stationCount());
@@ -26,4 +26,12 @@ class TrajectoryStationCacheTest {
       var altered=new HashMap<>(source);altered.put(key,"changed");assertNotEquals(frame,TrajectoryInputSupport.calculationFrame(altered));
     }
   }
+  @Test void explicitConvergenceAllowsSharedAbsoluteFrameAcrossWellheads(){
+    var a=new HashMap<String,Object>(Map.of("crs","EPSG:32650","meridian_convergence",0.,"origin_north",9_000_000.,"origin_east",9_000_000.));
+    var b=new HashMap<>(a);b.put("origin_north",9_000_010.);
+    assertEquals(TrajectoryInputSupport.calculationFrame(a),TrajectoryInputSupport.calculationFrame(b));
+    a.remove("meridian_convergence");b.remove("meridian_convergence");
+    assertNotEquals(TrajectoryInputSupport.calculationFrame(a),TrajectoryInputSupport.calculationFrame(b));
+  }
+
 }

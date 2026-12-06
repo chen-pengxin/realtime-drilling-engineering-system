@@ -39,6 +39,24 @@ class CollisionTimingTest {
       assertEquals(false,measure.timing.get("complete"));
     }finally{TransactionSynchronizationManager.clearSynchronization();}
   }
+  @Test void predictionAndPlanningKeepTheirOwnCommittedTimingAndScope() {
+    for(String kind:List.of("prediction_id","plan_id")) {
+      var sql=new ArrayList<String>();
+      var db=new JdbcTemplate(){@Override public int update(String statement,Object...args){sql.add(statement);return 1;}};
+      var output=new HashMap<String,Object>(Map.of(kind,9L));
+      var measurement=new CollisionTiming.Measurement(output,Map.of("origin",kind.equals("plan_id")?"REPLANNING_TRIGGER":"CONNECTOR_RECEIVE","started_at_epoch_ms",1000L),0,1500,100_000_000L,1_000_000_000L,()->1_200_000_000L);
+      TransactionSynchronizationManager.initSynchronization();
+      try {
+        new AlgorithmResultStore(db,null).completeTimingAfterCommit(Map.of("field_id",71L),output,measurement,Map.of("job_id",2L,"event_id",1L));
+        assertTrue(sql.isEmpty());
+        for(var callback:TransactionSynchronizationManager.getSynchronizations())callback.afterCommit();
+        assertTrue(sql.get(0).contains(kind.equals("plan_id")?"trajectory_plan":"prediction_task"));
+        assertFalse(sql.get(0).contains("anti_collision_task"));
+        assertEquals(kind.equals("plan_id")?"TRIGGER_TO_RESULT_COMMIT":"DATA_RECEIVED_TO_RESULT_COMMIT",measurement.timing.get("scope"));
+        assertEquals(1.7,measurement.timing.get("end_to_end_seconds"));
+      }finally{TransactionSynchronizationManager.clearSynchronization();}
+    }
+  }
   @Test void arrivalContextIsNestedAndCannotLeakAcrossBatches() {
     try(var first=CollisionTiming.received(1000,"CONNECTOR_RECEIVE")){
       assertEquals(1000L,CollisionTiming.origin().get("started_at_epoch_ms"));

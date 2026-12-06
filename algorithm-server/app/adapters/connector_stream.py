@@ -229,7 +229,22 @@ def read_stream(payload):
 def stop_stream(key):
     with _LOCK:
         session = _SESSIONS.pop(key, None)
-    if session:session.close()
+    if session:
+        session.close()
+        session.thread.join(timeout=5)
+        if session.thread.is_alive():raise TimeoutError('接入线程尚未停止')
+
+
+def reset_stream(key):
+    """Clear acknowledged and pending frames only for an explicitly stopped source."""
+    import re
+    if not re.fullmatch(r'[0-9]+:[0-9]+', key):raise ValueError('连接器范围无效')
+    stop_stream(key)
+    with _LOCK, _db() as db:
+        db.execute('PRAGMA secure_delete=ON')
+        frames=db.execute('DELETE FROM inbox WHERE stream LIKE ?', (key+':%',)).rowcount
+        states=db.execute('DELETE FROM stream_state WHERE stream LIKE ?', (key+':%',)).rowcount
+    return {'frames_deleted':frames, 'states_deleted':states}
 
 
 def send_to_stream(payload,content,timeout):

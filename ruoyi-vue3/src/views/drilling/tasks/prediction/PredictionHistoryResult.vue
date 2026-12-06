@@ -19,13 +19,14 @@ import {computed,ref} from 'vue'
 import TrajectoryPlot from '@/components/TrajectoryPlot'
 import PredictionPlots from './PredictionPlots.vue'
 import {formatNumber} from './api'
+import {trajectoryIdentity} from '@/utils/wellboreHierarchy'
 const props=defineProps({meta:Object,record:Object,result:Object,reference:Object})
 const view=ref('3d'),hidden=ref([]),camera=ref(null),azimuth=ref(0)
 function onCamera(event){camera.value=event.camera;azimuth.value=event.azimuth}
 const predicted=computed(()=>props.result.predicted_stations||(props.result.predicted_pose?[props.result.predicted_pose]:[]))
 const trajectories=computed(()=>[
-  {...props.reference,id:'measured',kind:'ACTUAL',label:'历史实测轨迹',points:props.reference.plot_stations||props.reference.stations||[]},
-  {...props.reference,id:'predicted',kind:'PREDICTED',label:'历史预测轨迹',points:[...(props.reference.stations||[]).slice(-1),...predicted.value]}
+  {...trajectoryIdentity(props.reference),id:'measured',kind:'ACTUAL',label:'历史实测轨迹',points:props.reference.plot_stations||props.reference.stations||[]},
+  {...trajectoryIdentity(props.reference),id:'predicted',kind:'PREDICTED',label:'历史预测轨迹',points:[...(props.reference.stations||[]).slice(-1),...predicted.value]}
 ])
 const columns={md:'MD（m）',inclination:'井斜（°）',azimuth:'方位（°）',north:'N（m）',east:'E（m）',tvd:'TVD（m）'}
 </script>

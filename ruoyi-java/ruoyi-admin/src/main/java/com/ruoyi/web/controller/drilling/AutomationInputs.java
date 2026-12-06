@@ -35,7 +35,8 @@ public class AutomationInputs {
     var defaults=DrillingAlgorithmDefaults.merged(configuration.get("algorithm_defaults_json"));
     var version=version(field,id(ref.get("survey_version_id")));
     var target=obj(version.get("reference"));
-    var referenceVersions=new ArrayList<Map<String,Object>>();referenceVersions.add(version);
+    var referenceVersions=new ArrayList<Map<String,Object>>();
+    if(rows(version.get("stations")).size()>=2)referenceVersions.add(version);
     Object targetDesign=null;
     for(var d:db.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind='DESIGN'",bore)){
       targetDesign=d.get("survey_version_id");
@@ -46,7 +47,7 @@ public class AutomationInputs {
     }
     var selected=new ArrayList<Map<String,Object>>();
     var pendingVersions=new ArrayList<Map<String,Object>>();var pendingManual=new HashMap<Long,Boolean>();var pendingLinks=new HashMap<Long,Map<String,Object>>();
-    for(var candidate:db.queryForList("""
+    var candidates=db.queryForList("""
       SELECT b.wellbore_id,b.well_id,n.included,n.version_policy,n.pinned_version_id,
              a.survey_version_id AS actual_id,d.survey_version_id AS design_id
       FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id
@@ -57,27 +58,36 @@ public class AutomationInputs {
       WHERE x.field_id=? AND b.wellbore_id<>? AND w.status<>'ARCHIVED' AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.field_id=x.field_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED')
       AND LEFT(w.well_code,17)<>'__ARCHIVED_ALIAS_'
       AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')
-      """,bore,field,bore)){
+      """,bore,field,bore);
+    var choices=new LinkedHashMap<Long,Object>();
+    for(var candidate:candidates){
+      Object chosen="PINNED".equals(candidate.get("version_policy"))&&candidate.get("pinned_version_id")!=null?candidate.get("pinned_version_id"):candidate.get("actual_id");
+      if(chosen==null)chosen=candidate.get("design_id");
+      if(chosen!=null&&!Boolean.FALSE.equals(candidate.get("included")))choices.put(id(candidate.get("wellbore_id")),chosen);
+    }
+    var requested=new LinkedHashSet<Long>(choices.values().stream().map(AutomationInputs::id).toList());
+    for(var candidate:candidates)if(candidate.get("actual_id")!=null)requested.add(id(candidate.get("actual_id")));
+    var loaded=inputs.versionsForAutomation(field,new ArrayList<>(requested));
+    var confirmed=TrajectoryProvenance.confirmedVersions(db,loaded.keySet());
+    for(var candidate:candidates){
       Boolean manual=candidate.get("included")==null?null:truth(candidate.get("included"));
       if(Boolean.FALSE.equals(manual))continue;
-      Object chosen=candidate.get("actual_id");
-      if("PINNED".equals(candidate.get("version_policy"))&&candidate.get("pinned_version_id")!=null){
-        var pin=inputs.versionForAutomation(field,id(candidate.get("pinned_version_id")));
-        if(candidate.get("actual_id")==null||"ACTUAL".equals(pin.get("trajectory_kind")))chosen=candidate.get("pinned_version_id");
+      Object chosen=choices.get(id(candidate.get("wellbore_id")));if(chosen==null)continue;
+      var v=loaded.get(id(chosen));
+      if(candidate.get("actual_id")!=null&&!"ACTUAL".equals(v.get("trajectory_kind"))){
+        chosen=candidate.get("actual_id");v=loaded.get(id(chosen));
       }
-      if(chosen==null)chosen=candidate.get("design_id");if(chosen==null)continue;
-      var candidateData=inputs.versionForAutomation(field,id(chosen));
-      if(!"READY".equals(candidateData.get("quality_status"))) {
-        if(Boolean.TRUE.equals(manual))throw new IllegalArgumentException("已选择邻井尚不可用于计算："+candidateData.get("wellbore_name"));
+      if(!"READY".equals(v.get("quality_status"))||!confirmed.contains(id(chosen))) {
+        if(Boolean.TRUE.equals(manual))throw new IllegalArgumentException("已选择邻井尚不可用于计算："+v.get("wellbore_name"));
         continue;
       }
-      var v=version(field,id(chosen));
       String issue=TrajectoryReferenceFrames.incompatibility(obj(v.get("reference")),target);
       if(issue!=null){if(Boolean.TRUE.equals(manual))throw new IllegalArgumentException("已选择邻井坐标基准不兼容："+issue);continue;}
       Long vid=id(v.get("survey_version_id"));pendingVersions.add(v);if(manual!=null)pendingManual.put(vid,manual);
       pendingLinks.put(vid,new LinkedHashMap<>(Map.of("wellbore_id",v.get("wellbore_id"),"well_id",v.get("well_id"),"survey_version_id",v.get("survey_version_id"),"trajectory_kind",v.get("trajectory_kind"),"role","NEIGHBOR","pinned","PINNED".equals(candidate.get("version_policy")))));
     }
-    var screened=neighborScreening.evaluate(referenceVersions,pendingVersions,target,defaults);
+    var screened=referenceVersions.isEmpty()?Map.<Long,Map<String,Object>>of():neighborScreening.evaluate(referenceVersions,pendingVersions,target,defaults);
+    if(referenceVersions.isEmpty())pendingVersions.clear();
     for(var v:pendingVersions){Long vid=id(v.get("survey_version_id"));if(NeighborScreeningSupport.decision(screened.get(vid),defaults,pendingManual.get(vid),true).included())selected.add(pendingLinks.get(vid));}
     var out=new LinkedHashMap<String,Object>();out.putAll(ref);out.put("field_id",field);
     out.put("neighbors",selected);out.put("defaults",defaults);out.put("engineering_config_version",configuration.get("config_version"));
@@ -106,6 +116,7 @@ public class AutomationInputs {
     Map<String,Object> changedVersion;
     try { changedVersion=version(field,id(heads.get(0).get("survey_version_id"))); }
     catch(IllegalArgumentException unavailable) { return affected; }
+    if(rows(changedVersion.get("stations")).size()<2)return affected;
     var defaults=DrillingAlgorithmDefaults.merged(db.queryForObject("SELECT algorithm_defaults_json FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1",String.class));
     for(var row:db.queryForList("SELECT b.wellbore_id,h.survey_version_id,n.included,n.version_policy FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND h.trajectory_kind='ACTUAL' LEFT JOIN drilling_neighbor_selection n ON n.field_id=x.field_id AND n.reference_wellbore_id=b.wellbore_id AND n.neighbor_wellbore_id=? WHERE x.field_id=? AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.field_id=x.field_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED') AND w.status<>'ARCHIVED'",changed,field)) {
       Long bore=id(row.get("wellbore_id"));
@@ -205,7 +216,13 @@ public class AutomationInputs {
       request.put("incremental_to_md",revisions.get(0).get("changed_to_md"));
     }
     var neighbors=new ArrayList<Map<String,Object>>();
-    for(var link:rows(sealed.get("neighbors"))){var other=version(field,id(link.get("survey_version_id")));var prepared=inputs.prepareNeighbor(other,frame,defaults);prepared.putAll(link);prepared.remove("wellbore_id");neighbors.add(prepared);}
+    var neighborVersions=inputs.versionsForAutomation(field,rows(sealed.get("neighbors")).stream().map(link->id(link.get("survey_version_id"))).toList());
+    var confirmed=TrajectoryProvenance.confirmedVersions(db,neighborVersions.keySet());
+    for(var link:rows(sealed.get("neighbors"))){
+      Long version=id(link.get("survey_version_id"));var other=neighborVersions.get(version);
+      if(!"READY".equals(other.get("quality_status"))||!confirmed.contains(version))throw new IllegalArgumentException("邻井轨迹来源或质量状态已变化");
+      var prepared=inputs.prepareNeighbor(other,frame,defaults);prepared.putAll(link);prepared.remove("wellbore_id");neighbors.add(prepared);
+    }
     request.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));
     request.put("neighbors",neighbors);request.put("step",defaults.getOrDefault("scanStep",1.));request.put("mode","BOTH");request.put("error_model",NativeEngineSupport.modelPayload(defaults));
     var thresholds=obj(defaults.get("thresholds"));var rules=new LinkedHashMap<String,Object>();

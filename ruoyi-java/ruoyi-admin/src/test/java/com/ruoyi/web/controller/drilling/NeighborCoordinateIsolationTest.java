@@ -25,13 +25,15 @@ class NeighborCoordinateIsolationTest {
         @Override public Map<String,Object> version(Long fieldId,Long versionId){
           var ref=versionId==309L?Map.<String,Object>of("crs","","depth_datum_elevation_m",0):
               Map.<String,Object>of("crs","EPSG:23031","depth_datum_elevation_m",versionId==100L?54.9:25.0);
-          return Map.of("survey_version_id",versionId,"reference",ref,"stations",List.of(
+          var stations=List.of(
               Map.of("md",109.0,"north",6477887.0,"east",437506.0,"tvd",109.0),
-              Map.of("md",139.0,"north",6477888.0,"east",437507.0,"tvd",139.0)));
+              Map.of("md",139.0,"north",6477888.0,"east",437507.0,"tvd",139.0));
+          return Map.of("survey_version_id",versionId,"reference",ref,"stations",versionId==99L?stations.subList(0,1):stations);
         }
         @Override public Map<String,Object> prepareNeighbor(Map<String,Object> version,Map<String,Object> target,Map<String,Object> defaults){
           assertEquals("EPSG:23031",target.get("crs"));
           assertEquals("EPSG:23031",((Map<?,?>)version.get("reference")).get("crs"));
+          assertTrue(((List<?>)version.get("stations")).size()>=2,"首个实钻点不能作为完整井段参与初筛");
           return Map.of("stations",version.get("stations"),"canonical_coordinates",true);
         }
       };
@@ -70,7 +72,7 @@ class NeighborCoordinateIsolationTest {
         var invalid=new HashMap<String,Object>(Map.of("wellbore_id",227L,"survey_version_id",309L,"quality_status","READY","source_review_status","CONFIRMED","selection_included",1));
         return List.of(valid,invalid);
       }
-      if(sql.contains("SELECT h.survey_version_id"))return List.of(Map.of("survey_version_id",100L));
+      if(sql.contains("SELECT h.survey_version_id"))return List.of(Map.of("survey_version_id",99L),Map.of("survey_version_id",100L));
       throw new AssertionError("Unexpected query: "+sql);
     }
   }

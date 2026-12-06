@@ -2394,9 +2394,10 @@ public class SourceRegistryController {
     for (var head : heads) {
       Long headId=id(head.get("survey_version_id"));
       var headVersion=trajectoryInputs.version(fieldId,headId);
-      if(TrajectoryReferenceFrames.incompatibility(obj(headVersion.get("reference")),target)==null)
+      if(AutomationInputs.rows(headVersion.get("stations")).size()>=2&&TrajectoryReferenceFrames.incompatibility(obj(headVersion.get("reference")),target)==null)
         referenceVersions.add(headVersion);
     }
+    if(referenceVersions.isEmpty())return List.of();
     double margin = NeighborSelectionPolicy.automaticMargin(defaults);
     double radius = NeighborSelectionPolicy.manualRadius(defaults);
     List<Map<String,Object>> filtered = new ArrayList<>();

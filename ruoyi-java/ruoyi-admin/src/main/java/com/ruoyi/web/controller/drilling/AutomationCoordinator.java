@@ -28,7 +28,12 @@ public class AutomationCoordinator {
   private final ExecutorService fastPool=Executors.newFixedThreadPool(2,r->{var t=new Thread(r,"drilling-live-collision");t.setDaemon(true);return t;});
   private final ExecutorService slowPool=Executors.newFixedThreadPool(2,r->{var t=new Thread(r,"drilling-model-planning");t.setDaemon(true);return t;});
   private final AtomicInteger fastActive=new AtomicInteger(),slowActive=new AtomicInteger();
+  private final ExecutorService livePool=Executors.newFixedThreadPool(2,r->{var t=new Thread(r,"drilling-live-priority");t.setDaemon(true);return t;});
+  private final AtomicInteger liveActive=new AtomicInteger();
+  private final ExecutorService predictionPool=Executors.newFixedThreadPool(2,r->{var t=new Thread(r,"drilling-live-prediction");t.setDaemon(true);return t;});
+  private final AtomicInteger predictionActive=new AtomicInteger();
   private final Map<Long,Boolean> running=new ConcurrentHashMap<>();
+  private final Map<Long,Long> livePublished=new ConcurrentHashMap<>();
   public AutomationCoordinator(JdbcTemplate db,PlatformTransactionManager manager,AutomationOutbox outbox,
       AutomationInputs inputs,NativeEngineSupport engine,EngineeringConfigService configs,
       AlgorithmResultStore results,IncrementalLearningService learning,
@@ -40,10 +45,19 @@ public class AutomationCoordinator {
   @Scheduled(fixedDelayString="${drilling.automation.poll-ms:200}",initialDelay=20000)
   public void poll(){
     try{
-      dispatch();releasePending();
+      if(maintenance())return;
+      releasePending();
       // A crashed owner loses its lease. The committed input and completed
       // preceding stages survive; only this stage is replayed.
       recoverExpired();
+      while(liveActive.get()<2){var job=claim(true,true);if(job==null)break;
+        liveActive.incrementAndGet();running.put(AutomationInputs.id(job.get("job_id")),true);
+        livePool.submit(()->{try{execute(job);}finally{running.remove(AutomationInputs.id(job.get("job_id")));liveActive.decrementAndGet();}});
+      }
+      while(predictionActive.get()<2){var job=claimPrediction();if(job==null)break;
+        predictionActive.incrementAndGet();running.put(AutomationInputs.id(job.get("job_id")),true);
+        predictionPool.submit(()->{try{execute(job);}finally{running.remove(AutomationInputs.id(job.get("job_id")));predictionActive.decrementAndGet();}});
+      }
       submit(true,fastActive,fastPool);submit(false,slowActive,slowPool);
     }catch(Exception e){org.slf4j.LoggerFactory.getLogger(getClass()).warn("后台自动任务调度失败: {}",e.getMessage());}
   }
@@ -52,9 +66,11 @@ public class AutomationCoordinator {
   }
   /** Reconcile committed heads after restart and non-head relationship/status edits. */
   @Scheduled(fixedDelay=1000,initialDelay=21000) public void reconcile(){
+    if(maintenance())return;
     for(var field:db.queryForList("SELECT DISTINCT x.field_id FROM drilling_field_wellbore x JOIN drilling_field f ON f.field_id=x.field_id JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND (h.trajectory_kind='ACTUAL' OR (h.trajectory_kind='DESIGN' AND NOT EXISTS(SELECT 1 FROM drilling_trajectory_head a WHERE a.wellbore_id=h.wellbore_id AND a.trajectory_kind='ACTUAL'))) WHERE f.status='0' AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.field_id=x.field_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED')")){
       Long id=AutomationInputs.id(field.get("field_id"));String hash=inputs.scopeHash(id),relations=inputs.relationsHash(id);
       tx.executeWithoutResult(s->{
+        if(maintenance())return;
         db.update("INSERT IGNORE INTO drilling_automation_scope(field_id,scope_hash) VALUES(?,'')",id);
         var previous=db.queryForMap("SELECT scope_hash,relations_hash FROM drilling_automation_scope WHERE field_id=? FOR UPDATE",id);String old=String.valueOf(previous.get("scope_hash"));
         boolean initial=old.isBlank(),scopeChanged=!Objects.equals(relations,previous.get("relations_hash"));
@@ -70,6 +86,7 @@ public class AutomationCoordinator {
   }
   /** Repair missing/stale results once per committed scope, shared by all browsers. */
   public Map<String,Object> ensureCollision(Long field,Long bore){
+    if(maintenance())return Map.of("status","MAINTENANCE");
     var policy=AutomationPolicy.from(configs.defaults());
     if(!AutomationPolicy.stageEnabled(policy,"COLLISION")||!AutomationPolicy.eventEnabled(policy,"COLLISION_REPAIR"))return Map.of("status","DISABLED");
     var heads=db.queryForList("SELECT h.survey_version_id,h.trajectory_kind FROM drilling_trajectory_head h JOIN drilling_wellbore b ON b.wellbore_id=h.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? AND b.wellbore_id=? AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.field_id=x.field_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED') AND w.status<>'ARCHIVED' ORDER BY h.trajectory_kind",field,bore);
@@ -87,6 +104,25 @@ public class AutomationCoordinator {
       return Map.of("status",created>0?"QUEUED":"ALREADY_REQUESTED");
     });
   }
+  @Scheduled(fixedDelayString="${drilling.automation.poll-ms:200}",initialDelay=20000)
+  public void dispatchEvents(){
+    try { if(!maintenance())dispatch(); }
+    catch(Exception e){org.slf4j.LoggerFactory.getLogger(getClass()).warn("自动事件分发失败: {}",e.getMessage());}
+  }
+  @Scheduled(fixedDelayString="${drilling.automation.poll-ms:200}",initialDelay=20000)
+  public void dispatchLiveEvents(){
+    try {
+      if(maintenance())return;
+      var policy=AutomationPolicy.from(configs.defaults());
+      if(!AutomationPolicy.enabled(policy,"enabled")||!AutomationPolicy.eventEnabled(policy,"VERSION_CHANGED"))return;
+      for(var event:db.queryForList("SELECT e.* FROM drilling_automation_event e JOIN drilling_trajectory_head h ON h.wellbore_id=e.wellbore_id AND h.survey_version_id=e.survey_version_id WHERE e.dispatched=FALSE AND e.event_type='VERSION_CHANGED' AND e.timing_json IS NOT NULL ORDER BY e.event_id DESC LIMIT 100")){
+        Long bore=AutomationInputs.id(event.get("wellbore_id")),id=AutomationInputs.id(event.get("event_id"));
+        if(id.equals(livePublished.get(bore)))continue;
+        tx.executeWithoutResult(s->publishPending(event,List.of(bore),"VERSION_CHANGED"));
+        livePublished.put(bore,id);
+      }
+    } catch(Exception e){org.slf4j.LoggerFactory.getLogger(getClass()).warn("实时事件分发失败: {}",e.getMessage());}
+  }
   void dispatch(){
     var policy=AutomationPolicy.from(configs.defaults());
     // Discovery may transform trajectory bounds through the numerical service.
@@ -101,9 +137,20 @@ public class AutomationCoordinator {
         : db.queryForObject("SELECT COUNT(*) FROM drilling_automation_event WHERE field_id=? AND event_type=? AND event_id>? AND dispatched=FALSE",Integer.class,event.get("field_id"),type,event.get("event_id"))>0;
       if(obsolete){db.update("UPDATE drilling_automation_event SET dispatched=TRUE WHERE event_id=?",event.get("event_id"));continue;}
       boolean enabled=AutomationPolicy.enabled(policy,"enabled")&&AutomationPolicy.eventEnabled(policy,type);
+      boolean primary=enabled&&"VERSION_CHANGED".equals(type);
+      if(primary)tx.executeWithoutResult(s->publishPending(event,List.of(AutomationInputs.id(event.get("wellbore_id"))),type));
       var targets=enabled?eventTargets(event,type):List.<Long>of();
+      if(primary)targets=targets.stream().filter(id->!id.equals(AutomationInputs.id(event.get("wellbore_id")))).toList();
+      var dependencies=targets;
       tx.executeWithoutResult(s->{
+        if(maintenance())return;
         if(db.queryForList("SELECT event_id FROM drilling_automation_event WHERE event_id=? AND dispatched=FALSE FOR UPDATE SKIP LOCKED",event.get("event_id")).isEmpty())return;
+        publishPending(event,dependencies,type);
+        db.update("UPDATE drilling_automation_event SET dispatched=TRUE WHERE event_id=?",event.get("event_id"));
+      });
+    }
+  }
+  private void publishPending(Map<String,Object> event,List<Long> targets,String type){
         Long field=AutomationInputs.id(event.get("field_id"));
         for(Long bore:targets){
           if(db.queryForList("SELECT b.wellbore_id FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND (h.trajectory_kind='ACTUAL' OR (h.trajectory_kind='DESIGN' AND NOT EXISTS(SELECT 1 FROM drilling_trajectory_head a WHERE a.wellbore_id=h.wellbore_id AND a.trajectory_kind='ACTUAL'))) WHERE x.field_id=? AND b.wellbore_id=? AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.field_id=x.field_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED') AND w.status<>'ARCHIVED'",field,bore).isEmpty())continue;
@@ -112,9 +159,6 @@ public class AutomationCoordinator {
           // the latest committed relationship/version behind a field backlog.
           db.update("UPDATE drilling_automation_job SET status='SUPERSEDED',finished_at=CURRENT_TIMESTAMP(3),error_message='已合并到较新的输入事件' WHERE field_id=? AND wellbore_id=? AND stage='PREPARE' AND status IN ('QUEUED','RETRY') AND event_id<?",field,bore,event.get("event_id"));
         }
-        db.update("UPDATE drilling_automation_event SET dispatched=TRUE WHERE event_id=?",event.get("event_id"));
-      });
-    }
   }
   private List<Long> eventTargets(Map<String,Object> event,String type){
     Long field=AutomationInputs.id(event.get("field_id"));
@@ -162,11 +206,21 @@ public class AutomationCoordinator {
     });
   }
   private Map<String,Object> claim(boolean fast){
+    return claim(fast,false);
+  }
+  private Map<String,Object> claim(boolean fast,boolean liveOnly){
+    return claim(fast,liveOnly,false);
+  }
+  private Map<String,Object> claimPrediction(){return claim(false,false,true);}
+  private Map<String,Object> claim(boolean fast,boolean liveOnly,boolean predictionOnly){
     // The changed well is enqueued before its dependent references. Keep FIFO
     // within each stage so a large neighbor fan-out cannot reverse that order.
-    var candidates=db.queryForList("SELECT job_id FROM drilling_automation_job WHERE status IN ('QUEUED','RETRY') AND available_at<=CURRENT_TIMESTAMP(3) AND stage "+(fast?"IN":"NOT IN")+" ('PREPARE','COLLISION') ORDER BY CASE stage WHEN 'COLLISION' THEN 0 WHEN 'PREPARE' THEN 1 ELSE 2 END,job_id ASC LIMIT 8");
+    String live="(e.wellbore_id=j.wellbore_id AND e.timing_json IS NOT NULL)";
+    String stages=predictionOnly?"j.stage IN ('PREDICTION','LEARNING')":fast?"j.stage IN ('PREPARE','COLLISION')":"j.stage NOT IN ('PREPARE','COLLISION','PREDICTION','LEARNING')";
+    var candidates=db.queryForList("SELECT j.job_id FROM drilling_automation_job j JOIN drilling_automation_event e ON e.event_id=j.event_id WHERE j.status IN ('QUEUED','RETRY') AND j.available_at<=CURRENT_TIMESTAMP(3) AND "+(fast?(liveOnly?live:"NOT "+live):"1=1")+" AND "+stages+" ORDER BY CASE WHEN "+live+" THEN 0 ELSE 1 END,CASE j.stage WHEN 'COLLISION' THEN 0 WHEN 'PREPARE' THEN 1 ELSE 2 END,j.job_id ASC LIMIT 8");
     for(var candidate:candidates){
       var claimed=tx.execute(s->{
+        if(maintenance())return null;
         var rows=db.queryForList("SELECT * FROM drilling_automation_job WHERE job_id=? AND status IN ('QUEUED','RETRY') AND available_at<=CURRENT_TIMESTAMP(3) FOR UPDATE SKIP LOCKED",candidate.get("job_id"));
         if(rows.isEmpty())return null;var job=rows.get(0);
         if(db.queryForList("SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id=? FOR UPDATE SKIP LOCKED",job.get("wellbore_id")).isEmpty())return null;
@@ -176,6 +230,9 @@ public class AutomationCoordinator {
       });
       if(claimed!=null)return claimed;
     }return null;
+  }
+  private boolean maintenance(){
+    return Boolean.TRUE.equals(db.queryForObject("SELECT IS_USED_LOCK('drilling:experiment-cleanup') IS NOT NULL",Boolean.class,new Object[0]));
   }
   private void enqueue(Map<String,Object> parent,Object bore,String stage,Map<String,Object> input){
     if(Set.of("PREPARE","COLLISION","PREDICTION").contains(stage))db.update("UPDATE drilling_automation_job SET status='SUPERSEDED',finished_at=CURRENT_TIMESTAMP(3) WHERE field_id=? AND wellbore_id=? AND stage=? AND event_id<? AND status IN ('QUEUED','RETRY')",parent.get("field_id"),bore,stage,parent.get("event_id"));
@@ -208,16 +265,19 @@ public class AutomationCoordinator {
           if(!own(job))return;
           db.update("UPDATE drilling_automation_job SET input_json=? WHERE job_id=?",JSON.toJSONString(sealed),job.get("job_id"));
           if(!"MODEL_CHANGED".equals(eventType)&&AutomationPolicy.enabled(policy,"collisionEnabled"))enqueue(job,job.get("wellbore_id"),"COLLISION",sealed);
-          if(!"COLLISION_REPAIR".equals(eventType)&&DrillingTargetPolicy.current(db,job.get("field_id"),job.get("wellbore_id"))&&AutomationPolicy.enabled(policy,"predictionEnabled"))enqueue(job,job.get("wellbore_id"),"PREDICTION",sealed);
-          if(!"COLLISION_REPAIR".equals(eventType)&&DrillingTargetPolicy.current(db,job.get("field_id"),job.get("wellbore_id"))&&!"MODEL_CHANGED".equals(eventType)&&AutomationPolicy.enabled(policy,"trainingEnabled"))enqueue(job,job.get("wellbore_id"),"LEARNING",sealed);
+          if(hasMeasuredInput(sealed)&&!"COLLISION_REPAIR".equals(eventType)&&DrillingTargetPolicy.current(db,job.get("field_id"),job.get("wellbore_id"))&&AutomationPolicy.enabled(policy,"predictionEnabled"))enqueue(job,job.get("wellbore_id"),"PREDICTION",sealed);
+          if(hasMeasuredInput(sealed)&&!"COLLISION_REPAIR".equals(eventType)&&DrillingTargetPolicy.current(db,job.get("field_id"),job.get("wellbore_id"))&&!"MODEL_CHANGED".equals(eventType)&&AutomationPolicy.enabled(policy,"trainingEnabled"))enqueue(job,job.get("wellbore_id"),"LEARNING",sealed);
           finish(job,"SUCCEEDED",Map.of("reference_version",sealed.get("survey_version_id")));
         });return;
       }
       if("REPLANNING".equals(stage)&&Boolean.TRUE.equals(input.get("refresh_before_planning"))&&(!appendCompatible(input,stage)||("PREDICTED".equals(input.get("risk_source"))&&!current(input,stage)))){complete(job,"SUPERSEDED",Map.of("message","原触发风险的参数、工程关系或预测输入已变化，等待重新评价"));return;}
       if((Set.of("COLLISION","PREDICTION").contains(stage)&&appendCompatible(input,stage)&&!current(input,stage))||("REPLANNING".equals(stage)&&Boolean.TRUE.equals(input.get("refresh_before_planning")))){
         var before=input;input=inputs.seal(AutomationInputs.id(job.get("field_id")),AutomationInputs.id(job.get("wellbore_id")),configs.current());
-        for(var key:List.of("event_type","event_id","risk_job_id","risk_level","risk_source","refresh_before_planning","timing_context","prediction_result"))if(before.containsKey(key))input.put(key,before.get(key));
+        for(var key:List.of("event_type","event_id","risk_job_id","risk_level","risk_source","collision_triggered","deviation_triggered","refresh_before_planning","timing_context","prediction_result"))if(before.containsKey(key))input.put(key,before.get(key));
         db.update("UPDATE drilling_automation_job SET input_json=? WHERE job_id=? AND owner=?",JSON.toJSONString(input),job.get("job_id"),owner);
+      }
+      if(Set.of("PREDICTION","LEARNING","REPLANNING_ASSESSMENT").contains(stage)&&!hasMeasuredInput(input)){
+        complete(job,"WAITING_INPUT",Map.of("message","等待有效实钻测点接入"));return;
       }
       if(!current(input,stage)&&!appendCompatible(input,stage)){complete(job,"SUPERSEDED",Map.of("message","工程关系、参数或非增量轨迹已变化，等待新输入"));return;}
       var gate=triggers.data(input,stage,policy);
@@ -250,7 +310,7 @@ public class AutomationCoordinator {
       if("COLLISION".equals(stage)&&AutomationInputs.rows(request.get("neighbors")).isEmpty()){
         complete(job,"NO_NEIGHBORS",Map.of("message","当前没有符合已确认关系和坐标要求的邻井"));return;
       }
-      if("REPLANNING".equals(stage)&&input.get("risk_level")!=null&&!Set.of("BLUE","UNKNOWN").contains(String.valueOf(input.get("risk_level")))){
+      if("REPLANNING".equals(stage)&&Boolean.TRUE.equals(input.get("collision_triggered"))){
         var options=new LinkedHashMap<>(AutomationInputs.obj(request.get("native_options")));options.put("known_collision_risk",true);request.put("native_options",options);
       }
       Map<String,Object> deviationAudit=Map.of();
@@ -287,8 +347,9 @@ public class AutomationCoordinator {
       output.put("activation_state","REPLANNING".equals(stage)?"PROPOSED":"NOT_APPLICABLE");
       output.put("closed_loop_seconds",(System.nanoTime()-started)/1e9);
       var bound=input;
-      final CollisionTiming.Measurement measurement="REPLANNING".equals(stage)?null:CollisionTiming.automatic(output,
-          bound.get("timing_context") instanceof Map<?,?>?AutomationInputs.obj(bound.get("timing_context")):CollisionTiming.eventContext(db,job.get("event_id")),
+      var timingContext=bound.get("timing_context") instanceof Map<?,?>?AutomationInputs.obj(bound.get("timing_context")):CollisionTiming.eventContext(db,job.get("event_id"));
+      if("REPLANNING".equals(stage))timingContext=new LinkedHashMap<>(Map.of("origin","REPLANNING_TRIGGER","started_at_epoch_ms",CollisionTiming.epoch(job.get("created_at"))));
+      final CollisionTiming.Measurement measurement=CollisionTiming.automatic(output,timingContext,
           started,startedEpoch,algorithmStarted,algorithmFinished);
       tx.executeWithoutResult(s->{
         if(!own(job))return;
@@ -308,7 +369,7 @@ public class AutomationCoordinator {
           boolean collisionTrigger=triggers.replan(bound,source,level,policy);
           boolean deviationTrigger="REPLANNING_ASSESSMENT".equals(stage)&&"COMPLETED".equals(finalDeviationAudit.get("status"))&&triggers.deviation(bound,Boolean.TRUE.equals(finalDeviationAudit.get("requires_adjustment")),policy);
           if(collisionTrigger||deviationTrigger){
-            var next=new LinkedHashMap<>(bound);next.put("risk_job_id",job.get("job_id"));next.put("risk_level",level);next.put("risk_source",source);next.put("refresh_before_planning",true);enqueue(job,job.get("wellbore_id"),"REPLANNING",next);
+            var next=new LinkedHashMap<>(bound);next.put("risk_job_id",job.get("job_id"));next.put("risk_level",level);next.put("risk_source",source);next.put("collision_triggered",collisionTrigger);next.put("deviation_triggered",deviationTrigger);next.put("refresh_before_planning",true);enqueue(job,job.get("wellbore_id"),"REPLANNING",next);
           }
         }
         boolean incomplete=!"REPLANNING".equals(stage)&&!"COMPLETED".equals(output.get("status"));
@@ -324,21 +385,29 @@ public class AutomationCoordinator {
         status,message.substring(0,Math.min(1900,message.length())),Math.min(60,1L<<Math.min(attempt,6)),status,job.get("job_id"),owner);
     }
   }
+  static boolean hasMeasuredInput(Map<String,Object> input){
+    return "ACTUAL".equals(input.get("trajectory_kind")) && input.get("survey_version_id")!=null;
+  }
   private void predict(Map<String,Object> job,Map<String,Object> input){
+    long started=System.nanoTime(),startedEpoch=System.currentTimeMillis();
     var defaults=AutomationInputs.obj(input.get("defaults"));var p=AutomationInputs.obj(defaults.get("prediction"));
     var prepared=inputs.network(input);var canonical=AutomationInputs.rows(AutomationInputs.obj(prepared.get("reference")).get("stations"));
     if(BuiltinAttitudeService.selected(p)&&canonical.size()<4)
       throw new Waiting("WAITING_INPUT","姿态预测至少需要4个有效测点，等待新测点接入");
+    long algorithmStarted=System.nanoTime();
     var prediction=predictionAssessment.predict(AutomationInputs.id(input.get("wellbore_id")),canonical,p,defaults);
+    long algorithmFinished=System.nanoTime();
     var points=AutomationInputs.rows(prediction.get("predicted_stations"));if(points.isEmpty()&&prediction.get("predicted_pose") instanceof Map<?,?>)points=List.of(AutomationInputs.obj(prediction.get("predicted_pose")));
     if(points.isEmpty())throw new IllegalArgumentException("模型结果缺少有效未来测点");
     var predicted=points;String task="automation-"+job.get("job_id");
     var saved=new LinkedHashMap<String,Object>(Map.of("task_id",task,"status","SUCCEEDED","result",prediction,"model_version",prediction.get("model_version"),"survey_version_id",input.get("survey_version_id"),"field_id",input.get("field_id"),"well_id",input.get("well_id")));
+    var measurement=CollisionTiming.automatic(saved,input.get("timing_context") instanceof Map<?,?>?AutomationInputs.obj(input.get("timing_context")):CollisionTiming.eventContext(db,job.get("event_id")),started,startedEpoch,algorithmStarted,algorithmFinished);
     tx.executeWithoutResult(s->{
       if(!own(job))return;inputs.lockPublication(AutomationInputs.id(input.get("field_id")));boolean fresh=current(input,"PREDICTION");
       saved.put("input_is_current",fresh);saved.put("covered_through_md",input.get("maximum_md"));
       db.update("INSERT INTO prediction_task(task_id,field_id,well_id,survey_version_id,prediction_step,model_version,device,status,input_summary_json,result_json,create_by) VALUES(?,?,?,?,?,?,?,'SUCCEEDED',?,?,'closed-loop') ON DUPLICATE KEY UPDATE task_id=VALUES(task_id)",task,input.get("field_id"),input.get("well_id"),input.get("survey_version_id"),PredictionAssessmentPolicy.trendLength(p),prediction.get("model_version").toString(),p.getOrDefault("device","auto"),JSON.toJSONString(input),JSON.toJSONString(saved));
       Long id=db.queryForObject("SELECT prediction_id FROM prediction_task WHERE task_id=?",Long.class,task);
+      saved.put("prediction_id",id);results.completeTimingAfterCommit(input,saved,measurement,job);
       snapshots.capture("PREDICTION",id,AutomationInputs.id(input.get("field_id")),input);
       var next=new LinkedHashMap<>(input);next.put("predicted_stations",predicted);next.put("prediction_result",prediction);next.put("prediction_task_id",task);if(fresh&&AutomationPolicy.stageEnabled(AutomationPolicy.from(defaults),"REPLANNING_ASSESSMENT"))enqueue(job,job.get("wellbore_id"),"REPLANNING_ASSESSMENT",next);
       triggers.fired(input,"PREDICTION");finish(job,fresh?"SUCCEEDED":"LAGGING",Map.of("prediction_task_id",task,"model_version_id",prediction.get("model_version"),"input_is_current",fresh));
@@ -349,7 +418,7 @@ public class AutomationCoordinator {
       if(!own(job))return;inputs.lockPublication(AutomationInputs.id(input.get("field_id")));
       boolean fresh=current(input,"REPLANNING_ASSESSMENT"),completed="COMPLETED".equals(audit.get("status"));
       if(fresh&&completed&&AutomationPolicy.enabled(policy,"replanningEnabled")&&triggers.deviation(input,Boolean.TRUE.equals(audit.get("requires_adjustment")),policy)){
-        var next=new LinkedHashMap<>(input);next.put("risk_source","PREDICTED");next.put("risk_job_id",job.get("job_id"));next.put("refresh_before_planning",true);enqueue(job,job.get("wellbore_id"),"REPLANNING",next);
+        var next=new LinkedHashMap<>(input);next.put("risk_source","PREDICTED");next.put("deviation_triggered",true);next.put("collision_triggered",false);next.put("risk_job_id",job.get("job_id"));next.put("refresh_before_planning",true);enqueue(job,job.get("wellbore_id"),"REPLANNING",next);
       }
       finish(job,!fresh?"LAGGING":completed?"SUCCEEDED":"WAITING_INPUT",Map.of("scene_audit",audit,"neighbor_count",0,"input_is_current",fresh,"message","当前无可评价邻井；仅记录预测终点偏离评价，不生成防碰安全结论"));
     });
@@ -382,16 +451,26 @@ public class AutomationCoordinator {
   }
   private boolean current(Map<String,Object> input,String stage){return configurationCurrent(input,stage)&&inputs.matchesHeads(input,false);}
   private boolean appendCompatible(Map<String,Object> input,String stage){return configurationCurrent(input,stage)&&inputs.matchesHeads(input,true);}
-  private static String riskLevel(String stage,Map<String,Object> input,Map<String,Object> output){
-    if(!"REPLANNING_ASSESSMENT".equals(stage))return String.valueOf(output.get("operational_risk_level"));
+  static String riskLevel(String stage,Map<String,Object> input,Map<String,Object> output){
     double measured=((Number)input.get("maximum_md")).doubleValue();String level="BLUE";
-    for(var pair:AutomationInputs.rows(output.get("results")))for(var point:AutomationInputs.rows(pair.get("profile")))
-      if(point.get("md") instanceof Number n&&n.doubleValue()>measured&&AutomationPolicy.rank(point.get("operating_risk_level"))>AutomationPolicy.rank(level))level=String.valueOf(point.get("operating_risk_level"));
+    boolean forecast="REPLANNING_ASSESSMENT".equals(stage);
+    // Historical close approaches remain in the full-well evaluation. A
+    // corrective trajectory can act only at the current station or ahead.
+    for(var pair:AutomationInputs.rows(output.get("results"))){
+      boolean evaluated=false;
+      for(var point:AutomationInputs.rows(pair.get("profile")))
+        if(point.get("md") instanceof Number n&&(forecast?n.doubleValue()>measured:Math.abs(n.doubleValue()-measured)<1e-6)){
+          evaluated=true;var risk=point.get("operating_risk_level");
+          if(AutomationPolicy.rank(risk)<0)return "UNKNOWN";
+          if(AutomationPolicy.rank(risk)>AutomationPolicy.rank(level))level=String.valueOf(risk);
+        }
+      if(!evaluated)return "UNKNOWN";
+    }
     return level;
   }
   private boolean own(Map<String,Object> job){return !db.queryForList("SELECT job_id FROM drilling_automation_job WHERE job_id=? AND owner=? AND status='RUNNING' FOR UPDATE",job.get("job_id"),owner).isEmpty();}
   private void complete(Map<String,Object> job,String state,Map<String,Object> result){tx.executeWithoutResult(s->{if(own(job))finish(job,state,result);});}
   private void finish(Map<String,Object> job,String state,Map<String,Object> result){db.update("UPDATE drilling_automation_job SET status=?,result_json=?,error_message=NULL,owner=NULL,lease_until=NULL,finished_at=CURRENT_TIMESTAMP(3) WHERE job_id=? AND owner=?",state,JSON.toJSONString(result),job.get("job_id"),owner);}
-  @jakarta.annotation.PreDestroy public void close(){fastPool.shutdownNow();slowPool.shutdownNow();}
+  @jakarta.annotation.PreDestroy public void close(){fastPool.shutdownNow();slowPool.shutdownNow();livePool.shutdownNow();predictionPool.shutdownNow();}
   private static class Waiting extends RuntimeException{final String status;Waiting(String status,String message){super(message);this.status=status;}}
 }

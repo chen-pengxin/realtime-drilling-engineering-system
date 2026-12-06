@@ -278,13 +278,13 @@ public class AlgorithmGatewayController
         if(requestedBore!=null&&requestedBore<=0)requestedBore=null;
         final Long boreId;
         if(requestedBore==null){
-            List<Long> available=jdbc.queryForList("SELECT b.wellbore_id FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND h.trajectory_kind='ACTUAL' WHERE x.field_id=? AND b.well_id=?",Long.class,fieldId,wellId);
-            if(available.size()!=1)throw new IllegalArgumentException("实时接入必须明确已有实钻基线的 wellbore_id；当前井场可接入井眼数为 "+available.size());
+            List<Long> available=jdbc.queryForList("SELECT b.wellbore_id FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id WHERE x.field_id=? AND b.well_id=?",Long.class,fieldId,wellId);
+            if(available.size()!=1)throw new IllegalArgumentException("实时接入必须明确 wellbore_id；当前井场可接入井眼数为 "+available.size());
             boreId=available.get(0);
         }else boreId=requestedBore;
         if(boreId!=null) {
-            Integer bound=jdbc.queryForObject("SELECT COUNT(*) FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND h.trajectory_kind='ACTUAL' WHERE x.field_id=? AND b.well_id=? AND b.wellbore_id=?",Integer.class,fieldId,wellId,boreId);
-            if(bound==null||bound!=1)throw new IllegalArgumentException("实时接入必须绑定当前井场下已有实钻基线的井眼");
+            Integer bound=jdbc.queryForObject("SELECT COUNT(*) FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id WHERE x.field_id=? AND b.well_id=? AND b.wellbore_id=?",Integer.class,fieldId,wellId,boreId);
+            if(bound==null||bound!=1)throw new IllegalArgumentException("实时接入必须绑定当前井场下的井眼");
         }
         String source = textOr(payload.get("source"), "").trim();
         if (source.isEmpty()) throw new IllegalArgumentException("source is required");
@@ -1278,14 +1278,16 @@ public class AlgorithmGatewayController
                 SELECT survey_version_id, version_no, config_version, config_snapshot_json, source_format, import_mode, quality_summary_json
                   FROM drilling_survey_version
                  WHERE well_id=? AND is_current='1' FOR UPDATE
-                """, wellId) : jdbc.queryForMap("SELECT v.survey_version_id,v.version_no,v.config_version,v.config_snapshot_json,v.source_format,v.import_mode,v.quality_summary_json FROM drilling_trajectory_head h JOIN drilling_survey_version v ON v.survey_version_id=h.survey_version_id WHERE h.wellbore_id=? AND h.trajectory_kind='ACTUAL' AND v.well_id=? FOR UPDATE",boreId,wellId);
+                """, wellId) : realtimeParent(wellId,boreId);
         Long currentVersionId = ((Number) current.get("survey_version_id")).longValue();
-        List<Map<String, Object>> previous = jdbc.queryForList("""
+        boolean initial="DESIGN".equals(current.get("trajectory_kind"));
+        if(initial)TrajectoryProvenance.confirmedRoot(jdbc,currentVersionId);
+        List<Map<String, Object>> previous = initial ? List.of() : jdbc.queryForList("""
                 SELECT station_id, md, inclination, azimuth, north, east, tvd, dogleg, curvature,
                        source_timestamp, raw_json
                   FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md
                 """, currentVersionId);
-        if (previous.isEmpty())
+        if (!initial && previous.isEmpty())
             throw new IllegalArgumentException("active survey version has no stations; import a baseline survey first");
 
         Map<BigDecimal, Map<String, Object>> byMd = new java.util.TreeMap<>();
@@ -1340,17 +1342,23 @@ public class AlgorithmGatewayController
 
         // Keep the immutable prefix exactly as stored (including database rounding).
         // Only calculate new MC segments from the final corrected parent station.
-        Map<String, Object> firstStation = previous.get(previous.size()-1);
+        Map<String, Object> firstStation = initial ? null : previous.get(previous.size()-1);
         List<Map<String, Object>> inputStations = new ArrayList<>();
-        inputStations.add(Map.of("md",firstStation.get("md"),"inclination",firstStation.get("inclination"),"azimuth",firstStation.get("azimuth")));
+        if(initial && Math.abs(eventNumber(additions.get(0),"md"))>1e-7)
+            throw new IllegalArgumentException("首次实时接入须包含 MD=0 的井口测点；已接收数据保留待重试");
+        if(!initial)inputStations.add(Map.of("md",firstStation.get("md"),"inclination",firstStation.get("inclination"),"azimuth",firstStation.get("azimuth")));
         for (Map<String, Object> event : additions)
             inputStations.add(Map.of("md", eventNumber(event, "md"),
                     "inclination", eventNumber(event, "inclination"), "azimuth", eventNumber(event, "azimuth")));
         Map<String, Object> calculation = new LinkedHashMap<>();
         calculation.put("stations", inputStations);
-        calculation.put("origin_north", firstStation.get("north"));
-        calculation.put("origin_east", firstStation.get("east"));
-        calculation.put("origin_tvd", firstStation.get("tvd"));
+        var frame=initial ? SourceRegistryController.obj(current.get("reference_json")) : Map.<String,Object>of();
+        if(initial)for(String key:List.of("origin_north","origin_east","origin_tvd"))
+            if(!(frame.get(key) instanceof Number n)||!Double.isFinite(n.doubleValue()))
+                throw new IllegalArgumentException("已确认设计缺少井口坐标基准："+key);
+        calculation.put("origin_north", initial ? frame.get("origin_north") : firstStation.get("north"));
+        calculation.put("origin_east", initial ? frame.get("origin_east") : firstStation.get("east"));
+        calculation.put("origin_tvd", initial ? frame.get("origin_tvd") : firstStation.get("tvd"));
         Map<String, Object> calculated = calculateRealtimeStations(calculation);
         if (!(calculated.get("stations") instanceof List<?> calculatedRows)
                 || calculatedRows.size() != inputStations.size())
@@ -1375,7 +1383,7 @@ public class AlgorithmGatewayController
         // statement, retaining raw source values and timestamps exactly; a
         // per-station JDBC INSERT made one incoming frame cost thousands of
         // database round trips before the scan could even be scheduled.
-        int copied=jdbc.update("""
+        int copied=initial ? 0 : jdbc.update("""
                 INSERT INTO drilling_survey_station
                     (survey_version_id,md,inclination,azimuth,north,east,tvd,dogleg,curvature,source_timestamp,raw_json)
                 SELECT ?,md,inclination,azimuth,north,east,tvd,dogleg,curvature,source_timestamp,raw_json
@@ -1383,9 +1391,9 @@ public class AlgorithmGatewayController
                 """,versionId,currentVersionId);
         if(copied!=previous.size())throw new IllegalStateException("历史测点复制数量不一致，已回滚版本");
         List<Object[]> newRows=new ArrayList<>();
-        for(int i=1;i<calculatedRows.size();i++) {
+        for(int i=initial?0:1;i<calculatedRows.size();i++) {
             if(!(calculatedRows.get(i) instanceof Map<?,?> raw))throw new IllegalStateException("calculated station must be an object");
-            var station=stringMap(raw);var event=additions.get(i-1);
+            var station=stringMap(raw);var event=additions.get(initial?i:i-1);
             var audit=new LinkedHashMap<>(station);audit.put("realtime",event);audit.put("source",source);
             newRows.add(new Object[]{versionId,eventNumber(station,"md"),eventNumber(station,"inclination"),
                 eventNumber(station,"azimuth"),eventNumber(station,"north"),eventNumber(station,"east"),eventNumber(station,"tvd"),
@@ -1397,16 +1405,23 @@ public class AlgorithmGatewayController
                     (survey_version_id,md,inclination,azimuth,north,east,tvd,dogleg,curvature,source_timestamp,raw_json)
                 VALUES(?,?,?,?,?,?,?,?,?,?,?)
                 """,newRows);
-        trajectoryVersions.registerActualSnapshot(versionId,currentVersionId,"INCREMENTAL",eventNumber(firstStation,"md"));
+        if(initial)trajectoryVersions.registerInitialRealtimeSnapshot(versionId,currentVersionId,boreId);
+        else trajectoryVersions.registerActualSnapshot(versionId,currentVersionId,"INCREMENTAL",eventNumber(firstStation,"md"));
         Long publishedBore=jdbc.queryForObject("SELECT wellbore_id FROM drilling_trajectory_version WHERE survey_version_id=?",Long.class,versionId);
         engineeringLibrary.registerImportedTrajectory(fieldId,wellId,publishedBore,versionId,null,"ACTUAL","实时测斜","","TRAJECTORY_DATA");
         for (Map<String, Object> event : additions)
             updateRealtimeEvent(fieldId, wellId, textOr(event.get("source"), source),
                     realtimeEventKey(textOr(event.get("source"), source), wellId, event),
                     "COMMITTED", "survey version created", versionId);
-        TrajectoryProvenance.realtime(jdbc,versionId,currentVersionId,source,additions.size(),actor);
+        TrajectoryProvenance.realtime(jdbc,versionId,currentVersionId,source,additions.size(),actor,initial);
         businessEvents.versionChange(fieldId,actor,"INCREMENTAL","SURVEY","SURVEY:"+versionId,Map.of("parent_version_id",currentVersionId,"source",source,"appended_stations",additions.size()));
         return versionId;
+    }
+
+    private Map<String,Object> realtimeParent(Long wellId,Long boreId) {
+        // Sort only head identifiers; a design reference can contain thousands of nodes.
+        Long parent=jdbc.queryForObject("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind IN ('ACTUAL','DESIGN') ORDER BY trajectory_kind='ACTUAL' DESC LIMIT 1",Long.class,boreId);
+        return jdbc.queryForMap("SELECT v.survey_version_id,v.version_no,v.config_version,v.config_snapshot_json,v.source_format,v.import_mode,v.quality_summary_json,t.trajectory_kind,t.reference_json FROM drilling_survey_version v JOIN drilling_trajectory_version t ON t.survey_version_id=v.survey_version_id WHERE v.survey_version_id=? AND v.well_id=? AND t.wellbore_id=? FOR UPDATE",parent,wellId,boreId);
     }
 
     /** Serialize concurrent incremental versions for one well. */

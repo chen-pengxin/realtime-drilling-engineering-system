@@ -334,6 +334,7 @@ def execute_planning(payload):
     started = time.monotonic()
     seconds = float(payload.execution_timeout_seconds)
     deadline = started + seconds
+    audit = None
     if not _slots.acquire(blocking=False):
         raise PlanningBusy('再规划计算资源正忙，请稍后重试')
     try:
@@ -404,6 +405,7 @@ def execute_planning(payload):
             'scope': '算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回',
         }
         result.setdefault('timing', {})['execution_total_seconds'] = elapsed
+        if audit is not None:result.setdefault('scene_audit',audit)
         return result
     finally:
         _slots.release()

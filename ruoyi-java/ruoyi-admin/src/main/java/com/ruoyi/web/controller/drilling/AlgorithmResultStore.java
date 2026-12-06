@@ -22,7 +22,9 @@ public class AlgorithmResultStore {
         Runnable finalize=()->{
             Map<String,Object> timing=measurement.complete();String json=JSON.toJSONString(timing);
             Runnable persist=()->{
-                jdbc.update("UPDATE anti_collision_task SET result_summary_json=JSON_SET(COALESCE(result_summary_json,'{}'),'$.timing',CAST(? AS JSON)) WHERE task_id=? AND field_id=?",json,output.get("task_id"),input.get("field_id"));
+                if(output.get("prediction_id")!=null)jdbc.update("UPDATE prediction_task SET result_json=JSON_SET(COALESCE(result_json,'{}'),'$.timing',CAST(? AS JSON)) WHERE prediction_id=? AND field_id=?",json,output.get("prediction_id"),input.get("field_id"));
+                else if(output.get("plan_id")!=null)jdbc.update("UPDATE trajectory_plan SET result_json=JSON_SET(COALESCE(result_json,'{}'),'$.timing',CAST(? AS JSON)) WHERE plan_id=? AND field_id=?",json,output.get("plan_id"),input.get("field_id"));
+                else jdbc.update("UPDATE anti_collision_task SET result_summary_json=JSON_SET(COALESCE(result_summary_json,'{}'),'$.timing',CAST(? AS JSON)) WHERE task_id=? AND field_id=?",json,output.get("task_id"),input.get("field_id"));
                 if(job!=null)jdbc.update("UPDATE drilling_automation_job SET result_json=JSON_SET(COALESCE(result_json,'{}'),'$.timing',CAST(? AS JSON)) WHERE job_id=? AND event_id=?",json,job.get("job_id"),job.get("event_id"));
             };
             var manager=timingManager;

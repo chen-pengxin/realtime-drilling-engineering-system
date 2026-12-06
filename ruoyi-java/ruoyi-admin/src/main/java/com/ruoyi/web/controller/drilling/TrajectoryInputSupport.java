@@ -19,8 +19,8 @@ public class TrajectoryInputSupport {
    * for every task. Both caches have station and entry limits; version IDs are
    * immutable and a new import receives a new ID.
    */
-  private final TrajectoryStationCache reducedCache = new TrajectoryStationCache(256,200_000);
-  private final TrajectoryStationCache storedCache = new TrajectoryStationCache(256,200_000);
+  private final TrajectoryStationCache reducedCache = new TrajectoryStationCache(512,1_000_000);
+  private final TrajectoryStationCache storedCache = new TrajectoryStationCache(512,1_000_000);
   public TrajectoryInputSupport(JdbcTemplate db, NativeEngineSupport engine) { this.db=db; this.engine=engine; }
 
   public Map<String,Object> version(Long fieldId, Long version) {
@@ -60,6 +60,10 @@ public class TrajectoryInputSupport {
   /** One authorization and membership read for a network, not one per neighbor. */
   Map<Long,Map<String,Object>> versions(Long field,Collection<Long> ids){
     DrillingDataScope.current().requireAccess(field);
+    return versionsForAutomation(field,ids);
+  }
+  Map<Long,Map<String,Object>> versionsForAutomation(Long field,Collection<Long> ids){
+    if(ids.isEmpty())return Map.of();
     var unique=new LinkedHashSet<>(ids);var parameters=new ArrayList<Object>();parameters.add(field);parameters.addAll(unique);
     var rows=db.queryForList("SELECT t.*,s.well_id,s.import_mode,s.source_format,s.quality_summary_json AS realtime_quality_summary,b.wellbore_name,b.engineering_status,w.status AS well_status,t.trajectory_version_no AS version_no FROM drilling_trajectory_version t JOIN drilling_survey_version s ON s.survey_version_id=t.survey_version_id JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? AND t.survey_version_id IN ("+String.join(",",Collections.nCopies(unique.size(),"?"))+")",parameters.toArray());
     if(rows.size()!=unique.size())throw new IllegalArgumentException("所选轨迹版本不属于当前井场");
@@ -167,7 +171,9 @@ public class TrajectoryInputSupport {
   static Map<String,Object> calculationFrame(Map<String,Object> reference) {
     var frame=new LinkedHashMap<String,Object>();
     if(reference!=null)for(String key:List.of("crs","depth_datum_elevation_m","depth_datum","meridian_convergence",
-        "local_frame_id","coordinate_system","coordinate_system_text","origin_north","origin_east","wellhead_north","wellhead_east"))if(reference.get(key)!=null)frame.put(key,reference.get(key));
+        "local_frame_id","coordinate_system","coordinate_system_text"))if(reference.get(key)!=null)frame.put(key,reference.get(key));
+    if(reference!=null&&reference.get("meridian_convergence")==null&&!Objects.toString(reference.get("crs"),"").isBlank())
+      for(String key:List.of("origin_north","origin_east","wellhead_north","wellhead_east"))if(reference.get(key)!=null)frame.put(key,reference.get(key));
     return frame;
   }
 

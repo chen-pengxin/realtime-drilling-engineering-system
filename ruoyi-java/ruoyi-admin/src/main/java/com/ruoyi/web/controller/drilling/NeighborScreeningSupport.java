@@ -4,11 +4,13 @@ import java.util.*;
 
 /** Same immutable MC/uncertainty descriptors for discovery and live scans. */
 final class NeighborScreeningSupport {
+  private static final java.util.concurrent.ExecutorService DESCRIPTORS=new java.util.concurrent.ThreadPoolExecutor(4,4,0,java.util.concurrent.TimeUnit.SECONDS,
+      new java.util.concurrent.ArrayBlockingQueue<>(128),r->{var t=new Thread(r,"drilling-neighbor-bounds");t.setDaemon(true);return t;},new java.util.concurrent.ThreadPoolExecutor.CallerRunsPolicy());
   private final TrajectoryInputSupport inputs;
   private final NativeEngineSupport engine;
   private final Map<String,Map<String,Object>> cache=Collections.synchronizedMap(
       new LinkedHashMap<>(128,.75f,true){
-        protected boolean removeEldestEntry(Map.Entry<String,Map<String,Object>> e){return size()>256;}
+        protected boolean removeEldestEntry(Map.Entry<String,Map<String,Object>> e){return size()>512;}
       });
   NeighborScreeningSupport(TrajectoryInputSupport inputs,NativeEngineSupport engine){this.inputs=inputs;this.engine=engine;}
 
@@ -20,7 +22,8 @@ final class NeighborScreeningSupport {
     var refs=new ArrayList<Map<String,Object>>();
     for(var v:references)refs.add(describe(v,target,defaults));
     var candidates=new ArrayList<Map<String,Object>>();
-    for(var v:neighbors)candidates.add(Map.of("id",v.get("survey_version_id"),"descriptor",describe(v,target,defaults)));
+    var pending=neighbors.stream().map(v->java.util.concurrent.CompletableFuture.supplyAsync(()->Map.<String,Object>of("id",v.get("survey_version_id"),"descriptor",describe(v,target,defaults)),DESCRIPTORS)).toList();
+    for(var item:pending)try{candidates.add(item.join());}catch(java.util.concurrent.CompletionException e){if(e.getCause() instanceof RuntimeException cause)throw cause;throw e;}
     var thresholds=SourceRegistryController.obj(defaults.get("thresholds"));
     var rules=new LinkedHashMap<String,Object>();
     for(var pair:new String[][]{{"redSf","red_sf"},{"orangeSf","orange_sf"},{"yellowSf","yellow_sf"},{"redDistance","red_distance"}})

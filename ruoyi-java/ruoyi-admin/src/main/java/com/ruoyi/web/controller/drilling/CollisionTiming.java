@@ -59,7 +59,7 @@ public final class CollisionTiming {
       originEpoch=epoch(context.get("started_at_epoch_ms"));eventEpoch=epoch(context.get("event_at_epoch_ms"));
       String origin=String.valueOf(context.getOrDefault("origin","EVENT"));
       timing.put("mode","MANUAL_REQUEST".equals(origin)?"MANUAL":"AUTOMATIC");
-      timing.put("scope","MANUAL_REQUEST".equals(origin)?"REQUEST_TO_RESULT_COMMIT":Set.of("GATEWAY_RECEIVE","CONNECTOR_RECEIVE").contains(origin)?"DATA_RECEIVED_TO_RESULT_COMMIT":"EVENT_TO_RESULT_COMMIT");
+      timing.put("scope","MANUAL_REQUEST".equals(origin)?"REQUEST_TO_RESULT_COMMIT":"REPLANNING_TRIGGER".equals(origin)?"TRIGGER_TO_RESULT_COMMIT":Set.of("GATEWAY_RECEIVE","CONNECTOR_RECEIVE").contains(origin)?"DATA_RECEIVED_TO_RESULT_COMMIT":"EVENT_TO_RESULT_COMMIT");
       timing.put("origin",origin);if(originEpoch!=null)timing.put("started_at_epoch_ms",originEpoch);
       timing.put("job_started_at_epoch_ms",startEpoch);
       timing.put("algorithm_http_seconds",Math.max(0,(algorithmEnd-algorithmStart)/1e9));

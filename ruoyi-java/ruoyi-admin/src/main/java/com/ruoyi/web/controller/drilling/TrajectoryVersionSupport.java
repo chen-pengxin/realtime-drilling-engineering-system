@@ -80,6 +80,15 @@ public class TrajectoryVersionSupport {
   /** Every old import/stream append must also be visible to the new version page. */
   @org.springframework.transaction.annotation.Transactional
   public void registerActualSnapshot(Long version, Long parent, String mode, Double affectedFrom) {
+    registerActualSnapshot(version,parent,mode,affectedFrom,null);
+  }
+
+  @org.springframework.transaction.annotation.Transactional
+  public void registerInitialRealtimeSnapshot(Long version,Long design,Long bore) {
+    registerActualSnapshot(version,design,"INCREMENTAL",0.0,bore);
+  }
+
+  private void registerActualSnapshot(Long version,Long parent,String mode,Double affectedFrom,Long initialBore) {
     var snapshot =
         db.queryForMap("SELECT * FROM drilling_survey_version WHERE survey_version_id=?", version);
     Long well = SourceRegistryController.id(snapshot.get("well_id"));
@@ -90,14 +99,19 @@ public class TrajectoryVersionSupport {
       var inherited =
           db.queryForList(
               "SELECT wellbore_id,reference_json,quality_status FROM drilling_trajectory_version"
-                  + " WHERE survey_version_id=? AND trajectory_kind='ACTUAL'",
-              parent);
+                  + " WHERE survey_version_id=? AND trajectory_kind=?"+(initialBore==null?"":" AND wellbore_id="+initialBore),
+              parent,initialBore==null?"ACTUAL":"DESIGN");
       if (!inherited.isEmpty()) {
         bore = SourceRegistryController.id(inherited.get(0).get("wellbore_id"));
         reference = SourceRegistryController.obj(inherited.get(0).get("reference_json"));
+        if(initialBore!=null) {
+          for(String key:List.of("design_nodes","design_details","design_business_version","source_business_identity","source_engineering_basic","extracted_reference","subject_basic_form"))reference.remove(key);
+          reference.put("trajectory_kind","ACTUAL");reference.put("coordinate_reference_version_id",parent);
+        }
         if ("INCREMENTAL".equals(mode)) quality = inherited.get(0).get("quality_status").toString();
       }
     }
+    if(initialBore!=null && !initialBore.equals(bore))throw new IllegalArgumentException("首次实时接入的设计参考与井眼不一致");
     if (bore == null) {
       var bores =
           db.queryForList("SELECT wellbore_id FROM drilling_wellbore WHERE well_id=?", well);

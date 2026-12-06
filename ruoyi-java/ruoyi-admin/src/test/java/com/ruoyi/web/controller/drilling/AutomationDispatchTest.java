@@ -8,6 +8,11 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.*;
 
 class AutomationDispatchTest {
+  @Test void designVersionsNeverSupplyAutomaticPredictionOrLearning(){
+    assertFalse(AutomationCoordinator.hasMeasuredInput(Map.of("trajectory_kind","DESIGN","survey_version_id",2284L)));
+    assertFalse(AutomationCoordinator.hasMeasuredInput(Map.of("trajectory_kind","ACTUAL")));
+    assertTrue(AutomationCoordinator.hasMeasuredInput(Map.of("trajectory_kind","ACTUAL","survey_version_id",2285L)));
+  }
   private static AbstractPlatformTransactionManager transactions() {
     return new AbstractPlatformTransactionManager() {
       protected Object doGetTransaction() { return new Object(); }
@@ -22,6 +27,7 @@ class AutomationDispatchTest {
     var db = new JdbcTemplate() {
       @Override public List<Map<String,Object>> queryForList(String sql) { return queryForList(sql,new Object[0]); }
       @Override public <T> T queryForObject(String sql,Class<T> type,Object... args) {
+        if(type==Boolean.class)return type.cast(false);
         assertTrue(sql.startsWith("SELECT COUNT(*) FROM drilling_trajectory_head"));
         assertEquals(71L,args[2]);return type.cast(1);
       }
@@ -46,6 +52,7 @@ class AutomationDispatchTest {
     var inputs = new AutomationInputs(db,null,null) {
       @Override Collection<Long> newlyAffectedReferences(Long field,Long changed,Set<Long> known) {
         assertFalse(TransactionSynchronizationManager.isActualTransactionActive(),"几何初筛不能持有事件行锁");
+        assertEquals(List.of(10L),pending,"当前井必须先发布，邻井几何发现不能阻塞实时处理");
         assertEquals(Set.of(20L,30L),known);return List.of();
       }
     };
@@ -77,6 +84,7 @@ class AutomationDispatchTest {
         return List.of(20L,10L).stream().map(bore->Map.<String,Object>of("event_id",bore,"field_id",13L,"wellbore_id",bore,"survey_version_id",bore+100,"event_type","NEIGHBORS_CHANGED","trajectory_kind","ACTUAL")).toList();
       }
       @Override public <T>T queryForObject(String sql,Class<T> type,Object... args){
+        if(type==Boolean.class)return type.cast(false);
         assertTrue(sql.contains("AND wellbore_id=? AND event_type=?"));
         assertEquals(13L,args[0]);assertEquals("NEIGHBORS_CHANGED",args[2]);return type.cast(0);
       }
@@ -104,6 +112,9 @@ class AutomationDispatchTest {
   @Test void unchangedCommittedScopeAfterRestartDoesNotCreateStartupOrGlobalScan() {
     var writes = new ArrayList<String>();
     var db = new JdbcTemplate() {
+      @Override public <T> T queryForObject(String sql,Class<T> type,Object... args) {
+        assertTrue(sql.contains("IS_USED_LOCK"));return type.cast(false);
+      }
       @Override public List<Map<String,Object>> queryForList(String sql) { return queryForList(sql,new Object[0]); }
       @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {
         return List.of(Map.of("field_id",13L));
@@ -147,4 +158,14 @@ class AutomationDispatchTest {
       defaults.put("scanStep",1);headsCurrent[0]=false;assertFalse(unused.coordinator.unchangedConfigurationEvent(job));
     }
   }
+  @Test void historicalCloseApproachDoesNotTriggerPlanningAtASafeCurrentStation(){
+    var input=Map.<String,Object>of("maximum_md",1200.);
+    var result=Map.<String,Object>of("operational_risk_level","RED","results",List.of(Map.of("profile",List.of(
+        Map.of("md",0.,"operating_risk_level","RED"),Map.of("md",1200.,"operating_risk_level","BLUE"),
+        Map.of("md",1228.,"operating_risk_level","ORANGE")))));
+    assertEquals("BLUE",AutomationCoordinator.riskLevel("COLLISION",input,result));
+    assertEquals("ORANGE",AutomationCoordinator.riskLevel("REPLANNING_ASSESSMENT",input,result));
+    assertEquals("UNKNOWN",AutomationCoordinator.riskLevel("COLLISION",Map.of("maximum_md",1199.),result));
+  }
+
 }

@@ -192,6 +192,23 @@ def connector_stop(payload: dict, request: Request):
     return {'stopped': True}
 
 
+@app.post("/internal/connectors/reset")
+def connector_reset(payload: dict, request: Request):
+    authorize_connector_worker(request)
+    from .adapters.connector_stream import reset_stream
+    return reset_stream(str(payload.get('sessionKey') or ''))
+
+
+@app.post("/internal/experiments/reset-runtime")
+def experiment_reset_runtime(payload: dict, request: Request):
+    authorize_connector_worker(request)
+    from .tasks.experiment_cleanup import reset_runtime
+    try:
+        return reset_runtime(int(payload['wellbore_id']),payload.get('block_keys',[]))
+    except (ValueError,KeyError) as error:
+        raise HTTPException(409,detail=str(error)) from error
+
+
 @app.post("/api/algorithm/survey/calculate")
 def calculate_survey(payload: SurveyInput):
     return {"stations": [s.to_dict() for s in _stations(payload)]}

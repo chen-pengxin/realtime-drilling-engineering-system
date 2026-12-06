@@ -697,8 +697,8 @@ public class ConnectorCenterController {
       // Normalize only received measurements; the immutable stored prefix is
       // already in the project's grid reference and must not rotate again.
       if(!records.isEmpty()) {
-        var heads=s.jdbc.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind='ACTUAL'",config.get("wellboreId"));
-        if(heads.size()!=1)throw new IllegalArgumentException("接入井眼尚未建立实钻基线");
+        var heads=s.jdbc.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind IN ('ACTUAL','DESIGN') ORDER BY trajectory_kind='ACTUAL' DESC LIMIT 1",config.get("wellboreId"));
+        if(heads.size()!=1)throw new IllegalArgumentException("接入井眼缺少已确认的工程坐标基准");
         var baseline=trajectories.version(fieldId,((Number)heads.get(0).get("survey_version_id")).longValue());
         records=gridRecords(records,object(baseline.get("reference")),config);
       }
@@ -841,6 +841,9 @@ public class ConnectorCenterController {
           "metrics",metrics);
     } catch (Exception e) {
       if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+      if(e instanceof org.springframework.dao.DataAccessException)
+        org.slf4j.LoggerFactory.getLogger(ConnectorCenterController.class)
+            .error("连接器 {} 接入事务失败",id,e);
       String message = "接入失败（" + e.getClass().getSimpleName() + "），请检查服务、协议、凭据引用及基线测斜版本";
       if(e instanceof IllegalArgumentException && Set.of("基线测斜版本缺少子午线收敛角，请先核对测量参数","基线测斜版本缺少磁偏角，请先核对测量参数","接入井眼尚未建立实钻基线").contains(e.getMessage()))message=e.getMessage();
       var c = load(fieldId, id);
