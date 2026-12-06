@@ -312,8 +312,9 @@ def read_connector(payload: dict) -> dict:
     if kind == "SERIAL":
         import serial
         device = endpoint
-        if not (device.startswith("/dev/") or device.upper().startswith("COM")):
-            raise ValueError("serial device must be /dev/... or COM...")
+        from .serial_device import valid_device
+        if not valid_device(device):
+            raise ValueError("串口应为/dev/...、COM端口或指向/dev/设备的有效符号链接")
         with serial.Serial(device, int(config.get("baudrate", 9600)), timeout=timeout) as port:
             if config.get('wireFormat') == 'WITS1':
                 from .wits_lis import decode

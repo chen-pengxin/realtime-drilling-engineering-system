@@ -73,7 +73,8 @@ def write_connector(payload: dict) -> dict:
         return {"count": len(stations), "bytes": len(content), "delivery": "TRANSPORT_SENT"}
     if kind == "SERIAL":
         import serial
-        if not (endpoint.startswith("/dev/") or endpoint.upper().startswith("COM")):
+        from .serial_device import valid_device
+        if not valid_device(endpoint):
             raise ValueError("串口地址无效")
         from .standard_exchange import _wits_true_bearings
         content = wire_content(_wits_true_bearings(stations,payload.get('metadata') or {}), config, payload.get('metadata') or {})

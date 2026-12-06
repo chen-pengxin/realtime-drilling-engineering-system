@@ -84,7 +84,7 @@ def decode(content, config):
                 raise ValueError('WITS测斜记录缺少有效测深、井斜或校正方位')
             row={'md':md,'inclination':inc,'azimuth':azi%360,
                  'sequence':str(values[3]),'well_identifier':values[0].decode('ascii').strip(),
-                 'north_reference':'TRUE_NORTH'}
+                 'north_reference':config.get('northReference','TRUE_NORTH')}
             # Record 7 carries optional TVD and local N/E offsets. MISSING is
             # a valid LIS sentinel; omit those fields instead of inventing
             # zero coordinates for an attitude-only source.

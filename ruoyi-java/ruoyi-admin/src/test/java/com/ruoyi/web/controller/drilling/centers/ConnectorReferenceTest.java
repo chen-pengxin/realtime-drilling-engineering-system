@@ -3,8 +3,34 @@ package com.ruoyi.web.controller.drilling.centers;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
+import java.nio.file.*;
 
 class ConnectorReferenceTest {
+  @Test void timeBackfillRequiresAnExplicitSourceTimestampColumn() {
+    assertTrue(ConnectorCenterController.validBackfillConfig(Map.of()));
+    assertTrue(ConnectorCenterController.validBackfillConfig(Map.of("backfillOnReconnect",false)));
+    assertFalse(ConnectorCenterController.validBackfillConfig(Map.of("backfillOnReconnect",true)));
+    assertFalse(ConnectorCenterController.validBackfillConfig(Map.of("backfillOnReconnect",true,"timestampColumn"," ")));
+    assertTrue(ConnectorCenterController.validBackfillConfig(Map.of("backfillOnReconnect",true,"timestampColumn","received_at")));
+  }
+
+  @Test void serialCanUseAnAbsoluteSimulatorSymlinkButNotAnOrdinaryFile() throws Exception {
+    assertTrue(ConnectorCenterController.validSerialEndpoint("/dev/ttyUSB0"));
+    assertTrue(ConnectorCenterController.validSerialEndpoint("COM3"));
+    assertFalse(ConnectorCenterController.validSerialEndpoint("COMbad"));
+    assertFalse(ConnectorCenterController.validSerialEndpoint("tcp://127.0.0.1:18760"));
+    org.junit.jupiter.api.Assumptions.assumeTrue(Files.exists(Path.of("/dev/null")));
+    Path root=Path.of(".local-runtime","connector-config-tests").toAbsolutePath();Files.createDirectories(root);
+    Path dir=Files.createTempDirectory(root,"serial-"),link=dir.resolve("device"),file=dir.resolve("file");
+    try {
+      Files.writeString(file,"ordinary file");
+      assertFalse(ConnectorCenterController.validSerialEndpoint(file.toString()));
+      Files.createSymbolicLink(link,Path.of("/dev/null"));
+      assertTrue(ConnectorCenterController.validSerialEndpoint(link.toString()));
+      Files.delete(link);Files.createSymbolicLink(link,file);
+      assertFalse(ConnectorCenterController.validSerialEndpoint(link.toString()));
+    } finally {Files.deleteIfExists(link);Files.deleteIfExists(file);Files.deleteIfExists(dir);}
+  }
   @Test void sqlServerSupportsSchemaQualifiedTablesWithoutAcceptingSqlFragments() {
     assertTrue(ConnectorCenterController.validSqlIdentifier("SQL_SERVER","table","dbo.Survey"));
     assertTrue(ConnectorCenterController.validSqlIdentifier("SQL_SERVER","table","operations.directional_survey"));

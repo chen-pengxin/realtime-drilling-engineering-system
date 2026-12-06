@@ -153,6 +153,8 @@ class Session:
                     peer = socket.create_connection((uri.hostname, uri.port), timeout=min(4, float(config.get('timeoutSeconds', 5))))
                     peer.settimeout(.5)
                 else:
+                    from .serial_device import valid_device
+                    if not valid_device(self.payload['endpoint']):raise ValueError('串口设备路径无效')
                     import serial
                     peer = serial.Serial(self.payload['endpoint'], int(config.get('baudrate', 9600)), timeout=.5)
                 self.transport = peer

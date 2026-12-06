@@ -1,0 +1,100 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "url": "http://127.0.0.1:5173/drilling/basic/realtime-data?tab=connectors",
+  "checkedAt": "2026-12-06T06:23:23.942Z",
+  "checks": [
+    {
+      "name": "sql-server",
+      "result": "PASS",
+      "expected": [
+        "数据库增量轮询",
+        "完整ODBC连接字符串"
+      ]
+    },
+    {
+      "name": "backfill-time-field-guard",
+      "result": "PASS",
+      "steps": [
+        "填写时间字段启用",
+        "清空时间字段取消并禁用"
+      ]
+    },
+    {
+      "name": "sqlite",
+      "result": "PASS",
+      "expected": [
+        "本机数据库增量轮询",
+        ".db、.sqlite、.sqlite3",
+        "固定数据库快照属于离线资料"
+      ]
+    },
+    {
+      "name": "serial",
+      "result": "PASS",
+      "expected": [
+        "串口持续收流",
+        "8 数据位、无校验、1 停止位、无流控"
+      ]
+    },
+    {
+      "name": "serial-grid-north",
+      "result": "PASS",
+      "expected": [
+        "网格北"
+      ]
+    },
+    {
+      "name": "tcp",
+      "result": "PASS",
+      "expected": [
+        "TCP 持续收流",
+        "默认 0708",
+        "校正方位不必然等于真北"
+      ]
+    },
+    {
+      "name": "witsml-http",
+      "result": "PASS",
+      "expected": [
+        "HTTP/XML 资源轮询",
+        "URL 无需以 .xml 结尾",
+        "固定文件请使用离线导入"
+      ]
+    },
+    {
+      "name": "witsml-soap",
+      "result": "PASS",
+      "expected": [
+        "SOAP Store 对象轮询",
+        "WITSML 1.4.1.1 Store SOAP",
+        "井标识",
+        "井眼标识"
+      ]
+    },
+    {
+      "name": "witsml2-http",
+      "result": "PASS",
+      "expected": [
+        "HTTP/XML 资源轮询"
+      ]
+    },
+    {
+      "name": "witsml-etp-store",
+      "result": "PASS",
+      "expected": [
+        "ETP Store 对象轮询",
+        "当前未实现发布订阅推送",
+        "轨迹对象URI"
+      ]
+    },
+    {
+      "name": "soap-trajectory-identifier",
+      "result": "PASS",
+      "placeholder": "填写源端轨迹唯一标识"
+    }
+  ],
+  "pageErrors": [],
+  "businessRecordsSaved": 0,
+  "dialogClosed": true,
+  "screenshotLayoutReviewed": true
+}

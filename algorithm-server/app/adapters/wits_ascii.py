@@ -1,4 +1,4 @@
-"""WITS Level 0 framing, defaulting to directional record 7 (API RP 66)."""
+"""WITS Level 0 ASCII framing with directional record 7 field mapping."""
 import math
 import re
 
@@ -49,7 +49,7 @@ def decode(content: bytes, config: dict, partial: str = "") -> tuple[list[dict],
         if config.get("angleUnit", "deg") == "rad":
             row["inclination"] = math.degrees(row["inclination"])
             row["azimuth"] = math.degrees(row["azimuth"])
-        if items['azimuth']=='0715':row['north_reference']='TRUE_NORTH'
+        if items['azimuth']=='0715':row['north_reference']=config.get('northReference','TRUE_NORTH')
         rows.append(row)
     return rows, text if text.strip() else ""
 

@@ -288,6 +288,8 @@ public class ConnectorCenterController {
       throw new IllegalArgumentException("时间字段不能与测深、井斜或方位字段相同");
     if (c.containsKey("backfillOnReconnect") && !(c.get("backfillOnReconnect") instanceof Boolean))
       throw new IllegalArgumentException("断线补拉设置无效");
+    if (!validBackfillConfig(c))
+      throw new IllegalArgumentException("启用断线补拉需要填写源表时间字段");
     if (type.equals("SQLITE")) {
       URI u = URI.create(endpoint);
       if (!"sqlite".equals(u.getScheme()) || u.getAuthority() != null || u.getQuery() != null
@@ -312,9 +314,8 @@ public class ConnectorCenterController {
       if (!"tcp".equals(u.getScheme()) || u.getHost() == null || u.getPort() < 1)
         throw new IllegalArgumentException("TCP地址格式为tcp://主机:端口");
     }
-    if (type.equals("SERIAL")
-        && !(endpoint.startsWith("/dev/") || endpoint.matches("(?i)COM[0-9]+")))
-      throw new IllegalArgumentException("串口应为/dev/...或COM端口");
+    if (type.equals("SERIAL") && !validSerialEndpoint(endpoint))
+      throw new IllegalArgumentException("串口应为/dev/...、COM端口或指向/dev/设备的有效符号链接");
     if (Set.of("CSV", "EXCEL").contains(type)) {
       var sourceIds = sourceFiles(c);
       if (sourceIds.isEmpty() || sourceIds.size() > 50)
@@ -371,6 +372,20 @@ public class ConnectorCenterController {
         id.toString(),
         Map.of("type", type, "credentialConfigured", ref != null));
     return Map.of("code", 200, "id", id);
+  }
+
+  static boolean validBackfillConfig(Map<String,Object> config) {
+    return !Boolean.TRUE.equals(config.get("backfillOnReconnect"))
+        || !Objects.toString(config.get("timestampColumn"),"").isBlank();
+  }
+
+  static boolean validSerialEndpoint(String endpoint) {
+    if(endpoint==null)return false;
+    if(endpoint.startsWith("/dev/")||endpoint.matches("(?i)COM[0-9]+"))return true;
+    try {
+      Path path=Path.of(endpoint);
+      return path.isAbsolute()&&Files.isSymbolicLink(path)&&path.toRealPath().startsWith(Path.of("/dev"));
+    } catch(java.io.IOException|RuntimeException ignored) {return false;}
   }
 
   static boolean validSqlIdentifier(String type,String field,String value) {
