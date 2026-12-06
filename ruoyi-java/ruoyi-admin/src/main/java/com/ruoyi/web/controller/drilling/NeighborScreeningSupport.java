@@ -12,6 +12,7 @@ final class NeighborScreeningSupport {
       new LinkedHashMap<>(128,.75f,true){
         protected boolean removeEldestEntry(Map.Entry<String,Map<String,Object>> e){return size()>512;}
       });
+  private final java.util.concurrent.ConcurrentMap<String,java.util.concurrent.CompletableFuture<Map<String,Object>>> inFlight=new java.util.concurrent.ConcurrentHashMap<>();
   NeighborScreeningSupport(TrajectoryInputSupport inputs,NativeEngineSupport engine){this.inputs=inputs;this.engine=engine;}
 
   @SuppressWarnings("unchecked")
@@ -42,9 +43,17 @@ final class NeighborScreeningSupport {
         "version",version.get("survey_version_id"),"target",TrajectoryInputSupport.calculationFrame(target),"error_model",NativeEngineSupport.modelPayload(defaults),
         "segment_length_m",config.get("segment_length_m"))));
     var hit=cache.get(key);if(hit!=null)return hit;
-    var descriptor=engine.json("/anti-collision/screening/describe",Map.of("survey",inputs.prepareNeighbor(version,target,defaults),
-        "error_model",NativeEngineSupport.modelPayload(defaults),"screening",config));
-    cache.put(key,descriptor);return descriptor;
+    var mine=new java.util.concurrent.CompletableFuture<Map<String,Object>>();
+    var existing=inFlight.putIfAbsent(key,mine);
+    if(existing!=null)try{return existing.join();}catch(java.util.concurrent.CompletionException e){if(e.getCause() instanceof RuntimeException cause)throw cause;throw e;}
+    try{
+      // A preceding owner can finish between the first lookup and ownership.
+      hit=cache.get(key);if(hit!=null){mine.complete(hit);return hit;}
+      var descriptor=engine.json("/anti-collision/screening/describe",Map.of("survey",inputs.prepareNeighbor(version,target,defaults),
+          "error_model",NativeEngineSupport.modelPayload(defaults),"screening",config));
+      cache.put(key,descriptor);mine.complete(descriptor);return descriptor;
+    }catch(RuntimeException|Error error){mine.completeExceptionally(error);throw error;}
+    finally{inFlight.remove(key,mine);}
   }
 
   static NeighborSelectionPolicy.Decision decision(Map<String,Object> screened,Map<String,Object> defaults,Boolean manual,boolean usable){

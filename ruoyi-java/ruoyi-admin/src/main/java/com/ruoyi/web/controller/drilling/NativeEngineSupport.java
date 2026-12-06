@@ -64,10 +64,8 @@ public class NativeEngineSupport {
       for(Object item:(List<?>)complete.get("neighbors")) {
         // These are already canonical server-bound inputs. Normalizing a
         // neighbor map recursively would clone all its immutable stations.
-        var row=new LinkedHashMap<>((Map<String,Object>)item);var identity=new LinkedHashMap<String,Object>();
-        for(String column:List.of("survey_version_id","canonical_coordinates","origin_north","origin_east","origin_tvd"))identity.put(column,row.get(column));
-        identity.put("frame",SourceRegistryController.obj(row.get("uncertainty")).get("calculation_frame"));
-        String key=hash(SurveyVersionMetadata.canonical(identity));row.put("geometry_key",key);keys.add(key);neighbors.add(row);
+        var row=new LinkedHashMap<>((Map<String,Object>)item);
+        String key=collisionGeometryKey(row);row.put("geometry_key",key);keys.add(key);neighbors.add(row);
       }
       complete.put("neighbors",neighbors);var compact=new LinkedHashMap<>(complete);var sent=new ArrayList<Map<String,Object>>();
       for(var row:neighbors)sent.add(CollisionGeometryWire.neighbor(row,collisionGeometry.containsKey(row.get("geometry_key"))));
@@ -84,6 +82,15 @@ public class NativeEngineSupport {
       for(String key:keys)collisionGeometry.put(key,true);return result;
     }
     return jsonRequest(path,body);
+  }
+
+  static String collisionGeometryKey(Map<String,Object> row){
+    var identity=new LinkedHashMap<String,Object>();
+    for(String column:List.of("survey_version_id","canonical_coordinates","origin_north","origin_east","origin_tvd"))identity.put(column,row.get(column));
+    // Coordinates are absolute in the selected grid. An explicit convergence
+    // lets all reference wellheads share the same immutable neighbor geometry.
+    identity.put("frame",TrajectoryInputSupport.calculationFrame(SourceRegistryController.obj(SourceRegistryController.obj(row.get("uncertainty")).get("calculation_frame"))));
+    return hash(SurveyVersionMetadata.canonical(identity));
   }
 
   private Map<String,Object> jsonRequest(String path,Object body) {

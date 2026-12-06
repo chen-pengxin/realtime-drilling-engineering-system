@@ -25,4 +25,14 @@ class CollisionGeometryWireTest {
     assertFalse(hit.containsKey("stations"));assertFalse(hit.containsKey("geometry_f64le_zlib"));
     assertEquals(123L,hit.get("survey_version_id"));
   }
+  @Test void absoluteGeometryIsSharedAcrossReferenceWellheadsButNotAcrossFramesOrVersions(){
+    var frame=new HashMap<String,Object>(Map.of("north_reference","GRID_NORTH","crs","EPSG:32650","meridian_convergence",0.,"origin_north",2500000.,"origin_east",500000.));
+    var row=new HashMap<String,Object>(Map.of("survey_version_id",123L,"canonical_coordinates",true,"origin_north",2500000.,"origin_east",500000.,"origin_tvd",0.,"uncertainty",Map.of("calculation_frame",frame)));
+    var key=NativeEngineSupport.collisionGeometryKey(row);
+    frame.put("origin_north",2600000.);assertEquals(key,NativeEngineSupport.collisionGeometryKey(row));
+    frame.put("meridian_convergence",1.);assertNotEquals(key,NativeEngineSupport.collisionGeometryKey(row));
+    frame.put("meridian_convergence",0.);row.put("survey_version_id",124L);assertNotEquals(key,NativeEngineSupport.collisionGeometryKey(row));
+    row.put("survey_version_id",123L);frame.remove("meridian_convergence");key=NativeEngineSupport.collisionGeometryKey(row);
+    frame.put("origin_north",2700000.);assertNotEquals(key,NativeEngineSupport.collisionGeometryKey(row));
+  }
 }

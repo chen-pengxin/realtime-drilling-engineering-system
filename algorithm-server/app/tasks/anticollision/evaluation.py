@@ -48,9 +48,13 @@ class ErrorModelConfig:
         settings=deepcopy(profile['settings'])
         if profile.get('calculation_frame'):
             from .uncertainty_frames import convergence
-            frame=deepcopy(profile['calculation_frame'])
-            frame['meridian_convergence']=convergence(frame)
-            settings['_calculation_frame']=frame
+            # Once convergence is resolved, the propagation depends on the
+            # grid rotation, not which wellhead selected that absolute grid.
+            # Retain the source frame on the profile for audit; numerical
+            # cache identities must not multiply by every reference well.
+            settings['_calculation_frame']={
+                'north_reference':'GRID_NORTH',
+                'meridian_convergence':convergence(profile['calculation_frame'])}
         model=replace(self,model_version=profile['model_version'],settings=settings)
         model.resolved()
         return model

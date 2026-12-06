@@ -180,7 +180,7 @@ public class AutomationCoordinator {
   private void releasePending(){
     var policy=AutomationPolicy.from(configs.defaults());long window=((Number)policy.get("eventBatchWindowMs")).longValue();
     tx.executeWithoutResult(s->{
-      for(var pending:db.queryForList("SELECT * FROM drilling_automation_pending p WHERE first_seen_at<=TIMESTAMPADD(MICROSECOND,?,CURRENT_TIMESTAMP(3)) AND NOT EXISTS(SELECT 1 FROM drilling_automation_job j WHERE j.field_id=p.field_id AND j.wellbore_id=p.wellbore_id AND j.stage='PREPARE' AND j.status IN ('RUNNING','QUEUED','RETRY')) ORDER BY first_seen_at LIMIT 20 FOR UPDATE SKIP LOCKED",-window*1000)){
+      for(var pending:db.queryForList("SELECT * FROM drilling_automation_pending p WHERE first_seen_at<=TIMESTAMPADD(MICROSECOND,?,CURRENT_TIMESTAMP(3)) AND NOT EXISTS(SELECT 1 FROM drilling_automation_job j WHERE j.field_id=p.field_id AND j.wellbore_id=p.wellbore_id AND j.stage='PREPARE' AND j.status IN ('RUNNING','QUEUED','RETRY')) ORDER BY CASE WHEN EXISTS(SELECT 1 FROM drilling_automation_event e WHERE e.event_id=p.event_id AND e.wellbore_id=p.wellbore_id AND e.timing_json IS NOT NULL) THEN 0 ELSE 1 END,first_seen_at LIMIT 20 FOR UPDATE SKIP LOCKED",-window*1000)){
         if(!AutomationPolicy.enabled(policy,"enabled")||!AutomationPolicy.eventEnabled(policy,pending.get("event_type"))){db.update("DELETE FROM drilling_automation_pending WHERE field_id=? AND wellbore_id=?",pending.get("field_id"),pending.get("wellbore_id"));continue;}
         enqueue(pending,pending.get("wellbore_id"),"PREPARE",new LinkedHashMap<>(Map.of("event_type",pending.get("event_type"))));
         db.update("DELETE FROM drilling_automation_pending WHERE field_id=? AND wellbore_id=?",pending.get("field_id"),pending.get("wellbore_id"));
@@ -215,6 +215,10 @@ public class AutomationCoordinator {
   private Map<String,Object> claim(boolean fast,boolean liveOnly,boolean predictionOnly){
     // The changed well is enqueued before its dependent references. Keep FIFO
     // within each stage so a large neighbor fan-out cannot reverse that order.
+    // Fan-out still refreshes dependent references, but must not compete
+    // with receive-to-result work for the live well. This also covers an
+    // event still waiting for PREPARE, before it has a runnable job.
+    if(fast&&!liveOnly&&liveCollisionPending())return null;
     String live="(e.wellbore_id=j.wellbore_id AND e.timing_json IS NOT NULL)";
     String stages=predictionOnly?"j.stage IN ('PREDICTION','LEARNING')":fast?"j.stage IN ('PREPARE','COLLISION')":"j.stage NOT IN ('PREPARE','COLLISION','PREDICTION','LEARNING')";
     var candidates=db.queryForList("SELECT j.job_id FROM drilling_automation_job j JOIN drilling_automation_event e ON e.event_id=j.event_id WHERE j.status IN ('QUEUED','RETRY') AND j.available_at<=CURRENT_TIMESTAMP(3) AND "+(fast?(liveOnly?live:"NOT "+live):"1=1")+" AND "+stages+" ORDER BY CASE WHEN "+live+" THEN 0 ELSE 1 END,CASE j.stage WHEN 'COLLISION' THEN 0 WHEN 'PREPARE' THEN 1 ELSE 2 END,j.job_id ASC LIMIT 8");
@@ -230,6 +234,9 @@ public class AutomationCoordinator {
       });
       if(claimed!=null)return claimed;
     }return null;
+  }
+  boolean liveCollisionPending(){
+    return Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM drilling_automation_pending p JOIN drilling_automation_event e ON e.event_id=p.event_id WHERE e.wellbore_id=p.wellbore_id AND e.timing_json IS NOT NULL) OR EXISTS(SELECT 1 FROM drilling_automation_job j JOIN drilling_automation_event e ON e.event_id=j.event_id WHERE e.wellbore_id=j.wellbore_id AND e.timing_json IS NOT NULL AND j.stage IN ('PREPARE','COLLISION') AND j.status IN ('QUEUED','RUNNING','RETRY') AND (j.status='RUNNING' OR j.available_at<=CURRENT_TIMESTAMP(3)))",Boolean.class,new Object[0]));
   }
   private boolean maintenance(){
     return Boolean.TRUE.equals(db.queryForObject("SELECT IS_USED_LOCK('drilling:experiment-cleanup') IS NOT NULL",Boolean.class,new Object[0]));

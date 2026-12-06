@@ -168,4 +168,20 @@ class AutomationDispatchTest {
     assertEquals("UNKNOWN",AutomationCoordinator.riskLevel("COLLISION",Map.of("maximum_md",1199.),result));
   }
 
+  @Test void backgroundFanoutYieldsWhileLiveReceiveToCollisionWorkIsPending() throws Exception {
+    boolean[] primary={true};var claimed=new ArrayList<String>();
+    var db=new JdbcTemplate(){
+      @Override public <T>T queryForObject(String sql,Class<T> type,Object... args){
+        assertTrue(sql.startsWith("SELECT EXISTS"));return type.cast(primary[0]);
+      }
+      @Override public List<Map<String,Object>> queryForList(String sql){claimed.add(sql);return List.of();}
+      @Override public List<Map<String,Object>> queryForList(String sql,Object... args){claimed.add(sql);return List.of();}
+    };
+    try(var unused=new CoordinatorClose(new AutomationCoordinator(db,transactions(),null,null,null,null,null,null,null))){
+      var claim=AutomationCoordinator.class.getDeclaredMethod("claim",boolean.class,boolean.class);claim.setAccessible(true);
+      assertNull(claim.invoke(unused.coordinator,true,false));assertTrue(claimed.isEmpty(),"后台邻井任务不能与当前实时任务争用数值资源");
+      assertNull(claim.invoke(unused.coordinator,true,true));assertEquals(1,claimed.size(),"当前实时井不能被后台等待挡住");
+      primary[0]=false;assertNull(claim.invoke(unused.coordinator,true,false));assertEquals(2,claimed.size(),"实时扫描结束后继续刷新依赖邻井");
+    }
+  }
 }
