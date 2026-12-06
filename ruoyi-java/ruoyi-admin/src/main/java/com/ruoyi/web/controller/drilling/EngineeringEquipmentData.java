@@ -3,7 +3,7 @@ package com.ruoyi.web.controller.drilling;
 import java.util.*;
 
 final class EngineeringEquipmentData {
-  static final Set<String> GROUPS=Set.of("formations","bha_runs","stabilizers","motors","bits","drilling_time");
+  static final Set<String> GROUPS=Set.of("formations","bha_runs","stabilizers","motors","bits","drilling_time","mud_performance","drilling_logs");
   static List<Map<String,Object>> validate(String group,Object value){
     if(!GROUPS.contains(group))throw new IllegalArgumentException("未知工程数据类别");
     if(!(value instanceof List<?> list)||list.size()>100000)throw new IllegalArgumentException("工程数据必须为表格，最多100000行");
@@ -14,6 +14,11 @@ final class EngineeringEquipmentData {
       if(Set.of("bha_runs","stabilizers","motors","bits").contains(group)){
         double from=number(row.get("from_md"),"使用井段起点"),to=number(row.get("to_md"),"使用井段终点");
         if(from<0||to<=from)throw new IllegalArgumentException("使用井段终点必须大于起点，起点不能小于0");
+      }
+      if("drilling_logs".equals(group)){
+        Object mode=row.get("drilling_mode");
+        if(mode!=null&&!Set.of("SLIDING","COMPOSITE").contains(Objects.toString(mode).trim().toUpperCase(Locale.ROOT)))throw new IllegalArgumentException("钻井日志的钻进方式只能是滑动钻进或复合钻进");
+        if(mode!=null)row.put("drilling_mode",Objects.toString(mode).trim().toUpperCase(Locale.ROOT));
       }
       if("bha_runs".equals(group)){
         if(row.get("sensor_offset_m")!=null){double offset=number(row.get("sensor_offset_m"),"测斜传感器距钻头距离");if(offset<3||offset>30)throw new IllegalArgumentException("当前姿态模型支持3～30 m的传感器距钻头距离");}

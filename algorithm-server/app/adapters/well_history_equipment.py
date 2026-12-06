@@ -2,7 +2,7 @@
 import re
 import math
 
-GROUPS=('formations','bha_runs','stabilizers','motors','bits','drilling_time')
+GROUPS=('formations','bha_runs','stabilizers','motors','bits','drilling_time','mud_performance','drilling_logs')
 
 def clean(value):return re.sub(r'\s+','',str(value or ''))
 def numeric(value):
@@ -14,12 +14,107 @@ def interval(value):
     pair=re.fullmatch(r'([\d.]+)[—–~～-]([\d.]+)',clean(value))
     return {'from_md':float(pair[1]),'to_md':float(pair[2])} if pair else {}
 
+def _header_text(value):
+    return re.sub(r'[\\s\\r\\n（）()：:％%/]', '', str(value or '')).lower()
+
+def _index(header, aliases, used=None):
+    used=used or set()
+    for i,value in enumerate(header):
+        if i in used: continue
+        token=_header_text(value)
+        if any(token==_header_text(alias) or token.startswith(_header_text(alias)) for alias in aliases):
+            return i
+    return None
+
+def _cell(row, index):
+    return row[index] if index is not None and index<len(row) else None
+
+def _text(value):
+    value=str(value or '').strip()
+    return value if value not in ('—','-','/') else None
+
+def _row_by_headers(rows, predicate, max_rows=4):
+    for row_index,row in enumerate(rows[:max_rows]):
+        if predicate([_header_text(value) for value in row]):
+            return row_index,row
+    return None,None
+
+def _parse_mud_performance(rows, locator):
+    row_index,header=_row_by_headers(rows,lambda h:any('取样日期' in v for v in h) and any('密度' in v for v in h) and any(('漏斗粘度' in v or '漏斗黏度' in v) for v in h) and any('3转' in v for v in h))
+    if header is None:return []
+    fields={
+        'sample_date':('取样日期','日期'), 'sample_md':('取样井深','取样深度','井深'),
+        'sample_point':('取样地点','取样位置'), 'formation':('层位','地层'), 'temperature_c':('出口温度','温度'),
+        'mud_density':('密度','泥浆密度','钻井液密度'), 'funnel_viscosity_s':('漏斗粘度','漏斗黏度'),
+        'sand_content_pct':('含砂量','含砂'), 'ph':('ph值','ph'),
+        'shear_10s_pa':('切力10秒','切力10s'), 'shear_10m_pa':('切力10分','切力10m'),
+        'rheology_3rpm':('3转',), 'rheology_6rpm':('6转',), 'rheology_100rpm':('100转',),
+        'rheology_200rpm':('200转',), 'rheology_300rpm':('300转',), 'rheology_600rpm':('600转',),
+        'fluid_loss_ml':('失水',), 'filter_cake_mm':('泥饼',), 'plastic_viscosity_mpa_s':('塑性粘度','塑性黏度'),
+        'friction_coefficient':('摩擦系数',),
+    }
+    mapping={key:_index(header,aliases) for key,aliases in fields.items()}
+    result=[]
+    for source_row,row in enumerate(rows[row_index+1:],row_index+2):
+        if not any(_text(value) for value in row):continue
+        item={'source_locator':locator,'source_row':source_row}
+        for key,index in mapping.items():
+            value=_cell(row,index)
+            if value in (None,''):continue
+            if key in ('sample_date','sample_point','formation'):
+                parsed=_text(value)
+            else: parsed=numeric(value)
+            if parsed is not None:item[key]=parsed
+        if item.get('sample_md') is not None or item.get('sample_date') is not None:
+            result.append(item)
+    return result
+
+def _parse_drilling_logs(rows, locator):
+    row_index,header=_row_by_headers(rows,lambda h:any(('日进尺' in v or '钻头规范' in v) for v in h) and any(('钻压' in v or '转速' in v) for v in h) and any(('本日主要工作' in v or '主要工作' in v) for v in h))
+    if header is None:return []
+    fields={
+        'date':('日期','日期期'), 'hole_depth_md':('井深',), 'daily_footage_m':('日进尺',),
+        'bit_specification':('钻头规范','钻头尺寸'), 'wob':('钻压',), 'rpm':('转速','转盘转速'),
+        'flow_rate':('排量',), 'standpipe_pressure':('泵压','立管压力'), 'mud_density':('密度','泥浆密度'),
+        'viscosity':('粘度','黏度'), 'fluid_loss_ml':('失水',), 'plastic_viscosity_mpa_s':('塑粘','塑性粘度'),
+        'shear_10s_pa':('切力10秒','切力10s'), 'shear_10m_pa':('切力10分','切力10m'),
+        'sand_content_pct':('含砂',), 'survey_md':('测斜点井深',), 'azimuth':('方位角',),
+        'inclination':('井斜角','井斜'), 'crew':('值班干部',), 'work_summary':('本日主要工作','主要工作'),
+    }
+    mapping={key:_index(header,aliases) for key,aliases in fields.items()}
+    result=[]
+    for source_row,row in enumerate(rows[row_index+1:],row_index+2):
+        if not any(_text(value) for value in row):continue
+        item={'source_locator':locator,'source_row':source_row}
+        for key,index in mapping.items():
+            value=_cell(row,index)
+            if value in (None,''):continue
+            if key in ('date','bit_specification','crew','work_summary'):
+                parsed=_text(value)
+            else: parsed=numeric(value)
+            if parsed is not None:item[key]=parsed
+        work=str(item.get('work_summary') or '')
+        mode=None
+        if re.search(r'滑动|滑钻',work):mode='SLIDING'
+        elif re.search(r'复合|转盘|旋转',work):mode='COMPOSITE'
+        if mode:item['drilling_mode']=mode
+        if item.get('hole_depth_md') is not None or item.get('date') is not None:
+            result.append(item)
+    return result
+
 def equipment_tables(document):
     result={key:[] for key in GROUPS}
     for block in document.get('blocks',[]):
         if block.get('type')!='TABLE' or block.get('template'):continue
         rows=block.get('rows') or []
         if not rows:continue
+        locator=block.get('locator')
+        mud=_parse_mud_performance(rows,locator)
+        logs=_parse_drilling_logs(rows,locator)
+        if mud:
+            result['mud_performance'].extend(mud);continue
+        if logs:
+            result['drilling_logs'].extend(logs);continue
         header=''.join(clean(v) for v in rows[0]);kind=None;keys=[];skip=1;texts=set()
         if '设计底界深度' in header:
             kind='formations';keys=['sequence','erathem','system','series','formation','member','submember','design_base_md','design_thickness_m','base_md','thickness_m','completion_base_tvd','completion_vertical_thickness_m','logging_base_elevation_m'];texts=set(keys[1:7])

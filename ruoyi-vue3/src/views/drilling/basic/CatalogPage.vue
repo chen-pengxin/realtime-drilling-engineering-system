@@ -28,7 +28,7 @@
             <el-tab-pane v-if="selectedNode.node_type==='WELLBORE' && access.readData" label="设计轨道详细数据" name="designDetails" />
             <el-tab-pane v-if="selectedNode.node_type==='WELLBORE' && access.readData" label="实际轨迹测斜数据" name="surveyData" />
             <el-tab-pane v-if="selectedNode.node_type==='WELLBORE' && access.readData" label="实钻轨迹入靶数据" name="targetPoints" />
-            <el-tab-pane v-for="(label,key) in {formations:'地层数据',tools:'钻具数据',motors:'螺杆数据',bits:'钻头数据',drilling_time:'钻时数据'}" :key="key" v-if="selectedNode.node_type==='WELLBORE' && access.readData" :label="label" :name="key" />
+            <el-tab-pane v-for="(label,key) in {formations:'地层数据',tools:'钻具参数',mud_performance:'日钻井液性能',drilling_logs:'钻井日志',drilling_time:'钻时数据',trainingDataset:'模型训练数据生成表'}" :key="key" v-if="selectedNode.node_type==='WELLBORE' && access.readData" :label="label" :name="key" />
             <el-tab-pane v-if="selectedNode.node_type==='WELLBORE' && access.readData" label="轨迹误差参数" name="trajectoryParameters" />
             <el-tab-pane v-if="selectedNode.node_type!=='WELLBORE'" :label="childTabLabel || '下级列表'" name="children" />
             <el-tab-pane v-if="access.readFiles" label="文件管理" name="files" />
@@ -89,7 +89,8 @@
               <el-table-column type="index" label="序号" width="66"/><el-table-column label="井眼" min-width="240"><template #default="s">{{ trajectoryLabel(s.row) }}</template></el-table-column><el-table-column label="数据版本" width="100"><template #default="s">v{{ s.row.version_no }}</template></el-table-column><el-table-column prop="station_count" label="测点数" width="100"/><el-table-column label="最大井深（m）" width="140"><template #default="s">{{ numberText(s.row.max_md) }}</template></el-table-column><el-table-column prop="source_format" label="来源格式" width="110"/><el-table-column label="状态" width="90"><template #default="s">{{ Number(s.row.is_current)?'当前':'历史' }}</template></el-table-column><el-table-column label="操作" width="110"><template #default="s"><el-button v-if="!Number(s.row.is_current)&&canWriteTrajectory(s.row)" link type="primary" @click="activateTrajectory(s.row)">切换版本</el-button></template></el-table-column>
             </el-table>
           </section>
-          <EngineeringEquipmentTables v-else-if="['formations','tools','motors','bits','drilling_time'].includes(activeTab)" :field-id="Number(managementFieldId)" :bore-id="Number(selectedNode.wellbore_id)" :category="activeTab" :equipment="engineeringData.equipment" :revision="engineeringData.equipment_revision" :writable="access.writeData" @saved="engineeringData=$event"/>
+          <section v-else-if="activeTab === 'trainingDataset'" class="content-section training-dataset-section"><div class="section-toolbar"><div><b>模型训练数据生成表</b><span v-if="trainingDataset.status" class="dataset-status">状态：{{ trainingDataset.status }}，{{ trainingDataset.total || 0 }} 行，间距 {{ trainingDataset.interval_m || 1 }} m</span></div><el-button icon="Refresh" :loading="trainingLoading" @click="loadTrainingDataset">生成/刷新</el-button></div><el-alert v-if="trainingDataset.status==='INSUFFICIENT_SURVEY'" title="当前实钻测斜有效测点少于两个，无法生成训练数据" type="warning" :closable="false"/><el-table v-else :data="trainingDataset.rows || []" v-loading="trainingLoading" border height="620"><el-table-column v-for="column in trainingColumns" :key="column.key" :prop="column.key" :label="column.label" :min-width="column.width" show-overflow-tooltip /></el-table></section>
+          <EngineeringEquipmentTables v-else-if="['formations','tools','mud_performance','drilling_logs','drilling_time'].includes(activeTab)" :field-id="Number(managementFieldId)" :bore-id="Number(selectedNode.wellbore_id)" :category="activeTab" :equipment="engineeringData.equipment" :revision="engineeringData.equipment_revision" :writable="access.writeData" @saved="engineeringData=$event"/>
           <section v-else-if="activeTab === 'revisions'" class="content-section"><div class="section-toolbar"><el-button v-if="access.writeData" type="primary" plain icon="Plus" @click="openRevisionDialog">新增修订</el-button></div><el-table :data="revisions" v-loading="contentLoading" border><el-table-column prop="business_revision" label="修订号" width="150" /><el-table-column prop="outcome_name" label="名称" min-width="220" show-overflow-tooltip /><el-table-column label="阶段" width="100"><template #default="s">{{ phaseLabel(s.row.phase) }}</template></el-table-column><el-table-column label="使用状态" width="110"><template #default="s">{{ fileStateLabel(s.row.usage_state) }}</template></el-table-column><el-table-column prop="dataset_count" label="数据版本数" width="90" /><el-table-column label="操作" width="240"><template #default="s"><el-button link type="primary" @click="showRevision(s.row)">查看</el-button><el-button v-if="access.writeData && canLinkData" link type="primary" @click="openDataLink(s.row)">选择数据版本</el-button><el-button v-if="access.writeData" link type="warning" :disabled="!!s.row.published_revision_id" @click="publishRevision(s.row)">发布</el-button></template></el-table-column></el-table></section>
 
         </template><el-empty v-else description="请从左侧选择区块、井场、井或井眼" /></main>
@@ -171,7 +172,8 @@ import CatalogTrajectoryData from './survey/CatalogTrajectoryData.vue'
 import DocumentContent from './survey/DocumentContent.vue'
 import AppendixTable from './survey/AppendixTable.vue'
 import {basicColumns,targetColumns,trajectoryColumns,targetPointColumns,appendixNotes,standardRows,versionTableRows,sortMd} from '@/utils/appendixTables'
-import {engineeringTableData,saveEngineeringBasic,engineeringFileImpact,deleteEngineeringDocument,createTrajectoryTargetPoint} from '@/api/engineeringLibrary'
+import {engineeringTableData,engineeringTrainingDataset,saveEngineeringBasic,engineeringFileImpact,deleteEngineeringDocument,createTrajectoryTargetPoint} from '@/api/engineeringLibrary'
+import {trainingDatasetColumns as trainingColumns} from './survey/equipmentColumns'
 import SourceOriginalPreview from './survey/SourceOriginalPreview.vue'
 import SourceUploadDialog from './survey/SourceUploadDialog.vue'
 import SourceLibrary from './survey/SourceLibrary.vue'
@@ -193,7 +195,7 @@ const stationColumns=[['md','MD（m）'],['inclination','井斜角（°）'],['a
 const sortedInlineStations=computed(()=>[...(inlineDetail.value?.stations||[])].sort((a,b)=>Number(a.md)-Number(b.md)))
 const contentRef=ref();const {width:contentWidth}=useElementSize(contentRef);const publicMetaColumns=computed(()=>contentWidth.value>1100?4:contentWidth.value>650?2:1)
 const lastImportTimingsJson=ref('')
-const engineeringData=ref({basic:{}}),basicOpen=ref(false),basicForm=reactive({}),rowOpen=ref(false),rowForm=reactive({}),rowIndex=ref(-1),rowSaving=ref(false),fileStatusOpen=ref(false),fileStatusRow=ref(null),fileStatus=ref('ACTIVE')
+const engineeringData=ref({basic:{}}),trainingDataset=ref({status:'',rows:[],total:0}),trainingLoading=ref(false),basicOpen=ref(false),basicForm=reactive({}),rowOpen=ref(false),rowForm=reactive({}),rowIndex=ref(-1),rowSaving=ref(false),fileStatusOpen=ref(false),fileStatusRow=ref(null),fileStatus=ref('ACTIVE')
 const basicFields=basicColumns.flatMap(c=>c.children)
 const canEditActual=computed(()=>access.value.writeData&&['DRILLING','SUSPENDED'].includes(selectedNode.value?.engineering_status))
 const inlineRows=computed(()=>{
@@ -339,11 +341,11 @@ async function loadOptions(){
 }
 watch(treeKeyword,v=>treeRef.value?.filter(v));onMounted(()=>{loadOptions();load()})
 function iconFor(type){return {BLOCK:'MapLocation',FIELD:'Location',INBOX:'Folder',WELL:'OfficeBuilding',WELLBORE:'Connection',PLAN:'Document',SURVEY:'Tickets'}[type]||'Document'}function filterNode(v,d){return !v||`${d.node_name} ${d.node_code||''}`.toLowerCase().includes(v.toLowerCase())}
-async function load(){loading.value=true;try{if(!fields.value.length)await loadFields({basicOnly:true});nodes.value=await catalogTree()||[];const visibleNodes=nodes.value.filter(n=>!['PLAN','SURVEY','INBOX'].includes(n.node_type));const active=fields.value.find(p=>Number(p.field_id)===Number(fieldId.value));const current=visibleNodes.find(n=>Number(n.node_id)===Number(selectedNode.value?.node_id))||visibleNodes.find(n=>n.scope_type==='FIELD'&&Number(n.field_id)===Number(active?.field_id))||visibleNodes.find(n=>n.scope_type==='FIELD')||visibleNodes[0];if(current){selectedNode.value=current;if(!['basicData','targetData','designNodes','designDetails','surveyData','targetPoints','trajectoryParameters','files','children'].includes(activeTab.value))activeTab.value='basicData';await loadContents()}else{selectedNode.value=null;files.value=[];revisions.value=[];children.value=[];trajectoryVersions.value=[]}}catch(e){ElMessage.error(message(e))}finally{loading.value=false}}
+async function load(){loading.value=true;try{if(!fields.value.length)await loadFields({basicOnly:true});nodes.value=await catalogTree()||[];const visibleNodes=nodes.value.filter(n=>!['PLAN','SURVEY','INBOX'].includes(n.node_type));const active=fields.value.find(p=>Number(p.field_id)===Number(fieldId.value));const current=visibleNodes.find(n=>Number(n.node_id)===Number(selectedNode.value?.node_id))||visibleNodes.find(n=>n.scope_type==='FIELD'&&Number(n.field_id)===Number(active?.field_id))||visibleNodes.find(n=>n.scope_type==='FIELD')||visibleNodes[0];if(current){selectedNode.value=current;if(!['basicData','targetData','designNodes','designDetails','surveyData','targetPoints','trajectoryParameters','files','children','formations','tools','mud_performance','drilling_logs','drilling_time','trainingDataset'].includes(activeTab.value))activeTab.value='basicData';await loadContents()}else{selectedNode.value=null;files.value=[];revisions.value=[];children.value=[];trajectoryVersions.value=[]}}catch(e){ElMessage.error(message(e))}finally{loading.value=false}}
 let contentsRequest=0
 async function loadContents(){
  const ticket=++contentsRequest,n=selectedNode.value;if(!n)return
- contentLoading.value=true;inlineDetail.value=null;engineeringData.value={basic:{}};total.value=0;fileSelection.value=[]
+ contentLoading.value=true;inlineDetail.value=null;engineeringData.value={basic:{}};trainingDataset.value={status:'',rows:[],total:0};total.value=0;fileSelection.value=[]
  try{
   if(n.node_type==='BLOCK'){
    children.value=nodes.value.filter(x=>Number(x.parent_id)===Number(n.node_id));files.value=[];revisions.value=[];trajectoryVersions.value=[]
@@ -357,11 +359,13 @@ async function loadContents(){
    const current=trajectoryVersions.value.filter(x=>x.trajectory_kind===kind).sort((a,b)=>Number(b.is_current)-Number(a.is_current)||Number(b.version_no)-Number(a.version_no))[0]
    const [data,detail]=await Promise.all([engineeringTableData(p,n.wellbore_id,current?.survey_version_id),current?trajectoryVersion(p,current.survey_version_id):null]);if(ticket!==contentsRequest)return
    engineeringData.value=data;inlineDetail.value=detail
+   if(activeTab.value==='trainingDataset')await loadTrainingDataset()
    if(['targetData','designNodes','designDetails'].includes(activeTab.value))await loadTargets()
    if(['targetPoints','surveyData'].includes(activeTab.value))await loadTargetPoints()
   }
  }catch(e){if(ticket===contentsRequest)ElMessage.error(message(e))}finally{if(ticket===contentsRequest)contentLoading.value=false}
 }
+async function loadTrainingDataset(){const p=managementFieldId.value,b=selectedNode.value?.wellbore_id;if(!p||!b)return;trainingLoading.value=true;try{trainingDataset.value=await engineeringTrainingDataset(p,b)||{status:'INSUFFICIENT_SURVEY',rows:[],total:0}}catch(e){trainingDataset.value={status:'ERROR',rows:[],total:0};ElMessage.error(message(e))}finally{trainingLoading.value=false}}
 function search(){query.pageNum=1;loadContents()}
 let targetRequest=0,targetPointRequest=0
 async function loadTargets(){const p=managementFieldId.value,b=selectedNode.value?.wellbore_id;if(!p||!b)return;const request=++targetRequest;targetLoading.value=true;try{const rows=await listTargets(p,b);if(request===targetRequest&&b===selectedNode.value?.wellbore_id)targetRows.value=rows||[]}catch(e){if(b===selectedNode.value?.wellbore_id){targetRows.value=[];ElMessage.error(message(e))}}finally{if(request===targetRequest)targetLoading.value=false}}
@@ -583,6 +587,7 @@ async function download(row){try{downloadBlob(await downloadSourceOriginal(row.s
 .basic-data-summary{margin-bottom:18px}.basic-data-title{margin:18px 0 10px;color:var(--el-text-color-primary);font-size:14px}
 .wellbore-public-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px;margin:0 0 12px}.wellbore-public-meta :deep(.el-descriptions){min-width:0}.wellbore-public-meta :deep(.el-descriptions__label){white-space:nowrap}.wellbore-public-meta :deep(.el-descriptions__content){word-break:break-word}.wellbore-public-actions{display:flex;gap:8px;white-space:nowrap}.wellbore-public-actions .el-button{min-width:112px}
 .node-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}.library-tabs{margin-bottom:12px;min-width:0;overflow:visible}.library-tabs :deep(.el-tabs__nav-wrap){overflow-x:auto;overflow-y:hidden}.library-tabs :deep(.el-tabs__nav){min-width:max-content}.library-tabs :deep(.el-tabs__item){height:42px;padding:0 14px;font-size:14px;white-space:nowrap}.content-section{min-width:0;overflow-x:auto}.content-section :deep(.appendix-table){min-width:760px}.content-section :deep(.el-table){min-width:760px}
+.dataset-status{margin-left:16px;color:var(--el-text-color-secondary);font-size:13px}
 .attachment-location{margin-bottom:16px;line-height:1.7;color:var(--el-text-color-regular)}
 .section-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;min-width:0}.section-toolbar .el-form{margin-bottom:0}.section-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.basic-toolbar{justify-content:flex-end}.file-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}.file-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}.file-filters :deep(.el-form-item){margin:0}.file-filters :deep(.el-input){width:240px}.file-filters :deep(.el-select){width:150px}.library-content :deep(.el-table){width:100%}.library-content :deep(.el-table th){background:var(--el-fill-color-light);font-weight:600}.library-content :deep(.el-table th),.library-content :deep(.el-table td){padding:8px 10px}.library-content :deep(.el-button){min-height:32px}.library-content :deep(.el-table .el-button){min-height:28px;padding:4px 6px}
 @media(max-width:1200px){.file-toolbar{grid-template-columns:1fr}.file-toolbar .section-actions{justify-content:flex-start;padding-top:4px}}

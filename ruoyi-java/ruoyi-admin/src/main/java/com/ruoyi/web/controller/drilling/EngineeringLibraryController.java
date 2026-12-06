@@ -18,10 +18,16 @@ public class EngineeringLibraryController {
   private final EngineeringLibraryService library;
   private final DrillingFileController files;
   private final EngineeringTableService tables;
-  public EngineeringLibraryController(EngineeringLibraryService library, DrillingFileController files,EngineeringTableService tables){this.library=library;this.files=files;this.tables=tables;}
+  private final EngineeringTrainingDataService trainingData;
+  @org.springframework.beans.factory.annotation.Autowired
+  public EngineeringLibraryController(EngineeringLibraryService library, DrillingFileController files,EngineeringTableService tables,EngineeringTrainingDataService trainingData){this.library=library;this.files=files;this.tables=tables;this.trainingData=trainingData;}
+  /** Keeps the narrow controller fixture constructor source-compatible with existing file tests. */
+  public EngineeringLibraryController(EngineeringLibraryService library, DrillingFileController files,EngineeringTableService tables){this(library,files,tables,null);}
 
   @GetMapping("/wellbores/{wellboreId}/engineering-data") @RequiresPermissions("drilling:well:list")
   public Map<String,Object> engineeringData(@PathVariable Long fieldId,@PathVariable Long wellboreId,@RequestParam(required=false) Long versionId){return tables.data(fieldId,wellboreId,versionId);}
+  @GetMapping("/wellbores/{wellboreId}/training-dataset") @RequiresPermissions("drilling:well:list")
+  public Map<String,Object> trainingDataset(@PathVariable Long fieldId,@PathVariable Long wellboreId){return trainingData.generate(fieldId,wellboreId);}
   @PutMapping("/wellbores/{wellboreId}/engineering-data/{group}") @RequiresPermissions("drilling:well:edit")
   public Map<String,Object> saveEquipment(@PathVariable Long fieldId,@PathVariable Long wellboreId,@PathVariable String group,@RequestBody Map<String,Object> body){return tables.saveEquipment(fieldId,wellboreId,group,body);}
   @PutMapping("/wellbores/{wellboreId}/basic-data") @RequiresPermissions("drilling:well:edit")

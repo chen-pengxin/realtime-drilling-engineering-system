@@ -1,11 +1,11 @@
 <template>
   <section>
-    <el-tabs v-if="category==='tools'" v-model="toolTab"><el-tab-pane label="钻具组合" name="bha_runs"/><el-tab-pane label="稳定器" name="stabilizers"/></el-tabs>
+    <el-tabs v-if="category==='tools'" v-model="toolTab"><el-tab-pane v-for="tab in toolTabs" :key="tab[0]" :label="tab[1]" :name="tab[0]"/></el-tabs>
     <div class="equipment-toolbar"><b>{{equipmentLabels[group]}}</b><div><el-button v-if="writable" icon="Plus" @click="edit(null,-1)">新增</el-button><el-button :disabled="!rows.length" icon="Download" @click="exportRows">导出 CSV</el-button></div></div>
     <AppendixTable :columns="columns" :rows="rows" :actions="writable" @edit="edit" @delete="remove"/>
     <template v-if="group==='bha_runs'"><section v-for="(run,i) in rows" :key="i" class="bha-components"><h4>组合 {{run.combination_no||i+1}} · 井段 {{run.from_md}}～{{run.to_md}} m · {{run.purpose||run.combination_type}}</h4><AppendixTable :columns="componentColumns" :rows="run.components||[]"/></section></template>
     <ResizableDialog v-model="opened" :title="`${index<0?'新增':'修改'}${equipmentLabels[group]}`" width="min(1100px,calc(100vw - 32px))" append-to-body :close-on-click-modal="false">
-      <el-form label-position="top" class="equipment-form"><el-form-item v-for="c in flatColumns(columns)" :key="c.key" :label="c.label"><el-select v-if="group==='motors'&&c.key==='outer_diameter_mm'" v-model="form[c.key]" filterable @change="applyMotorSpecification"><el-option v-for="d in motorDiameters" :key="d" :value="d" :label="`${d} mm`"/></el-select><el-select v-else-if="group==='motors'&&['upper_connection','lower_connection'].includes(c.key)" v-model="form[c.key]" filterable allow-create><el-option v-for="option in motorConnections(form.outer_diameter_mm)[c.key==='upper_connection'?'upper':'lower']" :key="option" :value="option" :label="option"/></el-select><el-input v-else-if="c.text" v-model="form[c.key]"/><el-input-number v-else v-model="form[c.key]" :controls="false" :precision="3"/></el-form-item></el-form>
+      <el-form label-position="top" class="equipment-form"><el-form-item v-for="c in flatColumns(columns)" :key="c.key" :label="c.label"><el-select v-if="group==='drilling_logs'&&c.key==='drilling_mode'" v-model="form[c.key]" allow-create="false"><el-option value="SLIDING" label="滑动钻进"/><el-option value="COMPOSITE" label="复合钻进"/></el-select><el-select v-else-if="group==='motors'&&c.key==='outer_diameter_mm'" v-model="form[c.key]" filterable @change="applyMotorSpecification"><el-option v-for="d in motorDiameters" :key="d" :value="d" :label="`${d} mm`"/></el-select><el-select v-else-if="group==='motors'&&['upper_connection','lower_connection'].includes(c.key)" v-model="form[c.key]" filterable allow-create><el-option v-for="option in motorConnections(form.outer_diameter_mm)[c.key==='upper_connection'?'upper':'lower']" :key="option" :value="option" :label="option"/></el-select><el-input v-else-if="c.text" v-model="form[c.key]"/><el-input-number v-else v-model="form[c.key]" :controls="false" :precision="3"/></el-form-item></el-form>
       <template v-if="group==='bha_runs'"><h4>钻具明细</h4><el-button @click="form.components.push({})">添加钻具</el-button><el-table :data="form.components" border><el-table-column v-for="c in componentColumns" :key="c.key" :label="c.label" :min-width="c.width"><template #default="{row}"><el-input v-if="c.text" v-model="row[c.key]"/><el-input-number v-else v-model="row[c.key]" :controls="false" :precision="3"/></template></el-table-column><el-table-column width="75"><template #default="{$index}"><el-button link type="danger" @click="form.components.splice($index,1)">移除</el-button></template></el-table-column></el-table></template>
       <template #footer><el-button @click="opened=false">取消</el-button><el-button type="primary" :loading="saving" @click="save">保存</el-button></template>
     </ResizableDialog>
@@ -17,10 +17,11 @@ import {ElMessage,ElMessageBox} from 'element-plus'
 import request from '@/utils/request'
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import AppendixTable from './AppendixTable.vue'
-import {equipmentLabels,equipmentColumns,componentColumns,flatColumns,motorDiameters,motorConnections} from './equipmentColumns'
+import {equipmentLabels,equipmentColumns,toolGroupTabs,componentColumns,flatColumns,motorDiameters,motorConnections} from './equipmentColumns'
 const props=defineProps({fieldId:Number,boreId:Number,category:String,equipment:Object,revision:String,writable:Boolean})
 const emit=defineEmits(['saved'])
 const toolTab=ref('bha_runs'),opened=ref(false),saving=ref(false),form=ref({}),index=ref(-1)
+const toolTabs=toolGroupTabs
 const group=computed(()=>props.category==='tools'?toolTab.value:props.category),columns=computed(()=>equipmentColumns[group.value]||[]),rows=computed(()=>props.equipment?.[group.value]||[])
 function edit(row,i){index.value=i;form.value=JSON.parse(JSON.stringify(row||{}));if(group.value==='bha_runs')form.value.components||=[];opened.value=true}
 function applyMotorSpecification(d){const spec=motorConnections(d);if(!form.value.upper_connection&&spec.upper.length===1)form.value.upper_connection=spec.upper[0];if(!form.value.lower_connection&&spec.lower.length===1)form.value.lower_connection=spec.lower[0];if(!form.value.hole_size_in)form.value.hole_size_in=spec.hole}

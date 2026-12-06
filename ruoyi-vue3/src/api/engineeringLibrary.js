@@ -36,6 +36,7 @@ export const listTrajectoryTargetPoints = (fieldId, wellboreId, versionId) => re
 export const updateTrajectoryTargetPoint = (fieldId, wellboreId, targetPointId, data) => request({ silentError: true, url: `${root(fieldId)}/wellbores/${wellboreId}/trajectory-target-points/${targetPointId}`, method: 'put', data })
 export const archiveTrajectoryTargetPoint = (fieldId, wellboreId, targetPointId, versionId) => request({ silentError: true, url: `${root(fieldId)}/wellbores/${wellboreId}/trajectory-target-points/${targetPointId}`, method: 'delete', params: { versionId } })
 export const engineeringTableData=(p,b,versionId)=>request({url:`${root(p)}/wellbores/${b}/engineering-data`,params:{versionId},timeout:30000})
+export const engineeringTrainingDataset=(p,b)=>request({silentError:true,url:`${root(p)}/wellbores/${b}/training-dataset`,method:'get',timeout:120000})
 export const saveEngineeringBasic=(p,b,data)=>request({url:`${root(p)}/wellbores/${b}/basic-data`,method:'put',data})
 export const engineeringFileImpact=(p,d,documentFileId)=>request({url:`${root(p)}/documents/${d}/impact`,params:{documentFileId}})
 export const deleteEngineeringDocument=(p,d,documentFileId)=>request({url:`${root(p)}/documents/${d}`,method:'delete',params:{documentFileId}})

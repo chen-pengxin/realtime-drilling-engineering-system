@@ -31,7 +31,9 @@ public class SourceParsedDataController {
     String[][] reportNames={{"report_no","报告编号"},{"from_time","开始时间"},{"to_time","结束时间"},{"spud_date","开钻日期"},{"completion_date","完钻日期"},{"source_operator","运营方"},{"rig_name","钻机名称"},{"kickoff_md","造斜点井深（m）"},{"wellhead_elevation_m","井口海拔（m）"},{"water_depth_m","水深（m）"},{"summary_24h","当日作业摘要"},{"forecast_24h","次日作业计划"},{"phase","作业阶段"},{"activity_code","作业类型"},{"activity_state","作业状态"}};
     for(var item:reportNames)LABELS.put(item[0],item[1]);
     for(var item:new String[][]{{"torque","扭矩"},{"mud_density","钻井液密度"},{"viscosity","动力黏度"},{"plastic_viscosity","塑性黏度"},{"apparent_viscosity","表观黏度"}})LABELS.put(item[0],item[1]);
+    for(var item:new String[][]{{"sample_date","取样日期"},{"sample_md","取样井深（m）"},{"sample_point","取样地点"},{"formation","层位"},{"temperature_c","出口温度（℃）"},{"funnel_viscosity_s","漏斗黏度（s）"},{"sand_content_pct","含砂量（%）"},{"ph","PH值"},{"shear_10s_pa","切力10秒（Pa）"},{"shear_10m_pa","切力10分钟（Pa）"},{"rheology_3rpm","3转读数"},{"rheology_6rpm","6转读数"},{"rheology_100rpm","100转读数"},{"rheology_200rpm","200转读数"},{"rheology_300rpm","300转读数"},{"rheology_600rpm","600转读数"},{"fluid_loss_ml","失水（mL）"},{"filter_cake_mm","泥饼（mm）"},{"plastic_viscosity_mpa_s","塑性黏度（mPa·s）"},{"friction_coefficient","摩擦系数"},{"date","日期"},{"hole_depth_md","井深（m）"},{"daily_footage_m","日进尺（m）"},{"bit_specification","钻头规范"},{"survey_md","测斜点井深（m）"},{"crew","值班干部"},{"work_summary","本日主要工作"},{"drilling_mode","钻进方式"},{"standpipe_pressure","泵压（MPa）"}})LABELS.put(item[0],item[1]);
     LABELS.put("longitudinal_offset","纵向偏差（m）");LABELS.put("lateral_offset","横向偏差（m）");LABELS.put("offset","靶心距（m）");
+    for(var item:new String[][]{{"toolface_deg","工具面角（°）"},{"drilling_speed","钻速"},{"formation_description","地层描述"},{"motor_type","螺杆类型"},{"motor_specification","规格（mm）"},{"motor_bend_angle","弯角（°）"},{"motor_model","螺杆型号"},{"motor_length_m","螺杆长度（m）"},{"zero_length_m","零长段距离（m）"},{"cleaning_status","清洗状态"},{"cleaning_note","清洗说明"}})LABELS.put(item[0],item[1]);
   }
   @GetMapping @RequiresPermissions("drilling:file:list")
   public Map<String,Object> view(@PathVariable Long fieldId,@PathVariable Long sourceId,
@@ -47,7 +49,7 @@ public class SourceParsedDataController {
       if(engineering.get(key)!=null&&!Objects.toString(engineering.get(key),"").isBlank())basic.put(key,engineering.get(key));
     }
     add(groups,titles,"basic","基础数据",basic.isEmpty()?List.of():List.of(basic));
-    for(String[] entry:new String[][]{{"targets","靶区数据"},{"design_nodes","设计轨道节点数据"},{"design_details","设计轨道详细数据"},{"survey","实际轨迹测斜数据"},{"target_points","实钻轨迹入靶数据"},{"drilling_reports","钻井报表"},{"drilling_activities","作业记录"}}){
+    for(String[] entry:new String[][]{{"targets","靶区数据"},{"design_nodes","设计轨道节点数据"},{"design_details","设计轨道详细数据"},{"survey","实际轨迹测斜数据"},{"target_points","实钻轨迹入靶数据"},{"formations","地层数据"},{"bha_runs","钻具组合"},{"stabilizers","稳定器"},{"motors","螺杆数据"},{"bits","钻头数据"},{"drilling_time","钻时数据"},{"mud_performance","日钻井液性能"},{"drilling_logs","钻井日志"},{"drilling_reports","钻井报表"},{"drilling_activities","作业记录"}}){
       if(tables.get(entry[0]) instanceof List<?> rows){
         var values=rows.stream().map(SourceRegistryController::obj).toList();
         if(Set.of("design_nodes","design_details","survey").contains(entry[0])){
