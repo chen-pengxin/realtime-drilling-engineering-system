@@ -1,31 +1,38 @@
 <template>
-  <el-alert title="连接器支持持续收流或增量轮询；静态设计文件和实钻文件请在工程目录导入。" type="info" :closable="false" show-icon style="margin-bottom:12px"/>
+  <el-alert title="连接器支持持续收流及增量轮询，包括持续更新的 CSV、Excel 文件；固定文件的批量导入请在工程项目管理中进行。" type="info" :closable="false" show-icon style="margin-bottom:12px"/>
   <CenterList ref="list" title="连接器管理" module="connectors" :types="options(kinds)" :statuses="options(['DISABLED','ENABLED','CONNECTED','RECONNECTING','ERROR'])" :action-width="210">
     <template #toolbar="{selected,fieldId,reload}">
       <el-col :span="1.5"><el-button v-hasPermi="['drilling:connectors:save']" type="primary" plain icon="Plus" :disabled="!fieldId" @click="open(null,fieldId)">新增</el-button></el-col>
-      <el-col :span="1.5"><el-button v-hasPermi="['drilling:connectors:save']" type="success" plain icon="VideoPlay" :disabled="!selected.length||busy" @click="state('enable',selected,fieldId,reload)">批量启用</el-button></el-col>
+      <el-col :span="1.5"><el-button v-hasPermi="['drilling:connectors:save']" type="success" plain icon="VideoPlay" :disabled="!selected.length||busy||selected.some(isOfflineFile)" @click="state('enable',selected,fieldId,reload)">批量启用</el-button></el-col>
       <el-col :span="1.5"><el-button v-hasPermi="['drilling:connectors:save']" type="danger" plain icon="VideoPause" :disabled="!selected.length||busy" @click="state('disable',selected,fieldId,reload)">批量停用</el-button></el-col>
-      <el-col :span="1.5"><el-button v-hasPermi="['drilling:connectors:run']" plain icon="Refresh" :disabled="!selected.length||busy" :loading="busy" @click="poll(selected,fieldId,reload)">立即读取</el-button></el-col>
+      <el-col :span="1.5"><el-button v-hasPermi="['drilling:connectors:run']" plain icon="Refresh" :disabled="!selected.length||busy||selected.some(isOfflineFile)" :loading="busy" @click="poll(selected,fieldId,reload)">立即读取</el-button></el-col>
     </template>
     <el-table-column prop="title" label="连接器名称" min-width="170" />
-    <el-table-column prop="record_type" label="类型" min-width="160"><template #default="{row}">{{ label(row.record_type) }}</template></el-table-column>
+    <el-table-column prop="record_type" label="类型" min-width="160"><template #default="{row}">{{ label(row.record_type) }}<el-tag v-if="isOfflineFile(row)" size="small" type="info">离线</el-tag></template></el-table-column>
     <el-table-column prop="well_name" label="井名" min-width="120" />
     <el-table-column prop="status" label="状态" min-width="120" sortable="custom"><template #default="{row}"><el-tag :type="statusType(row.status)">{{ label(row.status) }}</el-tag></template></el-table-column>
     <el-table-column prop="last_heartbeat" label="最后心跳" min-width="174" sortable="custom"><template #default="{row}">{{ formatTime(row.last_heartbeat) }}</template></el-table-column>
     <el-table-column prop="last_error" label="最近错误" min-width="220" show-overflow-tooltip />
-    <template #actions="{row,fieldId,reload}"><el-button link type="primary" @click="show(row,fieldId)">详情</el-button><el-button v-hasPermi="['drilling:connectors:save']" link type="primary" :disabled="row.status!=='DISABLED'||['CSV','EXCEL'].includes(row.record_type)" @click="open(row,fieldId)">修改</el-button><el-button v-hasPermi="['drilling:connectors:save']" link :type="row.status==='DISABLED'?'success':'danger'" :disabled="busy||(row.status==='DISABLED'&&['CSV','EXCEL'].includes(row.record_type))" @click="state(row.status==='DISABLED'?'enable':'disable',[row],fieldId,reload)">{{ row.status==='DISABLED'?'启用':'停用' }}</el-button></template>
+    <template #actions="{row,fieldId,reload}"><el-button link type="primary" @click="show(row,fieldId)">详情</el-button><el-button v-hasPermi="['drilling:connectors:save']" link type="primary" :disabled="row.status!=='DISABLED'||isOfflineFile(row)" @click="open(row,fieldId)">修改</el-button><el-button v-hasPermi="['drilling:connectors:save']" link :type="row.status==='DISABLED'?'success':'danger'" :disabled="busy||(row.status==='DISABLED'&&isOfflineFile(row))" @click="state(row.status==='DISABLED'?'enable':'disable',[row],fieldId,reload)">{{ row.status==='DISABLED'?'启用':'停用' }}</el-button></template>
   </CenterList>
   <ResizableDialog v-model="visible" :title="form.id?'修改连接器':'新增连接器'" width="760px" class="drilling-dialog" :close-on-click-modal="false">
     <el-form ref="formRef" :model="form" :rules="rules" label-width="140px" v-loading="formLoading">
       <el-form-item label="连接器名称" prop="name"><el-input v-model="form.name" maxlength="128" /></el-form-item>
       <el-form-item label="类型" prop="type"><el-select v-model="form.type" @change="onTypeChange"><el-option v-for="x in options(kinds)" :key="x.value" :value="x.value" :label="x.label" /></el-select></el-form-item>
+      <el-form-item v-if="isFilePolling" label="文件来源"><el-select v-model="form.config.fileSourceMode"><el-option label="服务器目录" value="DIRECTORY"/><el-option label="HTTP(S) 文件列表" value="HTTP"/></el-select></el-form-item>
       <el-form-item label="接入方式"><div><el-tag>{{ guidance.mode }}</el-tag><div class="connection-help">{{ guidance.address }}</div></div></el-form-item>
       <el-form-item label="所属井" prop="wellId"><el-select v-model="form.wellId" filterable><el-option v-for="w in wells" :key="w.well_id" :value="w.well_id" :label="w.well_name" /></el-select></el-form-item>
       <el-form-item label="接入井眼" prop="config.wellboreId"><WellboreSelect v-model="form.config.wellboreId" :rows="wellbores" @change="form.wellId=wellbores.find(b=>Number(b.wellbore_id)===Number($event))?.well_id" /></el-form-item>
-      <el-form-item v-if="['CSV','EXCEL'].includes(form.type)" label="数据文件" prop="config.fileIds"><el-select v-model="form.config.fileIds" multiple filterable><el-option v-for="f in files" :key="f.file_id" :label="fileDisplayName(f)" :value="f.file_id" /></el-select></el-form-item>
-      <el-form-item v-else-if="form.type!=='SQL_SERVER'" :label="guidance.endpointLabel" prop="endpoint"><el-input v-model="form.endpoint" :placeholder="guidance.placeholder" maxlength="512" /></el-form-item>
-      <el-form-item v-if="!['CSV','EXCEL','SERIAL','WITS_TCP','SQLITE'].includes(form.type)" :label="guidance.credentialLabel"><el-input v-model="form.credential" type="password" show-password :placeholder="form.credentialConfigured?'已配置；留空保留原凭据':guidance.credentialPlaceholder" maxlength="2048" /><div class="connection-help">{{ guidance.credentialHelp }} 输入后加密保存；与环境变量引用二选一。</div></el-form-item>
-      <el-form-item v-if="!['CSV','EXCEL','SERIAL','WITS_TCP','SQLITE'].includes(form.type)" label="凭据环境变量"><el-input v-model="form.credentialRef" :placeholder="form.credentialConfigured?'已配置；留空保留原引用':form.type==='SQL_SERVER'?'env:DRILLING_SQLSERVER_CONNECTION':'env:DRILLING_SOURCE_PASSWORD'" maxlength="104" /><div class="connection-help">引用 Java 服务进程的环境变量，值的格式与上方凭据相同。</div><el-checkbox v-if="form.credentialConfigured" v-model="form.clearCredential">清除原凭据</el-checkbox></el-form-item>
+      <el-form-item v-if="form.type!=='SQL_SERVER'&&!(isFilePolling&&form.config.fileSourceMode==='HTTP')" :label="guidance.endpointLabel" prop="endpoint"><el-input v-model="form.endpoint" :placeholder="guidance.placeholder" maxlength="512" /></el-form-item>
+      <template v-if="isFilePolling">
+        <el-form-item v-if="form.config.fileSourceMode==='HTTP'" label="文件地址列表" prop="config.fileUrls"><el-input v-model="fileUrlsText" type="textarea" :rows="4" placeholder="每行一个 HTTP(S) 文件地址，最多 50 个"/><div class="connection-help">支持无后缀接口；Excel 无后缀接口按 xlsx 读取。各地址应使用同一认证方式。</div></el-form-item>
+        <el-form-item v-else label="文件匹配规则"><el-input v-model="form.config.filePattern" maxlength="128" placeholder="可选，例如 F51_*.csv；留空按文件类型筛选"/><div class="connection-help">仅扫描当前目录，最多 50 个文件，不递归子目录。目录须在算法服务 DRILLING_FILE_SOURCE_ROOT 授权范围内，未配置时使用 TRAIN_DATA_ROOT。</div></el-form-item>
+        <el-form-item v-if="form.type==='CSV'" label="文件编码"><el-select v-model="form.config.csvEncoding"><el-option label="UTF-8" value="utf-8-sig"/><el-option label="GB18030 / GBK" value="gb18030"/></el-select></el-form-item>
+        <el-form-item v-else label="工作表名称"><el-input v-model="form.config.sheetName" maxlength="128" placeholder="可选；存在多个测斜表时必须指定"/></el-form-item>
+        <el-form-item label="文件轮询说明"><div class="connection-help">每轮最多并行检查 4 个文件，循环覆盖全部来源；单文件上限 8 MiB，单文件最多 100000 行，Excel 解压后上限 32 MiB。未变化文件跳过解析，新测点增量接入；历史测点修订会停止该文件推进并报告异常。源文件写入失败或解析失败时，下轮自动重试。</div></el-form-item>
+      </template>
+      <el-form-item v-if="needsCredential" :label="guidance.credentialLabel"><el-input v-model="form.credential" type="password" show-password :placeholder="form.credentialConfigured?'已配置；留空保留原凭据':guidance.credentialPlaceholder" maxlength="2048" /><div class="connection-help">{{ guidance.credentialHelp }} 输入后加密保存；与环境变量引用二选一。</div></el-form-item>
+      <el-form-item v-if="needsCredential" label="凭据环境变量"><el-input v-model="form.credentialRef" :placeholder="form.credentialConfigured?'已配置；留空保留原引用':form.type==='SQL_SERVER'?'env:DRILLING_SQLSERVER_CONNECTION':'env:DRILLING_SOURCE_PASSWORD'" maxlength="104" /><div class="connection-help">引用 Java 服务进程的环境变量，值的格式与上方凭据相同。</div><el-checkbox v-if="form.credentialConfigured" v-model="form.clearCredential">清除原凭据</el-checkbox></el-form-item>
       <el-form-item v-if="form.type.startsWith('WITSML')" label="连接协议"><el-select v-model="form.config.witsmlProtocol"><el-option label="HTTP/XML（轮询）" value="XML_HTTP"/><el-option v-if="form.type==='WITSML_1_4_1'" label="Store SOAP（轮询）" value="SOAP"/><el-option v-if="form.type==='WITSML_2_0'" label="ETP 1.2 Store（轮询）" value="ETP12"/></el-select></el-form-item>
       <el-form-item v-if="form.type==='WITSML_2_0'&&form.config.witsmlProtocol==='ETP12'" label="轨迹对象URI"><el-input v-model="form.config.objectUri" maxlength="512" /></el-form-item>
       <template v-if="form.type==='WITSML_1_4_1'&&form.config.witsmlProtocol==='SOAP'"><el-form-item label="井标识"><el-input v-model="form.config.wellUid" maxlength="128"/></el-form-item><el-form-item label="井眼标识"><el-input v-model="form.config.wellboreUid" maxlength="128"/></el-form-item></template>
@@ -56,7 +63,6 @@
 <script setup>
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import WellboreSelect from '@/views/drilling/layout/WellboreSelect.vue'
-import { fileDisplayName } from '@/utils/fileNames'
 import {computed,onUnmounted,ref,watch} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import {centerAction,centerGet} from '@/api/drillingCenters'
@@ -66,13 +72,17 @@ import CenterList from '../shared/CenterList.vue'
 import RecordDetails from '../shared/RecordDetails.vue'
 import {label,options,statusType,formatTime} from '../shared/labels'
 import {connectorGuidance} from './connectorGuidance'
-const kinds=['WITS_TCP','SERIAL','WITSML_1_4_1','WITSML_2_0','SQL_SERVER','SQLITE']
-const {wells}=useDrillingContext(),list=ref(),formRef=ref(),visible=ref(false),saving=ref(false),busy=ref(false),formLoading=ref(false),detail=ref(null),files=ref([]),wellbores=ref([]),fieldId=ref()
-const defaults=()=>({id:null,name:'',type:'WITS_TCP',wellId:null,endpoint:'',credential:'',credentialRef:'',clearCredential:false,config:{wellboreId:null,pollSeconds:1,timeoutSeconds:5,batchSize:500,reorderWindow:3,baudrate:9600,table:'',mdColumn:'md',incColumn:'inclination',aziColumn:'azimuth',timestampColumn:'',backfillOnReconnect:false,fileId:null,fileIds:[],trajectoryUid:'',wellUid:'',wellboreUid:'',witsmlProtocol:'XML_HTTP',objectUri:'',wireFormat:'WITS0',northReference:'TRUE_NORTH',witsItems:{md:'0708',inclination:'0713',azimuth:'0715'},lengthUnit:'m',angleUnit:'deg'}})
-const form=ref(defaults()),required={required:true,message:'请填写或选择此项',trigger:'change'},rules={name:[required],type:[required],wellId:[required],endpoint:[required],'config.wellboreId':[required],'config.fileIds':[required],'config.table':[required]}
-const guidance=computed(()=>connectorGuidance(form.value.type,form.value.config.witsmlProtocol))
+const kinds=['WITS_TCP','SERIAL','WITSML_1_4_1','WITSML_2_0','SQL_SERVER','SQLITE','CSV','EXCEL']
+const isOfflineFile=row=>['CSV','EXCEL'].includes(row.record_type)&&!['DIRECTORY','HTTP'].includes(row.file_source_mode)
+const {wells}=useDrillingContext(),list=ref(),formRef=ref(),visible=ref(false),saving=ref(false),busy=ref(false),formLoading=ref(false),detail=ref(null),wellbores=ref([]),fieldId=ref()
+const defaults=()=>({id:null,name:'',type:'WITS_TCP',wellId:null,endpoint:'',credential:'',credentialRef:'',clearCredential:false,config:{wellboreId:null,pollSeconds:1,timeoutSeconds:5,batchSize:500,reorderWindow:3,baudrate:9600,table:'',mdColumn:'md',incColumn:'inclination',aziColumn:'azimuth',timestampColumn:'',backfillOnReconnect:false,fileSourceMode:'DIRECTORY',fileUrls:[],filePattern:'',csvEncoding:'utf-8-sig',sheetName:'',trajectoryUid:'',wellUid:'',wellboreUid:'',witsmlProtocol:'XML_HTTP',objectUri:'',wireFormat:'WITS0',northReference:'TRUE_NORTH',witsItems:{md:'0708',inclination:'0713',azimuth:'0715'},lengthUnit:'m',angleUnit:'deg'}})
+const form=ref(defaults()),required={required:true,message:'请填写或选择此项',trigger:'change'},rules={name:[required],type:[required],wellId:[required],endpoint:[required],'config.wellboreId':[required],'config.fileUrls':[required],'config.table':[required]}
+const isFilePolling=computed(()=>['CSV','EXCEL'].includes(form.value.type))
+const needsCredential=computed(()=>form.value.type==='SQL_SERVER'||form.value.type.startsWith('WITSML')||(isFilePolling.value&&form.value.config.fileSourceMode==='HTTP'))
+const fileUrlsText=computed({get:()=>Array.isArray(form.value.config.fileUrls)?form.value.config.fileUrls.join('\n'):'',set:value=>{form.value.config.fileUrls=value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}})
+const guidance=computed(()=>connectorGuidance(form.value.type,form.value.config.witsmlProtocol,form.value.config.fileSourceMode))
 watch(()=>form.value.config.timestampColumn,value=>{if(!String(value||'').trim())form.value.config.backfillOnReconnect=false})
-async function open(row,id){fieldId.value=id;form.value=defaults();visible.value=true;formLoading.value=true;try{wellbores.value=await listWellbores(id);if(row){const r=await centerGet('connectors',id,row.record_key);form.value={...defaults(),id:r.connector_id,name:r.connector_name,type:r.connector_type,wellId:r.well_id,endpoint:r.endpoint_uri||'',credentialConfigured:r.credentialConfigured,credentialRef:'',config:{...defaults().config,...r.config,fileIds:r.config.fileIds?.length?r.config.fileIds:r.config.fileId?[r.config.fileId]:[]}}}}finally{formLoading.value=false}}
+async function open(row,id){fieldId.value=id;form.value=defaults();visible.value=true;formLoading.value=true;try{wellbores.value=await listWellbores(id);if(row){const r=await centerGet('connectors',id,row.record_key);form.value={...defaults(),id:r.connector_id,name:r.connector_name,type:r.connector_type,wellId:r.well_id,endpoint:r.endpoint_uri||'',credentialConfigured:r.credentialConfigured,credentialRef:'',config:{...defaults().config,...r.config}}}}finally{formLoading.value=false}}
 function onTypeChange(type){form.value.config.witsmlProtocol='XML_HTTP';form.value.config.wireFormat=type==='SERIAL'?'WITS1':'WITS0';form.value.config.northReference=['SERIAL','WITS_TCP'].includes(type)?'TRUE_NORTH':'GRID_NORTH'}
 async function save(){if(!await formRef.value.validate().catch(()=>false))return;saving.value=true;try{await centerAction('connectors',fieldId.value,'',form.value);visible.value=false;ElMessage.success('连接器已保存');await list.value.load()}finally{saving.value=false}}
 async function state(action,rows,id,reload){try{await ElMessageBox.confirm(`确认${action==='enable'?'启用':'停用'}所选 ${rows.length} 个连接器？`,'操作确认',{type:'warning'});busy.value=true;await centerAction('connectors',id,'state',{action,ids:rows.map(x=>x.record_key)});ElMessage.success('状态已更新');await reload()}catch(e){if(!['cancel','close'].includes(e))console.error(e)}finally{busy.value=false}}

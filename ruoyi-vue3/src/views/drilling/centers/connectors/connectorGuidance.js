@@ -1,4 +1,11 @@
-export function connectorGuidance(type, protocol = 'XML_HTTP') {
+export function connectorGuidance(type, protocol = 'XML_HTTP', fileSourceMode = 'DIRECTORY') {
+  if (['CSV', 'EXCEL'].includes(type)) return {
+    mode: fileSourceMode === 'HTTP' ? 'HTTP 文件增量轮询' : '目录文件增量轮询',
+    endpointLabel: '服务器采集目录', placeholder: '/服务端授权目录/现场测斜',
+    address: '采集持续更新或新增的源文件。一个连接器对应一个井眼，目录或地址列表中的文件必须属于该井眼；固定文件仍可在工程项目管理中离线导入。',
+    credentialLabel: '认证请求头', credentialPlaceholder: 'Bearer 访问令牌，或 Basic 编码凭据',
+    credentialHelp: '用于此连接器所有 HTTP 文件地址的完整 Authorization 值；无认证要求可留空。',
+  }
   if (type === 'SQL_SERVER') return {
     mode: '数据库增量轮询',
     address: 'ODBC 连接字符串中的 SERVER 指定数据库主机。本机可用 127.0.0.1，远程填写实际主机；需运行 SQL Server 实例。',

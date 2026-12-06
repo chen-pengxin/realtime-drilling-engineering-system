@@ -6,6 +6,22 @@ import org.junit.jupiter.api.Test;
 import java.nio.file.*;
 
 class ConnectorReferenceTest {
+  @Test void liveFileSourcesRequireADirectoryOrValidatedHttpList() {
+    assertDoesNotThrow(()->ConnectorCenterController.validateFileSource("CSV","/authorized/surveys",Map.of("fileSourceMode","DIRECTORY")));
+    assertDoesNotThrow(()->ConnectorCenterController.validateFileSource("EXCEL","",Map.of("fileSourceMode","HTTP","fileUrls",List.of("https://source.example/survey.xlsx"))));
+    assertThrows(IllegalArgumentException.class,()->ConnectorCenterController.validateFileSource("CSV","relative",Map.of("fileSourceMode","DIRECTORY")));
+    assertThrows(IllegalArgumentException.class,()->ConnectorCenterController.validateFileSource("CSV","",Map.of("fileIds",List.of(1))));
+    for(String url:List.of("file:///tmp/survey.csv","https://user:password@source.example/survey.csv","https://source.example/survey.csv?token=secret","https://source.example/survey.xlsx"))
+      assertThrows(IllegalArgumentException.class,()->ConnectorCenterController.validateFileSource("CSV","",Map.of("fileSourceMode","HTTP","fileUrls",List.of(url))));
+    assertThrows(IllegalArgumentException.class,()->ConnectorCenterController.validateFileSource("CSV","",Map.of("fileSourceMode","HTTP","fileUrls",List.of("https://source.example/a.csv","https://source.example/a.csv"))));
+  }
+
+  @Test void historicalUploadedFileConnectorsCannotRunAsLiveSources() {
+    assertTrue(ConnectorCenterController.legacyFileConnector(Map.of("connector_type","CSV","config_json","{\"fileIds\":[1]}")));
+    assertFalse(ConnectorCenterController.legacyFileConnector(Map.of("connector_type","EXCEL","config_json","{\"fileSourceMode\":\"DIRECTORY\"}")));
+    assertFalse(ConnectorCenterController.legacyFileConnector(Map.of("connector_type","CSV","config_json","{\"fileSourceMode\":\"HTTP\"}")));
+    assertFalse(ConnectorCenterController.legacyFileConnector(Map.of("connector_type","WITS_TCP")));
+  }
   @Test void timeBackfillRequiresAnExplicitSourceTimestampColumn() {
     assertTrue(ConnectorCenterController.validBackfillConfig(Map.of()));
     assertTrue(ConnectorCenterController.validBackfillConfig(Map.of("backfillOnReconnect",false)));

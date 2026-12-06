@@ -190,6 +190,9 @@ def read_connector(payload: dict) -> dict:
         from .connector_stream import read_stream
         return read_stream(payload)
     if kind in {"CSV", "EXCEL"}:
+        if config.get('fileSourceMode') in {'DIRECTORY', 'HTTP'}:
+            from .connector_files import read_file_sources
+            return read_file_sources(payload, limit)
         if "files" in payload:
             files = payload["files"]
             if not isinstance(files, list) or not 1 <= len(files) <= 50:

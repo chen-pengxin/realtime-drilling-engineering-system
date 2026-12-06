@@ -32,6 +32,7 @@ public class ConnectorCenterController {
       """
       SELECT CAST(c.connector_id AS CHAR) record_key,c.connector_id record_id,c.field_id,c.well_id,w.well_name,
         c.connector_name title,c.connector_type record_type,c.endpoint_uri,c.status,c.last_heartbeat,c.last_error,
+        JSON_UNQUOTE(JSON_EXTRACT(c.config_json,'$.fileSourceMode')) file_source_mode,
         c.create_by operator,c.create_time created_at,c.update_time,
         IF(c.credential_ref IS NULL OR c.credential_ref='',FALSE,TRUE) credential_configured
         FROM drilling_realtime_connector c LEFT JOIN drilling_well w ON w.well_id=c.well_id
@@ -165,7 +166,6 @@ public class ConnectorCenterController {
         endpoint = text(b, "endpoint", 512, false),
         credential = text(b, "credential", 2048, false),
         credentialReference = text(b, "credentialRef", 255, false);
-    if (Set.of("CSV", "EXCEL").contains(type)) throw new IllegalArgumentException("离线文件请从工程目录导入；连接器仅用于持续实时接入");
     if (!TYPES.contains(type)) throw new IllegalArgumentException("连接器类型无效");
     if (endpoint.matches("(?i).*(password|passwd|pwd|token|secret|authorization)[=:].*")
         || endpoint.matches(".*://[^/]*@.*"))
@@ -212,7 +212,8 @@ public class ConnectorCenterController {
             "fileId",
             "fileIds",
             "timestampColumn",
-            "backfillOnReconnect");
+            "backfillOnReconnect",
+            "fileSourceMode", "fileUrls", "filePattern", "sheetName", "csvEncoding");
     if (!allowed.containsAll(c.keySet())) throw new IllegalArgumentException("配置包含不支持的字段或明文凭据");
     Long wellbore=com.ruoyi.framework.security.DrillingDataScope.number(c.get("wellboreId"));
     if(wellbore==null) {
@@ -316,15 +317,7 @@ public class ConnectorCenterController {
     }
     if (type.equals("SERIAL") && !validSerialEndpoint(endpoint))
       throw new IllegalArgumentException("串口应为/dev/...、COM端口或指向/dev/设备的有效符号链接");
-    if (Set.of("CSV", "EXCEL").contains(type)) {
-      var sourceIds = sourceFiles(c);
-      if (sourceIds.isEmpty() || sourceIds.size() > 50)
-        throw new IllegalArgumentException("请选择1～50个数据文件");
-      for (Long file : sourceIds)
-        if (s.jdbc.queryForObject("SELECT COUNT(*) FROM data_file WHERE field_id=? AND file_id=? AND status='ACTIVE' AND file_category IN ('SURVEY','DATASET')", Integer.class, fieldId, file) != 1)
-          throw new IllegalArgumentException("数据文件不属于当前井场或已经停用");
-      c.put("fileIds", sourceIds);
-    }
+    if (Set.of("CSV", "EXCEL").contains(type)) validateFileSource(type, endpoint, c);
     String ref = !credential.isEmpty() ? credential
         : !credentialReference.isEmpty() ? credentialReference
         : Objects.toString(previous.get("credential_ref"), null);
@@ -379,6 +372,38 @@ public class ConnectorCenterController {
         || !Objects.toString(config.get("timestampColumn"),"").isBlank();
   }
 
+  static boolean legacyFileConnector(Map<String,Object> row) {
+    return Set.of("CSV", "EXCEL").contains(row.get("connector_type"))
+        && !Set.of("DIRECTORY", "HTTP").contains(Objects.toString(object(row.get("config_json")).get("fileSourceMode"), ""));
+  }
+
+  static void validateFileSource(String type, String endpoint, Map<String,Object> config) {
+    String mode=Objects.toString(config.get("fileSourceMode"), "");
+    if(!Set.of("DIRECTORY","HTTP").contains(mode))throw new IllegalArgumentException("文件轮询需要选择服务器目录或HTTP文件列表");
+    if(config.get("fileId")!=null || (config.get("fileIds") instanceof List<?> ids && !ids.isEmpty()))
+      throw new IllegalArgumentException("离线导入原件不能作为持续轮询来源，请配置源目录或HTTP文件地址");
+    if("DIRECTORY".equals(mode)) {
+      if(endpoint.isBlank() || !Path.of(endpoint).isAbsolute())throw new IllegalArgumentException("采集目录必须为服务端绝对路径");
+    } else {
+      if(!(config.get("fileUrls") instanceof List<?> urls) || urls.isEmpty() || urls.size()>50 || new HashSet<>(urls).size()!=urls.size())
+        throw new IllegalArgumentException("HTTP文件列表需要1～50个不重复的地址");
+      for(Object value:urls) {
+        if(!(value instanceof String url) || url.length()>2048 || url.matches("(?i).*(password|passwd|pwd|token|secret|authorization)[=:].*"))
+          throw new IllegalArgumentException("文件地址不能包含账号或密钥，请使用认证请求头");
+        URI uri=URI.create((String)value);
+        if(!Set.of("http","https").contains(Objects.toString(uri.getScheme(),"")) || uri.getHost()==null || uri.getUserInfo()!=null || uri.getFragment()!=null)
+          throw new IllegalArgumentException("文件地址必须是HTTP(S)地址且不能包含账号密码或片段");
+        String path=Objects.toString(uri.getPath(),"").toLowerCase(Locale.ROOT),name=path.substring(path.lastIndexOf('/')+1);
+        if(name.contains(".") && !("CSV".equals(type)?name.endsWith(".csv"):name.endsWith(".xls")||name.endsWith(".xlsx")))
+          throw new IllegalArgumentException("文件地址后缀与连接器类型不一致");
+      }
+    }
+    String pattern=Objects.toString(config.get("filePattern"),"");
+    if(pattern.length()>128 || pattern.contains("/") || pattern.contains("\\"))throw new IllegalArgumentException("文件匹配规则只能包含文件名");
+    if(Objects.toString(config.get("sheetName"),"").length()>128)throw new IllegalArgumentException("工作表名称不能超过128个字符");
+    if(!Set.of("utf-8-sig","gb18030").contains(Objects.toString(config.getOrDefault("csvEncoding","utf-8-sig"))))throw new IllegalArgumentException("CSV编码无效");
+  }
+
   static boolean validSerialEndpoint(String endpoint) {
     if(endpoint==null)return false;
     if(endpoint.startsWith("/dev/")||endpoint.matches("(?i)COM[0-9]+"))return true;
@@ -416,7 +441,7 @@ public class ConnectorCenterController {
     }
     if (action.equals("enable")) ShiroUtils.getSubject().checkPermission("drilling:connectors:run");
     for (String id : ids) {
-      if (action.equals("enable") && Set.of("CSV", "EXCEL").contains(load(fieldId,Long.valueOf(id)).get("connector_type")))
+      if (action.equals("enable") && legacyFileConnector(load(fieldId,Long.valueOf(id))))
         throw new IllegalArgumentException("历史离线文件连接器不可启用，请从工程目录导入原件");
       s.jdbc.update(
           "UPDATE drilling_realtime_connector SET"
@@ -445,7 +470,7 @@ public class ConnectorCenterController {
     Subject subject=ShiroUtils.getSubject();
     var futures=new ArrayList<java.util.concurrent.Future<Map<String,Object>>>();
     for (String id : ids) {
-      if (Set.of("CSV", "EXCEL").contains(load(fieldId,Long.valueOf(id)).get("connector_type")))
+      if (legacyFileConnector(load(fieldId,Long.valueOf(id))))
         throw new IllegalArgumentException("离线文件请从工程目录导入");
     }
     for (String id : ids) {
@@ -602,7 +627,7 @@ public class ConnectorCenterController {
           request.put("includeArrivalMetadata", true);
           if (cursor.get("backfill") instanceof Map<?, ?> backfill) request.put("backfill", object(backfill));
           request.put("credential", credential);
-          if (Set.of("CSV", "EXCEL").contains(c.get("connector_type"))) {
+          if (legacyFileConnector(c)) {
             List<Map<String,Object>> sourceData = new ArrayList<>();
             long totalBytes = 0;
             for (Long fileId : sourceFiles(config)) {
@@ -708,13 +733,21 @@ public class ConnectorCenterController {
       }
       long cursorStarted=System.nanoTime();timings.put("ingest_gateway_ms",(cursorStarted-ingestStarted)/1_000_000.0);timings.putAll(object(result.get("timings")));
       timings.put("persisted_and_calculated_at_epoch_ms",persistedAndCalculatedAt);
+      List<?> sourceErrors=nextCursor.get("source_errors") instanceof List<?> errors?errors:List.of();
+      String sourceErrorMessage=sourceErrors.isEmpty()?null:sourceErrors.size()+"个源文件读取或解析异常，请查看连接器详情中的源文件错误";
+      if(!sourceErrors.isEmpty() && records.isEmpty()) {
+        transport="RECONNECTING";
+        nextCursor.put("nextAttemptAt",System.currentTimeMillis()+integer(config.get("pollSeconds"),1,1,3600)*1000L);
+      }
+      timings.put("source_file_errors",sourceErrors);
       // A concurrent disable takes precedence over completion of an in-flight read.
       s.jdbc.update(
           "UPDATE drilling_realtime_connector SET"
-              + " status=IF(status='DISABLED','DISABLED',?),cursor_json=?,last_heartbeat=NOW(),last_error=NULL"
+              + " status=IF(status='DISABLED','DISABLED',?),cursor_json=?,last_heartbeat=NOW(),last_error=?"
               + " WHERE connector_id=?",
           "RECONNECTING".equals(transport)?"RECONNECTING":"CONNECTED",
           JSON.toJSONString(nextCursor),
+          sourceErrorMessage,
           id);
       timings.put("cursor_commit_ms",(System.nanoTime()-cursorStarted)/1_000_000.0);
       timings.put("connector_processing_ms",(System.nanoTime()-started)/1_000_000.0);
@@ -779,8 +812,9 @@ public class ConnectorCenterController {
           && memoryBaseline!=null && growth!=null && growth<=0.05;
       timings.put("acceptance_evidence_complete",evidenceComplete);
       String outcome=receivedCount==0?"NO_DATA":(!qualityPass?"QUALITY_FAILED":(evidenceComplete?"SUCCESS":"OBSERVING"));
+      if(!sourceErrors.isEmpty())outcome=receivedCount==0?"SOURCE_ERROR":"PARTIAL";
       s.jdbc.update("INSERT INTO drilling_connector_run(connector_id,field_id,outcome,record_count,received_count,sent_count,acknowledged_count,parsed_count,invalid_count,duplicate_count,isolated_count,backfill_count,completeness_ratio,parse_success_ratio,latency_avg_ms,latency_p50_ms,latency_p95_ms,reconnect_count,source_time_skew_ms,memory_start_bytes,memory_end_bytes,memory_growth_ratio,retention_until,survey_version_id,message,timings_json,create_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 90 DAY),?,?,?,?)",
-          id,fieldId,outcome,receivedCount,receivedCount,sentCount,acknowledgedCount,parsedCount,invalidCount,duplicateCount,invalidCount+lateCount,backfillCount,completeness,parseSuccess,latencyAverage,latencyP50,latencyP95,reconnectCount,skew,memoryStart,memoryEnd,growth,result.get("persisted_survey_version_id"),receivedCount==0?"本轮未收到新数据":qualityPass?(evidenceComplete?"本轮质量达标，72小时和24小时观察证据齐全":"本轮质量样本达标，仍在收集72小时运行和24小时内存基线") : "接入质量未达到配置阈值，请检查来源和链路",JSON.toJSONString(timings),actor);
+          id,fieldId,outcome,receivedCount,receivedCount,sentCount,acknowledgedCount,parsedCount,invalidCount,duplicateCount,invalidCount+lateCount,backfillCount,completeness,parseSuccess,latencyAverage,latencyP50,latencyP95,reconnectCount,skew,memoryStart,memoryEnd,growth,result.get("persisted_survey_version_id"),sourceErrorMessage!=null?sourceErrorMessage:receivedCount==0?"本轮未收到新数据":qualityPass?(evidenceComplete?"本轮质量达标，72小时和24小时观察证据齐全":"本轮质量样本达标，仍在收集72小时运行和24小时内存基线") : "接入质量未达到配置阈值，请检查来源和链路",JSON.toJSONString(timings),actor);
       Map<String,Object> metrics=new LinkedHashMap<>();
       metrics.put("received",receivedCount);metrics.put("sent",sentCount);metrics.put("acknowledged",acknowledgedCount);
       metrics.put("parsed",parsedCount);metrics.put("invalid",invalidCount);
@@ -926,7 +960,7 @@ public class ConnectorCenterController {
         s.jdbc.queryForList(
             "SELECT * FROM drilling_realtime_connector WHERE status IN"
                 + " ('ENABLED','CONNECTED','RECONNECTING')")) {
-      if (Set.of("CSV", "EXCEL").contains(c.get("connector_type"))) continue;
+      if (legacyFileConnector(c)) continue;
       Long fieldId = BusinessEventService.number(c.get("field_id")),
           id = BusinessEventService.number(c.get("connector_id"));
       Map<String, Object> cursor = object(c.get("cursor_json")),

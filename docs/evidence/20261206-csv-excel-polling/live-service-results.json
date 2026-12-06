@@ -1,0 +1,109 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "businessIngestCalls": 0,
+  "checks": [
+    {
+      "type": "CSV",
+      "mode": "DIRECTORY",
+      "count": 2,
+      "durationMs": 40.76,
+      "errors": 0
+    },
+    {
+      "type": "CSV",
+      "mode": "DIRECTORY",
+      "count": 1,
+      "durationMs": 1.29,
+      "errors": 0
+    },
+    {
+      "type": "CSV",
+      "mode": "DIRECTORY",
+      "count": 0,
+      "durationMs": 0.7,
+      "errors": 0
+    },
+    {
+      "type": "CSV",
+      "mode": "HTTP",
+      "count": 1,
+      "durationMs": 10.91,
+      "errors": 0
+    },
+    {
+      "type": "CSV",
+      "mode": "HTTP",
+      "count": 0,
+      "durationMs": 0.99,
+      "errors": 0
+    },
+    {
+      "type": "CSV",
+      "mode": "HTTP",
+      "count": 1,
+      "durationMs": 0.9,
+      "errors": 0
+    },
+    {
+      "type": "EXCEL",
+      "mode": "DIRECTORY",
+      "count": 2,
+      "durationMs": 17.9,
+      "errors": 0
+    },
+    {
+      "type": "EXCEL",
+      "mode": "DIRECTORY",
+      "count": 1,
+      "durationMs": 2.69,
+      "errors": 0
+    },
+    {
+      "type": "EXCEL",
+      "mode": "DIRECTORY",
+      "count": 0,
+      "durationMs": 0.64,
+      "errors": 0
+    },
+    {
+      "type": "EXCEL",
+      "mode": "HTTP",
+      "count": 1,
+      "durationMs": 2.92,
+      "errors": 0
+    },
+    {
+      "type": "EXCEL",
+      "mode": "HTTP",
+      "count": 0,
+      "durationMs": 0.77,
+      "errors": 0
+    },
+    {
+      "type": "EXCEL",
+      "mode": "HTTP",
+      "count": 1,
+      "durationMs": 2.66,
+      "errors": 0
+    }
+  ],
+  "result": "PASS",
+  "temporarySourceFilesDeleted": true,
+  "semanticChecks": [
+    {
+      "name": "初读",
+      "count": 1
+    },
+    {
+      "name": "数值等价与无关列变化后仅追加新点",
+      "count": 1
+    },
+    {
+      "name": "真实历史井斜修订阻断该文件推进",
+      "count": 0,
+      "sourceErrorExpected": true
+    }
+  ],
+  "connectorFilesSha256": "a2117611848ffae503c94f1fbbfc0ef25a60f939e2742ea2838bb2da8f0a3d7d",
+  "semanticTemporaryFilesDeleted": true
+}

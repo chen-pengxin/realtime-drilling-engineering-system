@@ -128,6 +128,8 @@ def main():
             with os.fdopen(fd,'w') as stream:stream.write(secrets.token_urlsafe(32))
         token=secret.read_text().strip()
     env.update(SPRING_DATASOURCE_DRUID_MASTER_PASSWORD=password,SPRING_DATASOURCE_DRUID_MASTER_USERNAME=env.get('MYSQL_USER','root'),SPRING_DATASOURCE_DRUID_MASTER_URL=f'jdbc:mysql://{mysql_host}:{mysql_port}/{database}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8',DRILLING_ALGORITHM_URL=f'http://127.0.0.1:{ports["algorithm"]}',RUOYI_PROFILE=str(profile),TRAIN_DATA_ROOT=str(profile),TRAIN_TEMPLATE_ROOT=str(profile),VITE_APP_PROXY_TARGET=f'http://127.0.0.1:{ports["java"]}')
+    file_sources=RUNTIME/'connector-sources';file_sources.mkdir(parents=True,exist_ok=True)
+    env.setdefault('DRILLING_FILE_SOURCE_ROOT',str(file_sources))
     service_token=env.get('DRILLING_SERVICE_TOKEN')
     if not service_token:
         secret=RUNTIME/'service-token'
