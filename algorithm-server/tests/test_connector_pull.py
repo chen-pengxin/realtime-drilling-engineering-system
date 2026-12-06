@@ -83,6 +83,26 @@ def test_witsml_namespace_reader(monkeypatch, version):
     assert all(key in data['records'][0] for key in ('tvd','north','east'))
 
 
+@pytest.mark.parametrize('version', ['WITSML_1_4_1', 'WITSML_2_0'])
+def test_empty_trajectory_waits_without_losing_cursor_or_accepting_wrong_uid(monkeypatch, version):
+    import xml.etree.ElementTree as ET
+    import app.adapters.connector_pull as module
+    from app.adapters.standard_exchange import export_data
+    from app.shared.trajectory.min_curvature import compute_minimum_curvature
+    root = ET.fromstring(export_data(compute_minimum_curvature([(100,5,90)]),
+                          'witsml20' if version == 'WITSML_2_0' else 'witsml141')[0])
+    for parent in root.iter():
+        for child in list(parent):
+            if child.tag.split('}')[-1].lower() in {'station','trajectorystation'}:
+                parent.remove(child)
+    content = ET.tostring(root)
+    monkeypatch.setattr(module, 'urlopen', lambda *a, **k: io.BytesIO(content))
+    payload = {'type':version, 'endpoint':'https://source.invalid/trajectory', 'cursor':{'offset':4}}
+    assert read_connector(payload) == {'records':[], 'cursor':{'offset':4}}
+    with pytest.raises(ValueError, match='轨迹标识'):
+        read_connector(dict(payload, config={'trajectoryUid':'absent'}))
+
+
 def test_witsml_backfill_uses_independent_snapshot_cursor(monkeypatch):
     import app.adapters.connector_pull as module
     from app.adapters.standard_exchange import export_data

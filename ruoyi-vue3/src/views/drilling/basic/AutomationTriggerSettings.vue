@@ -5,7 +5,7 @@
       <div class="field-grid">
         <el-form-item label="启用工程闭环自动处理"><el-switch v-model="policy.enabled"/></el-form-item>
         <el-form-item label="失败最多重试次数"><el-input-number v-model="policy.maxRetries" :min="0" :max="20" :precision="0"/></el-form-item>
-        <el-form-item label="触发事件" class="wide"><el-checkbox-group v-model="policy.triggerEvents"><el-checkbox value="VERSION_CHANGED">正式版本变化</el-checkbox><el-checkbox value="CONFIG_CHANGED">工程参数更新</el-checkbox><el-checkbox value="SCOPE_CHANGED">工程关系或邻井选择变化</el-checkbox><el-checkbox value="STARTUP">启动补偿</el-checkbox></el-checkbox-group></el-form-item>
+        <el-form-item label="触发事件" class="wide"><el-checkbox-group v-model="policy.triggerEvents"><el-checkbox value="VERSION_CHANGED">正式版本变化</el-checkbox><el-checkbox value="CONFIG_CHANGED">工程参数更新</el-checkbox><el-checkbox value="SCOPE_CHANGED">工程关系或邻井选择变化</el-checkbox><el-checkbox value="STARTUP">自动补全初始化</el-checkbox></el-checkbox-group></el-form-item>
       </div>
       <p>总控用于数据发布后的防碰、预测、训练和再规划调度。各阶段参数在对应分栏设置，连接器启停在实时数据接入中设置。</p>
     </details>

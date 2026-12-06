@@ -1215,9 +1215,9 @@ public class AlgorithmGatewayController
                 event.put("well_id", String.valueOf(wellId));
                 double md = eventNumber(event, "md", "measured_depth", "measuredDepth");
                 double inclination = eventNumber(event, "inclination", "inc");
-                eventNumber(event, "azimuth", "azi");
-                if (md < 0 || inclination < 0 || inclination > 180)
-                    throw new IllegalArgumentException("realtime MD or inclination is outside its valid range");
+                double azimuth = eventNumber(event, "azimuth", "azi");
+                if (md < 0 || inclination < 0 || inclination > 180 || azimuth < 0 || azimuth >= 360)
+                    throw new IllegalArgumentException("realtime MD, inclination or azimuth is outside its valid range");
             } catch (IllegalArgumentException ex) {
                 businessEvents.quality(fieldId, wellId, null, "INVALID", "INVALID:" + source + ":" + JSON.toJSONString(event), event, ex.getMessage());
                 invalidCount++;
@@ -1310,7 +1310,7 @@ public class AlgorithmGatewayController
                 boolean same = close(number(existing.get("inclination"), 0), eventNumber(event, "inclination"))
                         && close(number(existing.get("azimuth"), 0), eventNumber(event, "azimuth"));
                 updateRealtimeEvent(fieldId, wellId, eventSource, eventKey,
-                        same ? "COMMITTED" : "CONFLICT",
+                        same ? "DUPLICATE" : "CONFLICT",
                         same ? "station already exists with the same angles" : "MD already exists with different angles",
                         same ? currentVersionId : null);
                 continue;
@@ -1321,7 +1321,7 @@ public class AlgorithmGatewayController
                 boolean same = close(eventNumber(sameMdAddition, "inclination"), eventNumber(event, "inclination"))
                         && close(eventNumber(sameMdAddition, "azimuth"), eventNumber(event, "azimuth"));
                 updateRealtimeEvent(fieldId, wellId, eventSource, eventKey,
-                        same ? "COMMITTED" : "CONFLICT",
+                        same ? "DUPLICATE" : "CONFLICT",
                         same ? "duplicate station in realtime batch" : "conflicting stations share the same MD",
                         same ? currentVersionId : null);
                 continue;

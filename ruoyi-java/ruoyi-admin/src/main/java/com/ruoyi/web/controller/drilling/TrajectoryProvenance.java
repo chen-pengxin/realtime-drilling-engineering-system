@@ -19,7 +19,7 @@ final class TrajectoryProvenance {
       +"JOIN drilling_source_document d ON d.file_id=root.source_file_id JOIN drilling_source_review r ON r.source_id=d.source_id "
       +"JOIN data_file f ON f.file_id=d.file_id WHERE p.survey_version_id=? AND root.well_id=s.well_id AND r.status='CONFIRMED' AND f.status='ACTIVE' "
       +"AND (p.provenance_kind='CONFIRMED_EDIT' OR (p.provenance_kind='REALTIME' AND p.accepted_events>0 AND p.accepted_events="
-      +"(SELECT COUNT(DISTINCT e.event_key) FROM drilling_realtime_ingest_event e WHERE e.survey_version_id=p.survey_version_id AND e.well_id=s.well_id AND CAST(e.source_name AS BINARY)=CAST(p.source_key AS BINARY) AND e.status='COMMITTED')))",Long.class,version);
+      +"(SELECT COUNT(DISTINCT e.event_key) FROM drilling_realtime_ingest_event e WHERE e.survey_version_id=p.survey_version_id AND e.well_id=s.well_id AND CAST(e.source_name AS BINARY)=CAST(p.source_key AS BINARY) AND e.status='COMMITTED' AND e.status_message='survey version created')))",Long.class,version);
     if(derived.isEmpty())throw new IllegalArgumentException("轨迹缺少已确认来源或可核对的实时接入凭据");
     return derived.get(0);
   }
@@ -41,13 +41,13 @@ final class TrajectoryProvenance {
           +"JOIN drilling_source_document d ON d.file_id=root.source_file_id JOIN drilling_source_review r ON r.source_id=d.source_id "
           +"JOIN data_file f ON f.file_id=d.file_id WHERE p.survey_version_id IN ("+rest+") AND root.well_id=s.well_id AND r.status='CONFIRMED' AND f.status='ACTIVE' "
           +"AND (p.provenance_kind='CONFIRMED_EDIT' OR (p.provenance_kind='REALTIME' AND p.accepted_events>0 AND p.accepted_events="
-          +"(SELECT COUNT(DISTINCT e.event_key) FROM drilling_realtime_ingest_event e WHERE e.survey_version_id=p.survey_version_id AND e.well_id=s.well_id AND CAST(e.source_name AS BINARY)=CAST(p.source_key AS BINARY) AND e.status='COMMITTED')))",Long.class,remaining.toArray()));
+          +"(SELECT COUNT(DISTINCT e.event_key) FROM drilling_realtime_ingest_event e WHERE e.survey_version_id=p.survey_version_id AND e.well_id=s.well_id AND CAST(e.source_name AS BINARY)=CAST(p.source_key AS BINARY) AND e.status='COMMITTED' AND e.status_message='survey version created')))",Long.class,remaining.toArray()));
     }
     return confirmed;
   }
   static void realtime(JdbcTemplate db,Long version,Long parent,String source,int count,String actor){
     Long root=confirmedRoot(db,parent);
-    int committed=db.queryForObject("SELECT COUNT(DISTINCT event_key) FROM drilling_realtime_ingest_event WHERE survey_version_id=? AND source_name=? AND status='COMMITTED'",Integer.class,version,source);
+    int committed=db.queryForObject("SELECT COUNT(DISTINCT event_key) FROM drilling_realtime_ingest_event WHERE survey_version_id=? AND source_name=? AND status='COMMITTED' AND status_message='survey version created'",Integer.class,version,source);
     if(count<1||committed!=count)throw new IllegalArgumentException("实时接入凭据与正式测点数量不一致，已回滚版本");
     record(db,version,parent,root,"REALTIME",source,count,actor);
   }

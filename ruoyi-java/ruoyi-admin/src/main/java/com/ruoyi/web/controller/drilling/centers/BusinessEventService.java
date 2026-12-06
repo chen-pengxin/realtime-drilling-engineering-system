@@ -241,7 +241,7 @@ public class BusinessEventService {
     for (var c :
         s.jdbc.queryForList(
             """
-            SELECT connector_id,well_id,connector_name,status,last_error,last_heartbeat
+            SELECT connector_id,well_id,connector_name,status,last_error,last_heartbeat,cursor_json
               FROM drilling_realtime_connector
              WHERE field_id=? AND (
                status IN ('ERROR','RECONNECTING') OR (
@@ -255,9 +255,13 @@ public class BusinessEventService {
           fieldId,
           number(c.get("well_id")),
           "CONNECTION_FAILURE",
-          "CONNECTOR:" + c.get("connector_id") + ":" + c.get("last_heartbeat"),
+          connectorFailureOrigin(c.get("connector_id"), BusinessCenterSupport.object(c.get("cursor_json")), c.get("last_heartbeat")),
           "连接异常：" + c.get("connector_name"),
           Map.of("connector_id", c.get("connector_id"), "status", c.get("status")));
+  }
+
+  static String connectorFailureOrigin(Object id, Map<String,Object> cursor, Object heartbeat) {
+    return "CONNECTOR:" + id + ":" + Objects.toString(cursor.get("failureEpisode"), Objects.toString(heartbeat,"INITIAL"));
   }
 
   @Scheduled(initialDelay = 15000, fixedDelay = 30000)

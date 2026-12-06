@@ -254,7 +254,7 @@ def read_connector(payload: dict) -> dict:
         # silently reconstruct another path from MD/I/A.
         rows = [{key: row[key] for key in ("md", "inclination", "azimuth", "tvd", "north", "east", "north_reference", "coordinates_are_offsets") if key in row} for row in rows]
         if not rows:
-            raise ValueError("XML contains no trajectory stations")
+            return {"records": [], "cursor": dict(payload.get("cursor") or {})}
         cursor = payload.get("cursor") or {}
         backfill = cursor.get("backfill") or {}
         if not backfill:

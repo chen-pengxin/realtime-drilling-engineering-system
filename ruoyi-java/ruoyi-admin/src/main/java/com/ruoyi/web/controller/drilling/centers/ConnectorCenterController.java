@@ -734,6 +734,13 @@ public class ConnectorCenterController {
       long cursorStarted=System.nanoTime();timings.put("ingest_gateway_ms",(cursorStarted-ingestStarted)/1_000_000.0);timings.putAll(object(result.get("timings")));
       timings.put("persisted_and_calculated_at_epoch_ms",persistedAndCalculatedAt);
       List<?> sourceErrors=nextCursor.get("source_errors") instanceof List<?> errors?errors:List.of();
+      if (!"RECONNECTING".equals(transport) && sourceErrors.isEmpty()) {
+        nextCursor.remove("failureEpisode");
+        nextCursor.remove("failures");
+        nextCursor.remove("nextAttemptAt");
+      } else if (cursor.get("failureEpisode") != null) {
+        nextCursor.put("failureEpisode", cursor.get("failureEpisode"));
+      }
       String sourceErrorMessage=sourceErrors.isEmpty()?null:sourceErrors.size()+"个源文件读取或解析异常，请查看连接器详情中的源文件错误";
       if(!sourceErrors.isEmpty() && records.isEmpty()) {
         transport="RECONNECTING";
@@ -840,6 +847,7 @@ public class ConnectorCenterController {
       Map<String, Object> cursor = object(c.get("cursor_json"));
       int failures = integer(cursor.get("failures"), 0, 0, 1000000) + 1;
       cursor.put("failures", failures);
+      cursor.computeIfAbsent("failureEpisode", ignored -> UUID.randomUUID().toString());
       cursor.put(
           "nextAttemptAt",
           System.currentTimeMillis() + Math.min(10, 1L * (1L << Math.min(failures - 1, 3))) * 1000);
@@ -874,7 +882,7 @@ public class ConnectorCenterController {
           fieldId,
           BusinessEventService.number(c.get("well_id")),
           "CONNECTION_FAILURE",
-          "CONNECTOR_RUN:" + id + ":" + failures,
+          BusinessEventService.connectorFailureOrigin(id, cursor, c.get("last_heartbeat")),
           "连接异常：" + c.get("connector_name"),
           Map.of("connector_id", id, "error", message));
       return Map.of("id", id, "outcome", "FAILED", "message", message);
@@ -1027,7 +1035,8 @@ public class ConnectorCenterController {
         // WITSML DispNs/DispEw and equivalent LIS fields are local offsets.
         // Convert them at the authenticated baseline boundary before they
         // enter the common grid-frame ingest transaction.
-        if(reference.get("wellhead_north")==null || reference.get("wellhead_east")==null)
+        if((row.get("north")!=null && reference.get("wellhead_north")==null)
+            || (row.get("east")!=null && reference.get("wellhead_east")==null))
           throw new IllegalArgumentException("接入源提供相对N/E，但基线测斜版本缺少井口坐标");
         if(row.get("north")!=null)row.put("north",Double.parseDouble(row.get("north").toString())+((Number)reference.get("wellhead_north")).doubleValue());
         if(row.get("east")!=null)row.put("east",Double.parseDouble(row.get("east").toString())+((Number)reference.get("wellhead_east")).doubleValue());
@@ -1041,7 +1050,14 @@ public class ConnectorCenterController {
       double correction=switch(north){case "TRUE_NORTH"->-convergence;case "MAGNETIC_NORTH"->declination-convergence;case "GRID_NORTH"->0;default->throw new IllegalArgumentException("接入指北方向无效");};
       Object bearing=row.getOrDefault("azimuth",row.getOrDefault("azi",row.get("AZI")));
       if(bearing!=null) {
-        double azimuth=((Double.parseDouble(bearing.toString())+correction)%360+360)%360;
+        double rawAzimuth;
+        try { rawAzimuth=Double.parseDouble(bearing.toString()); }
+        catch (NumberFormatException invalid) { result.add(row);continue; }
+        // Preserve invalid source values for per-record quarantine by the ingest gateway.
+        if (!Double.isFinite(rawAzimuth) || rawAzimuth<0 || rawAzimuth>=360) {
+          result.add(row);continue;
+        }
+        double azimuth=((rawAzimuth+correction)%360+360)%360;
         // A round trip through decimal WITS text can put north a few ulps
         // below 360. Normalize before the DECIMAL(…,6) database rounds to 360.
         if(azimuth<1e-8||360-azimuth<1e-8)azimuth=0;

@@ -6,6 +6,37 @@ import org.junit.jupiter.api.Test;
 import java.nio.file.*;
 
 class ConnectorReferenceTest {
+  @Test void offsetFlagOnlyRequiresWellheadAxesActuallyReceived() {
+    var attitude=Map.<String,Object>of("md",101.,"inclination",3.,"azimuth",30.,"coordinates_are_offsets",true);
+    var result=ConnectorCenterController.gridRecords(List.of(attitude),Map.of(),Map.of()).get(0);
+    assertEquals(30.,result.get("azimuth"));
+    assertFalse(result.containsKey("coordinates_are_offsets"));
+    var northOnly=new HashMap<>(attitude);northOnly.put("north",2.);
+    assertEquals(1002.,ConnectorCenterController.gridRecords(List.of(northOnly),Map.of("wellhead_north",1000.),Map.of()).get(0).get("north"));
+    assertThrows(IllegalArgumentException.class,()->ConnectorCenterController.gridRecords(List.of(northOnly),Map.of("wellhead_east",2000.),Map.of()));
+    var eastOnly=new HashMap<>(attitude);eastOnly.put("east",3.);
+    assertEquals(2003.,ConnectorCenterController.gridRecords(List.of(eastOnly),Map.of("wellhead_east",2000.),Map.of()).get(0).get("east"));
+    assertThrows(IllegalArgumentException.class,()->ConnectorCenterController.gridRecords(List.of(eastOnly),Map.of("wellhead_north",1000.),Map.of()));
+  }
+
+  @Test void invalidBearingsAreNotWrappedIntoValidMeasurementsOrBlockValidRows() {
+    for(Object bearing:List.of(-1.,360.,999.,Double.NaN,Double.POSITIVE_INFINITY,"bad")) {
+      var invalid=Map.<String,Object>of("md",101.,"inclination",3.,"azimuth",bearing);
+      var valid=Map.<String,Object>of("md",102.,"inclination",3.,"azimuth",30.);
+      var rows=ConnectorCenterController.gridRecords(List.of(invalid,valid),Map.of(),Map.of());
+      assertEquals(bearing,rows.get(0).get("azimuth"));
+      assertEquals(30.,rows.get(1).get("azimuth"));
+    }
+  }
+
+  @Test void failureOriginStaysStableWithinAnOutageAndChangesAfterRecovery() {
+    var outage=Map.<String,Object>of("failureEpisode","first","failures",1);
+    assertEquals(BusinessEventService.connectorFailureOrigin(45,outage,"heartbeat"),
+        BusinessEventService.connectorFailureOrigin(45,Map.of("failureEpisode","first","failures",20),"heartbeat"));
+    assertNotEquals(BusinessEventService.connectorFailureOrigin(45,outage,"heartbeat"),
+        BusinessEventService.connectorFailureOrigin(45,Map.of("failureEpisode","second"),"heartbeat"));
+  }
+
   @Test void liveFileSourcesRequireADirectoryOrValidatedHttpList() {
     assertDoesNotThrow(()->ConnectorCenterController.validateFileSource("CSV","/authorized/surveys",Map.of("fileSourceMode","DIRECTORY")));
     assertDoesNotThrow(()->ConnectorCenterController.validateFileSource("EXCEL","",Map.of("fileSourceMode","HTTP","fileUrls",List.of("https://source.example/survey.xlsx"))));
