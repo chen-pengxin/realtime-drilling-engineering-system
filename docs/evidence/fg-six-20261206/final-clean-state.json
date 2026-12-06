@@ -1,0 +1,26 @@
+[
+  {
+    "item": "F51_ACTUAL_HEAD",
+    "n": 0
+  },
+  {
+    "item": "TEMP_WELLBORE",
+    "n": 0
+  },
+  {
+    "item": "TEMP_UPLOADS",
+    "n": 0
+  },
+  {
+    "item": "F51_REALTIME_EVENTS",
+    "n": 0
+  },
+  {
+    "item": "CONNECTOR_RUNS",
+    "n": 0
+  },
+  {
+    "item": "SIX_DISABLED_CONNECTORS",
+    "n": 6
+  }
+]

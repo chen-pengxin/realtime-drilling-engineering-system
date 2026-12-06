@@ -1,0 +1,26 @@
+[
+  {
+    "field_id": 71,
+    "trajectory_kind": "ACTUAL",
+    "versions": 50,
+    "wellbores": 50
+  },
+  {
+    "field_id": 71,
+    "trajectory_kind": "DESIGN",
+    "versions": 56,
+    "wellbores": 56
+  },
+  {
+    "field_id": 76,
+    "trajectory_kind": "ACTUAL",
+    "versions": 100,
+    "wellbores": 100
+  },
+  {
+    "field_id": 76,
+    "trajectory_kind": "DESIGN",
+    "versions": 101,
+    "wellbores": 101
+  }
+]

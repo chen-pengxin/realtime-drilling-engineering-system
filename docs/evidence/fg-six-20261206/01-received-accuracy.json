@@ -1,0 +1,14 @@
+{
+  "version": 2079,
+  "expected": 1201,
+  "actual": 1201,
+  "max_abs_error": {
+    "md": 0.0,
+    "inclination": 1.7763568394002505e-15,
+    "azimuth": 7.593911277581356e-08,
+    "north": 1.7043203115463257e-06,
+    "east": 2.1830201148986816e-06,
+    "tvd": 1.882377318906947e-06
+  },
+  "passed_angles": true
+}
