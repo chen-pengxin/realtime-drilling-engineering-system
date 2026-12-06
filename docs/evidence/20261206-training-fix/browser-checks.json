@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-06",
+  "project": "realtime-drilling-engineering-system",
+  "visible_browser": true,
+  "checks": [
+    {
+      "case": "延迟旧井眼请求后切换井眼",
+      "old_wellbore": 320,
+      "new_wellbore": 7,
+      "old_request_delayed": true,
+      "current_status": "资料待补齐 · 4889 行 · 可用 0 行 · 间距 1 m",
+      "pass": true
+    },
+    {
+      "case": "无实钻井眼",
+      "wellbore": 2,
+      "http": 200,
+      "result": {
+        "status": "INSUFFICIENT_SURVEY",
+        "total": 0,
+        "rows": [],
+        "valid_total": 0,
+        "version_id": "",
+        "interval_m": 1
+      },
+      "empty_state_visible": true
+    },
+    {
+      "case": "工程参数栏目只读切换",
+      "tabs": [
+        {
+          "tab": "钻具参数",
+          "pass": true
+        },
+        {
+          "tab": "日钻井液性能",
+          "pass": true
+        },
+        {
+          "tab": "钻井日志",
+          "pass": true
+        },
+        {
+          "tab": "钻时数据",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "case": "重复生成",
+      "iteration": 1,
+      "wellbore": 7,
+      "http": 200,
+      "status": "INCOMPLETE",
+      "total": 4889,
+      "interval_m": 1,
+      "valid_total": 0,
+      "first_horizontal_displacement": 0,
+      "wall_ms": 800,
+      "rendered_rows": 20
+    },
+    {
+      "case": "重复生成",
+      "iteration": 2,
+      "wellbore": 7,
+      "http": 200,
+      "status": "INCOMPLETE",
+      "total": 4889,
+      "interval_m": 1,
+      "valid_total": 0,
+      "first_horizontal_displacement": 0,
+      "wall_ms": 331,
+      "rendered_rows": 20
+    },
+    {
+      "case": "重复生成",
+      "iteration": 3,
+      "wellbore": 7,
+      "http": 200,
+      "status": "INCOMPLETE",
+      "total": 4889,
+      "interval_m": 1,
+      "valid_total": 0,
+      "first_horizontal_displacement": 0,
+      "wall_ms": 281,
+      "rendered_rows": 20
+    },
+    {
+      "case": "分页",
+      "expected_first_index": 21,
+      "actual_first_index": 21
+    },
+    {
+      "case": "有效行筛选",
+      "empty": true
+    }
+  ],
+  "final_runtime": {
+    "training_responses": [
+      {
+        "wellbore": 7,
+        "http": 200,
+        "status": "INCOMPLETE",
+        "total": 4889,
+        "valid_total": 0,
+        "interval_m": 1
+      },
+      {
+        "wellbore": 7,
+        "http": 200,
+        "status": "INCOMPLETE",
+        "total": 4889,
+        "valid_total": 0,
+        "interval_m": 1
+      }
+    ],
+    "page_errors": [],
+    "failed_requests": [],
+    "error_responses": [],
+    "visible_error_messages": []
+  },
+  "limitations": [
+    "场景F当前仅有空井场，未新增或恢复资料。",
+    "完整工程表关联使用内存夹具测试；浏览器仅查询既有井眼。"
+  ],
+  "maintenance": "服务重启期间的一个getInfo 500及SSE中断保留于browser-checks-before-final-restart.json；最终服务就绪后重新加载并单独验收。"
+}

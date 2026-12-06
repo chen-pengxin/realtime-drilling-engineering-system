@@ -1,0 +1,39 @@
+{
+  "java": [
+    {
+      "suite": "com.ruoyi.web.controller.drilling.SourceImportPolicyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.ruoyi.web.controller.drilling.SourceParsedDataControllerTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.ruoyi.web.controller.drilling.EngineeringTrainingDataServiceTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.ruoyi.web.controller.drilling.EngineeringEquipmentDataTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "parser": {
+    "passed": 24
+  },
+  "frontend_contracts": {
+    "passed": 6
+  },
+  "frontend_production_build": "PASS"
+}

@@ -89,7 +89,7 @@
               <el-table-column type="index" label="序号" width="66"/><el-table-column label="井眼" min-width="240"><template #default="s">{{ trajectoryLabel(s.row) }}</template></el-table-column><el-table-column label="数据版本" width="100"><template #default="s">v{{ s.row.version_no }}</template></el-table-column><el-table-column prop="station_count" label="测点数" width="100"/><el-table-column label="最大井深（m）" width="140"><template #default="s">{{ numberText(s.row.max_md) }}</template></el-table-column><el-table-column prop="source_format" label="来源格式" width="110"/><el-table-column label="状态" width="90"><template #default="s">{{ Number(s.row.is_current)?'当前':'历史' }}</template></el-table-column><el-table-column label="操作" width="110"><template #default="s"><el-button v-if="!Number(s.row.is_current)&&canWriteTrajectory(s.row)" link type="primary" @click="activateTrajectory(s.row)">切换版本</el-button></template></el-table-column>
             </el-table>
           </section>
-          <section v-else-if="activeTab === 'trainingDataset'" class="content-section training-dataset-section"><div class="section-toolbar"><div><b>模型训练数据生成表</b><span v-if="trainingDataset.status" class="dataset-status">状态：{{ trainingDataset.status }}，{{ trainingDataset.total || 0 }} 行，间距 {{ trainingDataset.interval_m || 1 }} m</span></div><el-button icon="Refresh" :loading="trainingLoading" @click="loadTrainingDataset">生成/刷新</el-button></div><el-alert v-if="trainingDataset.status==='INSUFFICIENT_SURVEY'" title="当前实钻测斜有效测点少于两个，无法生成训练数据" type="warning" :closable="false"/><el-table v-else :data="trainingDataset.rows || []" v-loading="trainingLoading" border height="620"><el-table-column v-for="column in trainingColumns" :key="column.key" :prop="column.key" :label="column.label" :min-width="column.width" show-overflow-tooltip /></el-table></section>
+          <TrainingDatasetTable v-else-if="activeTab === 'trainingDataset'" :dataset="trainingDataset" :loading="trainingLoading" @refresh="loadTrainingDataset"/>
           <EngineeringEquipmentTables v-else-if="['formations','tools','mud_performance','drilling_logs','drilling_time'].includes(activeTab)" :field-id="Number(managementFieldId)" :bore-id="Number(selectedNode.wellbore_id)" :category="activeTab" :equipment="engineeringData.equipment" :revision="engineeringData.equipment_revision" :writable="access.writeData" @saved="engineeringData=$event"/>
           <section v-else-if="activeTab === 'revisions'" class="content-section"><div class="section-toolbar"><el-button v-if="access.writeData" type="primary" plain icon="Plus" @click="openRevisionDialog">新增修订</el-button></div><el-table :data="revisions" v-loading="contentLoading" border><el-table-column prop="business_revision" label="修订号" width="150" /><el-table-column prop="outcome_name" label="名称" min-width="220" show-overflow-tooltip /><el-table-column label="阶段" width="100"><template #default="s">{{ phaseLabel(s.row.phase) }}</template></el-table-column><el-table-column label="使用状态" width="110"><template #default="s">{{ fileStateLabel(s.row.usage_state) }}</template></el-table-column><el-table-column prop="dataset_count" label="数据版本数" width="90" /><el-table-column label="操作" width="240"><template #default="s"><el-button link type="primary" @click="showRevision(s.row)">查看</el-button><el-button v-if="access.writeData && canLinkData" link type="primary" @click="openDataLink(s.row)">选择数据版本</el-button><el-button v-if="access.writeData" link type="warning" :disabled="!!s.row.published_revision_id" @click="publishRevision(s.row)">发布</el-button></template></el-table-column></el-table></section>
 
@@ -173,7 +173,7 @@ import DocumentContent from './survey/DocumentContent.vue'
 import AppendixTable from './survey/AppendixTable.vue'
 import {basicColumns,targetColumns,trajectoryColumns,targetPointColumns,appendixNotes,standardRows,versionTableRows,sortMd} from '@/utils/appendixTables'
 import {engineeringTableData,engineeringTrainingDataset,saveEngineeringBasic,engineeringFileImpact,deleteEngineeringDocument,createTrajectoryTargetPoint} from '@/api/engineeringLibrary'
-import {trainingDatasetColumns as trainingColumns} from './survey/equipmentColumns'
+import TrainingDatasetTable from './survey/TrainingDatasetTable.vue'
 import SourceOriginalPreview from './survey/SourceOriginalPreview.vue'
 import SourceUploadDialog from './survey/SourceUploadDialog.vue'
 import SourceLibrary from './survey/SourceLibrary.vue'
@@ -345,7 +345,7 @@ async function load(){loading.value=true;try{if(!fields.value.length)await loadF
 let contentsRequest=0
 async function loadContents(){
  const ticket=++contentsRequest,n=selectedNode.value;if(!n)return
- contentLoading.value=true;inlineDetail.value=null;engineeringData.value={basic:{}};trainingDataset.value={status:'',rows:[],total:0};total.value=0;fileSelection.value=[]
+ contentLoading.value=true;inlineDetail.value=null;engineeringData.value={basic:{}};trainingRequest++;trainingLoading.value=false;trainingDataset.value={status:'',rows:[],total:0};total.value=0;fileSelection.value=[]
  try{
   if(n.node_type==='BLOCK'){
    children.value=nodes.value.filter(x=>Number(x.parent_id)===Number(n.node_id));files.value=[];revisions.value=[];trajectoryVersions.value=[]
@@ -365,7 +365,15 @@ async function loadContents(){
   }
  }catch(e){if(ticket===contentsRequest)ElMessage.error(message(e))}finally{if(ticket===contentsRequest)contentLoading.value=false}
 }
-async function loadTrainingDataset(){const p=managementFieldId.value,b=selectedNode.value?.wellbore_id;if(!p||!b)return;trainingLoading.value=true;try{trainingDataset.value=await engineeringTrainingDataset(p,b)||{status:'INSUFFICIENT_SURVEY',rows:[],total:0}}catch(e){trainingDataset.value={status:'ERROR',rows:[],total:0};ElMessage.error(message(e))}finally{trainingLoading.value=false}}
+let trainingRequest=0
+async function loadTrainingDataset(){
+ const p=managementFieldId.value,b=selectedNode.value?.wellbore_id;if(!p||!b)return
+ const ticket=++trainingRequest;trainingLoading.value=true
+ const current=()=>ticket===trainingRequest&&Number(b)===Number(selectedNode.value?.wellbore_id)
+ try{const data=await engineeringTrainingDataset(p,b);if(current())trainingDataset.value=data||{status:'INSUFFICIENT_SURVEY',rows:[],total:0}}
+ catch(e){if(current()){trainingDataset.value={status:'ERROR',rows:[],total:0};ElMessage.error(message(e))}}
+ finally{if(current())trainingLoading.value=false}
+}
 function search(){query.pageNum=1;loadContents()}
 let targetRequest=0,targetPointRequest=0
 async function loadTargets(){const p=managementFieldId.value,b=selectedNode.value?.wellbore_id;if(!p||!b)return;const request=++targetRequest;targetLoading.value=true;try{const rows=await listTargets(p,b);if(request===targetRequest&&b===selectedNode.value?.wellbore_id)targetRows.value=rows||[]}catch(e){if(b===selectedNode.value?.wellbore_id){targetRows.value=[];ElMessage.error(message(e))}}finally{if(request===targetRequest)targetLoading.value=false}}

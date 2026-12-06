@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Source business identity and publication are independent of file editions. */
 final class SourceImportPolicy {
-  static final String PARSER_VERSION="source-business-2026.12.04.3";
+  static final String PARSER_VERSION="source-business-2026.12.06.1";
   static String constructionStatus(Object value){
     String status=Objects.toString(value,"").trim().toUpperCase(Locale.ROOT);
     return Map.ofEntries(

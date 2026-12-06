@@ -4,125 +4,184 @@ import java.util.*;
 import com.ruoyi.framework.security.DrillingDataScope;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-/** Builds a traceable, read-only one metre training view for the current actual survey. */
+/** Read-only training records from the current actual survey and engineering tables. */
 @Service
 public class EngineeringTrainingDataService {
+  private static final List<String> GROUPS=List.of("bha_runs","mud_performance","drilling_logs","formations","drilling_time","motors");
+  private static final List<String> MUD_KEYS=List.of("mud_density","funnel_viscosity_s","sand_content_pct","ph","rheology_3rpm","rheology_6rpm","rheology_100rpm","rheology_200rpm","rheology_300rpm","rheology_600rpm","fluid_loss_ml","filter_cake_mm");
+  private static final Map<String,String> REQUIRED;
+  static {
+    var required=new LinkedHashMap<String,String>();
+    String[][] fields={{"drilling_mode","钻进方式"},{"formation_description","地层描述"},{"lithology","岩性"},{"motor_type","螺杆类型"},{"motor_specification","螺杆规格"},{"motor_bend_angle","螺杆弯角"},{"motor_model","螺杆型号"},{"motor_length_m","螺杆长度"},{"wob","钻压"},{"drilling_speed","转速"},{"flow_rate","排量"},{"standpipe_pressure","泵压"},{"mud_density","钻井液密度"},{"funnel_viscosity_s","漏斗黏度"},{"sand_content_pct","含砂量"},{"ph","PH值"},{"rheology_3rpm","3转读数"},{"rheology_300rpm","300转读数"},{"rheology_600rpm","600转读数"},{"fluid_loss_ml","失水"},{"filter_cake_mm","泥饼"},{"zero_length_m","零长段距离"}};
+    for(var f:fields)required.put(f[0],f[1]);
+    REQUIRED=Collections.unmodifiableMap(required);
+  }
   private final JdbcTemplate db;
   public EngineeringTrainingDataService(SourceRegistrySupport support){db=support.jdbc;}
-
   private static Map<String,Object> obj(Object value){return SourceRegistryController.obj(value);}
-  private static double num(Object value){
-    if(value instanceof Number n)return n.doubleValue();
-    try{return Double.parseDouble(Objects.toString(value,""));}catch(Exception ignored){return Double.NaN;}
-  }
-  private static String text(Object value){return value==null?"":Objects.toString(value,"").trim();}
   private static Double value(Map<String,Object> row,String... keys){
-    if(row==null)return null;
-    for(String key:keys){double n=num(row.get(key));if(Double.isFinite(n))return n;}
+    if(row!=null)for(String key:keys)try{Object v=row.get(key);if(v==null||v.toString().isBlank())continue;double n=Double.parseDouble(v.toString());if(Double.isFinite(n))return n;}catch(NumberFormatException ignored){}
     return null;
   }
+  private static String text(Object value){return value==null?"":value.toString().trim();}
   private static double required(Map<String,Object> row,String key){
-    Double value=value(row,key);if(value==null)throw new IllegalArgumentException("实钻测斜缺少"+key+"，无法生成训练数据");return value;
+    Double v=value(row,key);if(v==null)throw new IllegalArgumentException("实钻测斜缺少"+key+"，无法生成训练数据");return v;
   }
+  private static double wrap(double angle){return (angle%360+360)%360;}
   private static double[] direction(Map<String,Object> row){
-    double inc=Math.toRadians(value(row,"inclination")==null?0:value(row,"inclination"));
-    double azi=Math.toRadians(value(row,"azimuth")==null?0:value(row,"azimuth"));
-    return new double[]{Math.sin(inc)*Math.cos(azi),Math.sin(inc)*Math.sin(azi),Math.cos(inc)};
+    double inc=required(row,"inclination");
+    if(inc<0||inc>180)throw new IllegalArgumentException("实钻测斜井斜角应在0～180°范围内");
+    double i=Math.toRadians(inc),a=Math.toRadians(required(row,"azimuth"));
+    return new double[]{Math.sin(i)*Math.cos(a),Math.sin(i)*Math.sin(a),Math.cos(i)};
   }
-  private static double wrapAzimuth(double value){double v=value%360;return v<0?v+360:v;}
 
-  /** Spherical direction interpolation plus Simpson integration is the minimum-curvature path. */
-  private static Map<String,Object> interpolate(Map<String,Object> a,Map<String,Object> b,double md){
-    double m0=required(a,"md"),m1=required(b,"md");
-    if(m1<=m0)throw new IllegalArgumentException("实钻测斜测深必须严格递增");
-    double f=Math.max(0,Math.min(1,(md-m0)/(m1-m0)));
-    double[] u=direction(a);double[] v=direction(b);double dot=Math.max(-1,Math.min(1,u[0]*v[0]+u[1]*v[1]+u[2]*v[2]));
-    double angle=Math.acos(dot),sin=Math.sin(angle),span=m1-m0;
-    int n=Math.max(2,(int)Math.ceil(24*f));if((n&1)==1)n++;
-    double dn=0,de=0,dt=0;
-    for(int i=0;i<n;i++){
-      double x0=f*i/n,x1=f*(i+1)/n,h=x1-x0;
-      double[] p0=slerp(u,v,angle,sin,x0),pm=slerp(u,v,angle,sin,(x0+x1)/2),p1=slerp(u,v,angle,sin,x1);
-      dn+=h*(p0[0]+4*pm[0]+p1[0])/6*span;
-      de+=h*(p0[1]+4*pm[1]+p1[1])/6*span;
-      dt+=h*(p0[2]+4*pm[2]+p1[2])/6*span;
+  /** Position and attitude use the same circular arc, including azimuth wrap. */
+  static Map<String,Object> interpolate(Map<String,Object> a,Map<String,Object> b,double md){
+    double span=required(b,"md")-required(a,"md");
+    if(span<=0)throw new IllegalArgumentException("实钻测斜测深必须严格递增");
+    double fraction=Math.max(0,Math.min(1,(md-required(a,"md"))/span));
+    double[] u=direction(a),v=direction(b);
+    double dot=Math.max(-1,Math.min(1,u[0]*v[0]+u[1]*v[1]+u[2]*v[2]));
+    double cross=Math.sqrt(Math.pow(u[1]*v[2]-u[2]*v[1],2)+Math.pow(u[2]*v[0]-u[0]*v[2],2)+Math.pow(u[0]*v[1]-u[1]*v[0],2));
+    double angle=Math.atan2(cross,dot);
+    if(Math.PI-angle<1e-8)throw new IllegalArgumentException("相邻测点方向相反，最小曲率插值不唯一，请核对实钻测斜数据");
+    double x,y,integralU,integralV;
+    if(angle<1e-8){x=1-fraction;y=fraction;integralU=fraction-fraction*fraction/2;integralV=fraction*fraction/2;}
+    else {
+      double denominator=Math.sin(angle);
+      x=Math.sin((1-fraction)*angle)/denominator;y=Math.sin(fraction*angle)/denominator;
+      // cos(p)-cos(q) in product form avoids cancellation for small doglegs.
+      integralU=2*Math.sin((2-fraction)*angle/2)*Math.sin(fraction*angle/2)/(angle*denominator);
+      integralV=2*Math.pow(Math.sin(fraction*angle/2),2)/(angle*denominator);
     }
-    double i0=value(a,"inclination")==null?0:value(a,"inclination"),i1=value(b,"inclination")==null?0:value(b,"inclination");
-    double a0=value(a,"azimuth")==null?0:value(a,"azimuth"),a1=value(b,"azimuth")==null?0:value(b,"azimuth");
-    double da=((a1-a0+540)%360)-180;
-    var out=new LinkedHashMap<String,Object>();out.put("md",md);out.put("inclination",i0+(i1-i0)*f);out.put("azimuth",wrapAzimuth(a0+da*f));
-    Double north=value(a,"north","northing"),east=value(a,"east","easting"),tvd=value(a,"tvd");
-    out.put("north",north==null?null:north+dn);out.put("east",east==null?null:east+de);out.put("tvd",tvd==null?null:tvd+dt);
-    out.put("geometry_complete",north!=null&&east!=null&&tvd!=null);out.put("attitude_complete",value(a,"inclination")!=null&&value(a,"azimuth")!=null&&value(b,"inclination")!=null&&value(b,"azimuth")!=null);return out;
-  }
-  private static double[] slerp(double[] u,double[] v,double angle,double sin,double f){
-    if(angle<1e-10)return new double[]{u[0],u[1],u[2]};
-    if(Math.abs(sin)<1e-10){double x=(1-f)*u[0]+f*v[0],y=(1-f)*u[1]+f*v[1],z=(1-f)*u[2]+f*v[2],norm=Math.sqrt(x*x+y*y+z*z);if(norm<1e-10)return new double[]{u[0],u[1],u[2]};return new double[]{x/norm,y/norm,z/norm};}
-    double a=Math.sin((1-f)*angle)/sin,b=Math.sin(f*angle)/sin;return new double[]{a*u[0]+b*v[0],a*u[1]+b*v[1],a*u[2]+b*v[2]};
+    double n=x*u[0]+y*v[0],e=x*u[1]+y*v[1],t=x*u[2]+y*v[2];
+    var out=new LinkedHashMap<String,Object>();out.put("md",md);
+    out.put("inclination",Math.toDegrees(Math.atan2(Math.hypot(n,e),t)));
+    out.put("azimuth",Math.hypot(n,e)<1e-12?wrap(required(a,"azimuth")):wrap(Math.toDegrees(Math.atan2(e,n))));
+    String[] keys={"north","east","tvd"};
+    for(int k=0;k<3;k++)out.put(keys[k],required(a,keys[k])+span*(integralU*u[k]+integralV*v[k]));
+    return out;
   }
 
-  private List<Map<String,Object>> sourceRows(Long wellId,Long boreId,String group){
-    var sources=db.queryForList("SELECT s.source_id,s.metadata_json FROM drilling_source_document s JOIN drilling_engineering_document_file df ON df.source_id=s.source_id JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE n.well_id=? AND (n.wellbore_id IS NULL OR n.wellbore_id=?) AND n.status='ACTIVE' AND df.usage_state='ACTIVE' ORDER BY s.source_id",wellId,boreId);
-    var result=new ArrayList<Map<String,Object>>();
-    for(var source:sources){var tables=obj(obj(source.get("metadata_json")).get("engineering_tables"));Object raw=tables.get(group);if(!(raw instanceof List<?> rows))continue;for(Object row:rows){var item=new LinkedHashMap<>(obj(row));item.put("_source_id",source.get("source_id"));result.add(item);}}
+  private Map<String,List<Map<String,Object>>> equipment(Long wellId,Long boreId,Map<String,Object> reference){
+    // Sorting full JSON in MySQL can exceed sort_buffer_size. Fetch only the six tables once.
+    String projection=String.join(",",GROUPS.stream().map(k->"'"+k+"',JSON_EXTRACT(s.metadata_json,'$.engineering_tables."+k+"')").toList());
+    var sources=db.queryForList("SELECT s.source_id,JSON_OBJECT("+projection+") AS engineering_tables FROM drilling_source_document s JOIN drilling_engineering_document_file df ON df.source_id=s.source_id JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE n.well_id=? AND (n.wellbore_id IS NULL OR n.wellbore_id=?) AND n.status='ACTIVE' AND df.usage_state='ACTIVE'",wellId,boreId);
+    sources=new ArrayList<>(sources);sources.sort(Comparator.comparingLong(r->SourceRegistryController.id(r.get("source_id"))));
+    var result=new LinkedHashMap<String,List<Map<String,Object>>>();for(String key:GROUPS)result.put(key,new ArrayList<>());
+    var seen=new HashSet<Long>();
+    for(var source:sources){
+      Long id=SourceRegistryController.id(source.get("source_id"));if(!seen.add(id))continue;
+      var tables=obj(source.get("engineering_tables"));
+      for(String key:GROUPS)if(tables.get(key) instanceof List<?> rows)for(Object item:rows){var row=new LinkedHashMap<>(obj(item));row.put("_source_id",id);result.get(key).add(row);}
+    }
+    // Use the same current engineering revision displayed and edited by the catalog.
+    var current=obj(reference.get("engineering_equipment"));
+    for(String key:GROUPS)if(current.get(key) instanceof List<?> rows){
+      result.get(key).clear();for(Object item:rows){var row=new LinkedHashMap<>(obj(item));row.put("_source_id",Long.MAX_VALUE);result.get(key).add(row);}
+    }
     return result;
   }
+  private static double priority(Map<String,Object> row){Double id=value(row,"_source_id");return id==null?0:id;}
   private static Map<String,Object> intervalRow(List<Map<String,Object>> rows,double md){
-    Map<String,Object> selected=null;double source=-1;
-    for(var row:rows){Double from=value(row,"from_md"),to=value(row,"to_md");double sid=num(row.get("_source_id"));if(from!=null&&to!=null&&md>=from-1e-6&&md<=to+1e-6&&sid>=source){selected=row;source=sid;}}
+    Map<String,Object> selected=null;
+    for(var row:rows){Double from=value(row,"from_md"),to=value(row,"to_md");if(from!=null&&to!=null&&md>=from&&md<=to&&(selected==null||priority(row)>priority(selected)||(priority(row)==priority(selected)&&from>=required(selected,"from_md"))))selected=row;}
     return selected;
   }
-  private static Map<String,Object> nearest(List<Map<String,Object>> rows,double md,String... depthKeys){
-    Map<String,Object> selected=null;double distance=Double.POSITIVE_INFINITY,source=-1;
-    for(var row:rows){Double depth=value(row,depthKeys);if(depth==null)continue;double d=Math.abs(depth-md),sid=num(row.get("_source_id"));if(d<distance-1e-8||(Math.abs(d-distance)<1e-8&&sid>=source)){selected=row;distance=d;source=sid;}}
+  private static Map<String,Object> logRow(List<Map<String,Object>> rows,double md){
+    Map<String,Object> selected=null;
+    for(var row:rows){Double to=value(row,"hole_depth_md"),footage=value(row,"daily_footage_m");if(to==null)continue;
+      double from=footage!=null&&footage>0?to-footage:to;
+      boolean covers=Math.abs(md-to)<1e-6||(md>from&&md<=to)||(md==0&&from==0);
+      if(covers&&(selected==null||priority(row)>=priority(selected)))selected=row;
+    }
     return selected;
   }
-  private static String mode(Map<String,Object> row){
-    String direct=text(row==null?null:row.get("drilling_mode")).toUpperCase(Locale.ROOT);if(Set.of("SLIDING","COMPOSITE").contains(direct))return direct;
-    String work=text(row==null?null:row.get("work_summary"));if(work.matches(".*(滑动|滑钻|定向钻).*"))return "SLIDING";if(work.matches(".*(复合|转盘|旋转).*"))return "COMPOSITE";return "";
+  private static Map<String,Object> formationRow(List<Map<String,Object>> rows,double md){
+    Map<String,Object> selected=null;double selectedBase=Double.POSITIVE_INFINITY;
+    for(var row:rows){Double base=value(row,"base_md"),thickness=value(row,"thickness_m");if(base==null)continue;
+      double top=thickness==null?0:base-thickness;
+      if(thickness==null)for(var other:rows){Double boundary=value(other,"base_md");if(boundary!=null&&boundary<base)top=Math.max(top,boundary);}
+      if(md>=top&&md<=base&&(base<selectedBase||base==selectedBase&&priority(row)>=priority(selected))){selected=row;selectedBase=base;}
+    }
+    return selected;
   }
-  /** Toolface back-calculation from adjacent trajectory attitudes, in [0,360). */
-  private static Double toolface(Map<String,Object> previous,Map<String,Object> current){
-    if(previous==null||current==null)return null;
-    double i1=Math.toRadians(value(previous,"inclination")==null?0:value(previous,"inclination")),i2=Math.toRadians(value(current,"inclination")==null?0:value(current,"inclination"));
-    double a1=Math.toRadians(value(previous,"azimuth")==null?0:value(previous,"azimuth")),a2=Math.toRadians(value(current,"azimuth")==null?0:value(current,"azimuth"));double da=Math.atan2(Math.sin(a2-a1),Math.cos(a2-a1));
-    double y=Math.sin(i2)*Math.sin(da),x=Math.cos(i1)*Math.sin(i2)*Math.cos(da)-Math.sin(i1)*Math.cos(i2);return wrapAzimuth(Math.toDegrees(Math.atan2(y,x)));
+  /** Nearest sample within the measured coverage only; no unbounded extrapolation. */
+  private static Map<String,Object> sampleRow(List<Map<String,Object>> rows,double md,String key){
+    Map<String,Object> selected=null;double min=Double.POSITIVE_INFINITY,max=Double.NEGATIVE_INFINITY,distance=Double.POSITIVE_INFINITY;
+    for(var row:rows){Double depth=value(row,key);if(depth==null)continue;min=Math.min(min,depth);max=Math.max(max,depth);double d=Math.abs(depth-md);
+      if(d<distance||d==distance&&(selected==null||priority(row)>=priority(selected))){selected=row;distance=d;}}
+    return md>=min-1e-6&&md<=max+1e-6?selected:null;
   }
-  private static boolean differs(Map<String,Object> left,Map<String,Object> right,String... keys){
-    if(left==null||right==null)return false;for(String key:keys){Double a=value(left,key),b=value(right,key);if(a!=null&&b!=null&&Math.abs(a-b)>Math.max(0.01,Math.abs(a)*0.02))return true;}return false;
+  static String mode(Map<String,Object> row){
+    if(row==null)return "";
+    String work=text(row.get("work_summary"));boolean sliding=work.matches("(?s).*(滑动|滑钻|定向钻进).*"),composite=work.matches("(?s).*(复合|转盘|旋转).*"),drilling=work.contains("钻井")||work.contains("钻进");
+    String direct=text(row.get("drilling_mode")).toUpperCase(Locale.ROOT);
+    if(sliding&&composite||sliding&&direct.equals("COMPOSITE")||composite&&direct.equals("SLIDING"))return "";
+    if(Set.of("SLIDING","COMPOSITE").contains(direct))return direct;
+    if(sliding)return "SLIDING";if(composite||drilling&&value(row,"rpm")!=null&&value(row,"rpm")>0)return "COMPOSITE";return "";
+  }
+  static Double toolface(Map<String,Object> previous,Map<String,Object> current){
+    if(previous==null)return null;
+    double i1=Math.toRadians(required(previous,"inclination")),i2=Math.toRadians(required(current,"inclination")),da=Math.toRadians(required(current,"azimuth")-required(previous,"azimuth"));
+    double y=Math.sin(i2)*Math.sin(da),x=Math.cos(i1)*Math.sin(i2)*Math.cos(da)-Math.sin(i1)*Math.cos(i2);
+    return Math.hypot(x,y)<1e-10?null:wrap(Math.toDegrees(Math.atan2(y,x)));
+  }
+  private static boolean conflict(Map<String,Object> a,Map<String,Object> b){
+    for(String k:List.of("wob","rpm","flow_rate","standpipe_pressure")){Double x=value(a,k),y=value(b,k);if(x!=null&&y!=null&&Math.abs(x-y)>Math.max(.01,Math.abs(x)*.02))return true;}return false;
   }
 
+  @Transactional(readOnly=true)
   public Map<String,Object> generate(Long fieldId,Long boreId){
     DrillingDataScope.current().requireAccess(fieldId);
-    var bore=db.queryForList("SELECT b.well_id,b.reference_json FROM drilling_wellbore b JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? AND b.wellbore_id=?",fieldId,boreId);
-    if(bore.isEmpty())throw new IllegalArgumentException("井眼不存在或不属于当前井场");
-    Long wellId=SourceRegistryController.id(bore.get(0).get("well_id"));
-    var actualRows=db.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind='ACTUAL' ORDER BY survey_version_id DESC LIMIT 1",boreId);
-    Long actual=actualRows.isEmpty()?null:SourceRegistryController.id(actualRows.get(0).get("survey_version_id"));
-    var stations=actual==null?List.<Map<String,Object>>of():db.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md",actual);
-    if(stations.size()<2){var result=new LinkedHashMap<String,Object>();result.put("version_id",Objects.toString(actual,""));result.put("rows",List.of());result.put("total",0);result.put("status","INSUFFICIENT_SURVEY");return result;}
-    var cleanStations=new ArrayList<Map<String,Object>>();double previousMd=Double.NEGATIVE_INFINITY;for(var station:stations){Double md=value(station,"md");if(md!=null&&md>previousMd){cleanStations.add(station);previousMd=md;}}
-    if(cleanStations.size()<2)throw new IllegalArgumentException("实钻测斜有效测点少于两个");
-    var bha=sourceRows(wellId,boreId,"bha_runs");var mud=sourceRows(wellId,boreId,"mud_performance");var logs=sourceRows(wellId,boreId,"drilling_logs");var formations=sourceRows(wellId,boreId,"formations");var drillingTime=sourceRows(wellId,boreId,"drilling_time");var motors=sourceRows(wellId,boreId,"motors");
-    var result=new ArrayList<Map<String,Object>>();int start=(int)Math.ceil(required(cleanStations.get(0),"md")),end=(int)Math.floor(required(cleanStations.get(cleanStations.size()-1),"md"));
-    int segment=0;Map<String,Object> left=cleanStations.get(0),right=cleanStations.get(1),previousPose=null;
+    var bores=db.queryForList("SELECT b.well_id,b.reference_json,w.wellhead_n,w.wellhead_e FROM drilling_wellbore b JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? AND b.wellbore_id=?",fieldId,boreId);
+    if(bores.isEmpty())throw new IllegalArgumentException("井眼不存在或不属于当前井场");
+    var bore=bores.get(0);var reference=obj(bore.get("reference_json"));
+    var heads=db.queryForList("SELECT h.survey_version_id,t.reference_json FROM drilling_trajectory_head h JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id WHERE h.wellbore_id=? AND h.trajectory_kind='ACTUAL'",boreId);
+    Long version=heads.isEmpty()?null:SourceRegistryController.id(heads.get(0).get("survey_version_id"));
+    var stations=version==null?List.<Map<String,Object>>of():db.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md",version);
+    if(stations.size()<2)return Map.of("version_id",Objects.toString(version,""),"rows",List.of(),"total",0,"valid_total",0,"status","INSUFFICIENT_SURVEY","interval_m",1);
+    double lastMd=-1;
+    for(var station:stations){double md=required(station,"md");if(md<0||md<=lastMd)throw new IllegalArgumentException("实钻测斜测深必须非负且严格递增");lastMd=md;direction(station);for(String key:List.of("north","east","tvd"))required(station,key);}
+    if(lastMd>1000000||lastMd-required(stations.get(0),"md")>100000)throw new IllegalArgumentException("1 m训练数据超过允许测深范围，请核对实钻测斜数据");
+    int start=(int)Math.ceil(required(stations.get(0),"md")),end=(int)Math.floor(lastMd);
+    if((long)end-start>100000)throw new IllegalArgumentException("1 m训练数据超过100000行，请核对实钻测深范围");
+    var equipment=equipment(SourceRegistryController.id(bore.get("well_id")),boreId,reference);
+    var surveyRef=obj(heads.get(0).get("reference_json"));
+    Double n0=value(surveyRef,"wellhead_north","origin_north"),e0=value(surveyRef,"wellhead_east","origin_east");
+    if(n0==null)n0=value(bore,"wellhead_n");if(e0==null)e0=value(bore,"wellhead_e");
+    Double section=value(surveyRef,"vertical_section_azimuth","section_azimuth");
+    var finalStation=stations.get(stations.size()-1);
+    if(section==null&&n0!=null&&e0!=null)section=wrap(Math.toDegrees(Math.atan2(required(finalStation,"east")-e0,required(finalStation,"north")-n0)));
+    var result=new ArrayList<Map<String,Object>>();int segment=0,valid=0;Map<String,Object> previous=null;
     for(int md=start;md<=end;md++){
-      while(segment+1<cleanStations.size()-1&&md>required(cleanStations.get(segment+1),"md")){segment++;left=cleanStations.get(segment);right=cleanStations.get(segment+1);}
-      Map<String,Object> pose=interpolate(left,right,md);var row=new LinkedHashMap<String,Object>();row.put("index",result.size()+1);row.putAll(pose);
-      Double north=value(pose,"north"),east=value(pose,"east");if(north!=null&&east!=null){row.put("horizontal_displacement",Math.hypot(north,east));row.put("translation_azimuth",wrapAzimuth(Math.toDegrees(Math.atan2(east,north))));row.put("apparent_horizontal_length",Math.hypot(north,east));}else{row.put("horizontal_displacement",null);row.put("translation_azimuth",null);row.put("apparent_horizontal_length",null);}
-      Map<String,Object> log=nearest(logs,md,"hole_depth_md","survey_md"),time=nearest(drillingTime,md,"md"),mudRow=nearest(mud,md,"sample_md"),formation=nearest(formations,md,"base_md","design_base_md"),bhaRow=intervalRow(bha,md),motor=intervalRow(motors,md);
-      String drillingMode=mode(log);row.put("drilling_mode",drillingMode.isBlank()?null:drillingMode);row.put("toolface_deg",toolface(previousPose,pose));previousPose=pose;
-      if(log!=null){row.put("drilling_speed","SLIDING".equals(drillingMode)?"L":value(log,"rpm","rop"));for(String k:List.of("wob","flow_rate","standpipe_pressure","rop","rpm"))if(value(log,k)!=null)row.put(k,value(log,k));}
-      if(time!=null)for(String k:List.of("wob","flow_rate","standpipe_pressure","rop","rpm"))if(!row.containsKey(k)&&value(time,k)!=null)row.put(k,value(time,k));
-      if(formation!=null){String name=String.join("",List.of(text(formation.get("formation")),text(formation.get("member")),text(formation.get("submember"))).stream().filter(s->!s.isBlank()).toList());row.put("formation_description",name.isBlank()?null:name);row.put("lithology",text(time==null?null:time.get("lithology")));}
-      if(motor!=null){row.put("motor_type",motor.get("motor_type"));row.put("motor_specification",motor.get("outer_diameter_mm"));row.put("motor_bend_angle",motor.get("bend_angle_deg"));row.put("motor_model",motor.get("model"));row.put("motor_length_m",motor.get("total_length_m"));}
-      if(bhaRow!=null&&value(bhaRow,"sensor_offset_m")!=null)row.put("zero_length_m",value(bhaRow,"sensor_offset_m"));
-      if(mudRow!=null)for(String k:List.of("mud_density","funnel_viscosity_s","sand_content_pct","ph","rheology_3rpm","rheology_6rpm","rheology_100rpm","rheology_200rpm","rheology_300rpm","rheology_600rpm","fluid_loss_ml","filter_cake_mm"))if(mudRow.get(k)!=null)row.put(k,mudRow.get(k));
-      boolean conflict=differs(log,time,"wob","flow_rate","standpipe_pressure","rop","rpm");String status=drillingMode.isBlank()?"MISSING_MODE":!Boolean.TRUE.equals(pose.get("attitude_complete"))?"MISSING_ATTITUDE":!Boolean.TRUE.equals(pose.get("geometry_complete"))?"MISSING_GEOMETRY":conflict?"CONFLICT_RESOLVED":"VALID";row.put("cleaning_status",status);
-      String note=conflict?"钻井日志与钻时数据同测深值冲突，按钻井日志优先；":"多来源按测深就近匹配；";if("SLIDING".equals(drillingMode))note+="滑动钻进转速按L记录";else if("COMPOSITE".equals(drillingMode))note+="复合钻进保留转速";else note+="未识别钻进方式";if("MISSING_ATTITUDE".equals(status))note+="；井斜角或方位角缺失";if("MISSING_GEOMETRY".equals(status))note+="；北坐标、东坐标或垂深缺失";row.put("cleaning_note",note);result.add(row);
+      while(segment+1<stations.size()-1&&md>required(stations.get(segment+1),"md"))segment++;
+      var pose=interpolate(stations.get(segment),stations.get(segment+1),md);var row=new LinkedHashMap<String,Object>(pose);row.put("index",result.size()+1);
+      if(n0!=null&&e0!=null){double n=required(pose,"north")-n0,e=required(pose,"east")-e0;row.put("north",n);row.put("east",e);row.put("horizontal_displacement",Math.hypot(n,e));row.put("translation_azimuth",Math.hypot(n,e)<1e-10?null:wrap(Math.toDegrees(Math.atan2(e,n))));row.put("apparent_horizontal_length",section==null?null:n*Math.cos(Math.toRadians(section))+e*Math.sin(Math.toRadians(section)));}
+      else {row.put("north",null);row.put("east",null);}
+      var log=logRow(equipment.get("drilling_logs"),md);var time=sampleRow(equipment.get("drilling_time"),md,"md");var mud=sampleRow(equipment.get("mud_performance"),md,"sample_md");
+      var formation=formationRow(equipment.get("formations"),md);var bha=intervalRow(equipment.get("bha_runs"),md);var motor=intervalRow(equipment.get("motors"),md);
+      String mode=mode(log);row.put("drilling_mode",mode.isBlank()?null:mode);row.put("toolface_deg",toolface(previous,pose));previous=pose;
+      for(String k:List.of("wob","rpm","flow_rate","standpipe_pressure","rop")){Double v=value(time,k);if(v==null)v=value(log,k);if(v!=null)row.put(k,v);}
+      row.put("drilling_speed",mode.equals("SLIDING")?"L":value(row,"rpm"));
+      if(formation!=null){String description=String.join("",List.of("formation","member","submember").stream().map(k->text(formation.get(k))).toList());row.put("formation_description",description.isBlank()?null:description);row.put("lithology",!text(formation.get("lithology")).isBlank()?formation.get("lithology"):time==null?null:time.get("lithology"));}
+      if(motor!=null){row.put("motor_type",motor.get("motor_type"));row.put("motor_specification",value(motor,"outer_diameter_mm"));row.put("motor_bend_angle",value(motor,"bend_angle_deg"));row.put("motor_model",motor.get("model"));row.put("motor_length_m",value(motor,"total_length_m"));}
+      if(bha!=null)row.put("zero_length_m",value(bha,"sensor_offset_m"));
+      if(mud!=null)for(String key:MUD_KEYS)row.put(key,value(mud,key));
+      var missing=new ArrayList<String>();
+      for(var entry:REQUIRED.entrySet())if(text(row.get(entry.getKey())).isBlank())missing.add(entry.getValue());
+      if(mode.equals("SLIDING")&&row.get("toolface_deg")==null)missing.add("工具面角");
+      if(n0==null||e0==null)missing.add("井口坐标");
+      boolean conflicting=conflict(log,time);boolean usable=missing.isEmpty()&&!conflicting;
+      row.put("training_eligible",usable);row.put("missing_fields",missing);
+      row.put("cleaning_status",conflicting?"CONFLICT":missing.isEmpty()?"VALID":"INCOMPLETE");
+      var notes=new ArrayList<String>();if(!missing.isEmpty())notes.add("缺少："+String.join("、",missing));if(conflicting)notes.add("钻井日志与钻时数据存在差异，需核对");if(usable)notes.add(mode.equals("SLIDING")?"滑动钻进，转速记为L":"复合钻进");
+      row.put("cleaning_note",String.join("；",notes));if(usable)valid++;
+      result.add(row);
     }
-    var sources=new LinkedHashMap<String,Object>();sources.put("survey_version_id",actual);sources.put("bha",bha.size());sources.put("mud_performance",mud.size());sources.put("drilling_logs",logs.size());sources.put("formations",formations.size());sources.put("drilling_time",drillingTime.size());sources.put("motors",motors.size());
-    var response=new LinkedHashMap<String,Object>();response.put("version_id",Objects.toString(actual,""));response.put("interval_m",1);response.put("interpolation","MINIMUM_CURVATURE");response.put("rows",result);response.put("total",result.size());response.put("status","READY");response.put("sources",sources);return response;
+    var sources=new LinkedHashMap<String,Object>();sources.put("survey_version_id",version);for(String k:GROUPS)sources.put(k,equipment.get(k).size());
+    var response=new LinkedHashMap<String,Object>();response.put("version_id",Objects.toString(version,""));response.put("interval_m",1);response.put("interpolation","MINIMUM_CURVATURE");response.put("rows",result);response.put("total",result.size());response.put("valid_total",valid);response.put("excluded_total",result.size()-valid);response.put("status",valid==result.size()?"READY":"INCOMPLETE");response.put("sources",sources);response.put("section_azimuth",section);return response;
   }
 }

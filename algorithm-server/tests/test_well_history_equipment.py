@@ -47,3 +47,18 @@ def test_drilling_log_table_maps_work_mode_to_only_two_modes():
     data=equipment_tables({'blocks':[{'type':'TABLE','locator':'table:log','rows':rows}]})
     assert [r['drilling_mode'] for r in data['drilling_logs']]==['COMPOSITE','SLIDING']
     assert data['drilling_logs'][1]['rpm']==0 and data['drilling_logs'][1]['hole_depth_md']==1230
+
+def test_mud_headers_with_line_breaks_and_numeric_zero_are_retained():
+    rows=[['取样\n日期','取样 井深m','密度g/cm3','漏斗\n黏度s','PH值','3 转','300转','600转','含砂量%'],
+          ['2026-12-06',0,1.05,30,8,0,20,40,0]]
+    row=equipment_tables({'blocks':[{'type':'TABLE','rows':rows}]})['mud_performance'][0]
+    assert row['sample_md']==0 and row['rheology_3rpm']==0 and row['sand_content_pct']==0
+
+def test_drilling_mode_does_not_assign_a_single_mode_to_mixed_work():
+    rows=[['日期','井深','日进尺','钻压','转速r/min','本日主要工作'],
+          ['1',100,20,50,60,'钻井'],['2',120,20,50,60,'滑动钻进后复合钻进'],
+          ['3',120,0,0,0,'起下钻']]
+    logs=equipment_tables({'blocks':[{'type':'TABLE','rows':rows}]})['drilling_logs']
+    assert logs[0]['drilling_mode']=='COMPOSITE'
+    assert 'drilling_mode' not in logs[1] and 'drilling_mode' not in logs[2]
+    assert logs[2]['daily_footage_m']==0 and logs[2]['wob']==0

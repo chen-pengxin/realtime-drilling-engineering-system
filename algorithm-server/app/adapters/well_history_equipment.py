@@ -4,7 +4,7 @@ import math
 
 GROUPS=('formations','bha_runs','stabilizers','motors','bits','drilling_time','mud_performance','drilling_logs')
 
-def clean(value):return re.sub(r'\s+','',str(value or ''))
+def clean(value):return re.sub(r'\s+','',str(value if value is not None else ''))
 def numeric(value):
     try:
         x=float(clean(value));return x if math.isfinite(x) else None
@@ -15,7 +15,7 @@ def interval(value):
     return {'from_md':float(pair[1]),'to_md':float(pair[2])} if pair else {}
 
 def _header_text(value):
-    return re.sub(r'[\\s\\r\\n（）()：:％%/]', '', str(value or '')).lower()
+    return re.sub(r'[\s\r\n（）()：:％%/]', '', str(value if value is not None else '')).lower()
 
 def _index(header, aliases, used=None):
     used=used or set()
@@ -30,7 +30,7 @@ def _cell(row, index):
     return row[index] if index is not None and index<len(row) else None
 
 def _text(value):
-    value=str(value or '').strip()
+    value=str(value if value is not None else '').strip()
     return value if value not in ('—','-','/') else None
 
 def _row_by_headers(rows, predicate, max_rows=4):
@@ -95,8 +95,11 @@ def _parse_drilling_logs(rows, locator):
             if parsed is not None:item[key]=parsed
         work=str(item.get('work_summary') or '')
         mode=None
-        if re.search(r'滑动|滑钻',work):mode='SLIDING'
-        elif re.search(r'复合|转盘|旋转',work):mode='COMPOSITE'
+        sliding=bool(re.search(r'滑动|滑钻',work))
+        composite=bool(re.search(r'复合|转盘|旋转',work))
+        if sliding and not composite:mode='SLIDING'
+        elif composite and not sliding:mode='COMPOSITE'
+        elif not sliding and re.search(r'钻井|钻进',work) and (item.get('rpm') or 0)>0:mode='COMPOSITE'
         if mode:item['drilling_mode']=mode
         if item.get('hole_depth_md') is not None or item.get('date') is not None:
             result.append(item)
