@@ -239,9 +239,25 @@ def main():
         order.extend(sorted(leaves));active-=leaves
     def chunks(t):
         values=sorted(chosen[t]);keys=pk[t]
-        for i in range(0,len(values),200):
-            group=values[i:i+200]
-            yield '('+','.join('`'+k+'`' for k in keys)+') IN ('+','.join(['('+marks(keys)+')']*len(group))+')',[v for row in group for v in row]
+        self_columns={col for child,col,parent,_ in relations if child==t and parent==t}
+        levels=[values]
+        if self_columns:
+            assert len(keys)==1,(t,'自引用表需要单列主键')
+            parents={}
+            for start in range(0,len(values),200):
+                group=values[start:start+200]
+                rows=q('SELECT '+','.join('`'+k+'`' for k in [keys[0]]+sorted(self_columns))+' FROM `'+t+'` WHERE `'+keys[0]+'` IN ('+marks(group)+')',[v[0] for v in group])
+                parents.update({(r[keys[0]],):{(r[c],) for c in self_columns if r[c] is not None and r[c]!=r[keys[0]]} for r in rows})
+            remaining=set(values);levels=[]
+            while remaining:
+                referenced=set().union(*(parents.get(row,set()) for row in remaining))
+                leaves=remaining-referenced
+                assert leaves,(t,'自引用依赖环')
+                levels.append(sorted(leaves));remaining-=leaves
+        for level in levels:
+            for i in range(0,len(level),200):
+                group=level[i:i+200]
+                yield '('+','.join('`'+k+'`' for k in keys)+') IN ('+','.join(['('+marks(keys)+')']*len(group))+')',[v for row in group for v in row]
     db.begin()
     try:
         with db.cursor() as c:
