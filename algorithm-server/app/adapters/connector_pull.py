@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import csv
 import io
+import hashlib
 import json
 import math
 import os
@@ -34,6 +35,28 @@ def _arrival_rows(rows: list[dict], received_at: int, include: bool) -> list[dic
         return rows
     return [{**row, "_connector_received_at_epoch_ms": received_at} for row in rows]
 MAX_WITSML_BYTES = 256 * 1024 * 1024
+
+
+def _snapshot_page(rows, cursor, limit):
+    """Follow a growing/rolling WITSML snapshot by its last delivered station."""
+    def signature(row):
+        return hashlib.sha256(json.dumps(row, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    offset = max(0, int(cursor.get('offset', 0)))
+    anchor = cursor.get('station_anchor')
+    reset = False
+    if anchor and not (0 < offset <= len(rows) and signature(rows[offset - 1]) == anchor):
+        found = next((i for i in range(len(rows) - 1, -1, -1) if signature(rows[i]) == anchor), None)
+        offset = found + 1 if found is not None else 0
+        reset = found is None
+    elif offset > len(rows):
+        offset = 0
+        reset = True
+    batch = rows[offset:offset + limit]
+    next_cursor = {'offset': offset + len(batch)}
+    if batch:next_cursor['station_anchor'] = signature(batch[-1])
+    elif anchor:next_cursor['station_anchor'] = anchor
+    if reset:next_cursor['snapshot_reset'] = True
+    return batch, next_cursor
 
 
 def _records(content: bytes, suffix: str, config=None) -> list[dict]:
@@ -231,6 +254,9 @@ def read_connector(payload: dict) -> dict:
             raise ValueError("XML contains no trajectory stations")
         cursor = payload.get("cursor") or {}
         backfill = cursor.get("backfill") or {}
+        if not backfill:
+            batch, next_cursor = _snapshot_page(rows, cursor, limit)
+            return {"records": _arrival_rows(batch, received_at, include_arrival), "cursor": next_cursor}
         normal_offset = max(0, int(cursor.get("offset", 0)))
         offset = max(0, int(cursor.get("backfill_offset", 0))) if backfill else normal_offset
         if offset > len(rows):

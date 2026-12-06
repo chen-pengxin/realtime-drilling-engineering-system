@@ -32,13 +32,13 @@ class EngineeringTrainingDataServiceTest {
     assertThrows(IllegalArgumentException.class,()->EngineeringTrainingDataService.interpolate(station(0,0,0,0,0,0),station(1,180,0,0,0,0),.5));
   }
 
-  @Test void missingEngineeringSourcesRemainExcludedAndCoordinatesAreRelativeToWellhead() throws Exception {
+  @Test void missingEngineeringItemsRemainNullAndUsableAndCoordinatesAreRelativeToWellhead() throws Exception {
     withScope(()->{
       var db=new Fixture();var data=db.service().generate(1L,7L);var rows=rows(data);
-      assertEquals("INCOMPLETE",data.get("status"));assertEquals(11,rows.size());assertEquals(0,data.get("valid_total"));
+      assertEquals("READY_WITH_GAPS",data.get("status"));assertEquals(11,rows.size());assertEquals(11,data.get("valid_total"));assertEquals(11,data.get("null_total"));
       assertEquals(0,n(rows.get(0),"north"));assertEquals(0,n(rows.get(0),"east"));assertEquals(0,n(rows.get(0),"horizontal_displacement"));
       assertNull(rows.get(0).get("toolface_deg"));
-      assertTrue(rows.stream().noneMatch(r->Boolean.TRUE.equals(r.get("training_eligible"))));
+      assertTrue(rows.stream().allMatch(r->Boolean.TRUE.equals(r.get("training_eligible"))));assertNull(rows.get(0).get("mud_density"));assertNull(rows.get(0).get("drilling_mode"));
       assertEquals(1,db.sourceReads,"工程表只读取一次，不能重复查询大JSON");
     });
   }
@@ -89,7 +89,7 @@ class EngineeringTrainingDataServiceTest {
       var data=db.service().generate(1L,7L);assertEquals(11,data.get("valid_total"));
       assertEquals(1,SourceRegistryController.obj(data.get("sources")).get("motors"));
       db.current=Map.of("motors",List.of());data=db.service().generate(1L,7L);
-      assertEquals(0,data.get("valid_total"));assertNull(rows(data).get(5).get("motor_type"));
+      assertEquals(11,data.get("valid_total"));assertNull(rows(data).get(5).get("motor_type"));
     });
   }
 

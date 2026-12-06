@@ -95,3 +95,48 @@ def decode(content, config):
             raise ValueError('不是WITS预定义LIS记录')
         logical.clear();expect_predecessor=False;start=cursor
     return rows,content[start:]
+
+
+def decode_recovering(content, config):
+    """Isolate invalid complete LIS records and keep the following frame tail.
+
+    The strict decoder remains available for complete-file validation. Stream
+    readers must retain bytes after a bad record, including an incomplete next
+    record, so a bad attitude cannot desynchronise subsequent physical records.
+    """
+    rows=[];cursor=0;start=0
+    while len(content)-cursor>=4:
+        length,attributes=struct.unpack_from('>HH',content,cursor)
+        bad_start=False
+        if cursor==start and not attributes&1 and len(content)-cursor>=6:
+            kind=content[cursor+4]
+            trailer=2*bool(attributes&0x0200)+2*bool(attributes&0x0400)
+            bad_start=(not 151<=kind<=175 or kind==157 and not attributes&2) and length!=6+_RECORD7.size+trailer
+        if length<6 or attributes & ~0x0603 or bad_start:
+            rows.append({'_parse_error':'LIS物理记录头无效','_raw':content[cursor:cursor+32].hex()})
+            found=None
+            for offset in range(cursor+1,len(content)-5):
+                size,flags=struct.unpack_from('>HH',content,offset)
+                if size>=6 and not flags & ~0x0602 and content[offset+4:offset+6]==b'\x9d\x00':
+                    trailer=2*bool(flags&0x0200)+2*bool(flags&0x0400)
+                    if flags&2 or size==6+_RECORD7.size+trailer:
+                        found=offset;break
+            if found is None:return rows,content[-5:]
+            cursor=start=found
+            continue
+        if len(content)-cursor<length:break
+        cursor+=length
+        if attributes&2:
+            if cursor-start>MAX_RECORD:
+                rows.append({'_parse_error':'LIS逻辑记录超过1MiB','_raw':content[start:start+32].hex()})
+                start=cursor
+            continue
+        segment=content[start:cursor]
+        try:
+            parsed,tail=decode(segment,config)
+            if tail:raise ValueError('LIS逻辑记录未完成')
+            rows.extend(parsed)
+        except (ValueError,UnicodeError) as exc:
+            rows.append({'_parse_error':str(exc),'_raw':segment[:2048].hex()})
+        start=cursor
+    return rows,content[start:]

@@ -157,7 +157,7 @@ def read_database(payload: dict, limit: int) -> dict:
     # multiply/divide conversions can move the cursor one ULP backwards and
     # make a one-row poll repeat the SAME record indefinitely.
     next_cursor = {
-        "md": max((r["md"] for r in records), default=last),
+        "md": max((r["md"] for r in records if "md" in r), default=last),
         "source_md": float(values[-1][0]) if values and not is_backfill else source_last,
         "source_timestamp": str(records[-1].get("timestamp")) if records and timestamp_column and not is_backfill else None,
         "backfill_supported": bool(timestamp_column),

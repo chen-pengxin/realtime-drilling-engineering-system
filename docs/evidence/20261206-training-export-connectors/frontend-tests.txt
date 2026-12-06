@@ -1,0 +1,10 @@
+✔ download preserves null cells, zero and full numeric precision (0.45425ms)
+✔ download contains all supplied rows across page boundaries and escapes formula strings (0.158291ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42.701042

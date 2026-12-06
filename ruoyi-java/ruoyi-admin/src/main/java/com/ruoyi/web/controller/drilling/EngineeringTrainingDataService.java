@@ -155,7 +155,7 @@ public class EngineeringTrainingDataService {
     Double section=value(surveyRef,"vertical_section_azimuth","section_azimuth");
     var finalStation=stations.get(stations.size()-1);
     if(section==null&&n0!=null&&e0!=null)section=wrap(Math.toDegrees(Math.atan2(required(finalStation,"east")-e0,required(finalStation,"north")-n0)));
-    var result=new ArrayList<Map<String,Object>>();int segment=0,valid=0;Map<String,Object> previous=null;
+    var result=new ArrayList<Map<String,Object>>();int segment=0,valid=0,withNulls=0;Map<String,Object> previous=null;
     for(int md=start;md<=end;md++){
       while(segment+1<stations.size()-1&&md>required(stations.get(segment+1),"md"))segment++;
       var pose=interpolate(stations.get(segment),stations.get(segment+1),md);var row=new LinkedHashMap<String,Object>(pose);row.put("index",result.size()+1);
@@ -174,14 +174,15 @@ public class EngineeringTrainingDataService {
       for(var entry:REQUIRED.entrySet())if(text(row.get(entry.getKey())).isBlank())missing.add(entry.getValue());
       if(mode.equals("SLIDING")&&row.get("toolface_deg")==null)missing.add("工具面角");
       if(n0==null||e0==null)missing.add("井口坐标");
-      boolean conflicting=conflict(log,time);boolean usable=missing.isEmpty()&&!conflicting;
+      boolean conflicting=conflict(log,time);boolean usable=!conflicting;
       row.put("training_eligible",usable);row.put("missing_fields",missing);
-      row.put("cleaning_status",conflicting?"CONFLICT":missing.isEmpty()?"VALID":"INCOMPLETE");
-      var notes=new ArrayList<String>();if(!missing.isEmpty())notes.add("缺少："+String.join("、",missing));if(conflicting)notes.add("钻井日志与钻时数据存在差异，需核对");if(usable)notes.add(mode.equals("SLIDING")?"滑动钻进，转速记为L":"复合钻进");
+      row.put("cleaning_status",conflicting?"CONFLICT":missing.isEmpty()?"VALID":"WITH_GAPS");
+      var notes=new ArrayList<String>();if(!missing.isEmpty())notes.add("空项："+String.join("、",missing));if(conflicting)notes.add("钻井日志与钻时数据存在差异，需核对");if(mode.equals("SLIDING"))notes.add("滑动钻进，转速记为L");else if(mode.equals("COMPOSITE"))notes.add("复合钻进");
       row.put("cleaning_note",String.join("；",notes));if(usable)valid++;
+      if(!missing.isEmpty())withNulls++;
       result.add(row);
     }
     var sources=new LinkedHashMap<String,Object>();sources.put("survey_version_id",version);for(String k:GROUPS)sources.put(k,equipment.get(k).size());
-    var response=new LinkedHashMap<String,Object>();response.put("version_id",Objects.toString(version,""));response.put("interval_m",1);response.put("interpolation","MINIMUM_CURVATURE");response.put("rows",result);response.put("total",result.size());response.put("valid_total",valid);response.put("excluded_total",result.size()-valid);response.put("status",valid==result.size()?"READY":"INCOMPLETE");response.put("sources",sources);response.put("section_azimuth",section);return response;
+    var response=new LinkedHashMap<String,Object>();response.put("version_id",Objects.toString(version,""));response.put("interval_m",1);response.put("interpolation","MINIMUM_CURVATURE");response.put("rows",result);response.put("total",result.size());response.put("valid_total",valid);response.put("null_total",withNulls);response.put("excluded_total",result.size()-valid);response.put("status",valid<result.size()?"INCOMPLETE":withNulls>0?"READY_WITH_GAPS":"READY");response.put("sources",sources);response.put("section_azimuth",section);return response;
   }
 }

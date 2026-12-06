@@ -1,0 +1,18 @@
+{
+  "result": "PASS",
+  "visible_browser_download": true,
+  "rows": 4889,
+  "columns": 38,
+  "utf8_bom": true,
+  "empty_cells_preserved": true,
+  "numeric_zero_preserved": true,
+  "all_pages": true,
+  "first_md": 0,
+  "last_md": 4888,
+  "browser_page_errors": [],
+  "business_data_modified": false,
+  "eligible_download_matches_all": true,
+  "empty_filter_download_disabled": true,
+  "final_http_errors": [],
+  "final_error_toasts": []
+}

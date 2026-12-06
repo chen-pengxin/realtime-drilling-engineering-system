@@ -106,8 +106,8 @@ class Session:
         combined = self.partial + content
         try:
             if config.get('wireFormat', 'WITS0') == 'WITS1':
-                from .wits_lis import decode
-                rows, partial = decode(combined, config)
+                from .wits_lis import decode_recovering
+                rows, partial = decode_recovering(combined, config)
             elif b'&&' in combined or config.get('wireFormat', 'WITS0') == 'WITS0':
                 from .wits_ascii import decode
                 rows, text = decode(combined, config)
