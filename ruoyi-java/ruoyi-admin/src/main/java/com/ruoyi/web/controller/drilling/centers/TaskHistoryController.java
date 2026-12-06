@@ -11,16 +11,19 @@ import org.springframework.web.bind.annotation.*;
 public class TaskHistoryController {
   public static final String SOURCE =
       """
-      SELECT CONCAT('COLLISION:',task_id) record_key,'COLLISION' record_type,task_id record_id,field_id,reference_well_id well_id,
-        CONCAT('防碰评价 #',task_id) title,status COLLATE utf8mb4_general_ci status,create_by COLLATE utf8mb4_general_ci operator,create_time created_at,finish_time finished_at FROM anti_collision_task
-      UNION ALL SELECT CONCAT('PREDICTION:',prediction_id),'PREDICTION',prediction_id,field_id,well_id,
-        CONCAT('姿态预测 #',prediction_id),status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time,update_time FROM prediction_task
-      UNION ALL SELECT CONCAT('REPLANNING:',plan_id),'REPLANNING',plan_id,field_id,well_id,
-        COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(result_json,'$.design_name')),''),CONCAT('轨迹再规划 #',plan_id)),status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time,finish_time FROM trajectory_plan
-      UNION ALL SELECT CONCAT('TRAINING:',t.training_task_id),'TRAINING',t.training_task_id,COALESCE(t.field_id,d.field_id),NULL,
+      SELECT CONCAT('COLLISION:',t.task_id) record_key,'COLLISION' record_type,t.task_id record_id,t.field_id,t.reference_well_id well_id,v.wellbore_id,
+        CONCAT('防碰评价 #',t.task_id) title,t.status COLLATE utf8mb4_general_ci status,t.create_by COLLATE utf8mb4_general_ci operator,t.create_time created_at,t.finish_time finished_at FROM anti_collision_task t
+        LEFT JOIN drilling_trajectory_version v ON v.survey_version_id=t.reference_survey_version_id
+      UNION ALL SELECT CONCAT('PREDICTION:',t.prediction_id),'PREDICTION',t.prediction_id,t.field_id,t.well_id,v.wellbore_id,
+        CONCAT('姿态预测 #',t.prediction_id),t.status COLLATE utf8mb4_general_ci,t.create_by COLLATE utf8mb4_general_ci,t.create_time,t.update_time FROM prediction_task t
+        LEFT JOIN drilling_trajectory_version v ON v.survey_version_id=t.survey_version_id
+      UNION ALL SELECT CONCAT('REPLANNING:',t.plan_id),'REPLANNING',t.plan_id,t.field_id,t.well_id,v.wellbore_id,
+        COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(t.result_json,'$.design_name')),''),CONCAT('轨迹再规划 #',t.plan_id)),t.status COLLATE utf8mb4_general_ci,t.create_by COLLATE utf8mb4_general_ci,t.create_time,t.finish_time FROM trajectory_plan t
+        LEFT JOIN drilling_trajectory_version v ON v.survey_version_id=t.current_survey_version_id
+      UNION ALL SELECT CONCAT('TRAINING:',t.training_task_id),'TRAINING',t.training_task_id,COALESCE(t.field_id,d.field_id),NULL,NULL,
         CONCAT('模型更新 #',t.training_task_id),t.status COLLATE utf8mb4_general_ci,t.create_by COLLATE utf8mb4_general_ci,t.create_time,t.finish_time
         FROM training_task t JOIN training_dataset d ON d.dataset_id=t.dataset_id
-      UNION ALL SELECT CONCAT('EXECUTION:',execution_id),task_type,execution_id,field_id,well_id,
+      UNION ALL SELECT CONCAT('EXECUTION:',execution_id),task_type,execution_id,field_id,well_id,NULL,
         CONCAT('算法调用 #',execution_id),status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time,finish_time FROM drilling_center_execution WHERE source_id IS NULL
       """;
   private final BusinessCenterSupport s;
@@ -51,7 +54,9 @@ public class TaskHistoryController {
             "status",
             "q.status",
             "wellId",
-            "q.well_id"),
+            "q.well_id",
+            "wellboreId",
+            "q.wellbore_id"),
         Map.of(
             "created_at",
             "q.created_at",

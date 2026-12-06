@@ -3,9 +3,10 @@ import {trajectoryIdentity,wellboresInField,engineeringName} from '@/utils/wellb
 import {computed,ref,shallowRef,watch,onBeforeUnmount} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import {useRoute} from 'vue-router'
-import {mergeWorkspaceDraft,workspaceLink,sharedWorkspace} from '@/utils/workspaceDraft'
-import {listWellbores,boreVersions,trajectoryVersion,boreNeighbors,registry,downloadBlob,taskHistory,taskHistoryDetail} from '@/api/drillingRegistry'
+import {mergeWorkspaceDraft,sharedWorkspace} from '@/utils/workspaceDraft'
+import {listWellbores,boreVersions,trajectoryVersion,boreNeighbors,registry,downloadBlob,taskHistory} from '@/api/drillingRegistry'
 import {useDrillingContext} from './useDrillingContext'
+import {useTaskHistory} from './useTaskHistory'
 import {exportDrillingReport} from '@/api/drilling'
 import {trajectoryColors} from '@/utils/trajectoryColors'
 import {listTargets,listTrajectoryTargetPoints} from '@/api/engineeringLibrary'
@@ -16,7 +17,9 @@ import {isPlanningTarget,noPlanningTargetMessage,evaluationTrajectoryKind,drilli
 import {latestUpdateQueue} from '@/utils/drillingUpdates'
 
 export function useTrajectoryTask(task){
-  const context=useDrillingContext(),route=useRoute(),bores=ref([]),boreId=ref(),versions=ref([]),versionId=ref(),detail=shallowRef(),design=shallowRef(),neighbors=ref([]),neighborDetails=shallowRef([]),busy=ref(false),result=shallowRef(),title=ref(task==='anticollision'?'防碰评价':'轨迹再规划'),historyOpen=ref(false),history=ref([])
+  const context=useDrillingContext(),route=useRoute(),bores=ref([]),boreId=ref(),versions=ref([]),versionId=ref(),detail=shallowRef(),design=shallowRef(),neighbors=ref([]),neighborDetails=shallowRef([]),busy=ref(false),result=shallowRef(),title=ref(task==='anticollision'?'防碰评价':'轨迹再规划')
+  const historyState=useTaskHistory(context.fieldId,boreId,task==='anticollision'?'COLLISION':'REPLANNING',taskHistory)
+  const {history,historyOpen,showHistory,loadHistory:loadHistoryForField}=historyState
   const workspaceDraft=ref(null),historySnapshot=shallowRef(null)
   const targetPoints=ref([]),designTargets=ref([])
   let targetSerial=0
@@ -83,7 +86,6 @@ export function useTrajectoryTask(task){
     title.value=task==='anticollision'?'防碰评价':'轨迹再规划'
     loadError.value='';neighborError.value='';neighborRelationsLoaded.value=false;versionLoading.value=false;neighborLoading.value=false;listLoading.value=!!p
     if(!p)return
-    loadHistoryForField(p)
     try{
       const savedRequest=settled(registry(p,`/workspace/${task}`,'get',undefined,undefined,silent))
       const available=await listWellbores(p,silent)
@@ -103,6 +105,7 @@ export function useTrajectoryTask(task){
       // must load immediately, including while this first request is pending.
       hydrating=true;boreId.value=chosen?.wellbore_id;hydrating=false
       context.activeWellboreId.value=chosen?.wellbore_id||null
+      loadHistoryForField()
       if(chosen?.wellbore_id)localStorage.setItem('drilling.activeWellboreId',String(chosen.wellbore_id))
       title.value=shared?.title||saved?.title||(task==='anticollision'?'防碰评价':'轨迹再规划')
       const alert=route.query.alert==='collision'
@@ -235,43 +238,6 @@ export function useTrajectoryTask(task){
     const merged=mergeWorkspaceDraft(existing,{wellboreId:boreId.value,surveyVersionId:versionId.value,neighbors:selectedNeighbors.value.map(n=>({wellboreId:n.wellbore_id,versionId:n.survey_version_id})),...payload})
     await registry(context.fieldId.value,`/workspace/${task}`,'put',{title:title.value,payload:merged});workspaceDraft.value=merged;ElMessage.success('工作方案已保存')}
   async function rename(){try{const {value}=await ElMessageBox.prompt('请输入方案名称','重命名',{inputValue:title.value,inputValidator:v=>v.trim().length>0&&v.trim().length<=128||'名称为1～128字'});const name=value.trim();await registry(context.fieldId.value,`/workspace/${task}`,'put',{title:name,payload:{}});title.value=name;ElMessage.success('方案名称已修改')}catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message)}}
-  async function share(payload={},recordKey=''){
-    try{
-      await save(payload)
-      const url=workspaceLink(window.location.href,{fieldId:context.fieldId.value,wellboreId:boreId.value,surveyVersionId:versionId.value,recordKey,title:title.value,draft:workspaceDraft.value})
-      if(!navigator.clipboard?.writeText){await ElMessageBox.prompt('复制此方案链接','共享方案',{inputValue:url,confirmButtonText:'关闭',showCancelButton:false});return}
-      await navigator.clipboard.writeText(url);ElMessage.success('方案链接已复制')
-    }catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message||'共享失败')}
-  }
-  async function loadHistoryForField(field=context.fieldId.value){
-    if(!field){history.value=[];return []}
-    try{
-      const response=await taskHistory(field,task,bore.value?.well_id)
-      const rows=response?.rows||response?.data?.rows||[]
-      if(field===context.fieldId.value)history.value=rows
-      return rows
-    }catch(e){ElMessage.error(e.message||'任务历史读取失败');return []}
-  }
-  async function showHistory(){historyOpen.value=true;await loadHistoryForField()}
-  async function restoreHistory(row){
-    busy.value=true
-    try{
-      const p=context.fieldId.value,n=++versionSerial;neighborSerial++
-      const stored=await taskHistoryDetail(p,row.record_key),record=stored.record||{},snapshot=parse(stored.snapshot?.input_json)||{}
-      const data=parse(record.result_summary_json||record.result_json)
-      if(!data||!Object.keys(data).length)throw Error('此任务未保存可展示的结果')
-      const v=snapshot.reference_survey_version_id||snapshot.current_survey_version_id||record.reference_survey_version_id||record.current_survey_version_id
-      if(!v)throw Error('历史任务缺少输入版本，不能以当前数据替代历史')
-      const reference=await trajectoryVersion(p,v)
-      const [vs,ns,nds]=await Promise.all([boreVersions(p,reference.wellbore_id,reference.trajectory_kind||'ACTUAL'),boreNeighbors(p,reference.wellbore_id),Promise.all((snapshot.neighbors||snapshot.obstacle_versions||snapshot.input_versions?.filter(v=>v.role==='NEIGHBOR')||[]).map(x=>trajectoryVersion(p,x.survey_version_id,v)))])
-      if(disposed||n!==versionSerial||p!==context.fieldId.value)return
-      hydrating=true;boreId.value=reference.wellbore_id;hydrating=false
-      versions.value=vs;versionId.value=Number(v);detail.value=reference;design.value=null;loadError.value='';neighborError.value='';neighborRelationsLoaded.value=true;versionLoading.value=false;neighborLoading.value=false
-      neighbors.value=ns.map(x=>{const exact=nds.find(d=>Number(d.wellbore_id)===Number(x.wellbore_id));return {...x,included:!!exact,survey_version_id:exact?.survey_version_id||x.survey_version_id,version_policy:exact?'PINNED':x.version_policy}})
-      neighborDetails.value=nds;historySnapshot.value={...stored,input:snapshot};result.value=data;historyOpen.value=false
-      return historySnapshot.value
-    }catch(e){ElMessage.error(e.message||'历史任务读取失败')}finally{busy.value=false;hydrating=false}
-  }
   async function exportReport(format='bundle',sections){if(!result.value)return;const blob=await exportDrillingReport({field_id:context.fieldId.value,title:title.value,format,payload:{...result.value,report_sections:sections,reference_version:versionId.value,wellbore:bore.value,neighbors:selectedNeighbors.value}});downloadBlob(blob,`${title.value}.${format==='bundle'?'zip':format}`)}
   function referencePayload(){const issue=inputIssue();if(issue)throw Error(issue);return {reference_well_id:detail.value.well_id,reference_survey_version_id:versionId.value,neighbors:selectedNeighbors.value.map(n=>({well_id:n.well_id,survey_version_id:n.survey_version_id}))}}
   async function refreshSourceInputs(update={}){
@@ -308,6 +274,6 @@ export function useTrajectoryTask(task){
   window.addEventListener('drilling-automation-updated',onSourceUpdate)
   watch([context.fieldId,context.selectedWellboreId],loadBores,{immediate:true});watch(boreId,(value)=>{context.activeWellboreId.value=value||null;if(value)localStorage.setItem('drilling.activeWellboreId',String(value));else localStorage.removeItem('drilling.activeWellboreId');if(!hydrating)loadVersions()},{flush:'sync'})
   onBeforeUnmount(()=>{disposed=true;serial++;versionSerial++;neighborSerial++;sourceUpdates.close();window.removeEventListener('drilling-automation-updated',onSourceUpdate)})
-  return {...context,bores,boreId,bore,borePath,wellboreOptions,targetEligible,targetNotice,stageNotice,referenceKind,versions,versionId,detail,design,targetPoints,designTargets,neighbors,selectedNeighbors,neighborDetails,baseTrajectories,busy,result,title,historyOpen,history,workspaceDraft,historySnapshot,label,selectedVersion,inputsLoading,dataError,inputIssue,loadBores,loadDetail,loadNeighborDetails,saveNeighbors,save,share,rename,showHistory,loadHistory:loadHistoryForField,restoreHistory,exportReport,referencePayload}
+  return {...context,bores,boreId,bore,borePath,wellboreOptions,targetEligible,targetNotice,stageNotice,referenceKind,versions,versionId,detail,design,targetPoints,designTargets,neighbors,selectedNeighbors,neighborDetails,baseTrajectories,busy,result,title,historyOpen,history,workspaceDraft,historySnapshot,label,selectedVersion,inputsLoading,dataError,inputIssue,loadBores,loadDetail,loadNeighborDetails,saveNeighbors,save,rename,showHistory,loadHistory:loadHistoryForField,historyState,exportReport,referencePayload}
 }
 export function input(v){const rows=v.stations||[],p=rows[0]||{};return {stations:rows.map(r=>({md:r.md,inclination:r.inclination,azimuth:r.azimuth})),origin_north:Number(p.north||0),origin_east:Number(p.east||0),origin_tvd:Number(p.tvd||0)}}
