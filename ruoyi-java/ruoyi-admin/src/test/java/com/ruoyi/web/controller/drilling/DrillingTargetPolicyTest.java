@@ -15,22 +15,25 @@ class DrillingTargetPolicyTest {
   }
 
   @Test void onlyExplicitlyDrillingBoresAreEligible() {
-    for(String status:List.of("COMPLETED","UNKNOWN","SUSPENDED","ABANDONED","PLANNED","UNPLANNED"))
+    for(String status:List.of("COMPLETED","UNKNOWN","ABANDONED","PLANNED","UNPLANNED"))
       assertThrows(IllegalArgumentException.class,()->DrillingTargetPolicy.require(version(status)));
     assertDoesNotThrow(()->DrillingTargetPolicy.require(version("DRILLING")));
+    assertDoesNotThrow(()->DrillingTargetPolicy.require(version("SUSPENDED")));
     assertFalse(DrillingTargetPolicy.eligible(Map.of()));
     var inconsistent=new HashMap<>(version("DRILLING"));inconsistent.put("well_status","COMPLETED");
     assertThrows(IllegalArgumentException.class,()->DrillingTargetPolicy.require(inconsistent));
   }
 
   @Test void designAdjustmentIsIndependentOfForecastEligibility(){
-    for(String status:List.of("PLANNED","UNPLANNED","UNKNOWN")){
+    for(String status:List.of("PLANNED","UNPLANNED")){
       var design=new HashMap<>(version(status));design.put("trajectory_kind","DESIGN");
       assertDoesNotThrow(()->DrillingTargetPolicy.requirePlanning(design));
       assertThrows(IllegalArgumentException.class,()->DrillingTargetPolicy.require(design));
       design.put("engineering_status","COMPLETED");
       assertThrows(IllegalArgumentException.class,()->DrillingTargetPolicy.requirePlanning(design));
     }
+    var unresolved=new HashMap<>(version("UNKNOWN"));unresolved.put("trajectory_kind","DESIGN");
+    assertThrows(IllegalArgumentException.class,()->DrillingTargetPolicy.requirePlanning(unresolved));
   }
   static class Prepared extends RuntimeException {}
   @Test void actualSurfaceDesignDoesNotRequireAForecastButLatestSurveyStillDoes() {
@@ -52,7 +55,15 @@ class DrillingTargetPolicyTest {
       assertEquals("SURFACE".equals(start),Boolean.TRUE.equals(options.get("surface_start")));
       assertEquals("SURFACE".equals(start)?1:2,history.size());
       assertEquals("SURFACE".equals(start)?0.:100.,payload.get("start_md"));
+      assertEquals(start,options.get("start_from"));
     }
+    source.put("engineering_status","PLANNED");source.put("trajectory_kind","DESIGN");
+    var staleDraft=new HashMap<String,Object>(Map.of("field_id",3L,"well_id",20L,"current_survey_version_id",143L,
+        "native_options",Map.of("start_from","LAST_SURVEY")));
+    inputs.bind("/trajectory-plan/solve",staleDraft,defaults);
+    assertEquals("SURFACE",((Map<?,?>)staleDraft.get("native_options")).get("start_from"));
+    assertEquals(0.,staleDraft.get("start_md"));
+    assertEquals("PLANNED",source.get("engineering_status"));
     assertEquals(2,((List<?>)source.get("stations")).size());
   }
   @Test void planningRejectsCompletedVersionsBeforeGeometryButCollisionStillAcceptsThem() {
@@ -79,7 +90,7 @@ class DrillingTargetPolicyTest {
     });
     new SpringUtils().postProcessBeanFactory(factory);
     try {
-      for(String status:List.of("COMPLETED","UNKNOWN","SUSPENDED","PLANNED")) {
+      for(String status:List.of("COMPLETED","UNKNOWN","ABANDONED","PLANNED")) {
         var db=new JdbcTemplate() {
           @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {
             assertArrayEquals(new Object[]{3L,20L,143L},args);

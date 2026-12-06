@@ -131,7 +131,6 @@ public class DrillingHierarchyController
     private void cascadeFields(List<Long> fields){
         String marks=String.join(",",java.util.Collections.nCopies(fields.size(),"?"));
         jdbc.update("UPDATE drilling_engineering_node SET status='ARCHIVED',update_time=NOW() WHERE field_id IN ("+marks+") AND status='ACTIVE'",fields.toArray());
-        jdbc.update("UPDATE drilling_wellbore b JOIN drilling_well w ON w.well_id=b.well_id SET b.engineering_status='ABANDONED',b.update_time=NOW() WHERE w.field_id IN ("+marks+")",fields.toArray());
         jdbc.update("UPDATE drilling_well SET status='ARCHIVED',update_by=?,update_time=NOW() WHERE field_id IN ("+marks+") AND status<>'ARCHIVED'",java.util.stream.Stream.concat(java.util.stream.Stream.of(ShiroUtils.getLoginName()),fields.stream()).toArray());
         jdbc.update("UPDATE drilling_field SET status='1',update_by=?,update_time=NOW() WHERE field_id IN ("+marks+")",java.util.stream.Stream.concat(java.util.stream.Stream.of(ShiroUtils.getLoginName()),fields.stream()).toArray());
     }

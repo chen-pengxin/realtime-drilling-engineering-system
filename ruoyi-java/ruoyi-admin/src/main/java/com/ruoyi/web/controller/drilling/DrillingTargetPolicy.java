@@ -10,13 +10,13 @@ final class DrillingTargetPolicy {
   private DrillingTargetPolicy() {}
 
   static boolean eligible(Map<String,Object> bore) {
-    return "DRILLING".equals(bore.get("engineering_status"))
+    return "DRILLING".equals(WellboreEngineeringStatus.classification(bore.get("engineering_status")))
         && !Set.of("COMPLETED","ABANDONED","ARCHIVED").contains(String.valueOf(bore.get("well_status")));
   }
 
   static boolean planningEligible(Map<String,Object> bore){
     return eligible(bore)||("DESIGN".equals(bore.get("trajectory_kind"))
-        && Set.of("PLANNED","UNPLANNED","UNKNOWN").contains(String.valueOf(bore.get("engineering_status")))
+        && "PLANNED".equals(WellboreEngineeringStatus.classification(bore.get("engineering_status")))
         && !Set.of("COMPLETED","ABANDONED","ARCHIVED").contains(String.valueOf(bore.get("well_status"))));
   }
   static void requirePlanning(Map<String,Object> bore){

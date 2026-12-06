@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import {isDrillingTarget,drillingTargets} from '../src/utils/drillingTarget.js'
 
 test('only an explicitly drilling bore can receive a new forecast or replan',()=>{
-  for(const status of ['COMPLETED','ABANDONED','SUSPENDED','PLANNED','UNPLANNED','UNKNOWN',undefined])
+  for(const status of ['COMPLETED','ABANDONED','PLANNED','UNPLANNED','UNKNOWN',undefined])
     assert.equal(isDrillingTarget({engineering_status:status}),false,status)
   assert.equal(isDrillingTarget({engineering_status:'DRILLING',well_status:'ACTIVE'}),true)
+  assert.equal(isDrillingTarget({engineering_status:'SUSPENDED',well_status:'ACTIVE'}),true)
   assert.equal(isDrillingTarget(),false)
   for(const status of ['COMPLETED','ABANDONED','ARCHIVED'])
     assert.equal(isDrillingTarget({engineering_status:'DRILLING',well_status:status}),false)

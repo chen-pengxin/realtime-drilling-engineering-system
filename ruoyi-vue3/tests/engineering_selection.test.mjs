@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {catalogWellbores, selectedWellbore, selectionStatus, rememberedWellbore} from '../src/utils/engineeringSelection.js'
+import {catalogWellbores, selectedWellbore, selectionStatus, rememberedWellbore, wellboreStates, wellboreStatusLabel} from '../src/utils/engineeringSelection.js'
 
 test('flat catalog supplies the complete ancestry without changing source nodes',()=>{
   const nodes=[{node_id:1,node_type:'BLOCK',block_id:11,node_name:'区块'},
@@ -23,6 +23,11 @@ test('status filter preserves unknown construction status and handles unstarted 
   assert.equal(selectionStatus({engineering_status:'UNPLANNED'}),'PLANNED')
   assert.equal(selectionStatus({engineering_status:'UNKNOWN'}),'UNKNOWN')
   assert.equal(selectionStatus({engineering_status:'COMPLETED'}),'COMPLETED')
+  assert.equal(selectionStatus({engineering_status:'SUSPENDED'}),'DRILLING')
+  assert.equal(selectionStatus({engineering_status:'ABANDONED'}),'COMPLETED')
+  assert.deepEqual(wellboreStates.map(s=>s.label),['设计井','正钻井','已钻井'])
+  assert.equal(wellboreStatusLabel({engineering_status:'ABANDONED'}),'已钻井')
+  assert.equal(wellboreStatusLabel({engineering_status:'UNKNOWN'}),'—')
 })
 
 test('remembered selection is revalidated against current accessible bores and status',()=>{

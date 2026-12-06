@@ -31,7 +31,7 @@ public class AutomationInputs {
     var ref=db.queryForMap("SELECT h.survey_version_id,h.trajectory_kind,b.well_id,b.wellbore_id FROM drilling_trajectory_head h "
       +"JOIN drilling_wellbore b ON b.wellbore_id=h.wellbore_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id "
       +"JOIN drilling_well w ON w.well_id=b.well_id WHERE x.field_id=? AND b.wellbore_id=? AND (h.trajectory_kind='ACTUAL' OR (h.trajectory_kind='DESIGN' AND NOT EXISTS(SELECT 1 FROM drilling_trajectory_head a WHERE a.wellbore_id=b.wellbore_id AND a.trajectory_kind='ACTUAL'))) "
-      +(requireDrilling?"AND b.engineering_status='DRILLING' ":"")+"AND w.status<>'ARCHIVED'",field,bore);
+      +(requireDrilling?"AND b.engineering_status IN ('DRILLING','SUSPENDED') ":"")+"AND w.status<>'ARCHIVED'",field,bore);
     var defaults=DrillingAlgorithmDefaults.merged(configuration.get("algorithm_defaults_json"));
     var version=version(field,id(ref.get("survey_version_id")));
     var target=obj(version.get("reference"));
@@ -54,7 +54,7 @@ public class AutomationInputs {
       LEFT JOIN drilling_neighbor_selection n ON n.field_id=x.field_id AND n.reference_wellbore_id=? AND n.neighbor_wellbore_id=b.wellbore_id
       LEFT JOIN drilling_trajectory_head a ON a.wellbore_id=b.wellbore_id AND a.trajectory_kind='ACTUAL'
       LEFT JOIN drilling_trajectory_head d ON d.wellbore_id=b.wellbore_id AND d.trajectory_kind='DESIGN'
-      WHERE x.field_id=? AND b.wellbore_id<>? AND w.status<>'ARCHIVED' AND b.engineering_status<>'ABANDONED'
+      WHERE x.field_id=? AND b.wellbore_id<>? AND w.status<>'ARCHIVED' AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.field_id=x.field_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED')
       AND LEFT(w.well_code,17)<>'__ARCHIVED_ALIAS_'
       AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')
       """,bore,field,bore)){
@@ -102,7 +102,7 @@ public class AutomationInputs {
     try { changedVersion=version(field,id(heads.get(0).get("survey_version_id"))); }
     catch(IllegalArgumentException unavailable) { return affected; }
     var defaults=DrillingAlgorithmDefaults.merged(db.queryForObject("SELECT algorithm_defaults_json FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1",String.class));
-    for(var row:db.queryForList("SELECT b.wellbore_id,h.survey_version_id,n.included,n.version_policy FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND h.trajectory_kind='ACTUAL' LEFT JOIN drilling_neighbor_selection n ON n.field_id=x.field_id AND n.reference_wellbore_id=b.wellbore_id AND n.neighbor_wellbore_id=? WHERE x.field_id=? AND b.engineering_status<>'ABANDONED' AND w.status<>'ARCHIVED'",changed,field)) {
+    for(var row:db.queryForList("SELECT b.wellbore_id,h.survey_version_id,n.included,n.version_policy FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND h.trajectory_kind='ACTUAL' LEFT JOIN drilling_neighbor_selection n ON n.field_id=x.field_id AND n.reference_wellbore_id=b.wellbore_id AND n.neighbor_wellbore_id=? WHERE x.field_id=? AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.field_id=x.field_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED') AND w.status<>'ARCHIVED'",changed,field)) {
       Long bore=id(row.get("wellbore_id"));
       if(bore.equals(changed)||known.contains(bore)||"PINNED".equals(row.get("version_policy")))continue;
       Boolean manual=row.get("included")==null?null:truth(row.get("included"));

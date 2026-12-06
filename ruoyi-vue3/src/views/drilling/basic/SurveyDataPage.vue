@@ -9,12 +9,12 @@
         <el-table ref="wellTable" v-loading="loadingBores" :data="filteredBores" highlight-current-row max-height="620" row-key="wellbore_id" @current-change="selectBore">
           <el-table-column prop="well_code" label="井号" min-width="100" sortable />
           <el-table-column prop="wellbore_code" label="井眼" min-width="100" sortable />
-          <el-table-column label="施工状态" width="95"><template #default="s">{{ statusLabels[s.row.engineering_status]||s.row.engineering_status }}</template></el-table-column>
+          <el-table-column label="井眼状态" width="95"><template #default="s">{{ wellboreStatusLabel(s.row) }}</template></el-table-column>
         </el-table>
       </section>
       <section class="data-panel">
         <div class="panel-head"><h3>{{ selectedBore ? `${selectedBore.well_code} / ${selectedBore.wellbore_code}` : '请选择井眼' }}</h3><el-button icon="Refresh" :loading="loadingVersions" @click="refresh">刷新</el-button></div>
-        <div v-if="selectedBore" class="drilling-toolbar"><span>施工状态：{{ statusLabels[selectedBore.engineering_status] || selectedBore.engineering_status }}</span><el-button v-hasPermi="['drilling:well:edit']" link type="primary" icon="Edit" @click="showStatus">修改状态</el-button></div>
+        <div v-if="selectedBore" class="drilling-toolbar"><span>井眼状态：{{ wellboreStatusLabel(selectedBore) }}</span><el-button v-hasPermi="['drilling:well:edit']" link type="primary" icon="Edit" @click="showStatus">修改状态</el-button></div>
         <el-tabs v-model="kind"><el-tab-pane label="实钻测斜版本" name="ACTUAL" /><el-tab-pane label="设计方案版本" name="DESIGN" /></el-tabs>
         <div class="drilling-toolbar">
           <el-button v-hasPermi="['drilling:well:survey:import']" type="primary" plain icon="Upload" :disabled="!selectedBore" @click="importDialog.show('FULL')">导入</el-button><el-button v-hasPermi="['drilling:well:survey:import']" plain icon="FolderOpened" :disabled="!fieldId" @click="batchInput?.click()">批量导入资料</el-button><el-button v-hasPermi="['drilling:well:survey:import']" plain icon="Folder" :disabled="!fieldId" @click="batchFolderInput?.click()">导入文件夹</el-button><input ref="batchInput" hidden type="file" multiple accept=".xls,.xlsx,.csv,.tsv,.txt,.xml,.witsml,.dat,.asc,.mwd,.doc,.docx,.pdf" @change="batchUpload" /><input ref="batchFolderInput" hidden type="file" webkitdirectory directory multiple @change="batchUpload" />
@@ -53,7 +53,7 @@
     <el-drawer v-model="stylesOpen" title="可视化设置" size="min(340px, 100vw)"><TrajectoryStyleSettings :trajectories="plotTrajectories" /></el-drawer>
     <SurveyImportDialog ref="importDialog" :field-id="fieldId" :bore="selectedBore" :kind="kind" :versions="versions" :default-reference="defaultReference" @saved="versionSaved" />
     <SurveyVersionDiff ref="diffDialog" :field-id="fieldId" :versions="versions" />
-    <ResizableDialog v-model="statusOpen" title="修改井眼施工状态" width="480px" append-to-body><el-form label-width="90px"><el-form-item label="施工状态"><el-select v-model="engineeringStatus"><el-option v-for="(name,key) in statusLabels" :key="key" :label="name" :value="key" /></el-select></el-form-item></el-form><template #footer><el-button @click="statusOpen=false">取 消</el-button><el-button type="primary" :loading="savingStatus" @click="saveStatus">确 定</el-button></template></ResizableDialog>
+    <ResizableDialog v-model="statusOpen" title="修改井眼井眼状态" width="480px" append-to-body><el-form label-width="90px"><el-form-item label="井眼状态"><el-select v-model="engineeringStatus" placeholder="请选择"><el-option v-for="(name,key) in statusLabels" :key="key" :label="name" :value="key" /></el-select></el-form-item></el-form><template #footer><el-button @click="statusOpen=false">取 消</el-button><el-button type="primary" :loading="savingStatus" @click="saveStatus">确 定</el-button></template></ResizableDialog>
     <ResizableDialog v-model="linkOpen" title="引用已有井眼" width="760px" append-to-body><el-input v-model="linkKeyword" placeholder="搜索井号、井眼" clearable class="mb16"/><el-table :data="filteredAvailable" v-loading="loadingAvailable" border max-height="440"><el-table-column prop="well_code" label="井号"/><el-table-column prop="well_name" label="井名"/><el-table-column prop="wellbore_code" label="井眼"/><el-table-column label="操作" width="100"><template #default="s"><el-button link type="primary" :loading="linking===s.row.wellbore_id" @click="linkBore(s.row)">引用</el-button></template></el-table-column></el-table><template #footer><el-button @click="linkOpen=false">关 闭</el-button></template></ResizableDialog>
     <ResizableDialog v-model="wellOpen" title="新增井 / 井眼" width="560px" append-to-body class="drilling-dialog">
       <el-form label-width="95px"><el-form-item label="井号" required><el-input v-model="well.wellCode" maxlength="64" @input="well.parentWellboreId=null" /></el-form-item><el-form-item label="井名"><el-input v-model="well.wellName" maxlength="128" /></el-form-item><el-form-item label="井眼编码" required><el-input v-model="well.wellboreCode" maxlength="128" /></el-form-item><el-form-item label="井眼名称"><el-input v-model="well.wellboreName" maxlength="200" /></el-form-item><el-form-item label="父井眼"><WellboreSelect v-model="well.parentWellboreId" :rows="bores.filter(b=>b.well_code===well.wellCode.trim())" placeholder="主井眼留空；侧钻选择父井眼" /></el-form-item></el-form>
@@ -63,6 +63,7 @@
 </template>
 
 <script setup>
+import {wellboreStates, selectionStatus, wellboreStatusLabel} from '@/utils/engineeringSelection'
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import WellboreSelect from '@/views/drilling/layout/WellboreSelect.vue'
 import {defineAsyncComponent} from 'vue'
@@ -140,22 +141,15 @@ const well = reactive({
   wellboreCode: 'MAIN',
   wellboreName: '', parentWellboreId: null
 })
-const statusOpen=ref(false),engineeringStatus=ref('UNKNOWN'),savingStatus=ref(false),linkOpen=ref(false),available=ref([]),loadingAvailable=ref(false),linking=ref(null),linkKeyword=ref('')
+const statusOpen=ref(false),engineeringStatus=ref(''),savingStatus=ref(false),linkOpen=ref(false),available=ref([]),loadingAvailable=ref(false),linking=ref(null),linkKeyword=ref('')
 const filteredAvailable=computed(()=>available.value.filter(b=>`${b.well_code} ${b.well_name} ${b.wellbore_code}`.toLowerCase().includes(linkKeyword.value.toLowerCase())))
 const sourcePatchSupported=computed(()=>displayedVersion.value?.source_file_id&&/\.(xls|xlsx|csv|tsv|txt|xml|witsml|dat|asc|mwd|docx)$/i.test(displayedRow.value?.original_name||''))
-function showStatus(){engineeringStatus.value=selectedBore.value.engineering_status;statusOpen.value=true}
-async function saveStatus(){savingStatus.value=true;try{await registry(fieldId.value,`/wellbores/${boreId.value}`,'put',{engineeringStatus:engineeringStatus.value});statusOpen.value=false;await loadBores();ElMessage.success('施工状态已更新')}catch(e){ElMessage.error(message(e))}finally{savingStatus.value=false}}
+function showStatus(){engineeringStatus.value=statusLabels[selectionStatus(selectedBore.value)]?selectionStatus(selectedBore.value):'';statusOpen.value=true}
+async function saveStatus(){if(!statusLabels[engineeringStatus.value])return ElMessage.warning('请选择井眼状态');savingStatus.value=true;try{await registry(fieldId.value,`/wellbores/${boreId.value}`,'put',{engineeringStatus:engineeringStatus.value});statusOpen.value=false;await loadBores();ElMessage.success('井眼状态已更新')}catch(e){ElMessage.error(message(e))}finally{savingStatus.value=false}}
 async function showLink(){linkOpen.value=true;loadingAvailable.value=true;try{available.value=await registry(fieldId.value,'/available-wellbores')}catch(e){ElMessage.error(message(e))}finally{loadingAvailable.value=false}}
 async function linkBore(row){linking.value=row.wellbore_id;try{await registry(fieldId.value,`/wellbores/${row.wellbore_id}/link`,'post');available.value=available.value.filter(b=>b.wellbore_id!==row.wellbore_id);await loadBores();boreId.value=row.wellbore_id;ElMessage.success('已引用原井眼及其版本，无需重复导入')}catch(e){ElMessage.error(message(e))}finally{linking.value=null}}
-const statusLabels = {
-  UNPLANNED: '待规划',
-  PLANNED: '已规划',
-  DRILLING: '正在钻进',
-  SUSPENDED: '暂停',
-  COMPLETED: '已完成',
-  ABANDONED: '已废弃',
-  UNKNOWN: '待核实'
-}
+const statusLabels = Object.fromEntries(wellboreStates.map(state=>[state.value,state.label]))
+
 const revisionLabels = {
   FULL: '完整导入',
   INCREMENTAL: '增量导入',

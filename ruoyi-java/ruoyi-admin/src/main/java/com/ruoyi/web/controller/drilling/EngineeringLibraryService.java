@@ -567,7 +567,7 @@ public class EngineeringLibraryService {
     if(code.length()>128)throw new IllegalArgumentException("节点编码最长128字");
     Map<String,Object> parent=parentId==null?null:nodeInField(fieldId,parentId,true);
     Long storedParent=EngineeringNodeHierarchy.creationParent(type,fieldId,parent);
-    String boreStatus=EngineeringNodeHierarchy.engineeringStatus(b.get("engineeringStatus"),"UNPLANNED");
+    String boreStatus="WELLBORE".equals(type)?EngineeringNodeHierarchy.engineeringStatus(b.get("engineeringStatus"),"UNKNOWN"):"UNKNOWN";
     Long well=null,bore=null;
     if("WELL".equals(type)){
       well=id(b.get("wellId"));
@@ -648,7 +648,6 @@ public class EngineeringLibraryService {
     if(ids.isEmpty())throw new IllegalArgumentException("工程节点不存在");
     String marks=String.join(",",Collections.nCopies(ids.size(),"?"));
     db.update("UPDATE drilling_engineering_node SET status='ARCHIVED',update_time=NOW() WHERE node_id IN ("+marks+")",ids.toArray());
-    db.update("UPDATE drilling_wellbore b JOIN drilling_engineering_node n ON n.wellbore_id=b.wellbore_id SET b.engineering_status='ABANDONED',b.update_time=NOW() WHERE n.node_id IN ("+marks+")",ids.toArray());
     db.update("UPDATE drilling_well w JOIN drilling_engineering_node n ON n.well_id=w.well_id SET w.status='ARCHIVED',w.update_time=NOW() WHERE n.node_id IN ("+marks+") AND n.node_type='WELL' AND w.status<>'ARCHIVED'",ids.toArray());
     // Removing the last wellbore also removes the now-orphaned well from the
     // active engineering tree. A well with another active wellbore remains

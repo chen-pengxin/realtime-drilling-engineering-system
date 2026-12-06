@@ -2,7 +2,6 @@ package com.ruoyi.web.controller.drilling;
 
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 /** Engineering ownership is fixed when a directory object is created. */
 final class EngineeringNodeHierarchy {
@@ -30,10 +29,7 @@ final class EngineeringNodeHierarchy {
   }
 
   static String engineeringStatus(Object value, String fallback) {
-    String status = value == null ? fallback : value.toString();
-    if (!Set.of("UNPLANNED", "PLANNED", "DRILLING", "SUSPENDED", "COMPLETED", "ABANDONED", "UNKNOWN").contains(status))
-      throw new IllegalArgumentException("井眼状态无效");
-    return status;
+    return value == null ? fallback : WellboreEngineeringStatus.require(value);
   }
 
   private static Long number(Object value) {

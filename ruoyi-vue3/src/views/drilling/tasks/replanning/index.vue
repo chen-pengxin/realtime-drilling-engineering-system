@@ -39,7 +39,7 @@
               <el-form-item label="井型"><el-radio-group v-model="form.wellType"><el-radio value="VERTICAL">直井</el-radio><el-radio value="DIRECTIONAL">定向井</el-radio></el-radio-group></el-form-item>
             </el-collapse-item>
             <el-collapse-item title="规划起点" name="well">
-              <el-form-item label="规划起算点"><el-radio-group v-model="form.startFrom" :disabled="task.referenceKind.value==='DESIGN'"><el-radio value="SURFACE">井口</el-radio><el-radio value="LAST_SURVEY">最新测点</el-radio></el-radio-group></el-form-item>
+              <el-form-item label="规划起算点"><el-radio-group v-model="form.startFrom" :disabled="task.referenceKind.value==='DESIGN'"><el-radio value="SURFACE">井口（设计井）</el-radio><el-radio value="LAST_SURVEY">最新测点（正钻井）</el-radio></el-radio-group></el-form-item>
               <div v-if="planningStart" class="start-state"><b>{{ form.startFrom==='SURFACE'?'井口':'最新测点' }} · MD {{ num(planningStart.md) }} m</b><span>INC {{ num(planningStart.inclination) }}° · AZI {{ num(planningStart.azimuth) }}°</span><small>N {{ num(planningStart.north) }} · E {{ num(planningStart.east) }} · TVD {{ num(planningStart.tvd) }}</small></div>
               <div class="field-help">井口起算按目标与约束重新设计；首直井段最小 {{configForm.algorithmDefaults.planning.surfaceDefaults?.initialVerticalMinimumM??300}} m，默认值可在工程参数管理中修改。</div>
             </el-collapse-item>
@@ -145,6 +145,9 @@ const geometricScene=computed(()=>recognizePlanningScene(planningStart.value,rec
 // Geometry alone cannot certify safety: SF may be unsafe even beyond 5 m.
 const trendAssessment=shallowRef(null),trendAssessmentError=ref('')
 const surfaceDesign=computed(()=>task.referenceKind.value==='DESIGN'||form.startFrom==='SURFACE')
+watch(()=>[boreId.value,task.referenceKind.value],()=>{
+ form.startFrom=task.referenceKind.value==='DESIGN'?'SURFACE':'LAST_SURVEY'
+},{immediate:true})
 const recognizedScene=computed(()=>{
  if(surfaceDesign.value&&standardOptions.collision_scene_method==='SYT_5435_9_3_4'&&planningStart.value)return standardObstacleScene(planningStart.value,{north:form.north,east:form.east,tvd:form.tvd},neighborObstacleDomains(baseTrajectories.value.filter(t=>t.kind==='NEIGHBOR'),form.centerlineMinDistance))
  if(surfaceDesign.value)return {scene:'DEVIATION',requiresAdjustment:true,reason:'从井口按目标与约束重新设计'}
@@ -401,6 +404,7 @@ watch(task.workspaceDraft,d=>{
     }
   }
   if(d?.segmentConstraints)segmentConstraints.value=d.segmentConstraints
+  if(task.referenceKind.value==='DESIGN')form.startFrom='SURFACE'
   if(legacyDefaults)applyScene()
 },{deep:true})
 watch(fieldId,async value=>{if(!value)return;try{const response=await taskHistory(value,'REPLANNING',detail.value?.well_id);history.value=response?.rows||response?.data?.rows||[]}catch{ /* 历史读取失败不阻断当前新规划 */ }},{immediate:true})

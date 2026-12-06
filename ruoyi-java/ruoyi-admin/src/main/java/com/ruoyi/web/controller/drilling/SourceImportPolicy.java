@@ -8,13 +8,13 @@ final class SourceImportPolicy {
   static String constructionStatus(Object value){
     String status=Objects.toString(value,"").trim().toUpperCase(Locale.ROOT);
     return Map.ofEntries(
-        Map.entry("待规划","UNPLANNED"),Map.entry("待钻","PLANNED"),Map.entry("已规划","PLANNED"),
-        Map.entry("正钻","DRILLING"),Map.entry("钻进中","DRILLING"),Map.entry("正在钻进","DRILLING"),
-        Map.entry("暂停","SUSPENDED"),Map.entry("暂停钻进","SUSPENDED"),
-        Map.entry("已完成","COMPLETED"),Map.entry("已完钻","COMPLETED"),Map.entry("完钻","COMPLETED"),
-        Map.entry("废弃","ABANDONED"),Map.entry("已废弃","ABANDONED"),
-        Map.entry("UNPLANNED","UNPLANNED"),Map.entry("PLANNED","PLANNED"),Map.entry("DRILLING","DRILLING"),
-        Map.entry("SUSPENDED","SUSPENDED"),Map.entry("COMPLETED","COMPLETED"),Map.entry("ABANDONED","ABANDONED")
+        Map.entry("待规划","PLANNED"),Map.entry("设计井","PLANNED"),Map.entry("待钻","PLANNED"),Map.entry("已规划","PLANNED"),
+        Map.entry("正钻井","DRILLING"),Map.entry("正钻","DRILLING"),Map.entry("钻进中","DRILLING"),Map.entry("正在钻进","DRILLING"),
+        Map.entry("暂停","DRILLING"),Map.entry("暂停钻进","DRILLING"),
+        Map.entry("已钻井","COMPLETED"),Map.entry("已完成","COMPLETED"),Map.entry("已完钻","COMPLETED"),Map.entry("完钻","COMPLETED"),
+        Map.entry("废弃","COMPLETED"),Map.entry("已废弃","COMPLETED"),
+        Map.entry("UNPLANNED","PLANNED"),Map.entry("PLANNED","PLANNED"),Map.entry("DRILLING","DRILLING"),
+        Map.entry("SUSPENDED","DRILLING"),Map.entry("COMPLETED","COMPLETED"),Map.entry("ABANDONED","COMPLETED")
     ).get(status);
   }
   static boolean currentParser(Map<String,Object> metadata){return PARSER_VERSION.equals(metadata.get("business_parser_version"));}

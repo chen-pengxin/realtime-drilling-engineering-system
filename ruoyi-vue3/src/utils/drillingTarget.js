@@ -1,7 +1,8 @@
 import {wellboresInField} from './wellboreHierarchy.js'
+import {selectionStatus} from './engineeringSelection.js'
 
 export function isDrillingTarget(row) {
-  return row?.engineering_status==='DRILLING' && !['COMPLETED','ABANDONED','ARCHIVED'].includes(row.well_status)
+  return selectionStatus(row)==='DRILLING' && !['COMPLETED','ABANDONED','ARCHIVED'].includes(row.well_status)
 }
 
 export function drillingTargets(rows,fieldId) {
@@ -9,7 +10,7 @@ export function drillingTargets(rows,fieldId) {
 }
 
 export function evaluationTrajectoryKind(row) {
-  return row?.design_version_id && (['PLANNED','UNPLANNED'].includes(row.engineering_status)||!row.actual_version_id)?'DESIGN':'ACTUAL'
+  return row?.design_version_id && (selectionStatus(row)==='PLANNED'||!row.actual_version_id)?'DESIGN':'ACTUAL'
 }
 
 export function drillingStageNotice(rows=[]) {
@@ -21,7 +22,7 @@ export const noDrillingTargetMessage='当前井场没有正钻井眼，无需轨
 
 export function isPlanningTarget(row){
   return isDrillingTarget(row)||!!(row?.design_version_id&&!row?.actual_version_id
-    &&['PLANNED','UNPLANNED','UNKNOWN'].includes(row.engineering_status)
+    &&selectionStatus(row)==='PLANNED'
     &&!['COMPLETED','ABANDONED','ARCHIVED'].includes(row.well_status))
 }
 export const noPlanningTargetMessage='当前井场没有正钻井眼或可调整的待钻设计井眼。已完钻井眼可查看历史结果。'

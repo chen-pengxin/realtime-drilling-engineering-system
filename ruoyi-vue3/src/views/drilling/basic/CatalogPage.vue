@@ -16,7 +16,7 @@
             <el-descriptions :column="publicMetaColumns" border>
               <el-descriptions-item label="名称">{{ nodeLabel(selectedNode) }}</el-descriptions-item>
               <el-descriptions-item label="编码">{{ selectedNode.node_code || selectedNode.wellbore_code || '—' }}</el-descriptions-item>
-              <el-descriptions-item label="施工状态">{{ statusLabels[selectedNode.engineering_status] || '未填写' }}</el-descriptions-item>
+              <el-descriptions-item label="井眼状态">{{ wellboreStatusLabel(selectedNode) }}</el-descriptions-item>
               <el-descriptions-item label="资料状态">{{ nodeStateLabel(selectedNode.status) }}</el-descriptions-item>
             </el-descriptions>
             <div class="wellbore-public-actions"><el-button v-if="canEditNode" icon="Edit" @click="openEditDialog">编辑井眼</el-button></div>
@@ -46,7 +46,7 @@
           </section>
           <section v-else-if="activeTab === 'children'" class="content-section">
             <div class="section-toolbar basic-toolbar"><div><el-button v-if="canAddNode" type="primary" plain icon="Plus" @click="openNodeDialog">{{ addNodeLabel }}</el-button></div></div>
-            <el-table :data="children" v-loading="contentLoading" border @row-click="selectChild"><el-table-column label="名称" min-width="240"><template #default="s"><el-button link type="primary" @click.stop="selectChild(s.row)">{{ nodeLabel(s.row) }}</el-button></template></el-table-column><el-table-column label="类别" width="140"><template #default="s">{{ nodeTypeLabels[s.row.node_type] }}</template></el-table-column><el-table-column v-if="selectedNode.node_type==='WELL'" label="井眼状态" width="120"><template #default="s">{{ statusLabels[s.row.engineering_status] || '未填写' }}</template></el-table-column><el-table-column label="资料状态" width="100"><template #default="s">{{ nodeStateLabel(s.row.status) }}</template></el-table-column><el-table-column label="操作" width="100"><template #default="s"><el-button v-if="canDeleteNode(s.row)" link type="danger" @click.stop="deleteNode(s.row)">删除</el-button></template></el-table-column></el-table>
+            <el-table :data="children" v-loading="contentLoading" border @row-click="selectChild"><el-table-column label="名称" min-width="240"><template #default="s"><el-button link type="primary" @click.stop="selectChild(s.row)">{{ nodeLabel(s.row) }}</el-button></template></el-table-column><el-table-column label="类别" width="140"><template #default="s">{{ nodeTypeLabels[s.row.node_type] }}</template></el-table-column><el-table-column v-if="selectedNode.node_type==='WELL'" label="井眼状态" width="120"><template #default="s">{{ wellboreStatusLabel(s.row) }}</template></el-table-column><el-table-column label="资料状态" width="100"><template #default="s">{{ nodeStateLabel(s.row.status) }}</template></el-table-column><el-table-column label="操作" width="100"><template #default="s"><el-button v-if="canDeleteNode(s.row)" link type="danger" @click.stop="deleteNode(s.row)">删除</el-button></template></el-table-column></el-table>
             <el-empty v-if="!children.length&&!contentLoading" description="当前层级暂无下级数据" />
           </section>
           <section v-else-if="activeTab === 'files'" class="content-section">
@@ -102,7 +102,7 @@
         <el-form-item :label="nameLabel(nodeForm.nodeType)" required><el-input v-model="nodeForm.name" maxlength="255" /></el-form-item>
         <el-form-item :label="nodeForm.nodeType==='WELL'?'井号':'编码'"><el-input v-model="nodeForm.code" maxlength="128" placeholder="留空时使用名称" /></el-form-item>
         <el-form-item v-if="nodeForm.nodeType==='WELLBORE'" label="分支起始井眼"><WellboreSelect v-model="nodeForm.parentWellboreId" :rows="parentBoreRows" placeholder="主井眼留空" /></el-form-item>
-        <el-form-item v-if="nodeForm.nodeType==='WELLBORE'" label="井眼状态"><el-select v-model="nodeForm.engineeringStatus"><el-option v-for="(label,key) in statusLabels" :key="key" :label="label" :value="key" /></el-select></el-form-item>
+        <el-form-item v-if="nodeForm.nodeType==='WELLBORE'" label="井眼状态"><el-select v-model="nodeForm.engineeringStatus" placeholder="请选择"><el-option v-for="(label,key) in statusLabels" :key="key" :label="label" :value="key" /></el-select></el-form-item>
       </el-form>
       <template #footer><el-button @click="nodeOpen=false">取 消</el-button><el-button type="primary" :loading="saving" @click="saveNode">确 定</el-button></template>
     </ResizableDialog>
@@ -113,7 +113,7 @@
         <el-form-item :label="nameLabel(editTarget?.node_type)" required><el-input v-model="editForm.name" maxlength="255" /></el-form-item>
         <el-form-item v-if="editTarget?.node_type==='WELLBORE'" label="编码" required><el-input v-model="editForm.code" maxlength="128" /></el-form-item>
         <template v-if="editTarget?.node_type==='WELL'"><el-form-item label="井型"><el-select v-model="editForm.wellType" style="width:100%"><el-option v-for="item in wellTypeOptions" :key="item.value" :label="item.label" :value="item.value" /></el-select></el-form-item><el-form-item label="井位置"><el-input v-model="editForm.location" maxlength="255" /></el-form-item><el-form-item label="省份"><el-select v-model="editForm.province" filterable clearable style="width:100%"><el-option v-for="item in provinceOptions" :key="item" :label="item" :value="item" /></el-select></el-form-item><el-form-item label="坐标系"><el-select v-model="editForm.coordinateSystem" filterable style="width:100%"><el-option v-for="item in coordinateOptions" :key="item.value" :label="item.label" :value="item.value" /></el-select></el-form-item><el-form-item label="井口横坐标"><QuantityInput quantity="length" canonical-unit="m" v-model="editForm.wellheadE" :controls="false" style="width:100%" /></el-form-item><el-form-item label="井口纵坐标"><QuantityInput quantity="length" canonical-unit="m" v-model="editForm.wellheadN" :controls="false" style="width:100%" /></el-form-item><el-form-item label="井口垂深"><QuantityInput quantity="length" canonical-unit="m" v-model="editForm.wellheadTvd" :controls="false" style="width:100%" /></el-form-item><el-form-item label="磁偏角"><QuantityInput quantity="angle" canonical-unit="deg" v-model="editForm.magneticDeclination" :controls="false" style="width:100%" /></el-form-item><el-form-item label="子午线收敛角"><QuantityInput quantity="angle" canonical-unit="deg" v-model="editForm.meridianConvergence" :controls="false" style="width:100%" /></el-form-item><el-form-item label="作业单位"><el-input v-model="editForm.operatorName" maxlength="128" /></el-form-item><el-form-item label="所属构造"><el-input v-model="editForm.structuralPosition" maxlength="255" /></el-form-item></template>
-        <el-form-item v-if="editTarget?.node_type==='WELLBORE'" label="井眼状态"><el-select v-model="editForm.engineeringStatus"><el-option v-for="(label,key) in statusLabels" :key="key" :label="label" :value="key" /></el-select></el-form-item>
+        <el-form-item v-if="editTarget?.node_type==='WELLBORE'" label="井眼状态"><el-select v-model="editForm.engineeringStatus" placeholder="请选择"><el-option v-for="(label,key) in statusLabels" :key="key" :label="label" :value="key" /></el-select></el-form-item>
         <template v-if="editTarget?.node_type==='WELL'"><el-form-item v-for="item in wellAdditionalFields" :key="item.key" :label="item.numeric?item.label.replace(/[（(].*[）)]$/,''):item.label"><QuantityInput :quantity="item.key" v-if="item.numeric" v-model="editForm.wellMetadata[item.key]" :min="0" :controls="false"/><el-select v-else-if="item.key==='well_category'" v-model="editForm.wellMetadata[item.key]" filterable clearable><el-option v-for="name in wellCategoryOptions" :key="name" :label="name" :value="name"/></el-select><el-input v-else v-model="editForm.wellMetadata[item.key]" maxlength="255"/></el-form-item></template>
         <el-form-item label="资料状态"><el-select v-model="editForm.status"><el-option label="启用" value="ACTIVE" /><el-option label="归档" value="ARCHIVED" /></el-select></el-form-item>
       </el-form>
@@ -147,6 +147,7 @@
   </DrillingPageFrame>
 </template>
 <script setup>
+import {wellboreStates, selectionStatus, wellboreStatusLabel} from '@/utils/engineeringSelection'
 import EngineeringEquipmentTables from './survey/EngineeringEquipmentTables.vue'
 import {useDrillingContext as useUnitContext} from '../composables/useDrillingContext'
 import {canonicalTrajectoryRates,canonicalQuantity,displayQuantity,fieldDimension} from '@/utils/engineeringUnits'
@@ -181,7 +182,7 @@ import SurveyParametersDialog from './survey/SurveyParametersDialog.vue'
 import { listAccounts } from '@/api/access'
 const catalogData=ref(),trajectoryParametersDialog=ref(),sourcePreview=ref(),sourceOriginalPreview=ref(),sourceUpload=ref(),sourceReviewLibrary=ref(),reviewFieldId=ref(null),route=useRoute()
 const nodeTarget=ref(null),editTarget=ref(null),catalogTarget=ref(null),revisionTarget=ref(null),dataLinkTarget=ref(null),targetOpen=ref(false),filesOpen=ref(false),targetEditId=ref(null),targetLoading=ref(false),targetSaving=ref(false),targetRows=ref([]),targetPointRows=ref([]),targetPointLoading=ref(false),targetPointVersionId=ref(null),targetPointOpen=ref(false),targetPointSaving=ref(false),targetPointEdit=ref(null),targetForm=reactive({name:'',type:'CIRCLE',elevation:null,north:null,east:null,tvd:null,closureDistance:null,closureAzimuth:null,radius:null,longitudinalTolerance:null,lateralTolerance:null,verticalTolerance:null,axisAzimuth:0,dipAngle:0,dipDirection:0,remark:''})
-const statusLabels={UNPLANNED:'待规划',PLANNED:'已规划',DRILLING:'正在钻进',SUSPENDED:'暂停',COMPLETED:'已完成',ABANDONED:'废弃',UNKNOWN:'未填写'}
+const statusLabels=Object.fromEntries(wellboreStates.map(state=>[state.value,state.label]))
 const catalogConstructionLabels={UNPLANNED:'未完成',COMPLETED:'完成',PLANNED:'已规划',DRILLING:'正在钻进',SUSPENDED:'暂停'}
 const emptyCatalogForm=()=>({code:'',name:'',province:'',authorizedUser:'',location:'',operatorName:'',structuralPosition:'',constructionStatus:'UNPLANNED',enabled:'1',description:''})
 const provinceOptions=['北京市','天津市','河北省','山西省','内蒙古自治区','辽宁省','吉林省','黑龙江省','上海市','江苏省','浙江省','安徽省','福建省','江西省','山东省','河南省','湖北省','湖南省','广东省','广西壮族自治区','海南省','重庆市','四川省','贵州省','云南省','西藏自治区','陕西省','甘肃省','青海省','宁夏回族自治区','新疆维吾尔自治区','香港特别行政区','澳门特别行政区','台湾省']
@@ -190,7 +191,7 @@ const wellTypeOptions=[{label:'直井',value:'VERTICAL'},{label:'定向井',valu
 const wellCategoryOptions=computed(()=>[...new Set(['探井','评价井','开发井','开发评价井','注入井','观察井','试验井',...nodes.value.map(node=>node.well_metadata?.well_category),editForm.wellMetadata?.well_category].filter(Boolean))])
 
 import {useDrillingContext} from '../composables/useDrillingContext'
-const {fields,fieldId,loadFields}=useDrillingContext(),user=useUserStore(),loading=ref(false),contentLoading=ref(false),treeRef=ref(),treeKeyword=ref(''),activeTab=ref(route.query.tab||'basicData'),selectedNode=ref(null),nodes=ref([]),files=ref([]),fileSelection=ref([]),revisions=ref([]),children=ref([]),trajectoryVersions=ref([]),inlineDetail=ref(null),fileHistory=ref([]),revisionDetail=ref(null),total=ref(0),query=reactive({pageNum:1,pageSize:20,keyword:'',role:'',trajectoryKind:'',sort:'date',order:'desc'}),nodeOpen=ref(false),editOpen=ref(false),catalogOpen=ref(false),revisionOpen=ref(false),fileHistoryOpen=ref(false),revisionDetailOpen=ref(false),dataLinkOpen=ref(false),saving=ref(false),catalogMode=ref('create'),catalogType=ref('field'),catalogForm=reactive(emptyCatalogForm()),nodeForm=reactive({nodeType:'WELL',name:'',code:'',parentId:null,fieldId:null,parentWellboreId:null,entityKind:'WELL',engineeringStatus:'UNPLANNED'}),editForm=reactive({name:'',code:'',status:'ACTIVE',expectedVersion:1,wellType:'',location:'',province:'',coordinateSystem:'LOCAL_ENU',wellheadN:null,wellheadE:null,wellheadTvd:null,magneticDeclination:null,meridianConvergence:null,operatorName:'',structuralPosition:''}),revisionForm=reactive({businessRevision:'',outcomeName:'',phase:'PLAN',note:''}),selectedRevisionId=ref(null),selectedDataVersionId=ref(null),selectedDataLabel=ref(''),userOptions=ref([])
+const {fields,fieldId,loadFields}=useDrillingContext(),user=useUserStore(),loading=ref(false),contentLoading=ref(false),treeRef=ref(),treeKeyword=ref(''),activeTab=ref(route.query.tab||'basicData'),selectedNode=ref(null),nodes=ref([]),files=ref([]),fileSelection=ref([]),revisions=ref([]),children=ref([]),trajectoryVersions=ref([]),inlineDetail=ref(null),fileHistory=ref([]),revisionDetail=ref(null),total=ref(0),query=reactive({pageNum:1,pageSize:20,keyword:'',role:'',trajectoryKind:'',sort:'date',order:'desc'}),nodeOpen=ref(false),editOpen=ref(false),catalogOpen=ref(false),revisionOpen=ref(false),fileHistoryOpen=ref(false),revisionDetailOpen=ref(false),dataLinkOpen=ref(false),saving=ref(false),catalogMode=ref('create'),catalogType=ref('field'),catalogForm=reactive(emptyCatalogForm()),nodeForm=reactive({nodeType:'WELL',name:'',code:'',parentId:null,fieldId:null,parentWellboreId:null,entityKind:'WELL',engineeringStatus:''}),editForm=reactive({name:'',code:'',status:'ACTIVE',expectedVersion:1,wellType:'',location:'',province:'',coordinateSystem:'LOCAL_ENU',wellheadN:null,wellheadE:null,wellheadTvd:null,magneticDeclination:null,meridianConvergence:null,operatorName:'',structuralPosition:''}),revisionForm=reactive({businessRevision:'',outcomeName:'',phase:'PLAN',note:''}),selectedRevisionId=ref(null),selectedDataVersionId=ref(null),selectedDataLabel=ref(''),userOptions=ref([])
 const stationColumns=[['md','MD（m）'],['inclination','井斜角（°）'],['azimuth','方位角（°）'],['tvd','垂深 TVD（m）'],['north','北坐标 N/S（m）'],['east','东坐标 E/W（m）'],['closure_distance','水平位移/闭合距（m）'],['closure_azimuth','水平位移方位/闭合方位（°）'],['horizontal_length','水平长度/视平长（m）'],['dogleg','井眼曲率（°/30m）'],['curvature','曲率（1/m）'],['remark','备注']]
 const sortedInlineStations=computed(()=>[...(inlineDetail.value?.stations||[])].sort((a,b)=>Number(a.md)-Number(b.md)))
 const contentRef=ref();const {width:contentWidth}=useElementSize(contentRef);const publicMetaColumns=computed(()=>contentWidth.value>1100?4:contentWidth.value>650?2:1)
@@ -315,7 +316,7 @@ function wellDisplayFields(node){
     {key:'meridian_convergence',label:'子午线收敛角（°）',value:value('meridian_convergence')},
     {key:'operator_name',label:'作业单位',value:value('well_operator_name')||value('operator_name')},
     {key:'structural_position',label:'所属构造',value:value('well_structural_position')||value('structural_position')},
-    {key:'well_status',label:'施工状态',value:statusLabels[node?.well_status]||node?.well_status||'未填写'},
+    {key:'well_status',label:'施工状态',value:wellboreStatusLabel({engineering_status:node?.well_status})},
     {key:'status',label:'资料状态',value:nodeStateLabel(node?.status)}
   ]
 }
@@ -426,19 +427,21 @@ function openNodeDialog(type){
       Object.assign(catalogForm,emptyCatalogForm());catalogOpen.value=true;return
     }
     nodeTarget.value=target
-    Object.assign(nodeForm,{nodeType:target.nodeType,name:'',code:'',parentId:target.parentId,fieldId:target.fieldId,parentWellboreId:null,entityKind:'WELL',engineeringStatus:'UNPLANNED'})
+    Object.assign(nodeForm,{nodeType:target.nodeType,name:'',code:'',parentId:target.parentId,fieldId:target.fieldId,parentWellboreId:null,entityKind:'WELL',engineeringStatus:''})
     nodeOpen.value=true
   }catch(e){ElMessage.warning(message(e))}
 }
 function openBlockDialog(){catalogTarget.value=null;catalogMode.value='create';catalogType.value='block';Object.assign(catalogForm,emptyCatalogForm());catalogOpen.value=true}
 async function saveNode(){
   if(saving.value)return
+  if(nodeForm.nodeType==='WELLBORE'&&!statusLabels[nodeForm.engineeringStatus])return ElMessage.warning('请选择井眼状态')
   if(!nodeForm.name.trim())return ElMessage.warning(`请输入${nameLabel(nodeForm.nodeType)}`)
   const target=nodeTarget.value
   if(!target?.fieldId||!target.parentId)return ElMessage.warning('请重新选择所属工程目录')
   saving.value=true
   try{
     const payload={...nodeForm,name:nodeForm.name.trim(),fieldId:target.fieldId,parentId:target.parentId,nodeType:target.nodeType}
+    if(target.nodeType!=='WELLBORE')delete payload.engineeringStatus
     const created=await createLibraryNode(target.fieldId,payload)
     nodeOpen.value=false;await load();const row=nodes.value.find(n=>Number(n.node_id)===Number(created.node_id));if(row)await selectNode(row)
     ElMessage.success(`${nodeTypeLabels[target.nodeType]}已新增`)
@@ -450,10 +453,11 @@ function openEditDialog(){
     catalogTarget.value={node:{...n},path:nodePath(n).map(item=>({...item}))};catalogMode.value='edit';catalogType.value=n.node_type==='BLOCK'?'block':'field'
     Object.assign(catalogForm,{...emptyCatalogForm(),code:n.node_code||'',name:n.node_name||'',province:n.province||'',authorizedUser:n.authorized_user||'',location:n.location||'',operatorName:n.operator_name||'',structuralPosition:n.structural_position||'',constructionStatus:n.construction_status||'UNPLANNED',enabled:n.enabled==null?'1':String(n.enabled),description:n.description||''});catalogOpen.value=true;return
   }
-  editTarget.value={...n};Object.assign(editForm,{wellMetadata:{...(n.well_metadata||{})},name:nodeLabel(n),code:n.node_code||n.wellbore_code||'',status:n.status,expectedVersion:n.row_version,engineeringStatus:n.engineering_status||'UNKNOWN',wellType:n.well_type||'',location:n.well_location||n.location||'',province:n.well_metadata?.province||'',coordinateSystem:n.well_metadata?.coordinate_system||'LOCAL_ENU',wellheadN:n.wellhead_n??null,wellheadE:n.wellhead_e??null,wellheadTvd:n.wellhead_tvd??null,magneticDeclination:n.magnetic_declination??null,meridianConvergence:n.meridian_convergence??null,operatorName:n.well_operator_name||n.operator_name||'',structuralPosition:n.well_structural_position||n.structural_position||''});editOpen.value=true
+  editTarget.value={...n};Object.assign(editForm,{wellMetadata:{...(n.well_metadata||{})},name:nodeLabel(n),code:n.node_code||n.wellbore_code||'',status:n.status,expectedVersion:n.row_version,engineeringStatus:statusLabels[selectionStatus(n)]?selectionStatus(n):'',wellType:n.well_type||'',location:n.well_location||n.location||'',province:n.well_metadata?.province||'',coordinateSystem:n.well_metadata?.coordinate_system||'LOCAL_ENU',wellheadN:n.wellhead_n??null,wellheadE:n.wellhead_e??null,wellheadTvd:n.wellhead_tvd??null,magneticDeclination:n.magnetic_declination??null,meridianConvergence:n.meridian_convergence??null,operatorName:n.well_operator_name||n.operator_name||'',structuralPosition:n.well_structural_position||n.structural_position||''});editOpen.value=true
 }
 async function saveEdit(){
   if(saving.value||!editTarget.value)return
+  if(editTarget.value.node_type==='WELLBORE'&&!statusLabels[editForm.engineeringStatus])return ElMessage.warning('请选择井眼状态')
   if(!editForm.name.trim())return ElMessage.warning('请输入名称')
   saving.value=true
   try{

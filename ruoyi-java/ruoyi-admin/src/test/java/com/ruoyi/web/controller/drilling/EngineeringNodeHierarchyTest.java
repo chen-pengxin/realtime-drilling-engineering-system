@@ -42,10 +42,15 @@ class EngineeringNodeHierarchyTest {
     assertThrows(IllegalArgumentException.class,()->EngineeringNodeHierarchy.updateParent(old,null));
   }
 
-  @Test void wellboreStatusDefaultsAndAllEngineeringStatesRemainAvailable() {
-    assertEquals("UNPLANNED",EngineeringNodeHierarchy.engineeringStatus(null,"UNPLANNED"));
-    for(String status:new String[]{"UNPLANNED","PLANNED","DRILLING","SUSPENDED","COMPLETED","ABANDONED","UNKNOWN"})
+  @Test void onlyThreeClassificationsCanBeExplicitlySavedAndUnrelatedEditsPreserveLegacyValues() {
+    assertEquals("UNKNOWN",EngineeringNodeHierarchy.engineeringStatus(null,"UNKNOWN"));
+    assertEquals("SUSPENDED",EngineeringNodeHierarchy.engineeringStatus(null,"SUSPENDED"));
+    for(String status:new String[]{"PLANNED","DRILLING","COMPLETED"})
       assertEquals(status,EngineeringNodeHierarchy.engineeringStatus(status,"UNKNOWN"));
-    assertThrows(IllegalArgumentException.class,()->EngineeringNodeHierarchy.engineeringStatus("ACTIVE","UNKNOWN"));
+    for(String status:new String[]{"ACTIVE","UNPLANNED","SUSPENDED","ABANDONED","UNKNOWN",""})
+      assertThrows(IllegalArgumentException.class,()->EngineeringNodeHierarchy.engineeringStatus(status,"UNKNOWN"));
+    assertEquals("PLANNED",WellboreEngineeringStatus.classification("UNPLANNED"));
+    assertEquals("DRILLING",WellboreEngineeringStatus.classification("SUSPENDED"));
+    assertEquals("COMPLETED",WellboreEngineeringStatus.classification("ABANDONED"));
   }
 }

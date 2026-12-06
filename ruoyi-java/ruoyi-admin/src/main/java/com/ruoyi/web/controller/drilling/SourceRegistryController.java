@@ -266,7 +266,7 @@ public class SourceRegistryController {
         LEFT JOIN drilling_trajectory_head d ON d.wellbore_id=b.wellbore_id AND d.trajectory_kind='DESIGN'
         LEFT JOIN drilling_trajectory_version av ON av.survey_version_id=a.survey_version_id
         LEFT JOIN drilling_trajectory_version dv ON dv.survey_version_id=d.survey_version_id
-        WHERE x.field_id=? AND w.status<>'ARCHIVED' AND LEFT(w.well_code,17)<>'__ARCHIVED_ALIAS_' AND b.engineering_status<>'ABANDONED'
+        WHERE x.field_id=? AND w.status<>'ARCHIVED' AND LEFT(w.well_code,17)<>'__ARCHIVED_ALIAS_' AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.field_id=x.field_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED')
           AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.field_id=w.field_id
             AND en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')
         ORDER BY w.well_code,b.wellbore_code
@@ -384,11 +384,8 @@ public class SourceRegistryController {
       @RequestBody Map<String, Object> body) {
     writeBore(fieldId,wellboreId);
     var current=bore(fieldId, wellboreId);
-    String status = required(body, "engineeringStatus", 32);
+    String status = WellboreEngineeringStatus.require(body.get("engineeringStatus"));
     EngineeringUsageGuard.requireStatusChange(db,wellboreId,Objects.toString(current.get("engineering_status"),"UNKNOWN"),status);
-    if (!Set.of(
-            "UNPLANNED", "PLANNED", "DRILLING", "SUSPENDED", "COMPLETED", "ABANDONED", "UNKNOWN")
-        .contains(status)) throw new IllegalArgumentException("无效施工状态");
     db.update(
         "UPDATE drilling_wellbore SET"
             + " engineering_status=?,reference_json=COALESCE(?,reference_json),update_time=NOW()"
@@ -1683,7 +1680,7 @@ public class SourceRegistryController {
       var body = new LinkedHashMap<String,Object>();
       body.put("fieldId", resolvedFieldId); body.put("parentId", wellNode.get("node_id"));
       body.put("nodeType", "WELLBORE"); body.put("name", boreCode); body.put("code", boreCode);
-      body.put("engineeringStatus", "UNPLANNED"); body.put("entityKind", "UNKNOWN");
+      body.put("entityKind", "UNKNOWN");
       resolvedNodeId = id(engineeringLibrary.createNode(body).get("node_id"));
     } else resolvedNodeId = id(existingBore.get(0).get("node_id"));
     confirmed.put("resolved_wellbore_id", db.queryForObject("SELECT wellbore_id FROM drilling_engineering_node WHERE node_id=?", Long.class, resolvedNodeId));
@@ -2372,7 +2369,7 @@ public class SourceRegistryController {
           LEFT JOIN available dv ON dv.survey_version_id=dh.survey_version_id
           LEFT JOIN available pv ON pv.survey_version_id=n.pinned_version_id
           WHERE x.field_id=? AND b.wellbore_id<>? AND w.status<>'ARCHIVED'
-            AND LEFT(w.well_code,17)<>'__ARCHIVED_ALIAS_' AND b.engineering_status<>'ABANDONED'
+            AND LEFT(w.well_code,17)<>'__ARCHIVED_ALIAS_' AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.field_id=x.field_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED')
             AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.field_id=w.field_id
               AND en.well_id=w.well_id AND en.node_type='WELL'
               AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')

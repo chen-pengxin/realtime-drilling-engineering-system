@@ -26,7 +26,7 @@ final class EngineeringUsageGuard {
     if(links>0)throw new ResponseStatusException(HttpStatus.CONFLICT,"井眼存在邻井关系，禁止删除、归档或废弃；请先处理相关引用");
   }
   static void requireStatusChange(JdbcTemplate db,Long bore,String oldStatus,String next){
-    if(Objects.equals(oldStatus,next))return;
+    if(Objects.equals(WellboreEngineeringStatus.classification(oldStatus),WellboreEngineeringStatus.classification(next)))return;
     if(Set.of("ABANDONED","UNPLANNED","PLANNED","UNKNOWN").contains(next))requireBoreAvailable(db,bore);
     int tasks=count(db,"SELECT (SELECT COUNT(*) FROM trajectory_plan WHERE well_id=(SELECT well_id FROM drilling_wellbore WHERE wellbore_id=?) AND status IN ('QUEUED','RUNNING','PENDING'))+(SELECT COUNT(*) FROM prediction_task WHERE well_id=(SELECT well_id FROM drilling_wellbore WHERE wellbore_id=?) AND status IN ('QUEUED','RUNNING','PENDING'))+(SELECT COUNT(*) FROM anti_collision_task t JOIN anti_collision_task_well w ON w.task_id=t.task_id JOIN drilling_trajectory_version v ON v.survey_version_id=w.survey_version_id WHERE v.wellbore_id=? AND t.status IN ('QUEUED','RUNNING','PENDING'))",bore,bore,bore);
     if(tasks>0)throw new ResponseStatusException(HttpStatus.CONFLICT,"井眼仍有执行中的评价、预测或再规划任务，暂不能修改施工状态");

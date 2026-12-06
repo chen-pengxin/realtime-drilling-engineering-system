@@ -6,7 +6,11 @@ export const wellboreStates = [
 
 export function selectionStatus(row) {
   const status = row?.engineering_status
-  return status === 'UNPLANNED' ? 'PLANNED' : status
+  return ({ UNPLANNED: 'PLANNED', SUSPENDED: 'DRILLING', ABANDONED: 'COMPLETED' })[status] || status
+}
+
+export function wellboreStatusLabel(row) {
+  return wellboreStates.find(state => state.value === selectionStatus(row))?.label || '—'
 }
 
 export function catalogWellbores(nodes = []) {

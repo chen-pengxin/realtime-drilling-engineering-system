@@ -5,11 +5,17 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 class SourceImportPolicyTest {
+  @Test void importedConstructionStagesUseTheSameThreeClassifications(){
+    for(String value:List.of("设计井","待规划","UNPLANNED"))assertEquals("PLANNED",SourceImportPolicy.constructionStatus(value));
+    for(String value:List.of("正钻井","暂停","SUSPENDED"))assertEquals("DRILLING",SourceImportPolicy.constructionStatus(value));
+    for(String value:List.of("已钻井","废弃","ABANDONED"))assertEquals("COMPLETED",SourceImportPolicy.constructionStatus(value));
+    assertNull(SourceImportPolicy.constructionStatus("未注明"));
+  }
   @Test void constructionStateComesFromAnExplicitRecognizedSourceValue(){
     assertEquals("COMPLETED",SourceImportPolicy.constructionStatus("已完成"));
     assertEquals("DRILLING",SourceImportPolicy.constructionStatus("正钻"));
     assertEquals("PLANNED",SourceImportPolicy.constructionStatus("待钻"));
-    assertEquals("SUSPENDED",SourceImportPolicy.constructionStatus("暂停钻进"));
+    assertEquals("DRILLING",SourceImportPolicy.constructionStatus("暂停钻进"));
     assertEquals("COMPLETED",SourceImportPolicy.constructionStatus(" completed "));
     assertNull(SourceImportPolicy.constructionStatus(null));
     assertNull(SourceImportPolicy.constructionStatus("未确认"));
