@@ -1,0 +1,63 @@
+{
+  "successful_plan": [
+    {
+      "plan_id": 1463,
+      "status": "SUCCESS",
+      "feasible": "true",
+      "stop_reason": "\"CONVERGED\"",
+      "segments": 3,
+      "has_collision": 0
+    }
+  ],
+  "single_context": [
+    {
+      "task_type": "COLLISION",
+      "source_id": 6170,
+      "records": 1
+    },
+    {
+      "task_type": "PREDICTION",
+      "source_id": 3326,
+      "records": 1
+    },
+    {
+      "task_type": "REPLANNING",
+      "source_id": 1463,
+      "records": 1
+    }
+  ],
+  "compact_confirmation_log": [
+    {
+      "action": "CONFIRM_SOURCE_REVIEW",
+      "contains_full_confirmation": 0,
+      "source_id": "2008",
+      "has_hash": 1
+    }
+  ],
+  "files": [
+    {
+      "file_id": 1736,
+      "object_key": "drilling-files/78/cf2b782f-f975-4117-a83d-8e58ab91f0fd.csv",
+      "sha256": "b073bfec879288f001525dbd69133acd366c52c66ce22c766564ec70252e9493",
+      "file_size": 154
+    },
+    {
+      "file_id": 1737,
+      "object_key": "drilling-files/78/6ea543ad-dec2-4587-a900-b6a21c2d265f.csv",
+      "sha256": "b073bfec879288f001525dbd69133acd366c52c66ce22c766564ec70252e9493",
+      "file_size": 154
+    },
+    {
+      "file_id": 1738,
+      "object_key": "drilling-files/78/220aa14f-4ba3-4034-b010-a03043538924.csv",
+      "sha256": "b073bfec879288f001525dbd69133acd366c52c66ce22c766564ec70252e9493",
+      "file_size": 154
+    },
+    {
+      "file_id": 1739,
+      "object_key": "drilling-files/78/e0aae10c-befe-4e55-a949-7264af67d7bb.csv",
+      "sha256": "692af811147e80ffdcc042d3131644a77ff71cb948cf9c8e6a0a6544d169b046",
+      "file_size": 99
+    }
+  ]
+}

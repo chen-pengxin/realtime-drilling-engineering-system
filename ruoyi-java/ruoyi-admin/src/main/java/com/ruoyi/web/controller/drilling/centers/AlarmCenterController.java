@@ -94,7 +94,7 @@ public class AlarmCenterController {
             ShiroUtils.getLoginName(),
             fieldId,
             id);
-      s.audit(fieldId, action.toUpperCase(), "ALARM", id, Map.of("before", r.get("status")));
+      s.logOperation(fieldId, action.toUpperCase(), "ALARM", id, Map.of("before", r.get("status")));
     }
     return Map.of("code", 200, "count", rows.size());
   }
@@ -105,7 +105,7 @@ public class AlarmCenterController {
       @RequestParam Long fieldId, @RequestBody Map<String, Object> b) {
     List<Map<String, Object>> rows = new ArrayList<>();
     for (String id : BusinessCenterSupport.keys(b)) rows.add(s.row(SOURCE, fieldId, id, false));
-    s.audit(fieldId, "EXPORT", "ALARM", null, b);
+    s.logOperation(fieldId, "EXPORT", "ALARM", null, b);
     return BusinessCenterSupport.csv(rows, "alarms.csv");
   }
 }

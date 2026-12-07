@@ -118,11 +118,6 @@ public class TrajectoryVersionSupport {
       if (bores.size() > 1) throw new IllegalArgumentException("同一井有多个井眼，请在井与测斜数据页面明确选择井眼后导入");
       if (bores.isEmpty()) {
         db.update(
-            "INSERT IGNORE INTO drilling_well_catalog(well_id,field_id,identity_key) SELECT"
-                + " w.well_id,p.field_id,w.well_code FROM drilling_well w JOIN drilling_field p"
-                + " ON p.field_id=w.field_id WHERE w.well_id=?",
-            well);
-        db.update(
             "INSERT INTO drilling_wellbore(well_id,wellbore_code,wellbore_name,engineering_status)"
                 + " SELECT well_id,'MAIN',well_name,'UNKNOWN' FROM drilling_well WHERE well_id=?",
             well);

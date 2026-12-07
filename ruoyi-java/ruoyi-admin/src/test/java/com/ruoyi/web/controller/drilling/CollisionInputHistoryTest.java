@@ -7,8 +7,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 class CollisionInputHistoryTest {
   @Test void immutableVersionsReplaceGeometryButFutureSuffixAndAnchorRemain() throws Exception {
-    var service=new CenterTaskSnapshots(new BusinessCenterSupport(new JdbcTemplate()));
-    var method=CenterTaskSnapshots.class.getDeclaredMethod("auditInput",String.class,Map.class);method.setAccessible(true);
+    var service=new TaskRunStore(new BusinessCenterSupport(new JdbcTemplate()));
+    var method=TaskRunStore.class.getDeclaredMethod("operationInput",String.class,Map.class);method.setAccessible(true);
     var anchor=Map.of("md",100,"north",0);
     var future=Map.of("md",110,"north",1,"predicted",true);
     var payload=Map.<String,Object>of("reference",Map.of("stations",List.of(Map.of("md",0),anchor,future)),"neighbors",List.of(Map.of("stations",List.of(Map.of("md",0)))),

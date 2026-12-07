@@ -22,7 +22,7 @@ class CollisionIncrementalRuntimeTest {
     var outbox=new AutomationOutbox(db);outbox.initialize();var configs=new EngineeringConfigService(db);
     var engine=new NativeEngineSupport(db);AutomationRuntimeTest.inject(engine,"url",System.getenv("RDES_INCREMENTAL_TEST_ENGINE"));
     var trajectories=new TrajectoryInputSupport(db,engine);var inputs=new AutomationInputs(db,trajectories,engine);
-    var snapshots=new CenterTaskSnapshots(new BusinessCenterSupport(db));AutomationRuntimeTest.inject(snapshots,"engineeringConfigs",configs);
+    var snapshots=new TaskRunStore(new BusinessCenterSupport(db));AutomationRuntimeTest.inject(snapshots,"engineeringConfigs",configs);
     var results=new AlgorithmResultStore(db,snapshots);results.initializeProfileBlocks();AutomationRuntimeTest.inject(results,"engineeringConfigs",configs);
     AutomationRuntimeTest.inject(results,"timingManager",tm);
     var versions=new TrajectoryVersionSupport(new SourceRegistrySupport(db));AutomationRuntimeTest.inject(versions,"automation",outbox);

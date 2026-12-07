@@ -23,9 +23,9 @@ public class VersionCenterController {
         CONCAT('再规划方案 #',plan_id),plan_id,status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time FROM trajectory_plan
       """;
   public static final String CHANGES =
-      "SELECT CAST(audit_id AS CHAR) record_key,audit_id record_id,field_id,resource_type"
+      "SELECT CAST(log_id AS CHAR) record_key,log_id record_id,field_id,resource_type"
           + " record_type,action title,create_time created_at,user_id"
-          + " operator,resource_id,detail_json FROM drilling_audit_log";
+          + " operator,resource_id,detail_json FROM drilling_operation_log";
   private final BusinessCenterSupport s;
 
   public VersionCenterController(BusinessCenterSupport s) {
@@ -145,9 +145,9 @@ public class VersionCenterController {
                   + "))";
           case "CONFIG" ->
               "q.record_key IN (SELECT CONCAT(task_type,':',source_id) FROM"
-                  + " drilling_center_snapshot WHERE field_id="
+                  + " drilling_task_run WHERE field_id="
                   + fieldId
-                  + " AND JSON_EXTRACT(config_snapshot_json,'$.config_version')="
+                  + " AND JSON_EXTRACT(config_json,'$.config_version')="
                   + id
                   + ")";
           case "PLAN" -> "q.record_key='REPLANNING:" + id + "'";
@@ -230,7 +230,7 @@ public class VersionCenterController {
       @RequestParam Long fieldId, @RequestBody Map<String, Object> b) {
     List<Map<String, Object>> rows = new ArrayList<>();
     for (String id : BusinessCenterSupport.keys(b)) rows.add(details(s, fieldId, id));
-    s.audit(fieldId, "EXPORT", "VERSION", null, b);
+    s.logOperation(fieldId, "EXPORT", "VERSION", null, b);
     return BusinessCenterSupport.json(rows, "versions.json");
   }
 }

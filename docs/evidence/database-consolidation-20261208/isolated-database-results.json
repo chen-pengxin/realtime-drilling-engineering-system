@@ -1,0 +1,164 @@
+{
+  "hierarchy": [
+    {
+      "block_name": "数据库回归测试区块",
+      "field_name": "数据库回归测试井组",
+      "well_name": "数据库回归测试井",
+      "wellbore_name": "测试井眼"
+    },
+    {
+      "block_name": "数据库回归测试区块",
+      "field_name": "数据库回归测试井组",
+      "well_name": "数据库验证邻井",
+      "wellbore_name": "邻井井眼"
+    }
+  ],
+  "stations": [
+    {
+      "survey_version_id": 2510,
+      "md": "0.000000",
+      "inclination": "0.000000",
+      "azimuth": "0.000000",
+      "north": "0.000000",
+      "east": "50.000000",
+      "tvd": "0.000000"
+    },
+    {
+      "survey_version_id": 2510,
+      "md": "100.000000",
+      "inclination": "0.000000",
+      "azimuth": "0.000000",
+      "north": "0.000000",
+      "east": "50.000000",
+      "tvd": "100.000000"
+    },
+    {
+      "survey_version_id": 2510,
+      "md": "200.000000",
+      "inclination": "1.000000",
+      "azimuth": "30.000000",
+      "north": "0.755731",
+      "east": "50.436321",
+      "tvd": "199.994923"
+    },
+    {
+      "survey_version_id": 2510,
+      "md": "300.000000",
+      "inclination": "2.000000",
+      "azimuth": "30.000000",
+      "north": "3.022692",
+      "east": "51.745152",
+      "tvd": "299.959387"
+    },
+    {
+      "survey_version_id": 2512,
+      "md": "0.000000",
+      "inclination": "0.000000",
+      "azimuth": "0.000000",
+      "north": "0.000000",
+      "east": "0.000000",
+      "tvd": "0.000000"
+    },
+    {
+      "survey_version_id": 2512,
+      "md": "100.000000",
+      "inclination": "0.000000",
+      "azimuth": "0.000000",
+      "north": "0.000000",
+      "east": "0.000000",
+      "tvd": "100.000000"
+    },
+    {
+      "survey_version_id": 2512,
+      "md": "200.000000",
+      "inclination": "1.000000",
+      "azimuth": "30.000000",
+      "north": "0.755731",
+      "east": "0.436321",
+      "tvd": "199.994923"
+    },
+    {
+      "survey_version_id": 2512,
+      "md": "300.000000",
+      "inclination": "2.000000",
+      "azimuth": "30.000000",
+      "north": "3.022692",
+      "east": "1.745152",
+      "tvd": "299.959387"
+    }
+  ],
+  "task_run_rows": [
+    {
+      "task_type": "PREDICTION",
+      "source_id": 3326,
+      "status": "LINKED",
+      "input_fields": 7,
+      "config_fields": 4
+    },
+    {
+      "task_type": "COLLISION",
+      "source_id": 6170,
+      "status": "LINKED",
+      "input_fields": 13,
+      "config_fields": 2
+    },
+    {
+      "task_type": "REPLANNING",
+      "source_id": 1462,
+      "status": "LINKED",
+      "input_fields": 31,
+      "config_fields": 2
+    }
+  ],
+  "review_storage": [
+    {
+      "source_id": 2008,
+      "status": "CONFIRMED",
+      "reuses_source_metadata": 1,
+      "has_confirmation": 1
+    },
+    {
+      "source_id": 2009,
+      "status": "CONFIRMED",
+      "reuses_source_metadata": 1,
+      "has_confirmation": 1
+    },
+    {
+      "source_id": 2010,
+      "status": "CONFIRMED",
+      "reuses_source_metadata": 1,
+      "has_confirmation": 1
+    },
+    {
+      "source_id": 2011,
+      "status": "CONFIRMED",
+      "reuses_source_metadata": 1,
+      "has_confirmation": 1
+    }
+  ],
+  "saved_collision": [
+    {
+      "task_id": 6170,
+      "status": "SUCCESS",
+      "end_to_end_seconds": "0.121594917"
+    }
+  ],
+  "saved_prediction": [
+    {
+      "prediction_id": 3326,
+      "status": "SUCCEEDED"
+    }
+  ],
+  "saved_plan": [
+    {
+      "plan_id": 1462,
+      "status": "FAILED"
+    }
+  ],
+  "log_sources": [
+    {
+      "source": "BUSINESS",
+      "rows_": 24
+    }
+  ]
+}

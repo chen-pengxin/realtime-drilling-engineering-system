@@ -18,15 +18,6 @@ CREATE TABLE IF NOT EXISTS drilling_automation_job (
  UNIQUE KEY uq_automation_job(event_id,wellbore_id,stage),
  KEY ix_automation_claim(status,available_at,job_id), KEY ix_automation_lease(status,lease_until)
 );
-CREATE TABLE IF NOT EXISTS drilling_automation_cursor (
- consumer VARCHAR(64) PRIMARY KEY, event_id BIGINT NOT NULL DEFAULT 0
-);
-INSERT IGNORE INTO drilling_automation_cursor(consumer,event_id) VALUES('closed-loop',0);
-CREATE TABLE IF NOT EXISTS drilling_automation_approval (
- field_id BIGINT PRIMARY KEY, policy_hash CHAR(64) NOT NULL, profiles_json LONGTEXT NOT NULL, approved_by VARCHAR(64) NOT NULL,
- approved_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
-);
-
 CREATE TABLE IF NOT EXISTS drilling_automation_scope (
  field_id BIGINT PRIMARY KEY, scope_hash CHAR(64) NOT NULL,
  updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)

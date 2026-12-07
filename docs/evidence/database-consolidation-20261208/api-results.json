@@ -1,0 +1,91 @@
+{
+  "checks": [
+    {
+      "method": "GET",
+      "path": "/api/drilling/fields/78/registry/wellbores/848/versions",
+      "status": 200,
+      "ms": 30
+    },
+    {
+      "method": "GET",
+      "path": "/api/drilling/centers/history/COLLISION:6170?fieldId=78",
+      "status": 200,
+      "ms": 52
+    },
+    {
+      "method": "GET",
+      "path": "/api/drilling/centers/history/REPLANNING:1462?fieldId=78",
+      "status": 200,
+      "ms": 16
+    },
+    {
+      "method": "GET",
+      "path": "/api/drilling/predictions?fieldId=78",
+      "status": 200,
+      "ms": 13
+    },
+    {
+      "method": "GET",
+      "path": "/api/operations/logs?fieldId=78",
+      "status": 200,
+      "ms": 14,
+      "code": 0
+    }
+  ],
+  "downloads": {
+    "original": {
+      "status": 200,
+      "bytes": 154,
+      "sha256": "b073bfec879288f001525dbd69133acd366c52c66ce22c766564ec70252e9493"
+    },
+    "restored": {
+      "status": 200,
+      "bytes": 172,
+      "sha256": "44dfca16363d701b69302f1b60826b4eafb0e66b7520a4a36ad460e4b6437d55"
+    }
+  },
+  "collision_status": "SUCCESS",
+  "collision_timing": {
+    "queue_and_upstream_seconds": 0,
+    "result_persistence_seconds": 0.017833958,
+    "gateway_snapshot_seconds": 0.005680458,
+    "algorithm_http_seconds": 0.028571459,
+    "origin": "MANUAL_REQUEST",
+    "algorithm_seconds": 0.021385000000009313,
+    "persistence_breakdown": {
+      "task_and_pairs_seconds": 0.008396667,
+      "alarms_seconds": 0.000968959,
+      "profile_blocks_seconds": 0.005243833
+    },
+    "mode": "MANUAL",
+    "gateway_authorization_seconds": 0.000834125,
+    "gateway_configuration_breakdown": {
+      "confirmation_total_seconds": 0.001521791,
+      "trajectory_input_binding_seconds": 0.065395084,
+      "engineering_defaults_cache_seconds": 0.000500666,
+      "field_defaults_total_seconds": 0.000741083,
+      "require_confirmation_total_seconds": 0.001552292,
+      "field_access_seconds": 0.000231833,
+      "request_policy_merge_seconds": 0.000166375
+    },
+    "end_to_end_seconds": 0.121594917,
+    "input_preparation_seconds": 0.0751895,
+    "completed_at_epoch_ms": 1796664148760,
+    "job_execution_seconds": 0.121594917,
+    "gateway_configuration_seconds": 0.067860542,
+    "scope": "REQUEST_TO_RESULT_COMMIT",
+    "started_at_epoch_ms": 1796664148638,
+    "job_started_at_epoch_ms": 1796664148638,
+    "gateway_validation_seconds": 0.000802,
+    "complete": true
+  },
+  "collision_profiles": 1,
+  "planning_status": "FAILED",
+  "predictions": [
+    {
+      "id": 3326,
+      "status": "SUCCEEDED"
+    }
+  ],
+  "log_count": 24
+}

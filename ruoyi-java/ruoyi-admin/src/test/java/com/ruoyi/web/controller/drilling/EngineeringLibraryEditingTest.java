@@ -52,7 +52,7 @@ class EngineeringLibraryEditingTest {
     @Override public Map<String,Object> node(Long id,boolean write){return new HashMap<>(record);}
     @Override public Map<String,Object> nodeInField(Long fieldId,Long nodeId,boolean write){return Map.of("node_id",nodeId,"field_id",fieldId,"node_type",nodeId<0?"FIELD":"WELL");}
     @Override void access(Long fieldId,boolean write){assertEquals(1L,fieldId);}
-    @Override void audit(Long fieldId,String action,Object detail){audits++;}
+    @Override void logOperation(Long fieldId,String action,Object detail){audits++;}
   }
 
   static final class RecordingJdbc extends JdbcTemplate {

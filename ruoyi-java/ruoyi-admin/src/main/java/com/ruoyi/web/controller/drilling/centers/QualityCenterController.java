@@ -63,7 +63,7 @@ public class QualityCenterController {
   public Map<String, Object> check(@RequestParam Long fieldId) {
     s.write(fieldId);
     events.synchronize(fieldId);
-    s.audit(fieldId, "CHECK", "DATA_QUALITY", null, Map.of());
+    s.logOperation(fieldId, "CHECK", "DATA_QUALITY", null, Map.of());
     return Map.of("code", 200);
   }
 
@@ -96,7 +96,7 @@ public class QualityCenterController {
           ShiroUtils.getLoginName(),
           fieldId,
           id);
-      s.audit(fieldId, "RESOLVE", "QUALITY", id, Map.of("status", status, "note", note));
+      s.logOperation(fieldId, "RESOLVE", "QUALITY", id, Map.of("status", status, "note", note));
     }
     return Map.of("code", 200, "count", keys.size());
   }
@@ -107,7 +107,7 @@ public class QualityCenterController {
       @RequestParam Long fieldId, @RequestBody Map<String, Object> b) {
     List<Map<String, Object>> rows = new ArrayList<>();
     for (String id : BusinessCenterSupport.keys(b)) rows.add(s.row(SOURCE, fieldId, id, false));
-    s.audit(fieldId, "EXPORT", "QUALITY", null, b);
+    s.logOperation(fieldId, "EXPORT", "QUALITY", null, b);
     return BusinessCenterSupport.csv(rows, "data-quality.csv");
   }
 }

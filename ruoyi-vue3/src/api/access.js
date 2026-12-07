@@ -11,7 +11,7 @@ export const deleteRole = id => request({ url: `/api/access/roles/${id}`, method
 export const getMe = () => request({ url: '/api/access/me' })
 export const changePassword = data => request({ url: '/api/access/me/password', method: 'put', data, headers: { repeatSubmit: false } })
 export const updateProfile = data => request({ url: '/api/access/me/profile', method: 'put', data })
-export const accountAudit = () => request({ url: '/api/access/audit' })
+export const accountLogs = () => request({ url: '/api/access/logs' })
 export const getDemo = module => request({ url: `/api/access/demo/${module}` })
 
 export const renameAccount = userName => request({ url: '/api/access/me/name', method: 'put', data: { userName } })

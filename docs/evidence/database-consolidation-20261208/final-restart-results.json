@@ -1,0 +1,28 @@
+[
+  {
+    "path": "/api/drilling/centers/history/REPLANNING:1463?fieldId=78",
+    "status": "SUCCESS",
+    "hasContext": true
+  },
+  {
+    "path": "/api/drilling/centers/history/COLLISION:6170?fieldId=78",
+    "status": "SUCCESS",
+    "hasContext": true
+  },
+  {
+    "path": "/api/drilling/predictions?fieldId=78",
+    "hasContext": false,
+    "count": 1
+  },
+  {
+    "path": "/api/operations/logs?fieldId=78",
+    "status": 0,
+    "hasContext": false,
+    "count": 28
+  },
+  {
+    "path": "/api/drilling/fields/78/registry/wellbores/848/versions",
+    "hasContext": false,
+    "count": 5
+  }
+]

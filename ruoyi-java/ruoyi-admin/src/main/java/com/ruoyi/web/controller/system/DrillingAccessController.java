@@ -50,7 +50,7 @@ public class DrillingAccessController {
         users.resetUserPwd(u);
         jdbc.update("UPDATE drilling_account_policy SET must_change_password=FALSE WHERE user_id=?",u.getUserId());
         ShiroUtils.setSysUser(users.selectUserById(u.getUserId()));
-        audit(u.getUserId(),"CHANGE_PASSWORD",Map.of()); return AjaxResult.success();
+        logOperation(u.getUserId(),"CHANGE_PASSWORD",Map.of()); return AjaxResult.success();
     }
     @PutMapping("/me/profile") @Transactional
     public AjaxResult profile(@RequestBody Map<String,Object> b) {
@@ -58,11 +58,11 @@ public class DrillingAccessController {
         policy.rename(id,displayName(b));
         jdbc.update("UPDATE sys_user SET email=?,phonenumber=?,update_time=NOW() WHERE user_id=?",
             optional(b,"email",50),optional(b,"phonenumber",11),id);
-        audit(id,"UPDATE_PROFILE",Map.of());return AjaxResult.success();
+        logOperation(id,"UPDATE_PROFILE",Map.of());return AjaxResult.success();
     }
     @PutMapping("/me/name") @Transactional public AjaxResult rename(@RequestBody Map<String,Object> b) {
         Long id=ShiroUtils.getUserId(); String name=displayName(b);
-        policy.rename(id,name);audit(id,"RENAME_ACCOUNT",Map.of("accountName",name));return AjaxResult.success();
+        policy.rename(id,name);logOperation(id,"RENAME_ACCOUNT",Map.of("accountName",name));return AjaxResult.success();
     }
     @GetMapping("/options") public AjaxResult options() {
         admin(); Map<String,Object> r=new LinkedHashMap<>();
@@ -105,7 +105,7 @@ public class DrillingAccessController {
         u.setSalt(ShiroUtils.randomSalt());u.setPassword(passwords.encryptPassword(login,DrillingAccountPolicy.INITIAL_PASSWORD,u.getSalt()));
         DrillingDataScope.current().validateAssignments(b);
         users.insertUser(u);DrillingDataScope.current().saveAssignments(u.getUserId(),b);jdbc.update("INSERT INTO drilling_account_identifier(identifier,user_id) VALUES(?,?)",login,u.getUserId());savePolicy(u.getUserId(),b,tier,true);members(u.getUserId(),b,tier);
-        audit(u.getUserId(),"CREATE_USER",Map.of("tier",tier));AuthorizationUtils.clearAllCachedAuthorizationInfo();return AjaxResult.success(Map.of("userId",u.getUserId(),"accountId",login,"accountName",login));
+        logOperation(u.getUserId(),"CREATE_USER",Map.of("tier",tier));AuthorizationUtils.clearAllCachedAuthorizationInfo();return AjaxResult.success(Map.of("userId",u.getUserId(),"accountId",login,"accountName",login));
     }
     @PutMapping("/users/{id}") @Transactional public AjaxResult update(@PathVariable Long id,@RequestBody Map<String,Object> b) {
         admin(); SysUser existing=exists(id);
@@ -119,18 +119,18 @@ public class DrillingAccessController {
         jdbc.update("DELETE FROM sys_user_role WHERE user_id=?",id);
         for(Long role:roles) jdbc.update("INSERT INTO sys_user_role(user_id,role_id) VALUES(?,?)",id,role);
         DrillingDataScope.current().saveAssignments(id,b);
-        savePolicy(id,b,tier,false);members(id,b,tier);audit(id,"UPDATE_USER",Map.of("tier",tier,"status",status));AuthorizationUtils.clearAllCachedAuthorizationInfo();return AjaxResult.success();
+        savePolicy(id,b,tier,false);members(id,b,tier);logOperation(id,"UPDATE_USER",Map.of("tier",tier,"status",status));AuthorizationUtils.clearAllCachedAuthorizationInfo();return AjaxResult.success();
     }
     @PutMapping("/users/{id}/reset-password") @Transactional public AjaxResult reset(@PathVariable Long id) {
         admin(); SysUser u=exists(id);if(id.equals(ShiroUtils.getUserId())) throw new IllegalArgumentException("请在个人中心修改自己的密码");
         u.setSalt(ShiroUtils.randomSalt());u.setPassword(passwords.encryptPassword(u.getLoginName(),DrillingAccountPolicy.INITIAL_PASSWORD,u.getSalt()));users.resetUserPwd(u);
         jdbc.update("UPDATE drilling_account_policy SET must_change_password=TRUE WHERE user_id=?",id);
-        audit(id,"RESET_PASSWORD",Map.of()); return AjaxResult.success("密码已重置为123456，用户下次登录后必须修改");
+        logOperation(id,"RESET_PASSWORD",Map.of()); return AjaxResult.success("密码已重置为123456，用户下次登录后必须修改");
     }
     @DeleteMapping("/users/{id}") @Transactional public AjaxResult delete(@PathVariable Long id) {
         admin();exists(id);if(id==1L || id.equals(ShiroUtils.getUserId())) throw new IllegalArgumentException("不能删除内置管理员或当前账号");
         users.deleteUserById(id);jdbc.update("UPDATE drilling_field_member SET status='1' WHERE user_id=?",id);
-        audit(id,"DELETE_USER",Map.of());AuthorizationUtils.clearAllCachedAuthorizationInfo();return AjaxResult.success();
+        logOperation(id,"DELETE_USER",Map.of());AuthorizationUtils.clearAllCachedAuthorizationInfo();return AjaxResult.success();
     }
     @GetMapping("/roles") public AjaxResult roles() { admin();return AjaxResult.success(roleRows()); }
     private List<Map<String,Object>> roleRows() {
@@ -149,7 +149,7 @@ public class DrillingAccessController {
         String tier=accountTier(b);if(tier.equals("ADMIN")) throw new IllegalArgumentException("系统管理权限请通过系统管理员等级分配");
         jdbc.update("INSERT INTO sys_role(role_name,role_key,role_sort,data_scope,status,del_flag,create_by,create_time,remark) VALUES(?,?,10,'6',?,'0',?,NOW(),?)",required(b,"roleName",30),key,status(b),ShiroUtils.getLoginName(),optional(b,"remark",500));
         Long id=jdbc.queryForObject("SELECT role_id FROM sys_role WHERE role_key=?",Long.class,key);
-        saveRole(id,b,tier);audit(id,"CREATE_ROLE",Map.of("roleKey",key));return AjaxResult.success();
+        saveRole(id,b,tier);logOperation(id,"CREATE_ROLE",Map.of("roleKey",key));return AjaxResult.success();
     }
     @PutMapping("/roles/{id}") @Transactional public AjaxResult updateRole(@PathVariable Long id,@RequestBody Map<String,Object> b) {
         admin();Map<String,Object> old=role(id);String key=String.valueOf(old.get("role_key"));
@@ -158,7 +158,7 @@ public class DrillingAccessController {
         if(!tier.equals(accountTier(b))) throw new IllegalArgumentException("角色所属等级不能修改，请新建角色后重新分配");
         if(List.of("engineer","guest").contains(key) && !status(b).equals("0")) throw new IllegalArgumentException("默认角色不能停用");
         jdbc.update("UPDATE sys_role SET role_name=?,status=?,remark=?,update_by=?,update_time=NOW() WHERE role_id=?",required(b,"roleName",30),status(b),optional(b,"remark",500),ShiroUtils.getLoginName(),id);
-        saveRole(id,b,tier);audit(id,"UPDATE_ROLE",Map.of("tier",tier));AuthorizationUtils.clearAllCachedAuthorizationInfo();return AjaxResult.success();
+        saveRole(id,b,tier);logOperation(id,"UPDATE_ROLE",Map.of("tier",tier));AuthorizationUtils.clearAllCachedAuthorizationInfo();return AjaxResult.success();
     }
     @DeleteMapping("/roles/{id}") @Transactional public AjaxResult deleteRole(@PathVariable Long id) {
         admin();Map<String,Object> r=role(id);
@@ -166,9 +166,9 @@ public class DrillingAccessController {
         if(jdbc.queryForObject("SELECT COUNT(*) FROM sys_user_role ur JOIN sys_user u ON u.user_id=ur.user_id WHERE ur.role_id=? AND u.del_flag='0'",Integer.class,id)>0) throw new IllegalArgumentException("此角色仍有关联账号，请先调整账号角色");
         jdbc.update("UPDATE sys_role SET del_flag='2',update_time=NOW() WHERE role_id=?",id);jdbc.update("DELETE FROM sys_role_menu WHERE role_id=?",id);
         jdbc.update("DELETE FROM sys_role_dept WHERE role_id=?",id);
-        audit(id,"DELETE_ROLE",Map.of());AuthorizationUtils.clearAllCachedAuthorizationInfo();return AjaxResult.success();
+        logOperation(id,"DELETE_ROLE",Map.of());AuthorizationUtils.clearAllCachedAuthorizationInfo();return AjaxResult.success();
     }
-    @GetMapping("/audit") public AjaxResult auditList() { admin();return AjaxResult.success(jdbc.queryForList("SELECT a.audit_id,a.actor_id,u.login_name AS actor_name,a.target_id,a.action,a.detail_json,a.create_time FROM drilling_account_audit a LEFT JOIN sys_user u ON u.user_id=a.actor_id ORDER BY a.audit_id DESC LIMIT 300")); }
+    @GetMapping({"/logs","/audit"}) public AjaxResult operationLogs() { admin();return AjaxResult.success(jdbc.queryForList("SELECT a.log_id,a.user_id AS actor_id,u.login_name AS actor_name,a.target_id,a.action,a.detail_json,a.create_time FROM drilling_operation_log a LEFT JOIN sys_user u ON u.user_id=a.user_id WHERE a.source='ACCOUNT' ORDER BY a.log_id DESC LIMIT 300")); }
     private void saveRole(Long id,Map<String,Object> b,String tier) {
         DrillingDataScope.current().saveScope(id,b,tier);
         List<String> modules=moduleList(b);List<Long> menuIds=ids(b.get("menuIds"));
@@ -239,7 +239,7 @@ public class DrillingAccessController {
     private String text(Map<String,Object>b,String k) {Object v=b.get(k);return v==null?null:String.valueOf(v);}
     private String optional(Map<String,Object>b,String k,int max) {String v=text(b,k);if(v==null)return "";if(v.length()>max)throw new IllegalArgumentException(k+"超过最大长度");return v;}
     private String required(Map<String,Object>b,String k,int max) {String v=optional(b,k,max).trim();if(v.isEmpty())throw new IllegalArgumentException(k+"不能为空");return v;}
-    private void audit(Long target,String action,Map<String,Object> detail) {jdbc.update("INSERT INTO drilling_account_audit(actor_id,target_id,action,detail_json) VALUES(?,?,?,?)",ShiroUtils.getUserId(),target,action,JSON.toJSONString(detail));}
+    private void logOperation(Long target,String action,Map<String,Object> detail) {jdbc.update("INSERT INTO drilling_operation_log(source,user_id,target_id,action,detail_json) VALUES('ACCOUNT',?,?,?,?)",ShiroUtils.getUserId(),target,action,JSON.toJSONString(detail));}
     @ExceptionHandler({IllegalArgumentException.class,DuplicateKeyException.class}) @ResponseStatus(HttpStatus.BAD_REQUEST)
     public AjaxResult invalid(Exception e) {return AjaxResult.error(e instanceof DuplicateKeyException?"账号名称、ID或角色标识已存在":e.getMessage()).put("code",400);}
 }

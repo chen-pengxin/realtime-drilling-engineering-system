@@ -10,17 +10,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 
 @Service
-public class CenterTaskSnapshots {
+public class TaskRunStore {
   private final JdbcTemplate jdbc;
   @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.EngineeringConfigService engineeringConfigs;
 
-  public CenterTaskSnapshots(BusinessCenterSupport s) {
+  public TaskRunStore(BusinessCenterSupport s) {
     jdbc = s.jdbc;
   }
 
   @jakarta.annotation.PostConstruct
   public void recoverInterrupted() {
-    jdbc.update("DELETE FROM drilling_center_execution WHERE status='RUNNING' AND source_id IS NULL");
+    jdbc.update("DELETE FROM drilling_task_run WHERE status='RUNNING' AND source_id IS NULL");
   }
 
   @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -33,19 +33,19 @@ public class CenterTaskSnapshots {
             fieldId);
     Object well = input.getOrDefault("reference_well_id", input.get("well_id"));
     GeneratedKeyHolder key = new GeneratedKeyHolder();
-    Map<String, Object> auditInput = auditInput(type, input);
+    Map<String, Object> operationInput = operationInput(type, input);
     jdbc.update(
         c -> {
           PreparedStatement ps =
               c.prepareStatement(
                   "INSERT INTO"
-                      + " drilling_center_execution(field_id,well_id,task_type,input_json,config_snapshot_json,create_by)"
+                      + " drilling_task_run(field_id,well_id,task_type,input_json,config_json,create_by)"
                       + " VALUES(?,?,?,?,?,?)",
                   Statement.RETURN_GENERATED_KEYS);
           ps.setObject(1, fieldId);
           ps.setObject(2, well);
           ps.setString(3, type);
-          ps.setString(4, JSON.toJSONString(auditInput));
+          ps.setString(4, JSON.toJSONString(operationInput));
           ps.setString(5, JSON.toJSONString(engineeringConfigs.effective(configs.isEmpty() ? Map.of() : configs.get(0))));
           ps.setString(6, ShiroUtils.getLoginName());
           return ps;
@@ -55,20 +55,12 @@ public class CenterTaskSnapshots {
   }
 
   public void notRequired(long execution) {
-    jdbc.update("UPDATE drilling_center_execution SET status='NOT_REQUIRED',finish_time=CURRENT_TIMESTAMP(3) WHERE execution_id=?",execution);
+    jdbc.update("UPDATE drilling_task_run SET status='NOT_REQUIRED',finish_time=CURRENT_TIMESTAMP(3) WHERE execution_id=?",execution);
   }
 
   public void complete(long execution, String type, long source) {
     jdbc.update(
-        "INSERT INTO"
-            + " drilling_center_snapshot(task_type,source_id,field_id,input_json,config_snapshot_json,started_at,finished_at)"
-            + " SELECT"
-            + " task_type,?,field_id,input_json,config_snapshot_json,create_time,CURRENT_TIMESTAMP(3)"
-            + " FROM drilling_center_execution WHERE execution_id=?",
-        source,
-        execution);
-    jdbc.update(
-        "UPDATE drilling_center_execution SET"
+        "UPDATE drilling_task_run SET"
             + " source_id=?,status='LINKED',finish_time=CURRENT_TIMESTAMP(3) WHERE execution_id=?",
         source,
         execution);
@@ -76,7 +68,7 @@ public class CenterTaskSnapshots {
 
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   public void fail(long execution, String message) {
-    jdbc.update("DELETE FROM drilling_center_execution WHERE execution_id=? AND source_id IS NULL", execution);
+    jdbc.update("DELETE FROM drilling_task_run WHERE execution_id=? AND source_id IS NULL", execution);
   }
 
   public void capture(String type, long source, Long fieldId, Object input) {
@@ -96,17 +88,10 @@ public class CenterTaskSnapshots {
 
   public void capture(
       String type, long source, Long fieldId, Object input, Object config, Timestamp started) {
-    jdbc.update(
-        "INSERT IGNORE INTO"
-            + " drilling_center_snapshot(task_type,source_id,field_id,input_json,config_snapshot_json,started_at,finished_at)"
-            + " VALUES(?,?,?,?,?,?,CURRENT_TIMESTAMP(3))",
-        type,
-        source,
-        fieldId,
-        JSON.toJSONString(input instanceof Map<?, ?> map
-            ? auditInput(type, (Map<String, Object>) map) : input),
-        JSON.toJSONString(config),
-        started);
+    jdbc.update("INSERT INTO drilling_task_run(task_type,source_id,field_id,input_json,config_json,create_time,finish_time,status,create_by) "
+        +"VALUES(?,?,?,?,?,?,CURRENT_TIMESTAMP(3),'LINKED',?) ON DUPLICATE KEY UPDATE source_id=VALUES(source_id)",
+        type,source,fieldId,JSON.toJSONString(input instanceof Map<?,?> map ? operationInput(type,(Map<String,Object>)map):input),
+        JSON.toJSONString(config),started,ShiroUtils.getLoginName());
   }
 
   /**
@@ -117,7 +102,7 @@ public class CenterTaskSnapshots {
    * commit bounded when a real-time request contains nine neighbor tracks.
    */
   @SuppressWarnings("unchecked")
-  private Map<String, Object> auditInput(String type, Map<String, Object> input) {
+  private Map<String, Object> operationInput(String type, Map<String, Object> input) {
     if (input == null || !("REPLANNING".equalsIgnoreCase(type) || "COLLISION".equalsIgnoreCase(type))) return input;
     // Standalone/pair scans without immutable version links still need their
     // literal input. Never discard geometry that cannot be recovered.

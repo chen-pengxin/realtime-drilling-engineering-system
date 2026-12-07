@@ -1,0 +1,71 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "time": "2026-12-08T02:22:16.601687+08:00",
+  "databases": [
+    {
+      "name": "drilling_verify_consolidation_20261208",
+      "existed_before": true,
+      "remaining": 0,
+      "physical_drop": true
+    },
+    {
+      "name": "drilling_verify_consolidation_20261208_migration",
+      "existed_before": true,
+      "remaining": 0,
+      "physical_drop": true
+    }
+  ],
+  "processes": [
+    {
+      "name": "java",
+      "pid": 27104,
+      "stopped": true
+    },
+    {
+      "name": "browser",
+      "pid": 19177,
+      "stopped": true
+    },
+    {
+      "name": "frontend",
+      "pid": 12712,
+      "stopped": true
+    },
+    {
+      "name": "algorithm",
+      "pid": 12710,
+      "stopped": true
+    }
+  ],
+  "removed_paths": [
+    {
+      "path": ".local-runtime/database-consolidation-20261208/profile",
+      "files_removed": 4,
+      "remaining": 0
+    },
+    {
+      "path": ".local-runtime/database-consolidation-20261208/models",
+      "files_removed": 0,
+      "remaining": 0
+    },
+    {
+      "path": ".local-runtime/database-consolidation-20261208/browser-profile",
+      "files_removed": 213,
+      "remaining": 0
+    }
+  ],
+  "object_storage_enabled_for_test": false,
+  "test_upload_keys_remaining_in_default_profile": 0,
+  "test_ports_closed": [
+    18000,
+    18080,
+    15173,
+    19433
+  ],
+  "production_backup_retained": true,
+  "production_services": [
+    "algorithm: RUNNING http://127.0.0.1:8000",
+    "java: RUNNING http://127.0.0.1:8080",
+    "frontend: RUNNING http://127.0.0.1:5173"
+  ]
+}

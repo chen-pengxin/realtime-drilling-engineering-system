@@ -16,4 +16,4 @@ export function usePagePolling(callback, milliseconds = 30000) {
  return { start, stop }
 }
 export function prettyJson(value) { try { return JSON.stringify(typeof value === 'string' ? JSON.parse(value) : value, null, 2) } catch { return value || '—' } }
-export const sourceLabels = { ACCOUNT: '账号与权限', BUSINESS: '业务审计', REQUEST: '接口操作', LEGACY: '原系统操作' }
+export const sourceLabels = { ACCOUNT: '账号与权限', BUSINESS: '业务操作', REQUEST: '接口操作', SYSTEM: '系统操作', LEGACY: '原系统操作' }

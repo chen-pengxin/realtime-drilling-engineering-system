@@ -16,9 +16,9 @@ class SavedPlanCollisionReviewTest {
       return row==null?List.of():List.of(row);
     }
     @Override public int update(String sql,Object... args){
-      assertTrue(sql.contains("ON DUPLICATE KEY UPDATE"),"并发补算必须复用方案唯一键");
-      assertEquals(45L,args[0]);assertEquals(13L,args[1]);
-      writes++;row=Map.of("status",args[4],"result_json",args[5]);return 1;
+      assertTrue(sql.startsWith("UPDATE trajectory_plan SET"),"补算更新同一方案，不再另建结果副本");
+      assertEquals(45L,args[1]);assertEquals(13L,args[2]);
+      writes++;row=Map.of("result_json",args[0]);return 1;
     }
   }
   @Test void aValidSavedAuditIsReadWithoutReplacingItsOriginalEvaluation(){

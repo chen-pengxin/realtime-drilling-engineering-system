@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.ruoyi.web.controller.drilling.centers.CenterTaskSnapshots;
+import com.ruoyi.web.controller.drilling.centers.TaskRunStore;
 
 /** Shared task persistence, invoked only after manual or worker input binding. */
 @Service
@@ -13,7 +13,7 @@ import com.ruoyi.web.controller.drilling.centers.CenterTaskSnapshots;
 public class AlgorithmResultStore {
     private final JdbcTemplate jdbc;
     @org.springframework.beans.factory.annotation.Autowired(required=false) private EngineeringConfigService engineeringConfigs;
-    private final CenterTaskSnapshots centerSnapshots;
+    private final TaskRunStore centerSnapshots;
     private final ThreadLocal<String> actor=new ThreadLocal<>();
     private final ThreadLocal<Boolean> escalateOnly=new ThreadLocal<>();
     @org.springframework.beans.factory.annotation.Autowired(required=false)
@@ -37,7 +37,7 @@ public class AlgorithmResultStore {
             org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(new org.springframework.transaction.support.TransactionSynchronization(){@Override public void afterCommit(){finalize.run();}});
         else finalize.run();
     }
-    public AlgorithmResultStore(JdbcTemplate jdbc,CenterTaskSnapshots snapshots){this.jdbc=jdbc;this.centerSnapshots=snapshots;}
+    public AlgorithmResultStore(JdbcTemplate jdbc,TaskRunStore snapshots){this.jdbc=jdbc;this.centerSnapshots=snapshots;}
     @jakarta.annotation.PostConstruct public void initializeProfileBlocks(){CollisionProfileBlocks.initialize(jdbc);CollisionAlarmWriter.initialize(jdbc);}
     @Transactional public void save(String type,Map<String,Object> input,Map<String,Object> output,String by){
         actor.set(by);escalateOnly.set(Boolean.TRUE.equals(input.get("_escalate_only")));
@@ -257,7 +257,6 @@ public class AlgorithmResultStore {
         result.put("plan_id", planId);
         result.put("history_record_key", "REPLANNING:" + planId);
         if (payload.get("_center_execution_id") instanceof Number execution) centerSnapshots.complete(execution.longValue(), "REPLANNING", planId);
-        persistPlanCollisionDesign(fieldId, wellId, surveyId, planId, result);
         Object segmentValue = result.get("segments");
         if (!(segmentValue instanceof List<?> segments)) return;
         List<?> trajectory = result.get("trajectory") instanceof List<?> points ? points : List.of();
@@ -288,25 +287,6 @@ public class AlgorithmResultStore {
                     nullableNumber(end.get("north")), nullableNumber(end.get("east")), nullableNumber(end.get("tvd")),
                     nullableNumber(segment.get("dogleg_deg_per_30m")), nullableNumber(segment.get("sliding_ratio")));
         }
-    }
-
-    private void persistPlanCollisionDesign(Long fieldId, Long wellId, Long surveyId,
-                                            Long planId, Map<String, Object> result)
-    {
-        Map<String, Object> collision = new LinkedHashMap<>();
-        if (result.get("collision_evaluation") instanceof Map<?, ?> raw)
-            raw.forEach((key, value) -> collision.put(String.valueOf(key), value));
-        String status = collision.isEmpty()
-                ? "NO_EVALUATION"
-                : textOr(collision.get("operational_risk_level"),
-                    textOr(collision.get("status"), "COMPLETED")).toUpperCase();
-        jdbc.update("""
-                INSERT INTO trajectory_plan_collision_design
-                    (plan_id, field_id, well_id, reference_survey_version_id, status,
-                     result_json, create_by)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                """, planId, fieldId, wellId, surveyId, status,
-                JSON.toJSONString(collision), actor.get());
     }
 
     private Map<String,Object> planConstraintSnapshot(Map<String,Object> payload)

@@ -28,7 +28,7 @@ class AutomationRuntimeTest {
    for(var entry:routes.entrySet())inject(router,entry.getKey(),entry.getValue());inject(engine,"services",router);
   }
   var trajectories=new TrajectoryInputSupport(db,engine);var inputs=new AutomationInputs(db,trajectories,engine);
-  var snapshots=new CenterTaskSnapshots(new BusinessCenterSupport(db));inject(snapshots,"engineeringConfigs",configs);
+  var snapshots=new TaskRunStore(new BusinessCenterSupport(db));inject(snapshots,"engineeringConfigs",configs);
   var versions=new TrajectoryVersionSupport(new SourceRegistrySupport(db));inject(versions,"automation",outbox);
   var learning=new IncrementalLearningService(db,tm,new TrainingTaskCallbackController(db));inject(learning,"engineeringConfigs",configs);inject(learning,"centerSnapshots",snapshots);inject(learning,"algorithmUrl",String.valueOf(routes.getOrDefault("training",numerical)));learning.initialize();
   var beanFactory=new org.springframework.beans.factory.support.DefaultListableBeanFactory();
@@ -47,7 +47,6 @@ class AutomationRuntimeTest {
     var p=SurveyVersionMetadata.uncertainty(AutomationInputs.obj(row.get("reference_json")),defaults);profiles.put(SurveyVersionMetadata.canonical(p),p);
    }
    // This explicit approval belongs ONLY to the isolated synthetic QA setup.
-   db.update("INSERT INTO drilling_automation_approval(field_id,policy_hash,profiles_json,approved_by) VALUES(?,?,?,'isolated-test-fixture')",field,NativeEngineSupport.automationPolicyHash(defaults),JSON.toJSONString(profiles.values()));
    long template=db.queryForObject("SELECT template_id FROM training_template WHERE template_name='闭环验证训练适配器'",Long.class);
    learning.save(field,Map.of("enabled",true,"wellboreId",bore,"templateId",template,"minimumNewSamples",1,"windowSize",80,"intervalSeconds",10,"autoActivate",true,"maximumValidationLoss",1e12,"maximumRegressionRatio",10));
    var last=db.queryForMap("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md DESC LIMIT 1",old);
@@ -85,7 +84,7 @@ class AutomationRuntimeTest {
    assertEquals(actualTask,AutomationInputs.id(recovered.get("task_id")),"重建读取入口仍应恢复实钻详情，预测评价不能覆盖它");
    assertFalse(AutomationInputs.rows(recovered.get("results")).isEmpty(),"完整井对明细必须从数据库恢复");
    assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM drilling_alarm WHERE alarm_code IN ('TASK_FAILURE','MODEL_FAILURE')",Integer.class));
-   assertTrue(db.queryForObject("SELECT COUNT(*) FROM trajectory_plan_collision_design",Integer.class)>0);
+   assertTrue(db.queryForObject("SELECT COUNT(*) FROM trajectory_plan WHERE JSON_CONTAINS_PATH(result_json,'one','$.collision_evaluation')",Integer.class)>0);
    assertEquals(design,versions.head(bore,"DESIGN"));
    var state=AutomationInputs.obj(learning.get(field).get("state"));assertEquals(true,state.get("validationPassed"));assertNotNull(state.get("latestModelVersionId"));
    assertEquals(String.valueOf(state.get("latestModelVersionId")),String.valueOf(AutomationInputs.obj(configs.defaults().get("prediction")).get("modelVersionId")));

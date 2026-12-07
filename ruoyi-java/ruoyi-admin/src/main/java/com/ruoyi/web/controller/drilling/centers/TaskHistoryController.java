@@ -24,7 +24,7 @@ public class TaskHistoryController {
         CONCAT('模型更新 #',t.training_task_id),t.status COLLATE utf8mb4_general_ci,t.create_by COLLATE utf8mb4_general_ci,t.create_time,t.finish_time
         FROM training_task t JOIN training_dataset d ON d.dataset_id=t.dataset_id
       UNION ALL SELECT CONCAT('EXECUTION:',execution_id),task_type,execution_id,field_id,well_id,NULL,
-        CONCAT('算法调用 #',execution_id),status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time,finish_time FROM drilling_center_execution WHERE source_id IS NULL
+        CONCAT('算法调用 #',execution_id),status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time,finish_time FROM drilling_task_run WHERE source_id IS NULL
       """;
   private final BusinessCenterSupport s;
 
@@ -43,11 +43,11 @@ public class TaskHistoryController {
       BusinessCenterSupport s, Long fieldId, Map<String, String> p) {
     return s.page(
         "SELECT q.*,IF(q.finished_at IS"
-            + " NULL,NULL,TIMESTAMPDIFF(MICROSECOND,COALESCE(s.started_at,q.created_at),COALESCE(s.finished_at,q.finished_at))/1000000.0)"
-            + " duration_seconds,JSON_EXTRACT(s.config_snapshot_json,'$.config_version')"
+            + " NULL,NULL,TIMESTAMPDIFF(MICROSECOND,COALESCE(s.create_time,q.created_at),COALESCE(s.finish_time,q.finished_at))/1000000.0)"
+            + " duration_seconds,JSON_EXTRACT(s.config_json,'$.config_version')"
             + " config_version FROM ("
             + SOURCE
-            + ") q LEFT JOIN drilling_center_snapshot s ON q.field_id=s.field_id AND"
+            + ") q LEFT JOIN drilling_task_run s ON q.field_id=s.field_id AND"
             + " q.record_key=CONCAT(s.task_type,':',s.source_id)",
         fieldId,
         p,
@@ -95,7 +95,7 @@ public class TaskHistoryController {
                 "TRAINING",
                 "training_task",
                 "EXECUTION",
-                "drilling_center_execution")
+                "drilling_task_run")
             .get(type);
     String id =
         Map.of(
@@ -120,8 +120,8 @@ public class TaskHistoryController {
     r.put("record", raw);
     var snapshots =
         s.jdbc.queryForList(
-            "SELECT input_json,config_snapshot_json,started_at,finished_at FROM"
-                + " drilling_center_snapshot WHERE task_type=? AND source_id=? AND field_id=?",
+            "SELECT input_json,config_json AS config_snapshot_json,create_time AS started_at,finish_time AS finished_at FROM"
+                + " drilling_task_run WHERE task_type=? AND source_id=? AND field_id=?",
             type,
             summary.get("record_id"),
             fieldId);
@@ -151,7 +151,7 @@ public class TaskHistoryController {
       r.put(
           "collisionDesign",
           s.jdbc.queryForList(
-              "SELECT design_id,plan_id,field_id,well_id,reference_survey_version_id,status,result_json,create_by,create_time FROM trajectory_plan_collision_design WHERE plan_id=?",
+              "SELECT plan_id AS design_id,plan_id,field_id,well_id,current_survey_version_id AS reference_survey_version_id,COALESCE(JSON_UNQUOTE(JSON_EXTRACT(result_json,'$.collision_evaluation.status')),'NO_EVALUATION') AS status,JSON_EXTRACT(result_json,'$.collision_evaluation') AS result_json,create_by,create_time FROM trajectory_plan WHERE plan_id=?",
               summary.get("record_id")));
     }
     if (type.equals("TRAINING")) {
@@ -176,7 +176,7 @@ public class TaskHistoryController {
       @RequestParam Long fieldId, @RequestBody Map<String, Object> b) {
     List<Map<String, Object>> rows = new ArrayList<>();
     for (String key : BusinessCenterSupport.keys(b)) rows.add(details(s, fieldId, key));
-    s.audit(fieldId, "EXPORT", "TASK_HISTORY", null, Map.of("ids", b.get("ids")));
+    s.logOperation(fieldId, "EXPORT", "TASK_HISTORY", null, Map.of("ids", b.get("ids")));
     return BusinessCenterSupport.json(rows, "task-history.json");
   }
 }

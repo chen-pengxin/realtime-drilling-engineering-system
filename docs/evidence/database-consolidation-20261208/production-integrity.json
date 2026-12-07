@@ -1,0 +1,104 @@
+{
+  "retired_tables": [
+    {
+      "n": 0
+    }
+  ],
+  "duplicate_task_contexts": [
+    {
+      "n": 0
+    }
+  ],
+  "misplaced_base_fields": [
+    {
+      "n": 0
+    }
+  ],
+  "absolute_upload_paths": [
+    {
+      "n": 0
+    }
+  ],
+  "duplicated_confirmation_json": [
+    {
+      "n": 0
+    }
+  ],
+  "operation_log_sources": [
+    {
+      "source": "BUSINESS",
+      "n": 7833
+    },
+    {
+      "source": "ACCOUNT",
+      "n": 2
+    },
+    {
+      "source": "REQUEST",
+      "n": 10252
+    }
+  ],
+  "migrated_logs_by_prefix": [
+    {
+      "origin": "ACCOUNT",
+      "n": 2
+    },
+    {
+      "origin": "APPROVAL",
+      "n": 15
+    },
+    {
+      "origin": "BASIC",
+      "n": 2
+    },
+    {
+      "origin": "BUSINESS",
+      "n": 7578
+    },
+    {
+      "origin": "CONFIRMATION",
+      "n": 201
+    },
+    {
+      "origin": "IMPORT_BATCH",
+      "n": 37
+    },
+    {
+      "origin": "REQUEST",
+      "n": 10252
+    }
+  ],
+  "task_runs_by_type": [
+    {
+      "task_type": "COLLISION",
+      "n": 6142
+    },
+    {
+      "task_type": "PREDICTION",
+      "n": 3138
+    },
+    {
+      "task_type": "REPLANNING",
+      "n": 1446
+    }
+  ],
+  "plans_and_collision": [
+    {
+      "plans": 1427,
+      "with_collision": "1426"
+    }
+  ],
+  "review_deduplication": [
+    {
+      "reviews": 1460,
+      "reuses_original": "624"
+    }
+  ],
+  "trajectory_counts": [
+    {
+      "versions": 1167,
+      "stations": 3258609,
+      "current_heads": 1002
+    }
+  ]
+}

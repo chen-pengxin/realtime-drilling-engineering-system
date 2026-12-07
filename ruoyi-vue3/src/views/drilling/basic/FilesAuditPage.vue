@@ -1,5 +1,5 @@
 <template>
-  <DrillingPageFrame title="文件与审计">
+  <DrillingPageFrame title="文件与操作记录">
     <el-tabs v-model="activeTab">
       <el-tab-pane v-if="canFiles" label="系统文件" name="files">
         <el-form inline @submit.prevent="load">
@@ -67,7 +67,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { fileDisplayName } from '@/utils/fileNames'
 import { editFileDisplayName } from '../composables/fileDisplayName'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { deleteFieldFile, downloadFieldFile, listFieldAudit, listFieldFiles, uploadFieldFile } from '@/api/drillingField'
+import { deleteFieldFile, downloadFieldFile, listFieldLogs, listFieldFiles, uploadFieldFile } from '@/api/drillingField'
 import { downloadReferenceMaterial, listReferenceMaterials } from '@/api/drillingReference'
 import DrillingPageFrame from '../layout/DrillingPageFrame.vue'
 import { useDrillingContext } from '../composables/useDrillingContext'
@@ -87,7 +87,7 @@ async function load(){
     files.value=[...new Map([...(regular||[]),...(templates||[])].map(row=>[row.file_id,row])).values()]
   } finally { loading.value=false }
 }
-async function loadAudit(){if(fieldId.value&&canFiles.value)auditRows.value=await listFieldAudit(fieldId.value)||[]}
+async function loadAudit(){if(fieldId.value&&canFiles.value)auditRows.value=await listFieldLogs(fieldId.value)||[]}
 async function loadReferences(){if(!canFiles.value)return;referenceLoading.value=true;try{referenceRows.value=await listReferenceMaterials()||[]}finally{referenceLoading.value=false}}
 function appendixTables(row){try{return typeof row.appendix_tables_json==='string'?JSON.parse(row.appendix_tables_json):row.appendix_tables_json||[]}catch(_){return []}}
 function appendixLabels(row){return appendixTables(row).map(item=>`${item.code} ${item.title}`).join('；')||'—'}

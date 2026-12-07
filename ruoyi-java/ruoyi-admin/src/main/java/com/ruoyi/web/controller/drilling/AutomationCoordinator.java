@@ -23,7 +23,7 @@ public class AutomationCoordinator {
   private final IncrementalLearningService learning;
   @org.springframework.beans.factory.annotation.Autowired private PredictionAssessmentSupport predictionAssessment;
   private final AutomationTriggers triggers;
-  private final com.ruoyi.web.controller.drilling.centers.CenterTaskSnapshots snapshots;
+  private final com.ruoyi.web.controller.drilling.centers.TaskRunStore snapshots;
 
   private final ThreadPoolExecutor fastPool=pool("drilling-live-collision");
   private final ThreadPoolExecutor slowPool=pool("drilling-model-planning");
@@ -52,7 +52,7 @@ public class AutomationCoordinator {
   public AutomationCoordinator(JdbcTemplate db,PlatformTransactionManager manager,AutomationOutbox outbox,
       AutomationInputs inputs,NativeEngineSupport engine,EngineeringConfigService configs,
       AlgorithmResultStore results,IncrementalLearningService learning,
-      com.ruoyi.web.controller.drilling.centers.CenterTaskSnapshots snapshots){
+      com.ruoyi.web.controller.drilling.centers.TaskRunStore snapshots){
     this.db=db;tx=new TransactionTemplate(manager);tx.setIsolationLevel(org.springframework.transaction.TransactionDefinition.ISOLATION_READ_COMMITTED);this.inputs=inputs;this.engine=engine;
     this.configs=configs;this.results=results;this.learning=learning;this.snapshots=snapshots;
     triggers=new AutomationTriggers(db,configs);

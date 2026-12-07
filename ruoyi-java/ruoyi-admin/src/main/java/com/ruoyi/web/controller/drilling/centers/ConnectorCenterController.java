@@ -366,7 +366,7 @@ public class ConnectorCenterController {
           ShiroUtils.getLoginName(),
           fieldId,
           id);
-    s.audit(
+    s.logOperation(
         fieldId,
         "SAVE",
         "CONNECTOR",
@@ -459,7 +459,7 @@ public class ConnectorCenterController {
           ShiroUtils.getLoginName(),
           fieldId,
           id);
-      s.audit(fieldId, action.toUpperCase(), "CONNECTOR", id, Map.of());
+      s.logOperation(fieldId, action.toUpperCase(), "CONNECTOR", id, Map.of());
       if (action.equals("disable")) stopTransport(fieldId, Long.valueOf(id));
     }
     return Map.of("code", 200, "count", ids.size());
@@ -502,7 +502,7 @@ public class ConnectorCenterController {
       @RequestParam Long fieldId, @RequestBody Map<String, Object> b) {
     List<Map<String, Object>> rows = new ArrayList<>();
     for (String id : keys(b)) rows.add(s.row(SOURCE, fieldId, id, false));
-    s.audit(fieldId, "EXPORT", "CONNECTOR", null, b);
+    s.logOperation(fieldId, "EXPORT", "CONNECTOR", null, b);
     return csv(rows, "connectors.csv");
   }
 
@@ -559,7 +559,7 @@ public class ConnectorCenterController {
       var response = client.send(call, HttpResponse.BodyHandlers.ofString());
       if (response.statusCode() != 200) throw new IllegalArgumentException("数据发送失败，请检查目标连接、写入权限及同井深数据冲突");
       var result = object(response.body());
-      s.audit(fieldId, "SEND", "CONNECTOR", id.toString(), Map.of("surveyVersionId", versionId,
+      s.logOperation(fieldId, "SEND", "CONNECTOR", id.toString(), Map.of("surveyVersionId", versionId,
           "count", result.getOrDefault("count", 0), "delivery", result.getOrDefault("delivery", "UNKNOWN")));
       int sentCount=integer(result.get("count"),0,0,2_000_000);
       String delivery=Objects.toString(result.get("delivery"),"UNKNOWN");

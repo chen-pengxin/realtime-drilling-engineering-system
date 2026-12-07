@@ -156,10 +156,10 @@ public class BusinessCenterSupport {
     return rows.get(0);
   }
 
-  public void audit(Long fieldId, String action, String type, String id, Object detail) {
+  public void logOperation(Long fieldId, String action, String type, String id, Object detail) {
     jdbc.update(
         "INSERT INTO"
-            + " drilling_audit_log(field_id,user_id,action,resource_type,resource_id,detail_json)"
+            + " drilling_operation_log(field_id,user_id,action,resource_type,resource_id,detail_json)"
             + " VALUES(?,?,?,?,?,?)",
         fieldId,
         ShiroUtils.getUserId(),

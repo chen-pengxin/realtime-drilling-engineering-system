@@ -70,7 +70,7 @@ public class EngineeringTableService {
     equipment.put(group,rows);ref.put("engineering_equipment",equipment);
     var confirmed=new ArrayList<Object>(ref.get("engineering_equipment_confirmed_groups") instanceof List<?> list?list:List.of());if(!confirmed.contains(group))confirmed.add(group);ref.put("engineering_equipment_confirmed_groups",confirmed);
     db.update("UPDATE drilling_wellbore SET reference_json=?,update_time=NOW() WHERE wellbore_id=?",JSON.toJSONString(ref),boreId);
-    db.update("INSERT INTO drilling_audit_log(field_id,action,resource_type,resource_id,detail_json,user_id) VALUES(?,'UPDATE_ENGINEERING_DATA','WELLBORE',?,?,?)",field,boreId,JSON.toJSONString(Map.of("group",group,"rows",rows,"previous",current)),ShiroUtils.getUserId());
+    db.update("INSERT INTO drilling_operation_log(field_id,action,resource_type,resource_id,detail_json,user_id) VALUES(?,'UPDATE_ENGINEERING_DATA','WELLBORE',?,?,?)",field,boreId,JSON.toJSONString(Map.of("group",group,"rows",rows,"previous",current)),ShiroUtils.getUserId());
     if("bha_runs".equals(group))automation.engineeringChanged(field,boreId);
     return data(field,boreId,null);
   }
@@ -86,7 +86,7 @@ public class EngineeringTableService {
     }
     ref.put("engineering_basic",clean);
     db.update("UPDATE drilling_wellbore SET reference_json=?,update_time=NOW() WHERE wellbore_id=?",JSON.toJSONString(ref),boreId);
-    db.update("INSERT INTO drilling_audit_log(field_id,action,resource_type,resource_id,detail_json,user_id) VALUES(?,'UPDATE_BASIC_DATA','WELLBORE',?,?,?)",field,boreId,JSON.toJSONString(clean),ShiroUtils.getUserId());
+    db.update("INSERT INTO drilling_operation_log(field_id,action,resource_type,resource_id,detail_json,user_id) VALUES(?,'UPDATE_BASIC_DATA','WELLBORE',?,?,?)",field,boreId,JSON.toJSONString(clean),ShiroUtils.getUserId());
   }
   /** Materialize only explicit source targets; no synthetic actual hitting records. */
   public void importEntityBasic(Map<String,Object> confirmed,Map<String,Object> metadata){

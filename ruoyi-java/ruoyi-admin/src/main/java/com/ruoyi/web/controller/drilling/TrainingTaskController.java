@@ -198,7 +198,7 @@ public class TrainingTaskController
         String templateFlag = "training_dataset".equals(table) ? "0" : "1";
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT c.* FROM %s c
-                  JOIN data_file f ON f.file_id=c.file_id AND f.field_id=c.field_id
+                  JOIN data_file f ON f.file_id=c.file_id AND f.field_id=w.field_id
                  WHERE c.%s=? AND c.field_id=? AND c.status IN ('READY','ACTIVE')
                    AND f.file_category=? AND f.is_template=? AND f.status='ACTIVE'
                    AND c.runtime_path=f.object_key

@@ -145,7 +145,7 @@ public class BusinessEventService {
   public void versionChange(
       Long fieldId, String actor, String action, String type, String key, Object detail) {
     s.jdbc.update(
-        "INSERT INTO drilling_audit_log(field_id,action,resource_type,resource_id,detail_json)"
+        "INSERT INTO drilling_operation_log(field_id,action,resource_type,resource_id,detail_json)"
             + " VALUES(?,?,?,?,?)",
         fieldId,
         action,

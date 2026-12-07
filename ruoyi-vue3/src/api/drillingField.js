@@ -23,7 +23,7 @@ export function listFieldFiles(fieldId, options = {}) { return request({ url: `/
 export function uploadFieldFile(fieldId, formData) { return request({ url: `/api/drilling/fields/${fieldId}/files`, method: 'post', data: formData, headers: { 'Content-Type': undefined }, timeout: 0 }) }
 export function downloadFieldFile(fieldId, fileId) { return request({ url: `/api/drilling/fields/${fieldId}/files/${fileId}/download`, method: 'get', responseType: 'blob', timeout: 0 }) }
 export function deleteFieldFile(fieldId, fileId) { return request({ url: `/api/drilling/fields/${fieldId}/files/${fileId}`, method: 'delete' }) }
-export function listFieldAudit(fieldId, limit = 200) { return request({ url: `/api/drilling/fields/${fieldId}/audit`, method: 'get', params: { limit } }) }
+export function listFieldLogs(fieldId, limit = 200) { return request({ url: `/api/drilling/fields/${fieldId}/logs`, method: 'get', params: { limit } }) }
 export function listTrainingDatasets(fieldId) { return request({ url: `/api/drilling/fields/${fieldId}/training/datasets`, method: 'get' }) }
 export function createTrainingDataset(fieldId, data) { return request({ url: `/api/drilling/fields/${fieldId}/training/datasets`, method: 'post', data }) }
 export function listTrainingTemplates(fieldId) { return request({ url: `/api/drilling/fields/${fieldId}/training/templates`, method: 'get' }) }

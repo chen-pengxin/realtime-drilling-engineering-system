@@ -9,12 +9,6 @@ CREATE TABLE IF NOT EXISTS drilling_source_measurement (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Existing task/version primary keys remain valid; no historical record is deleted.
-CREATE TABLE IF NOT EXISTS drilling_well_catalog (
- well_id BIGINT PRIMARY KEY, field_id BIGINT NOT NULL, identity_key VARCHAR(128) NOT NULL,
- coordinate_reference_json JSON NULL,
- UNIQUE KEY uk_catalog_identity(field_id,identity_key),
- FOREIGN KEY(well_id) REFERENCES drilling_well(well_id), FOREIGN KEY(field_id) REFERENCES drilling_field(field_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS drilling_wellbore (
  wellbore_id BIGINT AUTO_INCREMENT PRIMARY KEY, well_id BIGINT NOT NULL, parent_wellbore_id BIGINT NULL,
  wellbore_code VARCHAR(128) NOT NULL, wellbore_name VARCHAR(200) NOT NULL,
@@ -69,7 +63,7 @@ CREATE TABLE IF NOT EXISTS drilling_source_extraction (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS drilling_source_review (
  review_id BIGINT AUTO_INCREMENT PRIMARY KEY, field_id BIGINT NOT NULL, source_id BIGINT NOT NULL,
- status VARCHAR(24) NOT NULL DEFAULT 'PENDING', proposed_json JSON NOT NULL, confirmed_json JSON NULL,
+ status VARCHAR(24) NOT NULL DEFAULT 'PENDING', proposed_json JSON NULL, confirmed_json JSON NULL,
  reviewed_by VARCHAR(64) NULL, reviewed_at DATETIME NULL, review_note VARCHAR(500) NULL,
  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY uk_source_review(source_id),
  KEY idx_source_review_field(field_id,status), FOREIGN KEY(field_id) REFERENCES drilling_field(field_id),
@@ -78,18 +72,7 @@ CREATE TABLE IF NOT EXISTS drilling_source_review (
 -- Existing archive entries are confirmed during bootstrap.  The Java upload
 -- endpoint creates PENDING rows for files imported after bootstrap.
 INSERT IGNORE INTO drilling_source_review(field_id,source_id,status,proposed_json,confirmed_json,reviewed_by,reviewed_at,review_note)
- SELECT field_id,source_id,'CONFIRMED',COALESCE(metadata_json,JSON_OBJECT()),COALESCE(metadata_json,JSON_OBJECT()),'system-import',NOW(),'既有工程资料已完成确认；新增资料导入后需人工确认。' FROM drilling_source_document;
-CREATE TABLE IF NOT EXISTS drilling_import_batch (
- batch_id BIGINT AUTO_INCREMENT PRIMARY KEY,field_id BIGINT NOT NULL,status VARCHAR(24) NOT NULL DEFAULT 'PENDING',
- manifest_json JSON NOT NULL,summary_json JSON NULL,create_by VARCHAR(64),create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- FOREIGN KEY(field_id) REFERENCES drilling_field(field_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-CREATE TABLE IF NOT EXISTS drilling_engine_confirmation (
- confirmation_id BIGINT AUTO_INCREMENT PRIMARY KEY,field_id BIGINT NOT NULL,user_id BIGINT NOT NULL,
- session_hash CHAR(64) NOT NULL,config_hash CHAR(64) NOT NULL,config_version INT NOT NULL,snapshot_json JSON NOT NULL,
- confirmed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- UNIQUE KEY uk_confirmation(field_id,user_id,session_hash,config_hash),FOREIGN KEY(field_id) REFERENCES drilling_field(field_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ SELECT field_id,source_id,'CONFIRMED',NULL,COALESCE(metadata_json,JSON_OBJECT()),'system-import',NOW(),'既有工程资料已完成确认；新增资料导入后需人工确认。' FROM drilling_source_document;
 -- Preserve legacy well IDs for historical task references after evidence-backed
 -- identity reconciliation. Canonical wells alone receive new bores/imports.
 CREATE TABLE IF NOT EXISTS drilling_well_alias (
@@ -104,8 +87,6 @@ CREATE TABLE IF NOT EXISTS drilling_well_alias (
  CHECK(alias_well_id <> canonical_well_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT IGNORE INTO drilling_well_catalog(well_id,field_id,identity_key)
- SELECT w.well_id,w.field_id,w.well_code FROM drilling_well w WHERE w.status<>'ARCHIVED' AND w.field_id IS NOT NULL;
 INSERT IGNORE INTO drilling_wellbore(well_id,wellbore_code,wellbore_name,engineering_status)
  SELECT w.well_id,'MAIN',w.well_name,CASE WHEN w.status='COMPLETED' THEN 'COMPLETED' WHEN w.status='DRILLING' THEN 'DRILLING' ELSE 'UNKNOWN' END FROM drilling_well w
  WHERE w.status<>'ARCHIVED' AND NOT EXISTS(SELECT 1 FROM drilling_wellbore b WHERE b.well_id=w.well_id);
@@ -123,24 +104,3 @@ CREATE TABLE IF NOT EXISTS drilling_workspace_draft (
  payload_json JSON NOT NULL,update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  PRIMARY KEY(field_id,user_id,task_type),FOREIGN KEY(field_id) REFERENCES drilling_field(field_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- A replanning run keeps an immutable collision-design snapshot. The same
--- row is written in the planning transaction as the trajectory plan so a
--- historical plan can be reviewed after the current workspace changes.
-CREATE TABLE IF NOT EXISTS trajectory_plan_collision_design (
- design_id BIGINT AUTO_INCREMENT PRIMARY KEY,
- plan_id BIGINT NOT NULL,
- field_id BIGINT NOT NULL,
- well_id BIGINT NOT NULL,
- reference_survey_version_id BIGINT NOT NULL,
- status VARCHAR(32) NOT NULL DEFAULT 'NO_EVALUATION',
- result_json JSON NOT NULL,
- create_by VARCHAR(64) NULL,
- create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- UNIQUE KEY uk_plan_collision_design(plan_id),
- KEY idx_collision_design_field(field_id,create_time),
- FOREIGN KEY(plan_id) REFERENCES trajectory_plan(plan_id),
- FOREIGN KEY(field_id) REFERENCES drilling_field(field_id),
- FOREIGN KEY(well_id) REFERENCES drilling_well(well_id),
- FOREIGN KEY(reference_survey_version_id) REFERENCES drilling_survey_version(survey_version_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='再规划防碰设计历史快照';

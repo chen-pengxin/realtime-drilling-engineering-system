@@ -300,7 +300,7 @@ public class DrillingFileController
             properties.put("name_source","MANUAL");
             jdbc.update("UPDATE drilling_engineering_file_identity SET file_name=? WHERE document_file_id=?",value,row.get("document_file_id"));
             jdbc.update("UPDATE drilling_engineering_document_file SET file_label=?,properties_json=? WHERE document_file_id=?",value,com.alibaba.fastjson.JSON.toJSONString(properties),row.get("document_file_id"));
-            jdbc.update("INSERT INTO drilling_audit_log(field_id,user_id,action,resource_type,resource_id,detail_json) VALUES(?,?,'RENAME_FILE_DISPLAY','DOCUMENT',?,?)",row.get("field_id"),ShiroUtils.getUserId(),documentId,com.alibaba.fastjson.JSON.toJSONString(Map.of("previousDisplayName",previous,"displayName",java.util.Objects.toString(value,""))));
+            jdbc.update("INSERT INTO drilling_operation_log(field_id,user_id,action,resource_type,resource_id,detail_json) VALUES(?,?,'RENAME_FILE_DISPLAY','DOCUMENT',?,?)",row.get("field_id"),ShiroUtils.getUserId(),documentId,com.alibaba.fastjson.JSON.toJSONString(Map.of("previousDisplayName",previous,"displayName",java.util.Objects.toString(value,""))));
             return Map.of("file_id",fileId,"document_id",documentId,"display_name",value==null?java.util.Objects.toString(properties.get("auto_display_name"),""):value);
         }
         var rows=jdbc.queryForList("SELECT file_id,original_name,display_name FROM data_file WHERE file_id=? AND field_id=? AND status='ACTIVE' FOR UPDATE",fileId,fieldId);
@@ -310,7 +310,7 @@ public class DrillingFileController
             throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"系统名称已更新，请刷新后重试");
         String displayName=validateDisplayName(java.util.Objects.toString(body.get("displayName"),""));
         jdbc.update("UPDATE data_file SET display_name=? WHERE file_id=?",displayName,fileId);
-        jdbc.update("INSERT INTO drilling_audit_log(field_id,user_id,action,resource_type,resource_id,detail_json) VALUES(?,?,'RENAME_FILE_DISPLAY','FILE',?,?)",fieldId,ShiroUtils.getUserId(),fileId,com.alibaba.fastjson.JSON.toJSONString(Map.of("originalName",row.get("original_name"),"previousDisplayName",java.util.Objects.toString(row.get("display_name"),""),"displayName",java.util.Objects.toString(displayName,""))));
+        jdbc.update("INSERT INTO drilling_operation_log(field_id,user_id,action,resource_type,resource_id,detail_json) VALUES(?,?,'RENAME_FILE_DISPLAY','FILE',?,?)",fieldId,ShiroUtils.getUserId(),fileId,com.alibaba.fastjson.JSON.toJSONString(Map.of("originalName",row.get("original_name"),"previousDisplayName",java.util.Objects.toString(row.get("display_name"),""),"displayName",java.util.Objects.toString(displayName,""))));
         return jdbc.queryForMap("SELECT file_id,original_name,display_name FROM data_file WHERE file_id=?",fileId);
     }
     private static String extension(String name) { int dot = name.lastIndexOf('.'); return dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT); }

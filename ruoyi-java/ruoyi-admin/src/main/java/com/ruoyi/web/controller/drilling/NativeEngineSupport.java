@@ -381,23 +381,11 @@ public class NativeEngineSupport {
       model.put("model_version",item.get("model_version"));model.put("settings",item.get("settings"));
       json("/engine/validate",Map.of("error_model",model));
     }
-    jdbc.update(
-        "INSERT IGNORE INTO"
-            + " drilling_engine_confirmation(field_id,user_id,session_hash,config_hash,config_version,snapshot_json)"
-            + " VALUES(?,?,?,?,?,?)",
-        fieldId,
-        ShiroUtils.getUserId(),
-        c.get("sessionHash"),
-        c.get("configHash"),
-        c.get("configVersion"),
-        JSON.toJSONString(Map.of("configuration",c.get("configuration"),"surveyProfiles",c.get("surveyProfiles")),
-            com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect));
+    jdbc.update("INSERT INTO drilling_operation_log(source,field_id,user_id,action,resource_type,resource_id,detail_json) VALUES('BUSINESS',?,?,'CONFIRM_ENGINEERING_CONFIG','ENGINEERING_CONFIG',?,?)",
+      fieldId,ShiroUtils.getUserId(),String.valueOf(c.get("configVersion")),JSON.toJSONString(Map.of("configHash",c.get("configHash"),"policyHash",automationPolicyHash((Map<String,Object>)c.get("configuration")))));
     synchronized (confirmationCache) {
       confirmationCache.entrySet().removeIf(entry -> entry.getKey().startsWith(fieldId + ":" + ShiroUtils.getUserId() + ":"));
     }
-    jdbc.update("INSERT INTO drilling_automation_approval(field_id,policy_hash,profiles_json,approved_by) VALUES(?,?,?,?) "
-      +"ON DUPLICATE KEY UPDATE policy_hash=VALUES(policy_hash),profiles_json=VALUES(profiles_json),approved_by=VALUES(approved_by),approved_at=CURRENT_TIMESTAMP(3)",
-      fieldId,automationPolicyHash((Map<String,Object>)c.get("configuration")),JSON.toJSONString(c.get("surveyProfiles"),com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect),ShiroUtils.getLoginName());
     if(automation!=null)automation.policyChanged(fieldId);
   }
 

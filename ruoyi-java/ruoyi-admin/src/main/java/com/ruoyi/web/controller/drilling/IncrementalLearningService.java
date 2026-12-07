@@ -31,7 +31,7 @@ public class IncrementalLearningService {
     private final TransactionTemplate transactions;
     private final String workerOwner=UUID.randomUUID().toString();
     private final TrainingTaskCallbackController models;
-    @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.CenterTaskSnapshots centerSnapshots;
+    @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.TaskRunStore centerSnapshots;
     private final HttpClient client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(5)).build();
     @Value("${drilling.training.url:${drilling.algorithm.url:http://localhost:8000}}") private String algorithmUrl;
 

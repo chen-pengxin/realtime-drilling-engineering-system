@@ -13,14 +13,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ruoyi.common.utils.ShiroUtils;
 
-/** Field-scoped audit history for the drilling basic-function page. */
+/** Field-scoped operation logs. The old URL remains a read-only compatibility alias. */
 @RestController
-@RequestMapping("/api/drilling/fields/{fieldId}/audit")
-public class DrillingAuditController
+@RequestMapping({"/api/drilling/fields/{fieldId}/logs","/api/drilling/fields/{fieldId}/audit"})
+public class DrillingLogController
 {
     private final JdbcTemplate jdbc;
 
-    public DrillingAuditController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    public DrillingLogController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     @GetMapping
     @RequiresPermissions("drilling:field:view")
@@ -30,11 +30,11 @@ public class DrillingAuditController
         requireFieldAccess(fieldId);
         int safeLimit = Math.max(1, Math.min(limit, 1000));
         return jdbc.queryForList("""
-                SELECT audit_id, field_id, user_id, action, resource_type,
+                SELECT log_id, field_id, user_id, action, resource_type,
                        resource_id, request_id, detail_json, client_ip, create_time
-                  FROM drilling_audit_log
+                  FROM drilling_operation_log
                  WHERE field_id=?
-                 ORDER BY audit_id DESC
+                 ORDER BY log_id DESC
                  LIMIT ?
                 """, fieldId, safeLimit);
     }

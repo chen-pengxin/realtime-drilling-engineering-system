@@ -45,7 +45,7 @@ public class PredictionTaskController
     @org.springframework.beans.factory.annotation.Autowired private NativeEngineSupport nativeEngine;
     private final ModelRepositoryController models;
     @org.springframework.beans.factory.annotation.Autowired private BuiltinAttitudeService builtin;
-    @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.CenterTaskSnapshots centerSnapshots;
+    @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.TaskRunStore centerSnapshots;
 
     public PredictionTaskController(JdbcTemplate jdbc, ModelRepositoryController models)
     {

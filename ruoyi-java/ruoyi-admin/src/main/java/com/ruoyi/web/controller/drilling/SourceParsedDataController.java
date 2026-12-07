@@ -153,7 +153,7 @@ public class SourceParsedDataController {
     var targets=new ArrayList<Map<String,Object>>();for(Object value:values)targets.add(new LinkedHashMap<>(SourceRegistryController.obj(value)));
     var target=targets.get(rowIndex);String previous=Objects.toString(target.get("name"),"");target.putIfAbsent("source_target_name",previous);target.put("name",name);tables.put("targets",targets);metadata.put("engineering_tables",tables);
     db.update("UPDATE drilling_source_document SET metadata_json=? WHERE source_id=?",JSON.toJSONString(metadata),sourceId);
-    db.update("INSERT INTO drilling_audit_log(field_id,action,resource_type,resource_id,detail_json,user_id) VALUES(?,'REVIEW_TARGET_NAME','SOURCE',?,?,?)",fieldId,sourceId,JSON.toJSONString(Map.of("rowIndex",rowIndex,"previous",previous,"name",name)),ShiroUtils.getUserId());
+    db.update("INSERT INTO drilling_operation_log(field_id,action,resource_type,resource_id,detail_json,user_id) VALUES(?,'REVIEW_TARGET_NAME','SOURCE',?,?,?)",fieldId,sourceId,JSON.toJSONString(Map.of("rowIndex",rowIndex,"previous",previous,"name",name)),ShiroUtils.getUserId());
     return Map.of("name",name,"sourceRowIndex",rowIndex);
   }
 }

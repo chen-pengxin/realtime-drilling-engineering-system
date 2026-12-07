@@ -44,6 +44,7 @@ public class DrillingSchemaInitialization {
             Thread.sleep(100);
           }
         }
+        new DatabaseConsolidation(new org.springframework.jdbc.core.JdbcTemplate(source)).migrate();
         connection=candidate;
       }catch(Exception error){candidate.close();throw error;}
     }

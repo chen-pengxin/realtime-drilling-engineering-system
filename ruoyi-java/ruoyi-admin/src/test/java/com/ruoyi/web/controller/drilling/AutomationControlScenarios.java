@@ -8,13 +8,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import com.ruoyi.web.controller.drilling.centers.CenterTaskSnapshots;
+import com.ruoyi.web.controller.drilling.centers.TaskRunStore;
 
 /** Only invoked against the disposable runtime database; no working data is written. */
 final class AutomationControlScenarios {
   static Map<String,Object> verify(JdbcTemplate db,PlatformTransactionManager tm,AutomationInputs inputs,
       EngineeringConfigService configs,TrajectoryVersionSupport versions,AlgorithmGatewayController gateway,
-      IncrementalLearningService learning,CenterTaskSnapshots snapshots,Long field,Long well,Long bore,
+      IncrementalLearningService learning,TaskRunStore snapshots,Long field,Long well,Long bore,
       String numerical,Map<String,Object> routes)throws Exception{
     var proof=new LinkedHashMap<String,Object>();var tx=new TransactionTemplate(tm);
     var before=inputs.seal(field,bore,configs.current());before.put("event_type","VERSION_CHANGED");
@@ -74,10 +74,10 @@ final class AutomationControlScenarios {
     return proof;
   }
 
-  private static Map<String,Object> burst(JdbcTemplate db,PlatformTransactionManager tm,AutomationInputs inputs,EngineeringConfigService configs,TrajectoryVersionSupport versions,AlgorithmGatewayController gateway,IncrementalLearningService learning,CenterTaskSnapshots snapshots,Long field,Long well,Long bore,String numerical,Map<String,Object> routes)throws Exception{
+  private static Map<String,Object> burst(JdbcTemplate db,PlatformTransactionManager tm,AutomationInputs inputs,EngineeringConfigService configs,TrajectoryVersionSupport versions,AlgorithmGatewayController gateway,IncrementalLearningService learning,TaskRunStore snapshots,Long field,Long well,Long bore,String numerical,Map<String,Object> routes)throws Exception{
     var tx=new TransactionTemplate(tm);learning.save(field,Map.of("enabled",false));
     tx.executeWithoutResult(s->{var d=configs.defaults();var a=AutomationPolicy.from(d);a.put("predictionEnabled",false);a.put("replanningEnabled",false);a.put("eventBatchWindowMs",0);d.put("automation",a);configs.save(d,AutomationInputs.id(configs.current().get("config_version")),"isolated-burst-test");});
-    var defaults=configs.defaults();db.update("UPDATE drilling_automation_approval SET policy_hash=? WHERE field_id=?",NativeEngineSupport.automationPolicyHash(defaults),field);
+    var defaults=configs.defaults();
     class DelayedEngine extends NativeEngineSupport {
       final AtomicBoolean hold=new AtomicBoolean(true);final CountDownLatch entered=new CountDownLatch(1),release=new CountDownLatch(1);
       DelayedEngine(){super(db);}

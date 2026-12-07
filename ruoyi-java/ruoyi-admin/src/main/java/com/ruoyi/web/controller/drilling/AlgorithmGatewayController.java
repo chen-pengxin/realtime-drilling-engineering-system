@@ -58,7 +58,7 @@ import jakarta.servlet.http.HttpServletRequest;
 /**
  * Java 业务层的算法服务网关。
  *
- * Java 负责认证、井场数据权限和审计；轨迹计算与训练进程始终留在 FastAPI。
+ * Java 负责认证、井场数据权限和操作记录；轨迹计算与训练进程始终留在 FastAPI。
  * Nginx 可以直接转发 /api/algorithm，在需要统一鉴权的部署中则使用此网关。
  */
 @RestController
@@ -72,7 +72,7 @@ public class AlgorithmGatewayController
     @org.springframework.beans.factory.annotation.Autowired private TrajectoryVersionSupport trajectoryVersions;
     @org.springframework.beans.factory.annotation.Autowired private EngineeringLibraryService engineeringLibrary;
     private final TransactionTemplate transactions;
-    @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.CenterTaskSnapshots centerSnapshots;
+    @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.TaskRunStore centerSnapshots;
     @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.BusinessEventService businessEvents;
 
     public AlgorithmGatewayController(JdbcTemplate jdbc, PlatformTransactionManager transactionManager)
@@ -197,7 +197,7 @@ public class AlgorithmGatewayController
     private void writeAlarmAudit(Long fieldId, Long alarmId, String action, String from, String to)
     {
         jdbc.update("""
-                INSERT INTO drilling_audit_log
+                INSERT INTO drilling_operation_log
                     (field_id, user_id, action, resource_type, resource_id, detail_json)
                 VALUES (?, ?, ?, 'DRILLING_ALARM', ?, ?)
                 """, fieldId, ShiroUtils.getUserId(), action, String.valueOf(alarmId),
@@ -1118,32 +1118,17 @@ public class AlgorithmGatewayController
     }
 
     static Map<String,Object> savedPlanCollision(JdbcTemplate db,Long fieldId,Long planId) {
-        var rows=db.queryForList("SELECT status,result_json FROM trajectory_plan_collision_design WHERE plan_id=? AND field_id=? LIMIT 1",planId,fieldId);
-        if(rows.isEmpty()||"NO_EVALUATION".equals(rows.get(0).get("status")))return Map.of();
-        return SourceRegistryController.obj(rows.get(0).get("result_json"));
+        var rows=db.queryForList("SELECT JSON_EXTRACT(result_json,'$.collision_evaluation') AS result_json FROM trajectory_plan WHERE plan_id=? AND field_id=?",planId,fieldId);
+        return rows.isEmpty()?Map.of():SourceRegistryController.obj(rows.get(0).get("result_json"));
     }
 
     static void storePlanCollision(JdbcTemplate db,Long fieldId,Long wellId,Long surveyId,
                                    Long planId,Map<String,Object> result,String actor) {
-        Map<String, Object> collision = new LinkedHashMap<>();
-        if (result.get("collision_evaluation") instanceof Map<?, ?> raw)
-            raw.forEach((key, value) -> collision.put(String.valueOf(key), value));
-        String status = collision.isEmpty()
-                ? "NO_EVALUATION"
-                : textOr(collision.get("operational_risk_level"),
-                    textOr(collision.get("status"), "COMPLETED")).toUpperCase();
-        // Repeated backfill requests can overlap after the read above. The
-        // existing unique plan key must be reused, never inserted twice.
-        db.update("""
-                INSERT INTO trajectory_plan_collision_design
-                    (plan_id, field_id, well_id, reference_survey_version_id, status,
-                     result_json, create_by)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                ON DUPLICATE KEY UPDATE
-                    reference_survey_version_id=VALUES(reference_survey_version_id),
-                    status=VALUES(status),result_json=VALUES(result_json)
-                """, planId, fieldId, wellId, surveyId, status,
-                JSON.toJSONString(collision), actor);
+        Object collision=result.get("collision_evaluation");
+        if(!(collision instanceof Map<?,?>))collision=Map.of();
+        int updated=db.update("UPDATE trajectory_plan SET result_json=JSON_SET(COALESCE(result_json,JSON_OBJECT()),'$.collision_evaluation',CAST(? AS JSON)) WHERE plan_id=? AND field_id=? AND well_id=? AND current_survey_version_id=?",
+          JSON.toJSONString(collision),planId,fieldId,wellId,surveyId);
+        if(updated!=1)throw new IllegalArgumentException("规划方案不存在或版本不匹配");
     }
 
     /**

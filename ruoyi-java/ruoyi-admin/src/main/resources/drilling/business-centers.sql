@@ -1,17 +1,11 @@
 -- Six field-scoped business centers. Original task/version/alert tables remain authoritative.
-CREATE TABLE IF NOT EXISTS drilling_center_snapshot (
- task_type VARCHAR(32) NOT NULL, source_id BIGINT NOT NULL, field_id BIGINT NOT NULL,
- input_json JSON NOT NULL, config_snapshot_json JSON NULL,
- started_at DATETIME(3) NULL, finished_at DATETIME(3) NULL,
- PRIMARY KEY(task_type,source_id), KEY idx_center_snapshot_field(field_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-CREATE TABLE IF NOT EXISTS drilling_center_execution (
+CREATE TABLE IF NOT EXISTS drilling_task_run (
  execution_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, field_id BIGINT NOT NULL,
  well_id BIGINT NULL, task_type VARCHAR(32) NOT NULL, source_id BIGINT NULL,
  status VARCHAR(32) NOT NULL DEFAULT 'RUNNING', input_json JSON NOT NULL,
- config_snapshot_json JSON NULL, result_json JSON NULL, error_message VARCHAR(1000) NULL,
+ config_json JSON NULL, result_json JSON NULL, error_message VARCHAR(1000) NULL,
  create_by VARCHAR(64) NOT NULL, create_time DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
- finish_time DATETIME(3) NULL, KEY idx_center_execution(field_id,source_id,status)
+ finish_time DATETIME(3) NULL, UNIQUE KEY uk_task_run_source(task_type,source_id),KEY idx_task_run_field(field_id,source_id,status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 CREATE TABLE IF NOT EXISTS drilling_center_origin (
  origin_type VARCHAR(32) NOT NULL, origin_key VARCHAR(190) NOT NULL,

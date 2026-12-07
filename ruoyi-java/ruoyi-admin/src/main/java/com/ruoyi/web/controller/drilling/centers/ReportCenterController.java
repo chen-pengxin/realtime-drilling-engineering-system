@@ -204,7 +204,7 @@ public class ReportCenterController {
       bytes = response.body();
       if (bytes.length == 0) throw new IOException("empty report");
     } catch (Exception e) {
-      s.audit(fieldId, "REPORT_FAILED", "REPORT", key, Map.of("type", type, "format", format));
+      s.logOperation(fieldId, "REPORT_FAILED", "REPORT", key, Map.of("type", type, "format", format));
       throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "报告生成失败，请检查算法服务后重试");
     }
     String ext = format.equals("bundle") ? "zip" : format;
@@ -246,7 +246,7 @@ public class ReportCenterController {
                 },
                 holder);
             String id = holder.getKey().toString();
-            s.audit(fieldId, "CREATE", "REPORT", id, Map.of("sourceKey", key, "format", format));
+            s.logOperation(fieldId, "CREATE", "REPORT", id, Map.of("sourceKey", key, "format", format));
             return s.row(SOURCE, fieldId, id, false);
           });
     } catch (RuntimeException e) {
@@ -261,7 +261,7 @@ public class ReportCenterController {
       throws IOException {
     var row = report(fieldId, id.toString());
     var bytes = Files.readAllBytes(path(fieldId, row));
-    s.audit(fieldId, "DOWNLOAD", "REPORT", id.toString(), Map.of());
+    s.logOperation(fieldId, "DOWNLOAD", "REPORT", id.toString(), Map.of());
     return BusinessCenterSupport.attachment(
         bytes, filename(row), row.get("content_type").toString());
   }
@@ -286,7 +286,7 @@ public class ReportCenterController {
         zip.closeEntry();
       }
     }
-    s.audit(fieldId, "DOWNLOAD_BATCH", "REPORT", null, b);
+    s.logOperation(fieldId, "DOWNLOAD_BATCH", "REPORT", null, b);
     return BusinessCenterSupport.attachment(bytes.toByteArray(), "reports.zip", "application/zip");
   }
 
@@ -312,7 +312,7 @@ public class ReportCenterController {
           ShiroUtils.getLoginName(),
           fieldId,
           id);
-      s.audit(fieldId, "ARCHIVE", "REPORT", id, Map.of());
+      s.logOperation(fieldId, "ARCHIVE", "REPORT", id, Map.of());
     }
     return Map.of("code", 200, "count", ids.size());
   }

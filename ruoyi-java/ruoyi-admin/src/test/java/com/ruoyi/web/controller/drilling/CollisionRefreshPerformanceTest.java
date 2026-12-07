@@ -23,7 +23,7 @@ class CollisionRefreshPerformanceTest {
     var routes=new AlgorithmServiceRoutes();AutomationRuntimeTest.inject(routes,"fallback",System.getenv("RDES_COLLISION_PERF_ENGINE"));
     AutomationRuntimeTest.inject(routes,"connector",System.getenv("RDES_COLLISION_PERF_CONNECTOR"));AutomationRuntimeTest.inject(routes,"parsing",System.getenv("RDES_COLLISION_PERF_PARSING"));AutomationRuntimeTest.inject(engine,"services",routes);
     var trajectories=new TrajectoryInputSupport(db,engine);var inputs=new AutomationInputs(db,trajectories,engine);
-    var snapshots=new CenterTaskSnapshots(new BusinessCenterSupport(db));AutomationRuntimeTest.inject(snapshots,"engineeringConfigs",configs);
+    var snapshots=new TaskRunStore(new BusinessCenterSupport(db));AutomationRuntimeTest.inject(snapshots,"engineeringConfigs",configs);
     var versions=new TrajectoryVersionSupport(new SourceRegistrySupport(db));AutomationRuntimeTest.inject(versions,"automation",outbox);
     var results=new AlgorithmResultStore(db,snapshots);results.initializeProfileBlocks();
     tx.executeWithoutResult(s->{
