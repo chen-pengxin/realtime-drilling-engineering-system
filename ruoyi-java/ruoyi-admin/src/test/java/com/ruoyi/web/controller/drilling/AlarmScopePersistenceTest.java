@@ -26,7 +26,7 @@ class AlarmScopePersistenceTest {
        return super.update(sql,args);
      }
    };
-   var payload=new LinkedHashMap<String,Object>(Map.of("field_id",1,"reference_well_id",1,"reference_survey_version_id",11,"neighbors",List.of(),"input_versions",List.of(Map.of("role","REFERENCE","trajectory_kind","DESIGN"))));
+   var payload=new LinkedHashMap<String,Object>(Map.of("well_group_id",1,"reference_well_id",1,"reference_survey_version_id",11,"neighbors",List.of(),"input_versions",List.of(Map.of("role","REFERENCE","trajectory_kind","DESIGN"))));
    var output=new LinkedHashMap<String,Object>(Map.of("status","COMPLETED","results",List.of()));
    new AlgorithmResultStore(db,null).save("COLLISION",payload,output,"isolated-test");
    assertEquals("DESIGN",output.get("evaluation_scope"));
@@ -43,7 +43,7 @@ class AlarmScopePersistenceTest {
  @Test void only_risks_inside_selected_future_range_are_written_and_recorded(){
   for(var position:List.of("MEASURED","BIT","NC","NP")){
    var db=new Db();var fixture=new AlarmEvaluationRangeTest();var payload=new LinkedHashMap<>(fixture.payload());
-   payload.putAll(Map.of("field_id",1,"reference_well_id",1,"reference_survey_version_id",11,"neighbors",List.of(Map.of("well_id",2,"survey_version_id",22)),"_alarm_defaults",fixture.defaults(position)));
+   payload.putAll(Map.of("well_group_id",1,"reference_well_id",1,"reference_survey_version_id",11,"neighbors",List.of(Map.of("well_id",2,"survey_version_id",22)),"_alarm_defaults",fixture.defaults(position)));
    var pair=new LinkedHashMap<String,Object>(fixture.scan());pair.put("neighbor_survey_version_id",22);pair.put("neighbor_well_id",2);pair.put("min_distance",1);
    var output=new LinkedHashMap<String,Object>(Map.of("status","COMPLETED","results",List.of(pair)));
    new AlgorithmResultStore(db,null).save("REPLANNING_ASSESSMENT",payload,output,"isolated-test");

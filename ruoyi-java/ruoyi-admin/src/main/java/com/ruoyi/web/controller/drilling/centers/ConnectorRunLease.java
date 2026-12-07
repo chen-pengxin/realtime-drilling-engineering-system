@@ -26,12 +26,12 @@ public class ConnectorRunLease {
   }
   public String acquire(Long field,Long id,boolean reading){
     String token=UUID.randomUUID().toString();
-    int updated=db.update("UPDATE drilling_realtime_connector SET run_owner=?,run_lease_until=TIMESTAMPADD(SECOND,120,CURRENT_TIMESTAMP(3)) WHERE connector_id=? AND field_id=? AND (run_lease_until IS NULL OR run_lease_until<=CURRENT_TIMESTAMP(3))"+(reading?" AND status IN ('ENABLED','CONNECTED','RECONNECTING')":""),token,id,field);
+    int updated=db.update("UPDATE drilling_realtime_connector SET run_owner=?,run_lease_until=TIMESTAMPADD(SECOND,120,CURRENT_TIMESTAMP(3)) WHERE connector_id=? AND well_group_id=? AND (run_lease_until IS NULL OR run_lease_until<=CURRENT_TIMESTAMP(3))"+(reading?" AND status IN ('ENABLED','CONNECTED','RECONNECTING')":""),token,id,field);
     if(updated==0)return null;
     held.put(id,token);return token;
   }
   public java.util.Map<String,Object> lockConfiguration(Long field,Long id){
-    var rows=db.queryForList("SELECT *,run_lease_until>CURRENT_TIMESTAMP(3) AS lease_active FROM drilling_realtime_connector WHERE connector_id=? AND field_id=? FOR UPDATE",id,field);
+    var rows=db.queryForList("SELECT *,run_lease_until>CURRENT_TIMESTAMP(3) AS lease_active FROM drilling_realtime_connector WHERE connector_id=? AND well_group_id=? FOR UPDATE",id,field);
     if(rows.isEmpty())throw new IllegalArgumentException("连接器不存在或不属于当前井场");
     var row=rows.get(0);Object active=row.remove("lease_active");
     if(Boolean.TRUE.equals(active)||active instanceof Number n&&n.intValue()!=0)throw new IllegalArgumentException("连接器仍在完成本次读取，请稍后修改");

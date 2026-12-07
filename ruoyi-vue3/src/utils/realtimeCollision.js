@@ -77,7 +77,7 @@ export function normalizePredictedBit(response, latest, step = 9) {
  * Geometric tangent extrapolation remains available as a pure utility for
  * historical tooling, but is never an implicit live prediction.
  */
-export async function predictBitPosition({ fieldId, predictionConfig = {}, stations = [] }) {
+export async function predictBitPosition({ wellGroupId, predictionConfig = {}, stations = [] }) {
   const orderedStations = stationsByMd(stations)
   const latest = orderedStations.at(-1)
   const step = Number(predictionConfig.predictionStep || 9)
@@ -85,7 +85,7 @@ export async function predictBitPosition({ fieldId, predictionConfig = {}, stati
   let modelError = null
   if (hasModel && latest) {
     try {
-      const response = await testModelInference(fieldId, predictionConfig.modelVersionId, {
+      const response = await testModelInference(wellGroupId, predictionConfig.modelVersionId, {
         script: predictionConfig.templateRuntimePath,
         device: predictionConfig.device || 'auto',
         timeout_seconds: Number(predictionConfig.timeoutSeconds || 30),

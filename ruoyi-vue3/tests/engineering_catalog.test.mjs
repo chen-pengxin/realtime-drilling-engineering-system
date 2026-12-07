@@ -10,23 +10,23 @@ test('locked bore import rejects another branch but accepts source aliases and w
 })
 
 const block={node_id:-1000000000001,node_type:'BLOCK',block_id:1,node_name:'测试区块'}
-const field={node_id:-2000000000001,parent_id:block.node_id,node_type:'FIELD',field_id:1,node_name:'测试井场'}
-const well={node_id:11,parent_id:field.node_id,node_type:'WELL',well_id:21,field_id:1,node_name:'测试井'}
-const bore={node_id:12,parent_id:well.node_id,node_type:'WELLBORE',well_id:21,wellbore_id:31,field_id:1,node_name:'主井眼'}
+const field={node_id:-2000000000001,parent_id:block.node_id,node_type:'WELL_GROUP',well_group_id:1,node_name:'测试井场'}
+const well={node_id:11,parent_id:field.node_id,node_type:'WELL',well_id:21,well_group_id:1,node_name:'测试井'}
+const bore={node_id:12,parent_id:well.node_id,node_type:'WELLBORE',well_id:21,wellbore_id:31,well_group_id:1,node_name:'主井眼'}
 const nodes=[block,field,well,bore]
 
 test('new wells use the selected field and capture its full path',()=>{
   const target=catalogCreationTarget(field,nodes,'WELL')
-  assert.equal(target.fieldId,1)
+  assert.equal(target.wellGroupId,1)
   assert.equal(target.parentId,field.node_id)
-  assert.deepEqual(target.path.map(n=>n.node_type),['BLOCK','FIELD'])
+  assert.deepEqual(target.path.map(n=>n.node_type),['BLOCK','WELL_GROUP'])
   const originalName=target.path[1].node_name
   field.node_name='后续变更'
   assert.equal(target.path[1].node_name,originalName)
   field.node_name='测试井场'
 })
 test('all creation levels require the right parent',()=>{
-  assert.equal(catalogCreationTarget(block,nodes,'FIELD').blockId,1)
+  assert.equal(catalogCreationTarget(block,nodes,'WELL_GROUP').blockId,1)
   assert.equal(catalogCreationTarget(well,nodes,'WELLBORE').parentId,11)
   assert.equal(catalogCreationTarget(bore,nodes,'PLAN').parentId,12)
   assert.equal(catalogCreationTarget(bore,nodes,'SURVEY').parentId,12)
@@ -35,11 +35,11 @@ test('all creation levels require the right parent',()=>{
 })
 test('missing and cross-field ancestry cannot create an orphan',()=>{
   assert.throws(()=>catalogCreationTarget(field,[field],'WELL'))
-  assert.throws(()=>catalogCreationTarget({...well,field_id:2},nodes,'WELLBORE'))
+  assert.throws(()=>catalogCreationTarget({...well,well_group_id:2},nodes,'WELLBORE'))
 })
 test('circular input terminates with an error rather than freezing the page',()=>{
   assert.throws(()=>catalogPath({...well,parent_id:well.node_id},nodes),/循环/)
-  assert.deepEqual(catalogPath(bore,nodes).map(n=>n.node_type),['BLOCK','FIELD','WELL','WELLBORE'])
+  assert.deepEqual(catalogPath(bore,nodes).map(n=>n.node_type),['BLOCK','WELL_GROUP','WELL','WELLBORE'])
 })
 
 test('field files can be managed without granting permission to create wells',()=>{

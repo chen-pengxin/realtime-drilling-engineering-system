@@ -19,7 +19,7 @@ import {loadPlotly,plotConfig} from '@/utils/plotlyRuntime'
 import {createPlotScheduler} from '@/utils/plotScheduler'
 import {registry} from '@/api/drillingRegistry'
 import {trajectoryColors} from '@/utils/trajectoryColors'
-const props=defineProps({fieldId:Number,versionId:Number,settings:Object})
+const props=defineProps({wellGroupId:Number,versionId:Number,settings:Object})
 import {useDrillingContext} from '../../composables/useDrillingContext'
 const {configForm}=useDrillingContext()
 const selectedPoint=ref(null)
@@ -29,7 +29,7 @@ const result=shallowRef(),loading=ref(false),error=ref(''),page=ref(1),chart=ref
 const columns=computed(()=>[['md','测深（m）'],['radius_m','不确定半径（m）'],...(result.value?.records?.some(r=>r.source_radius_m!=null)?[['source_radius_m','源文件误差半径（m）']]:[]),['semi_major','长半轴（m）'],['semi_middle','中半轴（m）'],['semi_minor','短半轴（m）'],['sigma_n','北向标准差（m）'],['sigma_e','东向标准差（m）'],['sigma_t','垂向标准差（m）'],['cov_nn','Cnn（m²）'],['cov_ne','Cne（m²）'],['cov_nt','Cnt（m²）'],['cov_ee','Cee（m²）'],['cov_et','Cet（m²）'],['cov_tt','Ctt（m²）']])
 const pageRows=computed(()=>result.value?.records?.slice((page.value-1)*50,page.value*50)||[])
 const format=value=>value==null?'—':Number(value).toFixed(4)
-async function load(){loading.value=true;error.value='';try{const response=await registry(props.fieldId,`/versions/${props.versionId}/uncertainty`,'post',{settings:props.settings});if(disposed)return;result.value=response;page.value=1;await nextTick();selectedPoint.value=null;draw()}catch(e){error.value=e.message}finally{loading.value=false}}
+async function load(){loading.value=true;error.value='';try{const response=await registry(props.wellGroupId,`/versions/${props.versionId}/uncertainty`,'post',{settings:props.settings});if(disposed)return;result.value=response;page.value=1;await nextTick();selectedPoint.value=null;draw()}catch(e){error.value=e.message}finally{loading.value=false}}
 function onToggle(e){if(e.target.open&&!result.value)load()}
 function selectPoint(row){selectedPoint.value=row;draw()}
 function draw(){renderer.request()}

@@ -54,10 +54,10 @@ def test_well_site_is_extracted_from_relationship_with_spaced_well_code():
     text = '井号：测试20-24\n测试 20-24 井属于测试 21-23 井场位实施第 2 口井。'
     descriptor = describe_document('测试20-24井钻井工程设计.pdf', text)
     assert descriptor['well'] == '测试20-24'
-    assert descriptor['field'] == '测试21-23'
+    assert descriptor['well_group'] == '测试21-23'
     # A project organisation alone is not a field/site.
     descriptor = describe_document('测试20-24井史.doc', '宁榆天然气评价项目组\n测试20-24井史')
-    assert descriptor['field'] == ''
+    assert descriptor['well_group'] == ''
 
 
 def test_design_nodes_keep_all_named_rows_and_details_join_without_node_duplicates():
@@ -88,7 +88,7 @@ def test_real_design_pdf_source_values_and_complete_profile():
     before = hashlib.sha256(path.read_bytes()).hexdigest()
     parsed = inspect_document(path)
     assert parsed['status'] == 'PARSED'
-    assert parsed['engineering']['field'] == '李21-23'
+    assert parsed['engineering']['well_group'] == '李21-23'
     assert parsed['engineering']['actual_depth_m'] is None
     tables = parsed['metadata']['engineering_tables']
     assert tables['basic']['elevation'] == 1470.5

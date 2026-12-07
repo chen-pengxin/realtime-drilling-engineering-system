@@ -1,5 +1,5 @@
 import {selectedWellbore} from '@/utils/engineeringSelection'
-import {trajectoryIdentity,wellboresInField,engineeringName} from '@/utils/wellboreHierarchy'
+import {trajectoryIdentity,wellboresInWellGroup,engineeringName} from '@/utils/wellboreHierarchy'
 import {computed,ref,shallowRef,watch,onBeforeUnmount} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import {useRoute} from 'vue-router'
@@ -18,7 +18,7 @@ import {latestUpdateQueue} from '@/utils/drillingUpdates'
 
 export function useTrajectoryTask(task){
   const context=useDrillingContext(),route=useRoute(),bores=ref([]),boreId=ref(),versions=ref([]),versionId=ref(),detail=shallowRef(),design=shallowRef(),neighbors=ref([]),neighborDetails=shallowRef([]),busy=ref(false),result=shallowRef(),title=ref(task==='anticollision'?'防碰评价':'轨迹再规划')
-  const historyState=useTaskHistory(context.fieldId,boreId,task==='anticollision'?'COLLISION':'REPLANNING',taskHistory)
+  const historyState=useTaskHistory(context.wellGroupId,boreId,task==='anticollision'?'COLLISION':'REPLANNING',taskHistory)
   const {history,historyOpen,showHistory,loadHistory:loadHistoryForField}=historyState
   const workspaceDraft=ref(null),historySnapshot=shallowRef(null)
   const targetPoints=ref([]),designTargets=ref([])
@@ -26,7 +26,7 @@ export function useTrajectoryTask(task){
   watch(detail,async value=>{
     const current=++targetSerial;targetPoints.value=[]
     if(!value?.wellbore_id||!value?.survey_version_id)return
-    try{const kind=value.trajectory_kind||'ACTUAL',points=kind==='DESIGN'?await listTargets(context.fieldId.value,value.wellbore_id):await listTrajectoryTargetPoints(context.fieldId.value,value.wellbore_id,value.survey_version_id);if(!disposed&&current===targetSerial)targetPoints.value=bindTrajectoryTargets(kind,points||[])}
+    try{const kind=value.trajectory_kind||'ACTUAL',points=kind==='DESIGN'?await listTargets(context.wellGroupId.value,value.wellbore_id):await listTrajectoryTargetPoints(context.wellGroupId.value,value.wellbore_id,value.survey_version_id);if(!disposed&&current===targetSerial)targetPoints.value=bindTrajectoryTargets(kind,points||[])}
     catch(e){if(!disposed&&current===targetSerial)loadError.value='靶点读取失败：'+readRequestMessage(e)}
   })
   const listLoading=ref(false),versionLoading=ref(false),neighborLoading=ref(false),neighborRelationsLoaded=ref(false),loadError=ref(''),neighborError=ref('')
@@ -35,10 +35,10 @@ export function useTrajectoryTask(task){
   const silent={silentError:true},settled=promise=>promise.then(value=>({value}),error=>({error}))
   let serial=0,versionSerial=0,neighborSerial=0,disposed=false,hydrating=false,pendingSourceUpdate=null
   let designTargetSerial=0
-  watch([context.fieldId,boreId],async([field,bore])=>{
+  watch([context.wellGroupId,boreId],async([well_group,bore])=>{
     const current=++designTargetSerial;designTargets.value=[]
-    if(!field||!bore)return
-    try{const rows=await listTargets(field,bore);if(!disposed&&current===designTargetSerial)designTargets.value=bindTrajectoryTargets('DESIGN',rows||[])}
+    if(!well_group||!bore)return
+    try{const rows=await listTargets(well_group,bore);if(!disposed&&current===designTargetSerial)designTargets.value=bindTrajectoryTargets('DESIGN',rows||[])}
     catch(e){if(!disposed&&current===designTargetSerial)loadError.value='靶区读取失败：'+readRequestMessage(e)}
   })
   const parse=value=>typeof value==='string'?JSON.parse(value):value
@@ -51,7 +51,7 @@ export function useTrajectoryTask(task){
   const humanName=engineeringName
   const wellLabel=b=>humanName(b?.well_name)||`井 ${humanName(b?.well_code)||'未命名'}`
   const wellboreLabel=b=>{const name=humanName(b?.wellbore_name||b?.wellbore_code);return name||'主井眼'}
-  const label=b=>[humanName(b?.block_name)||'未注明区块',humanName(b?.field_name)||'未注明井场',wellLabel(b),wellboreLabel(b)].filter((part,index,all)=>part&&part!==all[index-1]).join(' / ')
+  const label=b=>[humanName(b?.block_name)||'未注明区块',humanName(b?.well_group_name)||'未注明井场',wellLabel(b),wellboreLabel(b)].filter((part,index,all)=>part&&part!==all[index-1]).join(' / ')
   // Keep the task selector aligned with the engineering tree.  IDs are used
   // as option values while labels stay readable and never expose source
   // directory aliases.
@@ -59,18 +59,18 @@ export function useTrajectoryTask(task){
     const blocks=new Map()
     for(const row of targetBores.value){
       if(String(row.well_code||'').startsWith('__ARCHIVED_ALIAS_'))continue
-      const blockKey=String(row.block_id||'block'),fieldKey=String(row.field_id||'field'),wellKey=String(row.well_id)
+      const blockKey=String(row.block_id||'block'),fieldKey=String(row.well_group_id||'well_group'),wellKey=String(row.well_id)
       if(!blocks.has(blockKey))blocks.set(blockKey,{value:blockKey,label:humanName(row.block_name)||'未注明区块',children:new Map()})
       const block=blocks.get(blockKey)
-      if(!block.children.has(fieldKey))block.children.set(fieldKey,{value:fieldKey,label:humanName(row.field_name)||'未注明井场',children:new Map()})
-      const field=block.children.get(fieldKey)
-      if(!field.children.has(wellKey))field.children.set(wellKey,{value:wellKey,label:wellLabel(row),children:[]})
-      field.children.get(wellKey).children.push({value:String(row.wellbore_id),label:wellboreLabel(row)})
+      if(!block.children.has(fieldKey))block.children.set(fieldKey,{value:fieldKey,label:humanName(row.well_group_name)||'未注明井场',children:new Map()})
+      const well_group=block.children.get(fieldKey)
+      if(!well_group.children.has(wellKey))well_group.children.set(wellKey,{value:wellKey,label:wellLabel(row),children:[]})
+      well_group.children.get(wellKey).children.push({value:String(row.wellbore_id),label:wellboreLabel(row)})
     }
-    return [...blocks.values()].map(block=>({...block,children:[...block.children.values()].map(field=>({...field,children:[...field.children.values()]}))}))
+    return [...blocks.values()].map(block=>({...block,children:[...block.children.values()].map(well_group=>({...well_group,children:[...well_group.children.values()]}))}))
   })
   const borePath=computed({
-    get(){const row=bore.value;return row?[String(row.block_id||'block'),String(row.field_id||'field'),String(row.well_id),String(row.wellbore_id)]:[]},
+    get(){const row=bore.value;return row?[String(row.block_id||'block'),String(row.well_group_id||'well_group'),String(row.well_id),String(row.wellbore_id)]:[]},
     set(path){boreId.value=Array.isArray(path)&&path.length?Number(path[path.length-1]):undefined}
   })
   const selectedNeighbors=computed(()=>neighbors.value.filter(isEvaluationNeighbor))
@@ -80,7 +80,7 @@ export function useTrajectoryTask(task){
     ...neighborDetails.value.map(v=>({...trajectoryIdentity(neighbors.value.find(n=>n.survey_version_id===v.survey_version_id)),id:`bore-${v.wellbore_id}`,kind:'NEIGHBOR',survey_version_id:v.survey_version_id,trajectory_kind:v.trajectory_kind||'ACTUAL',targetPoints:[],label:label(neighbors.value.find(n=>n.survey_version_id===v.survey_version_id)||{}),versionLabel:`v${v.version_no}`,points:v.plot_stations||v.stations,color:trajectoryColors.NEIGHBOR}))
   ])
   async function loadBores(){
-    const p=context.fieldId.value,n=++serial;versionSerial++;neighborSerial++
+    const p=context.wellGroupId.value,n=++serial;versionSerial++;neighborSerial++
     pendingSourceUpdate=null
     bores.value=[];versions.value=[];detail.value=null;design.value=null;result.value=null;neighbors.value=[];neighborDetails.value=[];workspaceDraft.value=null;historySnapshot.value=null;history.value=[]
     title.value=task==='anticollision'?'防碰评价':'轨迹再规划'
@@ -90,7 +90,7 @@ export function useTrajectoryTask(task){
       const savedRequest=settled(registry(p,`/workspace/${task}`,'get',undefined,undefined,silent))
       const available=await listWellbores(p,silent)
       if(disposed||n!==serial)return
-      const rows=wellboresInField(available,p)
+      const rows=wellboresInWellGroup(available,p)
       bores.value=rows
       const savedResult=await savedRequest
       if(disposed||n!==serial)return
@@ -115,8 +115,8 @@ export function useTrajectoryTask(task){
     finally{if(n===serial&&!disposed){listLoading.value=false;if(pendingSourceUpdate){const update=pendingSourceUpdate;pendingSourceUpdate=null;sourceUpdates.push(update)}}}
   }
   async function loadVersions(draft){
-    const p=context.fieldId.value,b=boreId.value,n=++versionSerial
-    const valid=()=>!disposed&&n===versionSerial&&p===context.fieldId.value&&b===boreId.value
+    const p=context.wellGroupId.value,b=boreId.value,n=++versionSerial
+    const valid=()=>!disposed&&n===versionSerial&&p===context.wellGroupId.value&&b===boreId.value
     neighborSerial++;versions.value=[];versionId.value=null;detail.value=null;design.value=null;result.value=null;historySnapshot.value=null;neighbors.value=[];neighborDetails.value=[]
     loadError.value='';neighborError.value='';neighborRelationsLoaded.value=false;versionLoading.value=!!(p&&b&&(task!=='replanning'||targetEligible.value));neighborLoading.value=false
     if(!p||!b||(task==='replanning'&&!targetEligible.value))return
@@ -159,8 +159,8 @@ export function useTrajectoryTask(task){
     }catch(e){if(valid()){design.value=null;loadError.value='设计轨道读取失败：'+readRequestMessage(e)}}
   }
   async function loadDetail(options={}){
-    const n=++versionSerial,p=context.fieldId.value,b=boreId.value,v=versionId.value
-    const valid=()=>!disposed&&n===versionSerial&&p===context.fieldId.value&&b===boreId.value&&v===versionId.value
+    const n=++versionSerial,p=context.wellGroupId.value,b=boreId.value,v=versionId.value
+    const valid=()=>!disposed&&n===versionSerial&&p===context.wellGroupId.value&&b===boreId.value&&v===versionId.value
     neighborSerial++;if(!options.preserve){detail.value=null;design.value=null;neighborDetails.value=[];neighbors.value=[]}result.value=null;historySnapshot.value=null;loadError.value='';neighborError.value=''
     neighborRelationsLoaded.value=false;versionLoading.value=!!(p&&v);neighborLoading.value=false
     if(!p||!v)return
@@ -182,8 +182,8 @@ export function useTrajectoryTask(task){
     if(rows.some(row=>row.error))neighborError.value='部分邻井轨迹读取失败，请刷新重试'
   }
   async function loadNeighborRelations(request){
-    const n=++neighborSerial,p=context.fieldId.value,b=boreId.value,v=versionId.value
-    const valid=()=>!disposed&&n===neighborSerial&&p===context.fieldId.value&&b===boreId.value&&v===versionId.value
+    const n=++neighborSerial,p=context.wellGroupId.value,b=boreId.value,v=versionId.value
+    const valid=()=>!disposed&&n===neighborSerial&&p===context.wellGroupId.value&&b===boreId.value&&v===versionId.value
     neighborLoading.value=true;neighborRelationsLoaded.value=false;neighborError.value='';neighborDetails.value=[]
     try{
       const response=await request
@@ -195,8 +195,8 @@ export function useTrajectoryTask(task){
     }finally{if(valid())neighborLoading.value=false}
   }
   async function loadNeighborDetails(){
-    const n=++neighborSerial,p=context.fieldId.value,b=boreId.value,v=versionId.value
-    const valid=()=>!disposed&&n===neighborSerial&&p===context.fieldId.value&&b===boreId.value&&v===versionId.value
+    const n=++neighborSerial,p=context.wellGroupId.value,b=boreId.value,v=versionId.value
+    const valid=()=>!disposed&&n===neighborSerial&&p===context.wellGroupId.value&&b===boreId.value&&v===versionId.value
     neighborLoading.value=true;neighborDetails.value=[];result.value=null
     // A failed discovery must be retried before an empty selection is usable.
     if(!neighborRelationsLoaded.value){
@@ -221,34 +221,34 @@ export function useTrajectoryTask(task){
     const changes=neighborChanges(neighbors.value)
     if(!changes.length)return
     if(changes.some(n=>n.versionPolicy==='PINNED'&&n.included&&!n.pinnedVersionId))return ElMessage.warning('请选择固定版本')
-    const p=context.fieldId.value,b=boreId.value
+    const p=context.wellGroupId.value,b=boreId.value
     try{
       await registry(p,`/wellbores/${b}/neighbors`,'put',changes,undefined,silent)
       const rows=await boreNeighbors(p,b,silent)
-      if(disposed||p!==context.fieldId.value||b!==boreId.value)return
+      if(disposed||p!==context.wellGroupId.value||b!==boreId.value)return
       neighbors.value=rows.map(r=>({...r,selection_dirty:false}));result.value=null;neighborError.value='';neighborRelationsLoaded.value=true
       await loadNeighborDetails()
-      window.dispatchEvent(new CustomEvent('drilling-neighbors-changed',{detail:{fieldId:p,wellboreId:b}}))
+      window.dispatchEvent(new CustomEvent('drilling-neighbors-changed',{detail:{wellGroupId:p,wellboreId:b}}))
       ElMessage.success('邻井关系已保存')
-    }catch(e){if(!disposed&&p===context.fieldId.value&&b===boreId.value)ElMessage.error(readRequestMessage(e,'保存失败'))}
+    }catch(e){if(!disposed&&p===context.wellGroupId.value&&b===boreId.value)ElMessage.error(readRequestMessage(e,'保存失败'))}
   }
   async function save(payload={}){
-    if(inputsLoading.value||!context.fieldId.value||!boreId.value||!versionId.value)throw new Error('请等待井眼和测斜版本加载完成后保存')
+    if(inputsLoading.value||!context.wellGroupId.value||!boreId.value||!versionId.value)throw new Error('请等待井眼和测斜版本加载完成后保存')
     let existing={};try{existing=parse(workspaceDraft.value?.payload_json)||workspaceDraft.value?.payload||workspaceDraft.value||{}}catch{}
     const merged=mergeWorkspaceDraft(existing,{wellboreId:boreId.value,surveyVersionId:versionId.value,neighbors:selectedNeighbors.value.map(n=>({wellboreId:n.wellbore_id,versionId:n.survey_version_id})),...payload})
-    await registry(context.fieldId.value,`/workspace/${task}`,'put',{title:title.value,payload:merged});workspaceDraft.value=merged;ElMessage.success('工作方案已保存')}
-  async function rename(){try{const {value}=await ElMessageBox.prompt('请输入方案名称','重命名',{inputValue:title.value,inputValidator:v=>v.trim().length>0&&v.trim().length<=128||'名称为1～128字'});const name=value.trim();await registry(context.fieldId.value,`/workspace/${task}`,'put',{title:name,payload:{}});title.value=name;ElMessage.success('方案名称已修改')}catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message)}}
-  async function exportReport(format='bundle',sections){if(!result.value)return;const blob=await exportDrillingReport({field_id:context.fieldId.value,title:title.value,format,payload:{...result.value,report_sections:sections,reference_version:versionId.value,wellbore:bore.value,neighbors:selectedNeighbors.value}});downloadBlob(blob,`${title.value}.${format==='bundle'?'zip':format}`)}
+    await registry(context.wellGroupId.value,`/workspace/${task}`,'put',{title:title.value,payload:merged});workspaceDraft.value=merged;ElMessage.success('工作方案已保存')}
+  async function rename(){try{const {value}=await ElMessageBox.prompt('请输入方案名称','重命名',{inputValue:title.value,inputValidator:v=>v.trim().length>0&&v.trim().length<=128||'名称为1～128字'});const name=value.trim();await registry(context.wellGroupId.value,`/workspace/${task}`,'put',{title:name,payload:{}});title.value=name;ElMessage.success('方案名称已修改')}catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message)}}
+  async function exportReport(format='bundle',sections){if(!result.value)return;const blob=await exportDrillingReport({well_group_id:context.wellGroupId.value,title:title.value,format,payload:{...result.value,report_sections:sections,reference_version:versionId.value,wellbore:bore.value,neighbors:selectedNeighbors.value}});downloadBlob(blob,`${title.value}.${format==='bundle'?'zip':format}`)}
   function referencePayload(){const issue=inputIssue();if(issue)throw Error(issue);return {reference_well_id:detail.value.well_id,reference_survey_version_id:versionId.value,neighbors:selectedNeighbors.value.map(n=>({well_id:n.well_id,survey_version_id:n.survey_version_id}))}}
   async function refreshSourceInputs(update={}){
     if(listLoading.value){pendingSourceUpdate=update;return}
-    if(!context.fieldId.value||historySnapshot.value)return
-    const p=context.fieldId.value,n=serial,b=boreId.value
-    const valid=()=>!disposed&&p===context.fieldId.value&&n===serial&&b===boreId.value
+    if(!context.wellGroupId.value||historySnapshot.value)return
+    const p=context.wellGroupId.value,n=serial,b=boreId.value
+    const valid=()=>!disposed&&p===context.wellGroupId.value&&n===serial&&b===boreId.value
     try{
       const rows=await listWellbores(p,silent)
       if(!valid())return
-      const next=wellboresInField(rows,p)
+      const next=wellboresInWellGroup(rows,p)
       if(JSON.stringify(next)!==JSON.stringify(bores.value))bores.value=next
       if(boreId.value&&!targetEligible.value&&!historySnapshot.value)boreId.value=undefined
       if(!boreId.value&&context.selectedWellboreId.value){await loadBores();return}
@@ -270,9 +270,9 @@ export function useTrajectoryTask(task){
     }catch(e){if(valid())loadError.value='新数据读取失败：'+readRequestMessage(e)}
   }
   const sourceUpdates=latestUpdateQueue(refreshSourceInputs)
-  function onSourceUpdate(event){if(Number(event.detail?.fieldId)===Number(context.fieldId.value))sourceUpdates.push(event.detail)}
+  function onSourceUpdate(event){if(Number(event.detail?.wellGroupId)===Number(context.wellGroupId.value))sourceUpdates.push(event.detail)}
   window.addEventListener('drilling-automation-updated',onSourceUpdate)
-  watch([context.fieldId,context.selectedWellboreId],loadBores,{immediate:true});watch(boreId,(value)=>{context.activeWellboreId.value=value||null;if(value)localStorage.setItem('drilling.activeWellboreId',String(value));else localStorage.removeItem('drilling.activeWellboreId');if(!hydrating)loadVersions()},{flush:'sync'})
+  watch([context.wellGroupId,context.selectedWellboreId],loadBores,{immediate:true});watch(boreId,(value)=>{context.activeWellboreId.value=value||null;if(value)localStorage.setItem('drilling.activeWellboreId',String(value));else localStorage.removeItem('drilling.activeWellboreId');if(!hydrating)loadVersions()},{flush:'sync'})
   onBeforeUnmount(()=>{disposed=true;serial++;versionSerial++;neighborSerial++;sourceUpdates.close();window.removeEventListener('drilling-automation-updated',onSourceUpdate)})
   return {...context,bores,boreId,bore,borePath,wellboreOptions,targetEligible,targetNotice,stageNotice,referenceKind,versions,versionId,detail,design,targetPoints,designTargets,neighbors,selectedNeighbors,neighborDetails,baseTrajectories,busy,result,title,historyOpen,history,workspaceDraft,historySnapshot,label,selectedVersion,inputsLoading,dataError,inputIssue,loadBores,loadDetail,loadNeighborDetails,saveNeighbors,save,rename,showHistory,loadHistory:loadHistoryForField,historyState,exportReport,referencePayload}
 }

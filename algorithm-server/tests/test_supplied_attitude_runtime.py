@@ -13,7 +13,7 @@ def runtime(tmp_path):
 def payload():
  return {'stations':[s.to_dict() for s in compute_minimum_curvature([(i*30,10+i*.2,45+i*.1) for i in range(25)],(1000,2000,0))],'sensor_offset_m':10,'prediction_step':9,'wellbore_id':101}
 
-def test_real_weights_return_known_attitudes_and_system_field_names(runtime,payload):
+def test_real_weights_return_known_attitudes_and_system_well_group_names(runtime,payload):
  out=runtime.infer(payload)
  assert out['source']=='TRAINED_MODEL' and out['model_version']==BASE_ID
  assert out['zero_length_pose']['inclination']==pytest.approx(14.7767317376,abs=1e-7)

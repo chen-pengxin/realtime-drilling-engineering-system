@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 public class QualityCenterController {
   public static final String SOURCE =
       """
-      SELECT CAST(i.issue_id AS CHAR) record_key,i.issue_id record_id,i.field_id,i.well_id,w.well_name,
+      SELECT CAST(i.issue_id AS CHAR) record_key,i.issue_id record_id,i.well_group_id,i.well_id,w.well_name,
         i.issue_type record_type,i.issue_type title,i.severity,i.status,i.md,i.survey_version_id,
         i.raw_json,i.resolution_note,i.resolved_by,i.resolved_at,i.create_by operator,i.create_time created_at
         FROM drilling_data_quality_issue i LEFT JOIN drilling_well w ON w.well_id=i.well_id
@@ -29,10 +29,10 @@ public class QualityCenterController {
   @GetMapping
   @RequiresPermissions("drilling:quality:list")
   public Map<String, Object> list(
-      @RequestParam Long fieldId, @RequestParam Map<String, String> p) {
+      @RequestParam Long wellGroupId, @RequestParam Map<String, String> p) {
     return s.page(
         SOURCE,
-        fieldId,
+        wellGroupId,
         p,
         Map.of(
             "keyword",
@@ -60,10 +60,10 @@ public class QualityCenterController {
 
   @PostMapping("/check")
   @RequiresPermissions("drilling:quality:check")
-  public Map<String, Object> check(@RequestParam Long fieldId) {
-    s.write(fieldId);
-    events.synchronize(fieldId);
-    s.logOperation(fieldId, "CHECK", "DATA_QUALITY", null, Map.of());
+  public Map<String, Object> check(@RequestParam Long wellGroupId) {
+    s.write(wellGroupId);
+    events.synchronize(wellGroupId);
+    s.logOperation(wellGroupId, "CHECK", "DATA_QUALITY", null, Map.of());
     return Map.of("code", 200);
   }
 
@@ -71,8 +71,8 @@ public class QualityCenterController {
   @RequiresPermissions("drilling:quality:resolve")
   @Transactional
   public Map<String, Object> resolve(
-      @RequestParam Long fieldId, @RequestBody Map<String, Object> b) {
-    s.write(fieldId);
+      @RequestParam Long wellGroupId, @RequestBody Map<String, Object> b) {
+    s.write(wellGroupId);
     String note = BusinessCenterSupport.text(b, "note", 500, true);
     String status = BusinessCenterSupport.text(b, "status", 16, true);
     if (!Set.of("RESOLVED", "IGNORED").contains(status))
@@ -80,23 +80,23 @@ public class QualityCenterController {
     var keys = BusinessCenterSupport.keys(b);
     for (String id : keys) {
       s.jdbc.queryForList(
-          "SELECT issue_id FROM drilling_data_quality_issue WHERE field_id=? AND issue_id=? FOR"
+          "SELECT issue_id FROM drilling_data_quality_issue WHERE well_group_id=? AND issue_id=? FOR"
               + " UPDATE",
-          fieldId,
+          wellGroupId,
           id);
-      s.row(SOURCE, fieldId, id, false);
+      s.row(SOURCE, wellGroupId, id, false);
     }
     for (String id : keys) {
       s.jdbc.update(
           "UPDATE drilling_data_quality_issue SET"
-              + " status=?,resolution_note=?,resolved_by=?,resolved_at=NOW() WHERE field_id=? AND"
+              + " status=?,resolution_note=?,resolved_by=?,resolved_at=NOW() WHERE well_group_id=? AND"
               + " issue_id=?",
           status,
           note,
           ShiroUtils.getLoginName(),
-          fieldId,
+          wellGroupId,
           id);
-      s.logOperation(fieldId, "RESOLVE", "QUALITY", id, Map.of("status", status, "note", note));
+      s.logOperation(wellGroupId, "RESOLVE", "QUALITY", id, Map.of("status", status, "note", note));
     }
     return Map.of("code", 200, "count", keys.size());
   }
@@ -104,10 +104,10 @@ public class QualityCenterController {
   @PostMapping("/export")
   @RequiresPermissions("drilling:quality:export")
   public ResponseEntity<byte[]> export(
-      @RequestParam Long fieldId, @RequestBody Map<String, Object> b) {
+      @RequestParam Long wellGroupId, @RequestBody Map<String, Object> b) {
     List<Map<String, Object>> rows = new ArrayList<>();
-    for (String id : BusinessCenterSupport.keys(b)) rows.add(s.row(SOURCE, fieldId, id, false));
-    s.logOperation(fieldId, "EXPORT", "QUALITY", null, b);
+    for (String id : BusinessCenterSupport.keys(b)) rows.add(s.row(SOURCE, wellGroupId, id, false));
+    s.logOperation(wellGroupId, "EXPORT", "QUALITY", null, b);
     return BusinessCenterSupport.csv(rows, "data-quality.csv");
   }
 }

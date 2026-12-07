@@ -13,7 +13,7 @@ def test_body_title_corrects_reversed_filename_without_changing_the_original_pat
                "长庆油田分公司采气二厂气田产能建设项目组\n双48-45YH4井\n（双48-45井组，共3口）\n钻井液完井总结")
     d = describe_document("双45-48YH4钻井液完井总结.doc", r["text_excerpt"], r["relative_path"])
     assert d["well"] == "双48-45YH4"
-    assert d["field"] == "双48-45"
+    assert d["well_group"] == "双48-45"
     assert d["conflicts"][0]["value"] == "双45-48YH4"
     assert d["source_project"] == d["block_code"] == ""
 
@@ -39,19 +39,19 @@ def test_shared_pad_is_a_parent_and_not_a_merged_well():
                for n in ("米41-37YH3", "米41-37YH5")]
     m = build_manifest(records)
     assert len(m["primary_wells"]) == 2
-    assert {t["field"] for f in m["files"] for t in f["targets"]} == {"米41-37"}
+    assert {t["well_group"] for f in m["files"] for t in f["targets"]} == {"米41-37"}
 
 
 def test_same_numeric_prefix_alone_does_not_infer_shared_pad():
     records = [record(n, n+"井工程设计.docx", n+"井工程设计") for n in ("米41-37YH3", "米41-37YH5")]
     m = build_manifest(records)
-    assert len({t["field"] for f in m["files"] for t in f["targets"]}) == 2
-    assert all(t["field_basis"].endswith("待确认）") for f in m["files"] for t in f["targets"])
+    assert len({t["well_group"] for f in m["files"] for t in f["targets"]}) == 2
+    assert all(t["well_group_basis"].endswith("待确认）") for f in m["files"] for t in f["targets"])
 
 
 def test_catalog_manifest_exposes_only_the_four_confirmed_engineering_levels():
     manifest = build_manifest([record("米125H", "米125H井工程设计.pdf", "米125H井工程设计")])
-    assert manifest["scope_order"] == ["BLOCK", "FIELD", "WELL", "WELLBORE", "PLAN/SURVEY"]
+    assert manifest["scope_order"] == ["BLOCK", "WELL_GROUP", "WELL", "WELLBORE", "PLAN/SURVEY"]
     assert "project_status" not in manifest
 
 
@@ -102,7 +102,7 @@ def test_labeled_chinese_identity_does_not_depend_on_prefix_allowlist():
     d = describe_document("李20-24井钻井井史.doc", text)
     assert d["well"] == "李20-24"
     assert d["block"] == "青石峁地区"
-    assert d["field"] == "李20-24"
+    assert d["well_group"] == "李20-24"
     assert d["project_group"] == "宁榆天然气评价项目组"
     assert d["wellhead_east"] == 18676004.94 and d["wellhead_north"] == 4164039.31
     assert d["well_bottom_east"] == 18676341.56 and d["well_bottom_north"] == 4164475.81
@@ -133,8 +133,8 @@ def test_cover_group_and_depth_labels_do_not_become_numeric_site_or_design_depth
 井型：定向井 井别：开发井"""
     d = describe_document("李20-24井钻井工程井史.docx", text)
     assert d["well"] == "李20-24"
-    assert d["field"] == "李20-24"
-    assert d["field"] == "李20-24"
+    assert d["well_group"] == "李20-24"
+    assert d["well_group"] == "李20-24"
     assert d["actual_depth_m"] == 4029.0
     assert d["design_depth_m"] == 3987.0
     assert d["engineer"] == "巢发邦"

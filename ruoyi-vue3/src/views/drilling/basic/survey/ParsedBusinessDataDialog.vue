@@ -34,20 +34,20 @@ import {cleanedSourceData,renameParsedTarget} from '@/api/drillingRegistry'
 import {ElMessageBox} from 'element-plus'
 const emit=defineEmits(['changed'])
 const open=ref(false),loading=ref(false),error=ref(''),diagnostics=ref([]),datasets=ref([]),expanded=ref([]),cache=ref({})
-let fieldId,sourceId,serial=0
+let wellGroupId,sourceId,serial=0
 const format=(value,key,unit,row)=>unit==='多种单位（按行查看）'?`${value} ${row?._units?.[key]||'未声明'}`:value==null?'—':({GRID_NORTH:'网格北',TRUE_NORTH:'真北',MAGNETIC_NORTH:'磁北',ACTIVE:'启用',DRAFT:'草稿',FORBIDDEN:'禁用',ABSOLUTE:'原文投影坐标',RELATIVE:'相对坐标'}[value]|| (typeof value==='object'?JSON.stringify(value):String(value)))
 async function show(field,source){
-  fieldId=field;sourceId=source;const request=++serial;open.value=true;loading.value=true;error.value='';diagnostics.value=[];datasets.value=[];expanded.value=[];cache.value={}
+  wellGroupId=field;sourceId=source;const request=++serial;open.value=true;loading.value=true;error.value='';diagnostics.value=[];datasets.value=[];expanded.value=[];cache.value={}
   try{const result=await cleanedSourceData(field,source);if(request!==serial)return;diagnostics.value=result.diagnostics||[];datasets.value=result.datasets;expanded.value=result.selected?[result.selected]:[];if(result.selected)cache.value[result.selected]={...result,loading:false}}
   catch(e){if(request===serial)error.value=e.response?.data?.msg||e.message||'读取解析数据失败'}finally{if(request===serial)loading.value=false}
 }
 async function load(key){
   const request=serial,state=cache.value[key]||{pageNum:1,pageSize:20};cache.value[key]={...state,loading:true}
-  try{const result=await cleanedSourceData(fieldId,sourceId,{dataset:key,pageNum:state.pageNum,pageSize:state.pageSize});if(request===serial)cache.value[key]={...result,loading:false}}
+  try{const result=await cleanedSourceData(wellGroupId,sourceId,{dataset:key,pageNum:state.pageNum,pageSize:state.pageSize});if(request===serial)cache.value[key]={...result,loading:false}}
   catch(e){if(request===serial){cache.value[key].loading=false;error.value=e.response?.data?.msg||e.message||'读取解析数据失败'}}
 }
 function sizeChanged(key){cache.value[key].pageNum=1;load(key)}
-async function editTarget(row){try{const {value}=await ElMessageBox.prompt('请核对原文靶点名称；修改仅用于本次关联，原件保留。','修改靶点名称',{inputValue:row.name,inputValidator:value=>!!value?.trim()||'请填写靶点名称'});await renameParsedTarget(fieldId,sourceId,row._source_index,value.trim());emit('changed');await load('targets')}catch(e){if(!['cancel','close'].includes(e))error.value=e.response?.data?.msg||e.message||'修改失败'}}
+async function editTarget(row){try{const {value}=await ElMessageBox.prompt('请核对原文靶点名称；修改仅用于本次关联，原件保留。','修改靶点名称',{inputValue:row.name,inputValidator:value=>!!value?.trim()||'请填写靶点名称'});await renameParsedTarget(wellGroupId,sourceId,row._source_index,value.trim());emit('changed');await load('targets')}catch(e){if(!['cancel','close'].includes(e))error.value=e.response?.data?.msg||e.message||'修改失败'}}
 function openChanged(keys){for(const key of keys)if(!cache.value[key])load(key)}
 defineExpose({show})
 </script>

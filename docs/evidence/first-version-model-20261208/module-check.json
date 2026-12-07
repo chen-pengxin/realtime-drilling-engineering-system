@@ -1,0 +1,26 @@
+{
+  "prediction": {
+    "task_id": "1da7640f-5dd0-474a-97fc-65a7c31f2c2b",
+    "status": "SUCCEEDED",
+    "message": null,
+    "error": null,
+    "final_status": "SUCCEEDED"
+  },
+  "automation_latest": {
+    "status": 200,
+    "keys": [
+      "survey_version_id",
+      "network",
+      "network_is_current",
+      "prediction",
+      "evaluation_complete",
+      "evaluation_state",
+      "waiting_for_latest",
+      "repair_recommended",
+      "jobs"
+    ]
+  },
+  "plan_history": {
+    "status": 200
+  }
+}

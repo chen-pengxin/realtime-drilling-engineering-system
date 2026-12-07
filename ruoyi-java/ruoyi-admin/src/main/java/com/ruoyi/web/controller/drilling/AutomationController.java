@@ -11,7 +11,7 @@ import com.ruoyi.framework.security.DrillingDataScope;
 
 /** Result delivery and per-user read receipts. Browsers never own computation. */
 @RestController
-@RequestMapping("/api/drilling/fields/{fieldId}/automation")
+@RequestMapping("/api/drilling/well-groups/{wellGroupId}/automation")
 @RequiresAuthentication
 public class AutomationController {
   private final JdbcTemplate db;
@@ -21,28 +21,28 @@ public class AutomationController {
   @org.springframework.beans.factory.annotation.Autowired private AutomationCoordinator coordinator;
   @org.springframework.beans.factory.annotation.Autowired private BuiltinAttitudeService builtin;
   @PostMapping("/ensure-collision") @RequiresPermissions("drilling:well:list")
-  public Map<String,Object> ensureCollision(@PathVariable Long fieldId,@RequestParam Long wellboreId){
-    DrillingDataScope.current().requireAccess(fieldId);
-    return coordinator.ensureCollision(fieldId,wellboreId);
+  public Map<String,Object> ensureCollision(@PathVariable Long wellGroupId,@RequestParam Long wellboreId){
+    DrillingDataScope.current().requireAccess(wellGroupId);
+    return coordinator.ensureCollision(wellGroupId,wellboreId);
   }
   @GetMapping("/status") @RequiresPermissions("drilling:well:list")
-  public List<Map<String,Object>> status(@PathVariable Long fieldId){
-    DrillingDataScope.current().requireAccess(fieldId);
-    return db.queryForList("SELECT j.job_id,j.stage,j.status,j.attempts,j.error_message,j.result_json,j.created_at,j.finished_at,b.wellbore_name,w.well_name FROM drilling_automation_job j JOIN drilling_wellbore b ON b.wellbore_id=j.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id WHERE j.field_id=? ORDER BY j.job_id DESC LIMIT 40",fieldId);
+  public List<Map<String,Object>> status(@PathVariable Long wellGroupId){
+    DrillingDataScope.current().requireAccess(wellGroupId);
+    return db.queryForList("SELECT j.job_id,j.stage,j.status,j.attempts,j.error_message,j.result_json,j.created_at,j.finished_at,b.wellbore_name,w.well_name FROM drilling_automation_job j JOIN drilling_wellbore b ON b.wellbore_id=j.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id WHERE j.well_group_id=? ORDER BY j.job_id DESC LIMIT 40",wellGroupId);
   }
   @GetMapping("/latest") @RequiresPermissions("drilling:well:list")
-  public Map<String,Object> latest(@PathVariable Long fieldId,@RequestParam Long wellboreId,
+  public Map<String,Object> latest(@PathVariable Long wellGroupId,@RequestParam Long wellboreId,
       @RequestParam(required=false) Long knownTaskId,@RequestParam(defaultValue="true") boolean includePredicted,
       @RequestParam(defaultValue="true") boolean includeProfiles){
-    DrillingDataScope.current().requireAccess(fieldId);
-    if(db.queryForObject("SELECT COUNT(*) FROM drilling_field_wellbore WHERE field_id=? AND wellbore_id=?",Integer.class,fieldId,wellboreId)!=1)throw new IllegalArgumentException("井眼不属于当前工程范围");
+    DrillingDataScope.current().requireAccess(wellGroupId);
+    if(db.queryForObject("SELECT COUNT(*) FROM drilling_well_group_wellbore WHERE well_group_id=? AND wellbore_id=?",Integer.class,wellGroupId,wellboreId)!=1)throw new IllegalArgumentException("井眼不属于当前工程范围");
     var out=new LinkedHashMap<String,Object>();
     var heads=db.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? ORDER BY trajectory_kind LIMIT 1",wellboreId);
     if(heads.isEmpty())return Map.of("jobs",List.of());
     Object version=heads.get(0).get("survey_version_id");out.put("survey_version_id",version);
     var currentConfig=configs.current();var currentDefaults=DrillingAlgorithmDefaults.merged(currentConfig.get("algorithm_defaults_json"));
-    String relations=inputs.relationsHash(fieldId);
-    var jobs=db.queryForList("SELECT job_id,event_id,stage,status,input_json,result_json,error_message,attempts,created_at,started_at,finished_at FROM drilling_automation_job WHERE field_id=? AND wellbore_id=? ORDER BY job_id DESC LIMIT 200",fieldId,wellboreId);
+    String relations=inputs.relationsHash(wellGroupId);
+    var jobs=db.queryForList("SELECT job_id,event_id,stage,status,input_json,result_json,error_message,attempts,created_at,started_at,finished_at FROM drilling_automation_job WHERE well_group_id=? AND wellbore_id=? ORDER BY job_id DESC LIMIT 200",wellGroupId,wellboreId);
     var selected=new LinkedHashMap<String,Map<String,Object>>();
     for(var job:jobs){
       var sealed=AutomationInputs.obj(job.get("input_json"));job.remove("input_json");
@@ -61,7 +61,7 @@ public class AutomationController {
       if(!fresh&&!inputs.matchesHeads(sealed,true,relations))continue;
       if((stage.equals("COLLISION")&&!out.containsKey("network"))||(stage.equals("PREDICTED_COLLISION")&&fresh&&!out.containsKey("predicted_network"))){
         String key=Objects.toString(result.get("record_key"),"");if(!key.startsWith("COLLISION:"))continue;
-        Long task=Long.valueOf(key.substring(10));var tasks=db.queryForList("SELECT result_summary_json FROM anti_collision_task WHERE task_id=? AND field_id=?",task,fieldId);
+        Long task=Long.valueOf(key.substring(10));var tasks=db.queryForList("SELECT result_summary_json FROM anti_collision_task WHERE task_id=? AND well_group_id=?",task,wellGroupId);
         if(tasks.isEmpty())continue;var network=AutomationInputs.obj(tasks.get(0).get("result_summary_json"));CollisionTiming.recover(db,network);
         if(!CollisionEvaluationContext.POLICY.equals(AutomationInputs.obj(network.get("evaluation_context")).get("policy_version")))continue;
         if(stage.equals("COLLISION")&&task.equals(knownTaskId)){network.remove("results");network.put("results_unchanged",true);}
@@ -72,20 +72,20 @@ public class AutomationController {
         if(stage.equals("COLLISION")){out.put("network_is_current",fresh);out.put("waiting_for_latest",!fresh);}
       }
       if(stage.equals("PREDICTION")&&!out.containsKey("prediction")){
-        var tasks=db.queryForList("SELECT result_json FROM prediction_task WHERE task_id=? AND field_id=?",result.get("prediction_task_id"),fieldId);
+        var tasks=db.queryForList("SELECT result_json FROM prediction_task WHERE task_id=? AND well_group_id=?",result.get("prediction_task_id"),wellGroupId);
         if(!tasks.isEmpty()){var prediction=AutomationInputs.obj(tasks.get(0).get("result_json"));prediction.put("input_is_current",fresh);out.put("prediction",prediction);}
       }
     }
     boolean newerStored=!out.containsKey("network");
     if(!newerStored){
-      var latestStored=db.queryForList("SELECT t.task_id FROM anti_collision_task t JOIN drilling_trajectory_version v ON v.survey_version_id=t.reference_survey_version_id WHERE t.field_id=? AND v.wellbore_id=? AND t.trajectory_scope IN ('ACTUAL','DESIGN') AND t.trajectory_scope=(SELECT h.trajectory_kind FROM drilling_trajectory_head h WHERE h.wellbore_id=v.wellbore_id ORDER BY h.trajectory_kind LIMIT 1) AND t.status IN ('SUCCESS','INCOMPLETE') ORDER BY t.task_id DESC LIMIT 1",fieldId,wellboreId);
+      var latestStored=db.queryForList("SELECT t.task_id FROM anti_collision_task t JOIN drilling_trajectory_version v ON v.survey_version_id=t.reference_survey_version_id WHERE t.well_group_id=? AND v.wellbore_id=? AND t.trajectory_scope IN ('ACTUAL','DESIGN') AND t.trajectory_scope=(SELECT h.trajectory_kind FROM drilling_trajectory_head h WHERE h.wellbore_id=v.wellbore_id ORDER BY h.trajectory_kind LIMIT 1) AND t.status IN ('SUCCESS','INCOMPLETE') ORDER BY t.task_id DESC LIMIT 1",wellGroupId,wellboreId);
       newerStored=!latestStored.isEmpty()&&AutomationInputs.id(latestStored.get(0).get("task_id"))>AutomationInputs.id(AutomationInputs.obj(out.get("network")).get("task_id"));
     }
     if(newerStored){
-      var saved=lastStoredNetwork(db,fieldId,wellboreId,knownTaskId,includeProfiles);
+      var saved=lastStoredNetwork(db,wellGroupId,wellboreId,knownTaskId,includeProfiles);
       if(!saved.isEmpty()){
         boolean current=false;
-        try{current=CollisionEvaluationContext.matches(AutomationInputs.obj(saved.get("evaluation_context")),inputs.collisionContext(fieldId,wellboreId,currentConfig));}
+        try{current=CollisionEvaluationContext.matches(AutomationInputs.obj(saved.get("evaluation_context")),inputs.collisionContext(wellGroupId,wellboreId,currentConfig));}
         catch(IllegalArgumentException unavailable){saved.put("validation_message",unavailable.getMessage());}
         saved.put("input_is_current",current);
         if(current){saved.put("operational_risk_level",saved.get("last_completed_risk_level"));saved.put("risk_level",saved.get("last_completed_risk_level"));}
@@ -102,7 +102,7 @@ public class AutomationController {
       }
       var previousPrediction=AutomationInputs.obj(out.get("prediction"));
       if(activeModel==null||!String.valueOf(activeModel).equals(String.valueOf(previousPrediction.get("model_version"))))out.remove("prediction");
-      for(var row:db.queryForList("SELECT task_id,model_version,input_summary_json,result_json FROM prediction_task WHERE field_id=? AND survey_version_id=? AND status='SUCCEEDED' ORDER BY prediction_id DESC LIMIT 10",fieldId,version)){
+      for(var row:db.queryForList("SELECT task_id,model_version,input_summary_json,result_json FROM prediction_task WHERE well_group_id=? AND survey_version_id=? AND status='SUCCEEDED' ORDER BY prediction_id DESC LIMIT 10",wellGroupId,version)){
         var summary=AutomationInputs.obj(row.get("input_summary_json"));
         Object settings=summary.getOrDefault("prediction_configuration",AutomationInputs.obj(summary.get("defaults")).get("prediction"));
         if(!SurveyVersionMetadata.canonical(currentDefaults.get("prediction")).equals(SurveyVersionMetadata.canonical(settings)))continue;
@@ -152,9 +152,9 @@ public class AutomationController {
 
   /** Detailed curves are read for the selected pair, independently of live status delivery. */
   @GetMapping("/collision-profile") @RequiresPermissions("drilling:well:list")
-  public Map<String,Object> profile(@PathVariable Long fieldId,@RequestParam Long taskId,@RequestParam Long surveyVersionId){
-    DrillingDataScope.current().requireAccess(fieldId);
-    var rows=db.queryForList("SELECT r.result_json FROM anti_collision_result r JOIN anti_collision_task t ON t.task_id=r.task_id WHERE t.field_id=? AND t.task_id=?",fieldId,taskId);
+  public Map<String,Object> profile(@PathVariable Long wellGroupId,@RequestParam Long taskId,@RequestParam Long surveyVersionId){
+    DrillingDataScope.current().requireAccess(wellGroupId);
+    var rows=db.queryForList("SELECT r.result_json FROM anti_collision_result r JOIN anti_collision_task t ON t.task_id=r.task_id WHERE t.well_group_id=? AND t.task_id=?",wellGroupId,taskId);
     for(var row:rows){var pair=AutomationInputs.obj(row.get("result_json"));if(surveyVersionId.equals(SourceRegistryController.id(pair.get("neighbor_survey_version_id"))))return CollisionProfileBlocks.expand(db,pair);}
     throw new IllegalArgumentException("所选井对不属于当前防碰任务");
   }
@@ -166,13 +166,13 @@ public class AutomationController {
     return lastStoredNetwork(db,field,bore,knownTaskId,true);
   }
   static Map<String,Object> lastStoredNetwork(JdbcTemplate db,Long field,Long bore,Long knownTaskId,boolean includeProfiles){
-    var tasks=db.queryForList("SELECT t.task_id,t.reference_survey_version_id FROM anti_collision_task t JOIN drilling_trajectory_version v ON v.survey_version_id=t.reference_survey_version_id WHERE t.field_id=? AND v.wellbore_id=? AND t.trajectory_scope IN ('ACTUAL','DESIGN') AND t.trajectory_scope=(SELECT h.trajectory_kind FROM drilling_trajectory_head h WHERE h.wellbore_id=v.wellbore_id ORDER BY h.trajectory_kind LIMIT 1) AND t.status IN ('SUCCESS','INCOMPLETE') ORDER BY t.task_id DESC LIMIT 1",field,bore);
+    var tasks=db.queryForList("SELECT t.task_id,t.reference_survey_version_id FROM anti_collision_task t JOIN drilling_trajectory_version v ON v.survey_version_id=t.reference_survey_version_id WHERE t.well_group_id=? AND v.wellbore_id=? AND t.trajectory_scope IN ('ACTUAL','DESIGN') AND t.trajectory_scope=(SELECT h.trajectory_kind FROM drilling_trajectory_head h WHERE h.wellbore_id=v.wellbore_id ORDER BY h.trajectory_kind LIMIT 1) AND t.status IN ('SUCCESS','INCOMPLETE') ORDER BY t.task_id DESC LIMIT 1",field,bore);
     if(tasks.isEmpty())return Map.of();
     var task=tasks.get(0);boolean unchanged=Objects.equals(AutomationInputs.id(task.get("task_id")),knownTaskId);
     var results=unchanged?List.<Map<String,Object>>of():db.queryForList("SELECT result_json FROM anti_collision_result WHERE task_id=? ORDER BY result_id",task.get("task_id"));
     // Keep large JSON out of ORDER BY filesort buffers. Fetch it by primary
     // key only after selecting the newest task identity.
-    var summaries=db.queryForList("SELECT result_summary_json FROM anti_collision_task WHERE task_id=? AND field_id=?",task.get("task_id"),field);
+    var summaries=db.queryForList("SELECT result_summary_json FROM anti_collision_task WHERE task_id=? AND well_group_id=?",task.get("task_id"),field);
     if(summaries.isEmpty())return Map.of();
     var summary=AutomationInputs.obj(summaries.get(0).get("result_summary_json"));
     // Network rows from older releases can lack the split-profile marker.
@@ -189,15 +189,15 @@ public class AutomationController {
   }
 
   @GetMapping("/collision-rows") @RequiresPermissions("drilling:well:list")
-  public Map<String,Object> scanRows(@PathVariable Long fieldId,@RequestParam Long taskId,
+  public Map<String,Object> scanRows(@PathVariable Long wellGroupId,@RequestParam Long taskId,
       @RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="20") int limit){
-    DrillingDataScope.current().requireAccess(fieldId);
+    DrillingDataScope.current().requireAccess(wellGroupId);
     if(page<1||limit<1||limit>100)throw new IllegalArgumentException("防碰明细分页参数无效");
-    var task=db.queryForList("SELECT threshold_json FROM anti_collision_task WHERE field_id=? AND task_id=?",fieldId,taskId);
+    var task=db.queryForList("SELECT threshold_json FROM anti_collision_task WHERE well_group_id=? AND task_id=?",wellGroupId,taskId);
     if(task.isEmpty())throw new IllegalArgumentException("所选防碰任务不存在于当前工程");
     var thresholds=AutomationInputs.obj(task.get(0).get("threshold_json"));
     long start=(long)(page-1)*limit,total=0;var selected=new ArrayList<Map<String,Object>>();
-    for(var raw:db.queryForList("SELECT r.result_json FROM anti_collision_result r JOIN anti_collision_task t ON t.task_id=r.task_id WHERE t.field_id=? AND t.task_id=? ORDER BY r.result_id",fieldId,taskId)){
+    for(var raw:db.queryForList("SELECT r.result_json FROM anti_collision_result r JOIN anti_collision_task t ON t.task_id=r.task_id WHERE t.well_group_id=? AND t.task_id=? ORDER BY r.result_id",wellGroupId,taskId)){
       var pair=CollisionProfileBlocks.expand(db,AutomationInputs.obj(raw.get("result_json")));var profile=AutomationInputs.rows(pair.get("profile"));
       var points=new LinkedHashMap<String,Map<String,Object>>();
       var center=profile.stream().filter(r->AlarmEvaluationRange.number(r.get("center_distance"),Double.POSITIVE_INFINITY)<=AlarmEvaluationRange.number(thresholds.get("redDistance"),5)).toList();
@@ -214,34 +214,34 @@ public class AutomationController {
   }
 
   @GetMapping(value="/events",produces="text/event-stream") @RequiresPermissions("drilling:well:list")
-  public SseEmitter events(@PathVariable Long fieldId,@RequestParam(defaultValue="0") long afterId,jakarta.servlet.http.HttpServletRequest request){
-    DrillingDataScope.current().requireAccess(fieldId);
+  public SseEmitter events(@PathVariable Long wellGroupId,@RequestParam(defaultValue="0") long afterId,jakarta.servlet.http.HttpServletRequest request){
+    DrillingDataScope.current().requireAccess(wellGroupId);
     if(afterId<0)throw new IllegalArgumentException("报警游标不能为负数");
     request.setAttribute(AutomationStreamSecurityContext.SUBJECT_ATTRIBUTE,org.apache.shiro.SecurityUtils.getSubject());
-    return stream.subscribe(fieldId,afterId,com.ruoyi.common.utils.ShiroUtils.getUserId());
+    return stream.subscribe(wellGroupId,afterId,com.ruoyi.common.utils.ShiroUtils.getUserId());
   }
   /** A rotating or disconnected event stream must not attempt a JSON response. */
   @ExceptionHandler({org.springframework.web.context.request.async.AsyncRequestTimeoutException.class,org.springframework.web.context.request.async.AsyncRequestNotUsableException.class})
   public void streamTimeout(){}
   @GetMapping("/notifications") @RequiresPermissions("drilling:well:list")
   @org.springframework.transaction.annotation.Transactional(readOnly=true)
-  public Map<String,Object> notifications(@PathVariable Long fieldId,@RequestParam(defaultValue="100") int limit,@RequestParam(defaultValue="0") Long afterId,@RequestParam(defaultValue="0") Long throughEventId){
-    DrillingDataScope.current().requireAccess(fieldId);
+  public Map<String,Object> notifications(@PathVariable Long wellGroupId,@RequestParam(defaultValue="100") int limit,@RequestParam(defaultValue="0") Long afterId,@RequestParam(defaultValue="0") Long throughEventId){
+    DrillingDataScope.current().requireAccess(wellGroupId);
     if(limit<1||limit>200)throw new IllegalArgumentException("通知分页数量应为1～200");
-    return AlarmNotifications.unread(db,fieldId,com.ruoyi.common.utils.ShiroUtils.getUserId(),limit,afterId,throughEventId);
+    return AlarmNotifications.unread(db,wellGroupId,com.ruoyi.common.utils.ShiroUtils.getUserId(),limit,afterId,throughEventId);
   }
   @PostMapping("/notifications/read-batch") @RequiresPermissions("drilling:well:list")
   @org.springframework.transaction.annotation.Transactional
-  public Map<String,Object> readNotifications(@PathVariable Long fieldId,@RequestBody Map<String,Object> body){
-    DrillingDataScope.current().requireAccess(fieldId);
+  public Map<String,Object> readNotifications(@PathVariable Long wellGroupId,@RequestBody Map<String,Object> body){
+    DrillingDataScope.current().requireAccess(wellGroupId);
     if(!(body.get("ids") instanceof List<?> ids)||ids.isEmpty()||ids.size()>200)throw new IllegalArgumentException("请选择1～200条通知");
-    for(Object raw:ids)AlarmNotifications.read(db,fieldId,com.ruoyi.common.utils.ShiroUtils.getUserId(),AutomationInputs.id(raw));
+    for(Object raw:ids)AlarmNotifications.read(db,wellGroupId,com.ruoyi.common.utils.ShiroUtils.getUserId(),AutomationInputs.id(raw));
     return Map.of("read",true);
   }
   @PostMapping("/notifications/{notificationId}/read") @RequiresPermissions("drilling:well:list")
-  public Map<String,Object> readNotification(@PathVariable Long fieldId,@PathVariable Long notificationId){
-    DrillingDataScope.current().requireAccess(fieldId);
-    AlarmNotifications.read(db,fieldId,com.ruoyi.common.utils.ShiroUtils.getUserId(),notificationId);
+  public Map<String,Object> readNotification(@PathVariable Long wellGroupId,@PathVariable Long notificationId){
+    DrillingDataScope.current().requireAccess(wellGroupId);
+    AlarmNotifications.read(db,wellGroupId,com.ruoyi.common.utils.ShiroUtils.getUserId(),notificationId);
     return Map.of("read",true);
   }
 }

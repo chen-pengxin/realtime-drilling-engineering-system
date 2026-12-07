@@ -2,9 +2,9 @@ export function mergeWorkspaceDraft(previous={},incoming={}){
   if(previous.wellboreId&&incoming.wellboreId&&Number(previous.wellboreId)!==Number(incoming.wellboreId))return {...incoming}
   return {...previous,...incoming,params:{...previous.params,...incoming.params}}
 }
-export function workspaceLink(location,{fieldId,wellboreId,surveyVersionId,recordKey,title,draft}){
+export function workspaceLink(location,{wellGroupId,wellboreId,surveyVersionId,recordKey,title,draft}){
   const url=new URL(location)
-  for(const [key,value] of Object.entries({fieldId,wellboreId,surveyVersionId,planRecordKey:recordKey})){
+  for(const [key,value] of Object.entries({wellGroupId,wellboreId,surveyVersionId,planRecordKey:recordKey})){
     if(value!==null&&value!==undefined&&value!=='')url.searchParams.set(key,String(value));else url.searchParams.delete(key)
   }
   if(draft){

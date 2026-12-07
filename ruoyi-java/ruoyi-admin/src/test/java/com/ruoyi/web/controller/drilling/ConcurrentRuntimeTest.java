@@ -48,7 +48,7 @@ class ConcurrentRuntimeTest {
   }
   @Test void competingConnectorNodesHaveOneOwnerAndExpiredAttemptsCannotPublish() throws Exception {
     var db=db();var one=new ConnectorRunLease(db);one.initialize();var two=new ConnectorRunLease(db);
-    db.update("INSERT INTO drilling_realtime_connector(connector_id,field_id,well_id,connector_name,connector_type,endpoint_uri,status,create_by) VALUES(99001,99001,99001,'并发接入','WITS_TCP','tcp://127.0.0.1:29999','ENABLED','qa')");
+    db.update("INSERT INTO drilling_realtime_connector(connector_id,well_group_id,well_id,connector_name,connector_type,endpoint_uri,status,create_by) VALUES(99001,99001,99001,'并发接入','WITS_TCP','tcp://127.0.0.1:29999','ENABLED','qa')");
     var gate=new CountDownLatch(1);var tokens=new CopyOnWriteArrayList<String>();
     try(var pool=Executors.newFixedThreadPool(32)){
       var calls=new ArrayList<Future<?>>();
@@ -67,7 +67,7 @@ class ConcurrentRuntimeTest {
   }
   @Test void configurationGuardUsesCurrentLeaseInsteadOfTransactionSnapshot() throws Exception {
     var db=db();var leases=new ConnectorRunLease(db);leases.initialize();
-    db.update("INSERT INTO drilling_realtime_connector(connector_id,field_id,well_id,connector_name,connector_type,status) VALUES(99008,99008,99008,'配置竞争','WITS_TCP','DISABLED')");
+    db.update("INSERT INTO drilling_realtime_connector(connector_id,well_group_id,well_id,connector_name,connector_type,status) VALUES(99008,99008,99008,'配置竞争','WITS_TCP','DISABLED')");
     var tx=new org.springframework.transaction.support.TransactionTemplate(new DataSourceTransactionManager(db.getDataSource()));
     var snapshot=new CountDownLatch(1);var acquired=new CountDownLatch(1);
     try(var pool=Executors.newSingleThreadExecutor()){
@@ -83,7 +83,7 @@ class ConcurrentRuntimeTest {
   }
   @Test void numericalSaturationKeepsDurableWorkWithoutConsumingFailureRetries(){
     var db=db();var coordinator=new AutomationCoordinator(db,new DataSourceTransactionManager(db.getDataSource()),null,null,null,null,null,null,null);
-    db.update("INSERT INTO drilling_automation_job(event_id,field_id,wellbore_id,stage,status,owner,attempts,lease_until) VALUES(997000,99007,99700,'REPLANNING','RUNNING','old',1,TIMESTAMPADD(SECOND,60,CURRENT_TIMESTAMP(3)))");
+    db.update("INSERT INTO drilling_automation_job(event_id,well_group_id,wellbore_id,stage,status,owner,attempts,lease_until) VALUES(997000,99007,99700,'REPLANNING','RUNNING','old',1,TIMESTAMPADD(SECOND,60,CURRENT_TIMESTAMP(3)))");
     Long id=db.queryForObject("SELECT job_id FROM drilling_automation_job WHERE event_id=997000",Long.class);
     try{
       for(int i=0;i<8;i++){
@@ -100,10 +100,10 @@ class ConcurrentRuntimeTest {
     var db=db();db.execute("CREATE TABLE IF NOT EXISTS drilling_well(well_id BIGINT PRIMARY KEY,status VARCHAR(32))");
     if(db.queryForObject("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='drilling_wellbore' AND column_name='engineering_status'",Integer.class)==0)
       db.execute("ALTER TABLE drilling_wellbore ADD COLUMN engineering_status VARCHAR(32)");
-    db.execute("CREATE TABLE IF NOT EXISTS drilling_field_wellbore(field_id BIGINT,wellbore_id BIGINT,PRIMARY KEY(field_id,wellbore_id))");
+    db.execute("CREATE TABLE IF NOT EXISTS drilling_well_group_wellbore(well_group_id BIGINT,wellbore_id BIGINT,PRIMARY KEY(well_group_id,wellbore_id))");
     db.update("INSERT INTO drilling_well VALUES(99600,'DRILLING')");
     db.update("INSERT INTO drilling_wellbore(wellbore_id,well_id,wellbore_code,wellbore_name,engineering_status) VALUES(99600,99600,'LOCK','锁顺序验证','DRILLING')");
-    db.update("INSERT INTO drilling_field_wellbore VALUES(99006,99600)");
+    db.update("INSERT INTO drilling_well_group_wellbore VALUES(99006,99600)");
     var tx=new org.springframework.transaction.support.TransactionTemplate(new DataSourceTransactionManager(db.getDataSource()));
     try(var pool=Executors.newSingleThreadExecutor()){
       var pending=new java.util.concurrent.atomic.AtomicReference<Future<Boolean>>();
@@ -119,19 +119,19 @@ class ConcurrentRuntimeTest {
   @Test void browserCollisionRepairCannotReplacePendingReceivePredictionTrigger(){
     var db=db();var coordinator=new AutomationCoordinator(db,new DataSourceTransactionManager(db.getDataSource()),null,null,null,null,null,null,null);
     try{
-      db.update("INSERT INTO drilling_automation_pending(field_id,wellbore_id,event_id,event_type) VALUES(99005,99500,995000,'VERSION_CHANGED')");
+      db.update("INSERT INTO drilling_automation_pending(well_group_id,wellbore_id,event_id,event_type) VALUES(99005,99500,995000,'VERSION_CHANGED')");
       coordinator.queueCollisionRepair(99005L,99500L,995001L);
-      var pending=db.queryForMap("SELECT event_id,event_type FROM drilling_automation_pending WHERE field_id=99005 AND wellbore_id=99500");
+      var pending=db.queryForMap("SELECT event_id,event_type FROM drilling_automation_pending WHERE well_group_id=99005 AND wellbore_id=99500");
       assertEquals("VERSION_CHANGED",pending.get("event_type"));assertEquals(995000L,((Number)pending.get("event_id")).longValue());
-      db.update("DELETE FROM drilling_automation_pending WHERE field_id=99005");
+      db.update("DELETE FROM drilling_automation_pending WHERE well_group_id=99005");
       coordinator.queueCollisionRepair(99005L,99500L,995002L);
-      assertEquals("COLLISION_REPAIR",db.queryForObject("SELECT event_type FROM drilling_automation_pending WHERE field_id=99005",String.class));
-    }finally{db.update("DELETE FROM drilling_automation_pending WHERE field_id=99005");coordinator.close();}
+      assertEquals("COLLISION_REPAIR",db.queryForObject("SELECT event_type FROM drilling_automation_pending WHERE well_group_id=99005",String.class));
+    }finally{db.update("DELETE FROM drilling_automation_pending WHERE well_group_id=99005");coordinator.close();}
   }
   @Test void supersedingOneWellDoesNotLockAnotherWellQueuedForClaim() throws Exception {
     var db=db();var manager=new DataSourceTransactionManager(db.getDataSource());
     var coordinator=new AutomationCoordinator(db,manager,null,null,null,null,null,null,null);
-    db.update("INSERT INTO drilling_automation_job(event_id,field_id,wellbore_id,stage) VALUES(994000,99004,99400,'COLLISION'),(994001,99004,99401,'PREPARE')");
+    db.update("INSERT INTO drilling_automation_job(event_id,well_group_id,wellbore_id,stage) VALUES(994000,99004,99400,'COLLISION'),(994001,99004,99401,'PREPARE')");
     Long first=db.queryForObject("SELECT job_id FROM drilling_automation_job WHERE event_id=994000",Long.class);
     var tx=new org.springframework.transaction.support.TransactionTemplate(manager);
     var entered=new CountDownLatch(1);var release=new CountDownLatch(1);
@@ -147,12 +147,12 @@ class ConcurrentRuntimeTest {
         superseding.get(2,TimeUnit.SECONDS);
         assertEquals("SUPERSEDED",db.queryForObject("SELECT status FROM drilling_automation_job WHERE event_id=994001",String.class));
       }finally{release.countDown();holding.get(5,TimeUnit.SECONDS);}
-    }finally{db.update("DELETE FROM drilling_automation_job WHERE field_id=99004");coordinator.close();}
+    }finally{db.update("DELETE FROM drilling_automation_job WHERE well_group_id=99004");coordinator.close();}
   }
   @Test void alarmReferencesCanPublishTogetherAndSameReferenceRemainsSerialized() throws Exception {
     var db=db();
-    db.execute("CREATE TABLE IF NOT EXISTS drilling_field(field_id BIGINT PRIMARY KEY)");
-    db.update("INSERT INTO drilling_field VALUES(99003)");
+    db.execute("CREATE TABLE IF NOT EXISTS drilling_well_group(well_group_id BIGINT PRIMARY KEY)");
+    db.update("INSERT INTO drilling_well_group VALUES(99003)");
     db.update("INSERT INTO drilling_wellbore(wellbore_id,well_id,wellbore_code,wellbore_name) VALUES(99300,99300,'A','并发报警A'),(99301,99301,'B','并发报警B')");
     CollisionAlarmWriter.initialize(db);
     var tx=new org.springframework.transaction.support.TransactionTemplate(new DataSourceTransactionManager(db.getDataSource()));
@@ -171,8 +171,8 @@ class ConcurrentRuntimeTest {
         release.countDown();same.get(5,TimeUnit.SECONDS);for(var call:calls)call.get(5,TimeUnit.SECONDS);
       }finally{release.countDown();}
     }
-    db.update("DELETE FROM drilling_field WHERE field_id=99003");
-    assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM drilling_alarm_reference_guard WHERE field_id=99003",Integer.class));
+    db.update("DELETE FROM drilling_well_group WHERE well_group_id=99003");
+    assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM drilling_alarm_reference_guard WHERE well_group_id=99003",Integer.class));
   }
   @Test void livePendingBehindDependentPreparationCannotDeadlockBothQueues() throws Exception {
     var db=db();var manager=new DataSourceTransactionManager(db.getDataSource());
@@ -182,18 +182,18 @@ class ConcurrentRuntimeTest {
     Method complete=AutomationCoordinator.class.getDeclaredMethod("complete",Map.class,String.class,Map.class);complete.setAccessible(true);
     Method release=AutomationCoordinator.class.getDeclaredMethod("releasePending");release.setAccessible(true);
     db.update("INSERT INTO drilling_wellbore(wellbore_id,well_id,wellbore_code,wellbore_name) VALUES(99200,99200,'PENDING','排队验证井')");
-    db.update("INSERT INTO drilling_automation_event(event_id,field_id,wellbore_id,survey_version_id,trajectory_kind,event_key,timing_json) VALUES(992000,99002,99201,1,'ACTUAL','dependent',NULL),(992001,99002,99200,2,'ACTUAL','live','{}')");
-    db.update("INSERT INTO drilling_automation_job(event_id,field_id,wellbore_id,stage) VALUES(992000,99002,99200,'PREPARE')");
-    db.update("INSERT INTO drilling_automation_pending(field_id,wellbore_id,event_id,event_type,first_seen_at) VALUES(99002,99200,992001,'VERSION_CHANGED',TIMESTAMPADD(SECOND,-10,CURRENT_TIMESTAMP(3)))");
+    db.update("INSERT INTO drilling_automation_event(event_id,well_group_id,wellbore_id,survey_version_id,trajectory_kind,event_key,timing_json) VALUES(992000,99002,99201,1,'ACTUAL','dependent',NULL),(992001,99002,99200,2,'ACTUAL','live','{}')");
+    db.update("INSERT INTO drilling_automation_job(event_id,well_group_id,wellbore_id,stage) VALUES(992000,99002,99200,'PREPARE')");
+    db.update("INSERT INTO drilling_automation_pending(well_group_id,wellbore_id,event_id,event_type,first_seen_at) VALUES(99002,99200,992001,'VERSION_CHANGED',TIMESTAMPADD(SECOND,-10,CURRENT_TIMESTAMP(3)))");
     try{
       release.invoke(coordinator);
-      assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM drilling_automation_pending WHERE field_id=99002",Integer.class));
+      assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM drilling_automation_pending WHERE well_group_id=99002",Integer.class));
       var dependent=(Map<String,Object>)claim.invoke(coordinator,true,false);
       assertNotNull(dependent,"依赖准备任务必须能释放实时事件所等待的井眼");
       assertEquals(992000L,((Number)dependent.get("event_id")).longValue());
       complete.invoke(coordinator,dependent,"SUPERSEDED",Map.of());
       release.invoke(coordinator);
-      assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM drilling_automation_pending WHERE field_id=99002",Integer.class));
+      assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM drilling_automation_pending WHERE well_group_id=99002",Integer.class));
       var live=(Map<String,Object>)claim.invoke(coordinator,true,true);assertNotNull(live);
       assertEquals(992001L,((Number)live.get("event_id")).longValue());
       complete.invoke(coordinator,live,"SUCCEEDED",Map.of());
@@ -212,8 +212,8 @@ class ConcurrentRuntimeTest {
       db.update("INSERT INTO drilling_wellbore(wellbore_id,well_id,wellbore_code,wellbore_name) VALUES(?,?,?,?)",bore,bore,"C"+i,"并发井眼"+i);
       for(int j=0;j<3;j++){
         long event=991000+i*3+j;
-        db.update("INSERT INTO drilling_automation_event(event_id,field_id,wellbore_id,survey_version_id,trajectory_kind,event_key,timing_json) VALUES(?,99001,?,1,'ACTUAL',?,'{}')",event,bore,"concurrency-"+event);
-        db.update("INSERT INTO drilling_automation_job(event_id,field_id,wellbore_id,stage) VALUES(?,99001,?,'COLLISION')",event,bore);
+        db.update("INSERT INTO drilling_automation_event(event_id,well_group_id,wellbore_id,survey_version_id,trajectory_kind,event_key,timing_json) VALUES(?,99001,?,1,'ACTUAL',?,'{}')",event,bore,"concurrency-"+event);
+        db.update("INSERT INTO drilling_automation_job(event_id,well_group_id,wellbore_id,stage) VALUES(?,99001,?,'COLLISION')",event,bore);
       }
     }
     Set<Long> all=new HashSet<>();
@@ -234,6 +234,6 @@ class ConcurrentRuntimeTest {
       }
     }finally{one.close();two.close();}
     assertEquals(48,all.size());
-    assertEquals(48,db.queryForObject("SELECT COUNT(*) FROM drilling_automation_job WHERE field_id=99001 AND status='SUCCEEDED'",Integer.class));
+    assertEquals(48,db.queryForObject("SELECT COUNT(*) FROM drilling_automation_job WHERE well_group_id=99001 AND status='SUCCEEDED'",Integer.class));
   }
 }

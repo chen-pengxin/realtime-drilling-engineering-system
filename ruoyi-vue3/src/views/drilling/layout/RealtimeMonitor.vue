@@ -19,15 +19,15 @@ const route=useRoute(),user=useUserStore(),ctx=useDrillingContext(),live=useLive
 let stopStream;const backendEnabled=()=>ctx.configForm.algorithmDefaults.automation?.enabled!==false
 let open=false,disposed=false
 const canMonitor=()=>isEngineeringEvaluationRoute(route.path)&&!document.hidden&&!user.demoOnly&&!user.mustChangePassword&&(user.permissions.includes('*:*:*')||user.permissions.includes('drilling:collision:run'))
-async function refresh(options={}){if(!disposed&&ctx.fieldId.value&&canMonitor())await live.refresh(options)}
+async function refresh(options={}){if(!disposed&&ctx.wellGroupId.value&&canMonitor())await live.refresh(options)}
 const updates=latestUpdateQueue(async update=>{
-  if(disposed||Number(update.fieldId)!==Number(ctx.fieldId.value))return
-  if(update.configurationChanged)await ctx.loadFieldContext()
-  if(disposed||Number(update.fieldId)!==Number(ctx.fieldId.value))return
+  if(disposed||Number(update.wellGroupId)!==Number(ctx.wellGroupId.value))return
+  if(update.configurationChanged)await ctx.loadWellGroupContext()
+  if(disposed||Number(update.wellGroupId)!==Number(ctx.wellGroupId.value))return
   window.dispatchEvent(new CustomEvent('drilling-automation-updated',{detail:update}))
   await refresh()
 })
-watch(ctx.fieldId,()=>{if(open)ElMessageBox.close();clearLiveDrilling();refresh()})
+watch(ctx.wellGroupId,()=>{if(open)ElMessageBox.close();clearLiveDrilling();refresh()})
 // Page navigation shares the same live snapshot and in-flight scan. Clearing
 // it here used to start concurrent full scans for an unchanged wellbore.
 watch(()=>route.path,(path,previous)=>{
@@ -41,7 +41,7 @@ function confirmed(event){
   if(!canMonitor())return
   const detail=event?.detail||{}
   const sameWellbore=detail.wellboreId==null||Number(detail.wellboreId)===Number(live.boreId.value)
-  const sameField=detail.fieldId==null||Number(detail.fieldId)===Number(ctx.fieldId.value)
+  const sameField=detail.wellGroupId==null||Number(detail.wellGroupId)===Number(ctx.wellGroupId.value)
   if(sameField&&sameWellbore&&detail.incrementalFrom!=null)
     refresh({force:true,wellboreId:detail.wellboreId,incrementalFrom:detail.incrementalFrom,incrementalTo:detail.incrementalTo})
   else if(sameField)refresh({force:true,wellboreId:detail.wellboreId})
@@ -52,13 +52,13 @@ function ringBatch(){
  if(!batchRang&&ctx.configForm.algorithmDefaults.prediction?.soundAlarmEnabled&&batchHasActualAlarm(riskNotificationBatch(batchItems.value))){batchRang=true;soundBlocked.value=playCollisionAlarm()===false}
 }
 async function loadInbox(){
-  const field=ctx.fieldId.value
+  const field=ctx.wellGroupId.value
   if(disposed||!field||!backendEnabled())return
   if(inboxLoading)return inboxLoading
   inboxLoading=(async()=>{
     const all=[];let afterId=0,remaining=null
     for(;;){
-      const result=await request({url:`/api/drilling/fields/${field}/automation/notifications`,params:{limit:200,afterId,throughEventId:open?batchEvent:0},silentError:true})
+      const result=await request({url:`/api/drilling/well-groups/${field}/automation/notifications`,params:{limit:200,afterId,throughEventId:open?batchEvent:0},silentError:true})
       pendingRisk=Number(result.pending_risk_evaluations||0);if(!open)batchEvent=Number(result.risk_batch_event_id||0)
       const items=result.items||[];if(remaining===null)remaining=Number(result.unread_count??result.total??items.length)
       all.push(...items.slice(0,remaining));remaining-=items.length
@@ -66,7 +66,7 @@ async function loadInbox(){
       afterId=items.at(-1).notification_id
     }
     const result={items:all}
-    if(field===ctx.fieldId.value&&!disposed){
+    if(field===ctx.wellGroupId.value&&!disposed){
       pendingAlarms=result.items||[];batchPending.value=pendingRisk>0
       if(open){batchItems.value=[...pendingAlarms];ringBatch()}
       else {clearTimeout(batchTimer);batchTimer=setTimeout(showQueuedAlarms,500)}
@@ -79,7 +79,7 @@ async function showQueuedAlarms(){
   if(open||disposed||!canMonitor()||engineConfirmationOpen.value||!pendingAlarms.length||!ctx.configForm.algorithmDefaults.prediction?.popupAlarmEnabled)return
   open=true
   batchItems.value=[...pendingAlarms];batchPending.value=pendingRisk>0;batchRang=false;soundBlocked.value=false
-  const scope=inboxKey,field=ctx.fieldId.value;let acknowledged=false,batch=[]
+  const scope=inboxKey,field=ctx.wellGroupId.value;let acknowledged=false,batch=[]
   try{
     ringBatch()
     const details=()=>{const rows=riskNotificationBatch(batchItems.value);return h('div',{class:'risk-notification-batch',style:'max-height:60vh;overflow:auto'},[
@@ -96,7 +96,7 @@ async function showQueuedAlarms(){
     ])}
     await ElMessageBox.alert(details,'井间防碰报警与提示',{confirmButtonText:'全部已阅',showClose:false,closeOnPressEscape:false,closeOnClickModal:false,customClass:'risk-notification-dialog',beforeClose(action,instance,done){if(action==='confirm'&&batchPending.value)return;done()}})
     batch=[...batchItems.value]
-    for(let i=0;i<batch.length;i+=200)await request({url:`/api/drilling/fields/${field}/automation/notifications/read-batch`,method:'post',data:{ids:batch.slice(i,i+200).map(row=>row.notification_id)}})
+    for(let i=0;i<batch.length;i+=200)await request({url:`/api/drilling/well-groups/${field}/automation/notifications/read-batch`,method:'post',data:{ids:batch.slice(i,i+200).map(row=>row.notification_id)}})
     acknowledged=true
   }catch{}finally{
     if(acknowledged&&scope===inboxKey){const ids=new Set(batch.map(row=>row.notification_id));pendingAlarms=pendingAlarms.filter(a=>!ids.has(a.notification_id))}
@@ -107,31 +107,31 @@ async function showQueuedAlarms(){
 
 function bindStream(){
   stopStream?.();stopStream=null
-  if(!ctx.fieldId.value||user.demoOnly||user.mustChangePassword)return
-  const field=ctx.fieldId.value
+  if(!ctx.wellGroupId.value||user.demoOnly||user.mustChangePassword)return
+  const field=ctx.wellGroupId.value
   let previousSnapshot=null
   inboxKey=`${user.id||user.name||'session'}.${field}`;pendingAlarms=[];batchEvent=0;pendingRisk=0;inboxLoading=null
   loadInbox()
   stopStream=subscribeAutomation(field,{
     cursorKey:`drilling.alarm.notification.cursor.v2.${inboxKey}`,
     onAlarm(alarm){
-      if(disposed||field!==ctx.fieldId.value)return
+      if(disposed||field!==ctx.wellGroupId.value)return
       const config=ctx.configForm.algorithmDefaults.prediction||{}
       // Eligibility and transition type were frozen by the backend policy.
       // The durable per-user inbox, rather than this cursor, owns unread data.
       if(config.popupAlarmEnabled)loadInbox()
     },
     onSnapshot(snapshot){
-      if(disposed||field!==ctx.fieldId.value)return
+      if(disposed||field!==ctx.wellGroupId.value)return
       const changes=snapshotChanges(previousSnapshot,snapshot)
       previousSnapshot=snapshot
-      if(changes){if(changes.resultsChanged)loadInbox();updates.push({fieldId:field,...changes})}
+      if(changes){if(changes.resultsChanged)loadInbox();updates.push({wellGroupId:field,...changes})}
     },
     onError(){/* Unread notifications survive any browser cursor or storage loss. */}
   })
 }
 function unlockSound(){enableCollisionAlarmSound().catch(()=>{})}
-watch([ctx.fieldId,()=>ctx.configForm.algorithmDefaults.automation?.enabled],bindStream)
+watch([ctx.wellGroupId,()=>ctx.configForm.algorithmDefaults.automation?.enabled],bindStream)
 function onVisibilityChange(){if(!document.hidden){refresh();loadInbox();showQueuedAlarms()}}
 watch(engineConfirmationOpen,()=>{if(!engineConfirmationOpen.value)showQueuedAlarms()})
 onMounted(()=>{bindStream();window.addEventListener('pointerdown',unlockSound,{once:true});refresh();document.addEventListener('visibilitychange',onVisibilityChange);window.addEventListener('drilling-engine-confirmed',confirmed);window.addEventListener('drilling-survey-updated',confirmed);window.addEventListener('drilling-survey-version-changed',confirmed);window.addEventListener('drilling-neighbors-changed',confirmed)})

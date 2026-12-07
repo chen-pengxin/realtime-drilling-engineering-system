@@ -15,7 +15,7 @@ class PlanningSourceBindingTest {
         int auditReads;
         @Override public <T> T queryForObject(String sql, Class<T> type, Object... args) {
             assertArrayEquals(new Object[]{68L, 447L, 1233L}, args);
-            assertTrue(sql.contains("drilling_field_wellbore"));
+            assertTrue(sql.contains("drilling_well_group_wellbore"));
             assertTrue(sql.contains("PLANNED_RELIEF"));
             return type.cast(members);
         }

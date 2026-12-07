@@ -198,7 +198,7 @@ def test_export_custom_mapping_overrides_preset_labels():
     assert rows[0][0] == "Measured Depth"
 
 
-def test_export_schema_accepts_legacy_and_new_field_names_without_shadow_warning():
+def test_export_schema_accepts_legacy_and_new_well_group_names_without_shadow_warning():
     common = {"stations": [{"md": 0, "inclination": 0, "azimuth": 0}]}
     legacy = SurveyExportInput(**common, schema="COMPASS")
     current = SurveyExportInput(**common, export_schema="WELLPLAN")

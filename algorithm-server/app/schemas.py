@@ -71,7 +71,7 @@ class IncrementalSurveyInput(BaseModel):
 class RealtimeIngestInput(BaseModel):
     """批量实时测斜事件；井场事务由 Java 网关提交和持久化。"""
     model_config = ConfigDict(extra="forbid")
-    field_id: int | None = Field(default=None, gt=0)
+    well_group_id: int | None = Field(default=None, gt=0)
     source: str = Field(min_length=1, max_length=255)
     # Java and the public example use the numeric drilling_well primary key,
     # while connector adapters may supply an external string identifier.
@@ -151,7 +151,7 @@ class ScreeningDescriptionInput(BaseModel):
 class CollisionInput(BaseModel):
     # Optional for direct, isolated algorithm tests.  The Java gateway requires
     # this field for production field-scoped collision requests.
-    field_id: int | None = Field(default=None, gt=0)
+    well_group_id: int | None = Field(default=None, gt=0)
     reference_well_id: int | None = Field(default=None, gt=0)
     reference_survey_version_id: int | None = Field(default=None, gt=0)
     neighbor_well_id: int | None = Field(default=None, gt=0)
@@ -184,7 +184,7 @@ class CollisionNeighborInput(SurveyInput):
 class CollisionNetworkInput(BaseModel):
     """Full-neighbor scan with optional incremental MD window."""
     model_config = ConfigDict(extra="forbid")
-    field_id: int | None = Field(default=None, gt=0)
+    well_group_id: int | None = Field(default=None, gt=0)
     reference_well_id: int = Field(gt=0)
     reference_survey_version_id: int = Field(gt=0)
     reference: SurveyInput
@@ -278,7 +278,7 @@ class PlanningInput(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     # Optional at the pure algorithm boundary; the authenticated Java gateway
     # requires it before forwarding a production planning request.
-    field_id: int | None = Field(default=None, gt=0)
+    well_group_id: int | None = Field(default=None, gt=0)
     well_id: int | None = Field(default=None, gt=0)
     wellbore_id: int | None = Field(default=None, gt=0)
     current_survey_version_id: int | None = Field(default=None, gt=0)
@@ -378,7 +378,7 @@ class TrainingStartInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     template: str = Field(min_length=1, max_length=200)
     dataset: str = Field(min_length=1, max_length=500)
-    field_id: int = Field(gt=0)
+    well_group_id: int = Field(gt=0)
     device: str = "auto"
     hyperparameters: dict[str, object] = Field(default_factory=dict)
     base_model_path: str | None = None
@@ -399,7 +399,7 @@ class PredictionStartInput(BaseModel):
     prediction_step: float = Field(default=9.0, gt=0, le=1000)
     device: str = "auto"
     model_version: str | None = Field(default=None, max_length=200)
-    field_id: int | None = Field(default=None, gt=0)
+    well_group_id: int | None = Field(default=None, gt=0)
     well_id: int = Field(gt=0)
     survey_version_id: int = Field(gt=0)
     input_file_id: int = Field(gt=0)
@@ -409,14 +409,14 @@ class PredictionStartInput(BaseModel):
 class ReportInput(BaseModel):
     # Standalone FastAPI report tests may omit this value. The authenticated
     # Java gateway requires it for field-scoped exports.
-    field_id: int | None = Field(default=None, gt=0)
+    well_group_id: int | None = Field(default=None, gt=0)
     title: str = Field(default="井眼轨迹评价与规划报告", max_length=200)
     format: str = Field(default="bundle", pattern="^(bundle|all|xlsx|excel|docx|pdf|json)$")
     payload: dict[str, object] = Field(default_factory=dict)
 
 
 class SurveyExportInput(SurveyInput):
-    field_id: int | None = Field(default=None, gt=0)
+    well_group_id: int | None = Field(default=None, gt=0)
     model_config = ConfigDict(populate_by_name=True, extra="forbid")
     format: str = Field(default="csv", pattern="^(csv|json|witsml|witsml141|witsml20|xlsx|sqlite|sqlserver|las|wits0|wits1|wbp)$")
     metadata: dict[str, str | float | int | bool | dict | list | None] = Field(default_factory=dict, max_length=30)

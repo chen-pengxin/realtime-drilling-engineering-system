@@ -28,7 +28,7 @@ class WellboreTaskHistoryTest {
   static class Db extends JdbcTemplate {
     int members=1, reads;
     @Override public <T> T queryForObject(String sql, Class<T> type, Object... args) {
-      assertTrue(sql.contains("drilling_field_wellbore"));
+      assertTrue(sql.contains("drilling_well_group_wellbore"));
       assertArrayEquals(new Object[]{60L,501L},args);
       reads++;
       return type.cast(members);
@@ -46,47 +46,47 @@ class WellboreTaskHistoryTest {
     long summaryBore=501;
     int pages, summaries;
     Support(Db db) { super(db); }
-    @Override public void access(Long fieldId) {
-      if(fieldId!=60L)throw new UnauthorizedException("field");
+    @Override public void access(Long wellGroupId) {
+      if(wellGroupId!=60L)throw new UnauthorizedException("well_group");
     }
-    @Override public Map<String,Object> page(String source,Long fieldId,Map<String,String> p,
+    @Override public Map<String,Object> page(String source,Long wellGroupId,Map<String,String> p,
         Map<String,String> filters,Map<String,String> sorts) {
-      assertEquals(60L,fieldId);assertEquals("PREDICTION",p.get("type"));
+      assertEquals(60L,wellGroupId);assertEquals("PREDICTION",p.get("type"));
       assertEquals("501",p.get("wellboreId"));assertEquals("q.wellbore_id",filters.get("wellboreId"));
       pages++;return Map.of("rows",List.of(),"total",0);
     }
-    @Override public Map<String,Object> row(String source,Long fieldId,String key,boolean lock) {
-      access(fieldId);summaries++;
-      return Map.of("record_id",12L,"record_key",key,"record_type","PREDICTION","field_id",fieldId,"wellbore_id",summaryBore);
+    @Override public Map<String,Object> row(String source,Long wellGroupId,String key,boolean lock) {
+      access(wellGroupId);summaries++;
+      return Map.of("record_id",12L,"record_key",key,"record_type","PREDICTION","well_group_id",wellGroupId,"wellbore_id",summaryBore);
     }
   }
 
   @Test void engineeringUsersCanReadLiveStatusAndCatalogWithoutBroadeningUnmappedApis(){
     var policy=new com.ruoyi.framework.security.DrillingAccountPolicy(null,null);
     for(String suffix:List.of("status","latest","events","notifications"))
-      assertTrue(policy.requiredModules("/api/drilling/fields/60/automation/"+suffix).contains("realtime"));
+      assertTrue(policy.requiredModules("/api/drilling/well-groups/60/automation/"+suffix).contains("realtime"));
     assertTrue(policy.requiredModules("/api/drilling/library/tree").contains("realtime"));
     assertTrue(policy.requiredModules("/api/algorithm/engine/catalog").contains("surveys"));
-    assertTrue(policy.requiredWriteModules("/api/drilling/fields/60/automation/ensure-collision").contains("anticollision"));
+    assertTrue(policy.requiredWriteModules("/api/drilling/well-groups/60/automation/ensure-collision").contains("anticollision"));
     assertEquals(List.of(),policy.requiredModules("/api/drilling/unknown"));
   }
   @Test void eachTaskUsesItsOwnModuleInsteadOfTheGlobalHistoryModule() {
     var policy=new DrillingAccountPolicy(null,null);
     for(var pair:Map.of("COLLISION","anticollision","PREDICTION","prediction","REPLANNING","replanning").entrySet()) {
-      String path="/api/drilling/fields/60/registry/wellbores/501/task-history/"+pair.getKey();
+      String path="/api/drilling/well-groups/60/registry/wellbores/501/task-history/"+pair.getKey();
       assertEquals(List.of(pair.getValue()),policy.requiredModules(path));
       assertEquals(List.of(pair.getValue()),policy.requiredModules(path+"/"+pair.getKey()+":12"));
     }
     assertEquals(List.of("history"),policy.requiredModules("/api/drilling/centers/history"));
-    assertEquals(List.of(),policy.requiredModules("/api/drilling/fields/60/registry/wellbores/501/task-history/TRAINING"));
+    assertEquals(List.of(),policy.requiredModules("/api/drilling/well-groups/60/registry/wellbores/501/task-history/TRAINING"));
     for(String detail:List.of("collision-profile","collision-rows"))
-      assertEquals(List.of("anticollision","replanning","realtime"),policy.requiredModules("/api/drilling/fields/60/automation/"+detail));
+      assertEquals(List.of("anticollision","replanning","realtime"),policy.requiredModules("/api/drilling/well-groups/60/automation/"+detail));
   }
 
   @Test void predictionPermissionCanReadItsHistoryAndQueryParametersCannotChangeItsScope() {
     grant("drilling:prediction:list");var support=new Support(new Db());
     var controller=new WellboreTaskHistoryController(support);
-    controller.list(60L,501L,"PREDICTION",Map.of("type","COLLISION","wellboreId","500","fieldId","999"));
+    controller.list(60L,501L,"PREDICTION",Map.of("type","COLLISION","wellboreId","500","wellGroupId","999"));
     assertEquals(1,support.pages);
     assertNotNull(controller.detail(60L,501L,"PREDICTION","PREDICTION:12").get("record"));
   }
@@ -104,7 +104,7 @@ class WellboreTaskHistoryTest {
   }
 
   @Test void missingPermissionCannotReadTheDatabase() {
-    grant("drilling:field:view");var db=new Db();var controller=new WellboreTaskHistoryController(new Support(db));
+    grant("drilling:wellGroup:view");var db=new Db();var controller=new WellboreTaskHistoryController(new Support(db));
     assertThrows(UnauthorizedException.class,()->controller.list(60L,501L,"PREDICTION",Map.of()));
     assertEquals(0,db.reads);
   }

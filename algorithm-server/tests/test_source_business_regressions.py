@@ -26,7 +26,7 @@ def test_http_upload_does_not_use_server_temp_directories_or_well_groups_as_well
     doc.save(path)
     result=inspect_document(path,original_name='米41-37YH3井钻井井史.docx')
     assert result['engineering']['well']=='米41-37YH3'
-    assert result['engineering']['field']=='米41-37'
+    assert result['engineering']['well_group']=='米41-37'
     assert result['engineering']['directory_well']==''
     assert result['engineering']['identity_evidence']=='原始文件名'
     assert result['metadata']['engineering_tables']['basic']['well']=='米41-37YH3'

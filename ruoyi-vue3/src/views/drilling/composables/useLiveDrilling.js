@@ -10,7 +10,7 @@ import {evaluationNotice,collisionFailureNotice} from '@/utils/collisionRiskDisp
 import {trajectoryColors} from '@/utils/trajectoryColors'
 import { neighborEvaluationMessage } from '@/utils/neighborEvaluationMessage'
 import { isEvaluationNeighbor, hasIncompatibleNeighborSelection } from '@/utils/neighborSelection'
-import { liveWellboresForField, liveRequestMessage, incompatibleNeighborNotice } from '@/utils/liveDrillingSelection'
+import { liveWellboresForWellGroup, liveRequestMessage, incompatibleNeighborNotice } from '@/utils/liveDrillingSelection'
 import { useDrillingContext } from './useDrillingContext'
 import { bindTrajectoryTargets } from '@/utils/trajectoryTargets'
 import {evaluationTrajectoryKind,isDrillingTarget} from '@/utils/drillingTarget'
@@ -20,7 +20,7 @@ import {evaluationTrajectoryKind,isDrillingTarget} from '@/utils/drillingTarget'
 const bores=ref([]),boreId=ref(null),detail=shallowRef(null),designDetail=shallowRef(null),designTargets=ref([]),neighborDetails=shallowRef([]),network=shallowRef(null),prediction=shallowRef(null),futureRisk=ref(null),loading=ref(false),error=ref(''),refreshedAt=ref(null),refreshLatencyMs=ref(null)
 const configuration=ref(null)
 const neighborNotice=ref('')
-let sequence=0,pending,lastScanKey='',selectedField=null
+let sequence=0,pending,lastScanKey='',selectedWellGroup=null
 const trajectoryCache=new Map()
 async function cachedTrajectory(field,version,reference,options,force=false){
  const key=[field,version,reference||''].join(':')
@@ -47,19 +47,19 @@ const trajectories=computed(()=>[
 export function clearLiveDrilling(){trajectoryCache.clear();sequence++;pending=null;lastScanKey='';loading.value=false;bores.value=[];boreId.value=null;useDrillingContext().liveWellboreId.value=null;detail.value=null;designDetail.value=null;designTargets.value=[];neighborDetails.value=[];network.value=null;prediction.value=null;futureRisk.value=null;configuration.value=null;error.value='';neighborNotice.value='';refreshedAt.value=null;refreshLatencyMs.value=null}
 
 export async function selectLiveBore(id){
-  const p=useDrillingContext().fieldId.value
+  const p=useDrillingContext().wellGroupId.value
   if(p&&id)localStorage.setItem(`drilling.liveBoreId.${p}`,String(id))
   if(Number(id)!==Number(boreId.value)){sequence++;pending=null;lastScanKey='';detail.value=null;designDetail.value=null;designTargets.value=[];neighborDetails.value=[];network.value=null;prediction.value=null;futureRisk.value=null;neighborNotice.value='';boreId.value=id}
   return refreshLiveDrilling({force:true})
 }
 
 export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incrementalTo}={}){
-  const ctx=useDrillingContext(),p=ctx.fieldId.value
+  const ctx=useDrillingContext(),p=ctx.wellGroupId.value
   if(!p)return Promise.resolve()
-  if(selectedField!==p){clearLiveDrilling();selectedField=p}
+  if(selectedWellGroup!==p){clearLiveDrilling();selectedWellGroup=p}
   if(pending)return pending.then(()=>refreshLiveDrilling({force,wellboreId,incrementalFrom,incrementalTo}))
   const selection=Number(wellboreId||ctx.selectedWellboreId.value||0)
-  const n=++sequence,valid=()=>n===sequence&&p===ctx.fieldId.value&&Number(wellboreId||ctx.selectedWellboreId.value||0)===selection,startedAt=performance.now()
+  const n=++sequence,valid=()=>n===sequence&&p===ctx.wellGroupId.value&&Number(wellboreId||ctx.selectedWellboreId.value||0)===selection,startedAt=performance.now()
   loading.value=true
   const operation=(async()=>{
     try{
@@ -68,7 +68,7 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
       const silent={silentError:true}
       const rows=await listWellbores(p,silent)
       if(!valid())return
-      const ownedRows=liveWellboresForField(rows,p)
+      const ownedRows=liveWellboresForWellGroup(rows,p)
       if(JSON.stringify(bores.value)!==JSON.stringify(ownedRows))bores.value=ownedRows
       const chosen=selectedWellbore(ownedRows,wellboreId||ctx.selectedWellboreId.value,p)
       if(Number(chosen?.wellbore_id)!==Number(boreId.value)){
@@ -146,7 +146,7 @@ export function refreshLiveDrilling({force=false,wellboreId,incrementalFrom,incr
       // Preserve the last evaluation when unchanged inputs reuse its cache.
       if(reference.quality_status!=='READY'){error.value='当前版本不可用于防碰评价';return}
       {
-        const saved=await request({url:`/api/drilling/fields/${p}/automation/latest`,params:{wellboreId:chosen.wellbore_id,includeProfiles:false},silentError:true})
+        const saved=await request({url:`/api/drilling/well-groups/${p}/automation/latest`,params:{wellboreId:chosen.wellbore_id,includeProfiles:false},silentError:true})
         if(!valid())return
         if((['NOT_SCHEDULED','REVIEW_REQUIRED'].includes(saved.evaluation_state)||saved.repair_recommended)&&ctx.configForm.algorithmDefaults.automation?.enabled!==false)
           await ensureCollision(p,chosen.wellbore_id)

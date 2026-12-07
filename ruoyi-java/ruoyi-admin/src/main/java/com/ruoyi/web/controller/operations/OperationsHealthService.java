@@ -68,11 +68,11 @@ public class OperationsHealthService {
         "connectors",
         ops.jdbc.queryForList(
             "SELECT c.connector_id AS connectorId,c.connector_name AS"
-                + " connectorName,c.connector_type AS connectorType,c.field_id AS"
-                + " fieldId,f.field_name AS fieldName,c.status,c.last_heartbeat AS"
+                + " connectorName,c.connector_type AS connectorType,c.well_group_id AS"
+                + " wellGroupId,f.well_group_name AS wellGroupName,c.status,c.last_heartbeat AS"
                 + " lastHeartbeat,CASE WHEN c.last_error IS NULL OR c.last_error='' THEN FALSE ELSE"
-                + " TRUE END AS hasError FROM drilling_realtime_connector c JOIN drilling_field f"
-                + " ON f.field_id=c.field_id WHERE f.status='0' ORDER BY c.connector_id DESC"
+                + " TRUE END AS hasError FROM drilling_realtime_connector c JOIN drilling_well_group f"
+                + " ON f.well_group_id=c.well_group_id WHERE f.status='0' ORDER BY c.connector_id DESC"
                 + " LIMIT 100"));
     r.put(
         "tasks",

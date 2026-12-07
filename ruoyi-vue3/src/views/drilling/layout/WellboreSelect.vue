@@ -8,9 +8,9 @@
 <script setup>
 import { computed } from 'vue'
 import { wellboreTree, wellboreName } from '@/utils/wellboreHierarchy'
-const props = defineProps({ modelValue: [Number, String, Array], rows: { type: Array, default: () => [] }, multiple: Boolean, disabled: Boolean, placeholder: { type: String, default: '区块 / 井场 / 井 / 井眼' } })
+const props = defineProps({ modelValue: [Number, String, Array], rows: { type: Array, default: () => [] }, multiple: Boolean, disabled: Boolean, placeholder: { type: String, default: '区块 / 井组 / 井 / 井眼' } })
 const emit = defineEmits(['update:modelValue', 'change'])
-const selectedPath = computed(() => { const row=props.rows.find(row=>Number(row.wellbore_id)===Number(props.modelValue));return row ? [row.block_name,row.field_name,row.well_name||row.well_code,wellboreName(row)].filter(Boolean).join(' / ') : '' })
+const selectedPath = computed(() => { const row=props.rows.find(row=>Number(row.wellbore_id)===Number(props.modelValue));return row ? [row.block_name,row.well_group_name,row.well_name||row.well_code,wellboreName(row)].filter(Boolean).join(' / ') : '' })
 const options = computed(() => wellboreTree(props.rows))
 function update(value) {
   // Parent keys are navigation/selection controls, never calculation inputs.

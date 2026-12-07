@@ -25,12 +25,7 @@ public class TaskRunStore {
 
   @Transactional(propagation = Propagation.REQUIRES_NEW)
   public long start(String type, Map<String, Object> input) {
-    Long fieldId = Long.valueOf(input.get("field_id").toString());
-    var configs =
-        jdbc.queryForList(
-            "SELECT * FROM drilling_field_config WHERE field_id=? AND status='0' AND"
-                + " effective_to IS NULL ORDER BY config_version DESC LIMIT 1",
-            fieldId);
+    Long wellGroupId = Long.valueOf(input.get("well_group_id").toString());
     Object well = input.getOrDefault("reference_well_id", input.get("well_id"));
     GeneratedKeyHolder key = new GeneratedKeyHolder();
     Map<String, Object> operationInput = operationInput(type, input);
@@ -39,14 +34,14 @@ public class TaskRunStore {
           PreparedStatement ps =
               c.prepareStatement(
                   "INSERT INTO"
-                      + " drilling_task_run(field_id,well_id,task_type,input_json,config_json,create_by)"
+                      + " drilling_task_run(well_group_id,well_id,task_type,input_json,config_json,create_by)"
                       + " VALUES(?,?,?,?,?,?)",
                   Statement.RETURN_GENERATED_KEYS);
-          ps.setObject(1, fieldId);
+          ps.setObject(1, wellGroupId);
           ps.setObject(2, well);
           ps.setString(3, type);
           ps.setString(4, JSON.toJSONString(operationInput));
-          ps.setString(5, JSON.toJSONString(engineeringConfigs.effective(configs.isEmpty() ? Map.of() : configs.get(0))));
+          ps.setString(5, JSON.toJSONString(engineeringConfigs.effective()));
           ps.setString(6, ShiroUtils.getLoginName());
           return ps;
         },
@@ -71,26 +66,21 @@ public class TaskRunStore {
     jdbc.update("DELETE FROM drilling_task_run WHERE execution_id=? AND source_id IS NULL", execution);
   }
 
-  public void capture(String type, long source, Long fieldId, Object input) {
-    var configs =
-        jdbc.queryForList(
-            "SELECT * FROM drilling_field_config WHERE field_id=? AND status='0' AND"
-                + " effective_to IS NULL ORDER BY config_version DESC LIMIT 1",
-            fieldId);
+  public void capture(String type, long source, Long wellGroupId, Object input) {
     capture(
         type,
         source,
-        fieldId,
+        wellGroupId,
         input,
-        engineeringConfigs.effective(configs.isEmpty() ? Map.of() : configs.get(0)),
+        engineeringConfigs.effective(),
         new Timestamp(System.currentTimeMillis()));
   }
 
   public void capture(
-      String type, long source, Long fieldId, Object input, Object config, Timestamp started) {
-    jdbc.update("INSERT INTO drilling_task_run(task_type,source_id,field_id,input_json,config_json,create_time,finish_time,status,create_by) "
+      String type, long source, Long wellGroupId, Object input, Object config, Timestamp started) {
+    jdbc.update("INSERT INTO drilling_task_run(task_type,source_id,well_group_id,input_json,config_json,create_time,finish_time,status,create_by) "
         +"VALUES(?,?,?,?,?,?,CURRENT_TIMESTAMP(3),'LINKED',?) ON DUPLICATE KEY UPDATE source_id=VALUES(source_id)",
-        type,source,fieldId,JSON.toJSONString(input instanceof Map<?,?> map ? operationInput(type,(Map<String,Object>)map):input),
+        type,source,wellGroupId,JSON.toJSONString(input instanceof Map<?,?> map ? operationInput(type,(Map<String,Object>)map):input),
         JSON.toJSONString(config),started,ShiroUtils.getLoginName());
   }
 

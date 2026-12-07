@@ -6,7 +6,7 @@
         <el-form-item label="井眼状态"><el-select :model-value="wellboreStatus" placeholder="请选择" clearable style="width:150px" @update:model-value="changeStatus"><el-option v-for="state in wellboreStates" :key="state.value" :value="state.value" :label="state.label" /></el-select></el-form-item>
         <el-form-item label="井眼" class="engineering-wellbore"><WellboreSelect :model-value="selectedWellboreId" :rows="selectableBores" :disabled="!wellboreStatus || catalogLoading" @change="chooseWellbore" /></el-form-item>
       </template>
-      <el-form-item v-else label="工程井场"><el-cascader v-model="fieldPath" :options="fieldOptions" filterable :props="{emitPath:true}" placeholder="区块 / 井场" style="width:320px" /></el-form-item>
+      <el-form-item v-else label="工程井组"><el-cascader v-model="fieldPath" :options="fieldOptions" filterable :props="{emitPath:true}" placeholder="区块 / 井组" style="width:320px" /></el-form-item>
     </el-form>
     <!-- Engineering pages expose the block/field/well/wellbore hierarchy. -->
     <el-alert v-if="catalogError" :title="catalogError" type="warning" :closable="false" />
@@ -33,7 +33,7 @@ function rememberSelection(row){
   else Cookies.remove(selectionCookie(),{path:'/'})
 }
 const basicOnly=computed(()=>props.basicContext||['alerts','versions','history','reports','connectors'].includes(moduleForPath(route.path,route.query)))
-const {fields,fieldId,selectedWellboreId,wellboreStatus,currentConfig,loadFields,loadFieldContext,selectField}=useDrillingContext()
+const {wellGroups,wellGroupId,selectedWellboreId,wellboreStatus,currentConfig,loadWellGroups,loadWellGroupContext,selectWellGroup}=useDrillingContext()
 const usesWellbore=computed(()=>['realtime','anticollision','replanning','prediction'].includes(moduleForPath(route.path,route.query)))
 const catalogRows=ref([]),catalogLoading=ref(false),catalogError=ref('')
 let catalogRequest=null,initialized=false,selectionSerial=0
@@ -60,31 +60,31 @@ async function chooseWellbore(id){
   const selection=++selectionSerial
   const row=selectableBores.value.find(row=>Number(row.wellbore_id)===Number(id))
   if(!row){selectedWellboreId.value=null;rememberSelection(null);return}
-  if(Number(row.field_id)!==Number(fieldId.value)||Number(currentConfig.value?.field_id)!==Number(row.field_id)){
+  if(Number(row.well_group_id)!==Number(wellGroupId.value)||Number(currentConfig.value?.well_group_id)!==Number(row.well_group_id)){
     selectedWellboreId.value=null
-    try{await selectField(Number(row.field_id),{preserveWellbore:true})}catch{if(selection===selectionSerial)catalogError.value='井眼工程配置读取失败，请重新选择井眼';return}
+    try{await selectWellGroup(Number(row.well_group_id),{preserveWellbore:true})}catch{if(selection===selectionSerial)catalogError.value='井眼工程配置读取失败，请重新选择井眼';return}
   }
   if(selection!==selectionSerial)return
   selectedWellboreId.value=row.wellbore_id;catalogError.value='';rememberSelection(row)
 }
 const fieldOptions=computed(()=>{
   const blocks=new Map()
-  for(const f of fields.value){
+  for(const f of wellGroups.value){
     const id=String(f.block_id)
     if(!blocks.has(id))blocks.set(id,{value:id,label:f.block_name||'未注明区块',children:[]})
-    blocks.get(id).children.push({value:Number(f.field_id),label:f.field_name})
+    blocks.get(id).children.push({value:Number(f.well_group_id),label:f.well_group_name})
   }
   return [...blocks.values()]
 })
-const fieldPath=computed({get(){const f=fields.value.find(f=>Number(f.field_id)===Number(fieldId.value));return f?[String(f.block_id),Number(f.field_id)]:[]},set(value){if(value?.length===2)selectField(Number(value[1])).catch(()=>{})}})
+const fieldPath=computed({get(){const f=wellGroups.value.find(f=>Number(f.well_group_id)===Number(wellGroupId.value));return f?[String(f.block_id),Number(f.well_group_id)]:[]},set(value){if(value?.length===2)selectWellGroup(Number(value[1])).catch(()=>{})}})
 onMounted(async()=>{
   if(!props.showField||embedded)return
   if(usesWellbore.value){
     await reloadCatalog()
   }
-  if(basicOnly.value||!fields.value.length)await loadFields({basicOnly:basicOnly.value})
-  if(!usesWellbore.value&&route.query.fieldId&&fields.value.some(field=>Number(field.field_id)===Number(route.query.fieldId))&&Number(fieldId.value)!==Number(route.query.fieldId))await selectField(Number(route.query.fieldId))
-  else if(fieldId.value&&Number(currentConfig.value?.field_id)!==Number(fieldId.value))await loadFieldContext()
+  if(basicOnly.value||!wellGroups.value.length)await loadWellGroups({basicOnly:basicOnly.value})
+  if(!usesWellbore.value&&route.query.wellGroupId&&wellGroups.value.some(field=>Number(field.well_group_id)===Number(route.query.wellGroupId))&&Number(wellGroupId.value)!==Number(route.query.wellGroupId))await selectWellGroup(Number(route.query.wellGroupId))
+  else if(wellGroupId.value&&Number(currentConfig.value?.well_group_id)!==Number(wellGroupId.value))await loadWellGroupContext()
   initialized=true
 })
 onActivated(()=>{if(initialized&&usesWellbore.value&&!embedded)reloadCatalog()})

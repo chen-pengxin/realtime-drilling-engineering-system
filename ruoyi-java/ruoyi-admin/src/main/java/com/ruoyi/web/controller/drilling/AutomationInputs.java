@@ -29,8 +29,8 @@ public class AutomationInputs {
   private Map<String,Object> seal(Long field,Long bore,Map<String,Object> configuration,boolean requireDrilling){
     String scopeHash=scopeHash(field),relations=relationsHash(field),selection=selectionHash(field,bore);long sealedAt=System.currentTimeMillis();
     var ref=db.queryForMap("SELECT h.survey_version_id,h.trajectory_kind,b.well_id,b.wellbore_id FROM drilling_trajectory_head h "
-      +"JOIN drilling_wellbore b ON b.wellbore_id=h.wellbore_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id "
-      +"JOIN drilling_well w ON w.well_id=b.well_id WHERE x.field_id=? AND b.wellbore_id=? AND (h.trajectory_kind='ACTUAL' OR (h.trajectory_kind='DESIGN' AND NOT EXISTS(SELECT 1 FROM drilling_trajectory_head a WHERE a.wellbore_id=b.wellbore_id AND a.trajectory_kind='ACTUAL'))) "
+      +"JOIN drilling_wellbore b ON b.wellbore_id=h.wellbore_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id "
+      +"JOIN drilling_well w ON w.well_id=b.well_id WHERE x.well_group_id=? AND b.wellbore_id=? AND (h.trajectory_kind='ACTUAL' OR (h.trajectory_kind='DESIGN' AND NOT EXISTS(SELECT 1 FROM drilling_trajectory_head a WHERE a.wellbore_id=b.wellbore_id AND a.trajectory_kind='ACTUAL'))) "
       +(requireDrilling?"AND b.engineering_status IN ('DRILLING','SUSPENDED') ":"")+"AND w.status<>'ARCHIVED'",field,bore);
     var defaults=DrillingAlgorithmDefaults.merged(configuration.get("algorithm_defaults_json"));
     var version=version(field,id(ref.get("survey_version_id")));
@@ -50,12 +50,12 @@ public class AutomationInputs {
     var candidates=db.queryForList("""
       SELECT b.wellbore_id,b.well_id,n.included,n.version_policy,n.pinned_version_id,
              a.survey_version_id AS actual_id,d.survey_version_id AS design_id
-      FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id
+      FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id
       JOIN drilling_well w ON w.well_id=b.well_id
-      LEFT JOIN drilling_neighbor_selection n ON n.field_id=x.field_id AND n.reference_wellbore_id=? AND n.neighbor_wellbore_id=b.wellbore_id
+      LEFT JOIN drilling_neighbor_selection n ON n.well_group_id=x.well_group_id AND n.reference_wellbore_id=? AND n.neighbor_wellbore_id=b.wellbore_id
       LEFT JOIN drilling_trajectory_head a ON a.wellbore_id=b.wellbore_id AND a.trajectory_kind='ACTUAL'
       LEFT JOIN drilling_trajectory_head d ON d.wellbore_id=b.wellbore_id AND d.trajectory_kind='DESIGN'
-      WHERE x.field_id=? AND b.wellbore_id<>? AND w.status<>'ARCHIVED' AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.field_id=x.field_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED')
+      WHERE x.well_group_id=? AND b.wellbore_id<>? AND w.status<>'ARCHIVED' AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED')
       AND LEFT(w.well_code,17)<>'__ARCHIVED_ALIAS_'
       AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')
       """,bore,field,bore);
@@ -89,7 +89,7 @@ public class AutomationInputs {
     var screened=referenceVersions.isEmpty()?Map.<Long,Map<String,Object>>of():neighborScreening.evaluate(referenceVersions,pendingVersions,target,defaults);
     if(referenceVersions.isEmpty())pendingVersions.clear();
     for(var v:pendingVersions){Long vid=id(v.get("survey_version_id"));if(NeighborScreeningSupport.decision(screened.get(vid),defaults,pendingManual.get(vid),true).included())selected.add(pendingLinks.get(vid));}
-    var out=new LinkedHashMap<String,Object>();out.putAll(ref);out.put("field_id",field);
+    var out=new LinkedHashMap<String,Object>();out.putAll(ref);out.put("well_group_id",field);
     out.put("neighbors",selected);out.put("defaults",defaults);out.put("engineering_config_version",configuration.get("config_version"));
     out.put("target_design_version_id",targetDesign);out.put("scope_hash",NativeEngineSupport.hash(scopeHash+":"+CollisionEvaluationContext.POLICY));out.put("relations_hash",relations);out.put("sealed_at_ms",sealedAt);
     out.put("maximum_md",rows(version.get("stations")).get(rows(version.get("stations")).size()-1).get("md"));out.put("station_count",rows(version.get("stations")).size());
@@ -118,7 +118,7 @@ public class AutomationInputs {
     catch(IllegalArgumentException unavailable) { return affected; }
     if(rows(changedVersion.get("stations")).size()<2)return affected;
     var defaults=DrillingAlgorithmDefaults.merged(db.queryForObject("SELECT algorithm_defaults_json FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1",String.class));
-    for(var row:db.queryForList("SELECT b.wellbore_id,h.survey_version_id,n.included,n.version_policy FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND h.trajectory_kind='ACTUAL' LEFT JOIN drilling_neighbor_selection n ON n.field_id=x.field_id AND n.reference_wellbore_id=b.wellbore_id AND n.neighbor_wellbore_id=? WHERE x.field_id=? AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.field_id=x.field_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED') AND w.status<>'ARCHIVED'",changed,field)) {
+    for(var row:db.queryForList("SELECT b.wellbore_id,h.survey_version_id,n.included,n.version_policy FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND h.trajectory_kind='ACTUAL' LEFT JOIN drilling_neighbor_selection n ON n.well_group_id=x.well_group_id AND n.reference_wellbore_id=b.wellbore_id AND n.neighbor_wellbore_id=? WHERE x.well_group_id=? AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED') AND w.status<>'ARCHIVED'",changed,field)) {
       Long bore=id(row.get("wellbore_id"));
       if(bore.equals(changed)||known.contains(bore)||"PINNED".equals(row.get("version_policy")))continue;
       Boolean manual=row.get("included")==null?null:truth(row.get("included"));
@@ -142,18 +142,18 @@ public class AutomationInputs {
 
   String scopeHash(Long field){
     var heads=db.queryForList("SELECT x.wellbore_id,b.engineering_status,SHA2(COALESCE(CAST(JSON_EXTRACT(b.reference_json,'$.engineering_equipment.bha_runs') AS CHAR),'[]'),256) AS bha_signature,w.status,h.trajectory_kind,h.survey_version_id,t.quality_status,f.status AS file_status "
-      +"FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id "
+      +"FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id "
       +"LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id "
-      +"LEFT JOIN drilling_survey_version s ON s.survey_version_id=h.survey_version_id LEFT JOIN data_file f ON f.file_id=s.source_file_id "
-      +"WHERE x.field_id=? ORDER BY x.wellbore_id,h.trajectory_kind",field);
-    var selections=db.queryForList("SELECT reference_wellbore_id,neighbor_wellbore_id,included,version_policy,pinned_version_id FROM drilling_neighbor_selection WHERE field_id=? ORDER BY reference_wellbore_id,neighbor_wellbore_id",field);
+      +"LEFT JOIN drilling_trajectory_version s ON s.survey_version_id=h.survey_version_id LEFT JOIN data_file f ON f.file_id=s.source_file_id "
+      +"WHERE x.well_group_id=? ORDER BY x.wellbore_id,h.trajectory_kind",field);
+    var selections=db.queryForList("SELECT reference_wellbore_id,neighbor_wellbore_id,included,version_policy,pinned_version_id FROM drilling_neighbor_selection WHERE well_group_id=? ORDER BY reference_wellbore_id,neighbor_wellbore_id",field);
     return NativeEngineSupport.hash(SurveyVersionMetadata.canonical(Map.of("heads",heads,"neighbors",selections)));
   }
   String relationsHash(Long field){
     // Reference documents include every design station. Sort only their fixed
     // size digest, retaining change detection without MySQL filesort copying
     // megabytes of document JSON per wellbore into its sort buffer.
-    var relationships=db.queryForList("SELECT x.wellbore_id,b.engineering_status,SHA2(COALESCE(CAST(JSON_EXTRACT(b.reference_json,'$.engineering_equipment.bha_runs') AS CHAR),'[]'),256) AS bha_signature,w.status,h.trajectory_kind,CASE WHEN h.trajectory_kind='DESIGN' THEN h.survey_version_id ELSE NULL END AS design_version,t.quality_status,h.survey_version_id AS reference_version FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id WHERE x.field_id=? ORDER BY x.wellbore_id,h.trajectory_kind",field);
+    var relationships=db.queryForList("SELECT x.wellbore_id,b.engineering_status,SHA2(COALESCE(CAST(JSON_EXTRACT(b.reference_json,'$.engineering_equipment.bha_runs') AS CHAR),'[]'),256) AS bha_signature,w.status,h.trajectory_kind,CASE WHEN h.trajectory_kind='DESIGN' THEN h.survey_version_id ELSE NULL END AS design_version,t.quality_status,h.survey_version_id AS reference_version FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id WHERE x.well_group_id=? ORDER BY x.wellbore_id,h.trajectory_kind",field);
     for(var row:relationships){
       Object version=row.remove("reference_version");
       row.put("reference_sha256",version==null?null:referenceDigests.computeIfAbsent(id(version),key->db.queryForObject("SELECT SHA2(reference_json,256) FROM drilling_trajectory_version WHERE survey_version_id=?",String.class,key)));
@@ -163,36 +163,36 @@ public class AutomationInputs {
     return NativeEngineSupport.hash(SurveyVersionMetadata.canonical(Map.of("relationships",relationships)));
   }
   String selectionHash(Long field,Long bore){
-    return NativeEngineSupport.hash(SurveyVersionMetadata.canonical(db.queryForList("SELECT neighbor_wellbore_id,included,version_policy,pinned_version_id FROM drilling_neighbor_selection WHERE field_id=? AND reference_wellbore_id=? ORDER BY neighbor_wellbore_id",field,bore)));
+    return NativeEngineSupport.hash(SurveyVersionMetadata.canonical(db.queryForList("SELECT neighbor_wellbore_id,included,version_policy,pinned_version_id FROM drilling_neighbor_selection WHERE well_group_id=? AND reference_wellbore_id=? ORDER BY neighbor_wellbore_id",field,bore)));
   }
   boolean matchesHeads(Map<String,Object> sealed,boolean allowAppend){
-    return matchesHeads(sealed,allowAppend,relationsHash(id(sealed.get("field_id"))));
+    return matchesHeads(sealed,allowAppend,relationsHash(id(sealed.get("well_group_id"))));
   }
   boolean matchesHeads(Map<String,Object> sealed,boolean allowAppend,String currentRelations){
     if(!Objects.equals(sealed.get("relations_hash"),currentRelations))return false;
-    if(!Objects.equals(sealed.get("neighbor_selection_hash"),selectionHash(id(sealed.get("field_id")),id(sealed.get("wellbore_id")))))return false;
+    if(!Objects.equals(sealed.get("neighbor_selection_hash"),selectionHash(id(sealed.get("well_group_id")),id(sealed.get("wellbore_id")))))return false;
     var links=versionReferences(sealed).stream().filter(link->!"TARGET_DESIGN".equals(link.get("role"))).toList();
     var required=links.stream().map(link->id(link.get("survey_version_id"))).toList();
     if(!TrajectoryProvenance.confirmedVersions(db,required).containsAll(required))return false;
     var heads=new HashMap<String,Object>();
-    for(var row:db.queryForList("SELECT h.wellbore_id,h.trajectory_kind,h.survey_version_id FROM drilling_trajectory_head h JOIN drilling_field_wellbore x ON x.wellbore_id=h.wellbore_id WHERE x.field_id=?",sealed.get("field_id")))heads.put(row.get("wellbore_id")+":"+row.get("trajectory_kind"),row.get("survey_version_id"));
+    for(var row:db.queryForList("SELECT h.wellbore_id,h.trajectory_kind,h.survey_version_id FROM drilling_trajectory_head h JOIN drilling_well_group_wellbore x ON x.wellbore_id=h.wellbore_id WHERE x.well_group_id=?",sealed.get("well_group_id")))heads.put(row.get("wellbore_id")+":"+row.get("trajectory_kind"),row.get("survey_version_id"));
     for(var link:links){
       if(Boolean.TRUE.equals(link.get("pinned")))continue;
       Object latest=heads.get(link.get("wellbore_id")+":"+link.get("trajectory_kind")),old=link.get("survey_version_id");
       if(latest==null)return false;
       if(Objects.equals(String.valueOf(latest),String.valueOf(old)))continue;
       if(!allowAppend||!"ACTUAL".equals(link.get("trajectory_kind")))return false;
-      Integer ancestor=db.queryForObject("WITH RECURSIVE chain AS (SELECT survey_version_id,parent_version_id,import_mode,0 depth FROM drilling_survey_version WHERE survey_version_id=? UNION ALL SELECT p.survey_version_id,p.parent_version_id,p.import_mode,c.depth+1 FROM drilling_survey_version p JOIN chain c ON p.survey_version_id=c.parent_version_id WHERE c.import_mode='INCREMENTAL' AND c.depth<255) SELECT COUNT(*) FROM chain WHERE survey_version_id=?",Integer.class,latest,old);
+      Integer ancestor=db.queryForObject("WITH RECURSIVE chain AS (SELECT survey_version_id,parent_version_id,import_mode,0 depth FROM drilling_trajectory_version WHERE survey_version_id=? UNION ALL SELECT p.survey_version_id,p.parent_version_id,p.import_mode,c.depth+1 FROM drilling_trajectory_version p JOIN chain c ON p.survey_version_id=c.parent_version_id WHERE c.import_mode='INCREMENTAL' AND c.depth<255) SELECT COUNT(*) FROM chain WHERE survey_version_id=?",Integer.class,latest,old);
       if(ancestor==null||ancestor==0)return false;
     }return true;
   }
   /** Called only in the short publication transaction, never during an RPC. */
   void lockPublication(Long field){
-    var wells=db.queryForList("SELECT DISTINCT b.well_id FROM drilling_wellbore b JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? ORDER BY b.well_id",Long.class,field);
+    var wells=db.queryForList("SELECT DISTINCT b.well_id FROM drilling_wellbore b JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.well_group_id=? ORDER BY b.well_id",Long.class,field);
     // Lock exact primary keys in one order. Joined FOR UPDATE could acquire
     // wellbore rows in query-plan order and deadlock independent publishers.
     for(Long well:wells)db.queryForList("SELECT well_id FROM drilling_well WHERE well_id=? FOR SHARE",well);
-    var bores=db.queryForList("SELECT wellbore_id FROM drilling_field_wellbore WHERE field_id=? ORDER BY wellbore_id FOR SHARE",Long.class,field);
+    var bores=db.queryForList("SELECT wellbore_id FROM drilling_well_group_wellbore WHERE well_group_id=? ORDER BY wellbore_id FOR SHARE",Long.class,field);
     for(Long bore:bores){
       db.queryForList("SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id=? FOR SHARE",bore);
       db.queryForList("SELECT wellbore_id,trajectory_kind FROM drilling_trajectory_head WHERE wellbore_id=? ORDER BY trajectory_kind FOR SHARE",bore);
@@ -213,9 +213,9 @@ public class AutomationInputs {
     return v;
   }
   Map<String,Object> network(Map<String,Object> sealed){
-    Long field=id(sealed.get("field_id"));var defaults=obj(sealed.get("defaults"));
+    Long field=id(sealed.get("well_group_id"));var defaults=obj(sealed.get("defaults"));
     var v=version(field,id(sealed.get("survey_version_id")));var frame=obj(v.get("reference"));
-    var request=new LinkedHashMap<String,Object>();request.put("field_id",field);request.put("reference_well_id",v.get("well_id"));request.put("reference_survey_version_id",v.get("survey_version_id"));
+    var request=new LinkedHashMap<String,Object>();request.put("well_group_id",field);request.put("reference_well_id",v.get("well_id"));request.put("reference_survey_version_id",v.get("survey_version_id"));
     request.put("reference",inputs.prepare(v,frame,defaults));
     var revisions=db.queryForList("SELECT changed_from_md,changed_to_md FROM drilling_trajectory_revision WHERE survey_version_id=?",v.get("survey_version_id"));
     if(!revisions.isEmpty()){
@@ -241,7 +241,7 @@ public class AutomationInputs {
   boolean approvedProfiles(Map<String,Object> sealed,Object approved){
     Set<String> known=new HashSet<>();for(var p:JSON.parseArray(String.valueOf(approved),Map.class))known.add(profileKey(p));
     var versions=new ArrayList<Map<String,Object>>(rows(sealed.get("neighbors")));versions.add(Map.of("survey_version_id",sealed.get("survey_version_id")));
-    for(var link:versions){var v=version(id(sealed.get("field_id")),id(link.get("survey_version_id")));
+    for(var link:versions){var v=version(id(sealed.get("well_group_id")),id(link.get("survey_version_id")));
       var profile=SurveyVersionMetadata.uncertainty(obj(v.get("reference")),obj(sealed.get("defaults")));
       if(!known.contains(profileKey(profile)))return false;
     }return true;
@@ -250,13 +250,13 @@ public class AutomationInputs {
   Map<String,Object> planning(Map<String,Object> sealed){
     var request=network(sealed);var defaults=obj(sealed.get("defaults"));var p=obj(defaults.get("planning"));
     var history=obj(request.remove("reference"));var stations=rows(history.get("stations"));var last=stations.get(stations.size()-1);
-    var payload=new LinkedHashMap<String,Object>();payload.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));payload.put("field_id",sealed.get("field_id"));payload.put("well_id",sealed.get("well_id"));payload.put("current_survey_version_id",sealed.get("survey_version_id"));
+    var payload=new LinkedHashMap<String,Object>();payload.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));payload.put("well_group_id",sealed.get("well_group_id"));payload.put("well_id",sealed.get("well_id"));payload.put("current_survey_version_id",sealed.get("survey_version_id"));
     for(var key:List.of("md","north","east","tvd","inclination","azimuth"))payload.put("start_"+key,last.get(key));
     var configured=obj(p.get("target"));
     var target=new LinkedHashMap<String,Object>();target.put("kind","POINT");
     if(sealed.get("target_design_version_id")!=null){
-      var design=version(id(sealed.get("field_id")),id(sealed.get("target_design_version_id")));
-      var prepared=inputs.prepare(design,obj(version(id(sealed.get("field_id")),id(sealed.get("survey_version_id"))).get("reference")),defaults);
+      var design=version(id(sealed.get("well_group_id")),id(sealed.get("target_design_version_id")));
+      var prepared=inputs.prepare(design,obj(version(id(sealed.get("well_group_id")),id(sealed.get("survey_version_id"))).get("reference")),defaults);
       var points=rows(prepared.get("stations"));var end=points.get(points.size()-1);
       for(var key:List.of("north","east","tvd"))target.put(key,end.get(key));
       payload.put("target_inclination",end.get("inclination"));payload.put("target_azimuth",end.get("azimuth"));

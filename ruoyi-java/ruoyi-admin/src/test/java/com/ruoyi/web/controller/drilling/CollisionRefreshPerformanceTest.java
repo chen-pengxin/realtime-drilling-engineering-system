@@ -42,16 +42,16 @@ class CollisionRefreshPerformanceTest {
     var evidence=new ArrayList<Map<String,Object>>();
     try {
       for(int neighbors:List.of(1,50)) {
-        db.update("UPDATE drilling_neighbor_selection SET included=(neighbor_wellbore_id<=?) WHERE field_id=13 AND reference_wellbore_id=920000",920000+neighbors);
+        db.update("UPDATE drilling_neighbor_selection SET included=(neighbor_wellbore_id<=?) WHERE well_group_id=13 AND reference_wellbore_id=920000",920000+neighbors);
         // Initialize historical blocks outside the real-time append budget.
         var sealed=inputs.seal(13L,920000L,configs.current());var request=inputs.network(sealed);var wire=new LinkedHashMap<>(request);wire.remove("input_versions");
         var output=engine.json("/anti-collision/network-scan",wire);assertEquals(neighbors,((Number)output.get("neighbor_count")).intValue());
         tx.executeWithoutResult(s->results.save("COLLISION",request,output,"isolated-performance-test"));
         for(int sample=0;sample<5;sample++) {
-          Long previous=versions.head(920000L,"ACTUAL");var last=db.queryForMap("SELECT md,inclination,azimuth FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md DESC LIMIT 1",previous);
+          Long previous=versions.head(920000L,"ACTUAL");var last=db.queryForMap("SELECT md,inclination,azimuth FROM drilling_trajectory_station WHERE survey_version_id=? ORDER BY md DESC LIMIT 1",previous);
           double md=((Number)last.get("md")).doubleValue()+1;
           long began=System.nanoTime();
-          var receipt=gateway.ingestConnectorBatch(Map.of("field_id",13L,"well_id",900000L,"wellbore_id",920000L,"source","CONNECTOR:isolated-performance","events",List.of(Map.of("md",md,"inclination",last.get("inclination"),"azimuth",last.get("azimuth"),"sequence",String.valueOf(md)))),"isolated-performance-test");
+          var receipt=gateway.ingestConnectorBatch(Map.of("well_group_id",13L,"well_id",900000L,"wellbore_id",920000L,"source","CONNECTOR:isolated-performance","events",List.of(Map.of("md",md,"inclination",last.get("inclination"),"azimuth",last.get("azimuth"),"sequence",String.valueOf(md)))),"isolated-performance-test");
           Long published=AutomationInputs.id(receipt.get("persisted_survey_version_id"));
           Map<String,Object> task=null;long deadline=System.nanoTime()+30_000_000_000L;
           while(System.nanoTime()<deadline) {

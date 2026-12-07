@@ -39,7 +39,7 @@ class PredictionAssessmentPolicyTest {
  }
  @Test void deviation_triggers_without_fabricating_collision_risk_levels(){
   var db=new StateDb();var trigger=new AutomationTriggers(db);var policy=AutomationPolicy.defaults();policy.put("replanningConsecutiveResults",2);
-  var input=new LinkedHashMap<String,Object>(Map.of("field_id",1,"wellbore_id",2,"survey_version_id",10,"engineering_config_version",3));
+  var input=new LinkedHashMap<String,Object>(Map.of("well_group_id",1,"wellbore_id",2,"survey_version_id",10,"engineering_config_version",3));
   assertFalse(trigger.deviation(input,true,policy));assertEquals("DEVIATED",db.row.get("last_level"));
   assertFalse(trigger.deviation(input,true,policy));assertEquals(1,db.row.get("high_count"));
   input.put("survey_version_id",11);assertTrue(trigger.deviation(input,true,policy));

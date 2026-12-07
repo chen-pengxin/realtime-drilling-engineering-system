@@ -1,31 +1,31 @@
 -- Six field-scoped business centers. Original task/version/alert tables remain authoritative.
 CREATE TABLE IF NOT EXISTS drilling_task_run (
- execution_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, field_id BIGINT NOT NULL,
+ execution_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, well_group_id BIGINT NOT NULL,
  well_id BIGINT NULL, task_type VARCHAR(32) NOT NULL, source_id BIGINT NULL,
  status VARCHAR(32) NOT NULL DEFAULT 'RUNNING', input_json JSON NOT NULL,
  config_json JSON NULL, result_json JSON NULL, error_message VARCHAR(1000) NULL,
  create_by VARCHAR(64) NOT NULL, create_time DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
- finish_time DATETIME(3) NULL, UNIQUE KEY uk_task_run_source(task_type,source_id),KEY idx_task_run_field(field_id,source_id,status)
+ finish_time DATETIME(3) NULL, UNIQUE KEY uk_task_run_source(task_type,source_id),KEY idx_task_run_field(well_group_id,source_id,status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 CREATE TABLE IF NOT EXISTS drilling_center_origin (
  origin_type VARCHAR(32) NOT NULL, origin_key VARCHAR(190) NOT NULL,
- field_id BIGINT NOT NULL, resource_id BIGINT NOT NULL,
- PRIMARY KEY(origin_type,origin_key), KEY idx_center_origin_field(field_id)
+ well_group_id BIGINT NOT NULL, resource_id BIGINT NOT NULL,
+ PRIMARY KEY(origin_type,origin_key), KEY idx_center_origin_field(well_group_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 CREATE TABLE IF NOT EXISTS drilling_center_report (
- report_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, field_id BIGINT NOT NULL,
+ report_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, well_group_id BIGINT NOT NULL,
  title VARCHAR(128) NOT NULL, report_type VARCHAR(32) NOT NULL, source_key VARCHAR(128) NULL,
  format VARCHAR(16) NOT NULL, status VARCHAR(16) NOT NULL DEFAULT 'READY',
  object_key VARCHAR(512) NOT NULL, content_type VARCHAR(128) NOT NULL,
  file_size BIGINT NOT NULL, sha256 CHAR(64) NOT NULL, snapshot_json JSON NOT NULL,
  create_by VARCHAR(64) NOT NULL, create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  archived_by VARCHAR(64) NULL, archived_at DATETIME NULL,
- KEY idx_center_report_field(field_id,status,create_time),
- CONSTRAINT fk_center_report_field FOREIGN KEY(field_id) REFERENCES drilling_field(field_id)
+ KEY idx_center_report_field(well_group_id,status,create_time),
+ CONSTRAINT fk_center_report_field FOREIGN KEY(well_group_id) REFERENCES drilling_well_group(well_group_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 CREATE TABLE IF NOT EXISTS drilling_connector_run (
  run_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, connector_id BIGINT NOT NULL,
- field_id BIGINT NOT NULL, outcome VARCHAR(16) NOT NULL, record_count INT NOT NULL DEFAULT 0,
+ well_group_id BIGINT NOT NULL, outcome VARCHAR(16) NOT NULL, record_count INT NOT NULL DEFAULT 0,
  survey_version_id BIGINT NULL, message VARCHAR(500) NULL, timings_json JSON NULL,
  received_count INT NOT NULL DEFAULT 0, sent_count INT NOT NULL DEFAULT 0,
  acknowledged_count INT NOT NULL DEFAULT 0, parsed_count INT NOT NULL DEFAULT 0,
@@ -43,12 +43,12 @@ CREATE TABLE IF NOT EXISTS drilling_connector_run (
  CONSTRAINT fk_connector_run FOREIGN KEY(connector_id) REFERENCES drilling_realtime_connector(connector_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-SET @connector_field_ddl = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='drilling_connector_run' AND column_name='field_id')=0,'ALTER TABLE drilling_connector_run ADD COLUMN field_id BIGINT NULL','SELECT 1');
+SET @connector_field_ddl = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='drilling_connector_run' AND column_name='well_group_id')=0,'ALTER TABLE drilling_connector_run ADD COLUMN well_group_id BIGINT NULL','SELECT 1');
 PREPARE connector_field_stmt FROM @connector_field_ddl;
 EXECUTE connector_field_stmt;
 DEALLOCATE PREPARE connector_field_stmt;
-UPDATE drilling_connector_run r JOIN drilling_realtime_connector c ON c.connector_id=r.connector_id SET r.field_id=c.field_id WHERE r.field_id IS NULL;
-SET @connector_field_required_ddl = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='drilling_connector_run' AND column_name='field_id' AND is_nullable='YES')=1,'ALTER TABLE drilling_connector_run MODIFY COLUMN field_id BIGINT NOT NULL','SELECT 1');
+UPDATE drilling_connector_run r JOIN drilling_realtime_connector c ON c.connector_id=r.connector_id SET r.well_group_id=c.well_group_id WHERE r.well_group_id IS NULL;
+SET @connector_field_required_ddl = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='drilling_connector_run' AND column_name='well_group_id' AND is_nullable='YES')=1,'ALTER TABLE drilling_connector_run MODIFY COLUMN well_group_id BIGINT NOT NULL','SELECT 1');
 PREPARE connector_field_required_stmt FROM @connector_field_required_ddl;
 EXECUTE connector_field_required_stmt;
 DEALLOCATE PREPARE connector_field_required_stmt;

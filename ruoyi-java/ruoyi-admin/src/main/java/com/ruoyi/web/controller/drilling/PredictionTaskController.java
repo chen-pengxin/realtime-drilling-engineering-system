@@ -63,8 +63,8 @@ public class PredictionTaskController
     {
         java.sql.Timestamp executionStarted=new java.sql.Timestamp(System.currentTimeMillis());
         Map<String, Object> payload = object(body);
-        Long fieldId = fieldId(payload);
-        requireFieldRole(fieldId, "OWNER", "ENGINEER");
+        Long wellGroupId = wellGroupId(payload);
+        requireWellGroupRole(wellGroupId, "OWNER", "ENGINEER");
         Long wellId = requiredLong(payload, "well_id");
         Long surveyVersionId = requiredLong(payload, "survey_version_id");
         Long inputFileId = longValue(payload.get("input_file_id"));
@@ -72,14 +72,14 @@ public class PredictionTaskController
                 SELECT b.wellbore_id,b.engineering_status,w.status AS well_status,t.quality_status
                   FROM drilling_trajectory_version t
                   JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id
-                  JOIN drilling_field_wellbore pb ON pb.wellbore_id=b.wellbore_id
+                  JOIN drilling_well_group_wellbore pb ON pb.wellbore_id=b.wellbore_id
                   JOIN drilling_well w ON w.well_id=b.well_id
-                 WHERE pb.field_id=? AND b.well_id=? AND t.survey_version_id=?
+                 WHERE pb.well_group_id=? AND b.well_id=? AND t.survey_version_id=?
                    AND t.trajectory_kind='ACTUAL' AND w.status<>'ARCHIVED'
-                   AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.field_id=w.field_id
+                   AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.well_group_id=w.well_group_id
                      AND en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF'
                      AND en.status='ACTIVE')
-                """, fieldId, wellId, surveyVersionId);
+                """, wellGroupId, wellId, surveyVersionId);
         if (sources.size()!=1)
             throw new IllegalArgumentException("请选择当前井场拥有或引用的井眼实钻版本");
         Map<String,Object> source=sources.get(0);
@@ -89,27 +89,27 @@ public class PredictionTaskController
         payload.put("wellbore_id",source.get("wellbore_id"));
         Integer fileCount = inputFileId == null ? 1 : jdbc.queryForObject("""
                 SELECT COUNT(*) FROM data_file
-                 WHERE file_id=? AND field_id=? AND status='ACTIVE'
+                 WHERE file_id=? AND well_group_id=? AND status='ACTIVE'
                    AND file_category IN ('SURVEY', 'DATASET')
-                """, Integer.class, inputFileId, fieldId);
+                """, Integer.class, inputFileId, wellGroupId);
         if (fileCount == null || fileCount == 0)
             throw new IllegalArgumentException("input_file_id must reference an active SURVEY or DATASET file in this field");
-        Map<String,Object> configRow=nativeEngine.config(fieldId);
+        Map<String,Object> configRow=nativeEngine.config(wellGroupId);
         Map<String,Object> prediction=IncrementalLearningService.object(engineeringConfigs.defaults().get("prediction"));
         double step=PredictionAssessmentPolicy.trendLength(prediction);
         if(!Double.isFinite(step)||step<=0||step>1000)throw new IllegalArgumentException("预测步长必须在 0–1000 m 范围内");
         payload.put("prediction_step",step);
-        if(BuiltinAttitudeService.selected(prediction) && jdbc.queryForObject("SELECT COUNT(*) FROM drilling_survey_station WHERE survey_version_id=?",Integer.class,surveyVersionId)<4)
+        if(BuiltinAttitudeService.selected(prediction) && jdbc.queryForObject("SELECT COUNT(*) FROM drilling_trajectory_station WHERE survey_version_id=?",Integer.class,surveyVersionId)<4)
             throw new IllegalArgumentException("姿态预测至少需要4个有效测点");
         ResponseEntity<String> response;
         try {
         if(BuiltinAttitudeService.selected(prediction)){
-            var stations=jdbc.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md",surveyVersionId).stream().map(PredictionTaskController::normalizeStation).toList();
+            var stations=jdbc.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_trajectory_station WHERE survey_version_id=? ORDER BY md",surveyVersionId).stream().map(PredictionTaskController::normalizeStation).toList();
             var settings=new java.util.LinkedHashMap<String,Object>(prediction);settings.put("predictionStep",step);
             var result=builtin.infer(((Number)source.get("wellbore_id")).longValue(),stations,settings,engineeringConfigs.defaults());PredictionModelResponse.validate(result);payload.put("device","cpu");
-            var task=new java.util.LinkedHashMap<String,Object>();task.put("task_id",java.util.UUID.randomUUID().toString());task.put("status","SUCCEEDED");task.put("field_id",fieldId);task.put("well_id",wellId);task.put("survey_version_id",surveyVersionId);task.put("prediction_step",step);task.put("model_version",result.get("model_version"));task.put("result",result);task.put("created_at",java.time.Instant.now().toString());payload.put("model_version",result.get("model_version"));response=ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(JSON.toJSONString(task));
+            var task=new java.util.LinkedHashMap<String,Object>();task.put("task_id",java.util.UUID.randomUUID().toString());task.put("status","SUCCEEDED");task.put("well_group_id",wellGroupId);task.put("well_id",wellId);task.put("survey_version_id",surveyVersionId);task.put("prediction_step",step);task.put("model_version",result.get("model_version"));task.put("result",result);task.put("created_at",java.time.Instant.now().toString());payload.put("model_version",result.get("model_version"));response=ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(JSON.toJSONString(task));
         } else if(prediction.get("modelVersionId") != null && !String.valueOf(prediction.getOrDefault("templateRuntimePath","")).isBlank()) {
-            List<Map<String,Object>> rawStations=jdbc.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md",surveyVersionId);
+            List<Map<String,Object>> rawStations=jdbc.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_trajectory_station WHERE survey_version_id=? ORDER BY md",surveyVersionId);
             // Normalize JDBC column labels before passing the contract to a
             // user supplied adapter. Drivers may expose labels in upper case.
             List<Map<String,Object>> stations=rawStations.stream().map(PredictionTaskController::normalizeStation).toList();
@@ -130,7 +130,7 @@ public class PredictionTaskController
             PredictionModelResponse.validate(IncrementalLearningService.object(modelResult.get("result")));
             Map<String,Object> task=new java.util.LinkedHashMap<>();
             task.put("task_id",java.util.UUID.randomUUID().toString()); task.put("status","SUCCEEDED");
-            task.put("field_id",fieldId); task.put("well_id",wellId); task.put("survey_version_id",surveyVersionId);
+            task.put("well_group_id",wellGroupId); task.put("well_id",wellId); task.put("survey_version_id",surveyVersionId);
             task.put("prediction_step",step); task.put("model_version",String.valueOf(modelId));
             task.put("result",modelResult.get("result")); task.put("created_at",java.time.Instant.now().toString());
             payload.put("model_version",String.valueOf(modelId));
@@ -147,30 +147,30 @@ public class PredictionTaskController
         } catch(IOException | IllegalStateException | IllegalArgumentException failure) {
             var failed=new java.util.LinkedHashMap<String,Object>();
             failed.put("task_id",java.util.UUID.randomUUID().toString());failed.put("status","FAILED");
-            failed.put("field_id",fieldId);failed.put("well_id",wellId);failed.put("survey_version_id",surveyVersionId);
+            failed.put("well_group_id",wellGroupId);failed.put("well_id",wellId);failed.put("survey_version_id",surveyVersionId);
             failed.put("created_at",java.time.Instant.now().toString());failed.put("result",PredictionModelResponse.failure(failure));
             response=ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(JSON.toJSONString(failed));
         }
         if (!response.getStatusCode().is2xxSuccessful()) return response;
-        if(!DrillingTargetPolicy.current(jdbc,fieldId,source.get("wellbore_id")))
+        if(!DrillingTargetPolicy.current(jdbc,wellGroupId,source.get("wellbore_id")))
             throw new IllegalArgumentException("井眼已非正钻状态，本次预测结果不再发布");
         Map<String, Object> task = object(response.getBody());
         String externalId = String.valueOf(task.get("task_id"));
         jdbc.update("""
                 INSERT INTO prediction_task
-                    (task_id, field_id, well_id, input_file_id, survey_version_id,
+                    (task_id, well_group_id, well_id, input_file_id, survey_version_id,
                      prediction_step, model_version, device, status, input_summary_json,
                      result_json, create_by, update_time)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
                 ON DUPLICATE KEY UPDATE status=VALUES(status), result_json=VALUES(result_json),
                     update_time=CURRENT_TIMESTAMP
-                """, externalId, fieldId, wellId,
+                """, externalId, wellGroupId, wellId,
                 inputFileId, surveyVersionId,
                 number(payload.get("prediction_step"), 9.0), text(payload.get("model_version")),
                 textOr(payload.get("device"), "auto"), textOr(task.get("status"), "MODEL_NOT_CONFIGURED"),
                 JSON.toJSONString(Map.of("prediction_configuration",DrillingAlgorithmDefaults.merged(configRow.get("algorithm_defaults_json")).get("prediction"))), JSON.toJSONString(task), ShiroUtils.getLoginName());
         Long centerSourceId=jdbc.queryForObject("SELECT prediction_id FROM prediction_task WHERE task_id=?",Long.class,externalId);
-        centerSnapshots.capture("PREDICTION",centerSourceId,fieldId,payload,configRow,executionStarted);
+        centerSnapshots.capture("PREDICTION",centerSourceId,wellGroupId,payload,configRow,executionStarted);
         return response;
     }
 
@@ -181,13 +181,13 @@ public class PredictionTaskController
 
     @GetMapping
     @RequiresPermissions("drilling:prediction:list")
-    public List<Map<String, Object>> list(@RequestParam(required = false) Long fieldId)
+    public List<Map<String, Object>> list(@RequestParam(required = false) Long wellGroupId)
     {
-        if (fieldId != null) requireFieldAccess(fieldId);
+        if (wellGroupId != null) requireWellGroupAccess(wellGroupId);
         return jdbc.queryForList("SELECT t.*,v.wellbore_id,b.wellbore_name,w.well_name,w.well_code FROM prediction_task t "
                 +"LEFT JOIN drilling_trajectory_version v ON v.survey_version_id=t.survey_version_id "
                 +"LEFT JOIN drilling_wellbore b ON b.wellbore_id=v.wellbore_id LEFT JOIN drilling_well w ON w.well_id=t.well_id "
-                +"WHERE (? IS NULL OR t.field_id=?) AND ("+com.ruoyi.framework.security.DrillingDataScope.current().predicate("t.field_id")+") ORDER BY t.prediction_id DESC",fieldId,fieldId);
+                +"WHERE (? IS NULL OR t.well_group_id=?) AND ("+com.ruoyi.framework.security.DrillingDataScope.current().predicate("t.well_group_id")+") ORDER BY t.prediction_id DESC",wellGroupId,wellGroupId);
     }
 
     @GetMapping("/{taskId}")
@@ -195,7 +195,7 @@ public class PredictionTaskController
     public ResponseEntity<String> status(@PathVariable String taskId) throws IOException, InterruptedException
     {
         Map<String, Object> row = find(taskId);
-        requireFieldAccess(((Number) row.get("field_id")).longValue());
+        requireWellGroupAccess(((Number) row.get("well_group_id")).longValue());
         if (row.get("result_json") != null) return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(String.valueOf(row.get("result_json")));
         ResponseEntity<String> response = call("GET", "/prediction/status/" + taskId, null);
         if (response.getStatusCode().is2xxSuccessful()) persistStatus(taskId, response.getBody());
@@ -209,7 +209,7 @@ public class PredictionTaskController
     public ResponseEntity<String> cancel(@PathVariable String taskId) throws IOException, InterruptedException
     {
         Map<String, Object> row = find(taskId);
-        requireFieldRole(((Number) row.get("field_id")).longValue(), "OWNER", "ENGINEER");
+        requireWellGroupRole(((Number) row.get("well_group_id")).longValue(), "OWNER", "ENGINEER");
         if (List.of("SUCCEEDED", "FAILED", "STOPPED", "MODEL_NOT_CONFIGURED").contains(String.valueOf(row.get("status"))))
             return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(String.valueOf(row.get("result_json")));
         ResponseEntity<String> response = call("POST", "/prediction/cancel/" + taskId, null);
@@ -219,13 +219,13 @@ public class PredictionTaskController
 
     @GetMapping(value = "/export", produces = "text/csv")
     @RequiresPermissions("drilling:prediction:list")
-    public ResponseEntity<byte[]> export(@RequestParam(required = false) Long fieldId)
+    public ResponseEntity<byte[]> export(@RequestParam(required = false) Long wellGroupId)
     {
-        List<Map<String, Object>> rows = list(fieldId);
-        StringBuilder csv = new StringBuilder("task_id,field_id,well_id,prediction_step,device,status,create_time\n");
+        List<Map<String, Object>> rows = list(wellGroupId);
+        StringBuilder csv = new StringBuilder("task_id,well_group_id,well_id,prediction_step,device,status,create_time\n");
         for (Map<String, Object> row : rows)
         {
-            csv.append(csv(row.get("task_id"))).append(',').append(csv(row.get("field_id"))).append(',')
+            csv.append(csv(row.get("task_id"))).append(',').append(csv(row.get("well_group_id"))).append(',')
                .append(csv(row.get("well_id"))).append(',').append(csv(row.get("prediction_step"))).append(',')
                .append(csv(row.get("device"))).append(',').append(csv(row.get("status"))).append(',')
                .append(csv(row.get("create_time"))).append('\n');
@@ -286,14 +286,14 @@ public class PredictionTaskController
         }
     }
 
-    private void requireFieldAccess(Long fieldId)
+    private void requireWellGroupAccess(Long wellGroupId)
     {
-        com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(fieldId);
+        com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(wellGroupId);
     }
 
-    private void requireFieldRole(Long fieldId, String... roles)
+    private void requireWellGroupRole(Long wellGroupId, String... roles)
     {
-        com.ruoyi.framework.security.DrillingDataScope.current().requireRole(fieldId, roles);
+        com.ruoyi.framework.security.DrillingDataScope.current().requireRole(wellGroupId, roles);
     }
 
     @SuppressWarnings("unchecked")
@@ -308,7 +308,7 @@ public class PredictionTaskController
         catch (RuntimeException ex) { throw new IllegalArgumentException("invalid JSON request body", ex); }
     }
 
-    private static Long fieldId(Map<String, Object> payload) { return longValue(payload.get("field_id")) != null ? longValue(payload.get("field_id")) : longValue(payload.get("fieldId")); }
+    private static Long wellGroupId(Map<String, Object> payload) { return longValue(payload.get("well_group_id")) != null ? longValue(payload.get("well_group_id")) : longValue(payload.get("wellGroupId")); }
     private static Long requiredLong(Map<String, Object> payload, String key) { Long value = longValue(payload.get(key)); if (value == null || value <= 0) throw new IllegalArgumentException(key + " is required and must be positive"); return value; }
     private static Long longValue(Object value) { if (value == null || String.valueOf(value).isBlank()) return null; try { return value instanceof Number n ? n.longValue() : Long.valueOf(String.valueOf(value)); } catch (NumberFormatException ex) { throw new IllegalArgumentException("numeric value is invalid"); } }
     private static double number(Object value, double fallback) { if (value == null) return fallback; try { return value instanceof Number n ? n.doubleValue() : Double.parseDouble(String.valueOf(value)); } catch (NumberFormatException ex) { throw new IllegalArgumentException("numeric value is invalid"); } }

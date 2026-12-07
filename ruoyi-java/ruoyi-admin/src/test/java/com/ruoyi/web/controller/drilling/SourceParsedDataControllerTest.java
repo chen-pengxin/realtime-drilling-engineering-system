@@ -51,7 +51,7 @@ class SourceParsedDataControllerTest {
       var jdbc = new JdbcTemplate() {
         @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {
           if(sql.contains("SELECT metadata_json"))return List.of(Map.of("metadata_json","{}"));
-          if(sql.contains("drilling_source_extraction")) {
+          if(sql.contains("drilling_import_candidate")) {
             assertFalse(sql.toUpperCase(Locale.ROOT).contains("ORDER BY"),"大JSON不得进入数据库排序");
             return List.of(Map.of("extraction_id",20L,"payload_json",large),Map.of("extraction_id",3L,"payload_json",JSON.toJSONString(Map.of("kind","DESIGN","rows",List.of(Map.of("md",0))))));
           }
@@ -63,7 +63,7 @@ class SourceParsedDataControllerTest {
         }
         @Override public int update(String sql,Object... args){throw new AssertionError("查看不能写入数据");}
       };
-      var result = new SourceParsedDataController(new SourceRegistrySupport(jdbc)).view(1L,2L,"trajectory:20",2,2);
+      var result = new SourceParsedDataController(new SourceRegistrySupport(jdbc),new SourceContentService(new SourceRegistrySupport(jdbc)){@Override public void ensure(Long source){}}).view(1L,2L,"trajectory:20",2,2);
       assertEquals(3001,result.get("total"));
       assertEquals(List.of("trajectory:3","trajectory:20"),((List<?>)result.get("datasets")).stream().map(SourceRegistryController::obj).map(row->row.get("key")).toList());
       assertEquals(List.of(2,3),rows(result).stream().map(row->((Number)row.get("md")).intValue()).toList());
@@ -84,11 +84,11 @@ class SourceParsedDataControllerTest {
       var jdbc=new JdbcTemplate(){
         @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
           if(sql.contains("SELECT metadata_json"))return List.of(Map.of("metadata_json",metadata,"diagnostics_json","[]","parse_status","PARSED"));
-          if(sql.contains("drilling_source_extraction")||sql.contains("SELECT s.section_order"))return List.of();
+          if(sql.contains("drilling_import_candidate")||sql.contains("SELECT s.section_order"))return List.of();
           throw new AssertionError(sql);
         }
       };
-      var controller=new SourceParsedDataController(new SourceRegistrySupport(jdbc));
+      var controller=new SourceParsedDataController(new SourceRegistrySupport(jdbc),new SourceContentService(new SourceRegistrySupport(jdbc)){@Override public void ensure(Long source){}});
       var basic=controller.view(1L,2L,"basic",1,20);
       assertEquals("井口海拔（m）",label(basic,"wellhead_elevation_m"));
       assertEquals(54.9,((Number)rows(basic).get(0).get("kelly_bushing_elevation_m")).doubleValue());
@@ -108,7 +108,7 @@ class SourceParsedDataControllerTest {
         if(sql.contains("SELECT extraction_id"))return List.of(Map.of("extraction_id",7,"payload_json",JSON.toJSONString(Map.of("kind","ACTUAL","rows",List.of(point)))));
         if(sql.contains("SELECT s.section_order"))return List.of();throw new AssertionError(sql);
       }};
-      var view=new SourceParsedDataController(new SourceRegistrySupport(jdbc)).view(1L,2L,"",1,20);
+      var view=new SourceParsedDataController(new SourceRegistrySupport(jdbc),new SourceContentService(new SourceRegistrySupport(jdbc)){@Override public void ensure(Long source){}}).view(1L,2L,"",1,20);
       var groups=((List<?>)view.get("datasets")).stream().map(SourceRegistryController::obj).toList();
       assertEquals(1,groups.size());assertEquals("实际轨迹测斜数据",groups.get(0).get("title"));assertTrue(groups.stream().noneMatch(g->"mwd".equals(g.get("key"))));
     });
@@ -259,7 +259,7 @@ class SourceParsedDataControllerTest {
       }
       @Override public int update(String sql,Object... args){throw new AssertionError("查看不得修改数据库");}
     };
-    return new SourceParsedDataController(new SourceRegistrySupport(jdbc));
+    return new SourceParsedDataController(new SourceRegistrySupport(jdbc),new SourceContentService(new SourceRegistrySupport(jdbc)){@Override public void ensure(Long source){}});
   }
 
   private static List<Map<String,Object>> rows(Map<String,Object> result) {
@@ -284,13 +284,13 @@ class SourceParsedDataControllerTest {
       }
       @Override public int update(String sql,Object... args) { throw new AssertionError("A preview must not write data"); }
     };
-    return new SourceParsedDataController(new SourceRegistrySupport(jdbc));
+    return new SourceParsedDataController(new SourceRegistrySupport(jdbc),new SourceContentService(new SourceRegistrySupport(jdbc)){@Override public void ensure(Long source){}});
   }
   private static void withScope(Runnable body) throws Exception {
     var field = SpringUtils.class.getDeclaredField("beanFactory");field.setAccessible(true);var previous = field.get(null);
     var factory = new DefaultListableBeanFactory();
     factory.registerSingleton("scope",new DrillingDataScope(new JdbcTemplate(),null) {
-      @Override public void requireAccess(Long fieldId) { assertEquals(1L,fieldId); }
+      @Override public void requireAccess(Long wellGroupId) { assertEquals(1L,wellGroupId); }
     });
     new SpringUtils().postProcessBeanFactory(factory);
     try { body.run(); } finally { field.set(null,previous); }

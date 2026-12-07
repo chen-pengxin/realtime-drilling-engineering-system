@@ -18,146 +18,82 @@ import org.springframework.web.bind.annotation.RestController;
 import com.alibaba.fastjson.JSON;
 import com.ruoyi.common.utils.ShiroUtils;
 
-/** Versioned coordinate and algorithm configuration for a drilling field. */
+/** System-wide engineering configuration, independent of hierarchy selection. */
 @RestController
-@RequestMapping("/api/drilling/fields/{fieldId}/configs")
-public class DrillingFieldConfigController
+@RequestMapping("/api/drilling/engineering-config")
+public class EngineeringConfigController
 {
     private final JdbcTemplate jdbc;
     @org.springframework.beans.factory.annotation.Autowired private EngineeringConfigService engineeringConfigs;
     @org.springframework.beans.factory.annotation.Autowired private NativeEngineSupport nativeEngine;
     @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.BusinessEventService versionEvents;
 
-    public DrillingFieldConfigController(JdbcTemplate jdbc)
+    public EngineeringConfigController(JdbcTemplate jdbc)
     {
         this.jdbc = jdbc;
     }
 
     @GetMapping
-    @RequiresPermissions("drilling:field:view")
-    public List<Map<String, Object>> list(@PathVariable Long fieldId)
+    @RequiresPermissions("drilling:wellGroup:view")
+    public List<Map<String, Object>> list()
     {
-        requireFieldAccess(fieldId);
+
         return jdbc.queryForList("SELECT config_version,CASE WHEN config_version=(SELECT MAX(config_version) FROM drilling_engineering_config) THEN '0' ELSE '1' END AS status,create_time,create_by FROM drilling_engineering_config ORDER BY config_version DESC");
     }
 
     @GetMapping("/current")
-    @RequiresPermissions("drilling:field:view")
-    public Map<String, Object> current(@PathVariable Long fieldId)
+    @RequiresPermissions("drilling:wellGroup:view")
+    public Map<String, Object> current()
     {
-        requireFieldAccess(fieldId);
-        List<Map<String, Object>> rows = jdbc.queryForList("""
-                SELECT field_id, config_version, coordinate_system, north_reference,
-                       length_unit, angle_unit, tvd_positive, origin_north, origin_east,
-                       origin_tvd, magnetic_declination, meridian_convergence,
-                       algorithm_defaults_json, effective_from, effective_to, status
-                  FROM drilling_field_config
-                 WHERE field_id=? AND status='0' AND effective_to IS NULL
-                 ORDER BY config_version DESC LIMIT 1
-                """, fieldId);
-        if (!rows.isEmpty()) return engineeringConfigs.effective(rows.get(0));
-        return engineeringConfigs.effective(jdbc.queryForMap("""
-                SELECT field_id, 1 AS config_version, coordinate_system,
-                       'TRUE_NORTH' AS north_reference, length_unit, angle_unit, tvd_positive,
-                       0 AS origin_north, 0 AS origin_east, 0 AS origin_tvd,
-                       0 AS magnetic_declination, 0 AS meridian_convergence,
-                       config_json AS algorithm_defaults_json, create_time AS effective_from,
-                       NULL AS effective_to, status
-                  FROM drilling_field WHERE field_id=? AND status='0'
-                """, fieldId));
+
+        return engineeringConfigs.effective();
     }
 
     @PostMapping
-    @RequiresPermissions("drilling:field:config")
+    @RequiresPermissions("drilling:wellGroup:config")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
-    public Map<String, Object> createVersion(@PathVariable Long fieldId, @RequestBody Map<String, Object> body)
+    public Map<String, Object> createVersion(@RequestBody Map<String, Object> body)
     {
-        requireFieldRole(fieldId, "OWNER");
+
         var defaults=DrillingAlgorithmDefaults.merged(body.get("algorithmDefaults"));
         validateAlgorithmDefaults(defaults);
-        validateComputationChange(fieldId,defaults);
+        validateComputationChange(defaults);
         var expected=body.get("engineeringConfigVersion");
         Long version=expected==null?null:Long.valueOf(expected.toString());
         return engineeringConfigs.save(defaults,version,currentUserName());
     }
 
     @PutMapping("/{version}/activate")
-    @RequiresPermissions("drilling:field:config")
+    @RequiresPermissions("drilling:wellGroup:config")
     @Transactional
-    public Map<String, Object> activate(@PathVariable Long fieldId, @PathVariable Integer version)
+    public Map<String, Object> activate(@PathVariable Integer version)
     {
-        requireFieldRole(fieldId, "OWNER");
+
         var saved=jdbc.queryForMap("SELECT algorithm_defaults_json FROM drilling_engineering_config WHERE config_version=?",version);
         var defaults=DrillingAlgorithmDefaults.merged(saved.get("algorithm_defaults_json"));
-        validateAlgorithmDefaults(defaults);validateComputationChange(fieldId,defaults);
+        validateAlgorithmDefaults(defaults);validateComputationChange(defaults);
         return engineeringConfigs.save(defaults,((Number)engineeringConfigs.current().get("config_version")).longValue(),currentUserName());
     }
 
     @DeleteMapping("/{version}")
-    @RequiresPermissions("drilling:field:config")
+    @RequiresPermissions("drilling:wellGroup:config")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void archive(@PathVariable Long fieldId, @PathVariable Integer version)
+    public void archive(@PathVariable Integer version)
     {
-        requireFieldRole(fieldId, "OWNER");
+
         throw new IllegalArgumentException("工程参数历史版本不可删除");
-    }
-
-    /** Read the active version and fall back to the field summary. */
-    private Map<String, Object> currentConfig(Long fieldId)
-    {
-        List<Map<String, Object>> rows = jdbc.queryForList("""
-                SELECT config_version, coordinate_system, north_reference, length_unit, angle_unit, tvd_positive,
-                       origin_north, origin_east, origin_tvd, magnetic_declination, meridian_convergence,
-                       algorithm_defaults_json
-                  FROM drilling_field_config
-                 WHERE field_id=? AND status='0' AND effective_to IS NULL
-                 ORDER BY config_version DESC LIMIT 1
-                """, fieldId);
-        if (!rows.isEmpty()) return rows.get(0);
-        rows = jdbc.queryForList("""
-                SELECT 0 AS config_version, coordinate_system, 'TRUE_NORTH' AS north_reference, length_unit, angle_unit,
-                       tvd_positive, 0 AS origin_north, 0 AS origin_east, 0 AS origin_tvd,
-                       0 AS magnetic_declination, 0 AS meridian_convergence,
-                       config_json AS algorithm_defaults_json
-                  FROM drilling_field WHERE field_id=? AND status='0'
-                """, fieldId);
-        if (rows.isEmpty()) throw new IllegalArgumentException("field is not accessible");
-        return rows.get(0);
-    }
-
-    private void requireFieldAccess(Long fieldId)
-    {
-        com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(fieldId);
-    }
-
-    private void requireFieldRole(Long fieldId, String... allowedRoles)
-    {
-        com.ruoyi.framework.security.DrillingDataScope.current().requireRole(fieldId, allowedRoles);
-    }
-
-    /** Serialize version allocation and active-version switching for one field. */
-    private void lockField(Long fieldId)
-    {
-        // Lock the actual InnoDB field row.  COUNT(*) does not reliably lock
-        // the row used by the following MAX(config_version) allocation across
-        // MySQL versions and isolation levels.
-        Long lockedId = jdbc.query("""
-                SELECT field_id FROM drilling_field
-                 WHERE field_id=? AND status='0' FOR UPDATE
-                """, rs -> rs.next() ? rs.getLong(1) : null, fieldId);
-        if (lockedId == null) throw new IllegalArgumentException("field is not accessible");
     }
 
     private String currentUserName() { return ShiroUtils.getLoginName(); }
 
-    private void validateComputationChange(Long fieldId,Map<String,Object> defaults){
+    private void validateComputationChange(Map<String,Object> defaults){
         if(EngineeringComputationConfig.matches(engineeringConfigs.defaults(),defaults,null))return;
         nativeEngine.validate(defaults);
-        validatePredictionResources(fieldId,defaults);
+        validatePredictionResources(defaults);
     }
 
-    private void validatePredictionResources(Long fieldId, Map<String, Object> defaults)
+    private void validatePredictionResources(Map<String, Object> defaults)
     {
         Object rawPrediction = defaults.get("prediction");
         if (!(rawPrediction instanceof Map<?, ?> prediction)) return;
@@ -172,7 +108,7 @@ public class DrillingFieldConfigController
                      WHERE mv.model_version_id=? AND mv.status='READY' AND f.status='ACTIVE'
                     """, Integer.class, id);
             if (count == null || count == 0)
-                throw new IllegalArgumentException("prediction.modelVersionId must refer to a READY model in this field");
+                throw new IllegalArgumentException("prediction.modelVersionId must refer to a READY model");
         }
         Object rawTemplate = prediction.get("templateRuntimePath");
         boolean hasTemplate = rawTemplate != null && !String.valueOf(rawTemplate).isBlank();
@@ -184,60 +120,12 @@ public class DrillingFieldConfigController
             Integer count = jdbc.queryForObject("""
                     SELECT COUNT(*) FROM training_template t JOIN data_file f ON f.file_id=t.file_id
                      WHERE t.runtime_path=? AND t.status='ACTIVE'
-                       AND f.field_id=t.field_id AND f.file_category='TEMPLATE'
+                       AND f.well_group_id=t.well_group_id AND f.file_category='TEMPLATE'
                        AND f.is_template='1' AND f.status='ACTIVE'
                     """, Integer.class, runtimePath);
             if (count == null || count == 0)
-                throw new IllegalArgumentException("prediction.templateRuntimePath must refer to an active template in this field");
+                throw new IllegalArgumentException("prediction.templateRuntimePath must refer to an active template");
         }
-    }
-
-    private static void validate(Map<String, Object> body)
-    {
-        String unit = text(body, "lengthUnit", "m");
-        String angle = text(body, "angleUnit", "deg");
-        String tvd = text(body, "tvdPositive", "D");
-        String north = text(body, "northReference", "TRUE_NORTH");
-        if (!List.of("m", "ft").contains(unit)) throw new IllegalArgumentException("lengthUnit must be m or ft");
-        if (!List.of("deg", "rad").contains(angle)) throw new IllegalArgumentException("angleUnit must be deg or rad");
-        if (!List.of("D", "U").contains(tvd)) throw new IllegalArgumentException("tvdPositive must be D or U");
-        if (!List.of("TRUE_NORTH", "GRID_NORTH", "MAGNETIC_NORTH").contains(north))
-            throw new IllegalArgumentException("northReference must be TRUE_NORTH, GRID_NORTH or MAGNETIC_NORTH");
-        requiredText(body, "coordinateSystem");
-        validateAlgorithmDefaults(body.get("algorithmDefaults"));
-    }
-
-    private static String requiredText(Map<String, Object> body, String key)
-    {
-        String value = text(body, key, "");
-        if (value.isBlank()) throw new IllegalArgumentException(key + " is required");
-        return value;
-    }
-
-    private static String text(Map<String, Object> body, String key, String fallback)
-    {
-        Object value = body.get(key);
-        return value == null || String.valueOf(value).isBlank() ? fallback : String.valueOf(value).trim();
-    }
-
-    private static double decimal(Map<String, Object> body, String key, double fallback)
-    {
-        Object value = body.get(key);
-        if (value == null) return fallback;
-        try { return value instanceof Number n ? n.doubleValue() : Double.parseDouble(String.valueOf(value)); }
-        catch (NumberFormatException ex) { throw new IllegalArgumentException(key + " must be numeric"); }
-    }
-
-    private static Number numberOrCurrent(Map<String, Object> body, String key, Object current)
-    {
-        if (body.containsKey(key)) return decimal(body, key, 0);
-        if (current == null) return 0;
-        return current instanceof Number n ? n : decimal(Map.of(key, current), key, 0);
-    }
-
-    private static String json(Object value)
-    {
-        return value == null ? null : value instanceof String ? String.valueOf(value) : JSON.toJSONString(value);
     }
 
     /** Validate the stable subset consumed by FastAPI before storing JSON. */

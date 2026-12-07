@@ -26,7 +26,7 @@ class AutomationRelationFingerprintTest {
     return new JdbcTemplate(){
       @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
         assertArrayEquals(new Object[]{63L},args);
-        if(sql.contains("FROM drilling_field_wellbore")){
+        if(sql.contains("FROM drilling_well_group_wellbore")){
           assertFalse(sql.contains("SHA2(b.reference_json"),"轮询排序不能读取或重新散列完整原件");
           assertTrue(sql.contains("ORDER BY x.wellbore_id,h.trajectory_kind"));
           return List.of(new HashMap<>(Map.of("wellbore_id",531L,"engineering_status","COMPLETED","status","ACTIVE","trajectory_kind","ACTUAL","quality_status","READY","reference_version",version.get())));

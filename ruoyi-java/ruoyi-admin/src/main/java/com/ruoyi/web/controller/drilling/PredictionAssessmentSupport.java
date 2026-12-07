@@ -32,7 +32,7 @@ public class PredictionAssessmentSupport {
   Map<String,Object> forecastContext(Map<String,Object> payload,Map<String,Object> defaults,Map<String,Object> suppliedPrediction){return context(payload,defaults,suppliedPrediction,false);}
   private Map<String,Object> context(Map<String,Object> payload,Map<String,Object> defaults,Map<String,Object> suppliedPrediction,boolean assessDeviation){
     var settings=SourceRegistryController.obj(defaults.get("prediction"));
-    Long field=AutomationInputs.id(payload.get("field_id")),versionId=AutomationInputs.id(payload.get("current_survey_version_id"));
+    Long field=AutomationInputs.id(payload.get("well_group_id")),versionId=AutomationInputs.id(payload.get("current_survey_version_id"));
     var version=trajectories.versionForAutomation(field,versionId);Long bore=AutomationInputs.id(version.get("wellbore_id"));
     DrillingTargetPolicy.require(version);
     var frame=SourceRegistryController.obj(version.get("reference"));

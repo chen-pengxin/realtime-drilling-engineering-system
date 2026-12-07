@@ -71,7 +71,7 @@ final class ReplanningScenarios {
     /** Use the stored target region only when it matches this task target. */
     static Map<String,Object> targetZone(org.springframework.jdbc.core.JdbcTemplate db,Map<String,Object> payload){
         if(!(payload.get("target") instanceof Map<?,?> point))return Map.of();
-        var rows=db.queryForList("SELECT target_id,target_type,geometry_json,tolerance_json FROM drilling_target WHERE field_id=? AND well_id=? AND status='ACTIVE' ORDER BY target_id",payload.get("field_id"),payload.get("well_id"));
+        var rows=db.queryForList("SELECT target_id,target_type,geometry_json,tolerance_json FROM drilling_target WHERE well_group_id=? AND well_id=? AND status='ACTIVE' ORDER BY target_id",payload.get("well_group_id"),payload.get("well_id"));
         for(var row:rows){
             var geometry=JSON.parseObject(String.valueOf(row.get("geometry_json")),Map.class);
             if(geometry==null)continue;

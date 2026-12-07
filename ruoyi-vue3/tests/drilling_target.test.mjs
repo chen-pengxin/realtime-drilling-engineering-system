@@ -14,9 +14,9 @@ test('only an explicitly drilling bore can receive a new forecast or replan',()=
 
 test('a drilling sibling or linked offset does not authorize a completed bore',()=>{
   const rows=[
-    {well_id:20,wellbore_id:59,owner_field_id:3,engineering_status:'COMPLETED'},
-    {well_id:20,wellbore_id:24,owner_field_id:3,engineering_status:'DRILLING'},
-    {well_id:21,wellbore_id:44,owner_field_id:8,context_field_id:3,engineering_status:'DRILLING'}
+    {well_id:20,wellbore_id:59,owner_well_group_id:3,engineering_status:'COMPLETED'},
+    {well_id:20,wellbore_id:24,owner_well_group_id:3,engineering_status:'DRILLING'},
+    {well_id:21,wellbore_id:44,owner_well_group_id:8,context_well_group_id:3,engineering_status:'DRILLING'}
   ]
   assert.deepEqual(drillingTargets(rows,3).map(b=>b.wellbore_id),[24])
   assert.equal(rows.length,3,'target filtering must preserve historical and collision-neighbor records')

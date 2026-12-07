@@ -72,8 +72,7 @@ final class EngineeringEquipmentMerge {
     return result;
   }
   static List<Map<String,Object>> sources(JdbcTemplate db,Object well,Object bore){
-    String projection=String.join(",",EngineeringEquipmentData.GROUPS.stream().sorted().map(k->"'"+k+"',JSON_EXTRACT(s.metadata_json,'$.engineering_tables."+k+"')").toList());
-    return db.queryForList("SELECT s.source_id,JSON_OBJECT("+projection+") AS engineering_tables FROM drilling_source_document s JOIN drilling_engineering_document_file df ON df.source_id=s.source_id JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE n.well_id=? AND (n.wellbore_id IS NULL OR n.wellbore_id=?) AND n.status='ACTIVE' AND df.usage_state='ACTIVE' ORDER BY s.source_id",well,bore);
+    return List.of(Map.of("source_id","BUSINESS","engineering_tables",EngineeringBusinessStore.equipment(db,bore)));
   }
   static boolean conflicted(Map<String,Object> row){return row!=null&&!obj(row.get("_conflicts")).isEmpty();}
 }

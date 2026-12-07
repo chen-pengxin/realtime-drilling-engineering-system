@@ -2,11 +2,11 @@ import {alarmSelection} from '@/utils/alarmScope'
 import {unitDefaults} from '@/utils/engineeringUnits'
 import {predictionAssessment,replanningDeviation} from '@/utils/predictionAssessment'
 import { computed, reactive, ref } from 'vue'
-import { listDrillingFields, getCurrentFieldConfig, listWells, listFieldFiles } from '@/api/drillingField'
+import { listDrillingWellGroups, getCurrentEngineeringConfig, listWells, listWellGroupFiles } from '@/api/drillingWellGroup'
 
 // 工程上下文只使用井场作为业务范围。
-const fields = ref([])
-const fieldId = ref(Number(localStorage.getItem('drilling.fieldId')) || null)
+const wellGroups = ref([])
+const wellGroupId = ref(Number(localStorage.getItem('drilling.wellGroupId')) || null)
 // The confirmation gate is scoped to the engineering object currently being
 // evaluated.  Keep the selected wellbore in the shared context so changing a
 // wellbore can re-check once, while opening a project/file page cannot.
@@ -16,11 +16,11 @@ const selectedWellboreId = ref(null)
 const wellboreStatus = ref('')
 const currentConfig = ref(null)
 const wells = ref([])
-const fieldFiles = ref([])
+const wellGroupFiles = ref([])
 const loading = ref(false)
 let contextRequest = 0
-let fieldsRequest = null
-let fieldsRequestKey = ''
+let wellGroupsRequest = null
+let wellGroupsRequestKey = ''
 
 import {sceneProfiles} from '@/utils/replanningScenarios'
 import nativeDefaults from './native-defaults.json'
@@ -33,7 +33,7 @@ const configForm = reactive({
   originNorth: 0, originEast: 0, originTvd: 0, magneticDeclination: 0, meridianConvergence: 0, algorithmDefaults: defaults()
 })
 
-const currentFieldName = computed(() => fields.value.find(item => Number(item.field_id) === Number(fieldId.value))?.field_name || '')
+const currentWellGroupName = computed(() => wellGroups.value.find(item => Number(item.well_group_id) === Number(wellGroupId.value))?.well_group_name || '')
 
 function mergeDefaults(raw) {
   const base = defaults()
@@ -47,40 +47,49 @@ function mergeDefaults(raw) {
 
 }
 
-async function loadFields(options = {}) {
-  const key = options.basicOnly ? 'basic' : 'full'
-  if (fieldsRequest && fieldsRequestKey === key) return fieldsRequest
-  fieldsRequestKey = key
-  fieldsRequest = (async () => {
-    fields.value = await listDrillingFields() || []
-    if (!fields.value.some(item => Number(item.field_id) === Number(fieldId.value))) fieldId.value = fields.value[0]?.field_id || null
-    if (fieldId.value) await loadFieldContext(options)
-    else { wells.value = []; currentConfig.value = null; fieldFiles.value = [] }
-  })().finally(() => {
-    if (fieldsRequestKey === key) { fieldsRequest = null; fieldsRequestKey = '' }
-  })
-  return fieldsRequest
+async function loadEngineeringConfig(){
+  const config=await getCurrentEngineeringConfig()
+  currentConfig.value=config
+  configForm.engineeringConfigVersion=config.engineering_config_version
+  const next=mergeDefaults(config.algorithm_defaults_json)
+  if(JSON.stringify(configForm.algorithmDefaults)!==JSON.stringify(next))configForm.algorithmDefaults=next
+  return config
 }
 
-async function loadFieldContext(options = {}) {
-  if (!fieldId.value) return
-  const selectedFieldId = fieldId.value
+async function loadWellGroups(options = {}) {
+  const key = options.basicOnly ? 'basic' : 'full'
+  if (wellGroupsRequest && wellGroupsRequestKey === key) return wellGroupsRequest
+  wellGroupsRequestKey = key
+  wellGroupsRequest = (async () => {
+    wellGroups.value = await listDrillingWellGroups() || []
+    if (!wellGroups.value.some(item => Number(item.well_group_id) === Number(wellGroupId.value))) wellGroupId.value = wellGroups.value[0]?.well_group_id || null
+    if (wellGroupId.value) await loadWellGroupContext(options)
+    else { wells.value = []; currentConfig.value = null; wellGroupFiles.value = [] }
+  })().finally(() => {
+    if (wellGroupsRequestKey === key) { wellGroupsRequest = null; wellGroupsRequestKey = '' }
+  })
+  return wellGroupsRequest
+}
+
+async function loadWellGroupContext(options = {}) {
+  if (!wellGroupId.value) return
+  const selectedWellGroupId = wellGroupId.value
   const requestId = ++contextRequest
-  localStorage.setItem('drilling.fieldId', String(fieldId.value))
+  localStorage.setItem('drilling.wellGroupId', String(wellGroupId.value))
   loading.value = true
   try {
     if (options.basicOnly) {
-      const wellRows = await listWells(selectedFieldId)
-      if (requestId === contextRequest && selectedFieldId === fieldId.value) wells.value = wellRows || []
+      const wellRows = await listWells(selectedWellGroupId)
+      if (requestId === contextRequest && selectedWellGroupId === wellGroupId.value) wells.value = wellRows || []
       return
     }
     const [config, wellRows, files, templateFiles] = await Promise.all([
-      getCurrentFieldConfig(selectedFieldId), listWells(selectedFieldId), listFieldFiles(selectedFieldId), listFieldFiles(selectedFieldId, { templates: true })
+      getCurrentEngineeringConfig(), listWells(selectedWellGroupId), listWellGroupFiles(selectedWellGroupId), listWellGroupFiles(selectedWellGroupId, { templates: true })
     ])
-    if (requestId !== contextRequest || selectedFieldId !== fieldId.value) return
+    if (requestId !== contextRequest || selectedWellGroupId !== wellGroupId.value) return
     currentConfig.value = config
     wells.value = wellRows || []
-    fieldFiles.value = [...(files || []), ...(templateFiles || [])]
+    wellGroupFiles.value = [...(files || []), ...(templateFiles || [])]
     const nextDefaults=mergeDefaults(config.algorithm_defaults_json || config.config_json)
     Object.assign(configForm, {
       engineeringConfigVersion: config.engineering_config_version, coordinateSystem: config.coordinate_system, northReference: config.north_reference, lengthUnit: config.length_unit,
@@ -92,13 +101,13 @@ async function loadFieldContext(options = {}) {
   } finally { if (requestId === contextRequest) loading.value = false }
 }
 
-function selectField(value, options = {}) {
-  fieldId.value = value
+function selectWellGroup(value, options = {}) {
+  wellGroupId.value = value
   if (!options.preserveWellbore) selectedWellboreId.value = null
   activeWellboreId.value = null
   liveWellboreId.value = null
   localStorage.removeItem('drilling.activeWellboreId')
-  return loadFieldContext(options)
+  return loadWellGroupContext(options)
 }
 
 function errorModelPayload(model = configForm.algorithmDefaults.errorModel) {
@@ -111,5 +120,5 @@ function thresholdsPayload() {
 }
 
 export function useDrillingContext() {
-  return { fields, fieldId, activeWellboreId, liveWellboreId, selectedWellboreId, wellboreStatus, currentConfig, wells, fieldFiles, loading, configForm, currentFieldName, defaults, loadFields, loadFieldContext, selectField, errorModelPayload, thresholdsPayload }
+  return { wellGroups, wellGroupId, activeWellboreId, liveWellboreId, selectedWellboreId, wellboreStatus, currentConfig, wells, wellGroupFiles, loading, configForm, currentWellGroupName, defaults, loadEngineeringConfig, loadWellGroups, loadWellGroupContext, selectWellGroup, errorModelPayload, thresholdsPayload }
 }

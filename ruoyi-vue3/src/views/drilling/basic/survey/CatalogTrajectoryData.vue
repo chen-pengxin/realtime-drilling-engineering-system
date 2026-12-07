@@ -8,15 +8,15 @@
     <template #footer><el-button @click="open=false">关闭</el-button></template>
   </ResizableDialog>
   <el-drawer v-model="settingsOpen" title="可视化设置" size="410px" append-to-body>
-    <el-form label-position="top"><el-form-item label="显示轨迹"><el-tree-select v-model="selectedVersionIds" :data="selectionTree" node-key="value" show-checkbox multiple collapse-tags collapse-tags-tooltip :render-after-expand="false" filterable placeholder="区块 → 井场 → 井 → 井眼 → 轨迹类别 → 版本" style="width:100%" @change="loadSelectedTrajectories" /></el-form-item><el-form-item label="三维网格"><el-switch v-model="grid"/></el-form-item><el-form-item label="图例"><el-switch v-model="legend"/></el-form-item><el-form-item label="设计关键节点"><el-switch v-model="markers"/></el-form-item><el-form-item label="显示靶点"><el-switch v-model="showTargets"/></el-form-item><el-form-item label="显示起始点"><el-switch v-model="showStartPoint"/></el-form-item><el-form-item label="垂直剖面方位角"><QuantityInput quantity="azimuth" canonical-unit="deg" v-model="azimuth" :min="0" :max="360" :controls="false"/></el-form-item></el-form>
+    <el-form label-position="top"><el-form-item label="显示轨迹"><el-tree-select v-model="selectedVersionIds" :data="selectionTree" node-key="value" show-checkbox multiple collapse-tags collapse-tags-tooltip :render-after-expand="false" filterable placeholder="区块 → 井组 → 井 → 井眼 → 轨迹类别 → 版本" style="width:100%" @change="loadSelectedTrajectories" /></el-form-item><el-form-item label="三维网格"><el-switch v-model="grid"/></el-form-item><el-form-item label="图例"><el-switch v-model="legend"/></el-form-item><el-form-item label="设计关键节点"><el-switch v-model="markers"/></el-form-item><el-form-item label="显示靶点"><el-switch v-model="showTargets"/></el-form-item><el-form-item label="显示起始点"><el-switch v-model="showStartPoint"/></el-form-item><el-form-item label="垂直剖面方位角"><QuantityInput quantity="azimuth" canonical-unit="deg" v-model="azimuth" :min="0" :max="360" :controls="false"/></el-form-item></el-form>
     <TrajectoryVisibility v-model="hidden" :trajectories="plotTrajectories" />
     <TrajectoryStyleSettings :trajectories="plotTrajectories"/>
   </el-drawer>
   <ResizableDialog v-model="uncertaintyOpen" title="轨迹误差椭球" width="min(1120px, calc(100vw - 32px))" append-to-body destroy-on-close>
-    <UncertaintyResult v-if="primary?.survey_version_id" :field-id="contextFieldId" :version-id="primary.survey_version_id" />
+    <UncertaintyResult v-if="primary?.survey_version_id" :well-group-id="contextWellGroupId" :version-id="primary.survey_version_id" />
     <template #footer><el-button @click="uncertaintyOpen=false">关闭</el-button></template>
   </ResizableDialog>
-  <SurveyImportDialog ref="importDialog" :field-id="contextFieldId" :bore="bore" :kind="kind" :table-role="tableRole" :versions="sameKind" :default-reference="{}" @saved="saved" />
+  <SurveyImportDialog ref="importDialog" :well-group-id="contextWellGroupId" :bore="bore" :kind="kind" :table-role="tableRole" :versions="sameKind" :default-reference="{}" @saved="saved" />
 </template>
 <script setup>
 import ResizableDialog from '@/components/ResizableDialog.vue'
@@ -31,9 +31,9 @@ import TrajectoryStyleSettings from '../../layout/TrajectoryStyleSettings.vue'
 import TrajectoryVisibility from '../../layout/TrajectoryVisibility.vue'
 import SurveyImportDialog from './SurveyImportDialog.vue'
 import UncertaintyResult from './UncertaintyResult.vue'
-const props=defineProps({fieldId:Number,node:Object,tableRole:String,engineeringPath:String,wellbores:{type:Array,default:()=>[]},versions:{type:Array,default:()=>[]},targetPoints:{type:Array,default:()=>[]},writableWellboreIds:{type:Array,default:()=>[]},canReadFiles:Boolean})
+const props=defineProps({wellGroupId:Number,node:Object,tableRole:String,engineeringPath:String,wellbores:{type:Array,default:()=>[]},versions:{type:Array,default:()=>[]},targetPoints:{type:Array,default:()=>[]},writableWellboreIds:{type:Array,default:()=>[]},canReadFiles:Boolean})
 const emit=defineEmits(['saved'])
-const open=ref(false),settingsOpen=ref(false),uncertaintyOpen=ref(false),loading=ref(false),visualView=ref('3d'),grid=ref(true),legend=ref(true),markers=ref(true),showTargets=ref(true),showStartPoint=ref(false),azimuth=ref(0),kind=ref('ACTUAL'),contextFieldId=ref(null),contextNode=ref(null),contextVersions=ref([]),primary=ref(null),detail=ref(null),importDialog=ref(),threePlot=ref(),verticalPlot=ref(),horizontalPlot=ref(),available=ref([]),selectedVersionIds=ref([]),plotTrajectories=ref([]),hidden=ref([])
+const open=ref(false),settingsOpen=ref(false),uncertaintyOpen=ref(false),loading=ref(false),visualView=ref('3d'),grid=ref(true),legend=ref(true),markers=ref(true),showTargets=ref(true),showStartPoint=ref(false),azimuth=ref(0),kind=ref('ACTUAL'),contextWellGroupId=ref(null),contextNode=ref(null),contextVersions=ref([]),primary=ref(null),detail=ref(null),importDialog=ref(),threePlot=ref(),verticalPlot=ref(),horizontalPlot=ref(),available=ref([]),selectedVersionIds=ref([]),plotTrajectories=ref([]),hidden=ref([])
 const sameKind=computed(()=>contextVersions.value.filter(v=>v.trajectory_kind===kind.value))
 const bore=computed(()=>({...contextNode.value,...primary.value,wellbore_id:primary.value?.wellbore_id||contextNode.value?.wellbore_id,wellbore_name:wellboreName({...contextNode.value,...primary.value,wellbore_name:primary.value?.wellbore_name||contextNode.value?.wellbore_name||contextNode.value?.node_name,wellbore_code:primary.value?.wellbore_code||contextNode.value?.wellbore_code||contextNode.value?.node_code}),engineering_path:props.engineeringPath}))
 const selectionTree=computed(()=>{
@@ -42,20 +42,20 @@ const selectionTree=computed(()=>{
 })
 let ticket=0,availableLoaded=false
 const cache=new Map()
-function capture(){contextFieldId.value=props.fieldId;contextNode.value={...props.node};contextVersions.value=props.versions.map(v=>({...v}));}
+function capture(){contextWellGroupId.value=props.wellGroupId;contextNode.value={...props.node};contextVersions.value=props.versions.map(v=>({...v}));}
 function identity(v){return {...props.wellbores.find(b=>Number(b.wellbore_id)===Number(v.wellbore_id)),...v}}
 async function targetPointsFor(v){
  const boreId=v.wellbore_id||contextNode.value?.wellbore_id
- const rows=v.trajectory_kind==='DESIGN'?await listTargets(contextFieldId.value,boreId):await listTrajectoryTargetPoints(contextFieldId.value,boreId,v.survey_version_id)
+ const rows=v.trajectory_kind==='DESIGN'?await listTargets(contextWellGroupId.value,boreId):await listTrajectoryTargetPoints(contextWellGroupId.value,boreId,v.survey_version_id)
  return bindTrajectoryTargets(v.trajectory_kind,rows||[])
 }
 async function show(row){capture();ticket++;availableLoaded=false;cache.clear();primary.value={...row};kind.value=row.trajectory_kind;selectedVersionIds.value=[String(row.survey_version_id)];available.value=contextVersions.value.map(identity);plotTrajectories.value=[];hidden.value=[];markers.value=true;showTargets.value=true;showStartPoint.value=false;uncertaintyOpen.value=false;settingsOpen.value=false;visualView.value='3d';open.value=true;await loadSelectedTrajectories();azimuth.value=Number(detail.value?.reference?.vertical_section_azimuth||0)}
 async function openSettings(){settingsOpen.value=true;if(availableLoaded)return;loading.value=true;const current=ticket;try{
- const neighbors=await boreNeighbors(contextFieldId.value,bore.value.wellbore_id)
+ const neighbors=await boreNeighbors(contextWellGroupId.value,bore.value.wellbore_id)
  const groups=await Promise.all((neighbors||[]).filter(n=>n.included!==false&&Number(n.included??1)!==0&&n.usable!==false).map(async n=>{
   const id=Number(n.wellbore_id||n.neighbor_wellbore_id),base=props.wellbores.find(b=>Number(b.wellbore_id)===id)||n
-  const [actual,design]=await Promise.all(['ACTUAL','DESIGN'].map(k=>boreVersions(contextFieldId.value,id,k)))
-  return [...(actual||[]),...(design||[])].map(v=>({...base,...v,wellbore_id:id,field_id:base.field_id||contextFieldId.value,trajectory_kind:v.trajectory_kind||((actual||[]).includes(v)?'ACTUAL':'DESIGN')}))
+  const [actual,design]=await Promise.all(['ACTUAL','DESIGN'].map(k=>boreVersions(contextWellGroupId.value,id,k)))
+  return [...(actual||[]),...(design||[])].map(v=>({...base,...v,wellbore_id:id,well_group_id:base.well_group_id||contextWellGroupId.value,trajectory_kind:v.trajectory_kind||((actual||[]).includes(v)?'ACTUAL':'DESIGN')}))
  }))
  if(current===ticket){available.value=[...new Map([...available.value,...groups.flat()].map(v=>[String(v.survey_version_id),v])).values()];availableLoaded=true}
  }catch(e){ElMessage.error(e.message||'读取邻井版本失败')}finally{if(current===ticket)loading.value=false}}
@@ -63,7 +63,7 @@ async function loadSelectedTrajectories(){const current=++ticket;loading.value=t
   const rows=await Promise.all(selectedVersionIds.value.map(async id=>{
   const v=available.value.find(x=>String(x.survey_version_id)===String(id));if(!v)return null
   const key=`${primary.value.survey_version_id}:${id}`;let d=cache.get(key)
-  if(!d){d=await trajectoryVersion(contextFieldId.value,Number(id),Number(primary.value.survey_version_id));cache.set(key,d)}
+  if(!d){d=await trajectoryVersion(contextWellGroupId.value,Number(id),Number(primary.value.survey_version_id));cache.set(key,d)}
   if(Number(id)===Number(primary.value.survey_version_id))detail.value=d
   const neighbor=Number(v.wellbore_id)!==Number(primary.value.wellbore_id),type=v.trajectory_kind,targetPoints=await targetPointsFor(v)
   return {...trajectoryIdentity(v),id:`${neighbor?'neighbor':'reference'}-${id}`,kind:neighbor?'NEIGHBOR':type,trajectory_kind:type,label:`${v.well_name||v.well_code||''} / ${wellboreName(v)} · ${type==='DESIGN'?'设计':'实钻'} v${v.version_no}`,reference:d.reference,points:d.plot_stations||d.stations||[],targetPoints,key_mds:d.reference?.design_nodes?.map(p=>p.md)||[]}

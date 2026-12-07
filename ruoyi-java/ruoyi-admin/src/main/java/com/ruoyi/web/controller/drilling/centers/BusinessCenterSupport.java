@@ -15,7 +15,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.stereotype.Service;
 
-/** Bounded server-side lists and fieldId-scoped batches shared by the six centers. */
+/** Bounded server-side lists and wellGroupId-scoped batches shared by the six centers. */
 @Service
 @DependsOn({"drillingDataScope", "operationsSupport"})
 public class BusinessCenterSupport {
@@ -36,12 +36,12 @@ public class BusinessCenterSupport {
             });
   }
 
-  public void access(Long fieldId) {
-    DrillingDataScope.current().requireAccess(fieldId);
+  public void access(Long wellGroupId) {
+    DrillingDataScope.current().requireAccess(wellGroupId);
   }
 
-  public void write(Long fieldId) {
-    DrillingDataScope.current().requireRole(fieldId, "OWNER", "ENGINEER");
+  public void write(Long wellGroupId) {
+    DrillingDataScope.current().requireRole(wellGroupId, "OWNER", "ENGINEER");
   }
 
   public static int integer(Object v, int def, int min, int max) {
@@ -82,13 +82,13 @@ public class BusinessCenterSupport {
 
   public Map<String, Object> page(
       String source,
-      Long fieldId,
+      Long wellGroupId,
       Map<String, String> p,
       Map<String, String> filters,
       Map<String, String> sorts) {
-    access(fieldId);
-    StringBuilder where = new StringBuilder(" FROM (" + source + ") q WHERE q.field_id=?");
-    List<Object> args = new ArrayList<>(List.of(fieldId));
+    access(wellGroupId);
+    StringBuilder where = new StringBuilder(" FROM (" + source + ") q WHERE q.well_group_id=?");
+    List<Object> args = new ArrayList<>(List.of(wellGroupId));
     for (var f : filters.entrySet()) {
       String value = text(p, f.getKey(), 200, false);
       if (value.isEmpty()) continue;
@@ -142,26 +142,26 @@ public class BusinessCenterSupport {
     return Map.of("code", 200, "rows", rows, "total", total, "pageNum", page, "pageSize", size);
   }
 
-  public Map<String, Object> row(String source, Long fieldId, String key, boolean lock) {
-    access(fieldId);
+  public Map<String, Object> row(String source, Long wellGroupId, String key, boolean lock) {
+    access(wellGroupId);
     var rows =
         jdbc.queryForList(
             "SELECT * FROM ("
                 + source
-                + ") q WHERE field_id=? AND record_key=?"
+                + ") q WHERE well_group_id=? AND record_key=?"
                 + (lock ? " FOR UPDATE" : ""),
-            fieldId,
+            wellGroupId,
             key);
     if (rows.isEmpty()) throw new IllegalArgumentException("记录不存在或不属于当前井场");
     return rows.get(0);
   }
 
-  public void logOperation(Long fieldId, String action, String type, String id, Object detail) {
+  public void logOperation(Long wellGroupId, String action, String type, String id, Object detail) {
     jdbc.update(
         "INSERT INTO"
-            + " drilling_operation_log(field_id,user_id,action,resource_type,resource_id,detail_json)"
+            + " drilling_operation_log(well_group_id,user_id,action,resource_type,resource_id,detail_json)"
             + " VALUES(?,?,?,?,?,?)",
-        fieldId,
+        wellGroupId,
         ShiroUtils.getUserId(),
         action,
         type,

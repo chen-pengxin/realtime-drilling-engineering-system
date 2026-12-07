@@ -46,13 +46,13 @@ class EngineeringLibraryEditingTest {
     Fixture(String type,Long parent){this(new RecordingJdbc(),type,parent);}
     private Fixture(RecordingJdbc jdbc,String type,Long parent){
       super(new SourceRegistrySupport(jdbc),null);this.jdbc=jdbc;
-      record.putAll(Map.of("node_id",901L,"field_id",1L,"node_type",type,"node_name","原名称","status","ACTIVE","row_version",1L,"well_id",98L,"wellbore_id",99L,"engineering_status","DRILLING"));
+      record.putAll(Map.of("node_id",901L,"well_group_id",1L,"node_type",type,"node_name","原名称","status","ACTIVE","row_version",1L,"well_id",98L,"wellbore_id",99L,"engineering_status","DRILLING"));
       record.put("parent_id",parent);
     }
     @Override public Map<String,Object> node(Long id,boolean write){return new HashMap<>(record);}
-    @Override public Map<String,Object> nodeInField(Long fieldId,Long nodeId,boolean write){return Map.of("node_id",nodeId,"field_id",fieldId,"node_type",nodeId<0?"FIELD":"WELL");}
-    @Override void access(Long fieldId,boolean write){assertEquals(1L,fieldId);}
-    @Override void logOperation(Long fieldId,String action,Object detail){audits++;}
+    @Override public Map<String,Object> nodeInWellGroup(Long wellGroupId,Long nodeId,boolean write){return Map.of("node_id",nodeId,"well_group_id",wellGroupId,"node_type",nodeId<0?"WELL_GROUP":"WELL");}
+    @Override void access(Long wellGroupId,boolean write){assertEquals(1L,wellGroupId);}
+    @Override void logOperation(Long wellGroupId,String action,Object detail){audits++;}
   }
 
   static final class RecordingJdbc extends JdbcTemplate {

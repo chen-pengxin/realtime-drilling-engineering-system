@@ -57,5 +57,5 @@ test('drilling response capacities survive scene snapshots independently of safe
  assert.equal(profiles.COLLISION.slidingCurvatureDegPer30m,4)
  assert.equal(profiles.COLLISION.compositeCurvatureDegPer30m,0)
  assert.equal(profiles.DEVIATION.maxDoglegDegPer30m,10)
- assert.equal(sceneProfiles({maxDoglegDegPer30m:20}).DEVIATION.slidingCurvatureDegPer30m,6)
+ assert.equal(sceneProfiles({maxDoglegDegPer30m:20}).DEVIATION.slidingCurvatureDegPer30m,10)
 })

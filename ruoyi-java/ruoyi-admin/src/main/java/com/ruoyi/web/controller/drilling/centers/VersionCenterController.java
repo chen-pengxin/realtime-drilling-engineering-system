@@ -12,18 +12,18 @@ public class VersionCenterController {
   public static final String SOURCE =
       """
       SELECT CONCAT('CONFIG:',config_version) record_key,'CONFIG' record_type,
-        config_version record_id,field_id,NULL well_id,'井场配置' title,config_version version_no,
-        IF(status='0' AND effective_to IS NULL,'CURRENT','HISTORY') status,create_by COLLATE utf8mb4_general_ci operator,create_time created_at
-        FROM drilling_field_config
-      UNION ALL SELECT CONCAT('SURVEY:',v.survey_version_id),'SURVEY',v.survey_version_id,w.field_id,v.well_id,
-        CONCAT(w.well_name,' / ',b.wellbore_name,' / ',IF(t.trajectory_kind='DESIGN','设计轨道','实钻测斜')) COLLATE utf8mb4_general_ci,t.trajectory_version_no,IF(h.survey_version_id=v.survey_version_id,'CURRENT','HISTORY'),v.create_by COLLATE utf8mb4_general_ci,v.create_time FROM drilling_survey_version v JOIN drilling_trajectory_version t ON t.survey_version_id=v.survey_version_id JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id JOIN drilling_well w ON w.well_id=v.well_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=t.wellbore_id AND h.trajectory_kind=t.trajectory_kind
-      UNION ALL SELECT CONCAT('MODEL:',model_version_id),'MODEL',model_version_id,field_id,NULL,
+        config_version record_id,NULL well_group_id,NULL well_id,'工程统一参数' title,config_version version_no,
+        IF(config_version=(SELECT MAX(config_version) FROM drilling_engineering_config),'CURRENT','HISTORY') status,create_by COLLATE utf8mb4_general_ci operator,create_time created_at
+        FROM drilling_engineering_config
+      UNION ALL SELECT CONCAT('SURVEY:',v.survey_version_id),'SURVEY',v.survey_version_id,w.well_group_id,v.well_id,
+        CONCAT(w.well_name,' / ',b.wellbore_name,' / ',IF(t.trajectory_kind='DESIGN','设计轨道','实钻测斜')) COLLATE utf8mb4_general_ci,t.trajectory_version_no,IF(h.survey_version_id=v.survey_version_id,'CURRENT','HISTORY'),v.create_by COLLATE utf8mb4_general_ci,v.create_time FROM drilling_trajectory_version v JOIN drilling_trajectory_version t ON t.survey_version_id=v.survey_version_id JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id JOIN drilling_well w ON w.well_id=v.well_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=t.wellbore_id AND h.trajectory_kind=t.trajectory_kind
+      UNION ALL SELECT CONCAT('MODEL:',model_version_id),'MODEL',model_version_id,well_group_id,NULL,
         model_name COLLATE utf8mb4_general_ci,version_no,status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time FROM model_version
-      UNION ALL SELECT CONCAT('PLAN:',plan_id),'PLAN',plan_id,field_id,well_id,
+      UNION ALL SELECT CONCAT('PLAN:',plan_id),'PLAN',plan_id,well_group_id,well_id,
         CONCAT('再规划方案 #',plan_id),plan_id,status COLLATE utf8mb4_general_ci,create_by COLLATE utf8mb4_general_ci,create_time FROM trajectory_plan
       """;
   public static final String CHANGES =
-      "SELECT CAST(log_id AS CHAR) record_key,log_id record_id,field_id,resource_type"
+      "SELECT CAST(log_id AS CHAR) record_key,log_id record_id,well_group_id,resource_type"
           + " record_type,action title,create_time created_at,user_id"
           + " operator,resource_id,detail_json FROM drilling_operation_log";
   private final BusinessCenterSupport s;
@@ -35,10 +35,10 @@ public class VersionCenterController {
   @GetMapping
   @RequiresPermissions("drilling:versions:list")
   public Map<String, Object> list(
-      @RequestParam Long fieldId, @RequestParam Map<String, String> p) {
+      @RequestParam Long wellGroupId, @RequestParam Map<String, String> p) {
     return s.page(
         SOURCE,
-        fieldId,
+        wellGroupId,
         p,
         Map.of(
             "keyword",
@@ -63,10 +63,10 @@ public class VersionCenterController {
   @GetMapping("/changes")
   @RequiresPermissions("drilling:versions:list")
   public Map<String, Object> changes(
-      @RequestParam Long fieldId, @RequestParam Map<String, String> p) {
+      @RequestParam Long wellGroupId, @RequestParam Map<String, String> p) {
     return s.page(
         CHANGES,
-        fieldId,
+        wellGroupId,
         p,
         Map.of(
             "keyword", "CONCAT(q.title,' ',COALESCE(q.detail_json,''))", "type", "q.record_type"),
@@ -75,12 +75,12 @@ public class VersionCenterController {
 
   @GetMapping("/{key}")
   @RequiresPermissions("drilling:versions:list")
-  public Map<String, Object> detail(@RequestParam Long fieldId, @PathVariable String key) {
-    return details(s, fieldId, key);
+  public Map<String, Object> detail(@RequestParam Long wellGroupId, @PathVariable String key) {
+    return details(s, wellGroupId, key);
   }
 
-  public static Map<String, Object> details(BusinessCenterSupport s, Long fieldId, String key) {
-    var summary = s.row(SOURCE, fieldId, key, false);
+  public static Map<String, Object> details(BusinessCenterSupport s, Long wellGroupId, String key) {
+    var summary = s.row(SOURCE, wellGroupId, key, false);
     String type = summary.get("record_type").toString();
     Object id = summary.get("record_id");
     Map<String, Object> record;
@@ -88,32 +88,31 @@ public class VersionCenterController {
       case "CONFIG":
         record =
             s.jdbc.queryForMap(
-                "SELECT * FROM drilling_field_config WHERE field_id=? AND config_version=?",
-                fieldId,
+                "SELECT * FROM drilling_engineering_config WHERE config_version=?",
                 id);
         break;
       case "SURVEY":
         record =
             s.jdbc.queryForMap(
-                "SELECT * FROM drilling_survey_version WHERE survey_version_id=?", id);
+                "SELECT * FROM drilling_trajectory_version WHERE survey_version_id=?", id);
         record.put(
             "stations",
             s.jdbc.queryForList(
-                "SELECT md,inclination,azimuth,north,east,tvd,dogleg FROM drilling_survey_station"
+                "SELECT md,inclination,azimuth,north,east,tvd,dogleg FROM drilling_trajectory_station"
                     + " WHERE survey_version_id=? ORDER BY md",
                 id));
         break;
       case "MODEL":
         record =
             s.jdbc.queryForMap(
-                "SELECT * FROM model_version WHERE model_version_id=? AND field_id=?",
+                "SELECT * FROM model_version WHERE model_version_id=? AND well_group_id=?",
                 id,
-                fieldId);
+                wellGroupId);
         break;
       case "PLAN":
         record =
             s.jdbc.queryForMap(
-                "SELECT * FROM trajectory_plan WHERE plan_id=? AND field_id=?", id, fieldId);
+                "SELECT * FROM trajectory_plan WHERE plan_id=? AND well_group_id=?", id, wellGroupId);
         record.put(
             "segments",
             s.jdbc.queryForList(
@@ -145,8 +144,8 @@ public class VersionCenterController {
                   + "))";
           case "CONFIG" ->
               "q.record_key IN (SELECT CONCAT(task_type,':',source_id) FROM"
-                  + " drilling_task_run WHERE field_id="
-                  + fieldId
+                  + " drilling_task_run WHERE well_group_id="
+                  + wellGroupId
                   + " AND JSON_EXTRACT(config_json,'$.config_version')="
                   + id
                   + ")";
@@ -157,21 +156,21 @@ public class VersionCenterController {
         s.jdbc.queryForList(
             "SELECT q.* FROM ("
                 + TaskHistoryController.SOURCE
-                + ") q WHERE q.field_id=? AND "
+                + ") q WHERE q.well_group_id=? AND "
                 + predicate
                 + " ORDER BY q.created_at DESC",
-            fieldId);
+            wellGroupId);
     return Map.of("summary", summary, "record", record, "used_by", used);
   }
 
   @PostMapping("/compare")
   @RequiresPermissions("drilling:versions:list")
   public Map<String, Object> compare(
-      @RequestParam Long fieldId, @RequestBody Map<String, Object> b) {
+      @RequestParam Long wellGroupId, @RequestBody Map<String, Object> b) {
     var keys = BusinessCenterSupport.keys(b);
     if (keys.size() != 2) throw new IllegalArgumentException("请选择两个版本进行比较");
-    var left = details(s, fieldId, keys.get(0));
-    var right = details(s, fieldId, keys.get(1));
+    var left = details(s, wellGroupId, keys.get(0));
+    var right = details(s, wellGroupId, keys.get(1));
     var ls = BusinessCenterSupport.object(left.get("summary"));
     var rs = BusinessCenterSupport.object(right.get("summary"));
     if (!Objects.equals(ls.get("record_type"), rs.get("record_type"))
@@ -227,10 +226,10 @@ public class VersionCenterController {
   @PostMapping("/export")
   @RequiresPermissions("drilling:versions:export")
   public ResponseEntity<byte[]> export(
-      @RequestParam Long fieldId, @RequestBody Map<String, Object> b) {
+      @RequestParam Long wellGroupId, @RequestBody Map<String, Object> b) {
     List<Map<String, Object>> rows = new ArrayList<>();
-    for (String id : BusinessCenterSupport.keys(b)) rows.add(details(s, fieldId, id));
-    s.logOperation(fieldId, "EXPORT", "VERSION", null, b);
+    for (String id : BusinessCenterSupport.keys(b)) rows.add(details(s, wellGroupId, id));
+    s.logOperation(wellGroupId, "EXPORT", "VERSION", null, b);
     return BusinessCenterSupport.json(rows, "versions.json");
   }
 }

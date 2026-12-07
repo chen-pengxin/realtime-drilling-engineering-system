@@ -23,9 +23,9 @@ public class AlgorithmResultStore {
         Runnable finalize=()->{
             Map<String,Object> timing=measurement.complete();String json=JSON.toJSONString(timing);
             Runnable persist=()->{
-                if(output.get("prediction_id")!=null)jdbc.update("UPDATE prediction_task SET result_json=JSON_SET(COALESCE(result_json,'{}'),'$.timing',CAST(? AS JSON)) WHERE prediction_id=? AND field_id=?",json,output.get("prediction_id"),input.get("field_id"));
-                else if(output.get("plan_id")!=null)jdbc.update("UPDATE trajectory_plan SET result_json=JSON_SET(COALESCE(result_json,'{}'),'$.timing',CAST(? AS JSON)) WHERE plan_id=? AND field_id=?",json,output.get("plan_id"),input.get("field_id"));
-                else jdbc.update("UPDATE anti_collision_task SET result_summary_json=JSON_SET(COALESCE(result_summary_json,'{}'),'$.timing',CAST(? AS JSON)) WHERE task_id=? AND field_id=?",json,output.get("task_id"),input.get("field_id"));
+                if(output.get("prediction_id")!=null)jdbc.update("UPDATE prediction_task SET result_json=JSON_SET(COALESCE(result_json,'{}'),'$.timing',CAST(? AS JSON)) WHERE prediction_id=? AND well_group_id=?",json,output.get("prediction_id"),input.get("well_group_id"));
+                else if(output.get("plan_id")!=null)jdbc.update("UPDATE trajectory_plan SET result_json=JSON_SET(COALESCE(result_json,'{}'),'$.timing',CAST(? AS JSON)) WHERE plan_id=? AND well_group_id=?",json,output.get("plan_id"),input.get("well_group_id"));
+                else jdbc.update("UPDATE anti_collision_task SET result_summary_json=JSON_SET(COALESCE(result_summary_json,'{}'),'$.timing',CAST(? AS JSON)) WHERE task_id=? AND well_group_id=?",json,output.get("task_id"),input.get("well_group_id"));
                 if(job!=null)jdbc.update("UPDATE drilling_automation_job SET result_json=JSON_SET(COALESCE(result_json,'{}'),'$.timing',CAST(? AS JSON)) WHERE job_id=? AND event_id=?",json,job.get("job_id"),job.get("event_id"));
             };
             var manager=timingManager;
@@ -52,7 +52,7 @@ public class AlgorithmResultStore {
         result.put("evaluation_context",payload.getOrDefault("evaluation_context",Map.of()));
         CollisionProfileBlocks.store(jdbc,result);
         phases.put("profile_blocks_seconds",(System.nanoTime()-phase)/1e9);phase=System.nanoTime();
-        Long fieldId = fieldId(payload);
+        Long wellGroupId = wellGroupId(payload);
         Long referenceWellId = requiredLong(payload, "reference_well_id");
         Long referenceSurveyId = requiredLong(payload, "reference_survey_version_id");
         Map<?, ?> errorModel = map(payload.get("error_model"));
@@ -68,11 +68,11 @@ public class AlgorithmResultStore {
 
         jdbc.update("""
                 INSERT INTO anti_collision_task
-                    (field_id, reference_well_id, reference_survey_version_id, evaluation_mode,
+                    (well_group_id, reference_well_id, reference_survey_version_id, evaluation_mode,
                      scan_step, sf_k, threshold_json, error_model, status, result_summary_json,
                      create_by, trajectory_scope, finish_time)
                 VALUES (?, ?, ?, 'BOTH', ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-                """, fieldId, referenceWellId, referenceSurveyId, number(payload.get("step"), 1.0),
+                """, wellGroupId, referenceWellId, referenceSurveyId, number(payload.get("step"), 1.0),
                 number(errorModel.get("k"), 1.0), JSON.toJSONString(thresholds),
                 textOr(errorModel.get("mode"), "ISCWSA"), "COMPLETED".equals(result.get("status"))?"SUCCESS":"INCOMPLETE", JSON.toJSONString(CollisionResultStorage.summary(result)), actor.get(), evaluationScope);
         Long taskId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
@@ -108,9 +108,9 @@ public class AlgorithmResultStore {
         var activeVersions=new HashSet<Long>();var activeAlarms=new HashMap<Long,Map<String,Object>>();
         if(publishSource&&!Boolean.FALSE.equals(payload.get("_publish_alarms"))&&(!evaluated.isEmpty()||(!Boolean.TRUE.equals(escalateOnly.get())&&!screened.isEmpty()))) {
             Long referenceBore=jdbc.queryForObject("SELECT wellbore_id FROM drilling_trajectory_version WHERE survey_version_id=?",Long.class,referenceSurveyId);
-            CollisionAlarmWriter.lockReference(jdbc,fieldId,referenceBore);
+            CollisionAlarmWriter.lockReference(jdbc,wellGroupId,referenceBore);
             String alarmCode="DESIGN".equals(evaluationScope)?"DESIGN_COLLISION_NOTICE":"PREDICTED".equals(evaluationScope)?"PREDICTED_COLLISION":"ANTI_COLLISION_RISK";
-            for(var row:jdbc.queryForList("SELECT v.survey_version_id,a.alarm_id,a.current_level,a.alarm_code,a.neighbor_wellbore_id,a.reference_wellbore_id FROM drilling_alarm a JOIN drilling_trajectory_version v ON v.wellbore_id=a.neighbor_wellbore_id AND v.trajectory_kind=a.neighbor_trajectory_kind WHERE a.field_id=? AND a.reference_wellbore_id=? AND a.status IN ('OPEN','ACKNOWLEDGED') AND (a.alarm_code=CASE WHEN ?='ANTI_COLLISION_RISK' AND a.neighbor_trajectory_kind<>'ACTUAL' THEN 'DESIGN_COLLISION_NOTICE' ELSE ? END OR (?='ANTI_COLLISION_RISK' AND a.neighbor_trajectory_kind='ACTUAL' AND a.alarm_code='ANTI_COLLISION_RED')) ORDER BY a.alarm_id DESC",fieldId,referenceBore,alarmCode,alarmCode,alarmCode)){
+            for(var row:jdbc.queryForList("SELECT v.survey_version_id,a.alarm_id,a.current_level,a.alarm_code,a.neighbor_wellbore_id,a.reference_wellbore_id FROM drilling_alarm a JOIN drilling_trajectory_version v ON v.wellbore_id=a.neighbor_wellbore_id AND v.trajectory_kind=a.neighbor_trajectory_kind WHERE a.well_group_id=? AND a.reference_wellbore_id=? AND a.status IN ('OPEN','ACKNOWLEDGED') AND (a.alarm_code=CASE WHEN ?='ANTI_COLLISION_RISK' AND a.neighbor_trajectory_kind<>'ACTUAL' THEN 'DESIGN_COLLISION_NOTICE' ELSE ? END OR (?='ANTI_COLLISION_RISK' AND a.neighbor_trajectory_kind='ACTUAL' AND a.alarm_code='ANTI_COLLISION_RED')) ORDER BY a.alarm_id DESC",wellGroupId,referenceBore,alarmCode,alarmCode,alarmCode)){
               Long version=requiredLongFromValue(row.get("survey_version_id"));activeVersions.add(version);activeAlarms.putIfAbsent(version,row);
             }
         }
@@ -129,7 +129,7 @@ public class AlgorithmResultStore {
                     evidence.put("thresholds", thresholds);
                     evidence.put("screening", safeScreen);evidence.put("alarm_positions",alarmPolicy.get("alarmPositions"));evidence.put("alarm_position",AlarmEvaluationRange.selected(alarmPolicy));
                     CollisionAlarmWriter.resolveScreened(
-                        jdbc, fieldId, taskId, neighborSurveyId,
+                        jdbc, wellGroupId, taskId, neighborSurveyId,
                         "DESIGN".equals(evaluationScope)?"DESIGN_COLLISION_NOTICE":"PREDICTED".equals(evaluationScope) ? "PREDICTED_COLLISION" : "ANTI_COLLISION_RISK",
                         JSON.toJSONString(evidence),
                         number(safeScreen.get("lower_bound_distance"), 0.0));
@@ -141,12 +141,12 @@ public class AlgorithmResultStore {
             if (!publishSource || Boolean.FALSE.equals(payload.get("_publish_alarms"))) continue;
             if ("DESIGN".equals(evaluationScope)) {
                 if(!"BLUE".equals(scan.get("risk_level"))||activeVersions.contains(neighborSurveyId))
-                    persistCollisionAlarm(fieldId,taskId,resultId,referenceWellId,neighborWellId,String.valueOf(scan.get("risk_level")),number(scan.get("min_distance"),0),JSON.toJSONString(Map.of("thresholds",thresholds,"evaluation_scope","DESIGN")),"DESIGN_COLLISION_NOTICE");
+                    persistCollisionAlarm(wellGroupId,taskId,resultId,referenceWellId,neighborWellId,String.valueOf(scan.get("risk_level")),number(scan.get("min_distance"),0),JSON.toJSONString(Map.of("thresholds",thresholds,"evaluation_scope","DESIGN")),"DESIGN_COLLISION_NOTICE");
             }
             else if ("PREDICTED".equals(evaluationScope)) {
                 var audit=AlarmEvaluationRange.futureRisk(payload,scan,alarmDefaults);
                 if("BLUE".equals(audit.get("risk_level"))&&!activeVersions.contains(neighborSurveyId))continue;
-                persistPredictedAlarm(payload,scan,fieldId,taskId,resultId,referenceWellId,neighborWellId,thresholdJson,alarmDefaults);
+                persistPredictedAlarm(payload,scan,wellGroupId,taskId,resultId,referenceWellId,neighborWellId,thresholdJson,alarmDefaults);
             }
             else {
                 var measuredAudit=AlarmEvaluationRange.measuredRisk(payload,scan,alarmDefaults);
@@ -163,7 +163,7 @@ public class AlgorithmResultStore {
                         CollisionAlarmWriter.description(String.valueOf(active.get("alarm_code")),number(measuredAudit.get("min_distance"),0)),JSON.toJSONString(evidence),active.get("alarm_id"));
                     if(updated>0)continue;
                 }
-                persistCollisionAlarm(fieldId,taskId,resultId,referenceWellId,neighborWellId,measuredAudit.get("risk_level").toString(),((Number)measuredAudit.get("min_distance")).doubleValue(),JSON.toJSONString(evidence));
+                persistCollisionAlarm(wellGroupId,taskId,resultId,referenceWellId,neighborWellId,measuredAudit.get("risk_level").toString(),((Number)measuredAudit.get("min_distance")).doubleValue(),JSON.toJSONString(evidence));
             }
         }
         phases.put("alarms_seconds",(System.nanoTime()-phase)/1e9);CollisionTiming.map(result).put("persistence_breakdown",phases);
@@ -188,32 +188,32 @@ public class AlgorithmResultStore {
         return false;
     }
 
-    private void persistPredictedAlarm(Map<String, Object> payload, Map<?, ?> scan, Long fieldId,
+    private void persistPredictedAlarm(Map<String, Object> payload, Map<?, ?> scan, Long wellGroupId,
             Long task, Long resultId, Long well, Long neighbor, String rules,Map<String,Object> defaults)
     {
         var audit=AlarmEvaluationRange.futureRisk(payload,scan,defaults);
         if(audit.isEmpty())return;
         var snapshot=new LinkedHashMap<String,Object>(audit);snapshot.put("thresholds",JSON.parse(rules));snapshot.put("neighbor_well_id",neighbor);
-        persistCollisionAlarm(fieldId,task,resultId,well,neighbor,audit.get("risk_level").toString(),
+        persistCollisionAlarm(wellGroupId,task,resultId,well,neighbor,audit.get("risk_level").toString(),
             ((Number)audit.get("min_distance")).doubleValue(),JSON.toJSONString(snapshot),"PREDICTED_COLLISION");
     }
 
-    private void persistCollisionAlarm(Long fieldId, Long taskId, Long resultId,
+    private void persistCollisionAlarm(Long wellGroupId, Long taskId, Long resultId,
             Long referenceWellId, Long neighborWellId, String risk, double distance, String thresholdJson)
     {
-        persistCollisionAlarm(fieldId,taskId,resultId,referenceWellId,neighborWellId,risk,distance,thresholdJson,"ANTI_COLLISION_RISK");
+        persistCollisionAlarm(wellGroupId,taskId,resultId,referenceWellId,neighborWellId,risk,distance,thresholdJson,"ANTI_COLLISION_RISK");
     }
 
-    private void persistCollisionAlarm(Long fieldId, Long taskId, Long resultId,
+    private void persistCollisionAlarm(Long wellGroupId, Long taskId, Long resultId,
             Long referenceWellId, Long neighborWellId, String risk, double distance, String thresholdJson,String alarmCode)
     {
-        CollisionAlarmWriter.write(jdbc,fieldId,taskId,resultId,referenceWellId,neighborWellId,
+        CollisionAlarmWriter.write(jdbc,wellGroupId,taskId,resultId,referenceWellId,neighborWellId,
                 risk,distance,thresholdJson,alarmCode,actor.get(),Boolean.TRUE.equals(escalateOnly.get()));
     }
 
     private void persistPlan(Map<String, Object> payload, Map<String, Object> result)
     {
-        Long fieldId = fieldId(payload);
+        Long wellGroupId = wellGroupId(payload);
         Long wellId = requiredLong(payload, "well_id");
         Long surveyId = requiredLong(payload, "current_survey_version_id");
         Long targetId = optionalLong(payload.get("target_id"));
@@ -229,9 +229,9 @@ public class AlgorithmResultStore {
                 if (target.get(key) != null) tolerance.put(key, target.get(key));
             jdbc.update("""
                     INSERT INTO drilling_target
-                        (field_id, target_name, target_type, geometry_json, tolerance_json, create_by)
+                        (well_group_id, target_name, target_type, geometry_json, tolerance_json, create_by)
                     VALUES (?, ?, ?, ?, ?, ?)
-                    """, fieldId, "规划请求-" + java.util.UUID.randomUUID().toString().substring(0, 8),
+                    """, wellGroupId, "规划请求-" + java.util.UUID.randomUUID().toString().substring(0, 8),
                     kind, JSON.toJSONString(target), JSON.toJSONString(tolerance), actor.get());
             targetId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
         }
@@ -246,10 +246,10 @@ public class AlgorithmResultStore {
         String solver = textOr(payload.get("solver"), "SLSQP").toUpperCase();
         jdbc.update("""
                 INSERT INTO trajectory_plan
-                    (field_id, well_id, current_survey_version_id, target_id, solver,
+                    (well_group_id, well_id, current_survey_version_id, target_id, solver,
                      constraint_json, objective_value, terminal_error, status, result_json, create_by, finish_time)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-                """, fieldId, wellId, surveyId, targetId, solver,
+                """, wellGroupId, wellId, surveyId, targetId, solver,
                 JSON.toJSONString(planConstraintSnapshot(payload)), nullableNumber(result.get("total_length")),
                 nullableNumber(result.get("target_error")), status, JSON.toJSONString(result),
                 actor.get());
@@ -328,13 +328,13 @@ public class AlgorithmResultStore {
         Map<String, Object> target = new LinkedHashMap<>(); source.forEach((key, value) -> target.put(String.valueOf(key), value)); return target;
     }
 
-    private static Long fieldId(Map<String, Object> payload)
+    private static Long wellGroupId(Map<String, Object> payload)
     {
-        Object raw = payload.get("field_id");
-        if (raw == null) raw = payload.get("fieldId");
-        if (raw == null) throw new IllegalArgumentException("field_id is required");
+        Object raw = payload.get("well_group_id");
+        if (raw == null) raw = payload.get("wellGroupId");
+        if (raw == null) throw new IllegalArgumentException("well_group_id is required");
         try { return raw instanceof Number n ? n.longValue() : Long.valueOf(String.valueOf(raw)); }
-        catch (NumberFormatException ex) { throw new IllegalArgumentException("field_id must be an integer"); }
+        catch (NumberFormatException ex) { throw new IllegalArgumentException("well_group_id must be an integer"); }
     }
 
     private static Long requiredLong(Map<String, Object> payload, String key)

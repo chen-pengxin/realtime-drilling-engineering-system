@@ -38,8 +38,8 @@ class PredictionDeviationDispatchTest {
   var configs=new EngineeringConfigService(db){@Override public Map<String,Object> defaults(){return Map.of();}};
   var coordinator=new AutomationCoordinator(db,transactions(),null,inputs,null,configs,null,null,null);
   try{
-   var job=Map.<String,Object>of("job_id",7,"event_id",8,"field_id",1,"wellbore_id",2);
-   var input=Map.<String,Object>of("field_id",1,"wellbore_id",2,"survey_version_id",10,"engineering_config_version",3,"defaults",Map.of(),"prediction_task_id","test-prediction");
+   var job=Map.<String,Object>of("job_id",7,"event_id",8,"well_group_id",1,"wellbore_id",2);
+   var input=Map.<String,Object>of("well_group_id",1,"wellbore_id",2,"survey_version_id",10,"engineering_config_version",3,"defaults",Map.of(),"prediction_task_id","test-prediction");
    coordinator.completeDeviationOnly(job,input,Map.of("status",status,"requires_adjustment",exceeded),AutomationPolicy.defaults());
    assertEquals(enqueued?List.of("REPLANNING"):List.of(),db.stages);assertEquals(List.of(expected),db.statuses);assertTrue(db.auditSaved);
   }finally{coordinator.close();}

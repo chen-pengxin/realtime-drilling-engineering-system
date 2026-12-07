@@ -88,7 +88,7 @@ def test_vectorized_default_policy_matches_every_scalar_output(formula,monkeypat
     model=ErrorModelConfig(radius_method='major_axis',sf_method=formula,k=2.,reference_diameter_m=.2,neighbor_diameter_m=.4)
     args=(md,points,inc,azi,u,(nmd,offsets,nu),model)
     fast=policy.scan_policy(*args)
-    monkeypatch.setattr(policy,'_closest_major_axis',lambda *a:None)
+    monkeypatch.setattr(policy,'_closest_major_axis',lambda *a,**kw:None)
     slow=policy.scan_policy(*args)
     assert len(fast)==len(slow)
     for a,b in zip(fast,slow):

@@ -39,7 +39,7 @@ class EngineeringTrainingDataServiceTest {
       assertEquals(0,n(rows.get(0),"north"));assertEquals(0,n(rows.get(0),"east"));assertEquals(0,n(rows.get(0),"horizontal_displacement"));
       assertNull(rows.get(0).get("toolface_deg"));
       assertTrue(rows.stream().allMatch(r->Boolean.TRUE.equals(r.get("training_eligible"))));assertNull(rows.get(0).get("mud_density"));assertNull(rows.get(0).get("drilling_mode"));
-      assertEquals(1,db.sourceReads,"工程表只读取一次，不能重复查询大JSON");
+      assertEquals(8,db.sourceReads,"只读取八张正式业务表，不查询来源文件JSON");
     });
   }
 
@@ -129,10 +129,12 @@ class EngineeringTrainingDataServiceTest {
     @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
       if(sql.contains("FROM drilling_wellbore"))return List.of(Map.of("well_id",3,"reference_json",JSON.toJSONString(Map.of("engineering_equipment",current)),"wellhead_n",1000,"wellhead_e",2000));
       if(sql.contains("FROM drilling_trajectory_head"))return hasActual?List.of(Map.of("survey_version_id",99,"reference_json","{}")):List.of();
-      if(sql.contains("FROM drilling_survey_station")){assertEquals(99L,args[0]);return stations;}
-      if(sql.contains("FROM drilling_source_document")){
-        sourceReads++;assertFalse(sql.matches("(?s).*ORDER BY[^;]*JSON.*"),"JSON不得在数据库中排序");assertFalse(sql.contains("s.metadata_json FROM"),"不得反复提取完整原文JSON");
-        var source=Map.<String,Object>of("source_id",5,"engineering_tables",JSON.toJSONString(sourceTables));return duplicateSource?List.of(source,source):List.of(source);
+      if(sql.contains("FROM drilling_trajectory_station")){assertEquals(99L,args[0]);return stations;}
+      if(sql.startsWith("SELECT record_json FROM ")){
+        sourceReads++;
+        String table=sql.split(" ")[3];String group=EngineeringBusinessStore.TABLES.entrySet().stream().filter(e->e.getValue().equals(table)).findFirst().orElseThrow().getKey();
+        var formal=EngineeringEquipmentMerge.merge(List.of(Map.of("source_id",5,"engineering_tables",sourceTables)),Map.of("engineering_equipment",current));
+        return ((List<?>)formal.get(group)).stream().map(r->Map.<String,Object>of("record_json",JSON.toJSONString(r))).toList();
       }
       throw new AssertionError(sql);
     }

@@ -64,7 +64,7 @@ def entity_basic(document,engineering=None,basic=None):
         if block.get('semantic_type')=='CASING':continue
         rows=block.get('rows') or []
         title=str(block.get('title',''))
-        context='BLOCK' if re.search(r'区块|油田|block|project',title,re.I) else 'FIELD' if re.search(r'井场|site',title,re.I) else 'WELLBORE' if re.search(r'井眼|wellbore',title,re.I) else 'WELL'
+        context='BLOCK' if re.search(r'区块|油田|block|project',title,re.I) else 'WELL_GROUP' if re.search(r'井场|site',title,re.I) else 'WELLBORE' if re.search(r'井眼|wellbore',title,re.I) else 'WELL'
         for index,row in enumerate(rows,1):
             for col,label in enumerate(row):
                 normalized=re.sub(r'[\s:：|]','',str(label)).lower()
@@ -72,7 +72,7 @@ def entity_basic(document,engineering=None,basic=None):
                 if not key:continue
                 value=next((str(v).strip() for v in row[col+1:] if v not in ('',None)),'')
                 if not value or len(value)>500 or value in ('—','-','未填写'):continue
-                scope='BLOCK' if '区块' in normalized else 'FIELD' if '井场' in normalized else context
+                scope='BLOCK' if '区块' in normalized else 'WELL_GROUP' if '井场' in normalized else context
                 if key in ('engineer','well_type','design_depth_m','actual_depth_m','formation'):scope='WELL'
                 if key=='actual_depth_m' and normalized=='完钻井深' and engineering.get('trajectory_kind')=='DESIGN':key='design_depth_m'
                 if key in ('design_depth_m','actual_depth_m'):

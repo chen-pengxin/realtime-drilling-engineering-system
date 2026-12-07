@@ -58,7 +58,7 @@ public class DrillingDataScope {
       switch (String.valueOf(role.get("data_scope"))) {
         case "1":
           return fieldColumn
-              + " IN (SELECT f.field_id FROM drilling_field f JOIN drilling_block b ON"
+              + " IN (SELECT f.well_group_id FROM drilling_well_group f JOIN drilling_block b ON"
               + " b.block_id=f.block_id WHERE f.status='0' AND b.status='0')";
         case "2":
           departments.addAll(
@@ -89,7 +89,7 @@ public class DrillingDataScope {
                   + "))");
           break;
         case "6":
-          grants.add("f.field_id IN (SELECT m.field_id FROM drilling_field_member m WHERE m.user_id="
+          grants.add("f.well_group_id IN (SELECT m.well_group_id FROM drilling_well_group_member m WHERE m.user_id="
               + uid + " AND m.status='0')");
           break;
         default:
@@ -106,9 +106,9 @@ public class DrillingDataScope {
               + ")");
     if (grants.isEmpty()) return "1=0";
     return fieldColumn
-        + " IN (SELECT f.field_id FROM drilling_field f JOIN drilling_block b ON"
-        + " b.block_id=f.block_id LEFT JOIN drilling_field_organization"
-        + " o ON o.field_id=f.field_id WHERE f.status='0' AND b.status='0' AND ("
+        + " IN (SELECT f.well_group_id FROM drilling_well_group f JOIN drilling_block b ON"
+        + " b.block_id=f.block_id LEFT JOIN drilling_well_group_organization"
+        + " o ON o.well_group_id=f.well_group_id WHERE f.status='0' AND b.status='0' AND ("
         + String.join(" OR ", grants)
         + "))";
   }
@@ -128,9 +128,9 @@ public class DrillingDataScope {
   public void requireAccess(Long id) {
     if (id == null
         || jdbc.queryForObject(
-                "SELECT COUNT(*) FROM drilling_field f JOIN drilling_block b ON b.block_id=f.block_id"
-                    + " WHERE f.status='0' AND b.status='0' AND f.field_id=? AND ("
-                    + predicate("field_id")
+                "SELECT COUNT(*) FROM drilling_well_group f JOIN drilling_block b ON b.block_id=f.block_id"
+                    + " WHERE f.status='0' AND b.status='0' AND f.well_group_id=? AND ("
+                    + predicate("well_group_id")
                     + ")",
                 Integer.class,
                 id)
@@ -181,12 +181,12 @@ public class DrillingDataScope {
       jdbc.update("INSERT INTO sys_role_dept(role_id,dept_id) VALUES(?,?)", rid, d);
   }
 
-  public void initializeField(Long fieldId) {
+  public void initializeWellGroup(Long wellGroupId) {
     jdbc.update(
-        "INSERT INTO drilling_field_organization(field_id,dept_id,owner_user_id) SELECT"
+        "INSERT INTO drilling_well_group_organization(well_group_id,dept_id,owner_user_id) SELECT"
             + " ?,dept_id,user_id FROM sys_user WHERE user_id=? ON DUPLICATE KEY UPDATE"
             + " dept_id=VALUES(dept_id),owner_user_id=VALUES(owner_user_id)",
-        fieldId,
+        wellGroupId,
         ShiroUtils.getUserId());
   }
 

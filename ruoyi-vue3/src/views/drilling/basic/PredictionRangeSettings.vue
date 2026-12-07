@@ -21,10 +21,10 @@ import {displayQuantity,displayUnit,unitLabel} from '@/utils/engineeringUnits'
 import {predictionDistances,predictionAssessment} from '@/utils/predictionAssessment'
 const props=defineProps({modelValue:{type:Object,required:true}})
 import {engineeringTableData} from '@/api/engineeringLibrary'
-const {configForm,fieldId,selectedWellboreId}=useDrillingContext()
+const {configForm,wellGroupId,selectedWellboreId}=useDrillingContext()
 const activeBha=ref(null)
 let equipmentRead=0
-watch([fieldId,selectedWellboreId],async([field,bore])=>{const run=++equipmentRead;activeBha.value=null;if(!field||!bore)return;try{const data=await engineeringTableData(field,bore);if(run!==equipmentRead)return;activeBha.value=[...(data.equipment?.bha_runs||[])].sort((a,b)=>b.from_md-a.from_md).find(row=>data.drilled_md>=row.from_md&&data.drilled_md<=row.to_md)||null}catch{}},{immediate:true})
+watch([wellGroupId,selectedWellboreId],async([field,bore])=>{const run=++equipmentRead;activeBha.value=null;if(!field||!bore)return;try{const data=await engineeringTableData(field,bore);if(run!==equipmentRead)return;activeBha.value=[...(data.equipment?.bha_runs||[])].sort((a,b)=>b.from_md-a.from_md).find(row=>data.drilled_md>=row.from_md&&data.drilled_md<=row.to_md)||null}catch{}},{immediate:true})
 const effectiveZero=computed(()=>props.modelValue.sensorOffsetSource!=='MANUAL'&&activeBha.value?.sensor_offset_m!=null?activeBha.value.sensor_offset_m:props.modelValue.sensorOffsetM)
 const length=value=>`${Number(displayQuantity(value,'length',configForm.algorithmDefaults.quantityUnits).toPrecision(8))} ${unitLabel(displayUnit('length',configForm.algorithmDefaults.quantityUnits))}`
 const emit=defineEmits(['update:modelValue'])

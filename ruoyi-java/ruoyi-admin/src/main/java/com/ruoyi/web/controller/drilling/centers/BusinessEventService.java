@@ -44,12 +44,12 @@ public class BusinessEventService {
   }
 
   public void quality(
-      Long fieldId, Long well, Long survey, String type, String origin, Object raw, String note) {
+      Long wellGroupId, Long well, Long survey, String type, String origin, Object raw, String note) {
     tx.executeWithoutResult(
         status -> {
           s.jdbc.queryForList(
-              "SELECT field_id FROM drilling_field WHERE field_id=? FOR UPDATE", fieldId);
-          String key = hash(fieldId + ":" + origin);
+              "SELECT well_group_id FROM drilling_well_group WHERE well_group_id=? FOR UPDATE", wellGroupId);
+          String key = hash(wellGroupId + ":" + origin);
           if (s.jdbc.queryForObject(
                   "SELECT COUNT(*) FROM drilling_center_origin WHERE origin_type='QUALITY' AND"
                       + " origin_key=?",
@@ -80,9 +80,9 @@ public class BusinessEventService {
           diagnostic.put("reason", note);
           s.jdbc.update(
               "INSERT INTO"
-                  + " drilling_data_quality_issue(field_id,well_id,survey_version_id,issue_type,severity,status,md,raw_json,resolution_note,create_by)"
+                  + " drilling_data_quality_issue(well_group_id,well_id,survey_version_id,issue_type,severity,status,md,raw_json,resolution_note,create_by)"
                   + " VALUES(?,?,?,?,'WARNING','ISOLATED',?,?,?,'system')",
-              fieldId,
+              wellGroupId,
               well,
               survey,
               type,
@@ -91,13 +91,13 @@ public class BusinessEventService {
               clip(note, 500));
           Long id = s.jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
           s.jdbc.update(
-              "INSERT INTO drilling_center_origin(origin_type,origin_key,field_id,resource_id)"
+              "INSERT INTO drilling_center_origin(origin_type,origin_key,well_group_id,resource_id)"
                   + " VALUES('QUALITY',?,?,?)",
               key,
-              fieldId,
+              wellGroupId,
               id);
           alert(
-              fieldId,
+              wellGroupId,
               well,
               "DATA_QUALITY",
               "QUALITY:" + id,
@@ -107,7 +107,7 @@ public class BusinessEventService {
   }
 
   public void alert(
-      Long fieldId, Long well, String code, String origin, String message, Object snapshot) {
+      Long wellGroupId, Long well, String code, String origin, String message, Object snapshot) {
     // Algorithm/worker execution faults are operational diagnostics, not
     // business alarms. They are returned to the caller and logged by the
     // execution service, but must never enter the persistent alarm stream.
@@ -115,8 +115,8 @@ public class BusinessEventService {
     tx.executeWithoutResult(
         status -> {
           s.jdbc.queryForList(
-              "SELECT field_id FROM drilling_field WHERE field_id=? FOR UPDATE", fieldId);
-          String key = hash(fieldId + ":" + origin);
+              "SELECT well_group_id FROM drilling_well_group WHERE well_group_id=? FOR UPDATE", wellGroupId);
+          String key = hash(wellGroupId + ":" + origin);
           if (s.jdbc.queryForObject(
                   "SELECT COUNT(*) FROM drilling_center_origin WHERE origin_type='ALARM' AND"
                       + " origin_key=?",
@@ -125,44 +125,44 @@ public class BusinessEventService {
               > 0) return;
           s.jdbc.update(
               "INSERT INTO"
-                  + " drilling_alarm(field_id,well_id,alarm_code,current_level,message,rule_snapshot_json,create_by)"
+                  + " drilling_alarm(well_group_id,well_id,alarm_code,current_level,message,rule_snapshot_json,create_by)"
                   + " VALUES(?,?,?,'YELLOW',?,?,'system')",
-              fieldId,
+              wellGroupId,
               well,
               code,
               clip(message, 1000),
               JSON.toJSONString(snapshot));
           Long id = s.jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
           s.jdbc.update(
-              "INSERT INTO drilling_center_origin(origin_type,origin_key,field_id,resource_id)"
+              "INSERT INTO drilling_center_origin(origin_type,origin_key,well_group_id,resource_id)"
                   + " VALUES('ALARM',?,?,?)",
               key,
-              fieldId,
+              wellGroupId,
               id);
         });
   }
 
   public void versionChange(
-      Long fieldId, String actor, String action, String type, String key, Object detail) {
+      Long wellGroupId, String actor, String action, String type, String key, Object detail) {
     s.jdbc.update(
-        "INSERT INTO drilling_operation_log(field_id,action,resource_type,resource_id,detail_json)"
+        "INSERT INTO drilling_operation_log(well_group_id,action,resource_type,resource_id,detail_json)"
             + " VALUES(?,?,?,?,?)",
-        fieldId,
+        wellGroupId,
         action,
         type,
         key,
         JSON.toJSONString(Map.of("actor", actor, "change", detail)));
   }
 
-  public void synchronize(Long fieldId) {
+  public void synchronize(Long wellGroupId) {
     for (var e :
         s.jdbc.queryForList(
             "SELECT event_id,well_id,survey_version_id,status,raw_event_json,status_message FROM"
-                + " drilling_realtime_ingest_event WHERE field_id=? AND status IN"
+                + " drilling_realtime_ingest_event WHERE well_group_id=? AND status IN"
                 + " ('INVALID','LATE','CONFLICT')",
-            fieldId))
+            wellGroupId))
       quality(
-          fieldId,
+          wellGroupId,
           number(e.get("well_id")),
           number(e.get("survey_version_id")),
           "LATE".equals(e.get("status"))
@@ -174,21 +174,21 @@ public class BusinessEventService {
     for (var w :
         s.jdbc.queryForList(
             "SELECT w.well_id,v.survey_version_id,COALESCE(tv.trajectory_version_no,v.version_no) AS version_no FROM drilling_well w JOIN"
-                + " drilling_survey_version v ON v.well_id=w.well_id AND v.is_current='1' LEFT JOIN drilling_trajectory_version tv ON tv.survey_version_id=v.survey_version_id WHERE"
-                + " w.field_id=? AND w.status<>'ARCHIVED' AND NOT EXISTS(SELECT 1"
-                + " FROM drilling_engineering_node en WHERE en.field_id=w.field_id"
+                + " drilling_trajectory_version v ON v.well_id=w.well_id AND v.is_current='1' LEFT JOIN drilling_trajectory_version tv ON tv.survey_version_id=v.survey_version_id WHERE"
+                + " w.well_group_id=? AND w.status<>'ARCHIVED' AND NOT EXISTS(SELECT 1"
+                + " FROM drilling_engineering_node en WHERE en.well_group_id=w.well_group_id"
                 + " AND en.well_id=w.well_id AND en.node_type='WELL'"
                 + " AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')",
-            fieldId)) {
+            wellGroupId)) {
       Long well = number(w.get("well_id")), version = number(w.get("survey_version_id"));
       for (var bad :
           s.jdbc.queryForList(
-              "SELECT station_id,md,inclination,azimuth,north,east,tvd FROM drilling_survey_station"
+              "SELECT station_id,md,inclination,azimuth,north,east,tvd FROM drilling_trajectory_station"
                   + " WHERE survey_version_id=? AND (md<0 OR inclination<0 OR inclination>180 OR"
                   + " azimuth<0 OR azimuth>=360 OR north IS NULL OR east IS NULL OR tvd IS NULL)",
               version))
         quality(
-            fieldId,
+            wellGroupId,
             well,
             version,
             "INVALID_STATION",
@@ -197,11 +197,11 @@ public class BusinessEventService {
             "测点角度、井深或坐标不完整/越界");
       for (var dup :
           s.jdbc.queryForList(
-              "SELECT md,COUNT(*) station_count FROM drilling_survey_station WHERE"
+              "SELECT md,COUNT(*) station_count FROM drilling_trajectory_station WHERE"
                   + " survey_version_id=? GROUP BY md HAVING COUNT(*)>1",
               version))
         quality(
-            fieldId,
+            wellGroupId,
             well,
             version,
             "DUPLICATE_MD",
@@ -212,14 +212,14 @@ public class BusinessEventService {
     for (var v :
         s.jdbc.queryForList(
             "SELECT w.well_id,COUNT(*) current_count FROM drilling_well w JOIN"
-                + " drilling_survey_version v ON v.well_id=w.well_id AND v.is_current='1' WHERE"
-                + " w.field_id=? AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en"
-                + " WHERE en.field_id=w.field_id AND en.well_id=w.well_id AND en.node_type='WELL'"
+                + " drilling_trajectory_version v ON v.well_id=w.well_id AND v.is_current='1' WHERE"
+                + " w.well_group_id=? AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en"
+                + " WHERE en.well_group_id=w.well_group_id AND en.well_id=w.well_id AND en.node_type='WELL'"
                 + " AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')"
                 + " GROUP BY w.well_id HAVING COUNT(*)>1",
-            fieldId))
+            wellGroupId))
       quality(
-          fieldId,
+          wellGroupId,
           number(v.get("well_id")),
           null,
           "VERSION_CONFLICT",
@@ -228,11 +228,11 @@ public class BusinessEventService {
           "存在多个当前测斜版本，请核对后重新启用唯一版本");
     for (var issue :
         s.jdbc.queryForList(
-            "SELECT issue_id,well_id,issue_type FROM drilling_data_quality_issue WHERE field_id=?"
+            "SELECT issue_id,well_id,issue_type FROM drilling_data_quality_issue WHERE well_group_id=?"
                 + " AND status='ISOLATED'",
-            fieldId))
+            wellGroupId))
       alert(
-          fieldId,
+          wellGroupId,
           number(issue.get("well_id")),
           "DATA_QUALITY",
           "QUALITY:" + issue.get("issue_id"),
@@ -243,16 +243,16 @@ public class BusinessEventService {
             """
             SELECT connector_id,well_id,connector_name,status,last_error,last_heartbeat,cursor_json
               FROM drilling_realtime_connector
-             WHERE field_id=? AND (
+             WHERE well_group_id=? AND (
                status IN ('ERROR','RECONNECTING') OR (
                  status='CONNECTED' AND TIMESTAMPDIFF(SECOND,last_heartbeat,NOW()) >
                    GREATEST(120,COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(config_json,'$.pollSeconds')) AS UNSIGNED),30)*2+30)
                )
              )
             """,
-            fieldId))
+            wellGroupId))
       alert(
-          fieldId,
+          wellGroupId,
           number(c.get("well_id")),
           "CONNECTION_FAILURE",
           connectorFailureOrigin(c.get("connector_id"), BusinessCenterSupport.object(c.get("cursor_json")), c.get("last_heartbeat")),
@@ -266,16 +266,16 @@ public class BusinessEventService {
 
   @Scheduled(initialDelay = 15000, fixedDelay = 30000)
   public void collect() {
-    for (Long fieldId :
+    for (Long wellGroupId :
         s.jdbc.queryForList(
-            "SELECT field_id FROM drilling_field WHERE status='0'", Long.class)) {
+            "SELECT well_group_id FROM drilling_well_group WHERE status='0'", Long.class)) {
       try {
-        synchronize(fieldId);
+        synchronize(wellGroupId);
       } catch (Exception e) {
         org.slf4j.LoggerFactory.getLogger(getClass())
             .warn(
-                "Business event collection failed for fieldId {} ({}): {}",
-                fieldId,
+                "Business event collection failed for wellGroupId {} ({}): {}",
+                wellGroupId,
                 e.getClass().getSimpleName(),
                 e.getMessage(),
                 e);

@@ -4,11 +4,11 @@ import {effectScope,ref} from 'vue'
 import {useTaskHistory} from '../src/views/drilling/composables/useTaskHistory.js'
 import {requireHistoryScope,historicalCollisionPoints} from '../src/utils/taskHistory.js'
 
-const row=(bore,type='PREDICTION',field=1)=>({field_id:field,wellbore_id:bore,record_type:type,record_key:`${type}:${bore}`})
+const row=(bore,type='PREDICTION',field=1)=>({well_group_id:field,wellbore_id:bore,record_type:type,record_key:`${type}:${bore}`})
 function fixture(fetchPage,bore=10){
-  const scope=effectScope(),fieldId=ref(1),wellboreId=ref(bore)
-  const state=scope.run(()=>useTaskHistory(fieldId,wellboreId,'PREDICTION',fetchPage))
-  return {scope,fieldId,wellboreId,state}
+  const scope=effectScope(),wellGroupId=ref(1),wellboreId=ref(bore)
+  const state=scope.run(()=>useTaskHistory(wellGroupId,wellboreId,'PREDICTION',fetchPage))
+  return {scope,wellGroupId,wellboreId,state}
 }
 
 test('history is restricted to one bore and task, including different bores of the same well',async()=>{

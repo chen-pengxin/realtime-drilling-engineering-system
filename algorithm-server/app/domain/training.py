@@ -45,7 +45,7 @@ class TrainingTask:
     template: str
     dataset: str
     output_dir: str
-    field_id: int | None = None
+    well_group_id: int | None = None
     idempotency_key: str | None = None
     request_fingerprint: str | None = None
     created_at: str = field(default_factory=_now)
@@ -68,7 +68,7 @@ class TrainingTask:
             return {
                 "task_id": self.task_id, "status": self.status, "device": self.device,
                 "template": self.template, "dataset": self.dataset, "output_dir": self.output_dir,
-                "field_id": self.field_id,
+                "well_group_id": self.well_group_id,
                 "idempotency_key":self.idempotency_key,"request_fingerprint":self.request_fingerprint,
                 "created_at": self.created_at, "started_at": self.started_at, "finished_at": self.finished_at,
                 "exit_code": self.exit_code, "error": self.error,
@@ -128,7 +128,7 @@ class TrainingManager:
                 task = TrainingTask(
                     task_id=str(row["task_id"]), status=status, device=str(row.get("device", "cpu")),
                     template=str(row.get("template", "")), dataset=str(row.get("dataset", "")),
-                    output_dir=str(row.get("output_dir", "")), field_id=row.get("field_id"),
+                    output_dir=str(row.get("output_dir", "")), well_group_id=row.get("well_group_id"),
                     idempotency_key=row.get('idempotency_key'),request_fingerprint=row.get('request_fingerprint'),
                     created_at=str(row.get("created_at", _now())),
                     started_at=row.get("started_at"), finished_at=row.get("finished_at"),
@@ -245,7 +245,7 @@ class TrainingManager:
             return False
         envelope = {
             "task_id": task.task_id,
-            "field_id": task.field_id,
+            "well_group_id": task.well_group_id,
             "template": task.template,
             "dataset": task.dataset,
             "output_dir": task.output_dir,
@@ -273,7 +273,7 @@ class TrainingManager:
             if task is None:
                 task = TrainingTask(task_id, "QUEUED", normalize_device(str(envelope.get("device", "cpu"))),
                                     str(envelope["template"]), str(envelope["dataset"]),
-                                    str(envelope["output_dir"]), field_id=envelope.get("field_id"))
+                                    str(envelope["output_dir"]), well_group_id=envelope.get("well_group_id"))
                 self.tasks[task_id] = task
                 self._persist_state()
             # A cancellation or terminal result may have been persisted while
@@ -320,7 +320,7 @@ class TrainingManager:
                 if task is None:
                     task = TrainingTask(task_id, "FAILED", str(envelope.get("device", "cpu")),
                                         str(envelope.get("template", "")), str(envelope.get("dataset", "")),
-                                        str(envelope.get("output_dir", "")), field_id=envelope.get("field_id"))
+                                        str(envelope.get("output_dir", "")), well_group_id=envelope.get("well_group_id"))
                     self.tasks[task_id] = task
                 with task._lock:
                     task.status = "FAILED"
@@ -359,7 +359,7 @@ class TrainingManager:
         return candidate
 
     def start(self, template: str, dataset: str, device: str, hyperparameters: dict[str, Any],
-              field_id: int | None = None, base_model_path: str | None = None,idempotency_key: str | None = None) -> TrainingTask:
+              well_group_id: int | None = None, base_model_path: str | None = None,idempotency_key: str | None = None) -> TrainingTask:
         script = self._resolve_template(template)
         data = self._resolve_dataset(dataset)
         if base_model_path:
@@ -367,8 +367,8 @@ class TrainingManager:
             if not _inside(candidate, self.model_root) or not candidate.is_file():
                 raise ValueError("incremental base model must exist under MODEL_ROOT")
         selected = normalize_device(device)
-        fingerprint=hashlib.sha256(json.dumps([template,dataset,selected,hyperparameters,field_id,base_model_path],sort_keys=True,allow_nan=False).encode()).hexdigest()
-        task_id=str(uuid5(NAMESPACE_URL,f'drilling-training:{field_id}:{idempotency_key}')) if idempotency_key else str(uuid4())
+        fingerprint=hashlib.sha256(json.dumps([template,dataset,selected,hyperparameters,well_group_id,base_model_path],sort_keys=True,allow_nan=False).encode()).hexdigest()
+        task_id=str(uuid5(NAMESPACE_URL,f'drilling-training:{well_group_id}:{idempotency_key}')) if idempotency_key else str(uuid4())
         with self._tasks_lock:
             if task_id in self.tasks:
                 existing=self.tasks[task_id]
@@ -378,7 +378,7 @@ class TrainingManager:
             if output_dir.exists():raise RuntimeError('训练输出已存在但任务状态未恢复，请核验任务后重试，未重复启动训练')
             output_dir.mkdir(parents=True, exist_ok=False)
             task = TrainingTask(task_id, "QUEUED", selected, str(script.relative_to(self.template_root)),
-                                str(data.relative_to(self.data_root)), str(output_dir), field_id=field_id,
+                                str(data.relative_to(self.data_root)), str(output_dir), well_group_id=well_group_id,
                                 idempotency_key=idempotency_key,request_fingerprint=fingerprint)
             self.tasks[task_id] = task
             try:self._persist_state(strict=bool(idempotency_key))
@@ -440,7 +440,7 @@ class TrainingManager:
         event = dict(event)
         event.setdefault("event_id", str(uuid4()))
         event.setdefault("idempotency_key", f"training:{task.task_id}:{event['event_id']}")
-        event.setdefault("field_id", task.field_id)
+        event.setdefault("well_group_id", task.well_group_id)
         if self.redis_url:
             try:
                 import redis
@@ -686,11 +686,11 @@ class TrainingManager:
             raise KeyError(relative_path)
         return path
 
-    def model_visible_to_field(self, relative_path: str, field_id: int) -> bool:
-        """Return whether an archived model belongs to the requested field.
+    def model_visible_to_well_group(self, relative_path: str, well_group_id: int) -> bool:
+        """Return whether an archived model belongs to the requested well group.
 
         Model archives are named after the training task UUID.  The task
-        metadata is the authoritative field association; matching the
+        metadata is the authoritative well-group association; matching the
         artifact URI as well keeps this working for locally retained archives
         and for artifacts whose callback URI is an ``s3://`` object key.
         """
@@ -698,13 +698,13 @@ class TrainingManager:
         owner_file = self.model_root / f"{name}.owner.json"
         if name.startswith("import-") and owner_file.is_file():
             try:
-                return json.loads(owner_file.read_text(encoding="utf-8")).get("field_id") == field_id
+                return json.loads(owner_file.read_text(encoding="utf-8")).get("well_group_id") == well_group_id
             except (OSError, ValueError):
                 return False
         with self._tasks_lock:
             tasks = list(self.tasks.values())
         for task in tasks:
-            if task.field_id != field_id:
+            if task.well_group_id != well_group_id:
                 continue
             if name == f"{task.task_id}.zip":
                 return True
@@ -712,10 +712,10 @@ class TrainingManager:
                 return True
         return False
 
-    def remote_model_for_field(self, relative_path: str, field_id: int):
+    def remote_model_for_well_group(self, relative_path: str, well_group_id: int):
         """Resolve a MinIO-backed model after the local archive is unavailable.
 
-        Java stores the callback URI as the field-scoped artifact metadata
+        Java stores the callback URI as the well-group-scoped artifact metadata
         and requests the basename from this service.  The persisted training
         state links that basename back to its ``s3://bucket/object`` URI, so a
         restart or a separate API process can still stream the object without
@@ -726,7 +726,7 @@ class TrainingManager:
             tasks = list(self.tasks.values())
         remote_uri = None
         for task in tasks:
-            if task.field_id != field_id or not task.model_artifact_uri:
+            if task.well_group_id != well_group_id or not task.model_artifact_uri:
                 continue
             uri = str(task.model_artifact_uri)
             if Path(uri).name == name and uri.startswith("s3://"):

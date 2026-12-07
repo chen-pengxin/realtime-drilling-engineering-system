@@ -6,9 +6,9 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class EngineeringNodeHierarchyTest {
-  private final Map<String,Object> field = Map.of("node_id",-2_000_000_000_001L,"field_id",1L,"node_type","FIELD");
-  private final Map<String,Object> well = Map.of("node_id",15L,"field_id",1L,"node_type","WELL");
-  private final Map<String,Object> bore = Map.of("node_id",16L,"field_id",1L,"node_type","WELLBORE");
+  private final Map<String,Object> field = Map.of("node_id",-2_000_000_000_001L,"well_group_id",1L,"node_type","WELL_GROUP");
+  private final Map<String,Object> well = Map.of("node_id",15L,"well_group_id",1L,"node_type","WELL");
+  private final Map<String,Object> bore = Map.of("node_id",16L,"well_group_id",1L,"node_type","WELLBORE");
 
   @Test void wellIsStoredAtItsFieldRootAndCanBeEditedWithNullStoredParent() {
     assertNull(EngineeringNodeHierarchy.creationParent("WELL",1L,field));
@@ -38,7 +38,7 @@ class EngineeringNodeHierarchyTest {
   @Test void ordinaryEditingCannotReparentAnEngineeringObject() {
     var old=new HashMap<String,Object>(bore);old.put("parent_id",15L);
     assertEquals(15L,EngineeringNodeHierarchy.updateParent(old,well));
-    assertThrows(IllegalArgumentException.class,()->EngineeringNodeHierarchy.updateParent(old,Map.of("node_id",17L,"node_type","WELL","field_id",1L)));
+    assertThrows(IllegalArgumentException.class,()->EngineeringNodeHierarchy.updateParent(old,Map.of("node_id",17L,"node_type","WELL","well_group_id",1L)));
     assertThrows(IllegalArgumentException.class,()->EngineeringNodeHierarchy.updateParent(old,null));
   }
 

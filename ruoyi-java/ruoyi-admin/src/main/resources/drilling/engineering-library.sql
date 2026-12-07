@@ -1,9 +1,8 @@
--- Source engineering hierarchy and business revisions. Legacy snapshots and
--- task IDs are retained; files are representations, not trajectory revisions.
+-- Engineering hierarchy, file editions and business revisions.
 CREATE TABLE IF NOT EXISTS drilling_engineering_node (
  node_id BIGINT AUTO_INCREMENT PRIMARY KEY,
  node_key CHAR(64) NOT NULL UNIQUE,
- field_id BIGINT NOT NULL,
+ well_group_id BIGINT NOT NULL,
  parent_id BIGINT NULL,
  node_type VARCHAR(16) NOT NULL,
  node_name VARCHAR(255) NOT NULL,
@@ -17,12 +16,12 @@ CREATE TABLE IF NOT EXISTS drilling_engineering_node (
  create_by VARCHAR(64) NULL,
  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  update_time DATETIME NULL,
- FOREIGN KEY(field_id) REFERENCES drilling_field(field_id),
+ FOREIGN KEY(well_group_id) REFERENCES drilling_well_group(well_group_id),
  FOREIGN KEY(parent_id) REFERENCES drilling_engineering_node(node_id),
  FOREIGN KEY(well_id) REFERENCES drilling_well(well_id),
  FOREIGN KEY(wellbore_id) REFERENCES drilling_wellbore(wellbore_id),
- KEY idx_eng_parent(parent_id), KEY idx_eng_field(field_id,node_type),
- CHECK(node_type IN ('BLOCK','FIELD','WELL','WELLBORE','PLAN','SURVEY','INBOX')),
+ KEY idx_eng_parent(parent_id), KEY idx_eng_field(well_group_id,node_type),
+ CHECK(node_type IN ('BLOCK','WELL_GROUP','WELL','WELLBORE','PLAN','SURVEY','INBOX')),
  CHECK(entity_kind IN ('WELL','PLANNED_RELIEF','UNKNOWN')),
  CHECK(status IN ('ACTIVE','ARCHIVED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -53,7 +52,7 @@ CREATE TABLE IF NOT EXISTS drilling_engineering_revision_data (
  data_label VARCHAR(255) NOT NULL,
  PRIMARY KEY(revision_id,survey_version_id),
  FOREIGN KEY(revision_id) REFERENCES drilling_engineering_revision(revision_id),
- FOREIGN KEY(survey_version_id) REFERENCES drilling_survey_version(survey_version_id)
+ FOREIGN KEY(survey_version_id) REFERENCES drilling_trajectory_version(survey_version_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS drilling_engineering_head (
  node_id BIGINT PRIMARY KEY,
@@ -63,7 +62,7 @@ CREATE TABLE IF NOT EXISTS drilling_engineering_head (
  activated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(node_id) REFERENCES drilling_engineering_node(node_id),
  FOREIGN KEY(revision_id) REFERENCES drilling_engineering_revision(revision_id),
- FOREIGN KEY(survey_version_id) REFERENCES drilling_survey_version(survey_version_id)
+ FOREIGN KEY(survey_version_id) REFERENCES drilling_trajectory_version(survey_version_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS drilling_engineering_document (
  document_id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -89,12 +88,7 @@ CREATE TABLE IF NOT EXISTS drilling_engineering_document_file (
  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  UNIQUE KEY uk_eng_document_source(document_id,source_id),
  FOREIGN KEY(document_id) REFERENCES drilling_engineering_document(document_id),
- FOREIGN KEY(source_id) REFERENCES drilling_source_document(source_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-CREATE TABLE IF NOT EXISTS drilling_engineering_migration (
- migration_key VARCHAR(128) PRIMARY KEY,
- manifest_json JSON NOT NULL,
- applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+ FOREIGN KEY(source_id) REFERENCES drilling_file_source(source_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Dataset names are source metadata only.  The engineering tree is created

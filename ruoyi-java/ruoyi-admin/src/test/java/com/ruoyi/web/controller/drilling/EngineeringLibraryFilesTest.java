@@ -16,13 +16,13 @@ class EngineeringLibraryFilesTest {
     assertEquals(1,library.creates.size());
     assertEquals("INBOX",library.creates.get(0).get("nodeType"));
     assertEquals(FIELD_NODE,library.creates.get(0).get("parentId"));
-    assertEquals(1L,library.creates.get(0).get("fieldId"));
+    assertEquals(1L,library.creates.get(0).get("wellGroupId"));
     assertEquals(901L,library.attachedNode);
     assertEquals(73L,library.attachedSource);
     assertEquals(1,library.jdbc.locks);
   }
 
-  @Test void repeatedFieldFileOperationsReuseTheSameFolder(){
+  @Test void repeatedWellGroupFileOperationsReuseTheSameFolder(){
     var library=new Fixture();library.jdbc.folderId=901L;
     assertEquals(901L,library.fileTarget(1L,FIELD_NODE).get("node_id"));
     var staged=library.uploadTarget(1L,FIELD_NODE,null,"ENGINEERING_REPORT","");
@@ -72,22 +72,22 @@ class EngineeringLibraryFilesTest {
     Fixture(){this(new RecordingJdbc());}
     Fixture(RecordingJdbc jdbc){
       super(new SourceRegistrySupport(jdbc),null);this.jdbc=jdbc;
-      nodes.put(FIELD_NODE,new HashMap<>(Map.of("node_id",FIELD_NODE,"field_id",1L,"node_type","FIELD","status","ACTIVE")));
-      nodes.put(901L,new HashMap<>(Map.of("node_id",901L,"field_id",1L,"node_type","INBOX","status","ACTIVE")));
-      nodes.put(902L,new HashMap<>(Map.of("node_id",902L,"field_id",1L,"node_type","WELLBORE","wellbore_id",31L,"status","ACTIVE")));
+      nodes.put(FIELD_NODE,new HashMap<>(Map.of("node_id",FIELD_NODE,"well_group_id",1L,"node_type","WELL_GROUP","status","ACTIVE")));
+      nodes.put(901L,new HashMap<>(Map.of("node_id",901L,"well_group_id",1L,"node_type","INBOX","status","ACTIVE")));
+      nodes.put(902L,new HashMap<>(Map.of("node_id",902L,"well_group_id",1L,"node_type","WELLBORE","wellbore_id",31L,"status","ACTIVE")));
     }
-    @Override public Map<String,Object> nodeInField(Long fieldId,Long nodeId,boolean write){
-      var node=nodes.get(nodeId);if(node==null||!fieldId.equals(node.get("field_id")))throw new IllegalArgumentException("节点不属于所选井场");
+    @Override public Map<String,Object> nodeInWellGroup(Long wellGroupId,Long nodeId,boolean write){
+      var node=nodes.get(nodeId);if(node==null||!wellGroupId.equals(node.get("well_group_id")))throw new IllegalArgumentException("节点不属于所选井场");
       return new HashMap<>(node);
     }
-    @Override public Map<String,Object> createNode(Map<String,Object> body){creates.add(new HashMap<>(body));jdbc.folderId=901L;return nodeInField(1L,901L,true);}
+    @Override public Map<String,Object> createNode(Map<String,Object> body){creates.add(new HashMap<>(body));jdbc.folderId=901L;return nodeInWellGroup(1L,901L,true);}
     @Override public Map<String,Object> attachFile(Long nodeId,Long sourceId,Map<String,Object> body){attachedNode=nodeId;attachedSource=sourceId;return Map.of("documentId",81L);}
-    @Override void access(Long fieldId,boolean write){assertEquals(1L,fieldId);}
+    @Override void access(Long wellGroupId,boolean write){assertEquals(1L,wellGroupId);}
   }
   static final class RecordingJdbc extends JdbcTemplate {
     Long folderId;int locks;
     @Override public List<Map<String,Object>> queryForList(String sql,Object...args){
-      if(sql.contains("FOR UPDATE")){locks++;return List.of(Map.of("field_id",1L));}
+      if(sql.contains("FOR UPDATE")){locks++;return List.of(Map.of("well_group_id",1L));}
       if(sql.contains("node_type='INBOX'"))return folderId==null?List.of():List.of(Map.of("node_id",folderId));
       throw new AssertionError("Unexpected database read: "+sql);
     }

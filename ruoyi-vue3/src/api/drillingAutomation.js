@@ -2,11 +2,11 @@ import request from '@/utils/request'
 
 // All views share the same idempotent server-side repair request.
 const pending = new Map()
-export function ensureCollision(fieldId, wellboreId) {
-  const key = `${fieldId}:${wellboreId}`
+export function ensureCollision(wellGroupId, wellboreId) {
+  const key = `${wellGroupId}:${wellboreId}`
   if (!pending.has(key)) {
     const operation = request({
-      url: `/api/drilling/fields/${fieldId}/automation/ensure-collision`,
+      url: `/api/drilling/well-groups/${wellGroupId}/automation/ensure-collision`,
       method: 'post', params: { wellboreId },
       headers: { repeatSubmit: false }, silentError: true
     }).finally(() => { if (pending.get(key) === operation) pending.delete(key) })

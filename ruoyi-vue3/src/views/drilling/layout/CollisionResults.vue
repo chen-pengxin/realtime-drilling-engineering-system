@@ -56,7 +56,7 @@ const props=defineProps({loading:Boolean,network:Object,neighbors:{type:Array,de
 const thresholdEntries=computed(()=>[['危险界限','#dc2626',props.thresholds.redSf??props.thresholds.red_sf],['警告界限','#ea580c',props.thresholds.orangeSf??props.thresholds.orange_sf],['关注界限','#ca8a04',props.thresholds.yellowSf??props.thresholds.yellow_sf]].filter(([, ,v])=>v!=null&&Number.isFinite(Number(v))).map(([label,color,value])=>({label,color,value})))
 const scanPage=ref(1),scanLimit=ref(20),selectedId=ref(),sfChart=ref(),chartError=ref('');let P,disposed=false,revision=0,resizeObserver
 const emit=defineEmits(['visibility-change'])
-const {configForm,fieldId}=useDrillingContext(),unitPolicy=computed(()=>configForm.algorithmDefaults.quantityUnits||{})
+const {configForm,wellGroupId}=useDrillingContext(),unitPolicy=computed(()=>configForm.algorithmDefaults.quantityUnits||{})
 const lengthUnit=computed(()=>unitLabel(displayUnit('length',unitPolicy.value)))
 const length=value=>value==null?null:displayQuantity(Number(value),'length',unitPolicy.value)
 const lengthText=value=>`${fmt(length(value))} ${lengthUnit.value}`
@@ -73,7 +73,7 @@ async function loadSelectedProfile(){
  const revision=++detailRequest;loadedPair.value=null;profileLoading.value=false
  if(!remote.value||!selectedSummary.value||disposed)return
  profileLoading.value=true
- try{const pair=await request({url:`/api/drilling/fields/${fieldId.value}/automation/collision-profile`,params:{taskId:props.network.task_id,surveyVersionId:selectedSummary.value.neighbor_survey_version_id},silentError:true});if(revision===detailRequest&&!disposed)loadedPair.value=pair}
+ try{const pair=await request({url:`/api/drilling/well-groups/${wellGroupId.value}/automation/collision-profile`,params:{taskId:props.network.task_id,surveyVersionId:selectedSummary.value.neighbor_survey_version_id},silentError:true});if(revision===detailRequest&&!disposed)loadedPair.value=pair}
  catch(error){if(revision===detailRequest&&!disposed)chartError.value=error.message||'防碰明细读取失败'}
  finally{if(revision===detailRequest)profileLoading.value=false}
 }
@@ -81,7 +81,7 @@ async function loadScanPage(){
  const revision=++tableRequest
  if(!remote.value||disposed)return
  tableLoading.value=true
- try{const data=await request({url:`/api/drilling/fields/${fieldId.value}/automation/collision-rows`,params:{taskId:props.network.task_id,page:scanPage.value,limit:scanLimit.value},silentError:true});if(revision===tableRequest&&!disposed){remoteRows.value=data.rows.map(row=>({...row,neighbor_name:name(row)}));remoteTotal.value=data.total}}
+ try{const data=await request({url:`/api/drilling/well-groups/${wellGroupId.value}/automation/collision-rows`,params:{taskId:props.network.task_id,page:scanPage.value,limit:scanLimit.value},silentError:true});if(revision===tableRequest&&!disposed){remoteRows.value=data.rows.map(row=>({...row,neighbor_name:name(row)}));remoteTotal.value=data.total}}
  catch(error){if(revision===tableRequest&&!disposed)chartError.value=error.message||'防碰扫描表读取失败'}
  finally{if(revision===tableRequest)tableLoading.value=false}
 }

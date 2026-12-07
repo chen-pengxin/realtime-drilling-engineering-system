@@ -25,10 +25,10 @@
     </el-table>
     <pagination v-model:page="query.pageNum" v-model:limit="query.pageSize" :total="total" @pagination="load" />
   </ResizableDialog>
-  <SourceMapping ref="mapping" :field-id="fieldId" @mapped="mapped" />
-  <DocumentContent ref="preview" :field-id="fieldId" @parsed="load" />
-  <SourceOriginalPreview ref="originalPreview" :field-id="fieldId" />
-  <SourceReview ref="review" :field-id="fieldId" @confirmed="confirmed" />
+  <SourceMapping ref="mapping" :well-group-id="wellGroupId" @mapped="mapped" />
+  <DocumentContent ref="preview" :well-group-id="wellGroupId" @parsed="load" />
+  <SourceOriginalPreview ref="originalPreview" :well-group-id="wellGroupId" />
+  <SourceReview ref="review" :well-group-id="wellGroupId" @confirmed="confirmed" />
 </template>
 
 <script setup>
@@ -42,7 +42,7 @@ import DocumentContent from './DocumentContent.vue'
 import SourceOriginalPreview from './SourceOriginalPreview.vue'
 import SourceReview from './SourceReview.vue'
 
-const props = defineProps({ fieldId: Number })
+const props = defineProps({ wellGroupId: Number })
 const emit = defineEmits(['select'])
 const open = ref(false), rows = ref([]), total = ref(0), loading = ref(false)
 const query = reactive({ pageNum: 1, pageSize: 20, keyword: '', status: '' })
@@ -57,14 +57,14 @@ function sourceMetadata(row) { try { return typeof row?.metadata_json === 'strin
 function workbookSheets(row) { return (sourceMetadata(row).workbook_sheets || []).join('、') }
 function textExcerpt(row) { const text = String(sourceMetadata(row).text_excerpt || '').trim(); return text.length > 6000 ? `${text.slice(0, 6000)}\n……（仅显示前 6000 字符）` : text }
 function mapped(row) { choose(row) }
-async function load() { if (!props.fieldId) return; loading.value = true; try { const r = await registry(props.fieldId, '/sources', 'get', undefined, { ...query, includeAccessible: true }); rows.value = r.rows || []; total.value = r.total || 0 } catch (e) { ElMessage.error(e.message) } finally { loading.value = false } }
+async function load() { if (!props.wellGroupId) return; loading.value = true; try { const r = await registry(props.wellGroupId, '/sources', 'get', undefined, { ...query, includeAccessible: true }); rows.value = r.rows || []; total.value = r.total || 0 } catch (e) { ElMessage.error(e.message) } finally { loading.value = false } }
 function search() { query.pageNum = 1; load() }
 function show() { reviewQueue.value = []; open.value = true; search() }
 function choose(row) { emit('select', row); open.value = false }
-async function nextReview() { while (reviewQueue.value.length) { const row = reviewQueue.value[0]; try { const current = await registry(Number(row.source_field_id || row.field_id) || props.fieldId, `/sources/${row.source_id}/review`); if (current.status === 'CONFIRMED') { reviewQueue.value.shift(); continue } } catch (_) {} review.value.show(row); return } }
+async function nextReview() { while (reviewQueue.value.length) { const row = reviewQueue.value[0]; try { const current = await registry(Number(row.source_well_group_id || row.well_group_id) || props.wellGroupId, `/sources/${row.source_id}/review`); if (current.status === 'CONFIRMED') { reviewQueue.value.shift(); continue } } catch (_) {} review.value.show(row); return } }
 async function showReviewQueue(sources = []) { reviewQueue.value = sources.filter(x => Number(x?.source_id ?? x)).map(x => typeof x === 'object' ? x : { source_id: Number(x) }); open.value = false; await nextReview() }
 async function confirmed() { if (reviewQueue.value.length) reviewQueue.value.shift(); if(open.value) await load(); await nextReview() }
-async function download(row) { try { downloadBlob(await downloadSourceOriginal(Number(row.source_field_id || row.field_id) || props.fieldId, row.source_id), row.original_name) } catch (e) { ElMessage.error(e.message) } }
+async function download(row) { try { downloadBlob(await downloadSourceOriginal(Number(row.source_well_group_id || row.well_group_id) || props.wellGroupId, row.source_id), row.original_name) } catch (e) { ElMessage.error(e.message) } }
 defineExpose({ show, showReviewQueue })
 </script>
 

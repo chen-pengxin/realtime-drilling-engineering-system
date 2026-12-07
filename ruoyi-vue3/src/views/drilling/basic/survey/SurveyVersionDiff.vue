@@ -38,7 +38,7 @@ import {
   compareTrajectoryVersions
 } from '@/api/drillingRegistry'
 const props = defineProps({
-  fieldId: Number,
+  wellGroupId: Number,
   versions: {
     type: Array,
     default: () => []
@@ -71,7 +71,7 @@ async function compare() {
   const a = from.value,
     b = to.value;
   try {
-    const data = await compareTrajectoryVersions(props.fieldId, a, b);
+    const data = await compareTrajectoryVersions(props.wellGroupId, a, b);
     if (a === from.value && b === to.value) result.value = data
   } catch (e) {
     error.value = e.response?.data?.msg || e.message || '对比失败'

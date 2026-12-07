@@ -24,7 +24,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiresAuthentication
 public class ReportCenterController {
   public static final String SOURCE =
-      "SELECT CAST(report_id AS CHAR) record_key,report_id record_id,field_id,title,report_type"
+      "SELECT CAST(report_id AS CHAR) record_key,report_id record_id,well_group_id,title,report_type"
           + " record_type,source_key,format,status,file_size,sha256,create_by operator,create_time"
           + " created_at,archived_by,archived_at FROM drilling_center_report";
   private final BusinessCenterSupport s;
@@ -47,7 +47,7 @@ public class ReportCenterController {
   @GetMapping("/sources")
   @RequiresPermissions("drilling:reports:create")
   public Map<String, Object> sources(
-      @RequestParam Long fieldId, @RequestParam Map<String, String> p) {
+      @RequestParam Long wellGroupId, @RequestParam Map<String, String> p) {
     String type = BusinessCenterSupport.text(p, "type", 32, true);
     if (!Set.of("SURVEY", "COLLISION", "REPLANNING", "PREDICTION", "TRAINING").contains(type))
       throw new IllegalArgumentException("来源类型无效");
@@ -55,7 +55,7 @@ public class ReportCenterController {
     params.put("type", type);
     return s.page(
         type.equals("SURVEY") ? VersionCenterController.SOURCE : TaskHistoryController.SOURCE,
-        fieldId,
+        wellGroupId,
         params,
         Map.of("type", "q.record_type", "keyword", "q.title"),
         Map.of("created_at", "q.created_at"));
@@ -63,13 +63,13 @@ public class ReportCenterController {
 
   @GetMapping("/{id}")
   @RequiresPermissions("drilling:reports:list")
-  public Map<String, Object> detail(@RequestParam Long fieldId, @PathVariable Long id) {
-    s.row(SOURCE, fieldId, id.toString(), false);
+  public Map<String, Object> detail(@RequestParam Long wellGroupId, @PathVariable Long id) {
+    s.row(SOURCE, wellGroupId, id.toString(), false);
     Map<String, Object> row =
         new LinkedHashMap<>(
             s.jdbc.queryForMap(
-                "SELECT * FROM drilling_center_report WHERE field_id=? AND report_id=?",
-                fieldId,
+                "SELECT * FROM drilling_center_report WHERE well_group_id=? AND report_id=?",
+                wellGroupId,
                 id));
     row.remove("object_key");
     return row;
@@ -78,10 +78,10 @@ public class ReportCenterController {
   @GetMapping
   @RequiresPermissions("drilling:reports:list")
   public Map<String, Object> list(
-      @RequestParam Long fieldId, @RequestParam Map<String, String> p) {
+      @RequestParam Long wellGroupId, @RequestParam Map<String, String> p) {
     return s.page(
         SOURCE,
-        fieldId,
+        wellGroupId,
         p,
         Map.of(
             "keyword",
@@ -106,8 +106,8 @@ public class ReportCenterController {
   @PostMapping
   @RequiresPermissions("drilling:reports:create")
   public Map<String, Object> create(
-      @RequestParam Long fieldId, @RequestBody Map<String, Object> b) throws Exception {
-    s.write(fieldId);
+      @RequestParam Long wellGroupId, @RequestBody Map<String, Object> b) throws Exception {
+    s.write(wellGroupId);
     String title = BusinessCenterSupport.text(b, "title", 128, true),
         type = BusinessCenterSupport.text(b, "type", 32, true),
         format = BusinessCenterSupport.text(b, "format", 16, true),
@@ -115,47 +115,47 @@ public class ReportCenterController {
     if (!Set.of("pdf", "docx", "xlsx", "bundle").contains(format))
       throw new IllegalArgumentException("报告格式无效");
     Map<String, Object> snapshot = new LinkedHashMap<>();
-    snapshot.put("field_id", fieldId);
-    if (type.equals("FIELD")) {
+    snapshot.put("well_group_id", wellGroupId);
+    if (type.equals("WELL_GROUP")) {
       snapshot.put(
           "field",
           s.jdbc.queryForMap(
-              "SELECT field_code,field_name FROM drilling_field WHERE field_id=?",
-              fieldId));
+              "SELECT well_group_code,well_group_name FROM drilling_well_group WHERE well_group_id=?",
+              wellGroupId));
       snapshot.put(
           "wells",
           s.jdbc.queryForList(
-              "SELECT well_id,well_name,well_type,status FROM drilling_well WHERE field_id=? AND"
+              "SELECT well_id,well_name,well_type,status FROM drilling_well WHERE well_group_id=? AND"
                   + " status<>'ARCHIVED' AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en"
-                  + " WHERE en.field_id=drilling_well.field_id AND en.well_id=drilling_well.well_id"
+                  + " WHERE en.well_group_id=drilling_well.well_group_id AND en.well_id=drilling_well.well_id"
                   + " AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')",
-              fieldId));
+              wellGroupId));
       snapshot.put(
           "task_summary",
           s.jdbc.queryForList(
               "SELECT record_type,status,COUNT(*) count FROM ("
                   + TaskHistoryController.SOURCE
-                  + ") q WHERE field_id=? GROUP BY record_type,status",
-              fieldId));
+                  + ") q WHERE well_group_id=? GROUP BY record_type,status",
+              wellGroupId));
       snapshot.put(
           "alarms",
           s.jdbc.queryForList(
               "SELECT alarm_code,current_level,status,COUNT(*) count FROM drilling_alarm WHERE"
-                  + " field_id=? AND alarm_code NOT IN ('TASK_FAILURE','MODEL_FAILURE') GROUP BY alarm_code,current_level,status",
-              fieldId));
+                  + " well_group_id=? AND alarm_code NOT IN ('TASK_FAILURE','MODEL_FAILURE') GROUP BY alarm_code,current_level,status",
+              wellGroupId));
     } else if (type.equals("SURVEY")) {
-      var detail = VersionCenterController.details(s, fieldId, key);
+      var detail = VersionCenterController.details(s, wellGroupId, key);
       if (!"SURVEY".equals(BusinessCenterSupport.object(detail.get("summary")).get("record_type")))
         throw new IllegalArgumentException("请选择测斜版本");
       snapshot.putAll(detail);
       snapshot.put(
           "trajectory",
           s.jdbc.queryForList(
-              "SELECT md,inclination,azimuth,north,east,tvd,dogleg FROM drilling_survey_station"
+              "SELECT md,inclination,azimuth,north,east,tvd,dogleg FROM drilling_trajectory_station"
                   + " WHERE survey_version_id=? ORDER BY md",
               BusinessCenterSupport.object(detail.get("summary")).get("record_id")));
     } else if (Set.of("COLLISION", "REPLANNING", "PREDICTION", "TRAINING").contains(type)) {
-      var detail = TaskHistoryController.details(s, fieldId, key);
+      var detail = TaskHistoryController.details(s, wellGroupId, key);
       if (!type.equals(BusinessCenterSupport.object(detail.get("summary")).get("record_type")))
         throw new IllegalArgumentException("报告类型与任务不匹配");
       snapshot.putAll(detail);
@@ -191,8 +191,8 @@ public class ReportCenterController {
                               title,
                               "format",
                               format,
-                              "field_id",
-                              fieldId,
+                              "well_group_id",
+                              wellGroupId,
                               "payload",
                               printable),
                           com.alibaba.fastjson.serializer.SerializerFeature
@@ -204,13 +204,13 @@ public class ReportCenterController {
       bytes = response.body();
       if (bytes.length == 0) throw new IOException("empty report");
     } catch (Exception e) {
-      s.logOperation(fieldId, "REPORT_FAILED", "REPORT", key, Map.of("type", type, "format", format));
+      s.logOperation(wellGroupId, "REPORT_FAILED", "REPORT", key, Map.of("type", type, "format", format));
       throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "报告生成失败，请检查算法服务后重试");
     }
     String ext = format.equals("bundle") ? "zip" : format;
     String name = UUID.randomUUID() + "." + ext;
     Path root =
-        Path.of(RuoYiConfig.getProfile(), "drilling-reports", fieldId.toString())
+        Path.of(RuoYiConfig.getProfile(), "drilling-reports", wellGroupId.toString())
             .toAbsolutePath()
             .normalize();
     Files.createDirectories(root);
@@ -228,10 +228,10 @@ public class ReportCenterController {
                   var ps =
                       c.prepareStatement(
                           "INSERT INTO"
-                              + " drilling_center_report(field_id,title,report_type,source_key,format,object_key,content_type,file_size,sha256,snapshot_json,create_by)"
+                              + " drilling_center_report(well_group_id,title,report_type,source_key,format,object_key,content_type,file_size,sha256,snapshot_json,create_by)"
                               + " VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                           java.sql.Statement.RETURN_GENERATED_KEYS);
-                  ps.setObject(1, fieldId);
+                  ps.setObject(1, wellGroupId);
                   ps.setString(2, title);
                   ps.setString(3, type);
                   ps.setString(4, key);
@@ -246,8 +246,8 @@ public class ReportCenterController {
                 },
                 holder);
             String id = holder.getKey().toString();
-            s.logOperation(fieldId, "CREATE", "REPORT", id, Map.of("sourceKey", key, "format", format));
-            return s.row(SOURCE, fieldId, id, false);
+            s.logOperation(wellGroupId, "CREATE", "REPORT", id, Map.of("sourceKey", key, "format", format));
+            return s.row(SOURCE, wellGroupId, id, false);
           });
     } catch (RuntimeException e) {
       Files.deleteIfExists(file);
@@ -257,11 +257,11 @@ public class ReportCenterController {
 
   @GetMapping("/{id}/download")
   @RequiresPermissions("drilling:reports:download")
-  public ResponseEntity<byte[]> download(@RequestParam Long fieldId, @PathVariable Long id)
+  public ResponseEntity<byte[]> download(@RequestParam Long wellGroupId, @PathVariable Long id)
       throws IOException {
-    var row = report(fieldId, id.toString());
-    var bytes = Files.readAllBytes(path(fieldId, row));
-    s.logOperation(fieldId, "DOWNLOAD", "REPORT", id.toString(), Map.of());
+    var row = report(wellGroupId, id.toString());
+    var bytes = Files.readAllBytes(path(wellGroupId, row));
+    s.logOperation(wellGroupId, "DOWNLOAD", "REPORT", id.toString(), Map.of());
     return BusinessCenterSupport.attachment(
         bytes, filename(row), row.get("content_type").toString());
   }
@@ -269,11 +269,11 @@ public class ReportCenterController {
   @PostMapping("/download")
   @RequiresPermissions("drilling:reports:download")
   public ResponseEntity<byte[]> downloadBatch(
-      @RequestParam Long fieldId, @RequestBody Map<String, Object> b) throws IOException {
+      @RequestParam Long wellGroupId, @RequestBody Map<String, Object> b) throws IOException {
     var rows = new ArrayList<Map<String, Object>>();
     long total = 0;
     for (String id : BusinessCenterSupport.keys(b)) {
-      var r = report(fieldId, id);
+      var r = report(wellGroupId, id);
       rows.add(r);
       total += ((Number) r.get("file_size")).longValue();
     }
@@ -282,11 +282,11 @@ public class ReportCenterController {
     try (var zip = new ZipOutputStream(bytes)) {
       for (var r : rows) {
         zip.putNextEntry(new ZipEntry(r.get("report_id") + "-" + filename(r)));
-        Files.copy(path(fieldId, r), zip);
+        Files.copy(path(wellGroupId, r), zip);
         zip.closeEntry();
       }
     }
-    s.logOperation(fieldId, "DOWNLOAD_BATCH", "REPORT", null, b);
+    s.logOperation(wellGroupId, "DOWNLOAD_BATCH", "REPORT", null, b);
     return BusinessCenterSupport.attachment(bytes.toByteArray(), "reports.zip", "application/zip");
   }
 
@@ -294,25 +294,25 @@ public class ReportCenterController {
   @RequiresPermissions("drilling:reports:archive")
   @Transactional
   public Map<String, Object> archive(
-      @RequestParam Long fieldId, @RequestBody Map<String, Object> b) {
-    s.write(fieldId);
+      @RequestParam Long wellGroupId, @RequestBody Map<String, Object> b) {
+    s.write(wellGroupId);
     var ids = BusinessCenterSupport.keys(b);
     for (String id : ids) {
       s.jdbc.queryForList(
-          "SELECT report_id FROM drilling_center_report WHERE field_id=? AND report_id=? FOR"
+          "SELECT report_id FROM drilling_center_report WHERE well_group_id=? AND report_id=? FOR"
               + " UPDATE",
-          fieldId,
+          wellGroupId,
           id);
-      s.row(SOURCE, fieldId, id, false);
+      s.row(SOURCE, wellGroupId, id, false);
     }
     for (String id : ids) {
       s.jdbc.update(
           "UPDATE drilling_center_report SET status='ARCHIVED',archived_by=?,archived_at=NOW()"
-              + " WHERE field_id=? AND report_id=? AND status='READY'",
+              + " WHERE well_group_id=? AND report_id=? AND status='READY'",
           ShiroUtils.getLoginName(),
-          fieldId,
+          wellGroupId,
           id);
-      s.logOperation(fieldId, "ARCHIVE", "REPORT", id, Map.of());
+      s.logOperation(wellGroupId, "ARCHIVE", "REPORT", id, Map.of());
     }
     return Map.of("code", 200, "count", ids.size());
   }
@@ -321,7 +321,7 @@ public class ReportCenterController {
     s.access(p);
     var r =
         s.jdbc.queryForList(
-            "SELECT * FROM drilling_center_report WHERE field_id=? AND report_id=? AND"
+            "SELECT * FROM drilling_center_report WHERE well_group_id=? AND report_id=? AND"
                 + " status='READY'",
             p,
             id);

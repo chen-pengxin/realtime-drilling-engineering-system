@@ -11,11 +11,14 @@ import org.springframework.web.bind.annotation.*;
 
 /** A paged view of business-cleaned data, separate from the source-file preview. */
 @RestController @RequiresAuthentication
-@RequestMapping("/api/drilling/fields/{fieldId}/registry/sources/{sourceId}/cleaned-data")
+@RequestMapping("/api/drilling/well-groups/{wellGroupId}/registry/sources/{sourceId}/cleaned-data")
 public class SourceParsedDataController {
   private final JdbcTemplate db;
+  @org.springframework.beans.factory.annotation.Autowired private SourceContentService contents;
   @org.springframework.beans.factory.annotation.Autowired(required=false) private EngineeringConfigService engineeringConfig;
+  @org.springframework.beans.factory.annotation.Autowired
   public SourceParsedDataController(SourceRegistrySupport schema){db=schema.jdbc;}
+  SourceParsedDataController(SourceRegistrySupport schema,SourceContentService contents){db=schema.jdbc;this.contents=contents;}
   @ExceptionHandler(org.springframework.dao.DataAccessException.class)
   public org.springframework.http.ResponseEntity<Map<String,Object>> storageError(org.springframework.dao.DataAccessException error){
     org.slf4j.LoggerFactory.getLogger(getClass()).error("解析资料读取失败",error);
@@ -23,7 +26,7 @@ public class SourceParsedDataController {
   }
   private static final Map<String,String> LABELS=new LinkedHashMap<>();
   static {
-    String[][] names={{"block","区块"},{"field","井场"},{"well","井"},{"wellbore","井眼"},{"project_name","项目名称"},{"project_group","项目组"},{"operator_name","施工单位"},{"engineer","工程师"},{"well_type","井型"},{"well_category","井别"},{"risk_level","风险级别"},{"change_reason","变更原因"},{"design_basis","设计依据"},{"completion_status","完井状态"},{"drilling_purpose","钻探目的"},{"location","地理位置"},{"structural_position","构造位置"},{"design_depth_m","设计测深（m）"},{"design_tvd_m","设计垂深（m）"},{"actual_depth_m","完井测深（m）"},{"well_bottom_north","井底纵坐标（m）"},{"well_bottom_east","井底横坐标（m）"},{"name","名称"},{"target_no","靶点编号"},{"md","测深（m）"},{"inclination","井斜角（°）"},{"azimuth","方位角（°）"},{"true_azimuth","真方位角（°）"},{"total_azimuth","总方位角（°）"},{"tvd","垂深（m）"},{"north","北坐标（m）"},{"east","东坐标（m）"},{"northing","原文投影北坐标（m）"},{"easting","原文投影东坐标（m）"},{"elevation","海拔高度（m）"},{"kelly_bushing_elevation_m","补心海拔（m）"},{"kelly_height","补心距（m）"},{"radius","靶区半径（m）"},{"radius_operator","半径限制"},{"coordinate_type","坐标类型"},{"coordinate_system","大地坐标系"},{"north_reference","指北方向"},{"depth_datum","深度基准"},{"depth_datum_elevation_m","基准高程（m）"},{"magnetic_declination","磁偏角（°）"},{"meridian_convergence","子午线收敛角（°）"},{"closure_distance","水平位移（m）"},{"closure_azimuth","平移方位角（°）"},{"horizontal_length","投影位移（m）"},{"total_displacement","总位移（m）"},{"vertical_section","垂直剖面位移（m）"},{"apparent_horizontal_length","视平长（m）"},{"dogleg","狗腿度（°/30m）"},{"dogleg_angle","相邻测点夹角（°）"},{"curvature","轨迹曲率（rad/m）"},{"build_rate","造斜率（°/30m）"},{"turn_rate","转向率（°/30m）"},{"offset_north","南北位移（m）"},{"offset_east","东西位移（m）"},{"target_azimuth","靶向（°）"},{"vertical_offset","垂向偏差（m）"},{"tolerance","容差"},{"status","状态"},{"remark","说明"},{"timestamp","采集时间"},{"elapsed_time_s","相对时间（s）"},{"toolface","工具面角（°）"},{"rpm","转速（r/min）"},{"wob","钻压"},{"rop","机械钻速"},{"flow_rate","排量"},{"standpipe_pressure","立管压力（MPa）"},{"pressure","压力（MPa）"},{"temperature","温度（℃）"},{"gamma","伽马"},{"resistivity","电阻率"},{"magnetic_x","磁场X"},{"magnetic_y","磁场Y"},{"magnetic_z","磁场Z"},{"gravity_x","重力X"},{"gravity_y","重力Y"},{"gravity_z","重力Z"},{"total_gravity","总重力"},{"total_magnetic","总磁场"},{"shock","冲击"},{"vibration","振动"}};
+    String[][] names={{"block","区块"},{"well_group","井组"},{"well","井"},{"wellbore","井眼"},{"project_name","项目名称"},{"project_group","项目组"},{"operator_name","施工单位"},{"engineer","工程师"},{"well_type","井型"},{"well_category","井别"},{"risk_level","风险级别"},{"change_reason","变更原因"},{"design_basis","设计依据"},{"completion_status","完井状态"},{"drilling_purpose","钻探目的"},{"location","地理位置"},{"structural_position","构造位置"},{"design_depth_m","设计测深（m）"},{"design_tvd_m","设计垂深（m）"},{"actual_depth_m","完井测深（m）"},{"well_bottom_north","井底纵坐标（m）"},{"well_bottom_east","井底横坐标（m）"},{"name","名称"},{"target_no","靶点编号"},{"md","测深（m）"},{"inclination","井斜角（°）"},{"azimuth","方位角（°）"},{"true_azimuth","真方位角（°）"},{"total_azimuth","总方位角（°）"},{"tvd","垂深（m）"},{"north","北坐标（m）"},{"east","东坐标（m）"},{"northing","原文投影北坐标（m）"},{"easting","原文投影东坐标（m）"},{"elevation","海拔高度（m）"},{"kelly_bushing_elevation_m","补心海拔（m）"},{"kelly_height","补心距（m）"},{"radius","靶区半径（m）"},{"radius_operator","半径限制"},{"coordinate_type","坐标类型"},{"coordinate_system","大地坐标系"},{"north_reference","指北方向"},{"depth_datum","深度基准"},{"depth_datum_elevation_m","基准高程（m）"},{"magnetic_declination","磁偏角（°）"},{"meridian_convergence","子午线收敛角（°）"},{"closure_distance","水平位移（m）"},{"closure_azimuth","平移方位角（°）"},{"horizontal_length","投影位移（m）"},{"total_displacement","总位移（m）"},{"vertical_section","垂直剖面位移（m）"},{"apparent_horizontal_length","视平长（m）"},{"dogleg","狗腿度（°/30m）"},{"dogleg_angle","相邻测点夹角（°）"},{"curvature","轨迹曲率（rad/m）"},{"build_rate","造斜率（°/30m）"},{"turn_rate","转向率（°/30m）"},{"offset_north","南北位移（m）"},{"offset_east","东西位移（m）"},{"target_azimuth","靶向（°）"},{"vertical_offset","垂向偏差（m）"},{"tolerance","容差"},{"status","状态"},{"remark","说明"},{"timestamp","采集时间"},{"elapsed_time_s","相对时间（s）"},{"toolface","工具面角（°）"},{"rpm","转速（r/min）"},{"wob","钻压"},{"rop","机械钻速"},{"flow_rate","排量"},{"standpipe_pressure","立管压力（MPa）"},{"pressure","压力（MPa）"},{"temperature","温度（℃）"},{"gamma","伽马"},{"resistivity","电阻率"},{"magnetic_x","磁场X"},{"magnetic_y","磁场Y"},{"magnetic_z","磁场Z"},{"gravity_x","重力X"},{"gravity_y","重力Y"},{"gravity_z","重力Z"},{"total_gravity","总重力"},{"total_magnetic","总磁场"},{"shock","冲击"},{"vibration","振动"}};
     for(var item:names)LABELS.put(item[0],item[1]);
     LABELS.put("construction_status","施工状态");
     String[][] extra={{"actual_tvd_m","实际井底垂深（m）"},{"formation","目的层位"},{"dip_angle","倾角（°）"},{"dip_direction","靶面方位角（°）"},{"geographic_coordinates","经纬度原文"},{"survey","测量记录"},{"tool_name","工具名称"},{"description","说明"},{"from_md","起始测深（m）"},{"to_md","终止测深（m）"},{"model","地磁模型"},{"sample_date","参考日期"},{"declination","磁偏角（°）"},{"field_strength","磁场强度（nT）"},{"principal","源主方案"},{"version","源报告版本"},{"effective_date","生效日期"},{"sigma_level","误差倍数"},{"highside_error","高边误差（m）"},{"highside_bias","高边偏差（m）"},{"lateral_error","侧向误差（m）"},{"lateral_bias","侧向偏差（m）"},{"vertical_error","垂向误差（m）"},{"vertical_bias","垂向偏差（m）"},{"bias_magnitude","偏差幅值（m）"},{"semi_major_error","长半轴误差（m）"},{"semi_minor_error","短半轴误差（m）"},{"ellipse_azimuth","误差椭圆方位角（°）"},{"lateral_direction","横向偏差原文"},{"longitudinal_direction","纵向偏差原文"},{"vertical_direction","上下偏差原文"},{"geometry","靶区尺寸"},{"vertices","靶区顶点"}};
@@ -36,16 +39,17 @@ public class SourceParsedDataController {
     for(var item:new String[][]{{"toolface_deg","工具面角（°）"},{"drilling_speed","转速（r/min）"},{"formation_description","地层描述"},{"motor_type","螺杆类型"},{"motor_specification","规格（mm）"},{"motor_bend_angle","弯角（°）"},{"motor_model","螺杆型号"},{"motor_length_m","螺杆长度（m）"},{"zero_length_m","零长段距离（m）"},{"cleaning_status","清洗状态"},{"cleaning_note","清洗说明"}})LABELS.put(item[0],item[1]);
   }
   @GetMapping @RequiresPermissions("drilling:file:list")
-  public Map<String,Object> view(@PathVariable Long fieldId,@PathVariable Long sourceId,
+  public Map<String,Object> view(@PathVariable Long wellGroupId,@PathVariable Long sourceId,
       @RequestParam(defaultValue="") String dataset,@RequestParam(defaultValue="1") int pageNum,@RequestParam(defaultValue="20") int pageSize){
-    DrillingDataScope.current().requireAccess(fieldId);
-    var sources=db.queryForList("SELECT metadata_json,diagnostics_json,parse_status FROM drilling_source_document WHERE field_id=? AND source_id=?",fieldId,sourceId);
-    if(sources.isEmpty())throw new IllegalArgumentException("来源文件不属于所选井场");
+    DrillingDataScope.current().requireAccess(wellGroupId);
+    contents.ensure(sourceId);
+    var sources=db.queryForList("SELECT metadata_json,diagnostics_json,parse_status FROM drilling_file_source WHERE well_group_id=? AND source_id=?",wellGroupId,sourceId);
+    if(sources.isEmpty())throw new IllegalArgumentException("来源文件不属于所选井组");
     var metadata=SourceRegistryController.obj(sources.get(0).get("metadata_json"));var tables=SourceRegistryController.obj(metadata.get("engineering_tables"));
     Map<String,List<Map<String,Object>>> groups=new LinkedHashMap<>();Map<String,String> titles=new LinkedHashMap<>();
     var basic=new LinkedHashMap<String,Object>(SourceRegistryController.obj(tables.get("basic")));
     var engineering=SourceRegistryController.obj(metadata.get("engineering"));
-    for(String key:List.of("block","field","well","wellbore","project_name","project_group","operator_name","engineer","well_type","well_category","risk_level","change_reason","design_basis","completion_status","drilling_purpose","location","structural_position")){
+    for(String key:List.of("block","well_group","well","wellbore","project_name","project_group","operator_name","engineer","well_type","well_category","risk_level","change_reason","design_basis","completion_status","drilling_purpose","location","structural_position")){
       if(engineering.get(key)!=null&&!Objects.toString(engineering.get(key),"").isBlank())basic.put(key,engineering.get(key));
     }
     add(groups,titles,"basic","基础数据",basic.isEmpty()?List.of():List.of(basic));
@@ -59,8 +63,8 @@ public class SourceParsedDataController {
         add(groups,titles,entry[0],entry[1],values);
       }
     }
-    var extractions=SourceRegistrySupport.orderedRows(db.queryForList("SELECT extraction_id,payload_json FROM drilling_source_extraction WHERE source_id=?",sourceId),"extraction_id");
-    var sections=SourceRegistrySupport.orderedRows(db.queryForList("SELECT s.section_order,s.semantic_type,s.title,s.payload_json FROM drilling_document_section s JOIN drilling_document_parse p ON p.parse_id=s.parse_id WHERE p.source_id=? AND p.parse_id=(SELECT MAX(parse_id) FROM drilling_document_parse WHERE source_id=p.source_id) AND s.semantic_type IN ('TOOL_PROGRAM','MAGNETICS','UNCERTAINTY','PLANS','SURVEYS')",sourceId),"section_order");
+    var extractions=SourceRegistrySupport.orderedRows(db.queryForList("SELECT extraction_id,payload_json FROM drilling_import_candidate WHERE source_id=?",sourceId),"extraction_id");
+    var sections=SourceRegistrySupport.orderedRows(db.queryForList("SELECT s.section_order,s.semantic_type,s.title,s.payload_json FROM drilling_import_section s JOIN drilling_import_manifest p ON p.parse_id=s.parse_id WHERE p.source_id=? AND p.parse_id=(SELECT MAX(parse_id) FROM drilling_import_manifest WHERE source_id=p.source_id) AND s.semantic_type IN ('TOOL_PROGRAM','MAGNETICS','UNCERTAINTY','PLANS','SURVEYS')",sourceId),"section_order");
     int sectionIndex=0;for(var section:sections){var block=SourceRegistryController.obj(section.get("payload_json"));if(block.get("records") instanceof List<?> records){String semantic=Objects.toString(section.get("semantic_type"));String title=Map.of("TOOL_PROGRAM","测斜工具分段","MAGNETICS","地磁参考","UNCERTAINTY","测点位置误差","PLANS","源设计方案目录","SURVEYS","源测斜记录目录").getOrDefault(semantic,"来源数据");Object bore=block.get("wellbore_name");if(bore!=null)title+=" · "+bore;add(groups,titles,"section:"+(++sectionIndex),title,records.stream().map(SourceRegistryController::obj).toList());}}
     if(!extractions.isEmpty()){groups.remove("survey");groups.remove("design_details");}
     for(var extraction:extractions){
@@ -141,10 +145,10 @@ public class SourceParsedDataController {
     groups.put(key,rows);titles.put(key,title);
   }
   @PutMapping("/targets/{rowIndex}/name") @RequiresPermissions("drilling:well:survey:import") @Transactional
-  public Map<String,Object> renameTarget(@PathVariable Long fieldId,@PathVariable Long sourceId,@PathVariable int rowIndex,@RequestBody Map<String,Object> body){
-    DrillingDataScope.current().requireRole(fieldId,"OWNER","ENGINEER");
-    var rows=db.queryForList("SELECT s.metadata_json,COALESCE(r.status,'PENDING') review_status FROM drilling_source_document s LEFT JOIN drilling_source_review r ON r.source_id=s.source_id WHERE s.source_id=? AND s.field_id=? FOR UPDATE",sourceId,fieldId);
-    if(rows.isEmpty())throw new IllegalArgumentException("来源文件不属于所选井场");
+  public Map<String,Object> renameTarget(@PathVariable Long wellGroupId,@PathVariable Long sourceId,@PathVariable int rowIndex,@RequestBody Map<String,Object> body){
+    DrillingDataScope.current().requireRole(wellGroupId,"OWNER","ENGINEER");
+    var rows=db.queryForList("SELECT s.metadata_json,COALESCE(r.status,'PENDING') review_status FROM drilling_file_source s LEFT JOIN drilling_file_source r ON r.source_id=s.source_id WHERE s.source_id=? AND s.well_group_id=? FOR UPDATE",sourceId,wellGroupId);
+    if(rows.isEmpty())throw new IllegalArgumentException("来源文件不属于所选井组");
     if("CONFIRMED".equals(rows.get(0).get("review_status")))throw new IllegalArgumentException("文件已确认，请在正式靶区数据中修改");
     String name=Objects.toString(body.get("name"),"").trim();if(name.isBlank()||name.length()>128)throw new IllegalArgumentException("靶点名称不能为空，最多128字");
     var metadata=SourceRegistryController.obj(rows.get(0).get("metadata_json"));var tables=SourceRegistryController.obj(metadata.get("engineering_tables"));
@@ -152,8 +156,8 @@ public class SourceParsedDataController {
     metadata.putIfAbsent("original_engineering_tables",JSON.parse(JSON.toJSONString(tables)));
     var targets=new ArrayList<Map<String,Object>>();for(Object value:values)targets.add(new LinkedHashMap<>(SourceRegistryController.obj(value)));
     var target=targets.get(rowIndex);String previous=Objects.toString(target.get("name"),"");target.putIfAbsent("source_target_name",previous);target.put("name",name);tables.put("targets",targets);metadata.put("engineering_tables",tables);
-    db.update("UPDATE drilling_source_document SET metadata_json=? WHERE source_id=?",JSON.toJSONString(metadata),sourceId);
-    db.update("INSERT INTO drilling_operation_log(field_id,action,resource_type,resource_id,detail_json,user_id) VALUES(?,'REVIEW_TARGET_NAME','SOURCE',?,?,?)",fieldId,sourceId,JSON.toJSONString(Map.of("rowIndex",rowIndex,"previous",previous,"name",name)),ShiroUtils.getUserId());
+    db.update("UPDATE drilling_file_source SET metadata_json=? WHERE source_id=?",JSON.toJSONString(metadata),sourceId);
+    db.update("INSERT INTO drilling_operation_log(well_group_id,action,resource_type,resource_id,detail_json,user_id) VALUES(?,'REVIEW_TARGET_NAME','SOURCE',?,?,?)",wellGroupId,sourceId,JSON.toJSONString(Map.of("rowIndex",rowIndex,"previous",previous,"name",name)),ShiroUtils.getUserId());
     return Map.of("name",name,"sourceRowIndex",rowIndex);
   }
 }

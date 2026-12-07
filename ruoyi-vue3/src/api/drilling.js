@@ -46,12 +46,12 @@ export function ingestRealtime(data) {
   return request({ url: '/api/algorithm/realtime/ingest', method: 'post', data, timeout: 0 })
 }
 
-export function listCollisionTasks(fieldId) {
-  return request({ url: '/api/algorithm/anti-collision/tasks', method: 'get', params: { fieldId } })
+export function listCollisionTasks(wellGroupId) {
+  return request({ url: '/api/algorithm/anti-collision/tasks', method: 'get', params: { wellGroupId } })
 }
 
-export function listCollisionAlarms(fieldId, status = 'ACTIVE') {
-  return request({ url: '/api/algorithm/anti-collision/alarms', method: 'get', params: { fieldId, status } })
+export function listCollisionAlarms(wellGroupId, status = 'ACTIVE') {
+  return request({ url: '/api/algorithm/anti-collision/alarms', method: 'get', params: { wellGroupId, status } })
 }
 
 export function acknowledgeCollisionAlarm(alarmId) {
@@ -62,16 +62,16 @@ export function resolveCollisionAlarm(alarmId) {
   return request({ url: `/api/algorithm/anti-collision/alarms/${alarmId}/resolve`, method: 'post' })
 }
 
-export function listPlanningTasks(fieldId) {
-  return request({ url: '/api/algorithm/trajectory-plan/tasks', method: 'get', params: { fieldId } })
+export function listPlanningTasks(wellGroupId) {
+  return request({ url: '/api/algorithm/trajectory-plan/tasks', method: 'get', params: { wellGroupId } })
 }
 
 export function getAlgorithmResources() {
   return request({ url: '/api/algorithm/resources', method: 'get' })
 }
 
-export function listTrainingTasks(fieldId) {
-  return request({ url: '/api/train/task/list', method: 'get', params: fieldId ? { field_id: fieldId } : {} })
+export function listTrainingTasks(wellGroupId) {
+  return request({ url: '/api/train/task/list', method: 'get', params: wellGroupId ? { well_group_id: wellGroupId } : {} })
 }
 
 export function startTraining(data) {
@@ -86,12 +86,12 @@ export function getTrainingStatus(taskId) {
   return request({ url: `/api/train/task/${taskId}`, method: 'get' })
 }
 
-export function listModels(fieldId) {
-  return request({ url: `/api/drilling/fields/${fieldId}/models`, method: 'get' })
+export function listModels(wellGroupId) {
+  return request({ url: `/api/drilling/well-groups/${wellGroupId}/models`, method: 'get' })
 }
 
-export function downloadModel(modelVersionId, fieldId) {
-  return request({ url: `/api/drilling/fields/${fieldId}/models/${modelVersionId}/download`, method: 'get', responseType: 'blob' })
+export function downloadModel(modelVersionId, wellGroupId) {
+  return request({ url: `/api/drilling/well-groups/${wellGroupId}/models/${modelVersionId}/download`, method: 'get', responseType: 'blob' })
 }
 
 export function exportDrillingReport(data) {
@@ -106,16 +106,16 @@ export function cancelPrediction(taskId) {
   return request({ url: `/api/drilling/predictions/${taskId}/cancel`, method: 'post' })
 }
 
-export function listPredictionTasks(fieldId) {
-  return request({ url: '/api/drilling/predictions', method: 'get', params: fieldId ? { fieldId } : {} })
+export function listPredictionTasks(wellGroupId) {
+  return request({ url: '/api/drilling/predictions', method: 'get', params: wellGroupId ? { wellGroupId } : {} })
 }
 
-export function exportPredictionTasks(fieldId) {
-  return request({ url: '/api/drilling/predictions/export', method: 'get', params: { fieldId }, responseType: 'blob' })
+export function exportPredictionTasks(wellGroupId) {
+  return request({ url: '/api/drilling/predictions/export', method: 'get', params: { wellGroupId }, responseType: 'blob' })
 }
 
-export function testModelInference(fieldId, modelVersionId, data) {
-  return request({ url: `/api/drilling/fields/${fieldId}/models/${modelVersionId}/infer-test`, method: 'post', data, timeout: 0 })
+export function testModelInference(wellGroupId, modelVersionId, data) {
+  return request({ url: `/api/drilling/well-groups/${wellGroupId}/models/${modelVersionId}/infer-test`, method: 'post', data, timeout: 0 })
 }
 
-export function reviewSavedPlanCollision(fieldId,planId){return request({url:`/api/algorithm/trajectory-plan/${planId}/collision-review`,method:'post',params:{fieldId},timeout:0})}
+export function reviewSavedPlanCollision(wellGroupId,planId){return request({url:`/api/algorithm/trajectory-plan/${planId}/collision-review`,method:'post',params:{wellGroupId},timeout:0})}

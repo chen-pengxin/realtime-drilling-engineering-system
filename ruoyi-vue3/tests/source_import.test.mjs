@@ -3,26 +3,26 @@ import assert from 'node:assert/strict'
 import {initialSourceState,sourceConfirmation,sourceDatasets,parsedSourceRole,neighborOptionLabel,normalizeSourceIdentity} from '../src/utils/sourceImport.js'
 
 test('legacy identities normalize at the input boundary without changing raw evidence',()=>{
- const input={field:' ',well_group:'井组A',administrative_location:'盐池',northing:100,offset_north:3,rows:[['site','A']]}
+ const input={well_group:' ',site:'井组A',administrative_location:'盐池',northing:100,offset_north:3,rows:[['site','A']]}
  const result=normalizeSourceIdentity(input)
- assert.deepEqual(result,{field:'井组A',location:'盐池',northing:100,offset_north:3,rows:[['site','A']]})
- assert.equal(input.well_group,'井组A')
+ assert.deepEqual(result,{well_group:'井组A',location:'盐池',northing:100,offset_north:3,rows:[['site','A']]})
+ assert.equal(input.site,'井组A')
  assert.deepEqual(normalizeSourceIdentity(result),result)
 })
 
 test('conflicting source labels remain evidence for review',()=>{
- const result=normalizeSourceIdentity({field:'井场A',site:'井场B'})
- assert.equal(result.field,'井场A');assert.equal(Object.hasOwn(result,'site'),false)
- assert.deepEqual(result.field_alias_conflicts,[{field:'field',canonical_value:'井场A',source_key:'site',source_value:'井场B'}])
+ const result=normalizeSourceIdentity({well_group:'井场A',site:'井场B'})
+ assert.equal(result.well_group,'井场A');assert.equal(Object.hasOwn(result,'site'),false)
+ assert.deepEqual(result.field_alias_conflicts,[{field:'well_group',canonical_value:'井场A',source_key:'site',source_value:'井场B'}])
  assert.deepEqual(normalizeSourceIdentity(result),result)
 })
 
 test('confirmation sends one canonical field name and no redundant site alias',()=>{
  const row={role:'TRAJECTORY_DATA',reviewData:{},displayName:'测斜',editionNo:1,fileState:'ACTIVE'}
- const request=sourceConfirmation(row,{block:'区块A',field:'井组A',well:'井1',wellbore:'主井眼'})
- assert.equal(request.field,'井组A')
+ const request=sourceConfirmation(row,{block:'区块A',well_group:'井组A',well:'井1',wellbore:'主井眼'})
+ assert.equal(request.well_group,'井组A')
  assert.equal(Object.hasOwn(request,'site'),false)
- assert.equal(Object.hasOwn(request,'well_group'),false)
+ assert.equal(Object.hasOwn(request,'field'),false)
 })
 
 test('a new prototype remains a draft while unchanged file state is retained',()=>{
@@ -32,7 +32,7 @@ test('a new prototype remains a draft while unchanged file state is retained',()
 })
 test('confirmation preserves source revision, file edition and neighbor edits separately',()=>{
  const row={reviewData:{metadata:{engineering:{outcome_name:'F-2 rev#2',series_name:'F-2',business_revision:'rev#2',phase:'PLAN'}}},role:'ENGINEERING_REPORT',kind:'DESIGN',displayName:'F-2_工程设计_7',editionNo:7,fileState:'ACTIVE',revisionReason:'修订'}
- const payload=sourceConfirmation(row,{block:'15/9',field:'Volve F',well:'F-2',wellbore:'F-2',neighbor_candidates:['F-1 B'],neighbors_edited:true})
+ const payload=sourceConfirmation(row,{block:'15/9',well_group:'Volve F',well:'F-2',wellbore:'F-2',neighbor_candidates:['F-1 B'],neighbors_edited:true})
  assert.equal(payload.business_revision,'rev#2');assert.equal(payload.file_edition_no,7)
  assert.equal(payload.document_scope,'WELLBORE');assert.equal(payload.activate_trajectory,true)
  assert.deepEqual(payload.neighbor_candidates,['F-1 B']);assert.equal(payload.neighbors_edited,true)
@@ -65,11 +65,11 @@ test('design nodes and detailed stations use the system category names',()=>{
 })
 test('one original sends every selected business purpose',()=>{
  const row={role:'PRODUCTION_DATA',roles:['PRODUCTION_DATA','TRAJECTORY_DATA'],reviewData:{},displayName:'日报',editionNo:1,fileState:'ACTIVE'}
- const request=sourceConfirmation(row,{block:'区块A',field:'井场A',well:'井1',wellbore:'主井眼'})
+ const request=sourceConfirmation(row,{block:'区块A',well_group:'井场A',well:'井1',wellbore:'主井眼'})
  assert.deepEqual(request.document_roles,['PRODUCTION_DATA','TRAJECTORY_DATA'])
 })
 test('neighbor labels distinguish common main-bore names',()=>{
- const a={block_name:'区块A',field_name:'井场A',well_name:'井1',wellbore_name:'主井眼'}
+ const a={block_name:'区块A',well_group_name:'井场A',well_name:'井1',wellbore_name:'主井眼'}
  const b={...a,well_name:'井2'}
  assert.equal(neighborOptionLabel(a),'区块A / 井场A / 井1 / 主井眼')
  assert.notEqual(neighborOptionLabel(a),neighborOptionLabel(b))

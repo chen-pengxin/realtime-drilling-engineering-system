@@ -275,7 +275,7 @@ def ingest_realtime(payload: RealtimeIngestInput):
     """标准化并整理一批实时站点。
 
     返回的 ``accepted``/``flushed`` 事件应由 Java 业务层在井场事务中写入
-    ``drilling_survey_version``；算法服务本身不绕过井场数据权限直接写业务库。
+    ``drilling_trajectory_version``；算法服务本身不绕过井场数据权限直接写业务库。
     """
     try:
         result = realtime_ingest.ingest(
@@ -290,7 +290,7 @@ def ingest_realtime(payload: RealtimeIngestInput):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     response = result.to_dict()
     response["source"] = payload.source
-    response["field_id"] = payload.field_id
+    response["well_group_id"] = payload.well_group_id
     response["commit_required"] = bool(response["accepted"] or response["flushed"])
     return response
 
@@ -549,7 +549,7 @@ def training_tasks():
 def start_training(payload: TrainingStartInput):
     try:
         task = training_manager.start(payload.template, payload.dataset, payload.device, payload.hyperparameters,
-                                      payload.field_id, payload.base_model_path,payload.idempotency_key)
+                                      payload.well_group_id, payload.base_model_path,payload.idempotency_key)
         return task.public()
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -621,23 +621,23 @@ async def training_websocket(websocket: WebSocket, task_id: str):
 
 
 @app.get("/api/algorithm/models")
-def models(field_id: int = Query(..., ge=1)):
+def models(well_group_id: int = Query(..., ge=1)):
     root = Path(training_manager.model_root)
     items = [{"name": item.name, "path": item.name, "size_bytes": item.stat().st_size,
               "sha256": hashlib.sha256(item.read_bytes()).hexdigest(),
               "updated_at": item.stat().st_mtime}
              for item in sorted(root.glob("*.zip"), key=lambda path: path.stat().st_mtime, reverse=True)]
-    return {"models": [item for item in items if training_manager.model_visible_to_field(item["path"], field_id)]}
+    return {"models": [item for item in items if training_manager.model_visible_to_well_group(item["path"], well_group_id)]}
 
 
 @app.post("/api/algorithm/models/import")
 def import_model(payload: dict):
     import shutil
     from uuid import uuid4
-    field_id = int(payload.get("field_id", 0))
+    well_group_id = int(payload.get("well_group_id", 0))
     source = str(payload.get("source_path", ""))
-    if field_id <= 0 or not source.startswith(f"drilling-files/{field_id}/"):
-        raise HTTPException(status_code=422, detail="model source must belong to this field")
+    if well_group_id <= 0 or not source.startswith(f"drilling-files/{well_group_id}/"):
+        raise HTTPException(status_code=422, detail="model source must belong to this well group")
     try:
         path = training_manager.resolve_file(source)
     except KeyError as exc:
@@ -647,22 +647,22 @@ def import_model(payload: dict):
     name = f"import-{uuid4().hex}{path.suffix.lower()}"
     destination = training_manager.model_root / name
     shutil.copyfile(path, destination)
-    (training_manager.model_root / f"{name}.owner.json").write_text(json.dumps({"field_id": field_id}), encoding="utf-8")
+    (training_manager.model_root / f"{name}.owner.json").write_text(json.dumps({"well_group_id": well_group_id}), encoding="utf-8")
     return {"uri": name, "sha256": hashlib.sha256(destination.read_bytes()).hexdigest(), "size_bytes": destination.stat().st_size}
 
 
 @app.get("/api/algorithm/models/{model_path:path}")
-def download_model(model_path: str, field_id: int = Query(..., ge=1)):
+def download_model(model_path: str, well_group_id: int = Query(..., ge=1)):
     try:
         path = training_manager.resolve_model(model_path)
     except KeyError:
         path = None
     if path is not None:
-        if not training_manager.model_visible_to_field(path.name, field_id):
+        if not training_manager.model_visible_to_well_group(path.name, well_group_id):
             raise HTTPException(status_code=404, detail="model not found")
         return FileResponse(path, filename=path.name, media_type="application/zip")
 
-    remote = training_manager.remote_model_for_field(model_path, field_id)
+    remote = training_manager.remote_model_for_well_group(model_path, well_group_id)
     if remote is None:
         raise HTTPException(status_code=404, detail="model not found")
     client, bucket, object_name = remote
@@ -720,7 +720,7 @@ def infer(payload: InferenceInput):
 def start_prediction(payload: PredictionStartInput):
     return prediction_manager.start(payload.prediction_step, payload.device,
                                     payload.model_version, payload.input_summary,
-                                    payload.field_id, payload.well_id,
+                                    payload.well_group_id, payload.well_id,
                                     payload.survey_version_id, payload.input_file_id).public()
 
 
@@ -749,8 +749,8 @@ def cancel_prediction(task_id: str):
 def report_export(payload: ReportInput):
     try:
         report_payload = dict(payload.payload)
-        if payload.field_id is not None:
-            report_payload.setdefault("field_id", payload.field_id)
+        if payload.well_group_id is not None:
+            report_payload.setdefault("well_group_id", payload.well_group_id)
         path = export_report(payload.title, report_payload, payload.format)
     except (ImportError, ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

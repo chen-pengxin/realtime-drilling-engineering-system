@@ -234,7 +234,7 @@ def inspect_document(path,*,original_name=None,default_kind=None,selection=None)
   result['status']='REVIEW_REQUIRED'
  result.setdefault('timings',{})['parse_total_ms']=(time.perf_counter()-started)*1000
  result['metadata']['parse_timings']=result['timings']
- result['metadata']['business_parser_version']='source-business-2026.12.07.2'
+ result['metadata']['business_parser_version']='source-business-2026.12.08.1'
  from app.shared.engineering_units import current_custom_units
  result['metadata']['parser_custom_units']=current_custom_units()
  for trajectory in result.get('trajectories',[]):trajectory.setdefault('reference',{})['parser_custom_units']=current_custom_units()
@@ -355,8 +355,8 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
    if len(values)==1:result['engineering'][key]=next(iter(values))
   result['engineering']['document_role']='TRAJECTORY_DATA'
   result['engineering']['covered_wellbores']=list(dict.fromkeys(r['wellbore'] for r in relations if r.get('wellbore')))
-  fields={r.get('field') for r in relations if r.get('field')}
-  if len(fields)==1:result['engineering']['field']=next(iter(fields))
+  fields={r.get('well_group') for r in relations if r.get('well_group')}
+  if len(fields)==1:result['engineering']['well_group']=next(iter(fields))
   if result['metadata'].get('project'):result['engineering']['source_project']=result['metadata']['project']
  if not result['engineering'].get('block_code') and result['metadata'].get('block_code'):result['engineering']['block_code']=result['metadata']['block_code']
  # Engineering documents carry the coordinate/elevation evidence alongside
@@ -370,7 +370,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  if engineering.get('trajectory_kind')=='DESIGN' and result['format']=='text':
   for old,new in (('actual_depth_m','design_depth_m'),('actual_tvd_m','design_tvd_m')):
    if old in result['metadata']:result['metadata'][new]=result['metadata'].pop(old)
- for key in ('block','field','well','wellbore','project_name','project_group','operator_name','engineer',
+ for key in ('block','well_group','well','wellbore','project_name','project_group','operator_name','engineer',
              'well_type','well_category','risk_level','change_reason','design_basis','completion_status','drilling_purpose',
              'basin','structural_position','oilfield','location',
              'coordinate_system_text','coordinate_datum_name','wellhead_north',
@@ -425,7 +425,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  timings['business_clean_and_identity_ms']=(time.perf_counter()-stage)*1000
  for table in tables:
   table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations')},**table.reference}
-  table.reference['business_parser_version']='source-business-2026.12.07.2'
+  table.reference['business_parser_version']='source-business-2026.12.08.1'
   if engineering.get('coordinate_system_text'):
    table.reference.setdefault('coordinate_system_text',engineering['coordinate_system_text'])
   if engineering.get('coordinate_datum_name'):

@@ -10,7 +10,7 @@ class AutomationSnapshotTest {
     String status="DRILLING",job="RUNNING",config="3";long version=271,event=1,prediction=0;
     @Override public List<Map<String,Object>> queryForList(String sql,Object...args){
       assertFalse(sql.contains("stations"));assertFalse(sql.contains("input_json"));assertFalse(sql.contains("result_json"));
-      if(sql.contains("FROM drilling_field_wellbore"))return List.of(Map.of("wellbore_id",208,"engineering_status",status,"survey_version_id",version));
+      if(sql.contains("FROM drilling_well_group_wellbore"))return List.of(Map.of("wellbore_id",208,"engineering_status",status,"survey_version_id",version));
       if(sql.contains("drilling_neighbor_selection"))return List.of();
       if(sql.contains("drilling_automation_job"))return List.of(Map.of("status",job));
       throw new AssertionError(sql);

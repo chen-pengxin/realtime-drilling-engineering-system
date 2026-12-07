@@ -8,25 +8,25 @@ from app.adapters.source_documents import inspect_document
 
 
 def test_one_field_even_when_every_legacy_alias_is_present():
-    before = {"field": "井组A", "site": "井组A", "well_group": "井组A", "site_name": "井组A",
+    before = {"well_group": "井组A", "site": "井组A", "field": "井组A", "site_name": "井组A",
               "location": "盐池", "administrative_location": "盐池"}
     after = normalize_identity(before)
-    assert after == {"field": "井组A", "location": "盐池"}
+    assert after == {"well_group": "井组A", "location": "盐池"}
     assert "site" in before
     assert normalize_identity(after) == after
 
 
 def test_blank_canonical_key_does_not_mask_a_valid_legacy_value():
-    assert normalize_identity({"field": "  ", "well_group": "井组A"}) == {"field": "井组A"}
+    assert normalize_identity({"well_group": "  ", "field": "井组A"}) == {"well_group": "井组A"}
 
 
 def test_conflicting_alias_is_not_silently_discarded_or_another_site():
-    result = normalize_identity({"field": "李21-23", "well_group": "李20-24"})
-    assert result["field"] == "李21-23"
-    assert "well_group" not in result
+    result = normalize_identity({"well_group": "李21-23", "field": "李20-24"})
+    assert result["well_group"] == "李21-23"
+    assert "field" not in result
     assert result["field_alias_conflicts"] == [{
-        "field": "field", "canonical_value": "李21-23",
-        "source_key": "well_group", "source_value": "李20-24"}]
+        "field": "well_group", "canonical_value": "李21-23",
+        "source_key": "field", "source_value": "李20-24"}]
     assert normalize_identity(result) == result
     with pytest.raises(ValueError, match="冲突"):
         normalize_identity({"field": "A", "site": "B"}, strict=True)
@@ -40,28 +40,28 @@ def test_only_business_envelopes_change_raw_cells_and_coordinates_survive():
                                           "offset_north": 3, "ground_elevation_m": 8,
                                           "kelly_bushing_elevation_m": 16}}]}
     result = normalize_identity(raw)
-    assert result["engineering"] == {"field": "Volve F"}
+    assert result["engineering"] == {"well_group": "Volve F"}
     assert result["rows"] == raw["rows"] and result["mapping"] == raw["mapping"]
     assert result["source_namespace"] == raw["source_namespace"]
     reference = result["trajectories"][0]["reference"]
-    assert reference["field"] == "Volve F" and reference["northing"] == 123
+    assert reference["well_group"] == "Volve F" and reference["northing"] == 123
     assert reference["offset_north"] == 3
     assert reference["ground_elevation_m"] == 8 and reference["kelly_bushing_elevation_m"] == 16
 
 
 def test_chinese_identity_and_manifest_use_field_only():
     result = describe_document("李20-24井设计.docx", "青石峁地区\n李20-24井\n（李20-24井组，共2口）")
-    assert result["field"] == "李20-24"
-    assert not {"site", "well_group", "administrative_location", "geological_structure"} & result.keys()
+    assert result["well_group"] == "李20-24"
+    assert not {"site", "field", "administrative_location", "geological_structure"} & result.keys()
 
 
 def test_upload_persists_only_canonical_identity(tmp_path):
     path = tmp_path / "井斜.csv"
     path.write_text("区块名称：区块A\n井场名称：井组A\n井号：A-1\n测深,井斜,方位\n0,0,0\n30,2,90\n")
     parsed = inspect_document(path)
-    assert parsed["engineering"]["field"] == "井组A"
-    assert not {"site", "well_group"} & parsed["engineering"].keys()
-    assert not {"site", "well_group"} & parsed["metadata"].get("engineering_tables", {}).get("basic", {}).keys()
+    assert parsed["engineering"]["well_group"] == "井组A"
+    assert not {"site", "field"} & parsed["engineering"].keys()
+    assert not {"site", "field"} & parsed["metadata"].get("engineering_tables", {}).get("basic", {}).keys()
 
 
 def test_flow_alias_has_one_cleaned_key():

@@ -16,13 +16,13 @@ class NeighborCoordinateIsolationTest {
     beanFactoryField.setAccessible(true);var previous=beanFactoryField.get(null);
     var factory=new DefaultListableBeanFactory();
     factory.registerSingleton("scope",new DrillingDataScope(new JdbcTemplate(),null){
-      @Override public void requireAccess(Long fieldId){assertEquals(1L,fieldId);}
+      @Override public void requireAccess(Long wellGroupId){assertEquals(1L,wellGroupId);}
     });
     new SpringUtils().postProcessBeanFactory(factory);
     try {
       var jdbc=new NeighborJdbc();var engine=new BoundsEngine();
       var inputs=new TrajectoryInputSupport(jdbc,engine){
-        @Override public Map<String,Object> version(Long fieldId,Long versionId){
+        @Override public Map<String,Object> version(Long wellGroupId,Long versionId){
           var ref=versionId==309L?Map.<String,Object>of("crs","","depth_datum_elevation_m",0):
               Map.<String,Object>of("crs","EPSG:23031","depth_datum_elevation_m",versionId==100L?54.9:25.0);
           var stations=List.of(
@@ -52,7 +52,7 @@ class NeighborCoordinateIsolationTest {
 
   static final class BoundsEngine extends NativeEngineSupport {
     int calls;BoundsEngine(){super(new JdbcTemplate());}
-    @Override public Map<String,Object> config(Long fieldId){return Map.of();}
+    @Override public Map<String,Object> config(Long wellGroupId){return Map.of();}
     @Override public Map<String,Object> json(String path,Object body){
       calls++;
       if(path.endsWith("/describe"))return Map.of("bounds",List.of(6477887.0,6477888.0,437506.0,437507.0));

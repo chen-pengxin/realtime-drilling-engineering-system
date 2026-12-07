@@ -4,7 +4,7 @@ Never rename raw document cells, SQL name columns, coordinate axes or units.
 Conflicting source labels remain evidence rather than creating another entity.
 """
 IDENTITY_ALIASES = {
-    "field": ("site", "well_group", "site_name"),
+    "well_group": ("site", "field", "site_name"),
     "block": ("development_block",),
     "location": ("administrative_location",),
     "structural_position": ("geological_structure",),
@@ -12,7 +12,7 @@ IDENTITY_ALIASES = {
 IDENTITY_CONTAINERS = {
     "metadata", "engineering", "confirmed_engineering", "engineering_tables",
     "basic", "entity_basic", "reference", "proposed", "confirmed", "values", "properties",
-    "BLOCK", "FIELD", "WELL", "WELLBORE", "source_evidence", "descriptor",
+    "BLOCK", "WELL_GROUP", "WELL", "WELLBORE", "source_evidence", "descriptor",
 }
 IDENTITY_LISTS = {"associations", "engineering_relations", "targets", "files", "extractions", "trajectories"}
 

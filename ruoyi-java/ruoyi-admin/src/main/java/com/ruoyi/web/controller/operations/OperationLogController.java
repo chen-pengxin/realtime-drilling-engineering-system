@@ -17,7 +17,7 @@ public class OperationLogController {
   private static final String SOURCE = """
       (SELECT COALESCE(a.legacy_key,CONCAT(a.source,':',a.log_id)) eventKey,a.source,
         a.action,a.user_id userId,COALESCE(NULLIF(a.actor_name,''),u.login_name,'') actorName,
-        a.field_id fieldId,a.well_id wellId,a.survey_version_id surveyVersionId,a.task_id taskId,
+        a.well_group_id wellGroupId,a.well_id wellId,a.survey_version_id surveyVersionId,a.task_id taskId,
         a.request_id requestId,CONCAT(COALESCE(a.resource_type,''),':',COALESCE(a.resource_id,'')) resource,
         a.outcome,a.detail_json detailJson,a.client_ip clientIp,a.duration_ms durationMs,a.create_time createTime
         FROM drilling_operation_log a LEFT JOIN sys_user u ON u.user_id=a.user_id) events
@@ -37,9 +37,9 @@ public class OperationLogController {
         args.add(v);
       }
     }
-    if (p.containsKey("fieldId") && !p.get("fieldId").isBlank()) {
-      w.append(" AND fieldId=?");
-      args.add(OperationsSupport.integer(p.get("fieldId"), 1, 1, Integer.MAX_VALUE));
+    if (p.containsKey("wellGroupId") && !p.get("wellGroupId").isBlank()) {
+      w.append(" AND wellGroupId=?");
+      args.add(OperationsSupport.integer(p.get("wellGroupId"), 1, 1, Integer.MAX_VALUE));
     }
     OperationsSupport.dates(p, "createTime", w, args);
     return w.toString();
@@ -71,7 +71,7 @@ public class OperationLogController {
                         r.get("source"),
                         r.get("actorName"),
                         r.get("action"),
-                        r.get("fieldId"),
+                        r.get("wellGroupId"),
                         r.get("wellId"),
                         r.get("surveyVersionId"),
                         r.get("taskId"),

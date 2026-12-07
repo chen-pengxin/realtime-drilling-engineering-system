@@ -21,7 +21,7 @@ class AutomationStreamSecurityContextTest {
     return (HttpServletRequest)Proxy.newProxyInstance(getClass().getClassLoader(),new Class<?>[]{HttpServletRequest.class},(proxy,method,args)->switch(method.getName()){
       case "getDispatcherType"->dispatcher;
       case "getAttribute"->AutomationStreamSecurityContext.SUBJECT_ATTRIBUTE.equals(args[0])?subject:null;
-      case "getRequestURI"->"/api/drilling/fields/1/automation/events";
+      case "getRequestURI"->"/api/drilling/well-groups/1/automation/events";
       default->null;
     });
   }

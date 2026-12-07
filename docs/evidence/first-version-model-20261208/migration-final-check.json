@@ -1,0 +1,13 @@
+{
+  "drilling_trajectory_version": 6,
+  "drilling_trajectory_station": 1647,
+  "drilling_design_node": 4,
+  "drilling_formation": 1,
+  "drilling_bit": 1,
+  "drilling_file_source": 4,
+  "drilling_mwd_measurement": 0,
+  "retired_tables": 0,
+  "basic": {
+    "values_json": "{\"east\": 500000.0, \"block\": \"首版验证区块\", \"north\": 4000000.0, \"elevation\": 1000, \"well_type\": \"定向井\", \"well_group\": \"首版验证井组\", \"depth_datum\": \"井口为0向下为正\", \"coordinate_system\": \"LOCAL_ENU\", \"construction_status\": \"钻进中\", \"kelly_bushing_elevation_m\": 1008}"
+  }
+}

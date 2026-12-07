@@ -1,5 +1,5 @@
 <template>
-  <DrillingPageFrame title="工程项目管理" :show-field="false" :basic-context="true">
+  <DrillingPageFrame title="工程项目管理" :show-well_group="false" :basic-context="true">
     <section class="library-page" :data-import-timings="lastImportTimingsJson">
       <div class="library-layout">
         <aside class="library-tree-panel"><div class="tree-title"><span>工程目录</span><el-button text circle icon="Refresh" :loading="loading" aria-label="刷新目录" @click="load" /><el-button v-if="canCreateBlock" link type="primary" icon="Plus" @click="openBlockDialog">区块</el-button><el-input v-model="treeKeyword" size="small" clearable placeholder="搜索名称" prefix-icon="Search" /></div><el-tree ref="treeRef" :data="treeData" node-key="node_id" highlight-current default-expand-all :filter-node-method="filterNode" @node-click="selectNode"><template #default="{ data }"><span class="tree-node"><el-icon><component :is="iconFor(data.node_type)" /></el-icon><span>{{ nodeLabel(data) }}</span></span></template></el-tree><el-empty v-if="!treeData.length && !loading" description="暂无可访问的工程层级" /></aside>
@@ -89,11 +89,11 @@
               <el-table-column type="index" label="序号" width="66"/><el-table-column label="井眼" min-width="240"><template #default="s">{{ trajectoryLabel(s.row) }}</template></el-table-column><el-table-column label="数据版本" width="100"><template #default="s">v{{ s.row.version_no }}</template></el-table-column><el-table-column prop="station_count" label="测点数" width="100"/><el-table-column label="最大测深（m）" width="140"><template #default="s">{{ numberText(s.row.max_md) }}</template></el-table-column><el-table-column prop="source_format" label="来源格式" width="110"/><el-table-column label="状态" width="90"><template #default="s">{{ Number(s.row.is_current)?'当前':'历史' }}</template></el-table-column><el-table-column label="操作" width="110"><template #default="s"><el-button v-if="!Number(s.row.is_current)&&canWriteTrajectory(s.row)" link type="primary" @click="activateTrajectory(s.row)">切换版本</el-button></template></el-table-column>
             </el-table>
           </section>
-          <TrainingDatasetTable v-else-if="activeTab === 'trainingDataset'" :dataset="trainingDataset" :loading="trainingLoading" @refresh="loadTrainingDataset"/>
-          <EngineeringEquipmentTables v-else-if="['formations','tools','mud_performance','drilling_logs','drilling_time'].includes(activeTab)" :field-id="Number(managementFieldId)" :bore-id="Number(selectedNode.wellbore_id)" :category="activeTab" :equipment="engineeringData.equipment" :revision="engineeringData.equipment_revision" :writable="access.writeData" @saved="engineeringData=$event"/>
+          <TrainingDatasetTable v-else-if="activeTab === 'trainingDataset'" :dataset="trainingDataset" :loading="trainingLoading" @refresh="loadTrainingDataset(true)"/>
+          <EngineeringEquipmentTables v-else-if="['formations','tools','mud_performance','drilling_logs','drilling_time'].includes(activeTab)" :well-group-id="Number(managementWellGroupId)" :bore-id="Number(selectedNode.wellbore_id)" :category="activeTab" :equipment="engineeringData.equipment" :revision="engineeringData.equipment_revision" :writable="access.writeData" @saved="engineeringData=$event"/>
           <section v-else-if="activeTab === 'revisions'" class="content-section"><div class="section-toolbar"><el-button v-if="access.writeData" type="primary" plain icon="Plus" @click="openRevisionDialog">新增修订</el-button></div><el-table :data="revisions" v-loading="contentLoading" border><el-table-column prop="business_revision" label="修订号" width="150" /><el-table-column prop="outcome_name" label="名称" min-width="220" show-overflow-tooltip /><el-table-column label="阶段" width="100"><template #default="s">{{ phaseLabel(s.row.phase) }}</template></el-table-column><el-table-column label="使用状态" width="110"><template #default="s">{{ fileStateLabel(s.row.usage_state) }}</template></el-table-column><el-table-column prop="dataset_count" label="数据版本数" width="90" /><el-table-column label="操作" width="240"><template #default="s"><el-button link type="primary" @click="showRevision(s.row)">查看</el-button><el-button v-if="access.writeData && canLinkData" link type="primary" @click="openDataLink(s.row)">选择数据版本</el-button><el-button v-if="access.writeData" link type="warning" :disabled="!!s.row.published_revision_id" @click="publishRevision(s.row)">发布</el-button></template></el-table-column></el-table></section>
 
-        </template><el-empty v-else description="请从左侧选择区块、井场、井或井眼" /></main>
+        </template><el-empty v-else description="请从左侧选择区块、井组、井或井眼" /></main>
       </div>
     </section>
     <ResizableDialog v-model="nodeOpen" :title="`新增${nodeTypeLabels[nodeForm.nodeType]}`" width="min(560px, calc(100vw - 32px))" :close-on-click-modal="false">
@@ -121,7 +121,7 @@
     </ResizableDialog>
 
     <ResizableDialog v-model="revisionOpen" title="新增修订" width="min(560px, calc(100vw - 32px))"><el-form label-width="min(100px, calc(100vw - 32px))"><el-form-item label="修订号"><el-input v-model="revisionForm.businessRevision" placeholder="例如 rev#7、rev0.11" /></el-form-item><el-form-item label="名称"><el-input v-model="revisionForm.outcomeName" /></el-form-item><el-form-item label="阶段"><el-select v-model="revisionForm.phase"><el-option v-if="revisionTarget?.node_type==='PLAN'" label="设计" value="PLAN" /><el-option v-if="revisionTarget?.node_type==='PLAN'" label="方案草稿" value="PROTOTYPE" /><el-option v-if="revisionTarget?.node_type==='SURVEY'" label="实钻" value="ACTUAL" /></el-select></el-form-item><el-form-item label="修订说明"><el-input v-model="revisionForm.note" type="textarea" /></el-form-item></el-form><template #footer><el-button @click="revisionOpen=false">取 消</el-button><el-button type="primary" :loading="saving" @click="saveRevision">保存</el-button></template></ResizableDialog>
-    <ResizableDialog v-model="catalogOpen" :close-on-click-modal="false" :title="`${catalogMode==='create'?'新增':'编辑'}${catalogType==='block'?'区块':'井场'}`" width="min(760px, calc(100vw - 32px))"><el-form :model="catalogForm" label-width="120px" class="catalog-form"><el-form-item v-if="catalogType==='field'" label="所属区块"><span>{{ catalogBlockName }}</span></el-form-item><el-row :gutter="18"><el-col :xs="24" :sm="12"><el-form-item :label="catalogType==='block'?'区块编码':'井场编码'" required><el-input v-model="catalogForm.code" :disabled="catalogMode==='edit'" maxlength="64" /></el-form-item></el-col><el-col :xs="24" :sm="12"><el-form-item :label="catalogType==='block'?'区块名称':'井场名称'" required><el-input v-model="catalogForm.name" maxlength="128" /></el-form-item></el-col><el-col :xs="24" :sm="12"><el-form-item label="省份" required><el-select v-model="catalogForm.province" filterable style="width:100%"><el-option v-for="item in provinceOptions" :key="item" :label="item" :value="item" /></el-select></el-form-item></el-col><el-col :xs="24" :sm="12"><el-form-item label="授权用户" required><el-select v-model="catalogForm.authorizedUser" filterable style="width:100%"><el-option v-for="item in userOptions" :key="item.value" :label="item.label" :value="item.value" /></el-select></el-form-item></el-col><el-col :xs="24" :sm="12"><el-form-item label="施工单位"><el-input v-model="catalogForm.operatorName" maxlength="128" /></el-form-item></el-col><el-col :xs="24" :sm="12"><el-form-item :label="catalogType==='block'?'区块位置':'井场位置'"><el-input v-model="catalogForm.location" maxlength="255" /></el-form-item></el-col><el-col :xs="24" :sm="12"><el-form-item label="所属构造"><el-input v-model="catalogForm.structuralPosition" maxlength="255" /></el-form-item></el-col><el-col :xs="24" :sm="12"><el-form-item label="施工状态"><el-select v-model="catalogForm.constructionStatus" style="width:100%"><el-option label="未完成" value="UNPLANNED"/><el-option label="完成" value="COMPLETED"/></el-select></el-form-item></el-col><el-col :xs="24" :sm="12"><el-form-item label="是否启用"><el-radio-group v-model="catalogForm.enabled"><el-radio value="0">否</el-radio><el-radio value="1">是</el-radio></el-radio-group></el-form-item></el-col><el-col :xs="24"><el-form-item label="说明"><el-input v-model="catalogForm.description" type="textarea" maxlength="500" /></el-form-item></el-col></el-row></el-form><template #footer><el-button @click="catalogOpen=false">取 消</el-button><el-button type="primary" :loading="saving" @click="saveCatalog">确定</el-button></template></ResizableDialog>
+    <ResizableDialog v-model="catalogOpen" :close-on-click-modal="false" :title="`${catalogMode==='create'?'新增':'编辑'}${catalogType==='block'?'区块':'井组'}`" width="min(760px, calc(100vw - 32px))"><el-form :model="catalogForm" label-width="120px" class="catalog-form"><el-form-item v-if="catalogType==='well_group'" label="所属区块"><span>{{ catalogBlockName }}</span></el-form-item><el-row :gutter="18"><el-col :xs="24" :sm="12"><el-form-item :label="catalogType==='block'?'区块编码':'井组编码'" required><el-input v-model="catalogForm.code" :disabled="catalogMode==='edit'" maxlength="64" /></el-form-item></el-col><el-col :xs="24" :sm="12"><el-form-item :label="catalogType==='block'?'区块名称':'井组名称'" required><el-input v-model="catalogForm.name" maxlength="128" /></el-form-item></el-col><el-col :xs="24" :sm="12"><el-form-item label="省份" required><el-select v-model="catalogForm.province" filterable style="width:100%"><el-option v-for="item in provinceOptions" :key="item" :label="item" :value="item" /></el-select></el-form-item></el-col><el-col :xs="24" :sm="12"><el-form-item label="授权用户" required><el-select v-model="catalogForm.authorizedUser" filterable style="width:100%"><el-option v-for="item in userOptions" :key="item.value" :label="item.label" :value="item.value" /></el-select></el-form-item></el-col><el-col :xs="24" :sm="12"><el-form-item label="施工单位"><el-input v-model="catalogForm.operatorName" maxlength="128" /></el-form-item></el-col><el-col :xs="24" :sm="12"><el-form-item :label="catalogType==='block'?'区块位置':'井组位置'"><el-input v-model="catalogForm.location" maxlength="255" /></el-form-item></el-col><el-col :xs="24" :sm="12"><el-form-item label="所属构造"><el-input v-model="catalogForm.structuralPosition" maxlength="255" /></el-form-item></el-col><el-col :xs="24" :sm="12"><el-form-item label="施工状态"><el-select v-model="catalogForm.constructionStatus" style="width:100%"><el-option label="未完成" value="UNPLANNED"/><el-option label="完成" value="COMPLETED"/></el-select></el-form-item></el-col><el-col :xs="24" :sm="12"><el-form-item label="是否启用"><el-radio-group v-model="catalogForm.enabled"><el-radio value="0">否</el-radio><el-radio value="1">是</el-radio></el-radio-group></el-form-item></el-col><el-col :xs="24"><el-form-item label="说明"><el-input v-model="catalogForm.description" type="textarea" maxlength="500" /></el-form-item></el-col></el-row></el-form><template #footer><el-button @click="catalogOpen=false">取 消</el-button><el-button type="primary" :loading="saving" @click="saveCatalog">确定</el-button></template></ResizableDialog>
     <ResizableDialog v-model="fileHistoryOpen" title="文件版次历史" width="min(820px, calc(100vw - 32px))"><el-table :data="fileHistory" border><el-table-column prop="edition_no" label="版次" width="90" /><el-table-column prop="representation_format" label="格式" width="100" /><el-table-column label="系统名称" min-width="240"><template #default="s">{{ displayFileName(s.row) }}</template></el-table-column><el-table-column prop="original_name" label="原始文件名" min-width="260" show-overflow-tooltip /><el-table-column prop="source_path" label="来源定位" min-width="260" show-overflow-tooltip /><el-table-column prop="create_time" label="登记时间" width="170" /><el-table-column label="操作" width="90"><template #default="s"><el-button link type="primary" @click="download(s.row)">原件</el-button></template></el-table-column></el-table></ResizableDialog>
     <ResizableDialog v-model="revisionDetailOpen" title="修订详情" width="min(620px, calc(100vw - 32px))"><el-descriptions v-if="revisionDetail" :column="1" border><el-descriptions-item label="修订号">{{ revisionDetail.business_revision }}</el-descriptions-item><el-descriptions-item label="名称">{{ revisionDetail.outcome_name }}</el-descriptions-item><el-descriptions-item label="阶段">{{ phaseLabel(revisionDetail.phase) }}</el-descriptions-item><el-descriptions-item label="轨迹数据版本">{{ revisionDetail.datasets?.length || 0 }} 个版本</el-descriptions-item><el-descriptions-item label="修订说明">{{ revisionDetail.revision_note || '—' }}</el-descriptions-item></el-descriptions></ResizableDialog>
     <ResizableDialog v-model="dataLinkOpen" title="关联轨迹数据版本" width="min(680px, calc(100vw - 32px))"><el-form label-width="min(100px, calc(100vw - 32px))"><el-form-item label="数据版本"><el-select v-model="selectedDataVersionId" filterable placeholder="请选择同一井眼、同一用途的数据版本" style="width:100%"><el-option v-for="v in dataLinkTarget?.versions || []" :key="v.survey_version_id" :value="v.survey_version_id" :label="`${v.wellbore_code || '井眼'} · ${v.trajectory_kind === 'DESIGN' ? '设计' : '实测'} v${v.version_no}${Number(v.is_current) ? '（当前）' : ''}`" /></el-select></el-form-item><el-form-item label="说明"><el-input v-model="selectedDataLabel" maxlength="255" /></el-form-item></el-form><template #footer><el-button @click="dataLinkOpen=false">取 消</el-button><el-button type="primary" :loading="saving" @click="saveDataLink">关联</el-button></template></ResizableDialog>
@@ -138,12 +138,12 @@
     <ResizableDialog v-model="rowOpen" :title="rowIndex<0?'新增测点':'修改测点'" width="min(760px,calc(100vw - 32px))" :close-on-click-modal="false"><el-form label-width="125px"><el-row :gutter="16"><el-col v-for="c in trajectoryColumns(activeTab==='surveyData',displayUnits)" :key="c.key" :span="12"><el-form-item :label="c.label.replaceAll('\n',' ')"><el-input v-if="c.key==='remark'" v-model="rowForm[c.key]"/><el-input-number v-else v-model="rowForm[c.key]" :controls="false" :precision="3"/></el-form-item></el-col></el-row></el-form><template #footer><el-button @click="rowOpen=false">取消</el-button><el-button type="primary" :loading="rowSaving" @click="saveTrajectoryRow">保存</el-button></template></ResizableDialog>
     <ResizableDialog v-model="fileReasonOpen" title="文件修订原因" width="560px"><p style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7">{{fileReason}}</p><template #footer><el-button @click="fileReasonOpen=false">关闭</el-button></template></ResizableDialog>
     <ResizableDialog v-model="fileStatusOpen" title="状态修改" width="420px"><el-select v-model="fileStatus"><el-option v-for="(label,key) in {DRAFT:'草稿',ACTIVE:'启用',FORBIDDEN:'禁用'}" :key="key" :label="label" :value="key"/></el-select><template #footer><el-button @click="fileStatusOpen=false">取消</el-button><el-button type="primary" @click="saveFileStatus">保存</el-button></template></ResizableDialog>
-    <CatalogTrajectoryData ref="catalogData" :field-id="managementFieldId" :node="selectedNode" :table-role="activeTab" :wellbores="trajectoryWellbores" :writable-wellbore-ids="writableWellboreIds" :can-read-files="access.readFiles" :engineering-path="breadcrumbs.filter(n=>['BLOCK','FIELD','WELL','WELLBORE'].includes(n.node_type)).map(nodeLabel).join(' / ')" :versions="trajectoryVersions" :target-points="targetPointRows" @saved="load" />
-    <DocumentContent ref="sourcePreview" :field-id="managementFieldId" @parsed="loadContents" />
-    <SurveyParametersDialog ref="trajectoryParametersDialog" :field-id="managementFieldId" :current-version-id="currentTrajectoryVersionId" @saved="loadContents" />
-    <SourceOriginalPreview ref="sourceOriginalPreview" :field-id="managementFieldId" />
-    <SourceUploadDialog ref="sourceUpload" :nodes="uploadNodes" :field-id="managementFieldId" :document-roles="documentRoles" @uploaded="sourcesUploaded" />
-    <SourceLibrary ref="sourceReviewLibrary" :field-id="Number(reviewFieldId) || Number(managementFieldId)" @select="()=>{}" />
+    <CatalogTrajectoryData ref="catalogData" :well-group-id="managementWellGroupId" :node="selectedNode" :table-role="activeTab" :wellbores="trajectoryWellbores" :writable-wellbore-ids="writableWellboreIds" :can-read-files="access.readFiles" :engineering-path="breadcrumbs.filter(n=>['BLOCK','WELL_GROUP','WELL','WELLBORE'].includes(n.node_type)).map(nodeLabel).join(' / ')" :versions="trajectoryVersions" :target-points="targetPointRows" @saved="load" />
+    <DocumentContent ref="sourcePreview" :well-group-id="managementWellGroupId" @parsed="loadContents" />
+    <SurveyParametersDialog ref="trajectoryParametersDialog" :well-group-id="managementWellGroupId" :current-version-id="currentTrajectoryVersionId" @saved="loadContents" />
+    <SourceOriginalPreview ref="sourceOriginalPreview" :well-group-id="managementWellGroupId" />
+    <SourceUploadDialog ref="sourceUpload" :nodes="uploadNodes" :well-group-id="managementWellGroupId" :document-roles="documentRoles" @uploaded="sourcesUploaded" />
+    <SourceLibrary ref="sourceReviewLibrary" :well-group-id="Number(reviewWellGroupId) || Number(managementWellGroupId)" @select="()=>{}" />
   </DrillingPageFrame>
 </template>
 <script setup>
@@ -165,7 +165,7 @@ import { fileDisplayName } from '@/utils/fileNames'
 import { catalogPath, catalogCreationTarget, catalogTypeLabels, catalogAccess, catalogNodeWritable } from '@/utils/engineeringCatalog'
 import { editFileDisplayName } from '../composables/fileDisplayName'
 import {downloadSourceOriginal,downloadBlob,exportTrajectorySource,activateTrajectoryVersion,trajectoryVersion,saveTrajectoryStations} from '@/api/drillingRegistry'
-import {createDrillingBlock,updateDrillingBlock,createDrillingField,updateDrillingField,archiveDrillingBlock,archiveDrillingField} from '@/api/drillingField'
+import {createDrillingBlock,updateDrillingBlock,createDrillingWellGroup,updateDrillingWellGroup,archiveDrillingBlock,archiveDrillingWellGroup} from '@/api/drillingWellGroup'
 import DrillingPageFrame from '../layout/DrillingPageFrame.vue'
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import WellboreSelect from '../layout/WellboreSelect.vue'
@@ -173,14 +173,14 @@ import CatalogTrajectoryData from './survey/CatalogTrajectoryData.vue'
 import DocumentContent from './survey/DocumentContent.vue'
 import AppendixTable from './survey/AppendixTable.vue'
 import {basicColumns,targetColumns,trajectoryColumns,targetPointColumns,appendixNotes,standardRows,versionTableRows,sortMd} from '@/utils/appendixTables'
-import {engineeringTableData,engineeringTrainingDataset,saveEngineeringBasic,engineeringFileImpact,deleteEngineeringDocument,createTrajectoryTargetPoint} from '@/api/engineeringLibrary'
+import {engineeringTableData,engineeringTrainingDataset,generateEngineeringTrainingDataset,saveEngineeringBasic,engineeringFileImpact,deleteEngineeringDocument,createTrajectoryTargetPoint} from '@/api/engineeringLibrary'
 import TrainingDatasetTable from './survey/TrainingDatasetTable.vue'
 import SourceOriginalPreview from './survey/SourceOriginalPreview.vue'
 import SourceUploadDialog from './survey/SourceUploadDialog.vue'
 import SourceLibrary from './survey/SourceLibrary.vue'
 import SurveyParametersDialog from './survey/SurveyParametersDialog.vue'
 import { listAccounts } from '@/api/access'
-const catalogData=ref(),trajectoryParametersDialog=ref(),sourcePreview=ref(),sourceOriginalPreview=ref(),sourceUpload=ref(),sourceReviewLibrary=ref(),reviewFieldId=ref(null),route=useRoute()
+const catalogData=ref(),trajectoryParametersDialog=ref(),sourcePreview=ref(),sourceOriginalPreview=ref(),sourceUpload=ref(),sourceReviewLibrary=ref(),reviewWellGroupId=ref(null),route=useRoute()
 const nodeTarget=ref(null),editTarget=ref(null),catalogTarget=ref(null),revisionTarget=ref(null),dataLinkTarget=ref(null),targetOpen=ref(false),filesOpen=ref(false),targetEditId=ref(null),targetLoading=ref(false),targetSaving=ref(false),targetRows=ref([]),targetPointRows=ref([]),targetPointLoading=ref(false),targetPointVersionId=ref(null),targetPointOpen=ref(false),targetPointSaving=ref(false),targetPointEdit=ref(null),targetForm=reactive({name:'',type:'CIRCLE',elevation:null,north:null,east:null,tvd:null,closureDistance:null,closureAzimuth:null,radius:null,longitudinalTolerance:null,lateralTolerance:null,verticalTolerance:null,axisAzimuth:0,dipAngle:0,dipDirection:0,remark:''})
 const statusLabels=Object.fromEntries(wellboreStates.map(state=>[state.value,state.label]))
 const catalogConstructionLabels={UNPLANNED:'未完成',COMPLETED:'完成',PLANNED:'已规划',DRILLING:'正在钻进',SUSPENDED:'暂停'}
@@ -191,7 +191,7 @@ const wellTypeOptions=[{label:'直井',value:'VERTICAL'},{label:'定向井',valu
 const wellCategoryOptions=computed(()=>[...new Set(['探井','评价井','开发井','开发评价井','注入井','观察井','试验井',...nodes.value.map(node=>node.well_metadata?.well_category),editForm.wellMetadata?.well_category].filter(Boolean))])
 
 import {useDrillingContext} from '../composables/useDrillingContext'
-const {fields,fieldId,loadFields}=useDrillingContext(),user=useUserStore(),loading=ref(false),contentLoading=ref(false),treeRef=ref(),treeKeyword=ref(''),activeTab=ref(route.query.tab||'basicData'),selectedNode=ref(null),nodes=ref([]),files=ref([]),fileSelection=ref([]),revisions=ref([]),children=ref([]),trajectoryVersions=ref([]),inlineDetail=ref(null),fileHistory=ref([]),revisionDetail=ref(null),total=ref(0),query=reactive({pageNum:1,pageSize:20,keyword:'',role:'',trajectoryKind:'',sort:'date',order:'desc'}),nodeOpen=ref(false),editOpen=ref(false),catalogOpen=ref(false),revisionOpen=ref(false),fileHistoryOpen=ref(false),revisionDetailOpen=ref(false),dataLinkOpen=ref(false),saving=ref(false),catalogMode=ref('create'),catalogType=ref('field'),catalogForm=reactive(emptyCatalogForm()),nodeForm=reactive({nodeType:'WELL',name:'',code:'',parentId:null,fieldId:null,parentWellboreId:null,entityKind:'WELL',engineeringStatus:''}),editForm=reactive({name:'',code:'',status:'ACTIVE',expectedVersion:1,wellType:'',location:'',province:'',coordinateSystem:'LOCAL_ENU',wellheadN:null,wellheadE:null,wellheadTvd:null,magneticDeclination:null,meridianConvergence:null,operatorName:'',structuralPosition:''}),revisionForm=reactive({businessRevision:'',outcomeName:'',phase:'PLAN',note:''}),selectedRevisionId=ref(null),selectedDataVersionId=ref(null),selectedDataLabel=ref(''),userOptions=ref([])
+const {wellGroups,wellGroupId,loadWellGroups}=useDrillingContext(),user=useUserStore(),loading=ref(false),contentLoading=ref(false),treeRef=ref(),treeKeyword=ref(''),activeTab=ref(route.query.tab||'basicData'),selectedNode=ref(null),nodes=ref([]),files=ref([]),fileSelection=ref([]),revisions=ref([]),children=ref([]),trajectoryVersions=ref([]),inlineDetail=ref(null),fileHistory=ref([]),revisionDetail=ref(null),total=ref(0),query=reactive({pageNum:1,pageSize:20,keyword:'',role:'',trajectoryKind:'',sort:'date',order:'desc'}),nodeOpen=ref(false),editOpen=ref(false),catalogOpen=ref(false),revisionOpen=ref(false),fileHistoryOpen=ref(false),revisionDetailOpen=ref(false),dataLinkOpen=ref(false),saving=ref(false),catalogMode=ref('create'),catalogType=ref('well_group'),catalogForm=reactive(emptyCatalogForm()),nodeForm=reactive({nodeType:'WELL',name:'',code:'',parentId:null,wellGroupId:null,parentWellboreId:null,entityKind:'WELL',engineeringStatus:''}),editForm=reactive({name:'',code:'',status:'ACTIVE',expectedVersion:1,wellType:'',location:'',province:'',coordinateSystem:'LOCAL_ENU',wellheadN:null,wellheadE:null,wellheadTvd:null,magneticDeclination:null,meridianConvergence:null,operatorName:'',structuralPosition:''}),revisionForm=reactive({businessRevision:'',outcomeName:'',phase:'PLAN',note:''}),selectedRevisionId=ref(null),selectedDataVersionId=ref(null),selectedDataLabel=ref(''),userOptions=ref([])
 const stationColumns=[['md','测深（m）'],['inclination','井斜角（°）'],['azimuth','方位角（°）'],['tvd','垂深（m）'],['north','北坐标 N/S（m）'],['east','东坐标 E/W（m）'],['closure_distance','水平位移/闭合距（m）'],['closure_azimuth','水平位移方位/闭合方位角（°）'],['horizontal_length','水平长度/视平长（m）'],['dogleg','狗腿度（°/30m）'],['curvature','轨迹曲率（rad/m）'],['remark','备注']]
 const sortedInlineStations=computed(()=>[...(inlineDetail.value?.stations||[])].sort((a,b)=>Number(a.md)-Number(b.md)))
 const contentRef=ref();const {width:contentWidth}=useElementSize(contentRef);const publicMetaColumns=computed(()=>contentWidth.value>1100?4:contentWidth.value>650?2:1)
@@ -216,52 +216,52 @@ async function persistTrajectoryRows(rows){
  rows=rows.map(row=>canonicalTrajectoryRates(row,displayUnits.value))
  const sorted=sortMd(rows),ref=inlineDetail.value.reference||{},n0=Number(ref.wellhead_north??ref.source_reference?.wellhead_north??ref.origin_north??0),e0=Number(ref.wellhead_east??ref.source_reference?.wellhead_east??ref.origin_east??0)
  const stations=sorted.map(r=>({...r,north:r.north==null?null:Number(r.north)+n0,east:r.east==null?null:Number(r.east)+e0}))
- await saveTrajectoryStations(managementFieldId.value,inlineDetail.value.survey_version_id,stations,'表格修订',{tableRole:activeTab.value,expectedCurrentVersionId:inlineDetail.value.survey_version_id})
+ await saveTrajectoryStations(managementWellGroupId.value,inlineDetail.value.survey_version_id,stations,'表格修订',{tableRole:activeTab.value,expectedCurrentVersionId:inlineDetail.value.survey_version_id})
  await loadContents()
 }
 async function saveTrajectoryRow(){if(rowSaving.value)return;if(!canEditTrajectoryRow(rowForm))return ElMessage.warning('该点已钻，不能修改设计数据');rowSaving.value=true;try{const rows=inlineRows.value.map(r=>({...r}));if(rowIndex.value<0)rows.push({...rowForm});else rows[rowIndex.value]={...rowForm};await persistTrajectoryRows(rows);rowOpen.value=false;ElMessage.success('已保存新数据版本')}catch(e){ElMessage.error(message(e))}finally{rowSaving.value=false}}
 async function deleteTrajectoryRow(row,index){if(!canEditTrajectoryRow(row))return;try{await ElMessageBox.confirm(`删除测深 ${row.md} m 的测点并生成新版本？`,'删除测点',{type:'warning'});await persistTrajectoryRows(inlineRows.value.filter((_,i)=>i!==index));ElMessage.success('测点已删除')}catch(e){if(!['cancel','close'].includes(e))ElMessage.error(message(e))}}
 function editBasic(){for(const k of Object.keys(basicForm))delete basicForm[k];Object.assign(basicForm,engineeringData.value.basic);basicOpen.value=true}
-async function saveBasic(){rowSaving.value=true;try{await saveEngineeringBasic(managementFieldId.value,selectedNode.value.wellbore_id,{...basicForm});basicOpen.value=false;await loadContents();ElMessage.success('基础数据已保存')}catch(e){ElMessage.error(message(e))}finally{rowSaving.value=false}}
+async function saveBasic(){rowSaving.value=true;try{await saveEngineeringBasic(managementWellGroupId.value,selectedNode.value.wellbore_id,{...basicForm});basicOpen.value=false;await loadContents();ElMessage.success('基础数据已保存')}catch(e){ElMessage.error(message(e))}finally{rowSaving.value=false}}
 async function refreshBasic(){const id=selectedNode.value.node_id;nodes.value=await catalogTree();selectedNode.value=nodes.value.find(n=>Number(n.node_id)===Number(id))||selectedNode.value;await loadContents()}
-async function saveTargetPointRecord(row,payload){return row.target_point_id?updateTrajectoryTargetPoint(managementFieldId.value,selectedNode.value.wellbore_id,row.target_point_id,payload):createTrajectoryTargetPoint(managementFieldId.value,selectedNode.value.wellbore_id,payload)}
+async function saveTargetPointRecord(row,payload){return row.target_point_id?updateTrajectoryTargetPoint(managementWellGroupId.value,selectedNode.value.wellbore_id,row.target_point_id,payload):createTrajectoryTargetPoint(managementWellGroupId.value,selectedNode.value.wellbore_id,payload)}
 function newTargetPoint(){targetPointEdit.value={target_no:'',md:null,inclination:null,azimuth:null,tvd:null,north:null,east:null,remark:''};targetPointOpen.value=true}
 const parentBoreRows=computed(()=>{
   return nodes.value.filter(n=>n.node_type==='WELLBORE'&&Number(n.well_id)===Number(nodeTarget.value?.path.find(item=>item.node_type==='WELL')?.well_id)).map(n=>{
     const lineage=catalogPath(n,nodes.value)
     const ancestor=type=>lineage.find(item=>(item.scope_type||item.node_type)===type)
-    const block=ancestor('BLOCK'),field=ancestor('FIELD'),well=ancestor('WELL')
-    return {...n,block_id:block?.block_id,block_name:block?.node_name,field_id:field?.field_id,field_name:field?.node_name,well_name:well?.well_name||well?.node_name,well_code:well?.well_code||well?.node_code,wellbore_name:n.wellbore_name||n.node_name,wellbore_code:n.wellbore_code||n.node_code}
+    const block=ancestor('BLOCK'),well_group=ancestor('WELL_GROUP'),well=ancestor('WELL')
+    return {...n,block_id:block?.block_id,block_name:block?.node_name,well_group_id:well_group?.well_group_id,well_group_name:well_group?.node_name,well_name:well?.well_name||well?.node_name,well_code:well?.well_code||well?.node_code,wellbore_name:n.wellbore_name||n.node_name,wellbore_code:n.wellbore_code||n.node_code}
   })
 })
 const nodeTypeLabels=catalogTypeLabels
 const documentRoles={ENGINEERING_REPORT:'工程设计',TRAJECTORY_DATA:'测斜数据',PRODUCTION_DATA:'钻井报表',WELL_SUMMARY:'完井数据',CEMENTING_DATA:'固井数据'}
 const legacyDocumentRoleLabels={TRAJECTORY_REPORT:'测斜数据',REFERENCE:'参考资料',ARCHIVE:'归档资料'}
-// 工程树只表达真实工程层级：区块→井场→井→井眼。
+// 工程树只表达真实工程层级：区块→井组→井→井眼。
 // 设计方案、实测测斜和文件属于井眼的数据页，不作为树节点重复展示。
-const childTypes=computed(()=>({BLOCK:['FIELD'],FIELD:['WELL'],WELL:['WELLBORE'],WELLBORE:[],PLAN:[],SURVEY:[],INBOX:[]}[selectedNode.value?.node_type]||[]))
-const childTabLabel=computed(()=>({BLOCK:'井场列表',FIELD:'井列表',WELL:'井眼列表',WELLBORE:''}[selectedNode.value?.node_type]||''))
+const childTypes=computed(()=>({BLOCK:['WELL_GROUP'],WELL_GROUP:['WELL'],WELL:['WELLBORE'],WELLBORE:[],PLAN:[],SURVEY:[],INBOX:[]}[selectedNode.value?.node_type]||[]))
+const childTabLabel=computed(()=>({BLOCK:'井组列表',WELL_GROUP:'井列表',WELL:'井眼列表',WELLBORE:''}[selectedNode.value?.node_type]||''))
 const permissions=computed(()=>user.permissions||[]),hasPermission=key=>permissions.value.includes('*:*:*')||permissions.value.includes(key)
-const managementFieldId=computed(()=>Number(selectedNode.value?.field_id)||Number(nodes.value.find(n=>n.node_type==='FIELD'&&Number(n.block_id)===Number(selectedNode.value?.block_id))?.field_id)||null)
+const managementWellGroupId=computed(()=>Number(selectedNode.value?.well_group_id)||Number(nodes.value.find(n=>n.node_type==='WELL_GROUP'&&Number(n.block_id)===Number(selectedNode.value?.block_id))?.well_group_id)||null)
 const canCreateBlock=computed(()=>hasPermission('drilling:block:add'))
-const canEditNode=computed(()=>catalogNodeWritable(selectedNode.value)&&hasPermission({BLOCK:'drilling:block:edit',FIELD:'drilling:field:edit'}[selectedNode.value.node_type]||'drilling:well:edit'))
-const canAddNode=computed(()=>childTypes.value.length>0&&catalogNodeWritable(selectedNode.value)&&hasPermission(selectedNode.value?.node_type==='BLOCK'?'drilling:field:add':'drilling:well:add'))
-const addNodeLabel=computed(()=>({BLOCK:'新增井场',FIELD:'新增井',WELL:'新增井眼',WELLBORE:'添加资料'}[selectedNode.value?.node_type]||''))
+const canEditNode=computed(()=>catalogNodeWritable(selectedNode.value)&&hasPermission({BLOCK:'drilling:block:edit',WELL_GROUP:'drilling:wellGroup:edit'}[selectedNode.value.node_type]||'drilling:well:edit'))
+const canAddNode=computed(()=>childTypes.value.length>0&&catalogNodeWritable(selectedNode.value)&&hasPermission(selectedNode.value?.node_type==='BLOCK'?'drilling:wellGroup:add':'drilling:well:add'))
+const addNodeLabel=computed(()=>({BLOCK:'新增井组',WELL_GROUP:'新增井',WELL:'新增井眼',WELLBORE:'添加资料'}[selectedNode.value?.node_type]||''))
 const access=computed(()=>catalogAccess(selectedNode.value,permissions.value))
-const canDeleteSelected=computed(()=>!!selectedNode.value&&catalogNodeWritable(selectedNode.value)&&hasPermission(selectedNode.value.node_type==='BLOCK'?'drilling:block:remove':selectedNode.value.node_type==='FIELD'?'drilling:field:remove':'drilling:well:remove'))
+const canDeleteSelected=computed(()=>!!selectedNode.value&&catalogNodeWritable(selectedNode.value)&&hasPermission(selectedNode.value.node_type==='BLOCK'?'drilling:block:remove':selectedNode.value.node_type==='WELL_GROUP'?'drilling:wellGroup:remove':'drilling:well:remove'))
 const canDeleteNode=row=>Number(row?.node_id)>0&&catalogNodeWritable(row)&&hasPermission('drilling:well:remove')
 const displayedTrajectoryVersions=computed(()=>{const rows=activeTab.value==='surveyData'?trajectoryVersions.value.filter(row=>row.trajectory_kind==='ACTUAL'):trajectoryVersions.value.filter(row=>row.trajectory_kind==='DESIGN');return [...rows].sort((a,b)=>Number(b.is_current)-Number(a.is_current)||Number(b.source_review_status==='CONFIRMED')-Number(a.source_review_status==='CONFIRMED')||Number(b.quality_status==='READY')-Number(a.quality_status==='READY')||Number(b.version_no||0)-Number(a.version_no||0))})
 const actualVersions=computed(()=>trajectoryVersions.value.filter(row=>row.trajectory_kind==='ACTUAL').sort((a,b)=>Number(b.is_current)-Number(a.is_current)||Number(b.version_no||0)-Number(a.version_no||0)))
 const currentTrajectoryVersionId=computed(()=>trajectoryVersions.value.find(row=>Number(row.is_current))?.survey_version_id||null)
-const canAttach=computed(()=>!!managementFieldId.value&&access.value.attach)
-// A block can be selected before its first field is created. Keep the import
+const canAttach=computed(()=>!!managementWellGroupId.value&&access.value.attach)
+// A block can be selected before its first well_group is created. Keep the import
 // entry visible at that level so the user gets an explicit association message
 // instead of silently losing the operation button.
 const canUpload=computed(()=>access.value.upload)
-const writableWellboreIds=computed(()=>access.value.writeData?nodes.value.filter(n=>n.node_type==='WELLBORE'&&Number(n.field_id)===managementFieldId.value&&catalogNodeWritable(n)).map(n=>Number(n.wellbore_id)):[])
+const writableWellboreIds=computed(()=>access.value.writeData?nodes.value.filter(n=>n.node_type==='WELLBORE'&&Number(n.well_group_id)===managementWellGroupId.value&&catalogNodeWritable(n)).map(n=>Number(n.wellbore_id)):[])
 function canWriteTrajectory(row){return access.value.writeData&&writableWellboreIds.value.includes(Number(row.wellbore_id))}
 function canUploadFileVersion(row){return catalogNodeWritable(selectedNode.value)&&catalogAccess(nodes.value.find(n=>Number(n.node_id)===Number(row.node_id)),permissions.value).upload}
-function canRenameFile(row){return catalogNodeWritable(selectedNode.value)&&catalogAccess(nodes.value.find(n=>Number(n.node_id)===Number(row.node_id)),permissions.value).renameFile&&Number(row.source_field_id||managementFieldId.value)===managementFieldId.value}
+function canRenameFile(row){return catalogNodeWritable(selectedNode.value)&&catalogAccess(nodes.value.find(n=>Number(n.node_id)===Number(row.node_id)),permissions.value).renameFile&&Number(row.source_well_group_id||managementWellGroupId.value)===managementWellGroupId.value}
 const canLinkData=computed(()=>['PLAN','SURVEY'].includes(selectedNode.value?.node_type)&&trajectoryVersions.value.some(v=>v.trajectory_kind===(selectedNode.value.node_type==='PLAN'?'DESIGN':'ACTUAL')))
 const editLocation=computed(()=>editTarget.value?nodePath(editTarget.value).slice(0,-1).map(nodeLabel).join(' / '):'')
 const catalogBlockName=computed(()=>catalogTarget.value?.path.find(item=>item.node_type==='BLOCK')?.node_name||'')
@@ -277,20 +277,20 @@ function nodeLabel(node){
   }
   if(type==='PLAN')return cleanSourceText(node.node_name)||'设计方案'
   if(type==='SURVEY')return cleanSourceText(node.node_name)||'实钻测斜资料'
-  if(type==='INBOX'&&['项目级资料','工程资料'].includes(node.node_name))return '井场资料'
+  if(type==='INBOX'&&['项目级资料','工程资料'].includes(node.node_name))return '井组资料'
   return cleanSourceText(node?.node_name)||nodeTypeLabels[type]||'工程节点'
 }
 function catalogDisplayFields(node){
-  if(!node||!['BLOCK','FIELD'].includes(node.node_type))return []
-  const field=node.node_type==='BLOCK'
+  if(!node||!['BLOCK','WELL_GROUP'].includes(node.node_type))return []
+  const well_group=node.node_type==='BLOCK'
   const value=(key,fallback='')=>node[key] ?? fallback
   return [
-    {key:'name',label:field?'区块名称':'井场名称',value:nodeLabel(node)},
-    {key:'code',label:field?'区块编码':'井场编码',value:node.node_code},
+    {key:'name',label:well_group?'区块名称':'井组名称',value:nodeLabel(node)},
+    {key:'code',label:well_group?'区块编码':'井组编码',value:node.node_code},
     {key:'province',label:'省份',value:value('province')},
     {key:'authorized_user',label:'授权用户',value:value('authorized_user')},
     {key:'operator_name',label:'施工单位',value:value('operator_name')},
-    {key:'location',label:field?'区块位置':'井场位置',value:value('location')},
+    {key:'location',label:well_group?'区块位置':'井组位置',value:value('location')},
     {key:'structural_position',label:'所属构造',value:value('structural_position')},
     {key:'construction_status',label:'施工状态',value:catalogConstructionLabels[value('construction_status','UNPLANNED')]||value('construction_status')},
     {key:'enabled',label:'是否启用',value:String(value('enabled','1'))==='1'?'是':'否'},
@@ -325,13 +325,13 @@ const hiddenSourceRoots=['采气二厂煤岩气完井资料+设计（11口）','
 function cleanSourceText(value){let text=String(value||'');for(const root of hiddenSourceRoots)text=text.replaceAll(root,'');text=text.replace(/^[/\\]+/,'').replaceAll('\\','/');return text}
 const displayFileName=fileDisplayName
 function displaySourcePath(row){const value=cleanSourceText(row?.source_path||'');return value.split('/').pop()||'来源文件'}
-function trajectoryLabel(row){return [row?.block_name,row?.field_name,row?.well_name,row?.wellbore_name].map(cleanSourceText).filter(Boolean).join(' / ')||humanNodeLabel(row?.wellbore_name||row?.wellbore_code)}
+function trajectoryLabel(row){return [row?.block_name,row?.well_group_name,row?.well_name,row?.wellbore_name].map(cleanSourceText).filter(Boolean).join(' / ')||humanNodeLabel(row?.wellbore_name||row?.wellbore_code)}
 function humanNodeLabel(value){return cleanSourceText(value)||'井眼'}
 const treeData=computed(()=>{const visible=nodes.value.filter(n=>!['PLAN','SURVEY','INBOX'].includes(n.node_type));const rows=visible.map(n=>({...n,children:[]}));const map=new Map(rows.map(n=>[Number(n.node_id),n]));const roots=[];rows.forEach(n=>{if(n.parent_id&&Number(n.parent_id)!==Number(n.node_id)&&map.has(Number(n.parent_id)))map.get(Number(n.parent_id)).children.push(n);else roots.push(n)});return roots})
 function nodePath(node){return catalogPath(node,nodes.value)}
 const trajectoryWellbores=computed(()=>nodes.value.filter(n=>n.node_type==='WELLBORE').map(n=>{
-  const path=nodePath(n),block=path.find(p=>p.node_type==='BLOCK'),field=path.find(p=>p.node_type==='FIELD'),well=path.find(p=>p.node_type==='WELL')
-  return {...n,block_id:block?.block_id,block_name:block?nodeLabel(block):'',field_name:field?nodeLabel(field):'',well_name:well?nodeLabel(well):'',wellbore_name:nodeLabel(n)}
+  const path=nodePath(n),block=path.find(p=>p.node_type==='BLOCK'),well_group=path.find(p=>p.node_type==='WELL_GROUP'),well=path.find(p=>p.node_type==='WELL')
+  return {...n,block_id:block?.block_id,block_name:block?nodeLabel(block):'',well_group_name:well_group?nodeLabel(well_group):'',well_name:well?nodeLabel(well):'',wellbore_name:nodeLabel(n)}
 }))
 const breadcrumbs=computed(()=>nodePath(selectedNode.value));const message=e=>e?.response?.data?.msg||e?.message||'操作失败'
 async function loadOptions(){
@@ -341,8 +341,8 @@ async function loadOptions(){
   }catch{userOptions.value=[]}
 }
 watch(treeKeyword,v=>treeRef.value?.filter(v));onMounted(()=>{loadOptions();load()})
-function iconFor(type){return {BLOCK:'MapLocation',FIELD:'Location',INBOX:'Folder',WELL:'OfficeBuilding',WELLBORE:'Connection',PLAN:'Document',SURVEY:'Tickets'}[type]||'Document'}function filterNode(v,d){return !v||`${d.node_name} ${d.node_code||''}`.toLowerCase().includes(v.toLowerCase())}
-async function load(){loading.value=true;try{if(!fields.value.length)await loadFields({basicOnly:true});nodes.value=await catalogTree()||[];const visibleNodes=nodes.value.filter(n=>!['PLAN','SURVEY','INBOX'].includes(n.node_type));const active=fields.value.find(p=>Number(p.field_id)===Number(fieldId.value));const current=visibleNodes.find(n=>Number(n.node_id)===Number(selectedNode.value?.node_id))||visibleNodes.find(n=>n.scope_type==='FIELD'&&Number(n.field_id)===Number(active?.field_id))||visibleNodes.find(n=>n.scope_type==='FIELD')||visibleNodes[0];if(current){selectedNode.value=current;if(!['basicData','targetData','designNodes','designDetails','surveyData','targetPoints','trajectoryParameters','files','children','formations','tools','mud_performance','drilling_logs','drilling_time','trainingDataset'].includes(activeTab.value))activeTab.value='basicData';await loadContents()}else{selectedNode.value=null;files.value=[];revisions.value=[];children.value=[];trajectoryVersions.value=[]}}catch(e){ElMessage.error(message(e))}finally{loading.value=false}}
+function iconFor(type){return {BLOCK:'MapLocation',WELL_GROUP:'Location',INBOX:'Folder',WELL:'OfficeBuilding',WELLBORE:'Connection',PLAN:'Document',SURVEY:'Tickets'}[type]||'Document'}function filterNode(v,d){return !v||`${d.node_name} ${d.node_code||''}`.toLowerCase().includes(v.toLowerCase())}
+async function load(){loading.value=true;try{if(!wellGroups.value.length)await loadWellGroups({basicOnly:true});nodes.value=await catalogTree()||[];const visibleNodes=nodes.value.filter(n=>!['PLAN','SURVEY','INBOX'].includes(n.node_type));const active=wellGroups.value.find(p=>Number(p.well_group_id)===Number(wellGroupId.value));const current=visibleNodes.find(n=>Number(n.node_id)===Number(selectedNode.value?.node_id))||visibleNodes.find(n=>n.scope_type==='WELL_GROUP'&&Number(n.well_group_id)===Number(active?.well_group_id))||visibleNodes.find(n=>n.scope_type==='WELL_GROUP')||visibleNodes[0];if(current){selectedNode.value=current;if(!['basicData','targetData','designNodes','designDetails','surveyData','targetPoints','trajectoryParameters','files','children','formations','tools','mud_performance','drilling_logs','drilling_time','trainingDataset'].includes(activeTab.value))activeTab.value='basicData';await loadContents()}else{selectedNode.value=null;files.value=[];revisions.value=[];children.value=[];trajectoryVersions.value=[]}}catch(e){ElMessage.error(message(e))}finally{loading.value=false}}
 let contentsRequest=0
 async function loadContents(){
  const ticket=++contentsRequest,n=selectedNode.value;if(!n)return
@@ -350,9 +350,9 @@ async function loadContents(){
  try{
   if(n.node_type==='BLOCK'){
    children.value=nodes.value.filter(x=>Number(x.parent_id)===Number(n.node_id));files.value=[];revisions.value=[];trajectoryVersions.value=[]
-   if(!managementFieldId.value){contentLoading.value=false;return}
+   if(!managementWellGroupId.value){contentLoading.value=false;return}
   }
-  const p=Number(n.field_id)||Number(managementFieldId.value);if(!p)return
+  const p=Number(n.well_group_id)||Number(managementWellGroupId.value);if(!p)return
   const r=await libraryNode(p,n.node_id,query);if(ticket!==contentsRequest)return
   files.value=r.files||[];fileSelection.value=[];revisions.value=r.revisions||[];children.value=nodes.value.filter(x=>Number(x.parent_id)===Number(n.node_id)&&childTypes.value.includes(x.node_type));trajectoryVersions.value=r.trajectoryVersions||[];total.value=r.total||0
   if(n.node_type==='WELLBORE'){
@@ -367,18 +367,18 @@ async function loadContents(){
  }catch(e){if(ticket===contentsRequest)ElMessage.error(message(e))}finally{if(ticket===contentsRequest)contentLoading.value=false}
 }
 let trainingRequest=0
-async function loadTrainingDataset(){
- const p=managementFieldId.value,b=selectedNode.value?.wellbore_id;if(!p||!b)return
+async function loadTrainingDataset(generate=false){
+ const p=managementWellGroupId.value,b=selectedNode.value?.wellbore_id;if(!p||!b)return
  const ticket=++trainingRequest;trainingLoading.value=true
  const current=()=>ticket===trainingRequest&&Number(b)===Number(selectedNode.value?.wellbore_id)
- try{const data=await engineeringTrainingDataset(p,b);if(current())trainingDataset.value=data||{status:'INSUFFICIENT_SURVEY',rows:[],total:0}}
+ try{const data=await (generate?generateEngineeringTrainingDataset:engineeringTrainingDataset)(p,b);if(current())trainingDataset.value=data||{status:'INSUFFICIENT_SURVEY',rows:[],total:0}}
  catch(e){if(current()){trainingDataset.value={status:'ERROR',rows:[],total:0};ElMessage.error(message(e))}}
  finally{if(current())trainingLoading.value=false}
 }
 function search(){query.pageNum=1;loadContents()}
 let targetRequest=0,targetPointRequest=0
-async function loadTargets(){const p=managementFieldId.value,b=selectedNode.value?.wellbore_id;if(!p||!b)return;const request=++targetRequest;targetLoading.value=true;try{const rows=await listTargets(p,b);if(request===targetRequest&&b===selectedNode.value?.wellbore_id)targetRows.value=rows||[]}catch(e){if(b===selectedNode.value?.wellbore_id){targetRows.value=[];ElMessage.error(message(e))}}finally{if(request===targetRequest)targetLoading.value=false}}
-async function loadTargetPoints(){const p=managementFieldId.value,b=selectedNode.value?.wellbore_id;if(!p||!b)return;const request=++targetPointRequest;targetPointLoading.value=true;try{if(!actualVersions.value.some(v=>Number(v.survey_version_id)===Number(targetPointVersionId.value)))targetPointVersionId.value=actualVersions.value.find(v=>Number(v.is_current))?.survey_version_id||actualVersions.value[0]?.survey_version_id||null;const version=targetPointVersionId.value,rows=version?await listTrajectoryTargetPoints(p,b,version):[];if(request===targetPointRequest&&b===selectedNode.value?.wellbore_id)targetPointRows.value=rows||[]}catch(e){if(b===selectedNode.value?.wellbore_id){targetPointRows.value=[];ElMessage.error(message(e))}}finally{if(request===targetPointRequest)targetPointLoading.value=false}}
+async function loadTargets(){const p=managementWellGroupId.value,b=selectedNode.value?.wellbore_id;if(!p||!b)return;const request=++targetRequest;targetLoading.value=true;try{const rows=await listTargets(p,b);if(request===targetRequest&&b===selectedNode.value?.wellbore_id)targetRows.value=rows||[]}catch(e){if(b===selectedNode.value?.wellbore_id){targetRows.value=[];ElMessage.error(message(e))}}finally{if(request===targetRequest)targetLoading.value=false}}
+async function loadTargetPoints(){const p=managementWellGroupId.value,b=selectedNode.value?.wellbore_id;if(!p||!b)return;const request=++targetPointRequest;targetPointLoading.value=true;try{if(!actualVersions.value.some(v=>Number(v.survey_version_id)===Number(targetPointVersionId.value)))targetPointVersionId.value=actualVersions.value.find(v=>Number(v.is_current))?.survey_version_id||actualVersions.value[0]?.survey_version_id||null;const version=targetPointVersionId.value,rows=version?await listTrajectoryTargetPoints(p,b,version):[];if(request===targetPointRequest&&b===selectedNode.value?.wellbore_id)targetPointRows.value=rows||[]}catch(e){if(b===selectedNode.value?.wellbore_id){targetPointRows.value=[];ElMessage.error(message(e))}}finally{if(request===targetPointRequest)targetPointLoading.value=false}}
 
 function formatStationValue(value){if(value==null||value==='')return '—';if(typeof value==='string'&&!/^[-+]?\d+(\.\d+)?$/.test(value))return value;const n=Number(value);return Number.isFinite(n)?n.toFixed(3):String(value)}
 const canEditInlineTrajectory=computed(()=>{if(!inlineDetail.value||!selectedNode.value?.wellbore_id)return false;const status=selectedNode.value.engineering_status;const allowed=inlineDetail.value.trajectory_kind==='ACTUAL'?['DRILLING','SUSPENDED'].includes(status):['UNPLANNED','PLANNED','DRILLING','SUSPENDED'].includes(status);return canWriteTrajectory({wellbore_id:selectedNode.value.wellbore_id})&&allowed})
@@ -389,31 +389,31 @@ async function openWellboreFiles(){filesOpen.value=true;const previous=activeTab
 function showFiles(){filesOpen.value=true}
 function editTargetPoint(row){targetPointEdit.value={...row};targetPointOpen.value=true}
 async function saveTargetPoint(){if(!targetPointEdit.value)return;targetPointSaving.value=true;try{await saveTargetPointRecord(targetPointEdit.value,{versionId:targetPointVersionId.value,targetNo:targetPointEdit.value.target_no,md:targetPointEdit.value.md,inclination:targetPointEdit.value.inclination,azimuth:targetPointEdit.value.azimuth,tvd:targetPointEdit.value.tvd,north:targetPointEdit.value.north,east:targetPointEdit.value.east,closure_distance:targetPointEdit.value.closure_distance,closure_azimuth:targetPointEdit.value.closure_azimuth,offset:targetPointEdit.value.offset,longitudinal_offset:targetPointEdit.value.longitudinal_offset,lateral_offset:targetPointEdit.value.lateral_offset,remark:targetPointEdit.value.remark});targetPointOpen.value=false;await loadTargetPoints();ElMessage.success('入靶数据已保存')}catch(e){ElMessage.error(message(e))}finally{targetPointSaving.value=false}}
-async function deleteTargetPoint(row){try{await ElMessageBox.confirm(`确定删除入靶数据“${row.target_no}”？`,'删除入靶数据',{type:'warning'});await archiveTrajectoryTargetPoint(managementFieldId.value,selectedNode.value.wellbore_id,row.target_point_id,targetPointVersionId.value);await loadTargetPoints();ElMessage.success('入靶数据已删除')}catch(e){if(e!=='cancel')ElMessage.error(message(e))}}
+async function deleteTargetPoint(row){try{await ElMessageBox.confirm(`确定删除入靶数据“${row.target_no}”？`,'删除入靶数据',{type:'warning'});await archiveTrajectoryTargetPoint(managementWellGroupId.value,selectedNode.value.wellbore_id,row.target_point_id,targetPointVersionId.value);await loadTargetPoints();ElMessage.success('入靶数据已删除')}catch(e){if(e!=='cancel')ElMessage.error(message(e))}}
 function geometryObject(row){let value=row?.geometry;try{if(typeof value==='string')value=JSON.parse(value)}catch{value={}};return value||{}}
 function targetNumber(value){return value==null||value===''?null:Number(value)}
 function openTargetDialog(row=null){const g=geometryObject(row),shape=typeof g.shape==='object'?{...g,...g.shape}:g,t=typeof row?.tolerance==='string'?JSON.parse(row.tolerance||'{}'):row?.tolerance||{};const raw=String(shape.type||g.shape||row?.target_type||'CIRCLE').toUpperCase();const type=/BOX|RECT|盒|长方体/.test(raw)?'BOX':/SPHERE|球/.test(raw)?'SPHERE':raw==='ELLIPSE'?null:'CIRCLE';targetEditId.value=row?.target_id||null;Object.assign(targetForm,{name:row?.target_name||'',type,elevation:targetNumber(g.elevation),north:targetNumber(g.north),east:targetNumber(g.east),tvd:targetNumber(g.tvd),radius:targetNumber(shape.radius_m??shape.radius??t.radius),longitudinalTolerance:targetNumber(shape.longitudinal_tolerance_m??(shape.length_m??shape.length)/2),lateralTolerance:targetNumber(shape.lateral_tolerance_m??(shape.width_m??shape.width)/2),verticalTolerance:targetNumber(shape.vertical_tolerance_m??(shape.height_m??shape.height)/2),axisAzimuth:Number(shape.axis_azimuth_deg||0),dipAngle:Number(shape.dip_angle||0),dipDirection:Number(shape.dip_direction||0),remark:g.remark||''});targetOpen.value=true}
-async function saveTarget(){if(!targetForm.name.trim())return ElMessage.warning('请输入靶区名称');let geometry;try{geometry=targetGeometry(targetForm)}catch(e){return ElMessage.warning(e.message)}const tolerance=targetForm.type==='BOX'?{longitudinal_tolerance_m:targetForm.longitudinalTolerance,lateral_tolerance_m:targetForm.lateralTolerance,vertical_tolerance_m:targetForm.verticalTolerance}:{radius:targetForm.radius};targetSaving.value=true;try{const body={name:targetForm.name.trim(),type:targetForm.type,geometry,tolerance};if(targetEditId.value)await updateTarget(managementFieldId.value,targetEditId.value,body);else await createTarget(managementFieldId.value,selectedNode.value.wellbore_id,body);targetOpen.value=false;await loadTargets();ElMessage.success('靶区数据已保存')}catch(e){ElMessage.error(message(e))}finally{targetSaving.value=false}}
-async function commandTarget(command,row){if(command==='edit')return openTargetDialog(row);if(command==='delete'){try{await ElMessageBox.confirm(`确定删除“${row.target_name}”？`,'删除靶区',{type:'warning'});await archiveTarget(managementFieldId.value,row.target_id);await loadTargets();ElMessage.success('靶区已删除')}catch(e){if(e!=='cancel')ElMessage.error(message(e))}}}
+async function saveTarget(){if(!targetForm.name.trim())return ElMessage.warning('请输入靶区名称');let geometry;try{geometry=targetGeometry(targetForm)}catch(e){return ElMessage.warning(e.message)}const tolerance=targetForm.type==='BOX'?{longitudinal_tolerance_m:targetForm.longitudinalTolerance,lateral_tolerance_m:targetForm.lateralTolerance,vertical_tolerance_m:targetForm.verticalTolerance}:{radius:targetForm.radius};targetSaving.value=true;try{const body={name:targetForm.name.trim(),type:targetForm.type,geometry,tolerance};if(targetEditId.value)await updateTarget(managementWellGroupId.value,targetEditId.value,body);else await createTarget(managementWellGroupId.value,selectedNode.value.wellbore_id,body);targetOpen.value=false;await loadTargets();ElMessage.success('靶区数据已保存')}catch(e){ElMessage.error(message(e))}finally{targetSaving.value=false}}
+async function commandTarget(command,row){if(command==='edit')return openTargetDialog(row);if(command==='delete'){try{await ElMessageBox.confirm(`确定删除“${row.target_name}”？`,'删除靶区',{type:'warning'});await archiveTarget(managementWellGroupId.value,row.target_id);await loadTargets();ElMessage.success('靶区已删除')}catch(e){if(e!=='cancel')ElMessage.error(message(e))}}}
 async function commandTrajectory(command,row){if(command==='data'||command==='visual')return showTrajectoryVersion(row);if(command==='original')return exportSource(row,'ORIGINAL');if(command==='source')return exportSource(row,'PATCHED');if(command==='current')return activateTrajectory(row);if(command==='edit')return catalogData.value?.openDesignEditor(row)}
-function commandFile(command,row){if(command==='rename')return editFileDisplayName(managementFieldId.value,row,loadContents);if(command==='export')return download(row);if(command==='preview')return showSourceContent(row);if(command==='status')return changeFileStatus(row);if(command==='delete')return deleteFile(row)}
+function commandFile(command,row){if(command==='rename')return editFileDisplayName(managementWellGroupId.value,row,loadContents);if(command==='export')return download(row);if(command==='preview')return showSourceContent(row);if(command==='status')return changeFileStatus(row);if(command==='delete')return deleteFile(row)}
 async function exportSelectedFiles(){
   const rows=fileSelection.value.filter(row=>row?.source_id)
   if(!rows.length)return ElMessage.warning('请先选择要导出的文件')
   if(rows.length===1)return download(rows[0])
-  if(!managementFieldId.value||!selectedNode.value?.node_id)return ElMessage.error('当前工程层级缺少可用井场，无法批量导出')
+  if(!managementWellGroupId.value||!selectedNode.value?.node_id)return ElMessage.error('当前工程层级缺少可用井组，无法批量导出')
   try{
-    const blob=await exportLibraryFiles(managementFieldId.value,selectedNode.value.node_id,rows.map(row=>row.source_id))
+    const blob=await exportLibraryFiles(managementWellGroupId.value,selectedNode.value.node_id,rows.map(row=>row.source_id))
     const levelName=String(nodeLabel(selectedNode.value)||'工程项目').replace(/[\\/:*?"<>|]/g,'_').trim()||'工程项目'
     downloadBlob(blob,`${levelName}_工程资料.zip`)
   }catch(e){ElMessage.error(message(e))}
 }
 async function changeFileStatus(row){fileStatusRow.value=row;fileStatus.value=row.file_usage_state||'ACTIVE';fileStatusOpen.value=true}
-async function saveFileStatus(){try{const impact=await engineeringFileImpact(managementFieldId.value,fileStatusRow.value.document_id,fileStatusRow.value.document_file_id);if(fileStatus.value!=='ACTIVE'&&impact.blocked){await ElMessageBox.alert(impact.reason,'无法修改状态',{type:'warning'});return}await updateLibraryFileStatus(managementFieldId.value,fileStatusRow.value.document_id,fileStatus.value,fileStatusRow.value.document_file_id);fileStatusOpen.value=false;await loadContents();ElMessage.success('文件状态已修改')}catch(e){ElMessage.error(message(e))}}
-async function deleteFile(row){try{const impact=await engineeringFileImpact(managementFieldId.value,row.document_id,row.document_file_id);if(impact.blocked){await ElMessageBox.alert(impact.reason,'无法删除文件',{type:'warning'});return}await ElMessageBox.confirm(`删除“${displayFileName(row)}”第${row.edition_no}版？`,'删除文件',{type:'warning'});await deleteEngineeringDocument(managementFieldId.value,row.document_id,row.document_file_id);await loadContents();ElMessage.success('文件已删除')}catch(e){if(!['cancel','close'].includes(e))ElMessage.error(message(e))}}
+async function saveFileStatus(){try{const impact=await engineeringFileImpact(managementWellGroupId.value,fileStatusRow.value.document_id,fileStatusRow.value.document_file_id);if(fileStatus.value!=='ACTIVE'&&impact.blocked){await ElMessageBox.alert(impact.reason,'无法修改状态',{type:'warning'});return}await updateLibraryFileStatus(managementWellGroupId.value,fileStatusRow.value.document_id,fileStatus.value,fileStatusRow.value.document_file_id);fileStatusOpen.value=false;await loadContents();ElMessage.success('文件状态已修改')}catch(e){ElMessage.error(message(e))}}
+async function deleteFile(row){try{const impact=await engineeringFileImpact(managementWellGroupId.value,row.document_id,row.document_file_id);if(impact.blocked){await ElMessageBox.alert(impact.reason,'无法删除文件',{type:'warning'});return}await ElMessageBox.confirm(`删除“${displayFileName(row)}”第${row.edition_no}版？`,'删除文件',{type:'warning'});await deleteEngineeringDocument(managementWellGroupId.value,row.document_id,row.document_file_id);await loadContents();ElMessage.success('文件已删除')}catch(e){if(!['cancel','close'].includes(e))ElMessage.error(message(e))}}
 async function selectNode(n){
   selectedNode.value=n;fileSelection.value=[];query.pageNum=1;query.keyword='';query.role='';query.trajectoryKind='';targetPointVersionId.value=null;targetPointRows.value=[]
-  activeTab.value=['BLOCK','FIELD','WELL','WELLBORE'].includes(n.node_type)?'basicData':'files'
+  activeTab.value=['BLOCK','WELL_GROUP','WELL','WELLBORE'].includes(n.node_type)?'basicData':'files'
   files.value=[];revisions.value=[];children.value=[];trajectoryVersions.value=[]
   await nextTick();treeRef.value?.setCurrentKey(n.node_id)
   await loadContents()
@@ -422,12 +422,12 @@ function selectChild(row){return selectNode(nodes.value.find(n=>Number(n.node_id
 function openNodeDialog(type){
   try{
     const target=catalogCreationTarget(selectedNode.value,nodes.value,typeof type==='string'?type:childTypes.value[0])
-    if(target.nodeType==='FIELD'){
-      catalogTarget.value=target;catalogMode.value='create';catalogType.value='field'
+    if(target.nodeType==='WELL_GROUP'){
+      catalogTarget.value=target;catalogMode.value='create';catalogType.value='well_group'
       Object.assign(catalogForm,emptyCatalogForm());catalogOpen.value=true;return
     }
     nodeTarget.value=target
-    Object.assign(nodeForm,{nodeType:target.nodeType,name:'',code:'',parentId:target.parentId,fieldId:target.fieldId,parentWellboreId:null,entityKind:'WELL',engineeringStatus:''})
+    Object.assign(nodeForm,{nodeType:target.nodeType,name:'',code:'',parentId:target.parentId,wellGroupId:target.wellGroupId,parentWellboreId:null,entityKind:'WELL',engineeringStatus:''})
     nodeOpen.value=true
   }catch(e){ElMessage.warning(message(e))}
 }
@@ -437,20 +437,20 @@ async function saveNode(){
   if(nodeForm.nodeType==='WELLBORE'&&!statusLabels[nodeForm.engineeringStatus])return ElMessage.warning('请选择井眼状态')
   if(!nodeForm.name.trim())return ElMessage.warning(`请输入${nameLabel(nodeForm.nodeType)}`)
   const target=nodeTarget.value
-  if(!target?.fieldId||!target.parentId)return ElMessage.warning('请重新选择所属工程目录')
+  if(!target?.wellGroupId||!target.parentId)return ElMessage.warning('请重新选择所属工程目录')
   saving.value=true
   try{
-    const payload={...nodeForm,name:nodeForm.name.trim(),fieldId:target.fieldId,parentId:target.parentId,nodeType:target.nodeType}
+    const payload={...nodeForm,name:nodeForm.name.trim(),wellGroupId:target.wellGroupId,parentId:target.parentId,nodeType:target.nodeType}
     if(target.nodeType!=='WELLBORE')delete payload.engineeringStatus
-    const created=await createLibraryNode(target.fieldId,payload)
+    const created=await createLibraryNode(target.wellGroupId,payload)
     nodeOpen.value=false;await load();const row=nodes.value.find(n=>Number(n.node_id)===Number(created.node_id));if(row)await selectNode(row)
     ElMessage.success(`${nodeTypeLabels[target.nodeType]}已新增`)
   }catch(e){ElMessage.error(message(e))}finally{saving.value=false}
 }
 function openEditDialog(){
   const n=selectedNode.value;if(!n)return
-  if(['BLOCK','FIELD'].includes(n.node_type)){
-    catalogTarget.value={node:{...n},path:nodePath(n).map(item=>({...item}))};catalogMode.value='edit';catalogType.value=n.node_type==='BLOCK'?'block':'field'
+  if(['BLOCK','WELL_GROUP'].includes(n.node_type)){
+    catalogTarget.value={node:{...n},path:nodePath(n).map(item=>({...item}))};catalogMode.value='edit';catalogType.value=n.node_type==='BLOCK'?'block':'well_group'
     Object.assign(catalogForm,{...emptyCatalogForm(),code:n.node_code||'',name:n.node_name||'',province:n.province||'',authorizedUser:n.authorized_user||'',location:n.location||'',operatorName:n.operator_name||'',structuralPosition:n.structural_position||'',constructionStatus:n.construction_status||'UNPLANNED',enabled:n.enabled==null?'1':String(n.enabled),description:n.description||''});catalogOpen.value=true;return
   }
   editTarget.value={...n};Object.assign(editForm,{wellMetadata:{...(n.well_metadata||{})},name:nodeLabel(n),code:n.node_code||n.wellbore_code||'',status:n.status,expectedVersion:n.row_version,engineeringStatus:statusLabels[selectionStatus(n)]?selectionStatus(n):'',wellType:n.well_type||'',location:n.well_location||n.location||'',province:n.well_metadata?.province||'',coordinateSystem:n.well_metadata?.coordinate_system||'LOCAL_ENU',wellheadN:n.wellhead_n??null,wellheadE:n.wellhead_e??null,wellheadTvd:n.wellhead_tvd??null,magneticDeclination:n.magnetic_declination??null,meridianConvergence:n.meridian_convergence??null,operatorName:n.well_operator_name||n.operator_name||'',structuralPosition:n.well_structural_position||n.structural_position||''});editOpen.value=true
@@ -473,12 +473,12 @@ async function saveEdit(){
     }
     const {engineeringStatus,code}=editForm
     if(target.node_type==='WELLBORE'&&!code?.trim())return ElMessage.warning('请输入井眼编码')
-    await updateLibraryNode(target.field_id,target.node_id,payload);editOpen.value=false;await load();ElMessage.success('已保存')
+    await updateLibraryNode(target.well_group_id,target.node_id,payload);editOpen.value=false;await load();ElMessage.success('已保存')
   }catch(e){ElMessage.error(message(e))}finally{saving.value=false}
 }
 async function saveCatalog(){
   if(saving.value)return
-  const required=[['code','编码'],['name',catalogType.value==='block'?'区块名称':'井场名称'],['province','省份'],['authorizedUser','授权用户']]
+  const required=[['code','编码'],['name',catalogType.value==='block'?'区块名称':'井组名称'],['province','省份'],['authorizedUser','授权用户']]
   const missing=required.find(([key])=>String(catalogForm[key]??'').trim()==='')
   if(missing)return ElMessage.warning(`请填写${missing[1]}`)
   saving.value=true
@@ -487,37 +487,37 @@ async function saveCatalog(){
     const payload={location:catalogForm.location,operatorName:catalogForm.operatorName,structuralPosition:catalogForm.structuralPosition,description:catalogForm.description,province:catalogForm.province,authorizedUser:catalogForm.authorizedUser,constructionStatus:catalogForm.constructionStatus,enabled:catalogForm.enabled}
     if(catalogMode.value==='create'){
       if(catalogType.value==='block')await createDrillingBlock({blockCode:catalogForm.code,blockName:catalogForm.name,...payload})
-      else {if(!target?.blockId)throw new Error('请先选择所属区块');await createDrillingField({blockId:target.blockId,fieldCode:catalogForm.code,fieldName:catalogForm.name,...payload})}
+      else {if(!target?.blockId)throw new Error('请先选择所属区块');await createDrillingWellGroup({blockId:target.blockId,wellGroupCode:catalogForm.code,wellGroupName:catalogForm.name,...payload})}
     }else if(catalogType.value==='block')await updateDrillingBlock(n.block_id,{blockName:catalogForm.name,...payload})
-    else await updateDrillingField(n.field_id,{fieldName:catalogForm.name,...payload})
-    catalogOpen.value=false;await loadFields({basicOnly:true});await load();ElMessage.success('已保存')
+    else await updateDrillingWellGroup(n.well_group_id,{wellGroupName:catalogForm.name,...payload})
+    catalogOpen.value=false;await loadWellGroups({basicOnly:true});await load();ElMessage.success('已保存')
   }catch(e){ElMessage.error(message(e))}finally{saving.value=false}
 }
 async function deleteNode(row){
   if(!canDeleteNode(row))return
-  try{const impact=await libraryDeleteImpact(Number(row.field_id),Number(row.node_id));if(impact.blocked)throw new Error(impact.blockReason||'该工程节点禁止删除');await ElMessageBox.confirm(`删除“${nodeLabel(row)}”将隐藏 ${impact.descendantCount||0} 个下级节点、${impact.wellCount||0} 口井及其文件、轨迹和关联数据；原始文件仍保留在归档中。是否继续？`,'删除工程节点',{type:'warning',confirmButtonText:'删除',cancelButtonText:'取消'});await archiveLibraryNode(Number(row.field_id),Number(row.node_id));await load();ElMessage.success('工程节点已删除')}catch(e){if(e!=='cancel')ElMessage.error(message(e))}
+  try{const impact=await libraryDeleteImpact(Number(row.well_group_id),Number(row.node_id));if(impact.blocked)throw new Error(impact.blockReason||'该工程节点禁止删除');await ElMessageBox.confirm(`删除“${nodeLabel(row)}”将隐藏 ${impact.descendantCount||0} 个下级节点、${impact.wellCount||0} 口井及其文件、轨迹和关联数据；原始文件仍保留在归档中。是否继续？`,'删除工程节点',{type:'warning',confirmButtonText:'删除',cancelButtonText:'取消'});await archiveLibraryNode(Number(row.well_group_id),Number(row.node_id));await load();ElMessage.success('工程节点已删除')}catch(e){if(e!=='cancel')ElMessage.error(message(e))}
 }
 async function deleteSelectedNode(){
   const n=selectedNode.value;if(!n)return
   try{
-    let impact={descendantCount:0,wellCount:0,blocked:false,blockReason:''};if(n.node_type==='WELLBORE'||n.node_type==='WELL'||n.node_type==='PLAN'||n.node_type==='SURVEY')impact=await libraryDeleteImpact(Number(n.field_id),Number(n.node_id));if(impact.blocked)throw new Error(impact.blockReason);await ElMessageBox.confirm(`删除“${nodeLabel(n)}”将隐藏 ${impact.descendantCount||0} 个下级节点、${impact.wellCount||0} 口井及其文件、轨迹和关联数据；原始文件仍保留在归档中。是否继续？`,'删除工程项目',{type:'warning',confirmButtonText:'删除',cancelButtonText:'取消'})
+    let impact={descendantCount:0,wellCount:0,blocked:false,blockReason:''};if(n.node_type==='WELLBORE'||n.node_type==='WELL'||n.node_type==='PLAN'||n.node_type==='SURVEY')impact=await libraryDeleteImpact(Number(n.well_group_id),Number(n.node_id));if(impact.blocked)throw new Error(impact.blockReason);await ElMessageBox.confirm(`删除“${nodeLabel(n)}”将隐藏 ${impact.descendantCount||0} 个下级节点、${impact.wellCount||0} 口井及其文件、轨迹和关联数据；原始文件仍保留在归档中。是否继续？`,'删除工程项目',{type:'warning',confirmButtonText:'删除',cancelButtonText:'取消'})
     if(n.node_type==='BLOCK')await archiveDrillingBlock(n.block_id)
-    else if(n.node_type==='FIELD')await archiveDrillingField(n.field_id)
-    else await archiveLibraryNode(Number(n.field_id),Number(n.node_id))
-    selectedNode.value=null;await loadFields({basicOnly:true});await load();ElMessage.success('工程项目已删除')
+    else if(n.node_type==='WELL_GROUP')await archiveDrillingWellGroup(n.well_group_id)
+    else await archiveLibraryNode(Number(n.well_group_id),Number(n.node_id))
+    selectedNode.value=null;await loadWellGroups({basicOnly:true});await load();ElMessage.success('工程项目已删除')
   }catch(e){if(e!=='cancel')ElMessage.error(message(e))}
 }
 const uploadNodes=computed(()=>nodes.value.map(node=>({...node,label:nodeLabel(node),engineering_path:nodePath(node).map(nodeLabel).join(' / ')})))
 async function sourcesUploaded(rows){
   if(!rows.length)return
   const target=rows[0].target
-  const targetFieldId=Number(rows[0].source_field_id || rows[0].field_id || target?.field_id || managementFieldId.value || fieldId.value)
+  const targetWellGroupId=Number(rows[0].source_well_group_id || rows[0].well_group_id || target?.well_group_id || managementWellGroupId.value || wellGroupId.value)
   nodes.value=await catalogTree()||[]
   selectedNode.value=nodes.value.find(n=>Number(n.node_id)===Number(target?.node_id))||target
   activeTab.value='files';query.pageNum=1;query.keyword=''
-  await loadContents();reviewFieldId.value=targetFieldId;await nextTick();try{const key='drilling.lastImportTimings',timing=JSON.parse(localStorage.getItem(key)||'null');if(timing?.completed_at){timing.data_refresh_render_ms=Date.now()-new Date(timing.completed_at).getTime();timing.selection_to_data_display_ms=Date.now()-new Date(timing.started_at).getTime();lastImportTimingsJson.value=JSON.stringify(timing);localStorage.setItem(key,lastImportTimingsJson.value)}}catch(_){}
+  await loadContents();reviewWellGroupId.value=targetWellGroupId;await nextTick();try{const key='drilling.lastImportTimings',timing=JSON.parse(localStorage.getItem(key)||'null');if(timing?.completed_at){timing.data_refresh_render_ms=Date.now()-new Date(timing.completed_at).getTime();timing.selection_to_data_display_ms=Date.now()-new Date(timing.started_at).getTime();lastImportTimingsJson.value=JSON.stringify(timing);localStorage.setItem(key,lastImportTimingsJson.value)}}catch(_){}
 }
-async function showFileHistory(row){try{fileHistory.value=await libraryDocumentHistory(managementFieldId.value,row.document_id)||[];fileHistoryOpen.value=true}catch(e){ElMessage.error(message(e))}}
+async function showFileHistory(row){try{fileHistory.value=await libraryDocumentHistory(managementWellGroupId.value,row.document_id)||[];fileHistoryOpen.value=true}catch(e){ElMessage.error(message(e))}}
 
 
 
@@ -532,22 +532,22 @@ function numberText(value){return value==null?'—':Number(value).toFixed(2)}
 function showTrajectoryVersion(row){catalogData.value.show(row)}
 async function showTrajectoryParameters(row){
   try{
-    const detail=await trajectoryVersion(managementFieldId.value,row.survey_version_id)
+    const detail=await trajectoryVersion(managementWellGroupId.value,row.survey_version_id)
     trajectoryParametersDialog.value?.show(detail)
   }catch(e){ElMessage.error(message(e))}
 }
 async function loadTrajectoryParameters(){await loadContents()}
 function canPatchSource(row){const name=String(row.original_name||'').toLowerCase();return /\.(xlsx|xlsm|xls|docx|csv|tsv|txt|asc|dat|mwd|survey|xml|witsml)$/.test(name)||!name.includes('.')}
 function trajectoryExportName(row){const original=String(row.original_name||'trajectory');const dot=original.lastIndexOf('.');const suffix=dot>0&&dot<original.length-1?original.slice(dot):'';const well=String(row.well_name||row.wellbore_name||row.wellbore_code||'井眼').replace(/[\\/:*?"<>|]/g,'_');const type=row.trajectory_kind==='DESIGN'?'设计方案':'实测测斜';return `${well}_${type}_${row.version_no||1}${suffix}`}
-async function exportSource(row,mode,format='SOURCE',schema='CANONICAL'){try{const blob=await exportTrajectorySource(managementFieldId.value,row.survey_version_id,mode,activeTab.value,format,schema);const extension={csv:'csv',xlsx:'xlsx',witsml141:'xml',witsml20:'xml',las:'las',sqlite:'sqlite',sqlserver:'sql',wits0:'wits',wits1:'lis',wbp:'wbp'}[format];const original=trajectoryExportName(row);const name=extension?`${String(row.well_name||selectedNode.value?.well_name||row.wellbore_name||'井').replace(/[\\/:*?"<>|]/g,'_')}_${row.trajectory_kind==='DESIGN'?'设计方案':'实测测斜'}_${row.version_no||1}.${extension}`:original;downloadBlob(blob,name)}catch(e){ElMessage.error(message(e))}}
+async function exportSource(row,mode,format='SOURCE',schema='CANONICAL'){try{const blob=await exportTrajectorySource(managementWellGroupId.value,row.survey_version_id,mode,activeTab.value,format,schema);const extension={csv:'csv',xlsx:'xlsx',witsml141:'xml',witsml20:'xml',las:'las',sqlite:'sqlite',sqlserver:'sql',wits0:'wits',wits1:'lis',wbp:'wbp'}[format];const original=trajectoryExportName(row);const name=extension?`${String(row.well_name||selectedNode.value?.well_name||row.wellbore_name||'井').replace(/[\\/:*?"<>|]/g,'_')}_${row.trajectory_kind==='DESIGN'?'设计方案':'实测测斜'}_${row.version_no||1}.${extension}`:original;downloadBlob(blob,name)}catch(e){ElMessage.error(message(e))}}
 function showSourceContent(row){sourceOriginalPreview.value?.show(row)}
 async function activateTrajectory(row){
   if(!canWriteTrajectory(row))return
-  const targetFieldId=managementFieldId.value,versionId=row.survey_version_id
+  const targetWellGroupId=managementWellGroupId.value,versionId=row.survey_version_id
   const previous=trajectoryVersions.value.find(v=>Number(v.wellbore_id)===Number(row.wellbore_id)&&v.trajectory_kind===row.trajectory_kind&&Number(v.is_current))?.survey_version_id||null
   try{
     await ElMessageBox.confirm(`将 v${row.version_no} 设为该井眼的当前${row.trajectory_kind==='DESIGN'?'设计':'实测'}版本？`,'版本发布确认')
-    await activateTrajectoryVersion(targetFieldId,versionId,previous)
+    await activateTrajectoryVersion(targetWellGroupId,versionId,previous)
     await loadContents();ElMessage.success('当前数据版本已更新')
   }catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(message(e))}
 }
@@ -562,10 +562,10 @@ async function saveRevision(){
   if(saving.value||!catalogAccess(target,permissions.value).writeData)return
   if(!revisionForm.businessRevision||!revisionForm.note)return ElMessage.warning('修订号和修订说明不能为空')
   saving.value=true
-  try{await createLibraryRevision(target.field_id,target.node_id,{...revisionForm});revisionOpen.value=false;await loadContents();ElMessage.success('修订已创建')}
+  try{await createLibraryRevision(target.well_group_id,target.node_id,{...revisionForm});revisionOpen.value=false;await loadContents();ElMessage.success('修订已创建')}
   catch(e){ElMessage.error(message(e))}finally{saving.value=false}
 }
-function showRevision(row){revisionDetail.value=row;revisionDetailOpen.value=true;libraryRevision(managementFieldId.value,row.revision_id).then(v=>{revisionDetail.value=v}).catch(e=>ElMessage.error(message(e)))}
+function showRevision(row){revisionDetail.value=row;revisionDetailOpen.value=true;libraryRevision(managementWellGroupId.value,row.revision_id).then(v=>{revisionDetail.value=v}).catch(e=>ElMessage.error(message(e)))}
 function openDataLink(row){
   if(!access.value.writeData)return
   const node={...selectedNode.value},kind=node.node_type==='PLAN'?'DESIGN':'ACTUAL'
@@ -577,16 +577,16 @@ async function saveDataLink(){
   if(saving.value||!catalogAccess(target?.node,permissions.value).writeData)return
   if(!target.versions.some(v=>v.survey_version_id===selectedDataVersionId.value))return ElMessage.warning('请选择当前井眼对应用途的轨迹数据版本')
   saving.value=true
-  try{await attachRevisionData(target.node.field_id,selectedRevisionId.value,selectedDataVersionId.value,selectedDataLabel.value||'轨迹数据');dataLinkOpen.value=false;await loadContents();ElMessage.success('轨迹数据已关联')}
+  try{await attachRevisionData(target.node.well_group_id,selectedRevisionId.value,selectedDataVersionId.value,selectedDataLabel.value||'轨迹数据');dataLinkOpen.value=false;await loadContents();ElMessage.success('轨迹数据已关联')}
   catch(e){ElMessage.error(message(e))}finally{saving.value=false}
 }
 async function publishRevision(row){
   if(!access.value.writeData)return
-  const targetFieldId=managementFieldId.value,revisionId=row.revision_id,expectedRevisionId=row.published_revision_id||null
-  try{await ElMessageBox.confirm('发布后将作为该成果当前业务版本，是否继续？','发布确认');await activateLibraryRevision(targetFieldId,revisionId,{expectedRevisionId,note:'工程人员确认发布'});await loadContents();ElMessage.success('已发布')}
+  const targetWellGroupId=managementWellGroupId.value,revisionId=row.revision_id,expectedRevisionId=row.published_revision_id||null
+  try{await ElMessageBox.confirm('发布后将作为该成果当前业务版本，是否继续？','发布确认');await activateLibraryRevision(targetWellGroupId,revisionId,{expectedRevisionId,note:'工程人员确认发布'});await loadContents();ElMessage.success('已发布')}
   catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(message(e))}
 }
-async function download(row){try{downloadBlob(await downloadSourceOriginal(row.source_field_id||managementFieldId.value,row.source_id),row.original_name)}catch(e){ElMessage.error(message(e))}}
+async function download(row){try{downloadBlob(await downloadSourceOriginal(row.source_well_group_id||managementWellGroupId.value,row.source_id),row.original_name)}catch(e){ElMessage.error(message(e))}}
 </script>
 <style scoped>
 .well-edit-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));column-gap:24px}.well-edit-form .edit-location{grid-column:1/-1}.well-edit-form :deep(.el-input-number),.well-edit-form :deep(.el-select){width:100%}

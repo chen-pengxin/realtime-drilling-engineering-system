@@ -11,7 +11,7 @@ class SavedPlanCollisionReviewTest {
   static class MemoryDb extends JdbcTemplate {
     Map<String,Object> row;int writes;
     @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
-      assertTrue(sql.contains("plan_id=? AND field_id=?"));
+      assertTrue(sql.contains("plan_id=? AND well_group_id=?"));
       assertArrayEquals(new Object[]{45L,13L},args);
       return row==null?List.of():List.of(row);
     }

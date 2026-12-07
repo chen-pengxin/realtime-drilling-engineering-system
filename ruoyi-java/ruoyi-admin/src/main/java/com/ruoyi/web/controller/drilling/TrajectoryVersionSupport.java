@@ -37,7 +37,7 @@ public class TrajectoryVersionSupport {
 
   /** Internal storage sequence; never shown as the public trajectory number. */
   public int nextSnapshotNumber(Long well) {
-    var latest=db.queryForList("SELECT version_no FROM drilling_survey_version WHERE well_id=? ORDER BY version_no DESC LIMIT 1 FOR UPDATE",Integer.class,well);
+    var latest=db.queryForList("SELECT version_no FROM drilling_trajectory_version WHERE well_id=? ORDER BY version_no DESC LIMIT 1 FOR UPDATE",Integer.class,well);
     return latest.isEmpty()?1:latest.get(0)+1;
   }
 
@@ -47,7 +47,7 @@ public class TrajectoryVersionSupport {
     Long previous=automation==null?null:head(bore,kind);
     Integer valid =
         db.queryForObject(
-            "SELECT COUNT(*) FROM drilling_trajectory_version t JOIN drilling_survey_version s ON"
+            "SELECT COUNT(*) FROM drilling_trajectory_version t JOIN drilling_trajectory_version s ON"
                 + " s.survey_version_id=t.survey_version_id WHERE t.survey_version_id=? AND"
                 + " t.wellbore_id=? AND t.trajectory_kind=? AND s.well_id=?",
             Integer.class,
@@ -56,7 +56,7 @@ public class TrajectoryVersionSupport {
             kind,
             well);
     if (valid == null || valid != 1) throw new IllegalArgumentException("当前版本与井眼/轨道类型不符");
-    Integer unavailable=db.queryForObject("SELECT COUNT(*) FROM drilling_survey_version v JOIN data_file f ON f.file_id=v.source_file_id WHERE v.survey_version_id=? AND (f.status='DELETED' OR (EXISTS(SELECT 1 FROM drilling_source_document sd JOIN drilling_engineering_document_file df ON df.source_id=sd.source_id JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE sd.file_id=f.file_id AND n.wellbore_id=? AND df.usage_state IN ('FORBIDDEN','WITHDRAWN','DELETED')) AND NOT EXISTS(SELECT 1 FROM drilling_source_document sd JOIN drilling_engineering_document_file df ON df.source_id=sd.source_id JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE sd.file_id=f.file_id AND n.wellbore_id=? AND df.usage_state IN ('ACTIVE','HISTORICAL','DRAFT'))))",Integer.class,version,bore,bore);
+    Integer unavailable=db.queryForObject("SELECT COUNT(*) FROM drilling_trajectory_version v JOIN data_file f ON f.file_id=v.source_file_id WHERE v.survey_version_id=? AND (f.status='DELETED' OR (EXISTS(SELECT 1 FROM drilling_file_source sd JOIN drilling_engineering_document_file df ON df.source_id=sd.source_id JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE sd.file_id=f.file_id AND n.wellbore_id=? AND df.usage_state IN ('FORBIDDEN','WITHDRAWN','DELETED')) AND NOT EXISTS(SELECT 1 FROM drilling_file_source sd JOIN drilling_engineering_document_file df ON df.source_id=sd.source_id JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE sd.file_id=f.file_id AND n.wellbore_id=? AND df.usage_state IN ('ACTIVE','HISTORICAL','DRAFT'))))",Integer.class,version,bore,bore);
     if(unavailable!=null&&unavailable>0)throw new IllegalArgumentException("所选版本的来源文件已停用或删除，不能设为当前版本");
     db.update(
         "INSERT INTO drilling_trajectory_head(wellbore_id,trajectory_kind,survey_version_id)"
@@ -64,15 +64,15 @@ public class TrajectoryVersionSupport {
         bore,
         kind,
         version);
-    db.update("UPDATE drilling_engineering_document_file df JOIN drilling_source_document sd ON sd.source_id=df.source_id JOIN drilling_survey_version s ON s.source_file_id=sd.file_id JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id SET df.usage_state='ACTIVE' WHERE s.survey_version_id=? AND n.wellbore_id=? AND df.usage_state IN ('DRAFT','HISTORICAL')",version,bore);
+    db.update("UPDATE drilling_engineering_document_file df JOIN drilling_file_source sd ON sd.source_id=df.source_id JOIN drilling_trajectory_version s ON s.source_file_id=sd.file_id JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id SET df.usage_state='ACTIVE' WHERE s.survey_version_id=? AND n.wellbore_id=? AND df.usage_state IN ('DRAFT','HISTORICAL')",version,bore);
     // is_current remains the selected actual bore for legacy realtime clients.
     // Other bores' independent ACTUAL/DESIGN heads are never removed.
     if ("ACTUAL".equals(kind)) {
       db.update(
-          "UPDATE drilling_survey_version SET is_current='0' WHERE well_id=? AND is_current='1'",
+          "UPDATE drilling_trajectory_version SET is_current='0' WHERE well_id=? AND is_current='1'",
           well);
       db.update(
-          "UPDATE drilling_survey_version SET is_current='1' WHERE survey_version_id=?", version);
+          "UPDATE drilling_trajectory_version SET is_current='1' WHERE survey_version_id=?", version);
     }
     if(automation!=null&&!Objects.equals(previous,version))automation.changed(bore,kind,version);
   }
@@ -90,7 +90,7 @@ public class TrajectoryVersionSupport {
 
   private void registerActualSnapshot(Long version,Long parent,String mode,Double affectedFrom,Long initialBore) {
     var snapshot =
-        db.queryForMap("SELECT * FROM drilling_survey_version WHERE survey_version_id=?", version);
+        db.queryForMap("SELECT * FROM drilling_trajectory_version WHERE survey_version_id=?", version);
     Long well = SourceRegistryController.id(snapshot.get("well_id"));
     Long bore = null;
     Map<String, Object> reference = new LinkedHashMap<>();
@@ -128,7 +128,7 @@ public class TrajectoryVersionSupport {
       reference.put("reference_status", "LEGACY_REVIEW_REQUIRED");
     }
     db.update(
-        "INSERT IGNORE INTO drilling_field_wellbore(field_id,wellbore_id) SELECT field_id,?"
+        "INSERT IGNORE INTO drilling_well_group_wellbore(well_group_id,wellbore_id) SELECT well_group_id,?"
             + " FROM drilling_well WHERE well_id=?",
         bore,
         well);
@@ -137,12 +137,12 @@ public class TrajectoryVersionSupport {
     if("REALTIME".equals(snapshot.get("source_format")) && metadata.get("realtime_series_key")!=null
         && metadata.get("data_version_no")==null) {
       metadata.put("data_version_no",publicNumber);
-      db.update("UPDATE drilling_survey_version SET quality_summary_json=? WHERE survey_version_id=?",JSON.toJSONString(metadata),version);
+      db.update("UPDATE drilling_trajectory_version SET quality_summary_json=? WHERE survey_version_id=?",JSON.toJSONString(metadata),version);
     }
     db.update(
         "INSERT INTO"
             + " drilling_trajectory_version(survey_version_id,wellbore_id,trajectory_kind,trajectory_version_no,content_sha256,reference_json,quality_status,label)"
-            + " VALUES(?,?,'ACTUAL',?,?,?,?,?)",
+            + " VALUES(?,?,'ACTUAL',?,?,?,?,?) ON DUPLICATE KEY UPDATE wellbore_id=VALUES(wellbore_id),trajectory_kind=VALUES(trajectory_kind),trajectory_version_no=VALUES(trajectory_version_no),content_sha256=VALUES(content_sha256),reference_json=VALUES(reference_json),quality_status=VALUES(quality_status),label=VALUES(label)",
         version,
         bore,
         publicNumber,

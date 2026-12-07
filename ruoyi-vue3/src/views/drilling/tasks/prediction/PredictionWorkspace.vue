@@ -86,10 +86,10 @@ import {trajectoryIdentity} from '@/utils/wellboreHierarchy'
 import {drillingTargets,noDrillingTargetMessage,drillingStageNotice} from '@/utils/drillingTarget'
 import TrajectoryViewSettings from '../../layout/TrajectoryViewSettings.vue'
 import {provideTrajectoryAppearance} from '../../composables/useTrajectoryAppearance'
-const { fieldId, selectedWellboreId, wells, configForm, loadFields, loadFieldContext } = useDrillingContext()
+const { wellGroupId, selectedWellboreId, wells, configForm, loadWellGroups, loadWellGroupContext } = useDrillingContext()
 const neighborTracks=ref([]),referenceFrame=ref(null)
 const bores=ref([]),boreId=ref(null),measuredPlot=ref([]),wellId=ref(null), versionId=ref(null), versions=ref([]), measured=ref([]), task=ref(null), models=ref([]), learning=ref(null)
-const boreLabel=b=>[b?.block_name,b?.field_name,b?.well_name||b?.well_code,b?.wellbore_name||b?.wellbore_code].filter(Boolean).join(' / ')
+const boreLabel=b=>[b?.block_name,b?.well_group_name,b?.well_name||b?.well_code,b?.wellbore_name||b?.wellbore_code].filter(Boolean).join(' / ')
 const busy=ref(false), error=ref(''), autoFollow=ref(true), showMeasured=ref(true), showPredicted=ref(true), activeView=ref('3d'), updatedAt=ref('—')
 const loadingTargets=ref(true)
 const form=reactive({step:9,device:'auto'})
@@ -98,7 +98,7 @@ const predictionPending=ref(false)
 const settingsOpen=ref(false),appearance=provideTrajectoryAppearance('prediction')
 const markers=ref(false),showTargets=ref(false),showStartPoint=ref(false),grid=ref(true),legend=ref(true),azimuth=ref(0)
 const selectedBore=computed(()=>bores.value.find(b=>Number(b.wellbore_id)===Number(boreId.value))||{})
-const targetBores=computed(()=>drillingTargets(bores.value,fieldId.value))
+const targetBores=computed(()=>drillingTargets(bores.value,wellGroupId.value))
 const stageNotice=computed(()=>drillingStageNotice(bores.value))
 const targetEligible=computed(()=>targetBores.value.some(b=>Number(b.wellbore_id)===Number(boreId.value)))
 const actualStyle=computed(()=>appearance.styleFor({...trajectoryIdentity(selectedBore.value),kind:'ACTUAL'}))
@@ -108,7 +108,7 @@ const currentVersion=computed(()=>versions.value.find(row=>Number(row.survey_ver
 const latest=computed(()=>measured.value.at(-1))
 const predictionRange=computed(()=>predictionDistances({...configForm.algorithmDefaults.prediction,...(task.value?.result?.sensor_offset_m!=null?{sensorOffsetM:task.value.result.sensor_offset_m}:{})}))
 watch(()=>predictionRange.value.trend,value=>{form.step=value;clearPrediction()},{immediate:true})
-const historyState=useTaskHistory(fieldId,boreId,'PREDICTION',taskHistory)
+const historyState=useTaskHistory(wellGroupId,boreId,'PREDICTION',taskHistory)
 const {loadHistory,showHistory:openPredictionHistory}=historyState
 const builtin=ref(null)
 const builtinTraining=computed(()=>builtin.value?.training?.[String(boreId.value)]||{})
@@ -138,7 +138,7 @@ function attitudeAt(step) {
 }
 async function changeWell() {
   clearPrediction()
-  const run=generation, id=fieldId.value
+  const run=generation, id=wellGroupId.value
   measured.value=[];measuredPlot.value=[];neighborTracks.value=[];referenceFrame.value=null;versions.value=[];versionId.value=null;wellId.value=null
   const selected=targetBores.value.find(b=>Number(b.wellbore_id)===Number(boreId.value))
   if(!selected)return
@@ -153,7 +153,7 @@ async function changeWell() {
 async function changeVersion() {
   const run=++generation
   if(!versionId.value) return
-  const detail=await trajectoryVersion(fieldId.value,versionId.value)
+  const detail=await trajectoryVersion(wellGroupId.value,versionId.value)
   if(run!==generation) return
   referenceFrame.value=detail.reference
   measuredPlot.value=detail.plot_stations||[]
@@ -162,12 +162,12 @@ async function changeVersion() {
   updatedAt.value=new Date().toLocaleTimeString('zh-CN')
 }
 async function loadNeighbors(run=generation){
-  const field=fieldId.value,bore=boreId.value,version=versionId.value
+  const field=wellGroupId.value,bore=boreId.value,version=versionId.value
   if(!field||!bore||!version){neighborTracks.value=[];return}
   const links=await boreNeighbors(field,bore)
   const selected=links.filter(isEvaluationNeighbor)
   const rows=await Promise.all(selected.map(n=>trajectoryVersion(field,n.survey_version_id,version)))
-  if(disposed||run!==generation||field!==fieldId.value||bore!==boreId.value||version!==versionId.value)return
+  if(disposed||run!==generation||field!==wellGroupId.value||bore!==boreId.value||version!==versionId.value)return
   neighborTracks.value=rows.map((v,i)=>({...trajectoryIdentity(selected[i]),id:`neighbor-${v.wellbore_id}`,kind:'NEIGHBOR',trajectory_kind:v.trajectory_kind,label:selected[i].wellbore_name||selected[i].well_name,survey_version_id:v.survey_version_id,points:v.plot_stations||v.stations}))
 }
 async function runPrediction() {
@@ -175,7 +175,7 @@ async function runPrediction() {
   const run=generation
   busy.value=true; error.value='';predictionPending.value=true
   try {
-    const result=await startPrediction({field_id:fieldId.value,well_id:wellId.value,survey_version_id:versionId.value,prediction_step:form.step,device:form.device,input_summary:{source:'prediction-workspace'}})
+    const result=await startPrediction({well_group_id:wellGroupId.value,well_id:wellId.value,survey_version_id:versionId.value,prediction_step:form.step,device:form.device,input_summary:{source:'prediction-workspace'}})
     if(disposed||run!==generation||!targetEligible.value) return
     task.value=result;predictionPending.value=false
     if(result.status!=='SUCCEEDED') error.value=result.result?.message||'模型未返回预测结果'
@@ -186,9 +186,9 @@ async function runPrediction() {
 }
 async function loadCurrentPrediction() {
   if(disposed||!targetEligible.value||!versionId.value)return
-  const id=fieldId.value,bore=boreId.value,version=versionId.value,run=generation
-  const saved=await request({url:`/api/drilling/fields/${id}/automation/latest`,params:{wellboreId:bore,includeProfiles:false},silentError:true})
-  if(disposed||id!==fieldId.value||bore!==boreId.value||version!==versionId.value||run!==generation)return
+  const id=wellGroupId.value,bore=boreId.value,version=versionId.value,run=generation
+  const saved=await request({url:`/api/drilling/well-groups/${id}/automation/latest`,params:{wellboreId:bore,includeProfiles:false},silentError:true})
+  if(disposed||id!==wellGroupId.value||bore!==boreId.value||version!==versionId.value||run!==generation)return
   const next=saved.prediction
   if(next?.input_is_current!==false&&next?.status==='SUCCEEDED'&&Number(next.survey_version_id)===Number(version)){
     // A manual run also publishes a result event. That event must not
@@ -206,17 +206,17 @@ async function loadCurrentPrediction() {
   }
 }
 async function refresh() {
-  if(!fieldId.value) return
-  const request=++refreshGeneration, id=fieldId.value
+  if(!wellGroupId.value) return
+  const request=++refreshGeneration, id=wellGroupId.value
   pendingSourceUpdate=null
   refreshing=true
   try {
-    await loadFieldContext()
+    await loadWellGroupContext()
     const [modelRows,learningData,builtinData]=await Promise.all([listModels(id).catch(()=>({models:[]})),getIncrementalLearning(id).catch(()=>null),builtinSelected.value?readBuiltinPredictionModels().catch(()=>null):Promise.resolve(null)])
-    if(request!==refreshGeneration||id!==fieldId.value) return
+    if(request!==refreshGeneration||id!==wellGroupId.value) return
     models.value=modelRows.models||[]; learning.value=learningData;builtin.value=builtinData;if(builtinSelected.value&&!builtinData)error.value='预测模型服务暂时不可用，实钻数据可正常查看'
     const rows=await listWellbores(id)
-    if(disposed||request!==refreshGeneration||id!==fieldId.value)return
+    if(disposed||request!==refreshGeneration||id!==wellGroupId.value)return
     bores.value=rows;loadingTargets.value=false
     boreId.value=selectedWellboreId.value||null
     await loadHistory()
@@ -225,11 +225,11 @@ async function refresh() {
   finally { if(request===refreshGeneration){refreshing=false;loadingTargets.value=false;if(pendingSourceUpdate){const update=pendingSourceUpdate;pendingSourceUpdate=null;sourceUpdates.push(update)}} }
 }
 async function follow(update={}) {
-  if(disposed||!fieldId.value)return
+  if(disposed||!wellGroupId.value)return
   if(refreshing){pendingSourceUpdate=update;return}
-  const id=fieldId.value,before=boreId.value
+  const id=wellGroupId.value,before=boreId.value
   const available=await listWellbores(id)
-  if(disposed||id!==fieldId.value||before!==boreId.value)return
+  if(disposed||id!==wellGroupId.value||before!==boreId.value)return
   if(JSON.stringify(available)!==JSON.stringify(bores.value))bores.value=available
   if(!targetEligible.value){
     boreId.value=selectedWellboreId.value||null
@@ -240,13 +240,13 @@ async function follow(update={}) {
   if(update.configurationChanged){
     clearPrediction()
     const [modelRows,learningData,builtinData]=await Promise.all([listModels(id),getIncrementalLearning(id).catch(()=>null),builtinSelected.value?readBuiltinPredictionModels().catch(()=>null):null])
-    if(disposed||id!==fieldId.value)return
+    if(disposed||id!==wellGroupId.value)return
     models.value=modelRows.models||[];learning.value=learningData;builtin.value=builtinData
   }
   const current=selectedBore.value.actual_version_id
   if(current&&Number(current)!==Number(versionId.value)){
     versions.value=await boreVersions(id,boreId.value,'ACTUAL')||[]
-    if(disposed||id!==fieldId.value||before!==boreId.value)return
+    if(disposed||id!==wellGroupId.value||before!==boreId.value)return
     versionId.value=current;predictionPending.value=true
     await changeVersion()
   }
@@ -257,15 +257,15 @@ async function follow(update={}) {
 const sourceUpdates=latestUpdateQueue(follow,e=>{if(!disposed)error.value=e.message||'新数据读取失败'})
 function onSourceUpdate(event){
   const update=event.detail||{}
-  if(Number(update.fieldId)===Number(fieldId.value))sourceUpdates.push(update)
+  if(Number(update.wellGroupId)===Number(wellGroupId.value))sourceUpdates.push(update)
 }
 watch(autoFollow,value=>{if(value)sourceUpdates.push({inputsChanged:true,resultsChanged:true})})
 const historyResultOpen=ref(false),historyResultLoading=ref(false),historyResultError=ref(''),historyResult=ref(null),historyResultMeta=ref(null),historyRecord=ref(null),historyReference=ref(null)
 let historySerial=0
-watch([fieldId,selectedWellboreId],()=>{historySerial++;historyResultOpen.value=false;historyResult.value=null;historyResultLoading.value=false})
+watch([wellGroupId,selectedWellboreId],()=>{historySerial++;historyResultOpen.value=false;historyResult.value=null;historyResultLoading.value=false})
 async function showHistory(row) {
-  const field=fieldId.value,bore=boreId.value,run=++historySerial
-  const valid=()=>!disposed&&run===historySerial&&field===fieldId.value&&bore===boreId.value
+  const field=wellGroupId.value,bore=boreId.value,run=++historySerial
+  const valid=()=>!disposed&&run===historySerial&&field===wellGroupId.value&&bore===boreId.value
   historyState.historyOpen.value=false;historyResultOpen.value=true;historyResultLoading.value=true;historyResultError.value='';historyResult.value=null;historyResultMeta.value=row
   try{
     const stored=await taskHistoryDetail(field,row.record_key,bore)
@@ -281,7 +281,7 @@ async function showHistory(row) {
 }
 
 function exportResults(){const keys=columns.map(item=>item.key);const text='\ufeff'+keys.join(',')+'\n'+predicted.value.map(row=>keys.map(key=>row[key]??'').join(',')).join('\n');downloadBlob(new Blob([text],{type:'text/csv;charset=utf-8'}),'井眼轨迹预测.csv')}
-watch([fieldId,selectedWellboreId],()=>{clearPrediction();loadingTargets.value=true;bores.value=[];measured.value=[];measuredPlot.value=[];neighborTracks.value=[];referenceFrame.value=null;versions.value=[];boreId.value=null;wellId.value=null;versionId.value=null;if(mounted)refresh()})
-onMounted(async()=>{window.addEventListener('drilling-automation-updated',onSourceUpdate);window.addEventListener('drilling-survey-updated',onSourceUpdate);window.addEventListener('drilling-survey-version-changed',onSourceUpdate);try{if(!fieldId.value||!wells.value.length)await loadFields();if(disposed)return;form.step=predictionRange.value.trend;form.device=configForm.algorithmDefaults.prediction.device||'auto';mounted=true;await refresh();if(disposed)return}catch(e){error.value=e.message||'工作区初始化失败'}})
+watch([wellGroupId,selectedWellboreId],()=>{clearPrediction();loadingTargets.value=true;bores.value=[];measured.value=[];measuredPlot.value=[];neighborTracks.value=[];referenceFrame.value=null;versions.value=[];boreId.value=null;wellId.value=null;versionId.value=null;if(mounted)refresh()})
+onMounted(async()=>{window.addEventListener('drilling-automation-updated',onSourceUpdate);window.addEventListener('drilling-survey-updated',onSourceUpdate);window.addEventListener('drilling-survey-version-changed',onSourceUpdate);try{if(!wellGroupId.value||!wells.value.length)await loadWellGroups();if(disposed)return;form.step=predictionRange.value.trend;form.device=configForm.algorithmDefaults.prediction.device||'auto';mounted=true;await refresh();if(disposed)return}catch(e){error.value=e.message||'工作区初始化失败'}})
 onBeforeUnmount(()=>{disposed=true;mounted=false;generation++;refreshGeneration++;sourceUpdates.close();window.removeEventListener('drilling-automation-updated',onSourceUpdate);window.removeEventListener('drilling-survey-updated',onSourceUpdate);window.removeEventListener('drilling-survey-version-changed',onSourceUpdate)})
 </script>

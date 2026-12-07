@@ -32,9 +32,9 @@ export function createEngineConfirmation({ state, context, read, submit, onConfi
   // configuration version triggers one read; the server hash decides whether
   // it actually changed safety parameters.
   const confirmedScopes = new Map()
-  const scope = value => `${value.sessionId || ''}:${value.userId || ''}:${value.fieldId || ''}:${value.wellboreId || ''}`
+  const scope = value => `${value.sessionId || ''}:${value.userId || ''}:${value.wellGroupId || ''}:${value.wellboreId || ''}`
   const storageKey = (value, snapshot) => [
-    'drilling.engine-confirmation', value.sessionId, value.userId, value.fieldId,
+    'drilling.engine-confirmation', value.sessionId, value.userId, value.wellGroupId,
     value.wellboreId, snapshot.sessionHash, snapshot.configHash
   ].map(part => encodeURIComponent(String(part || ''))).join(':')
   const wasConfirmed = (value, snapshot) => {
@@ -46,11 +46,11 @@ export function createEngineConfirmation({ state, context, read, submit, onConfi
     confirmedScopes.set(scope(value), { configHash: snapshot.configHash, configVersion: value.configVersion })
     try { sessionStorage.setItem(storageKey(value, snapshot), '1') } catch {}
   }
-  const active = value => !!value.fieldId && value.eligible
+  const active = value => !!value.wellGroupId && value.eligible
 
   function reset() {
     serial++; pending = null; recheck = false
-    Object.assign(state, { visible: false, busy: false, snapshot: null, checked: false, error: '', fieldId: null, wellboreId: null })
+    Object.assign(state, { visible: false, busy: false, snapshot: null, checked: false, error: '', wellGroupId: null, wellboreId: null })
   }
 
   function run(kind, force = false) {
@@ -60,9 +60,9 @@ export function createEngineConfirmation({ state, context, read, submit, onConfi
       recheck = true
       return pending.promise
     }
-    if (kind === 'confirm' && (!state.snapshot || !state.checked || state.busy || String(state.fieldId) !== String(selected.fieldId))) return Promise.resolve()
-    if (String(state.fieldId) !== String(selected.fieldId) || String(state.wellboreId || '') !== String(selected.wellboreId || '')) {
-      Object.assign(state, { visible: false, snapshot: null, checked: false, error: '', fieldId: selected.fieldId, wellboreId: selected.wellboreId || null })
+    if (kind === 'confirm' && (!state.snapshot || !state.checked || state.busy || String(state.wellGroupId) !== String(selected.wellGroupId))) return Promise.resolve()
+    if (String(state.wellGroupId) !== String(selected.wellGroupId) || String(state.wellboreId || '') !== String(selected.wellboreId || '')) {
+      Object.assign(state, { visible: false, snapshot: null, checked: false, error: '', wellGroupId: selected.wellGroupId, wellboreId: selected.wellboreId || null })
     }
     const token = ++serial, snapshot = state.snapshot
     const valid = () => token === serial && active(context()) && scope(context()) === scope(selected)
@@ -72,13 +72,13 @@ export function createEngineConfirmation({ state, context, read, submit, onConfi
     operation.promise = (async () => {
       try {
         if (kind === 'confirm') {
-          await submit(selected.fieldId, snapshot.configHash)
+          await submit(selected.wellGroupId, snapshot.configHash)
           if (!valid()) return
           rememberConfirmed(selected, snapshot)
           Object.assign(state, { snapshot: { ...snapshot, confirmed: true }, visible: false, checked: false, error: '' })
-          onConfirmed?.(selected.fieldId)
+          onConfirmed?.(selected.wellGroupId)
         } else {
-          const value = await read(selected.fieldId)
+          const value = await read(selected.wellGroupId)
           if (!valid()) return
           if (state.snapshot?.configHash !== value.configHash) state.checked = false
           // The server record is field-scoped for backward compatibility. It

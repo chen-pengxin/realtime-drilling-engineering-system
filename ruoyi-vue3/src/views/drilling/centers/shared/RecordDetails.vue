@@ -2,21 +2,21 @@
   <div class="record-details">
     <template v-if="Array.isArray(parsed)">
       <el-table v-if="parsed.length" :data="pageRows" max-height="420" @sort-change="sort=$event">
-        <el-table-column v-for="key in columns" :key="key" :prop="key" :label="fieldNames[key]||key" min-width="140" sortable show-overflow-tooltip><template #default="{row}">{{ cell(row[key],key) }}</template></el-table-column>
+        <el-table-column v-for="key in columns" :key="key" :prop="key" :label="wellGroupNames[key]||key" min-width="140" sortable show-overflow-tooltip><template #default="{row}">{{ cell(row[key],key) }}</template></el-table-column>
       </el-table>
       <el-empty v-else description="暂无记录" :image-size="48" />
       <pagination v-if="parsed.length>10" small :total="parsed.length" v-model:page="page" v-model:limit="size" :page-sizes="[10,20,50]" />
     </template>
     <template v-else-if="parsed && typeof parsed==='object'">
-      <el-descriptions v-if="scalars.length" :column="1" border><el-descriptions-item v-for="[key,v] in scalars" :key="key" :label="fieldNames[key]||key">{{ cell(v,key) }}</el-descriptions-item></el-descriptions>
-      <el-collapse v-if="nested.length"><el-collapse-item v-for="[key,v] in nested" :key="key" :name="key" :title="fieldNames[key]||key"><RecordDetails :value="v" /></el-collapse-item></el-collapse>
+      <el-descriptions v-if="scalars.length" :column="1" border><el-descriptions-item v-for="[key,v] in scalars" :key="key" :label="wellGroupNames[key]||key">{{ cell(v,key) }}</el-descriptions-item></el-descriptions>
+      <el-collapse v-if="nested.length"><el-collapse-item v-for="[key,v] in nested" :key="key" :name="key" :title="wellGroupNames[key]||key"><RecordDetails :value="v" /></el-collapse-item></el-collapse>
     </template>
     <span v-else>{{ cell(parsed) }}</span>
   </div>
 </template>
 <script setup>
 import {computed,ref,watch} from 'vue'
-import {fieldNames,label} from './labels'
+import {wellGroupNames,label} from './labels'
 const props=defineProps({value:{default:null}})
 const parse=x=>{if(typeof x==='string'&&/^[{[]/.test(x)){try{return JSON.parse(x)}catch{}}return x}
 const parsed=computed(()=>parse(props.value)),page=ref(1),size=ref(10),sort=ref({})

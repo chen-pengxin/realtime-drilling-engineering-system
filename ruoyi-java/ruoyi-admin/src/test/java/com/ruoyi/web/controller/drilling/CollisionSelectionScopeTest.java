@@ -11,7 +11,7 @@ class CollisionSelectionScopeTest {
     var included=new AtomicBoolean(true);
     var db=new JdbcTemplate(){
       @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
-        if(sql.contains("FROM drilling_field_wellbore"))return List.of(Map.of("wellbore_id",10L,"survey_version_id",101L),Map.of("wellbore_id",20L,"survey_version_id",102L));
+        if(sql.contains("FROM drilling_well_group_wellbore"))return List.of(Map.of("wellbore_id",10L,"survey_version_id",101L),Map.of("wellbore_id",20L,"survey_version_id",102L));
         assertTrue(sql.contains("reference_wellbore_id=(SELECT wellbore_id"));
         assertEquals(13L,args[0]);
         return List.of(Map.of("neighbor_wellbore_id",30L,"included",args[1].equals(101L)?included.get():true));
@@ -30,6 +30,6 @@ class CollisionSelectionScopeTest {
         return List.of(Map.of("neighbor_wellbore_id",30L,"included",false));
       }
     };
-    assertFalse(new AutomationInputs(db,null,null).matchesHeads(Map.of("field_id",13L,"wellbore_id",10L,"relations_hash","relations","neighbor_selection_hash","old-selection"),false,"relations"));
+    assertFalse(new AutomationInputs(db,null,null).matchesHeads(Map.of("well_group_id",13L,"wellbore_id",10L,"relations_hash","relations","neighbor_selection_hash","old-selection"),false,"relations"));
   }
 }

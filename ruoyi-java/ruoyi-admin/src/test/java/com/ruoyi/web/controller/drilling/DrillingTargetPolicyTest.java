@@ -46,7 +46,7 @@ class DrillingTargetPolicyTest {
       @Override public Map<String,Object> prepare(Map<String,Object> v,Map<String,Object> frame,Map<String,Object> defaults){return new HashMap<>(Map.of("stations",List.of(first,last)));}
     };
     for(String start:List.of("SURFACE","LAST_SURVEY")) {
-      var payload=new HashMap<String,Object>(Map.of("field_id",3L,"well_id",20L,"current_survey_version_id",143L,
+      var payload=new HashMap<String,Object>(Map.of("well_group_id",3L,"well_id",20L,"current_survey_version_id",143L,
           "native_options",Map.of("start_from",start,"design_adjustment",true)));
       inputs.bind("/trajectory-plan/solve",payload,defaults);
       var options=(Map<?,?>)payload.get("native_options");
@@ -58,7 +58,7 @@ class DrillingTargetPolicyTest {
       assertEquals(start,options.get("start_from"));
     }
     source.put("engineering_status","PLANNED");source.put("trajectory_kind","DESIGN");
-    var staleDraft=new HashMap<String,Object>(Map.of("field_id",3L,"well_id",20L,"current_survey_version_id",143L,
+    var staleDraft=new HashMap<String,Object>(Map.of("well_group_id",3L,"well_id",20L,"current_survey_version_id",143L,
         "native_options",Map.of("start_from","LAST_SURVEY")));
     inputs.bind("/trajectory-plan/solve",staleDraft,defaults);
     assertEquals("SURFACE",((Map<?,?>)staleDraft.get("native_options")).get("start_from"));
@@ -73,11 +73,11 @@ class DrillingTargetPolicyTest {
         @Override public Map<String,Object> prepare(Map<String,Object> v,Map<String,Object> frame,Map<String,Object> defaults){throw new Prepared();}
       };
       for(String path:List.of("/trajectory-plan/assess","/trajectory-plan/solve")) {
-        var payload=new HashMap<String,Object>(Map.of("field_id",3L,"well_id",20L,"current_survey_version_id",143L));
+        var payload=new HashMap<String,Object>(Map.of("well_group_id",3L,"well_id",20L,"current_survey_version_id",143L));
         if("DRILLING".equals(status))assertThrows(Prepared.class,()->inputs.bind(path,payload,Map.of()));
         else assertThrows(IllegalArgumentException.class,()->inputs.bind(path,payload,Map.of()));
       }
-      var payload=new HashMap<String,Object>(Map.of("field_id",3L,"reference_survey_version_id",143L));
+      var payload=new HashMap<String,Object>(Map.of("well_group_id",3L,"reference_survey_version_id",143L));
       assertThrows(Prepared.class,()->inputs.bind("/anti-collision/network-scan",payload,Map.of()));
     }
   }
@@ -100,7 +100,7 @@ class DrillingTargetPolicyTest {
           @Override public int update(String sql,Object... args){throw new AssertionError("不应创建任务或历史记录");}
         };
         var controller=new PredictionTaskController(db,null);
-        var error=assertThrows(IllegalArgumentException.class,()->controller.create("{\"field_id\":3,\"well_id\":20,\"survey_version_id\":143}"));
+        var error=assertThrows(IllegalArgumentException.class,()->controller.create("{\"well_group_id\":3,\"well_id\":20,\"survey_version_id\":143}"));
         assertEquals(DrillingTargetPolicy.MESSAGE,error.getMessage());
       }
     }finally{beanFactory.set(null,previous);}
@@ -120,7 +120,7 @@ class DrillingTargetPolicyTest {
       var coordinator=new AutomationCoordinator(db,PredictionDeviationDispatchTest.transactions(),null,null,null,null,null,null,null);
       try {
         var execute=AutomationCoordinator.class.getDeclaredMethod("execute",Map.class);execute.setAccessible(true);
-        execute.invoke(coordinator,Map.of("job_id",7L,"field_id",3L,"wellbore_id",59L,"stage",stage,"input_json","{}"));
+        execute.invoke(coordinator,Map.of("job_id",7L,"well_group_id",3L,"wellbore_id",59L,"stage",stage,"input_json","{}"));
         assertEquals(List.of("SUPERSEDED"),states);
       }finally{coordinator.close();}
     }
@@ -150,7 +150,7 @@ class DrillingTargetPolicyTest {
       config.set(controller,new EngineeringConfigService(db){@Override public Map<String,Object> defaults(){return Map.of();}});
       var engine=PredictionTaskController.class.getDeclaredField("nativeEngine");engine.setAccessible(true);
       engine.set(controller,new NativeEngineSupport(db){@Override public Map<String,Object> config(Long field){return Map.of();}});
-      var error=assertThrows(IllegalArgumentException.class,()->controller.create("{\"field_id\":3,\"well_id\":20,\"survey_version_id\":143}"));
+      var error=assertThrows(IllegalArgumentException.class,()->controller.create("{\"well_group_id\":3,\"well_id\":20,\"survey_version_id\":143}"));
       assertTrue(error.getMessage().contains("不再发布"));assertEquals(3,reads.size());
     }finally{beanFactory.set(null,previous);}
   }

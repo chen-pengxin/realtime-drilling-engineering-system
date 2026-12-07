@@ -4,7 +4,7 @@
 UPDATE drilling_trajectory_version v
 JOIN (
   SELECT survey_version_id
-    FROM drilling_survey_station
+    FROM drilling_trajectory_station
    GROUP BY survey_version_id
   HAVING COUNT(*) >= 2
 ) s ON s.survey_version_id=v.survey_version_id

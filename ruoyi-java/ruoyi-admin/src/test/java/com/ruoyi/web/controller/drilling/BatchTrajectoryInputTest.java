@@ -21,7 +21,7 @@ class BatchTrajectoryInputTest {
         @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
           reads[0]++;
           if(sql.contains("FROM drilling_trajectory_version"))return List.of(1L,2L,3L).stream().map(id->new HashMap<String,Object>(Map.of("survey_version_id",id,"reference_json","{}"))).map(row->(Map<String,Object>)row).toList();
-          assertTrue(sql.contains("FROM drilling_survey_station"));assertArrayEquals(new Object[]{2L,3L},args);
+          assertTrue(sql.contains("FROM drilling_trajectory_station"));assertArrayEquals(new Object[]{2L,3L},args);
           var rows=new ArrayList<Map<String,Object>>();
           for(Long id:List.of(2L,3L))for(int md:List.of(0,10))rows.add(new HashMap<>(Map.of("survey_version_id",id,"md",md,"north",md,"east",0,"tvd",md,"inclination",0,"azimuth",0)));
           return rows;

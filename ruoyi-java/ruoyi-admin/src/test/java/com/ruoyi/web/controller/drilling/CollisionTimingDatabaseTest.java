@@ -18,7 +18,7 @@ class CollisionTimingDatabaseTest {
     assertTrue(url.contains("/drilling_verify_timing_"));
     var source=new DriverManagerDataSource(url,System.getenv().getOrDefault("MYSQL_USERNAME","root"),System.getenv("MYSQL_PASSWORD"));
     var db=new JdbcTemplate(source);var tx=new TransactionTemplate(new DataSourceTransactionManager(source));
-    db.execute("CREATE TABLE anti_collision_task(task_id BIGINT PRIMARY KEY,field_id BIGINT,result_summary_json LONGTEXT)");
+    db.execute("CREATE TABLE anti_collision_task(task_id BIGINT PRIMARY KEY,well_group_id BIGINT,result_summary_json LONGTEXT)");
     db.execute("CREATE TABLE drilling_automation_event(event_id BIGINT PRIMARY KEY,created_at TIMESTAMP(3),timing_json LONGTEXT)");
     db.execute("CREATE TABLE drilling_automation_job(job_id BIGINT PRIMARY KEY,event_id BIGINT,stage VARCHAR(32),started_at TIMESTAMP(3),finished_at TIMESTAMP(3),result_json LONGTEXT)");
     db.update("INSERT INTO drilling_automation_event VALUES(1,CURRENT_TIMESTAMP(3),NULL)");
@@ -29,7 +29,7 @@ class CollisionTimingDatabaseTest {
     var store=new AlgorithmResultStore(db,null);
     tx.executeWithoutResult(s->{
       db.update("INSERT INTO anti_collision_task VALUES(1,13,?)",JSON.toJSONString(output));
-      store.completeTimingAfterCommit(Map.of("field_id",13L),output,measure,Map.of("job_id",1L,"event_id",1L));
+      store.completeTimingAfterCommit(Map.of("well_group_id",13L),output,measure,Map.of("job_id",1L,"event_id",1L));
       assertEquals("false",db.queryForObject("SELECT JSON_UNQUOTE(JSON_EXTRACT(result_summary_json,'$.timing.complete')) FROM anti_collision_task WHERE task_id=1",String.class));
     });
     var saved=JSON.parseObject(db.queryForObject("SELECT result_summary_json FROM anti_collision_task WHERE task_id=1",String.class),Map.class);
@@ -40,7 +40,7 @@ class CollisionTimingDatabaseTest {
     assertEquals(((Number)timing.get("end_to_end_seconds")).doubleValue(),Double.parseDouble(job),1e-9);
     var rolled=new HashMap<String,Object>(Map.of("task_id",2L));
     var cancelled=CollisionTiming.manual(rolled,System.nanoTime(),System.currentTimeMillis(),System.nanoTime(),System.nanoTime());
-    tx.executeWithoutResult(s->{db.update("INSERT INTO anti_collision_task VALUES(2,13,?)",JSON.toJSONString(rolled));store.completeTimingAfterCommit(Map.of("field_id",13L),rolled,cancelled,null);s.setRollbackOnly();});
+    tx.executeWithoutResult(s->{db.update("INSERT INTO anti_collision_task VALUES(2,13,?)",JSON.toJSONString(rolled));store.completeTimingAfterCommit(Map.of("well_group_id",13L),rolled,cancelled,null);s.setRollbackOnly();});
     assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM anti_collision_task WHERE task_id=2",Integer.class));
     assertEquals(false,cancelled.timing.get("complete"));
     System.out.println("TIMING_DATABASE_EVIDENCE="+JSON.toJSONString(Map.of("commit_timing",timing,"rollback_task_count",0,"job_timing_matches",true,"business_trajectory_rows_created",0)));

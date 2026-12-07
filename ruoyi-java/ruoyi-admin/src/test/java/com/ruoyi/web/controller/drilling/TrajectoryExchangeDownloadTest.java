@@ -40,13 +40,13 @@ class TrajectoryExchangeDownloadTest {
   static class CapturingEngine extends NativeEngineSupport {
     String path;Map<String,Object> payload;
     CapturingEngine(JdbcTemplate jdbc){super(jdbc);}
-    @Override public Map<String,Object> config(Long fieldId){return Map.of("algorithm_defaults_json",Map.of("quantityUnits",Map.of("displayUnits",Map.of("length","ft"))));}
+    @Override public Map<String,Object> config(Long wellGroupId){return Map.of("algorithm_defaults_json",Map.of("quantityUnits",Map.of("displayUnits",Map.of("length","ft"))));}
     @Override public byte[] binary(String path,Object body){this.path=path;this.payload=(Map<String,Object>)body;return new byte[]{1,2,3};}
   }
   static class Fixture extends SourceRegistryController {
     Fixture(JdbcTemplate jdbc,NativeEngineSupport engine){super(new SourceRegistrySupport(jdbc),engine,null,null,null,null,null,null);}
-    @Override public Map<String,Object> version(Long fieldId,Long versionId){
-      assertEquals(7L,fieldId);assertEquals(52L,versionId);
+    @Override public Map<String,Object> version(Long wellGroupId,Long versionId){
+      assertEquals(7L,wellGroupId);assertEquals(52L,versionId);
       return Map.of("survey_version_id",52L,"version_no",3,"wellbore_id",10L,"trajectory_kind","ACTUAL",
           "reference",Map.of("north_reference","GRID_NORTH","depth_datum","Rotary Table"),
           "stations",List.of(Map.of("md",145.9,"inclination",0.,"azimuth",0.,"north",3.165,"east",-3.534,"tvd",145.9),

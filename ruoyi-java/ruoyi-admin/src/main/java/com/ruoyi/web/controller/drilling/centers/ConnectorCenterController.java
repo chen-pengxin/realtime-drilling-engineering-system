@@ -30,7 +30,7 @@ import org.springframework.web.bind.annotation.*;
 public class ConnectorCenterController {
   public static final String SOURCE =
       """
-      SELECT CAST(c.connector_id AS CHAR) record_key,c.connector_id record_id,c.field_id,c.well_id,w.well_name,
+      SELECT CAST(c.connector_id AS CHAR) record_key,c.connector_id record_id,c.well_group_id,c.well_id,w.well_name,
         c.connector_name title,c.connector_type record_type,c.endpoint_uri,c.status,c.last_heartbeat,c.last_error,
         JSON_UNQUOTE(JSON_EXTRACT(c.config_json,'$.fileSourceMode')) file_source_mode,
         c.create_by operator,c.create_time created_at,c.update_time,
@@ -101,21 +101,21 @@ public class ConnectorCenterController {
 
   @GetMapping("/files")
   @RequiresPermissions("drilling:connectors:list")
-  public List<Map<String, Object>> files(@RequestParam Long fieldId) {
-    s.access(fieldId);
+  public List<Map<String, Object>> files(@RequestParam Long wellGroupId) {
+    s.access(wellGroupId);
     return s.jdbc.queryForList(
-        "SELECT file_id,original_name,display_name,file_size FROM data_file WHERE field_id=? AND"
+        "SELECT file_id,original_name,display_name,file_size FROM data_file WHERE well_group_id=? AND"
             + " status='ACTIVE' AND file_category IN ('SURVEY','DATASET') ORDER BY file_id DESC",
-        fieldId);
+        wellGroupId);
   }
 
   @GetMapping
   @RequiresPermissions("drilling:connectors:list")
   public Map<String, Object> list(
-      @RequestParam Long fieldId, @RequestParam Map<String, String> p) {
+      @RequestParam Long wellGroupId, @RequestParam Map<String, String> p) {
     return s.page(
         SOURCE,
-        fieldId,
+        wellGroupId,
         p,
         Map.of(
             "keyword",
@@ -139,22 +139,22 @@ public class ConnectorCenterController {
 
   @GetMapping("/{id}")
   @RequiresPermissions("drilling:connectors:list")
-  public Map<String, Object> detail(@RequestParam Long fieldId, @PathVariable Long id) {
-    s.row(SOURCE, fieldId, id.toString(), false);
-    var r = new LinkedHashMap<>(load(fieldId, id));
+  public Map<String, Object> detail(@RequestParam Long wellGroupId, @PathVariable Long id) {
+    s.row(SOURCE, wellGroupId, id.toString(), false);
+    var r = new LinkedHashMap<>(load(wellGroupId, id));
     r.remove("credential_ref");
     r.put("config", object(r.remove("config_json")));
     r.put("cursor", object(r.remove("cursor_json")));
-    r.put("credentialConfigured", load(fieldId, id).get("credential_ref") != null);
+    r.put("credentialConfigured", load(wellGroupId, id).get("credential_ref") != null);
     r.put(
         "runs",
         s.jdbc.queryForList(
             "SELECT r.run_id,r.outcome,r.record_count,r.received_count,r.sent_count,r.acknowledged_count,r.parsed_count,r.invalid_count,r.duplicate_count,r.isolated_count,r.backfill_count,r.completeness_ratio,r.parse_success_ratio,r.latency_avg_ms,r.latency_p50_ms,r.latency_p95_ms,r.reconnect_count,r.source_time_skew_ms,r.memory_start_bytes,r.memory_end_bytes,r.memory_growth_ratio,r.retention_until,r.survey_version_id,r.message,r.timings_json,r.create_by,r.create_time"
                 + " FROM drilling_connector_run r JOIN drilling_realtime_connector c"
-                + " ON c.connector_id=r.connector_id WHERE r.connector_id=? AND c.field_id=? ORDER BY"
+                + " ON c.connector_id=r.connector_id WHERE r.connector_id=? AND c.well_group_id=? ORDER BY"
                 + " r.run_id DESC LIMIT 100",
             id,
-            fieldId));
+            wellGroupId));
     return r;
   }
 
@@ -162,10 +162,10 @@ public class ConnectorCenterController {
   @RequiresPermissions("drilling:connectors:save")
   @Transactional
   public Map<String, Object> save(
-      @RequestParam Long fieldId, @RequestBody Map<String, Object> b) {
-    s.write(fieldId);
+      @RequestParam Long wellGroupId, @RequestBody Map<String, Object> b) {
+    s.write(wellGroupId);
     Long id = b.get("id") == null ? null : Long.valueOf(b.get("id").toString());
-    Map<String, Object> previous = id == null ? Map.of() : leases.lockConfiguration(fieldId,id);
+    Map<String, Object> previous = id == null ? Map.of() : leases.lockConfiguration(wellGroupId,id);
     if (id != null && running.contains(id)) throw new IllegalArgumentException("连接器仍在完成本次读取，请稍后修改");
     if (id != null && !"DISABLED".equals(previous.get("status")))
       throw new IllegalArgumentException("请先停用连接器再修改配置");
@@ -186,10 +186,10 @@ public class ConnectorCenterController {
     Long well = com.ruoyi.framework.security.DrillingDataScope.number(b.get("wellId"));
     if (well == null
         || s.jdbc.queryForObject(
-                "SELECT COUNT(*) FROM drilling_well WHERE field_id=? AND well_id=? AND"
+                "SELECT COUNT(*) FROM drilling_well WHERE well_group_id=? AND well_id=? AND"
                     + " status<>'ARCHIVED'",
                 Integer.class,
-                fieldId,
+                wellGroupId,
                 well)
             == 0) throw new IllegalArgumentException("请选择当前井场的有效井");
     Map<String, Object> c = object(b.get("config"));
@@ -225,11 +225,11 @@ public class ConnectorCenterController {
     if (!allowed.containsAll(c.keySet())) throw new IllegalArgumentException("配置包含不支持的字段或明文凭据");
     Long wellbore=com.ruoyi.framework.security.DrillingDataScope.number(c.get("wellboreId"));
     if(wellbore==null) {
-      var candidates=s.jdbc.queryForList("SELECT b.wellbore_id FROM drilling_wellbore b JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? AND b.well_id=?",fieldId,well);
+      var candidates=s.jdbc.queryForList("SELECT b.wellbore_id FROM drilling_wellbore b JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.well_group_id=? AND b.well_id=?",wellGroupId,well);
       if(candidates.size()!=1)throw new IllegalArgumentException("请为连接器明确选择接入井眼");
       wellbore=com.ruoyi.framework.security.DrillingDataScope.number(candidates.get(0).get("wellbore_id"));
     }
-    if(s.jdbc.queryForObject("SELECT COUNT(*) FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id WHERE x.field_id=? AND b.well_id=? AND b.wellbore_id=?",Integer.class,fieldId,well,wellbore)!=1)throw new IllegalArgumentException("连接器井眼与井场或井不符");
+    if(s.jdbc.queryForObject("SELECT COUNT(*) FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id WHERE x.well_group_id=? AND b.well_id=? AND b.wellbore_id=?",Integer.class,wellGroupId,well,wellbore)!=1)throw new IllegalArgumentException("连接器井眼与井场或井不符");
     c.put("wellboreId",wellbore);
     c.put("pollSeconds", integer(c.get("pollSeconds"), 1, 1, 3600));
     // Keep transport detection below the 10-second reconnect requirement;
@@ -335,9 +335,9 @@ public class ConnectorCenterController {
     if (id == null) {
       s.jdbc.update(
           "INSERT INTO"
-              + " drilling_realtime_connector(field_id,well_id,connector_name,connector_type,endpoint_uri,credential_ref,config_json,create_by)"
+              + " drilling_realtime_connector(well_group_id,well_id,connector_name,connector_type,endpoint_uri,credential_ref,config_json,create_by)"
               + " VALUES(?,?,?,?,?,?,?,?)",
-          fieldId,
+          wellGroupId,
           well,
           name,
           type,
@@ -347,16 +347,16 @@ public class ConnectorCenterController {
           ShiroUtils.getLoginName());
       id =
           s.jdbc.queryForObject(
-              "SELECT connector_id FROM drilling_realtime_connector WHERE field_id=? AND"
+              "SELECT connector_id FROM drilling_realtime_connector WHERE well_group_id=? AND"
                   + " connector_name=?",
               Long.class,
-              fieldId,
+              wellGroupId,
               name);
     } else
       s.jdbc.update(
           "UPDATE drilling_realtime_connector SET"
               + " well_id=?,connector_name=?,connector_type=?,endpoint_uri=?,credential_ref=?,config_json=?,cursor_json=NULL,last_error=NULL,update_by=?,update_time=NOW()"
-              + " WHERE field_id=? AND connector_id=?",
+              + " WHERE well_group_id=? AND connector_id=?",
           well,
           name,
           type,
@@ -364,10 +364,10 @@ public class ConnectorCenterController {
           ref,
           JSON.toJSONString(c),
           ShiroUtils.getLoginName(),
-          fieldId,
+          wellGroupId,
           id);
     s.logOperation(
-        fieldId,
+        wellGroupId,
         "SAVE",
         "CONNECTOR",
         id.toString(),
@@ -434,33 +434,33 @@ public class ConnectorCenterController {
   @RequiresPermissions("drilling:connectors:save")
   @Transactional
   public Map<String, Object> state(
-      @RequestParam Long fieldId, @RequestBody Map<String, Object> b) {
-    s.write(fieldId);
+      @RequestParam Long wellGroupId, @RequestBody Map<String, Object> b) {
+    s.write(wellGroupId);
     String action = text(b, "action", 16, true);
     if (!Set.of("enable", "disable").contains(action)) throw new IllegalArgumentException("操作无效");
     var ids = keys(b);
     for (String id : ids) {
       s.jdbc.queryForList(
-          "SELECT connector_id FROM drilling_realtime_connector WHERE field_id=? AND"
+          "SELECT connector_id FROM drilling_realtime_connector WHERE well_group_id=? AND"
               + " connector_id=? FOR UPDATE",
-          fieldId,
+          wellGroupId,
           id);
-      s.row(SOURCE, fieldId, id, false);
+      s.row(SOURCE, wellGroupId, id, false);
     }
     if (action.equals("enable")) ShiroUtils.getSubject().checkPermission("drilling:connectors:run");
     for (String id : ids) {
-      if (action.equals("enable") && legacyFileConnector(load(fieldId,Long.valueOf(id))))
+      if (action.equals("enable") && legacyFileConnector(load(wellGroupId,Long.valueOf(id))))
         throw new IllegalArgumentException("历史离线文件连接器不可启用，请从工程目录导入原件");
       s.jdbc.update(
           "UPDATE drilling_realtime_connector SET"
-              + " status=?,last_error=NULL,update_by=?,update_time=NOW() WHERE field_id=? AND"
+              + " status=?,last_error=NULL,update_by=?,update_time=NOW() WHERE well_group_id=? AND"
               + " connector_id=?",
           action.equals("enable") ? "ENABLED" : "DISABLED",
           ShiroUtils.getLoginName(),
-          fieldId,
+          wellGroupId,
           id);
-      s.logOperation(fieldId, action.toUpperCase(), "CONNECTOR", id, Map.of());
-      if (action.equals("disable")) stopTransport(fieldId, Long.valueOf(id));
+      s.logOperation(wellGroupId, action.toUpperCase(), "CONNECTOR", id, Map.of());
+      if (action.equals("disable")) stopTransport(wellGroupId, Long.valueOf(id));
     }
     return Map.of("code", 200, "count", ids.size());
   }
@@ -468,23 +468,23 @@ public class ConnectorCenterController {
   @PostMapping("/poll")
   @RequiresPermissions("drilling:connectors:run")
   public Map<String, Object> poll(
-      @RequestParam Long fieldId, @RequestBody Map<String, Object> b) {
-    s.write(fieldId);
+      @RequestParam Long wellGroupId, @RequestBody Map<String, Object> b) {
+    s.write(wellGroupId);
     List<Map<String, Object>> results = new ArrayList<>();
     var ids = keys(b);
     if (ids.size() > 5) throw new IllegalArgumentException("立即读取每批最多5个连接器；启用后由后台持续轮询");
-    for (String id : ids) s.row(SOURCE, fieldId, id, false);
+    for (String id : ids) s.row(SOURCE, wellGroupId, id, false);
     String actor=ShiroUtils.getLoginName();
     Subject subject=ShiroUtils.getSubject();
     var futures=new ArrayList<java.util.concurrent.Future<Map<String,Object>>>();
     for (String id : ids) {
-      if (legacyFileConnector(load(fieldId,Long.valueOf(id))))
+      if (legacyFileConnector(load(wellGroupId,Long.valueOf(id))))
         throw new IllegalArgumentException("离线文件请从工程目录导入");
     }
     for (String id : ids) {
       try { futures.add(workers.submit(subject.associateWith((java.util.concurrent.Callable<Map<String,Object>>)()->{
-        subject.checkPermission("drilling:connectors:run");s.write(fieldId);
-        return run(fieldId,Long.valueOf(id),actor);
+        subject.checkPermission("drilling:connectors:run");s.write(wellGroupId);
+        return run(wellGroupId,Long.valueOf(id),actor);
       }))); }
       catch(java.util.concurrent.RejectedExecutionException full) {
         futures.add(java.util.concurrent.CompletableFuture.completedFuture(Map.of("id",Long.valueOf(id),"outcome","BUSY")));
@@ -499,30 +499,30 @@ public class ConnectorCenterController {
   @PostMapping("/export")
   @RequiresPermissions("drilling:connectors:export")
   public ResponseEntity<byte[]> export(
-      @RequestParam Long fieldId, @RequestBody Map<String, Object> b) {
+      @RequestParam Long wellGroupId, @RequestBody Map<String, Object> b) {
     List<Map<String, Object>> rows = new ArrayList<>();
-    for (String id : keys(b)) rows.add(s.row(SOURCE, fieldId, id, false));
-    s.logOperation(fieldId, "EXPORT", "CONNECTOR", null, b);
+    for (String id : keys(b)) rows.add(s.row(SOURCE, wellGroupId, id, false));
+    s.logOperation(wellGroupId, "EXPORT", "CONNECTOR", null, b);
     return csv(rows, "connectors.csv");
   }
 
   @PostMapping("/send")
   @RequiresPermissions({"drilling:connectors:run", "drilling:connectors:export"})
-  public ResponseEntity<?> send(@RequestParam Long fieldId, @RequestBody Map<String,Object> body)
+  public ResponseEntity<?> send(@RequestParam Long wellGroupId, @RequestBody Map<String,Object> body)
       throws Exception {
-    s.write(fieldId);
+    s.write(wellGroupId);
     Long id = com.ruoyi.framework.security.DrillingDataScope.number(body.get("id"));
     Long versionId = com.ruoyi.framework.security.DrillingDataScope.number(body.get("versionId"));
     if (id == null || versionId == null) throw new IllegalArgumentException("请选择连接器和轨迹版本");
-    s.row(SOURCE, fieldId, id.toString(), false);
+    s.row(SOURCE, wellGroupId, id.toString(), false);
     if (!running.add(id)) throw new IllegalArgumentException("连接器正在处理数据，请稍后发送");
     String lease=null;
     try {
-      lease=leases.acquire(fieldId,id,false);
+      lease=leases.acquire(wellGroupId,id,false);
       if(lease==null)throw new IllegalArgumentException("连接器正在处理数据，请稍后发送");
-      var connector = load(fieldId, id);
+      var connector = load(wellGroupId, id);
       var config = object(connector.get("config_json"));
-      var version = trajectories.version(fieldId, versionId);
+      var version = trajectories.version(wellGroupId, versionId);
       Long boreId = com.ruoyi.framework.security.DrillingDataScope.number(config.get("wellboreId"));
       if (!Objects.equals(boreId, com.ruoyi.framework.security.DrillingDataScope.number(version.get("wellbore_id")))
           || !Objects.equals(com.ruoyi.framework.security.DrillingDataScope.number(connector.get("well_id")), com.ruoyi.framework.security.DrillingDataScope.number(version.get("well_id"))))
@@ -539,7 +539,7 @@ public class ConnectorCenterController {
         default -> "grid north";
       };
       Map<String,Object> payload = new LinkedHashMap<>();
-      payload.put("sessionKey",fieldId+":"+id);
+      payload.put("sessionKey",wellGroupId+":"+id);
       payload.put("type", connector.get("connector_type"));
       payload.put("endpoint", connector.get("endpoint_uri"));
       payload.put("config", config);
@@ -559,7 +559,7 @@ public class ConnectorCenterController {
       var response = client.send(call, HttpResponse.BodyHandlers.ofString());
       if (response.statusCode() != 200) throw new IllegalArgumentException("数据发送失败，请检查目标连接、写入权限及同井深数据冲突");
       var result = object(response.body());
-      s.logOperation(fieldId, "SEND", "CONNECTOR", id.toString(), Map.of("surveyVersionId", versionId,
+      s.logOperation(wellGroupId, "SEND", "CONNECTOR", id.toString(), Map.of("surveyVersionId", versionId,
           "count", result.getOrDefault("count", 0), "delivery", result.getOrDefault("delivery", "UNKNOWN")));
       int sentCount=integer(result.get("count"),0,0,2_000_000);
       String delivery=Objects.toString(result.get("delivery"),"UNKNOWN");
@@ -567,8 +567,8 @@ public class ConnectorCenterController {
       double completeness=sentCount==0?1.0:(double)acknowledgedCount/sentCount;
       String outcome="GENERATED".equals(delivery)?"GENERATED":(completeness>=0.995?"SUCCESS":"UNACKNOWLEDGED");
       String message="GENERATED".equals(delivery)?"交换文件已生成，尚未确认外部接收":"已按所选轨迹版本发送，传输确认方式："+delivery;
-      s.jdbc.update("INSERT INTO drilling_connector_run(connector_id,field_id,outcome,record_count,sent_count,acknowledged_count,completeness_ratio,survey_version_id,message,retention_until,create_by) VALUES(?,?,?,?,?,?,?,?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 90 DAY),?)",
-          id, fieldId, outcome, sentCount, sentCount, acknowledgedCount, completeness, versionId, message, ShiroUtils.getLoginName());
+      s.jdbc.update("INSERT INTO drilling_connector_run(connector_id,well_group_id,outcome,record_count,sent_count,acknowledged_count,completeness_ratio,survey_version_id,message,retention_until,create_by) VALUES(?,?,?,?,?,?,?,?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 90 DAY),?)",
+          id, wellGroupId, outcome, sentCount, sentCount, acknowledgedCount, completeness, versionId, message, ShiroUtils.getLoginName());
       if (result.get("contentBase64") != null) {
         byte[] bytes = Base64.getDecoder().decode(result.get("contentBase64").toString());
         String extension = Objects.toString(result.get("extension"), "dat");
@@ -592,17 +592,17 @@ public class ConnectorCenterController {
     return ids;
   }
 
-  private Map<String, Object> load(Long fieldId, Long id) {
+  private Map<String, Object> load(Long wellGroupId, Long id) {
     var rows =
         s.jdbc.queryForList(
-            "SELECT * FROM drilling_realtime_connector WHERE connector_id=? AND field_id=?",
+            "SELECT * FROM drilling_realtime_connector WHERE connector_id=? AND well_group_id=?",
             id,
-            fieldId);
+            wellGroupId);
     if (rows.isEmpty()) throw new IllegalArgumentException("连接器不存在或不属于当前井场");
     return rows.get(0);
   }
 
-  private Map<String, Object> run(Long fieldId, Long id, String actor) {
+  private Map<String, Object> run(Long wellGroupId, Long id, String actor) {
     if (!running.add(id)) return Map.of("id", id, "outcome", "BUSY");
     long started=System.nanoTime();
     long initialMemory=residentMemoryBytes();
@@ -610,9 +610,9 @@ public class ConnectorCenterController {
     int reconnectCount=0, backfillCount=0;
     String lease=null;
     try {
-      lease=leases.acquire(fieldId,id,true);
+      lease=leases.acquire(wellGroupId,id,true);
       if(lease==null)return Map.of("id",id,"outcome","BUSY");
-      var c = load(fieldId, id);
+      var c = load(wellGroupId, id);
       if ("DISABLED".equals(c.get("status"))) return Map.of("id", id, "outcome", "DISABLED");
       Map<String, Object> config = object(c.get("config_json")),
           cursor = object(c.get("cursor_json"));
@@ -634,7 +634,7 @@ public class ConnectorCenterController {
         {
           Map<String, Object> request = new LinkedHashMap<>();
           request.put("type", c.get("connector_type"));
-          request.put("sessionKey", fieldId + ":" + id);
+          request.put("sessionKey", wellGroupId + ":" + id);
           request.put("endpoint", c.get("endpoint_uri"));
           request.put("config", config);
           request.put("cursor", cursor);
@@ -645,12 +645,12 @@ public class ConnectorCenterController {
             List<Map<String,Object>> sourceData = new ArrayList<>();
             long totalBytes = 0;
             for (Long fileId : sourceFiles(config)) {
-              var file = s.jdbc.queryForMap("SELECT object_key,original_name,file_size FROM data_file WHERE field_id=? AND file_id=? AND status='ACTIVE'", fieldId, fileId);
+              var file = s.jdbc.queryForMap("SELECT object_key,original_name,file_size FROM data_file WHERE well_group_id=? AND file_id=? AND status='ACTIVE'", wellGroupId, fileId);
               long size = ((Number) file.get("file_size")).longValue();
               totalBytes += size;
               if (size > 8 * 1024 * 1024 || totalBytes > 32 * 1024 * 1024)
                 throw new IllegalArgumentException("接入文件单个不能超过8MiB、合计不能超过32MiB");
-              Path root = Path.of(RuoYiConfig.getProfile(), "drilling-files", fieldId.toString()).toAbsolutePath().normalize();
+              Path root = Path.of(RuoYiConfig.getProfile(), "drilling-files", wellGroupId.toString()).toAbsolutePath().normalize();
               Path path = Path.of(RuoYiConfig.getProfile()).resolve(file.get("object_key").toString()).toAbsolutePath().normalize();
               if (!path.startsWith(root)) throw new IllegalArgumentException("数据文件路径无效");
               sourceData.add(Map.of("fileId", fileId, "contentBase64", Base64.getEncoder().encodeToString(Files.readAllBytes(path)), "suffix", file.get("original_name").toString().replaceAll("^.*\\.", "")));
@@ -713,7 +713,7 @@ public class ConnectorCenterController {
       if(!records.isEmpty()) {
         var heads=s.jdbc.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind IN ('ACTUAL','DESIGN') ORDER BY trajectory_kind='ACTUAL' DESC LIMIT 1",config.get("wellboreId"));
         if(heads.size()!=1)throw new IllegalArgumentException("接入井眼缺少已确认的工程坐标基准");
-        var baseline=trajectories.version(fieldId,((Number)heads.get(0).get("survey_version_id")).longValue());
+        var baseline=trajectories.version(wellGroupId,((Number)heads.get(0).get("survey_version_id")).longValue());
         records=gridRecords(records,object(baseline.get("reference")),config);
       }
       long ingestStarted=System.nanoTime();timings.put("coordinate_normalization_ms",(ingestStarted-geometryStarted)/1_000_000.0);
@@ -722,8 +722,8 @@ public class ConnectorCenterController {
               ? Map.of()
               : gateway.ingestConnectorBatch(
                   Map.of(
-                      "field_id",
-                      fieldId,
+                      "well_group_id",
+                      wellGroupId,
                       "well_id",
                       c.get("well_id"),
                       "wellbore_id",
@@ -835,8 +835,8 @@ public class ConnectorCenterController {
       timings.put("acceptance_evidence_complete",evidenceComplete);
       String outcome=receivedCount==0?"NO_DATA":(!qualityPass?"QUALITY_FAILED":(evidenceComplete?"SUCCESS":"OBSERVING"));
       if(!sourceErrors.isEmpty())outcome=receivedCount==0?"SOURCE_ERROR":"PARTIAL";
-      s.jdbc.update("INSERT INTO drilling_connector_run(connector_id,field_id,outcome,record_count,received_count,sent_count,acknowledged_count,parsed_count,invalid_count,duplicate_count,isolated_count,backfill_count,completeness_ratio,parse_success_ratio,latency_avg_ms,latency_p50_ms,latency_p95_ms,reconnect_count,source_time_skew_ms,memory_start_bytes,memory_end_bytes,memory_growth_ratio,retention_until,survey_version_id,message,timings_json,create_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 90 DAY),?,?,?,?)",
-          id,fieldId,outcome,receivedCount,receivedCount,sentCount,acknowledgedCount,parsedCount,invalidCount,duplicateCount,invalidCount+lateCount,backfillCount,completeness,parseSuccess,latencyAverage,latencyP50,latencyP95,reconnectCount,skew,memoryStart,memoryEnd,growth,result.get("persisted_survey_version_id"),sourceErrorMessage!=null?sourceErrorMessage:receivedCount==0?"本轮未收到新数据":qualityPass?(evidenceComplete?"本轮质量达标，72小时和24小时观察证据齐全":"本轮质量样本达标，仍在收集72小时运行和24小时内存基线") : "接入质量未达到配置阈值，请检查来源和链路",JSON.toJSONString(timings),actor);
+      s.jdbc.update("INSERT INTO drilling_connector_run(connector_id,well_group_id,outcome,record_count,received_count,sent_count,acknowledged_count,parsed_count,invalid_count,duplicate_count,isolated_count,backfill_count,completeness_ratio,parse_success_ratio,latency_avg_ms,latency_p50_ms,latency_p95_ms,reconnect_count,source_time_skew_ms,memory_start_bytes,memory_end_bytes,memory_growth_ratio,retention_until,survey_version_id,message,timings_json,create_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 90 DAY),?,?,?,?)",
+          id,wellGroupId,outcome,receivedCount,receivedCount,sentCount,acknowledgedCount,parsedCount,invalidCount,duplicateCount,invalidCount+lateCount,backfillCount,completeness,parseSuccess,latencyAverage,latencyP50,latencyP95,reconnectCount,skew,memoryStart,memoryEnd,growth,result.get("persisted_survey_version_id"),sourceErrorMessage!=null?sourceErrorMessage:receivedCount==0?"本轮未收到新数据":qualityPass?(evidenceComplete?"本轮质量达标，72小时和24小时观察证据齐全":"本轮质量样本达标，仍在收集72小时运行和24小时内存基线") : "接入质量未达到配置阈值，请检查来源和链路",JSON.toJSONString(timings),actor);
       Map<String,Object> metrics=new LinkedHashMap<>();
       metrics.put("received",receivedCount);metrics.put("sent",sentCount);metrics.put("acknowledged",acknowledgedCount);
       metrics.put("parsed",parsedCount);metrics.put("invalid",invalidCount);
@@ -849,7 +849,7 @@ public class ConnectorCenterController {
       metrics.put("backfill",backfillCount);metrics.put("memoryGrowth",growth);metrics.put("qualityPass",qualityPass);
       metrics.put("acceptanceEvidenceComplete",evidenceComplete);
       metrics.put("serviceUptimeMs",ManagementFactory.getRuntimeMXBean().getUptime());
-      if (receivedCount>0 && !qualityPass) try { events.alert(fieldId, BusinessEventService.number(c.get("well_id")),
+      if (receivedCount>0 && !qualityPass) try { events.alert(wellGroupId, BusinessEventService.number(c.get("well_id")),
           "DATA_QUALITY", "CONNECTOR_QUALITY:"+id+":"+System.currentTimeMillis(),
           "连接器接入质量未达标："+c.get("connector_name"), metrics); } catch (Exception ignored) { }
       return Map.of("id", id, "outcome", outcome, "count", records.size(),"timings",timings,
@@ -862,7 +862,7 @@ public class ConnectorCenterController {
             .error("连接器 {} 接入事务失败",id,e);
       String message = "接入失败（" + e.getClass().getSimpleName() + "），请检查服务、协议、凭据引用及基线测斜版本";
       if(e instanceof IllegalArgumentException && Set.of("基线测斜版本缺少子午线收敛角，请先核对测量参数","基线测斜版本缺少磁偏角，请先核对测量参数","接入井眼尚未建立实钻基线").contains(e.getMessage()))message=e.getMessage();
-      var c = load(fieldId, id);
+      var c = load(wellGroupId, id);
       Map<String, Object> cursor = object(c.get("cursor_json"));
       int failures = integer(cursor.get("failures"), 0, 0, 1000000) + 1;
       cursor.put("failures", failures);
@@ -890,15 +890,15 @@ public class ConnectorCenterController {
           JSON.toJSONString(cursor),
           id);}catch(ConnectorRunLease.Lost lost){return Map.of("id",id,"outcome","BUSY");}
       s.jdbc.update(
-          "INSERT INTO drilling_connector_run(connector_id,field_id,outcome,message,timings_json,retention_until,create_by)"
+          "INSERT INTO drilling_connector_run(connector_id,well_group_id,outcome,message,timings_json,retention_until,create_by)"
               + " VALUES(?,?,'FAILED',?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 90 DAY),?)",
           id,
-          fieldId,
+          wellGroupId,
           message,
           JSON.toJSONString(Map.of("connector_failed_ms",(System.nanoTime()-started)/1_000_000.0)),
           actor);
       events.alert(
-          fieldId,
+          wellGroupId,
           BusinessEventService.number(c.get("well_id")),
           "CONNECTION_FAILURE",
           BusinessEventService.connectorFailureOrigin(id, cursor, c.get("last_heartbeat")),
@@ -988,7 +988,7 @@ public class ConnectorCenterController {
             "SELECT * FROM drilling_realtime_connector WHERE status IN"
                 + " ('ENABLED','CONNECTED','RECONNECTING') AND (run_lease_until IS NULL OR run_lease_until<=CURRENT_TIMESTAMP(3)) ORDER BY COALESCE(last_heartbeat,'1970-01-01'),connector_id")) {
       if (legacyFileConnector(c)) continue;
-      Long fieldId = BusinessEventService.number(c.get("field_id")),
+      Long wellGroupId = BusinessEventService.number(c.get("well_group_id")),
           id = BusinessEventService.number(c.get("connector_id"));
       Map<String, Object> cursor = object(c.get("cursor_json")),
           config = object(c.get("config_json"));
@@ -1019,8 +1019,8 @@ public class ConnectorCenterController {
             (java.util.concurrent.Callable<Void>)
                 () -> {
                   ShiroUtils.getSubject().checkPermission("drilling:connectors:run");
-                  s.write(fieldId);
-                  run(fieldId, id, actor);
+                  s.write(wellGroupId);
+                  run(wellGroupId, id, actor);
                   return null;
                 });
         } catch (Exception e) {disableRevoked(id);}
@@ -1091,21 +1091,21 @@ public class ConnectorCenterController {
   public void closeWorkers(){workers.shutdownNow();}
 
   private void disableRevoked(Long id) {
-    var rows=s.jdbc.queryForList("SELECT field_id FROM drilling_realtime_connector WHERE connector_id=?",id);
-    if(!rows.isEmpty())stopTransport(BusinessEventService.number(rows.get(0).get("field_id")),id);
+    var rows=s.jdbc.queryForList("SELECT well_group_id FROM drilling_realtime_connector WHERE connector_id=?",id);
+    if(!rows.isEmpty())stopTransport(BusinessEventService.number(rows.get(0).get("well_group_id")),id);
     s.jdbc.update(
         "UPDATE drilling_realtime_connector SET"
             + " status='DISABLED',last_error='操作账号已失效或权限已撤销，请重新授权启用' WHERE connector_id=?",
         id);
   }
 
-  private void stopTransport(Long fieldId, Long id) {
+  private void stopTransport(Long wellGroupId, Long id) {
     try {
       String base=algorithmUrl.replaceAll("/api/algorithm/?$", "").replaceAll("/$", "");
       var call=com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(base+"/internal/connectors/stop"))
           .timeout(Duration.ofSeconds(4)).header("Content-Type","application/json")
           .header("X-Connector-Token",workerToken)
-          .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(Map.of("sessionKey",fieldId+":"+id)))).build();
+          .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(Map.of("sessionKey",wellGroupId+":"+id)))).build();
       client.send(call,HttpResponse.BodyHandlers.discarding());
     } catch(Exception e) { if(e instanceof InterruptedException)Thread.currentThread().interrupt(); }
   }

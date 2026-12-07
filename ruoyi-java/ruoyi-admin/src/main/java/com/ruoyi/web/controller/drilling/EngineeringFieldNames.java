@@ -11,11 +11,11 @@ final class EngineeringFieldNames {
       "offset_east",List.of("offset_e"),"dogleg",List.of("dls"));
   private static final Set<String> CONTAINERS=Set.of("metadata","engineering","confirmed_engineering",
       "engineering_tables","basic","entity_basic","reference","proposed","confirmed","values","properties",
-      "BLOCK","FIELD","WELL","WELLBORE","source_evidence","descriptor");
+      "BLOCK","WELL_GROUP","WELL","WELLBORE","source_evidence","descriptor");
   private static final Set<String> LISTS=Set.of("associations","engineering_relations","targets","files","extractions","trajectories");
   static {
     var aliases=new LinkedHashMap<String,List<String>>();
-    aliases.put("field",List.of("site","well_group","site_name"));
+    aliases.put("well_group",List.of("site","field","site_name"));
     aliases.put("block",List.of("development_block"));
     aliases.put("location",List.of("administrative_location"));
     aliases.put("structural_position",List.of("geological_structure"));
@@ -40,6 +40,13 @@ final class EngineeringFieldNames {
     if(!result.containsKey("dogleg_angle")&&!declared.containsKey("dogleg")&&result.get("curvature") instanceof Number curvature&&Double.isFinite(curvature.doubleValue()))
       result.put("dogleg",Math.toDegrees(curvature.doubleValue())*30);
     return normalizeAliases(result,MEASUREMENT_ALIASES,false);
+  }
+  // Geometry is held by the trajectory station. MWD contains additional drilling channels only.
+  static final List<String> GEOMETRY_KEYS=List.of("north","east","northing","easting","offset_north","offset_east","offset_n","offset_e","tvd","inclination","azimuth","md","dogleg","dls","curvature","dogleg_angle","closure_distance","closure_azimuth","horizontal_length","apparent_horizontal_length","total_displacement","true_azimuth","total_azimuth","build_rate","turn_rate","channels");
+  static Map<String,Object> additionalMeasurements(Map<String,Object> input){
+    var values=normalizeMeasurements(input);GEOMETRY_KEYS.forEach(values::remove);
+    for(String key:List.of("timestamp","observed_at","well_id","source","device_source","_units","units"))values.remove(key);
+    return values;
   }
   /** Legacy log viscosity is funnel time; live sensor viscosity remains dynamic viscosity. */
   static Map<String,Object> normalizeEngineering(String group,Map<String,Object> input) {

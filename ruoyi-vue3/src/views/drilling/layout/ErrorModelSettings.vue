@@ -25,7 +25,7 @@ import {engineToolParameters} from '@/api/drillingRegistry'
 import ParameterFields from './ParameterFields.vue'
 const props=defineProps({modelValue:{type:Object,required:true}}),emit=defineEmits(['update:modelValue'])
 const kind=computed(()=>props.modelValue.uncertainty_model?.type),tools=ref([]),terms=ref([]),toolParameters=ref([]),loading=ref(false),error=ref('')
-const propagation={random:'随机',systematic:'系统',global:'全局',well:'井级',within_pad:'井场级'}
+const propagation={random:'随机',systematic:'系统',global:'全局',well:'井级',within_pad:'井组级'}
 const step=v=>v===0?0.001:10**Math.floor(Math.log10(Math.abs(v)))
 let serial=0
 watch(()=>[kind.value,props.modelValue.error_model],async([type,name])=>{const request=++serial;terms.value=[];toolParameters.value=[];if(type!=='iscwsa')return;loading.value=true;error.value='';try{const data=await engineToolParameters(name||'ISCWSA MWD Rev5.11');if(request!==serial)return;tools.value=data.models;terms.value=data.terms;toolParameters.value=data.tool_parameters||[]}catch(e){if(request===serial)error.value=e.message||'工具误差参数加载失败'}finally{if(request===serial)loading.value=false}},{immediate:true})

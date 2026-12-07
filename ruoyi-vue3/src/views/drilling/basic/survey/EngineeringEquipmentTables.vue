@@ -20,7 +20,7 @@ import request from '@/utils/request'
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import AppendixTable from './AppendixTable.vue'
 import {equipmentLabels,equipmentColumns,engineeringDisplayColumns,toolGroupTabs,componentColumns,flatColumns,motorDiameters,motorConnections} from './equipmentColumns'
-const props=defineProps({fieldId:Number,boreId:Number,category:String,equipment:Object,revision:String,writable:Boolean})
+const props=defineProps({wellGroupId:Number,boreId:Number,category:String,equipment:Object,revision:String,writable:Boolean})
 const emit=defineEmits(['saved'])
 const toolTab=ref('bha_runs'),opened=ref(false),saving=ref(false),form=ref({}),index=ref(-1)
 const toolTabs=toolGroupTabs
@@ -29,7 +29,7 @@ const conflictCount=computed(()=>rows.value.filter(r=>Object.keys(r._conflicts||
 function fieldLabel(key){return flatColumns(columns.value).find(c=>c.key===key)?.label||Object.values(equipmentColumns).flatMap(flatColumns).find(c=>c.key===key)?.label||key}
 function edit(row,i){index.value=i;form.value=JSON.parse(JSON.stringify(row||{}));if(group.value==='bha_runs')form.value.components||=[];opened.value=true}
 function applyMotorSpecification(d){const spec=motorConnections(d);if(!form.value.upper_connection&&spec.upper.length===1)form.value.upper_connection=spec.upper[0];if(!form.value.lower_connection&&spec.lower.length===1)form.value.lower_connection=spec.lower[0];if(!form.value.hole_size_in)form.value.hole_size_in=spec.hole}
-async function persist(values){saving.value=true;try{const data=await request({url:`/api/drilling/fields/${props.fieldId}/library/wellbores/${props.boreId}/engineering-data/${group.value}`,method:'put',data:{rows:values,expectedRevision:props.revision}});emit('saved',data);opened.value=false;ElMessage.success('工程数据已保存')}catch(e){ElMessage.error(e.message||'工程数据保存失败')}finally{saving.value=false}}
+async function persist(values){saving.value=true;try{const data=await request({url:`/api/drilling/well-groups/${props.wellGroupId}/library/wellbores/${props.boreId}/engineering-data/${group.value}`,method:'put',data:{rows:values,expectedRevision:props.revision}});emit('saved',data);opened.value=false;ElMessage.success('工程数据已保存')}catch(e){ElMessage.error(e.message||'工程数据保存失败')}finally{saving.value=false}}
 function save(){delete form.value._conflicts;delete form.value._merge_status;const values=JSON.parse(JSON.stringify(rows.value));if(index.value<0)values.push(form.value);else values[index.value]=form.value;return persist(values)}
 async function remove(row,i){try{await ElMessageBox.confirm('确认删除此条工程数据？','删除数据',{type:'warning'});await persist(rows.value.filter((_,j)=>j!==i))}catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message)}}
 function exportRows(){const cols=flatColumns(displayColumns.value),quote=v=>'"'+String(v!=null&&typeof v==='object'?JSON.stringify(v):v??'').replaceAll('"','""')+'"',csv='\ufeff'+[cols.map(c=>c.label),...rows.value.map(r=>cols.map(c=>c.formatter?c.formatter(r[c.key],r):r[c.key]))].map(r=>r.map(quote).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=equipmentLabels[group.value]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}

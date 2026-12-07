@@ -275,25 +275,13 @@ public class NativeEngineSupport {
     }
   }
 
-  public Map<String, Object> config(Long fieldId) {
-    DrillingDataScope.current().requireAccess(fieldId);
-    var rows =
-        jdbc.queryForList(
-            "SELECT config_version,algorithm_defaults_json FROM drilling_field_config WHERE"
-                + " field_id=? AND status='0' AND effective_to IS NULL ORDER BY config_version"
-                + " DESC LIMIT 1",
-            fieldId);
-    if(rows.isEmpty()){
-      // New parser-confirmed fields use the same engineering policy as every
-      // existing field. A legacy per-field row is not a publication gate.
-      var field=jdbc.queryForMap("SELECT field_id,1 AS config_version,config_json AS algorithm_defaults_json FROM drilling_field WHERE field_id=? AND status='0'",fieldId);
-      return engineeringConfigs.effective(field);
-    }
-    return engineeringConfigs.effective(rows.get(0));
+  public Map<String, Object> config(Long wellGroupId) {
+    DrillingDataScope.current().requireAccess(wellGroupId);
+    return engineeringConfigs.effective();
   }
 
-  public Map<String, Object> confirmation(Long fieldId) {
-    return confirmation(fieldId, null);
+  public Map<String, Object> confirmation(Long wellGroupId) {
+    return confirmation(wellGroupId, null);
   }
 
   /**
@@ -301,16 +289,16 @@ public class NativeEngineSupport {
    * is used by the planning gateway to explain preparation latency without
    * exposing database or authorization internals to the algorithm service.
    */
-  public Map<String, Object> confirmation(Long fieldId, Map<String, Object> timings) {
+  public Map<String, Object> confirmation(Long wellGroupId, Map<String, Object> timings) {
     long phase = System.nanoTime();
-    var c = config(fieldId);
+    var c = config(wellGroupId);
     putTiming(timings, "confirmation_config_and_access_seconds", phase);
     phase = System.nanoTime();
     long configVersion = ((Number) c.getOrDefault("engineering_config_version", 0)).longValue();
-    long surveyRevision = surveyRevision(fieldId);
+    long surveyRevision = surveyRevision(wellGroupId);
     putTiming(timings, "confirmation_survey_revision_seconds", phase);
     String session = hash(String.valueOf(ShiroUtils.getSessionId()));
-    String cacheKey = fieldId + ":" + ShiroUtils.getUserId() + ":" + session + ":" + configVersion + ":" + surveyRevision;
+    String cacheKey = wellGroupId + ":" + ShiroUtils.getUserId() + ":" + session + ":" + configVersion + ":" + surveyRevision;
     var cached = confirmationCache.get(cacheKey);
     if (cached != null && cached.expiresAtNanos() > System.nanoTime()) {
       if (timings != null) timings.put("confirmation_cache_hit", true);
@@ -324,7 +312,7 @@ public class NativeEngineSupport {
     var profiles=new TreeMap<String,Map<String,Object>>();
     for(var row:jdbc.queryForList("SELECT v.reference_json FROM drilling_trajectory_head h "
         + "JOIN drilling_trajectory_version v ON v.survey_version_id=h.survey_version_id "
-        + "JOIN drilling_field_wellbore x ON x.wellbore_id=h.wellbore_id WHERE x.field_id=?",fieldId)) {
+        + "JOIN drilling_well_group_wellbore x ON x.wellbore_id=h.wellbore_id WHERE x.well_group_id=?",wellGroupId)) {
       var reference=SourceRegistryController.obj(row.get("reference_json"));
       var profile=SurveyVersionMetadata.uncertainty(reference,configuration);
       // Geometry/version IDs and confirmation timestamps are not parameter
@@ -363,16 +351,16 @@ public class NativeEngineSupport {
     else timings.put(key, (System.nanoTime() - started) / 1_000_000_000.0);
   }
 
-  private long surveyRevision(Long fieldId) {
+  private long surveyRevision(Long wellGroupId) {
     Map<String, Object> row = jdbc.queryForMap("SELECT COALESCE(MAX(v.survey_version_id),0) AS revision "
-        + "FROM drilling_trajectory_version v JOIN drilling_field_wellbore x ON x.wellbore_id=v.wellbore_id "
-        + "WHERE x.field_id=?", fieldId);
+        + "FROM drilling_trajectory_version v JOIN drilling_well_group_wellbore x ON x.wellbore_id=v.wellbore_id "
+        + "WHERE x.well_group_id=?", wellGroupId);
     return ((Number) row.getOrDefault("revision", 0)).longValue();
   }
 
   @org.springframework.transaction.annotation.Transactional
-  public void confirm(Long fieldId, String expectedHash) {
-    var c = confirmation(fieldId);
+  public void confirm(Long wellGroupId, String expectedHash) {
+    var c = confirmation(wellGroupId);
     if (!c.get("configHash").equals(expectedHash))
       throw new IllegalArgumentException("配置已切换，请重新核对并确认");
     validate((Map<String, Object>) c.get("configuration"));
@@ -381,12 +369,12 @@ public class NativeEngineSupport {
       model.put("model_version",item.get("model_version"));model.put("settings",item.get("settings"));
       json("/engine/validate",Map.of("error_model",model));
     }
-    jdbc.update("INSERT INTO drilling_operation_log(source,field_id,user_id,action,resource_type,resource_id,detail_json) VALUES('BUSINESS',?,?,'CONFIRM_ENGINEERING_CONFIG','ENGINEERING_CONFIG',?,?)",
-      fieldId,ShiroUtils.getUserId(),String.valueOf(c.get("configVersion")),JSON.toJSONString(Map.of("configHash",c.get("configHash"),"policyHash",automationPolicyHash((Map<String,Object>)c.get("configuration")))));
+    jdbc.update("INSERT INTO drilling_operation_log(source,well_group_id,user_id,action,resource_type,resource_id,detail_json) VALUES('BUSINESS',?,?,'CONFIRM_ENGINEERING_CONFIG','ENGINEERING_CONFIG',?,?)",
+      wellGroupId,ShiroUtils.getUserId(),String.valueOf(c.get("configVersion")),JSON.toJSONString(Map.of("configHash",c.get("configHash"),"policyHash",automationPolicyHash((Map<String,Object>)c.get("configuration")))));
     synchronized (confirmationCache) {
-      confirmationCache.entrySet().removeIf(entry -> entry.getKey().startsWith(fieldId + ":" + ShiroUtils.getUserId() + ":"));
+      confirmationCache.entrySet().removeIf(entry -> entry.getKey().startsWith(wellGroupId + ":" + ShiroUtils.getUserId() + ":"));
     }
-    if(automation!=null)automation.policyChanged(fieldId);
+    if(automation!=null)automation.policyChanged(wellGroupId);
   }
 
   static String automationPolicyHash(Map<String,Object> defaults){
@@ -395,13 +383,13 @@ public class NativeEngineSupport {
     return hash(SurveyVersionMetadata.canonical(snapshot));
   }
 
-  public void requireConfiguration(Long fieldId) {
-    requireConfiguration(fieldId, null);
+  public void requireConfiguration(Long wellGroupId) {
+    requireConfiguration(wellGroupId, null);
   }
 
-  public void requireConfiguration(Long fieldId, Map<String, Object> timings) {
+  public void requireConfiguration(Long wellGroupId, Map<String, Object> timings) {
     long started = System.nanoTime();
-    var current=config(fieldId);var defaults=DrillingAlgorithmDefaults.merged(current.get("algorithm_defaults_json"));
+    var current=config(wellGroupId);var defaults=DrillingAlgorithmDefaults.merged(current.get("algorithm_defaults_json"));
     modelPayload(defaults);QuantityUnitPolicy.validate(SourceRegistryController.obj(defaults.get("quantityUnits")));
     putTiming(timings, "confirmation_total_seconds", started);
   }

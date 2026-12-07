@@ -1,7 +1,7 @@
 import { getToken } from '@/utils/auth'
 
 /** Resumable authenticated SSE. Cursor advances only after the caller accepts an event. */
-export function subscribeAutomation(fieldId, { onAlarm, onSnapshot, onError, cursorKey }) {
+export function subscribeAutomation(wellGroupId, { onAlarm, onSnapshot, onError, cursorKey }) {
   let closed = false, controller, retry, failures = 0
   async function connect() {
     if (closed) return
@@ -11,7 +11,7 @@ export function subscribeAutomation(fieldId, { onAlarm, onSnapshot, onError, cur
       const cursor = Number(localStorage.getItem(cursorKey) || 0)
       const token = getToken(), headers = { Accept: 'text/event-stream', 'X-Requested-With': 'XMLHttpRequest' }
       if (token && token !== 'shiro-session') headers.Authorization = `Bearer ${token}`
-      const response = await fetch(`${import.meta.env.VITE_APP_BASE_API}/api/drilling/fields/${fieldId}/automation/events?afterId=${cursor}`, { headers, credentials: 'include', signal: controller.signal })
+      const response = await fetch(`${import.meta.env.VITE_APP_BASE_API}/api/drilling/well-groups/${wellGroupId}/automation/events?afterId=${cursor}`, { headers, credentials: 'include', signal: controller.signal })
       if (!response.ok || !response.body) {
         if ([401, 403, 404].includes(response.status)) closed = true
         throw Error(`报警连接失败（${response.status}）`)

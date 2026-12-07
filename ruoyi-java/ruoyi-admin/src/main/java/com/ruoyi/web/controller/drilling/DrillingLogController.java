@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ruoyi.common.utils.ShiroUtils;
 
-/** Field-scoped operation logs. The old URL remains a read-only compatibility alias. */
+/** Well-group-scoped operation logs. The old URL remains a read-only compatibility alias. */
 @RestController
-@RequestMapping({"/api/drilling/fields/{fieldId}/logs","/api/drilling/fields/{fieldId}/audit"})
+@RequestMapping({"/api/drilling/well-groups/{wellGroupId}/logs","/api/drilling/well-groups/{wellGroupId}/audit"})
 public class DrillingLogController
 {
     private final JdbcTemplate jdbc;
@@ -23,24 +23,24 @@ public class DrillingLogController
     public DrillingLogController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     @GetMapping
-    @RequiresPermissions("drilling:field:view")
-    public List<Map<String, Object>> list(@PathVariable Long fieldId,
+    @RequiresPermissions("drilling:wellGroup:view")
+    public List<Map<String, Object>> list(@PathVariable Long wellGroupId,
                                           @RequestParam(defaultValue = "200") int limit)
     {
-        requireFieldAccess(fieldId);
+        requireWellGroupAccess(wellGroupId);
         int safeLimit = Math.max(1, Math.min(limit, 1000));
         return jdbc.queryForList("""
-                SELECT log_id, field_id, user_id, action, resource_type,
+                SELECT log_id, well_group_id, user_id, action, resource_type,
                        resource_id, request_id, detail_json, client_ip, create_time
                   FROM drilling_operation_log
-                 WHERE field_id=?
+                 WHERE well_group_id=?
                  ORDER BY log_id DESC
                  LIMIT ?
-                """, fieldId, safeLimit);
+                """, wellGroupId, safeLimit);
     }
 
-    private void requireFieldAccess(Long fieldId)
+    private void requireWellGroupAccess(Long wellGroupId)
     {
-        com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(fieldId);
+        com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(wellGroupId);
     }
 }

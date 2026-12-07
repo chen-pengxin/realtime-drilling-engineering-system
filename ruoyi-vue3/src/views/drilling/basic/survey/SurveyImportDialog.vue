@@ -63,7 +63,7 @@
     </template>
     <template #footer><el-button :disabled="busy" @click="open=false">取 消</el-button><el-button :loading="busy" :disabled="!extractionId" @click="calculatePreview">预览差异</el-button><el-button type="primary" :loading="saving" :disabled="busy || !preview || preview.has_error" @click="save">确定导入</el-button></template>
   </ResizableDialog>
-  <SourceReview ref="sourceReviewDialog" :field-id="fieldId" :defer-trajectory="true" @confirmed="onSourceConfirmed"/>
+  <SourceReview ref="sourceReviewDialog" :well-group-id="wellGroupId" :defer-trajectory="true" @confirmed="onSourceConfirmed"/>
 </template>
 <script setup>
 import {withGeomagneticReference} from '@/utils/geomagneticReference'
@@ -97,7 +97,7 @@ const { configForm } = useDrillingContext()
 const catalog=ref({models:[]}),metadataConfirmed=ref(false)
 const confirmedSourceReference=ref({})
 const props = defineProps({
-  fieldId: Number,
+  wellGroupId: Number,
   bore: Object,
   kind: String,
   tableRole:String,
@@ -108,7 +108,7 @@ const props = defineProps({
   defaultReference: Object
 })
 const emit = defineEmits(['saved'])
-const engineeringPath=computed(()=>props.bore?.engineering_path || [props.bore?.block_name,props.bore?.field_name,props.bore?.well_name||props.bore?.well_code,wellboreName(props.bore)].filter(Boolean).join(' / '))
+const engineeringPath=computed(()=>props.bore?.engineering_path || [props.bore?.block_name,props.bore?.well_group_name,props.bore?.well_name||props.bore?.well_code,wellboreName(props.bore)].filter(Boolean).join(' / '))
 const open = ref(false),
   busy = ref(false),
   saving = ref(false),
@@ -236,7 +236,7 @@ async function loadParent() {
   const n = ++requestNo;
   busy.value = true;
   try {
-    const data = await trajectoryVersion(props.fieldId, parent);
+    const data = await trajectoryVersion(props.wellGroupId, parent);
     if (n !== requestNo || parent !== form.parentVersionId) return;
     parentData.value = data;
     resetReference();detectImportMode();
@@ -263,7 +263,7 @@ watch(() => [form.replaceFromMd, form.replaceToMd, JSON.stringify(reference)], (
 watch(policy,invalidate,{deep:true})
 async function loadSource(source){
   invalidate();tables.value=[];extractionId.value=null;sourceName.value=fileDisplayName(source);busy.value=true
-  try{const review=await sourceReview(Number(source.source_field_id || source.field_id) || props.fieldId,source.source_id);confirmedSourceReference.value=review.confirmed?.reference||{};if(review.status!=='CONFIRMED'){pendingSource.value=source;sourceReviewDialog.value?.show(source);error.value='该资料需要先完成工程确认';return}const entries=await sourceExtractions(Number(source.source_field_id || source.field_id) || props.fieldId,source.source_id);tables.value=entries.map(t=>({...t,payload:typeof t.payload_json==='string'?JSON.parse(t.payload_json):t.payload_json}));if(!tables.value.length)throw Error('资料中未识别到测斜表，请在资料库中使用字段映射核对原件行列');extractionId.value=source.extractionId||(props.tableRole==='designDetails'?[...tables.value].sort((a,b)=>(b.payload.rows?.length||0)-(a.payload.rows?.length||0))[0]:tables.value[0]).extraction_id;resetReference();detectImportMode()}
+  try{const review=await sourceReview(Number(source.source_well_group_id || source.well_group_id) || props.wellGroupId,source.source_id);confirmedSourceReference.value=review.confirmed?.reference||{};if(review.status!=='CONFIRMED'){pendingSource.value=source;sourceReviewDialog.value?.show(source);error.value='该资料需要先完成工程确认';return}const entries=await sourceExtractions(Number(source.source_well_group_id || source.well_group_id) || props.wellGroupId,source.source_id);tables.value=entries.map(t=>({...t,payload:typeof t.payload_json==='string'?JSON.parse(t.payload_json):t.payload_json}));if(!tables.value.length)throw Error('资料中未识别到测斜表，请在资料库中使用字段映射核对原件行列');extractionId.value=source.extractionId||(props.tableRole==='designDetails'?[...tables.value].sort((a,b)=>(b.payload.rows?.length||0)-(a.payload.rows?.length||0))[0]:tables.value[0]).extraction_id;resetReference();detectImportMode()}
   catch(e){error.value=e.response?.data?.msg||e.message}finally{busy.value=false}
 }
 async function onSourceConfirmed(){const source=pendingSource.value;pendingSource.value=null;if(source)await loadSource(source)}
@@ -277,7 +277,7 @@ async function selectFile(event) {
   sourceName.value = file.name;
   busy.value = true;
   try {
-    const source = await uploadSurveySource(props.fieldId, file, {wellboreId:props.bore.wellbore_id,documentRole:'TRAJECTORY_DATA',trajectoryKind:props.kind,deferTrajectory:true});
+    const source = await uploadSurveySource(props.wellGroupId, file, {wellboreId:props.bore.wellbore_id,documentRole:'TRAJECTORY_DATA',trajectoryKind:props.kind,deferTrajectory:true});
     await loadSource(source)
   } catch (e) {
     error.value = e.response?.data?.msg || e.message || '文件解析失败'
@@ -298,7 +298,7 @@ async function calculatePreview() {
   error.value = '';
   const signature = key();
   try {
-    const data = await previewSurveyRevision(props.fieldId, extractionId.value, geometry());
+    const data = await previewSurveyRevision(props.wellGroupId, extractionId.value, geometry());
     if (signature === key()) {
       preview.value = data;
       previewKey = signature
@@ -321,7 +321,7 @@ async function save() {
   busy.value = true;
   error.value = '';
   try {
-    const data = await commitSurveyRevision(props.fieldId, extractionId.value, {
+    const data = await commitSurveyRevision(props.wellGroupId, extractionId.value, {
       ...geometry(),
       label: form.label,
       note: form.note,
@@ -336,7 +336,7 @@ async function save() {
     if (e.response?.status === 409) {
       preview.value = null;
       try {
-        const fresh = await boreVersions(props.fieldId, props.bore.wellbore_id, props.kind);
+        const fresh = await boreVersions(props.wellGroupId, props.bore.wellbore_id, props.kind);
         expectedCurrentId = fresh.find(v => Number(v.is_active ?? v.is_current))?.survey_version_id ?? null;
         emit('saved')
       } catch (_) {
@@ -395,5 +395,5 @@ defineExpose({
 })
 </script>
 <style scoped>
-.source-name{margin-left:12px;color:var(--el-text-color-regular);overflow-wrap:anywhere}.unit{margin-left:8px;color:var(--el-text-color-secondary)}.version-fields{margin-top:18px}.form-tip{font-size:12px;color:var(--el-text-color-secondary);line-height:1.7;padding:8px 0}.el-select{width:100%}.el-alert{margin-bottom:12px}.el-collapse{margin-bottom:12px}.el-table{margin-top:12px}
+.source-name{margin-left:12px;color:var(--el-text-color-regular);overflow-wrap:anywhere}.unit{margin-left:8px;color:var(--el-text-color-secondary)}.version-wellGroups{margin-top:18px}.form-tip{font-size:12px;color:var(--el-text-color-secondary);line-height:1.7;padding:8px 0}.el-select{width:100%}.el-alert{margin-bottom:12px}.el-collapse{margin-bottom:12px}.el-table{margin-top:12px}
 </style>

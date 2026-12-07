@@ -22,7 +22,7 @@
           </el-collapse-item>
         </el-collapse>
         <el-collapse v-if="versionProfiles.length" class="parameter-collapse">
-          <el-collapse-item v-for="(profile,index) in versionProfiles" :key="index" :title="`${profile.tool?.name||'历史版本（井场参数）'} · ${errorModelName(profile.settings?.uncertainty_model?.type||profile.model_version)}`" :name="index">
+          <el-collapse-item v-for="(profile,index) in versionProfiles" :key="index" :title="`${profile.tool?.name||'历史版本（井组参数）'} · ${errorModelName(profile.settings?.uncertainty_model?.type||profile.model_version)}`" :name="index">
             <el-table :data="errorParameterRows({settings:profile.settings,modelVersion:profile.model_version})" border size="small" max-height="270"><el-table-column prop="label" label="版本测量参数" min-width="255"/><el-table-column prop="value" label="当前值" min-width="150"/><el-table-column prop="unit" label="单位" width="90"/></el-table>
           </el-collapse-item>
         </el-collapse>
@@ -48,7 +48,7 @@ import { errorModelName, errorParameterRows } from '@/utils/engineeringErrorMode
 import { useDrillingContext } from '../composables/useDrillingContext'
 import { engineConfirmationOpen } from '../composables/engineConfirmationState'
 import { createEngineConfirmation, isEngineeringEvaluationRoute, readLoginSessionId, rotateLoginSessionId } from '@/utils/engineConfirmation'
-const { fieldId, activeWellboreId, liveWellboreId, currentConfig } = useDrillingContext()
+const { wellGroupId, activeWellboreId, liveWellboreId, currentConfig } = useDrillingContext()
 const route = useRoute(), router = useRouter(), user = useUserStore()
 const liveRoute = computed(() => route.path === '/drilling/realtime' || route.path === '/drilling/basic/realtime-data')
 const evaluationWellboreId = computed(() => liveRoute.value ? liveWellboreId.value : activeWellboreId.value)
@@ -57,15 +57,15 @@ const loginSessionId = ref(readLoginSessionId())
 watch(() => user.token, (token, previous) => {
   if (token && token !== previous) loginSessionId.value = rotateLoginSessionId()
 })
-const state = reactive({ visible: false, snapshot: null, checked: false, busy: false, error: '', fieldId: null, wellboreId: null })
+const state = reactive({ visible: false, snapshot: null, checked: false, busy: false, error: '', wellGroupId: null, wellboreId: null })
 const { visible, snapshot, checked, busy, error } = toRefs(state)
 watch(visible, value => { engineConfirmationOpen.value = value }, { flush: 'sync' })
 const gate = createEngineConfirmation({
   state,
-  context: () => ({ fieldId: fieldId.value, wellboreId: evaluationWellboreId.value, userId: user.id, sessionId: loginSessionId.value, configVersion: currentConfig.value?.engineering_config_version, eligible: eligible.value }),
+  context: () => ({ wellGroupId: wellGroupId.value, wellboreId: evaluationWellboreId.value, userId: user.id, sessionId: loginSessionId.value, configVersion: currentConfig.value?.engineering_config_version, eligible: eligible.value }),
   read: field => registry(field, '/engine-confirmation', 'get', undefined, undefined, { silentError: true }),
   submit: (field, configHash) => registry(field, '/engine-confirmation', 'post', { configHash }, undefined, { silentError: true }),
-  onConfirmed: field => window.dispatchEvent(new CustomEvent('drilling-engine-confirmed', { detail: { fieldId: field } }))
+  onConfirmed: field => window.dispatchEvent(new CustomEvent('drilling-engine-confirmed', { detail: { wellGroupId: field } }))
 })
 const check = gate.check, confirm = gate.confirm
 const openSections = ref(['parameters'])
@@ -78,12 +78,12 @@ const versionProfiles = computed(() => (snapshot.value?.surveyProfiles||[]).filt
 function configure() { gate.reset(); router.push('/drilling/basic/config?tab=errorModel') }
 // One scoped watcher avoids duplicate reads from overlapping immediate
 // watchers. Route tabs and survey-version events do not change this scope.
-watch(() => [eligible.value, fieldId.value, evaluationWellboreId.value, currentConfig.value?.engineering_config_version, user.id, loginSessionId.value], ([isEligible, field, wellbore, version]) => {
+watch(() => [eligible.value, wellGroupId.value, evaluationWellboreId.value, currentConfig.value?.engineering_config_version, user.id, loginSessionId.value], ([isEligible, field, wellbore, version]) => {
   if (!isEligible) { gate.reset(); return }
   if (field && wellbore && version != null) check()
 }, { immediate: true, flush: 'post' })
 function required(event) {
-  if (event.detail?.fieldId && Number(event.detail.fieldId) !== Number(fieldId.value)) return
+  if (event.detail?.wellGroupId && Number(event.detail.wellGroupId) !== Number(wellGroupId.value)) return
   if (eligible.value) check({ force: true })
 }
 onMounted(() => window.addEventListener('drilling-engine-confirmation-required', required))

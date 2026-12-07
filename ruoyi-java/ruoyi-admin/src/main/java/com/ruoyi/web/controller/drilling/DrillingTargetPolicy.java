@@ -23,7 +23,7 @@ final class DrillingTargetPolicy {
     if(!planningEligible(bore))throw new IllegalArgumentException("正钻井眼可再规划，待钻设计井眼可调整设计；已完钻井眼仅查看历史");
   }
   static boolean currentPlanning(JdbcTemplate db,Object field,Object bore,Object version){
-    var rows=db.queryForList("SELECT b.engineering_status,w.status AS well_status,v.trajectory_kind FROM drilling_wellbore b JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id JOIN drilling_trajectory_version v ON v.wellbore_id=b.wellbore_id AND v.survey_version_id=? WHERE x.field_id=? AND b.wellbore_id=?",version,field,bore);
+    var rows=db.queryForList("SELECT b.engineering_status,w.status AS well_status,v.trajectory_kind FROM drilling_wellbore b JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id JOIN drilling_trajectory_version v ON v.wellbore_id=b.wellbore_id AND v.survey_version_id=? WHERE x.well_group_id=? AND b.wellbore_id=?",version,field,bore);
     return rows.size()==1&&planningEligible(rows.get(0));
   }
   static void require(Map<String,Object> bore) {
@@ -35,8 +35,8 @@ final class DrillingTargetPolicy {
     // is a nonlocking read; only the outer well row is locked here.
     if(db.queryForList("SELECT well_id FROM drilling_well WHERE well_id=(SELECT well_id FROM drilling_wellbore WHERE wellbore_id=?) FOR SHARE",bore).isEmpty())return false;
     var rows=db.queryForList("SELECT b.engineering_status,w.status AS well_status FROM drilling_wellbore b "
-        +"JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id "
-        +"WHERE x.field_id=? AND b.wellbore_id=? FOR SHARE",field,bore);
+        +"JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id "
+        +"WHERE x.well_group_id=? AND b.wellbore_id=? FOR SHARE",field,bore);
     return rows.size()==1 && eligible(rows.get(0));
   }
 }

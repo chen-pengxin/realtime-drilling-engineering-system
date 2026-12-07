@@ -97,24 +97,24 @@ public class AlgorithmGatewayController
 
     @GetMapping("/anti-collision/tasks")
     @RequiresAuthentication
-    public List<Map<String, Object>> collisionTasks(@RequestParam Long fieldId)
+    public List<Map<String, Object>> collisionTasks(@RequestParam Long wellGroupId)
     {
-        ShiroUtils.getSubject().checkPermission("drilling:field:view");
-        requireFieldAccess(fieldId);
+        ShiroUtils.getSubject().checkPermission("drilling:wellGroup:view");
+        requireWellGroupAccess(wellGroupId);
         return jdbc.queryForList("""
-                SELECT task_id, field_id, reference_well_id, reference_survey_version_id,
+                SELECT task_id, well_group_id, reference_well_id, reference_survey_version_id,
                        evaluation_mode, scan_step, sf_k, threshold_json, error_model, status,
                        result_summary_json, create_by, create_time, finish_time
-                  FROM anti_collision_task WHERE field_id=? ORDER BY task_id DESC
-                """, fieldId);
+                  FROM anti_collision_task WHERE well_group_id=? ORDER BY task_id DESC
+                """, wellGroupId);
     }
 
     @GetMapping("/anti-collision/alarms")
-    public List<Map<String, Object>> collisionAlarms(@RequestParam Long fieldId,
+    public List<Map<String, Object>> collisionAlarms(@RequestParam Long wellGroupId,
             @RequestParam(required = false) String status)
     {
         ShiroUtils.getSubject().checkPermission("drilling:alarm:list");
-        requireFieldAccess(fieldId);
+        requireWellGroupAccess(wellGroupId);
         String normalizedStatus = status == null || status.isBlank() ? "ALL" : status.trim().toUpperCase();
         if (!List.of("ALL", "ACTIVE", "OPEN", "ACKNOWLEDGED", "RESOLVED").contains(normalizedStatus))
             throw new IllegalArgumentException("status must be ALL, ACTIVE, OPEN, ACKNOWLEDGED or RESOLVED");
@@ -125,7 +125,7 @@ public class AlgorithmGatewayController
             default -> " AND a.status=?";
         };
         String sql = """
-                SELECT a.alarm_id, a.field_id, a.task_id, a.result_id, a.well_id,
+                SELECT a.alarm_id, a.well_group_id, a.task_id, a.result_id, a.well_id,
                        a.alarm_code, a.previous_level, a.current_level, a.status, a.message,
                        a.acknowledged_by, a.acknowledged_at, a.resolved_by, a.resolved_at,
                        a.rule_snapshot_json, a.create_by, a.create_time,
@@ -135,10 +135,10 @@ public class AlgorithmGatewayController
                   LEFT JOIN anti_collision_result r ON r.result_id=a.result_id
                   LEFT JOIN drilling_well ref ON ref.well_id=a.well_id
                   LEFT JOIN drilling_well neighbor ON neighbor.well_id=r.neighbor_well_id
-                 WHERE a.field_id=? AND a.alarm_code IN ('ANTI_COLLISION_RISK', 'ANTI_COLLISION_RED')
+                 WHERE a.well_group_id=? AND a.alarm_code IN ('ANTI_COLLISION_RISK', 'ANTI_COLLISION_RED')
                 """ + statusClause + " ORDER BY a.create_time DESC, a.alarm_id DESC LIMIT 500";
         return "ALL".equals(normalizedStatus) || "ACTIVE".equals(normalizedStatus)
-                ? jdbc.queryForList(sql, fieldId) : jdbc.queryForList(sql, fieldId, normalizedStatus);
+                ? jdbc.queryForList(sql, wellGroupId) : jdbc.queryForList(sql, wellGroupId, normalizedStatus);
     }
 
     @PostMapping("/anti-collision/alarms/{alarmId}/acknowledge")
@@ -147,8 +147,8 @@ public class AlgorithmGatewayController
     {
         ShiroUtils.getSubject().checkPermission("drilling:alarm:ack");
         Map<String, Object> alarm = lockCollisionAlarm(alarmId);
-        Long fieldId = ((Number) alarm.get("field_id")).longValue();
-        requireFieldRole(fieldId, "OWNER", "ENGINEER");
+        Long wellGroupId = ((Number) alarm.get("well_group_id")).longValue();
+        requireWellGroupRole(wellGroupId, "OWNER", "ENGINEER");
         String status = String.valueOf(alarm.get("status"));
         if ("OPEN".equals(status))
         {
@@ -156,7 +156,7 @@ public class AlgorithmGatewayController
                     UPDATE drilling_alarm SET status='ACKNOWLEDGED', acknowledged_by=?,
                            acknowledged_at=CURRENT_TIMESTAMP WHERE alarm_id=? AND status='OPEN'
                     """, ShiroUtils.getLoginName(), alarmId);
-            writeAlarmAudit(fieldId, alarmId, "ACKNOWLEDGE", "OPEN", "ACKNOWLEDGED");
+            writeAlarmAudit(wellGroupId, alarmId, "ACKNOWLEDGE", "OPEN", "ACKNOWLEDGED");
             status = "ACKNOWLEDGED";
         }
         else if (!"ACKNOWLEDGED".equals(status))
@@ -170,8 +170,8 @@ public class AlgorithmGatewayController
     {
         ShiroUtils.getSubject().checkPermission("drilling:alarm:resolve");
         Map<String, Object> alarm = lockCollisionAlarm(alarmId);
-        Long fieldId = ((Number) alarm.get("field_id")).longValue();
-        requireFieldRole(fieldId, "OWNER", "ENGINEER");
+        Long wellGroupId = ((Number) alarm.get("well_group_id")).longValue();
+        requireWellGroupRole(wellGroupId, "OWNER", "ENGINEER");
         String status = String.valueOf(alarm.get("status"));
         if ("OPEN".equals(status) || "ACKNOWLEDGED".equals(status))
         {
@@ -179,7 +179,7 @@ public class AlgorithmGatewayController
                     UPDATE drilling_alarm SET status='RESOLVED', resolved_by=?,
                            resolved_at=CURRENT_TIMESTAMP WHERE alarm_id=? AND status IN ('OPEN', 'ACKNOWLEDGED')
                     """, ShiroUtils.getLoginName(), alarmId);
-            writeAlarmAudit(fieldId, alarmId, "RESOLVE", status, "RESOLVED");
+            writeAlarmAudit(wellGroupId, alarmId, "RESOLVE", status, "RESOLVED");
             status = "RESOLVED";
         }
         return Map.of("alarm_id", alarmId, "status", status);
@@ -189,42 +189,42 @@ public class AlgorithmGatewayController
     {
         if (alarmId == null || alarmId <= 0) throw new IllegalArgumentException("alarm_id must be positive");
         List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT alarm_id, field_id, status FROM drilling_alarm WHERE alarm_id=? FOR UPDATE", alarmId);
+                "SELECT alarm_id, well_group_id, status FROM drilling_alarm WHERE alarm_id=? FOR UPDATE", alarmId);
         if (rows.isEmpty()) throw new IllegalArgumentException("collision alarm was not found");
         return rows.get(0);
     }
 
-    private void writeAlarmAudit(Long fieldId, Long alarmId, String action, String from, String to)
+    private void writeAlarmAudit(Long wellGroupId, Long alarmId, String action, String from, String to)
     {
         jdbc.update("""
                 INSERT INTO drilling_operation_log
-                    (field_id, user_id, action, resource_type, resource_id, detail_json)
+                    (well_group_id, user_id, action, resource_type, resource_id, detail_json)
                 VALUES (?, ?, ?, 'DRILLING_ALARM', ?, ?)
-                """, fieldId, ShiroUtils.getUserId(), action, String.valueOf(alarmId),
+                """, wellGroupId, ShiroUtils.getUserId(), action, String.valueOf(alarmId),
                 JSON.toJSONString(Map.of("from", from, "to", to)));
     }
 
     @GetMapping("/trajectory-plan/tasks")
     @RequiresAuthentication
-    public List<Map<String, Object>> planningTasks(@RequestParam Long fieldId,
+    public List<Map<String, Object>> planningTasks(@RequestParam Long wellGroupId,
             @RequestParam(defaultValue="1") int pageNum,
             @RequestParam(defaultValue="20") int pageSize)
     {
-        ShiroUtils.getSubject().checkPermission("drilling:field:view");
-        requireFieldAccess(fieldId);
+        ShiroUtils.getSubject().checkPermission("drilling:wellGroup:view");
+        requireWellGroupAccess(wellGroupId);
         if(pageNum<1 || pageNum>1000000 || pageSize<1 || pageSize>100)
             throw new IllegalArgumentException("任务页码必须为正数，每页数量须为1～100");
         // Sort only compact IDs. MySQL filesort over whole trajectory JSON
         // can exhaust sort_buffer even when the field has just a few plans.
-        var ids=jdbc.queryForList("SELECT plan_id FROM trajectory_plan WHERE field_id=? ORDER BY plan_id DESC LIMIT ? OFFSET ?",
-                Long.class,fieldId,pageSize,(long)(pageNum-1)*pageSize);
+        var ids=jdbc.queryForList("SELECT plan_id FROM trajectory_plan WHERE well_group_id=? ORDER BY plan_id DESC LIMIT ? OFFSET ?",
+                Long.class,wellGroupId,pageSize,(long)(pageNum-1)*pageSize);
         if(ids.isEmpty())return List.of();
-        var args=new ArrayList<Object>();args.add(fieldId);args.addAll(ids);
+        var args=new ArrayList<Object>();args.add(wellGroupId);args.addAll(ids);
         var rows=jdbc.queryForList("""
-                SELECT plan_id, field_id, well_id, current_survey_version_id, target_id,
+                SELECT plan_id, well_group_id, well_id, current_survey_version_id, target_id,
                        solver, constraint_json, objective_value, terminal_error,
                        status, result_json, create_by, create_time, finish_time
-                  FROM trajectory_plan WHERE field_id=? AND plan_id IN (
+                  FROM trajectory_plan WHERE well_group_id=? AND plan_id IN (
                 """+String.join(",",java.util.Collections.nCopies(ids.size(),"?"))+")", args.toArray());
         rows.sort(Comparator.comparingLong((Map<String,Object> row)->((Number)row.get("plan_id")).longValue()).reversed());
         return rows;
@@ -251,7 +251,7 @@ public class AlgorithmGatewayController
 
     private record RealtimeInputCounts(int invalid, int duplicates) {}
 
-    /** Internal connector worker entry; callers enforce connector/fieldId authorization first. */
+    /** Internal connector worker entry; callers enforce connector/wellGroupId authorization first. */
     public Map<String,Object> ingestConnectorBatch(Map<String,Object> payload, String actor) throws IOException, InterruptedException {
         ResponseEntity<byte[]> response=ingestRealtimePayload(payload, outbound -> {
             HttpRequest call=com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(nativeEngine==null?algorithmBaseUrl()+"/realtime/ingest":nativeEngine.endpoint("/realtime/ingest")))
@@ -272,18 +272,18 @@ public class AlgorithmGatewayController
         throws IOException, InterruptedException {
         try(var timingScope=CollisionTiming.gatewayReceived()){
         long ingestionStarted=System.nanoTime();
-        Long fieldId = fieldId(payload);
+        Long wellGroupId = wellGroupId(payload);
         Long wellId = requiredLong(payload, "well_id");
         Long requestedBore=optionalLong(payload.get("wellbore_id"));
         if(requestedBore!=null&&requestedBore<=0)requestedBore=null;
         final Long boreId;
         if(requestedBore==null){
-            List<Long> available=jdbc.queryForList("SELECT b.wellbore_id FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id WHERE x.field_id=? AND b.well_id=?",Long.class,fieldId,wellId);
+            List<Long> available=jdbc.queryForList("SELECT b.wellbore_id FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id WHERE x.well_group_id=? AND b.well_id=?",Long.class,wellGroupId,wellId);
             if(available.size()!=1)throw new IllegalArgumentException("实时接入必须明确 wellbore_id；当前井场可接入井眼数为 "+available.size());
             boreId=available.get(0);
         }else boreId=requestedBore;
         if(boreId!=null) {
-            Integer bound=jdbc.queryForObject("SELECT COUNT(*) FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id WHERE x.field_id=? AND b.well_id=? AND b.wellbore_id=?",Integer.class,fieldId,wellId,boreId);
+            Integer bound=jdbc.queryForObject("SELECT COUNT(*) FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id WHERE x.well_group_id=? AND b.well_id=? AND b.wellbore_id=?",Integer.class,wellGroupId,wellId,boreId);
             if(bound==null||bound!=1)throw new IllegalArgumentException("实时接入必须绑定当前井场下的井眼");
         }
         String source = textOr(payload.get("source"), "").trim();
@@ -291,13 +291,13 @@ public class AlgorithmGatewayController
         if(boreId!=null)source += ":wellbore:"+boreId;
         if (source.length() > 255) throw new IllegalArgumentException("source must be at most 255 characters");
         final String streamSource=source;
-        RealtimeInputCounts inputCounts = transactions.execute(tx -> {requireConnectorLease(payload,fieldId);return persistRealtimeInputs(payload, fieldId, wellId, streamSource);});
+        RealtimeInputCounts inputCounts = transactions.execute(tx -> {requireConnectorLease(payload,wellGroupId);return persistRealtimeInputs(payload, wellGroupId, wellId, streamSource);});
 
         List<Map<String, Object>> pendingEvents = jdbc.queryForList("""
                 SELECT raw_event_json FROM drilling_realtime_ingest_event
-                 WHERE field_id=? AND well_id=? AND source_name=? AND status='PENDING'
+                 WHERE well_group_id=? AND well_id=? AND source_name=? AND status='PENDING'
                  ORDER BY event_id
-                """, fieldId, wellId, source);
+                """, wellGroupId, wellId, source);
         List<Map<String, Object>> events = new ArrayList<>();
         for (Map<String, Object> row : pendingEvents)
             events.add(JSON.parseObject(jsonText(row.get("raw_event_json")), Map.class));
@@ -320,15 +320,15 @@ public class AlgorithmGatewayController
         if (!response.getStatusCode().is2xxSuccessful()) return response;
 
         Map<String, Object> result = parseJsonBody(response.getBody());
-        markRealtimeRejectedEvents(result, fieldId, wellId, source, events);
+        markRealtimeRejectedEvents(result, wellGroupId, wellId, source, events);
         List<Map<String, Object>> accepted = realtimeEvents(result);
-        markRealtimeEventsReady(fieldId, wellId, source, accepted);
-        accepted.addAll(loadRealtimeReadyEvents(fieldId, wellId, source));
+        markRealtimeEventsReady(wellGroupId, wellId, source, accepted);
+        accepted.addAll(loadRealtimeReadyEvents(wellGroupId, wellId, source));
         List<Map<String, Object>> eventsToCommit = uniqueRealtimeEvents(accepted, source, wellId);
         long persistenceStarted=System.nanoTime();
         Long committedVersion = eventsToCommit.isEmpty() ? null : transactions.execute(status -> {
-                requireConnectorLease(payload,fieldId);
-                return persistRealtimeSurvey(fieldId, wellId, boreId, streamSource, eventsToCommit, actor);
+                requireConnectorLease(payload,wellGroupId);
+                return persistRealtimeSurvey(wellGroupId, wellId, boreId, streamSource, eventsToCommit, actor);
         });
         result.put("timings",Map.of("gateway_validation_and_inbox_ms",(normalizerStarted-ingestionStarted)/1_000_000.0,"normalization_roundtrip_ms",(normalizerFinished-normalizerStarted)/1_000_000.0,"deduplication_ms",(persistenceStarted-normalizerFinished)/1_000_000.0,"version_transaction_commit_ms",(System.nanoTime()-persistenceStarted)/1_000_000.0,"gateway_total_ms",(System.nanoTime()-ingestionStarted)/1_000_000.0));
         result.put("duplicate_events", number(result.get("duplicates"), 0.0) + inputCounts.duplicates());
@@ -342,29 +342,29 @@ public class AlgorithmGatewayController
         }
     }
 
-    private void requireConnectorLease(Map<String,Object> payload,Long fieldId){
+    private void requireConnectorLease(Map<String,Object> payload,Long wellGroupId){
         if(!(payload.get("_connector_lease") instanceof Map<?,?> lease))return;
-        if(jdbc.queryForList("SELECT connector_id FROM drilling_realtime_connector WHERE connector_id=? AND field_id=? AND run_owner=? AND run_lease_until>CURRENT_TIMESTAMP(3) FOR SHARE",lease.get("id"),fieldId,lease.get("owner")).isEmpty())
+        if(jdbc.queryForList("SELECT connector_id FROM drilling_realtime_connector WHERE connector_id=? AND well_group_id=? AND run_owner=? AND run_lease_until>CURRENT_TIMESTAMP(3) FOR SHARE",lease.get("id"),wellGroupId,lease.get("owner")).isEmpty())
             throw new com.ruoyi.web.controller.drilling.centers.ConnectorRunLease.Lost();
     }
 
     /** Backfill a missing design audit from immutable plan/version data. Never
      * re-run the optimizer or replace the saved geometry with browser points. */
     @PostMapping("/trajectory-plan/{planId}/collision-review")
-    public Map<String,Object> reviewSavedPlan(@PathVariable Long planId, @RequestParam Long fieldId) {
-        authorizePath("/trajectory-plan/collision-review", "POST", Map.of("field_id",fieldId), null);
-        var plan=jdbc.queryForMap("SELECT * FROM trajectory_plan WHERE plan_id=? AND field_id=?",planId,fieldId);
-        var existing=savedPlanCollision(jdbc,fieldId,planId);
+    public Map<String,Object> reviewSavedPlan(@PathVariable Long planId, @RequestParam Long wellGroupId) {
+        authorizePath("/trajectory-plan/collision-review", "POST", Map.of("well_group_id",wellGroupId), null);
+        var plan=jdbc.queryForMap("SELECT * FROM trajectory_plan WHERE plan_id=? AND well_group_id=?",planId,wellGroupId);
+        var existing=savedPlanCollision(jdbc,wellGroupId,planId);
         if(!existing.isEmpty())return existing;
         var saved=SourceRegistryController.obj(plan.get("result_json"));
         if (!(saved.get("trajectory") instanceof List<?> trajectory) || trajectory.size()<2)
             throw new IllegalArgumentException("该历史方案没有可复核的规划轨迹");
         var constraints=SourceRegistryController.obj(plan.get("constraint_json"));
         var identities=constraints.get("input_versions") instanceof List<?> list?list:List.of();
-        var defaults=loadFieldDefaults(fieldId);
-        nativeEngine.requireConfiguration(fieldId);
+        var defaults=loadFieldDefaults(wellGroupId);
+        nativeEngine.requireConfiguration(wellGroupId);
         Long referenceId=requiredLongFromValue(plan.get("current_survey_version_id"));
-        var version=trajectoryInputs.version(fieldId,referenceId);
+        var version=trajectoryInputs.version(wellGroupId,referenceId);
         var frame=SourceRegistryController.obj(version.get("reference"));
         var reference=trajectoryInputs.prepare(version,frame,defaults);
         double start=number(map(trajectory.get(0)).get("md"),Double.NaN);
@@ -382,13 +382,13 @@ public class AlgorithmGatewayController
         var neighbors=new ArrayList<Map<String,Object>>();
         for(Object value:identities) {
             var identity=map(value);if(!"NEIGHBOR".equals(identity.get("role")))continue;
-            var neighborVersion=trajectoryInputs.version(fieldId,requiredLongFromValue(identity.get("survey_version_id")));
+            var neighborVersion=trajectoryInputs.version(wellGroupId,requiredLongFromValue(identity.get("survey_version_id")));
             var neighbor=trajectoryInputs.prepare(neighborVersion,frame,defaults);
             neighbor.put("well_id",neighborVersion.get("well_id"));neighbor.put("survey_version_id",neighborVersion.get("survey_version_id"));neighbors.add(neighbor);
         }
         if(neighbors.isEmpty())throw new IllegalArgumentException("该历史方案未保存邻井版本，无法补算防碰设计；请按当前邻井重新生成方案");
         var payload=new LinkedHashMap<String,Object>();
-        payload.put("field_id",fieldId);payload.put("reference_well_id",plan.get("well_id"));payload.put("reference_survey_version_id",referenceId);
+        payload.put("well_group_id",wellGroupId);payload.put("reference_well_id",plan.get("well_id"));payload.put("reference_survey_version_id",referenceId);
         payload.put("reference",reference);payload.put("neighbors",neighbors);payload.put("step",value(defaults,"scanStep",1.0));
         payload.put("error_model",errorModel(defaults));payload.put("thresholds",collisionThresholds(defaults));payload.put("start_md",start);
         payload.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));
@@ -396,8 +396,8 @@ public class AlgorithmGatewayController
         collision.put("audit_source","已存规划轨迹及已存邻井版本，按当前确认的工程防碰口径补算");
         transactions.executeWithoutResult(status->{
             saved.put("collision_evaluation",collision);
-            persistPlanCollisionDesign(fieldId,requiredLongFromValue(plan.get("well_id")),referenceId,planId,saved);
-            jdbc.update("UPDATE trajectory_plan SET result_json=? WHERE plan_id=? AND field_id=?",JSON.toJSONString(saved),planId,fieldId);
+            persistPlanCollisionDesign(wellGroupId,requiredLongFromValue(plan.get("well_id")),referenceId,planId,saved);
+            jdbc.update("UPDATE trajectory_plan SET result_json=? WHERE plan_id=? AND well_group_id=?",JSON.toJSONString(saved),planId,wellGroupId);
         });
         return collision;
     }
@@ -420,7 +420,7 @@ public class AlgorithmGatewayController
             else validatePlanningBinding(payload);
             long gatewayValidationFinished = System.nanoTime();
 
-            // Persist exactly the fieldId-controlled settings sent to the
+            // Persist exactly the wellGroupId-controlled settings sent to the
             // algorithm service, alongside its returned result.
             long gatewayConfigurationStarted = System.nanoTime();
             // Reuse the already parsed request map. Large multi-neighbor
@@ -531,7 +531,7 @@ public class AlgorithmGatewayController
                         if ("/anti-collision/scan".equals(path)) persistCollision(effectivePayload, result);
                         else if ("/anti-collision/network-scan".equals(path)) persistCollisionNetwork(effectivePayload, result);
                         else {
-                            if(!DrillingTargetPolicy.currentPlanning(jdbc,effectivePayload.get("field_id"),effectivePayload.get("wellbore_id"),effectivePayload.get("current_survey_version_id")))
+                            if(!DrillingTargetPolicy.currentPlanning(jdbc,effectivePayload.get("well_group_id"),effectivePayload.get("wellbore_id"),effectivePayload.get("current_survey_version_id")))
                                 throw new IllegalArgumentException("井眼状态已变化，本次规划结果不再发布");
                             persistPlan(effectivePayload, result);
                         }
@@ -627,11 +627,11 @@ public class AlgorithmGatewayController
                                                @RequestHeader(value = "Authorization", required = false) String authorization)
             throws IOException, InterruptedException
     {
-        String fieldId = request.getParameter("field_id");
-        authorizePath("/survey/import", "POST", (byte[]) null, fieldId);
+        String wellGroupId = request.getParameter("well_group_id");
+        authorizePath("/survey/import", "POST", (byte[]) null, wellGroupId);
         String boundary = "----RuoYiAlgorithm" + java.util.UUID.randomUUID().toString().replace("-", "");
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        Map<String, Object> fieldConfig = currentImportConfig(fieldId);
+        Map<String, Object> engineeringConfig = currentImportConfig(wellGroupId);
         Set<String> managedFields = Set.of("coordinate_system", "length_unit", "angle_unit",
                 "north_reference", "tvd_positive", "magnetic_declination", "meridian_convergence",
                 "origin_north", "origin_east", "origin_tvd");
@@ -645,7 +645,7 @@ public class AlgorithmGatewayController
         }
         for (String field : managedFields)
         {
-            Object value = fieldConfig.get(field);
+            Object value = engineeringConfig.get(field);
             if (value != null) writeMultipartField(output, boundary, field, String.valueOf(value));
         }
         writeMultipartFile(output, boundary, "file", file.getOriginalFilename(),
@@ -682,13 +682,13 @@ public class AlgorithmGatewayController
             throws IOException, InterruptedException
     {
         String path = request.getRequestURI().substring("/api/algorithm".length());
-        authorizePath(path, method, body, request.getParameter("field_id"));
+        authorizePath(path, method, body, request.getParameter("well_group_id"));
         byte[] effectiveBody = applyFieldAlgorithmConfiguration(path, method, body);
         return forward(request, method, effectiveBody, authorization, contentTypeOverride, false);
     }
 
     /**
-     * Forward a request after the caller has already applied the fieldId
+     * Forward a request after the caller has already applied the wellGroupId
      * snapshot. This keeps the effective payload used for persistence exactly
      * equal to the payload sent to FastAPI.
      */
@@ -704,7 +704,7 @@ public class AlgorithmGatewayController
             throws IOException, InterruptedException
     {
         String path = request.getRequestURI().substring("/api/algorithm".length());
-        if (authorize) authorizePath(path, method, body, request.getParameter("field_id"));
+        if (authorize) authorizePath(path, method, body, request.getParameter("well_group_id"));
         byte[] effectiveBody = applyConfiguration ? applyFieldAlgorithmConfiguration(path, method, body) : body;
         String query = request.getQueryString();
         // FastAPI exposes its public routes below /api/algorithm.  Keep the
@@ -753,7 +753,7 @@ public class AlgorithmGatewayController
 
     private void validateCollisionBinding(Map<String, Object> payload)
     {
-        Long fieldId = fieldId(payload);
+        Long wellGroupId = wellGroupId(payload);
         Long referenceWellId = requiredLong(payload, "reference_well_id");
         Long referenceSurveyId = requiredLong(payload, "reference_survey_version_id");
         Long neighborWellId = requiredLong(payload, "neighbor_well_id");
@@ -762,17 +762,17 @@ public class AlgorithmGatewayController
             throw new IllegalArgumentException("reference and neighbor wells must be different");
         if (!"BOTH".equalsIgnoreCase(textOr(payload.get("mode"), "BOTH")))
             throw new IllegalArgumentException("anti-collision scans must calculate SPACING and SEPARATION_FACTOR together");
-        requireWellSurvey(fieldId, referenceWellId, referenceSurveyId);
-        requireWellSurvey(fieldId, neighborWellId, neighborSurveyId);
+        requireWellSurvey(wellGroupId, referenceWellId, referenceSurveyId);
+        requireWellSurvey(wellGroupId, neighborWellId, neighborSurveyId);
     }
 
     private void validateCollisionNetworkBinding(Map<String, Object> payload)
     {
-        Long fieldId = fieldId(payload);
+        Long wellGroupId = wellGroupId(payload);
         Long referenceWellId = requiredLong(payload, "reference_well_id");
         Long referenceSurveyId = requiredLong(payload, "reference_survey_version_id");
         if (!(payload.get("neighbors") instanceof List<?> neighbors) || neighbors.isEmpty())
-            throw new IllegalArgumentException("neighbors must contain at least one fieldId well");
+            throw new IllegalArgumentException("neighbors must contain at least one wellGroupId well");
         if (!"BOTH".equalsIgnoreCase(textOr(payload.get("mode"), "BOTH")))
             throw new IllegalArgumentException("anti-collision scans must calculate SPACING and SEPARATION_FACTOR together");
         var required=new LinkedHashMap<Long,Long>();required.put(referenceSurveyId,referenceWellId);
@@ -783,11 +783,11 @@ public class AlgorithmGatewayController
             if(referenceSurveyId.equals(surveyId)||!unique.add(surveyId))throw new IllegalArgumentException("邻井版本重复或包含参考井自身");
             required.put(surveyId,wellId);
         }
-        var parameters=new ArrayList<Object>();parameters.add(fieldId);parameters.addAll(required.keySet());
-        var bound=jdbc.queryForList("SELECT tv.survey_version_id,s.well_id FROM drilling_trajectory_version tv JOIN drilling_survey_version s ON s.survey_version_id=tv.survey_version_id JOIN drilling_well w ON w.well_id=s.well_id JOIN drilling_field_wellbore x ON x.wellbore_id=tv.wellbore_id WHERE x.field_id=? AND tv.survey_version_id IN ("+String.join(",",Collections.nCopies(required.size(),"?"))+") AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.field_id=w.field_id AND en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')",parameters.toArray());
+        var parameters=new ArrayList<Object>();parameters.add(wellGroupId);parameters.addAll(required.keySet());
+        var bound=jdbc.queryForList("SELECT tv.survey_version_id,s.well_id FROM drilling_trajectory_version tv JOIN drilling_trajectory_version s ON s.survey_version_id=tv.survey_version_id JOIN drilling_well w ON w.well_id=s.well_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=tv.wellbore_id WHERE x.well_group_id=? AND tv.survey_version_id IN ("+String.join(",",Collections.nCopies(required.size(),"?"))+") AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.well_group_id=w.well_group_id AND en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')",parameters.toArray());
         if(bound.size()!=required.size()||bound.stream().anyMatch(row->!Objects.equals(required.get(requiredLongFromValue(row.get("survey_version_id"))),requiredLongFromValue(row.get("well_id")))))throw new IllegalArgumentException("井眼和轨迹版本必须属于当前井场，且不能为待钻救援井");
         if(!TrajectoryProvenance.confirmedVersions(jdbc,required.keySet()).containsAll(required.keySet()))throw new IllegalArgumentException("轨迹来源尚未确认，不可评价");
-        // A network scan may intentionally use a selected subset of fieldId
+        // A network scan may intentionally use a selected subset of wellGroupId
         // neighbors.  The anticollision workbench defaults to all active
         // neighbors, while the operator can narrow the set for a focused
         // review; membership and duplicate checks above remain mandatory.
@@ -795,10 +795,10 @@ public class AlgorithmGatewayController
 
     private void validatePlanningBinding(Map<String, Object> payload)
     {
-        Long fieldId = fieldId(payload);
+        Long wellGroupId = wellGroupId(payload);
         Long wellId = requiredLong(payload, "well_id");
         Long surveyId = requiredLong(payload, "current_survey_version_id");
-        requireWellSurvey(fieldId, wellId, surveyId);
+        requireWellSurvey(wellGroupId, wellId, surveyId);
         String collisionConstraint = textOr(payload.get("collision_constraint"),
                 "SEPARATION_FACTOR_AND_CENTER_DISTANCE");
         if (!"SEPARATION_FACTOR_AND_CENTER_DISTANCE".equalsIgnoreCase(collisionConstraint))
@@ -809,26 +809,26 @@ public class AlgorithmGatewayController
         Long targetId = optionalLong(payload.get("target_id"));
         if (targetId != null)
         {
-            Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM drilling_target WHERE target_id=? AND field_id=?",
-                    Integer.class, targetId, fieldId);
-            if (count == null || count == 0) throw new IllegalArgumentException("target_id is not part of this fieldId");
+            Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM drilling_target WHERE target_id=? AND well_group_id=?",
+                    Integer.class, targetId, wellGroupId);
+            if (count == null || count == 0) throw new IllegalArgumentException("target_id is not part of this wellGroupId");
         }
         else if (!(payload.get("target") instanceof Map<?, ?>))
             throw new IllegalArgumentException("target geometry is required");
     }
 
-    private void requireWellSurvey(Long fieldId, Long wellId, Long surveyId)
+    private void requireWellSurvey(Long wellGroupId, Long wellId, Long surveyId)
     {
         Integer count = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM drilling_well w
-                  JOIN drilling_survey_version s ON s.well_id=w.well_id
+                  JOIN drilling_trajectory_version s ON s.well_id=w.well_id
                   JOIN drilling_trajectory_version tv ON tv.survey_version_id=s.survey_version_id
-                 WHERE EXISTS(SELECT 1 FROM drilling_field_wellbore x WHERE x.field_id=? AND x.wellbore_id=tv.wellbore_id)
+                 WHERE EXISTS(SELECT 1 FROM drilling_well_group_wellbore x WHERE x.well_group_id=? AND x.wellbore_id=tv.wellbore_id)
                    AND w.well_id=? AND s.survey_version_id=?
-                   AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.field_id=w.field_id
+                   AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.well_group_id=w.well_group_id
                      AND en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF'
                      AND en.status='ACTIVE')
-                """, Integer.class, fieldId, wellId, surveyId);
+                """, Integer.class, wellGroupId, wellId, surveyId);
         if (count == null || count == 0)
             throw new IllegalArgumentException("井眼和轨迹版本必须属于当前井场，且不能为待钻救援井");
         // Live snapshots have no uploaded source_file_id. Validate their
@@ -838,7 +838,7 @@ public class AlgorithmGatewayController
 
     private void persistCollision(Map<String, Object> payload, Map<String, Object> result)
     {
-        Long fieldId = fieldId(payload);
+        Long wellGroupId = wellGroupId(payload);
         Long referenceWellId = requiredLong(payload, "reference_well_id");
         Long referenceSurveyId = requiredLong(payload, "reference_survey_version_id");
         Long neighborWellId = requiredLong(payload, "neighbor_well_id");
@@ -849,11 +849,11 @@ public class AlgorithmGatewayController
         String thresholdJson = JSON.toJSONString(thresholds);
         jdbc.update("""
                 INSERT INTO anti_collision_task
-                    (field_id, reference_well_id, reference_survey_version_id, evaluation_mode,
+                    (well_group_id, reference_well_id, reference_survey_version_id, evaluation_mode,
                      scan_step, sf_k, threshold_json, error_model, status, result_summary_json,
                      create_by, finish_time)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'SUCCESS', ?, ?, CURRENT_TIMESTAMP)
-                """, fieldId, referenceWellId, referenceSurveyId, mode,
+                """, wellGroupId, referenceWellId, referenceSurveyId, mode,
                 number(payload.get("step"), 1.0), number(errorModel.get("k"), 1.0), thresholdJson,
                 textOr(errorModel.get("mode"), "ISCWSA"), JSON.toJSONString(CollisionResultStorage.summary(result)),
                 ShiroUtils.getLoginName());
@@ -883,7 +883,7 @@ public class AlgorithmGatewayController
                 nullableNumber(result.get("sf") == null ? result.get("operating_sf") : result.get("sf")),
                 risk, JSON.toJSONString(result));
         Long resultId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
-        persistCollisionAlarm(fieldId, taskId, resultId, referenceWellId, neighborWellId,
+        persistCollisionAlarm(wellGroupId, taskId, resultId, referenceWellId, neighborWellId,
                 risk, number(result.get("min_distance"), 0.0), thresholdJson);
     }
 
@@ -895,7 +895,7 @@ public class AlgorithmGatewayController
     private void mergeIncrementalNetworkResult(Map<String, Object> payload, Map<String, Object> result)
     {
         if ("wellpath-engine-1.0.0".equals(result.get("engine"))) return; // Native cache already returns the complete dependency-checked result.
-        Long fieldId = fieldId(payload);
+        Long wellGroupId = wellGroupId(payload);
         Long referenceWellId = requiredLong(payload, "reference_well_id");
         double fromMd = number(payload.get("incremental_from_md"), 0.0);
         double toMd = number(payload.get("incremental_to_md"), Double.MAX_VALUE);
@@ -912,9 +912,9 @@ public class AlgorithmGatewayController
                   JOIN anti_collision_task t ON t.task_id=r.task_id
                   JOIN anti_collision_task_well tw ON tw.task_id=t.task_id
                     AND tw.well_id=r.neighbor_well_id AND tw.role='NEIGHBOR'
-                 WHERE t.field_id=? AND t.reference_well_id=? AND t.status='SUCCESS'
+                 WHERE t.well_group_id=? AND t.reference_well_id=? AND t.status='SUCCESS'
                  ORDER BY t.task_id DESC, r.result_id DESC
-                """, fieldId, referenceWellId);
+                """, wellGroupId, referenceWellId);
         for (Map<String, Object> row : rows)
         {
             Long wellId = ((Number) row.get("neighbor_well_id")).longValue();
@@ -1024,12 +1024,12 @@ public class AlgorithmGatewayController
     }
 
     /** One open alarm per well pair and alarm type; escalation preserves the previous level. */
-    private void persistCollisionAlarm(Long fieldId, Long taskId, Long resultId,
+    private void persistCollisionAlarm(Long wellGroupId, Long taskId, Long resultId,
             Long referenceWellId, Long neighborWellId, String risk, double distance, String thresholdJson)
     {
-        persistCollisionAlarm(fieldId,taskId,resultId,referenceWellId,neighborWellId,risk,distance,thresholdJson,"ANTI_COLLISION_RISK");
+        persistCollisionAlarm(wellGroupId,taskId,resultId,referenceWellId,neighborWellId,risk,distance,thresholdJson,"ANTI_COLLISION_RISK");
     }
-    private void persistCollisionAlarm(Long fieldId, Long taskId, Long resultId,
+    private void persistCollisionAlarm(Long wellGroupId, Long taskId, Long resultId,
             Long referenceWellId, Long neighborWellId, String risk, double distance, String thresholdJson,String alarmCode)
     {
         // Serialize scans for this pair, including the first scan where no alarm row exists yet.
@@ -1043,20 +1043,20 @@ public class AlgorithmGatewayController
                   FROM drilling_alarm a
                   JOIN anti_collision_task_well r ON r.task_id=a.task_id AND r.role='REFERENCE'
                   JOIN anti_collision_result n ON n.result_id=a.result_id
-                 WHERE a.field_id=? AND ((?='ANTI_COLLISION_RISK' AND a.alarm_code IN ('ANTI_COLLISION_RISK','ANTI_COLLISION_RED')) OR a.alarm_code=?)
+                 WHERE a.well_group_id=? AND ((?='ANTI_COLLISION_RISK' AND a.alarm_code IN ('ANTI_COLLISION_RISK','ANTI_COLLISION_RED')) OR a.alarm_code=?)
                    AND ((r.well_id=? AND n.neighbor_well_id=?) OR (r.well_id=? AND n.neighbor_well_id=?))
                  ORDER BY a.alarm_id DESC LIMIT 1 FOR UPDATE
-                """, fieldId, alarmCode, alarmCode, referenceWellId, neighborWellId, neighborWellId, referenceWellId);
+                """, wellGroupId, alarmCode, alarmCode, referenceWellId, neighborWellId, neighborWellId, referenceWellId);
         List<Map<String, Object>> activeRows = jdbc.queryForList("""
                 SELECT a.alarm_id, a.current_level, a.status
                   FROM drilling_alarm a
                   JOIN anti_collision_task_well r ON r.task_id=a.task_id AND r.role='REFERENCE'
                   JOIN anti_collision_result n ON n.result_id=a.result_id
-                 WHERE a.field_id=? AND ((?='ANTI_COLLISION_RISK' AND a.alarm_code IN ('ANTI_COLLISION_RISK','ANTI_COLLISION_RED')) OR a.alarm_code=?)
+                 WHERE a.well_group_id=? AND ((?='ANTI_COLLISION_RISK' AND a.alarm_code IN ('ANTI_COLLISION_RISK','ANTI_COLLISION_RED')) OR a.alarm_code=?)
                    AND a.status IN ('OPEN', 'ACKNOWLEDGED')
                    AND ((r.well_id=? AND n.neighbor_well_id=?) OR (r.well_id=? AND n.neighbor_well_id=?))
                  ORDER BY a.alarm_id DESC LIMIT 1 FOR UPDATE
-                """, fieldId, alarmCode, alarmCode, referenceWellId, neighborWellId, neighborWellId, referenceWellId);
+                """, wellGroupId, alarmCode, alarmCode, referenceWellId, neighborWellId, neighborWellId, referenceWellId);
         Map<String, Object> latest = latestRows.isEmpty() ? null : latestRows.get(0);
         Map<String, Object> active = activeRows.isEmpty() ? null : activeRows.get(0);
         String previous = latest == null ? null : String.valueOf(latest.get("current_level"));
@@ -1099,10 +1099,10 @@ public class AlgorithmGatewayController
 
         jdbc.update("""
                 INSERT INTO drilling_alarm
-                    (field_id, task_id, result_id, well_id, alarm_code, previous_level,
+                    (well_group_id, task_id, result_id, well_id, alarm_code, previous_level,
                      current_level, status, message, rule_snapshot_json, create_by)
                 VALUES (?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?, ?)
-                """, fieldId, taskId, resultId, referenceWellId, alarmCode, previous, risk,
+                """, wellGroupId, taskId, resultId, referenceWellId, alarmCode, previous, risk,
                 message, thresholdJson, ShiroUtils.getLoginName());
     }
 
@@ -1111,23 +1111,23 @@ public class AlgorithmGatewayController
         resultStore.save("REPLANNING",payload,result,ShiroUtils.getLoginName());
     }
 
-    private void persistPlanCollisionDesign(Long fieldId, Long wellId, Long surveyId,
+    private void persistPlanCollisionDesign(Long wellGroupId, Long wellId, Long surveyId,
                                             Long planId, Map<String, Object> result)
     {
-        storePlanCollision(jdbc,fieldId,wellId,surveyId,planId,result,ShiroUtils.getLoginName());
+        storePlanCollision(jdbc,wellGroupId,wellId,surveyId,planId,result,ShiroUtils.getLoginName());
     }
 
-    static Map<String,Object> savedPlanCollision(JdbcTemplate db,Long fieldId,Long planId) {
-        var rows=db.queryForList("SELECT JSON_EXTRACT(result_json,'$.collision_evaluation') AS result_json FROM trajectory_plan WHERE plan_id=? AND field_id=?",planId,fieldId);
+    static Map<String,Object> savedPlanCollision(JdbcTemplate db,Long wellGroupId,Long planId) {
+        var rows=db.queryForList("SELECT JSON_EXTRACT(result_json,'$.collision_evaluation') AS result_json FROM trajectory_plan WHERE plan_id=? AND well_group_id=?",planId,wellGroupId);
         return rows.isEmpty()?Map.of():SourceRegistryController.obj(rows.get(0).get("result_json"));
     }
 
-    static void storePlanCollision(JdbcTemplate db,Long fieldId,Long wellId,Long surveyId,
+    static void storePlanCollision(JdbcTemplate db,Long wellGroupId,Long wellId,Long surveyId,
                                    Long planId,Map<String,Object> result,String actor) {
         Object collision=result.get("collision_evaluation");
         if(!(collision instanceof Map<?,?>))collision=Map.of();
-        int updated=db.update("UPDATE trajectory_plan SET result_json=JSON_SET(COALESCE(result_json,JSON_OBJECT()),'$.collision_evaluation',CAST(? AS JSON)) WHERE plan_id=? AND field_id=? AND well_id=? AND current_survey_version_id=?",
-          JSON.toJSONString(collision),planId,fieldId,wellId,surveyId);
+        int updated=db.update("UPDATE trajectory_plan SET result_json=JSON_SET(COALESCE(result_json,JSON_OBJECT()),'$.collision_evaluation',CAST(? AS JSON)) WHERE plan_id=? AND well_group_id=? AND well_id=? AND current_survey_version_id=?",
+          JSON.toJSONString(collision),planId,wellGroupId,wellId,surveyId);
         if(updated!=1)throw new IllegalArgumentException("规划方案不存在或版本不匹配");
     }
 
@@ -1165,22 +1165,22 @@ public class AlgorithmGatewayController
         return out;
     }
 
-    private void requireCurrentSurvey(Long fieldId, Long wellId)
+    private void requireCurrentSurvey(Long wellGroupId, Long wellId)
     {
         Integer count = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM drilling_well w
-                  JOIN drilling_survey_version v ON v.well_id=w.well_id AND v.is_current='1'
-                 WHERE w.field_id=? AND w.well_id=? AND w.status <> 'ARCHIVED'
-                   AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.field_id=w.field_id
+                  JOIN drilling_trajectory_version v ON v.well_id=w.well_id AND v.is_current='1'
+                 WHERE w.well_group_id=? AND w.well_id=? AND w.status <> 'ARCHIVED'
+                   AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.well_group_id=w.well_group_id
                      AND en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF'
                      AND en.status='ACTIVE')
-                """, Integer.class, fieldId, wellId);
+                """, Integer.class, wellGroupId, wellId);
         if (count == null || count == 0)
             throw new IllegalArgumentException("realtime ingest requires an active survey version for this well");
     }
 
     /** Save raw events before calling FastAPI; PENDING rows are replayed on the next request. */
-    private RealtimeInputCounts persistRealtimeInputs(Map<String, Object> payload, Long fieldId, Long wellId, String source)
+    private RealtimeInputCounts persistRealtimeInputs(Map<String, Object> payload, Long wellGroupId, Long wellId, String source)
     {
         Object rawEvents = payload.get("events");
         if (rawEvents != null && !(rawEvents instanceof List<?>))
@@ -1193,7 +1193,7 @@ public class AlgorithmGatewayController
             if (!(raw instanceof Map<?, ?> sourceEvent))
             {
                 invalidCount++;
-                businessEvents.quality(fieldId, wellId, null, "INVALID",
+                businessEvents.quality(wellGroupId, wellId, null, "INVALID",
                         "INVALID:" + source + ":NON_OBJECT:" + invalidCount,
                         Map.of("value", raw == null ? "null" : String.valueOf(raw)), "实时事件必须是对象");
                 continue;
@@ -1216,29 +1216,29 @@ public class AlgorithmGatewayController
                 if (md < 0 || inclination < 0 || inclination > 180 || azimuth < 0 || azimuth >= 360)
                     throw new IllegalArgumentException("realtime MD, inclination or azimuth is outside its valid range");
             } catch (IllegalArgumentException ex) {
-                businessEvents.quality(fieldId, wellId, null, "INVALID", "INVALID:" + source + ":" + JSON.toJSONString(event), event, ex.getMessage());
+                businessEvents.quality(wellGroupId, wellId, null, "INVALID", "INVALID:" + source + ":" + JSON.toJSONString(event), event, ex.getMessage());
                 invalidCount++;
                 continue;
             }
             String key = realtimeEventKey(source, wellId, event);
-            if(jdbc.update("INSERT IGNORE INTO drilling_realtime_event_identity(field_id,well_id,source_name,event_key) VALUES(?,?,?,?)",fieldId,wellId,source,key)==0){
+            if(jdbc.update("INSERT IGNORE INTO drilling_realtime_event_identity(well_group_id,well_id,source_name,event_key) VALUES(?,?,?,?)",wellGroupId,wellId,source,key)==0){
                 duplicates++;
                 continue;
             }
             int inserted = jdbc.update("""
                     INSERT IGNORE INTO drilling_realtime_ingest_event
-                        (field_id, well_id, source_name, event_key, raw_event_json, status)
+                        (well_group_id, well_id, source_name, event_key, raw_event_json, status)
                     VALUES (?, ?, ?, ?, ?, 'PENDING')
-                    """, fieldId, wellId, source, key, JSON.toJSONString(event));
+                    """, wellGroupId, wellId, source, key, JSON.toJSONString(event));
             if (inserted == 0) {
                 duplicates++;
-                businessEvents.quality(fieldId, wellId, null, "DUPLICATE", "DUPLICATE:"+source+":"+key, event, "重复事件已忽略，原记录保留");
+                businessEvents.quality(wellGroupId, wellId, null, "DUPLICATE", "DUPLICATE:"+source+":"+key, event, "重复事件已忽略，原记录保留");
             }
         }
         return new RealtimeInputCounts(invalidCount, duplicates);
     }
 
-    private void markRealtimeRejectedEvents(Map<String, Object> result, Long fieldId, Long wellId,
+    private void markRealtimeRejectedEvents(Map<String, Object> result, Long wellGroupId, Long wellId,
                                             String source, List<Map<String, Object>> submitted)
     {
         Object rawInvalid = result.get("invalid");
@@ -1250,7 +1250,7 @@ public class AlgorithmGatewayController
                 int index = (int) number(invalid.get("index"), -1);
                 if (index < 0 || index >= submitted.size()) continue;
                 String key = realtimeEventKey(source, wellId, submitted.get(index));
-                updateRealtimeEvent(fieldId, wellId, source, key, "INVALID",
+                updateRealtimeEvent(wellGroupId, wellId, source, key, "INVALID",
                         textOr(invalid.get("reason"), "invalid event"), null);
             }
         }
@@ -1261,19 +1261,19 @@ public class AlgorithmGatewayController
             {
                 if (!(item instanceof Map<?, ?> raw)) continue;
                 Map<String, Object> event = stringMap(raw);
-                updateRealtimeEvent(fieldId, wellId, source, realtimeEventKey(source, wellId, event),
+                updateRealtimeEvent(wellGroupId, wellId, source, realtimeEventKey(source, wellId, event),
                         "LATE", "outside the emitted MD watermark; retained for audit", null);
             }
         }
     }
 
-    private Long persistRealtimeSurvey(Long fieldId, Long wellId, Long boreId, String source,
+    private Long persistRealtimeSurvey(Long wellGroupId, Long wellId, Long boreId, String source,
                                        List<Map<String, Object>> accepted, String actor)
     {
         lockWell(wellId);
         Map<String, Object> current = boreId==null ? jdbc.queryForMap("""
                 SELECT survey_version_id, version_no, config_version, config_snapshot_json, source_format, import_mode, quality_summary_json
-                  FROM drilling_survey_version
+                  FROM drilling_trajectory_version
                  WHERE well_id=? AND is_current='1' FOR UPDATE
                 """, wellId) : realtimeParent(wellId,boreId);
         Long currentVersionId = ((Number) current.get("survey_version_id")).longValue();
@@ -1282,7 +1282,7 @@ public class AlgorithmGatewayController
         List<Map<String, Object>> previous = initial ? List.of() : jdbc.queryForList("""
                 SELECT station_id, md, inclination, azimuth, north, east, tvd, dogleg, curvature,
                        source_timestamp, raw_json
-                  FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md
+                  FROM drilling_trajectory_station WHERE survey_version_id=? ORDER BY md
                 """, currentVersionId);
         if (!initial && previous.isEmpty())
             throw new IllegalArgumentException("active survey version has no stations; import a baseline survey first");
@@ -1308,7 +1308,7 @@ public class AlgorithmGatewayController
             {
                 boolean same = close(number(existing.get("inclination"), 0), eventNumber(event, "inclination"))
                         && close(number(existing.get("azimuth"), 0), eventNumber(event, "azimuth"));
-                updateRealtimeEvent(fieldId, wellId, eventSource, eventKey,
+                updateRealtimeEvent(wellGroupId, wellId, eventSource, eventKey,
                         same ? "DUPLICATE" : "CONFLICT",
                         same ? "station already exists with the same angles" : "MD already exists with different angles",
                         same ? currentVersionId : null);
@@ -1319,7 +1319,7 @@ public class AlgorithmGatewayController
             {
                 boolean same = close(eventNumber(sameMdAddition, "inclination"), eventNumber(event, "inclination"))
                         && close(eventNumber(sameMdAddition, "azimuth"), eventNumber(event, "azimuth"));
-                updateRealtimeEvent(fieldId, wellId, eventSource, eventKey,
+                updateRealtimeEvent(wellGroupId, wellId, eventSource, eventKey,
                         same ? "DUPLICATE" : "CONFLICT",
                         same ? "duplicate station in realtime batch" : "conflicting stations share the same MD",
                         same ? currentVersionId : null);
@@ -1327,7 +1327,7 @@ public class AlgorithmGatewayController
             }
             if (eventNumber(event, "md") <= maxMd)
             {
-                updateRealtimeEvent(fieldId, wellId, eventSource, eventKey,
+                updateRealtimeEvent(wellGroupId, wellId, eventSource, eventKey,
                         "CONFLICT", "station MD does not extend the current survey version", null);
                 continue;
             }
@@ -1362,10 +1362,10 @@ public class AlgorithmGatewayController
             throw new IllegalStateException("algorithm service returned an incomplete calculated survey");
 
         Integer nextVersion = trajectoryVersions.nextSnapshotNumber(wellId);
-        jdbc.update("UPDATE drilling_survey_version SET is_current='0' WHERE well_id=? AND is_current='1'", wellId);
+        jdbc.update("UPDATE drilling_trajectory_version SET is_current='0' WHERE well_id=? AND is_current='1'", wellId);
         double finalMd = eventNumber(additions.get(additions.size() - 1), "md");
         jdbc.update("""
-                INSERT INTO drilling_survey_version
+                INSERT INTO drilling_trajectory_version
                     (well_id, version_no, parent_version_id, config_version, import_mode,
                      source_format, max_md, is_current, quality_summary_json, config_snapshot_json, create_by)
                 VALUES (?, ?, ?, ?, 'INCREMENTAL', 'REALTIME', ?, '1', ?, ?, ?)
@@ -1373,7 +1373,7 @@ public class AlgorithmGatewayController
                 JSON.toJSONString(RealtimeDataVersions.metadata(current, source, additions.size())), current.get("config_snapshot_json"),
                 actor);
         Long versionId = jdbc.queryForObject("""
-                SELECT survey_version_id FROM drilling_survey_version WHERE well_id=? AND version_no=?
+                SELECT survey_version_id FROM drilling_trajectory_version WHERE well_id=? AND version_no=?
                 """, Long.class, wellId, nextVersion);
 
         // The historical prefix is immutable. Copy it inside MySQL in one
@@ -1381,10 +1381,10 @@ public class AlgorithmGatewayController
         // per-station JDBC INSERT made one incoming frame cost thousands of
         // database round trips before the scan could even be scheduled.
         int copied=initial ? 0 : jdbc.update("""
-                INSERT INTO drilling_survey_station
+                INSERT INTO drilling_trajectory_station
                     (survey_version_id,md,inclination,azimuth,north,east,tvd,dogleg,curvature,source_timestamp,raw_json)
                 SELECT ?,md,inclination,azimuth,north,east,tvd,dogleg,curvature,source_timestamp,raw_json
-                FROM drilling_survey_station WHERE survey_version_id=?
+                FROM drilling_trajectory_station WHERE survey_version_id=?
                 """,versionId,currentVersionId);
         if(copied!=previous.size())throw new IllegalStateException("历史测点复制数量不一致，已回滚版本");
         List<Object[]> newRows=new ArrayList<>();
@@ -1398,27 +1398,36 @@ public class AlgorithmGatewayController
                 parseSourceTimestamp(event.get("timestamp")),JSON.toJSONString(audit)});
         }
         jdbc.batchUpdate("""
-                INSERT INTO drilling_survey_station
+                INSERT INTO drilling_trajectory_station
                     (survey_version_id,md,inclination,azimuth,north,east,tvd,dogleg,curvature,source_timestamp,raw_json)
                 VALUES(?,?,?,?,?,?,?,?,?,?,?)
                 """,newRows);
         if(initial)trajectoryVersions.registerInitialRealtimeSnapshot(versionId,currentVersionId,boreId);
         else trajectoryVersions.registerActualSnapshot(versionId,currentVersionId,"INCREMENTAL",eventNumber(firstStation,"md"));
         Long publishedBore=jdbc.queryForObject("SELECT wellbore_id FROM drilling_trajectory_version WHERE survey_version_id=?",Long.class,versionId);
-        engineeringLibrary.registerImportedTrajectory(fieldId,wellId,publishedBore,versionId,null,"ACTUAL","实时测斜","","TRAJECTORY_DATA");
+        engineeringLibrary.registerImportedTrajectory(wellGroupId,wellId,publishedBore,versionId,null,"ACTUAL","实时测斜","","TRAJECTORY_DATA");
+        // Retain cleaned drilling channels as formal MWD records with their real stream source.
+        var measurementRows=new ArrayList<Object[]>();
+        for(var event:additions){
+            var values=EngineeringFieldNames.additionalMeasurements(event);
+            if(values.isEmpty())continue;
+            values.put("md",event.get("md"));if(event.get("timestamp")!=null)values.put("timestamp",event.get("timestamp"));
+            measurementRows.add(new Object[]{wellGroupId,publishedBore,versionId,source,source,0,NativeEngineSupport.hash(SurveyVersionMetadata.canonical(event)),event.get("md"),event.get("timestamp"),JSON.toJSONString(values),JSON.toJSONString(event.getOrDefault("_units",Map.of()))});
+        }
+        DrillingRowInsert.insert(jdbc,"INSERT INTO drilling_mwd_measurement(well_group_id,wellbore_id,survey_version_id,source_name,locator,source_row,record_sha256,md,observed_at,values_json,units_json) VALUES",measurementRows," ON DUPLICATE KEY UPDATE measurement_id=measurement_id");
         for (Map<String, Object> event : additions)
-            updateRealtimeEvent(fieldId, wellId, textOr(event.get("source"), source),
+            updateRealtimeEvent(wellGroupId, wellId, textOr(event.get("source"), source),
                     realtimeEventKey(textOr(event.get("source"), source), wellId, event),
                     "COMMITTED", "survey version created", versionId);
         TrajectoryProvenance.realtime(jdbc,versionId,currentVersionId,source,additions.size(),actor,initial);
-        businessEvents.versionChange(fieldId,actor,"INCREMENTAL","SURVEY","SURVEY:"+versionId,Map.of("parent_version_id",currentVersionId,"source",source,"appended_stations",additions.size()));
+        businessEvents.versionChange(wellGroupId,actor,"INCREMENTAL","SURVEY","SURVEY:"+versionId,Map.of("parent_version_id",currentVersionId,"source",source,"appended_stations",additions.size()));
         return versionId;
     }
 
     private Map<String,Object> realtimeParent(Long wellId,Long boreId) {
         // Sort only head identifiers; a design reference can contain thousands of nodes.
         Long parent=jdbc.queryForObject("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind IN ('ACTUAL','DESIGN') ORDER BY trajectory_kind='ACTUAL' DESC LIMIT 1",Long.class,boreId);
-        return jdbc.queryForMap("SELECT v.survey_version_id,v.version_no,v.config_version,v.config_snapshot_json,v.source_format,v.import_mode,v.quality_summary_json,t.trajectory_kind,t.reference_json FROM drilling_survey_version v JOIN drilling_trajectory_version t ON t.survey_version_id=v.survey_version_id WHERE v.survey_version_id=? AND v.well_id=? AND t.wellbore_id=? FOR UPDATE",parent,wellId,boreId);
+        return jdbc.queryForMap("SELECT v.survey_version_id,v.version_no,v.config_version,v.config_snapshot_json,v.source_format,v.import_mode,v.quality_summary_json,t.trajectory_kind,t.reference_json FROM drilling_trajectory_version v JOIN drilling_trajectory_version t ON t.survey_version_id=v.survey_version_id WHERE v.survey_version_id=? AND v.well_id=? AND t.wellbore_id=? FOR UPDATE",parent,wellId,boreId);
     }
 
     /** Serialize concurrent incremental versions for one well. */
@@ -1451,17 +1460,17 @@ public class AlgorithmGatewayController
         }
     }
 
-    private void updateRealtimeEvent(Long fieldId, Long wellId, String source, String eventKey,
+    private void updateRealtimeEvent(Long wellGroupId, Long wellId, String source, String eventKey,
                                      String status, String message, Long surveyVersionId)
     {
         jdbc.update("""
                 UPDATE drilling_realtime_ingest_event
                    SET status=?, status_message=?, survey_version_id=?, resolved_time=CURRENT_TIMESTAMP
-                 WHERE field_id=? AND well_id=? AND source_name=? AND event_key=? AND status IN ('PENDING','READY')
-                """, status, message, surveyVersionId, fieldId, wellId, source, eventKey);
+                 WHERE well_group_id=? AND well_id=? AND source_name=? AND event_key=? AND status IN ('PENDING','READY')
+                """, status, message, surveyVersionId, wellGroupId, wellId, source, eventKey);
     }
 
-    private void markRealtimeEventsReady(Long fieldId, Long wellId, String source,
+    private void markRealtimeEventsReady(Long wellGroupId, Long wellId, String source,
                                         List<Map<String, Object>> accepted)
     {
         for (Map<String, Object> event : accepted)
@@ -1474,17 +1483,17 @@ public class AlgorithmGatewayController
             jdbc.update("""
                     UPDATE drilling_realtime_ingest_event
                        SET status='READY', raw_event_json=?, status_message='normalized by algorithm service'
-                     WHERE field_id=? AND well_id=? AND source_name=? AND event_key=? AND status='PENDING'
-                    """, JSON.toJSONString(stored), fieldId, wellId, eventSource, eventKey);
+                     WHERE well_group_id=? AND well_id=? AND source_name=? AND event_key=? AND status='PENDING'
+                    """, JSON.toJSONString(stored), wellGroupId, wellId, eventSource, eventKey);
         }
     }
 
-    private List<Map<String, Object>> loadRealtimeReadyEvents(Long fieldId, Long wellId, String source)
+    private List<Map<String, Object>> loadRealtimeReadyEvents(Long wellGroupId, Long wellId, String source)
     {
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT raw_event_json FROM drilling_realtime_ingest_event
-                 WHERE field_id=? AND well_id=? AND source_name=? AND status='READY' ORDER BY event_id
-                """, fieldId, wellId, source);
+                 WHERE well_group_id=? AND well_id=? AND source_name=? AND status='READY' ORDER BY event_id
+                """, wellGroupId, wellId, source);
         List<Map<String, Object>> events = new ArrayList<>();
         for (Map<String, Object> row : rows)
         {
@@ -1670,9 +1679,9 @@ public class AlgorithmGatewayController
     }
 
     /**
-     * Expand algorithm requests from the active fieldId snapshot.  Geometry,
+     * Expand algorithm requests from the active wellGroupId snapshot.  Geometry,
      * target and survey data still come from the request; operational controls
-     * cannot be changed by a client that bypasses the fieldId configuration UI.
+     * cannot be changed by a client that bypasses the wellGroupId configuration UI.
      */
     private byte[] applyFieldAlgorithmConfiguration(String path, String method, byte[] body)
     {
@@ -1694,12 +1703,12 @@ public class AlgorithmGatewayController
             return payload == null ? new byte[0] : JSON.toJSONBytes(payload);
         if (!(path.startsWith("/anti-collision/") || path.startsWith("/trajectory-plan/")))
             return JSON.toJSONBytes(payload);
-        Long fieldId = fieldId(payload);
+        Long wellGroupId = wellGroupId(payload);
         long stage = System.nanoTime();
-        Map<String, Object> defaults = loadFieldDefaults(fieldId, stageTiming);
+        Map<String, Object> defaults = loadFieldDefaults(wellGroupId, stageTiming);
         putStageTiming(stageTiming, "field_defaults_total_seconds", stage);
         stage = System.nanoTime();
-        nativeEngine.requireConfiguration(fieldId, stageTiming);
+        nativeEngine.requireConfiguration(wellGroupId, stageTiming);
         putStageTiming(stageTiming, "require_confirmation_total_seconds", stage);
         stage = System.nanoTime();
         if(path.endsWith("/network-scan")||path.startsWith("/trajectory-plan/"))payload.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));
@@ -1730,7 +1739,7 @@ public class AlgorithmGatewayController
             Object requestedOptions=payload.get("native_options");
             if(requestedOptions instanceof Map<?,?> requested) {
                 // Only native geometry selectors may be changed per task; all
-                // other engine budgets remain fieldId configuration values.
+                // other engine budgets remain wellGroupId configuration values.
                 if(requested.get("trajectory_mode")!=null) nativeOptions.put("trajectory_mode",requested.get("trajectory_mode"));
                 if(requested.get("n_segments")!=null) nativeOptions.put("n_segments",requested.get("n_segments"));
                 if(requested.get("arc_segment_model")!=null) nativeOptions.put("arc_segment_model",requested.get("arc_segment_model"));
@@ -1770,7 +1779,7 @@ public class AlgorithmGatewayController
         }
         putStageTiming(stageTiming, "request_policy_merge_seconds", stage);
         stage = System.nanoTime();
-        // Confirmed fieldId error budgets cannot be silently overridden by a task request.
+        // Confirmed wellGroupId error budgets cannot be silently overridden by a task request.
         payload.put("error_model",errorModel(defaults));
         trajectoryInputs.bind(path,payload,defaults);
         if(path.endsWith("/network-scan"))CollisionProfileBlocks.bindKnown(jdbc,payload);
@@ -1789,15 +1798,15 @@ public class AlgorithmGatewayController
 
     @org.springframework.beans.factory.annotation.Autowired private EngineeringConfigService engineeringConfigs;
 
-    private Map<String, Object> loadFieldDefaults(Long fieldId)
+    private Map<String, Object> loadFieldDefaults(Long wellGroupId)
     {
-        return loadFieldDefaults(fieldId, null);
+        return loadFieldDefaults(wellGroupId, null);
     }
 
-    private Map<String, Object> loadFieldDefaults(Long fieldId, Map<String, Object> stageTiming)
+    private Map<String, Object> loadFieldDefaults(Long wellGroupId, Map<String, Object> stageTiming)
     {
         long stage = System.nanoTime();
-        com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(fieldId);
+        com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(wellGroupId);
         putStageTiming(stageTiming, "field_access_seconds", stage);
         stage = System.nanoTime();
         Map<String, Object> defaults = engineeringConfigs.defaults();
@@ -1810,13 +1819,13 @@ public class AlgorithmGatewayController
         if (timings != null) timings.put(key, (System.nanoTime() - started) / 1_000_000_000.0);
     }
 
-    private static Long fieldId(Map<String, Object> payload)
+    private static Long wellGroupId(Map<String, Object> payload)
     {
-        Object raw = payload.get("field_id");
-        if (raw == null) raw = payload.get("fieldId");
-        if (raw == null) throw new IllegalArgumentException("field_id is required");
+        Object raw = payload.get("well_group_id");
+        if (raw == null) raw = payload.get("wellGroupId");
+        if (raw == null) throw new IllegalArgumentException("well_group_id is required");
         try { return raw instanceof Number n ? n.longValue() : Long.valueOf(String.valueOf(raw)); }
-        catch (NumberFormatException ex) { throw new IllegalArgumentException("field_id must be an integer"); }
+        catch (NumberFormatException ex) { throw new IllegalArgumentException("well_group_id must be an integer"); }
     }
 
     private static Map<String, Object> collisionThresholds(Map<String, Object> defaults)
@@ -1914,55 +1923,55 @@ public class AlgorithmGatewayController
     /**
      * The gateway is the only production entry point to FastAPI.  Keep a small
      * path-to-permission map here so a logged-in user cannot call a different
-     * algorithm simply by changing the URL.  Field-level ownership checks
+     * algorithm simply by changing the URL.  Well-group ownership checks
      * remain in the domain controllers because generic algorithm payloads may
-     * contain different fieldId reference shapes.
+     * contain different wellGroupId reference shapes.
      */
-    private void authorizePath(String path, String method, byte[] body, String fieldIdParameter)
+    private void authorizePath(String path, String method, byte[] body, String wellGroupIdParameter)
     {
         @SuppressWarnings("unchecked") Map<String, Object> payload = body == null || body.length == 0
                 ? Map.of() : JSON.parseObject(body, Map.class);
-        authorizePath(path, method, payload, fieldIdParameter);
+        authorizePath(path, method, payload, wellGroupIdParameter);
     }
 
-    private void authorizePath(String path, String method, Map<String, Object> payload, String fieldIdParameter)
+    private void authorizePath(String path, String method, Map<String, Object> payload, String wellGroupIdParameter)
     {
         // Task, file, and inference APIs in FastAPI are worker-facing global
         // interfaces.  User-facing access must go through the Java domain
         // controllers, which bind every task/file/model to an authorized
-        // fieldId before making the internal service call.
+        // wellGroupId before making the internal service call.
         if (path.startsWith("/internal/") || path.startsWith("/connectors/"))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "internal worker endpoint");
         if ("/prediction".equals(path) || path.startsWith("/prediction/"))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "use the fieldId-scoped prediction task API");
+                    "use the wellGroupId-scoped prediction task API");
         if (path.startsWith("/train/") || path.startsWith("/files/") || "/files".equals(path)
                 || "/infer".equals(path) || "/models".equals(path) || path.startsWith("/models/"))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "use the fieldId-scoped training, file, model, or inference API");
+                    "use the wellGroupId-scoped training, file, model, or inference API");
 
         if (path.startsWith("/anti-collision"))
         {
             ShiroUtils.getSubject().checkPermission(path.startsWith("/anti-collision/tasks")
-                    ? "drilling:field:view" : "drilling:collision:run");
-            if ("POST".equalsIgnoreCase(method)) requireFieldRoleFromPayload(payload, "OWNER", "ENGINEER");
+                    ? "drilling:wellGroup:view" : "drilling:collision:run");
+            if ("POST".equalsIgnoreCase(method)) requireWellGroupRoleFromPayload(payload, "OWNER", "ENGINEER");
         }
         else if (path.startsWith("/trajectory-plan"))
         {
             ShiroUtils.getSubject().checkPermission(path.startsWith("/trajectory-plan/tasks")
-                    ? "drilling:field:view" : "drilling:plan:run");
-            if ("POST".equalsIgnoreCase(method)) requireFieldRoleFromPayload(payload, "OWNER", "ENGINEER");
+                    ? "drilling:wellGroup:view" : "drilling:plan:run");
+            if ("POST".equalsIgnoreCase(method)) requireWellGroupRoleFromPayload(payload, "OWNER", "ENGINEER");
         }
         else if (path.startsWith("/prediction"))
         {
             ShiroUtils.getSubject().checkPermission("drilling:prediction:list");
             if ("POST".equalsIgnoreCase(method) && path.startsWith("/prediction/start"))
-                requireFieldRoleFromPayload(payload, "OWNER", "ENGINEER");
+                requireWellGroupRoleFromPayload(payload, "OWNER", "ENGINEER");
         }
         else if (path.startsWith("/train") || path.startsWith("/resources") || path.startsWith("/models"))
         {
             ShiroUtils.getSubject().checkPermission("drilling:training:list");
-            if (path.startsWith("/models")) requireFieldAccessFromParameter(fieldIdParameter);
+            if (path.startsWith("/models")) requireWellGroupAccessFromParameter(wellGroupIdParameter);
             if ("POST".equalsIgnoreCase(method) && (path.startsWith("/train/start") || path.startsWith("/train/stop")))
                 ShiroUtils.getSubject().checkPermission("drilling:training:run");
         }
@@ -1971,7 +1980,7 @@ public class AlgorithmGatewayController
             if ("POST".equalsIgnoreCase(method) && path.startsWith("/survey/import"))
             {
                 ShiroUtils.getSubject().checkPermission("drilling:well:survey:import");
-                requireFieldRoleFromParameter(fieldIdParameter, "OWNER", "ENGINEER");
+                requireWellGroupRoleFromParameter(wellGroupIdParameter, "OWNER", "ENGINEER");
             }
             else
                 ShiroUtils.getSubject().checkPermission("drilling:well:list");
@@ -1979,109 +1988,100 @@ public class AlgorithmGatewayController
         else if (path.startsWith("/realtime"))
         {
             ShiroUtils.getSubject().checkPermission("drilling:well:survey:import");
-            if ("POST".equalsIgnoreCase(method)) requireFieldRoleFromPayload(payload, "OWNER", "ENGINEER");
+            if ("POST".equalsIgnoreCase(method)) requireWellGroupRoleFromPayload(payload, "OWNER", "ENGINEER");
         }
         else if (path.startsWith("/benchmark"))
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "benchmark comparison is not a system feature");
         else if (path.startsWith("/report"))
         {
-            // Reports contain fieldId-derived trajectory or plan
+            // Reports contain wellGroupId-derived trajectory or plan
             // data. Standalone FastAPI reports remain useful for algorithm
             // tests, but gateway exports must be bound to an accessible
-            // fieldId.
-            ShiroUtils.getSubject().checkPermission("drilling:field:view");
-            if ("POST".equalsIgnoreCase(method)) requireFieldAccessFromPayload(payload);
+            // wellGroupId.
+            ShiroUtils.getSubject().checkPermission("drilling:wellGroup:view");
+            if ("POST".equalsIgnoreCase(method)) requireWellGroupAccessFromPayload(payload);
         }
         else
         {
-            ShiroUtils.getSubject().checkPermission("drilling:field:view");
+            ShiroUtils.getSubject().checkPermission("drilling:wellGroup:view");
         }
     }
 
-    private void requireFieldAccessFromParameter(String rawFieldId)
+    private void requireWellGroupAccessFromParameter(String rawWellGroupId)
     {
-        if (rawFieldId == null || rawFieldId.isBlank())
-            throw new IllegalArgumentException("field_id is required for model access");
-        final Long fieldId;
-        try { fieldId = Long.valueOf(rawFieldId); }
-        catch (NumberFormatException ex) { throw new IllegalArgumentException("field_id must be an integer"); }
-        requireFieldAccess(fieldId);
+        if (rawWellGroupId == null || rawWellGroupId.isBlank())
+            throw new IllegalArgumentException("well_group_id is required for model access");
+        final Long wellGroupId;
+        try { wellGroupId = Long.valueOf(rawWellGroupId); }
+        catch (NumberFormatException ex) { throw new IllegalArgumentException("well_group_id must be an integer"); }
+        requireWellGroupAccess(wellGroupId);
     }
 
-    private void requireFieldAccess(Long fieldId)
+    private void requireWellGroupAccess(Long wellGroupId)
     {
-        com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(fieldId);
+        com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(wellGroupId);
     }
 
-    private void requireFieldRole(Long fieldId, String... allowedRoles)
+    private void requireWellGroupRole(Long wellGroupId, String... allowedRoles)
     {
-        com.ruoyi.framework.security.DrillingDataScope.current().requireRole(fieldId, allowedRoles);
+        com.ruoyi.framework.security.DrillingDataScope.current().requireRole(wellGroupId, allowedRoles);
     }
 
-    private void requireFieldRoleFromParameter(String rawFieldId, String... allowedRoles)
+    private void requireWellGroupRoleFromParameter(String rawWellGroupId, String... allowedRoles)
     {
-        if (rawFieldId == null || rawFieldId.isBlank())
-            throw new IllegalArgumentException("field_id is required for survey import");
-        final Long fieldId;
-        try { fieldId = Long.valueOf(rawFieldId); }
-        catch (NumberFormatException ex) { throw new IllegalArgumentException("field_id must be an integer"); }
-        requireFieldRole(fieldId, allowedRoles);
+        if (rawWellGroupId == null || rawWellGroupId.isBlank())
+            throw new IllegalArgumentException("well_group_id is required for survey import");
+        final Long wellGroupId;
+        try { wellGroupId = Long.valueOf(rawWellGroupId); }
+        catch (NumberFormatException ex) { throw new IllegalArgumentException("well_group_id must be an integer"); }
+        requireWellGroupRole(wellGroupId, allowedRoles);
     }
 
-    private Map<String, Object> currentImportConfig(String rawFieldId)
+    private Map<String, Object> currentImportConfig(String rawWellGroupId)
     {
-        if (rawFieldId == null || rawFieldId.isBlank())
-            throw new IllegalArgumentException("field_id is required for survey import");
-        final Long fieldId;
-        try { fieldId = Long.valueOf(rawFieldId); }
-        catch (NumberFormatException ex) { throw new IllegalArgumentException("field_id must be an integer"); }
-        List<Map<String, Object>> rows = jdbc.queryForList("""
-                SELECT coordinate_system, length_unit, angle_unit, north_reference,
-                       tvd_positive, magnetic_declination, meridian_convergence,
-                       origin_north, origin_east, origin_tvd
-                  FROM drilling_field_config
-                 WHERE field_id=? AND status='0' AND effective_to IS NULL
-                 ORDER BY config_version DESC LIMIT 1
-                """, fieldId);
-        if (rows.isEmpty())
-            throw new IllegalArgumentException("an active fieldId configuration is required before the first survey import");
-        return rows.get(0);
+        if (rawWellGroupId == null || rawWellGroupId.isBlank())
+            throw new IllegalArgumentException("well_group_id is required for survey import");
+        final Long wellGroupId;
+        try { wellGroupId = Long.valueOf(rawWellGroupId); }
+        catch (NumberFormatException ex) { throw new IllegalArgumentException("well_group_id must be an integer"); }
+        com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(wellGroupId);
+        return Map.of("coordinate_system","LOCAL_ENU","length_unit","m","angle_unit","deg","north_reference","GRID_NORTH","tvd_positive","D","origin_north",0,"origin_east",0,"origin_tvd",0,"magnetic_declination",0,"meridian_convergence",0);
     }
 
-    private void requireFieldRoleFromBody(byte[] body, String... allowedRoles)
+    private void requireWellGroupRoleFromBody(byte[] body, String... allowedRoles)
     {
-        if (body == null || body.length == 0) throw new IllegalArgumentException("field_id is required");
+        if (body == null || body.length == 0) throw new IllegalArgumentException("well_group_id is required");
         @SuppressWarnings("unchecked") java.util.Map<String, Object> payload = JSON.parseObject(body, java.util.Map.class);
-        requireFieldRoleFromPayload(payload, allowedRoles);
+        requireWellGroupRoleFromPayload(payload, allowedRoles);
     }
 
-    private void requireFieldRoleFromPayload(Map<String, Object> payload, String... allowedRoles)
+    private void requireWellGroupRoleFromPayload(Map<String, Object> payload, String... allowedRoles)
     {
-        if (payload == null || payload.isEmpty()) throw new IllegalArgumentException("field_id is required");
-        Object raw = payload.get("field_id");
-        if (raw == null) raw = payload.get("fieldId");
-        if (raw == null) throw new IllegalArgumentException("field_id is required");
-        Long fieldId = optionalLong(raw);
-        if (fieldId == null || fieldId <= 0)
-            throw new IllegalArgumentException("field_id must be a positive integer");
-        requireFieldRole(fieldId, allowedRoles);
+        if (payload == null || payload.isEmpty()) throw new IllegalArgumentException("well_group_id is required");
+        Object raw = payload.get("well_group_id");
+        if (raw == null) raw = payload.get("wellGroupId");
+        if (raw == null) throw new IllegalArgumentException("well_group_id is required");
+        Long wellGroupId = optionalLong(raw);
+        if (wellGroupId == null || wellGroupId <= 0)
+            throw new IllegalArgumentException("well_group_id must be a positive integer");
+        requireWellGroupRole(wellGroupId, allowedRoles);
     }
 
-    private void requireFieldAccessFromBody(byte[] body)
+    private void requireWellGroupAccessFromBody(byte[] body)
     {
-        if (body == null || body.length == 0) throw new IllegalArgumentException("field_id is required");
+        if (body == null || body.length == 0) throw new IllegalArgumentException("well_group_id is required");
         @SuppressWarnings("unchecked") java.util.Map<String, Object> payload = JSON.parseObject(body, java.util.Map.class);
-        requireFieldAccessFromPayload(payload);
+        requireWellGroupAccessFromPayload(payload);
     }
 
-    private void requireFieldAccessFromPayload(Map<String, Object> payload)
+    private void requireWellGroupAccessFromPayload(Map<String, Object> payload)
     {
-        if (payload == null || payload.isEmpty()) throw new IllegalArgumentException("field_id is required");
-        Object raw = payload.get("field_id");
-        if (raw == null) raw = payload.get("fieldId");
-        Long fieldId = optionalLong(raw);
-        if (fieldId == null || fieldId <= 0)
-            throw new IllegalArgumentException("field_id must be a positive integer");
-        requireFieldAccess(fieldId);
+        if (payload == null || payload.isEmpty()) throw new IllegalArgumentException("well_group_id is required");
+        Object raw = payload.get("well_group_id");
+        if (raw == null) raw = payload.get("wellGroupId");
+        Long wellGroupId = optionalLong(raw);
+        if (wellGroupId == null || wellGroupId <= 0)
+            throw new IllegalArgumentException("well_group_id must be a positive integer");
+        requireWellGroupAccess(wellGroupId);
     }
 }

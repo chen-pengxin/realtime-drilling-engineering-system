@@ -58,23 +58,23 @@ def main(argv=None):
         fields = {column: value, **fields}
         return execute(f"INSERT INTO {table}({','.join(fields)}) VALUES({','.join(['%s']*len(fields))})", tuple(fields.values()))
 
-    def nodes(field_id, well, bore=None, kind=None):
+    def nodes(well_group_id, well, bore=None, kind=None):
         typ = "PLAN" if kind == "DESIGN" else "SURVEY" if kind else "WELLBORE" if bore else "WELL"
         code = ("DESIGN" if kind == "DESIGN" else "ACTUAL") if kind else (
             q("SELECT wellbore_code FROM drilling_wellbore WHERE wellbore_id=%s", (bore,))[0]["wellbore_code"] if bore
             else q("SELECT well_code FROM drilling_well WHERE well_id=%s", (well,))[0]["well_code"])
         title = "设计轨迹" if kind == "DESIGN" else "实钻测斜" if kind else code
-        parent = nodes(field_id, well, bore) if kind else nodes(field_id, well) if bore else None
+        parent = nodes(well_group_id, well, bore) if kind else nodes(well_group_id, well) if bore else None
         condition = "wellbore_id=%s" if bore else "well_id=%s AND wellbore_id IS NULL"
-        matches = q(f"SELECT node_id FROM drilling_engineering_node WHERE field_id=%s AND node_type=%s AND {condition} ORDER BY status='ACTIVE' DESC,node_id", (field_id, typ, bore or well))
+        matches = q(f"SELECT node_id FROM drilling_engineering_node WHERE well_group_id=%s AND node_type=%s AND {condition} ORDER BY status='ACTIVE' DESC,node_id", (well_group_id, typ, bore or well))
         if matches:
             nid = matches[0]["node_id"]
-            execute("UPDATE drilling_engineering_node SET field_id=%s,parent_id=%s,well_id=%s,wellbore_id=%s,node_name=%s,node_code=%s,status='ACTIVE' WHERE node_id=%s", (field_id, parent, well, bore, title, code, nid))
+            execute("UPDATE drilling_engineering_node SET well_group_id=%s,parent_id=%s,well_id=%s,wellbore_id=%s,node_name=%s,node_code=%s,status='ACTIVE' WHERE node_id=%s", (well_group_id, parent, well, bore, title, code, nid))
             # Moving existing IDs instead of rebuilding preserves bookmarks and
             # document/history IDs. Sibling result nodes are consolidated below.
             return nid
-        return ensure("drilling_engineering_node", "node_key", key("CANONICAL", field_id, typ, bore or well),
-                      {"field_id": field_id, "parent_id": parent, "node_type": typ, "node_name": title,
+        return ensure("drilling_engineering_node", "node_key", key("CANONICAL", well_group_id, typ, bore or well),
+                      {"well_group_id": well_group_id, "parent_id": parent, "node_type": typ, "node_name": title,
                        "node_code": code, "well_id": well, "wellbore_id": bore, "entity_kind": "WELL",
                        "properties_json": js({"source": "SOURCE_HIERARCHY_V25"}), "create_by": "system"}, "node_id")
 
@@ -82,7 +82,7 @@ def main(argv=None):
     target = Path(a.report)
     target.parent.mkdir(parents=True, exist_ok=True)
     try:
-        originals = q("SELECT s.*,f.sha256,f.object_key,f.file_size FROM drilling_source_document s JOIN data_file f ON f.file_id=s.file_id WHERE s.source_path LIKE '采气%%'")
+        originals = q("SELECT s.*,f.sha256,f.object_key,f.file_size FROM drilling_file_source s JOIN data_file f ON f.file_id=s.file_id WHERE s.source_path LIKE '采气%%'")
         by_path = {r["source_path"]: r for r in originals}
         actual_files = {str(p.relative_to(a.root)) for p in Path(a.root).rglob("*") if p.is_file()
                         and not any(s.startswith(".") for s in p.relative_to(a.root).parts)
@@ -96,7 +96,7 @@ def main(argv=None):
             assert f["targets"], f"文件无工程归属: {f['path']}"
         report["checks"].append("132份原始文件/解析清单/数据库SHA256逐份一致")
         before_heads = q("SELECT * FROM drilling_trajectory_head ORDER BY wellbore_id,trajectory_kind")
-        station_signature = lambda: key(q("SELECT * FROM drilling_survey_station ORDER BY survey_version_id,station_id"))
+        station_signature = lambda: key(q("SELECT * FROM drilling_trajectory_station ORDER BY survey_version_id,station_id"))
         # Schema uses station_id; signature includes provenance, not just totals.
         signature = station_signature()
         ids = q("SELECT survey_version_id FROM drilling_trajectory_version ORDER BY survey_version_id")
@@ -108,11 +108,11 @@ def main(argv=None):
         schema = Path(__file__).resolve().parents[2]/"database/migrations/V24__canonical_well_alias.sql"
         sql = "\n".join(l for l in schema.read_text().splitlines() if not l.startswith("--"))
         execute(sql.rstrip().rstrip(";"))
-        before = {t: q(f"SELECT * FROM {t}") for t in ("drilling_block", "drilling_field",
+        before = {t: q(f"SELECT * FROM {t}") for t in ("drilling_block", "drilling_well_group",
                   "drilling_well", "drilling_wellbore", "drilling_well_catalog",
-                  "drilling_field_wellbore", "drilling_engineering_node", "drilling_engineering_revision",
-                  "drilling_engineering_document", "drilling_engineering_document_file", "drilling_source_document",
-                  "drilling_survey_version", "drilling_trajectory_version", "drilling_trajectory_head")}
+                  "drilling_well_group_wellbore", "drilling_engineering_node", "drilling_engineering_revision",
+                  "drilling_engineering_document", "drilling_engineering_document_file", "drilling_file_source",
+                  "drilling_trajectory_version", "drilling_trajectory_version", "drilling_trajectory_head")}
         backup = target.with_name("before-relations.json")
         if not backup.exists():
             backup.write_text(js(before))
@@ -134,14 +134,14 @@ def main(argv=None):
             for t in f["targets"]:
                 code = "COALBED-" + key(t["field"])[:12].upper()
                 evidence = manifest["field_evidence"].get(t["well"], [])
-                field = ensure("drilling_field", "field_code", code,
-                               {"block_id": block, "field_name": t["field"] + "井场",
+                field = ensure("drilling_well_group", "well_group_code", code,
+                               {"block_id": block, "well_group_name": t["field"] + "井场",
                                 "description": (t["field_basis"]+"；证据："+"；".join(x["source_path"].split("/")[-1] for x in evidence))[:500],
-                                "operator_name": "长庆油田分公司第二采气厂", "create_by": "system"}, "field_id")
+                                "operator_name": "长庆油田分公司第二采气厂", "create_by": "system"}, "well_group_id")
                 field_for[t["well"]] = field
                 w = primaries[t["well"]]
-                execute("UPDATE drilling_well SET field_id=%s WHERE well_id=%s", (field, w))
-                execute("UPDATE drilling_well_catalog SET field_id=%s WHERE well_id=%s", (field, w))
+                execute("UPDATE drilling_well SET well_group_id=%s WHERE well_id=%s", (field, w))
+                execute("UPDATE drilling_well_catalog SET well_group_id=%s WHERE well_id=%s", (field, w))
         # Source-verified well aliases are retained as registry history. The
         # pilot bore is moved under its actual physical well, not discarded.
         aliases = {"双45-48YH4": "双48-45YH4", "米45-30": "米45-30YH3",
@@ -171,9 +171,9 @@ def main(argv=None):
                 execute("UPDATE drilling_wellbore SET well_id=%s,wellbore_code=%s,wellbore_name=%s WHERE wellbore_id=%s", (canonical, alias, alias+"（导眼）", b))
                 execute("UPDATE drilling_wellbore SET parent_wellbore_id=%s,reference_json=JSON_SET(COALESCE(reference_json,JSON_OBJECT()),'$.kickoff_md',%s,'$.relationship_evidence',%s) WHERE wellbore_id=%s", (b, relationship["kickoff_md"], relationship["evidence"], bore_for[name]))
                 bore_for[alias] = b
-                for sv in q("SELECT survey_version_id,version_no FROM drilling_survey_version WHERE well_id=%s ORDER BY version_no", (alias_id,)):
-                    no = q("SELECT COALESCE(MAX(version_no),0)+1 n FROM drilling_survey_version WHERE well_id=%s", (canonical,))[0]["n"]
-                    execute("UPDATE drilling_survey_version SET well_id=%s,version_no=%s WHERE survey_version_id=%s", (canonical, no, sv["survey_version_id"]))
+                for sv in q("SELECT survey_version_id,version_no FROM drilling_trajectory_version WHERE well_id=%s ORDER BY version_no", (alias_id,)):
+                    no = q("SELECT COALESCE(MAX(version_no),0)+1 n FROM drilling_trajectory_version WHERE well_id=%s", (canonical,))[0]["n"]
+                    execute("UPDATE drilling_trajectory_version SET well_id=%s,version_no=%s WHERE survey_version_id=%s", (canonical, no, sv["survey_version_id"]))
                     report["legacy_version_numbers"].append({**sv, "previous_well_id": alias_id, "well_id": canonical, "new_version_no": no})
             execute("UPDATE drilling_engineering_node SET status='ARCHIVED' WHERE well_id=%s", (alias_id,))
         for relation in manifest["bore_relationships"]:
@@ -184,12 +184,12 @@ def main(argv=None):
             execute("UPDATE drilling_wellbore SET parent_wellbore_id=%s,reference_json=JSON_SET(COALESCE(reference_json,JSON_OBJECT()),'$.kickoff_md',%s,'$.relationship_evidence',%s) WHERE wellbore_id=%s", (pilot[0]["wellbore_id"], relation["kickoff_md"], relation["evidence"], bore_for[relation["sidetrack"]]))
         for name, well in primaries.items():
             field = field_for[name]
-            execute("UPDATE drilling_engineering_node SET field_id=%s WHERE well_id=%s", (field, well))
+            execute("UPDATE drilling_engineering_node SET well_group_id=%s WHERE well_id=%s", (field, well))
             wn = nodes(field, well)
-            report["wells"].append({"well": name, "well_id": well, "field_id": field, "node_id": wn})
+            report["wells"].append({"well": name, "well_id": well, "well_group_id": field, "node_id": wn})
             for b in q("SELECT wellbore_id FROM drilling_wellbore WHERE well_id=%s", (well,)):
                 bore = b["wellbore_id"]
-                execute("INSERT IGNORE INTO drilling_field_wellbore(field_id,wellbore_id) VALUES(%s,%s)", (field, bore))
+                execute("INSERT IGNORE INTO drilling_well_group_wellbore(well_group_id,wellbore_id) VALUES(%s,%s)", (field, bore))
                 nodes(field, well, bore)
         # Keep each immutable extraction assigned to its own source-identified
         # bore; a workbook can contain both the pilot and the lateral.
@@ -200,11 +200,11 @@ def main(argv=None):
             meta = json.loads(s["metadata_json"] or "{}")
             meta.update(engineering=f["descriptor"], hierarchy_targets=f["targets"],
                         source_project=meta.get("source_project", ""))
-            execute("UPDATE drilling_source_document SET field_id=%s,metadata_json=%s WHERE source_id=%s", (field, js(meta), f["source_id"]))
-            execute("UPDATE data_file SET field_id=%s WHERE file_id=%s", (field, f["file_id"]))
+            execute("UPDATE drilling_file_source SET well_group_id=%s,metadata_json=%s WHERE source_id=%s", (field, js(meta), f["source_id"]))
+            execute("UPDATE data_file SET well_group_id=%s WHERE file_id=%s", (field, f["file_id"]))
             extraction_nodes = {}
             for e in f["extractions"]:
-                versions = q("SELECT survey_version_id FROM drilling_source_extraction WHERE source_id=%s AND locator=%s AND survey_version_id IS NOT NULL", (f["source_id"], e["locator"]))
+                versions = q("SELECT survey_version_id FROM drilling_import_candidate WHERE source_id=%s AND locator=%s AND survey_version_id IS NOT NULL", (f["source_id"], e["locator"]))
                 if not versions:
                     continue
                 v = versions[0]["survey_version_id"]
@@ -234,7 +234,7 @@ def main(argv=None):
                 dest = nodes(field_for[t["well"]], primaries[t["well"]], bore_for[t["wellbore"]])
                 did = ensure("drilling_engineering_document", "document_key", key("SHARED_SOURCE", dest, f["source_id"]),
                              {"node_id": dest, "document_role": f["descriptor"]["document_role"], "document_title": Path(f["path"]).name}, "document_id")
-                execute("INSERT IGNORE INTO drilling_engineering_document_file(document_id,source_id,edition_no,representation_format,file_label,properties_json) SELECT %s,source_id,1,source_format,%s,%s FROM drilling_source_document WHERE source_id=%s", (did, Path(f["path"]).name, js({"reference_only": True}), f["source_id"]))
+                execute("INSERT IGNORE INTO drilling_engineering_document_file(document_id,source_id,edition_no,representation_format,file_label,properties_json) SELECT %s,source_id,1,source_format,%s,%s FROM drilling_file_source WHERE source_id=%s", (did, Path(f["path"]).name, js({"reference_only": True}), f["source_id"]))
         # A document can contain many tables; these are data snapshots within
         # one source revision, not a new business revision per extracted table.
         # Only byte-identical or text-identical representations are grouped.
@@ -259,21 +259,21 @@ def main(argv=None):
                 execute("INSERT IGNORE INTO drilling_engineering_revision_data(revision_id,survey_version_id,data_label) SELECT %s,survey_version_id,data_label FROM drilling_engineering_revision_data WHERE revision_id=%s", (canonical, doc["revision_id"]))
                 execute("INSERT IGNORE INTO drilling_engineering_document_file(document_id,source_id,edition_no,representation_format,file_label,source_date,usage_state,properties_json) SELECT %s,source_id,edition_no,representation_format,file_label,source_date,usage_state,properties_json FROM drilling_engineering_document_file WHERE document_id=%s", (group["document"], doc["document_id"]))
                 execute("UPDATE drilling_engineering_revision SET usage_state='WITHDRAWN',properties_json=JSON_SET(COALESCE(properties_json,JSON_OBJECT()),'$.canonical_revision_id',%s) WHERE revision_id=%s", (canonical, doc["revision_id"]))
-        execute("UPDATE drilling_engineering_revision r JOIN drilling_engineering_node n ON n.node_id=r.node_id SET r.phase=CASE WHEN n.node_type='SURVEY' THEN 'ACTUAL' WHEN n.node_type='PLAN' THEN 'PLAN' ELSE 'DOCUMENT' END WHERE n.field_id IS NOT NULL")
+        execute("UPDATE drilling_engineering_revision r JOIN drilling_engineering_node n ON n.node_id=r.node_id SET r.phase=CASE WHEN n.node_type='SURVEY' THEN 'ACTUAL' WHEN n.node_type='PLAN' THEN 'PLAN' ELSE 'DOCUMENT' END WHERE n.well_group_id IS NOT NULL")
         # Unify duplicate field inboxes created by earlier import runs.
-        for inbox in q("SELECT field_id,node_name,MIN(node_id) canonical_id FROM drilling_engineering_node WHERE node_type='INBOX' AND status='ACTIVE' GROUP BY field_id,node_name HAVING COUNT(*)>1"):
-            for other in q("SELECT node_id FROM drilling_engineering_node WHERE field_id=%s AND node_type='INBOX' AND node_name=%s AND status='ACTIVE' AND node_id<>%s", (inbox["field_id"], inbox["node_name"], inbox["canonical_id"])):
+        for inbox in q("SELECT well_group_id,node_name,MIN(node_id) canonical_id FROM drilling_engineering_node WHERE node_type='INBOX' AND status='ACTIVE' GROUP BY well_group_id,node_name HAVING COUNT(*)>1"):
+            for other in q("SELECT node_id FROM drilling_engineering_node WHERE well_group_id=%s AND node_type='INBOX' AND node_name=%s AND status='ACTIVE' AND node_id<>%s", (inbox["well_group_id"], inbox["node_name"], inbox["canonical_id"])):
                 execute("UPDATE drilling_engineering_document SET node_id=%s WHERE node_id=%s", (inbox["canonical_id"], other["node_id"]))
                 execute("UPDATE drilling_engineering_revision SET node_id=%s WHERE node_id=%s", (inbox["canonical_id"], other["node_id"]))
                 execute("UPDATE drilling_engineering_node SET status='ARCHIVED' WHERE node_id=%s", (other["node_id"],))
         # An old import could attach the same original twice at one scope.
         # Retain both historical link IDs, expose only their canonical link.
-        for duplicate in q("SELECT d.node_id,d.revision_id,d.document_role,df.source_id,MIN(df.document_file_id) canonical_id FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE n.field_id IN (SELECT field_id FROM drilling_field WHERE field_code LIKE 'COALBED-%%') GROUP BY d.node_id,d.revision_id,d.document_role,df.source_id HAVING COUNT(*)>1"):
+        for duplicate in q("SELECT d.node_id,d.revision_id,d.document_role,df.source_id,MIN(df.document_file_id) canonical_id FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE n.well_group_id IN (SELECT well_group_id FROM drilling_well_group WHERE well_group_code LIKE 'COALBED-%%') GROUP BY d.node_id,d.revision_id,d.document_role,df.source_id HAVING COUNT(*)>1"):
             execute("UPDATE drilling_engineering_document_file df JOIN drilling_engineering_document d ON d.document_id=df.document_id SET df.properties_json=JSON_SET(COALESCE(df.properties_json,JSON_OBJECT()),'$.canonical_document_file_id',%s) WHERE d.node_id=%s AND d.revision_id <=> %s AND d.document_role=%s AND df.source_id=%s AND df.document_file_id<>%s", (duplicate["canonical_id"], duplicate["node_id"], duplicate["revision_id"], duplicate["document_role"], duplicate["source_id"], duplicate["canonical_id"]))
         for link in q("SELECT d.node_id,d.document_role,df.source_id,MIN(df.document_file_id) canonical_id FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id LEFT JOIN drilling_engineering_revision r ON r.revision_id=d.revision_id WHERE d.revision_id IS NULL OR r.phase='DOCUMENT' GROUP BY d.node_id,d.document_role,df.source_id HAVING COUNT(*)>1"):
             execute("UPDATE drilling_engineering_document_file df JOIN drilling_engineering_document d ON d.document_id=df.document_id LEFT JOIN drilling_engineering_revision r ON r.revision_id=d.revision_id SET df.properties_json=JSON_SET(COALESCE(df.properties_json,JSON_OBJECT()),'$.canonical_document_file_id',%s) WHERE d.node_id=%s AND d.document_role=%s AND df.source_id=%s AND (d.revision_id IS NULL OR r.phase='DOCUMENT') AND df.document_file_id<>%s", (link["canonical_id"], link["node_id"], link["document_role"], link["source_id"], link["canonical_id"]))
         # Archive now-empty legacy result nodes, preserving every primary key.
-        execute("UPDATE drilling_engineering_node n SET status='ARCHIVED' WHERE n.node_type IN ('PLAN','SURVEY','WELLBORE') AND n.field_id IN (SELECT field_id FROM drilling_field WHERE field_code LIKE 'COALBED-%%') AND NOT EXISTS(SELECT 1 FROM drilling_engineering_document d WHERE d.node_id=n.node_id) AND NOT EXISTS(SELECT 1 FROM drilling_engineering_revision r WHERE r.node_id=n.node_id) AND NOT EXISTS(SELECT 1 FROM (SELECT parent_id FROM drilling_engineering_node WHERE status='ACTIVE') c WHERE c.parent_id=n.node_id)")
+        execute("UPDATE drilling_engineering_node n SET status='ARCHIVED' WHERE n.node_type IN ('PLAN','SURVEY','WELLBORE') AND n.well_group_id IN (SELECT well_group_id FROM drilling_well_group WHERE well_group_code LIKE 'COALBED-%%') AND NOT EXISTS(SELECT 1 FROM drilling_engineering_document d WHERE d.node_id=n.node_id) AND NOT EXISTS(SELECT 1 FROM drilling_engineering_revision r WHERE r.node_id=n.node_id) AND NOT EXISTS(SELECT 1 FROM (SELECT parent_id FROM drilling_engineering_node WHERE status='ACTIVE') c WHERE c.parent_id=n.node_id)")
         for h in before_heads:
             actual = q("SELECT wellbore_id FROM drilling_trajectory_version WHERE survey_version_id=%s", (h["survey_version_id"],))[0]["wellbore_id"]
             if actual != h["wellbore_id"]:
@@ -284,10 +284,10 @@ def main(argv=None):
         # All datasets share the same invariant: a result's bore must match
         # every immutable data snapshot linked to that result. Repair legacy
         # source-folder aliases using the already-imported snapshot identity.
-        for mismatch in q("SELECT DISTINCT n.node_id,n.field_id,t.wellbore_id,b.well_id FROM drilling_engineering_node n JOIN drilling_engineering_revision r ON r.node_id=n.node_id JOIN drilling_engineering_revision_data rd ON rd.revision_id=r.revision_id JOIN drilling_trajectory_version t ON t.survey_version_id=rd.survey_version_id JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id WHERE n.wellbore_id<>t.wellbore_id"):
+        for mismatch in q("SELECT DISTINCT n.node_id,n.well_group_id,t.wellbore_id,b.well_id FROM drilling_engineering_node n JOIN drilling_engineering_revision r ON r.node_id=n.node_id JOIN drilling_engineering_revision_data rd ON rd.revision_id=r.revision_id JOIN drilling_trajectory_version t ON t.survey_version_id=rd.survey_version_id JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id WHERE n.wellbore_id<>t.wellbore_id"):
             targets = q("SELECT DISTINCT t.wellbore_id FROM drilling_engineering_revision r JOIN drilling_engineering_revision_data rd ON rd.revision_id=r.revision_id JOIN drilling_trajectory_version t ON t.survey_version_id=rd.survey_version_id WHERE r.node_id=%s", (mismatch["node_id"],))
             assert len(targets) == 1, "成果包含多个井眼，必须拆分后迁移"
-            parents = q("SELECT node_id FROM drilling_engineering_node WHERE node_type='WELLBORE' AND status='ACTIVE' AND field_id=%s AND wellbore_id=%s ORDER BY node_id", (mismatch["field_id"], mismatch["wellbore_id"]))
+            parents = q("SELECT node_id FROM drilling_engineering_node WHERE node_type='WELLBORE' AND status='ACTIVE' AND well_group_id=%s AND wellbore_id=%s ORDER BY node_id", (mismatch["well_group_id"], mismatch["wellbore_id"]))
             assert parents, "井眼工程节点缺失"
             execute("UPDATE drilling_engineering_node SET parent_id=%s,well_id=%s,wellbore_id=%s WHERE node_id=%s", (parents[0]["node_id"], mismatch["well_id"], mismatch["wellbore_id"], mismatch["node_id"]))
         report["phase_corrections"] = q("SELECT r.revision_id,r.phase FROM drilling_engineering_revision r JOIN drilling_engineering_node n ON n.node_id=r.node_id WHERE n.node_type='SURVEY' AND r.phase<>'ACTUAL'")
@@ -296,7 +296,7 @@ def main(argv=None):
         assert ids == q("SELECT survey_version_id FROM drilling_trajectory_version ORDER BY survey_version_id"), "轨迹快照ID发生变化"
         assert not q("SELECT h.* FROM drilling_trajectory_head h JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id WHERE h.wellbore_id<>t.wellbore_id OR h.trajectory_kind<>t.trajectory_kind"), "当前版本井眼或用途不一致"
         report["checks"] += ["11口井与12个井眼按来源证据归属", "源文件ID/数据快照ID/全部测点保持不变", "当前版本仅校正所属井眼，不按井深自动选版"]
-        execute("INSERT INTO drilling_audit_log(field_id,user_id,action,resource_type,resource_id,detail_json) VALUES(%s,1,'RECONCILE_SOURCE_HIERARCHY','ENGINEERING_LIBRARY','COALGAS',%s)", (block, js({k: v for k, v in report.items() if k != "manifest"})))
+        execute("INSERT INTO drilling_audit_log(well_group_id,user_id,action,resource_type,resource_id,detail_json) VALUES(%s,1,'RECONCILE_SOURCE_HIERARCHY','ENGINEERING_LIBRARY','COALGAS',%s)", (block, js({k: v for k, v in report.items() if k != "manifest"})))
         execute("INSERT INTO drilling_engineering_migration(migration_key,manifest_json) VALUES('SOURCE_HIERARCHY_V25',%s) ON DUPLICATE KEY UPDATE manifest_json=VALUES(manifest_json)", (js(report),))
         db.commit()
         target.write_text(js(report))

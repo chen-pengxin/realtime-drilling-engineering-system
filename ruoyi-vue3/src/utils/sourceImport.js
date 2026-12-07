@@ -1,6 +1,6 @@
 // Compatibility belongs at the input boundary, not in each business form.
 export const sourceIdentityAliases = Object.freeze({
-  field: ['site', 'well_group', 'site_name'],
+  well_group: ['site', 'field', 'site_name'],
   block: ['development_block'],
   location: ['administrative_location'],
   structural_position: ['geological_structure']
@@ -53,7 +53,7 @@ export function sourceConfirmation(row, entry, multiple=false) {
     document_roles:[...new Set([entry.document_role||row.role,...(row.roles||[])])],
     trajectory_kind:entry.trajectory_kind||row.kind||'',selected_extraction_id:entry.selected_extraction_id,
     measurement_locator:entry.measurement_locator,document_scope:entry.wellbore?.trim()?'WELLBORE':'WELL',
-    block:entry.block.trim(),field:entry.field.trim(),well:entry.well.trim(),wellbore:entry.wellbore.trim(),
+    block:entry.block.trim(),well_group:entry.well_group.trim(),well:entry.well.trim(),wellbore:entry.wellbore.trim(),
     neighbor_candidates:[...(entry.neighbor_candidates||[])],neighbors_edited:!!entry.neighbors_edited,
     reference:entry.reference||row.reviewData?.proposed?.reference||{},...file}
   for(const key of ['outcome_name','series_name','business_revision','phase'])if(identity[key]!=null)result[key]=identity[key]
@@ -71,11 +71,11 @@ export function parsedSourceRole(parsedRole, kind, fileName, fallback='ENGINEERI
 }
 
 export function neighborOptionLabel(option={}) {
-  return option.engineering_label || [option.block_name,option.field_name,option.well_name||option.well_code,option.wellbore_name||option.wellbore_code].filter(Boolean).join(' / ')
+  return option.engineering_label || [option.block_name,option.well_group_name,option.well_name||option.well_code,option.wellbore_name||option.wellbore_code].filter(Boolean).join(' / ')
 }
 export function reviewScopeIdentity(review){
   const metadata=review?.metadata||{},scope=metadata.import_scope_type
-  const key={WELLBORE:'wellbore_id',WELL:'well_id',FIELD:'field_id',BLOCK:'block_id'}[scope]
+  const key={WELLBORE:'wellbore_id',WELL:'well_id',WELL_GROUP:'well_group_id',BLOCK:'block_id'}[scope]
   if(!key)return {}
   const id=Number(metadata[`import_scope_${key}`])
   if(!id)return {}

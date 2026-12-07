@@ -8,7 +8,7 @@
     <el-table-column prop="config_version" label="配置版本" width="100" />
     <el-table-column prop="operator" label="操作人" min-width="110" />
     <el-table-column prop="finished_at" label="完成时间" min-width="174" sortable="custom"><template #default="{row}">{{ formatTime(row.finished_at) }}</template></el-table-column>
-    <template #actions="{row,fieldId}"><el-button link type="primary" @click="show(row,fieldId)">输入与结果</el-button></template>
+    <template #actions="{row,wellGroupId}"><el-button link type="primary" @click="show(row,wellGroupId)">输入与结果</el-button></template>
   </CenterList>
   <ResizableDialog v-model="visible" title="任务详情" width="1000px" class="drilling-dialog"><div v-loading="loading"><RecordDetails v-if="detail" :value="detail" /></div><template #footer><el-button @click="visible=false">关闭</el-button></template></ResizableDialog>
 </template>
@@ -20,5 +20,5 @@ import CenterList from '../shared/CenterList.vue'
 import RecordDetails from '../shared/RecordDetails.vue'
 import {label,options,statusType,taskTypes,formatTime} from '../shared/labels'
 const list=ref(),detail=ref(null),visible=ref(false),loading=ref(false)
-async function show(row,fieldId){visible.value=true;detail.value=null;loading.value=true;try{detail.value=await centerGet('history',fieldId,row.record_key)}finally{loading.value=false}}
+async function show(row,wellGroupId){visible.value=true;detail.value=null;loading.value=true;try{detail.value=await centerGet('history',wellGroupId,row.record_key)}finally{loading.value=false}}
 </script>

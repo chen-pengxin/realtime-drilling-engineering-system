@@ -130,7 +130,7 @@ service.interceptors.response.use(async res => {
     if (error.response?.status === 428 || payload?.code === 428) {
       let data = error.config?.data
       try { if (typeof data === 'string') data = JSON.parse(data) } catch (_) { data = {} }
-      const fieldId = data?.field_id || error.config?.url?.match(/\/fields\/(\d+)/)?.[1]
+      const wellGroupId = data?.well_group_id || error.config?.url?.match(/\/well-groups\/(\d+)/)?.[1]
       return Promise.reject(new Error(payload?.msg || '工程配置无效，请检查工程参数'))
     }
     if (payload?.code === 460) {

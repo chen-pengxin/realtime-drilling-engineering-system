@@ -22,7 +22,7 @@ class CollisionTimingTest {
     var measurement=new CollisionTiming.Measurement(output,Map.of("origin","MANUAL_REQUEST","started_at_epoch_ms",1000L),0,1000,100_000_000L,1_100_000_000L,()->1_200_000_000L);
     TransactionSynchronizationManager.initSynchronization();
     try {
-      new AlgorithmResultStore(db,null).completeTimingAfterCommit(Map.of("field_id",13L),output,measurement,Map.of("job_id",2L,"event_id",1L));
+      new AlgorithmResultStore(db,null).completeTimingAfterCommit(Map.of("well_group_id",13L),output,measurement,Map.of("job_id",2L,"event_id",1L));
       assertTrue(sql.isEmpty());assertEquals(false,measurement.timing.get("complete"));
       for(var callback:TransactionSynchronizationManager.getSynchronizations())callback.afterCommit();
       assertEquals(2,sql.size());assertTrue(sql.get(0).contains("anti_collision_task"));assertTrue(sql.get(1).contains("drilling_automation_job"));
@@ -34,7 +34,7 @@ class CollisionTimingTest {
     var out=new HashMap<String,Object>(Map.of("task_id",1L));
     var measure=CollisionTiming.manual(out,System.nanoTime(),System.currentTimeMillis(),System.nanoTime(),System.nanoTime());
     TransactionSynchronizationManager.initSynchronization();try{
-      new AlgorithmResultStore(db,null).completeTimingAfterCommit(Map.of("field_id",1L),out,measure,null);
+      new AlgorithmResultStore(db,null).completeTimingAfterCommit(Map.of("well_group_id",1L),out,measure,null);
       for(var callback:TransactionSynchronizationManager.getSynchronizations())callback.afterCompletion(1);
       assertEquals(false,measure.timing.get("complete"));
     }finally{TransactionSynchronizationManager.clearSynchronization();}
@@ -47,7 +47,7 @@ class CollisionTimingTest {
       var measurement=new CollisionTiming.Measurement(output,Map.of("origin",kind.equals("plan_id")?"REPLANNING_TRIGGER":"CONNECTOR_RECEIVE","started_at_epoch_ms",1000L),0,1500,100_000_000L,1_000_000_000L,()->1_200_000_000L);
       TransactionSynchronizationManager.initSynchronization();
       try {
-        new AlgorithmResultStore(db,null).completeTimingAfterCommit(Map.of("field_id",71L),output,measurement,Map.of("job_id",2L,"event_id",1L));
+        new AlgorithmResultStore(db,null).completeTimingAfterCommit(Map.of("well_group_id",71L),output,measurement,Map.of("job_id",2L,"event_id",1L));
         assertTrue(sql.isEmpty());
         for(var callback:TransactionSynchronizationManager.getSynchronizations())callback.afterCommit();
         assertTrue(sql.get(0).contains(kind.equals("plan_id")?"trajectory_plan":"prediction_task"));

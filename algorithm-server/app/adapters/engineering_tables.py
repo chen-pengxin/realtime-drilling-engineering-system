@@ -11,7 +11,7 @@ def engineering_tables(document, text, metadata, *, extractions=None):
     basic = result['basic'];column_surveys={}
     summary_design_candidates, summary_actual_candidates = [], []
     for key, candidates in {
-        'block': ('block',), 'field': ('field',),
+        'block': ('block',), 'well_group': ('well_group',),
         'well': ('well',), 'wellbore': ('wellbore',),
         'project_name': ('project_name',), 'project_group': ('project_group',), 'operator_name': ('operator_name',),
         'engineer': ('engineer',), 'well_type': ('well_type',),

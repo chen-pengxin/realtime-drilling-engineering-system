@@ -1,5 +1,5 @@
 import request from '@/utils/request'
-const root=p=>`/api/drilling/fields/${p}/registry`
+const root=p=>`/api/drilling/well-groups/${p}/registry`
 export const registry=(p,path,method='get',data,params,options={})=>request({url:root(p)+path,method,data,params,timeout:path==='/engine-confirmation'?20000:240000,...options})
 export const listWellbores=(p,options={})=>registry(p,'/wellbores','get',undefined,undefined,options)
 export const boreVersions=(p,b,kind,options={})=>registry(p,`/wellbores/${b}/versions`,'get',undefined,{kind},options)
@@ -28,4 +28,4 @@ export const downloadSourceOriginal=(p,s)=>request({url:`${root(p)}/sources/${s}
 export const exportTrajectorySource=(p,v,mode='PATCHED',tableRole='',format='SOURCE',schema='CANONICAL')=>request({url:`${root(p)}/versions/${v}/source-export`,method:'get',params:{mode,tableRole,format,schema},responseType:'blob',timeout:240000})
 export const uploadSourceBatch=(p,files,association={})=>{const data=new FormData();files.forEach(f=>data.append('files',f));data.append('sourcePaths',JSON.stringify(files.map(f=>f.webkitRelativePath||f.name)));sourceUploadData(data,association);return request({url:root(p)+'/sources/batch',method:'post',data,headers:{'Content-Type':undefined,repeatSubmit:false},timeout:600000})}
 export const cleanedSourceData=(p,s,params={})=>registry(p,`/sources/${s}/cleaned-data`,'get',undefined,params)
-export function renameParsedTarget(fieldId,sourceId,index,name){return request({url:`/api/drilling/fields/${fieldId}/registry/sources/${sourceId}/cleaned-data/targets/${index}/name`,method:'put',data:{name}})}
+export function renameParsedTarget(wellGroupId,sourceId,index,name){return request({url:`/api/drilling/well-groups/${wellGroupId}/registry/sources/${sourceId}/cleaned-data/targets/${index}/name`,method:'put',data:{name}})}

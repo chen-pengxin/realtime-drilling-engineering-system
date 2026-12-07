@@ -23,22 +23,22 @@ public class TrajectoryInputSupport {
   private final TrajectoryStationCache storedCache = new TrajectoryStationCache(512,1_000_000);
   public TrajectoryInputSupport(JdbcTemplate db, NativeEngineSupport engine) { this.db=db; this.engine=engine; }
 
-  public Map<String,Object> version(Long fieldId, Long version) {
-    DrillingDataScope.current().requireAccess(fieldId);
-    return versionForAutomation(fieldId,version);
+  public Map<String,Object> version(Long wellGroupId, Long version) {
+    DrillingDataScope.current().requireAccess(wellGroupId);
+    return versionForAutomation(wellGroupId,version);
   }
 
   // Package-scoped worker path. Membership remains in SQL; no HTTP endpoint
   // can opt out of the authorization performed by version().
-  Map<String,Object> versionForAutomation(Long fieldId,Long version) {
+  Map<String,Object> versionForAutomation(Long wellGroupId,Long version) {
     var rows=db.queryForList("""
       SELECT t.*,s.well_id,s.import_mode,s.source_format,s.quality_summary_json AS realtime_quality_summary,b.wellbore_name,b.engineering_status,w.status AS well_status,t.trajectory_version_no AS version_no FROM drilling_trajectory_version t
-      JOIN drilling_survey_version s ON s.survey_version_id=t.survey_version_id
+      JOIN drilling_trajectory_version s ON s.survey_version_id=t.survey_version_id
       JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id
       JOIN drilling_well w ON w.well_id=b.well_id
-      JOIN drilling_field_wellbore x ON x.wellbore_id=t.wellbore_id
-      WHERE x.field_id=? AND t.survey_version_id=?
-      """,fieldId,version);
+      JOIN drilling_well_group_wellbore x ON x.wellbore_id=t.wellbore_id
+      WHERE x.well_group_id=? AND t.survey_version_id=?
+      """,wellGroupId,version);
     if(rows.size()!=1)throw new IllegalArgumentException("所选轨迹版本不属于当前井场");
     var v=RealtimeDataVersions.decorate(rows.get(0));
     // quality_status records import/calculation usability. It is not a
@@ -49,7 +49,7 @@ public class TrajectoryInputSupport {
     // immutable station geometry is cached, never authorization or heads.
     var stations=storedCache.readOnly(String.valueOf(version));
     if(stations==null) {
-      stations=db.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md",version);
+      stations=db.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_trajectory_station WHERE survey_version_id=? ORDER BY md",version);
       storedCache.put(String.valueOf(version),stations);
       var retained=storedCache.readOnly(String.valueOf(version));if(retained!=null)stations=retained;
     }
@@ -65,14 +65,14 @@ public class TrajectoryInputSupport {
   Map<Long,Map<String,Object>> versionsForAutomation(Long field,Collection<Long> ids){
     if(ids.isEmpty())return Map.of();
     var unique=new LinkedHashSet<>(ids);var parameters=new ArrayList<Object>();parameters.add(field);parameters.addAll(unique);
-    var rows=db.queryForList("SELECT t.*,s.well_id,s.import_mode,s.source_format,s.quality_summary_json AS realtime_quality_summary,b.wellbore_name,b.engineering_status,w.status AS well_status,t.trajectory_version_no AS version_no FROM drilling_trajectory_version t JOIN drilling_survey_version s ON s.survey_version_id=t.survey_version_id JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? AND t.survey_version_id IN ("+String.join(",",Collections.nCopies(unique.size(),"?"))+")",parameters.toArray());
+    var rows=db.queryForList("SELECT t.*,s.well_id,s.import_mode,s.source_format,s.quality_summary_json AS realtime_quality_summary,b.wellbore_name,b.engineering_status,w.status AS well_status,t.trajectory_version_no AS version_no FROM drilling_trajectory_version t JOIN drilling_trajectory_version s ON s.survey_version_id=t.survey_version_id JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.well_group_id=? AND t.survey_version_id IN ("+String.join(",",Collections.nCopies(unique.size(),"?"))+")",parameters.toArray());
     if(rows.size()!=unique.size())throw new IllegalArgumentException("所选轨迹版本不属于当前井场");
     var stations=new HashMap<Long,List<Map<String,Object>>>();
     // Retain this request's immutable references before other workers can
     // evict them from the bounded shared cache.
     for(Long id:unique){var points=storedCache.readOnly(String.valueOf(id));if(points!=null)stations.put(id,points);}
     var missing=unique.stream().filter(id->!stations.containsKey(id)).toList();
-    if(!missing.isEmpty())for(var row:db.queryForList("SELECT survey_version_id,md,inclination,azimuth,north,east,tvd FROM drilling_survey_station WHERE survey_version_id IN ("+String.join(",",Collections.nCopies(missing.size(),"?"))+") ORDER BY survey_version_id,md",missing.toArray()))stations.computeIfAbsent(SourceRegistryController.id(row.remove("survey_version_id")),key->new ArrayList<>()).add(row);
+    if(!missing.isEmpty())for(var row:db.queryForList("SELECT survey_version_id,md,inclination,azimuth,north,east,tvd FROM drilling_trajectory_station WHERE survey_version_id IN ("+String.join(",",Collections.nCopies(missing.size(),"?"))+") ORDER BY survey_version_id,md",missing.toArray()))stations.computeIfAbsent(SourceRegistryController.id(row.remove("survey_version_id")),key->new ArrayList<>()).add(row);
     for(Long id:missing)storedCache.put(String.valueOf(id),stations.getOrDefault(id,List.of()));
     var result=new LinkedHashMap<Long,Map<String,Object>>();
     for(var row:rows){RealtimeDataVersions.decorate(row);Long id=SourceRegistryController.id(row.get("survey_version_id"));row.put("reference",SourceRegistryController.obj(row.get("reference_json")));row.put("stations",stations.getOrDefault(id,List.of()));result.put(id,row);}
@@ -248,12 +248,12 @@ public class TrajectoryInputSupport {
 
   @SuppressWarnings("unchecked")
   public void bind(String path, Map<String,Object> payload, Map<String,Object> defaults) {
-    Long fieldId=SourceRegistryController.id(payload.get("field_id"));
+    Long wellGroupId=SourceRegistryController.id(payload.get("well_group_id"));
     boolean planning=path.startsWith("/trajectory-plan/");
     Long referenceId=SourceRegistryController.id(payload.get(planning?"current_survey_version_id":"reference_survey_version_id"));
     var requested=new ArrayList<Long>();requested.add(referenceId);
     if(!planning&&path.endsWith("/network-scan")&&payload.get("neighbors") instanceof List<?> items&&!items.isEmpty())for(var n:(List<Map<String,Object>>)payload.get("neighbors"))requested.add(SourceRegistryController.id(n.get("survey_version_id")));
-    var boundVersions=requested.size()>1?versions(fieldId,requested):Map.of(referenceId,version(fieldId,referenceId));
+    var boundVersions=requested.size()>1?versions(wellGroupId,requested):Map.of(referenceId,version(wellGroupId,referenceId));
     var reference=boundVersions.get(referenceId);
     if(planning) {
       DrillingTargetPolicy.requirePlanning(reference);
@@ -299,7 +299,7 @@ public class TrajectoryInputSupport {
       var selected=(List<Map<String,Object>>)payload.getOrDefault("obstacle_versions",List.of());
       if(!selected.isEmpty()) {
         var obstacleVersions=new ArrayList<Map<String,Object>>();
-        var selectedVersions=versions(fieldId,selected.stream().map(item->SourceRegistryController.id(item.get("survey_version_id"))).toList());
+        var selectedVersions=versions(wellGroupId,selected.stream().map(item->SourceRegistryController.id(item.get("survey_version_id"))).toList());
         for(var item:selected){var v=selectedVersions.get(SourceRegistryController.id(item.get("survey_version_id")));if(v.get("wellbore_id").equals(reference.get("wellbore_id")))throw new IllegalArgumentException("当前井眼不能作为自身邻井"); obstacleVersions.add(v); versions.add(snapshot("NEIGHBOR",v,target,defaults));}
         var preparedNeighbors = prepareNeighbors(obstacleVersions, target, defaults);
         var obstacles=new ArrayList<Map<String,Object>>(preparedNeighbors.size());
@@ -316,8 +316,8 @@ public class TrajectoryInputSupport {
         for (int i=0; i<preparedNeighbors.size(); i++) { var n=preparedNeighbors.get(i); var v=neighborVersions.get(i); n.put("well_id",v.get("well_id")); n.put("survey_version_id",v.get("survey_version_id")); bound.add(n); }
         payload.put("neighbors",bound);
         payload.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));
-        payload.put("evaluation_context",CollisionEvaluationContext.capture(db,fieldId,reference.get("survey_version_id"),bound,defaults));
-      } else {var v=version(fieldId,SourceRegistryController.id(payload.get("neighbor_survey_version_id")));payload.put("neighbor",prepare(v,target,defaults));versions.add(snapshot("NEIGHBOR",v,target,defaults));}
+        payload.put("evaluation_context",CollisionEvaluationContext.capture(db,wellGroupId,reference.get("survey_version_id"),bound,defaults));
+      } else {var v=version(wellGroupId,SourceRegistryController.id(payload.get("neighbor_survey_version_id")));payload.put("neighbor",prepare(v,target,defaults));versions.add(snapshot("NEIGHBOR",v,target,defaults));}
     }
     // Keep immutable identities in the task input snapshot.  The numerical
     // geometry is still taken exclusively from the versions above.

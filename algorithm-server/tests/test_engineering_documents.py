@@ -8,7 +8,7 @@ def native(well="F-1", bore="F-1 A", name="15/9-F-1 A rev0"):
 def test_pdf_source_project_site_are_not_inverted():
     text = "Project: SLEIPNER TVD Reference: Rotary Table @ 54.90m\nSite: Volve F MD Reference: Rotary Table\nWell: F-1 North Reference: Grid\nWellbore: F-1 A Survey Calculation Method: Minimum Curvature\nDesign: 15/9-F-1 A rev0 Database: Production\nVersion: Phase: PLAN Tie On Depth: 2587\nSite Volve F, 15/9\n"
     d = describe_document("Standard Survey Report_rev0_PLAN.pdf", text)
-    assert (d["source_project"], d["field"], d["well"], d["wellbore"]) == ("SLEIPNER", "Volve F", "F-1", "F-1 A")
+    assert (d["source_project"], d["well_group"], d["well"], d["wellbore"]) == ("SLEIPNER", "Volve F", "F-1", "F-1 A")
     assert d["block_code"] == "15/9"
     assert d["document_role"] == "TRAJECTORY_REPORT"
 
@@ -40,7 +40,7 @@ def test_unlabelled_native_survey_list_is_an_actual_survey():
 def test_conflicting_folder_never_overwrites_heading():
     d = describe_document("relief_PROTOTYPE", native("F-11", "Relief well 508m West"), "WellWellbore/15_9-F-11/Relief well 1049m West/relief_PROTOTYPE")
     assert d["wellbore"] == "Relief well 508m West"
-    assert d["conflicts"][0]["field"] == "wellbore"
+    assert d["conflicts"][0]["well_group"] == "wellbore"
     assert d["entity_kind"] == "PLANNED_RELIEF"
 
 

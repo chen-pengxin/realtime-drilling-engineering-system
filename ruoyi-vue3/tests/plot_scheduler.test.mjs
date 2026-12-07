@@ -35,9 +35,9 @@ test('draft edits preserve parameters and selecting another bore clears old valu
 })
 test('shared links restore explicit engineering context and input values',()=>{
  const draft={params:{north:20,tvd:100,solver:'ALL'},segmentConstraints:[{length_m:[10,100]}]}
- const link=workspaceLink('http://127.0.0.1:5173/drilling/tasks/replanning',{fieldId:3,wellboreId:4,surveyVersionId:5,recordKey:'REPLANNING:6',draft})
+ const link=workspaceLink('http://127.0.0.1:5173/drilling/tasks/replanning',{wellGroupId:3,wellboreId:4,surveyVersionId:5,recordKey:'REPLANNING:6',draft})
  const query=Object.fromEntries(new URL(link).searchParams)
- assert.equal(query.fieldId,'3');assert.equal(query.surveyVersionId,'5');assert.equal(query.planRecordKey,'REPLANNING:6')
+ assert.equal(query.wellGroupId,'3');assert.equal(query.surveyVersionId,'5');assert.equal(query.planRecordKey,'REPLANNING:6')
  assert.deepEqual(sharedWorkspace(query),draft)
  assert.equal(sharedWorkspace({workspace:'broken'}),null)
 })

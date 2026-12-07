@@ -52,10 +52,11 @@ public class EngineeringConfigService {
     var defaults=DrillingAlgorithmDefaults.merged(rows.get(0).get("algorithm_defaults_json"));revisions.put(id,defaults);return defaults;
   }
 
-  /** Coordinates are legacy field defaults only; numerical policy comes from the shared revision. */
-  public Map<String,Object> effective(Map<String,Object> field) {
-    var result=new LinkedHashMap<String,Object>(field);
+  /** All engineering policy comes from the same system configuration revision. */
+  public Map<String,Object> effective() {
+    var result=new LinkedHashMap<String,Object>();
     var common=current();
+    result.put("config_version",common.get("config_version"));
     result.put("engineering_config_version",common.get("config_version"));
     result.put("algorithm_defaults_json",DrillingAlgorithmDefaults.snapshot(common.get("algorithm_defaults_json")));
     return result;

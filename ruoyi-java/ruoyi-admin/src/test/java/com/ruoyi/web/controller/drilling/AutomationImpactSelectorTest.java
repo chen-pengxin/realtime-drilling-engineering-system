@@ -13,7 +13,7 @@ class AutomationImpactSelectorTest {
             "VERSION_CHANGED", "ACTUAL", 10L, List.of(10L, 20L, 30L, 40L), List.of(20L, 30L, 20L)));
   }
 
-  @Test void fieldConfigurationAndRelationshipChangesRefreshTheWholeFieldOnce() {
+  @Test void engineeringConfigurationAndRelationshipChangesRefreshTheWholeFieldOnce() {
     for (String event : List.of("STARTUP", "CONFIG_CHANGED", "SCOPE_CHANGED"))
       assertEquals(
           List.of(10L, 20L, 30L),

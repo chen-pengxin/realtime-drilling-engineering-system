@@ -13,7 +13,7 @@
 import {computed,nextTick,ref,watch} from 'vue'
 import {setNeighborIncluded,restoreAutomaticNeighbors} from '@/utils/neighborSelection'
 import {engineeringName as cleanName} from '@/utils/wellboreHierarchy'
-const props=defineProps({fieldId:Number,modelValue:{type:Array,default:()=>[]}}),emit=defineEmits(['change','save']),treeRef=ref(),expandedKeys=ref([])
+const props=defineProps({wellGroupId:Number,modelValue:{type:Array,default:()=>[]}}),emit=defineEmits(['change','save']),treeRef=ref(),expandedKeys=ref([])
 const treeProps={label:'label',children:'children',disabled:'disabled'}
 const candidateRows=computed(()=>props.modelValue.filter(r=>r.survey_version_id))
 const selectableRows=computed(()=>candidateRows.value.filter(r=>r.usable))
@@ -23,15 +23,15 @@ const hasChanges=computed(()=>props.modelValue.some(r=>r.selection_dirty))
 const treeData=computed(()=>{
   const blocks=new Map()
   for(const row of candidateRows.value){
-    const blockKey=String(row.block_id||row.block_name||'block'),fieldKey=String(row.field_id||row.field_name||'field'),wellKey=String(row.well_id)
+    const blockKey=String(row.block_id||row.block_name||'block'),fieldKey=String(row.well_group_id||row.well_group_name||'well_group'),wellKey=String(row.well_id)
     if(!blocks.has(blockKey))blocks.set(blockKey,{id:`block:${blockKey}`,label:cleanName(row.block_name)||'未注明区块',children:new Map()})
     const block=blocks.get(blockKey)
-    if(!block.children.has(fieldKey))block.children.set(fieldKey,{id:`field:${fieldKey}`,label:cleanName(row.field_name)||'未注明井场',children:new Map()})
-    const field=block.children.get(fieldKey)
-    if(!field.children.has(wellKey))field.children.set(wellKey,{id:`well:${wellKey}`,label:cleanName(row.well_name)||`井 ${cleanName(row.well_code)||'未命名'}`,children:[]})
-    field.children.get(wellKey).children.push({id:String(row.wellbore_id),label:wellboreName(row),disabled:!row.usable,row})
+    if(!block.children.has(fieldKey))block.children.set(fieldKey,{id:`well_group:${fieldKey}`,label:cleanName(row.well_group_name)||'未注明井组',children:new Map()})
+    const well_group=block.children.get(fieldKey)
+    if(!well_group.children.has(wellKey))well_group.children.set(wellKey,{id:`well:${wellKey}`,label:cleanName(row.well_name)||`井 ${cleanName(row.well_code)||'未命名'}`,children:[]})
+    well_group.children.get(wellKey).children.push({id:String(row.wellbore_id),label:wellboreName(row),disabled:!row.usable,row})
   }
-  return [...blocks.values()].map(block=>({...block,children:[...block.children.values()].map(field=>({...field,children:[...field.children.values()]}))}))
+  return [...blocks.values()].map(block=>({...block,children:[...block.children.values()].map(well_group=>({...well_group,children:[...well_group.children.values()]}))}))
 })
 function syncTree(){nextTick(()=>treeRef.value?.setCheckedKeys(selectedKeys.value))}
 watch(selectedKeys,syncTree,{immediate:true})

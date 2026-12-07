@@ -17,7 +17,7 @@
 <script setup>
 import {ref,computed,onMounted,onBeforeUnmount} from 'vue'
 import request from '@/utils/request'
-const props=defineProps({fieldId:Number,sourceId:Number})
+const props=defineProps({wellGroupId:Number,sourceId:Number})
 const model=ref({}),selected=ref(),viewport=ref(),loading=ref(false),error=ref(''),scrollTop=ref(0),scrollLeft=ref(0)
 let serial=0,timer,loaded={r:0,c:0},pending=false
 function positions(count,widths,base){const result=[0];for(let i=0;i<count;i++)result.push(result.at(-1)+(widths?.[i]??base));return result}
@@ -31,7 +31,7 @@ const visibleCells=computed(()=>{const cells=new Map((model.value.cells||[]).map
 function columnName(index){let name='';for(index++;index;index=Math.floor((index-1)/26))name=String.fromCharCode(65+(index-1)%26)+name;return name}
 const selectedAddress=computed(()=>selected.value?`${columnName(selected.value.column)}${selected.value.row+1}`:'A1')
 function cellStyle(cell){const m=mergeMap.value.get(`${cell.row}:${cell.column}`),r=cell.row,c=cell.column;return {...cell.style,left:`${x.value[c]+48}px`,top:`${y.value[r]+28}px`,width:`${(x.value[c+(m?.colspan||1)]??x.value.at(-1))-x.value[c]}px`,height:`${(y.value[r+(m?.rowspan||1)]??y.value.at(-1))-y.value[r]}px`}}
-async function load(sheet='',r=0,c=0){const token=++serial;pending=true;loading.value=!model.value.sheet;error.value='';try{const result=await request({url:`/api/drilling/fields/${props.fieldId}/registry/sources/${props.sourceId}/workbook-preview`,params:{sheet,rowStart:r,columnStart:c},timeout:120000});if(token!==serial)return;model.value=result;loaded={r,c}}catch(e){if(token===serial)error.value=e.message||'电子表格读取失败'}finally{if(token===serial){loading.value=false;pending=false}}}
+async function load(sheet='',r=0,c=0){const token=++serial;pending=true;loading.value=!model.value.sheet;error.value='';try{const result=await request({url:`/api/drilling/well-groups/${props.wellGroupId}/registry/sources/${props.sourceId}/workbook-preview`,params:{sheet,rowStart:r,columnStart:c},timeout:120000});if(token!==serial)return;model.value=result;loaded={r,c}}catch(e){if(token===serial)error.value=e.message||'电子表格读取失败'}finally{if(token===serial){loading.value=false;pending=false}}}
 function changeSheet(sheet){if(sheet===model.value.sheet)return;model.value={};selected.value=null;viewport.value.scrollTop=0;viewport.value.scrollLeft=0;scrollTop.value=0;scrollLeft.value=0;load(sheet)}
 function scroll(){scrollTop.value=viewport.value.scrollTop;scrollLeft.value=viewport.value.scrollLeft;clearTimeout(timer);timer=setTimeout(()=>{const r=firstRow.value,c=firstCol.value;if(!pending&&(r<loaded.r||r+80>loaded.r+150||c<loaded.c||c+50>loaded.c+60))load(model.value.sheet,r,c)},80)}
 onMounted(()=>load());onBeforeUnmount(()=>{serial++;clearTimeout(timer)})

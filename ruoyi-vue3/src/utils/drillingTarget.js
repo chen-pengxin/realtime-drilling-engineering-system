@@ -1,12 +1,12 @@
-import {wellboresInField} from './wellboreHierarchy.js'
+import {wellboresInWellGroup} from './wellboreHierarchy.js'
 import {selectionStatus} from './engineeringSelection.js'
 
 export function isDrillingTarget(row) {
   return selectionStatus(row)==='DRILLING' && !['COMPLETED','ABANDONED','ARCHIVED'].includes(row.well_status)
 }
 
-export function drillingTargets(rows,fieldId) {
-  return wellboresInField(rows,fieldId).filter(isDrillingTarget)
+export function drillingTargets(rows,wellGroupId) {
+  return wellboresInWellGroup(rows,wellGroupId).filter(isDrillingTarget)
 }
 
 export function evaluationTrajectoryKind(row) {

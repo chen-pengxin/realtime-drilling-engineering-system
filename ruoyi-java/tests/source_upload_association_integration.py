@@ -21,12 +21,12 @@ def get(path):
 
 tree = get('/api/drilling/library/tree')
 field = int(os.environ.get('DRILLING_QA_FIELD','13'))
-bore = next(n for n in tree if n.get('field_id')==field and n['node_type']=='WELLBORE')
+bore = next(n for n in tree if n.get('well_group_id')==field and n['node_type']=='WELLBORE')
 well = next(n for n in tree if n['node_id']==bore['parent_id'])
-other = next(n for n in tree if n.get('field_id')!=field and n['node_type']=='WELLBORE')
-plan = next(n for n in tree if n.get('field_id')==field and n['node_type']=='PLAN')
-root = f'/api/drilling/fields/{field}/registry'
-library = f'/api/drilling/fields/{field}/library'
+other = next(n for n in tree if n.get('well_group_id')!=field and n['node_type']=='WELLBORE')
+plan = next(n for n in tree if n.get('well_group_id')==field and n['node_type']=='PLAN')
+root = f'/api/drilling/well-groups/{field}/registry'
+library = f'/api/drilling/well-groups/{field}/library'
 before_versions = get(root+f"/wellbores/{bore['wellbore_id']}/versions")
 token = uuid.uuid4().hex
 content = b'MD,Inc,Azi\n0,10,20\n30,12,22\n60,15,25\n# '+token.encode()
@@ -80,7 +80,7 @@ check(all(r.get('review_status') in ['PENDING','CONFIRMED','REJECTED'] for r in 
 check(next(r for r in listed['rows'] if r['source_id']==source['source_id'])['review_status']=='PENDING','上传原件的待确认状态在列表中保持一致')
 extractions=get(root+f"/sources/{source['source_id']}/extractions")
 assert extractions,'The test CSV must produce an extraction'
-other_root=f"/api/drilling/fields/{other['field_id']}/registry"
+other_root=f"/api/drilling/well-groups/{other['well_group_id']}/registry"
 other_bore=get(other_root+'/wellbores')[0]
 preview=client.post(other_root+f"/extractions/{extractions[0]['extraction_id']}/preview",json={'wellboreId':other_bore['wellbore_id'],'kind':'ACTUAL','importMode':'FULL','reference':{'length_unit':'m','angle_unit':'deg','north_reference':'GRID_NORTH','origin_north':0,'origin_east':0,'origin_tvd':0}})
 check(preview.status_code==200 and 'stations' in preview.json(),'有权访问的原件可直接用于其他井场井眼的导入预览，无须重复上传')

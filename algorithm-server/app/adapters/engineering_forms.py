@@ -29,7 +29,7 @@ def subject_basic_form(document, well):
         '井号': ('well', 'well'), '井名': ('well', 'well'),
         '井名称': ('well', 'well'), '井口名': ('well', 'well'),
         '区块': ('block', 'block'), '区块名称': ('block', 'block'),
-        '井组': ('field', 'field'), '井场': ('field', 'field'), '井场名称': ('field', 'field'),
+        '井组': ('well_group', 'well_group'), '井场': ('well_group', 'well_group'), '井场名称': ('well_group', 'well_group'),
         '井眼名称': ('wellbore', 'wellbore'), '井眼名': ('wellbore', 'wellbore'),
         '井口纵坐标N': ('wellhead_north', 'north'), '井口横坐标E': ('wellhead_east', 'east'),
         '井口纵坐标': ('wellhead_north', 'north'), '井口横坐标': ('wellhead_east', 'east'),

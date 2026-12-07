@@ -48,7 +48,7 @@ import {provideTrajectoryAppearance} from '../composables/useTrajectoryAppearanc
 import {useDrillingContext} from '../composables/useDrillingContext'
 import {watch} from 'vue'
 const selectedContext=useDrillingContext()
-watch([selectedContext.fieldId,selectedContext.selectedWellboreId],()=>live.refresh({force:true}))
+watch([selectedContext.wellGroupId,selectedContext.selectedWellboreId],()=>live.refresh({force:true}))
 import {riskLabels,riskColors} from '@/utils/trajectoryColors'
 import {combinedRiskLevel} from '@/utils/collisionRiskDisplay'
 import {defineAsyncComponent} from 'vue'

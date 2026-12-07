@@ -47,7 +47,7 @@ class CollisionIncrementalRuntimeTest {
     var dispatcher=java.util.concurrent.Executors.newSingleThreadExecutor();
     try {
       long received=System.currentTimeMillis();
-      var receipt=gateway.ingestConnectorBatch(Map.of("field_id",field,"well_id",well,"wellbore_id",bore,"source","CONNECTOR:isolated-performance","events",List.of(Map.of("md",target.get("md"),"inclination",target.get("inclination"),"azimuth",target.get("azimuth"),"sequence","append-856"))),"isolated-performance",received);
+      var receipt=gateway.ingestConnectorBatch(Map.of("well_group_id",field,"well_id",well,"wellbore_id",bore,"source","CONNECTOR:isolated-performance","events",List.of(Map.of("md",target.get("md"),"inclination",target.get("inclination"),"azimuth",target.get("azimuth"),"sequence","append-856"))),"isolated-performance",received);
       Long version=AutomationInputs.id(receipt.get("persisted_survey_version_id"));
       assertNotNull(version);var dispatch=dispatcher.submit(coordinator::dispatch);var jobs=new ArrayList<Map<String,Object>>();Map<String,Object> done=null;
       long deadline=System.nanoTime()+30_000_000_000L;

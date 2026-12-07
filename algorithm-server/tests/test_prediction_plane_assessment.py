@@ -31,7 +31,7 @@ def test_gateway_wellbore_identity_is_accepted_by_both_planning_endpoints(monkey
     from app.main import app
     import app.tasks.replanning.execution as execution
     payload=planning(context()).model_dump()
-    payload.update(field_id=13,well_id=68,wellbore_id=208,current_survey_version_id=271)
+    payload.update(well_group_id=13,well_id=68,wellbore_id=208,current_survey_version_id=271)
     received=[]
     def solve(value):
         received.append(value.wellbore_id)

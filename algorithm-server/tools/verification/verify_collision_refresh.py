@@ -28,15 +28,15 @@ def main():
                 table=next(iter(row.values()));q.execute(f'CREATE TABLE `{name}`.`{table}` LIKE ry.`{table}`')
             q.execute('USE `'+name+'`')
             for table,predicate in (
-                ('drilling_block','block_id IN (SELECT block_id FROM ry.drilling_field WHERE field_id=13)'),
-                ('drilling_field','field_id=13'),('drilling_source_document','field_id=13'),
-                ('drilling_source_review','field_id=13'),('data_file','field_id=13'),
+                ('drilling_block','block_id IN (SELECT block_id FROM ry.drilling_well_group WHERE well_group_id=13)'),
+                ('drilling_well_group','well_group_id=13'),('drilling_file_source','well_group_id=13'),
+                ('drilling_file_source','well_group_id=13'),('data_file','well_group_id=13'),
                 ('drilling_engineering_config','1=1'),('drilling_account_policy','1=1')):
                 q.execute(f'INSERT INTO `{table}` SELECT * FROM ry.`{table}` WHERE '+predicate)
-            q.execute('SELECT source_file_id FROM ry.drilling_survey_version WHERE survey_version_id=271');source=q.fetchone()['source_file_id']
+            q.execute('SELECT source_file_id FROM ry.drilling_trajectory_version WHERE survey_version_id=271');source=q.fetchone()['source_file_id']
             q.execute('SELECT * FROM ry.drilling_well WHERE well_id=68');well=q.fetchone()
             q.execute('SELECT * FROM ry.drilling_wellbore WHERE wellbore_id=208');bore=q.fetchone()
-            q.execute('SELECT * FROM ry.drilling_survey_version WHERE survey_version_id=271');survey=q.fetchone()
+            q.execute('SELECT * FROM ry.drilling_trajectory_version WHERE survey_version_id=271');survey=q.fetchone()
             q.execute('SELECT * FROM ry.drilling_trajectory_version WHERE survey_version_id=271');version=q.fetchone()
             q.execute('SELECT algorithm_defaults_json FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1');defaults=json.loads(q.fetchone()['algorithm_defaults_json'])
             defaults['automation'].update(enabled=True,collisionEnabled=True,predictionEnabled=False,replanningEnabled=False,trainingEnabled=False,eventBatchWindowMs=200,collisionMinimumNewSamples=1,collisionMinimumAdvanceM=0,collisionMinimumIntervalSeconds=0)
@@ -50,16 +50,16 @@ def main():
                 q.execute('INSERT INTO `'+table+'` ('+','.join('`'+k+'`' for k in row)+') VALUES ('+','.join(['%s']*len(row))+')',list(row.values()))
             for i in range(51):
                 wid,bid,vid=900000+i,920000+i,910000+i
-                w=dict(well,well_id=wid,well_code=f'ISOLATED-{i}',well_name=f'隔离性能井{i}',field_id=13,status='DRILLING' if i==0 else 'COMPLETED')
+                w=dict(well,well_id=wid,well_code=f'ISOLATED-{i}',well_name=f'隔离性能井{i}',well_group_id=13,status='DRILLING' if i==0 else 'COMPLETED')
                 b=dict(bore,wellbore_id=bid,well_id=wid,parent_wellbore_id=None,engineering_status='DRILLING' if i==0 else 'COMPLETED')
                 s=dict(survey,survey_version_id=vid,well_id=wid,version_no=1,parent_version_id=None,source_file_id=source,is_current='1',max_md=2342 if i==0 else 2863)
                 v=dict(version,survey_version_id=vid,wellbore_id=bid,trajectory_kind='ACTUAL',trajectory_version_no=1,reference_json=json.dumps(ref),quality_status='READY')
-                insert('drilling_well',w);insert('drilling_wellbore',b);insert('drilling_survey_version',s);insert('drilling_trajectory_version',v)
-                q.execute("INSERT INTO drilling_field_wellbore(field_id,wellbore_id) VALUES(13,%s)",(bid,))
+                insert('drilling_well',w);insert('drilling_wellbore',b);insert('drilling_trajectory_version',s);insert('drilling_trajectory_version',v)
+                q.execute("INSERT INTO drilling_well_group_wellbore(well_group_id,wellbore_id) VALUES(13,%s)",(bid,))
                 q.execute("INSERT INTO drilling_trajectory_head VALUES(%s,'ACTUAL',%s)",(bid,vid))
                 points=reference if i==0 else other
-                q.executemany('INSERT INTO drilling_survey_station(survey_version_id,md,inclination,azimuth,north,east,tvd) VALUES(%s,%s,%s,%s,%s,%s,%s)',[(vid,r.md,r.inclination,r.azimuth,r.north+(0 if i==0 else 6+i*4),r.east+(0 if i==0 else i*3),r.tvd) for r in points])
-                if i:q.execute("INSERT INTO drilling_neighbor_selection(field_id,reference_wellbore_id,neighbor_wellbore_id,included,version_policy) VALUES(13,920000,%s,1,'CURRENT_ACTUAL')",(bid,))
+                q.executemany('INSERT INTO drilling_trajectory_station(survey_version_id,md,inclination,azimuth,north,east,tvd) VALUES(%s,%s,%s,%s,%s,%s,%s)',[(vid,r.md,r.inclination,r.azimuth,r.north+(0 if i==0 else 6+i*4),r.east+(0 if i==0 else i*3),r.tvd) for r in points])
+                if i:q.execute("INSERT INTO drilling_neighbor_selection(well_group_id,reference_wellbore_id,neighbor_wellbore_id,included,version_policy) VALUES(13,920000,%s,1,'CURRENT_ACTUAL')",(bid,))
             (args.output/'fixture.txt').write_text(json.dumps(dict(database=name,disposable=True,reference_station_count=len(reference),neighbor_station_count=len(other),neighbor_count=50,scan_step_m=1,model='ISCWSA Rev.0',defaults=defaults),ensure_ascii=False,indent=2))
         for port,role in ((18001,'connector'),(18002,'parsing')):
             with (args.output/(role+'.log')).open('w') as log:

@@ -48,7 +48,7 @@ def test_design_identity_targets_nodes_and_details_have_distinct_roles(tmp_path)
    for cell,value in zip(cells,row):cell.text=str(value)
  path=tmp_path/'设计文档.docx';doc.save(path);result=inspect_document(path);t=result['metadata']['engineering_tables']
  assert result['status']=='PARSED',result['diagnostics']
- assert {k:result['engineering'][k] for k in ('block','field','well','wellbore')}=={'block':'模拟区块C','field':'井组01','well':'C-08','wellbore':'C-08-井眼01'}
+ assert {k:result['engineering'][k] for k in ('block','well_group','well','wellbore')}=={'block':'模拟区块C','well_group':'井组01','well':'C-08','wellbore':'C-08-井眼01'}
  assert len(t['design_nodes'])==3 and len(t['design_details'])==4
  assert t['locators']['design_nodes']!=t['locators']['design_details']
  assert t['targets'][0]['name']=='T1' and t['targets'][0]['geometry']=={'length':30.,'width':30.,'height':30.}

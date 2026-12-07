@@ -52,31 +52,31 @@ import { useLiveDrilling } from '../composables/useLiveDrilling'
 import {useTrajectoryVisibility} from '../composables/useTrajectoryVisibility'
 import TrajectoryViewSettings from '../layout/TrajectoryViewSettings.vue'
 import { enableCollisionAlarmSound,playCollisionAlarm } from '@/utils/realtimeCollision'
-const {fieldId}=useDrillingContext(),live=useLiveDrilling(),bores=ref([])
+const {wellGroupId}=useDrillingContext(),live=useLiveDrilling(),bores=ref([])
 const loading=ref(false),error=ref(''),result=ref(null),collisionError=ref(''),alarmSoundEnabled=ref(false)
 const collisionRefresh=live.network,futureRisk=live.futureRisk
 const refreshTrajectories=live.trajectories,hidden=useTrajectoryVisibility(refreshTrajectories,['design','planned-design'])
 const viewSettingsOpen=ref(false),markers=ref(true),showTargets=ref(false),showStartPoint=ref(false),grid=ref(true),legend=ref(true),azimuth=ref(0),sceneCamera=ref(null)
 function onSceneCamera(event){sceneCamera.value=event.camera;azimuth.value=event.azimuth}
 const form=reactive({source:'WITS-TCP',wellbore_id:null,reorder_window:3,flush:true,eventsText:'[\n  { "md": 1200, "inclination": 35.2, "azimuth": 128.4 }\n]'})
-const boreLabel=b=>[b?.block_name,b?.field_name,b?.well_name||b?.well_code,b?.wellbore_name||b?.wellbore_code].filter(Boolean).join(' / ')
+const boreLabel=b=>[b?.block_name,b?.well_group_name,b?.well_name||b?.well_code,b?.wellbore_name||b?.wellbore_code].filter(Boolean).join(' / ')
 let requestSerial=0
-async function loadBores(){const p=fieldId.value,n=++requestSerial;bores.value=[];form.wellbore_id=null;result.value=null;if(!p)return;try{const rows=await listWellbores(p);if(n!==requestSerial)return;bores.value=rows.filter(r=>r.actual_version_id);form.wellbore_id=bores.value.find(r=>r.engineering_status==='DRILLING')?.wellbore_id||bores.value[0]?.wellbore_id}catch(e){error.value=e.message}}
+async function loadBores(){const p=wellGroupId.value,n=++requestSerial;bores.value=[];form.wellbore_id=null;result.value=null;if(!p)return;try{const rows=await listWellbores(p);if(n!==requestSerial)return;bores.value=rows.filter(r=>r.actual_version_id);form.wellbore_id=bores.value.find(r=>r.engineering_status==='DRILLING')?.wellbore_id||bores.value[0]?.wellbore_id}catch(e){error.value=e.message}}
 async function ingest(){
  const selected=bores.value.find(b=>b.wellbore_id===form.wellbore_id)
- if(!fieldId.value||!selected){ElMessage.warning('请选择已有实钻基线的井眼');return}
+ if(!wellGroupId.value||!selected){ElMessage.warning('请选择已有实钻基线的井眼');return}
  let events;try{events=JSON.parse(form.eventsText||'[]');if(!Array.isArray(events))throw Error('事件必须是数组')}catch(e){error.value=e.message;return}
  loading.value=true;error.value='';collisionError.value=''
  try{
   alarmSoundEnabled.value=await enableCollisionAlarmSound().catch(()=>false)
-  result.value=await ingestRealtime({field_id:fieldId.value,well_id:selected.well_id,wellbore_id:selected.wellbore_id,source:form.source,reorder_window:form.reorder_window,flush:form.flush,events})
+  result.value=await ingestRealtime({well_group_id:wellGroupId.value,well_id:selected.well_id,wellbore_id:selected.wellbore_id,source:form.source,reorder_window:form.reorder_window,flush:form.flush,events})
   ElMessage.success('实时批次已处理')
   if(result.value.persisted_survey_version_id){
    const rows=[...(result.value.accepted||[]),...(result.value.flushed||[])].map(r=>Number(r.md)).filter(Number.isFinite)
    await live.refresh({force:true,wellboreId:selected.wellbore_id,incrementalFrom:rows.length?Math.min(...rows):undefined,incrementalTo:rows.length?Math.max(...rows):undefined})
    collisionError.value=live.error.value
    window.dispatchEvent(new CustomEvent('drilling-survey-updated',{detail:{
-    fieldId:fieldId.value,
+    wellGroupId:wellGroupId.value,
     wellboreId:selected.wellbore_id,
     incrementalFrom:rows.length?Math.min(...rows):undefined,
     incrementalTo:rows.length?Math.max(...rows):undefined
@@ -89,7 +89,7 @@ function riskType(level){return ({RED:'danger',ORANGE:'warning',YELLOW:'warning'
 const refreshNearestPair=computed(()=>collisionRefresh.value?.nearest_pair?{reference:collisionRefresh.value.nearest_pair.reference_point,neighbor:collisionRefresh.value.nearest_pair.neighbor_point}:null)
 const refreshRiskSegments=computed(()=>collisionRefresh.value?.risk_segments||[])
 const riskBand=computed(()=>['RED','ORANGE','YELLOW','BLUE'].map(level=>({level,count:collisionRefresh.value?.results?.filter(r=>r.operating_risk_level===level).length||0})))
-watch(fieldId,loadBores,{immediate:true})
+watch(wellGroupId,loadBores,{immediate:true})
 </script>
 
 <style scoped>

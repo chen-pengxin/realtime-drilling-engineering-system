@@ -18,38 +18,38 @@ try:
   q.execute('CREATE DATABASE `'+name+'` CHARACTER SET utf8mb4');created=True
   q.execute('SHOW TABLES FROM ry');tables=[next(iter(r.values())) for r in q.fetchall()]
   for table in tables:q.execute(f'CREATE TABLE `{name}`.`{table}` LIKE `ry`.`{table}`')
-  seeds=['drilling_block','drilling_field','drilling_well','drilling_wellbore','drilling_field_wellbore','drilling_neighbor_selection','drilling_trajectory_head','drilling_trajectory_version','drilling_trajectory_revision','drilling_survey_version','drilling_survey_station','drilling_source_document','drilling_source_review','drilling_engineering_node','drilling_engineering_document','drilling_engineering_document_file','data_file','drilling_engineering_config','drilling_account_policy']
+  seeds=['drilling_block','drilling_well_group','drilling_well','drilling_wellbore','drilling_well_group_wellbore','drilling_neighbor_selection','drilling_trajectory_head','drilling_trajectory_version','drilling_trajectory_revision','drilling_trajectory_version','drilling_trajectory_station','drilling_file_source','drilling_file_source','drilling_engineering_node','drilling_engineering_document','drilling_engineering_document_file','data_file','drilling_engineering_config','drilling_account_policy']
   # Copy only the selected closed-loop case. Original document bodies and
   # parsed workbooks for other fields can occupy gigabytes and are irrelevant
   # to this numerical/transaction test.
-  bores='SELECT wellbore_id FROM ry.drilling_field_wellbore WHERE field_id=13'
+  bores='SELECT wellbore_id FROM ry.drilling_well_group_wellbore WHERE well_group_id=13'
   wells=f'SELECT well_id FROM ry.drilling_wellbore WHERE wellbore_id IN ({bores})'
-  versions=f'SELECT survey_version_id FROM ry.drilling_survey_version WHERE well_id IN ({wells})'
+  versions=f'SELECT survey_version_id FROM ry.drilling_trajectory_version WHERE well_id IN ({wells})'
   filters={
-   'drilling_block':'block_id IN (SELECT block_id FROM ry.drilling_field WHERE field_id=13)',
-   'drilling_field':'field_id=13',
+   'drilling_block':'block_id IN (SELECT block_id FROM ry.drilling_well_group WHERE well_group_id=13)',
+   'drilling_well_group':'well_group_id=13',
    'drilling_well':f'well_id IN ({wells})',
    'drilling_wellbore':f'wellbore_id IN ({bores})',
-   'drilling_field_wellbore':'field_id=13','drilling_neighbor_selection':'field_id=13',
+   'drilling_well_group_wellbore':'well_group_id=13','drilling_neighbor_selection':'well_group_id=13',
    'drilling_trajectory_head':f'wellbore_id IN ({bores})',
    'drilling_trajectory_version':f'wellbore_id IN ({bores})',
    'drilling_trajectory_revision':f'survey_version_id IN ({versions})',
-   'drilling_survey_version':f'well_id IN ({wells})',
-   'drilling_survey_station':f'survey_version_id IN ({versions})',
-   'drilling_source_document':'field_id=13','drilling_source_review':'field_id=13',
-   'drilling_engineering_node':'field_id=13',
-   'drilling_engineering_document':'node_id IN (SELECT node_id FROM ry.drilling_engineering_node WHERE field_id=13)',
-   'drilling_engineering_document_file':'document_id IN (SELECT d.document_id FROM ry.drilling_engineering_document d JOIN ry.drilling_engineering_node n ON n.node_id=d.node_id WHERE n.field_id=13)',
-   'data_file':f'field_id=13 OR file_id IN (SELECT source_file_id FROM ry.drilling_survey_version WHERE well_id IN ({wells}))',
+   'drilling_trajectory_version':f'well_id IN ({wells})',
+   'drilling_trajectory_station':f'survey_version_id IN ({versions})',
+   'drilling_file_source':'well_group_id=13','drilling_file_source':'well_group_id=13',
+   'drilling_engineering_node':'well_group_id=13',
+   'drilling_engineering_document':'node_id IN (SELECT node_id FROM ry.drilling_engineering_node WHERE well_group_id=13)',
+   'drilling_engineering_document_file':'document_id IN (SELECT d.document_id FROM ry.drilling_engineering_document d JOIN ry.drilling_engineering_node n ON n.node_id=d.node_id WHERE n.well_group_id=13)',
+   'data_file':f'well_group_id=13 OR file_id IN (SELECT source_file_id FROM ry.drilling_trajectory_version WHERE well_id IN ({wells}))',
   }
   for table in seeds:
    predicate=' WHERE '+filters[table] if table in filters else ''
    q.execute(f'INSERT INTO `{name}`.`{table}` SELECT * FROM ry.`{table}`'+predicate)
   q.execute('USE `'+name+'`')
-  q.execute('DELETE FROM drilling_field_wellbore WHERE field_id<>13')
-  q.execute("UPDATE drilling_field SET status='1' WHERE field_id<>13")
-  q.execute('UPDATE drilling_neighbor_selection SET included=1 WHERE field_id=13')
-  q.execute('SELECT md,inclination,azimuth FROM drilling_survey_station WHERE survey_version_id=271 ORDER BY md');rows=q.fetchall()
+  q.execute('DELETE FROM drilling_well_group_wellbore WHERE well_group_id<>13')
+  q.execute("UPDATE drilling_well_group SET status='1' WHERE well_group_id<>13")
+  q.execute('UPDATE drilling_neighbor_selection SET included=1 WHERE well_group_id=13')
+  q.execute('SELECT md,inclination,azimuth FROM drilling_trajectory_station WHERE survey_version_id=271 ORDER BY md');rows=q.fetchall()
   # Baseline is genuinely fit to older observations; the new training run
   # uses a later measured window and an independently held-out chronological tail.
   n=max(3,int(len(rows)*.65));x=np.array([[1,r['md']/1000] for r in rows[:n]],float);y=np.array([[r['inclination'],r['azimuth']] for r in rows[:n]],float)
@@ -59,13 +59,13 @@ try:
   for file in ['closed_loop_train.py','closed_loop_infer.py']:shutil.copy2(Path(__file__).with_name('fixtures')/file,RUNTIME/file)
   def register_file(filename,category,template=False):
    content=(models/filename if filename=='base.zip' else RUNTIME/filename).read_bytes()
-   q.execute("INSERT INTO data_file(field_id,file_category,original_name,object_key,content_type,file_size,sha256,is_template,create_by) VALUES(13,%s,%s,%s,'application/octet-stream',%s,%s,%s,'isolated-runtime-test')",(category,filename,filename,len(content),hashlib.sha256(content).hexdigest(),'1' if template else '0'))
+   q.execute("INSERT INTO data_file(well_group_id,file_category,original_name,object_key,content_type,file_size,sha256,is_template,create_by) VALUES(13,%s,%s,%s,'application/octet-stream',%s,%s,%s,'isolated-runtime-test')",(category,filename,filename,len(content),hashlib.sha256(content).hexdigest(),'1' if template else '0'))
    return q.lastrowid
   model_file=register_file('base.zip','MODEL')
-  q.execute("INSERT INTO model_version(field_id,model_name,version_no,file_id,status,metrics_json,create_by) VALUES(13,'闭环验证线性模型',1,%s,'READY',%s,'isolated-runtime-test')",(model_file,json.dumps({'validation_loss':1e9})));model_id=q.lastrowid
+  q.execute("INSERT INTO model_version(well_group_id,model_name,version_no,file_id,status,metrics_json,create_by) VALUES(13,'闭环验证线性模型',1,%s,'READY',%s,'isolated-runtime-test')",(model_file,json.dumps({'validation_loss':1e9})));model_id=q.lastrowid
   for filename,title,capability in [('closed_loop_train.py','闭环验证训练适配器','TRAINING'),('closed_loop_infer.py','闭环验证推理适配器','INFERENCE')]:
    file=register_file(filename,'TEMPLATE',True)
-   q.execute("INSERT INTO training_template(field_id,file_id,runtime_path,template_name,status,hyperparam_schema_json,create_by) VALUES(13,%s,%s,%s,'ACTIVE',%s,'isolated-runtime-test')",(file,filename,title,json.dumps({'capability':capability})))
+   q.execute("INSERT INTO training_template(well_group_id,file_id,runtime_path,template_name,status,hyperparam_schema_json,create_by) VALUES(13,%s,%s,%s,'ACTIVE',%s,'isolated-runtime-test')",(file,filename,title,json.dumps({'capability':capability})))
   q.execute('SELECT algorithm_defaults_json FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1');defaults=json.loads(q.fetchone()['algorithm_defaults_json'])
   defaults['prediction'].update(modelSource='CUSTOM',modelVersionId=model_id,templateRuntimePath='closed_loop_infer.py',timeoutSeconds=10)
   defaults['automation']={'enabled':True,'collisionEnabled':True,'predictionEnabled':True,'replanningEnabled':True,'maxRetries':2,'replanningMinimumLevel':'YELLOW','replanningCooldownSeconds':0}

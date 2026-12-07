@@ -15,4 +15,10 @@ class SourceCoordinateSemanticsTest {
   assertEquals("READY",SourceRegistryController.referenceStatus(ref,rows));
   ref.remove("local_frame_explicit");assertNotEquals("READY",SourceRegistryController.referenceStatus(ref,rows));
  }
+ @Test void southNorthEastWestOffsetsUseWellheadAsOriginEvenWithParserZeroDefault(){
+  var ref=new HashMap<String,Object>(Map.of("wellhead_north",4000000d,"wellhead_east",500000d,"origin_north",0d,"origin_east",0d));
+  SourceCoordinateSemantics.firstPointOrigin(ref,Map.of("md",0,"tvd",0,"offset_north",2d,"offset_east",-3d),true);
+  assertEquals(4000002d,ref.get("origin_north"));assertEquals(499997d,ref.get("origin_east"));
+  assertTrue(SourceCoordinateSemantics.offsets(Map.of(),"南北(m) 东西(m)"));
+ }
 }

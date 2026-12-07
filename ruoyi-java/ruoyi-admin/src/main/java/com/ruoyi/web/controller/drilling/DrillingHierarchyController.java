@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.ruoyi.common.utils.ShiroUtils;
 
-/** CRUD for the shared block -> field hierarchy. */
+/** CRUD for the shared block -> well group hierarchy. */
 @RestController
 @RequestMapping("/api/drilling")
 public class DrillingHierarchyController
@@ -23,7 +23,7 @@ public class DrillingHierarchyController
     @RequiresPermissions("drilling:block:list")
     public List<Map<String, Object>> blocks()
     {
-        return jdbc.queryForList("SELECT block_id, block_code, block_name, basin, location, operator_name, structural_position, description, province, authorized_user, coordinate_system, magnetic_declination, meridian_convergence, construction_status, enabled, status, create_time, update_time FROM drilling_block b WHERE status='0' AND ("+(ShiroUtils.isAdmin(ShiroUtils.getUserId())?"1=1":"EXISTS(SELECT 1 FROM drilling_field f WHERE f.block_id=b.block_id AND f.status='0' AND ("+com.ruoyi.framework.security.DrillingDataScope.current().predicate("f.field_id")+"))")+") ORDER BY block_name");
+        return jdbc.queryForList("SELECT block_id, block_code, block_name, basin, location, operator_name, structural_position, description, province, authorized_user, coordinate_system, magnetic_declination, meridian_convergence, construction_status, enabled, status, create_time, update_time FROM drilling_block b WHERE status='0' AND ("+(ShiroUtils.isAdmin(ShiroUtils.getUserId())?"1=1":"EXISTS(SELECT 1 FROM drilling_well_group f WHERE f.block_id=b.block_id AND f.status='0' AND ("+com.ruoyi.framework.security.DrillingDataScope.current().predicate("f.well_group_id")+"))")+") ORDER BY block_name");
     }
 
     @PostMapping("/blocks")
@@ -59,80 +59,80 @@ public class DrillingHierarchyController
     {
         requireCatalogAdmin();
         requireActiveBlock(blockId);
-        List<Long> fields=jdbc.queryForList("SELECT field_id FROM drilling_field WHERE block_id=? AND status='0'",Long.class,blockId);
-        ensureDeletionAllowed(fields);
-        if(!fields.isEmpty())cascadeFields(fields);
+        List<Long> wellGroups=jdbc.queryForList("SELECT well_group_id FROM drilling_well_group WHERE block_id=? AND status='0'",Long.class,blockId);
+        ensureDeletionAllowed(wellGroups);
+        if(!wellGroups.isEmpty())cascadeWellGroups(wellGroups);
         jdbc.update("UPDATE drilling_block SET status='1', update_by=?, update_time=CURRENT_TIMESTAMP WHERE block_id=?", ShiroUtils.getLoginName(), blockId);
     }
 
-    @GetMapping("/fields")
-    @RequiresPermissions("drilling:field:list")
-    public List<Map<String, Object>> fields(@RequestParam(required=false) Long blockId)
+    @GetMapping("/well-groups")
+    @RequiresPermissions("drilling:wellGroup:list")
+    public List<Map<String, Object>> wellGroups(@RequestParam(required=false) Long blockId)
     {
-        return jdbc.queryForList("SELECT f.field_id, f.block_id, b.block_name, f.field_code, f.field_name, f.operator_name, f.location, f.structural_position, f.description, f.province, f.authorized_user, f.coordinate_system, f.magnetic_declination, f.meridian_convergence, f.construction_status, f.enabled, f.status, f.create_time, f.update_time FROM drilling_field f JOIN drilling_block b ON b.block_id=f.block_id WHERE f.status='0' AND b.status='0' AND (? IS NULL OR f.block_id=?) AND ("+(ShiroUtils.isAdmin(ShiroUtils.getUserId())?"1=1":com.ruoyi.framework.security.DrillingDataScope.current().predicate("f.field_id"))+") ORDER BY f.field_name", blockId, blockId);
+        return jdbc.queryForList("SELECT f.well_group_id, f.block_id, b.block_name, f.well_group_code, f.well_group_name, f.operator_name, f.location, f.structural_position, f.description, f.province, f.authorized_user, f.coordinate_system, f.magnetic_declination, f.meridian_convergence, f.construction_status, f.enabled, f.status, f.create_time, f.update_time FROM drilling_well_group f JOIN drilling_block b ON b.block_id=f.block_id WHERE f.status='0' AND b.status='0' AND (? IS NULL OR f.block_id=?) AND ("+(ShiroUtils.isAdmin(ShiroUtils.getUserId())?"1=1":com.ruoyi.framework.security.DrillingDataScope.current().predicate("f.well_group_id"))+") ORDER BY f.well_group_name", blockId, blockId);
     }
 
-    @PostMapping("/fields")
-    @RequiresPermissions("drilling:field:add")
+    @PostMapping("/well-groups")
+    @RequiresPermissions("drilling:wellGroup:add")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
-    public Map<String, Object> createField(@RequestBody Map<String, Object> body)
+    public Map<String, Object> createWellGroup(@RequestBody Map<String, Object> body)
     {
         requireCatalogAdmin();
         Long blockId = longValue(body.get("blockId"));
         if (blockId == null) throw new IllegalArgumentException("blockId is required");
         requireActiveBlock(blockId);
-        String code = required(body, "fieldCode");
-        jdbc.update("INSERT INTO drilling_field(block_id, field_code, field_name, operator_name, location, structural_position, description, province, authorized_user, coordinate_system, magnetic_declination, meridian_convergence, construction_status, enabled, create_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                blockId, code, required(body, "fieldName"), text(body, "operatorName"), text(body, "location"), text(body, "structuralPosition"), text(body, "description"), required(body, "province"), required(body, "authorizedUser"), "UNCONFIRMED", null, null, text(body, "constructionStatus", "UNPLANNED"), text(body, "enabled", "1"), ShiroUtils.getLoginName());
-        Long fieldId=jdbc.queryForObject("SELECT field_id FROM drilling_field WHERE field_code=?",Long.class,code);
-        com.ruoyi.framework.security.DrillingDataScope.current().initializeField(fieldId);
-        return jdbc.queryForMap("SELECT * FROM drilling_field WHERE field_id=?", fieldId);
+        String code = required(body, "wellGroupCode");
+        jdbc.update("INSERT INTO drilling_well_group(block_id, well_group_code, well_group_name, operator_name, location, structural_position, description, province, authorized_user, coordinate_system, magnetic_declination, meridian_convergence, construction_status, enabled, create_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                blockId, code, required(body, "wellGroupName"), text(body, "operatorName"), text(body, "location"), text(body, "structuralPosition"), text(body, "description"), required(body, "province"), required(body, "authorizedUser"), "UNCONFIRMED", null, null, text(body, "constructionStatus", "UNPLANNED"), text(body, "enabled", "1"), ShiroUtils.getLoginName());
+        Long wellGroupId=jdbc.queryForObject("SELECT well_group_id FROM drilling_well_group WHERE well_group_code=?",Long.class,code);
+        com.ruoyi.framework.security.DrillingDataScope.current().initializeWellGroup(wellGroupId);
+        return jdbc.queryForMap("SELECT * FROM drilling_well_group WHERE well_group_id=?", wellGroupId);
     }
 
-    @PutMapping("/fields/{fieldId}")
-    @RequiresPermissions("drilling:field:edit")
+    @PutMapping("/well-groups/{wellGroupId}")
+    @RequiresPermissions("drilling:wellGroup:edit")
     @Transactional
-    public Map<String, Object> updateField(@PathVariable Long fieldId, @RequestBody Map<String, Object> body)
+    public Map<String, Object> updateWellGroup(@PathVariable Long wellGroupId, @RequestBody Map<String, Object> body)
     {
         requireCatalogAdmin();
-        requireActiveField(fieldId);
+        requireActiveWellGroup(wellGroupId);
         Long blockId = longValue(body.get("blockId"));
         if (blockId != null) requireActiveBlock(blockId);
-        jdbc.update("UPDATE drilling_field SET block_id=COALESCE(?,block_id), field_name=COALESCE(?,field_name), operator_name=COALESCE(?,operator_name), location=COALESCE(?,location), structural_position=COALESCE(?,structural_position), description=COALESCE(?,description), province=COALESCE(?,province), authorized_user=COALESCE(?,authorized_user), coordinate_system=COALESCE(?,coordinate_system), magnetic_declination=COALESCE(?,magnetic_declination), meridian_convergence=COALESCE(?,meridian_convergence), construction_status=COALESCE(?,construction_status), enabled=COALESCE(?,enabled), update_by=?, update_time=CURRENT_TIMESTAMP WHERE field_id=? AND status='0'",
-                blockId, optional(body, "fieldName"), optional(body, "operatorName"), optional(body, "location"), optional(body, "structuralPosition"), optional(body, "description"), optional(body, "province"), optional(body, "authorizedUser"), optional(body, "coordinateSystem"), number(body, "magneticDeclination"), number(body, "meridianConvergence"), optional(body, "constructionStatus"), optional(body, "enabled"), ShiroUtils.getLoginName(), fieldId);
-        return jdbc.queryForMap("SELECT * FROM drilling_field WHERE field_id=?", fieldId);
+        jdbc.update("UPDATE drilling_well_group SET block_id=COALESCE(?,block_id), well_group_name=COALESCE(?,well_group_name), operator_name=COALESCE(?,operator_name), location=COALESCE(?,location), structural_position=COALESCE(?,structural_position), description=COALESCE(?,description), province=COALESCE(?,province), authorized_user=COALESCE(?,authorized_user), coordinate_system=COALESCE(?,coordinate_system), magnetic_declination=COALESCE(?,magnetic_declination), meridian_convergence=COALESCE(?,meridian_convergence), construction_status=COALESCE(?,construction_status), enabled=COALESCE(?,enabled), update_by=?, update_time=CURRENT_TIMESTAMP WHERE well_group_id=? AND status='0'",
+                blockId, optional(body, "wellGroupName"), optional(body, "operatorName"), optional(body, "location"), optional(body, "structuralPosition"), optional(body, "description"), optional(body, "province"), optional(body, "authorizedUser"), optional(body, "coordinateSystem"), number(body, "magneticDeclination"), number(body, "meridianConvergence"), optional(body, "constructionStatus"), optional(body, "enabled"), ShiroUtils.getLoginName(), wellGroupId);
+        return jdbc.queryForMap("SELECT * FROM drilling_well_group WHERE well_group_id=?", wellGroupId);
     }
 
-    @DeleteMapping("/fields/{fieldId}")
-    @RequiresPermissions("drilling:field:remove")
+    @DeleteMapping("/well-groups/{wellGroupId}")
+    @RequiresPermissions("drilling:wellGroup:remove")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional
-    public void archiveField(@PathVariable Long fieldId)
+    public void archiveWellGroup(@PathVariable Long wellGroupId)
     {
         requireCatalogAdmin();
-        requireActiveField(fieldId);
-        ensureDeletionAllowed(List.of(fieldId));
-        cascadeFields(List.of(fieldId));
-        jdbc.update("UPDATE drilling_field SET status='1', update_by=?, update_time=CURRENT_TIMESTAMP WHERE field_id=?", ShiroUtils.getLoginName(), fieldId);
+        requireActiveWellGroup(wellGroupId);
+        ensureDeletionAllowed(List.of(wellGroupId));
+        cascadeWellGroups(List.of(wellGroupId));
+        jdbc.update("UPDATE drilling_well_group SET status='1', update_by=?, update_time=CURRENT_TIMESTAMP WHERE well_group_id=?", ShiroUtils.getLoginName(), wellGroupId);
     }
 
-    private void ensureDeletionAllowed(List<Long> fields){
-        if(fields.isEmpty())return;
-        String marks=String.join(",",java.util.Collections.nCopies(fields.size(),"?"));
-        Integer drilled=jdbc.queryForObject("SELECT COUNT(*) FROM drilling_well WHERE field_id IN ("+marks+") AND status IN ('COMPLETED','ABANDONED')",Integer.class,fields.toArray());
+    private void ensureDeletionAllowed(List<Long> wellGroups){
+        if(wellGroups.isEmpty())return;
+        String marks=String.join(",",java.util.Collections.nCopies(wellGroups.size(),"?"));
+        Integer drilled=jdbc.queryForObject("SELECT COUNT(*) FROM drilling_well WHERE well_group_id IN ("+marks+") AND status IN ('COMPLETED','ABANDONED')",Integer.class,wellGroups.toArray());
         if(drilled!=null&&drilled>0)throw new IllegalArgumentException("下辖已有已钻井，禁止删除");
-        Integer completedBores=jdbc.queryForObject("SELECT COUNT(*) FROM drilling_wellbore b JOIN drilling_well w ON w.well_id=b.well_id WHERE w.field_id IN ("+marks+") AND b.engineering_status='COMPLETED'",Integer.class,fields.toArray());
+        Integer completedBores=jdbc.queryForObject("SELECT COUNT(*) FROM drilling_wellbore b JOIN drilling_well w ON w.well_id=b.well_id WHERE w.well_group_id IN ("+marks+") AND b.engineering_status='COMPLETED'",Integer.class,wellGroups.toArray());
         if(completedBores!=null&&completedBores>0)throw new IllegalArgumentException("下辖已有已钻井，禁止删除");
-        Integer risky=jdbc.queryForObject("SELECT COUNT(*) FROM anti_collision_result r JOIN anti_collision_task t ON t.task_id=r.task_id WHERE r.sf<=1.5 AND (t.reference_well_id IN (SELECT well_id FROM drilling_well WHERE field_id IN ("+marks+")) OR r.neighbor_well_id IN (SELECT well_id FROM drilling_well WHERE field_id IN ("+marks+")))",Integer.class,java.util.stream.Stream.concat(fields.stream(),fields.stream()).toArray());
+        Integer risky=jdbc.queryForObject("SELECT COUNT(*) FROM anti_collision_result r JOIN anti_collision_task t ON t.task_id=r.task_id WHERE r.sf<=1.5 AND (t.reference_well_id IN (SELECT well_id FROM drilling_well WHERE well_group_id IN ("+marks+")) OR r.neighbor_well_id IN (SELECT well_id FROM drilling_well WHERE well_group_id IN ("+marks+")))",Integer.class,java.util.stream.Stream.concat(wellGroups.stream(),wellGroups.stream()).toArray());
         if(risky!=null&&risky>0)throw new IllegalArgumentException("下辖井参与了分离系数≤1.5的防碰关系，禁止删除");
-        for(Long bore:jdbc.queryForList("SELECT b.wellbore_id FROM drilling_wellbore b JOIN drilling_well w ON w.well_id=b.well_id WHERE w.field_id IN ("+marks+")",Long.class,fields.toArray()))EngineeringUsageGuard.requireBoreAvailable(jdbc,bore);
+        for(Long bore:jdbc.queryForList("SELECT b.wellbore_id FROM drilling_wellbore b JOIN drilling_well w ON w.well_id=b.well_id WHERE w.well_group_id IN ("+marks+")",Long.class,wellGroups.toArray()))EngineeringUsageGuard.requireBoreAvailable(jdbc,bore);
     }
-    private void cascadeFields(List<Long> fields){
-        String marks=String.join(",",java.util.Collections.nCopies(fields.size(),"?"));
-        jdbc.update("UPDATE drilling_engineering_node SET status='ARCHIVED',update_time=NOW() WHERE field_id IN ("+marks+") AND status='ACTIVE'",fields.toArray());
-        jdbc.update("UPDATE drilling_well SET status='ARCHIVED',update_by=?,update_time=NOW() WHERE field_id IN ("+marks+") AND status<>'ARCHIVED'",java.util.stream.Stream.concat(java.util.stream.Stream.of(ShiroUtils.getLoginName()),fields.stream()).toArray());
-        jdbc.update("UPDATE drilling_field SET status='1',update_by=?,update_time=NOW() WHERE field_id IN ("+marks+")",java.util.stream.Stream.concat(java.util.stream.Stream.of(ShiroUtils.getLoginName()),fields.stream()).toArray());
+    private void cascadeWellGroups(List<Long> wellGroups){
+        String marks=String.join(",",java.util.Collections.nCopies(wellGroups.size(),"?"));
+        jdbc.update("UPDATE drilling_engineering_node SET status='ARCHIVED',update_time=NOW() WHERE well_group_id IN ("+marks+") AND status='ACTIVE'",wellGroups.toArray());
+        jdbc.update("UPDATE drilling_well SET status='ARCHIVED',update_by=?,update_time=NOW() WHERE well_group_id IN ("+marks+") AND status<>'ARCHIVED'",java.util.stream.Stream.concat(java.util.stream.Stream.of(ShiroUtils.getLoginName()),wellGroups.stream()).toArray());
+        jdbc.update("UPDATE drilling_well_group SET status='1',update_by=?,update_time=NOW() WHERE well_group_id IN ("+marks+")",java.util.stream.Stream.concat(java.util.stream.Stream.of(ShiroUtils.getLoginName()),wellGroups.stream()).toArray());
     }
 
     private void requireActiveBlock(Long blockId)
@@ -142,14 +142,14 @@ public class DrillingHierarchyController
         if (activeId == null) throw new IllegalArgumentException("active block does not exist");
     }
 
-    private void requireActiveField(Long fieldId)
+    private void requireActiveWellGroup(Long wellGroupId)
     {
-        Long activeId = jdbc.query("SELECT f.field_id FROM drilling_field f JOIN drilling_block b ON b.block_id=f.block_id WHERE f.field_id=? AND f.status='0' AND b.status='0' FOR UPDATE",
-                rs -> rs.next() ? rs.getLong(1) : null, fieldId);
-        if (activeId == null) throw new IllegalArgumentException("active field does not exist");
+        Long activeId = jdbc.query("SELECT f.well_group_id FROM drilling_well_group f JOIN drilling_block b ON b.block_id=f.block_id WHERE f.well_group_id=? AND f.status='0' AND b.status='0' FOR UPDATE",
+                rs -> rs.next() ? rs.getLong(1) : null, wellGroupId);
+        if (activeId == null) throw new IllegalArgumentException("active well group does not exist");
     }
 
-    /** Blocks and fields are shared catalog data, so only RuoYi administrators can mutate them. */
+    /** Blocks and wellGroups are shared catalog data, so only RuoYi administrators can mutate them. */
     private void requireCatalogAdmin()
     {
         Long userId = ShiroUtils.getUserId();

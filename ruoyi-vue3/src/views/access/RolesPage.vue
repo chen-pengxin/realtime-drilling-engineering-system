@@ -7,7 +7,7 @@
     <template v-if="form.accountTier==='ENGINEER'"><el-form-item label="数据范围" prop="dataScope"><el-select v-model="form.dataScope"><el-option v-for="(label,key) in scopeLabels" :key="key" :label="label" :value="key"/></el-select></el-form-item><el-form-item v-if="form.dataScope==='2'" label="自定义部门"><el-tree :data="departmentTree" show-checkbox check-strictly node-key="deptId" default-expand-all :default-checked-keys="form.deptIds" :props="{label:'deptName',children:'children'}" @check="(_,state)=>form.deptIds=state.checkedKeys"/></el-form-item></template>
     <el-divider>可访问功能模块</el-divider><el-checkbox-group v-model="form.allowedModules"><el-checkbox v-for="(name,key) in moduleLabels" :key="key" :value="key">{{name}}</el-checkbox></el-checkbox-group>
     <template v-if="form.accountTier==='ENGINEER'"><el-divider>操作权限</el-divider><div class="access-toolbar"><el-button size="small" @click="selectAll(true)">全选操作</el-button><el-button size="small" @click="selectAll(false)">清空</el-button></div><el-tree class="tree-border role-permission-tree" ref="treeRef" :data="permissionTree" node-key="id" show-checkbox default-expand-all :default-checked-keys="form.menuIds" :props="{label:'label',children:'children'}" @check="checked" /></template>
-    <el-alert v-else title="游客角色只授予模块演示权限，不授予真实井场数据和操作权限。" type="info" :closable="false" style="margin-top:18px" />
+    <el-alert v-else title="游客角色只授予模块演示权限，不授予真实井组数据和操作权限。" type="info" :closable="false" style="margin-top:18px" />
     </el-form><template #footer><el-button type="primary" :loading="saving" @click="save">确 定</el-button><el-button @click="visible=false">取 消</el-button></template>
   </el-dialog>
 </div></template>
@@ -26,7 +26,7 @@ async function changeStatus(row,status){try{await saveRole({...row,status});awai
 async function removeSelected(){try{await ElMessageBox.confirm('确认删除选中的角色？','提示',{type:'warning'});for(const row of selected.value)await deleteRole(row.roleId);await load()}catch(e){if(e!=='cancel'&&e!=='close')console.error(e)}}
 const rules={roleName:[{required:true,message:'请输入角色名称',trigger:'blur'}],roleKey:[{required:true,message:'请输入角色权限标识',trigger:'blur'}]}
 const departmentTree=computed(()=>treeRows(options.departments).map(function disable(n,blocked=false){const disabled=blocked||n.status!=='0';return {...n,disabled,children:n.children.map(c=>disable(c,disabled))}}))
-const groups={block:'区块',field:'井场',well:'井',survey:'测斜数据',config:'工程配置',file:'文件',alarm:'报警',prediction:'预测',model:'模型',training:'模型更新',train:'训练',anticollision:'防碰',replanning:'再规划'}
+const groups={block:'区块',wellGroup:'井组',well:'井',survey:'测斜数据',config:'工程配置',file:'文件',alarm:'报警',prediction:'预测',model:'模型',training:'模型更新',train:'训练',anticollision:'防碰',replanning:'再规划'}
 const permissionTree=computed(()=>{const map=new Map();for(const p of options.permissions){const key=p.perms.split(':')[1];if(!map.has(key))map.set(key,{id:`group-${key}`,label:groups[key]||key,children:[]});map.get(key).children.push({id:p.menuId,label:`${p.menuName}（${p.perms}）`})}return [...map.values()]})
 function checked(){form.menuIds=treeRef.value.getCheckedKeys().filter(x=>typeof x==='number')}
 function selectAll(value){treeRef.value.setCheckedKeys(value?options.permissions.map(x=>x.menuId):[]);checked()}

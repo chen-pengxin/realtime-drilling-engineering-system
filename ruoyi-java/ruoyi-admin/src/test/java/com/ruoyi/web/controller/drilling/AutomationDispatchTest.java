@@ -34,7 +34,7 @@ class AutomationDispatchTest {
       @Override public <T> List<T> queryForList(String sql,Class<T> type,Object... args) {assertTrue(sql.startsWith("SELECT job_id FROM drilling_automation_job"));return List.of();}
       @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {
         if(sql.startsWith("SELECT * FROM drilling_automation_event"))
-          return List.of(Map.of("event_id",7L,"field_id",13L,"wellbore_id",10L,"survey_version_id",71L,"event_type","VERSION_CHANGED","trajectory_kind","ACTUAL"));
+          return List.of(Map.of("event_id",7L,"well_group_id",13L,"wellbore_id",10L,"survey_version_id",71L,"event_type","VERSION_CHANGED","trajectory_kind","ACTUAL"));
         if(sql.startsWith("SELECT event_id FROM drilling_automation_event")) return List.of(Map.of("event_id",7L));
         if(sql.startsWith("SELECT DISTINCT reference.wellbore_id")) return List.of(Map.of("wellbore_id",20L));
         if(sql.startsWith("SELECT reference_wellbore_id")) return List.of(Map.of("reference_wellbore_id",30L));
@@ -68,7 +68,7 @@ class AutomationDispatchTest {
     var db=new JdbcTemplate(){
       @Override public List<Map<String,Object>> queryForList(String sql){
         assertTrue(sql.startsWith("SELECT * FROM drilling_automation_event"));
-        return List.of(Map.of("event_id",7L,"field_id",13L,"wellbore_id",10L,"survey_version_id",70L,"event_type","VERSION_CHANGED","trajectory_kind","ACTUAL"));
+        return List.of(Map.of("event_id",7L,"well_group_id",13L,"wellbore_id",10L,"survey_version_id",70L,"event_type","VERSION_CHANGED","trajectory_kind","ACTUAL"));
       }
       @Override public <T> T queryForObject(String sql,Class<T> type,Object... args){return type.cast(0);}
       @Override public int update(String sql,Object... args){writes.add(sql);return 1;}
@@ -82,7 +82,7 @@ class AutomationDispatchTest {
     var pending=new ArrayList<Long>();
     var db=new JdbcTemplate(){
       @Override public List<Map<String,Object>> queryForList(String sql){
-        return List.of(20L,10L).stream().map(bore->Map.<String,Object>of("event_id",bore,"field_id",13L,"wellbore_id",bore,"survey_version_id",bore+100,"event_type","NEIGHBORS_CHANGED","trajectory_kind","ACTUAL")).toList();
+        return List.of(20L,10L).stream().map(bore->Map.<String,Object>of("event_id",bore,"well_group_id",13L,"wellbore_id",bore,"survey_version_id",bore+100,"event_type","NEIGHBORS_CHANGED","trajectory_kind","ACTUAL")).toList();
       }
       @Override public <T>T queryForObject(String sql,Class<T> type,Object... args){
         if(type==Boolean.class)return type.cast(false);
@@ -120,7 +120,7 @@ class AutomationDispatchTest {
       @Override public List<Map<String,Object>> queryForList(String sql) { return queryForList(sql,new Object[0]); }
       @Override public <T> List<T> queryForList(String sql,Class<T> type,Object... args) {assertTrue(sql.startsWith("SELECT job_id FROM drilling_automation_job"));return List.of();}
       @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {
-        return List.of(Map.of("field_id",13L));
+        return List.of(Map.of("well_group_id",13L));
       }
       @Override public Map<String,Object> queryForMap(String sql,Object... args) {
         return Map.of("scope_hash","previous-heads","relations_hash","same-relations");
@@ -155,7 +155,7 @@ class AutomationDispatchTest {
     boolean[] headsCurrent={true};
     var inputs=new AutomationInputs(db,null,null){@Override boolean matchesHeads(Map<String,Object> input,boolean append){return headsCurrent[0];}};
     try(var unused=new CoordinatorClose(new AutomationCoordinator(db,transactions(),null,inputs,null,configs,null,null,null))){
-      var job=Map.<String,Object>of("field_id",13L,"wellbore_id",208L,"event_id",99L);
+      var job=Map.<String,Object>of("well_group_id",13L,"wellbore_id",208L,"event_id",99L);
       assertTrue(unused.coordinator.unchangedConfigurationEvent(job));
       defaults.put("scanStep",2);assertFalse(unused.coordinator.unchangedConfigurationEvent(job));
       defaults.put("scanStep",1);headsCurrent[0]=false;assertFalse(unused.coordinator.unchangedConfigurationEvent(job));

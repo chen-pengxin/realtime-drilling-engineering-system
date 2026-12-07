@@ -28,7 +28,7 @@ class PredictionTask:
     prediction_step: float
     device: str
     model_version: str | None
-    field_id: int | None
+    well_group_id: int | None
     well_id: int | None
     survey_version_id: int | None
     input_file_id: int | None
@@ -43,7 +43,7 @@ class PredictionTask:
             "prediction_step": self.prediction_step,
             "device": self.device,
             "model_version": self.model_version,
-            "field_id": self.field_id,
+            "well_group_id": self.well_group_id,
             "well_id": self.well_id,
             "survey_version_id": self.survey_version_id,
             "input_file_id": self.input_file_id,
@@ -91,7 +91,7 @@ class PredictionManager:
                 self._tasks[row["task_id"]] = PredictionTask(
                     task_id=row["task_id"], status=row["status"], prediction_step=float(row["prediction_step"]),
                     device=row["device"], model_version=row.get("model_version"),
-                    field_id=row.get("field_id"), well_id=row.get("well_id"),
+                    well_group_id=row.get("well_group_id"), well_id=row.get("well_id"),
                     survey_version_id=row.get("survey_version_id"), input_file_id=row.get("input_file_id"),
                     input_summary=dict(row.get("input_summary") or {}), created_at=row.get("created_at", _now()),
                     result=row.get("result"),
@@ -116,7 +116,7 @@ class PredictionManager:
             pass
 
     def start(self, prediction_step: float, device: str, model_version: str | None,
-              input_summary: dict[str, Any], field_id: int | None = None,
+              input_summary: dict[str, Any], well_group_id: int | None = None,
               well_id: int | None = None, survey_version_id: int | None = None,
               input_file_id: int | None = None) -> PredictionTask:
         task = PredictionTask(
@@ -125,7 +125,7 @@ class PredictionManager:
             prediction_step=prediction_step,
             device=device,
             model_version=model_version,
-            field_id=field_id,
+            well_group_id=well_group_id,
             well_id=well_id,
             survey_version_id=survey_version_id,
             input_file_id=input_file_id,

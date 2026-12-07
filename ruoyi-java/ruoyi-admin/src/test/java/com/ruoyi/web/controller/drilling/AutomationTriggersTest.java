@@ -19,7 +19,7 @@ class AutomationTriggersTest {
  @Test void safeAndUnknownNeverEnqueueEvenWithBlueThreshold(){
    for(String level:List.of("BLUE","UNKNOWN")){
      var db=new RecordingDb();var policy=AutomationPolicy.defaults();policy.put("replanningMinimumLevel","BLUE");
-     assertFalse(new AutomationTriggers(db).replan(Map.of("field_id",1,"wellbore_id",2),"ACTUAL",level,policy));
+     assertFalse(new AutomationTriggers(db).replan(Map.of("well_group_id",1,"wellbore_id",2),"ACTUAL",level,policy));
      assertEquals(level.equals("UNKNOWN")?0:1,db.writes.size());
      if(!db.writes.isEmpty())assertTrue(db.writes.get(0).startsWith("UPDATE "));
      assertFalse(db.writes.stream().anyMatch(s->s.startsWith("INSERT")));
@@ -33,7 +33,7 @@ class AutomationTriggersTest {
      @Override public int update(String sql,Object... args){return 1;}
    };
    var configs=new EngineeringConfigService(db){@Override boolean computationMatches(Object before,Object after,String stage){assertEquals(25L,before);assertEquals(26L,after);return true;}};
-   var triggers=new AutomationTriggers(db,configs);var input=Map.<String,Object>of("field_id",13L,"wellbore_id",208L,"survey_version_id",1L,"maximum_md",100.,"scope_hash","scope","engineering_config_version",26L);
+   var triggers=new AutomationTriggers(db,configs);var input=Map.<String,Object>of("well_group_id",13L,"wellbore_id",208L,"survey_version_id",1L,"maximum_md",100.,"scope_hash","scope","engineering_config_version",26L);
    assertFalse(triggers.data(input,"COLLISION",AutomationPolicy.defaults()).ready());
    var policy=AutomationPolicy.defaults();policy.put("replanningTriggerMode","UPGRADE");
    assertFalse(triggers.replan(input,"ACTUAL","RED",policy));
@@ -44,7 +44,7 @@ class AutomationTriggersTest {
    var db=new JdbcTemplate(){@Override public Map<String,Object> queryForMap(String sql,Object... args){return cursor;}@Override public int update(String sql,Object... args){return 1;}};
    var configs=new EngineeringConfigService(db){@Override boolean computationMatches(Object a,Object b,String stage){return true;}};
    var p=AutomationPolicy.defaults();p.put("replanningTriggerMode","UPGRADE");
-   var input=Map.<String,Object>of("field_id",1L,"wellbore_id",2L,"survey_version_id",2L,"engineering_config_version",26L);
+   var input=Map.<String,Object>of("well_group_id",1L,"wellbore_id",2L,"survey_version_id",2L,"engineering_config_version",26L);
    assertFalse(new AutomationTriggers(db,configs).replan(input,"ACTUAL","ORANGE",p));
    assertTrue(new AutomationTriggers(db,configs).replan(input,"ACTUAL","RED",p));
  }

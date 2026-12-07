@@ -38,19 +38,19 @@ for key in ['business', 'algorithm']:
         check(bool(device.get('name')) and bool(device.get('status')), key + ' device identity and status')
         if device.get('backend') == 'Metal':
             check(not device.get('available') and device.get('utilization_percent') is None, 'Metal inventory does not fabricate CUDA or utilization')
-field = config['fixture']['fieldId']
+field = config['fixture']['wellGroupId']
 surveys = []
 for well in config['fixture']['wells']:
-    versions = call('GET', f'/api/drilling/fields/{field}/wells/{well}/surveys').json()
+    versions = call('GET', f'/api/drilling/well-groups/{field}/wells/{well}/surveys').json()
     version = next((row for row in versions if str(row['is_current']) == '1'), versions[0])
-    detail = call('GET', f'/api/drilling/fields/{field}/wells/{well}/surveys/{version["survey_version_id"]}').json()
+    detail = call('GET', f'/api/drilling/well-groups/{field}/wells/{well}/surveys/{version["survey_version_id"]}').json()
     first = detail['stations'][0]
     surveys.append({'well_id': well, 'survey_version_id': version['survey_version_id'],
                     'origin_north': first['north'], 'origin_east': first['east'], 'origin_tvd': first['tvd'],
                     'stations': [{key: row[key] for key in ['md', 'inclination', 'azimuth']} for row in detail['stations']]})
 reference = surveys[0]
 response = call('POST', '/api/algorithm/anti-collision/network-scan', json={
-    'field_id': field, 'reference_well_id': reference['well_id'],
+    'well_group_id': field, 'reference_well_id': reference['well_id'],
     'reference_survey_version_id': reference['survey_version_id'], 'reference': reference,
     'neighbors': surveys[1:], 'step': 10, 'mode': 'BOTH'})
 # Requests reads the complete response: a stale upstream Content-Length used to hang here.

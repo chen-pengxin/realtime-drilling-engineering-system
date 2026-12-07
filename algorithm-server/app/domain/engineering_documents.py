@@ -93,7 +93,7 @@ def _describe_document(name: str, text: str = "", source_path: str = "") -> dict
     # This Statoil export calls the COMPASS Project FIELD. Keep the alias and
     # the raw heading instead of interpreting it as geographic field/block.
     if not source_project and "SURVEY LIST" in text:
-        source_project = native.get("FIELD", "")
+        source_project = native.get("WELL_GROUP", "")
     phase_match = re.search(r"_(ACTUAL|PLAN|PROTOTYPE)$", stem, re.I)
     phase = phase_match.group(1).upper() if phase_match else ""
     explicit_phase = re.search(r"\bPhase\s*:\s*(ACTUAL|PLAN|PROTOTYPE)\b", text, re.I)
@@ -125,7 +125,7 @@ def _describe_document(name: str, text: str = "", source_path: str = "") -> dict
     conflicts = []
     for key, body_value, folder_value in (("well", well, directory_well), ("wellbore", bore, directory_bore)):
         if body_value and folder_value and identity_name(body_value) != identity_name(folder_value):
-            conflicts.append({"field": key, "body": body_value, "directory": folder_value})
+            conflicts.append({"well_group": key, "body": body_value, "directory": folder_value})
     # Known hierarchy folders may identify a source even when a document has
     # no identity heading. Record that provenance, not an invented heading.
     well = well or directory_well
@@ -171,7 +171,7 @@ def _describe_document(name: str, text: str = "", source_path: str = "") -> dict
         source_project = heading("工程名称|项目名称", "建设单位|井号")
     block_match = re.search(r"(?im)^\s*Site\s+[^\n,]+,\s*(\d+/\d+)\s*$", text)
     return {
-        "source_project": source_project, "field": site,
+        "source_project": source_project, "well_group": site,
         "block_code": block_match.group(1) if block_match else "",
         "well": well, "wellbore": bore, "multi_well": multi_well,
         "directory_well": directory_well, "directory_wellbore": directory_bore,
@@ -186,6 +186,6 @@ def _describe_document(name: str, text: str = "", source_path: str = "") -> dict
         "survey_date": _date(native.get("SURVEY DATE")),
         "extraction_date": _date(native.get("EXTRACTION DATE")),
         "conflicts": conflicts,
-        "source_namespace": {k: native[k] for k in ("FIELD", "COMPANY") if k in native},
+        "source_namespace": {k: native[k] for k in ("WELL_GROUP", "COMPANY") if k in native},
         "source_well_heading":source_well_heading,
     }

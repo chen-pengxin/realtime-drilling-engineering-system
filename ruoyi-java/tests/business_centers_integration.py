@@ -46,45 +46,45 @@ if 'fixture' not in config:
     b = call('POST', '/api/drilling/blocks', 201, json={'blockCode': 'CENTERS_' + tag, 'blockName': '业务中心测试区块'})
     fields = []
     for i in range(2):
-        p = call('POST', '/api/drilling/fields', 201, json={'blockId': b['block_id'], 'fieldCode': 'CENTERS_' + tag + '_' + str(i), 'fieldName': '业务中心验收井场' + str(i)})
-        fields.append(p['field_id'])
+        p = call('POST', '/api/drilling/well-groups', 201, json={'blockId': b['block_id'], 'wellGroupCode': 'CENTERS_' + tag + '_' + str(i), 'wellGroupName': '业务中心验收井场' + str(i)})
+        fields.append(p['well_group_id'])
     wells, versions, trajectories = [], [], []
     for i in range(2):
-        w = call('POST', f'/api/drilling/fields/{fields[0]}/wells', 201, json={'wellCode': 'C-' + str(i), 'wellName': ['正钻井', '邻井'][i], 'wellType': 'DRILLING' if i == 0 else 'OFFSET'})
+        w = call('POST', f'/api/drilling/well-groups/{fields[0]}/wells', 201, json={'wellCode': 'C-' + str(i), 'wellName': ['正钻井', '邻井'][i], 'wellType': 'DRILLING' if i == 0 else 'OFFSET'})
         w = w['well_id']; wells.append(w)
         calc = call('POST', '/api/algorithm/survey/calculate', json={'stations': [{'md': 0, 'inclination': 0, 'azimuth': 0}, {'md': 100, 'inclination': 5, 'azimuth': 90}], 'origin_north': 0, 'origin_east': i * 20, 'origin_tvd': 0})
-        v = call('POST', f'/api/drilling/fields/{fields[0]}/wells/{w}/surveys', 201, json={'configVersion': 1, 'sourceFormat': 'CSV', 'stations': calc['stations']})
+        v = call('POST', f'/api/drilling/well-groups/{fields[0]}/wells/{w}/surveys', 201, json={'configVersion': 1, 'sourceFormat': 'CSV', 'stations': calc['stations']})
         versions.append(v['survey_version_id']); trajectories.append(calc['stations'])
-    config['fixture'] = {'fieldId': fields[0], 'otherFieldId': fields[1], 'wells': wells, 'versions': versions, 'trajectories': trajectories}
+    config['fixture'] = {'wellGroupId': fields[0], 'otherWellGroupId': fields[1], 'wells': wells, 'versions': versions, 'trajectories': trajectories}
     config_path.write_text(json.dumps(config))
-fixture = config['fixture']; field = fixture['fieldId']; other = fixture['otherFieldId']; wells = fixture['wells']
+fixture = config['fixture']; field = fixture['wellGroupId']; other = fixture['otherWellGroupId']; wells = fixture['wells']
 
 
 def endpoint(module, action=''):
-    return f'/api/drilling/centers/{module}' + ('/' + action if action else '') + f'?fieldId={field}'
+    return f'/api/drilling/centers/{module}' + ('/' + action if action else '') + f'?wellGroupId={field}'
 
 
 # Seed real algorithms through the authenticated gateway; no canned successful task records.
 ref = {'well_id': wells[0], 'survey_version_id': fixture['versions'][0], 'stations': [{k: s[k] for k in ['md', 'inclination', 'azimuth']} for s in fixture['trajectories'][0]]}
 neighbor = {'well_id': wells[1], 'survey_version_id': fixture['versions'][1], 'stations': [{k: s[k] for k in ['md', 'inclination', 'azimuth']} for s in fixture['trajectories'][1]], 'origin_east': 20}
-scan = call('POST', '/api/algorithm/anti-collision/network-scan', json={'field_id': field, 'reference_well_id': wells[0], 'reference_survey_version_id': fixture['versions'][0], 'reference': ref, 'neighbors': [neighbor], 'step': 10, 'mode': 'BOTH'})
+scan = call('POST', '/api/algorithm/anti-collision/network-scan', json={'well_group_id': field, 'reference_well_id': wells[0], 'reference_survey_version_id': fixture['versions'][0], 'reference': ref, 'neighbors': [neighbor], 'step': 10, 'mode': 'BOTH'})
 # A model-produced station produces its own predicted-segment alarm, retaining
 # the measured/predicted boundary and exact neighbor for the replanning link.
 future_ref = dict(ref, stations=ref['stations'] + [{'md': 110, 'inclination': 5, 'azimuth': 90, 'source': 'PREDICTED_TRAINED_MODEL', 'predicted': True}])
 if 'nearNeighbor' not in fixture:
-    close_well = call('POST', f'/api/drilling/fields/{field}/wells', 201, json={'wellCode': 'NEAR-' + tag, 'wellName': '近邻井', 'wellType': 'OFFSET'})['well_id']
+    close_well = call('POST', f'/api/drilling/well-groups/{field}/wells', 201, json={'wellCode': 'NEAR-' + tag, 'wellName': '近邻井', 'wellType': 'OFFSET'})['well_id']
     close_stations = [{'md': 0, 'inclination': 0, 'azimuth': 0}, {'md': 120, 'inclination': 5, 'azimuth': 90}]
     calculated = call('POST', '/api/algorithm/survey/calculate', json={'stations': close_stations, 'origin_east': 2})
-    close_version = call('POST', f'/api/drilling/fields/{field}/wells/{close_well}/surveys', 201, json={'configVersion': 1, 'sourceFormat': 'CSV', 'stations': calculated['stations']})['survey_version_id']
+    close_version = call('POST', f'/api/drilling/well-groups/{field}/wells/{close_well}/surveys', 201, json={'configVersion': 1, 'sourceFormat': 'CSV', 'stations': calculated['stations']})['survey_version_id']
     fixture['nearNeighbor'] = {'well_id': close_well, 'survey_version_id': close_version, 'stations': close_stations, 'origin_east': 2}
     config_path.write_text(json.dumps(config))
-call('POST', '/api/algorithm/anti-collision/network-scan', json={'field_id': field, 'reference_well_id': wells[0], 'reference_survey_version_id': fixture['versions'][0], 'reference': future_ref, 'neighbors': [neighbor, fixture['nearNeighbor']], 'step': 1, 'mode': 'BOTH'})
+call('POST', '/api/algorithm/anti-collision/network-scan', json={'well_group_id': field, 'reference_well_id': wells[0], 'reference_survey_version_id': fixture['versions'][0], 'reference': future_ref, 'neighbors': [neighbor, fixture['nearNeighbor']], 'step': 1, 'mode': 'BOTH'})
 predicted = call('GET', endpoint('alerts'), params={'type': 'PREDICTED_COLLISION'})['rows']
 check(predicted and predicted[0]['neighbor_well_id'] == fixture['nearNeighbor']['well_id'], 'predicted-segment alarm retains correct neighbor')
 check(not any(x['neighbor_well_id'] == wells[1] and x['status'] == 'OPEN' for x in predicted), 'safe neighbor does not acquire another pairs predicted alarm')
 boundary = json.loads(predicted[0]['rule_snapshot_json'])
 check(boundary['measured_md'] == 100 and boundary['predicted_md'] == 110, 'predicted alarm retains measured and extrapolated MD boundary')
-prediction = call('POST', '/api/drilling/predictions', json={'field_id': field, 'well_id': wells[0], 'survey_version_id': fixture['versions'][0], 'prediction_step': 9})
+prediction = call('POST', '/api/drilling/predictions', json={'well_group_id': field, 'well_id': wells[0], 'survey_version_id': fixture['versions'][0], 'prediction_step': 9})
 check(prediction['status'] == 'MODEL_NOT_CONFIGURED', 'prediction retains explicit unconfigured state')
 for module in ['alerts', 'history', 'quality', 'reports', 'connectors', 'versions']:
     r = call('GET', endpoint(module), params={'pageNum': 1, 'pageSize': 1})
@@ -111,10 +111,10 @@ check(isinstance(export, list) and len(export) == len(tasks), 'history batch exp
 call('POST', endpoint('history', 'export'), 400, json={'ids': []})
 
 # Mixed valid/invalid packets: valid extension survives and the illegal row is isolated.
-max_md=float(sql(f"SELECT MAX(s.md) FROM drilling_survey_station s JOIN drilling_survey_version v ON v.survey_version_id=s.survey_version_id WHERE v.well_id={wells[0]} AND v.is_current='1'")); next_md=max_md+10; source='CENTERS-QA-'+tag
-ingested = call('POST', '/api/algorithm/realtime/ingest', json={'field_id': field, 'well_id': wells[0], 'source': source, 'events': [{'md': next_md, 'inc': 6, 'azi': 90}, {'md': 'bad', 'inc': -2, 'azi': 90}], 'flush': True})
+max_md=float(sql(f"SELECT MAX(s.md) FROM drilling_trajectory_station s JOIN drilling_trajectory_version v ON v.survey_version_id=s.survey_version_id WHERE v.well_id={wells[0]} AND v.is_current='1'")); next_md=max_md+10; source='CENTERS-QA-'+tag
+ingested = call('POST', '/api/algorithm/realtime/ingest', json={'well_group_id': field, 'well_id': wells[0], 'source': source, 'events': [{'md': next_md, 'inc': 6, 'azi': 90}, {'md': 'bad', 'inc': -2, 'azi': 90}], 'flush': True})
 check(ingested.get('persisted_survey_version_id'), 'valid station committed despite malformed neighbor packet')
-call('POST', '/api/algorithm/realtime/ingest', json={'field_id': field, 'well_id': wells[0], 'source': source, 'events': [{'md': next_md, 'inc': 6, 'azi': 90}], 'flush': True})
+call('POST', '/api/algorithm/realtime/ingest', json={'well_group_id': field, 'well_id': wells[0], 'source': source, 'events': [{'md': next_md, 'inc': 6, 'azi': 90}], 'flush': True})
 call('POST', endpoint('quality', 'check'))
 quality = call('GET', endpoint('quality'), params={'pageSize': 100})['rows']
 check({'INVALID', 'DUPLICATE'} <= {r['record_type'] for r in quality}, 'invalid and duplicate quality issues captured')
@@ -159,7 +159,7 @@ call('GET', endpoint('reports', reports[0] + '/download'), 400)
 check(call('GET', endpoint('reports'), params={'status': 'ARCHIVED'})['total'] >= 3, 'report archive preserves metadata')
 
 # File connector executes actual normalization and creates another incremental survey version.
-file = call('POST', f'/api/drilling/fields/{field}/files', files={'file': ('connector.csv', f'md,inc,azi\n{next_md+10},7,90\n{next_md+20},8,90\n', 'text/csv')}, data={'category': 'DATASET'})
+file = call('POST', f'/api/drilling/well-groups/{field}/files', files={'file': ('connector.csv', f'md,inc,azi\n{next_md+10},7,90\n{next_md+20},8,90\n', 'text/csv')}, data={'category': 'DATASET'})
 connector = call('POST', endpoint('connectors'), json={'name': 'CSV接入验收-' + tag, 'type': 'CSV', 'wellId': wells[0], 'config': {'fileId': file['file_id'], 'pollSeconds': 3600}})
 cid = str(connector['id'])
 call('POST', endpoint('connectors', 'state'), json={'ids': [cid], 'action': 'enable'})
@@ -181,8 +181,8 @@ call('POST', endpoint('connectors'), 400, json={'name': '明文配置', 'type': 
 call('POST', endpoint('connectors'), 400, json={'name': 'SQL注入', 'type': 'MYSQL', 'wellId': wells[0], 'endpoint': 'jdbc:mysql://localhost:3306/test', 'config': {'table': 'stations; DROP TABLE sys_user'}})
 
 # A cross-field row in a batch rejects the entire change before the first row is changed.
-foreign = sql(f"INSERT INTO drilling_alarm(field_id,alarm_code,current_level,message) VALUES({other},'QA','YELLOW','foreign'); SELECT LAST_INSERT_ID();")
-local = sql(f"INSERT INTO drilling_alarm(field_id,alarm_code,current_level,message) VALUES({field},'QA','YELLOW','local'); SELECT LAST_INSERT_ID();")
+foreign = sql(f"INSERT INTO drilling_alarm(well_group_id,alarm_code,current_level,message) VALUES({other},'QA','YELLOW','foreign'); SELECT LAST_INSERT_ID();")
+local = sql(f"INSERT INTO drilling_alarm(well_group_id,alarm_code,current_level,message) VALUES({field},'QA','YELLOW','local'); SELECT LAST_INSERT_ID();")
 call('POST', endpoint('alerts', 'ack'), 400, json={'ids': [local, foreign]})
 check(sql('SELECT status FROM drilling_alarm WHERE alarm_id=' + local) == 'OPEN', 'mixed-field batch is atomic')
 opts = call('GET', '/api/access/options')['data']
@@ -190,18 +190,18 @@ modules = opts['modules']
 check(all(k in modules for k in ['alerts', 'history', 'quality', 'reports', 'connectors', 'versions']), 'six modules available in role permissions')
 # A valid binding with malformed trajectory is rejected by the worker and remains in task history.
 bad_ref=dict(ref,stations=[{'md':0,'inclination':181,'azimuth':0},{'md':100,'inclination':5,'azimuth':90}])
-call('POST','/api/algorithm/anti-collision/network-scan',422,json={'field_id':field,'reference_well_id':wells[0],'reference_survey_version_id':fixture['versions'][0],'reference':bad_ref,'neighbors':[neighbor],'step':10,'mode':'BOTH'})
+call('POST','/api/algorithm/anti-collision/network-scan',422,json={'well_group_id':field,'reference_well_id':wells[0],'reference_survey_version_id':fixture['versions'][0],'reference':bad_ref,'neighbors':[neighbor],'step':10,'mode':'BOTH'})
 failed=call('GET',endpoint('history'),params={'status':'FAILED'})['rows']
 check(any(x['record_key'].startswith('EXECUTION:') for x in failed),'failed algorithm calls retain their history and input snapshot')
 
 # Custom read-only role and field scope must apply to all six centers.
 center_modules=['alerts','history','quality','reports','connectors','versions']
-permission_ids=[x['menuId'] for x in opts['permissions'] if x['perms'] in [f'drilling:{m}:list' for m in center_modules]+['drilling:field:list','drilling:field:view','drilling:well:list']]
+permission_ids=[x['menuId'] for x in opts['permissions'] if x['perms'] in [f'drilling:{m}:list' for m in center_modules]+['drilling:wellGroup:list','drilling:wellGroup:view','drilling:well:list']]
 role={'roleName':'业务中心只读'+tag,'roleKey':'centers_reader_'+tag,'accountTier':'ENGINEER','allowedModules':center_modules,'menuIds':permission_ids,'status':'0','dataScope':'6','deptIds':[]}
 call('POST','/api/access/roles',json=role)
 rid=next(x['roleId'] for x in call('GET','/api/access/roles')['data'] if x['roleKey']==role['roleKey'])
 def create_account(tier,role_id):
- body={'accountTier':tier,'roleIds':[role_id],'status':'0','allowedModules':center_modules,'fieldIds':[field]}
+ body={'accountTier':tier,'roleIds':[role_id],'status':'0','allowedModules':center_modules,'wellGroupIds':[field]}
  if tier=='GUEST':
   from datetime import datetime,timedelta
   now=datetime.now();body.update(validFrom=(now-timedelta(hours=1)).isoformat(timespec='seconds'),validUntil=(now+timedelta(hours=1)).isoformat(timespec='seconds'))
@@ -213,11 +213,11 @@ call('GET',endpoint('history'),403,client=e)
 call('PUT','/api/access/me/password',client=e,json={'oldPassword':'123456','newPassword':'CenterRead#2026'})
 for module in center_modules:
  call('GET',endpoint(module),client=e)
- call('GET',f'/api/drilling/centers/{module}?fieldId={other}',403,client=e)
+ call('GET',f'/api/drilling/centers/{module}?wellGroupId={other}',403,client=e)
 call('POST',endpoint('alerts','ack'),403,client=e,json={'ids':[local]})
 call('POST',endpoint('quality','resolve'),403,client=e,json={'ids':[quality[0]['record_key']],'status':'RESOLVED','note':'forbidden'})
 call('POST',endpoint('connectors','state'),403,client=e,json={'ids':[cid],'action':'enable'})
-call('POST',endpoint('reports'),403,client=e,json={'title':'forbidden','type':'FIELD','format':'pdf'})
+call('POST',endpoint('reports'),403,client=e,json={'title':'forbidden','type':'WELL_GROUP','format':'pdf'})
 call('POST',endpoint('history','export'),403,client=e,json={'ids':[collision['record_key']]})
 # One permission revoked in the current session takes effect immediately.
 role.update(roleId=rid,allowedModules=['history'])

@@ -43,19 +43,19 @@ def main():
                 raise RuntimeError(f'{path}: {data}')
             return data
 
-        fields = request('GET', '/api/drilling/fields')
+        fields = request('GET', '/api/drilling/well-groups')
         for letter in args.cases:
             assert letter in 'ABC'
-            case = next(f for f in fields if f['field_code'] == f'TEST-{letter}')
-            fid = case['field_id']
-            root = f'/api/drilling/fields/{fid}/registry'
+            case = next(f for f in fields if f['well_group_code'] == f'TEST-{letter}')
+            fid = case['well_group_id']
+            root = f'/api/drilling/well-groups/{fid}/registry'
             bores = request('GET', root + '/wellbores')
             assert len(bores) == 10
             drilling = [b for b in bores if b['engineering_status'] == 'DRILLING']
             assert len(drilling) == 1 and drilling[0]['well_code'] == '井1'
             assert sum(b['engineering_status'] == 'COMPLETED' for b in bores) == 9
             assert all(b['actual_version_id'] and b['design_version_id'] for b in bores)
-            assert all(b['block_name'] and b['field_name'] and b['well_name'] for b in bores)
+            assert all(b['block_name'] and b['well_group_name'] and b['well_name'] for b in bores)
             bore = drilling[0]
             neighbors = request('GET', root + f"/wellbores/{bore['wellbore_id']}/neighbors")
             assert len(neighbors) == 9
@@ -80,7 +80,7 @@ def main():
                         assert abs(float(row[column]) - expected[k]) < 1e-5
                 source_checks.append({'kind': kind, 'rows': len(parsed),
                                       'original_sha256': hashlib.sha256(original).hexdigest()})
-            payload = {'field_id': fid, 'reference_well_id': bore['well_id'],
+            payload = {'well_group_id': fid, 'reference_well_id': bore['well_id'],
                        'reference_survey_version_id': bore['actual_version_id'],
                        'neighbors': [{'well_id': n['well_id'], 'survey_version_id': n['survey_version_id']}
                                      for n in neighbors], 'step': 1, 'mode': 'BOTH'}
@@ -89,7 +89,7 @@ def main():
             assert not network.get('failed_pairs') and network['mode'] == 'BOTH'
             again = request('POST', '/api/algorithm/anti-collision/network-scan', json=payload)
             assert again['incremental']['recomputed_blocks'] == 0
-            row = {'case': letter, 'field_id': fid, 'wellbores': 10, 'confirmed_neighbors': 9,
+            row = {'case': letter, 'well_group_id': fid, 'wellbores': 10, 'confirmed_neighbors': 9,
                    'actual_version': bore['actual_version_id'], 'design_version': bore['design_version_id'],
                    'start_md': last['md'], 'source_exports': source_checks,
                    'scan_status': network['status'], 'scan_and_repeat_seconds': round(time.monotonic()-started, 2),
@@ -101,7 +101,7 @@ def main():
                 cfg = confirmation['configuration']['planning']
                 target = cfg['target']
                 options = cfg['nativeOptions']
-                plan = {'field_id': fid, 'well_id': bore['well_id'],
+                plan = {'well_group_id': fid, 'well_id': bore['well_id'],
                         'current_survey_version_id': bore['actual_version_id'],
                         'target': {'kind':'POINT', **{k:target[k] for k in ('north','east','tvd')}},
                         'target_inclination': target['inclination'], 'target_azimuth': target['azimuth'],

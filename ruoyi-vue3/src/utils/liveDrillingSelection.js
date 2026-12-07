@@ -1,4 +1,4 @@
-export { wellboresInField as liveWellboresForField } from './wellboreHierarchy.js'
+export { wellboresInWellGroup as liveWellboresForWellGroup } from './wellboreHierarchy.js'
 
 export function liveRequestMessage(error, fallback = '实时数据读取失败') {
   const message = error?.response?.data?.msg || error?.message || ''

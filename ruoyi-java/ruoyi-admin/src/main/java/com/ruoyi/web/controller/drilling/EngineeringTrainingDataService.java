@@ -20,6 +20,18 @@ public class EngineeringTrainingDataService {
   }
   private final JdbcTemplate db;
   public EngineeringTrainingDataService(SourceRegistrySupport support){db=support.jdbc;}
+  @Transactional
+  public Map<String,Object> generateAndStore(Long wellGroupId,Long wellboreId){
+    DrillingDataScope.current().requireRole(wellGroupId,"OWNER","ENGINEER");
+    var data=generate(wellGroupId,wellboreId);
+    var heads=db.queryForList("SELECT survey_version_id FROM drilling_trajectory_head WHERE wellbore_id=? AND trajectory_kind='ACTUAL'",wellboreId);
+    if(heads.isEmpty()||!(data.get("rows") instanceof List<?> rows)||rows.isEmpty())return data;
+    Object version=heads.get(0).get("survey_version_id");
+    String hash=NativeEngineSupport.hash(SurveyVersionMetadata.canonical(data.get("rows")));
+    db.update("INSERT INTO drilling_training_generation(wellbore_id,survey_version_id,content_sha256,row_count,valid_count,data_json) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE generation_id=LAST_INSERT_ID(generation_id)",wellboreId,version,hash,rows.size(),data.getOrDefault("valid_total",0),com.alibaba.fastjson.JSON.toJSONString(data));
+    data.put("generation_id",db.queryForObject("SELECT generation_id FROM drilling_training_generation WHERE survey_version_id=? AND content_sha256=?",Long.class,version,hash));
+    return data;
+  }
   private static Map<String,Object> obj(Object value){return SourceRegistryController.obj(value);}
   private static Double value(Map<String,Object> row,String... keys){
     if(row!=null)for(String key:keys)try{Object v=row.get(key);if(v==null||v.toString().isBlank())continue;double n=Double.parseDouble(v.toString());if(Double.isFinite(n))return n;}catch(NumberFormatException ignored){}
@@ -121,14 +133,14 @@ public class EngineeringTrainingDataService {
   }
 
   @Transactional(readOnly=true)
-  public Map<String,Object> generate(Long fieldId,Long boreId){
-    DrillingDataScope.current().requireAccess(fieldId);
-    var bores=db.queryForList("SELECT b.well_id,b.reference_json,w.wellhead_n,w.wellhead_e FROM drilling_wellbore b JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? AND b.wellbore_id=?",fieldId,boreId);
+  public Map<String,Object> generate(Long wellGroupId,Long boreId){
+    DrillingDataScope.current().requireAccess(wellGroupId);
+    var bores=db.queryForList("SELECT b.well_id,b.reference_json,w.wellhead_n,w.wellhead_e FROM drilling_wellbore b JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.well_group_id=? AND b.wellbore_id=?",wellGroupId,boreId);
     if(bores.isEmpty())throw new IllegalArgumentException("井眼不存在或不属于当前井场");
     var bore=bores.get(0);var reference=obj(bore.get("reference_json"));
     var heads=db.queryForList("SELECT h.survey_version_id,t.reference_json FROM drilling_trajectory_head h JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id WHERE h.wellbore_id=? AND h.trajectory_kind='ACTUAL'",boreId);
     Long version=heads.isEmpty()?null:SourceRegistryController.id(heads.get(0).get("survey_version_id"));
-    var stations=version==null?List.<Map<String,Object>>of():db.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_survey_station WHERE survey_version_id=? ORDER BY md",version);
+    var stations=version==null?List.<Map<String,Object>>of():db.queryForList("SELECT md,inclination,azimuth,north,east,tvd FROM drilling_trajectory_station WHERE survey_version_id=? ORDER BY md",version);
     if(stations.size()<2)return Map.of("version_id",Objects.toString(version,""),"rows",List.of(),"total",0,"valid_total",0,"status","INSUFFICIENT_SURVEY","interval_m",1);
     double lastMd=-1;
     for(var station:stations){double md=required(station,"md");if(md<0||md<=lastMd)throw new IllegalArgumentException("实钻测斜测深必须非负且严格递增");lastMd=md;direction(station);for(String key:List.of("north","east","tvd"))required(station,key);}

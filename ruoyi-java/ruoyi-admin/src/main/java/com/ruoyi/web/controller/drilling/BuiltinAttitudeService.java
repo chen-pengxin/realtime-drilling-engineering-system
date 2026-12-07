@@ -18,7 +18,7 @@ public class BuiltinAttitudeService {
   input.put("prediction_step",PredictionAssessmentPolicy.trendLength(settings));input.put("sensor_offset_m",settings.getOrDefault("sensorOffsetM",10));
   if(settings.get("activeRuntimeVersion")!=null)input.put("model_version",settings.get("activeRuntimeVersion"));
   input.put("prediction_windows",PredictionAssessmentPolicy.windows(settings));
-  var design=db.queryForList("SELECT s.md,s.inclination,s.azimuth,s.north,s.east,s.tvd FROM drilling_trajectory_head h JOIN drilling_survey_station s ON s.survey_version_id=h.survey_version_id WHERE h.wellbore_id=? AND h.trajectory_kind='DESIGN' ORDER BY s.md",bore);
+  var design=db.queryForList("SELECT s.md,s.inclination,s.azimuth,s.north,s.east,s.tvd FROM drilling_trajectory_head h JOIN drilling_trajectory_station s ON s.survey_version_id=h.survey_version_id WHERE h.wellbore_id=? AND h.trajectory_kind='DESIGN' ORDER BY s.md",bore);
   input.put("design_stations",design);
   var automation=AutomationPolicy.from(defaults);boolean enabled=Boolean.TRUE.equals(settings.get("autoIncrementalTraining"))&&AutomationPolicy.enabled(automation,"trainingEnabled");
   input.put("auto_incremental_training",enabled);

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 public class AlarmCenterController {
   public static final String SOURCE =
       """
-      SELECT CAST(a.alarm_id AS CHAR) record_key,a.alarm_id record_id,a.field_id,a.well_id,w.well_name,
+      SELECT CAST(a.alarm_id AS CHAR) record_key,a.alarm_id record_id,a.well_group_id,a.well_id,w.well_name,
         a.alarm_code record_type,a.neighbor_trajectory_kind,a.current_level severity,a.status,a.message title,a.create_by operator,
         a.create_time created_at,a.acknowledged_by,a.acknowledged_at,a.resolved_by,a.resolved_at,
         a.task_id,a.result_id,a.rule_snapshot_json,(SELECT neighbor_well_id FROM anti_collision_result r WHERE r.result_id=a.result_id) neighbor_well_id
@@ -29,10 +29,10 @@ public class AlarmCenterController {
   @GetMapping
   @RequiresPermissions("drilling:alerts:list")
   public Map<String, Object> list(
-      @RequestParam Long fieldId, @RequestParam Map<String, String> p) {
+      @RequestParam Long wellGroupId, @RequestParam Map<String, String> p) {
     return s.page(
         SOURCE,
-        fieldId,
+        wellGroupId,
         p,
         Map.of(
             "keyword",
@@ -59,20 +59,20 @@ public class AlarmCenterController {
   @PostMapping("/{action}")
   @Transactional
   public Map<String, Object> batch(
-      @RequestParam Long fieldId,
+      @RequestParam Long wellGroupId,
       @PathVariable String action,
       @RequestBody Map<String, Object> b) {
     if (!Set.of("ack", "resolve").contains(action)) throw new IllegalArgumentException("操作无效");
     ShiroUtils.getSubject().checkPermission("drilling:alerts:" + action);
-    s.write(fieldId);
+    s.write(wellGroupId);
     var keys = BusinessCenterSupport.keys(b);
     List<Map<String, Object>> rows = new ArrayList<>();
     for (String key : keys) {
       s.jdbc.queryForList(
-          "SELECT alarm_id FROM drilling_alarm WHERE field_id=? AND alarm_id=? FOR UPDATE",
-          fieldId,
+          "SELECT alarm_id FROM drilling_alarm WHERE well_group_id=? AND alarm_id=? FOR UPDATE",
+          wellGroupId,
           key);
-      var r = s.row(SOURCE, fieldId, key, false);
+      var r = s.row(SOURCE, wellGroupId, key, false);
       if (action.equals("ack") && r.get("status").equals("RESOLVED"))
         throw new IllegalArgumentException("已解除告警不能再次确认");
       rows.add(r);
@@ -83,18 +83,18 @@ public class AlarmCenterController {
         s.jdbc.update(
             "UPDATE drilling_alarm SET"
                 + " status='ACKNOWLEDGED',acknowledged_by=?,acknowledged_at=NOW() WHERE"
-                + " field_id=? AND alarm_id=? AND status='OPEN'",
+                + " well_group_id=? AND alarm_id=? AND status='OPEN'",
             ShiroUtils.getLoginName(),
-            fieldId,
+            wellGroupId,
             id);
       else
         s.jdbc.update(
             "UPDATE drilling_alarm SET status='RESOLVED',resolved_by=?,resolved_at=NOW() WHERE"
-                + " field_id=? AND alarm_id=? AND status IN ('OPEN','ACKNOWLEDGED')",
+                + " well_group_id=? AND alarm_id=? AND status IN ('OPEN','ACKNOWLEDGED')",
             ShiroUtils.getLoginName(),
-            fieldId,
+            wellGroupId,
             id);
-      s.logOperation(fieldId, action.toUpperCase(), "ALARM", id, Map.of("before", r.get("status")));
+      s.logOperation(wellGroupId, action.toUpperCase(), "ALARM", id, Map.of("before", r.get("status")));
     }
     return Map.of("code", 200, "count", rows.size());
   }
@@ -102,10 +102,10 @@ public class AlarmCenterController {
   @PostMapping("/export")
   @RequiresPermissions("drilling:alerts:export")
   public ResponseEntity<byte[]> export(
-      @RequestParam Long fieldId, @RequestBody Map<String, Object> b) {
+      @RequestParam Long wellGroupId, @RequestBody Map<String, Object> b) {
     List<Map<String, Object>> rows = new ArrayList<>();
-    for (String id : BusinessCenterSupport.keys(b)) rows.add(s.row(SOURCE, fieldId, id, false));
-    s.logOperation(fieldId, "EXPORT", "ALARM", null, b);
+    for (String id : BusinessCenterSupport.keys(b)) rows.add(s.row(SOURCE, wellGroupId, id, false));
+    s.logOperation(wellGroupId, "EXPORT", "ALARM", null, b);
     return BusinessCenterSupport.csv(rows, "alarms.csv");
   }
 }

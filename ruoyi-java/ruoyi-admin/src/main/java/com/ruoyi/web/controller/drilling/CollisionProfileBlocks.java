@@ -16,7 +16,7 @@ final class CollisionProfileBlocks {
     request.put("profile_mode","blocks");
     // Fixed-size task summaries already contain the immutable block manifest.
     // A block is advertised as reusable only while present in this database.
-    var tasks=db.queryForList("SELECT task_id FROM anti_collision_task WHERE field_id=? AND reference_well_id=? AND status IN ('SUCCESS','INCOMPLETE') ORDER BY task_id DESC LIMIT 4",request.get("field_id"),request.get("reference_well_id"));
+    var tasks=db.queryForList("SELECT task_id FROM anti_collision_task WHERE well_group_id=? AND reference_well_id=? AND status IN ('SUCCESS','INCOMPLETE') ORDER BY task_id DESC LIMIT 4",request.get("well_group_id"),request.get("reference_well_id"));
     if(tasks.isEmpty()) {request.put("known_profile_blocks",List.of());return;}
     var keys=new LinkedHashSet<String>();
     // A forecast/subset task may be newer than the complete actual scan.
