@@ -1,0 +1,72 @@
+[
+  {
+    "path": "outputs/scenario-f-six-20261205/02-降斜/实钻轨迹.xlsx",
+    "points": 406,
+    "max_numeric_error": 0.0,
+    "md_increasing": true,
+    "unrelated_metadata_unchanged": true,
+    "headers_styles_and_freeze_panes_preserved": true,
+    "formula_check_passed": true,
+    "sha256": "f10020a082ca3aebf950908dd58cf40b6c3c402e7ddb852658b6930ee411ee37"
+  },
+  {
+    "path": "outputs/scenario-f-six-20261205/03-扭方位/实钻轨迹.xlsx",
+    "points": 406,
+    "max_numeric_error": 0.0,
+    "md_increasing": true,
+    "unrelated_metadata_unchanged": true,
+    "headers_styles_and_freeze_panes_preserved": true,
+    "formula_check_passed": true,
+    "sha256": "9ff92b5dc0954b06496b5a01a6508790a7ec7924951be866f4296de1e9b4891a"
+  },
+  {
+    "path": "outputs/scenario-f-six-20261205/04-稳斜微调/实钻轨迹.xlsx",
+    "points": 406,
+    "max_numeric_error": 0.0,
+    "md_increasing": true,
+    "unrelated_metadata_unchanged": true,
+    "headers_styles_and_freeze_panes_preserved": true,
+    "formula_check_passed": true,
+    "sha256": "0c08c5e1b62fb2bbb572d7cbf241446c932344c5c25c75c3b6932230daff89e4"
+  },
+  {
+    "path": "outputs/scenario-f-six-20261205/05-水平微调/实钻轨迹.xlsx",
+    "points": 653,
+    "max_numeric_error": 0.0,
+    "md_increasing": true,
+    "unrelated_metadata_unchanged": true,
+    "headers_styles_and_freeze_panes_preserved": true,
+    "formula_check_passed": true,
+    "sha256": "f6b645419c0a965cdb3e9be9721c5b13ef99b4c3a2c0ed012ae834d5620f5e93"
+  },
+  {
+    "path": "outputs/scenario-f-six-20261205/06-绕障/实钻轨迹.xlsx",
+    "points": 406,
+    "max_numeric_error": 0.0,
+    "md_increasing": true,
+    "unrelated_metadata_unchanged": true,
+    "headers_styles_and_freeze_panes_preserved": true,
+    "formula_check_passed": true,
+    "sha256": "6eaa49998b03d9a39a3f62af93a202b1a40ff68b6e3bbdb0760a98886d4f870d"
+  },
+  {
+    "path": "outputs/scenario-f-six-20261205/05-水平微调/配套水平段测试设计.xlsx",
+    "points": 6503,
+    "max_numeric_error": 0.0,
+    "md_increasing": true,
+    "unrelated_metadata_unchanged": true,
+    "headers_styles_and_freeze_panes_preserved": true,
+    "formula_check_passed": true,
+    "sha256": "0792f53dc9d40d51260f48c2a725fa484288bd4da47df49dce144b7ba605d690"
+  },
+  {
+    "path": "outputs/scenario-f-six-20261205/06-绕障/障碍邻井实钻.xlsx",
+    "points": 356,
+    "max_numeric_error": 0.0,
+    "md_increasing": true,
+    "unrelated_metadata_unchanged": true,
+    "headers_styles_and_freeze_panes_preserved": true,
+    "formula_check_passed": true,
+    "sha256": "e09d4fa3edd9c4bf124666a06b8a9adcd4042996a781302e8af3802ef7391113"
+  }
+]

@@ -1,0 +1,43 @@
+{
+  "window_visible": true,
+  "platform": "cocoa",
+  "notice": "服务已连接 · 6个钻头 · 指令端口仅预留",
+  "scenes": [
+    {
+      "name": "F51：增斜",
+      "state": "STOPPED",
+      "total": 3151,
+      "cursor": 0
+    },
+    {
+      "name": "F51：降斜",
+      "state": "STOPPED",
+      "total": 406,
+      "cursor": 0
+    },
+    {
+      "name": "F51：扭方位",
+      "state": "STOPPED",
+      "total": 406,
+      "cursor": 0
+    },
+    {
+      "name": "F51：稳斜微调",
+      "state": "STOPPED",
+      "total": 406,
+      "cursor": 0
+    },
+    {
+      "name": "F51：水平微调",
+      "state": "STOPPED",
+      "total": 653,
+      "cursor": 0
+    },
+    {
+      "name": "F51：绕障",
+      "state": "STOPPED",
+      "total": 406,
+      "cursor": 0
+    }
+  ]
+}

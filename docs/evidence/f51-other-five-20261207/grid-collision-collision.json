@@ -1,0 +1,830 @@
+{
+  "source_sha256": "aa69330ab324e559e5f26b9004d93f626868d119f2f08f3c7e59bf80b3dad6eb",
+  "actual": {
+    "status": "COMPLETED",
+    "risk_level": "YELLOW",
+    "minimum_sf": 2.1238510125141365,
+    "min_distance": 5.999999739925704,
+    "elapsed_seconds": 3.2057840829984343,
+    "neighbor_count": 56,
+    "risks": [
+      {
+        "well": 521,
+        "sf": 33.784430214206516,
+        "distance": 24.73863375370596,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 523,
+        "sf": 32.33878580350463,
+        "distance": 24.738631977685717,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 528,
+        "sf": 27.43826939619137,
+        "distance": 20.0,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 529,
+        "sf": 23.31736643103065,
+        "distance": 17.088007443364276,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 530,
+        "sf": 20.588930404271952,
+        "distance": 15.999997624600722,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 531,
+        "sf": 5.830758386449049,
+        "distance": 16.835288610905213,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 536,
+        "sf": 19.85247483737056,
+        "distance": 14.422205101855956,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 537,
+        "sf": 13.669634041961803,
+        "distance": 9.999999923773359,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 538,
+        "sf": 5.268803228762237,
+        "distance": 7.9999975295945225,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 539,
+        "sf": 9.751399161943802,
+        "distance": 9.99999713388506,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 544,
+        "sf": 15.688972815605425,
+        "distance": 11.999999481714053,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 545,
+        "sf": 8.079676253987193,
+        "distance": 5.999999739925704,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 547,
+        "sf": 8.346913516590485,
+        "distance": 6.0,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 9900001,
+        "sf": 2.1238510125141365,
+        "distance": 51.91561047210932,
+        "risk": "YELLOW",
+        "segments": [
+          {
+            "start_md": 3139.0,
+            "end_md": 3150.0,
+            "risk_level": "YELLOW",
+            "min_sf": 2.1238510125141365,
+            "min_center_distance": 51.91561047210932
+          }
+        ]
+      },
+      {
+        "well": 532,
+        "sf": 26.236567235695944,
+        "distance": 19.99999828557804,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 540,
+        "sf": 19.327508008590836,
+        "distance": 14.422204419714483,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 548,
+        "sf": 16.28106344409478,
+        "distance": 12.0,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 525,
+        "sf": 41.5024557928221,
+        "distance": 30.0,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 533,
+        "sf": 33.44581303625318,
+        "distance": 24.08318915758459,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 541,
+        "sf": 27.00544448677342,
+        "distance": 19.697715603592208,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 549,
+        "sf": 24.42156235317929,
+        "distance": 18.0,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 520,
+        "sf": 36.81110510774418,
+        "distance": 26.832815729997478,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 522,
+        "sf": 32.99431930318294,
+        "distance": 24.0,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 534,
+        "sf": 39.890233850408436,
+        "distance": 28.844410203711913,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 542,
+        "sf": 34.85822854980457,
+        "distance": 25.298221281347036,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 550,
+        "sf": 32.76540732421313,
+        "distance": 24.0,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 524,
+        "sf": 37.48451354506578,
+        "distance": 26.832815729997478,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 535,
+        "sf": 46.752968888579574,
+        "distance": 34.0,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 543,
+        "sf": 42.429419569248275,
+        "distance": 31.04834939252005,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 551,
+        "sf": 40.556660363704204,
+        "distance": 30.0,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 512,
+        "sf": 46.55903566203825,
+        "distance": 34.17601498127012,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 513,
+        "sf": 44.635612620984936,
+        "distance": 32.55764119219941,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 514,
+        "sf": 43.953648622951555,
+        "distance": 32.0,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 515,
+        "sf": 45.35014138588574,
+        "distance": 32.55764119219941,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 526,
+        "sf": 47.01715667181892,
+        "distance": 33.94112549695428,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 516,
+        "sf": 47.732455398041665,
+        "distance": 34.17601498127012,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 517,
+        "sf": 50.99888626392384,
+        "distance": 36.71511950137164,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 527,
+        "sf": 52.734618705242085,
+        "distance": 38.41874542459709,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 518,
+        "sf": 55.196886886721835,
+        "distance": 40.0,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 504,
+        "sf": 56.83551706521266,
+        "distance": 41.7612260356422,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 505,
+        "sf": 55.30835088320811,
+        "distance": 40.44749683231337,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 506,
+        "sf": 55.085301302025286,
+        "distance": 40.0,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 507,
+        "sf": 55.90726646015495,
+        "distance": 40.44749683231337,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 508,
+        "sf": 57.73678540965952,
+        "distance": 41.7612260356422,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 519,
+        "sf": 60.10348672088201,
+        "distance": 43.86342439892262,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 509,
+        "sf": 60.4981300347199,
+        "distance": 43.86342439892262,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 510,
+        "sf": 64.0018969131186,
+        "distance": 46.647615158762406,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 496,
+        "sf": 66.9178189734467,
+        "distance": 49.47726750741192,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 497,
+        "sf": 65.73711151358704,
+        "distance": 48.373546489791295,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 498,
+        "sf": 65.60973686193033,
+        "distance": 48.0,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 499,
+        "sf": 66.23279148849042,
+        "distance": 48.373546489791295,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 500,
+        "sf": 67.68504405802263,
+        "distance": 49.47726750741192,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 511,
+        "sf": 68.13472323912431,
+        "distance": 50.0,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 501,
+        "sf": 70.0436680082839,
+        "distance": 51.264022471905186,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 502,
+        "sf": 73.07471355286661,
+        "distance": 53.665631459994955,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 503,
+        "sf": 76.73410693929881,
+        "distance": 56.60388679233962,
+        "risk": "BLUE",
+        "segments": []
+      }
+    ]
+  },
+  "predicted": {
+    "status": "COMPLETED",
+    "risk_level": "ORANGE",
+    "minimum_sf": 1.469983207161659,
+    "min_distance": 36.49929032496977,
+    "elapsed_seconds": 0.46030249999967054,
+    "neighbor_count": 56,
+    "risks": [
+      {
+        "well": 521,
+        "sf": 56.186909946104024,
+        "distance": 1323.0350931540595,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 523,
+        "sf": 50.10799414791065,
+        "distance": 1188.750057239841,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 528,
+        "sf": 43.91958230776634,
+        "distance": 1092.9047979828902,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 529,
+        "sf": 37.811808866922576,
+        "distance": 1009.6169945974054,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 530,
+        "sf": 25.92859077300757,
+        "distance": 722.8017258402953,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 531,
+        "sf": 6.630871864518238,
+        "distance": 199.2719584909638,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 536,
+        "sf": 31.899692524681512,
+        "distance": 860.1087215377441,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 537,
+        "sf": 21.314138958819115,
+        "distance": 586.6065697354,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 538,
+        "sf": 7.070978563629836,
+        "distance": 209.54091781013366,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 539,
+        "sf": 9.699279695932702,
+        "distance": 306.75501020863254,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 544,
+        "sf": 19.28114118383,
+        "distance": 537.2863547435597,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 545,
+        "sf": 12.58241565671236,
+        "distance": 377.9283060449983,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 547,
+        "sf": 14.895933378425797,
+        "distance": 451.50785919865746,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 9900001,
+        "sf": 1.469983207161659,
+        "distance": 36.49929032496977,
+        "risk": "ORANGE",
+        "segments": [
+          {
+            "start_md": 3150.0,
+            "end_md": 3180.0,
+            "risk_level": "YELLOW",
+            "min_sf": 1.5000685940822536,
+            "min_center_distance": 37.13738665258516
+          },
+          {
+            "start_md": 3181.0,
+            "end_md": 3187.0,
+            "risk_level": "ORANGE",
+            "min_sf": 1.469983207161659,
+            "min_center_distance": 36.499633788313645
+          }
+        ]
+      },
+      {
+        "well": 532,
+        "sf": 37.79741757147627,
+        "distance": 959.2184445851314,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 540,
+        "sf": 25.814016904278038,
+        "distance": 747.6172446991235,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 548,
+        "sf": 21.220043595085205,
+        "distance": 597.9960730182199,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 525,
+        "sf": 77.74533064191965,
+        "distance": 1731.3632350125597,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 533,
+        "sf": 67.18753004426583,
+        "distance": 1523.3843316763898,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 541,
+        "sf": 43.07142112200784,
+        "distance": 1130.5766507744843,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 549,
+        "sf": 30.587942601433724,
+        "distance": 886.3444984302135,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 520,
+        "sf": 59.28564395616085,
+        "distance": 1361.7692719721551,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 522,
+        "sf": 62.45171144033208,
+        "distance": 1430.5095133032646,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 534,
+        "sf": 70.3766848357313,
+        "distance": 1594.4296356295808,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 542,
+        "sf": 57.99256868894942,
+        "distance": 1352.4827888556877,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 550,
+        "sf": 47.84847396151308,
+        "distance": 1253.233500586766,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 524,
+        "sf": 86.18292340282328,
+        "distance": 1884.9641976858081,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 535,
+        "sf": 74.33038178067862,
+        "distance": 1668.4023193173207,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 543,
+        "sf": 63.32318877336518,
+        "distance": 1445.812639115705,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 551,
+        "sf": 53.97403127772092,
+        "distance": 1326.6726855096194,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 512,
+        "sf": 65.89397237516977,
+        "distance": 1511.5184750941332,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 513,
+        "sf": 69.94366810480052,
+        "distance": 1595.1831081669397,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 514,
+        "sf": 73.31041033835082,
+        "distance": 1664.6849514950497,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 515,
+        "sf": 89.1410736508055,
+        "distance": 1973.4192113918934,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 526,
+        "sf": 84.71098784675716,
+        "distance": 1849.5191060289078,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 516,
+        "sf": 96.57192768008471,
+        "distance": 2092.9768744830467,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 517,
+        "sf": 104.87114432685102,
+        "distance": 2110.1703019496063,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 527,
+        "sf": 82.886611792579,
+        "distance": 1803.1550449092565,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 518,
+        "sf": 97.52345217653675,
+        "distance": 2016.9534761056784,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 504,
+        "sf": 76.87447077126464,
+        "distance": 1737.0954815988796,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 505,
+        "sf": 79.89267911514897,
+        "distance": 1797.8185413226036,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 506,
+        "sf": 90.52924334418735,
+        "distance": 1950.9374044978872,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 507,
+        "sf": 93.05187014773328,
+        "distance": 2041.7268945021349,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 508,
+        "sf": 97.25423325553791,
+        "distance": 2093.3455041893385,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 519,
+        "sf": 89.55914003082928,
+        "distance": 1948.203872731629,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 509,
+        "sf": 97.42066023161499,
+        "distance": 2102.9895992064603,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 510,
+        "sf": 99.2653374781629,
+        "distance": 2077.710184772133,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 496,
+        "sf": 86.56503233738249,
+        "distance": 1873.722614886297,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 497,
+        "sf": 85.75197669189134,
+        "distance": 1912.1783237669702,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 498,
+        "sf": 92.15947128818088,
+        "distance": 2022.2390429995419,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 499,
+        "sf": 112.14131830673867,
+        "distance": 2258.7872202869326,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 500,
+        "sf": 95.89672014993744,
+        "distance": 2088.272555491951,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 511,
+        "sf": 98.63025993649697,
+        "distance": 2043.234349761858,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 501,
+        "sf": 97.75801731229326,
+        "distance": 2111.9260344315703,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 502,
+        "sf": 97.5958408716795,
+        "distance": 2103.8109745022493,
+        "risk": "BLUE",
+        "segments": []
+      },
+      {
+        "well": 503,
+        "sf": 97.17600387854847,
+        "distance": 2094.1176247682724,
+        "risk": "BLUE",
+        "segments": []
+      }
+    ]
+  }
+}

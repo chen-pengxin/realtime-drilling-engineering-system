@@ -1,0 +1,62 @@
+[
+  {
+    "name": "grid-drop",
+    "record_count": 406,
+    "packet_bytes": 18783,
+    "max_mdia_roundtrip_error": 6.087930159992538e-11,
+    "max_recomputed_coordinate_error_m": 4.861249180976301e-10,
+    "scene": "DEVIATION",
+    "predicted_risk_level": "BLUE",
+    "minimum_sf": 7.7708924994546384,
+    "network_transmission": false,
+    "database_writes": false
+  },
+  {
+    "name": "grid-turn",
+    "record_count": 406,
+    "packet_bytes": 18759,
+    "max_mdia_roundtrip_error": 4.332321168476483e-10,
+    "max_recomputed_coordinate_error_m": 1.1368683772161603e-12,
+    "scene": "DEVIATION",
+    "predicted_risk_level": "BLUE",
+    "minimum_sf": 5.472795819845646,
+    "network_transmission": false,
+    "database_writes": false
+  },
+  {
+    "name": "grid-hold",
+    "record_count": 406,
+    "packet_bytes": 18513,
+    "max_mdia_roundtrip_error": 6.087930159992538e-11,
+    "max_recomputed_coordinate_error_m": 2.5011104298755527e-11,
+    "scene": "DEVIATION",
+    "predicted_risk_level": "BLUE",
+    "minimum_sf": 7.7036521399093365,
+    "network_transmission": false,
+    "database_writes": false
+  },
+  {
+    "name": "horizontal-selected",
+    "record_count": 653,
+    "packet_bytes": 31052,
+    "max_mdia_roundtrip_error": 6.089351245464059e-11,
+    "max_recomputed_coordinate_error_m": 1.862645149230957e-09,
+    "scene": "DEVIATION",
+    "predicted_risk_level": "BLUE",
+    "minimum_sf": 26.025578584226984,
+    "network_transmission": false,
+    "database_writes": false
+  },
+  {
+    "name": "grid-collision",
+    "record_count": 406,
+    "packet_bytes": 18759,
+    "max_mdia_roundtrip_error": 6.087930159992538e-11,
+    "max_recomputed_coordinate_error_m": 5.638867150992155e-10,
+    "scene": "COLLISION",
+    "predicted_risk_level": "ORANGE",
+    "minimum_sf": 1.4699832071434158,
+    "network_transmission": false,
+    "database_writes": false
+  }
+]
