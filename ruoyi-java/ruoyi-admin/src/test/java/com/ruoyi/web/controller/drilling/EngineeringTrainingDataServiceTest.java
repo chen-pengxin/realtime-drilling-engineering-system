@@ -93,6 +93,14 @@ class EngineeringTrainingDataServiceTest {
     });
   }
 
+  @Test void sourceConflictIsExcludedFromTrainingAndNewDepthsAreKept() throws Exception {
+    withScope(()->{
+      var db=new Fixture();db.current=completeEquipment();db.sourceTables=Map.of("drilling_time",List.of(time(0,120),time(10,120)));
+      var data=db.service().generate(1L,7L);assertEquals(0,data.get("valid_total"));
+      assertTrue(rows(data).stream().allMatch(r->"CONFLICT".equals(r.get("cleaning_status"))));
+    });
+  }
+
   @Test void designOnlyBoreReturnsAnExpectedEmptyStateAndInvalidSurveysAreRejected() throws Exception {
     withScope(()->{
       var db=new Fixture();db.hasActual=false;
@@ -123,7 +131,7 @@ class EngineeringTrainingDataServiceTest {
       if(sql.contains("FROM drilling_trajectory_head"))return hasActual?List.of(Map.of("survey_version_id",99,"reference_json","{}")):List.of();
       if(sql.contains("FROM drilling_survey_station")){assertEquals(99L,args[0]);return stations;}
       if(sql.contains("FROM drilling_source_document")){
-        sourceReads++;assertFalse(sql.contains("ORDER BY"),"JSON不得在数据库中排序");assertFalse(sql.contains("s.metadata_json FROM"),"不得反复提取完整原文JSON");
+        sourceReads++;assertFalse(sql.matches("(?s).*ORDER BY[^;]*JSON.*"),"JSON不得在数据库中排序");assertFalse(sql.contains("s.metadata_json FROM"),"不得反复提取完整原文JSON");
         var source=Map.<String,Object>of("source_id",5,"engineering_tables",JSON.toJSONString(sourceTables));return duplicateSource?List.of(source,source):List.of(source);
       }
       throw new AssertionError(sql);

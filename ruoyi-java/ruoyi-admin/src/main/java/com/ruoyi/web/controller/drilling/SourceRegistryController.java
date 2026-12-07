@@ -1201,7 +1201,7 @@ public class SourceRegistryController {
   private Map<String,Object> sourceReview(Long fieldId, Long sourceId) {
     read(fieldId);
     var rows = db.queryForList(
-        "SELECT r.*,s.source_path,s.parse_status,s.metadata_json FROM drilling_source_review r "
+        "SELECT r.*,s.source_path,s.parse_status,s.metadata_json,s.diagnostics_json FROM drilling_source_review r "
             + "JOIN drilling_source_document s ON s.source_id=r.source_id WHERE r.field_id=? AND r.source_id=?",
         fieldId, sourceId);
     if (rows.isEmpty()) {
@@ -1210,7 +1210,7 @@ public class SourceRegistryController {
       db.update("INSERT IGNORE INTO drilling_source_review(field_id,source_id,status,proposed_json) VALUES(?,?, 'PENDING',?)",
           fieldId, sourceId, Objects.toString(source.get(0).get("metadata_json"), "{}"));
       rows = db.queryForList(
-          "SELECT r.*,s.source_path,s.parse_status,s.metadata_json FROM drilling_source_review r JOIN drilling_source_document s ON s.source_id=r.source_id WHERE r.field_id=? AND r.source_id=?",
+          "SELECT r.*,s.source_path,s.parse_status,s.metadata_json,s.diagnostics_json FROM drilling_source_review r JOIN drilling_source_document s ON s.source_id=r.source_id WHERE r.field_id=? AND r.source_id=?",
           fieldId, sourceId);
     }
     var result = new LinkedHashMap<String,Object>(rows.get(0));

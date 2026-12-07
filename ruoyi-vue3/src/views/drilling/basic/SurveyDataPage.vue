@@ -27,7 +27,7 @@
           <el-table-column prop="label" label="名称" min-width="130" show-overflow-tooltip />
           <el-table-column label="来源" width="110"><template #default="s">{{ revisionLabels[s.row.revision_type] || s.row.import_mode }}</template></el-table-column>
           <el-table-column label="父版本" width="85"><template #default="s">{{ s.row.parent_version_no ? `v${s.row.parent_version_no}` : '—' }}</template></el-table-column>
-          <el-table-column prop="max_md" label="最大 MD（m）" width="125" sortable />
+          <el-table-column prop="max_md" label="最大 测深（m）" width="125" sortable />
           <el-table-column label="当前状态" width="95"><template #default="s"><el-tag v-if="Number(s.row.is_active)" type="success">当前</el-tag><span v-else>历史</span></template></el-table-column>
           <el-table-column prop="create_by" label="导入人" width="100" show-overflow-tooltip />
           <el-table-column prop="imported_at" label="导入时间" width="165" sortable><template #default="s">{{ String(s.row.imported_at||'').replace('T',' ') }}</template></el-table-column>
@@ -157,12 +157,12 @@ const revisionLabels = {
   REPLACE: '修订'
 }
 const stationColumns = [
-  ['md', 'MD（m）'],
-  ['inclination', '井斜（°）'],
-  ['azimuth', '方位（°）'],
+  ['md', '测深（m）'],
+  ['inclination', '井斜角（°）'],
+  ['azimuth', '方位角（°）'],
   ['north', 'N（m）'],
   ['east', 'E（m）'],
-  ['tvd', 'TVD（m）']
+  ['tvd', '垂深（m）']
 ]
 const selectedBore = computed(() => bores.value.find(b => b.wellbore_id === boreId.value))
 const filteredBores = computed(() => {

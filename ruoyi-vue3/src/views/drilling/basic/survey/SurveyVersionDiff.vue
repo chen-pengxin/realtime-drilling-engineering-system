@@ -14,13 +14,13 @@
         <el-descriptions-item label="重算范围">{{ result.affected_from_md == null ? '无变化' : `${result.affected_from_md}～${result.affected_to_md} m` }}</el-descriptions-item>
       </el-descriptions>
       <el-table :data="pageRows" border max-height="420" empty-text="两版本测点井深、井斜和方位一致">
-        <QuantityColumn prop="md" label="MD（m）" width="110" />
+        <QuantityColumn prop="md" label="测深（m）" width="110" />
         <el-table-column label="变化" width="90"><template #default="s">{{ changeLabels[s.row.change] }}</template></el-table-column>
-        <el-table-column label="原井斜（°）"><template #default="s">{{ fmt(s.row.before?.inclination) }}</template></el-table-column>
-        <el-table-column label="新井斜（°）"><template #default="s">{{ fmt(s.row.after?.inclination) }}</template></el-table-column>
-        <el-table-column label="原方位（°）"><template #default="s">{{ fmt(s.row.before?.azimuth) }}</template></el-table-column>
-        <el-table-column label="新方位（°）"><template #default="s">{{ fmt(s.row.after?.azimuth) }}</template></el-table-column>
-        <el-table-column label="新坐标 N / E / TVD（m）" min-width="230"><template #default="s">{{ s.row.after ? [s.row.after.north,s.row.after.east,s.row.after.tvd].map(fmt).join(' / ') : '—' }}</template></el-table-column>
+        <el-table-column label="原井斜角（°）"><template #default="s">{{ fmt(s.row.before?.inclination) }}</template></el-table-column>
+        <el-table-column label="新井斜角（°）"><template #default="s">{{ fmt(s.row.after?.inclination) }}</template></el-table-column>
+        <el-table-column label="原方位角（°）"><template #default="s">{{ fmt(s.row.before?.azimuth) }}</template></el-table-column>
+        <el-table-column label="新方位角（°）"><template #default="s">{{ fmt(s.row.after?.azimuth) }}</template></el-table-column>
+        <el-table-column label="新坐标 N / E / 垂深（m）" min-width="230"><template #default="s">{{ s.row.after ? [s.row.after.north,s.row.after.east,s.row.after.tvd].map(fmt).join(' / ') : '—' }}</template></el-table-column>
       </el-table>
       <pagination v-show="result.changes.length>0" v-model:page="page" v-model:limit="limit" :total="result.changes.length" />
     </template>

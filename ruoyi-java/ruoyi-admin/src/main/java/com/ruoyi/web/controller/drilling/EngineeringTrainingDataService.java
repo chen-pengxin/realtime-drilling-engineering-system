@@ -66,22 +66,9 @@ public class EngineeringTrainingDataService {
   }
 
   private Map<String,List<Map<String,Object>>> equipment(Long wellId,Long boreId,Map<String,Object> reference){
-    // Sorting full JSON in MySQL can exceed sort_buffer_size. Fetch only the six tables once.
-    String projection=String.join(",",GROUPS.stream().map(k->"'"+k+"',JSON_EXTRACT(s.metadata_json,'$.engineering_tables."+k+"')").toList());
-    var sources=db.queryForList("SELECT s.source_id,JSON_OBJECT("+projection+") AS engineering_tables FROM drilling_source_document s JOIN drilling_engineering_document_file df ON df.source_id=s.source_id JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE n.well_id=? AND (n.wellbore_id IS NULL OR n.wellbore_id=?) AND n.status='ACTIVE' AND df.usage_state='ACTIVE'",wellId,boreId);
-    sources=new ArrayList<>(sources);sources.sort(Comparator.comparingLong(r->SourceRegistryController.id(r.get("source_id"))));
-    var result=new LinkedHashMap<String,List<Map<String,Object>>>();for(String key:GROUPS)result.put(key,new ArrayList<>());
-    var seen=new HashSet<Long>();
-    for(var source:sources){
-      Long id=SourceRegistryController.id(source.get("source_id"));if(!seen.add(id))continue;
-      var tables=obj(source.get("engineering_tables"));
-      for(String key:GROUPS)if(tables.get(key) instanceof List<?> rows)for(Object item:rows){var row=new LinkedHashMap<>(obj(item));row.put("_source_id",id);result.get(key).add(row);}
-    }
-    // Use the same current engineering revision displayed and edited by the catalog.
-    var current=obj(reference.get("engineering_equipment"));
-    for(String key:GROUPS)if(current.get(key) instanceof List<?> rows){
-      result.get(key).clear();for(Object item:rows){var row=new LinkedHashMap<>(obj(item));row.put("_source_id",Long.MAX_VALUE);result.get(key).add(row);}
-    }
+    var merged=EngineeringEquipmentMerge.merge(EngineeringEquipmentMerge.sources(db,wellId,boreId),reference);
+    var result=new LinkedHashMap<String,List<Map<String,Object>>>();
+    for(String key:GROUPS)result.put(key,((List<?>)merged.getOrDefault(key,List.of())).stream().map(EngineeringTrainingDataService::obj).filter(r->!"DESIGN".equals(r.get("data_role"))).toList());
     return result;
   }
   private static double priority(Map<String,Object> row){Double id=value(row,"_source_id");return id==null?0:id;}
@@ -93,7 +80,7 @@ public class EngineeringTrainingDataService {
   private static Map<String,Object> logRow(List<Map<String,Object>> rows,double md){
     Map<String,Object> selected=null;
     for(var row:rows){Double to=value(row,"hole_depth_md"),footage=value(row,"daily_footage_m");if(to==null)continue;
-      double from=footage!=null&&footage>0?to-footage:to;
+      Double explicitFrom=value(row,"from_md");double from=explicitFrom!=null?explicitFrom:footage!=null&&footage>0?to-footage:to;
       boolean covers=Math.abs(md-to)<1e-6||(md>from&&md<=to)||(md==0&&from==0);
       if(covers&&(selected==null||priority(row)>=priority(selected)))selected=row;
     }
@@ -174,10 +161,10 @@ public class EngineeringTrainingDataService {
       for(var entry:REQUIRED.entrySet())if(text(row.get(entry.getKey())).isBlank())missing.add(entry.getValue());
       if(mode.equals("SLIDING")&&row.get("toolface_deg")==null)missing.add("工具面角");
       if(n0==null||e0==null)missing.add("井口坐标");
-      boolean conflicting=conflict(log,time);boolean usable=!conflicting;
+      boolean conflicting=conflict(log,time)||java.util.stream.Stream.of(log,time,mud,formation,bha,motor).anyMatch(EngineeringEquipmentMerge::conflicted);boolean usable=!conflicting;
       row.put("training_eligible",usable);row.put("missing_fields",missing);
       row.put("cleaning_status",conflicting?"CONFLICT":missing.isEmpty()?"VALID":"WITH_GAPS");
-      var notes=new ArrayList<String>();if(!missing.isEmpty())notes.add("空项："+String.join("、",missing));if(conflicting)notes.add("钻井日志与钻时数据存在差异，需核对");if(mode.equals("SLIDING"))notes.add("滑动钻进，转速记为L");else if(mode.equals("COMPOSITE"))notes.add("复合钻进");
+      var notes=new ArrayList<String>();if(!missing.isEmpty())notes.add("空项："+String.join("、",missing));if(conflicting)notes.add("工程数据来源存在冲突，需核对");if(mode.equals("SLIDING"))notes.add("滑动钻进，转速记为L");else if(mode.equals("COMPOSITE"))notes.add("复合钻进");
       row.put("cleaning_note",String.join("；",notes));if(usable)valid++;
       if(!missing.isEmpty())withNulls++;
       result.add(row);

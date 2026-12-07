@@ -26,9 +26,9 @@
     <section>
       <el-descriptions class="prediction-summary" :column="2" border>
         <el-descriptions-item label="当前测深">{{ formatNumber(latest?.md,1) }} m</el-descriptions-item>
-        <el-descriptions-item label="当前井斜">{{ formatNumber(latest?.inclination) }} °</el-descriptions-item>
+        <el-descriptions-item label="当前井斜角">{{ formatNumber(latest?.inclination) }} °</el-descriptions-item>
         <el-descriptions-item label="当前方位">{{ formatNumber(latest?.azimuth) }} °</el-descriptions-item>
-        <el-descriptions-item label="预测终点 MD">{{ formatNumber(predicted.at(-1)?.md,1) }} m</el-descriptions-item>
+        <el-descriptions-item label="预测终点 测深">{{ formatNumber(predicted.at(-1)?.md,1) }} m</el-descriptions-item>
       </el-descriptions>
       <el-alert v-if="targetEligible && !modelReady" title="预测模型尚未配置" type="info" :closable="false" class="pose-error">请先在模型仓库启用模型。</el-alert>
       <section class="pose-panel pose-view">
@@ -123,7 +123,7 @@ const trajectories=computed(()=>{const lines=[];if(measured.value.length>1)lines
 const hidden=useTrajectoryVisibility(trajectories)
 function updateLayers(){hidden.value=[...hidden.value.filter(id=>!['measured','predicted'].includes(id)),...(!showMeasured.value?['measured']:[]),...(!showPredicted.value?['predicted']:[])]}
 watch(hidden,value=>{showMeasured.value=!value.includes('measured');showPredicted.value=!value.includes('predicted')})
-const columns=[{key:'md',label:'MD（m）'},{key:'inclination',label:'井斜（°）'},{key:'azimuth',label:'方位（°）'},{key:'north',label:'N（m）'},{key:'east',label:'E（m）'},{key:'tvd',label:'TVD（m）'}]
+const columns=[{key:'md',label:'测深（m）'},{key:'inclination',label:'井斜角（°）'},{key:'azimuth',label:'方位角（°）'},{key:'north',label:'N（m）'},{key:'east',label:'E（m）'},{key:'tvd',label:'垂深（m）'}]
 function clearPrediction() {
   generation++
   task.value=null

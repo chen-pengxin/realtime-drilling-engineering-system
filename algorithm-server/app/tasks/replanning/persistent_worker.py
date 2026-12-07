@@ -27,12 +27,9 @@ def main():
                     response = {"error": str(exc)}
             if "result" in response:
                 started = time.perf_counter()
-                response["worker_timing"] = {
-                    "worker_json_serialization_seconds": time.perf_counter() - started
-                }
-                # Serialize the outer envelope once, so the parent can read a
-                # single complete line without another framing protocol.
-                print(json.dumps(response, allow_nan=False), flush=True)
+                encoded=json.dumps(response['result'],allow_nan=False)
+                timing=json.dumps({'worker_json_serialization_seconds':time.perf_counter()-started})
+                print('{"result":'+encoded+',"worker_timing":'+timing+'}',flush=True)
             else:
                 print(json.dumps(response, allow_nan=False), flush=True)
         except Exception as exc:  # keep the daemon alive for the next request

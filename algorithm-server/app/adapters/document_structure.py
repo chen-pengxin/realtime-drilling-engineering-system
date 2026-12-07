@@ -18,7 +18,7 @@ import zipfile
 
 from .office_conversion import convert_office
 
-PARSER_VERSION = 'source-content-2026.11.29.1'
+PARSER_VERSION = 'source-content-2026.12.07.1'
 TEXT_SUFFIXES = ('', '.txt', '.csv', '.tsv', '.asc', '.dat', '.mwd', '.survey', '.md')
 
 
@@ -52,7 +52,9 @@ def semantic_type(title, rows=(), kind='ACTUAL'):
              ('SURVEY_STATIONS', r'单点|连斜|测斜数据|井斜数据|25\s*m|25\s*米'),
              ('PLANS', r'^Plans$|设计方案清单'), ('SURVEYS', r'^Surveys$|测斜记录清单')]
     for key, pattern in rules:
-        if re.search(pattern, text, re.I):
+        if key=='CASING' and re.search(r'日进尺|工作内容|本日主要工作|生产时间',re.sub(r'\s+','',text)):continue
+        candidate=(str(title)+' '+' '.join(str(c) for row in list(rows)[:2] for c in row)) if key=='CASING' else text
+        if re.search(pattern, candidate, re.I):
             return key
     from .source_documents import columns
     if any({'md', 'inclination', 'azimuth'} <= columns(row).keys() for row in list(rows)[:10]):
@@ -150,8 +152,9 @@ def _xlsx(data, kind, *, conversion=None):
                             continue
                         target = relation.attrib['Target']
                         entry = target.lstrip('/') if target.startswith('/') else posixpath.normpath(posixpath.join(posixpath.dirname(drawing), target))
-                        if entry in media:
-                            blocks.append(dict(locator='figure:' + sheet_name + ':' + entry, type='FIGURE', semantic_type='FIGURE',
+                        locator = 'figure:' + sheet_name + ':' + entry
+                        if entry in media and not any(b['locator'] == locator for b in blocks):
+                            blocks.append(dict(locator=locator, type='FIGURE', semantic_type='FIGURE',
                                                title=sheet_name + ' · 原图', sheet=sheet_name,
                                                asset=dict(entry=entry, conversion=conversion)))
     finally:

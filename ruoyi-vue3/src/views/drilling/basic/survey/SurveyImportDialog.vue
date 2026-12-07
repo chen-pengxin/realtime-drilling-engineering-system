@@ -15,10 +15,10 @@
       <el-form-item v-if="tables.length" label="源表 / 工作表" required><el-select v-model="extractionId" filterable><el-option v-for="t in tables" :key="t.extraction_id" :value="t.extraction_id" :label="`${t.locator} · ${t.payload.rows?.length||0} 个原始测点`" /></el-select></el-form-item>
       <el-alert v-if="form.importMode==='RESURVEY'" class="mb16" title="按井深替换本次复测点，保留其他测点。" type="info" :closable="false" />
       <el-row v-if="form.importMode==='RESURVEY'" :gutter="20">
-        <el-col :sm="12" :xs="24"><el-form-item label="复测起点 MD" required><el-input-number v-model="form.replaceFromMd" :min="0" :precision="6" :controls="false" /><span class="unit">m</span></el-form-item></el-col>
-        <el-col :sm="12" :xs="24"><el-form-item label="复测终点 MD" required><el-input-number v-model="form.replaceToMd" :min="0" :precision="6" :controls="false" /><span class="unit">m</span></el-form-item></el-col>
+        <el-col :sm="12" :xs="24"><el-form-item label="复测起点 测深" required><el-input-number v-model="form.replaceFromMd" :min="0" :precision="6" :controls="false" /><span class="unit">m</span></el-form-item></el-col>
+        <el-col :sm="12" :xs="24"><el-form-item label="复测终点 测深" required><el-input-number v-model="form.replaceToMd" :min="0" :precision="6" :controls="false" /><span class="unit">m</span></el-form-item></el-col>
       </el-row>
-      <el-collapse v-model="referencePanels"><el-collapse-item title="清洗规则" name="cleaning"><el-row :gutter="20"><el-col :sm="12" :xs="24"><el-form-item label="重复 MD 容差"><QuantityInput quantity="length" canonical-unit="m" v-model="policy.duplicate_tolerance" :min="0.000001" :max="1" :precision="6" :step="0.000001" /></el-form-item></el-col><el-col :sm="12" :xs="24"><el-form-item label="狗腿异常阈值"><el-input-number v-model="policy.max_dls_deg_per_30m" :min="0.1" :max="180" /><span>°/30m</span></el-form-item></el-col><el-col :span="24"><el-form-item label="异常点处置"><el-checkbox v-model="policy.remove_anomalies">从本次新版本剔除狗腿异常点（原始资料保留）</el-checkbox></el-form-item></el-col></el-row><el-alert title="相同测点去重；同井深的冲突测量必须复核。剔除只作用于本次导入数据，已存父版本的测量不会被清洗规则改写。" type="info" :closable="false"/></el-collapse-item><el-collapse-item title="来源方位、单位与坐标基准" name="reference">
+      <el-collapse v-model="referencePanels"><el-collapse-item title="清洗规则" name="cleaning"><el-row :gutter="20"><el-col :sm="12" :xs="24"><el-form-item label="重复 测深 容差"><QuantityInput quantity="length" canonical-unit="m" v-model="policy.duplicate_tolerance" :min="0.000001" :max="1" :precision="6" :step="0.000001" /></el-form-item></el-col><el-col :sm="12" :xs="24"><el-form-item label="狗腿异常阈值"><el-input-number v-model="policy.max_dls_deg_per_30m" :min="0.1" :max="180" /><span>°/30m</span></el-form-item></el-col><el-col :span="24"><el-form-item label="异常点处置"><el-checkbox v-model="policy.remove_anomalies">从本次新版本剔除狗腿异常点（原始资料保留）</el-checkbox></el-form-item></el-col></el-row><el-alert title="相同测点去重；同井深的冲突测量必须复核。剔除只作用于本次导入数据，已存父版本的测量不会被清洗规则改写。" type="info" :closable="false"/></el-collapse-item><el-collapse-item title="来源方位、单位与坐标基准" name="reference">
         <el-row :gutter="20">
           <el-col :sm="12" :xs="24"><el-form-item label="来源指北方向"><el-select v-model="reference.north_reference"><el-option label="网格北" value="GRID_NORTH" /><el-option label="真北" value="TRUE_NORTH" /><el-option label="磁北" value="MAGNETIC_NORTH" /></el-select></el-form-item></el-col>
           <el-col :sm="12" :xs="24"><el-form-item label="来源长度单位"><el-select v-model="reference.length_unit"><el-option label="米（m）" value="m" /><el-option label="英尺（ft）" value="ft" /></el-select></el-form-item></el-col>
@@ -51,13 +51,13 @@
       <el-descriptions :column="3" border class="mb16">
         <el-descriptions-item label="有效测点">{{ preview.count }}</el-descriptions-item>
         <el-descriptions-item label="新增 / 移除 / 修订">{{ preview.change_summary.added }} / {{ preview.change_summary.removed }} / {{ preview.change_summary.resurvey }}</el-descriptions-item>
-        <el-descriptions-item label="重算井深范围">{{ preview.incremental_from_md==null?'无变化':`${preview.incremental_from_md}～${preview.downstream_recalculation.to_md} m` }}</el-descriptions-item>
+        <el-descriptions-item label="重算测深范围">{{ preview.incremental_from_md==null?'无变化':`${preview.incremental_from_md}～${preview.downstream_recalculation.to_md} m` }}</el-descriptions-item>
       </el-descriptions>
       <el-alert v-if="preview.has_error" title="存在阻断性质量问题，不能保存。请修正源文件后重新导入。" type="error" :closable="false" />
       <el-table v-if="preview.issues.length" :data="preview.issues.slice(0,100)" border max-height="180"><el-table-column prop="type" label="质量检查" /><el-table-column prop="severity" label="等级" width="85" /><el-table-column prop="action" label="处理" width="135" /><el-table-column label="说明"><template #default="s">{{ s.row.message || `MD ${s.row.row?.md ?? '—'}` }}</template></el-table-column></el-table>
       <el-table :data="preview.changes" border max-height="230" empty-text="测点未发生变化，将复用已有版本">
-        <QuantityColumn prop="md" label="变化 MD（m）" width="130" /><el-table-column label="变化" width="100"><template #default="s">{{ changeLabels[s.row.change] }}</template></el-table-column>
-        <el-table-column label="原井斜 / 方位（°）"><template #default="s">{{ angles(s.row.before) }}</template></el-table-column><el-table-column label="新井斜 / 方位（°）"><template #default="s">{{ angles(s.row.after) }}</template></el-table-column>
+        <QuantityColumn prop="md" label="变化 测深（m）" width="130" /><el-table-column label="变化" width="100"><template #default="s">{{ changeLabels[s.row.change] }}</template></el-table-column>
+        <el-table-column label="原井斜角 / 方位角（°）"><template #default="s">{{ angles(s.row.before) }}</template></el-table-column><el-table-column label="新井斜角 / 方位角（°）"><template #default="s">{{ angles(s.row.after) }}</template></el-table-column>
       </el-table>
       <div v-if="preview.changes_truncated" class="form-tip">预览显示前 500 个变化点，保存时使用全部有效测点。</div>
     </template>
@@ -125,7 +125,7 @@ const form = reactive({
   parentVersionId: null,
   replaceFromMd: 0,
   replaceToMd: 0,
-  label: '',
+  label:'',
   note: '',
   activate: true
 })
@@ -366,7 +366,7 @@ async function show(mode = 'FULL', parent, source) {
     parentVersionId: parent?.survey_version_id ?? currentId.value,
     replaceFromMd: 0,
     replaceToMd: 0,
-    label: '',
+    label:'',
     note: '',
     activate: !parent || parent.survey_version_id === currentId.value
   });

@@ -282,8 +282,8 @@ class PlanningInput(BaseModel):
     solver: str = "ALL"
     # Geometry and segment layout use the native well_control_iscwsa fields in
     # native_options; no application-defined planning scenario is accepted.
-    sliding_curvature_deg_per_30m: float = Field(default=6.0, ge=0, allow_inf_nan=False)
-    composite_curvature_deg_per_30m: float = Field(default=0.0, ge=0, allow_inf_nan=False)
+    sliding_curvature_deg_per_30m: float = Field(default=10.0, ge=0, allow_inf_nan=False)
+    composite_curvature_deg_per_30m: float = Field(default=1.0, ge=0, allow_inf_nan=False)
     max_dogleg_deg_per_30m: float = Field(default=6.0, gt=0)
     min_dogleg_deg_per_30m: float = Field(default=0.0, ge=0)
     min_segment_length: float = Field(default=3.0, gt=0)

@@ -112,7 +112,7 @@ def _segment_bounds(profile):
 def resolve(payload):
     from copy import deepcopy
     from app.schemas import PlanningInput
-    raw=deepcopy(payload);options=dict(raw.get('native_options') or {});profiles=options.pop('scenario_profiles',{})
+    raw=dict(payload);raw['target']=dict(payload.get('target') or {});options=dict(raw.get('native_options') or {});profiles=options.pop('scenario_profiles',{})
     profiles={**profiles,**{key:profiles[old] for key,old in (('DEVIATION','BUILD'),('COLLISION','OBSTACLE')) if key not in profiles and old in profiles}}
     if options.get('planning_scene') in LEGACY_SCENES:options['planning_scene']=LEGACY_SCENES[options['planning_scene']]
     # A request crosses the HTTP handler and its isolated worker. Resolve only

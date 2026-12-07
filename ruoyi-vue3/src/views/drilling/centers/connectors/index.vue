@@ -39,13 +39,13 @@
       <el-form-item v-if="form.type.startsWith('WITSML')&&form.config.witsmlProtocol!=='ETP12'" label="轨迹标识"><el-input v-model="form.config.trajectoryUid" :placeholder="form.config.witsmlProtocol==='SOAP'?'填写源端轨迹唯一标识':'仅包含一条轨迹时可留空'" maxlength="128" /></el-form-item>
       <template v-if="['SQL_SERVER','SQLITE'].includes(form.type)">
         <el-form-item label="数据表" prop="config.table"><el-input v-model="form.config.table" :maxlength="form.type==='SQL_SERVER'?129:64" /></el-form-item>
-        <el-form-item label="MD字段"><el-input v-model="form.config.mdColumn" maxlength="64" /></el-form-item><el-form-item label="井斜字段"><el-input v-model="form.config.incColumn" maxlength="64" /></el-form-item><el-form-item label="方位字段"><el-input v-model="form.config.aziColumn" maxlength="64" /></el-form-item>
+        <el-form-item label="测深字段"><el-input v-model="form.config.mdColumn" maxlength="64" /></el-form-item><el-form-item label="井斜角字段"><el-input v-model="form.config.incColumn" maxlength="64" /></el-form-item><el-form-item label="方位角字段"><el-input v-model="form.config.aziColumn" maxlength="64" /></el-form-item>
         <el-form-item label="时间字段"><el-input v-model="form.config.timestampColumn" placeholder="可选，用于断线补拉" maxlength="64" /></el-form-item>
         <el-form-item label="断线补拉"><el-checkbox v-model="form.config.backfillOnReconnect" :disabled="!String(form.config.timestampColumn||'').trim()">按时间字段补拉缺失时段</el-checkbox><div class="connection-help">需填写源表时间字段，并由源端保留断线期间的记录。</div></el-form-item>
       </template>
       <template v-if="form.type==='WITS_TCP'||(form.type==='SERIAL'&&form.config.wireFormat!=='WITS1')">
         <el-form-item label="测深项码"><el-input v-model="form.config.witsItems.md" maxlength="4" /><div class="connection-help">默认 0708：记录 07 的第 08 项，为测点测深；与发送端项码一致。</div></el-form-item>
-        <el-form-item label="井斜项码"><el-input v-model="form.config.witsItems.inclination" maxlength="4" /></el-form-item>
+        <el-form-item label="井斜角项码"><el-input v-model="form.config.witsItems.inclination" maxlength="4" /></el-form-item>
         <el-form-item label="方位项码"><el-input v-model="form.config.witsItems.azimuth" maxlength="4" /><div class="connection-help">默认 0713 为井斜、0715 为校正方位；方位基准按源端校正目标确认。</div></el-form-item>
       </template>
       <template v-if="['WITS_TCP','SERIAL','SQLITE','SQL_SERVER','CSV','EXCEL'].includes(form.type)">

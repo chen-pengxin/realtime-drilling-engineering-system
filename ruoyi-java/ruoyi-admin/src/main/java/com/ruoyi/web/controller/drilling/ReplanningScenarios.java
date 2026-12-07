@@ -14,8 +14,8 @@ final class ReplanningScenarios {
     @SuppressWarnings("unchecked")
     static void normalize(Map<String,Object> planning, Object stored) {
         var base=copy(planning);base.remove("scenarios");
-        base.putIfAbsent("slidingCurvatureDegPer30m",6.0);
-        base.putIfAbsent("compositeCurvatureDegPer30m",0.0);
+        base.putIfAbsent("slidingCurvatureDegPer30m",10.0);
+        base.putIfAbsent("compositeCurvatureDegPer30m",1.0);
         var standardOptions=base.get("nativeOptions") instanceof Map<?,?> raw?copy(raw):new LinkedHashMap<String,Object>();
         standardOptions.putIfAbsent("target_position_method","COORDINATE_CLOSURE");
         standardOptions.putIfAbsent("target_plane_inclination_deg",0.);

@@ -12,7 +12,7 @@ def _compact(value):
 
 
 def _label(value):
-    return re.sub(r'[（(][^()（）]*[)）]', '', _compact(value)).strip('：:')
+    return re.sub(r'[（(][^()（）]*[)）]', '', _compact(value)).strip('：:（）()')
 
 
 def _number(value):
@@ -55,6 +55,14 @@ def subject_basic_form(document, well):
         rows = block.get('rows', [])
         owners = [_compact(row[i + 1]).removesuffix('井') for row in rows
                   for i, cell in enumerate(row[:-1]) if _label(cell) in ('井号', '井名')]
+        # OCR may split the well identity and its basic table into separate
+        # blocks. Require an unambiguous well number on that same page.
+        if not owners and block.get('ocr') and block.get('page') is not None:
+            page_text='\n'.join(b.get('text','') for b in document.get('blocks',[])
+                                if b.get('type')=='TEXT' and b.get('page')==block['page'])
+            page_owners=re.findall(r'井号\s*[:：]?\s*([^\s]+)',page_text)
+            if page_owners and {_compact(v).removesuffix('井') for v in page_owners}=={_compact(well).removesuffix('井')}:
+                owners=[_compact(well).removesuffix('井')]
         # An arbitrary numeric or neighbour table must never override this well.
         key_value = bool(rows and _label(rows[0][0]) == '字段' and len(set(owners)) == 1)
         if (not key_value and _compact(well).removesuffix('井') not in owners) or not any(
@@ -62,6 +70,12 @@ def subject_basic_form(document, well):
             continue
         target, coordinate_group = {}, ''
         for row_index, row in enumerate(rows, 1):
+            # A vertically merged coordinate heading may be centered in the
+            # second printed row. Its first ordinate belongs to that heading.
+            if row and not _compact(row[0]) and row_index<len(rows):
+                following=_label(rows[row_index][0]) if rows[row_index] else ''
+                if following in ('靶心坐标','井底坐标') and any(re.fullmatch(r'纵坐标|北坐标|X',_label(c),re.I) for c in row):
+                    coordinate_group=following
             for i, cell in enumerate(row):
                 label = _label(cell)
                 if label in ('井口坐标', '靶心坐标', '井底坐标'):

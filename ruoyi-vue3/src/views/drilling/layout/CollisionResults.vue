@@ -12,8 +12,8 @@
     <el-table v-loading="tableLoading" :data="scanRows" border stripe max-height="360" style="width:100%;min-width:0" empty-text="暂无防碰扫描数据">
      <el-table-column label="序号" fixed="left" width="72" align="center"><template #default="s">{{(scanPage-1)*scanLimit+s.$index+1}}</template></el-table-column>
      <el-table-column prop="neighbor_name" label="井号 / 井眼" fixed="left" min-width="180" show-overflow-tooltip/>
-     <QuantityColumn prop="md" label="本井井深（m）" width="125"/>
-     <QuantityColumn prop="neighbor_md" label="邻井钻井井深（m）" width="145"/>
+     <QuantityColumn prop="md" label="本井测深（m）" width="125"/>
+     <QuantityColumn prop="neighbor_md" label="邻井钻井测深（m）" width="145"/>
      <QuantityColumn prop="center_distance" label="两井间中心距离（m）" width="165"/>
      <QuantityColumn prop="horizontal_distance" label="水平投影距（m）" width="145"/>
      <QuantityColumn prop="normal_distance" label="法面投影距（m）" width="145"/>

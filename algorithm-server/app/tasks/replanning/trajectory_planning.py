@@ -113,8 +113,8 @@ class PlanningConstraints:
     error_model:ErrorModelConfig=field(default_factory=ErrorModelConfig)
     screening:dict=field(default_factory=dict)
     target_tolerance_m:float=.5
-    sliding_curvature_deg_per_30m:float=6.
-    composite_curvature_deg_per_30m:float=0.
+    sliding_curvature_deg_per_30m:float=10.
+    composite_curvature_deg_per_30m:float=1.
 class PlanningResult:
     def __init__(self,payload):self.payload=payload
     def to_dict(self):return clean_json(self.payload)
@@ -650,8 +650,6 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
             'parameters': params, 'audit': {'tie_in': {'md_m': start.md}}}
     from .target_regions import native_target,install as install_target
     local_cfg['target'].update(native_target(target,c.target_tolerance_m))
-    from .drilling_response import configure_bounds
-    configure_bounds(local_cfg, c)
     problem = ReplanningProblem(local_cfg, data, settings)
     from .planning_policy import install_native_policy
     install_native_policy(problem,c,start,obstacles,obstacle_uncertainties)
@@ -713,19 +711,16 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
                            'azimuth': float(row[7]), 'toolface': float(row[8]),
                            'dogleg_deg_per_30m': float(row[9])})
     trajectory = [row for i, row in enumerate(trajectory) if i == 0 or row['md'] > trajectory[i - 1]['md'] + 1e-7]
-    from .drilling_response import segment_guidance
     segments = []; md = start.md
     for index, (dls, toolface, length) in enumerate(controls):
         md_next = md + float(length)
         last = next((row for row in reversed(trajectory) if row['segment'] == index + 1), trajectory[-1])
-        guidance = segment_guidance(dls, length, c)
         segments.append({**last, 'type': '直线' if problem.segment_types[index] == 'straight' else '圆弧',
                          'segment': index + 1, 'segment_no': index + 1, 'start_md': md,
                          'end_md': md_next, 'segment_length': float(length), 'length': float(length),
                          'length_m': float(length), 'dogleg': float(dls),
                          'curvature': math.radians(float(dls)) / 30, 'start_toolface_deg': float(toolface),
                          'toolface_deg': last['toolface'], 'toolface': last['toolface'],
-                         **guidance,
                          'constraint_status': 'PASS' if check.get('feasible') else 'FAIL',
                          'geometry_method': 'minimum-curvature' if arc_segment_model == 'minimum_curvature' else 'constant-toolface',
                          })
@@ -830,7 +825,10 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     if native_result is not None:
         if native_result.get('trajectory') and obstacles and native_result.get('native_final') is not None:
             collision_started = time.perf_counter()
-            collision = _native_collision_summary(
+            policy=c.error_model
+            configured_policy=(policy.radius_method!='legacy' or policy.distance_method!='closest'
+                or policy.reference_diameter_m or policy.neighbor_diameter_m)
+            collision = {} if configured_policy else _native_collision_summary(
                 native_result['native_final'],
                 native_result.get('_native_neighbors', []),
                 obstacle_identities or [(i + 1, None) for i in range(len(obstacles))],
@@ -854,8 +852,6 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
         native_result['elapsed_seconds'] = time.perf_counter() - plan_started
         native_result['timing']['algorithm_total_seconds'] = native_result['elapsed_seconds']
         native_result['timing']['total_seconds'] = native_result['elapsed_seconds']
-        from .drilling_response import audit_result as audit_drilling_response
-        audit_drilling_response(native_result, c)
         from .standard_constraints import audit_result as audit_target_result
         audit_target_result(native_result,target,options,c.target_tolerance_m)
         native_result.pop('_native_neighbors', None)
@@ -867,6 +863,10 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
         # sent by the bounded real-time profile.
         from .rate_constraints import audit_result
         audit_result(native_result,c)
+        from .drilling_response import audit_result as audit_drilling_response
+        response_started=time.perf_counter()
+        audit_drilling_response(native_result,c)
+        native_result['timing']['post_planning_response_seconds']=time.perf_counter()-response_started
         if options.get('realtime_mode'):
             _compact_realtime_response(native_result)
         serialization_started = time.perf_counter()
@@ -890,7 +890,7 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
       'start':{'position_m':[start.north,start.east,start.tvd],'inclination_deg':start.inclination,'azimuth_deg':start.azimuth},
       'target':{'position_m':[target.north,target.east,target.tvd],'inclination_deg':target_inclination if target_inclination is not None else start.inclination,'azimuth_deg':target_azimuth if target_azimuth is not None else start.azimuth,'position_mode':'box' if target.kind.upper() in ('BOX','RECTANGLE') else 'sphere','position_tolerance_m':[target.tolerance_north,target.tolerance_east,target.tolerance_tvd] if target.kind.upper() in ('BOX','RECTANGLE') else c.target_tolerance_m,'inclination_tolerance_deg':options.get('target_inclination_tolerance_deg',179.9 if target_inclination is None else .5),'azimuth_tolerance_deg':options.get('target_azimuth_tolerance_deg',180. if target_azimuth is None else .5)},
       'constraint_mode':c.constraint_mode,'default_segment_bounds':default_bounds,
-      'segment_bounds':segment_bounds or [],'inclination_bounds_deg':options.get('inclination_bounds_deg',[.000001,179.999999]),'max_segment_bend_deg':options.get('max_segment_bend_deg',150.),'max_dls_deg_per_30m':segment_max_dls if c.constraint_mode=='PER_SEGMENT' else c.max_dogleg_deg_per_30m,'collision_cells_per_arc':options.get('collision_cells_per_arc',12),'planned_well_radius_m':0.,'output_sample_step_m':c.scan_step,
+      'segment_bounds':segment_bounds or [],'inclination_bounds_deg':options.get('inclination_bounds_deg',[.000001,179.999999]),'max_segment_bend_deg':options.get('max_segment_bend_deg',150.),'max_dls_deg_per_30m':(segment_max_dls or c.max_dogleg_deg_per_30m) if c.constraint_mode=='PER_SEGMENT' else c.max_dogleg_deg_per_30m,'collision_cells_per_arc':options.get('collision_cells_per_arc',12),'planned_well_radius_m':0.,'output_sample_step_m':c.scan_step,
       'solver':{'random_seed':random_seed,'initial_search_attempts':6,'optimization_starts':1,'feasibility_max_nfev':200,'max_function_evaluations':5000,'max_seconds_per_run':30,**options.get('solver',{}),'maxiter':max_iterations},
       'iscwsa':{'sf_threshold':c.minimum_sf,'sf_method':c.error_model.sf_method,'k_sigma':c.error_model.k,'sigma_pa_m':c.error_model.sigma_pa_m,'surface_margin_m':c.error_model.radii_margin_m,'scan_stations_per_arc':int(options.get('scan_stations_per_arc',5)),'offset_scan_step_m':float(options.get('optimization_offset_scan_step_m',5.)),'validation_scan_factor':4,'independent_wells':True,'centerline_min_distance_m':float(options.get('centerline_min_distance_m',c.centerline_min_distance_m)),'centerline_red_distance_m':float(options.get('centerline_red_distance_m',c.centerline_min_distance_m)),'planned':planned,'neighbors':[{'name':f'neighbor-{i+1}','survey':_survey(s,neighbor_models[i].resolved(),s[0].md if s else 0.)} for i,s in enumerate(obstacles)]}
     }
@@ -899,8 +899,6 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     from .target_regions import native_target,install as install_target
     cfg['target'].update(native_target(target,c.target_tolerance_m))
     from .surface_start import build_surface_problem
-    from .drilling_response import configure_bounds
-    configure_bounds(cfg, c)
     problem=build_surface_problem(PlanningProblem,cfg,bool(options.get("surface_start")))
     from .planning_policy import install_policy
     install_policy(problem,c,start,obstacles,reference_uncertainty,obstacle_uncertainties)
@@ -933,12 +931,10 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
         data=samples(problem,z,c.scan_step)
         for row in data:
             trajectory.append({'segment':int(row[0]),'md':float(row[2]+start.md),'north':float(row[3]),'east':float(row[4]),'tvd':float(row[5]),'inclination':float(row[6]),'azimuth':float(row[7]),'toolface':float(row[8]),'dogleg_deg_per_30m':float(row[9])})
-        from .drilling_response import segment_guidance
         md=start.md
         for i,(dls,tf,length) in enumerate(controls):
             md+=float(length);last=next(row for row in reversed(trajectory) if row['segment']==i+1)
-            guidance = segment_guidance(dls, length, c)
-            segments.append({**last,'type':'直线' if problem.segment_types[i]=='straight' else '圆弧','segment':i+1,'segment_no':i+1,'start_md':md-float(length),'end_md':md,'segment_length':float(length),'length':float(length),'length_m':float(length),'dogleg':float(dls),'curvature':math.radians(dls)/30,'start_toolface_deg':float(tf),'toolface_deg':last['toolface'],'toolface':last['toolface'],**guidance,'constraint_status':'PASS' if check.get('feasible') else 'FAIL','geometry_method':'minimum-curvature' if arc_segment_model == 'minimum_curvature' else 'constant-toolface'})
+            segments.append({**last,'type':'直线' if problem.segment_types[i]=='straight' else '圆弧','segment':i+1,'segment_no':i+1,'start_md':md-float(length),'end_md':md,'segment_length':float(length),'length':float(length),'length_m':float(length),'dogleg':float(dls),'curvature':math.radians(dls)/30,'start_toolface_deg':float(tf),'toolface_deg':last['toolface'],'toolface':last['toolface'],'constraint_status':'PASS' if check.get('feasible') else 'FAIL','geometry_method':'minimum-curvature' if arc_segment_model == 'minimum_curvature' else 'constant-toolface'})
     # Native samples include each segment's start and end. Adjacent segments
     # therefore share one MD; the survey/covariance contract requires unique,
     # increasing depths. Segment end records above retain every joint.
@@ -975,12 +971,14 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     outcome = _solver_outcome(report, feasible, cfg.get('solver'))
     payload={**outcome,'solver':solver,'total_length':float(np.sum(controls[:,2])) if controls is not None else None,'terminal_error':check.get('position_error_m'),'target_error':check.get('position_error_m'),'elapsed_seconds':total_elapsed,'timing':timing,'iterations':sum(r.get('iterations',0) for r in report.get('runs',[])),'constraint_violations':errors,'trajectory':trajectory,'segments':segments,'collision_evaluation':collision,'solver_metadata':{'actual_solver':solver,'engine':'wellpath-engine-1.0.0','objective':'minimum_total_length','initialization':initialization,'report':report,'configuration':cfg,'constraint_audit':check,'minimum_sf':check.get('minimum_sf'),'minimum_centerline_distance_m':check.get('minimum_centerline_distance_m'),'collision_constraint':c.collision_constraint},'best_effort':None,'failure_reason':None if feasible else report.get('status')}
     _enforce_configured_review(payload,collision,c)
-    from .drilling_response import audit_result as audit_drilling_response
-    audit_drilling_response(payload, c)
     from .rate_constraints import audit_result
     audit_result(payload,c)
     from .standard_constraints import audit_result as audit_target_result
     audit_target_result(payload,target,options,c.target_tolerance_m)
+    from .drilling_response import audit_result as audit_drilling_response
+    response_started=time.perf_counter()
+    audit_drilling_response(payload,c)
+    payload['timing']['post_planning_response_seconds']=time.perf_counter()-response_started
     serialization_started=time.perf_counter()
     result=clean_json(payload)
     if options.get('realtime_mode'):

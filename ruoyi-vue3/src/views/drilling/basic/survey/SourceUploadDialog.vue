@@ -76,7 +76,7 @@ const props = defineProps({ nodes: { type: Array, default: () => [] }, documentR
 const emit = defineEmits(['uploaded'])
 const open = ref(false), uploading = ref(false), defaultNodeId = ref(null), rows = ref([]), fileInput = ref(), folderInput = ref(), error = ref(''), activeFieldId = ref(null), activeBlockId = ref(null), activeScopeType = ref(''), activeNodeId = ref(null), reviewSaving = ref(false), associationConfirmed = ref(false), parseConfirmed = ref(false)
 const versionTarget = ref(null)
-const treeProps = { label: 'label', children: 'children', disabled: 'disabled' }
+const treeProps = { label:'label', children: 'children', disabled: 'disabled' }
 const nodeMap = computed(() => new Map(props.nodes.map(n => [Number(n.node_id), n])))
 const targetTree = computed(() => {
   const all = new Map(props.nodes.map(n => [Number(n.node_id), n]))

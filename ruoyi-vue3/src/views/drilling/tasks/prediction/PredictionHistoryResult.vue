@@ -28,6 +28,6 @@ const trajectories=computed(()=>[
   {...trajectoryIdentity(props.reference),id:'measured',kind:'ACTUAL',label:'历史实测轨迹',points:props.reference.plot_stations||props.reference.stations||[]},
   {...trajectoryIdentity(props.reference),id:'predicted',kind:'PREDICTED',label:'历史预测轨迹',points:[...(props.reference.stations||[]).slice(-1),...predicted.value]}
 ])
-const columns={md:'MD（m）',inclination:'井斜（°）',azimuth:'方位（°）',north:'N（m）',east:'E（m）',tvd:'TVD（m）'}
+const columns={md:'测深（m）',inclination:'井斜角（°）',azimuth:'方位角（°）',north:'N（m）',east:'E（m）',tvd:'垂深（m）'}
 </script>
 <style scoped>.history-scene,.history-projections{height:480px;min-width:0}.history-projections{display:grid;grid-template-columns:1fr 1fr;gap:12px}</style>

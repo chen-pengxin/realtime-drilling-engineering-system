@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {spawn}=require('node:child_process')
 const root=path.resolve(__dirname,'../..'),base=process.env.DRILLING_FRONTEND_URL||'http://127.0.0.1:5173'
-const out=path.join(root,'.local-runtime/drilling-response-20261207')
+const out=path.join(root,'docs/evidence/engineering-audit-20261207/response')
 fs.mkdirSync(out,{recursive:true})
 class CDP {
   constructor(ws){this.ws=ws;this.id=0;this.pending=new Map();this.listeners=new Map();ws.onmessage=event=>{const data=JSON.parse(event.data);if(data.id){const p=this.pending.get(data.id);this.pending.delete(data.id);data.error?p?.reject(Error(data.error.message)):p?.resolve(data.result)}else for(const f of this.listeners.get(data.method)||[])f(data.params)}}
@@ -28,7 +28,7 @@ async function cleanup(){if(!checkPage)return;try{await checkPage.evaluate(`if(w
   const contextUrl=taskSource.match(/from\s*['"]([^'"]*useDrillingContext\.js[^'"]*)['"]/)[1]
   const defaults=JSON.parse(fs.readFileSync(path.join(root,'ruoyi-vue3/src/views/drilling/composables/native-defaults.json'),'utf8'))
   const profile=defaults.planning
-  profile.solver='SLSQP';profile.maxDoglegDegPer30m=3;profile.slidingCurvatureDegPer30m=5;profile.compositeCurvatureDegPer30m=0
+  profile.solver='SLSQP';profile.maxDoglegDegPer30m=3;profile.slidingCurvatureDegPer30m=10;profile.compositeCurvatureDegPer30m=1
   profile.maxSegmentLength=3000;profile.targetToleranceM=.5;profile.surfaceDefaults.maxSegmentLengthM=3000
   profile.scenarios={DEVIATION:{...profile,scenarios:undefined}}
   const radius=30/(3*Math.PI/180),angle=60*Math.PI/180
@@ -79,21 +79,23 @@ async function cleanup(){if(!checkPage)return;try{await checkPage.evaluate(`if(w
   await page.until('window.fixtureReady&&window.taskComponent?.$?.setupState?.detail?.survey_version_id===101')
   const state='window.taskComponent.$.setupState'
   await page.until(`${state}.adjustmentRequired&&!${state}.task.inputsLoading.value`)
-  assert.equal(await page.evaluate(`${state}.form.slidingCurvature`),5)
-  assert.equal(await page.evaluate(`${state}.form.compositeCurvature`),0)
+  assert.equal(await page.evaluate(`${state}.form.slidingCurvature`),10)
+  assert.equal(await page.evaluate(`${state}.form.compositeCurvature`),1)
   await page.evaluate(`document.querySelector('.drilling-response-settings').scrollIntoView({block:'center'})`)
   const setInput=async(index,value)=>{await page.evaluate(`(()=>{const e=document.querySelectorAll('.drilling-response-settings input')[${index}];e.focus();e.select()})()`);await page.send('Input.insertText',{text:String(value)});await page.evaluate(`document.querySelectorAll('.drilling-response-settings input')[${index}].blur()`)}
-  await setInput(0,4)
-  await page.until(`${state}.form.slidingCurvature===4`)
-  await setInput(0,5)
-  await page.until(`${state}.form.slidingCurvature===5`)
+  await setInput(0,11)
+  await page.until(`${state}.form.slidingCurvature===11`)
+  await setInput(0,10)
+  await page.until(`${state}.form.slidingCurvature===10`)
   const settingsShot=await page.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});fs.writeFileSync(path.join(out,'browser-settings.png'),Buffer.from(settingsShot.data,'base64'))
   await page.evaluate(`(()=>{const e=[...document.querySelectorAll('button')].find(e=>e.textContent.trim()==='生成规划方案');if(e.disabled)throw Error('求解按钮禁用');e.click()})()`)
   await page.until(`${state}.result?.segments?.length>0&&!${state}.busy`,90000)
   assert.ok(result.feasible_solution,result.constraint_violations?.join(';'))
-  assert.equal(solvePayload.sliding_curvature_deg_per_30m,5);assert.equal(solvePayload.composite_curvature_deg_per_30m,0)
+  assert.equal(solvePayload.sliding_curvature_deg_per_30m,10);assert.equal(solvePayload.composite_curvature_deg_per_30m,1)
   assert.equal(solvePayload.max_dogleg_deg_per_30m,3)
-  for(const s of result.segments){assert.ok(Math.abs(s.sliding_ratio*5-s.dogleg)<1e-8);assert.ok(Math.abs(s.sliding_ratio+s.composite_ratio-1)<1e-8)}
+  for(const s of result.segments){if(s.type==='直线'){assert.equal(s.sliding_ratio,0);assert.equal(s.composite_ratio,1)}else assert.ok(Math.abs(s.sliding_ratio*10+s.composite_ratio-s.dogleg)<1e-8);assert.ok(Math.abs(s.sliding_ratio+s.composite_ratio-1)<1e-8)}
+  assert.equal(result.drilling_response_audit.stage,'POST_PLANNING')
+  assert.ok(!('drilling_response' in result.solver_metadata.configuration))
   await page.until(`${state}.result.drilling_response_audit.passed`)
   await page.evaluate(`(()=>{[...document.querySelectorAll('[role=tab]')].find(e=>e.textContent==='结果方案').click();const e=document.querySelectorAll('.segment-results .el-collapse-item__header')[1];e?.click();e?.scrollIntoView({block:'center'})})()`)
   await new Promise(r=>setTimeout(r,700))

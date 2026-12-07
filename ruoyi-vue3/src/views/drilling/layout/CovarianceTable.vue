@@ -1,7 +1,7 @@
 <template>
   <div class="covariance-table">
     <el-table :data="rows" border size="small" max-height="360">
-      <el-table-column label="井深" min-width="130"><template #default="{row}"><QuantityInput quantity="md" :model-value="row.md" :min="0" :controls="false" @update:model-value="setDepth(row.index,$event)" /></template></el-table-column>
+      <el-table-column label="测深" min-width="130"><template #default="{row}"><QuantityInput quantity="md" :model-value="row.md" :min="0" :controls="false" @update:model-value="setDepth(row.index,$event)" /></template></el-table-column>
       <el-table-column v-for="entry in components" :key="entry.label" :label="entry.label" min-width="135"><template #default="{row}"><QuantityInput quantity="area" :model-value="row.matrix?.[entry.r]?.[entry.c]" :controls="false" @update:model-value="setComponent(row.index,entry.r,entry.c,$event)" /></template></el-table-column>
       <el-table-column label="操作" width="75" fixed="right"><template #default="{row}"><el-button link type="danger" :disabled="rows.length<=1" @click="remove(row.index)">删除</el-button></template></el-table-column>
     </el-table>

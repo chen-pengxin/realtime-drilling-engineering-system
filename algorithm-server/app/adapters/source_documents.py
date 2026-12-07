@@ -81,9 +81,27 @@ class ExtractedTrajectory:
  label:str=''
  def to_dict(self):return asdict(self)
 
-def extract_tables(rows,locator,metadata=None,kind='ACTUAL'):
+def extract_tables(rows,locator,metadata=None,kind='ACTUAL',*,_split_columns=True):
  from .survey_metadata import survey_metadata
  from app.shared.engineering_units import header_unit,convert_quantity,RATE_FIELDS,CANONICAL_UNITS
+ # Printed reports often place the continuation in a second column group.
+ # Each extraction retains its actual source columns for review and roundtrip.
+ if _split_columns:
+  for ri,header in enumerate(rows[:12]):
+   starts=[i for i,v in enumerate(header) if 'md' in columns([v])]
+   if len(starts)<2:continue
+   stops=starts[1:]+[max(map(len,rows),default=len(header))]
+   if not all({'md','inclination','azimuth'}<=columns(header[a:b]).keys() for a,b in zip(starts,stops)):continue
+   split=[]
+   for a,b in zip(starts,stops):
+    for table in extract_tables([r[a:b] for r in rows],locator,metadata,kind,_split_columns=False):
+     table.locator+=f':columns:{a+1}-{b}'
+     table.mapping={k:v+a for k,v in table.mapping.items()}
+     table.headers=list(map(str,header))
+     table.reference['column_layout_group']=f'{locator}:header:{ri+1}'
+     for row in table.rows:row['raw_cells']=[str(v if v is not None else '') for v in rows[row['source_row']-1]]
+     split.append(table)
+   return split
  tables=[];active=None;context=[]
  for ri,row in enumerate(rows):
   row=list(row)
@@ -95,6 +113,8 @@ def extract_tables(rows,locator,metadata=None,kind='ACTUAL'):
     numeric_station=all(active.mapping[k]<len(row) and math.isfinite(number(row[active.mapping[k]])) for k in ('md','inclination','azimuth'))
    except (ValueError,TypeError,IndexError):pass
   mapping={} if numeric_station else columns(row)
+  if {'md','inclination','azimuth'}<=mapping.keys() and re.search(r'日进尺|工作内容|本日主要工作',norm(''.join(map(str,row)))):
+   mapping={}
   if {'md','inclination','azimuth'}<=mapping.keys():
    if active and active.rows:tables.append(active)
    header=' '.join(str(v) for v in row)
@@ -115,7 +135,7 @@ def extract_tables(rows,locator,metadata=None,kind='ACTUAL'):
    # A second header row often carries units separately from field names.
    for key,col in active.mapping.items():
     if key not in CANONICAL_UNITS:continue
-    unit=str(row[col] or '').strip() if col<len(row) else ''
+    unit=(header_unit(row[col]) or str(row[col] or '').strip()) if col<len(row) else ''
     try:
      if unit:convert_quantity(1,key,unit)
      else:continue
@@ -214,7 +234,7 @@ def inspect_document(path,*,original_name=None,default_kind=None,selection=None)
   result['status']='REVIEW_REQUIRED'
  result.setdefault('timings',{})['parse_total_ms']=(time.perf_counter()-started)*1000
  result['metadata']['parse_timings']=result['timings']
- result['metadata']['business_parser_version']='source-business-2026.12.06.1'
+ result['metadata']['business_parser_version']='source-business-2026.12.07.1'
  from app.shared.engineering_units import current_custom_units
  result['metadata']['parser_custom_units']=current_custom_units()
  for trajectory in result.get('trajectories',[]):trajectory.setdefault('reference',{})['parser_custom_units']=current_custom_units()
@@ -361,6 +381,17 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
   if value not in (None,''):
    result['metadata'][key]=value
  result['metadata']['engineering_tables']=engineering_tables(result.get('document',{}),alltext,result['metadata'],extractions=block_extractions)
+ from .well_history_equipment import equipment_coverage
+ coverage=equipment_coverage(result.get('document',{}),result['metadata']['engineering_tables'])
+ result['metadata']['engineering_table_coverage']=coverage
+ unit_issues=[{'group':group,'locator':row.get('source_locator'),'source_row':row.get('source_row'),**issue} for group,rows in result['metadata']['engineering_tables'].items() if isinstance(rows,list) for row in rows for issue in row.get('_unit_issues',[])]
+ if unit_issues:
+  result['metadata']['engineering_unit_issues']=unit_issues
+  result['diagnostics'].append({'code':'ENGINEERING_UNIT_MISMATCH','message':f'工程表中有{len(unit_issues)}项原件单位未声明或与字段量纲不符，已保留原值并隔离数值'})
+ for item in coverage:
+  if item['status']=='REVIEW_REQUIRED':result['diagnostics'].append({'code':'ENGINEERING_TABLE_UNMAPPED','message':f"{item['source_locator']}：工程数据表尚未提取完整，请核对原件与字段映射",'group':item['group'],'locator':item['source_locator']})
+ if any(b.get('ocr') for b in result.get('document',{}).get('blocks',[])):
+  result['diagnostics'].append({'code':'OCR_REVIEW_REQUIRED','message':'扫描件识别结果需要对照原图核对数值和单位'})
  unit_metadata={}
  for group in ('design_nodes','design_details','survey'):
   locator=result['metadata']['engineering_tables'].get('locators',{}).get(group)
@@ -394,7 +425,7 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  timings['business_clean_and_identity_ms']=(time.perf_counter()-stage)*1000
  for table in tables:
   table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations')},**table.reference}
-  table.reference['business_parser_version']='source-business-2026.12.06.1'
+  table.reference['business_parser_version']='source-business-2026.12.07.1'
   if engineering.get('coordinate_system_text'):
    table.reference.setdefault('coordinate_system_text',engineering['coordinate_system_text'])
   if engineering.get('coordinate_datum_name'):

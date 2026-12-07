@@ -29,8 +29,14 @@
                 <el-descriptions-item label="构造位置">{{review?.metadata?.engineering?.structural_position||'—'}}</el-descriptions-item>
                 <el-descriptions-item label="开发区块">{{review?.metadata?.engineering?.block||'—'}}</el-descriptions-item>
                 <el-descriptions-item label="目标点">{{review?.metadata?.engineering?.target_metadata||'—'}}</el-descriptions-item>
-                <el-descriptions-item label="解析诊断" :span="2">{{source?.diagnostics_json||'无'}}</el-descriptions-item>
+                <el-descriptions-item label="解析诊断" :span="2">{{diagnosticText}}</el-descriptions-item>
               </el-descriptions>
+              <el-table v-if="review?.metadata?.engineering_table_coverage?.length" :data="review.metadata.engineering_table_coverage" border size="small" max-height="260" class="coverage-table">
+                <el-table-column prop="source_locator" label="来源定位" min-width="170"/>
+                <el-table-column label="数据类别" min-width="130"><template #default="{row}">{{equipmentLabels[row.group]||row.group}}</template></el-table-column>
+                <el-table-column prop="records" label="提取记录数" width="100"/>
+                <el-table-column label="核对状态" width="120"><template #default="{row}"><el-tag :type="row.status==='REVIEW_REQUIRED'?'warning':'info'">{{({EXTRACTED:'已提取',EMPTY:'原表无数值',REVIEW_REQUIRED:'需核对'})[row.status]||row.status}}</el-tag></template></el-table-column>
+              </el-table>
             </el-collapse-item>
           </el-collapse>
         </el-col>
@@ -51,8 +57,8 @@
               <el-table-column prop="locator" label="来源定位" min-width="200" show-overflow-tooltip />
               <el-table-column prop="kind" label="类型" width="90" />
               <el-table-column prop="row_count" label="测点数" width="80" />
-              <el-table-column prop="first_md" label="起始 MD" width="100" />
-              <el-table-column prop="last_md" label="末点 MD" width="100" />
+              <el-table-column prop="first_md" label="起始 测深" width="100" />
+              <el-table-column prop="last_md" label="末点 测深" width="100" />
               <el-table-column prop="import_status" label="使用状态" width="100" />
             </el-table>
             <div class="mapping-tip">测点表的表头、数据范围和列映射可在“字段映射”中修改；来源原件和已生成版本不会被覆盖。</div>
@@ -70,9 +76,11 @@
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import WellboreSelect from '@/views/drilling/layout/WellboreSelect.vue'
 import {computed,reactive,ref} from 'vue'
+import {equipmentLabels} from './equipmentColumns'
 import {sourceReview,confirmSourceReview} from '@/api/drillingRegistry'
 import {normalizeSourceIdentity,reviewScopeIdentity,parsedSourceRole} from '@/utils/sourceImport'
 const props=defineProps({fieldId:Number,deferTrajectory:Boolean}),emit=defineEmits(['confirmed'])
+const diagnosticText=computed(()=>{const raw=review.value?.diagnostics_json||source.value?.diagnostics_json;try{const rows=typeof raw==='string'?JSON.parse(raw):raw;return Array.isArray(rows)&&rows.length?rows.map(v=>v.message||v.code).join('；'):'无'}catch{return raw||'无'}})
 const sourceFieldId=computed(()=>Number(source.value?.source_field_id || source.value?.field_id) || props.fieldId)
 const scopeType=computed(()=>String(review.value?.metadata?.import_scope_type||'').toUpperCase())
 const lockBlock=computed(()=>['BLOCK','FIELD','WELL','WELLBORE'].includes(scopeType.value))
@@ -90,4 +98,4 @@ async function show(row){source.value=row;open.value=true;loading.value=true;err
 async function confirm(){if(!form.associationConfirmed||!form.parseConfirmed){error.value='请先勾选两个确认框';return}if(form.document_scope!=='FIELD'&&!form.well.trim()){error.value='请确认归属井；井场级资料请选择“井场级资料”并填写确认依据';return}saving.value=true;error.value='';try{const neighbors=form.neighborText.split(/[,，\s]+/).map(x=>x.trim()).filter(Boolean);const confirmed={...(props.deferTrajectory?{defer_trajectory:true}:{}),document_role:parsedSourceRole(review.value?.metadata?.document_role,review.value?.metadata?.trajectory_kind,source.value?.original_name),trajectory_kind:review.value?.metadata?.trajectory_kind,association_confirmed:true,data_parse_confirmed:true,document_scope:form.document_scope,block:form.block.trim(),field:form.field.trim(),well:form.well.trim(),wellbore:form.wellbore.trim(),engineering:{block:form.block.trim(),field:form.field.trim(),well:form.well.trim(),wellbore:form.wellbore.trim(),structural_position:form.structural_position,oilfield:form.oilfield,location:form.location,coordinate_datum_name:form.coordinate_datum_name,neighbor_candidates:neighbors},reference:{crs:form.crs||undefined,coordinate_datum_name:form.coordinate_datum_name||undefined,depth_datum:form.depth_datum||undefined,origin_north:form.origin_north,origin_east:form.origin_east},neighbor_candidates:neighbors};review.value=await confirmSourceReview(sourceFieldId.value,source.value.source_id,{status:'CONFIRMED',confirmed,note:note.value});emit('confirmed',review.value);open.value=false}catch(e){error.value=e.response?.data?.msg||e.message}finally{saving.value=false}}
 defineExpose({show})
 </script>
-<style scoped>.full{width:100%}.mb16{margin-bottom:16px}.confirm-tip{margin-left:10px;color:var(--el-text-color-secondary);font-size:12px}.evidence-collapse{width:100%;margin:2px 0 12px}.neighbor-box{width:100%;display:grid;gap:8px}.neighbor-box :deep(.el-checkbox-group){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;max-height:130px;overflow:auto}.neighbor-box :deep(.el-checkbox){margin-right:0}.suggested{font-size:12px;color:var(--el-color-primary)}.neighbor-warning{margin-top:4px}.mapping-tip{font-size:12px;color:var(--el-text-color-secondary);line-height:1.5;margin-top:6px}</style>
+<style scoped>.coverage-table{margin-top:12px}.full{width:100%}.mb16{margin-bottom:16px}.confirm-tip{margin-left:10px;color:var(--el-text-color-secondary);font-size:12px}.evidence-collapse{width:100%;margin:2px 0 12px}.neighbor-box{width:100%;display:grid;gap:8px}.neighbor-box :deep(.el-checkbox-group){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;max-height:130px;overflow:auto}.neighbor-box :deep(.el-checkbox){margin-right:0}.suggested{font-size:12px;color:var(--el-color-primary)}.neighbor-warning{margin-top:4px}.mapping-tip{font-size:12px;color:var(--el-text-color-secondary);line-height:1.5;margin-top:6px}</style>

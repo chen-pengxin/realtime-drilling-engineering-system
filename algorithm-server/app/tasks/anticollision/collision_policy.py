@@ -101,21 +101,25 @@ def _closest_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,nearby
              'distance_method':'closest','error_envelope_radius':float(boundary[i]),'net_distance':float(clearance[i]-boundary[i]),'sf':float(sf[i]),'operating_sf':float(sf[i])} for i in range(len(points))]
 
 
-def scan_policy(md, points, inc, azi, u, neighbor, model):
+def prepare_neighbor_geometry(offsets):
+    start,segment=offsets[:-1],np.diff(offsets,axis=0)
+    lengths2=np.einsum('ij,ij->i',segment,segment)
+    return start,segment,lengths2,cKDTree(start+segment/2),float(np.sqrt(lengths2).max())/2
+
+
+def scan_policy(md, points, inc, azi, u, neighbor, model, *, neighbor_geometry=None):
     from wellpath.geometry.arc import tangent
     nmd, offsets, nu = neighbor
-    start, segment = offsets[:-1], np.diff(offsets, axis=0)
-    lengths2 = np.einsum('ij,ij->i', segment, segment)
+    start,segment,lengths2,tree,half_length=neighbor_geometry or prepare_neighbor_geometry(offsets)
     nearby=None
     if model.distance_method=='closest':
         # Exact candidate bound, not a k-nearest approximation: any segment
         # improving upper has midpoint distance <= upper + half its length.
         # Thus uneven sampling and a long crossing segment cannot be missed.
-        tree=cKDTree(start+segment/2)
         guess=np.asarray(tree.query(points)[1],dtype=int)
         frac=np.clip(np.einsum('ij,ij->i',points-start[guess],segment[guess])/np.maximum(lengths2[guess],1e-30),0,1)
         upper=np.linalg.norm(points-start[guess]-frac[:,None]*segment[guess],axis=1)
-        nearby=tree.query_ball_point(points,upper+float(np.sqrt(lengths2).max())/2+1e-8,return_sorted=True)
+        nearby=tree.query_ball_point(points,upper+half_length+1e-8,return_sorted=True)
     rows = []
     method1 = recommended_radius(u['model']) if model.radius_method == 'auto' else model.radius_method
     method2 = recommended_radius(nu['model']) if model.radius_method == 'auto' else model.radius_method

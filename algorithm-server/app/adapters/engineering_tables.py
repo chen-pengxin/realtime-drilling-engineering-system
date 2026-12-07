@@ -8,7 +8,7 @@ def engineering_tables(document, text, metadata, *, extractions=None):
     from app.domain.engineering_identity import normalize_identity
     metadata = normalize_identity(metadata)
     result = {'basic': {}, 'targets': [], 'design_nodes': [], 'design_details': [], 'survey': [], 'target_points': [], 'locators': {}}
-    basic = result['basic']
+    basic = result['basic'];column_surveys={}
     summary_design_candidates, summary_actual_candidates = [], []
     for key, candidates in {
         'block': ('block',), 'field': ('field',),
@@ -434,8 +434,15 @@ def engineering_tables(document, text, metadata, *, extractions=None):
                 if key in ('design_nodes','design_details'):
                     result[key].extend(values)
                     result['locators'].setdefault(key,extraction.locator)
-                elif key == 'survey' and len(values)>len(result[key]):
-                    result[key]=sorted(values,key=lambda r:r['md']);result['locators'][key]=extraction.locator
+                elif key == 'survey':
+                    group=extraction.reference.get('column_layout_group')
+                    if group:
+                        column_surveys.setdefault(group,[]).extend(values)
+                    elif len(values)>len(result[key]):
+                        result[key]=sorted(values,key=lambda r:r['md']);result['locators'][key]=extraction.locator
+    for values in column_surveys.values():
+        if len(values)>len(result['survey']):
+            result['survey']=sorted(values,key=lambda r:r['md']);result['locators']['survey']=values[0]['source_locator']
     result['design_details']=sorted(result.get('design_details',[]),key=lambda r:r.get('md',0))
     result['design_nodes']=sorted(result.get('design_nodes',[]),key=lambda r:r.get('md',0))
     # Explicit subject form cells outrank whole-document matches, which also

@@ -55,7 +55,7 @@ class ReplanningScenariosTest {
  }
  @Test void drillingResponsesRemainIndependentOfSafetyLimitsAndSceneSnapshots(){
   var planning=(Map<String,Object>)DrillingAlgorithmDefaults.create().get("planning");
-  assertEquals(6.,((Number)planning.get("slidingCurvatureDegPer30m")).doubleValue());
+  assertEquals(10.,((Number)planning.get("slidingCurvatureDegPer30m")).doubleValue());
   var scenes=(Map<String,Object>)planning.get("scenarios");
   var deviation=(Map<String,Object>)scenes.get("DEVIATION");
   deviation.put("slidingCurvatureDegPer30m",5.);deviation.put("compositeCurvatureDegPer30m",1.);
@@ -64,7 +64,7 @@ class ReplanningScenariosTest {
   assertEquals(5.,((Number)selected.get("slidingCurvatureDegPer30m")).doubleValue());
   assertEquals(1.,((Number)selected.get("compositeCurvatureDegPer30m")).doubleValue());
   assertEquals(6.,((Number)selected.get("maxDoglegDegPer30m")).doubleValue());
-  assertEquals(6.,((Number)ReplanningScenarios.select(restored,"COLLISION").get("slidingCurvatureDegPer30m")).doubleValue());
+  assertEquals(10.,((Number)ReplanningScenarios.select(restored,"COLLISION").get("slidingCurvatureDegPer30m")).doubleValue());
   assertDoesNotThrow(()->ReplanningScenarios.validateProfiles(restored));
   deviation.put("compositeCurvatureDegPer30m",Double.NaN);
   assertThrows(IllegalArgumentException.class,()->ReplanningScenarios.validateProfiles(planning));

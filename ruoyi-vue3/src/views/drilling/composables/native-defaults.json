@@ -168,8 +168,8 @@
         },
         "maxInclinationRateDegPer30m": null,
         "maxAzimuthRateDegPer30m": null,
-        "slidingCurvatureDegPer30m": 6.0,
-        "compositeCurvatureDegPer30m": 0.0
+        "slidingCurvatureDegPer30m": 10.0,
+        "compositeCurvatureDegPer30m": 1.0
       },
       "DROP": {
         "solver": "ALL",
@@ -231,8 +231,8 @@
         },
         "maxInclinationRateDegPer30m": null,
         "maxAzimuthRateDegPer30m": null,
-        "slidingCurvatureDegPer30m": 6.0,
-        "compositeCurvatureDegPer30m": 0.0
+        "slidingCurvatureDegPer30m": 10.0,
+        "compositeCurvatureDegPer30m": 1.0
       },
       "TURN": {
         "solver": "ALL",
@@ -294,8 +294,8 @@
         },
         "maxInclinationRateDegPer30m": null,
         "maxAzimuthRateDegPer30m": null,
-        "slidingCurvatureDegPer30m": 6.0,
-        "compositeCurvatureDegPer30m": 0.0
+        "slidingCurvatureDegPer30m": 10.0,
+        "compositeCurvatureDegPer30m": 1.0
       },
       "HOLD": {
         "solver": "ALL",
@@ -357,8 +357,8 @@
         },
         "maxInclinationRateDegPer30m": null,
         "maxAzimuthRateDegPer30m": null,
-        "slidingCurvatureDegPer30m": 6.0,
-        "compositeCurvatureDegPer30m": 0.0
+        "slidingCurvatureDegPer30m": 10.0,
+        "compositeCurvatureDegPer30m": 1.0
       },
       "OBSTACLE": {
         "solver": "ALL",
@@ -420,8 +420,8 @@
         },
         "maxInclinationRateDegPer30m": 8,
         "maxAzimuthRateDegPer30m": 8,
-        "slidingCurvatureDegPer30m": 6.0,
-        "compositeCurvatureDegPer30m": 0.0
+        "slidingCurvatureDegPer30m": 10.0,
+        "compositeCurvatureDegPer30m": 1.0
       }
     },
     "surfaceDefaults": {
@@ -435,8 +435,8 @@
       "roundTargetLastSegment": "straight",
       "boxFirstTargetLastSegment": "arc"
     },
-    "slidingCurvatureDegPer30m": 6.0,
-    "compositeCurvatureDegPer30m": 0.0
+    "slidingCurvatureDegPer30m": 10.0,
+    "compositeCurvatureDegPer30m": 1.0
   },
   "prediction": {
     "predictionStep": 9.0,

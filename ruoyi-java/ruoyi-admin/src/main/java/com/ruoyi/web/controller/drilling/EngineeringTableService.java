@@ -36,11 +36,9 @@ public class EngineeringTableService {
       Object datum=versionRef.get("depth_datum");if(datum!=null&&!Set.of("未确认","UNKNOWN","未注明").contains(datum.toString()))basic.putIfAbsent("depth_datum",datum);
     }
     var reference=obj(b.get("reference_json"));
-    var equipment=new LinkedHashMap<String,Object>();
-    for(var source:sources){var sourceTables=obj(db.queryForObject("SELECT JSON_EXTRACT(metadata_json,'$.engineering_tables') FROM drilling_source_document WHERE source_id=?",String.class,source.get("source_id")));for(String key:EngineeringEquipmentData.GROUPS)if(sourceTables.get(key) instanceof List<?>)equipment.put(key,sourceTables.get(key));}
-    equipment.putAll(obj(reference.get("engineering_equipment")));
+    var equipment=EngineeringEquipmentMerge.merge(EngineeringEquipmentMerge.sources(db,b.get("well_id"),boreId),reference);
     basic.putAll(obj(reference.get("engineering_basic")));
-    var result=new LinkedHashMap<String,Object>();result.put("equipment",equipment);result.put("equipment_revision",NativeEngineSupport.hash(SurveyVersionMetadata.canonical(obj(reference.get("engineering_equipment")))));result.put("basic",basic);result.put("well_name",b.get("well_name"));
+    var result=new LinkedHashMap<String,Object>();result.put("equipment",equipment);result.put("equipment_revision",NativeEngineSupport.hash(SurveyVersionMetadata.canonical(equipment)));result.put("basic",basic);result.put("well_name",b.get("well_name"));
     result.put("drilled_md",db.queryForObject("SELECT COALESCE(MAX(s.max_md),0) FROM drilling_trajectory_head h JOIN drilling_survey_version s ON s.survey_version_id=h.survey_version_id WHERE h.wellbore_id=? AND h.trajectory_kind='ACTUAL'",Double.class,boreId));
     if(versionId!=null){
       var version=db.queryForList("SELECT t.*,s.source_file_id FROM drilling_trajectory_version t JOIN drilling_survey_version s ON s.survey_version_id=t.survey_version_id WHERE t.survey_version_id=? AND t.wellbore_id=?",versionId,boreId);
@@ -65,11 +63,12 @@ public class EngineeringTableService {
     var ref=obj(db.queryForObject("SELECT reference_json FROM drilling_wellbore WHERE wellbore_id=?",String.class,boreId));
     var equipment=obj(ref.get("engineering_equipment"));
     String expected=Objects.toString(body.get("expectedRevision"),"");
-    String current=NativeEngineSupport.hash(SurveyVersionMetadata.canonical(equipment));
+    String current=NativeEngineSupport.hash(SurveyVersionMetadata.canonical(EngineeringEquipmentMerge.merge(EngineeringEquipmentMerge.sources(db,b.get("well_id"),boreId),ref)));
     if(!expected.isBlank()&&!expected.equals(current))throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"工程数据已变更，请刷新后保存");
     var rows=EngineeringEquipmentData.validate(group,body.get("rows"));
     if(SurveyVersionMetadata.canonical(rows).equals(SurveyVersionMetadata.canonical(equipment.get(group))))return data(field,boreId,null);
     equipment.put(group,rows);ref.put("engineering_equipment",equipment);
+    var confirmed=new ArrayList<Object>(ref.get("engineering_equipment_confirmed_groups") instanceof List<?> list?list:List.of());if(!confirmed.contains(group))confirmed.add(group);ref.put("engineering_equipment_confirmed_groups",confirmed);
     db.update("UPDATE drilling_wellbore SET reference_json=?,update_time=NOW() WHERE wellbore_id=?",JSON.toJSONString(ref),boreId);
     db.update("INSERT INTO drilling_audit_log(field_id,action,resource_type,resource_id,detail_json,user_id) VALUES(?,'UPDATE_ENGINEERING_DATA','WELLBORE',?,?,?)",field,boreId,JSON.toJSONString(Map.of("group",group,"rows",rows,"previous",current)),ShiroUtils.getUserId());
     if("bha_runs".equals(group))automation.engineeringChanged(field,boreId);
@@ -120,8 +119,11 @@ public class EngineeringTableService {
     if(!incoming.isEmpty()){
       db.queryForList("SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id=? FOR UPDATE",bore);
       var ref=obj(db.queryForObject("SELECT reference_json FROM drilling_wellbore WHERE wellbore_id=?",String.class,bore));var equipment=obj(ref.get("engineering_equipment"));
-      boolean bhaChanged=incoming.containsKey("bha_runs")&&!equipment.containsKey("bha_runs");
-      for(var entry:incoming.entrySet())equipment.putIfAbsent(entry.getKey(),entry.getValue());ref.put("engineering_equipment",equipment);
+      var allSources=new ArrayList<>(EngineeringEquipmentMerge.sources(db,db.queryForObject("SELECT well_id FROM drilling_wellbore WHERE wellbore_id=?",Long.class,bore),bore));
+      allSources.add(Map.of("source_id",source,"engineering_tables",incoming));
+      var merged=EngineeringEquipmentMerge.merge(allSources,ref);
+      boolean bhaChanged=!SurveyVersionMetadata.canonical(equipment.get("bha_runs")).equals(SurveyVersionMetadata.canonical(merged.get("bha_runs")));
+      ref.put("engineering_equipment",merged);ref.put("engineering_equipment_import_cache",true);
       db.update("UPDATE drilling_wellbore SET reference_json=? WHERE wellbore_id=?",JSON.toJSONString(ref),bore);
       if(bhaChanged)automation.engineeringChanged(field,bore);
     }

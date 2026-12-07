@@ -116,10 +116,10 @@ def recognize_pillow_image(image, page=None):
 def scanned_tables(page, lines):
     """Locate ruled tables in scans; keep OCR cells separate from source text."""
     import numpy as np
-    from scipy.ndimage import binary_opening, label, find_objects
+    from scipy.ndimage import binary_opening, binary_dilation, label, find_objects
     image = page.to_image(resolution=130).original.convert('L')
     ink = np.asarray(image) < 160
-    horizontal = binary_opening(ink, structure=np.ones((1, max(30, image.width//20)), bool))
+    horizontal = binary_opening(ink, structure=np.ones((1, max(25, image.width//50)), bool))
     vertical = binary_opening(ink, structure=np.ones((max(20, image.height//100), 1), bool))
     regions, _ = label(horizontal | vertical)
     result = []
@@ -137,12 +137,16 @@ def scanned_tables(page, lines):
         if region is None:
             continue
         ys, xs = region
-        if xs.stop-xs.start < image.width*.35 or ys.stop-ys.start < 25:
+        if xs.stop-xs.start < image.width*.30 or ys.stop-ys.start < 25:
             continue
+        # A scanned border can break a few pixels before a ruled junction.
+        # Include that detached border when recovering the outermost cell.
+        ys=slice(max(0,ys.start-4),min(image.height,ys.stop+4))
+        xs=slice(max(0,xs.start-6),min(image.width,xs.stop+6))
         h = horizontal[ys, xs]
         v = vertical[ys, xs]
-        yy = [y+ys.start for y in centers(np.where(h.sum(axis=1) > h.shape[1]*.5)[0])]
-        xx = [x+xs.start for x in centers(np.where(v.sum(axis=0) > v.shape[0]*.2)[0])]
+        yy = [y+ys.start for y in centers(np.where(binary_dilation(h,structure=np.ones((5,1),bool)).sum(axis=1) > h.shape[1]*.5)[0])]
+        xx = [x+xs.start for x in centers(np.where(binary_dilation(v,structure=np.ones((1,5),bool)).sum(axis=0) > v.shape[0]*.2)[0])]
         if len(xx) < 3 or len(yy) < 2:
             continue
         rows = [['' for _ in xx[:-1]] for _ in yy[:-1]]
