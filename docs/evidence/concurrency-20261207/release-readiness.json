@@ -1,0 +1,25 @@
+{
+  "services": {
+    "algorithm": {
+      "running": true,
+      "ready": true
+    },
+    "java": {
+      "running": true,
+      "ready": true
+    },
+    "frontend": {
+      "running": true,
+      "ready": true
+    }
+  },
+  "latest_java_startup": {
+    "slow_sql_logged_at_error_level": 2,
+    "slow_sql_milliseconds": [
+      24628,
+      3128
+    ],
+    "other_error_lines": 0,
+    "scheduler_failures": 0
+  }
+}

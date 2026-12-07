@@ -35,6 +35,8 @@ from .schemas import (CollisionInput, CollisionNetworkInput, IncrementalSurveyIn
 
 app = FastAPI(title="Drilling Trajectory Algorithm Service", version="0.1.0")
 from .shared.service_security import AlgorithmServiceSecurity
+from .shared.concurrency import AlgorithmWorkAdmission, admission
+app.add_middleware(AlgorithmWorkAdmission)
 app.add_middleware(AlgorithmServiceSecurity)
 realtime_ingest = RealtimeIngestService()
 _service_started_monotonic = time.monotonic()
@@ -96,6 +98,8 @@ async def _memory_sampler() -> None:
 def warm_replanning_workers():
     # Process imports and native numerical modules are paid during service
     # startup, so the 30-second online wait measures the numerical task.
+    import anyio.to_thread
+    anyio.to_thread.current_default_thread_limiter().total_tokens = admission.thread_tokens
     from .tasks.replanning.execution import warm_planning_workers
     from .service_roles import role
     if role() in {'all','planning'}:warm_planning_workers()
@@ -132,6 +136,7 @@ def health():
     baseline_available = growth is not None
     return {
         "status": "UP",
+        "concurrency": admission.snapshot(),
         "service": "algorithm-server",
         "role": __import__('app.service_roles',fromlist=['role']).role(),
         "uptime_seconds": round(uptime_seconds, 3),

@@ -1,6 +1,7 @@
 """System-named inference, immutable model versions and causal incremental learning."""
 from pathlib import Path
-import json,hashlib,math,os,time,threading,uuid,copy
+import json,hashlib,math,os,time,threading,uuid,copy,queue
+from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from .package.src.attitude.predict_api import Online
@@ -33,7 +34,7 @@ def canonical_stations(values):
 class Runtime:
  def __init__(self,state_root=None):
   self.root=Path(state_root or os.getenv('DRILLING_ATTITUDE_STATE_ROOT',str(Path.home()/'.ruoyi/prediction-models/attitude-v1')))
-  self.lock=threading.RLock();self.cache={};self.jobs={};self.pool=ThreadPoolExecutor(max_workers=1,thread_name_prefix='attitude-training')
+  self.lock=threading.RLock();self.cache={};self.inference_pools={};self.jobs={};self.pool=ThreadPoolExecutor(max_workers=1,thread_name_prefix='attitude-training')
  def manifest(self):
   path=self.root/'versions.json'
   if path.is_file():return json.loads(path.read_text())
@@ -63,6 +64,26 @@ class Runtime:
     if len(self.cache)>=3:self.cache.pop(next(iter(self.cache)))
     self.cache[version]=Online(str(path))
    return self.cache[version]
+ @contextmanager
+ def inference_model(self,version):
+  # Each checked-out copy owns the model's mutable numerical caches.
+  with self.lock:
+   pool=self.inference_pools.get(version)
+   if pool is None:
+    if len(self.inference_pools)>=3:self.inference_pools.pop(next(iter(self.inference_pools)))
+    pool=queue.LifoQueue()
+    for _ in range(max(1,min(16,int(os.getenv('DRILLING_ATTITUDE_INFERENCE_WORKERS','4'))))):pool.put(None)
+    self.inference_pools[version]=pool
+  try:model=pool.get(timeout=10)
+  except queue.Empty as exc:raise RuntimeError('姿态预测资源正忙，请稍后重试') from exc
+  try:
+   if model is None:
+    with self.lock:
+     path=self.path(version)
+     if hashlib.sha256(path.read_bytes()).hexdigest()!=self.manifest()['versions'][version]['sha256']:raise ValueError('模型权重哈希与登记版本不一致')
+     model=Online(str(path))
+   yield model
+  finally:pool.put(model)
  def infer(self,payload):
   if payload.get('device') not in (None,'cpu','auto'):raise ValueError('当前钻头姿态模型使用CPU推理')
   start=time.perf_counter();rows=canonical_stations(payload.get('stations') or []);offset=finite(payload.get('sensor_offset_m',10),'测斜传感器距钻头距离')
@@ -89,8 +110,8 @@ class Runtime:
   for row in payload.get('bha_runs') or []:
    runs.append({'id':row.get('bha_id',''), 'a':float(row['from_md']),'b':float(row['to_md']),'hole':row.get('hole_diameter_mm',np.nan),'motor_od':row.get('motor_od_mm',np.nan),'n_stab':row.get('stabilizer_count',0),'stab_od':row.get('stabilizer_diameter_mm',np.nan),'stab_pos':row.get('stabilizer_distance_from_bit_m',np.nan),'L0':offset})
   tops=[(float(row['base_tvd']),str(row['formation'])) for row in payload.get('formation_tops') or []]
-  with self.lock:
-   output=self.model(version).predict(stations=[(r['md'],r['inclination'],r['azimuth']) for r in known],D_bit=bit,horizons=horizons,L0=offset,ops=operations,daily=daily,runs=runs or None,tops=tops,plan=plan or None,plan_tgt_md=payload.get('design_target_md'),name=str(payload.get('wellbore_id') or 'system'))
+  with self.inference_model(version) as model:
+   output=model.predict(stations=[(r['md'],r['inclination'],r['azimuth']) for r in known],D_bit=bit,horizons=horizons,L0=offset,ops=operations,daily=daily,runs=runs or None,tops=tops,plan=plan or None,plan_tgt_md=payload.get('design_target_md'),name=str(payload.get('wellbore_id') or 'system'))
   last=known[-1];anchor={k:finite(last.get(k, (payload.get('current_pose') or {}).get(k)),k) for k in ('north','east','tvd')}
   seed={k:last[k] for k in ('md','inclination','azimuth')};points=[]
   for h in horizons:

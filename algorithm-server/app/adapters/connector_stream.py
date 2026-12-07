@@ -19,6 +19,10 @@ from urllib.parse import urlparse
 
 _SESSIONS = {}
 _LOCK = threading.RLock()
+_SESSION_LOCKS = [threading.RLock() for _ in range(64)]
+
+def _session_lock(key):
+    return _SESSION_LOCKS[int.from_bytes(hashlib.sha256(str(key).encode()).digest()[:4], "big") % len(_SESSION_LOCKS)]
 
 
 def _path():
@@ -190,14 +194,18 @@ class Session:
 
 def read_stream(payload):
     identity = _identity(payload)
-    with _LOCK:
-        session = _SESSIONS.get(payload['sessionKey'])
+    # Socket close/join and SQLite startup must not hold the registry lock.
+    with _session_lock(payload['sessionKey']):
+        with _LOCK:
+            session = _SESSIONS.get(payload['sessionKey'])
+            for key, old in list(_SESSIONS.items()):
+                if not old.thread.is_alive():_SESSIONS.pop(key, None)
         if session and (session.identity != identity or not session.thread.is_alive()):
             session.close()
             session = None
         if session is None:
             session = Session(payload, identity)
-            _SESSIONS[payload['sessionKey']] = session
+            with _LOCK:_SESSIONS[payload['sessionKey']] = session
         session.renew()
     cursor = payload.get('cursor') or {}
     ack = max(0, int(cursor.get('sequence', 0))) if cursor.get('stream') == identity else 0
@@ -227,12 +235,13 @@ def read_stream(payload):
 
 
 def stop_stream(key):
-    with _LOCK:
-        session = _SESSIONS.pop(key, None)
-    if session:
-        session.close()
-        session.thread.join(timeout=5)
-        if session.thread.is_alive():raise TimeoutError('接入线程尚未停止')
+    with _session_lock(key):
+        with _LOCK:
+            session = _SESSIONS.pop(key, None)
+        if session:
+            session.close()
+            session.thread.join(timeout=5)
+            if session.thread.is_alive():raise TimeoutError('接入线程尚未停止')
 
 
 def reset_stream(key):

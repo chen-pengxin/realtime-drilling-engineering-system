@@ -9,6 +9,7 @@ import com.ruoyi.web.controller.drilling.centers.CenterTaskSnapshots;
 
 /** Shared task persistence, invoked only after manual or worker input binding. */
 @Service
+@org.springframework.context.annotation.DependsOn("sourceRegistrySupport")
 public class AlgorithmResultStore {
     private final JdbcTemplate jdbc;
     @org.springframework.beans.factory.annotation.Autowired(required=false) private EngineeringConfigService engineeringConfigs;
@@ -37,7 +38,7 @@ public class AlgorithmResultStore {
         else finalize.run();
     }
     public AlgorithmResultStore(JdbcTemplate jdbc,CenterTaskSnapshots snapshots){this.jdbc=jdbc;this.centerSnapshots=snapshots;}
-    @jakarta.annotation.PostConstruct public void initializeProfileBlocks(){CollisionProfileBlocks.initialize(jdbc);}
+    @jakarta.annotation.PostConstruct public void initializeProfileBlocks(){CollisionProfileBlocks.initialize(jdbc);CollisionAlarmWriter.initialize(jdbc);}
     @Transactional public void save(String type,Map<String,Object> input,Map<String,Object> output,String by){
         actor.set(by);escalateOnly.set(Boolean.TRUE.equals(input.get("_escalate_only")));
         try{if("REPLANNING".equals(type))persistPlan(input,output);else persistCollisionNetwork(input,output);}
@@ -107,7 +108,7 @@ public class AlgorithmResultStore {
         var activeVersions=new HashSet<Long>();var activeAlarms=new HashMap<Long,Map<String,Object>>();
         if(publishSource&&!Boolean.FALSE.equals(payload.get("_publish_alarms"))&&(!evaluated.isEmpty()||(!Boolean.TRUE.equals(escalateOnly.get())&&!screened.isEmpty()))) {
             Long referenceBore=jdbc.queryForObject("SELECT wellbore_id FROM drilling_trajectory_version WHERE survey_version_id=?",Long.class,referenceSurveyId);
-            jdbc.queryForList("SELECT b.wellbore_id FROM drilling_wellbore b JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? ORDER BY b.wellbore_id FOR UPDATE",fieldId);
+            CollisionAlarmWriter.lockReference(jdbc,fieldId,referenceBore);
             String alarmCode="DESIGN".equals(evaluationScope)?"DESIGN_COLLISION_NOTICE":"PREDICTED".equals(evaluationScope)?"PREDICTED_COLLISION":"ANTI_COLLISION_RISK";
             for(var row:jdbc.queryForList("SELECT v.survey_version_id,a.alarm_id,a.current_level,a.alarm_code,a.neighbor_wellbore_id,a.reference_wellbore_id FROM drilling_alarm a JOIN drilling_trajectory_version v ON v.wellbore_id=a.neighbor_wellbore_id AND v.trajectory_kind=a.neighbor_trajectory_kind WHERE a.field_id=? AND a.reference_wellbore_id=? AND a.status IN ('OPEN','ACKNOWLEDGED') AND (a.alarm_code=CASE WHEN ?='ANTI_COLLISION_RISK' AND a.neighbor_trajectory_kind<>'ACTUAL' THEN 'DESIGN_COLLISION_NOTICE' ELSE ? END OR (?='ANTI_COLLISION_RISK' AND a.neighbor_trajectory_kind='ACTUAL' AND a.alarm_code='ANTI_COLLISION_RED')) ORDER BY a.alarm_id DESC",fieldId,referenceBore,alarmCode,alarmCode,alarmCode)){
               Long version=requiredLongFromValue(row.get("survey_version_id"));activeVersions.add(version);activeAlarms.putIfAbsent(version,row);

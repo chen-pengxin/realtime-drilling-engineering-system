@@ -35,9 +35,10 @@ class CollisionAlarmPersistenceTest {
       @Override public int update(String sql,Object... args) { updates.add(sql);return 1; }
     };
     CollisionAlarmWriter.resolveScreened(db,13L,100L,201L,"ANTI_COLLISION_RISK","{}",500);
-    assertEquals(2,updates.size());
-    assertTrue(updates.get(0).contains("current_level='BLUE',status='RESOLVED'"));
-    assertTrue(updates.get(1).startsWith("INSERT INTO drilling_alarm_notification"));
+    assertEquals(3,updates.size());
+    assertTrue(updates.get(0).startsWith("INSERT INTO drilling_alarm_reference_guard"));
+    assertTrue(updates.get(1).contains("current_level='BLUE',status='RESOLVED'"));
+    assertTrue(updates.get(2).startsWith("INSERT INTO drilling_alarm_notification"));
     assertTrue(updates.stream().noneMatch(sql->sql.startsWith("DELETE")),"业务风险记录必须保留");
   }
 

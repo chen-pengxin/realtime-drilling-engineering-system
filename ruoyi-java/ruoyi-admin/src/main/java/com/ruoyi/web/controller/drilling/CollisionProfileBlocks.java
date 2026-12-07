@@ -55,7 +55,7 @@ final class CollisionProfileBlocks {
     var expected=new LinkedHashSet<String>();
     for(var pair:AutomationInputs.rows(result.get("results")))for(var block:AutomationInputs.rows(pair.get("profile_blocks")))expected.add(String.valueOf(block.get("key")));
     var keys=new ArrayList<>(expected);int found=0;
-    for(int start=0;start<keys.size();start+=500){var batch=keys.subList(start,Math.min(start+500,keys.size()));found+=db.queryForObject("SELECT COUNT(*) FROM drilling_collision_profile_block WHERE block_key IN ("+String.join(",",Collections.nCopies(batch.size(),"?"))+")",Integer.class,batch.toArray());}
+    for(int start=0;start<keys.size();start+=500){var batch=keys.subList(start,Math.min(start+500,keys.size()));found+=db.queryForList("SELECT block_key FROM drilling_collision_profile_block WHERE block_key IN ("+String.join(",",Collections.nCopies(batch.size(),"?"))+") FOR SHARE",String.class,batch.toArray()).size();}
     if(found!=expected.size())throw new IllegalArgumentException("防碰明细块不完整，结果未发布");
   }
   static Map<String,Object> persistedPair(Map<?,?> pair) {

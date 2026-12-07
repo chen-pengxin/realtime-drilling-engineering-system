@@ -137,6 +137,9 @@ public class DrillingAccountPolicy {
             String key=path.substring("/api/drilling/centers/".length()).split("/")[0];
             return Set.of("alerts","history","quality","reports","connectors","versions").contains(key)?List.of(key):List.of();
         }
+        if(path.equals("/api/drilling/library/tree")) return List.of("catalog", "surveys", "versions", "realtime", "anticollision", "prediction", "replanning", "connectors");
+        if(path.matches("/api/drilling/fields/\\d+/automation/(status|latest|events|notifications(/.*)?)")) return List.of("realtime", "anticollision", "prediction", "replanning", "alerts");
+        if(path.matches("/api/algorithm/engine/(catalog|tool-parameters|validate)")) return List.of("surveys", "anticollision", "replanning", "realtime", "prediction", "config");
         if(path.startsWith("/api/train/")) return List.of("models");
         if(path.startsWith("/api/algorithm/anti-collision")) return List.of("anticollision", "realtime", "replanning");
         if(path.startsWith("/api/algorithm/trajectory-plan")) return List.of("replanning");
@@ -156,6 +159,8 @@ public class DrillingAccountPolicy {
         return List.of();
     }
     public List<String> requiredWriteModules(String path) {
+        if(path.matches("/api/drilling/fields/\\d+/automation/(ensure-collision|notifications/(read-batch|\\d+/read))")) return List.of("realtime", "anticollision", "prediction", "replanning", "alerts");
+        if(path.equals("/api/algorithm/engine/validate")) return List.of("surveys", "anticollision", "replanning", "realtime", "prediction", "config");
         if(path.startsWith("/api/algorithm/anti-collision")) return List.of("anticollision", "realtime");
         if(path.startsWith("/api/algorithm/trajectory-plan")) return List.of("replanning");
         if(path.startsWith("/api/algorithm/realtime")) return List.of("realtime-data", "realtime");

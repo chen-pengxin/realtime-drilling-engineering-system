@@ -31,6 +31,7 @@ class AutomationDispatchTest {
         assertTrue(sql.startsWith("SELECT COUNT(*) FROM drilling_trajectory_head"));
         assertEquals(71L,args[2]);return type.cast(1);
       }
+      @Override public <T> List<T> queryForList(String sql,Class<T> type,Object... args) {assertTrue(sql.startsWith("SELECT job_id FROM drilling_automation_job"));return List.of();}
       @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {
         if(sql.startsWith("SELECT * FROM drilling_automation_event"))
           return List.of(Map.of("event_id",7L,"field_id",13L,"wellbore_id",10L,"survey_version_id",71L,"event_type","VERSION_CHANGED","trajectory_kind","ACTUAL"));
@@ -88,6 +89,7 @@ class AutomationDispatchTest {
         assertTrue(sql.contains("AND wellbore_id=? AND event_type=?"));
         assertEquals(13L,args[0]);assertEquals("NEIGHBORS_CHANGED",args[2]);return type.cast(0);
       }
+      @Override public <T> List<T> queryForList(String sql,Class<T> type,Object... args){assertTrue(sql.startsWith("SELECT job_id FROM drilling_automation_job"));return List.of();}
       @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
         if(sql.startsWith("SELECT event_id FROM drilling_automation_event"))return List.of(Map.of("event_id",args[0]));
         assertTrue(sql.contains("AND b.wellbore_id=?"),"不能查询整个井场或发现其他井的邻井");
@@ -116,6 +118,7 @@ class AutomationDispatchTest {
         assertTrue(sql.contains("IS_USED_LOCK"));return type.cast(false);
       }
       @Override public List<Map<String,Object>> queryForList(String sql) { return queryForList(sql,new Object[0]); }
+      @Override public <T> List<T> queryForList(String sql,Class<T> type,Object... args) {assertTrue(sql.startsWith("SELECT job_id FROM drilling_automation_job"));return List.of();}
       @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {
         return List.of(Map.of("field_id",13L));
       }
@@ -168,20 +171,23 @@ class AutomationDispatchTest {
     assertEquals("UNKNOWN",AutomationCoordinator.riskLevel("COLLISION",Map.of("maximum_md",1199.),result));
   }
 
-  @Test void backgroundFanoutYieldsWhileLiveReceiveToCollisionWorkIsPending() throws Exception {
-    boolean[] primary={true};var claimed=new ArrayList<String>();
+  @Test void dependentPreparationAndLivePreparationHaveIndependentRunnableQueues() throws Exception {
+    var queries=new ArrayList<String>();
     var db=new JdbcTemplate(){
       @Override public <T>T queryForObject(String sql,Class<T> type,Object... args){
-        assertTrue(sql.startsWith("SELECT EXISTS"));return type.cast(primary[0]);
+        throw new AssertionError("实时等待事件不能全局阻塞其他井的准备任务");
       }
-      @Override public List<Map<String,Object>> queryForList(String sql){claimed.add(sql);return List.of();}
-      @Override public List<Map<String,Object>> queryForList(String sql,Object... args){claimed.add(sql);return List.of();}
+      @Override public List<Map<String,Object>> queryForList(String sql){queries.add(sql);return List.of();}
+      @Override public <T> List<T> queryForList(String sql,Class<T> type,Object... args){assertTrue(sql.startsWith("SELECT job_id FROM drilling_automation_job"));return List.of();}
+      @Override public List<Map<String,Object>> queryForList(String sql,Object... args){queries.add(sql);return List.of();}
     };
     try(var unused=new CoordinatorClose(new AutomationCoordinator(db,transactions(),null,null,null,null,null,null,null))){
       var claim=AutomationCoordinator.class.getDeclaredMethod("claim",boolean.class,boolean.class);claim.setAccessible(true);
-      assertNull(claim.invoke(unused.coordinator,true,false));assertTrue(claimed.isEmpty(),"后台邻井任务不能与当前实时任务争用数值资源");
-      assertNull(claim.invoke(unused.coordinator,true,true));assertEquals(1,claimed.size(),"当前实时井不能被后台等待挡住");
-      primary[0]=false;assertNull(claim.invoke(unused.coordinator,true,false));assertEquals(2,claimed.size(),"实时扫描结束后继续刷新依赖邻井");
+      assertNull(claim.invoke(unused.coordinator,true,false));
+      assertNull(claim.invoke(unused.coordinator,true,true));
+      assertEquals(2,queries.size());
+      assertTrue(queries.get(0).contains("NOT (e.wellbore_id=j.wellbore_id AND e.timing_json IS NOT NULL)"));
+      assertTrue(queries.stream().allMatch(q->q.contains("busy.stage=j.stage AND busy.status='RUNNING'")));
     }
   }
 }

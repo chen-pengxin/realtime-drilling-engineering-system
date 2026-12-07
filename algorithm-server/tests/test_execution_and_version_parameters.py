@@ -243,3 +243,28 @@ def test_coordinate_reduction_preserves_source_and_adjusts_datum():
     assert stations[0].tvd==pytest.approx(-25)
     assert stations[0].azimuth==pytest.approx(19)
     assert abs(stations[0].east-500000)>1
+
+
+def test_concurrent_all_jobs_use_separate_numerical_pools(monkeypatch):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    from app.tasks.replanning import execution
+    pools = execution._PlanningRacePools(2, 1)
+    monkeypatch.setattr(execution, '_all_persistent_workers', pools)
+    entered = threading.Barrier(2)
+    lock = threading.Lock()
+    owners = {}
+    def run(pool, payload, seconds, cancelled=None, deadline=None):
+        with lock:
+            first = id(pool) not in owners
+            owners.setdefault(id(pool), set()).add(payload['test_job'])
+        if first:
+            entered.wait(3)
+        return {'status':'SUCCESS', 'feasible_solution':True, 'trajectory':[{'md':payload['test_job']}], 'segments':[]}
+    monkeypatch.setattr(execution._PersistentWorkerPool, 'run', run)
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        results = list(workers.map(lambda i:execution._run_all_algorithms({'test_job':i}, 5), [1, 2]))
+    assert len(owners) == 2
+    assert all(len(jobs) == 1 for jobs in owners.values())
+    assert [r['trajectory'][0]['md'] for r in results] == [1, 2]
+    assert pools.available.qsize() == 2

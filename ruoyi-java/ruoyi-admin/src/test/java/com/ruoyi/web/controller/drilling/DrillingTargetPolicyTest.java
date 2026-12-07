@@ -111,6 +111,7 @@ class DrillingTargetPolicyTest {
       var states=new ArrayList<String>();
       var db=new JdbcTemplate() {
         @Override public List<Map<String,Object>> queryForList(String sql,Object... args) {
+          if(sql.startsWith("SELECT well_id FROM drilling_well"))return List.of(Map.of("well_id",20L));
           if(sql.startsWith("SELECT b.engineering_status"))return List.of(version("COMPLETED"));
           assertTrue(sql.startsWith("SELECT job_id"));return List.of(Map.of("job_id",7L));
         }
@@ -139,6 +140,7 @@ class DrillingTargetPolicyTest {
           reads.add(sql);
           if(sql.contains("t.survey_version_id=?"))return List.of(version("DRILLING"));
           assertTrue(sql.endsWith("FOR SHARE"),"发布前必须读取最新已提交状态，不能重用事务旧快照");
+          if(sql.startsWith("SELECT well_id FROM drilling_well")){assertArrayEquals(new Object[]{59L},args);return List.of(Map.of("well_id",20L));}
           assertArrayEquals(new Object[]{3L,59L},args);return List.of(version("COMPLETED"));
         }
         @Override public int update(String sql,Object... args){throw new AssertionError("完钻后的迟到结果不能发布");}
@@ -149,7 +151,7 @@ class DrillingTargetPolicyTest {
       var engine=PredictionTaskController.class.getDeclaredField("nativeEngine");engine.setAccessible(true);
       engine.set(controller,new NativeEngineSupport(db){@Override public Map<String,Object> config(Long field){return Map.of();}});
       var error=assertThrows(IllegalArgumentException.class,()->controller.create("{\"field_id\":3,\"well_id\":20,\"survey_version_id\":143}"));
-      assertTrue(error.getMessage().contains("不再发布"));assertEquals(2,reads.size());
+      assertTrue(error.getMessage().contains("不再发布"));assertEquals(3,reads.size());
     }finally{beanFactory.set(null,previous);}
   }
 }

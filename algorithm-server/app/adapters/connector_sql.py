@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 import math
+import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -140,7 +142,18 @@ def read_database(payload: dict, limit: int) -> dict:
     values = values[:limit]
     received_at = int(time.time() * 1000)
     records = []
+    rejected = list((payload.get('cursor') or {}).get('rejected_rows') or [])[-256:]
+    source_depths = [backfill_last if is_backfill else source_last]
     for row in values:
+        fingerprint = hashlib.sha256(json.dumps(list(row), default=str, ensure_ascii=False).encode()).hexdigest()
+        if fingerprint in rejected:
+            continue
+        try:
+            source_depth = float(row[0])
+            if math.isfinite(source_depth):
+                source_depths.append(source_depth)
+        except (ValueError, TypeError, OverflowError):
+            pass
         try:
             record = {"md": float(row[0]) * length_factor,
                       "inclination": float(row[1]) * angle_factor,
@@ -150,6 +163,7 @@ def read_database(payload: dict, limit: int) -> dict:
             if not all(math.isfinite(float(record[key])) for key in ("md", "inclination", "azimuth")):
                 raise ValueError("测斜数值不是有限数")
         except (TypeError, ValueError, OverflowError) as exc:
+            rejected.append(fingerprint)
             record = {"_parse_error": f"数据库测点解析失败：{exc}",
                       "_raw": [str(value)[:500] for value in row]}
         records.append(record)
@@ -158,7 +172,8 @@ def read_database(payload: dict, limit: int) -> dict:
     # make a one-row poll repeat the SAME record indefinitely.
     next_cursor = {
         "md": max((r["md"] for r in records if "md" in r), default=last),
-        "source_md": float(values[-1][0]) if values and not is_backfill else source_last,
+        "source_md": max(source_depths) if not is_backfill else source_last,
+        "rejected_rows": rejected[-256:],
         "source_timestamp": str(records[-1].get("timestamp")) if records and timestamp_column and not is_backfill else None,
         "backfill_supported": bool(timestamp_column),
         "backfill_count": len(records) if is_backfill else 0,
@@ -166,7 +181,10 @@ def read_database(payload: dict, limit: int) -> dict:
     if is_backfill:
         next_backfill = dict(backfill)
         if values:
-            next_backfill["source_md"] = float(values[-1][0])
+            try:
+                next_backfill["source_md"] = float(values[-1][0])
+            except (ValueError, TypeError, OverflowError):
+                next_backfill["source_md"] = max(source_depths)
             next_backfill["timestamp"] = str(values[-1][3])
         if has_more_backfill:
             next_cursor["backfill"] = next_backfill

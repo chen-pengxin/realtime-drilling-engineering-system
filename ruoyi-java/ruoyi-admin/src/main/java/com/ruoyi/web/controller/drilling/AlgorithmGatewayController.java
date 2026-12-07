@@ -291,7 +291,7 @@ public class AlgorithmGatewayController
         if(boreId!=null)source += ":wellbore:"+boreId;
         if (source.length() > 255) throw new IllegalArgumentException("source must be at most 255 characters");
         final String streamSource=source;
-        RealtimeInputCounts inputCounts = transactions.execute(tx -> persistRealtimeInputs(payload, fieldId, wellId, streamSource));
+        RealtimeInputCounts inputCounts = transactions.execute(tx -> {requireConnectorLease(payload,fieldId);return persistRealtimeInputs(payload, fieldId, wellId, streamSource);});
 
         List<Map<String, Object>> pendingEvents = jdbc.queryForList("""
                 SELECT raw_event_json FROM drilling_realtime_ingest_event
@@ -304,6 +304,7 @@ public class AlgorithmGatewayController
 
         Map<String, Object> outbound = new LinkedHashMap<>(payload);
         outbound.remove("wellbore_id");
+        outbound.remove("_connector_lease");
         outbound.put("source",source);
         outbound.put("events", events);
         // The inbox is the durable source of truth.  Ask FastAPI to replay
@@ -325,8 +326,10 @@ public class AlgorithmGatewayController
         accepted.addAll(loadRealtimeReadyEvents(fieldId, wellId, source));
         List<Map<String, Object>> eventsToCommit = uniqueRealtimeEvents(accepted, source, wellId);
         long persistenceStarted=System.nanoTime();
-        Long committedVersion = eventsToCommit.isEmpty() ? null : transactions.execute(status ->
-                persistRealtimeSurvey(fieldId, wellId, boreId, streamSource, eventsToCommit, actor));
+        Long committedVersion = eventsToCommit.isEmpty() ? null : transactions.execute(status -> {
+                requireConnectorLease(payload,fieldId);
+                return persistRealtimeSurvey(fieldId, wellId, boreId, streamSource, eventsToCommit, actor);
+        });
         result.put("timings",Map.of("gateway_validation_and_inbox_ms",(normalizerStarted-ingestionStarted)/1_000_000.0,"normalization_roundtrip_ms",(normalizerFinished-normalizerStarted)/1_000_000.0,"deduplication_ms",(persistenceStarted-normalizerFinished)/1_000_000.0,"version_transaction_commit_ms",(System.nanoTime()-persistenceStarted)/1_000_000.0,"gateway_total_ms",(System.nanoTime()-ingestionStarted)/1_000_000.0));
         result.put("duplicate_events", number(result.get("duplicates"), 0.0) + inputCounts.duplicates());
         result.put("gateway_invalid_count", inputCounts.invalid());
@@ -337,6 +340,12 @@ public class AlgorithmGatewayController
         HttpHeaders resultHeaders=new HttpHeaders();resultHeaders.putAll(response.getHeaders());resultHeaders.setContentLength(resultBytes.length);
         return ResponseEntity.status(response.getStatusCode()).headers(resultHeaders).body(resultBytes);
         }
+    }
+
+    private void requireConnectorLease(Map<String,Object> payload,Long fieldId){
+        if(!(payload.get("_connector_lease") instanceof Map<?,?> lease))return;
+        if(jdbc.queryForList("SELECT connector_id FROM drilling_realtime_connector WHERE connector_id=? AND field_id=? AND run_owner=? AND run_lease_until>CURRENT_TIMESTAMP(3) FOR SHARE",lease.get("id"),fieldId,lease.get("owner")).isEmpty())
+            throw new com.ruoyi.web.controller.drilling.centers.ConnectorRunLease.Lost();
     }
 
     /** Backfill a missing design audit from immutable plan/version data. Never

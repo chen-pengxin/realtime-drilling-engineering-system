@@ -185,3 +185,23 @@ def test_health_exposes_uptime_and_process_memory_observation():
         'PROCESS_RSS_PROC', 'PROCESS_RSS_PSUTIL', 'PROCESS_RSS_HIGH_WATER_FALLBACK', 'UNAVAILABLE'
     }
     assert result['memory_growth_24h_pct'] is None or isinstance(result['memory_growth_24h_pct'], float)
+
+
+def test_invalid_database_depth_is_isolated_and_does_not_poison_cursor(tmp_path, monkeypatch):
+    import sqlite3
+    from app.adapters.connector_sql import read_database
+    monkeypatch.setenv('DRILLING_SQLITE_ROOT', str(tmp_path))
+    path = tmp_path / 'malformed.sqlite'
+    with sqlite3.connect(path) as db:
+        db.execute('CREATE TABLE survey(md, inclination, azimuth)')
+        db.executemany('INSERT INTO survey VALUES(?,?,?)', [(10, 2, 20), ('bad', 2, 20)])
+    payload = {'type':'SQLITE', 'endpoint':'sqlite:///' + str(path), 'config':{}}
+    first = read_database(payload, 100)
+    assert first['records'][0]['md'] == 10
+    assert first['records'][1]['_parse_error']
+    assert first['cursor']['source_md'] == 10
+    payload['cursor'] = first['cursor']
+    assert read_database(payload, 100)['records'] == []
+    with sqlite3.connect(path) as db:
+        db.execute('INSERT INTO survey VALUES(20, 3, 21)')
+    assert read_database(payload, 100)['records'][0]['md'] == 20

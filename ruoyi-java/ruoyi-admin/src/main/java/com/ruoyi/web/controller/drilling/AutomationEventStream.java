@@ -13,6 +13,8 @@ public class AutomationEventStream {
   private static final org.slf4j.Logger log=org.slf4j.LoggerFactory.getLogger(AutomationEventStream.class);
   private final JdbcTemplate db;
   private final Map<String,Subscription> subscriptions=new ConcurrentHashMap<>();
+  private final java.util.concurrent.ThreadPoolExecutor delivery=new java.util.concurrent.ThreadPoolExecutor(
+      4,4,0,java.util.concurrent.TimeUnit.SECONDS,new java.util.concurrent.ArrayBlockingQueue<>(64),r->{var t=new Thread(r,"drilling-event-delivery");t.setDaemon(true);return t;});
   public AutomationEventStream(JdbcTemplate db){this.db=db;}
   SseEmitter subscribe(Long fieldId,long afterId,Long user){
     var emitter=new SseEmitter(300000L);String key=UUID.randomUUID().toString();
@@ -24,7 +26,17 @@ public class AutomationEventStream {
     var fieldSnapshots=new HashMap<Long,Map<String,Object>>();
     for(var entry:subscriptions.entrySet()){
       var sub=entry.getValue();
+      if(!sub.delivering.compareAndSet(false,true))continue;
+      final Map<String,Object> snapshot;
+      try{snapshot=fieldSnapshots.computeIfAbsent(sub.field,this::snapshot);}
+      catch(Exception e){sub.delivering.set(false);log.warn("事件状态读取失败，将在下一轮恢复: {}",e.getClass().getSimpleName());continue;}
+      try{delivery.execute(()->deliver(entry.getKey(),sub,snapshot));}
+      catch(java.util.concurrent.RejectedExecutionException full){sub.delivering.set(false);}
+    }
+  }
+  private void deliver(String key,Subscription sub,Map<String,Object> snapshot){
       try{
+        if(subscriptions.get(key)!=sub)return;
         for(var row:db.queryForList("SELECT n.notification_id,n.payload_json FROM drilling_alarm_notification n "
           +"JOIN drilling_alarm a ON a.alarm_id=n.alarm_id LEFT JOIN drilling_alarm_notification_read r "
           +"ON r.notification_id=n.notification_id AND r.user_id=? WHERE n.field_id=? AND a.alarm_code NOT IN ('TASK_FAILURE','MODEL_FAILURE') AND n.notification_id>? AND n.eligible=TRUE AND r.notification_id IS NULL ORDER BY n.notification_id LIMIT 100",sub.user,sub.field,sub.cursor)){
@@ -32,16 +44,14 @@ public class AutomationEventStream {
           sub.emitter.send(SseEmitter.event().id(row.get("notification_id").toString()).name("alarm").data(JSON.toJSONString(alarm)));
           sub.cursor=AutomationInputs.id(row.get("notification_id"));
         }
-        var snapshot=fieldSnapshots.computeIfAbsent(sub.field,this::snapshot);
         String identity=JSON.toJSONString(snapshot);
         if(!identity.equals(sub.snapshot)){sub.emitter.send(SseEmitter.event().name("snapshot").data(identity));sub.snapshot=identity;}
         if(System.currentTimeMillis()-sub.heartbeat>15000){sub.emitter.send(SseEmitter.event().comment("heartbeat"));sub.heartbeat=System.currentTimeMillis();}
       }catch(Exception e){
-        subscriptions.remove(entry.getKey());
+        subscriptions.remove(key);
         if(!org.springframework.web.util.DisconnectedClientHelper.isClientDisconnectedException(e))log.warn("报警事件连接中断，将从持久化通知恢复",e);
         sub.emitter.complete();
-      }
-    }
+      }finally{sub.delivering.set(false);}
   }
   Map<String,Object> snapshot(Long field){
     // Only small identities cross this boundary. Geometry and model values
@@ -59,8 +69,9 @@ public class AutomationEventStream {
       "result_revision",NativeEngineSupport.hash(SurveyVersionMetadata.canonical(Map.of("jobs",jobs,"results",results))),"config_version",Objects.toString(config,"0"));
   }
   @org.springframework.context.event.EventListener(org.springframework.context.event.ContextClosedEvent.class)
-  public void close(){for(var sub:subscriptions.values())sub.emitter.complete();subscriptions.clear();}
+  public void close(){delivery.shutdownNow();for(var sub:subscriptions.values())sub.emitter.complete();subscriptions.clear();}
   private static final class Subscription{
+    final java.util.concurrent.atomic.AtomicBoolean delivering=new java.util.concurrent.atomic.AtomicBoolean();
     final Long field,user;long cursor;final SseEmitter emitter;String snapshot="";long heartbeat=0;
     Subscription(Long f,long c,Long u,SseEmitter e){field=f;cursor=c;user=u;emitter=e;}
   }

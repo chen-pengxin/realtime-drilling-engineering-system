@@ -31,6 +31,9 @@ final class DrillingTargetPolicy {
   }
 
   static boolean current(JdbcTemplate db,Object field,Object bore) {
+    // Match ingestion's well-before-wellbore lock order. The nested lookup
+    // is a nonlocking read; only the outer well row is locked here.
+    if(db.queryForList("SELECT well_id FROM drilling_well WHERE well_id=(SELECT well_id FROM drilling_wellbore WHERE wellbore_id=?) FOR SHARE",bore).isEmpty())return false;
     var rows=db.queryForList("SELECT b.engineering_status,w.status AS well_status FROM drilling_wellbore b "
         +"JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id "
         +"WHERE x.field_id=? AND b.wellbore_id=? FOR SHARE",field,bore);

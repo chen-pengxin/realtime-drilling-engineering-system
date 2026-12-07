@@ -1,0 +1,1115 @@
+{
+  "date": "2026-12-07",
+  "database": "drilling_verify_concurrency_d3c5135a",
+  "users": 8,
+  "browser_pages": 16,
+  "java_instances": 2,
+  "fields": 2,
+  "wells": 8,
+  "protocols": [
+    "WITS_TCP",
+    "CSV_DIRECTORY",
+    "SQLITE"
+  ],
+  "station_counts": {
+    "700000": 79,
+    "700001": 79,
+    "700002": 79,
+    "700003": 79,
+    "700004": 79,
+    "700005": 79,
+    "700006": 79,
+    "700007": 79
+  },
+  "actual_station_count": 632,
+  "expected_measurements_match": true,
+  "new_unique_stations": 384,
+  "connectors": [
+    {
+      "id": 700000,
+      "status": "CONNECTED",
+      "error": null
+    },
+    {
+      "id": 700001,
+      "status": "CONNECTED",
+      "error": null
+    },
+    {
+      "id": 700002,
+      "status": "CONNECTED",
+      "error": null
+    },
+    {
+      "id": 700003,
+      "status": "CONNECTED",
+      "error": null
+    },
+    {
+      "id": 700004,
+      "status": "CONNECTED",
+      "error": null
+    },
+    {
+      "id": 700005,
+      "status": "CONNECTED",
+      "error": null
+    },
+    {
+      "id": 700006,
+      "status": "CONNECTED",
+      "error": null
+    },
+    {
+      "id": 700007,
+      "status": "CONNECTED",
+      "error": null
+    }
+  ],
+  "transport_totals": {
+    "received": 2077,
+    "invalid": 181,
+    "duplicates": 1512,
+    "isolated": 181,
+    "maximum_reconnects": 1
+  },
+  "jobs": [
+    {
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "count": 117
+    },
+    {
+      "stage": "COLLISION",
+      "status": "WAITING_TRIGGER",
+      "count": 20
+    },
+    {
+      "stage": "COLLISION",
+      "status": "LAGGING",
+      "count": 12
+    },
+    {
+      "stage": "PREDICTION",
+      "status": "SUCCEEDED",
+      "count": 90
+    },
+    {
+      "stage": "PREDICTION",
+      "status": "WAITING_TRIGGER",
+      "count": 24
+    },
+    {
+      "stage": "PREPARE",
+      "status": "SUCCEEDED",
+      "count": 153
+    },
+    {
+      "stage": "PREPARE",
+      "status": "SUPERSEDED",
+      "count": 77
+    },
+    {
+      "stage": "REPLANNING_ASSESSMENT",
+      "status": "SUCCEEDED",
+      "count": 85
+    },
+    {
+      "stage": "REPLANNING_ASSESSMENT",
+      "status": "LAGGING",
+      "count": 5
+    },
+    {
+      "stage": "COLLISION",
+      "status": "SUPERSEDED",
+      "count": 4
+    },
+    {
+      "stage": "PREDICTION",
+      "status": "SUPERSEDED",
+      "count": 2
+    },
+    {
+      "stage": "PREDICTION",
+      "status": "LAGGING",
+      "count": 4
+    }
+  ],
+  "latest_jobs": [
+    {
+      "job_id": 700597,
+      "bore": 700006,
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "EVENT_TO_RESULT_COMMIT",
+        "origin": "EVENT",
+        "complete": true,
+        "algorithm_seconds": 0.0001810829999158159,
+        "end_to_end_seconds": 0.841130542,
+        "started_at_epoch_ms": 1796649088119,
+        "completed_at_epoch_ms": 1796649088960,
+        "job_execution_seconds": 0.030130542,
+        "persistence_breakdown": {
+          "alarms_seconds": 6.8583e-05,
+          "profile_blocks_seconds": 0.000302834,
+          "task_and_pairs_seconds": 0.003026791
+        },
+        "algorithm_http_seconds": 0.001803125,
+        "job_started_at_epoch_ms": 1796649088930,
+        "input_preparation_seconds": 0.017038417,
+        "trigger_to_result_seconds": 0.841,
+        "queue_and_upstream_seconds": 0.811,
+        "result_persistence_seconds": 0.011289,
+        "upstream_preparation_seconds": 0.02919825
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700104,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700596,
+      "bore": 700007,
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "EVENT_TO_RESULT_COMMIT",
+        "origin": "EVENT",
+        "complete": true,
+        "algorithm_seconds": 0.0002557909974711947,
+        "end_to_end_seconds": 0.840667334,
+        "started_at_epoch_ms": 1796649088119,
+        "completed_at_epoch_ms": 1796649088960,
+        "job_execution_seconds": 0.030667334,
+        "persistence_breakdown": {
+          "alarms_seconds": 0.000162166,
+          "profile_blocks_seconds": 0.000173208,
+          "task_and_pairs_seconds": 0.004304208
+        },
+        "algorithm_http_seconds": 0.003463333,
+        "job_started_at_epoch_ms": 1796649088929,
+        "input_preparation_seconds": 0.014232042,
+        "trigger_to_result_seconds": 0.841,
+        "queue_and_upstream_seconds": 0.81,
+        "result_persistence_seconds": 0.012971959,
+        "upstream_preparation_seconds": 0.020308334
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700111,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700595,
+      "bore": 700005,
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "EVENT_TO_RESULT_COMMIT",
+        "origin": "EVENT",
+        "complete": true,
+        "algorithm_seconds": 0.00017474999913247302,
+        "end_to_end_seconds": 0.840828958,
+        "started_at_epoch_ms": 1796649088119,
+        "completed_at_epoch_ms": 1796649088960,
+        "job_execution_seconds": 0.031828958,
+        "persistence_breakdown": {
+          "alarms_seconds": 8.7625e-05,
+          "profile_blocks_seconds": 0.000563292,
+          "task_and_pairs_seconds": 0.003743333
+        },
+        "algorithm_http_seconds": 0.002644875,
+        "job_started_at_epoch_ms": 1796649088928,
+        "input_preparation_seconds": 0.016978916,
+        "trigger_to_result_seconds": 0.841,
+        "queue_and_upstream_seconds": 0.809,
+        "result_persistence_seconds": 0.012205167,
+        "upstream_preparation_seconds": 0.035755375
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700102,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700594,
+      "bore": 700002,
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "EVENT_TO_RESULT_COMMIT",
+        "origin": "EVENT",
+        "complete": true,
+        "algorithm_seconds": 0.00015883299784036353,
+        "end_to_end_seconds": 0.791195083,
+        "started_at_epoch_ms": 1796649087993,
+        "completed_at_epoch_ms": 1796649088784,
+        "job_execution_seconds": 0.091195083,
+        "persistence_breakdown": {
+          "alarms_seconds": 7.6125e-05,
+          "profile_blocks_seconds": 0.000627792,
+          "task_and_pairs_seconds": 0.006353666
+        },
+        "algorithm_http_seconds": 0.001707708,
+        "job_started_at_epoch_ms": 1796649088693,
+        "input_preparation_seconds": 0.047997792,
+        "trigger_to_result_seconds": 0.791,
+        "queue_and_upstream_seconds": 0.7,
+        "result_persistence_seconds": 0.041489583,
+        "upstream_preparation_seconds": 0.010925084
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700103,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700590,
+      "bore": 700001,
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "EVENT_TO_RESULT_COMMIT",
+        "origin": "EVENT",
+        "complete": true,
+        "algorithm_seconds": 0.00013775000115856528,
+        "end_to_end_seconds": 0.641863292,
+        "started_at_epoch_ms": 1796649087857,
+        "completed_at_epoch_ms": 1796649088499,
+        "job_execution_seconds": 0.025863292,
+        "persistence_breakdown": {
+          "alarms_seconds": 5.225e-05,
+          "profile_blocks_seconds": 0.000200291,
+          "task_and_pairs_seconds": 0.002600875
+        },
+        "algorithm_http_seconds": 0.001427,
+        "job_started_at_epoch_ms": 1796649088473,
+        "input_preparation_seconds": 0.016089417,
+        "trigger_to_result_seconds": 0.642,
+        "queue_and_upstream_seconds": 0.616,
+        "result_persistence_seconds": 0.008346875,
+        "upstream_preparation_seconds": 0.010909625
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700105,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700589,
+      "bore": 700000,
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "EVENT_TO_RESULT_COMMIT",
+        "origin": "EVENT",
+        "complete": true,
+        "algorithm_seconds": 0.00016420899919467047,
+        "end_to_end_seconds": 0.784715208,
+        "started_at_epoch_ms": 1796649087714,
+        "completed_at_epoch_ms": 1796649088499,
+        "job_execution_seconds": 0.027715208,
+        "persistence_breakdown": {
+          "alarms_seconds": 7.3458e-05,
+          "profile_blocks_seconds": 0.000162958,
+          "task_and_pairs_seconds": 0.002710125
+        },
+        "algorithm_http_seconds": 0.001807375,
+        "job_started_at_epoch_ms": 1796649088471,
+        "input_preparation_seconds": 0.017140417,
+        "trigger_to_result_seconds": 0.785,
+        "queue_and_upstream_seconds": 0.757,
+        "result_persistence_seconds": 0.008767416,
+        "upstream_preparation_seconds": 0.010031334
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700101,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700588,
+      "bore": 700004,
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "EVENT_TO_RESULT_COMMIT",
+        "origin": "EVENT",
+        "complete": true,
+        "algorithm_seconds": 0.00017491600010544062,
+        "end_to_end_seconds": 0.784712166,
+        "started_at_epoch_ms": 1796649087714,
+        "completed_at_epoch_ms": 1796649088499,
+        "job_execution_seconds": 0.027712166,
+        "persistence_breakdown": {
+          "alarms_seconds": 8.3375e-05,
+          "profile_blocks_seconds": 0.000205042,
+          "task_and_pairs_seconds": 0.003413459
+        },
+        "algorithm_http_seconds": 0.001662916,
+        "job_started_at_epoch_ms": 1796649088471,
+        "input_preparation_seconds": 0.016048625,
+        "trigger_to_result_seconds": 0.785,
+        "queue_and_upstream_seconds": 0.757,
+        "result_persistence_seconds": 0.010000625,
+        "upstream_preparation_seconds": 0.010710333
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700109,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700585,
+      "bore": 700005,
+      "stage": "REPLANNING_ASSESSMENT",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "origin": "CONNECTOR_RECEIVE",
+        "complete": true,
+        "algorithm_seconds": 0.009654209003201686,
+        "end_to_end_seconds": 1.821648208,
+        "started_at_epoch_ms": 1796649086471,
+        "completed_at_epoch_ms": 1796649088293,
+        "job_execution_seconds": 0.039648208,
+        "persistence_breakdown": {
+          "alarms_seconds": 0.000208208,
+          "profile_blocks_seconds": 0.000405833,
+          "task_and_pairs_seconds": 0.005202208
+        },
+        "algorithm_http_seconds": 0.012578625,
+        "job_started_at_epoch_ms": 1796649088253,
+        "input_preparation_seconds": 0.014885166,
+        "trigger_to_result_seconds": 1.741,
+        "queue_and_upstream_seconds": 1.782,
+        "result_persistence_seconds": 0.012184417,
+        "upstream_preparation_seconds": 0.015317875
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700102,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700584,
+      "bore": 700006,
+      "stage": "REPLANNING_ASSESSMENT",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "origin": "CONNECTOR_RECEIVE",
+        "complete": true,
+        "algorithm_seconds": 0.00737670899980003,
+        "end_to_end_seconds": 1.821788,
+        "started_at_epoch_ms": 1796649086471,
+        "completed_at_epoch_ms": 1796649088293,
+        "job_execution_seconds": 0.040788,
+        "persistence_breakdown": {
+          "alarms_seconds": 0.000221917,
+          "profile_blocks_seconds": 0.000397041,
+          "task_and_pairs_seconds": 0.005324834
+        },
+        "algorithm_http_seconds": 0.011629834,
+        "job_started_at_epoch_ms": 1796649088252,
+        "input_preparation_seconds": 0.017008125,
+        "trigger_to_result_seconds": 1.741,
+        "queue_and_upstream_seconds": 1.781,
+        "result_persistence_seconds": 0.012150041,
+        "upstream_preparation_seconds": 0.022389042
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700104,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700583,
+      "bore": 700003,
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "EVENT_TO_RESULT_COMMIT",
+        "origin": "EVENT",
+        "complete": true,
+        "algorithm_seconds": 0.0002378330027568154,
+        "end_to_end_seconds": 0.8195984580000001,
+        "started_at_epoch_ms": 1796649087457,
+        "completed_at_epoch_ms": 1796649088277,
+        "job_execution_seconds": 0.029598458,
+        "persistence_breakdown": {
+          "alarms_seconds": 0.000134292,
+          "profile_blocks_seconds": 0.0003015,
+          "task_and_pairs_seconds": 0.003026666
+        },
+        "algorithm_http_seconds": 0.001975958,
+        "job_started_at_epoch_ms": 1796649088247,
+        "input_preparation_seconds": 0.018369375,
+        "trigger_to_result_seconds": 0.82,
+        "queue_and_upstream_seconds": 0.79,
+        "result_persistence_seconds": 0.009253125,
+        "upstream_preparation_seconds": 0.010120958
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700110,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700580,
+      "bore": 700002,
+      "stage": "REPLANNING_ASSESSMENT",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "origin": "CONNECTOR_RECEIVE",
+        "complete": true,
+        "algorithm_seconds": 0.008537624999007676,
+        "end_to_end_seconds": 1.733680041,
+        "started_at_epoch_ms": 1796649086473,
+        "completed_at_epoch_ms": 1796649088207,
+        "job_execution_seconds": 0.168680041,
+        "persistence_breakdown": {
+          "alarms_seconds": 0.000225375,
+          "profile_blocks_seconds": 0.000432292,
+          "task_and_pairs_seconds": 0.004893584
+        },
+        "algorithm_http_seconds": 0.011674917,
+        "job_started_at_epoch_ms": 1796649088038,
+        "input_preparation_seconds": 0.142611833,
+        "trigger_to_result_seconds": 1.655,
+        "queue_and_upstream_seconds": 1.565,
+        "result_persistence_seconds": 0.014393291,
+        "upstream_preparation_seconds": 0.014794708
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700103,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700579,
+      "bore": 700001,
+      "stage": "REPLANNING_ASSESSMENT",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "origin": "CONNECTOR_RECEIVE",
+        "complete": true,
+        "algorithm_seconds": 0.009384292003232986,
+        "end_to_end_seconds": 1.748013958,
+        "started_at_epoch_ms": 1796649086473,
+        "completed_at_epoch_ms": 1796649088221,
+        "job_execution_seconds": 0.184013958,
+        "persistence_breakdown": {
+          "alarms_seconds": 0.000158875,
+          "profile_blocks_seconds": 0.000299917,
+          "task_and_pairs_seconds": 0.003365958
+        },
+        "algorithm_http_seconds": 0.153437458,
+        "job_started_at_epoch_ms": 1796649088037,
+        "input_preparation_seconds": 0.022933875,
+        "trigger_to_result_seconds": 1.669,
+        "queue_and_upstream_seconds": 1.564,
+        "result_persistence_seconds": 0.007642625,
+        "upstream_preparation_seconds": 0.015861583
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700105,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700578,
+      "bore": 700006,
+      "stage": "PREDICTION",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "origin": "CONNECTOR_RECEIVE",
+        "complete": true,
+        "end_to_end_seconds": 1.591284208,
+        "started_at_epoch_ms": 1796649086471,
+        "completed_at_epoch_ms": 1796649088062,
+        "job_execution_seconds": 0.024284208,
+        "algorithm_http_seconds": 0.00928725,
+        "job_started_at_epoch_ms": 1796649088038,
+        "input_preparation_seconds": 0.007594708,
+        "trigger_to_result_seconds": 1.51,
+        "queue_and_upstream_seconds": 1.567,
+        "result_persistence_seconds": 0.00740225,
+        "upstream_preparation_seconds": 0.022389042
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700104,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700576,
+      "bore": 700005,
+      "stage": "PREDICTION",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "origin": "CONNECTOR_RECEIVE",
+        "complete": true,
+        "end_to_end_seconds": 1.59483425,
+        "started_at_epoch_ms": 1796649086471,
+        "completed_at_epoch_ms": 1796649088066,
+        "job_execution_seconds": 0.02783425,
+        "algorithm_http_seconds": 0.010911042,
+        "job_started_at_epoch_ms": 1796649088038,
+        "input_preparation_seconds": 0.008317917,
+        "trigger_to_result_seconds": 1.514,
+        "queue_and_upstream_seconds": 1.567,
+        "result_persistence_seconds": 0.008605291,
+        "upstream_preparation_seconds": 0.015317875
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700102,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700573,
+      "bore": 700002,
+      "stage": "PREDICTION",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "origin": "CONNECTOR_RECEIVE",
+        "complete": true,
+        "end_to_end_seconds": 1.38861425,
+        "started_at_epoch_ms": 1796649086473,
+        "completed_at_epoch_ms": 1796649087862,
+        "job_execution_seconds": 0.04661425,
+        "algorithm_http_seconds": 0.013485084,
+        "job_started_at_epoch_ms": 1796649087815,
+        "input_preparation_seconds": 0.012717791,
+        "trigger_to_result_seconds": 1.31,
+        "queue_and_upstream_seconds": 1.342,
+        "result_persistence_seconds": 0.020411375,
+        "upstream_preparation_seconds": 0.014794708
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700103,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700572,
+      "bore": 700001,
+      "stage": "PREDICTION",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "origin": "CONNECTOR_RECEIVE",
+        "complete": true,
+        "end_to_end_seconds": 1.384425167,
+        "started_at_epoch_ms": 1796649086473,
+        "completed_at_epoch_ms": 1796649087857,
+        "job_execution_seconds": 0.042425167,
+        "algorithm_http_seconds": 0.014706834,
+        "job_started_at_epoch_ms": 1796649087815,
+        "input_preparation_seconds": 0.009490208,
+        "trigger_to_result_seconds": 1.305,
+        "queue_and_upstream_seconds": 1.342,
+        "result_persistence_seconds": 0.018228125,
+        "upstream_preparation_seconds": 0.015861583
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700105,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700569,
+      "bore": 700000,
+      "stage": "REPLANNING_ASSESSMENT",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "origin": "CONNECTOR_RECEIVE",
+        "complete": true,
+        "algorithm_seconds": 0.008523459000571165,
+        "end_to_end_seconds": 1.727761333,
+        "started_at_epoch_ms": 1796649086473,
+        "completed_at_epoch_ms": 1796649088201,
+        "job_execution_seconds": 0.165761333,
+        "persistence_breakdown": {
+          "alarms_seconds": 0.000141583,
+          "profile_blocks_seconds": 0.000430875,
+          "task_and_pairs_seconds": 0.005562375
+        },
+        "algorithm_http_seconds": 0.126733166,
+        "job_started_at_epoch_ms": 1796649088035,
+        "input_preparation_seconds": 0.02404475,
+        "trigger_to_result_seconds": 1.649,
+        "queue_and_upstream_seconds": 1.562,
+        "result_persistence_seconds": 0.014983417,
+        "upstream_preparation_seconds": 0.041246709
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700101,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700568,
+      "bore": 700004,
+      "stage": "REPLANNING_ASSESSMENT",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "origin": "CONNECTOR_RECEIVE",
+        "complete": true,
+        "algorithm_seconds": 0.02549120799812954,
+        "end_to_end_seconds": 1.4410783340000002,
+        "started_at_epoch_ms": 1796649086471,
+        "completed_at_epoch_ms": 1796649087912,
+        "job_execution_seconds": 0.093078334,
+        "persistence_breakdown": {
+          "alarms_seconds": 0.00049175,
+          "profile_blocks_seconds": 0.001155209,
+          "task_and_pairs_seconds": 0.009155
+        },
+        "algorithm_http_seconds": 0.040997625,
+        "job_started_at_epoch_ms": 1796649087819,
+        "input_preparation_seconds": 0.026201084,
+        "trigger_to_result_seconds": 1.36,
+        "queue_and_upstream_seconds": 1.348,
+        "result_persistence_seconds": 0.025879625,
+        "upstream_preparation_seconds": 0.050111375
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700109,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700567,
+      "bore": 700003,
+      "stage": "REPLANNING_ASSESSMENT",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "origin": "CONNECTOR_RECEIVE",
+        "complete": true,
+        "algorithm_seconds": 0.025307582996902056,
+        "end_to_end_seconds": 1.169647917,
+        "started_at_epoch_ms": 1796649086473,
+        "completed_at_epoch_ms": 1796649087643,
+        "job_execution_seconds": 0.057647917,
+        "persistence_breakdown": {
+          "alarms_seconds": 0.000167542,
+          "profile_blocks_seconds": 0.000538041,
+          "task_and_pairs_seconds": 0.003478333
+        },
+        "algorithm_http_seconds": 0.028097167,
+        "job_started_at_epoch_ms": 1796649087585,
+        "input_preparation_seconds": 0.019180208,
+        "trigger_to_result_seconds": 1.091,
+        "queue_and_upstream_seconds": 1.112,
+        "result_persistence_seconds": 0.010370542,
+        "upstream_preparation_seconds": 0.031791583
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700110,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700566,
+      "bore": 700007,
+      "stage": "REPLANNING_ASSESSMENT",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "origin": "CONNECTOR_RECEIVE",
+        "complete": true,
+        "algorithm_seconds": 0.0060360000061336905,
+        "end_to_end_seconds": 1.5301935000000002,
+        "started_at_epoch_ms": 1796649086471,
+        "completed_at_epoch_ms": 1796649088001,
+        "job_execution_seconds": 0.1861935,
+        "persistence_breakdown": {
+          "alarms_seconds": 0.000164083,
+          "profile_blocks_seconds": 0.001243792,
+          "task_and_pairs_seconds": 0.0062835
+        },
+        "algorithm_http_seconds": 0.14150075,
+        "job_started_at_epoch_ms": 1796649087815,
+        "input_preparation_seconds": 0.030309792,
+        "trigger_to_result_seconds": 1.449,
+        "queue_and_upstream_seconds": 1.344,
+        "result_persistence_seconds": 0.014382958,
+        "upstream_preparation_seconds": 0.056127042
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700111,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700565,
+      "bore": 700000,
+      "stage": "PREDICTION",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "origin": "CONNECTOR_RECEIVE",
+        "complete": true,
+        "end_to_end_seconds": 0.926212083,
+        "started_at_epoch_ms": 1796649086473,
+        "completed_at_epoch_ms": 1796649087399,
+        "job_execution_seconds": 0.037212083,
+        "algorithm_http_seconds": 0.014799959,
+        "job_started_at_epoch_ms": 1796649087362,
+        "input_preparation_seconds": 0.008972791,
+        "trigger_to_result_seconds": 0.847,
+        "queue_and_upstream_seconds": 0.889,
+        "result_persistence_seconds": 0.013439333,
+        "upstream_preparation_seconds": 0.041246709
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700101,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700557,
+      "bore": 700004,
+      "stage": "PREDICTION",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "origin": "CONNECTOR_RECEIVE",
+        "complete": true,
+        "end_to_end_seconds": 0.796051458,
+        "started_at_epoch_ms": 1796649086471,
+        "completed_at_epoch_ms": 1796649087267,
+        "job_execution_seconds": 0.106051458,
+        "algorithm_http_seconds": 0.024231333,
+        "job_started_at_epoch_ms": 1796649087161,
+        "input_preparation_seconds": 0.026432542,
+        "trigger_to_result_seconds": 0.715,
+        "queue_and_upstream_seconds": 0.69,
+        "result_persistence_seconds": 0.055387583,
+        "upstream_preparation_seconds": 0.050111375
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700109,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700556,
+      "bore": 700007,
+      "stage": "PREDICTION",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "origin": "CONNECTOR_RECEIVE",
+        "complete": true,
+        "end_to_end_seconds": 0.770251625,
+        "started_at_epoch_ms": 1796649086471,
+        "completed_at_epoch_ms": 1796649087241,
+        "job_execution_seconds": 0.097251625,
+        "algorithm_http_seconds": 0.025111,
+        "job_started_at_epoch_ms": 1796649087144,
+        "input_preparation_seconds": 0.028592917,
+        "trigger_to_result_seconds": 0.689,
+        "queue_and_upstream_seconds": 0.673,
+        "result_persistence_seconds": 0.043547708,
+        "upstream_preparation_seconds": 0.056127042
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700111,
+      "matches_current_head": true,
+      "error": null
+    },
+    {
+      "job_id": 700553,
+      "bore": 700003,
+      "stage": "PREDICTION",
+      "status": "SUCCEEDED",
+      "timing": {
+        "mode": "AUTOMATIC",
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "origin": "CONNECTOR_RECEIVE",
+        "complete": true,
+        "end_to_end_seconds": 0.7748997080000001,
+        "started_at_epoch_ms": 1796649086473,
+        "completed_at_epoch_ms": 1796649087248,
+        "job_execution_seconds": 0.107899708,
+        "algorithm_http_seconds": 0.0312015,
+        "job_started_at_epoch_ms": 1796649087140,
+        "input_preparation_seconds": 0.030109,
+        "trigger_to_result_seconds": 0.696,
+        "queue_and_upstream_seconds": 0.667,
+        "result_persistence_seconds": 0.046589208,
+        "upstream_preparation_seconds": 0.031791583
+      },
+      "covered_through_md": 780.0,
+      "survey_version_id": 700110,
+      "matches_current_head": true,
+      "error": null
+    }
+  ],
+  "all_latest_stages_cover_current_input": true,
+  "receive_to_result": [
+    {
+      "bore": 700000,
+      "stage": "COLLISION",
+      "seconds": 2.997,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700000,
+      "stage": "PREDICTION",
+      "seconds": 2.383,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700000,
+      "stage": "REPLANNING_ASSESSMENT",
+      "seconds": 3.264,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700001,
+      "stage": "COLLISION",
+      "seconds": 2.375,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700001,
+      "stage": "PREDICTION",
+      "seconds": 2.375,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700001,
+      "stage": "REPLANNING_ASSESSMENT",
+      "seconds": 2.713,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700002,
+      "stage": "COLLISION",
+      "seconds": 1.733,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700002,
+      "stage": "PREDICTION",
+      "seconds": 1.256,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700002,
+      "stage": "REPLANNING_ASSESSMENT",
+      "seconds": 2.315,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700003,
+      "stage": "COLLISION",
+      "seconds": 0.901,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700003,
+      "stage": "PREDICTION",
+      "seconds": 0.775,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700003,
+      "stage": "REPLANNING_ASSESSMENT",
+      "seconds": 1.17,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700004,
+      "stage": "COLLISION",
+      "seconds": 1.122,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700004,
+      "stage": "PREDICTION",
+      "seconds": 0.795,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700004,
+      "stage": "REPLANNING_ASSESSMENT",
+      "seconds": 1.44,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700005,
+      "stage": "COLLISION",
+      "seconds": 2.217,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700005,
+      "stage": "PREDICTION",
+      "seconds": 2.202,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700005,
+      "stage": "REPLANNING_ASSESSMENT",
+      "seconds": 2.506,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700006,
+      "stage": "COLLISION",
+      "seconds": 1.626,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700006,
+      "stage": "PREDICTION",
+      "seconds": 1.439,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700006,
+      "stage": "REPLANNING_ASSESSMENT",
+      "seconds": 2.484,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700007,
+      "stage": "COLLISION",
+      "seconds": 0.912,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700007,
+      "stage": "PREDICTION",
+      "seconds": 0.77,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    },
+    {
+      "bore": 700007,
+      "stage": "REPLANNING_ASSESSMENT",
+      "seconds": 1.53,
+      "scope": "OWN_WELL_CONNECTOR_RECEIVE_TO_FIRST_CURRENT_RESULT_COMMIT"
+    }
+  ],
+  "unrecovered_failed_jobs": 0,
+  "retained_transient_deadlock_records": 3,
+  "duplicate_running_well_stages": 0,
+  "algorithm_health": {
+    "status": "UP",
+    "concurrency": {
+      "connector": {
+        "limit": 12,
+        "active": 2,
+        "peak": 8,
+        "accepted": 23257,
+        "rejected": 0
+      },
+      "ingest": {
+        "limit": 8,
+        "active": 0,
+        "peak": 4,
+        "accepted": 169,
+        "rejected": 0
+      },
+      "collision": {
+        "limit": 2,
+        "active": 0,
+        "peak": 2,
+        "accepted": 155,
+        "rejected": 53
+      },
+      "planning": {
+        "limit": 2,
+        "active": 0,
+        "peak": 2,
+        "accepted": 120,
+        "rejected": 21
+      },
+      "parsing": {
+        "limit": 2,
+        "active": 0,
+        "peak": 0,
+        "accepted": 0,
+        "rejected": 0
+      },
+      "prediction": {
+        "limit": 4,
+        "active": 0,
+        "peak": 4,
+        "accepted": 1564,
+        "rejected": 5
+      },
+      "screening": {
+        "limit": 4,
+        "active": 0,
+        "peak": 4,
+        "accepted": 859,
+        "rejected": 73
+      },
+      "general": {
+        "limit": 8,
+        "active": 0,
+        "peak": 8,
+        "accepted": 503,
+        "rejected": 3
+      }
+    },
+    "service": "algorithm-server",
+    "role": "all",
+    "uptime_seconds": 3485.41,
+    "continuous_72h_observed": false,
+    "process_rss_bytes": 81920000,
+    "memory_metric_source": "PROCESS_RSS_PSUTIL",
+    "memory_growth_24h_ratio": null,
+    "memory_growth_24h_pct": null,
+    "memory_growth_limit_pct_per_24h": 5.0,
+    "memory_observation_sufficient_for_24h": false,
+    "memory_within_limit_at_observed_baseline": null,
+    "memory_sample_count_24h": 57
+  },
+  "browser_load": {
+    "requests": 288,
+    "maximum_simultaneous_requests": 48,
+    "failures": 0,
+    "p50_ms": 80.30000000447035,
+    "p95_ms": 165.10000000149012,
+    "max_ms": 239.30000000447035
+  }
+}

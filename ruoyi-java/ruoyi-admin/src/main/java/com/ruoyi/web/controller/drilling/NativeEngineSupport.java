@@ -19,6 +19,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class NativeEngineSupport {
+  static final class CapacityBusy extends ResponseStatusException {
+    CapacityBusy(){super(HttpStatus.SERVICE_UNAVAILABLE,"当前计算资源已满，请稍后重试");}
+  }
+
   private static final long CONFIRMATION_CACHE_NANOS = java.time.Duration.ofMinutes(5).toNanos();
   private final Map<String, CachedConfirmation> confirmationCache = Collections.synchronizedMap(
       new LinkedHashMap<>(64,.75f,true) {
@@ -127,7 +131,13 @@ public class NativeEngineSupport {
       // process stays healthy. Retry only pure view sampling / GET reads;
       // replaying a solve, import or publication could duplicate side effects.
       var res = sendJson(req, body == null || "/survey/sample".equals(path));
+      for(int attempt=0;res.statusCode()==503&&res.body().contains("CAPACITY_EXCEEDED")&&attempt<5;attempt++){
+        // Admission rejected before execution; replay cannot duplicate work.
+        Thread.sleep(100L*(attempt+1)+java.util.concurrent.ThreadLocalRandom.current().nextLong(50));
+        res=sendJson(req,false);
+      }
       long returned=System.nanoTime();
+      if(res.statusCode()==503&&res.body().contains("CAPACITY_EXCEEDED"))throw new CapacityBusy();
       if(res.statusCode()>=500)throw new IllegalStateException("计算工作进程暂时不可用："+res.body().substring(0,Math.min(800,res.body().length())));
       if (res.statusCode() >= 300)
         throw new IllegalArgumentException(
@@ -139,6 +149,8 @@ public class NativeEngineSupport {
           "response_decode_seconds",(System.nanoTime()-returned)/1e9,
           "request_characters",encoded.length(),"response_characters",res.body().length()));
       return result;
+    } catch (ResponseStatusException e) {
+      throw e;
     } catch (IllegalArgumentException | IllegalStateException e) {
       throw e;
     } catch (InterruptedException e) {

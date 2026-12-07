@@ -61,6 +61,15 @@ class WellboreTaskHistoryTest {
     }
   }
 
+  @Test void engineeringUsersCanReadLiveStatusAndCatalogWithoutBroadeningUnmappedApis(){
+    var policy=new com.ruoyi.framework.security.DrillingAccountPolicy(null,null);
+    for(String suffix:List.of("status","latest","events","notifications"))
+      assertTrue(policy.requiredModules("/api/drilling/fields/60/automation/"+suffix).contains("realtime"));
+    assertTrue(policy.requiredModules("/api/drilling/library/tree").contains("realtime"));
+    assertTrue(policy.requiredModules("/api/algorithm/engine/catalog").contains("surveys"));
+    assertTrue(policy.requiredWriteModules("/api/drilling/fields/60/automation/ensure-collision").contains("anticollision"));
+    assertEquals(List.of(),policy.requiredModules("/api/drilling/unknown"));
+  }
   @Test void eachTaskUsesItsOwnModuleInsteadOfTheGlobalHistoryModule() {
     var policy=new DrillingAccountPolicy(null,null);
     for(var pair:Map.of("COLLISION","anticollision","PREDICTION","prediction","REPLANNING","replanning").entrySet()) {

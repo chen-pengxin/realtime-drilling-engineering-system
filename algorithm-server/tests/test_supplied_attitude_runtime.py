@@ -66,3 +66,27 @@ def test_real_weights_cover_each_rod_and_the_configured_control_and_trend_endpoi
  assert out['trend_end_pose']['md']==775
  assert out['prediction_window']['trend_end_md']==775
  assert not (runtime.root/'versions.json').exists()
+
+def test_parallel_wells_use_separate_models_and_match_serial_results(runtime,payload,monkeypatch):
+ from concurrent.futures import ThreadPoolExecutor
+ from threading import Barrier, Lock
+ original=runtime.infer(payload)
+ # Warm all four copies, then force overlapping model calls at the true prediction boundary.
+ seen=set();guard=Lock();barrier=Barrier(4)
+ from app.tasks.prediction.attitude_v1.runtime import Online
+ predict=Online.predict
+ def overlapping(self,*args,**kw):
+  with guard:
+   assert id(self) not in seen,'a mutable model copy was used by two wells'
+   seen.add(id(self))
+  try:
+   barrier.wait(timeout=15)
+   return predict(self,*args,**kw)
+  finally:
+   with guard:seen.remove(id(self))
+ monkeypatch.setattr(Online,'predict',overlapping)
+ with ThreadPoolExecutor(max_workers=4) as pool:
+  futures=[pool.submit(runtime.infer,{**payload,'wellbore_id':101+i}) for i in range(4)]
+  outputs=[f.result(timeout=25) for f in futures]
+ assert all(out['predicted_stations']==original['predicted_stations'] for out in outputs)
+ assert len(runtime.inference_pools)==1

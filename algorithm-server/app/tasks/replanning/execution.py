@@ -5,6 +5,7 @@ the final network evaluation. A disposable process gives the service a real
 deadline without leaving a timed-out numerical thread consuming CPU.
 """
 import json
+from contextlib import contextmanager
 import orjson
 import logging
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
@@ -185,7 +186,37 @@ _persistent_workers = _PersistentWorkerPool(_worker_count)
 # numerical concurrency to avoid competing full-neighbor oracles starving
 # the first valid result on a workstation.
 _race_workers=max(1,min(len(_ALL_SOLVERS),int(os.getenv('DRILLING_PLANNING_RACE_WORKERS','2'))))
-_all_persistent_workers = _PersistentWorkerPool(_race_workers)
+class _PlanningRacePools:
+    def __init__(self, jobs, solvers):
+        self.pools = [_PersistentWorkerPool(solvers) for _ in range(jobs)]
+        self.available = queue.Queue()
+        for pool in self.pools:
+            self.available.put(pool)
+
+    @contextmanager
+    def lease(self, deadline):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise PlanningDeadline('再规划等待计算资源超时')
+        try:
+            pool = self.available.get(timeout=remaining)
+        except queue.Empty as error:
+            raise PlanningDeadline('再规划等待计算资源超时') from error
+        try:
+            yield pool
+        finally:
+            self.available.put(pool)
+
+    def warm(self):
+        for pool in self.pools:
+            pool.warm()
+
+    def close(self):
+        for pool in self.pools:
+            pool.close()
+
+
+_all_persistent_workers = _PlanningRacePools(_worker_count, _race_workers)
 
 
 class PlanningBusy(RuntimeError):
@@ -252,6 +283,12 @@ def _run_worker(payload, seconds, command=None, pool=None, deadline=None):
 
 
 def _run_all_algorithms(payload, seconds, deadline=None):
+    deadline = deadline if deadline is not None else time.monotonic() + seconds
+    with _all_persistent_workers.lease(deadline) as numerical_pool:
+        return _run_all_algorithms_in_pool(payload, seconds, deadline, numerical_pool)
+
+
+def _run_all_algorithms_in_pool(payload, seconds, deadline, numerical_pool):
     """Race all native optimizers and return the first valid plan.
 
     All registered algorithms receive identical input.  The first result that has a
@@ -267,7 +304,7 @@ def _run_all_algorithms(payload, seconds, deadline=None):
     cancelled=threading.Event()
     class RacePool:
         def run(self,payload,budget,deadline=None):
-            return _all_persistent_workers.run(payload,budget,cancelled,deadline)
+            return numerical_pool.run(payload,budget,cancelled,deadline)
     race_pool=RacePool()
     executor = ThreadPoolExecutor(max_workers=len(_ALL_SOLVERS), thread_name_prefix='planning-all')
     futures = {}
@@ -311,7 +348,7 @@ def _run_all_algorithms(payload, seconds, deadline=None):
         for future in futures:
             if not future.done():
                 future.cancel()
-        executor.shutdown(wait=False, cancel_futures=True)
+        executor.shutdown(wait=True, cancel_futures=True)
 
     if winner is None:
         # No solver produced a usable trajectory before the common patience

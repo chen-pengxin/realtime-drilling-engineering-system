@@ -45,6 +45,7 @@ public class ConnectorCenterController {
   private final TrajectoryInputSupport trajectories;
   @org.springframework.beans.factory.annotation.Autowired
   private org.apache.shiro.mgt.SecurityManager securityManager;
+  @org.springframework.beans.factory.annotation.Autowired private ConnectorRunLease leases;
   private final Set<Long> running = ConcurrentHashMap.newKeySet();
   private final Set<Long> scheduled = ConcurrentHashMap.newKeySet();
   private final java.util.concurrent.ThreadPoolExecutor workers = new java.util.concurrent.ThreadPoolExecutor(
@@ -55,6 +56,13 @@ public class ConnectorCenterController {
           .version(HttpClient.Version.HTTP_1_1)
           .connectTimeout(Duration.ofSeconds(5))
           .build();
+
+  @org.springframework.beans.factory.annotation.Autowired
+  void configureWorkers(@Value("${drilling.connector.workers:8}") int count){
+    if(count<1||count>64)throw new IllegalArgumentException("连接器并发数应为1～64");
+    if(count>workers.getMaximumPoolSize())workers.setMaximumPoolSize(count);
+    workers.setCorePoolSize(count);workers.setMaximumPoolSize(count);
+  }
 
   @Value("${drilling.connector.url:${drilling.algorithm.url:http://localhost:8000}}")
   private String algorithmUrl;
@@ -157,7 +165,7 @@ public class ConnectorCenterController {
       @RequestParam Long fieldId, @RequestBody Map<String, Object> b) {
     s.write(fieldId);
     Long id = b.get("id") == null ? null : Long.valueOf(b.get("id").toString());
-    Map<String, Object> previous = id == null ? Map.of() : load(fieldId, id);
+    Map<String, Object> previous = id == null ? Map.of() : leases.lockConfiguration(fieldId,id);
     if (id != null && running.contains(id)) throw new IllegalArgumentException("连接器仍在完成本次读取，请稍后修改");
     if (id != null && !"DISABLED".equals(previous.get("status")))
       throw new IllegalArgumentException("请先停用连接器再修改配置");
@@ -508,7 +516,10 @@ public class ConnectorCenterController {
     if (id == null || versionId == null) throw new IllegalArgumentException("请选择连接器和轨迹版本");
     s.row(SOURCE, fieldId, id.toString(), false);
     if (!running.add(id)) throw new IllegalArgumentException("连接器正在处理数据，请稍后发送");
+    String lease=null;
     try {
+      lease=leases.acquire(fieldId,id,false);
+      if(lease==null)throw new IllegalArgumentException("连接器正在处理数据，请稍后发送");
       var connector = load(fieldId, id);
       var config = object(connector.get("config_json"));
       var version = trajectories.version(fieldId, versionId);
@@ -569,7 +580,7 @@ public class ConnectorCenterController {
       }
       return ResponseEntity.ok(result);
     } finally {
-      running.remove(id);
+      try{if(lease!=null)leases.release(id,lease);}finally{running.remove(id);}
     }
   }
 
@@ -597,7 +608,10 @@ public class ConnectorCenterController {
     long initialMemory=residentMemoryBytes();
     var timings=new LinkedHashMap<String,Object>();
     int reconnectCount=0, backfillCount=0;
+    String lease=null;
     try {
+      lease=leases.acquire(fieldId,id,true);
+      if(lease==null)return Map.of("id",id,"outcome","BUSY");
       var c = load(fieldId, id);
       if ("DISABLED".equals(c.get("status"))) return Map.of("id", id, "outcome", "DISABLED");
       Map<String, Object> config = object(c.get("config_json")),
@@ -676,7 +690,7 @@ public class ConnectorCenterController {
         }
         // Persist received transport data before normalization. Retry resumes this batch, not the
         // live socket.
-        s.jdbc.update(
+        leases.checkpoint(id,lease,
             "UPDATE drilling_realtime_connector SET cursor_json=? WHERE connector_id=?",
             JSON.toJSONString(Map.of("pendingRecords", records, "nextCursor", nextCursor,"nextTransport",transport)),
             id);
@@ -716,6 +730,7 @@ public class ConnectorCenterController {
                       config.getOrDefault("wellboreId",0),
                       "source",
                       "CONNECTOR:" + id,
+                      "_connector_lease",Map.of("id",id,"owner",lease),
                       "events",
                       records,
                       "reorder_window",
@@ -748,7 +763,7 @@ public class ConnectorCenterController {
       }
       timings.put("source_file_errors",sourceErrors);
       // A concurrent disable takes precedence over completion of an in-flight read.
-      s.jdbc.update(
+      leases.checkpoint(id,lease,
           "UPDATE drilling_realtime_connector SET"
               + " status=IF(status='DISABLED','DISABLED',?),cursor_json=?,last_heartbeat=NOW(),last_error=?"
               + " WHERE connector_id=?",
@@ -841,6 +856,7 @@ public class ConnectorCenterController {
           "metrics",metrics);
     } catch (Exception e) {
       if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+      if(e instanceof ConnectorRunLease.Lost||lease==null)return Map.of("id",id,"outcome","BUSY");
       if(e instanceof org.springframework.dao.DataAccessException)
         org.slf4j.LoggerFactory.getLogger(ConnectorCenterController.class)
             .error("连接器 {} 接入事务失败",id,e);
@@ -866,13 +882,13 @@ public class ConnectorCenterController {
         cursor.put("backfill", Map.of("mode","OBJECT_SNAPSHOT","from",Objects.toString(c.get("last_heartbeat"),""),"to",Instant.now().toString()));
         cursor.put("backfill_offset",0);
       }
-      s.jdbc.update(
+      try{leases.checkpoint(id,lease,
           "UPDATE drilling_realtime_connector SET"
               + " status=IF(status='DISABLED','DISABLED','RECONNECTING'),last_error=?,cursor_json=?"
               + " WHERE connector_id=?",
           message,
           JSON.toJSONString(cursor),
-          id);
+          id);}catch(ConnectorRunLease.Lost lost){return Map.of("id",id,"outcome","BUSY");}
       s.jdbc.update(
           "INSERT INTO drilling_connector_run(connector_id,field_id,outcome,message,timings_json,retention_until,create_by)"
               + " VALUES(?,?,'FAILED',?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 90 DAY),?)",
@@ -890,7 +906,7 @@ public class ConnectorCenterController {
           Map.of("connector_id", id, "error", message));
       return Map.of("id", id, "outcome", "FAILED", "message", message);
     } finally {
-      running.remove(id);
+      try{if(lease!=null)leases.release(id,lease);}finally{running.remove(id);}
     }
   }
 
@@ -970,7 +986,7 @@ public class ConnectorCenterController {
     for (var c :
         s.jdbc.queryForList(
             "SELECT * FROM drilling_realtime_connector WHERE status IN"
-                + " ('ENABLED','CONNECTED','RECONNECTING')")) {
+                + " ('ENABLED','CONNECTED','RECONNECTING') AND (run_lease_until IS NULL OR run_lease_until<=CURRENT_TIMESTAMP(3)) ORDER BY COALESCE(last_heartbeat,'1970-01-01'),connector_id")) {
       if (legacyFileConnector(c)) continue;
       Long fieldId = BusinessEventService.number(c.get("field_id")),
           id = BusinessEventService.number(c.get("connector_id"));

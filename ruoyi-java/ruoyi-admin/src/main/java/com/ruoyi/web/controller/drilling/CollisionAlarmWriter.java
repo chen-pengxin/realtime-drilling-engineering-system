@@ -7,6 +7,15 @@ import org.springframework.jdbc.core.JdbcTemplate;
 final class CollisionAlarmWriter {
   private CollisionAlarmWriter() {}
 
+  static void initialize(JdbcTemplate db){
+    db.execute("CREATE TABLE IF NOT EXISTS drilling_alarm_reference_guard (field_id BIGINT NOT NULL,wellbore_id BIGINT NOT NULL,PRIMARY KEY(field_id,wellbore_id),FOREIGN KEY(field_id) REFERENCES drilling_field(field_id) ON DELETE CASCADE,FOREIGN KEY(wellbore_id) REFERENCES drilling_wellbore(wellbore_id) ON DELETE CASCADE) ENGINE=InnoDB");
+  }
+  static void lockReference(JdbcTemplate db,Object field,Object bore){
+    // Directed alarm transitions share only their reference guard. Never
+    // upgrade trajectory read locks on every well in the engineering field.
+    db.update("INSERT INTO drilling_alarm_reference_guard(field_id,wellbore_id) VALUES(?,?) ON DUPLICATE KEY UPDATE wellbore_id=VALUES(wellbore_id)",field,bore);
+  }
+
   static void resolveScreened(
       JdbcTemplate db,
       Long field,
@@ -25,9 +34,7 @@ final class CollisionAlarmWriter {
     Object referenceBore = scope.get("reference_bore"), neighborBore = scope.get("neighbor_bore");
     Object neighborKind = scope.get("neighbor_kind");
     code = notificationCode(code, neighborKind);
-    db.queryForList(
-        "SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id IN (?,?) ORDER BY wellbore_id FOR UPDATE",
-        referenceBore, neighborBore);
+    lockReference(db,field,referenceBore);
     var active = db.queryForList(
         "SELECT alarm_id,current_level FROM drilling_alarm WHERE field_id=? AND reference_wellbore_id=? AND neighbor_wellbore_id=? AND neighbor_trajectory_kind=? AND (alarm_code=? OR (?='ANTI_COLLISION_RISK' AND alarm_code='ANTI_COLLISION_RED')) AND status IN ('OPEN','ACKNOWLEDGED') ORDER BY alarm_id DESC LIMIT 1 FOR UPDATE",
         field, referenceBore, neighborBore, neighborKind, code, code);
@@ -53,7 +60,7 @@ final class CollisionAlarmWriter {
       +"WHERE t.task_id=? AND r.result_id=? AND t.field_id=?",task,result,field);
     Object refBore=scope.get("reference_bore"),otherBore=scope.get("neighbor_bore"),kind=scope.get("neighbor_kind");
     code=notificationCode(code,kind);
-    db.queryForList("SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id IN (?,?) ORDER BY wellbore_id FOR UPDATE",refBore,otherBore);
+    lockReference(db,field,refBore);
     var latest=db.queryForList("SELECT alarm_id,current_level,status FROM drilling_alarm WHERE field_id=? AND reference_wellbore_id=? AND neighbor_wellbore_id=? AND neighbor_trajectory_kind=? AND (alarm_code=? OR (?='ANTI_COLLISION_RISK' AND alarm_code='ANTI_COLLISION_RED')) ORDER BY alarm_id DESC LIMIT 1 FOR UPDATE",field,refBore,otherBore,kind,code,code);
     var active=db.queryForList("SELECT alarm_id,current_level,status FROM drilling_alarm WHERE field_id=? AND reference_wellbore_id=? AND neighbor_wellbore_id=? AND neighbor_trajectory_kind=? AND (alarm_code=? OR (?='ANTI_COLLISION_RISK' AND alarm_code='ANTI_COLLISION_RED')) AND status IN ('OPEN','ACKNOWLEDGED') ORDER BY alarm_id DESC LIMIT 1 FOR UPDATE",field,refBore,otherBore,kind,code,code);
     Object previous=latest.isEmpty()?null:latest.get(0).get("current_level");

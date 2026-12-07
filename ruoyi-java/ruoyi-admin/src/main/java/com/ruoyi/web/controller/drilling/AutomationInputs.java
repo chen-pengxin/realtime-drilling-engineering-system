@@ -188,8 +188,15 @@ public class AutomationInputs {
   }
   /** Called only in the short publication transaction, never during an RPC. */
   void lockPublication(Long field){
-    db.queryForList("SELECT w.well_id FROM drilling_well w JOIN drilling_wellbore b ON b.well_id=w.well_id JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? ORDER BY w.well_id FOR UPDATE",field);
-    db.queryForList("SELECT h.wellbore_id,h.trajectory_kind FROM drilling_trajectory_head h JOIN drilling_field_wellbore x ON x.wellbore_id=h.wellbore_id WHERE x.field_id=? ORDER BY h.wellbore_id,h.trajectory_kind FOR SHARE",field);
+    var wells=db.queryForList("SELECT DISTINCT b.well_id FROM drilling_wellbore b JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.field_id=? ORDER BY b.well_id",Long.class,field);
+    // Lock exact primary keys in one order. Joined FOR UPDATE could acquire
+    // wellbore rows in query-plan order and deadlock independent publishers.
+    for(Long well:wells)db.queryForList("SELECT well_id FROM drilling_well WHERE well_id=? FOR SHARE",well);
+    var bores=db.queryForList("SELECT wellbore_id FROM drilling_field_wellbore WHERE field_id=? ORDER BY wellbore_id FOR SHARE",Long.class,field);
+    for(Long bore:bores){
+      db.queryForList("SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id=? FOR SHARE",bore);
+      db.queryForList("SELECT wellbore_id,trajectory_kind FROM drilling_trajectory_head WHERE wellbore_id=? ORDER BY trajectory_kind FOR SHARE",bore);
+    }
     db.queryForList("SELECT config_version FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1 FOR SHARE");
   }
   List<Map<String,Object>> versionReferences(Map<String,Object> sealed){
