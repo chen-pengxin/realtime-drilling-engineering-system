@@ -213,15 +213,27 @@ public class NativeEngineSupport {
       out.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
       String endpoint = endpoint("/internal/sources/inspect");
       endpoint+="?well_filter="+java.net.URLEncoder.encode(Objects.toString(well,""),StandardCharsets.UTF_8)+"&wellbore_filter="+java.net.URLEncoder.encode(Objects.toString(wellbore,""),StandardCharsets.UTF_8);
+      long deadline=System.nanoTime()+Duration.ofMinutes(10).toNanos();
       var req =
           com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(endpoint))
-              .timeout(Duration.ofSeconds(240))
+              .timeout(Duration.ofMinutes(10))
               .header("Content-Type", "multipart/form-data; boundary=" + boundary)
               .POST(HttpRequest.BodyPublishers.ofByteArray(out.toByteArray()))
               .build();
       // Inspection only reads the supplied bytes; persistence happens later
       // in the gateway. A dropped keep-alive connection is safe to retry once.
       var res = sendJson(req, true);
+      for(int attempt=0;inspectionCapacityRejected(res);attempt++){
+        long remaining=deadline-System.nanoTime();
+        long waitMillis=Math.min(5000L,500L*(1L<<Math.min(attempt,3)));
+        if(remaining<=Duration.ofMillis(waitMillis+100).toNanos())break;
+        Thread.sleep(waitMillis);
+        var retry=com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(req.uri())
+            .timeout(Duration.ofNanos(deadline-System.nanoTime()))
+            .header("Content-Type","multipart/form-data; boundary="+boundary)
+            .POST(req.bodyPublisher().orElseThrow()).build();
+        res=sendJson(retry,true);
+      }
       if (res.statusCode() >= 300) {
         String message="文档解析服务暂时不可用，请稍后重新上传";
         try {
@@ -243,6 +255,12 @@ public class NativeEngineSupport {
     } catch (Exception e) {
       throw new IllegalStateException("文档解析服务不可用", e);
     }
+  }
+
+  private static boolean inspectionCapacityRejected(HttpResponse<String> response){
+    if(response.statusCode()!=503)return false;
+    try{return "CAPACITY_EXCEEDED".equals(JSON.parseObject(response.body()).getString("code"));}
+    catch(RuntimeException invalid){return false;}
   }
 
   public Object parserCustomUnits(){return engineeringConfigs==null?List.of():SourceRegistryController.obj(engineeringConfigs.defaults().get("quantityUnits")).getOrDefault("customUnits",List.of());}

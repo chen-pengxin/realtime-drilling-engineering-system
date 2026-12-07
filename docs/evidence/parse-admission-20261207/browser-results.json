@@ -1,0 +1,104 @@
+{
+  "responses": [
+    {
+      "url": "/dev-api/api/drilling/fields/77/registry/sources",
+      "status": 200,
+      "source_id": 1999,
+      "file_id": 1727,
+      "parse_status": "PARSED",
+      "seconds": 0.094579166
+    },
+    {
+      "url": "/dev-api/api/drilling/fields/77/registry/sources",
+      "status": 200,
+      "source_id": 1998,
+      "file_id": 1726,
+      "parse_status": "PARSED",
+      "seconds": 0.09546758300000001
+    },
+    {
+      "url": "/dev-api/api/drilling/fields/77/registry/sources",
+      "status": 200,
+      "source_id": 2000,
+      "file_id": 1728,
+      "parse_status": "PARSED",
+      "seconds": 0.14340675
+    },
+    {
+      "url": "/dev-api/api/drilling/fields/77/registry/sources",
+      "status": 200,
+      "source_id": 2001,
+      "file_id": 1729,
+      "parse_status": "PARSED",
+      "seconds": 0.144417375
+    },
+    {
+      "url": "/dev-api/api/drilling/fields/77/registry/sources",
+      "status": 200,
+      "source_id": 2003,
+      "file_id": 1730,
+      "parse_status": "PARSED",
+      "seconds": 0.315206042
+    },
+    {
+      "url": "/dev-api/api/drilling/fields/77/registry/sources",
+      "status": 200,
+      "source_id": 2002,
+      "file_id": 1731,
+      "parse_status": "PARSED",
+      "seconds": 0.379300166
+    },
+    {
+      "url": "/dev-api/api/drilling/fields/77/registry/sources",
+      "status": 200,
+      "source_id": 2004,
+      "file_id": 1733,
+      "parse_status": "PARSED",
+      "seconds": 0.332312792
+    },
+    {
+      "url": "/dev-api/api/drilling/fields/77/registry/sources",
+      "status": 200,
+      "source_id": 2005,
+      "file_id": 1732,
+      "parse_status": "PARSED",
+      "seconds": 0.326612208
+    },
+    {
+      "url": "/dev-api/api/drilling/fields/77/registry/sources",
+      "status": 200,
+      "source_id": 2006,
+      "file_id": 1734,
+      "parse_status": "PARSED",
+      "seconds": 0.012324083
+    },
+    {
+      "url": "/dev-api/api/drilling/fields/77/registry/sources",
+      "status": 200,
+      "source_id": 2007,
+      "file_id": 1735,
+      "parse_status": "PARSED",
+      "seconds": 0.0169755
+    }
+  ],
+  "pageErrors": [],
+  "startedAt": "2026-12-07T15:53:15.630Z",
+  "completedAt": "2026-12-07T15:56:38.723Z",
+  "tags": {
+    "已上传": 10,
+    "待确认": 10
+  },
+  "errors": [],
+  "rows": [
+    "解析排队验证井场_测斜数据_101-测斜数据.docx解析排队验证20261207 / 解析排队验证井场测斜数据第 1 版启用DOCX已上传待确认修改移除",
+    "解析排队验证井场_测斜数据_202-测斜数据.docx解析排队验证20261207 / 解析排队验证井场测斜数据第 2 版启用DOCX已上传待确认修改移除",
+    "解析排队验证井场_测斜数据_303-测斜数据.docx解析排队验证20261207 / 解析排队验证井场测斜数据第 3 版启用DOCX已上传待确认修改移除",
+    "解析排队验证井场_测斜数据_404-测斜数据.docx解析排队验证20261207 / 解析排队验证井场测斜数据第 4 版启用DOCX已上传待确认修改移除",
+    "解析排队验证井场_测斜数据_505-测斜数据.doc解析排队验证20261207 / 解析排队验证井场测斜数据第 5 版启用DOC已上传待确认修改移除",
+    "解析排队验证井场_测斜数据_606-测斜数据.doc解析排队验证20261207 / 解析排队验证井场测斜数据第 6 版启用DOC已上传待确认修改移除",
+    "解析排队验证井场_测斜数据_707-测斜数据.xlsx解析排队验证20261207 / 解析排队验证井场测斜数据第 7 版启用XLSX已上传待确认修改移除",
+    "解析排队验证井场_测斜数据_808-测斜数据.xlsx解析排队验证20261207 / 解析排队验证井场测斜数据第 8 版启用XLSX已上传待确认修改移除",
+    "解析排队验证井场_测斜数据_909-测斜数据.csv解析排队验证20261207 / 解析排队验证井场测斜数据第 9 版启用CSV已上传待确认修改移除",
+    "解析排队验证井场_测斜数据_1010-测斜数据.csv解析排队验证20261207 / 解析排队验证井场测斜数据第 10 版启用CSV已上传待确认修改移除"
+  ]
+}

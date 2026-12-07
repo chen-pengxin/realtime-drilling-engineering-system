@@ -1,0 +1,47 @@
+{
+  "physically_deleted_database_rows": {
+    "drilling_audit_log": 10,
+    "drilling_center_snapshot": 20,
+    "drilling_document_section": 18,
+    "drilling_field_organization": 1,
+    "drilling_source_extraction": 10,
+    "drilling_source_review": 10,
+    "drilling_system_audit": 31,
+    "drilling_document_parse": 10,
+    "drilling_field": 1,
+    "drilling_block": 1,
+    "drilling_source_document": 10,
+    "data_file": 10
+  },
+  "remaining_fixture_records": {},
+  "field_id": 77,
+  "block_id": 25,
+  "source_ids": [
+    1998,
+    1999,
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007
+  ],
+  "file_ids": [
+    1726,
+    1727,
+    1728,
+    1729,
+    1730,
+    1731,
+    1732,
+    1733,
+    1734,
+    1735
+  ],
+  "original_files": "pending_scope_confirmation",
+  "project_fixture_sources_removed": true,
+  "uploaded_original_files_removed": false,
+  "pending_original_files": 10
+}

@@ -91,4 +91,22 @@ class SourceInspectionConnectionRetryTest {
       assertEquals("文档解析失败：文档解析服务暂时不可用，请稍后重新上传",error.getMessage());
     } finally {server.stop(0);}
   }
+  @Test void admissionRejectionWaitsAndReplaysIdenticalDocumentUntilAdmitted() throws Exception {
+    var requests=new ArrayList<byte[]>();
+    var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+    server.createContext("/internal/sources/inspect",exchange->{
+      requests.add(exchange.getRequestBody().readAllBytes());
+      boolean busy=requests.size()<3;
+      byte[] result=(busy?"{\"code\":\"CAPACITY_EXCEEDED\",\"detail\":\"文档解析等待队列已满\"}":"{\"metadata\":{},\"status\":\"PARSED\"}").getBytes(StandardCharsets.UTF_8);
+      exchange.sendResponseHeaders(busy?503:200,result.length);
+      try(var output=exchange.getResponseBody()){output.write(result);}
+    });
+    server.start();
+    try {
+      assertEquals("PARSED",engine(server).inspect("完整井史.doc",new byte[]{0,1,2,3}).get("status"));
+      assertEquals(3,requests.size());
+      assertTrue(requests.stream().allMatch(bytes->Arrays.equals(requests.get(0),bytes)));
+    } finally {server.stop(0);}
+  }
+
 }

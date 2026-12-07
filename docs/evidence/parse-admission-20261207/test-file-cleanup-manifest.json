@@ -1,0 +1,67 @@
+{
+  "field_id": 77,
+  "block_id": 25,
+  "files": [
+    {
+      "file_id": 1726,
+      "object_key": "drilling-files/77/12400c18-27ef-4d15-8a58-157a0bdf67dc.docx",
+      "sha256": "c6deebe7cd23410e236cbd383e84180ff4f5451ba86da872669d0e9da3d90e94",
+      "file_size": 37621
+    },
+    {
+      "file_id": 1727,
+      "object_key": "drilling-files/77/7bddfebb-448e-4b7e-b222-0c469ec5d874.docx",
+      "sha256": "9b49cde1261c9f1bcf49589b51de7b1f859a33bec70376c86d4b66b2e7bad704",
+      "file_size": 37621
+    },
+    {
+      "file_id": 1728,
+      "object_key": "drilling-files/77/5bd28bee-e63a-4b3f-8285-a23770f2243d.docx",
+      "sha256": "a662a93f0e0e78ad7ca83155fe8480426dcbc588999672388a7cad0f67b3c33c",
+      "file_size": 37620
+    },
+    {
+      "file_id": 1729,
+      "object_key": "drilling-files/77/92074925-e075-48dd-8ace-59519d51f756.docx",
+      "sha256": "3ba8571cfc590ad349224db426252a62ce57dea1d29199aeab0d865d0ce2305f",
+      "file_size": 37622
+    },
+    {
+      "file_id": 1730,
+      "object_key": "drilling-files/77/23d20acf-72c3-4745-a89f-f21dd3f50a0a.doc",
+      "sha256": "253554680cc51aff22dd086b1b6274c3c463a99c2167cd4b4b2e479453da1421",
+      "file_size": 47616
+    },
+    {
+      "file_id": 1731,
+      "object_key": "drilling-files/77/c8ef2230-fe29-4277-a9f6-de3f31c9dcad.doc",
+      "sha256": "90d99290bcd727e4b474af113128458df3bf1bf28171206bdb9c8a3401ca09ac",
+      "file_size": 47616
+    },
+    {
+      "file_id": 1732,
+      "object_key": "drilling-files/77/a1e830ed-2c6b-4c17-a0b7-5cdb68408869.xlsx",
+      "sha256": "a1f07dd360e8b627ceeaf65e542aa48318ee4312aa305a4c6839f2c6d3849f38",
+      "file_size": 6895
+    },
+    {
+      "file_id": 1733,
+      "object_key": "drilling-files/77/b1f5adab-9ddb-4adc-bc72-6276e16af2de.xlsx",
+      "sha256": "ad2db584a6698bbbe8b9585a560808b2e752e492926eb57682378549e4fd160a",
+      "file_size": 6894
+    },
+    {
+      "file_id": 1734,
+      "object_key": "drilling-files/77/797f8d7f-8ed3-496f-b8e1-fd05746c5be1.csv",
+      "sha256": "bdcc7052943aeb89f268be020cbcf6050c69d3e3ea384ddd4effbac81d592a2f",
+      "file_size": 1519
+    },
+    {
+      "file_id": 1735,
+      "object_key": "drilling-files/77/136247a3-b74b-4922-a54a-6103479ce78c.csv",
+      "sha256": "5c403be494e5bf4d78d33674770e87929ac74c5f7403c2be67ae266d80d94e9b",
+      "file_size": 1519
+    }
+  ],
+  "storage_path_status": "Service profile path contains replacement characters and is outside the authorized project; original objects have not been accessed or removed."
+}

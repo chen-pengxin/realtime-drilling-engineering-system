@@ -1,0 +1,42 @@
+{
+  "drilling_block": {
+    "count": 13,
+    "sha256": "94b2cc868b494ef25eb6e3b20acac3652a634c0794be4e19d9c701cd2bbc436c"
+  },
+  "drilling_field": {
+    "count": 60,
+    "sha256": "c0b9a53c06719f3404406550103f81401cded834f0f6418f64fb192ca3a51e9b"
+  },
+  "drilling_well": {
+    "count": 514,
+    "sha256": "8727618b56bca868fe783add7e16b31644f39345fa5952aeaf57157a78299b18"
+  },
+  "drilling_wellbore": {
+    "count": 564,
+    "sha256": "5fa2eadb40e27aad1d6483af02f8586f0ebb3e5472f82db044be471aec3cddfd"
+  },
+  "drilling_survey_version": {
+    "count": 1167,
+    "sha256": "a4d09f6e26596218d853d093a1b0933c32d9f3517ee4e8a7888185becdfad89f"
+  },
+  "drilling_survey_station": {
+    "count": 3258609,
+    "sha256": "2e66d8812a42992a1fbb1ad4c51481aa7e646dea91f9d2b7deb72613fc7b4991"
+  },
+  "drilling_trajectory_head": {
+    "count": 1002,
+    "sha256": "b7373c7361f500900a792750dce3810554c1578bf6fb2c3071d4817ea5a04ba9"
+  },
+  "drilling_trajectory_version": {
+    "count": 1167,
+    "sha256": "c61f10aa464ba1462f2a64d348a69cbf61981c87b2cedabb580db771a4eec385"
+  },
+  "data_file": {
+    "count": 1435,
+    "sha256": "4af29e3fb77a6c8478c22fbdff2c4c0a6299a2b021345a2569523e3ce04c27d7"
+  },
+  "drilling_source_document": {
+    "count": 1460,
+    "sha256": "ce5a7eaa31ecd0692f485f6f761b5f4e94e7396a9a8ce8683c7e284f31062939"
+  }
+}

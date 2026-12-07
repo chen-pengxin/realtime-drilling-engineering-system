@@ -80,3 +80,126 @@ def test_protocol_and_numerical_routes_have_separate_limits():
 def test_screening_is_independent_of_fine_scan_capacity():
     assert lane_for('/api/algorithm/anti-collision/screening/describe') == 'screening'
     assert lane_for('/api/algorithm/anti-collision/screening/candidates') == 'screening'
+
+
+def test_ten_uploads_wait_without_rejection_and_keep_other_work_available():
+    import hashlib
+    import time
+    from fastapi import File, UploadFile
+    controller = WorkAdmission({**_DEFAULTS, 'parsing': 2})
+    app = FastAPI()
+    app.add_middleware(AlgorithmWorkAdmission, controller=controller)
+    entered, release = Event(), Event()
+
+    @app.post('/internal/sources/inspect')
+    def inspect(file: UploadFile = File(...)):
+        entered.set()
+        assert release.wait(5)
+        return {'name': file.filename, 'sha256': hashlib.sha256(file.file.read()).hexdigest()}
+
+    @app.post('/api/algorithm/realtime/ingest')
+    def ingest(payload: dict):
+        return payload
+
+    @app.post('/api/algorithm/trajectory-plan/solve')
+    def planning():
+        return {'status': 'COMPLETED'}
+
+    @app.post('/api/algorithm/anti-collision/network-scan')
+    def collision():
+        return {'status': 'COMPLETED'}
+
+    @app.post('/api/algorithm/prediction/attitude/infer')
+    def prediction():
+        return {'status': 'COMPLETED'}
+
+    contents = [bytes([i]) * (1024 + i) for i in range(10)]
+    with TestClient(app) as client, ThreadPoolExecutor(max_workers=12) as pool:
+        uploads = [pool.submit(client.post, '/internal/sources/inspect', files={
+            'file': (f'file-{i}.docx', content)}) for i, content in enumerate(contents)]
+        try:
+            assert entered.wait(2)
+            deadline = time.monotonic() + 3
+            while controller.snapshot()['parsing']['waiting'] < 8 and time.monotonic() < deadline:
+                time.sleep(.01)
+            assert controller.snapshot()['parsing']['waiting'] == 8
+            assert client.post('/api/algorithm/realtime/ingest', json={'md': 100}).json() == {'md': 100}
+            for path in ['/trajectory-plan/solve', '/anti-collision/network-scan', '/prediction/attitude/infer']:
+                assert client.post('/api/algorithm' + path).status_code == 200
+        finally:
+            release.set()
+        for i, future in enumerate(uploads):
+            response = future.result(timeout=5)
+            assert response.status_code == 200
+            assert response.json() == {'name': f'file-{i}.docx', 'sha256': hashlib.sha256(contents[i]).hexdigest()}
+    lane = controller.snapshot()['parsing']
+    assert lane['accepted'] == 10 and lane['rejected'] == 0
+    assert lane['peak'] == 2 and lane['waiting_peak'] == 8
+    assert lane['active'] == lane['waiting'] == 0
+
+
+def test_parsing_queue_is_fifo_bounded_and_cancelled_waiter_does_not_block():
+    async def run():
+        controller = WorkAdmission({**_DEFAULTS, 'parsing': 1}, parsing_queue_limit=2)
+        assert await controller.acquire_parsing() is None
+        first = asyncio.create_task(controller.acquire_parsing())
+        await asyncio.sleep(.01)
+        cancelled = asyncio.create_task(controller.acquire_parsing())
+        await asyncio.sleep(.01)
+        assert await controller.acquire_parsing() == 'QUEUE_FULL'
+        cancelled.cancel()
+        try:
+            await cancelled
+        except asyncio.CancelledError:
+            pass
+        last = asyncio.create_task(controller.acquire_parsing())
+        await asyncio.sleep(.01)
+        controller.release('parsing')
+        assert await first is None
+        assert not last.done()
+        controller.release('parsing')
+        assert await last is None
+        controller.release('parsing')
+        assert controller.snapshot()['parsing']['active'] == controller.snapshot()['parsing']['waiting'] == 0
+    asyncio.run(run())
+
+
+def test_parsing_wait_timeout_and_parser_failure_free_slots():
+    async def run():
+        controller = WorkAdmission({**_DEFAULTS, 'parsing': 1}, parsing_wait_seconds=.03)
+        assert await controller.acquire_parsing() is None
+        assert await controller.acquire_parsing() == 'QUEUE_WAIT_TIMEOUT'
+        assert controller.snapshot()['parsing']['waiting'] == 0
+        controller.release('parsing')
+        async def failing(scope, receive, send):
+            raise ValueError('invalid document')
+        middleware = AlgorithmWorkAdmission(failing, controller)
+        try:
+            await middleware({'type': 'http', 'path': '/internal/sources/inspect'}, None, None)
+        except ValueError:
+            pass
+        assert controller.snapshot()['parsing']['active'] == 0
+        assert await controller.acquire_parsing() is None
+        controller.release('parsing')
+    asyncio.run(run())
+
+
+def test_waiting_upload_does_not_read_or_parse_body_before_its_turn():
+    async def run():
+        controller = WorkAdmission({**_DEFAULTS, 'parsing': 1})
+        assert await controller.acquire_parsing() is None
+        reads = []
+        async def receive():
+            reads.append(True)
+            return {'type': 'http.request', 'body': b'payload'}
+        async def app(scope, receive, send):
+            assert (await receive())['body'] == b'payload'
+        middleware = AlgorithmWorkAdmission(app, controller)
+        task = asyncio.create_task(middleware({'type': 'http', 'path': '/internal/sources/inspect'}, receive, None))
+        await asyncio.sleep(.05)
+        assert reads == [] and not task.done()
+        controller.release('parsing')
+        await task
+        assert reads == [True]
+        assert controller.snapshot()['parsing']['active'] == controller.snapshot()['parsing']['waiting'] == 0
+    asyncio.run(run())
