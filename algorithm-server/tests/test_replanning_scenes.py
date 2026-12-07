@@ -166,7 +166,7 @@ def test_native_history_honors_per_segment_curvature_and_rate_limit(tmp_path,mon
     history=[SurveyStation(0,45,0,-70.710678,0,29.289322),SurveyStation(100,45,0,0,0,100)]
     neighbors=[[SurveyStation(0,45,0,1000,1000,0),SurveyStation(200,45,0,1141.421356,1000,141.421356)]]
     for rate,feasible in [(10,True),(8,False)]:
-        constraints=PlanningConstraints(constraint_mode='PER_SEGMENT',max_dogleg_deg_per_30m=6,max_segment_length=31,min_segment_length=29,target_tolerance_m=.001,max_inclination_rate_deg_per_30m=rate,max_azimuth_rate_deg_per_30m=8,error_model=ErrorModelConfig(radius_method=radius_method))
+        constraints=PlanningConstraints(sliding_curvature_deg_per_30m=10,composite_curvature_deg_per_30m=0,constraint_mode='PER_SEGMENT',max_dogleg_deg_per_30m=6,max_segment_length=31,min_segment_length=29,target_tolerance_m=.001,max_inclination_rate_deg_per_30m=rate,max_azimuth_rate_deg_per_30m=8,error_model=ErrorModelConfig(radius_method=radius_method))
         result=plan_trajectory(start,Target(north=delta[0],east=delta[1],tvd=100+delta[2]),constraints,'SLSQP',history=history,obstacles=neighbors,target_inclination=55,target_azimuth=0,segment_bounds=[{'length_m':[29,31],'dls_deg_per_30m':[0,10]}],native_options={'trajectory_mode':'arc','n_segments':1,'target_inclination_tolerance_deg':.001,'target_azimuth_tolerance_deg':.001,'solver':{'initial_search_attempts':2,'feasibility_max_nfev':100,'max_seconds_per_run':5}},max_iterations=50).to_dict()
         assert result['feasible_solution'] is feasible
         if feasible:assert result['rate_audit']['maximum_inclination_rate_deg_per_30m']<=10.00001

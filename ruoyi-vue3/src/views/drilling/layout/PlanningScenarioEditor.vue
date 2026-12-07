@@ -33,6 +33,7 @@
       <el-form-item label="最低分离系数"><el-input-number v-model="p.minimumSf" :min=".01" :step=".1"/></el-form-item>
       <el-form-item label="最小中心距"><QuantityInput quantity="length" canonical-unit="m" v-model="p.nativeOptions.centerline_min_distance_m" :min=".1"/></el-form-item>
     </div><ParameterFields v-model="collisionOptions"/></details>
+    <details open><summary>滑动 / 复合钻进</summary><DrillingResponseSettings v-model:sliding="p.slidingCurvatureDegPer30m" v-model:composite="p.compositeCurvatureDegPer30m"/></details>
     <details open><summary>其他工程约束</summary><div class="fields">
       <el-form-item label="最大井斜变化率"><el-switch :model-value="p.maxInclinationRateDegPer30m!=null" @update:model-value="v=>p.maxInclinationRateDegPer30m=v?8:null"/><QuantityInput quantity="maxInclinationRateDegPer30m" canonical-unit="deg/30m" v-if="p.maxInclinationRateDegPer30m!=null" v-model="p.maxInclinationRateDegPer30m" :min=".01"/></el-form-item>
       <el-form-item label="最大方位变化率"><el-switch :model-value="p.maxAzimuthRateDegPer30m!=null" @update:model-value="v=>p.maxAzimuthRateDegPer30m=v?8:null"/><QuantityInput quantity="maxAzimuthRateDegPer30m" canonical-unit="deg/30m" v-if="p.maxAzimuthRateDegPer30m!=null" v-model="p.maxAzimuthRateDegPer30m" :min=".01"/></el-form-item>
@@ -43,6 +44,7 @@
 <script setup>
 import {computed,ref,watch} from 'vue'
 import {planningScenes,sceneProfiles} from '@/utils/replanningScenarios'
+import DrillingResponseSettings from './DrillingResponseSettings.vue'
 import SegmentConstraints from './SegmentConstraints.vue'
 import StandardGeometrySettings from './StandardGeometrySettings.vue'
 import ParameterFields from './ParameterFields.vue'

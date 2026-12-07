@@ -14,6 +14,8 @@ final class ReplanningScenarios {
     @SuppressWarnings("unchecked")
     static void normalize(Map<String,Object> planning, Object stored) {
         var base=copy(planning);base.remove("scenarios");
+        base.putIfAbsent("slidingCurvatureDegPer30m",6.0);
+        base.putIfAbsent("compositeCurvatureDegPer30m",0.0);
         var standardOptions=base.get("nativeOptions") instanceof Map<?,?> raw?copy(raw):new LinkedHashMap<String,Object>();
         standardOptions.putIfAbsent("target_position_method","COORDINATE_CLOSURE");
         standardOptions.putIfAbsent("target_plane_inclination_deg",0.);
@@ -98,6 +100,7 @@ final class ReplanningScenarios {
                 for(String key:List.of("maxInclinationRateDegPer30m","maxAzimuthRateDegPer30m"))if(p.get(key)!=null&&number(p,key)<=0)throw new IllegalArgumentException("变化率必须大于0");
                 double lo=number(p,"minSegmentLength"),hi=number(p,"maxSegmentLength");
                 if(lo<=0||hi<lo)throw new IllegalArgumentException("段长上下限不正确");
+                validateDrillingResponse(p);
                 lo=number(p,"minDoglegDegPer30m");hi=number(p,"maxDoglegDegPer30m");
                 if(lo<0||hi<=0||hi<lo)throw new IllegalArgumentException("曲率上下限不正确");
                 for(String key:List.of("minimumSf","targetToleranceM"))if(number(p,key)<=0)throw new IllegalArgumentException(key+"必须大于0");
@@ -124,6 +127,12 @@ final class ReplanningScenarios {
                 var attitude=(Map<?,?>)p.get("targetConstraints");
                 if(number(attitude,"inclinationToleranceDeg")<=0||number(attitude,"azimuthToleranceDeg")<=0)throw new IllegalArgumentException("终端姿态容差必须大于0");
             }catch(RuntimeException ex){throw new IllegalArgumentException(scene+"场景配置错误："+ex.getMessage(),ex);}
+        }
+    }
+    static void validateDrillingResponse(Map<?,?> planning){
+        for(String key:List.of("slidingCurvatureDegPer30m","compositeCurvatureDegPer30m")){
+            double value=!planning.containsKey(key)?(key.startsWith("sliding")?6.0:0.0):number(planning,key);
+            if(value<0)throw new IllegalArgumentException("K滑动和K复合必须为非负有限数，单位为°/30m");
         }
     }
     private static double number(Map<?,?> map,String key){

@@ -202,3 +202,10 @@ correlation	dimensionless
 radiiMarginM	length
 sigmaPaM	length
 dls_deg_per_30m	angularRate
+slidingCurvatureDegPer30m	angularRate
+compositeCurvatureDegPer30m	angularRate
+sliding_curvature_deg_per_30m	angularRate
+composite_curvature_deg_per_30m	angularRate
+achieved_curvature_deg_per_30m	angularRate
+sliding_length_m	length
+composite_length_m	length

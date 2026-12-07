@@ -48,3 +48,14 @@ test('a ray hitting the target does not certify the configured prediction window
  const target=planningTargetRegion({north:100,east:10,tvd:1100,tolerance:.5},[{north:100,east:10,tvd:1100,geometry:{radius:70}}])
  assert.equal(recognizePlanningScene(start,target).scene,'PENDING')
 })
+
+test('drilling response capacities survive scene snapshots independently of safety dogleg limits',()=>{
+ const base={maxDoglegDegPer30m:10,slidingCurvatureDegPer30m:5,compositeCurvatureDegPer30m:1,scenarios:{COLLISION:{slidingCurvatureDegPer30m:4,compositeCurvatureDegPer30m:0}}}
+ const profiles=sceneProfiles(base)
+ assert.equal(profiles.DEVIATION.slidingCurvatureDegPer30m,5)
+ assert.equal(profiles.DEVIATION.compositeCurvatureDegPer30m,1)
+ assert.equal(profiles.COLLISION.slidingCurvatureDegPer30m,4)
+ assert.equal(profiles.COLLISION.compositeCurvatureDegPer30m,0)
+ assert.equal(profiles.DEVIATION.maxDoglegDegPer30m,10)
+ assert.equal(sceneProfiles({maxDoglegDegPer30m:20}).DEVIATION.slidingCurvatureDegPer30m,6)
+})

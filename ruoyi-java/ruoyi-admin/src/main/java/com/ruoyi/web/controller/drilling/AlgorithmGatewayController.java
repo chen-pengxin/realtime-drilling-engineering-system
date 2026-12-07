@@ -1717,7 +1717,7 @@ public class AlgorithmGatewayController
             Map<?,?> p=ReplanningScenarios.SCENES.contains(requestedScene)?ReplanningScenarios.select(configuredPlanning,requestedScene):configuredPlanning;
             boolean perSegment="PER_SEGMENT".equalsIgnoreCase(textOr(payload.get("constraint_mode"),"GLOBAL"));
             Set<String> globalBounds=Set.of("max_dogleg_deg_per_30m","min_dogleg_deg_per_30m","min_segment_length","max_segment_length");
-            for(String[] keys:new String[][]{{"solver","solver"},{"max_dogleg_deg_per_30m","maxDoglegDegPer30m"},{"min_dogleg_deg_per_30m","minDoglegDegPer30m"},{"min_segment_length","minSegmentLength"},{"max_segment_length","maxSegmentLength"},{"max_toolface_change_deg","maxToolfaceChangeDeg"},{"minimum_sf","minimumSf"},{"target_tolerance_m","targetToleranceM"},{"max_iterations","maxIterations"}})
+            for(String[] keys:new String[][]{{"sliding_curvature_deg_per_30m","slidingCurvatureDegPer30m"},{"composite_curvature_deg_per_30m","compositeCurvatureDegPer30m"},{"solver","solver"},{"max_dogleg_deg_per_30m","maxDoglegDegPer30m"},{"min_dogleg_deg_per_30m","minDoglegDegPer30m"},{"min_segment_length","minSegmentLength"},{"max_segment_length","maxSegmentLength"},{"max_toolface_change_deg","maxToolfaceChangeDeg"},{"minimum_sf","minimumSf"},{"target_tolerance_m","targetToleranceM"},{"max_iterations","maxIterations"}})
                 if(!(perSegment&&globalBounds.contains(keys[0]))&&p.get(keys[1])!=null)payload.putIfAbsent(keys[0],p.get(keys[1]));
             // SF is an engineering-wide planning threshold.  A stale task
             // draft must not override the confirmed engineering configuration.

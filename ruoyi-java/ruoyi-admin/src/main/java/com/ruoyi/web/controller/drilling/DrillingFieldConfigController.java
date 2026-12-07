@@ -299,6 +299,7 @@ public class DrillingFieldConfigController
         Map<?, ?> planning = nestedMap(defaults.get("planning"), "planning");
         if (planning != null)
         {
+            ReplanningScenarios.validateDrillingResponse(planning);
             double maxDogleg = positive(planning, "maxDoglegDegPer30m", 6.0);
             double minDogleg = nonNegative(planning, "minDoglegDegPer30m", 0.0);
             if (minDogleg > maxDogleg) throw new IllegalArgumentException("planning.minDoglegDegPer30m must be <= maxDoglegDegPer30m");

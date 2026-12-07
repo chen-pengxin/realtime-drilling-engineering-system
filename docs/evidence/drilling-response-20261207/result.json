@@ -1,0 +1,117 @@
+{
+  "status": "SUCCESS",
+  "feasible": true,
+  "timing": {
+    "preparation_seconds": 0.0013312499977473635,
+    "initialization_seconds": 0.041898416999174515,
+    "feasibility_construction_seconds": 0.041898416999174515,
+    "optimization_seconds": 0.025447500000154832,
+    "optimization_wall_seconds": 0.025600125001801644,
+    "final_verification_seconds": 0.0000329590002365876,
+    "collision_review_seconds": 0,
+    "trajectory_table_seconds": 0.022499208000226645,
+    "result_serialization_seconds": 0.002109917000780115,
+    "algorithm_total_seconds": 0.09882937499787658,
+    "total_seconds": 0.09882937499787658,
+    "input_preparation_seconds": 0.03748362500118674
+  },
+  "segments": [
+    {
+      "segment": 1,
+      "dogleg": 0,
+      "sliding_ratio": 0,
+      "composite_ratio": 1,
+      "length_m": 300.00000000000057
+    },
+    {
+      "segment": 2,
+      "dogleg": 3,
+      "sliding_ratio": 0.6,
+      "composite_ratio": 0.4,
+      "length_m": 516.732830342316
+    },
+    {
+      "segment": 3,
+      "dogleg": 0,
+      "sliding_ratio": 0,
+      "composite_ratio": 1,
+      "length_m": 639.2180572769214
+    }
+  ],
+  "errors": [],
+  "unexpected": [],
+  "requests": [
+    [
+      "GET",
+      "/__drilling_response_check__"
+    ],
+    [
+      "GET",
+      "/api/drilling/fields/1/registry/workspace/replanning"
+    ],
+    [
+      "GET",
+      "/api/drilling/fields/1/registry/wellbores"
+    ],
+    [
+      "GET",
+      "/api/algorithm/engine/catalog"
+    ],
+    [
+      "GET",
+      "/api/drilling/fields/1/configs/current"
+    ],
+    [
+      "GET",
+      "/api/drilling/fields/1/wells"
+    ],
+    [
+      "GET",
+      "/api/drilling/fields/1/files"
+    ],
+    [
+      "GET",
+      "/api/drilling/fields/1/files"
+    ],
+    [
+      "GET",
+      "/api/drilling/fields/1/registry/wellbores/31/task-history/REPLANNING"
+    ],
+    [
+      "GET",
+      "/api/drilling/fields/1/registry/wellbores/31/task-history/REPLANNING"
+    ],
+    [
+      "GET",
+      "/api/drilling/fields/1/registry/wellbores/31/versions"
+    ],
+    [
+      "GET",
+      "/api/drilling/fields/1/registry/wellbores/31/neighbors"
+    ],
+    [
+      "GET",
+      "/api/drilling/fields/1/registry/wellbores/31/versions"
+    ],
+    [
+      "GET",
+      "/api/drilling/fields/1/library/wellbores/31/targets"
+    ],
+    [
+      "GET",
+      "/api/drilling/fields/1/registry/versions/101"
+    ],
+    [
+      "GET",
+      "/api/drilling/fields/1/library/wellbores/31/targets"
+    ],
+    [
+      "POST",
+      "/api/algorithm/trajectory-plan/solve"
+    ],
+    [
+      "PUT",
+      "/api/drilling/fields/1/registry/workspace/replanning"
+    ]
+  ]
+}

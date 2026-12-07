@@ -12,6 +12,8 @@ export function sceneProfiles(planning={}) {
   const {scenarios,...base}=planning
   return Object.fromEntries(planningScenes.map(({value})=>{
     const saved=scenarios?.[value]??scenarios?.[value==='COLLISION'?'OBSTACLE':'BUILD'],p=merge(base,saved)
+    p.slidingCurvatureDegPer30m??=6
+    p.compositeCurvatureDegPer30m??=0
     p.nativeOptions??={}
     p.neighborMode??='SELECTED'
     p.targetConstraints={constrainAttitude:p.target?.inclination!=null||p.target?.azimuth!=null,inclinationToleranceDeg:.5,azimuthToleranceDeg:.5,...p.targetConstraints}
