@@ -28,18 +28,24 @@
   "cases": [
     {
       "name": "01-增斜",
-      "end_md": 1200.0,
-      "inclination": 10.0,
+      "end_md": 3150,
+      "inclination": 39.273733,
       "azimuth": 109.69776,
       "scene": "DEVIATION",
-      "normal_m": 145.0885391411439,
-      "inclination_component_m": -145.08853395989254,
-      "lateral_component_m": 0.03877473861975744,
-      "nearest_centerline_m": null,
+      "normal_m": 62.270108054635,
+      "inclination_component_m": -62.27010216088938,
+      "lateral_component_m": 0.027092587877950436,
+      "nearest_centerline_m": 167.2230852989937,
       "model_version": "att_t2_des_v1",
-      "model_elapsed_ms": 50.831,
+      "model_elapsed_ms": 17.171,
       "design": "原始设计",
-      "stations": 1201
+      "stations": 3151,
+      "updated": "2026-12-07",
+      "actual_collision_risk": "BLUE",
+      "actual_minimum_sf": 5.256616164259166,
+      "predicted_collision_risk": "BLUE",
+      "solver_status": "SUCCESS",
+      "end_to_end_10s_verified": false
     },
     {
       "name": "02-降斜",
