@@ -14,8 +14,8 @@ public class EngineeringTrainingDataService {
   private static final Map<String,String> REQUIRED;
   static {
     var required=new LinkedHashMap<String,String>();
-    String[][] fields={{"drilling_mode","钻进方式"},{"formation_description","地层描述"},{"lithology","岩性"},{"motor_type","螺杆类型"},{"motor_specification","螺杆规格"},{"motor_bend_angle","螺杆弯角"},{"motor_model","螺杆型号"},{"motor_length_m","螺杆长度"},{"wob","钻压"},{"drilling_speed","转速"},{"flow_rate","排量"},{"standpipe_pressure","泵压"},{"mud_density","钻井液密度"},{"funnel_viscosity_s","漏斗黏度"},{"sand_content_pct","含砂量"},{"ph","PH值"},{"rheology_3rpm","3转读数"},{"rheology_300rpm","300转读数"},{"rheology_600rpm","600转读数"},{"fluid_loss_ml","失水"},{"filter_cake_mm","泥饼"},{"zero_length_m","零长段距离"}};
-    for(var f:fields)required.put(f[0],f[1]);
+    String[][] fields={{"drilling_mode","钻进方式"},{"formation_description","地层描述"},{"lithology","岩性"},{"motor_type","螺杆类型"},{"motor_specification","螺杆规格"},{"motor_bend_angle","螺杆弯角"},{"motor_model","螺杆型号"},{"motor_length_m","螺杆长度"},{"wob","钻压"},{"drilling_speed","转速"},{"flow_rate","排量"},{"standpipe_pressure","立管压力"},{"mud_density","钻井液密度"},{"funnel_viscosity_s","漏斗黏度"},{"sand_content_pct","含砂量"},{"ph","PH值"},{"rheology_3rpm","3转读数"},{"rheology_300rpm","300转读数"},{"rheology_600rpm","600转读数"},{"fluid_loss_ml","失水"},{"filter_cake_mm","泥饼"},{"zero_length_m","零长段距离"}};
+    for(var f:fields)required.put(f[0],EngineeringTableSchema.trainingName(f[0]));
     REQUIRED=Collections.unmodifiableMap(required);
   }
   private final JdbcTemplate db;

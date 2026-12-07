@@ -257,7 +257,7 @@ public class ConnectorCenterController {
       if (!items.keySet().equals(Set.of("md", "inclination", "azimuth"))
           || items.values().stream().anyMatch(value -> !Objects.toString(value, "").matches("[0-9]{4}"))
           || new HashSet<>(items.values()).size() != 3)
-        throw new IllegalArgumentException("WITS测深、井斜、方位项码必须是不同的四位数字");
+        throw new IllegalArgumentException("WITS测深、井斜角、方位角项码必须是不同的四位数字");
     }
     if (Set.of("WITS_TCP", "SERIAL").contains(type) && !c.containsKey("witsItems"))
       c.put("witsItems", Map.of("md", "0708", "inclination", "0713", "azimuth", "0715"));

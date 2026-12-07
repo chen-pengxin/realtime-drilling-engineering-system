@@ -11,7 +11,7 @@
 </template>
 <script setup>
 import {computed} from 'vue'
-const props=defineProps({modelValue:{type:Array,required:true},symmetric:Boolean,quantity:String,canonicalUnit:String,axisLabels:{type:Array,default:()=>['北向 N','东向 E','垂向 TVD']}})
+const props=defineProps({modelValue:{type:Array,required:true},symmetric:Boolean,quantity:String,canonicalUnit:String,axisLabels:{type:Array,default:()=>['北坐标','东坐标','垂深']}})
 const emit=defineEmits(['update:modelValue'])
 const axes=computed(()=>props.axisLabels)
 const matrix=computed(()=>Array.isArray(props.modelValue[0]))

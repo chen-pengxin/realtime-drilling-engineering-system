@@ -3,12 +3,12 @@
     <el-button :loading="loading" @click="load">计算当前参数</el-button><el-button v-if="selectedPoint" @click="selectedPoint=null;draw()">全轨迹椭球</el-button>
     <el-alert v-if="error" :title="error" type="error" :closable="false"/>
     <template v-if="result">
-      <p>首测点 MD {{result.tie_on_md}} m；放大系数 K = {{result.k}}；计算耗时 {{Number(result.timings?.uncertainty_ms||0).toFixed(1)}} ms</p>
+      <p>首测点 测深 {{result.tie_on_md}} m；放大系数 K = {{result.k}}；计算耗时 {{Number(result.timings?.uncertainty_ms||0).toFixed(1)}} ms</p>
       <el-table :data="pageRows" border size="small" max-height="310" highlight-current-row @current-change="selectPoint">
         <el-table-column v-for="[key,label] in columns" :key="key" :prop="key" :label="label" min-width="118"><template #default="s">{{format(s.row[key])}}</template></el-table-column>
       </el-table>
       <el-pagination v-model:current-page="page" :page-size="50" :total="result.records.length" layout="total,prev,pager,next"/>
-      <p aria-live="polite">{{selectedPoint?`仅显示 MD ${selectedPoint.md} m 测点的椭球，保留完整轨迹`:`全轨迹展示：${result.records.length} 个测点的误差椭球`}}</p>
+      <p aria-live="polite">{{selectedPoint?`仅显示 测深 ${selectedPoint.md} m 测点的椭球，保留完整轨迹`:`全轨迹展示：${result.records.length} 个测点的误差椭球`}}</p>
       <div ref="chart" class="uncertainty-chart" aria-label="所选测点误差椭球" />
     </template>
   </details>
@@ -42,10 +42,10 @@ async function renderChart(){
   const records=result.value.records||[], traces=[]
   const trajectory=records.filter(p=>[p.north,p.east,p.tvd].every(v=>Number.isFinite(Number(v))))
   if(trajectory.length>1){
-    traces.push({type:'scatter3d',mode:'lines',name:'完整实测轨迹',x:trajectory.map(p=>Number(p.north)),y:trajectory.map(p=>Number(p.east)),z:trajectory.map(p=>Number(p.tvd)),line:{color:trajectoryColors.ACTUAL,width:2.2},customdata:trajectory.map(p=>[p.md]),hovertemplate:'完整轨迹<br>MD %{customdata[0]:.2f} m<extra></extra>'})
+    traces.push({type:'scatter3d',mode:'lines',name:'完整实测轨迹',x:trajectory.map(p=>Number(p.north)),y:trajectory.map(p=>Number(p.east)),z:trajectory.map(p=>Number(p.tvd)),line:{color:trajectoryColors.ACTUAL,width:2.2},customdata:trajectory.map(p=>[p.md]),hovertemplate:'完整轨迹<br>测深 %{customdata[0]:.2f} m<extra></extra>'})
   }
   const ellipsoids=row?[row]:trajectory
-  if(row){const center=[row.north,row.east,row.tvd].map(Number);traces.push({type:'scatter3d',mode:'markers',name:`选中测点 MD ${row.md} m`,x:[center[0]],y:[center[1]],z:[center[2]],marker:{size:6,color},hovertemplate:'选中测点<br>MD %{text:.2f} m<extra></extra>',text:[Number(row.md)]})}
+  if(row){const center=[row.north,row.east,row.tvd].map(Number);traces.push({type:'scatter3d',mode:'markers',name:`选中测点 测深 ${row.md} m`,x:[center[0]],y:[center[1]],z:[center[2]],marker:{size:6,color},hovertemplate:'选中测点<br>测深 %{text:.2f} m<extra></extra>',text:[Number(row.md)]})}
   // Keep every station, but batch disconnected rings into three GPU traces.
   // Thousands of individual Plotly trace objects made the whole-trajectory
   // mode slow even though the actual number of vertices was manageable.
@@ -57,11 +57,11 @@ async function renderChart(){
       for(let i=0;i<=80;i++){const angle=i*Math.PI/40,p=[0,1,2].map(d=>center[d]+result.value.k*(axes[a]*Math.cos(angle)*basis[d][a]+axes[b]*Math.sin(angle)*basis[d][b]));x.push(p[0]);y.push(p[1]);z.push(p[2]);customdata.push(station.md)}
       x.push(null);y.push(null);z.push(null);customdata.push(null)
     }
-    traces.push({type:'scatter3d',mode:'lines',name:row?`误差椭球 · MD ${row.md}`:`全轨迹误差椭球（${ellipsoids.length} 个测点）`,x,y,z,customdata,line:{color,width:2},showlegend:ring===0,hovertemplate:'误差椭球<br>MD %{customdata:.2f} m<extra></extra>'})
+    traces.push({type:'scatter3d',mode:'lines',name:row?`误差椭球 · 测深 ${row.md}`:`全轨迹误差椭球（${ellipsoids.length} 个测点）`,x,y,z,customdata,line:{color,width:2},showlegend:ring===0,hovertemplate:'误差椭球<br>测深 %{customdata:.2f} m<extra></extra>'})
   }
   const spans=['north','east','tvd'].map(key=>{const values=trajectory.map(p=>Number(p[key]));return Math.max(1,values.reduce((a,b)=>Math.max(a,b),-Infinity)-values.reduce((a,b)=>Math.min(a,b),Infinity))}),longest=Math.max(...spans)
   resizeObserver?.disconnect();resizeObserver=new ResizeObserver(()=>{if(chart.value?._fullLayout)Plotly.Plots.resize(chart.value)});resizeObserver.observe(chart.value)
-  await Plotly.react(target,traces,{title:{text:row?`MD ${row.md} m · 误差椭球与整轨关系`:'全轨迹误差椭球',font:{size:13}},margin:{t:40,b:0,l:0,r:0},showlegend:true,legend:{orientation:'h'},scene:{aspectmode:'manual',aspectratio:{x:spans[0]/longest,y:spans[1]/longest,z:spans[2]/longest},camera:{eye:{x:1.35,y:1.35,z:.8}},xaxis:{title:{text:'北向（m）'}},yaxis:{title:{text:'东向（m）'}},zaxis:{title:{text:'垂向（m）'},autorange:'reversed'}}},plotConfig)
+  await Plotly.react(target,traces,{title:{text:row?`测深 ${row.md} m · 误差椭球与整轨关系`:'全轨迹误差椭球',font:{size:13}},margin:{t:40,b:0,l:0,r:0},showlegend:true,legend:{orientation:'h'},scene:{aspectmode:'manual',aspectratio:{x:spans[0]/longest,y:spans[1]/longest,z:spans[2]/longest},camera:{eye:{x:1.35,y:1.35,z:.8}},xaxis:{title:{text:'北向（m）'}},yaxis:{title:{text:'东向（m）'}},zaxis:{title:{text:'垂向（m）'},autorange:'reversed'}}},plotConfig)
   if(disposed||current!==revision||!target.isConnected)Plotly.purge(target)
 }
 watch(()=>configForm.algorithmDefaults.errorModel.ellipsoidColor,()=>draw())

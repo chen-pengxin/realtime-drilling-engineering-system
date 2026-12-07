@@ -5,8 +5,8 @@ export const errorModelNames = Object.freeze({
   constant_isotropic: '恒定各向同性误差模型',
   linear_std: '线性标准差模型',
   random_walk: '随机游走协方差模型',
-  tabulated_covariance: '分井深协方差模型',
-  md_scalar_radius: '随井深变化的标量半径模型',
+  tabulated_covariance: '分测深协方差模型',
+  md_scalar_radius: '随测深变化的标量半径模型',
   simplified_mwd: '简化随钻测量误差模型（MWD）',
   wdw: 'WdW 协方差传播模型'
 })
@@ -37,13 +37,13 @@ export const errorParameterMetadata = Object.freeze({
   quadrature_order: ['数值积分阶数', ''], sigma_m: ['各向同性位置标准差', 'm'],
   cov_nev_m2: ['位置协方差矩阵', 'm²'], start_cov_nev_m2: ['起始位置协方差矩阵', 'm²'],
   correlation: ['位置分量相关系数矩阵', '无量纲'], sigma0_nev_m: ['起始位置标准差', 'm'],
-  slope_nev_per_m: ['位置标准差增长率', 'm/m'], q_nev_m2_per_m: ['单位井深方差增量', 'm²/m'],
-  depth_origin_m: ['误差增长起算井深', 'm'], md_m: ['协方差控制点井深', 'm'],
+  slope_nev_per_m: ['位置标准差增长率', 'm/m'], q_nev_m2_per_m: ['单位测深方差增量', 'm²/m'],
+  depth_origin_m: ['误差增长起算测深', 'm'], md_m: ['协方差控制点测深', 'm'],
   csv_file: ['协方差数据文件', ''], sigma_md_m: ['测深标准差', 'm'],
   sigma_inc_deg: ['井斜测量标准差', '°'], sigma_azi_deg: ['方位测量标准差', '°'],
-  md_break_1_m: ['第一分界井深', 'm'], md_break_2_m: ['第二分界井深', 'm'],
+  md_break_1_m: ['第一分界测深', 'm'], md_break_2_m: ['第二分界测深', 'm'],
   radius_low_m: ['浅部井段不确定半径', 'm'], radius_mid_m: ['基准不确定半径', 'm'],
-  slope_after_m2_m: ['半径随井深增长率', 'm/m'],
+  slope_after_m2_m: ['半径随测深增长率', 'm/m'],
   tool_error_parameters: ['工具误差项幅值', ''],error_model: ['测量工具误差配置', ''], radius_m: ['井眼物理半径', 'm'],
   tool_model_parameters: ['工具标定参数', ''],gxy_running_speed: ['横向陀螺运行速度','m/h'],gz_running_speed: ['轴向陀螺运行速度','m/h'],xy_static_gyro_end_inc: ['静态陀螺截止井斜','°'],noise_reduction_factor: ['噪声衰减系数','无量纲'],
   latitude: ['纬度', '°'], longitude: ['经度', '°'], altitude: ['海拔高程', 'm'],
@@ -103,7 +103,7 @@ export function separationFactorParameterKeys(configuration = {}) {
 
 export function errorParameterRows(configuration = {}) {
   const rows = []
-  const axes = ['北向 N', '东向 E', '垂向 TVD']
+  const axes = ['北坐标', '东坐标', '垂深']
   function append(key, value, section) {
     const [label, unit] = parameterMeta(key)
     const add = (suffix, v) => rows.push({ key, label: label + suffix, value: formatErrorParameter(v, key), unit, section })

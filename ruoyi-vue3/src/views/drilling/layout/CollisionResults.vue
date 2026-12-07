@@ -5,7 +5,7 @@
    <el-descriptions-item label="评价方法">井间距法 + 分离系数法</el-descriptions-item>
    <el-descriptions-item label="最小中心距">{{lengthText(network?.min_distance??network?.minimum_distance)}}</el-descriptions-item>
    <el-descriptions-item label="最小 SF">{{fmt(network?.minimum_sf)}}</el-descriptions-item>
-   <el-descriptions-item v-if="branchPairs.length" label="分支井处理" :span="2"><p v-for="pair in branchPairs" :key="pairKey(pair)">{{name(pair)}}：{{pair.branch_evaluation.status==='VERIFIED_SHARED_PREFIX'?`${pair.branch_evaluation.evidence_kind==='IDENTICAL_CONFIRMED_SURVEY_HISTORY'?'依据原件完全一致的测斜历史核验公共段':'依据原件分支关系核验公共段'} MD ${lengthText(pair.branch_evaluation.from_md)}～${lengthText(pair.branch_evaluation.through_md)}，仅排除公共段之间的自身比较；连接点和分支回靠仍按风险阈值评价`:pair.branch_evaluation.reason}}</p></el-descriptions-item>
+   <el-descriptions-item v-if="branchPairs.length" label="分支井处理" :span="2"><p v-for="pair in branchPairs" :key="pairKey(pair)">{{name(pair)}}：{{pair.branch_evaluation.status==='VERIFIED_SHARED_PREFIX'?`${pair.branch_evaluation.evidence_kind==='IDENTICAL_CONFIRMED_SURVEY_HISTORY'?'依据原件完全一致的测斜历史核验公共段':'依据原件分支关系核验公共段'} 测深 ${lengthText(pair.branch_evaluation.from_md)}～${lengthText(pair.branch_evaluation.through_md)}，仅排除公共段之间的自身比较；连接点和分支回靠仍按风险阈值评价`:pair.branch_evaluation.reason}}</p></el-descriptions-item>
   </el-descriptions>
   <el-collapse :model-value="['scan','sf','projection']" @change="refreshCharts">
    <el-collapse-item title="井轨道防碰扫描数据" name="scan">
@@ -13,7 +13,7 @@
      <el-table-column label="序号" fixed="left" width="72" align="center"><template #default="s">{{(scanPage-1)*scanLimit+s.$index+1}}</template></el-table-column>
      <el-table-column prop="neighbor_name" label="井号 / 井眼" fixed="left" min-width="180" show-overflow-tooltip/>
      <QuantityColumn prop="md" label="本井测深（m）" width="125"/>
-     <QuantityColumn prop="neighbor_md" label="邻井钻井测深（m）" width="145"/>
+     <QuantityColumn prop="neighbor_md" label="邻井测深（m）" width="145"/>
      <QuantityColumn prop="center_distance" label="两井间中心距离（m）" width="165"/>
      <QuantityColumn prop="horizontal_distance" label="水平投影距（m）" width="145"/>
      <QuantityColumn prop="normal_distance" label="法面投影距（m）" width="145"/>
@@ -135,8 +135,8 @@ async function renderCharts(){
   for(const {value,color} of thresholdEntries.value)shapes.push({type:'line',x0:0,x1:1,xref:'paper',y0:Number(value),y1:Number(value),line:{color,dash:'dash',width:1}})
   const {reference,neighbor}=matchingTrajectories(pair),planned=props.trajectories.some(t=>String(t.kind).toUpperCase()==='PLANNED')
   const referenceLabel=reference?.label||(planned?'再规划段':'正钻井实钻轨迹')
-  const sfTraces=[{x:profile.map(r=>length(r.md)),y:profile.map(r=>(r.sf??r.operating_sf)==null?null:Number(r.sf??r.operating_sf)),name:'分离系数',type:'scatter',mode:'lines',line:{color:trajectoryColors.ACTUAL,width:2.2},customdata:profile.map(r=>[length(r.neighbor_md),length(r.center_distance),r.risk_level]),hovertemplate:`${referenceLabel}<br>井深 MD %{x:.2f} ${lengthUnit.value}<br>分离系数 %{y:.3f}<br>邻井 MD %{customdata[0]:.2f} ${lengthUnit.value}<br>中心距 %{customdata[1]:.3f} ${lengthUnit.value}<extra></extra>`}]
-  await P.react(sfTarget,sfTraces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:`井深 MD（${lengthUnit.value}）`,standoff:14},automargin:true,showgrid:props.grid,gridcolor:palette.border},yaxis:{title:{text:'分离系数',standoff:12},automargin:true,showgrid:props.grid,gridcolor:palette.border, rangemode:'tozero'},shapes,showlegend:props.legend,legend:{orientation:'h',y:1.02,yanchor:'bottom',maxheight:45},margin:{l:65,r:25,t:48,b:70}},{...plotConfig,modeBarButtons:[['toImage'],['zoom2d','pan2d','zoomIn2d','zoomOut2d',{name:'聚焦局部',icon:P.Icons.zoom_plus,click:focusProfile},{name:'重置全井视图',icon:P.Icons.home||P.Icons.autoscale,click:()=>P.relayout(sfTarget,{'xaxis.autorange':true,'yaxis.autorange':true})}]]})
+  const sfTraces=[{x:profile.map(r=>length(r.md)),y:profile.map(r=>(r.sf??r.operating_sf)==null?null:Number(r.sf??r.operating_sf)),name:'分离系数',type:'scatter',mode:'lines',line:{color:trajectoryColors.ACTUAL,width:2.2},customdata:profile.map(r=>[length(r.neighbor_md),length(r.center_distance),r.risk_level]),hovertemplate:`${referenceLabel}<br>测深 %{x:.2f} ${lengthUnit.value}<br>分离系数 %{y:.3f}<br>邻井测深 %{customdata[0]:.2f} ${lengthUnit.value}<br>中心距 %{customdata[1]:.3f} ${lengthUnit.value}<extra></extra>`}]
+  await P.react(sfTarget,sfTraces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:`测深（${lengthUnit.value}）`,standoff:14},automargin:true,showgrid:props.grid,gridcolor:palette.border},yaxis:{title:{text:'分离系数',standoff:12},automargin:true,showgrid:props.grid,gridcolor:palette.border, rangemode:'tozero'},shapes,showlegend:props.legend,legend:{orientation:'h',y:1.02,yanchor:'bottom',maxheight:45},margin:{l:65,r:25,t:48,b:70}},{...plotConfig,modeBarButtons:[['toImage'],['zoom2d','pan2d','zoomIn2d','zoomOut2d',{name:'聚焦局部',icon:P.Icons.zoom_plus,click:focusProfile},{name:'重置全井视图',icon:P.Icons.home||P.Icons.autoscale,click:()=>P.relayout(sfTarget,{'xaxis.autorange':true,'yaxis.autorange':true})}]]})
   if(!valid()){P.purge(sfTarget);return}
   chartError.value=''
   resizeObserver?.disconnect()

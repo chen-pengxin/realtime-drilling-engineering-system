@@ -8,6 +8,7 @@ parameterized explicitly.  All accepted steps pass the unchanged full oracle.
 from __future__ import annotations
 
 import time
+from collections import OrderedDict
 
 import numpy as np
 from scipy.optimize import root
@@ -153,13 +154,24 @@ def solve_endpoint_chart(problem, x0, max_seconds=60., maxiter=300,
     status = "max_iterations"
     full_calls, evaluation_seconds = 0, 0.
 
+    constraint_cache=OrderedDict()
+    cache_bytes=0
     def full(x):
-        nonlocal full_calls, evaluation_seconds
+        nonlocal full_calls, evaluation_seconds,cache_bytes
+        key=np.asarray(x,dtype=float).tobytes()
+        if key in constraint_cache:
+            constraint_cache.move_to_end(key)
+            return {'g':constraint_cache[key]}
         t = time.perf_counter()
         e = problem.evaluate(x)
         evaluation_seconds += time.perf_counter()-t
         full_calls += 1
-        return e
+        g=np.array(e['g'],copy=True)
+        if g.nbytes<=8*1024*1024:
+            constraint_cache[key]=g;cache_bytes+=g.nbytes
+            while cache_bytes>8*1024*1024:
+                _,old=constraint_cache.popitem(last=False);cache_bytes-=old.nbytes
+        return {'g':g}
 
     previous = None
     for it in range(maxiter):

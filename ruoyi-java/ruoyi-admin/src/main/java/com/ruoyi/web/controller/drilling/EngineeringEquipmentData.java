@@ -9,7 +9,7 @@ final class EngineeringEquipmentData {
     if(!(value instanceof List<?> list)||list.size()>100000)throw new IllegalArgumentException("工程数据必须为表格，最多100000行");
     var result=new ArrayList<Map<String,Object>>();
     for(Object item:list){
-      var row=new LinkedHashMap<>(SourceRegistryController.obj(item));
+      var row=EngineeringFieldNames.normalizeEngineering(group,SourceRegistryController.obj(item));
       for(var entry:row.entrySet())if(entry.getValue() instanceof Number n&&!Double.isFinite(n.doubleValue()))throw new IllegalArgumentException("工程数据不能包含无效数值");
       if(Set.of("bha_runs","stabilizers","motors","bits").contains(group)){
         Double from=optional(row.get("from_md"),"使用井段起点"),to=optional(row.get("to_md"),"使用井段终点");

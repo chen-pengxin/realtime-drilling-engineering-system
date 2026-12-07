@@ -27,13 +27,13 @@
       <el-descriptions class="prediction-summary" :column="2" border>
         <el-descriptions-item label="当前测深">{{ formatNumber(latest?.md,1) }} m</el-descriptions-item>
         <el-descriptions-item label="当前井斜角">{{ formatNumber(latest?.inclination) }} °</el-descriptions-item>
-        <el-descriptions-item label="当前方位">{{ formatNumber(latest?.azimuth) }} °</el-descriptions-item>
-        <el-descriptions-item label="预测终点 测深">{{ formatNumber(predicted.at(-1)?.md,1) }} m</el-descriptions-item>
+        <el-descriptions-item label="当前方位角">{{ formatNumber(latest?.azimuth) }} °</el-descriptions-item>
+        <el-descriptions-item label="预测终点测深">{{ formatNumber(predicted.at(-1)?.md,1) }} m</el-descriptions-item>
       </el-descriptions>
       <el-alert v-if="targetEligible && !modelReady" title="预测模型尚未配置" type="info" :closable="false" class="pose-error">请先在模型仓库启用模型。</el-alert>
       <section class="pose-panel pose-view">
         <div class="pose-panel-header"><h3>预测结果</h3><div><el-button icon="Clock" @click="openPredictionHistory">历史</el-button><el-button icon="Setting" @click="settingsOpen=true">视图设置</el-button><el-button :disabled="!predicted.length" @click="exportResults">导出预测 CSV</el-button></div></div>
-        <div class="pose-legend"><span><i :style="{background:actualStyle.color,opacity:actualStyle.opacity}"></i>实测轨迹</span><span><i :style="{background:predictedStyle.color,opacity:predictedStyle.opacity}"></i>模型预测</span><span>坐标 N / E / TVD · m</span></div>
+        <div class="pose-legend"><span><i :style="{background:actualStyle.color,opacity:actualStyle.opacity}"></i>实测轨迹</span><span><i :style="{background:predictedStyle.color,opacity:predictedStyle.opacity}"></i>模型预测</span><span>北坐标 / 东坐标 / 垂深 · m</span></div>
         <el-tabs v-model="activeView">
           <el-tab-pane label="3D 轨迹" name="3d"><div v-if="activeView==='3d'" class="pose-scene"><TrajectoryPlot :camera="sceneCamera" @camera-change="onSceneCamera" v-if="trajectories.length" :trajectories="trajectories" :hidden="hidden" @visibility-change="hidden=$event" :grid="grid" :legend="legend" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :azimuth="azimuth" view="3d"/><el-empty v-else description="暂无井眼轨迹" class="pose-empty" /></div></el-tab-pane>
           <el-tab-pane label="2D 投影" name="2d"><div v-if="activeView==='2d' && measured.length" class="pose-projections"><TrajectoryPlot :camera="sceneCamera" @camera-change="onSceneCamera" v-for="view in ['vertical','horizontal']" :key="view" :view="view" :trajectories="trajectories" :hidden="hidden" @visibility-change="hidden=$event" :grid="grid" :legend="legend" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :azimuth="azimuth" /></div><div v-else-if="activeView==='2d'" class="pose-empty">暂无测斜数据</div></el-tab-pane>
@@ -46,8 +46,8 @@
     </section>
     <aside class="pose-context">
       <section class="pose-panel"><header class="pose-panel-header"><h3>当前模型</h3><el-tag :type="modelReady?'success':'info'">{{ modelReady?'已启用':'待配置' }}</el-tag></header><div class="pose-panel-body"><router-link to="/drilling/tasks/prediction/models">模型仓库</router-link><p v-if="builtinSelected">增量训练：{{learningStatus(builtinTraining.status)}}<span v-if="builtinTraining.message"> · {{builtinTraining.message}}</span></p><dl class="pose-facts"><div><dt>模型</dt><dd>{{ activeModel?.model_name || '—' }}</dd></div><div><dt>版本</dt><dd>{{ activeModel ? (builtinSelected?activeModel.version_no:'v'+activeModel.version_no) : '—' }}</dd></div><div><dt>推理设备</dt><dd>{{ form.device }}</dd></div><div><dt>预测步长</dt><dd>{{ form.step }} m</dd></div></dl></div></section>
-      <section class="pose-panel"><header class="pose-panel-header"><h3>位置与数据来源</h3></header><div class="pose-panel-body"><dl class="pose-facts"><div v-for="axis in ['north','east','tvd']" :key="axis"><dt>{{ axis==='north'?'N':axis==='east'?'E':'TVD' }}</dt><dd>{{ formatNumber(latest?.[axis]) }} m</dd></div><div><dt>测斜版本</dt><dd>{{ currentVersion ? 'v'+currentVersion.version_no : '—' }}</dd></div><div><dt>数据源</dt><dd>{{ currentVersion?.source_format || '实测测斜' }}</dd></div></dl></div></section>
-      <section class="pose-panel"><header class="pose-panel-header"><h3>模型评估与导向结果</h3></header><div class="pose-panel-body"><dl class="pose-facts"><div><dt>工具面（°）</dt><dd>{{formatNumber(task?.result?.toolface_deg)}}</dd></div><div><dt>滑动 / 复合比例</dt><dd>{{formatNumber(task?.result?.sliding_ratio)}} / {{formatNumber(task?.result?.composite_ratio)}}</dd></div><div><dt>评估指标</dt><dd>{{task?.result?.metrics?JSON.stringify(task.result.metrics):'—'}}</dd></div></dl></div></section>
+      <section class="pose-panel"><header class="pose-panel-header"><h3>位置与数据来源</h3></header><div class="pose-panel-body"><dl class="pose-facts"><div v-for="axis in ['north','east','tvd']" :key="axis"><dt>{{ axis==='north'?'北坐标':axis==='east'?'东坐标':'垂深' }}</dt><dd>{{ formatNumber(latest?.[axis]) }} m</dd></div><div><dt>测斜版本</dt><dd>{{ currentVersion ? 'v'+currentVersion.version_no : '—' }}</dd></div><div><dt>数据源</dt><dd>{{ currentVersion?.source_format || '实测测斜' }}</dd></div></dl></div></section>
+      <section class="pose-panel"><header class="pose-panel-header"><h3>模型评估与导向结果</h3></header><div class="pose-panel-body"><dl class="pose-facts"><div><dt>工具面角（°）</dt><dd>{{formatNumber(task?.result?.toolface_deg)}}</dd></div><div><dt>滑动 / 复合比例</dt><dd>{{formatNumber(task?.result?.sliding_ratio)}} / {{formatNumber(task?.result?.composite_ratio)}}</dd></div><div><dt>评估指标</dt><dd>{{task?.result?.metrics?JSON.stringify(task.result.metrics):'—'}}</dd></div></dl></div></section>
       <section class="pose-panel"><header class="pose-panel-header"><h3>自动增量更新</h3><el-tag :type="learningPolicy?.enabled?'success':'info'">{{ learningPolicy?.enabled?'已开启':'未开启' }}</el-tag></header><div class="pose-panel-body"><dl class="pose-facts"><div><dt>状态</dt><dd>{{ learningStatus(learningState?.status) }}</dd></div><div><dt>新增样本</dt><dd>{{ learningState?.newSamples ?? 0 }} / {{ learningPolicy?.minimumNewSamples ?? 10 }}</dd></div><div><dt>已训练至</dt><dd>{{ formatNumber(learningState?.trainedThroughMd,1) }} m</dd></div></dl><el-alert v-if="learningState?.activationBlockedReason" :title="learningState.activationBlockedReason" type="warning" :closable="false"/><p v-if="learningState?.error" class="pose-muted">{{ learningState.error }}</p></div></section>
     </aside>
   </div>
@@ -123,7 +123,7 @@ const trajectories=computed(()=>{const lines=[];if(measured.value.length>1)lines
 const hidden=useTrajectoryVisibility(trajectories)
 function updateLayers(){hidden.value=[...hidden.value.filter(id=>!['measured','predicted'].includes(id)),...(!showMeasured.value?['measured']:[]),...(!showPredicted.value?['predicted']:[])]}
 watch(hidden,value=>{showMeasured.value=!value.includes('measured');showPredicted.value=!value.includes('predicted')})
-const columns=[{key:'md',label:'测深（m）'},{key:'inclination',label:'井斜角（°）'},{key:'azimuth',label:'方位角（°）'},{key:'north',label:'N（m）'},{key:'east',label:'E（m）'},{key:'tvd',label:'垂深（m）'}]
+const columns=[{key:'md',label:'测深（m）'},{key:'inclination',label:'井斜角（°）'},{key:'azimuth',label:'方位角（°）'},{key:'north',label:'北坐标（m）'},{key:'east',label:'东坐标（m）'},{key:'tvd',label:'垂深（m）'}]
 function clearPrediction() {
   generation++
   task.value=null

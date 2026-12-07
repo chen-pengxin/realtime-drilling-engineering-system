@@ -106,7 +106,7 @@ const parseStatusLabel = value => ({PENDING:'待解析',PARSING:'解析中',PARS
 const parseTagType = value => ({CONFIRMED:'success',PARSED:'warning',FAILED:'danger',PARSING:'warning'}[value]||'info')
 function parsedContent(row) {
   const extractions = row.reviewData?.extractions || []
-  if (extractions.length) return extractions.map(item => `${item.kind==='DESIGN'?'设计':item.measurement_locator?'随钻测量':'实测'} ${item.row_count} 点，MD ${item.first_md}～${item.last_md} m`).join('；')
+  if (extractions.length) return extractions.map(item => `${item.kind==='DESIGN'?'设计':item.measurement_locator?'随钻测量':'实测'} ${item.row_count} 点，测深 ${item.first_md}～${item.last_md} m`).join('；')
   const metadata=row.source?.parsed_metadata||row.source?.parsedMetadata||{}
   const engineering=row.source?.parsed_engineering||metadata.engineering||{}
   const tables=metadata.tables||metadata.trajectories||metadata.extractions||[]

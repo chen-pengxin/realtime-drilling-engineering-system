@@ -7,6 +7,7 @@ for the protocol and diagnostics go to stderr.
 import contextlib
 import faulthandler
 import json
+import orjson
 import sys
 import time
 
@@ -15,11 +16,15 @@ from .worker import calculate
 
 def main():
     faulthandler.enable()
+    with contextlib.redirect_stdout(sys.stderr):
+        from app.schemas import PlanningInput
+        from .trajectory_planning import plan_trajectory
+    print('{"ready":true}',flush=True)
     for line in sys.stdin:
         if not line.strip():
             continue
         try:
-            payload = json.loads(line)
+            payload = orjson.loads(line)
             with contextlib.redirect_stdout(sys.stderr):
                 try:
                     response = {"result": calculate(payload)}
@@ -27,7 +32,7 @@ def main():
                     response = {"error": str(exc)}
             if "result" in response:
                 started = time.perf_counter()
-                encoded=json.dumps(response['result'],allow_nan=False)
+                encoded=orjson.dumps(response['result']).decode('utf-8')
                 timing=json.dumps({'worker_json_serialization_seconds':time.perf_counter()-started})
                 print('{"result":'+encoded+',"worker_timing":'+timing+'}',flush=True)
             else:

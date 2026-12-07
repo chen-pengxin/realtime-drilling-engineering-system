@@ -299,7 +299,8 @@ public class TrajectoryInputSupport {
       var selected=(List<Map<String,Object>>)payload.getOrDefault("obstacle_versions",List.of());
       if(!selected.isEmpty()) {
         var obstacleVersions=new ArrayList<Map<String,Object>>();
-        for(var item:selected){var v=version(fieldId,SourceRegistryController.id(item.get("survey_version_id")));if(v.get("wellbore_id").equals(reference.get("wellbore_id")))throw new IllegalArgumentException("当前井眼不能作为自身邻井"); obstacleVersions.add(v); versions.add(snapshot("NEIGHBOR",v,target,defaults));}
+        var selectedVersions=versions(fieldId,selected.stream().map(item->SourceRegistryController.id(item.get("survey_version_id"))).toList());
+        for(var item:selected){var v=selectedVersions.get(SourceRegistryController.id(item.get("survey_version_id")));if(v.get("wellbore_id").equals(reference.get("wellbore_id")))throw new IllegalArgumentException("当前井眼不能作为自身邻井"); obstacleVersions.add(v); versions.add(snapshot("NEIGHBOR",v,target,defaults));}
         var preparedNeighbors = prepareNeighbors(obstacleVersions, target, defaults);
         var obstacles=new ArrayList<Map<String,Object>>(preparedNeighbors.size());
         for (int i=0; i<preparedNeighbors.size(); i++) { var obstacle=preparedNeighbors.get(i); var v=obstacleVersions.get(i); obstacle.put("well_id",v.get("well_id")); obstacle.put("survey_version_id",v.get("survey_version_id")); obstacles.add(obstacle); }

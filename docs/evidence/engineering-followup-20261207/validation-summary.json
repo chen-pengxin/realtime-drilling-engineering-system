@@ -1,0 +1,58 @@
+{
+  "python": {
+    "passed": 120,
+    "failed": 0,
+    "warnings": 4
+  },
+  "java": {
+    "passed": 50,
+    "failed": 0,
+    "errors": 0
+  },
+  "node": {
+    "passed": 8,
+    "failed": 0
+  },
+  "frontend_build": "passed",
+  "engineering_tables_browser": {
+    "groups": [
+      "formations",
+      "bha_runs",
+      "stabilizers",
+      "motors",
+      "bits",
+      "drilling_time",
+      "mud_performance",
+      "drilling_logs"
+    ],
+    "source": "Java SourceParsedDataController responses",
+    "businessWrites": 0,
+    "errors": [],
+    "unexpected": []
+  },
+  "parsed_files": 19,
+  "parsed_nonempty_groups": 50,
+  "parsed_rows": 6392,
+  "rows_by_group": {
+    "bits": 57,
+    "drilling_time": 4869,
+    "formations": 67,
+    "stabilizers": 9,
+    "motors": 128,
+    "mud_performance": 224,
+    "bha_runs": 142,
+    "drilling_logs": 896
+  },
+  "services": {
+    "algorithm": {
+      "http_status": 200
+    },
+    "java": {
+      "http_status": 200
+    },
+    "frontend": {
+      "http_status": 200
+    }
+  },
+  "algorithm_process_restarted_after_verification": true
+}

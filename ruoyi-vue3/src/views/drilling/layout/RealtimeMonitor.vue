@@ -91,7 +91,7 @@ async function showQueuedAlarms(){
         h('p',`参考井眼：${row.reference_name||row.reference_wellbore_id}；邻井眼：${row.neighbor_name||row.neighbor_wellbore_id}`),
         h('p',`${row.changes.join('、')}${row.latest_status==='RESOLVED'?'；当前已解除':''}`),
         h('p',row.message||'防碰评价发现风险'),
-        ...(row.alarm_end_md!=null?[h('p',`评价至 MD ${Number(row.alarm_end_md).toFixed(2)} m`)]:[])
+        ...(row.alarm_end_md!=null?[h('p',`评价至测深 ${Number(row.alarm_end_md).toFixed(2)} m`)]:[])
       ]))
     ])}
     await ElMessageBox.alert(details,'井间防碰报警与提示',{confirmButtonText:'全部已阅',showClose:false,closeOnPressEscape:false,closeOnClickModal:false,customClass:'risk-notification-dialog',beforeClose(action,instance,done){if(action==='confirm'&&batchPending.value)return;done()}})

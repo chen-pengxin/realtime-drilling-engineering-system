@@ -38,7 +38,7 @@ final class EngineeringEquipmentMerge {
     target.put("_provenance",evidence);target.put("_source_count",evidence.size());
   }
   private static void add(String group,LinkedHashMap<String,Map<String,Object>> rows,Object raw,Object source){
-    var incoming=new LinkedHashMap<>(obj(raw));String identity=identity(group,incoming);
+    var incoming=EngineeringFieldNames.normalizeEngineering(group,obj(raw));String identity=identity(group,incoming);
     String key=identity==null?"unkeyed:"+SurveyVersionMetadata.canonical(normalized(incoming)):identity;
     var target=rows.get(key);
     if(target==null){target=new LinkedHashMap<>(incoming);rows.put(key,target);provenance(target,incoming,source);return;}
@@ -63,7 +63,7 @@ final class EngineeringEquipmentMerge {
     var confirmed=reference.get("engineering_equipment_confirmed_groups") instanceof List<?> list?list:List.of();
     for(String group:EngineeringEquipmentData.GROUPS){
       boolean imported=Boolean.TRUE.equals(reference.get("engineering_equipment_import_cache"));
-      if(current.get(group) instanceof List<?> rows&&(confirmed.contains(group)||(rows.isEmpty()&&!imported))){result.put(group,rows);continue;}
+      if(current.get(group) instanceof List<?> rows&&(confirmed.contains(group)||(rows.isEmpty()&&!imported))){result.put(group,rows.stream().map(row->EngineeringFieldNames.normalizeEngineering(group,obj(row))).toList());continue;}
       var merged=new LinkedHashMap<String,Map<String,Object>>();var seen=new HashSet<Object>();
       for(var source:sources){Object id=source.get("source_id");if(id!=null&&!seen.add(id))continue;Object raw=obj(source.get("engineering_tables")).get(group);if(raw instanceof List<?> rows)for(Object row:rows)add(group,merged,row,id);}
       if(!imported&&current.get(group) instanceof List<?> rows)for(Object row:rows)add(group,merged,row,null);

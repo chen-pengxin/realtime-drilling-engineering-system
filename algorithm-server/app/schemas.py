@@ -225,6 +225,17 @@ class CollisionNetworkInput(BaseModel):
 
 
 class ObstacleSurveyInput(SurveyInput):
+    stations: list[StationInput] = Field(default_factory=list)
+    geometry_f64le_zlib: str | None = Field(default=None,max_length=12_900_000)
+
+    @model_validator(mode='after')
+    def geometry_or_stations(self):
+        if self.geometry_f64le_zlib is not None:
+            if self.stations or not self.canonical_coordinates:
+                raise ValueError('压缩邻井轨迹必须为唯一的归算坐标输入')
+        elif not self.stations:
+            raise ValueError('邻井缺少测点')
+        return self
     well_id: int | None = Field(default=None, gt=0)
     survey_version_id: int | None = Field(default=None, gt=0)
 
@@ -264,7 +275,7 @@ class PlanningCollisionReviewInput(CollisionNetworkInput):
 
 
 class PlanningInput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     # Optional at the pure algorithm boundary; the authenticated Java gateway
     # requires it before forwarding a production planning request.
     field_id: int | None = Field(default=None, gt=0)

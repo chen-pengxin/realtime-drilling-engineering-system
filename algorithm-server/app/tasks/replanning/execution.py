@@ -5,6 +5,7 @@ the final network evaluation. A disposable process gives the service a real
 deadline without leaving a timed-out numerical thread consuming CPU.
 """
 import json
+import orjson
 import logging
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 import os
@@ -32,7 +33,7 @@ class _PersistentWorker:
     @staticmethod
     def _environment():
         return {**os.environ, 'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1',
-                'MKL_NUM_THREADS': '1', 'PYTHONFAULTHANDLER': '1'}
+                'MKL_NUM_THREADS': '1', 'VECLIB_MAXIMUM_THREADS':'1', 'BLIS_NUM_THREADS':'1', 'PYTHONFAULTHANDLER': '1'}
 
     def _start(self):
         working_directory = str(Path(__file__).resolve().parents[3])
@@ -48,6 +49,15 @@ class _PersistentWorker:
             cwd=None if legacy_spawn else working_directory,
             start_new_session=os.name == 'posix' and not legacy_spawn,
             env=self._environment(), close_fds=not legacy_spawn)
+        ready=queue.Queue(maxsize=1)
+        process=self._process
+        threading.Thread(target=lambda:ready.put(process.stdout.readline()),daemon=True).start()
+        try:
+            if orjson.loads(ready.get(timeout=20))!={'ready':True}:
+                raise ValueError('invalid worker readiness')
+        except (queue.Empty,ValueError) as error:
+            self._stop()
+            raise PlanningWorkerFailed('再规划计算进程初始化失败') from error
 
     def _stop(self):
         process = self._process
@@ -89,7 +99,7 @@ class _PersistentWorker:
             reader = threading.Thread(target=read_response, name='planning-worker-reader', daemon=True)
             reader.start()
             try:
-                self._process.stdin.write(json.dumps(payload, allow_nan=False) + '\n')
+                self._process.stdin.write(orjson.dumps(payload,option=orjson.OPT_SERIALIZE_NUMPY).decode('utf-8') + '\n')
                 self._process.stdin.flush()
                 while True:
                     if cancelled is not None and cancelled.is_set():
@@ -113,7 +123,7 @@ class _PersistentWorker:
                 self.restart()
                 raise PlanningWorkerFailed('再规划计算进程异常退出，任务已结束。请检查算法服务日志后重试。')
             try:
-                response = json.loads(line)
+                response = orjson.loads(line)
             except (ValueError, TypeError) as exc:
                 self.restart()
                 raise PlanningWorkerFailed('再规划计算进程返回了无效结果，任务已结束。') from exc
@@ -171,10 +181,11 @@ class _PersistentWorkerPool:
 
 
 _persistent_workers = _PersistentWorkerPool(_worker_count)
-# Keep a dedicated pool for all registered algorithms. Reusing
-# the normal pool here would serialize solvers behind the default two
-# worker slots and make the comparison misleading.
-_all_persistent_workers = _PersistentWorkerPool(len(_ALL_SOLVERS))
+# Keep the comparison independent from single-algorithm requests. Bound
+# numerical concurrency to avoid competing full-neighbor oracles starving
+# the first valid result on a workstation.
+_race_workers=max(1,min(len(_ALL_SOLVERS),int(os.getenv('DRILLING_PLANNING_RACE_WORKERS','2'))))
+_all_persistent_workers = _PersistentWorkerPool(_race_workers)
 
 
 class PlanningBusy(RuntimeError):
@@ -196,7 +207,7 @@ def _run_worker(payload, seconds, command=None, pool=None, deadline=None):
     # production path reuses a prewarmed process to remove import/startup cost.
     if command is None:
         return (pool or _persistent_workers).run(payload, seconds, deadline=deadline)
-    env = {**os.environ, 'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1',
+    env = {**os.environ, 'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1', 'VECLIB_MAXIMUM_THREADS':'1', 'BLIS_NUM_THREADS':'1',
            'PYTHONFAULTHANDLER': '1'}
     command=command or [sys.executable, '-m', 'app.tasks.replanning.worker']
     working_directory=str(Path(__file__).resolve().parents[3])
@@ -251,7 +262,8 @@ def _run_all_algorithms(payload, seconds, deadline=None):
     """
     started = time.monotonic()
     deadline = deadline if deadline is not None else started + seconds
-    request = payload.model_dump() if hasattr(payload, 'model_dump') else dict(payload)
+    from .geometry_wire import compact_obstacles
+    request = compact_obstacles(payload.model_dump() if hasattr(payload, 'model_dump') else dict(payload))
     cancelled=threading.Event()
     class RacePool:
         def run(self,payload,budget,deadline=None):
@@ -259,7 +271,9 @@ def _run_all_algorithms(payload, seconds, deadline=None):
     race_pool=RacePool()
     executor = ThreadPoolExecutor(max_workers=len(_ALL_SOLVERS), thread_name_prefix='planning-all')
     futures = {}
-    for solver in _ALL_SOLVERS:
+    # Schedule the endpoint chart first; all registered algorithms remain in
+    # the race, within a bounded numerical pool and one shared deadline.
+    for solver in sorted(_ALL_SOLVERS,key=lambda value:value!='SLSQP_ECI'):
         item = dict(request)
         item['solver'] = solver
         futures[executor.submit(_run_worker, item, seconds, None, race_pool, deadline)] = solver
@@ -322,6 +336,7 @@ def _run_all_algorithms(payload, seconds, deadline=None):
     best['solver_selection'] = 'ALL'
     best.setdefault('solver_metadata', {})['selected_solver'] = selected_solver
     best.setdefault('timing', {})['parallel_algorithms'] = True
+    best['timing']['parallel_worker_limit']=_race_workers
     best['timing']['algorithm_parallel_total_seconds'] = time.monotonic() - started
     return best
 

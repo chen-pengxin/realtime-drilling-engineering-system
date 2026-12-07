@@ -47,6 +47,8 @@ def test_drilling_log_table_maps_work_mode_to_only_two_modes():
     data=equipment_tables({'blocks':[{'type':'TABLE','locator':'table:log','rows':rows}]})
     assert [r['drilling_mode'] for r in data['drilling_logs']]==['COMPOSITE','SLIDING']
     assert data['drilling_logs'][1]['rpm']==0 and data['drilling_logs'][1]['hole_depth_md']==1230
+    assert data['drilling_logs'][0]['funnel_viscosity_s']==30
+    assert 'viscosity' not in data['drilling_logs'][0]
 
 def test_mud_headers_with_line_breaks_and_numeric_zero_are_retained():
     rows=[['取样\n日期','取样 井深m','密度g/cm3','漏斗\n黏度s','PH值','3 转','300转','600转','含砂量%'],

@@ -123,7 +123,7 @@ class SourceParsedDataControllerTest {
       values.put("channels",Map.of("SPP",10));
       var metadata=Map.<String,Object>of("business_measurements",Map.of("records",List.of(Map.of("values",values))));
       var result=controller(metadata).view(1L,2L,"mwd",1,20);
-      assertEquals("采集时间",label(result,"timestamp"));assertEquals("流量（L/s）",label(result,"flow_rate"));
+      assertEquals("采集时间",label(result,"timestamp"));assertEquals("排量（L/s）",label(result,"flow_rate"));
       assertEquals(10,rows(result).get(0).get("standpipe_pressure"));assertEquals(20,rows(result).get(0).get("pressure"));
       assertEquals("总重力（m/s²）",label(result,"total_gravity"));assertEquals("总磁场（nT）",label(result,"total_magnetic"));
       assertFalse(rows(result).get(0).containsKey("observed_at"));
@@ -165,7 +165,7 @@ class SourceParsedDataControllerTest {
       }catch(ReflectiveOperationException e){throw new AssertionError(e);}
       var result=controller.view(1L,2L,"mwd",1,20);
       assertEquals(1.,((Number)rows(result).get(0).get("dogleg")).doubleValue(),1e-12);
-      assertEquals("井眼曲率（°/25m）",label(result,"dogleg"));
+      assertEquals("狗腿度（°/25m）",label(result,"dogleg"));
       var column=((List<?>)result.get("columns")).stream().map(SourceRegistryController::obj).filter(c->"dogleg".equals(c.get("key"))).findFirst().orElseThrow();
       assertEquals("°/25m",column.get("unit"));assertEquals("°/25m",column.get("sourceUnit"));
     });
@@ -176,6 +176,78 @@ class SourceParsedDataControllerTest {
       var result=controller(Map.of("business_measurements",Map.of("records",List.of(Map.of("values",Map.of("md",30,"pressure",100),"units",Map.of("pressure","")))))).view(1L,2L,"mwd",1,20);
       assertEquals("压力（未声明）",label(result,"pressure"));
     });
+  }
+
+  @Test void everyEngineeringGroupUsesTheBusinessTableColumnsAndKeepsNativeUnits() throws Exception {
+    withScope(()->{
+      var groups=new LinkedHashMap<String,Object>();
+      for(String group:EngineeringEquipmentData.GROUPS){
+        var row=new LinkedHashMap<String,Object>();
+        for(String field:EngineeringTableSchema.fields(group).keySet())row.put(field,field.equals("mud_density")?1.25:field.equals("from_md")?0:field.equals("to_md")?100:field.equals("md")?10:"原件值");
+        if(group.equals("bha_runs"))row.put("components",List.of(Map.of("name","钻铤","length_m",9.5)));
+        row.put("source_locator","table:1");row.put("source_row",3);row.put("data_role","ACTUAL");
+        groups.put(group,List.of(row));
+      }
+      var controller=controller(Map.of("engineering_tables",groups));
+      for(String group:EngineeringEquipmentData.GROUPS){
+        var view=controller.view(1L,2L,group,1,20);assertEquals(1,view.get("total"),group);
+        var columns=((List<?>)view.get("columns")).stream().map(SourceRegistryController::obj).toList();
+        assertEquals(new ArrayList<>(EngineeringTableSchema.fields(group).keySet()),columns.stream().map(c->c.get("key")).toList());
+        for(var c:columns)assertEquals(EngineeringTableSchema.fields(group).get(c.get("key")),c.get("label"));
+        assertEquals("table:1",rows(view).get(0).get("source_locator"));
+        if(group.equals("mud_performance"))assertEquals(1.25,((Number)rows(view).get(0).get("mud_density")).doubleValue());
+        if(group.equals("bha_runs"))assertEquals(9.5,((Number)((Map<?,?>)((List<?>)rows(view).get(0).get("components")).get(0)).get("length_m")).doubleValue());
+      }
+      var partial=controller(Map.of("engineering_tables",Map.of("motors",List.of(Map.of("outer_diameter_mm",185))))).view(1L,2L,"motors",1,20);
+      assertEquals(1,partial.get("total"));assertEquals(EngineeringTableSchema.fields("motors").size(),((List<?>)partial.get("columns")).size());
+      assertFalse(rows(partial).get(0).containsKey("bend_angle_deg"));
+    });
+  }
+
+  @Test void parsedOriginalsReachEveryEngineeringTableWithoutFieldLoss() throws Exception {
+    String directory=System.getProperty("drilling.audit.sources");
+    org.junit.jupiter.api.Assumptions.assumeTrue(directory!=null);
+    var input=java.nio.file.Path.of(directory);
+    var output=java.nio.file.Path.of(System.getProperty("drilling.audit.output"));
+    java.nio.file.Files.createDirectories(output);
+    var counts=new LinkedHashMap<String,Object>();
+    var manifest=input.resolve("after-full.json");
+    Set<String> originalNames=new HashSet<>();
+    if(java.nio.file.Files.exists(manifest))for(Object entry:JSON.parseArray(java.nio.file.Files.readString(manifest)))originalNames.add(SourceRegistryController.obj(entry).get("name")+".parsed.json");
+    try(var files=java.nio.file.Files.newDirectoryStream(input,"*.parsed.json")){
+      for(var file:files){
+        if(!originalNames.isEmpty()&&!originalNames.contains(file.getFileName().toString()))continue;
+        var parsed=JSON.parseObject(java.nio.file.Files.readString(file));
+        var metadata=SourceRegistryController.obj(parsed.get("metadata"));
+        var tables=SourceRegistryController.obj(metadata.get("engineering_tables"));
+        withScope(()->{
+          var controller=controller(metadata);var views=new LinkedHashMap<String,Object>();
+          for(String group:EngineeringEquipmentData.GROUPS){
+            var sourceRows=tables.get(group) instanceof List<?> list?list:List.of();
+            if(sourceRows.isEmpty())continue;
+            var collected=new ArrayList<Map<String,Object>>();
+            Map<String,Object> first=null;
+            for(int page=1;collected.size()<sourceRows.size();page++){
+              var view=controller.view(1L,2L,group,page,100);if(first==null)first=view;
+              assertEquals(sourceRows.size(),view.get("total"),file.getFileName()+" "+group);
+              var pageRows=rows(view);assertFalse(pageRows.isEmpty());collected.addAll(pageRows);
+            }
+            for(var row:collected){
+              var raw=EngineeringFieldNames.normalizeEngineering(group,SourceRegistryController.obj(sourceRows.get(((Number)row.get("_source_index")).intValue())));
+              for(String key:EngineeringTableSchema.fields(group).keySet())if(raw.get(key)!=null){
+                Object expected=raw.get(key),actual=row.get(key);
+                if(expected instanceof Number n){assertNotNull(actual,key);assertEquals(n.doubleValue(),((Number)actual).doubleValue(),0.,file.getFileName()+" "+group+" "+key);}
+                else assertEquals(expected,actual,file.getFileName()+" "+group+" "+key);
+              }
+            }
+            views.put(group,first);counts.put(file.getFileName()+"/"+group,collected.size());
+          }
+          try{java.nio.file.Files.writeString(output.resolve(file.getFileName()),JSON.toJSONString(views));}catch(java.io.IOException e){throw new RuntimeException(e);}
+        });
+      }
+    }
+    java.nio.file.Files.writeString(output.resolve("counts.json"),JSON.toJSONString(counts));
+    assertTrue(counts.size()>20);
   }
 
   private static SourceParsedDataController controller(Map<String,Object> metadata){

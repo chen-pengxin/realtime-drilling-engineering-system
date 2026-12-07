@@ -81,6 +81,9 @@ public class NativeEngineSupport {
       }
       for(String key:keys)collisionGeometry.put(key,true);return result;
     }
+    if("/trajectory-plan/solve".equals(path) && body instanceof Map<?,?> request){
+      return jsonRequest(path,planningWire(request));
+    }
     return jsonRequest(path,body);
   }
 
@@ -98,7 +101,13 @@ public class NativeEngineSupport {
   }
   public Map<String,Object> json(String path,Object body,Duration timeout) {
     if(timeout==null||timeout.isZero()||timeout.isNegative())throw new IllegalArgumentException("计算超时时间必须大于0");
-    return jsonRequest(path,body,timeout);
+    return jsonRequest(path,"/trajectory-plan/solve".equals(path)&&body instanceof Map<?,?> request?planningWire(request):body,timeout);
+  }
+  static Map<String,Object> planningWire(Map<?,?> request){
+    var wire=new LinkedHashMap<String,Object>();
+    request.forEach((key,value)->{if(!key.toString().startsWith("_"))wire.put(key.toString(),value);});
+    if(wire.get("obstacles") instanceof List<?> list)wire.put("obstacles",list.stream().map(SourceRegistryController::obj).map(row->CollisionGeometryWire.neighbor(row,false)).toList());
+    return wire;
   }
   private Map<String,Object> jsonRequest(String path,Object body,Duration timeout) {
     try {
@@ -124,7 +133,7 @@ public class NativeEngineSupport {
         throw new IllegalArgumentException(
             "计算服务拒绝请求：" + res.body().substring(0, Math.min(1000, res.body().length())));
       var result=JSON.parseObject(res.body(), Map.class);
-      if("/anti-collision/network-scan".equals(path))result.put("transport_timing",Map.of(
+      if("/anti-collision/network-scan".equals(path)||"/trajectory-plan/solve".equals(path))result.put("transport_timing",Map.of(
           "request_serialization_seconds",(serialized-serializationStarted)/1e9,
           "http_round_trip_seconds",(returned-serialized)/1e9,
           "response_decode_seconds",(System.nanoTime()-returned)/1e9,

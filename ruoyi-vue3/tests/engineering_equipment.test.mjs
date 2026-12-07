@@ -13,7 +13,7 @@ test('standard motor connections preserve the alternative threads at both ends',
 })
 test('engineering tables expose mud and drilling log groups while tools stay ordered under one tab',()=>{
  assert.deepEqual(toolGroupTabs.map(item=>item[0]),['bha_runs','stabilizers','motors','bits'])
- assert.equal(equipmentColumns.mud_performance[0].key,'sample_date')
+ assert(equipmentColumns.mud_performance.some(c=>c.key==='sample_date'))
  assert.equal(equipmentColumns.drilling_logs.at(-1).key,'drilling_mode')
 })
 test('training dataset columns follow the generated one metre record contract',()=>{

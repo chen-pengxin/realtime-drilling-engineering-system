@@ -41,6 +41,26 @@ final class EngineeringFieldNames {
       result.put("dogleg",Math.toDegrees(curvature.doubleValue())*30);
     return normalizeAliases(result,MEASUREMENT_ALIASES,false);
   }
+  /** Legacy log viscosity is funnel time; live sensor viscosity remains dynamic viscosity. */
+  static Map<String,Object> normalizeEngineering(String group,Map<String,Object> input) {
+    var result=normalize(input);
+    if(!"drilling_logs".equals(group))return result;
+    var sourceValues=new LinkedHashMap<String,Object>(SourceRegistryController.obj(result.get("source_values")));
+    if(sourceValues.containsKey("viscosity")){
+      Object original=sourceValues.remove("viscosity");
+      sourceValues.putIfAbsent("funnel_viscosity_s",original);result.put("source_values",sourceValues);
+    }
+    Object legacy=result.remove("viscosity");
+    if(legacy==null)return result;
+    Object current=result.get("funnel_viscosity_s");
+    if(current==null||"".equals(current))result.put("funnel_viscosity_s",legacy);
+    else if(!sameValue(current,legacy)){
+      var conflicts=new LinkedHashMap<String,Object>(SourceRegistryController.obj(result.get("_conflicts")));
+      conflicts.put("funnel_viscosity_s",List.of(current,legacy));
+      result.put("funnel_viscosity_s",null);result.put("_conflicts",conflicts);result.put("_merge_status","CONFLICT");
+    }
+    return result;
+  }
   private static Map<String,Object> normalizeAliases(Map<String,Object> input,Map<String,List<String>> aliases,boolean strict) {
     var result=new LinkedHashMap<String,Object>(input==null?Map.of():input);
     var conflicts=new ArrayList<Object>();

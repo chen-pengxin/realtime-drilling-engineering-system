@@ -17,6 +17,9 @@ def calculate(payload):
     if scene_audit["selected_scene"]=="NO_ADJUSTMENT":return no_adjustment_result(scene_audit)
 
     def stations(value):
+        if getattr(value,'geometry_f64le_zlib',None):
+            from app.tasks.anticollision.geometry_cache import decode
+            return decode(value.geometry_f64le_zlib)
         # The Java gateway has already reduced immutable source versions with
         # the minimum-curvature kernel and marks the result canonical. Reusing
         # those coordinates avoids a second O(points) reduction in every

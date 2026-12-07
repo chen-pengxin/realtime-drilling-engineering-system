@@ -6,7 +6,7 @@
       <el-table-column label="操作" width="75" fixed="right"><template #default="{row}"><el-button link type="danger" :disabled="rows.length<=1" @click="remove(row.index)">删除</el-button></template></el-table-column>
     </el-table>
     <el-button plain icon="Plus" @click="add">添加协方差控制点</el-button>
-    <p>协方差方向为北、东、垂向。井深须递增，矩阵须对称半正定；计算井段必须位于控制点井深范围内。</p>
+    <p>协方差方向为北、东、垂向。测深须递增，矩阵须对称半正定；计算井段必须位于控制点测深范围内。</p>
   </div>
 </template>
 <script setup>

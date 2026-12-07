@@ -301,7 +301,7 @@ def _parse_drilling_logs(rows, locator):
         'date':('日期','日期期'), 'start_time':('自',), 'end_time':('至',), 'hole_depth_md':('井深',), 'daily_footage_m':('日进尺',),
         'bit_specification':('钻头规范','钻头尺寸'), 'wob':('钻压',), 'rpm':('转速','转盘转速'),
         'flow_rate':('排量l/s','排量',), 'standpipe_pressure':('泵压','立管压力'), 'mud_density':('密度','泥浆密度'),
-        'viscosity':('粘度','黏度','漏斗粘度','漏斗黏度'), 'fluid_loss_ml':('失水',), 'plastic_viscosity_mpa_s':('塑粘','塑性粘度'),
+        'funnel_viscosity_s':('粘度','黏度','漏斗粘度','漏斗黏度'), 'fluid_loss_ml':('失水',), 'plastic_viscosity_mpa_s':('塑粘','塑性粘度'),
         'shear_10s_pa':('切力10秒','切力10s'), 'shear_10m_pa':('切力10分','切力10m'),
         'sand_content_pct':('含砂',), 'survey_md':('测斜点井深',), 'azimuth':('方位角',),
         'inclination':('井斜角','井斜'), 'crew':('值班干部',), 'work_summary':('本日主要工作','主要工作','工作内容'),

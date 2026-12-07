@@ -37,4 +37,13 @@ class EngineeringEquipmentMergeTest {
     var a=source(1,"motors",Map.of("model","LZ185","source_locator","one"));var b=source(2,"motors",Map.of("model","LZ172","source_locator","two"));
     assertEquals(2,rows(List.of(a,b),Map.of(),"motors").size());assertFalse(a.containsKey("_provenance"));
   }
+  @Test void legacyLogFunnelTimeCannotBecomeDynamicViscosityOrOverwriteAConflict(){
+    var legacy=Map.<String,Object>of("date","2026-12-07","hole_depth_md",100,"viscosity",35.);
+    var merged=rows(List.of(source(1,"drilling_logs",legacy),source(2,"drilling_logs",Map.of("date","2026-12-07","hole_depth_md",100,"funnel_viscosity_s",35))),Map.of(),"drilling_logs").get(0);
+    assertEquals(35.,merged.get("funnel_viscosity_s"));assertFalse(merged.containsKey("viscosity"));assertFalse(EngineeringEquipmentMerge.conflicted(merged));
+    var conflicting=EngineeringFieldNames.normalizeEngineering("drilling_logs",Map.of("viscosity",35,"funnel_viscosity_s",40));
+    assertNull(conflicting.get("funnel_viscosity_s"));assertTrue(EngineeringEquipmentMerge.conflicted(conflicting));
+    assertEquals(35,EngineeringFieldNames.normalizeMeasurements(Map.of("viscosity",35)).get("viscosity"));
+    assertEquals(35.,legacy.get("viscosity"));
+  }
 }

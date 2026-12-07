@@ -46,7 +46,7 @@
       <template v-if="form.type==='WITS_TCP'||(form.type==='SERIAL'&&form.config.wireFormat!=='WITS1')">
         <el-form-item label="测深项码"><el-input v-model="form.config.witsItems.md" maxlength="4" /><div class="connection-help">默认 0708：记录 07 的第 08 项，为测点测深；与发送端项码一致。</div></el-form-item>
         <el-form-item label="井斜角项码"><el-input v-model="form.config.witsItems.inclination" maxlength="4" /></el-form-item>
-        <el-form-item label="方位项码"><el-input v-model="form.config.witsItems.azimuth" maxlength="4" /><div class="connection-help">默认 0713 为井斜、0715 为校正方位；方位基准按源端校正目标确认。</div></el-form-item>
+        <el-form-item label="方位角项码"><el-input v-model="form.config.witsItems.azimuth" maxlength="4" /><div class="connection-help">默认 0713 为井斜角、0715 为校正方位角；方位基准按源端校正目标确认。</div></el-form-item>
       </template>
       <template v-if="['WITS_TCP','SERIAL','SQLITE','SQL_SERVER','CSV','EXCEL'].includes(form.type)">
         <el-form-item label="长度单位"><el-select v-model="form.config.lengthUnit"><el-option label="米" value="m"/><el-option label="英尺" value="ft"/></el-select></el-form-item>

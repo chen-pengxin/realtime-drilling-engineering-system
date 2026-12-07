@@ -19,13 +19,13 @@ import {ElMessage,ElMessageBox} from 'element-plus'
 import request from '@/utils/request'
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import AppendixTable from './AppendixTable.vue'
-import {equipmentLabels,equipmentColumns,toolGroupTabs,componentColumns,flatColumns,motorDiameters,motorConnections} from './equipmentColumns'
+import {equipmentLabels,equipmentColumns,engineeringDisplayColumns,toolGroupTabs,componentColumns,flatColumns,motorDiameters,motorConnections} from './equipmentColumns'
 const props=defineProps({fieldId:Number,boreId:Number,category:String,equipment:Object,revision:String,writable:Boolean})
 const emit=defineEmits(['saved'])
 const toolTab=ref('bha_runs'),opened=ref(false),saving=ref(false),form=ref({}),index=ref(-1)
 const toolTabs=toolGroupTabs
 const group=computed(()=>props.category==='tools'?toolTab.value:props.category),columns=computed(()=>equipmentColumns[group.value]||[]),rows=computed(()=>props.equipment?.[group.value]||[])
-const conflictCount=computed(()=>rows.value.filter(r=>Object.keys(r._conflicts||{}).length).length),displayColumns=computed(()=>[...columns.value,...(rows.value.some(r=>r.source_values)?[{key:'source_values',label:'原件保留值',width:240,formatter:v=>Object.entries(v||{}).map(([key,value])=>`${fieldLabel(key)}：${value}`).join('；')}]:[]),...(rows.value.some(r=>r.data_role)?[{key:'data_role',label:'资料类别',width:110}]:[]),...(rows.value.some(r=>r._source_count)?[{key:'_source_count',label:'来源记录数',width:110}]:[]),...(conflictCount.value?[{key:'_merge_status',label:'合并状态',width:120}]:[])])
+const conflictCount=computed(()=>rows.value.filter(r=>Object.keys(r._conflicts||{}).length).length),displayColumns=computed(()=>engineeringDisplayColumns(group.value,rows.value))
 function fieldLabel(key){return flatColumns(columns.value).find(c=>c.key===key)?.label||Object.values(equipmentColumns).flatMap(flatColumns).find(c=>c.key===key)?.label||key}
 function edit(row,i){index.value=i;form.value=JSON.parse(JSON.stringify(row||{}));if(group.value==='bha_runs')form.value.components||=[];opened.value=true}
 function applyMotorSpecification(d){const spec=motorConnections(d);if(!form.value.upper_connection&&spec.upper.length===1)form.value.upper_connection=spec.upper[0];if(!form.value.lower_connection&&spec.lower.length===1)form.value.lower_connection=spec.lower[0];if(!form.value.hole_size_in)form.value.hole_size_in=spec.hole}

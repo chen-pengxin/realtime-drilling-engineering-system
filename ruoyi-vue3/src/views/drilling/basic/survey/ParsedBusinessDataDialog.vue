@@ -8,7 +8,11 @@
         <el-collapse-item v-for="item in datasets" :key="item.key" :name="item.key" :title="`${item.title}（${item.total}条）`">
           <div v-loading="cache[item.key]?.loading" class="dataset-content">
             <details class="unit-definitions"><summary>字段单位</summary><el-table :data="cache[item.key]?.columns || []" border max-height="190"><el-table-column prop="name" label="变量名称" min-width="160"/><el-table-column prop="sourceUnit" label="原文单位" min-width="130"/><el-table-column prop="unit" label="系统显示单位" min-width="130"/></el-table></details>
-            <el-table :data="cache[item.key]?.rows || []" border max-height="420" class="dataset-table">
+            <template v-if="equipmentColumns[item.key]">
+              <AppendixTable :columns="engineeringDisplayColumns(item.key,cache[item.key]?.rows||[])" :rows="cache[item.key]?.rows||[]" :paginate="false" :index-offset="((cache[item.key]?.pageNum||1)-1)*(cache[item.key]?.pageSize||20)" :height="420"/>
+              <template v-if="item.key==='bha_runs'"><section v-for="(run,index) in cache[item.key]?.rows||[]" :key="index"><h4>组合 {{run.combination_no||index+1}}</h4><AppendixTable :columns="componentColumns" :rows="run.components||[]" :paginate="false"/></section></template>
+            </template>
+            <el-table v-else :data="cache[item.key]?.rows || []" border max-height="420" class="dataset-table">
               <el-table-column label="序号" width="70"><template #default="scope">{{ ((cache[item.key]?.pageNum || 1)-1)*(cache[item.key]?.pageSize || 20)+scope.$index+1 }}</template></el-table-column>
               <el-table-column v-for="column in cache[item.key]?.columns || []" :key="column.key" :prop="column.key" :label="column.label" min-width="155" show-overflow-tooltip><template #default="scope">{{ format(scope.row[column.key],column.key,column.unit,scope.row) }}</template></el-table-column>
               <el-table-column v-if="item.key==='targets'" label="操作" width="90"><template #default="scope"><el-button link type="primary" @click="editTarget(scope.row)">修改名称</el-button></template></el-table-column>
@@ -23,6 +27,8 @@
 </template>
 <script setup>
 import {ref} from 'vue'
+import {equipmentColumns,componentColumns,engineeringDisplayColumns} from './equipmentColumns'
+import AppendixTable from './AppendixTable.vue'
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import {cleanedSourceData,renameParsedTarget} from '@/api/drillingRegistry'
 import {ElMessageBox} from 'element-plus'

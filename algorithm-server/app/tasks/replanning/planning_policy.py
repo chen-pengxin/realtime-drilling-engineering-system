@@ -72,12 +72,15 @@ def install_native_policy(problem,constraints,start,obstacles,neighbor_uncertain
     from app.tasks.anticollision.collision_policy import prepare_neighbor_geometry
     geometry=[prepare_neighbor_geometry(p) for _,p,_,_,_ in prepared]
     original_final=problem.final_verify
+    verified_z=None
+    verified_result=None
 
-    def scans(md,points,inc,azi,cov):
+    def scans(md,points,inc,azi,cov,*,metrics_only=False):
         u={'model':'iscwsa_rev0','covariance_nev_m2':cov,'radius_m':np.sqrt(np.maximum(np.linalg.eigvalsh(cov)[:,-1],0.))}
+        u['_major_axis_radius']=u['radius_m']
         out=[]
         for (nmd,p,_,_,nu),neighbor_geometry in zip(prepared,geometry):
-            try:out.append(scan_policy(md,points,inc,azi,u,(nmd,p,nu),policy,neighbor_geometry=neighbor_geometry))
+            try:out.append(scan_policy(md,points,inc,azi,u,(nmd,p,nu),policy,neighbor_geometry=neighbor_geometry,metrics_only=metrics_only))
             except ValueError as error:
                 if '没有有效交点' not in str(error):raise
                 out.append([])
@@ -97,12 +100,15 @@ def install_native_policy(problem,constraints,start,obstacles,neighbor_uncertain
         points,inc,azi=native_path(self,e,rel);md=rel+self.start_md
         uncertainty=self.uncertainty(e)
         cov=interpolate_cov(uncertainty['md'],uncertainty['cov'],md)
-        pairs=scans(md,points,inc,azi,cov);g=[];details=[];records=[];centers=[]
         sagitta=float(np.max(np.deg2rad(e['physical'][:,0])/30*(e['physical'][:,2]/cells)**2/8))
+        pairs=scans(md,points,inc,azi,cov,metrics_only=True);g=[];details=[];records=[];centers=[]
         for index,(rows,poly) in enumerate(zip(pairs,self.offsets)):
-            minimum=np.full(len(md),1e6 if rows else 0.)
-            ids={round(float(v),8):i for i,v in enumerate(md)}
-            for row in rows:minimum[ids[round(row['md'],8)]]=row['sf']
+            if isinstance(rows,dict):
+                minimum=rows['sf']
+            else:
+                minimum=np.full(len(md),1e6 if rows else 0.)
+                ids={round(float(v),8):i for i,v in enumerate(md)}
+                for row in rows:minimum[ids[round(row['md'],8)]]=row['sf']
             minimum=np.nan_to_num(minimum,nan=0.,posinf=1e6,neginf=0.)
             g.extend((minimum-self.sf_threshold-self.settings['optimization_sf_buffer'])/self.sf_threshold)
             center=poly.minimum(points,sagitta,self.profiler);center['neighbor']=self.data['neighbors'][index]['name'];centers.append(center)
@@ -118,6 +124,9 @@ def install_native_policy(problem,constraints,start,obstacles,neighbor_uncertain
         return e
 
     def final_verify(self,z):
+        nonlocal verified_z,verified_result
+        if verified_z is not None and np.array_equal(z,verified_z):
+            return verified_result
         if not configured:
             result=original_final(z)
             minimum=result['check']['minimum_sf']
@@ -131,8 +140,9 @@ def install_native_policy(problem,constraints,start,obstacles,neighbor_uncertain
             rel=np.unique(np.r_[np.arange(0.,ends[-1],step),ends,0.,ends[-1]])
             points,inc,azi=native_path(self,e,rel);md=rel+self.start_md
             uncertainty=e['uncertainty'];cov=interpolate_cov(uncertainty['md'],uncertainty['cov'],md)
-            pairs=scans(md,points,inc,azi,cov)
-            minimum=min((row['sf'] for rows in pairs for row in rows),default=0.)
+            pairs=scans(md,points,inc,azi,cov,metrics_only=True)
+            minimum_by_neighbor=[(float(np.min(rows['sf'])) if len(rows['sf']) else 0.) if isinstance(rows,dict) else min((row['sf'] for row in rows),default=0.) for rows in pairs]
+            minimum=min(minimum_by_neighbor,default=0.)
             sagitta=float(np.max(np.deg2rad(e['physical'][:,0])/30)/8*step**2)
             centers=[]
             for index,poly in enumerate(self.offsets_dense):
@@ -147,8 +157,8 @@ def install_native_policy(problem,constraints,start,obstacles,neighbor_uncertain
                 maximum_dls_deg_per_30m=float(e['physical'][:,0].max()),
                 segment_variable_bounds_satisfied=bool(np.all(z>=-1e-8) and np.all(z<=1+1e-8)),
                 separation_details=[{'neighbor':self.data['neighbors'][i]['name'],
-                    'minimum_sf':min((r['sf'] for r in rows),default=0.),'policy':policy.radius_method}
-                    for i,rows in enumerate(pairs)],centerline_details=centers,
+                    'minimum_sf':value,'policy':policy.radius_method}
+                    for i,value in enumerate(minimum_by_neighbor)],centerline_details=centers,
                 final_verification_seconds=time.perf_counter()-started)
             result=dict(check=check,md=md,relative_md=rel,positions=points,inc=inc,azi=azi,cov=cov,
                 radius=np.sqrt(np.maximum(np.linalg.eigvalsh(cov)[:,-1],0.)),
@@ -160,6 +170,7 @@ def install_native_policy(problem,constraints,start,obstacles,neighbor_uncertain
         result['check'].update(feasible=bool(check['feasible'] and minimum>self.sf_threshold
             and center>self.settings['centerline_min_distance_m']),
             verification='Configured dense separation policy and continuous centerline lower bound')
+        verified_z=np.asarray(z).copy();verified_result=result
         return result
     if configured:problem.evaluate=types.MethodType(evaluate,problem)
     problem.final_verify=types.MethodType(final_verify,problem)

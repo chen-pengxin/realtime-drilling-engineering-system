@@ -65,7 +65,7 @@ support radii refer to that shared normal, rather than the longest axes.
     return answer.x / np.linalg.norm(answer.x)
 
 
-def _closest_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,nearby,model):
+def _closest_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,nearby,model,*,metrics_only=False):
     """Exact same closest-segment/major-axis policy, evaluated in bounded batches."""
     chosen=np.empty(len(points),dtype=int);fraction=np.empty(len(points));centers=np.empty(len(points));q=np.empty_like(points,dtype=float)
     for offset in range(0,len(points),128):
@@ -82,7 +82,7 @@ def _closest_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,nearby
         q[offset:limit]=targets[selected];centers[offset:limit]=np.sqrt(d2[selected])
     neighbor_md=nmd[chosen]+fraction*(nmd[chosen+1]-nmd[chosen])
     ca=u.get('covariance_nev_m2');cb=nu.get('covariance_nev_m2')
-    ra=np.asarray(u['radius_m']) if ca is None else np.sqrt(np.maximum(np.linalg.eigvalsh(ca)[:,-1],0))
+    ra=np.asarray(u['_major_axis_radius']) if '_major_axis_radius' in u else (np.asarray(u['radius_m']) if ca is None else np.sqrt(np.maximum(np.linalg.eigvalsh(ca)[:,-1],0)))
     if cb is None:rb=np.interp(neighbor_md,nmd,nu['radius_m'])
     else:
         covariance=(1-fraction[:,None,None])*cb[chosen]+fraction[:,None,None]*cb[chosen+1]
@@ -91,6 +91,8 @@ def _closest_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,nearby
     clearance=np.maximum(0,centers-wall-model.radii_margin_m)
     boundary=model.k*(np.sqrt(ra*ra+rb*rb+model.sigma_pa_m**2) if model.sf_method=='project_rss' else ra+rb)
     sf=np.divide(clearance,boundary,out=np.where(clearance>0,np.inf,0.),where=boundary>0)
+    if metrics_only:
+        return {'md': np.asarray(md), 'sf': sf}
     inc=np.deg2rad(inc);azi=np.deg2rad(azi)
     tangent=np.column_stack((np.sin(inc)*np.cos(azi),np.sin(inc)*np.sin(azi),np.cos(inc)))
     delta=q-points;normal=np.linalg.norm(delta-np.einsum('ij,ij->i',delta,tangent)[:,None]*tangent,axis=1)
@@ -107,7 +109,7 @@ def prepare_neighbor_geometry(offsets):
     return start,segment,lengths2,cKDTree(start+segment/2),float(np.sqrt(lengths2).max())/2
 
 
-def scan_policy(md, points, inc, azi, u, neighbor, model, *, neighbor_geometry=None):
+def scan_policy(md, points, inc, azi, u, neighbor, model, *, neighbor_geometry=None, metrics_only=False):
     from wellpath.geometry.arc import tangent
     nmd, offsets, nu = neighbor
     start,segment,lengths2,tree,half_length=neighbor_geometry or prepare_neighbor_geometry(offsets)
@@ -126,7 +128,7 @@ def scan_policy(md, points, inc, azi, u, neighbor, model, *, neighbor_geometry=N
     if method1 == 'legacy':
         method1 = method2 = 'major_axis' if model.sf_method == 'major_axis_sum' else 'pedal_curve'
     if model.distance_method=='closest' and method1==method2=='major_axis':
-        fast=_closest_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,nearby,model)
+        fast=_closest_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,nearby,model,metrics_only=metrics_only)
         if fast is not None:return fast
     wall_margin = (model.reference_diameter_m + model.neighbor_diameter_m) / 2.
     for i, p in enumerate(points):

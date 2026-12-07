@@ -17,8 +17,8 @@
         <el-col :sm="8" :xs="24"><el-form-item label="坐标参考系 CRS"><el-input v-model="form.crs" placeholder="未在原件明确时留空" /></el-form-item></el-col>
         <el-col :sm="8" :xs="24"><el-form-item label="坐标基准名称"><el-input v-model="form.coordinate_datum_name" placeholder="例如 北京54" /></el-form-item></el-col>
         <el-col :sm="8" :xs="24"><el-form-item label="深度基准"><el-input v-model="form.depth_datum" placeholder="例如 KB / MSL" /></el-form-item></el-col>
-        <el-col :sm="12" :xs="24"><el-form-item label="首点 N / X"><el-input-number v-model="form.origin_north" :controls="false" :precision="6" class="full" /></el-form-item></el-col>
-        <el-col :sm="12" :xs="24"><el-form-item label="首点 E / Y"><el-input-number v-model="form.origin_east" :controls="false" :precision="6" class="full" /></el-form-item></el-col>
+        <el-col :sm="12" :xs="24"><el-form-item label="首点北坐标"><el-input-number v-model="form.origin_north" :controls="false" :precision="6" class="full" /></el-form-item></el-col>
+        <el-col :sm="12" :xs="24"><el-form-item label="首点东坐标"><el-input-number v-model="form.origin_east" :controls="false" :precision="6" class="full" /></el-form-item></el-col>
         <el-col :span="24">
           <el-collapse class="evidence-collapse">
             <el-collapse-item title="查看自动解析证据（只读）" name="evidence">
@@ -57,8 +57,8 @@
               <el-table-column prop="locator" label="来源定位" min-width="200" show-overflow-tooltip />
               <el-table-column prop="kind" label="类型" width="90" />
               <el-table-column prop="row_count" label="测点数" width="80" />
-              <el-table-column prop="first_md" label="起始 测深" width="100" />
-              <el-table-column prop="last_md" label="末点 测深" width="100" />
+              <el-table-column prop="first_md" label="起始测深" width="100" />
+              <el-table-column prop="last_md" label="末点测深" width="100" />
               <el-table-column prop="import_status" label="使用状态" width="100" />
             </el-table>
             <div class="mapping-tip">测点表的表头、数据范围和列映射可在“字段映射”中修改；来源原件和已生成版本不会被覆盖。</div>

@@ -460,7 +460,7 @@ public class AlgorithmGatewayController
                             .body(JSON.toJSONBytes(timeout));
                 }
                 effectivePayload.put("execution_timeout_seconds", remaining);
-                effectiveBody = JSON.toJSONBytes(effectivePayload,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect);
+                // The planning client encodes canonical neighbor coordinates once.
             }
             long executionId = centerSnapshots.start(centerType, effectivePayload);
             long gatewaySnapshotFinished = System.nanoTime();
@@ -473,7 +473,10 @@ public class AlgorithmGatewayController
                 response = "/anti-collision/network-scan".equals(path)
                     ? ResponseEntity.ok().contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .body(JSON.toJSONBytes(nativeEngine.json(path,effectivePayload)))
-                    : forward(request, "POST", effectiveBody, authorization, request.getContentType(), false, false);
+                    : "/trajectory-plan/solve".equals(path)
+                      ? ResponseEntity.ok().contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                          .body(JSON.toJSONBytes(nativeEngine.json(path,effectivePayload,Duration.ofSeconds((long)number(effectivePayload.get("execution_timeout_seconds"),30)+5))))
+                      : forward(request, "POST", effectiveBody, authorization, request.getContentType(), false, false);
             }
             catch (IOException | InterruptedException | RuntimeException ex) { centerSnapshots.fail(executionId, "算法调用失败: " + ex.getClass().getSimpleName()); throw ex; }
             if (!response.getStatusCode().is2xxSuccessful()) centerSnapshots.fail(executionId, "算法服务返回 HTTP " + response.getStatusCode().value());
@@ -1784,7 +1787,7 @@ public class AlgorithmGatewayController
         putStageTiming(stageTiming, "trajectory_input_binding_seconds", stage);
         // Network scans use NativeEngineSupport's compact, trusted map below.
         // Serializing its full audit snapshot here produces an unused body.
-        if(path.endsWith("/network-scan"))return new byte[0];
+        if(path.endsWith("/network-scan")||path.equals("/trajectory-plan/solve"))return new byte[0];
         // Repeated source/settings maps are values, not JSON references.
         // Python and archived snapshots require each version's full budget.
         return JSON.toJSONString(payload,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect).getBytes(StandardCharsets.UTF_8);

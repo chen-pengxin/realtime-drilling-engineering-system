@@ -29,8 +29,8 @@ const tables=computed(()=>replanningDesignTables(props.result,{reference:props.r
 const detailPage=ref(1),detailPageSize=ref(50)
 const detailRows=computed(()=>tables.value.details.slice((detailPage.value-1)*detailPageSize.value,detailPage.value*detailPageSize.value))
 watch(()=>props.result,()=>{detailPage.value=1})
-const profileColumns=[{key:'remark',label:'站点',width:120},{key:'md',label:'测深\nm'},{key:'inclination',label:'井斜角\n°'},{key:'azimuth',label:'网格方位\n°'},{key:'tvd',label:'垂深\nm'},{key:'north',label:'北坐标\nm'},{key:'east',label:'东坐标\nm'},{key:'apparent_horizontal_length',label:'视平移\nm'},{key:'dogleg',label:'狗腿度\n°/30m',width:135}]
-const detailColumns=[...profileColumns.filter(column=>column.key!=='remark'),{key:'toolface',label:'工具面（°）'},{key:'slide',label:'滑动比例'},{key:'composite',label:'复合比例'},{key:'remark',label:'备注',width:180},{key:'constraint',label:'约束状态'}]
+const profileColumns=[{key:'remark',label:'站点',width:120},{key:'md',label:'测深\nm'},{key:'inclination',label:'井斜角\n°'},{key:'azimuth',label:'方位角\n°'},{key:'tvd',label:'垂深\nm'},{key:'north',label:'北坐标\nm'},{key:'east',label:'东坐标\nm'},{key:'apparent_horizontal_length',label:'视平长\nm'},{key:'dogleg',label:'狗腿度\n°/30m',width:135}]
+const detailColumns=[...profileColumns.filter(column=>column.key!=='remark'),{key:'toolface',label:'工具面角（°）'},{key:'slide',label:'滑动比例'},{key:'composite',label:'复合比例'},{key:'remark',label:'备注',width:180},{key:'constraint',label:'约束状态'}]
 const number=value=>value!==null&&value!==undefined&&value!==''&&Number.isFinite(Number(value))?Number(value).toFixed(2):'—'
 function display(row,key){
   if(key==='remark')return row.remark||'—'

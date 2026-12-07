@@ -1,0 +1,318 @@
+[
+  {
+    "scenario": "grid-drop",
+    "client_seconds": 6.89010000000149,
+    "status": "FEASIBLE_NOT_CONVERGED",
+    "feasible_solution": true,
+    "solver_converged": false,
+    "constraint_violations": [],
+    "target_position_audit": {
+      "entry": {
+        "status": "NO_INTERSECTION"
+      },
+      "method": "COORDINATE_CLOSURE",
+      "terminal_distance_m": 0.0006018908053350955,
+      "maximum_distance_m": 0.5,
+      "passed": true,
+      "terminal_deviations_m": [
+        0.00011807866394519806,
+        -0.0003135986626148224,
+        -0.0004999858492737985
+      ]
+    },
+    "timing": {
+      "optimization_wall_seconds": 2.4065130419985508,
+      "response_serialization_seconds": 0.015089875,
+      "execution_total_seconds": 5.973380499999621,
+      "result_persistence_seconds": 0.376274458,
+      "gateway_snapshot_seconds": 0.004045167,
+      "algorithm_http_seconds": 6.357503375,
+      "time_limit_reached": false,
+      "stop_reason": "FEASIBLE_NOT_CONVERGED",
+      "post_planning_response_seconds": 0.000021124993509147316,
+      "final_verification_seconds": 0.6526977920002537,
+      "gateway_non_algorithm_seconds": 0.46376612499999936,
+      "gateway_configuration_breakdown": {
+        "field_access_seconds": 0.000206542,
+        "engineering_defaults_cache_seconds": 0.000493417,
+        "field_defaults_total_seconds": 0.000701083,
+        "confirmation_total_seconds": 0.001097875,
+        "require_confirmation_total_seconds": 0.001107416,
+        "request_policy_merge_seconds": 0.000036667,
+        "trajectory_input_binding_seconds": 0.065066458
+      },
+      "gateway_configuration_seconds": 0.066914291,
+      "parallel_algorithms": true,
+      "optimization_seconds": 2.4053684579994297,
+      "algorithm_parallel_total_seconds": 5.964022791005846,
+      "gateway_validation_seconds": 0.0006235,
+      "gateway_total_seconds": 6.8212695,
+      "max_wait_seconds": 30,
+      "result_serialization_seconds": 0.030250083000282757,
+      "trajectory_table_seconds": 0.009363083001517225,
+      "initialization_seconds": 0.7475584580024588,
+      "gateway_preparation_seconds": 0.072396709,
+      "solver_converged": false,
+      "gateway_authorization_seconds": 0.00081175,
+      "total_seconds": 5.5186302500005695,
+      "parallel_worker_limit": 2,
+      "feasible_solution": true,
+      "input_preparation_seconds": 0.30913137499737786,
+      "worker_json_serialization_seconds": 0.005453375000797678,
+      "algorithm_total_seconds": 5.5186302500005695,
+      "preparation_seconds": 1.0759371669992106,
+      "collision_result_adaptation_seconds": 0.0000013749959180131555,
+      "feasibility_construction_seconds": 0.7475789169984637,
+      "collision_review_seconds": 0.5778609580011107
+    },
+    "transport_timing": {
+      "request_characters": 9942585,
+      "response_characters": 4631866,
+      "http_round_trip_seconds": 6.189729041,
+      "response_decode_seconds": 0.012183375,
+      "request_serialization_seconds": 0.0345435
+    },
+    "plan_id": 1463,
+    "selected_solver": "SLSQP_ECI",
+    "history_record_key": "REPLANNING:1463"
+  },
+  {
+    "scenario": "grid-turn",
+    "client_seconds": 8.848300000004471,
+    "status": "FEASIBLE_NOT_CONVERGED",
+    "feasible_solution": true,
+    "solver_converged": false,
+    "constraint_violations": [],
+    "target_position_audit": {
+      "entry": {
+        "status": "NO_INTERSECTION"
+      },
+      "method": "COORDINATE_CLOSURE",
+      "terminal_distance_m": 0.000697703866603226,
+      "maximum_distance_m": 0.5,
+      "passed": true,
+      "terminal_deviations_m": [
+        -0.000008977949619293213,
+        -0.00048652850091457367,
+        -0.0005000000996915333
+      ]
+    },
+    "timing": {
+      "optimization_wall_seconds": 3.8921375419959077,
+      "response_serialization_seconds": 0.010702084,
+      "execution_total_seconds": 8.084540374999051,
+      "result_persistence_seconds": 0.2375545,
+      "gateway_snapshot_seconds": 0.003983875,
+      "algorithm_http_seconds": 8.475303791,
+      "time_limit_reached": false,
+      "stop_reason": "FEASIBLE_NOT_CONVERGED",
+      "post_planning_response_seconds": 0.00002058300015050918,
+      "final_verification_seconds": 0.6477873750045546,
+      "gateway_non_algorithm_seconds": 0.32807120900000086,
+      "gateway_configuration_breakdown": {
+        "field_access_seconds": 0.000256291,
+        "engineering_defaults_cache_seconds": 0.000566959,
+        "field_defaults_total_seconds": 0.000824834,
+        "confirmation_total_seconds": 0.001210375,
+        "require_confirmation_total_seconds": 0.001222833,
+        "request_policy_merge_seconds": 0.000040083,
+        "trajectory_input_binding_seconds": 0.072343375
+      },
+      "gateway_configuration_seconds": 0.074434417,
+      "parallel_algorithms": true,
+      "optimization_seconds": 3.891577957998379,
+      "algorithm_parallel_total_seconds": 8.07101787499414,
+      "gateway_validation_seconds": 0.000722958,
+      "gateway_total_seconds": 8.803375,
+      "max_wait_seconds": 30,
+      "result_serialization_seconds": 0.031835250003496185,
+      "trajectory_table_seconds": 0.009353833003842738,
+      "initialization_seconds": 0.6561923749977723,
+      "gateway_preparation_seconds": 0.07981025,
+      "solver_converged": false,
+      "gateway_authorization_seconds": 0.000666666,
+      "total_seconds": 7.670112540996342,
+      "parallel_worker_limit": 2,
+      "feasible_solution": true,
+      "input_preparation_seconds": 0.2721718749962747,
+      "worker_json_serialization_seconds": 0.005339292001735885,
+      "algorithm_total_seconds": 7.670112540996342,
+      "preparation_seconds": 1.1270323749995441,
+      "collision_result_adaptation_seconds": 8.749993867240846e-7,
+      "feasibility_construction_seconds": 0.656209790999128,
+      "collision_review_seconds": 1.2928738330010674
+    },
+    "transport_timing": {
+      "request_characters": 9942718,
+      "response_characters": 4729103,
+      "http_round_trip_seconds": 8.289865417,
+      "response_decode_seconds": 0.011402833,
+      "request_serialization_seconds": 0.042557667
+    },
+    "plan_id": 1464,
+    "selected_solver": "SLSQP_ECI",
+    "history_record_key": "REPLANNING:1464"
+  },
+  {
+    "scenario": "grid-hold",
+    "client_seconds": 8.00170000000298,
+    "status": "FEASIBLE_NOT_CONVERGED",
+    "feasible_solution": true,
+    "solver_converged": false,
+    "constraint_violations": [],
+    "target_position_audit": {
+      "entry": {
+        "status": "NO_INTERSECTION"
+      },
+      "method": "COORDINATE_CLOSURE",
+      "terminal_distance_m": 0.0005946892901842392,
+      "maximum_distance_m": 0.5,
+      "passed": true,
+      "terminal_deviations_m": [
+        0.00011285953223705292,
+        -0.0003015287220478058,
+        -0.0004999985076210578
+      ]
+    },
+    "timing": {
+      "optimization_wall_seconds": 3.023409041998093,
+      "response_serialization_seconds": 0.009907625,
+      "execution_total_seconds": 7.255419209002866,
+      "result_persistence_seconds": 0.2213395,
+      "gateway_snapshot_seconds": 0.003476666,
+      "algorithm_http_seconds": 7.664689792,
+      "time_limit_reached": false,
+      "stop_reason": "FEASIBLE_NOT_CONVERGED",
+      "post_planning_response_seconds": 0.000018667000404093415,
+      "final_verification_seconds": 0.6479580829982297,
+      "gateway_non_algorithm_seconds": 0.29999316600000014,
+      "gateway_configuration_breakdown": {
+        "field_access_seconds": 0.000168042,
+        "engineering_defaults_cache_seconds": 0.000466541,
+        "field_defaults_total_seconds": 0.000635708,
+        "confirmation_total_seconds": 0.001056667,
+        "require_confirmation_total_seconds": 0.001061459,
+        "request_policy_merge_seconds": 0.000041334,
+        "trajectory_input_binding_seconds": 0.062324958
+      },
+      "gateway_configuration_seconds": 0.064066583,
+      "parallel_algorithms": true,
+      "optimization_seconds": 3.02054187500471,
+      "algorithm_parallel_total_seconds": 7.244757000000391,
+      "gateway_validation_seconds": 0.000481084,
+      "gateway_total_seconds": 7.964682958,
+      "max_wait_seconds": 30,
+      "result_serialization_seconds": 0.031478458004130516,
+      "trajectory_table_seconds": 0.00977745799900731,
+      "initialization_seconds": 0.6768508340028347,
+      "gateway_preparation_seconds": 0.068739416,
+      "solver_converged": false,
+      "gateway_authorization_seconds": 0.000712916,
+      "total_seconds": 6.819953250000253,
+      "parallel_worker_limit": 2,
+      "feasible_solution": true,
+      "input_preparation_seconds": 0.3016818329997477,
+      "worker_json_serialization_seconds": 0.0046840409995638765,
+      "algorithm_total_seconds": 6.819953250000253,
+      "preparation_seconds": 1.1820472500039614,
+      "collision_result_adaptation_seconds": 0.0000010410003596916795,
+      "feasibility_construction_seconds": 0.6768692499972531,
+      "collision_review_seconds": 1.2372080410059425
+    },
+    "transport_timing": {
+      "request_characters": 9942613,
+      "response_characters": 4634830,
+      "http_round_trip_seconds": 7.493873959,
+      "response_decode_seconds": 0.017621541,
+      "request_serialization_seconds": 0.032777416
+    },
+    "plan_id": 1465,
+    "selected_solver": "SLSQP_ECI",
+    "history_record_key": "REPLANNING:1465"
+  },
+  {
+    "scenario": "horizontal-selected",
+    "client_seconds": 10.20929999999702,
+    "status": "FEASIBLE_NOT_CONVERGED",
+    "feasible_solution": true,
+    "solver_converged": false,
+    "constraint_violations": [],
+    "target_position_audit": {
+      "entry": {
+        "status": "NO_INTERSECTION"
+      },
+      "method": "COORDINATE_CLOSURE",
+      "terminal_distance_m": 0.4900000036072408,
+      "maximum_distance_m": 0.5,
+      "passed": true,
+      "terminal_deviations_m": [
+        0.16264388523995876,
+        -0.4595062956213951,
+        -0.05000934326153583
+      ]
+    },
+    "timing": {
+      "optimization_wall_seconds": 3.028182083995489,
+      "response_serialization_seconds": 0.019236542,
+      "execution_total_seconds": 9.216524250005023,
+      "result_persistence_seconds": 0.36582325,
+      "gateway_snapshot_seconds": 0.003216375,
+      "algorithm_http_seconds": 9.696309041,
+      "time_limit_reached": false,
+      "stop_reason": "FEASIBLE_NOT_CONVERGED",
+      "post_planning_response_seconds": 0.000021333005861379206,
+      "final_verification_seconds": 1.1573524999985239,
+      "gateway_non_algorithm_seconds": 0.45733266800000116,
+      "gateway_configuration_breakdown": {
+        "field_access_seconds": 0.000191584,
+        "engineering_defaults_cache_seconds": 0.000559667,
+        "field_defaults_total_seconds": 0.000752792,
+        "confirmation_total_seconds": 0.001114458,
+        "require_confirmation_total_seconds": 0.001119333,
+        "request_policy_merge_seconds": 0.000047792,
+        "trajectory_input_binding_seconds": 0.065746166
+      },
+      "gateway_configuration_seconds": 0.067669542,
+      "parallel_algorithms": true,
+      "optimization_seconds": 3.0275024579968886,
+      "algorithm_parallel_total_seconds": 9.204925584002922,
+      "gateway_validation_seconds": 0.00056775,
+      "gateway_total_seconds": 10.153641709,
+      "max_wait_seconds": 30,
+      "result_serialization_seconds": 0.05531575000350131,
+      "trajectory_table_seconds": 0.016174374999536667,
+      "initialization_seconds": 1.2345170420012437,
+      "gateway_preparation_seconds": 0.072267959,
+      "solver_converged": false,
+      "gateway_authorization_seconds": 0.000812042,
+      "total_seconds": 8.715059333997488,
+      "parallel_worker_limit": 2,
+      "feasible_solution": true,
+      "input_preparation_seconds": 0.32912487499561394,
+      "worker_json_serialization_seconds": 0.008534082997357473,
+      "algorithm_total_seconds": 8.715059333997488,
+      "preparation_seconds": 1.2282856250021723,
+      "collision_result_adaptation_seconds": 9.58993041422218e-7,
+      "feasibility_construction_seconds": 1.2345378329991945,
+      "collision_review_seconds": 1.9735125829975004
+    },
+    "transport_timing": {
+      "request_characters": 9972022,
+      "response_characters": 7426844,
+      "http_round_trip_seconds": 9.516904834,
+      "response_decode_seconds": 0.017501291,
+      "request_serialization_seconds": 0.033772708
+    },
+    "plan_id": 1466,
+    "selected_solver": "SLSQP_ECI",
+    "history_record_key": "REPLANNING:1466"
+  },
+  {
+    "scenario": "grid-collision",
+    "error": "所选轨迹版本不属于当前井场",
+    "response": {
+      "message": "所选轨迹版本不属于当前井场",
+      "code": 400
+    }
+  }
+]

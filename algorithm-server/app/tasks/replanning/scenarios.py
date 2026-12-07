@@ -11,6 +11,9 @@ def ray_hits_target(start,direction,target,tolerance):
 
 
 def _stations(survey):
+    if getattr(survey,'geometry_f64le_zlib',None):
+        from app.tasks.anticollision.geometry_cache import decode
+        return decode(survey.geometry_f64le_zlib)
     from app.shared.trajectory.min_curvature import SurveyStation,compute_minimum_curvature
     if survey.canonical_coordinates:
         if any(s.north is None or s.east is None or s.tvd is None for s in survey.stations):raise ValueError('归算坐标不完整，不能判定无需调整')
