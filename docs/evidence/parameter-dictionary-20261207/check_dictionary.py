@@ -162,13 +162,14 @@ def check() -> list[str]:
     return [
         "项目：realtime-drilling-engineering-system",
         f"参数总表：1张；参数行：{len(records)}；每行：10列",
-        "中文名称重复：0；英文标识重复：0；序号连续：通过",
+        "字典表内中文名称重复：0；表内英文标识重复：0；序号连续：通过",
         f"来源链接检查：{link_count}条通过，覆盖{len(contents)}个文件",
         f"算法直接声明字段：{counts['algorithm']}项全部对应到总表",
         f"共用工程表列：{counts['engineering_table']}项全部对应到总表",
         f"数据库结构清单：{len({row['table'] for row in database})}表、{len(database)}列",
         f"其中钻井业务及支撑列：{counts['database']}项全部对应到总表",
         f"四组静态解析别名声明：{alias_count}项逐项检查通过",
+        "前端内部和后端内部的命名一致性：本脚本不作全量核验；跨层字段映射不作为命名冲突。",
         "本次仅为文档静态一致性核验；未执行解析功能验收、未写入业务数据。",
     ]
 
