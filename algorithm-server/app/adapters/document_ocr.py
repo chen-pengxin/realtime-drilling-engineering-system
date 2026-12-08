@@ -60,7 +60,7 @@ def _vision(image):
         if not executable.exists():
             source = directory / 'recognize.swift'
             source.write_text(SWIFT_SOURCE)
-            result = subprocess.run([compiler, str(source), '-o', str(executable)], capture_output=True, timeout=180)
+            result = subprocess.run([compiler, str(source), '-module-cache-path', str(directory/'modules'), '-o', str(executable)], capture_output=True, timeout=180)
             if result.returncode:
                 raise ValueError('macOS文档识别组件编译失败')
     with tempfile.TemporaryDirectory() as td:

@@ -831,7 +831,7 @@ def convert_engineering_units(payload: dict):
 
 
 @app.post('/internal/sources/inspect')
-def inspect_source(file: UploadFile = File(...),well_filter:str='',wellbore_filter:str='',unit_configuration:str=Form('{}')):
+def inspect_source(file: UploadFile = File(...),well_filter:str='',wellbore_filter:str='',unit_configuration:str=Form('{}'),source_unit_evidence:str=Form('[]')):
     import tempfile
     from .adapters.source_inspection import inspect_in_worker, InspectionWorkerUnavailable
     # Extension is metadata only; the adapter additionally detects the magic.
@@ -845,7 +845,10 @@ def inspect_source(file: UploadFile = File(...),well_filter:str='',wellbore_filt
         f.write(content);f.flush()
         del content
         try:
-            result=inspect_in_worker(f.name,file.filename,{'well':well_filter,'wellbore':wellbore_filter},json.loads(unit_configuration))
+            evidence=json.loads(source_unit_evidence)
+            if not isinstance(evidence,list) or len(evidence)>10000:raise ValueError('来源单位声明必须为列表且不超过10000项')
+            args=(f.name,file.filename,{'well':well_filter,'wellbore':wellbore_filter},json.loads(unit_configuration))
+            result=inspect_in_worker(*args,evidence) if evidence else inspect_in_worker(*args)
         except InspectionWorkerUnavailable as error:
             raise HTTPException(status_code=503,detail=str(error)) from error
         return Response(content=result,media_type='application/json')

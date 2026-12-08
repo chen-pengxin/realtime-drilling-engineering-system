@@ -195,6 +195,10 @@ public class NativeEngineSupport {
   }
 
   public Map<String,Object> inspect(String name,byte[] bytes,String well,String wellbore){
+    return inspect(name,bytes,well,wellbore,List.of());
+  }
+
+  public Map<String,Object> inspect(String name,byte[] bytes,String well,String wellbore,List<Map<String,Object>> evidence){
     try {
       String boundary = "source-" + UUID.randomUUID();
       var out = new java.io.ByteArrayOutputStream();
@@ -206,6 +210,7 @@ public class NativeEngineSupport {
                   + "\"\r\nContent-Type: application/octet-stream\r\n\r\n")
               .getBytes(StandardCharsets.UTF_8));
       out.write(bytes);
+      if(evidence!=null&&!evidence.isEmpty())out.write(("\r\n--"+boundary+"\r\nContent-Disposition: form-data; name=\"source_unit_evidence\"\r\n\r\n"+JSON.toJSONString(evidence)).getBytes(StandardCharsets.UTF_8));
       if(engineeringConfigs!=null){
         String units=JSON.toJSONString(engineeringConfigs.defaults().get("quantityUnits"));
         out.write(("\r\n--"+boundary+"\r\nContent-Disposition: form-data; name=\"unit_configuration\"\r\n\r\n"+units).getBytes(StandardCharsets.UTF_8));

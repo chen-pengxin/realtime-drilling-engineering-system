@@ -18,7 +18,7 @@ from app.shared.trajectory.min_curvature import compute_minimum_curvature
 ALIASES={
  'md':('measureddepth','measured depth','md','depth','测深','井深','测量深度'),
  'inclination':('inclination','incl','inc','井斜角','井斜','斜度'),
- 'azimuth':('azimuth','azim','azi','az','网格方位','井眼方位','方位角','方位'),
+ 'azimuth':('azimuth','azim','azi','az','网格方位','井眼方位','方位角','方位','真方位','磁方位'),
  'north':('northing','north','n','n坐标','utmn/s','北坐标','北位移','（N）值','N/S'),
  'east':('easting','east','e','e坐标','utme/w','东坐标','东位移','（E）值','E/W'),
  'tvd':('tvd','垂深','垂直深度'),
@@ -125,9 +125,12 @@ def extract_tables(rows,locator,metadata=None,kind='ACTUAL',*,_split_columns=Tru
     unit=ref['source_units'].get(key)
     if unit in ('m','ft','rad','deg','°'):ref[ref_key]='deg' if unit=='°' else unit
    context=[]
-   if '网格' in header:ref['north_reference']='GRID_NORTH'
-   elif '磁方位' in header:ref['north_reference']='MAGNETIC_NORTH'
-   elif '真方位' in header:ref['north_reference']='TRUE_NORTH'
+   # Reference belongs to the selected azimuth column. A neighbouring true
+   # azimuth column must never change the meaning of the ordinary azimuth.
+   azimuth_header=norm(row[mapping['azimuth']])
+   if '网格' in azimuth_header:ref['north_reference']='GRID_NORTH'
+   elif re.search('磁方位|磁北',azimuth_header):ref['north_reference']='MAGNETIC_NORTH'
+   elif re.search('真方位|真北',azimuth_header):ref['north_reference']='TRUE_NORTH'
    active=ExtractedTrajectory(f'{locator}:header:{ri+1}',[str(v or '') for v in row],[],mapping,ref,kind,locator);continue
   if not active:
    context.append(' | '.join(str(v or '') for v in row));context=context[-100:];continue
@@ -174,7 +177,7 @@ def extract_tables(rows,locator,metadata=None,kind='ACTUAL',*,_split_columns=Tru
      active.reference.setdefault('unit_issues',[]).append({'field':key,'source_unit':unit,'source_row':ri+1,'message':str(error)})
      values.pop(key)
    if not {'md','inclination','azimuth'}<=values.keys():continue
-   active.rows.append({**values,'source_row':ri+1,'raw_cells':[str(v or '') for v in row]})
+   active.rows.append({**values,'source_row':ri+1,'raw_cells':[str(v if v is not None else '') for v in row]})
    context=[]
   except (ValueError,TypeError):
    context.append(' | '.join(str(v or '') for v in row));context=context[-100:];continue
@@ -224,9 +227,9 @@ def _text_tables(text,kind='ACTUAL'):
   else:rows.append(line.split())
  return extract_tables(rows,'text',{},kind)
 
-def inspect_document(path,*,original_name=None,default_kind=None,selection=None):
+def inspect_document(path,*,original_name=None,default_kind=None,selection=None,source_unit_evidence=None):
  started=time.perf_counter()
- result=_inspect_document(path,original_name=original_name,default_kind=default_kind,selection=selection)
+ result=_inspect_document(path,original_name=original_name,default_kind=default_kind,selection=selection,source_unit_evidence=source_unit_evidence)
  from app.domain.engineering_identity import normalize_identity
  result=normalize_identity(result)
  if result.get('engineering',{}).get('field_alias_conflicts'):
@@ -234,13 +237,13 @@ def inspect_document(path,*,original_name=None,default_kind=None,selection=None)
   result['status']='REVIEW_REQUIRED'
  result.setdefault('timings',{})['parse_total_ms']=(time.perf_counter()-started)*1000
  result['metadata']['parse_timings']=result['timings']
- result['metadata']['business_parser_version']='source-business-2026.12.08.1'
+ result['metadata']['business_parser_version']='source-business-2026.12.08.3'
  from app.shared.engineering_units import current_custom_units
  result['metadata']['parser_custom_units']=current_custom_units()
  for trajectory in result.get('trajectories',[]):trajectory.setdefault('reference',{})['parser_custom_units']=current_custom_units()
  return result
 
-def _inspect_document(path,*,original_name=None,default_kind=None,selection=None):
+def _inspect_document(path,*,original_name=None,default_kind=None,selection=None,source_unit_evidence=None):
  started=time.perf_counter();timings={}
  p=Path(path);data=p.read_bytes();name=original_name or p.name;suffix=Path(name).suffix.lower();kind=default_kind or ('DESIGN' if any(x in name.upper() for x in ('PLAN','PROTOTYPE','设计')) and 'ACTUAL' not in name.upper() else 'ACTUAL')
  result={'name':name,'sha256':hashlib.sha256(data).hexdigest(),'size':len(data),'format':suffix.lstrip('.') or 'text','trajectories':[],'diagnostics':[],'metadata':{},'text_excerpt':''}
@@ -381,6 +384,8 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
   if value not in (None,''):
    result['metadata'][key]=value
  result['metadata']['engineering_tables']=engineering_tables(result.get('document',{}),alltext,result['metadata'],extractions=block_extractions)
+ from .source_unit_evidence import apply_units
+ result['metadata']['source_unit_declarations']=apply_units(result['metadata']['engineering_tables'],result.get('document',{}),source_unit_evidence)
  from .well_history_equipment import equipment_coverage
  coverage=equipment_coverage(result.get('document',{}),result['metadata']['engineering_tables'])
  result['metadata']['engineering_table_coverage']=coverage
@@ -424,8 +429,8 @@ def _inspect_document(path,*,original_name=None,default_kind=None,selection=None
  result['metadata']['business_cleaning']={'excluded_semantic_types':['CASING'],'excluded_locators':excluded,'original_preserved':True}
  timings['business_clean_and_identity_ms']=(time.perf_counter()-stage)*1000
  for table in tables:
-  table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations')},**table.reference}
-  table.reference['business_parser_version']='source-business-2026.12.08.1'
+  table.reference={**{k:v for k,v in result['metadata'].items() if k not in ('engineering_tables','business_measurements','entity_basic','witsml_log_catalogue','engineering_relations','source_unit_declarations')},**table.reference}
+  table.reference['business_parser_version']='source-business-2026.12.08.3'
   if engineering.get('coordinate_system_text'):
    table.reference.setdefault('coordinate_system_text',engineering['coordinate_system_text'])
   if engineering.get('coordinate_datum_name'):

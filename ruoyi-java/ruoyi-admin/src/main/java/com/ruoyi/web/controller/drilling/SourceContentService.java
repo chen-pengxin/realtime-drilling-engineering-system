@@ -42,12 +42,21 @@ public class SourceContentService {
 
   public void ensureFile(Long fileId){if(fileId==null)return;var rows=db.queryForList("SELECT source_id FROM "+FileSql.SOURCES+" drilling_file_source WHERE file_id=? ORDER BY source_id DESC LIMIT 1",fileId);if(!rows.isEmpty())ensure(((Number)rows.get(0).get("source_id")).longValue());}
   public void ensure(Long sourceId){
-    if(sourceId==null||exists(sourceId))return;
+    if(sourceId==null)return;
     synchronized(locks[Math.floorMod(sourceId.hashCode(),locks.length)]){
-      if(exists(sourceId))return;
-      var rows=db.queryForList("SELECT s.*,f.original_name FROM "+FileSql.SOURCES+" s JOIN "+FileSql.FILES+" f ON f.file_id=s.file_id WHERE s.source_id=? AND f.status='ACTIVE'",sourceId);
+      var rows=db.queryForList("SELECT s.*,f.original_name,COALESCE(original.well_id,(SELECT well_id FROM drilling_wellbore WHERE wellbore_id=original.wellbore_id)) well_id FROM "+FileSql.SOURCES+" s JOIN "+FileSql.FILES+" f ON f.file_id=s.file_id JOIN data_file original ON original.file_id=f.file_id WHERE s.source_id=? AND f.status='ACTIVE'",sourceId);
       if(rows.isEmpty())throw new IllegalArgumentException("来源文件不存在");
       var file=rows.get(0);var confirmed=object(file.get("confirmed_json"));
+      Object unitWell=file.get("well_id");
+      if(unitWell==null){
+        String wellName=Objects.toString(confirmed.get("well"),Objects.toString(object(object(file.get("metadata_json")).get("engineering")).get("well"),""));
+        var matches=db.queryForList("SELECT well_id FROM drilling_well WHERE well_group_id=? AND (well_code=? OR well_name=?)",file.get("well_group_id"),wellName,wellName);
+        if(matches.size()==1)unitWell=matches.get(0).get("well_id");
+      }
+      var evidence=SourceUnitEvidence.forWell(db,unitWell,sourceId);
+      String evidenceDigest=digest(JSON.toJSONString(evidence));
+      var existingMetadata=object(file.get("metadata_json"));
+      if(exists(sourceId)&&SourceImportPolicy.currentParser(existingMetadata)&&evidenceDigest.equals(existingMetadata.get("unit_context_digest")))return;
       Long readGroup=((Number)file.get("well_group_id")).longValue();
       if(file.get("direct_block_id")!=null){
         var groups=db.queryForList("SELECT g.well_group_id FROM drilling_well_group g WHERE g.block_id=? AND ("+com.ruoyi.framework.security.DrillingDataScope.current().predicate("g.well_group_id")+") ORDER BY g.well_group_id LIMIT 1",Long.class,file.get("direct_block_id"));
@@ -55,8 +64,9 @@ public class SourceContentService {
         readGroup=groups.get(0);
       }
       try{
-        var parsed=engine.inspect(Objects.toString(file.get("source_path"),Objects.toString(file.get("original_name"))),files.readBytes(readGroup,((Number)file.get("file_id")).longValue()),Objects.toString(confirmed.get("well"),""),Objects.toString(confirmed.get("wellbore"),""));
+        var parsed=engine.inspect(Objects.toString(file.get("source_path"),Objects.toString(file.get("original_name"))),files.readBytes(readGroup,((Number)file.get("file_id")).longValue()),Objects.toString(confirmed.get("well"),""),Objects.toString(confirmed.get("wellbore"),""),evidence);
         var metadata=object(file.get("metadata_json"));metadata.putAll(object(parsed.get("metadata")));
+        metadata.put("unit_context_digest",evidenceDigest);
         if(parsed.get("engineering")!=null)metadata.put("engineering",parsed.get("engineering"));
         FileRecordStore.parsed(db,sourceId,JSON.toJSONString(metadata),JSON.toJSONString(parsed.getOrDefault("diagnostics",List.of())),parsed.getOrDefault("status","PARSED"));
         save(sourceId,null,parsed);

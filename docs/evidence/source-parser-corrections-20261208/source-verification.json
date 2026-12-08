@@ -1,0 +1,583 @@
+[
+  {
+    "file": "双45-48YH4钻井液完井总结.doc",
+    "seconds": 0.3,
+    "before": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 12,
+      "target_points": 0,
+      "bits": 10
+    },
+    "after": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 12,
+      "target_points": 0,
+      "bits": 10
+    },
+    "trajectory_cells_checked": 36,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 0,
+    "ocr_pages": 0
+  },
+  {
+    "file": "双48-45YH4井 钻井液班报表.doc",
+    "seconds": 4.3,
+    "before": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0,
+      "mud_performance": 356
+    },
+    "after": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0,
+      "mud_performance": 356
+    },
+    "trajectory_cells_checked": 0,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 0,
+    "ocr_pages": 0
+  },
+  {
+    "file": "双48-45YH4井井斜数据表.xls",
+    "seconds": 0.2,
+    "before": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 329,
+      "target_points": 0
+    },
+    "after": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 329,
+      "target_points": 0
+    },
+    "trajectory_cells_checked": 1974,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 0,
+    "ocr_pages": 0
+  },
+  {
+    "file": "双48-45YH4井井斜数据表（4235米）.xls",
+    "seconds": 0.2,
+    "before": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 330,
+      "target_points": 0
+    },
+    "after": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 330,
+      "target_points": 0
+    },
+    "trajectory_cells_checked": 1980,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 0,
+    "ocr_pages": 0
+  },
+  {
+    "file": "双48-45YH4井固井卡片.doc",
+    "seconds": 0.3,
+    "before": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0
+    },
+    "after": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_cells_checked": 0,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 0,
+    "ocr_pages": 0
+  },
+  {
+    "file": "双48-45YH4井基本数据表.doc",
+    "seconds": 0.2,
+    "before": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0
+    },
+    "after": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_cells_checked": 0,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 0,
+    "ocr_pages": 0
+  },
+  {
+    "file": "双48-45YH4井套管数据记录表.xls",
+    "seconds": 0.8,
+    "before": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0
+    },
+    "after": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_cells_checked": 0,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 0,
+    "ocr_pages": 0
+  },
+  {
+    "file": "双48-45YH4井钻井井史.doc",
+    "seconds": 11.0,
+    "before": {
+      "targets": 6,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 329,
+      "target_points": 6,
+      "formations": 11,
+      "bha_runs": 4,
+      "stabilizers": 9,
+      "motors": 4,
+      "bits": 10,
+      "drilling_time": 2668,
+      "mud_performance": 60,
+      "drilling_logs": 87
+    },
+    "after": {
+      "targets": 6,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 329,
+      "target_points": 6,
+      "formations": 11,
+      "bha_runs": 4,
+      "stabilizers": 9,
+      "motors": 4,
+      "bits": 10,
+      "drilling_time": 2668,
+      "mud_performance": 60,
+      "drilling_logs": 87
+    },
+    "trajectory_cells_checked": 1974,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 2668,
+    "ocr_pages": 0
+  },
+  {
+    "file": "双48-45YH4井钻井完井卡片.doc",
+    "seconds": 0.3,
+    "before": {
+      "targets": 6,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 6,
+      "bha_runs": 4,
+      "motors": 4,
+      "bits": 10
+    },
+    "after": {
+      "targets": 6,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 6,
+      "bha_runs": 4,
+      "motors": 4,
+      "bits": 10
+    },
+    "trajectory_cells_checked": 0,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 0,
+    "ocr_pages": 0
+  },
+  {
+    "file": "双48-45YH4井钻井工程班报表..doc",
+    "seconds": 7.7,
+    "before": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0,
+      "bha_runs": 83,
+      "motors": 83,
+      "drilling_logs": 767
+    },
+    "after": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0,
+      "bha_runs": 83,
+      "motors": 83,
+      "drilling_logs": 767
+    },
+    "trajectory_cells_checked": 0,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 248,
+    "ocr_pages": 0
+  },
+  {
+    "file": "双48-45YH4井钻井工程设计20230809.docx",
+    "seconds": 0.7,
+    "before": {
+      "targets": 6,
+      "design_nodes": 10,
+      "design_details": 88,
+      "survey": 0,
+      "target_points": 0,
+      "formations": 11,
+      "bha_runs": 4,
+      "motors": 3,
+      "bits": 2
+    },
+    "after": {
+      "targets": 6,
+      "design_nodes": 10,
+      "design_details": 88,
+      "survey": 0,
+      "target_points": 0,
+      "formations": 11,
+      "bha_runs": 4,
+      "motors": 3,
+      "bits": 10
+    },
+    "trajectory_cells_checked": 588,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 0,
+    "ocr_pages": 0
+  },
+  {
+    "file": "李20-24井井斜数据表.xlsx",
+    "seconds": 0.2,
+    "before": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 148,
+      "target_points": 1
+    },
+    "after": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 148,
+      "target_points": 1
+    },
+    "trajectory_cells_checked": 592,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 0,
+    "ocr_pages": 0
+  },
+  {
+    "file": "李20-24井基本数据表.doc",
+    "seconds": 0.2,
+    "before": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0
+    },
+    "after": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0
+    },
+    "trajectory_cells_checked": 0,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 0,
+    "ocr_pages": 0
+  },
+  {
+    "file": "李20-24井施工方案.pdf",
+    "seconds": 6.9,
+    "before": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0
+    },
+    "after": {
+      "targets": 1,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0,
+      "bha_runs": 2,
+      "motors": 4,
+      "bits": 2,
+      "mud_performance": 3
+    },
+    "trajectory_cells_checked": 0,
+    "trajectory_mismatches": [],
+    "diagnostics": [
+      {
+        "code": "OCR_REVIEW_REQUIRED",
+        "message": "扫描件识别结果需要对照原图核对数值和单位"
+      }
+    ],
+    "unit_issues": 0,
+    "unit_corrections": 0,
+    "ocr_pages": 4
+  },
+  {
+    "file": "李20-24井钻井井史.doc",
+    "seconds": 2.2,
+    "before": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 46,
+      "target_points": 0,
+      "formations": 15,
+      "bha_runs": 3,
+      "stabilizers": 1,
+      "motors": 3,
+      "bits": 6,
+      "drilling_time": 780,
+      "mud_performance": 32,
+      "drilling_logs": 37
+    },
+    "after": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 46,
+      "target_points": 0,
+      "formations": 15,
+      "bha_runs": 3,
+      "stabilizers": 1,
+      "motors": 3,
+      "bits": 6,
+      "drilling_time": 780,
+      "mud_performance": 32,
+      "drilling_logs": 37
+    },
+    "trajectory_cells_checked": 1150,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 780,
+    "ocr_pages": 0
+  },
+  {
+    "file": "李20-24井钻井完井卡片.doc",
+    "seconds": 0.2,
+    "before": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0,
+      "bha_runs": 3,
+      "motors": 3,
+      "bits": 6
+    },
+    "after": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0,
+      "bha_runs": 3,
+      "motors": 3,
+      "bits": 6
+    },
+    "trajectory_cells_checked": 0,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 0,
+    "ocr_pages": 0
+  },
+  {
+    "file": "李20-24井钻井工程井史.docx",
+    "seconds": 2.9,
+    "before": {
+      "targets": 1,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 1,
+      "formations": 15,
+      "bha_runs": 6,
+      "stabilizers": 6,
+      "motors": 6,
+      "bits": 6,
+      "drilling_time": 780,
+      "mud_performance": 40,
+      "drilling_logs": 37
+    },
+    "after": {
+      "targets": 1,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 38,
+      "target_points": 1,
+      "formations": 15,
+      "bha_runs": 6,
+      "stabilizers": 6,
+      "motors": 6,
+      "bits": 6,
+      "drilling_time": 780,
+      "mud_performance": 40,
+      "drilling_logs": 37
+    },
+    "trajectory_cells_checked": 964,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 780,
+    "ocr_pages": 0
+  },
+  {
+    "file": "李20-24井钻井工程设计-斜小井眼.pdf",
+    "seconds": 2.0,
+    "before": {
+      "targets": 1,
+      "design_nodes": 9,
+      "design_details": 129,
+      "survey": 0,
+      "target_points": 0,
+      "formations": 15,
+      "bha_runs": 3,
+      "motors": 1,
+      "bits": 2,
+      "mud_performance": 4
+    },
+    "after": {
+      "targets": 1,
+      "design_nodes": 9,
+      "design_details": 129,
+      "survey": 0,
+      "target_points": 0,
+      "formations": 15,
+      "bha_runs": 3,
+      "motors": 1,
+      "bits": 3,
+      "mud_performance": 4
+    },
+    "trajectory_cells_checked": 828,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 0,
+    "ocr_pages": 0
+  },
+  {
+    "file": "李20-24井钻井液完井总结.doc",
+    "seconds": 0.3,
+    "before": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 93,
+      "target_points": 0,
+      "bits": 6
+    },
+    "after": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 93,
+      "target_points": 0,
+      "bits": 6
+    },
+    "trajectory_cells_checked": 279,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 0,
+    "ocr_pages": 0
+  },
+  {
+    "file": "李20-24井钻头使用记录卡片.xls",
+    "seconds": 0.2,
+    "before": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0,
+      "bits": 6
+    },
+    "after": {
+      "targets": 0,
+      "design_nodes": 0,
+      "design_details": 0,
+      "survey": 0,
+      "target_points": 0,
+      "bits": 6
+    },
+    "trajectory_cells_checked": 0,
+    "trajectory_mismatches": [],
+    "diagnostics": [],
+    "unit_issues": 0,
+    "unit_corrections": 0,
+    "ocr_pages": 0
+  }
+]

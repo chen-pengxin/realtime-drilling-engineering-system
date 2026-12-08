@@ -419,9 +419,10 @@ def engineering_tables(document, text, metadata, *, extractions=None):
                 values=[]
                 for source in extraction.rows:
                     row={k:v for k,v in source.items() if k not in ('raw_cells',)}
-                    if source.get('raw_cells'):
-                        row['source_label']=str(source['raw_cells'][0]).strip()
-                    remark_index=next((i for i,c in enumerate(extraction.headers) if re.search('备注|Comment',str(c),re.I)),None)
+                    label_index=next((i for i,c in enumerate(extraction.headers) if re.fullmatch(r'站点|节点名称|节点|名称|Station|Name',str(c).strip(),re.I)),None)
+                    if label_index is not None and label_index<len(source.get('raw_cells',[])):
+                        row['source_label']=str(source['raw_cells'][label_index]).strip()
+                    remark_index=next((i for i,c in enumerate(extraction.headers) if re.search('备注|说明|Comment',str(c),re.I)),None)
                     if remark_index is not None and remark_index<len(source['raw_cells']):row['remark']=source['raw_cells'][remark_index]
                     row['source_locator']=extraction.locator
                     if semantic=='DESIGN_NODES':

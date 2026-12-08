@@ -29,17 +29,17 @@ def _create_pool():
         mp_context=multiprocessing.get_context('spawn'), max_tasks_per_child=20)
 
 
-def _inspect(path, original_name, selection, units):
+def _inspect(path, original_name, selection, units, source_unit_evidence=None):
     from .source_documents import inspect_document
     from app.shared.engineering_units import unit_policy
     with unit_policy(units):
-        result = inspect_document(path, original_name=original_name, selection=selection)
+        result = inspect_document(path, original_name=original_name, selection=selection,source_unit_evidence=source_unit_evidence)
     # Return compact bytes across the process boundary; the ASGI process need
     # not rebuild the Office object graph or traverse it again for JSON.
     return orjson.dumps(result)
 
 
-def inspect_in_worker(path, original_name, selection, units):
+def inspect_in_worker(path, original_name, selection, units, source_unit_evidence=None):
     global _pool
     # At most four outstanding jobs; two processes by default limit Office
     # object graphs while permitting true CPU parallelism without the GIL.
@@ -51,7 +51,9 @@ def inspect_in_worker(path, original_name, selection, units):
                     if _pool is None:
                         _pool = _create_pool()
                     pool = _pool
-                    future = pool.submit(_inspect, path, original_name, selection, units)
+                    args=(path, original_name, selection, units)
+                    if source_unit_evidence:args+= (source_unit_evidence,)
+                    future = pool.submit(_inspect, *args)
                 # Retain the temporary input throughout recovery. Inspection
                 # has no persistence side effects and may safely be replayed.
                 return future.result()

@@ -37,7 +37,7 @@ class NeighborCoordinateIsolationTest {
           return Map.of("stations",version.get("stations"),"canonical_coordinates",true);
         }
       };
-      var controller=new SourceRegistryController(new SourceRegistrySupport(jdbc),engine,null,null,inputs,null,null,new DataSourceTransactionManager());
+      var controller=new SourceRegistryController(new SourceRegistrySupport(jdbc),engine,null,null,inputs,null,null,null,new DataSourceTransactionManager());
       var neighbors=controller.neighbors(1L,31L);
       assertEquals(2,neighbors.size());
       var valid=neighbors.get(0);assertEquals(true,valid.get("included"));

@@ -61,6 +61,7 @@ public class SourceRegistryController {
       TrajectoryInputSupport trajectoryInputs,
       EngineeringLibraryService engineeringLibrary,
       SourceContentService sourceContents,
+      EngineeringTableService engineeringTables,
       org.springframework.transaction.PlatformTransactionManager transactionManager) {
     this.db = support.jdbc;
     this.engine = engine;
@@ -70,7 +71,7 @@ public class SourceRegistryController {
     this.neighborScreening = new NeighborScreeningSupport(trajectoryInputs,engine);
     this.engineeringLibrary = engineeringLibrary;
     this.sourceContents = sourceContents;
-    this.engineeringTables=new EngineeringTableService(support);
+    this.engineeringTables=engineeringTables;
     this.uploadTransactions = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
     this.uploadTransactions.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     this.uploadTransactions.setIsolationLevel(org.springframework.transaction.TransactionDefinition.ISOLATION_READ_COMMITTED);
@@ -817,7 +818,8 @@ public class SourceRegistryController {
     String selectedWell="",selectedBore="";
     if(target!=null&&target.get("well_id")!=null)selectedWell=db.queryForObject("SELECT well_code FROM drilling_well WHERE well_id=?",String.class,target.get("well_id"));
     if(target!=null&&target.get("wellbore_id")!=null)selectedBore=db.queryForObject("SELECT wellbore_code FROM drilling_wellbore WHERE wellbore_id=?",String.class,target.get("wellbore_id"));
-    var parsed = engine.inspect(relativePath, file.getBytes(),selectedWell,selectedBore);
+    var unitEvidence=SourceUnitEvidence.forWell(db,target==null?null:target.get("well_id"),null);
+    var parsed = engine.inspect(relativePath, file.getBytes(),selectedWell,selectedBore,unitEvidence);
     double parsingMs=(System.nanoTime()-parsingStarted)/1_000_000.0;
     long storageStarted=System.nanoTime();
     var stored = files.upload(wellGroupId, file, "SURVEY", "SOURCE_DOCUMENT", null, false);
@@ -825,6 +827,7 @@ public class SourceRegistryController {
     if(alias!=null)db.update("UPDATE data_file SET system_name=? WHERE file_id=?",alias,fid);
     String sourceKey=NativeEngineSupport.hash(name+":"+hash+":"+Objects.toString(importScopeId,"")+":"+relativePath);
     var sourceMetadata = obj(parsed.get("metadata"));
+    sourceMetadata.put("unit_context_digest",SourceContentService.digest(JSON.toJSONString(unitEvidence)));
     if (importScope != null) sourceMetadata.putAll(importScope);
     sourceMetadata.put("original_name", name);
     sourceMetadata.remove("source_path");

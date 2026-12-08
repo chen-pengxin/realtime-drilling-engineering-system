@@ -516,6 +516,31 @@
         "label": "岩性",
         "width": 200,
         "text": true
+      },
+      {
+        "key": "mud_density",
+        "label": "密度(g/cm³)",
+        "width": 145
+      },
+      {
+        "key": "funnel_viscosity_s",
+        "label": "漏斗粘度(s)",
+        "width": 145
+      },
+      {
+        "key": "rheology_3rpm",
+        "label": "3转读数",
+        "width": 145
+      },
+      {
+        "key": "rheology_300rpm",
+        "label": "300转读数",
+        "width": 145
+      },
+      {
+        "key": "rheology_600rpm",
+        "label": "600转读数",
+        "width": 145
       }
     ],
     "mud_performance": [

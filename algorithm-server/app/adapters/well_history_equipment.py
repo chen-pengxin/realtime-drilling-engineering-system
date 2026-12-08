@@ -81,7 +81,7 @@ def _motors(run):
 def _legacy_tables(rows,locator):
     first=''.join(clean(v) for v in rows[0]);out={}
     def record(row,index,mapping,texts=()):
-        item={'source_locator':locator,'source_row':index}
+        item={'source_locator':locator,'source_row':index,'_source_columns':dict(mapping)}
         for key,col in mapping.items():
             value=_text(_cell(row,col)) if key in texts else numeric(_cell(row,col))
             if value is not None:item[key]=value
@@ -209,6 +209,7 @@ def _legacy_tables(rows,locator):
             speed=clean(_cell(row,5));item['source_rpm']=speed
             if speed=='L':item.update(drilling_mode='SLIDING',rpm=0.)
             elif (match:=re.fullmatch(r'(\d+(?:\.\d+)?)\+LZ',speed,re.I)):item.update(drilling_mode='COMPOSITE',rpm=float(match[1]))
+            elif numeric(speed) is None and speed:item.setdefault('source_values',{})['rpm']=speed
             values.append(item)
         out['drilling_time']=values
     return {k:v for k,v in out.items() if v}
@@ -270,7 +271,7 @@ def _parse_mud_performance(rows, locator):
     for source_row,row in enumerate(rows[row_index+1:],row_index+2):
         if any('旋转粘度计' in clean(v) or '旋转黏度计' in clean(v) for v in row):break
         if not any(_text(value) for value in row):continue
-        item={'source_locator':locator,'source_row':source_row}
+        item={'source_locator':locator,'source_row':source_row,'_source_columns':dict(mapping)}
         for key,index in mapping.items():
             value=_cell(row,index)
             if value in (None,''):continue
@@ -314,7 +315,7 @@ def _parse_drilling_logs(rows, locator):
     result=[]
     for source_row,row in enumerate(rows[row_index+1:],row_index+2):
         if not any(_text(value) for value in row):continue
-        item={'source_locator':locator,'source_row':source_row}
+        item={'source_locator':locator,'source_row':source_row,'_source_columns':dict(mapping)}
         for key,index in mapping.items():
             value=_cell(row,index)
             if value in (None,''):continue
@@ -360,7 +361,8 @@ def equipment_tables(document):
             if matches:
                 y,m,d=matches[-1];report_date=f'{int(y):04d}-{int(m):02d}-{int(d):02d}'
         if block.get('type')!='TABLE' or block.get('template'):continue
-        rows=block.get('rows') or []
+        from .document_structure import expanded_table_rows
+        rows=expanded_table_rows(block)
         if not rows:continue
         locator=block.get('locator')
         heading=''.join(clean(v) for r in rows[:2] for v in r)
@@ -431,7 +433,7 @@ def equipment_tables(document):
             kind='drilling_time';keys=['md','tvd','lag_md','drilling_time','wob','rpm','standpipe_pressure','total_pump_speed','pump_strokes','flow_rate','torque','bit_diameter_mm','hook_load','rop','lithology'];texts={'lithology'}
         if kind is None:continue
         for rowno,source in enumerate(rows[skip:],skip):
-            record={'source_locator':block.get('locator'),'source_row':rowno+1}
+            record={'source_locator':block.get('locator'),'source_row':rowno+1,'_source_columns':{k:i for i,k in enumerate(keys)}}
             for i,key in enumerate(keys):
                 value=source[i] if i<len(source) else None
                 if clean(value):record[key]=str(value).strip() if key in texts else numeric(value)
@@ -454,6 +456,9 @@ def equipment_tables(document):
                     record.setdefault('_unit_issues',[]).append({'field':'drilling_time','unit':'未声明'})
                     record.pop('drilling_time',None)
                 result[kind].append(record)
+    for row in result['formations']:
+        for key in ('erathem','system','series','formation','member','submember'):
+            if row.get(key):row[key]=clean(row[key])
     return {k:v for k,v in result.items() if v}
 
 
@@ -482,6 +487,11 @@ def equipment_coverage(document, tables):
         populated=any(sum(numeric(v) is not None for v in row)>=2 for row in rows[1:])
         for group in groups:
             group_populated=populated
+            if group=='mud_performance':
+                _,sample_header=_layered_header(rows)
+                sample_columns=[c for aliases in (('取样井深','取样深度','井深'),('密度',),('漏斗粘度','漏斗黏度'),('ph值','ph')) if (c:=_index(sample_header,aliases)) is not None]
+                stop=next((i for i,row in enumerate(rows) if any('旋转粘度计' in clean(v) or '旋转黏度计' in clean(v) for v in row)),len(rows))
+                group_populated=any(any(numeric(_cell(row,c)) is not None for c in sample_columns) for row in rows[1:stop])
             if group=='bha_runs' and '时效分析' in header:
                 group_populated=any(_text(_cell(row,0)) and any(numeric(v) is not None for v in row[1:4]) for row in rows[2:])
             count=by_locator.get((block.get('locator'),group),0)

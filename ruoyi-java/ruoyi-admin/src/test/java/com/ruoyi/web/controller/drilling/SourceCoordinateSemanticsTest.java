@@ -21,4 +21,10 @@ class SourceCoordinateSemanticsTest {
   assertEquals(4000002d,ref.get("origin_north"));assertEquals(499997d,ref.get("origin_east"));
   assertTrue(SourceCoordinateSemantics.offsets(Map.of(),"南北(m) 东西(m)"));
  }
+ @Test void displacementReportEnglishAxesFollowTheSameRuleAsChineseAxes(){
+  assertTrue(SourceCoordinateSemantics.offsets(Map.of(),"总位移 E坐标 N坐标"));
+  assertFalse(SourceCoordinateSemantics.offsets(Map.of("coordinates_are_offsets",false),"总位移 E坐标 N坐标"));
+  assertFalse(SourceCoordinateSemantics.offsets(Map.of("coordinate_datum_name","N/E为绝对坐标"),"总位移 E坐标 N坐标"));
+  assertFalse(SourceCoordinateSemantics.offsets(Map.of(),"E坐标 N坐标"));
+ }
 }

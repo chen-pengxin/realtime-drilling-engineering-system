@@ -44,7 +44,7 @@ class TrajectoryExchangeDownloadTest {
     @Override public byte[] binary(String path,Object body){this.path=path;this.payload=(Map<String,Object>)body;return new byte[]{1,2,3};}
   }
   static class Fixture extends SourceRegistryController {
-    Fixture(JdbcTemplate jdbc,NativeEngineSupport engine){super(new SourceRegistrySupport(jdbc),engine,null,null,null,null,null,null);}
+    Fixture(JdbcTemplate jdbc,NativeEngineSupport engine){super(new SourceRegistrySupport(jdbc),engine,null,null,null,null,null,null,null);}
     @Override public Map<String,Object> version(Long wellGroupId,Long versionId){
       assertEquals(7L,wellGroupId);assertEquals(52L,versionId);
       return Map.of("survey_version_id",52L,"version_no",3,"wellbore_id",10L,"trajectory_kind","ACTUAL",

@@ -18,7 +18,7 @@ import zipfile
 
 from .office_conversion import convert_office
 
-PARSER_VERSION = 'source-content-2026.12.07.1'
+PARSER_VERSION = 'source-content-2026.12.08.3'
 TEXT_SUFFIXES = ('', '.txt', '.csv', '.tsv', '.asc', '.dat', '.mwd', '.survey', '.md')
 
 
@@ -69,6 +69,19 @@ def table_block(locator, title, rows, *, merges=None, kind='ACTUAL', **extra):
     return dict(locator=locator, type='TABLE', title=title, rows=rows, merges=merges or [],
                 header_rows=_header_count(rows), semantic_type=semantic,
                 trajectory_kind=actual_kind, **extra)
+
+
+def expanded_table_rows(block, *, horizontal=False):
+    """Read merged source cells on a copy; leave all unmerged blanks unknown."""
+    rows=[list(row) for row in block.get('rows',[])]
+    for merge in block.get('merges',[]):
+        r,c=merge['row'],merge['column']
+        if r>=len(rows) or c>=len(rows[r]):continue
+        value=rows[r][c]
+        for ri in range(r,min(len(rows),r+merge.get('rowspan',1))):
+            for ci in range(c,min(len(rows[ri]),c+(merge.get('colspan',1) if horizontal else 1))):
+                if rows[ri][ci] in ('',None):rows[ri][ci]=value
+    return rows
 
 
 def _header_count(rows):
@@ -383,7 +396,17 @@ def _pdf(data, name, kind, warnings):
                             if 0 <= table.bbox[1] - line['top'] <= 90
                             and re.match(r'^表\s*\d', line['text'])]
                 title = captions[-1] if captions else f'第{i}页 · 表{j}'
-                blocks.append(table_block(f'page:{i}:table:{j}', title, rows, kind=kind, page=i))
+                # Vector PDF table cells retain their actual bounding boxes.
+                # Recover spans from those boxes instead of treating every
+                # None returned by pdfplumber as an unrelated missing value.
+                xs=sorted({round(x,4) for cell in table.cells for x in (cell[0],cell[2])})
+                ys=sorted({round(y,4) for cell in table.cells for y in (cell[1],cell[3])})
+                merges=[]
+                for x0,y0,x1,y1 in table.cells:
+                    c0,c1=xs.index(round(x0,4)),xs.index(round(x1,4))
+                    r0,r1=ys.index(round(y0,4)),ys.index(round(y1,4))
+                    if r1-r0>1 or c1-c0>1:merges.append(dict(row=r0,column=c0,rowspan=r1-r0,colspan=c1-c0))
+                blocks.append(table_block(f'page:{i}:table:{j}', title, rows, merges=merges, kind=kind, page=i))
             if not found and any(line.get('ocr') for line in pages[i-1]['lines']):
                 from .document_ocr import scanned_tables
                 for j, rows in enumerate(scanned_tables(page, pages[i-1]['lines']), 1):
