@@ -25,9 +25,10 @@ public class SourceRegistrySupport {
   }
   @PostConstruct public void initialize() {
     jdbc.execute((org.springframework.jdbc.core.ConnectionCallback<Void>) c->{
+
       ScriptUtils.executeSqlScript(c,new ClassPathResource("drilling/source-registry.sql"));
       ScriptUtils.executeSqlScript(c,new ClassPathResource("drilling/trajectory-numbering.sql"));
-      ScriptUtils.executeSqlScript(c,new ClassPathResource("drilling/import-buffer.sql")); return null;
+      return null;
     });
     EngineeringBusinessStore.schema(jdbc);
     Integer cols=jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='anti_collision_task_well' AND index_name='PRIMARY'",Integer.class);

@@ -9,25 +9,22 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class EngineeringLibraryFilesTest {
   static final long FIELD_NODE=-2_000_000_000_001L;
 
-  @Test void attachingAtAFieldCreatesOnlyItsFileFolder(){
+  @Test void attachingAtAGroupUsesTheActualGroupWithoutCreatingFolders(){
     var library=new Fixture();
     var controller=new EngineeringLibraryController(library,null,null);
     controller.attachDocument(1L,FIELD_NODE,Map.of("sourceId",73L,"documentRole","REFERENCE"));
-    assertEquals(1,library.creates.size());
-    assertEquals("INBOX",library.creates.get(0).get("nodeType"));
-    assertEquals(FIELD_NODE,library.creates.get(0).get("parentId"));
-    assertEquals(1L,library.creates.get(0).get("wellGroupId"));
-    assertEquals(901L,library.attachedNode);
+    assertTrue(library.creates.isEmpty());
+    assertEquals(FIELD_NODE,library.attachedNode);
     assertEquals(73L,library.attachedSource);
-    assertEquals(1,library.jdbc.locks);
+    assertEquals(0,library.jdbc.locks);
   }
 
-  @Test void repeatedWellGroupFileOperationsReuseTheSameFolder(){
+  @Test void repeatedGroupFileOperationsDoNotNeedAFolder(){
     var library=new Fixture();library.jdbc.folderId=901L;
-    assertEquals(901L,library.fileTarget(1L,FIELD_NODE).get("node_id"));
+    assertEquals(FIELD_NODE,library.fileTarget(1L,FIELD_NODE).get("node_id"));
     var staged=library.uploadTarget(1L,FIELD_NODE,null,"ENGINEERING_REPORT","");
     assertEquals(FIELD_NODE,staged.get("node_id"));assertEquals(true,staged.get("staging_scope"));
-    assertTrue(library.creates.isEmpty());assertEquals(1,library.jdbc.locks);
+    assertTrue(library.creates.isEmpty());assertEquals(0,library.jdbc.locks);
   }
 
   @Test void parsingAnEmptyFieldDoesNotCreateItsFileFolder(){

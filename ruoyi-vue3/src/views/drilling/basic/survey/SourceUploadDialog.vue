@@ -30,12 +30,10 @@
     <el-form v-if="editForm" label-position="top" class="file-edit-form">
       <el-form-item label="原始文件名"><el-input :model-value="editForm.file.name" readonly /></el-form-item>
       <el-form-item label="文件用途" required><el-select v-model="editForm.roles" multiple @change="editRoleChanged"><el-option v-for="(label,key) in documentRoles" :key="key" :label="label" :value="key" /></el-select></el-form-item>
-      <template v-if="!multipleDatasets(editForm)">
         <el-form-item label="文件名称" required><el-input v-model="editForm.displayName" maxlength="255" @input="editForm.metadataEdited=true" /></el-form-item>
         <el-form-item label="文件版次" required><el-input-number v-model="editForm.editionNo" :min="1" :precision="0" :disabled="editForm.fileUnchanged" @change="editForm.metadataEdited=true" /></el-form-item>
         <el-form-item label="文件状态" required><el-select v-model="editForm.fileState"><el-option v-for="(label,key) in stateLabels" :key="key" :label="label" :value="key" /></el-select></el-form-item>
         <el-form-item label="文件修订原因" class="wide-field"><el-input v-model="editForm.revisionReason" type="textarea" :rows="3" maxlength="1000" show-word-limit /></el-form-item>
-      </template>
       <el-form-item v-if="multipleDatasets(editForm)" label="导入数据" class="wide-field"><el-select v-model="editForm.extractionIds" multiple filterable @change="editExtractionsChanged"><el-option v-for="item in datasetOptions(editForm)" :key="item.extraction_id" :value="item.extraction_id" :label="`${item.label} · ${item.row_count} 条`" /></el-select></el-form-item>
       <section v-for="(entry,index) in (editForm.reviewItems || [editForm.review])" :key="entry.selected_extraction_id || index" class="association-fields wide-field">
         <h4 v-if="entry.label">{{ entry.label }}</h4>
@@ -45,11 +43,7 @@
           <el-form-item label="井" required><el-input v-model="entry.well" :disabled="editForm.reviewLocks.well" @change="refreshEditedDefaults" /></el-form-item>
           <el-form-item label="井眼"><el-select v-model="entry.wellbore" filterable allow-create clearable :disabled="editForm.reviewLocks.wellbore" placeholder="选择井眼或填写原文名称" @change="refreshEditedDefaults"><el-option v-for="name in boreOptions(entry)" :key="name" :value="name" :label="name" /></el-select></el-form-item>
           <el-form-item label="关联邻井" class="wide-field"><el-select v-model="entry.neighbor_candidates" multiple filterable @change="entry.neighbors_edited=true"><el-option v-for="option in editForm.reviewData?.neighbor_options || []" :key="option.wellbore_id" :value="`id:${option.wellbore_id}`" :label="neighborOptionLabel(option)" /></el-select></el-form-item><p class="wide-field">候选井眼来自当前井组。防碰计算会按轨迹范围和位置不确定性进行空间初筛。</p>
-          <template v-if="multipleDatasets(editForm)">
-            <el-form-item label="文件用途" required><el-select v-model="entry.document_role" @change="refreshEditedDefaults"><el-option v-for="(label,key) in documentRoles" :key="key" :label="label" :value="key" /></el-select></el-form-item>
-            <el-form-item label="文件名称" required><el-input v-model="entry.file_name" maxlength="255" /></el-form-item><el-form-item label="文件版次" required><el-input-number v-model="entry.file_edition_no" :min="1" :precision="0" :disabled="entry.file_unchanged" /></el-form-item>
-            <el-form-item label="文件状态"><el-select v-model="entry.file_usage_state"><el-option v-for="(label,key) in stateLabels" :key="key" :label="label" :value="key" /></el-select></el-form-item><el-form-item label="文件修订原因"><el-input v-model="entry.file_revision_reason" type="textarea" :rows="2" maxlength="1000" /></el-form-item>
-          </template>
+
         </div>
       </section>
     </el-form>
@@ -278,16 +272,13 @@ const stateLabels={DRAFT:'草稿',ACTIVE:'启用',FORBIDDEN:'禁用'}
 const editOpen=ref(false),editForm=ref(null),editError=ref(''),defaultsLoading=ref(false),parsedData=ref(),reasonOpen=ref(false),reasonText=ref('')
 let editedRow=null
 const formatForRow=row=>String(row.source?.source_format==='text'?'TXT':row.source?.source_format||(/\.[a-z0-9]+$/i.exec(row.file.name)?.[0].slice(1))||'待识别').toUpperCase()
-const rowFileNames=row=>row.reviewItems?.length?row.reviewItems.map(entry=>entry.file_name||entry.label).join('；'):row.displayName
+const rowFileNames=row=>row.displayName
 const rowEngineeringPaths=row=>(row.reviewItems||[row.review]).filter(Boolean).map(entry=>[entry.block,entry.well_group,entry.well,entry.wellbore].filter(Boolean).join(' / ')).join('；')||fixedScopePath.value
 function showReason(row){reasonText.value=row.revisionReason||'';reasonOpen.value=true}
 async function proposal(row,entry,role){return proposeLibraryFile(Number(row.source?.source_well_group_id||row.source?.well_group_id||activeWellGroupId.value),activeNodeId.value,{sourceId:row.source.source_id,documentRole:role,documentRoles:row.roles||[role],...entry})}
 async function initializeMetadata(row){
-  if(multipleDatasets(row)){
-    for(const entry of row.reviewItems||[]){const defaults=await proposal(row,entry,entry.document_role||row.role);Object.assign(entry,defaults,{file_usage_state:initialSourceState(row,defaults)})}
-    return
-  }
-  const defaults=await proposal(row,row.review,row.role)
+  const scopeEntry=multipleDatasets(row)?{}:row.review
+  const defaults=await proposal(row,scopeEntry,row.role)
   row.displayName=defaults.file_name;row.editionNo=defaults.file_edition_no;row.fileState=initialSourceState(row,defaults);row.revisionReason=defaults.file_revision_reason;row.fileUnchanged=defaults.file_unchanged;row.metadataEdited=false
 }
 function reserveBatchEditions(){

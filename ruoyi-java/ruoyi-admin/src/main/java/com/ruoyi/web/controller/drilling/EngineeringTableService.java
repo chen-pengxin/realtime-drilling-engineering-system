@@ -85,6 +85,9 @@ public class EngineeringTableService {
   }
   /** Materialize only explicit source targets; no synthetic actual hitting records. */
   public void importEntityBasic(Map<String,Object> confirmed,Map<String,Object> metadata){
+    importEntityBasic(null,confirmed,metadata);
+  }
+  public void importEntityBasic(Long fileId,Map<String,Object> confirmed,Map<String,Object> metadata){
     // Bootstrap an unresolved bore from an explicitly confirmed source value.
     // Historical designs must not roll back an established operational state.
     String status=SourceImportPolicy.constructionStatus(obj(obj(metadata.get("engineering_tables")).get("basic")).get("construction_status"));
@@ -105,13 +108,14 @@ public class EngineeringTableService {
         }
         String kind=Objects.toString(incoming.get("well_type"),"");kind=Map.of("直井","VERTICAL","定向井","DIRECTIONAL").getOrDefault(kind,kind.toUpperCase(Locale.ROOT));if(Set.of("VERTICAL","DIRECTIONAL").contains(kind))db.update("UPDATE drilling_well SET well_type=? WHERE well_id=?",kind,target);
       }
+      FileDataSources.link(db,fileId,table,target,"entity_basic.values."+scope);
     }
   }
 
   public void importMeasurements(Long wellGroup,Long bore,Long source,Long version,Map<String,Object> metadata){
     var imported=obj(metadata.get("engineering_tables"));var incoming=new LinkedHashMap<String,Object>();
     for(String group:EngineeringEquipmentData.GROUPS)if(imported.get(group) instanceof List<?> rows&&!rows.isEmpty())incoming.put(group,rows);
-    var basic=EngineeringBusinessStore.basic(db,bore);basic.putAll(obj(imported.get("basic")));if(!basic.isEmpty())EngineeringBusinessStore.basic(db,bore,basic);
+    var basic=EngineeringBusinessStore.basic(db,bore);basic.putAll(obj(imported.get("basic")));if(!basic.isEmpty()){EngineeringBusinessStore.basic(db,bore,basic);if(!obj(imported.get("basic")).isEmpty())FileDataSources.link(db,source,"drilling_wellbore_basic",bore,"basic");}
     if(!incoming.isEmpty()){
       db.queryForList("SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id=? FOR UPDATE",bore);
       var previous=EngineeringBusinessStore.equipment(db,bore);
@@ -125,23 +129,30 @@ public class EngineeringTableService {
     // Business measurements belong to the bore/content, not to that filename.
     // Keep their first provenance and do not duplicate or relabel them on a
     // repeated upload; trajectory publication has its own version semantics.
-    Integer repeated=db.queryForObject("SELECT COUNT(*) FROM drilling_mwd_measurement m JOIN drilling_file_source old_source ON old_source.source_id=m.source_id JOIN data_file old_file ON old_file.file_id=old_source.file_id JOIN drilling_file_source incoming ON incoming.source_id=? JOIN data_file incoming_file ON incoming_file.file_id=incoming.file_id WHERE m.wellbore_id=? AND m.source_id<>? AND old_file.sha256=incoming_file.sha256",Integer.class,source,bore,source);
+    Integer repeated=db.queryForObject("SELECT COUNT(*) FROM drilling_mwd_measurement m JOIN "+FileSql.SOURCES+" old_source ON old_source.source_id=m.file_id JOIN "+FileSql.FILES+" old_file ON old_file.file_id=old_source.file_id JOIN "+FileSql.SOURCES+" incoming ON incoming.source_id=? JOIN "+FileSql.FILES+" incoming_file ON incoming_file.file_id=incoming.file_id WHERE m.wellbore_id=? AND m.file_id<>? AND old_file.sha256=incoming_file.sha256",Integer.class,source,bore,source);
     if(repeated!=null&&repeated>0)return;
     var batch=new ArrayList<Object[]>();
     for(Object item:records){var row=obj(item);var original=obj(row.get("values"));var values=EngineeringFieldNames.additionalMeasurements(original);if(values.isEmpty())continue;var units=EngineeringFieldNames.additionalMeasurements(obj(row.get("units")));values.put("md",original.get("md"));if(original.get("timestamp")!=null)values.put("timestamp",original.get("timestamp"));
       String hash=NativeEngineSupport.hash(SurveyVersionMetadata.canonical(List.of(row.get("locator"),row.get("source_row"),values,units)));
       batch.add(new Object[]{source,wellGroup,bore,version,row.get("locator"),row.get("source_row"),hash,values.get("md"),values.get("timestamp"),JSON.toJSONString(values),JSON.toJSONString(units)});
     }
-    DrillingRowInsert.insert(db,"INSERT INTO drilling_mwd_measurement(source_id,well_group_id,wellbore_id,survey_version_id,locator,source_row,record_sha256,md,observed_at,values_json,units_json) VALUES",batch," ON DUPLICATE KEY UPDATE survey_version_id=COALESCE(VALUES(survey_version_id),survey_version_id)");
+    DrillingRowInsert.insert(db,"INSERT INTO drilling_mwd_measurement(file_id,well_group_id,wellbore_id,survey_version_id,locator,source_row,record_sha256,md,observed_at,values_json,units_json) VALUES",batch," ON DUPLICATE KEY UPDATE survey_version_id=COALESCE(VALUES(survey_version_id),survey_version_id)");
   }
 
-  public void importTargets(Long wellGroup,Long boreId,Map<String,Object> metadata){
+  public void importTargets(Long wellGroup,Long boreId,Long source,Map<String,Object> metadata){
     var b=bore(wellGroup,boreId,false);var tables=obj(metadata.get("engineering_tables"));
     if(!(tables.get("targets") instanceof List<?> values))return;
     SourceImportPolicy.requireUniqueTargetNames(values);
     for(Object value:values){var row=obj(value);String name=Objects.toString(row.get("name"),"");if(name.isBlank())continue;
-      if(db.queryForObject("SELECT COUNT(*) FROM drilling_target WHERE well_group_id=? AND well_id=? AND target_name=?",Integer.class,wellGroup,b.get("well_id"),name)>0)continue;
+      var existing=db.queryForList("SELECT target_id,geometry_json FROM drilling_target WHERE well_group_id=? AND well_id=? AND target_name=?",wellGroup,b.get("well_id"),name);
+      if(!existing.isEmpty()){
+        var stored=obj(existing.get(0).get("geometry_json"));var comparable=new LinkedHashMap<>(row);
+        for(String field:List.of("source_locator","source_row","source_id")){stored.remove(field);comparable.remove(field);}
+        if(SurveyVersionMetadata.canonical(stored).equals(SurveyVersionMetadata.canonical(comparable)))FileDataSources.link(db,source,"drilling_target",existing.get(0).get("target_id"),Objects.toString(row.get("source_locator"),"targets"),row.get("source_row"));
+        continue;
+      }
       db.update("INSERT INTO drilling_target(well_group_id,well_id,target_name,target_type,geometry_json,tolerance_json,status,create_by) VALUES(?,?,?,'POINT',?,'{}','ACTIVE',?)",wellGroup,b.get("well_id"),name,JSON.toJSONString(row),ShiroUtils.getLoginName());
+      FileDataSources.link(db,source,"drilling_target",db.queryForObject("SELECT LAST_INSERT_ID()",Long.class),Objects.toString(row.get("source_locator"),"targets"),row.get("source_row"));
     }
   }
   /** Explicit observations from an actual hitting table, never design geometry. */

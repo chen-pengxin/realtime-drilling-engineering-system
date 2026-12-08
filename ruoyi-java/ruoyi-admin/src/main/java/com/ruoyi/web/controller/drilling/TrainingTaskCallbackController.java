@@ -198,8 +198,8 @@ public class TrainingTaskCallbackController
                 PreparedStatement statement = connection.prepareStatement("""
                     INSERT IGNORE INTO data_file
                         (well_group_id, file_category, business_type, original_name, object_key,
-                         content_type, file_size, sha256, version_no, is_template, status, create_by)
-                    VALUES (?, 'MODEL', 'TRAINING_MODEL', ?, ?, ?, ?, ?, 1, '0', 'ACTIVE', ?)
+                         content_type, file_size, sha256, edition_no, system_name, file_format, is_template, status, create_by)
+                    VALUES (?, 'MODEL', 'TRAINING_MODEL', ?, ?, ?, ?, ?, 1, ?, 'MODEL', '0', 'ACTIVE', ?)
                     """, Statement.RETURN_GENERATED_KEYS);
                 statement.setLong(1, wellGroupId);
                 statement.setString(2, finalOriginalName);
@@ -207,7 +207,8 @@ public class TrainingTaskCallbackController
                 statement.setString(4, finalContentType);
                 statement.setLong(5, finalSize);
                 statement.setString(6, finalSha);
-                statement.setString(7, createBy == null ? "training-worker" : String.valueOf(createBy));
+                statement.setString(7, finalOriginalName+" ["+java.util.UUID.randomUUID().toString().substring(0,8)+"]");
+                statement.setString(8, createBy == null ? "training-worker" : String.valueOf(createBy));
                 return statement;
             }, keyHolder);
             Number generated = keyHolder.getKey();
@@ -266,7 +267,7 @@ public class TrainingTaskCallbackController
     private Long findFileId(String objectKey, Long wellGroupId)
     {
         List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT file_id, well_group_id FROM data_file WHERE object_key=? FOR UPDATE", objectKey);
+                "SELECT file_id, well_group_id FROM "+FileSql.FILES+" data_file WHERE object_key=? FOR UPDATE", objectKey);
         if (rows.isEmpty()) return null;
         Object rowWellGroup = rows.get(0).get("well_group_id");
         if (rowWellGroup != null && !wellGroupId.equals(((Number) rowWellGroup).longValue()))

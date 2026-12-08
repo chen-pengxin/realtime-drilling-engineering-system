@@ -66,23 +66,40 @@ CREATE TABLE `data_file` (
   `file_category` varchar(32) NOT NULL,
   `business_type` varchar(64) DEFAULT NULL,
   `original_name` varchar(255) NOT NULL,
-  `display_name` varchar(255) DEFAULT NULL,
   `object_key` varchar(512) NOT NULL,
   `content_type` varchar(128) DEFAULT NULL,
   `file_size` bigint NOT NULL,
   `sha256` char(64) NOT NULL,
-  `version_no` int NOT NULL DEFAULT '1',
-  `parent_file_id` bigint DEFAULT NULL,
   `is_template` char(1) NOT NULL DEFAULT '0',
   `status` varchar(16) NOT NULL DEFAULT 'ACTIVE',
   `create_by` varchar(64) DEFAULT NULL,
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `well_group_id` bigint DEFAULT NULL,
+  `system_name` varchar(255) NOT NULL,
+  `edition_no` int NOT NULL DEFAULT '1',
+  `block_id` bigint DEFAULT NULL,
+  `well_id` bigint DEFAULT NULL,
+  `wellbore_id` bigint DEFAULT NULL,
+  `revision_reason` varchar(1000) NOT NULL DEFAULT '',
+  `file_status` varchar(16) NOT NULL DEFAULT 'ACTIVE',
+  `file_format` varchar(32) NOT NULL DEFAULT 'UNKNOWN',
+  `parse_status` varchar(24) NOT NULL DEFAULT 'UNPARSED',
+  `confirmed_by` varchar(64) DEFAULT NULL,
+  `confirmed_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
   PRIMARY KEY (`file_id`),
   UNIQUE KEY `uk_file_object` (`object_key`),
-  KEY `idx_file_parent` (`parent_file_id`),
   KEY `idx_file_field_category` (`well_group_id`,`file_category`),
-  CONSTRAINT `fk_file_parent_file` FOREIGN KEY (`parent_file_id`) REFERENCES `data_file` (`file_id`)
+  KEY `ix_file_block_id_name` (`block_id`,`system_name`),
+  KEY `ix_file_well_group_id_name` (`well_group_id`,`system_name`),
+  KEY `ix_file_well_id_name` (`well_id`,`system_name`),
+  KEY `ix_file_wellbore_id_name` (`wellbore_id`,`system_name`),
+  CONSTRAINT `fk_file_scope_block_id` FOREIGN KEY (`block_id`) REFERENCES `drilling_block` (`block_id`),
+  CONSTRAINT `fk_file_scope_well_group_id` FOREIGN KEY (`well_group_id`) REFERENCES `drilling_well_group` (`well_group_id`),
+  CONSTRAINT `fk_file_scope_well_id` FOREIGN KEY (`well_id`) REFERENCES `drilling_well` (`well_id`),
+  CONSTRAINT `fk_file_scope_wellbore_id` FOREIGN KEY (`wellbore_id`) REFERENCES `drilling_wellbore` (`wellbore_id`),
+  CONSTRAINT `ck_file_edition` CHECK ((`edition_no` > 0)),
+  CONSTRAINT `ck_file_scope` CHECK ((((((`block_id` is not null) + (`well_group_id` is not null)) + (`well_id` is not null)) + (`wellbore_id` is not null)) <= 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='文件及文件版本';
 
 CREATE TABLE `drilling_account_identifier` (
@@ -131,6 +148,10 @@ CREATE TABLE `drilling_alarm` (
   `reference_wellbore_id` bigint DEFAULT NULL,
   `neighbor_wellbore_id` bigint DEFAULT NULL,
   `neighbor_trajectory_kind` varchar(16) DEFAULT NULL,
+  `popup_requested` tinyint(1) NOT NULL DEFAULT '0',
+  `sound_requested` tinyint(1) NOT NULL DEFAULT '0',
+  `replanning_job_id` bigint DEFAULT NULL,
+  `data_source` varchar(1000) DEFAULT NULL,
   PRIMARY KEY (`alarm_id`),
   KEY `idx_alarm_task_result` (`task_id`,`result_id`),
   KEY `fk_alarm_result` (`result_id`),
@@ -389,6 +410,12 @@ CREATE TABLE `drilling_data_quality_issue` (
   `create_by` varchar(64) DEFAULT NULL,
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `well_group_id` bigint DEFAULT NULL,
+  `issue_category` varchar(16) NOT NULL DEFAULT 'DATA',
+  `issue_message` varchar(1000) DEFAULT NULL,
+  `issue_detail` text,
+  `processing_action` varchar(1000) DEFAULT NULL,
+  `wellbore_id` bigint DEFAULT NULL,
+  `connector_id` bigint DEFAULT NULL,
   PRIMARY KEY (`issue_id`),
   KEY `idx_quality_well_md` (`well_id`,`md`),
   KEY `fk_quality_survey` (`survey_version_id`),
@@ -420,156 +447,21 @@ CREATE TABLE `drilling_engineering_config` (
   PRIMARY KEY (`config_version`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE `drilling_engineering_document` (
-  `document_id` bigint NOT NULL AUTO_INCREMENT,
-  `document_key` char(64) NOT NULL,
-  `node_id` bigint NOT NULL,
-  `revision_id` bigint DEFAULT NULL,
-  `document_role` varchar(32) NOT NULL,
-  `document_title` varchar(255) NOT NULL,
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`document_id`),
-  UNIQUE KEY `document_key` (`document_key`),
-  KEY `node_id` (`node_id`),
-  KEY `revision_id` (`revision_id`),
-  CONSTRAINT `drilling_engineering_document_ibfk_1` FOREIGN KEY (`node_id`) REFERENCES `drilling_engineering_node` (`node_id`),
-  CONSTRAINT `drilling_engineering_document_ibfk_2` FOREIGN KEY (`revision_id`) REFERENCES `drilling_engineering_revision` (`revision_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE `drilling_engineering_document_file` (
-  `document_file_id` bigint NOT NULL AUTO_INCREMENT,
-  `document_id` bigint NOT NULL,
-  `source_id` bigint NOT NULL,
-  `edition_no` int NOT NULL,
-  `representation_format` varchar(32) NOT NULL,
-  `file_label` varchar(255) NOT NULL,
-  `source_date` date DEFAULT NULL,
-  `usage_state` varchar(24) NOT NULL DEFAULT 'HISTORICAL',
-  `properties_json` json DEFAULT NULL,
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`document_file_id`),
-  UNIQUE KEY `uk_eng_document_source` (`document_id`,`source_id`),
-  KEY `source_id` (`source_id`),
-  CONSTRAINT `drilling_engineering_document_file_ibfk_1` FOREIGN KEY (`document_id`) REFERENCES `drilling_engineering_document` (`document_id`),
-  CONSTRAINT `drilling_engineering_document_file_ibfk_2` FOREIGN KEY (`source_id`) REFERENCES `drilling_file_source` (`source_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE `drilling_engineering_file_identity` (
-  `document_file_id` bigint NOT NULL,
-  `node_id` bigint NOT NULL,
-  `document_role` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `edition_no` int NOT NULL,
-  `file_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `content_sha256` char(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  PRIMARY KEY (`document_file_id`),
-  UNIQUE KEY `uk_file_level_name` (`node_id`,`file_name`),
-  UNIQUE KEY `uk_file_level_edition` (`node_id`,`document_role`,`edition_no`),
-  UNIQUE KEY `uk_file_level_content` (`node_id`,`document_role`,`content_sha256`),
-  CONSTRAINT `drilling_engineering_file_identity_ibfk_1` FOREIGN KEY (`document_file_id`) REFERENCES `drilling_engineering_document_file` (`document_file_id`) ON DELETE CASCADE,
-  CONSTRAINT `drilling_engineering_file_identity_ibfk_2` FOREIGN KEY (`node_id`) REFERENCES `drilling_engineering_node` (`node_id`),
-  CONSTRAINT `drilling_engineering_file_identity_chk_1` CHECK ((`edition_no` > 0))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `drilling_engineering_head` (
-  `node_id` bigint NOT NULL,
-  `revision_id` bigint NOT NULL,
-  `survey_version_id` bigint DEFAULT NULL,
-  `activated_by` varchar(64) DEFAULT NULL,
-  `activated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`node_id`),
-  KEY `revision_id` (`revision_id`),
-  KEY `survey_version_id` (`survey_version_id`),
-  CONSTRAINT `drilling_engineering_head_ibfk_1` FOREIGN KEY (`node_id`) REFERENCES `drilling_engineering_node` (`node_id`),
-  CONSTRAINT `drilling_engineering_head_ibfk_2` FOREIGN KEY (`revision_id`) REFERENCES `drilling_engineering_revision` (`revision_id`),
-  CONSTRAINT `drilling_engineering_head_ibfk_3` FOREIGN KEY (`survey_version_id`) REFERENCES `drilling_trajectory_version` (`survey_version_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE `drilling_engineering_node` (
-  `node_id` bigint NOT NULL AUTO_INCREMENT,
-  `node_key` char(64) NOT NULL,
-  `parent_id` bigint DEFAULT NULL,
-  `node_type` varchar(16) NOT NULL,
-  `node_name` varchar(255) NOT NULL,
-  `node_code` varchar(128) DEFAULT NULL,
-  `well_id` bigint DEFAULT NULL,
-  `wellbore_id` bigint DEFAULT NULL,
-  `entity_kind` varchar(24) NOT NULL DEFAULT 'UNKNOWN',
-  `properties_json` json DEFAULT NULL,
-  `status` varchar(16) NOT NULL DEFAULT 'ACTIVE',
-  `row_version` int NOT NULL DEFAULT '1',
-  `create_by` varchar(64) DEFAULT NULL,
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `update_time` datetime DEFAULT NULL,
-  `well_group_id` bigint DEFAULT NULL,
-  PRIMARY KEY (`node_id`),
-  UNIQUE KEY `node_key` (`node_key`),
-  KEY `well_id` (`well_id`),
-  KEY `wellbore_id` (`wellbore_id`),
-  KEY `idx_eng_parent` (`parent_id`),
-  KEY `idx_engineering_node_field_type` (`well_group_id`,`node_type`,`status`),
-  CONSTRAINT `drilling_engineering_node_ibfk_2` FOREIGN KEY (`parent_id`) REFERENCES `drilling_engineering_node` (`node_id`),
-  CONSTRAINT `drilling_engineering_node_ibfk_3` FOREIGN KEY (`well_id`) REFERENCES `drilling_well` (`well_id`),
-  CONSTRAINT `drilling_engineering_node_ibfk_4` FOREIGN KEY (`wellbore_id`) REFERENCES `drilling_wellbore` (`wellbore_id`),
-  CONSTRAINT `chk_engineering_node_type` CHECK ((`node_type` in (_utf8mb4'BLOCK',_utf8mb4'FIELD',_utf8mb4'WELL',_utf8mb4'WELLBORE',_utf8mb4'PLAN',_utf8mb4'SURVEY',_utf8mb4'INBOX'))),
-  CONSTRAINT `drilling_engineering_node_chk_2` CHECK ((`entity_kind` in (_utf8mb4'WELL',_utf8mb4'PLANNED_RELIEF',_utf8mb4'UNKNOWN'))),
-  CONSTRAINT `drilling_engineering_node_chk_3` CHECK ((`status` in (_utf8mb4'ACTIVE',_utf8mb4'ARCHIVED')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE `drilling_engineering_revision` (
-  `revision_id` bigint NOT NULL AUTO_INCREMENT,
-  `node_id` bigint NOT NULL,
-  `revision_key` char(64) NOT NULL,
-  `business_revision` varchar(128) NOT NULL,
-  `outcome_name` varchar(255) NOT NULL,
-  `phase` varchar(24) NOT NULL,
-  `usage_state` varchar(24) NOT NULL DEFAULT 'HISTORICAL',
-  `parent_revision_id` bigint DEFAULT NULL,
-  `revision_note` varchar(1000) DEFAULT NULL,
-  `source_date` date DEFAULT NULL,
-  `properties_json` json DEFAULT NULL,
-  `row_version` int NOT NULL DEFAULT '1',
-  `create_by` varchar(64) DEFAULT NULL,
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `update_time` datetime DEFAULT NULL,
-  PRIMARY KEY (`revision_id`),
-  UNIQUE KEY `uk_eng_revision` (`node_id`,`revision_key`),
-  KEY `parent_revision_id` (`parent_revision_id`),
-  CONSTRAINT `drilling_engineering_revision_ibfk_1` FOREIGN KEY (`node_id`) REFERENCES `drilling_engineering_node` (`node_id`),
-  CONSTRAINT `drilling_engineering_revision_ibfk_2` FOREIGN KEY (`parent_revision_id`) REFERENCES `drilling_engineering_revision` (`revision_id`),
-  CONSTRAINT `drilling_engineering_revision_chk_1` CHECK ((`usage_state` in (_utf8mb4'DRAFT',_utf8mb4'HISTORICAL',_utf8mb4'ACTIVE',_utf8mb4'WITHDRAWN',_utf8mb4'FORBIDDEN',_utf8mb4'UNASSIGNED')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE `drilling_engineering_revision_data` (
-  `revision_id` bigint NOT NULL,
-  `survey_version_id` bigint NOT NULL,
-  `data_label` varchar(255) NOT NULL,
-  PRIMARY KEY (`revision_id`,`survey_version_id`),
-  KEY `survey_version_id` (`survey_version_id`),
-  CONSTRAINT `drilling_engineering_revision_data_ibfk_1` FOREIGN KEY (`revision_id`) REFERENCES `drilling_engineering_revision` (`revision_id`),
-  CONSTRAINT `drilling_engineering_revision_data_ibfk_2` FOREIGN KEY (`survey_version_id`) REFERENCES `drilling_trajectory_version` (`survey_version_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE `drilling_file_source` (
-  `source_id` bigint NOT NULL AUTO_INCREMENT,
-  `file_id` bigint NOT NULL,
-  `source_path` varchar(1024) NOT NULL,
-  `source_key` char(64) NOT NULL,
-  `source_format` varchar(32) NOT NULL,
-  `parse_status` varchar(32) NOT NULL,
-  `metadata_json` json DEFAULT NULL,
-  `diagnostics_json` json DEFAULT NULL,
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `well_group_id` bigint DEFAULT NULL,
-  `status` varchar(24) NOT NULL DEFAULT 'PENDING',
-  `confirmed_json` json DEFAULT NULL,
-  `reviewed_by` varchar(64) DEFAULT NULL,
-  `reviewed_at` datetime DEFAULT NULL,
-  `review_note` varchar(500) DEFAULT NULL,
-  PRIMARY KEY (`source_id`),
-  UNIQUE KEY `uk_source_field` (`well_group_id`,`source_key`),
-  KEY `file_id` (`file_id`),
-  CONSTRAINT `drilling_file_source_ibfk_1` FOREIGN KEY (`file_id`) REFERENCES `data_file` (`file_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+
+
+
+
+
+
+
 
 CREATE TABLE `drilling_formation` (
   `record_id` bigint NOT NULL AUTO_INCREMENT,
@@ -581,16 +473,7 @@ CREATE TABLE `drilling_formation` (
   CONSTRAINT `drilling_formation_ibfk_1` FOREIGN KEY (`wellbore_id`) REFERENCES `drilling_wellbore` (`wellbore_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-CREATE TABLE `drilling_import_buffer` (
-  `source_id` bigint NOT NULL,
-  `document_json` json NOT NULL,
-  `trajectories_json` json NOT NULL,
-  `expires_at` datetime NOT NULL,
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`source_id`),
-  KEY `idx_import_buffer_expiry` (`expires_at`),
-  CONSTRAINT `drilling_import_buffer_ibfk_1` FOREIGN KEY (`source_id`) REFERENCES `drilling_file_source` (`source_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='限时文件解析缓存，确认入库后删除';
+
 
 CREATE TABLE `drilling_incremental_learning` (
   `policy_json` json NOT NULL,
@@ -642,7 +525,7 @@ CREATE TABLE `drilling_mud_property` (
 
 CREATE TABLE `drilling_mwd_measurement` (
   `measurement_id` bigint NOT NULL AUTO_INCREMENT,
-  `source_id` bigint DEFAULT NULL,
+  `file_id` bigint DEFAULT NULL,
   `well_group_id` bigint NOT NULL,
   `wellbore_id` bigint NOT NULL,
   `survey_version_id` bigint DEFAULT NULL,
@@ -656,9 +539,10 @@ CREATE TABLE `drilling_mwd_measurement` (
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `source_name` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`measurement_id`),
-  UNIQUE KEY `uk_source_measurement` (`source_id`,`wellbore_id`,`record_sha256`),
+  UNIQUE KEY `uk_source_measurement` (`file_id`,`wellbore_id`,`record_sha256`),
   UNIQUE KEY `uk_stream_measurement` (`wellbore_id`,`source_name`,`record_sha256`),
-  KEY `idx_measurement_bore` (`wellbore_id`,`md`)
+  KEY `idx_measurement_bore` (`wellbore_id`,`md`),
+  CONSTRAINT `fk_mwd_file` FOREIGN KEY (`file_id`) REFERENCES `data_file` (`file_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE `drilling_neighbor_selection` (
@@ -1037,6 +921,8 @@ CREATE TABLE `drilling_well` (
   `structural_position` varchar(255) DEFAULT NULL,
   `remark` varchar(500) DEFAULT NULL,
   `source_reference` varchar(500) DEFAULT NULL,
+  `engineering_category` varchar(24) NOT NULL DEFAULT 'WELL',
+  `catalog_row_version` int NOT NULL DEFAULT '1',
   PRIMARY KEY (`well_id`),
   UNIQUE KEY `uk_well_field_code` (`well_group_id`,`well_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='井';
@@ -1113,6 +999,8 @@ CREATE TABLE `drilling_wellbore` (
   `reference_json` json DEFAULT NULL,
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `update_time` datetime DEFAULT NULL,
+  `catalog_status` varchar(16) NOT NULL DEFAULT 'ACTIVE',
+  `catalog_row_version` int NOT NULL DEFAULT '1',
   PRIMARY KEY (`wellbore_id`),
   UNIQUE KEY `uk_wellbore` (`well_id`,`wellbore_code`),
   KEY `parent_wellbore_id` (`parent_wellbore_id`),
@@ -1289,15 +1177,45 @@ CREATE TABLE `trajectory_plan_segment` (
   CONSTRAINT `fk_plan_segment_plan` FOREIGN KEY (`plan_id`) REFERENCES `trajectory_plan` (`plan_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='轨迹规划分段';
 
-CREATE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `drilling_import_candidate` AS select ((`b`.`source_id` * 100000) + `j`.`number`) AS `extraction_id`,`b`.`source_id` AS `source_id`,`j`.`locator` AS `locator`,`j`.`payload` AS `payload_json`,coalesce(`j`.`import_status`,'PENDING') AS `import_status`,`j`.`survey_version_id` AS `survey_version_id` from (`drilling_import_buffer` `b` join json_table(`b`.`trajectories_json`, '$[*]' columns (`number` for ordinality, `locator` varchar(255) character set utf8mb4 path '$.locator', `payload` json path '$', `import_status` varchar(32) character set utf8mb4 path '$._import_status', `survey_version_id` bigint path '$._survey_version_id')) `j`) where (`b`.`expires_at` > now());
 
-CREATE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `drilling_import_manifest` AS select `drilling_import_buffer`.`source_id` AS `parse_id`,`drilling_import_buffer`.`source_id` AS `source_id`,NULL AS `reference_id`,json_unquote(json_extract(`drilling_import_buffer`.`document_json`,'$.parser_version')) AS `parser_version`,json_unquote(json_extract(`drilling_import_buffer`.`document_json`,'$.status')) AS `parse_status`,json_remove(`drilling_import_buffer`.`document_json`,'$.blocks') AS `manifest_json`,`drilling_import_buffer`.`create_time` AS `create_time` from `drilling_import_buffer` where (`drilling_import_buffer`.`expires_at` > now());
 
-CREATE ALGORITHM=UNDEFINED SQL SECURITY INVOKER VIEW `drilling_import_section` AS select `b`.`source_id` AS `parse_id`,((`b`.`source_id` * 100000) + `j`.`number`) AS `section_id`,(`j`.`number` - 1) AS `section_order`,`j`.`locator` AS `locator`,`j`.`title` AS `title`,`j`.`content_type` AS `content_type`,coalesce(`j`.`semantic_type`,'TEXT') AS `semantic_type`,`j`.`payload` AS `payload_json` from (`drilling_import_buffer` `b` join json_table(`b`.`document_json`, '$.blocks[*]' columns (`number` for ordinality, `locator` varchar(500) character set utf8mb4 path '$.locator', `title` varchar(1000) character set utf8mb4 path '$.title', `content_type` varchar(16) character set utf8mb4 path '$.type', `semantic_type` varchar(40) character set utf8mb4 path '$.semantic_type', `payload` json path '$')) `j`) where (`b`.`expires_at` > now());
+
+CREATE TABLE `drilling_file_purpose` (
+  `file_id` bigint NOT NULL,
+  `purpose_code` varchar(32) NOT NULL,
+  PRIMARY KEY (`file_id`,`purpose_code`),
+  CONSTRAINT `drilling_file_purpose_ibfk_1` FOREIGN KEY (`file_id`) REFERENCES `data_file` (`file_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `drilling_file_data_source` (
+  `file_data_source_id` bigint NOT NULL AUTO_INCREMENT,
+  `file_id` bigint NOT NULL,
+  `data_table` varchar(64) NOT NULL,
+  `data_record_id` bigint NOT NULL,
+  `data_column` varchar(64) NOT NULL DEFAULT '',
+  `source_location` varchar(384) NOT NULL DEFAULT '',
+  `source_row_no` int NOT NULL DEFAULT '0',
+  `source_column_name` varchar(128) NOT NULL DEFAULT '',
+  PRIMARY KEY (`file_data_source_id`),
+  UNIQUE KEY `uk_file_data` (`file_id`,`data_table`,`data_record_id`,`data_column`,`source_location`,`source_row_no`,`source_column_name`),
+  KEY `ix_data_file` (`data_table`,`data_record_id`),
+  CONSTRAINT `drilling_file_data_source_ibfk_1` FOREIGN KEY (`file_id`) REFERENCES `data_file` (`file_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `drilling_file_parse_cache` (
+  `file_id` bigint NOT NULL,
+  `parse_result_json` json NOT NULL,
+  `error_message` text,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `expires_at` datetime NOT NULL,
+  PRIMARY KEY (`file_id`),
+  KEY `ix_parse_expiry` (`expires_at`),
+  CONSTRAINT `drilling_file_parse_cache_ibfk_1` FOREIGN KEY (`file_id`) REFERENCES `data_file` (`file_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 SET FOREIGN_KEY_CHECKS=1;
 
-INSERT INTO drilling_schema_version(version_code,script_name,status,applied_by,notes) VALUES ('V100_CONSOLIDATION','first-release','APPLIED','bootstrap','首版基线'),('V101_FIRST_VERSION_MODEL','first-release','APPLIED','bootstrap','首版正式业务模型');
+INSERT INTO drilling_schema_version(version_code,script_name,status,applied_by,notes) VALUES ('V100_CONSOLIDATION','first-release','APPLIED','bootstrap','首版基线'),('V101_FIRST_VERSION_MODEL','first-release','APPLIED','bootstrap','首版正式业务模型'),('V102_INCIDENT_LOGS','first-release','APPLIED','bootstrap','告警与异常分离'),('V103_FILE_METADATA','first-release','APPLIED','bootstrap','文件元数据基线'),('V103_FILE_TABLES','first-release','APPLIED','bootstrap','文件登记、用途、正式数据来源、解析暂存');
 
 DELETE FROM sys_role_menu;
 

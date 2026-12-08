@@ -1,5 +1,6 @@
 package com.ruoyi.web.controller.drilling.centers;
 
+import com.ruoyi.web.controller.drilling.FileSql;
 import static com.ruoyi.web.controller.drilling.centers.BusinessCenterSupport.*;
 
 import com.alibaba.fastjson.JSON;
@@ -104,7 +105,7 @@ public class ConnectorCenterController {
   public List<Map<String, Object>> files(@RequestParam Long wellGroupId) {
     s.access(wellGroupId);
     return s.jdbc.queryForList(
-        "SELECT file_id,original_name,display_name,file_size FROM data_file WHERE well_group_id=? AND"
+        "SELECT file_id,original_name,display_name,file_size FROM "+FileSql.FILES+" data_file WHERE well_group_id=? AND"
             + " status='ACTIVE' AND file_category IN ('SURVEY','DATASET') ORDER BY file_id DESC",
         wellGroupId);
   }
@@ -645,7 +646,7 @@ public class ConnectorCenterController {
             List<Map<String,Object>> sourceData = new ArrayList<>();
             long totalBytes = 0;
             for (Long fileId : sourceFiles(config)) {
-              var file = s.jdbc.queryForMap("SELECT object_key,original_name,file_size FROM data_file WHERE well_group_id=? AND file_id=? AND status='ACTIVE'", wellGroupId, fileId);
+              var file = s.jdbc.queryForMap("SELECT object_key,original_name,file_size FROM "+FileSql.FILES+" data_file WHERE well_group_id=? AND file_id=? AND status='ACTIVE'", wellGroupId, fileId);
               long size = ((Number) file.get("file_size")).longValue();
               totalBytes += size;
               if (size > 8 * 1024 * 1024 || totalBytes > 32 * 1024 * 1024)
@@ -783,7 +784,7 @@ public class ConnectorCenterController {
       int sentCount=receivedCount;
       int invalidCount=listSize(result.get("invalid"))
           + metricCount(result.get("gateway_invalid_count"));
-      int lateCount=listSize(result.get("out_of_order_events"));
+      int lateCount=listSize(result.get("out_of_order_events"))+metricCount(result.get("gateway_out_of_order_count"));
       int duplicateCount=metricCount(result.getOrDefault("duplicate_events",result.get("duplicates")));
       int parsedCount=Math.max(0,receivedCount-invalidCount);
       int missingCount=missingSequenceCount(result.get("missing"));
@@ -838,6 +839,8 @@ public class ConnectorCenterController {
       s.jdbc.update("INSERT INTO drilling_connector_run(connector_id,well_group_id,outcome,record_count,received_count,sent_count,acknowledged_count,parsed_count,invalid_count,duplicate_count,isolated_count,backfill_count,completeness_ratio,parse_success_ratio,latency_avg_ms,latency_p50_ms,latency_p95_ms,reconnect_count,source_time_skew_ms,memory_start_bytes,memory_end_bytes,memory_growth_ratio,retention_until,survey_version_id,message,timings_json,create_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 90 DAY),?,?,?,?)",
           id,wellGroupId,outcome,receivedCount,receivedCount,sentCount,acknowledgedCount,parsedCount,invalidCount,duplicateCount,invalidCount+lateCount,backfillCount,completeness,parseSuccess,latencyAverage,latencyP50,latencyP95,reconnectCount,skew,memoryStart,memoryEnd,growth,result.get("persisted_survey_version_id"),sourceErrorMessage!=null?sourceErrorMessage:receivedCount==0?"本轮未收到新数据":qualityPass?(evidenceComplete?"本轮质量达标，72小时和24小时观察证据齐全":"本轮质量样本达标，仍在收集72小时运行和24小时内存基线") : "接入质量未达到配置阈值，请检查来源和链路",JSON.toJSONString(timings),actor);
       Map<String,Object> metrics=new LinkedHashMap<>();
+      metrics.put("connector_id",id);
+      metrics.put("processing_action","本轮接入：隔离非法记录 "+invalidCount+" 条、乱序记录 "+lateCount+" 条；去重 "+duplicateCount+" 条；回补 "+backfillCount+" 条；正式接收 "+acknowledgedCount+" 条");
       metrics.put("received",receivedCount);metrics.put("sent",sentCount);metrics.put("acknowledged",acknowledgedCount);
       metrics.put("parsed",parsedCount);metrics.put("invalid",invalidCount);
       metrics.put("duplicates",duplicateCount);metrics.put("isolated",invalidCount+lateCount);
@@ -849,9 +852,8 @@ public class ConnectorCenterController {
       metrics.put("backfill",backfillCount);metrics.put("memoryGrowth",growth);metrics.put("qualityPass",qualityPass);
       metrics.put("acceptanceEvidenceComplete",evidenceComplete);
       metrics.put("serviceUptimeMs",ManagementFactory.getRuntimeMXBean().getUptime());
-      if (receivedCount>0 && !qualityPass) try { events.alert(wellGroupId, BusinessEventService.number(c.get("well_id")),
-          "DATA_QUALITY", "CONNECTOR_QUALITY:"+id+":"+System.currentTimeMillis(),
-          "连接器接入质量未达标："+c.get("connector_name"), metrics); } catch (Exception ignored) { }
+      // Individual rejected records are logged by the gateway with their actual
+      // category and quarantine result. Poll metrics stay in the connector run.
       return Map.of("id", id, "outcome", outcome, "count", records.size(),"timings",timings,
           "metrics",metrics);
     } catch (Exception e) {
@@ -902,8 +904,8 @@ public class ConnectorCenterController {
           BusinessEventService.number(c.get("well_id")),
           "CONNECTION_FAILURE",
           BusinessEventService.connectorFailureOrigin(id, cursor, c.get("last_heartbeat")),
-          "连接异常：" + c.get("connector_name"),
-          Map.of("connector_id", id, "error", message));
+          "连接异常：" + c.get("connector_name")+"；"+message,
+          Map.of("connector_id", id, "error", message,"processing_action","系统已设置重连等待，连续失败 "+failures+" 次；下次重试时间 "+Instant.ofEpochMilli(((Number)cursor.get("nextAttemptAt")).longValue())+"；未提交本轮失败输入"));
       return Map.of("id", id, "outcome", "FAILED", "message", message);
     } finally {
       try{if(lease!=null)leases.release(id,lease);}finally{running.remove(id);}
@@ -1057,6 +1059,12 @@ public class ConnectorCenterController {
         if((row.get("north")!=null && reference.get("wellhead_north")==null)
             || (row.get("east")!=null && reference.get("wellhead_east")==null))
           throw new IllegalArgumentException("接入源提供相对N/E，但基线测斜版本缺少井口坐标");
+        boolean invalidOffset=false;
+        for(String field:List.of("north","east"))if(row.get(field)!=null){
+          try{if(!Double.isFinite(Double.parseDouble(row.get(field).toString())))invalidOffset=true;}
+          catch(NumberFormatException invalid){invalidOffset=true;}
+        }
+        if(invalidOffset){result.add(row);continue;}
         if(row.get("north")!=null)row.put("north",Double.parseDouble(row.get("north").toString())+((Number)reference.get("wellhead_north")).doubleValue());
         if(row.get("east")!=null)row.put("east",Double.parseDouble(row.get("east").toString())+((Number)reference.get("wellhead_east")).doubleValue());
         row.remove("coordinates_are_offsets");

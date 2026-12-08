@@ -14,11 +14,12 @@ public class AlarmCenterController {
   public static final String SOURCE =
       """
       SELECT CAST(a.alarm_id AS CHAR) record_key,a.alarm_id record_id,a.well_group_id,a.well_id,w.well_name,
-        a.alarm_code record_type,a.neighbor_trajectory_kind,a.current_level severity,a.status,a.message title,a.create_by operator,
+        CASE WHEN a.alarm_code='PREDICTED_COLLISION' THEN 'PREDICTED_COLLISION' WHEN a.alarm_code='DEVIATION_REPLANNING' THEN 'DEVIATION_REPLANNING' ELSE 'ACTUAL_COLLISION' END record_type,a.neighbor_trajectory_kind,a.current_level severity,a.status,a.message title,a.create_by operator,
         a.create_time created_at,a.acknowledged_by,a.acknowledged_at,a.resolved_by,a.resolved_at,
-        a.task_id,a.result_id,a.rule_snapshot_json,(SELECT neighbor_well_id FROM anti_collision_result r WHERE r.result_id=a.result_id) neighbor_well_id
-        FROM drilling_alarm a LEFT JOIN drilling_well w ON w.well_id=a.well_id
-       WHERE a.alarm_code NOT IN ('TASK_FAILURE','MODEL_FAILURE')
+        a.reference_wellbore_id,b.wellbore_name,a.popup_requested,a.sound_requested,a.replanning_job_id,
+        a.data_source,a.task_id,a.result_id,a.rule_snapshot_json,(SELECT neighbor_well_id FROM anti_collision_result r WHERE r.result_id=a.result_id) neighbor_well_id
+        FROM drilling_alarm a LEFT JOIN drilling_well w ON w.well_id=a.well_id LEFT JOIN drilling_wellbore b ON b.wellbore_id=a.reference_wellbore_id
+       WHERE a.alarm_code IN ('PREDICTED_COLLISION','ANTI_COLLISION_RISK','ANTI_COLLISION_RED','DESIGN_COLLISION_NOTICE','DEVIATION_REPLANNING')
       """;
   private final BusinessCenterSupport s;
 

@@ -1,30 +1,29 @@
 <template>
-  <CenterList ref="list" title="数据质量中心" module="quality" :types="options(['INVALID','OUT_OF_ORDER','DUPLICATE','INVALID_STATION','DUPLICATE_MD','VERSION_CONFLICT'])" :statuses="options(['ISOLATED','RESOLVED','IGNORED'])" :action-width="160">
+  <CenterList ref="list" title="数据异常日志" module="quality" :types="[{value:'CONNECTOR',label:'连接器异常'},{value:'DATA',label:'数据异常'}]" :statuses="options(['ISOLATED','ACKNOWLEDGED','RESOLVED','IGNORED'])" :action-width="160">
     <template #toolbar="{selected,wellGroupId,reload}">
-      <el-col :span="1.5"><el-button v-hasPermi="['drilling:quality:check']" type="primary" plain icon="Search" :disabled="!wellGroupId" :loading="checking" @click="check(wellGroupId,reload)">执行检查</el-button></el-col>
-      <el-col :span="1.5"><el-button v-hasPermi="['drilling:quality:resolve']" type="success" plain icon="Check" :disabled="!selected.length" @click="open(selected,wellGroupId)">批量处理</el-button></el-col>
+      <el-col :span="1.5"><el-button v-hasPermi="['drilling:quality:check']" plain icon="Refresh" :disabled="!wellGroupId" :loading="checking" @click="check(wellGroupId,reload)">刷新异常检查</el-button></el-col>
+      <el-col :span="1.5"><el-button v-hasPermi="['drilling:quality:resolve']" plain icon="Check" :disabled="!selected.length||busy" @click="ack(selected,wellGroupId,reload)">确认已阅</el-button></el-col>
     </template>
-    <el-table-column prop="record_type" label="问题类型" min-width="150"><template #default="{row}">{{ label(row.record_type) }}</template></el-table-column>
-    <el-table-column prop="well_name" label="井名" min-width="120" />
-    <el-table-column prop="survey_version_id" label="测斜版本" width="110" />
-    <QuantityColumn prop="md" label="测深（m）" width="110" sortable="custom" />
-    <el-table-column prop="status" label="状态" width="110" sortable="custom"><template #default="{row}"><el-tag :type="statusType(row.status)">{{ row.status==='RESOLVED'?'已处理':label(row.status) }}</el-tag></template></el-table-column>
-    <el-table-column prop="resolution_note" label="说明" min-width="240" show-overflow-tooltip />
-    <template #actions="{row,wellGroupId}"><el-button link type="primary" @click="detail=row">详情</el-button><el-button v-hasPermi="['drilling:quality:resolve']" link type="primary" @click="open([row],wellGroupId)">处理</el-button></template>
+    <el-table-column prop="title" label="异常内容" min-width="230" show-overflow-tooltip />
+    <el-table-column prop="wellbore_path" label="井眼层级信息" min-width="300" show-overflow-tooltip />
+    <el-table-column prop="record_type" label="异常类型" width="120"><template #default="{row}">{{row.record_type==='CONNECTOR'?'连接器异常':'数据异常'}}</template></el-table-column>
+    <el-table-column label="异常具体内容" min-width="300" show-overflow-tooltip><template #default="{row}">{{row.data_issue_type?`${dataTypes[row.data_issue_type]}：`:''}}{{row.issue_detail}}</template></el-table-column>
+    <el-table-column prop="processing_action" label="异常处理措施" min-width="300" show-overflow-tooltip />
+    <el-table-column prop="status" label="状态" width="110" sortable="custom"><template #default="{row}">{{row.status==='ACKNOWLEDGED'?'已阅':label(row.status)}}</template></el-table-column>
+    <template #actions="{row,wellGroupId,reload}"><el-button link type="primary" @click="detail=row">详情</el-button><el-button v-if="row.status==='ISOLATED'" v-hasPermi="['drilling:quality:resolve']" link type="primary" :disabled="busy" @click="ack([row],wellGroupId,reload)">确认已阅</el-button></template>
   </CenterList>
-  <ResizableDialog v-model="visible" title="处理质量问题" width="560px" class="drilling-dialog"><el-form :model="form" label-width="90px"><el-form-item label="处理结果"><el-select v-model="form.status"><el-option label="已处理" value="RESOLVED"/><el-option label="已忽略" value="IGNORED"/></el-select></el-form-item><el-form-item label="处理说明" required><el-input v-model="form.note" type="textarea" :rows="4" maxlength="500" show-word-limit /></el-form-item></el-form><template #footer><el-button @click="visible=false">取消</el-button><el-button type="primary" :loading="saving" @click="save">确定</el-button></template></ResizableDialog>
-  <ResizableDialog :model-value="!!detail" title="质量问题详情" width="800px" class="drilling-dialog" @close="detail=null"><RecordDetails v-if="detail" :value="detail" /></ResizableDialog>
+  <ResizableDialog :model-value="!!detail" title="数据异常详情" width="850px" @close="detail=null"><RecordDetails v-if="detail" :value="detail" /></ResizableDialog>
 </template>
 <script setup>
-import ResizableDialog from '@/components/ResizableDialog.vue'
 import {ref} from 'vue'
-import {ElMessage} from 'element-plus'
+import {ElMessage,ElMessageBox} from 'element-plus'
+import ResizableDialog from '@/components/ResizableDialog.vue'
 import {centerAction} from '@/api/drillingCenters'
 import CenterList from '../shared/CenterList.vue'
 import RecordDetails from '../shared/RecordDetails.vue'
-import {label,options,statusType} from '../shared/labels'
-const list=ref(),detail=ref(null),visible=ref(false),saving=ref(false),checking=ref(false),form=ref({ids:[],status:'RESOLVED',note:''}),wellGroupId=ref()
-function open(rows,id){wellGroupId.value=id;form.value={ids:rows.map(x=>x.record_key),status:'RESOLVED',note:''};visible.value=true}
-async function check(id,reload){checking.value=true;try{await centerAction('quality',id,'check');ElMessage.success('检查完成');await reload()}finally{checking.value=false}}
-async function save(){if(!form.value.note.trim()){ElMessage.warning('请填写处理说明');return}saving.value=true;try{await centerAction('quality',wellGroupId.value,'resolve',form.value);visible.value=false;ElMessage.success('处理记录已保存');await list.value.load()}finally{saving.value=false}}
+import {label,options} from '../shared/labels'
+const dataTypes={OUT_OF_ORDER:"乱序",DUPLICATE:"重复",MISSING:"缺项",INVALID:"非法值"}
+const list=ref(),detail=ref(null),checking=ref(false),busy=ref(false)
+async function check(id,reload){checking.value=true;try{await centerAction('quality',id,'check');await reload()}finally{checking.value=false}}
+async function ack(rows,id,reload){try{await ElMessageBox.confirm('确认已阅读所选异常记录？此操作仅更新阅读状态，系统处理措施保持原记录。','确认已阅');busy.value=true;await centerAction('quality',id,'resolve',{ids:rows.map(x=>x.record_key),status:'ACKNOWLEDGED'});await reload();ElMessage.success('已确认阅读')}catch(e){if(!['cancel','close'].includes(e))ElMessage.error(e.message||'操作失败')}finally{busy.value=false}}
 </script>

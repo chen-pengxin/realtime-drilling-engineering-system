@@ -104,9 +104,9 @@ public class EngineeringConfigController
             try { id = modelVersionId instanceof Number number ? number.longValue() : Long.valueOf(String.valueOf(modelVersionId)); }
             catch (NumberFormatException ex) { throw new IllegalArgumentException("prediction.modelVersionId must be a positive integer"); }
             Integer count = jdbc.queryForObject("""
-                    SELECT COUNT(*) FROM model_version mv JOIN data_file f ON f.file_id=mv.file_id
+                    SELECT COUNT(*) FROM model_version mv JOIN @@FILE_SQL_FILES@@ f ON f.file_id=mv.file_id
                      WHERE mv.model_version_id=? AND mv.status='READY' AND f.status='ACTIVE'
-                    """, Integer.class, id);
+                    """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES), Integer.class, id);
             if (count == null || count == 0)
                 throw new IllegalArgumentException("prediction.modelVersionId must refer to a READY model");
         }
@@ -118,11 +118,11 @@ public class EngineeringConfigController
         {
             String runtimePath = String.valueOf(rawTemplate);
             Integer count = jdbc.queryForObject("""
-                    SELECT COUNT(*) FROM training_template t JOIN data_file f ON f.file_id=t.file_id
+                    SELECT COUNT(*) FROM training_template t JOIN @@FILE_SQL_FILES@@ f ON f.file_id=t.file_id
                      WHERE t.runtime_path=? AND t.status='ACTIVE'
                        AND f.well_group_id=t.well_group_id AND f.file_category='TEMPLATE'
                        AND f.is_template='1' AND f.status='ACTIVE'
-                    """, Integer.class, runtimePath);
+                    """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES), Integer.class, runtimePath);
             if (count == null || count == 0)
                 throw new IllegalArgumentException("prediction.templateRuntimePath must refer to an active template");
         }

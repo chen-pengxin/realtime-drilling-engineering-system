@@ -130,7 +130,7 @@ public class DrillingHierarchyController
     }
     private void cascadeWellGroups(List<Long> wellGroups){
         String marks=String.join(",",java.util.Collections.nCopies(wellGroups.size(),"?"));
-        jdbc.update("UPDATE drilling_engineering_node SET status='ARCHIVED',update_time=NOW() WHERE well_group_id IN ("+marks+") AND status='ACTIVE'",wellGroups.toArray());
+        jdbc.update("UPDATE drilling_wellbore b JOIN drilling_well w ON w.well_id=b.well_id SET b.catalog_status='ARCHIVED' WHERE w.well_group_id IN ("+marks+")",wellGroups.toArray());
         jdbc.update("UPDATE drilling_well SET status='ARCHIVED',update_by=?,update_time=NOW() WHERE well_group_id IN ("+marks+") AND status<>'ARCHIVED'",java.util.stream.Stream.concat(java.util.stream.Stream.of(ShiroUtils.getLoginName()),wellGroups.stream()).toArray());
         jdbc.update("UPDATE drilling_well_group SET status='1',update_by=?,update_time=NOW() WHERE well_group_id IN ("+marks+")",java.util.stream.Stream.concat(java.util.stream.Stream.of(ShiroUtils.getLoginName()),wellGroups.stream()).toArray());
     }

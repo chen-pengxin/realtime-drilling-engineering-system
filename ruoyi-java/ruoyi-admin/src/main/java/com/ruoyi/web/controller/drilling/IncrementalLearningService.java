@@ -199,10 +199,10 @@ public class IncrementalLearningService {
         Files.write(destination, bytes);
         String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
         jdbc.update("""
-            INSERT INTO data_file(well_group_id,file_category,business_type,original_name,object_key,content_type,file_size,sha256,create_by)
-            VALUES (?,'DATASET','INCREMENTAL_MEASURED_SURVEY','增量实测数据.csv',?,'text/csv',?,?,'incremental-learning') ON DUPLICATE KEY UPDATE object_key=VALUES(object_key)
-            """, wellGroupId, relative, bytes.length, hash);
-        Long fileId = jdbc.queryForObject("SELECT file_id FROM data_file WHERE object_key=?", Long.class, relative);
+            INSERT INTO data_file(well_group_id,file_category,business_type,original_name,object_key,content_type,file_size,sha256,system_name,file_format,create_by)
+            VALUES (?,'DATASET','INCREMENTAL_MEASURED_SURVEY','增量实测数据.csv',?,'text/csv',?,?,?,'csv','incremental-learning') ON DUPLICATE KEY UPDATE object_key=VALUES(object_key)
+            """, wellGroupId, relative, bytes.length, hash,"增量实测数据_"+requestKey);
+        Long fileId = jdbc.queryForObject("SELECT file_id FROM "+FileSql.FILES+" data_file WHERE object_key=?", Long.class, relative);
         jdbc.update("INSERT INTO training_dataset(well_group_id,file_id,runtime_path,dataset_name,schema_json,create_by) SELECT ?,?,?,'自动增量实测窗口','{}','incremental-learning' WHERE NOT EXISTS(SELECT 1 FROM training_dataset WHERE well_group_id=? AND file_id=?)", wellGroupId,fileId,relative,wellGroupId,fileId);
         Long datasetId = jdbc.queryForObject("SELECT dataset_id FROM training_dataset WHERE file_id=?", Long.class,fileId);
         Map<String,Object> params = new LinkedHashMap<>(p);
@@ -274,12 +274,12 @@ public class IncrementalLearningService {
 
     private Map<String,Object> model(Long wellGroupId) {
         Map<String,Object> prediction=object(engineeringConfigs.defaults().get("prediction"));
-        List<Map<String,Object>> rows=jdbc.queryForList("SELECT mv.model_version_id,mv.model_name,f.object_key FROM model_version mv JOIN data_file f ON f.file_id=mv.file_id WHERE mv.model_version_id=? AND mv.status='READY' AND f.status='ACTIVE'",prediction.get("modelVersionId"));
+        List<Map<String,Object>> rows=jdbc.queryForList("SELECT mv.model_version_id,mv.model_name,f.object_key FROM model_version mv JOIN "+FileSql.FILES+" f ON f.file_id=mv.file_id WHERE mv.model_version_id=? AND mv.status='READY' AND f.status='ACTIVE'",prediction.get("modelVersionId"));
         if(rows.isEmpty())throw new IllegalArgumentException("请先在模型仓库启用一个现有模型");
         return rows.get(0);
     }
     private Map<String,Object> template(Long wellGroupId,Object id) {
-        List<Map<String,Object>> rows=jdbc.queryForList("SELECT t.runtime_path,t.hyperparam_schema_json FROM training_template t JOIN data_file f ON f.file_id=t.file_id WHERE t.template_id=? AND t.well_group_id=? AND t.status='ACTIVE' AND f.status='ACTIVE' AND f.file_category='TEMPLATE' AND f.is_template='1' AND f.object_key=t.runtime_path",id,wellGroupId);
+        List<Map<String,Object>> rows=jdbc.queryForList("SELECT t.runtime_path,t.hyperparam_schema_json FROM training_template t JOIN "+FileSql.FILES+" f ON f.file_id=t.file_id WHERE t.template_id=? AND t.well_group_id=? AND t.status='ACTIVE' AND f.status='ACTIVE' AND f.file_category='TEMPLATE' AND f.is_template='1' AND f.object_key=t.runtime_path",id,wellGroupId);
         if(rows.isEmpty())throw new IllegalArgumentException("请选择当前井场有效的增量更新适配器");
         if("INFERENCE".equals(object(rows.get(0).get("hyperparam_schema_json")).get("capability")))throw new IllegalArgumentException("推理适配器不能用于增量训练");
         return rows.get(0);
@@ -292,11 +292,11 @@ public class IncrementalLearningService {
               LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND h.trajectory_kind='ACTUAL'
               LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id
              WHERE pb.well_group_id=? AND w.status<>'ARCHIVED'
-               AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.well_group_id=w.well_group_id
+               AND NOT EXISTS(SELECT 1 FROM @@FILE_SQL_DIRECTORIES@@ en WHERE en.well_group_id=w.well_group_id
                  AND en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF'
                  AND en.status='ACTIVE') AND
                    ((? IS NOT NULL AND b.wellbore_id=?) OR (? IS NULL AND b.well_id=?))
-            """,wellGroupId,policy.get("wellboreId"),policy.get("wellboreId"),policy.get("wellboreId"),policy.get("wellId"));
+            """ .replace("@@FILE_SQL_DIRECTORIES@@",FileSql.DIRECTORIES),wellGroupId,policy.get("wellboreId"),policy.get("wellboreId"),policy.get("wellboreId"),policy.get("wellId"));
         if(rows.size()!=1)throw new IllegalArgumentException("请选择当前井场唯一的实测来源井眼；多井眼不能仅按物理井自动选取");
         return rows.get(0);
     }

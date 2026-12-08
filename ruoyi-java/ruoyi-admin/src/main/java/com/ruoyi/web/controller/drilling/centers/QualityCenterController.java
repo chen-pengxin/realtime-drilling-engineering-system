@@ -14,9 +14,18 @@ public class QualityCenterController {
   public static final String SOURCE =
       """
       SELECT CAST(i.issue_id AS CHAR) record_key,i.issue_id record_id,i.well_group_id,i.well_id,w.well_name,
-        i.issue_type record_type,i.issue_type title,i.severity,i.status,i.md,i.survey_version_id,
-        i.raw_json,i.resolution_note,i.resolved_by,i.resolved_at,i.create_by operator,i.create_time created_at
+        COALESCE(i.issue_category,'DATA') record_type,COALESCE(i.issue_message,i.issue_type) title,
+        i.issue_type,
+        CASE WHEN i.issue_category='CONNECTOR' THEN NULL WHEN i.issue_type IN ('OUT_OF_ORDER','LATE') THEN 'OUT_OF_ORDER' WHEN i.issue_type LIKE '%DUPLICATE%' THEN 'DUPLICATE' WHEN i.issue_type LIKE '%MISSING%' THEN 'MISSING' WHEN i.issue_type IN ('INVALID','INVALID_POINT','INVALID_STATION','CONFLICT') THEN 'INVALID' ELSE NULL END data_issue_type,i.severity,i.status,i.md,i.survey_version_id,i.wellbore_id,i.connector_id,
+        CONCAT_WS(' / ',k.block_name,g.well_group_name,w.well_name,b.wellbore_name) wellbore_path,
+        COALESCE(i.issue_detail,JSON_UNQUOTE(JSON_EXTRACT(i.raw_json,'$.reason')),i.issue_type) issue_detail,
+        COALESCE(i.processing_action,'历史记录未保存系统处理措施') processing_action,
+        i.resolved_by,i.resolved_at,i.create_by operator,i.create_time created_at
         FROM drilling_data_quality_issue i LEFT JOIN drilling_well w ON w.well_id=i.well_id
+        LEFT JOIN drilling_trajectory_version v ON v.survey_version_id=i.survey_version_id
+        LEFT JOIN drilling_wellbore b ON b.wellbore_id=COALESCE(i.wellbore_id,v.wellbore_id)
+        LEFT JOIN drilling_well_group g ON g.well_group_id=i.well_group_id
+        LEFT JOIN drilling_block k ON k.block_id=g.block_id
       """;
   private final BusinessCenterSupport s;
   private final BusinessEventService events;
@@ -36,7 +45,7 @@ public class QualityCenterController {
         p,
         Map.of(
             "keyword",
-            "CONCAT(q.title,' ',COALESCE(q.resolution_note,''))",
+            "CONCAT(q.title,' ',COALESCE(q.issue_detail,''))",
             "type",
             "q.record_type",
             "status",
@@ -73,9 +82,9 @@ public class QualityCenterController {
   public Map<String, Object> resolve(
       @RequestParam Long wellGroupId, @RequestBody Map<String, Object> b) {
     s.write(wellGroupId);
-    String note = BusinessCenterSupport.text(b, "note", 500, true);
+    if (b.containsKey("note") || b.containsKey("processing_action")) throw new IllegalArgumentException("异常处理措施由系统记录，不接受人工填写");
     String status = BusinessCenterSupport.text(b, "status", 16, true);
-    if (!Set.of("RESOLVED", "IGNORED").contains(status))
+    if (!Set.of("ACKNOWLEDGED", "RESOLVED", "IGNORED").contains(status))
       throw new IllegalArgumentException("处理状态无效");
     var keys = BusinessCenterSupport.keys(b);
     for (String id : keys) {
@@ -89,14 +98,13 @@ public class QualityCenterController {
     for (String id : keys) {
       s.jdbc.update(
           "UPDATE drilling_data_quality_issue SET"
-              + " status=?,resolution_note=?,resolved_by=?,resolved_at=NOW() WHERE well_group_id=? AND"
+              + " status=?,resolved_by=?,resolved_at=NOW() WHERE well_group_id=? AND"
               + " issue_id=?",
           status,
-          note,
           ShiroUtils.getLoginName(),
           wellGroupId,
           id);
-      s.logOperation(wellGroupId, "RESOLVE", "QUALITY", id, Map.of("status", status, "note", note));
+      s.logOperation(wellGroupId, "RESOLVE", "QUALITY", id, Map.of("status", status));
     }
     return Map.of("code", 200, "count", keys.size());
   }

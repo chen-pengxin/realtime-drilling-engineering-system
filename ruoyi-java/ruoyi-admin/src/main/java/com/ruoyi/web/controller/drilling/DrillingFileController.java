@@ -67,12 +67,12 @@ public class DrillingFileController
         String normalized = category == null || category.isBlank() ? null : category.toUpperCase(Locale.ROOT);
         return jdbc.queryForList("""
                 SELECT file_id, well_group_id, file_category, business_type, original_name, display_name, object_key, content_type,
-                       file_size, sha256, version_no, parent_file_id, is_template, status, create_by, create_time
-                  FROM data_file
+                       file_size, sha256, edition_no, system_name, file_format, is_template, status, create_by, create_time
+                  FROM @@FILE_SQL_FILES@@ data_file
                  WHERE well_group_id=? AND status='ACTIVE' AND (? IS NULL OR file_category=?)
                    AND is_template=?
                  ORDER BY create_time DESC, file_id DESC
-                """, wellGroupId, normalized, normalized, templates ? "1" : "0");
+                """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES), wellGroupId, normalized, normalized, templates ? "1" : "0");
     }
 
     @PostMapping
@@ -94,7 +94,7 @@ public class DrillingFileController
         Map<String,Object> parent = null;
         if (parentFileId != null)
         {
-            parent = jdbc.query("SELECT file_id, well_group_id, file_category, original_name, version_no FROM data_file WHERE file_id=? AND well_group_id=? AND status='ACTIVE'",
+            parent = jdbc.query("SELECT file_id, well_group_id, file_category, original_name, version_no FROM "+FileSql.FILES+" data_file WHERE file_id=? AND "+FileSql.inGroup("data_file")+" AND status='ACTIVE'",
                     rs -> rs.next() ? Map.of("fileId", rs.getLong("file_id"), "category", rs.getString("file_category"), "name", rs.getString("original_name"), "version", rs.getInt("version_no")) : null,
                     parentFileId, wellGroupId);
             if (parent == null) throw new IllegalArgumentException("parent file is not accessible in this field");
@@ -158,11 +158,11 @@ public class DrillingFileController
         {
             jdbc.update("""
                     INSERT INTO data_file(well_group_id, owner_user_id, file_category, business_type, original_name,
-                        object_key, content_type, file_size, sha256, version_no, parent_file_id, is_template,
+                        object_key, content_type, file_size, sha256, edition_no, system_name, file_format, is_template,
                         status, create_by)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?, 'ACTIVE',?)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?, 'ACTIVE',?)
                     """, wellGroupId, ShiroUtils.getUserId(), group, businessType, originalName, objectKey,
-                    file.getContentType(), Files.size(destination), hash, version, parentFileId,
+                    file.getContentType(), Files.size(destination), hash, version, originalName+" ["+UUID.randomUUID().toString().substring(0,8)+"]", extension,
                     template ? "1" : "0", ShiroUtils.getLoginName());
         }
         catch (RuntimeException ex)
@@ -175,7 +175,7 @@ public class DrillingFileController
             }
             throw ex;
         }
-        return jdbc.queryForMap("SELECT file_id, well_group_id, file_category, business_type, original_name, display_name, content_type, file_size, sha256, version_no, parent_file_id, is_template, status, create_by, create_time FROM data_file WHERE object_key=?", objectKey);
+        return jdbc.queryForMap("SELECT file_id, well_group_id, file_category, business_type, original_name, display_name, content_type, file_size, sha256, edition_no, system_name, file_format, is_template, status, create_by, create_time FROM "+FileSql.FILES+" data_file WHERE object_key=?", objectKey);
     }
 
     @GetMapping("/{fileId}/download")
@@ -183,7 +183,7 @@ public class DrillingFileController
     public ResponseEntity<InputStreamResource> download(@PathVariable Long wellGroupId, @PathVariable Long fileId) throws IOException
     {
         requireWellGroupAccess(wellGroupId);
-        Map<String,Object> row = jdbc.queryForMap("SELECT original_name, object_key, content_type FROM data_file WHERE file_id=? AND well_group_id=? AND status='ACTIVE'", fileId, wellGroupId);
+        Map<String,Object> row = jdbc.queryForMap("SELECT original_name, object_key, content_type FROM "+FileSql.FILES+" data_file WHERE file_id=? AND "+FileSql.inGroup("data_file")+" AND status='ACTIVE'", fileId, wellGroupId);
         // Ownership can be corrected without moving immutable archived bytes.
         // The exact file/field authorization above remains authoritative.
         Path root = Path.of(RuoYiConfig.getProfile(), "drilling-files").toAbsolutePath().normalize();
@@ -238,12 +238,12 @@ public class DrillingFileController
     public void archive(@PathVariable Long wellGroupId, @PathVariable Long fileId)
     {
         requireWellGroupRole(wellGroupId, "OWNER", "ENGINEER");
-        Map<String, Object> row = jdbc.query("SELECT object_key FROM data_file WHERE file_id=? AND well_group_id=? AND status='ACTIVE'",
+        Map<String, Object> row = jdbc.query("SELECT object_key FROM "+FileSql.FILES+" data_file WHERE file_id=? AND "+FileSql.inGroup("data_file")+" AND status='ACTIVE'",
                 rs -> rs.next() ? Map.of("objectKey", rs.getString(1)) : null, fileId, wellGroupId);
         if (row == null) return;
         EngineeringUsageGuard.requireFileUnused(jdbc,fileId);
-        jdbc.update("UPDATE data_file SET status='DELETED' WHERE file_id=? AND well_group_id=? AND status='ACTIVE'",fileId,wellGroupId);
-        jdbc.update("UPDATE drilling_engineering_document_file df JOIN drilling_file_source s ON s.source_id=df.source_id SET df.usage_state='DELETED' WHERE s.file_id=?",fileId);
+        jdbc.update("UPDATE data_file SET status='DELETED',file_status='DELETED',updated_at=NOW() WHERE file_id=? AND status='ACTIVE'",fileId);
+        jdbc.update("DELETE FROM drilling_file_parse_cache WHERE file_id=?",fileId);
         // Original bytes are retained for recovery and historical traceability.
     }
 
@@ -283,36 +283,22 @@ public class DrillingFileController
                                                 @RequestBody Map<String,Object> body) {
         requireWellGroupRole(wellGroupId,"OWNER","ENGINEER");
         if (!body.containsKey("expectedDisplayName")) throw new IllegalArgumentException("请先刷新文件名称");
-        if(body.get("documentId")!=null){
-            Long documentId=SourceRegistryController.id(body.get("documentId"));
-            var scoped=jdbc.queryForList("SELECT df.document_file_id,df.properties_json,f.display_name,n.well_group_id FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id JOIN drilling_file_source sd ON sd.source_id=df.source_id JOIN data_file f ON f.file_id=sd.file_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE d.document_id=? AND f.file_id=? AND f.well_group_id=? ORDER BY df.edition_no DESC LIMIT 1 FOR UPDATE",documentId,fileId,wellGroupId);
-            if(scoped.isEmpty())throw new IllegalArgumentException("文件与所选工程资料不匹配，请刷新后重试");
-            var row=scoped.get(0);requireWellGroupRole(SourceRegistryController.id(row.get("well_group_id")),"OWNER","ENGINEER");
-            var properties=SourceRegistryController.obj(row.get("properties_json"));
-            String previous=java.util.Objects.toString(properties.getOrDefault("display_name",properties.getOrDefault("auto_display_name",row.get("display_name"))),"");
-            if(!previous.equals(java.util.Objects.toString(body.get("expectedDisplayName"),"")))throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"系统名称已更新，请刷新后重试");
-            String value=validateDisplayName(java.util.Objects.toString(body.get("displayName"),""));
-            if(value==null)throw new IllegalArgumentException("文件名称不能为空");
-            var identity=jdbc.queryForMap("SELECT node_id,document_role,edition_no FROM drilling_engineering_file_identity WHERE document_file_id=? FOR UPDATE",row.get("document_file_id"));
-            EngineeringFileIdentity.lock(jdbc,SourceRegistryController.id(identity.get("node_id")));
-            EngineeringFileIdentity.check(jdbc,SourceRegistryController.id(identity.get("node_id")),identity.get("document_role").toString(),((Number)identity.get("edition_no")).intValue(),value,SourceRegistryController.id(row.get("document_file_id")));
-            properties.put("display_name",value);
-            properties.put("name_source","MANUAL");
-            jdbc.update("UPDATE drilling_engineering_file_identity SET file_name=? WHERE document_file_id=?",value,row.get("document_file_id"));
-            jdbc.update("UPDATE drilling_engineering_document_file SET file_label=?,properties_json=? WHERE document_file_id=?",value,com.alibaba.fastjson.JSON.toJSONString(properties),row.get("document_file_id"));
-            jdbc.update("INSERT INTO drilling_operation_log(well_group_id,user_id,action,resource_type,resource_id,detail_json) VALUES(?,?,'RENAME_FILE_DISPLAY','DOCUMENT',?,?)",row.get("well_group_id"),ShiroUtils.getUserId(),documentId,com.alibaba.fastjson.JSON.toJSONString(Map.of("previousDisplayName",previous,"displayName",java.util.Objects.toString(value,""))));
-            return Map.of("file_id",fileId,"document_id",documentId,"display_name",value==null?java.util.Objects.toString(properties.get("auto_display_name"),""):value);
-        }
-        var rows=jdbc.queryForList("SELECT file_id,original_name,display_name FROM data_file WHERE file_id=? AND well_group_id=? AND status='ACTIVE' FOR UPDATE",fileId,wellGroupId);
-        if(rows.isEmpty())throw new IllegalArgumentException("文件不属于当前井场或已归档");
+        var rows=jdbc.queryForList("SELECT file_id,original_name,system_name,node_id,edition_no FROM "+FileSql.FILES+" f WHERE file_id=? AND "+FileSql.inGroup("f")+" AND status='ACTIVE'",fileId,wellGroupId);
+        if(rows.isEmpty())throw new IllegalArgumentException("文件不属于当前井组或已归档");
         var row=rows.get(0);
-        if(!java.util.Objects.toString(row.get("display_name"),"").equals(java.util.Objects.toString(body.get("expectedDisplayName"),"")))
-            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"系统名称已更新，请刷新后重试");
-        String displayName=validateDisplayName(java.util.Objects.toString(body.get("displayName"),""));
-        jdbc.update("UPDATE data_file SET display_name=? WHERE file_id=?",displayName,fileId);
-        jdbc.update("INSERT INTO drilling_operation_log(well_group_id,user_id,action,resource_type,resource_id,detail_json) VALUES(?,?,'RENAME_FILE_DISPLAY','FILE',?,?)",wellGroupId,ShiroUtils.getUserId(),fileId,com.alibaba.fastjson.JSON.toJSONString(Map.of("originalName",row.get("original_name"),"previousDisplayName",java.util.Objects.toString(row.get("display_name"),""),"displayName",java.util.Objects.toString(displayName,""))));
-        return jdbc.queryForMap("SELECT file_id,original_name,display_name FROM data_file WHERE file_id=?",fileId);
+        jdbc.queryForList("SELECT file_id FROM data_file WHERE file_id=? FOR UPDATE",fileId);
+        String previous=jdbc.queryForObject("SELECT system_name FROM data_file WHERE file_id=?",String.class,fileId);
+        if(!java.util.Objects.equals(previous,body.get("expectedDisplayName")))throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"系统名称已更新，请刷新后重试");
+        String name=validateDisplayName(java.util.Objects.toString(body.get("displayName"),""));
+        if(name==null)throw new IllegalArgumentException("文件名称不能为空");
+        var node=SourceRegistryController.id(row.get("node_id"));FileMetadata.lock(jdbc,node);
+        Integer count=jdbc.queryForObject("SELECT COUNT(*) FROM "+FileSql.FILES+" f WHERE node_id=? AND system_name=? AND file_id<>?",Integer.class,node,name,fileId);
+        if(count>0)throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"同一工程层级的文件系统名称已存在");
+        jdbc.update("UPDATE data_file SET system_name=?,updated_at=NOW() WHERE file_id=?",name,fileId);
+        jdbc.update("INSERT INTO drilling_operation_log(well_group_id,user_id,action,resource_type,resource_id,detail_json) VALUES(?,?,'RENAME_FILE_DISPLAY','FILE',?,?)",wellGroupId,ShiroUtils.getUserId(),fileId,com.alibaba.fastjson.JSON.toJSONString(Map.of("previousDisplayName",previous,"displayName",name)));
+        return Map.of("file_id",fileId,"document_id",fileId,"original_name",row.get("original_name"),"display_name",name);
     }
+
     private static String extension(String name) { int dot = name.lastIndexOf('.'); return dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT); }
     private static MediaType parseMediaType(String value) { try { return MediaType.parseMediaType(value); } catch (IllegalArgumentException e) { return MediaType.APPLICATION_OCTET_STREAM; } }
 }

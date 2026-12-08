@@ -46,6 +46,8 @@ public class DrillingSchemaInitialization {
         }
         new DatabaseConsolidation(new org.springframework.jdbc.core.JdbcTemplate(source)).migrate();
         new FirstVersionDataModel(new org.springframework.jdbc.core.JdbcTemplate(source)).migrate();
+        new FileManagementMigration(new org.springframework.jdbc.core.JdbcTemplate(source)).migrate();
+        IncidentLogSchema.migrate(new org.springframework.jdbc.core.JdbcTemplate(source));
         connection=candidate;
       }catch(Exception error){candidate.close();throw error;}
     }

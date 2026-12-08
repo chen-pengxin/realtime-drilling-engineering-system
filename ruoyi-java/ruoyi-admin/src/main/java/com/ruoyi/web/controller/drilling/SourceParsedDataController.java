@@ -43,7 +43,7 @@ public class SourceParsedDataController {
       @RequestParam(defaultValue="") String dataset,@RequestParam(defaultValue="1") int pageNum,@RequestParam(defaultValue="20") int pageSize){
     DrillingDataScope.current().requireAccess(wellGroupId);
     contents.ensure(sourceId);
-    var sources=db.queryForList("SELECT metadata_json,diagnostics_json,parse_status FROM drilling_file_source WHERE well_group_id=? AND source_id=?",wellGroupId,sourceId);
+    var sources=db.queryForList("SELECT metadata_json,diagnostics_json,parse_status FROM "+FileSql.SOURCES+" drilling_file_source WHERE "+FileSql.inGroup("drilling_file_source")+" AND source_id=?",wellGroupId,sourceId);
     if(sources.isEmpty())throw new IllegalArgumentException("来源文件不属于所选井组");
     var metadata=SourceRegistryController.obj(sources.get(0).get("metadata_json"));var tables=SourceRegistryController.obj(metadata.get("engineering_tables"));
     Map<String,List<Map<String,Object>>> groups=new LinkedHashMap<>();Map<String,String> titles=new LinkedHashMap<>();
@@ -63,8 +63,8 @@ public class SourceParsedDataController {
         add(groups,titles,entry[0],entry[1],values);
       }
     }
-    var extractions=SourceRegistrySupport.orderedRows(db.queryForList("SELECT extraction_id,payload_json FROM drilling_import_candidate WHERE source_id=?",sourceId),"extraction_id");
-    var sections=SourceRegistrySupport.orderedRows(db.queryForList("SELECT s.section_order,s.semantic_type,s.title,s.payload_json FROM drilling_import_section s JOIN drilling_import_manifest p ON p.parse_id=s.parse_id WHERE p.source_id=? AND p.parse_id=(SELECT MAX(parse_id) FROM drilling_import_manifest WHERE source_id=p.source_id) AND s.semantic_type IN ('TOOL_PROGRAM','MAGNETICS','UNCERTAINTY','PLANS','SURVEYS')",sourceId),"section_order");
+    var extractions=SourceRegistrySupport.orderedRows(db.queryForList("SELECT extraction_id,payload_json FROM "+FileSql.CANDIDATES+" drilling_import_candidate WHERE source_id=?",sourceId),"extraction_id");
+    var sections=SourceRegistrySupport.orderedRows(db.queryForList("SELECT s.section_order,s.semantic_type,s.title,s.payload_json FROM "+FileSql.SECTIONS+" s JOIN "+FileSql.MANIFEST+" p ON p.parse_id=s.parse_id WHERE p.source_id=? AND p.parse_id=(SELECT MAX(parse_id) FROM "+FileSql.MANIFEST+" drilling_import_manifest WHERE source_id=p.source_id) AND s.semantic_type IN ('TOOL_PROGRAM','MAGNETICS','UNCERTAINTY','PLANS','SURVEYS')",sourceId),"section_order");
     int sectionIndex=0;for(var section:sections){var block=SourceRegistryController.obj(section.get("payload_json"));if(block.get("records") instanceof List<?> records){String semantic=Objects.toString(section.get("semantic_type"));String title=Map.of("TOOL_PROGRAM","测斜工具分段","MAGNETICS","地磁参考","UNCERTAINTY","测点位置误差","PLANS","源设计方案目录","SURVEYS","源测斜记录目录").getOrDefault(semantic,"来源数据");Object bore=block.get("wellbore_name");if(bore!=null)title+=" · "+bore;add(groups,titles,"section:"+(++sectionIndex),title,records.stream().map(SourceRegistryController::obj).toList());}}
     if(!extractions.isEmpty()){groups.remove("survey");groups.remove("design_details");}
     for(var extraction:extractions){
@@ -147,7 +147,7 @@ public class SourceParsedDataController {
   @PutMapping("/targets/{rowIndex}/name") @RequiresPermissions("drilling:well:survey:import") @Transactional
   public Map<String,Object> renameTarget(@PathVariable Long wellGroupId,@PathVariable Long sourceId,@PathVariable int rowIndex,@RequestBody Map<String,Object> body){
     DrillingDataScope.current().requireRole(wellGroupId,"OWNER","ENGINEER");
-    var rows=db.queryForList("SELECT s.metadata_json,COALESCE(r.status,'PENDING') review_status FROM drilling_file_source s LEFT JOIN drilling_file_source r ON r.source_id=s.source_id WHERE s.source_id=? AND s.well_group_id=? FOR UPDATE",sourceId,wellGroupId);
+    var rows=db.queryForList("SELECT s.metadata_json,COALESCE(r.status,'PENDING') review_status FROM "+FileSql.SOURCES+" s LEFT JOIN "+FileSql.SOURCES+" r ON r.source_id=s.source_id WHERE s.source_id=? AND "+FileSql.inGroup("s")+" FOR UPDATE",sourceId,wellGroupId);
     if(rows.isEmpty())throw new IllegalArgumentException("来源文件不属于所选井组");
     if("CONFIRMED".equals(rows.get(0).get("review_status")))throw new IllegalArgumentException("文件已确认，请在正式靶区数据中修改");
     String name=Objects.toString(body.get("name"),"").trim();if(name.isBlank()||name.length()>128)throw new IllegalArgumentException("靶点名称不能为空，最多128字");
@@ -156,7 +156,7 @@ public class SourceParsedDataController {
     metadata.putIfAbsent("original_engineering_tables",JSON.parse(JSON.toJSONString(tables)));
     var targets=new ArrayList<Map<String,Object>>();for(Object value:values)targets.add(new LinkedHashMap<>(SourceRegistryController.obj(value)));
     var target=targets.get(rowIndex);String previous=Objects.toString(target.get("name"),"");target.putIfAbsent("source_target_name",previous);target.put("name",name);tables.put("targets",targets);metadata.put("engineering_tables",tables);
-    db.update("UPDATE drilling_file_source SET metadata_json=? WHERE source_id=?",JSON.toJSONString(metadata),sourceId);
+    FileRecordStore.metadata(db,sourceId,metadata);
     db.update("INSERT INTO drilling_operation_log(well_group_id,action,resource_type,resource_id,detail_json,user_id) VALUES(?,'REVIEW_TARGET_NAME','SOURCE',?,?,?)",wellGroupId,sourceId,JSON.toJSONString(Map.of("rowIndex",rowIndex,"previous",previous,"name",name)),ShiroUtils.getUserId());
     return Map.of("name",name,"sourceRowIndex",rowIndex);
   }

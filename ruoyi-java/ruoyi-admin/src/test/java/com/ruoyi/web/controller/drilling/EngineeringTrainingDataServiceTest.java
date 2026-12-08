@@ -130,12 +130,13 @@ class EngineeringTrainingDataServiceTest {
       if(sql.contains("FROM drilling_wellbore"))return List.of(Map.of("well_id",3,"reference_json",JSON.toJSONString(Map.of("engineering_equipment",current)),"wellhead_n",1000,"wellhead_e",2000));
       if(sql.contains("FROM drilling_trajectory_head"))return hasActual?List.of(Map.of("survey_version_id",99,"reference_json","{}")):List.of();
       if(sql.contains("FROM drilling_trajectory_station")){assertEquals(99L,args[0]);return stations;}
-      if(sql.startsWith("SELECT record_json FROM ")){
+      if(sql.startsWith("SELECT record_id,record_json FROM ")){
         sourceReads++;
         String table=sql.split(" ")[3];String group=EngineeringBusinessStore.TABLES.entrySet().stream().filter(e->e.getValue().equals(table)).findFirst().orElseThrow().getKey();
         var formal=EngineeringEquipmentMerge.merge(List.of(Map.of("source_id",5,"engineering_tables",sourceTables)),Map.of("engineering_equipment",current));
-        return ((List<?>)formal.get(group)).stream().map(r->Map.<String,Object>of("record_json",JSON.toJSONString(r))).toList();
+        var values=(List<?>)formal.get(group);return java.util.stream.IntStream.range(0,values.size()).mapToObj(i->Map.<String,Object>of("record_id",(long)i+1,"record_json",JSON.toJSONString(values.get(i)))).toList();
       }
+      if(sql.contains("FROM drilling_file_data_source"))return List.of();
       throw new AssertionError(sql);
     }
     @Override public int update(String sql,Object... args){throw new AssertionError("生成训练数据不得写入业务数据库");}

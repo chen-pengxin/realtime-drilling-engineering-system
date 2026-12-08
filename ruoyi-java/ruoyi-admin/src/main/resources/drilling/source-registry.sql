@@ -1,11 +1,11 @@
 -- Formal source links and business records. Parsed candidates use the expiring import buffer.
 CREATE TABLE IF NOT EXISTS drilling_mwd_measurement (
- measurement_id BIGINT AUTO_INCREMENT PRIMARY KEY,source_id BIGINT NULL,source_name VARCHAR(255) NULL,
+ measurement_id BIGINT AUTO_INCREMENT PRIMARY KEY,file_id BIGINT NULL,source_name VARCHAR(255) NULL,
  well_group_id BIGINT NOT NULL,wellbore_id BIGINT NOT NULL,survey_version_id BIGINT NULL,
  locator VARCHAR(255) NOT NULL,source_row INT NOT NULL,record_sha256 CHAR(64) NOT NULL,
  md DOUBLE NULL,observed_at VARCHAR(64) NULL,values_json JSON NOT NULL,units_json JSON NOT NULL,
  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- UNIQUE KEY uk_source_measurement(source_id,wellbore_id,record_sha256),UNIQUE KEY uk_stream_measurement(wellbore_id,source_name,record_sha256),KEY idx_measurement_bore(wellbore_id,md)
+ UNIQUE KEY uk_source_measurement(file_id,wellbore_id,record_sha256),UNIQUE KEY uk_stream_measurement(wellbore_id,source_name,record_sha256),KEY idx_measurement_bore(wellbore_id,md)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS drilling_wellbore (
  wellbore_id BIGINT AUTO_INCREMENT PRIMARY KEY, well_id BIGINT NOT NULL, parent_wellbore_id BIGINT NULL,
@@ -36,13 +36,6 @@ CREATE TABLE IF NOT EXISTS drilling_neighbor_selection (
  FOREIGN KEY(neighbor_wellbore_id) REFERENCES drilling_wellbore(wellbore_id),
  FOREIGN KEY(pinned_version_id) REFERENCES drilling_trajectory_version(survey_version_id),
  CHECK(reference_wellbore_id<>neighbor_wellbore_id),CHECK(version_policy IN ('CURRENT_ACTUAL','CURRENT_DESIGN','PINNED'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-CREATE TABLE IF NOT EXISTS drilling_file_source (
- source_id BIGINT AUTO_INCREMENT PRIMARY KEY,file_id BIGINT NOT NULL,well_group_id BIGINT NOT NULL,
- source_path VARCHAR(1024) NOT NULL,source_key CHAR(64) NOT NULL,source_format VARCHAR(32) NOT NULL,
- parse_status VARCHAR(32) NOT NULL,status VARCHAR(24) NOT NULL DEFAULT 'PENDING',confirmed_json JSON NULL,reviewed_by VARCHAR(64) NULL,reviewed_at DATETIME NULL,review_note VARCHAR(500) NULL,metadata_json JSON NULL,diagnostics_json JSON NULL,
- create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- UNIQUE KEY uk_source(well_group_id,source_key),FOREIGN KEY(file_id) REFERENCES data_file(file_id),FOREIGN KEY(well_group_id) REFERENCES drilling_well_group(well_group_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS drilling_trajectory_revision (
  survey_version_id BIGINT PRIMARY KEY,revision_type VARCHAR(16) NOT NULL,parent_version_id BIGINT NULL,

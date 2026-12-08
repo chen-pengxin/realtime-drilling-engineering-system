@@ -33,7 +33,7 @@ public class SourceContentController {
   private Map<String,Object> source(Long wellGroupId,Long sourceId,boolean write){
     if(write)DrillingDataScope.current().requireRole(wellGroupId,"OWNER","ENGINEER");
     else DrillingDataScope.current().requireAccess(wellGroupId);
-    var rows=db.queryForList("SELECT s.*,f.original_name,f.display_name,f.sha256 FROM drilling_file_source s JOIN data_file f ON f.file_id=s.file_id WHERE s.well_group_id=? AND s.source_id=? AND f.status='ACTIVE'",wellGroupId,sourceId);
+    var rows=db.queryForList("SELECT s.*,f.original_name,f.display_name,f.sha256 FROM "+FileSql.SOURCES+" s JOIN "+FileSql.FILES+" f ON f.file_id=s.file_id WHERE "+FileSql.inGroup("s")+" AND s.source_id=? AND f.status='ACTIVE'",wellGroupId,sourceId);
     if(rows.isEmpty())throw new IllegalArgumentException("来源文件不存在或不属于当前井场");
     return rows.get(0);
   }
@@ -104,7 +104,7 @@ public class SourceContentController {
       var table=SourceRegistryController.obj(value);
       contents.candidate(sourceId,table);
     }
-    db.update("UPDATE drilling_file_source SET parse_status=?,diagnostics_json=? WHERE source_id=?",inspected.get("status"),JSON.toJSONString(inspected.get("diagnostics")),sourceId);
+    FileRecordStore.parsed(db,sourceId,JSON.toJSONString(inspected.getOrDefault("metadata",Map.of())),JSON.toJSONString(inspected.get("diagnostics")),inspected.get("status"));
     var result=contents.manifest(sourceId,null,parseId);result.put("original_name",file.get("original_name"));result.put("display_name",file.get("display_name"));return result;
   }
 }

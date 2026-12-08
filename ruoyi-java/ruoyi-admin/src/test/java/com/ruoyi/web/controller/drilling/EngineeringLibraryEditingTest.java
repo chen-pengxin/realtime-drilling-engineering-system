@@ -8,12 +8,12 @@ import org.springframework.web.server.ResponseStatusException;
 
 /** Exercise the service's actual edit path without connecting to business data. */
 class EngineeringLibraryEditingTest {
-  @Test void editingAFieldRootWellUpdatesBothDirectoryAndRegistry() {
+  @Test void editingAGroupRootWellUpdatesTheRealWellWithAnOptimisticVersion() {
     var service=new Fixture("WELL",null);
     service.updateNode(901L,Map.of("name","更新井名","status","ACTIVE","expectedVersion",1));
     assertEquals(2,service.jdbc.writes.size());
-    assertNull(service.jdbc.writes.get(0).args()[0]);
-    assertEquals("更新井名",service.jdbc.writes.get(0).args()[1]);
+    assertEquals("更新井名",service.jdbc.writes.get(0).args()[0]);
+    assertTrue(service.jdbc.writes.get(0).sql().contains("catalog_row_version=?"));
     assertTrue(service.jdbc.writes.get(1).sql().contains("UPDATE drilling_well SET well_name"));
     assertEquals(1,service.audits);
   }

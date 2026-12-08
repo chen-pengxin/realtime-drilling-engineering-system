@@ -14,24 +14,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Source hierarchy, document representations and explicit business revisions. */
+/** Engineering hierarchy and file metadata; formal trajectory versions remain independent. */
 @Service
 public class EngineeringLibraryService {
   // Catalog entities are shown in the same library as documents. Negative
   // ids are synthetic tree ids and cannot collide with AUTO_INCREMENT nodes.
   private static final long BLOCK_SCOPE = -1_000_000_000_000L;
   private static final long WELL_GROUP_SCOPE = -2_000_000_000_000L;
-  private static final String FILE_KIND_SQL="(CASE WHEN JSON_UNQUOTE(JSON_EXTRACT(df.properties_json,'$.trajectory_kind')) IN ('DESIGN','ACTUAL') THEN JSON_UNQUOTE(JSON_EXTRACT(df.properties_json,'$.trajectory_kind')) WHEN d.document_role IN ('TRAJECTORY_DATA','TRAJECTORY_REPORT') THEN COALESCE(CASE n.node_type WHEN 'PLAN' THEN 'DESIGN' WHEN 'SURVEY' THEN 'ACTUAL' END,CASE r.phase WHEN 'PLAN' THEN 'DESIGN' WHEN 'ACTUAL' THEN 'ACTUAL' END) END)";
   final JdbcTemplate db;
   private final TrajectoryVersionSupport trajectories;
   public EngineeringLibraryService(SourceRegistrySupport schema, TrajectoryVersionSupport trajectories) {
     this.db=schema.jdbc; this.trajectories=trajectories;
-  }
-  @PostConstruct public void initialize() {
-    db.execute((org.springframework.jdbc.core.ConnectionCallback<Void>)c->{
-      ScriptUtils.executeSqlScript(c,new ClassPathResource("drilling/engineering-library.sql"));return null;
-    });
-    EngineeringFileIdentity.initialize(db);
   }
   static Long id(Object v){return SourceRegistryController.id(v);}
   static Map<String,Object> obj(Object v){return SourceRegistryController.obj(v);}
@@ -65,7 +58,7 @@ public class EngineeringLibraryService {
         row.put("description",f.get("description")); row.put("province",f.get("province")); row.put("authorized_user",f.get("authorized_user")); row.put("coordinate_system",f.get("coordinate_system"));   row.put("magnetic_declination",f.get("magnetic_declination")); row.put("meridian_convergence",f.get("meridian_convergence")); row.put("construction_status",f.get("construction_status")); row.put("enabled",f.get("enabled"));
       row.put("parent_id",scopeId(BLOCK_SCOPE,((Number)f.get("block_id")).longValue()));
     } else return null;
-    row.put("file_count",db.queryForObject("SELECT COUNT(*) FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE n.well_group_id=?",Integer.class,wellGroupId));
+    row.put("file_count",db.queryForObject("SELECT COUNT(*) FROM "+FileSql.FILES+" f WHERE "+("BLOCK".equals(type)?"f.block_id":"f.well_group_id")+"=? AND f.status='ACTIVE'",Integer.class,"BLOCK".equals(type)?row.get("block_id"):row.get("well_group_id")));
     return row;
   }
   void access(Long wellGroupId,boolean write){
@@ -77,7 +70,7 @@ public class EngineeringLibraryService {
       var n=scopeNode(null,id); if(n==null)throw new IllegalArgumentException("工程节点不存在");
       return n;
     }
-    var rows=db.queryForList("SELECT n.*,b.engineering_status,w.well_code,w.well_name,w.well_type,w.location AS well_location,w.operator_name AS well_operator_name,w.structural_position AS well_structural_position,w.remark AS well_remark,w.source_reference AS well_source_reference,w.wellhead_n,w.wellhead_e,w.wellhead_tvd,w.magnetic_declination,w.meridian_convergence,w.metadata_json AS well_metadata_json FROM drilling_engineering_node n LEFT JOIN drilling_wellbore b ON b.wellbore_id=n.wellbore_id LEFT JOIN drilling_well w ON w.well_id=n.well_id WHERE n.node_id=?",id);
+    var rows=db.queryForList("SELECT n.*,b.engineering_status,w.well_code,w.well_name,w.well_type,w.location AS well_location,w.operator_name AS well_operator_name,w.structural_position AS well_structural_position,w.remark AS well_remark,w.source_reference AS well_source_reference,w.wellhead_n,w.wellhead_e,w.wellhead_tvd,w.magnetic_declination,w.meridian_convergence,w.metadata_json AS well_metadata_json FROM "+FileSql.DIRECTORIES+" n LEFT JOIN drilling_wellbore b ON b.wellbore_id=n.wellbore_id LEFT JOIN drilling_well w ON w.well_id=n.well_id WHERE n.node_id=?",id);
     if(rows.isEmpty())throw new IllegalArgumentException("工程节点不存在");
     var n=rows.get(0);access(id(n.get("well_group_id")),write);return n;
   }
@@ -99,11 +92,7 @@ public class EngineeringLibraryService {
     if(!belongs)throw new IllegalArgumentException("目录节点不属于所选井组的工程层级");
     return n;
   }
-  Map<String,Object> revision(Long id,boolean write){
-    var rows=db.queryForList("SELECT * FROM drilling_engineering_revision WHERE revision_id=?",id);
-    if(rows.isEmpty())throw new IllegalArgumentException("业务版本不存在");
-    var r=rows.get(0);node(id(r.get("node_id")),write);return r;
-  }
+
   void logOperation(Long p,String action,Object detail){
     db.update("INSERT INTO drilling_operation_log(well_group_id,user_id,action,resource_type,detail_json) VALUES(?,?,?,'ENGINEERING_LIBRARY',?)",p,ShiroUtils.getUserId(),action,JSON.toJSONString(detail));
   }
@@ -114,7 +103,7 @@ public class EngineeringLibraryService {
     var rows=new ArrayList<Map<String,Object>>();
     rows.add(scopeNode(wellGroupId,scopeId(BLOCK_SCOPE,blockId)));
     rows.add(scopeNode(wellGroupId,scopeId(WELL_GROUP_SCOPE,wellGroupId)));
-    var library=db.queryForList("SELECT n.*,b.engineering_status,w.well_code,w.well_name,w.well_type,w.location AS well_location,w.operator_name AS well_operator_name,w.structural_position AS well_structural_position,w.remark AS well_remark,w.source_reference AS well_source_reference,w.wellhead_n,w.wellhead_e,w.wellhead_tvd,w.magnetic_declination,w.meridian_convergence,w.metadata_json AS well_metadata_json,(SELECT COUNT(*) FROM drilling_engineering_document d JOIN drilling_engineering_document_file f ON f.document_id=d.document_id WHERE d.node_id=n.node_id) file_count FROM drilling_engineering_node n LEFT JOIN drilling_wellbore b ON b.wellbore_id=n.wellbore_id LEFT JOIN drilling_well w ON w.well_id=n.well_id WHERE n.status='ACTIVE' AND n.well_group_id=? ORDER BY n.node_id",wellGroupId);
+    var library=db.queryForList("SELECT n.*,b.engineering_status,w.well_code,w.well_name,w.well_type,w.location AS well_location,w.operator_name AS well_operator_name,w.structural_position AS well_structural_position,w.remark AS well_remark,w.source_reference AS well_source_reference,w.wellhead_n,w.wellhead_e,w.wellhead_tvd,w.magnetic_declination,w.meridian_convergence,w.metadata_json AS well_metadata_json,(SELECT COUNT(*) FROM "+FileSql.DOCUMENTS+" d JOIN "+FileSql.DOCUMENT_FILES+" f ON f.document_id=d.document_id WHERE d.node_id=n.node_id) file_count FROM "+FileSql.DIRECTORIES+" n LEFT JOIN drilling_wellbore b ON b.wellbore_id=n.wellbore_id LEFT JOIN drilling_well w ON w.well_id=n.well_id WHERE n.status='ACTIVE' AND n.well_group_id=? ORDER BY n.node_id",wellGroupId);
     for(var row:library){
       row.put("properties",obj(row.remove("properties_json"))); row.put("well_metadata",obj(row.remove("well_metadata_json")));
       String type=Objects.toString(row.get("node_type"),"");
@@ -152,7 +141,7 @@ public class EngineeringLibraryService {
     // Prefer the real owner's directory entry over an older neighbor alias.
     // The former wellGroup-id ordering could move a test well under Volve F merely
     // because its cross-wellGroup reference happened to have a smaller wellGroup id.
-    var library=db.queryForList("SELECT n.*,b.engineering_status,w.status AS well_status,w.well_code,w.well_name,w.well_type,w.location AS well_location,w.operator_name AS well_operator_name,w.structural_position AS well_structural_position,w.remark AS well_remark,w.source_reference AS well_source_reference,w.wellhead_n,w.wellhead_e,w.wellhead_tvd,w.magnetic_declination,w.meridian_convergence,w.metadata_json AS well_metadata_json FROM drilling_engineering_node n LEFT JOIN drilling_wellbore b ON b.wellbore_id=n.wellbore_id LEFT JOIN drilling_well w ON w.well_id=n.well_id WHERE n.status='ACTIVE' AND n.well_group_id IN ("+fieldMarks+") ORDER BY CASE WHEN n.well_group_id=w.well_group_id THEN 0 ELSE 1 END,n.well_group_id,n.node_id",wellGroupIds.toArray());
+    var library=db.queryForList("SELECT n.*,b.engineering_status,w.status AS well_status,w.well_code,w.well_name,w.well_type,w.location AS well_location,w.operator_name AS well_operator_name,w.structural_position AS well_structural_position,w.remark AS well_remark,w.source_reference AS well_source_reference,w.wellhead_n,w.wellhead_e,w.wellhead_tvd,w.magnetic_declination,w.meridian_convergence,w.metadata_json AS well_metadata_json FROM "+FileSql.DIRECTORIES+" n LEFT JOIN drilling_wellbore b ON b.wellbore_id=n.wellbore_id LEFT JOIN drilling_well w ON w.well_id=n.well_id WHERE n.status='ACTIVE' AND n.well_group_id IN ("+fieldMarks+") ORDER BY CASE WHEN n.well_group_id=w.well_group_id THEN 0 ELSE 1 END,n.well_group_id,n.node_id",wellGroupIds.toArray());
     Map<Long,Long> canonicalNodes=new HashMap<>();
     Map<String,Long> canonicalAssets=new HashMap<>();
     for(var item:library){
@@ -223,40 +212,37 @@ public class EngineeringLibraryService {
     if (blockId != null) result.put("import_scope_block_id", blockId);
     return result;
   }
-  String descendants(){return "WITH RECURSIVE scope AS (SELECT node_id FROM drilling_engineering_node WHERE node_id=? UNION ALL SELECT n.node_id FROM drilling_engineering_node n JOIN scope s ON n.parent_id=s.node_id WHERE n.status='ACTIVE') ";}
+  String descendants(){return "WITH RECURSIVE scope AS (SELECT node_id FROM "+FileSql.DIRECTORIES+" drilling_engineering_node WHERE node_id=? UNION ALL SELECT n.node_id FROM "+FileSql.DIRECTORIES+" n JOIN scope s ON n.parent_id=s.node_id WHERE n.status='ACTIVE') ";}
   /** Resolve paths in one query for a whole page, including uploaded files. */
   private void decorateDocumentPaths(List<Map<String,Object>> rows){
-    var ids=rows.stream().map(row->id(row.get("node_id"))).filter(Objects::nonNull).filter(x->x>0).distinct().toList();
-    if(ids.isEmpty())return;
-    String marks=String.join(",",Collections.nCopies(ids.size(),"?"));
-    var ancestors=db.queryForList("WITH RECURSIVE lineage AS ("
-        + "SELECT node_id AS root_id,node_id,parent_id,well_group_id,node_name,0 AS depth FROM drilling_engineering_node WHERE node_id IN ("+marks+") "
-        + "UNION ALL SELECT l.root_id,n.node_id,n.parent_id,n.well_group_id,n.node_name,l.depth+1 FROM drilling_engineering_node n JOIN lineage l ON n.node_id=l.parent_id WHERE l.depth<20) "
-        + "SELECT l.*,f.well_group_name,b.block_name FROM lineage l JOIN drilling_well_group f ON f.well_group_id=l.well_group_id LEFT JOIN drilling_block b ON b.block_id=f.block_id ORDER BY l.root_id,l.depth DESC",ids.toArray());
-    var paths=new HashMap<Long,List<String>>();
-    for(var ancestor:ancestors){
-      var path=paths.computeIfAbsent(id(ancestor.get("root_id")),ignored->{
-        var names=new ArrayList<String>();
-        for(String key:List.of("block_name","well_group_name")){String name=Objects.toString(ancestor.get(key),"").trim();if(!name.isBlank())names.add(name);}
-        return names;
-      });
-      String name=Objects.toString(ancestor.get("node_name"),"").trim();
-      if(!name.isBlank())path.add(name);
+    var paths=new HashMap<Long,String>();
+    for(var row:rows){Long node=id(row.get("node_id"));if(node==null)continue;
+      String path=paths.get(node);
+      if(path==null){
+        Map<String,Object> n=node<0?scopeNode(id(row.get("well_group_id")),node):db.queryForMap("SELECT * FROM "+FileSql.DIRECTORIES+" n WHERE node_id=? ORDER BY well_group_id LIMIT 1",node);
+        var names=new ArrayList<String>();Object group=n.get("well_group_id");
+        if(node<-2000000000000L)group=-2000000000000L-node;
+        if(node<0&&node>-2000000000000L){names.add(Objects.toString(n.get("node_name"),""));}
+        else if(group!=null){var g=db.queryForMap("SELECT k.block_name,g.well_group_name FROM drilling_well_group g JOIN drilling_block k ON k.block_id=g.block_id WHERE g.well_group_id=?",group);names.add(g.get("block_name").toString());names.add(g.get("well_group_name").toString());}
+        if(n.get("well_id")!=null)names.add(db.queryForObject("SELECT well_name FROM drilling_well WHERE well_id=?",String.class,n.get("well_id")));
+        if(n.get("wellbore_id")!=null)names.add(db.queryForObject("SELECT wellbore_name FROM drilling_wellbore WHERE wellbore_id=?",String.class,n.get("wellbore_id")));
+        path=String.join(" / ",names);paths.put(node,path);
+      }
+      row.put("engineering_path",path);applyScopedDisplayName(row);
     }
-    for(var row:rows){row.put("engineering_path",String.join(" / ",paths.getOrDefault(id(row.get("node_id")),List.of())));applyScopedDisplayName(row);}
   }
 
-  private void applyScopedDisplayName(Map<String,Object> row){var properties=obj(row.getOrDefault("file_properties",row.get("properties_json")));String name=Objects.toString(properties.getOrDefault("display_name",properties.get("auto_display_name")),"");if(!name.isBlank())row.put("display_name",name);row.put("file_revision_reason",Objects.toString(properties.getOrDefault("revision_reason",properties.get("note")),""));String primary=Objects.toString(row.get("document_role"),"");if(properties.get("document_roles") instanceof List<?>||EngineeringFileIdentity.ROLES.containsKey(primary))row.put("document_roles",FilePurposes.normalize(properties.get("document_roles"),primary));}
+  private void applyScopedDisplayName(Map<String,Object> row){var properties=obj(row.getOrDefault("file_properties",row.get("properties_json")));String name=Objects.toString(properties.getOrDefault("display_name",properties.get("auto_display_name")),"");if(!name.isBlank())row.put("display_name",name);row.put("file_revision_reason",Objects.toString(properties.getOrDefault("revision_reason",properties.get("note")),""));String primary=Objects.toString(row.get("document_role"),"");if(properties.get("document_roles") instanceof List<?>||FileMetadata.ROLES.containsKey(primary))row.put("document_roles",FilePurposes.normalize(properties.get("document_roles"),primary));}
 
   public List<Map<String,Object>> sourceAssociations(Long sourceId){
-    var rows=db.queryForList("SELECT DISTINCT n.node_id,n.node_type,n.node_name,n.well_group_id,n.well_id,n.wellbore_id,"
-        + "w.well_code,w.well_name,b.wellbore_code,b.wellbore_name,d.document_role,"
-        + "JSON_UNQUOTE(JSON_EXTRACT(df.properties_json,'$.trajectory_kind')) AS trajectory_kind "
-        + "FROM drilling_engineering_document_file df JOIN drilling_engineering_document d ON d.document_id=df.document_id "
-        + "JOIN drilling_engineering_node n ON n.node_id=d.node_id LEFT JOIN drilling_well w ON w.well_id=n.well_id "
-        + "LEFT JOIN drilling_wellbore b ON b.wellbore_id=n.wellbore_id "
-        + "WHERE df.source_id=? AND n.status='ACTIVE' AND JSON_EXTRACT(df.properties_json,'$.canonical_document_file_id') IS NULL AND ("
-        + DrillingDataScope.current().predicate("n.well_group_id")+") ORDER BY n.node_id,d.document_role",sourceId);
+    var file=db.queryForList("SELECT * FROM "+FileSql.FILES+" f WHERE f.file_id=? AND f.status='ACTIVE'",sourceId);
+    if(file.isEmpty())return List.of();var f=file.get(0);
+    Long group=id(f.get("well_group_id"));
+    if(f.get("direct_block_id")!=null){var allowed=db.queryForList("SELECT g.well_group_id FROM drilling_well_group g WHERE g.block_id=? AND ("+DrillingDataScope.current().predicate("g.well_group_id")+") ORDER BY g.well_group_id LIMIT 1",Long.class,f.get("direct_block_id"));if(allowed.isEmpty())return List.of();group=allowed.get(0);}
+    else access(group,false);
+    var n=nodeInWellGroup(group,id(f.get("node_id")),false);
+    var rows=new ArrayList<Map<String,Object>>();
+    for(String purpose:db.queryForList("SELECT purpose_code FROM drilling_file_purpose WHERE file_id=? ORDER BY purpose_code",String.class,sourceId)){var row=new LinkedHashMap<String,Object>(n);row.put("document_role",purpose);rows.add(row);}
     decorateDocumentPaths(rows);
     return rows;
   }
@@ -264,19 +250,7 @@ public class EngineeringLibraryService {
   /** Validate explicit upload ownership before parsing or storing file bytes. */
   @Transactional public Map<String,Object> fileTarget(Long wellGroupId,Long nodeId){
     var target=nodeInWellGroup(wellGroupId,nodeId,true);
-    if(!"ACTIVE".equals(target.get("status"))||Boolean.TRUE.equals(obj(target.getOrDefault("properties",target.get("properties_json"))).get("reference_only")))
-      throw new IllegalArgumentException("请在所属井组选择可编辑的资料目录");
-    if("WELL_GROUP".equals(target.get("node_type"))){
-      // Serialize first use of the wellGroup's file folder. File operations must
-      // not require permission to create wells or change engineering parents.
-      db.queryForList("SELECT well_group_id FROM drilling_well_group WHERE well_group_id=? FOR UPDATE",wellGroupId);
-      var folders=db.queryForList("SELECT node_id FROM drilling_engineering_node WHERE well_group_id=? AND node_type='INBOX' AND well_id IS NULL AND parent_id IS NULL AND status='ACTIVE' ORDER BY node_id LIMIT 1",wellGroupId);
-      if(!folders.isEmpty())return fileTarget(wellGroupId,id(folders.get(0).get("node_id")));
-      return createNode(Map.of("wellGroupId",wellGroupId,"parentId",nodeId,"nodeType","INBOX","name","井组资料","code","INBOX-"+UUID.randomUUID()));
-    }
-    if("BLOCK".equals(target.get("node_type"))) return target;
-    if(nodeId<0||!Set.of("INBOX","WELL","WELLBORE","PLAN","SURVEY").contains(target.get("node_type")))
-      throw new IllegalArgumentException("请选择区块、井组、井、井眼或资料目录");
+    if(!"ACTIVE".equals(target.get("status"))||Boolean.TRUE.equals(obj(target.get("properties_json")).get("reference_only")))throw new IllegalArgumentException("请在所属工程层级管理文件");
     return target;
   }
 
@@ -302,7 +276,7 @@ public class EngineeringLibraryService {
       if(bore.isEmpty())throw new IllegalArgumentException("井眼不属于当前井组");
       access(id(bore.get(0).get("well_group_id")),true);
       registerWellboreReference(wellGroupId,wellboreId);
-      nodeId=db.queryForObject("SELECT MIN(node_id) FROM drilling_engineering_node WHERE well_group_id=? AND wellbore_id=? AND node_type='WELLBORE' AND status='ACTIVE'",Long.class,wellGroupId,wellboreId);
+      nodeId=db.queryForObject("SELECT MIN(node_id) FROM "+FileSql.DIRECTORIES+" drilling_engineering_node WHERE well_group_id=? AND wellbore_id=? AND node_type='WELLBORE' AND status='ACTIVE'",Long.class,wellGroupId,wellboreId);
     }
     var requested=nodeInWellGroup(wellGroupId,nodeId,false);
     var n=Set.of("BLOCK","WELL_GROUP","WELL").contains(requested.get("node_type"))?new LinkedHashMap<String,Object>(requested):fileTarget(wellGroupId,nodeId);
@@ -354,59 +328,31 @@ public class EngineeringLibraryService {
   }
 
   public Map<String,Object> documentContext(Long wellGroupId,Long documentId,boolean write){
-    var documents=db.queryForList("SELECT d.*,n.well_group_id,n.node_type,n.wellbore_id,r.phase FROM drilling_engineering_document d JOIN drilling_engineering_node n ON n.node_id=d.node_id LEFT JOIN drilling_engineering_revision r ON r.revision_id=d.revision_id WHERE d.document_id=?",documentId);
-    if(documents.isEmpty())throw new IllegalArgumentException("资料文件不存在");
-    var result=new LinkedHashMap<String,Object>(documents.get(0));
-    nodeInWellGroup(wellGroupId,id(result.get("node_id")),write);
-    var kinds=new LinkedHashSet<String>();
-    if(Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT","ENGINEERING_REPORT").contains(result.get("document_role"))){
-      if("PLAN".equals(result.get("node_type")))kinds.add("DESIGN");
-      if("SURVEY".equals(result.get("node_type")))kinds.add("ACTUAL");
-      for(var row:db.queryForList("SELECT DISTINCT JSON_UNQUOTE(JSON_EXTRACT(properties_json,'$.trajectory_kind')) AS kind FROM drilling_engineering_document_file WHERE document_id=?",documentId)){
-        String value=Objects.toString(row.get("kind"),"");if(Set.of("DESIGN","ACTUAL").contains(value))kinds.add(value);
-      }
-      if(kinds.isEmpty()&&"PLAN".equals(result.get("phase")))kinds.add("DESIGN");
-      if(kinds.isEmpty()&&"ACTUAL".equals(result.get("phase")))kinds.add("ACTUAL");
-    }
-    if(kinds.size()>1)throw new IllegalArgumentException("该资料的设计与实钻类别冲突，请先核对资料归属");
-    result.put("trajectory_kind",kinds.isEmpty()?null:kinds.iterator().next());
-    result.put("latest_edition_no",db.queryForObject("SELECT COALESCE(MAX(edition_no),0) FROM drilling_engineering_document_file WHERE document_id=?",Integer.class,documentId));
-    var latestFile=db.queryForList("SELECT f.original_name,f.display_name,df.file_label,df.properties_json AS file_properties FROM drilling_engineering_document_file df JOIN drilling_file_source s ON s.source_id=df.source_id JOIN data_file f ON f.file_id=s.file_id WHERE df.document_id=? ORDER BY df.edition_no DESC LIMIT 1",documentId);
-    if(!latestFile.isEmpty())result.putAll(latestFile.get(0));
+    access(wellGroupId,write);
+    var rows=db.queryForList("SELECT f.*,f.file_id document_id,f.file_id source_id,f.edition_no latest_edition_no,f.system_name document_title,COALESCE((SELECT MIN(purpose_code) FROM drilling_file_purpose p WHERE p.file_id=f.file_id),'ENGINEERING_REPORT') document_role FROM "+FileSql.FILES+" f WHERE f.file_id=? AND f.status='ACTIVE'",documentId);
+    if(rows.isEmpty())throw new IllegalArgumentException("文件不存在");var result=rows.get(0);
+    if(!Objects.equals(id(result.get("well_group_id")),wellGroupId)){var groups=db.queryForList("SELECT block_id FROM drilling_well_group WHERE well_group_id=?",wellGroupId);if(result.get("direct_block_id")==null||groups.isEmpty()||!Objects.equals(id(groups.get(0).get("block_id")),id(result.get("direct_block_id"))))throw new IllegalArgumentException("文件不属于所选工程范围");}
+    result.put("node_type",result.get("wellbore_id")!=null?"WELLBORE":result.get("well_id")!=null?"WELL":"WELL_GROUP");
     decorateDocumentPaths(List.of(result));return result;
   }
 
   /** Run before parsing/storing bytes. Hold the document lock until upload commits. */
   public void validateFileEdition(Map<String,Object> target,String sha256){
     if(target==null||target.get("upload_document_id")==null)return;
-    Long document=id(target.get("upload_document_id"));
-    db.queryForList("SELECT document_id FROM drilling_engineering_document WHERE document_id=? FOR UPDATE",document);
-    var duplicate=db.queryForList("SELECT df.edition_no FROM drilling_engineering_document_file df JOIN drilling_file_source s ON s.source_id=df.source_id JOIN data_file f ON f.file_id=s.file_id WHERE df.document_id=? AND f.sha256=?",document,sha256);
-    if(!duplicate.isEmpty())return;
-    var latest=db.queryForList("SELECT edition_no FROM drilling_engineering_document_file WHERE document_id=? ORDER BY edition_no DESC LIMIT 1 FOR UPDATE",document);
-    int current=latest.isEmpty()?0:((Number)latest.get(0).get("edition_no")).intValue();
-    if(current!=((Number)target.get("upload_expected_edition_no")).intValue())throw new ResponseStatusException(HttpStatus.CONFLICT,"该文件已有新版本，请刷新文件版次后重新上传");
+    var rows=db.queryForList("SELECT file_id,edition_no,sha256 FROM "+FileSql.FILES+" data_file WHERE file_id=? FOR UPDATE",target.get("upload_document_id"));
+    if(rows.isEmpty()||!Objects.equals(id(rows.get(0).get("edition_no")),id(target.get("upload_expected_edition_no"))))throw new ResponseStatusException(HttpStatus.CONFLICT,"文件版次已变化，请刷新后重试");
   }
   public Map<String,Object> contents(Long nodeId,String keyword,String role,String trajectoryKind,int page,int size,String sort,String order){
-    var n=node(nodeId,false);size=Math.max(1,Math.min(size,100));page=Math.max(1,page);
-    String where=" FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id JOIN drilling_engineering_file_identity fi ON fi.document_file_id=df.document_file_id JOIN drilling_file_source s ON s.source_id=df.source_id JOIN data_file f ON f.file_id=s.file_id LEFT JOIN drilling_engineering_revision r ON r.revision_id=d.revision_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE df.usage_state<>'DELETED' AND JSON_EXTRACT(df.properties_json,'$.canonical_document_file_id') IS NULL AND d.node_id IN(SELECT node_id FROM scope) AND (?='' OR f.original_name LIKE ? OR d.document_title LIKE ? OR COALESCE(JSON_UNQUOTE(JSON_EXTRACT(df.properties_json,'$.display_name')),f.display_name) LIKE ?) AND (?='' OR JSON_CONTAINS(COALESCE(JSON_EXTRACT(df.properties_json,'$.document_roles'),JSON_ARRAY(d.document_role)),JSON_QUOTE(?))) AND (?='' OR "+FILE_KIND_SQL+"=?)";
-    Object[] args={nodeId,keyword,"%"+keyword+"%","%"+keyword+"%","%"+keyword+"%",role,role,trajectoryKind,trajectoryKind};
-    long total=db.queryForObject(descendants()+"SELECT COUNT(*)"+where,Long.class,args);
-    String column=Map.of("name","f.original_name","date","df.create_time","role","d.document_role").getOrDefault(sort,"df.create_time");
-    var params=new ArrayList<Object>(Arrays.asList(args));params.add(size);params.add((page-1)*size);
-    var files=db.queryForList(descendants()+"SELECT d.*,df.document_file_id,df.edition_no,df.representation_format,df.usage_state AS file_usage_state,df.file_label,df.properties_json AS file_properties,s.source_id,s.well_group_id AS source_well_group_id,s.source_path,s.parse_status,f.file_id,f.original_name,f.display_name,f.sha256,f.file_size,df.create_time,r.business_revision,r.outcome_name,r.phase,n.wellbore_id,n.node_type,"+FILE_KIND_SQL+" AS trajectory_kind,(SELECT MAX(history.edition_no) FROM drilling_engineering_document_file history WHERE history.document_id=d.document_id) AS latest_edition_no"+where+" ORDER BY "+column+("asc".equalsIgnoreCase(order)?" ASC":" DESC")+",df.document_file_id DESC LIMIT ? OFFSET ?",params.toArray());
-    decorateDocumentPaths(files);
-    var revisions=db.queryForList(descendants()+"SELECT r.*,n.node_name,n.node_type,n.wellbore_id,h.revision_id AS published_revision_id,h.survey_version_id AS published_data_id,(SELECT COUNT(*) FROM drilling_engineering_revision_data rd WHERE rd.revision_id=r.revision_id) dataset_count,EXISTS(SELECT 1 FROM drilling_engineering_revision_data rd JOIN drilling_trajectory_head th ON th.survey_version_id=rd.survey_version_id WHERE rd.revision_id=r.revision_id) selected_for_calculation FROM drilling_engineering_revision r JOIN drilling_engineering_node n ON n.node_id=r.node_id LEFT JOIN drilling_engineering_head h ON h.node_id=r.node_id AND h.revision_id=r.revision_id WHERE r.node_id IN(SELECT node_id FROM scope) AND JSON_EXTRACT(r.properties_json,'$.canonical_revision_id') IS NULL ORDER BY r.source_date DESC,r.revision_id DESC",nodeId);
-    return Map.of("node",n,"files",files,"total",total,"revisions",revisions,"trajectoryVersions",trajectoryVersions(id(n.get("well_group_id")),nodeId,false),"children",db.queryForList("SELECT * FROM drilling_engineering_node WHERE parent_id=? AND status='ACTIVE' ORDER BY node_type,node_name",nodeId));
+    var n=node(nodeId,false);return fileContents(id(n.get("well_group_id")),n,keyword,role,page,size,sort,order);
   }
   private List<Map<String,Object>> trajectoryVersions(Long wellGroupId,Long nodeId,boolean fieldScope){
     Collection<?> boreIds;
     if(fieldScope){
       boreIds=db.queryForList("SELECT DISTINCT b.wellbore_id FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id WHERE x.well_group_id=?",Long.class,wellGroupId);
     }else{
-      boreIds=db.queryForList("WITH RECURSIVE scope AS (SELECT node_id FROM drilling_engineering_node WHERE node_id=? UNION ALL SELECT n.node_id FROM drilling_engineering_node n JOIN scope s ON n.parent_id=s.node_id WHERE n.status='ACTIVE') SELECT DISTINCT n.wellbore_id FROM drilling_engineering_node n JOIN scope s ON s.node_id=n.node_id WHERE n.wellbore_id IS NOT NULL",Long.class,nodeId);
+      boreIds=db.queryForList("WITH RECURSIVE scope AS (SELECT node_id FROM "+FileSql.DIRECTORIES+" drilling_engineering_node WHERE node_id=? UNION ALL SELECT n.node_id FROM "+FileSql.DIRECTORIES+" n JOIN scope s ON n.parent_id=s.node_id WHERE n.status='ACTIVE') SELECT DISTINCT n.wellbore_id FROM "+FileSql.DIRECTORIES+" n JOIN scope s ON s.node_id=n.node_id WHERE n.wellbore_id IS NOT NULL",Long.class,nodeId);
       if(boreIds.isEmpty()){
-        var row=db.queryForList("SELECT well_id,node_type FROM drilling_engineering_node WHERE node_id=?",nodeId);
+        var row=db.queryForList("SELECT well_id,node_type FROM "+FileSql.DIRECTORIES+" drilling_engineering_node WHERE node_id=?",nodeId);
         if(!row.isEmpty()&&"WELL".equals(row.get(0).get("node_type")))boreIds=db.queryForList("SELECT wellbore_id FROM drilling_wellbore WHERE well_id=?",Long.class,row.get(0).get("well_id"));
       }
     }
@@ -421,24 +367,26 @@ public class EngineeringLibraryService {
         args.add("PLAN".equals(selected.get("node_type"))?"DESIGN":"ACTUAL");
       }
     }
-    return TrajectoryProvenance.reviewStatus(db,RealtimeDataVersions.businessVersions(db.queryForList("SELECT t.survey_version_id,t.wellbore_id,t.trajectory_kind,t.source_locator,t.content_sha256,t.label,t.revision_note,t.create_time,t.trajectory_version_no AS version_no,t.quality_status,s.parent_version_id,(SELECT pv.trajectory_version_no FROM drilling_trajectory_version pv WHERE pv.survey_version_id=s.parent_version_id) AS parent_version_no,s.quality_summary_json AS realtime_quality_summary,s.import_mode,s.source_format,s.max_md,COALESCE(h.survey_version_id=t.survey_version_id,0) is_current,(SELECT COUNT(*) FROM drilling_trajectory_station st WHERE st.survey_version_id=t.survey_version_id) station_count,w.well_id,w.well_code,w.well_name,b.wellbore_code,b.wellbore_name,k.block_name,fld.well_group_name,f.original_name,f.display_name,COALESCE(sr.status,CASE WHEN s.source_file_id IS NULL THEN 'CONFIRMED' ELSE 'PENDING' END) AS source_review_status FROM drilling_trajectory_version t JOIN drilling_trajectory_version s ON s.survey_version_id=t.survey_version_id JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id LEFT JOIN drilling_well_group fld ON fld.well_group_id=w.well_group_id LEFT JOIN drilling_block k ON k.block_id=fld.block_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=t.wellbore_id AND h.trajectory_kind=t.trajectory_kind LEFT JOIN data_file f ON f.file_id=s.source_file_id LEFT JOIN drilling_file_source sr ON sr.source_id=(SELECT sd.source_id FROM drilling_file_source sd WHERE sd.file_id=s.source_file_id ORDER BY sd.source_id DESC LIMIT 1) WHERE EXISTS(SELECT 1 FROM drilling_well_group_wellbore x WHERE x.well_group_id=? AND x.wellbore_id=t.wellbore_id) AND t.wellbore_id IN ("+marks+")"+kindFilter+" ORDER BY k.block_name,fld.well_group_name,w.well_name,b.wellbore_name,t.trajectory_kind,(t.quality_status='READY') DESC,t.trajectory_version_no DESC",args.toArray())));
+    return TrajectoryProvenance.reviewStatus(db,RealtimeDataVersions.businessVersions(db.queryForList("SELECT t.survey_version_id,t.wellbore_id,t.trajectory_kind,t.source_locator,t.content_sha256,t.label,t.revision_note,t.create_time,t.trajectory_version_no AS version_no,t.quality_status,s.parent_version_id,(SELECT pv.trajectory_version_no FROM drilling_trajectory_version pv WHERE pv.survey_version_id=s.parent_version_id) AS parent_version_no,s.quality_summary_json AS realtime_quality_summary,s.import_mode,s.source_format,s.max_md,COALESCE(h.survey_version_id=t.survey_version_id,0) is_current,(SELECT COUNT(*) FROM drilling_trajectory_station st WHERE st.survey_version_id=t.survey_version_id) station_count,w.well_id,w.well_code,w.well_name,b.wellbore_code,b.wellbore_name,k.block_name,fld.well_group_name,f.original_name,f.display_name,COALESCE(sr.status,CASE WHEN s.source_file_id IS NULL THEN 'CONFIRMED' ELSE 'PENDING' END) AS source_review_status FROM drilling_trajectory_version t JOIN drilling_trajectory_version s ON s.survey_version_id=t.survey_version_id JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id LEFT JOIN drilling_well_group fld ON fld.well_group_id=w.well_group_id LEFT JOIN drilling_block k ON k.block_id=fld.block_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=t.wellbore_id AND h.trajectory_kind=t.trajectory_kind LEFT JOIN "+FileSql.FILES+" f ON f.file_id=s.source_file_id LEFT JOIN "+FileSql.SOURCES+" sr ON sr.source_id=(SELECT sd.source_id FROM "+FileSql.SOURCES+" sd WHERE sd.file_id=s.source_file_id ORDER BY sd.source_id DESC LIMIT 1) WHERE EXISTS(SELECT 1 FROM drilling_well_group_wellbore x WHERE x.well_group_id=? AND x.wellbore_id=t.wellbore_id) AND t.wellbore_id IN ("+marks+")"+kindFilter+" ORDER BY k.block_name,fld.well_group_name,w.well_name,b.wellbore_name,t.trajectory_kind,(t.quality_status='READY') DESC,t.trajectory_version_no DESC",args.toArray())));
   }
   public Map<String,Object> scopedContents(Long wellGroupId,Long nodeId,String keyword,String role,String trajectoryKind,int page,int size,String sort,String order){
-    if(!isScope(nodeId))return contents(nodeId,keyword,role,trajectoryKind,page,size,sort,order);
-    var n=nodeInWellGroup(wellGroupId,nodeId,false);size=Math.max(1,Math.min(size,100));page=Math.max(1,page);
-    boolean blockScope="BLOCK".equals(scopeType(nodeId));
-    String scopeWhere=blockScope?"n.well_group_id IN (SELECT well_group_id FROM drilling_well_group WHERE block_id=?)":"n.well_group_id=?";
-    Object scopeId=blockScope?n.get("block_id"):wellGroupId;
-    String where=" FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id JOIN drilling_engineering_file_identity fi ON fi.document_file_id=df.document_file_id JOIN drilling_file_source s ON s.source_id=df.source_id JOIN data_file f ON f.file_id=s.file_id LEFT JOIN drilling_engineering_revision r ON r.revision_id=d.revision_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE n.status='ACTIVE' AND df.usage_state<>'DELETED' AND JSON_EXTRACT(df.properties_json,'$.canonical_document_file_id') IS NULL AND "+scopeWhere+" AND (?='' OR f.original_name LIKE ? OR d.document_title LIKE ? OR COALESCE(JSON_UNQUOTE(JSON_EXTRACT(df.properties_json,'$.display_name')),f.display_name) LIKE ?) AND (?='' OR JSON_CONTAINS(COALESCE(JSON_EXTRACT(df.properties_json,'$.document_roles'),JSON_ARRAY(d.document_role)),JSON_QUOTE(?))) AND (?='' OR "+FILE_KIND_SQL+"=?)";
-    Object[] args={scopeId,keyword,"%"+keyword+"%","%"+keyword+"%","%"+keyword+"%",role,role,trajectoryKind,trajectoryKind};
-    long total=db.queryForObject("SELECT COUNT(*)"+where,Long.class,args);
-    String column=Map.of("name","f.original_name","date","df.create_time","role","d.document_role").getOrDefault(sort,"df.create_time");
-    var params=new ArrayList<Object>(Arrays.asList(args));params.add(size);params.add((page-1)*size);
-    var files=db.queryForList("SELECT d.*,df.document_file_id,df.edition_no,df.representation_format,df.usage_state AS file_usage_state,df.file_label,df.properties_json AS file_properties,s.source_id,s.well_group_id AS source_well_group_id,s.source_path,s.parse_status,f.file_id,f.original_name,f.display_name,f.sha256,f.file_size,df.create_time,r.business_revision,r.outcome_name,r.phase,n.wellbore_id,n.node_type,"+FILE_KIND_SQL+" AS trajectory_kind,(SELECT MAX(history.edition_no) FROM drilling_engineering_document_file history WHERE history.document_id=d.document_id) AS latest_edition_no"+where+" ORDER BY "+column+("asc".equalsIgnoreCase(order)?" ASC":" DESC")+",df.document_file_id DESC LIMIT ? OFFSET ?",params.toArray());
-    decorateDocumentPaths(files);
-    var revisions=db.queryForList("SELECT r.*,n.node_name,n.node_type,n.wellbore_id,h.revision_id AS published_revision_id,h.survey_version_id AS published_data_id,(SELECT COUNT(*) FROM drilling_engineering_revision_data rd WHERE rd.revision_id=r.revision_id) dataset_count,EXISTS(SELECT 1 FROM drilling_engineering_revision_data rd JOIN drilling_trajectory_head th ON th.survey_version_id=rd.survey_version_id WHERE rd.revision_id=r.revision_id) selected_for_calculation FROM drilling_engineering_revision r JOIN drilling_engineering_node n ON n.node_id=r.node_id LEFT JOIN drilling_engineering_head h ON h.node_id=n.node_id AND h.revision_id=r.revision_id WHERE n.status='ACTIVE' AND "+scopeWhere+" AND JSON_EXTRACT(r.properties_json,'$.canonical_revision_id') IS NULL ORDER BY r.source_date DESC,r.revision_id DESC",scopeId);
-    var children=tree(wellGroupId).stream().filter(x->Objects.equals(x.get("parent_id"),nodeId)).toList();
-    return Map.of("node",n,"files",files,"total",total,"revisions",revisions,"trajectoryVersions",blockScope?List.of():trajectoryVersions(wellGroupId,nodeId,true),"children",children);
+    return fileContents(wellGroupId,nodeInWellGroup(wellGroupId,nodeId,false),keyword,role,page,size,sort,order);
+  }
+  private Map<String,Object> fileContents(Long group,Map<String,Object> n,String keyword,String role,int page,int size,String sort,String order){
+    page=Math.max(1,page);size=Math.max(1,Math.min(100,size));
+    String where=switch(Objects.toString(n.get("node_type"))){case "BLOCK"->"f.block_id=?";case "WELL_GROUP"->"f.well_group_id=?";case "WELL"->"f.well_id=?";default->"f.wellbore_id=?";};
+    Object scope=switch(Objects.toString(n.get("node_type"))){case "BLOCK"->n.get("block_id");case "WELL_GROUP"->group;case "WELL"->n.get("well_id");default->n.get("wellbore_id");};
+    String filter=" FROM "+FileSql.FILES+" f WHERE f.status='ACTIVE' AND "+where+" AND (?='' OR f.system_name LIKE ? OR f.original_name LIKE ?) AND (?='' OR EXISTS(SELECT 1 FROM drilling_file_purpose p WHERE p.file_id=f.file_id AND p.purpose_code=?))";
+    if("BLOCK".equals(n.get("node_type")))filter+=" AND "+FileSql.accessible("f");
+    var args=new ArrayList<Object>(Arrays.asList(scope,keyword,"%"+keyword+"%","%"+keyword+"%",role,role));
+    long total=db.queryForObject("SELECT COUNT(*)"+filter,Long.class,args.toArray());
+    String column=Map.of("name","f.system_name","date","f.create_time","role","f.file_id").getOrDefault(sort,"f.create_time");args.add(size);args.add((page-1)*size);
+    var rows=db.queryForList("SELECT f.*,f.file_id source_id,f.file_id document_id,f.file_id document_file_id,f.file_format representation_format,f.file_status file_usage_state,f.system_name file_label,f.well_group_id source_well_group_id,f.edition_no latest_edition_no,COALESCE((SELECT MIN(purpose_code) FROM drilling_file_purpose p WHERE p.file_id=f.file_id),'ENGINEERING_REPORT') document_role"+filter+" ORDER BY "+column+("asc".equalsIgnoreCase(order)?" ASC":" DESC")+",f.file_id DESC LIMIT ? OFFSET ?",args.toArray());
+    for(var row:rows){if(row.get("direct_block_id")!=null)row.put("source_well_group_id",FileSql.readGroup(db,row,group));row.put("document_roles",db.queryForList("SELECT purpose_code FROM drilling_file_purpose WHERE file_id=? ORDER BY purpose_code",String.class,row.get("file_id")));row.put("file_revision_reason",row.get("revision_reason"));row.put("file_properties",Map.of("display_name",row.get("system_name"),"revision_reason",row.get("revision_reason")));}
+    decorateDocumentPaths(rows);
+    var children=tree(group).stream().filter(x->Objects.equals(id(x.get("parent_id")),id(n.get("node_id")))).toList();
+    var versions="BLOCK".equals(n.get("node_type"))?List.of():trajectoryVersions(group,id(n.get("node_id")),"WELL_GROUP".equals(n.get("node_type")));
+    return Map.of("node",n,"files",rows,"total",total,"revisions",List.of(),"trajectoryVersions",versions,"children",children);
   }
 
   public List<Map<String,Object>> targets(Long wellGroupId, Long wellboreId) {
@@ -552,12 +500,7 @@ public class EngineeringLibraryService {
     db.update("INSERT INTO drilling_trajectory_target_point(well_group_id,wellbore_id,survey_version_id,target_no,md,north,east,tvd,inclination,azimuth,remark,metrics_json,status,create_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,'ACTIVE',?)",wellGroup,bore,version,required(body,"targetNo",64),md,numberOrNull(body.get("north")),numberOrNull(body.get("east")),numberOrNull(body.get("tvd")),numberOrNull(body.get("inclination")),numberOrNull(body.get("azimuth")),Objects.toString(body.get("remark"),""),targetMetrics(body),ShiroUtils.getLoginName());
     return db.queryForMap("SELECT * FROM drilling_trajectory_target_point WHERE target_point_id=LAST_INSERT_ID()");
   }
-  public Map<String,Object> detail(Long revisionId){
-    var r=revision(revisionId,false);
-    r.put("datasets",RealtimeDataVersions.businessVersions(db.queryForList("SELECT rd.*,t.wellbore_id,t.trajectory_kind,t.trajectory_version_no AS version_no,s.import_mode,s.source_format,s.quality_summary_json AS realtime_quality_summary,s.max_md,s.parent_version_id,f.original_name,f.display_name,COALESCE(h.survey_version_id=t.survey_version_id,0) is_current FROM drilling_engineering_revision_data rd JOIN drilling_trajectory_version t ON t.survey_version_id=rd.survey_version_id JOIN drilling_trajectory_version s ON s.survey_version_id=t.survey_version_id LEFT JOIN data_file f ON f.file_id=s.source_file_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=t.wellbore_id AND h.trajectory_kind=t.trajectory_kind WHERE rd.revision_id=? ORDER BY s.survey_version_id",revisionId)));
-    r.put("files",db.queryForList("SELECT d.document_role,df.*,s.source_path,f.original_name,f.display_name,f.sha256 FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id JOIN drilling_engineering_file_identity fi ON fi.document_file_id=df.document_file_id JOIN drilling_file_source s ON s.source_id=df.source_id JOIN data_file f ON f.file_id=s.file_id WHERE (d.revision_id=? OR JSON_CONTAINS(COALESCE(JSON_EXTRACT(df.properties_json,'$.business_revision_ids'),JSON_ARRAY()),JSON_ARRAY(?))) ORDER BY d.document_role,df.edition_no",revisionId,revisionId));
-    r.put("properties",obj(r.remove("properties_json")));return r;
-  }
+
   @Transactional public Map<String,Object> createNode(Map<String,Object>b){
     Long wellGroupId=id(b.get("wellGroupId")),parentId=id(b.get("parentId"));
     if(wellGroupId==null||wellGroupId<=0)throw new IllegalArgumentException("请先选择所属井组");
@@ -579,7 +522,7 @@ public class EngineeringLibraryService {
       }else{
         Long owner=db.queryForObject("SELECT well_group_id FROM drilling_well WHERE well_id=?",Long.class,well);
         if(!wellGroupId.equals(owner))throw new IllegalArgumentException("井不属于所选井组");
-        if(db.queryForObject("SELECT COUNT(*) FROM drilling_engineering_node WHERE well_group_id=? AND node_type='WELL' AND well_id=? AND status='ACTIVE'",Integer.class,wellGroupId,well)>0)throw new IllegalArgumentException("目录中已有该井，请直接选择");
+        if(db.queryForObject("SELECT COUNT(*) FROM "+FileSql.DIRECTORIES+" drilling_engineering_node WHERE well_group_id=? AND node_type='WELL' AND well_id=? AND status='ACTIVE'",Integer.class,wellGroupId,well)>0)throw new IllegalArgumentException("目录中已有该井，请直接选择");
       }
     }else if("WELLBORE".equals(type)){
       well=id(parent.get("well_id"));Long parentBore=id(b.get("parentWellboreId"));
@@ -589,12 +532,11 @@ public class EngineeringLibraryService {
       bore=db.queryForObject("SELECT wellbore_id FROM drilling_wellbore WHERE well_id=? AND wellbore_code=?",Long.class,well,code);
       db.update("INSERT IGNORE INTO drilling_well_group_wellbore(well_group_id,wellbore_id) VALUES(?,?)",wellGroupId,bore);
     }else if(parent!=null){well=id(parent.get("well_id"));bore=id(parent.get("wellbore_id"));}
-    String key=NativeEngineSupport.hash(wellGroupId+":"+storedParent+":"+type+":"+code);
-    db.update("INSERT INTO drilling_engineering_node(node_key,well_group_id,parent_id,node_type,node_name,node_code,well_id,wellbore_id,entity_kind,properties_json,create_by) VALUES(?,?,?,?,?,?,?,?,?,?,?)",key,wellGroupId,storedParent,type,name,code,well,bore,str(b,"entityKind","WELL".equals(type)?"WELL":"UNKNOWN"),JSON.toJSONString(obj(b.get("properties"))),ShiroUtils.getLoginName());
-    Long result=db.queryForObject("SELECT node_id FROM drilling_engineering_node WHERE node_key=?",Long.class,key);logOperation(wellGroupId,"CREATE_ENGINEERING_NODE",Map.of("nodeId",result,"request",b));return node(result,false);
+    if(!Set.of("WELL","WELLBORE").contains(type))throw new IllegalArgumentException("仅可创建井或井眼，文件直接归属实际工程层级");
+    Long result="WELL".equals(type)?well*10+1:bore*10+2;logOperation(wellGroupId,"CREATE_ENGINEERING_NODE",Map.of("nodeId",result,"request",b));return node(result,false);
   }
   @Transactional public Map<String,Object> updateNode(Long nodeId,Map<String,Object>b){
-    var old=node(nodeId,true);db.queryForList("SELECT node_id FROM drilling_engineering_node WHERE node_id=? FOR UPDATE",nodeId);
+    var old=node(nodeId,true);db.queryForList("SELECT node_id FROM "+FileSql.DIRECTORIES+" drilling_engineering_node WHERE node_id=? FOR UPDATE",nodeId);
     old=node(nodeId,true);
     Long wellGroupId=id(old.get("well_group_id"));
     Long requestedParent=b.containsKey("parentId")?id(b.get("parentId")):id(old.get("parent_id"));
@@ -611,14 +553,14 @@ public class EngineeringLibraryService {
     if(Boolean.TRUE.equals(obj(old.get("properties_json")).get("reference_only")))throw new IllegalArgumentException("请在所属井组编辑该井眼");
     String boreStatus=EngineeringNodeHierarchy.engineeringStatus(b.get("engineeringStatus"),Objects.toString(old.get("engineering_status"),"UNKNOWN"));
     if("ARCHIVED".equals(status)||("ABANDONED".equals(boreStatus)&&!"ABANDONED".equals(old.get("engineering_status")))){
-      var bores=db.queryForList("SELECT DISTINCT wellbore_id FROM drilling_engineering_node WHERE (node_id=? OR well_id=?) AND wellbore_id IS NOT NULL",Long.class,nodeId,old.get("well_id"));
+      var bores=db.queryForList("SELECT DISTINCT wellbore_id FROM "+FileSql.DIRECTORIES+" drilling_engineering_node WHERE (node_id=? OR well_id=?) AND wellbore_id IS NOT NULL",Long.class,nodeId,old.get("well_id"));
       for(Long bore:bores)EngineeringUsageGuard.requireBoreAvailable(db,bore);
     }
     if("WELLBORE".equals(old.get("node_type")))EngineeringUsageGuard.requireStatusChange(db,id(old.get("wellbore_id")),Objects.toString(old.get("engineering_status"),"UNKNOWN"),boreStatus);
     if(b.containsKey("engineeringStatus")&&!"WELLBORE".equals(old.get("node_type")))throw new IllegalArgumentException("仅井眼可以设置施工状态");
-    if("ARCHIVED".equals(b.get("status"))&&db.queryForObject("SELECT COUNT(*) FROM drilling_engineering_node WHERE parent_id=? AND status='ACTIVE'",Integer.class,nodeId)>0)throw new IllegalArgumentException("请先归档下级节点");
+    if("ARCHIVED".equals(b.get("status"))&&db.queryForObject("SELECT COUNT(*) FROM "+FileSql.DIRECTORIES+" drilling_engineering_node WHERE parent_id=? AND status='ACTIVE'",Integer.class,nodeId)>0)throw new IllegalArgumentException("请先归档下级节点");
     var props=obj(old.get("properties_json"));props.putAll(obj(b.get("properties")));
-    int changed=db.update("UPDATE drilling_engineering_node SET parent_id=?,node_name=?,node_code=?,properties_json=?,status=?,row_version=row_version+1,update_time=NOW() WHERE node_id=? AND row_version=?",parent,name,code,JSON.toJSONString(props),status,nodeId,id(b.get("expectedVersion")));
+    int changed="WELL".equals(old.get("node_type"))?db.update("UPDATE drilling_well SET well_name=?,well_code=?,catalog_row_version=catalog_row_version+1,update_time=NOW() WHERE well_id=? AND catalog_row_version=?",name,code,old.get("well_id"),id(b.get("expectedVersion"))):db.update("UPDATE drilling_wellbore SET wellbore_name=?,wellbore_code=?,catalog_status=?,catalog_row_version=catalog_row_version+1,update_time=NOW() WHERE wellbore_id=? AND catalog_row_version=?",name,code,status,old.get("wellbore_id"),id(b.get("expectedVersion")));
     if(changed!=1)throw new ResponseStatusException(HttpStatus.CONFLICT,"节点已被他人修改，请刷新");
     if("WELL".equals(old.get("node_type"))){
       Long owner=db.queryForObject("SELECT well_group_id FROM drilling_well WHERE well_id=?",Long.class,old.get("well_id"));access(owner,true);
@@ -640,245 +582,64 @@ public class EngineeringLibraryService {
    * Source files and trajectory versions are retained for audit; deleting a
    * directory only removes its active engineering association. */
   @Transactional public void archiveNode(Long nodeId){
-    var old=node(nodeId,true); if(nodeId<0) throw new IllegalArgumentException("区块和井组请在工程目录中删除");
-    var impact=deletionImpact(id(old.get("well_group_id")),nodeId);
-    if(Boolean.TRUE.equals(impact.get("blocked")))throw new IllegalArgumentException(Objects.toString(impact.get("blockReason"),"该工程节点禁止删除"));
-    var ids=db.queryForList("WITH RECURSIVE scope AS (SELECT node_id FROM drilling_engineering_node WHERE node_id=? UNION ALL SELECT n.node_id FROM drilling_engineering_node n JOIN scope s ON n.parent_id=s.node_id) SELECT node_id FROM scope",Long.class,nodeId);
-    if(ids.isEmpty())throw new IllegalArgumentException("工程节点不存在");
-    String marks=String.join(",",Collections.nCopies(ids.size(),"?"));
-    db.update("UPDATE drilling_engineering_node SET status='ARCHIVED',update_time=NOW() WHERE node_id IN ("+marks+")",ids.toArray());
-    db.update("UPDATE drilling_well w JOIN drilling_engineering_node n ON n.well_id=w.well_id SET w.status='ARCHIVED',w.update_time=NOW() WHERE n.node_id IN ("+marks+") AND n.node_type='WELL' AND w.status<>'ARCHIVED'",ids.toArray());
-    // Removing the last wellbore also removes the now-orphaned well from the
-    // active engineering tree. A well with another active wellbore remains
-    // visible and keeps its parent record.
-    db.update("UPDATE drilling_engineering_node wn JOIN drilling_well w ON w.well_id=wn.well_id LEFT JOIN (SELECT DISTINCT well_id FROM drilling_engineering_node WHERE node_type='WELLBORE' AND status='ACTIVE') active_bore ON active_bore.well_id=w.well_id SET wn.status='ARCHIVED',wn.update_time=NOW() WHERE wn.node_type='WELL' AND wn.status='ACTIVE' AND w.status<>'ARCHIVED' AND active_bore.well_id IS NULL");
-    db.update("UPDATE drilling_well w LEFT JOIN (SELECT DISTINCT well_id FROM drilling_engineering_node WHERE node_type='WELLBORE' AND status='ACTIVE') active_bore ON active_bore.well_id=w.well_id JOIN (SELECT DISTINCT well_id FROM drilling_engineering_node WHERE status='ARCHIVED') archived_node ON archived_node.well_id=w.well_id SET w.status='ARCHIVED',w.update_time=NOW() WHERE w.status<>'ARCHIVED' AND active_bore.well_id IS NULL");
-    logOperation(id(old.get("well_group_id")),"ARCHIVE_ENGINEERING_NODE",Map.of("nodeId",nodeId,"nodeType",old.get("node_type"),"descendantCount",ids.size()));
+    var old=node(nodeId,true);var impact=deletionImpact(id(old.get("well_group_id")),nodeId);
+    if(Boolean.TRUE.equals(impact.get("blocked")))throw new IllegalArgumentException(Objects.toString(impact.get("blockReason")));
+    if("WELL".equals(old.get("node_type"))){db.update("UPDATE drilling_wellbore SET catalog_status='ARCHIVED' WHERE well_id=?",old.get("well_id"));db.update("UPDATE drilling_well SET status='ARCHIVED',update_time=NOW() WHERE well_id=?",old.get("well_id"));}
+    else db.update("UPDATE drilling_wellbore SET catalog_status='ARCHIVED',update_time=NOW() WHERE wellbore_id=?",old.get("wellbore_id"));
+    logOperation(id(old.get("well_group_id")),"ARCHIVE_ENGINEERING_NODE",Map.of("nodeId",nodeId));
   }
   public Map<String,Object> deletionImpact(Long wellGroupId,Long nodeId){
     var n=nodeInWellGroup(wellGroupId,nodeId,false);
-    var ids=db.queryForList("WITH RECURSIVE scope AS (SELECT node_id FROM drilling_engineering_node WHERE node_id=? UNION ALL SELECT n.node_id FROM drilling_engineering_node n JOIN scope s ON n.parent_id=s.node_id) SELECT node_id FROM scope",Long.class,nodeId);
+    var ids=db.queryForList("WITH RECURSIVE scope AS (SELECT node_id FROM "+FileSql.DIRECTORIES+" drilling_engineering_node WHERE node_id=? UNION ALL SELECT n.node_id FROM "+FileSql.DIRECTORIES+" n JOIN scope s ON n.parent_id=s.node_id) SELECT node_id FROM scope",Long.class,nodeId);
     String marks=String.join(",",Collections.nCopies(Math.max(ids.size(),1),"?"));
     var args=ids.isEmpty()?new Object[]{-1L}:ids.toArray();
-    Integer wells=db.queryForObject("SELECT COUNT(DISTINCT well_id) FROM drilling_engineering_node WHERE node_id IN ("+marks+") AND well_id IS NOT NULL",Integer.class,args);
-    Integer drilled=db.queryForObject("SELECT COUNT(DISTINCT w.well_id) FROM drilling_well w LEFT JOIN drilling_wellbore b ON b.well_id=w.well_id WHERE (w.status='COMPLETED' OR b.engineering_status='COMPLETED' OR (b.engineering_status='ABANDONED' AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED'))) AND w.well_id IN (SELECT DISTINCT well_id FROM drilling_engineering_node WHERE node_id IN ("+marks+") AND well_id IS NOT NULL)",Integer.class,args);
-    Integer risky=db.queryForObject("SELECT COUNT(*) FROM anti_collision_result r JOIN anti_collision_task t ON t.task_id=r.task_id WHERE r.sf<=1.5 AND (t.reference_well_id IN (SELECT DISTINCT well_id FROM drilling_engineering_node WHERE node_id IN ("+marks+") AND well_id IS NOT NULL) OR r.neighbor_well_id IN (SELECT DISTINCT well_id FROM drilling_engineering_node WHERE node_id IN ("+marks+") AND well_id IS NOT NULL))",Integer.class,Stream.concat(Arrays.stream(args),Arrays.stream(args)).toArray());
-    var bores=db.queryForList("SELECT DISTINCT wellbore_id FROM drilling_engineering_node WHERE node_id IN ("+marks+") AND wellbore_id IS NOT NULL",Long.class,args);
+    Integer wells=db.queryForObject("SELECT COUNT(DISTINCT well_id) FROM "+FileSql.DIRECTORIES+" drilling_engineering_node WHERE node_id IN ("+marks+") AND well_id IS NOT NULL",Integer.class,args);
+    Integer drilled=db.queryForObject("SELECT COUNT(DISTINCT w.well_id) FROM drilling_well w LEFT JOIN drilling_wellbore b ON b.well_id=w.well_id WHERE (w.status='COMPLETED' OR b.engineering_status='COMPLETED' OR (b.engineering_status='ABANDONED' AND NOT EXISTS(SELECT 1 FROM "+FileSql.DIRECTORIES+" hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED'))) AND w.well_id IN (SELECT DISTINCT well_id FROM "+FileSql.DIRECTORIES+" drilling_engineering_node WHERE node_id IN ("+marks+") AND well_id IS NOT NULL)",Integer.class,args);
+    Integer risky=db.queryForObject("SELECT COUNT(*) FROM anti_collision_result r JOIN anti_collision_task t ON t.task_id=r.task_id WHERE r.sf<=1.5 AND (t.reference_well_id IN (SELECT DISTINCT well_id FROM "+FileSql.DIRECTORIES+" drilling_engineering_node WHERE node_id IN ("+marks+") AND well_id IS NOT NULL) OR r.neighbor_well_id IN (SELECT DISTINCT well_id FROM "+FileSql.DIRECTORIES+" drilling_engineering_node WHERE node_id IN ("+marks+") AND well_id IS NOT NULL))",Integer.class,Stream.concat(Arrays.stream(args),Arrays.stream(args)).toArray());
+    var bores=db.queryForList("SELECT DISTINCT wellbore_id FROM "+FileSql.DIRECTORIES+" drilling_engineering_node WHERE node_id IN ("+marks+") AND wellbore_id IS NOT NULL",Long.class,args);
     String dependencyReason="";for(Long bore:bores){try{EngineeringUsageGuard.requireBoreAvailable(db,bore);}catch(ResponseStatusException e){dependencyReason=e.getReason();break;}}
     boolean blocked=(drilled!=null&&drilled>0)||(risky!=null&&risky>0)||!dependencyReason.isBlank();
     String reason=drilled!=null&&drilled>0?"下辖已有已钻井，禁止删除":risky!=null&&risky>0?"下辖井参与了分离系数≤1.5的防碰关系，禁止删除":dependencyReason;
     return Map.of("node",n,"descendantCount",ids.size(),"wellCount",Objects.requireNonNullElse(wells,0),"drilledWellCount",Objects.requireNonNullElse(drilled,0),"riskRelationCount",Objects.requireNonNullElse(risky,0),"blocked",blocked,"blockReason",reason);
   }
-  @Transactional public Map<String,Object> createRevision(Long nodeId,Map<String,Object>b){
-    var n=node(nodeId,true);if(!Set.of("PLAN","SURVEY").contains(n.get("node_type")))throw new IllegalArgumentException("请先选择具体方案或测斜成果");
-    String label=required(b,"businessRevision",128),note=required(b,"note",1000);
-    String phase=str(b,"phase","SURVEY".equals(n.get("node_type"))?"ACTUAL":"PLAN");
-    if(!Set.of("ACTUAL","PLAN","PROTOTYPE").contains(phase)||("SURVEY".equals(n.get("node_type"))!=phase.equals("ACTUAL")))throw new IllegalArgumentException("来源阶段与成果用途不一致");
-    Long parent=id(b.get("parentRevisionId"));
-    if(parent!=null&&!nodeId.equals(id(revision(parent,false).get("node_id"))))throw new IllegalArgumentException("父修订必须属于同一方案或测斜成果");
-    String key=NativeEngineSupport.hash("MANUAL:"+label);
-    db.update("INSERT INTO drilling_engineering_revision(node_id,revision_key,business_revision,outcome_name,phase,usage_state,parent_revision_id,revision_note,source_date,properties_json,create_by) VALUES(?,?,?,?,?,'DRAFT',?,?,?,?,?)",nodeId,key,label,str(b,"outcomeName",n.get("node_name").toString()),phase,parent,note,b.get("sourceDate"),JSON.toJSONString(Map.of("source","MANUAL")),ShiroUtils.getLoginName());
-    Long rid=db.queryForObject("SELECT revision_id FROM drilling_engineering_revision WHERE node_id=? AND revision_key=?",Long.class,nodeId,key);logOperation(id(n.get("well_group_id")),"CREATE_BUSINESS_REVISION",Map.of("revisionId",rid,"request",b));return detail(rid);
-  }
-  @Transactional public void attachData(Long revisionId,Long version,String label){
-    var r=revision(revisionId,true);var n=node(id(r.get("node_id")),true);
-    var rows=db.queryForList("SELECT t.*,w.well_group_id owner_well_group FROM drilling_trajectory_version t JOIN drilling_trajectory_version s ON s.survey_version_id=t.survey_version_id JOIN drilling_well w ON w.well_id=s.well_id WHERE t.survey_version_id=?",version);
-    if(rows.isEmpty())throw new IllegalArgumentException("数据快照不存在");var t=rows.get(0);access(id(t.get("owner_well_group")),false);
-    String kind="PLAN".equals(n.get("node_type"))?"DESIGN":"ACTUAL";
-    if(!Objects.equals(n.get("wellbore_id"),t.get("wellbore_id"))||!kind.equals(t.get("trajectory_kind")))throw new IllegalArgumentException("数据井眼或用途与业务版本不一致");
-    db.update("INSERT IGNORE INTO drilling_engineering_revision_data(revision_id,survey_version_id,data_label) VALUES(?,?,?)",revisionId,version,label==null?"轨迹数据":label);
-    logOperation(id(n.get("well_group_id")),"LINK_REVISION_DATA",Map.of("revisionId",revisionId,"versionId",version));
-  }
+
+
   @Transactional public void registerImportedTrajectory(Long wellGroupId,Long wellId,Long wellboreId,Long versionId,Long sourceId,String kind,String sourceLabel,String businessRevision,String sourceRole){
-    access(wellGroupId,true);
-    var asset=db.queryForMap("SELECT w.well_id,w.well_code,w.well_name,b.wellbore_id,b.wellbore_code,b.wellbore_name FROM drilling_well w JOIN drilling_wellbore b ON b.well_id=w.well_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.well_group_id=? AND w.well_id=? AND b.wellbore_id=?",wellGroupId,wellId,wellboreId);
-    String nodeType="DESIGN".equals(kind)?"PLAN":"SURVEY";
-    String boreKey=NativeEngineSupport.hash(wellGroupId+":WELLBORE:"+wellboreId);
-    String wellKey=NativeEngineSupport.hash(wellGroupId+":WELL:"+wellId);
-    // Importers and interactive management resolve the same registry entity,
-    // irrespective of the key format used by an earlier importer.
-    var existingWells=db.queryForList("SELECT node_id FROM drilling_engineering_node WHERE well_group_id=? AND node_type='WELL' AND well_id=? AND status='ACTIVE' ORDER BY node_id",wellGroupId,wellId);
-    if(existingWells.isEmpty())db.update("INSERT IGNORE INTO drilling_engineering_node(node_key,well_group_id,parent_id,node_type,node_name,node_code,well_id,wellbore_id,entity_kind,properties_json,create_by) VALUES(?,?,NULL,'WELL',?,?,?,NULL,'WELL','{}',?)",wellKey,wellGroupId,asset.get("well_name"),asset.get("well_code"),wellId,ShiroUtils.getLoginName());
-    Long wellNode=existingWells.isEmpty()?db.queryForObject("SELECT node_id FROM drilling_engineering_node WHERE node_key=?",Long.class,wellKey):id(existingWells.get(0).get("node_id"));
-    var existingBores=db.queryForList("SELECT node_id FROM drilling_engineering_node WHERE well_group_id=? AND node_type='WELLBORE' AND wellbore_id=? AND status='ACTIVE' ORDER BY node_id",wellGroupId,wellboreId);
-    if(existingBores.isEmpty())db.update("INSERT IGNORE INTO drilling_engineering_node(node_key,well_group_id,parent_id,node_type,node_name,node_code,well_id,wellbore_id,entity_kind,properties_json,create_by) VALUES(?,?,?,'WELLBORE',?,?,?,?, 'WELL','{}',?)",boreKey,wellGroupId,wellNode,asset.get("wellbore_name"),asset.get("wellbore_code"),wellId,wellboreId,ShiroUtils.getLoginName());
-    Long boreNode=existingBores.isEmpty()?db.queryForObject("SELECT node_id FROM drilling_engineering_node WHERE node_key=?",Long.class,boreKey):id(existingBores.get(0).get("node_id"));
-    var version=db.queryForMap("SELECT t.trajectory_version_no AS version_no,s.parent_version_id,t.label,t.trajectory_kind,t.reference_json FROM drilling_trajectory_version s JOIN drilling_trajectory_version t ON t.survey_version_id=s.survey_version_id WHERE s.survey_version_id=? AND t.wellbore_id=? AND t.trajectory_kind=?",versionId,wellboreId,kind);
-    String title=sourceLabel==null||sourceLabel.isBlank()?Objects.toString(version.get("label"),asset.get("wellbore_name").toString()):sourceLabel;
-    // A file label is not a new engineering result. Explicit separate plans
-    // use createRevision/createNode; ordinary re-surveys stay in one series.
-    var identity=new LinkedHashMap<String,Object>(obj(obj(version.get("reference_json")).get("source_business_identity")));
-    if(sourceId!=null){var sources=db.queryForList("SELECT s.metadata_json,r.confirmed_json FROM drilling_file_source s LEFT JOIN drilling_file_source r ON r.source_id=s.source_id WHERE s.source_id=?",sourceId);if(!sources.isEmpty()){
-      var metadata=obj(sources.get(0).get("metadata_json"));identity.putAll(SourceImportPolicy.identity(metadata,obj(sources.get(0).get("confirmed_json"))));
-    }}
-    if(identity.get("outcome_name")!=null&&!Objects.toString(identity.get("outcome_name")).isBlank())title=Objects.toString(identity.get("outcome_name"));
-    if((businessRevision==null||businessRevision.isBlank())&&identity.get("business_revision")!=null)businessRevision=identity.get("business_revision").toString();
-    String outcome=SourceImportPolicy.outcome(identity,kind);
-    String nodeKey=NativeEngineSupport.hash(wellGroupId+":"+wellboreId+":"+nodeType+":"+outcome);
-    var existingResults=db.queryForList("SELECT DISTINCT n.node_id FROM drilling_engineering_node n WHERE n.well_group_id=? AND n.wellbore_id=? AND n.node_type=? AND n.status='ACTIVE' AND n.node_name=? ORDER BY n.node_id",wellGroupId,wellboreId,nodeType,outcome);
-    if(existingResults.isEmpty())db.update("INSERT IGNORE INTO drilling_engineering_node(node_key,well_group_id,parent_id,node_type,node_name,node_code,well_id,wellbore_id,entity_kind,properties_json,create_by) VALUES(?,?,?,?,?,?,?,?, 'WELL',?,?)",nodeKey,wellGroupId,boreNode,nodeType,outcome,outcome,wellId,wellboreId,JSON.toJSONString(Map.of("source","SURVEY_IMPORT")),ShiroUtils.getLoginName());
-    Long resultNode=existingResults.isEmpty()?db.queryForObject("SELECT node_id FROM drilling_engineering_node WHERE node_key=?",Long.class,nodeKey):id(existingResults.get(0).get("node_id"));
-    var realtimeSnapshot=db.queryForMap("SELECT quality_summary_json,import_mode FROM drilling_trajectory_version WHERE survey_version_id=?",versionId);
-    var realtimeMetadata=RealtimeDataVersions.summary(realtimeSnapshot.get("quality_summary_json"));
-    Object liveSeries="ACTUAL".equals(kind)&&sourceId==null&&"INCREMENTAL".equals(realtimeSnapshot.get("import_mode"))?realtimeMetadata.get("realtime_series_key"):null;
-    String revisionKey=NativeEngineSupport.hash(liveSeries==null?"SURVEY_VERSION:"+versionId:"REALTIME_DATA:"+liveSeries);
-    // Reuse the business revision for a repeated snapshot, while retaining
-    // an additional original representation when a different source is supplied.
-    var registered=db.queryForList("SELECT DISTINCT r.revision_id FROM drilling_engineering_revision_data rd JOIN drilling_engineering_revision r ON r.revision_id=rd.revision_id WHERE r.node_id=? AND (rd.survey_version_id=? OR r.revision_key=?) AND JSON_EXTRACT(r.properties_json,'$.canonical_revision_id') IS NULL ORDER BY r.revision_id",resultNode,versionId,revisionKey);
-    if(!registered.isEmpty()){
-      if(liveSeries!=null){
-        Long liveRevision=id(registered.get(0).get("revision_id"));
-        db.update("UPDATE drilling_engineering_revision_data SET survey_version_id=? WHERE revision_id=?",versionId,liveRevision);
-        db.update("UPDATE drilling_engineering_revision SET properties_json=JSON_SET(properties_json,'$.survey_version_id',?) WHERE revision_id=?",versionId,liveRevision);
-      }
-      if(sourceId!=null){var body=new LinkedHashMap<String,Object>();body.put("documentRole",sourceRole==null?"TRAJECTORY_DATA":sourceRole);body.put("trajectoryKind",kind);body.put("revisionId",id(registered.get(0).get("revision_id")));body.put("title",title);body.put("fileLabel",title);attachFile(resultNode,sourceId,body);}
-      if(versionId.equals(trajectories.head(wellboreId,kind)))synchronizePublishedRevision(resultNode,id(registered.get(0).get("revision_id")),versionId);
-      return;
+    if(sourceId!=null){
+      var version=db.queryForMap("SELECT source_locator FROM drilling_trajectory_version WHERE survey_version_id=?",versionId);
+      FileDataSources.link(db,sourceId,"drilling_trajectory_version",versionId,Objects.toString(version.get("source_locator"),""));
     }
-    String business=businessRevision==null||businessRevision.isBlank()?"DATA-v"+(liveSeries==null?version.get("version_no"):realtimeMetadata.get("data_version_no")):businessRevision;
-    Long parentRevision=null;Long parentVersion=id(version.get("parent_version_id"));
-    if(parentVersion!=null){var prior=db.queryForList("SELECT rd.revision_id FROM drilling_engineering_revision_data rd JOIN drilling_engineering_revision r ON r.revision_id=rd.revision_id WHERE r.node_id=? AND rd.survey_version_id=?",resultNode,parentVersion);if(!prior.isEmpty())parentRevision=id(prior.get(0).get("revision_id"));}
-    var properties=new LinkedHashMap<String,Object>();properties.put("survey_version_id",versionId);properties.put("trajectory_kind",kind);properties.put("source_business_identity",identity);
-    String sourcePhase=Objects.toString(identity.get("phase"),"");String phase="DESIGN".equals(kind)&&"PROTOTYPE".equals(sourcePhase)?"PROTOTYPE":"DESIGN".equals(kind)?"PLAN":"ACTUAL";
-    db.update("INSERT IGNORE INTO drilling_engineering_revision(node_id,revision_key,business_revision,outcome_name,phase,usage_state,parent_revision_id,properties_json,create_by) VALUES(?,?,?,?,?,'HISTORICAL',?,?,?)",resultNode,revisionKey,business,title,phase,parentRevision,JSON.toJSONString(properties),ShiroUtils.getLoginName());
-    Long revisionId=db.queryForObject("SELECT revision_id FROM drilling_engineering_revision WHERE node_id=? AND revision_key=?",Long.class,resultNode,revisionKey);
-    db.update("INSERT IGNORE INTO drilling_engineering_revision_data(revision_id,survey_version_id,data_label) VALUES(?,?,?)",revisionId,versionId,title);
-    if(sourceId!=null){var body=new LinkedHashMap<String,Object>();body.put("documentRole",sourceRole==null?"TRAJECTORY_DATA":sourceRole);body.put("trajectoryKind",kind);body.put("revisionId",revisionId);body.put("title",title);body.put("fileLabel",title);attachFile(resultNode,sourceId,body);}
-    if(versionId.equals(trajectories.head(wellboreId,kind)))synchronizePublishedRevision(resultNode,revisionId,versionId);
   }
-  private void synchronizePublishedRevision(Long node,Long revision,Long version){
-    String state=db.queryForObject("SELECT usage_state FROM drilling_engineering_revision WHERE revision_id=?",String.class,revision);
-    if(Set.of("FORBIDDEN","UNASSIGNED").contains(state))throw new IllegalArgumentException("该业务版本尚未确认可用，不能自动发布");
-    db.update("UPDATE drilling_engineering_revision SET usage_state='HISTORICAL' WHERE node_id=? AND revision_id<>? AND usage_state='ACTIVE'",node,revision);
-    db.update("UPDATE drilling_engineering_revision SET usage_state='ACTIVE' WHERE revision_id=?",revision);
-    db.update("INSERT INTO drilling_engineering_head(node_id,revision_id,survey_version_id,activated_by) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE revision_id=VALUES(revision_id),survey_version_id=VALUES(survey_version_id),activated_by=VALUES(activated_by),activated_at=NOW()",node,revision,version,ShiroUtils.getLoginName());
-    db.update("UPDATE drilling_engineering_document_file df JOIN drilling_engineering_document d ON d.document_id=df.document_id SET df.usage_state='ACTIVE' WHERE d.revision_id=? AND df.usage_state IN ('DRAFT','HISTORICAL')",revision);
-  }
+
   @Transactional public void registerWellboreReference(Long wellGroupId,Long wellboreId){
     access(wellGroupId,true);
-    var asset=db.queryForMap("SELECT w.well_id,w.well_group_id,w.well_code,w.well_name,b.wellbore_code,b.wellbore_name FROM drilling_wellbore b JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.well_group_id=? AND b.wellbore_id=?",wellGroupId,wellboreId);
-    access(id(asset.get("well_group_id")),false);
-    Long wellId=id(asset.get("well_id"));
-    var wellNodes=db.queryForList("SELECT node_id FROM drilling_engineering_node WHERE well_group_id=? AND well_id=? AND node_type='WELL' AND status='ACTIVE' ORDER BY node_id",wellGroupId,wellId);
-    String wellKey=NativeEngineSupport.hash(wellGroupId+":WELL:"+wellId),boreKey=NativeEngineSupport.hash(wellGroupId+":WELLBORE:"+wellboreId);
-    String properties=JSON.toJSONString(Map.of("reference_only",!wellGroupId.equals(id(asset.get("well_group_id"))),"source_well_group_id",asset.get("well_group_id")));
-    if(wellNodes.isEmpty())db.update("INSERT INTO drilling_engineering_node(node_key,well_group_id,node_type,node_name,node_code,well_id,entity_kind,properties_json,create_by) VALUES(?,?,'WELL',?,?,?,'WELL',?,?) ON DUPLICATE KEY UPDATE status='ACTIVE'",wellKey,wellGroupId,asset.get("well_name"),asset.get("well_code"),wellId,properties,ShiroUtils.getLoginName());
-    Long parent=wellNodes.isEmpty()?db.queryForObject("SELECT node_id FROM drilling_engineering_node WHERE node_key=?",Long.class,wellKey):id(wellNodes.get(0).get("node_id"));
-    if(db.queryForObject("SELECT COUNT(*) FROM drilling_engineering_node WHERE well_group_id=? AND wellbore_id=? AND node_type='WELLBORE' AND status='ACTIVE'",Integer.class,wellGroupId,wellboreId)==0)db.update("INSERT INTO drilling_engineering_node(node_key,well_group_id,parent_id,node_type,node_name,node_code,well_id,wellbore_id,entity_kind,properties_json,create_by) VALUES(?,?,?,'WELLBORE',?,?,?,?,'WELL',?,?) ON DUPLICATE KEY UPDATE status='ACTIVE'",boreKey,wellGroupId,parent,asset.get("wellbore_name"),asset.get("wellbore_code"),wellId,wellboreId,properties,ShiroUtils.getLoginName());
+    if(db.queryForObject("SELECT COUNT(*) FROM drilling_wellbore b JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.well_group_id=? AND b.wellbore_id=?",Integer.class,wellGroupId,wellboreId)!=1)throw new IllegalArgumentException("井眼不属于所选井组的可用范围");
   }
-  @Transactional public Map<String,Object> activate(Long revisionId,Map<String,Object>b){
-    var r=revision(revisionId,true);var n=node(id(r.get("node_id")),true);Long nid=id(n.get("node_id"));
-    db.queryForList("SELECT node_id FROM drilling_engineering_node WHERE node_id=? FOR UPDATE",nid);
-    if(Set.of("FORBIDDEN","UNASSIGNED").contains(r.get("usage_state")))throw new IllegalArgumentException("禁止使用或归属冲突的资料不能发布");
-    Long expected=id(b.get("expectedRevisionId"));
-    var heads=db.queryForList("SELECT * FROM drilling_engineering_head WHERE node_id=?",nid);
-    Long current=heads.isEmpty()?null:id(heads.get(0).get("revision_id"));
-    if(!b.containsKey("expectedRevisionId")||!Objects.equals(current,expected))throw new ResponseStatusException(HttpStatus.CONFLICT,"当前业务版本已变化，请刷新后重新选择");
-    String note=required(b,"note",1000);Long version=id(b.get("surveyVersionId"));
-    if(version!=null){
-      if(db.queryForObject("SELECT COUNT(*) FROM drilling_engineering_revision_data WHERE revision_id=? AND survey_version_id=?",Integer.class,revisionId,version)!=1)throw new IllegalArgumentException("所选数据不属于该业务版本");
-      var t=db.queryForMap("SELECT t.*,b.well_id FROM drilling_trajectory_version t JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id WHERE t.survey_version_id=?",version);
-      if(!Objects.equals(n.get("wellbore_id"),t.get("wellbore_id")))throw new IllegalArgumentException("井眼归属未确认，不能用于计算");
-      trajectories.lockWell(id(t.get("well_id")));
-      trajectories.setHead(id(t.get("wellbore_id")),t.get("trajectory_kind").toString(),version,id(t.get("well_id")));
-    }
-    if(current!=null)db.update("UPDATE drilling_engineering_revision SET usage_state='HISTORICAL',row_version=row_version+1 WHERE revision_id=?",current);
-    db.update("INSERT INTO drilling_engineering_head(node_id,revision_id,survey_version_id,activated_by) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE revision_id=VALUES(revision_id),survey_version_id=VALUES(survey_version_id),activated_by=VALUES(activated_by),activated_at=NOW()",nid,revisionId,version,ShiroUtils.getLoginName());
-    db.update("UPDATE drilling_engineering_revision SET usage_state='ACTIVE',row_version=row_version+1,update_time=NOW() WHERE revision_id=?",revisionId);
-    logOperation(id(n.get("well_group_id")),"PUBLISH_BUSINESS_REVISION",Map.of("revisionId",revisionId,"previous",current==null?0:current,"dataVersionId",version==null?0:version,"note",note));return detail(revisionId);
-  }
+
   @Transactional public Map<String,Object> attachFile(Long nodeId,Long sourceId,Map<String,Object>b){
-    var n=node(nodeId,true);nodeId=EngineeringFileIdentity.canonicalNode(db,nodeId);n=node(nodeId,true);EngineeringFileIdentity.lock(db,nodeId);Long p=id(n.get("well_group_id"));
-    if(!"ACTIVE".equals(n.get("status"))||Boolean.TRUE.equals(obj(n.getOrDefault("properties",n.get("properties_json"))).get("reference_only")))throw new IllegalArgumentException("请在所属井组选择可编辑的资料目录");
-    var sources=db.queryForList("SELECT s.*,f.original_name,f.display_name,f.sha256 FROM drilling_file_source s JOIN data_file f ON f.file_id=s.file_id WHERE s.source_id=?",sourceId);
-    if(sources.isEmpty())throw new IllegalArgumentException("来源文件不存在");var s=sources.get(0);if(p==null)p=id(s.get("well_group_id"));access(id(s.get("well_group_id")),false);
-    // Linking an accessible original is read-only with respect to its owner;
-    // shared multiwell reports do not need another upload or another source.
-    boolean referenceOnly=!p.equals(id(s.get("well_group_id")));
-    String role=required(b,"documentRole",32);
-    String trajectoryKind=str(b,"trajectoryKind","");
-    if("DESIGN".equals(trajectoryKind)&&"TRAJECTORY_DATA".equals(role))role="ENGINEERING_REPORT";
-    if(!EngineeringFileIdentity.ROLES.containsKey(role))throw new IllegalArgumentException("文件用途仅支持工程设计、测斜数据、钻井报表、固井数据、完井数据");
-    if(trajectoryKind.isBlank()&&Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT").contains(role)){
-      if("PLAN".equals(n.get("node_type")))trajectoryKind="DESIGN";
-      if("SURVEY".equals(n.get("node_type")))trajectoryKind="ACTUAL";
-    }
-    validateFileUsage(n,role,trajectoryKind);
-    Long rid=id(b.get("revisionId"));
-    if(rid!=null&&!nodeId.equals(EngineeringFileIdentity.canonicalNode(db,id(revision(rid,true).get("node_id")))))throw new IllegalArgumentException("文件版本与所选成果不属于同一节点");
-    String title=str(b,"title",s.get("original_name").toString());if(title.length()>255)throw new IllegalArgumentException("资料名称过长");
-    Long document=id(b.get("documentId"));
-    if(document==null){
-      var identical=db.queryForList("SELECT d.document_id,d.document_role,df.document_file_id,df.edition_no,df.source_id,df.properties_json FROM drilling_engineering_file_identity i JOIN drilling_engineering_document_file df ON df.document_file_id=i.document_file_id JOIN drilling_engineering_document d ON d.document_id=df.document_id WHERE i.node_id=? AND i.content_sha256=? ORDER BY df.document_file_id",nodeId,s.get("sha256"));
-      if(!identical.isEmpty()){
-        var canonical=identical.get(0);
-        var originalProperties=obj(canonical.get("properties_json"));
-        var combined=new ArrayList<String>(FilePurposes.normalize(originalProperties.get("document_roles"),Objects.toString(canonical.get("document_role"))));
-        combined.addAll(FilePurposes.normalize(b.get("documentRoles"),role));
-        var purposes=FilePurposes.normalize(combined,Objects.toString(canonical.get("document_role")));
-        FilePurposes.check(db,nodeId,((Number)canonical.get("edition_no")).intValue(),id(canonical.get("document_file_id")),purposes);
-        db.update("UPDATE drilling_engineering_document_file SET properties_json=JSON_SET(COALESCE(properties_json,JSON_OBJECT()),'$.document_roles',CAST(? AS JSON)) WHERE document_file_id=?",JSON.toJSONString(purposes),canonical.get("document_file_id"));
-        // Older imports attached once before publication and once against a
-        // revision. Retain both audit relations, but expose one original.
-        for(int i=1;i<identical.size();i++)db.update("UPDATE drilling_engineering_document_file SET properties_json=JSON_SET(COALESCE(properties_json,JSON_OBJECT()),'$.canonical_document_file_id',?) WHERE document_file_id=?",canonical.get("document_file_id"),identical.get(i).get("document_file_id"));
-        if(rid!=null){
-          var revisions=new LinkedHashSet<Long>();Object saved=originalProperties.get("business_revision_ids");if(saved instanceof List<?> values)for(Object value:values)if(id(value)!=null)revisions.add(id(value));revisions.add(rid);
-          db.update("UPDATE drilling_engineering_document_file SET properties_json=JSON_SET(properties_json,'$.business_revision_ids',CAST(? AS JSON)) WHERE document_file_id=?",JSON.toJSONString(revisions),canonical.get("document_file_id"));
-          if(role.equals(canonical.get("document_role")))db.update("UPDATE drilling_engineering_document SET revision_id=? WHERE document_id=?",rid,canonical.get("document_id"));
-        }
-        if(!Objects.equals(id(canonical.get("source_id")),sourceId)&&SourceImportPolicy.currentParser(obj(s.get("metadata_json")))){
-          db.update("UPDATE drilling_engineering_document_file SET source_id=?,properties_json=JSON_SET(properties_json,'$.previous_parse_source_id',?,'$.business_parser_version',?) WHERE document_file_id=?",sourceId,canonical.get("source_id"),SourceImportPolicy.PARSER_VERSION,canonical.get("document_file_id"));
-          canonical.put("source_id",sourceId);
-        }
-        return Map.of("documentId",canonical.get("document_id"),"sourceId",canonical.get("source_id"),"editionNo",canonical.get("edition_no"),"alreadyLinked",true);
-      }
-    }
-    if(document!=null){
-      db.queryForList("SELECT document_id FROM drilling_engineering_document WHERE document_id=? FOR UPDATE",document);
-      var d=documentContext(p,document,true);
-      if(!nodeId.equals(id(d.get("node_id")))||b.containsKey("revisionId")&&!Objects.equals(rid,id(d.get("revision_id"))))throw new IllegalArgumentException("文件历史必须属于同一节点和业务修订");
-      if(!role.equals(d.get("document_role")))throw new IllegalArgumentException("文件新版本不能更改资料用途");
-      String originalKind=Objects.toString(d.get("trajectory_kind"),"");
-      if(!originalKind.isBlank()&&!originalKind.equals(trajectoryKind))throw new IllegalArgumentException("文件新版本不能更改设计或实钻类别");
-      rid=id(d.get("revision_id"));
-    }
-    else{
-      var linked=db.queryForList("SELECT d.document_id FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id WHERE d.node_id=? AND d.revision_id <=> ? AND d.document_role=? AND df.source_id=? AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(df.properties_json,'$.trajectory_kind')),'')=? AND JSON_EXTRACT(df.properties_json,'$.canonical_document_file_id') IS NULL ORDER BY d.document_id",nodeId,rid,role,sourceId,trajectoryKind);
-      if(!linked.isEmpty())document=id(linked.get(0).get("document_id"));
-      else{
-        String key=NativeEngineSupport.hash(nodeId+":"+rid+":"+role+":"+title+(trajectoryKind.isBlank()?"":":"+trajectoryKind));
-        db.update("INSERT IGNORE INTO drilling_engineering_document(document_key,node_id,revision_id,document_role,document_title) VALUES(?,?,?,?,?)",key,nodeId,rid,role,title);
-        document=db.queryForObject("SELECT document_id FROM drilling_engineering_document WHERE document_key=?",Long.class,key);
-      }
-    }
-    db.queryForList("SELECT document_id FROM drilling_engineering_document WHERE document_id=? FOR UPDATE",document);
-    var existing=db.queryForList("SELECT df.document_file_id,df.edition_no FROM drilling_engineering_document_file df JOIN drilling_file_source sd ON sd.source_id=df.source_id JOIN data_file original ON original.file_id=sd.file_id WHERE df.document_id=? AND original.sha256=?",document,s.get("sha256"));
-    if(!existing.isEmpty())return Map.of("documentId",document,"sourceId",sourceId,"editionNo",existing.get(0).get("edition_no"),"alreadyLinked",true);
-    var latest=db.queryForList("SELECT edition_no FROM drilling_engineering_document_file WHERE document_id=? ORDER BY edition_no DESC LIMIT 1 FOR UPDATE",document);
-    int current=latest.isEmpty()?0:((Number)latest.get(0).get("edition_no")).intValue();
-    if(b.containsKey("documentId")&&(!b.containsKey("expectedEditionNo")||id(b.get("expectedEditionNo"))==null||id(b.get("expectedEditionNo")).intValue()!=current))throw new ResponseStatusException(HttpStatus.CONFLICT,"该文件已有新版本，请刷新文件版次后重新上传");
-    int edition=EngineeringFileIdentity.nextEdition(db,nodeId,role);
-    String fileName=EngineeringFileIdentity.defaultName(EngineeringFileIdentity.ownerName(n),role,edition);
-    EngineeringFileIdentity.check(db,nodeId,role,edition,fileName,null);
-    var properties=new LinkedHashMap<String,Object>();properties.put("assignedBy",ShiroUtils.getLoginName());properties.put("note",str(b,"note",""));properties.put("revision_reason",str(b,"note",""));properties.put("display_name",fileName);properties.put("reference_only",referenceOnly);
-    properties.put("name_source","SYSTEM");
-    var purposes=FilePurposes.normalize(b.get("documentRoles"),role);FilePurposes.check(db,nodeId,edition,null,purposes);properties.put("document_roles",purposes);
-    if(!trajectoryKind.isBlank())properties.put("trajectory_kind",trajectoryKind);
-    if(rid!=null)properties.put("business_revision_ids",List.of(rid));
-    db.update("INSERT INTO drilling_engineering_document_file(document_id,source_id,edition_no,representation_format,file_label,properties_json,usage_state) VALUES(?,?,?,?,?,?,'ACTIVE') ON DUPLICATE KEY UPDATE edition_no=VALUES(edition_no),file_label=VALUES(file_label),properties_json=VALUES(properties_json),usage_state=VALUES(usage_state)",document,sourceId,edition,s.get("source_format"),fileName,JSON.toJSONString(properties));
-    Long documentFileId=db.queryForObject("SELECT document_file_id FROM drilling_engineering_document_file WHERE document_id=? AND source_id=?",Long.class,document,sourceId);
-    EngineeringFileIdentity.insert(db,documentFileId,nodeId,role,edition,fileName,Objects.toString(s.get("sha256")));
-    logOperation(p,"ATTACH_ENGINEERING_FILE",Map.of("nodeId",nodeId,"documentId",document,"sourceId",sourceId,"editionNo",edition));return Map.of("documentId",document,"sourceId",sourceId,"editionNo",edition,"alreadyLinked",false);
+    var n=node(nodeId,true);var files=db.queryForList("SELECT file_id,system_name,edition_no FROM "+FileSql.FILES+" data_file WHERE file_id=? FOR UPDATE",sourceId);
+    if(files.isEmpty())throw new IllegalArgumentException("文件不存在");
+    String role=required(b,"documentRole",32);var purposes=FilePurposes.normalize(b.get("documentRoles"),role);
+    int edition=((Number)files.get(0).get("edition_no")).intValue();
+    boolean assigned=db.queryForObject("SELECT COUNT(*) FROM drilling_file_purpose WHERE file_id=?",Integer.class,sourceId)>0;
+    if(!assigned)for(String purpose:purposes)edition=Math.max(edition,FileMetadata.nextEdition(db,nodeId,purpose));
+    String name=Objects.toString(files.get(0).get("system_name"),"");if(!assigned)name=FileMetadata.defaultName(FileMetadata.ownerName(n),role,edition);
+    FileMetadata.lock(db,nodeId);FileMetadata.check(db,nodeId,role,edition,name,sourceId);FilePurposes.check(db,nodeId,edition,sourceId,purposes);
+    FileMetadata.assign(db,sourceId,n);
+    db.update("UPDATE data_file SET system_name=?,edition_no=?,updated_at=NOW() WHERE file_id=?",name,edition,sourceId);
+    for(String purpose:purposes)db.update("INSERT IGNORE INTO drilling_file_purpose(file_id,purpose_code) VALUES(?,?)",sourceId,purpose);
+    return Map.of("documentId",sourceId,"sourceId",sourceId,"editionNo",edition,"alreadyLinked",assigned);
   }
-  public List<Map<String,Object>> documentHistory(Long docId){
-    var d=db.queryForMap("SELECT * FROM drilling_engineering_document WHERE document_id=?",docId);node(id(d.get("node_id")),false);
-    var rows=db.queryForList("SELECT df.*,s.well_group_id AS source_well_group_id,s.source_path,f.original_name,f.display_name,f.sha256 FROM drilling_engineering_document_file df JOIN drilling_file_source s ON s.source_id=df.source_id JOIN data_file f ON f.file_id=s.file_id WHERE document_id=? ORDER BY edition_no DESC",docId);rows.forEach(this::applyScopedDisplayName);return rows;
+  public List<Map<String,Object>> documentHistory(Long wellGroupId,Long fileId){
+    var file=documentContext(wellGroupId,fileId,false);
+    var rows=db.queryForList("SELECT f.*,f.file_id document_file_id,f.file_id source_id,f.file_status usage_state,f.file_format representation_format FROM "+FileSql.FILES+" f WHERE f.node_id=? AND EXISTS(SELECT 1 FROM drilling_file_purpose a JOIN drilling_file_purpose b ON b.purpose_code=a.purpose_code WHERE a.file_id=f.file_id AND b.file_id=?) AND f.status='ACTIVE' ORDER BY f.edition_no DESC",file.get("node_id"),fileId);
+    return rows;
   }
 
   public Map<String,Object> fileProposal(Long wellGroupId,Long nodeId,Map<String,Object> body){
     var scope=nodeInWellGroup(wellGroupId,nodeId,false);String role=required(body,"documentRole",32);
-    if(!EngineeringFileIdentity.ROLES.containsKey(role))throw new IllegalArgumentException("文件用途无效");
-    Long resolved=nodeId>0?EngineeringFileIdentity.canonicalNode(db,nodeId):null;
+    if(!FileMetadata.ROLES.containsKey(role))throw new IllegalArgumentException("文件用途无效");
+    Long resolved=nodeId>0?nodeId:null;
     String well=str(body,"well",""),bore=str(body,"wellbore",""),wellGroup=str(body,"well_group","");
     Long targetWellGroup=wellGroupId;
     if("BLOCK".equals(scope.get("node_type"))&&!wellGroup.isBlank()){
@@ -886,81 +647,47 @@ public class EngineeringLibraryService {
       targetWellGroup=wellGroups.isEmpty()?null:id(wellGroups.get(0).get("well_group_id"));
     }
     if(targetWellGroup!=null&&!well.isBlank()&&!"WELLBORE".equals(scope.get("node_type"))){
-      var matching=db.queryForList("SELECT n.node_id FROM drilling_engineering_node n JOIN drilling_well w ON w.well_id=n.well_id LEFT JOIN drilling_wellbore b ON b.wellbore_id=n.wellbore_id WHERE n.well_group_id=? AND n.status='ACTIVE' AND (w.well_name=? OR w.well_code=?) AND ((?='' AND n.node_type='WELL') OR (?<>'' AND n.node_type='WELLBORE' AND (b.wellbore_name=? OR b.wellbore_code=?))) ORDER BY n.node_id LIMIT 1",targetWellGroup,well,well,bore,bore,bore,bore);
+      var matching=db.queryForList("SELECT n.node_id FROM "+FileSql.DIRECTORIES+" n JOIN drilling_well w ON w.well_id=n.well_id LEFT JOIN drilling_wellbore b ON b.wellbore_id=n.wellbore_id WHERE n.well_group_id=? AND n.status='ACTIVE' AND (w.well_name=? OR w.well_code=?) AND ((?='' AND n.node_type='WELL') OR (?<>'' AND n.node_type='WELLBORE' AND (b.wellbore_name=? OR b.wellbore_code=?))) ORDER BY n.node_id LIMIT 1",targetWellGroup,well,well,bore,bore,bore,bore);
       resolved=matching.isEmpty()?null:id(matching.get(0).get("node_id"));
     }
-    int edition=1;if(resolved!=null)for(String purpose:FilePurposes.normalize(body.get("documentRoles"),role))edition=Math.max(edition,EngineeringFileIdentity.nextEdition(db,resolved,purpose));
-    String asset="WELLBORE".equals(scope.get("node_type"))?EngineeringFileIdentity.ownerName(scope):!bore.isBlank()?EngineeringFileIdentity.ownerName(Map.of("node_type","WELLBORE","node_name",bore,"well_name",well)):!well.isBlank()?well:EngineeringFileIdentity.ownerName(scope);
-    var result=new LinkedHashMap<String,Object>();result.put("file_name",EngineeringFileIdentity.defaultName(asset,role,edition));result.put("file_edition_no",edition);result.put("file_usage_state","ACTIVE");result.put("file_revision_reason",edition==1?"首次导入":"");result.put("resolved_node_id",resolved);result.put("file_unchanged",false);
+    int edition=1;if(resolved!=null)for(String purpose:FilePurposes.normalize(body.get("documentRoles"),role))edition=Math.max(edition,FileMetadata.nextEdition(db,resolved,purpose));
+    String asset="WELLBORE".equals(scope.get("node_type"))?FileMetadata.ownerName(scope):!bore.isBlank()?FileMetadata.ownerName(Map.of("node_type","WELLBORE","node_name",bore,"well_name",well)):!well.isBlank()?well:FileMetadata.ownerName(scope);
+    var result=new LinkedHashMap<String,Object>();result.put("file_name",FileMetadata.defaultName(asset,role,edition));result.put("file_edition_no",edition);result.put("file_usage_state","ACTIVE");result.put("file_revision_reason",edition==1?"首次导入":"");result.put("resolved_node_id",resolved);result.put("file_unchanged",false);
     if(resolved!=null&&body.get("sourceId")!=null){
-      var existing=db.queryForList("SELECT i.*,df.usage_state,df.properties_json FROM drilling_engineering_file_identity i JOIN drilling_engineering_document_file df ON df.document_file_id=i.document_file_id WHERE i.node_id=? AND i.document_role=? AND BINARY i.content_sha256=BINARY (SELECT f.sha256 FROM drilling_file_source s JOIN data_file f ON f.file_id=s.file_id WHERE s.source_id=?)",resolved,role,body.get("sourceId"));
+      var existing=db.queryForList("SELECT i.*,df.usage_state,df.properties_json FROM "+FileSql.FILE_CONSTRAINTS+" i JOIN "+FileSql.DOCUMENT_FILES+" df ON df.document_file_id=i.document_file_id WHERE i.node_id=? AND i.document_role=? AND BINARY i.content_sha256=BINARY (SELECT f.sha256 FROM "+FileSql.SOURCES+" s JOIN "+FileSql.FILES+" f ON f.file_id=s.file_id WHERE s.source_id=?)",resolved,role,body.get("sourceId"));
       if(!existing.isEmpty()){var row=existing.get(0);result.put("file_name",row.get("file_name"));result.put("file_edition_no",row.get("edition_no"));result.put("file_usage_state",row.get("usage_state"));result.put("file_revision_reason",Objects.toString(obj(row.get("properties_json")).get("revision_reason"),""));result.put("file_unchanged",true);}
     }
     return result;
   }
 
-  public void applyFileMetadata(Long documentId,Long sourceId,Map<String,Object> body){
-    var rows=db.queryForList("SELECT df.document_file_id,d.document_role FROM drilling_engineering_document_file df JOIN drilling_engineering_document d ON d.document_id=df.document_id WHERE df.document_id=? AND df.source_id=?",documentId,sourceId);
-    if(rows.size()!=1)throw new IllegalArgumentException("确认后的文件版次无法定位");
-    var metadata=new LinkedHashMap<String,Object>(body);
-    if(body.get("document_role")!=null&&!body.get("document_role").equals(rows.get(0).get("document_role")))for(String key:List.of("file_name","file_edition_no","file_usage_state","file_revision_reason"))metadata.remove(key);
-    EngineeringFileIdentity.metadata(db,id(rows.get(0).get("document_file_id")),metadata);
-  }
+  public void applyFileMetadata(Long documentId,Long sourceId,Map<String,Object> body){FileMetadata.metadata(db,sourceId,body);}
 
   @Transactional public void updateFileStatus(Long wellGroupId,Long documentId,String usageState){updateFileStatus(wellGroupId,documentId,usageState,null);}
   @Transactional public void updateFileStatus(Long wellGroupId,Long documentId,String usageState,Long documentFileId){
-    access(wellGroupId,true);documentContext(wellGroupId,documentId,true);
-    if(!Set.of("ACTIVE","DRAFT","FORBIDDEN").contains(usageState))throw new IllegalArgumentException("文件状态仅支持草稿、启用、禁用");
-    var row=selectedFile(documentId,documentFileId);
-    if(!"ACTIVE".equals(usageState))EngineeringUsageGuard.requireFileUnused(db,id(row.get("file_id")));
-    db.update("UPDATE drilling_engineering_document_file SET usage_state=? WHERE document_file_id=?",usageState,row.get("document_file_id"));
-    logOperation(wellGroupId,"UPDATE_FILE_STATUS",Map.of("documentFileId",row.get("document_file_id"),"usageState",usageState));
+    documentContext(wellGroupId,documentId,true);
+    if(!Set.of("ACTIVE","DRAFT","FORBIDDEN").contains(usageState))throw new IllegalArgumentException("文件状态无效");
+    if(!usageState.equals("ACTIVE"))EngineeringUsageGuard.requireFileUnused(db,documentId);
+    db.update("UPDATE data_file SET file_status=?,updated_at=NOW() WHERE file_id=?",usageState,documentId);
   }
-  private Map<String,Object> selectedFile(Long documentId,Long documentFileId){
-    var rows=db.queryForList("SELECT df.document_file_id,s.file_id FROM drilling_engineering_document_file df JOIN drilling_file_source s ON s.source_id=df.source_id WHERE df.document_id=? AND (? IS NULL OR df.document_file_id=?) AND df.usage_state<>'DELETED' ORDER BY df.edition_no DESC LIMIT 1",documentId,documentFileId,documentFileId);
-    if(rows.isEmpty())throw new IllegalArgumentException("文件版次不存在");return rows.get(0);
-  }
+  private Map<String,Object> selectedFile(Long documentId,Long documentFileId){return Map.of("file_id",documentId,"document_file_id",documentId);}
   public Map<String,Object> fileImpact(Long wellGroupId,Long documentId){return fileImpact(wellGroupId,documentId,null);}
   public Map<String,Object> fileImpact(Long wellGroupId,Long documentId,Long documentFileId){
     documentContext(wellGroupId,documentId,false);return EngineeringUsageGuard.file(db,id(selectedFile(documentId,documentFileId).get("file_id")));
   }
   @Transactional public void deleteDocument(Long wellGroupId,Long documentId){deleteDocument(wellGroupId,documentId,null);}
   @Transactional public void deleteDocument(Long wellGroupId,Long documentId,Long documentFileId){
-    documentContext(wellGroupId,documentId,true);var row=selectedFile(documentId,documentFileId);
-    EngineeringUsageGuard.requireFileUnused(db,id(row.get("file_id")));
-    db.update("DELETE FROM drilling_engineering_file_identity WHERE document_file_id=?",row.get("document_file_id"));
-    db.update("UPDATE drilling_engineering_document_file SET usage_state='DELETED' WHERE document_file_id=?",row.get("document_file_id"));
-    logOperation(wellGroupId,"DELETE_ENGINEERING_DOCUMENT",Map.of("documentId",documentId,"documentFileId",row.get("document_file_id")));
+    documentContext(wellGroupId,documentId,true);EngineeringUsageGuard.requireFileUnused(db,documentId);
+    db.update("DELETE FROM drilling_file_parse_cache WHERE file_id=?",documentId);db.update("DELETE FROM drilling_file_purpose WHERE file_id=?",documentId);
+    db.update("UPDATE data_file SET status='ARCHIVED',updated_at=NOW() WHERE file_id=?",documentId);
+    logOperation(wellGroupId,"DELETE_FILE",Map.of("fileId",documentId));
   }
 
   /** Return each distinct immutable source object below an engineering node. */
-  public List<Map<String,Object>> sourceFilesForExport(Long wellGroupId, Long nodeId) {
-    var selected=nodeInWellGroup(wellGroupId, nodeId, false);
-    if (isScope(nodeId)) {
-      if ("BLOCK".equals(scopeType(nodeId))) {
-        return db.queryForList(
-            "SELECT DISTINCT s.source_id,s.well_group_id AS storage_well_group_id,f.file_id,f.original_name,f.content_type,f.file_size,f.sha256,s.source_path "
-                + "FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id "
-                + "JOIN drilling_file_source s ON s.source_id=df.source_id JOIN data_file f ON f.file_id=s.file_id "
-                + "JOIN drilling_engineering_node n ON n.node_id=d.node_id JOIN drilling_well_group fld ON fld.well_group_id=n.well_group_id "
-                + "WHERE fld.block_id=? AND JSON_EXTRACT(df.properties_json,'$.canonical_document_file_id') IS NULL ORDER BY s.source_id",
-            id(selected.get("block_id")));
-      }
-      return db.queryForList(
-          "SELECT DISTINCT s.source_id,s.well_group_id AS storage_well_group_id,f.file_id,f.original_name,f.content_type,f.file_size,f.sha256,s.source_path "
-              + "FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id "
-              + "JOIN drilling_file_source s ON s.source_id=df.source_id JOIN data_file f ON f.file_id=s.file_id "
-              + "JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE n.well_group_id=? "
-              + "AND JSON_EXTRACT(df.properties_json,'$.canonical_document_file_id') IS NULL ORDER BY s.source_id",
-          wellGroupId);
-    }
-    return db.queryForList(
-        descendants()
-            + "SELECT DISTINCT s.source_id,s.well_group_id AS storage_well_group_id,f.file_id,f.original_name,f.content_type,f.file_size,f.sha256,s.source_path "
-            + "FROM drilling_engineering_document d JOIN drilling_engineering_document_file df ON df.document_id=d.document_id "
-            + "JOIN drilling_file_source s ON s.source_id=df.source_id JOIN data_file f ON f.file_id=s.file_id "
-            + "WHERE d.node_id IN (SELECT node_id FROM scope) "
-            + "AND JSON_EXTRACT(df.properties_json,'$.canonical_document_file_id') IS NULL ORDER BY s.source_id",
-        nodeId);
+  public List<Map<String,Object>> sourceFilesForExport(Long wellGroupId,Long nodeId){
+    var n=nodeInWellGroup(wellGroupId,nodeId,false);String field=switch(Objects.toString(n.get("node_type"))){case "BLOCK"->"block_id";case "WELL_GROUP"->"well_group_id";case "WELL"->"well_id";default->"wellbore_id";};
+    String permission="BLOCK".equals(n.get("node_type"))?" AND "+FileSql.accessible("f"):"";
+    var rows=db.queryForList("SELECT f.*,f.file_id source_id,f.well_group_id storage_well_group_id,f.original_name source_path FROM "+FileSql.FILES+" f WHERE f."+field+"=? AND f.status='ACTIVE'"+permission+" ORDER BY file_id",n.get(field));
+    for(var row:rows)if(row.get("direct_block_id")!=null)row.put("storage_well_group_id",FileSql.readGroup(db,row,wellGroupId));
+    return rows;
   }
 }

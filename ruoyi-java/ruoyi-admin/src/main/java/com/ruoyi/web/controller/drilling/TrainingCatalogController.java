@@ -40,10 +40,10 @@ public class TrainingCatalogController
                 SELECT d.dataset_id, d.well_group_id, d.file_id, d.dataset_name, d.version_no,
                        d.runtime_path, d.schema_json, d.status, d.create_by, d.create_time,
                        f.original_name, f.sha256, f.file_size, f.version_no AS file_version_no
-                  FROM training_dataset d JOIN data_file f ON f.file_id=d.file_id
+                  FROM training_dataset d JOIN @@FILE_SQL_FILES@@ f ON f.file_id=d.file_id
                  WHERE d.well_group_id=? AND d.status='READY' AND f.status='ACTIVE'
                  ORDER BY d.dataset_id DESC
-                """, wellGroupId);
+                """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES), wellGroupId);
     }
 
     @PostMapping("/datasets")
@@ -79,10 +79,10 @@ public class TrainingCatalogController
                 SELECT t.template_id, t.well_group_id, t.file_id, t.template_name, t.runtime_path,
                        t.framework, t.hyperparam_schema_json, t.status, t.create_by, t.create_time,
                        f.original_name, f.sha256, f.file_size, f.version_no AS file_version_no
-                  FROM training_template t JOIN data_file f ON f.file_id=t.file_id
+                  FROM training_template t JOIN @@FILE_SQL_FILES@@ f ON f.file_id=t.file_id
                  WHERE t.well_group_id=? AND t.status='ACTIVE' AND f.status='ACTIVE'
                  ORDER BY t.template_id DESC
-                """, wellGroupId);
+                """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES), wellGroupId);
     }
 
     @PostMapping("/templates")
@@ -113,8 +113,8 @@ public class TrainingCatalogController
     {
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT file_id, file_category, is_template, status, object_key
-                  FROM data_file WHERE file_id=? AND well_group_id=? AND status='ACTIVE'
-                """, fileId, wellGroupId);
+                  FROM @@FILE_SQL_FILES@@ data_file WHERE file_id=? AND well_group_id=? AND status='ACTIVE'
+                """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES), fileId, wellGroupId);
         if (rows.isEmpty()) throw new IllegalArgumentException("file is not accessible in this wellGroupId");
         Map<String, Object> row = rows.get(0);
         if (!category.equalsIgnoreCase(String.valueOf(row.get("file_category"))))

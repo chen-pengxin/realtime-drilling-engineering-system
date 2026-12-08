@@ -47,8 +47,7 @@ export function initialSourceState(row, proposal) {
 export function sourceConfirmation(row, entry, multiple=false) {
   const identity={...(row.reviewData?.metadata?.engineering || row.source?.parsed_engineering || {})}
   if(multiple&&entry.reference?.design_name){identity.outcome_name=entry.reference.design_name;identity.series_name=entry.reference.design_name.replace(/\brev(?:ision)?\s*#?\s*\d+(?:\.\d+)?.*$/i,'').trim()||entry.reference.design_name}
-  const file=multiple?{file_name:entry.file_name,file_edition_no:entry.file_edition_no,file_usage_state:entry.file_usage_state,file_revision_reason:entry.file_revision_reason}
-    :{file_name:row.displayName,file_edition_no:row.editionNo,file_usage_state:row.fileState,file_revision_reason:row.revisionReason}
+  const file={file_name:row.displayName,file_edition_no:row.editionNo,file_usage_state:row.fileState,file_revision_reason:row.revisionReason}
   const result={association_confirmed:true,data_parse_confirmed:true,document_role:entry.document_role||row.role,
     document_roles:[...new Set([entry.document_role||row.role,...(row.roles||[])])],
     trajectory_kind:entry.trajectory_kind||row.kind||'',selected_extraction_id:entry.selected_extraction_id,

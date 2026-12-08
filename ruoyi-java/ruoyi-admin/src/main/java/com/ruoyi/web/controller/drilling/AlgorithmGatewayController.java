@@ -249,7 +249,7 @@ public class AlgorithmGatewayController
     @FunctionalInterface
     private interface RealtimeSender { ResponseEntity<byte[]> send(byte[] body) throws IOException, InterruptedException; }
 
-    private record RealtimeInputCounts(int invalid, int duplicates) {}
+    private record RealtimeInputCounts(int invalid, int duplicates, int late) {}
 
     /** Internal connector worker entry; callers enforce connector/wellGroupId authorization first. */
     public Map<String,Object> ingestConnectorBatch(Map<String,Object> payload, String actor) throws IOException, InterruptedException {
@@ -290,6 +290,7 @@ public class AlgorithmGatewayController
         if (source.isEmpty()) throw new IllegalArgumentException("source is required");
         if(boreId!=null)source += ":wellbore:"+boreId;
         if (source.length() > 255) throw new IllegalArgumentException("source must be at most 255 characters");
+        payload.put("wellbore_id",boreId);
         final String streamSource=source;
         RealtimeInputCounts inputCounts = transactions.execute(tx -> {requireConnectorLease(payload,wellGroupId);return persistRealtimeInputs(payload, wellGroupId, wellId, streamSource);});
 
@@ -321,6 +322,7 @@ public class AlgorithmGatewayController
 
         Map<String, Object> result = parseJsonBody(response.getBody());
         markRealtimeRejectedEvents(result, wellGroupId, wellId, source, events);
+        if(result.get("missing") instanceof List<?> gaps)for(Object item:gaps){var gap=stringMap((Map<?,?>)item);realtimeIssue(wellGroupId,wellId,boreId,"MISSING","MISSING:"+source+":"+JSON.toJSONString(gap),gap,"数据序号缺项："+gap.get("from_sequence")+"～"+gap.get("to_sequence"),"缺失序号已自动标注并登记待回补范围；未伪造或插值生成缺失测点");}
         List<Map<String, Object>> accepted = realtimeEvents(result);
         markRealtimeEventsReady(wellGroupId, wellId, source, accepted);
         accepted.addAll(loadRealtimeReadyEvents(wellGroupId, wellId, source));
@@ -333,6 +335,7 @@ public class AlgorithmGatewayController
         result.put("timings",Map.of("gateway_validation_and_inbox_ms",(normalizerStarted-ingestionStarted)/1_000_000.0,"normalization_roundtrip_ms",(normalizerFinished-normalizerStarted)/1_000_000.0,"deduplication_ms",(persistenceStarted-normalizerFinished)/1_000_000.0,"version_transaction_commit_ms",(System.nanoTime()-persistenceStarted)/1_000_000.0,"gateway_total_ms",(System.nanoTime()-ingestionStarted)/1_000_000.0));
         result.put("duplicate_events", number(result.get("duplicates"), 0.0) + inputCounts.duplicates());
         result.put("gateway_invalid_count", inputCounts.invalid());
+        result.put("gateway_out_of_order_count",inputCounts.late());
         result.put("persisted_survey_version_id", committedVersion);
         result.put("persistence_status", accepted.isEmpty() ? "BUFFERED" :
                 committedVersion == null ? "NO_NEW_STATIONS" : "COMMITTED");
@@ -784,7 +787,7 @@ public class AlgorithmGatewayController
             required.put(surveyId,wellId);
         }
         var parameters=new ArrayList<Object>();parameters.add(wellGroupId);parameters.addAll(required.keySet());
-        var bound=jdbc.queryForList("SELECT tv.survey_version_id,s.well_id FROM drilling_trajectory_version tv JOIN drilling_trajectory_version s ON s.survey_version_id=tv.survey_version_id JOIN drilling_well w ON w.well_id=s.well_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=tv.wellbore_id WHERE x.well_group_id=? AND tv.survey_version_id IN ("+String.join(",",Collections.nCopies(required.size(),"?"))+") AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.well_group_id=w.well_group_id AND en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')",parameters.toArray());
+        var bound=jdbc.queryForList("SELECT tv.survey_version_id,s.well_id FROM drilling_trajectory_version tv JOIN drilling_trajectory_version s ON s.survey_version_id=tv.survey_version_id JOIN drilling_well w ON w.well_id=s.well_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=tv.wellbore_id WHERE x.well_group_id=? AND tv.survey_version_id IN ("+String.join(",",Collections.nCopies(required.size(),"?"))+") AND NOT EXISTS(SELECT 1 FROM "+FileSql.DIRECTORIES+" en WHERE en.well_group_id=w.well_group_id AND en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')",parameters.toArray());
         if(bound.size()!=required.size()||bound.stream().anyMatch(row->!Objects.equals(required.get(requiredLongFromValue(row.get("survey_version_id"))),requiredLongFromValue(row.get("well_id")))))throw new IllegalArgumentException("井眼和轨迹版本必须属于当前井场，且不能为待钻救援井");
         if(!TrajectoryProvenance.confirmedVersions(jdbc,required.keySet()).containsAll(required.keySet()))throw new IllegalArgumentException("轨迹来源尚未确认，不可评价");
         // A network scan may intentionally use a selected subset of wellGroupId
@@ -825,10 +828,10 @@ public class AlgorithmGatewayController
                   JOIN drilling_trajectory_version tv ON tv.survey_version_id=s.survey_version_id
                  WHERE EXISTS(SELECT 1 FROM drilling_well_group_wellbore x WHERE x.well_group_id=? AND x.wellbore_id=tv.wellbore_id)
                    AND w.well_id=? AND s.survey_version_id=?
-                   AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.well_group_id=w.well_group_id
+                   AND NOT EXISTS(SELECT 1 FROM @@FILE_SQL_DIRECTORIES@@ en WHERE en.well_group_id=w.well_group_id
                      AND en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF'
                      AND en.status='ACTIVE')
-                """, Integer.class, wellGroupId, wellId, surveyId);
+                """ .replace("@@FILE_SQL_DIRECTORIES@@",FileSql.DIRECTORIES), Integer.class, wellGroupId, wellId, surveyId);
         if (count == null || count == 0)
             throw new IllegalArgumentException("井眼和轨迹版本必须属于当前井场，且不能为待钻救援井");
         // Live snapshots have no uploaded source_file_id. Validate their
@@ -1171,10 +1174,10 @@ public class AlgorithmGatewayController
                 SELECT COUNT(*) FROM drilling_well w
                   JOIN drilling_trajectory_version v ON v.well_id=w.well_id AND v.is_current='1'
                  WHERE w.well_group_id=? AND w.well_id=? AND w.status <> 'ARCHIVED'
-                   AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.well_group_id=w.well_group_id
+                   AND NOT EXISTS(SELECT 1 FROM @@FILE_SQL_DIRECTORIES@@ en WHERE en.well_group_id=w.well_group_id
                      AND en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF'
                      AND en.status='ACTIVE')
-                """, Integer.class, wellGroupId, wellId);
+                """ .replace("@@FILE_SQL_DIRECTORIES@@",FileSql.DIRECTORIES), Integer.class, wellGroupId, wellId);
         if (count == null || count == 0)
             throw new IllegalArgumentException("realtime ingest requires an active survey version for this well");
     }
@@ -1187,15 +1190,19 @@ public class AlgorithmGatewayController
             throw new IllegalArgumentException("events must be an array");
         int invalidCount = 0;
         int duplicates = 0;
-        if (!(rawEvents instanceof List<?> events)) return new RealtimeInputCounts(0, 0);
+        int lateCount = 0;
+        if (!(rawEvents instanceof List<?> events)) return new RealtimeInputCounts(0, 0, 0);
+        // The live trajectory is append-only. Disorder is quarantined before normalization,
+        // including disorder inside one delivery; sorting must not silently publish it.
+        Double newestMd=jdbc.queryForObject("SELECT MAX(v.max_md) FROM drilling_trajectory_head h JOIN drilling_trajectory_version v ON v.survey_version_id=h.survey_version_id WHERE h.wellbore_id=? AND h.trajectory_kind='ACTUAL'",Double.class,payload.get("wellbore_id"));
         for (Object raw : events)
         {
             if (!(raw instanceof Map<?, ?> sourceEvent))
             {
                 invalidCount++;
-                businessEvents.quality(wellGroupId, wellId, null, "INVALID",
-                        "INVALID:" + source + ":NON_OBJECT:" + invalidCount,
-                        Map.of("value", raw == null ? "null" : String.valueOf(raw)), "实时事件必须是对象");
+                realtimeIssue(wellGroupId, wellId, optionalLong(payload.get("wellbore_id")), "INVALID",
+                        "INVALID:" + source + ":NON_OBJECT:" + String.valueOf(raw),
+                        Map.of("value", raw == null ? "null" : String.valueOf(raw)), "实时事件必须是对象", "已自动隔离并标注非对象报文，未提交正式测点");
                 continue;
             }
             Map<String, Object> event = new LinkedHashMap<>();
@@ -1213,16 +1220,20 @@ public class AlgorithmGatewayController
                 double md = eventNumber(event, "md", "measured_depth", "measuredDepth");
                 double inclination = eventNumber(event, "inclination", "inc");
                 double azimuth = eventNumber(event, "azimuth", "azi");
+                for(String field:List.of("north","east","northing","easting","offset_north","offset_east","offset_n","offset_e","tvd","dogleg","dls","curvature","dogleg_angle","build_rate","turn_rate","horizontal_length","total_displacement","closure_distance","closure_azimuth","toolface","toolface_deg","rpm","wob","rop","flow_rate","flow","standpipe_pressure","pressure","temperature","gamma","resistivity","gravity_x","gravity_y","gravity_z","magnetic_x","magnetic_y","magnetic_z","total_gravity","total_magnetic","shock","vibration","torque","mud_density","viscosity","plastic_viscosity","apparent_viscosity"))
+                    if(event.get(field)!=null)eventNumber(event,field);
                 if (md < 0 || inclination < 0 || inclination > 180 || azimuth < 0 || azimuth >= 360)
-                    throw new IllegalArgumentException("realtime MD, inclination or azimuth is outside its valid range");
+                    throw new IllegalArgumentException("非法测点：测深="+md+" m（应≥0），井斜角="+inclination+"°（应为0～180），方位角="+azimuth+"°（应为0～360且不含360）");
             } catch (IllegalArgumentException ex) {
-                businessEvents.quality(wellGroupId, wellId, null, "INVALID", "INVALID:" + source + ":" + JSON.toJSONString(event), event, ex.getMessage());
+                String type=missingRealtimeFields(event).isEmpty()?"INVALID":"MISSING";
+                realtimeIssue(wellGroupId,wellId,optionalLong(payload.get("wellbore_id")),type,type+":"+source+":"+JSON.toJSONString(event),event,type.equals("MISSING")?"缺少必填字段："+String.join("、",missingRealtimeFields(event)):ex.getMessage(),"已自动隔离该记录，保留原始报文及异常标注；未提交正式测点，未自动补值");
                 invalidCount++;
                 continue;
             }
             String key = realtimeEventKey(source, wellId, event);
             if(jdbc.update("INSERT IGNORE INTO drilling_realtime_event_identity(well_group_id,well_id,source_name,event_key) VALUES(?,?,?,?)",wellGroupId,wellId,source,key)==0){
                 duplicates++;
+                realtimeIssue(wellGroupId,wellId,optionalLong(payload.get("wellbore_id")),"DUPLICATE","DUPLICATE:"+source+":"+key,event,"来源、井眼与事件键重复："+key,"已自动隔离重复输入并标注，保留首条记录，未重复写入正式测点");
                 continue;
             }
             int inserted = jdbc.update("""
@@ -1230,12 +1241,19 @@ public class AlgorithmGatewayController
                         (well_group_id, well_id, source_name, event_key, raw_event_json, status)
                     VALUES (?, ?, ?, ?, ?, 'PENDING')
                     """, wellGroupId, wellId, source, key, JSON.toJSONString(event));
+            if(inserted>0){
+                double md=eventNumber(event,"md","measured_depth","measuredDepth");
+                if(newestMd!=null && md<newestMd){
+                    updateRealtimeEvent(wellGroupId,wellId,source,key,"LATE","接收井深 "+md+" m 小于已接收或已提交最大井深 "+newestMd+" m",null);
+                    lateCount++;
+                }else newestMd=md;
+            }
             if (inserted == 0) {
                 duplicates++;
-                businessEvents.quality(wellGroupId, wellId, null, "DUPLICATE", "DUPLICATE:"+source+":"+key, event, "重复事件已忽略，原记录保留");
+                realtimeIssue(wellGroupId,wellId,optionalLong(payload.get("wellbore_id")),"DUPLICATE","DUPLICATE:"+source+":"+key,event,"事件键重复："+key,"已自动隔离重复输入并标注，保留首条记录，未重复写入正式测点");
             }
         }
-        return new RealtimeInputCounts(invalidCount, duplicates);
+        return new RealtimeInputCounts(invalidCount, duplicates, lateCount);
     }
 
     private void markRealtimeRejectedEvents(Map<String, Object> result, Long wellGroupId, Long wellId,
@@ -1262,7 +1280,7 @@ public class AlgorithmGatewayController
                 if (!(item instanceof Map<?, ?> raw)) continue;
                 Map<String, Object> event = stringMap(raw);
                 updateRealtimeEvent(wellGroupId, wellId, source, realtimeEventKey(source, wellId, event),
-                        "LATE", "outside the emitted MD watermark; retained for audit", null);
+                        "LATE", "测点井深早于已提交水位，已移入隔离记录", null);
             }
         }
     }
@@ -1328,7 +1346,7 @@ public class AlgorithmGatewayController
             if (eventNumber(event, "md") <= maxMd)
             {
                 updateRealtimeEvent(wellGroupId, wellId, eventSource, eventKey,
-                        "CONFLICT", "station MD does not extend the current survey version", null);
+                        "LATE", "测点井深未超过当前实钻轨迹末端井深："+maxMd, null);
                 continue;
             }
             additionByMd.put(mdKey, event);
@@ -1463,11 +1481,27 @@ public class AlgorithmGatewayController
     private void updateRealtimeEvent(Long wellGroupId, Long wellId, String source, String eventKey,
                                      String status, String message, Long surveyVersionId)
     {
-        jdbc.update("""
+        int changed=jdbc.update("""
                 UPDATE drilling_realtime_ingest_event
                    SET status=?, status_message=?, survey_version_id=?, resolved_time=CURRENT_TIMESTAMP
                  WHERE well_group_id=? AND well_id=? AND source_name=? AND event_key=? AND status IN ('PENDING','READY')
                 """, status, message, surveyVersionId, wellGroupId, wellId, source, eventKey);
+        if(changed>0&&Set.of("INVALID","LATE","CONFLICT","DUPLICATE").contains(status)){
+            var raw=jdbc.queryForMap("SELECT event_id,raw_event_json FROM drilling_realtime_ingest_event WHERE well_group_id=? AND well_id=? AND source_name=? AND event_key=?",wellGroupId,wellId,source,eventKey);
+            Long bore=null;int index=source.lastIndexOf(":wellbore:");if(index>=0)bore=optionalLong(source.substring(index+10));
+            String type=status.equals("LATE")?"OUT_OF_ORDER":status.equals("DUPLICATE")?"DUPLICATE":"INVALID";
+            realtimeIssue(wellGroupId,wellId,bore,type,"EVENT:"+raw.get("event_id"),SourceRegistryController.obj(raw.get("raw_event_json")),message,"已自动隔离并标注该记录，未覆盖当前轨迹，未写入本次新增正式测点");
+        }
+    }
+
+    private static List<String> missingRealtimeFields(Map<String,Object> event){
+        var fields=new ArrayList<String>();
+        for(String[] names:new String[][]{{"md","measured_depth","measuredDepth"},{"inclination","inc"},{"azimuth","azi"}}){Object value=first(event,names);if(value==null||value.toString().isBlank())fields.add(names[0]);}
+        return fields;
+    }
+    private void realtimeIssue(Long group,Long well,Long bore,String type,String origin,Map<String,Object> event,String reason,String action){
+        var raw=new LinkedHashMap<String,Object>();raw.put("event",event);raw.put("wellbore_id",bore);raw.put("processing_action",action);
+        businessEvents.quality(group,well,null,type,origin,raw,reason);
     }
 
     private void markRealtimeEventsReady(Long wellGroupId, Long wellId, String source,
@@ -1560,8 +1594,10 @@ public class AlgorithmGatewayController
     {
         Object value = first(event, names);
         if (value == null) throw new IllegalArgumentException(names[0] + " is required for each realtime event");
-        double number = number(value, Double.NaN);
-        if (!Double.isFinite(number)) throw new IllegalArgumentException(names[0] + " must be finite");
+        double number;
+        try { number=number(value, Double.NaN); }
+        catch (IllegalArgumentException invalid) { throw new IllegalArgumentException("字段 "+names[0]+" 必须为有效数值，实际值："+value); }
+        if (!Double.isFinite(number)) throw new IllegalArgumentException("字段 "+names[0]+" 必须为有限数值，实际值："+value);
         return number;
     }
 

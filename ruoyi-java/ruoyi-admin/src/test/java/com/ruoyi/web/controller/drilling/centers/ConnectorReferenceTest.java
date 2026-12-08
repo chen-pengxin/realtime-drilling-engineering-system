@@ -6,6 +6,14 @@ import org.junit.jupiter.api.Test;
 import java.nio.file.*;
 
 class ConnectorReferenceTest {
+  @Test void invalidOffsetsRemainAvailableForQuarantineWithoutBlockingFollowingRows(){
+    for(Object north:List.of("bad",Double.NaN,Double.POSITIVE_INFINITY)){
+      var invalid=Map.<String,Object>of("md",101.,"inclination",3.,"azimuth",30.,"north",north,"coordinates_are_offsets",true);
+      var valid=Map.<String,Object>of("md",102.,"inclination",3.,"azimuth",30.,"north",2.,"coordinates_are_offsets",true);
+      var rows=ConnectorCenterController.gridRecords(List.of(invalid,valid),Map.of("wellhead_north",1000.),Map.of());
+      assertEquals(north,rows.get(0).get("north"));assertEquals(1002.,rows.get(1).get("north"));
+    }
+  }
   @Test void offsetFlagOnlyRequiresWellheadAxesActuallyReceived() {
     var attitude=Map.<String,Object>of("md",101.,"inclination",3.,"azimuth",30.,"coordinates_are_offsets",true);
     var result=ConnectorCenterController.gridRecords(List.of(attitude),Map.of(),Map.of()).get(0);

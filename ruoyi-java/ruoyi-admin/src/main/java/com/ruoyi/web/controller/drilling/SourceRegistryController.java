@@ -269,11 +269,11 @@ public class SourceRegistryController {
         LEFT JOIN drilling_trajectory_head d ON d.wellbore_id=b.wellbore_id AND d.trajectory_kind='DESIGN'
         LEFT JOIN drilling_trajectory_version av ON av.survey_version_id=a.survey_version_id
         LEFT JOIN drilling_trajectory_version dv ON dv.survey_version_id=d.survey_version_id
-        WHERE x.well_group_id=? AND w.status<>'ARCHIVED' AND LEFT(w.well_code,17)<>'__ARCHIVED_ALIAS_' AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED')
-          AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.well_group_id=w.well_group_id
+        WHERE x.well_group_id=? AND w.status<>'ARCHIVED' AND LEFT(w.well_code,17)<>'__ARCHIVED_ALIAS_' AND NOT EXISTS(SELECT 1 FROM @@FILE_SQL_DIRECTORIES@@ hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED')
+          AND NOT EXISTS(SELECT 1 FROM @@FILE_SQL_DIRECTORIES@@ en WHERE en.well_group_id=w.well_group_id
             AND en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')
         ORDER BY w.well_code,b.wellbore_code
-        """,
+        """ .replace("@@FILE_SQL_DIRECTORIES@@",FileSql.DIRECTORIES),
         wellGroupId);
   }
 
@@ -366,7 +366,7 @@ public class SourceRegistryController {
     return db.queryForList(
         "SELECT b.wellbore_id,b.wellbore_code,w.well_code,w.well_name FROM drilling_wellbore b JOIN"
             + " drilling_well w ON w.well_id=b.well_id WHERE w.status<>'ARCHIVED' AND"
-            + " NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.well_group_id=w.well_group_id"
+            + " NOT EXISTS(SELECT 1 FROM "+FileSql.DIRECTORIES+" en WHERE en.well_group_id=w.well_group_id"
             + " AND en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE') AND ("
             + DrillingDataScope.current().predicate("w.well_group_id")
             + ") AND NOT EXISTS(SELECT 1 FROM drilling_well_group_wellbore x WHERE x.well_group_id=? AND"
@@ -413,10 +413,10 @@ public class SourceRegistryController {
         LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=t.wellbore_id AND h.trajectory_kind=t.trajectory_kind
         LEFT JOIN drilling_trajectory_version p ON p.survey_version_id=s.parent_version_id
         LEFT JOIN drilling_trajectory_revision r ON r.survey_version_id=t.survey_version_id
-        LEFT JOIN data_file f ON f.file_id=s.source_file_id
-        LEFT JOIN drilling_file_source sr ON sr.source_id=(SELECT sd.source_id FROM drilling_file_source sd WHERE sd.file_id=s.source_file_id ORDER BY sd.source_id DESC LIMIT 1)
+        LEFT JOIN @@FILE_SQL_FILES@@ f ON f.file_id=s.source_file_id
+        LEFT JOIN @@FILE_SQL_SOURCES@@ sr ON sr.source_id=(SELECT sd.source_id FROM @@FILE_SQL_SOURCES@@ sd WHERE sd.file_id=s.source_file_id ORDER BY sd.source_id DESC LIMIT 1)
         WHERE t.wellbore_id=? AND (?='' OR t.trajectory_kind=?) ORDER BY t.trajectory_version_no DESC
-        """,
+        """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES) .replace("@@FILE_SQL_SOURCES@@",FileSql.SOURCES),
         wellboreId,
         kind,
         kind)));
@@ -437,9 +437,9 @@ public class SourceRegistryController {
             FROM drilling_trajectory_version t JOIN drilling_trajectory_version s ON s.survey_version_id=t.survey_version_id
             LEFT JOIN drilling_trajectory_revision r ON r.survey_version_id=t.survey_version_id
             LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=t.wellbore_id AND h.trajectory_kind=t.trajectory_kind
-            LEFT JOIN drilling_file_source sr ON sr.source_id=(SELECT sd.source_id FROM drilling_file_source sd WHERE sd.file_id=s.source_file_id ORDER BY sd.source_id DESC LIMIT 1)
+            LEFT JOIN @@FILE_SQL_SOURCES@@ sr ON sr.source_id=(SELECT sd.source_id FROM @@FILE_SQL_SOURCES@@ sd WHERE sd.file_id=s.source_file_id ORDER BY sd.source_id DESC LIMIT 1)
             WHERE t.survey_version_id=?
-            """,
+            """ .replace("@@FILE_SQL_SOURCES@@",FileSql.SOURCES),
             versionId);
     if (rows.isEmpty()) throw new IllegalArgumentException("轨迹版本不存在");
     TrajectoryProvenance.reviewStatus(db,rows);
@@ -524,7 +524,7 @@ public class SourceRegistryController {
     var reference=new LinkedHashMap<String,Object>(obj(selected.get("reference")));
     var keys=List.of("latitude","longitude","wellhead_north","wellhead_east","crs","ground_elevation_m","meridian_convergence","magnetic_declination");
     if(keys.stream().allMatch(key->reference.get(key)!=null)||selected.get("source_file_id")==null)return reference;
-    var originals=db.queryForList("SELECT well_group_id,original_name FROM data_file WHERE file_id=?",selected.get("source_file_id"));
+    var originals=db.queryForList("SELECT well_group_id,original_name FROM "+FileSql.FILES+" data_file WHERE file_id=?",selected.get("source_file_id"));
     if(!originals.isEmpty())try {
       var file=originals.get(0);
       var inspected=engine.inspect(file.get("original_name").toString(),files.readBytes(id(file.get("well_group_id")),id(selected.get("source_file_id"))));
@@ -611,9 +611,9 @@ public class SourceRegistryController {
     pageSize = Math.max(1, Math.min(100, pageSize));
     pageNum = Math.max(1, pageNum);
     String where =
-        " FROM drilling_file_source s JOIN data_file f ON f.file_id=s.file_id"
-            + " LEFT JOIN drilling_file_source sr ON sr.well_group_id=s.well_group_id AND sr.source_id=s.source_id WHERE"
-            + (includeAccessible ? " ("+DrillingDataScope.current().predicate("s.well_group_id")+")" : " s.well_group_id=?")
+        " FROM "+FileSql.SOURCES+" s JOIN "+FileSql.FILES+" f ON f.file_id=s.file_id"
+            + " LEFT JOIN "+FileSql.SOURCES+" sr ON sr.well_group_id=s.well_group_id AND sr.source_id=s.source_id WHERE"
+            + (includeAccessible ? " ("+DrillingDataScope.current().predicate("s.well_group_id")+")" : " "+FileSql.inGroup("s")+"")
             + " AND (f.original_name LIKE ? OR f.display_name LIKE ?) AND (?='' OR s.parse_status=?)";
     var args = new ArrayList<Object>();
     if(!includeAccessible)args.add(wellGroupId);
@@ -660,10 +660,10 @@ public class SourceRegistryController {
       var attached=staging ? Map.<String,Object>of("alreadyLinked",false) : engineeringLibrary.attachFile(id(target.get("node_id")),sourceId,association);
       result.put("document_id",staging?null:attached.get("documentId"));result.put("edition_no",staging?null:attached.get("editionNo"));result.put("file_unchanged",attached.get("alreadyLinked"));
       if (staging) { result.put("trajectory_status", "PENDING_CONFIRMATION"); }
-      if(Boolean.TRUE.equals(target.get("defer_trajectory"))&&!Boolean.TRUE.equals(attached.get("alreadyLinked")))db.update("UPDATE drilling_engineering_document_file SET usage_state='DRAFT' WHERE document_id=? AND source_id=? AND edition_no=?",attached.get("documentId"),sourceId,attached.get("editionNo"));
+      if(Boolean.TRUE.equals(target.get("defer_trajectory"))&&!Boolean.TRUE.equals(attached.get("alreadyLinked")))db.update("UPDATE data_file SET file_status='DRAFT' WHERE file_id=? AND file_id=? AND edition_no=?",attached.get("documentId"),sourceId,attached.get("editionNo"));
       if(!staging&&!Boolean.TRUE.equals(attached.get("alreadyLinked"))){
         String generated=engineeringSystemName(target,role,kind,((Number)attached.get("editionNo")).intValue());
-        if(generated!=null)db.update("UPDATE data_file SET display_name=? WHERE file_id=?",generated,source.get("file_id"));
+        if(generated!=null)db.update("UPDATE data_file SET system_name=? WHERE file_id=?",generated,source.get("file_id"));
       }
       if(!Boolean.TRUE.equals(attached.get("alreadyLinked")) && target.get("wellbore_id")!=null && !kind.isBlank() && !Boolean.TRUE.equals(target.get("defer_trajectory"))) {
         var publication=db.execute((org.springframework.jdbc.core.ConnectionCallback<java.sql.Savepoint>) connection->connection.setSavepoint());
@@ -674,7 +674,7 @@ public class SourceRegistryController {
             result.put("trajectory_version_no",version.get("version_no"));
             result.put("trajectory_status","CONFIRMED");
             String generated=engineeringSystemName(target,role,kind,((Number)version.get("version_no")).intValue());
-            if(generated!=null) db.update("UPDATE data_file SET display_name=? WHERE file_id=?",generated,source.get("file_id"));
+            if(generated!=null) db.update("UPDATE data_file SET system_name=? WHERE file_id=?",generated,source.get("file_id"));
           }
           db.execute((org.springframework.jdbc.core.ConnectionCallback<Void>) connection->{connection.releaseSavepoint(publication);return null;});
         } catch (RuntimeException autoImportFailure) {
@@ -687,7 +687,7 @@ public class SourceRegistryController {
         }
       }
     }
-    var file=db.queryForMap("SELECT original_name,display_name FROM data_file WHERE file_id=?",source.get("file_id"));
+    var file=db.queryForMap("SELECT original_name,display_name FROM "+FileSql.FILES+" data_file WHERE file_id=?",source.get("file_id"));
     result.put("original_name",file.get("original_name"));result.put("display_name",file.get("display_name"));
     Map<String,Object> parsedMetadata=obj(source.get("metadata_json"));
     result.put("parsed_metadata",parsedMetadata);
@@ -695,7 +695,7 @@ public class SourceRegistryController {
     result.put("import_scope_type",parsedMetadata.get("import_scope_type"));
     result.put("import_scope_id",parsedMetadata.get("import_scope_id"));
     result.put("associations",engineeringLibrary.sourceAssociations(sourceId));
-    result.put("review_status",db.queryForObject("SELECT status FROM drilling_file_source WHERE well_group_id=? AND source_id=?",String.class,wellGroupId,sourceId));
+    result.put("review_status",db.queryForObject("SELECT status FROM "+FileSql.SOURCES+" drilling_file_source WHERE well_group_id=? AND source_id=?",String.class,wellGroupId,sourceId));
     if(target!=null)result.put("upload_node_id",target.get("node_id"));
     return target!=null&&Boolean.TRUE.equals(target.get("defer_trajectory"))?SourceReviewSummary.compact(result):result;
   }
@@ -705,9 +705,9 @@ public class SourceRegistryController {
    * fallback for documents with incomplete source metadata. */
   @SuppressWarnings("unchecked")
   private Map<String,Object> autoCreateTrajectoryVersion(Long wellGroupId,Map<String,Object> target,Long sourceId,String kind) {
-    var entries=SourceRegistrySupport.orderedRows(db.queryForList("SELECT extraction_id,payload_json FROM drilling_import_candidate WHERE source_id=?",sourceId),"extraction_id");
+    var entries=SourceRegistrySupport.orderedRows(db.queryForList("SELECT extraction_id,payload_json FROM "+FileSql.CANDIDATES+" drilling_import_candidate WHERE source_id=?",sourceId),"extraction_id");
     Map<String,Object> chosen=null; Long extractionId=null;
-    Long storageWellGroup=db.queryForObject("SELECT well_group_id FROM drilling_file_source WHERE source_id=?",Long.class,sourceId);
+    Long storageWellGroup=db.queryForObject("SELECT well_group_id FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=?",Long.class,sourceId);
     var review=sourceReview(storageWellGroup,sourceId);var confirmed=obj(review.get("confirmed"));
     Long selectedExtraction=id(confirmed.get("selected_extraction_id"));
     // A design's detailed points are its canonical geometry; its nodes are
@@ -721,9 +721,9 @@ public class SourceRegistryController {
     // engineering defaults to yesterday's published measurement version.
     // Parameter revisions are explicit operations, separate from file reuse.
     if(!Boolean.TRUE.equals(confirmed.get("reference_edited"))){
-      String hash=db.queryForObject("SELECT f.sha256 FROM drilling_file_source s JOIN data_file f ON f.file_id=s.file_id WHERE s.source_id=?",String.class,sourceId);
+      String hash=db.queryForObject("SELECT f.sha256 FROM "+FileSql.SOURCES+" s JOIN "+FileSql.FILES+" f ON f.file_id=s.file_id WHERE s.source_id=?",String.class,sourceId);
       String role=Objects.toString(confirmed.get("document_role"),"DESIGN".equals(kind)?"ENGINEERING_REPORT":"TRAJECTORY_DATA");
-      var previous=db.queryForList("SELECT DISTINCT t.survey_version_id,t.trajectory_version_no AS version_no,COALESCE(h.survey_version_id=t.survey_version_id,0) is_current FROM drilling_engineering_file_identity i JOIN drilling_engineering_node n ON n.node_id=i.node_id JOIN drilling_engineering_document_file df ON df.document_file_id=i.document_file_id JOIN drilling_file_source original ON original.source_id=df.source_id JOIN drilling_file_source reviewed ON reviewed.source_id=original.source_id AND reviewed.status='CONFIRMED' JOIN drilling_trajectory_version s ON s.source_file_id=original.file_id JOIN drilling_trajectory_version t ON t.survey_version_id=s.survey_version_id AND t.wellbore_id=n.wellbore_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=t.wellbore_id AND h.trajectory_kind=t.trajectory_kind WHERE n.wellbore_id=? AND i.document_role=? AND i.content_sha256=? AND t.trajectory_kind=? AND t.quality_status='READY' AND t.source_locator <=> ? AND JSON_UNQUOTE(JSON_EXTRACT(t.reference_json,'$.business_parser_version'))=? ORDER BY is_current DESC,version_no DESC",target.get("wellbore_id"),role,hash,kind,chosen.get("locator"),SourceImportPolicy.PARSER_VERSION);
+      var previous=db.queryForList("SELECT DISTINCT t.survey_version_id,t.trajectory_version_no AS version_no,COALESCE(h.survey_version_id=t.survey_version_id,0) is_current FROM "+FileSql.FILE_CONSTRAINTS+" i JOIN "+FileSql.DIRECTORIES+" n ON n.node_id=i.node_id JOIN "+FileSql.DOCUMENT_FILES+" df ON df.document_file_id=i.document_file_id JOIN "+FileSql.SOURCES+" original ON original.source_id=df.source_id JOIN "+FileSql.SOURCES+" reviewed ON reviewed.source_id=original.source_id AND reviewed.status='CONFIRMED' JOIN drilling_trajectory_version s ON s.source_file_id=original.file_id JOIN drilling_trajectory_version t ON t.survey_version_id=s.survey_version_id AND t.wellbore_id=n.wellbore_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=t.wellbore_id AND h.trajectory_kind=t.trajectory_kind WHERE n.wellbore_id=? AND i.document_role=? AND i.content_sha256=? AND t.trajectory_kind=? AND t.quality_status='READY' AND t.source_locator <=> ? AND JSON_UNQUOTE(JSON_EXTRACT(t.reference_json,'$.business_parser_version'))=? ORDER BY is_current DESC,version_no DESC",target.get("wellbore_id"),role,hash,kind,chosen.get("locator"),SourceImportPolicy.PARSER_VERSION);
       if(!previous.isEmpty()){
         var reused=new LinkedHashMap<String,Object>(previous.get(0));reused.put("duplicate",true);reused.put("unchanged",true);
         sourceContents.imported(extractionId,reused.get("survey_version_id"));
@@ -768,8 +768,8 @@ public class SourceRegistryController {
     Object well=target.get("well_id"); if(well==null)return null;
     String wellName=db.queryForObject("SELECT well_name FROM drilling_well WHERE well_id=?",String.class,well);
     Long bore=id(target.get("wellbore_id"));
-    String asset=bore==null?wellName:EngineeringFileIdentity.ownerName(Map.of("node_type","WELLBORE","well_name",wellName,"wellbore_name",db.queryForObject("SELECT wellbore_name FROM drilling_wellbore WHERE wellbore_id=?",String.class,bore)));
-    return EngineeringFileIdentity.defaultName(asset==null||asset.isBlank()?"井":asset,role,version);
+    String asset=bore==null?wellName:FileMetadata.ownerName(Map.of("node_type","WELLBORE","well_name",wellName,"wellbore_name",db.queryForObject("SELECT wellbore_name FROM drilling_wellbore WHERE wellbore_id=?",String.class,bore)));
+    return FileMetadata.defaultName(asset==null||asset.isBlank()?"井":asset,role,version);
   }
 
   private Map<String,Object> importSource(Long wellGroupId,MultipartFile file,
@@ -790,21 +790,21 @@ public class SourceRegistryController {
     // A repeated file edition does not create another original merely because
     // the local upload filename changed. The retained edition keeps its name.
     if(target!=null&&target.get("upload_document_id")!=null){
-      var repeated=db.queryForList("SELECT sd.source_id FROM drilling_engineering_document_file df JOIN drilling_file_source sd ON sd.source_id=df.source_id JOIN data_file f ON f.file_id=sd.file_id WHERE df.document_id=? AND f.sha256=? ORDER BY df.edition_no DESC LIMIT 1",target.get("upload_document_id"),hash);
+      var repeated=db.queryForList("SELECT sd.source_id FROM "+FileSql.DOCUMENT_FILES+" df JOIN "+FileSql.SOURCES+" sd ON sd.source_id=df.source_id JOIN "+FileSql.FILES+" f ON f.file_id=sd.file_id WHERE df.document_id=? AND f.sha256=? ORDER BY df.edition_no DESC LIMIT 1",target.get("upload_document_id"),hash);
       if(!repeated.isEmpty()){
         Long sourceId=id(repeated.get(0).get("source_id"));
-        return timedSourceReuse(wellGroupId,db.queryForMap("SELECT * FROM drilling_file_source WHERE source_id=?",sourceId),target,documentRole,trajectoryKind,name,file,importStarted);
+        return timedSourceReuse(wellGroupId,db.queryForMap("SELECT * FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=?",sourceId),target,documentRole,trajectoryKind,name,file,importStarted);
       }
     }
     if(target!=null&&target.get("wellbore_id")!=null){
-      var sameTrajectory=db.queryForList("SELECT sd.source_id FROM drilling_engineering_document_file df JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id JOIN drilling_file_source sd ON sd.source_id=df.source_id JOIN data_file f ON f.file_id=sd.file_id WHERE sd.well_group_id=? AND n.wellbore_id=? AND f.sha256=? AND d.document_role=? AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(df.properties_json,'$.trajectory_kind')),CASE n.node_type WHEN 'PLAN' THEN 'DESIGN' WHEN 'SURVEY' THEN 'ACTUAL' END)=? ORDER BY df.edition_no DESC LIMIT 1",wellGroupId,target.get("wellbore_id"),hash,documentRole,trajectoryKind);
-      if(!sameTrajectory.isEmpty())return timedSourceReuse(wellGroupId,db.queryForMap("SELECT * FROM drilling_file_source WHERE source_id=?",sameTrajectory.get(0).get("source_id")),target,documentRole,trajectoryKind,name,file,importStarted);
+      var sameTrajectory=db.queryForList("SELECT sd.source_id FROM "+FileSql.DOCUMENT_FILES+" df JOIN "+FileSql.DOCUMENTS+" d ON d.document_id=df.document_id JOIN "+FileSql.DIRECTORIES+" n ON n.node_id=d.node_id JOIN "+FileSql.SOURCES+" sd ON sd.source_id=df.source_id JOIN "+FileSql.FILES+" f ON f.file_id=sd.file_id WHERE sd.well_group_id=? AND n.wellbore_id=? AND f.sha256=? AND d.document_role=? AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(df.properties_json,'$.trajectory_kind')),CASE n.node_type WHEN 'PLAN' THEN 'DESIGN' WHEN 'SURVEY' THEN 'ACTUAL' END)=? ORDER BY df.edition_no DESC LIMIT 1",wellGroupId,target.get("wellbore_id"),hash,documentRole,trajectoryKind);
+      if(!sameTrajectory.isEmpty())return timedSourceReuse(wellGroupId,db.queryForMap("SELECT * FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=?",sameTrajectory.get(0).get("source_id")),target,documentRole,trajectoryKind,name,file,importStarted);
     }
     var existing =
         db.queryForList(
             "SELECT s.source_id,s.file_id,s.well_group_id,s.source_path,s.source_key,s.source_format,s.parse_status,s.metadata_json,s.diagnostics_json,s.create_time,s.create_time AS source_created_at,f.original_name,f.display_name,f.sha256,f.file_size"
-                + " FROM drilling_file_source s JOIN data_file f ON f.file_id=s.file_id"
-                + " WHERE s.well_group_id=? AND f.sha256=? AND BINARY f.original_name=BINARY ? AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(s.metadata_json,'$.import_scope_id')),'')=? LIMIT 1",
+                + " FROM "+FileSql.SOURCES+" s JOIN "+FileSql.FILES+" f ON f.file_id=s.file_id"
+                + " WHERE "+FileSql.inGroup("s")+" AND f.sha256=? AND BINARY f.original_name=BINARY ? AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(s.metadata_json,'$.import_scope_id')),'')=? LIMIT 1",
             wellGroupId,
             hash,name,Objects.toString(importScopeId,""));
     if (!existing.isEmpty()) {
@@ -822,7 +822,7 @@ public class SourceRegistryController {
     long storageStarted=System.nanoTime();
     var stored = files.upload(wellGroupId, file, "SURVEY", "SOURCE_DOCUMENT", null, false);
     Long fid = id(stored.containsKey("file_id") ? stored.get("file_id") : stored.get("fileId"));
-    if(alias!=null)db.update("UPDATE data_file SET display_name=? WHERE file_id=?",alias,fid);
+    if(alias!=null)db.update("UPDATE data_file SET system_name=? WHERE file_id=?",alias,fid);
     String sourceKey=NativeEngineSupport.hash(name+":"+hash+":"+Objects.toString(importScopeId,"")+":"+relativePath);
     var sourceMetadata = obj(parsed.get("metadata"));
     if (importScope != null) sourceMetadata.putAll(importScope);
@@ -848,36 +848,20 @@ public class SourceRegistryController {
       String textExcerpt = Objects.toString(excerpt, "");
       sourceMetadata.put("text_excerpt", textExcerpt.substring(0, Math.min(textExcerpt.length(), 250000)));
     }
-    db.update(
-        "INSERT INTO"
-            + " drilling_file_source(file_id,well_group_id,source_path,source_key,source_format,parse_status,metadata_json,diagnostics_json)"
-            + " VALUES(?,?,?,?,?,?,?,?)",
-        fid,
-        wellGroupId,
-        relativePath,
-        sourceKey,
-        parsed.get("format"),
-        parsed.get("status"),
-        JSON.toJSONString(sourceMetadata),
-        JSON.toJSONString(parsed.get("diagnostics")));
-    Long source =
-        db.queryForObject(
-            "SELECT source_id FROM drilling_file_source WHERE well_group_id=? AND source_key=?",
-            Long.class,
-            wellGroupId,
-            sourceKey);
+    FileRecordStore.source(db,fid,wellGroupId,relativePath,sourceKey,parsed.get("format"),parsed.get("status"),JSON.toJSONString(sourceMetadata),JSON.toJSONString(parsed.get("diagnostics")));
+    Long source=fid;
     // Parsing only proposes identities.  The engineer's explicit review
     // confirmation is the write gate that creates missing directory nodes.
     saveInspectedContent(source,parsed);
     var timings=new LinkedHashMap<String,Object>(obj(parsed.get("timings")));
     timings.put("gateway_parse_roundtrip_ms",parsingMs);timings.put("original_and_parse_database_ms",(System.nanoTime()-storageStarted)/1_000_000.0);
     timings.put("upload_service_ms",(System.nanoTime()-importStarted)/1_000_000.0);
-    db.update("UPDATE drilling_file_source SET metadata_json=JSON_SET(metadata_json,'$.import_timings',CAST(? AS JSON)) WHERE source_id=?",JSON.toJSONString(timings),source);
+    FileRecordStore.metadataField(db,source,"import_timings",timings);
     logOperation(
         wellGroupId,
         "IMPORT_SOURCE",
         Map.of("sourceId", source, "sha256", Objects.toString(parsed.get("sha256"))));
-    var uploaded=finishSourceUpload(wellGroupId,db.queryForMap("SELECT * FROM drilling_file_source WHERE source_id=?", source),target,documentRole,trajectoryKind);uploaded.put("timings",timings);return uploaded;
+    var uploaded=finishSourceUpload(wellGroupId,db.queryForMap("SELECT * FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=?", source),target,documentRole,trajectoryKind);uploaded.put("timings",timings);return uploaded;
   }
 
   private Map<String,Object> timedSourceReuse(Long wellGroupId,Map<String,Object> source,Map<String,Object> target,String role,String kind,String name,MultipartFile file,long started) throws Exception {
@@ -887,15 +871,15 @@ public class SourceRegistryController {
       // New parser/scope gets a new staged parse, while the archived bytes,
       // canonical file edition and already-published snapshots stay intact.
       String key=NativeEngineSupport.hash(source.get("file_id")+":"+SourceImportPolicy.PARSER_VERSION+":"+scope+":"+SurveyVersionMetadata.canonical(engine.parserCustomUnits()));
-      var staged=db.queryForList("SELECT * FROM drilling_file_source WHERE well_group_id=? AND source_key=?",wellGroupId,key);
+      var staged=db.queryForList("SELECT * FROM "+FileSql.SOURCES+" drilling_file_source WHERE well_group_id=? AND source_key=?",wellGroupId,key);
       if(!staged.isEmpty())source=staged.get(0);
       else {
         String path=Objects.toString(source.get("source_path"),name);long parseStarted=System.nanoTime();var parsed=engine.inspect(path,file.getBytes());refreshTimings.putAll(obj(parsed.get("timings")));refreshTimings.put("gateway_parse_roundtrip_ms",(System.nanoTime()-parseStarted)/1_000_000.0);long storedAt=System.nanoTime();
         var metadata=new LinkedHashMap<String,Object>(oldMetadata);metadata.putAll(obj(parsed.get("metadata")));metadata.put("engineering",parsed.get("engineering"));metadata.remove("confirmed_engineering");metadata.remove("review_status");metadata.remove("original_engineering_tables");
         if(target!=null){metadata.put("import_scope_id",scope);metadata.put("import_scope_type",target.get("node_type"));metadata.put("import_scope_path",target.get("engineering_path"));int depth=Map.of("BLOCK",1,"WELL_GROUP",2,"WELL",3,"WELLBORE",4).getOrDefault(Objects.toString(target.get("node_type")),4),rank=0;for(String level:List.of("block","well_group","well","wellbore")){metadata.remove("import_scope_"+level+"_id");if(++rank<=depth&&target.get(level+"_id")!=null)metadata.put("import_scope_"+level+"_id",target.get(level+"_id"));}}
         metadata.put("document_role",role);if(!kind.isBlank())metadata.put("trajectory_kind",kind);
-        db.update("INSERT IGNORE INTO drilling_file_source(file_id,well_group_id,source_path,source_key,source_format,parse_status,metadata_json,diagnostics_json) VALUES(?,?,?,?,?,?,?,?)",source.get("file_id"),wellGroupId,path,key,parsed.get("format"),parsed.get("status"),JSON.toJSONString(metadata),JSON.toJSONString(parsed.get("diagnostics")));
-        source=db.queryForMap("SELECT * FROM drilling_file_source WHERE well_group_id=? AND source_key=?",wellGroupId,key);
+        FileRecordStore.source(db,source.get("file_id"),wellGroupId,path,key,parsed.get("format"),parsed.get("status"),JSON.toJSONString(metadata),JSON.toJSONString(parsed.get("diagnostics")));
+        source=db.queryForMap("SELECT * FROM "+FileSql.SOURCES+" drilling_file_source WHERE well_group_id=? AND source_key=?",wellGroupId,key);
             saveInspectedContent(id(source.get("source_id")),parsed);
         refreshed=true;refreshTimings.put("original_and_parse_database_ms",(System.nanoTime()-storedAt)/1_000_000.0);
       }
@@ -960,8 +944,8 @@ public class SourceRegistryController {
     read(wellGroupId);
     sourceContents.ensure(sourceId);
     return SourceRegistrySupport.orderedRows(db.queryForList(
-        "SELECT e.* FROM drilling_import_candidate e JOIN drilling_file_source s ON"
-            + " s.source_id=e.source_id WHERE s.well_group_id=? AND e.source_id=?",
+        "SELECT e.* FROM "+FileSql.CANDIDATES+" e JOIN "+FileSql.SOURCES+" s ON"
+            + " s.source_id=e.source_id WHERE "+FileSql.inGroup("s")+" AND e.source_id=?",
         wellGroupId,
         sourceId),"extraction_id");
   }
@@ -971,7 +955,7 @@ public class SourceRegistryController {
   public org.springframework.http.ResponseEntity<org.springframework.core.io.InputStreamResource> original(
       @PathVariable Long wellGroupId, @PathVariable Long sourceId) throws java.io.IOException {
     read(wellGroupId);
-    var rows=db.queryForList("SELECT file_id FROM drilling_file_source WHERE source_id=? AND well_group_id=?",sourceId,wellGroupId);
+    var rows=db.queryForList("SELECT file_id FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=? AND "+FileSql.inGroup("drilling_file_source"),sourceId,wellGroupId);
     if(rows.isEmpty()) throw new IllegalArgumentException("来源文件不存在");
     return files.download(wellGroupId,id(rows.get(0).get("file_id")));
   }
@@ -982,7 +966,7 @@ public class SourceRegistryController {
   public Map<String,Object> mapSource(@PathVariable Long wellGroupId,@PathVariable Long sourceId,
       @RequestBody Map<String,Object> selection) throws java.io.IOException {
     write(wellGroupId);
-    var rows=db.queryForList("SELECT s.file_id,f.original_name FROM drilling_file_source s JOIN data_file f ON f.file_id=s.file_id WHERE s.well_group_id=? AND s.source_id=?",wellGroupId,sourceId);
+    var rows=db.queryForList("SELECT s.file_id,f.original_name FROM "+FileSql.SOURCES+" s JOIN "+FileSql.FILES+" f ON f.file_id=s.file_id WHERE "+FileSql.inGroup("s")+" AND s.source_id=?",wellGroupId,sourceId);
     if(rows.isEmpty())throw new IllegalArgumentException("来源资料不存在");
     var source=rows.get(0);
     sourceContents.ensure(sourceId);
@@ -997,8 +981,8 @@ public class SourceRegistryController {
       // changes when an engineer later maps the same original differently.
       sourceContents.candidate(sourceId,extraction);
       sourceContents.rememberMapping(sourceId,selection);
-      result.put("extraction_id",db.queryForObject("SELECT extraction_id FROM drilling_import_candidate WHERE source_id=? AND locator=?",Long.class,sourceId,extraction.get("locator")));
-      db.update("UPDATE drilling_file_source SET parse_status='PARSED' WHERE source_id=?",sourceId);
+      result.put("extraction_id",db.queryForObject("SELECT extraction_id FROM "+FileSql.CANDIDATES+" drilling_import_candidate WHERE source_id=? AND locator=?",Long.class,sourceId,extraction.get("locator")));
+      db.update("UPDATE data_file SET parse_status='PARSED' WHERE file_id=?",sourceId);
       logOperation(wellGroupId,"MAP_SOURCE_FIELDS",Map.of("sourceId",sourceId,"extractionId",result.get("extraction_id"),"mapping",selection));
     }
     return result;
@@ -1026,10 +1010,10 @@ public class SourceRegistryController {
     if (!Set.of("ORIGINAL", "PATCHED").contains(exportMode))
       throw new IllegalArgumentException("导出模式必须是 ORIGINAL 或 PATCHED");
     var extractionRows = db.queryForList(
-        "SELECT e.payload_json,s.file_id,f.well_group_id AS storage_well_group_id,f.original_name,f.content_type FROM drilling_import_candidate e"
-            + " JOIN drilling_file_source s ON s.source_id=e.source_id JOIN data_file f ON f.file_id=s.file_id"
-            + " WHERE e.extraction_id=(SELECT MAX(x.extraction_id) FROM drilling_import_candidate x"
-            + " JOIN drilling_file_source d ON d.source_id=x.source_id WHERE d.file_id=? AND x.locator=?)",
+        "SELECT e.payload_json,s.file_id,f.well_group_id AS storage_well_group_id,f.original_name,f.content_type FROM "+FileSql.CANDIDATES+" e"
+            + " JOIN "+FileSql.SOURCES+" s ON s.source_id=e.source_id JOIN "+FileSql.FILES+" f ON f.file_id=s.file_id"
+            + " WHERE e.extraction_id=(SELECT MAX(x.extraction_id) FROM "+FileSql.CANDIDATES+" x"
+            + " JOIN "+FileSql.SOURCES+" d ON d.source_id=x.source_id WHERE d.file_id=? AND x.locator=?)",
         version.get("source_file_id"), version.get("source_locator"));
     Map<String, Object> source;
     if (extractionRows.isEmpty() && "ORIGINAL".equals(exportMode)) {
@@ -1038,7 +1022,7 @@ public class SourceRegistryController {
       // independent of parser success; PATCHED still requires a locator.
       var originals = db.queryForList(
           "SELECT s.source_file_id AS file_id,f.well_group_id AS storage_well_group_id,f.original_name,f.content_type "
-              + "FROM drilling_trajectory_version s JOIN data_file f ON f.file_id=s.source_file_id "
+              + "FROM drilling_trajectory_version s JOIN "+FileSql.FILES+" f ON f.file_id=s.source_file_id "
               + "WHERE s.survey_version_id=? LIMIT 1", versionId);
       if (originals.isEmpty()) throw new IllegalArgumentException("该版本没有可下载的来源原件");
       source = new LinkedHashMap<>(originals.get(0));
@@ -1050,7 +1034,7 @@ public class SourceRegistryController {
     if(tableRole.isBlank()&&"DESIGN".equals(version.get("trajectory_kind")))tableRole="designDetails";
     if(!"ORIGINAL".equals(exportMode)&&Set.of("designNodes","designDetails").contains(tableRole)){
       Object locator=obj(tableData.get("locators")).get("designNodes".equals(tableRole)?"design_nodes":"design_details");
-      if(locator!=null){var entries=db.queryForList("SELECT payload_json FROM drilling_import_candidate WHERE extraction_id=(SELECT MAX(e.extraction_id) FROM drilling_import_candidate e JOIN drilling_file_source s ON s.source_id=e.source_id WHERE s.file_id=? AND e.locator=?)",version.get("source_file_id"),locator);if(!entries.isEmpty())source.put("payload_json",entries.get(0).get("payload_json"));}
+      if(locator!=null){var entries=db.queryForList("SELECT payload_json FROM "+FileSql.CANDIDATES+" drilling_import_candidate WHERE extraction_id=(SELECT MAX(e.extraction_id) FROM "+FileSql.CANDIDATES+" e JOIN "+FileSql.SOURCES+" s ON s.source_id=e.source_id WHERE s.file_id=? AND e.locator=?)",version.get("source_file_id"),locator);if(!entries.isEmpty())source.put("payload_json",entries.get(0).get("payload_json"));}
     }
     byte[] original = files.readBytes(id(source.get("storage_well_group_id")), id(source.get("file_id")));
     String originalName = Objects.toString(source.get("original_name"), "trajectory");
@@ -1089,7 +1073,7 @@ public class SourceRegistryController {
       var locators=obj(tableData.get("locators"));
       for(String key:List.of("design_nodes","design_details")){
         String locator=Objects.toString(locators.get(key),"");if(locator.isBlank()||locator.equals(mapped.get("locator")))continue;
-        var entries=db.queryForList("SELECT payload_json FROM drilling_import_candidate WHERE extraction_id=(SELECT MAX(e.extraction_id) FROM drilling_import_candidate e JOIN drilling_file_source s ON s.source_id=e.source_id WHERE s.file_id=? AND e.locator=?)",version.get("source_file_id"),locator);
+        var entries=db.queryForList("SELECT payload_json FROM "+FileSql.CANDIDATES+" drilling_import_candidate WHERE extraction_id=(SELECT MAX(e.extraction_id) FROM "+FileSql.CANDIDATES+" e JOIN "+FileSql.SOURCES+" s ON s.source_id=e.source_id WHERE s.file_id=? AND e.locator=?)",version.get("source_file_id"),locator);
         if(entries.isEmpty())continue;
         var companion=obj(entries.get(0).get("payload_json"));var rows=new ArrayList<Map<String,Object>>();
         Object values="design_nodes".equals(key)?tableData.get("design_nodes"):version.get("stations");
@@ -1189,11 +1173,11 @@ public class SourceRegistryController {
     sourceContents.ensure(e/100000);
     var rows =
         db.queryForList(
-            "SELECT e.*,s.file_id,s.source_format,s.well_group_id AS source_well_group_id FROM drilling_import_candidate e JOIN"
-                + " drilling_file_source s ON s.source_id=e.source_id WHERE e.extraction_id=?",
-            e);
+            "SELECT e.*,s.file_id,s.source_format,s.well_group_id AS source_well_group_id FROM "+FileSql.CANDIDATES+" e JOIN"
+                + " "+FileSql.SOURCES+" s ON s.source_id=e.source_id WHERE e.extraction_id=? AND "+FileSql.inGroup("s"),
+            e,p);
     if (rows.isEmpty()) throw new IllegalArgumentException("无权访问提取表");
-    read(id(rows.get(0).get("source_well_group_id")));
+    rows.get(0).put("source_well_group_id",p);
     return rows.get(0);
   }
 
@@ -1201,14 +1185,14 @@ public class SourceRegistryController {
     read(wellGroupId);
     sourceContents.ensure(sourceId);
     var rows = db.queryForList(
-        "SELECT r.*,s.source_path,s.parse_status,s.metadata_json,s.diagnostics_json FROM drilling_file_source r "
-            + "JOIN drilling_file_source s ON s.source_id=r.source_id WHERE r.well_group_id=? AND r.source_id=?",
+        "SELECT r.*,s.source_path,s.parse_status,s.metadata_json,s.diagnostics_json FROM "+FileSql.SOURCES+" r "
+            + "JOIN "+FileSql.SOURCES+" s ON s.source_id=r.source_id WHERE "+FileSql.inGroup("r")+" AND r.source_id=?",
         wellGroupId, sourceId);
     if (rows.isEmpty()) {
-      var source = db.queryForList("SELECT source_id,well_group_id,source_path,parse_status,metadata_json FROM drilling_file_source WHERE source_id=? AND well_group_id=?", sourceId, wellGroupId);
+      var source = db.queryForList("SELECT source_id,well_group_id,source_path,parse_status,metadata_json FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=? AND "+FileSql.inGroup("drilling_file_source"), sourceId, wellGroupId);
       if (source.isEmpty()) throw new IllegalArgumentException("来源资料不存在");
         rows = db.queryForList(
-          "SELECT r.*,s.source_path,s.parse_status,s.metadata_json,s.diagnostics_json FROM drilling_file_source r JOIN drilling_file_source s ON s.source_id=r.source_id WHERE r.well_group_id=? AND r.source_id=?",
+          "SELECT r.*,s.source_path,s.parse_status,s.metadata_json,s.diagnostics_json FROM "+FileSql.SOURCES+" r JOIN "+FileSql.SOURCES+" s ON s.source_id=r.source_id WHERE "+FileSql.inGroup("r")+" AND r.source_id=?",
           wellGroupId, sourceId);
     }
     var result = new LinkedHashMap<String,Object>(rows.get(0));
@@ -1221,7 +1205,7 @@ public class SourceRegistryController {
     // extraction facts only; no extraction is considered usable until the
     // review itself is confirmed.
     var extractionRows = SourceRegistrySupport.orderedRows(db.queryForList(
-        "SELECT extraction_id,locator,import_status,payload_json FROM drilling_import_candidate "
+        "SELECT extraction_id,locator,import_status,payload_json FROM "+FileSql.CANDIDATES+" drilling_import_candidate "
             + "WHERE source_id=?", sourceId),"extraction_id");
     var extractionSummary = new ArrayList<Map<String,Object>>();
     for (var extraction : extractionRows) {
@@ -1278,7 +1262,7 @@ public class SourceRegistryController {
             + "FROM drilling_well_group_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id "
             + "JOIN drilling_well w ON w.well_id=b.well_id "
             + "LEFT JOIN drilling_well_group f ON f.well_group_id=w.well_group_id LEFT JOIN drilling_block k ON k.block_id=f.block_id WHERE x.well_group_id=? "
-            + "AND w.status<>'ARCHIVED' AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en"
+            + "AND w.status<>'ARCHIVED' AND NOT EXISTS(SELECT 1 FROM "+FileSql.DIRECTORIES+" en"
             + " WHERE en.well_group_id=w.well_group_id AND en.well_id=w.well_id AND en.node_type='WELL'"
             + " AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE') ORDER BY w.well_code,b.wellbore_code",
         wellGroupId);
@@ -1347,8 +1331,10 @@ public class SourceRegistryController {
       if(associations.isEmpty()||associations.size()>100)throw new IllegalArgumentException("请选择1～100组需要导入的轨迹数据");
       var saved=new ArrayList<Map<String,Object>>();var publications=new ArrayList<Object>();
       for(Object value:associations){var item=new LinkedHashMap<String,Object>(obj(value));item.remove("associations");item.put("association_confirmed",true);item.put("data_parse_confirmed",true);var result=confirmReview(wellGroupId,sourceId,Map.of("status","CONFIRMED","confirmed",item,"note",text(body,"note","")));saved.add(obj(result.get("confirmed")));if(result.get("publication")!=null)publications.add(result.get("publication"));}
+      FileMetadata.assignCommon(db,sourceId,saved);
+      FileMetadata.metadata(db,sourceId,saved.get(0));
       confirmed.put("associations",saved);confirmed.put("publication",publications);
-      db.update("UPDATE drilling_file_source SET confirmed_json=? WHERE source_id=?",JSON.toJSONString(confirmed),sourceId);
+      FileRecordStore.confirmation(db,sourceId,confirmed);
       var result=sourceReview(wellGroupId,sourceId);result.put("publication",publications);confirmationTimings(result,confirmationStarted);return result;
     }
     if ("CONFIRMED".equals(status)) {
@@ -1358,17 +1344,17 @@ public class SourceRegistryController {
         throw new IllegalArgumentException("请勾选“是否确认数据解析正确”后再确认");
       String reviewedKind=Objects.toString(confirmed.get("trajectory_kind"),"").trim().toUpperCase(Locale.ROOT);
       String reviewedRole=Objects.toString(confirmed.get("document_role"),"").trim().toUpperCase(Locale.ROOT);
-      if (!EngineeringFileIdentity.ROLES.containsKey(reviewedRole))throw new IllegalArgumentException("文件用途仅支持工程设计、测斜数据、钻井报表、固井数据、完井数据");
+      if (!FileMetadata.ROLES.containsKey(reviewedRole))throw new IllegalArgumentException("文件用途仅支持工程设计、测斜数据、钻井报表、固井数据、完井数据");
       confirmed.put("document_roles",FilePurposes.normalize(confirmed.get("document_roles"),reviewedRole));
-      db.update("UPDATE drilling_file_source SET metadata_json=JSON_SET(COALESCE(metadata_json,JSON_OBJECT()),'$.document_roles',CAST(? AS JSON)) WHERE source_id=?",JSON.toJSONString(confirmed.get("document_roles")),sourceId);
+      FileRecordStore.metadataField(db,sourceId,"document_roles",confirmed.get("document_roles"));
       // The parser's initial role is only a proposal.  Persist the edited
       // role before attaching the source; otherwise a CSV initially classified
       // as TRAJECTORY_DATA still reaches attachFile with an empty kind even
       // after the engineer changes it to ordinary reference material.
       if (Set.of("DESIGN","ACTUAL").contains(reviewedKind)) {
-        db.update("UPDATE drilling_file_source SET metadata_json=JSON_SET(COALESCE(metadata_json,JSON_OBJECT()),'$.trajectory_kind',?,'$.document_role',?) WHERE well_group_id=? AND source_id=?", reviewedKind, reviewedRole, wellGroupId, sourceId);
+        FileRecordStore.metadataField(db,sourceId,"trajectory_kind",reviewedKind);FileRecordStore.metadataField(db,sourceId,"document_role",reviewedRole);
       } else {
-        db.update("UPDATE drilling_file_source SET metadata_json=JSON_SET(COALESCE(metadata_json,JSON_OBJECT()),'$.document_role',?, '$.trajectory_kind', NULL) WHERE well_group_id=? AND source_id=?", reviewedRole, wellGroupId, sourceId);
+        FileRecordStore.metadataField(db,sourceId,"trajectory_kind",null);FileRecordStore.metadataField(db,sourceId,"document_role",reviewedRole);
       }
       String well = Objects.toString(confirmed.get("well"), "").trim();
       String scope = Objects.toString(confirmed.get("document_scope"), "").trim().toUpperCase(Locale.ROOT);
@@ -1407,7 +1393,7 @@ public class SourceRegistryController {
       if (!well.isBlank() && id(confirmed.get("resolved_well_id"))==null)
         throw new IllegalArgumentException("归属井不属于当前工程目录");
       if(Set.of("DESIGN","ACTUAL").contains(reviewedKind)&&id(confirmed.get("resolved_wellbore_id"))==null){
-        Integer count=db.queryForObject("SELECT COUNT(*) FROM drilling_import_candidate WHERE source_id=?",Integer.class,sourceId);
+        Integer count=db.queryForObject("SELECT COUNT(*) FROM "+FileSql.CANDIDATES+" drilling_import_candidate WHERE source_id=?",Integer.class,sourceId);
         if(count!=null&&count>0)throw new IllegalArgumentException("轨迹数据必须选择所属井眼；井级原件可清除轨迹类别后登记，不能自动创建主井眼");
       }
       var unresolved = new ArrayList<String>();
@@ -1423,8 +1409,7 @@ public class SourceRegistryController {
         throw new IllegalArgumentException("邻井候选未映射到当前工程井眼：" + String.join("、", unresolved)
             + "。请在表单中删除，或先关联对应井眼后再确认");
     }
-    db.update("UPDATE drilling_file_source SET status=?,confirmed_json=?,reviewed_by=?,reviewed_at=NOW(),review_note=? WHERE well_group_id=? AND source_id=?",
-        status, JSON.toJSONString(confirmed), ShiroUtils.getLoginName(), text(body,"note",""), wellGroupId, sourceId);
+    FileRecordStore.confirm(db,sourceId,status,confirmed,ShiroUtils.getLoginName(),text(body,"note",""));
     if ("CONFIRMED".equals(status)) {
       attachConfirmedSource(sourceId, confirmed);
       String wellCode = Objects.toString(confirmed.get("well"), "").trim();
@@ -1490,7 +1475,7 @@ public class SourceRegistryController {
   }
 
   private void validateImportScope(Long sourceId, Map<String,Object> confirmed, Long resolvedWellGroupId) {
-    var rows=db.queryForList("SELECT metadata_json FROM drilling_file_source WHERE source_id=?",sourceId);
+    var rows=db.queryForList("SELECT metadata_json FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=?",sourceId);
     if(rows.isEmpty()) return;
     Map<String,Object> metadata=obj(rows.get(0).get("metadata_json"));
     String scope=Objects.toString(metadata.get("import_scope_type"),"").toUpperCase(Locale.ROOT);
@@ -1508,7 +1493,7 @@ public class SourceRegistryController {
   }
 
   private void applyImportScopeMetadata(Long sourceId, Map<String,Object> confirmed) {
-    var rows=db.queryForList("SELECT metadata_json FROM drilling_file_source WHERE source_id=?",sourceId);
+    var rows=db.queryForList("SELECT metadata_json FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=?",sourceId);
     if(rows.isEmpty()) return;
     Map<String,Object> metadata=obj(rows.get(0).get("metadata_json"));
     for(String key: List.of("import_scope_type","import_scope_node_id","import_scope_block_id","import_scope_well_group_id","import_scope_well_id","import_scope_wellbore_id"))
@@ -1522,12 +1507,12 @@ public class SourceRegistryController {
     // identity, or use the actual bore when the source identity is correct.
     if(!"WELLBORE".equals(confirmed.get("_import_scope_type")))return;
     Long bore=id(confirmed.get("_import_scope_wellbore_id"));if(bore==null)return;
-    var metadata=obj(db.queryForObject("SELECT metadata_json FROM drilling_file_source WHERE source_id=?",String.class,sourceId));
+    var metadata=obj(db.queryForObject("SELECT metadata_json FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=?",String.class,sourceId));
     var engineering=obj(metadata.get("engineering"));
     String parsed=Objects.toString(engineering.get("wellbore"),"");
     Long selected=id(confirmed.get("selected_extraction_id"));
     if(selected!=null){
-      var payloads=db.queryForList("SELECT payload_json FROM drilling_import_candidate WHERE source_id=? AND extraction_id=?",sourceId,selected);
+      var payloads=db.queryForList("SELECT payload_json FROM "+FileSql.CANDIDATES+" drilling_import_candidate WHERE source_id=? AND extraction_id=?",sourceId,selected);
       if(payloads.isEmpty())throw new IllegalArgumentException("所选解析数据不属于当前来源文件");
       var payload=obj(payloads.get(0).get("payload_json"));var reference=obj(payload.get("reference"));var raw=obj(reference.get("metadata"));
       parsed=Objects.toString(reference.get("wellbore_name"),Objects.toString(raw.get("WELLBORE NAME"),parsed));
@@ -1544,7 +1529,7 @@ public class SourceRegistryController {
     Long resolvedNode = id(confirmed.get("resolved_node_id"));
     Long resolvedWellGroup = id(confirmed.get("resolved_well_group_id"));
     if (resolvedNode == null || resolvedWellGroup == null) return;
-    var metadataRows = db.queryForList("SELECT metadata_json FROM drilling_file_source WHERE source_id=?", sourceId);
+    var metadataRows = db.queryForList("SELECT metadata_json FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=?", sourceId);
     Map<String,Object> metadata = metadataRows.isEmpty() ? Map.of() : obj(metadataRows.get(0).get("metadata_json"));
     String measurementLocator=Objects.toString(confirmed.get("measurement_locator"),"");
     if(!measurementLocator.isBlank()){
@@ -1553,7 +1538,7 @@ public class SourceRegistryController {
       metadata.put("business_measurements",measurements);
     }
     boolean enabled="ACTIVE".equals(Objects.toString(confirmed.getOrDefault("file_usage_state","ACTIVE")));
-    if(enabled)engineeringTables.importEntityBasic(confirmed,metadata);
+    if(enabled)engineeringTables.importEntityBasic(sourceId,confirmed,metadata);
     String role = Objects.toString(metadata.get("document_role"), Objects.toString(confirmed.get("document_role"), "REFERENCE"));
     String kind = Objects.toString(metadata.get("trajectory_kind"), Objects.toString(confirmed.get("trajectory_kind"), "")).toUpperCase(Locale.ROOT);
     if (!Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT","WELL_SUMMARY","ENGINEERING_REPORT","PRODUCTION_DATA","CEMENTING_DATA","ARCHIVE","REFERENCE").contains(role)) role = "REFERENCE";
@@ -1562,7 +1547,7 @@ public class SourceRegistryController {
     association.put("documentRoles",FilePurposes.normalize(confirmed.get("document_roles"),role));
     Long boreId=id(confirmed.get("resolved_wellbore_id"));
     if(boreId!=null&&enabled){
-      engineeringTables.importTargets(resolvedWellGroup,boreId,metadata);
+      engineeringTables.importTargets(resolvedWellGroup,boreId,sourceId,metadata);
       engineeringTables.importMeasurements(resolvedWellGroup,boreId,sourceId,null,metadata);
       if(Set.of("DESIGN","ACTUAL").contains(kind)&&"ACTIVE".equals(Objects.toString(confirmed.getOrDefault("file_usage_state","ACTIVE")))){
         var target=new LinkedHashMap<String,Object>();target.put("wellbore_id",boreId);target.put("well_id",confirmed.get("resolved_well_id"));
@@ -1571,7 +1556,7 @@ public class SourceRegistryController {
         if(published!=null){
           engineeringTables.importMeasurements(resolvedWellGroup,boreId,sourceId,id(published.get("survey_version_id")),metadata);
           confirmed.put("publication",Map.of("survey_version_id",published.get("survey_version_id"),"version_no",published.get("version_no"),"reused",Boolean.TRUE.equals(published.get("duplicate")),"publication_ms",(System.nanoTime()-started)/1_000_000.0));
-          db.update("UPDATE drilling_file_source SET confirmed_json=? WHERE source_id=?",JSON.toJSONString(confirmed),sourceId);
+          FileRecordStore.confirmation(db,sourceId,confirmed);
         }
       }
     }
@@ -1585,11 +1570,9 @@ public class SourceRegistryController {
       if(currentActual!=null)engineeringTables.importActualTargets(resolvedWellGroup,boreId,currentActual,metadata);
     }
     if(confirmed.get("publication")!=null){
-      db.update("UPDATE drilling_engineering_document_file SET usage_state='ACTIVE' WHERE document_id=? AND edition_no=?",attached.get("documentId"),attached.get("editionNo"));
+      db.update("UPDATE data_file SET file_status='ACTIVE' WHERE file_id=? AND edition_no=?",attached.get("documentId"),attached.get("editionNo"));
     }
-    var namingTarget=new LinkedHashMap<String,Object>();namingTarget.put("well_id",confirmed.get("resolved_well_id"));namingTarget.put("wellbore_id",confirmed.get("resolved_wellbore_id"));
-    String generated=engineeringSystemName(namingTarget,role,kind,((Number)attached.get("editionNo")).intValue());
-    if(generated!=null)db.update("UPDATE drilling_engineering_document_file SET properties_json=JSON_SET(COALESCE(properties_json,JSON_OBJECT()),'$.auto_display_name',?) WHERE document_id=? AND edition_no=?",generated,attached.get("documentId"),attached.get("editionNo"));
+
   }
 
   /** Create missing well/wellbore directory nodes from a confirmed import. */
@@ -1640,7 +1623,7 @@ public class SourceRegistryController {
       wellCode=Objects.toString(expected.get("well_code"), wellCode); confirmed.put("well", Objects.toString(expected.get("well_name"), wellCode));
     }
     if (wellCode.isBlank()) {
-      var folders=db.queryForList("SELECT node_id FROM drilling_engineering_node WHERE well_group_id=? AND node_type='INBOX' AND well_id IS NULL AND status='ACTIVE' ORDER BY node_id LIMIT 1", resolvedWellGroupId);
+      var folders=List.<Map<String,Object>>of(Map.of("node_id",-2000000000000L-resolvedWellGroupId));
       Long folderId;
       if (!folders.isEmpty()) folderId=id(folders.get(0).get("node_id"));
       else {
@@ -1658,7 +1641,7 @@ public class SourceRegistryController {
     }
     var existingWell = db.queryForList(
         "SELECT w.well_id,n.node_id,n.node_name FROM drilling_well w "
-            + "LEFT JOIN drilling_engineering_node n ON n.well_group_id=w.well_group_id AND n.well_id=w.well_id "
+            + "LEFT JOIN "+FileSql.DIRECTORIES+" n ON n.well_group_id=w.well_group_id AND n.well_id=w.well_id "
             + "AND n.node_type='WELL' AND n.status='ACTIVE' WHERE w.well_group_id=? "
             + "AND w.status<>'ARCHIVED' AND (w.well_code=? OR w.well_name=?) ORDER BY w.well_id LIMIT 1",
         resolvedWellGroupId, wellCode, wellCode);
@@ -1675,7 +1658,7 @@ public class SourceRegistryController {
     confirmed.put("resolved_well_id", wellNode.get("well_id"));
     if (boreCode.isBlank()) { confirmed.put("resolved_node_id", wellNode.get("node_id")); return; }
     var existingBore = db.queryForList(
-        "SELECT n.node_id FROM drilling_wellbore b JOIN drilling_engineering_node n "
+        "SELECT n.node_id FROM drilling_wellbore b JOIN "+FileSql.DIRECTORIES+" n "
             + "ON n.wellbore_id=b.wellbore_id AND n.node_type='WELLBORE' AND n.status='ACTIVE' "
             + "WHERE b.well_id=? AND (b.wellbore_code=? OR b.wellbore_name=?) ORDER BY b.wellbore_id LIMIT 1",
         id(wellNode.get("well_id")), boreCode, boreCode);
@@ -1687,7 +1670,7 @@ public class SourceRegistryController {
       body.put("entityKind", "UNKNOWN");
       resolvedNodeId = id(engineeringLibrary.createNode(body).get("node_id"));
     } else resolvedNodeId = id(existingBore.get(0).get("node_id"));
-    confirmed.put("resolved_wellbore_id", db.queryForObject("SELECT wellbore_id FROM drilling_engineering_node WHERE node_id=?", Long.class, resolvedNodeId));
+    confirmed.put("resolved_wellbore_id", db.queryForObject("SELECT wellbore_id FROM "+FileSql.DIRECTORIES+" drilling_engineering_node WHERE node_id=?", Long.class, resolvedNodeId));
     confirmed.put("resolved_node_id", resolvedNodeId);
   }
 
@@ -1717,7 +1700,7 @@ public class SourceRegistryController {
         || !Set.of("FULL", "INCREMENTAL", "RESURVEY").contains(mode))
       throw new IllegalArgumentException("轨道类型或导入方式无效");
     if("DESIGN".equals(kind)){
-      var sources=db.queryForList("SELECT metadata_json FROM drilling_file_source WHERE source_id=?",entry.get("source_id"));
+      var sources=db.queryForList("SELECT metadata_json FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=?",entry.get("source_id"));
       if(!sources.isEmpty()){
         var tables=obj(obj(sources.get(0).get("metadata_json")).get("engineering_tables"));var merged=new TreeMap<Double,Map<String,Object>>();
         boolean selectedDesign=obj(tables.get("locators")).containsValue(payload.get("locator"));
@@ -1808,7 +1791,7 @@ public class SourceRegistryController {
       throw new IllegalArgumentException("来源资料的自动解析结果尚未完成工程人员确认，不能生成轨迹版本");
     var ref = obj(calculated.get("normalized_reference"));
     ref.put("engineering_table_role","FULL".equals(mode)?"SOURCE":"surveyData");
-    var structured=db.queryForList("SELECT metadata_json FROM drilling_file_source WHERE source_id=?",entry.get("source_id"));
+    var structured=db.queryForList("SELECT metadata_json FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=?",entry.get("source_id"));
     if(!structured.isEmpty()){
       var tables=obj(obj(structured.get(0).get("metadata_json")).get("engineering_tables"));
       ref.put("source_engineering_basic",tables.getOrDefault("basic",Map.of()));
@@ -1823,7 +1806,7 @@ public class SourceRegistryController {
     // Survey Program is stored as a parsed source section. Keep the original
     // interval records with the immutable trajectory version so the planner
     // can display the same program that was confirmed during import.
-    var programSections=db.queryForList("SELECT payload_json FROM drilling_import_section WHERE section_id=(SELECT s.section_id FROM drilling_import_section s JOIN drilling_import_manifest p ON p.parse_id=s.parse_id WHERE p.source_id=? AND s.semantic_type='TOOL_PROGRAM' ORDER BY s.section_order,s.section_id LIMIT 1)",entry.get("source_id"));
+    var programSections=db.queryForList("SELECT payload_json FROM "+FileSql.SECTIONS+" drilling_import_section WHERE section_id=(SELECT s.section_id FROM "+FileSql.SECTIONS+" s JOIN "+FileSql.MANIFEST+" p ON p.parse_id=s.parse_id WHERE p.source_id=? AND s.semantic_type='TOOL_PROGRAM' ORDER BY s.section_order,s.section_id LIMIT 1)",entry.get("source_id"));
     if(!ref.containsKey("survey_tool_program")&&!programSections.isEmpty()){
       var programPayload=obj(programSections.get(0).get("payload_json"));
       if(programPayload.get("records") instanceof List<?> records&&!records.isEmpty())ref.put("survey_tool_program",records);
@@ -1876,7 +1859,7 @@ public class SourceRegistryController {
     if (!prior.isEmpty()) duplicate = id(prior.get(0).get("survey_version_id"));
     if (duplicate != null) {
       if(activate)trajectories.setHead(bid,kind,duplicate,well);
-      db.update("UPDATE drilling_engineering_document_file df JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id SET df.usage_state='ACTIVE' WHERE df.source_id=? AND n.wellbore_id=? AND df.usage_state='DRAFT'",entry.get("source_id"),bid);
+      db.update("UPDATE data_file SET file_status='ACTIVE' WHERE file_id=? AND (wellbore_id=? OR wellbore_id IS NULL) AND file_status='DRAFT'",entry.get("source_id"),bid);
       sourceContents.imported(extractionId,duplicate);
       engineeringLibrary.registerImportedTrajectory(wellGroupId,well,bid,duplicate,id(entry.get("source_id")),kind,
           Objects.toString(body.get("label"),""),Objects.toString(body.get("businessRevision"),""),
@@ -1970,7 +1953,7 @@ public class SourceRegistryController {
         calculated.get("changed_to_md"),
         JSON.toJSONString(summary));
     if (activate) trajectories.setHead(bid, kind, v, well);
-    db.update("UPDATE drilling_engineering_document_file df JOIN drilling_engineering_document d ON d.document_id=df.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id SET df.usage_state='ACTIVE' WHERE df.source_id=? AND n.wellbore_id=? AND df.usage_state='DRAFT'",entry.get("source_id"),bid);
+    db.update("UPDATE data_file SET file_status='ACTIVE' WHERE file_id=? AND (wellbore_id=? OR wellbore_id IS NULL) AND file_status='DRAFT'",entry.get("source_id"),bid);
     sourceContents.imported(extractionId,v);
     engineeringLibrary.registerImportedTrajectory(wellGroupId,well,bid,v,id(entry.get("source_id")),kind,label,
         Objects.toString(body.get("businessRevision"),""),Objects.toString(body.get("documentRole"),"TRAJECTORY_DATA"));
@@ -1989,6 +1972,7 @@ public class SourceRegistryController {
           issue.get("severity"),
           JSON.toJSONString(issue),
           ShiroUtils.getLoginName());
+      db.update("UPDATE drilling_data_quality_issue SET wellbore_id=?,issue_message=?,issue_detail=?,processing_action=? WHERE issue_id=LAST_INSERT_ID()",bid,"数据异常："+Objects.toString(issue.get("type"),"解析校验"),Objects.toString(issue.get("message"),Objects.toString(issue.get("reason"),JSON.toJSONString(issue))),"轨迹计算器已按校验结果处理测点并记录此项；正式版本保留有效计算测点，未执行人工纠值");
     }
     var detail = new LinkedHashMap<String, Object>();
     detail.put("versionId", v);
@@ -2063,7 +2047,7 @@ public class SourceRegistryController {
         created,versionId,from,to,JSON.toJSONString(Map.of("revision_scope","MEASUREMENT_PARAMETERS","geometry_changed",false,"covariance_recalculation_from_md",from)));
     if(db.queryForObject("SELECT source_file_id FROM drilling_trajectory_version WHERE survey_version_id=?",Long.class,versionId)==null)TrajectoryProvenance.confirmedEdit(db,created,versionId,ShiroUtils.getLoginName());
     if(activate)trajectories.setHead(bid,kind,created,well);
-    var sources=db.queryForList("SELECT source_id FROM drilling_file_source WHERE file_id=? ORDER BY source_id DESC LIMIT 1",original.get("source_file_id"));
+    var sources=db.queryForList("SELECT source_id FROM "+FileSql.SOURCES+" drilling_file_source WHERE file_id=? ORDER BY source_id DESC LIMIT 1",original.get("source_file_id"));
     if(!sources.isEmpty())engineeringLibrary.registerImportedTrajectory(wellGroupId,well,bid,created,id(sources.get(0).get("source_id")),kind,"测量参数修订 v"+trajectoryNumber,"","TRAJECTORY_DATA");
     logOperation(wellGroupId,"REVISE_MEASUREMENT_PARAMETERS",Map.of("versionId",created,"parentVersionId",versionId,"before",SurveyVersionMetadata.identity(obj(original.get("reference"))),"after",SurveyVersionMetadata.identity(ref),"note",note));
     return version(wellGroupId,created);
@@ -2339,9 +2323,9 @@ public class SourceRegistryController {
             COALESCE(sr.status,'PENDING') AS source_review_status
           FROM drilling_trajectory_version tv
           JOIN drilling_trajectory_version sv ON sv.survey_version_id=tv.survey_version_id
-          LEFT JOIN drilling_file_source sd ON sd.source_id=(SELECT MAX(latest.source_id)
-            FROM drilling_file_source latest WHERE latest.file_id=sv.source_file_id)
-          LEFT JOIN drilling_file_source sr ON sr.source_id=sd.source_id
+          LEFT JOIN @@FILE_SQL_SOURCES@@ sd ON sd.source_id=(SELECT MAX(latest.source_id)
+            FROM @@FILE_SQL_SOURCES@@ latest WHERE latest.file_id=sv.source_file_id)
+          LEFT JOIN @@FILE_SQL_SOURCES@@ sr ON sr.source_id=sd.source_id
           WHERE tv.quality_status='READY'
         ), selected AS (
           SELECT b.wellbore_id,w.well_id,w.well_code,w.well_name,b.wellbore_code,b.wellbore_name,
@@ -2367,15 +2351,15 @@ public class SourceRegistryController {
           LEFT JOIN available dv ON dv.survey_version_id=dh.survey_version_id
           LEFT JOIN available pv ON pv.survey_version_id=n.pinned_version_id
           WHERE x.well_group_id=? AND b.wellbore_id<>? AND w.status<>'ARCHIVED'
-            AND LEFT(w.well_code,17)<>'__ARCHIVED_ALIAS_' AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED')
-            AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.well_group_id=w.well_group_id
+            AND LEFT(w.well_code,17)<>'__ARCHIVED_ALIAS_' AND NOT EXISTS(SELECT 1 FROM @@FILE_SQL_DIRECTORIES@@ hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED')
+            AND NOT EXISTS(SELECT 1 FROM @@FILE_SQL_DIRECTORIES@@ en WHERE en.well_group_id=w.well_group_id
               AND en.well_id=w.well_id AND en.node_type='WELL'
               AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')
         )
         SELECT c.*,v.trajectory_kind,v.version_no,v.import_mode,v.source_format,v.realtime_quality_summary,v.quality_status,v.source_review_status
         FROM selected c JOIN available v ON v.survey_version_id=c.survey_version_id
         ORDER BY c.block_name,c.well_group_name,c.well_name,c.wellbore_name
-        """;
+        """ .replace("@@FILE_SQL_SOURCES@@",FileSql.SOURCES) .replace("@@FILE_SQL_DIRECTORIES@@",FileSql.DIRECTORIES);
 
   @GetMapping("/wellbores/{wellboreId}/neighbors")
   @RequiresPermissions("drilling:well:list")
@@ -2484,7 +2468,7 @@ public class SourceRegistryController {
       boolean hasActual=db.queryForObject("SELECT COUNT(*) FROM drilling_trajectory_head h "
           + "JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id "
           + "JOIN drilling_trajectory_version sv ON sv.survey_version_id=t.survey_version_id "
-          + "JOIN drilling_file_source sr ON sr.source_id=(SELECT MAX(sd.source_id) FROM drilling_file_source sd WHERE sd.file_id=sv.source_file_id) "
+          + "JOIN "+FileSql.SOURCES+" sr ON sr.source_id=(SELECT MAX(sd.source_id) FROM "+FileSql.SOURCES+" sd WHERE sd.file_id=sv.source_file_id) "
           + "WHERE h.wellbore_id=? AND h.trajectory_kind='ACTUAL' AND t.quality_status='READY' AND sr.status='CONFIRMED'",Integer.class,n)>0;
       if(hasActual && "CURRENT_DESIGN".equals(policy))policy="CURRENT_ACTUAL";
       Long pinned = id(r.get("pinnedVersionId"));

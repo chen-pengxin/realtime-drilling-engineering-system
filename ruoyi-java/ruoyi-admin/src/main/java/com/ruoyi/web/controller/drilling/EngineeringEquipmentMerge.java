@@ -14,7 +14,7 @@ final class EngineeringEquipmentMerge {
     if(x instanceof List<?> l)return l.stream().map(EngineeringEquipmentMerge::normalized).toList();
     return x==null?null:x.toString().trim();
   }
-  private static String identity(String group,Map<String,Object> r){
+  static String identity(String group,Map<String,Object> r){
     List<String> keys=switch(group){
       case "drilling_time"->List.of("md");
       case "formations"->!empty(r.get("base_md"))?List.of("base_md"):!empty(r.get("design_base_md"))?List.of("design_base_md"):List.of("design_base_tvd");

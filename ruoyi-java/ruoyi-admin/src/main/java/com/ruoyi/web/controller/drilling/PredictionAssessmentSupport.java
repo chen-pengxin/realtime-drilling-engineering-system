@@ -17,8 +17,8 @@ public class PredictionAssessmentSupport {
       var result=builtin.infer(bore,stations,settings,defaults);PredictionModelResponse.validate(result);return result;
     }
     if(settings.get("modelVersionId")==null||Objects.toString(settings.get("templateRuntimePath"),"").isBlank())throw new IllegalArgumentException("尚未配置已训练预测模型与推理适配器");
-    var models=db.queryForList("SELECT f.object_key FROM model_version m JOIN data_file f ON f.file_id=m.file_id WHERE m.model_version_id=? AND m.status='READY' AND f.status='ACTIVE'",settings.get("modelVersionId"));
-    var scripts=db.queryForList("SELECT t.template_id FROM training_template t JOIN data_file f ON f.file_id=t.file_id WHERE t.runtime_path=? AND t.status='ACTIVE' AND f.status='ACTIVE' AND f.file_category='TEMPLATE' AND f.is_template='1'",settings.get("templateRuntimePath"));
+    var models=db.queryForList("SELECT f.object_key FROM model_version m JOIN "+FileSql.FILES+" f ON f.file_id=m.file_id WHERE m.model_version_id=? AND m.status='READY' AND f.status='ACTIVE'",settings.get("modelVersionId"));
+    var scripts=db.queryForList("SELECT t.template_id FROM training_template t JOIN "+FileSql.FILES+" f ON f.file_id=t.file_id WHERE t.runtime_path=? AND t.status='ACTIVE' AND f.status='ACTIVE' AND f.file_category='TEMPLATE' AND f.is_template='1'",settings.get("templateRuntimePath"));
     if(models.size()!=1||scripts.isEmpty())throw new IllegalArgumentException("预测模型或推理适配器已停用");
     var window=PredictionAssessmentPolicy.windows(settings);var inference=new LinkedHashMap<String,Object>();
     String key=models.get(0).get("object_key").toString().replace('\\','/');inference.put("model_path",key.substring(key.lastIndexOf('/')+1));

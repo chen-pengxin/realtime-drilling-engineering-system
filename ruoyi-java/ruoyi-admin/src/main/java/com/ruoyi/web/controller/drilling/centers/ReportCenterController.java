@@ -1,5 +1,6 @@
 package com.ruoyi.web.controller.drilling.centers;
 
+import com.ruoyi.web.controller.drilling.FileSql;
 import com.alibaba.fastjson.JSON;
 import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.utils.ShiroUtils;
@@ -126,7 +127,7 @@ public class ReportCenterController {
           "wells",
           s.jdbc.queryForList(
               "SELECT well_id,well_name,well_type,status FROM drilling_well WHERE well_group_id=? AND"
-                  + " status<>'ARCHIVED' AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en"
+                  + " status<>'ARCHIVED' AND NOT EXISTS(SELECT 1 FROM "+FileSql.DIRECTORIES+" en"
                   + " WHERE en.well_group_id=drilling_well.well_group_id AND en.well_id=drilling_well.well_id"
                   + " AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF' AND en.status='ACTIVE')",
               wellGroupId));

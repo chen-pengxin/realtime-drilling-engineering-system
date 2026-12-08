@@ -40,12 +40,12 @@ public class DrillingWellController
                        wellhead_n, wellhead_e, wellhead_tvd, magnetic_declination,
                        meridian_convergence, metadata_json, create_time, update_time
                   FROM drilling_well w WHERE well_group_id=? AND status <> 'ARCHIVED'
-                   AND NOT EXISTS (SELECT 1 FROM drilling_engineering_node en
+                   AND NOT EXISTS (SELECT 1 FROM @@FILE_SQL_DIRECTORIES@@ en
                                     WHERE en.well_group_id=w.well_group_id AND en.well_id=w.well_id
                                       AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF'
                                       AND en.status='ACTIVE')
                  ORDER BY well_id DESC
-                """, wellGroupId);
+                """ .replace("@@FILE_SQL_DIRECTORIES@@",FileSql.DIRECTORIES), wellGroupId);
     }
 
     @PostMapping
@@ -285,6 +285,7 @@ public class DrillingWellController
                     text(issue, "issueType", "UNSPECIFIED"), text(issue, "severity", "WARNING"),
                     optionalDecimal(issue, "md"),
                     JSON.toJSONString(issue), currentUserName());
+            jdbc.update("UPDATE drilling_data_quality_issue SET wellbore_id=(SELECT wellbore_id FROM drilling_trajectory_version WHERE survey_version_id=?),issue_message=?,issue_detail=?,processing_action='测斜版本提交时已记录质量检查结果，未据此自动修改测点' WHERE issue_id=LAST_INSERT_ID()",versionId,"数据异常："+text(issue,"issueType","UNSPECIFIED"),text(issue,"message",text(issue,"reason","测点质量检查未通过")));
         }
     }
 
@@ -298,11 +299,11 @@ public class DrillingWellController
     {
         Integer count = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM drilling_well w WHERE w.well_group_id=? AND w.well_id=?
-                  AND NOT EXISTS (SELECT 1 FROM drilling_engineering_node en
+                  AND NOT EXISTS (SELECT 1 FROM @@FILE_SQL_DIRECTORIES@@ en
                                    WHERE en.well_group_id=w.well_group_id AND en.well_id=w.well_id
                                      AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF'
                                      AND en.status='ACTIVE')
-                """,
+                """ .replace("@@FILE_SQL_DIRECTORIES@@",FileSql.DIRECTORIES),
                 Integer.class, wellGroupId, wellId);
         if (count == null || count == 0) throw new IllegalArgumentException("well is not accessible or does not exist");
     }
@@ -319,9 +320,9 @@ public class DrillingWellController
     {
         if (fileId == null) return;
         Integer count = jdbc.queryForObject("""
-                SELECT COUNT(*) FROM data_file
+                SELECT COUNT(*) FROM @@FILE_SQL_FILES@@ data_file
                  WHERE file_id=? AND well_group_id=? AND status <> 'DELETED'
-                """, Integer.class, fileId, wellGroupId);
+                """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES), Integer.class, fileId, wellGroupId);
         if (count == null || count == 0)
             throw new IllegalArgumentException("source file does not belong to the wellGroupId");
     }

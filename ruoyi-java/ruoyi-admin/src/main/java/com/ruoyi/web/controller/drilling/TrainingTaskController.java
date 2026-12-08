@@ -198,11 +198,11 @@ public class TrainingTaskController
         String templateFlag = "training_dataset".equals(table) ? "0" : "1";
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT c.* FROM %s c
-                  JOIN data_file f ON f.file_id=c.file_id AND f.well_group_id=w.well_group_id
+                  JOIN @@FILE_SQL_FILES@@ f ON f.file_id=c.file_id AND f.well_group_id=w.well_group_id
                  WHERE c.%s=? AND c.well_group_id=? AND c.status IN ('READY','ACTIVE')
                    AND f.file_category=? AND f.is_template=? AND f.status='ACTIVE'
                    AND c.runtime_path=f.object_key
-                """.formatted(table, idColumn), id, wellGroupId, category, templateFlag);
+                """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES).formatted(table, idColumn), id, wellGroupId, category, templateFlag);
         if (rows.isEmpty()) throw new IllegalArgumentException("training catalog item is not accessible in this field");
         Map<String, Object> row = rows.get(0);
         if (row.get("runtime_path") == null || String.valueOf(row.get("runtime_path")).isBlank())

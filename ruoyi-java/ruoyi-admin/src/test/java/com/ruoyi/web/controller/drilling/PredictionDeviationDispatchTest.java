@@ -14,9 +14,15 @@ class PredictionDeviationDispatchTest {
  };}
  static class Db extends JdbcTemplate {
   List<String> stages=new ArrayList<>(),statuses=new ArrayList<>();boolean auditSaved=false;
-  @Override public List<Map<String,Object>> queryForList(String sql,Object... args){assertTrue(sql.startsWith("SELECT job_id"));return List.of(Map.of("job_id",7));}
-  @Override public <T>T queryForObject(String sql,Class<T> type){assertTrue(sql.contains("MAX(config_version)"));return type.cast("3");}
-  @Override public Map<String,Object> queryForMap(String sql,Object... args){assertTrue(sql.contains("trigger_state"));return Map.of("high_count",0,"triggered",false);}
+  @Override public List<Map<String,Object>> queryForList(String sql,Object... args){if(sql.contains("trigger_state"))return List.of(Map.of("high_count",1));assertTrue(sql.startsWith("SELECT job_id"));return List.of(Map.of("job_id",7));}
+  @Override public <T>T queryForObject(String sql,Class<T> type){if(sql.contains("MAX(config_version)"))return type.cast("3");return queryForObject(sql,type,new Object[0]);}
+  @Override public <T>T queryForObject(String sql,Class<T> type,Object... args){
+   if(sql.startsWith("SELECT COUNT(*) FROM drilling_alarm"))return type.cast(0);
+   if(sql.startsWith("SELECT job_id")||sql.equals("SELECT LAST_INSERT_ID()"))return type.cast(8L);
+   if(sql.startsWith("SELECT algorithm_defaults_json"))return type.cast("{}");
+   throw new AssertionError(sql);
+  }
+  @Override public Map<String,Object> queryForMap(String sql,Object... args){if(sql.contains("FROM drilling_alarm"))return new HashMap<>(Map.of("alarm_code","DEVIATION_REPLANNING","alarm_id",8L,"status","OPEN"));assertTrue(sql.contains("trigger_state"));return Map.of("high_count",0,"triggered",false);}
   @Override public int update(String sql,Object... args){
    assertFalse(sql.contains("anti_collision_task"),"没有邻井时不伪造防碰任务");
    if(sql.startsWith("INSERT IGNORE INTO drilling_automation_job"))stages.add(args[3].toString());

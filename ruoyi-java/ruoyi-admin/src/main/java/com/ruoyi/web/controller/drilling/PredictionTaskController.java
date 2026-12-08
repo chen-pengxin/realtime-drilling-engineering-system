@@ -76,10 +76,10 @@ public class PredictionTaskController
                   JOIN drilling_well w ON w.well_id=b.well_id
                  WHERE pb.well_group_id=? AND b.well_id=? AND t.survey_version_id=?
                    AND t.trajectory_kind='ACTUAL' AND w.status<>'ARCHIVED'
-                   AND NOT EXISTS(SELECT 1 FROM drilling_engineering_node en WHERE en.well_group_id=w.well_group_id
+                   AND NOT EXISTS(SELECT 1 FROM @@FILE_SQL_DIRECTORIES@@ en WHERE en.well_group_id=w.well_group_id
                      AND en.well_id=w.well_id AND en.node_type='WELL' AND en.entity_kind='PLANNED_RELIEF'
                      AND en.status='ACTIVE')
-                """, wellGroupId, wellId, surveyVersionId);
+                """ .replace("@@FILE_SQL_DIRECTORIES@@",FileSql.DIRECTORIES), wellGroupId, wellId, surveyVersionId);
         if (sources.size()!=1)
             throw new IllegalArgumentException("请选择当前井场拥有或引用的井眼实钻版本");
         Map<String,Object> source=sources.get(0);
@@ -88,10 +88,10 @@ public class PredictionTaskController
             throw new IllegalArgumentException("井眼与实钻版本不一致");
         payload.put("wellbore_id",source.get("wellbore_id"));
         Integer fileCount = inputFileId == null ? 1 : jdbc.queryForObject("""
-                SELECT COUNT(*) FROM data_file
+                SELECT COUNT(*) FROM @@FILE_SQL_FILES@@ data_file
                  WHERE file_id=? AND well_group_id=? AND status='ACTIVE'
                    AND file_category IN ('SURVEY', 'DATASET')
-                """, Integer.class, inputFileId, wellGroupId);
+                """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES), Integer.class, inputFileId, wellGroupId);
         if (fileCount == null || fileCount == 0)
             throw new IllegalArgumentException("input_file_id must reference an active SURVEY or DATASET file in this field");
         Map<String,Object> configRow=nativeEngine.config(wellGroupId);

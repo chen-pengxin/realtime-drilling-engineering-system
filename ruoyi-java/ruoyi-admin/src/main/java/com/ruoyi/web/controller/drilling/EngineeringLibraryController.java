@@ -102,19 +102,10 @@ public class EngineeringLibraryController {
   public Map<String,Object> attachDocument(@PathVariable Long wellGroupId,@PathVariable Long nodeId,@RequestBody Map<String,Object>b){var n=library.fileTarget(wellGroupId,nodeId);return library.attachFile(EngineeringLibraryService.id(n.get("node_id")),EngineeringLibraryService.id(b.get("sourceId")),b);}
   @PostMapping("/nodes/{nodeId}/file-proposal") @RequiresPermissions("drilling:file:list")
   public Map<String,Object> fileProposal(@PathVariable Long wellGroupId,@PathVariable Long nodeId,@RequestBody Map<String,Object> body){return library.fileProposal(wellGroupId,nodeId,body);}
-  @PostMapping("/nodes/{nodeId}/revisions") @RequiresPermissions("drilling:well:survey:import") @Transactional
-  @ResponseStatus(HttpStatus.CREATED)
-  public Map<String,Object> createRevision(@PathVariable Long wellGroupId,@PathVariable Long nodeId,@RequestBody Map<String,Object>b){var n=library.nodeInWellGroup(wellGroupId,nodeId,true);if(nodeId<0)throw new IllegalArgumentException("请先选择设计或实测成果节点");return library.createRevision(nodeId,b);}
-  @PostMapping("/revisions/{revisionId}/data") @RequiresPermissions("drilling:well:survey:import") @Transactional
-  public Map<String,Object> attachData(@PathVariable Long wellGroupId,@PathVariable Long revisionId,@RequestBody Map<String,Object>b){var r=library.revision(revisionId,true);var n=library.node(EngineeringLibraryService.id(r.get("node_id")),true);if(!wellGroupId.equals(EngineeringLibraryService.id(n.get("well_group_id"))))throw new IllegalArgumentException("成果不属于当前工程");library.attachData(revisionId,EngineeringLibraryService.id(b.get("surveyVersionId")),Objects.toString(b.get("label"),"轨迹数据"));return library.detail(revisionId);}
-  @GetMapping("/revisions/{revisionId}") @RequiresPermissions("drilling:well:list")
-  public Map<String,Object> revision(@PathVariable Long wellGroupId,@PathVariable Long revisionId){var r=library.revision(revisionId,false);var n=library.node(EngineeringLibraryService.id(r.get("node_id")),false);if(!wellGroupId.equals(EngineeringLibraryService.id(n.get("well_group_id"))))throw new IllegalArgumentException("成果不属于当前工程");return library.detail(revisionId);}
-  @PutMapping("/revisions/{revisionId}/activate") @RequiresPermissions("drilling:well:survey:import") @Transactional
-  public Map<String,Object> activate(@PathVariable Long wellGroupId,@PathVariable Long revisionId,@RequestBody Map<String,Object>b){var r=library.revision(revisionId,true);var n=library.node(EngineeringLibraryService.id(r.get("node_id")),true);if(!wellGroupId.equals(EngineeringLibraryService.id(n.get("well_group_id"))))throw new IllegalArgumentException("成果不属于当前工程");return library.activate(revisionId,b);}
   @GetMapping("/documents/{documentId}/history") @RequiresPermissions("drilling:file:list")
   public List<Map<String,Object>> documentHistory(@PathVariable Long wellGroupId,@PathVariable Long documentId){
     library.documentContext(wellGroupId,documentId,false);
-    return library.documentHistory(documentId);
+    return library.documentHistory(wellGroupId,documentId);
   }
 
   @PostMapping("/nodes/{nodeId}/files/export")

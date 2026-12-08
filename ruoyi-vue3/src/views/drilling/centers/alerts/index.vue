@@ -1,14 +1,16 @@
 <template>
-  <CenterList ref="list" title="告警中心" module="alerts" :types="types" :severities="options(['YELLOW','ORANGE','RED'])" :statuses="options(['OPEN','ACKNOWLEDGED','RESOLVED'])" :action-width="260">
+  <CenterList ref="list" title="告警记录" module="alerts" :types="types" :severities="options(['YELLOW','ORANGE','RED'])" :statuses="options(['OPEN','ACKNOWLEDGED','RESOLVED'])" :action-width="260">
     <template #toolbar="{selected,wellGroupId,reload}">
       <el-col :span="1.5"><el-button v-hasPermi="['drilling:alerts:ack']" type="primary" plain icon="Check" :disabled="!selected.length||busy" @click="act(wellGroupId,'ack',selected,reload)">批量确认</el-button></el-col>
       <el-col :span="1.5"><el-button v-hasPermi="['drilling:alerts:resolve']" type="success" plain icon="CircleCheck" :disabled="!selected.length||busy" @click="act(wellGroupId,'resolve',selected,reload)">批量解除</el-button></el-col>
     </template>
     <el-table-column prop="title" label="告警内容" min-width="250" show-overflow-tooltip />
-    <el-table-column prop="well_name" label="井名" min-width="120" />
-    <el-table-column label="性质" width="90"><template #default="{row}">{{ notificationKind({...row,alarm_code:row.record_type})==='NOTICE'?'风险提示':'报警' }}</template></el-table-column>
-    <el-table-column prop="record_type" label="类型" min-width="140"><template #default="{row}">{{ label(row.record_type) }}</template></el-table-column>
+    <el-table-column prop="wellbore_name" label="井眼名" min-width="120" />
+    <el-table-column prop="record_type" label="报警类型" min-width="140"><template #default="{row}">{{ alarmTypes[row.record_type]||row.record_type }}</template></el-table-column>
     <el-table-column prop="severity" label="等级" width="90" sortable="custom"><template #default="{row}"><el-tag :type="statusType(row.severity)">{{ label(row.severity) }}</el-tag></template></el-table-column>
+    <el-table-column label="触发内容" min-width="220"><template #default="{row}">{{[row.popup_requested?'报警弹窗':null,row.sound_requested?'声音提醒':null,row.replanning_job_id?'触发自动再规划':null].filter(Boolean).join('、')||'仅记录'}}</template></el-table-column>
+    <el-table-column prop="data_source" label="数据来源" min-width="220" show-overflow-tooltip><template #default="{row}">{{row.data_source||'历史记录未保存来源说明'}}</template></el-table-column>
+    <el-table-column label="实际触发条件信息" min-width="360" show-overflow-tooltip><template #default="{row}">{{triggerConditions(row.rule_snapshot_json)}}</template></el-table-column>
     <el-table-column prop="status" label="状态" width="110" sortable="custom"><template #default="{row}">{{ label(row.status) }}</template></el-table-column>
     <template #actions="{row,wellGroupId,reload}">
       <el-button link type="primary" @click="detail=row">详情</el-button>
@@ -28,10 +30,11 @@ import useUserStore from '@/store/modules/user'
 import {centerAction} from '@/api/drillingCenters'
 import CenterList from '../shared/CenterList.vue'
 import RecordDetails from '../shared/RecordDetails.vue'
-import {notificationKind} from '@/utils/riskNotifications'
+import {triggerConditions} from '@/utils/incidentConditions'
 import {label,options,statusType} from '../shared/labels'
 const list=ref(),detail=ref(null),busy=ref(false),router=useRouter(),user=useUserStore()
-const types=options(['ANTI_COLLISION_RISK','ANTI_COLLISION_RED','PREDICTED_COLLISION','DESIGN_COLLISION_NOTICE','DATA_QUALITY','CONNECTION_FAILURE'])
+const alarmTypes={PREDICTED_COLLISION:'预测轨迹防碰提示',ACTUAL_COLLISION:'实钻轨迹防碰提示',DEVIATION_REPLANNING:'偏离再规划提示'}
+const types=Object.entries(alarmTypes).map(([value,label])=>({value,label}))
 async function act(wellGroupId,action,rows,reload){try{await ElMessageBox.confirm(`确认${action==='ack'?'确认':'解除'}所选 ${rows.length} 条告警？`,'操作确认',{type:'warning'});busy.value=true;await centerAction('alerts',wellGroupId,action,{ids:rows.map(x=>x.record_key)});ElMessage.success('操作成功');await reload()}catch(e){if(!['cancel','close'].includes(e))console.error(e)}finally{busy.value=false}}
 function replan(row,wellGroupId){let rules={};try{rules=typeof row.rule_snapshot_json==='string'?JSON.parse(row.rule_snapshot_json):row.rule_snapshot_json||{}}catch{};router.push({path:'/drilling/tasks/replanning',query:{wellGroupId,wellId:row.well_id,alarmId:row.record_id,alert:row.record_type==='PREDICTED_COLLISION'?'collision':undefined,neighborId:row.neighbor_well_id||rules.neighbor_well_id,predictedMd:rules.predicted_md}})}
 </script>

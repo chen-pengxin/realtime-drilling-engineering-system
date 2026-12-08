@@ -19,13 +19,40 @@ final class EngineeringBusinessStore {
   }
   static Map<String,Object> equipment(JdbcTemplate db,Object bore){
     var out=new LinkedHashMap<String,Object>();
-    for(var group:TABLES.entrySet())out.put(group.getKey(),db.queryForList("SELECT record_json FROM "+group.getValue()+" WHERE wellbore_id=? ORDER BY row_order",bore).stream().map(r->obj(r.get("record_json"))).toList());
+    for(var group:TABLES.entrySet()){
+      var rows=new ArrayList<Map<String,Object>>();
+      for(var stored:db.queryForList("SELECT record_id,record_json FROM "+group.getValue()+" WHERE wellbore_id=? ORDER BY row_order",bore)){
+        var row=obj(stored.get("record_json"));row.put("_record_id",stored.get("record_id"));
+        var sources=db.queryForList("SELECT file_id source_id,source_location source_locator,source_row_no source_row FROM drilling_file_data_source WHERE data_table=? AND data_record_id=? ORDER BY file_id",group.getValue(),stored.get("record_id"));
+        if(!sources.isEmpty()){row.put("_provenance",sources);row.put("_source_count",sources.size());}
+        rows.add(row);
+      }
+      out.put(group.getKey(),rows);
+    }
     return out;
   }
   static void equipment(JdbcTemplate db,Object bore,String group,Object values){
     String table=TABLES.get(group);if(table==null)throw new IllegalArgumentException("未知工程数据表");
-    db.update("DELETE FROM "+table+" WHERE wellbore_id=?",bore);
-    if(values instanceof List<?> rows){var batch=new ArrayList<Object[]>();int index=0;for(Object value:rows)batch.add(new Object[]{bore,index++,JSON.toJSONString(value)});DrillingRowInsert.insert(db,"INSERT INTO "+table+"(wellbore_id,row_order,record_json) VALUES",batch,"");}
+    var existing=db.queryForList("SELECT record_id,record_json FROM "+table+" WHERE wellbore_id=? ORDER BY row_order",bore);
+    var prior=new HashMap<String,Object>();var available=new HashSet<Object>();
+    for(var old:existing){var value=obj(old.get("record_json"));String key=EngineeringEquipmentMerge.identity(group,value);if(key==null)key=SurveyVersionMetadata.canonical(value);prior.put(key,old.get("record_id"));available.add(old.get("record_id"));}
+    // Shift positions first so a reorder cannot collide with an unchanged row's unique index.
+    db.update("UPDATE "+table+" SET row_order=-record_id WHERE wellbore_id=?",bore);
+    var retained=new HashSet<Object>();int order=0;
+    if(values instanceof List<?> rows)for(Object value:rows){
+      var row=new LinkedHashMap<String,Object>(obj(value));Object requested=row.remove("_record_id");
+      Object evidence=row.remove("_provenance");row.remove("_source_count");
+      String key=EngineeringEquipmentMerge.identity(group,row);if(key==null)key=SurveyVersionMetadata.canonical(row);
+      Object record=requested!=null&&available.contains(SourceRegistryController.id(requested))?SourceRegistryController.id(requested):prior.get(key);
+      row.remove("source_locator");row.remove("source_row");row.remove("source_id");
+      if(record==null||retained.contains(record)){
+        db.update("INSERT INTO "+table+"(wellbore_id,row_order,record_json) VALUES(?,?,?)",bore,order,JSON.toJSONString(row));record=db.queryForObject("SELECT LAST_INSERT_ID()",Long.class);
+      }else db.update("UPDATE "+table+" SET row_order=?,record_json=? WHERE record_id=? AND wellbore_id=?",order,JSON.toJSONString(row),record,bore);
+      retained.add(record);order++;
+      if(evidence instanceof List<?> sources)for(Object item:sources){var source=obj(item);Object sourceFile=source.get("source_id");Long file=sourceFile!=null&&sourceFile.toString().matches("[0-9]+")?SourceRegistryController.id(sourceFile):null;if(file!=null){FileDataSources.link(db,file,table,record,Objects.toString(source.get("source_locator"),""),source.get("source_row"));}}
+    }
+    for(Object record:available)if(!retained.contains(record)){db.update("DELETE FROM drilling_file_data_source WHERE data_table=? AND data_record_id=?",table,record);db.update("DELETE FROM "+table+" WHERE record_id=? AND wellbore_id=?",record,bore);}
+
   }
   static Map<String,Object> basic(JdbcTemplate db,Object bore){var rows=db.queryForList("SELECT values_json FROM drilling_wellbore_basic WHERE wellbore_id=?",bore);return rows.isEmpty()?new LinkedHashMap<>():obj(rows.get(0).get("values_json"));}
   static void basic(JdbcTemplate db,Object bore,Map<String,Object> values){db.update("INSERT INTO drilling_wellbore_basic(wellbore_id,values_json) VALUES(?,?) ON DUPLICATE KEY UPDATE values_json=VALUES(values_json)",bore,JSON.toJSONString(values));}
