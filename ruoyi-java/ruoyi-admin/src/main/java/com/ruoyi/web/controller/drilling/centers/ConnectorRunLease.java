@@ -26,7 +26,7 @@ public class ConnectorRunLease {
   }
   public String acquire(Long field,Long id,boolean reading){
     String token=UUID.randomUUID().toString();
-    int updated=db.update("UPDATE drilling_realtime_connector SET run_owner=?,run_lease_until=TIMESTAMPADD(SECOND,120,CURRENT_TIMESTAMP(3)) WHERE connector_id=? AND well_group_id=? AND (run_lease_until IS NULL OR run_lease_until<=CURRENT_TIMESTAMP(3))"+(reading?" AND status IN ('ENABLED','CONNECTED','RECONNECTING')":""),token,id,field);
+    int updated=db.update("UPDATE drilling_realtime_connector SET run_owner=?,run_lease_until=TIMESTAMPADD(SECOND,"+com.ruoyi.web.controller.drilling.RuntimeParameters.integer("connector.leaseSeconds")+",CURRENT_TIMESTAMP(3)) WHERE connector_id=? AND well_group_id=? AND (run_lease_until IS NULL OR run_lease_until<=CURRENT_TIMESTAMP(3))"+(reading?" AND status IN ('ENABLED','CONNECTED','RECONNECTING')":""),token,id,field);
     if(updated==0)return null;
     held.put(id,token);return token;
   }
@@ -44,8 +44,8 @@ public class ConnectorRunLease {
     held.remove(id,token);
     db.update("UPDATE drilling_realtime_connector SET run_owner=NULL,run_lease_until=NULL WHERE connector_id=? AND run_owner=?",id,token);
   }
-  @Scheduled(fixedDelay=10000,initialDelay=20000) public void heartbeat(){
-    for(var e:held.entrySet())db.update("UPDATE drilling_realtime_connector SET run_lease_until=TIMESTAMPADD(SECOND,120,CURRENT_TIMESTAMP(3)) WHERE connector_id=? AND run_owner=? AND run_lease_until>CURRENT_TIMESTAMP(3)",e.getKey(),e.getValue());
+  @Scheduled(fixedDelayString="#{@runtimeParameters.integer('connector.heartbeatMs')}",initialDelay=20000) public void heartbeat(){
+    for(var e:held.entrySet())db.update("UPDATE drilling_realtime_connector SET run_lease_until=TIMESTAMPADD(SECOND,"+com.ruoyi.web.controller.drilling.RuntimeParameters.integer("connector.leaseSeconds")+",CURRENT_TIMESTAMP(3)) WHERE connector_id=? AND run_owner=? AND run_lease_until>CURRENT_TIMESTAMP(3)",e.getKey(),e.getValue());
   }
   public void checkpoint(Long id,String token,String sql,Object... values){
     Object[] args=java.util.Arrays.copyOf(values,values.length+1);args[values.length]=token;

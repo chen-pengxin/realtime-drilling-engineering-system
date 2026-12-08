@@ -1,11 +1,11 @@
 """WITSML 1.4.1.1 Store SOAP operations (Energistics WMLS.WSDL)."""
+from app.shared.runtime_configuration import get as runtime_value
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
 SOAP = 'http://schemas.xmlsoap.org/soap/envelope/'
 WMLS = 'http://www.witsml.org/message/120'
-MAX_BYTES = 256 * 1024 * 1024
 
 
 def call(payload, operation, xml):
@@ -24,8 +24,8 @@ def call(payload, operation, xml):
     if payload.get('credential'):headers['Authorization'] = str(payload['credential'])
     timeout = min(5, max(1, float((payload.get('config') or {}).get('timeoutSeconds', 5))))
     with urlopen(Request(payload['endpoint'], data=ET.tostring(envelope, encoding='utf-8', xml_declaration=True), headers=headers), timeout=timeout) as response:
-        raw = response.read(MAX_BYTES + 1)
-    if len(raw) > MAX_BYTES or b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper():
+        raw = response.read((runtime_value('connector.maxObjectMiB')*1024*1024) + 1)
+    if len(raw) > (runtime_value('connector.maxObjectMiB')*1024*1024) or b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper():
         raise ValueError('Store响应不安全或超过8MiB')
     root = ET.fromstring(raw)
     fields = {node.tag.split('}')[-1]: node.text or '' for node in root.iter()}

@@ -31,7 +31,7 @@ public class OperationsCatalogController {
   public AjaxResult settings(@RequestParam Map<String, String> p) {
     ops.admin();
     List<Object> a = new ArrayList<>();
-    StringBuilder w = new StringBuilder("FROM sys_config WHERE config_key LIKE 'drilling.%'");
+    StringBuilder w = new StringBuilder("FROM sys_config WHERE config_key LIKE 'drilling.%' AND config_key NOT LIKE 'drilling.runtime.%'");
     OperationsSupport.like(p, "keyword", "CONCAT(config_key,' ',config_name)", w, a);
     return ops.pageQuery(
         "SELECT config_id AS configId,config_name AS configName,config_key AS"
@@ -45,6 +45,7 @@ public class OperationsCatalogController {
 
   private void validateSetting(SysConfig c) {
     String k = c.getConfigKey(), v = c.getConfigValue();
+    if(k.startsWith("drilling.runtime."))throw new IllegalArgumentException("请在工程参数管理的系统运行配置页修改此参数");
     if (OperationsSupport.SETTINGS.contains(k)) {
       switch (k) {
         case "drilling.system.name" -> {

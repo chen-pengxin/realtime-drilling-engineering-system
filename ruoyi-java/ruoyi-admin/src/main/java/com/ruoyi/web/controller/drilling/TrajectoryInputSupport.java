@@ -9,6 +9,7 @@ import com.ruoyi.framework.security.DrillingDataScope;
 
 /** Binds every production calculation to immutable, authorized survey versions. */
 @Service
+@org.springframework.context.annotation.DependsOn("runtimeParameters")
 public class TrajectoryInputSupport {
   private final JdbcTemplate db;
   private final NativeEngineSupport engine;
@@ -19,8 +20,8 @@ public class TrajectoryInputSupport {
    * for every task. Both caches have station and entry limits; version IDs are
    * immutable and a new import receives a new ID.
    */
-  private final TrajectoryStationCache reducedCache = new TrajectoryStationCache(512,1_000_000);
-  private final TrajectoryStationCache storedCache = new TrajectoryStationCache(512,1_000_000);
+  private final TrajectoryStationCache reducedCache = new TrajectoryStationCache(RuntimeParameters.integer("stations.cacheEntries"),RuntimeParameters.integer("stations.cachePoints"));
+  private final TrajectoryStationCache storedCache = new TrajectoryStationCache(RuntimeParameters.integer("stations.cacheEntries"),RuntimeParameters.integer("stations.cachePoints"));
   public TrajectoryInputSupport(JdbcTemplate db, NativeEngineSupport engine) { this.db=db; this.engine=engine; }
 
   public Map<String,Object> version(Long wellGroupId, Long version) {

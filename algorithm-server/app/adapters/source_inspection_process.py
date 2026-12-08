@@ -13,8 +13,7 @@ import orjson
 
 from app.shared import subprocess_safe as subprocess
 
-MAX_REPLY_BYTES = 256 * 1024 * 1024
-REQUEST_SECONDS = 180
+from app.shared.runtime_configuration import get as runtime_value
 
 
 class _Worker:
@@ -71,7 +70,7 @@ class _Worker:
 
         def read():
             try:
-                reply.put(process.stdout.readline(MAX_REPLY_BYTES + 2))
+                reply.put(process.stdout.readline((runtime_value('parsing.maxReplyMiB') * 1024 * 1024) + 2))
             except (OSError, ValueError) as error:
                 reply.put(error)
 
@@ -92,11 +91,11 @@ class _Worker:
         if isinstance(line, Exception) or not line:
             self.stop()
             raise BrokenProcessPool('Inspection worker output closed')
-        if len(line) > MAX_REPLY_BYTES or not line.endswith(b'\n'):
+        if len(line) > (runtime_value('parsing.maxReplyMiB') * 1024 * 1024) or not line.endswith(b'\n'):
             self.stop()
-            raise ValueError('文档解析结果超过256MiB，或返回内容不完整')
+            raise ValueError(f"文档解析结果超过{runtime_value('parsing.maxReplyMiB')}MiB，或返回内容不完整")
         self.tasks += 1
-        if self.tasks >= 20:
+        if self.tasks >= runtime_value('parsing.recycleTasks'):
             self.stop()
         if line[:1] == b'O':
             return line[1:-1]
@@ -116,7 +115,7 @@ class InspectionProcessPool:
             self.available.put(worker)
 
     def submit(self, function, *args):
-        return self.executor.submit(self._run, args, time.monotonic() + REQUEST_SECONDS)
+        return self.executor.submit(self._run, args, time.monotonic() + runtime_value('parsing.requestSeconds'))
 
     def _run(self, args, deadline):
         worker = self.available.get()

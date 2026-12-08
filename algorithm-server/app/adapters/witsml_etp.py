@@ -4,6 +4,8 @@ The client negotiates the store protocol (4) and transfers actual XML data
 objects. It is deliberately separate from the 1.4 Store SOAP boundary.
 """
 from __future__ import annotations
+from app.shared.runtime_configuration import get as runtime_value
+MAX_BYTES = runtime_value('connector.maxMessageMiB')*1024*1024
 
 from functools import lru_cache
 import io
@@ -15,9 +17,6 @@ import uuid
 
 # ETP frames stay below this bound; larger XML objects use protocol 4
 # Chunk messages.  The object bound matches the source-document parser.
-MAX_BYTES=8*1024*1024
-MAX_OBJECT_BYTES=256*1024*1024
-MAX_CHUNK_BYTES=512*1024
 NAMES={(0,1):'request_session',(0,2):'open_session',(0,5):'close_session',
        (0,8):'ping',(0,9):'pong',(0,1000):'protocol_exception',(0,1001):'acknowledge',
        (4,1):'get_data_objects',(4,4):'get_data_objects_response',(4,2):'put_data_objects',
@@ -42,7 +41,7 @@ def encode(protocol,kind,body,message_id=1,correlation_id=0,flags=2):
 
 def decode(raw):
     from fastavro import schemaless_reader
-    if not isinstance(raw,bytes) or len(raw)>MAX_BYTES:raise ValueError('ETP消息必须是有界Avro二进制消息')
+    if not isinstance(raw,bytes) or len(raw)>(runtime_value('connector.maxMessageMiB')*1024*1024):raise ValueError('ETP消息必须是有界Avro二进制消息')
     stream=io.BytesIO(raw)
     header=schemaless_reader(stream,schema('message_header'))
     name=NAMES.get((header['protocol'],header['messageType']))
@@ -78,7 +77,7 @@ class Store:
         headers={}
         if self.payload.get('credential'):headers['Authorization']=str(self.payload['credential'])
         self.connection=connect(self.payload['endpoint'],subprotocols=['etp12.energistics.org'],additional_headers=headers,
-                          open_timeout=self.timeout,close_timeout=1,max_size=MAX_BYTES)
+                          open_timeout=self.timeout,close_timeout=1,max_size=(runtime_value('connector.maxMessageMiB')*1024*1024))
         self.peer=self.connection.__enter__()
         try:
             if self.peer.subprotocol!='etp12.energistics.org':raise ValueError('服务端未接受ETP 1.2子协议')
@@ -130,7 +129,7 @@ class Store:
         for header,body in replies:
             if header['messageType']==8:
                 blob=body['blobId'];chunks.setdefault(blob,bytearray()).extend(body['data'])
-                if len(chunks[blob])>MAX_OBJECT_BYTES:raise ValueError('ETP对象超过256MiB')
+                if len(chunks[blob])>(runtime_value('connector.maxObjectMiB')*1024*1024):raise ValueError(f"ETP对象超过{runtime_value('connector.maxObjectMiB')}MiB")
                 if body['final']:final.add(blob)
             else:objects.extend(body['dataObjects'].values())
         selected=[obj for obj in objects if obj['resource']['uri']==uri]
@@ -148,9 +147,9 @@ class Store:
         import xml.etree.ElementTree as ET
         xml_uid=ET.fromstring(raw).get('uuid')
         if xml_uid not in uri:raise ValueError('ETP对象URI与XML对象UUID不一致')
-        if len(raw)>MAX_OBJECT_BYTES:raise ValueError('ETP对象超过256MiB')
+        if len(raw)>(runtime_value('connector.maxObjectMiB')*1024*1024):raise ValueError(f"ETP对象超过{runtime_value('connector.maxObjectMiB')}MiB")
         message_id=self.next_id()
-        if len(raw)<=MAX_BYTES:
+        if len(raw)<=(runtime_value('connector.maxMessageMiB')*1024*1024):
             self.peer.send(encode(4,2,{'dataObjects':{'trajectory':{'resource':resource(uri),'format':'xml','blobId':None,'data':raw}}},message_id))
         else:
             blob_id=uuid.uuid4().bytes
@@ -159,7 +158,7 @@ class Store:
             self.peer.send(encode(4,2,{'dataObjects':{'trajectory':{'resource':resource(uri),'format':'xml','blobId':blob_id,'data':b''}}},message_id,0,1))
             # Keep each WebSocket frame below conservative 1MiB server
             # defaults, even when a peer doesn't advertise max frame size.
-            chunk_size=MAX_CHUNK_BYTES
+            chunk_size=(runtime_value('connector.etpChunkKiB')*1024)
             for offset in range(0,len(raw),chunk_size):
                 piece=raw[offset:offset+chunk_size]
                 final=offset+len(piece)>=len(raw)

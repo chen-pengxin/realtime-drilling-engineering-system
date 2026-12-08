@@ -1,4 +1,5 @@
 """Bounded summaries for exactly unchanged, fully persisted scan inputs."""
+from app.shared.runtime_configuration import get as runtime_value
 from collections import OrderedDict
 import hashlib
 import os
@@ -8,8 +9,6 @@ import orjson
 _entries=OrderedDict()
 _lock=RLock()
 _bytes=0
-MAX_BYTES=16*1024*1024
-MAX_ENTRIES=32
 
 
 def key(payload,neighbors):
@@ -39,11 +38,11 @@ def put(cache_key,result):
     global _bytes
     if result.get('status')!='COMPLETED':return
     raw=orjson.dumps({k:v for k,v in result.items() if k not in ('profile_block_data','pairs')})
-    if len(raw)>MAX_BYTES:return
+    if len(raw)>(runtime_value('collision.networkMiB')*1024*1024):return
     manifest=frozenset(b['key'] for p in result['results'] for b in p.get('profile_blocks',[]))
     with _lock:
         previous=_entries.pop(cache_key,None)
         if previous:_bytes-=len(previous[0])
         _entries[cache_key]=(raw,manifest);_bytes+=len(raw)
-        while len(_entries)>MAX_ENTRIES or _bytes>MAX_BYTES:
+        while len(_entries)>runtime_value('collision.networkEntries') or _bytes>(runtime_value('collision.networkMiB')*1024*1024):
             _,old=_entries.popitem(last=False);_bytes-=len(old[0])

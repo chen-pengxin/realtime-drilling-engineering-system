@@ -13,6 +13,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /** Durable, browser-independent closed loop. RPC never runs under a row lock. */
 @Service
+@org.springframework.context.annotation.DependsOn("runtimeParameters")
 public class AutomationCoordinator {
   private final JdbcTemplate db;
   private final TransactionTemplate tx;
@@ -35,29 +36,24 @@ public class AutomationCoordinator {
   private final Map<Long,String> running=new ConcurrentHashMap<>();
   private final Map<Long,Long> livePublished=new ConcurrentHashMap<>();
   private static ThreadPoolExecutor pool(String name){
-    return new ThreadPoolExecutor(2,2,0,TimeUnit.SECONDS,new ArrayBlockingQueue<>(64),r->{var t=new Thread(r,name);t.setDaemon(true);return t;});
+    return new ThreadPoolExecutor(2,2,0,TimeUnit.SECONDS,new ArrayBlockingQueue<>(RuntimeParameters.integer("automation.queueCapacity")),r->{var t=new Thread(r,name);t.setDaemon(true);return t;});
   }
-  @org.springframework.beans.factory.annotation.Autowired
-  void configureWorkers(@org.springframework.beans.factory.annotation.Value("${drilling.automation.live-workers:2}") int live,
-      @org.springframework.beans.factory.annotation.Value("${drilling.automation.collision-workers:2}") int collision,
-      @org.springframework.beans.factory.annotation.Value("${drilling.automation.prediction-workers:2}") int prediction,
-      @org.springframework.beans.factory.annotation.Value("${drilling.automation.planning-workers:2}") int planning){
-    resize(livePool,live);resize(fastPool,collision);resize(predictionPool,prediction);resize(slowPool,planning);
-  }
-  private static void resize(ThreadPoolExecutor pool,int count){
-    if(count<1||count>32)throw new IllegalArgumentException("自动任务并发数应为1～32");
-    if(count>pool.getMaximumPoolSize())pool.setMaximumPoolSize(count);
-    pool.setCorePoolSize(count);pool.setMaximumPoolSize(count);
+  public void applyRuntimeConfiguration(){
+    RuntimeParameters.resize(livePool,RuntimeParameters.integer("automation.liveWorkers"));
+    RuntimeParameters.resize(fastPool,RuntimeParameters.integer("automation.collisionWorkers"));
+    RuntimeParameters.resize(predictionPool,RuntimeParameters.integer("automation.predictionWorkers"));
+    RuntimeParameters.resize(slowPool,RuntimeParameters.integer("automation.planningWorkers"));
   }
   public AutomationCoordinator(JdbcTemplate db,PlatformTransactionManager manager,AutomationOutbox outbox,
       AutomationInputs inputs,NativeEngineSupport engine,EngineeringConfigService configs,
       AlgorithmResultStore results,IncrementalLearningService learning,
       com.ruoyi.web.controller.drilling.centers.TaskRunStore snapshots){
+    applyRuntimeConfiguration();
     this.db=db;tx=new TransactionTemplate(manager);tx.setIsolationLevel(org.springframework.transaction.TransactionDefinition.ISOLATION_READ_COMMITTED);this.inputs=inputs;this.engine=engine;
     this.configs=configs;this.results=results;this.learning=learning;this.snapshots=snapshots;
     triggers=new AutomationTriggers(db,configs);
   }
-  @Scheduled(fixedDelayString="${drilling.automation.poll-ms:200}",initialDelay=20000)
+  @Scheduled(fixedDelayString="#{@runtimeParameters.integer('automation.pollMs')}",initialDelay=20000)
   public synchronized void poll(){
     try{
       if(maintenance())return;
@@ -74,11 +70,11 @@ public class AutomationCoordinator {
       submit(true,fastActive,fastPool);submit(false,slowActive,slowPool);
     }catch(Exception e){org.slf4j.LoggerFactory.getLogger(getClass()).warn("后台自动任务调度失败: {}",e.getMessage());}
   }
-  @Scheduled(fixedDelay=10000,initialDelay=20000) public void heartbeat(){
-    for(var entry:running.entrySet())db.update("UPDATE drilling_automation_job SET lease_until=TIMESTAMPADD(SECOND,60,CURRENT_TIMESTAMP(3)) WHERE job_id=? AND owner=? AND status='RUNNING' AND lease_until>CURRENT_TIMESTAMP(3)",entry.getKey(),entry.getValue());
+  @Scheduled(fixedDelayString="#{@runtimeParameters.integer('automation.heartbeatMs')}",initialDelay=20000) public void heartbeat(){
+    for(var entry:running.entrySet())db.update("UPDATE drilling_automation_job SET lease_until=TIMESTAMPADD(SECOND,"+RuntimeParameters.integer("automation.leaseSeconds")+",CURRENT_TIMESTAMP(3)) WHERE job_id=? AND owner=? AND status='RUNNING' AND lease_until>CURRENT_TIMESTAMP(3)",entry.getKey(),entry.getValue());
   }
   /** Reconcile committed heads after restart and non-head relationship/status edits. */
-  @Scheduled(fixedDelay=1000,initialDelay=21000) public void reconcile(){
+  @Scheduled(fixedDelayString="#{@runtimeParameters.integer('automation.reconcileMs')}",initialDelay=21000) public void reconcile(){
     if(maintenance())return;
     for(var field:db.queryForList("SELECT DISTINCT x.well_group_id FROM drilling_well_group_wellbore x JOIN drilling_well_group f ON f.well_group_id=x.well_group_id JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id AND (h.trajectory_kind='ACTUAL' OR (h.trajectory_kind='DESIGN' AND NOT EXISTS(SELECT 1 FROM drilling_trajectory_head a WHERE a.wellbore_id=h.wellbore_id AND a.trajectory_kind='ACTUAL'))) WHERE f.status='0' AND NOT EXISTS(SELECT 1 FROM "+FileSql.DIRECTORIES+" hidden WHERE hidden.wellbore_id=b.wellbore_id AND hidden.well_group_id=x.well_group_id AND hidden.node_type='WELLBORE' AND hidden.status='ARCHIVED')")){
       Long id=AutomationInputs.id(field.get("well_group_id"));String hash=inputs.scopeHash(id),relations=inputs.relationsHash(id);
@@ -122,12 +118,12 @@ public class AutomationCoordinator {
     // already pending also owns prediction/training and must keep its event.
     db.update("INSERT INTO drilling_automation_pending(well_group_id,wellbore_id,event_id,event_type) VALUES(?,?,?,'COLLISION_REPAIR') ON DUPLICATE KEY UPDATE event_id=event_id",field,bore,event);
   }
-  @Scheduled(fixedDelayString="${drilling.automation.poll-ms:200}",initialDelay=20000)
+  @Scheduled(fixedDelayString="#{@runtimeParameters.integer('automation.pollMs')}",initialDelay=20000)
   public void dispatchEvents(){
     try { if(!maintenance())dispatch(); }
     catch(Exception e){org.slf4j.LoggerFactory.getLogger(getClass()).warn("自动事件分发失败: {}",e.getMessage());}
   }
-  @Scheduled(fixedDelayString="${drilling.automation.poll-ms:200}",initialDelay=20000)
+  @Scheduled(fixedDelayString="#{@runtimeParameters.integer('automation.pollMs')}",initialDelay=20000)
   public void dispatchLiveEvents(){
     try {
       if(maintenance())return;
@@ -257,7 +253,7 @@ public class AutomationCoordinator {
         if(db.queryForList("SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id=? FOR UPDATE SKIP LOCKED",job.get("wellbore_id")).isEmpty())return null;
         if(db.queryForObject("SELECT COUNT(*) FROM drilling_automation_job WHERE well_group_id=? AND wellbore_id=? AND stage=? AND status='RUNNING'",Integer.class,job.get("well_group_id"),job.get("wellbore_id"),job.get("stage"))>0)return null;
         String token=UUID.randomUUID().toString();
-        db.update("UPDATE drilling_automation_job SET status='RUNNING',owner=?,attempts=attempts+1,lease_until=TIMESTAMPADD(SECOND,60,CURRENT_TIMESTAMP(3)),started_at=COALESCE(started_at,CURRENT_TIMESTAMP(3)) WHERE job_id=?",token,job.get("job_id"));
+        db.update("UPDATE drilling_automation_job SET status='RUNNING',owner=?,attempts=attempts+1,lease_until=TIMESTAMPADD(SECOND,"+RuntimeParameters.integer("automation.leaseSeconds")+",CURRENT_TIMESTAMP(3)),started_at=COALESCE(started_at,CURRENT_TIMESTAMP(3)) WHERE job_id=?",token,job.get("job_id"));
         job.put("owner",token);
         job.put("attempts",((Number)job.get("attempts")).intValue()+1);return job;
       });

@@ -1,5 +1,6 @@
 """Bounded native Word 97-2003 reader, built with Maven alongside the app."""
 from __future__ import annotations
+from app.shared.runtime_configuration import get as runtime_value
 
 import json
 import os
@@ -18,16 +19,16 @@ def read_word(data: bytes, picture: int | None = None):
     with tempfile.TemporaryDirectory(prefix='drilling-doc-') as td:
         path = Path(td) / 'source.doc'
         path.write_bytes(data)
-        command = [java, '-Xmx768m', '-Dlog4j2.loggerContextFactory=org.apache.logging.log4j.simple.SimpleLoggerContextFactory',
+        command = [java, f"-Xmx{runtime_value('parsing.wordHeapMiB')}m", '-Dlog4j2.loggerContextFactory=org.apache.logging.log4j.simple.SimpleLoggerContextFactory',
                    '-jar', str(helper), 'inspect' if picture is None else 'asset', str(path)]
         if picture is not None:
             if not isinstance(picture, int) or picture < 0:
                 raise ValueError('原件插图序号无效')
             command.append(str(picture))
         try:
-            result = subprocess.run(command, capture_output=True, timeout=120)
+            result = subprocess.run(command, capture_output=True, timeout=runtime_value('parsing.wordSeconds'))
         except subprocess.TimeoutExpired as error:
-            raise ValueError('旧版Word解析超过120秒，原件已保存，可重新解析') from error
+            raise ValueError(f"旧版Word解析超过{runtime_value('parsing.wordSeconds')}秒，原件已保存，可重新解析") from error
     if result.returncode:
         # Preserve a useful diagnostic without exposing server paths/stack traces.
         message = '旧版Word复合文档或表格结构无法读取'
@@ -64,7 +65,7 @@ def patch_word(data,table_index,rows):
     with tempfile.TemporaryDirectory(prefix='drilling-doc-export-') as directory:
         source=Path(directory)/'source.doc';source.write_bytes(data)
         payload=Path(directory)/'table.json';payload.write_text(json.dumps({'table_index':table_index,'rows':rows},ensure_ascii=False))
-        result=subprocess.run([shutil.which('java') or 'java','-Xmx768m','-Dlog4j2.loggerContextFactory=org.apache.logging.log4j.simple.SimpleLoggerContextFactory','-jar',str(helper),'patch',str(source),str(payload)],capture_output=True,timeout=120)
+        result=subprocess.run([shutil.which('java') or 'java',f"-Xmx{runtime_value('parsing.wordHeapMiB')}m",'-Dlog4j2.loggerContextFactory=org.apache.logging.log4j.simple.SimpleLoggerContextFactory','-jar',str(helper),'patch',str(source),str(payload)],capture_output=True,timeout=runtime_value('parsing.wordSeconds'))
     if result.returncode or not result.stdout.startswith(bytes.fromhex('D0CF11E0')):raise ValueError('旧Word来源表回写失败；原件已保留，请核对表格行数或提供可编辑的Word原件')
     verified=read_word(result.stdout)
     table=next((b for b in verified['blocks'] if b.get('locator')==f'legacy:table:{table_index}'),None)

@@ -4,13 +4,14 @@ import java.util.*;
 
 /** Same immutable MC/uncertainty descriptors for discovery and live scans. */
 final class NeighborScreeningSupport {
-  private static final java.util.concurrent.ExecutorService DESCRIPTORS=new java.util.concurrent.ThreadPoolExecutor(4,4,0,java.util.concurrent.TimeUnit.SECONDS,
-      new java.util.concurrent.ArrayBlockingQueue<>(128),r->{var t=new Thread(r,"drilling-neighbor-bounds");t.setDaemon(true);return t;},new java.util.concurrent.ThreadPoolExecutor.CallerRunsPolicy());
+  private static final java.util.concurrent.ThreadPoolExecutor DESCRIPTORS=new java.util.concurrent.ThreadPoolExecutor(RuntimeParameters.integer("screening.workers"),RuntimeParameters.integer("screening.workers"),0,java.util.concurrent.TimeUnit.SECONDS,
+      new java.util.concurrent.ArrayBlockingQueue<>(RuntimeParameters.integer("screening.queueCapacity")),r->{var t=new Thread(r,"drilling-neighbor-bounds");t.setDaemon(true);return t;},new java.util.concurrent.ThreadPoolExecutor.CallerRunsPolicy());
+  static void applyRuntimeConfiguration(){RuntimeParameters.resize(DESCRIPTORS,RuntimeParameters.integer("screening.workers"));}
   private final TrajectoryInputSupport inputs;
   private final NativeEngineSupport engine;
   private final Map<String,Map<String,Object>> cache=Collections.synchronizedMap(
       new LinkedHashMap<>(128,.75f,true){
-        protected boolean removeEldestEntry(Map.Entry<String,Map<String,Object>> e){return size()>512;}
+        protected boolean removeEldestEntry(Map.Entry<String,Map<String,Object>> e){return size()>RuntimeParameters.integer("screening.cacheEntries");}
       });
   private final java.util.concurrent.ConcurrentMap<String,java.util.concurrent.CompletableFuture<Map<String,Object>>> inFlight=new java.util.concurrent.ConcurrentHashMap<>();
   NeighborScreeningSupport(TrajectoryInputSupport inputs,NativeEngineSupport engine){this.inputs=inputs;this.engine=engine;}

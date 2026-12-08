@@ -1,4 +1,5 @@
 """Bounded immutable neighbor geometry; a miss requests a complete safe retry."""
+from app.shared.runtime_configuration import get as runtime_value
 from collections import OrderedDict
 from threading import RLock
 from fastapi import HTTPException
@@ -11,8 +12,6 @@ import numpy as np
 _entries=OrderedDict()
 _lock=RLock()
 _points=0
-MAX_POINTS=200_000
-MAX_ENTRIES=256
 
 def _digest(rows):
     return hashlib.sha256(orjson.dumps([[float(getattr(s,k)) for k in ('md','inclination','azimuth','north','east','tvd')] for s in rows])).hexdigest()
@@ -38,12 +37,12 @@ def resolve(item,read):
             return hit
     if supplied is None:raise HTTPException(409,detail='COLLISION_GEOMETRY_CACHE_MISS')
     rows=supplied
-    if len(rows)<=MAX_POINTS:
+    if len(rows)<=runtime_value('collision.geometryPoints'):
         with _lock:
             old=_entries.pop(key,None)
             if old is not None:_points-=len(old[0])
             _entries[key]=(rows,_digest(rows));_points+=len(rows)
-            while len(_entries)>MAX_ENTRIES or _points>MAX_POINTS:
+            while len(_entries)>runtime_value('collision.geometryEntries') or _points>runtime_value('collision.geometryPoints'):
                 _,old=_entries.popitem(last=False);_points-=len(old[0])
     return rows
 
@@ -54,8 +53,8 @@ def decode(encoded):
     try:
         compressed=base64.b64decode(encoded,validate=True)
         decoder=zlib.decompressobj()
-        raw=decoder.decompress(compressed,MAX_POINTS*48+1)
-        if not decoder.eof or decoder.unused_data or decoder.unconsumed_tail or not raw or len(raw)%48 or len(raw)>MAX_POINTS*48:
+        raw=decoder.decompress(compressed,runtime_value('collision.geometryPoints')*48+1)
+        if not decoder.eof or decoder.unused_data or decoder.unconsumed_tail or not raw or len(raw)%48 or len(raw)>runtime_value('collision.geometryPoints')*48:
             raise ValueError('invalid compressed geometry size')
         return canonical_station_values(np.frombuffer(raw,dtype='<f8').reshape(-1,6))
     except (ValueError,zlib.error) as error:

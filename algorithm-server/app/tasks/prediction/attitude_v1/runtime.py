@@ -1,4 +1,5 @@
 """System-named inference, immutable model versions and causal incremental learning."""
+from app.shared.runtime_configuration import get as runtime_value
 from pathlib import Path
 import json,hashlib,math,os,time,threading,uuid,copy,queue
 from contextlib import contextmanager
@@ -61,7 +62,7 @@ class Runtime:
   with self.lock:
    if version not in self.cache:
     if hashlib.sha256(path.read_bytes()).hexdigest()!=self.manifest()['versions'][version]['sha256']:raise ValueError('模型权重哈希与登记版本不一致')
-    if len(self.cache)>=3:self.cache.pop(next(iter(self.cache)))
+    if len(self.cache)>=runtime_value('prediction.cacheVersions'):self.cache.pop(next(iter(self.cache)))
     self.cache[version]=Online(str(path))
    return self.cache[version]
  @contextmanager
@@ -70,11 +71,11 @@ class Runtime:
   with self.lock:
    pool=self.inference_pools.get(version)
    if pool is None:
-    if len(self.inference_pools)>=3:self.inference_pools.pop(next(iter(self.inference_pools)))
+    if len(self.inference_pools)>=runtime_value('prediction.cacheVersions'):self.inference_pools.pop(next(iter(self.inference_pools)))
     pool=queue.LifoQueue()
-    for _ in range(max(1,min(16,int(os.getenv('DRILLING_ATTITUDE_INFERENCE_WORKERS','4'))))):pool.put(None)
+    for _ in range(runtime_value('prediction.workers')):pool.put(None)
     self.inference_pools[version]=pool
-  try:model=pool.get(timeout=10)
+  try:model=pool.get(timeout=runtime_value('prediction.waitSeconds'))
   except queue.Empty as exc:raise RuntimeError('姿态预测资源正忙，请稍后重试') from exc
   try:
    if model is None:

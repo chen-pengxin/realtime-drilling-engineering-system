@@ -1,3 +1,4 @@
+from app.shared import runtime_configuration
 import hashlib
 import pytest
 from fastapi import HTTPException
@@ -21,7 +22,7 @@ def test_geometry_cache_miss_is_explicit_and_changed_geometry_is_rejected(monkey
 
 def test_geometry_cache_obeys_station_and_entry_limits(monkeypatch):
     monkeypatch.setattr(cache,'_entries',cache.OrderedDict());monkeypatch.setattr(cache,'_points',0)
-    monkeypatch.setattr(cache,'MAX_POINTS',10);monkeypatch.setattr(cache,'MAX_ENTRIES',2)
+    monkeypatch.setitem(runtime_configuration._values,'collision.geometryPoints',10);monkeypatch.setitem(runtime_configuration._values,'collision.geometryEntries',2)
     for i in range(100):
         cache.resolve(survey(i),_stations)
         assert cache._points<=10 and len(cache._entries)<=2
@@ -54,7 +55,7 @@ def test_bad_compressed_geometry_is_rejected_before_evaluation(monkeypatch,case)
     encoded=packed(rows)
     if case=='base64':encoded='!!invalid'
     if case=='truncated':encoded=base64.b64encode(zlib.compress(b'12345')).decode()
-    if case=='oversized':monkeypatch.setattr(cache,'MAX_POINTS',2)
+    if case=='oversized':monkeypatch.setitem(runtime_configuration._values,'collision.geometryPoints',2)
     if case=='trailing':encoded=base64.b64encode(base64.b64decode(encoded)+b'extra').decode()
     with pytest.raises(HTTPException) as error:cache.decode(encoded)
     assert error.value.status_code==422

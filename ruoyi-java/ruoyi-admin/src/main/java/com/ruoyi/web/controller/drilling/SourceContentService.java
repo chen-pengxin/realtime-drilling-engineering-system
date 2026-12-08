@@ -36,7 +36,7 @@ public class SourceContentService {
   public Long save(Long sourceId, Long referenceId, Map<String,Object> inspected) {
     if(sourceId==null)throw new IllegalArgumentException("请选择文件");
     FileRecordStore.cache(db,sourceId);
-    db.update("UPDATE drilling_file_parse_cache SET parse_result_json=JSON_SET(parse_result_json,'$.document',CAST(? AS JSON),'$.trajectories',CAST(? AS JSON)),expires_at=DATE_ADD(NOW(),INTERVAL 30 MINUTE) WHERE file_id=?",JSON.toJSONString(inspected.getOrDefault("document",Map.of())),JSON.toJSONString(inspected.getOrDefault("trajectories",List.of())),sourceId);
+    db.update("UPDATE drilling_file_parse_cache SET parse_result_json=JSON_SET(parse_result_json,'$.document',CAST(? AS JSON),'$.trajectories',CAST(? AS JSON)),expires_at=DATE_ADD(NOW(),INTERVAL ? MINUTE) WHERE file_id=?",JSON.toJSONString(inspected.getOrDefault("document",Map.of())),JSON.toJSONString(inspected.getOrDefault("trajectories",List.of())),RuntimeParameters.integer("parsing.cacheMinutes"),sourceId);
     return sourceId;
   }
 
@@ -117,7 +117,7 @@ public class SourceContentService {
   public void discard(Long source){
     db.update("DELETE FROM drilling_file_parse_cache WHERE file_id=?",source);
   }
-  @org.springframework.scheduling.annotation.Scheduled(fixedDelay=60000)
+  @org.springframework.scheduling.annotation.Scheduled(fixedDelayString="#{@runtimeParameters.integer('parsing.cleanupMs')}")
   public void expire(){
     var rows=db.queryForList("SELECT file_id source_id FROM drilling_file_parse_cache WHERE expires_at<=NOW()");
     for(var row:rows)discard(((Number)row.get("source_id")).longValue());

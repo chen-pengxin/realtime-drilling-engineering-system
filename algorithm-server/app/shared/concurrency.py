@@ -2,7 +2,7 @@
 import asyncio
 from collections import deque
 from dataclasses import dataclass
-import os
+from .runtime_configuration import get as runtime_value
 import time
 from threading import Lock
 from starlette.responses import JSONResponse
@@ -43,17 +43,23 @@ class Lane:
 
 class WorkAdmission:
     def __init__(self, limits=None, *, parsing_queue_limit=None, parsing_wait_seconds=None):
-        configured = limits or {key: int(os.getenv('DRILLING_CONCURRENCY_' + key.upper(), value))
-                                for key, value in _DEFAULTS.items()}
+        configured = limits or {key: runtime_value('concurrency.' + key) for key in _DEFAULTS}
         if set(configured) != set(_DEFAULTS) or any(not 1 <= value <= 64 for value in configured.values()):
             raise ValueError('计算服务各类并发数应为1～64')
         self.lanes = {key: Lane(value) for key, value in configured.items()}
         self.lock = Lock()
-        self.parsing_queue_limit = int(os.getenv('DRILLING_PARSING_QUEUE_LIMIT', '256')) if parsing_queue_limit is None else parsing_queue_limit
-        self.parsing_wait_seconds = float(os.getenv('DRILLING_PARSING_QUEUE_WAIT_SECONDS', '180')) if parsing_wait_seconds is None else parsing_wait_seconds
+        self.parsing_queue_limit = runtime_value('parsing.queueLimit') if parsing_queue_limit is None else parsing_queue_limit
+        self.parsing_wait_seconds = runtime_value('parsing.queueWaitSeconds') if parsing_wait_seconds is None else parsing_wait_seconds
         if not 1 <= self.parsing_queue_limit <= 2048 or not 0 < self.parsing_wait_seconds <= 600:
             raise ValueError('文档解析等待队列应为1～2048，等待时间应大于0且不超过600秒')
         self._parsing_waiters = deque()
+
+    def configure(self, values):
+        with self.lock:
+            for name, lane in self.lanes.items():
+                lane.limit = values['concurrency.' + name]
+            self.parsing_queue_limit = values['parsing.queueLimit']
+            self.parsing_wait_seconds = values['parsing.queueWaitSeconds']
 
     def acquire(self, name):
         with self.lock:
@@ -132,7 +138,7 @@ class AlgorithmWorkAdmission:
 
     async def __call__(self, scope, receive, send):
         path = scope.get('path', '')
-        if scope['type'] != 'http' or path == '/health':
+        if scope['type'] != 'http' or path in {'/health', '/internal/runtime-config'}:
             return await self.app(scope, receive, send)
         name = lane_for(path)
         reason = (await self.controller.acquire_parsing()) if name == 'parsing' else (

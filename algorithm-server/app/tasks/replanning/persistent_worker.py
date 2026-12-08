@@ -25,6 +25,10 @@ def main():
             continue
         try:
             payload = orjson.loads(line)
+            runtime_values = payload.pop('_runtime_configuration', None)
+            if runtime_values is not None:
+                from app.shared.runtime_configuration import adopt_worker_values
+                adopt_worker_values(runtime_values)
             with contextlib.redirect_stdout(sys.stderr):
                 try:
                     response = {"result": calculate(payload)}

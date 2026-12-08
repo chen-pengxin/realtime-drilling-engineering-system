@@ -6,6 +6,7 @@ record length includes its four-byte header and any sequence trailers.
 References: docs/data-connections-and-exchange.md.
 """
 from __future__ import annotations
+from app.shared.runtime_configuration import get as runtime_value
 
 from datetime import datetime, timezone
 import math
@@ -14,7 +15,6 @@ import struct
 # Record 7, items 01..26. The final five entries are the standard spare floats.
 _RECORD7 = struct.Struct('>16shhiiihffhf8s14f')
 MISSING = -999.25
-MAX_RECORD = 1024 * 1024
 
 
 def _scale(config):
@@ -70,7 +70,7 @@ def decode(content, config):
         end=cursor+length-trailer
         if end<cursor+4:raise ValueError('LIS记录尾部长度无效')
         logical.extend(content[cursor+4:end]);cursor+=length
-        if len(logical)>MAX_RECORD:raise ValueError('LIS逻辑记录超过1MiB')
+        if len(logical)>(runtime_value('connector.lisRecordKiB')*1024):raise ValueError(f"LIS逻辑记录超过{runtime_value('connector.lisRecordKiB')}KiB")
         if successor:
             expect_predecessor=True
             continue
@@ -127,8 +127,8 @@ def decode_recovering(content, config):
         if len(content)-cursor<length:break
         cursor+=length
         if attributes&2:
-            if cursor-start>MAX_RECORD:
-                rows.append({'_parse_error':'LIS逻辑记录超过1MiB','_raw':content[start:start+32].hex()})
+            if cursor-start>(runtime_value('connector.lisRecordKiB')*1024):
+                rows.append({'_parse_error':f"LIS逻辑记录超过{runtime_value('connector.lisRecordKiB')}KiB",'_raw':content[start:start+32].hex()})
                 start=cursor
             continue
         segment=content[start:cursor]

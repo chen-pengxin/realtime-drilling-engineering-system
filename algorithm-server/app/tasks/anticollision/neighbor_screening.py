@@ -5,6 +5,7 @@ wells. 3-D policies sweep common-frame TVD intervals, then use an exact KD-tree
 radius query. Horizontal AABBs deliberately retain all depths. Cached immutable
 segments survive appends; changed covariance invalidates the affected segments.
 """
+from app.shared.runtime_configuration import get as runtime_value
 from collections import OrderedDict
 from threading import RLock
 import math
@@ -14,7 +15,6 @@ from scipy.spatial import cKDTree
 METHODS = ('aabb2d', 'aabb3d', 'obb3d', 'capsule3d')
 _lock = RLock()
 _shapes = OrderedDict()
-_MAX_SHAPES = 8192
 
 
 def settings(value=None):
@@ -80,7 +80,7 @@ def describe_prepared(prepared, model, segment_length_m=100):
             shape = _shape(md[start:end+1], points[start:end+1], radii[start:end+1].max(), model.curve_tolerance_m)
             with _lock:
                 _shapes[key] = shape
-                while len(_shapes) > _MAX_SHAPES:
+                while len(_shapes) > runtime_value('collision.screeningShapes'):
                     _shapes.popitem(last=False)
         shapes.append(shape)
     lo, hi = points.min(axis=0)-model.curve_tolerance_m, points.max(axis=0)+model.curve_tolerance_m

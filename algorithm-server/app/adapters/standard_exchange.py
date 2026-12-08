@@ -1,5 +1,6 @@
 """Bidirectional, generated-data exchange (never source-file download)."""
 from __future__ import annotations
+from app.shared.runtime_configuration import get as runtime_value
 
 import base64
 import io
@@ -37,7 +38,7 @@ def komle(request: dict) -> dict:
         bootstrap = "import os,sys,runpy; os.chdir(sys.argv[1]); runpy.run_module('app.adapters.komle_worker',run_name='__main__')"
         command = [sys.executable, "-c", bootstrap, working_directory]
     result = subprocess.run(command,
-        input=json.dumps(request), text=True, capture_output=True, timeout=30,
+        input=json.dumps(request), text=True, capture_output=True, timeout=runtime_value('connector.xmlSeconds'),
         cwd=None if legacy_spawn else working_directory, close_fds=not legacy_spawn)
     if result.returncode:
         raise ValueError("WITSML 校验进程异常")

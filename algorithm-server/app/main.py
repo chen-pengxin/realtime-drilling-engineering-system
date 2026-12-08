@@ -152,6 +152,29 @@ def health():
     }
 
 
+@app.get('/internal/runtime-config')
+async def runtime_configuration_status():
+    from .shared.runtime_configuration import snapshot
+    return snapshot()
+
+
+@app.post('/internal/runtime-config')
+async def configure_runtime(request: Request):
+    from .shared.runtime_configuration import apply
+    try:
+        body = await request.json()
+        if not isinstance(body, dict):
+            raise ValueError('运行配置请求必须是对象')
+        result = apply(body.get('revision'), body.get('values'))
+        import anyio.to_thread
+        anyio.to_thread.current_default_thread_limiter().total_tokens = admission.thread_tokens
+        return result
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    except RuntimeError as error:
+        raise HTTPException(409, str(error)) from error
+
+
 def authorize_connector_worker(request: Request):
     import os
     import secrets

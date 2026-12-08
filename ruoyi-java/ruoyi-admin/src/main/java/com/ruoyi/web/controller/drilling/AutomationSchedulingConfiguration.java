@@ -6,10 +6,11 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 /** Training/network I/O must not block alarm delivery or connector polling. */
 @Configuration
+@DependsOn("runtimeParameters")
 public class AutomationSchedulingConfiguration {
   @Bean(name="taskScheduler") @ConditionalOnMissingBean(TaskScheduler.class)
   public ThreadPoolTaskScheduler taskScheduler(){
-    var scheduler=new ThreadPoolTaskScheduler();scheduler.setPoolSize(8);
+    var scheduler=new ThreadPoolTaskScheduler();scheduler.setPoolSize(RuntimeParameters.integer("scheduler.workers"));
     scheduler.setThreadNamePrefix("drilling-schedule-");scheduler.setWaitForTasksToCompleteOnShutdown(false);return scheduler;
   }
 }

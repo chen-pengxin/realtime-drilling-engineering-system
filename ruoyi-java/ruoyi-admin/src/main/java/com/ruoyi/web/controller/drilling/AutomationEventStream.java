@@ -9,20 +9,22 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /** Delivery is a worker, never a controller requiring a thread-bound Subject. */
 @Service
+@org.springframework.context.annotation.DependsOn("runtimeParameters")
 public class AutomationEventStream {
   private static final org.slf4j.Logger log=org.slf4j.LoggerFactory.getLogger(AutomationEventStream.class);
   private final JdbcTemplate db;
   private final Map<String,Subscription> subscriptions=new ConcurrentHashMap<>();
   private final java.util.concurrent.ThreadPoolExecutor delivery=new java.util.concurrent.ThreadPoolExecutor(
-      4,4,0,java.util.concurrent.TimeUnit.SECONDS,new java.util.concurrent.ArrayBlockingQueue<>(64),r->{var t=new Thread(r,"drilling-event-delivery");t.setDaemon(true);return t;});
-  public AutomationEventStream(JdbcTemplate db){this.db=db;}
+      4,4,0,java.util.concurrent.TimeUnit.SECONDS,new java.util.concurrent.ArrayBlockingQueue<>(RuntimeParameters.integer("events.queueCapacity")),r->{var t=new Thread(r,"drilling-event-delivery");t.setDaemon(true);return t;});
+  public AutomationEventStream(JdbcTemplate db){this.db=db;applyRuntimeConfiguration();}
+  public void applyRuntimeConfiguration(){RuntimeParameters.resize(delivery,RuntimeParameters.integer("events.workers"));}
   SseEmitter subscribe(Long wellGroupId,long afterId,Long user){
-    var emitter=new SseEmitter(300000L);String key=UUID.randomUUID().toString();
+    var emitter=new SseEmitter(RuntimeParameters.integer("events.sseSeconds")*1000L);String key=UUID.randomUUID().toString();
     var sub=new Subscription(wellGroupId,afterId,user,emitter);subscriptions.put(key,sub);
     Runnable remove=()->subscriptions.remove(key);emitter.onCompletion(remove);emitter.onTimeout(()->{remove.run();emitter.complete();});emitter.onError(e->remove.run());
     return emitter;
   }
-  @Scheduled(fixedDelay=1000,initialDelay=20000) public void deliver(){
+  @Scheduled(fixedDelayString="#{@runtimeParameters.integer('events.pollMs')}",initialDelay=20000) public void deliver(){
     var fieldSnapshots=new HashMap<Long,Map<String,Object>>();
     for(var entry:subscriptions.entrySet()){
       var sub=entry.getValue();

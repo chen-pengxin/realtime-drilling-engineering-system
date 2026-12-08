@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/drilling/centers/connectors")
+@org.springframework.context.annotation.DependsOn("runtimeParameters")
 public class ConnectorCenterController {
   public static final String SOURCE =
       """
@@ -50,7 +51,7 @@ public class ConnectorCenterController {
   private final Set<Long> running = ConcurrentHashMap.newKeySet();
   private final Set<Long> scheduled = ConcurrentHashMap.newKeySet();
   private final java.util.concurrent.ThreadPoolExecutor workers = new java.util.concurrent.ThreadPoolExecutor(
-      8,8,0,java.util.concurrent.TimeUnit.SECONDS,new java.util.concurrent.ArrayBlockingQueue<>(128),
+      8,8,0,java.util.concurrent.TimeUnit.SECONDS,new java.util.concurrent.ArrayBlockingQueue<>(com.ruoyi.web.controller.drilling.RuntimeParameters.integer("connector.queueCapacity")),
       job->{var thread=new Thread(job,"drilling-connector");thread.setDaemon(true);return thread;});
   private final HttpClient client =
       HttpClient.newBuilder()
@@ -58,11 +59,9 @@ public class ConnectorCenterController {
           .connectTimeout(Duration.ofSeconds(5))
           .build();
 
-  @org.springframework.beans.factory.annotation.Autowired
-  void configureWorkers(@Value("${drilling.connector.workers:8}") int count){
-    if(count<1||count>64)throw new IllegalArgumentException("连接器并发数应为1～64");
-    if(count>workers.getMaximumPoolSize())workers.setMaximumPoolSize(count);
-    workers.setCorePoolSize(count);workers.setMaximumPoolSize(count);
+  @jakarta.annotation.PostConstruct
+  public void applyRuntimeConfiguration(){
+    com.ruoyi.web.controller.drilling.RuntimeParameters.resize(workers,com.ruoyi.web.controller.drilling.RuntimeParameters.integer("connector.workers"));
   }
 
   @Value("${drilling.connector.url:${drilling.algorithm.url:http://localhost:8000}}")
@@ -983,7 +982,7 @@ public class ConnectorCenterController {
     return (int)total;
   }
 
-  @Scheduled(initialDelay = 20000, fixedDelay = 1000)
+  @Scheduled(initialDelay = 20000, fixedDelayString = "#{@runtimeParameters.integer('connector.pollMs')}")
   public void pollEnabled() {
     for (var c :
         s.jdbc.queryForList(
@@ -1032,7 +1031,7 @@ public class ConnectorCenterController {
   }
 
   /** Keep connector run/audit evidence for at least the required 90 days. */
-  @Scheduled(initialDelay = 90000, fixedDelay = 86400000)
+  @Scheduled(initialDelay = 90000, fixedDelayString = "#{@runtimeParameters.integer('connector.cleanupMs')}")
   public void cleanupConnectorRunLedger() {
     try {
       Integer configured = s.jdbc.queryForObject(

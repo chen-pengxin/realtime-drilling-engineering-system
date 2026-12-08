@@ -1,7 +1,7 @@
 <template>
   <DrillingPageFrame title="工程参数管理" :show-field="false">
     <section class="config-layout">
-      <div class="panel"><div class="panel-title"><span>工程统一参数 v{{ currentConfig?.engineering_config_version || '—' }}</span><el-button type="primary" :loading="saving" @click="save">保存为当前默认版本</el-button></div>
+      <div class="panel"><div class="panel-title"><span>工程统一参数 v{{ currentConfig?.engineering_config_version || '—' }}</span><el-button v-if="configTab!=='runtime'" type="primary" :loading="saving" @click="save">保存为当前默认版本</el-button></div>
         <el-form :model="configForm" label-position="top" class="config-form">
           <el-tabs v-model="configTab">
           <el-tab-pane label="防碰评价与误差模型" name="1">
@@ -53,6 +53,7 @@
             <IncrementalLearningDialog v-model="trainingVisible" :well-group-id="wellGroupId" :policy="trainingPolicy" :templates="trainingTemplates" :well-group-name="wellGroups.find(f=>Number(f.well_group_id)===Number(wellGroupId))?.well_group_name" @saved="trainingSaved"/>
           </el-tab-pane>
           <el-tab-pane label="轨迹可视化" name="visualization"><details open class="parameter-group"><summary>轨迹可视化</summary><div class="config-section visualization-config"><TrajectoryStyleSettings v-model="configForm.algorithmDefaults.visualization" :trajectories="parameterBores" engineering /></div></details></el-tab-pane>
+          <el-tab-pane v-if="checkPermi(['system:config:list'])" label="系统运行配置" name="runtime"><RuntimeConfiguration v-if="configTab==='runtime'"/></el-tab-pane>
           </el-tabs>
         </el-form>
       </div>
@@ -64,6 +65,8 @@
 <script setup>
 import {modelCategory,radiusMethodNames,distanceMethodNames,separationMethodNames,separationFormulaLocked,effectiveSeparationMethod,recommendedSeparationMethod} from '@/utils/engineeringErrorModels'
 
+import RuntimeConfiguration from './RuntimeConfiguration.vue'
+import { checkPermi } from '@/utils/permission'
 import { computed, onMounted, ref, watch } from 'vue'
 import { neighborScreeningMethods } from '@/utils/neighborScreening'
 import { useRoute } from 'vue-router'
@@ -98,7 +101,7 @@ function applySettingsJson(value){try{const s=JSON.parse(value);if(!catalog.valu
 const modelClass=computed({get:()=>modelCategory(configForm.algorithmDefaults.errorModel.modelVersion),set:category=>{const first=catalog.value.models.find(m=>modelCategory(m.name)===category);if(first)changeModel(first.name)}})
 const categoryModels=computed(()=>catalog.value.models.filter(m=>modelCategory(m.name)===modelClass.value))
 function changeModel(name){const model=catalog.value.models.find(m=>m.name===name);if(model){configForm.algorithmDefaults.errorModel.modelVersion=name;configForm.algorithmDefaults.errorModel.mode=name==='md_scalar_radius'?'NATIVE_RADIUS':'ISCWSA';configForm.algorithmDefaults.errorModel.settings=JSON.parse(JSON.stringify(model.settings));syncSettingsJson()}}
-const { wellGroups,wellGroupId, currentConfig, configForm, loadEngineeringConfig, loadWellGroups, loadWellGroupContext } = useDrillingContext(); const versions=ref([]); const models=ref([]); const templates=ref([]); const saving=ref(false); const configTab=ref(route.query.tab==='visualization'?'visualization':'1')
+const { wellGroups,wellGroupId, currentConfig, configForm, loadEngineeringConfig, loadWellGroups, loadWellGroupContext } = useDrillingContext(); const versions=ref([]); const models=ref([]); const templates=ref([]); const saving=ref(false); const configTab=ref(['visualization','runtime'].includes(route.query.tab)?route.query.tab:'1')
 watch(()=>[configForm.algorithmDefaults.errorModel.radiusMethod,configForm.algorithmDefaults.errorModel.modelVersion,configForm.algorithmDefaults.errorModel.settings?.uncertainty_model?.type,configForm.algorithmDefaults.errorModel.sfMethod],(value,previous)=>{
   const model=configForm.algorithmDefaults.errorModel
   if(separationFormulaLocked(model)){
@@ -146,7 +149,7 @@ async function save(){if(!/^#[0-9a-f]{6}$/i.test(configForm.algorithmDefaults.er
 async function activate(version){try{await activateEngineeringConfig(version);await loadWellGroupContext();await load();ElMessage.success(`已启用配置 v${version}`)}catch(e){ElMessage.error(e.message||'配置启用失败')}}
 const parameterBores=ref([])
 watch(wellGroups,async rows=>{const results=await Promise.allSettled(rows.map(async f=>(await listWellbores(f.well_group_id)).map(b=>({...b,access_well_group_id:f.well_group_id}))));const unique=new Map();for(const result of results)if(result.status==='fulfilled')for(const b of result.value)if(!unique.has(b.wellbore_id))unique.set(b.wellbore_id,b);parameterBores.value=[...unique.values()]},{immediate:true})
-watch(wellGroupId,async()=>{await load();syncSettingsJson()});watch(()=>configForm.algorithmDefaults.errorModel.settings,syncSettingsJson,{deep:true});watch(()=>route.query.tab,value=>{if(['errorModel','separationFactor','2','riskThresholds'].includes(value))configTab.value='1';if(value==='visualization')configTab.value=value});onMounted(async()=>{try{catalog.value=await engineCatalog()}catch(e){ElMessage.error('读取引擎配置失败：'+e.message)}await loadWellGroups();await load();syncSettingsJson()})
+watch(wellGroupId,async()=>{await load();syncSettingsJson()});watch(()=>configForm.algorithmDefaults.errorModel.settings,syncSettingsJson,{deep:true});watch(()=>route.query.tab,value=>{if(['errorModel','separationFactor','2','riskThresholds'].includes(value))configTab.value='1';if(['visualization','runtime'].includes(value))configTab.value=value});onMounted(async()=>{try{catalog.value=await engineCatalog()}catch(e){ElMessage.error('读取引擎配置失败：'+e.message)}await loadWellGroups();await load();syncSettingsJson()})
 </script>
 
 <style scoped>.config-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.panel{padding:16px;border:1px solid var(--el-border-color-light);background:var(--el-bg-color);min-width:0}.panel-title{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--el-text-color-primary);font-weight:600;margin-bottom:14px}.config-form{min-width:0}.config-form :deep(.el-form-item__label){height:auto;line-height:1.5;white-space:normal}.config-form :deep(.el-collapse-item__header){height:auto;min-height:44px;line-height:1.5;padding-block:8px}.config-form :deep(.el-tabs__nav-wrap){max-width:100%}.config-section{padding:14px 0;border-top:1px solid var(--el-border-color-light)}.config-section:first-child{border-top:0;padding-top:0}.config-section h3,.config-section h4{margin:0 0 12px;color:var(--el-text-color-primary)}.config-section h4{font-size:12px;color:var(--el-text-color-regular)}.formula-field{grid-column:1/-1;min-width:0}.formula-field :deep(.el-form-item__content){min-width:0;max-width:100%}.parameter-help{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--el-text-color-regular)}.field-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}.field-grid :deep(.el-input-number),.field-grid :deep(.el-select),.field-grid :deep(.el-input){width:100%}.field-grid :deep(.el-tag){white-space:nowrap}@media(max-width:1200px){.field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:900px){.config-layout{grid-template-columns:1fr}.field-grid{grid-template-columns:minmax(0,1fr)}}

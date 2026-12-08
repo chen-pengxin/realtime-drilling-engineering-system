@@ -1,3 +1,4 @@
+from app.shared.runtime_configuration import get as runtime_value
 """wellpath-engine adapter; numerical kernels and source budgets live in the vendor package.
 
 The durable cache stores independent fixed-MD blocks, keyed by *both* geometry and
@@ -125,7 +126,6 @@ def _binary_digest(value):
 _prepared_cache=OrderedDict()
 _prepared_lock=threading.Lock()
 _prepared_bytes=0
-_PREPARED_MAX_BYTES=128*1024*1024
 
 
 def _prepare(stations,step,model):
@@ -169,12 +169,12 @@ def _prepare(stations,step,model):
     arrays=[md,p,inc,azi,dense['radius_m']]+([] if dense['covariance_nev_m2'] is None else [dense['covariance_nev_m2']])
     size=sum(array.nbytes for array in arrays)
     for array in arrays:array.setflags(write=False)
-    if size<=_PREPARED_MAX_BYTES:
+    if size<=(runtime_value('collision.preparedMiB')*1024*1024):
         with _prepared_lock:
             previous=_prepared_cache.pop(cache_key,None)
             if previous:_prepared_bytes-=previous[1]
             _prepared_cache[cache_key]=(answer,size);_prepared_bytes+=size
-            while len(_prepared_cache)>128 or _prepared_bytes>_PREPARED_MAX_BYTES:
+            while len(_prepared_cache)>runtime_value('collision.preparedEntries') or _prepared_bytes>(runtime_value('collision.preparedMiB')*1024*1024):
                 _,old=_prepared_cache.popitem(last=False);_prepared_bytes-=old[1]
     return answer
 
@@ -458,7 +458,7 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
     # blocks are safe to evaluate concurrently; keep the serial path for
     # short trajectories where thread startup would cost more than it saves.
     if parallel_blocks and len(bands)>=8:
-        with ThreadPoolExecutor(max_workers=min(8,len(bands)),
+        with ThreadPoolExecutor(max_workers=min(runtime_value('collision.bandWorkers'),len(bands)),
                                 thread_name_prefix='anticollision-md') as pool:
             results=list(pool.map(evaluate_band,bands))
     else:
@@ -562,7 +562,7 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
 
     neighbor_inputs=list(zip(neighbors if reference_error is None else [],profiles))
     if len(neighbor_inputs)>=4:
-        with ThreadPoolExecutor(max_workers=min(4,len(neighbor_inputs)),thread_name_prefix='anticollision-bound') as pool:
+        with ThreadPoolExecutor(max_workers=min(runtime_value('collision.boundWorkers'),len(neighbor_inputs)),thread_name_prefix='anticollision-bound') as pool:
             prepared_neighbors=list(pool.map(prepare_neighbor,neighbor_inputs))
     else:
         prepared_neighbors=[prepare_neighbor(item) for item in neighbor_inputs]
@@ -630,7 +630,7 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
     if len(candidates)>=2:
         # Bound each scan's native kernels so simultaneous wells do not
         # multiply runnable threads and compete with interactive requests.
-        with ThreadPoolExecutor(max_workers=min(4,len(candidates)),thread_name_prefix='anticollision-pair') as pool:
+        with ThreadPoolExecutor(max_workers=min(runtime_value('collision.pairWorkers'),len(candidates)),thread_name_prefix='anticollision-pair') as pool:
             evaluated=list(pool.map(evaluate_neighbor,candidates))
     else:
         evaluated=[evaluate_neighbor(item) for item in candidates]

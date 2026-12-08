@@ -29,7 +29,7 @@ public class BuiltinAttitudeService {
  }
  public Map<String,Object> versions(){return engine.json("/prediction/attitude/models",null,java.time.Duration.ofSeconds(5));}
  public Map<String,Object> activate(String version){var result=engine.json("/prediction/attitude/models/activate",Map.of("version",version));if(configs!=null)configs.activateAttitudeModel(version);return result;}
- @org.springframework.scheduling.annotation.Scheduled(fixedDelay=10000,initialDelay=25000)
+ @org.springframework.scheduling.annotation.Scheduled(fixedDelayString="#{@runtimeParameters.integer('prediction.reconcileMs')}",initialDelay=25000)
  public void synchronizeRepository(){
   if(configs==null||!selected(SourceRegistryController.obj(configs.defaults().get("prediction"))))return;
   try{var current=versions();if(current.get("active_version")!=null)configs.activateAttitudeModel(current.get("active_version").toString());}catch(RuntimeException error){org.slf4j.LoggerFactory.getLogger(getClass()).debug("模型仓库状态同步暂不可用",error);}

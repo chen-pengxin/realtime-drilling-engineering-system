@@ -84,6 +84,7 @@ public class SysConfigController extends BaseController
     @ResponseBody
     public AjaxResult addSave(@Validated SysConfig config)
     {
+        if (config.getConfigKey().startsWith("drilling.runtime.")) return error("系统运行参数由专用配置页管理");
         if (!configService.checkConfigKeyUnique(config))
         {
             return error("新增参数'" + config.getConfigName() + "'失败，参数键名已存在");
@@ -112,6 +113,9 @@ public class SysConfigController extends BaseController
     @ResponseBody
     public AjaxResult editSave(@Validated SysConfig config)
     {
+        SysConfig stored = configService.selectConfigById(config.getConfigId());
+        if ((stored != null && stored.getConfigKey().startsWith("drilling.runtime.")) || config.getConfigKey().startsWith("drilling.runtime."))
+            return error("请在工程参数管理的系统运行配置页修改此参数");
         if (!configService.checkConfigKeyUnique(config))
         {
             return error("修改参数'" + config.getConfigName() + "'失败，参数键名已存在");

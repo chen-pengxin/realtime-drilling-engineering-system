@@ -4,6 +4,7 @@ Transport reads return raw records; only the durable Java inbox commits surveys.
 TCP/serial accept the existing gateway's JSON-lines or CSV field contract.
 """
 from __future__ import annotations
+from app.shared.runtime_configuration import get as runtime_value
 
 import base64
 import csv
@@ -21,7 +22,6 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
-MAX_BYTES = 8 * 1024 * 1024
 
 
 def _arrival_rows(rows: list[dict], received_at: int, include: bool) -> list[dict]:
@@ -34,7 +34,6 @@ def _arrival_rows(rows: list[dict], received_at: int, include: bool) -> list[dic
     if not include:
         return rows
     return [{**row, "_connector_received_at_epoch_ms": received_at} for row in rows]
-MAX_WITSML_BYTES = 256 * 1024 * 1024
 
 
 def _snapshot_page(rows, cursor, limit):
@@ -60,7 +59,7 @@ def _snapshot_page(rows, cursor, limit):
 
 
 def _records(content: bytes, suffix: str, config=None) -> list[dict]:
-    if len(content) > MAX_BYTES:
+    if len(content) > (runtime_value('connector.maxMessageMiB')*1024*1024):
         raise ValueError("source exceeds 8 MB per poll")
     if suffix.lower() in {"xlsx", "xls"}:
         # A workbook often starts with its cover. Locate the actual survey
@@ -237,9 +236,9 @@ def read_connector(payload: dict) -> dict:
             content = read_store(payload)
         else:
             with urlopen(Request(endpoint, headers=headers), timeout=timeout) as response:
-                content = response.read(MAX_WITSML_BYTES + 1)
+                content = response.read((runtime_value('connector.maxObjectMiB')*1024*1024) + 1)
         received_at = int(time.time() * 1000)
-        if len(content) > MAX_WITSML_BYTES or b"<!DOCTYPE" in content.upper() or b"<!ENTITY" in content.upper():
+        if len(content) > (runtime_value('connector.maxObjectMiB')*1024*1024) or b"<!DOCTYPE" in content.upper() or b"<!ENTITY" in content.upper():
             raise ValueError("unsafe or oversized XML")
         from .witsml_pds import stations_from_witsml, inspect_witsml
         document = inspect_witsml(content)
@@ -286,9 +285,9 @@ def read_connector(payload: dict) -> dict:
         chunks = bytearray()
         with socket.create_connection((parsed.hostname, parsed.port), timeout=timeout) as connection:
             connection.settimeout(timeout)
-            while len(chunks) < MAX_BYTES:
+            while len(chunks) < (runtime_value('connector.maxMessageMiB')*1024*1024):
                 try:
-                    block = connection.recv(min(65536, MAX_BYTES - len(chunks)))
+                    block = connection.recv(min(65536, (runtime_value('connector.maxMessageMiB')*1024*1024) - len(chunks)))
                 except socket.timeout:
                     break
                 if not block:
@@ -322,16 +321,16 @@ def read_connector(payload: dict) -> dict:
             if config.get('wireFormat') == 'WITS1':
                 from .wits_lis import decode
                 pending=base64.b64decode((payload.get('cursor') or {}).get('binaryPartial',''))
-                content=port.read(min(MAX_BYTES, int(config.get('batchSize',500))*256))
+                content=port.read(min((runtime_value('connector.maxMessageMiB')*1024*1024), int(config.get('batchSize',500))*256))
                 received_at=int(time.time()*1000)
                 rows,partial=decode(pending+content,config)
                 return {'records':_arrival_rows(rows, received_at, include_arrival),
                         'cursor':{'binaryPartial':base64.b64encode(partial).decode()}}
-            content = port.read_until(b"\n", MAX_BYTES)
+            content = port.read_until(b"\n", (runtime_value('connector.maxMessageMiB')*1024*1024))
             received_at=int(time.time()*1000)
             if content.lstrip().startswith(b"&&") or (payload.get("cursor") or {}).get("partial"):
-                while b"!!" not in content and len(content) < MAX_BYTES:
-                    extra = port.read_until(b"\n", MAX_BYTES - len(content))
+                while b"!!" not in content and len(content) < (runtime_value('connector.maxMessageMiB')*1024*1024):
+                    extra = port.read_until(b"\n", (runtime_value('connector.maxMessageMiB')*1024*1024) - len(content))
                     if not extra:
                         break
                     content += extra

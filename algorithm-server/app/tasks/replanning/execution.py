@@ -18,8 +18,9 @@ import sys
 import threading
 import time
 
-_slots = threading.BoundedSemaphore(max(1, int(os.getenv('DRILLING_PLANNING_WORKERS', '2'))))
-_worker_count = max(1, int(os.getenv('DRILLING_PLANNING_WORKERS', '2')))
+from app.shared.runtime_configuration import get as runtime_value
+_worker_count = runtime_value('planning.workers')
+_slots = threading.BoundedSemaphore(_worker_count)
 from .algorithms import ALGORITHMS as _ALL_SOLVERS
 
 
@@ -33,8 +34,8 @@ class _PersistentWorker:
 
     @staticmethod
     def _environment():
-        return {**os.environ, 'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1',
-                'MKL_NUM_THREADS': '1', 'VECLIB_MAXIMUM_THREADS':'1', 'BLIS_NUM_THREADS':'1', 'PYTHONFAULTHANDLER': '1'}
+        return {**os.environ, 'OMP_NUM_THREADS': str(runtime_value('planning.numericThreads')), 'OPENBLAS_NUM_THREADS': str(runtime_value('planning.numericThreads')),
+                'MKL_NUM_THREADS': str(runtime_value('planning.numericThreads')), 'VECLIB_MAXIMUM_THREADS':str(runtime_value('planning.numericThreads')), 'BLIS_NUM_THREADS':str(runtime_value('planning.numericThreads')), 'PYTHONFAULTHANDLER': '1'}
 
     def _start(self):
         working_directory = str(Path(__file__).resolve().parents[3])
@@ -54,7 +55,7 @@ class _PersistentWorker:
         process=self._process
         threading.Thread(target=lambda:ready.put(process.stdout.readline()),daemon=True).start()
         try:
-            if orjson.loads(ready.get(timeout=20))!={'ready':True}:
+            if orjson.loads(ready.get(timeout=runtime_value('planning.startupSeconds')))!={'ready':True}:
                 raise ValueError('invalid worker readiness')
         except (queue.Empty,ValueError) as error:
             self._stop()
@@ -100,7 +101,9 @@ class _PersistentWorker:
             reader = threading.Thread(target=read_response, name='planning-worker-reader', daemon=True)
             reader.start()
             try:
-                self._process.stdin.write(orjson.dumps(payload,option=orjson.OPT_SERIALIZE_NUMPY).decode('utf-8') + '\n')
+                from app.shared.runtime_configuration import worker_values
+                frame = {**payload, '_runtime_configuration': worker_values()}
+                self._process.stdin.write(orjson.dumps(frame,option=orjson.OPT_SERIALIZE_NUMPY).decode('utf-8') + '\n')
                 self._process.stdin.flush()
                 while True:
                     if cancelled is not None and cancelled.is_set():
@@ -185,7 +188,7 @@ _persistent_workers = _PersistentWorkerPool(_worker_count)
 # Keep the comparison independent from single-algorithm requests. Bound
 # numerical concurrency to avoid competing full-neighbor oracles starving
 # the first valid result on a workstation.
-_race_workers=max(1,min(len(_ALL_SOLVERS),int(os.getenv('DRILLING_PLANNING_RACE_WORKERS','2'))))
+_race_workers=min(len(_ALL_SOLVERS), runtime_value('planning.raceWorkers'))
 class _PlanningRacePools:
     def __init__(self, jobs, solvers):
         self.pools = [_PersistentWorkerPool(solvers) for _ in range(jobs)]
@@ -472,3 +475,13 @@ def warm_planning_workers():
 def close_planning_workers():
     _persistent_workers.close()
     _all_persistent_workers.close()
+
+
+def configure_planning_workers(jobs, solvers):
+    # The internal configuration endpoint verifies all planning requests idle.
+    global _slots, _worker_count, _race_workers, _persistent_workers, _all_persistent_workers
+    close_planning_workers()
+    _worker_count, _race_workers = jobs, min(len(_ALL_SOLVERS), solvers)
+    _slots = threading.BoundedSemaphore(jobs)
+    _persistent_workers = _PersistentWorkerPool(jobs)
+    _all_persistent_workers = _PlanningRacePools(jobs, _race_workers)

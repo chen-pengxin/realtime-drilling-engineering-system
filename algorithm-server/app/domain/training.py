@@ -21,6 +21,7 @@ import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from app.shared.runtime_configuration import get as runtime_value
 from typing import Any
 from uuid import uuid4,uuid5,NAMESPACE_URL
 
@@ -81,6 +82,11 @@ class TrainingTask:
 
 
 class TrainingManager:
+    @property
+    def queue_max_retries(self):
+        from app.shared.runtime_configuration import get
+        return get('training.queueRetries')
+
     def __init__(self) -> None:
         base = Path(__file__).resolve().parents[2]
         self.template_root = Path(os.getenv("TRAIN_TEMPLATE_ROOT", str(base / "train_templates"))).resolve()
@@ -96,10 +102,6 @@ class TrainingManager:
         self.queue_stream = os.getenv("TRAINING_QUEUE_STREAM", "drilling:training:queue")
         self.queue_group = os.getenv("TRAINING_QUEUE_GROUP", "training-workers")
         self.queue_consumer = os.getenv("TRAINING_QUEUE_CONSUMER", f"worker-{uuid4().hex[:12]}")
-        try:
-            self.queue_max_retries = max(0, int(os.getenv("TRAINING_QUEUE_MAX_RETRIES", "2")))
-        except ValueError:
-            self.queue_max_retries = 2
         self._queue_client = None
         self._queue_thread: threading.Thread | None = None
         self._queue_stop = threading.Event()
@@ -151,7 +153,7 @@ class TrainingManager:
         empty. Redis remains optional for local CPU-only development.
         """
         from app.service_roles import role
-        if role() not in {'all','training'} or not self.redis_url or os.getenv("TRAINING_QUEUE_ENABLED", "true").lower() in {"0", "false", "no"}:
+        if role() not in {'all','training'} or not self.redis_url or not runtime_value('training.queueEnabled'):
             return
         # Start the monitor even when Redis is down during API startup.  It
         # will keep the local fallback usable and automatically switch back
@@ -170,7 +172,7 @@ class TrainingManager:
         recovery re-enables durable delivery and claims messages left pending
         by a crashed worker.
         """
-        if not self.redis_url or os.getenv("TRAINING_QUEUE_ENABLED", "true").lower() in {"0", "false", "no"}:
+        if not self.redis_url or not runtime_value('training.queueEnabled'):
             return False
         with self._queue_connect_lock:
             if self._queue_enabled and self._queue_client is not None:
@@ -408,7 +410,7 @@ class TrainingManager:
                 redis_client = redis.Redis.from_url(self.redis_url, socket_connect_timeout=2)
                 redis_client.ping()
                 key = f"drilling:gpu:{gpu_id}:lock"
-                deadline = time.monotonic() + float(os.getenv("GPU_LOCK_WAIT_SECONDS", "0"))
+                deadline = time.monotonic() + runtime_value('training.gpuWaitSeconds')
                 while not redis_client.set(key, task.task_id, nx=True, ex=24 * 60 * 60):
                     if task.stop_requested:
                         raise InterruptedError("task stopped while waiting for GPU lock")
@@ -469,21 +471,21 @@ class TrainingManager:
         if token:
             headers["X-Drilling-Callback-Token"] = token
         try:
-            retries = max(1, int(os.getenv("TASK_CALLBACK_RETRIES", "8")))
+            retries = runtime_value('training.callbackRetries')
         except ValueError:
             retries = 8
         try:
-            initial_delay = max(0.0, float(os.getenv("TASK_CALLBACK_RETRY_SECONDS", "0.5")))
+            initial_delay = runtime_value('training.callbackDelaySeconds')
         except ValueError:
             initial_delay = 0.5
         try:
-            max_delay = max(initial_delay, float(os.getenv("TASK_CALLBACK_MAX_RETRY_SECONDS", "8")))
+            max_delay = runtime_value('training.callbackMaxDelaySeconds')
         except ValueError:
             max_delay = max(initial_delay, 8.0)
         for attempt in range(retries):
             try:
                 request = Request(self.callback_url, body, headers, method="POST")
-                with urlopen(request, timeout=3) as response:
+                with urlopen(request, timeout=runtime_value('training.callbackTimeoutSeconds')) as response:
                     if 200 <= response.status < 300:
                         return
                     # A 404 is expected until Java commits the task row.  A
@@ -560,7 +562,7 @@ class TrainingManager:
             def timeout_process():
                 if process.poll() is None:
                     expired.set();self._terminate(process)
-            seconds=max(1.,min(float(hyperparameters.get('maximum_runtime_seconds',os.getenv('TRAINING_MAX_SECONDS','3600'))),86400.))
+            seconds=max(1.,min(float(hyperparameters.get('maximum_runtime_seconds',runtime_value('training.maxSeconds'))),86400.))
             watchdog=threading.Timer(seconds,timeout_process);watchdog.daemon=True;watchdog.start()
             assert process.stdout is not None
             for line in process.stdout:

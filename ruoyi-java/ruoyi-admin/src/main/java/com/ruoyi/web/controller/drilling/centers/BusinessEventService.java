@@ -257,7 +257,7 @@ public class BusinessEventService {
     return "CONNECTOR:" + id + ":" + Objects.toString(cursor.get("failureEpisode"), Objects.toString(heartbeat,"INITIAL"));
   }
 
-  @Scheduled(initialDelay = 15000, fixedDelay = 30000)
+  @Scheduled(initialDelay = 15000, fixedDelayString="#{@runtimeParameters.integer('events.collectMs')}")
   public void collect() {
     for (Long wellGroupId :
         s.jdbc.queryForList(

@@ -18,27 +18,27 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
+@org.springframework.context.annotation.DependsOn("runtimeParameters")
 public class NativeEngineSupport {
   static final class CapacityBusy extends ResponseStatusException {
     CapacityBusy(){super(HttpStatus.SERVICE_UNAVAILABLE,"当前计算资源已满，请稍后重试");}
   }
 
-  private static final long CONFIRMATION_CACHE_NANOS = java.time.Duration.ofMinutes(5).toNanos();
   private final Map<String, CachedConfirmation> confirmationCache = Collections.synchronizedMap(
       new LinkedHashMap<>(64,.75f,true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<String,CachedConfirmation> entry) { return size()>128; }
+        @Override protected boolean removeEldestEntry(Map.Entry<String,CachedConfirmation> entry) { return size()>RuntimeParameters.integer("http.confirmationEntries"); }
       });
 
   private record CachedConfirmation(long expiresAtNanos, Map<String, Object> value) {}
   private final JdbcTemplate jdbc;
   private final Map<String,Boolean> collisionGeometry=Collections.synchronizedMap(new LinkedHashMap<>(128,.75f,true){
-    @Override protected boolean removeEldestEntry(Map.Entry<String,Boolean> entry){return size()>256;}
+    @Override protected boolean removeEldestEntry(Map.Entry<String,Boolean> entry){return size()>RuntimeParameters.integer("http.geometryEntries");}
   });
   @org.springframework.beans.factory.annotation.Autowired private EngineeringConfigService engineeringConfigs;
   private final HttpClient http =
       HttpClient.newBuilder()
           .version(HttpClient.Version.HTTP_1_1)
-          .connectTimeout(Duration.ofSeconds(10))
+          .connectTimeout(Duration.ofSeconds(RuntimeParameters.integer("http.connectSeconds")))
           .build();
 
   @Value("${drilling.algorithm.url:http://localhost:8000}")
@@ -101,7 +101,7 @@ public class NativeEngineSupport {
   }
 
   private Map<String,Object> jsonRequest(String path,Object body) {
-    return jsonRequest(path,body,Duration.ofSeconds(path.equals("/engine/validate") ? 15 : path.equals("/survey/reduce") ? 30 : 180));
+    return jsonRequest(path,body,Duration.ofSeconds(RuntimeParameters.integer(path.equals("/engine/validate") ? "http.validateSeconds" : path.equals("/survey/reduce") ? "http.reduceSeconds" : "http.requestSeconds")));
   }
   public Map<String,Object> json(String path,Object body,Duration timeout) {
     if(timeout==null||timeout.isZero()||timeout.isNegative())throw new IllegalArgumentException("计算超时时间必须大于0");
@@ -131,7 +131,7 @@ public class NativeEngineSupport {
       // process stays healthy. Retry only pure view sampling / GET reads;
       // replaying a solve, import or publication could duplicate side effects.
       var res = sendJson(req, body == null || "/survey/sample".equals(path));
-      for(int attempt=0;res.statusCode()==503&&res.body().contains("CAPACITY_EXCEEDED")&&attempt<5;attempt++){
+      for(int attempt=0;res.statusCode()==503&&res.body().contains("CAPACITY_EXCEEDED")&&attempt<RuntimeParameters.integer("http.capacityRetries");attempt++){
         // Admission rejected before execution; replay cannot duplicate work.
         Thread.sleep(100L*(attempt+1)+java.util.concurrent.ThreadLocalRandom.current().nextLong(50));
         res=sendJson(req,false);
@@ -175,7 +175,7 @@ public class NativeEngineSupport {
     try {
       var req =
           com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(endpoint(path)))
-              .timeout(Duration.ofSeconds(180))
+              .timeout(Duration.ofSeconds(RuntimeParameters.integer("http.exportSeconds")))
               .header("Content-Type", "application/json")
               .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(body,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect)))
               .build();
@@ -218,10 +218,10 @@ public class NativeEngineSupport {
       out.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
       String endpoint = endpoint("/internal/sources/inspect");
       endpoint+="?well_filter="+java.net.URLEncoder.encode(Objects.toString(well,""),StandardCharsets.UTF_8)+"&wellbore_filter="+java.net.URLEncoder.encode(Objects.toString(wellbore,""),StandardCharsets.UTF_8);
-      long deadline=System.nanoTime()+Duration.ofMinutes(10).toNanos();
+      long deadline=System.nanoTime()+Duration.ofSeconds(RuntimeParameters.integer("http.inspectSeconds")).toNanos();
       var req =
           com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(endpoint))
-              .timeout(Duration.ofMinutes(10))
+              .timeout(Duration.ofSeconds(RuntimeParameters.integer("http.inspectSeconds")))
               .header("Content-Type", "multipart/form-data; boundary=" + boundary)
               .POST(HttpRequest.BodyPublishers.ofByteArray(out.toByteArray()))
               .build();
@@ -345,7 +345,7 @@ public class NativeEngineSupport {
     synchronized (confirmationCache) {
       long now=System.nanoTime();
       confirmationCache.values().removeIf(value -> value.expiresAtNanos() <= now);
-      confirmationCache.put(cacheKey, new CachedConfirmation(now + CONFIRMATION_CACHE_NANOS, result));
+      confirmationCache.put(cacheKey, new CachedConfirmation(now + Duration.ofSeconds(RuntimeParameters.integer("http.confirmationSeconds")).toNanos(), result));
     }
     return result;
   }

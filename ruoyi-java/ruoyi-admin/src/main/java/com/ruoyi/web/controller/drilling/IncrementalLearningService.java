@@ -116,7 +116,7 @@ public class IncrementalLearningService {
         jdbc.update("UPDATE drilling_incremental_learning SET state_json=JSON_SET(state_json,'$.dataAvailable',true) WHERE well_group_id=?",wellGroupId);
     }
 
-    @Scheduled(fixedDelayString = "${drilling.prediction.learning-poll-ms:10000}", initialDelay = 15000)
+    @Scheduled(fixedDelayString="#{@runtimeParameters.integer('training.learningPollMs')}", initialDelay = 15000)
     public void poll() {
         for (Map<String, Object> row : jdbc.queryForList("""
             SELECT l.well_group_id FROM drilling_incremental_learning l

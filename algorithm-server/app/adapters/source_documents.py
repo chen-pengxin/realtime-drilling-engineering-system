@@ -6,6 +6,7 @@ fabricated surveys. Word and PDF engineering documents may contain many unrelate
 tables; a trajectory table needs an unambiguous MD/INC/AZI header.
 """
 from __future__ import annotations
+from app.shared.runtime_configuration import get as runtime_value
 from functools import lru_cache
 from dataclasses import dataclass,field,asdict
 from pathlib import Path
@@ -478,8 +479,8 @@ def map_source_table(data: bytes, original_name: str, selection: dict | None = N
    source=Path(td)/('source'+suffix);source.write_bytes(data)
    converted=Path(td)/'source.docx'
    import shutil
-   if shutil.which('textutil'):subprocess.run(['textutil','-convert','docx','-output',str(converted),str(source)],check=True,capture_output=True,timeout=90)
-   elif shutil.which('libreoffice'):subprocess.run(['libreoffice','-env:UserInstallation=file://'+td+'/profile','--headless','--convert-to','docx','--outdir',td,str(source)],check=True,capture_output=True,timeout=90)
+   if shutil.which('textutil'):subprocess.run(['textutil','-convert','docx','-output',str(converted),str(source)],check=True,capture_output=True,timeout=runtime_value('parsing.convertSeconds'))
+   elif shutil.which('libreoffice'):subprocess.run(['libreoffice','-env:UserInstallation=file://'+td+'/profile','--headless','--convert-to','docx','--outdir',td,str(source)],check=True,capture_output=True,timeout=runtime_value('parsing.convertSeconds'))
    else:raise ValueError('旧Word解析需要 textutil 或 LibreOffice')
    return map_source_table(converted.read_bytes(),'converted.docx',selection)
  elif suffix=='.pdf':

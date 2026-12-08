@@ -4,6 +4,7 @@ Linux/Windows use Tesseract. macOS can use the system Vision framework without
 uploading engineering documents to an external service.
 """
 from __future__ import annotations
+from app.shared.runtime_configuration import get as runtime_value
 
 import csv
 import hashlib
@@ -60,13 +61,13 @@ def _vision(image):
         if not executable.exists():
             source = directory / 'recognize.swift'
             source.write_text(SWIFT_SOURCE)
-            result = subprocess.run([compiler, str(source), '-module-cache-path', str(directory/'modules'), '-o', str(executable)], capture_output=True, timeout=180)
+            result = subprocess.run([compiler, str(source), '-module-cache-path', str(directory/'modules'), '-o', str(executable)], capture_output=True, timeout=runtime_value('parsing.ocrCompileSeconds'))
             if result.returncode:
                 raise ValueError('macOS文档识别组件编译失败')
     with tempfile.TemporaryDirectory() as td:
         path = Path(td) / 'page.png'
         image.save(path)
-        result = subprocess.run([str(executable), str(path)], capture_output=True, timeout=90)
+        result = subprocess.run([str(executable), str(path)], capture_output=True, timeout=runtime_value('parsing.ocrSeconds'))
         if result.returncode:
             raise ValueError('扫描文档文字识别失败')
     return json.loads(result.stdout)
@@ -83,11 +84,11 @@ def recognize_pillow_image(image, page=None):
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / 'page.png'
             image.save(path)
-            languages = subprocess.run([tesseract, '--list-langs'], capture_output=True, text=True, timeout=10).stdout
+            languages = subprocess.run([tesseract, '--list-langs'], capture_output=True, text=True, timeout=runtime_value('parsing.ocrProbeSeconds')).stdout
             selected = '+'.join(v for v in ('chi_sim', 'eng') if v in languages)
             if not selected:
                 raise ValueError('Tesseract未安装中文或英文语言包')
-            result = subprocess.run([tesseract, str(path), 'stdout', '-l', selected, '--psm', '3', 'tsv'], capture_output=True, timeout=90)
+            result = subprocess.run([tesseract, str(path), 'stdout', '-l', selected, '--psm', '3', 'tsv'], capture_output=True, timeout=runtime_value('parsing.ocrSeconds'))
             if result.returncode:
                 raise ValueError('扫描文档文字识别失败')
         for row in csv.DictReader(io.StringIO(result.stdout.decode()), delimiter='\t'):

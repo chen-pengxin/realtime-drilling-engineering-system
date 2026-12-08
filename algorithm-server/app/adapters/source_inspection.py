@@ -1,7 +1,7 @@
 """Bounded CPU workers for independent source inspections, separate from the ASGI loop."""
 import orjson
 import multiprocessing
-import os
+from app.shared.runtime_configuration import get as runtime_value
 import logging
 import sys
 from concurrent.futures import ProcessPoolExecutor, CancelledError
@@ -11,7 +11,7 @@ from threading import Lock, BoundedSemaphore
 logger = logging.getLogger(__name__)
 _lock = Lock()
 _pool = None
-_slots = BoundedSemaphore(4)
+_slots = BoundedSemaphore(runtime_value('parsing.outstanding'))
 
 
 class InspectionWorkerUnavailable(RuntimeError):
@@ -19,17 +19,20 @@ class InspectionWorkerUnavailable(RuntimeError):
 
 
 def _create_pool():
-    workers = max(1, min(4, int(os.environ.get('SOURCE_PARSE_WORKERS', '2'))))
+    workers = runtime_value('parsing.workers')
     if sys.platform == 'darwin':
         # multiprocessing's "spawn" still calls fork_exec on macOS. The
         # service may already hold threaded PROJ/SQLite state at this point.
         from .source_inspection_process import InspectionProcessPool
         return InspectionProcessPool(max_workers=workers)
     return ProcessPoolExecutor(max_workers=workers,
-        mp_context=multiprocessing.get_context('spawn'), max_tasks_per_child=20)
+        mp_context=multiprocessing.get_context('spawn'), max_tasks_per_child=runtime_value('parsing.recycleTasks'))
 
 
-def _inspect(path, original_name, selection, units, source_unit_evidence=None):
+def _inspect(path, original_name, selection, units, source_unit_evidence=None, runtime_values=None):
+    if runtime_values is not None:
+        from app.shared.runtime_configuration import adopt_worker_values
+        adopt_worker_values(runtime_values)
     from .source_documents import inspect_document
     from app.shared.engineering_units import unit_policy
     with unit_policy(units):
@@ -51,8 +54,8 @@ def inspect_in_worker(path, original_name, selection, units, source_unit_evidenc
                     if _pool is None:
                         _pool = _create_pool()
                     pool = _pool
-                    args=(path, original_name, selection, units)
-                    if source_unit_evidence:args+= (source_unit_evidence,)
+                    from app.shared.runtime_configuration import worker_values
+                    args=(path, original_name, selection, units, source_unit_evidence, worker_values())
                     future = pool.submit(_inspect, *args)
                 # Retain the temporary input throughout recovery. Inspection
                 # has no persistence side effects and may safely be replayed.
@@ -85,3 +88,9 @@ def close_inspection_workers():
         pool, _pool = _pool, None
     if pool is not None:
         pool.shutdown(wait=True, cancel_futures=True)
+
+
+def configure_inspection_workers(outstanding):
+    global _slots
+    close_inspection_workers()
+    _slots = BoundedSemaphore(outstanding)

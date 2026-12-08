@@ -13,10 +13,7 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 import zipfile
 
-MAX_FILE_BYTES = 8 * 1024 * 1024
-MAX_WORKBOOK_BYTES = 32 * 1024 * 1024
-MAX_SOURCES = 50
-FILES_PER_POLL = 4
+from app.shared.runtime_configuration import get as runtime_value
 
 
 def _hash(value):
@@ -68,13 +65,13 @@ def _sources(payload):
             if child.is_symlink() or not resolved.is_relative_to(root) or not child.is_file():
                 continue
             sources.append((str(child), child.suffix.lower()[1:], child.name))
-            if len(sources) > MAX_SOURCES:
-                raise ValueError('单个连接器最多采集50个文件，请缩小文件匹配范围')
+            if len(sources) > runtime_value('connector.maxSources'):
+                raise ValueError(f"单个连接器最多采集{runtime_value('connector.maxSources')}个文件，请缩小文件匹配范围")
         return sorted(sources)
     if mode != 'HTTP':
         raise ValueError('文件轮询需要选择服务器目录或HTTP文件列表')
     urls = config.get('fileUrls')
-    if not isinstance(urls, list) or not 1 <= len(urls) <= MAX_SOURCES or len(set(urls)) != len(urls):
+    if not isinstance(urls, list) or not 1 <= len(urls) <= runtime_value('connector.maxSources') or len(set(urls)) != len(urls):
         raise ValueError('HTTP文件列表需要1～50个不重复的地址')
     sources = []
     for url in urls:
@@ -101,11 +98,11 @@ def _fetch(source, state, payload):
         marker = f'{before.st_dev}:{before.st_ino}:{before.st_mtime_ns}:{before.st_ctime_ns}:{before.st_size}'
         if complete and marker == state.get('file_marker'):
             return None, {}
-        if before.st_size > MAX_FILE_BYTES:
-            raise ValueError('单个采集文件不能超过8MiB')
+        if before.st_size > (runtime_value('connector.maxFileMiB') * 1024 * 1024):
+            raise ValueError(f"单个采集文件不能超过{runtime_value('connector.maxFileMiB')}MiB")
         fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
         with os.fdopen(fd, 'rb') as stream:
-            content = stream.read(MAX_FILE_BYTES + 1)
+            content = stream.read((runtime_value('connector.maxFileMiB') * 1024 * 1024) + 1)
         after = path.stat()
         if (before.st_ino, before.st_mtime_ns, before.st_ctime_ns, before.st_size) != (after.st_ino, after.st_mtime_ns, after.st_ctime_ns, after.st_size):
             raise ValueError('源文件正在写入，下轮重试')
@@ -126,13 +123,13 @@ def _fetch(source, state, payload):
             while True:
                 if time.monotonic() > deadline:
                     raise TimeoutError('file read deadline')
-                chunk = response.read1(min(65536, MAX_FILE_BYTES + 1 - size))
+                chunk = response.read1(min(65536, (runtime_value('connector.maxFileMiB') * 1024 * 1024) + 1 - size))
                 if not chunk:
                     break
                 chunks.append(chunk)
                 size += len(chunk)
-                if size > MAX_FILE_BYTES:
-                    raise ValueError('单个采集文件不能超过8MiB')
+                if size > (runtime_value('connector.maxFileMiB') * 1024 * 1024):
+                    raise ValueError(f"单个采集文件不能超过{runtime_value('connector.maxFileMiB')}MiB")
             content = b''.join(chunks)
             return content, {'etag': response.headers.get('ETag'),
                              'last_modified': response.headers.get('Last-Modified')}
@@ -175,7 +172,7 @@ def _page(rows, previous, limit):
 def _check_workbook(content, suffix):
     if suffix == 'xlsx':
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
-            if sum(entry.file_size for entry in archive.infolist()) > MAX_WORKBOOK_BYTES:
+            if sum(entry.file_size for entry in archive.infolist()) > (runtime_value('connector.maxWorkbookMiB') * 1024 * 1024):
                 raise ValueError('Excel解压后不能超过32MiB')
         from openpyxl import load_workbook
         book = load_workbook(io.BytesIO(content), read_only=True, data_only=True)
@@ -206,10 +203,10 @@ def read_file_sources(payload, limit):
     failures = {key: value for key, value in (cursor.get('file_source_errors') or {}).items() if key in keys}
     start = int(cursor.get('file_scan_offset', 0)) % len(sources) if sources else 0
     ordered = sources[start:] + sources[:start]
-    selected = ordered[:FILES_PER_POLL]
+    selected = ordered[:runtime_value('connector.filesPerPoll')]
     rows = []
     attempted = 0
-    with ThreadPoolExecutor(max_workers=FILES_PER_POLL) as pool:
+    with ThreadPoolExecutor(max_workers=runtime_value('connector.filesPerPoll')) as pool:
         futures = [(source, pool.submit(_fetch, source, states.get(_hash(source[0]), {}), payload))
                    for source in selected]
         for source, future in futures:
@@ -222,7 +219,7 @@ def read_file_sources(payload, limit):
                 if content is None:
                     failures.pop(key, None)
                     continue
-                if not content or len(content) > MAX_FILE_BYTES:
+                if not content or len(content) > (runtime_value('connector.maxFileMiB') * 1024 * 1024):
                     raise ValueError('源文件暂为空或超过8MiB，下轮重试')
                 digest = hashlib.sha256(content).hexdigest()
                 if previous.get('complete') and digest == previous.get('content_hash'):

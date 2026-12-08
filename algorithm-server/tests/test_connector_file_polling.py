@@ -212,8 +212,9 @@ def test_excel_sheet_selection_and_malformed_csv_record_isolation(directory):
 
 
 def test_file_memory_limits_do_not_block_other_sources(directory, monkeypatch):
-    monkeypatch.setattr('app.adapters.connector_files.MAX_FILE_BYTES',100)
-    (directory/'oversized.csv').write_bytes(b'x'*101)
+    from app.shared import runtime_configuration
+    monkeypatch.setitem(runtime_configuration._values, 'connector.maxFileMiB', 1)
+    (directory/'oversized.csv').write_bytes(b'x'*(1024*1024+1))
     (directory/'good.csv').write_bytes(csv_bytes([100]))
     result=read_connector(local_payload(directory))
     assert depths(result)==[100] and len(result['cursor']['source_errors'])==1

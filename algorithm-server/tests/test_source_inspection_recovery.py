@@ -55,7 +55,10 @@ def test_failed_pool_replays_the_same_input_once(monkeypatch, isolated_pool, tmp
     args = (str(source), '原始数据.csv', {'well': 'TEST-01'}, {'length': 'm'})
     assert inspection.inspect_in_worker(*args) == b'{"status":"PARSED"}'
     assert source.exists()
-    assert failed.submissions == healthy.submissions == [args]
+    assert failed.submissions == healthy.submissions
+    assert failed.submissions[0][:4] == args
+    assert failed.submissions[0][4] is None
+    assert failed.submissions[0][5]['planning.workers'] >= 1
     assert failed.closed
     assert inspection._pool is healthy
 
