@@ -14,7 +14,7 @@ public class AlarmCenterController {
   public static final String SOURCE =
       """
       SELECT CAST(a.alarm_id AS CHAR) record_key,a.alarm_id record_id,a.well_group_id,a.well_id,w.well_name,
-        CASE WHEN a.alarm_code='PREDICTED_COLLISION' THEN 'PREDICTED_COLLISION' WHEN a.alarm_code='DEVIATION_REPLANNING' THEN 'DEVIATION_REPLANNING' ELSE 'ACTUAL_COLLISION' END record_type,a.neighbor_trajectory_kind,a.current_level severity,a.status,a.message title,a.create_by operator,
+        CASE WHEN a.alarm_code='PREDICTED_COLLISION' THEN 'PREDICTED_COLLISION' WHEN a.alarm_code='DEVIATION_REPLANNING' THEN 'DEVIATION_REPLANNING' ELSE 'ACTUAL_COLLISION' END record_type,a.neighbor_trajectory_kind,a.current_level severity,a.status AS status,a.status alarm_status,a.message title,a.create_by operator,
         a.create_time created_at,a.acknowledged_by,a.acknowledged_at,a.resolved_by,a.resolved_at,
         a.reference_wellbore_id,b.wellbore_name,a.popup_requested,a.sound_requested,a.replanning_job_id,
         a.data_source,a.task_id,a.result_id,a.rule_snapshot_json,(SELECT neighbor_well_id FROM anti_collision_result r WHERE r.result_id=a.result_id) neighbor_well_id
@@ -22,6 +22,14 @@ public class AlarmCenterController {
        WHERE a.alarm_code IN ('PREDICTED_COLLISION','ANTI_COLLISION_RISK','ANTI_COLLISION_RED','DESIGN_COLLISION_NOTICE','DEVIATION_REPLANNING')
       """;
   private final BusinessCenterSupport s;
+  @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.ReplanningProcessing processing;
+
+  private String source(){
+    return notificationSource(ShiroUtils.getUserId());
+  }
+  public static String notificationSource(long user){
+    return SOURCE.replace("a.status AS status","CASE WHEN EXISTS(SELECT 1 FROM drilling_alarm_notification n LEFT JOIN drilling_alarm_notification_read r ON r.notification_id=n.notification_id AND r.user_id="+user+" WHERE n.alarm_id=a.alarm_id AND n.eligible=TRUE AND r.notification_id IS NULL) THEN 'OPEN' WHEN EXISTS(SELECT 1 FROM drilling_alarm_notification n JOIN drilling_alarm_notification_read r ON r.notification_id=n.notification_id AND r.user_id="+user+" WHERE n.alarm_id=a.alarm_id) OR a.status IN ('ACKNOWLEDGED','RESOLVED') THEN 'ACKNOWLEDGED' ELSE 'OPEN' END AS status");
+  }
 
   public AlarmCenterController(BusinessCenterSupport s) {
     this.s = s;
@@ -31,8 +39,8 @@ public class AlarmCenterController {
   @RequiresPermissions("drilling:alerts:list")
   public Map<String, Object> list(
       @RequestParam Long wellGroupId, @RequestParam Map<String, String> p) {
-    return s.page(
-        SOURCE,
+    var page=s.page(
+        source(),
         wellGroupId,
         p,
         Map.of(
@@ -55,6 +63,16 @@ public class AlarmCenterController {
             "q.severity",
             "status",
             "q.status"));
+    for(var row:(List<Map<String,Object>>)page.get("rows"))if(row.get("reference_wellbore_id") instanceof Number bore)row.putAll(processing.state(wellGroupId,bore.longValue(),((Number)row.get("record_id")).longValue()));
+    return page;
+  }
+
+  @GetMapping("/processing")
+  @RequiresPermissions(value={"drilling:alerts:list","drilling:plan:run"},logical=Logical.OR)
+  public Map<String,Object> processing(@RequestParam Long wellGroupId,@RequestParam Long wellboreId,@RequestParam(required=false) Long alarmId){
+    s.access(wellGroupId);
+    if(s.jdbc.queryForObject("SELECT COUNT(*) FROM drilling_well_group_wellbore WHERE well_group_id=? AND wellbore_id=?",Integer.class,wellGroupId,wellboreId)!=1)throw new IllegalArgumentException("井眼不属于当前工程范围");
+    return processing.state(wellGroupId,wellboreId,alarmId);
   }
 
   @PostMapping("/{action}")
@@ -74,13 +92,12 @@ public class AlarmCenterController {
           wellGroupId,
           key);
       var r = s.row(SOURCE, wellGroupId, key, false);
-      if (action.equals("ack") && r.get("status").equals("RESOLVED"))
-        throw new IllegalArgumentException("已解除告警不能再次确认");
       rows.add(r);
     }
     for (var r : rows) {
       String id = r.get("record_key").toString();
-      if (action.equals("ack"))
+      if (action.equals("ack")){
+        s.jdbc.update("INSERT IGNORE INTO drilling_alarm_notification_read(notification_id,user_id) SELECT notification_id,? FROM drilling_alarm_notification WHERE well_group_id=? AND alarm_id=?",ShiroUtils.getUserId(),wellGroupId,id);
         s.jdbc.update(
             "UPDATE drilling_alarm SET"
                 + " status='ACKNOWLEDGED',acknowledged_by=?,acknowledged_at=NOW() WHERE"
@@ -88,6 +105,7 @@ public class AlarmCenterController {
             ShiroUtils.getLoginName(),
             wellGroupId,
             id);
+      }
       else
         s.jdbc.update(
             "UPDATE drilling_alarm SET status='RESOLVED',resolved_by=?,resolved_at=NOW() WHERE"
@@ -105,7 +123,7 @@ public class AlarmCenterController {
   public ResponseEntity<byte[]> export(
       @RequestParam Long wellGroupId, @RequestBody Map<String, Object> b) {
     List<Map<String, Object>> rows = new ArrayList<>();
-    for (String id : BusinessCenterSupport.keys(b)) rows.add(s.row(SOURCE, wellGroupId, id, false));
+    for (String id : BusinessCenterSupport.keys(b)) {var row=s.row(source(),wellGroupId,id,false);if(row.get("reference_wellbore_id") instanceof Number bore)row.putAll(processing.state(wellGroupId,bore.longValue(),Long.valueOf(id)));rows.add(row);}
     s.logOperation(wellGroupId, "EXPORT", "ALARM", null, b);
     return BusinessCenterSupport.csv(rows, "alarms.csv");
   }

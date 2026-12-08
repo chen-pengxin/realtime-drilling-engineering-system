@@ -3,7 +3,7 @@
     <el-form v-show="showSearch" ref="formRef" :model="query" inline class="center-search" @submit.prevent="search">
       <el-form-item label="关键词" prop="keyword"><el-input v-model="query.keyword" clearable placeholder="请输入查询内容" @keyup.enter="search" /></el-form-item>
       <el-form-item v-if="types.length" label="类型" prop="type"><el-select v-model="query.type" clearable placeholder="全部"><el-option v-for="x in types" :key="x.value" :label="x.label" :value="x.value" /></el-select></el-form-item>
-      <el-form-item v-if="statuses.length" label="状态" prop="status"><el-select v-model="query.status" clearable placeholder="全部"><el-option v-for="x in statuses" :key="x.value" :label="x.label" :value="x.value" /></el-select></el-form-item>
+      <el-form-item v-if="statuses.length" :label="statusLabel" prop="status"><el-select v-model="query.status" clearable placeholder="全部"><el-option v-for="x in statuses" :key="x.value" :label="x.label" :value="x.value" /></el-select></el-form-item>
       <el-form-item v-if="severities.length" label="等级" prop="severity"><el-select v-model="query.severity" clearable placeholder="全部"><el-option v-for="x in severities" :key="x.value" :label="x.label" :value="x.value" /></el-select></el-form-item>
       <el-form-item v-if="showWell" label="井" prop="wellId"><el-select v-model="query.wellId" clearable filterable placeholder="全部"><el-option v-for="w in wells" :key="w.well_id" :label="w.well_name" :value="w.well_id" /></el-select></el-form-item>
       <el-form-item label="时间"><el-date-picker v-model="dates" type="daterange" value-format="YYYY-MM-DD" start-placeholder="开始日期" end-placeholder="结束日期" range-separator="至" /></el-form-item>
@@ -32,7 +32,7 @@ import { centerBlob, centerList, saveBlob } from '@/api/drillingCenters'
 import DrillingPageFrame from '../../layout/DrillingPageFrame.vue'
 import { useDrillingContext } from '../../composables/useDrillingContext'
 import { formatTime } from './labels'
-const props=defineProps({title:String,module:String,types:{type:Array,default:()=>[]},statuses:{type:Array,default:()=>[]},severities:{type:Array,default:()=>[]},showWell:{type:Boolean,default:true},exportAction:{type:String,default:'export'},extension:{type:String,default:'csv'},actionWidth:{type:Number,default:180}})
+const props=defineProps({title:String,module:String,statusLabel:{type:String,default:'状态'},types:{type:Array,default:()=>[]},statuses:{type:Array,default:()=>[]},severities:{type:Array,default:()=>[]},showWell:{type:Boolean,default:true},exportAction:{type:String,default:'export'},extension:{type:String,default:'csv'},actionWidth:{type:Number,default:180}})
 const {wellGroupId,wells}=useDrillingContext()
 const {width}=useWindowSize(),mobile=computed(()=>width.value<=650)
 const query=ref({pageNum:1,pageSize:20,keyword:'',type:'',status:'',severity:'',wellId:'',sort:'created_at',order:'desc'})

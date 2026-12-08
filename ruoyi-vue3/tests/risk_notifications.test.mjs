@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {riskNotificationBatch,batchHasActualAlarm} from '../src/utils/riskNotifications.js'
+import {riskNotificationBatch,batchHasActualAlarm,notificationKind,notificationTitle,notificationLocation} from '../src/utils/riskNotifications.js'
 import {localFocusPoints,paddedRange,evaluationTrack} from '../src/utils/trajectoryFocus.js'
 import {standardObstacleScene} from '../src/utils/replanningScenarios.js'
 
@@ -12,6 +12,18 @@ test('one batch contains every neighbor and deduplicates pair transitions; only 
  assert(batchHasActualAlarm(rows));assert(!batchHasActualAlarm([rows[1]]));assert(!batchHasActualAlarm([{...rows[0],latest_status:'RESOLVED'}]))
  assert(!batchHasActualAlarm([{...base,neighbor_trajectory_kind:'DESIGN',current_level:'RED'}]))
  assert(!batchHasActualAlarm([{...base,alarm_code:'DESIGN_COLLISION_NOTICE',current_level:'RED'}]))
+})
+test('deviation replanning is separate from collision notices and has no neighbor label or collision sound',()=>{
+ const deviation={notification_id:1,alarm_code:'DEVIATION_REPLANNING',reference_wellbore_id:1,reference_name:'模拟井眼',evaluation_scope:'PREDICTED',current_level:'YELLOW',transition_type:'INITIAL'}
+ const collision={...deviation,notification_id:2,alarm_code:'PREDICTED_COLLISION'}
+ assert.equal(notificationKind(deviation),'REPLANNING')
+ assert.equal(notificationTitle(deviation),'偏离再规划提示')
+ assert.equal(notificationLocation(deviation),'井眼：模拟井眼')
+ assert.equal(riskNotificationBatch([deviation,collision]).length,2)
+ assert(!batchHasActualAlarm([deviation]))
+ assert(!batchHasActualAlarm([{...deviation,evaluation_scope:'ACTUAL'}]))
+ assert.equal(notificationLocation(collision),'参考井眼：模拟井眼；邻井眼：未提供')
+ assert.equal(notificationTitle({...collision,evaluation_scope:'ACTUAL',alarm_code:'ANTI_COLLISION_RISK'}),'实钻防碰报警')
 })
 test('local range uses the changed segment and does not include distant neighbors',()=>{
  const actual={kind:'ACTUAL',points:[{md:0,north:0},{md:1000,north:900}]},planned={kind:'PLANNED',points:[{md:1000,north:900},{md:1050,north:950}]},neighbor={kind:'NEIGHBOR',points:[{md:9000,north:30000}]}

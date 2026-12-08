@@ -49,6 +49,15 @@ public class TaskRunStore {
     return key.getKey().longValue();
   }
 
+  @Transactional(propagation = Propagation.REQUIRES_NEW)
+  public long startPlanning(Map<String,Object> input){
+    Object bore=input.get("wellbore_id");
+    if(bore==null)throw new IllegalArgumentException("再规划必须明确井眼");
+    jdbc.queryForMap("SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id=? FOR UPDATE",bore);
+    if(com.ruoyi.web.controller.drilling.ReplanningProcessing.active(jdbc,bore))throw new IllegalArgumentException("该井眼已有再规划任务已提交且尚未结束，请等待处理完成后查看结果");
+    return start("REPLANNING",input);
+  }
+
   public void notRequired(long execution) {
     jdbc.update("UPDATE drilling_task_run SET status='NOT_REQUIRED',finish_time=CURRENT_TIMESTAMP(3) WHERE execution_id=?",execution);
   }

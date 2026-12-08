@@ -2,6 +2,8 @@
   <DrillingPageFrame title="轨迹再规划">
     <el-alert v-if="task.dataError.value" :title="task.dataError.value" type="warning" :closable="false" />
     <el-alert v-if="task.targetNotice.value" :title="task.targetNotice.value" type="info" :closable="false" show-icon />
+    <el-alert v-if="processingBlocked" title="该井眼的再规划作业已提交且尚未结束，处理完成前不能重复生成方案。" type="info" :closable="false" />
+    <el-alert v-if="processingState?.processing_message" :title="processingState.processing_message" type="warning" :closable="false" />
     <el-alert v-if="task.stageNotice.value" :title="task.stageNotice.value" type="info" :closable="false" />
     <EngineeringWorkspace ref="workspace" task-type="replanning"
       :title="title"
@@ -14,7 +16,6 @@
       :target-mds="task.targetPoints.value.map(p=>Number(p.md))"
       :original-trajectories="originalTrajectories"
       :show-original="true"
-      :show-survey-program="true"
       :show-collision-design="true"
       :show-targets="true"
       :show-start-point="false"
@@ -58,8 +59,8 @@
           <div class="two-fields"><el-form-item label="最大井斜角变化率"><el-switch :model-value="form.maxInclinationRate!=null" @update:model-value="v=>form.maxInclinationRate=v?8:null"/><QuantityInput quantity="maxInclinationRate" canonical-unit="deg/30m" v-if="form.maxInclinationRate!=null" v-model="form.maxInclinationRate" :min=".01"/></el-form-item><el-form-item label="最大方位角变化率"><el-switch :model-value="form.maxAzimuthRate!=null" @update:model-value="v=>form.maxAzimuthRate=v?8:null"/><QuantityInput quantity="maxAzimuthRate" canonical-unit="deg/30m" v-if="form.maxAzimuthRate!=null" v-model="form.maxAzimuthRate" :min=".01"/></el-form-item></div><SegmentConstraints v-model="segmentConstraints" v-model:mode="constraintMode" :trajectory-mode="nativeTrajectoryMode" :count="engineSegmentCount" v-model:min-length="form.minSegmentLength" v-model:max-length="form.maxSegmentLength" v-model:min-dls="form.minDogleg" v-model:max-dls="form.maxDogleg" />
           </el-collapse-item>
         </el-collapse>
-          <div v-if="pendingNeighborConfirmation" class="field-help">邻井关系未保存</div><el-button type="primary" :loading="busy" :disabled="!adjustmentRequired||pendingNeighborConfirmation||!detail||detail.quality_status!=='READY'" style="width:100%;margin-top:12px" @click="solve">生成规划方案</el-button>
-        <p v-if="busy && solveStarted" class="field-help" role="status">正在识别场景并求解，已用 {{ elapsedSeconds }} 秒；最长等待 {{ taskTimeout }} 秒。全部并行时，首个通过校验的算法结果返回后会停止其余算法；若没有可行结果，达到等待上限会终止计算。</p><el-alert v-if="solveError" :title="solveError" type="error" :closable="false" style="margin-top:10px" />
+          <div v-if="pendingNeighborConfirmation" class="field-help">邻井关系未保存</div><el-button type="primary" :loading="busy" :disabled="processingLoading||processingBlocked||!adjustmentRequired||pendingNeighborConfirmation||!detail||detail.quality_status!=='READY'" style="width:100%;margin-top:12px" @click="solve">生成规划方案</el-button>
+        <p v-if="busy && solveStarted" class="field-help" role="status">正在求解，已用 {{ elapsedSeconds }} 秒；最长等待 {{ taskTimeout }} 秒。全部并行时，首个通过校验的算法结果返回后会停止其余算法；若没有可行结果，达到等待上限会终止计算。</p><el-alert v-if="solveError" :title="solveError" type="error" :closable="false" style="margin-top:10px" />
         </el-form>
       </template>
       <template #solutions>
@@ -80,8 +81,7 @@
         <el-descriptions :column="1" border><el-descriptions-item label="工程路径">{{ boreLabel || '—' }}</el-descriptions-item><el-descriptions-item :label="task.referenceKind.value==='DESIGN'?'设计版本':'实钻版本'">{{ currentVersionLabel }}</el-descriptions-item><el-descriptions-item label="最新测深">{{ num(lastSurvey?.md) }} m</el-descriptions-item><el-descriptions-item label="数据时间">{{ lastSurvey?.recorded_at || lastSurvey?.survey_time || '—' }}</el-descriptions-item></el-descriptions>
         <el-tag :type="lastSurvey ? 'success' : 'info'" class="source-tag">{{ lastSurvey ? (task.referenceKind.value==='DESIGN'?'已加载设计轨迹版本':'已加载实钻测斜版本') : '尚未加载测斜版本' }}</el-tag>
       </template>
-      <template #original><div class="workspace-scroll original-table"><div class="table-caption">原始轨道设计表{{ design?.version_no ? ` · v${design.version_no}` : '' }}</div><el-table :data="originalRows" height="100%" empty-text="暂无原始轨道设计表"><el-table-column prop="sequence" label="序号" width="64"/><QuantityColumn prop="md" label="测深（m）" min-width="100"/><QuantityColumn prop="north" label="北坐标（m）" min-width="110"/><QuantityColumn prop="east" label="东坐标（m）" min-width="110"/><QuantityColumn prop="tvd" label="垂深（m）" min-width="100"/><QuantityColumn prop="inclination" label="井斜角（°）" min-width="95"/><QuantityColumn prop="azimuth" label="方位角（°）" min-width="95"/><QuantityColumn prop="dogleg" label="狗腿度（°/30m）" min-width="135"/><el-table-column prop="remark" label="备注" min-width="180"/></el-table></div></template>
-      <template #survey><div class="survey-program-page"><el-descriptions :column="2" border title="测斜报告"><el-descriptions-item label="施工单位">{{ surveyHeader.operator || '—' }}</el-descriptions-item><el-descriptions-item label="项目">{{ surveyHeader.project || '—' }}</el-descriptions-item><el-descriptions-item label="井组">{{ surveyHeader.wellGroup || currentWellGroupName || '—' }}</el-descriptions-item><el-descriptions-item label="井">{{ surveyHeader.well || bore?.well_name || '—' }}</el-descriptions-item><el-descriptions-item label="井眼">{{ surveyHeader.wellbore || boreLabel || '—' }}</el-descriptions-item><el-descriptions-item label="设计">{{ surveyHeader.design || '—' }}</el-descriptions-item><el-descriptions-item label="本地坐标参考">{{ surveyHeader.coordinate || '—' }}</el-descriptions-item><el-descriptions-item label="垂深基准">{{ surveyHeader.tvdReference || '—' }}</el-descriptions-item><el-descriptions-item label="测深基准">{{ surveyHeader.mdReference || '—' }}</el-descriptions-item><el-descriptions-item label="北向参考">{{ surveyHeader.northReference || '—' }}</el-descriptions-item><el-descriptions-item label="测斜计算方法">{{ surveyHeader.calculationMethod || '—' }}</el-descriptions-item><el-descriptions-item label="数据库">{{ surveyHeader.database || '—' }}</el-descriptions-item></el-descriptions><div class="table-caption">测斜工具分段 <span v-if="surveyHeader.surveyProgramDate">· 日期 {{ surveyHeader.surveyProgramDate }}</span></div><el-table :data="surveyProgramRows" border empty-text="原文未提供测斜程序"><el-table-column type="index" label="序号" width="64"/><el-table-column prop="from_md" label="起始测深（m）" width="130"/><el-table-column prop="to_md" label="终止测深（m）" width="130"/><el-table-column prop="survey" label="测量记录（井眼）" min-width="190"/><el-table-column prop="tool_name" label="工具名称" min-width="180"/><el-table-column prop="description" label="说明" min-width="280" show-overflow-tooltip/></el-table><div class="field-help">字段顺序和内容按附件原始测斜报告表格组织；没有原文证据的字段保持空值。</div></div></template>
+      <template #original><div class="workspace-scroll original-table"><div class="table-caption">原始轨道设计表{{ design?.version_no ? ` · v${design.version_no}` : '' }}</div><el-table :data="originalRows" max-height="500" empty-text="暂无原始轨道设计表"><el-table-column prop="sequence" label="序号" width="64"/><QuantityColumn prop="md" label="测深（m）" min-width="100"/><QuantityColumn prop="north" label="北坐标（m）" min-width="110"/><QuantityColumn prop="east" label="东坐标（m）" min-width="110"/><QuantityColumn prop="tvd" label="垂深（m）" min-width="100"/><QuantityColumn prop="inclination" label="井斜角（°）" min-width="95"/><QuantityColumn prop="azimuth" label="方位角（°）" min-width="95"/><QuantityColumn prop="dogleg" label="狗腿度（°/30m）" min-width="135"/><el-table-column prop="remark" label="备注" min-width="180"/></el-table><el-pagination v-if="originalTableRows.length>50" v-model:current-page="originalPage" v-model:page-size="originalPageSize" :total="originalTableRows.length" :page-sizes="[50,100,200]" layout="total, sizes, prev, pager, next, jumper" @size-change="originalPage=1" /></div></template>
       <template #bottom><span>规划方案与原始方案、邻井轨迹均来自已选版本。</span></template>
     </EngineeringWorkspace>
     <TaskHistoryDialog :state="task.historyState" title="再规划任务历史" :well-label="bore?label(bore):''" @view="viewHistory"/>
@@ -91,8 +91,9 @@
 <script setup>
 import {trajectoryIdentity} from '@/utils/wellboreHierarchy'
 import {liveRequestMessage as readRequestMessage} from '@/utils/liveDrillingSelection'
-import {computed,reactive,ref,shallowRef,watch,onBeforeUnmount,onMounted} from 'vue'
+import {computed,reactive,ref,shallowRef,watch,onBeforeUnmount,onMounted,nextTick} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
+import request from '@/utils/request'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import {assessTrajectoryPlan,solveTrajectoryPlan,exportSurvey,exportDrillingReport} from '@/api/drilling'
 import TaskHistoryDialog from '../../layout/TaskHistoryDialog.vue'
@@ -120,6 +121,41 @@ import {trajectoryColors,riskLabels} from '@/utils/trajectoryColors'
 import {versionTableRows} from '@/utils/appendixTables'
 import {replanningDesignTables} from '@/utils/replanningTables'
 const route=useRoute(),router=useRouter(),task=useTrajectoryTask('replanning'),{wellGroupId,currentWellGroupName,configForm,bores,boreId,bore,versions,versionId,detail,design,neighbors,selectedNeighbors,baseTrajectories,title,result,busy,save,rename,showHistory,historyOpen,history,label,saveNeighbors}=task
+const processingState=shallowRef(null),processingLoading=ref(false)
+const activeAlarmId=computed(()=>route.query.alarmId&&Number(route.query.wellboreId)===Number(boreId.value)?Number(route.query.alarmId):null)
+const processingBlocked=computed(()=>processingState.value?.can_generate===false)
+const triggerSceneAudit=computed(()=>{const state=processingState.value;return state?.scene_audit?.scene&&(activeAlarmId.value||Number(state.trigger_survey_version_id)===Number(versionId.value))?state.scene_audit:null})
+let processingSerial=0,loadedProcessingResult=''
+async function loadProcessing(){
+ const field=wellGroupId.value,bore=boreId.value,serial=++processingSerial
+ if(!field||!bore){processingState.value=null;processingLoading.value=false;return}
+ processingLoading.value=true
+ try{
+  const state=await request({url:'/api/drilling/centers/alerts/processing',params:{wellGroupId:field,wellboreId:bore,alarmId:activeAlarmId.value||undefined},silentError:true})
+  if(serial!==processingSerial||field!==wellGroupId.value||bore!==boreId.value)return
+  processingState.value=state
+  if(state.processing_state==='DONE'&&activeAlarmId.value&&detail.value&&!task.inputsLoading.value){
+   const key=state.processing_record_key||`NO_RESULT:${activeAlarmId.value}`
+   if(loadedProcessingResult!==key){
+    if(state.processing_record_key){
+     const stored=await taskHistoryDetail(field,state.processing_record_key,bore)
+     if(serial!==processingSerial||field!==wellGroupId.value||bore!==boreId.value)return
+     requireHistoryScope(stored.summary,field,bore,'REPLANNING')
+     const record=stored.record||{};result.value={...parseHistoryValue(record.result_json||record.result_summary_json),plan_id:record.plan_id}
+     selectedTablePlan.value=state.processing_record_key;tableDisplayResult.value=result.value
+    }else if(state.processing_result)result.value=state.processing_result
+    loadedProcessingResult=key
+   }
+   await nextTick();if(workspace.value)workspace.value.leftTab='solutions'
+  }
+ }catch(e){if(serial===processingSerial){processingState.value=null;solveError.value=e.message||'无法读取再规划处理状态'}}
+ finally{if(serial===processingSerial)processingLoading.value=false}
+}
+watch(()=>[wellGroupId.value,boreId.value,route.query.alarmId],()=>{processingState.value=null;loadedProcessingResult='';loadProcessing()})
+watch(()=>[detail.value?.survey_version_id,task.inputsLoading.value],()=>{if(detail.value&&!task.inputsLoading.value)loadProcessing()})
+function processingUpdated(event){if(Number(event.detail?.wellGroupId)===Number(wellGroupId.value)&&event.detail?.resultsChanged)loadProcessing()}
+onMounted(()=>{loadProcessing();window.addEventListener('drilling-automation-updated',processingUpdated)})
+onBeforeUnmount(()=>{processingSerial++;window.removeEventListener('drilling-automation-updated',processingUpdated)})
 const standardOptions=reactive({target_position_method:'COORDINATE_CLOSURE',target_plane_inclination_deg:0,target_plane_azimuth_deg:0,target_deviation_limits_m:[.5,.5,.001],collision_scene_method:'PREDICTED_INTERVAL_RISK',obstacle_cylinders:[]})
 const sceneMode=ref('AUTO'),sceneDrafts=reactive({})
 const planningDefaultsRevision=74
@@ -142,7 +178,7 @@ const segmentSequence=(count)=>{
   const other=first==='直线'?'圆弧':'直线'
   return Array.from({length:n},(_,index)=>index%2===0?first:other).join('—')
 }
-const realtimeAlert=computed(()=>String(route.query.alert||'')==='collision'),realtimeAlertDescription=computed(()=>`预测钻头测深 ${route.query.predictedMd||'—'} m，风险邻井 ${route.query.neighborId||'—'}。请确认终点和分段约束后生成方案。`),lastSurvey=computed(()=>detail.value?.stations?.at(-1)),planningStart=computed(()=>{if(task.referenceKind.value==='DESIGN'){const first=detail.value?.stations?.[0];return first?{...first,inclination:0}:null;}if(form.startFrom!=='SURFACE')return lastSurvey.value;const first=detail.value?.stations?.[0]||{};const ref=detail.value?.reference||{};return {md:0,inclination:0,azimuth:first.azimuth||0,north:ref.wellhead_north??ref.origin_north??first.north??0,east:ref.wellhead_east??ref.origin_east??first.east??0,tvd:ref.wellhead_tvd??ref.origin_tvd??first.tvd??0}}),currentVersion=computed(()=>versions.value.find(v=>Number(v.survey_version_id)===Number(versionId.value))),boreLabel=computed(()=>bore.value?label(bore.value):''),datum=computed(()=>detail.value?.reference?.depth_datum||'—'),currentVersionLabel=computed(()=>currentVersion.value?`v${currentVersion.value.version_no} · 测深 ${num(currentVersion.value.max_md)} m`:'—'),surveyProgramRows=computed(()=>{const rows=detail.value?.reference?.survey_tool_program||detail.value?.reference?.survey_program||detail.value?.survey_tool_program||[];return Array.isArray(rows)?rows:[]}),surveyHeader=computed(()=>{const ref=detail.value?.reference||{};return {operator:ref.operator_name||ref.operator,project:ref.project||ref.project_name,wellGroup:ref.well_group,well:ref.well||ref.well_name,wellbore:ref.wellbore||ref.wellbore_name,design:ref.design||ref.design_name,coordinate:ref.coordinate_system_text||ref.local_coordinate_reference,tvdReference:ref.depth_datum||ref.tvd_reference,mdReference:ref.md_datum||ref.md_reference,northReference:ref.north_reference,calculationMethod:ref.survey_calculation_method,database:ref.database,surveyProgramDate:ref.survey_program_date||ref.survey_program_date_text}})
+const realtimeAlert=computed(()=>String(route.query.alert||'')==='collision'),realtimeAlertDescription=computed(()=>`预测钻头测深 ${route.query.predictedMd||'—'} m，风险邻井 ${route.query.neighborId||'—'}。请确认终点和分段约束后生成方案。`),lastSurvey=computed(()=>detail.value?.stations?.at(-1)),planningStart=computed(()=>{if(task.referenceKind.value==='DESIGN'){const first=detail.value?.stations?.[0];return first?{...first,inclination:0}:null;}if(form.startFrom!=='SURFACE')return lastSurvey.value;const first=detail.value?.stations?.[0]||{};const ref=detail.value?.reference||{};return {md:0,inclination:0,azimuth:first.azimuth||0,north:ref.wellhead_north??ref.origin_north??first.north??0,east:ref.wellhead_east??ref.origin_east??first.east??0,tvd:ref.wellhead_tvd??ref.origin_tvd??first.tvd??0}}),currentVersion=computed(()=>versions.value.find(v=>Number(v.survey_version_id)===Number(versionId.value))),boreLabel=computed(()=>bore.value?label(bore.value):''),datum=computed(()=>detail.value?.reference?.depth_datum||'—'),currentVersionLabel=computed(()=>currentVersion.value?`v${currentVersion.value.version_no} · 测深 ${num(currentVersion.value.max_md)} m`:'—')
 const recognitionTarget=computed(()=>planningTargetRegion({...((design.value?.stations||[]).at(-1)||{north:form.north,east:form.east,tvd:form.tvd}),tolerance:configForm.algorithmDefaults.planning.targetToleranceM??.5},task.designTargets.value))
 const geometricScene=computed(()=>recognizePlanningScene(planningStart.value,recognitionTarget.value,baseTrajectories.value.filter(t=>t.kind==='NEIGHBOR').map(t=>t.points||[]),form.centerlineMinDistance,realtimeAlert.value))
 // Geometry alone cannot certify safety: SF may be unsafe even beyond 5 m.
@@ -152,6 +188,7 @@ watch(()=>[boreId.value,task.referenceKind.value],()=>{
  form.startFrom=task.referenceKind.value==='DESIGN'?'SURFACE':'LAST_SURVEY'
 },{immediate:true})
 const recognizedScene=computed(()=>{
+ if(triggerSceneAudit.value)return {...triggerSceneAudit.value,requiresAdjustment:true}
  if(surfaceDesign.value&&standardOptions.collision_scene_method==='SYT_5435_9_3_4'&&planningStart.value)return standardObstacleScene(planningStart.value,{north:form.north,east:form.east,tvd:form.tvd},neighborObstacleDomains(baseTrajectories.value.filter(t=>t.kind==='NEIGHBOR'),form.centerlineMinDistance))
  if(surfaceDesign.value)return {scene:'DEVIATION',requiresAdjustment:true,reason:'从井口按目标与约束重新设计'}
  const audit=trendAssessment.value?.scene_audit
@@ -178,7 +215,10 @@ const collisionDesignTrajectories=computed(()=>planTrajectories.value.filter(t=>
 const visibleHistory=computed(()=>history.value.filter(x=>String(x.record_key||'').startsWith('REPLANNING:')&&boreId.value&&Number(x.wellbore_id)===Number(boreId.value)))
 const tablePlanOptions=computed(()=>[{value:'latest',label:'最新求解结果'},...visibleHistory.value.map(x=>({value:x.record_key,label:`${x.title||`任务 #${x.record_id}`} · ${resultState(x.status)}`}))])
 
-const originalRows=computed(()=>{const rows=versionTableRows(design.value?.stations||[],design.value?.reference?.design_nodes||[],design.value?.reference||{},{targetMds:task.designTargets.value.map(p=>p.md)});return rows.map((r,i)=>({sequence:i+1,remark:r.remark,md:num(r.md),north:num(r.north),east:num(r.east),tvd:num(r.tvd),inclination:num(r.inclination),azimuth:num(r.azimuth),dogleg:num(r.dogleg_deg_per_30m??r.dogleg)}))})
+const originalPage=ref(1),originalPageSize=ref(50)
+const originalTableRows=computed(()=>versionTableRows(design.value?.stations||[],design.value?.reference?.design_nodes||[],design.value?.reference||{},{targetMds:task.designTargets.value.map(p=>p.md)}))
+const originalRows=computed(()=>originalTableRows.value.slice((originalPage.value-1)*originalPageSize.value,originalPage.value*originalPageSize.value).map((r,i)=>({sequence:(originalPage.value-1)*originalPageSize.value+i+1,remark:r.remark,md:num(r.md),north:num(r.north),east:num(r.east),tvd:num(r.tvd),inclination:num(r.inclination),azimuth:num(r.azimuth),dogleg:num(r.dogleg_deg_per_30m??r.dogleg)})))
+watch(design,()=>{originalPage.value=1})
 
 function num(v){return v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))?Number(v).toFixed(2):'—'}
 function boundsPayload(){return constraintMode.value==='GLOBAL'?[]:segmentBoundsPayload(nativeTrajectoryMode.value,engineSegmentCount.value,segmentConstraints.value)}
@@ -230,7 +270,7 @@ function planningPayload(){
     const planning=activePlanning.value||{}
     const obstacles=selectedNeighbors.value.map(n=>({well_id:n.well_id,survey_version_id:n.survey_version_id}))
     const nativeOptions={...(planning.nativeOptions||{}),...deepCopy(standardOptions),trajectory_mode:nativeTrajectoryMode.value,arc_segment_model:nativeArcSegmentModel.value,n_segments:Number(engineSegmentCount.value)}
-    const payload={well_group_id:wellGroupId.value,well_id:detail.value.well_id,current_survey_version_id:versionId.value,
+    const payload={well_group_id:wellGroupId.value,well_id:detail.value.well_id,current_survey_version_id:versionId.value,alarm_id:activeAlarmId.value||undefined,
       start_md:Number(planningStart.value?.md??0),start_north:Number(planningStart.value?.north??0),start_east:Number(planningStart.value?.east??0),start_tvd:Number(planningStart.value?.tvd??0),start_inclination:Number(planningStart.value?.inclination??0),start_azimuth:Number(planningStart.value?.azimuth??0),target:{kind:'POINT',north:Number(form.north),east:Number(form.east),tvd:Number(form.tvd),tolerance_north:Number(form.targetTolerance),tolerance_east:Number(form.targetTolerance),tolerance_tvd:Number(form.targetTolerance)},
       max_inclination_rate_deg_per_30m:form.maxInclinationRate??null,max_azimuth_rate_deg_per_30m:form.maxAzimuthRate??null,solver:form.solver,constraint_mode:constraintMode.value,
       sliding_curvature_deg_per_30m:form.slidingCurvature,composite_curvature_deg_per_30m:form.compositeCurvature,
@@ -241,10 +281,10 @@ function planningPayload(){
     if(constraintMode.value==='GLOBAL')Object.assign(payload,{max_dogleg_deg_per_30m:Number(form.maxDogleg),min_dogleg_deg_per_30m:Number(form.minDogleg),min_segment_length:Number(form.minSegmentLength),max_segment_length:Number(form.maxSegmentLength)})
     return payload
 }
-const assessmentInputKey=computed(()=>JSON.stringify([surfaceDesign.value,task.targetEligible.value,!!task.historySnapshot.value,wellGroupId.value,versionId.value,detail.value?.quality_status,task.inputsLoading.value,pendingNeighborConfirmation.value,selectedNeighbors.value.map(n=>[n.well_id,n.survey_version_id]),recognitionTarget.value,planningStart.value,geometricScene.value,referenceSettings.value,standardOptions,form.targetTolerance,form.minimumSf,configForm.algorithmDefaults.prediction,configForm.algorithmDefaults.planning.deviation,configForm.algorithmDefaults.errorModel,configForm.algorithmDefaults.thresholds]))
+const assessmentInputKey=computed(()=>JSON.stringify([triggerSceneAudit.value,processingLoading.value,surfaceDesign.value,task.targetEligible.value,!!task.historySnapshot.value,wellGroupId.value,versionId.value,detail.value?.quality_status,task.inputsLoading.value,pendingNeighborConfirmation.value,selectedNeighbors.value.map(n=>[n.well_id,n.survey_version_id]),recognitionTarget.value,planningStart.value,geometricScene.value,referenceSettings.value,standardOptions,form.targetTolerance,form.minimumSf,configForm.algorithmDefaults.prediction,configForm.algorithmDefaults.planning.deviation,configForm.algorithmDefaults.errorModel,configForm.algorithmDefaults.thresholds]))
 watch(assessmentInputKey,()=>{
   cancelTrendAssessment();trendAssessmentError.value=''
-  if(surfaceDesign.value||task.inputsLoading.value||!task.targetEligible.value||task.historySnapshot.value||!detail.value||!versionId.value||!planningStart.value||pendingNeighborConfirmation.value)return
+  if(triggerSceneAudit.value||processingLoading.value||activeAlarmId.value&&!processingState.value||surfaceDesign.value||task.inputsLoading.value||!task.targetEligible.value||task.historySnapshot.value||!detail.value||!versionId.value||!planningStart.value||pendingNeighborConfirmation.value)return
   const serial=assessmentSerial
   assessmentTimer=setTimeout(async()=>{
     assessmentController=new AbortController()
@@ -259,7 +299,7 @@ watch(assessmentInputKey,()=>{
 },{deep:true,flush:'post'})
 onBeforeUnmount(cancelTrendAssessment)
 async function solve(){
-  if(busy.value)return
+  if(busy.value||processingLoading.value||processingBlocked.value)return
   if([form.slidingCurvature,form.compositeCurvature].some(v=>typeof v!=='number'||!Number.isFinite(v)||v<0)){solveError.value='K滑动和K复合必须为非负有限数';return}
   const inputIssue=task.inputIssue()
   if(inputIssue){ElMessage.warning(inputIssue);return}
@@ -420,11 +460,11 @@ watch(task.workspaceDraft,d=>{
   if(legacyDefaults)applyScene()
 },{deep:true})
 
-watch(()=>[detail.value?.survey_version_id,visibleHistory.value.map(x=>x.record_key).join(',')],async()=>{if(!detail.value||result.value||historyResultLoading.value||historyOpen.value||historyResultOpen.value||!visibleHistory.value.length)return;await loadHistoryResult(visibleHistory.value.find(row=>row.record_key===route.query.planRecordKey)||visibleHistory.value[0],false)})
-async function retryHistoryCollision(event){if(Number(event.detail?.wellGroupId)!==Number(wellGroupId.value)||busy.value||historyResultLoading.value||historyOpen.value||historyResultOpen.value||result.value?.collision_evaluation?.results?.length)return;const row=visibleHistory.value.find(r=>r.record_key===selectedTablePlan.value)||visibleHistory.value[0];if(row)await loadHistoryResult(row,false)}
+watch(()=>[detail.value?.survey_version_id,visibleHistory.value.map(x=>x.record_key).join(',')],async()=>{if(activeAlarmId.value||!detail.value||result.value||historyResultLoading.value||historyOpen.value||historyResultOpen.value||!visibleHistory.value.length)return;await loadHistoryResult(visibleHistory.value.find(row=>row.record_key===route.query.planRecordKey)||visibleHistory.value[0],false)})
+async function retryHistoryCollision(event){if(activeAlarmId.value||Number(event.detail?.wellGroupId)!==Number(wellGroupId.value)||busy.value||historyResultLoading.value||historyOpen.value||historyResultOpen.value||result.value?.collision_evaluation?.results?.length)return;const row=visibleHistory.value.find(r=>r.record_key===selectedTablePlan.value)||visibleHistory.value[0];if(row)await loadHistoryResult(row,false)}
 async function refreshAutomaticHistory(event){
   if(Number(event.detail?.wellGroupId)!==Number(wellGroupId.value)||busy.value||!event.detail?.resultsChanged)return
-  try{await task.loadHistory();if(!result.value&&!historyResultLoading.value&&!historyOpen.value&&!historyResultOpen.value&&visibleHistory.value.length)await loadHistoryResult(visibleHistory.value[0],false)}catch{ElMessage.warning('自动规划记录暂时无法读取，请刷新重试')}
+  try{await task.loadHistory();if(!activeAlarmId.value&&!result.value&&!historyResultLoading.value&&!historyOpen.value&&!historyResultOpen.value&&visibleHistory.value.length)await loadHistoryResult(visibleHistory.value[0],false)}catch{ElMessage.warning('自动规划记录暂时无法读取，请刷新重试')}
 }
 onMounted(()=>{window.addEventListener('drilling-engine-confirmed',retryHistoryCollision);window.addEventListener('drilling-automation-updated',refreshAutomaticHistory)})
 onBeforeUnmount(()=>{window.removeEventListener('drilling-engine-confirmed',retryHistoryCollision);window.removeEventListener('drilling-automation-updated',refreshAutomaticHistory)})

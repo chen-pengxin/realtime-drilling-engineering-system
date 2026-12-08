@@ -74,6 +74,7 @@ public class AlgorithmGatewayController
     private final TransactionTemplate transactions;
     @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.TaskRunStore centerSnapshots;
     @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.BusinessEventService businessEvents;
+    @org.springframework.beans.factory.annotation.Autowired private ReplanningProcessing replanningProcessing;
 
     public AlgorithmGatewayController(JdbcTemplate jdbc, PlatformTransactionManager transactionManager)
     {
@@ -474,7 +475,7 @@ public class AlgorithmGatewayController
                 effectivePayload.put("execution_timeout_seconds", remaining);
                 // The planning client encodes canonical neighbor coordinates once.
             }
-            long executionId = centerSnapshots.start(centerType, effectivePayload);
+            long executionId = "/trajectory-plan/solve".equals(path)?centerSnapshots.startPlanning(effectivePayload):centerSnapshots.start(centerType, effectivePayload);
             long gatewaySnapshotFinished = System.nanoTime();
             effectivePayload.put("_center_execution_id", executionId);
             long algorithmStarted = System.nanoTime();
@@ -802,6 +803,7 @@ public class AlgorithmGatewayController
         Long wellId = requiredLong(payload, "well_id");
         Long surveyId = requiredLong(payload, "current_survey_version_id");
         requireWellSurvey(wellGroupId, wellId, surveyId);
+        payload.put("wellbore_id",jdbc.queryForObject("SELECT wellbore_id FROM drilling_trajectory_version WHERE survey_version_id=?",Long.class,surveyId));
         String collisionConstraint = textOr(payload.get("collision_constraint"),
                 "SEPARATION_FACTOR_AND_CENTER_DISTANCE");
         if (!"SEPARATION_FACTOR_AND_CENTER_DISTANCE".equalsIgnoreCase(collisionConstraint))
@@ -1818,10 +1820,19 @@ public class AlgorithmGatewayController
         // Confirmed wellGroupId error budgets cannot be silently overridden by a task request.
         payload.put("error_model",errorModel(defaults));
         trajectoryInputs.bind(path,payload,defaults);
+        if("/trajectory-plan/solve".equals(path)&&payload.get("alarm_id")!=null){
+            var state=replanningProcessing.state(requiredLong(payload,"well_group_id"),requiredLong(payload,"wellbore_id"),requiredLong(payload,"alarm_id"));
+            if(!Boolean.TRUE.equals(state.get("can_generate")))throw new IllegalArgumentException("该井眼已有再规划作业已提交且尚未结束，请等待完成");
+            var audit=map(state.get("scene_audit"));
+            if(!audit.isEmpty()){
+                if(state.get("trigger_survey_version_id")!=null&&!state.get("trigger_survey_version_id").toString().equals(payload.get("current_survey_version_id").toString()))throw new IllegalArgumentException("告警触发轨迹版本已变化，请按最新触发记录处理");
+                var options=new LinkedHashMap<>(stringMap(map(payload.get("native_options"))));options.put("trigger_scene_audit",audit);payload.put("native_options",options);
+            }
+        }
         if(path.endsWith("/network-scan"))CollisionProfileBlocks.bindKnown(jdbc,payload);
         if(path.startsWith("/trajectory-plan/")&&!path.endsWith("/collision-review")){
             var opts=SourceRegistryController.obj(payload.get("native_options"));
-            if(!Boolean.TRUE.equals(opts.get("design_adjustment"))&&(path.endsWith("/assess")||"AUTO".equals(opts.getOrDefault("scene_selection","AUTO"))))predictionAssessment.attach(payload,defaults,null);
+            if(!opts.containsKey("trigger_scene_audit")&&!Boolean.TRUE.equals(opts.get("design_adjustment"))&&(path.endsWith("/assess")||"AUTO".equals(opts.getOrDefault("scene_selection","AUTO"))))predictionAssessment.attach(payload,defaults,null);
         }
         putStageTiming(stageTiming, "trajectory_input_binding_seconds", stage);
         // Network scans use NativeEngineSupport's compact, trusted map below.

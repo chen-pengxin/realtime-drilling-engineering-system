@@ -2,11 +2,11 @@
 <script setup>
 import {ref,watch,onMounted,onBeforeUnmount,h} from 'vue'
 import {useRoute} from 'vue-router'
-import {ElMessageBox} from 'element-plus'
+import {ElMessage,ElMessageBox} from 'element-plus'
 import {subscribeAutomation} from '@/utils/automationStream'
 import {snapshotChanges,latestUpdateQueue} from '@/utils/drillingUpdates'
 import request from '@/utils/request'
-import {riskNotificationBatch,batchHasActualAlarm} from '@/utils/riskNotifications'
+import {riskNotificationBatch,batchHasActualAlarm,notificationTitle,notificationLocation} from '@/utils/riskNotifications'
 import {riskLabels} from '@/utils/trajectoryColors'
 import {enableCollisionAlarmSound} from '@/utils/realtimeCollision'
 import useUserStore from '@/store/modules/user'
@@ -47,7 +47,7 @@ function confirmed(event){
   else if(sameField)refresh({force:true,wellboreId:detail.wellboreId})
 }
 let pendingAlarms=[],inboxKey='',inboxLoading=null,inboxRetry,batchTimer,batchEvent=0,pendingRisk=0,batchRang=false
-const batchItems=ref([]),batchPending=ref(false),soundBlocked=ref(false)
+const batchItems=ref([]),batchPending=ref(false),soundBlocked=ref(false),acknowledging=ref(false)
 function ringBatch(){
  if(!batchRang&&ctx.configForm.algorithmDefaults.prediction?.soundAlarmEnabled&&batchHasActualAlarm(riskNotificationBatch(batchItems.value))){batchRang=true;soundBlocked.value=playCollisionAlarm()===false}
 }
@@ -68,7 +68,7 @@ async function loadInbox(){
     const result={items:all}
     if(field===ctx.wellGroupId.value&&!disposed){
       pendingAlarms=result.items||[];batchPending.value=pendingRisk>0
-      if(open){batchItems.value=[...pendingAlarms];ringBatch()}
+      if(open){if(!acknowledging.value){batchItems.value=[...pendingAlarms];ringBatch()}}
       else {clearTimeout(batchTimer);batchTimer=setTimeout(showQueuedAlarms,500)}
       if(pendingRisk>0){clearTimeout(inboxRetry);inboxRetry=setTimeout(loadInbox,500)}
     }
@@ -83,22 +83,36 @@ async function showQueuedAlarms(){
   try{
     ringBatch()
     const details=()=>{const rows=riskNotificationBatch(batchItems.value);return h('div',{class:'risk-notification-batch',style:'max-height:60vh;overflow:auto'},[
-      h('p',`共 ${rows.length} 组井间风险：实钻报警 ${rows.filter(r=>r.kind==='ALARM').length} 组，设计／预测提示 ${rows.filter(r=>r.kind==='NOTICE').length} 组。`),
+      h('p',`共 ${rows.length} 组告警与提示：实钻防碰 ${rows.filter(r=>r.kind==='ALARM').length} 组，设计／预测防碰 ${rows.filter(r=>r.kind==='NOTICE').length} 组，偏离再规划 ${rows.filter(r=>r.kind==='REPLANNING').length} 组。`),
       ...(soundBlocked.value?[h('p','浏览器尚未允许声音报警；点击页面可启用声音。')]:[]),
-      ...(batchPending.value?[h('p',{role:'status'},'正在汇总本批井眼的防碰结果，后续风险将追加在此处。')]:[]),
+      ...(batchPending.value?[h('p',{role:'status'},'后台评价仍在进行，可先确认当前通知；后续新告警将继续提醒。')]:[]),
       ...rows.map((row,index)=>h('section',{style:'padding:10px 0;border-top:1px solid #dcdfe6'},[
-        h('strong',`${index+1}. ${row.kind==='ALARM'?'实钻报警':row.alarm_code==='DESIGN_COLLISION_NOTICE'?'设计提示':'预测提示'} · ${row.levelLabel}`),
-        h('p',`参考井眼：${row.reference_name||row.reference_wellbore_id}；邻井眼：${row.neighbor_name||row.neighbor_wellbore_id}`),
+        h('strong',`${index+1}. ${notificationTitle(row)} · ${row.levelLabel}`),
+        h('p',notificationLocation(row)),
         h('p',`${row.changes.join('、')}${row.latest_status==='RESOLVED'?'；当前已解除':''}`),
         h('p',row.message||'防碰评价发现风险'),
         ...(row.alarm_end_md!=null?[h('p',`评价至测深 ${Number(row.alarm_end_md).toFixed(2)} m`)]:[])
       ]))
     ])}
-    await ElMessageBox.alert(details,'井间防碰报警与提示',{confirmButtonText:'全部已阅',showClose:false,closeOnPressEscape:false,closeOnClickModal:false,customClass:'risk-notification-dialog',beforeClose(action,instance,done){if(action==='confirm'&&batchPending.value)return;done()}})
-    batch=[...batchItems.value]
-    for(let i=0;i<batch.length;i+=200)await request({url:`/api/drilling/well-groups/${field}/automation/notifications/read-batch`,method:'post',data:{ids:batch.slice(i,i+200).map(row=>row.notification_id)}})
-    acknowledged=true
+    await ElMessageBox.alert(details,'工程告警与提示',{
+      confirmButtonText:'全部已阅',showClose:false,closeOnPressEscape:false,closeOnClickModal:false,customClass:'risk-notification-dialog',
+      async beforeClose(action,instance,done){
+        if(action!=='confirm'){done();return}
+        if(acknowledging.value)return
+        acknowledging.value=true;instance.confirmButtonLoading=true;instance.confirmButtonText='正在标记已阅…'
+        // Only acknowledge the notifications displayed when the user clicked.
+        // Background evaluation and notifications arriving during this save continue independently.
+        batch=[...batchItems.value]
+        try{
+          for(let i=0;i<batch.length;i+=200)await request({url:`/api/drilling/well-groups/${field}/automation/notifications/read-batch`,method:'post',data:{ids:batch.slice(i,i+200).map(row=>row.notification_id)},headers:{repeatSubmit:false},silentError:true})
+          acknowledged=true;window.dispatchEvent(new CustomEvent('drilling-notifications-read',{detail:{wellGroupId:field}}));done()
+        }catch(error){ElMessage.error(`标记已阅失败：${error?.message||'请稍后重试'}`)}
+        finally{acknowledging.value=false;instance.confirmButtonLoading=false;instance.confirmButtonText='全部已阅'}
+      }
+    })
   }catch{}finally{
+    // Drain any earlier inbox response before fetching the post-save unread list.
+    if(acknowledged&&inboxLoading)await inboxLoading
     if(acknowledged&&scope===inboxKey){const ids=new Set(batch.map(row=>row.notification_id));pendingAlarms=pendingAlarms.filter(a=>!ids.has(a.notification_id))}
     open=false
     if(acknowledged)loadInbox()

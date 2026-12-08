@@ -1,0 +1,119 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "java": {
+    "tests": 312,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 23
+  },
+  "javascript": {
+    "passed": 166,
+    "failed": 0
+  },
+  "python": {
+    "passed": 93,
+    "warnings": 5
+  },
+  "isolated_database": {
+    "passed": true,
+    "physically_deleted": true,
+    "checks": [
+      "按当前用户的通知已读记录返回通知状态",
+      "通知确认不解除物理告警",
+      "新增未读通知重新显示未确认",
+      "QUEUED/RUNNING/RETRY均阻止同井眼再次提交",
+      "切换井组不能绕过提交限制",
+      "其他井眼不被锁定",
+      "并发提交仅一个成功",
+      "结束后可以再次提交",
+      "完成状态、方案编号、完成时间与数据库记录一致"
+    ]
+  },
+  "browser_fixture": {
+    "project": "realtime-drilling-engineering-system",
+    "scope": "实际页面与工作区；业务API隔离；可见浏览器；无正式数据库写入",
+    "checks": [
+      "弹窗全部已阅保存后，告警记录通知状态立即变为已确认；后台仍有待处理工作",
+      "待处理去处理进入同一井眼和告警的输入页，再规划工作区没有测斜报告",
+      "原始方案121条分页，默认仅渲染50条；下一页从序号51开始",
+      "排队、运行、重试等待均禁用生成按钮，三种状态没有发出求解请求",
+      "完成后恢复提交，自动读取告警关联的方案70并切到左侧结果方案，全程未再次请求场景识别",
+      "已处理去查看跳转告警关联的保存结果，左侧直接显示结果方案",
+      "已结束作业允许重新提交；新求解期间按钮再次锁定，结果返回后解锁"
+    ],
+    "assessCalls": 0,
+    "solveCalls": 1,
+    "errors": [],
+    "unexpected": []
+  },
+  "notification_browser": {
+    "project": "realtime-drilling-engineering-system",
+    "scope": "实际RealtimeMonitor和Element Plus，独立模拟接口响应，无数据库写入",
+    "checks": [
+      "后台仍有任务时可以标记已阅；偏离提示无邻井字段且不触发防碰声音",
+      "重新加载后已阅通知不再弹出",
+      "保存失败时保留弹窗并显示错误；重试成功后关闭",
+      "保存期间显示进度并冻结已展示内容；新到通知保持未读并在随后弹窗提醒",
+      "实钻防碰触发一次声音；预测防碰与偏离提示不触发防碰声音",
+      "205条通知完整分页读取并按200+5批次标记，后台无任务时同样正常"
+    ],
+    "errors": [],
+    "readRequestCount": 7
+  },
+  "live_browser": {
+    "project": "realtime-drilling-engineering-system",
+    "scope": "正式部署，现有模拟区块C井组，只读浏览器操作与接口，无业务数据写入",
+    "api": {
+      "http": 200,
+      "ms": 33.5,
+      "total": 2,
+      "rows": [
+        {
+          "alarm": 3301,
+          "notification": "ACKNOWLEDGED",
+          "alarmState": "OPEN",
+          "processing": "DONE",
+          "record": "REPLANNING:1493",
+          "finished": "2026-12-08 21:38:53"
+        },
+        {
+          "alarm": 3300,
+          "notification": "ACKNOWLEDGED",
+          "alarmState": "OPEN",
+          "processing": "DONE",
+          "record": "REPLANNING:1492",
+          "finished": "2026-12-08 21:38:50"
+        }
+      ]
+    },
+    "url": "http://127.0.0.1:5173/drilling/tasks/replanning?wellGroupId=57&wellId=246&wellboreId=443&alarmId=3301&planRecordKey=REPLANNING:1493&view=solutions",
+    "responses": [
+      {
+        "status": 200,
+        "path": "/src/views/drilling/centers/alerts/index.vue"
+      },
+      {
+        "status": 200,
+        "path": "/dev-api/api/drilling/centers/alerts"
+      },
+      {
+        "status": 200,
+        "path": "/dev-api/api/drilling/centers/alerts"
+      },
+      {
+        "status": 200,
+        "path": "/dev-api/api/drilling/centers/alerts/processing"
+      },
+      {
+        "status": 200,
+        "path": "/dev-api/api/drilling/centers/alerts/processing"
+      },
+      {
+        "status": 200,
+        "path": "/dev-api/api/drilling/centers/alerts"
+      }
+    ],
+    "errors": [],
+    "mutations": []
+  }
+}

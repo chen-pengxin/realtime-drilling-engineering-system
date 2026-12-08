@@ -126,12 +126,19 @@ def resolve(payload):
         return PlanningInput.model_validate(raw),resolved
     if options.get('planning_scene')=='TREND':options.pop('planning_scene');options['scene_selection']='AUTO'
     provisional=PlanningInput.model_validate({**raw,'native_options':options})
-    identified=recognize(provisional);selection=options.get('scene_selection','MANUAL' if options.get('planning_scene') else 'AUTO')
+    trigger=options.pop('trigger_scene_audit',None)
+    if trigger is not None:
+        if not isinstance(trigger,dict) or trigger.get('scene') not in SCENES or trigger.get('requires_adjustment') is not True:
+            raise ValueError('触发时的再规划场景记录无效')
+        identified=deepcopy(trigger)
+    else:
+        identified=recognize(provisional)
+    selection='TRIGGER' if trigger is not None else options.get('scene_selection','MANUAL' if options.get('planning_scene') else 'AUTO')
     scene=options.get('planning_scene') or identified['scene']
     # The UI recognizes against its chosen business target before loading a
     # scene target override. Preserve that resolved selection; background jobs
     # without a scene still perform the same geometry classification here.
-    if selection=='AUTO':scene=identified['scene']
+    if selection in ('AUTO','TRIGGER'):scene=identified['scene']
     if identified['scene']=='PENDING' and selection=='AUTO':raise ValueError(identified['reason'])
     if identified['scene']=='COLLISION':scene='COLLISION'
     if identified['scene']=='NO_ADJUSTMENT':

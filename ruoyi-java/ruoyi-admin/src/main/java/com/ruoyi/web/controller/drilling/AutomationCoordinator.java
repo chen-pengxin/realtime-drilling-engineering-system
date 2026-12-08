@@ -251,6 +251,7 @@ public class AutomationCoordinator {
         var rows=db.queryForList("SELECT * FROM drilling_automation_job WHERE job_id=? AND status IN ('QUEUED','RETRY') AND available_at<=CURRENT_TIMESTAMP(3) FOR UPDATE SKIP LOCKED",candidate.get("job_id"));
         if(rows.isEmpty())return null;var job=rows.get(0);
         if(db.queryForList("SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id=? FOR UPDATE SKIP LOCKED",job.get("wellbore_id")).isEmpty())return null;
+        if("REPLANNING".equals(job.get("stage"))&&db.queryForObject("SELECT COUNT(*) FROM drilling_task_run WHERE task_type='REPLANNING' AND status='RUNNING' AND JSON_EXTRACT(input_json,'$.wellbore_id')=?",Integer.class,job.get("wellbore_id"))>0)return null;
         if(db.queryForObject("SELECT COUNT(*) FROM drilling_automation_job WHERE well_group_id=? AND wellbore_id=? AND stage=? AND status='RUNNING'",Integer.class,job.get("well_group_id"),job.get("wellbore_id"),job.get("stage"))>0)return null;
         String token=UUID.randomUUID().toString();
         db.update("UPDATE drilling_automation_job SET status='RUNNING',owner=?,attempts=attempts+1,lease_until=TIMESTAMPADD(SECOND,"+RuntimeParameters.integer("automation.leaseSeconds")+",CURRENT_TIMESTAMP(3)),started_at=COALESCE(started_at,CURRENT_TIMESTAMP(3)) WHERE job_id=?",token,job.get("job_id"));
@@ -271,6 +272,9 @@ public class AutomationCoordinator {
       db.update("UPDATE drilling_automation_job SET status='SUPERSEDED',finished_at=CURRENT_TIMESTAMP(3),error_message='已合并到较新的输入事件' WHERE job_id=? AND status IN ('QUEUED','RETRY')",id);
   }
   private void enqueue(Map<String,Object> parent,Object bore,String stage,Map<String,Object> input){
+    if("REPLANNING".equals(stage)){
+      var audit=ReplanningProcessing.sceneAudit(input);if(!audit.isEmpty())input.put("trigger_scene",audit.get("scene"));
+    }
     if(Set.of("PREPARE","COLLISION","PREDICTION").contains(stage))supersedeQueued(parent.get("well_group_id"),bore,stage,parent.get("event_id"));
     db.update("INSERT IGNORE INTO drilling_automation_job(event_id,well_group_id,wellbore_id,stage,input_json) VALUES(?,?,?,?,?)",
       parent.get("event_id"),parent.get("well_group_id"),bore,stage,JSON.toJSONString(input,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect));
@@ -328,7 +332,7 @@ public class AutomationCoordinator {
       if("REPLANNING".equals(stage)&&Boolean.TRUE.equals(input.get("refresh_before_planning"))&&(!appendCompatible(input,stage)||("PREDICTED".equals(input.get("risk_source"))&&!current(input,stage)))){complete(job,"SUPERSEDED",Map.of("message","原触发风险的参数、工程关系或预测输入已变化，等待重新评价"));return;}
       if((Set.of("COLLISION","PREDICTION").contains(stage)&&appendCompatible(input,stage)&&!current(input,stage))||("REPLANNING".equals(stage)&&Boolean.TRUE.equals(input.get("refresh_before_planning")))){
         var before=input;input=inputs.seal(AutomationInputs.id(job.get("well_group_id")),AutomationInputs.id(job.get("wellbore_id")),configs.current());
-        for(var key:List.of("event_type","event_id","risk_job_id","risk_level","risk_source","collision_triggered","deviation_triggered","refresh_before_planning","timing_context","prediction_result"))if(before.containsKey(key))input.put(key,before.get(key));
+        for(var key:List.of("event_type","event_id","risk_job_id","risk_task_id","risk_level","risk_source","collision_triggered","deviation_triggered","deviation_assessment","trigger_scene","prediction_task_id","predicted_stations","refresh_before_planning","timing_context","prediction_result"))if(before.containsKey(key))input.put(key,before.get(key));
         db.update("UPDATE drilling_automation_job SET input_json=? WHERE job_id=? AND owner=? AND status='RUNNING' AND lease_until>CURRENT_TIMESTAMP(3)",JSON.toJSONString(input),job.get("job_id"),job.get("owner"));
       }
       if(Set.of("PREDICTION","LEARNING","REPLANNING_ASSESSMENT").contains(stage)&&!hasMeasuredInput(input)){
@@ -370,7 +374,8 @@ public class AutomationCoordinator {
       }
       Map<String,Object> deviationAudit=Map.of();
       if("REPLANNING".equals(stage)){
-        try{predictionAssessment.attach(request,sealedDefaults,AutomationInputs.obj(input.get("prediction_result")));}
+        ReplanningProcessing.attachScene(request,input);
+        try{if(ReplanningProcessing.sceneAudit(input).isEmpty())predictionAssessment.attach(request,sealedDefaults,AutomationInputs.obj(input.get("prediction_result")));}
         catch(IllegalArgumentException e){if(!Boolean.TRUE.equals(AutomationInputs.obj(request.get("native_options")).get("known_collision_risk")))throw new Waiting("WAITING_PREDICTION",e.getMessage());}
       }
       if("REPLANNING_ASSESSMENT".equals(stage)){
