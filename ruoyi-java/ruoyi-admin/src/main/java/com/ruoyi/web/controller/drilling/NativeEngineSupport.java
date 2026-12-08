@@ -85,7 +85,7 @@ public class NativeEngineSupport {
       }
       for(String key:keys)collisionGeometry.put(key,true);return result;
     }
-    if("/trajectory-plan/solve".equals(path) && body instanceof Map<?,?> request){
+    if(planningInputPath(path) && body instanceof Map<?,?> request){
       return jsonRequest(path,planningWire(request));
     }
     return jsonRequest(path,body);
@@ -105,11 +105,17 @@ public class NativeEngineSupport {
   }
   public Map<String,Object> json(String path,Object body,Duration timeout) {
     if(timeout==null||timeout.isZero()||timeout.isNegative())throw new IllegalArgumentException("计算超时时间必须大于0");
-    return jsonRequest(path,"/trajectory-plan/solve".equals(path)&&body instanceof Map<?,?> request?planningWire(request):body,timeout);
+    return jsonRequest(path,planningInputPath(path)&&body instanceof Map<?,?> request?planningWire(request):body,timeout);
+  }
+  private static boolean planningInputPath(String path){
+    return "/trajectory-plan/solve".equals(path)||"/trajectory-plan/assess".equals(path);
   }
   static Map<String,Object> planningWire(Map<?,?> request){
     var wire=new LinkedHashMap<String,Object>();
     request.forEach((key,value)->{if(!key.toString().startsWith("_"))wire.put(key.toString(),value);});
+    // Keep this association in the Java request for authorization and saved
+    // task history; the strict numerical PlanningInput has no alarm_id field.
+    wire.remove("alarm_id");
     if(wire.get("obstacles") instanceof List<?> list)wire.put("obstacles",list.stream().map(SourceRegistryController::obj).map(row->CollisionGeometryWire.neighbor(row,false)).toList());
     return wire;
   }

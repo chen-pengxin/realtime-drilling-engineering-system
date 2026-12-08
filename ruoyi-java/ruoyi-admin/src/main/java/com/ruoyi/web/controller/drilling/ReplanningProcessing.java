@@ -49,7 +49,9 @@ public class ReplanningProcessing {
       out.put("processing_message",Objects.toString(job.get("error_message"),Objects.toString(result.get("message"),"")));
       if("NOT_REQUIRED".equals(status))out.put("processing_result",Map.of("status","NOT_REQUIRED","scene_audit",result.getOrDefault("scene_audit",Map.of())));
     }
-    if(!manual.isEmpty()&&(jobs.isEmpty()||((java.util.Date)manual.get(0).get("create_time")).getTime()>=((java.util.Date)jobs.get(0).get("created_at")).getTime())){
+    // latestManual applies create_time>=job.created_at in SQL. JDBC drivers
+    // may return LocalDateTime or Timestamp, so do not cast these values.
+    if(!manual.isEmpty()){
       var task=manual.get(0);String status=Objects.toString(task.get("status"),"");out.put("processing_state",status.equals("RUNNING")?"PROCESSING":Set.of("LINKED","NOT_REQUIRED").contains(status)?"DONE":"PENDING");
       if(task.get("source_id")!=null)out.put("processing_record_key","REPLANNING:"+task.get("source_id"));
       if("DONE".equals(out.get("processing_state")))out.put("processing_finished_at",task.get("finish_time"));

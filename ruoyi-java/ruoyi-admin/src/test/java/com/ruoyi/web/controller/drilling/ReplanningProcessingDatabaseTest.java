@@ -58,6 +58,7 @@ class ReplanningProcessingDatabaseTest {
     var done=processing.state(1L,11L,1L);assertEquals("DONE",done.get("processing_state"));assertEquals(true,done.get("can_generate"));
     assertEquals("REPLANNING:70",done.get("processing_record_key"));assertNotNull(done.get("processing_finished_at"));
     assertThrows(IllegalArgumentException.class,()->processing.state(1L,12L,1L));
+    input.put("well_group_id",1);
     var security=new org.apache.shiro.mgt.DefaultSecurityManager();
     var operator=new SysUser();operator.setUserId(1L);operator.setLoginName("isolated-replanning-test");
     var barrier=new CountDownLatch(1);var workers=Executors.newFixedThreadPool(2);
@@ -72,7 +73,14 @@ class ReplanningProcessingDatabaseTest {
       assertEquals(1,(a>0?1:0)+(b>0?1:0));
       assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM drilling_task_run",Integer.class));
       assertTrue(ReplanningProcessing.active(db,11));assertFalse(ReplanningProcessing.active(db,12));
+      var running=processing.state(1L,11L,1L);
+      assertEquals("PROCESSING",running.get("processing_state"));assertEquals(false,running.get("can_generate"));
       store.complete(Math.max(a,b),"REPLANNING",71);
+      var completed=processing.state(1L,11L,1L);
+      assertEquals("DONE",completed.get("processing_state"));assertEquals(true,completed.get("can_generate"));
+      assertEquals("REPLANNING:71",completed.get("processing_record_key"));assertNotNull(completed.get("processing_finished_at"));
+      db.update("UPDATE drilling_task_run SET create_time=(SELECT TIMESTAMPADD(SECOND,-1,created_at) FROM drilling_automation_job WHERE job_id=7) WHERE execution_id=?",Math.max(a,b));
+      assertEquals("REPLANNING:70",processing.state(1L,11L,1L).get("processing_record_key"),"an older manual task must not override the trigger job result");
       assertFalse(ReplanningProcessing.active(db,11));
       var subject=new org.apache.shiro.subject.Subject.Builder(security).principals(new org.apache.shiro.subject.SimplePrincipalCollection(operator,"test")).authenticated(true).buildSubject();
       org.apache.shiro.util.ThreadContext.bind(subject);
