@@ -219,7 +219,7 @@ public class IncrementalLearningService {
             VALUES (?,?,?,?,?,?,?,?,'incremental-learning',CURRENT_TIMESTAMP) ON DUPLICATE KEY UPDATE external_task_id=VALUES(external_task_id)
             """,wellGroupId,datasetId,p.get("templateId"),p.get("device"),JSON.toJSONString(params),task.get("status"),task.get("task_id"),"drilling:task:"+task.get("task_id"));
         Long centerId=jdbc.queryForObject("SELECT training_task_id FROM training_task WHERE external_task_id=?",Long.class,task.get("task_id"));
-        centerSnapshots.capture("TRAINING",centerId,wellGroupId,input);
+        centerSnapshots.capture("TRAINING",centerId,wellGroupId,input,"incremental-learning");
         s.put("activeTaskId", task.get("task_id")); s.put("pendingThroughMd",through);s.put("pendingSurveyVersionId",versionId);
         s.put("parentModelVersionId",base.get("model_version_id")); s.put("status",task.get("status"));
         s.remove("error");

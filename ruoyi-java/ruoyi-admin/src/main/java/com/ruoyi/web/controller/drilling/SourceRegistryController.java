@@ -2329,15 +2329,13 @@ public class SourceRegistryController {
         JSON.toJSONString(merged));
   }
 
-  @GetMapping("/wellbores/{wellboreId}/neighbors")
-  @RequiresPermissions("drilling:well:list")
-  public List<Map<String, Object>> neighbors(
-      @PathVariable Long wellGroupId, @PathVariable Long wellboreId) {
-    bore(wellGroupId, wellboreId);
-    var rows = db.queryForList(
+  // Kept as one query so the MySQL regression executes the production CTE.
+  static final String NEIGHBOR_CANDIDATES_SQL =
         """
         WITH available AS (
-          SELECT tv.*,tv.trajectory_version_no AS version_no,sv.import_mode,sv.source_format,sv.quality_summary_json AS realtime_quality_summary,
+          SELECT tv.survey_version_id,tv.wellbore_id,tv.trajectory_kind,
+            tv.trajectory_version_no AS version_no,tv.quality_status,
+            sv.import_mode,sv.source_format,sv.quality_summary_json AS realtime_quality_summary,
             COALESCE(sr.status,'PENDING') AS source_review_status
           FROM drilling_trajectory_version tv
           JOIN drilling_trajectory_version sv ON sv.survey_version_id=tv.survey_version_id
@@ -2377,7 +2375,14 @@ public class SourceRegistryController {
         SELECT c.*,v.trajectory_kind,v.version_no,v.import_mode,v.source_format,v.realtime_quality_summary,v.quality_status,v.source_review_status
         FROM selected c JOIN available v ON v.survey_version_id=c.survey_version_id
         ORDER BY c.block_name,c.well_group_name,c.well_name,c.wellbore_name
-        """, wellboreId, wellGroupId, wellboreId);
+        """;
+
+  @GetMapping("/wellbores/{wellboreId}/neighbors")
+  @RequiresPermissions("drilling:well:list")
+  public List<Map<String, Object>> neighbors(
+      @PathVariable Long wellGroupId, @PathVariable Long wellboreId) {
+    bore(wellGroupId, wellboreId);
+    var rows = db.queryForList(NEIGHBOR_CANDIDATES_SQL, wellboreId, wellGroupId, wellboreId);
     TrajectoryProvenance.reviewStatus(db,rows);
     var heads = db.queryForList("SELECT h.survey_version_id FROM drilling_trajectory_head h "
         + "JOIN drilling_trajectory_version v ON v.survey_version_id=h.survey_version_id "

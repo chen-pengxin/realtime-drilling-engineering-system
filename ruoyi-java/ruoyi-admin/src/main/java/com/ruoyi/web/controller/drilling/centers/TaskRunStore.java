@@ -67,21 +67,34 @@ public class TaskRunStore {
   }
 
   public void capture(String type, long source, Long wellGroupId, Object input) {
+    capture(type, source, wellGroupId, input, ShiroUtils.getLoginName());
+  }
+
+  /** Background workers supply their service identity without creating a web Subject. */
+  public void capture(String type, long source, Long wellGroupId, Object input, String actor) {
     capture(
         type,
         source,
         wellGroupId,
         input,
         engineeringConfigs.effective(),
-        new Timestamp(System.currentTimeMillis()));
+        new Timestamp(System.currentTimeMillis()),
+        actor);
   }
 
   public void capture(
       String type, long source, Long wellGroupId, Object input, Object config, Timestamp started) {
+    capture(type, source, wellGroupId, input, config, started, ShiroUtils.getLoginName());
+  }
+
+  public void capture(
+      String type, long source, Long wellGroupId, Object input, Object config, Timestamp started,
+      String actor) {
+    if (actor == null || actor.isBlank()) throw new IllegalArgumentException("任务执行者不能为空");
     jdbc.update("INSERT INTO drilling_task_run(task_type,source_id,well_group_id,input_json,config_json,create_time,finish_time,status,create_by) "
         +"VALUES(?,?,?,?,?,?,CURRENT_TIMESTAMP(3),'LINKED',?) ON DUPLICATE KEY UPDATE source_id=VALUES(source_id)",
         type,source,wellGroupId,JSON.toJSONString(input instanceof Map<?,?> map ? operationInput(type,(Map<String,Object>)map):input),
-        JSON.toJSONString(config),started,ShiroUtils.getLoginName());
+        JSON.toJSONString(config),started,actor);
   }
 
   /**

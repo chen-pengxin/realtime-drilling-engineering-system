@@ -402,7 +402,7 @@ public class AutomationCoordinator {
         results.save(stage,request,output,"closed-loop");
         if("COMPLETED".equals(output.get("status"))&&AutomationInputs.rows(output.get("failed_pairs")).isEmpty())triggers.fired(bound,stage);
         if(measurement!=null)results.completeTimingAfterCommit(request,output,measurement,job);
-        snapshots.capture("REPLANNING".equals(stage)?"REPLANNING":"COLLISION",AutomationInputs.id(output.get("REPLANNING".equals(stage)?"plan_id":"task_id")),AutomationInputs.id(bound.get("well_group_id")),bound,Map.of("engineering_config_version",bound.get("engineering_config_version"),"defaults",sealedDefaults),new Timestamp(System.currentTimeMillis()-(long)((System.nanoTime()-started)/1e6)));
+        snapshots.capture("REPLANNING".equals(stage)?"REPLANNING":"COLLISION",AutomationInputs.id(output.get("REPLANNING".equals(stage)?"plan_id":"task_id")),AutomationInputs.id(bound.get("well_group_id")),bound,Map.of("engineering_config_version",bound.get("engineering_config_version"),"defaults",sealedDefaults),new Timestamp(System.currentTimeMillis()-(long)((System.nanoTime()-started)/1e6)),"closed-loop");
         if(!"REPLANNING".equals(stage)&&"COMPLETED".equals(output.get("status"))&&(fresh||conservative)&&AutomationPolicy.enabled(policy,"replanningEnabled")&&DrillingTargetPolicy.current(db,bound.get("well_group_id"),bound.get("wellbore_id"))){
           String source="COLLISION".equals(stage)?String.valueOf(bound.getOrDefault("trajectory_kind","ACTUAL")):"PREDICTED";
           String level=riskLevel(stage,bound,output);output.put("replanning_risk_level",level);
@@ -452,7 +452,7 @@ public class AutomationCoordinator {
       db.update("INSERT INTO prediction_task(task_id,well_group_id,well_id,survey_version_id,prediction_step,model_version,device,status,input_summary_json,result_json,create_by) VALUES(?,?,?,?,?,?,?,'SUCCEEDED',?,?,'closed-loop') ON DUPLICATE KEY UPDATE task_id=VALUES(task_id)",task,input.get("well_group_id"),input.get("well_id"),input.get("survey_version_id"),PredictionAssessmentPolicy.trendLength(p),prediction.get("model_version").toString(),p.getOrDefault("device","auto"),JSON.toJSONString(input),JSON.toJSONString(saved));
       Long id=db.queryForObject("SELECT prediction_id FROM prediction_task WHERE task_id=?",Long.class,task);
       saved.put("prediction_id",id);results.completeTimingAfterCommit(input,saved,measurement,job);
-      snapshots.capture("PREDICTION",id,AutomationInputs.id(input.get("well_group_id")),input);
+      snapshots.capture("PREDICTION",id,AutomationInputs.id(input.get("well_group_id")),input,"closed-loop");
       var next=new LinkedHashMap<>(input);next.put("predicted_stations",predicted);next.put("prediction_result",prediction);next.put("prediction_task_id",task);if(fresh&&AutomationPolicy.stageEnabled(AutomationPolicy.from(defaults),"REPLANNING_ASSESSMENT"))enqueue(job,job.get("wellbore_id"),"REPLANNING_ASSESSMENT",next);
       triggers.fired(input,"PREDICTION");finish(job,fresh?"SUCCEEDED":"LAGGING",Map.of("prediction_task_id",task,"model_version_id",prediction.get("model_version"),"input_is_current",fresh));
     });
