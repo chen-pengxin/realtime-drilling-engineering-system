@@ -137,8 +137,8 @@ export const dynamicRoutes = [
       { path: '/access/posts', name: 'DrillingPosts', component: () => import('@/views/access/organization/PostsPage.vue'), meta: { title: '岗位管理', icon: 'post' } }
     ] },
     { path: 'permissions', component: ParentView, alwaysShow: true, meta: { title: '角色与权限', icon: 'lock' }, children: [
-      { path: '/access/roles', name: 'DrillingRoles', component: () => import('@/views/access/RolesPage.vue'), meta: { title: '角色管理', icon: 'peoples' } },
-      { path: '/access/data-scope', name: 'DrillingDataScope', component: () => import('@/views/access/organization/DataScopePage.vue'), meta: { title: '数据权限', icon: 'lock' } },
+      { path: '/access/roles', name: 'DrillingRoles', component: () => import('@/views/access/RolesPage.vue'), meta: { title: '角色与数据权限', icon: 'peoples' } },
+      { path: '/access/data-scope', hidden: true, redirect: '/access/roles' },
       { path: '/access/menus', name: 'DrillingMenus', component: () => import('@/views/access/organization/MenusPage.vue'), meta: { title: '菜单管理', icon: 'tree-table' } }
     ] },
     { path: 'configuration', component: ParentView, alwaysShow: true, meta: { title: '配置与公告', icon: 'system' }, children: [
@@ -151,11 +151,6 @@ export const dynamicRoutes = [
       { path: '/access/sessions', name: 'DrillingSessions', component: () => import('@/views/operations/SessionsPage.vue'), meta: { title: '在线用户', icon: 'online' } },
       { path: '/access/audit', name: 'DrillingAccountAudit', component: () => import('@/views/operations/UnifiedAuditPage.vue'), meta: { title: '操作日志', icon: 'log' } }
     ] }
-  ] },
-  { path: '/operations', component: Layout, alwaysShow: true, roles: ['admin'], meta: { title: '运行维护', icon: 'monitor' }, children: [
-    { path: 'monitor', name: 'DrillingOperationsMonitor', component: () => import('@/views/operations/MonitorPage.vue'), meta: { title: '运行监控', icon: 'server' } },
-    { path: 'backups', name: 'DrillingBackups', component: () => import('@/views/operations/BackupsPage.vue'), meta: { title: '备份与恢复', icon: 'documentation' } },
-    { path: 'maintenance', name: 'DrillingMaintenance', component: () => import('@/views/operations/MaintenancePage.vue'), meta: { title: '后台维护任务', icon: 'job' } }
   ] },
   {
     path: '/system/user-auth',

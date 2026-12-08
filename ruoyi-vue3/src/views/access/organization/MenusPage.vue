@@ -29,7 +29,7 @@ function convert(nodes,blocked=false,inManagement=false){
     return {...node,value:node.menuId,disabled:cyclic || invalidParent || (management && movingEngineering.value),children:convert(node.children,cyclic,management)}
   })
 }
-async function load(){loading.value=true;try{rows.value=(await menus()).data}finally{loading.value=false}}
+async function load(){loading.value=true;try{const all=(await menus()).data||[];const hiddenIds=new Set(all.filter(n=>n.routePath==='/operations'||n.routePath?.startsWith('/operations/')||n.routePath==='/access/data-scope').map(n=>n.menuId));rows.value=all.filter(n=>!hiddenIds.has(n.menuId)&&!hiddenIds.has(n.parentId))}finally{loading.value=false}}
 function open(row,parentId=0){Object.keys(form).forEach(k=>delete form[k]);Object.assign(form,{parentId,menuType:parentId?'F':'M',menuName:'',orderNum:0,visible:'0',status:'0',icon:'tree',perms:''},row||{});visible.value=true}
 async function refresh(){await useUserStore().getInfo();await usePermissionStore().generateRoutes();await load()}
 async function save(){if(!await formRef.value.validate().catch(()=>false))return;saving.value=true;try{await saveMenu(form);visible.value=false;await refresh();ElMessage.success('菜单配置已生效')}catch(e){console.error(e)}finally{saving.value=false}}
