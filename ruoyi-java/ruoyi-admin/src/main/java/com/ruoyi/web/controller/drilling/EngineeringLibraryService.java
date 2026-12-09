@@ -65,19 +65,32 @@ public class EngineeringLibraryService {
     if(write)DrillingDataScope.current().requireRole(wellGroupId,"OWNER","ENGINEER");
     else DrillingDataScope.current().requireAccess(wellGroupId);
   }
+  private String nodeProjection(){
+    return "SELECT n.*,b.engineering_status,w.well_group_id AS owner_well_group_id,w.well_code,w.well_name,w.well_type,w.location AS well_location,w.operator_name AS well_operator_name,w.structural_position AS well_structural_position,w.remark AS well_remark,w.source_reference AS well_source_reference,w.wellhead_n,w.wellhead_e,w.wellhead_tvd,w.magnetic_declination,w.meridian_convergence,w.metadata_json AS well_metadata_json FROM "+FileSql.DIRECTORIES+" n LEFT JOIN drilling_wellbore b ON b.wellbore_id=n.wellbore_id LEFT JOIN drilling_well w ON w.well_id=n.well_id ";
+  }
   public Map<String,Object> node(Long id,boolean write){
     if(isScope(id)){
       var n=scopeNode(null,id); if(n==null)throw new IllegalArgumentException("工程节点不存在");
       return n;
     }
-    var rows=db.queryForList("SELECT n.*,b.engineering_status,w.well_code,w.well_name,w.well_type,w.location AS well_location,w.operator_name AS well_operator_name,w.structural_position AS well_structural_position,w.remark AS well_remark,w.source_reference AS well_source_reference,w.wellhead_n,w.wellhead_e,w.wellhead_tvd,w.magnetic_declination,w.meridian_convergence,w.metadata_json AS well_metadata_json FROM "+FileSql.DIRECTORIES+" n LEFT JOIN drilling_wellbore b ON b.wellbore_id=n.wellbore_id LEFT JOIN drilling_well w ON w.well_id=n.well_id WHERE n.node_id=?",id);
+    // FileSql.DIRECTORIES can expose the same synthetic wellbore node in
+    // several groups. Resolve context-free lookups to the owning group.
+    var rows=db.queryForList(nodeProjection()+"WHERE n.node_id=? ORDER BY CASE WHEN n.well_group_id=w.well_group_id THEN 0 ELSE 1 END,n.well_group_id LIMIT 1",id);
     if(rows.isEmpty())throw new IllegalArgumentException("工程节点不存在");
     var n=rows.get(0);access(id(n.get("well_group_id")),write);return n;
   }
   public Map<String,Object> nodeInWellGroup(Long wellGroupId,Long nodeId,boolean write){
     if(!isScope(nodeId)){
-      var n=node(nodeId,write);
-      if(!wellGroupId.equals(id(n.get("well_group_id"))))throw new IllegalArgumentException("节点不属于所选井组");
+      access(wellGroupId,write);
+      // A wellbore may be referenced from several groups as a neighbor. Its
+      // synthetic node id is shared across those directory rows, so always
+      // resolve the row in the requested group instead of taking an arbitrary
+      // match and comparing its group afterwards.
+      var rows=db.queryForList(nodeProjection()+"WHERE n.node_id=? AND n.well_group_id=?",nodeId,wellGroupId);
+      if(rows.isEmpty())throw new IllegalArgumentException("节点不属于所选井组");
+      var n=rows.get(0);
+      if(write&&!Objects.equals(wellGroupId,id(n.get("owner_well_group_id"))))
+        throw new IllegalArgumentException("邻井引用节点为只读，不能修改");
       return n;
     }
     access(wellGroupId,write);

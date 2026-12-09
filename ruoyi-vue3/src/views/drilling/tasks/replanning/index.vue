@@ -112,6 +112,7 @@ import {setNeighborIncluded} from '@/utils/neighborSelection'
 import {surfacePlanningDefaults} from '@/utils/surfacePlanning'
 import {segmentRows} from '@/utils/segmentConstraints'
 import {normalizeScene,planningScenes,sceneProfiles,recognizePlanningScene,planningTargetRegion,standardObstacleScene,neighborObstacleDomains} from '@/utils/replanningScenarios'
+import {matchesWorkspaceContext,restoreReachableTarget,wellPlanningTarget} from '@/utils/workspaceDraft'
 import {registry,engineCatalog} from '@/api/drillingRegistry'
 import {downloadBlob} from '@/api/drillingRegistry'
 import {reviewSavedPlanCollision} from '@/api/drilling'
@@ -201,7 +202,7 @@ const sceneLabel=computed(()=>planningScenes.find(s=>s.value===activeScene.value
 const profiles=computed(()=>sceneProfiles(configForm.algorithmDefaults.planning))
 const activePlanning=computed(()=>profiles.value[activeScene.value]||configForm.algorithmDefaults.planning)
 const adjustmentRequired=computed(()=>task.targetEligible.value&&planningScenes.some(s=>s.value===activeScene.value))
-const sceneContext=computed(()=>`${boreId.value||''}:${versionId.value||''}`)
+const sceneContext=computed(()=>`${boreId.value||''}:${versionId.value||''}:${design.value?.survey_version_id||''}`)
 const pendingNeighborConfirmation=computed(()=>neighbors.value.some(n=>n.selection_dirty))
 const referenceSettings=computed(()=>({rkbElevation:form.rkbElevation,depthDatum:form.depthDatum||datum.value,mdDatum:form.mdDatum,northReference:form.northReference||'GRID_NORTH',gridConvergence:form.gridConvergence}))
 const collisionReviewError=ref('')
@@ -365,7 +366,35 @@ const sceneFields=['solver','north','east','tvd','targetTolerance','minSegmentLe
 const deepCopy=value=>JSON.parse(JSON.stringify(value))
 function neighborSnapshot(){return neighbors.value.map(n=>({id:n.wellbore_id,included:!!n.included,version:n.survey_version_id,policy:n.version_policy}))}
 function captureScene(){return {standardOptions:deepCopy(standardOptions),form:Object.fromEntries(sceneFields.map(k=>[k,form[k]])),constraintMode:constraintMode.value,segmentConstraints:deepCopy(segmentConstraints.value),mode:nativeTrajectoryMode.value,arc:nativeArcSegmentModel.value,count:nativeSegmentCount.value,neighbors:neighborSnapshot()}}
-function sceneDraftPayload(){return {sceneContext:sceneContext.value,planningDefaultsRevision,sceneDrafts:{...deepCopy(sceneDrafts),...(adjustmentRequired.value?{[activeScene.value]:captureScene()}:{})}}}
+function sceneDraftPayload(){return {sceneContext:sceneContext.value,designSurveyVersionId:design.value?.survey_version_id||null,planningDefaultsRevision,sceneDrafts:{...deepCopy(sceneDrafts),...(adjustmentRequired.value?{[activeScene.value]:captureScene()}:{})}}}
+function planningStartForDraft(source={}){
+ const stations=detail.value?.stations||[],reference=detail.value?.reference||{}
+ if(task.referenceKind.value==='DESIGN')return stations[0]?{...stations[0],inclination:0}:null
+ const startFrom=source.startFrom||source.start_from||source.form?.startFrom||task.workspaceDraft.value?.params?.startFrom||form.startFrom
+ if(startFrom!=='SURFACE')return stations.at(-1)||null
+ const first=stations[0]||{}
+ return {north:reference.wellhead_north??reference.origin_north??first.north,east:reference.wellhead_east??reference.origin_east??first.east,tvd:reference.wellhead_tvd??reference.origin_tvd??first.tvd}
+}
+function planningPathBudget(bounds,source,profile){
+ const mode=source.constraintMode||source.constraint_mode||profile.constraintMode||'GLOBAL'
+ if(mode==='PER_SEGMENT'&&Array.isArray(bounds)&&bounds.length){
+  const total=bounds.reduce((sum,row)=>sum+Math.max(0,Number(row.maxLength??row.max_length)||0),0)
+  if(total>0)return total
+ }
+ const maxLength=Number(source.maxSegmentLength??source.max_segment_length??source.form?.maxSegmentLength??profile.maxSegmentLength??form.maxSegmentLength)
+ const count=Number(source.count??source.engine_segment_count??profile.nativeOptions?.n_segments??nativeSegmentCount.value??3)
+ return maxLength*count
+}
+function repairDraftTarget(values,bounds,source,scene){
+ const profile=profiles.value[scene]||activePlanning.value||{}
+ const endpoint=design.value?.stations?.at(-1)||{}
+ const target=wellPlanningTarget(endpoint,profile.target||{})
+ const fallback={north:target.north??endpoint.north,east:target.east??endpoint.east,tvd:target.tvd??endpoint.tvd,targetInclination:target.inclination??endpoint.inclination,targetAzimuth:target.azimuth??endpoint.azimuth}
+ const start=planningStartForDraft(source),budget=planningPathBudget(bounds,source,profile)
+ const hasPoint=point=>['north','east','tvd'].every(axis=>point?.[axis]!==null&&point?.[axis]!==undefined&&Number.isFinite(Number(point[axis])))
+ if(!hasPoint(start)||!hasPoint(fallback)||!Number.isFinite(budget)||budget<=0)return {value:{...values},corrected:false,distance:null}
+ return restoreReachableTarget(values,start,budget,fallback)
+}
 function restoreSceneNeighbors(saved){
   if(!neighbors.value.length)return
   if(!baselineNeighbors.length)baselineNeighbors=neighborSnapshot()
@@ -390,7 +419,7 @@ function applyScene(){
   if(saved){form.slidingCurvature=p.slidingCurvatureDegPer30m??10;form.compositeCurvature=p.compositeCurvatureDegPer30m??1;if(initializeOptions)Object.assign(standardOptions,deepCopy(saved.standardOptions||standardOptions));Object.assign(form,deepCopy(saved.form));constraintMode.value=saved.constraintMode;segmentConstraints.value=deepCopy(saved.segmentConstraints);nativeTrajectoryMode.value=saved.mode;nativeArcSegmentModel.value=saved.arc;nativeSegmentCount.value=saved.count}
   else{
     if(initializeOptions)for(const key of Object.keys(standardOptions))if(p.nativeOptions?.[key]!==undefined)standardOptions[key]=deepCopy(p.nativeOptions[key])
-    const target=p.target||design.value?.stations?.at(-1)||{}
+    const target=wellPlanningTarget(design.value?.stations?.at(-1),p.target||{})
     Object.assign(form,{solver:p.solver||'ALL',minSegmentLength:p.minSegmentLength??3,maxSegmentLength:p.maxSegmentLength??30,minDogleg:p.minDoglegDegPer30m??0,maxDogleg:p.maxDoglegDegPer30m??6,slidingCurvature:p.slidingCurvatureDegPer30m??10,compositeCurvature:p.compositeCurvatureDegPer30m??1,maxInclinationRate:p.maxInclinationRateDegPer30m??null,maxAzimuthRate:p.maxAzimuthRateDegPer30m??null,constrainAttitude:p.targetConstraints?.constrainAttitude??false,minimumSf:p.minimumSf??1.5,centerlineMinDistance:p.nativeOptions?.centerline_min_distance_m??5,targetTolerance:p.targetToleranceM??.5,maxIterations:p.maxIterations??500,north:target.north??0,east:target.east??0,tvd:target.tvd??0,targetInclination:target.inclination??1,targetAzimuth:target.azimuth??0})
     constraintMode.value=p.constraintMode||'GLOBAL';nativeTrajectoryMode.value=p.nativeOptions?.trajectory_mode||'arc-straight';nativeArcSegmentModel.value=p.nativeOptions?.arc_segment_model||'minimum_curvature';nativeSegmentCount.value=Number(p.nativeOptions?.n_segments||3);segmentConstraints.value=deepCopy(p.segmentBounds||[])
   }
@@ -415,17 +444,28 @@ function applySurfaceDefaults(){
  }
 }
 watch(()=>[task.referenceKind.value,detail.value?.survey_version_id,versionId.value,task.inputsLoading.value,activeScene.value,form.startFrom,recognitionTarget.value.kind,JSON.stringify(configForm.algorithmDefaults.planning.surfaceDefaults)],applySurfaceDefaults,{flush:'post'})
-watch(design,d=>{if(d?.stations?.length&&!activePlanning.value.target&&!sceneDrafts[activeScene.value]){const end=d.stations.at(-1);Object.assign(form,{north:end.north,east:end.east,tvd:end.tvd,targetInclination:end.inclination,targetAzimuth:end.azimuth})}})
+watch(design,d=>{if(d?.stations?.length&&!sceneDrafts[activeScene.value]){const target=wellPlanningTarget(d.stations.at(-1),activePlanning.value.target||{});Object.assign(form,{north:target.north,east:target.east,tvd:target.tvd,targetInclination:target.inclination??1,targetAzimuth:target.azimuth??0})}})
 watch(trajectoryModes,rows=>{if(!rows.includes(nativeTrajectoryMode.value))nativeTrajectoryMode.value=rows[0]},{immediate:true})
 watch(segmentCounts,rows=>{if(!rows.includes(nativeSegmentCount.value))nativeSegmentCount.value=rows[0]},{immediate:true})
 watch(arcSegmentModels,rows=>{if(!rows.includes(nativeArcSegmentModel.value))nativeArcSegmentModel.value=rows[0]},{immediate:true})
 watch(task.workspaceDraft,d=>{
-  if(!d)return
+  // The workspace row is shared by every well in a group. Only restore inputs
+  // when both its bore and survey version match the selected planning context.
+  if(!matchesWorkspaceContext(d,boreId.value,versionId.value,design.value?.survey_version_id))return
+  let repairedTarget=false,correctedParams=null,correctedSceneDrafts=null
   const legacyDefaults=Number(d.planningDefaultsRevision||0)<planningDefaultsRevision
   if(d.scene_mode)sceneMode.value=d.scene_mode==='TREND'?'AUTO':normalizeScene(d.scene_mode)
   if(d.params?.scene_mode)sceneMode.value=d.params.scene_mode==='TREND'?'AUTO':normalizeScene(d.params.scene_mode)
-  if(d?.sceneDrafts&&d.sceneContext===sceneContext.value){
+  const legacySceneContext=`${boreId.value||''}:${versionId.value||''}`
+  const matchesSceneContext=d.sceneContext===sceneContext.value||(!d.designSurveyVersionId&&d.sceneContext===legacySceneContext)
+  if(d?.sceneDrafts&&matchesSceneContext){
     const drafts=deepCopy(d.sceneDrafts)
+    for(const [scene,saved] of Object.entries(drafts)){
+      if(!saved?.form)continue
+      const repaired=repairDraftTarget(saved.form,saved.segmentConstraints,saved,scene)
+      if(repaired.corrected){saved.form=repaired.value;repairedTarget=true}
+    }
+    if(repairedTarget)correctedSceneDrafts=drafts
     if(legacyDefaults){
       for(const [scene,saved] of Object.entries(drafts)){
         const profile=profiles.value[scene]
@@ -440,11 +480,15 @@ watch(task.workspaceDraft,d=>{
     Object.assign(sceneDrafts,drafts)
   }
   if(d.params){
-    Object.assign(form,d.params)
-    constraintMode.value=d.params.constraint_mode||constraintMode.value
-    nativeTrajectoryMode.value=d.params.engine_trajectory_mode||nativeTrajectoryMode.value
-    nativeArcSegmentModel.value=d.params.engine_arc_segment_model||nativeArcSegmentModel.value
-    nativeSegmentCount.value=Number(d.params.engine_segment_count||nativeSegmentCount.value)
+    const repaired=repairDraftTarget(d.params,d.segmentConstraints,d.params,activeScene.value)
+    const params=repaired.corrected?repaired.value:d.params
+    if(repaired.corrected)correctedParams=params
+    repairedTarget=repairedTarget||repaired.corrected
+    Object.assign(form,params)
+    constraintMode.value=params.constraint_mode||constraintMode.value
+    nativeTrajectoryMode.value=params.engine_trajectory_mode||nativeTrajectoryMode.value
+    nativeArcSegmentModel.value=params.engine_arc_segment_model||nativeArcSegmentModel.value
+    nativeSegmentCount.value=Number(params.engine_segment_count||nativeSegmentCount.value)
     if(legacyDefaults){
       const profile=activePlanning.value||configForm.algorithmDefaults.planning
       form.solver=profile.solver||'ALL'
@@ -456,6 +500,12 @@ watch(task.workspaceDraft,d=>{
   if(d?.segmentConstraints)segmentConstraints.value=d.segmentConstraints
   if(task.referenceKind.value==='DESIGN')form.startFrom='SURFACE'
   if(legacyDefaults)applyScene()
+  if(repairedTarget){
+    const correctedPayload={...d,...(correctedParams?{params:correctedParams}:{}),...(correctedSceneDrafts?{sceneDrafts:correctedSceneDrafts}:{})}
+    registry(wellGroupId.value,'/workspace/replanning','put',{title:title.value,payload:correctedPayload})
+      .then(()=>ElMessage.warning('工作区目标超出当前段长总上限，已恢复为本井设计终点并保存'))
+      .catch(()=>ElMessage.error('目标已恢复为本井设计终点，但工作区写回失败'))
+  }
 },{deep:true})
 
 watch(()=>[detail.value?.survey_version_id,visibleHistory.value.map(x=>x.record_key).join(',')],async()=>{if(activeAlarmId.value||!detail.value||result.value||historyResultLoading.value||historyOpen.value||historyResultOpen.value||!visibleHistory.value.length)return;await loadHistoryResult(visibleHistory.value.find(row=>row.record_key===route.query.planRecordKey)||visibleHistory.value[0],false)})
