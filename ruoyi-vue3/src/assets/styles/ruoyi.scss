@@ -75,6 +75,39 @@
   margin-top: 6vh !important;
 }
 
+.el-drawer__header {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.el-drawer__header:active {
+  cursor: grabbing;
+}
+
+.el-drawer__header button,
+.el-drawer__header a,
+.el-drawer__header .el-button {
+  cursor: pointer;
+}
+
+.el-drawer:not(:has(.el-drawer__header))::before {
+  position: absolute;
+  z-index: 1;
+  top: 5px;
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--el-border-color);
+  content: "";
+  cursor: grab;
+}
+
+.el-drawer.is-popup-dragging {
+  transition: none !important;
+}
+
 .el-dialog.scrollbar .el-dialog__body {
   overflow: auto;
   overflow-x: hidden;

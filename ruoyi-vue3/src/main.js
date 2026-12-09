@@ -3,6 +3,7 @@ import { createApp } from 'vue'
 import Cookies from 'js-cookie'
 
 import ElementPlus from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 import 'element-plus/dist/index.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import locale from 'element-plus/es/locale/lang/zh-cn'
@@ -28,6 +29,7 @@ import './permission' // permission control
 import { useDict } from '@/utils/dict'
 import { getConfigKey } from "@/api/system/config"
 import { parseTime, resetForm, addDateRange, handleTree, selectDictLabel, selectDictLabels } from '@/utils/ruoyi'
+import { enableDraggableMessageBoxes, installDrawerDragging } from '@/utils/popupWindows'
 
 // 分页组件
 import Pagination from '@/components/Pagination'
@@ -47,6 +49,9 @@ import ImagePreview from "@/components/ImagePreview"
 import DictTag from '@/components/DictTag'
 
 const app = createApp(App)
+
+enableDraggableMessageBoxes(ElMessageBox)
+installDrawerDragging()
 
 // 全局方法挂载
 app.config.globalProperties.useDict = useDict
@@ -81,6 +86,7 @@ directive(app)
 // 使用element-plus 并且设置全局的大小
 app.use(ElementPlus, {
   locale: locale,
+  dialog: { draggable: true },
   // 支持 large、default、small
   size: Cookies.get('size') || 'default'
 })
