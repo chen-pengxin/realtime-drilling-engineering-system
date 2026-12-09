@@ -20,9 +20,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.alibaba.fastjson.JSON;
 import com.ruoyi.common.utils.ShiroUtils;
 
-/** Field-scoped metadata for training datasets and executable templates. */
+/** Well-group-scoped metadata for training datasets and executable templates. */
 @RestController
-@RequestMapping("/api/drilling/fields/{fieldId}/training")
+@RequestMapping("/api/drilling/well-groups/{wellGroupId}/training")
 @RequiresAuthentication
 public class TrainingCatalogController
 {
@@ -33,89 +33,89 @@ public class TrainingCatalogController
 
     @GetMapping("/datasets")
     @RequiresPermissions("drilling:training:list")
-    public List<Map<String, Object>> datasets(@PathVariable Long fieldId)
+    public List<Map<String, Object>> datasets(@PathVariable Long wellGroupId)
     {
-        requireFieldAccess(fieldId);
+        requireWellGroupAccess(wellGroupId);
         return jdbc.queryForList("""
-                SELECT d.dataset_id, d.field_id, d.file_id, d.dataset_name, d.version_no,
+                SELECT d.dataset_id, d.well_group_id, d.file_id, d.dataset_name, d.version_no,
                        d.runtime_path, d.schema_json, d.status, d.create_by, d.create_time,
                        f.original_name, f.sha256, f.file_size, f.version_no AS file_version_no
-                  FROM training_dataset d JOIN data_file f ON f.file_id=d.file_id
-                 WHERE d.field_id=? AND d.status='READY' AND f.status='ACTIVE'
+                  FROM training_dataset d JOIN @@FILE_SQL_FILES@@ f ON f.file_id=d.file_id
+                 WHERE d.well_group_id=? AND d.status='READY' AND f.status='ACTIVE'
                  ORDER BY d.dataset_id DESC
-                """, fieldId);
+                """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES), wellGroupId);
     }
 
     @PostMapping("/datasets")
     @RequiresPermissions("drilling:training:catalog")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
-    public Map<String, Object> createDataset(@PathVariable Long fieldId, @RequestBody Map<String, Object> body)
+    public Map<String, Object> createDataset(@PathVariable Long wellGroupId, @RequestBody Map<String, Object> body)
     {
-        requireFieldRole(fieldId, "OWNER", "ENGINEER");
+        requireWellGroupRole(wellGroupId, "OWNER", "ENGINEER");
         Long fileId = requiredLong(body, "fileId");
-        Map<String, Object> file = requireFile(fieldId, fileId, "DATASET", false);
+        Map<String, Object> file = requireFile(wellGroupId, fileId, "DATASET", false);
         String name = requiredText(body, "datasetName");
-        String runtimePath = runtimePath(fieldId, file, false);
+        String runtimePath = runtimePath(wellGroupId, file, false);
         int version = number(body.get("versionNo"), 1);
         if (version < 1) throw new IllegalArgumentException("versionNo must be positive");
         jdbc.update("""
                 INSERT INTO training_dataset
-                    (field_id, file_id, runtime_path, dataset_name, version_no, schema_json, status, create_by)
+                    (well_group_id, file_id, runtime_path, dataset_name, version_no, schema_json, status, create_by)
                 VALUES (?, ?, ?, ?, ?, ?, 'READY', ?)
-                """, fieldId, fileId, runtimePath, name, version,
+                """, wellGroupId, fileId, runtimePath, name, version,
                 json(body.get("schema")), ShiroUtils.getLoginName());
-        Long id = jdbc.queryForObject("SELECT dataset_id FROM training_dataset WHERE field_id=? AND file_id=? AND dataset_name=? ORDER BY dataset_id DESC LIMIT 1",
-                Long.class, fieldId, fileId, name);
+        Long id = jdbc.queryForObject("SELECT dataset_id FROM training_dataset WHERE well_group_id=? AND file_id=? AND dataset_name=? ORDER BY dataset_id DESC LIMIT 1",
+                Long.class, wellGroupId, fileId, name);
         return jdbc.queryForMap("SELECT * FROM training_dataset WHERE dataset_id=?", id);
     }
 
     @GetMapping("/templates")
     @RequiresPermissions("drilling:training:list")
-    public List<Map<String, Object>> templates(@PathVariable Long fieldId)
+    public List<Map<String, Object>> templates(@PathVariable Long wellGroupId)
     {
-        requireFieldAccess(fieldId);
+        requireWellGroupAccess(wellGroupId);
         return jdbc.queryForList("""
-                SELECT t.template_id, t.field_id, t.file_id, t.template_name, t.runtime_path,
+                SELECT t.template_id, t.well_group_id, t.file_id, t.template_name, t.runtime_path,
                        t.framework, t.hyperparam_schema_json, t.status, t.create_by, t.create_time,
                        f.original_name, f.sha256, f.file_size, f.version_no AS file_version_no
-                  FROM training_template t JOIN data_file f ON f.file_id=t.file_id
-                 WHERE t.field_id=? AND t.status='ACTIVE' AND f.status='ACTIVE'
+                  FROM training_template t JOIN @@FILE_SQL_FILES@@ f ON f.file_id=t.file_id
+                 WHERE t.well_group_id=? AND t.status='ACTIVE' AND f.status='ACTIVE'
                  ORDER BY t.template_id DESC
-                """, fieldId);
+                """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES), wellGroupId);
     }
 
     @PostMapping("/templates")
     @RequiresPermissions("drilling:training:catalog")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
-    public Map<String, Object> createTemplate(@PathVariable Long fieldId, @RequestBody Map<String, Object> body)
+    public Map<String, Object> createTemplate(@PathVariable Long wellGroupId, @RequestBody Map<String, Object> body)
     {
-        requireFieldRole(fieldId, "OWNER", "ENGINEER");
+        requireWellGroupRole(wellGroupId, "OWNER", "ENGINEER");
         Long fileId = requiredLong(body, "fileId");
-        Map<String, Object> file = requireFile(fieldId, fileId, "TEMPLATE", true);
+        Map<String, Object> file = requireFile(wellGroupId, fileId, "TEMPLATE", true);
         String name = requiredText(body, "templateName");
-        String runtimePath = runtimePath(fieldId, file, true);
+        String runtimePath = runtimePath(wellGroupId, file, true);
         String framework = text(body.get("framework"), null);
         jdbc.update("""
                 INSERT INTO training_template
-                    (field_id, file_id, runtime_path, template_name, framework,
+                    (well_group_id, file_id, runtime_path, template_name, framework,
                      hyperparam_schema_json, status, create_by)
                 VALUES (?, ?, ?, ?, ?, ?, 'ACTIVE', ?)
-                """, fieldId, fileId, runtimePath, name, framework,
+                """, wellGroupId, fileId, runtimePath, name, framework,
                 jsonOrEmpty(body.get("hyperparamSchema")), ShiroUtils.getLoginName());
-        Long id = jdbc.queryForObject("SELECT template_id FROM training_template WHERE field_id=? AND file_id=? AND template_name=? ORDER BY template_id DESC LIMIT 1",
-                Long.class, fieldId, fileId, name);
+        Long id = jdbc.queryForObject("SELECT template_id FROM training_template WHERE well_group_id=? AND file_id=? AND template_name=? ORDER BY template_id DESC LIMIT 1",
+                Long.class, wellGroupId, fileId, name);
         return jdbc.queryForMap("SELECT * FROM training_template WHERE template_id=?", id);
     }
 
-    private Map<String, Object> requireFile(Long fieldId, Long fileId, String category, boolean template)
+    private Map<String, Object> requireFile(Long wellGroupId, Long fileId, String category, boolean template)
     {
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT file_id, file_category, is_template, status, object_key
-                  FROM data_file WHERE file_id=? AND field_id=? AND status='ACTIVE'
-                """, fileId, fieldId);
-        if (rows.isEmpty()) throw new IllegalArgumentException("file is not accessible in this fieldId");
+                  FROM @@FILE_SQL_FILES@@ data_file WHERE file_id=? AND well_group_id=? AND status='ACTIVE'
+                """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES), fileId, wellGroupId);
+        if (rows.isEmpty()) throw new IllegalArgumentException("file is not accessible in this wellGroupId");
         Map<String, Object> row = rows.get(0);
         if (!category.equalsIgnoreCase(String.valueOf(row.get("file_category"))))
             throw new IllegalArgumentException("file category must be " + category);
@@ -125,27 +125,27 @@ public class TrainingCatalogController
         return row;
     }
 
-    /** Runtime paths point to the uploaded fieldId file on the shared read-only worker volume. */
-    private static String runtimePath(Long fieldId, Map<String, Object> file, boolean template)
+    /** Runtime paths point to the uploaded wellGroupId file on the shared read-only worker volume. */
+    private static String runtimePath(Long wellGroupId, Map<String, Object> file, boolean template)
     {
         String value = text(file.get("object_key"), null);
-        String expectedPrefix = "drilling-files/" + fieldId + "/";
+        String expectedPrefix = "drilling-files/" + wellGroupId + "/";
         if (value == null || !value.startsWith(expectedPrefix) || !RELATIVE_PATH.matcher(value).matches()
                 || value.contains("..") || value.startsWith("/") || value.startsWith("\\"))
-            throw new IllegalArgumentException("fieldId file does not have a safe worker runtime path");
+            throw new IllegalArgumentException("wellGroupId file does not have a safe worker runtime path");
         if (template && !value.toLowerCase().endsWith(".py"))
             throw new IllegalArgumentException("training template file must end with .py");
         return value;
     }
 
-    private void requireFieldAccess(Long fieldId)
+    private void requireWellGroupAccess(Long wellGroupId)
     {
-        com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(fieldId);
+        com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(wellGroupId);
     }
 
-    private void requireFieldRole(Long fieldId, String... roles)
+    private void requireWellGroupRole(Long wellGroupId, String... roles)
     {
-        com.ruoyi.framework.security.DrillingDataScope.current().requireRole(fieldId, roles);
+        com.ruoyi.framework.security.DrillingDataScope.current().requireRole(wellGroupId, roles);
     }
 
     private static Long requiredLong(Map<String, Object> body, String key)

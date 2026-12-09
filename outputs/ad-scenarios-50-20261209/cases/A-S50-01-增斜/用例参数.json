@@ -1,0 +1,20 @@
+{
+  "code": "A-S50-01-增斜",
+  "name": "模拟区块A-S50-01-增斜",
+  "block": "模拟区块A",
+  "group": "模拟区块A-井组01",
+  "category": "增斜",
+  "event_md": 650,
+  "current_md": 1200,
+  "segment_start": 400,
+  "segment_end": 1300,
+  "scene": "DEVIATION",
+  "normal_m": 40.987600832482876,
+  "component_m": -40.98759753570717,
+  "lateral_m": 0.016439399080281802,
+  "nearest_m": null,
+  "model_version": "attitude-cbb702ba08a74a95b4ff2d3de1bea7a6",
+  "design_points": 681,
+  "actual_points": 241,
+  "max_actual_dls": 2.166666666669569
+}

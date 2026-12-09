@@ -1,6 +1,6 @@
 -- V19: organization, field data scopes and navigation. Re-runnable; preserve edited settings.
-CREATE TABLE IF NOT EXISTS drilling_field_organization (
- field_id BIGINT NOT NULL PRIMARY KEY, dept_id BIGINT NULL, owner_user_id BIGINT NULL,
+CREATE TABLE IF NOT EXISTS drilling_well_group_organization (
+ well_group_id BIGINT NOT NULL PRIMARY KEY, dept_id BIGINT NULL, owner_user_id BIGINT NULL,
  update_by VARCHAR(64) DEFAULT '', update_time DATETIME DEFAULT CURRENT_TIMESTAMP,
  KEY idx_field_department(dept_id), KEY idx_field_owner(owner_user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -10,9 +10,9 @@ CREATE TABLE IF NOT EXISTS drilling_menu_setting (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 UPDATE sys_role r JOIN drilling_role_module rm ON rm.role_id=r.role_id SET r.data_scope='6'
  WHERE rm.account_tier IN ('ENGINEER','GUEST') AND NOT EXISTS (SELECT 1 FROM drilling_schema_version WHERE version_code='V19');
-INSERT IGNORE INTO drilling_field_organization(field_id,dept_id,owner_user_id)
- SELECT f.field_id,u.dept_id,u.user_id
- FROM drilling_field f LEFT JOIN sys_user u ON u.login_name COLLATE utf8mb4_unicode_ci=f.create_by COLLATE utf8mb4_unicode_ci AND u.del_flag='0';
+INSERT IGNORE INTO drilling_well_group_organization(well_group_id,dept_id,owner_user_id)
+ SELECT f.well_group_id,u.dept_id,u.user_id
+ FROM drilling_well_group f LEFT JOIN sys_user u ON u.login_name COLLATE utf8mb4_unicode_ci=f.create_by COLLATE utf8mb4_unicode_ci AND u.del_flag='0';
 UPDATE sys_dept SET dept_name=CASE dept_name WHEN '若依科技' THEN '钻井工程中心' WHEN '深圳总公司' THEN '钻井工程一部' WHEN '长沙分公司' THEN '钻井工程二部' WHEN '研发部门' THEN '工程技术组' WHEN '市场部门' THEN '井场协调组' WHEN '测试部门' THEN '质量管理组' WHEN '财务部门' THEN '综合管理组' WHEN '运维部门' THEN '系统运维组' ELSE dept_name END WHERE NOT EXISTS(SELECT 1 FROM drilling_schema_version WHERE version_code='V19');
 UPDATE sys_dept SET leader=IF(leader='若依','',leader),phone=IF(phone IN ('15888888888','15666666666'),'',phone),email=IF(email='ry@qq.com','',email) WHERE NOT EXISTS(SELECT 1 FROM drilling_schema_version WHERE version_code='V19');
 UPDATE sys_post SET post_name=CASE post_name WHEN '董事长' THEN '工程负责人' WHEN '项目经理' THEN '井场负责人' WHEN '钻井项目经理' THEN '井场负责人' WHEN '人力资源' THEN '综合管理岗' WHEN '普通员工' THEN '钻井工程师' ELSE post_name END WHERE NOT EXISTS(SELECT 1 FROM drilling_schema_version WHERE version_code='V19');
@@ -41,7 +41,7 @@ INSERT IGNORE INTO sys_menu(menu_id,menu_name,parent_id,order_num,url,target,men
 INSERT IGNORE INTO drilling_menu_setting(menu_id,route_path,module_key,builtin) VALUES(7007,'/drilling/tasks/replanning','replanning',TRUE);
 INSERT IGNORE INTO sys_menu(menu_id,menu_name,parent_id,order_num,url,target,menu_type,visible,is_refresh,perms,icon,create_by,create_time) VALUES(7008,'基础功能',7000,3,'/drilling/basic','','M','0','1','','tool','system',NOW());
 INSERT IGNORE INTO drilling_menu_setting(menu_id,route_path,module_key,builtin) VALUES(7008,'/drilling/basic','',TRUE);
-INSERT IGNORE INTO sys_menu(menu_id,menu_name,parent_id,order_num,url,target,menu_type,visible,is_refresh,perms,icon,create_by,create_time) VALUES(7009,'工程资料目录',7008,1,'/drilling/basic/catalog','','C','0','1','drilling:field:view','tree','system',NOW());
+INSERT IGNORE INTO sys_menu(menu_id,menu_name,parent_id,order_num,url,target,menu_type,visible,is_refresh,perms,icon,create_by,create_time) VALUES(7009,'工程资料目录',7008,1,'/drilling/basic/catalog','','C','0','1','drilling:wellGroup:view','tree','system',NOW());
 INSERT IGNORE INTO drilling_menu_setting(menu_id,route_path,module_key,builtin) VALUES(7009,'/drilling/basic/catalog','catalog',TRUE);
 INSERT IGNORE INTO sys_menu(menu_id,menu_name,parent_id,order_num,url,target,menu_type,visible,is_refresh,perms,icon,create_by,create_time) VALUES(7010,'井与测斜数据',7008,2,'/drilling/basic/surveys','','C','0','1','','table','system',NOW());
 INSERT IGNORE INTO drilling_menu_setting(menu_id,route_path,module_key,builtin) VALUES(7010,'/drilling/basic/surveys','surveys',TRUE);

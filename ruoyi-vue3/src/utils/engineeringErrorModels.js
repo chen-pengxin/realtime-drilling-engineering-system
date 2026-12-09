@@ -5,8 +5,8 @@ export const errorModelNames = Object.freeze({
   constant_isotropic: '恒定各向同性误差模型',
   linear_std: '线性标准差模型',
   random_walk: '随机游走协方差模型',
-  tabulated_covariance: '分井深协方差模型',
-  md_scalar_radius: '随井深变化的标量半径模型',
+  tabulated_covariance: '分测深协方差模型',
+  md_scalar_radius: '随测深变化的标量半径模型',
   simplified_mwd: '简化随钻测量误差模型（MWD）',
   wdw: 'WdW 协方差传播模型'
 })
@@ -37,14 +37,15 @@ export const errorParameterMetadata = Object.freeze({
   quadrature_order: ['数值积分阶数', ''], sigma_m: ['各向同性位置标准差', 'm'],
   cov_nev_m2: ['位置协方差矩阵', 'm²'], start_cov_nev_m2: ['起始位置协方差矩阵', 'm²'],
   correlation: ['位置分量相关系数矩阵', '无量纲'], sigma0_nev_m: ['起始位置标准差', 'm'],
-  slope_nev_per_m: ['位置标准差增长率', 'm/m'], q_nev_m2_per_m: ['单位井深方差增量', 'm²/m'],
-  depth_origin_m: ['误差增长起算井深', 'm'], md_m: ['协方差控制点井深', 'm'],
+  slope_nev_per_m: ['位置标准差增长率', 'm/m'], q_nev_m2_per_m: ['单位测深方差增量', 'm²/m'],
+  depth_origin_m: ['误差增长起算测深', 'm'], md_m: ['协方差控制点测深', 'm'],
   csv_file: ['协方差数据文件', ''], sigma_md_m: ['测深标准差', 'm'],
   sigma_inc_deg: ['井斜测量标准差', '°'], sigma_azi_deg: ['方位测量标准差', '°'],
-  md_break_1_m: ['第一分界井深', 'm'], md_break_2_m: ['第二分界井深', 'm'],
+  md_break_1_m: ['第一分界测深', 'm'], md_break_2_m: ['第二分界测深', 'm'],
   radius_low_m: ['浅部井段不确定半径', 'm'], radius_mid_m: ['基准不确定半径', 'm'],
-  slope_after_m2_m: ['半径随井深增长率', 'm/m'],
+  slope_after_m2_m: ['半径随测深增长率', 'm/m'],
   tool_error_parameters: ['工具误差项幅值', ''],error_model: ['测量工具误差配置', ''], radius_m: ['井眼物理半径', 'm'],
+  tool_model_parameters: ['工具标定参数', ''],gxy_running_speed: ['横向陀螺运行速度','m/h'],gz_running_speed: ['轴向陀螺运行速度','m/h'],xy_static_gyro_end_inc: ['静态陀螺截止井斜','°'],noise_reduction_factor: ['噪声衰减系数','无量纲'],
   latitude: ['纬度', '°'], longitude: ['经度', '°'], altitude: ['海拔高程', 'm'],
   b_total: ['总磁场强度', 'nT'], dip: ['磁倾角', '°'], declination: ['磁偏角', '°'],
   convergence: ['子午线收敛角', '°'], azi_reference: ['方位基准', ''], dp_basis: ['深度误差传播方法', ''],
@@ -54,8 +55,9 @@ export const errorParameterMetadata = Object.freeze({
   depth_unit: ['深度单位', ''], surface_unit: ['地面坐标单位', ''],
   xcl_representation: ['协方差表示方式', ''], tie_on: ['采用接点误差', ''],
   first_station_allowance: ['首测点误差处理', ''],
-  k: ['不确定性放大系数 K', '无量纲'], radiiMarginM: ['两井物理半径与附加裕量之和', 'm'],
-  sigmaPaM: ['附加位置标准差', 'm'], curveToleranceM: ['轨迹离散几何容差', 'm']
+  k: ['不确定度扩展系数 K', '无量纲'], radiiMarginM: ['井间安全裕度 Sₘ', 'm'],
+  referenceDiameterM: ['正钻井井眼直径 d₁', 'm'], neighborDiameterM: ['邻井井眼直径 d₂', 'm'],
+  sigmaPaM: ['独立位置误差标准差 σₚₐ', 'm'], curveToleranceM: ['轨迹离散弦高误差限 ε', 'm']
 })
 
 export const parameterMeta = key => errorParameterMetadata[key] || [key, '']
@@ -95,14 +97,13 @@ const modelParameterKeys = Object.freeze({
 })
 
 export function separationFactorParameterKeys(configuration = {}) {
-  const scalar = (configuration.settings?.uncertainty_model?.type || configuration.modelVersion) === 'md_scalar_radius'
-  if (scalar && configuration.sfMethod === 'project_rss') return []
-  return configuration.sfMethod === 'project_rss' ? ['k', 'radiiMarginM', 'sigmaPaM'] : ['k']
+  const keys = ['k', 'referenceDiameterM', 'neighborDiameterM', 'radiiMarginM']
+  return effectiveSeparationMethod(configuration) === 'project_rss' ? [...keys, 'sigmaPaM'] : keys
 }
 
 export function errorParameterRows(configuration = {}) {
   const rows = []
-  const axes = ['北向 N', '东向 E', '垂向 TVD']
+  const axes = ['北坐标', '东坐标', '垂深']
   function append(key, value, section) {
     const [label, unit] = parameterMeta(key)
     const add = (suffix, v) => rows.push({ key, label: label + suffix, value: formatErrorParameter(v, key), unit, section })
@@ -129,6 +130,7 @@ export function errorParameterRows(configuration = {}) {
   if (kind === 'iscwsa') {
     if (settings.error_model !== undefined) append('error_model', settings.error_model, '测量工具误差配置')
     if(settings.tool_error_parameters)append('tool_error_parameters',settings.tool_error_parameters,'工具误差项幅值')
+    if(settings.tool_model_parameters)append('tool_model_parameters',settings.tool_model_parameters,'工具标定参数')
     for (const [key, value] of Object.entries(settings.header || {})) {
       if (!['vertical_section_azimuth', 'xcl_representation'].includes(key)) append(key, value, '测量环境参数')
     }
@@ -142,16 +144,93 @@ export function errorParameterRows(configuration = {}) {
   return rows
 }
 
-export function separationFactorDetails(model = {}) {
-  const scalar = (model.settings?.uncertainty_model?.type || model.modelVersion) === 'md_scalar_radius'
-  const common = 'K 为不确定性放大系数（无量纲）；D 为两井中心距（m）；r₁、r₂ 为两井不确定半径（m）。'
-  if (scalar) return {
-    formula: model.sfMethod === 'project_rss' ? 'SF = D / (r₁ + r₂)' : 'SF = D / [K × (r₁ + r₂)]',
-    definition: model.sfMethod === 'project_rss' ? 'D 为两井中心距（m）；r₁、r₂ 为两井不确定半径（m），两井不确定半径直接相加。' : common + '两井不确定半径相加后乘以 K，不区分投影方向。'
+export const radiusMethodNames={auto:'按各井误差模型确定',pedal_curve:'垂足曲线法',ellipsoid_distance:'误差椭球最小距离法',ecou:'不确定椭圆柱法（ECoU）',major_axis:'误差椭球长半轴（简化式）'}
+export const distanceMethodNames={closest:'最近距离',normal_plane:'法平面距离',horizontal_plane:'水平面距离'}
+export const modelCategory=name=>['iscwsa','wdw'].includes(name)?'standard':'simplified'
+export const recommendedRadius=name=>['iscwsa_rev0','md_scalar_radius'].includes(name)?'major_axis':'pedal_curve'
+export const separationMethodNames={major_axis_sum:'不确定半径线性叠加',directional_sum:'不确定半径线性叠加',project_rss:'独立误差平方和开方'}
+export const separationFormulaLocked=(model={})=>(model.radiusMethod||'auto')==='auto'
+export function recommendedSeparationMethod(model={}) {
+  const kind=model.settings?.uncertainty_model?.type||model.modelVersion||'iscwsa_rev0'
+  const radius=(model.radiusMethod||'auto')==='auto'?recommendedRadius(kind):model.radiusMethod
+  return radius==='major_axis'?'major_axis_sum':'directional_sum'
+}
+export function effectiveSeparationMethod(model={}) {
+  return separationFormulaLocked(model)?recommendedSeparationMethod(model):(model.sfMethod||recommendedSeparationMethod(model))
+}
+export function separationFactorDetails(model={}) {
+  const radius=model.radiusMethod||'auto'
+  const kind=model.settings?.uncertainty_model?.type||model.modelVersion
+  const method=radius==='auto'?recommendedRadius(kind):radius
+  const rss=effectiveSeparationMethod(model)==='project_rss',ellipsoid=method==='ellipsoid_distance'
+  const distance=model.distanceMethod||'closest'
+  const interval=ellipsoid?'Dₙ':'D_c'
+  const formula=`SF = D / [K × ${rss?'√(r₁² + r₂² + σₚₐ²)':'(r₁ + r₂)'}]`
+  const distanceFormula=`D = max(${interval} − (d₁ + d₂)/2 − Sₘ, 0)`
+  const selectedDistance={closest:'取正钻井测点至邻井轨迹的最近点，计算两点的中心距离。',normal_plane:'取邻井轨迹与正钻井测点法平面的交点；有多个交点时取最近交点。',horizontal_plane:'取邻井轨迹与正钻井测点所在水平面的交点；有多个交点时取最近交点。'}[distance]
+  const notes=[selectedDistance||'按所选距离关系配对两井测点。','下标 1 表示正钻井，下标 2 表示邻井；Cᵢ 为 1σ 位置协方差矩阵，K 在分离系数分母中统一使用。']
+  if(radius==='auto')notes.push(`各井按轨迹版本的误差模型分别计算 rᵢ；下列半径公式对应当前默认模型${kind?`“${errorModelName(kind)}”`:''}。`)
+  const parameters=[]
+  const add=(symbol,name,unit,meaning,key)=>parameters.push({symbol,name,unit,meaning,value:key===undefined?'逐测点计算':model[key]??'未设置',key})
+  add('SF','分离系数','无量纲','有效井间距与两井位置不确定度组合值之比。')
+  add('D','有效井间距','m','从所选中心间隔扣除两井半径和井间安全裕度，负值取 0。')
+  add('D_c','井眼中心距','m',selectedDistance||'所配对两井测点的中心距离。')
+  add('d₁','正钻井井眼直径','m','正钻井井眼的物理直径。','referenceDiameterM')
+  add('d₂','邻井井眼直径','m','邻井井眼的物理直径。','neighborDiameterM')
+  add('Sₘ','井间安全裕度','m','在井眼物理半径之外预留的井间距离；取 0 时不增加预留距离。','radiiMarginM')
+  add('K','不确定度扩展系数','无量纲','两井 1σ 位置不确定度的统一放大倍数。','k')
+  const radiusMeaning=radius==='auto'?'按该井轨迹版本绑定的误差模型计算。':`按${radiusMethodNames[radius]||radiusMethodNames.major_axis}计算。`
+  add('r₁','正钻井位置不确定半径','m',radiusMeaning+'不等同于井眼物理半径。')
+  add('r₂','邻井位置不确定半径','m',radiusMeaning+'不等同于井眼物理半径。')
+  add('Cᵢ','位置协方差矩阵','m²','对应测点北向、东向、垂向位置误差的 1σ 协方差；标量半径模型按等效球体处理。')
+  if(rss)add('σₚₐ','独立位置误差标准差','m','与两井位置误差独立的附加位置误差，仅参与平方和开方组合。','sigmaPaM')
+
+  // Only fixed mathematical markup is emitted. Configuration values and
+  // instrument names remain Vue text bindings in the formula component.
+  const mi=s=>`<mi>${s}</mi>`,mo=s=>`<mo>${s}</mo>`,mn=s=>`<mn>${s}</mn>`,row=(...s)=>`<mrow>${s.join('')}</mrow>`
+  const sub=(s,i)=>`<msub>${s}${i}</msub>`,sup=(s,i)=>`<msup>${s}${i}</msup>`,sqrt=s=>`<msqrt>${s}</msqrt>`
+  const frac=(a,b)=>`<mfrac>${a}${b}</mfrac>`,br=s=>row(mo('('),s,mo(')')),eq=(a,b)=>row(a,mo('='),b)
+  const r=i=>sub(mi('r'),mn(i)),c=sub(mi('C'),mi('i')),ri=sub(mi('r'),mi('i'))
+  const dc=sub(mi('D'),mi('c')),dn=sub(mi('D'),mi('n')),sm=sub(mi('S'),mi('m')),sigma=sub(mi('σ'),mi('pa'))
+  const square=s=>sup(s,mn(2)),vector=s=>`<mi mathvariant="bold">${s}</mi>`,u=vector('u'),n=vector('n'),delta=row(mo('Δ'),vector('x'))
+  const transpose=s=>sup(s,mi('T'))
+  const combined=rss?sqrt(row(square(r(1)),mo('+'),square(r(2)),mo('+'),square(sigma))):br(row(r(1),mo('+'),r(2)))
+  const mathml=s=>`<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">${s}</math>`
+  const formulas=[{key:'sf',label:'分离系数',text:formula,mathml:mathml(eq(mi('SF'),frac(mi('D'),row(mi('K'),mo('×'),combined))))},
+    {key:'distance',label:'有效井间距',text:distanceFormula,mathml:mathml(eq(mi('D'),row(mi('max'),br(row(ellipsoid?dn:dc,mo('−'),frac(row(sub(mi('d'),mn(1)),mo('+'),sub(mi('d'),mn(2))),mn(2)),mo('−'),sm,mo(','),mn(0))))))}]
+  let radiusFormula
+  if(method==='major_axis'){
+    radiusFormula='rᵢ = √(λₘₐₓ(Cᵢ))'
+    formulas.push({key:'radius',label:'长半轴半径',text:radiusFormula,mathml:mathml(eq(ri,sqrt(row(sub(mi('λ'),mi('max')),br(c)))))})
+    add('λₘₐₓ(Cᵢ)','位置协方差矩阵最大特征值','m²','其平方根为 1σ 误差椭球的长半轴长度。')
+  }else if(method==='ecou'){
+    const p=sub(mi('P'),mi('i')),t=sub(vector('t'),mi('i')),v=sub(vector('v'),mi('i')),m=sub(mi('M'),mi('i'))
+    radiusFormula='Pᵢ = I − tᵢtᵢᵀ；vᵢ = Pᵢu；Mᵢ = PᵢCᵢPᵢ；rᵢ = 1/√(vᵢᵀMᵢ⁺vᵢ)'
+    formulas.push({key:'ecou-plane',label:'法平面投影',text:'Pᵢ = I − tᵢtᵢᵀ；vᵢ = Pᵢu；Mᵢ = PᵢCᵢPᵢ',mathml:mathml(row(eq(p,row(mi('I'),mo('−'),t,transpose(t))),mo(';'),eq(v,row(p,u)),mo(';'),eq(m,row(p,c,p))))},
+      {key:'radius',label:'椭圆柱方向半径',text:'rᵢ = 1/√(vᵢᵀMᵢ⁺vᵢ)',mathml:mathml(eq(ri,frac(mn(1),sqrt(row(transpose(v),sup(m,mo('+')),v)))))})
+    for(const [symbol,name,unit,meaning] of [['tᵢ','井轨迹单位切向量','无量纲','对应井眼测点处的轨迹方向。'],['I','单位矩阵','无量纲','三阶单位矩阵。'],['Pᵢ','法平面投影矩阵','无量纲','将向量投影到该井轨迹切向量的法平面。'],['vᵢ','井间方向的法平面投影','无量纲','井间单位方向向量 u 在该井法平面内的投影。'],['Mᵢ','法平面位置协方差矩阵','m²','位置协方差矩阵 Cᵢ 在该井法平面内的投影。'],['Mᵢ⁺','法平面协方差矩阵的广义逆','m⁻²','用于计算椭圆截面与井间方向射线的交点。']])add(symbol,name,unit,meaning)
+    notes.push('ECoU 公式适用于法平面内的非退化方向；井间方向沿椭圆柱轴线时半径无界，SF 取 0。零方差方向由退化截面的边界处理。')
+  }else{
+    const axis=ellipsoid?n:u
+    radiusFormula=`rᵢ = √(${ellipsoid?'n':'u'}ᵀCᵢ${ellipsoid?'n':'u'})`
+    formulas.push({key:'radius',label:'方向支撑半径',text:radiusFormula,mathml:mathml(eq(ri,sqrt(row(transpose(axis),c,axis))))})
   }
-  return {
-    major_axis_sum: { formula: 'SF = D / [K × (r₁ + r₂)]', definition: common + 'rᵢ = √λmax(Cᵢ)，即位置协方差矩阵 Cᵢ（m²）最大特征值的平方根，对应误差椭球的最大半轴。' },
-    directional_sum: { formula: 'SF = D / [K × (√(uᵀC₁u) + √(uᵀC₂u))]', definition: 'K 为不确定性放大系数（无量纲）；D 为两井中心距（m）；u 为中心连线单位向量；C₁、C₂ 为位置协方差矩阵（m²），分别沿 u 方向投影后开平方求和。' },
-    project_rss: { formula: 'SF = max(D − b, 0) / [K × √(uᵀ(C₁ + C₂)u + σpa²)]', definition: 'K 为不确定性放大系数（无量纲）；D 为两井中心距（m）；b 为两井物理半径与附加裕量之和（m）；σpa 为附加位置标准差（m）；u 为中心连线单位向量；C₁、C₂ 为位置协方差矩阵（m²），按两井误差相互独立计算。' }
-  }[model.sfMethod] || { formula: '—', definition: '当前配置未提供分离系数公式。' }
+  if(ellipsoid){
+    const rn=i=>sqrt(row(transpose(n),sub(mi('C'),mn(i)),n))
+    const normalBoundary=rss?sqrt(row(square(rn(1)),mo('+'),square(rn(2)),mo('+'),square(sigma))):br(row(rn(1),mo('+'),rn(2)))
+    formulas.push({key:'normal',label:'公共分离法线',text:'n = arg max‖n‖=1 [nᵀΔx − K·组合半径(n)]',mathml:mathml(eq(n,row(`<munder><mo>arg max</mo>${row(mo('‖'),n,mo('‖'),mo('='),mn(1))}</munder>`,mo('['),transpose(n),delta,mo('−'),mi('K'),normalBoundary,mo(']'))))},
+      {key:'normal-distance',label:'法线方向中心间隔',text:'Dₙ = nᵀΔx',mathml:mathml(eq(dn,row(transpose(n),delta)))})
+    add('Dₙ','公共法线方向中心间隔','m','两井中心位移在公共分离法线方向上的投影，用于此方法的距离扣减。')
+    add('n','误差椭球公共单位分离法线','无量纲','按所选线性叠加或平方和开方组合求解的分离法线。')
+  }
+  if(method!=='major_axis'){
+    add('Δx','井间中心位移向量','m','邻井配对测点位置减去正钻井测点位置。')
+    if(!ellipsoid)add('u','井间单位方向向量','无量纲','u = Δx/‖Δx‖；两井中心重合时由重合边界条件处理。')
+    notes.push('上标 T 表示矩阵或向量转置；max(a, 0) 表示 a 与 0 中的较大值。')
+  }
+  const ci=sub(mi('C'),mi('i')),pi=sub(mi('P'),mi('i')),vi=sub(vector('v'),mi('i')),ti=sub(vector('t'),mi('i')),matrix=sub(mi('M'),mi('i'))
+  const symbols={'SF':mi('SF'),'D':mi('D'),'D_c':dc,'Dₙ':dn,'d₁':sub(mi('d'),mn(1)),'d₂':sub(mi('d'),mn(2)),'Sₘ':sm,'K':mi('K'),'r₁':r(1),'r₂':r(2),'Cᵢ':ci,'σₚₐ':sigma,'λₘₐₓ(Cᵢ)':row(sub(mi('λ'),mi('max')),br(ci)),'Δx':delta,'u':u,'n':n,'I':mi('I'),'Pᵢ':pi,'vᵢ':vi,'tᵢ':ti,'Mᵢ':matrix,'Mᵢ⁺':sup(matrix,mo('+'))}
+  for(const parameter of parameters)parameter.symbolMathml=mathml(symbols[parameter.symbol])
+  const definition=notes.join(' ')
+  return {formula,definition,distanceFormula,radiusFormula,formulas,parameters,notes,method,rss}
 }

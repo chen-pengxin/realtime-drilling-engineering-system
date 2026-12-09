@@ -3,6 +3,7 @@ package com.ruoyi.web.controller.drilling;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.serializer.SerializerFeature;
 
 /**
  * Backend-owned example defaults for the drilling algorithms.
@@ -19,19 +20,25 @@ final class DrillingAlgorithmDefaults
     static Map<String, Object> create()
     {
         try (var input = new org.springframework.core.io.ClassPathResource("drilling/native-defaults.json").getInputStream()) {
-            return JSON.parseObject(new String(input.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8),Map.class);
+            var defaults=JSON.parseObject(new String(input.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8),Map.class);
+            defaults.put("automation",AutomationPolicy.from(defaults));
+            defaults.put("quantityUnits",QuantityUnitPolicy.defaults());
+            ((Map<String,Object>)defaults.get("prediction")).put("trajectoryAssessment",PredictionAssessmentPolicy.defaults());
+            ((Map<String,Object>)defaults.get("planning")).put("deviation",ReplanningDeviationPolicy.defaults());
+            ReplanningScenarios.normalize((Map<String,Object>)defaults.get("planning"),((Map<?,?>)defaults.get("planning")).get("scenarios"));
+            return defaults;
         } catch (java.io.IOException ex) { throw new IllegalStateException("缺少固定版本引擎默认配置",ex); }
     }
 
     static String json(Object value)
     {
-        return value == null ? JSON.toJSONString(create())
-                : value instanceof String ? String.valueOf(value) : JSON.toJSONString(value);
+        return value == null ? JSON.toJSONString(create(),SerializerFeature.WriteMapNullValue)
+                : value instanceof String ? String.valueOf(value) : JSON.toJSONString(value,SerializerFeature.WriteMapNullValue);
     }
 
     static String snapshot(Object value)
     {
-        return JSON.toJSONString(merged(value));
+        return JSON.toJSONString(merged(value),SerializerFeature.WriteMapNullValue);
     }
 
     /** Deep-merge a stored partial configuration over the complete defaults. */
@@ -62,7 +69,17 @@ final class DrillingAlgorithmDefaults
             ((Map<String, Object>) result.get("errorModel")).put("settings",
                     JSON.parseObject(JSON.toJSONString(settings), Map.class));
         }
+        if (result.get("errorModel") instanceof Map<?,?> error)
+            result.put("errorModel",SeparationFactorPolicy.effective(error));
         Object predictionValue = map.get("prediction");
+        if(predictionValue instanceof Map<?,?> oldPrediction && !oldPrediction.containsKey("modelSource") && oldPrediction.get("modelVersionId")!=null)((Map<String,Object>)result.get("prediction")).put("modelSource","CUSTOM");
+        Map<String,Object> predictionDefaults=(Map<String,Object>)result.get("prediction");
+        if("ATTITUDE_V1".equals(predictionDefaults.get("modelSource"))&&predictionValue instanceof Map<?,?> oldPrediction&&!oldPrediction.containsKey("sampleThresholdPolicyVersion")){
+            Object oldThreshold=oldPrediction.get("minimumNewSamples");
+            if(oldThreshold==null||"10".equals(String.valueOf(oldThreshold)))predictionDefaults.put("minimumNewSamples",10000);
+            predictionDefaults.put("sampleThresholdPolicyVersion",2);
+        }
+        if("ATTITUDE_V1".equals(((Map<?,?>)result.get("prediction")).get("modelSource")))((Map<String,Object>)result.get("prediction")).put("device","cpu");
         if (predictionValue instanceof Map<?, ?> prediction && prediction.containsKey("modelVersionId")
                 && prediction.get("modelVersionId") == null)
         {
@@ -72,6 +89,11 @@ final class DrillingAlgorithmDefaults
             ((Map<String, Object>) result.get("prediction")).put("modelVersionId", null);
         }
         Map<String, Object> planning = (Map<String, Object>) result.get("planning");
+        var forecast=(Map<String,Object>)result.get("prediction");var windows=SourceRegistryController.obj(forecast.get("trajectoryAssessment"));
+        var planningInput=SourceRegistryController.obj(map.get("planning"));
+        if(!planningInput.containsKey("deviation")&&windows.get("planes") instanceof Map<?,?> oldPlanes)planning.put("deviation",new LinkedHashMap<>(Map.of("planes",oldPlanes)));
+        windows.remove("planes");forecast.put("trajectoryAssessment",windows);
+
         planning.remove("segmentCount");
         // Replanning has one safety contract.  Historical snapshots that
         // stored the former SF-only value are migrated in memory so the
@@ -104,6 +126,11 @@ final class DrillingAlgorithmDefaults
             // effective snapshot so old rows cannot revive it.
             ((Map<String, Object>) prediction).remove("fallbackMode");
         }
+        var oldGeomagnetic=result.get("geomagneticReference") instanceof Map<?,?> g?g:Map.of();
+        result.put("geomagneticReference",Map.of("source","local","model",oldGeomagnetic.get("model")==null?"auto":oldGeomagnetic.get("model"),"cacheTtlSeconds",oldGeomagnetic.get("cacheTtlSeconds")==null?86400:oldGeomagnetic.get("cacheTtlSeconds")));
+        Map<?,?> storedPlanning=compatible.get("planning") instanceof Map<?,?> storedMap?storedMap:Map.of();
+        ReplanningScenarios.normalize(planning,storedPlanning.get("scenarios"));
+        var automation=AutomationPolicy.from(result);AlarmEvaluationRange.normalize(automation,SourceRegistryController.obj(map.get("automation")));result.put("automation",automation);
         return result;
     }
 

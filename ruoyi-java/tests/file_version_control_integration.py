@@ -16,8 +16,8 @@ session = os.environ['DRILLING_SESSION_ID']
 client = httpx.Client(base_url=base, headers={'X-Requested-With': 'XMLHttpRequest'}, timeout=90)
 client.cookies.set('JSESSIONID', session, domain='127.0.0.1', path='/')
 field = int(os.environ.get('DRILLING_QA_FIELD', '13'))
-root = f'/api/drilling/fields/{field}/registry'
-library = f'/api/drilling/fields/{field}/library'
+root = f'/api/drilling/well-groups/{field}/registry'
+library = f'/api/drilling/well-groups/{field}/library'
 checks = []
 
 def check(value, name):
@@ -39,8 +39,8 @@ def successful(response):
     return result
 
 tree = get('/api/drilling/library/tree')
-bore = next(n for n in tree if n.get('field_id') == field and n['node_type'] == 'WELLBORE' and n['wellbore_id'] == 208)
-other = next(n for n in tree if n.get('field_id') == field and n['node_type'] == 'WELLBORE' and n['wellbore_id'] != bore['wellbore_id'])
+bore = next(n for n in tree if n.get('well_group_id') == field and n['node_type'] == 'WELLBORE' and n['wellbore_id'] == 208)
+other = next(n for n in tree if n.get('well_group_id') == field and n['node_type'] == 'WELLBORE' and n['wellbore_id'] != bore['wellbore_id'])
 node = bore['node_id']; bid = bore['wellbore_id']
 versions_path = root + f'/wellbores/{bid}/versions'
 before = get(versions_path)

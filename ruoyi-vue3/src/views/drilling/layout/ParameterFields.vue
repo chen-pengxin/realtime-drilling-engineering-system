@@ -10,8 +10,9 @@
         <el-tag v-if="key==='type'" type="info">{{errorModelName(value)}}</el-tag>
         <el-select v-else-if="parameterChoices[key]" :model-value="value" @update:model-value="set(key,$event)"><el-option v-for="(text,code) in parameterChoices[key]" :key="code" :label="text" :value="code" /></el-select>
         <el-switch v-else-if="typeof value==='boolean'" :model-value="value" @update:model-value="set(key,$event)" />
+        <QuantityInput v-else-if="typeof value==='number'&&fieldDimension(key)" :quantity="key" :canonical-unit="nativeUnit(key)" :model-value="value" :step="step(value)" @update:model-value="set(key,$event)"/>
         <el-input-number v-else-if="typeof value==='number'" :model-value="value" controls-position="right" :step="step(value)" @update:model-value="set(key,$event)" />
-        <ParameterArray v-else-if="Array.isArray(value)&&!Array.isArray(value[0]?.[0])" :model-value="value" :symmetric="['cov_nev_m2','start_cov_nev_m2','correlation'].includes(key)" :axis-labels="key==='inclination_bounds_deg'?['下限','上限']:undefined" @update:model-value="set(key,$event)" />
+        <ParameterArray :quantity="fieldDimension(key)?key:undefined" :canonical-unit="nativeUnit(key)" v-else-if="Array.isArray(value)&&!Array.isArray(value[0]?.[0])" :model-value="value" :symmetric="['cov_nev_m2','start_cov_nev_m2','correlation'].includes(key)" :axis-labels="key==='inclination_bounds_deg'?['下限','上限']:undefined" @update:model-value="set(key,$event)" />
         <el-input v-else-if="Array.isArray(value)" :model-value="JSON.stringify(value)" type="textarea" :autosize="{minRows:2,maxRows:10}" @change="array(key,$event)" />
         <el-input v-else :model-value="value" @update:model-value="set(key,$event)" />
       </el-form-item>
@@ -24,6 +25,7 @@
 import {computed,reactive,watch} from 'vue'
 import {ElMessage} from 'element-plus'
 import {errorModelName,errorParameterLabel,errorParameterMetadata,parameterChoices} from '@/utils/engineeringErrorModels'
+import {fieldDimension} from '@/utils/engineeringUnits'
 import ParameterArray from './ParameterArray.vue'
 import CovarianceTable from './CovarianceTable.vue'
 defineOptions({name:'ParameterFields'})
@@ -43,6 +45,7 @@ const labels={
   COBYLA:'COBYLA',
   COBYQA:'COBYQA',
   SLSQP:'SLSQP',
+  SLSQP_ECI:'SLSQP-ECI',
   maxiter:'最大迭代次数',
   gtol:'梯度容差',
   tol:'收敛容差',
@@ -54,7 +57,7 @@ const labels={
   feasibility_max_nfev:'可行性搜索函数计算上限',
   max_function_evaluations:'函数计算次数上限',
   retain_feasible_iterates:'保留可行迭代结果',
-  inclination_bounds_deg:'井斜范围（°）',
+  inclination_bounds_deg:'井斜角范围（°）',
   max_segment_bend_deg:'单段最大弯曲角（°）',
   centerline_min_distance_m:'最小井间中心距（m）',
   optimization_cells_per_segment:'每段优化采样单元数',
@@ -70,12 +73,12 @@ const labels={
   segment_bounds:'分段约束',
   default_segment_bounds:'默认分段约束',
   dls_deg_per_30m:'狗腿度约束（°/30m）',
-  start_toolface_deg:'起始工具面范围（°）',
+  start_toolface_deg:'起始工具面角范围（°）',
   length_m:'段长范围（m）',
   position_mode:'目标位置约束方式',
   position_tolerance_m:'目标位置容差（m）',
-  inclination_tolerance_deg:'目标井斜容差（°）',
-  azimuth_tolerance_deg:'目标方位容差（°）',
+  inclination_tolerance_deg:'目标井斜角容差（°）',
+  azimuth_tolerance_deg:'目标方位角容差（°）',
   target:'目标点参数',
   start:'起始井底状态',
   iscwsa:'ISCWSA 误差参数',
@@ -85,11 +88,12 @@ const labels={
   parameters:'测量误差参数',
   propagation_basis:'误差传播方法',
   sf_method:'分离系数计算方法',
-  k_sigma:'不确定性放大系数 K',
+  k_sigma:'不确定度扩展系数 K',
   sf_threshold:'分离系数阈值',
   centerline_optimization_buffer_m:'中心距优化裕量（m）'
 }
-const label=k=>errorParameterMetadata[k]?errorParameterLabel(k):labels[k]||k
+const label=k=>{const name=errorParameterMetadata[k]?errorParameterLabel(k):labels[k]||k;return fieldDimension(k)?name.replace(/[（(][^()（）]+[）)]$/,''):name}
+const nativeUnit=key=>{const unit=errorParameterMetadata[key]?.[1];return unit&&unit!=='无量纲'?unit:undefined}
 const step=v=>v===0?0.01:Math.min(1,10**Math.floor(Math.log10(Math.abs(v))))
 const expanded=reactive({})
 watch(()=>Object.keys(props.modelValue),keys=>{for(const key of keys)if(!expanded[key])expanded[key]=[key]},{immediate:true})

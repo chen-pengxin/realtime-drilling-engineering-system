@@ -21,6 +21,8 @@ public class DrillingOperationAuditAspect {
   private final ManagementChangeAudit changes;
   private static final Set<String> FIELDS =
       Set.of(
+          "wellGroupId",
+          "well_group_id",
           "fieldId",
           "field_id",
           "wellId",
@@ -101,8 +103,8 @@ public class DrillingOperationAuditAspect {
       capture(m, context);
       if (m.get("data") instanceof Map<?, ?> d) capture(d, context);
     }
-    String field = number(context, "fieldId", "field_id");
-    Matcher match = Pattern.compile("/fields/(\\d+)").matcher(path);
+    String field = number(context, "wellGroupId", "well_group_id", "fieldId", "field_id");
+    Matcher match = Pattern.compile("/(?:well-groups|fields)/(\\d+)").matcher(path);
     if (match.find()) field = match.group(1);
     String well = number(context, "wellId", "well_id", "reference_well_id");
     match = Pattern.compile("/wells/(\\d+)").matcher(path);
@@ -136,8 +138,8 @@ public class DrillingOperationAuditAspect {
       summary.put("outcome","FAILURE");
       summary.put("clientIp",req.getRemoteAddr());
       if (failure != null) summary.put("errorType",failure.getClass().getSimpleName());
-      ops.jdbc.update("INSERT INTO drilling_account_audit(actor_id,target_id,action,detail_json) VALUES(?,?,?,?)",
-          uid,targetId,join.getSignature().getName(),JSON.toJSONString(summary));
+      ops.jdbc.update("INSERT INTO drilling_operation_log(source,user_id,target_id,action,detail_json,outcome,client_ip) VALUES('ACCOUNT',?,?,?,?,'FAILURE',?)",
+          uid,targetId,join.getSignature().getName(),JSON.toJSONString(summary),req.getRemoteAddr());
       return;
     }
     String action = Objects.toString(summary.remove("action"), method + " " + path);
@@ -165,8 +167,8 @@ public class DrillingOperationAuditAspect {
     if (failure != null) summary.put("errorType", failure.getClass().getSimpleName());
     ops.jdbc.update(
         "INSERT INTO"
-            + " drilling_system_audit(actor_user_id,actor_name,action,field_id,well_id,survey_version_id,task_id,request_id,resource_path,http_method,outcome,detail_json,client_ip,duration_ms)"
-            + " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            + " drilling_operation_log(source,user_id,actor_name,action,well_group_id,well_id,survey_version_id,task_id,request_id,resource_id,resource_type,outcome,detail_json,client_ip,duration_ms)"
+            + " VALUES('REQUEST',?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         uid,
         actor,
         action.substring(0, Math.min(255, action.length())),

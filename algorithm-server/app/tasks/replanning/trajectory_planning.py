@@ -1,5 +1,5 @@
 """Business-contract adapter for the supplied wellpath planning engine only."""
-from dataclasses import dataclass,field,asdict
+from dataclasses import dataclass,field,asdict,replace
 import contextlib
 import io
 import sys
@@ -17,12 +17,13 @@ from wellpath.planning.problem import PlanningProblem
 from wellpath.planning.geometry_problem import samples
 from wellpath.planning.replanning_problem import ReplanningProblem
 from wellpath.workflows.scenario_replanning import make_initial as native_make_initial
-from wellpath.optimization.runner import solve_algorithm as native_solve_algorithm
+from app.tasks.replanning.algorithms import dispatch as native_solve_algorithm
 from wellpath.anticollision.error_models.propagation import rev0_covariance
 from wellpath.anticollision.uncertainty import interpolate_cov
 from app.tasks.anticollision.evaluation import (
     CollisionThresholds, ErrorModelConfig, clean_json, risk_level, scan_network,
 )
+from app.tasks.anticollision.uncertainty_frames import grid_rev0_parameters
 from app.shared.trajectory.min_curvature import (
     SurveyStation, interpolate_minimum_curvature, interpolate_segment,
 )
@@ -87,6 +88,14 @@ class Target:
     shape_north:float|None=None
     shape_east:float|None=None
     shape_tvd:float|None=None
+    radius_m:float|None=None
+    longitudinal_tolerance_m:float|None=None
+    lateral_tolerance_m:float|None=None
+    vertical_tolerance_m:float|None=None
+    axis_azimuth_deg:float=0.
+    dip_angle:float=0.
+    dip_direction:float=0.
+    plane_tolerance_m:float=.001
 @dataclass(frozen=True)
 class PlanningConstraints:
     max_dogleg_deg_per_30m:float=6.
@@ -94,13 +103,18 @@ class PlanningConstraints:
     min_segment_length:float=3.
     max_segment_length:float=30.
     constraint_mode:str='GLOBAL'
+    max_inclination_rate_deg_per_30m:float|None=None
+    max_azimuth_rate_deg_per_30m:float|None=None
     max_toolface_change_deg:float=180.
     scan_step:float=1.
     collision_constraint:str='SEPARATION_FACTOR_AND_CENTER_DISTANCE'
     minimum_sf:float=1.5
     centerline_min_distance_m:float=5.0
     error_model:ErrorModelConfig=field(default_factory=ErrorModelConfig)
+    screening:dict=field(default_factory=dict)
     target_tolerance_m:float=.5
+    sliding_curvature_deg_per_30m:float=10.
+    composite_curvature_deg_per_30m:float=1.
 class PlanningResult:
     def __init__(self,payload):self.payload=payload
     def to_dict(self):return clean_json(self.payload)
@@ -108,7 +122,7 @@ class PlanningResult:
 
 def _survey(stations,settings,md_origin=None):
     rows=list(stations); origin=float(md_origin if md_origin is not None else (rows[0].md if rows else 0.))
-    return {**settings,'md_m':[s.md-origin for s in rows],'inclination_deg':[s.inclination for s in rows],'azimuth_deg':[s.azimuth for s in rows],'positions_m':[[s.north,s.east,s.tvd] for s in rows],'north_reference':'grid','length_unit':'m','angle_unit':'deg'}
+    return {**settings,'md_m':[s.md-origin for s in rows],'inclination_deg':[s.inclination for s in rows],'azimuth_deg':[s.azimuth for s in rows],'positions_m':[[s.north,s.east,s.tvd] for s in rows],'length_unit':'m','angle_unit':'deg'}
 
 def _planning_history(stations, interval_m):
     """Select existing measured stations for native error propagation.
@@ -207,7 +221,7 @@ def _native_radius(stations, step, model, propagation_interval, *, position_orig
     propagation_array = _native_array(
         propagation, origin_md,
         (propagation[0].north, propagation[0].east, propagation[0].tvd))
-    params = model.resolved().get('uncertainty_model', {}).get('parameters', {})
+    params = grid_rev0_parameters(model.resolved())
     cov = rev0_covariance(propagation_array['md'], propagation_array['inc'],
                           propagation_array['azi'], propagation_array['positions'], params)['cov']
     sampled = _uniform_station_grid(stations, step)
@@ -355,6 +369,26 @@ def _native_collision_summary(final, neighbors, obstacle_identities, thresholds=
                       'note': '原生规划器已对新增规划段执行全部邻井 1 m SF 与连续中心线复核'},
         'engine': 'well_control_iscwsa ReplanningProblem',
     }
+
+
+def _configured_collision_review(trajectory, history, start, obstacles, identities, constraints, reference_uncertainty, obstacle_uncertainties):
+    from app.tasks.anticollision.collision_policy import planned_interval
+    planned=[SurveyStation.from_record(row) for row in trajectory]
+    full=[station for station in (history or []) if station.md<start.md-1e-7]+planned
+    network=scan_network(full,[(identities[i][0] or i+1,identities[i][1],stations) for i,stations in enumerate(obstacles)],constraints.scan_step,constraints.error_model,reference_uncertainty=reference_uncertainty,neighbor_uncertainties=obstacle_uncertainties,evaluation_from_md=start.md,screening=constraints.screening)
+    return planned_interval(network,start.md)
+
+
+def _enforce_configured_review(result, collision, constraints):
+    # Optimizer feasibility alone cannot certify a result under a different
+    # distance/radius policy. Always expose and enforce the configured audit.
+    if collision and (collision.get('status')!='COMPLETED' or not collision.get('results') or
+        collision.get('minimum_sf') is None or collision['minimum_sf']<constraints.minimum_sf or
+        collision.get('min_distance') is None or collision['min_distance']<constraints.centerline_min_distance_m):
+        result.update(status='INFEASIBLE',feasible_solution=False,solver_converged=False,
+                      failure_reason='未通过所配置距离关系和不确定半径方法的最终防碰复核')
+        result.setdefault('constraint_violations',[]).append('所配置防碰口径复核未通过')
+    return result
 
 
 def _compact_realtime_response(result, profile_step_m=5.0):
@@ -576,11 +610,11 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
         'default_segment_bounds': default_bounds, 'segment_bounds': segment_bounds or [],
         'inclination_bounds_deg': options.get('inclination_bounds_deg', [1e-6, 179.999999]),
         'max_segment_bend_deg': options.get('max_segment_bend_deg', 150.0),
-        'max_dls_deg_per_30m': c.max_dogleg_deg_per_30m,
+        'max_dls_deg_per_30m': max((float(row.get('dls_deg_per_30m',[0,c.max_dogleg_deg_per_30m])[1]) for row in (segment_bounds or [])),default=c.max_dogleg_deg_per_30m) if c.constraint_mode=='PER_SEGMENT' else c.max_dogleg_deg_per_30m,
         'collision_cells_per_arc': int(options.get('collision_cells_per_arc', 12)),
         'solver': solver_options,
     }
-    params = model.resolved().get('uncertainty_model', {}).get('parameters', {})
+    params = grid_rev0_parameters(model.resolved())
     settings = {'k_sigma': c.error_model.k, 'sf_threshold': c.minimum_sf,
                 'optimization_sf_buffer': float(options.get('optimization_sf_buffer', .03)),
                 'centerline_min_distance_m': float(options.get(
@@ -614,7 +648,16 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
         neighbor_data.append({'name': name, 'scan': scan, 'opt': opt})
     data = {'original': h, 'history': h, 'neighbors': neighbor_data,
             'parameters': params, 'audit': {'tie_in': {'md_m': start.md}}}
+    from .target_regions import native_target,install as install_target
+    local_cfg['target'].update(native_target(target,c.target_tolerance_m))
     problem = ReplanningProblem(local_cfg, data, settings)
+    from .planning_policy import install_native_policy
+    install_native_policy(problem,c,start,obstacles,obstacle_uncertainties)
+    from .rate_constraints import install as install_rates
+    install_rates(problem,c,True)
+    install_target(problem,target)
+    from .standard_constraints import install as install_standard_constraints
+    install_standard_constraints(problem,target,options,c.target_tolerance_m)
     # The native workflow logs progress to stdout; stdout is the worker's JSON
     # protocol, so route diagnostics to stderr.
     preparation_seconds = time.perf_counter() - begin
@@ -672,17 +715,15 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
     for index, (dls, toolface, length) in enumerate(controls):
         md_next = md + float(length)
         last = next((row for row in reversed(trajectory) if row['segment'] == index + 1), trajectory[-1])
-        slide = float(np.clip(dls / max(c.max_dogleg_deg_per_30m, 1e-12), 0, 1))
         segments.append({**last, 'type': '直线' if problem.segment_types[index] == 'straight' else '圆弧',
                          'segment': index + 1, 'segment_no': index + 1, 'start_md': md,
                          'end_md': md_next, 'segment_length': float(length), 'length': float(length),
                          'length_m': float(length), 'dogleg': float(dls),
                          'curvature': math.radians(float(dls)) / 30, 'start_toolface_deg': float(toolface),
                          'toolface_deg': last['toolface'], 'toolface': last['toolface'],
-                         'slide_ratio': slide, 'sliding_ratio': slide, 'composite_ratio': 1 - slide,
                          'constraint_status': 'PASS' if check.get('feasible') else 'FAIL',
                          'geometry_method': 'minimum-curvature' if arc_segment_model == 'minimum_curvature' else 'constant-toolface',
-                         'guidance_basis': 'well_control_iscwsa Rev.0'})
+                         })
         md = md_next
     trajectory_table_seconds = time.perf_counter() - table_started
     algorithm_total_seconds = time.perf_counter() - begin
@@ -719,14 +760,15 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
 def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),max_iterations=500,random_seed=17,*,history=None,segment_bounds=None,native_options=None,target_inclination=None,target_azimuth=None,obstacle_identities=None,reference_uncertainty=None,obstacle_uncertainties=None):
     plan_started = time.perf_counter()
     c=constraints or PlanningConstraints();settings=c.error_model.for_survey(reference_uncertainty).resolved()
-    if solver not in ('SLSQP','trust-constr','COBYLA','COBYQA'):raise ValueError('新引擎支持 SLSQP、trust-constr、COBYLA、COBYQA；旧GA/IPOPT已移除')
+    from .algorithms import ALGORITHMS
+    if solver not in ALGORITHMS:raise ValueError('不支持的求解算法：'+str(solver))
     if c.collision_constraint!='SEPARATION_FACTOR_AND_CENTER_DISTANCE':
         raise ValueError('再规划必须同时使用分离系数和中心距联合防碰约束')
     if not math.isfinite(c.centerline_min_distance_m) or c.centerline_min_distance_m <= 0:
         raise ValueError('最小中心距约束必须为正的有限数')
     if c.constraint_mode not in ('GLOBAL','PER_SEGMENT'):raise ValueError('constraint_mode must be GLOBAL or PER_SEGMENT')
     if c.constraint_mode=='GLOBAL' and segment_bounds:raise ValueError('全局约束模式不能同时提交分段约束')
-    if not 0<start.inclination<180:raise ValueError('所提供引擎的规划入口要求起点井斜在0～180°之间（不含端点），请选取有效定向段起点')
+    if not (0<start.inclination<180 or (start.inclination==0 and (native_options or {}).get('surface_start'))):raise ValueError('所提供引擎的规划入口要求起点井斜在0～180°之间（不含端点），请选取有效定向段起点')
     # Error propagation is tied to the real current station.  A nonzero
     # absolute start MD is valid; the native model receives a local tie-on
     # while the returned trajectory and collision scan retain absolute MD.
@@ -743,6 +785,11 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     # selected. Requests without an obstacle history use the fallback
     # PlanningProblem path and must receive the same configured policy.
     options=_realtime_native_options(dict(native_options or {}))
+    zone=options.get('target_zone') or {}
+    if zone and all(k in zone and abs(float(zone[k])-getattr(target,k))<=.01 for k in ('north','east','tvd')):
+        updates={k:v for k,v in zone.items() if k in Target.__dataclass_fields__ and v is not None}
+        if zone.get('radius') is not None:updates['radius_m']=zone['radius']
+        target=replace(target,**updates)
     # The typed project constraint is authoritative.  Do not let an archived
     # native-options snapshot silently re-enable a different centre-distance
     # limit than the one shown and confirmed for this planning request.
@@ -757,9 +804,12 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     if not isinstance(n_segments,int) or isinstance(n_segments,bool) or n_segments not in range(1,6):raise ValueError('n_segments must be an integer from 1 to 5')
     if segment_bounds and len(segment_bounds)!=n_segments:raise ValueError('segment bounds must match the selected native segment count')
     if c.constraint_mode=='PER_SEGMENT' and (not segment_bounds or len(segment_bounds)!=n_segments):raise ValueError('分段约束模式必须为每个轨迹段提供约束')
+    from .surface_start import surface_bounds
+    c,segment_bounds=surface_bounds(start,c,segment_bounds,options)
     maximum_length=sum(float(row.get('length_m',[c.min_segment_length,c.max_segment_length])[1]) for row in segment_bounds) if segment_bounds else n_segments*c.max_segment_length
     distance=math.dist((start.north,start.east,start.tvd),(target.north,target.east,target.tvd))
-    tolerance=math.sqrt(target.tolerance_north**2+target.tolerance_east**2+target.tolerance_tvd**2) if target.kind.upper() in ('BOX','RECTANGLE') else c.target_tolerance_m
+    from .target_regions import bounding_radius
+    tolerance=bounding_radius(target,c.target_tolerance_m)
     if distance-tolerance>maximum_length+1e-6:
         raise ValueError(f'目标直线距离 {distance:.2f} m，超过 {n_segments} 段允许的总长上限 {maximum_length:.2f} m（目标容差 {tolerance:.2f} m）。请调整目标点或段长上限。')
     neighbor_models=[c.error_model.for_survey(profile) for profile in (obstacle_uncertainties or [None]*len(obstacles))]
@@ -775,24 +825,35 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     if native_result is not None:
         if native_result.get('trajectory') and obstacles and native_result.get('native_final') is not None:
             collision_started = time.perf_counter()
-            collision = _native_collision_summary(
+            policy=c.error_model
+            configured_policy=(policy.radius_method!='legacy' or policy.distance_method!='closest'
+                or policy.reference_diameter_m or policy.neighbor_diameter_m)
+            collision = {} if configured_policy else _native_collision_summary(
                 native_result['native_final'],
                 native_result.get('_native_neighbors', []),
                 obstacle_identities or [(i + 1, None) for i in range(len(obstacles))],
             )
             collision['scope'] = '新增再规划段；固定实钻历史由所选实钻版本与既有防碰评价记录管理'
+            adaptation_seconds=time.perf_counter()-collision_started
+            policy=c.error_model
+            review_seconds=0.0
+            if policy.radius_method!='legacy' or policy.distance_method!='closest' or policy.reference_diameter_m or policy.neighbor_diameter_m or not collision.get('results'):
+                review_started=time.perf_counter()
+                collision=_configured_collision_review(native_result['trajectory'],history,start,obstacles,obstacle_identities or [(i+1,None) for i in range(len(obstacles))],c,reference_uncertainty,obstacle_uncertainties)
+                _enforce_configured_review(native_result,collision,c)
+                review_seconds=time.perf_counter()-review_started
             native_result['collision_evaluation'] = collision
-            # The native final verifier has already performed the continuous
-            # separation-factor review.  Keep the public stage at zero to
-            # avoid counting that work twice; expose the lightweight result
-            # adaptation separately for diagnostics.
-            native_result['timing']['collision_review_seconds'] = 0.0
-            native_result['timing']['collision_result_adaptation_seconds'] = time.perf_counter() - collision_started
+            # Only the separately executed policy audit belongs to this stage;
+            # the native solver's own verifier remains in its original timing.
+            native_result['timing']['collision_review_seconds'] = review_seconds
+            native_result['timing']['collision_result_adaptation_seconds'] = adaptation_seconds
         else:
             native_result['collision_evaluation'] = None
         native_result['elapsed_seconds'] = time.perf_counter() - plan_started
         native_result['timing']['algorithm_total_seconds'] = native_result['elapsed_seconds']
         native_result['timing']['total_seconds'] = native_result['elapsed_seconds']
+        from .standard_constraints import audit_result as audit_target_result
+        audit_target_result(native_result,target,options,c.target_tolerance_m)
         native_result.pop('_native_neighbors', None)
         # Dense verifier arrays have been adapted above. Sending them again
         # would duplicate every profile and slow JSON transfer and rendering.
@@ -800,6 +861,12 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
         # The gateway marks production calls through native_options. Keep the
         # offline comparison contract unchanged and compact only the response
         # sent by the bounded real-time profile.
+        from .rate_constraints import audit_result
+        audit_result(native_result,c)
+        from .drilling_response import audit_result as audit_drilling_response
+        response_started=time.perf_counter()
+        audit_drilling_response(native_result,c)
+        native_result['timing']['post_planning_response_seconds']=time.perf_counter()-response_started
         if options.get('realtime_mode'):
             _compact_realtime_response(native_result)
         serialization_started = time.perf_counter()
@@ -823,17 +890,30 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
       'start':{'position_m':[start.north,start.east,start.tvd],'inclination_deg':start.inclination,'azimuth_deg':start.azimuth},
       'target':{'position_m':[target.north,target.east,target.tvd],'inclination_deg':target_inclination if target_inclination is not None else start.inclination,'azimuth_deg':target_azimuth if target_azimuth is not None else start.azimuth,'position_mode':'box' if target.kind.upper() in ('BOX','RECTANGLE') else 'sphere','position_tolerance_m':[target.tolerance_north,target.tolerance_east,target.tolerance_tvd] if target.kind.upper() in ('BOX','RECTANGLE') else c.target_tolerance_m,'inclination_tolerance_deg':options.get('target_inclination_tolerance_deg',179.9 if target_inclination is None else .5),'azimuth_tolerance_deg':options.get('target_azimuth_tolerance_deg',180. if target_azimuth is None else .5)},
       'constraint_mode':c.constraint_mode,'default_segment_bounds':default_bounds,
-      'segment_bounds':segment_bounds or [],'inclination_bounds_deg':options.get('inclination_bounds_deg',[.000001,179.999999]),'max_segment_bend_deg':options.get('max_segment_bend_deg',150.),'max_dls_deg_per_30m':segment_max_dls if c.constraint_mode=='PER_SEGMENT' else c.max_dogleg_deg_per_30m,'collision_cells_per_arc':options.get('collision_cells_per_arc',12),'planned_well_radius_m':0.,'output_sample_step_m':c.scan_step,
+      'segment_bounds':segment_bounds or [],'inclination_bounds_deg':options.get('inclination_bounds_deg',[.000001,179.999999]),'max_segment_bend_deg':options.get('max_segment_bend_deg',150.),'max_dls_deg_per_30m':(segment_max_dls or c.max_dogleg_deg_per_30m) if c.constraint_mode=='PER_SEGMENT' else c.max_dogleg_deg_per_30m,'collision_cells_per_arc':options.get('collision_cells_per_arc',12),'planned_well_radius_m':0.,'output_sample_step_m':c.scan_step,
       'solver':{'random_seed':random_seed,'initial_search_attempts':6,'optimization_starts':1,'feasibility_max_nfev':200,'max_function_evaluations':5000,'max_seconds_per_run':30,**options.get('solver',{}),'maxiter':max_iterations},
       'iscwsa':{'sf_threshold':c.minimum_sf,'sf_method':c.error_model.sf_method,'k_sigma':c.error_model.k,'sigma_pa_m':c.error_model.sigma_pa_m,'surface_margin_m':c.error_model.radii_margin_m,'scan_stations_per_arc':int(options.get('scan_stations_per_arc',5)),'offset_scan_step_m':float(options.get('optimization_offset_scan_step_m',5.)),'validation_scan_factor':4,'independent_wells':True,'centerline_min_distance_m':float(options.get('centerline_min_distance_m',c.centerline_min_distance_m)),'centerline_red_distance_m':float(options.get('centerline_red_distance_m',c.centerline_min_distance_m)),'planned':planned,'neighbors':[{'name':f'neighbor-{i+1}','survey':_survey(s,neighbor_models[i].resolved(),s[0].md if s else 0.)} for i,s in enumerate(obstacles)]}
     }
     # Same native API workflow, with timers around its public constituent
     # calls. Reusing the problem also avoids rebuilding uncertainty caches.
-    problem=PlanningProblem(cfg)
+    from .target_regions import native_target,install as install_target
+    cfg['target'].update(native_target(target,c.target_tolerance_m))
+    from .surface_start import build_surface_problem
+    problem=build_surface_problem(PlanningProblem,cfg,bool(options.get("surface_start")))
+    from .planning_policy import install_policy
+    install_policy(problem,c,start,obstacles,reference_uncertainty,obstacle_uncertainties)
+    from .rate_constraints import install as install_rates
+    install_rates(problem,c)
+    install_target(problem,target)
+    from .standard_constraints import install as install_standard_constraints
+    install_standard_constraints(problem,target,options,c.target_tolerance_m)
     preparation_seconds=time.perf_counter()-plan_started
     phase=time.perf_counter()
     with contextlib.redirect_stdout(sys.stderr):
-        starts,initialization=feasible_starts(problem)
+        from .surface_start import vertical_start
+        vertical=vertical_start(problem,bool(options.get('surface_start')))
+        if vertical is None:starts,initialization=feasible_starts(problem)
+        else:starts,initialization=[vertical],{'status':'feasible','basis':'VERTICAL_LINE','attempts':[]}
     initialization_seconds=time.perf_counter()-phase
     phase=time.perf_counter()
     with contextlib.redirect_stdout(sys.stderr):
@@ -854,10 +934,7 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
         md=start.md
         for i,(dls,tf,length) in enumerate(controls):
             md+=float(length);last=next(row for row in reversed(trajectory) if row['segment']==i+1)
-            # Native geometry supplies toolface. Guidance ratio is an explicitly
-            # configured DLS capacity rule, not a claimed actuator measurement.
-            slide=float(np.clip(dls/max(c.max_dogleg_deg_per_30m,1e-12),0,1))
-            segments.append({**last,'type':'直线' if problem.segment_types[i]=='straight' else '圆弧','segment':i+1,'segment_no':i+1,'start_md':md-float(length),'end_md':md,'segment_length':float(length),'length':float(length),'length_m':float(length),'dogleg':float(dls),'curvature':math.radians(dls)/30,'start_toolface_deg':float(tf),'toolface_deg':last['toolface'],'toolface':last['toolface'],'slide_ratio':slide,'sliding_ratio':slide,'composite_ratio':1-slide,'constraint_status':'PASS' if check.get('feasible') else 'FAIL','geometry_method':'minimum-curvature' if arc_segment_model == 'minimum_curvature' else 'constant-toolface','guidance_basis':'DLS / configured max DLS; steering suggestion'})
+            segments.append({**last,'type':'直线' if problem.segment_types[i]=='straight' else '圆弧','segment':i+1,'segment_no':i+1,'start_md':md-float(length),'end_md':md,'segment_length':float(length),'length':float(length),'length_m':float(length),'dogleg':float(dls),'curvature':math.radians(dls)/30,'start_toolface_deg':float(tf),'toolface_deg':last['toolface'],'toolface':last['toolface'],'constraint_status':'PASS' if check.get('feasible') else 'FAIL','geometry_method':'minimum-curvature' if arc_segment_model == 'minimum_curvature' else 'constant-toolface'})
     # Native samples include each segment's start and end. Adjacent segments
     # therefore share one MD; the survey/covariance contract requires unique,
     # increasing depths. Segment end records above retain every joint.
@@ -869,11 +946,12 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     collision=None
     if trajectory and obstacles:
         collision_started=time.perf_counter()
-        planned_rows=[SurveyStation(**{k:float(r.get(k,0)) for k in SurveyStation.__dataclass_fields__}) for r in trajectory]
+        planned_rows=[SurveyStation.from_record(r) for r in trajectory]
         combined=[s for s in (history or []) if s.md<start.md-1e-7]+planned_rows
         identities=obstacle_identities or [(i+1,None) for i in range(len(obstacles))]
-        collision=scan_network(combined,[(identities[i][0] or i+1,identities[i][1],s) for i,s in enumerate(obstacles)],c.scan_step,c.error_model,reference_uncertainty=reference_uncertainty,neighbor_uncertainties=obstacle_uncertainties)
-        collision['scope']='已钻历史与再规划方案；约束是否通过以求解器密集复核为准'
+        collision=scan_network(combined,[(identities[i][0] or i+1,identities[i][1],s) for i,s in enumerate(obstacles)],c.scan_step,c.error_model,reference_uncertainty=reference_uncertainty,neighbor_uncertainties=obstacle_uncertainties,evaluation_from_md=start.md,screening=c.screening)
+        from app.tasks.anticollision.collision_policy import planned_interval
+        collision=planned_interval(collision,start.md)
         collision_review_seconds=time.perf_counter()-collision_started
     else:
         collision_review_seconds=0.0
@@ -892,6 +970,15 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
             'total_seconds':total_elapsed}
     outcome = _solver_outcome(report, feasible, cfg.get('solver'))
     payload={**outcome,'solver':solver,'total_length':float(np.sum(controls[:,2])) if controls is not None else None,'terminal_error':check.get('position_error_m'),'target_error':check.get('position_error_m'),'elapsed_seconds':total_elapsed,'timing':timing,'iterations':sum(r.get('iterations',0) for r in report.get('runs',[])),'constraint_violations':errors,'trajectory':trajectory,'segments':segments,'collision_evaluation':collision,'solver_metadata':{'actual_solver':solver,'engine':'wellpath-engine-1.0.0','objective':'minimum_total_length','initialization':initialization,'report':report,'configuration':cfg,'constraint_audit':check,'minimum_sf':check.get('minimum_sf'),'minimum_centerline_distance_m':check.get('minimum_centerline_distance_m'),'collision_constraint':c.collision_constraint},'best_effort':None,'failure_reason':None if feasible else report.get('status')}
+    _enforce_configured_review(payload,collision,c)
+    from .rate_constraints import audit_result
+    audit_result(payload,c)
+    from .standard_constraints import audit_result as audit_target_result
+    audit_target_result(payload,target,options,c.target_tolerance_m)
+    from .drilling_response import audit_result as audit_drilling_response
+    response_started=time.perf_counter()
+    audit_drilling_response(payload,c)
+    payload['timing']['post_planning_response_seconds']=time.perf_counter()-response_started
     serialization_started=time.perf_counter()
     result=clean_json(payload)
     if options.get('realtime_mode'):

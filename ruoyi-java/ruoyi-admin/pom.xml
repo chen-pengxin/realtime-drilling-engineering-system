@@ -75,6 +75,11 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource><directory>src/main/resources</directory></resource>
+            <resource><directory>${project.basedir}/../../algorithm-server/app/shared</directory><targetPath>drilling</targetPath><includes><include>engineering_units.tsv</include><include>engineering_fields.tsv</include><include>runtime_parameters.json</include></includes></resource>
+            <resource><directory>${project.basedir}/../../ruoyi-vue3/src/views/drilling/basic/survey</directory><targetPath>drilling</targetPath><includes><include>engineeringTableSchema.json</include></includes></resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

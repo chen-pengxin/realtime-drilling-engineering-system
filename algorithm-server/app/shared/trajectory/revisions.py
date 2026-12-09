@@ -10,6 +10,7 @@ import math
 from ...adapters.source_documents import clean_rows
 from .reduction import grid_azimuth, reduce_trajectory, standard_table
 from .min_curvature import SurveyStation
+from .standard_geometry import reference_convergence
 
 
 def _incoming(rows, reference):
@@ -85,15 +86,6 @@ def preview_revision(payload):
     if revision == "FULL" and existing:
         raise ValueError("完整导入不得隐式合并父版本")
     reference = dict(payload.get("reference", {}))
-    clean, issues = clean_rows(_incoming(rows, reference), payload.get("policy"))
-    if not clean:
-        raise ValueError("没有有效的测斜点")
-    incoming_mds={r['md'] for r in clean}
-    normalized = {**reference, "source_reference": deepcopy(reference), "source_north_reference": reference.get("north_reference", "GRID_NORTH"),
-                  "north_reference": "GRID_NORTH", "length_unit": "m", "angle_unit": "deg"}
-    if payload.get('extracted_reference') is not None:
-        normalized['extracted_reference'] = deepcopy(payload['extracted_reference'])
-    replacement = None
     if existing:
         parent_reference = dict(payload.get("parent_reference", {}))
         for field in ("crs", "depth_datum", "depth_datum_elevation_m"):
@@ -103,6 +95,23 @@ def preview_revision(payload):
                     else str(a).casefold() == str(b).casefold())
             if a is not None and b is not None and not same:
                 raise ValueError("复测/增量数据必须沿用父版本的坐标和深度基准")
+        for field in ("origin_north", "origin_east", "origin_tvd"):
+            if reference.get(field) is None:
+                reference[field] = parent_reference.get(field, existing[0][field.removeprefix("origin_")])
+    reference["meridian_convergence"] = reference_convergence(reference)
+    clean, issues = clean_rows(_incoming(rows, reference), payload.get("policy"))
+    if not clean:
+        raise ValueError("没有有效的测斜点")
+    incoming_mds={r['md'] for r in clean}
+    source_reference = deepcopy(reference.get('source_reference') or reference)
+    while isinstance(source_reference.get('source_reference'), dict):
+        source_reference = source_reference['source_reference']
+    normalized = {**reference, "source_reference": source_reference, "source_north_reference": reference.get("north_reference", "GRID_NORTH"),
+                  "north_reference": "GRID_NORTH", "length_unit": "m", "angle_unit": "deg"}
+    if payload.get('extracted_reference') is not None:
+        normalized['extracted_reference'] = deepcopy(payload['extracted_reference'])
+    replacement = None
+    if existing:
         # Validate, but never clean or discard points of the immutable parent.
         parent_origin = tuple(float(existing[0][k]) for k in ("north", "east", "tvd"))
         reduce_trajectory(existing, {"origin_north": parent_origin[0],
@@ -115,7 +124,7 @@ def preview_revision(payload):
                 normalized[key] = deepcopy(reference[key])
         if payload.get('extracted_reference') is not None:
             normalized['extracted_reference'] = deepcopy(payload['extracted_reference'])
-        normalized['source_reference'] = deepcopy(reference)
+        normalized['source_reference'] = source_reference
         normalized.update(north_reference="GRID_NORTH", length_unit="m", angle_unit="deg",
                           origin_north=parent_origin[0], origin_east=parent_origin[1], origin_tvd=parent_origin[2])
         if revision == "RESURVEY":
@@ -169,6 +178,7 @@ def preview_revision(payload):
             summary['metadata_changed']=True
             summary['affected_from_md']=float(clean[0]['md'])
             summary['affected_to_md']=float(clean[-1]['md'])
+    preserved_severity = {}
     if existing and summary["changed_from_md"] == float(existing[0]["md"]):
         # Correcting the first measurement also changes the initial tangent.
         stations = reduce_trajectory(clean, normalized)
@@ -178,8 +188,13 @@ def preview_revision(payload):
         # re-running the entire prefix would accumulate rounding drift.
         affected = summary["affected_from_md"]
         prefix = [r for r in existing if affected is None or float(r["md"]) <= affected]
-        stations = [SurveyStation(**{key: float(row.get(key) or 0)
-                     for key in SurveyStation.__dataclass_fields__}) for row in prefix]
+        # New-contract records explicitly distinguish angle from severity.
+        # Keep an unchanged prefix's already rounded severity too; deriving
+        # it again from DECIMAL-rounded curvature would introduce drift.
+        # An unlabelled legacy dogleg is ambiguous and cannot use this path.
+        preserved_severity = {float(r['md']): r['dogleg'] for r in prefix
+                              if r.get('dogleg_angle') is not None and r.get('dogleg') is not None}
+        stations = [SurveyStation.from_record(row) for row in prefix]
         if affected is not None:
             anchor = prefix[-1]
             suffix = [r for r in clean if float(r["md"]) >= affected]
@@ -191,12 +206,19 @@ def preview_revision(payload):
     if len(stations) < 2:
         raise ValueError("至少需要两个有效测斜点")
     stored = [s.to_dict() for s in stations]
+    for row in stored:
+        if row['md'] in preserved_severity:row['dogleg'] = preserved_severity[row['md']]
+    metadata_by_md={float(row['md']):row for row in clean}
+    for row in stored:
+        source=metadata_by_md.get(float(row['md']),{})
+        for key in ('remark','is_key_node','source_covariance_nev_m2','source_tool_name'):
+            if key in source:row[key]=deepcopy(source[key])
     # Return calculated positions in the diff without recomputing its MD scope.
     positions = {r["md"]: r for r in stored}
     for change in changes:
         change["after"] = positions.get(change["md"])
     return {"stations": stored, "normalized_reference": normalized,
-            "table": standard_table(stations, kind=kind), "issues": issues,
+            "table": standard_table(stations, kind=kind,target_mds=payload.get("target_mds",()),source_rows=clean) if payload.get("include_table",True) else [], "issues": issues,
             "has_error": any(i["severity"] == "ERROR" for i in issues),
             "count": len(stations), "calculation_method": "wellpath minimum curvature",
             "incremental_from_md": summary["affected_from_md"],

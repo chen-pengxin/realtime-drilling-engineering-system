@@ -4,8 +4,8 @@ import { createEngineConfirmation, isEngineeringEvaluationRoute, readLoginSessio
 
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b }); return { promise, resolve, reject } }
 function fixture(read = async () => ({ confirmed: false, configHash: 'a' }), submit = async () => {}) {
-  const state = { visible: false, busy: false, checked: false, error: '', snapshot: null, fieldId: null, wellboreId: null }
-  const ctx = { fieldId: 3, wellboreId: 101, userId: 1, eligible: true }, confirmed = []
+  const state = { visible: false, busy: false, checked: false, error: '', snapshot: null, wellGroupId: null, wellboreId: null }
+  const ctx = { wellGroupId: 3, wellboreId: 101, userId: 1, eligible: true }, confirmed = []
   const gate = createEngineConfirmation({ state, context: () => ctx, read, submit, onConfirmed: id => confirmed.push(id) })
   return { state, ctx, confirmed, ...gate }
 }
@@ -101,10 +101,10 @@ test('configuration events during POST are queued and detect a changed budget', 
 test('late responses from another field never override current scope', async () => {
   const first = deferred(), second = deferred()
   const gate = fixture(id => id === 3 ? first.promise : second.promise)
-  const old = gate.check(); gate.ctx.fieldId = 4; const current = gate.check()
+  const old = gate.check(); gate.ctx.wellGroupId = 4; const current = gate.check()
   second.resolve({ confirmed: true, configHash: 'current' }); await current
   first.resolve({ confirmed: false, configHash: 'old' }); await old
-  assert.equal(gate.state.fieldId, 4); assert.equal(gate.state.snapshot.configHash, 'current'); assert.equal(gate.state.visible, true)
+  assert.equal(gate.state.wellGroupId, 4); assert.equal(gate.state.snapshot.configHash, 'current'); assert.equal(gate.state.visible, true)
 })
 
 test('leaving the workspace discards pending errors and closes the dialog', async () => {

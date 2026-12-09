@@ -99,7 +99,7 @@ public class DrillingAccessController {
         r.put("permissions",jdbc.queryForList("SELECT menu_id AS menuId,menu_name AS menuName,perms FROM sys_menu WHERE perms LIKE 'drilling:%' ORDER BY menu_id"));
         r.put("departments",jdbc.queryForList("SELECT dept_id AS deptId,parent_id AS parentId,dept_name AS deptName,status FROM sys_dept WHERE del_flag='0' ORDER BY order_num,dept_id"));
         r.put("posts",jdbc.queryForList("SELECT post_id AS postId,post_name AS postName,status FROM sys_post ORDER BY post_sort,post_id"));
-        r.put("fields",jdbc.queryForList("SELECT field_id AS fieldId,field_name AS fieldName FROM drilling_field WHERE status='0'"));
+        r.put("fields",jdbc.queryForList("SELECT well_group_id AS wellGroupId,well_group_id AS fieldId,well_group_name AS wellGroupName,well_group_name AS fieldName FROM drilling_well_group WHERE status='0'"));
         return AjaxResult.success(r);
     }
     @GetMapping("/users") public AjaxResult list(@RequestParam(defaultValue="") String keyword,
@@ -129,7 +129,8 @@ public class DrillingAccessController {
         String unavailable=policy.unavailable(u);
         r.put("scopeUnavailable",unavailable);
         r.put("actualScope",unavailable==null ? DrillingDataScope.current().actualScope(id) : List.of());
-        r.put("fieldIds",jdbc.queryForList("SELECT field_id FROM drilling_field_member WHERE user_id=? AND status='0'",Long.class,id));
+        r.put("wellGroupIds",jdbc.queryForList("SELECT well_group_id FROM drilling_well_group_member WHERE user_id=? AND status='0'",Long.class,id));
+        r.put("fieldIds",r.get("wellGroupIds"));
         return AjaxResult.success(r);
     }
     @PostMapping("/users") @Transactional public AjaxResult create(@RequestBody Map<String,Object> b) {
@@ -195,8 +196,8 @@ public class DrillingAccessController {
 
     @DeleteMapping("/users/{id}") @Transactional public AjaxResult delete(@PathVariable Long id) {
         admin();exists(id);if(id==1L || id.equals(ShiroUtils.getUserId())) throw new IllegalArgumentException("不能删除内置管理员或当前账号");
-        if (jdbc.queryForObject("SELECT COUNT(*) FROM drilling_field_organization WHERE owner_user_id=?",Integer.class,id)>0) throw new IllegalArgumentException("请先移交该用户负责的井场");
-        users.deleteUserById(id);jdbc.update("UPDATE drilling_field_member SET status='1' WHERE user_id=?",id);
+        if (jdbc.queryForObject("SELECT COUNT(*) FROM drilling_well_group_organization WHERE owner_user_id=?",Integer.class,id)>0) throw new IllegalArgumentException("请先移交该用户负责的井组");
+        users.deleteUserById(id);jdbc.update("UPDATE drilling_well_group_member SET status='1' WHERE user_id=?",id);
         audit(id,"DELETE_USER",Map.of());AuthorizationUtils.clearAllCachedAuthorizationInfo();return AjaxResult.success();
     }
     @GetMapping("/roles") public AjaxResult roles() { admin();return AjaxResult.success(roleRows()); }
@@ -249,7 +250,7 @@ public class DrillingAccessController {
         jdbc.update("DELETE FROM sys_role_dept WHERE role_id=?",id);
         audit(id,"DELETE_ROLE",Map.of());AuthorizationUtils.clearAllCachedAuthorizationInfo();return AjaxResult.success();
     }
-    @GetMapping("/audit") public AjaxResult auditList() { admin();return AjaxResult.success(jdbc.queryForList("SELECT a.audit_id,a.actor_id,u.login_name AS actor_name,a.target_id,a.action,JSON_UNQUOTE(JSON_EXTRACT(a.detail_json,'$.outcome')) AS outcome,JSON_UNQUOTE(JSON_EXTRACT(a.detail_json,'$.clientIp')) AS clientIp,a.detail_json,a.create_time FROM drilling_account_audit a LEFT JOIN sys_user u ON u.user_id=a.actor_id ORDER BY a.audit_id DESC LIMIT 300")); }
+    @GetMapping({"/logs","/audit"}) public AjaxResult auditList() { admin();return AjaxResult.success(jdbc.queryForList("SELECT a.log_id,a.user_id AS actor_id,u.login_name AS actor_name,a.target_id,a.action,a.outcome,a.client_ip AS clientIp,a.detail_json,a.create_time FROM drilling_operation_log a LEFT JOIN sys_user u ON u.user_id=a.user_id WHERE a.source='ACCOUNT' ORDER BY a.log_id DESC LIMIT 300")); }
     private void saveRole(Long id,Map<String,Object> b,String tier) {
         DrillingDataScope.current().saveScope(id,b,tier);
         List<String> modules=moduleList(b);List<Long> menuIds=ids(b.get("menuIds"));
@@ -283,11 +284,12 @@ public class DrillingAccessController {
         jdbc.update("INSERT INTO drilling_account_policy(user_id,account_tier,must_change_password,valid_from,valid_until,modules_json) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE account_tier=VALUES(account_tier),valid_from=VALUES(valid_from),valid_until=VALUES(valid_until),modules_json=VALUES(modules_json)",id,tier,created,from,until,JSON.toJSONString(moduleList(b)));
     }
     private void members(Long id,Map<String,Object>b,String tier) {
-        if(!b.containsKey("fieldIds")) return;
-        List<Long> fields=tier.equals("ENGINEER")?ids(b.get("fieldIds")):List.of();
-        for(Long fieldId:fields) if(jdbc.queryForObject("SELECT COUNT(*) FROM drilling_field WHERE field_id=? AND status='0'",Integer.class,fieldId)==0) throw new IllegalArgumentException("井场不存在");
-        jdbc.update("UPDATE drilling_field_member SET status='1' WHERE user_id=?",id);
-        for(Long fieldId:fields) jdbc.update("INSERT INTO drilling_field_member(field_id,user_id,role_code,status,create_by) VALUES(?,?,'ENGINEER','0',?) ON DUPLICATE KEY UPDATE status='0',role_code=IF(role_code='OWNER','OWNER','ENGINEER')",fieldId,id,ShiroUtils.getLoginName());
+        Object raw=b.containsKey("wellGroupIds")?b.get("wellGroupIds"):b.get("fieldIds");
+        if(!b.containsKey("wellGroupIds")&&!b.containsKey("fieldIds")) return;
+        List<Long> fields=tier.equals("ENGINEER")?ids(raw):List.of();
+        for(Long wellGroupId:fields) if(jdbc.queryForObject("SELECT COUNT(*) FROM drilling_well_group WHERE well_group_id=? AND status='0'",Integer.class,wellGroupId)==0) throw new IllegalArgumentException("井组不存在");
+        jdbc.update("UPDATE drilling_well_group_member SET status='1' WHERE user_id=?",id);
+        for(Long wellGroupId:fields) jdbc.update("INSERT INTO drilling_well_group_member(well_group_id,user_id,role_code,status,create_by) VALUES(?,?,'ENGINEER','0',?) ON DUPLICATE KEY UPDATE status='0',role_code=IF(role_code='OWNER','OWNER','ENGINEER')",wellGroupId,id,ShiroUtils.getLoginName());
     }
     private List<String> moduleList(Map<String,Object>b) {
         List<String> values=DrillingAccountPolicy.strings(b.get("allowedModules"));
@@ -324,7 +326,7 @@ public class DrillingAccessController {
         var fields = new LinkedHashMap<>(detail);
         fields.put("outcome","SUCCESS");
         fields.put("clientIp",com.ruoyi.common.utils.ServletUtils.getRequest().getRemoteAddr());
-        jdbc.update("INSERT INTO drilling_account_audit(actor_id,target_id,action,detail_json) VALUES(?,?,?,?)",ShiroUtils.getUserId(),target,action,JSON.toJSONString(fields));}
+        jdbc.update("INSERT INTO drilling_operation_log(source,user_id,target_id,action,detail_json,client_ip) VALUES('ACCOUNT',?,?,?,?,?)",ShiroUtils.getUserId(),target,action,JSON.toJSONString(fields),fields.get("clientIp"));}
     @ExceptionHandler({IllegalArgumentException.class,DuplicateKeyException.class}) @ResponseStatus(HttpStatus.BAD_REQUEST)
     public AjaxResult invalid(Exception e) {return AjaxResult.error(e instanceof DuplicateKeyException?"账号名称、ID或角色标识已存在":e.getMessage()).put("code",400);}
 }

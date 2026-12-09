@@ -1,13 +1,13 @@
 import request from '@/utils/request'
 
 const base = '/api/drilling/centers'
-export const centerList = (module, fieldId, params = {}) => request({ url: `${base}/${module}`, params: { fieldId, ...params } })
-export const centerGet = (module, fieldId, key) => request({ url: `${base}/${module}/${encodeURIComponent(key)}`, params: { fieldId } })
-export const centerAction = (module, fieldId, action, data = {}) => request({ url: `${base}/${module}${action ? `/${action}` : ''}`, method: 'post', params: { fieldId }, data, timeout: 180000 })
-export const centerBlob = (module, fieldId, action, data = {}) => request({ url: `${base}/${module}/${action}`, method: 'post', params: { fieldId }, data, responseType: 'blob', timeout: 180000 })
-export const reportSources = (fieldId, params) => request({ url: `${base}/reports/sources`, params: { fieldId, ...params } })
-export const connectorFiles = fieldId => request({ url: `${base}/connectors/files`, params: { fieldId } })
-export const reportDownload = (fieldId, id) => request({ url: `${base}/reports/${id}/download`, params: { fieldId }, responseType: 'blob' })
+export const centerList = (module, wellGroupId, params = {}) => request({ url: `${base}/${module}`, params: { wellGroupId, ...params } })
+export const centerGet = (module, wellGroupId, key) => request({ url: `${base}/${module}/${encodeURIComponent(key)}`, params: { wellGroupId } })
+export const centerAction = (module, wellGroupId, action, data = {}) => request({ url: `${base}/${module}${action ? `/${action}` : ''}`, method: 'post', params: { wellGroupId }, data, timeout: 180000 })
+export const centerBlob = (module, wellGroupId, action, data = {}) => request({ url: `${base}/${module}/${action}`, method: 'post', params: { wellGroupId }, data, responseType: 'blob', timeout: 180000 })
+export const reportSources = (wellGroupId, params) => request({ url: `${base}/reports/sources`, params: { wellGroupId, ...params } })
+export const connectorFiles = wellGroupId => request({ url: `${base}/connectors/files`, params: { wellGroupId } })
+export const reportDownload = (wellGroupId, id) => request({ url: `${base}/reports/${id}/download`, params: { wellGroupId }, responseType: 'blob' })
 export function saveBlob(blob, name) {
   const url = URL.createObjectURL(blob), link = document.createElement('a')
   link.href = url; link.download = name; link.click()

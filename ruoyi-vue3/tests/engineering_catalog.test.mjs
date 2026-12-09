@@ -1,25 +1,32 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { catalogPath, catalogCreationTarget, catalogAccess, catalogFileTargetAllowed, catalogUploadError } from '../src/utils/engineeringCatalog.js'
+import { catalogPath, catalogCreationTarget, catalogAccess, catalogFileTargetAllowed, catalogUploadError, catalogBoreConflict } from '../src/utils/engineeringCatalog.js'
+
+test('locked bore import rejects another branch but accepts source aliases and well summaries',()=>{
+  assert.match(catalogBoreConflict('WELLBORE','F-1 B','F-1 A'),/不一致/)
+  assert.equal(catalogBoreConflict('WELLBORE','15\/9-F-15A','F-15 A'),'')
+  assert.equal(catalogBoreConflict('WELL','F-1 B',''),'')
+  assert.equal(catalogBoreConflict('WELLBORE','','F-1 A'),'')
+})
 
 const block={node_id:-1000000000001,node_type:'BLOCK',block_id:1,node_name:'测试区块'}
-const field={node_id:-2000000000001,parent_id:block.node_id,node_type:'FIELD',field_id:1,node_name:'测试井场'}
-const well={node_id:11,parent_id:field.node_id,node_type:'WELL',well_id:21,field_id:1,node_name:'测试井'}
-const bore={node_id:12,parent_id:well.node_id,node_type:'WELLBORE',well_id:21,wellbore_id:31,field_id:1,node_name:'主井眼'}
+const field={node_id:-2000000000001,parent_id:block.node_id,node_type:'WELL_GROUP',well_group_id:1,node_name:'测试井场'}
+const well={node_id:11,parent_id:field.node_id,node_type:'WELL',well_id:21,well_group_id:1,node_name:'测试井'}
+const bore={node_id:12,parent_id:well.node_id,node_type:'WELLBORE',well_id:21,wellbore_id:31,well_group_id:1,node_name:'主井眼'}
 const nodes=[block,field,well,bore]
 
 test('new wells use the selected field and capture its full path',()=>{
   const target=catalogCreationTarget(field,nodes,'WELL')
-  assert.equal(target.fieldId,1)
+  assert.equal(target.wellGroupId,1)
   assert.equal(target.parentId,field.node_id)
-  assert.deepEqual(target.path.map(n=>n.node_type),['BLOCK','FIELD'])
+  assert.deepEqual(target.path.map(n=>n.node_type),['BLOCK','WELL_GROUP'])
   const originalName=target.path[1].node_name
   field.node_name='后续变更'
   assert.equal(target.path[1].node_name,originalName)
   field.node_name='测试井场'
 })
 test('all creation levels require the right parent',()=>{
-  assert.equal(catalogCreationTarget(block,nodes,'FIELD').blockId,1)
+  assert.equal(catalogCreationTarget(block,nodes,'WELL_GROUP').blockId,1)
   assert.equal(catalogCreationTarget(well,nodes,'WELLBORE').parentId,11)
   assert.equal(catalogCreationTarget(bore,nodes,'PLAN').parentId,12)
   assert.equal(catalogCreationTarget(bore,nodes,'SURVEY').parentId,12)
@@ -28,11 +35,11 @@ test('all creation levels require the right parent',()=>{
 })
 test('missing and cross-field ancestry cannot create an orphan',()=>{
   assert.throws(()=>catalogCreationTarget(field,[field],'WELL'))
-  assert.throws(()=>catalogCreationTarget({...well,field_id:2},nodes,'WELLBORE'))
+  assert.throws(()=>catalogCreationTarget({...well,well_group_id:2},nodes,'WELLBORE'))
 })
 test('circular input terminates with an error rather than freezing the page',()=>{
   assert.throws(()=>catalogPath({...well,parent_id:well.node_id},nodes),/循环/)
-  assert.deepEqual(catalogPath(bore,nodes).map(n=>n.node_type),['BLOCK','FIELD','WELL','WELLBORE'])
+  assert.deepEqual(catalogPath(bore,nodes).map(n=>n.node_type),['BLOCK','WELL_GROUP','WELL','WELLBORE'])
 })
 
 test('field files can be managed without granting permission to create wells',()=>{
@@ -42,7 +49,7 @@ test('field files can be managed without granting permission to create wells',()
   assert.equal(access.writeData,false)
   assert.equal(catalogFileTargetAllowed(field),true)
   assert.equal(catalogFileTargetAllowed({node_type:'INBOX',status:'ACTIVE'}),true)
-  assert.equal(catalogFileTargetAllowed(block),false)
+  assert.equal(catalogFileTargetAllowed(block),true)
 })
 test('read-only accounts keep viewing and export access without version writes',()=>{
   const access=catalogAccess(bore,['drilling:well:list','drilling:file:list'])
@@ -67,11 +74,14 @@ test('reference and archived objects remain read-only even for an administrator'
     assert.ok(catalogUploadError(node,'REFERENCE',''))
   }
 })
-test('ordinary field reports and classified wellbore trajectories have distinct ownership',()=>{
+test('hierarchical imports stage downstream associations and still require trajectory classification',()=>{
   assert.equal(catalogUploadError(field,'ENGINEERING_REPORT',''),'')
   assert.equal(catalogUploadError(field,'REFERENCE',''),'')
-  assert.ok(catalogUploadError(field,'TRAJECTORY_DATA','ACTUAL'))
-  assert.ok(catalogUploadError(well,'TRAJECTORY_DATA','DESIGN'))
+  for(const parent of [block,field,well]){
+    assert.equal(catalogUploadError(parent,'TRAJECTORY_DATA','ACTUAL'),'')
+    assert.equal(catalogUploadError(parent,'TRAJECTORY_DATA','DESIGN'),'')
+    assert.ok(catalogUploadError(parent,'TRAJECTORY_DATA',''))
+  }
   assert.ok(catalogUploadError(bore,'TRAJECTORY_DATA',''))
   assert.equal(catalogUploadError(bore,'TRAJECTORY_DATA','ACTUAL'),'')
   assert.ok(catalogUploadError({...bore,node_type:'PLAN'},'TRAJECTORY_REPORT','ACTUAL'))

@@ -1,0 +1,81 @@
+package com.ruoyi.web.controller.drilling;
+
+import com.alibaba.fastjson.JSON;
+import java.util.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+/** Immutable per-MD evaluation blocks, committed atomically with each task. */
+final class CollisionProfileBlocks {
+  private CollisionProfileBlocks() {}
+  static void initialize(JdbcTemplate db) {
+    db.execute("CREATE TABLE IF NOT EXISTS drilling_collision_profile_block (block_key CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,payload LONGBLOB NOT NULL,created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)) ENGINE=InnoDB");
+    String type=db.queryForObject("SELECT DATA_TYPE FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='drilling_collision_profile_block' AND column_name='payload'",String.class);
+    if(!"longblob".equalsIgnoreCase(type))db.execute("ALTER TABLE drilling_collision_profile_block MODIFY payload LONGBLOB NOT NULL");
+  }
+  static void bindKnown(JdbcTemplate db,Map<String,Object> request) {
+    request.put("profile_mode","blocks");
+    // Fixed-size task summaries already contain the immutable block manifest.
+    // A block is advertised as reusable only while present in this database.
+    var tasks=db.queryForList("SELECT task_id FROM anti_collision_task WHERE well_group_id=? AND reference_well_id=? AND status IN ('SUCCESS','INCOMPLETE') ORDER BY task_id DESC LIMIT 4",request.get("well_group_id"),request.get("reference_well_id"));
+    if(tasks.isEmpty()) {request.put("known_profile_blocks",List.of());return;}
+    var keys=new LinkedHashSet<String>();
+    // A forecast/subset task may be newer than the complete actual scan.
+    // Include several bounded manifests so it does not force full retransfers.
+    for(var task:tasks)for(var row:db.queryForList("SELECT result_json FROM anti_collision_result WHERE task_id=?",task.get("task_id"))) {
+      var pair=AutomationInputs.obj(row.get("result_json"));
+      for(var block:AutomationInputs.rows(pair.get("profile_blocks")))if(keys.size()<20000)keys.add(String.valueOf(block.get("key")));
+    }
+    var existing=new ArrayList<String>();var list=new ArrayList<>(keys);
+    for(int start=0;start<list.size();start+=500) {
+      var batch=list.subList(start,Math.min(start+500,list.size()));
+      existing.addAll(db.queryForList("SELECT block_key FROM drilling_collision_profile_block WHERE block_key IN ("+String.join(",",Collections.nCopies(batch.size(),"?"))+")",String.class,batch.toArray()));
+    }
+    request.put("known_profile_blocks",existing);
+  }
+  static void store(JdbcTemplate db,Map<String,Object> result) {
+    var blocks=AutomationInputs.rows(result.remove("profile_block_data"));
+    // Lossless compression reduces redo-log/fsync bursts for the thousands of
+    // repeated column names in per-metre profiles. Historical values retain
+    // their exact JSON representation after UNCOMPRESS.
+    for(int start=0;start<blocks.size();start+=25) {
+      var batch=blocks.subList(start,Math.min(start+25,blocks.size()));var parameters=new ArrayList<Object>();
+      var values=new ArrayList<String>();
+      for(var row:batch){
+        parameters.add(String.valueOf(row.get("key")));
+        if(row.get("compressed_payload") instanceof String encoded){
+          byte[] bytes=Base64.getDecoder().decode(encoded);
+          if(bytes.length<6)throw new IllegalArgumentException("防碰明细压缩块无效");
+          parameters.add(bytes);values.add("(?,?)");
+        }else{parameters.add(JSON.toJSONString(row.get("payload")));values.add("(?,COMPRESS(?))");}
+      }
+      db.update("INSERT IGNORE INTO drilling_collision_profile_block(block_key,payload) VALUES "+String.join(",",values),parameters.toArray());
+    }
+    // Never allow a task to reference a missing historical block after a
+    // partial import, database restore, or algorithm-cache eviction.
+    var expected=new LinkedHashSet<String>();
+    for(var pair:AutomationInputs.rows(result.get("results")))for(var block:AutomationInputs.rows(pair.get("profile_blocks")))expected.add(String.valueOf(block.get("key")));
+    var keys=new ArrayList<>(expected);int found=0;
+    for(int start=0;start<keys.size();start+=500){var batch=keys.subList(start,Math.min(start+500,keys.size()));found+=db.queryForList("SELECT block_key FROM drilling_collision_profile_block WHERE block_key IN ("+String.join(",",Collections.nCopies(batch.size(),"?"))+") FOR SHARE",String.class,batch.toArray()).size();}
+    if(found!=expected.size())throw new IllegalArgumentException("防碰明细块不完整，结果未发布");
+  }
+  static Map<String,Object> persistedPair(Map<?,?> pair) {
+    var copy=new LinkedHashMap<String,Object>();pair.forEach((k,v)->copy.put(k.toString(),v));
+    if(pair.get("profile_blocks") instanceof List<?>) {
+      copy.put("evaluation_profile",copy.remove("profile"));
+    }
+    return copy;
+  }
+  static Map<String,Object> expand(JdbcTemplate db,Map<String,Object> pair) {
+    var refs=AutomationInputs.rows(pair.get("profile_blocks"));if(refs.isEmpty())return pair;
+    var keys=refs.stream().map(row->String.valueOf(row.get("key"))).distinct().toList();
+    var payloads=new HashMap<String,Object>();
+    for(int start=0;start<keys.size();start+=500){var batch=keys.subList(start,Math.min(start+500,keys.size()));
+      for(var row:db.queryForList("SELECT block_key,CONVERT(COALESCE(UNCOMPRESS(payload),payload) USING utf8mb4) AS payload FROM drilling_collision_profile_block WHERE block_key IN ("+String.join(",",Collections.nCopies(batch.size(),"?"))+")",batch.toArray()))payloads.put(String.valueOf(row.get("block_key")),row.get("payload"));}
+    if(payloads.size()!=keys.size())throw new IllegalArgumentException("防碰历史明细缺失，请检查数据库备份");
+    var profile=new TreeMap<Double,Map<String,Object>>();
+    for(var ref:refs)for(Object item:JSON.parseArray(String.valueOf(payloads.get(String.valueOf(ref.get("key")))))) {
+      var row=AutomationInputs.obj(item);profile.put(((Number)row.get("md")).doubleValue(),row);
+    }
+    var expanded=new LinkedHashMap<>(pair);expanded.put("profile",new ArrayList<>(profile.values()));return expanded;
+  }
+}

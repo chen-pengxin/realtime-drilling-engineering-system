@@ -1,3 +1,4 @@
+from app.shared.runtime_configuration import get as runtime_value
 """wellpath-engine adapter; numerical kernels and source budgets live in the vendor package.
 
 The durable cache stores independent fixed-MD blocks, keyed by *both* geometry and
@@ -7,6 +8,11 @@ invalidates downstream covariance blocks even where geometry happens to coincide
 from dataclasses import dataclass,field,asdict,replace
 from pathlib import Path
 import hashlib,json,math,os,sqlite3,time
+import orjson
+import threading
+from copy import deepcopy
+from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from wellpath.api import calculate_uncertainty,evaluate_collision
 from wellpath.anticollision.error_models.registry import load_model_settings,MODEL_NAMES
@@ -15,6 +21,7 @@ from wellpath.anticollision.uncertainty import interpolate_cov
 from wellpath.geometry.arc import tangent
 from wellpath.geometry.minimum_curvature import interpolate_minimum_curvature
 from app.shared.trajectory.min_curvature import SurveyStation,resample_trajectory
+from app.shared.trajectory.uncertainty_policy import effective_sf_method
 
 @dataclass(frozen=True)
 class ErrorModelConfig:
@@ -26,13 +33,30 @@ class ErrorModelConfig:
     radii_margin_m:float=0.0
     sigma_pa_m:float=0.0
     curve_tolerance_m:float=0.01
+    distance_method:str='closest'
+    radius_method:str='auto'
+    reference_diameter_m:float=0.0
+    neighbor_diameter_m:float=0.0
+    def __post_init__(self):
+        object.__setattr__(self,'sf_method',effective_sf_method(
+            self.sf_method,self.radius_method,self.model_version,self.settings))
     def for_survey(self,profile):
         # K and the separation rule are one common engineering policy. Each
         # immutable survey supplies its own instrument/error budget.
         if profile is None:return self
         if not profile.get('model_version') or not profile.get('settings'):
             raise ValueError('测斜版本未提供完整的误差模型参数')
-        model=replace(self,model_version=profile['model_version'],settings=profile['settings'])
+        settings=deepcopy(profile['settings'])
+        if profile.get('calculation_frame'):
+            from .uncertainty_frames import convergence
+            # Once convergence is resolved, the propagation depends on the
+            # grid rotation, not which wellhead selected that absolute grid.
+            # Retain the source frame on the profile for audit; numerical
+            # cache identities must not multiply by every reference well.
+            settings['_calculation_frame']={
+                'north_reference':'GRID_NORTH',
+                'meridian_convergence':convergence(profile['calculation_frame'])}
+        model=replace(self,model_version=profile['model_version'],settings=settings)
         model.resolved()
         return model
     def resolved(self):
@@ -41,7 +65,13 @@ class ErrorModelConfig:
         if not math.isfinite(self.k) or self.k<=0:raise ValueError('K必须大于0')
         if not math.isfinite(self.curve_tolerance_m) or self.curve_tolerance_m<=0:raise ValueError('曲线容差必须大于0')
         if any(not math.isfinite(v) or v<0 for v in (self.radii_margin_m,self.sigma_pa_m)):raise ValueError('误差边界余量和PA误差必须为非负有限数')
+        from .collision_policy import DISTANCE_METHODS, RADIUS_METHODS
+        if self.distance_method not in DISTANCE_METHODS or self.radius_method not in RADIUS_METHODS:
+            raise ValueError('未知距离关系或不确定性半径计算方法')
+        if any(not math.isfinite(v) or v<0 for v in (self.reference_diameter_m,self.neighbor_diameter_m)):
+            raise ValueError('井径必须为非负有限数（m）')
         settings=self.settings or load_model_settings(self.model_version)
+        if '$ref' in settings:raise ValueError('轨迹误差参数不能是未展开的JSON引用，请重新读取版本参数')
         _model_type(settings)
         return settings
 
@@ -74,12 +104,49 @@ def risk_level(distance,sf,thresholds):
 
 def _digest(value):return hashlib.sha256(json.dumps(clean_json(value),sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
 
+def _binary_digest(value):
+    """Hash numeric cache inputs without expanding large NumPy arrays to JSON."""
+    if isinstance(value,np.ndarray):
+        array=np.ascontiguousarray(value)
+        digest=hashlib.sha256()
+        digest.update(array.dtype.str.encode());digest.update(repr(array.shape).encode());digest.update(array.tobytes())
+        return digest.hexdigest()
+    if isinstance(value,dict):
+        digest=hashlib.sha256()
+        for key in sorted(value,key=str):
+            digest.update(str(key).encode());digest.update(_binary_digest(value[key]).encode())
+        return digest.hexdigest()
+    if isinstance(value,(list,tuple)):
+        digest=hashlib.sha256();digest.update(str(len(value)).encode())
+        for item in value:digest.update(_binary_digest(item).encode())
+        return digest.hexdigest()
+    if isinstance(value,np.generic):return _binary_digest(value.item())
+    return _digest(value)
+
+_prepared_cache=OrderedDict()
+_prepared_lock=threading.Lock()
+_prepared_bytes=0
+
+
 def _prepare(stations,step,model):
     if len(stations)<2:raise ValueError('防碰至少需要两个真实测点')
     raw=np.asarray([[s.md,s.inclination,s.azimuth,s.north,s.east,s.tvd] for s in stations],dtype=float)
     if not np.isfinite(raw).all() or np.any(np.diff(raw[:,0])<=0) or np.any(raw[:,0]<0) or np.any((raw[:,1]<0)|(raw[:,1]>180)):
         raise ValueError('测斜数据须为有限数，井深非负且严格递增，井斜角为0～180°')
     settings=model.resolved()
+    global _prepared_bytes
+    angles=np.radians(raw[:,1:3]);vectors=np.column_stack((np.sin(angles[:,0])*np.cos(angles[:,1]),np.sin(angles[:,0])*np.sin(angles[:,1]),np.cos(angles[:,0])))
+    beta=np.arccos(np.clip(np.einsum('ij,ij->i',vectors[:-1],vectors[1:]),-1,1))
+    sagitta=np.diff(raw[:,0])*np.where(beta>1e-10,(1-np.cos(beta/2))/np.maximum(beta,1e-30),0)
+    stored_sampling=bool(np.all(np.diff(raw[:,0])<=step+1e-8) and np.all(sagitta<=model.curve_tolerance_m))
+    # Coarse discovery and fine scanning have exactly the same geometry when
+    # the immutable source already meets both spacing/chord-height bounds.
+    # Propagate its covariance once instead of twice for every neighbor.
+    cache_key=_binary_digest([raw,settings,'stored' if stored_sampling else float(step),model.curve_tolerance_m])
+    with _prepared_lock:
+        hit=_prepared_cache.get(cache_key)
+        if hit is not None:
+            _prepared_cache.move_to_end(cache_key);return hit[0]
     kind=_model_type(settings)
     # Propagated models use the first real station as a local tie-on. This
     # preserves absolute MD and coordinates without inventing a surface point.
@@ -89,18 +156,71 @@ def _prepare(stations,step,model):
     uncertainty=calculate_uncertainty(propagation_md,raw[:,1],raw[:,2],raw[:,3:6],settings)
     # Densify using the engine's MC chord-height bound as well as max step.
     from wellpath.geometry.minimum_curvature import resample_minimum_curvature
-    md,p,inc,azi=resample_minimum_curvature(raw[:,0],raw[:,1],raw[:,2],raw[:,3:6],max_step_m=step,tolerance_m=model.curve_tolerance_m)
+    resample_input_md=propagation_md if kind in tie_on_models else raw[:,0]
+    if stored_sampling:
+        md,p,inc,azi=raw[:,0].copy(),raw[:,3:6].copy(),raw[:,1].copy(),raw[:,2].copy()
+    else:
+        md,p,inc,azi=resample_minimum_curvature(resample_input_md,raw[:,1],raw[:,2],raw[:,3:6],max_step_m=step,tolerance_m=model.curve_tolerance_m)
+        if kind in tie_on_models:md=md+uncertainty_origin_md
     cov=uncertainty['covariance_nev_m2']
     dense_relative_md=md-uncertainty_origin_md if kind in tie_on_models else md
     dense={'model':uncertainty['model'],'covariance_nev_m2':None if cov is None else interpolate_cov(propagation_md,cov,dense_relative_md),'radius_m':np.interp(dense_relative_md,propagation_md,uncertainty['radius_m']),'uncertainty_origin_md':uncertainty_origin_md}
-    return md,p,inc,azi,dense
+    answer=(md,p,inc,azi,dense)
+    arrays=[md,p,inc,azi,dense['radius_m']]+([] if dense['covariance_nev_m2'] is None else [dense['covariance_nev_m2']])
+    size=sum(array.nbytes for array in arrays)
+    for array in arrays:array.setflags(write=False)
+    if size<=(runtime_value('collision.preparedMiB')*1024*1024):
+        with _prepared_lock:
+            previous=_prepared_cache.pop(cache_key,None)
+            if previous:_prepared_bytes-=previous[1]
+            _prepared_cache[cache_key]=(answer,size);_prepared_bytes+=size
+            while len(_prepared_cache)>runtime_value('collision.preparedEntries') or _prepared_bytes>(runtime_value('collision.preparedMiB')*1024*1024):
+                _,old=_prepared_cache.popitem(last=False);_prepared_bytes-=old[1]
+    return answer
+
+def _checkpoint_arrays(prepared,stations,checkpoints):
+    """Keep exact bit/Nc/Np boundaries, with the same MC and covariance interpolation."""
+    from app.shared.trajectory.min_curvature import interpolate_segment
+    md,points,inc,azi,u=prepared
+    extra=sorted({float(v) for v in checkpoints if not np.any(np.isclose(md,float(v),atol=1e-7,rtol=0))})
+    if not extra:return prepared
+    dense_md=np.sort(np.concatenate((md,np.asarray(extra))))
+    base_md=np.asarray([s.md for s in stations])
+    geometry={}
+    for value in extra:
+        index=int(np.searchsorted(base_md,value,side='right'))-1
+        if index<0 or index>=len(stations)-1:raise ValueError('报警评价位置不在有效预测范围内')
+        geometry[value]=interpolate_segment(stations[index],stations[index+1],value)
+    new_points=[];new_inc=[];new_azi=[]
+    for value in dense_md:
+        point=geometry.get(float(value))
+        if point is not None:new_points.append([point.north,point.east,point.tvd]);new_inc.append(point.inclination);new_azi.append(point.azimuth)
+        else:
+            index=int(np.searchsorted(md,value));new_points.append(points[index]);new_inc.append(inc[index]);new_azi.append(azi[index])
+    dense={**u,'radius_m':np.interp(dense_md,md,u['radius_m']),'covariance_nev_m2':None if u['covariance_nev_m2'] is None else interpolate_cov(md,u['covariance_nev_m2'],dense_md)}
+    return dense_md,np.asarray(new_points),np.asarray(new_inc),np.asarray(new_azi),dense
+
 
 def _slice(u,ids):return {'model':u['model'],'covariance_nev_m2':None if u['covariance_nev_m2'] is None else u['covariance_nev_m2'][ids],'radius_m':u['radius_m'][ids],'uncertainty_origin_md':u.get('uncertainty_origin_md')}
+
+_cache_setup_lock=threading.Lock()
+_cache_initialized=set()
 
 def _cache():
     path=Path(os.getenv('DRILLING_SCAN_CACHE','data/native_scan_cache.sqlite3'));path.parent.mkdir(parents=True,exist_ok=True)
     db=sqlite3.connect(path,timeout=30)
-    db.execute('PRAGMA journal_mode=WAL');db.execute('CREATE TABLE IF NOT EXISTS scan_block(cache_key TEXT PRIMARY KEY,payload TEXT NOT NULL,created REAL NOT NULL)')
+    db.execute('PRAGMA busy_timeout=30000')
+    cache_key=str(path.resolve())
+    with _cache_setup_lock:
+        # CREATE TABLE is intentionally checked on every connection. A test,
+        # operator cleanup, or container restart can recreate the SQLite file
+        # while this Python process is still alive; a path-only initialization
+        # flag must not make a fresh file look initialized.
+        db.execute('CREATE TABLE IF NOT EXISTS scan_block(cache_key TEXT PRIMARY KEY,payload TEXT NOT NULL,created REAL NOT NULL)')
+        db.execute('CREATE TABLE IF NOT EXISTS scan_block_summary(cache_key TEXT PRIMARY KEY,payload TEXT NOT NULL)')
+        if cache_key not in _cache_initialized:
+            db.execute('PRAGMA journal_mode=WAL')
+            _cache_initialized.add(cache_key)
     return db
 
 def _normal_projection(delta, direction):
@@ -112,22 +232,125 @@ def _normal_projection(delta, direction):
     normal=delta-np.dot(delta,direction)*direction
     return float(np.linalg.norm(normal))
 
-def _block(md,p,inc,azi,u,neighbor,model,thresholds,db):
+def _pair_error_boundary(reference,neighbor,reference_uncertainty,neighbor_uncertainty,model,reference_index=None,neighbor_index=None):
+    """Return the same uncertainty denominator used by the native SF kernel."""
+    delta=np.asarray(neighbor,dtype=float)-np.asarray(reference,dtype=float)
+    distance=float(np.linalg.norm(delta))
+    direction=delta/distance if distance>1e-14 else np.zeros(3,dtype=float)
+    ca,cb=reference_uncertainty.get('covariance_nev_m2'),neighbor_uncertainty.get('covariance_nev_m2')
+    if ca is None or cb is None:
+        ra=float(np.asarray(reference_uncertainty['radius_m'])[reference_index if reference_index is not None else ...])
+        rb=float(np.asarray(neighbor_uncertainty['radius_m'])[neighbor_index if neighbor_index is not None else ...])
+        return float((1.0 if model.sf_method=='project_rss' else model.k)*(ra+rb))
+    c=np.asarray(ca,dtype=float);d=np.asarray(cb,dtype=float)
+    if c.ndim==3:c=c[reference_index]
+    if d.ndim==3:d=d[neighbor_index]
+    if model.sf_method=='major_axis_sum':
+        return float(model.k*(math.sqrt(max(float(np.linalg.eigvalsh(c)[-1]),0.0))+math.sqrt(max(float(np.linalg.eigvalsh(d)[-1]),0.0))))
+    va=max(float(direction@c@direction),0.0);vb=max(float(direction@d@direction),0.0)
+    if model.sf_method=='directional_sum':return float(model.k*(math.sqrt(va)+math.sqrt(vb)))
+    return float(model.k*math.sqrt(max(va+vb,0.0)+model.sigma_pa_m**2))
+
+def _block_key(md,p,inc,azi,u,neighbor_digest,model,thresholds):
+    digest=hashlib.sha256();digest.update(b'wellpath-engine-1.0.0\0distance-radius-policy-9\0')
+    for name,value in (('md',md),('p',p),('inc',inc),('azi',azi),('u',u),('neighbor',neighbor_digest),('model',asdict(model)),('thresholds',asdict(thresholds))):
+        digest.update(name.encode());digest.update(_binary_digest(value).encode())
+    return digest.hexdigest()
+
+def _merge_blocks(prefix,suffix):
+    profile=prefix['profile']+suffix['profile']
+    if prefix['profile'] and suffix['profile'] and prefix['profile'][-1]['md']==suffix['profile'][0]['md']:
+        profile=prefix['profile']+suffix['profile'][1:]
+    center=min((prefix,suffix),key=lambda item:item['min_distance'])
+    sf_candidates=[item for item in (prefix,suffix) if item.get('sf') is not None]
+    sf=min(sf_candidates,key=lambda item:item['sf']) if sf_candidates else center
+    merged={**center}
+    for key in ('sf','sf_reference_md','sf_neighbor_md','sf_reference_point','sf_neighbor_point','error_envelope_radius','distance_d','reference_radius','neighbor_radius','reference_radius_method','neighbor_radius_method','physical_clearance','net_distance'):
+        if key in sf:merged[key]=sf[key]
+    merged['profile']=profile
+    merged['native_diagnostics']={'center_distance':center.get('native_diagnostics',{}).get('center_distance'),
+                                  'screening':sf.get('native_diagnostics',{}).get('screening')}
+    return clean_json(merged)
+
+def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allow_split=True):
     nmd,np_,nu=neighbor
-    key=_digest({'engine':'wellpath-engine-1.0.0','derived_metrics_version':2,'md':md,'p':p,'inc':inc,'azi':azi,'u':u,'neighbor':_digest([nmd,np_,nu]),'model':asdict(model),'thresholds':asdict(thresholds)})
+    # The neighbor trajectory is immutable for one scan. Hash it once in
+    # scan_pair instead of serializing a large covariance array for every MD
+    # block, which is material for long real-time surveys.
+    neighbor_digest=neighbor_digest or _digest([nmd,np_,nu])
+    key=_block_key(md,p,inc,azi,u,neighbor_digest,model,thresholds)
     cached=db.execute('SELECT payload FROM scan_block WHERE cache_key=?',(key,)).fetchone()
-    if cached:return json.loads(cached[0]),True
+    if cached:return orjson.loads(cached[0]),True
+    # When a survey only appends one station, the previous block is already
+    # cached with the same prefix. Evaluate the new segment against the full
+    # neighbor once, then merge its profile and minima into the cached block.
+    # This preserves exact results while avoiding a full 100 m block rescan.
+    if allow_split and len(md)>2 and model.distance_method=='closest':
+        prefix_md,prefix_p,prefix_inc,prefix_azi=md[:-1],p[:-1],inc[:-1],azi[:-1]
+        prefix_u=_slice(u,np.arange(len(md)-1))
+        prefix_key=_block_key(prefix_md,prefix_p,prefix_inc,prefix_azi,prefix_u,neighbor_digest,model,thresholds)
+        previous=db.execute('SELECT payload FROM scan_block WHERE cache_key=?',(prefix_key,)).fetchone()
+        if previous:
+            prefix=orjson.loads(previous[0])
+            suffix=_block(md[-2:],p[-2:],inc[-2:],azi[-2:],_slice(u,np.array([-2,-1])),neighbor,model,thresholds,db,neighbor_digest,False)[0]
+            merged=_merge_blocks(prefix,suffix)
+            db.execute('INSERT OR REPLACE INTO scan_block VALUES(?,?,?)',(key,orjson.dumps(merged).decode(),time.time()))
+            return merged,False
+    from .collision_policy import recommended_radius, covariance_radius
+    method1=recommended_radius(u['model']) if model.radius_method=='auto' else model.radius_method
+    method2=recommended_radius(nu['model']) if model.radius_method=='auto' else model.radius_method
+    # New policies bind D to the selected geometric relation. The legacy
+    # kernel minimizes SF over point pairs, which is a different pairing.
+    native_equivalent=method1==method2=='legacy'
+    if model.sf_method=='project_rss' and method1=='major_axis':native_equivalent=False
+    if not native_equivalent or model.distance_method!='closest' or model.reference_diameter_m or model.neighbor_diameter_m or model.radii_margin_m:
+        from .collision_policy import scan_policy
+        rows=scan_policy(md,p,inc,azi,u,neighbor,model)
+        for row in rows:
+            level=risk_level(row['center_distance'],row['sf'],thresholds)
+            row.update(risk_level=level,operating_risk_level=level,
+                       spacing_risk_level='RED' if row['center_distance']<=thresholds.red_distance else 'BLUE',
+                       separation_factor_risk_level=risk_level(math.inf,row['sf'],thresholds))
+        center=min(rows,key=lambda row:row['center_distance']);sf=min(rows,key=lambda row:row['sf'])
+        if model.distance_method=='closest':
+            from .continuous_distance import centerline_minimum_distance
+            continuous=centerline_minimum_distance(p,np_)
+            a,b=continuous['segment_a'],continuous['segment_b']
+            pa,pb=np.asarray(continuous['point_a_m']),np.asarray(continuous['point_b_m'])
+            def fraction(point,start,end):
+                delta=end-start;return float(np.clip(np.dot(point-start,delta)/max(np.dot(delta,delta),1e-30),0,1))
+            center={**center,'center_distance':continuous['distance_m'],'reference_point':pa.tolist(),'neighbor_point':pb.tolist(),
+                    'md':float(md[a]+fraction(pa,p[a],p[a+1])*(md[a+1]-md[a])),
+                    'neighbor_md':float(nmd[b]+fraction(pb,np_[b],np_[b+1])*(nmd[b+1]-nmd[b]))}
+        out=clean_json({**center,**{k:sf[k] for k in ('distance_d','reference_radius','neighbor_radius','reference_radius_method','neighbor_radius_method','physical_clearance','net_distance') if k in sf},'sf':sf['sf'],'sf_reference_md':sf['md'],
+            'sf_neighbor_md':sf['neighbor_md'],'sf_reference_point':sf['reference_point'],
+            'sf_neighbor_point':sf['neighbor_point'],'min_distance':center['center_distance'],
+            'reference_md':center['md'],'error_envelope_radius':sf['error_envelope_radius'],
+            'profile':rows,'native_diagnostics':{'policy':'explicit-distance-and-covariance-radius'}})
+        db.execute('INSERT OR REPLACE INTO scan_block VALUES(?,?,?)',(key,orjson.dumps(out).decode(),time.time()))
+        return out,False
+    # Reuse the vectorized native kernel only for algebraically identical rules.
+    if method1!='legacy' and model.sf_method!='project_rss':
+        model=replace(model,sf_method='major_axis_sum' if method1=='major_axis' else 'directional_sum')
+    effective1=method1 if method1!='legacy' else ('major_axis' if model.sf_method=='major_axis_sum' else 'pedal_curve')
+    effective2=method2 if method2!='legacy' else effective1
     result=evaluate_collision(p,np_,u,nu,k_sigma=model.k,sf_method=model.sf_method,screening=True,sf_levels=(thresholds.red_sf,thresholds.orange_sf,thresholds.yellow_sf),centerline_red_distance_m=thresholds.red_distance,radii_margin_m=model.radii_margin_m,sigma_pa_m=model.sigma_pa_m)
     sf=result['separation'];center=result['center_distance'];rows=[]
     for i,(sf_i,j) in enumerate(zip(sf['minimum_by_a'],sf['offset_indices_by_a'])):
         j=int(j);d=float(np.linalg.norm(p[i]-np_[j]));level=risk_level(d,float(sf_i),thresholds)
-        rows.append({'md':float(md[i]),'neighbor_md':float(nmd[j]),'reference_point':p[i].tolist(),'neighbor_point':np_[j].tolist(),'sf':float(sf_i),'operating_sf':float(sf_i),'center_distance':d,'horizontal_distance':float(np.linalg.norm((p[i]-np_[j])[:2])),'normal_distance':_normal_projection(p[i]-np_[j],tangent(inc[i],azi[i])),'risk_level':level,'operating_risk_level':level,'spacing_risk_level':'RED' if d<=thresholds.red_distance else 'BLUE','separation_factor_risk_level':risk_level(math.inf,float(sf_i),thresholds)})
+        boundary=_pair_error_boundary(p[i],np_[j],u,nu,model,i,j)
+        axis=(np_[j]-p[i])/max(d,1e-15)
+        ca,cb=u.get('covariance_nev_m2'),nu.get('covariance_nev_m2')
+        ra=float(u['radius_m'][i]) if ca is None else covariance_radius(ca[i],axis,effective1,tangent(inc[i],azi[i]))
+        rb=float(nu['radius_m'][j]) if cb is None else covariance_radius(cb[j],axis,effective2,np.array([0.,0.,1.]))
+        rows.append({'distance_d':d,'physical_clearance':d,'reference_radius':ra,'neighbor_radius':rb,'reference_radius_method':effective1,'neighbor_radius_method':effective2,'distance_method':'closest','md':float(md[i]),'neighbor_md':float(nmd[j]),'reference_point':p[i].tolist(),'neighbor_point':np_[j].tolist(),'sf':float(sf_i),'operating_sf':float(sf_i),'center_distance':d,'horizontal_distance':float(np.linalg.norm((p[i]-np_[j])[:2])),'normal_distance':_normal_projection(p[i]-np_[j],tangent(inc[i],azi[i])),'error_envelope_radius':boundary,'net_distance':d-boundary,'risk_level':level,'operating_risk_level':level,'spacing_risk_level':'RED' if d<=thresholds.red_distance else 'BLUE','separation_factor_risk_level':risk_level(math.inf,float(sf_i),thresholds)})
     i=int(sf['reference_index']);j=int(sf['offset_index']);s=int(center['segment_a']);pa=np.asarray(center['point_a_m']);a,b=p[s],p[min(s+1,len(p)-1)];t=float(np.clip(np.dot(pa-a,b-a)/max(np.dot(b-a,b-a),1e-30),0,1));ns=int(center['segment_b']);na,nb=np_[ns],np_[min(ns+1,len(np_)-1)];nt=float(np.clip(np.dot(np.asarray(center['point_b_m'])-na,nb-na)/max(np.dot(nb-na,nb-na),1e-30),0,1))
     reference_md=md[s]+t*(md[min(s+1,len(md)-1)]-md[s])
     _,closest_inc,closest_azi=interpolate_minimum_curvature(md,inc,azi,p,[reference_md])
     normal_distance=_normal_projection(pa-np.asarray(center['point_b_m']),tangent(closest_inc[0],closest_azi[0]))
-    out=clean_json({'sf':sf['minimum_sf'],'sf_reference_md':md[i],'sf_neighbor_md':nmd[j],'sf_reference_point':p[i],'sf_neighbor_point':np_[j],'error_envelope_radius':sf.get('combined_error_boundary_m'),'min_distance':center['distance_m'],'reference_md':reference_md,'neighbor_md':nmd[ns]+nt*(nmd[min(ns+1,len(nmd)-1)]-nmd[ns]),'reference_point':center['point_a_m'],'neighbor_point':center['point_b_m'],'normal_distance':normal_distance,'profile':rows,'native_diagnostics':{'screening':sf.get('screening'),'center_distance':center}})
-    db.execute('INSERT OR REPLACE INTO scan_block VALUES(?,?,?)',(key,json.dumps(out,allow_nan=False),time.time()))
+    center_boundary=float(sf.get('combined_error_boundary_m')) if sf.get('combined_error_boundary_m') is not None else None
+    out=clean_json({'sf':sf['minimum_sf'],'sf_reference_md':md[i],'sf_neighbor_md':nmd[j],'sf_reference_point':p[i],'sf_neighbor_point':np_[j],'error_envelope_radius':center_boundary,'net_distance':None if center_boundary is None else float(center['distance_m'])-center_boundary,'min_distance':center['distance_m'],'reference_md':reference_md,'neighbor_md':nmd[ns]+nt*(nmd[min(ns+1,len(nmd)-1)]-nmd[ns]),'reference_point':center['point_a_m'],'neighbor_point':center['point_b_m'],'normal_distance':normal_distance,'profile':rows,'native_diagnostics':{'screening':sf.get('screening'),'center_distance':center}})
+    db.execute('INSERT OR REPLACE INTO scan_block VALUES(?,?,?)',(key,orjson.dumps(out).decode(),time.time()))
     return out,False
 
 def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='BOTH',*,reference_uncertainty=None,neighbor_uncertainty=None,**kwargs):
@@ -140,17 +363,139 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
         amd,ap,ai,aa,au=prepared[0];bmd,bp,bi,ba,bu=prepared[1]
     else:
         amd,ap,ai,aa,au=_prepare(reference,step,reference_model);bmd,bp,bi,ba,bu=_prepare(neighbor,step,neighbor_model)
+    shared_until=kwargs.pop('_shared_until_md',None)
+    if shared_until is not None:
+        # Preserve the full uncertainty history, then split the comparison
+        # domains at the documented junction. Never crop before propagation.
+        if amd[0]<=shared_until<=amd[-1]:
+            amd,ap,ai,aa,au=_checkpoint_arrays((amd,ap,ai,aa,au),reference,[shared_until])
+        bmd,bp,bi,ba,bu=_checkpoint_arrays((bmd,bp,bi,ba,bu),neighbor,[shared_until])
     blocks=[];reused=[];computed=[]
     # Fixed MD bands keep completed blocks stable as the well grows. Each
     # segment is included in a band, including its endpoint across the boundary.
     starts=np.floor(amd[:-1]/100).astype(int)
-    with _cache() as db:
-        for band in np.unique(starts):
-            ids=np.flatnonzero(starts==band);idx=np.arange(ids[0],ids[-1]+2)
-            r,hit=_block(amd[idx],ap[idx],ai[idx],aa[idx],_slice(au,idx),(bmd,bp,bu),model,th,db);blocks.append(r)
-            (reused if hit else computed).append([float(amd[idx[0]]),float(amd[idx[-1]])])
+    # Plane intersections may exist only in part of the reference trajectory.
+    # Evaluate that domain as one cache block, so an empty 100 m band does not
+    # incorrectly fail an otherwise valid well pair.
+    if model.distance_method!='closest':starts=np.zeros_like(starts)
+    bands=[int(band) for band in np.unique(starts)]
+    domains={}
+    for band in bands:
+        ids=np.flatnonzero(starts==band)
+        if shared_until is None:domains[(band,False)]=np.arange(ids[0],ids[-1]+2)
+        else:
+            for common in (True,False):
+                selected=ids[(amd[ids]<shared_until-1e-8)==common]
+                if len(selected):domains[(band,common)]=np.arange(selected[0],selected[-1]+2)
+    bands=list(domains)
+    suffix=np.flatnonzero(bmd>=shared_until-1e-8) if shared_until is not None else np.arange(len(bmd))
+    if shared_until is not None and len(suffix)<2:
+        bands=[band for band in bands if not band[1]]
+    if not bands:raise ValueError('该井对仅包含已核验公共井段，没有可独立评价的井段')
+    neighbor_domains={False:(bmd,bp,bu)}
+    if shared_until is not None:neighbor_domains[True]=(bmd[suffix],bp[suffix],_slice(bu,suffix))
+    neighbor_domains={key:(*value,_binary_digest(value)) for key,value in neighbor_domains.items()}
+    parallel_blocks=bool(kwargs.pop('_parallel_blocks',True))
+    block_mode=kwargs.pop('_profile_mode','full')=='blocks'
+    known_blocks=kwargs.pop('_known_profile_blocks',frozenset())
+    profile_from_md=kwargs.pop('_profile_from_md',0.)
+
+    def block_result(md,p,inc,azi,u,db,neighbor_domain):
+        bmd,bp,bu,neighbor_digest=neighbor_domain
+        if not block_mode:return _block(md,p,inc,azi,u,(bmd,bp,bu),model,th,db,neighbor_digest)
+        key=_block_key(md,p,inc,azi,u,neighbor_digest,model,th)
+        summary_key=key+':'+float(step).hex()
+        cached=db.execute('SELECT payload FROM scan_block_summary WHERE cache_key=?',(summary_key,)).fetchone()
+        full=None
+        needs_profile=key not in known_blocks or float(md[-1])>=profile_from_md-1e-7
+        if cached and needs_profile:
+            stored=db.execute('SELECT payload FROM scan_block WHERE cache_key=?',(key,)).fetchone()
+            if stored is None:cached=None
+            else:full=orjson.loads(stored[0])
+        if cached:
+            meta=orjson.loads(cached[0]);hit=True
+        else:
+            full,hit=_block(md,p,inc,azi,u,(bmd,bp,bu),model,th,db,neighbor_digest)
+            meta={k:v for k,v in full.items() if k not in ('profile','native_diagnostics')}
+            meta['profile_count']=len(full['profile'])
+            meta['stored_risk_segments']=_risk_segments(full['profile'],step)
+            db.execute('INSERT OR REPLACE INTO scan_block_summary VALUES(?,?)',(summary_key,orjson.dumps(meta).decode()))
+        result={**meta,'profile':[r for r in full['profile'] if r['md']>=profile_from_md-1e-7] if full else [],
+                'profile_block':{'key':key,'from_md':float(md[0]),'to_md':float(md[-1]),'count':meta['profile_count']}}
+        if key not in known_blocks:result['new_profile_block']={'key':key,'payload':full['profile']}
+        return result,hit
+
+    def evaluate_band(band,connection=None):
+        # Each worker owns its SQLite connection. WAL mode lets independent
+        # MD blocks calculate concurrently while preserving the same cache
+        # keys and transaction boundaries as the serial implementation.
+        idx=domains[band]
+        neighbor_domain=neighbor_domains[band[1]]
+        if connection is None:
+            db=_cache()
+            try:
+                block,hit=block_result(amd[idx],ap[idx],ai[idx],aa[idx],_slice(au,idx),db,neighbor_domain)
+                db.commit()
+            except Exception:
+                db.rollback()
+                raise
+            finally:
+                db.close()
+        else:
+            db=connection
+            try:
+                block,hit=block_result(amd[idx],ap[idx],ai[idx],aa[idx],_slice(au,idx),db,neighbor_domain)
+                # Network scans evaluate independent neighbors concurrently.
+                # Commit each block so one thread never holds SQLite's single
+                # writer lock for the duration of its entire trajectory.
+                db.commit()
+            except Exception:
+                db.rollback()
+                raise
+        return band,block,hit,float(amd[idx[0]]),float(amd[idx[-1]])
+
+    # A single-neighbor refresh is latency-sensitive. Independent fixed-MD
+    # blocks are safe to evaluate concurrently; keep the serial path for
+    # short trajectories where thread startup would cost more than it saves.
+    if parallel_blocks and len(bands)>=8:
+        with ThreadPoolExecutor(max_workers=min(runtime_value('collision.bandWorkers'),len(bands)),
+                                thread_name_prefix='anticollision-md') as pool:
+            results=list(pool.map(evaluate_band,bands))
+    else:
+        db=_cache()
+        try:
+            results=[evaluate_band(band,db) for band in bands]
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
+    for _,block,hit,start_md,end_md in sorted(results,key=lambda item:item[0]):
+        blocks.append(block)
+        (reused if hit else computed).append([start_md,end_md])
     ds=min(blocks,key=lambda r:r['min_distance']);ss=min(blocks,key=lambda r:math.inf if r['sf'] is None else r['sf'])
     profile=list({r['md']:r for block in blocks for r in block['profile']}.values());profile.sort(key=lambda r:r['md'])
+    risks=_risk_segments(profile,step) if not block_mode else _merge_risk_segments([r for block in blocks for r in block['stored_risk_segments']],step)
+    level=risk_level(ds['min_distance'],ss['sf'] if ss['sf'] is not None else math.inf,th)
+    payload={k:v for k,v in ds.items() if k not in ('profile','native_diagnostics','new_profile_block','profile_block','stored_risk_segments','profile_count')};payload.update({k:v for k,v in ss.items() if k.startswith('sf_') or k in ('sf','error_envelope_radius','distance_d','reference_radius','neighbor_radius','reference_radius_method','neighbor_radius_method','physical_clearance','net_distance')})
+    if block_mode:
+        payload['profile_blocks']=[block['profile_block'] for block in blocks]
+        payload['profile_count']=sum(block['profile_count'] for block in blocks)-max(0,len(blocks)-1)
+        payload['_new_profile_blocks']=[block['new_profile_block'] for block in blocks if 'new_profile_block' in block]
+    payload.update(mode='BOTH',risk_level=level,operating_risk_level=level,operating_sf=ss['sf'],spacing_risk_level='RED' if ds['min_distance']<=th.red_distance else 'BLUE',separation_factor_risk_level=risk_level(math.inf,ss['sf'] if ss['sf'] is not None else math.inf,th),profile=profile,risk_segments=risks,error_model={**asdict(model),'engine':'wellpath-engine-1.0.0','native_model':au['model']},uncertainty_origin_md={'reference':au.get('uncertainty_origin_md'),'neighbor':bu.get('uncertainty_origin_md')},interpolation_method='wellpath-minimum-curvature',normal_distance=ds['normal_distance'],normal_distance_definition='连接向量在正钻井原生最小曲率切向法平面上的投影长度；不是邻井与法平面的交点距离',horizontal_distance=float(np.linalg.norm(np.asarray(ds['reference_point'])[:2]-np.asarray(ds['neighbor_point'])[:2])),net_distance=ds.get('net_distance'),net_distance_ratio=None,incremental={'reused_ranges':reused,'recomputed_ranges':computed,'reused_blocks':len(reused),'recomputed_blocks':len(computed),'dependency':'geometry+propagated_covariance+neighbor+configuration','cache':'persistent-sqlite'},evaluations={'spacing':{'method':'SPACING','min_distance':ds['min_distance'],'reference_md':ds['reference_md'],'neighbor_md':ds['neighbor_md']},'separation_factor':{'method':'SEPARATION_FACTOR','sf':ss['sf'],'reference_md':ss['sf_reference_md'],'neighbor_md':ss['sf_neighbor_md']}},geometry_tolerance_m=model.curve_tolerance_m)
+    payload['spacing']=payload['evaluations']['spacing'];payload['separation_factor']=payload['evaluations']['separation_factor']
+    payload['survey_models']={'reference':{'model_version':reference_model.model_version,'settings':reference_model.resolved(),'parameter_source':(reference_uncertainty or {}).get('parameter_source','FIELD_CONFIGURATION'),'tool':(reference_uncertainty or {}).get('tool',{})},'neighbor':{'model_version':neighbor_model.model_version,'settings':neighbor_model.resolved(),'parameter_source':(neighbor_uncertainty or {}).get('parameter_source','FIELD_CONFIGURATION'),'tool':(neighbor_uncertainty or {}).get('tool',{})}}
+    # Blocks have already normalized every profile value before durable
+    # storage. Rewalking 50 complete profiles on every append creates millions
+    # of Python objects without changing a value.
+    payload.pop('profile')
+    new_blocks=payload.pop('_new_profile_blocks',None)
+    payload=clean_json(payload);payload['profile']=profile
+    if new_blocks is not None:payload['_new_profile_blocks']=new_blocks
+    return CollisionResult(payload)
+
+def _risk_segments(profile,step):
     risks=[]
     for r in profile:
         if r['risk_level']=='BLUE':continue
@@ -159,18 +504,24 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
             last['min_sf']=min((v for v in (last['min_sf'],r['sf']) if v is not None),default=None)
             last['min_center_distance']=min(last['min_center_distance'],r['center_distance'])
         else:risks.append({'start_md':r['md'],'end_md':r['md'],'risk_level':r['risk_level'],'min_sf':r['sf'],'min_center_distance':r['center_distance']})
-    level=risk_level(ds['min_distance'],ss['sf'] if ss['sf'] is not None else math.inf,th)
-    payload={k:v for k,v in ds.items() if k not in ('profile','native_diagnostics')};payload.update({k:v for k,v in ss.items() if k.startswith('sf_') or k in ('sf','error_envelope_radius')})
-    payload.update(mode='BOTH',risk_level=level,operating_risk_level=level,operating_sf=ss['sf'],spacing_risk_level='RED' if ds['min_distance']<=th.red_distance else 'BLUE',separation_factor_risk_level=risk_level(math.inf,ss['sf'] if ss['sf'] is not None else math.inf,th),profile=profile,risk_segments=risks,error_model={**asdict(model),'engine':'wellpath-engine-1.0.0','native_model':au['model']},uncertainty_origin_md={'reference':au.get('uncertainty_origin_md'),'neighbor':bu.get('uncertainty_origin_md')},interpolation_method='wellpath-minimum-curvature',normal_distance=ds['normal_distance'],normal_distance_definition='连接向量在正钻井原生最小曲率切向法平面上的投影长度；不是邻井与法平面的交点距离',horizontal_distance=float(np.linalg.norm(np.asarray(ds['reference_point'])[:2]-np.asarray(ds['neighbor_point'])[:2])),net_distance=None,net_distance_ratio=None,incremental={'reused_ranges':reused,'recomputed_ranges':computed,'reused_blocks':len(reused),'recomputed_blocks':len(computed),'dependency':'geometry+propagated_covariance+neighbor+configuration','cache':'persistent-sqlite'},evaluations={'spacing':{'method':'SPACING','min_distance':ds['min_distance'],'reference_md':ds['reference_md'],'neighbor_md':ds['neighbor_md']},'separation_factor':{'method':'SEPARATION_FACTOR','sf':ss['sf'],'reference_md':ss['sf_reference_md'],'neighbor_md':ss['sf_neighbor_md']}},geometry_tolerance_m=model.curve_tolerance_m)
-    payload['spacing']=payload['evaluations']['spacing'];payload['separation_factor']=payload['evaluations']['separation_factor']
-    payload['survey_models']={'reference':{'model_version':reference_model.model_version,'settings':reference_model.resolved(),'parameter_source':(reference_uncertainty or {}).get('parameter_source','FIELD_CONFIGURATION'),'tool':(reference_uncertainty or {}).get('tool',{})},'neighbor':{'model_version':neighbor_model.model_version,'settings':neighbor_model.resolved(),'parameter_source':(neighbor_uncertainty or {}).get('parameter_source','FIELD_CONFIGURATION'),'tool':(neighbor_uncertainty or {}).get('tool',{})}}
-    return CollisionResult(clean_json(payload))
+    return risks
 
-def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,incremental_from_md=None,incremental_to_md=None,*,reference_uncertainty=None,neighbor_uncertainties=None):
+def _merge_risk_segments(segments,step):
+    merged=[]
+    for r in sorted(segments,key=lambda r:r['start_md']):
+        if merged and merged[-1]['risk_level']==r['risk_level'] and r['start_md']-merged[-1]['end_md']<=step*2+1e-8:
+            last=merged[-1];last['end_md']=max(last['end_md'],r['end_md'])
+            last['min_sf']=min((v for v in (last['min_sf'],r['min_sf']) if v is not None),default=None)
+            last['min_center_distance']=min(last['min_center_distance'],r['min_center_distance'])
+        else:merged.append(dict(r))
+    return merged
+
+def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,incremental_from_md=None,incremental_to_md=None,*,reference_uncertainty=None,neighbor_uncertainties=None,reference_topology=None,neighbor_topologies=None,evaluation_from_md=None,screening=None,evaluation_checkpoints_md=(),profile_mode='full',known_profile_blocks=(),profile_from_md=0.):
     t=time.perf_counter();pairs=[];failed=[];screened=[]
     model=error_model or ErrorModelConfig(); th=thresholds or CollisionThresholds()
     coarse_step=max(float(step),10.)
     reference_model=model.for_survey(reference_uncertainty)
+    known_profile_blocks=frozenset(known_profile_blocks)
     def bound(rows,survey_model):
         if len(rows)<2: raise ValueError('防碰至少需要两个真实测点')
         # End-station boxes do not enclose curved segments (a returning arc
@@ -181,6 +532,11 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
         radius=float(np.max(np.asarray(u.get('radius_m',0),dtype=float)))
         return pts.min(axis=0)-model.curve_tolerance_m,pts.max(axis=0)+model.curve_tolerance_m,radius,prepared
     profiles=neighbor_uncertainties or [None]*len(neighbors)
+    from .branch_topology import shared_prefix,POLICY_VERSION
+    topology_inputs=neighbor_topologies or [None]*len(neighbors)
+    if len(topology_inputs)!=len(neighbors):raise ValueError('邻井分支资料与所选版本数不一致')
+    topology={version:shared_prefix(reference,stations,reference_topology,topo)
+              for (_,version,stations),topo in zip(neighbors,topology_inputs)}
     if len(profiles)!=len(neighbors):raise ValueError('邻井误差参数与所选版本数不一致')
     reference_error=None
     try:
@@ -188,8 +544,8 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
     except ValueError as e:
         reference_error=str(e)
         failed.append({'scope':'REFERENCE','reason':reference_error})
-    ordered=[]
-    for (well_id,version_id,stations),profile in zip(neighbors if reference_error is None else [],profiles):
+    def prepare_neighbor(item):
+        (well_id,version_id,stations),profile=item
         try:
             survey_model=model.for_survey(profile)
             nlo,nhi,nr,nprepared=bound(stations,survey_model)
@@ -200,32 +556,96 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
             boundary=model.k*(rr+nr+model.radii_margin_m+model.sigma_pa_m)+model.radii_margin_m
             risk_limit=boundary*max(th.yellow_sf,1.0)+th.red_distance
             sf_lower=lower/boundary if boundary>0 else math.inf
-            ordered.append((lower,well_id,version_id,stations,risk_limit,sf_lower,profile,nprepared,survey_model))
-        except ValueError as e: failed.append({'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id,'reason':str(e)})
+            return ('OK',(lower,well_id,version_id,stations,risk_limit,sf_lower,profile,nprepared,survey_model))
+        except ValueError as e:
+            return ('FAILED',{'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id,'reason':str(e)})
+
+    neighbor_inputs=list(zip(neighbors if reference_error is None else [],profiles))
+    if len(neighbor_inputs)>=4:
+        with ThreadPoolExecutor(max_workers=min(runtime_value('collision.boundWorkers'),len(neighbor_inputs)),thread_name_prefix='anticollision-bound') as pool:
+            prepared_neighbors=list(pool.map(prepare_neighbor,neighbor_inputs))
+    else:
+        prepared_neighbors=[prepare_neighbor(item) for item in neighbor_inputs]
+    ordered=[value for status,value in prepared_neighbors if status=='OK']
+    failed.extend(value for status,value in prepared_neighbors if status=='FAILED')
+    from .neighbor_screening import settings as screening_settings,describe_prepared,candidates as screening_candidates
+    screening_config=screening_settings(screening)
+    diagnostics={'method':screening_config['method'],'interpolation':'minimum_curvature'}
+    auto_candidates=set()
+    if ordered:
+        ref_descriptor=describe_prepared(rprepared,reference_model,screening_config['segment_length_m'])
+        descriptors=[{'id':i,'descriptor':describe_prepared(item[7],item[8],screening_config['segment_length_m'])} for i,item in enumerate(ordered)]
+        phase=screening_candidates([ref_descriptor],descriptors,screening_config,model,th)
+        auto_candidates={id(ordered[row['id']]) for row in phase['decisions'] if row['automatic']}
+        diagnostics=phase['diagnostics']
     ordered.sort(key=lambda x:x[0])
     best_distance=best_sf=math.inf
     reference_fine=rprepared if not reference_error and math.isclose(coarse_step,float(step)) else None
-    for lower,well_id,version_id,stations,risk_limit,sf_lower,profile,nprepared,survey_model in ordered:
-        # A box gap larger than every possible yellow threshold is a safe,
-        # conservative exclusion.  The lower bound is recorded for audit.
-        if pairs and lower>risk_limit and lower>best_distance and sf_lower>best_sf:
-            screened.append({'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id,'lower_bound_distance':lower,'risk_limit_distance':risk_limit,'reason':'uncertainty-expanded N/E/TVD boxes disjoint'})
-            continue
+    if ordered and reference_fine is None:
+        reference_fine=_prepare(reference,step,reference_model)
+    if reference_fine is not None and evaluation_checkpoints_md:
+        reference_fine=_checkpoint_arrays(reference_fine,reference,evaluation_checkpoints_md)
+    if reference_fine is not None and evaluation_from_md is not None:
+        md,points,inc,azi,u=reference_fine
+        ids=np.flatnonzero(md>=float(evaluation_from_md)-1e-7)
+        if len(ids)<2:raise ValueError('新增规划段至少需要两个有效轨迹点')
+        reference_fine=(md[ids],points[ids],inc[ids],azi[ids],_slice(u,ids))
+
+    def evaluate_neighbor(item):
+        lower,well_id,version_id,stations,risk_limit,sf_lower,profile,nprepared,survey_model=item
         try:
-            if reference_fine is None:
-                reference_fine=_prepare(reference,step,reference_model)
             neighbor_fine=nprepared if math.isclose(coarse_step,float(step)) else _prepare(stations,step,survey_model)
-            pair={**scan_pair(reference,stations,step,error_model,thresholds,reference_uncertainty=reference_uncertainty,neighbor_uncertainty=profile,_prepared=(reference_fine,neighbor_fine)).to_dict(),'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id}
-            pairs.append(pair)
-            best_distance=min(best_distance,pair['min_distance'])
-            if pair['sf'] is not None:best_sf=min(best_sf,pair['sf'])
-        except ValueError as e:failed.append({'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id,'reason':str(e)})
+            pair={**scan_pair(reference,stations,step,error_model,thresholds,
+                              reference_uncertainty=reference_uncertainty,
+                              neighbor_uncertainty=profile,
+                              _prepared=(reference_fine,neighbor_fine),
+                              _shared_until_md=topology[version_id].get('through_md'),
+                              _profile_mode=profile_mode,_known_profile_blocks=known_profile_blocks,_profile_from_md=profile_from_md,
+                              _parallel_blocks=False).to_dict(),
+                  'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id}
+            pair['branch_evaluation']=topology[version_id]
+            return ('OK',item,pair)
+        except ValueError as e:
+            return ('FAILED',item,{'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id,'reason':str(e)})
+
+    # Evaluate the nearest candidate first so the conservative AABB screen has
+    # a proven best distance/SF. Remaining candidates are independent and can
+    # run concurrently; using the first result as the screen baseline may do
+    # a little extra work, but never excludes a candidate that could be risky.
+    candidates=[]
+    if ordered:
+        first=evaluate_neighbor(ordered[0])
+        if first[0]=='OK':
+            pairs.append(first[2]);best_distance=min(best_distance,first[2]['min_distance'])
+            if first[2]['sf'] is not None:best_sf=min(best_sf,first[2]['sf'])
+        else: failed.append(first[2])
+        for item in ordered[1:]:
+            lower,well_id,version_id,stations,risk_limit,sf_lower,profile,nprepared,survey_model=item
+            if id(item) not in auto_candidates and model.distance_method=='closest' and model.radius_method in ('legacy','auto','major_axis','pedal_curve') and not model.reference_diameter_m and not model.neighbor_diameter_m and lower>risk_limit and lower>best_distance and sf_lower>best_sf:
+                screened.append({'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id,
+                                 'lower_bound_distance':lower,'risk_limit_distance':risk_limit,
+                                 'reason':'uncertainty-expanded N/E/TVD boxes disjoint'})
+            else:
+                candidates.append(item)
+    if len(candidates)>=2:
+        # Bound each scan's native kernels so simultaneous wells do not
+        # multiply runnable threads and compete with interactive requests.
+        with ThreadPoolExecutor(max_workers=min(runtime_value('collision.pairWorkers'),len(candidates)),thread_name_prefix='anticollision-pair') as pool:
+            evaluated=list(pool.map(evaluate_neighbor,candidates))
+    else:
+        evaluated=[evaluate_neighbor(item) for item in candidates]
+    for status,item,value in evaluated:
+        if status=='FAILED':
+            failed.append(value);continue
+        pairs.append(value);best_distance=min(best_distance,value['min_distance'])
+        if value['sf'] is not None:best_sf=min(best_sf,value['sf'])
     nearest=min(pairs,key=lambda r:r['min_distance']) if pairs else None
     rank={'RED':0,'ORANGE':1,'YELLOW':2,'BLUE':3,'UNKNOWN':4}
     level=min((p['risk_level'] for p in pairs),key=rank.get,default=('BLUE' if screened and not failed else 'UNKNOWN'))
     # A partial network cannot certify uncomputed well pairs as safe. Preserve
     # any proven danger; otherwise expose an explicitly unevaluated aggregate.
     if failed and level=='BLUE':level='UNKNOWN'
-    reused_ranges=[{'from_md':r[0],'to_md':r[1],'neighbor_well_id':p['neighbor_well_id']} for p in pairs for r in p['incremental']['reused_ranges']]
-    recomputed_ranges=[{'from_md':r[0],'to_md':r[1],'neighbor_well_id':p['neighbor_well_id']} for p in pairs for r in p['incremental']['recomputed_ranges']]
-    return {'status':'INCOMPLETE' if failed else 'COMPLETED','mode':'BOTH','risk_level':level,'operating_risk_level':level,'pairs':pairs,'results':pairs,'candidate_count':len(pairs),'prefiltered_count':len(screened),'operational_risk_level':level,'nearest_pair':nearest,'candidate_pairs':[p['neighbor_well_id'] for p in pairs],'candidate_well_ids':[p['neighbor_well_id'] for p in pairs],'screened_well_ids':[p['neighbor_well_id'] for p in screened],'screened_pairs':screened,'neighbor_count':len(neighbors),'scanned_pair_count':len(pairs),'screened_pair_count':len(screened),'failed_pairs':failed,'minimum_sf':min((p['sf'] for p in pairs if p['sf'] is not None),default=None),'min_distance':nearest['min_distance'] if nearest else None,'risk_segments':[{**s,'neighbor_well_id':p['neighbor_well_id']} for p in pairs for s in p['risk_segments']],'reused_md_ranges':reused_ranges,'recomputed_md_ranges':recomputed_ranges,'affected_md_range':[incremental_from_md,incremental_to_md],'incremental':{'requested_from_md':incremental_from_md,'requested_to_md':incremental_to_md,'reused_blocks':sum(p['incremental']['reused_blocks'] for p in pairs),'recomputed_blocks':sum(p['incremental']['recomputed_blocks'] for p in pairs),'dependency_checked':True},'elapsed_seconds':time.perf_counter()-t,'screening':{'method':'native-safe-uncertainty-expanded-aabb','note':'仅当不可能达到黄色阈值时排除；候选井对进入连续最小曲率详细评价'},'engine':'wellpath-engine-1.0.0'}
+    reused_ranges=[{'from_md':r[0],'to_md':r[1],'neighbor_well_id':p['neighbor_well_id'],'neighbor_survey_version_id':p['neighbor_survey_version_id']} for p in pairs for r in p['incremental']['reused_ranges']]
+    recomputed_ranges=[{'from_md':r[0],'to_md':r[1],'neighbor_well_id':p['neighbor_well_id'],'neighbor_survey_version_id':p['neighbor_survey_version_id']} for p in pairs for r in p['incremental']['recomputed_ranges']]
+    new_profile_blocks={row['key']:row for p in pairs for row in p.pop('_new_profile_blocks',[])}
+    return {'evaluation_policy_version':POLICY_VERSION,'topology_warnings':[{'neighbor_survey_version_id':vid,**info} for vid,info in topology.items() if info['status']=='UNCONFIRMED_SHARED_PREFIX'],'profile_block_data':list(new_profile_blocks.values()),'evaluation_from_md':evaluation_from_md,'status':'INCOMPLETE' if failed else 'COMPLETED','mode':'BOTH','risk_level':level,'operating_risk_level':level,'pairs':pairs,'results':pairs,'candidate_count':len(pairs),'prefiltered_count':len(screened),'operational_risk_level':level,'nearest_pair':nearest,'candidate_pairs':[p['neighbor_well_id'] for p in pairs],'candidate_well_ids':[p['neighbor_well_id'] for p in pairs],'screened_well_ids':[p['neighbor_well_id'] for p in screened],'screened_pairs':screened,'neighbor_count':len(neighbors),'scanned_pair_count':len(pairs),'screened_pair_count':len(screened),'failed_pairs':failed,'minimum_sf':min((p['sf'] for p in pairs if p['sf'] is not None),default=None),'min_distance':nearest['min_distance'] if nearest else None,'risk_segments':[{**s,'neighbor_well_id':p['neighbor_well_id'],'neighbor_survey_version_id':p['neighbor_survey_version_id']} for p in pairs for s in p['risk_segments']],'reused_md_ranges':reused_ranges,'recomputed_md_ranges':recomputed_ranges,'affected_md_range':[incremental_from_md,incremental_to_md],'incremental':{'requested_from_md':incremental_from_md,'requested_to_md':incremental_to_md,'reused_blocks':sum(p['incremental']['reused_blocks'] for p in pairs),'recomputed_blocks':sum(p['incremental']['recomputed_blocks'] for p in pairs),'dependency_checked':True},'elapsed_seconds':time.perf_counter()-t,'screening':{**diagnostics,'note':'候选段按最小曲率几何、各井误差包络和安全距离初筛；精细扫描复用未变化测深块'},'engine':'wellpath-engine-1.0.0'}

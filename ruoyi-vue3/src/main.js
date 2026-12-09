@@ -3,6 +3,7 @@ import { createApp } from 'vue'
 import Cookies from 'js-cookie'
 
 import ElementPlus from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 import 'element-plus/dist/index.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import locale from 'element-plus/es/locale/lang/zh-cn'
@@ -28,9 +29,12 @@ import './permission' // permission control
 import { useDict } from '@/utils/dict'
 import { getConfigKey } from "@/api/system/config"
 import { parseTime, resetForm, addDateRange, handleTree, selectDictLabel, selectDictLabels } from '@/utils/ruoyi'
+import { enableDraggableMessageBoxes, installDrawerDragging } from '@/utils/popupWindows'
 
 // 分页组件
 import Pagination from '@/components/Pagination'
+import QuantityInput from '@/components/QuantityInput'
+import QuantityColumn from '@/components/QuantityColumn'
 // 自定义表格工具组件
 import RightToolbar from '@/components/RightToolbar'
 // 富文本组件
@@ -46,6 +50,9 @@ import DictTag from '@/components/DictTag'
 
 const app = createApp(App)
 
+enableDraggableMessageBoxes(ElMessageBox)
+installDrawerDragging()
+
 // 全局方法挂载
 app.config.globalProperties.useDict = useDict
 app.config.globalProperties.download = download
@@ -60,6 +67,8 @@ app.config.globalProperties.selectDictLabels = selectDictLabels
 // 全局组件挂载
 app.component('DictTag', DictTag)
 app.component('Pagination', Pagination)
+app.component('QuantityInput', QuantityInput)
+app.component('QuantityColumn', QuantityColumn)
 app.component('FileUpload', FileUpload)
 app.component('ImageUpload', ImageUpload)
 app.component('ImagePreview', ImagePreview)
@@ -77,6 +86,7 @@ directive(app)
 // 使用element-plus 并且设置全局的大小
 app.use(ElementPlus, {
   locale: locale,
+  dialog: { draggable: true },
   // 支持 large、default、small
   size: Cookies.get('size') || 'default'
 })

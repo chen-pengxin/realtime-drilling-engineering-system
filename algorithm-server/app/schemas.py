@@ -28,6 +28,20 @@ class SurveyUncertaintyInput(BaseModel):
     settings: dict
     parameter_source: str = 'VERSION_CONFIRMED'
     tool: dict = Field(default_factory=dict)
+    calculation_frame: dict = Field(default_factory=dict)
+
+
+class BranchTopologyInput(BaseModel):
+    model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
+    well_id: int = Field(gt=0)
+    bore_id: int = Field(gt=0)
+    bore_name: str
+    parent_name: str | None = None
+    kickoff_md: float | None = Field(default=None, ge=0)
+    source_version_id: int = Field(gt=0)
+    trajectory_kind: str | None = None
+    document_well_name: str | None = None
+    document_bore_name: str | None = None
 
 
 class SurveyInput(BaseModel):
@@ -37,6 +51,7 @@ class SurveyInput(BaseModel):
     origin_east: float = 0
     origin_tvd: float = 0
     uncertainty: SurveyUncertaintyInput | None = None
+    branch_topology: BranchTopologyInput | None = None
 
 
 class SurveyQualityInput(BaseModel):
@@ -56,7 +71,7 @@ class IncrementalSurveyInput(BaseModel):
 class RealtimeIngestInput(BaseModel):
     """批量实时测斜事件；井场事务由 Java 网关提交和持久化。"""
     model_config = ConfigDict(extra="forbid")
-    field_id: int | None = Field(default=None, gt=0)
+    well_group_id: int | None = Field(default=None, gt=0)
     source: str = Field(min_length=1, max_length=255)
     # Java and the public example use the numeric drilling_well primary key,
     # while connector adapters may supply an external string identifier.
@@ -90,6 +105,16 @@ class ErrorModelInput(BaseModel):
     radii_margin_m: float = Field(default=0, ge=0)
     sigma_pa_m: float = Field(default=0, ge=0)
     curve_tolerance_m: float = Field(default=0.01, gt=0)
+    distance_method: str = Field(default='closest', pattern='^(closest|normal_plane|horizontal_plane)$')
+    radius_method: str = Field(default='auto', pattern='^(legacy|auto|pedal_curve|ellipsoid_distance|ecou|major_axis)$')
+    reference_diameter_m: float = Field(default=0, ge=0)
+    neighbor_diameter_m: float = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def model_controlled_separation_formula(self):
+        from app.shared.trajectory.uncertainty_policy import effective_sf_method
+        self.sf_method = effective_sf_method(self.sf_method,self.radius_method,self.model_version,self.settings)
+        return self
 
 
 class ThresholdInput(BaseModel):
@@ -110,10 +135,23 @@ class ThresholdInput(BaseModel):
         return self
 
 
+class NeighborScreeningInput(BaseModel):
+    model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
+    method: str = Field(default='aabb2d', pattern='^(aabb2d|aabb3d|obb3d|capsule3d)$')
+    range_m: float = Field(default=500, ge=0)
+    segment_length_m: float = Field(default=100, ge=1, le=1000)
+
+
+class ScreeningDescriptionInput(BaseModel):
+    survey: SurveyInput
+    error_model: ErrorModelInput = ErrorModelInput()
+    screening: NeighborScreeningInput = NeighborScreeningInput()
+
+
 class CollisionInput(BaseModel):
     # Optional for direct, isolated algorithm tests.  The Java gateway requires
     # this field for production field-scoped collision requests.
-    field_id: int | None = Field(default=None, gt=0)
+    well_group_id: int | None = Field(default=None, gt=0)
     reference_well_id: int | None = Field(default=None, gt=0)
     reference_survey_version_id: int | None = Field(default=None, gt=0)
     neighbor_well_id: int | None = Field(default=None, gt=0)
@@ -130,12 +168,23 @@ class CollisionNeighborInput(SurveyInput):
     """One field-scoped neighbor included in a network scan."""
     well_id: int = Field(gt=0)
     survey_version_id: int = Field(gt=0)
+    stations: list[StationInput] = Field(default_factory=list)
+    geometry_key: str | None = Field(default=None,pattern='^[a-f0-9]{64}$')
+    # Internal gateway encoding: six IEEE754 doubles per canonical station.
+    geometry_f64le_zlib: str | None = Field(default=None,max_length=12_900_000)
+
+    @model_validator(mode='after')
+    def geometry_or_stations(self):
+        if self.geometry_f64le_zlib is not None and (self.stations or not self.canonical_coordinates):
+            raise ValueError('压缩邻井轨迹必须为唯一的归算坐标输入')
+        if not self.stations and not self.geometry_key and not self.geometry_f64le_zlib:raise ValueError('邻井缺少测点及轨迹缓存标识')
+        return self
 
 
 class CollisionNetworkInput(BaseModel):
     """Full-neighbor scan with optional incremental MD window."""
     model_config = ConfigDict(extra="forbid")
-    field_id: int | None = Field(default=None, gt=0)
+    well_group_id: int | None = Field(default=None, gt=0)
     reference_well_id: int = Field(gt=0)
     reference_survey_version_id: int = Field(gt=0)
     reference: SurveyInput
@@ -146,9 +195,17 @@ class CollisionNetworkInput(BaseModel):
     thresholds: ThresholdInput = ThresholdInput()
     incremental_from_md: float | None = Field(default=None, ge=0)
     incremental_to_md: float | None = Field(default=None, ge=0)
+    evaluation_from_md: float | None = Field(default=None, ge=0)
+    evaluation_checkpoints_md: list[float] = Field(default_factory=list, max_length=4)
+    # Trusted gateway requests immutable MD blocks. Old blocks are already
+    # durable in MySQL; only changed blocks cross the live calculation link.
+    profile_mode: str = Field(default='full', pattern='^(full|blocks)$')
+    known_profile_blocks: list[str] = Field(default_factory=list, max_length=20000)
     # Immutable version identities are attached by the Java gateway.  They are
     # kept in the task result for audit and are never interpreted as geometry.
     input_versions: list[dict[str, object]] = Field(default_factory=list, max_length=201)
+    evaluation_context: dict = Field(default_factory=dict)
+    screening: NeighborScreeningInput = NeighborScreeningInput()
 
     @model_validator(mode="after")
     def validate_neighbors(self):
@@ -160,15 +217,31 @@ class CollisionNetworkInput(BaseModel):
         if self.incremental_to_md is not None and self.incremental_from_md is not None \
                 and self.incremental_to_md < self.incremental_from_md:
             raise ValueError("incremental_to_md must be >= incremental_from_md")
+        if any(not math.isfinite(md) or md<self.reference.stations[0].md or md>self.reference.stations[-1].md for md in self.evaluation_checkpoints_md):
+            raise ValueError('评价位置必须位于轨迹范围内')
+        if self.evaluation_from_md is not None and self.evaluation_from_md > self.reference.stations[-1].md:
+            raise ValueError("evaluation_from_md exceeds the reference trajectory")
         return self
 
 
 class ObstacleSurveyInput(SurveyInput):
+    stations: list[StationInput] = Field(default_factory=list)
+    geometry_f64le_zlib: str | None = Field(default=None,max_length=12_900_000)
+
+    @model_validator(mode='after')
+    def geometry_or_stations(self):
+        if self.geometry_f64le_zlib is not None:
+            if self.stations or not self.canonical_coordinates:
+                raise ValueError('压缩邻井轨迹必须为唯一的归算坐标输入')
+        elif not self.stations:
+            raise ValueError('邻井缺少测点')
+        return self
     well_id: int | None = Field(default=None, gt=0)
     survey_version_id: int | None = Field(default=None, gt=0)
 
 
 class TargetInput(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     kind: str = "POINT"
     north: float
     east: float
@@ -179,14 +252,35 @@ class TargetInput(BaseModel):
     shape_north: float | None = Field(default=None, gt=0)
     shape_east: float | None = Field(default=None, gt=0)
     shape_tvd: float | None = Field(default=None, gt=0)
+    radius_m: float | None = Field(default=None, gt=0)
+    longitudinal_tolerance_m: float | None = Field(default=None, gt=0)
+    lateral_tolerance_m: float | None = Field(default=None, gt=0)
+    vertical_tolerance_m: float | None = Field(default=None, gt=0)
+    axis_azimuth_deg: float = 0
+    dip_angle: float = Field(default=0, ge=0, le=90)
+    dip_direction: float = 0
+    plane_tolerance_m: float = Field(default=.001, gt=0)
+
+    @model_validator(mode='after')
+    def complete_target_region(self):
+        tolerances=(self.longitudinal_tolerance_m,self.lateral_tolerance_m,self.vertical_tolerance_m)
+        if any(v is not None for v in tolerances) and not all(v is not None for v in tolerances):
+            raise ValueError('盒体的纵向、横向和上下允许偏差须全部填写')
+        if self.kind.upper()=='CIRCLE' and self.radius_m is None:raise ValueError('圆形靶区须填写半径')
+        return self
+
+
+class PlanningCollisionReviewInput(CollisionNetworkInput):
+    start_md: float = Field(ge=0)
 
 
 class PlanningInput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     # Optional at the pure algorithm boundary; the authenticated Java gateway
     # requires it before forwarding a production planning request.
-    field_id: int | None = Field(default=None, gt=0)
+    well_group_id: int | None = Field(default=None, gt=0)
     well_id: int | None = Field(default=None, gt=0)
+    wellbore_id: int | None = Field(default=None, gt=0)
     current_survey_version_id: int | None = Field(default=None, gt=0)
     target_id: int | None = Field(default=None, gt=0)
     start_md: float = Field(ge=0)
@@ -196,14 +290,18 @@ class PlanningInput(BaseModel):
     start_inclination: float = Field(ge=0, le=180)
     start_azimuth: float
     target: TargetInput
-    solver: str = "SLSQP"
+    solver: str = "ALL"
     # Geometry and segment layout use the native well_control_iscwsa fields in
     # native_options; no application-defined planning scenario is accepted.
+    sliding_curvature_deg_per_30m: float = Field(default=10.0, ge=0, allow_inf_nan=False)
+    composite_curvature_deg_per_30m: float = Field(default=1.0, ge=0, allow_inf_nan=False)
     max_dogleg_deg_per_30m: float = Field(default=6.0, gt=0)
     min_dogleg_deg_per_30m: float = Field(default=0.0, ge=0)
     min_segment_length: float = Field(default=3.0, gt=0)
     max_segment_length: float = Field(default=30.0, gt=0)
     constraint_mode: str = Field(default="GLOBAL", pattern="^(GLOBAL|PER_SEGMENT)$")
+    max_inclination_rate_deg_per_30m: float | None = Field(default=None, gt=0)
+    max_azimuth_rate_deg_per_30m: float | None = Field(default=None, gt=0)
     max_toolface_change_deg: float = Field(default=180.0, ge=0, le=360)
     scan_step: float = Field(default=1.0, gt=0)
     minimum_sf: float = Field(default=1.5, gt=0)
@@ -217,7 +315,7 @@ class PlanningInput(BaseModel):
     )
     centerline_min_distance_m: float = Field(default=5.0, gt=0)
     target_tolerance_m: float = Field(default=0.5, gt=0)
-    target_inclination: float | None = Field(default=None, gt=0, lt=180)
+    target_inclination: float | None = Field(default=None, ge=0, lt=180)
     target_azimuth: float | None = None
     history: SurveyInput | None = None
     segment_bounds: list[dict] = Field(default_factory=list)
@@ -230,6 +328,7 @@ class PlanningInput(BaseModel):
         'arc_segment_model': 'minimum_curvature',
     })
     error_model: ErrorModelInput = ErrorModelInput()
+    screening: NeighborScreeningInput = NeighborScreeningInput()
     obstacles: list[ObstacleSurveyInput] = Field(default_factory=list, max_length=100)
     random_seed: int = 17
     max_iterations: int = Field(default=500, ge=1, le=5000)
@@ -279,10 +378,11 @@ class TrainingStartInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     template: str = Field(min_length=1, max_length=200)
     dataset: str = Field(min_length=1, max_length=500)
-    field_id: int = Field(gt=0)
+    well_group_id: int = Field(gt=0)
     device: str = "auto"
     hyperparameters: dict[str, object] = Field(default_factory=dict)
     base_model_path: str | None = None
+    idempotency_key: str | None = Field(default=None,min_length=1,max_length=200)
 
 
 class InferenceInput(BaseModel):
@@ -299,7 +399,7 @@ class PredictionStartInput(BaseModel):
     prediction_step: float = Field(default=9.0, gt=0, le=1000)
     device: str = "auto"
     model_version: str | None = Field(default=None, max_length=200)
-    field_id: int | None = Field(default=None, gt=0)
+    well_group_id: int | None = Field(default=None, gt=0)
     well_id: int = Field(gt=0)
     survey_version_id: int = Field(gt=0)
     input_file_id: int = Field(gt=0)
@@ -309,16 +409,17 @@ class PredictionStartInput(BaseModel):
 class ReportInput(BaseModel):
     # Standalone FastAPI report tests may omit this value. The authenticated
     # Java gateway requires it for field-scoped exports.
-    field_id: int | None = Field(default=None, gt=0)
+    well_group_id: int | None = Field(default=None, gt=0)
     title: str = Field(default="井眼轨迹评价与规划报告", max_length=200)
     format: str = Field(default="bundle", pattern="^(bundle|all|xlsx|excel|docx|pdf|json)$")
     payload: dict[str, object] = Field(default_factory=dict)
 
 
 class SurveyExportInput(SurveyInput):
-    field_id: int | None = Field(default=None, gt=0)
+    well_group_id: int | None = Field(default=None, gt=0)
     model_config = ConfigDict(populate_by_name=True, extra="forbid")
-    format: str = Field(default="csv", pattern="^(csv|json|witsml)$")
+    format: str = Field(default="csv", pattern="^(csv|json|witsml|witsml141|witsml20|xlsx|sqlite|sqlserver|las|wits0|wits1|wbp)$")
+    metadata: dict[str, str | float | int | bool | dict | list | None] = Field(default_factory=dict, max_length=30)
     # Presets reserve vendor-facing Compass/WellPlan labels without changing
     # the canonical N/E/TVD data contract.  ``field_mapping`` allows a site to
     # provide its exact licensed export labels when a preset is insufficient.
@@ -327,7 +428,7 @@ class SurveyExportInput(SurveyInput):
     # shadow BaseModel.schema and does not emit a Pydantic warning.
     export_schema: str = Field(
         default="CANONICAL",
-        pattern="^(CANONICAL|COMPASS|WELLPLAN)$",
+        pattern="^(CANONICAL|COMPASS|WELLPLAN|DRILLPLAN|LANDMARK)$",
         validation_alias=AliasChoices("schema", "export_schema"),
         serialization_alias="schema",
     )

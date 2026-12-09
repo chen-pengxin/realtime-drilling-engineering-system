@@ -126,9 +126,12 @@ def test_asset_locator_does_not_allow_arbitrary_files(asset):
 
 
 DATASET=Path(os.environ.get('DRILLING_SOURCE_DATASET','/Users/ermoon/Desktop/系统启动/系统实现/数据集'))
+HAS_COMPASS_DESIGN=any(DATASET.rglob('*F-1 A rev0_PLAN.pdf'))
+HAS_COMPASS_ACTUAL=any(DATASET.rglob('*F-14_ACTUAL.pdf'))
+HAS_WELL_SUMMARY=any(DATASET.rglob('Well Summary F-3.pdf'))
 
 
-@pytest.mark.skipif(not DATASET.exists(),reason='Original engineering dataset is not installed')
+@pytest.mark.skipif(not HAS_COMPASS_DESIGN,reason='Original engineering dataset is not installed')
 def test_real_compass_design_all_tables_and_cross_page_survey():
     path=next(DATASET.rglob('*F-1 A rev0_PLAN.pdf'));result=inspect_document(path)
     trajectory=result['trajectories'][0];blocks=result['document']['blocks']
@@ -144,7 +147,7 @@ def test_real_compass_design_all_tables_and_cross_page_survey():
     assert next(b for b in blocks if b['semantic_type']=='MAGNETICS')['records'][0]['declination']==-1.14
 
 
-@pytest.mark.skipif(not DATASET.exists(),reason='Original engineering dataset is not installed')
+@pytest.mark.skipif(not HAS_COMPASS_ACTUAL,reason='Original engineering dataset is not installed')
 def test_real_compass_actual_polygon_vertices_and_tools():
     result=inspect_document(next(DATASET.rglob('*F-14_ACTUAL.pdf')))
     assert len(result['trajectories'][0]['rows'])==93
@@ -156,7 +159,7 @@ def test_real_compass_actual_polygon_vertices_and_tools():
     assert len(tools['records'])==3 and tools['records'][0]['to_md']==2655.9
 
 
-@pytest.mark.skipif(not DATASET.exists(),reason='Original engineering dataset is not installed')
+@pytest.mark.skipif(not HAS_WELL_SUMMARY,reason='Original engineering dataset is not installed')
 def test_real_well_summary_without_surveys_still_has_five_plans():
     result=inspect_document(next(DATASET.rglob('Well Summary F-3.pdf')))
     assert result['status']=='PARSED' and result['trajectories']==[]

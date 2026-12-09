@@ -31,14 +31,14 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.utils.ShiroUtils;
 
-/** Field-scoped file storage, version metadata and download authorization. */
+/** Well-group-scoped file storage, version metadata and download authorization. */
 @RestController
-@RequestMapping("/api/drilling/fields/{fieldId}/files")
+@RequestMapping("/api/drilling/well-groups/{wellGroupId}/files")
 @RequiresAuthentication
 public class DrillingFileController
 {
     private static final Set<String> CATEGORIES = Set.of("DATASET", "SURVEY", "MODEL", "REPORT", "TEMPLATE", "OTHER");
-    private static final Set<String> EXTENSIONS = Set.of("csv", "tsv", "txt", "xlsx", "xls", "sqlite", "db", "xml", "witsml", "json", "py", "zip", "pt", "pth", "onnx", "docx", "doc", "wps", "pdf", "", "asc", "dat", "mwd", "survey", "jpg", "tif", "md");
+    private static final Set<String> EXTENSIONS = Set.of("las", "wits", "lis", "wbp", "sqlite3", "csv", "tsv", "txt", "xlsx", "xls", "sqlite", "db", "xml", "witsml", "json", "py", "zip", "pt", "pth", "onnx", "docx", "doc", "wps", "pdf", "", "asc", "dat", "mwd", "survey", "jpg", "tif", "md");
     private final JdbcTemplate jdbc;
     private final DrillingObjectStorage objectStorage;
 
@@ -59,32 +59,32 @@ public class DrillingFileController
 
     @GetMapping
     @RequiresPermissions("drilling:file:list")
-    public List<Map<String,Object>> list(@PathVariable Long fieldId,
+    public List<Map<String,Object>> list(@PathVariable Long wellGroupId,
                                          @RequestParam(required=false) String category,
                                          @RequestParam(defaultValue="false") boolean templates)
     {
-        requireFieldAccess(fieldId);
+        requireWellGroupAccess(wellGroupId);
         String normalized = category == null || category.isBlank() ? null : category.toUpperCase(Locale.ROOT);
         return jdbc.queryForList("""
-                SELECT file_id, field_id, file_category, business_type, original_name, display_name, object_key, content_type,
-                       file_size, sha256, version_no, parent_file_id, is_template, status, create_by, create_time
-                  FROM data_file
-                 WHERE field_id=? AND status='ACTIVE' AND (? IS NULL OR file_category=?)
+                SELECT file_id, well_group_id, file_category, business_type, original_name, display_name, object_key, content_type,
+                       file_size, sha256, edition_no, system_name, file_format, is_template, status, create_by, create_time
+                  FROM @@FILE_SQL_FILES@@ data_file
+                 WHERE well_group_id=? AND status='ACTIVE' AND (? IS NULL OR file_category=?)
                    AND is_template=?
                  ORDER BY create_time DESC, file_id DESC
-                """, fieldId, normalized, normalized, templates ? "1" : "0");
+                """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES), wellGroupId, normalized, normalized, templates ? "1" : "0");
     }
 
     @PostMapping
     @RequiresPermissions("drilling:file:upload")
     @Transactional
-    public Map<String,Object> upload(@PathVariable Long fieldId, @RequestPart("file") MultipartFile file,
+    public Map<String,Object> upload(@PathVariable Long wellGroupId, @RequestPart("file") MultipartFile file,
                                      @RequestParam(defaultValue="DATASET") String category,
                                      @RequestParam(required=false) String businessType,
                                      @RequestParam(required=false) Long parentFileId,
                                      @RequestParam(defaultValue="false") boolean template) throws IOException
     {
-        requireFieldRole(fieldId, "OWNER", "ENGINEER");
+        requireWellGroupRole(wellGroupId, "OWNER", "ENGINEER");
         if (file == null || file.isEmpty()) throw new IllegalArgumentException("file is empty");
         String group = category.trim().toUpperCase(Locale.ROOT);
         if (!CATEGORIES.contains(group)) throw new IllegalArgumentException("unsupported file category");
@@ -94,14 +94,14 @@ public class DrillingFileController
         Map<String,Object> parent = null;
         if (parentFileId != null)
         {
-            parent = jdbc.query("SELECT file_id, field_id, file_category, original_name, version_no FROM data_file WHERE file_id=? AND field_id=? AND status='ACTIVE'",
+            parent = jdbc.query("SELECT file_id, well_group_id, file_category, original_name, version_no FROM "+FileSql.FILES+" data_file WHERE file_id=? AND "+FileSql.inGroup("data_file")+" AND status='ACTIVE'",
                     rs -> rs.next() ? Map.of("fileId", rs.getLong("file_id"), "category", rs.getString("file_category"), "name", rs.getString("original_name"), "version", rs.getInt("version_no")) : null,
-                    parentFileId, fieldId);
+                    parentFileId, wellGroupId);
             if (parent == null) throw new IllegalArgumentException("parent file is not accessible in this field");
             if (!group.equals(parent.get("category"))) throw new IllegalArgumentException("file versions must keep the same category");
         }
 
-        Path fieldRoot = Path.of(RuoYiConfig.getProfile(), "drilling-files", String.valueOf(fieldId)).toAbsolutePath().normalize();
+        Path fieldRoot = Path.of(RuoYiConfig.getProfile(), "drilling-files", String.valueOf(wellGroupId)).toAbsolutePath().normalize();
         Files.createDirectories(fieldRoot);
         Path temporary = Files.createTempFile(fieldRoot, ".upload-", ".tmp");
         String hash;
@@ -131,7 +131,7 @@ public class DrillingFileController
         {
             Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING);
         }
-        String objectKey = "drilling-files/" + fieldId + "/" + storedName;
+        String objectKey = "drilling-files/" + wellGroupId + "/" + storedName;
         // Keep the profile copy for local development and disaster recovery,
         // while uploading the same immutable key to MinIO when configured.
         // A failed object upload aborts the metadata transaction and removes
@@ -157,12 +157,12 @@ public class DrillingFileController
         try
         {
             jdbc.update("""
-                    INSERT INTO data_file(field_id, owner_user_id, file_category, business_type, original_name,
-                        object_key, content_type, file_size, sha256, version_no, parent_file_id, is_template,
+                    INSERT INTO data_file(well_group_id, owner_user_id, file_category, business_type, original_name,
+                        object_key, content_type, file_size, sha256, edition_no, system_name, file_format, is_template,
                         status, create_by)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?, 'ACTIVE',?)
-                    """, fieldId, ShiroUtils.getUserId(), group, businessType, originalName, objectKey,
-                    file.getContentType(), Files.size(destination), hash, version, parentFileId,
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?, 'ACTIVE',?)
+                    """, wellGroupId, ShiroUtils.getUserId(), group, businessType, originalName, objectKey,
+                    file.getContentType(), Files.size(destination), hash, version, originalName+" ["+UUID.randomUUID().toString().substring(0,8)+"]", extension,
                     template ? "1" : "0", ShiroUtils.getLoginName());
         }
         catch (RuntimeException ex)
@@ -175,15 +175,15 @@ public class DrillingFileController
             }
             throw ex;
         }
-        return jdbc.queryForMap("SELECT file_id, field_id, file_category, business_type, original_name, display_name, content_type, file_size, sha256, version_no, parent_file_id, is_template, status, create_by, create_time FROM data_file WHERE object_key=?", objectKey);
+        return jdbc.queryForMap("SELECT file_id, well_group_id, file_category, business_type, original_name, display_name, content_type, file_size, sha256, edition_no, system_name, file_format, is_template, status, create_by, create_time FROM "+FileSql.FILES+" data_file WHERE object_key=?", objectKey);
     }
 
     @GetMapping("/{fileId}/download")
     @RequiresPermissions("drilling:file:list")
-    public ResponseEntity<InputStreamResource> download(@PathVariable Long fieldId, @PathVariable Long fileId) throws IOException
+    public ResponseEntity<InputStreamResource> download(@PathVariable Long wellGroupId, @PathVariable Long fileId) throws IOException
     {
-        requireFieldAccess(fieldId);
-        Map<String,Object> row = jdbc.queryForMap("SELECT original_name, object_key, content_type FROM data_file WHERE file_id=? AND field_id=? AND status='ACTIVE'", fileId, fieldId);
+        requireWellGroupAccess(wellGroupId);
+        Map<String,Object> row = jdbc.queryForMap("SELECT original_name, object_key, content_type FROM "+FileSql.FILES+" data_file WHERE file_id=? AND "+FileSql.inGroup("data_file")+" AND status='ACTIVE'", fileId, wellGroupId);
         // Ownership can be corrected without moving immutable archived bytes.
         // The exact file/field authorization above remains authoritative.
         Path root = Path.of(RuoYiConfig.getProfile(), "drilling-files").toAbsolutePath().normalize();
@@ -221,9 +221,9 @@ public class DrillingFileController
     }
 
     /** Read an authorized immutable source object for an internal export. */
-    public byte[] readBytes(Long fieldId, Long fileId) throws IOException
+    public byte[] readBytes(Long wellGroupId, Long fileId) throws IOException
     {
-        ResponseEntity<InputStreamResource> response = download(fieldId, fileId);
+        ResponseEntity<InputStreamResource> response = download(wellGroupId, fileId);
         InputStreamResource resource = response.getBody();
         if (resource == null) throw new IOException("file content is missing");
         try (InputStream input = resource.getInputStream())
@@ -235,26 +235,26 @@ public class DrillingFileController
     @DeleteMapping("/{fileId}")
     @RequiresPermissions("drilling:file:remove")
     @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
-    public void archive(@PathVariable Long fieldId, @PathVariable Long fileId)
+    public void archive(@PathVariable Long wellGroupId, @PathVariable Long fileId)
     {
-        requireFieldRole(fieldId, "OWNER", "ENGINEER");
-        Map<String, Object> row = jdbc.query("SELECT object_key FROM data_file WHERE file_id=? AND field_id=? AND status='ACTIVE'",
-                rs -> rs.next() ? Map.of("objectKey", rs.getString(1)) : null, fileId, fieldId);
+        requireWellGroupRole(wellGroupId, "OWNER", "ENGINEER");
+        Map<String, Object> row = jdbc.query("SELECT object_key FROM "+FileSql.FILES+" data_file WHERE file_id=? AND "+FileSql.inGroup("data_file")+" AND status='ACTIVE'",
+                rs -> rs.next() ? Map.of("objectKey", rs.getString(1)) : null, fileId, wellGroupId);
         if (row == null) return;
         EngineeringUsageGuard.requireFileUnused(jdbc,fileId);
-        jdbc.update("UPDATE data_file SET status='DELETED' WHERE file_id=? AND field_id=? AND status='ACTIVE'",fileId,fieldId);
-        jdbc.update("UPDATE drilling_engineering_document_file df JOIN drilling_source_document s ON s.source_id=df.source_id SET df.usage_state='DELETED' WHERE s.file_id=?",fileId);
+        jdbc.update("UPDATE data_file SET status='DELETED',file_status='DELETED',updated_at=NOW() WHERE file_id=? AND status='ACTIVE'",fileId);
+        jdbc.update("DELETE FROM drilling_file_parse_cache WHERE file_id=?",fileId);
         // Original bytes are retained for recovery and historical traceability.
     }
 
-    private void requireFieldAccess(Long fieldId)
+    private void requireWellGroupAccess(Long wellGroupId)
     {
-        com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(fieldId);
+        com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(wellGroupId);
     }
 
-    private void requireFieldRole(Long fieldId, String... roles)
+    private void requireWellGroupRole(Long wellGroupId, String... roles)
     {
-        com.ruoyi.framework.security.DrillingDataScope.current().requireRole(fieldId, roles);
+        com.ruoyi.framework.security.DrillingDataScope.current().requireRole(wellGroupId, roles);
     }
 
     static String safeName(String input)
@@ -279,20 +279,26 @@ public class DrillingFileController
     @PutMapping("/{fileId}/display-name")
     @RequiresPermissions("drilling:file:upload")
     @Transactional
-    public Map<String,Object> renameDisplayName(@PathVariable Long fieldId, @PathVariable Long fileId,
+    public Map<String,Object> renameDisplayName(@PathVariable Long wellGroupId, @PathVariable Long fileId,
                                                 @RequestBody Map<String,Object> body) {
-        requireFieldRole(fieldId,"OWNER","ENGINEER");
+        requireWellGroupRole(wellGroupId,"OWNER","ENGINEER");
         if (!body.containsKey("expectedDisplayName")) throw new IllegalArgumentException("请先刷新文件名称");
-        var rows=jdbc.queryForList("SELECT file_id,original_name,display_name FROM data_file WHERE file_id=? AND field_id=? AND status='ACTIVE' FOR UPDATE",fileId,fieldId);
-        if(rows.isEmpty())throw new IllegalArgumentException("文件不属于当前井场或已归档");
+        var rows=jdbc.queryForList("SELECT file_id,original_name,system_name,node_id,edition_no FROM "+FileSql.FILES+" f WHERE file_id=? AND "+FileSql.inGroup("f")+" AND status='ACTIVE'",fileId,wellGroupId);
+        if(rows.isEmpty())throw new IllegalArgumentException("文件不属于当前井组或已归档");
         var row=rows.get(0);
-        if(!java.util.Objects.toString(row.get("display_name"),"").equals(java.util.Objects.toString(body.get("expectedDisplayName"),"")))
-            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"系统名称已更新，请刷新后重试");
-        String displayName=validateDisplayName(java.util.Objects.toString(body.get("displayName"),""));
-        jdbc.update("UPDATE data_file SET display_name=? WHERE file_id=?",displayName,fileId);
-        jdbc.update("INSERT INTO drilling_audit_log(field_id,user_id,action,resource_type,resource_id,detail_json) VALUES(?,?,'RENAME_FILE_DISPLAY','FILE',?,?)",fieldId,ShiroUtils.getUserId(),fileId,com.alibaba.fastjson.JSON.toJSONString(Map.of("originalName",row.get("original_name"),"previousDisplayName",java.util.Objects.toString(row.get("display_name"),""),"displayName",java.util.Objects.toString(displayName,""))));
-        return jdbc.queryForMap("SELECT file_id,original_name,display_name FROM data_file WHERE file_id=?",fileId);
+        jdbc.queryForList("SELECT file_id FROM data_file WHERE file_id=? FOR UPDATE",fileId);
+        String previous=jdbc.queryForObject("SELECT system_name FROM data_file WHERE file_id=?",String.class,fileId);
+        if(!java.util.Objects.equals(previous,body.get("expectedDisplayName")))throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"系统名称已更新，请刷新后重试");
+        String name=validateDisplayName(java.util.Objects.toString(body.get("displayName"),""));
+        if(name==null)throw new IllegalArgumentException("文件名称不能为空");
+        var node=SourceRegistryController.id(row.get("node_id"));FileMetadata.lock(jdbc,node);
+        Integer count=jdbc.queryForObject("SELECT COUNT(*) FROM "+FileSql.FILES+" f WHERE node_id=? AND system_name=? AND file_id<>?",Integer.class,node,name,fileId);
+        if(count>0)throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"同一工程层级的文件系统名称已存在");
+        jdbc.update("UPDATE data_file SET system_name=?,updated_at=NOW() WHERE file_id=?",name,fileId);
+        jdbc.update("INSERT INTO drilling_operation_log(well_group_id,user_id,action,resource_type,resource_id,detail_json) VALUES(?,?,'RENAME_FILE_DISPLAY','FILE',?,?)",wellGroupId,ShiroUtils.getUserId(),fileId,com.alibaba.fastjson.JSON.toJSONString(Map.of("previousDisplayName",previous,"displayName",name)));
+        return Map.of("file_id",fileId,"document_id",fileId,"original_name",row.get("original_name"),"display_name",name);
     }
+
     private static String extension(String name) { int dot = name.lastIndexOf('.'); return dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT); }
     private static MediaType parseMediaType(String value) { try { return MediaType.parseMediaType(value); } catch (IllegalArgumentException e) { return MediaType.APPLICATION_OCTET_STREAM; } }
 }

@@ -10,7 +10,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class EngineeringConfigService {
   private final JdbcTemplate db;
+  @org.springframework.beans.factory.annotation.Autowired(required=false) private AutomationOutbox automation;
   private volatile Map<String,Object> currentCache;
+  private final Map<Long,Map<String,Object>> revisions=Collections.synchronizedMap(new LinkedHashMap<>(64,.75f,true){
+    protected boolean removeEldestEntry(Map.Entry<Long,Map<String,Object>> e){return size()>256;}
+  });
   public EngineeringConfigService(JdbcTemplate db) { this.db=db; }
 
   @jakarta.annotation.PostConstruct
@@ -27,17 +31,32 @@ public class EngineeringConfigService {
 
   public Map<String,Object> current() {
     Map<String,Object> cached=currentCache;
-    if (cached!=null) return new LinkedHashMap<>(cached);
+    Long latest=db.queryForObject("SELECT MAX(config_version) FROM drilling_engineering_config",Long.class);
+    if (cached!=null && Objects.equals(String.valueOf(cached.get("config_version")),String.valueOf(latest))) return new LinkedHashMap<>(cached);
     Map<String,Object> loaded=db.queryForMap("SELECT * FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1");
     currentCache=new LinkedHashMap<>(loaded);
     return new LinkedHashMap<>(loaded);
   }
   public Map<String,Object> defaults() { return DrillingAlgorithmDefaults.merged(current().get("algorithm_defaults_json")); }
 
-  /** Coordinates are legacy field defaults only; numerical policy comes from the shared revision. */
-  public Map<String,Object> effective(Map<String,Object> field) {
-    var result=new LinkedHashMap<String,Object>(field);
+  boolean computationMatches(Object previous,Object current,String stage){
+    if(previous==null||current==null)return false;
+    if(String.valueOf(previous).equals(String.valueOf(current)))return true;
+    var a=revision(previous);var b=revision(current);
+    return a!=null&&b!=null&&EngineeringComputationConfig.matches(a,b,stage);
+  }
+  private Map<String,Object> revision(Object version){
+    Long id=Long.valueOf(version.toString());var cached=revisions.get(id);if(cached!=null)return cached;
+    var rows=db.queryForList("SELECT algorithm_defaults_json FROM drilling_engineering_config WHERE config_version=?",id);
+    if(rows.isEmpty())return null;
+    var defaults=DrillingAlgorithmDefaults.merged(rows.get(0).get("algorithm_defaults_json"));revisions.put(id,defaults);return defaults;
+  }
+
+  /** All engineering policy comes from the same system configuration revision. */
+  public Map<String,Object> effective() {
+    var result=new LinkedHashMap<String,Object>();
     var common=current();
+    result.put("config_version",common.get("config_version"));
     result.put("engineering_config_version",common.get("config_version"));
     result.put("algorithm_defaults_json",DrillingAlgorithmDefaults.snapshot(common.get("algorithm_defaults_json")));
     return result;
@@ -45,11 +64,16 @@ public class EngineeringConfigService {
 
   @Transactional
   public Map<String,Object> save(Object defaults, Long expected, String by) {
+    AutomationPolicy.validate(SourceRegistryController.obj(SourceRegistryController.obj(defaults).get("automation")));
     var active=db.queryForMap("SELECT * FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1 FOR UPDATE");
     if (expected==null || ((Number)active.get("config_version")).longValue()!=expected)
       throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"工程参数已更新，请刷新后重试");
-    db.update("INSERT INTO drilling_engineering_config(algorithm_defaults_json,create_by) VALUES(?,?)",DrillingAlgorithmDefaults.snapshot(defaults),by);
+    var next=DrillingAlgorithmDefaults.merged(defaults);
+    AlarmEvaluationRange.validatePredictionScope(SourceRegistryController.obj(next.get("automation")),SourceRegistryController.obj(next.get("prediction")));
+    boolean calculationChanged=!EngineeringComputationConfig.matches(DrillingAlgorithmDefaults.merged(active.get("algorithm_defaults_json")),next,null);
+    db.update("INSERT INTO drilling_engineering_config(algorithm_defaults_json,create_by) VALUES(?,?)",DrillingAlgorithmDefaults.snapshot(next),by);
     currentCache=null;
+    if(calculationChanged&&automation!=null)automation.policyChanged();
     return current();
   }
 
@@ -62,5 +86,17 @@ public class EngineeringConfigService {
     prediction.put("modelVersionId",modelId);
     db.update("INSERT INTO drilling_engineering_config(algorithm_defaults_json,create_by) VALUES(?,'incremental-learning')",JSON.toJSONString(defaults));
     currentCache=null;
+    if(automation!=null)automation.modelChanged();
   }
+  @Transactional
+  public void activateAttitudeModel(String next){
+    var active=db.queryForMap("SELECT * FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1 FOR UPDATE");
+    var defaults=DrillingAlgorithmDefaults.merged(active.get("algorithm_defaults_json"));
+    var prediction=SourceRegistryController.obj(defaults.get("prediction"));
+    if(!BuiltinAttitudeService.selected(prediction)||Objects.equals(prediction.getOrDefault("activeRuntimeVersion","att_t2_des_v1"),next))return;
+    prediction.put("activeRuntimeVersion",next);defaults.put("prediction",prediction);
+    db.update("INSERT INTO drilling_engineering_config(algorithm_defaults_json,create_by) VALUES(?,'model-repository')",JSON.toJSONString(defaults));currentCache=null;
+    if(automation!=null)automation.modelChanged();
+  }
+
 }

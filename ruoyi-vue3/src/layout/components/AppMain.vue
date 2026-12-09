@@ -2,7 +2,7 @@
   <section class="app-main">
     <router-view v-slot="{ Component, route }">
       <transition name="fade-transform" mode="out-in">
-        <keep-alive :include="layout.platform.cache === 'false' ? [] : tagsViewStore.cachedViews">
+        <keep-alive :include="cachedViewNames">
           <component v-if="!route.meta.link" :is="Component" :key="route.path"/>
         </keep-alive>
       </transition>
@@ -17,10 +17,12 @@ import copyright from "./Copyright/index"
 import iframeToggle from "./IframeToggle/index"
 import useTagsViewStore from '@/store/modules/tagsView'
 
-import useSettingsStore from '@/store/modules/settings'
-const layout = useSettingsStore()
 const route = useRoute()
 const tagsViewStore = useTagsViewStore()
+const cachedViewNames = computed(() => {
+  const drillingNames = new Set(tagsViewStore.visitedViews.filter(view => view.path?.startsWith('/drilling')).map(view => view.name))
+  return tagsViewStore.cachedViews.filter(name => !drillingNames.has(name))
+})
 
 onMounted(() => {
   addIframe()

@@ -47,7 +47,7 @@ def test_all_native_sf_methods_execute(method,tmp_path,monkeypatch):
     monkeypatch.setenv('DRILLING_SCAN_CACHE',str(tmp_path/'cache.db'))
     a=compute_minimum_curvature([(0,1,0),(100,10,20)])
     b=compute_minimum_curvature([(0,1,0),(100,10,20)],(0,10,0))
-    r=scan_pair(a,b,step=10,error_model=ErrorModelConfig(sf_method=method))
+    r=scan_pair(a,b,step=10,error_model=ErrorModelConfig(sf_method=method,radius_method='legacy'))
     assert r.sf is not None and r.sf>=0
     assert r.error_model['sf_method']==method
 

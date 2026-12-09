@@ -15,7 +15,7 @@ public class GpuMonitorService {
   private final HttpClient client =
       HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(2)).build();
 
-  @Value("${drilling.algorithm.url:http://localhost:8000}")
+  @Value("${drilling.training.url:${drilling.algorithm.url:http://localhost:8000}}")
   private String algorithmUrl;
 
   private volatile Map<String, Object> local;
@@ -26,7 +26,7 @@ public class GpuMonitorService {
     try {
       HttpResponse<String> response =
           client.send(
-              HttpRequest.newBuilder(
+              com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(
                       URI.create(algorithmUrl.replaceAll("/+$", "") + "/api/algorithm/resources"))
                   .timeout(Duration.ofSeconds(6))
                   .GET()

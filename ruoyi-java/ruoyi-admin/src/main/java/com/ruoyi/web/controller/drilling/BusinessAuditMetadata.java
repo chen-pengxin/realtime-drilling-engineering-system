@@ -6,7 +6,7 @@ import com.alibaba.fastjson.JSON;
 /** Shared projection for domain events whose source may be an entire form or uploaded object. */
 public final class BusinessAuditMetadata {
   private BusinessAuditMetadata() {}
-  private static final Set<String> IDS = Set.of("fieldId","wellId","wellboreId","revisionId","documentId","nodeId",
+  private static final Set<String> IDS = Set.of("wellGroupId","well_group_id","fieldId","wellId","wellboreId","revisionId","documentId","nodeId",
       "versionId","dataVersionId","extractionId","sourceId","previousVersionId","parentVersionId","source","previous",
       "editionNo","well_id","wellbore_id","node_id","field_id","version_no","previous_version","config_version","file_id","version");
   private static final Set<String> CODES = Set.of("kind","type","status","format","revisionType","before","after");

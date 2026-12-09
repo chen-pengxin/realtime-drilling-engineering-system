@@ -19,7 +19,7 @@ import jakarta.annotation.PostConstruct;
 
 /**
  * 登录密码方法
- * 
+ *
  * @author ruoyi
  */
 @Component

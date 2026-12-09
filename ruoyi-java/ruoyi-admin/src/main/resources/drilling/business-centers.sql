@@ -1,42 +1,93 @@
 -- Six field-scoped business centers. Original task/version/alert tables remain authoritative.
-CREATE TABLE IF NOT EXISTS drilling_center_snapshot (
- task_type VARCHAR(32) NOT NULL, source_id BIGINT NOT NULL, field_id BIGINT NOT NULL,
- input_json JSON NOT NULL, config_snapshot_json JSON NULL,
- started_at DATETIME(3) NULL, finished_at DATETIME(3) NULL,
- PRIMARY KEY(task_type,source_id), KEY idx_center_snapshot_field(field_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-CREATE TABLE IF NOT EXISTS drilling_center_execution (
- execution_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, field_id BIGINT NOT NULL,
+CREATE TABLE IF NOT EXISTS drilling_task_run (
+ execution_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, well_group_id BIGINT NOT NULL,
  well_id BIGINT NULL, task_type VARCHAR(32) NOT NULL, source_id BIGINT NULL,
  status VARCHAR(32) NOT NULL DEFAULT 'RUNNING', input_json JSON NOT NULL,
- config_snapshot_json JSON NULL, result_json JSON NULL, error_message VARCHAR(1000) NULL,
+ config_json JSON NULL, result_json JSON NULL, error_message VARCHAR(1000) NULL,
  create_by VARCHAR(64) NOT NULL, create_time DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
- finish_time DATETIME(3) NULL, KEY idx_center_execution(field_id,source_id,status)
+ finish_time DATETIME(3) NULL, UNIQUE KEY uk_task_run_source(task_type,source_id),KEY idx_task_run_field(well_group_id,source_id,status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 CREATE TABLE IF NOT EXISTS drilling_center_origin (
  origin_type VARCHAR(32) NOT NULL, origin_key VARCHAR(190) NOT NULL,
- field_id BIGINT NOT NULL, resource_id BIGINT NOT NULL,
- PRIMARY KEY(origin_type,origin_key), KEY idx_center_origin_field(field_id)
+ well_group_id BIGINT NOT NULL, resource_id BIGINT NOT NULL,
+ PRIMARY KEY(origin_type,origin_key), KEY idx_center_origin_field(well_group_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 CREATE TABLE IF NOT EXISTS drilling_center_report (
- report_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, field_id BIGINT NOT NULL,
+ report_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, well_group_id BIGINT NOT NULL,
  title VARCHAR(128) NOT NULL, report_type VARCHAR(32) NOT NULL, source_key VARCHAR(128) NULL,
  format VARCHAR(16) NOT NULL, status VARCHAR(16) NOT NULL DEFAULT 'READY',
  object_key VARCHAR(512) NOT NULL, content_type VARCHAR(128) NOT NULL,
  file_size BIGINT NOT NULL, sha256 CHAR(64) NOT NULL, snapshot_json JSON NOT NULL,
  create_by VARCHAR(64) NOT NULL, create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  archived_by VARCHAR(64) NULL, archived_at DATETIME NULL,
- KEY idx_center_report_field(field_id,status,create_time),
- CONSTRAINT fk_center_report_field FOREIGN KEY(field_id) REFERENCES drilling_field(field_id)
+ KEY idx_center_report_field(well_group_id,status,create_time),
+ CONSTRAINT fk_center_report_field FOREIGN KEY(well_group_id) REFERENCES drilling_well_group(well_group_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 CREATE TABLE IF NOT EXISTS drilling_connector_run (
  run_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, connector_id BIGINT NOT NULL,
- field_id BIGINT NOT NULL, outcome VARCHAR(16) NOT NULL, record_count INT NOT NULL DEFAULT 0,
- survey_version_id BIGINT NULL, message VARCHAR(500) NULL,
+ well_group_id BIGINT NOT NULL, outcome VARCHAR(16) NOT NULL, record_count INT NOT NULL DEFAULT 0,
+ survey_version_id BIGINT NULL, message VARCHAR(500) NULL, timings_json JSON NULL,
+ received_count INT NOT NULL DEFAULT 0, sent_count INT NOT NULL DEFAULT 0,
+ acknowledged_count INT NOT NULL DEFAULT 0, parsed_count INT NOT NULL DEFAULT 0,
+ invalid_count INT NOT NULL DEFAULT 0, duplicate_count INT NOT NULL DEFAULT 0,
+ isolated_count INT NOT NULL DEFAULT 0, backfill_count INT NOT NULL DEFAULT 0,
+ completeness_ratio DECIMAL(8,6) NULL DEFAULT NULL,
+ parse_success_ratio DECIMAL(8,6) NULL DEFAULT NULL,
+ latency_avg_ms DECIMAL(14,3) NULL,
+ latency_p50_ms DECIMAL(14,3) NULL, latency_p95_ms DECIMAL(14,3) NULL,
+ reconnect_count INT NOT NULL DEFAULT 0, source_time_skew_ms DECIMAL(14,3) NULL,
+ memory_start_bytes BIGINT NULL, memory_end_bytes BIGINT NULL,
+ memory_growth_ratio DECIMAL(12,8) NULL, retention_until DATETIME NULL,
  create_by VARCHAR(64) NOT NULL, create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  KEY idx_connector_run(connector_id,create_time),
  CONSTRAINT fk_connector_run FOREIGN KEY(connector_id) REFERENCES drilling_realtime_connector(connector_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+SET @connector_field_ddl = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='drilling_connector_run' AND column_name='well_group_id')=0,'ALTER TABLE drilling_connector_run ADD COLUMN well_group_id BIGINT NULL','SELECT 1');
+PREPARE connector_field_stmt FROM @connector_field_ddl;
+EXECUTE connector_field_stmt;
+DEALLOCATE PREPARE connector_field_stmt;
+UPDATE drilling_connector_run r JOIN drilling_realtime_connector c ON c.connector_id=r.connector_id SET r.well_group_id=c.well_group_id WHERE r.well_group_id IS NULL;
+SET @connector_field_required_ddl = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='drilling_connector_run' AND column_name='well_group_id' AND is_nullable='YES')=1,'ALTER TABLE drilling_connector_run MODIFY COLUMN well_group_id BIGINT NOT NULL','SELECT 1');
+PREPARE connector_field_required_stmt FROM @connector_field_required_ddl;
+EXECUTE connector_field_required_stmt;
+DEALLOCATE PREPARE connector_field_required_stmt;
+
+SET @connector_timing_ddl = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='drilling_connector_run' AND column_name='timings_json')=0,'ALTER TABLE drilling_connector_run ADD COLUMN timings_json JSON NULL','SELECT 1');
+PREPARE connector_timing_stmt FROM @connector_timing_ddl;
+EXECUTE connector_timing_stmt;
+DEALLOCATE PREPARE connector_timing_stmt;
+
+-- V70: durable connector quality and performance ledger.  Every statement is
+-- idempotent because this script is executed during application bootstrap.
+SET @connector_quality_ddl = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='drilling_connector_run' AND column_name='received_count')=0,
+ 'ALTER TABLE drilling_connector_run ADD COLUMN received_count INT NOT NULL DEFAULT 0, ADD COLUMN sent_count INT NOT NULL DEFAULT 0, ADD COLUMN acknowledged_count INT NOT NULL DEFAULT 0, ADD COLUMN parsed_count INT NOT NULL DEFAULT 0, ADD COLUMN invalid_count INT NOT NULL DEFAULT 0, ADD COLUMN duplicate_count INT NOT NULL DEFAULT 0, ADD COLUMN isolated_count INT NOT NULL DEFAULT 0, ADD COLUMN backfill_count INT NOT NULL DEFAULT 0, ADD COLUMN completeness_ratio DECIMAL(8,6) NULL DEFAULT NULL, ADD COLUMN parse_success_ratio DECIMAL(8,6) NULL DEFAULT NULL, ADD COLUMN latency_avg_ms DECIMAL(14,3) NULL, ADD COLUMN latency_p50_ms DECIMAL(14,3) NULL, ADD COLUMN latency_p95_ms DECIMAL(14,3) NULL, ADD COLUMN reconnect_count INT NOT NULL DEFAULT 0, ADD COLUMN source_time_skew_ms DECIMAL(14,3) NULL, ADD COLUMN memory_start_bytes BIGINT NULL, ADD COLUMN memory_end_bytes BIGINT NULL, ADD COLUMN memory_growth_ratio DECIMAL(12,8) NULL, ADD COLUMN retention_until DATETIME NULL', 'SELECT 1');
+PREPARE connector_quality_stmt FROM @connector_quality_ddl;
+EXECUTE connector_quality_stmt;
+DEALLOCATE PREPARE connector_quality_stmt;
+SET @connector_avg_latency_ddl = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='drilling_connector_run' AND column_name='latency_avg_ms')=0,'ALTER TABLE drilling_connector_run ADD COLUMN latency_avg_ms DECIMAL(14,3) NULL','SELECT 1');
+PREPARE connector_avg_latency_stmt FROM @connector_avg_latency_ddl;
+EXECUTE connector_avg_latency_stmt;
+DEALLOCATE PREPARE connector_avg_latency_stmt;
+ALTER TABLE drilling_connector_run MODIFY COLUMN completeness_ratio DECIMAL(8,6) NULL DEFAULT NULL, MODIFY COLUMN parse_success_ratio DECIMAL(8,6) NULL DEFAULT NULL;
+UPDATE drilling_connector_run SET completeness_ratio=NULL,parse_success_ratio=NULL WHERE received_count=0 AND sent_count=0 AND acknowledged_count=0 AND parsed_count=0;
+INSERT INTO sys_config(config_name,config_key,config_value,config_type,create_by,create_time,remark)
+SELECT '连接器运行日志保留天数','drilling.connector.logRetentionDays','90','Y','system',NOW(),'运行记录至少保留90天；仅清理超过保留期的连接器运行记录'
+WHERE NOT EXISTS(SELECT 1 FROM sys_config WHERE config_key='drilling.connector.logRetentionDays');
+INSERT IGNORE INTO drilling_schema_version(version_code,script_name,status,applied_by,notes)
+VALUES('V70','V70__connector_quality_metrics.sql','APPLIED','application','连接器对账、解析率、时延、重连、内存和日志保留指标');
+
+-- V71: submitted connector credentials are stored as authenticated ciphertext.
+SET @connector_credential_ddl = IF(
+ (SELECT character_maximum_length FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='drilling_realtime_connector' AND column_name='credential_ref') < 4096,
+ 'ALTER TABLE drilling_realtime_connector MODIFY COLUMN credential_ref VARCHAR(4096) NULL', 'SELECT 1');
+PREPARE connector_credential_stmt FROM @connector_credential_ddl;
+EXECUTE connector_credential_stmt;
+DEALLOCATE PREPARE connector_credential_stmt;
+INSERT IGNORE INTO drilling_schema_version(version_code,script_name,status,applied_by,notes)
+VALUES('V71','V71__encrypt_connector_credentials.sql','APPLIED','application','连接器凭据使用AES-GCM密文保存');
+INSERT IGNORE INTO drilling_schema_version(version_code,script_name,status,applied_by,notes)
+VALUES('V72','V72__connector_metric_evidence.sql','APPLIED','application','未采样的连接器质量比例保持未知，并记录平均延迟');
 
 INSERT IGNORE INTO sys_menu(menu_id,menu_name,parent_id,order_num,url,target,menu_type,visible,is_refresh,perms,icon,create_by,create_time)
 VALUES(7100,'业务管理',7000,4,'/drilling/centers','','M','0','1','','list','system',NOW());

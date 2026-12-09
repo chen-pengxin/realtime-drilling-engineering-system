@@ -19,13 +19,13 @@ spring:
                 username: 
                 password: 
             # 初始连接数
-            initialSize: 5
+            initialSize: ${DRILLING_DB_INITIAL_SIZE:4}
             # 最小连接池数量
-            minIdle: 10
+            minIdle: ${DRILLING_DB_MIN_IDLE:8}
             # 最大连接池数量
-            maxActive: 20
+            maxActive: ${DRILLING_DB_MAX_ACTIVE:32}
             # 配置获取连接等待超时的时间
-            maxWait: 60000
+            maxWait: ${DRILLING_DB_MAX_WAIT_MS:10000}
             # 配置连接超时时间
             connectTimeout: 30000
             # 配置网络超时时间

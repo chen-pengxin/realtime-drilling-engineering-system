@@ -6,9 +6,21 @@ export const saveDepartment=data=>request({url:`${base}/departments${data.deptId
 export const deleteDepartment=id=>request({url:`${base}/departments/${id}`,method:'delete'})
 export const savePost=data=>request({url:`${base}/posts${data.postId?`/${data.postId}`:''}`,method:data.postId?'put':'post',data})
 export const deletePost=id=>request({url:`${base}/posts/${id}`,method:'delete'})
-export const fieldOrganizations=()=>request({url:`${base}/fields`})
-export const fieldOwners=()=>request({url:`${base}/owners`})
-export const saveFieldOrganization=data=>request({url:`${base}/fields/${data.fieldId}`,method:'put',data})
+export const wellGroupOrganizations=()=>request({url:`${base}/well-groups`})
+export const wellGroupOwners=()=>request({url:`${base}/owners`})
+export const saveWellGroupOrganization=data=>request({url:`${base}/well-groups/${data.wellGroupId}`,method:'put',data})
+// Access-management screens still call these "fields" for the legacy UI label.
+// Keep the HTTP contract on the canonical well-group model and adapt only the view shape.
+export const fieldOrganizations=async()=>{
+ const result=await wellGroupOrganizations()
+ result.data=(result.data||[]).map(row=>({...row,fieldId:row.wellGroupId,fieldName:row.wellGroupName}))
+ return result
+}
+export const fieldOwners=wellGroupOwners
+export const saveFieldOrganization=data=>saveWellGroupOrganization({
+ ...data,
+ wellGroupId:data.wellGroupId??data.fieldId
+})
 export const menus=()=>request({url:'/api/operations/menus'})
 export const navigation=()=>request({url:'/api/reference/navigation'})
 export const saveMenu=data=>request({url:`/api/operations/menus${data.menuId?`/${data.menuId}`:''}`,method:data.menuId?'put':'post',data})

@@ -4,6 +4,7 @@ Linux/Windows use Tesseract. macOS can use the system Vision framework without
 uploading engineering documents to an external service.
 """
 from __future__ import annotations
+from app.shared.runtime_configuration import get as runtime_value
 
 import csv
 import hashlib
@@ -11,7 +12,7 @@ import io
 import json
 from pathlib import Path
 import shutil
-import subprocess
+from app.shared import subprocess_safe as subprocess
 import sys
 import tempfile
 import threading
@@ -60,13 +61,13 @@ def _vision(image):
         if not executable.exists():
             source = directory / 'recognize.swift'
             source.write_text(SWIFT_SOURCE)
-            result = subprocess.run([compiler, str(source), '-o', str(executable)], capture_output=True, timeout=180)
+            result = subprocess.run([compiler, str(source), '-module-cache-path', str(directory/'modules'), '-o', str(executable)], capture_output=True, timeout=runtime_value('parsing.ocrCompileSeconds'))
             if result.returncode:
                 raise ValueError('macOS文档识别组件编译失败')
     with tempfile.TemporaryDirectory() as td:
         path = Path(td) / 'page.png'
         image.save(path)
-        result = subprocess.run([str(executable), str(path)], capture_output=True, timeout=90)
+        result = subprocess.run([str(executable), str(path)], capture_output=True, timeout=runtime_value('parsing.ocrSeconds'))
         if result.returncode:
             raise ValueError('扫描文档文字识别失败')
     return json.loads(result.stdout)
@@ -83,11 +84,11 @@ def recognize_pillow_image(image, page=None):
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / 'page.png'
             image.save(path)
-            languages = subprocess.run([tesseract, '--list-langs'], capture_output=True, text=True, timeout=10).stdout
+            languages = subprocess.run([tesseract, '--list-langs'], capture_output=True, text=True, timeout=runtime_value('parsing.ocrProbeSeconds')).stdout
             selected = '+'.join(v for v in ('chi_sim', 'eng') if v in languages)
             if not selected:
                 raise ValueError('Tesseract未安装中文或英文语言包')
-            result = subprocess.run([tesseract, str(path), 'stdout', '-l', selected, '--psm', '3', 'tsv'], capture_output=True, timeout=90)
+            result = subprocess.run([tesseract, str(path), 'stdout', '-l', selected, '--psm', '3', 'tsv'], capture_output=True, timeout=runtime_value('parsing.ocrSeconds'))
             if result.returncode:
                 raise ValueError('扫描文档文字识别失败')
         for row in csv.DictReader(io.StringIO(result.stdout.decode()), delimiter='\t'):
@@ -116,10 +117,10 @@ def recognize_pillow_image(image, page=None):
 def scanned_tables(page, lines):
     """Locate ruled tables in scans; keep OCR cells separate from source text."""
     import numpy as np
-    from scipy.ndimage import binary_opening, label, find_objects
+    from scipy.ndimage import binary_opening, binary_dilation, label, find_objects
     image = page.to_image(resolution=130).original.convert('L')
     ink = np.asarray(image) < 160
-    horizontal = binary_opening(ink, structure=np.ones((1, max(30, image.width//20)), bool))
+    horizontal = binary_opening(ink, structure=np.ones((1, max(25, image.width//50)), bool))
     vertical = binary_opening(ink, structure=np.ones((max(20, image.height//100), 1), bool))
     regions, _ = label(horizontal | vertical)
     result = []
@@ -137,12 +138,16 @@ def scanned_tables(page, lines):
         if region is None:
             continue
         ys, xs = region
-        if xs.stop-xs.start < image.width*.35 or ys.stop-ys.start < 25:
+        if xs.stop-xs.start < image.width*.30 or ys.stop-ys.start < 25:
             continue
+        # A scanned border can break a few pixels before a ruled junction.
+        # Include that detached border when recovering the outermost cell.
+        ys=slice(max(0,ys.start-4),min(image.height,ys.stop+4))
+        xs=slice(max(0,xs.start-6),min(image.width,xs.stop+6))
         h = horizontal[ys, xs]
         v = vertical[ys, xs]
-        yy = [y+ys.start for y in centers(np.where(h.sum(axis=1) > h.shape[1]*.5)[0])]
-        xx = [x+xs.start for x in centers(np.where(v.sum(axis=0) > v.shape[0]*.2)[0])]
+        yy = [y+ys.start for y in centers(np.where(binary_dilation(h,structure=np.ones((5,1),bool)).sum(axis=1) > h.shape[1]*.5)[0])]
+        xx = [x+xs.start for x in centers(np.where(binary_dilation(v,structure=np.ones((1,5),bool)).sum(axis=0) > v.shape[0]*.2)[0])]
         if len(xx) < 3 or len(yy) < 2:
             continue
         rows = [['' for _ in xx[:-1]] for _ in yy[:-1]]

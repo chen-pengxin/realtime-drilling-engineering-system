@@ -18,7 +18,7 @@ import zipfile
 
 from .office_conversion import convert_office
 
-PARSER_VERSION = 'source-content-2026.11.17.1'
+PARSER_VERSION = 'source-content-2026.12.08.3'
 TEXT_SUFFIXES = ('', '.txt', '.csv', '.tsv', '.asc', '.dat', '.mwd', '.survey', '.md')
 
 
@@ -46,13 +46,15 @@ def decode_text(data):
 def semantic_type(title, rows=(), kind='ACTUAL'):
     text = str(title) + ' ' + ' '.join(str(c) for row in list(rows)[:3] for c in row)
     rules = [('TOOL_PROGRAM', r'Survey (?:Tool )?Program|测斜工具|仪器分段'),
-             ('MAGNETICS', r'Magnetics|磁场参数'), ('TARGET_POINTS',r'实钻.*(?:入靶|中靶).*数据'), ('TARGETS', r'Design Targets|靶点数据|靶区数据'),
+             ('MAGNETICS', r'Magnetics|磁场参数'), ('TARGET_POINTS',r'实钻.*(?:入靶|中靶|靶点).*(?:数据|表)|实钻靶点'), ('TARGETS', r'Design Targets|设计靶点|靶点数据|靶区数据'),
              ('CASING', r'Casing Points|套管'), ('BASE_DATA', r'基础数据|基本数据|基本信息|封[皮面]|扉页'),
-             ('DESIGN_NODES', r'节点数据|设计节点'), ('DESIGN_STATIONS', r'详细点|分点数据|Planned Survey'),
+             ('DESIGN_NODES', r'节点数据|设计节点|定向井剖面设计|井剖面设计表'), ('DESIGN_STATIONS', r'详细点|分点数据|轨道设计明细|Planned Survey'),
              ('SURVEY_STATIONS', r'单点|连斜|测斜数据|井斜数据|25\s*m|25\s*米'),
              ('PLANS', r'^Plans$|设计方案清单'), ('SURVEYS', r'^Surveys$|测斜记录清单')]
     for key, pattern in rules:
-        if re.search(pattern, text, re.I):
+        if key=='CASING' and re.search(r'日进尺|工作内容|本日主要工作|生产时间',re.sub(r'\s+','',text)):continue
+        candidate=(str(title)+' '+' '.join(str(c) for row in list(rows)[:2] for c in row)) if key=='CASING' else text
+        if re.search(pattern, candidate, re.I):
             return key
     from .source_documents import columns
     if any({'md', 'inclination', 'azimuth'} <= columns(row).keys() for row in list(rows)[:10]):
@@ -62,8 +64,24 @@ def semantic_type(title, rows=(), kind='ACTUAL'):
 
 def table_block(locator, title, rows, *, merges=None, kind='ACTUAL', **extra):
     rows = [[cell_value(v) for v in row] for row in rows]
+    semantic=semantic_type(title,rows,kind)
+    actual_kind='DESIGN' if semantic in ('DESIGN_NODES','DESIGN_STATIONS') else 'ACTUAL' if semantic=='TARGET_POINTS' or semantic=='SURVEY_STATIONS' and re.search(r'实钻|实际|实测|\bACTUAL\b',str(title),re.I) else kind
     return dict(locator=locator, type='TABLE', title=title, rows=rows, merges=merges or [],
-                header_rows=_header_count(rows), semantic_type=semantic_type(title, rows, kind), **extra)
+                header_rows=_header_count(rows), semantic_type=semantic,
+                trajectory_kind=actual_kind, **extra)
+
+
+def expanded_table_rows(block, *, horizontal=False):
+    """Read merged source cells on a copy; leave all unmerged blanks unknown."""
+    rows=[list(row) for row in block.get('rows',[])]
+    for merge in block.get('merges',[]):
+        r,c=merge['row'],merge['column']
+        if r>=len(rows) or c>=len(rows[r]):continue
+        value=rows[r][c]
+        for ri in range(r,min(len(rows),r+merge.get('rowspan',1))):
+            for ci in range(c,min(len(rows[ri]),c+(merge.get('colspan',1) if horizontal else 1))):
+                if rows[ri][ci] in ('',None):rows[ri][ci]=value
+    return rows
 
 
 def _header_count(rows):
@@ -107,6 +125,12 @@ def _xlsx(data, kind, *, conversion=None):
             blocks.append(table_block('sheet:' + sheet.title, sheet.title, rows, merges=merges, kind=kind,
                                       sheet=sheet.title, formulas=formula_cells, number_formats=formats,
                                       hidden=sheet.sheet_state != 'visible'))
+            # Actual target summaries can follow thousands of survey rows on
+            # the same sheet. Keep their own semantics and original row offset.
+            for ri, source_row in enumerate(rows):
+                if any(re.fullmatch(r'实钻.*(?:靶点|入靶).*(?:数据|表)?', str(v or '').strip()) for v in source_row):
+                    block=table_block(f'sheet:{sheet.title}:targets:{ri+1}', '实钻轨迹入靶数据', rows[ri+1:], kind='ACTUAL',sheet=sheet.title,source_row_offset=ri+1)
+                    block['semantic_type']='TARGET_POINTS';blocks.append(block)
             # Charts are real source objects; store their series and chart XML,
             # not a made-up image or a reconstruction of unknown curves.
             for i, chart in enumerate(sheet._charts, 1):
@@ -141,8 +165,9 @@ def _xlsx(data, kind, *, conversion=None):
                             continue
                         target = relation.attrib['Target']
                         entry = target.lstrip('/') if target.startswith('/') else posixpath.normpath(posixpath.join(posixpath.dirname(drawing), target))
-                        if entry in media:
-                            blocks.append(dict(locator='figure:' + sheet_name + ':' + entry, type='FIGURE', semantic_type='FIGURE',
+                        locator = 'figure:' + sheet_name + ':' + entry
+                        if entry in media and not any(b['locator'] == locator for b in blocks):
+                            blocks.append(dict(locator=locator, type='FIGURE', semantic_type='FIGURE',
                                                title=sheet_name + ' · 原图', sheet=sheet_name,
                                                asset=dict(entry=entry, conversion=conversion)))
     finally:
@@ -192,13 +217,19 @@ def _docx(data, kind, *, conversion=None):
             pending = []
 
     def add_table(table, locator, title):
-        rows, positions = [], {}
+        rows, positions, nested_tables = [], {}, []
         for ri, row in enumerate(table.rows):
             cells = []
             for ci, cell in enumerate(row.cells):
                 key = cell._tc
                 positions.setdefault(key, []).append((ri, ci))
-                cells.append(cell.text if positions[key][0] == (ri, ci) else '')
+                first = positions[key][0] == (ri, ci)
+                # Read paragraph XML once; no extra Cell/Paragraph wrappers
+                # and no second walk over every cell just to find nested tables.
+                cells.append('\n'.join(p.text for p in key.p_lst) if first else '')
+                if first:
+                    for i, nested in enumerate(key.tbl_lst, 1):
+                        nested_tables.append((Table(nested, cell), f'{locator}:cell:{ri}:{ci}:table:{i}'))
             rows.append(cells)
         merges = []
         for locations in positions.values():
@@ -207,12 +238,8 @@ def _docx(data, kind, *, conversion=None):
                 merges.append(dict(row=r0, column=c0, rowspan=max(r for r, c in locations)-r0+1,
                                    colspan=max(c for r, c in locations)-c0+1))
         blocks.append(table_block(locator, title, rows, merges=merges, kind=kind))
-        for ri, row in enumerate(table.rows):
-            for ci, cell in enumerate(row.cells):
-                if positions[cell._tc][0] != (ri, ci):
-                    continue
-                for i, nested in enumerate(cell.tables, 1):
-                    add_table(nested, f'{locator}:cell:{ri}:{ci}:table:{i}', title + ' · 内嵌表')
+        for nested, nested_locator in nested_tables:
+            add_table(nested, nested_locator, title + ' · 内嵌表')
 
     for element in document.element.body:
         if element.tag.endswith('}p'):
@@ -224,7 +251,7 @@ def _docx(data, kind, *, conversion=None):
                     flush()
                     heading = value.strip()
                 pending.append(value)
-                if re.match(r'^\s*[表图]\s*[\d一二三四五六七八九十]', value):
+                if re.match(r'^\s*[表图]\s*[\d一二三四五六七八九十]', value) or re.fullmatch(r'井基本信息|基础数据|靶区数据|井剖面设计表|设计轨道节点数据|井轨道设计明细表(?:.*)?|设计轨道详细数据|实际轨迹测斜数据|实钻轨迹数据|设计靶点(?:数据)?(?:表)?|实钻.*(?:靶点|入靶).*', value.strip()):
                     caption = value.strip()
             images = element.xpath('.//*[local-name()="blip" or local-name()="imagedata"]')
             for image in images:
@@ -240,7 +267,7 @@ def _docx(data, kind, *, conversion=None):
         elif element.tag.endswith('}tbl'):
             flush()
             table_index += 1
-            add_table(Table(element, document), f'table:{table_index}', caption if caption.startswith('表') else heading + f' · 表{table_index}')
+            add_table(Table(element, document), f'table:{table_index}', caption or heading + f' · 表{table_index}')
             caption = ''
     flush()
     # Media inside table cells, floating objects and headers must not disappear.
@@ -267,7 +294,7 @@ def _text(data, name, kind):
         if parsed:
             columns = [('md', '测深', 'm RKB'), ('inclination', '井斜', 'deg'), ('azimuth', '方位', 'deg'),
                        ('tvd', '垂深', 'm RKB'), ('offset_e', '东西位移', 'm'), ('offset_n', '南北位移', 'm'),
-                       ('east', '绝对东坐标', 'm'), ('north', '绝对北坐标', 'm'), ('dls', '狗腿度', 'deg/30m')]
+                       ('east', '原文投影东坐标', 'm'), ('north', '原文投影北坐标', 'm'), ('dls', '狗腿度', 'deg/30m')]
             records = parsed[0].rows
             block = table_block('text:survey', '测斜数据 / SURVEY LIST',
                                 [[v[1] for v in columns], [v[2] for v in columns]] + [r['raw_cells'] for r in records], kind=kind,
@@ -280,7 +307,10 @@ def _text(data, name, kind):
             for i, line in enumerate(lines, 1):
                 match = re.match(r'\s*([A-Z])\s+(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s+(.*)', line)
                 if match and line in program[1]:
-                    records.append(dict(source_row=i, type=match[1], from_md=float(match[2]), to_md=float(match[3]), description=match[4]))
+                    survey,separator,description=match[4].partition(':')
+                    records.append(dict(source_row=i,type=match[1],from_md=float(match[2]),to_md=float(match[3]),
+                                        survey=survey.strip() if separator else '',tool_name=description.strip() if separator else '',
+                                        description=description.strip() if separator else match[4],raw_text=line))
             blocks.append(table_block('text:tools', '测斜工具分段 / Survey Program',
                                       [['类型', '起始井深（m）', '终止井深（m）', '测斜工具与说明']] + [[r['type'], r['from_md'], r['to_md'], r['description']] for r in records],
                                       records=records, kind=kind, semantic_source='Survey Program'))
@@ -362,7 +392,21 @@ def _pdf(data, name, kind, warnings):
                 rows = table.extract()
                 if not rows:
                     continue
-                blocks.append(table_block(f'page:{i}:table:{j}', f'第{i}页 · 表{j}', rows, kind=kind, page=i))
+                captions = [line['text'] for line in pages[i-1]['lines']
+                            if 0 <= table.bbox[1] - line['top'] <= 90
+                            and re.match(r'^表\s*\d', line['text'])]
+                title = captions[-1] if captions else f'第{i}页 · 表{j}'
+                # Vector PDF table cells retain their actual bounding boxes.
+                # Recover spans from those boxes instead of treating every
+                # None returned by pdfplumber as an unrelated missing value.
+                xs=sorted({round(x,4) for cell in table.cells for x in (cell[0],cell[2])})
+                ys=sorted({round(y,4) for cell in table.cells for y in (cell[1],cell[3])})
+                merges=[]
+                for x0,y0,x1,y1 in table.cells:
+                    c0,c1=xs.index(round(x0,4)),xs.index(round(x1,4))
+                    r0,r1=ys.index(round(y0,4)),ys.index(round(y1,4))
+                    if r1-r0>1 or c1-c0>1:merges.append(dict(row=r0,column=c0,rowspan=r1-r0,colspan=c1-c0))
+                blocks.append(table_block(f'page:{i}:table:{j}', title, rows, merges=merges, kind=kind, page=i))
             if not found and any(line.get('ocr') for line in pages[i-1]['lines']):
                 from .document_ocr import scanned_tables
                 for j, rows in enumerate(scanned_tables(page, pages[i-1]['lines']), 1):
@@ -456,6 +500,17 @@ def inspect_structure(data, name, kind='ACTUAL'):
             raise ValueError('复合文档不包含可读取的Word或Excel数据')
         if suffix.lstrip('.') != source_format:
             metadata['declared_extension'] = suffix
+    elif suffix == '.las':
+        from .las_exchange import read_log
+        log=read_log(data)
+        headers=[curve['mnemonic'] for curve in log['curves']]
+        columns=[{'label':curve['mnemonic'],'unit':curve['unit'],'description':curve['description']} for curve in log['curves']]
+        blocks=[dict(locator='las:curves',title='测井曲线',type='TABLE',semantic_type='LOG_CURVES',
+                     rows=[headers]+[list(row) for row in zip(*(curve['data'] for curve in log['curves']))],columns=columns)]
+        metadata={'las':{key:value for key,value in log.items() if key!='curves'},'las_curve_names':headers}
+        well=next((item['value'] for item in log['well'] if item['mnemonic'].upper()=='WELL'),None)
+        if well:metadata['well_name']=well
+        source_format='las'
     elif suffix in ('.doc', '.wps', '.rtf'):
         blocks = _docx(convert_office(data, suffix, 'docx'), kind, conversion='docx')
         source_format = suffix.lstrip('.')

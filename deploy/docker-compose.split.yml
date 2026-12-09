@@ -1,0 +1,94 @@
+# Use together with docker-compose.yml. All endpoints stay on the private LAN network.
+x-role: &role
+  build: ../algorithm-server
+  restart: unless-stopped
+  environment: &environment
+    DRILLING_SERVICE_TOKEN: ${DRILLING_SERVICE_TOKEN:?Set DRILLING_SERVICE_TOKEN}
+    TRAIN_DATA_ROOT: /data/ruoyi/uploadPath
+    TRAIN_TEMPLATE_ROOT: /data/ruoyi/uploadPath
+    MODEL_ROOT: /app/models
+    TRAINING_QUEUE_ENABLED: "false"
+    TRAINING_STATE_FILE: ""
+    TASK_CALLBACK_URL: http://ruoyi-admin/api/train/task/callback
+    TASK_CALLBACK_TOKEN: ${DRILLING_CALLBACK_TOKEN:?Set DRILLING_CALLBACK_TOKEN}
+  volumes:
+    - training-models:/app/models
+    - ruoyi-upload:/data/ruoyi/uploadPath:ro
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+    interval: 10s
+    timeout: 5s
+    retries: 12
+services:
+  algorithm-server:
+    restart: unless-stopped
+    environment:
+      DRILLING_SERVICE_ROLE: collision
+      TRAINING_QUEUE_ENABLED: "false"
+      TRAINING_STATE_FILE: ""
+      DRILLING_SCAN_CACHE: /app/data/collision-cache.sqlite3
+  parsing:
+    <<: *role
+    environment:
+      <<: *environment
+      DRILLING_SERVICE_ROLE: parsing
+  connector:
+    <<: *role
+    environment:
+      <<: *environment
+      DRILLING_SERVICE_ROLE: connector
+      DRILLING_CONNECTOR_TOKEN: ${DRILLING_CONNECTOR_TOKEN:?Set DRILLING_CONNECTOR_TOKEN}
+      TASK_CALLBACK_TOKEN: ${DRILLING_CALLBACK_TOKEN:?Set DRILLING_CALLBACK_TOKEN}
+    # Serial devices and on-site database routes must be explicitly mapped by the operator.
+  prediction:
+    <<: *role
+    environment:
+      <<: *environment
+      DRILLING_SERVICE_ROLE: prediction
+      PREDICTION_STATE_FILE: /app/prediction-state/tasks.json
+    volumes:
+      - prediction-state:/app/prediction-state
+      - training-models:/app/models:ro
+      - ruoyi-upload:/data/ruoyi/uploadPath:ro
+  planning:
+    <<: *role
+    environment:
+      <<: *environment
+      DRILLING_SERVICE_ROLE: planning
+  training:
+    <<: *role
+    environment:
+      <<: *environment
+      DRILLING_SERVICE_ROLE: training
+      TRAINING_QUEUE_ENABLED: "true"
+      REDIS_URL: redis://redis:6379/0
+      TRAINING_STATE_FILE: /app/training-state/tasks.json
+    volumes:
+      - training-state:/app/training-state
+      - training-models:/app/models
+      - ruoyi-upload:/data/ruoyi/uploadPath:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+  ruoyi-admin:
+    environment:
+      DRILLING_PARSING_URL: http://parsing:8000
+      DRILLING_CONNECTOR_URL: http://connector:8000
+      DRILLING_PREDICTION_URL: http://prediction:8000
+      DRILLING_PLANNING_URL: http://planning:8000
+      DRILLING_TRAINING_URL: http://training:8000
+      DRILLING_COLLISION_URL: http://algorithm-server:8000
+    depends_on:
+      parsing:
+        condition: service_healthy
+      connector:
+        condition: service_healthy
+      prediction:
+        condition: service_healthy
+      planning:
+        condition: service_healthy
+      training:
+        condition: service_healthy
+volumes:
+  prediction-state:
+  training-state:

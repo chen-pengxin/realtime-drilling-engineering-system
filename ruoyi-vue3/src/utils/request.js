@@ -43,6 +43,7 @@ service.interceptors.request.use(config => {
   if (!isRepeatSubmit && (config.method === 'post' || config.method === 'put')) {
     const requestObj = {
       url: config.url,
+      params: config.params,
       data: typeof config.data === 'object' ? JSON.stringify(config.data) : config.data,
       time: new Date().getTime()
     }
@@ -59,10 +60,13 @@ service.interceptors.request.use(config => {
       const s_url = sessionObj.url                // 请求地址
       const s_data = sessionObj.data              // 请求数据
       const s_time = sessionObj.time              // 请求时间
-      if (s_data === requestObj.data && requestObj.time - s_time < interval && s_url === requestObj.url) {
+      if (s_data === requestObj.data && JSON.stringify(sessionObj.params) === JSON.stringify(requestObj.params) && requestObj.time - s_time < interval && s_url === requestObj.url) {
         const message = '数据正在处理，请勿重复提交'
         console.warn(`[${s_url}]: ` + message)
-        return Promise.reject(new Error(message))
+        const error = new Error(message)
+        error.config = config
+        error.code = 'DUPLICATE_SUBMISSION'
+        return Promise.reject(error)
       } else {
         cache.session.setJSON('sessionObj', requestObj)
       }
@@ -71,7 +75,7 @@ service.interceptors.request.use(config => {
   return config
 }, error => {
     console.log(error)
-    Promise.reject(error)
+    return Promise.reject(error)
 })
 
 // 响应拦截器
@@ -89,7 +93,11 @@ service.interceptors.response.use(async res => {
       if(String(res.headers?.['content-type']||'').includes('application/json')){
         try{
           const body=JSON.parse(res.data instanceof Blob?await res.data.text():new TextDecoder().decode(res.data))
-          if(Number(body.code)>=400&&body.msg){if(!res.config.silentError)ElMessage.error(body.msg);throw new Error(body.msg)}
+          if(Number(body.code)>=400){
+            const message=body.msg||errorCode[body.code]||'文件导出失败，请稍后重试'
+            if(!res.config.silentError)ElMessage.error(message)
+            throw new Error(message)
+          }
         }catch(error){if(!(error instanceof SyntaxError))throw error}
       }
       return res.data
@@ -126,9 +134,8 @@ service.interceptors.response.use(async res => {
     if (error.response?.status === 428 || payload?.code === 428) {
       let data = error.config?.data
       try { if (typeof data === 'string') data = JSON.parse(data) } catch (_) { data = {} }
-      const fieldId = data?.field_id || error.config?.url?.match(/\/fields\/(\d+)/)?.[1]
-      window.dispatchEvent(new CustomEvent('drilling-engine-confirmation-required', { detail: { fieldId } }))
-      return Promise.reject(new Error(payload?.msg || '请先确认工程评价参数'))
+      const wellGroupId = data?.well_group_id || error.config?.url?.match(/\/well-groups\/(\d+)/)?.[1]
+      return Promise.reject(new Error(payload?.msg || '工程配置无效，请检查工程参数'))
     }
     if (payload?.code === 460) {
       useUserStore().mustChangePassword = true

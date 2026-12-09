@@ -1,6 +1,5 @@
 import { testModelInference } from '@/api/drilling'
 
-const RISK_ORDER = { BLUE: 0, YELLOW: 1, ORANGE: 2, RED: 3 }
 let alarmAudioContext
 
 export async function enableCollisionAlarmSound() {
@@ -78,7 +77,7 @@ export function normalizePredictedBit(response, latest, step = 9) {
  * Geometric tangent extrapolation remains available as a pure utility for
  * historical tooling, but is never an implicit live prediction.
  */
-export async function predictBitPosition({ fieldId, predictionConfig = {}, stations = [] }) {
+export async function predictBitPosition({ wellGroupId, predictionConfig = {}, stations = [] }) {
   const orderedStations = stationsByMd(stations)
   const latest = orderedStations.at(-1)
   const step = Number(predictionConfig.predictionStep || 9)
@@ -86,7 +85,7 @@ export async function predictBitPosition({ fieldId, predictionConfig = {}, stati
   let modelError = null
   if (hasModel && latest) {
     try {
-      const response = await testModelInference(fieldId, predictionConfig.modelVersionId, {
+      const response = await testModelInference(wellGroupId, predictionConfig.modelVersionId, {
         script: predictionConfig.templateRuntimePath,
         device: predictionConfig.device || 'auto',
         timeout_seconds: Number(predictionConfig.timeoutSeconds || 30),
@@ -112,48 +111,26 @@ export async function predictBitPosition({ fieldId, predictionConfig = {}, stati
   }
 }
 
-/** Find the highest risk row in the predicted MD interval. */
-export function predictedNetworkRisk(network, currentMd) {
-  if (!network || !Number.isFinite(Number(currentMd))) return null
-  const rows = []
-  for (const pair of network.results || []) {
-    const future = (pair.profile || []).filter(row => Number(row.md) > Number(currentMd) + 1e-6)
-    if (!future.length) continue
-    const selected = future.reduce((best, row) => {
-      const bestLevel = String(best?.operating_risk_level || best?.risk_level || 'BLUE').toUpperCase()
-      const level = String(row.operating_risk_level || row.risk_level || 'BLUE').toUpperCase()
-      if (!best || RISK_ORDER[level] > RISK_ORDER[bestLevel]) return row
-      if (RISK_ORDER[level] === RISK_ORDER[bestLevel] && Number(row.operating_sf ?? row.sf ?? Infinity) < Number(best.operating_sf ?? best.sf ?? Infinity)) return row
-      return best
-    }, null)
-    const level = String(selected?.operating_risk_level || selected?.risk_level || 'BLUE').toUpperCase()
-    rows.push({
-      level,
-      rank: RISK_ORDER[level] ?? 0,
-      neighborWellId: pair.neighbor_well_id,
-      predictedMd: Number(selected.md),
-      distance: Number(selected.center_distance ?? selected.min_distance),
-      sf: Number(selected.operating_sf ?? selected.sf),
-      referencePoint: selected.reference_point,
-      neighborPoint: selected.neighbor_point,
-      pair
-    })
-  }
-  return rows.sort((a, b) => b.rank - a.rank || (Number.isFinite(a.sf) ? a.sf : Infinity) - (Number.isFinite(b.sf) ? b.sf : Infinity))[0] || null
-}
+export { predictedNetworkRisk } from './collisionRiskDisplay.js'
 
-/** Play a short repeating alarm without requiring an audio asset. */
-export function playCollisionAlarm() {
+/** Play the configured audible alert without requiring a local audio asset. */
+export function playCollisionAlarm(tone = 'TRIPLE') {
   try {
-    if (navigator.vibrate) navigator.vibrate([220, 100, 220, 100, 220])
+    const patterns = {
+      TRIPLE: { notes: [880, 880, 880], offsets: [0, 0.24, 0.48], vibration: [220, 100, 220, 100, 220] },
+      DOUBLE: { notes: [660, 660], offsets: [0, 0.32], vibration: [260, 120, 260] },
+      LOW: { notes: [440], offsets: [0], vibration: [360] }
+    }
+    const pattern = patterns[tone] || patterns.TRIPLE
+    if (navigator.vibrate) navigator.vibrate(pattern.vibration)
     const context = alarmAudioContext
-    if (!context || context.state !== 'running') return
+    if (!context || context.state !== 'running') return false
     const start = context.currentTime
-    ;[0, 0.24, 0.48].forEach(offset => {
+    pattern.offsets.forEach((offset, index) => {
       const oscillator = context.createOscillator()
       const gain = context.createGain()
       oscillator.type = 'square'
-      oscillator.frequency.value = 880
+      oscillator.frequency.value = pattern.notes[index]
       gain.gain.setValueAtTime(0.0001, start + offset)
       gain.gain.exponentialRampToValueAtTime(0.18, start + offset + 0.015)
       gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + 0.16)
@@ -161,7 +138,9 @@ export function playCollisionAlarm() {
       oscillator.start(start + offset)
       oscillator.stop(start + offset + 0.17)
     })
+    return true
   } catch (_) {
+    return false
     // Browser autoplay policies may block Web Audio; the modal alert remains
     // the authoritative warning and the next user gesture can enable sound.
   }

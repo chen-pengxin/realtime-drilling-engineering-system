@@ -8,7 +8,7 @@ def native(well="F-1", bore="F-1 A", name="15/9-F-1 A rev0"):
 def test_pdf_source_project_site_are_not_inverted():
     text = "Project: SLEIPNER TVD Reference: Rotary Table @ 54.90m\nSite: Volve F MD Reference: Rotary Table\nWell: F-1 North Reference: Grid\nWellbore: F-1 A Survey Calculation Method: Minimum Curvature\nDesign: 15/9-F-1 A rev0 Database: Production\nVersion: Phase: PLAN Tie On Depth: 2587\nSite Volve F, 15/9\n"
     d = describe_document("Standard Survey Report_rev0_PLAN.pdf", text)
-    assert (d["source_project"], d["site"], d["well"], d["wellbore"]) == ("SLEIPNER", "Volve F", "F-1", "F-1 A")
+    assert (d["source_project"], d["well_group"], d["well"], d["wellbore"]) == ("SLEIPNER", "Volve F", "F-1", "F-1 A")
     assert d["block_code"] == "15/9"
     assert d["document_role"] == "TRAJECTORY_REPORT"
 
@@ -40,7 +40,7 @@ def test_unlabelled_native_survey_list_is_an_actual_survey():
 def test_conflicting_folder_never_overwrites_heading():
     d = describe_document("relief_PROTOTYPE", native("F-11", "Relief well 508m West"), "WellWellbore/15_9-F-11/Relief well 1049m West/relief_PROTOTYPE")
     assert d["wellbore"] == "Relief well 508m West"
-    assert d["conflicts"][0]["field"] == "wellbore"
+    assert d["conflicts"][0]["well_group"] == "wellbore"
     assert d["entity_kind"] == "PLANNED_RELIEF"
 
 
@@ -50,6 +50,19 @@ def test_summary_and_forbidden_and_archive_have_distinct_roles():
     assert describe_document("WCD-DO NOT USE - TO BE ERASED_PROTOTYPE", native())["usage_state"] == "FORBIDDEN"
     assert describe_document("Production_data.zip")["document_role"] == "ARCHIVE"
     assert describe_document("Volve production data.xlsx")["document_role"] == "PRODUCTION_DATA"
+
+
+def test_bilingual_well_summary_keeps_compass_well_identity():
+    text = "Company: Norway\nSite: Volve F\nWell: F-2\n井眼 / Wellpath\nWell Level Summary Report"
+    d = describe_document("Well Summary F-2.pdf", text, "/data/WellWellbore/15_9-F-2/Well Summary F-2.pdf")
+    assert d['well'] == 'F-2' and not d['wellbore']
+    assert d['document_role'] == 'WELL_SUMMARY'
+
+
+def test_multiwell_end_of_well_report_does_not_bind_first_bore():
+    text = "Project: SLEIPNER\nSite: Volve F\nWell Name: 15/9-F-1, F-1 A, F-1 B\nWellbore Name: 15/9-F-1"
+    d = describe_document("MUD_LOG_REPORT_15-9-F-1_15-9-F-1 A_15-9-F-1 B.pdf", text)
+    assert d['multi_well'] and d['wellbore'] == ''
 
 
 def test_unknown_document_does_not_invent_actual_or_project():

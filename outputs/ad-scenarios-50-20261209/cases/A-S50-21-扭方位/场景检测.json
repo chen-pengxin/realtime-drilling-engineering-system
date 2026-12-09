@@ -1,0 +1,332 @@
+{
+  "status": "COMPLETED",
+  "scene": "DEVIATION",
+  "requires_adjustment": true,
+  "assessment_basis": "DESIGN_NORMAL_AND_SURFACE_PROJECTION",
+  "prediction_window": {
+    "zero_length_m": 10.0,
+    "rod_length_m": 9.0,
+    "control_rods": 1,
+    "trend_rods": 3,
+    "last_measured_md": 2000.0,
+    "bit_md": 2010.0,
+    "control_end_md": 2019.0,
+    "trend_end_md": 2037.0
+  },
+  "planes": {
+    "horizontal": {
+      "enabled": true,
+      "threshold_m": 20.0,
+      "value_m": 43.90493944671276,
+      "md": 2037.0,
+      "exceeded": true
+    },
+    "vertical": {
+      "enabled": true,
+      "threshold_m": 20.0,
+      "value_m": 3.630799338571478,
+      "md": 2037.0,
+      "exceeded": false
+    },
+    "normal": {
+      "enabled": true,
+      "threshold_m": 20.0,
+      "value_m": 44.003758548540254,
+      "md": 2037.0,
+      "exceeded": true
+    }
+  },
+  "plane_samples": [
+    {
+      "index": 0,
+      "horizon_m": 0.0,
+      "md": 2010.0,
+      "design": {
+        "md": 2013.5265797025147,
+        "inclination": 54.640162317088084,
+        "azimuth": 275.7924335200839,
+        "north": 1045240.1236205171,
+        "east": 1044452.5410797994,
+        "tvd": 1500.2214732735645,
+        "dogleg_angle": 0.10791594403775787,
+        "curvature": 0.0005340836441364854,
+        "dogleg": 0.9180221614796278
+      },
+      "predicted": {
+        "md": 2010.0,
+        "inclination": 54.667637446581544,
+        "azimuth": 281.69060978415575,
+        "north": 1045281.9101155625,
+        "east": 1044455.3222080873,
+        "tvd": 1498.1775712234303,
+        "curvature": 0.0,
+        "dogleg": 0.0
+      },
+      "projection_design": {
+        "md": 2015.366313623503,
+        "inclination": 54.646934324641556,
+        "azimuth": 275.86096053568446,
+        "north": 1045240.2759437511,
+        "east": 1044451.0484040548,
+        "tvd": 1501.2860564699583,
+        "dogleg_angle": 0.011209467480921916,
+        "curvature": 0.000534083644136561,
+        "dogleg": 0.9180221614797577
+      },
+      "normal_trend_extended": false,
+      "projection_trend_extended": false,
+      "planes": {
+        "horizontal": {
+          "enabled": true,
+          "threshold_m": 20.0,
+          "value_m": 41.852952862719626,
+          "exceeded": true
+        },
+        "vertical": {
+          "enabled": true,
+          "threshold_m": 20.0,
+          "value_m": 3.108485246528062,
+          "exceeded": false
+        },
+        "normal": {
+          "enabled": true,
+          "threshold_m": 20.0,
+          "value_m": 41.92878937346417,
+          "exceeded": true
+        }
+      },
+      "delta_north_m": 41.78649504540954,
+      "delta_east_m": 2.7811282878974453,
+      "delta_tvd_m": -2.043902050134193,
+      "normal_inclination_component_m": 2.5062142407473114,
+      "lateral_component_m": 41.85382023786834
+    },
+    {
+      "index": 1,
+      "horizon_m": 9.0,
+      "md": 2019.0,
+      "design": {
+        "md": 2022.7034166928972,
+        "inclination": 54.674326483953905,
+        "azimuth": 276.13414014438695,
+        "north": 1045240.9013113871,
+        "east": 1044445.0960035116,
+        "tvd": 1505.5299763153953,
+        "dogleg_angle": 0.08272654785976219,
+        "curvature": 0.0005340836441363216,
+        "dogleg": 0.9180221614793462
+      },
+      "predicted": {
+        "md": 2019.0,
+        "inclination": 54.737785449578766,
+        "azimuth": 281.72287918421836,
+        "north": 1045283.4005339197,
+        "east": 1044448.1295183705,
+        "tvd": 1503.377942000004,
+        "curvature": 0.0,
+        "dogleg": 0.0
+      },
+      "projection_design": {
+        "md": 2024.6382825297092,
+        "inclination": 54.6816524228554,
+        "azimuth": 276.2061492547088,
+        "north": 1045241.0709907803,
+        "east": 1044443.5264617511,
+        "tvd": 1506.648659934079,
+        "dogleg_angle": 0.14193487178251638,
+        "curvature": 0.0005340836441363216,
+        "dogleg": 0.9180221614793462
+      },
+      "normal_trend_extended": false,
+      "projection_trend_extended": false,
+      "planes": {
+        "horizontal": {
+          "enabled": true,
+          "threshold_m": 20.0,
+          "value_m": 42.57908351097856,
+          "exceeded": true
+        },
+        "vertical": {
+          "enabled": true,
+          "threshold_m": 20.0,
+          "value_m": 3.270717934075037,
+          "exceeded": false
+        },
+        "normal": {
+          "enabled": true,
+          "threshold_m": 20.0,
+          "value_m": 42.66166171131289,
+          "exceeded": true
+        }
+      },
+      "delta_north_m": 42.4992225326132,
+      "delta_east_m": 3.03351485892199,
+      "delta_tvd_m": -2.1520343153913473,
+      "normal_inclination_component_m": 2.6376894490190854,
+      "lateral_component_m": 42.58004197204405
+    },
+    {
+      "index": 2,
+      "horizon_m": 18.0,
+      "md": 2028.0,
+      "design": {
+        "md": 2031.8872182650487,
+        "inclination": 54.70947825408665,
+        "azimuth": 276.47581302915995,
+        "north": 1045241.7243644961,
+        "east": 1044437.6468580483,
+        "tvd": 1510.8379757191876,
+        "dogleg_angle": 0.057750273028793854,
+        "curvature": 0.0005340836441364892,
+        "dogleg": 0.9180221614796343
+      },
+      "predicted": {
+        "md": 2028.0,
+        "inclination": 54.80477556205649,
+        "azimuth": 281.709435089947,
+        "north": 1045284.8933954054,
+        "east": 1044440.9309844171,
+        "tvd": 1508.5695182567895,
+        "curvature": 0.0,
+        "dogleg": 0.0
+      },
+      "projection_design": {
+        "md": 2033.9242676468566,
+        "inclination": 54.71740538345268,
+        "azimuth": 276.5515586544381,
+        "north": 1045241.9129921696,
+        "east": 1044435.9948032253,
+        "tvd": 1512.0147102844833,
+        "dogleg_angle": 0.12008548891306332,
+        "curvature": 0.0005340836441364892,
+        "dogleg": 0.9180221614796343
+      },
+      "normal_trend_extended": false,
+      "projection_trend_extended": false,
+      "planes": {
+        "horizontal": {
+          "enabled": true,
+          "threshold_m": 20.0,
+          "value_m": 43.26292809169737,
+          "exceeded": true
+        },
+        "vertical": {
+          "enabled": true,
+          "threshold_m": 20.0,
+          "value_m": 3.4451920276937926,
+          "exceeded": false
+        },
+        "normal": {
+          "enabled": true,
+          "threshold_m": 20.0,
+          "value_m": 43.353161533088205,
+          "exceeded": true
+        }
+      },
+      "delta_north_m": 43.169030909310095,
+      "delta_east_m": 3.284126368816942,
+      "delta_tvd_m": -2.268457462398146,
+      "normal_inclination_component_m": 2.7791782301271883,
+      "lateral_component_m": 43.26398945172794
+    },
+    {
+      "index": 3,
+      "horizon_m": 27.0,
+      "md": 2037.0,
+      "design": {
+        "md": 2041.0775419329407,
+        "inclination": 54.745615965624864,
+        "azimuth": 276.8174275853179,
+        "north": 1045242.5928190252,
+        "east": 1044430.194185203,
+        "tvd": 1516.1450779171128,
+        "dogleg_angle": 0.03297357914544569,
+        "curvature": 0.0005340836441366125,
+        "dogleg": 0.9180221614798462
+      },
+      "predicted": {
+        "md": 2037.0,
+        "inclination": 54.8700324761978,
+        "azimuth": 281.7509517940416,
+        "north": 1045286.3892387801,
+        "east": 1044433.7269553675,
+        "tvd": 1513.7526068076281,
+        "curvature": 0.0,
+        "dogleg": 0.0
+      },
+      "projection_design": {
+        "md": 2043.2231461354072,
+        "inclination": 54.75419098495289,
+        "azimuth": 276.8971379331052,
+        "north": 1045242.8020243724,
+        "east": 1044428.4545320164,
+        "tvd": 1517.3834061461996,
+        "dogleg_angle": 0.09863065273306452,
+        "curvature": 0.0005340836441366125,
+        "dogleg": 0.9180221614798462
+      },
+      "normal_trend_extended": false,
+      "projection_trend_extended": false,
+      "planes": {
+        "horizontal": {
+          "enabled": true,
+          "threshold_m": 20.0,
+          "value_m": 43.90493944671276,
+          "exceeded": true
+        },
+        "vertical": {
+          "enabled": true,
+          "threshold_m": 20.0,
+          "value_m": 3.630799338571478,
+          "exceeded": false
+        },
+        "normal": {
+          "enabled": true,
+          "threshold_m": 20.0,
+          "value_m": 44.003758548540254,
+          "exceeded": true
+        }
+      },
+      "delta_north_m": 43.79641975497361,
+      "delta_east_m": 3.5327701644273475,
+      "delta_tvd_m": -2.3924711094846316,
+      "normal_inclination_component_m": 2.9298049844955476,
+      "lateral_component_m": 43.906115851337326
+    }
+  ],
+  "exceeded_planes": [
+    "horizontal",
+    "normal"
+  ],
+  "design_endpoint": {
+    "md": 2041.0775419329407,
+    "inclination": 54.745615965624864,
+    "azimuth": 276.8174275853179,
+    "north": 1045242.5928190252,
+    "east": 1044430.194185203,
+    "tvd": 1516.1450779171128,
+    "dogleg_angle": 0.03297357914544569,
+    "curvature": 0.0005340836441366125,
+    "dogleg": 0.9180221614798462
+  },
+  "predicted_endpoint": {
+    "md": 2037.0,
+    "inclination": 54.8700324761978,
+    "azimuth": 281.7509517940416,
+    "north": 1045286.3892387801,
+    "east": 1044433.7269553675,
+    "tvd": 1513.7526068076281,
+    "curvature": 0.0,
+    "dogleg": 0.0
+  },
+  "north_difference_m": 43.79641975497361,
+  "east_difference_m": 3.5327701644273475,
+  "tvd_difference_m": -2.3924711094846316,
+  "normal_inclination_component_m": 2.9298049844955476,
+  "lateral_component_m": 43.906115851337326,
+  "reason": "Np单根范围内的所选平面存在超限位置",
+  "collision_risk": false,
+  "nearest_channel_distance_m": null,
+  "collision_evaluated_from_md": 2000.0,
+  "collision_evaluated_to_md": 2037.0
+}

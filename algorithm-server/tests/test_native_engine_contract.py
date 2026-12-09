@@ -3,7 +3,7 @@ import pytest
 
 from app.shared.trajectory.min_curvature import SurveyStation, compute_minimum_curvature, minimum_curvature_increment
 from app.schemas import PlanningInput
-from app.tasks.anticollision.evaluation import CollisionThresholds, ErrorModelConfig, scan_network, scan_pair
+from app.tasks.anticollision.evaluation import CollisionThresholds, ErrorModelConfig, risk_level, scan_network, scan_pair
 from app.tasks.replanning.trajectory_planning import (PlanningConstraints, SteeringState, Target,
     plan_trajectory, _compact_realtime_response, _realtime_native_options, _solver_outcome)
 from tools.import_test_cases import case_defaults, load_case
@@ -13,6 +13,22 @@ def parallel(offset=10.0):
     reference = compute_minimum_curvature([(0, 90, 0), (100, 90, 0)])
     neighbor = compute_minimum_curvature([(0, 90, 0), (100, 90, 0)], origin=(0, offset, 0))
     return reference, neighbor
+
+
+@pytest.mark.parametrize('sf,expected', [
+    (1.0, 'RED'),
+    (1.5, 'ORANGE'),
+    (2.5, 'YELLOW'),
+    (2.500001, 'BLUE'),
+])
+def test_default_collision_threshold_boundaries(sf, expected):
+    thresholds = CollisionThresholds()
+    assert risk_level(10.0, sf, thresholds) == expected
+
+
+def test_centerline_distance_red_line_overrides_safe_separation_factor():
+    assert risk_level(5.0, 99.0, CollisionThresholds()) == 'RED'
+    assert risk_level(5.000001, 99.0, CollisionThresholds()) == 'BLUE'
 
 
 def test_native_scan_always_returns_spacing_and_separation_results():
@@ -268,6 +284,7 @@ def test_case_a_replanning_uses_native_workflow_and_adapts_all_nine_neighbors(ar
     error = config['errorModel']
     error_model = ErrorModelConfig(
         model_version=error['modelVersion'], k=error['k'],
+        radius_method='legacy',  # Preserve the published native comparison contract.
         sf_method=error['sfMethod'], settings=error['settings'],
         radii_margin_m=error['radiiMarginM'], sigma_pa_m=error['sigmaPaM'],
         curve_tolerance_m=error['curveToleranceM'],
@@ -347,6 +364,34 @@ def test_cache_invalidates_only_affected_reference_blocks_and_changed_dependenci
     assert changed['incremental']['reused_blocks']==0
     changed_neighbor=compute_minimum_curvature([(0,20,0),(300,20,1)],(0,30,0))
     assert scan_pair(appended,changed_neighbor,step=10).incremental['reused_blocks']==0
+
+
+def test_appended_station_merges_cached_prefix_without_changing_result(tmp_path,monkeypatch):
+    monkeypatch.setenv('DRILLING_SCAN_CACHE',str(tmp_path/'scan.sqlite3'))
+    rows=[(md,2+md/100,25+md/50) for md in range(0,1001,5)]
+    reference=compute_minimum_curvature(rows)
+    neighbor=compute_minimum_curvature(rows,origin=(30,0,0))
+    scan_pair(reference,neighbor,step=1)
+    appended=compute_minimum_curvature(rows+[(1005,12.05,45.1)])
+    incremental=scan_pair(appended,neighbor,step=1).to_dict()
+    monkeypatch.setenv('DRILLING_SCAN_CACHE',str(tmp_path/'cold.sqlite3'))
+    full=scan_pair(appended,neighbor,step=1).to_dict()
+    assert incremental['incremental']['reused_blocks']>0
+    assert incremental['incremental']['recomputed_blocks']==1
+    for key in ('sf','min_distance','reference_md','neighbor_md','risk_level','risk_segments'):
+        assert incremental[key]==full[key]
+    assert incremental['profile']==full['profile']
+
+
+def test_scan_cache_recreates_schema_after_file_cleanup(tmp_path,monkeypatch):
+    cache=tmp_path/'scan.sqlite3'
+    monkeypatch.setenv('DRILLING_SCAN_CACHE',str(cache))
+    reference=compute_minimum_curvature([(0,20,0),(100,20,0)])
+    neighbor=compute_minimum_curvature([(0,20,0),(100,20,0)],(0,30,0))
+    scan_pair(reference,neighbor,step=5)
+    cache.unlink()
+    result=scan_pair(reference,neighbor,step=5).to_dict()
+    assert result['risk_level'] in {'BLUE','YELLOW','ORANGE','RED','UNKNOWN'}
 
 
 def test_realtime_response_keeps_audit_summary_without_duplicate_transport_arrays():

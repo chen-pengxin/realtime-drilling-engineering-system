@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 /** Reads saved content, not a fresh best-effort table extraction on each click. */
 @RestController
 @RequiresAuthentication
-@RequestMapping("/api/drilling/fields/{fieldId}/registry/sources/{sourceId}")
+@RequestMapping("/api/drilling/well-groups/{wellGroupId}/registry/sources/{sourceId}")
 public class SourceContentController {
   private final JdbcTemplate db;
   private final SourceContentService contents;
@@ -30,41 +30,51 @@ public class SourceContentController {
     return ResponseEntity.unprocessableEntity().body(Map.of("code",422,"msg",Objects.toString(error.getMessage(),"来源内容无效")));
   }
 
-  private Map<String,Object> source(Long fieldId,Long sourceId,boolean write){
-    if(write)DrillingDataScope.current().requireRole(fieldId,"OWNER","ENGINEER");
-    else DrillingDataScope.current().requireAccess(fieldId);
-    var rows=db.queryForList("SELECT s.*,f.original_name,f.display_name,f.sha256 FROM drilling_source_document s JOIN data_file f ON f.file_id=s.file_id WHERE s.field_id=? AND s.source_id=? AND f.status='ACTIVE'",fieldId,sourceId);
+  private Map<String,Object> source(Long wellGroupId,Long sourceId,boolean write){
+    if(write)DrillingDataScope.current().requireRole(wellGroupId,"OWNER","ENGINEER");
+    else DrillingDataScope.current().requireAccess(wellGroupId);
+    var rows=db.queryForList("SELECT s.*,f.original_name,f.display_name,f.sha256 FROM "+FileSql.SOURCES+" s JOIN "+FileSql.FILES+" f ON f.file_id=s.file_id WHERE "+FileSql.inGroup("s")+" AND s.source_id=? AND f.status='ACTIVE'",wellGroupId,sourceId);
     if(rows.isEmpty())throw new IllegalArgumentException("来源文件不存在或不属于当前井场");
     return rows.get(0);
   }
 
   @GetMapping("/content")
   @RequiresPermissions("drilling:file:list")
-  public Map<String,Object> content(@PathVariable Long fieldId,@PathVariable Long sourceId,@RequestParam(required=false) Long parseId){
-    var file=source(fieldId,sourceId,false);var result=contents.manifest(sourceId,null,parseId);
+  public Map<String,Object> content(@PathVariable Long wellGroupId,@PathVariable Long sourceId,@RequestParam(required=false) Long parseId){
+    var file=source(wellGroupId,sourceId,false);var result=contents.manifest(sourceId,null,parseId);
     result.put("original_name",file.get("original_name"));result.put("display_name",file.get("display_name"));return result;
   }
 
   @GetMapping("/original-preview") @RequiresPermissions("drilling:file:list")
-  public ResponseEntity<byte[]> originalPreview(@PathVariable Long fieldId,@PathVariable Long sourceId) throws IOException{
-    var file=source(fieldId,sourceId,false);var payload=new LinkedHashMap<String,Object>();
-    payload.put("original_base64",Base64.getEncoder().encodeToString(files.readBytes(fieldId,((Number)file.get("file_id")).longValue())));
+  public ResponseEntity<byte[]> originalPreview(@PathVariable Long wellGroupId,@PathVariable Long sourceId) throws IOException{
+    var file=source(wellGroupId,sourceId,false);var payload=new LinkedHashMap<String,Object>();
+    payload.put("original_base64",Base64.getEncoder().encodeToString(files.readBytes(wellGroupId,((Number)file.get("file_id")).longValue())));
     payload.put("original_name",file.get("original_name"));
     return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).header("Cache-Control","private, max-age=3600").body(engine.binary("/source/original-preview",payload));
   }
 
+  @GetMapping("/workbook-preview") @RequiresPermissions("drilling:file:list")
+  public Map<String,Object> workbookPreview(@PathVariable Long wellGroupId,@PathVariable Long sourceId,
+      @RequestParam(defaultValue="") String sheet,@RequestParam(defaultValue="0") int rowStart,
+      @RequestParam(defaultValue="0") int columnStart) throws IOException{
+    var file=source(wellGroupId,sourceId,false);var payload=new LinkedHashMap<String,Object>();
+    payload.put("original_base64",Base64.getEncoder().encodeToString(files.readBytes(wellGroupId,((Number)file.get("file_id")).longValue())));
+    payload.put("original_name",file.get("original_name"));payload.put("selection",Map.of("sheet",sheet,"row_start",rowStart,"column_start",columnStart,"row_count",150,"column_count",60));
+    return engine.json("/source/workbook-preview",payload);
+  }
+
   @GetMapping("/content/{sectionId}")
   @RequiresPermissions("drilling:file:list")
-  public Map<String,Object> section(@PathVariable Long fieldId,@PathVariable Long sourceId,@PathVariable Long sectionId,
+  public Map<String,Object> section(@PathVariable Long wellGroupId,@PathVariable Long sourceId,@PathVariable Long sectionId,
       @RequestParam Long parseId,@RequestParam(defaultValue="1") int pageNum,@RequestParam(defaultValue="50") int pageSize,@RequestParam(defaultValue="") String keyword){
-    source(fieldId,sourceId,false);return contents.section(sourceId,null,parseId,sectionId,pageNum,pageSize,keyword);
+    source(wellGroupId,sourceId,false);return contents.section(sourceId,null,parseId,sectionId,pageNum,pageSize,keyword);
   }
 
   @GetMapping("/content/{sectionId}/asset")
   @RequiresPermissions("drilling:file:list")
-  public ResponseEntity<byte[]> asset(@PathVariable Long fieldId,@PathVariable Long sourceId,@PathVariable Long sectionId,@RequestParam Long parseId) throws IOException{
-    var file=source(fieldId,sourceId,false);var asset=contents.asset(sourceId,null,parseId,sectionId);
-    var request=new LinkedHashMap<String,Object>();request.put("original_base64",Base64.getEncoder().encodeToString(files.readBytes(fieldId,((Number)file.get("file_id")).longValue())));
+  public ResponseEntity<byte[]> asset(@PathVariable Long wellGroupId,@PathVariable Long sourceId,@PathVariable Long sectionId,@RequestParam Long parseId) throws IOException{
+    var file=source(wellGroupId,sourceId,false);var asset=contents.asset(sourceId,null,parseId,sectionId);
+    var request=new LinkedHashMap<String,Object>();request.put("original_base64",Base64.getEncoder().encodeToString(files.readBytes(wellGroupId,((Number)file.get("file_id")).longValue())));
     request.put("original_name",file.get("original_name"));request.put("asset",asset);
     return assetResponse(engine.binary("/source/asset",request),asset);
   }
@@ -83,18 +93,18 @@ public class SourceContentController {
   @PostMapping("/reparse")
   @RequiresPermissions("drilling:well:survey:import")
   @Transactional
-  public Map<String,Object> reparse(@PathVariable Long fieldId,@PathVariable Long sourceId) throws IOException{
-    var file=source(fieldId,sourceId,true);
-    var inspected=engine.inspect(Objects.toString(file.get("original_name")),files.readBytes(fieldId,((Number)file.get("file_id")).longValue()));
+  public Map<String,Object> reparse(@PathVariable Long wellGroupId,@PathVariable Long sourceId) throws IOException{
+    var file=source(wellGroupId,sourceId,true);
+    var inspected=engine.inspect(Objects.toString(file.get("original_name")),files.readBytes(wellGroupId,((Number)file.get("file_id")).longValue()));
     Long parseId=contents.save(sourceId,null,inspected);
     if(parseId==null)throw new IllegalArgumentException("未能读取正文或表格，请检查文件格式、加密状态及解析诊断");
     // Candidate extractions are append-only; no reviewed measurements, file
     // editions, review confirmations or active trajectory heads are replaced.
     if(inspected.get("trajectories") instanceof List<?> tables)for(Object value:tables){
       var table=SourceRegistryController.obj(value);
-      db.update("INSERT IGNORE INTO drilling_source_extraction(source_id,locator,payload_json) VALUES(?,?,?)",sourceId,table.get("locator"),JSON.toJSONString(table));
+      contents.candidate(sourceId,table);
     }
-    db.update("UPDATE drilling_source_document SET parse_status=?,diagnostics_json=? WHERE source_id=?",inspected.get("status"),JSON.toJSONString(inspected.get("diagnostics")),sourceId);
+    FileRecordStore.parsed(db,sourceId,JSON.toJSONString(inspected.getOrDefault("metadata",Map.of())),JSON.toJSONString(inspected.get("diagnostics")),inspected.get("status"));
     var result=contents.manifest(sourceId,null,parseId);result.put("original_name",file.get("original_name"));result.put("display_name",file.get("display_name"));return result;
   }
 }

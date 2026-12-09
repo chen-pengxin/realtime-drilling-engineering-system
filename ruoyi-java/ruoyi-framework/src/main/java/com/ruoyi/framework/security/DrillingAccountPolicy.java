@@ -38,7 +38,7 @@ public class DrillingAccountPolicy {
     }
     public void auditDenied(String path,String method,String ip) {
         try {
-            jdbc.update("INSERT INTO drilling_system_audit(actor_user_id,actor_name,action,request_id,resource_path,http_method,outcome,client_ip) VALUES(?,?,'权限拒绝',?,?,?,'FAILURE',?)",
+            jdbc.update("INSERT INTO drilling_operation_log(source,user_id,actor_name,action,request_id,resource_id,resource_type,outcome,client_ip) VALUES('REQUEST',?,?,'权限拒绝',?,?,?,'FAILURE',?)",
                 com.ruoyi.common.utils.ShiroUtils.getUserId(),com.ruoyi.common.utils.ShiroUtils.getLoginName(),UUID.randomUUID().toString(),path.substring(0,Math.min(500,path.length())),method,ip);
         } catch (org.springframework.dao.DataAccessException ex) {
             org.slf4j.LoggerFactory.getLogger(getClass()).warn("Unable to record authorization denial");
@@ -132,7 +132,20 @@ public class DrillingAccountPolicy {
     }
     /** Module mapping for engineering API requests. Unmapped business paths fail closed. */
     public List<String> requiredModules(String path) {
-        if(path.equals("/api/drilling/library/tree")) return List.of("catalog","surveys","versions");
+        if(path.matches("/api/drilling/well-groups/\\d+/automation/(collision-profile|collision-rows)"))
+            return List.of("anticollision", "replanning", "realtime");
+        if(path.matches("/api/drilling/well-groups/\\d+/registry/wellbores/\\d+/task-history/[A-Z]+(/[^/]+)?")) {
+            String type=path.split("/task-history/",2)[1].split("/",2)[0];
+            return switch(type) {
+                case "COLLISION" -> List.of("anticollision");
+                case "PREDICTION" -> List.of("prediction");
+                case "REPLANNING" -> List.of("replanning");
+                default -> List.of();
+            };
+        }
+        if(path.equals("/api/drilling/library/tree")) return List.of("catalog", "surveys", "versions", "realtime", "anticollision", "prediction", "replanning", "connectors");
+        if(path.matches("/api/drilling/well-groups/\\d+/automation/(status|latest|events|notifications(/.*)?)")) return List.of("realtime", "anticollision", "prediction", "replanning", "alerts");
+        if(path.matches("/api/algorithm/engine/(catalog|tool-parameters|validate)")) return List.of("surveys", "anticollision", "replanning", "realtime", "prediction", "config");
         if(path.startsWith("/api/drilling/scoped-surveys")) return List.of("catalog","surveys","versions");
         if(path.startsWith("/api/drilling/centers/")) {
             String key=path.substring("/api/drilling/centers/".length()).split("/")[0];
@@ -146,28 +159,30 @@ public class DrillingAccountPolicy {
         if(path.startsWith("/api/algorithm/report")) return List.of("anticollision", "replanning", "surveys");
         if(path.startsWith("/api/algorithm/resources")) return List.of("prediction", "models", "replanning");
         if(path.startsWith("/api/drilling/predictions")) return List.of("prediction", "realtime");
-        if(path.matches("/api/drilling/fields/\\d+/registry(/.*)?")) return List.of("catalog", "surveys", "versions", "anticollision", "replanning", "prediction", "realtime");
-        if(path.matches("/api/drilling/fields/\\d+/(models|training)(/.*)?")) return List.of("models");
-        if(path.matches("/api/drilling/fields/\\d+/configs(/.*)?")) return MODULES;
-        if(path.matches("/api/drilling/fields/\\d+/(files|audit)(/.*)?")) return List.of("files", "models", "surveys");
-        if(path.matches("/api/drilling/fields/\\d+/library(/.*)?")) return List.of("catalog", "surveys", "versions", "files");
-        if(path.matches("/api/drilling/fields/\\d+/members(/.*)?")) return List.of("catalog");
-        if(path.matches("/api/drilling/fields/\\d+/wells(/.*)?")) return MODULES;
+        if(path.matches("/api/drilling/well-groups/\\d+/registry(/.*)?")) return List.of("catalog", "surveys", "versions", "anticollision", "replanning", "prediction", "realtime");
+        if(path.matches("/api/drilling/well-groups/\\d+/(models|training)(/.*)?")) return List.of("models");
+        if(path.matches("/api/drilling/well-groups/\\d+/configs(/.*)?")) return MODULES;
+        if(path.matches("/api/drilling/well-groups/\\d+/(files|audit)(/.*)?")) return List.of("files", "models", "surveys");
+        if(path.matches("/api/drilling/well-groups/\\d+/library(/.*)?")) return List.of("catalog", "surveys", "versions", "files");
+        if(path.matches("/api/drilling/well-groups/\\d+/members(/.*)?")) return List.of("catalog");
+        if(path.matches("/api/drilling/well-groups/\\d+/wells(/.*)?")) return MODULES;
         if(path.matches("/api/drilling/(blocks(/\\d+)?|fields(/\\d+)?)")) return MODULES;
         return List.of();
     }
     public List<String> requiredWriteModules(String path) {
+        if(path.matches("/api/drilling/well-groups/\\d+/automation/(ensure-collision|notifications/(read-batch|\\d+/read))")) return List.of("realtime", "anticollision", "prediction", "replanning", "alerts");
+        if(path.equals("/api/algorithm/engine/validate")) return List.of("surveys", "anticollision", "replanning", "realtime", "prediction", "config");
         if(path.startsWith("/api/algorithm/anti-collision")) return List.of("anticollision", "realtime");
         if(path.startsWith("/api/algorithm/trajectory-plan")) return List.of("replanning");
         if(path.startsWith("/api/algorithm/realtime")) return List.of("realtime-data", "realtime");
         if(path.startsWith("/api/algorithm/survey")) return List.of("surveys");
         if(path.startsWith("/api/drilling/predictions")) return List.of("prediction");
-        if(path.matches("/api/drilling/fields/\\d+/registry(/.*)?")) return List.of("catalog", "surveys", "versions");
+        if(path.matches("/api/drilling/well-groups/\\d+/registry(/.*)?")) return List.of("catalog", "surveys", "versions");
         if(path.startsWith("/api/drilling/centers/")) return requiredModules(path);
-        if(path.matches("/api/drilling/fields/\\d+/configs(/.*)?")) return List.of("config");
-        if(path.matches("/api/drilling/fields/\\d+/wells(/.*)?")) return List.of("surveys");
-        if(path.matches("/api/drilling/fields/\\d+/files(/.*)?")) return List.of("files", "models");
-        if(path.matches("/api/drilling/fields/\\d+/library(/.*)?")) return List.of("catalog", "surveys", "versions", "files");
+        if(path.matches("/api/drilling/well-groups/\\d+/configs(/.*)?")) return List.of("config");
+        if(path.matches("/api/drilling/well-groups/\\d+/wells(/.*)?")) return List.of("surveys");
+        if(path.matches("/api/drilling/well-groups/\\d+/files(/.*)?")) return List.of("files", "models");
+        if(path.matches("/api/drilling/well-groups/\\d+/library(/.*)?")) return List.of("catalog", "surveys", "versions", "files");
         if(path.matches("/api/drilling/(blocks|fields)(/.*)?") && !path.contains("/models") && !path.contains("/training")) return List.of("catalog");
         return requiredModules(path);
     }

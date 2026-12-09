@@ -59,6 +59,31 @@ class TrajectoryReferenceFramesTest {
     ref.put("local_frame_id","NEW_LOCAL_FRAME");ref.remove("depth_datum_elevation_m");
     assertEquals("VERTICAL_DATUM_UNCONFIRMED",SourceRegistryController.referenceStatus(ref,rows));
   }
+  @Test void uncertaintyUsesTheCommonCalculationFrameRatherThanNeighborConvergence(){
+    var engine=new RecordingEngine();var service=new TrajectoryInputSupport(new JdbcTemplate(),engine);
+    var source=new HashMap<String,Object>(projected("EPSG:23031",25));source.put("meridian_convergence",3.0);
+    var target=new HashMap<String,Object>(projected("EPSG:23031",25));target.put("meridian_convergence",-0.95);
+    target.put("wellhead_north",6478566.687);target.put("wellhead_east",435046.488);
+    var defaults=Map.<String,Object>of("errorModel",Map.of("modelVersion","iscwsa_rev0","settings",Map.of("uncertainty_model",Map.of("type","iscwsa_rev0"))));
+    var prepared=service.prepare(version(source),target,defaults);
+    var profile=(Map<?,?>)prepared.get("uncertainty");var frame=(Map<?,?>)profile.get("calculation_frame");
+    assertEquals("GRID_NORTH",frame.get("north_reference"));assertEquals(-0.95,frame.get("meridian_convergence"));
+    assertEquals(6478566.687,frame.get("origin_north"));assertEquals(3.,source.get("meridian_convergence"));
+  }
+  @Test void uncertaintyViewUsesStoredCanonicalStationsAsGridNorthFrame(){
+    var source=new HashMap<String,Object>(Map.of(
+        "north_reference","TRUE_NORTH","length_unit","m","angle_unit","deg",
+        "crs","EPSG:32631","meridian_convergence",1.2));
+    @SuppressWarnings("unchecked")
+    var stations=(List<Map<String,Object>>)version(source).get("stations");
+    var frame=SourceRegistryController.uncertaintyCalculationFrame(source,stations);
+    assertEquals("GRID_NORTH",frame.get("north_reference"));
+    assertEquals("m",frame.get("length_unit"));
+    assertEquals(6477887.468,frame.get("origin_north"));
+    assertEquals(437506.858,frame.get("origin_east"));
+    assertEquals(100.0,frame.get("origin_tvd"));
+    assertEquals(1.2,frame.get("meridian_convergence"));
+  }
   static Map<String,Object> version(Map<String,Object> reference){
     return Map.of("survey_version_id",143L,"reference",reference,"stations",List.of(
         Map.of("md",100.0,"inclination",0.0,"azimuth",0.0,"north",6477887.468,"east",437506.858,"tvd",100.0),

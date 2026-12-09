@@ -60,13 +60,13 @@ public class BackupController {
         // Include application failures that occurred before the worker could create a journal.
         var history = status.getJSONArray("history");
         history.addAll(ops.jdbc.queryForList("""
-            SELECT IF(resource_path LIKE '%/restore','restore','backup') AS action,actor_name AS actor,
+            SELECT IF(resource_id LIKE '%/restore','restore','backup') AS action,actor_name AS actor,
                    create_time AS finished,outcome,
                    COALESCE(JSON_UNQUOTE(JSON_EXTRACT(detail_json,'$.error')),'请求未能完成，请检查备份配置和权限') AS reason
-              FROM drilling_system_audit WHERE http_method='POST' AND outcome='FAILURE'
-               AND (resource_path='/api/operations/backups' OR resource_path LIKE '/api/operations/backups/%/restore')
+              FROM drilling_operation_log WHERE resource_type='POST' AND outcome='FAILURE'
+               AND (resource_id='/api/operations/backups' OR resource_id LIKE '/api/operations/backups/%/restore')
                AND JSON_EXTRACT(detail_json,'$.operationId') IS NULL
-             ORDER BY event_id DESC LIMIT 100
+             ORDER BY log_id DESC LIMIT 100
             """));
         return AjaxResult.success(status);
     }

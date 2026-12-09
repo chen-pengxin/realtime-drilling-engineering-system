@@ -1,0 +1,46 @@
+const val=(t,k,d)=>t[k]??d
+const radians=x=>Number(x)*Math.PI/180
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
+const vector=t=>['north','east','tvd'].map(k=>Number(t[k]))
+export function rayHitsTarget(start,direction,target,tolerance=.5){
+ const d=vector(target).map((x,i)=>x-start[i]),kind=String(target.kind||'POINT').toUpperCase()
+ if(['BOX','RECTANGLE'].includes(kind)){
+  const a=radians(target.axis_azimuth_deg||0),c=Math.cos(a),s=Math.sin(a),rotate=v=>[c*v[0]+s*v[1],-s*v[0]+c*v[1],v[2]]
+  const delta=rotate(d),ray=rotate(direction),half=[val(target,'longitudinal_tolerance_m',target.tolerance_north),val(target,'lateral_tolerance_m',target.tolerance_east),val(target,'vertical_tolerance_m',target.tolerance_tvd)].map(Number)
+  let lo=0,hi=Infinity
+  for(let k=0;k<3;k++){if(Math.abs(ray[k])<1e-12){if(Math.abs(delta[k])>half[k])return false}else{const bounds=[(delta[k]-half[k])/ray[k],(delta[k]+half[k])/ray[k]].sort((a,b)=>a-b);lo=Math.max(lo,bounds[0]);hi=Math.min(hi,bounds[1])}}
+  return hi>=lo&&hi>=0
+ }
+ const radius=Number(target.radius_m??target.radius??tolerance)
+ let along=Math.max(0,dot(d,direction))
+ if(kind==='CIRCLE'){
+  const dip=radians(target.dip_angle||0),a=radians(target.dip_direction||0),n=[-Math.sin(dip)*Math.cos(a),-Math.sin(dip)*Math.sin(a),Math.cos(dip)],den=dot(n,direction),distance=dot(n,d)
+  if(Math.abs(den)<1e-12){if(Math.abs(distance)>Number(target.plane_tolerance_m??.001))return false}else{along=distance/den;if(along<0)return false}
+ }
+ return Math.hypot(...d.map((x,i)=>x-along*direction[i]))<=radius+1e-9
+}
+
+export function targetRegion(point,rows=[]){
+ const row=rows.find(r=>['north','east','tvd'].every(k=>r[k]!=null&&Number.isFinite(Number(r[k])))&&Math.hypot(...vector(r).map((x,i)=>x-vector(point)[i]))<=.01)
+ if(!row)return point
+ const g=row.geometry||row,shape=typeof g.shape==='object'?{...g,...g.shape}:g,type=String(shape.type||g.shape||row.target_type||'').toUpperCase()
+ if(/BOX|RECT|盒|长方体/.test(type)){
+  const half=[shape.longitudinal_tolerance_m??Number(shape.length_m??shape.length)/2,shape.lateral_tolerance_m??Number(shape.width_m??shape.width)/2,shape.vertical_tolerance_m??Number(shape.height_m??shape.height)/2].map(Number)
+  if(half.every(v=>Number.isFinite(v)&&v>0))return {...point,kind:'BOX',longitudinal_tolerance_m:half[0],lateral_tolerance_m:half[1],vertical_tolerance_m:half[2],axis_azimuth_deg:Number(shape.axis_azimuth_deg||0)}
+ }
+ const radius=Number(shape.radius_m??shape.radius??row.radius??row.tolerance?.radius)
+ return radius>0?{...point,kind:/CIRCLE|圆/.test(type)&&!/球/.test(type)?'CIRCLE':'SPHERE',radius_m:radius,dip_angle:Number(shape.dip_angle||0),dip_direction:Number(shape.dip_direction||0)}:point
+}
+
+export function targetGeometry(form){
+ const common={north:form.north,east:form.east,tvd:form.tvd,elevation:form.elevation,closure_distance:form.closureDistance,closure_azimuth:form.closureAzimuth,remark:form.remark,shape:form.type}
+ if(!['CIRCLE','SPHERE','BOX'].includes(form.type))throw Error('请选择圆形、球形或盒体靶区')
+ if(!['north','east','tvd'].every(k=>form[k]!=null&&Number.isFinite(Number(form[k]))))throw Error('请填写靶心坐标和垂深')
+ if(form.type==='BOX'){
+  for(const [key,input] of [['longitudinal_tolerance_m','longitudinalTolerance'],['lateral_tolerance_m','lateralTolerance'],['vertical_tolerance_m','verticalTolerance']]){
+   const n=Number(form[input]);if(!(n>0&&Number.isFinite(n)))throw Error('盒体的纵向、横向和上下允许偏差须大于0');common[key]=n
+  }
+  common.axis_azimuth_deg=Number(form.axisAzimuth||0)
+ }else{const r=Number(form.radius);if(!(r>0&&Number.isFinite(r)))throw Error('请填写大于0的靶区半径');common.radius=r;if(form.type==='CIRCLE'){common.dip_angle=Number(form.dipAngle||0);common.dip_direction=Number(form.dipDirection||0)}}
+ return common
+}

@@ -114,7 +114,7 @@ public class OperationsHealthService {
 
   private static final String CONNECTORS = """
       SELECT c.connector_id AS connectorId,c.connector_name AS connectorName,c.connector_type AS connectorType,
-             f.field_name AS fieldName,c.last_heartbeat AS lastHeartbeat,
+             f.well_group_name AS wellGroupName,c.last_heartbeat AS lastHeartbeat,
              CASE WHEN c.status='CONNECTED' AND (c.last_heartbeat IS NULL OR TIMESTAMPDIFF(SECOND,c.last_heartbeat,NOW())>
                   %s)
                   THEN 'STALE' ELSE c.status END AS status,
@@ -122,7 +122,7 @@ public class OperationsHealthService {
                   WHEN c.last_error LIKE '操作账号已失效%%' THEN '接入账号失效或权限已撤销'
                   WHEN NULLIF(c.last_error,'') IS NOT NULL THEN '上次接入失败，请检查连接配置和数据源'
                   ELSE NULL END AS lastError
-        FROM drilling_realtime_connector c JOIN drilling_field f ON f.field_id=c.field_id
+        FROM drilling_realtime_connector c JOIN drilling_well_group f ON f.well_group_id=c.well_group_id
        WHERE f.status='0' ORDER BY c.connector_id DESC
       """.formatted(ConnectorPollingHealth.HEARTBEAT_LIMIT_SQL);
   private static final String TASKS = """
@@ -130,7 +130,7 @@ public class OperationsHealthService {
         SELECT CONVERT('PREDICTION' USING utf8mb4) COLLATE utf8mb4_general_ci taskType,CONVERT(status USING utf8mb4) COLLATE utf8mb4_general_ci AS status,COUNT(*) n FROM prediction_task GROUP BY status
         UNION ALL SELECT CONVERT('TRAINING' USING utf8mb4) COLLATE utf8mb4_general_ci,CONVERT(status USING utf8mb4) COLLATE utf8mb4_general_ci,COUNT(*) FROM training_task GROUP BY status
         UNION ALL SELECT CONVERT('REPLANNING' USING utf8mb4) COLLATE utf8mb4_general_ci,CONVERT(status USING utf8mb4) COLLATE utf8mb4_general_ci,COUNT(*) FROM trajectory_plan GROUP BY status
-        UNION ALL SELECT CONVERT(task_type USING utf8mb4) COLLATE utf8mb4_general_ci,CONVERT(status USING utf8mb4) COLLATE utf8mb4_general_ci,COUNT(*) FROM drilling_center_execution
+        UNION ALL SELECT CONVERT(task_type USING utf8mb4) COLLATE utf8mb4_general_ci,CONVERT(status USING utf8mb4) COLLATE utf8mb4_general_ci,COUNT(*) FROM drilling_task_run
           WHERE task_type IN ('PREDICTION','REPLANNING') AND source_id IS NULL AND status IN ('RUNNING','FAILED')
           GROUP BY task_type,status
       ) observations GROUP BY taskType,status

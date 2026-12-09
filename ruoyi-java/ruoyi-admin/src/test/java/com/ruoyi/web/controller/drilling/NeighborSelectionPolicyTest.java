@@ -62,6 +62,21 @@ class NeighborSelectionPolicyTest {
           () -> NeighborSelectionPolicy.manualRadius(Map.of("neighborManualSearchRadiusM", value)));
   }
 
+  @Test void automaticScreeningMethodsAndSegmentLengthsAreValidatedBeforeSave() {
+    for(String method:java.util.List.of("aabb2d","aabb3d","obb3d","capsule3d"))
+      assertEquals(method,NeighborSelectionPolicy.screeningSettings(Map.of("neighborScreeningMethod",method)).get("method"));
+    assertThrows(IllegalArgumentException.class,()->NeighborSelectionPolicy.screeningSettings(Map.of("neighborScreeningMethod","unknown")));
+    for(double segment:new double[]{0,1001,Double.NaN})assertThrows(IllegalArgumentException.class,
+        ()->NeighborSelectionPolicy.screeningSettings(Map.of("neighborScreeningSegmentLengthM",segment)));
+    assertEquals(500.,NeighborSelectionPolicy.screeningSettings(Map.of()).get("range_m"));
+  }
+
+  @Test void uncertaintyRetainedAutomaticCandidateMayExceedRawManualRange() {
+    assertTrue(NeighborSelectionPolicy.evaluate(true,5000.,3000.,null,true).included());
+    assertFalse(NeighborSelectionPolicy.evaluate(true,5000.,3000.,false,true).included());
+    assertTrue(NeighborSelectionPolicy.evaluate(false,2500.,3000.,true,true).included());
+  }
+
   private NeighborSelectionPolicy.Decision decide(Double[] other, Boolean manual, boolean usable) {
     return NeighborSelectionPolicy.evaluate(reference, other, 500., 3000., manual, usable);
   }

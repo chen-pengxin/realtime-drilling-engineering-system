@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Field-scoped training task persistence and FastAPI orchestration. */
+/** Well-group-scoped training task persistence and FastAPI orchestration. */
 @RestController
 @RequestMapping("/api/train/task")
 @RequiresAuthentication
@@ -43,7 +43,7 @@ public class TrainingTaskController
 
     public TrainingTaskController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
-    @Value("${drilling.algorithm.url:http://localhost:8000}")
+    @Value("${drilling.training.url:${drilling.algorithm.url:http://localhost:8000}}")
     private String algorithmUrl;
 
     @PostMapping("/submit")
@@ -52,26 +52,26 @@ public class TrainingTaskController
     public ResponseEntity<String> submit(@RequestBody String body) throws IOException, InterruptedException
     {
         Map<String, Object> payload = object(body);
-        Long fieldId = fieldId(payload);
-        requireFieldRole(fieldId, "OWNER", "ENGINEER");
+        Long wellGroupId = wellGroupId(payload);
+        requireWellGroupRole(wellGroupId, "OWNER", "ENGINEER");
         Long datasetId = requiredLong(payload, "dataset_id", "datasetId");
         Long templateId = requiredLong(payload, "template_id", "templateId");
-        Map<String, Object> dataset = catalogRow("training_dataset", "dataset_id", datasetId, fieldId);
-        Map<String, Object> template = catalogRow("training_template", "template_id", templateId, fieldId);
+        Map<String, Object> dataset = catalogRow("training_dataset", "dataset_id", datasetId, wellGroupId);
+        Map<String, Object> template = catalogRow("training_template", "template_id", templateId, wellGroupId);
         Long modelVersionId = optionalLong(payload, "model_version_id", "modelVersionId");
-        if (modelVersionId != null) requireModelVersion(fieldId, modelVersionId);
+        if (modelVersionId != null) requireModelVersion(wellGroupId, modelVersionId);
         String device = text(payload.get("device"), "auto");
         String hyperparameters = json(payload.get("hyperparameters"));
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbc.update(connection -> {
             PreparedStatement statement = connection.prepareStatement("""
                 INSERT INTO training_task
-                    (field_id, dataset_id, template_id, device, hyperparams_json,
+                    (well_group_id, dataset_id, template_id, device, hyperparams_json,
                      status, log_stream_key, model_version_id, create_by, update_time)
                 VALUES (?, ?, ?, ?, ?, 'QUEUED', ?, ?, ?, CURRENT_TIMESTAMP)
                 """, Statement.RETURN_GENERATED_KEYS);
             int index = 1;
-            statement.setObject(index++, fieldId);
+            statement.setObject(index++, wellGroupId);
             statement.setObject(index++, datasetId);
             statement.setObject(index++, templateId);
             statement.setString(index++, device);
@@ -86,7 +86,7 @@ public class TrainingTaskController
         Long localId = generatedId.longValue();
 
         Map<String, Object> forwarded = new HashMap<>(payload);
-        forwarded.put("field_id", fieldId);
+        forwarded.put("well_group_id", wellGroupId);
         forwarded.put("template", text(template.get("runtime_path"), ""));
         forwarded.put("dataset", text(dataset.get("runtime_path"), ""));
         ResponseEntity<String> response;
@@ -111,10 +111,10 @@ public class TrainingTaskController
 
     @GetMapping("/list")
     @RequiresPermissions("drilling:training:list")
-    public Map<String, Object> list(@RequestParam(required = false, name = "field_id") Long fieldId) throws IOException, InterruptedException
+    public Map<String, Object> list(@RequestParam(required = false, name = "well_group_id") Long wellGroupId) throws IOException, InterruptedException
     {
-        if (fieldId != null) requireFieldRole(fieldId, "VIEWER", "ENGINEER", "OWNER");
-        List<Map<String, Object>> rows = visibleRows(fieldId);
+        if (wellGroupId != null) requireWellGroupRole(wellGroupId, "VIEWER", "ENGINEER", "OWNER");
+        List<Map<String, Object>> rows = visibleRows(wellGroupId);
         List<Object> tasks = new ArrayList<>();
         for (Map<String, Object> row : rows)
         {
@@ -129,7 +129,7 @@ public class TrainingTaskController
     public ResponseEntity<String> status(@PathVariable String taskId) throws IOException, InterruptedException
     {
         Map<String, Object> row = findTask(taskId);
-        requireFieldRole(((Number) row.get("field_id")).longValue(), "VIEWER", "ENGINEER", "OWNER");
+        requireWellGroupRole(((Number) row.get("well_group_id")).longValue(), "VIEWER", "ENGINEER", "OWNER");
         Map<String, Object> task = sync(row);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON)
                 .body(JSON.toJSONString(publicTask(((Number) row.get("training_task_id")).longValue(), task)));
@@ -140,7 +140,7 @@ public class TrainingTaskController
     public ResponseEntity<String> stop(@PathVariable String taskId) throws IOException, InterruptedException
     {
         Map<String, Object> row = findTask(taskId);
-        requireFieldRole(((Number) row.get("field_id")).longValue(), "OWNER", "ENGINEER");
+        requireWellGroupRole(((Number) row.get("well_group_id")).longValue(), "OWNER", "ENGINEER");
         String externalId = text(row.get("external_task_id"), null);
         if (externalId == null) throw new IllegalArgumentException("training task has no external worker id");
         ResponseEntity<String> response = call("POST", "/api/algorithm/train/stop/" + externalId, null);
@@ -152,10 +152,10 @@ public class TrainingTaskController
     {
         String externalId = text(row.get("external_task_id"), null);
         if (externalId == null) return Map.of("task_id", row.get("training_task_id"), "status", row.get("status"),
-                "device", row.get("device"), "field_id", row.get("field_id"), "metrics", List.of(), "logs", List.of());
+                "device", row.get("device"), "well_group_id", row.get("well_group_id"), "metrics", List.of(), "logs", List.of());
         ResponseEntity<String> response = call("GET", "/api/algorithm/train/status/" + externalId, null);
         if (!response.getStatusCode().is2xxSuccessful()) return Map.of("task_id", externalId, "status", row.get("status"),
-                "device", row.get("device"), "field_id", row.get("field_id"), "metrics", List.of(), "logs", List.of());
+                "device", row.get("device"), "well_group_id", row.get("well_group_id"), "metrics", List.of(), "logs", List.of());
         Map<String, Object> task = object(response.getBody());
         String status = text(task.get("status"), text(row.get("status"), "QUEUED"));
         jdbc.update("""
@@ -175,10 +175,10 @@ public class TrainingTaskController
         return result;
     }
 
-    private List<Map<String, Object>> visibleRows(Long fieldId)
+    private List<Map<String, Object>> visibleRows(Long wellGroupId)
     {
-        if(fieldId!=null) com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(fieldId);
-        return jdbc.queryForList("SELECT t.* FROM training_task t WHERE (? IS NULL OR t.field_id=?) AND ("+com.ruoyi.framework.security.DrillingDataScope.current().predicate("t.field_id")+") ORDER BY t.training_task_id DESC",fieldId,fieldId);
+        if(wellGroupId!=null) com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(wellGroupId);
+        return jdbc.queryForList("SELECT t.* FROM training_task t WHERE (? IS NULL OR t.well_group_id=?) AND ("+com.ruoyi.framework.security.DrillingDataScope.current().predicate("t.well_group_id")+") ORDER BY t.training_task_id DESC",wellGroupId,wellGroupId);
     }
 
     private Map<String, Object> findTask(String id)
@@ -188,7 +188,7 @@ public class TrainingTaskController
         return rows.get(0);
     }
 
-    private Map<String, Object> catalogRow(String table, String idColumn, Long id, Long fieldId)
+    private Map<String, Object> catalogRow(String table, String idColumn, Long id, Long wellGroupId)
     {
         // Catalog rows are only runnable while their source field file is
         // still active.  Match the stored runtime path against the immutable
@@ -198,11 +198,11 @@ public class TrainingTaskController
         String templateFlag = "training_dataset".equals(table) ? "0" : "1";
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT c.* FROM %s c
-                  JOIN data_file f ON f.file_id=c.file_id AND f.field_id=c.field_id
-                 WHERE c.%s=? AND c.field_id=? AND c.status IN ('READY','ACTIVE')
+                  JOIN @@FILE_SQL_FILES@@ f ON f.file_id=c.file_id AND f.well_group_id=w.well_group_id
+                 WHERE c.%s=? AND c.well_group_id=? AND c.status IN ('READY','ACTIVE')
                    AND f.file_category=? AND f.is_template=? AND f.status='ACTIVE'
                    AND c.runtime_path=f.object_key
-                """.formatted(table, idColumn), id, fieldId, category, templateFlag);
+                """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES).formatted(table, idColumn), id, wellGroupId, category, templateFlag);
         if (rows.isEmpty()) throw new IllegalArgumentException("training catalog item is not accessible in this field");
         Map<String, Object> row = rows.get(0);
         if (row.get("runtime_path") == null || String.valueOf(row.get("runtime_path")).isBlank())
@@ -210,9 +210,9 @@ public class TrainingTaskController
         return row;
     }
 
-    private void requireModelVersion(Long fieldId, Long id)
+    private void requireModelVersion(Long wellGroupId, Long id)
     {
-        Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM model_version WHERE model_version_id=? AND (field_id=? OR field_id IS NULL) AND status='READY'", Integer.class, id, fieldId);
+        Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM model_version WHERE model_version_id=? AND (well_group_id=? OR well_group_id IS NULL) AND status='READY'", Integer.class, id, wellGroupId);
         if (count == null || count == 0) throw new IllegalArgumentException("model version is not accessible in this field");
     }
 
@@ -223,7 +223,7 @@ public class TrainingTaskController
 
     private ResponseEntity<String> call(String method, String path, String body) throws IOException, InterruptedException
     {
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(algorithmTarget(path)))
+        HttpRequest.Builder builder = com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(algorithmTarget(path)))
                 .timeout(Duration.ofMinutes(10)).header("Accept", MediaType.APPLICATION_JSON_VALUE);
         if (body == null) builder.method(method, HttpRequest.BodyPublishers.noBody());
         else builder.header("Content-Type", MediaType.APPLICATION_JSON_VALUE).method(method, HttpRequest.BodyPublishers.ofString(body));
@@ -239,9 +239,9 @@ public class TrainingTaskController
         return apiBase + (normalized.startsWith("/") ? normalized : "/" + normalized);
     }
 
-    private void requireFieldRole(Long fieldId, String... allowedRoles)
+    private void requireWellGroupRole(Long wellGroupId, String... allowedRoles)
     {
-        com.ruoyi.framework.security.DrillingDataScope.current().requireRole(fieldId, allowedRoles);
+        com.ruoyi.framework.security.DrillingDataScope.current().requireRole(wellGroupId, allowedRoles);
     }
 
     @SuppressWarnings("unchecked")
@@ -252,7 +252,7 @@ public class TrainingTaskController
         catch (RuntimeException ex) { throw new IllegalArgumentException("invalid JSON request body", ex); }
     }
 
-    private static Long fieldId(Map<String, Object> body) { return optionalLong(body, "field_id", "fieldId"); }
+    private static Long wellGroupId(Map<String, Object> body) { return optionalLong(body, "well_group_id", "wellGroupId"); }
     private static Long requiredLong(Map<String, Object> body, String... keys)
     {
         Long value = optionalLong(body, keys);

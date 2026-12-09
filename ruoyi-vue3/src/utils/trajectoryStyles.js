@@ -49,6 +49,9 @@ export function normalizeTrajectoryStyles(value) {
     for (const role of Object.keys(trajectoryRoles)) {
       for (const type of Object.keys(trajectoryTypes)) {
         const style = normalizeTrajectoryStyle(source?.[role]?.[type])
+        // Upgrade the previous system blue to the supplied engineering figure's
+        // pure blue; other deliberately configured colors remain unchanged.
+        if (role === 'REFERENCE' && type === 'ACTUAL' && style.color === '#2563eb') style.color = trajectoryColors.ACTUAL
         if (Object.keys(style).length) (target[role] ||= {})[type] = style
       }
     }

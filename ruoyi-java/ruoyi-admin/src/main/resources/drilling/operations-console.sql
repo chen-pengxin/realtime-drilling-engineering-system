@@ -1,15 +1,4 @@
 -- RuoYi operations adapted for the drilling console. Safe to execute repeatedly.
-CREATE TABLE IF NOT EXISTS drilling_system_audit (
- event_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
- actor_user_id BIGINT NULL, actor_name VARCHAR(64) NOT NULL DEFAULT '',
- action VARCHAR(255) NOT NULL, field_id BIGINT NULL, well_id BIGINT NULL,
- survey_version_id BIGINT NULL, task_id VARCHAR(128) NULL,
- request_id VARCHAR(64) NULL, resource_path VARCHAR(500) NOT NULL,
- http_method VARCHAR(10) NOT NULL, outcome VARCHAR(16) NOT NULL,
- detail_json LONGTEXT NULL, client_ip VARCHAR(128) NULL,
- duration_ms BIGINT NOT NULL DEFAULT 0, create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
- KEY idx_system_audit_time(create_time), KEY idx_system_audit_field(field_id,create_time)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 CREATE TABLE IF NOT EXISTS drilling_revoked_session (
  session_key CHAR(64) NOT NULL PRIMARY KEY,
  revoked_by BIGINT NOT NULL, revoked_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

@@ -11,7 +11,7 @@ class EngineeringUsageGuardTest {
    @Override public <T>T queryForObject(String sql,Class<T> type,Object...args){reads.add(sql);if(fail)throw new DataAccessResourceFailureException("不可用");return type.cast(!match.isEmpty()&&sql.contains(match)?1:0);}
  }
  @Test void currentNeighborAndHistoricalCalculationReferencesBlockFileRemoval(){
-   for(String table:List.of("drilling_trajectory_head","drilling_neighbor_selection","anti_collision_task_well","trajectory_plan","prediction_task")){
+   for(String table:List.of("drilling_trajectory_head","drilling_neighbor_selection","anti_collision_task_well","trajectory_plan","prediction_task","drilling_trajectory_provenance")){
      var db=new Database();db.match=table;
      assertThrows(ResponseStatusException.class,()->EngineeringUsageGuard.requireFileUnused(db,11L),table);
    }

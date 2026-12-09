@@ -23,10 +23,30 @@ from app.adapters.survey_io import stations_to_csv, stations_to_json
 from app.main import export_survey
 from app.schemas import CollisionInput, PlanningInput, SurveyExportInput
 from app.adapters.realtime import RealtimeIngestService, ReorderDeduplicator, normalize_event
-from app.domain.reports import export_report
+from app.domain.reports import export_report, _parameter_label
 from app.main import report_export
 from app.schemas import ReportInput
 from app.tasks.prediction.prediction import PredictionManager
+
+
+def test_import_http_returns_canonical_reference_without_double_conversion():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    with TestClient(app) as client:
+        response=client.post('/api/algorithm/survey/import',
+            files={'file':('survey.csv',b'md,inclination,azimuth\n0,90,90\n100,90,90\n','text/csv')},
+            data={'coordinate_system':'LOCAL_NE','length_unit':'ft','angle_unit':'deg',
+                  'north_reference':'MAGNETIC_NORTH','tvd_positive':'U',
+                  'magnetic_declination':5,'meridian_convergence':2,'origin_tvd':100})
+    assert response.status_code==200,response.text
+    result=response.json();reference=result['reference']
+    assert reference['north_reference']=='GRID_NORTH'
+    assert reference['length_unit']=='m' and reference['angle_unit']=='deg'
+    assert reference['tvd_positive']=='D'
+    assert result['stations'][-1]['azimuth']==pytest.approx(93)
+    assert result['stations'][-1]['md']==pytest.approx(30.48)
+    assert reference['source_reference']['north_reference']=='MAGNETIC_NORTH'
+    assert reference['origin_tvd']==pytest.approx(-30.48)
 
 
 def test_minimum_curvature_vertical_and_horizontal():
@@ -114,6 +134,162 @@ def test_network_report_bundle_contains_per_well_table_and_svg_curve():
         path.unlink(missing_ok=True)
 
 
+def test_anticollision_daily_report_exports_four_collision_sections_for_all_formats():
+    payload = {
+        "report_scope": "ANTI_COLLISION_DAILY_REPORT",
+        "date": "2026-12-09",
+        "from_md": 100.0,
+        "to_md": 130.0,
+        "point_count": 2,
+        "wellbore": {"well_name": "测试井", "wellbore_name": "主井眼"},
+        "reference": {"depth_datum": "KB"},
+        "neighbors": [{"wellbore_name": "邻井甲"}, {"wellbore_name": "邻井乙"}],
+        "collision_evaluation": {"pairs": [
+            {"neighbor_well_id": 8, "neighbor_name": "邻井甲", "profile": [
+                {"md": 100.0, "neighbor_md": 105.0, "center_distance": 4.0, "sf": 1.2,
+                 "reference_point": [10.0, 20.0, 100.0], "neighbor_point": [11.0, 21.0, 101.0]},
+                {"md": 130.0, "neighbor_md": 135.0, "center_distance": 5.0, "sf": 1.5,
+                 "reference_point": [13.0, 23.0, 130.0], "neighbor_point": [14.0, 24.0, 131.0]},
+            ]},
+            {"neighbor_well_id": 9, "neighbor_name": "邻井乙", "profile": [
+                {"md": 115.0, "neighbor_md": 116.0, "center_distance": 6.0, "sf": 2.0,
+                 "reference_point": [12.0, 22.0, 115.0], "neighbor_point": [15.0, 25.0, 116.0]},
+            ]},
+        ]},
+    }
+    for file_format in ("xlsx", "pdf", "docx"):
+        path = export_report("2026-12-09 防碰日报", payload, file_format)
+        try:
+            if file_format == "xlsx":
+                from openpyxl import load_workbook
+                workbook = load_workbook(path, data_only=True)
+                assert "井眼基本信息" in workbook.sheetnames
+                assert "井轨道防碰扫描数据" in workbook.sheetnames
+                assert "邻井防碰安全系数示意图" in workbook.sheetnames
+                assert "防碰井网水平投影图" in workbook.sheetnames
+                basic = list(workbook["井眼基本信息"].iter_rows(values_only=True))
+                basic_text = " ".join(str(value) for row in basic for value in row if value is not None)
+                assert "当日新增井段 MD 100.0 至 130.0 m" in basic_text
+                scan = workbook["井轨道防碰扫描数据"]
+                scan_text = " ".join(str(value) for row in scan.iter_rows(values_only=True) for value in row if value is not None)
+                assert "邻井甲" in scan_text and "邻井乙" in scan_text
+                assert len(workbook["邻井防碰安全系数示意图"]._charts) == 1
+                assert len(workbook["防碰井网水平投影图"]._charts) == 1
+                assert workbook["邻井防碰安全系数示意图"]._charts[0].series[1].marker.symbol == 'circle'
+                assert workbook["防碰井网水平投影图"]._charts[0].series[-1].marker.symbol == 'circle'
+                workbook.close()
+            elif file_format == "pdf":
+                assert path.read_bytes().startswith(b"%PDF-")
+            else:
+                with zipfile.ZipFile(path) as archive:
+                    xml = archive.read("word/document.xml").decode("utf-8")
+                    assert "1. 井眼基本信息" in xml
+                    assert "2. 井轨道防碰扫描数据" in xml
+                    assert "3. 邻井防碰安全系数示意图" in xml
+                    assert "4. 防碰井网水平投影图" in xml
+                    assert "邻井甲" in xml and "邻井乙" in xml
+        finally:
+            path.unlink(missing_ok=True)
+
+    no_new_points = {**payload, "point_count": 0, "from_md": None, "to_md": None,
+        "collision_evaluation": {"pairs": [{"neighbor_well_id": 8, "neighbor_name": "邻井甲", "profile": []}]}}
+    empty_path = export_report("2026-12-09 防碰日报", no_new_points, "xlsx")
+    try:
+        from openpyxl import load_workbook
+        workbook = load_workbook(empty_path, data_only=True)
+        scan_rows = list(workbook["井轨道防碰扫描数据"].iter_rows(values_only=True))
+        assert len(scan_rows) == 2
+        workbook.close()
+    finally:
+        empty_path.unlink(missing_ok=True)
+
+
+def test_bundle_keeps_nested_evaluation_fields_readable_in_all_formats():
+    payload = {
+        "status": "COMPLETED",
+        "input_is_current": True,
+        "affected_md_range": [100.0, 180.0],
+        "screening": {
+            "method": "conservative-bound",
+            "candidate_count": 50,
+            "diagnostics": {"checked_segments": 180, "dependency_checked": True},
+        },
+        "solver_metadata": {"stop_reason": "ITERATION_LIMIT", "selected_solver": "SLSQP", "plan_id": 45},
+        "daily_alarms": [{
+            "alarm_id": 17,
+            "well_name": "测试井",
+            "wellbore_name": "主井眼",
+            "alarm_code": "ANTI_COLLISION_RED",
+            "severity": "RED",
+            "status": "ACKNOWLEDGED",
+            "message": "中心距达到红色阈值。" + "测点与评价信息。" * 250,
+            "created_at": "2026-12-09 10:00:00",
+        }],
+    }
+    path = export_report("2026-12-09 防碰日报", payload, "bundle")
+    try:
+        with zipfile.ZipFile(path) as archive:
+            assert archive.testzip() is None
+            assert {"drilling-report.docx", "drilling-report.pdf", "drilling-report.xlsx"}.issubset(archive.namelist())
+            docx_bytes = archive.read("drilling-report.docx")
+            with zipfile.ZipFile(io.BytesIO(docx_bytes)) as word:
+                document_xml = word.read("word/document.xml").decode("utf-8")
+                assert "是否为当前版本" in document_xml
+                assert "受影响测深范围" in document_xml
+                assert "筛选方法" in document_xml
+                assert "停止原因" in document_xml
+                assert "选定求解器" in document_xml
+                assert "规划方案编号" in document_xml
+                assert "报警内容" in document_xml
+            from openpyxl import load_workbook
+            workbook = load_workbook(io.BytesIO(archive.read("drilling-report.xlsx")), read_only=True, data_only=True)
+            assert "防碰日报明细" in workbook.sheetnames
+            audit = workbook["参数与约束审计"]
+            audit_text = " ".join(str(value) for row in audit.iter_rows(values_only=True) for value in row if value is not None)
+            assert "邻井粗筛设置 / 筛选方法" in audit_text
+            assert all(label in audit_text for label in ("求解信息 / 停止原因", "求解信息 / 选定求解器", "求解信息 / 规划方案编号"))
+            summary = workbook["评价摘要"]
+            summary_text = " ".join(str(value) for row in summary.iter_rows(values_only=True) for value in row if value is not None)
+            assert "输入数据是否为当前版本" in summary_text
+            workbook.close()
+            import fitz
+            pdf = fitz.open(stream=archive.read("drilling-report.pdf"), filetype="pdf")
+            pdf_text = "\n".join(page.get_text() for page in pdf)
+            assert "防碰日报明细" in pdf_text
+            assert "筛选方法" in pdf_text
+            assert "停止原因" in pdf_text
+            assert "选定求解器" in pdf_text
+            assert "规划方案编号" in pdf_text
+            assert "报警内容" in pdf_text
+            assert "中心距达到红色阈值" in pdf_text
+            pdf.close()
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def test_nested_configuration_and_source_labels_are_readable_in_export():
+    assert _parameter_label("evaluation_context.defaults.quantityUnits.fieldUnits.md") == (
+        "评价参数快照 / 工程参数 / 工程量单位 / 字段单位 / MD (m)"
+    )
+    assert _parameter_label("reference.source_business_identity.source_namespace.provider") == (
+        "正钻井基准 / 来源业务标识 / 来源命名空间 / 数据提供方"
+    )
+
+
+def test_pdf_splits_a_long_scalar_audit_cell_without_losing_its_end():
+    import fitz
+    message = "工程参数复核记录。" * 1000 + "复核记录结束"
+    path = export_report("防碰参数复核", {"status": "COMPLETED", "diagnostics": {"message": message}}, "pdf")
+    try:
+        with fitz.open(path) as report:
+            text = "".join(page.get_text() for page in report)
+            assert len(report) > 1
+            assert "复核记录结束" in text
+            assert "工程参数复核记录" in text
+    finally:
+        path.unlink(missing_ok=True)
+
+
 @pytest.mark.parametrize("file_format,signature", [
     ("docx", b"PK"), ("xlsx", b"PK"), ("pdf", b"%PDF-"), ("json", b"{"),
 ])
@@ -178,7 +354,7 @@ def test_export_custom_mapping_overrides_preset_labels():
     assert rows[0][0] == "Measured Depth"
 
 
-def test_export_schema_accepts_legacy_and_new_field_names_without_shadow_warning():
+def test_export_schema_accepts_legacy_and_new_well_group_names_without_shadow_warning():
     common = {"stations": [{"md": 0, "inclination": 0, "azimuth": 0}]}
     legacy = SurveyExportInput(**common, schema="COMPASS")
     current = SurveyExportInput(**common, export_schema="WELLPLAN")
@@ -208,9 +384,8 @@ def test_import_converts_units_north_reference_and_tvd_sign(tmp_path):
         angle_unit="rad",
         north_reference="MAGNETIC_NORTH",
         tvd_positive="U",
-        # Declination and convergence use the same angle unit as the survey
-        # file. Grid convergence is ignored when the source bearing is
-        # magnetic.
+        # Magnetic bearing + declination - convergence gives grid bearing;
+        # all three input angles use the declared source angle unit.
         magnetic_declination=math.pi / 2,
         meridian_convergence=math.pi,
     )
@@ -219,11 +394,11 @@ def test_import_converts_units_north_reference_and_tvd_sign(tmp_path):
     assert math.isclose(stations[0].east, 6.096, abs_tol=1e-9)
     assert math.isclose(stations[0].tvd, -30.48, abs_tol=1e-9)
     assert math.isclose(stations[-1].north, stations[0].north, abs_tol=1e-8)
-    assert math.isclose(stations[-1].east - stations[0].east, 30.48, abs_tol=1e-8)
+    assert math.isclose(stations[-1].east - stations[0].east, -30.48, abs_tol=1e-8)
     assert math.isclose(stations[-1].tvd, stations[0].tvd, abs_tol=1e-8)
 
 
-def test_import_tvd_positive_up_reflects_vertical_increments(tmp_path):
+def test_import_tvd_positive_up_converts_datum_and_keeps_downward_increments(tmp_path):
     survey = tmp_path / "vertical-up.csv"
     survey.write_text(
         "md,inclination,azimuth\n0,0,0\n100,0,0\n",
@@ -237,7 +412,7 @@ def test_import_tvd_positive_up_reflects_vertical_increments(tmp_path):
         tvd_positive="U",
     )
     assert stations[0].tvd == pytest.approx(-100.0)
-    assert stations[-1].tvd == pytest.approx(-200.0)
+    assert stations[-1].tvd == pytest.approx(0.0)
 
 
 def test_realtime_adapter_normalizes_and_reorders_idempotently():

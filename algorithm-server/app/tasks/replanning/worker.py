@@ -12,9 +12,14 @@ def calculate(payload):
     from app.tasks.anticollision.evaluation import ErrorModelConfig
     from app.shared.trajectory.min_curvature import SurveyStation, compute_minimum_curvature
     from .trajectory_planning import SteeringState, Target, PlanningConstraints, plan_trajectory
-    p = PlanningInput.model_validate(payload)
+    from .scenarios import resolve,no_adjustment_result
+    p,scene_audit = resolve(payload)
+    if scene_audit["selected_scene"]=="NO_ADJUSTMENT":return no_adjustment_result(scene_audit)
 
     def stations(value):
+        if getattr(value,'geometry_f64le_zlib',None):
+            from app.tasks.anticollision.geometry_cache import decode
+            return decode(value.geometry_f64le_zlib)
         # The Java gateway has already reduced immutable source versions with
         # the minimum-curvature kernel and marks the result canonical. Reusing
         # those coordinates avoids a second O(points) reduction in every
@@ -30,8 +35,8 @@ def calculate(payload):
             (value.origin_north, value.origin_east, value.origin_tvd))
         return result
 
-    constraints = PlanningConstraints(**{k: getattr(p, k) for k in PlanningConstraints.__dataclass_fields__ if k != 'error_model'},
-                                      error_model=ErrorModelConfig(**p.error_model.model_dump()))
+    constraints = PlanningConstraints(**{k: getattr(p, k) for k in PlanningConstraints.__dataclass_fields__ if k not in ('error_model','screening')},
+                                      error_model=ErrorModelConfig(**p.error_model.model_dump()),screening=p.screening.model_dump())
     neighbors = [stations(o) for o in p.obstacles]
     history = stations(p.history) if p.history else None
     input_preparation_seconds = time.perf_counter() - started
@@ -44,6 +49,7 @@ def calculate(payload):
         obstacle_identities=[(o.well_id, o.survey_version_id) for o in p.obstacles],
         reference_uncertainty=p.history.uncertainty.model_dump() if p.history and p.history.uncertainty else None,
         obstacle_uncertainties=[o.uncertainty.model_dump() if o.uncertainty else None for o in p.obstacles]).to_dict()
+    result['scene_audit']=scene_audit
     result.setdefault('timing', {})['input_preparation_seconds'] = input_preparation_seconds
     return result
 

@@ -59,7 +59,7 @@ _,options=call(admin,'GET','/api/access/options');roles={r['roleKey']:r['roleId'
 accounts=[]
 def account(tier):
  now=datetime.now(ZoneInfo('Asia/Shanghai')).replace(tzinfo=None)
- body={'accountTier':tier,'roleIds':[roles[tier.lower()]],'allowedModules':['realtime'],'status':'0','fieldIds':[],'validFrom':(now-timedelta(hours=1)).isoformat(timespec='seconds'),'validUntil':(now+timedelta(hours=1)).isoformat(timespec='seconds')}
+ body={'accountTier':tier,'roleIds':[roles[tier.lower()]],'allowedModules':['realtime'],'status':'0','wellGroupIds':[],'validFrom':(now-timedelta(hours=1)).isoformat(timespec='seconds'),'validUntil':(now+timedelta(hours=1)).isoformat(timespec='seconds')}
  _,d=call(admin,'POST','/api/access/users',json=body);a=d['data'];accounts.append(a);return a
 engineer=account('ENGINEER');guest=account('GUEST')
 e=login(engineer['accountId'],'123456')

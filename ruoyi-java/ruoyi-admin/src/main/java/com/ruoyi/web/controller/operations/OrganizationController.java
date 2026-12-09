@@ -92,7 +92,7 @@ public class OrganizationController {
     dept(id);
     if (count("SELECT COUNT(*) FROM sys_dept WHERE parent_id=? AND del_flag='0'", id) > 0
         || count("SELECT COUNT(*) FROM sys_user WHERE dept_id=? AND del_flag='0'", id) > 0
-        || count("SELECT COUNT(*) FROM drilling_field_organization WHERE dept_id=?", id) > 0
+        || count("SELECT COUNT(*) FROM drilling_well_group_organization WHERE dept_id=?", id) > 0
         || count("SELECT COUNT(*) FROM sys_role_dept WHERE dept_id=?", id) > 0)
       throw new IllegalArgumentException("部门仍有下级、账号、井场或角色数据授权，请先调整关联");
     ops.jdbc.update(
@@ -243,17 +243,17 @@ public class OrganizationController {
         > 0) throw new IllegalArgumentException("岗位编码或名称已存在");
   }
 
-  @GetMapping("/fields")
-  public AjaxResult fields() {
+  @GetMapping("/well-groups")
+  public AjaxResult wellGroups() {
     ops.admin();
     return AjaxResult.success(
         ops.jdbc.queryForList(
-            "SELECT f.field_id AS fieldId,f.field_code AS fieldCode,f.field_name AS fieldName,o.dept_id AS"
+            "SELECT f.well_group_id AS wellGroupId,f.well_group_code AS wellGroupCode,f.well_group_name AS wellGroupName,o.dept_id AS"
                 + " deptId,d.dept_name AS deptName,o.owner_user_id AS ownerUserId,u.user_name AS"
-                + " ownerName FROM drilling_field f LEFT JOIN drilling_field_organization o ON"
-                + " o.field_id=f.field_id LEFT JOIN sys_dept d ON d.dept_id=o.dept_id LEFT JOIN"
+                + " ownerName FROM drilling_well_group f LEFT JOIN drilling_well_group_organization o ON"
+                + " o.well_group_id=f.well_group_id LEFT JOIN sys_dept d ON d.dept_id=o.dept_id LEFT JOIN"
                 + " sys_user u ON u.user_id=o.owner_user_id WHERE f.status='0' ORDER BY"
-                + " f.field_id DESC"));
+                + " f.well_group_id DESC"));
   }
 
   @GetMapping("/owners")
@@ -267,9 +267,9 @@ public class OrganizationController {
                 + " ORDER BY u.user_id"));
   }
 
-  @PutMapping("/fields/{id}")
+  @PutMapping("/well-groups/{id}")
   @Transactional
-  public AjaxResult fieldOrganization(@PathVariable Long id, @RequestBody Map<String, Object> b) {
+  public AjaxResult wellGroupOrganization(@PathVariable Long id, @RequestBody Map<String, Object> b) {
     ops.admin();
     scope.requireAccess(id);
     Long dept = DrillingDataScope.number(b.get("deptId")),
@@ -284,7 +284,7 @@ public class OrganizationController {
                 owner)
             == 0) throw new IllegalArgumentException("负责人须为正常管理员或工程师");
     ops.jdbc.update(
-        "INSERT INTO drilling_field_organization(field_id,dept_id,owner_user_id,update_by)"
+        "INSERT INTO drilling_well_group_organization(well_group_id,dept_id,owner_user_id,update_by)"
             + " VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE"
             + " dept_id=VALUES(dept_id),owner_user_id=VALUES(owner_user_id),update_by=VALUES(update_by),update_time=NOW()",
         id,

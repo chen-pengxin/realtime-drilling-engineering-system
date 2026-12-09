@@ -13,14 +13,6 @@ CREATE TABLE IF NOT EXISTS drilling_role_policy (
  modules_json JSON NOT NULL,
  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-CREATE TABLE IF NOT EXISTS drilling_account_audit (
- audit_id BIGINT AUTO_INCREMENT PRIMARY KEY,
- actor_id BIGINT NOT NULL,
- target_id BIGINT NULL,
- action VARCHAR(40) NOT NULL,
- detail_json JSON NOT NULL,
- create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 INSERT INTO sys_role(role_name,role_key,role_sort,data_scope,status,del_flag,create_by,create_time,remark)
  SELECT '工程师','engineer',2,'1','0','0','system',NOW(),'石油钻井业务操作'
  WHERE NOT EXISTS(SELECT 1 FROM sys_role WHERE role_key='engineer');

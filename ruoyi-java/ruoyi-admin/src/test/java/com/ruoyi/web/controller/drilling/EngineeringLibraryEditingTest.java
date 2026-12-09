@@ -8,12 +8,12 @@ import org.springframework.web.server.ResponseStatusException;
 
 /** Exercise the service's actual edit path without connecting to business data. */
 class EngineeringLibraryEditingTest {
-  @Test void editingAFieldRootWellUpdatesBothDirectoryAndRegistry() {
+  @Test void editingAGroupRootWellUpdatesTheRealWellWithAnOptimisticVersion() {
     var service=new Fixture("WELL",null);
     service.updateNode(901L,Map.of("name","更新井名","status","ACTIVE","expectedVersion",1));
     assertEquals(2,service.jdbc.writes.size());
-    assertNull(service.jdbc.writes.get(0).args()[0]);
-    assertEquals("更新井名",service.jdbc.writes.get(0).args()[1]);
+    assertEquals("更新井名",service.jdbc.writes.get(0).args()[0]);
+    assertTrue(service.jdbc.writes.get(0).sql().contains("catalog_row_version=?"));
     assertTrue(service.jdbc.writes.get(1).sql().contains("UPDATE drilling_well SET well_name"));
     assertEquals(1,service.audits);
   }
@@ -46,13 +46,13 @@ class EngineeringLibraryEditingTest {
     Fixture(String type,Long parent){this(new RecordingJdbc(),type,parent);}
     private Fixture(RecordingJdbc jdbc,String type,Long parent){
       super(new SourceRegistrySupport(jdbc),null);this.jdbc=jdbc;
-      record.putAll(Map.of("node_id",901L,"field_id",1L,"node_type",type,"node_name","原名称","status","ACTIVE","row_version",1L,"well_id",98L,"wellbore_id",99L,"engineering_status","DRILLING"));
+      record.putAll(Map.of("node_id",901L,"well_group_id",1L,"node_type",type,"node_name","原名称","status","ACTIVE","row_version",1L,"well_id",98L,"wellbore_id",99L,"engineering_status","DRILLING"));
       record.put("parent_id",parent);
     }
     @Override public Map<String,Object> node(Long id,boolean write){return new HashMap<>(record);}
-    @Override public Map<String,Object> nodeInField(Long fieldId,Long nodeId,boolean write){return Map.of("node_id",nodeId,"field_id",fieldId,"node_type",nodeId<0?"FIELD":"WELL");}
-    @Override void access(Long fieldId,boolean write){assertEquals(1L,fieldId);}
-    @Override void audit(Long fieldId,String action,Object detail){audits++;}
+    @Override public Map<String,Object> nodeInWellGroup(Long wellGroupId,Long nodeId,boolean write){return Map.of("node_id",nodeId,"well_group_id",wellGroupId,"node_type",nodeId<0?"WELL_GROUP":"WELL");}
+    @Override void access(Long wellGroupId,boolean write){assertEquals(1L,wellGroupId);}
+    @Override void logOperation(Long wellGroupId,String action,Object detail){audits++;}
   }
 
   static final class RecordingJdbc extends JdbcTemplate {

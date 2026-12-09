@@ -61,7 +61,7 @@ public class DrillingDataScope {
       switch (String.valueOf(role.get("data_scope"))) {
         case "1":
           return fieldColumn
-              + " IN (SELECT f.field_id FROM drilling_field f JOIN drilling_block b ON"
+              + " IN (SELECT f.well_group_id FROM drilling_well_group f JOIN drilling_block b ON"
               + " b.block_id=f.block_id WHERE f.status='0' AND b.status='0')";
         case "2":
           departments.addAll(
@@ -94,9 +94,9 @@ public class DrillingDataScope {
         case "6":
           grants.add("EXISTS(SELECT 1 FROM drilling_role_node rn WHERE rn.role_id="
               + ((Number)role.get("role_id")).longValue()
-              + " AND ((rn.node_type='field' AND rn.node_id=f.field_id) OR (rn.node_type='block' AND rn.node_id=f.block_id)))");
+              + " AND ((rn.node_type='field' AND rn.node_id=f.well_group_id) OR (rn.node_type='block' AND rn.node_id=f.block_id)))");
 
-          grants.add("f.field_id IN (SELECT m.field_id FROM drilling_field_member m WHERE m.user_id="
+          grants.add("f.well_group_id IN (SELECT m.well_group_id FROM drilling_well_group_member m WHERE m.user_id="
               + uid + " AND m.status='0')");
           break;
         default:
@@ -113,9 +113,9 @@ public class DrillingDataScope {
               + ")");
     if (grants.isEmpty()) return "1=0";
     return fieldColumn
-        + " IN (SELECT f.field_id FROM drilling_field f JOIN drilling_block b ON"
-        + " b.block_id=f.block_id LEFT JOIN drilling_field_organization"
-        + " o ON o.field_id=f.field_id WHERE f.status='0' AND b.status='0' AND ("
+        + " IN (SELECT f.well_group_id FROM drilling_well_group f JOIN drilling_block b ON"
+        + " b.block_id=f.block_id LEFT JOIN drilling_well_group_organization"
+        + " o ON o.well_group_id=f.well_group_id WHERE f.status='0' AND b.status='0' AND ("
         + String.join(" OR ", grants)
         + "))";
   }
@@ -134,9 +134,9 @@ public class DrillingDataScope {
 
   public boolean hasFieldAccess(Long id) {
     return id != null && jdbc.queryForObject(
-                "SELECT COUNT(*) FROM drilling_field f JOIN drilling_block b ON b.block_id=f.block_id"
-                    + " WHERE f.status='0' AND b.status='0' AND f.field_id=? AND ("
-                    + predicate("field_id")
+                "SELECT COUNT(*) FROM drilling_well_group f JOIN drilling_block b ON b.block_id=f.block_id"
+                    + " WHERE f.status='0' AND b.status='0' AND f.well_group_id=? AND ("
+                    + predicate("well_group_id")
                     + ")",
                 Integer.class,
                 id)
@@ -144,7 +144,7 @@ public class DrillingDataScope {
   }
 
   public void requireAccess(Long id) {
-    if (!hasFieldAccess(id)) throw new UnauthorizedException("井场不存在或超出数据权限范围");
+    if (!hasFieldAccess(id)) throw new UnauthorizedException("井组不存在或超出数据权限范围");
   }
 
   public void requireRole(Long id, String... allowed) {
@@ -157,12 +157,12 @@ public class DrillingDataScope {
       if (roles.contains("ENGINEER")) return;
       if (roles.contains("OWNER")) {
         if (jdbc.queryForObject(
-            "SELECT COUNT(*) FROM drilling_field_organization WHERE field_id=? AND owner_user_id=?",
+            "SELECT COUNT(*) FROM drilling_well_group_organization WHERE well_group_id=? AND owner_user_id=?",
             Integer.class, id, userId) > 0) return;
-        throw new UnauthorizedException("只有当前井场负责人或管理员可以修改井场配置");
+        throw new UnauthorizedException("只有当前井组负责人或管理员可以修改井组配置");
       }
     }
-    throw new UnauthorizedException("当前账号没有此井场操作权限");
+    throw new UnauthorizedException("当前账号没有此井组操作权限");
   }
 
   public void validateAssignments(Map<String, Object> b) {
@@ -203,16 +203,18 @@ public class DrillingDataScope {
   }
 
   private static final String HIERARCHY = """
-    SELECT b.block_id AS blockId,b.block_name AS blockName,f.field_id AS fieldId,f.field_name AS fieldName,
+    SELECT b.block_id AS blockId,b.block_name AS blockName,
+           f.well_group_id AS wellGroupId,f.well_group_id AS fieldId,
+           f.well_group_name AS wellGroupName,f.well_group_name AS fieldName,
            w.well_id AS wellId,w.well_name AS wellName,h.wellbore_id AS boreId,h.wellbore_name AS boreName
-    FROM drilling_block b LEFT JOIN drilling_field f ON f.block_id=b.block_id AND f.status='0'
-    LEFT JOIN drilling_well w ON w.field_id=f.field_id AND w.status<>'ARCHIVED'
+    FROM drilling_block b LEFT JOIN drilling_well_group f ON f.block_id=b.block_id AND f.status='0'
+    LEFT JOIN drilling_well w ON w.well_group_id=f.well_group_id AND w.status<>'ARCHIVED'
     LEFT JOIN drilling_wellbore h ON h.well_id=w.well_id
     WHERE b.status='0'
     """;
 
   public List<Map<String,Object>> hierarchy() {
-    return jdbc.queryForList(HIERARCHY+" ORDER BY b.block_id,f.field_id,w.well_id,h.wellbore_id");
+    return jdbc.queryForList(HIERARCHY+" ORDER BY b.block_id,f.well_group_id,w.well_id,h.wellbore_id");
   }
 
   // Predicates reference the aliases w (well) and h (wellbore) in the calling query.
@@ -229,19 +231,19 @@ public class DrillingDataScope {
 
   public List<Map<String,Object>> actualScope(long user) {
     if (accounts.tier(user).equals("GUEST")) return List.of();
-    String complete = predicate("f.field_id",user);
-    return jdbc.queryForList(HIERARCHY+" AND f.field_id IS NOT NULL AND (("+complete+") OR "
-        +selectedNodeGrant(true)+") ORDER BY b.block_name,f.field_name,w.well_name,h.wellbore_name",user);
+    String complete = predicate("f.well_group_id",user);
+    return jdbc.queryForList(HIERARCHY+" AND f.well_group_id IS NOT NULL AND (("+complete+") OR "
+        +selectedNodeGrant(true)+") ORDER BY b.block_name,f.well_group_name,w.well_name,h.wellbore_name",user);
   }
 
-  public List<Long> grantedWells(long fieldId) {
+  public List<Long> grantedWells(long wellGroupId) {
     long user = ShiroUtils.getUserId();
     if (!accounts.tier(user).equals("ENGINEER")) return List.of();
     return jdbc.queryForList("""
-        SELECT w.well_id FROM drilling_well w JOIN drilling_field f ON f.field_id=w.field_id
-        JOIN drilling_block b ON b.block_id=f.block_id WHERE f.field_id=? AND f.status='0'
+        SELECT w.well_id FROM drilling_well w JOIN drilling_well_group f ON f.well_group_id=w.well_group_id
+        JOIN drilling_block b ON b.block_id=f.block_id WHERE f.well_group_id=? AND f.status='0'
         AND b.status='0' AND w.status<>'ARCHIVED' AND
-        """ + selectedNodeGrant(false), Long.class,fieldId,user);
+        """ + selectedNodeGrant(false), Long.class,wellGroupId,user);
   }
 
   public void saveNodes(long role,Object raw) {
@@ -258,13 +260,18 @@ public class DrillingDataScope {
     }
   }
 
-  public void initializeField(Long fieldId) {
+  public void initializeField(Long wellGroupId) {
     jdbc.update(
-        "INSERT INTO drilling_field_organization(field_id,dept_id,owner_user_id) SELECT"
+        "INSERT INTO drilling_well_group_organization(well_group_id,dept_id,owner_user_id) SELECT"
             + " ?,dept_id,user_id FROM sys_user WHERE user_id=? ON DUPLICATE KEY UPDATE"
             + " dept_id=VALUES(dept_id),owner_user_id=VALUES(owner_user_id)",
-        fieldId,
+        wellGroupId,
         ShiroUtils.getUserId());
+  }
+
+  /** Compatibility entry point used by the drilling well-group workflows. */
+  public void initializeWellGroup(Long wellGroupId) {
+    initializeField(wellGroupId);
   }
 
   public static Long number(Object v) {

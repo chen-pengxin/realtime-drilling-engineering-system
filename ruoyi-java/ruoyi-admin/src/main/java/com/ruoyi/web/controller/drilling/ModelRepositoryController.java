@@ -9,6 +9,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Map;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -36,91 +37,93 @@ import org.springframework.core.io.InputStreamResource;
 
 import com.ruoyi.common.utils.ShiroUtils;
 
-/** Field-scoped model metadata and authorized artifact downloads. */
+/** Well-group-scoped model metadata and authorized artifact downloads. */
 @RestController
-@RequestMapping("/api/drilling/fields/{fieldId}/models")
+@RequestMapping("/api/drilling/well-groups/{wellGroupId}/models")
 @RequiresAuthentication
 public class ModelRepositoryController
 {
     private final JdbcTemplate jdbc;
+    @org.springframework.beans.factory.annotation.Autowired private BuiltinAttitudeService builtin;
     @org.springframework.beans.factory.annotation.Autowired private EngineeringConfigService engineeringConfigs;
     @org.springframework.beans.factory.annotation.Autowired private com.ruoyi.web.controller.drilling.centers.BusinessEventService versionEvents;
     private final HttpClient client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(5)).build();
 
-    @Value("${drilling.algorithm.url:http://localhost:8000}")
+    @Value("${drilling.training.url:${drilling.algorithm.url:http://localhost:8000}}")
     private String algorithmUrl;
 
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private AlgorithmServiceRoutes services;
     private final IncrementalLearningService learning;
     public ModelRepositoryController(JdbcTemplate jdbc, IncrementalLearningService learning) { this.jdbc = jdbc; this.learning = learning; }
 
     @GetMapping("/incremental-learning")
     @RequiresPermissions("drilling:model:list")
-    public Map<String,Object> learning(@PathVariable Long fieldId) {
-        requireFieldAccess(fieldId); return learning.get(fieldId);
+    public Map<String,Object> learning(@PathVariable Long wellGroupId) {
+        requireWellGroupAccess(wellGroupId); return learning.get(wellGroupId);
     }
 
     @org.springframework.web.bind.annotation.PutMapping("/incremental-learning")
     @RequiresPermissions("drilling:training:run")
-    public Map<String,Object> updateLearning(@PathVariable Long fieldId,@RequestBody Map<String,Object> body) {
-        requireEngineer(fieldId); return learning.save(fieldId,body);
+    public Map<String,Object> updateLearning(@PathVariable Long wellGroupId,@RequestBody Map<String,Object> body) {
+        requireEngineer(wellGroupId); return learning.save(wellGroupId,body);
     }
 
     @PostMapping("/register")
     @RequiresPermissions("drilling:training:run")
     @org.springframework.transaction.annotation.Transactional
-    public Map<String,Object> register(@PathVariable Long fieldId,@RequestBody Map<String,Object> body) throws Exception {
-        requireEngineer(fieldId);
+    public Map<String,Object> register(@PathVariable Long wellGroupId,@RequestBody Map<String,Object> body) throws Exception {
+        requireEngineer(wellGroupId);
         String name=String.valueOf(body.getOrDefault("modelName","")).trim();
         if(name.isEmpty() || name.length()>100)throw new IllegalArgumentException("模型名称需要为 1–100 个字符");
-        Map<String,Object> source=jdbc.queryForMap("SELECT * FROM data_file WHERE file_id=? AND field_id=? AND file_category='MODEL' AND status='ACTIVE'",body.get("fileId"),fieldId);
-        Map<String,Object> model=learning.call("POST","/models/import",Map.of("field_id",fieldId,"source_path",source.get("object_key")));
-        jdbc.queryForList("SELECT field_id FROM drilling_field WHERE field_id=? FOR UPDATE",fieldId);
-        Integer version=jdbc.queryForObject("SELECT COALESCE(MAX(version_no),0)+1 FROM model_version WHERE field_id=? AND model_name=?",Integer.class,fieldId,name);
+        Map<String,Object> source=jdbc.queryForMap("SELECT * FROM "+FileSql.FILES+" data_file WHERE file_id=? AND well_group_id=? AND file_category='MODEL' AND status='ACTIVE'",body.get("fileId"),wellGroupId);
+        Map<String,Object> model=learning.call("POST","/models/import",Map.of("well_group_id",wellGroupId,"source_path",source.get("object_key")));
+        jdbc.queryForList("SELECT well_group_id FROM drilling_well_group WHERE well_group_id=? FOR UPDATE",wellGroupId);
+        Integer version=jdbc.queryForObject("SELECT COALESCE(MAX(version_no),0)+1 FROM model_version WHERE well_group_id=? AND model_name=?",Integer.class,wellGroupId,name);
         jdbc.update("""
-            INSERT INTO data_file(field_id,file_category,business_type,original_name,object_key,content_type,file_size,sha256,parent_file_id,create_by)
-            VALUES (?,'MODEL','IMPORTED_PREDICTION_MODEL',?,?,?,?,?,?,?)
-            """,fieldId,source.get("original_name"),model.get("uri"),source.get("content_type"),model.get("size_bytes"),model.get("sha256"),source.get("file_id"),ShiroUtils.getLoginName());
-        Long fileId=jdbc.queryForObject("SELECT file_id FROM data_file WHERE object_key=?",Long.class,model.get("uri"));
-        jdbc.update("INSERT INTO model_version(field_id,model_name,version_no,file_id,status,create_by) VALUES (?,?,?,?,'READY',?)",fieldId,name,version,fileId,ShiroUtils.getLoginName());
-        Long modelId=jdbc.queryForObject("SELECT model_version_id FROM model_version WHERE field_id=? AND model_name=? AND version_no=?",Long.class,fieldId,name,version);
-        versionEvents.versionChange(fieldId,ShiroUtils.getLoginName(),"REGISTER","MODEL","MODEL:"+modelId,Map.of("model_name",name,"version_no",version,"file_id",fileId));
-        return jdbc.queryForMap("SELECT * FROM model_version WHERE field_id=? AND model_name=? AND version_no=?",fieldId,name,version);
+            INSERT INTO data_file(well_group_id,file_category,business_type,original_name,object_key,content_type,file_size,sha256,system_name,file_format,edition_no,create_by)
+            VALUES (?,'MODEL','IMPORTED_PREDICTION_MODEL',?,?,?,?,?,?,?,?,?,?)
+            """,wellGroupId,source.get("original_name"),model.get("uri"),source.get("content_type"),model.get("size_bytes"),model.get("sha256"),name+"_"+version,source.get("file_format"),version,ShiroUtils.getLoginName());
+        Long fileId=jdbc.queryForObject("SELECT file_id FROM "+FileSql.FILES+" data_file WHERE object_key=?",Long.class,model.get("uri"));
+        jdbc.update("INSERT INTO model_version(well_group_id,model_name,version_no,file_id,status,create_by) VALUES (?,?,?,?,'READY',?)",wellGroupId,name,version,fileId,ShiroUtils.getLoginName());
+        Long modelId=jdbc.queryForObject("SELECT model_version_id FROM model_version WHERE well_group_id=? AND model_name=? AND version_no=?",Long.class,wellGroupId,name,version);
+        versionEvents.versionChange(wellGroupId,ShiroUtils.getLoginName(),"REGISTER","MODEL","MODEL:"+modelId,Map.of("model_name",name,"version_no",version,"file_id",fileId));
+        return jdbc.queryForMap("SELECT * FROM model_version WHERE well_group_id=? AND model_name=? AND version_no=?",wellGroupId,name,version);
     }
 
     @org.springframework.web.bind.annotation.DeleteMapping("/{modelVersionId}")
     @RequiresPermissions("drilling:training:run")
     @org.springframework.transaction.annotation.Transactional
-    public Map<String,Object> archive(@PathVariable Long fieldId,@PathVariable Long modelVersionId) {
-        requireEngineer(fieldId);
-        jdbc.queryForList("SELECT field_id FROM drilling_field WHERE field_id=? FOR UPDATE",fieldId);
-        Map<String,Object> current=jdbc.queryForMap("SELECT algorithm_defaults_json FROM drilling_field_config WHERE field_id=? AND status='0' AND effective_to IS NULL ORDER BY config_version DESC LIMIT 1",fieldId);
+    public Map<String,Object> archive(@PathVariable Long wellGroupId,@PathVariable Long modelVersionId) {
+        requireEngineer(wellGroupId);
+        jdbc.queryForList("SELECT well_group_id FROM drilling_well_group WHERE well_group_id=? FOR UPDATE",wellGroupId);
+        Map<String,Object> current=jdbc.queryForMap("SELECT algorithm_defaults_json FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1");
         Map<String,Object> prediction=IncrementalLearningService.object(engineeringConfigs.defaults().get("prediction"));
         if(String.valueOf(modelVersionId).equals(String.valueOf(prediction.get("modelVersionId"))))throw new IllegalArgumentException("请先切换正在使用的预测模型");
-        if(jdbc.update("UPDATE model_version SET status='ARCHIVED' WHERE field_id=? AND model_version_id=?",fieldId,modelVersionId)==0)throw new IllegalArgumentException("model not found");
-        versionEvents.versionChange(fieldId,ShiroUtils.getLoginName(),"ARCHIVE","MODEL","MODEL:"+modelVersionId,Map.of("status","ARCHIVED"));
+        if(jdbc.update("UPDATE model_version SET status='ARCHIVED' WHERE well_group_id=? AND model_version_id=?",wellGroupId,modelVersionId)==0)throw new IllegalArgumentException("model not found");
+        versionEvents.versionChange(wellGroupId,ShiroUtils.getLoginName(),"ARCHIVE","MODEL","MODEL:"+modelVersionId,Map.of("status","ARCHIVED"));
         return Map.of("archived",true);
     }
 
-    private void requireEngineer(Long fieldId) {
-        com.ruoyi.framework.security.DrillingDataScope.current().requireRole(fieldId,"OWNER","ENGINEER");
+    private void requireEngineer(Long wellGroupId) {
+        com.ruoyi.framework.security.DrillingDataScope.current().requireRole(wellGroupId,"OWNER","ENGINEER");
     }
 
     @GetMapping
     @RequiresPermissions("drilling:model:list")
-    public Map<String, Object> list(@PathVariable Long fieldId,
+    public Map<String, Object> list(@PathVariable Long wellGroupId,
                                     @RequestParam(required = false) String status)
     {
-        requireFieldAccess(fieldId);
+        requireWellGroupAccess(wellGroupId);
         String normalized = status == null || status.isBlank() ? "READY" : status.toUpperCase(Locale.ROOT);
         List<Map<String, Object>> rows = jdbc.queryForList("""
-            SELECT mv.model_version_id, mv.field_id, mv.model_name, mv.version_no,
+            SELECT mv.model_version_id, mv.well_group_id, mv.model_name, mv.version_no,
                    mv.file_id, mv.metrics_json, mv.status, mv.create_by, mv.create_time,
                    f.original_name, f.object_key, f.content_type, f.file_size, f.sha256
               FROM model_version mv
-              JOIN data_file f ON f.file_id=mv.file_id
-             WHERE mv.field_id=? AND mv.status=? AND f.status='ACTIVE'
+              JOIN @@FILE_SQL_FILES@@ f ON f.file_id=mv.file_id
+             WHERE mv.well_group_id=? AND mv.status=? AND f.status='ACTIVE'
              ORDER BY mv.model_name, mv.version_no DESC, mv.model_version_id DESC
-            """, fieldId, normalized);
+            """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES), wellGroupId, normalized);
         for (Map<String, Object> row : rows)
         {
             String objectKey = row.get("object_key") == null ? "" : String.valueOf(row.get("object_key"));
@@ -129,28 +132,33 @@ public class ModelRepositoryController
             // Keep the API shape consumed by the Vue table independent from
             // the database column naming used by data_file.
             row.put("size_bytes", row.get("file_size"));
-            row.put("download_url", "/api/drilling/fields/" + fieldId + "/models/"
+            row.put("download_url", "/api/drilling/well-groups/" + wellGroupId + "/models/"
                     + row.get("model_version_id") + "/download");
         }
-        return Map.of("models", rows);
+        String unavailable="";
+        try{var inventory=builtin.versions();for(var version:AutomationInputs.rows(inventory.get("versions"))){
+          var row=new java.util.LinkedHashMap<String,Object>();String key=Objects.toString(version.get("version"),"");
+          row.putAll(version);row.put("model_version_id",key);row.put("runtime_version",key);row.put("model_source","ATTITUDE_V1");row.put("model_name","钻头姿态预测模型");row.put("version_no",key);row.put("is_active",key.equals(inventory.get("active_version")));row.put("status",version.get("status"));row.put("create_time",version.get("created_at"));row.put("create_by",key.startsWith("attitude-")?"incremental-learning":"trained-model");row.put("metrics_json",version.get("metrics"));row.put("original_name","model.pkl");rows.add(row);
+        }}catch(RuntimeException error){unavailable="姿态模型仓库暂时不可用";}
+        return Map.of("models",rows,"unavailable",unavailable);
     }
 
     @GetMapping("/{modelVersionId}/download")
     @RequiresPermissions("drilling:model:list")
-    public ResponseEntity<InputStreamResource> download(@PathVariable Long fieldId,
+    public ResponseEntity<InputStreamResource> download(@PathVariable Long wellGroupId,
                                                           @PathVariable Long modelVersionId) throws IOException
     {
-        requireFieldAccess(fieldId);
+        requireWellGroupAccess(wellGroupId);
         Map<String, Object> row = jdbc.queryForMap("""
             SELECT f.original_name, f.object_key, f.content_type
-              FROM model_version mv JOIN data_file f ON f.file_id=mv.file_id
-             WHERE mv.model_version_id=? AND mv.field_id=? AND mv.status='READY' AND f.status='ACTIVE'
-            """, modelVersionId, fieldId);
+              FROM model_version mv JOIN @@FILE_SQL_FILES@@ f ON f.file_id=mv.file_id
+             WHERE mv.model_version_id=? AND mv.well_group_id=? AND mv.status='READY' AND f.status='ACTIVE'
+            """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES), modelVersionId, wellGroupId);
         String artifact = artifactName(String.valueOf(row.get("object_key")));
         if (artifact.isBlank()) throw new IllegalArgumentException("model artifact is missing");
         String target = algorithmBaseUrl() + "/models/"
                 + URLEncoder.encode(artifact, StandardCharsets.UTF_8).replace("+", "%20")
-                + "?field_id=" + fieldId;
+                + "?well_group_id=" + wellGroupId;
         HttpURLConnection connection = (HttpURLConnection) URI.create(target).toURL().openConnection();
         connection.setRequestMethod("GET");
         connection.setConnectTimeout(5000);
@@ -184,26 +192,26 @@ public class ModelRepositoryController
     }
 
     /**
-     * Field-scoped inference smoke test.  Java authorizes the model and
+     * Well-group-scoped inference smoke test.  Java authorizes the model and
      * forwards the model-specific script request to FastAPI; it never imports
      * a ML runtime or executes a user script itself.
      */
     @PostMapping("/{modelVersionId}/infer-test")
     @RequiresPermissions("drilling:model:list")
-    public ResponseEntity<String> inferTest(@PathVariable Long fieldId,
+    public ResponseEntity<String> inferTest(@PathVariable Long wellGroupId,
                                             @PathVariable Long modelVersionId,
                                             @RequestBody Map<String, Object> body) throws IOException, InterruptedException
     {
-        requireFieldAccess(fieldId);
-        return infer(modelVersionId,fieldId,body);
+        requireWellGroupAccess(wellGroupId);
+        return infer(modelVersionId,wellGroupId,body);
     }
 
-    private ResponseEntity<String> infer(Long modelVersionId,Long fieldId,Map<String,Object> body) throws IOException,InterruptedException {
+    private ResponseEntity<String> infer(Long modelVersionId,Long wellGroupId,Map<String,Object> body) throws IOException,InterruptedException {
         Map<String, Object> model = jdbc.queryForMap("""
             SELECT f.object_key, f.status AS file_status, mv.status AS model_status
-              FROM model_version mv JOIN data_file f ON f.file_id=mv.file_id
-             WHERE mv.model_version_id=? AND (? IS NULL OR mv.field_id=?)
-            """, modelVersionId, fieldId, fieldId);
+              FROM model_version mv JOIN @@FILE_SQL_FILES@@ f ON f.file_id=mv.file_id
+             WHERE mv.model_version_id=? AND (? IS NULL OR mv.well_group_id=?)
+            """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES), modelVersionId, wellGroupId, wellGroupId);
         if (!"READY".equalsIgnoreCase(String.valueOf(model.get("model_status")))
                 || !"ACTIVE".equalsIgnoreCase(String.valueOf(model.get("file_status"))))
             throw new IllegalArgumentException("model version is not ready");
@@ -213,11 +221,11 @@ public class ModelRepositoryController
             throw new IllegalArgumentException("script must be a safe relative .py path");
         Integer registeredTemplate = jdbc.queryForObject("""
             SELECT COUNT(*) FROM training_template t
-              JOIN data_file f ON f.file_id=t.file_id
-             WHERE (? IS NULL OR t.field_id=?) AND t.runtime_path=? AND t.status='ACTIVE'
-               AND f.field_id=t.field_id AND f.file_category='TEMPLATE'
+              JOIN @@FILE_SQL_FILES@@ f ON f.file_id=t.file_id
+             WHERE (? IS NULL OR t.well_group_id=?) AND t.runtime_path=? AND t.status='ACTIVE'
+               AND f.well_group_id=t.well_group_id AND f.file_category='TEMPLATE'
                AND f.is_template='1' AND f.status='ACTIVE'
-            """, Integer.class, fieldId, fieldId, script);
+            """ .replace("@@FILE_SQL_FILES@@",FileSql.FILES), Integer.class, wellGroupId, wellGroupId, script);
         if (registeredTemplate == null || registeredTemplate == 0)
             throw new IllegalArgumentException("inference script must be an active template registered in this field");
         Map<String, Object> forwarded = new java.util.HashMap<>();
@@ -227,7 +235,7 @@ public class ModelRepositoryController
         forwarded.put("device", text(body.get("device")) == null ? "cpu" : text(body.get("device")));
         Object timeout = body.get("timeout_seconds");
         forwarded.put("timeout_seconds", timeout == null ? 1 : timeout);
-        HttpRequest request = HttpRequest.newBuilder(URI.create(algorithmBaseUrl() + "/infer"))
+        HttpRequest request = com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(services==null?algorithmBaseUrl()+"/infer":services.endpoint("/infer")))
                 .timeout(Duration.ofMinutes(6)).header("Accept", MediaType.APPLICATION_JSON_VALUE)
                 .header("Content-Type", MediaType.APPLICATION_JSON_VALUE)
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(forwarded))).build();
@@ -247,9 +255,9 @@ public class ModelRepositoryController
         return base.endsWith("/api/algorithm") ? base : base + "/api/algorithm";
     }
 
-    private void requireFieldAccess(Long fieldId)
+    private void requireWellGroupAccess(Long wellGroupId)
     {
-        com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(fieldId);
+        com.ruoyi.framework.security.DrillingDataScope.current().requireAccess(wellGroupId);
     }
 
     private static String artifactName(String value)

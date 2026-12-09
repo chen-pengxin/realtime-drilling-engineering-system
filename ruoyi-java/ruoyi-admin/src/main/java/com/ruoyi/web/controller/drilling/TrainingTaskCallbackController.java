@@ -70,7 +70,7 @@ public class TrainingTaskCallbackController
                     "error", "task_id, type and idempotency_key are required"));
         }
         List<Map<String, Object>> tasks = jdbc.queryForList(
-                "SELECT training_task_id, field_id FROM training_task WHERE external_task_id=?",
+                "SELECT training_task_id, well_group_id FROM training_task WHERE external_task_id=?",
                 externalTaskId);
         if (tasks.isEmpty())
         {
@@ -80,13 +80,13 @@ public class TrainingTaskCallbackController
                     .body(Map.of("accepted", false, "error", "training task is not registered yet"));
         }
         Map<String, Object> task = tasks.get(0);
-        Long fieldId = task.get("field_id") == null ? null : ((Number) task.get("field_id")).longValue();
+        Long wellGroupId = task.get("well_group_id") == null ? null : ((Number) task.get("well_group_id")).longValue();
         String eventJson = JSON.toJSONString(payload);
         int inserted = jdbc.update("""
                 INSERT IGNORE INTO drilling_task_event
-                    (field_id, task_type, task_id, event_type, event_json, idempotency_key)
+                    (well_group_id, task_type, task_id, event_type, event_json, idempotency_key)
                 VALUES (?, 'TRAINING', ?, ?, ?, ?)
-                """, fieldId, externalTaskId, eventType, eventJson, idempotencyKey);
+                """, wellGroupId, externalTaskId, eventType, eventJson, idempotencyKey);
         if (inserted == 0)
         {
             return ResponseEntity.ok(Map.of("accepted", true, "duplicate", true));
@@ -142,23 +142,24 @@ public class TrainingTaskCallbackController
         if ("model".equalsIgnoreCase(eventType) && model instanceof Map<?, ?> modelMap)
         {
             Map<String, Object> task = jdbc.queryForMap(
-                    "SELECT field_id, create_by, metrics_json FROM training_task WHERE training_task_id=?", localId);
-            Long fieldId = task.get("field_id") == null ? null : ((Number) task.get("field_id")).longValue();
-            if (fieldId != null)
+                    "SELECT well_group_id, create_by, metrics_json FROM training_task WHERE training_task_id=?", localId);
+            Long wellGroupId = task.get("well_group_id") == null ? null : ((Number) task.get("well_group_id")).longValue();
+            if (wellGroupId != null)
             {
                 String effectiveMetrics = metrics != null ? metrics : text(task.get("metrics_json"));
-                registerModelVersion(localId, fieldId, task.get("create_by"), modelMap, effectiveMetrics);
+                registerModelVersion(localId, wellGroupId, task.get("create_by"), modelMap, effectiveMetrics);
             }
         }
     }
 
-    void registerModelVersion(Long trainingTaskId, Long fieldId, Object createBy,
+    @Transactional
+    public void registerModelVersion(Long trainingTaskId, Long wellGroupId, Object createBy,
                                       Map<?, ?> model, String metricsJson)
     {
         // The scheduler and a retried worker callback may finish the same task.
         // Serialize registration before reading its artifact/version metadata.
         jdbc.queryForList("SELECT training_task_id FROM training_task WHERE training_task_id=? FOR UPDATE", trainingTaskId);
-        jdbc.queryForList("SELECT field_id FROM drilling_field WHERE field_id=? FOR UPDATE", fieldId);
+        jdbc.queryForList("SELECT well_group_id FROM drilling_well_group WHERE well_group_id=? FOR UPDATE", wellGroupId);
         String uri = text(model.get("uri"));
         if (uri == null) throw new IllegalArgumentException("model callback is missing uri");
         if (uri.length() > 512) throw new IllegalArgumentException("model callback uri is too long");
@@ -168,8 +169,8 @@ public class TrainingTaskCallbackController
         String modelName = modelName(suppliedName == null ? uri : suppliedName);
         Map<String,Object> training = jdbc.queryForMap("SELECT hyperparams_json FROM training_task WHERE training_task_id=?",trainingTaskId);
         Map<String,Object> params = IncrementalLearningService.object(training.get("hyperparams_json"));
-        if ("INCREMENTAL".equals(params.get("training_mode")) && params.get("parent_model_version_id") != null) {
-            modelName = jdbc.queryForObject("SELECT model_name FROM model_version WHERE model_version_id=? AND field_id=?",String.class,params.get("parent_model_version_id"),fieldId);
+        if (java.util.Set.of("INCREMENTAL","REVISION_REPLAY").contains(String.valueOf(params.get("training_mode"))) && params.get("parent_model_version_id") != null) {
+            modelName = jdbc.queryForObject("SELECT model_name FROM model_version WHERE model_version_id=? AND well_group_id=?",String.class,params.get("parent_model_version_id"),wellGroupId);
         }
         String originalName = suppliedName == null ? modelName + ".zip" : fileName(suppliedName);
         String sha256 = text(model.get("sha256"));
@@ -185,7 +186,7 @@ public class TrainingTaskCallbackController
         // restored from a backup. The object key is the stable artifact
         // identity, so reuse its data_file row rather than creating another
         // file/version pair.
-        Long fileId = findFileId(uri, fieldId);
+        Long fileId = findFileId(uri, wellGroupId);
         if (fileId == null)
         {
             KeyHolder keyHolder = new GeneratedKeyHolder();
@@ -196,21 +197,22 @@ public class TrainingTaskCallbackController
             jdbc.update(connection -> {
                 PreparedStatement statement = connection.prepareStatement("""
                     INSERT IGNORE INTO data_file
-                        (field_id, file_category, business_type, original_name, object_key,
-                         content_type, file_size, sha256, version_no, is_template, status, create_by)
-                    VALUES (?, 'MODEL', 'TRAINING_MODEL', ?, ?, ?, ?, ?, 1, '0', 'ACTIVE', ?)
+                        (well_group_id, file_category, business_type, original_name, object_key,
+                         content_type, file_size, sha256, edition_no, system_name, file_format, is_template, status, create_by)
+                    VALUES (?, 'MODEL', 'TRAINING_MODEL', ?, ?, ?, ?, ?, 1, ?, 'MODEL', '0', 'ACTIVE', ?)
                     """, Statement.RETURN_GENERATED_KEYS);
-                statement.setLong(1, fieldId);
+                statement.setLong(1, wellGroupId);
                 statement.setString(2, finalOriginalName);
                 statement.setString(3, uri);
                 statement.setString(4, finalContentType);
                 statement.setLong(5, finalSize);
                 statement.setString(6, finalSha);
-                statement.setString(7, createBy == null ? "training-worker" : String.valueOf(createBy));
+                statement.setString(7, finalOriginalName+" ["+java.util.UUID.randomUUID().toString().substring(0,8)+"]");
+                statement.setString(8, createBy == null ? "training-worker" : String.valueOf(createBy));
                 return statement;
             }, keyHolder);
             Number generated = keyHolder.getKey();
-            fileId = generated == null ? findFileId(uri, fieldId) : generated.longValue();
+            fileId = generated == null ? findFileId(uri, wellGroupId) : generated.longValue();
         }
         if (fileId == null) throw new IllegalStateException("model metadata file was not created");
 
@@ -220,9 +222,9 @@ public class TrainingTaskCallbackController
         // allocating a new version number.
         List<Map<String, Object>> existingVersions = jdbc.queryForList("""
             SELECT model_version_id FROM model_version
-             WHERE field_id=? AND model_name=? AND file_id=?
+             WHERE well_group_id=? AND model_name=? AND file_id=?
              ORDER BY model_version_id DESC LIMIT 1 FOR UPDATE
-            """, fieldId, modelName, fileId);
+            """, wellGroupId, modelName, fileId);
         if (!existingVersions.isEmpty())
         {
             Long existingId = ((Number) existingVersions.get(0).get("model_version_id")).longValue();
@@ -232,28 +234,28 @@ public class TrainingTaskCallbackController
         }
 
         Integer version = jdbc.queryForObject(
-                "SELECT COALESCE(MAX(version_no), 0) + 1 FROM model_version WHERE field_id=? AND model_name=? FOR UPDATE",
-                Integer.class, fieldId, modelName);
+                "SELECT COALESCE(MAX(version_no), 0) + 1 FROM model_version WHERE well_group_id=? AND model_name=? FOR UPDATE",
+                Integer.class, wellGroupId, modelName);
         int nextVersion = version == null ? 1 : version;
         Long modelVersionId = null;
         for (int attempt = 0; attempt < 3 && modelVersionId == null; attempt++)
         {
             jdbc.update("""
                 INSERT IGNORE INTO model_version
-                    (field_id, model_name, version_no, file_id, metrics_json, status, create_by)
+                    (well_group_id, model_name, version_no, file_id, metrics_json, status, create_by)
                 VALUES (?, ?, ?, ?, ?, 'READY', ?)
-                """, fieldId, modelName, nextVersion, fileId, metricsJson,
+                """, wellGroupId, modelName, nextVersion, fileId, metricsJson,
                     createBy == null ? "training-worker" : String.valueOf(createBy));
             List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT model_version_id FROM model_version
-                 WHERE field_id=? AND model_name=? AND version_no=? AND file_id=?
-                """, fieldId, modelName, nextVersion, fileId);
+                 WHERE well_group_id=? AND model_name=? AND version_no=? AND file_id=?
+                """, wellGroupId, modelName, nextVersion, fileId);
             if (!rows.isEmpty()) modelVersionId = ((Number) rows.get(0).get("model_version_id")).longValue();
             else
             {
                 Integer latest = jdbc.queryForObject(
-                        "SELECT COALESCE(MAX(version_no), 0) + 1 FROM model_version WHERE field_id=? AND model_name=? FOR UPDATE",
-                        Integer.class, fieldId, modelName);
+                        "SELECT COALESCE(MAX(version_no), 0) + 1 FROM model_version WHERE well_group_id=? AND model_name=? FOR UPDATE",
+                        Integer.class, wellGroupId, modelName);
                 nextVersion = latest == null ? nextVersion + 1 : latest;
             }
         }
@@ -262,13 +264,13 @@ public class TrainingTaskCallbackController
                 modelVersionId, trainingTaskId);
     }
 
-    private Long findFileId(String objectKey, Long fieldId)
+    private Long findFileId(String objectKey, Long wellGroupId)
     {
         List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT file_id, field_id FROM data_file WHERE object_key=? FOR UPDATE", objectKey);
+                "SELECT file_id, well_group_id FROM "+FileSql.FILES+" data_file WHERE object_key=? FOR UPDATE", objectKey);
         if (rows.isEmpty()) return null;
-        Object rowField = rows.get(0).get("field_id");
-        if (rowField != null && !fieldId.equals(((Number) rowField).longValue()))
+        Object rowWellGroup = rows.get(0).get("well_group_id");
+        if (rowWellGroup != null && !wellGroupId.equals(((Number) rowWellGroup).longValue()))
             throw new IllegalArgumentException("model artifact is already registered to another field");
         return ((Number) rows.get(0).get("file_id")).longValue();
     }

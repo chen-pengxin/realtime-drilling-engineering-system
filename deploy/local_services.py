@@ -4,7 +4,7 @@
 MYSQL_PASSWORD (or SPRING_DATASOURCE_DRUID_MASTER_PASSWORD) is supplied by the
 operator/environment. MySQL itself is managed by the local database service.
 """
-import argparse,getpass,hashlib,json,os,secrets,shutil,signal,socket,subprocess,sys,time,urllib.request
+import argparse,getpass,hashlib,json,os,re,secrets,shutil,signal,socket,subprocess,sys,time,urllib.request
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -28,6 +28,36 @@ def stage_java_jar(source):
         finally:
             temporary.unlink(missing_ok=True)
     return target
+
+def connector_credential_key(env, runtime):
+    """Return a stable local AES key without printing or committing it."""
+    path=runtime/'connector-credential-key'
+    configured=env.get('DRILLING_CONNECTOR_CREDENTIAL_KEY')
+    if configured is not None:
+        configured=configured.strip().lower()
+        if not re.fullmatch(r'[0-9a-f]{64}',configured):
+            raise RuntimeError('DRILLING_CONNECTOR_CREDENTIAL_KEY must contain 64 hexadecimal characters')
+        if path.exists():
+            saved=path.read_text().strip().lower()
+            if not re.fullmatch(r'[0-9a-f]{64}',saved) or saved!=configured:
+                raise RuntimeError('Configured connector credential key differs from the saved local key')
+            path.chmod(0o600)
+        return configured
+
+    if not path.exists():
+        candidate=secrets.token_hex(32)
+        try:
+            fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+        except FileExistsError:
+            pass
+        else:
+            with os.fdopen(fd,'w') as stream:stream.write(candidate+'\n')
+    path.chmod(0o600)
+    key=path.read_text().strip().lower()
+    if not re.fullmatch(r'[0-9a-f]{64}',key):
+        raise RuntimeError('Saved connector credential key is invalid; refusing to replace it')
+    env['DRILLING_CONNECTOR_CREDENTIAL_KEY']=key
+    return key
 
 def ready(name,url):
     path={'algorithm':'/health','java':'/captcha/captchaImage?type=math','frontend':'/login'}[name]
@@ -71,10 +101,10 @@ def stop():
             continue
         try:os.killpg(row['pid'],signal.SIGTERM)
         except ProcessLookupError:continue
-        deadline=time.monotonic()+12
+        deadline=time.monotonic()+45
         while same_process(row) and time.monotonic()<deadline:time.sleep(.2)
         if same_process(row):
-            print(name+': did not stop in 12 seconds; inspect PID '+str(row['pid']))
+            print(name+': did not stop in 45 seconds; inspect PID '+str(row['pid']))
         else:print(name+': stopped')
     remaining={k:v for k,v in state.items() if same_process(v)}
     STATE.write_text(json.dumps(remaining,indent=2))
@@ -83,6 +113,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=['start','stop','restart','status'])
     parser.add_argument('--build',action='store_true',help='rebuild Java and Vue before starting')
+    parser.add_argument('--seed-test-cases',action='store_true',help='explicitly import local demonstration cases after startup')
     args=parser.parse_args();RUNTIME.mkdir(exist_ok=True)
     if args.action=='status':
         state=records()
@@ -116,6 +147,7 @@ def main():
     if not password:
         if not sys.stdin.isatty():raise SystemExit('Set MYSQL_PASSWORD or SPRING_DATASOURCE_DRUID_MASTER_PASSWORD.')
         password=getpass.getpass('MySQL password (not saved): ')
+    connector_credential_key(env,RUNTIME)
     database=env.get('MYSQL_DATABASE','ry')
     if not database.replace('_','').isalnum():raise SystemExit('MYSQL_DATABASE must contain letters, digits or underscores.')
     profile=Path(env.get('RUOYI_PROFILE',str(Path.home()/'.ruoyi/uploadPath'))).expanduser().resolve();profile.mkdir(parents=True,exist_ok=True)
@@ -127,6 +159,16 @@ def main():
             with os.fdopen(fd,'w') as stream:stream.write(secrets.token_urlsafe(32))
         token=secret.read_text().strip()
     env.update(SPRING_DATASOURCE_DRUID_MASTER_PASSWORD=password,SPRING_DATASOURCE_DRUID_MASTER_USERNAME=env.get('MYSQL_USER','root'),SPRING_DATASOURCE_DRUID_MASTER_URL=f'jdbc:mysql://{mysql_host}:{mysql_port}/{database}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8',DRILLING_ALGORITHM_URL=f'http://127.0.0.1:{ports["algorithm"]}',RUOYI_PROFILE=str(profile),TRAIN_DATA_ROOT=str(profile),TRAIN_TEMPLATE_ROOT=str(profile),VITE_APP_PROXY_TARGET=f'http://127.0.0.1:{ports["java"]}')
+    file_sources=RUNTIME/'connector-sources';file_sources.mkdir(parents=True,exist_ok=True)
+    env.setdefault('DRILLING_FILE_SOURCE_ROOT',str(file_sources))
+    service_token=env.get('DRILLING_SERVICE_TOKEN')
+    if not service_token:
+        secret=RUNTIME/'service-token'
+        if not secret.exists():
+            fd=os.open(secret,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+            with os.fdopen(fd,'w') as stream:stream.write(secrets.token_urlsafe(32))
+        service_token=secret.read_text().strip()
+    env['DRILLING_SERVICE_TOKEN']=service_token
     env.update(DRILLING_CALLBACK_TOKEN=token,TASK_CALLBACK_TOKEN=token,TASK_CALLBACK_URL=f'http://127.0.0.1:{ports["java"]}/api/train/task/callback',TRAINING_STATE_FILE=str(RUNTIME/'training-tasks.json'),MODEL_ROOT=str(RUNTIME/'models'),VITE_OPEN_BROWSER='false')
     jar=stage_java_jar(jar)
     commands=[('algorithm',[str(python),'-m','uvicorn','app.main:app','--host','127.0.0.1','--port',str(ports['algorithm'])],algorithm,'uvicorn app.main:app'),('java',['java','-jar',str(jar),'--server.port='+str(ports['java'])],ROOT/'ruoyi-java',str(jar)),('frontend',['npm','run','dev','--','--host','127.0.0.1','--port',str(ports['frontend']),'--strictPort'],ROOT/'ruoyi-vue3','vite')]
@@ -149,7 +191,7 @@ def main():
                 if time.monotonic()>deadline:raise RuntimeError(name+' startup timed out. See '+state[name]['log'])
                 time.sleep(.5)
             print(name+': '+state[name]['url'],flush=True)
-            if name=='java':
+            if name=='java' and args.seed_test_cases:
                 seed_env=dict(env,MYSQL_PASSWORD=password,PYTHONPATH=str(algorithm))
                 subprocess.run([str(python),str(algorithm/'tools/import_test_cases.py'),'--profile',str(profile)],cwd=algorithm,env=seed_env,check=True)
         print('Open the frontend URL. Logs and process IDs: '+str(RUNTIME))

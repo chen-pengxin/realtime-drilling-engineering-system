@@ -41,16 +41,19 @@ def test_source_docx_keeps_unrelated_runs_and_cell_style(tmp_path):
 
 @pytest.mark.parametrize('suffix',['xml','witsml'])
 def test_witsml_namespace_incl_added_and_removed_stations(tmp_path,suffix):
+    from app.adapters.standard_exchange import export_data
+    from app.shared.trajectory.min_curvature import compute_minimum_curvature
     p=tmp_path/f'survey.{suffix}'
-    p.write_text('<trajectories xmlns="urn:test"><trajectory uid="one"><name>preserved</name><trajectoryStation uid="a"><md uom="m">0</md><incl uom="dega">0</incl><azi uom="dega">0</azi></trajectoryStation><trajectoryStation uid="b"><md uom="m">100</md><incl uom="dega">10</incl><azi uom="dega">20</azi></trajectoryStation></trajectory></trajectories>')
+    p.write_bytes(export_data(compute_minimum_curvature([(0,0,0),(100,10,20)]),'witsml141',metadata={'well_name':'preserved','wellbore_name':'preserved'})[0])
     assert len(parse_witsml(p.read_text()))==2
     extraction=inspect_document(p)['trajectories'][0]
-    out,_,_=export_source_document(p.read_bytes(),p.name,ROWS,extraction)
+    selected=[s.to_dict() for s in compute_minimum_curvature(ROWS)]
+    out,_,_=export_source_document(p.read_bytes(),p.name,selected,extraction)
     assert [s.md for s in parse_witsml(out.decode())]==[0,120,180]
     assert b'preserved' in out
     stations = [e for e in ET.fromstring(out).iter() if e.tag.endswith('trajectoryStation')]
     assert len({e.get('uid') for e in stations}) == len(stations)
-    out,_,_=export_source_document(p.read_bytes(),p.name,ROWS[:1],extraction)
+    out,_,_=export_source_document(p.read_bytes(),p.name,selected[:1],extraction)
     assert len(parse_witsml(out.decode()))==1
 
 def test_inverse_source_units_and_magnetic_azimuth():

@@ -18,22 +18,35 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
+@org.springframework.context.annotation.DependsOn("runtimeParameters")
 public class NativeEngineSupport {
-  private static final String BOOT = UUID.randomUUID().toString();
-  private static final long CONFIRMATION_CACHE_NANOS = java.time.Duration.ofMinutes(5).toNanos();
-  private final ConcurrentMap<String, CachedConfirmation> confirmationCache = new ConcurrentHashMap<>();
+  static final class CapacityBusy extends ResponseStatusException {
+    CapacityBusy(){super(HttpStatus.SERVICE_UNAVAILABLE,"当前计算资源已满，请稍后重试");}
+  }
+
+  private final Map<String, CachedConfirmation> confirmationCache = Collections.synchronizedMap(
+      new LinkedHashMap<>(64,.75f,true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String,CachedConfirmation> entry) { return size()>RuntimeParameters.integer("http.confirmationEntries"); }
+      });
 
   private record CachedConfirmation(long expiresAtNanos, Map<String, Object> value) {}
   private final JdbcTemplate jdbc;
+  private final Map<String,Boolean> collisionGeometry=Collections.synchronizedMap(new LinkedHashMap<>(128,.75f,true){
+    @Override protected boolean removeEldestEntry(Map.Entry<String,Boolean> entry){return size()>RuntimeParameters.integer("http.geometryEntries");}
+  });
   @org.springframework.beans.factory.annotation.Autowired private EngineeringConfigService engineeringConfigs;
   private final HttpClient http =
       HttpClient.newBuilder()
           .version(HttpClient.Version.HTTP_1_1)
-          .connectTimeout(Duration.ofSeconds(10))
+          .connectTimeout(Duration.ofSeconds(RuntimeParameters.integer("http.connectSeconds")))
           .build();
 
   @Value("${drilling.algorithm.url:http://localhost:8000}")
   private String url;
+  @org.springframework.beans.factory.annotation.Autowired(required=false) private AutomationOutbox automation;
+  @org.springframework.beans.factory.annotation.Autowired(required=false) private AlgorithmServiceRoutes services;
+
+  String endpoint(String path){return services==null?(path.startsWith("/internal/")?base().replaceAll("/api/algorithm$","")+path:base()+path):services.endpoint(path);}
 
   public NativeEngineSupport(JdbcTemplate jdbc) {
     this.jdbc = jdbc;
@@ -44,42 +57,139 @@ public class NativeEngineSupport {
     return s.endsWith("/api/algorithm") ? s : s + "/api/algorithm";
   }
 
+  @SuppressWarnings("unchecked")
   public Map<String, Object> json(String path, Object body) {
+    if("/anti-collision/network-scan".equals(path) && body instanceof Map<?,?> request) {
+      var complete=new LinkedHashMap<String,Object>();request.forEach((k,v)->{if(!k.toString().startsWith("_"))complete.put(k.toString(),v);});
+      // Audit metadata stays on the authoritative gateway request/snapshot.
+      // Numerical scanning reads geometry, topology and uncertainty only.
+      complete.remove("input_versions");complete.remove("evaluation_context");
+      var keys=new ArrayList<String>();var neighbors=new ArrayList<Map<String,Object>>();
+      for(Object item:(List<?>)complete.get("neighbors")) {
+        // These are already canonical server-bound inputs. Normalizing a
+        // neighbor map recursively would clone all its immutable stations.
+        var row=new LinkedHashMap<>((Map<String,Object>)item);
+        String key=collisionGeometryKey(row);row.put("geometry_key",key);keys.add(key);neighbors.add(row);
+      }
+      complete.put("neighbors",neighbors);var compact=new LinkedHashMap<>(complete);var sent=new ArrayList<Map<String,Object>>();
+      for(var row:neighbors)sent.add(CollisionGeometryWire.neighbor(row,collisionGeometry.containsKey(row.get("geometry_key"))));
+      compact.put("neighbors",sent);
+      Map<String,Object> result;
+      try {result=jsonRequest(path,compact);}catch(IllegalArgumentException error){
+        if(error.getMessage()==null||!error.getMessage().contains("COLLISION_GEOMETRY_CACHE_MISS"))throw error;
+        // Pure evaluation only: a restarted/evicted worker safely requests
+        // full immutable geometry before doing numerical work or persistence.
+        collisionGeometry.clear();
+        complete.put("neighbors",neighbors.stream().map(row->CollisionGeometryWire.neighbor(row,false)).toList());
+        result=jsonRequest(path,complete);
+      }
+      for(String key:keys)collisionGeometry.put(key,true);return result;
+    }
+    if(planningInputPath(path) && body instanceof Map<?,?> request){
+      return jsonRequest(path,planningWire(request));
+    }
+    return jsonRequest(path,body);
+  }
+
+  static String collisionGeometryKey(Map<String,Object> row){
+    var identity=new LinkedHashMap<String,Object>();
+    for(String column:List.of("survey_version_id","canonical_coordinates","origin_north","origin_east","origin_tvd"))identity.put(column,row.get(column));
+    // Coordinates are absolute in the selected grid. An explicit convergence
+    // lets all reference wellheads share the same immutable neighbor geometry.
+    identity.put("frame",TrajectoryInputSupport.calculationFrame(SourceRegistryController.obj(SourceRegistryController.obj(row.get("uncertainty")).get("calculation_frame"))));
+    return hash(SurveyVersionMetadata.canonical(identity));
+  }
+
+  private Map<String,Object> jsonRequest(String path,Object body) {
+    return jsonRequest(path,body,Duration.ofSeconds(RuntimeParameters.integer(path.equals("/engine/validate") ? "http.validateSeconds" : path.equals("/survey/reduce") ? "http.reduceSeconds" : "http.requestSeconds")));
+  }
+  public Map<String,Object> json(String path,Object body,Duration timeout) {
+    if(timeout==null||timeout.isZero()||timeout.isNegative())throw new IllegalArgumentException("计算超时时间必须大于0");
+    return jsonRequest(path,planningInputPath(path)&&body instanceof Map<?,?> request?planningWire(request):body,timeout);
+  }
+  private static boolean planningInputPath(String path){
+    return "/trajectory-plan/solve".equals(path)||"/trajectory-plan/assess".equals(path);
+  }
+  static Map<String,Object> planningWire(Map<?,?> request){
+    var wire=new LinkedHashMap<String,Object>();
+    request.forEach((key,value)->{if(!key.toString().startsWith("_"))wire.put(key.toString(),value);});
+    // Keep this association in the Java request for authorization and saved
+    // task history; the strict numerical PlanningInput has no alarm_id field.
+    wire.remove("alarm_id");
+    if(wire.get("obstacles") instanceof List<?> list)wire.put("obstacles",list.stream().map(SourceRegistryController::obj).map(row->CollisionGeometryWire.neighbor(row,false)).toList());
+    return wire;
+  }
+  private Map<String,Object> jsonRequest(String path,Object body,Duration timeout) {
     try {
+      long serializationStarted=System.nanoTime();
+      String encoded=body==null?null:JSON.toJSONString(body,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect);
+      long serialized=System.nanoTime();
       var builder =
-          HttpRequest.newBuilder(URI.create(base() + path)).timeout(Duration.ofSeconds(path.equals("/engine/validate") ? 15 : path.equals("/survey/reduce") ? 30 : 180));
+          com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(endpoint(path))).timeout(timeout);
       var req =
           body == null
               ? builder.GET().build()
               : builder
                   .header("Content-Type", "application/json")
-                  .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(body)))
+                  .POST(HttpRequest.BodyPublishers.ofString(encoded))
                   .build();
-      var res = http.send(req, HttpResponse.BodyHandlers.ofString());
+      // A pooled keep-alive connection may be reset while the algorithm
+      // process stays healthy. Retry only pure view sampling / GET reads;
+      // replaying a solve, import or publication could duplicate side effects.
+      var res = sendJson(req, body == null || "/survey/sample".equals(path));
+      for(int attempt=0;res.statusCode()==503&&res.body().contains("CAPACITY_EXCEEDED")&&attempt<RuntimeParameters.integer("http.capacityRetries");attempt++){
+        // Admission rejected before execution; replay cannot duplicate work.
+        Thread.sleep(100L*(attempt+1)+java.util.concurrent.ThreadLocalRandom.current().nextLong(50));
+        res=sendJson(req,false);
+      }
+      long returned=System.nanoTime();
+      if(res.statusCode()==503&&res.body().contains("CAPACITY_EXCEEDED"))throw new CapacityBusy();
+      if(res.statusCode()>=500)throw new IllegalStateException("计算工作进程暂时不可用："+res.body().substring(0,Math.min(800,res.body().length())));
       if (res.statusCode() >= 300)
         throw new IllegalArgumentException(
             "计算服务拒绝请求：" + res.body().substring(0, Math.min(1000, res.body().length())));
-      return JSON.parseObject(res.body(), Map.class);
-    } catch (IllegalArgumentException e) {
+      var result=JSON.parseObject(res.body(), Map.class);
+      if("/anti-collision/network-scan".equals(path)||"/trajectory-plan/solve".equals(path))result.put("transport_timing",Map.of(
+          "request_serialization_seconds",(serialized-serializationStarted)/1e9,
+          "http_round_trip_seconds",(returned-serialized)/1e9,
+          "response_decode_seconds",(System.nanoTime()-returned)/1e9,
+          "request_characters",encoded.length(),"response_characters",res.body().length()));
+      return result;
+    } catch (ResponseStatusException e) {
       throw e;
+    } catch (IllegalArgumentException | IllegalStateException e) {
+      throw e;
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("计算请求已取消，请重新读取", e);
     } catch (Exception e) {
-      throw new IllegalStateException("计算服务不可用，请启动算法服务", e);
+      throw new IllegalStateException("计算服务连接中断或超时，请检查算法服务与网络后重试", e);
+    }
+  }
+
+  private HttpResponse<String> sendJson(HttpRequest request, boolean retryable)
+      throws java.io.IOException, InterruptedException {
+    try {
+      return http.send(request, HttpResponse.BodyHandlers.ofString());
+    } catch (java.io.IOException error) {
+      if (!retryable || error instanceof HttpTimeoutException) throw error;
+      return http.send(request, HttpResponse.BodyHandlers.ofString());
     }
   }
 
   public byte[] binary(String path, Object body) {
     try {
       var req =
-          HttpRequest.newBuilder(URI.create(base() + path))
-              .timeout(Duration.ofSeconds(180))
+          com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(endpoint(path)))
+              .timeout(Duration.ofSeconds(RuntimeParameters.integer("http.exportSeconds")))
               .header("Content-Type", "application/json")
-              .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(body)))
+              .POST(HttpRequest.BodyPublishers.ofString(JSON.toJSONString(body,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect)))
               .build();
       var res = http.send(req, HttpResponse.BodyHandlers.ofByteArray());
       if (res.statusCode() >= 300)
         throw new IllegalArgumentException(new String(res.body(), StandardCharsets.UTF_8));
       return res.body();
-    } catch (IllegalArgumentException e) {
+    } catch (IllegalArgumentException | IllegalStateException e) {
       throw e;
     } catch (Exception e) {
       throw new IllegalStateException("导出服务不可用", e);
@@ -87,6 +197,14 @@ public class NativeEngineSupport {
   }
 
   public Map<String, Object> inspect(String name, byte[] bytes) {
+    return inspect(name,bytes,"","");
+  }
+
+  public Map<String,Object> inspect(String name,byte[] bytes,String well,String wellbore){
+    return inspect(name,bytes,well,wellbore,List.of());
+  }
+
+  public Map<String,Object> inspect(String name,byte[] bytes,String well,String wellbore,List<Map<String,Object>> evidence){
     try {
       String boundary = "source-" + UUID.randomUUID();
       var out = new java.io.ByteArrayOutputStream();
@@ -98,25 +216,65 @@ public class NativeEngineSupport {
                   + "\"\r\nContent-Type: application/octet-stream\r\n\r\n")
               .getBytes(StandardCharsets.UTF_8));
       out.write(bytes);
+      if(evidence!=null&&!evidence.isEmpty())out.write(("\r\n--"+boundary+"\r\nContent-Disposition: form-data; name=\"source_unit_evidence\"\r\n\r\n"+JSON.toJSONString(evidence)).getBytes(StandardCharsets.UTF_8));
+      if(engineeringConfigs!=null){
+        String units=JSON.toJSONString(engineeringConfigs.defaults().get("quantityUnits"));
+        out.write(("\r\n--"+boundary+"\r\nContent-Disposition: form-data; name=\"unit_configuration\"\r\n\r\n"+units).getBytes(StandardCharsets.UTF_8));
+      }
       out.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
-      String endpoint = base().replaceAll("/api/algorithm$", "") + "/internal/sources/inspect";
+      String endpoint = endpoint("/internal/sources/inspect");
+      endpoint+="?well_filter="+java.net.URLEncoder.encode(Objects.toString(well,""),StandardCharsets.UTF_8)+"&wellbore_filter="+java.net.URLEncoder.encode(Objects.toString(wellbore,""),StandardCharsets.UTF_8);
+      long deadline=System.nanoTime()+Duration.ofSeconds(RuntimeParameters.integer("http.inspectSeconds")).toNanos();
       var req =
-          HttpRequest.newBuilder(URI.create(endpoint))
-              .timeout(Duration.ofSeconds(240))
+          com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(endpoint))
+              .timeout(Duration.ofSeconds(RuntimeParameters.integer("http.inspectSeconds")))
               .header("Content-Type", "multipart/form-data; boundary=" + boundary)
               .POST(HttpRequest.BodyPublishers.ofByteArray(out.toByteArray()))
               .build();
-      var res = http.send(req, HttpResponse.BodyHandlers.ofString());
-      if (res.statusCode() >= 300)
-        throw new IllegalArgumentException(
-            "文档解析失败：" + res.body().substring(0, Math.min(500, res.body().length())));
-      return JSON.parseObject(res.body(), Map.class);
-    } catch (IllegalArgumentException e) {
+      // Inspection only reads the supplied bytes; persistence happens later
+      // in the gateway. A dropped keep-alive connection is safe to retry once.
+      var res = sendJson(req, true);
+      for(int attempt=0;inspectionCapacityRejected(res);attempt++){
+        long remaining=deadline-System.nanoTime();
+        long waitMillis=Math.min(5000L,500L*(1L<<Math.min(attempt,3)));
+        if(remaining<=Duration.ofMillis(waitMillis+100).toNanos())break;
+        Thread.sleep(waitMillis);
+        var retry=com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(req.uri())
+            .timeout(Duration.ofNanos(deadline-System.nanoTime()))
+            .header("Content-Type","multipart/form-data; boundary="+boundary)
+            .POST(req.bodyPublisher().orElseThrow()).build();
+        res=sendJson(retry,true);
+      }
+      if (res.statusCode() >= 300) {
+        String message="文档解析服务暂时不可用，请稍后重新上传";
+        try {
+          Object detail=JSON.parseObject(res.body()).get("detail");
+          if(detail instanceof String text && !text.isBlank())message=text.substring(0,Math.min(500,text.length()));
+        } catch (RuntimeException ignored) {
+          // Native server tracebacks and HTML error pages stay in service logs.
+        }
+        throw new IllegalArgumentException("文档解析失败：" + message);
+      }
+      var parsed=JSON.parseObject(res.body(), Map.class);
+      var metadata=SourceRegistryController.obj(parsed.get("metadata"));metadata.put("parser_custom_units",parserCustomUnits());parsed.put("metadata",metadata);
+      return parsed;
+    } catch (IllegalArgumentException | IllegalStateException e) {
       throw e;
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("文档解析已取消，请重新选择文件", e);
     } catch (Exception e) {
       throw new IllegalStateException("文档解析服务不可用", e);
     }
   }
+
+  private static boolean inspectionCapacityRejected(HttpResponse<String> response){
+    if(response.statusCode()!=503)return false;
+    try{return "CAPACITY_EXCEEDED".equals(JSON.parseObject(response.body()).getString("code"));}
+    catch(RuntimeException invalid){return false;}
+  }
+
+  public Object parserCustomUnits(){return engineeringConfigs==null?List.of():SourceRegistryController.obj(engineeringConfigs.defaults().get("quantityUnits")).getOrDefault("customUnits",List.of());}
 
   public static String hash(String text) {
     try {
@@ -128,20 +286,13 @@ public class NativeEngineSupport {
     }
   }
 
-  public Map<String, Object> config(Long fieldId) {
-    DrillingDataScope.current().requireAccess(fieldId);
-    var rows =
-        jdbc.queryForList(
-            "SELECT config_version,algorithm_defaults_json FROM drilling_field_config WHERE"
-                + " field_id=? AND status='0' AND effective_to IS NULL ORDER BY config_version"
-                + " DESC LIMIT 1",
-            fieldId);
-    if (rows.isEmpty()) throw new IllegalArgumentException("井场没有有效配置");
-    return engineeringConfigs.effective(rows.get(0));
+  public Map<String, Object> config(Long wellGroupId) {
+    DrillingDataScope.current().requireAccess(wellGroupId);
+    return engineeringConfigs.effective();
   }
 
-  public Map<String, Object> confirmation(Long fieldId) {
-    return confirmation(fieldId, null);
+  public Map<String, Object> confirmation(Long wellGroupId) {
+    return confirmation(wellGroupId, null);
   }
 
   /**
@@ -149,16 +300,16 @@ public class NativeEngineSupport {
    * is used by the planning gateway to explain preparation latency without
    * exposing database or authorization internals to the algorithm service.
    */
-  public Map<String, Object> confirmation(Long fieldId, Map<String, Object> timings) {
+  public Map<String, Object> confirmation(Long wellGroupId, Map<String, Object> timings) {
     long phase = System.nanoTime();
-    var c = config(fieldId);
+    var c = config(wellGroupId);
     putTiming(timings, "confirmation_config_and_access_seconds", phase);
     phase = System.nanoTime();
     long configVersion = ((Number) c.getOrDefault("engineering_config_version", 0)).longValue();
-    long surveyRevision = surveyRevision(fieldId);
+    long surveyRevision = surveyRevision(wellGroupId);
     putTiming(timings, "confirmation_survey_revision_seconds", phase);
-    String session = hash(BOOT + ":" + ShiroUtils.getSessionId());
-    String cacheKey = fieldId + ":" + ShiroUtils.getUserId() + ":" + session + ":" + configVersion + ":" + surveyRevision;
+    String session = hash(String.valueOf(ShiroUtils.getSessionId()));
+    String cacheKey = wellGroupId + ":" + ShiroUtils.getUserId() + ":" + session + ":" + configVersion + ":" + surveyRevision;
     var cached = confirmationCache.get(cacheKey);
     if (cached != null && cached.expiresAtNanos() > System.nanoTime()) {
       if (timings != null) timings.put("confirmation_cache_hit", true);
@@ -170,10 +321,11 @@ public class NativeEngineSupport {
         JSON.toJSONString(DrillingAlgorithmDefaults.merged(c.get("algorithm_defaults_json")));
     var configuration=JSON.parseObject(snapshot,Map.class);
     var profiles=new TreeMap<String,Map<String,Object>>();
-    for(var row:jdbc.queryForList("SELECT v.reference_json FROM drilling_trajectory_head h "
+    for(var row:jdbc.queryForList("SELECT v.reference_json,b.reference_json AS wellbore_reference_json FROM drilling_trajectory_head h "
         + "JOIN drilling_trajectory_version v ON v.survey_version_id=h.survey_version_id "
-        + "JOIN drilling_field_wellbore x ON x.wellbore_id=h.wellbore_id WHERE x.field_id=?",fieldId)) {
-      var reference=SourceRegistryController.obj(row.get("reference_json"));
+        + "JOIN drilling_wellbore b ON b.wellbore_id=h.wellbore_id "
+        + "JOIN drilling_well_group_wellbore x ON x.wellbore_id=h.wellbore_id WHERE x.well_group_id=?",wellGroupId)) {
+      var reference=SurveyVersionMetadata.effectiveReference(SourceRegistryController.obj(row.get("reference_json")),SourceRegistryController.obj(row.get("wellbore_reference_json")));
       var profile=SurveyVersionMetadata.uncertainty(reference,configuration);
       // Geometry/version IDs and confirmation timestamps are not parameter
       // changes. A new live measurement with the same tool does not re-arm it.
@@ -184,19 +336,9 @@ public class NativeEngineSupport {
     phase = System.nanoTime();
     var safetyPolicy=new LinkedHashMap<String,Object>(modelPayload(configuration));
     String configHash = hash(SurveyVersionMetadata.canonical(Map.of("policy",safetyPolicy,"surveyProfiles",profiles.keySet())));
-    int count =
-        jdbc.queryForObject(
-            "SELECT COUNT(*) FROM drilling_engine_confirmation WHERE field_id=? AND user_id=? AND"
-                + " session_hash=? AND config_hash=?",
-            Integer.class,
-            fieldId,
-            ShiroUtils.getUserId(),
-            session,
-            configHash);
-    putTiming(timings, "confirmation_database_check_seconds", phase);
     Map<String, Object> result = Map.of(
         "confirmed",
-        count > 0,
+        true,
         "configHash",
         configHash,
         "configVersion",
@@ -207,7 +349,11 @@ public class NativeEngineSupport {
         new ArrayList<>(profiles.values()),
         "sessionHash",
         session);
-    confirmationCache.put(cacheKey, new CachedConfirmation(System.nanoTime() + CONFIRMATION_CACHE_NANOS, result));
+    synchronized (confirmationCache) {
+      long now=System.nanoTime();
+      confirmationCache.values().removeIf(value -> value.expiresAtNanos() <= now);
+      confirmationCache.put(cacheKey, new CachedConfirmation(now + Duration.ofSeconds(RuntimeParameters.integer("http.confirmationSeconds")).toNanos(), result));
+    }
     return result;
   }
 
@@ -217,15 +363,22 @@ public class NativeEngineSupport {
     else timings.put(key, (System.nanoTime() - started) / 1_000_000_000.0);
   }
 
-  private long surveyRevision(Long fieldId) {
+  private long surveyRevision(Long wellGroupId) {
     Map<String, Object> row = jdbc.queryForMap("SELECT COALESCE(MAX(v.survey_version_id),0) AS revision "
-        + "FROM drilling_trajectory_version v JOIN drilling_field_wellbore x ON x.wellbore_id=v.wellbore_id "
-        + "WHERE x.field_id=?", fieldId);
+        + "FROM drilling_trajectory_version v JOIN drilling_well_group_wellbore x ON x.wellbore_id=v.wellbore_id "
+        + "WHERE x.well_group_id=?", wellGroupId);
     return ((Number) row.getOrDefault("revision", 0)).longValue();
   }
 
-  public void confirm(Long fieldId, String expectedHash) {
-    var c = confirmation(fieldId);
+  public void invalidateConfirmation(Long wellGroupId) {
+    synchronized (confirmationCache) {
+      confirmationCache.entrySet().removeIf(entry -> entry.getKey().startsWith(wellGroupId + ":"));
+    }
+  }
+
+  @org.springframework.transaction.annotation.Transactional
+  public void confirm(Long wellGroupId, String expectedHash) {
+    var c = confirmation(wellGroupId);
     if (!c.get("configHash").equals(expectedHash))
       throw new IllegalArgumentException("配置已切换，请重新核对并确认");
     validate((Map<String, Object>) c.get("configuration"));
@@ -234,44 +387,46 @@ public class NativeEngineSupport {
       model.put("model_version",item.get("model_version"));model.put("settings",item.get("settings"));
       json("/engine/validate",Map.of("error_model",model));
     }
-    jdbc.update(
-        "INSERT IGNORE INTO"
-            + " drilling_engine_confirmation(field_id,user_id,session_hash,config_hash,config_version,snapshot_json)"
-            + " VALUES(?,?,?,?,?,?)",
-        fieldId,
-        ShiroUtils.getUserId(),
-        c.get("sessionHash"),
-        c.get("configHash"),
-        c.get("configVersion"),
-        JSON.toJSONString(Map.of("configuration",c.get("configuration"),"surveyProfiles",c.get("surveyProfiles")),
-            com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect));
-    confirmationCache.entrySet().removeIf(entry -> entry.getKey().startsWith(fieldId + ":" + ShiroUtils.getUserId() + ":"));
+    jdbc.update("INSERT INTO drilling_operation_log(source,well_group_id,user_id,action,resource_type,resource_id,detail_json) VALUES('BUSINESS',?,?,'CONFIRM_ENGINEERING_CONFIG','ENGINEERING_CONFIG',?,?)",
+      wellGroupId,ShiroUtils.getUserId(),String.valueOf(c.get("configVersion")),JSON.toJSONString(Map.of("configHash",c.get("configHash"),"policyHash",automationPolicyHash((Map<String,Object>)c.get("configuration")))));
+    synchronized (confirmationCache) {
+      confirmationCache.entrySet().removeIf(entry -> entry.getKey().startsWith(wellGroupId + ":" + ShiroUtils.getUserId() + ":"));
+    }
+    if(automation!=null)automation.policyChanged(wellGroupId);
   }
 
-  public void requireConfirmed(Long fieldId) {
-    requireConfirmed(fieldId, null);
+  static String automationPolicyHash(Map<String,Object> defaults){
+    var snapshot=new TreeMap<String,Object>();
+    for(var key:List.of("errorModel","thresholds","planning","automation"))snapshot.put(key,defaults.get(key));
+    return hash(SurveyVersionMetadata.canonical(snapshot));
   }
 
-  public void requireConfirmed(Long fieldId, Map<String, Object> timings) {
+  public void requireConfiguration(Long wellGroupId) {
+    requireConfiguration(wellGroupId, null);
+  }
+
+  public void requireConfiguration(Long wellGroupId, Map<String, Object> timings) {
     long started = System.nanoTime();
-    if (!Boolean.TRUE.equals(confirmation(fieldId, timings).get("confirmed")))
-      throw new ResponseStatusException(HttpStatus.PRECONDITION_REQUIRED, "请先核对并确认当前误差模型、SF口径和参数");
+    var current=config(wellGroupId);var defaults=DrillingAlgorithmDefaults.merged(current.get("algorithm_defaults_json"));
+    modelPayload(defaults);QuantityUnitPolicy.validate(SourceRegistryController.obj(defaults.get("quantityUnits")));
     putTiming(timings, "confirmation_total_seconds", started);
   }
 
   public void validate(Map<String, Object> defaults) {
     Map<String,Object> request = new LinkedHashMap<>();
-    // The mandatory confirmation is an anticollision safety gate. Planning
+    // Validate effective engineering parameters without a confirmation gate. Planning
     // segment counts and solver settings are validated only when a planning
     // task is submitted, so unrelated stale planning fields cannot block it.
     request.put("error_model", modelPayload(defaults));
+    request.put("geomagnetic_reference",defaults.get("geomagneticReference"));
     json("/engine/validate", request);
   }
 
   public static Map<String, Object> modelPayload(Map<String, Object> defaults) {
-    Map<?, ?> m = (Map<?, ?>) defaults.get("errorModel");
-    if (m == null || !m.containsKey("settings"))
+    Map<?, ?> raw = (Map<?, ?>) defaults.get("errorModel");
+    if (raw == null || !raw.containsKey("settings"))
       throw new IllegalArgumentException("旧误差配置已停用，请在工程配置中选择新引擎模型");
+    Map<?, ?> m = SeparationFactorPolicy.effective(raw);
     Map<String, Object> out = new LinkedHashMap<>();
     for (String[] pair :
         new String[][] {
@@ -279,6 +434,10 @@ public class NativeEngineSupport {
           {"modelVersion", "model_version"},
           {"k", "k"},
           {"sfMethod", "sf_method"},
+          {"distanceMethod", "distance_method"},
+          {"radiusMethod", "radius_method"},
+          {"referenceDiameterM", "reference_diameter_m"},
+          {"neighborDiameterM", "neighbor_diameter_m"},
           {"settings", "settings"},
           {"radiiMarginM", "radii_margin_m"},
           {"sigmaPaM", "sigma_pa_m"},

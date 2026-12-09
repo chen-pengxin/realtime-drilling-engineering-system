@@ -33,9 +33,7 @@ if [[ "$table_count" != "0" && "${INIT_ALLOW_EXISTING:-}" != "YES" ]]; then
 fi
 
 mysql "${mysql_args[@]}" "$DB_NAME" < "$ROOT_DIR/database/bootstrap/ruoyi-base.sql"
-while IFS= read -r migration; do
-  mysql "${mysql_args[@]}" "$DB_NAME" < "$migration"
-done < <(find "$ROOT_DIR/database/migrations" -maxdepth 1 -type f -name '*.sql' -print | sort -V)
+mysql "${mysql_args[@]}" "$DB_NAME" < "$ROOT_DIR/database/bootstrap/drilling-schema.sql"
 
 unset MYSQL_PWD
 echo "数据库 $DB_NAME 初始化完成。默认账号：admin，初始密码：123456；首次登录必须修改密码。"

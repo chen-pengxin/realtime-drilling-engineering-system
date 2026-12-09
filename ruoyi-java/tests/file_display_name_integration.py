@@ -15,7 +15,7 @@ base=os.environ.get('DRILLING_QA_BACKEND','http://127.0.0.1:18080');assert ':180
 session=os.environ['DRILLING_SESSION_ID']
 s=httpx.Client(base_url=base,headers={'X-Requested-With':'XMLHttpRequest'},timeout=90)
 s.cookies.set('JSESSIONID',session,domain='127.0.0.1',path='/')
-root='/api/drilling/fields/13/registry';library='/api/drilling/fields/13/library';files='/api/drilling/fields/13/files';checks=[]
+root='/api/drilling/well-groups/13/registry';library='/api/drilling/well-groups/13/library';files='/api/drilling/well-groups/13/files';checks=[]
 def check(value,name):
  assert value,name
  checks.append(name);print('PASS '+name,flush=True)
@@ -48,7 +48,7 @@ r=success(s.put(files+f'/{fid}/display-name',json={'displayName':new_alias,'expe
 check(r['original_name']==raw and r['display_name']==new_alias,'更改系统名称不改变原始文件名')
 check(next(x for x in get(library+'/nodes/778',keyword=new_alias)['files'] if x['source_id']==sid)['display_name']==new_alias,'工程资料列表立即使用新系统名称')
 check(next(x for x in get(files) if x['file_id']==fid)['display_name']==new_alias,'系统文件与工程资料共用同一显示名称')
-check(next(x for x in get('/api/drilling/centers/connectors/files',fieldId=13) if x['file_id']==fid)['display_name']==new_alias,'数据接入文件选择共用系统名称，仍以原文件ID关联')
+check(next(x for x in get('/api/drilling/centers/connectors/files',wellGroupId=13) if x['file_id']==fid)['display_name']==new_alias,'数据接入文件选择共用系统名称，仍以原文件ID关联')
 history=get(library+f'/documents/{did}/history')
 check(len(history)==1 and history[0]['display_name']==new_alias and history[0]['original_name']==raw,'修改显示名称不增加文件版次')
 check(get(root+'/wellbores/208/versions')==before and get(root+'/wellbores')==bores_before,'修改显示名称不产生或启用任何轨迹数据版本')
@@ -56,7 +56,7 @@ original(sid,raw)
 for bad in ['x'*256,'a\nb\nc','a\tb']:
  check(s.put(files+f'/{fid}/display-name',json={'displayName':bad,'expectedDisplayName':new_alias}).status_code==422,'无效显示名称被拒绝：'+str(len(bad))+'字符')
 check(s.put(files+f'/{fid}/display-name',json={'displayName':'wrong','expectedDisplayName':alias}).status_code==409,'过期显示名称返回并发冲突')
-check(s.put('/api/drilling/fields/14/files/'+str(fid)+'/display-name',json={'displayName':'wrong','expectedDisplayName':new_alias}).status_code==422,'无法通过其他井场路径修改文件名称')
+check(s.put('/api/drilling/well-groups/14/files/'+str(fid)+'/display-name',json={'displayName':'wrong','expectedDisplayName':new_alias}).status_code==422,'无法通过其他井场路径修改文件名称')
 check(s.put(files+f'/{fid}/display-name',json={'displayName':'wrong'}).status_code==422,'修改显示名称必须提供原显示名称')
 
 def concurrent(value):

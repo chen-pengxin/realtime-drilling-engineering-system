@@ -18,8 +18,8 @@ public class ScopedSurveyController {
     public ScopedSurveyController(DrillingDataScope scope,JdbcTemplate db){this.scope=scope;this.db=db;}
 
     private List<Map<String,Object>> limited() {
-        var full = new HashSet<>(db.queryForList("SELECT f.field_id FROM drilling_field f WHERE "+scope.predicate("f.field_id"),Long.class));
-        return scope.actualScope(ShiroUtils.getUserId()).stream().filter(r->r.get("boreId")!=null && !full.contains(((Number)r.get("fieldId")).longValue())).toList();
+        var full = new HashSet<>(db.queryForList("SELECT f.well_group_id FROM drilling_well_group f WHERE "+scope.predicate("f.well_group_id"),Long.class));
+        return scope.actualScope(ShiroUtils.getUserId()).stream().filter(r->r.get("boreId")!=null && !full.contains(((Number)r.get("wellGroupId")).longValue())).toList();
     }
 
     @GetMapping
@@ -41,7 +41,7 @@ public class ScopedSurveyController {
     @RequiresPermissions("drilling:well:list")
     public AjaxResult stations(@PathVariable long bore,@PathVariable long version,@RequestParam(defaultValue="1") int page){
         require(bore);
-        var rows=db.queryForList("SELECT s.md,s.inclination,s.azimuth,s.north,s.east,s.tvd FROM drilling_survey_station s JOIN drilling_trajectory_version v ON v.survey_version_id=s.survey_version_id WHERE v.wellbore_id=? AND v.survey_version_id=? ORDER BY s.md LIMIT 101 OFFSET ?",bore,version,(long)(Math.max(page,1)-1)*100);
+        var rows=db.queryForList("SELECT s.md,s.inclination,s.azimuth,s.north,s.east,s.tvd FROM drilling_trajectory_station s JOIN drilling_trajectory_version v ON v.survey_version_id=s.survey_version_id WHERE v.wellbore_id=? AND v.survey_version_id=? ORDER BY s.md LIMIT 101 OFFSET ?",bore,version,(long)(Math.max(page,1)-1)*100);
         return AjaxResult.success(Map.of("rows",rows.subList(0,Math.min(100,rows.size())),"more",rows.size()>100));
     }
 }

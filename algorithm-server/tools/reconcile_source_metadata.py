@@ -59,7 +59,7 @@ def main():
     )
     try:
         with db.cursor() as c:
-            c.execute("SELECT * FROM drilling_source_document WHERE source_path LIKE '采气二厂%%'")
+            c.execute("SELECT * FROM drilling_file_source WHERE source_path LIKE '采气二厂%%'")
             sources = c.fetchall()
         evidence = {}
         parsed = 0
@@ -98,7 +98,7 @@ def main():
                 old["engineering"] = {**old.get("engineering", {}), **eng}
                 old["source_evidence"] = payload
                 old["metadata_extraction"] = "DOCUMENT_EVIDENCE_V1"
-                c.execute("UPDATE drilling_source_document SET metadata_json=? WHERE source_id=?".replace("?", "%s"),
+                c.execute("UPDATE drilling_file_source SET metadata_json=? WHERE source_id=?".replace("?", "%s"),
                           (js(old), source["source_id"]))
             parsed += 1
 

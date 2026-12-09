@@ -21,12 +21,12 @@ def obj(value):
 def rebuild(db,profile,apply=False):
     report=[]
     with db.cursor() as q:
-        q.execute("SELECT source_id FROM drilling_source_document ORDER BY source_id")
+        q.execute("SELECT source_id FROM drilling_file_source ORDER BY source_id")
         sources=q.fetchall()
     for source in sources:
         with db.cursor() as q:
-            q.execute("SELECT s.*,f.object_key,f.original_name FROM drilling_source_document s JOIN data_file f ON f.file_id=s.file_id WHERE s.source_id=%s",(source['source_id'],));source=q.fetchone()
-            q.execute("SELECT * FROM drilling_document_parse WHERE source_id=%s ORDER BY parse_id DESC LIMIT 1",(source['source_id'],))
+            q.execute("SELECT s.*,f.object_key,f.original_name FROM drilling_file_source s JOIN data_file f ON f.file_id=s.file_id WHERE s.source_id=%s",(source['source_id'],));source=q.fetchone()
+            q.execute("SELECT * FROM drilling_import_manifest WHERE source_id=%s ORDER BY parse_id DESC LIMIT 1",(source['source_id'],))
             parsed=q.fetchone();metadata=obj(source['metadata_json'])
             # Re-read known engineering office formats to include all source columns.
             fresh=not parsed
@@ -40,24 +40,24 @@ def rebuild(db,profile,apply=False):
                 if apply:
                     manifest={k:v for k,v in document.items() if k!='blocks'}
                     hash_=document.get('content_sha256') or hashlib.sha256(json.dumps(document,ensure_ascii=False).encode()).hexdigest()
-                    q.execute("INSERT IGNORE INTO drilling_document_parse(source_id,parser_version,source_sha256,content_sha256,parse_status,manifest_json) VALUES(%s,%s,%s,%s,%s,%s)",(source['source_id'],document['parser_version'],inspected['sha256'],hash_,document['status'],json.dumps(manifest,ensure_ascii=False)))
-                    q.execute("SELECT parse_id FROM drilling_document_parse WHERE source_id=%s AND parser_version=%s AND content_sha256=%s",(source['source_id'],document['parser_version'],hash_));parse_id=q.fetchone()['parse_id']
+                    q.execute("INSERT IGNORE INTO drilling_import_manifest(source_id,parser_version,source_sha256,content_sha256,parse_status,manifest_json) VALUES(%s,%s,%s,%s,%s,%s)",(source['source_id'],document['parser_version'],inspected['sha256'],hash_,document['status'],json.dumps(manifest,ensure_ascii=False)))
+                    q.execute("SELECT parse_id FROM drilling_import_manifest WHERE source_id=%s AND parser_version=%s AND content_sha256=%s",(source['source_id'],document['parser_version'],hash_));parse_id=q.fetchone()['parse_id']
                     for order,block in enumerate(document.get('blocks',[])):
-                        q.execute("INSERT IGNORE INTO drilling_document_section(parse_id,locator,section_order,title,content_type,semantic_type,payload_json) VALUES(%s,%s,%s,%s,%s,%s,%s)",(parse_id,block['locator'],order,block.get('title',''),block['type'],block.get('semantic_type','TEXT'),json.dumps(block,ensure_ascii=False)))
+                        q.execute("INSERT IGNORE INTO drilling_import_section(parse_id,locator,section_order,title,content_type,semantic_type,payload_json) VALUES(%s,%s,%s,%s,%s,%s,%s)",(parse_id,block['locator'],order,block.get('title',''),block['type'],block.get('semantic_type','TEXT'),json.dumps(block,ensure_ascii=False)))
             elif parsed and parsed['parse_status'] not in ('FAILED','UNSUPPORTED'):
-                document=obj(parsed['manifest_json']);q.execute("SELECT payload_json FROM drilling_document_section WHERE parse_id=%s ORDER BY section_order",(parsed['parse_id'],));document['blocks']=[obj(r['payload_json']) for r in q.fetchall()]
+                document=obj(parsed['manifest_json']);q.execute("SELECT payload_json FROM drilling_import_section WHERE parse_id=%s ORDER BY section_order",(parsed['parse_id'],));document['blocks']=[obj(r['payload_json']) for r in q.fetchall()]
                 text='\n'.join(b.get('text','') if b['type']=='TEXT' else '\n'.join(' | '.join(map(str,row)) for row in b.get('rows',[])) for b in document['blocks'])
             else:
                 report.append({'source_id':source['source_id'],'name':source['original_name'],'error':inspected.get('diagnostics') if inspected else ('原件结构损坏，历史解析失败' if parsed else '原件缺失')})
                 continue
             tables=engineering_tables(document,text,metadata);metadata['engineering_tables']=tables
             if apply:
-                q.execute("UPDATE drilling_source_document SET metadata_json=%s WHERE source_id=%s",(json.dumps(metadata,ensure_ascii=False),source['source_id']))
-                q.execute("SELECT DISTINCT n.field_id,n.well_id FROM drilling_engineering_document d JOIN drilling_engineering_document_file f ON f.document_id=d.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE f.source_id=%s AND n.well_id IS NOT NULL",(source['source_id'],));links=q.fetchall()
+                q.execute("UPDATE drilling_file_source SET metadata_json=%s WHERE source_id=%s",(json.dumps(metadata,ensure_ascii=False),source['source_id']))
+                q.execute("SELECT DISTINCT n.well_group_id,n.well_id FROM drilling_engineering_document d JOIN drilling_engineering_document_file f ON f.document_id=d.document_id JOIN drilling_engineering_node n ON n.node_id=d.node_id WHERE f.source_id=%s AND n.well_id IS NOT NULL",(source['source_id'],));links=q.fetchall()
                 for link in links:
                     for t in tables['targets']:
-                        q.execute("SELECT COUNT(*) n FROM drilling_target WHERE field_id=%s AND well_id=%s AND target_name=%s",(link['field_id'],link['well_id'],t['name']))
-                        if not q.fetchone()['n']:q.execute("INSERT INTO drilling_target(field_id,well_id,target_name,target_type,geometry_json,tolerance_json,status,create_by) VALUES(%s,%s,%s,'POINT',%s,'{}','ACTIVE','source-parser')",(link['field_id'],link['well_id'],t['name'],json.dumps(t,ensure_ascii=False)))
+                        q.execute("SELECT COUNT(*) n FROM drilling_target WHERE well_group_id=%s AND well_id=%s AND target_name=%s",(link['well_group_id'],link['well_id'],t['name']))
+                        if not q.fetchone()['n']:q.execute("INSERT INTO drilling_target(well_group_id,well_id,target_name,target_type,geometry_json,tolerance_json,status,create_by) VALUES(%s,%s,%s,'POINT',%s,'{}','ACTIVE','source-parser')",(link['well_group_id'],link['well_id'],t['name'],json.dumps(t,ensure_ascii=False)))
                     # Completion cards carry measured hit results in the A.6
                     # target block.  Attach those observations to the
                     # current actual version of the same wellbore; design
@@ -68,7 +68,7 @@ def rebuild(db,profile,apply=False):
                         if head:
                             for point in tables['target_points']:
                                 metrics={k:point[k] for k in ('closure_distance','closure_azimuth','offset','longitudinal_offset','lateral_offset','vertical_offset','target_azimuth') if k in point}
-                                q.execute("INSERT IGNORE INTO drilling_trajectory_target_point(field_id,wellbore_id,survey_version_id,target_no,md,north,east,tvd,inclination,azimuth,remark,metrics_json,status,create_by) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'ACTIVE','source-backfill')",(link['field_id'],head['wellbore_id'],head['survey_version_id'],point.get('target_no'),point.get('md'),point.get('north'),point.get('east'),point.get('tvd'),point.get('inclination'),point.get('azimuth'),point.get('remark',''),json.dumps(metrics,ensure_ascii=False)))
+                                q.execute("INSERT IGNORE INTO drilling_trajectory_target_point(well_group_id,wellbore_id,survey_version_id,target_no,md,north,east,tvd,inclination,azimuth,remark,metrics_json,status,create_by) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'ACTIVE','source-backfill')",(link['well_group_id'],head['wellbore_id'],head['survey_version_id'],point.get('target_no'),point.get('md'),point.get('north'),point.get('east'),point.get('tvd'),point.get('inclination'),point.get('azimuth'),point.get('remark',''),json.dumps(metrics,ensure_ascii=False)))
                 db.commit()
             report.append({'source_id':source['source_id'],'tables':{k:len(v) for k,v in tables.items()},'reparsed':bool(inspected)})
     return report

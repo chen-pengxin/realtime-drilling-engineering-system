@@ -1,0 +1,1047 @@
+{
+  "labels": {
+    "formations": "地层数据",
+    "bha_runs": "钻具组合",
+    "stabilizers": "稳定器",
+    "motors": "螺杆数据",
+    "bits": "钻头数据",
+    "drilling_time": "钻时数据",
+    "mud_performance": "日钻井液性能",
+    "drilling_logs": "钻井日志"
+  },
+  "columns": {
+    "formations": [
+      {
+        "key": "erathem",
+        "label": "界",
+        "width": 100,
+        "text": true
+      },
+      {
+        "key": "system",
+        "label": "系",
+        "width": 110,
+        "text": true
+      },
+      {
+        "key": "series",
+        "label": "统",
+        "width": 110,
+        "text": true
+      },
+      {
+        "key": "formation",
+        "label": "组(阶)",
+        "width": 120,
+        "text": true
+      },
+      {
+        "key": "member",
+        "label": "段",
+        "width": 90,
+        "text": true
+      },
+      {
+        "key": "submember",
+        "label": "亚段",
+        "width": 90,
+        "text": true
+      },
+      {
+        "key": "design_base_md",
+        "label": "设计底界测深(m)",
+        "width": 145
+      },
+      {
+        "key": "design_base_tvd",
+        "label": "设计底界垂深(m)",
+        "width": 145
+      },
+      {
+        "key": "design_vertical_thickness_m",
+        "label": "设计垂厚(m)",
+        "width": 145
+      },
+      {
+        "key": "design_thickness_m",
+        "label": "设计层厚(m)",
+        "width": 145
+      },
+      {
+        "key": "base_md",
+        "label": "底界测深(m)",
+        "width": 145
+      },
+      {
+        "key": "thickness_m",
+        "label": "层厚(m)",
+        "width": 145
+      },
+      {
+        "key": "completion_base_tvd",
+        "label": "完井底部垂深(m)",
+        "width": 145
+      },
+      {
+        "key": "completion_vertical_thickness_m",
+        "label": "完井垂厚(m)",
+        "width": 145
+      },
+      {
+        "key": "logging_base_elevation_m",
+        "label": "测井底部海拔(m)",
+        "width": 145
+      },
+      {
+        "key": "lithology",
+        "label": "岩性",
+        "width": 260,
+        "text": true
+      }
+    ],
+    "bha_runs": [
+      {
+        "key": "data_role",
+        "label": "阶段",
+        "width": 100,
+        "text": true
+      },
+      {
+        "key": "hole_diameter_mm",
+        "label": "井眼尺寸(mm)",
+        "width": 145
+      },
+      {
+        "key": "combination_no",
+        "label": "组合编号",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "plug_drilling",
+        "label": "是否钻塞",
+        "width": 100,
+        "text": true
+      },
+      {
+        "key": "combination_type",
+        "label": "组合类型",
+        "width": 145,
+        "text": true
+      },
+      {
+        "label": "井段(m)",
+        "children": [
+          {
+            "key": "from_md",
+            "label": "自(m)",
+            "width": 145
+          },
+          {
+            "key": "to_md",
+            "label": "至(m)",
+            "width": 145
+          }
+        ]
+      },
+      {
+        "key": "sensor_offset_m",
+        "label": "测斜传感器距钻头(m)",
+        "width": 180
+      },
+      {
+        "key": "l1_m",
+        "label": "L1(m)",
+        "width": 145
+      },
+      {
+        "key": "l2_m",
+        "label": "L2(m)",
+        "width": 145
+      },
+      {
+        "key": "purpose",
+        "label": "用途",
+        "width": 180,
+        "text": true
+      },
+      {
+        "key": "source_expression",
+        "label": "原件组合表达式",
+        "width": 320,
+        "text": true
+      }
+    ],
+    "stabilizers": [
+      {
+        "key": "data_role",
+        "label": "阶段",
+        "width": 100,
+        "text": true
+      },
+      {
+        "label": "使用井段(m)",
+        "children": [
+          {
+            "key": "from_md",
+            "label": "自(m)",
+            "width": 145
+          },
+          {
+            "key": "to_md",
+            "label": "至(m)",
+            "width": 145
+          }
+        ]
+      },
+      {
+        "key": "stabilizer_no",
+        "label": "稳定器序号",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "stabilizer_type",
+        "label": "稳定器型式",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "model",
+        "label": "型号",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "in_od_mm",
+        "label": "下入外径(mm)",
+        "width": 145
+      },
+      {
+        "key": "out_od_mm",
+        "label": "起出外径(mm)",
+        "width": 145
+      },
+      {
+        "key": "blade_length_m",
+        "label": "稳定器棱长(m)",
+        "width": 145
+      },
+      {
+        "key": "total_length_m",
+        "label": "总长(m)",
+        "width": 145
+      },
+      {
+        "key": "blade_center_from_bit_m",
+        "label": "棱中心距井底高(m)",
+        "width": 175
+      }
+    ],
+    "motors": [
+      {
+        "key": "data_role",
+        "label": "阶段",
+        "width": 100,
+        "text": true
+      },
+      {
+        "label": "使用井段(m)",
+        "children": [
+          {
+            "key": "from_md",
+            "label": "自(m)",
+            "width": 145
+          },
+          {
+            "key": "to_md",
+            "label": "至(m)",
+            "width": 145
+          }
+        ]
+      },
+      {
+        "key": "motor_type",
+        "label": "螺杆类型",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "outer_diameter_mm",
+        "label": "规格(公称外径mm)",
+        "width": 180
+      },
+      {
+        "key": "upper_connection",
+        "label": "上端连接螺纹",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "lower_connection",
+        "label": "下端连接螺纹",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "hole_size_in",
+        "label": "适用井眼尺寸(in)",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "total_length_m",
+        "label": "总长(m)",
+        "width": 145
+      },
+      {
+        "key": "bend_angle_deg",
+        "label": "弯角(°)",
+        "width": 145
+      },
+      {
+        "key": "model",
+        "label": "型号",
+        "width": 220,
+        "text": true
+      },
+      {
+        "key": "manufacturer",
+        "label": "生产厂家",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "serial_no",
+        "label": "出厂编号",
+        "width": 145,
+        "text": true
+      },
+      {
+        "label": "使用时间(h)",
+        "children": [
+          {
+            "key": "drilling_hours",
+            "label": "纯钻时间(h)",
+            "width": 145
+          },
+          {
+            "key": "reaming_hours",
+            "label": "扩划眼时间(h)",
+            "width": 145
+          }
+        ]
+      },
+      {
+        "key": "rop",
+        "label": "机械钻速(m/h)",
+        "width": 145
+      },
+      {
+        "key": "in_axial_clearance_mm",
+        "label": "下入轴向间隙(mm)",
+        "width": 170
+      },
+      {
+        "key": "out_axial_clearance_mm",
+        "label": "起出轴向间隙(mm)",
+        "width": 170
+      },
+      {
+        "key": "damage",
+        "label": "损坏情况",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "source_specification",
+        "label": "原件规格",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "source_model",
+        "label": "原件型号",
+        "width": 145,
+        "text": true
+      }
+    ],
+    "bits": [
+      {
+        "key": "data_role",
+        "label": "阶段",
+        "width": 100,
+        "text": true
+      },
+      {
+        "key": "diameter_mm",
+        "label": "尺寸(mm)",
+        "width": 145
+      },
+      {
+        "key": "bit_type",
+        "label": "钻头类别",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "model",
+        "label": "型号",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "manufacturer",
+        "label": "生产厂家",
+        "width": 145,
+        "text": true
+      },
+      {
+        "label": "钻进井段(m)",
+        "children": [
+          {
+            "key": "from_md",
+            "label": "自(m)",
+            "width": 145
+          },
+          {
+            "key": "to_md",
+            "label": "至(m)",
+            "width": 145
+          }
+        ]
+      },
+      {
+        "key": "formation",
+        "label": "所钻地层",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "footage_m",
+        "label": "进尺(m)",
+        "width": 145
+      },
+      {
+        "key": "rop",
+        "label": "机械钻速(m/h)",
+        "width": 145
+      },
+      {
+        "label": "进尺工作时间(h)",
+        "children": [
+          {
+            "key": "total_hours",
+            "label": "合计(h)",
+            "width": 145
+          },
+          {
+            "key": "drilling_hours",
+            "label": "纯钻时间(h)",
+            "width": 145
+          },
+          {
+            "key": "trip_hours",
+            "label": "起下钻(h)",
+            "width": 145
+          },
+          {
+            "key": "reaming_hours",
+            "label": "扩划眼时间(h)",
+            "width": 145
+          }
+        ]
+      },
+      {
+        "key": "runs",
+        "label": "入井次数",
+        "width": 145
+      }
+    ],
+    "drilling_time": [
+      {
+        "key": "formation",
+        "label": "层位",
+        "width": 160,
+        "text": true
+      },
+      {
+        "key": "md",
+        "label": "测深(m)",
+        "width": 145
+      },
+      {
+        "key": "tvd",
+        "label": "垂深(m)",
+        "width": 145
+      },
+      {
+        "key": "lag_md",
+        "label": "迟到测深(m)",
+        "width": 145
+      },
+      {
+        "key": "drilling_time",
+        "label": "钻时(min/m)",
+        "width": 145
+      },
+      {
+        "key": "wob",
+        "label": "钻压(kN)",
+        "width": 145
+      },
+      {
+        "key": "rpm",
+        "label": "转速(r/min)",
+        "width": 145
+      },
+      {
+        "key": "standpipe_pressure",
+        "label": "立管压力(MPa)",
+        "width": 145
+      },
+      {
+        "key": "total_pump_speed",
+        "label": "总泵速",
+        "width": 145
+      },
+      {
+        "key": "pump_strokes",
+        "label": "泵冲",
+        "width": 145
+      },
+      {
+        "key": "flow_rate",
+        "label": "排量(L/s)",
+        "width": 145
+      },
+      {
+        "key": "torque",
+        "label": "扭矩(kN·m)",
+        "width": 145
+      },
+      {
+        "key": "bit_diameter_mm",
+        "label": "钻头直径(mm)",
+        "width": 145
+      },
+      {
+        "key": "hook_load",
+        "label": "大钩负荷(kN)",
+        "width": 145
+      },
+      {
+        "key": "rop",
+        "label": "机械钻速(m/h)",
+        "width": 145
+      },
+      {
+        "key": "lithology",
+        "label": "岩性",
+        "width": 200,
+        "text": true
+      },
+      {
+        "key": "mud_density",
+        "label": "密度(g/cm³)",
+        "width": 145
+      },
+      {
+        "key": "funnel_viscosity_s",
+        "label": "漏斗粘度(s)",
+        "width": 145
+      },
+      {
+        "key": "rheology_3rpm",
+        "label": "3转读数",
+        "width": 145
+      },
+      {
+        "key": "rheology_300rpm",
+        "label": "300转读数",
+        "width": 145
+      },
+      {
+        "key": "rheology_600rpm",
+        "label": "600转读数",
+        "width": 145
+      }
+    ],
+    "mud_performance": [
+      {
+        "key": "mud_system",
+        "label": "钻井液体系",
+        "width": 200,
+        "text": true
+      },
+      {
+        "key": "sample_date",
+        "label": "取样日期",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "sample_time",
+        "label": "取样时间",
+        "width": 110,
+        "text": true
+      },
+      {
+        "key": "sample_md",
+        "label": "取样测深(m)",
+        "width": 145
+      },
+      {
+        "key": "sample_point",
+        "label": "取样地点",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "formation",
+        "label": "层位",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "temperature_c",
+        "label": "出口温度(℃)",
+        "width": 145
+      },
+      {
+        "key": "mud_density",
+        "label": "密度(g/cm³)",
+        "width": 145
+      },
+      {
+        "key": "funnel_viscosity_s",
+        "label": "漏斗黏度(s)",
+        "width": 145
+      },
+      {
+        "key": "sand_content_pct",
+        "label": "含砂量(%)",
+        "width": 145
+      },
+      {
+        "key": "ph",
+        "label": "PH值",
+        "width": 145
+      },
+      {
+        "key": "rheology_3rpm",
+        "label": "3转",
+        "width": 145
+      },
+      {
+        "key": "rheology_6rpm",
+        "label": "6转",
+        "width": 145
+      },
+      {
+        "key": "rheology_100rpm",
+        "label": "100转",
+        "width": 145
+      },
+      {
+        "key": "rheology_200rpm",
+        "label": "200转",
+        "width": 145
+      },
+      {
+        "key": "rheology_300rpm",
+        "label": "300转",
+        "width": 145
+      },
+      {
+        "key": "rheology_600rpm",
+        "label": "600转",
+        "width": 145
+      },
+      {
+        "key": "fluid_loss_ml",
+        "label": "失水(mL)",
+        "width": 145
+      },
+      {
+        "key": "filter_cake_mm",
+        "label": "泥饼(mm)",
+        "width": 145
+      },
+      {
+        "key": "plastic_viscosity_mpa_s",
+        "label": "塑性黏度(mPa·s)",
+        "width": 145
+      },
+      {
+        "key": "friction_coefficient",
+        "label": "摩擦系数",
+        "width": 145
+      }
+    ],
+    "drilling_logs": [
+      {
+        "key": "date",
+        "label": "日期",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "start_time",
+        "label": "起始时间",
+        "width": 110,
+        "text": true
+      },
+      {
+        "key": "end_time",
+        "label": "结束时间",
+        "width": 110,
+        "text": true
+      },
+      {
+        "label": "作业井段(m)",
+        "children": [
+          {
+            "key": "from_md",
+            "label": "自(m)",
+            "width": 145
+          },
+          {
+            "key": "to_md",
+            "label": "至(m)",
+            "width": 145
+          }
+        ]
+      },
+      {
+        "key": "hole_depth_md",
+        "label": "测深(m)",
+        "width": 145
+      },
+      {
+        "key": "daily_footage_m",
+        "label": "日进尺(m)",
+        "width": 145
+      },
+      {
+        "key": "bit_specification",
+        "label": "钻头规范",
+        "width": 200,
+        "text": true
+      },
+      {
+        "key": "wob",
+        "label": "钻压(kN)",
+        "width": 145
+      },
+      {
+        "key": "rpm",
+        "label": "转速(r/min)",
+        "width": 145
+      },
+      {
+        "key": "flow_rate",
+        "label": "排量(L/s)",
+        "width": 145
+      },
+      {
+        "key": "standpipe_pressure",
+        "label": "立管压力(MPa)",
+        "width": 145
+      },
+      {
+        "key": "mud_density",
+        "label": "密度(g/cm³)",
+        "width": 145
+      },
+      {
+        "key": "funnel_viscosity_s",
+        "label": "漏斗黏度(s)",
+        "width": 145
+      },
+      {
+        "key": "fluid_loss_ml",
+        "label": "失水(mL)",
+        "width": 145
+      },
+      {
+        "key": "plastic_viscosity_mpa_s",
+        "label": "塑性黏度(mPa·s)",
+        "width": 145
+      },
+      {
+        "key": "survey_md",
+        "label": "测斜点测深(m)",
+        "width": 145
+      },
+      {
+        "key": "azimuth",
+        "label": "方位角(°)",
+        "width": 145
+      },
+      {
+        "key": "inclination",
+        "label": "井斜角(°)",
+        "width": 145
+      },
+      {
+        "key": "crew",
+        "label": "值班干部",
+        "width": 145,
+        "text": true
+      },
+      {
+        "key": "work_summary",
+        "label": "本日主要工作",
+        "width": 260,
+        "text": true
+      },
+      {
+        "key": "drilling_mode",
+        "label": "钻进方式",
+        "width": 130,
+        "text": true
+      }
+    ]
+  },
+  "components": [
+    {
+      "key": "name",
+      "label": "钻具名称×规格型号",
+      "width": 230,
+      "text": true
+    },
+    {
+      "key": "outer_diameter_mm",
+      "label": "外径(mm)",
+      "width": 145
+    },
+    {
+      "key": "inner_diameter_mm",
+      "label": "内径(mm)",
+      "width": 145
+    },
+    {
+      "key": "length_m",
+      "label": "长度(m)",
+      "width": 145
+    },
+    {
+      "key": "cumulative_length_m",
+      "label": "累计长度(m)",
+      "width": 145
+    },
+    {
+      "key": "cumulative_weight_kn",
+      "label": "累计重量(kN)",
+      "width": 145
+    },
+    {
+      "key": "manufacturer",
+      "label": "生产厂家",
+      "width": 180,
+      "text": true
+    }
+  ],
+  "training": [
+    {
+      "key": "index",
+      "label": "序号",
+      "width": 70,
+      "text": true
+    },
+    {
+      "key": "md",
+      "label": "测深(m)",
+      "width": 145
+    },
+    {
+      "key": "inclination",
+      "label": "井斜角(°)",
+      "width": 145
+    },
+    {
+      "key": "azimuth",
+      "label": "方位角(°)",
+      "width": 145
+    },
+    {
+      "key": "tvd",
+      "label": "垂深(m)",
+      "width": 145
+    },
+    {
+      "key": "north",
+      "label": "北坐标(m)",
+      "width": 145
+    },
+    {
+      "key": "east",
+      "label": "东坐标(m)",
+      "width": 145
+    },
+    {
+      "key": "horizontal_displacement",
+      "label": "水平位移(m)",
+      "width": 145
+    },
+    {
+      "key": "translation_azimuth",
+      "label": "平移方位角(°)",
+      "width": 145
+    },
+    {
+      "key": "apparent_horizontal_length",
+      "label": "视平长(m)",
+      "width": 145
+    },
+    {
+      "key": "toolface_deg",
+      "label": "工具面角(°)",
+      "width": 145
+    },
+    {
+      "key": "drilling_mode",
+      "label": "钻进方式",
+      "width": 110,
+      "text": true
+    },
+    {
+      "key": "formation_description",
+      "label": "地层描述",
+      "width": 180,
+      "text": true
+    },
+    {
+      "key": "lithology",
+      "label": "岩性",
+      "width": 120,
+      "text": true
+    },
+    {
+      "key": "motor_type",
+      "label": "螺杆类型",
+      "width": 130,
+      "text": true
+    },
+    {
+      "key": "motor_specification",
+      "label": "规格(mm)",
+      "width": 145
+    },
+    {
+      "key": "motor_bend_angle",
+      "label": "弯角(°)",
+      "width": 145
+    },
+    {
+      "key": "motor_model",
+      "label": "型号",
+      "width": 180,
+      "text": true
+    },
+    {
+      "key": "motor_length_m",
+      "label": "长度(m)",
+      "width": 145
+    },
+    {
+      "key": "wob",
+      "label": "钻压(kN)",
+      "width": 145
+    },
+    {
+      "key": "drilling_speed",
+      "label": "转速(r/min)",
+      "width": 110,
+      "text": true
+    },
+    {
+      "key": "flow_rate",
+      "label": "排量(L/s)",
+      "width": 145
+    },
+    {
+      "key": "standpipe_pressure",
+      "label": "立管压力(MPa)",
+      "width": 145
+    },
+    {
+      "key": "mud_density",
+      "label": "密度(g/cm³)",
+      "width": 145
+    },
+    {
+      "key": "funnel_viscosity_s",
+      "label": "漏斗黏度(s)",
+      "width": 145
+    },
+    {
+      "key": "sand_content_pct",
+      "label": "含砂量(%)",
+      "width": 145
+    },
+    {
+      "key": "ph",
+      "label": "PH值",
+      "width": 145
+    },
+    {
+      "key": "rheology_3rpm",
+      "label": "3转",
+      "width": 145
+    },
+    {
+      "key": "rheology_6rpm",
+      "label": "6转",
+      "width": 145
+    },
+    {
+      "key": "rheology_100rpm",
+      "label": "100转",
+      "width": 145
+    },
+    {
+      "key": "rheology_200rpm",
+      "label": "200转",
+      "width": 145
+    },
+    {
+      "key": "rheology_300rpm",
+      "label": "300转",
+      "width": 145
+    },
+    {
+      "key": "rheology_600rpm",
+      "label": "600转",
+      "width": 145
+    },
+    {
+      "key": "fluid_loss_ml",
+      "label": "失水(mL)",
+      "width": 145
+    },
+    {
+      "key": "filter_cake_mm",
+      "label": "泥饼(mm)",
+      "width": 145
+    },
+    {
+      "key": "zero_length_m",
+      "label": "零长段距离(m)",
+      "width": 145
+    },
+    {
+      "key": "cleaning_status",
+      "label": "清洗状态",
+      "width": 140,
+      "text": true
+    },
+    {
+      "key": "cleaning_note",
+      "label": "清洗说明",
+      "width": 260,
+      "text": true
+    }
+  ]
+}
