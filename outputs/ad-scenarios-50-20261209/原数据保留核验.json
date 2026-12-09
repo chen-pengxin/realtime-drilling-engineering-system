@@ -1,0 +1,26 @@
+{
+  "drilling_well": {
+    "original_rows": 443,
+    "changed_original_rows": []
+  },
+  "drilling_wellbore": {
+    "original_rows": 444,
+    "changed_original_rows": []
+  },
+  "drilling_trajectory_head": {
+    "original_rows": 864,
+    "changed_original_rows": []
+  },
+  "drilling_trajectory_version": {
+    "original_rows": 879,
+    "changed_original_rows": []
+  },
+  "drilling_engineering_config": {
+    "original_rows": 41,
+    "changed_original_rows": []
+  },
+  "original_AD_stations": {
+    "points": 1322492,
+    "changed_versions": []
+  }
+}

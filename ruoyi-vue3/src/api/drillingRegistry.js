@@ -3,6 +3,8 @@ const root=p=>`/api/drilling/well-groups/${p}/registry`
 export const registry=(p,path,method='get',data,params,options={})=>request({url:root(p)+path,method,data,params,timeout:path==='/engine-confirmation'?20000:240000,...options})
 export const listWellbores=(p,options={})=>registry(p,'/wellbores','get',undefined,undefined,options)
 export const boreVersions=(p,b,kind,options={})=>registry(p,`/wellbores/${b}/versions`,'get',undefined,{kind},options)
+export const boreTrajectoryUncertainty=(p,b)=>registry(p,`/wellbores/${b}/trajectory-uncertainty`)
+export const saveBoreTrajectoryUncertainty=(p,b,data)=>registry(p,`/wellbores/${b}/trajectory-uncertainty`,'put',data)
 export const trajectoryVersion=(p,v,viewReferenceId,options={})=>registry(p,`/versions/${v}`,'get',undefined,{viewReferenceId,viewStep:10},options)
 export const boreNeighbors=(p,b,options={})=>registry(p,`/wellbores/${b}/neighbors`,'get',undefined,undefined,options)
 export const activateTrajectoryVersion=(p,v,expectedCurrentVersionId)=>registry(p,`/versions/${v}/activate`,'put',{expectedCurrentVersionId})
@@ -29,3 +31,5 @@ export const exportTrajectorySource=(p,v,mode='PATCHED',tableRole='',format='SOU
 export const uploadSourceBatch=(p,files,association={})=>{const data=new FormData();files.forEach(f=>data.append('files',f));data.append('sourcePaths',JSON.stringify(files.map(f=>f.webkitRelativePath||f.name)));sourceUploadData(data,association);return request({url:root(p)+'/sources/batch',method:'post',data,headers:{'Content-Type':undefined,repeatSubmit:false},timeout:600000})}
 export const cleanedSourceData=(p,s,params={})=>registry(p,`/sources/${s}/cleaned-data`,'get',undefined,params)
 export function renameParsedTarget(wellGroupId,sourceId,index,name){return request({url:`/api/drilling/well-groups/${wellGroupId}/registry/sources/${sourceId}/cleaned-data/targets/${index}/name`,method:'put',data:{name}})}
+export function updateParsedRow(wellGroupId,sourceId,dataset,index,fields){return request({url:`/api/drilling/well-groups/${wellGroupId}/registry/sources/${sourceId}/cleaned-data/rows/${encodeURIComponent(dataset)}/${index}`,method:'put',data:fields})}
+export function deleteParsedRow(wellGroupId,sourceId,dataset,index){return request({url:`/api/drilling/well-groups/${wellGroupId}/registry/sources/${sourceId}/cleaned-data/rows/${encodeURIComponent(dataset)}/${index}`,method:'delete'})}

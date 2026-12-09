@@ -39,11 +39,14 @@ class PredictionAssessmentPolicyTest {
  }
  @Test void deviation_triggers_without_fabricating_collision_risk_levels(){
   var db=new StateDb();var trigger=new AutomationTriggers(db);var policy=AutomationPolicy.defaults();policy.put("replanningConsecutiveResults",2);
+  var rules=new ArrayList<Map<String,Object>>();for(Object value:(List<?>)policy.get("alarmRules")){var row=new LinkedHashMap<>(SourceRegistryController.obj(value));if("NP".equals(row.get("position"))&&"YELLOW".equals(row.get("level")))row.put("autoReplan",true);rules.add(row);}policy.put("alarmRules",rules);
   var input=new LinkedHashMap<String,Object>(Map.of("well_group_id",1,"wellbore_id",2,"survey_version_id",10,"engineering_config_version",3));
   assertFalse(trigger.deviation(input,true,policy));assertEquals("DEVIATED",db.row.get("last_level"));
   assertFalse(trigger.deviation(input,true,policy));assertEquals(1,db.row.get("high_count"));
   input.put("survey_version_id",11);assertTrue(trigger.deviation(input,true,policy));
   assertFalse(trigger.deviation(input,false,policy));assertEquals(0,db.row.get("high_count"));assertEquals("NORMAL",db.row.get("last_level"));
-  int count=db.writes;policy.put("replanningDeviationEnabled",false);assertFalse(trigger.deviation(input,true,policy));assertEquals(count,db.writes);
+  int count=db.writes;policy.put("alarmMinimumLevel","RED");
+  assertFalse(trigger.deviation(input,true,policy));assertEquals(count,db.writes,"所选位置在最低报警等级以上没有启用自动再规划时不创建触发记录");
+  policy.put("replanningDeviationEnabled",false);assertFalse(trigger.deviation(input,true,policy));assertEquals(count,db.writes,"废弃的独立偏离开关不再参与触发判定");
  }
 }

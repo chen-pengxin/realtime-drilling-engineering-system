@@ -28,6 +28,9 @@ final class SurveyVersionMetadata {
 
   static Map<String,Object> uncertainty(Map<String,Object> reference, Map<String,Object> defaults) {
     var stored=SourceRegistryController.obj(reference.get("uncertainty"));
+    var boreLevel=SourceRegistryController.obj(reference.get("wellbore_trajectory_uncertainty"));
+    boolean shared=!boreLevel.isEmpty();
+    if(shared)stored=boreLevel;
     var result=new LinkedHashMap<String,Object>();
     var common=NativeEngineSupport.modelPayload(defaults);
     String selected=Objects.toString(common.get("model_version"),"iscwsa_rev0");
@@ -38,7 +41,7 @@ final class SurveyVersionMetadata {
       if(!Boolean.TRUE.equals(stored.get("confirmed")) || !(stored.get("settings") instanceof Map<?,?>) || stored.get("model_version")==null)
         throw new IllegalArgumentException("测斜版本的仪器误差参数尚未确认，请在版本导入中核对参数后保存新版本");
       for(String key:List.of("model_version","settings","parameter_source"))if(stored.get(key)!=null)result.put(key,stored.get(key));
-      result.putIfAbsent("parameter_source","VERSION_CONFIRMED");
+      result.putIfAbsent("parameter_source",shared?"WELLBORE_CONFIRMED":"VERSION_CONFIRMED");
     } else {
       // Historical imports predate instrument budgets. Do not claim that a
       // default profile was measured or extracted from their source document.
@@ -48,6 +51,17 @@ final class SurveyVersionMetadata {
     }
     result.put("tool",SourceRegistryController.obj(reference.get("survey_tool")));
     return result;
+  }
+
+  static Map<String,Object> effectiveReference(Map<String,Object> trajectoryReference,Map<String,Object> wellboreReference) {
+    var result=new LinkedHashMap<String,Object>(trajectoryReference==null?Map.of():trajectoryReference);
+    var shared=SourceRegistryController.obj(wellboreReference==null?null:wellboreReference.get("trajectory_uncertainty"));
+    if(!shared.isEmpty())result.put("wellbore_trajectory_uncertainty",shared);
+    return result;
+  }
+
+  static Map<String,Object> uncertainty(Map<String,Object> trajectoryReference,Map<String,Object> wellboreReference,Map<String,Object> defaults) {
+    return uncertainty(effectiveReference(trajectoryReference,wellboreReference),defaults);
   }
 
   static void requireCommonModel(Map<String,Object> profile,Map<String,Object> defaults) {

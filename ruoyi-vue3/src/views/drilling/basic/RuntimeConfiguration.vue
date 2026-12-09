@@ -4,7 +4,6 @@
       <span>系统运行配置 · 修订 {{ state.revision || '—' }}</span>
       <div><el-button @click="refresh(true)" :disabled="saving">刷新配置</el-button><el-button v-if="canEdit" @click="sync" :disabled="saving">重新同步</el-button><el-button v-if="canEdit" type="primary" :loading="saving" @click="save">保存系统运行配置</el-button></div>
     </div>
-    <p v-if="values['planning.workers']" class="runtime-help">每个“全部并行”任务最多 {{ values['planning.raceWorkers'] }} 个求解器同时计算；{{ values['planning.workers'] }} 个任务同时运行时最多 {{ values['planning.workers']*values['planning.raceWorkers'] }} 个求解器进程参与计算，仍受再规划接口并发数约束。</p>
     <p class="runtime-help">配置保存于系统参数表。即时参数用于后续请求；计算进程配置等待在途任务结束后应用；队列容量及定时调度周期需重启对应服务。工程参数版本切换不改变系统运行配置。</p>
     <el-alert v-if="pendingCount" type="warning" :closable="false" :title="`有 ${pendingCount} 项配置尚未在全部相关服务生效，请核对下表状态。`"/>
     <el-table :data="state.services || []" size="small" class="service-status">
@@ -26,7 +25,6 @@
         </el-table>
       </el-collapse-item>
     </el-collapse>
-    <details class="deployment-list"><summary>启动与部署参数</summary><p class="runtime-help">数据库连接、监听端口、存储根目录及服务令牌由部署配置提供。凭据只显示是否配置；这些启动参数需要按部署方式修改并重启，不能通过普通运行参数热切换。</p><el-table :data="state.deployment || []"><el-table-column prop="label" label="参数" min-width="180"/><el-table-column prop="key" label="配置键" min-width="240"/><el-table-column prop="value" label="当前值 / 配置状态" min-width="260"/></el-table></details>
   </section>
 </template>
 <script setup>

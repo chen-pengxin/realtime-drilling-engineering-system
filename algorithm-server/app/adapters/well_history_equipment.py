@@ -3,6 +3,7 @@ import re
 import math
 
 GROUPS=('formations','bha_runs','stabilizers','motors','bits','drilling_time','mud_performance','drilling_logs')
+EQUIPMENT_GROUPS={'bha_runs','stabilizers','motors','bits'}
 
 def clean(value):return re.sub(r'\s+','',str(value if value is not None else ''))
 def numeric(value):
@@ -47,6 +48,16 @@ def _layered_header(rows):
         count=i+1
     width=max((len(r) for r in rows[:count]),default=0)
     return count-1,['|'.join(str(_cell(r,i) or '') for r in rows[:count]) for i in range(width)]
+
+def _equipment_role(block, rows):
+    kind=str(block.get('trajectory_kind') or block.get('data_role') or '').strip().upper()
+    if kind in ('DESIGN','ACTUAL'):return kind
+    title=''.join(clean(v) for row in rows[:2] for v in row)+' '+str(block.get('title') or '')
+    if re.search(r'实钻|实际使用|使用记录|钻头使用|起出|纯钻|本日主要工作|钻进井段|施工记录|日报',title):return 'ACTUAL'
+    if re.search(r'设计|计划|方案|推荐',title):return 'DESIGN'
+    # Equipment tables without an explicit design marker describe installed or
+    # used equipment. This is the safe operational default for existing data.
+    return 'ACTUAL'
 
 
 def _components(expression):
@@ -365,6 +376,7 @@ def equipment_tables(document):
         rows=expanded_table_rows(block)
         if not rows:continue
         locator=block.get('locator')
+        equipment_role=_equipment_role(block,rows)
         heading=''.join(clean(v) for r in rows[:2] for v in r)
         if '设计分层' in heading and '垂深' in heading and '岩性简述' in heading:
             formation_columns={'system':0,'series':1,'formation':2,'member':3,'design_base_tvd':4,'design_vertical_thickness_m':5,'lithology':7};start=2
@@ -391,6 +403,8 @@ def equipment_tables(document):
         variants=_legacy_tables(rows,locator)
         if variants:
             for key,values in variants.items():
+                if key in EQUIPMENT_GROUPS:
+                    for value in values:value.setdefault('data_role',equipment_role)
                 if report_date:
                     for value in values:value.setdefault('observation_date',report_date)
                 result[key].extend(values)
@@ -437,6 +451,7 @@ def equipment_tables(document):
             for i,key in enumerate(keys):
                 value=source[i] if i<len(source) else None
                 if clean(value):record[key]=str(value).strip() if key in texts else numeric(value)
+            if kind in EQUIPMENT_GROUPS:record['data_role']=equipment_role
             if 'range' in record:record.update(interval(record.pop('range')))
             if kind=='motors':
                 # This history form stores diameter under 型号 and bend under 规格.

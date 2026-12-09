@@ -8,14 +8,25 @@ final class SourceReviewSummary {
       "blocks","rows","raw_cells","stations","records","text_excerpt","content_text");
   static Map<String,Object> compact(Map<String,Object> value){
     var result=new LinkedHashMap<String,Object>();
+    var metadata=value.get("metadata") instanceof Map<?,?> raw?raw:Map.of();
+    var tables=metadata.get("engineering_tables") instanceof Map<?,?> rawTables?rawTables:Map.of();
+    var categories=new ArrayList<Map<String,Object>>();
+    for(String key:List.of("basic","targets","design_nodes","design_details","survey","target_points","formations","bha_runs","stabilizers","motors","bits","drilling_time","mud_performance","drilling_logs","drilling_reports","drilling_activities")){
+      Object rows=tables.get(key);int count=rows instanceof List<?> list?list.size():rows instanceof Map<?,?>?1:0;
+      if(count>0)categories.add(Map.of("key",key,"count",count));
+    }
+    Object measurements=metadata.get("business_measurements");
+    int measurementCount=measurements instanceof Map<?,?> map&&map.get("records") instanceof List<?> list?list.size():0;
+    if(measurementCount>0)categories.add(Map.of("key","business_measurements","count",measurementCount));
     value.forEach((key,item)->{
       if(OMIT.contains(key))return;
-      if("engineering_tables".equals(key)&&item instanceof Map<?,?> tables){
+      if("engineering_tables".equals(key)&&item instanceof Map<?,?> descriptorTables){
         var descriptors=new LinkedHashMap<String,Object>();
-        for(String name:List.of("basic","locators","unit_metadata"))if(tables.containsKey(name))descriptors.put(name,clean(tables.get(name)));
+        for(String name:List.of("basic","locators","unit_metadata"))if(descriptorTables.containsKey(name))descriptors.put(name,clean(descriptorTables.get(name)));
         result.put(key,descriptors);
       }else result.put(key,clean(item));
     });
+    if(!categories.isEmpty())result.put("import_categories",categories);
     return result;
   }
   private static Object clean(Object value){

@@ -19,10 +19,16 @@ final class AlarmEvaluationRange {
     policy.put("alarmSources",end>0?List.of("ACTUAL","PREDICTED"):end==0?List.of("ACTUAL"):List.of());
   }
   static String selected(Map<String,Object> policy){var values=policy.get("alarmPositions");return values instanceof List<?> rows&&!rows.isEmpty()?rows.get(rows.size()-1).toString():"NONE";}
+  static void validatePredictionScope(Map<String,Object> policy,Map<String,Object> prediction){
+    var selected=selected(policy);if("NONE".equals(selected))return;
+    var windows=PredictionAssessmentPolicy.windows(prediction);var enabled=(List<?>)windows.get("enabled_windows");
+    if(selected.equals("BIT")&&!enabled.contains("ZERO")||selected.equals("NC")&&!enabled.contains("NC")||selected.equals("NP")&&!enabled.contains("NP"))
+      throw new IllegalArgumentException("报警评价范围必须包含在当前启用的预测范围内");
+  }
   static boolean future(Map<String,Object> policy){return POSITIONS.indexOf(selected(policy))>0;}
   static double end(Map<String,Object> policy,Map<String,Object> prediction,double measuredMd,double bitMd){
-    var window=PredictionAssessmentPolicy.windows(prediction);double length=((Number)window.get("rod_length_m")).doubleValue();
-    return switch(selected(policy)){case "BIT"->bitMd;case "NC"->bitMd+length*((Number)window.get("control_rods")).intValue();case "NP"->bitMd+length*((Number)window.get("trend_rods")).intValue();default->measuredMd;};
+    var window=PredictionAssessmentPolicy.windows(prediction);
+    return switch(selected(policy)){case "BIT"->bitMd;case "NC"->bitMd+((Number)window.get("control_length_m")).doubleValue();case "NP"->bitMd+((Number)window.get("trend_length_m")).doubleValue();default->measuredMd;};
   }
   static Map<String,Object> measuredRisk(Map<String,Object> payload,Map<?,?> scan,Map<String,Object> defaults){
     var policy=AutomationPolicy.from(defaults);if(!AutomationPolicy.contains(policy,"alarmPositions","MEASURED"))return Map.of();

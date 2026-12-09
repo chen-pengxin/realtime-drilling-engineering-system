@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class IncrementalLearningPolicyTest {
     @Test void defaultThresholdIsTenThousandAndIndependentOfTrainingWindow() {
         Map<String, Object> policy = IncrementalLearningService.defaults();
-        assertEquals(10000, policy.get("minimumNewSamples"));
+        assertEquals("10000", policy.get("minimumNewSamples"));
         assertEquals(256, policy.get("windowSize"));
         assertDoesNotThrow(() -> IncrementalLearningService.validate(policy));
     }
@@ -16,8 +16,8 @@ class IncrementalLearningPolicyTest {
         Map<String, Object> policy = IncrementalLearningService.defaults();
         policy.put("minimumNewSamples", 75);
         assertDoesNotThrow(() -> IncrementalLearningService.validate(policy));
-        policy.put("minimumNewSamples", 10001);
-        assertThrows(IllegalArgumentException.class, () -> IncrementalLearningService.validate(policy));
+        policy.put("minimumNewSamples", "123456789012345678901234567890");
+        assertDoesNotThrow(() -> IncrementalLearningService.validate(policy));
     }
 
     @Test void legacyBuiltInDefaultMigratesWithoutOverwritingCustomThresholds() {
@@ -42,8 +42,23 @@ class IncrementalLearningPolicyTest {
         assertDoesNotThrow(() -> EngineeringConfigController.validateAlgorithmDefaults(defaults));
         @SuppressWarnings("unchecked") Map<String, Object> prediction = (Map<String, Object>) defaults.get("prediction");
         prediction.put("minimumNewSamples", 1);
-        assertDoesNotThrow(() -> EngineeringConfigController.validateAlgorithmDefaults(defaults));
+        assertThrows(IllegalArgumentException.class, () -> EngineeringConfigController.validateAlgorithmDefaults(defaults));
         prediction.put("minimumNewSamples", 10001);
+        assertDoesNotThrow(() -> EngineeringConfigController.validateAlgorithmDefaults(defaults));
+        prediction.put("minimumNewSamples", "123456789012345678901234567890");
+        assertDoesNotThrow(() -> EngineeringConfigController.validateAlgorithmDefaults(defaults));
+        prediction.put("minimumNewSamples", "1.5");
+        assertThrows(IllegalArgumentException.class, () -> EngineeringConfigController.validateAlgorithmDefaults(defaults));
+    }
+
+    @Test void alarmToneMustMatchOneOfTheSupportedBrowserPatterns() {
+        Map<String, Object> defaults = DrillingAlgorithmDefaults.create();
+        @SuppressWarnings("unchecked") Map<String, Object> prediction = (Map<String, Object>) defaults.get("prediction");
+        for (String tone : java.util.List.of("TRIPLE", "DOUBLE", "LOW")) {
+            prediction.put("alarmTone", tone);
+            assertDoesNotThrow(() -> EngineeringConfigController.validateAlgorithmDefaults(defaults));
+        }
+        prediction.put("alarmTone", "SILENT");
         assertThrows(IllegalArgumentException.class, () -> EngineeringConfigController.validateAlgorithmDefaults(defaults));
     }
 }

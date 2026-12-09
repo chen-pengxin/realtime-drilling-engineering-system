@@ -54,8 +54,8 @@ final class ReplanningScenarios {
                     }
                 }
             }
-            if(!(existing.get(scene) instanceof Map<?,?> saved)||!saved.containsKey("maxInclinationRateDegPer30m"))p.put("maxInclinationRateDegPer30m",scene.equals("COLLISION")?8.0:null);
-            if(!(existing.get(scene) instanceof Map<?,?> saved)||!saved.containsKey("maxAzimuthRateDegPer30m"))p.put("maxAzimuthRateDegPer30m",scene.equals("COLLISION")?8.0:null);
+            if(!(existing.get(scene) instanceof Map<?,?> saved)||!saved.containsKey("maxInclinationRateDegPer30m"))p.put("maxInclinationRateDegPer30m",scene.equals("COLLISION")?8.0:6.0);
+            if(!(existing.get(scene) instanceof Map<?,?> saved)||!saved.containsKey("maxAzimuthRateDegPer30m"))p.put("maxAzimuthRateDegPer30m",scene.equals("COLLISION")?8.0:6.0);
             result.put(scene,p);
         }
         planning.put("scenarios",result);

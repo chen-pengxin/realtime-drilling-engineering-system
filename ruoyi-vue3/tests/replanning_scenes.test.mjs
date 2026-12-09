@@ -1,10 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {sceneProfiles,recognizePlanningScene,planningTargetRegion} from '../src/utils/replanningScenarios.js'
+import {sceneProfiles,defaultChangeRateForScene,recognizePlanningScene,planningTargetRegion} from '../src/utils/replanningScenarios.js'
 import fs from 'node:fs'
 test('scene profiles are independent and only obstacle defaults change',()=>{
 const base={maxDoglegDegPer30m:6,nativeOptions:{solver:{maxiter:500}}},p=sceneProfiles(base)
 assert.equal(p.COLLISION.maxDoglegDegPer30m,10);assert.equal(p.COLLISION.maxInclinationRateDegPer30m,8)
+assert.equal(p.COLLISION.maxAzimuthRateDegPer30m,8)
+assert.equal(p.DEVIATION.maxInclinationRateDegPer30m,6)
+assert.equal(p.DEVIATION.maxAzimuthRateDegPer30m,6)
+assert.equal(defaultChangeRateForScene('DEVIATION'),6)
+assert.equal(defaultChangeRateForScene('COLLISION'),8)
+assert.equal(defaultChangeRateForScene('OBSTACLE'),8)
 p.DEVIATION.nativeOptions.solver.maxiter=9;assert.equal(p.COLLISION.nativeOptions.solver.maxiter,500)
 })
 test('local geometry waits for model endpoint and collision assessment',()=>{

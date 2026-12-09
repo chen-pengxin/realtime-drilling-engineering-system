@@ -128,8 +128,9 @@ class Runtime:
   result={'device':'cpu','source':'TRAINED_MODEL','model_version':version,'bit_md':bit,'sensor_offset_m':offset,'last_station_md':last['md'],'known_station_count':len(known),'excluded_future_station_count':len(rows)-len(known),'zero_length_pose':points[0],'zero_length_extrapolation':points[0],'forward_9m':next((p for p in points if p['prediction_distance_m']==9),None),'forward_28m':next((p for p in points if p['prediction_distance_m']==28),None),'predicted_stations':points,'predicted_pose':points[-1],'elapsed_ms':round((time.perf_counter()-start)*1000,3),'model_evaluation':{'note':'原包封存井参考成绩未达到用户技术指标；集成成功不代表预测精度达标','source':'原始模型包测试报告'}}
   if window:
    result['prediction_window']=window.positions(last['md'],bit)
-   result['control_end_pose']=next(p for p in points if abs(p['md']-result['prediction_window']['control_end_md'])<1e-6)
-   result['trend_end_pose']=points[-1]
+   result['selected_end_pose']=points[-1]
+   result['control_end_pose']=next((p for p in points if abs(p['md']-result['prediction_window']['control_end_md'])<1e-6),None)
+   result['trend_end_pose']=next((p for p in points if abs(p['md']-result['prediction_window']['trend_end_md'])<1e-6),None)
   if payload.get('auto_incremental_training') is True:
    self.schedule(known,payload,version)
   result['training']=self.status()['training'];return result

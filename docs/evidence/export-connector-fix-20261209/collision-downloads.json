@@ -1,0 +1,37 @@
+[
+  {
+    "item": "防碰状态报表 Excel",
+    "name": "模拟区块B-井组01-01_防碰状态报表.xlsx",
+    "failure": null
+  },
+  {
+    "item": "综合工程报告 ZIP",
+    "name": "防碰评价.zip",
+    "failure": null
+  },
+  {
+    "item": "当日防碰日报 Excel",
+    "name": "模拟区块B-井组01-01_2026-12-09_防碰日报.xlsx",
+    "failure": null
+  },
+  {
+    "item": "当日防碰日报 PDF",
+    "name": "模拟区块B-井组01-01_2026-12-09_防碰日报.pdf",
+    "failure": null
+  },
+  {
+    "item": "轨道表 CSV",
+    "name": "模拟区块B-井组01-01_测斜轨道.csv",
+    "failure": null
+  },
+  {
+    "item": "轨道 WITSML",
+    "name": "模拟区块B-井组01-01_测斜轨道.witsml",
+    "failure": null
+  },
+  {
+    "item": "导出当前图形 PNG",
+    "name": "轨迹三维视图.png",
+    "failure": null
+  }
+]

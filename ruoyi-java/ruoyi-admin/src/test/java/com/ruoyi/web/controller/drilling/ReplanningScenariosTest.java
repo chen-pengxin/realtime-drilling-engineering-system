@@ -9,6 +9,9 @@ class ReplanningScenariosTest {
   var build=ReplanningScenarios.select(planning,"DEVIATION");var drop=ReplanningScenarios.select(planning,"COLLISION");var obstacle=ReplanningScenarios.select(planning,"COLLISION");
   assertEquals(5.0,((Number)build.get("maxDoglegDegPer30m")).doubleValue());assertEquals(700,((Number)drop.get("maxIterations")).intValue());
   assertEquals(10.0,((Number)obstacle.get("maxDoglegDegPer30m")).doubleValue());assertEquals(8.0,((Number)obstacle.get("maxInclinationRateDegPer30m")).doubleValue());
+  assertEquals(8.0,((Number)obstacle.get("maxAzimuthRateDegPer30m")).doubleValue());
+  assertEquals(6.0,((Number)build.get("maxInclinationRateDegPer30m")).doubleValue());
+  assertEquals(6.0,((Number)build.get("maxAzimuthRateDegPer30m")).doubleValue());
   ((Map<String,Object>)build.get("nativeOptions")).put("n_segments",5);
   assertNotEquals(5,((Map<?,?>)drop.get("nativeOptions")).get("n_segments"));
  }

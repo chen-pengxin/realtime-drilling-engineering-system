@@ -1,5 +1,21 @@
 // Positions are nested ends of one continuous interval, rather than isolated samples.
 export const alarmPositions=[{value:'MEASURED',label:'测点位置'},{value:'BIT',label:'延拓钻头位置'},{value:'NC',label:'未来 Nc 位置'},{value:'NP',label:'未来 Np 位置'}]
+export const alarmLevels=['YELLOW','ORANGE','RED']
+export const alarmTransitions=['INITIAL','UPGRADE','DOWNGRADE','RESOLVED']
+const defaultTransitions=['INITIAL','UPGRADE']
+const defaultRules=()=>alarmPositions.flatMap(position=>alarmLevels.map(level=>({position:position.value,level,popup:true,sound:true,autoReplan:level!=='YELLOW',message:''})))
+export function normalizeAlarmPolicy(policy={}){
+ const level=alarmLevels.includes(policy.alarmMinimumLevel)?policy.alarmMinimumLevel:'YELLOW'
+ const transitions=Array.isArray(policy.alarmTransitions)?[...new Set(policy.alarmTransitions.filter(value=>alarmTransitions.includes(value)))]:defaultTransitions
+ const rules=new Map(defaultRules().map(row=>[`${row.position}/${row.level}`,row]))
+ if(Array.isArray(policy.alarmRules))for(const row of policy.alarmRules){
+  if(!row||!alarmPositions.some(position=>position.value===row.position)||!alarmLevels.includes(row.level))continue
+  const key=`${row.position}/${row.level}`
+  rules.set(key,{...rules.get(key),...row,message:String(row.message??'').slice(0,500)})
+ }
+ return {...policy,alarmMinimumLevel:level,alarmTransitions:transitions,alarmRules:[...rules.values()]}
+}
+export function normalizeAlarmTone(value){return ['TRIPLE','DOUBLE','LOW'].includes(value)?value:'TRIPLE'}
 export function alarmSelection(policy={}){
  const raw=policy.alarmPositions
  if(raw!==undefined){if(!Array.isArray(raw)||new Set(raw).size!==raw.length||raw.some(v=>!alarmPositions.some(p=>p.value===v)))throw Error('报警位置选项无效')}

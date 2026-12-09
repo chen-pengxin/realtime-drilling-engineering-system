@@ -12,6 +12,7 @@ final class EngineeringEquipmentData {
       var row=EngineeringFieldNames.normalizeEngineering(group,SourceRegistryController.obj(item));
       for(var entry:row.entrySet())if(entry.getValue() instanceof Number n&&!Double.isFinite(n.doubleValue()))throw new IllegalArgumentException("工程数据不能包含无效数值");
       if(Set.of("bha_runs","stabilizers","motors","bits").contains(group)){
+        Object role=row.getOrDefault("data_role","ACTUAL");String normalizedRole=Objects.toString(role).trim().toUpperCase(Locale.ROOT);if(!Set.of("DESIGN","ACTUAL").contains(normalizedRole))throw new IllegalArgumentException("钻具参数阶段只能是设计阶段或实钻阶段");row.put("data_role",normalizedRole);
         Double from=optional(row.get("from_md"),"使用井段起点"),to=optional(row.get("to_md"),"使用井段终点");
         if(from!=null&&from<0||to!=null&&to<0||from!=null&&to!=null&&to<=from)throw new IllegalArgumentException("使用井段终点必须大于起点，起点不能小于0");
       }

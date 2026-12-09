@@ -17,8 +17,14 @@ final class AlarmNotifications {
     payload.put("previous_level",previous);payload.put("current_level",next);
     String transition=AutomationPolicy.transition(previous,next);payload.put("transition_type",transition);
     var prediction=SourceRegistryController.obj(defaults.get("prediction"));
-    boolean eligible=AutomationPolicy.notify(policy,prediction,source,previous,next);
-    if(!"BLUE".equals(next))db.update("UPDATE drilling_alarm SET popup_requested=(popup_requested OR ?),sound_requested=(sound_requested OR ?) WHERE alarm_id=?",eligible,eligible&&"ACTUAL".equals(source)&&Boolean.TRUE.equals(prediction.get("soundAlarmEnabled")),alarm);
+    String position=Objects.toString(rules.get("alarm_position"),"MEASURED");
+    String notifiedLevel=Set.of("DOWNGRADE","RESOLVED").contains(transition)?Objects.toString(previous,"BLUE"):next;
+    var alarmRule=AutomationPolicy.alarmRule(policy,position,notifiedLevel);
+    boolean eligible=AutomationPolicy.notify(policy,prediction,source,previous,next,position);
+    boolean popup=eligible&&Boolean.TRUE.equals(alarmRule.get("popup")),sound=eligible&&Boolean.TRUE.equals(alarmRule.get("sound"));
+    String customMessage=Objects.toString(alarmRule.get("message"),"").trim();if(!customMessage.isEmpty())payload.put("message",customMessage);
+    payload.put("alarm_rule",alarmRule);payload.put("popup_requested",popup);payload.put("sound_requested",sound);
+    if(!"BLUE".equals(next))db.update("UPDATE drilling_alarm SET popup_requested=(popup_requested OR ?),sound_requested=(sound_requested OR ?) WHERE alarm_id=?",popup,sound,alarm);
     db.update("INSERT INTO drilling_alarm_notification(alarm_id,well_group_id,transition_type,eligible,payload_json) VALUES(?,?,?,?,?)",alarm,field,transition,eligible,JSON.toJSONString(payload));
   }
   static Map<String,Object> unread(JdbcTemplate db,Long field,Long user,int limit){return unread(db,field,user,limit,0L);}

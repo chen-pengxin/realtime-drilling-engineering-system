@@ -166,8 +166,8 @@
           "inclinationToleranceDeg": 0.5,
           "azimuthToleranceDeg": 0.5
         },
-        "maxInclinationRateDegPer30m": null,
-        "maxAzimuthRateDegPer30m": null,
+        "maxInclinationRateDegPer30m": 6.0,
+        "maxAzimuthRateDegPer30m": 6.0,
         "slidingCurvatureDegPer30m": 10.0,
         "compositeCurvatureDegPer30m": 1.0
       },
@@ -229,8 +229,8 @@
           "inclinationToleranceDeg": 0.5,
           "azimuthToleranceDeg": 0.5
         },
-        "maxInclinationRateDegPer30m": null,
-        "maxAzimuthRateDegPer30m": null,
+        "maxInclinationRateDegPer30m": 6.0,
+        "maxAzimuthRateDegPer30m": 6.0,
         "slidingCurvatureDegPer30m": 10.0,
         "compositeCurvatureDegPer30m": 1.0
       },
@@ -292,8 +292,8 @@
           "inclinationToleranceDeg": 0.5,
           "azimuthToleranceDeg": 0.5
         },
-        "maxInclinationRateDegPer30m": null,
-        "maxAzimuthRateDegPer30m": null,
+        "maxInclinationRateDegPer30m": 6.0,
+        "maxAzimuthRateDegPer30m": 6.0,
         "slidingCurvatureDegPer30m": 10.0,
         "compositeCurvatureDegPer30m": 1.0
       },
@@ -355,8 +355,8 @@
           "inclinationToleranceDeg": 0.5,
           "azimuthToleranceDeg": 0.5
         },
-        "maxInclinationRateDegPer30m": null,
-        "maxAzimuthRateDegPer30m": null,
+        "maxInclinationRateDegPer30m": 6.0,
+        "maxAzimuthRateDegPer30m": 6.0,
         "slidingCurvatureDegPer30m": 10.0,
         "compositeCurvatureDegPer30m": 1.0
       },
@@ -418,8 +418,8 @@
           "inclinationToleranceDeg": 0.5,
           "azimuthToleranceDeg": 0.5
         },
-        "maxInclinationRateDegPer30m": 8,
-        "maxAzimuthRateDegPer30m": 8,
+        "maxInclinationRateDegPer30m": 8.0,
+        "maxAzimuthRateDegPer30m": 8.0,
         "slidingCurvatureDegPer30m": 10.0,
         "compositeCurvatureDegPer30m": 1.0
       }
@@ -446,6 +446,7 @@
     "allowFallback": false,
     "popupAlarmEnabled": true,
     "soundAlarmEnabled": true,
+    "alarmTone": "TRIPLE",
     "alertMinimumLevel": "YELLOW",
     "timeoutSeconds": 1,
     "modelSource": "ATTITUDE_V1",
@@ -538,7 +539,6 @@
     "collisionEnabled": true,
     "predictionEnabled": true,
     "replanningEnabled": true,
-    "replanningMinimumLevel": "ORANGE",
     "maxRetries": 8,
     "replanningCooldownSeconds": 30,
     "triggerEvents": [

@@ -65,7 +65,7 @@ public class SourceParsedDataController {
     }
     var extractions=SourceRegistrySupport.orderedRows(db.queryForList("SELECT extraction_id,payload_json FROM "+FileSql.CANDIDATES+" drilling_import_candidate WHERE source_id=?",sourceId),"extraction_id");
     var sections=SourceRegistrySupport.orderedRows(db.queryForList("SELECT s.section_order,s.semantic_type,s.title,s.payload_json FROM "+FileSql.SECTIONS+" s JOIN "+FileSql.MANIFEST+" p ON p.parse_id=s.parse_id WHERE p.source_id=? AND p.parse_id=(SELECT MAX(parse_id) FROM "+FileSql.MANIFEST+" drilling_import_manifest WHERE source_id=p.source_id) AND s.semantic_type IN ('TOOL_PROGRAM','MAGNETICS','UNCERTAINTY','PLANS','SURVEYS')",sourceId),"section_order");
-    int sectionIndex=0;for(var section:sections){var block=SourceRegistryController.obj(section.get("payload_json"));if(block.get("records") instanceof List<?> records){String semantic=Objects.toString(section.get("semantic_type"));String title=Map.of("TOOL_PROGRAM","测斜工具分段","MAGNETICS","地磁参考","UNCERTAINTY","测点位置误差","PLANS","源设计方案目录","SURVEYS","源测斜记录目录").getOrDefault(semantic,"来源数据");Object bore=block.get("wellbore_name");if(bore!=null)title+=" · "+bore;add(groups,titles,"section:"+(++sectionIndex),title,records.stream().map(SourceRegistryController::obj).toList());}}
+    for(var section:sections){var block=SourceRegistryController.obj(section.get("payload_json"));if(block.get("records") instanceof List<?> records){String semantic=Objects.toString(section.get("semantic_type"));String title=Map.of("TOOL_PROGRAM","测斜工具分段","MAGNETICS","地磁参考","UNCERTAINTY","测点位置误差","PLANS","源设计方案目录","SURVEYS","源测斜记录目录").getOrDefault(semantic,"来源数据");Object bore=block.get("wellbore_name");if(bore!=null)title+=" · "+bore;add(groups,titles,"section:"+section.get("section_order"),title,records.stream().map(SourceRegistryController::obj).toList());}}
     if(!extractions.isEmpty()){groups.remove("survey");groups.remove("design_details");}
     for(var extraction:extractions){
       var payload=SourceRegistryController.obj(extraction.get("payload_json"));
@@ -123,7 +123,7 @@ public class SourceParsedDataController {
     Object rawDiagnostics=sources.get(0).get("diagnostics_json");
     List<?> diagnostics=rawDiagnostics instanceof List<?> list?list:JSON.parseArray(Objects.toString(rawDiagnostics,"[]"));
     if(diagnostics==null)diagnostics=List.of();
-    return Map.of("diagnostics",diagnostics,"parseStatus",Objects.toString(sources.get(0).get("parse_status"),"PARSED"),"datasets",catalogue,"selected",selected,"columns",columnMetadata,"rows",rows.subList(from,to),"total",rows.size(),"pageNum",pageNum,"pageSize",pageSize);
+    return Map.of("diagnostics",diagnostics,"parseStatus",Objects.toString(sources.get(0).get("parse_status"),"PARSED"),"datasets",catalogue,"selected",selected,"columns",columnMetadata,"rows",rows.subList(from,to),"total",rows.size(),"pageNum",pageNum,"pageSize",pageSize,"editable",!"CONFIRMED".equalsIgnoreCase(Objects.toString(sources.get(0).get("status"),"")));
   }
   private static void add(Map<String,List<Map<String,Object>>> groups,Map<String,String> titles,String key,String title,List<Map<String,Object>> values){
     List<Map<String,Object>> rows=new ArrayList<>();int index=0;
@@ -139,7 +139,10 @@ public class SourceParsedDataController {
         if(item!=null)row.put(column,item);
       }
       for(String extra:List.of("_units","_source_units","_source_coordinates"))if(normalized.get(extra)!=null)row.put(extra,normalized.get(extra));
+      // Keep the index from the parser's original list. Display rows may be
+      // filtered and sorted by MD, but edits must always address that source row.
       row.put("_source_index",index++);
+      if(row.get("components") instanceof List<?> componentValues){var componentRows=new ArrayList<Map<String,Object>>();int componentIndex=0;for(Object component:componentValues){var componentRow=new LinkedHashMap<>(SourceRegistryController.obj(component));componentRow.put("_source_index",componentIndex++);componentRows.add(componentRow);}row.put("components",componentRows);}
       if(row.size()>1)rows.add(row);
     }
     if(rows.isEmpty())return;
@@ -161,5 +164,109 @@ public class SourceParsedDataController {
     FileRecordStore.metadata(db,sourceId,metadata);
     db.update("INSERT INTO drilling_operation_log(well_group_id,action,resource_type,resource_id,detail_json,user_id) VALUES(?,'REVIEW_TARGET_NAME','SOURCE',?,?,?)",wellGroupId,sourceId,JSON.toJSONString(Map.of("rowIndex",rowIndex,"previous",previous,"name",name)),ShiroUtils.getUserId());
     return Map.of("name",name,"sourceRowIndex",rowIndex);
+  }
+
+  @PutMapping("/rows/{dataset}/{rowIndex}") @RequiresPermissions("drilling:well:survey:import") @Transactional
+  public Map<String,Object> updateParsedRow(@PathVariable Long wellGroupId,@PathVariable Long sourceId,
+      @PathVariable String dataset,@PathVariable int rowIndex,@RequestBody Map<String,Object> body){
+    return mutateParsedRow(wellGroupId,sourceId,dataset,rowIndex,body,false);
+  }
+
+  @DeleteMapping("/rows/{dataset}/{rowIndex}") @RequiresPermissions("drilling:well:survey:import") @Transactional
+  public Map<String,Object> deleteParsedRow(@PathVariable Long wellGroupId,@PathVariable Long sourceId,
+      @PathVariable String dataset,@PathVariable int rowIndex){
+    return mutateParsedRow(wellGroupId,sourceId,dataset,rowIndex,Map.of(),true);
+  }
+
+  @SuppressWarnings("unchecked")
+  private Map<String,Object> mutateParsedRow(Long wellGroupId,Long sourceId,String dataset,int rowIndex,
+      Map<String,Object> changes,boolean delete){
+    DrillingDataScope.current().requireRole(wellGroupId,"OWNER","ENGINEER");
+    if(rowIndex<0||dataset==null||dataset.length()>180||dataset.contains(".."))throw new IllegalArgumentException("解析记录位置无效");
+    var source=db.queryForList("SELECT s.source_id FROM "+FileSql.SOURCES+" s WHERE "+FileSql.inGroup("s")+" AND s.source_id=? AND s.status<>'CONFIRMED'",wellGroupId,sourceId);
+    if(source.isEmpty())throw new IllegalArgumentException("仅允许修改未确认文件中的解析数据");
+    var cache=db.queryForList("SELECT parse_result_json FROM drilling_file_parse_cache WHERE file_id=? AND expires_at>NOW() FOR UPDATE",sourceId);
+    if(cache.isEmpty())throw new IllegalArgumentException("解析结果已过期，请重新打开文件");
+    Map<String,Object> parsed=new LinkedHashMap<>(SourceRegistryController.obj(cache.get(0).get("parse_result_json")));
+    Map<String,Object> metadata=new LinkedHashMap<>(SourceRegistryController.obj(parsed.get("metadata")));
+    Map<String,Object> tables=new LinkedHashMap<>(SourceRegistryController.obj(metadata.get("engineering_tables")));
+    boolean changed=mutateDatasetRow(wellGroupId,sourceId,dataset,rowIndex,changes,delete,parsed,metadata,tables);
+    if(!changed)throw new IllegalArgumentException("解析记录已变化，请刷新后重试");
+    metadata.put("engineering_tables",tables);parsed.put("metadata",metadata);
+    db.update("UPDATE drilling_file_parse_cache SET parse_result_json=?,expires_at=DATE_ADD(NOW(),INTERVAL 30 MINUTE) WHERE file_id=?",JSON.toJSONString(parsed),sourceId);
+    db.update("INSERT INTO drilling_operation_log(well_group_id,action,resource_type,resource_id,detail_json,user_id) VALUES(?,?,?,?,?,?)",
+        wellGroupId,delete?"DELETE_PARSED_ROW":"UPDATE_PARSED_ROW","SOURCE",sourceId,
+        JSON.toJSONString(Map.of("dataset",dataset,"rowIndex",rowIndex,"fields",delete?List.of():new ArrayList<>(changes.keySet()))),ShiroUtils.getUserId());
+    return Map.of("dataset",dataset,"sourceRowIndex",rowIndex,"deleted",delete);
+  }
+
+  private boolean mutateDatasetRow(Long wellGroupId,Long sourceId,String dataset,int rowIndex,Map<String,Object> changes,boolean delete,
+      Map<String,Object> parsed,Map<String,Object> metadata,Map<String,Object> tables){
+    List<Map<String,Object>> rows=null;Map<String,Object> parent=null;String childKey=null;int index=rowIndex;
+    if(dataset.startsWith("components:")){
+      int parentIndex;try{parentIndex=Integer.parseInt(dataset.substring("components:".length()));}catch(NumberFormatException error){return false;}
+      Object runsRaw=tables.get("bha_runs");if(!(runsRaw instanceof List<?> runs)||parentIndex<0||parentIndex>=runs.size())return false;
+      var updatedRuns=mutableRows(runs);var run=updatedRuns.get(parentIndex);Object components=run.get("components");if(!(components instanceof List<?> values)||index>=values.size())return false;
+      var componentRows=mutableRows(values);if(delete)componentRows.remove(index);else if(!updateFields(componentRows.get(index),changes,"components"))return false;
+      run.put("components",componentRows);updatedRuns.set(parentIndex,run);tables.put("bha_runs",updatedRuns);return true;
+    }
+    if(dataset.startsWith("trajectory:")){
+      long extraction;try{extraction=Long.parseLong(dataset.substring("trajectory:".length()));}catch(NumberFormatException error){return false;}
+      long owner=extraction/100000L,ordinal=extraction%100000L-1;
+      if(owner!=sourceId||ordinal<0)return false;
+      Object raw=parsed.get("trajectories");if(!(raw instanceof List<?> trajectories)||ordinal>=trajectories.size())return false;
+      parent=new LinkedHashMap<>(SourceRegistryController.obj(trajectories.get((int)ordinal)));childKey="rows";
+      Object values=parent.get(childKey);if(!(values instanceof List<?> list))return false;
+      rows=mutableRows(list);index=rowIndex;if(index>=rows.size())return false;
+      if(delete)rows.remove(index);else if(!updateFields(rows.get(index),changes,dataset))return false;
+      parent.put(childKey,rows);var updated=new ArrayList<Object>();updated.addAll(trajectories);updated.set((int)ordinal,parent);parsed.put("trajectories",updated);return true;
+    }
+    if("mwd".equals(dataset)){
+      Map<String,Object> measurements=new LinkedHashMap<>(SourceRegistryController.obj(metadata.get("business_measurements")));
+      Object raw=measurements.get("records");if(!(raw instanceof List<?> list)||index>=list.size())return false;
+      var records=mutableRows(list);var row=records.get(index);
+      if(delete)records.remove(index);else{
+        Map<String,Object> values=new LinkedHashMap<>(SourceRegistryController.obj(row.get("values")));
+        for(var entry:changes.entrySet()){
+          String key=entry.getKey();if(!editableKey(key,dataset))return false;
+          if(Set.of("md","timestamp","observed_at").contains(key)){if(entry.getValue()==null)row.remove(key);else row.put(key,entry.getValue());}
+          else if(entry.getValue()==null)values.remove(key);else values.put(key,entry.getValue());
+        }
+        row.put("values",values);records.set(index,row);
+      }
+      measurements.put("records",records);metadata.put("business_measurements",measurements);return true;
+    }
+    if(dataset.startsWith("section:")){
+      int sectionNo;try{sectionNo=Integer.parseInt(dataset.substring("section:".length()));}catch(NumberFormatException error){return false;}
+      var sectionRows=SourceRegistrySupport.orderedRows(db.queryForList("SELECT s.section_order,s.locator FROM "+FileSql.SECTIONS+" s JOIN "+FileSql.MANIFEST+" p ON p.parse_id=s.parse_id WHERE p.source_id=? AND p.parse_id=(SELECT MAX(parse_id) FROM "+FileSql.MANIFEST+" WHERE source_id=?) AND s.semantic_type IN ('TOOL_PROGRAM','MAGNETICS','UNCERTAINTY','PLANS','SURVEYS')",sourceId,sourceId),"section_order");
+      var selectedSection=sectionRows.stream().filter(section->section.get("section_order") instanceof Number value&&value.intValue()==sectionNo).findFirst().orElse(null);
+      if(selectedSection==null)return false;String locator=Objects.toString(selectedSection.get("locator"),"");
+      Object documentValue=parsed.get("document");Map<String,Object> document=new LinkedHashMap<>(SourceRegistryController.obj(documentValue));
+      if(!(document.get("blocks") instanceof List<?> blocks))return false;
+      int blockIndex=-1;Map<String,Object> block=null;for(int i=0;i<blocks.size();i++){var candidate=SourceRegistryController.obj(blocks.get(i));if(Objects.equals(candidate.get("locator"),locator)){blockIndex=i;block=candidate;break;}}
+      if(blockIndex<0||!(block.get("records") instanceof List<?> list))return false;rows=mutableRows(list);
+      if(index>=rows.size())return false;if(delete)rows.remove(index);else if(!updateFields(rows.get(index),changes,dataset))return false;
+      block.put("records",rows);var updated=new ArrayList<Object>();updated.addAll(blocks);updated.set(blockIndex,block);document.put("blocks",updated);parsed.put("document",document);return true;
+    }
+    Object raw=tables.get(dataset);
+    if("basic".equals(dataset)&&raw instanceof Map<?,?> map){var value=new LinkedHashMap<String,Object>((Map<String,Object>)map);if(index!=0)return false;if(delete)tables.remove(dataset);else if(!updateFields(value,changes,dataset))return false;else tables.put(dataset,value);return true;}
+    if(!(raw instanceof List<?> list))return false;rows=mutableRows(list);if(index>=rows.size())return false;
+    if(delete)rows.remove(index);else if(!updateFields(rows.get(index),changes,dataset))return false;
+    tables.put(dataset,rows);return true;
+  }
+
+  private static List<Map<String,Object>> mutableRows(List<?> values){var rows=new ArrayList<Map<String,Object>>();for(Object value:values)rows.add(new LinkedHashMap<>(SourceRegistryController.obj(value)));return rows;}
+  private static boolean updateFields(Map<String,Object> row,Map<String,Object> changes,String dataset){
+    if(changes.isEmpty())return false;
+    for(var entry:changes.entrySet()){
+      String key=entry.getKey();if(!editableKey(key,dataset))return false;
+      Object value=entry.getValue();if(value instanceof Map<?,?>||value instanceof List<?>||value instanceof String text&&text.length()>2000)return false;
+      if(value==null)row.remove(key);else row.put(key,value);
+    }
+    return true;
+  }
+  private static boolean editableKey(String key,String dataset){
+    if(key==null||key.startsWith("_")||Set.of("source_id","source_row","source_locator","data_role","components").contains(key))return false;
+    return LABELS.containsKey(key)||EngineeringTableSchema.fields(dataset).containsKey(key);
   }
 }

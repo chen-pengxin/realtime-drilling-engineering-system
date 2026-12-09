@@ -50,7 +50,7 @@ public class IncrementalLearningService {
     public static Map<String, Object> defaults() {
         Map<String, Object> p = new LinkedHashMap<>();
         p.put("enabled", false); p.put("wellId", null); p.put("wellboreId", null); p.put("templateId", null);
-        p.put("minimumNewSamples", 10000); p.put("intervalSeconds", 300); p.put("windowSize", 256);
+        p.put("minimumNewSamples", "10000"); p.put("intervalSeconds", 300); p.put("windowSize", 256);
         p.put("epochs", 3); p.put("learningRate", 0.0001); p.put("batchSize", 16);
         p.put("validationRatio", 0.2); p.put("replayRatio", 0.25); p.put("device", "auto");
         p.put("autoActivate", true);p.put("trainOnRevision",true);
@@ -166,16 +166,17 @@ public class IncrementalLearningService {
         Object versionId = source.get("survey_version_id");
         if (versionId == null) { s.put("status", "WAITING_FOR_DATA"); return; }
         double cursor = number(s, "trainedThroughMd", 0);
-        Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM drilling_trajectory_station WHERE survey_version_id=? AND md>?", Integer.class, versionId, cursor);
+        Long count = jdbc.queryForObject("SELECT COUNT(*) FROM drilling_trajectory_station WHERE survey_version_id=? AND md>?", Long.class, versionId, cursor);
         Object trained=s.get("trainedSurveyVersionId");
-        int revised=0;
+        long revised=0;
         if(trained!=null&&!String.valueOf(trained).equals(String.valueOf(versionId))){
-            revised=jdbc.queryForObject("SELECT COUNT(*) FROM drilling_trajectory_station n LEFT JOIN drilling_trajectory_station o ON o.survey_version_id=? AND o.md=n.md WHERE n.survey_version_id=? AND n.md<=? AND (o.md IS NULL OR NOT(n.inclination<=>o.inclination) OR NOT(n.azimuth<=>o.azimuth) OR NOT(n.north<=>o.north) OR NOT(n.east<=>o.east) OR NOT(n.tvd<=>o.tvd))",Integer.class,trained,versionId,cursor);
-            revised+=jdbc.queryForObject("SELECT COUNT(*) FROM drilling_trajectory_station o WHERE o.survey_version_id=? AND o.md<=? AND NOT EXISTS(SELECT 1 FROM drilling_trajectory_station n WHERE n.survey_version_id=? AND n.md=o.md)",Integer.class,trained,cursor,versionId);
+            revised=jdbc.queryForObject("SELECT COUNT(*) FROM drilling_trajectory_station n LEFT JOIN drilling_trajectory_station o ON o.survey_version_id=? AND o.md=n.md WHERE n.survey_version_id=? AND n.md<=? AND (o.md IS NULL OR NOT(n.inclination<=>o.inclination) OR NOT(n.azimuth<=>o.azimuth) OR NOT(n.north<=>o.north) OR NOT(n.east<=>o.east) OR NOT(n.tvd<=>o.tvd))",Long.class,trained,versionId,cursor);
+            revised+=jdbc.queryForObject("SELECT COUNT(*) FROM drilling_trajectory_station o WHERE o.survey_version_id=? AND o.md<=? AND NOT EXISTS(SELECT 1 FROM drilling_trajectory_station n WHERE n.survey_version_id=? AND n.md=o.md)",Long.class,trained,cursor,versionId);
         }
         s.put("newSamples", count);s.put("revisedSamples",revised);s.put("status", "WAITING_FOR_DATA");
         if(revised>0&&!Boolean.TRUE.equals(p.get("trainOnRevision"))){s.put("status","WAITING_FOR_REVIEW");s.put("error","已关闭历史修订自动训练，请人工核查模型与修订数据");return;}
-        if(revised==0 && (count == null || count < number(p, "minimumNewSamples", 10000)))return;
+        if(revised==0 && java.math.BigInteger.valueOf(count == null ? 0L : count)
+                .compareTo(integerThreshold(p,"minimumNewSamples",java.math.BigInteger.valueOf(10000))) < 0)return;
         Map<String, Object> base = model(wellGroupId);
         Map<String, Object> script = template(wellGroupId, p.get("templateId"));
         // Window contains the latest real observations and a chronological replay tail.
@@ -311,7 +312,7 @@ public class IncrementalLearningService {
     }
     static void validate(Map<String,Object> p) {
         for(String key:List.of("enabled","autoActivate","trainOnRevision"))if(!(p.get(key) instanceof Boolean))throw new IllegalArgumentException(key+" must be boolean");
-        range(p,"minimumNewSamples",1,10000,true); range(p,"intervalSeconds",10,86400,true); range(p,"windowSize",2,10000,true);
+        java.math.BigInteger countThreshold=integerThreshold(p,"minimumNewSamples",java.math.BigInteger.valueOf(10000));p.put("minimumNewSamples",countThreshold.toString()); range(p,"intervalSeconds",10,86400,true); range(p,"windowSize",2,10000,true);
         range(p,"epochs",1,1000,true); range(p,"batchSize",1,4096,true); range(p,"learningRate",0.00000001,1,false);
         range(p,"validationRatio",0,0.5,false); range(p,"replayRatio",0,0.9,false);
         range(p,"maximumValidationLoss",0,1e12,false);range(p,"maximumRegressionRatio",1,10,false);
@@ -321,6 +322,10 @@ public class IncrementalLearningService {
         double value=number(p,key,Double.NaN);
         if(!Double.isFinite(value)||value<min||value>max||(integer&&value!=Math.rint(value)))throw new IllegalArgumentException("invalid "+key);
         if(integer)p.put(key,(long)value); else p.put(key,value);
+    }
+    private static java.math.BigInteger integerThreshold(Map<String,Object> p,String key,java.math.BigInteger fallback){
+        try{java.math.BigDecimal value=new java.math.BigDecimal(String.valueOf(p.getOrDefault(key,fallback)));java.math.BigInteger parsed=value.toBigIntegerExact();if(parsed.compareTo(java.math.BigInteger.ONE)<=0)throw new ArithmeticException();return parsed;}
+        catch(RuntimeException error){throw new IllegalArgumentException(key+"必须是大于1的整数");}
     }
     static Map<String,Object> object(Object raw) { if(raw==null)return new LinkedHashMap<>(); return new LinkedHashMap<>(JSON.parseObject(raw instanceof String text?text:JSON.toJSONString(raw))); }
     private static double number(Map<String,Object> p,String key,double fallback) { try{return p.get(key)==null?fallback:Double.parseDouble(String.valueOf(p.get(key)));}catch(NumberFormatException ex){return Double.NaN;} }

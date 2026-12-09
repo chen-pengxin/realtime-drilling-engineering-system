@@ -2,6 +2,7 @@ import {rayHitsTarget,targetRegion} from './targetRegions.js'
 // Each scene owns a complete planning snapshot; callers receive fresh objects.
 export const planningScenes=[{value:'DEVIATION',label:'偏离'},{value:'COLLISION',label:'防碰'}]
 export const normalizeScene=scene=>({BUILD:'DEVIATION',DROP:'DEVIATION',TURN:'DEVIATION',HOLD:'DEVIATION',OBSTACLE:'COLLISION'}[scene]||scene)
+export const defaultChangeRateForScene=scene=>normalizeScene(scene)==='COLLISION'?8:6
 const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v))
 const merge=(base,override)=>{
   const out=clone(base)
@@ -26,8 +27,8 @@ export function sceneProfiles(planning={}) {
       })
     }
     // Explicit null means disabled; do not turn it back into a default.
-    if(!saved||!Object.hasOwn(saved,'maxInclinationRateDegPer30m'))p.maxInclinationRateDegPer30m=value==='COLLISION'?8:(p.maxInclinationRateDegPer30m??null)
-    if(!saved||!Object.hasOwn(saved,'maxAzimuthRateDegPer30m'))p.maxAzimuthRateDegPer30m=value==='COLLISION'?8:(p.maxAzimuthRateDegPer30m??null)
+    if(!saved||!Object.hasOwn(saved,'maxInclinationRateDegPer30m'))p.maxInclinationRateDegPer30m=defaultChangeRateForScene(value)
+    if(!saved||!Object.hasOwn(saved,'maxAzimuthRateDegPer30m'))p.maxAzimuthRateDegPer30m=defaultChangeRateForScene(value)
     return [value,p]
   }))
 }

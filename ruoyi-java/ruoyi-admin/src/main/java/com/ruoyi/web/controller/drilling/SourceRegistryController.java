@@ -423,6 +423,57 @@ public class SourceRegistryController {
         kind)));
   }
 
+  @GetMapping("/wellbores/{wellboreId}/trajectory-uncertainty")
+  @RequiresPermissions("drilling:well:list")
+  public Map<String,Object> wellboreTrajectoryUncertainty(@PathVariable Long wellGroupId,@PathVariable Long wellboreId) {
+    var bore=bore(wellGroupId,wellboreId);
+    var reference=obj(bore.get("reference_json"));
+    var defaults=DrillingAlgorithmDefaults.merged(engine.config(wellGroupId).get("algorithm_defaults_json"));
+    var common=NativeEngineSupport.modelPayload(defaults);
+    var stored=obj(reference.get("trajectory_uncertainty"));
+    boolean configured=!stored.isEmpty()&&Objects.equals(common.get("model_version"),stored.get("model_version"));
+    var uncertainty=new LinkedHashMap<String,Object>();
+    if(configured)uncertainty.putAll(stored);
+    else {
+      uncertainty.put("model_version",common.get("model_version"));
+      uncertainty.put("settings",common.get("settings"));
+      uncertainty.put("parameter_source","ENGINEERING_DEFAULT");
+      uncertainty.put("confirmed",false);
+    }
+    return Map.of("wellbore_id",wellboreId,"configured",configured,"uncertainty",uncertainty);
+  }
+
+  @PutMapping("/wellbores/{wellboreId}/trajectory-uncertainty")
+  @RequiresPermissions("drilling:well:survey:import")
+  @Transactional
+  public Map<String,Object> saveWellboreTrajectoryUncertainty(@PathVariable Long wellGroupId,@PathVariable Long wellboreId,@RequestBody Map<String,Object> body) {
+    writeBore(wellGroupId,wellboreId);
+    String note=required(body,"note",500);
+    var locked=db.queryForMap("SELECT reference_json FROM drilling_wellbore WHERE wellbore_id=? FOR UPDATE",wellboreId);
+    var reference=obj(locked.get("reference_json"));
+    var before=obj(reference.get("trajectory_uncertainty"));
+    var profile=obj(body.get("uncertainty"));
+    var defaults=DrillingAlgorithmDefaults.merged(engine.config(wellGroupId).get("algorithm_defaults_json"));
+    if(!(profile.get("settings") instanceof Map<?,?>)||profile.get("model_version")==null)
+      throw new IllegalArgumentException("请核对井眼统一轨道误差参数");
+    SurveyVersionMetadata.requireCommonModel(profile,defaults);
+    var model=new LinkedHashMap<String,Object>(NativeEngineSupport.modelPayload(defaults));
+    model.put("model_version",profile.get("model_version"));model.put("settings",profile.get("settings"));
+    engine.json("/engine/validate",Map.of("error_model",model));
+    var numericalBefore=new LinkedHashMap<String,Object>();
+    for(String key:List.of("model_version","settings"))numericalBefore.put(key,before.get(key));
+    var numericalAfter=new LinkedHashMap<String,Object>();
+    for(String key:List.of("model_version","settings"))numericalAfter.put(key,profile.get(key));
+    if(!before.isEmpty()&&SurveyVersionMetadata.canonical(numericalBefore).equals(SurveyVersionMetadata.canonical(numericalAfter)))
+      return Map.of("wellbore_id",wellboreId,"configured",true,"duplicate",true,"uncertainty",before);
+    profile.put("confirmed",true);profile.put("parameter_source","WELLBORE_CONFIRMED");
+    profile.put("confirmed_by",ShiroUtils.getLoginName());profile.put("confirmed_at",java.time.Instant.now().toString());
+    db.update("UPDATE drilling_wellbore SET reference_json=JSON_SET(COALESCE(reference_json,JSON_OBJECT()),'$.trajectory_uncertainty',CAST(? AS JSON)),update_time=NOW() WHERE wellbore_id=?",JSON.toJSONString(profile),wellboreId);
+    engine.invalidateConfirmation(wellGroupId);
+    logOperation(wellGroupId,"SAVE_WELLBORE_TRAJECTORY_UNCERTAINTY",Map.of("wellboreId",wellboreId,"before",numericalBefore,"after",numericalAfter,"note",note));
+    return Map.of("wellbore_id",wellboreId,"configured",true,"duplicate",false,"uncertainty",profile);
+  }
+
   @GetMapping("/versions/{versionId}")
   @RequiresPermissions("drilling:well:list")
   public Map<String, Object> version(@PathVariable Long wellGroupId, @PathVariable Long versionId,
@@ -468,7 +519,8 @@ public class SourceRegistryController {
     reference.put("evaluation_eligibility", "READY".equals(referenceStatus) ? "ELIGIBLE" : "BLOCKED");
     reference.put("evaluation_message", referenceMessage(reference, referenceStatus));
     r.put("reference", reference);
-    r.put("effective_uncertainty",SurveyVersionMetadata.uncertainty(reference,DrillingAlgorithmDefaults.merged(engine.config(wellGroupId).get("algorithm_defaults_json"))));
+    var wellboreReference=obj(db.queryForObject("SELECT reference_json FROM drilling_wellbore WHERE wellbore_id=?",String.class,id(r.get("wellbore_id"))));
+    r.put("effective_uncertainty",SurveyVersionMetadata.uncertainty(reference,wellboreReference,DrillingAlgorithmDefaults.merged(engine.config(wellGroupId).get("algorithm_defaults_json"))));
     r.put("revision_summary", obj(r.get("summary_json")));
     if(viewStep!=null) {
       if(!Double.isFinite(viewStep)||viewStep<1||viewStep>100)throw new IllegalArgumentException("绘图间距必须为1～100 m");
@@ -1333,7 +1385,14 @@ public class SourceRegistryController {
       if(!Boolean.TRUE.equals(confirmed.get("association_confirmed"))||!Boolean.TRUE.equals(confirmed.get("data_parse_confirmed")))throw new IllegalArgumentException("请核对并勾选工程关联和解析数据确认项");
       if(associations.isEmpty()||associations.size()>100)throw new IllegalArgumentException("请选择1～100组需要导入的轨迹数据");
       var saved=new ArrayList<Map<String,Object>>();var publications=new ArrayList<Object>();
-      for(Object value:associations){var item=new LinkedHashMap<String,Object>(obj(value));item.remove("associations");item.put("association_confirmed",true);item.put("data_parse_confirmed",true);var result=confirmReview(wellGroupId,sourceId,Map.of("status","CONFIRMED","confirmed",item,"note",text(body,"note","")));saved.add(obj(result.get("confirmed")));if(result.get("publication")!=null)publications.add(result.get("publication"));}
+      var selectedMeasurementLocators=new ArrayList<String>();for(Object value:associations){String locator=text(obj(value),"measurement_locator","");if(!locator.isBlank()&&!selectedMeasurementLocators.contains(locator))selectedMeasurementLocators.add(locator);}
+      int associationIndex=0;
+      for(Object value:associations){var item=new LinkedHashMap<String,Object>(obj(value));item.remove("associations");
+        if(confirmed.get("import_categories") instanceof List<?> categories)item.put("import_categories",categories);
+        item.put("_selected_measurement_locators",selectedMeasurementLocators);
+        if(associationIndex++>0)item.put("_skip_shared_import_categories",true);
+        item.put("association_confirmed",true);item.put("data_parse_confirmed",true);
+        var result=confirmReview(wellGroupId,sourceId,Map.of("status","CONFIRMED","confirmed",item,"note",text(body,"note","")));saved.add(obj(result.get("confirmed")));if(result.get("publication")!=null)publications.add(result.get("publication"));}
       FileMetadata.assignCommon(db,sourceId,saved);
       FileMetadata.metadata(db,sourceId,saved.get(0));
       confirmed.put("associations",saved);confirmed.put("publication",publications);
@@ -1534,14 +1593,20 @@ public class SourceRegistryController {
     if (resolvedNode == null || resolvedWellGroup == null) return;
     var metadataRows = db.queryForList("SELECT metadata_json FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=?", sourceId);
     Map<String,Object> metadata = metadataRows.isEmpty() ? Map.of() : obj(metadataRows.get(0).get("metadata_json"));
+    boolean categorySelectionProvided=confirmed.get("import_categories") instanceof List<?>;
+    Set<String> importCategories=new LinkedHashSet<>();if(categorySelectionProvided)for(Object value:(List<?>)confirmed.get("import_categories"))importCategories.add(Objects.toString(value,""));
+    if(Boolean.TRUE.equals(confirmed.get("_skip_shared_import_categories")))importCategories.retainAll(Set.of("trajectories"));
     String measurementLocator=Objects.toString(confirmed.get("measurement_locator"),"");
-    if(!measurementLocator.isBlank()){
+    Object selectedLocatorValue=confirmed.get("_selected_measurement_locators");
+    Set<String> selectedMeasurementLocators=new LinkedHashSet<>();if(selectedLocatorValue instanceof List<?> list)for(Object value:list)if(value!=null)selectedMeasurementLocators.add(value.toString());
+    if(!selectedMeasurementLocators.isEmpty()||!measurementLocator.isBlank()){
       metadata=new LinkedHashMap<>(metadata);var measurements=new LinkedHashMap<String,Object>(obj(metadata.get("business_measurements")));
-      if(measurements.get("records") instanceof List<?> records)measurements.put("records",records.stream().filter(item->measurementLocator.equals(obj(item).get("locator"))).toList());
+      if(measurements.get("records") instanceof List<?> records)measurements.put("records",records.stream().filter(item->selectedMeasurementLocators.isEmpty()?measurementLocator.equals(obj(item).get("locator")):selectedMeasurementLocators.contains(Objects.toString(obj(item).get("locator"),""))).toList());
       metadata.put("business_measurements",measurements);
     }
+    if(categorySelectionProvided)metadata=filterImportCategories(metadata,importCategories);
     boolean enabled="ACTIVE".equals(Objects.toString(confirmed.getOrDefault("file_usage_state","ACTIVE")));
-    if(enabled)engineeringTables.importEntityBasic(sourceId,confirmed,metadata);
+    if(enabled&&(!categorySelectionProvided||importCategories.contains("basic")))engineeringTables.importEntityBasic(sourceId,confirmed,metadata);
     String role = Objects.toString(metadata.get("document_role"), Objects.toString(confirmed.get("document_role"), "REFERENCE"));
     String kind = Objects.toString(metadata.get("trajectory_kind"), Objects.toString(confirmed.get("trajectory_kind"), "")).toUpperCase(Locale.ROOT);
     if (!Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT","WELL_SUMMARY","ENGINEERING_REPORT","PRODUCTION_DATA","CEMENTING_DATA","ARCHIVE","REFERENCE").contains(role)) role = "REFERENCE";
@@ -1552,7 +1617,8 @@ public class SourceRegistryController {
     if(boreId!=null&&enabled){
       engineeringTables.importTargets(resolvedWellGroup,boreId,sourceId,metadata);
       engineeringTables.importMeasurements(resolvedWellGroup,boreId,sourceId,null,metadata);
-      if(Set.of("DESIGN","ACTUAL").contains(kind)&&"ACTIVE".equals(Objects.toString(confirmed.getOrDefault("file_usage_state","ACTIVE")))){
+      boolean trajectoryImport=!categorySelectionProvided||importCategories.contains("trajectories");
+      if(trajectoryImport&&Set.of("DESIGN","ACTUAL").contains(kind)&&"ACTIVE".equals(Objects.toString(confirmed.getOrDefault("file_usage_state","ACTIVE")))){
         var target=new LinkedHashMap<String,Object>();target.put("wellbore_id",boreId);target.put("well_id",confirmed.get("resolved_well_id"));
         long started=System.nanoTime();var published=autoCreateTrajectoryVersion(resolvedWellGroup,target,sourceId,kind);
         if(published==null && Set.of("TRAJECTORY_DATA","TRAJECTORY_REPORT").contains(role))throw new IllegalArgumentException("没有可发布的有效轨迹表，请检查解析结果或将用途改为对应的工程资料");
@@ -1576,6 +1642,15 @@ public class SourceRegistryController {
       db.update("UPDATE data_file SET file_status='ACTIVE' WHERE file_id=? AND edition_no=?",attached.get("documentId"),attached.get("editionNo"));
     }
 
+  }
+
+  private static Map<String,Object> filterImportCategories(Map<String,Object> source,Set<String> selected){
+    var metadata=new LinkedHashMap<String,Object>(source);var tables=new LinkedHashMap<String,Object>(obj(metadata.get("engineering_tables")));
+    for(String key:new ArrayList<>(tables.keySet()))if(!Set.of("locators","unit_metadata").contains(key)&&!selected.contains(key))tables.remove(key);
+    metadata.put("engineering_tables",tables);
+    if(!selected.contains("business_measurements"))metadata.remove("business_measurements");
+    if(!selected.contains("basic"))metadata.remove("entity_basic");
+    return metadata;
   }
 
   /** Create missing well/wellbore directory nodes from a confirmed import. */

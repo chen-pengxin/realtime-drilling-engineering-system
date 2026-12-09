@@ -101,6 +101,12 @@
     ],
     "bha_runs": [
       {
+        "key": "data_role",
+        "label": "阶段",
+        "width": 100,
+        "text": true
+      },
+      {
         "key": "hole_diameter_mm",
         "label": "井眼尺寸(mm)",
         "width": 145
@@ -168,6 +174,12 @@
     ],
     "stabilizers": [
       {
+        "key": "data_role",
+        "label": "阶段",
+        "width": 100,
+        "text": true
+      },
+      {
         "label": "使用井段(m)",
         "children": [
           {
@@ -227,6 +239,12 @@
       }
     ],
     "motors": [
+      {
+        "key": "data_role",
+        "label": "阶段",
+        "width": 100,
+        "text": true
+      },
       {
         "label": "使用井段(m)",
         "children": [
@@ -349,6 +367,12 @@
       }
     ],
     "bits": [
+      {
+        "key": "data_role",
+        "label": "阶段",
+        "width": 100,
+        "text": true
+      },
       {
         "key": "diameter_mm",
         "label": "尺寸(mm)",

@@ -69,6 +69,7 @@ public class EngineeringConfigService {
     if (expected==null || ((Number)active.get("config_version")).longValue()!=expected)
       throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"工程参数已更新，请刷新后重试");
     var next=DrillingAlgorithmDefaults.merged(defaults);
+    AlarmEvaluationRange.validatePredictionScope(SourceRegistryController.obj(next.get("automation")),SourceRegistryController.obj(next.get("prediction")));
     boolean calculationChanged=!EngineeringComputationConfig.matches(DrillingAlgorithmDefaults.merged(active.get("algorithm_defaults_json")),next,null);
     db.update("INSERT INTO drilling_engineering_config(algorithm_defaults_json,create_by) VALUES(?,?)",DrillingAlgorithmDefaults.snapshot(next),by);
     currentCache=null;

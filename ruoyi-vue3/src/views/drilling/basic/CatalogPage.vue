@@ -75,12 +75,12 @@
           </section>
           <section v-else-if="activeTab === 'trajectoryParameters'" class="content-section">
             <div class="section-toolbar basic-toolbar"><div><el-button icon="Refresh" @click="loadTrajectoryParameters">刷新</el-button></div></div>
-            <el-table :data="trajectoryVersions" v-loading="contentLoading" border empty-text="当前井眼暂无轨迹版本">
-              <el-table-column label="类型" width="100"><template #default="s">{{s.row.trajectory_kind==='ACTUAL'?'实钻':'设计'}}</template></el-table-column>
-              <el-table-column prop="version_no" label="版本" width="90" />
-              <el-table-column prop="label" label="轨迹名称" min-width="220" show-overflow-tooltip />
-              <el-table-column label="状态" width="100"><template #default="s">{{Number(s.row.is_current)?'当前':'历史'}}</template></el-table-column>
-              <el-table-column label="操作" width="180"><template #default="s"><el-button link type="primary" @click="showTrajectoryParameters(s.row)">查看与修改</el-button></template></el-table-column>
+            <el-table :data="sharedTrajectoryUncertainty?[sharedTrajectoryUncertainty]:[]" v-loading="contentLoading" border empty-text="井眼误差参数读取中">
+              <el-table-column label="配置范围" min-width="220"><template #default>该井眼全部实钻与设计轨迹</template></el-table-column>
+              <el-table-column label="不确定性模型" min-width="200"><template #default="s">{{errorModelName(s.row.uncertainty?.model_version)}}</template></el-table-column>
+              <el-table-column label="参数状态" width="150"><template #default="s">{{s.row.configured?'井眼已确认':'使用工程默认值'}}</template></el-table-column>
+              <el-table-column label="确认时间" min-width="180"><template #default="s">{{s.row.uncertainty?.confirmed_at||'—'}}</template></el-table-column>
+              <el-table-column label="操作" width="150"><template #default><el-button v-if="access.writeData" link type="primary" @click="showTrajectoryParameters()">查看与修改</el-button><span v-else>查看</span></template></el-table-column>
             </el-table>
           </section>
           <section v-else-if="['surveyData','designNodes','designDetails'].includes(activeTab)" class="content-section">
@@ -161,7 +161,7 @@ import {catalogTree,libraryNode,createLibraryNode,updateLibraryNode,archiveLibra
 import { fileDisplayName } from '@/utils/fileNames'
 import { catalogPath, catalogCreationTarget, catalogTypeLabels, catalogAccess, catalogNodeWritable } from '@/utils/engineeringCatalog'
 import { editFileDisplayName } from '../composables/fileDisplayName'
-import {downloadSourceOriginal,downloadBlob,exportTrajectorySource,activateTrajectoryVersion,trajectoryVersion,saveTrajectoryStations} from '@/api/drillingRegistry'
+import {downloadSourceOriginal,downloadBlob,exportTrajectorySource,activateTrajectoryVersion,trajectoryVersion,boreTrajectoryUncertainty,saveTrajectoryStations} from '@/api/drillingRegistry'
 import {createDrillingBlock,updateDrillingBlock,createDrillingWellGroup,updateDrillingWellGroup,archiveDrillingBlock,archiveDrillingWellGroup} from '@/api/drillingWellGroup'
 import DrillingPageFrame from '../layout/DrillingPageFrame.vue'
 import ResizableDialog from '@/components/ResizableDialog.vue'
@@ -176,8 +176,9 @@ import SourceOriginalPreview from './survey/SourceOriginalPreview.vue'
 import SourceUploadDialog from './survey/SourceUploadDialog.vue'
 import SourceLibrary from './survey/SourceLibrary.vue'
 import SurveyParametersDialog from './survey/SurveyParametersDialog.vue'
+import {errorModelName} from '@/utils/engineeringErrorModels'
 import { listAccounts } from '@/api/access'
-const catalogData=ref(),trajectoryParametersDialog=ref(),sourcePreview=ref(),sourceOriginalPreview=ref(),sourceUpload=ref(),sourceReviewLibrary=ref(),reviewWellGroupId=ref(null),route=useRoute()
+const catalogData=ref(),trajectoryParametersDialog=ref(),sharedTrajectoryUncertainty=ref(null),sourcePreview=ref(),sourceOriginalPreview=ref(),sourceUpload=ref(),sourceReviewLibrary=ref(),reviewWellGroupId=ref(null),route=useRoute()
 const nodeTarget=ref(null),editTarget=ref(null),catalogTarget=ref(null),targetOpen=ref(false),filesOpen=ref(false),targetEditId=ref(null),targetLoading=ref(false),targetSaving=ref(false),targetRows=ref([]),targetPointRows=ref([]),targetPointLoading=ref(false),targetPointVersionId=ref(null),targetPointOpen=ref(false),targetPointSaving=ref(false),targetPointEdit=ref(null),targetForm=reactive({name:'',type:'CIRCLE',elevation:null,north:null,east:null,tvd:null,closureDistance:null,closureAzimuth:null,radius:null,longitudinalTolerance:null,lateralTolerance:null,verticalTolerance:null,axisAzimuth:0,dipAngle:0,dipDirection:0,remark:''})
 const statusLabels=Object.fromEntries(wellboreStates.map(state=>[state.value,state.label]))
 const catalogConstructionLabels={UNPLANNED:'未完成',COMPLETED:'完成',PLANNED:'已规划',DRILLING:'正在钻进',SUSPENDED:'暂停'}
@@ -343,7 +344,7 @@ async function load(){loading.value=true;try{if(!wellGroups.value.length)await l
 let contentsRequest=0
 async function loadContents(){
  const ticket=++contentsRequest,n=selectedNode.value;if(!n)return
- contentLoading.value=true;inlineDetail.value=null;engineeringData.value={basic:{}};trainingRequest++;trainingLoading.value=false;trainingDataset.value={status:'',rows:[],total:0};total.value=0;fileSelection.value=[]
+ contentLoading.value=true;inlineDetail.value=null;sharedTrajectoryUncertainty.value=null;engineeringData.value={basic:{}};trainingRequest++;trainingLoading.value=false;trainingDataset.value={status:'',rows:[],total:0};total.value=0;fileSelection.value=[]
  try{
   if(n.node_type==='BLOCK'){
    children.value=nodes.value.filter(x=>Number(x.parent_id)===Number(n.node_id));files.value=[];trajectoryVersions.value=[]
@@ -355,8 +356,8 @@ async function loadContents(){
   if(n.node_type==='WELLBORE'){
    const kind=activeTab.value==='surveyData'?'ACTUAL':(['designNodes','designDetails'].includes(activeTab.value)?'DESIGN':'')
    const current=trajectoryVersions.value.filter(x=>x.trajectory_kind===kind).sort((a,b)=>Number(b.is_current)-Number(a.is_current)||Number(b.version_no)-Number(a.version_no))[0]
-   const [data,detail]=await Promise.all([engineeringTableData(p,n.wellbore_id,current?.survey_version_id),current?trajectoryVersion(p,current.survey_version_id):null]);if(ticket!==contentsRequest)return
-   engineeringData.value=data;inlineDetail.value=detail
+   const [data,detail,uncertainty]=await Promise.all([engineeringTableData(p,n.wellbore_id,current?.survey_version_id),current?trajectoryVersion(p,current.survey_version_id):null,activeTab.value==='trajectoryParameters'?boreTrajectoryUncertainty(p,n.wellbore_id):null]);if(ticket!==contentsRequest)return
+   engineeringData.value=data;inlineDetail.value=detail;sharedTrajectoryUncertainty.value=uncertainty
    if(activeTab.value==='trainingDataset')await loadTrainingDataset()
    if(['targetData','designNodes','designDetails'].includes(activeTab.value))await loadTargets()
    if(['targetPoints','surveyData'].includes(activeTab.value))await loadTargetPoints()
@@ -527,12 +528,7 @@ function trajectoryKindLabel(value){return {DESIGN:'设计轨道',ACTUAL:'实钻
 function phaseLabel(value){return {PLAN:'设计',DESIGN:'设计',ACTUAL:'实钻',PROTOTYPE:'方案草稿',DOCUMENT:'工程资料'}[value]||value||'—'}
 function numberText(value){return value==null?'—':Number(value).toFixed(2)}
 function showTrajectoryVersion(row){catalogData.value.show(row)}
-async function showTrajectoryParameters(row){
-  try{
-    const detail=await trajectoryVersion(managementWellGroupId.value,row.survey_version_id)
-    trajectoryParametersDialog.value?.show(detail)
-  }catch(e){ElMessage.error(message(e))}
-}
+function showTrajectoryParameters(){const bore=Number(selectedNode.value?.wellbore_id);if(bore)trajectoryParametersDialog.value?.show(bore,currentTrajectoryVersionId.value)}
 async function loadTrajectoryParameters(){await loadContents()}
 function canPatchSource(row){const name=String(row.original_name||'').toLowerCase();return /\.(xlsx|xlsm|xls|docx|csv|tsv|txt|asc|dat|mwd|survey|xml|witsml)$/.test(name)||!name.includes('.')}
 function trajectoryExportName(row){const original=String(row.original_name||'trajectory');const dot=original.lastIndexOf('.');const suffix=dot>0&&dot<original.length-1?original.slice(dot):'';const well=String(row.well_name||row.wellbore_name||row.wellbore_code||'井眼').replace(/[\\/:*?"<>|]/g,'_');const type=row.trajectory_kind==='DESIGN'?'设计方案':'实测测斜';return `${well}_${type}_${row.version_no||1}${suffix}`}

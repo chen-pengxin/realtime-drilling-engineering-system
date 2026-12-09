@@ -82,11 +82,11 @@ def recognize(p):
     known=bool(p.native_options.get('known_collision_risk'))
     if not context:
         if known:return {'scene':'COLLISION','requires_adjustment':True,'collision_risk':True,'assessment_basis':'CONFIRMED_COLLISION','reason':'已确认的井段存在碰撞风险'}
-        return {'scene':'PENDING','requires_adjustment':False,'collision_risk':None,'reason':'等待模型预测、设计轨迹及Np终点评价'}
+        return {'scene':'PENDING','requires_adjustment':False,'collision_risk':None,'reason':'等待模型预测、设计轨迹及所选预测范围终点评价'}
     audit=evaluate(context,p.start_md)
     anchor=context.get('last_measured_station')
     if anchor:p=p.model_copy(update={'start_'+k:float(anchor[k]) for k in ('md','north','east','tvd','inclination','azimuth')})
-    end=audit['prediction_window']['trend_end_md']
+    end=audit['prediction_window']['selected_end_md']
     predicted=[r for r in context['predicted_stations'] if p.start_md<float(r['md'])<end-1e-6]
     predicted.append(audit['predicted_endpoint'])
     collision,nearest=_future_collision(p,predicted) if p.obstacles else (False,math.inf)

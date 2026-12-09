@@ -97,6 +97,20 @@ public class AlarmCenterController {
     return result;
   }
 
+  @GetMapping("/daily-report-range")
+  @RequiresPermissions("drilling:alerts:list")
+  public Map<String,Object> dailyReportRange(@RequestParam Long wellGroupId,@RequestParam Long wellboreId,
+      @RequestParam Long surveyVersionId,@RequestParam String date){
+    s.access(wellGroupId);final LocalDate reportDate;
+    try{reportDate=LocalDate.parse(date);}catch(RuntimeException error){throw new IllegalArgumentException("日报日期格式应为 YYYY-MM-DD");}
+    Integer eligible=s.jdbc.queryForObject("SELECT COUNT(*) FROM drilling_well_group_wellbore x JOIN drilling_trajectory_version v ON v.wellbore_id=x.wellbore_id WHERE x.well_group_id=? AND x.wellbore_id=? AND v.survey_version_id=? AND v.trajectory_kind='ACTUAL'",Integer.class,wellGroupId,wellboreId,surveyVersionId);
+    if(eligible==null||eligible!=1)throw new IllegalArgumentException("日报范围必须是所选井组内的实钻轨迹版本");
+    var rows=s.jdbc.queryForList("SELECT MIN(st.md) from_md,MAX(st.md) to_md,COUNT(*) point_count FROM drilling_trajectory_station st WHERE st.survey_version_id=? AND LEFT(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(st.raw_json,'$.observed_at')),JSON_UNQUOTE(JSON_EXTRACT(st.raw_json,'$.timestamp')),JSON_UNQUOTE(JSON_EXTRACT(st.raw_json,'$.date')),''),10)=?",surveyVersionId,reportDate.toString());
+    Map<String,Object> result=new LinkedHashMap<>();result.put("date",reportDate.toString());result.put("wellboreId",wellboreId);result.put("surveyVersionId",surveyVersionId);
+    if(!rows.isEmpty()){Object from=rows.get(0).get("from_md"),to=rows.get(0).get("to_md");if(from instanceof Number)result.put("fromMd",from);if(to instanceof Number)result.put("toMd",to);result.put("pointCount",rows.get(0).get("point_count"));}
+    return result;
+  }
+
   @GetMapping("/processing")
   @RequiresPermissions(value={"drilling:alerts:list","drilling:plan:run"},logical=Logical.OR)
   public Map<String,Object> processing(@RequestParam Long wellGroupId,@RequestParam Long wellboreId,@RequestParam(required=false) Long alarmId){

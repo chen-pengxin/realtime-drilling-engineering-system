@@ -247,9 +247,16 @@ public class EngineeringConfigController
             double timeout = number(prediction, "timeoutSeconds", 1.0);
             if (!Double.isFinite(timeout) || timeout < 1 || timeout > 300 || timeout != Math.rint(timeout))
                 throw new IllegalArgumentException("prediction.timeoutSeconds must be an integer between 1 and 300");
-            double trainingThreshold=number(prediction,"minimumNewSamples",10000);
-            if(!Double.isFinite(trainingThreshold)||trainingThreshold<1||trainingThreshold>10000||trainingThreshold!=Math.rint(trainingThreshold))
-                throw new IllegalArgumentException("prediction.minimumNewSamples must be an integer between 1 and 10000");
+            try {
+                java.math.BigInteger trainingThreshold = new java.math.BigDecimal(
+                    String.valueOf(prediction.containsKey("minimumNewSamples")
+                        ? prediction.get("minimumNewSamples") : 10000))
+                    .toBigIntegerExact();
+                if (trainingThreshold.compareTo(java.math.BigInteger.ONE) <= 0)
+                    throw new ArithmeticException();
+            } catch (RuntimeException invalidThreshold) {
+                throw new IllegalArgumentException("prediction.minimumNewSamples must be an integer greater than 1");
+            }
             double trainingInterval=number(prediction,"trainingIntervalSeconds",300);
             if(!Double.isFinite(trainingInterval)||trainingInterval<10||trainingInterval>86400||trainingInterval!=Math.rint(trainingInterval))
                 throw new IllegalArgumentException("prediction.trainingIntervalSeconds must be an integer between 10 and 86400");
@@ -264,6 +271,9 @@ public class EngineeringConfigController
             String alert = String.valueOf(defaultIfNull(prediction.get("alertMinimumLevel"), "YELLOW")).toUpperCase();
             if (!List.of("YELLOW", "ORANGE", "RED").contains(alert))
                 throw new IllegalArgumentException("prediction.alertMinimumLevel must be YELLOW, ORANGE or RED");
+            String alarmTone=String.valueOf(defaultIfNull(prediction.get("alarmTone"),"TRIPLE")).toUpperCase();
+            if(!List.of("TRIPLE","DOUBLE","LOW").contains(alarmTone))
+                throw new IllegalArgumentException("prediction.alarmTone must be TRIPLE, DOUBLE or LOW");
             Object script = prediction.get("templateRuntimePath");
             if (script != null && (!String.valueOf(script).isBlank() && (!String.valueOf(script).endsWith(".py") || String.valueOf(script).contains("..") || String.valueOf(script).startsWith("/"))))
                 throw new IllegalArgumentException("prediction.templateRuntimePath must be a safe relative .py path");

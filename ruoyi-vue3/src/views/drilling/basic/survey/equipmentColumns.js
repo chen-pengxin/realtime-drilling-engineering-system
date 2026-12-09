@@ -34,7 +34,7 @@ export function engineeringDisplayColumns(group,rows=[]){
   ...(rows.some(r=>r.observation_date)?[{key:'observation_date',label:'观察日期',width:150}]:[]),
   ...(rows.some(r=>r.source_values)?[{key:'source_values',label:'原件保留值',width:240,formatter:v=>Object.entries(v||{}).map(([key,value])=>`${label(key)}：${value}`).join('；')}]:[]),
   ...(rows.some(r=>r._unit_corrections?.length)?[{key:'_unit_corrections',label:'单位纠正记录',width:260,formatter:v=>(v||[]).map(i=>`${label(i.field)}：${i.unit} → ${i.resolved_unit}`).join('；')}]:[]),
-  ...(rows.some(r=>r.data_role)?[{key:'data_role',label:'资料类别',width:110}]:[]),
+  ...(!flatColumns(columns).some(c=>c.key==='data_role')&&rows.some(r=>r.data_role)?[{key:'data_role',label:'阶段',width:110}]:[]),
   ...(rows.some(r=>r._source_count)?[{key:'_source_count',label:'来源记录数',width:110}]:[]),
   ...(rows.some(r=>Object.keys(r._conflicts||{}).length)?[{key:'_merge_status',label:'合并状态',width:120}]:[])]
 }

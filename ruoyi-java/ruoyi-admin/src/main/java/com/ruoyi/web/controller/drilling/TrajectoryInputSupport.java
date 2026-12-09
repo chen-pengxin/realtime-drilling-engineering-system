@@ -33,7 +33,7 @@ public class TrajectoryInputSupport {
   // can opt out of the authorization performed by version().
   Map<String,Object> versionForAutomation(Long wellGroupId,Long version) {
     var rows=db.queryForList("""
-      SELECT t.*,s.well_id,s.import_mode,s.source_format,s.quality_summary_json AS realtime_quality_summary,b.wellbore_name,b.engineering_status,w.status AS well_status,t.trajectory_version_no AS version_no FROM drilling_trajectory_version t
+      SELECT t.*,s.well_id,s.import_mode,s.source_format,s.quality_summary_json AS realtime_quality_summary,b.wellbore_name,b.engineering_status,b.reference_json AS wellbore_reference_json,w.status AS well_status,t.trajectory_version_no AS version_no FROM drilling_trajectory_version t
       JOIN drilling_trajectory_version s ON s.survey_version_id=t.survey_version_id
       JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id
       JOIN drilling_well w ON w.well_id=b.well_id
@@ -45,7 +45,7 @@ public class TrajectoryInputSupport {
     // quality_status records import/calculation usability. It is not a
     // separate quality-management module, but the neighbor selector and
     // task pages expose only READY and source-confirmed versions.
-    v.put("reference",SourceRegistryController.obj(v.get("reference_json")));
+    v.put("reference",SurveyVersionMetadata.effectiveReference(SourceRegistryController.obj(v.get("reference_json")),SourceRegistryController.obj(v.get("wellbore_reference_json"))));
     // Membership and version status are checked above on every use. Only
     // immutable station geometry is cached, never authorization or heads.
     var stations=storedCache.readOnly(String.valueOf(version));
@@ -66,7 +66,7 @@ public class TrajectoryInputSupport {
   Map<Long,Map<String,Object>> versionsForAutomation(Long field,Collection<Long> ids){
     if(ids.isEmpty())return Map.of();
     var unique=new LinkedHashSet<>(ids);var parameters=new ArrayList<Object>();parameters.add(field);parameters.addAll(unique);
-    var rows=db.queryForList("SELECT t.*,s.well_id,s.import_mode,s.source_format,s.quality_summary_json AS realtime_quality_summary,b.wellbore_name,b.engineering_status,w.status AS well_status,t.trajectory_version_no AS version_no FROM drilling_trajectory_version t JOIN drilling_trajectory_version s ON s.survey_version_id=t.survey_version_id JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.well_group_id=? AND t.survey_version_id IN ("+String.join(",",Collections.nCopies(unique.size(),"?"))+")",parameters.toArray());
+    var rows=db.queryForList("SELECT t.*,s.well_id,s.import_mode,s.source_format,s.quality_summary_json AS realtime_quality_summary,b.wellbore_name,b.engineering_status,b.reference_json AS wellbore_reference_json,w.status AS well_status,t.trajectory_version_no AS version_no FROM drilling_trajectory_version t JOIN drilling_trajectory_version s ON s.survey_version_id=t.survey_version_id JOIN drilling_wellbore b ON b.wellbore_id=t.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.well_group_id=? AND t.survey_version_id IN ("+String.join(",",Collections.nCopies(unique.size(),"?"))+")",parameters.toArray());
     if(rows.size()!=unique.size())throw new IllegalArgumentException("所选轨迹版本不属于当前井场");
     var stations=new HashMap<Long,List<Map<String,Object>>>();
     // Retain this request's immutable references before other workers can
@@ -76,7 +76,7 @@ public class TrajectoryInputSupport {
     if(!missing.isEmpty())for(var row:db.queryForList("SELECT survey_version_id,md,inclination,azimuth,north,east,tvd FROM drilling_trajectory_station WHERE survey_version_id IN ("+String.join(",",Collections.nCopies(missing.size(),"?"))+") ORDER BY survey_version_id,md",missing.toArray()))stations.computeIfAbsent(SourceRegistryController.id(row.remove("survey_version_id")),key->new ArrayList<>()).add(row);
     for(Long id:missing)storedCache.put(String.valueOf(id),stations.getOrDefault(id,List.of()));
     var result=new LinkedHashMap<Long,Map<String,Object>>();
-    for(var row:rows){RealtimeDataVersions.decorate(row);Long id=SourceRegistryController.id(row.get("survey_version_id"));row.put("reference",SourceRegistryController.obj(row.get("reference_json")));row.put("stations",stations.getOrDefault(id,List.of()));result.put(id,row);}
+    for(var row:rows){RealtimeDataVersions.decorate(row);Long id=SourceRegistryController.id(row.get("survey_version_id"));row.put("reference",SurveyVersionMetadata.effectiveReference(SourceRegistryController.obj(row.get("reference_json")),SourceRegistryController.obj(row.get("wellbore_reference_json"))));row.put("stations",stations.getOrDefault(id,List.of()));result.put(id,row);}
     return result;
   }
 

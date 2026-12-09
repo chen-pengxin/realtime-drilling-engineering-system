@@ -1,0 +1,27 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "scenario_wells": 50,
+  "counts": {
+    "增斜": 10,
+    "降斜": 10,
+    "扭方位": 10,
+    "稳斜微调": 10,
+    "绕障": 10
+  },
+  "blocks": {
+    "模拟区块A": 13,
+    "模拟区块B": 13,
+    "模拟区块C": 12,
+    "模拟区块D": 12
+  },
+  "auxiliary_completed_obstacle_wells": 10,
+  "database_ready_designs": 50,
+  "database_ready_actuals": 50,
+  "detector_passed": 50,
+  "model_version": "attitude-cbb702ba08a74a95b4ff2d3de1bea7a6",
+  "config_version": 43,
+  "global_deviation_threshold_m": 20,
+  "normal_control_wells": 4,
+  "normal_control_scene": "NO_ADJUSTMENT",
+  "preservation_passed": true
+}

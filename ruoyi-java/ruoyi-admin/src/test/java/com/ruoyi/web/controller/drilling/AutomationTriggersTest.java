@@ -16,9 +16,9 @@ class AutomationTriggersTest {
    @Override public int update(String sql,Object... args){writes.add(sql);return 1;}
    @Override public Map<String,Object> queryForMap(String sql,Object... args){throw new AssertionError("Safe state must not create or lock a risk task");}
  }
- @Test void safeAndUnknownNeverEnqueueEvenWithBlueThreshold(){
+ @Test void safeAndUnknownNeverEnqueueEvenWithAlarmReplanningEnabled(){
    for(String level:List.of("BLUE","UNKNOWN")){
-     var db=new RecordingDb();var policy=AutomationPolicy.defaults();policy.put("replanningMinimumLevel","BLUE");
+     var db=new RecordingDb();var policy=AutomationPolicy.defaults();
      assertFalse(new AutomationTriggers(db).replan(Map.of("well_group_id",1,"wellbore_id",2),"ACTUAL",level,policy));
      assertEquals(level.equals("UNKNOWN")?0:1,db.writes.size());
      if(!db.writes.isEmpty())assertTrue(db.writes.get(0).startsWith("UPDATE "));
@@ -47,6 +47,16 @@ class AutomationTriggersTest {
    var input=Map.<String,Object>of("well_group_id",1L,"wellbore_id",2L,"survey_version_id",2L,"engineering_config_version",26L);
    assertFalse(new AutomationTriggers(db,configs).replan(input,"ACTUAL","ORANGE",p));
    assertTrue(new AutomationTriggers(db,configs).replan(input,"ACTUAL","RED",p));
+ }
+
+ @Test void automatic_replanning_respects_the_minimum_alarm_level(){
+   var cursor=Map.<String,Object>of("survey_version_id",1L,"config_version",26L,"high_count",0,"triggered",false,"last_level","BLUE");
+   var db=new JdbcTemplate(){@Override public Map<String,Object> queryForMap(String sql,Object... args){return cursor;}@Override public int update(String sql,Object... args){return 1;}};
+   var configs=new EngineeringConfigService(db){@Override boolean computationMatches(Object a,Object b,String stage){return true;}};
+   var p=AutomationPolicy.defaults();p.put("alarmMinimumLevel","ORANGE");
+   var input=Map.<String,Object>of("well_group_id",1L,"wellbore_id",2L,"survey_version_id",2L,"engineering_config_version",26L,"alarm_position","NP");
+   assertFalse(new AutomationTriggers(db,configs).replan(input,"ACTUAL","YELLOW",p));
+   assertTrue(new AutomationTriggers(db,configs).replan(input,"ACTUAL","ORANGE",p));
  }
 
 }

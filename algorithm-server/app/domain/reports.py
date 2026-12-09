@@ -12,7 +12,7 @@ from html import escape
 from typing import Any
 
 
-SECTION_LABELS = {'summary':'评价摘要','configuration_and_audit':'参数与约束审计','source_versions':'数据来源与版本','planning_profile':'1. 井剖面设计表','profile_figure':'2. 定向井轨道剖面图','collision_profile':'防碰扫描明细','risk_segments':'风险井段','network_results':'井间关系与防碰结果','daily_alarms':'防碰日报明细','planning_segments':'规划分段参数','trajectory':'轨道数据','limitations':'使用说明'}
+SECTION_LABELS = {'summary':'评价摘要','well_basic_info':'1. 井眼基本信息','anti_collision_scan':'2. 井轨道防碰扫描数据','anti_collision_safety_plot':'3. 邻井防碰安全系数示意图','anti_collision_network_plot':'4. 防碰井网水平投影图','configuration_and_audit':'参数与约束审计','source_versions':'数据来源与版本','planning_profile':'1. 井剖面设计表','profile_figure':'2. 定向井轨道剖面图','collision_profile':'防碰扫描明细','risk_segments':'风险井段','network_results':'井间关系与防碰结果','daily_alarms':'防碰日报明细','planning_segments':'规划分段参数','trajectory':'轨道数据','limitations':'使用说明'}
 FIELD_LABELS = {'key':'字段','parameter':'参数','value':'数值','md':'MD (m)','neighbor_md':'邻井 MD (m)','center_distance':'中心距 (m)','horizontal_distance':'水平距 (m)','normal_distance':'法面距 (m)','sf':'分离系数 SF','risk_level':'风险等级','error_envelope_radius':'误差包络 (m)','net_distance':'净距 (m)','start_md':'起点 MD (m)','end_md':'终点 MD (m)','min_center_distance':'最小中心距 (m)','min_sf':'最小 SF','point_count':'测点数','neighbor_well_id':'邻井 ID','neighbor_survey_version_id':'邻井版本 ID','min_distance':'最小中心距 (m)','operating_sf':'最小 SF','operating_risk_level':'综合风险','reference_md':'正钻井 MD (m)','segment_no':'段号','segment_length':'段长 (m)','dogleg_deg_per_30m':'狗腿度 (°/30m)','toolface_deg':'工具面 (°)','toolface':'工具面 (°)','sliding_ratio':'滑动比例','composite_ratio':'复合比例','constraint_status':'约束状态','toolface_change_deg':'工具面变化 (°)','north':'N (m)','east':'E (m)','tvd':'TVD (m)','inclination':'井斜 (°)','azimuth':'方位 (°)','limitation':'说明'}
 FIELD_LABELS.update({'normal_distance':'法面投影距 (m)','status':'计算状态','solver':'求解器','total_length':'轨迹总长度 (m)','terminal_error':'终端位置误差 (m)','target_error':'中靶误差 (m)','elapsed_seconds':'计算耗时 (s)','iterations':'迭代次数','constraint_violations':'未满足的约束','best_effort':'近似不可行方案','failure_reason':'失败原因','report_scope':'报告类型','solver_metadata':'求解信息','actual_solver':'实际求解器','engine':'数值引擎','objective':'优化目标','constraint_audit':'约束复核','feasible':'方案可行','position_error_m':'位置误差 (m)','inclination_error_deg':'井斜误差 (°)','azimuth_error_deg':'方位误差 (°)','tangent_direction_error_deg':'切向误差 (°)','minimum_scaled_constraint':'最小归一化约束裕量','minimum_sf':'最小分离系数 SF','sf_threshold':'分离系数阈值','sf_margin':'分离系数裕量','minimum_centerline_distance_m':'最小中心距 (m)','centerline_minimum_m':'中心距下限 (m)','centerline_margin_m':'中心距裕量 (m)','verification':'复核方法','input_versions':'输入测斜版本','reference_version':'正钻井版本','wellbore':'井眼','neighbors':'邻井版本','error_model':'误差模型','normal_distance_definition':'法面投影距定义','mode':'评价方法','interpolation_method':'轨迹插值方法','geometry_tolerance_m':'圆弧离散容差 (m)','date':'日期','total':'报警数量','alarm_id':'报警编号','well_code':'井号','well_name':'井名','wellbore_code':'井眼代码','wellbore_name':'井眼名','alarm_code':'报警类型','severity':'报警等级','message':'报警内容','created_at':'触发时间','acknowledged_by':'确认人','acknowledged_at':'确认时间','resolved_by':'解除人','resolved_at':'解除时间','popup_requested':'弹窗提示','sound_requested':'声音提示','replanning_job_id':'再规划任务编号','data_source':'数据来源','task_id':'评价任务编号'})
 
@@ -363,6 +363,11 @@ def _safe_value(value: Any) -> str:
     return json.dumps(value,ensure_ascii=False) if isinstance(value,dict) else str(value)
 
 
+def _finite(value: Any) -> bool:
+    try:return value is not None and math.isfinite(float(value))
+    except (TypeError,ValueError):return False
+
+
 def _office_title(title: str) -> str:
     """Return a readable office title when the headless renderer lacks CJK glyphs."""
     return title
@@ -389,6 +394,29 @@ def _structured_sections(payload: dict[str, Any]) -> list[tuple[str, list[str], 
             [[FIELD_LABELS.get(key,key), _safe_value(value)] for key, value in payload.items() if key not in repeated_keys and not isinstance(value,(dict,list,tuple))],
         )
     ]
+    if payload.get('report_scope') in {'ANTI_COLLISION_NETWORK_REPORT','ANTI_COLLISION_DAILY_REPORT'}:
+        from .planning_report import _collision_pairs
+        bore=payload.get('wellbore') if isinstance(payload.get('wellbore'),dict) else {}
+        reference=payload.get('reference') if isinstance(payload.get('reference'),dict) else {}
+        basic=[]
+        for key,value in list(bore.items())+list(reference.items()):
+            if key in {'stations','trajectory','metadata','reference_json'} or isinstance(value,(dict,list,tuple)):continue
+            basic.append([_parameter_label(key),_safe_value(value)])
+        sections.append(('well_basic_info',['parameter','value'],basic))
+        collision=payload.get('collision_evaluation') if isinstance(payload.get('collision_evaluation'),dict) else {}
+        pairs=_collision_pairs(collision)
+        scan_rows=[]
+        for pair_index,pair in enumerate(pairs):
+            neighbor=pair.get('neighbor_name') or pair.get('neighbor_well_id') or f'邻井{pair_index+1}'
+            profile=pair.get('profile') or []
+            if not profile and payload.get('report_scope') != 'ANTI_COLLISION_DAILY_REPORT':
+                scan_rows.append([neighbor,pair.get('neighbor_well_id'),None,pair.get('neighbor_md'),pair.get('min_distance',pair.get('center_distance')),pair.get('horizontal_distance'),pair.get('normal_distance'),pair.get('operating_sf',pair.get('sf')),pair.get('operating_risk_level',pair.get('risk_level'))])
+            for point in profile:
+                if not isinstance(point,dict):continue
+                scan_rows.append([neighbor,pair.get('neighbor_well_id'),point.get('md'),point.get('neighbor_md'),point.get('center_distance'),point.get('horizontal_distance'),point.get('normal_distance'),point.get('sf',point.get('operating_sf')),point.get('risk_level',point.get('operating_risk_level'))])
+        sections.append(('anti_collision_scan',['neighbor_name','neighbor_well_id','md','neighbor_md','center_distance','horizontal_distance','normal_distance','sf','risk_level'],scan_rows))
+        sections.append(('anti_collision_safety_plot',['neighbor_name','md','sf'],[]))
+        sections.append(('anti_collision_network_plot',['neighbor_name','reference_north','reference_east','neighbor_north','neighbor_east'],[]))
     metadata=[]
     sources=[]
     def flatten(value, prefix='', destination=None):
@@ -427,7 +455,7 @@ def _structured_sections(payload: dict[str, Any]) -> list[tuple[str, list[str], 
         columns = ["neighbor_well_id", "neighbor_survey_version_id", "min_distance", "horizontal_distance", "normal_distance", "operating_sf", "operating_risk_level", "reference_md", "neighbor_md"]
         sections.append(("network_results", columns, [[row.get(column) for column in columns] for row in results if isinstance(row, dict)]))
     daily_alarms = payload.get("daily_alarms")
-    if isinstance(daily_alarms, (list, tuple)):
+    if isinstance(daily_alarms, (list, tuple)) and payload.get('report_scope') not in {'ANTI_COLLISION_NETWORK_REPORT','ANTI_COLLISION_DAILY_REPORT'}:
         columns = ["alarm_id", "well_code", "well_name", "wellbore_code", "wellbore_name", "alarm_code", "severity", "status", "message", "created_at", "acknowledged_by", "acknowledged_at", "resolved_by", "resolved_at", "popup_requested", "sound_requested", "replanning_job_id", "data_source", "task_id"]
         sections.append(("daily_alarms", columns, [[row.get(column) for column in columns] for row in daily_alarms if isinstance(row, dict)]))
     segments = payload.get("segments")
@@ -454,6 +482,177 @@ def _structured_sections(payload: dict[str, Any]) -> list[tuple[str, list[str], 
         order=['summary','planning_profile','profile_figure','collision_profile','risk_segments','network_results','planning_segments','trajectory','configuration_and_audit','source_versions','limitations']
         sections.sort(key=lambda section: order.index(section[0]) if section[0] in order else len(order))
     return sections
+
+
+def _anticollision_snapshot(payload: dict[str, Any]) -> dict[str, Any]:
+    from .planning_report import _collision_pairs
+    collision=payload.get('collision_evaluation') if isinstance(payload.get('collision_evaluation'),dict) else {}
+    raw_pairs=_collision_pairs(collision)
+    if not raw_pairs:
+        raw_pairs=payload.get('results') or payload.get('pairs') or []
+    neighbor_names={}
+    for item in payload.get('neighbors') or []:
+        if not isinstance(item,dict):continue
+        identity=item.get('neighbor_well_id',item.get('well_id',item.get('wellbore_id')))
+        if identity is not None:neighbor_names[str(identity)]=item.get('wellbore_name') or item.get('well_name') or item.get('well_code') or item.get('name')
+    pairs=[];seen=set()
+    for index,value in enumerate(raw_pairs):
+        if not isinstance(value,dict):continue
+        pair=dict(value);identity=pair.get('neighbor_well_id',pair.get('well_id'))
+        pair['neighbor_well_id']=identity
+        pair['neighbor_name']=pair.get('neighbor_name') or neighbor_names.get(str(identity)) or f'邻井{index+1}'
+        pair['profile']=pair.get('profile') or pair.get('points') or []
+        pairs.append(pair)
+        if identity is not None:seen.add(str(identity))
+    for item in payload.get('neighbors') or []:
+        if not isinstance(item,dict):continue
+        identity=item.get('neighbor_well_id',item.get('well_id',item.get('wellbore_id')))
+        if identity is None or str(identity) in seen:continue
+        pairs.append({'neighbor_well_id':identity,'neighbor_name':item.get('wellbore_name') or item.get('well_name') or item.get('well_code') or f'邻井{identity}','profile':[],'screening_status':item.get('screening_status')})
+    result=dict(payload)
+    result['collision_evaluation']={**collision,'pairs':pairs,
+        'minimum_sf':collision.get('minimum_sf',payload.get('minimum_sf')),
+        'min_distance':collision.get('min_distance',payload.get('min_distance'))}
+    result.setdefault('trajectory',payload.get('stations') or [])
+    return result
+
+
+def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suffix: str) -> Path:
+    from .planning_report import _figures,_collision_horizontal_figure
+    handle=tempfile.NamedTemporaryFile(suffix=suffix,delete=False)
+    path=Path(handle.name)
+    handle.close()
+    snapshot=_anticollision_snapshot(payload)
+    from .planning_report import _collision_report_rows
+    pairs=snapshot['collision_evaluation']['pairs']
+    scan_rows=[]
+    for pair in pairs:
+        points=pair.get('profile') or []
+        if points:
+            for point in points:
+                if isinstance(point,dict):scan_rows.append({'neighbor_name':pair.get('neighbor_name'),'neighbor_well_id':pair.get('neighbor_well_id'),**point})
+        elif snapshot.get('report_scope') != 'ANTI_COLLISION_DAILY_REPORT':
+            scan_rows.append({'neighbor_name':pair.get('neighbor_name'),'neighbor_well_id':pair.get('neighbor_well_id'),'screening_status':pair.get('screening_status'),'risk_level':pair.get('operating_risk_level',pair.get('risk_level')),'sf':pair.get('operating_sf',pair.get('sf')),'center_distance':pair.get('min_distance',pair.get('center_distance'))})
+    scan_rows.sort(key=lambda row:(str(row.get('neighbor_name','')),float(row.get('md')) if _finite(row.get('md')) else math.inf))
+    bore=payload.get('wellbore') if isinstance(payload.get('wellbore'),dict) else {}
+    reference=payload.get('reference') if isinstance(payload.get('reference'),dict) else {}
+    basic_rows=[]
+    for key,value in list(bore.items())+list(reference.items()):
+        if key in {'stations','trajectory','metadata','reference_json'} or isinstance(value,(dict,list,tuple)):continue
+        basic_rows.append([_field_label(key,'well_basic_info'),_safe_value(value)])
+    if snapshot.get('report_scope')=='ANTI_COLLISION_DAILY_REPORT':
+        basic_rows.extend([
+            ['评价日期',_safe_value(snapshot.get('date'))],
+            ['评价范围',f"当日新增井段 MD {snapshot.get('from_md') if snapshot.get('from_md') is not None else '—'} 至 {snapshot.get('to_md') if snapshot.get('to_md') is not None else '—'} m"],
+            ['当日新增测点数',_safe_value(snapshot.get('point_count',0))],
+        ])
+    else:
+        basic_rows.append(['评价范围','全井实钻轨迹（井口至当前测点）'])
+        trajectory=snapshot.get('trajectory') or snapshot.get('stations') or []
+        if trajectory:
+            latest=max((row for row in trajectory if isinstance(row,dict) and _finite(row.get('md'))),key=lambda row:float(row['md']),default=None)
+            if latest is not None:basic_rows.append(['当前测点 MD（m）',_safe_value(latest.get('md'))])
+    headers=['neighbor_name','neighbor_well_id','md','neighbor_md','center_distance','horizontal_distance','normal_distance','sf','risk_level']
+    section_names=['1. 井眼基本信息','2. 井轨道防碰扫描数据','3. 邻井防碰安全系数示意图','4. 防碰井网水平投影图']
+    figures=[]
+    with tempfile.TemporaryDirectory(prefix='anticollision-report-') as temp:
+        folder=Path(temp)
+        _vertical,_horizontal,sf_figure=_figures(snapshot,folder)
+        horizontal_figure=_collision_horizontal_figure(snapshot,folder/'network-horizontal.png')
+        figures=[sf_figure,horizontal_figure]
+        if fmt=='xlsx':
+            try:
+                from openpyxl import Workbook
+                from openpyxl.styles import Alignment,Font,PatternFill
+                from openpyxl.utils import get_column_letter
+                from openpyxl.chart import ScatterChart,Series,Reference
+            except ImportError as error:raise RuntimeError('缺少 openpyxl，无法生成 Excel 防碰报告') from error
+            workbook=Workbook();basic=workbook.active;basic.title='井眼基本信息';basic.append([title]);basic.append(['项目','内容'])
+            for row in basic_rows:basic.append(row)
+            scan=workbook.create_sheet('井轨道防碰扫描数据');scan.append([section_names[1]]);scan.append([_field_label(key,'anti_collision_scan') for key in headers])
+            for row in scan_rows:scan.append([row.get(key) if isinstance(row.get(key),(int,float)) else _safe_value(row.get(key)) for key in headers])
+            for sheet in (basic,scan):
+                sheet.freeze_panes='A3';sheet.row_dimensions[1].height=28
+                sheet.cell(1,1).font=Font(bold=True,size=14,color='1F4E78')
+                for cell in sheet[2]:cell.font=Font(bold=True,color='FFFFFF');cell.fill=PatternFill('solid',fgColor='1F4E78');cell.alignment=Alignment(wrap_text=True)
+                for col in range(1,sheet.max_column+1):sheet.column_dimensions[get_column_letter(col)].width=min(48,max(16,max(len(str(sheet.cell(r,col).value or '')) for r in range(1,min(sheet.max_row,150)+1))+3))
+            sf_data=workbook.create_sheet('SF曲线数据');sf_data.append(['MD (m)','SF','邻井'])
+            row_no=2;series_meta=[]
+            for pair in pairs:
+                start=row_no
+                for point in pair.get('profile') or []:
+                    sf=point.get('sf',point.get('operating_sf')) if isinstance(point,dict) else None
+                    md=point.get('md') if isinstance(point,dict) else None
+                    if not _finite(sf) or not _finite(md):continue
+                    sf_data.append([float(md),float(sf),pair.get('neighbor_name')]);row_no+=1
+                if row_no>start:series_meta.append((start,row_no-1,pair.get('neighbor_name')))
+            safety=workbook.create_sheet('邻井防碰安全系数示意图');safety.append([section_names[2]])
+            chart=ScatterChart();chart.title=section_names[2];chart.x_axis.title='本井 MD (m)';chart.y_axis.title='SF';chart.height=12;chart.width=24
+            for start,end,name in series_meta:
+                x=Reference(sf_data,min_col=1,min_row=start,max_row=end);y=Reference(sf_data,min_col=2,min_row=start,max_row=end)
+                series=Series(y,x,title=name or '邻井');chart.series.append(series)
+            safety.add_chart(chart,'A3')
+            xy=workbook.create_sheet('井网水平投影数据');xy.append(['参考井 N','参考井 E','邻井 N','邻井 E','邻井'])
+            row_no=2;xy_meta=[]
+            for pair in pairs:
+                start=row_no
+                for point in pair.get('profile') or []:
+                    ref=point.get('reference_point');neighbor=point.get('neighbor_point')
+                    if not (isinstance(ref,(list,tuple)) and len(ref)>=2 and isinstance(neighbor,(list,tuple)) and len(neighbor)>=2):continue
+                    xy.append([ref[0],ref[1],neighbor[0],neighbor[1],pair.get('neighbor_name')]);row_no+=1
+                if row_no>start:xy_meta.append((start,row_no-1,pair.get('neighbor_name')))
+            network=workbook.create_sheet('防碰井网水平投影图');network.append([section_names[3]])
+            scatter=ScatterChart();scatter.title=section_names[3];scatter.x_axis.title='N (m)';scatter.y_axis.title='E (m)';scatter.height=12;scatter.width=24
+            for start,end,name in xy_meta:
+                xs=Reference(xy,min_col=1,min_row=start,max_row=end);ys=Reference(xy,min_col=2,min_row=start,max_row=end)
+                scatter.series.append(Series(ys,xs,title=f'{name or "邻井"}（本井）'))
+                xs=Reference(xy,min_col=3,min_row=start,max_row=end);ys=Reference(xy,min_col=4,min_row=start,max_row=end)
+                scatter.series.append(Series(ys,xs,title=f'{name or "邻井"}（邻井）'))
+            network.add_chart(scatter,'A3');workbook.save(path)
+            return path
+        if fmt=='docx':
+            try:
+                from docx import Document
+                from docx.shared import Inches,Pt
+                from docx.oxml import OxmlElement
+                from docx.oxml.ns import qn
+            except ImportError as error:raise RuntimeError('缺少 python-docx，无法生成 Word 防碰报告') from error
+            document=Document();normal=document.styles['Normal'];normal.font.size=Pt(8)
+            for style_name in ('Normal','Title','Heading 1','Heading 2'):
+                style=document.styles[style_name];style.font.name=os.getenv('DRILLING_REPORT_FONT') or 'Arial Unicode MS';style._element.get_or_add_rPr().get_or_add_rFonts().set(qn('w:eastAsia'),style.font.name)
+            document.add_heading(title,0);document.add_heading(section_names[0],1)
+            table=document.add_table(rows=1,cols=2);table.style='Table Grid';table.rows[0].cells[0].text='项目';table.rows[0].cells[1].text='内容'
+            for key,value in basic_rows:
+                cells=table.add_row().cells;cells[0].text=str(key);cells[1].text=str(value)
+            document.add_heading(section_names[1],1);table=document.add_table(rows=1,cols=len(headers));table.style='Table Grid'
+            for cell,key in zip(table.rows[0].cells,headers):cell.text=_field_label(key,'anti_collision_scan')
+            for row in scan_rows:
+                cells=table.add_row().cells
+                for cell,key in zip(cells,headers):cell.text=_safe_value(row.get(key))
+            document.add_page_break();document.add_heading(section_names[2],1);document.add_picture(str(sf_figure),width=Inches(6.4))
+            document.add_page_break();document.add_heading(section_names[3],1);document.add_picture(str(horizontal_figure),width=Inches(6.4));document.save(path);return path
+        if fmt=='pdf':
+            try:
+                from reportlab.lib.pagesizes import A4,landscape
+                from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer,LongTable,TableStyle,Image,PageBreak
+                from reportlab.lib.styles import getSampleStyleSheet
+                from reportlab.lib import colors
+                from reportlab.pdfbase import pdfmetrics
+                from reportlab.pdfbase.cidfonts import UnicodeCIDFont
+            except ImportError as error:raise RuntimeError('缺少 ReportLab，无法生成 PDF 防碰报告') from error
+            pdfmetrics.registerFont(UnicodeCIDFont('STSong-Light'));styles=getSampleStyleSheet()
+            for style in ('Normal','Title','Heading2'):styles[style].fontName='STSong-Light'
+            document=SimpleDocTemplate(str(path),pagesize=landscape(A4),leftMargin=28,rightMargin=28,topMargin=30,bottomMargin=30,title=title)
+            story=[Paragraph(title,styles['Title']),Paragraph(section_names[0],styles['Heading2'])]
+            basic_table=LongTable([[Paragraph('项目',styles['Normal']),Paragraph('内容',styles['Normal'])]]+[[Paragraph(str(a),styles['Normal']),Paragraph(str(b),styles['Normal'])] for a,b in basic_rows],colWidths=[160,document.width-160],repeatRows=1)
+            basic_table.setStyle(TableStyle([('GRID',(0,0),(-1,-1),.4,colors.grey),('BACKGROUND',(0,0),(-1,0),colors.HexColor('#EAF0F6'))]));story.extend([basic_table,Spacer(1,8),Paragraph(section_names[1],styles['Heading2'])])
+            def cell(value):return Paragraph(escape(_safe_value(value)),styles['Normal'])
+            widths=[document.width/len(headers)]*len(headers)
+            table=LongTable([[cell(_field_label(h,'anti_collision_scan')) for h in headers]]+[[cell(row.get(h)) for h in headers] for row in scan_rows],colWidths=widths,repeatRows=1,splitInRow=1)
+            table.setStyle(TableStyle([('GRID',(0,0),(-1,-1),.35,colors.grey),('BACKGROUND',(0,0),(-1,0),colors.HexColor('#EAF0F6')),('VALIGN',(0,0),(-1,-1),'TOP')]));story.extend([table,PageBreak(),Paragraph(section_names[2],styles['Heading2']),Image(str(sf_figure),width=500,height=390),PageBreak(),Paragraph(section_names[3],styles['Heading2']),Image(str(horizontal_figure),width=500,height=390)])
+            document.build(story);return path
+        path.write_text(json.dumps({'title':title,'payload':snapshot,'sections':section_names},ensure_ascii=False,indent=2),encoding='utf-8')
+        return path
 
 
 def _write_svg_curve(path: Path, title: str, rows: list[dict[str, Any]], x_key: str, y_keys: list[str]) -> None:
@@ -498,6 +697,8 @@ def _export_single(title: str, payload: dict[str, Any], file_format: str) -> Pat
     suffix = {"xlsx": ".xlsx", "excel": ".xlsx", "docx": ".docx", "pdf": ".pdf", "json": ".json"}.get(fmt)
     if not suffix:
         raise ValueError("format must be xlsx, docx, pdf or json")
+    if payload.get('report_scope') in {'ANTI_COLLISION_NETWORK_REPORT','ANTI_COLLISION_DAILY_REPORT'}:
+        return _export_anticollision_single(title,payload,fmt,suffix)
     handle = tempfile.NamedTemporaryFile(suffix=suffix, delete=False)
     path = Path(handle.name)
     handle.close()

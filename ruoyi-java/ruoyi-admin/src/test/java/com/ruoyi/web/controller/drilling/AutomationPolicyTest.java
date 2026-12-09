@@ -37,7 +37,11 @@ class AutomationPolicyTest {
  }
  @Test void defaultsAreExplicitAndInvalidLimitsFailClosed(){
    var p=AutomationPolicy.defaults();assertTrue(AutomationPolicy.enabled(p,"enabled"));
-   assertEquals(2,AutomationPolicy.rank(p.get("replanningMinimumLevel")));
+   assertEquals(1,AutomationPolicy.rank(p.get("alarmMinimumLevel")));
+   assertFalse(p.containsKey("replanningMinimumLevel"));
+   var migrated=AutomationPolicy.from(Map.of("automation",Map.of("replanningMinimumLevel","RED")));
+   assertFalse(migrated.containsKey("replanningMinimumLevel"));
+   assertEquals("RED",migrated.get("alarmMinimumLevel"));
    assertThrows(IllegalArgumentException.class,()->AutomationPolicy.from(Map.of("automation",Map.of("maxRetries",21))));
    assertThrows(IllegalArgumentException.class,()->AutomationPolicy.from(Map.of("automation",Map.of("enabled","true"))));
    assertThrows(IllegalArgumentException.class,()->AutomationPolicy.from(Map.of("automation",Map.of("replanningCooldownSeconds",Double.NaN))));

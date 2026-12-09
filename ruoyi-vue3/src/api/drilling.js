@@ -102,6 +102,10 @@ export function collisionDailyReport(wellGroupId, date) {
   return request({ url: '/api/drilling/centers/alerts/daily-report', method: 'get', params: { wellGroupId, date } })
 }
 
+export function collisionDailyReportRange(wellGroupId, wellboreId, surveyVersionId, date) {
+  return request({ url: '/api/drilling/centers/alerts/daily-report-range', method: 'get', params: { wellGroupId, wellboreId, surveyVersionId, date } })
+}
+
 export function startPrediction(data) {
   return request({ url: '/api/drilling/predictions', method: 'post', data, timeout: 310000 })
 }

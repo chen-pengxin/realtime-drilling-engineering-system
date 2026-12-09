@@ -52,7 +52,8 @@ final class AutomationTriggers {
     boolean sameConfig=sameConfig(row,input,"COLLISION".equals(source)||"ACTUAL".equals(source)?"COLLISION":"REPLANNING_ASSESSMENT");
     int count=sameConfig?((Number)row.get("high_count")).intValue():0;
     boolean latched=sameConfig&&(Boolean.TRUE.equals(row.get("triggered"))||"1".equals(String.valueOf(row.get("triggered"))));
-    boolean high=AutomationPolicy.rank(level)>=AutomationPolicy.rank(policy.get("replanningMinimumLevel"));
+    String position=Objects.toString(input.get("alarm_position"),"MEASURED");
+    boolean high=AutomationPolicy.autoReplanEligible(policy,position,level);
     if(!high){count=0;latched=false;}else if(!Objects.equals(String.valueOf(row.get("survey_version_id")),String.valueOf(input.get("survey_version_id")))||!sameConfig||count==0)count++;
     boolean allow=high&&count>=((Number)policy.get("replanningConsecutiveResults")).intValue()&&(!"UPGRADE".equals(policy.get("replanningTriggerMode"))||!latched||(AutomationPolicy.rank(row.get("last_level"))>=0&&AutomationPolicy.rank(level)>AutomationPolicy.rank(row.get("last_level"))));
     if(allow)latched=true;
@@ -60,7 +61,11 @@ final class AutomationTriggers {
     return allow;
   }
   boolean deviation(Map<String,Object> input,boolean exceeded,Map<String,Object> policy){
-    if(!AutomationPolicy.enabled(policy,"replanningDeviationEnabled")||!AutomationPolicy.contains(policy,"replanningSources","PREDICTED"))return false;
+    String position=Objects.toString(input.get("alarm_position"),"NP");
+    // A deviation is recorded as a YELLOW engineering notice. It has no
+    // collision severity, so only the YELLOW rule may dispatch its replanning.
+    String level="YELLOW";
+    if(!AutomationPolicy.enabled(policy,"replanningEnabled")||!AutomationPolicy.contains(policy,"replanningSources","PREDICTED")||!AutomationPolicy.autoReplanEligible(policy,position,level))return false;
     String source="DEVIATION";
     db.update("INSERT IGNORE INTO drilling_automation_trigger_state(well_group_id,wellbore_id,stage,source_key) VALUES(?,?,'RISK',?)",input.get("well_group_id"),input.get("wellbore_id"),source);
     var row=db.queryForMap("SELECT * FROM drilling_automation_trigger_state WHERE well_group_id=? AND wellbore_id=? AND stage='RISK' AND source_key=? FOR UPDATE",input.get("well_group_id"),input.get("wellbore_id"),source);

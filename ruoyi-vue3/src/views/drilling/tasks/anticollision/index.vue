@@ -38,7 +38,7 @@ import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
 import request from '@/utils/request'
 import {ensureCollision} from '@/api/drillingAutomation'
-import {scanAntiCollisionNetwork,listCollisionAlarms,acknowledgeCollisionAlarm,resolveCollisionAlarm,collisionDailyReport,exportDrillingReport,exportSurvey} from '@/api/drilling'
+import {scanAntiCollisionNetwork,listCollisionAlarms,acknowledgeCollisionAlarm,resolveCollisionAlarm,collisionDailyReportRange,exportDrillingReport,exportSurvey} from '@/api/drilling'
 import {boreVersions,boreNeighbors,taskHistoryDetail,trajectoryVersion,downloadBlob} from '@/api/drillingRegistry'
 import {useTrajectoryVisibility} from '../../composables/useTrajectoryVisibility'
 import DrillingPageFrame from '../../layout/DrillingPageFrame.vue'
@@ -70,11 +70,11 @@ async function handleExport({format,sections}={}){
     catch(e){ElMessage.error(e.message||'综合工程报告导出失败')}
     return
   }
-  if(format==='status-xlsx'||format==='status-pdf'){
+  if(format==='status-xlsx'||format==='status-pdf'||format==='status-docx'){
     if(!displayNetwork.value){ElMessage.warning('请先生成防碰评价结果');return}
-    const fileFormat=format.endsWith('xlsx')?'xlsx':'pdf'
+    const fileFormat=format.endsWith('xlsx')?'xlsx':format.endsWith('docx')?'docx':'pdf'
     const wellbore=t.bore.value||{}
-    const payload={...displayNetwork.value,report_scope:'ANTI_COLLISION_NETWORK_REPORT',reference_version:t.versionId.value,wellbore,neighbors:t.selectedNeighbors.value,reference:t.detail.value?.reference||{},thresholds:threshold.value}
+    const payload={...displayNetwork.value,report_scope:'ANTI_COLLISION_NETWORK_REPORT',reference_version:t.versionId.value,wellbore,neighbors:t.selectedNeighbors.value,reference:t.detail.value?.reference||{},trajectory:t.detail.value?.stations||[],thresholds:threshold.value}
     try{
       const blob=await exportDrillingReport({well_group_id:t.wellGroupId.value,title:'防碰状态报表',format:fileFormat,payload})
       downloadBlob(blob,`${safeExportName(wellbore.well_name||t.title.value)}_防碰状态报表.${fileFormat}`)
@@ -82,11 +82,18 @@ async function handleExport({format,sections}={}){
     }catch(e){ElMessage.error(e.message||'防碰状态报表导出失败')}
     return
   }
-  if(format==='daily-xlsx'||format==='daily-pdf'){
-    const date=localDate(),fileFormat=format.endsWith('xlsx')?'xlsx':'pdf'
+  if(format==='daily-xlsx'||format==='daily-pdf'||format==='daily-docx'){
+    const date=localDate(),fileFormat=format.endsWith('xlsx')?'xlsx':format.endsWith('docx')?'docx':'pdf'
     try{
-      const daily=await collisionDailyReport(t.wellGroupId.value,date)
-      const payload={report_scope:'ANTI_COLLISION_DAILY_REPORT',date:daily.date||date,total:daily.total??(daily.rows||[]).length,daily_alarms:daily.rows||[]}
+      if(!displayNetwork.value||!t.boreId.value||!t.versionId.value)throw Error('请先选择实钻井眼并完成防碰扫描')
+      const daily=await collisionDailyReportRange(t.wellGroupId.value,t.boreId.value,t.versionId.value,date)
+      const from=Number(daily.fromMd),to=Number(daily.toMd),hasRange=daily.pointCount>0&&Number.isFinite(from)&&Number.isFinite(to)
+      const base=displayNetwork.value,collision=base.collision_evaluation||{},rawPairs=collision.pairs||collision.results||base.results||base.pairs||[]
+      const neighbors=t.selectedNeighbors.value||[]
+      const pairs=rawPairs.map(pair=>{const profile=pair.profile||pair.points||[];return {...pair,profile:hasRange?profile.filter(point=>Number.isFinite(Number(point.md))&&Number(point.md)>=from&&Number(point.md)<=to):[]}})
+      const known=new Set(pairs.map(pair=>String(pair.neighbor_well_id??pair.well_id??'')))
+      for(const neighbor of neighbors){const id=String(neighbor.neighbor_well_id??neighbor.well_id??neighbor.wellbore_id??'');if(id&&!known.has(id))pairs.push({neighbor_well_id:neighbor.neighbor_well_id??neighbor.well_id??neighbor.wellbore_id,neighbor_name:neighbor.wellbore_name||neighbor.well_name||neighbor.well_code,screening_status:neighbor.screening_status,profile:[]})}
+      const payload={...base,report_scope:'ANTI_COLLISION_DAILY_REPORT',date:daily.date||date,from_md:hasRange?from:null,to_md:hasRange?to:null,point_count:Number(daily.pointCount||0),wellbore:t.bore.value||{},reference:t.detail.value?.reference||{},trajectory:hasRange?(t.detail.value?.stations||[]).filter(point=>Number(point.md)>=from&&Number(point.md)<=to):[],neighbors,collision_evaluation:{...collision,pairs}}
       const blob=await exportDrillingReport({well_group_id:t.wellGroupId.value,title:`${payload.date} 防碰日报`,format:fileFormat,payload})
       downloadBlob(blob,`${safeExportName(t.bore.value?.well_name||t.title.value)}_${payload.date}_防碰日报.${fileFormat}`)
       ElMessage.success('防碰日报已生成')

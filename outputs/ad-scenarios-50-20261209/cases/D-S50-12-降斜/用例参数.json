@@ -1,0 +1,20 @@
+{
+  "code": "D-S50-12-降斜",
+  "name": "模拟区块D-S50-12-降斜",
+  "block": "模拟区块D",
+  "group": "模拟区块D-井组01",
+  "category": "降斜",
+  "event_md": 1450,
+  "current_md": 2000,
+  "segment_start": 1300,
+  "segment_end": 2100,
+  "scene": "DEVIATION",
+  "normal_m": 44.45262696257056,
+  "component_m": 44.452626659336126,
+  "lateral_m": -0.0051922186980704055,
+  "nearest_m": null,
+  "model_version": "attitude-cbb702ba08a74a95b4ff2d3de1bea7a6",
+  "design_points": 601,
+  "actual_points": 401,
+  "max_actual_dls": 3.250000000001857
+}

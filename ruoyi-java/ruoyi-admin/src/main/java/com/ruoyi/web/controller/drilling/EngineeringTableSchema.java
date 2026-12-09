@@ -15,6 +15,11 @@ final class EngineeringTableSchema {
   }
   static Map<String,String> fields(String group){
     var out=new LinkedHashMap<String,String>();
+    if("components".equals(group)){
+      Object raw=SCHEMA.get("components");
+      if(raw instanceof List<?> list)for(Object item:list){var c=SourceRegistryController.obj(item);out.put(c.get("key").toString(),c.get("label").toString());}
+      return out;
+    }
     Object raw=SourceRegistryController.obj(SCHEMA.get("columns")).get(group);
     if(raw instanceof List<?> list)for(Object item:list){var c=SourceRegistryController.obj(item);if(c.get("children") instanceof List<?> children)for(Object child:children){var v=SourceRegistryController.obj(child);out.put(v.get("key").toString(),v.get("label").toString());}else out.put(c.get("key").toString(),c.get("label").toString());}
     return out;

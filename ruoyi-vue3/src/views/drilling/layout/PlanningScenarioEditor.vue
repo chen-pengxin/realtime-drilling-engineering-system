@@ -35,15 +35,15 @@
     </div><ParameterFields v-model="collisionOptions"/></details>
     <details open><summary>滑动 / 复合钻进</summary><DrillingResponseSettings v-model:sliding="p.slidingCurvatureDegPer30m" v-model:composite="p.compositeCurvatureDegPer30m"/></details>
     <details open><summary>其他工程约束</summary><div class="fields">
-      <el-form-item label="最大井斜角变化率"><el-switch :model-value="p.maxInclinationRateDegPer30m!=null" @update:model-value="v=>p.maxInclinationRateDegPer30m=v?8:null"/><QuantityInput quantity="maxInclinationRateDegPer30m" canonical-unit="deg/30m" v-if="p.maxInclinationRateDegPer30m!=null" v-model="p.maxInclinationRateDegPer30m" :min=".01"/></el-form-item>
-      <el-form-item label="最大方位角变化率"><el-switch :model-value="p.maxAzimuthRateDegPer30m!=null" @update:model-value="v=>p.maxAzimuthRateDegPer30m=v?8:null"/><QuantityInput quantity="maxAzimuthRateDegPer30m" canonical-unit="deg/30m" v-if="p.maxAzimuthRateDegPer30m!=null" v-model="p.maxAzimuthRateDegPer30m" :min=".01"/></el-form-item>
+      <el-form-item label="最大井斜角变化率"><el-switch :model-value="p.maxInclinationRateDegPer30m!=null" @update:model-value="v=>p.maxInclinationRateDegPer30m=v?defaultChangeRateForScene(scene):null"/><QuantityInput quantity="maxInclinationRateDegPer30m" canonical-unit="deg/30m" v-if="p.maxInclinationRateDegPer30m!=null" v-model="p.maxInclinationRateDegPer30m" :min=".01"/></el-form-item>
+      <el-form-item label="最大方位角变化率"><el-switch :model-value="p.maxAzimuthRateDegPer30m!=null" @update:model-value="v=>p.maxAzimuthRateDegPer30m=v?defaultChangeRateForScene(scene):null"/><QuantityInput quantity="maxAzimuthRateDegPer30m" canonical-unit="deg/30m" v-if="p.maxAzimuthRateDegPer30m!=null" v-model="p.maxAzimuthRateDegPer30m" :min=".01"/></el-form-item>
       <el-form-item label="最大工具面角变化"><QuantityInput quantity="maxToolfaceChangeDeg" canonical-unit="deg" v-model="p.maxToolfaceChangeDeg" :min="0" :max="360"/></el-form-item>
     </div><SegmentConstraints v-model="p.segmentBounds" v-model:mode="p.constraintMode" :trajectory-mode="p.nativeOptions.trajectory_mode" :count="p.nativeOptions.n_segments" v-model:min-length="p.minSegmentLength" v-model:max-length="p.maxSegmentLength" v-model:min-dls="p.minDoglegDegPer30m" v-model:max-dls="p.maxDoglegDegPer30m"/><ParameterFields v-model="otherOptions"/></details>
   </div>
 </template>
 <script setup>
 import {computed,ref,watch} from 'vue'
-import {planningScenes,sceneProfiles} from '@/utils/replanningScenarios'
+import {planningScenes,sceneProfiles,defaultChangeRateForScene} from '@/utils/replanningScenarios'
 import DrillingResponseSettings from './DrillingResponseSettings.vue'
 import SegmentConstraints from './SegmentConstraints.vue'
 import StandardGeometrySettings from './StandardGeometrySettings.vue'

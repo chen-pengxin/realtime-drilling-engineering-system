@@ -130,7 +130,7 @@ final class DrillingAlgorithmDefaults
         result.put("geomagneticReference",Map.of("source","local","model",oldGeomagnetic.get("model")==null?"auto":oldGeomagnetic.get("model"),"cacheTtlSeconds",oldGeomagnetic.get("cacheTtlSeconds")==null?86400:oldGeomagnetic.get("cacheTtlSeconds")));
         Map<?,?> storedPlanning=compatible.get("planning") instanceof Map<?,?> storedMap?storedMap:Map.of();
         ReplanningScenarios.normalize(planning,storedPlanning.get("scenarios"));
-        var automation=SourceRegistryController.obj(result.get("automation"));AlarmEvaluationRange.normalize(automation,SourceRegistryController.obj(map.get("automation")));result.put("automation",automation);
+        var automation=AutomationPolicy.from(result);AlarmEvaluationRange.normalize(automation,SourceRegistryController.obj(map.get("automation")));result.put("automation",automation);
         return result;
     }
 

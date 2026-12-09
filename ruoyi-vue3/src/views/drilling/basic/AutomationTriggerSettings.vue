@@ -50,7 +50,7 @@
         <el-form-item label="允许自动训练调度"><el-switch v-model="policy.trainingEnabled"/></el-form-item>
         <el-form-item v-if="builtinModel" label="姿态模型自动增量训练"><el-switch v-model="prediction.autoIncrementalTraining" :disabled="!policy.trainingEnabled"/></el-form-item>
         <el-form-item v-if="builtinModel" label="验证通过后自动切换"><el-switch :model-value="prediction.autoActivate!==false" @update:model-value="prediction.autoActivate=$event"/></el-form-item>
-        <el-form-item v-if="builtinModel" label="训练所需新增测点"><el-input-number v-model="prediction.minimumNewSamples" :min="1" :max="10000"/></el-form-item>
+        <el-form-item v-if="builtinModel" label="训练所需新增测点"><el-input :model-value="String(prediction.minimumNewSamples??10000)" inputmode="numeric" @update:model-value="setMinimumNewSamples"/><span class="field-help">请输入大于 1 的整数</span></el-form-item>
         <el-form-item v-if="builtinModel" label="训练检查间隔"><QuantityInput quantity="trainingIntervalSeconds" canonical-unit="s" v-model="prediction.trainingIntervalSeconds" :min="10" :max="86400"/></el-form-item>
       </div>
       <p>训练成功后保存独立模型版本；验证未通过的版本保留为候选版本。</p>
@@ -60,10 +60,10 @@
     <details class="parameter-group" id="automationAlarm">
       <summary>自动报警</summary>
       <div class="field-grid">
-        <el-form-item label="弹窗报警"><el-switch v-model="prediction.popupAlarmEnabled"/></el-form-item>
-        <el-form-item label="声音报警"><el-switch v-model="prediction.soundAlarmEnabled"/></el-form-item>
-        <el-form-item label="最低报警等级"><el-select v-model="prediction.alertMinimumLevel"><el-option label="黄色及以上" value="YELLOW"/><el-option label="橙色及以上" value="ORANGE"/><el-option label="红色" value="RED"/></el-select></el-form-item>
-        <el-form-item label="报警评价范围" class="wide"><div><div class="alarm-position-options"><el-checkbox v-for="position in alarmPositions" :key="position.value" :model-value="selectedPositions.includes(position.value)" @update:model-value="checked=>selectPosition(position.value,checked)">{{position.label}}<span class="alarm-distance">{{positionDistance(position.value)}}</span></el-checkbox></div><p>选择较远位置时自动包含前面的全部位置和中间井段；取消某位置时同时取消更远位置。全部取消后不生成新的防碰报警。</p></div></el-form-item>
+        <el-form-item label="报警声音"><el-select v-model="prediction.alarmTone"><el-option label="三声高音" value="TRIPLE"/><el-option label="双声中音" value="DOUBLE"/><el-option label="单声低音" value="LOW"/></el-select><el-button class="sound-preview" @click="previewAlarm">试听</el-button></el-form-item>
+        <el-form-item label="报警评价范围" class="wide"><div><div class="alarm-position-options"><el-checkbox v-for="position in availableAlarmPositions" :key="position.value" :model-value="selectedPositions.includes(position.value)" @update:model-value="checked=>selectPosition(position.value,checked)">{{position.label}}<span class="alarm-distance">{{positionDistance(position.value)}}</span></el-checkbox></div><p>可选位置受启用的预测范围限制。选择较远位置时自动包含前面的全部位置和中间井段；取消某位置时同时取消更远位置。全部取消后不生成新的防碰报警。</p></div></el-form-item>
+        <el-form-item label="位置与等级动作" class="wide"><el-table :data="alarmRuleRows" border size="small" max-height="380"><el-table-column label="测点位置" min-width="150"><template #default="{row}">{{positionLabel(row.position)}}</template></el-table-column><el-table-column prop="level" label="报警等级" width="90"><template #default="{row}">{{levelLabel(row.level)}}</template></el-table-column><el-table-column label="弹窗提醒" width="90"><template #default="{row}"><el-switch :model-value="row.popup" @update:model-value="v=>setAlarmRule(row,'popup',v)"/></template></el-table-column><el-table-column label="声音提醒" width="90"><template #default="{row}"><el-switch :model-value="row.sound" @update:model-value="v=>setAlarmRule(row,'sound',v)"/></template></el-table-column><el-table-column label="自动再规划" width="100"><template #default="{row}"><el-switch :model-value="row.autoReplan" @update:model-value="v=>setAlarmRule(row,'autoReplan',v)"/></template></el-table-column><el-table-column label="提醒内容" min-width="220"><template #default="{row}"><el-input :model-value="row.message" maxlength="500" show-word-limit placeholder="留空使用系统报警内容" @update:model-value="v=>setAlarmRule(row,'message',v)"/></template></el-table-column></el-table><p>报警提示与自动再规划按位置、等级和风险变化规则执行；轨迹窗口长度由预测范围设置控制。</p></el-form-item>
+        <el-form-item label="最低报警等级"><el-select v-model="policy.alarmMinimumLevel"><el-option label="黄色及以上" value="YELLOW"/><el-option label="橙色及以上" value="ORANGE"/><el-option label="红色" value="RED"/></el-select></el-form-item>
         <el-form-item label="提示的等级变化" class="wide"><el-checkbox-group v-model="policy.alarmTransitions"><el-checkbox value="INITIAL">首次风险</el-checkbox><el-checkbox value="UPGRADE">风险升级</el-checkbox><el-checkbox value="DOWNGRADE">风险降级</el-checkbox><el-checkbox value="RESOLVED">风险解除</el-checkbox></el-checkbox-group></el-form-item>
         <el-form-item label="追加数据时风险升级结果有效时限"><QuantityInput quantity="maximumResultAgeSeconds" canonical-unit="s" v-model="policy.maximumResultAgeSeconds" :min="0" :max="60" :precision="1"/></el-form-item>
       </div>
@@ -82,26 +82,22 @@
           <el-form-item label="最短再规划间隔"><QuantityInput quantity="replanningCooldownSeconds" canonical-unit="s" v-model="policy.replanningCooldownSeconds" :min="0" :max="86400" :precision="0"/></el-form-item>
           <el-form-item label="风险来源" class="wide"><el-checkbox-group v-model="policy.replanningSources"><el-checkbox value="ACTUAL">实钻防碰</el-checkbox><el-checkbox value="PREDICTED">预测轨迹偏离与防碰</el-checkbox></el-checkbox-group></el-form-item>
         </div>
-        <h4>偏离场景触发条件</h4>
-        <el-form-item label="偏离超限时再规划"><el-switch v-model="policy.replanningDeviationEnabled"/></el-form-item>
-        <ReplanningDeviationSettings v-if="policy.replanningDeviationEnabled" v-model="planning.deviation"/>
-        <h4>绕障场景触发条件</h4><div class="field-grid">
-          <el-form-item label="触发方式"><el-select v-model="policy.replanningTriggerMode"><el-option label="达到配置等级" value="LEVEL"/><el-option label="首次达到或升级至配置等级" value="UPGRADE"/></el-select></el-form-item>
-          <el-form-item label="最低风险等级"><el-select v-model="policy.replanningMinimumLevel"><el-option label="黄色及以上" value="YELLOW"/><el-option label="橙色及以上" value="ORANGE"/><el-option label="红色" value="RED"/></el-select></el-form-item>
-        </div>
+        <p>触发位置、等级、等级变化和自动再规划动作在“自动报警”的位置与等级动作中统一设置。</p>
       </div>
       <p>保存自动规划结果和防碰设计记录；正式设计由人工确认。</p>
     </details>
   </section>
 </template>
 <script setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
+import {ElMessage} from 'element-plus'
 import {alarmPositions,alarmSelection,toggleAlarmPosition} from '@/utils/alarmScope'
 import {predictionDistances} from '@/utils/predictionAssessment'
 import {displayQuantity,displayUnit,unitLabel} from '@/utils/engineeringUnits'
 import {useDrillingContext} from '@/views/drilling/composables/useDrillingContext'
 import PredictionRangeSettings from './PredictionRangeSettings.vue'
 import ReplanningDeviationSettings from './ReplanningDeviationSettings.vue'
+import {enableCollisionAlarmSound,playCollisionAlarm} from '@/utils/realtimeCollision'
 const props=defineProps({modelValue:{type:Object,required:true},prediction:{type:Object,required:true},planning:{type:Object,required:true},models:{type:Array,default:()=>[]},templates:{type:Array,default:()=>[]}})
 const emit=defineEmits(['update:modelValue','update:prediction','update:planning','training'])
 const policy=computed({get:()=>props.modelValue,set:value=>emit('update:modelValue',value)})
@@ -109,10 +105,22 @@ const prediction=computed({get:()=>props.prediction,set:value=>emit('update:pred
 const planning=computed({get:()=>props.planning,set:value=>emit('update:planning',value)})
 const {configForm}=useDrillingContext()
 const selectedPositions=computed(()=>alarmSelection(policy.value))
+const enabledWindows=computed(()=>prediction.value.trajectoryAssessment?.enabledWindows||['ZERO','NC','NP'])
+const availableAlarmPositions=computed(()=>{const enabled=enabledWindows.value;const max=enabled.includes('NP')?3:enabled.includes('NC')?2:1;return alarmPositions.slice(0,max+1)})
+const alarmRuleRows=computed(()=>{const visible=new Set(availableAlarmPositions.value.map(p=>p.value));return (policy.value.alarmRules||[]).filter(row=>visible.has(row.position))})
+const positionLabels={MEASURED:'当前测点',BIT:'N₀ 零长段',NC:'N꜀ 段轨迹',NP:'Nₚ 段趋势'}
+const levelLabels={YELLOW:'黄色',ORANGE:'橙色',RED:'红色'}
+watch(()=>props.modelValue.alarmRules,rules=>{if(Array.isArray(rules)&&rules.length)return;const alarmRules=alarmPositions.flatMap(position=>['YELLOW','ORANGE','RED'].map(level=>({position:position.value,level,popup:true,sound:true,autoReplan:level!=='YELLOW',message:''})));policy.value={...policy.value,alarmRules}},{immediate:true})
+watch(availableAlarmPositions,positions=>{const maximum=positions.at(-1)?.value;if(!maximum)return;const selected=selectedPositions.value;const last=selected.at(-1);if(last&&!positions.some(position=>position.value===last)){policy.value={...policy.value,alarmPositions:positions.map(position=>position.value),alarmSources:['ACTUAL','PREDICTED']}}},{immediate:true})
 function selectPosition(position,checked){policy.value=toggleAlarmPosition(policy.value,position,checked)}
+function setAlarmRule(row,key,value){policy.value={...policy.value,alarmRules:(policy.value.alarmRules||[]).map(item=>item.position===row.position&&item.level===row.level?{...item,[key]:value}:item)}}
+function positionLabel(value){return positionLabels[value]||value}
+function levelLabel(value){return levelLabels[value]||value}
+async function previewAlarm(){try{if(!await enableCollisionAlarmSound())throw Error('当前浏览器不支持声音报警');if(playCollisionAlarm(prediction.value.alarmTone||'TRIPLE')===false)throw Error('请检查浏览器音频权限')}catch(e){ElMessage.warning(e.message||'请检查浏览器音频权限')}}
 function positionDistance(position){if(position==='MEASURED')return '最新有效测点';const d=predictionDistances(prediction.value),value=d.zero+(position==='NC'?d.control:position==='NP'?d.trend:0),units=configForm.algorithmDefaults.quantityUnits;return `测点前方 ${Number(displayQuantity(value,'length',units).toPrecision(8))} ${unitLabel(displayUnit('length',units))}` }
 const selectedModelKey=computed(()=>builtinModel.value?String(props.models.find(m=>m.model_source==='ATTITUDE_V1'&&m.is_active)?.model_version_id||''):String(prediction.value.modelVersionId||''))
 function chooseModel(key){const row=props.models.find(m=>String(m.model_version_id)===key);if(!row)return;if(row.runtime_version){prediction.value.modelSource='ATTITUDE_V1';prediction.value.modelVersionId=null}else{prediction.value.modelSource='CUSTOM';prediction.value.modelVersionId=row.model_version_id}}
+function setMinimumNewSamples(value){if(/^\d*$/.test(value))prediction.value={...prediction.value,minimumNewSamples:value}}
 const builtinModel=computed(()=>prediction.value.modelSource==='ATTITUDE_V1')
 </script>
 <style scoped>

@@ -1,4 +1,4 @@
-import {alarmSelection} from '@/utils/alarmScope'
+import {alarmSelection,normalizeAlarmPolicy,normalizeAlarmTone} from '@/utils/alarmScope'
 import {unitDefaults} from '@/utils/engineeringUnits'
 import {predictionAssessment,replanningDeviation} from '@/utils/predictionAssessment'
 import { computed, reactive, ref } from 'vue'
@@ -26,7 +26,7 @@ import {sceneProfiles} from '@/utils/replanningScenarios'
 import nativeDefaults from './native-defaults.json'
 import { normalizeTrajectoryStyles } from '@/utils/trajectoryStyles'
 import { effectiveSeparationMethod } from '@/utils/engineeringErrorModels'
-const defaults=()=>({...JSON.parse(JSON.stringify(nativeDefaults)),automation:{...nativeDefaults.automation,replanningDeviationEnabled:true,alarmPositions:alarmSelection(nativeDefaults.automation)},prediction:{...nativeDefaults.prediction,trajectoryAssessment:predictionAssessment()},planning:{...nativeDefaults.planning,deviation:replanningDeviation()},quantityUnits:unitDefaults()})
+const defaults=()=>({...JSON.parse(JSON.stringify(nativeDefaults)),automation:{...normalizeAlarmPolicy({...nativeDefaults.automation,replanningDeviationEnabled:true,alarmPositions:alarmSelection(nativeDefaults.automation)})},prediction:{...nativeDefaults.prediction,alarmTone:normalizeAlarmTone(nativeDefaults.prediction.alarmTone),trajectoryAssessment:predictionAssessment()},planning:{...nativeDefaults.planning,deviation:replanningDeviation()},quantityUnits:unitDefaults()})
 
 const configForm = reactive({
   engineeringConfigVersion:null, coordinateSystem: 'LOCAL_ENU', northReference: 'GRID_NORTH', lengthUnit: 'm', angleUnit: 'deg', tvdPositive: 'D',
@@ -43,7 +43,11 @@ function mergeDefaults(raw) {
   const model=parsed.errorModel?.settings ? parsed.errorModel : base.errorModel
   const errorModel={...base.errorModel,...model}
   errorModel.sfMethod=effectiveSeparationMethod(errorModel)
-  return {...base,...parsed, quantityUnits:{...base.quantityUnits,...parsed.quantityUnits},automation:{...base.automation,...parsed.automation,alarmPositions:alarmSelection(parsed.automation||{})}, geomagneticReference:{source:'local',model:parsed.geomagneticReference?.model||'auto',cacheTtlSeconds:Number(parsed.geomagneticReference?.cacheTtlSeconds??86400)}, visualization:normalizeTrajectoryStyles(parsed.visualization || base.visualization), reference:{...base.reference,...parsed.reference}, thresholds:{...base.thresholds,...parsed.thresholds},errorModel,planning:{...base.planning,...parsed.planning,deviation:replanningDeviation(parsed.planning?.deviation??{planes:parsed.prediction?.trajectoryAssessment?.planes}),scenarios:sceneProfiles({...base.planning,...parsed.planning,scenarios:parsed.planning?.scenarios}),nativeOptions:{...base.planning.nativeOptions,...parsed.planning?.nativeOptions}},prediction:{...base.prediction,...parsed.prediction,trajectoryAssessment:predictionAssessment(parsed.prediction?.trajectoryAssessment)}}
+  const automationInput={...base.automation,...parsed.automation}
+  const alarmPositions=Array.isArray(automationInput.alarmPositions)?alarmSelection(automationInput):alarmSelection({...automationInput,alarmPositions:undefined})
+  const automation=normalizeAlarmPolicy({...automationInput,alarmPositions})
+  const prediction={...base.prediction,...parsed.prediction,alarmTone:normalizeAlarmTone(parsed.prediction?.alarmTone??base.prediction.alarmTone),trajectoryAssessment:predictionAssessment(parsed.prediction?.trajectoryAssessment)}
+  return {...base,...parsed, quantityUnits:{...base.quantityUnits,...parsed.quantityUnits},automation, geomagneticReference:{source:'local',model:parsed.geomagneticReference?.model||'auto',cacheTtlSeconds:Number(parsed.geomagneticReference?.cacheTtlSeconds??86400)}, visualization:normalizeTrajectoryStyles(parsed.visualization || base.visualization), reference:{...base.reference,...parsed.reference}, thresholds:{...base.thresholds,...parsed.thresholds},errorModel,planning:{...base.planning,...parsed.planning,deviation:replanningDeviation(parsed.planning?.deviation??{planes:parsed.prediction?.trajectoryAssessment?.planes}),scenarios:sceneProfiles({...base.planning,...parsed.planning,scenarios:parsed.planning?.scenarios}),nativeOptions:{...base.planning.nativeOptions,...parsed.planning?.nativeOptions}},prediction}
 
 }
 

@@ -321,10 +321,11 @@ public class NativeEngineSupport {
         JSON.toJSONString(DrillingAlgorithmDefaults.merged(c.get("algorithm_defaults_json")));
     var configuration=JSON.parseObject(snapshot,Map.class);
     var profiles=new TreeMap<String,Map<String,Object>>();
-    for(var row:jdbc.queryForList("SELECT v.reference_json FROM drilling_trajectory_head h "
+    for(var row:jdbc.queryForList("SELECT v.reference_json,b.reference_json AS wellbore_reference_json FROM drilling_trajectory_head h "
         + "JOIN drilling_trajectory_version v ON v.survey_version_id=h.survey_version_id "
+        + "JOIN drilling_wellbore b ON b.wellbore_id=h.wellbore_id "
         + "JOIN drilling_well_group_wellbore x ON x.wellbore_id=h.wellbore_id WHERE x.well_group_id=?",wellGroupId)) {
-      var reference=SourceRegistryController.obj(row.get("reference_json"));
+      var reference=SurveyVersionMetadata.effectiveReference(SourceRegistryController.obj(row.get("reference_json")),SourceRegistryController.obj(row.get("wellbore_reference_json")));
       var profile=SurveyVersionMetadata.uncertainty(reference,configuration);
       // Geometry/version IDs and confirmation timestamps are not parameter
       // changes. A new live measurement with the same tool does not re-arm it.
@@ -367,6 +368,12 @@ public class NativeEngineSupport {
         + "FROM drilling_trajectory_version v JOIN drilling_well_group_wellbore x ON x.wellbore_id=v.wellbore_id "
         + "WHERE x.well_group_id=?", wellGroupId);
     return ((Number) row.getOrDefault("revision", 0)).longValue();
+  }
+
+  public void invalidateConfirmation(Long wellGroupId) {
+    synchronized (confirmationCache) {
+      confirmationCache.entrySet().removeIf(entry -> entry.getKey().startsWith(wellGroupId + ":"));
+    }
   }
 
   @org.springframework.transaction.annotation.Transactional

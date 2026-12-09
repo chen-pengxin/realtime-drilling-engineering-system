@@ -1,0 +1,2702 @@
+[
+  {
+    "event_id": 27193,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "067bf593a04fedf2d98004c7c8ce5a7d426f44b90b686b7f2df49a0956a874c1",
+    "raw_event_json": {
+      "md": 0.0,
+      "raw": {
+        "md": 0.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 0.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 0.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2663,
+    "received_time": "2026-12-09 17:42:22",
+    "resolved_time": "2026-12-09 17:42:23",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27194,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "9e1db1ba04b2212138c4069f989c2d06f5a029fb34780cf13375681dabad4779",
+    "raw_event_json": {
+      "md": 10.0,
+      "raw": {
+        "md": 10.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2664,
+    "received_time": "2026-12-09 17:42:24",
+    "resolved_time": "2026-12-09 17:42:24",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27195,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "8a7d594e7584a821e11bac7f4e75bbadc645fa70548ac69ddc0590ffb36f277f",
+    "raw_event_json": {
+      "md": 20.0,
+      "raw": {
+        "md": 20.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2665,
+    "received_time": "2026-12-09 17:42:26",
+    "resolved_time": "2026-12-09 17:42:26",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27196,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "dc04a527817ae2828eab2afd25dcd6da5a9992bf4c8217d2a00d1f1543ff14a1",
+    "raw_event_json": {
+      "md": 30.0,
+      "raw": {
+        "md": 30.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2666,
+    "received_time": "2026-12-09 17:42:28",
+    "resolved_time": "2026-12-09 17:42:29",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27197,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "62b0f20bfafe241bdda21880ac902bec037f926490defacd3a81b29e0e8b18d7",
+    "raw_event_json": {
+      "md": 40.0,
+      "raw": {
+        "md": 40.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2667,
+    "received_time": "2026-12-09 17:42:30",
+    "resolved_time": "2026-12-09 17:42:30",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27198,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "0c0dd2b74f67b19bba4a73053581968c974c1d5b74561d544ca7c29a5b813707",
+    "raw_event_json": {
+      "md": 50.0,
+      "raw": {
+        "md": 50.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2668,
+    "received_time": "2026-12-09 17:42:32",
+    "resolved_time": "2026-12-09 17:42:32",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27199,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "434dce4bc665871bf391121330ef533e636e99a41258be935b81d382c6a42e08",
+    "raw_event_json": {
+      "md": 60.0,
+      "raw": {
+        "md": 60.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2669,
+    "received_time": "2026-12-09 17:42:34",
+    "resolved_time": "2026-12-09 17:42:34",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27200,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "98e3abff22c2fe79d1f00a0946d16f711c87e6edf671d499308dd97ae863aaff",
+    "raw_event_json": {
+      "md": 70.0,
+      "raw": {
+        "md": 70.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2670,
+    "received_time": "2026-12-09 17:42:36",
+    "resolved_time": "2026-12-09 17:42:36",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27201,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "59ce931882af715b242dccac8a2cb75dad53cc023f3da8ba9ff2d81ee246eac1",
+    "raw_event_json": {
+      "md": 80.0,
+      "raw": {
+        "md": 80.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2671,
+    "received_time": "2026-12-09 17:42:38",
+    "resolved_time": "2026-12-09 17:42:38",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27202,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "e5999f8ab11763e196182be613e31f6e3c4a58f26499db4eca17ef906c2e413e",
+    "raw_event_json": {
+      "md": 90.0,
+      "raw": {
+        "md": 90.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2672,
+    "received_time": "2026-12-09 17:42:40",
+    "resolved_time": "2026-12-09 17:42:41",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27203,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "5e193105457414e7a701d5d8e707c7b1f98583d3aa95f376239ba23edeba9e35",
+    "raw_event_json": {
+      "md": 100.0,
+      "raw": {
+        "md": 100.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2673,
+    "received_time": "2026-12-09 17:42:42",
+    "resolved_time": "2026-12-09 17:42:43",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27204,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "747941492b2aef9132501feb494281bf6f97070c08543e1c0066a1074903b42c",
+    "raw_event_json": {
+      "md": 110.0,
+      "raw": {
+        "md": 110.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2674,
+    "received_time": "2026-12-09 17:42:44",
+    "resolved_time": "2026-12-09 17:42:44",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27205,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "8562b9c2519f2587b84771f8fc8adbc7da2bd256e1ee431ce73a91f3a5be18d5",
+    "raw_event_json": {
+      "md": 120.0,
+      "raw": {
+        "md": 120.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2675,
+    "received_time": "2026-12-09 17:42:46",
+    "resolved_time": "2026-12-09 17:42:47",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27206,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "d3ad236d017336738ac529c9c890677b66962d235bf473eb76e7c62c4fda4fbf",
+    "raw_event_json": {
+      "md": 130.0,
+      "raw": {
+        "md": 130.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2676,
+    "received_time": "2026-12-09 17:42:48",
+    "resolved_time": "2026-12-09 17:42:48",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27207,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "ea6ebbf29d89c99b7b6add7a1b87f017be71a866cf594afc27796561e91e2d82",
+    "raw_event_json": {
+      "md": 140.0,
+      "raw": {
+        "md": 140.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2677,
+    "received_time": "2026-12-09 17:42:50",
+    "resolved_time": "2026-12-09 17:42:51",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27208,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "df1a30ff9ab81e1ed7dcc0c3001a8214bf4991a94c31e200e193f3889e294a77",
+    "raw_event_json": {
+      "md": 150.0,
+      "raw": {
+        "md": 150.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2678,
+    "received_time": "2026-12-09 17:42:52",
+    "resolved_time": "2026-12-09 17:42:53",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27209,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "49b74d2bf7438ee32d12c488e00b819122657881f4f8a2c5103a0f474251e06a",
+    "raw_event_json": {
+      "md": 160.0,
+      "raw": {
+        "md": 160.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2679,
+    "received_time": "2026-12-09 17:42:55",
+    "resolved_time": "2026-12-09 17:42:55",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27210,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "870fa317913f85219f0c36478de9bd2aada4f554a02de4abbfa3617657655f13",
+    "raw_event_json": {
+      "md": 170.0,
+      "raw": {
+        "md": 170.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2680,
+    "received_time": "2026-12-09 17:42:56",
+    "resolved_time": "2026-12-09 17:42:57",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27211,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "745fb71da5491da1f3a05dd14f340715cf7cfc3244dd198ebf950d8c5b66fd98",
+    "raw_event_json": {
+      "md": 180.0,
+      "raw": {
+        "md": 180.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2681,
+    "received_time": "2026-12-09 17:42:59",
+    "resolved_time": "2026-12-09 17:42:59",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27212,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "d3b97352571ec0d0209ff96642e0637ad84b091dbf6a3b1a8ab13b01e1afee88",
+    "raw_event_json": {
+      "md": 190.0,
+      "raw": {
+        "md": 190.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2682,
+    "received_time": "2026-12-09 17:43:00",
+    "resolved_time": "2026-12-09 17:43:01",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27213,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "973aa33b08576dd112dea7f210592af54ce53f97469f2ec8f22f4bf15da4eb15",
+    "raw_event_json": {
+      "md": 200.0,
+      "raw": {
+        "md": 200.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2683,
+    "received_time": "2026-12-09 17:43:02",
+    "resolved_time": "2026-12-09 17:43:03",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27214,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "c1fa7af0934b962fffe4c8df011d505d2d52b5dd17c2be6ab046b05fb8a6c8fb",
+    "raw_event_json": {
+      "md": 210.0,
+      "raw": {
+        "md": 210.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2684,
+    "received_time": "2026-12-09 17:43:05",
+    "resolved_time": "2026-12-09 17:43:05",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27215,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "03a51e4db433dad2a8ffcc257f1e64de9297daba99ec5ccfc2dce842c3d65929",
+    "raw_event_json": {
+      "md": 220.0,
+      "raw": {
+        "md": 220.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2685,
+    "received_time": "2026-12-09 17:43:06",
+    "resolved_time": "2026-12-09 17:43:07",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27216,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "3ad826e81e4b69efa54b743926dcd7e3c8a5a0147bb168844f3380f2756b36dd",
+    "raw_event_json": {
+      "md": 230.0,
+      "raw": {
+        "md": 230.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2686,
+    "received_time": "2026-12-09 17:43:09",
+    "resolved_time": "2026-12-09 17:43:09",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27217,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "d5e82d85c62f7a1bb931f9e9c05c5c6721c821240354eca2ac5365e330cccd9f",
+    "raw_event_json": {
+      "md": 240.0,
+      "raw": {
+        "md": 240.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2687,
+    "received_time": "2026-12-09 17:43:11",
+    "resolved_time": "2026-12-09 17:43:11",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27218,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "118ef35851e27389f5f19b6d7ee7c74846b3ef6f91c68b1104c0897c4016c979",
+    "raw_event_json": {
+      "md": 250.0,
+      "raw": {
+        "md": 250.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2688,
+    "received_time": "2026-12-09 17:43:13",
+    "resolved_time": "2026-12-09 17:43:13",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27219,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "f738317d7a5dd2d2c6ecc89b624c568e49ebc42a3d8a24d677cd8b3a3ace8dff",
+    "raw_event_json": {
+      "md": 260.0,
+      "raw": {
+        "md": 260.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2689,
+    "received_time": "2026-12-09 17:43:15",
+    "resolved_time": "2026-12-09 17:43:15",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27220,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "fc732a7fad0cc186b786c830e9ccb58adcfe1687a22cf08fd53bf882ae6119c8",
+    "raw_event_json": {
+      "md": 270.0,
+      "raw": {
+        "md": 270.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2690,
+    "received_time": "2026-12-09 17:43:17",
+    "resolved_time": "2026-12-09 17:43:17",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27221,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "03054d8e71fe0d809cdcf7c8586d94343267fd31524572f52d5531197694efa0",
+    "raw_event_json": {
+      "md": 280.0,
+      "raw": {
+        "md": 280.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2691,
+    "received_time": "2026-12-09 17:43:19",
+    "resolved_time": "2026-12-09 17:43:19",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27222,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "ffd6d9346bfe5ac84953bd51e6f1f8319a4304421ca1e746891283f75e1ba81d",
+    "raw_event_json": {
+      "md": 290.0,
+      "raw": {
+        "md": 290.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2692,
+    "received_time": "2026-12-09 17:43:21",
+    "resolved_time": "2026-12-09 17:43:21",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27223,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "ed017e46397f8c6e6d35ddfdbd35906109c819998e607c31fc93625908d5c9f5",
+    "raw_event_json": {
+      "md": 300.0,
+      "raw": {
+        "md": 300.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2693,
+    "received_time": "2026-12-09 17:43:23",
+    "resolved_time": "2026-12-09 17:43:23",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27224,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "275f1c910cc788e9c5717aeb3f7c315818c05a249ff00c738ec8c592ef1f1e1a",
+    "raw_event_json": {
+      "md": 310.0,
+      "raw": {
+        "md": 310.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2694,
+    "received_time": "2026-12-09 17:43:25",
+    "resolved_time": "2026-12-09 17:43:25",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27225,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "edaebff47eb454dfbe52a92728c65d126d7fcde7a85aa67bd863a75e886be152",
+    "raw_event_json": {
+      "md": 320.0,
+      "raw": {
+        "md": 320.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2695,
+    "received_time": "2026-12-09 17:43:27",
+    "resolved_time": "2026-12-09 17:43:27",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27226,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "4639968a7b4e4d96be785e51cf50f33f56b3486c3c942a2c688e18513c16cbb4",
+    "raw_event_json": {
+      "md": 330.0,
+      "raw": {
+        "md": 330.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2696,
+    "received_time": "2026-12-09 17:43:29",
+    "resolved_time": "2026-12-09 17:43:29",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27227,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "b76f13d6ebd25acaadf5993a5e37c2ab93f2953822b40d6d803c72146a7b1c8d",
+    "raw_event_json": {
+      "md": 340.0,
+      "raw": {
+        "md": 340.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2697,
+    "received_time": "2026-12-09 17:43:31",
+    "resolved_time": "2026-12-09 17:43:31",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27228,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "2a55a885900e1b074579ffcd58a9a84a22a4ff36192bbd741b6486c15db54b07",
+    "raw_event_json": {
+      "md": 350.0,
+      "raw": {
+        "md": 350.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2698,
+    "received_time": "2026-12-09 17:43:33",
+    "resolved_time": "2026-12-09 17:43:33",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27229,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "f07b5cf78937aa172009f8ed2a2a3894452ed1930a8fcdf600d1f1bed7caf946",
+    "raw_event_json": {
+      "md": 360.0,
+      "raw": {
+        "md": 360.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2699,
+    "received_time": "2026-12-09 17:43:35",
+    "resolved_time": "2026-12-09 17:43:35",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27230,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "270c0df039c1032e77df9135c70ed0c99a1849321ce58dd36a98d2450a9d0fba",
+    "raw_event_json": {
+      "md": 370.0,
+      "raw": {
+        "md": 370.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2700,
+    "received_time": "2026-12-09 17:43:37",
+    "resolved_time": "2026-12-09 17:43:37",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27231,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "7133e066c4a8b2efb64cf5a3debac4e5c167064367b542ce1553d8fe19b734dc",
+    "raw_event_json": {
+      "md": 380.0,
+      "raw": {
+        "md": 380.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2701,
+    "received_time": "2026-12-09 17:43:39",
+    "resolved_time": "2026-12-09 17:43:39",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27232,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "7d4fa67ffe15ea6a9585698c9e84da3ce670d2667ac08cb3cf4683a45f9afc4c",
+    "raw_event_json": {
+      "md": 390.0,
+      "raw": {
+        "md": 390.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2702,
+    "received_time": "2026-12-09 17:43:41",
+    "resolved_time": "2026-12-09 17:43:41",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27233,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "4dbc8bc5fde21c06f8b420893a4431e6af8615afc2d47e3942b2168d9e546301",
+    "raw_event_json": {
+      "md": 400.0,
+      "raw": {
+        "md": 400.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2703,
+    "received_time": "2026-12-09 17:43:43",
+    "resolved_time": "2026-12-09 17:43:43",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27234,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "ad3fa5a3d6c3f570ce43fdf118cd6f198384fccd32261299be82e796ea3f1fdc",
+    "raw_event_json": {
+      "md": 410.0,
+      "raw": {
+        "md": 410.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2704,
+    "received_time": "2026-12-09 17:43:45",
+    "resolved_time": "2026-12-09 17:43:45",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27235,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "0f97c81043173dbff913aefcd158dafaffbef21296d5e9ef670360f7dd566eb3",
+    "raw_event_json": {
+      "md": 420.0,
+      "raw": {
+        "md": 420.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2705,
+    "received_time": "2026-12-09 17:43:47",
+    "resolved_time": "2026-12-09 17:43:47",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27236,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "74d6630ec6f21ce8d14b4a3b128e1f00e745d90235f726baab5b104d686892d0",
+    "raw_event_json": {
+      "md": 430.0,
+      "raw": {
+        "md": 430.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2706,
+    "received_time": "2026-12-09 17:43:49",
+    "resolved_time": "2026-12-09 17:43:49",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27237,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "aca756b02fedf3e9f557b045f31fae52bf6e38ecfc9cc8905179078b452630e0",
+    "raw_event_json": {
+      "md": 440.0,
+      "raw": {
+        "md": 440.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2707,
+    "received_time": "2026-12-09 17:43:51",
+    "resolved_time": "2026-12-09 17:43:51",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27238,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "8f47500cd72a99bbdd9c962cfc8ab5943bebcaca4de1b37c3abfdc32b5d26772",
+    "raw_event_json": {
+      "md": 450.0,
+      "raw": {
+        "md": 450.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2708,
+    "received_time": "2026-12-09 17:43:53",
+    "resolved_time": "2026-12-09 17:43:53",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27239,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "db2946707167320412a930b0195051b05711f2eb2507eaca74b65ac370783c88",
+    "raw_event_json": {
+      "md": 460.0,
+      "raw": {
+        "md": 460.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2709,
+    "received_time": "2026-12-09 17:43:55",
+    "resolved_time": "2026-12-09 17:43:55",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27240,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "a20ef06c4aea3666ca63607f89c4a0ba96d3fc1f3762bb914a95debd671de409",
+    "raw_event_json": {
+      "md": 470.0,
+      "raw": {
+        "md": 470.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2710,
+    "received_time": "2026-12-09 17:43:57",
+    "resolved_time": "2026-12-09 17:43:57",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27241,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "54c72d6f3ccb64e953bc20bfc8873433bf2b0b06827356bc2cca9fcf83f2a02a",
+    "raw_event_json": {
+      "md": 480.0,
+      "raw": {
+        "md": 480.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2711,
+    "received_time": "2026-12-09 17:43:59",
+    "resolved_time": "2026-12-09 17:43:59",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27242,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "5eb30090b3c708f3716a9cb6d9e73154396008da0c9c1ba20d23693c121710cb",
+    "raw_event_json": {
+      "md": 490.0,
+      "raw": {
+        "md": 490.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2712,
+    "received_time": "2026-12-09 17:44:01",
+    "resolved_time": "2026-12-09 17:44:01",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27243,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "23ff0430e97ccbf158c5249f76688356f855dff686e31ee370688689af659840",
+    "raw_event_json": {
+      "md": 500.0,
+      "raw": {
+        "md": 500.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2713,
+    "received_time": "2026-12-09 17:44:03",
+    "resolved_time": "2026-12-09 17:44:03",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27244,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "0ba8e183e0b4ebcad2ca54b7d95456f67f028961027f6c2c189bc294c22b8530",
+    "raw_event_json": {
+      "md": 510.0,
+      "raw": {
+        "md": 510.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2714,
+    "received_time": "2026-12-09 17:44:05",
+    "resolved_time": "2026-12-09 17:44:05",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27245,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "c6500d624e48d704a728c83e2c38c524a1d77fb16c5b1502415b63abbc68b39d",
+    "raw_event_json": {
+      "md": 520.0,
+      "raw": {
+        "md": 520.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2715,
+    "received_time": "2026-12-09 17:44:07",
+    "resolved_time": "2026-12-09 17:44:07",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27246,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "696b1204d656fd0533660030142b3fcc42050e568de3faad417b45b3524d42be",
+    "raw_event_json": {
+      "md": 530.0,
+      "raw": {
+        "md": 530.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2716,
+    "received_time": "2026-12-09 17:44:09",
+    "resolved_time": "2026-12-09 17:44:09",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27247,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "82d3428cb1d2629e7a58795f0182540c4fc4121031d7edc615b18a90ee6c6658",
+    "raw_event_json": {
+      "md": 540.0,
+      "raw": {
+        "md": 540.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2717,
+    "received_time": "2026-12-09 17:44:11",
+    "resolved_time": "2026-12-09 17:44:11",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27248,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "e1ca1c269a0cf3a68d6d294927f5f510f835288fa726d3948536b16c8fbf74e7",
+    "raw_event_json": {
+      "md": 550.0,
+      "raw": {
+        "md": 550.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2718,
+    "received_time": "2026-12-09 17:44:13",
+    "resolved_time": "2026-12-09 17:44:13",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27249,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "7002a681a1c8302fe3fd4e8d41cbfd1e63082fc00574c5f4947bf72705efddee",
+    "raw_event_json": {
+      "md": 560.0,
+      "raw": {
+        "md": 560.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2719,
+    "received_time": "2026-12-09 17:44:15",
+    "resolved_time": "2026-12-09 17:44:15",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27250,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "604b189a4b73b29cac08614e22ae33efa706894e8c5b47e94e7367229be1279e",
+    "raw_event_json": {
+      "md": 570.0,
+      "raw": {
+        "md": 570.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2720,
+    "received_time": "2026-12-09 17:44:17",
+    "resolved_time": "2026-12-09 17:44:17",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27251,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "da6bd60ff44fed64773a67a0ca5e7be07349bd1a1034d9874532b9f027b3961e",
+    "raw_event_json": {
+      "md": 580.0,
+      "raw": {
+        "md": 580.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2721,
+    "received_time": "2026-12-09 17:44:19",
+    "resolved_time": "2026-12-09 17:44:19",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27252,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "5989b4552e62161320ee7eb11cf76e34da84c60926a0a6143fc9b593eb21f6eb",
+    "raw_event_json": {
+      "md": 590.0,
+      "raw": {
+        "md": 590.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2722,
+    "received_time": "2026-12-09 17:44:21",
+    "resolved_time": "2026-12-09 17:44:21",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27253,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "551c0cb149f17234fcbd5041a5c74522f596f650b64848aa9d0021f0326312cc",
+    "raw_event_json": {
+      "md": 600.0,
+      "raw": {
+        "md": 600.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2723,
+    "received_time": "2026-12-09 17:44:23",
+    "resolved_time": "2026-12-09 17:44:23",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27254,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "54fe64ecb7e69a738962b0034998ca4ea8b86f45a4c96cb3bd53bffec50a11c5",
+    "raw_event_json": {
+      "md": 610.0,
+      "raw": {
+        "md": 610.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2724,
+    "received_time": "2026-12-09 17:44:25",
+    "resolved_time": "2026-12-09 17:44:25",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27255,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "ca36ff90663f747db6445de68f4e674e18ff10b8d3956a074966e717d300e654",
+    "raw_event_json": {
+      "md": 620.0,
+      "raw": {
+        "md": 620.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2725,
+    "received_time": "2026-12-09 17:44:27",
+    "resolved_time": "2026-12-09 17:44:27",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27256,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "cc5b0254890615e40dfc338d0b469442d59be67491a70fc05e875ce209256fde",
+    "raw_event_json": {
+      "md": 630.0,
+      "raw": {
+        "md": 630.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2726,
+    "received_time": "2026-12-09 17:44:29",
+    "resolved_time": "2026-12-09 17:44:29",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27257,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "5806aaf9076f4e4428b8bdb1b7e348eab190a63002dc2c6181925a535722cb33",
+    "raw_event_json": {
+      "md": 640.0,
+      "raw": {
+        "md": 640.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2727,
+    "received_time": "2026-12-09 17:44:31",
+    "resolved_time": "2026-12-09 17:44:31",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27258,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "a06443fea240b9a4894cb81865514a247a54bc6cc43cf499488416be4283dcc0",
+    "raw_event_json": {
+      "md": 650.0,
+      "raw": {
+        "md": 650.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2728,
+    "received_time": "2026-12-09 17:44:33",
+    "resolved_time": "2026-12-09 17:44:33",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27259,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "ac762b1d978d844270ebf8cd4477b0258d5adb48c3fb2e3d02da5c8fd616f686",
+    "raw_event_json": {
+      "md": 660.0,
+      "raw": {
+        "md": 660.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2729,
+    "received_time": "2026-12-09 17:44:35",
+    "resolved_time": "2026-12-09 17:44:35",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27260,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "9911fee329c64055ccb035ec2a7fb28711541c893e1e9ff36f42dc68a368e78c",
+    "raw_event_json": {
+      "md": 670.0,
+      "raw": {
+        "md": 670.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2730,
+    "received_time": "2026-12-09 17:44:37",
+    "resolved_time": "2026-12-09 17:44:37",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27261,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "198a54103dfcd53cc7d0283d9d32726c895ad22ca3914c9df1adc2cf1f8b7076",
+    "raw_event_json": {
+      "md": 680.0,
+      "raw": {
+        "md": 680.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2731,
+    "received_time": "2026-12-09 17:44:39",
+    "resolved_time": "2026-12-09 17:44:39",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27262,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "b45a05188c189e67f14b19f3749878b7fad1c88812abfd6bd42cbffecd9d40c5",
+    "raw_event_json": {
+      "md": 690.0,
+      "raw": {
+        "md": 690.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2732,
+    "received_time": "2026-12-09 17:44:41",
+    "resolved_time": "2026-12-09 17:44:41",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27263,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "516b6e143f61de7a0e7d07f59af54cdf6c32b5924bf7884adf69155fda2fdb35",
+    "raw_event_json": {
+      "md": 700.0,
+      "raw": {
+        "md": 700.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2733,
+    "received_time": "2026-12-09 17:44:43",
+    "resolved_time": "2026-12-09 17:44:43",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27264,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "03f3e6ac0ab34d086d6bc94524895f9652f5aefdddcd7492a8de56252870abfb",
+    "raw_event_json": {
+      "md": 710.0,
+      "raw": {
+        "md": 710.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2734,
+    "received_time": "2026-12-09 17:44:45",
+    "resolved_time": "2026-12-09 17:44:45",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27265,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "c8ba895224bc56fb0ba73d3d467f181973e480acde535c6639ff30437f954dba",
+    "raw_event_json": {
+      "md": 720.0,
+      "raw": {
+        "md": 720.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2735,
+    "received_time": "2026-12-09 17:44:47",
+    "resolved_time": "2026-12-09 17:44:47",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27266,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "394b018d1ee80160f54488bacfc27e257dfd3233930f33738c8d70441656548c",
+    "raw_event_json": {
+      "md": 730.0,
+      "raw": {
+        "md": 730.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2736,
+    "received_time": "2026-12-09 17:44:49",
+    "resolved_time": "2026-12-09 17:44:49",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27267,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "2556d43a7fe47d40e649e4aadd1526daedaa39f0b3da92ef193ad274a783786e",
+    "raw_event_json": {
+      "md": 740.0,
+      "raw": {
+        "md": 740.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2737,
+    "received_time": "2026-12-09 17:44:51",
+    "resolved_time": "2026-12-09 17:44:51",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27268,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "51a9a7e34f472c16d85fa461bfba264bbee147d2057ec9ae46225f70432ba8ff",
+    "raw_event_json": {
+      "md": 750.0,
+      "raw": {
+        "md": 750.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2738,
+    "received_time": "2026-12-09 17:44:53",
+    "resolved_time": "2026-12-09 17:44:53",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27269,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "56f7b93eaded96192ce0786bc00aeda79377b11df34fb9a032a454a11add6e74",
+    "raw_event_json": {
+      "md": 760.0,
+      "raw": {
+        "md": 760.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2739,
+    "received_time": "2026-12-09 17:44:55",
+    "resolved_time": "2026-12-09 17:44:55",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27270,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "32305bc4d1fb3392f7f70b5ff983f780726fedd3bbf4d97be8302644affd9e03",
+    "raw_event_json": {
+      "md": 770.0,
+      "raw": {
+        "md": 770.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2740,
+    "received_time": "2026-12-09 17:44:57",
+    "resolved_time": "2026-12-09 17:44:57",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27271,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "44733245e2a8ebf428f0f7cbfdbf113bfd2379ae1f13d01a19b129c6182880e8",
+    "raw_event_json": {
+      "md": 780.0,
+      "raw": {
+        "md": 780.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2741,
+    "received_time": "2026-12-09 17:44:59",
+    "resolved_time": "2026-12-09 17:44:59",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27272,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "adca2178cf0098f7ea3f9cf127fc12243ed80e6fd015e0723b8cbcc8cb9a698a",
+    "raw_event_json": {
+      "md": 790.0,
+      "raw": {
+        "md": 790.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2742,
+    "received_time": "2026-12-09 17:45:01",
+    "resolved_time": "2026-12-09 17:45:01",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27273,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "803e80542460c8a1637ff1ff49e817aa795ab177ea5fea6f04de19d8dac3784c",
+    "raw_event_json": {
+      "md": 800.0,
+      "raw": {
+        "md": 800.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2743,
+    "received_time": "2026-12-09 17:45:03",
+    "resolved_time": "2026-12-09 17:45:03",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27274,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "a7f1934628385bffad06d705f338176478abc8573348f4981b4c17dd33e1d6be",
+    "raw_event_json": {
+      "md": 810.0,
+      "raw": {
+        "md": 810.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2744,
+    "received_time": "2026-12-09 17:45:05",
+    "resolved_time": "2026-12-09 17:45:05",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27275,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "d2412b9151796819f2aa8257dccf9561e63fccdd12753fcc96b0bfc4d492bfe7",
+    "raw_event_json": {
+      "md": 820.0,
+      "raw": {
+        "md": 820.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2745,
+    "received_time": "2026-12-09 17:45:07",
+    "resolved_time": "2026-12-09 17:45:07",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27276,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "5aa1bfcacf8dabed49008341c4b6c4d2f8eb022fd6a1d3d59e912d3a81f8b5bc",
+    "raw_event_json": {
+      "md": 830.0,
+      "raw": {
+        "md": 830.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2746,
+    "received_time": "2026-12-09 17:45:09",
+    "resolved_time": "2026-12-09 17:45:09",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27277,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "0a2bb0b23805784157d982656250dba30311ff8664db83d1f9057de23a897f85",
+    "raw_event_json": {
+      "md": 840.0,
+      "raw": {
+        "md": 840.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2747,
+    "received_time": "2026-12-09 17:45:11",
+    "resolved_time": "2026-12-09 17:45:11",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27278,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "47d73d11c6592d1477aa33b63b33beb0a5b5726cda256df67ffe4369b5a0489f",
+    "raw_event_json": {
+      "md": 850.0,
+      "raw": {
+        "md": 850.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2748,
+    "received_time": "2026-12-09 17:45:13",
+    "resolved_time": "2026-12-09 17:45:13",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27279,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "6741bf677d25e5fbd4601bcc48b237de136ee895fde662c7f47d0fe80e11a02f",
+    "raw_event_json": {
+      "md": 860.0,
+      "raw": {
+        "md": 860.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2749,
+    "received_time": "2026-12-09 17:45:15",
+    "resolved_time": "2026-12-09 17:45:16",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27280,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "2459ba8e21edb4b2c0405dd78e507fa881c684b342731fc417562fa1a7918f07",
+    "raw_event_json": {
+      "md": 870.0,
+      "raw": {
+        "md": 870.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2750,
+    "received_time": "2026-12-09 17:45:17",
+    "resolved_time": "2026-12-09 17:45:17",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27281,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "458f7f081824bef276db48b70aba897ce59368732abf2f1ebc073386b776c39f",
+    "raw_event_json": {
+      "md": 880.0,
+      "raw": {
+        "md": 880.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2751,
+    "received_time": "2026-12-09 17:45:19",
+    "resolved_time": "2026-12-09 17:45:19",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27282,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "7a0c5cc19539e2e0efdc99f40573c36b019ef2140fd2a5dda023dbdc86ac8bef",
+    "raw_event_json": {
+      "md": 890.0,
+      "raw": {
+        "md": 890.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2752,
+    "received_time": "2026-12-09 17:45:21",
+    "resolved_time": "2026-12-09 17:45:21",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27283,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "9e18c979548da91a239252a31137f3d08a326a026ae9941ff0453d29145e9782",
+    "raw_event_json": {
+      "md": 900.0,
+      "raw": {
+        "md": 900.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2753,
+    "received_time": "2026-12-09 17:45:23",
+    "resolved_time": "2026-12-09 17:45:23",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27284,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "e92d842c42ac5cc064246e37d57afd98d6ee92724129befad1ded11f635fb9af",
+    "raw_event_json": {
+      "md": 910.0,
+      "raw": {
+        "md": 910.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2754,
+    "received_time": "2026-12-09 17:45:25",
+    "resolved_time": "2026-12-09 17:45:25",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27285,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "b066f8f8a33be4bd001f7c16a9d6a38d8e1e3df9e4b8d48d5eb30d6ad8f7fa9a",
+    "raw_event_json": {
+      "md": 920.0,
+      "raw": {
+        "md": 920.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2755,
+    "received_time": "2026-12-09 17:45:27",
+    "resolved_time": "2026-12-09 17:45:28",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27286,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "9c816fc9e4dfb62a39c433d780ba72d58f5b56a4d50734e88e51c1afaf4d0a74",
+    "raw_event_json": {
+      "md": 930.0,
+      "raw": {
+        "md": 930.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2756,
+    "received_time": "2026-12-09 17:45:29",
+    "resolved_time": "2026-12-09 17:45:29",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27287,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "d429fa0cf867e544a7a00505375575cac842e59a7833f40aea446f80dbd071a6",
+    "raw_event_json": {
+      "md": 940.0,
+      "raw": {
+        "md": 940.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2757,
+    "received_time": "2026-12-09 17:45:31",
+    "resolved_time": "2026-12-09 17:45:31",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27288,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "75e4448275391d9441a2d7667ae8fc87399d909d5d92bc12f69bd5b8b3a3efa6",
+    "raw_event_json": {
+      "md": 950.0,
+      "raw": {
+        "md": 950.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2758,
+    "received_time": "2026-12-09 17:45:33",
+    "resolved_time": "2026-12-09 17:45:33",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27289,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "40f5f3a122a6bc2eae0c7aef0ad50ff28340ba4c3f6cb2af55ddc1b28c49ff0b",
+    "raw_event_json": {
+      "md": 960.0,
+      "raw": {
+        "md": 960.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2759,
+    "received_time": "2026-12-09 17:45:35",
+    "resolved_time": "2026-12-09 17:45:35",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27290,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "505dbbbac83d0bac3213d022b96bd44580afddc77371560727d29006a2d7759c",
+    "raw_event_json": {
+      "md": 970.0,
+      "raw": {
+        "md": 970.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2760,
+    "received_time": "2026-12-09 17:45:37",
+    "resolved_time": "2026-12-09 17:45:37",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27291,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "a6c82dee966232ad3ddbc17f0a9a2f3551eac4c5e4434a2544aa6259a8163132",
+    "raw_event_json": {
+      "md": 980.0,
+      "raw": {
+        "md": 980.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2761,
+    "received_time": "2026-12-09 17:45:39",
+    "resolved_time": "2026-12-09 17:45:39",
+    "well_group_id": 71
+  },
+  {
+    "event_id": 27292,
+    "well_id": 547,
+    "source_name": "CONNECTOR:72:wellbore:741",
+    "event_key": "8165cdc7778b23c6012c66a9155d72eb6a1f8049f008f243ba614953692124d6",
+    "raw_event_json": {
+      "md": 990.0,
+      "raw": {
+        "md": 990.0,
+        "source": "CONNECTOR:72:wellbore:741",
+        "azimuth": 45.0,
+        "well_id": "547",
+        "inclination": 10.0,
+        "north_reference": "GRID_NORTH"
+      },
+      "source": "CONNECTOR:72:wellbore:741",
+      "azimuth": 45.0,
+      "well_id": "547",
+      "inclination": 10.0
+    },
+    "status": "COMMITTED",
+    "status_message": "survey version created",
+    "survey_version_id": 2762,
+    "received_time": "2026-12-09 17:45:41",
+    "resolved_time": "2026-12-09 17:45:41",
+    "well_group_id": 71
+  }
+]

@@ -54,6 +54,7 @@ export function sourceConfirmation(row, entry, multiple=false) {
     measurement_locator:entry.measurement_locator,document_scope:entry.wellbore?.trim()?'WELLBORE':'WELL',
     block:entry.block.trim(),well_group:entry.well_group.trim(),well:entry.well.trim(),wellbore:entry.wellbore.trim(),
     neighbor_candidates:[...(entry.neighbor_candidates||[])],neighbors_edited:!!entry.neighbors_edited,
+    import_categories:[...(entry.import_categories||row.importCategories||[])],
     reference:entry.reference||row.reviewData?.proposed?.reference||{},...file}
   for(const key of ['outcome_name','series_name','business_revision','phase'])if(identity[key]!=null)result[key]=identity[key]
   result.activate_trajectory=file.file_usage_state==='ACTIVE'

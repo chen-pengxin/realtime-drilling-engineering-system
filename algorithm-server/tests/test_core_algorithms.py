@@ -134,46 +134,70 @@ def test_network_report_bundle_contains_per_well_table_and_svg_curve():
         path.unlink(missing_ok=True)
 
 
-def test_anticollision_daily_report_exports_alarm_rows_and_empty_day():
+def test_anticollision_daily_report_exports_four_collision_sections_for_all_formats():
     payload = {
         "report_scope": "ANTI_COLLISION_DAILY_REPORT",
         "date": "2026-12-09",
-        "total": 1,
-        "daily_alarms": [{
-            "alarm_id": 17,
-            "well_name": "测试井",
-            "wellbore_name": "主井眼",
-            "alarm_code": "ANTI_COLLISION_RED",
-            "severity": "RED",
-            "status": "ACKNOWLEDGED",
-            "message": "中心距达到红色阈值",
-            "created_at": "2026-12-09 10:00:00",
-        }],
+        "from_md": 100.0,
+        "to_md": 130.0,
+        "point_count": 2,
+        "wellbore": {"well_name": "测试井", "wellbore_name": "主井眼"},
+        "reference": {"depth_datum": "KB"},
+        "neighbors": [{"wellbore_name": "邻井甲"}, {"wellbore_name": "邻井乙"}],
+        "collision_evaluation": {"pairs": [
+            {"neighbor_well_id": 8, "neighbor_name": "邻井甲", "profile": [
+                {"md": 100.0, "neighbor_md": 105.0, "center_distance": 4.0, "sf": 1.2,
+                 "reference_point": [10.0, 20.0, 100.0], "neighbor_point": [11.0, 21.0, 101.0]},
+                {"md": 130.0, "neighbor_md": 135.0, "center_distance": 5.0, "sf": 1.5,
+                 "reference_point": [13.0, 23.0, 130.0], "neighbor_point": [14.0, 24.0, 131.0]},
+            ]},
+            {"neighbor_well_id": 9, "neighbor_name": "邻井乙", "profile": [
+                {"md": 115.0, "neighbor_md": 116.0, "center_distance": 6.0, "sf": 2.0,
+                 "reference_point": [12.0, 22.0, 115.0], "neighbor_point": [15.0, 25.0, 116.0]},
+            ]},
+        ]},
     }
-    path = export_report("2026-12-09 防碰日报", payload, "xlsx")
+    for file_format in ("xlsx", "pdf", "docx"):
+        path = export_report("2026-12-09 防碰日报", payload, file_format)
+        try:
+            if file_format == "xlsx":
+                from openpyxl import load_workbook
+                workbook = load_workbook(path, data_only=True)
+                assert "井眼基本信息" in workbook.sheetnames
+                assert "井轨道防碰扫描数据" in workbook.sheetnames
+                assert "邻井防碰安全系数示意图" in workbook.sheetnames
+                assert "防碰井网水平投影图" in workbook.sheetnames
+                basic = list(workbook["井眼基本信息"].iter_rows(values_only=True))
+                basic_text = " ".join(str(value) for row in basic for value in row if value is not None)
+                assert "当日新增井段 MD 100.0 至 130.0 m" in basic_text
+                scan = workbook["井轨道防碰扫描数据"]
+                scan_text = " ".join(str(value) for row in scan.iter_rows(values_only=True) for value in row if value is not None)
+                assert "邻井甲" in scan_text and "邻井乙" in scan_text
+                assert len(workbook["邻井防碰安全系数示意图"]._charts) == 1
+                assert len(workbook["防碰井网水平投影图"]._charts) == 1
+                workbook.close()
+            elif file_format == "pdf":
+                assert path.read_bytes().startswith(b"%PDF-")
+            else:
+                with zipfile.ZipFile(path) as archive:
+                    xml = archive.read("word/document.xml").decode("utf-8")
+                    assert "1. 井眼基本信息" in xml
+                    assert "2. 井轨道防碰扫描数据" in xml
+                    assert "3. 邻井防碰安全系数示意图" in xml
+                    assert "4. 防碰井网水平投影图" in xml
+                    assert "邻井甲" in xml and "邻井乙" in xml
+        finally:
+            path.unlink(missing_ok=True)
+
+    no_new_points = {**payload, "point_count": 0, "from_md": None, "to_md": None,
+        "collision_evaluation": {"pairs": [{"neighbor_well_id": 8, "neighbor_name": "邻井甲", "profile": []}]}}
+    empty_path = export_report("2026-12-09 防碰日报", no_new_points, "xlsx")
     try:
         from openpyxl import load_workbook
-        workbook = load_workbook(path, data_only=True)
-        sheet = workbook["防碰日报明细"]
-        rows = list(sheet.iter_rows(values_only=True))
-        assert rows[1][0] == "报警编号"
-        assert rows[1][2] == "井名"
-        assert rows[1][3] == "井眼代码"
-        assert rows[1][4] == "井眼名"
-        assert rows[2][0] == 17
-        assert rows[2][2] == "测试井"
-        assert rows[2][8] == "中心距达到红色阈值"
-        assert rows[1][7] == "处理状态"
-        assert sheet.auto_filter.ref.startswith("A2:")
-        assert sheet.column_dimensions["C"].width >= 16
-        assert sheet["I3"].alignment.wrap_text
+        workbook = load_workbook(empty_path, data_only=True)
+        scan_rows = list(workbook["井轨道防碰扫描数据"].iter_rows(values_only=True))
+        assert len(scan_rows) == 2
         workbook.close()
-    finally:
-        path.unlink(missing_ok=True)
-
-    empty_path = export_report("2026-12-09 防碰日报", {**payload, "total": 0, "daily_alarms": []}, "pdf")
-    try:
-        assert empty_path.read_bytes().startswith(b"%PDF-")
     finally:
         empty_path.unlink(missing_ok=True)
 

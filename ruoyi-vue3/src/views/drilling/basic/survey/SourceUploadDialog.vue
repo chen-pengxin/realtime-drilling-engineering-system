@@ -34,7 +34,8 @@
         <el-form-item label="文件版次" required><el-input-number v-model="editForm.editionNo" :min="1" :precision="0" :disabled="editForm.fileUnchanged" @change="editForm.metadataEdited=true" /></el-form-item>
         <el-form-item label="文件状态" required><el-select v-model="editForm.fileState"><el-option v-for="(label,key) in stateLabels" :key="key" :label="label" :value="key" /></el-select></el-form-item>
         <el-form-item label="文件修订原因" class="wide-field"><el-input v-model="editForm.revisionReason" type="textarea" :rows="3" maxlength="1000" show-word-limit /></el-form-item>
-      <el-form-item v-if="multipleDatasets(editForm)" label="导入数据" class="wide-field"><el-select v-model="editForm.extractionIds" multiple filterable @change="editExtractionsChanged"><el-option v-for="item in datasetOptions(editForm)" :key="item.extraction_id" :value="item.extraction_id" :label="`${item.label} · ${item.row_count} 条`" /></el-select></el-form-item>
+      <el-form-item v-if="datasetOptions(editForm).length" label="导入轨迹与测量数据" class="wide-field"><el-select v-model="editForm.extractionIds" multiple filterable @change="editExtractionsChanged"><el-option v-for="item in datasetOptions(editForm)" :key="item.extraction_id" :value="item.extraction_id" :label="`${item.label} · ${item.row_count} 条`" /></el-select><span class="field-hint">默认全选；取消选择的数据仅保留在解析结果中，不写入工程业务表。</span></el-form-item>
+      <el-form-item v-if="importCategoryOptions(editForm).length" label="导入数据类别" class="wide-field"><el-select v-model="editForm.importCategories" multiple filterable><el-option v-for="item in importCategoryOptions(editForm)" :key="item.key" :value="item.key" :label="`${item.label} · ${item.count} 条`" /></el-select><span class="field-hint">默认全选。原始文件始终保留，取消的类别不写入工程业务表。</span></el-form-item>
       <section v-for="(entry,index) in (editForm.reviewItems || [editForm.review])" :key="entry.selected_extraction_id || index" class="association-fields wide-field">
         <h4 v-if="entry.label">{{ entry.label }}</h4>
         <div class="file-edit-form">
@@ -222,8 +223,10 @@ function boreOptions(entry){
   const ids=new Set(wells.map(node=>Number(node.well_id)))
   return [...new Set(props.nodes.filter(node=>node.node_type==='WELLBORE'&&ids.has(Number(node.well_id))).map(node=>node.wellbore_name||node.node_name).filter(Boolean))]
 }
-function multipleDatasets(row){const items=datasetOptions(row);return items.length>1&&(row.source?.source_format==='edm'||items.some(t=>t.measurement_locator)||new Set(items.map(t=>t.kind).filter(Boolean)).size>1||new Set(items.map(t=>`${t.reference?.well_name||''}/${t.reference?.wellbore_name||''}`)).size>1)}
-function selectExtractions(row){row.reviewItems=(row.extractionIds||[]).map(id=>{const table=datasetOptions(row).find(t=>t.extraction_id===id),reference=table.reference||{},form={...row.review};if(!row.reviewLocks.well&&reference.well_name)form.well=reference.well_name;if(!row.reviewLocks.wellbore&&reference.wellbore_name)form.wellbore=reference.wellbore_name;return {...form,label:table.label,selected_extraction_id:typeof id==='number'?id:undefined,measurement_locator:table.measurement_locator||reference.source_log_locator,trajectory_kind:table.kind,document_role:table.measurement_locator?'PRODUCTION_DATA':table.kind==='DESIGN'?'ENGINEERING_REPORT':'TRAJECTORY_DATA',reference}})}
+const categoryNames={basic:'基础信息',targets:'靶区数据',design_nodes:'设计轨道节点',design_details:'设计轨道测点',survey:'实钻轨迹测点',target_points:'实钻入靶记录',formations:'地层数据',bha_runs:'钻具组合',stabilizers:'稳定器',motors:'螺杆数据',bits:'钻头数据',drilling_time:'钻时数据',mud_performance:'钻井液性能',drilling_logs:'钻井日志',drilling_reports:'钻井报表',drilling_activities:'作业记录',business_measurements:'随钻参数',trajectories:'轨迹数据'}
+function importCategoryOptions(row){const metadata=row?.reviewData?.metadata||row?.source?.parsed_metadata||{},tables=metadata.engineering_tables||{},options=[];const summary=row?.reviewData?.import_categories;if(Array.isArray(summary)){for(const item of summary)options.push({key:item.key,label:categoryNames[item.key]||item.key,count:Number(item.count||0)})}else{for(const [key,value] of Object.entries(tables)){if(['locators','unit_metadata','source_metadata'].includes(key))continue;const count=Array.isArray(value)?value.length:value&&typeof value==='object'?1:0;if(count)options.push({key,label:categoryNames[key]||key,count})}if((metadata.business_measurements?.records||[]).length)options.push({key:'business_measurements',label:categoryNames.business_measurements,count:metadata.business_measurements.records.length})}if(datasetOptions(row).some(item=>typeof item.extraction_id==='number'))options.push({key:'trajectories',label:categoryNames.trajectories,count:datasetOptions(row).filter(item=>typeof item.extraction_id==='number').reduce((sum,item)=>sum+Number(item.row_count||0),0)});return options}
+function multipleDatasets(row){return datasetOptions(row).length>1}
+function selectExtractions(row){row.reviewItems=(row.extractionIds||[]).map(id=>{const table=datasetOptions(row).find(t=>String(t.extraction_id)===String(id));if(!table)return null;const reference=table.reference||{},form={...row.review};if(!row.reviewLocks.well&&reference.well_name)form.well=reference.well_name;if(!row.reviewLocks.wellbore&&reference.wellbore_name)form.wellbore=reference.wellbore_name;return {...form,label:table.label,selected_extraction_id:typeof id==='number'?id:undefined,measurement_locator:table.measurement_locator||reference.source_log_locator,trajectory_kind:table.kind,document_role:table.measurement_locator?'PRODUCTION_DATA':table.kind==='DESIGN'?'ENGINEERING_REPORT':'TRAJECTORY_DATA',import_categories:[...(row.importCategories||[])],reference}}).filter(Boolean)}
 async function loadReview(row) {
   try {
     const well_group=Number(row.source?.source_well_group_id||row.source?.well_group_id||activeWellGroupId.value)
@@ -241,7 +244,9 @@ async function loadReview(row) {
       if (row.reviewLocks[key] && fixedNames[index]) row.review[key] = fixedNames[index]
     }
     row.scopeConflict=multipleDatasets(row)?'':catalogBoreConflict(activeScopeType.value,e.wellbore||p.wellbore,row.review.wellbore)
-    if(multipleDatasets(row)){row.extractionIds=(review.confirmed?.associations||[]).map(a=>a.selected_extraction_id).filter(Boolean);selectExtractions(row)}else if(!review.extractions?.length&&datasetOptions(row).length===1){const item=datasetOptions(row)[0];row.review.measurement_locator=item.measurement_locator;if(!row.reviewLocks.well&&!row.review.well)row.review.well=item.reference.well_name||'';if(!row.reviewLocks.wellbore&&!row.review.wellbore)row.review.wellbore=item.reference.wellbore_name||'';row.role='PRODUCTION_DATA';row.kind=''}
+    const categoryOptions=importCategoryOptions(row),confirmedCategories=review.confirmed?.import_categories
+    row.importCategories=Array.isArray(confirmedCategories)?[...confirmedCategories]:categoryOptions.map(item=>item.key)
+    if(multipleDatasets(row)){const confirmedIds=(review.confirmed?.associations||[]).map(a=>a.selected_extraction_id).filter(value=>value!=null);row.extractionIds=confirmedIds.length?confirmedIds:datasetOptions(row).map(item=>item.extraction_id);selectExtractions(row)}else if(datasetOptions(row).length===1){const item=datasetOptions(row)[0];row.review.selected_extraction_id=typeof item.extraction_id==='number'?item.extraction_id:undefined;row.review.measurement_locator=item.measurement_locator||'';row.review.trajectory_kind=item.kind||'';if(!row.reviewLocks.well&&item.reference?.well_name)row.review.well=item.reference.well_name;if(!row.reviewLocks.wellbore&&item.reference?.wellbore_name)row.review.wellbore=item.reference.wellbore_name;if(item.measurement_locator){row.role='PRODUCTION_DATA';row.kind=''}}
   } catch(e) { row.error=e.response?.data?.msg||e.message||'解析结果读取失败';throw e }
 }
 async function confirmAllInlineReviews() {
@@ -253,9 +258,10 @@ async function confirmAllInlineReviews() {
       const associations=(row.reviewItems||[row.review]).map(f=>{
         const kind=f.trajectory_kind||row.kind||'',role=f.document_role||row.role
         if(['TRAJECTORY_DATA','TRAJECTORY_REPORT'].includes(role)&&!['DESIGN','ACTUAL'].includes(kind))throw Error(`${row.file.name}：请选择设计方案或实钻测斜`)
+        f.import_categories=[...(row.importCategories||[])]
         return sourceConfirmation(row,f,multipleDatasets(row))
       })
-      const confirmed=multipleDatasets(row)?{association_confirmed:true,data_parse_confirmed:true,associations}:associations[0]
+      const confirmed=multipleDatasets(row)?{association_confirmed:true,data_parse_confirmed:true,import_categories:[...(row.importCategories||[])],associations}:associations[0]
       const well_group=Number(row.source?.source_well_group_id||row.source?.well_group_id||activeWellGroupId.value)
       const rowConfirmStarted=performance.now();row.source=markRaw({...row.source,...await confirmSourceReview(well_group,row.source.source_id,{status:'CONFIRMED',confirmed,note:row.revisionReason||'文件导入确认'},true)})
       const publications=Array.isArray(row.source.publication)?row.source.publication:[row.source.publication].filter(Boolean)
@@ -290,7 +296,7 @@ function reserveBatchEditions(){
     seen.add(prefix+'|'+row.editionNo)
   }
 }
-function editRow(row){editedRow=row;editError.value='';editForm.value={...row,roles:[...(row.roles||[row.role])],review:JSON.parse(JSON.stringify(row.review)),reviewItems:row.reviewItems?JSON.parse(JSON.stringify(row.reviewItems)):undefined,extractionIds:[...(row.extractionIds||[])]};editOpen.value=true}
+function editRow(row){editedRow=row;editError.value='';editForm.value={...row,roles:[...(row.roles||[row.role])],review:JSON.parse(JSON.stringify(row.review)),reviewItems:row.reviewItems?JSON.parse(JSON.stringify(row.reviewItems)):undefined,extractionIds:[...(row.extractionIds||[])],importCategories:[...(row.importCategories||[])]};editOpen.value=true}
 async function refreshEditedDefaults(){defaultsLoading.value=true;editError.value='';try{await initializeMetadata(editForm.value)}catch(e){editError.value=e.response?.data?.msg||e.message}finally{defaultsLoading.value=false}}
 async function editRoleChanged(){const row=editForm.value;row.role=row.roles[0]||'';if(row.role==='TRAJECTORY_DATA')row.kind='ACTUAL';else if(row.role==='ENGINEERING_REPORT')row.kind=(row.reviewData.extractions||[]).some(entry=>entry.kind==='DESIGN')?'DESIGN':'';else row.kind='';await refreshEditedDefaults()}
 async function editExtractionsChanged(){selectExtractions(editForm.value);await refreshEditedDefaults()}

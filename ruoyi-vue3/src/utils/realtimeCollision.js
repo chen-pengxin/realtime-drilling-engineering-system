@@ -113,18 +113,24 @@ export async function predictBitPosition({ wellGroupId, predictionConfig = {}, s
 
 export { predictedNetworkRisk } from './collisionRiskDisplay.js'
 
-/** Play a short repeating alarm without requiring an audio asset. */
-export function playCollisionAlarm() {
+/** Play the configured audible alert without requiring a local audio asset. */
+export function playCollisionAlarm(tone = 'TRIPLE') {
   try {
-    if (navigator.vibrate) navigator.vibrate([220, 100, 220, 100, 220])
+    const patterns = {
+      TRIPLE: { notes: [880, 880, 880], offsets: [0, 0.24, 0.48], vibration: [220, 100, 220, 100, 220] },
+      DOUBLE: { notes: [660, 660], offsets: [0, 0.32], vibration: [260, 120, 260] },
+      LOW: { notes: [440], offsets: [0], vibration: [360] }
+    }
+    const pattern = patterns[tone] || patterns.TRIPLE
+    if (navigator.vibrate) navigator.vibrate(pattern.vibration)
     const context = alarmAudioContext
     if (!context || context.state !== 'running') return false
     const start = context.currentTime
-    ;[0, 0.24, 0.48].forEach(offset => {
+    pattern.offsets.forEach((offset, index) => {
       const oscillator = context.createOscillator()
       const gain = context.createGain()
       oscillator.type = 'square'
-      oscillator.frequency.value = 880
+      oscillator.frequency.value = pattern.notes[index]
       gain.gain.setValueAtTime(0.0001, start + offset)
       gain.gain.exponentialRampToValueAtTime(0.18, start + offset + 0.015)
       gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + 0.16)

@@ -20,7 +20,7 @@ class DeviationPlanes(BaseModel):
 
 
 def station_at(rows, md):
-    if len(rows)<2:
+    if not rows:
         raise ValueError('预测偏离判断缺少完整的设计或预测轨迹')
     stations=[]
     for row in rows:
@@ -29,6 +29,9 @@ def station_at(rows, md):
         stations.append(SurveyStation(*values))
     if any(b.md<=a.md for a,b in zip(stations,stations[1:])):
         raise ValueError('轨迹测深必须严格递增')
+    if len(stations)==1:
+        if abs(stations[0].md-md)<1e-6:return stations[0]
+        raise ValueError('单点预测未覆盖所选预测范围终点')
     if md<stations[0].md-1e-6 or md>stations[-1].md+1e-6:
         raise ValueError('设计或模型预测未覆盖Np终点，不能给出无需再规划结论')
     for row in stations:
@@ -46,21 +49,22 @@ def evaluate(context, start_md):
     if not math.isfinite(bit) or bit<start_md:raise ValueError('钻头测深不能小于最新实测点测深')
     positions=windows.positions(start_md,bit)
     policy=DeviationPlanes.model_validate(context.get('planes') or {})
-    md=positions['trend_end_md']
+    md=positions['selected_end_md']
     predicted=station_at(context.get('predicted_stations') or [],md)
     if not any(getattr(policy,k).enabled for k in ('horizontal','vertical','normal')):
         return {'status':'COMPLETED','scene':'NO_ADJUSTMENT','requires_adjustment':False,'assessment_basis':'COLLISION_ONLY',
                 'prediction_window':positions,'predicted_endpoint':predicted.to_dict(),'exceeded_planes':[],
                 'planes':{k:{**getattr(policy,k).model_dump(),'value_m':None,'exceeded':False} for k in ('horizontal','vertical','normal')},
-                'reason':'未选择偏离判断平面，仅按完整预测井段的防碰结果判断'}
+                'reason':'未选择偏离判断平面，仅按已启用预测范围的防碰结果判断'}
     from app.shared.trajectory.standard_geometry import comparison_point,position
     station_at(context.get('design_stations') or [], md)
     design_rows=[SurveyStation.from_record(r) for r in context.get('design_stations',[])]
     if len(design_rows)<2:raise ValueError('偏差评价需要完整设计轨道')
     previous_normal=previous_horizontal=None
     samples=[]
-    for index in range(windows.trend_rods+1):
-        horizon=0. if index==0 else index*windows.rod_length_m
+    max_horizon=positions['selected_horizon_m']
+    horizons=windows.horizons()
+    for index,horizon in enumerate(horizons):
         point_md=positions['bit_md']+horizon
         point=station_at(context.get('predicted_stations') or [],point_md)
         design_point,normal_extended=comparison_point(design_rows,point,'normal',previous_normal)
@@ -91,4 +95,4 @@ def evaluate(context, start_md):
             'design_endpoint':final['design'],'predicted_endpoint':final['predicted'],
             'north_difference_m':final['delta_north_m'],'east_difference_m':final['delta_east_m'],'tvd_difference_m':final['delta_tvd_m'],
             'normal_inclination_component_m':final['normal_inclination_component_m'],'lateral_component_m':final['lateral_component_m'],
-            'reason':'Np单根范围内的所选平面存在超限位置' if active else 'Np单根范围内的所选平面均未超限'}
+            'reason':'已启用预测范围内的所选平面存在超限位置' if active else '已启用预测范围内的所选平面均未超限'}

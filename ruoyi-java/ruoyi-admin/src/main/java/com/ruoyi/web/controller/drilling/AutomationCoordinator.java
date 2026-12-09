@@ -406,7 +406,10 @@ public class AutomationCoordinator {
       output.put("automatic_proposal","REPLANNING".equals(stage));
       output.put("activation_state","REPLANNING".equals(stage)?"PROPOSED":"NOT_APPLICABLE");
       output.put("closed_loop_seconds",(System.nanoTime()-started)/1e9);
-      var bound=input;
+      // Requests are often sealed with Map.of()/Map.copyOf() when they enter
+      // the worker. Keep the published input immutable and add evaluation-only
+      // fields to a private copy.
+      var bound=new LinkedHashMap<String,Object>(input);
       var timingContext=bound.get("timing_context") instanceof Map<?,?>?AutomationInputs.obj(bound.get("timing_context")):CollisionTiming.eventContext(db,job.get("event_id"));
       if("REPLANNING".equals(stage))timingContext=new LinkedHashMap<>(Map.of("origin","REPLANNING_TRIGGER","started_at_epoch_ms",CollisionTiming.epoch(job.get("created_at"))));
       final CollisionTiming.Measurement measurement=CollisionTiming.automatic(output,timingContext,
@@ -424,6 +427,7 @@ public class AutomationCoordinator {
         if(measurement!=null)results.completeTimingAfterCommit(request,output,measurement,job);
         snapshots.capture("REPLANNING".equals(stage)?"REPLANNING":"COLLISION",AutomationInputs.id(output.get("REPLANNING".equals(stage)?"plan_id":"task_id")),AutomationInputs.id(bound.get("well_group_id")),bound,Map.of("engineering_config_version",bound.get("engineering_config_version"),"defaults",sealedDefaults),new Timestamp(System.currentTimeMillis()-(long)((System.nanoTime()-started)/1e6)),"closed-loop");
         if(!"REPLANNING".equals(stage)&&"COMPLETED".equals(output.get("status"))&&(fresh||conservative)&&AutomationPolicy.enabled(policy,"replanningEnabled")&&DrillingTargetPolicy.current(db,bound.get("well_group_id"),bound.get("wellbore_id"))){
+          bound.put("alarm_position",AlarmEvaluationRange.selected(policy));
           String source="COLLISION".equals(stage)?String.valueOf(bound.getOrDefault("trajectory_kind","ACTUAL")):"PREDICTED";
           String level=riskLevel(stage,bound,output);output.put("replanning_risk_level",level);
           boolean collisionTrigger=triggers.replan(bound,source,level,policy);
@@ -481,8 +485,9 @@ public class AutomationCoordinator {
     tx.executeWithoutResult(s->{
       if(!own(job))return;inputs.lockPublication(AutomationInputs.id(input.get("well_group_id")));
       boolean fresh=current(input,"REPLANNING_ASSESSMENT"),completed="COMPLETED".equals(audit.get("status"));
-      if(fresh&&completed&&AutomationPolicy.enabled(policy,"replanningEnabled")&&triggers.deviation(input,Boolean.TRUE.equals(audit.get("requires_adjustment")),policy)){
-        var next=new LinkedHashMap<>(input);next.put("risk_source","PREDICTED");next.put("deviation_triggered",true);next.put("deviation_assessment",audit);next.put("collision_triggered",false);next.put("risk_job_id",job.get("job_id"));next.put("refresh_before_planning",true);enqueue(job,job.get("wellbore_id"),"REPLANNING",next);
+      var bound=new LinkedHashMap<String,Object>(input);bound.put("alarm_position",AlarmEvaluationRange.selected(policy));
+      if(fresh&&completed&&AutomationPolicy.enabled(policy,"replanningEnabled")&&triggers.deviation(bound,Boolean.TRUE.equals(audit.get("requires_adjustment")),policy)){
+        var next=new LinkedHashMap<>(bound);next.put("risk_source","PREDICTED");next.put("deviation_triggered",true);next.put("deviation_assessment",audit);next.put("collision_triggered",false);next.put("risk_job_id",job.get("job_id"));next.put("refresh_before_planning",true);enqueue(job,job.get("wellbore_id"),"REPLANNING",next);
       }
       finish(job,!fresh?"LAGGING":completed?"SUCCEEDED":"WAITING_INPUT",Map.of("scene_audit",audit,"neighbor_count",0,"input_is_current",fresh,"message","当前无可评价邻井；仅记录预测终点偏离评价，不生成防碰安全结论"));
     });

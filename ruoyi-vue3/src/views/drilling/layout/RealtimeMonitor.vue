@@ -6,7 +6,7 @@ import {ElMessage,ElMessageBox} from 'element-plus'
 import {subscribeAutomation} from '@/utils/automationStream'
 import {snapshotChanges,latestUpdateQueue} from '@/utils/drillingUpdates'
 import request from '@/utils/request'
-import {riskNotificationBatch,batchHasActualAlarm,notificationTitle,notificationLocation} from '@/utils/riskNotifications'
+import {riskNotificationBatch,notificationTitle,notificationLocation} from '@/utils/riskNotifications'
 import {riskLabels} from '@/utils/trajectoryColors'
 import {enableCollisionAlarmSound} from '@/utils/realtimeCollision'
 import useUserStore from '@/store/modules/user'
@@ -46,10 +46,15 @@ function confirmed(event){
     refresh({force:true,wellboreId:detail.wellboreId,incrementalFrom:detail.incrementalFrom,incrementalTo:detail.incrementalTo})
   else if(sameField)refresh({force:true,wellboreId:detail.wellboreId})
 }
-let pendingAlarms=[],inboxKey='',inboxLoading=null,inboxRetry,batchTimer,batchEvent=0,pendingRisk=0,batchRang=false
+let pendingAlarms=[],inboxKey='',inboxLoading=null,inboxRetry,batchTimer,batchEvent=0,pendingRisk=0
+const soundedNotifications=new Set()
 const batchItems=ref([]),batchPending=ref(false),soundBlocked=ref(false),acknowledging=ref(false)
 function ringBatch(){
- if(!batchRang&&ctx.configForm.algorithmDefaults.prediction?.soundAlarmEnabled&&batchHasActualAlarm(riskNotificationBatch(batchItems.value))){batchRang=true;soundBlocked.value=playCollisionAlarm()===false}
+ const requested=riskNotificationBatch(batchItems.value).filter(row=>row.sound_requested&&row.transition_type!=='RESOLVED'&&row.latest_status!=='RESOLVED')
+ for(const row of requested){
+  const id=String(row.notification_id||row.notificationIds?.join(','));if(!id||soundedNotifications.has(id))continue
+  soundedNotifications.add(id);soundBlocked.value=playCollisionAlarm(ctx.configForm.algorithmDefaults.prediction?.alarmTone||'TRIPLE')===false
+ }
 }
 async function loadInbox(){
   const field=ctx.wellGroupId.value
@@ -67,7 +72,7 @@ async function loadInbox(){
     }
     const result={items:all}
     if(field===ctx.wellGroupId.value&&!disposed){
-      pendingAlarms=result.items||[];batchPending.value=pendingRisk>0
+      pendingAlarms=result.items||[];batchPending.value=pendingRisk>0;batchItems.value=[...pendingAlarms];ringBatch()
       if(open){if(!acknowledging.value){batchItems.value=[...pendingAlarms];ringBatch()}}
       else {clearTimeout(batchTimer);batchTimer=setTimeout(showQueuedAlarms,500)}
       if(pendingRisk>0){clearTimeout(inboxRetry);inboxRetry=setTimeout(loadInbox,500)}
@@ -76,9 +81,9 @@ async function loadInbox(){
   return inboxLoading
 }
 async function showQueuedAlarms(){
-  if(open||disposed||!canMonitor()||engineConfirmationOpen.value||!pendingAlarms.length||!ctx.configForm.algorithmDefaults.prediction?.popupAlarmEnabled)return
+  if(open||disposed||!canMonitor()||engineConfirmationOpen.value||!pendingAlarms.some(row=>row.popup_requested))return
   open=true
-  batchItems.value=[...pendingAlarms];batchPending.value=pendingRisk>0;batchRang=false;soundBlocked.value=false
+  batchItems.value=[...pendingAlarms];batchPending.value=pendingRisk>0;soundBlocked.value=false
   const scope=inboxKey,field=ctx.wellGroupId.value;let acknowledged=false,batch=[]
   try{
     ringBatch()
@@ -133,7 +138,7 @@ function bindStream(){
       const config=ctx.configForm.algorithmDefaults.prediction||{}
       // Eligibility and transition type were frozen by the backend policy.
       // The durable per-user inbox, rather than this cursor, owns unread data.
-      if(config.popupAlarmEnabled)loadInbox()
+      loadInbox()
     },
     onSnapshot(snapshot){
       if(disposed||field!==ctx.wellGroupId.value)return
