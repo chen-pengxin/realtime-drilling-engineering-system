@@ -1,0 +1,88 @@
+{
+  "scope": {
+    "field": 71,
+    "wellbore": 741,
+    "connectors": [
+      72
+    ],
+    "retained_design": 1846
+  },
+  "removed_counts": {
+    "drilling_trajectory_version": 100,
+    "drilling_realtime_ingest_event": 100,
+    "drilling_realtime_event_identity": 100,
+    "drilling_mwd_measurement": 100,
+    "drilling_connector_run": 144,
+    "drilling_automation_trigger_state": 1,
+    "drilling_automation_job": 5897,
+    "anti_collision_task": 218,
+    "drilling_trajectory_provenance": 100,
+    "drilling_trajectory_revision": 100,
+    "drilling_trajectory_station": 5050,
+    "drilling_trajectory_head": 1,
+    "anti_collision_task_well": 12208,
+    "drilling_automation_event": 100,
+    "drilling_alarm": 3,
+    "anti_collision_result": 11990,
+    "drilling_alarm_notification": 5,
+    "drilling_alarm_notification_read": 2,
+    "drilling_collision_profile_block": 9570
+  },
+  "residual_counts": {
+    "anti_collision_task_well": 0,
+    "drilling_alarm_notification_read": 0,
+    "drilling_automation_job": 0,
+    "drilling_automation_trigger_state": 0,
+    "drilling_collision_profile_block": 0,
+    "drilling_connector_run": 0,
+    "drilling_mwd_measurement": 0,
+    "drilling_realtime_event_identity": 0,
+    "drilling_realtime_ingest_event": 0,
+    "drilling_trajectory_head": 0,
+    "drilling_trajectory_provenance": 0,
+    "drilling_trajectory_revision": 0,
+    "drilling_trajectory_station": 0,
+    "drilling_alarm_notification": 0,
+    "drilling_automation_event": 0,
+    "drilling_alarm": 0,
+    "anti_collision_result": 0,
+    "anti_collision_task": 0,
+    "drilling_trajectory_version": 0
+  },
+  "upload_residuals": 0,
+  "transport_reset": [
+    {
+      "frames_deleted": 0,
+      "states_deleted": 1
+    }
+  ],
+  "runtime_reset": {
+    "wellbore_id": 741,
+    "training_cursor_removed": true,
+    "trained_models_removed": [],
+    "derived_scan_blocks_removed": 9570,
+    "memory_caches_cleared": true
+  },
+  "retained_inputs_unchanged": true,
+  "retained_input_sha256": "8cebd5714ab0f90e24ee0a922eb61002aa9d7344a6d0632e977830adb8d07ed4",
+  "connector_removal": {
+    "scope": {
+      "connector_id": 72,
+      "well_group_id": 71,
+      "well_id": 547,
+      "wellbore_id": 741
+    },
+    "deleted": {
+      "drilling_realtime_connector": 1,
+      "drilling_data_quality_issue": 1,
+      "drilling_connector_run": 0
+    },
+    "verified_residual": {
+      "drilling_realtime_connector": 0,
+      "drilling_data_quality_issue": 0,
+      "drilling_connector_run": 0
+    },
+    "connector_status_before_delete": "DISABLED",
+    "checked_at_local": "2026-12-09T17:56:36.741072+08:00"
+  }
+}
