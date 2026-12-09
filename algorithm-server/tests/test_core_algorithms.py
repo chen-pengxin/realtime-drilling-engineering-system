@@ -23,7 +23,7 @@ from app.adapters.survey_io import stations_to_csv, stations_to_json
 from app.main import export_survey
 from app.schemas import CollisionInput, PlanningInput, SurveyExportInput
 from app.adapters.realtime import RealtimeIngestService, ReorderDeduplicator, normalize_event
-from app.domain.reports import export_report
+from app.domain.reports import export_report, _parameter_label
 from app.main import report_export
 from app.schemas import ReportInput
 from app.tasks.prediction.prediction import PredictionManager
@@ -130,6 +130,136 @@ def test_network_report_bundle_contains_per_well_table_and_svg_curve():
             manifest = json.loads(archive.read("manifest.json"))
             assert "network_results" in manifest["structured_sections"]
             assert "network-results.svg" in manifest["graphics"]
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def test_anticollision_daily_report_exports_alarm_rows_and_empty_day():
+    payload = {
+        "report_scope": "ANTI_COLLISION_DAILY_REPORT",
+        "date": "2026-12-09",
+        "total": 1,
+        "daily_alarms": [{
+            "alarm_id": 17,
+            "well_name": "测试井",
+            "wellbore_name": "主井眼",
+            "alarm_code": "ANTI_COLLISION_RED",
+            "severity": "RED",
+            "status": "ACKNOWLEDGED",
+            "message": "中心距达到红色阈值",
+            "created_at": "2026-12-09 10:00:00",
+        }],
+    }
+    path = export_report("2026-12-09 防碰日报", payload, "xlsx")
+    try:
+        from openpyxl import load_workbook
+        workbook = load_workbook(path, data_only=True)
+        sheet = workbook["防碰日报明细"]
+        rows = list(sheet.iter_rows(values_only=True))
+        assert rows[1][0] == "报警编号"
+        assert rows[1][2] == "井名"
+        assert rows[1][3] == "井眼代码"
+        assert rows[1][4] == "井眼名"
+        assert rows[2][0] == 17
+        assert rows[2][2] == "测试井"
+        assert rows[2][8] == "中心距达到红色阈值"
+        assert rows[1][7] == "处理状态"
+        assert sheet.auto_filter.ref.startswith("A2:")
+        assert sheet.column_dimensions["C"].width >= 16
+        assert sheet["I3"].alignment.wrap_text
+        workbook.close()
+    finally:
+        path.unlink(missing_ok=True)
+
+    empty_path = export_report("2026-12-09 防碰日报", {**payload, "total": 0, "daily_alarms": []}, "pdf")
+    try:
+        assert empty_path.read_bytes().startswith(b"%PDF-")
+    finally:
+        empty_path.unlink(missing_ok=True)
+
+
+def test_bundle_keeps_nested_evaluation_fields_readable_in_all_formats():
+    payload = {
+        "status": "COMPLETED",
+        "input_is_current": True,
+        "affected_md_range": [100.0, 180.0],
+        "screening": {
+            "method": "conservative-bound",
+            "candidate_count": 50,
+            "diagnostics": {"checked_segments": 180, "dependency_checked": True},
+        },
+        "solver_metadata": {"stop_reason": "ITERATION_LIMIT", "selected_solver": "SLSQP", "plan_id": 45},
+        "daily_alarms": [{
+            "alarm_id": 17,
+            "well_name": "测试井",
+            "wellbore_name": "主井眼",
+            "alarm_code": "ANTI_COLLISION_RED",
+            "severity": "RED",
+            "status": "ACKNOWLEDGED",
+            "message": "中心距达到红色阈值。" + "测点与评价信息。" * 250,
+            "created_at": "2026-12-09 10:00:00",
+        }],
+    }
+    path = export_report("2026-12-09 防碰日报", payload, "bundle")
+    try:
+        with zipfile.ZipFile(path) as archive:
+            assert archive.testzip() is None
+            assert {"drilling-report.docx", "drilling-report.pdf", "drilling-report.xlsx"}.issubset(archive.namelist())
+            docx_bytes = archive.read("drilling-report.docx")
+            with zipfile.ZipFile(io.BytesIO(docx_bytes)) as word:
+                document_xml = word.read("word/document.xml").decode("utf-8")
+                assert "是否为当前版本" in document_xml
+                assert "受影响测深范围" in document_xml
+                assert "筛选方法" in document_xml
+                assert "停止原因" in document_xml
+                assert "选定求解器" in document_xml
+                assert "规划方案编号" in document_xml
+                assert "报警内容" in document_xml
+            from openpyxl import load_workbook
+            workbook = load_workbook(io.BytesIO(archive.read("drilling-report.xlsx")), read_only=True, data_only=True)
+            assert "防碰日报明细" in workbook.sheetnames
+            audit = workbook["参数与约束审计"]
+            audit_text = " ".join(str(value) for row in audit.iter_rows(values_only=True) for value in row if value is not None)
+            assert "邻井粗筛设置 / 筛选方法" in audit_text
+            assert all(label in audit_text for label in ("求解信息 / 停止原因", "求解信息 / 选定求解器", "求解信息 / 规划方案编号"))
+            summary = workbook["评价摘要"]
+            summary_text = " ".join(str(value) for row in summary.iter_rows(values_only=True) for value in row if value is not None)
+            assert "输入数据是否为当前版本" in summary_text
+            workbook.close()
+            import fitz
+            pdf = fitz.open(stream=archive.read("drilling-report.pdf"), filetype="pdf")
+            pdf_text = "\n".join(page.get_text() for page in pdf)
+            assert "防碰日报明细" in pdf_text
+            assert "筛选方法" in pdf_text
+            assert "停止原因" in pdf_text
+            assert "选定求解器" in pdf_text
+            assert "规划方案编号" in pdf_text
+            assert "报警内容" in pdf_text
+            assert "中心距达到红色阈值" in pdf_text
+            pdf.close()
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def test_nested_configuration_and_source_labels_are_readable_in_export():
+    assert _parameter_label("evaluation_context.defaults.quantityUnits.fieldUnits.md") == (
+        "评价参数快照 / 工程参数 / 工程量单位 / 字段单位 / MD (m)"
+    )
+    assert _parameter_label("reference.source_business_identity.source_namespace.provider") == (
+        "正钻井基准 / 来源业务标识 / 来源命名空间 / 数据提供方"
+    )
+
+
+def test_pdf_splits_a_long_scalar_audit_cell_without_losing_its_end():
+    import fitz
+    message = "工程参数复核记录。" * 1000 + "复核记录结束"
+    path = export_report("防碰参数复核", {"status": "COMPLETED", "diagnostics": {"message": message}}, "pdf")
+    try:
+        with fitz.open(path) as report:
+            text = "".join(page.get_text() for page in report)
+            assert len(report) > 1
+            assert "复核记录结束" in text
+            assert "工程参数复核记录" in text
     finally:
         path.unlink(missing_ok=True)
 

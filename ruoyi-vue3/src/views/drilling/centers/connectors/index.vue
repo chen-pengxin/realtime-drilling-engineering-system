@@ -58,7 +58,7 @@
       <el-form-item label="读取参数说明"><div class="connection-help">间隔默认 1 s：流式连接按此周期提取已收到的记录，不重复建立连接；轮询来源按此周期读取更新。超时默认 5 s；每批默认 500 条，最多 2000 条。乱序窗口默认 3 m，按测深处理，不是等待秒数；井深回退的乱序测点自动隔离并标注，不写入正式轨迹。</div></el-form-item>
     </el-form><template #footer><el-button @click="visible=false">取消</el-button><el-button type="primary" :loading="saving" @click="save">确定</el-button></template>
   </ResizableDialog>
-  <ResizableDialog :model-value="!!detail" title="连接器详情" width="1000px" class="drilling-dialog" @close="detail=null"><RecordDetails v-if="detail" :value="detail" /></ResizableDialog>
+  <ResizableDialog :model-value="!!detail" title="连接器详情" width="1000px" class="drilling-dialog" @update:model-value="value=>{if(!value)detail=null}" @close="detail=null"><RecordDetails v-if="detail" :value="detail" /></ResizableDialog>
 </template>
 <script setup>
 import ResizableDialog from '@/components/ResizableDialog.vue'

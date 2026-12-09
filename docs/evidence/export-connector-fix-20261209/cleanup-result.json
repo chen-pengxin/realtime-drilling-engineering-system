@@ -1,0 +1,21 @@
+{
+  "database": "drilling_export_connector_verify_20261209",
+  "stopped_services": [
+    "algorithm",
+    "java",
+    "frontend"
+  ],
+  "deleted_files": [
+    "profile",
+    "sources",
+    "models",
+    "browser",
+    "training.json",
+    "scan.sqlite3",
+    "scan.sqlite3-shm",
+    "scan.sqlite3-wal",
+    "接收验证井_测斜数据.xlsx"
+  ],
+  "deleted_table_count": 95,
+  "schema_exists_after_cleanup": false
+}

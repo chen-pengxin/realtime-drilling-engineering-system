@@ -2,7 +2,7 @@
  <DrillingPageFrame title="防碰评价">
   <el-alert v-if="t.referenceKind.value==='DESIGN'" title="钻前防碰：使用待钻井设计轨迹评价；当前没有实钻数据，不生成姿态预测" type="info" :closable="false" />
   <el-alert v-if="displayNetwork?.topology_warnings?.length" :title="displayNetwork.topology_warnings.map(w=>w.reason).join('；')" type="warning" :closable="false"/><el-alert v-if="displayNetwork?.input_is_current===false" :title="evaluationNotice({network:displayNetwork})" type="warning" :closable="false"/><el-alert v-if="automaticError" :title="automaticError" type="error" :closable="false"/><el-alert v-if="t.dataError.value" :title="t.dataError.value" type="warning" :closable="false" />
-  <EngineeringWorkspace ref="workspace" task-type="anticollision" :title="t.title.value" :well-label="t.bore.value?t.label(t.bore.value):''" :datum="t.detail.value?.reference?.depth_datum" :trajectories="displayTrajectories" :target-points="t.targetPoints.value" :target-mds="t.targetPoints.value.map(p=>Number(p.md))" :default-hidden="['design']" :show-targets="false" :show-start-point="false" :has-result="!!displayNetwork" :inputs-loading="t.inputsLoading.value" :nearest-pair="nearestPair" :risk-segments="displayNetwork?.risk_segments||[]" :risk-label="displayNetwork?.operational_risk_level" :minimum-sf="displayNetwork?.minimum_sf" :minimum-centerline-distance="displayNetwork?.min_distance" @save="t.save({scanStep})" @rename="t.rename" @history="t.showHistory" @export="t.exportReport($event?.format||'bundle',$event?.sections)" @refresh="t.loadBores" @connection-portal="router.push({path:'/drilling/basic/realtime-data',query:{tab:'connectors',wellGroupId:t.wellGroupId.value,returnTo:'anticollision'}})">
+  <EngineeringWorkspace ref="workspace" task-type="anticollision" :title="t.title.value" :well-label="t.bore.value?t.label(t.bore.value):''" :datum="t.detail.value?.reference?.depth_datum" :trajectories="displayTrajectories" :target-points="t.targetPoints.value" :target-mds="t.targetPoints.value.map(p=>Number(p.md))" :default-hidden="['design']" :show-targets="false" :show-start-point="false" :has-result="!!displayNetwork" :inputs-loading="t.inputsLoading.value" :nearest-pair="nearestPair" :risk-segments="displayNetwork?.risk_segments||[]" :risk-label="displayNetwork?.operational_risk_level" :minimum-sf="displayNetwork?.minimum_sf" :minimum-centerline-distance="displayNetwork?.min_distance" @save="t.save({scanStep})" @rename="t.rename" @history="t.showHistory" @export="handleExport" @refresh="t.loadBores" @connection-portal="router.push({path:'/drilling/basic/realtime-data',query:{tab:'connectors',wellGroupId:t.wellGroupId.value,returnTo:'anticollision'}})">
    <template #input><el-collapse v-model="sections">
 
     <el-collapse-item title="参与扫描的邻井" name="neighbors">
@@ -38,8 +38,8 @@ import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
 import request from '@/utils/request'
 import {ensureCollision} from '@/api/drillingAutomation'
-import {scanAntiCollisionNetwork,listCollisionAlarms,acknowledgeCollisionAlarm,resolveCollisionAlarm} from '@/api/drilling'
-import {boreVersions,boreNeighbors,taskHistoryDetail,trajectoryVersion} from '@/api/drillingRegistry'
+import {scanAntiCollisionNetwork,listCollisionAlarms,acknowledgeCollisionAlarm,resolveCollisionAlarm,collisionDailyReport,exportDrillingReport,exportSurvey} from '@/api/drilling'
+import {boreVersions,boreNeighbors,taskHistoryDetail,trajectoryVersion,downloadBlob} from '@/api/drillingRegistry'
 import {useTrajectoryVisibility} from '../../composables/useTrajectoryVisibility'
 import DrillingPageFrame from '../../layout/DrillingPageFrame.vue'
 import EngineeringWorkspace from '../../layout/EngineeringWorkspace.vue'
@@ -62,6 +62,46 @@ watch(()=>t.configForm.algorithmDefaults.scanStep,v=>scanStep.value=v,{immediate
 function scanIdentity(){return JSON.stringify([t.wellGroupId.value,t.boreId.value,t.versionId.value,t.selectedNeighbors.value.map(n=>[Number(n.wellbore_id),Number(n.survey_version_id)]).sort((a,b)=>a[0]-b[0]),t.configForm.algorithmDefaults.errorModel,t.configForm.algorithmDefaults.thresholds,scanStep.value])}
 let completedScanKey='',lastAttempt=0
 async function scan(background=false){const pageStarted=performance.now();const issue=t.inputIssue();if(issue){ElMessage.warning(issue);return}if(!t.selectedNeighbors.value.length){ElMessage.warning('请选择邻井');return}t.busy.value=true;try{const key=scanIdentity();lastAttempt=Date.now();const response=await scanAntiCollisionNetwork({well_group_id:t.wellGroupId.value,...t.referencePayload(),step:scanStep.value,mode:'BOTH',error_model:t.errorModelPayload(),thresholds:t.thresholdsPayload(),incremental_from_md:fromMd.value??null,incremental_to_md:toMd.value??null});if(key!==scanIdentity())return;network.value=response;await nextTick();await workspace.value?.whenRendered?.();pageUpdateSeconds.value=(performance.now()-pageStarted)/1000;completedScanKey=key;alarms.value=await listCollisionAlarms(t.wellGroupId.value,'ACTIVE');await t.loadHistory();if(!background)ElMessage[network.value.status==='COMPLETED'?'success':'warning'](network.value.status==='COMPLETED'?'防碰扫描完成':'部分井对计算失败，请查看详情')}catch(e){if(!background)ElMessage.error(e.message||'扫描失败');else automaticError.value=e.message||'自动防碰扫描失败'}finally{t.busy.value=false}}
+function localDate(){const now=new Date();return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`}
+function safeExportName(value){return String(value||'防碰评价').replace(/[\\/:*?"<>|]/g,'_')}
+async function handleExport({format,sections}={}){
+  if(format==='bundle'){
+    try{await t.exportReport('bundle',sections||['trajectory','constraints','collision','sources'])}
+    catch(e){ElMessage.error(e.message||'综合工程报告导出失败')}
+    return
+  }
+  if(format==='status-xlsx'||format==='status-pdf'){
+    if(!displayNetwork.value){ElMessage.warning('请先生成防碰评价结果');return}
+    const fileFormat=format.endsWith('xlsx')?'xlsx':'pdf'
+    const wellbore=t.bore.value||{}
+    const payload={...displayNetwork.value,report_scope:'ANTI_COLLISION_NETWORK_REPORT',reference_version:t.versionId.value,wellbore,neighbors:t.selectedNeighbors.value,reference:t.detail.value?.reference||{},thresholds:threshold.value}
+    try{
+      const blob=await exportDrillingReport({well_group_id:t.wellGroupId.value,title:'防碰状态报表',format:fileFormat,payload})
+      downloadBlob(blob,`${safeExportName(wellbore.well_name||t.title.value)}_防碰状态报表.${fileFormat}`)
+      ElMessage.success('防碰状态报表已生成')
+    }catch(e){ElMessage.error(e.message||'防碰状态报表导出失败')}
+    return
+  }
+  if(format==='daily-xlsx'||format==='daily-pdf'){
+    const date=localDate(),fileFormat=format.endsWith('xlsx')?'xlsx':'pdf'
+    try{
+      const daily=await collisionDailyReport(t.wellGroupId.value,date)
+      const payload={report_scope:'ANTI_COLLISION_DAILY_REPORT',date:daily.date||date,total:daily.total??(daily.rows||[]).length,daily_alarms:daily.rows||[]}
+      const blob=await exportDrillingReport({well_group_id:t.wellGroupId.value,title:`${payload.date} 防碰日报`,format:fileFormat,payload})
+      downloadBlob(blob,`${safeExportName(t.bore.value?.well_name||t.title.value)}_${payload.date}_防碰日报.${fileFormat}`)
+      ElMessage.success('防碰日报已生成')
+    }catch(e){ElMessage.error(e.message||'防碰日报导出失败')}
+    return
+  }
+  if(format==='csv'||format==='witsml'){
+    const stations=t.detail.value?.stations||[]
+    if(!stations.length){ElMessage.warning('当前井眼没有可导出的测斜数据');return}
+    try{
+      const blob=await exportSurvey({well_group_id:t.wellGroupId.value,stations,format})
+      downloadBlob(blob,`${safeExportName(t.bore.value?.well_name||t.title.value)}_测斜轨道.${format}`)
+    }catch(e){ElMessage.error(e.message||'轨道数据导出失败')}
+  }
+}
 let active=true,deliveredNetwork=''
 async function refreshCollisionVersion(){
   if(!active||!autoRefresh.value||autoRefreshing.value||t.busy.value||t.inputsLoading.value||!t.wellGroupId.value||!t.boreId.value||!t.versionId.value)return

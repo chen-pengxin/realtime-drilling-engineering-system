@@ -1659,7 +1659,47 @@ public class SourceRegistryController {
       wellNode = engineeringLibrary.node(id(existingWell.get(0).get("node_id")), false);
     }
     confirmed.put("resolved_well_id", wellNode.get("well_id"));
-    if (boreCode.isBlank()) { confirmed.put("resolved_node_id", wellNode.get("node_id")); return; }
+    if (boreCode.isBlank()) {
+      String kind = Objects.toString(confirmed.get("trajectory_kind"), "").trim().toUpperCase(Locale.ROOT);
+      String role = Objects.toString(confirmed.get("document_role"), "").trim().toUpperCase(Locale.ROOT);
+      if (Set.of("DESIGN", "ACTUAL").contains(kind)
+          && Set.of("TRAJECTORY_DATA", "TRAJECTORY_REPORT", "ENGINEERING_REPORT").contains(role)) {
+        db.queryForObject("SELECT well_id FROM drilling_well WHERE well_id=? FOR UPDATE", Long.class, id(wellNode.get("well_id")));
+        var physicalBores = db.queryForList(
+            "SELECT wellbore_id,wellbore_code,wellbore_name FROM drilling_wellbore WHERE well_id=? ORDER BY wellbore_id",
+            id(wellNode.get("well_id")));
+        if (physicalBores.size() > 1)
+          throw new IllegalArgumentException("该井存在多个井眼，请在归属信息中选择目标井眼");
+        if (physicalBores.size() == 1) {
+          Map<String,Object> physicalBore = physicalBores.get(0);
+          boreCode = Objects.toString(physicalBore.get("wellbore_code"), "");
+          confirmed.put("wellbore", Objects.toString(physicalBore.get("wellbore_name"), "主井眼"));
+        } else {
+          // A trajectory cannot be published without a wellbore. When the
+          // source names only a physical well, create its conventional main
+          // bore in the same transaction as the import confirmation.
+          String code = "MAIN";
+          for (int suffix = 2; db.queryForObject(
+              "SELECT COUNT(*) FROM drilling_wellbore WHERE well_id=? AND wellbore_code=?",
+              Integer.class, id(wellNode.get("well_id")), code) > 0; suffix++) {
+            code = "MAIN-" + suffix;
+          }
+          var body = new LinkedHashMap<String,Object>();
+          body.put("wellGroupId", resolvedWellGroupId);
+          body.put("parentId", wellNode.get("node_id"));
+          body.put("nodeType", "WELLBORE");
+          body.put("name", "主井眼");
+          body.put("code", code);
+          body.put("entityKind", "UNKNOWN");
+          Map<String,Object> created = engineeringLibrary.createNode(body);
+          boreCode = code;
+          confirmed.put("wellbore", Objects.toString(created.get("wellbore_name"), "主井眼"));
+        }
+      } else {
+        confirmed.put("resolved_node_id", wellNode.get("node_id"));
+        return;
+      }
+    }
     var existingBore = db.queryForList(
         "SELECT n.node_id FROM drilling_wellbore b JOIN "+FileSql.DIRECTORIES+" n "
             + "ON n.wellbore_id=b.wellbore_id AND n.node_type='WELLBORE' AND n.status='ACTIVE' "

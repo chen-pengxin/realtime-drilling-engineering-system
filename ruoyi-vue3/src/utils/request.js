@@ -93,7 +93,11 @@ service.interceptors.response.use(async res => {
       if(String(res.headers?.['content-type']||'').includes('application/json')){
         try{
           const body=JSON.parse(res.data instanceof Blob?await res.data.text():new TextDecoder().decode(res.data))
-          if(Number(body.code)>=400&&body.msg){if(!res.config.silentError)ElMessage.error(body.msg);throw new Error(body.msg)}
+          if(Number(body.code)>=400){
+            const message=body.msg||errorCode[body.code]||'文件导出失败，请稍后重试'
+            if(!res.config.silentError)ElMessage.error(message)
+            throw new Error(message)
+          }
         }catch(error){if(!(error instanceof SyntaxError))throw error}
       }
       return res.data

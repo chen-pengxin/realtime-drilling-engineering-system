@@ -2,6 +2,8 @@ package com.ruoyi.web.controller.drilling.centers;
 
 import com.ruoyi.common.utils.ShiroUtils;
 import java.util.*;
+import java.time.LocalDate;
+import java.sql.Timestamp;
 import org.apache.shiro.authz.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -65,6 +67,34 @@ public class AlarmCenterController {
             "q.status"));
     for(var row:(List<Map<String,Object>>)page.get("rows"))if(row.get("reference_wellbore_id") instanceof Number bore)row.putAll(processing.state(wellGroupId,bore.longValue(),((Number)row.get("record_id")).longValue()));
     return page;
+  }
+
+  @GetMapping("/daily-report")
+  @RequiresPermissions("drilling:alerts:list")
+  public Map<String,Object> dailyReport(@RequestParam Long wellGroupId, @RequestParam String date) {
+    s.access(wellGroupId);
+    final LocalDate reportDate;
+    try { reportDate = LocalDate.parse(date); }
+    catch (RuntimeException error) { throw new IllegalArgumentException("日报日期格式应为 YYYY-MM-DD"); }
+    Timestamp from = Timestamp.valueOf(reportDate.atStartOfDay());
+    Timestamp to = Timestamp.valueOf(reportDate.plusDays(1).atStartOfDay());
+    List<Map<String,Object>> rows = s.jdbc.queryForList(
+        "SELECT a.alarm_id,a.well_group_id,a.well_id,w.well_code,w.well_name,"
+            + "a.reference_wellbore_id,b.wellbore_code,b.wellbore_name,a.alarm_code,"
+            + "a.current_level severity,a.status,a.message,a.create_time created_at,"
+            + "a.acknowledged_by,a.acknowledged_at,a.resolved_by,a.resolved_at,"
+            + "a.popup_requested,a.sound_requested,a.replanning_job_id,a.data_source,a.task_id "
+            + "FROM drilling_alarm a LEFT JOIN drilling_well w ON w.well_id=a.well_id "
+            + "LEFT JOIN drilling_wellbore b ON b.wellbore_id=a.reference_wellbore_id "
+            + "WHERE a.well_group_id=? AND a.alarm_code IN "
+            + "('PREDICTED_COLLISION','ANTI_COLLISION_RISK','ANTI_COLLISION_RED','DESIGN_COLLISION_NOTICE','DEVIATION_REPLANNING') "
+            + "AND a.create_time>=? AND a.create_time<? ORDER BY a.create_time,a.alarm_id",
+        wellGroupId, from, to);
+    Map<String,Object> result = new LinkedHashMap<>();
+    result.put("date", reportDate.toString());
+    result.put("total", rows.size());
+    result.put("rows", rows);
+    return result;
   }
 
   @GetMapping("/processing")

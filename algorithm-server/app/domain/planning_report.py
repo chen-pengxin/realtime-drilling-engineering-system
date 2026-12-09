@@ -113,8 +113,8 @@ def _collision_horizontal_figure(payload, path):
     families={font.name for font in font_manager.fontManager.ttflist}
     font=next((name for name in ('Songti SC','SimSun','Arial Unicode MS','Noto Sans CJK SC','DejaVu Sans') if name in families),'DejaVu Sans')
     collision=payload.get('collision_evaluation') or {}
-    fig=Figure(figsize=(6.7,5.2),dpi=160);FigureCanvasAgg(fig);axis=fig.add_subplot(111)
     with rc_context({'font.family':font,'axes.unicode_minus':False,'font.size':10}):
+        fig=Figure(figsize=(6.7,5.2),dpi=160);FigureCanvasAgg(fig);axis=fig.add_subplot(111)
         plotted=False
         for index,pair in enumerate(_collision_pairs(collision)):
             candidates=[pair]

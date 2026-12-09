@@ -770,11 +770,12 @@ def cancel_prediction(task_id: str):
 
 @app.post("/api/algorithm/report/export")
 def report_export(payload: ReportInput):
+    file_format = payload.format.strip().lower()
     try:
         report_payload = dict(payload.payload)
         if payload.well_group_id is not None:
             report_payload.setdefault("well_group_id", payload.well_group_id)
-        path = export_report(payload.title, report_payload, payload.format)
+        path = export_report(payload.title, report_payload, file_format)
     except (ImportError, ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     media_types = {"bundle": "application/zip", "all": "application/zip",
@@ -782,8 +783,8 @@ def report_export(payload: ReportInput):
                    "excel": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                    "pdf": "application/pdf", "json": "application/json"}
-    filename = "drilling-report.zip" if payload.format in {"bundle", "all"} else f"drilling-report.{path.suffix[1:]}"
-    return FileResponse(path, media_type=media_types[payload.format], filename=filename)
+    filename = "drilling-report.zip" if file_format in {"bundle", "all"} else f"drilling-report.{path.suffix[1:]}"
+    return FileResponse(path, media_type=media_types[file_format], filename=filename)
 
 @app.exception_handler(ValueError)
 async def input_value_error(request: Request, exc: ValueError):

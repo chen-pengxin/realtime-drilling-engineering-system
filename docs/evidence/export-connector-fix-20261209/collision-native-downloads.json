@@ -1,0 +1,42 @@
+[
+  {
+    "label": "防碰状态报表 Excel",
+    "filename": "模拟区块C-井组01-12_防碰状态报表.xlsx",
+    "bytes": 67034
+  },
+  {
+    "label": "防碰状态报表 PDF",
+    "filename": "模拟区块C-井组01-12_防碰状态报表.pdf",
+    "bytes": 229534
+  },
+  {
+    "label": "当日防碰日报 Excel",
+    "filename": "模拟区块C-井组01-12_2026-12-09_防碰日报.xlsx",
+    "bytes": 8438
+  },
+  {
+    "label": "当日防碰日报 PDF",
+    "filename": "模拟区块C-井组01-12_2026-12-09_防碰日报.pdf",
+    "bytes": 14892
+  },
+  {
+    "label": "综合工程报告 ZIP",
+    "filename": "防碰评价.zip",
+    "bytes": 231114
+  },
+  {
+    "label": "轨道表 CSV",
+    "filename": "模拟区块C-井组01-12_测斜轨道.csv",
+    "bytes": 331775
+  },
+  {
+    "label": "轨道 WITSML",
+    "filename": "模拟区块C-井组01-12_测斜轨道.witsml",
+    "bytes": 1061077
+  },
+  {
+    "label": "导出当前图形 PNG",
+    "filename": "轨迹三维视图.png",
+    "bytes": 89183
+  }
+]

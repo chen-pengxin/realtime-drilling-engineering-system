@@ -98,6 +98,10 @@ export function exportDrillingReport(data) {
   return request({ url: '/api/algorithm/report/export', method: 'post', data, responseType: 'blob', timeout: 0 })
 }
 
+export function collisionDailyReport(wellGroupId, date) {
+  return request({ url: '/api/drilling/centers/alerts/daily-report', method: 'get', params: { wellGroupId, date } })
+}
+
 export function startPrediction(data) {
   return request({ url: '/api/drilling/predictions', method: 'post', data, timeout: 310000 })
 }

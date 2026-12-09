@@ -1,0 +1,71 @@
+{
+  "database": "drilling_export_connector_verify_20261209",
+  "wellbores": [
+    {
+      "wellbore_id": 914,
+      "wellbore_code": "MAIN",
+      "wellbore_name": "主井眼"
+    }
+  ],
+  "versions": [
+    {
+      "survey_version_id": 2574,
+      "wellbore_id": 914,
+      "trajectory_kind": "ACTUAL",
+      "max_md": "60.000000",
+      "is_current": "0"
+    },
+    {
+      "survey_version_id": 2575,
+      "wellbore_id": 914,
+      "trajectory_kind": "ACTUAL",
+      "max_md": "120.000000",
+      "is_current": "0"
+    },
+    {
+      "survey_version_id": 2576,
+      "wellbore_id": 914,
+      "trajectory_kind": "ACTUAL",
+      "max_md": "150.000000",
+      "is_current": "1"
+    }
+  ],
+  "events": [
+    {
+      "status": "COMMITTED",
+      "count": 3
+    }
+  ],
+  "current_stations": [
+    {
+      "md": "0.000000",
+      "inclination": "0.000000",
+      "azimuth": "0.000000"
+    },
+    {
+      "md": "30.000000",
+      "inclination": "1.000000",
+      "azimuth": "45.000000"
+    },
+    {
+      "md": "60.000000",
+      "inclination": "2.000000",
+      "azimuth": "45.000000"
+    },
+    {
+      "md": "90.000000",
+      "inclination": "3.000000",
+      "azimuth": "45.000000"
+    },
+    {
+      "md": "120.000000",
+      "inclination": "4.000000",
+      "azimuth": "45.000000"
+    },
+    {
+      "md": "150.000000",
+      "inclination": "5.000000",
+      "azimuth": "45.000000"
+    }
+  ]
+}

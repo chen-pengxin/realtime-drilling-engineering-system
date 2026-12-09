@@ -28,7 +28,6 @@
       @history="openHistory"
       @export="exportBundle($event?.format||'bundle', $event?.sections)"
       @connection-portal="openConnectionPortal"
-      @generate-report="generateReport"
       @reference-change="saveReferenceSettings"
       @refresh="task.loadBores"
     >
@@ -347,7 +346,6 @@ async function saveReferenceSettings(value){
  try{await save({...sceneDraftPayload(),params:{...form,scene_mode:sceneMode.value,constraint_mode:constraintMode.value,engine_trajectory_mode:nativeTrajectoryMode.value,engine_arc_segment_model:nativeArcSegmentModel.value,engine_segment_count:engineSegmentCount.value},segmentConstraints:segmentConstraints.value})}catch(e){ElMessage.error(e.message||'参考设置保存失败')}
 }
 function openConnectionPortal(){router.push({path:'/drilling/basic/realtime-data',query:{tab:'connectors',wellGroupId:wellGroupId.value,returnTo:'replanning'}})}
-function generateReport(){if(!result.value){ElMessage.warning('请先生成规划方案，再导出工程报告');return}exportBundle('docx',['trajectory','constraints','collision','sources'])}
 async function renameDraft(){const id=savedPlanId();if(!id){ElMessage.warning('请先选择已保存的计算结果');return}try{const {value}=await ElMessageBox.prompt('请输入设计方案名称','重命名设计方案',{inputValue:result.value?.design_name||title.value,inputValidator:v=>!!v.trim()&&v.trim().length<=128||'名称为1～128字'});await registry(wellGroupId.value,`/plans/${id}/name`,'put',{name:value.trim()});if(result.value)result.value={...result.value,design_name:value.trim()};title.value=value.trim();await task.loadHistory();ElMessage.success('设计方案名称已修改')}catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(e.message||'重命名失败')}}
 async function exportBundle(format='bundle',sections){
  const report=workspace.value?.view==='table'?tableDisplayResult.value:result.value

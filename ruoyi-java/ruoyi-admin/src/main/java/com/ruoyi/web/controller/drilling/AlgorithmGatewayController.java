@@ -269,8 +269,11 @@ public class AlgorithmGatewayController
         try(var scope=CollisionTiming.received(receivedAt>0?receivedAt:System.currentTimeMillis(),receivedAt>0?"CONNECTOR_RECEIVE":"GATEWAY_RECEIVE")){return ingestConnectorBatch(payload,actor);}
     }
 
-    private ResponseEntity<byte[]> ingestRealtimePayload(Map<String,Object> payload, RealtimeSender sender, String actor)
+    private ResponseEntity<byte[]> ingestRealtimePayload(Map<String,Object> supplied, RealtimeSender sender, String actor)
         throws IOException, InterruptedException {
+        // Connector batches may be immutable maps. Resolve the authenticated
+        // wellbore on an owned copy without changing the caller's request.
+        Map<String,Object> payload = new LinkedHashMap<>(supplied);
         try(var timingScope=CollisionTiming.gatewayReceived()){
         long ingestionStarted=System.nanoTime();
         Long wellGroupId = wellGroupId(payload);
