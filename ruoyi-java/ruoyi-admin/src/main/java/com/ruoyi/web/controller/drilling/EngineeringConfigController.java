@@ -247,6 +247,12 @@ public class EngineeringConfigController
             double timeout = number(prediction, "timeoutSeconds", 1.0);
             if (!Double.isFinite(timeout) || timeout < 1 || timeout > 300 || timeout != Math.rint(timeout))
                 throw new IllegalArgumentException("prediction.timeoutSeconds must be an integer between 1 and 300");
+            double trainingThreshold=number(prediction,"minimumNewSamples",10000);
+            if(!Double.isFinite(trainingThreshold)||trainingThreshold<1||trainingThreshold>10000||trainingThreshold!=Math.rint(trainingThreshold))
+                throw new IllegalArgumentException("prediction.minimumNewSamples must be an integer between 1 and 10000");
+            double trainingInterval=number(prediction,"trainingIntervalSeconds",300);
+            if(!Double.isFinite(trainingInterval)||trainingInterval<10||trainingInterval>86400||trainingInterval!=Math.rint(trainingInterval))
+                throw new IllegalArgumentException("prediction.trainingIntervalSeconds must be an integer between 10 and 86400");
             Object modelVersionId = prediction.get("modelVersionId");
             if (modelVersionId != null && (!String.valueOf(modelVersionId).matches("[0-9]+") || Long.parseLong(String.valueOf(modelVersionId)) <= 0))
                 throw new IllegalArgumentException("prediction.modelVersionId must be a positive integer or null");

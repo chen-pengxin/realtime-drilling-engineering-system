@@ -49,6 +49,11 @@ class BuiltinAttitudeServiceTest {
     assertEquals(20,((Map<?,?>)engine.input.get("training_policy")).get("minimumNewSamples"));
     assertEquals(600,((Map<?,?>)engine.input.get("training_policy")).get("intervalSeconds"));
   }
+  @Test void automaticTrainingDefaultsToTenThousandNewSamples(){
+    var engine=new CapturingEngine();var service=new BuiltinAttitudeService(new ReadOnlyDb(),engine);
+    service.infer(12L,stations(),Map.of("autoIncrementalTraining",true),Map.of("automation",Map.of("trainingEnabled",true)));
+    assertEquals(10000,((Map<?,?>)engine.input.get("training_policy")).get("minimumNewSamples"));
+  }
   @Test void missingMeasuredHistoryIsRejectedBeforeEngineCall(){
     var engine=new CapturingEngine();var service=new BuiltinAttitudeService(new ReadOnlyDb(),engine);
     assertThrows(IllegalArgumentException.class,()->service.infer(12L,List.of(),Map.of(),Map.of()));

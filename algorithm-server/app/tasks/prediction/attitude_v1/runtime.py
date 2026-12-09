@@ -48,7 +48,13 @@ class Runtime:
   return self.root/version/'model.pkl'
  def status(self):
   with self.lock:
-   m=self.manifest();return {'active_version':m['active'],'versions':[{'version':k,**v} for k,v in m['versions'].items()],'training':copy.deepcopy(self.jobs)}
+   m=self.manifest();training=copy.deepcopy(self.jobs)
+   for key,cursor in m.get('training_cursors',{}).items():
+    if key in training or not cursor.get('training_status'):continue
+    status=cursor['training_status'];message=cursor.get('training_message')
+    if status=='RUNNING':status='WAITING_FOR_DATA';message='服务重启后将重新检查已累计的测点'
+    training[key]={'status':status,'new_samples':int(cursor.get('pending_new_samples',0)),'through_md':cursor.get('pending_through_md',cursor.get('through_md')),'message':message,'checked_at':cursor.get('checked_at')}
+   return {'active_version':m['active'],'versions':[{'version':k,**v} for k,v in m['versions'].items()],'training':training}
  def activate(self,version):
   with self.lock:
    m=self.manifest()
@@ -128,16 +134,24 @@ class Runtime:
    self.schedule(known,payload,version)
   result['training']=self.status()['training'];return result
  def schedule(self,rows,payload,parent):
-  key=str(payload.get('wellbore_id') or payload.get('well_name') or 'system');policy=payload.get('training_policy') or {};minimum=int(policy.get('minimumNewSamples',10));interval=float(policy.get('intervalSeconds',300));through=rows[-1]['md']
+  key=str(payload.get('wellbore_id') or payload.get('well_name') or 'system');policy=payload.get('training_policy') or {};minimum=int(policy.get('minimumNewSamples',10000));interval=float(policy.get('intervalSeconds',300));through=rows[-1]['md']
   with self.lock:
-   m=self.manifest();cursor=m.get('training_cursors',{}).get(key,{});job=self.jobs.get(key,{})
+   m=self.manifest();cursors=m.setdefault('training_cursors',{});cursor=cursors.get(key,{});job=self.jobs.get(key,{})
    fingerprint=hashlib.sha256(json.dumps([(r['md'],r['inclination'],r['azimuth']) for r in rows]).encode()).hexdigest()
    if not cursor:
-    m.setdefault('training_cursors',{})[key]={'through_md':through,'checked_at':time.time(),'content_hash':fingerprint,'baseline_only':True};self.save(m);self.jobs[key]={'status':'WAITING_FOR_DATA','message':'已记录当前测点，等待新增实测数据后训练','new_samples':0};return
-   if job.get('status')=='RUNNING' or time.time()-max(cursor.get('checked_at',0),job.get('checked_at',0))<interval:return
+    cursors[key]={'through_md':through,'checked_at':time.time(),'content_hash':fingerprint,'baseline_only':True,'pending_new_samples':0,'pending_through_md':through,'training_status':'WAITING_FOR_DATA','training_message':'已记录当前测点，等待新增实测数据后训练'};self.save(m);self.jobs[key]={'status':'WAITING_FOR_DATA','message':'已记录当前测点，等待新增实测数据后训练','new_samples':0,'through_md':through};return
    count=sum(r['md']>cursor.get('through_md',-1) for r in rows)
    revised=through<=cursor.get('through_md',-1) and fingerprint!=cursor.get('content_hash')
-   if (count<minimum and not revised) or len(rows)<10:self.jobs[key]={'status':'WAITING_FOR_DATA','new_samples':count};return
+   stale_running=cursor.get('training_status')=='RUNNING' and key not in self.jobs
+   if job.get('status')=='RUNNING':return
+   now=time.time();due=now-max(cursor.get('checked_at',0),job.get('checked_at',0))>=interval
+   cursor['pending_new_samples']=count;cursor['pending_through_md']=through;cursor['last_checked_at']=now
+   cursor['training_status']='WAITING_FOR_DATA';cursor['training_message']='新增测点尚未达到自动更新阈值' if count<minimum and not revised else '已达到更新条件，等待训练检查间隔' if not due and not revised and not stale_running else None
+   cursors[key]=cursor;self.save(m)
+   self.jobs[key]={'status':'WAITING_FOR_DATA','new_samples':count,'through_md':through,'message':cursor.get('training_message')}
+   if (count<minimum and not revised) or len(rows)<10:return
+   if not due and not revised and not stale_running:return
+   cursor['training_status']='RUNNING';cursor['training_message']=None;cursor['checked_at']=now;cursors[key]=cursor;self.save(m)
    self.jobs[key]={'status':'RUNNING','parent_version':parent,'through_md':through,'checked_at':time.time()};self.pool.submit(self.train,key,copy.deepcopy(rows),parent,dict(policy))
  def train(self,key,rows,parent,policy):
   start=time.perf_counter()
@@ -161,9 +175,12 @@ class Runtime:
     m=self.manifest();activate=passed and m['active']==parent and policy.get('autoActivate',True);m['versions'][version]={'parent':parent,'status':'ACTIVE' if activate else 'CANDIDATE','sha256':hashlib.sha256(weight.read_bytes()).hexdigest(),'created_at':time.strftime('%Y-%m-%dT%H:%M:%S'),'metrics':metrics}
     if activate:m['versions'][parent]['status']='HISTORY';m['active']=version
     relative='training-data/'+hashlib.sha256(name.encode()).hexdigest()+'.json';data_path=self.root/relative;data_path.parent.mkdir(parents=True,exist_ok=True);data_path.write_text(json.dumps(rows,ensure_ascii=False,allow_nan=False));m.setdefault('training_wells',{})[name]=relative
-    m.setdefault('training_cursors',{})[key]={'through_md':rows[-1]['md'],'checked_at':time.time(),'content_hash':hashlib.sha256(json.dumps([(r['md'],r['inclination'],r['azimuth']) for r in rows]).encode()).hexdigest()};self.save(m);self.jobs[key]={'status':'SUCCEEDED' if passed else 'CANDIDATE','version':version,**metrics}
+    m.setdefault('training_cursors',{})[key]={'through_md':rows[-1]['md'],'checked_at':time.time(),'content_hash':hashlib.sha256(json.dumps([(r['md'],r['inclination'],r['azimuth']) for r in rows]).encode()).hexdigest(),'pending_new_samples':0,'pending_through_md':rows[-1]['md'],'training_status':'SUCCEEDED' if passed else 'CANDIDATE','training_message':None};self.save(m);self.jobs[key]={'status':'SUCCEEDED' if passed else 'CANDIDATE','version':version,'new_samples':0,'through_md':rows[-1]['md'],**metrics}
   except Exception as error:
-   with self.lock:self.jobs[key]={'status':'WAITING_FOR_DATA' if isinstance(error,ValueError) else 'FAILED','message':str(error),'parent_version':parent,'checked_at':time.time()}
+   with self.lock:
+    m=self.manifest();cursor=m.setdefault('training_cursors',{}).get(key,{})
+    status='WAITING_FOR_DATA' if isinstance(error,ValueError) else 'FAILED';cursor['training_status']=status;cursor['training_message']=str(error);cursor['pending_through_md']=rows[-1]['md'];cursor['checked_at']=time.time();m['training_cursors'][key]=cursor;self.save(m)
+    self.jobs[key]={'status':status,'message':str(error),'parent_version':parent,'new_samples':int(cursor.get('pending_new_samples',0)),'through_md':cursor.get('pending_through_md'),'checked_at':cursor['checked_at']}
   return self.jobs[key]
 
 _runtime=None

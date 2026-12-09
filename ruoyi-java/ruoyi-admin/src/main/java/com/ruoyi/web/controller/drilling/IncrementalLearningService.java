@@ -50,7 +50,7 @@ public class IncrementalLearningService {
     public static Map<String, Object> defaults() {
         Map<String, Object> p = new LinkedHashMap<>();
         p.put("enabled", false); p.put("wellId", null); p.put("wellboreId", null); p.put("templateId", null);
-        p.put("minimumNewSamples", 10); p.put("intervalSeconds", 300); p.put("windowSize", 256);
+        p.put("minimumNewSamples", 10000); p.put("intervalSeconds", 300); p.put("windowSize", 256);
         p.put("epochs", 3); p.put("learningRate", 0.0001); p.put("batchSize", 16);
         p.put("validationRatio", 0.2); p.put("replayRatio", 0.25); p.put("device", "auto");
         p.put("autoActivate", true);p.put("trainOnRevision",true);
@@ -77,6 +77,7 @@ public class IncrementalLearningService {
 
     public Map<String, Object> save(Long wellGroupId, Map<String, Object> body) {
         Map<String, Object> policy = defaults(); policy.putAll(body);
+        policy.put("sampleThresholdPolicyVersion",2);
         validate(policy);
         ensure(wellGroupId);
         transactions.executeWithoutResult(tx -> {
@@ -98,6 +99,8 @@ public class IncrementalLearningService {
             if (newWell || !state.containsKey("trainedThroughMd")) {
                 state.put("trainedThroughMd", Boolean.TRUE.equals(policy.get("enabled")) ? maximumMd(wellGroupId, policy) : 0);
                 state.put("trainedSurveyVersionId",Boolean.TRUE.equals(policy.get("enabled"))?source(wellGroupId,policy).get("survey_version_id"):null);
+                state.put("newSamples", 0);
+                state.put("revisedSamples", 0);
             }
             state.remove("error");state.remove("retryBaseKey");state.put("retryGeneration",0); state.put("nextCheckAt", 0);
             jdbc.update("UPDATE drilling_incremental_learning SET policy_json=?, state_json=? WHERE well_group_id=?",
@@ -172,7 +175,7 @@ public class IncrementalLearningService {
         }
         s.put("newSamples", count);s.put("revisedSamples",revised);s.put("status", "WAITING_FOR_DATA");
         if(revised>0&&!Boolean.TRUE.equals(p.get("trainOnRevision"))){s.put("status","WAITING_FOR_REVIEW");s.put("error","已关闭历史修订自动训练，请人工核查模型与修订数据");return;}
-        if(revised==0 && (count == null || count < number(p, "minimumNewSamples", 10)))return;
+        if(revised==0 && (count == null || count < number(p, "minimumNewSamples", 10000)))return;
         Map<String, Object> base = model(wellGroupId);
         Map<String, Object> script = template(wellGroupId, p.get("templateId"));
         // Window contains the latest real observations and a chronological replay tail.
@@ -306,13 +309,12 @@ public class IncrementalLearningService {
         Double value=jdbc.queryForObject("SELECT MAX(md) FROM drilling_trajectory_station WHERE survey_version_id=?",Double.class,version);
         return value==null?0:value;
     }
-    private static void validate(Map<String,Object> p) {
+    static void validate(Map<String,Object> p) {
         for(String key:List.of("enabled","autoActivate","trainOnRevision"))if(!(p.get(key) instanceof Boolean))throw new IllegalArgumentException(key+" must be boolean");
         range(p,"minimumNewSamples",1,10000,true); range(p,"intervalSeconds",10,86400,true); range(p,"windowSize",2,10000,true);
         range(p,"epochs",1,1000,true); range(p,"batchSize",1,4096,true); range(p,"learningRate",0.00000001,1,false);
         range(p,"validationRatio",0,0.5,false); range(p,"replayRatio",0,0.9,false);
         range(p,"maximumValidationLoss",0,1e12,false);range(p,"maximumRegressionRatio",1,10,false);
-        if(number(p,"minimumNewSamples",10)>number(p,"windowSize",256))throw new IllegalArgumentException("新增样本阈值不能大于窗口长度");
         if(!List.of("auto","cpu","cuda:0").contains(String.valueOf(p.get("device"))))throw new IllegalArgumentException("invalid device");
     }
     private static void range(Map<String,Object> p,String key,double min,double max,boolean integer) {

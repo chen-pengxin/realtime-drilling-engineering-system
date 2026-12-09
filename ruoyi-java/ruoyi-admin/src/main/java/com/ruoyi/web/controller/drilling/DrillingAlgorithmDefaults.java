@@ -73,6 +73,12 @@ final class DrillingAlgorithmDefaults
             result.put("errorModel",SeparationFactorPolicy.effective(error));
         Object predictionValue = map.get("prediction");
         if(predictionValue instanceof Map<?,?> oldPrediction && !oldPrediction.containsKey("modelSource") && oldPrediction.get("modelVersionId")!=null)((Map<String,Object>)result.get("prediction")).put("modelSource","CUSTOM");
+        Map<String,Object> predictionDefaults=(Map<String,Object>)result.get("prediction");
+        if("ATTITUDE_V1".equals(predictionDefaults.get("modelSource"))&&predictionValue instanceof Map<?,?> oldPrediction&&!oldPrediction.containsKey("sampleThresholdPolicyVersion")){
+            Object oldThreshold=oldPrediction.get("minimumNewSamples");
+            if(oldThreshold==null||"10".equals(String.valueOf(oldThreshold)))predictionDefaults.put("minimumNewSamples",10000);
+            predictionDefaults.put("sampleThresholdPolicyVersion",2);
+        }
         if("ATTITUDE_V1".equals(((Map<?,?>)result.get("prediction")).get("modelSource")))((Map<String,Object>)result.get("prediction")).put("device","cpu");
         if (predictionValue instanceof Map<?, ?> prediction && prediction.containsKey("modelVersionId")
                 && prediction.get("modelVersionId") == null)

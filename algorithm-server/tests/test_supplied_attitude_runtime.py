@@ -53,6 +53,22 @@ def test_automatic_training_requires_explicit_enable_and_mature_sample_gate(runt
  runtime.infer(payload);assert len(calls)==1
  runtime.infer(payload);assert len(calls)==1
 
+def test_incremental_sample_count_and_threshold_survive_runtime_restart(runtime,payload):
+ payload['auto_incremental_training']=True
+ payload['training_policy']={'minimumNewSamples':10000,'intervalSeconds':0}
+ runtime.infer(payload)
+ manifest=runtime.manifest();manifest['training_cursors']['101']['checked_at']=0;runtime.save(manifest)
+ payload['stations']=[s.to_dict() for s in compute_minimum_curvature([(i*30,10+i*.2,45+i*.1) for i in range(31)],(1000,2000,0))]
+ runtime.infer(payload)
+ expected=sum(row['md']>720 for row in payload['stations'])
+ assert runtime.status()['training']['101']['new_samples']==expected
+
+ restarted=Runtime(runtime.root);restarted.pool.shutdown(wait=True)
+ state=restarted.status()['training']['101']
+ assert state['new_samples']==expected
+ assert state['status']=='WAITING_FOR_DATA'
+ assert restarted.manifest()['training_cursors']['101']['pending_new_samples']==expected
+
 def test_unknown_version_cannot_be_activated(runtime):
  with pytest.raises(ValueError):runtime.activate('../../foreign')
  assert runtime.manifest()['active']==BASE_ID

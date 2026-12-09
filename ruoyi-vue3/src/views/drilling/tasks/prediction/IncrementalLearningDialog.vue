@@ -20,6 +20,7 @@
         <el-form-item label="历史样本回放比例"><el-input-number v-model="form.replayRatio" :min="0" :max="0.9" :step="0.05" :precision="2"/></el-form-item>
         <el-form-item label="验证集损失上限"><el-input-number v-model="form.maximumValidationLoss" :min="0" :max="1e12" :step="0.1"/></el-form-item><el-form-item label="相对原模型允许退化倍数"><el-input-number v-model="form.maximumRegressionRatio" :min="1" :max="10" :step="0.01"/></el-form-item><el-form-item label="更新设备"><el-select v-model="form.device"><el-option label="自动选择" value="auto"/><el-option label="CPU" value="cpu"/><el-option label="GPU 0" value="cuda:0"/></el-select></el-form-item>
       </div>
+      <p class="pose-muted">触发阈值按训练游标之后的新增测点累计，服务重启后按已保存进度恢复；实测窗口长度单独控制每次训练使用的测点数。</p>
     </el-form>
     <template #footer><el-button @click="visible=false">取消</el-button><el-button type="primary" :loading="saving" @click="save">确 定</el-button></template>
   </ResizableDialog>
@@ -34,9 +35,9 @@ import { listWellbores } from '@/api/drillingRegistry'
 const props=defineProps({modelValue:Boolean,wellGroupId:[Number,String],wellGroupName:String,policy:Object,wells:Array,templates:Array})
 const emit=defineEmits(['update:modelValue','saved'])
 const visible=ref(false),saving=ref(false),error=ref(''),bores=ref([])
-const defaults=()=>({enabled:false,autoActivate:true,trainOnRevision:true,wellId:null,wellboreId:null,templateId:null,minimumNewSamples:10,intervalSeconds:300,windowSize:256,epochs:3,learningRate:0.0001,batchSize:16,validationRatio:0.2,replayRatio:0.25,device:'auto',maximumValidationLoss:1,maximumRegressionRatio:1.05})
+const defaults=()=>({enabled:false,autoActivate:true,trainOnRevision:true,wellId:null,wellboreId:null,templateId:null,minimumNewSamples:10000,intervalSeconds:300,windowSize:256,epochs:3,learningRate:0.0001,batchSize:16,validationRatio:0.2,replayRatio:0.25,device:'auto',maximumValidationLoss:1,maximumRegressionRatio:1.05})
 const form=reactive(defaults())
 watch(()=>props.modelValue,async value=>{visible.value=value;if(value){error.value='';Object.assign(form,defaults(),props.policy||{});try{bores.value=await listWellbores(props.wellGroupId);if(!form.wellboreId){const matches=bores.value.filter(b=>b.well_id===form.wellId);if(matches.length===1)form.wellboreId=matches[0].wellbore_id}}catch(e){error.value=e.message||'井眼列表读取失败'}}})
 watch(visible,value=>emit('update:modelValue',value))
-async function save(){if(form.enabled&&(!form.wellboreId||!form.templateId)){error.value='请选择实测数据来源井眼与增量更新适配器';return}if(form.minimumNewSamples>form.windowSize){error.value='新增点数阈值不能大于窗口长度';return}saving.value=true;error.value='';try{const result=await saveIncrementalLearning(props.wellGroupId,{...form});emit('saved',result);visible.value=false;ElMessage.success('增量更新策略已保存')}catch(e){error.value=e.message||'策略保存失败'}finally{saving.value=false}}
+async function save(){if(form.enabled&&(!form.wellboreId||!form.templateId)){error.value='请选择实测数据来源井眼与增量更新适配器';return}saving.value=true;error.value='';try{const result=await saveIncrementalLearning(props.wellGroupId,{...form});emit('saved',result);visible.value=false;ElMessage.success('增量更新策略已保存')}catch(e){error.value=e.message||'策略保存失败'}finally{saving.value=false}}
 </script>

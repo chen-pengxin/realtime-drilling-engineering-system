@@ -451,7 +451,8 @@
     "modelSource": "ATTITUDE_V1",
     "sensorOffsetM": 10.0,
     "autoIncrementalTraining": true,
-    "minimumNewSamples": 10,
+    "minimumNewSamples": 10000,
+    "sampleThresholdPolicyVersion": 2,
     "trainingIntervalSeconds": 300
   },
   "reference": {

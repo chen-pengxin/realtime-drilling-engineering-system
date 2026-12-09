@@ -26,5 +26,16 @@ CREATE TABLE IF NOT EXISTS drilling_incremental_learning (
     update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='预测模型自动增量更新策略与进度';
 
+-- Promote the former built-in default of 10 to 10000 once. Explicit custom
+-- thresholds are retained, and the marker lets operators keep configuring it.
+UPDATE drilling_incremental_learning
+   SET policy_json=JSON_SET(policy_json,
+       '$.minimumNewSamples',
+       IF(COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(policy_json,'$.minimumNewSamples')) AS UNSIGNED),10)=10,
+          10000,
+          COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(policy_json,'$.minimumNewSamples')) AS UNSIGNED),10000)),
+       '$.sampleThresholdPolicyVersion',2)
+ WHERE COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(policy_json,'$.sampleThresholdPolicyVersion')) AS UNSIGNED),0)<2;
+
 INSERT IGNORE INTO drilling_schema_version(version_code,script_name,status,applied_by,notes)
 VALUES('V42','V42__training_task_field_scope.sql','APPLIED','application','训练任务按井场归属并从训练数据集回填');

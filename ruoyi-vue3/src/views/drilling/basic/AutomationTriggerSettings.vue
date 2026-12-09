@@ -50,7 +50,7 @@
         <el-form-item label="允许自动训练调度"><el-switch v-model="policy.trainingEnabled"/></el-form-item>
         <el-form-item v-if="builtinModel" label="姿态模型自动增量训练"><el-switch v-model="prediction.autoIncrementalTraining" :disabled="!policy.trainingEnabled"/></el-form-item>
         <el-form-item v-if="builtinModel" label="验证通过后自动切换"><el-switch :model-value="prediction.autoActivate!==false" @update:model-value="prediction.autoActivate=$event"/></el-form-item>
-        <el-form-item v-if="builtinModel" label="训练所需新增测点"><el-input-number v-model="prediction.minimumNewSamples" :min="10" :max="10000"/></el-form-item>
+        <el-form-item v-if="builtinModel" label="训练所需新增测点"><el-input-number v-model="prediction.minimumNewSamples" :min="1" :max="10000"/></el-form-item>
         <el-form-item v-if="builtinModel" label="训练检查间隔"><QuantityInput quantity="trainingIntervalSeconds" canonical-unit="s" v-model="prediction.trainingIntervalSeconds" :min="10" :max="86400"/></el-form-item>
       </div>
       <p>训练成功后保存独立模型版本；验证未通过的版本保留为候选版本。</p>
