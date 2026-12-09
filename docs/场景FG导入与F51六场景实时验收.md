@@ -192,6 +192,7 @@ python3 scripts/scenario_f/clear_realtime_experiment.py --local-services \
 ### 5.4 下一次演示前的验收
 
 1. 报告 `executed=true`、`residual` 全部为 0、`retained_inputs_unchanged=true`；配套上传资料还须 `upload_residuals=0`。
+   自动调度若继续运行，可能会按保留设计 1844 重建一条 `drilling_automation_trigger_state` 游标。本次末次只读预览仅发现该游标；它关联保留设计，不包含本轮实钻测点、接收事件、连接器运行记录或计算任务/结果，不属于试验数据。
 2. 刷新“工程项目管理 → F51 → 实际轨迹测斜数据”，应没有实钻点或实钻版本；原 v1 设计存在。预测、防碰和再规划历史不应包含本轮删除结果。
 3. 本次 F/G 永久数量仍为 F 56/50、G 101/100。额外临时设计、临时邻井不应留在目录或文件管理。
 4. 在模拟钻头选择下一场景，复位游标，确认下一测点 0 m、`after_md=-1`；启动发送端，再启用唯一对应连接器。

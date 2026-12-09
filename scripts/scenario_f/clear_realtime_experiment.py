@@ -58,13 +58,16 @@ def main():
     bore=q('SELECT well_id FROM drilling_wellbore WHERE wellbore_id=%s',(a.wellbore,))
     assert len(bore)==1,'井眼不存在'
     well=bore[0]['well_id']
-    assert q('SELECT COUNT(*) n FROM drilling_field_wellbore WHERE field_id=%s AND wellbore_id=%s',(a.field,a.wellbore))[0]['n']==1
+    assert q('SELECT COUNT(*) n FROM drilling_well_group_wellbore WHERE well_group_id=%s AND wellbore_id=%s',(a.field,a.wellbore))[0]['n']==1
     assert q("SELECT COUNT(*) n FROM drilling_trajectory_version WHERE survey_version_id=%s AND wellbore_id=%s AND trajectory_kind='DESIGN'",(a.retain_design,a.wellbore))[0]['n']==1
-    connectors=q('SELECT connector_id,well_id,status,config_json FROM drilling_realtime_connector WHERE field_id=%s AND connector_id IN ('+marks(a.connectors)+')',[a.field]+a.connectors)
+    connectors=q('SELECT connector_id,well_id,status,config_json FROM drilling_realtime_connector WHERE well_group_id=%s AND connector_id IN ('+marks(a.connectors)+')',[a.field]+a.connectors)
     assert len(connectors)==len(set(a.connectors))
     assert all(c['well_id']==well and c['status']=='DISABLED' and json.loads(c['config_json'])['wellboreId']==a.wellbore for c in connectors),'先停止发送并在前端停用所有指定连接器'
     sources=['CONNECTOR:'+str(c)+':wellbore:'+str(a.wellbore) for c in a.connectors]
-    versions=q("SELECT v.survey_version_id,v.source_file_id,JSON_UNQUOTE(JSON_EXTRACT(v.quality_summary_json,'$.source')) source FROM drilling_survey_version v JOIN drilling_trajectory_version t ON t.survey_version_id=v.survey_version_id WHERE t.wellbore_id=%s AND t.trajectory_kind='ACTUAL'",(a.wellbore,))
+    # The current schema stores trajectory version metadata and stations in
+    # drilling_trajectory_version / drilling_trajectory_station. Older cleanup
+    # code referenced the retired drilling_survey_version table.
+    versions=q("SELECT survey_version_id,source_file_id,JSON_UNQUOTE(JSON_EXTRACT(quality_summary_json,'$.source')) source FROM drilling_trajectory_version WHERE wellbore_id=%s AND trajectory_kind='ACTUAL'",(a.wellbore,))
     declared=set(a.temporary_actuals)
     assert declared<={v['survey_version_id'] for v in versions if v['source_file_id'] is not None},'临时实钻版本必须为本井眼的上传资料'
     assert all(v['source'] in sources or v['survey_version_id'] in declared for v in versions),'该井眼包含未明确指定的其他实钻资料，拒绝清理'
@@ -72,32 +75,35 @@ def main():
     extra=[v for v in versions if v['survey_version_id'] in declared]
     for v in a.temporary_designs:
         assert v!=a.retain_design,'不能删除保留设计'
-        rows=q("SELECT t.survey_version_id,v.source_file_id FROM drilling_trajectory_version t JOIN drilling_survey_version v ON v.survey_version_id=t.survey_version_id WHERE t.survey_version_id=%s AND t.wellbore_id=%s AND t.trajectory_kind='DESIGN'",(v,a.wellbore))
+        rows=q("SELECT survey_version_id,source_file_id FROM drilling_trajectory_version WHERE survey_version_id=%s AND wellbore_id=%s AND trajectory_kind='DESIGN'",(v,a.wellbore))
         assert len(rows)==1 and rows[0]['source_file_id'] is not None,'临时设计必须为本井眼的上传资料'
         assert not q('SELECT 1 FROM drilling_trajectory_head WHERE survey_version_id=%s',(v,)),'请先在前端选用保留设计'
         extra.extend(rows)
     temp_wells=[]
     for b in a.temporary_wellbores:
         assert b!=a.wellbore
-        rows=q('SELECT b.well_id FROM drilling_wellbore b JOIN drilling_field_wellbore x ON x.wellbore_id=b.wellbore_id WHERE b.wellbore_id=%s AND x.field_id=%s',(b,a.field))
+        rows=q('SELECT b.well_id FROM drilling_wellbore b JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id WHERE b.wellbore_id=%s AND x.well_group_id=%s',(b,a.field))
         assert len(rows)==1 and rows[0]['well_id']!=well,'临时邻井必须属于本井场且不能是参考井'
         w=rows[0]['well_id']
         assert q('SELECT COUNT(*) n FROM drilling_wellbore WHERE well_id=%s',(w,))[0]['n']==1,'临时井存在其他井眼，拒绝删除'
-        assert q('SELECT COUNT(*) n FROM drilling_field_wellbore WHERE wellbore_id=%s',(b,))[0]['n']==1,'临时井眼被其他井场使用'
+        assert q('SELECT COUNT(*) n FROM drilling_well_group_wellbore WHERE wellbore_id=%s',(b,))[0]['n']==1,'临时井眼被其他井场使用'
         assert not q('SELECT 1 FROM drilling_realtime_connector WHERE well_id=%s',(w,)),'临时邻井关联其他连接器'
-        rows=q('SELECT t.survey_version_id,v.source_file_id FROM drilling_trajectory_version t JOIN drilling_survey_version v ON v.survey_version_id=t.survey_version_id WHERE t.wellbore_id=%s',(b,))
+        rows=q('SELECT survey_version_id,source_file_id FROM drilling_trajectory_version WHERE wellbore_id=%s',(b,))
         assert rows and all(r['source_file_id'] is not None for r in rows),'临时邻井存在未明确来源的版本'
         extra.extend(rows);temp_wells.append(w)
     temp_files=sorted({r['source_file_id'] for r in extra})
     vids=sorted(set(vids+[r['survey_version_id'] for r in extra]))
+    if vids:
+        retained_children=q('SELECT survey_version_id FROM drilling_trajectory_version WHERE parent_version_id IN ('+marks(vids)+') AND survey_version_id NOT IN ('+marks(vids)+')',vids+vids)
+        assert not retained_children,('保留版本引用待删除实钻，拒绝清理',retained_children)
     for f in temp_files:
-        assert q('SELECT COUNT(*) n FROM data_file WHERE file_id=%s AND field_id=%s',(f,a.field))[0]['n']==1
-        assert all(r['survey_version_id'] in vids for r in q('SELECT survey_version_id FROM drilling_survey_version WHERE source_file_id=%s',(f,))),'临时文件仍被保留版本使用'
+        assert q('SELECT COUNT(*) n FROM data_file WHERE file_id=%s AND well_group_id=%s',(f,a.field))[0]['n']==1
+        assert all(r['survey_version_id'] in vids for r in q('SELECT survey_version_id FROM drilling_trajectory_version WHERE source_file_id=%s',(f,))),'临时文件仍被保留版本使用'
     if a.previous_report:
         prior=json.loads(a.previous_report.read_text())
         assert prior['scope']=={'field':a.field,'wellbore':a.wellbore,'connectors':a.connectors,'retained_design':a.retain_design}
         old=prior['versions']
-        assert not old or q('SELECT COUNT(*) n FROM drilling_survey_version WHERE survey_version_id IN ('+marks(old)+')',old)[0]['n']==0,'前次报告仍有在用版本'
+        assert not old or q('SELECT COUNT(*) n FROM drilling_trajectory_version WHERE survey_version_id IN ('+marks(old)+')',old)[0]['n']==0,'前次报告仍有在用版本'
         vids=sorted(set(vids+old))
     cols=collections.defaultdict(set);pk=collections.defaultdict(list)
     for r in q('SELECT TABLE_NAME,COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE()'):cols[r['TABLE_NAME']].add(r['COLUMN_NAME'])
@@ -106,7 +112,7 @@ def main():
     for table,columns in cols.items():
         for col in columns:
             if col in {'survey_version_id','reference_survey_version_id','current_survey_version_id','parent_version_id','root_version_id','pinned_version_id'} and table.startswith(('drilling_','prediction_','trajectory_','anti_collision_')):
-                relations.append((table,col,'drilling_survey_version','survey_version_id'))
+                relations.append((table,col,'drilling_trajectory_version','survey_version_id'))
         for col in ('source_file_id','input_file_id'):
             if col in columns and table.startswith(('drilling_','prediction_','trajectory_','anti_collision_')):
                 relations.append((table,col,'data_file','file_id'))
@@ -118,9 +124,11 @@ def main():
         ('drilling_system_audit','task_id','anti_collision_task','task_id'),
     ])
     # task_event.task_id is polymorphic; it is collected explicitly below.
-    relations=[r for r in set(relations) if not(r[0]=='drilling_task_event' and r[1]=='task_id')]
+    relations=[r for r in set(relations) if not(r[0]=='drilling_task_event' and r[1]=='task_id')
+               and r[0] in cols and r[1] in cols[r[0]] and r[2] in cols and r[3] in cols[r[2]]]
     chosen=collections.defaultdict(set);todo=collections.deque()
     def collect(table,where,args=()):
+        if table not in pk:return
         assert pk[table],table
         rows=q('SELECT '+','.join('`'+k+'`' for k in pk[table])+' FROM `'+table+'` WHERE '+where,args)
         fresh={tuple(row[k] for k in pk[table]) for row in rows}-chosen[table]
@@ -135,25 +143,26 @@ def main():
                 if parent==table and child!=table:
                     assert pk[parent]==[ref],(parent,ref)
                     collect_ids(child,col,[r[0] for r in fresh])
-    collect_ids('drilling_survey_version','survey_version_id',vids)
+    collect_ids('drilling_trajectory_version','survey_version_id',vids)
     collect_ids('data_file','file_id',temp_files)
     collect_ids('drilling_source_document','file_id',temp_files)
     collect_ids('drilling_wellbore','wellbore_id',a.temporary_wellbores)
     collect_ids('drilling_well','well_id',temp_wells)
-    collect('drilling_realtime_ingest_event','field_id=%s AND well_id=%s AND source_name IN ('+marks(sources)+')',[a.field,well]+sources)
-    collect('drilling_realtime_event_identity','field_id=%s AND well_id=%s AND source_name IN ('+marks(sources)+')',[a.field,well]+sources)
+    collect('drilling_realtime_ingest_event','well_group_id=%s AND well_id=%s AND source_name IN ('+marks(sources)+')',[a.field,well]+sources)
+    collect('drilling_realtime_event_identity','well_group_id=%s AND well_id=%s AND source_name IN ('+marks(sources)+')',[a.field,well]+sources)
+    collect('drilling_mwd_measurement','well_group_id=%s AND wellbore_id=%s AND source_name IN ('+marks(sources)+')',[a.field,a.wellbore]+sources)
     collect_ids('drilling_connector_run','connector_id',a.connectors)
-    collect('drilling_automation_trigger_state','field_id=%s AND wellbore_id=%s',(a.field,a.wellbore))
-    collect('drilling_automation_pending','field_id=%s AND wellbore_id=%s',(a.field,a.wellbore))
-    collect('drilling_automation_job','field_id=%s AND wellbore_id=%s AND NOT EXISTS(SELECT 1 FROM drilling_automation_event e WHERE e.event_id=drilling_automation_job.event_id)',(a.field,a.wellbore))
+    collect('drilling_automation_trigger_state','well_group_id=%s AND wellbore_id=%s',(a.field,a.wellbore))
+    collect('drilling_automation_pending','well_group_id=%s AND wellbore_id=%s',(a.field,a.wellbore))
+    collect('drilling_automation_job','well_group_id=%s AND wellbore_id=%s AND NOT EXISTS(SELECT 1 FROM drilling_automation_event e WHERE e.event_id=drilling_automation_job.event_id)',(a.field,a.wellbore))
     if vids:collect('anti_collision_task','task_id IN (SELECT task_id FROM anti_collision_task_well WHERE survey_version_id IN ('+marks(vids)+'))',vids)
     closure()
-    for d in q('SELECT d.document_id,d.node_id,d.revision_id FROM drilling_engineering_document d WHERE EXISTS(SELECT 1 FROM drilling_engineering_document_file df JOIN drilling_source_document s ON s.source_id=df.source_id WHERE df.document_id=d.document_id AND s.file_id IN ('+(marks(temp_files) if temp_files else '-1')+'))',temp_files):
+    for d in q('SELECT d.document_id,d.node_id,d.revision_id FROM drilling_engineering_document d WHERE EXISTS(SELECT 1 FROM drilling_engineering_document_file df JOIN drilling_source_document s ON s.source_id=df.source_id WHERE df.document_id=d.document_id AND s.file_id IN ('+(marks(temp_files) if temp_files else '-1')+'))',temp_files) if 'drilling_engineering_document' in cols and 'drilling_source_document' in cols else []:
         children=q('SELECT document_file_id FROM drilling_engineering_document_file WHERE document_id=%s',(d['document_id'],))
         if all((r['document_file_id'],) in chosen['drilling_engineering_document_file'] for r in children):
             collect('drilling_engineering_document','document_id=%s',(d['document_id'],))
     closure()
-    for r in q("SELECT revision_id,node_id FROM drilling_engineering_revision WHERE node_id IN (SELECT node_id FROM drilling_engineering_node WHERE wellbore_id=%s)",(a.wellbore,)):
+    for r in q("SELECT revision_id,node_id FROM drilling_engineering_revision WHERE node_id IN (SELECT node_id FROM drilling_engineering_node WHERE wellbore_id=%s)",(a.wellbore,)) if 'drilling_engineering_revision' in cols and 'drilling_engineering_node' in cols else []:
         children=q('SELECT document_id FROM drilling_engineering_document WHERE revision_id=%s',(r['revision_id'],))
         if children and all((d['document_id'],) in chosen['drilling_engineering_document'] for d in children):
             collect('drilling_engineering_revision','revision_id=%s',(r['revision_id'],))
@@ -179,15 +188,15 @@ def main():
         elif isinstance(value,list):
             for item in value:found.update(referenced_versions(item))
         return found
-    for row in q('SELECT job_id,input_json,result_json FROM drilling_automation_job WHERE field_id=%s',(a.field,)):
+    for row in q('SELECT job_id,input_json,result_json FROM drilling_automation_job WHERE well_group_id=%s',(a.field,)):
         if (referenced_versions(row['input_json'])|referenced_versions(row['result_json']))&set(vids):collect('drilling_automation_job','job_id=%s',(row['job_id'],))
-    collect('drilling_alarm',"field_id=%s AND well_id=%s AND CAST(JSON_EXTRACT(rule_snapshot_json,'$.connector_id') AS UNSIGNED) IN ("+marks(a.connectors)+')',[a.field,well]+a.connectors)
+    collect('drilling_alarm',"well_group_id=%s AND well_id=%s AND CAST(JSON_EXTRACT(rule_snapshot_json,'$.connector_id') AS UNSIGNED) IN ("+marks(a.connectors)+')',[a.field,well]+a.connectors)
     closure()
     # Imported realtime data appears as a library revision, never as an uploaded source document.
     revisions=[r[0] for r in chosen['drilling_engineering_revision_data']]
     collect_ids('drilling_engineering_revision','revision_id',revisions)
     closure()
-    for node in q("SELECT node_id FROM drilling_engineering_node WHERE wellbore_id=%s AND node_type='SURVEY'",(a.wellbore,)):
+    for node in q("SELECT node_id FROM drilling_engineering_node WHERE wellbore_id=%s AND node_type='SURVEY'",(a.wellbore,)) if 'drilling_engineering_node' in cols else []:
         child=q('SELECT revision_id FROM drilling_engineering_revision WHERE node_id=%s',(node['node_id'],))
         if all((r['revision_id'],) in chosen['drilling_engineering_revision'] for r in child):collect('drilling_engineering_node','node_id=%s',(node['node_id'],))
     closure()
@@ -199,20 +208,32 @@ def main():
         collect('drilling_task_event','task_type=%s AND task_id IN ('+marks(ids)+')',[kind]+ids)
         collect('drilling_center_origin','origin_type=%s AND resource_id IN ('+marks(ids)+')',[kind]+ids)
     closure()
-    assert (a.retain_design,) not in chosen['drilling_survey_version']
+    # A target trajectory can also be referenced by a task in another well
+    # group. Such a record is outside this cleanup even though it is a direct
+    # database dependency; reject the whole operation instead of deleting it.
+    for table,rows in chosen.items():
+        if not rows or 'well_group_id' not in cols[table]:continue
+        keys=pk[table]
+        for start in range(0,len(rows),200):
+            batch=sorted(rows)[start:start+200]
+            condition=' OR '.join('('+' AND '.join('`'+key+'`=%s' for key in keys)+')' for _ in batch)
+            args=[value for row in batch for value in row]+[a.field]
+            outside=q('SELECT COUNT(*) n FROM `'+table+'` WHERE ('+condition+') AND (well_group_id IS NULL OR well_group_id<>%s)',args)[0]['n']
+            assert outside==0,('拒绝清理跨井组关联记录',table,outside)
+    assert (a.retain_design,) not in chosen['drilling_trajectory_version']
     assert chosen['data_file']=={(f,) for f in temp_files}
     assert chosen['drilling_well']=={(w,) for w in temp_wells}
     assert chosen['drilling_wellbore']=={(b,) for b in a.temporary_wellbores}
     assert not chosen['drilling_realtime_connector']
-    running=q("SELECT job_id,input_json FROM drilling_automation_job WHERE status='RUNNING' AND field_id=%s",(a.field,))
+    running=q("SELECT job_id,input_json FROM drilling_automation_job WHERE status='RUNNING' AND well_group_id=%s",(a.field,))
     affected_jobs={r[0] for r in chosen['drilling_automation_job']}
     assert not any(r['job_id'] in affected_jobs or any(re.search(r'(?<!\d)'+str(v)+r'(?!\d)',str(r['input_json'])) for v in vids) for r in running),'相关自动任务仍在运行，等待完成后重试'
     def signature():
-        retained=q('SELECT t.survey_version_id FROM drilling_trajectory_version t JOIN drilling_survey_version v ON v.survey_version_id=t.survey_version_id JOIN drilling_well w ON w.well_id=v.well_id WHERE w.field_id=%s AND t.survey_version_id NOT IN ('+(marks(vids) if vids else '-1')+') ORDER BY t.survey_version_id',[a.field]+vids)
+        retained=q('SELECT t.survey_version_id FROM drilling_trajectory_version t JOIN drilling_well w ON w.well_id=t.well_id WHERE w.well_group_id=%s AND t.survey_version_id NOT IN ('+(marks(vids) if vids else '-1')+') ORDER BY t.survey_version_id',[a.field]+vids)
         digest=hashlib.sha256()
         for item in retained:
             v=item['survey_version_id']
-            for sql in ['SELECT * FROM drilling_trajectory_version WHERE survey_version_id=%s','SELECT * FROM drilling_survey_station WHERE survey_version_id=%s ORDER BY md']:
+            for sql in ['SELECT * FROM drilling_trajectory_version WHERE survey_version_id=%s','SELECT * FROM drilling_trajectory_station WHERE survey_version_id=%s ORDER BY md']:
                 digest.update(json.dumps(q(sql,(v,)),default=str,sort_keys=True).encode())
         return digest.hexdigest()
     before=signature()
@@ -265,6 +286,7 @@ def main():
             for t in order:
                 for where,args in chunks(t):c.execute('DELETE FROM `'+t+'` WHERE '+where,args)
             c.execute("UPDATE drilling_realtime_connector SET cursor_json=JSON_OBJECT(),last_heartbeat=NULL,last_error=NULL WHERE status='DISABLED' AND connector_id IN ("+marks(a.connectors)+')',a.connectors)
+        assert before==signature(),'保留资料摘要发生变化，回滚清理'
         db.commit()
     except BaseException:db.rollback();raise
     residual={t:sum(q('SELECT COUNT(*) n FROM `'+t+'` WHERE '+where,args)[0]['n'] for where,args in chunks(t)) for t in order}

@@ -4,7 +4,7 @@
 MYSQL_PASSWORD (or SPRING_DATASOURCE_DRUID_MASTER_PASSWORD) is supplied by the
 operator/environment. MySQL itself is managed by the local database service.
 """
-import argparse,getpass,hashlib,json,os,secrets,shutil,signal,socket,subprocess,sys,time,urllib.request
+import argparse,getpass,hashlib,json,os,re,secrets,shutil,signal,socket,subprocess,sys,time,urllib.request
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -28,6 +28,36 @@ def stage_java_jar(source):
         finally:
             temporary.unlink(missing_ok=True)
     return target
+
+def connector_credential_key(env, runtime):
+    """Return a stable local AES key without printing or committing it."""
+    path=runtime/'connector-credential-key'
+    configured=env.get('DRILLING_CONNECTOR_CREDENTIAL_KEY')
+    if configured is not None:
+        configured=configured.strip().lower()
+        if not re.fullmatch(r'[0-9a-f]{64}',configured):
+            raise RuntimeError('DRILLING_CONNECTOR_CREDENTIAL_KEY must contain 64 hexadecimal characters')
+        if path.exists():
+            saved=path.read_text().strip().lower()
+            if not re.fullmatch(r'[0-9a-f]{64}',saved) or saved!=configured:
+                raise RuntimeError('Configured connector credential key differs from the saved local key')
+            path.chmod(0o600)
+        return configured
+
+    if not path.exists():
+        candidate=secrets.token_hex(32)
+        try:
+            fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+        except FileExistsError:
+            pass
+        else:
+            with os.fdopen(fd,'w') as stream:stream.write(candidate+'\n')
+    path.chmod(0o600)
+    key=path.read_text().strip().lower()
+    if not re.fullmatch(r'[0-9a-f]{64}',key):
+        raise RuntimeError('Saved connector credential key is invalid; refusing to replace it')
+    env['DRILLING_CONNECTOR_CREDENTIAL_KEY']=key
+    return key
 
 def ready(name,url):
     path={'algorithm':'/health','java':'/captcha/captchaImage?type=math','frontend':'/login'}[name]
@@ -117,6 +147,7 @@ def main():
     if not password:
         if not sys.stdin.isatty():raise SystemExit('Set MYSQL_PASSWORD or SPRING_DATASOURCE_DRUID_MASTER_PASSWORD.')
         password=getpass.getpass('MySQL password (not saved): ')
+    connector_credential_key(env,RUNTIME)
     database=env.get('MYSQL_DATABASE','ry')
     if not database.replace('_','').isalnum():raise SystemExit('MYSQL_DATABASE must contain letters, digits or underscores.')
     profile=Path(env.get('RUOYI_PROFILE',str(Path.home()/'.ruoyi/uploadPath'))).expanduser().resolve();profile.mkdir(parents=True,exist_ok=True)
