@@ -590,7 +590,9 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
             chart=ScatterChart();chart.title=section_names[2];chart.x_axis.title='本井 MD (m)';chart.y_axis.title='SF';chart.height=12;chart.width=24
             for start,end,name in series_meta:
                 x=Reference(sf_data,min_col=1,min_row=start,max_row=end);y=Reference(sf_data,min_col=2,min_row=start,max_row=end)
-                series=Series(y,x,title=name or '邻井');chart.series.append(series)
+                series=Series(y,x,title=name or '邻井')
+                if start==end:series.marker.symbol='circle';series.marker.size=5
+                chart.series.append(series)
             safety.add_chart(chart,'A3')
             xy=workbook.create_sheet('井网水平投影数据');xy.append(['参考井 N','参考井 E','邻井 N','邻井 E','邻井'])
             row_no=2;xy_meta=[]
@@ -605,9 +607,13 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
             scatter=ScatterChart();scatter.title=section_names[3];scatter.x_axis.title='N (m)';scatter.y_axis.title='E (m)';scatter.height=12;scatter.width=24
             for start,end,name in xy_meta:
                 xs=Reference(xy,min_col=1,min_row=start,max_row=end);ys=Reference(xy,min_col=2,min_row=start,max_row=end)
-                scatter.series.append(Series(ys,xs,title=f'{name or "邻井"}（本井）'))
+                series=Series(ys,xs,title=f'{name or "邻井"}（本井）')
+                if start==end:series.marker.symbol='circle';series.marker.size=5
+                scatter.series.append(series)
                 xs=Reference(xy,min_col=3,min_row=start,max_row=end);ys=Reference(xy,min_col=4,min_row=start,max_row=end)
-                scatter.series.append(Series(ys,xs,title=f'{name or "邻井"}（邻井）'))
+                series=Series(ys,xs,title=f'{name or "邻井"}（邻井）')
+                if start==end:series.marker.symbol='circle';series.marker.size=5
+                scatter.series.append(series)
             network.add_chart(scatter,'A3');workbook.save(path)
             return path
         if fmt=='docx':

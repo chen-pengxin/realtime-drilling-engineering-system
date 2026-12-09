@@ -85,7 +85,7 @@ def _figures(payload, folder):
                 collision=payload.get('collision_evaluation') or {}
                 for index,pair in enumerate(_collision_pairs(collision)):
                     profile=[row for row in pair.get('profile',[]) if _finite(row.get('md')) and _finite(row.get('sf',row.get('operating_sf')))]
-                    if profile:axis.plot([row['md'] for row in profile],[row.get('sf',row.get('operating_sf')) for row in profile],color='#0057b8',linestyle=('-','--','-.',':')[index%4],linewidth=1.1,label=str(pair.get('neighbor_name') or f"邻井{pair.get('neighbor_well_id',index+1)}"))
+                    if profile:axis.plot([row['md'] for row in profile],[row.get('sf',row.get('operating_sf')) for row in profile],color=('#0057b8','#d05a00','#227a40','#8b4c9c')[index%4],linestyle=('-','--','-.',':')[index%4],marker='o' if len(profile)==1 else None,markersize=4,linewidth=1.1,label=str(pair.get('neighbor_name') or f"邻井{pair.get('neighbor_well_id',index+1)}"))
                 if not axis.lines:axis.text(.5,.5,'当前方案没有防碰扫描结果',ha='center',va='center',transform=axis.transAxes)
                 axis.set_xlabel('本井井深 MD（m）');axis.set_ylabel('分离系数')
                 if axis.lines:axis.legend(loc='upper center',bbox_to_anchor=(.5,-.13),ncol=3,fontsize=8,frameon=False)

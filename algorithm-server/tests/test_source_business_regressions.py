@@ -1,5 +1,6 @@
 """Regressions from the actual Volve/米41-37 source audit."""
 import json
+import gzip
 from pathlib import Path
 
 import pytest
@@ -11,7 +12,13 @@ from app.adapters.survey_metadata import survey_metadata
 from app.adapters.compass_documents import parse_compass
 from app.shared.source_values import angle_degrees
 
-EVIDENCE=Path(__file__).resolve().parents[2]/'docs/原件解析/逐文件核查证据'
+FIXTURES=Path(__file__).parent/'fixtures/source_business'
+
+
+def source_fixture(number):
+    """Load only parser input records; no dependency on local audit documents."""
+    with gzip.open(FIXTURES/f'{number:02d}.json.gz','rt',encoding='utf-8') as stream:
+        return json.load(stream)
 
 
 def test_http_upload_does_not_use_server_temp_directories_or_well_groups_as_wells(tmp_path):
@@ -38,7 +45,7 @@ def test_source_dms_keeps_minutes_and_does_not_negate_west_twice(text,expected):
 
 
 def test_surface_is_not_the_site_offset_origin_and_text_headers_are_matched(tmp_path):
-    raw=json.loads((EVIDENCE/'02/未清洗原文结构.json').read_text())
+    raw=source_fixture(2)
     text=next(b['text'] for b in raw['blocks'] if b['locator']=='text:original')
     extraction=parse_statoil(text)[0]
     assert extraction.reference['wellhead_north']==6478564.735
@@ -63,7 +70,7 @@ def test_projection_tool_text_cannot_replace_map_zone():
 
 
 def test_actual_history_targets_do_not_turn_early_completion_into_target_d():
-    raw=json.loads((EVIDENCE/'18/未清洗原文结构.json').read_text())
+    raw=source_fixture(18)
     result=engineering_tables(raw,'',{})
     assert [p['name'] for p in result['targets']]==['靶点A','靶点B','靶点C','靶点D','靶点E','靶点E']
     assert [p['target_no'] for p in result['target_points']]==['靶点A','靶点B','靶点C']
@@ -78,7 +85,7 @@ def test_actual_history_targets_do_not_turn_early_completion_into_target_d():
 
 
 def test_design_form_cleans_once_for_entity_and_wellbore():
-    raw=json.loads((EVIDENCE/'20/未清洗原文结构.json').read_text())
+    raw=source_fixture(20)
     basic=engineering_tables(raw,'',{'trajectory_kind':'DESIGN'})['basic']
     assert basic['design_depth_m']==4241 and 'actual_depth_m' not in basic
     assert basic['formation']=='8#煤' and basic['drilling_purpose'].startswith('探索深层')
@@ -92,14 +99,14 @@ def test_design_form_cleans_once_for_entity_and_wellbore():
 
 
 def test_xls_design_auxiliary_curve_is_not_an_actual_measurement():
-    raw=json.loads((EVIDENCE/'17/未清洗原文结构.json').read_text())
+    raw=source_fixture(17)
     values=measurements(raw)['records']
     assert len(values)==386
     assert not any(r['locator']=='sheet:Sheet1' for r in values)
 
 
 def test_real_multi_report_pages_keep_bores_locales_and_sigma_separate():
-    raw=json.loads((EVIDENCE/'15/独立PDF逐页原文.json').read_text())
+    raw=source_fixture(15)
     pages=[{'page':p['page'],'text':p['text'],'lines':[{'text':line.strip()} for line in p['text'].splitlines() if line.strip()]} for p in raw]
     result=parse_compass(pages)
     assert {t['reference']['wellbore_name'] for t in result['trajectories']}=={'F-1','F-1 A','F-1 B'}
@@ -115,7 +122,7 @@ def test_real_multi_report_pages_keep_bores_locales_and_sigma_separate():
 
 @pytest.mark.parametrize('number',(16,19))
 def test_changed_design_keeps_depth_and_both_basis_sections(number):
-    raw=json.loads((EVIDENCE/f'{number:02d}/未清洗原文结构.json').read_text())
+    raw=source_fixture(number)
     basic=engineering_tables(raw,'',{'trajectory_kind':'DESIGN','change_reason':'提前完钻变更'})['basic']
     assert basic['design_depth_m']==3379
     assert 'actual_depth_m' not in basic

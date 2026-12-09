@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import plistlib
 import platform
 from pathlib import Path
 import re
@@ -17,6 +18,20 @@ from typing import Any
 
 _cache: tuple[float, dict[str, Any]] | None = None
 _lock = threading.Lock()
+
+
+def _safe_run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess:
+    """Run a read-only hardware probe without forking the threaded API process.
+
+    On macOS, the algorithm service has already loaded pyproj/PROJ.  Python's
+    default ``subprocess`` settings can then use ``fork`` for a probe such as
+    ``system_profiler``; PROJ's SQLite at-fork cleanup may crash the child
+    before exec.  Keeping file descriptors open lets Python use macOS
+    ``posix_spawn``.  The probes do not receive request data or write files.
+    """
+    if platform.system() == "Darwin":
+        kwargs.setdefault("close_fds", False)
+    return subprocess.run(command, **kwargs)
 
 
 def _metric(value: Any) -> float | None:
@@ -35,7 +50,7 @@ def _device(**values: Any) -> dict[str, Any]:
 
 
 def _nvidia(executable: str) -> list[dict[str, Any]]:
-    result = subprocess.run(
+    result = _safe_run(
         [executable, "--query-gpu=index,uuid,name,driver_version,memory.total,memory.used,utilization.gpu,temperature.gpu,power.draw",
          "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=4, check=True)
     devices = []
@@ -54,7 +69,7 @@ def _nvidia(executable: str) -> list[dict[str, Any]]:
 
 
 def _apple() -> list[dict[str, Any]]:
-    result = subprocess.run(["/usr/sbin/system_profiler", "SPDisplaysDataType", "-json"],
+    result = _safe_run(["/usr/sbin/system_profiler", "SPDisplaysDataType", "-json"],
                             capture_output=True, text=True, timeout=4, check=True)
     devices = []
     for index, row in enumerate(json.loads(result.stdout).get("SPDisplaysDataType", [])):
@@ -68,6 +83,23 @@ def _apple() -> list[dict[str, Any]]:
         devices.append(_device(index=index, name=name, vendor=vendor,
                                memory_total_mb=total, shared_memory=total is None,
                                cores=row.get("sppci_cores"), backend="Metal", status="DETECTED"))
+    # Do not attribute one accelerator's counters to another card on a multi-GPU Mac.
+    if len(devices) == 1 and devices[0]["name"].startswith("Apple"):
+        try:
+            report = _safe_run(
+                ["/usr/sbin/ioreg", "-a", "-r", "-d", "1", "-c", "AGXAccelerator", "-k", "PerformanceStatistics"],
+                capture_output=True, timeout=1, check=True)
+            controllers = plistlib.loads(report.stdout)
+            if len(controllers) == 1:
+                stats = controllers[0].get("PerformanceStatistics", {})
+                used = _metric(stats.get("In use system memory"))
+                utilization = _metric(stats.get("Device Utilization %"))
+                if utilization is not None and utilization <= 100:
+                    devices[0]["utilization_percent"] = utilization
+                if used is not None:
+                    devices[0]["memory_used_mb"] = used / 1048576
+        except (OSError, subprocess.SubprocessError, plistlib.InvalidFileException, TypeError, ValueError):
+            pass  # Hardware inventory is still valid when performance counters are unavailable.
     return devices
 
 

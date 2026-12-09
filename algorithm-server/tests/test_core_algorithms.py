@@ -175,6 +175,8 @@ def test_anticollision_daily_report_exports_four_collision_sections_for_all_form
                 assert "邻井甲" in scan_text and "邻井乙" in scan_text
                 assert len(workbook["邻井防碰安全系数示意图"]._charts) == 1
                 assert len(workbook["防碰井网水平投影图"]._charts) == 1
+                assert workbook["邻井防碰安全系数示意图"]._charts[0].series[1].marker.symbol == 'circle'
+                assert workbook["防碰井网水平投影图"]._charts[0].series[-1].marker.symbol == 'circle'
                 workbook.close()
             elif file_format == "pdf":
                 assert path.read_bytes().startswith(b"%PDF-")

@@ -18,7 +18,7 @@ import com.ruoyi.common.core.controller.BaseController;
 
 /**
  * 图片验证码（支持算术形式）
- * 
+ *
  * @author ruoyi
  */
 @Controller
@@ -64,6 +64,7 @@ public class SysCaptchaController extends BaseController
                 bi = captchaProducer.createImage(capStr);
             }
             session.setAttribute(Constants.KAPTCHA_SESSION_KEY, code);
+            session.setAttribute("captchaIssuedAt", System.currentTimeMillis());
             out = response.getOutputStream();
             ImageIO.write(bi, "jpg", out);
             out.flush();

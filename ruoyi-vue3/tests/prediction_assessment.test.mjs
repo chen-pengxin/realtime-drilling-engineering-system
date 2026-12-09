@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {predictionAssessment,predictionDistances,replanningDeviation} from '../src/utils/predictionAssessment.js'
+import {predictionAssessment,predictionDistances,replanningDeviation,updatePredictionWindows} from '../src/utils/predictionAssessment.js'
 test('plane selection, thresholds and rod windows are independent configuration',()=>{
  const first=replanningDeviation(),other=replanningDeviation()
  first.planes.normal.enabled=false
@@ -11,4 +11,13 @@ test('plane selection, thresholds and rod windows are independent configuration'
  assert.equal(configured.planes.vertical.enabled,false)
  assert.equal(predictionAssessment({planes:configured.planes}).planes,undefined)
  assert.deepEqual(predictionDistances({sensorOffsetM:10,trajectoryAssessment:{trendRods:5,controlRods:2}}),{zero:10,control:18,trend:45})
+})
+test('removing a displayed prediction window selects the longest remaining window',()=>{
+ const reduced=updatePredictionWindows({},'enabledWindows',['ZERO','NC'])
+ assert.deepEqual(reduced.displayWindows,['NC'])
+ assert.deepEqual(updatePredictionWindows(reduced,'enabledWindows',['ZERO']).displayWindows,['ZERO'])
+ const short=updatePredictionWindows({},'displayWindows',['ZERO'])
+ assert.deepEqual(updatePredictionWindows(short,'enabledWindows',['ZERO','NC']).displayWindows,['ZERO'])
+ assert.throws(()=>updatePredictionWindows({},'enabledWindows',[]))
+ assert.throws(()=>updatePredictionWindows(reduced,'displayWindows',['NP']))
 })
