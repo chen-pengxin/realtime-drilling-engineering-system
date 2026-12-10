@@ -114,13 +114,14 @@ public class PredictionTaskController
             // user supplied adapter. Drivers may expose labels in upper case.
             List<Map<String,Object>> stations=rawStations.stream().map(PredictionTaskController::normalizeStation).toList();
             if(stations.isEmpty())throw new IllegalArgumentException("测斜版本没有有效实测数据");
+            var resolved=EngineeringEquipmentData.effectivePrediction(jdbc,source.get("wellbore_id"),prediction,((Number)stations.get(stations.size()-1).get("md")).doubleValue());
             Map<String,Object> inference=new java.util.LinkedHashMap<>();
             inference.put("script",prediction.get("templateRuntimePath"));
             inference.put("device",payload.getOrDefault("device",prediction.get("device")));
             inference.put("timeout_seconds",prediction.get("timeoutSeconds"));
             // Fastjson encodes repeated object identities as $ref. The model
             // contract is ordinary JSON, so the current pose must be a copy.
-            inference.put("input",Map.of("contract","drilling.pose-extrapolation.v1","prediction_step",step,"prediction_steps",PredictionAssessmentPolicy.horizons(prediction),"prediction_windows",PredictionAssessmentPolicy.windows(prediction),"stations",stations,"current_pose",new java.util.LinkedHashMap<>(stations.get(stations.size()-1))));
+            inference.put("input",Map.of("contract","drilling.pose-extrapolation.v1","prediction_step",step,"prediction_steps",PredictionAssessmentPolicy.horizons(resolved),"prediction_windows",PredictionAssessmentPolicy.windows(resolved),"stations",stations,"current_pose",new java.util.LinkedHashMap<>(stations.get(stations.size()-1))));
             long modelId=Long.parseLong(String.valueOf(prediction.get("modelVersionId")));
             ResponseEntity<String> inferred=models.inferConfigured(modelId,inference);
             if(inferred.getStatusCode().value()==408||inferred.getStatusCode().value()==504)throw new java.net.http.HttpTimeoutException("model timeout");

@@ -7,9 +7,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BuiltinAttitudeServiceTest {
   static class ReadOnlyDb extends JdbcTemplate {
-    @Override public <T>T queryForObject(String sql,Class<T> type,Object... args){assertTrue(sql.contains("drilling_wellbore"));return type.cast("{}");}
+    List<Map<String,Object>> bha=List.of();
     final List<Map<String,Object>> design=List.of(Map.of("md",0,"inclination",0,"azimuth",20,"north",100,"east",200,"tvd",0));
     @Override public List<Map<String,Object>> queryForList(String sql,Object... args){
+      if(sql.contains("FROM drilling_bha_run"))return bha;
       assertTrue(sql.contains("trajectory_kind='DESIGN'"));
       assertArrayEquals(new Object[]{12L},args);
       return design;
@@ -33,10 +34,18 @@ class BuiltinAttitudeServiceTest {
     var result=service.infer(12L,rows,Map.of("predictionStep",28,"sensorOffsetM",10),Map.of());
     assertEquals("/prediction/attitude/infer",engine.endpoint);
     assertSame(rows,engine.input.get("stations"));assertSame(db.design,engine.input.get("design_stations"));
-    assertEquals(3,((Map<?,?>)engine.input.get("prediction_windows")).get("trend_rods"));
-    assertEquals(12L,engine.input.get("wellbore_id"));assertEquals(10,engine.input.get("sensor_offset_m"));assertEquals(27.,engine.input.get("prediction_step"));
+    assertEquals(28.,((Map<?,?>)engine.input.get("prediction_windows")).get("trend_length_m"));
+    assertEquals(12L,engine.input.get("wellbore_id"));assertEquals(10,engine.input.get("sensor_offset_m"));assertEquals(28.,engine.input.get("prediction_step"));
     assertNotSame(rows.get(3),engine.input.get("current_pose"));
     assertEquals("att_t2_des_v1",result.get("model_version"));
+  }
+  @Test void sensorOffsetComesFromTheStoredBhaRunUnlessSetManually(){
+    var db=new ReadOnlyDb();db.bha=List.of(Map.of("record_json","{\"from_md\":0,\"to_md\":50,\"sensor_offset_m\":8}"),Map.of("record_json","{\"from_md\":50,\"to_md\":500,\"sensor_offset_m\":12.5}"));
+    var engine=new CapturingEngine();var service=new BuiltinAttitudeService(db,engine);
+    service.infer(12L,stations(),Map.of("sensorOffsetM",10),Map.of());
+    assertEquals(12.5,engine.input.get("sensor_offset_m"));assertEquals(12.5,((Map<?,?>)engine.input.get("prediction_windows")).get("zero_length_m"));
+    service.infer(12L,stations(),Map.of("sensorOffsetM",9,"sensorOffsetSource","MANUAL"),Map.of());
+    assertEquals(9,engine.input.get("sensor_offset_m"));
   }
   @Test void automaticTrainingRequiresBothConfiguredSwitches(){
     var engine=new CapturingEngine();var service=new BuiltinAttitudeService(new ReadOnlyDb(),engine);

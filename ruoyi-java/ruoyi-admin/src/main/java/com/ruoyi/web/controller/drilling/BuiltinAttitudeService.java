@@ -13,7 +13,7 @@ public class BuiltinAttitudeService {
  static boolean selected(Map<String,Object> settings){return "ATTITUDE_V1".equals(settings.get("modelSource"));}
  public Map<String,Object> infer(Long bore,List<Map<String,Object>> stations,Map<String,Object> settings,Map<String,Object> defaults){
   if(stations==null||stations.size()<4)throw new IllegalArgumentException("姿态预测至少需要4个有效测点");
-  settings=EngineeringEquipmentData.effectivePrediction(settings,SourceRegistryController.obj(db.queryForObject("SELECT reference_json FROM drilling_wellbore WHERE wellbore_id=?",String.class,bore)),((Number)stations.get(stations.size()-1).get("md")).doubleValue());
+  settings=EngineeringEquipmentData.effectivePrediction(db,bore,settings,((Number)stations.get(stations.size()-1).get("md")).doubleValue());
   var input=new LinkedHashMap<String,Object>();input.put("wellbore_id",bore);input.put("stations",stations);input.put("current_pose",new LinkedHashMap<>(stations.get(stations.size()-1)));
   input.put("prediction_step",PredictionAssessmentPolicy.trendLength(settings));input.put("sensor_offset_m",settings.getOrDefault("sensorOffsetM",10));
   if(settings.get("activeRuntimeVersion")!=null)input.put("model_version",settings.get("activeRuntimeVersion"));
