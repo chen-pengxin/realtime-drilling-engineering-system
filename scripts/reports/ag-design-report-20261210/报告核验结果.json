@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "wells": 431,
+  "fields": 22,
+  "original_template_fields_preserved": 19,
+  "design_constraints": [
+    {
+      "column": "T",
+      "maximum_deg30m": 5.553055170615941,
+      "failed_wells": 0
+    },
+    {
+      "column": "U",
+      "maximum_deg30m": 0.0,
+      "failed_wells": 0
+    },
+    {
+      "column": "V",
+      "maximum_deg30m": 5.553055170615941,
+      "failed_wells": 0
+    }
+  ],
+  "source_manifest_records": 857,
+  "external_dataset_rechecked": false,
+  "input_snapshot_matches_independent_baseline": true,
+  "original_template_sha256_unchanged": true,
+  "formula_cached_summary_matches_source": true,
+  "worksheet_count": 1,
+  "filter_range": "A1:V432",
+  "freeze_panes": "E2",
+  "output_sha256": "758cc3d0bcff69bd7957ed6c5972af11eef49d3111df35fd2022715304f972c8"
+}
