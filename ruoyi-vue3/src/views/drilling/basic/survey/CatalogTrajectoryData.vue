@@ -1,9 +1,9 @@
 <template>
-  <ResizableDialog v-model="open" title="轨迹可视化" width="min(1320px,calc(100vw - 32px))" append-to-body destroy-on-close>
+  <ResizableDialog v-model="open" title="轨迹可视化" width="min(1580px,calc(100vw - 32px))" append-to-body destroy-on-close>
     <div class="visual-toolbar"><span>{{ engineeringPath }}</span><div class="visual-actions"><el-button icon="Setting" @click="openSettings">可视化设置</el-button><el-button icon="DataAnalysis" :disabled="!primary?.survey_version_id" @click="uncertaintyOpen=true">误差椭球</el-button></div></div>
     <el-tabs v-model="visualView" @tab-change="resize">
-      <el-tab-pane label="3D" name="3d"><div class="three-canvas" v-loading="loading"><TrajectoryPlot ref="threePlot" :trajectories="plotTrajectories" :hidden="hidden" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :legend="legend" view="3d" :grid="grid" /></div></el-tab-pane>
-      <el-tab-pane label="平面" name="plane"><div class="plane-canvases" v-loading="loading"><section><h4>垂直剖面</h4><TrajectoryPlot ref="verticalPlot" :trajectories="plotTrajectories" :hidden="hidden" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :legend="legend" view="vertical" :azimuth="azimuth" :grid="grid" /></section><section><h4>水平投影</h4><TrajectoryPlot ref="horizontalPlot" :trajectories="plotTrajectories" :hidden="hidden" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :legend="legend" view="horizontal" :azimuth="azimuth" :grid="grid" /></section></div></el-tab-pane>
+      <el-tab-pane label="3D" name="3d"><div class="visual-layout" v-loading="loading"><div class="visual-chart"><div class="three-canvas"><TrajectoryPlot ref="threePlot" :trajectories="plotTrajectories" :hidden="hidden" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :legend="legend" view="3d" :grid="grid" /></div></div><InterpolationTable :rows="interpolationRows" :trajectory="primary" /></div></el-tab-pane>
+      <el-tab-pane label="平面" name="plane"><div class="visual-layout" v-loading="loading"><div class="visual-chart"><div class="plane-canvases"><section><h4>垂直剖面</h4><TrajectoryPlot ref="verticalPlot" :trajectories="plotTrajectories" :hidden="hidden" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :legend="legend" view="vertical" :azimuth="azimuth" :grid="grid" /></section><section><h4>水平投影</h4><TrajectoryPlot ref="horizontalPlot" :trajectories="plotTrajectories" :hidden="hidden" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :legend="legend" view="horizontal" :azimuth="azimuth" :grid="grid" /></section></div></div><InterpolationTable :rows="interpolationRows" :trajectory="primary" /></div></el-tab-pane>
     </el-tabs>
     <template #footer><el-button @click="open=false">关闭</el-button></template>
   </ResizableDialog>
@@ -31,10 +31,12 @@ import TrajectoryStyleSettings from '../../layout/TrajectoryStyleSettings.vue'
 import TrajectoryVisibility from '../../layout/TrajectoryVisibility.vue'
 import SurveyImportDialog from './SurveyImportDialog.vue'
 import UncertaintyResult from './UncertaintyResult.vue'
+import InterpolationTable from './InterpolationTable.vue'
 const props=defineProps({wellGroupId:Number,node:Object,tableRole:String,engineeringPath:String,wellbores:{type:Array,default:()=>[]},versions:{type:Array,default:()=>[]},targetPoints:{type:Array,default:()=>[]},writableWellboreIds:{type:Array,default:()=>[]},canReadFiles:Boolean})
 const emit=defineEmits(['saved'])
 const open=ref(false),settingsOpen=ref(false),uncertaintyOpen=ref(false),loading=ref(false),visualView=ref('3d'),grid=ref(true),legend=ref(true),markers=ref(true),showTargets=ref(true),showStartPoint=ref(false),azimuth=ref(0),kind=ref('ACTUAL'),contextWellGroupId=ref(null),contextNode=ref(null),contextVersions=ref([]),primary=ref(null),detail=ref(null),importDialog=ref(),threePlot=ref(),verticalPlot=ref(),horizontalPlot=ref(),available=ref([]),selectedVersionIds=ref([]),plotTrajectories=ref([]),hidden=ref([])
 const sameKind=computed(()=>contextVersions.value.filter(v=>v.trajectory_kind===kind.value))
+const interpolationRows=computed(()=>detail.value?.plot_stations||detail.value?.stations||[])
 const bore=computed(()=>({...contextNode.value,...primary.value,wellbore_id:primary.value?.wellbore_id||contextNode.value?.wellbore_id,wellbore_name:wellboreName({...contextNode.value,...primary.value,wellbore_name:primary.value?.wellbore_name||contextNode.value?.wellbore_name||contextNode.value?.node_name,wellbore_code:primary.value?.wellbore_code||contextNode.value?.wellbore_code||contextNode.value?.node_code}),engineering_path:props.engineeringPath}))
 const selectionTree=computed(()=>{
  const tree=wellboreTree(available.value)
@@ -49,7 +51,7 @@ async function targetPointsFor(v){
  const rows=v.trajectory_kind==='DESIGN'?await listTargets(contextWellGroupId.value,boreId):await listTrajectoryTargetPoints(contextWellGroupId.value,boreId,v.survey_version_id)
  return bindTrajectoryTargets(v.trajectory_kind,rows||[])
 }
-async function show(row){capture();ticket++;availableLoaded=false;cache.clear();primary.value={...row};kind.value=row.trajectory_kind;selectedVersionIds.value=[String(row.survey_version_id)];available.value=contextVersions.value.map(identity);plotTrajectories.value=[];hidden.value=[];markers.value=true;showTargets.value=true;showStartPoint.value=false;uncertaintyOpen.value=false;settingsOpen.value=false;visualView.value='3d';open.value=true;await loadSelectedTrajectories();azimuth.value=Number(detail.value?.reference?.vertical_section_azimuth||0)}
+async function show(row){capture();ticket++;availableLoaded=false;cache.clear();primary.value={...row};detail.value=null;kind.value=row.trajectory_kind;selectedVersionIds.value=[String(row.survey_version_id)];available.value=contextVersions.value.map(identity);plotTrajectories.value=[];hidden.value=[];markers.value=true;showTargets.value=true;showStartPoint.value=false;uncertaintyOpen.value=false;settingsOpen.value=false;visualView.value='3d';open.value=true;await loadSelectedTrajectories();azimuth.value=Number(detail.value?.reference?.vertical_section_azimuth||0)}
 async function openSettings(){settingsOpen.value=true;if(availableLoaded)return;loading.value=true;const current=ticket;try{
  const neighbors=await boreNeighbors(contextWellGroupId.value,bore.value.wellbore_id)
  const groups=await Promise.all((neighbors||[]).filter(n=>n.included!==false&&Number(n.included??1)!==0&&n.usable!==false).map(async n=>{
@@ -76,5 +78,5 @@ function saved(v){emit('saved',v)}
 defineExpose({show,startImport})
 </script>
 <style scoped>
-.visual-toolbar{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:12px;font-size:13px}.visual-actions{display:flex;gap:8px;flex-wrap:wrap}.three-canvas{height:min(64vh,650px);min-height:380px}.plane-canvases{display:grid;grid-template-columns:1fr 1fr;gap:16px;height:min(64vh,650px);min-height:380px}.plane-canvases section{min-width:0;height:100%}.plane-canvases h4{margin:0;height:26px;text-align:center}.plane-canvases .trajectory-plot{height:calc(100% - 26px)}@media(max-width:800px){.plane-canvases{grid-template-columns:1fr;height:720px}.plane-canvases section{height:350px}}
+.visual-toolbar{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:12px;font-size:13px}.visual-actions{display:flex;gap:8px;flex-wrap:wrap}.visual-layout{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(360px,1fr);gap:14px;height:min(64vh,650px);min-height:380px}.visual-chart{min-width:0;height:100%}.three-canvas{height:100%;min-height:380px}.plane-canvases{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%;min-height:380px}.plane-canvases section{min-width:0;height:100%}.plane-canvases h4{margin:0;height:26px;text-align:center}.plane-canvases .trajectory-plot{height:calc(100% - 26px)}@media(max-width:980px){.visual-layout{display:block;height:auto}.visual-chart{height:min(64vh,600px);min-height:380px}.visual-layout :deep(.interpolation-panel){height:430px;margin-top:12px}}@media(max-width:800px){.plane-canvases{grid-template-columns:1fr;height:720px}.plane-canvases section{height:350px}}
 </style>
