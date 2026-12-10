@@ -13,8 +13,8 @@ def fixture():
 
 
 def restore(pair,blocks):
-    points={row['md']:row for block in pair['profile_blocks'] for row in blocks[block['key']]}
-    return sorted(points.values(),key=lambda r:r['md'])
+    points={(row['md'],row.get('distance_method','closest')):row for block in pair['profile_blocks'] for row in blocks[block['key']]}
+    return sorted(points.values(),key=lambda r:(r['md'],r.get('distance_method','closest')))
 
 
 @pytest.mark.parametrize('radius',['auto','pedal_curve'])

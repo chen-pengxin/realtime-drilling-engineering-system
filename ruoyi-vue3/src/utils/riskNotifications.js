@@ -11,14 +11,15 @@ export function notificationTitle(row){
  return row.alarm_code==='DESIGN_COLLISION_NOTICE'?'设计防碰提示':'预测防碰提示'
 }
 export function notificationLocation(row){
+ const scope=row.well_group_name?`${row.well_group_name} · `:''
  const reference=row.reference_name||row.reference_wellbore_id||'未提供'
- if(notificationKind(row)==='REPLANNING')return `井眼：${reference}`
- return `参考井眼：${reference}；邻井眼：${row.neighbor_name||row.neighbor_wellbore_id||'未提供'}`
+ if(notificationKind(row)==='REPLANNING')return `${scope}井眼：${reference}`
+ return `${scope}参考井眼：${reference}；邻井眼：${row.neighbor_name||row.neighbor_wellbore_id||'未提供'}`
 }
 export function riskNotificationBatch(items=[]){
  const groups=new Map()
  for(const row of items){
-  const key=`${notificationKind(row)}|${row.reference_wellbore_id}|${row.neighbor_wellbore_id}|${row.evaluation_scope||row.source||notificationKind(row)}|${row.neighbor_trajectory_kind||''}`
+  const key=`${row.well_group_id||''}|${notificationKind(row)}|${row.reference_wellbore_id}|${row.neighbor_wellbore_id}|${row.evaluation_scope||row.source||notificationKind(row)}|${row.neighbor_trajectory_kind||''}`
   const group=groups.get(key)||{...row,notificationIds:[],changes:[]}
   group.notificationIds.push(row.notification_id)
   group.changes.push(transitions[row.transition_type]||'状态变化')

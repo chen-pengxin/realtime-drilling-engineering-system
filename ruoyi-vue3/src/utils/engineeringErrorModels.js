@@ -145,7 +145,7 @@ export function errorParameterRows(configuration = {}) {
 }
 
 export const radiusMethodNames={auto:'按各井误差模型确定',pedal_curve:'垂足曲线法',ellipsoid_distance:'误差椭球最小距离法',ecou:'不确定椭圆柱法（ECoU）',major_axis:'误差椭球长半轴（简化式）'}
-export const distanceMethodNames={closest:'最近距离',normal_plane:'法平面距离',horizontal_plane:'水平面距离'}
+export const distanceMethodNames={all:'三项扫描',closest:'最近距离',normal_plane:'法平面距离',horizontal_plane:'水平面距离'}
 export const modelCategory=name=>['iscwsa','wdw'].includes(name)?'standard':'simplified'
 export const recommendedRadius=name=>['iscwsa_rev0','md_scalar_radius'].includes(name)?'major_axis':'pedal_curve'
 export const separationMethodNames={major_axis_sum:'不确定半径线性叠加',directional_sum:'不确定半径线性叠加',project_rss:'独立误差平方和开方'}
@@ -163,11 +163,11 @@ export function separationFactorDetails(model={}) {
   const kind=model.settings?.uncertainty_model?.type||model.modelVersion
   const method=radius==='auto'?recommendedRadius(kind):radius
   const rss=effectiveSeparationMethod(model)==='project_rss',ellipsoid=method==='ellipsoid_distance'
-  const distance=model.distanceMethod||'closest'
+  const distance=model.distanceMethod||'all'
   const interval=ellipsoid?'Dₙ':'D_c'
   const formula=`SF = D / [K × ${rss?'√(r₁² + r₂² + σₚₐ²)':'(r₁ + r₂)'}]`
   const distanceFormula=`D = max(${interval} − (d₁ + d₂)/2 − Sₘ, 0)`
-  const selectedDistance={closest:'取正钻井测点至邻井轨迹的最近点，计算两点的中心距离。',normal_plane:'取邻井轨迹与正钻井测点法平面的交点；有多个交点时取最近交点。',horizontal_plane:'取邻井轨迹与正钻井测点所在水平面的交点；有多个交点时取最近交点。'}[distance]
+  const selectedDistance={all:'分别执行最近距离、法面和水平面扫描；中心距取最小值，分离系数取最不利值。',closest:'取正钻井测点至邻井轨迹的最近点，计算两点的中心距离。',normal_plane:'取邻井轨迹与正钻井测点法平面的交点；有多个交点时取最近交点。',horizontal_plane:'取邻井轨迹与正钻井测点所在水平面的交点；有多个交点时取最近交点。'}[distance]
   const notes=[selectedDistance||'按所选距离关系配对两井测点。','下标 1 表示正钻井，下标 2 表示邻井；Cᵢ 为 1σ 位置协方差矩阵，K 在分离系数分母中统一使用。']
   if(radius==='auto')notes.push(`各井按轨迹版本的误差模型分别计算 rᵢ；下列半径公式对应当前默认模型${kind?`“${errorModelName(kind)}”`:''}。`)
   const parameters=[]

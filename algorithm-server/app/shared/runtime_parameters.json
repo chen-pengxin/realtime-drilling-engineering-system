@@ -570,6 +570,21 @@
     "type": "integer"
   },
   {
+    "key": "events.snapshotWorkers",
+    "label": "状态快照推送线程数",
+    "group": "后端工作线程与缓存",
+    "default": 1,
+    "min": 1,
+    "max": 16,
+    "target": "backend",
+    "effect": "hot",
+    "env": null,
+    "property": null,
+    "unit": "",
+    "description": "",
+    "type": "integer"
+  },
+  {
     "key": "events.workers",
     "label": "告警通知推送线程数",
     "group": "后端工作线程与缓存",
@@ -717,6 +732,21 @@
     "property": null,
     "unit": "毫秒",
     "description": "",
+    "type": "integer"
+  },
+  {
+    "key": "events.alarmPollMs",
+    "label": "告警通知补偿推送间隔",
+    "group": "后端定时调度",
+    "default": 100,
+    "min": 50,
+    "max": 250,
+    "target": "backend",
+    "effect": "restart",
+    "env": null,
+    "property": null,
+    "unit": "毫秒",
+    "description": "风险等级跃变提交后立即推送；本间隔用于通知补偿重试。",
     "type": "integer"
   },
   {

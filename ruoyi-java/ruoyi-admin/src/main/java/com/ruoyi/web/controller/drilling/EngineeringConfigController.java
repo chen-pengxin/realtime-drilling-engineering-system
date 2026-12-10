@@ -173,7 +173,7 @@ public class EngineeringConfigController
             nonNegative(error,"sigmaPaM",0.0);
             nonNegative(error,"referenceDiameterM",0.0);
             nonNegative(error,"neighborDiameterM",0.0);
-            if(!List.of("closest","normal_plane","horizontal_plane").contains(String.valueOf(defaultIfNull(error.get("distanceMethod"),"closest"))))
+            if(!List.of("all","closest","normal_plane","horizontal_plane").contains(String.valueOf(defaultIfNull(error.get("distanceMethod"),"all"))))
                 throw new IllegalArgumentException("未知中心距关系");
             if(!List.of("auto","legacy","pedal_curve","ellipsoid_distance","ecou","major_axis").contains(String.valueOf(defaultIfNull(error.get("radiusMethod"),"auto"))))
                 throw new IllegalArgumentException("未知不确定性半径方法");

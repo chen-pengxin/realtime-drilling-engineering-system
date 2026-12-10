@@ -33,14 +33,14 @@ def test_one_metre_append_scans_only_new_segment_and_matches_cold_full_scan(tmp_
         lengths.append(len(md));return original(md,*args,**kwargs)
     monkeypatch.setattr(collision_policy,'scan_policy',observed)
     actual=_compute_collision_network(CollisionNetworkInput(**x))
-    assert lengths==[2]*len(x['neighbors']), 'No historical reference interval may be rescanned for an exact 1 m append'
+    assert lengths==[2]*(3*len(x['neighbors'])), 'No historical reference interval may be rescanned for an exact 1 m append'
     assert actual['incremental']['reused_blocks']==6
     blocks.update({b['key']:b['payload'] for b in actual['profile_block_data']})
     monkeypatch.setenv('DRILLING_SCAN_CACHE',str(tmp_path/'cold.sqlite3'))
     cold=_compute_collision_network(CollisionNetworkInput(**dict(x,profile_mode='full')))
     for a,b in zip(actual['results'],cold['results']):
-        restored={r['md']:r for block in a['profile_blocks'] for r in blocks[block['key']]}
-        assert sorted(restored.values(),key=lambda r:r['md'])==b['profile']
+        restored={(r['md'],r.get('distance_method','closest')):r for block in a['profile_blocks'] for r in blocks[block['key']]}
+        assert sorted(restored.values(),key=lambda r:(r['md'],r.get('distance_method','closest')))==b['profile']
         for key in ('min_distance','sf','risk_level','risk_segments'):assert a[key]==b[key]
 
 

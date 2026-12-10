@@ -64,7 +64,7 @@ def test_risk_segment_minimum_center_distance_updates_as_wells_converge(tmp_path
 def test_native_network_keeps_incremental_ranges_and_safe_screening():
     reference, neighbor = parallel(offset=1000)
     _, farther = parallel(offset=2000)
-    result = scan_network(reference, [(7, 70, neighbor), (8, 80, farther)], step=1, incremental_from_md=30, incremental_to_md=40)
+    result = scan_network(reference, [(7, 70, neighbor), (8, 80, farther)], step=1, error_model=ErrorModelConfig(distance_method='closest'), incremental_from_md=30, incremental_to_md=40)
     assert result["mode"] == "BOTH"
     assert result["incremental"]["dependency_checked"] is True
     assert result["screened_pairs"]
@@ -284,7 +284,7 @@ def test_case_a_replanning_uses_native_workflow_and_adapts_all_nine_neighbors(ar
     error = config['errorModel']
     error_model = ErrorModelConfig(
         model_version=error['modelVersion'], k=error['k'],
-        radius_method='legacy',  # Preserve the published native comparison contract.
+        distance_method='closest',radius_method='legacy',  # Preserve the published native comparison contract.
         sf_method=error['sfMethod'], settings=error['settings'],
         radii_margin_m=error['radiiMarginM'], sigma_pa_m=error['sigmaPaM'],
         curve_tolerance_m=error['curveToleranceM'],

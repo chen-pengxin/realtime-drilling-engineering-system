@@ -110,8 +110,8 @@ def test_block_transport_and_full_scan_have_identical_risk_and_uncertainty():
     full=_compute_collision_network(CollisionNetworkInput(**payload))
     compact=_compute_collision_network(CollisionNetworkInput(**payload,profile_mode='blocks'))
     pair=compact['results'][0];blocks={b['key']:b['payload'] for b in compact['profile_block_data']}
-    restored={row['md']:row for block in pair['profile_blocks'] for row in blocks[block['key']]}
-    assert sorted(restored.values(),key=lambda r:r['md'])==full['results'][0]['profile']
+    restored={(row['md'],row.get('distance_method','closest')):row for block in pair['profile_blocks'] for row in blocks[block['key']]}
+    assert sorted(restored.values(),key=lambda r:(r['md'],r.get('distance_method','closest')))==full['results'][0]['profile']
     assert compact['minimum_sf']==full['minimum_sf'] and compact['risk_segments']==full['risk_segments']
     assert pair['uncertainty_origin_md']['reference']==0
     survey=CollisionNetworkInput(**payload).reference

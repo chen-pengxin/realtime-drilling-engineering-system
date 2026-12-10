@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>持久化通知时延验证</title>
+<style>body{font:16px sans-serif;padding:24px}output{display:block;white-space:pre-wrap}</style><div id="app"></div><script type="module">
+import {createApp,h,ref} from 'vue'
+import {createPinia} from 'pinia'
+import {createRouter,createMemoryHistory} from 'vue-router'
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+import Monitor from '../../src/views/drilling/layout/RealtimeMonitor.vue'
+import useUserStore from '../../src/store/modules/user.js'
+import {useDrillingContext} from '../../src/views/drilling/composables/useDrillingContext.js'
+// Uses the signed-in user's real API/SSE connection. Only delivery timing is
+// instrumented. Test notifications are seeded and removed separately.
+const timing=ref({receivedMs:null,popupMs:null,soundMs:null}),originalFetch=window.fetch.bind(window)
+let committedAt=0
+window.fetch=async(...args)=>{
+ const response=await originalFetch(...args)
+ if(!String(args[0]).includes('/automation/events')||!response.ok)return response
+ const reader=response.body.getReader(),decoder=new TextDecoder();let buffer=''
+ return new Response(new ReadableStream({async pull(c){const item=await reader.read();if(item.done){c.close();return}buffer+=decoder.decode(item.value,{stream:true});const frames=buffer.split('\n\n');buffer=frames.pop();for(const frame of frames){const match=frame.match(/"fixture_committed_at_ms":(\d+)/);if(match){committedAt=Number(match[1]);timing.value.receivedMs=Date.now()-committedAt}}c.enqueue(item.value)},cancel(){reader.cancel()}}),{status:response.status,headers:response.headers})
+}
+const Audio=window.AudioContext||window.webkitAudioContext
+if(Audio)window.AudioContext=class extends Audio{createOscillator(){const oscillator=super.createOscillator(),start=oscillator.start.bind(oscillator);oscillator.start=(...args)=>{if(committedAt&&timing.value.soundMs==null)timing.value.soundMs=Date.now()-committedAt;return start(...args)};return oscillator}}
+new MutationObserver(()=>{if(committedAt&&timing.value.popupMs==null&&document.querySelector('.risk-notification-dialog'))timing.value.popupMs=Date.now()-committedAt}).observe(document.body,{childList:true,subtree:true})
+const pinia=createPinia(),user=useUserStore(pinia);await user.getInfo()
+const router=createRouter({history:createMemoryHistory(),routes:[{path:'/:pathMatch(.*)*',component:{render:()=>null}}]});await router.push('/verification')
+useDrillingContext().wellGroupId.value=71
+createApp({setup(){return()=>h('main',[h('h1','持久化通知时延验证'),h('button',{onClick:()=>{}},'启用声音'),h('output',{'data-testid':'timing'},JSON.stringify(timing.value)),h(Monitor)])}}).use(pinia).use(router).use(ElementPlus).mount('#app')
+</script></html>

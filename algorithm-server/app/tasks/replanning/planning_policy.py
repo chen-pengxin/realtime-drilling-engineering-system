@@ -45,7 +45,7 @@ def install_policy(problem,constraints,start,obstacles,reference_uncertainty,nei
             # neutral; an entirely empty domain cannot certify feasibility.
             minimum=np.full(len(md),1e6 if rows else 0.)
             indices={round(float(value),8):i for i,value in enumerate(md)}
-            for row in rows:minimum[indices[round(row['md'],8)]]=row['sf']
+            for row in rows:minimum[indices[round(row['md'],8)]]=min(minimum[indices[round(row['md'],8)]],row['sf'])
             minimum=np.nan_to_num(minimum,nan=0.,posinf=1e6,neginf=0.)
             constraints_sf.extend((minimum-engine.threshold)/engine.threshold)
             details.append({'neighbor':engine.neighbors[index]['name'],'minimum_sf':float(minimum.min()),'policy':policy.radius_method})
@@ -108,7 +108,7 @@ def install_native_policy(problem,constraints,start,obstacles,neighbor_uncertain
             else:
                 minimum=np.full(len(md),1e6 if rows else 0.)
                 ids={round(float(v),8):i for i,v in enumerate(md)}
-                for row in rows:minimum[ids[round(row['md'],8)]]=row['sf']
+                for row in rows:minimum[ids[round(row['md'],8)]]=min(minimum[ids[round(row['md'],8)]],row['sf'])
             minimum=np.nan_to_num(minimum,nan=0.,posinf=1e6,neginf=0.)
             g.extend((minimum-self.sf_threshold-self.settings['optimization_sf_buffer'])/self.sf_threshold)
             center=poly.minimum(points,sagitta,self.profiler);center['neighbor']=self.data['neighbors'][index]['name'];centers.append(center)

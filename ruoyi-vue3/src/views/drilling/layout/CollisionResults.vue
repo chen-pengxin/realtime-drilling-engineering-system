@@ -7,11 +7,22 @@
    <el-descriptions-item label="最小 SF">{{fmt(network?.minimum_sf)}}</el-descriptions-item>
    <el-descriptions-item v-if="branchPairs.length" label="分支井处理" :span="2"><p v-for="pair in branchPairs" :key="pairKey(pair)">{{name(pair)}}：{{pair.branch_evaluation.status==='VERIFIED_SHARED_PREFIX'?`${pair.branch_evaluation.evidence_kind==='IDENTICAL_CONFIRMED_SURVEY_HISTORY'?'依据原件完全一致的测斜历史核验公共段':'依据原件分支关系核验公共段'} 测深 ${lengthText(pair.branch_evaluation.from_md)}～${lengthText(pair.branch_evaluation.through_md)}，仅排除公共段之间的自身比较；连接点和分支回靠仍按风险阈值评价`:pair.branch_evaluation.reason}}</p></el-descriptions-item>
   </el-descriptions>
+  <el-table v-if="methodRows.length" :data="methodRows.slice((methodPage-1)*10,methodPage*10)" border max-height="330" class="method-summary" aria-label="各扫描方法最小距离及井深">
+   <el-table-column prop="neighbor_name" label="邻井 / 井眼" min-width="150"/>
+   <el-table-column label="扫描方法" width="120"><template #default="s">{{distanceMethodNames[s.row.method]}}</template></el-table-column>
+   <el-table-column label="状态" width="110"><template #default="s">{{s.row.status==='NO_INTERSECTION'?'无有效交点':'已完成'}}</template></el-table-column>
+   <QuantityColumn prop="min_distance" label="最小中心距（m）" width="145"/>
+   <QuantityColumn prop="reference_md" label="正钻井测深（m）" width="145"/>
+   <QuantityColumn prop="neighbor_md" label="邻井测深（m）" width="145"/>
+   <el-table-column label="最小 SF" width="100"><template #default="s">{{fmt(s.row.sf)}}</template></el-table-column>
+  </el-table>
+  <pagination v-if="methodRows.length>10" v-model:page="methodPage" :limit="10" :total="methodRows.length" layout="total, prev, pager, next"/>
   <el-collapse v-model="openSections" @change="refreshCharts">
    <el-collapse-item title="井轨道防碰扫描数据" name="scan">
-    <el-table v-loading="tableLoading" :data="scanRows" :row-class-name="({row})=>selectedScan&&Number(row.md)===selectedScan.md&&scanPairKey(row)===selectedScan.pair_key?'selected-scan-row':''" highlight-current-row @row-click="selectTableRow" border stripe max-height="360" style="width:100%;min-width:0" empty-text="暂无防碰扫描数据">
+    <el-table v-loading="tableLoading" :data="scanRows" :row-class-name="({row})=>selectedScan&&Number(row.md)===selectedScan.md&&scanPairKey({...row,scan_method:row.distance_method})===selectedScan.pair_key?'selected-scan-row':''" highlight-current-row @row-click="selectTableRow" border stripe max-height="360" style="width:100%;min-width:0" empty-text="暂无防碰扫描数据">
      <el-table-column label="序号" fixed="left" width="72" align="center"><template #default="s">{{(scanPage-1)*scanLimit+s.$index+1}}</template></el-table-column>
      <el-table-column prop="neighbor_name" label="井号 / 井眼" fixed="left" min-width="180" show-overflow-tooltip/>
+     <el-table-column label="扫描方法" width="120"><template #default="s">{{distanceMethodNames[s.row.distance_method||'closest']}}</template></el-table-column>
      <QuantityColumn prop="md" label="本井测深（m）" width="125"/>
      <QuantityColumn prop="neighbor_md" label="邻井测深（m）" width="145"/>
      <QuantityColumn prop="center_distance" label="两井间中心距离（m）" width="165"/>
@@ -21,14 +32,14 @@
     <pagination v-if="filteredScanTotal" v-model:page="scanPage" v-model:limit="scanLimit" :total="filteredScanTotal" :page-sizes="[20,50,100]" />
    </el-collapse-item>
    <el-collapse-item title="邻井防碰安全系数示意图" name="sf">
-    <div class="chart-toolbar"><span>邻井 / 井眼 {{rows.length}} 个；点击图例显示或隐藏曲线，双击图例单独查看。</span><span v-if="profileLoading">正在读取曲线</span></div>
+    <div class="chart-toolbar"><span>邻井 / 井眼 {{rows.length}} 个</span><span v-if="profileLoading">正在读取曲线</span></div>
     <div v-if="chartPairs.length" class="threshold-legend"><span v-for="entry in thresholdEntries" :key="entry.label"><i :style="{borderColor:entry.color}" />{{entry.label}} SF = {{entry.value}}</span></div>
     <div v-if="chartPairs.length" ref="sfChart" class="curve-chart" aria-label="邻井防碰安全系数示意图"/>
     <el-empty v-else :description="profileLoading?'正在读取安全系数曲线':'暂无安全系数曲线'" :image-size="48" />
     <el-alert v-if="chartError" :title="chartError" type="error" :closable="false" />
    </el-collapse-item>
    <el-collapse-item title="安全圆柱防碰扫描图" name="cylinder">
-    <SafetyCylinderScan v-if="chartPairs.length" :pairs="chartPairs" :pair-label="name" :trajectories="trajectories" :selection="selectedScan" :thresholds="thresholds" :hidden="hidden" :grid="grid" :legend="legend" @select="selectScan" @visibility-change="emit('visibility-change',$event)"/>
+    <SafetyCylinderScan v-if="chartPairs.length" :pairs="chartPairs" :pair-label="scanName" :trajectories="trajectories" :selection="selectedScan" :thresholds="thresholds" :hidden="hidden" :grid="grid" :legend="legend" @select="selectScan" @visibility-change="emit('visibility-change',$event)"/>
     <el-empty v-else :description="profileLoading?'正在读取扫描数据':'暂无安全圆柱扫描数据'" :image-size="48"/>
    </el-collapse-item>
    <el-collapse-item title="防碰井网水平投影图" name="projection">
@@ -45,7 +56,9 @@ import {neighborForScan} from '@/utils/neighborSelection'
 import request from '@/utils/request'
 import {ref,computed,watch,nextTick,onMounted,onBeforeUnmount,onActivated,onDeactivated} from 'vue'
 import SafetyCylinderScan from './SafetyCylinderScan.vue'
-import {scanPairKey,scanSelection,nearestScanRow,cylinderRadii} from '@/utils/collisionScanGeometry'
+import {distanceMethodNames} from '@/utils/engineeringErrorModels'
+import {provideTrajectoryLink} from '../composables/useTrajectoryLink'
+import {scanPairKey,scanSelection,nearestScanRow} from '@/utils/collisionScanGeometry'
 import {referenceFocusPoint} from '@/utils/trajectoryFocus'
 import {loadPlotly,chartPalette,plotConfig} from '@/utils/plotlyRuntime'
 import {riskColors,riskLabels} from '@/utils/trajectoryColors'
@@ -53,14 +66,15 @@ import {legendVisibility} from '@/utils/trajectoryRendering'
 import {neighborCurveColor} from '@/utils/neighborCurveColors'
 import TrajectoryPlot from '@/components/TrajectoryPlot'
 import {createPlotScheduler} from '@/utils/plotScheduler'
+provideTrajectoryLink({reuse:true})
 const props=defineProps({loading:Boolean,network:Object,selection:Object,neighbors:{type:Array,default:()=>[]},trajectories:{type:Array,default:()=>[]},hidden:{type:Array,default:()=>[]},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},thresholds:{type:Object,default:()=>({})},alarms:{type:Array,default:()=>[]}})
 const thresholdEntries=computed(()=>[['危险界限','#dc2626',props.thresholds.redSf??props.thresholds.red_sf],['警告界限','#ea580c',props.thresholds.orangeSf??props.thresholds.orange_sf],['关注界限','#ca8a04',props.thresholds.yellowSf??props.thresholds.yellow_sf]].filter(([, ,v])=>v!=null&&Number.isFinite(Number(v))).map(([label,color,value])=>({label,color,value})))
 const openSections=ref(['scan','sf','cylinder','projection'])
-const scanPage=ref(1),scanLimit=ref(20),sfChart=ref(),chartError=ref('');let P,disposed=false,revision=0,resizeObserver
+const methodPage=ref(1),scanPage=ref(1),scanLimit=ref(20),sfChart=ref(),chartError=ref('');let P,disposed=false,revision=0,resizeObserver
 const emit=defineEmits(['visibility-change','scan-select'])
 const localSelection=ref(null),selectedScan=computed(()=>props.selection===undefined?localSelection.value:props.selection)
-function selectScan(selection){if(!selection)return;const radii=cylinderRadii(selection,props.thresholds);const value={...selection,safety_radius:radii.safety??radii.spacing};localSelection.value=value;emit('scan-select',value);refreshCharts()}
-function selectTableRow(row){const pair=chartPairs.value.find(p=>scanPairKey(p)===scanPairKey(row))||rows.value.find(p=>scanPairKey(p)===scanPairKey(row));if(pair)selectScan(scanSelection(pair,row))}
+function selectScan(selection){if(!selection)return;const value={...selection};localSelection.value=value;emit('scan-select',value);refreshCharts()}
+function selectTableRow(row){const pair=chartPairs.value.find(p=>scanPairKey(p)===scanPairKey({...row,scan_method:row.distance_method}))||rows.value.find(p=>scanPairKey(p)===scanPairKey({...row,scan_method:row.distance_method}));if(pair)selectScan(scanSelection(pair,row))}
 function selectTrajectoryPoint(point){
  const pair=chartPairs.value.find(p=>String(p.neighbor_survey_version_id)===String(point.survey_version_id))||chartPairs.value.find(p=>scanPairKey(p)===selectedScan.value?.pair_key)||chartPairs.value[0]
  if(!pair)return
@@ -74,12 +88,14 @@ const lengthUnit=computed(()=>unitLabel(displayUnit('length',unitPolicy.value)))
 const length=value=>value==null?null:displayQuantity(Number(value),'length',unitPolicy.value)
 const lengthText=value=>`${fmt(length(value))} ${lengthUnit.value}`
 const rows=computed(()=>props.network?.results||props.network?.pairs||[])
+const methodRows=computed(()=>rows.value.flatMap(pair=>(pair.scan_methods||[{method:pair.error_model?.distance_method||'closest',status:'COMPLETED',min_distance:pair.min_distance,reference_md:pair.reference_md,neighbor_md:pair.neighbor_md,sf:pair.sf}]).map(method=>({...method,neighbor_name:name(pair)}))))
 const branchPairs=computed(()=>rows.value.filter(p=>['VERIFIED_SHARED_PREFIX','UNCONFIRMED_SHARED_PREFIX'].includes(p.branch_evaluation?.status)))
 const pairKey=p=>String(p.neighbor_survey_version_id??p.neighbor_well_id??p.wellbore_id??'pair')
 const loadedPairs=ref([]),remoteRows=ref([]),remoteTotal=ref(0)
 const profileLoading=ref(false),tableLoading=ref(false)
 const remote=computed(()=>!!props.network?.task_id&&rows.value.some(p=>Array.isArray(p.profile_blocks)))
-const chartPairs=computed(()=>(remote.value?loadedPairs.value:rows.value).filter(p=>p.profile?.length))
+const scanName=pair=>`${name(pair)} · ${distanceMethodNames[pair.scan_method]||''}`
+const chartPairs=computed(()=>(remote.value?loadedPairs.value:rows.value).flatMap(pair=>{const methods=[...new Set((pair.profile||[]).map(r=>r.distance_method||'closest'))];return methods.map(method=>({...pair,scan_method:method,profile:pair.profile.filter(r=>(r.distance_method||'closest')===method)}))}).filter(p=>p.profile?.length))
 function initializeSelection(pairs){if(!pairs.length)return;const previous=selectedScan.value,pair=pairs.find(p=>scanPairKey(p)===previous?.pair_key)||pairs[0];const row=previous?nearestScanRow(pair.profile,previous.md):(pair.profile||[]).reduce((best,r)=>!best||(r.sf??r.operating_sf)!=null&&Number(r.sf??r.operating_sf)<Number(best.sf??best.operating_sf??Infinity)?r:best,null);if(row)selectScan(scanSelection(pair,row))}
 watch(chartPairs,initializeSelection)
 let detailRequest=0,tableRequest=0
@@ -118,7 +134,7 @@ const reportProfiles=computed(()=>rows.value.map(pair=>{
  const selected=[...center,...sf]
  if(!center.length&&profile.length)selected.push(profile.reduce((a,b)=>Number(b.center_distance)<Number(a.center_distance)?b:a,profile[0]))
  if(!sf.length&&profile.length)selected.push(profile.reduce((a,b)=>Number(b.sf??b.operating_sf)<Number(a.sf??a.operating_sf)?b:a,profile[0]))
- const seen=new Set();return {...pair,profile:selected.filter(row=>{const key=`${row.md}|${row.neighbor_md}`;if(seen.has(key))return false;seen.add(key);return true})}
+ const seen=new Set();return {...pair,profile:selected.filter(row=>{const key=`${row.md}|${row.neighbor_md}|${row.distance_method}`;if(seen.has(key))return false;seen.add(key);return true})}
 }))
 const filteredScanTotal=computed(()=>remote.value?remoteTotal.value:reportProfiles.value.reduce((total,pair)=>total+(pair.profile?.length||0),0))
 // Slice profiles before creating table rows: a full-field scan can contain
@@ -148,7 +164,7 @@ async function renderCharts(){
   if(selectedScan.value)shapes.push({type:'line',xref:'x',yref:'paper',x0:length(selectedScan.value.md),x1:length(selectedScan.value.md),y0:0,y1:1,line:{color:'#0d9488',dash:'dot',width:2}})
   const sfTraces=pairs.map((pair,index)=>{
    const profile=pair.profile||[],track=props.trajectories.find(t=>String(t.survey_version_id)===String(pair.neighbor_survey_version_id))
-   return {visible:track&&props.hidden.includes(String(track.id))?'legendonly':true,x:profile.map(r=>length(r.md)),y:profile.map(r=>(r.sf??r.operating_sf)==null?null:Number(r.sf??r.operating_sf)),name:name(pair),uid:pairKey(pair),type:'scatter',mode:profile.length===1?'lines+markers':'lines',line:{color:neighborCurveColor(index),width:2.2},customdata:profile.map(r=>[length(r.neighbor_md),length(r.center_distance),r.risk_level,scanPairKey(pair),r.md]),hovertemplate:`测深 %{x:.2f} ${lengthUnit.value}<br>分离系数 %{y:.3f}<br>邻井测深 %{customdata[0]:.2f} ${lengthUnit.value}<br>中心距 %{customdata[1]:.3f} ${lengthUnit.value}<extra>%{fullData.name}</extra>`}
+   return {visible:track&&props.hidden.includes(String(track.id))?'legendonly':true,x:profile.map(r=>length(r.md)),y:profile.map(r=>(r.sf??r.operating_sf)==null?null:Number(r.sf??r.operating_sf)),name:`${name(pair)} · ${distanceMethodNames[pair.scan_method]||''}`,uid:scanPairKey(pair),type:'scatter',mode:profile.length===1?'lines+markers':'lines',line:{color:neighborCurveColor(index),width:2.2},customdata:profile.map(r=>[length(r.neighbor_md),length(r.center_distance),r.risk_level,scanPairKey(pair),r.md]),hovertemplate:`测深 %{x:.2f} ${lengthUnit.value}<br>分离系数 %{y:.3f}<br>邻井测深 %{customdata[0]:.2f} ${lengthUnit.value}<br>中心距 %{customdata[1]:.3f} ${lengthUnit.value}<extra>%{fullData.name}</extra>`}
   })
   await P.react(sfTarget,sfTraces,{paper_bgcolor:palette.background,plot_bgcolor:palette.background,font:{color:palette.text,size:11},xaxis:{title:{text:`测深（${lengthUnit.value}）`,standoff:14},automargin:true,showgrid:props.grid,gridcolor:palette.border},yaxis:{title:{text:'分离系数',standoff:12},automargin:true,showgrid:props.grid,gridcolor:palette.border, rangemode:'tozero'},shapes,showlegend:props.legend,legend:{orientation:'h',y:-.25,yanchor:'top',itemclick:'toggle',itemdoubleclick:'toggleothers'},uirevision:`${props.network?.task_id||'collision'}-${lengthUnit.value}`,margin:{l:65,r:25,t:20,b:110}},{...plotConfig,modeBarButtons:[['toImage'],['zoom2d','pan2d','zoomIn2d','zoomOut2d',{name:'聚焦局部',icon:P.Icons.zoom_plus,click:focusProfile},{name:'重置全井视图',icon:P.Icons.home||P.Icons.autoscale,click:()=>P.relayout(sfTarget,{'xaxis.autorange':true,'yaxis.autorange':true})}]]})
   if(!valid()){P.purge(sfTarget);return}

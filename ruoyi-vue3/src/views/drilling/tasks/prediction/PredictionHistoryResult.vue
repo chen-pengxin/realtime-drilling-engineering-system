@@ -8,20 +8,24 @@
     <el-descriptions-item label="预测距离">{{record.prediction_step??'—'}} m</el-descriptions-item>
   </el-descriptions>
   <el-tabs v-model="view">
-    <el-tab-pane label="3D 轨迹" name="3d"><div v-if="view==='3d'" class="history-scene"><TrajectoryPlot :trajectories="trajectories" :camera="camera" :azimuth="azimuth" :hidden="hidden" @visibility-change="hidden=$event" @camera-change="onCamera"/></div></el-tab-pane>
-    <el-tab-pane label="2D 投影" name="2d"><div v-if="view==='2d'" class="history-projections"><TrajectoryPlot v-for="projection in ['vertical','horizontal']" :key="projection" :view="projection" :trajectories="trajectories" :camera="camera" :azimuth="azimuth" :hidden="hidden" @visibility-change="hidden=$event" @camera-change="onCamera"/></div></el-tab-pane>
+    <el-tab-pane label="3D 轨迹" name="3d"><div v-if="view==='3d'" class="history-scene"><TrajectoryPlot :selection="selectedTrajectoryPoint" @point-select="selectTrajectoryPoint" :trajectories="trajectories" :camera="camera" :azimuth="azimuth" :hidden="hidden" @visibility-change="hidden=$event" @camera-change="onCamera"/></div></el-tab-pane>
+    <el-tab-pane label="2D 投影" name="2d"><div v-if="view==='2d'" class="history-projections"><TrajectoryPlot :selection="selectedTrajectoryPoint" @point-select="selectTrajectoryPoint" v-for="projection in ['vertical','horizontal']" :key="projection" :view="projection" :trajectories="trajectories" :camera="camera" :azimuth="azimuth" :hidden="hidden" @visibility-change="hidden=$event" @camera-change="onCamera"/></div></el-tab-pane>
     <el-tab-pane label="姿态趋势" name="attitude"><div v-if="view==='attitude'" class="history-scene"><PredictionPlots :wellbore="reference" :measured="reference.stations||[]" :predicted="predicted" :hidden="hidden" @visibility-change="hidden=$event" attitude/></div></el-tab-pane>
     <el-tab-pane label="预测轨迹表" name="table"><el-table :data="predicted" max-height="520" border><el-table-column v-for="(label,key) in columns" :key="key" :label="label" min-width="110"><template #default="{row}">{{formatNumber(row[key])}}</template></el-table-column></el-table></el-tab-pane>
   </el-tabs>
 </template>
 <script setup>
-import {computed,ref} from 'vue'
+import {computed,ref,watch} from 'vue'
+import {provideTrajectoryLink} from '../../composables/useTrajectoryLink'
 import TrajectoryPlot from '@/components/TrajectoryPlot'
 import PredictionPlots from './PredictionPlots.vue'
 import {formatNumber} from './api'
 import {trajectoryIdentity} from '@/utils/wellboreHierarchy'
 const props=defineProps({meta:Object,record:Object,result:Object,reference:Object})
 const view=ref('3d'),hidden=ref([]),camera=ref(null),azimuth=ref(0)
+const viewLink=provideTrajectoryLink(),selectedTrajectoryPoint=ref(null)
+watch(()=>viewLink.state.value?.azimuth,value=>{if(value!=null)azimuth.value=value})
+function selectTrajectoryPoint(event){if(event.point)selectedTrajectoryPoint.value={md:event.md,reference:event.point,reference_survey_version_id:event.survey_version_id}}
 function onCamera(event){camera.value=event.camera;azimuth.value=event.azimuth}
 const predicted=computed(()=>props.result.predicted_stations||(props.result.predicted_pose?[props.result.predicted_pose]:[]))
 const trajectories=computed(()=>[

@@ -48,19 +48,22 @@ import {useTrajectoryVisibility} from '../composables/useTrajectoryVisibility'
 import {mergeRiskSegments} from '@/utils/collisionRiskDisplay'
 const sceneCamera=ref(null),scanSelection=ref(null)
 function selectScan(value){scanSelection.value=value}
-function selectTrajectoryPoint(event){if(!['anticollision','replanning'].includes(props.taskType))return;if(event.role==='REFERENCE'&&event.point)scanSelection.value={pair_key:scanSelection.value?.pair_key,md:event.md,reference:event.point}}
+function selectTrajectoryPoint(event){if(event.point)scanSelection.value={md:event.md,reference:event.point,reference_survey_version_id:event.survey_version_id}}
 const scanUnits=useDrillingContext().configForm
 const scanDepthText=computed(()=>`${Number(displayQuantity(scanSelection.value?.md,'md',scanUnits.algorithmDefaults.quantityUnits||{})).toFixed(2)} ${unitLabel(displayUnit('md',scanUnits.algorithmDefaults.quantityUnits||{}))}`)
 function onSceneCamera(event){sceneCamera.value=event.camera;azimuth.value=event.azimuth}
 import {computed,onMounted,onBeforeUnmount,ref,watch,nextTick,h} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
 import TrajectoryViewSettings from './TrajectoryViewSettings.vue'
+import {provideTrajectoryLink} from '../composables/useTrajectoryLink'
 import {provideTrajectoryAppearance} from '../composables/useTrajectoryAppearance'
 import TrajectoryPlot from '@/components/TrajectoryPlot'
 import {riskColors,riskLabels} from '@/utils/trajectoryColors'
 const props=defineProps({title:String,wellLabel:String,datum:String,referenceSettings:{type:Object,default:()=>({})},hasResult:Boolean,inputsLoading:Boolean,taskType:{type:String,default:'generic'},trajectories:{type:Array,default:()=>[]},originalTrajectories:{type:Array,default:()=>[]},targetMds:{type:Array,default:()=>[]},targetPoints:{type:Array,default:()=>[]},showOriginal:Boolean,showSurveyProgram:Boolean,showCollisionDesign:Boolean,showTargets:{type:Boolean,default:null},showStartPoint:{type:Boolean,default:null},defaultHidden:{type:Array,default:()=>[]},nearestPair:Object,riskSegments:{type:Array,default:()=>[]},riskLabel:String,minimumSf:Number,minimumCenterlineDistance:Number,defaultAzimuth:{type:Number,default:0}})
 const mergedRiskSegments=computed(()=>mergeRiskSegments(props.riskSegments).map(r=>({...r,start_md:Math.max(r.start_md,minMd.value),end_md:Math.min(r.end_md,maxMd.value)})).filter(r=>r.end_md>=r.start_md))
 provideTrajectoryAppearance(props.taskType)
+const viewLink=provideTrajectoryLink()
+watch(()=>viewLink.state.value?.azimuth,value=>{if(Number.isFinite(value))azimuth.value=value})
 const emit=defineEmits(['save','rename','history','export','refresh','reference-change','generate-report','connection-portal']);const workspace=ref(),scene=ref(),profile=ref(),horizontal=ref(),mode=ref(props.taskType==='anticollision'?'collision':'trajectory'),view=ref('3d'),leftTab=ref('input'),settingsOpen=ref(false),contextOpen=ref(true),bottomOpen=ref(true),leftWidth=ref(290),rightWidth=ref(275),markers=ref(true),showTargets=ref(props.showTargets===null?props.taskType==='replanning':props.showTargets),showStartPoint=ref(props.showStartPoint===null?false:props.showStartPoint),grid=ref(true),legend=ref(true),hidden=useTrajectoryVisibility(()=>props.trajectories,props.defaultHidden),azimuth=ref(props.defaultAzimuth),full=ref(false),reportSections=ref(['trajectory','constraints','collision','sources']),referenceForm=ref({rkbElevation:props.referenceSettings?.rkbElevation??null,depthDatum:props.referenceSettings?.depthDatum??(props.datum||''),mdDatum:props.referenceSettings?.mdDatum??'',northReference:props.referenceSettings?.northReference??'GRID_NORTH',gridConvergence:props.referenceSettings?.gridConvergence??null})
 watch(()=>props.referenceSettings,value=>{Object.assign(referenceForm.value,{rkbElevation:value?.rkbElevation??null,depthDatum:value?.depthDatum??(props.datum||''),mdDatum:value?.mdDatum??'',northReference:value?.northReference??'GRID_NORTH',gridConvergence:value?.gridConvergence??null})},{deep:true,immediate:true})
 const isPlotView=computed(()=>['3d','2d'].includes(view.value)&&mode.value!=='report')
@@ -69,7 +72,7 @@ watch(isPlotView,visible=>{if(!visible)settingsOpen.value=false})
 const riskType=computed(()=>({RED:'danger',ORANGE:'warning',YELLOW:'warning',BLUE:'success'}[props.riskLabel]||'info'))
 const footerTitle=computed(()=>props.taskType==='replanning'?'联合防碰约束':props.taskType==='anticollision'?'防碰评价':'风险状态')
 const referenceTrack=computed(()=>evaluationTrack(props.trajectories,props.taskType))
-watch(()=>[referenceTrack.value?.id,referenceTrack.value?.survey_version_id,referenceTrack.value?.wellbore_id],()=>{scanSelection.value=null})
+watch(()=>[referenceTrack.value?.id,referenceTrack.value?.survey_version_id,referenceTrack.value?.wellbore_id],()=>{scanSelection.value=null;viewLink.state.value=null})
 const referenceDepths=computed(()=>(referenceTrack.value?.points||[]).map(p=>Number(p.md)).filter(Number.isFinite))
 const minMd=computed(()=>referenceDepths.value.length?Math.min(...referenceDepths.value):0),maxMd=computed(()=>referenceDepths.value.length?Math.max(...referenceDepths.value):0),spanMd=computed(()=>Math.max(1,maxMd.value-minMd.value))
 const mdSource=computed(()=>{const t=referenceTrack.value;return t?`${props.wellLabel||'参考井眼'} · ${t.label||'参考轨迹'} · ${{ACTUAL:'实钻',DESIGN:'设计',PLANNED:'再规划',PREDICTED:'预测'}[t.kind]||'参考轨迹'}`:'未选择参考井眼'})
@@ -94,8 +97,7 @@ async function saveView(){try{localStorage.setItem(viewStorageKey.value,JSON.str
 async function restoreView(){try{const raw=localStorage.getItem(viewStorageKey.value);if(!raw){ElMessage.info('暂无已保存的视图');return}const saved=JSON.parse(raw);if(typeof saved.mode==='string')mode.value=saved.mode;if(typeof saved.view==='string')view.value=saved.view==='survey'&&!props.showSurveyProgram?'3d':saved.view;if(typeof saved.leftTab==='string')leftTab.value=saved.leftTab;if(typeof saved.settingsOpen==='boolean')settingsOpen.value=saved.settingsOpen;if(typeof saved.contextOpen==='boolean')contextOpen.value=saved.contextOpen;if(typeof saved.bottomOpen==='boolean')bottomOpen.value=saved.bottomOpen;if(Number.isFinite(saved.leftWidth))leftWidth.value=Math.min(480,Math.max(220,saved.leftWidth));if(Number.isFinite(saved.rightWidth))rightWidth.value=Math.min(480,Math.max(220,saved.rightWidth));const booleanRefs={markers,showTargets,showStartPoint,grid,legend};for(const key of Object.keys(booleanRefs))if(typeof saved[key]==='boolean')booleanRefs[key].value=saved[key];if(Array.isArray(saved.hidden))hidden.value=saved.hidden.map(String);if(Number.isFinite(saved.azimuth))azimuth.value=saved.azimuth;if(Array.isArray(saved.reportSections))reportSections.value=saved.reportSections;await nextTick();scene.value?.restoreView(saved.charts?.scene);profile.value?.restoreView(saved.charts?.profile);horizontal.value?.restoreView(saved.charts?.horizontal);ElMessage.success('已恢复保存的视图')}catch(e){ElMessage.warning(`视图恢复失败：${e.message}`)}}
 const projectionViews={}
 watch(view,async(next,previous)=>{
- if(!['anticollision','replanning'].includes(props.taskType))return
- if(previous==='2d'){projectionViews.profile=profile.value?.captureView();projectionViews.horizontal=horizontal.value?.captureView();if(projectionViews.profile)delete projectionViews.profile.frame;if(projectionViews.horizontal)delete projectionViews.horizontal.frame}
+  if(previous==='2d'){projectionViews.profile=profile.value?.captureView();projectionViews.horizontal=horizontal.value?.captureView();if(projectionViews.profile)delete projectionViews.profile.frame;if(projectionViews.horizontal)delete projectionViews.horizontal.frame}
  await nextTick();await whenRendered()
  if(next==='2d'&&!scanSelection.value){if(projectionViews.profile)await profile.value?.restoreView(projectionViews.profile);if(projectionViews.horizontal)await horizontal.value?.restoreView(projectionViews.horizontal)}
 },{flush:'pre'})

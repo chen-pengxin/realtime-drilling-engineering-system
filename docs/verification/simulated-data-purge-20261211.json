@@ -1,0 +1,135 @@
+{
+  "scope": [
+    "模拟区块A",
+    "模拟区块B",
+    "模拟区块C",
+    "模拟区块D",
+    "模拟区块E"
+  ],
+  "inventory": {
+    "anti_collision_result": 33093,
+    "anti_collision_task": 4204,
+    "anti_collision_task_well": 44278,
+    "data_file": 704,
+    "drilling_alarm": 368,
+    "drilling_alarm_notification": 368,
+    "drilling_alarm_notification_read": 229,
+    "drilling_alarm_reference_guard": 292,
+    "drilling_automation_event": 14825,
+    "drilling_automation_job": 28786,
+    "drilling_automation_scope": 44,
+    "drilling_automation_trigger_state": 1126,
+    "drilling_block": 5,
+    "drilling_collision_profile_block": 99284,
+    "drilling_design_node": 1646,
+    "drilling_file_data_source": 240,
+    "drilling_file_purpose": 668,
+    "drilling_incremental_learning": 44,
+    "drilling_neighbor_selection": 123,
+    "drilling_operation_log": 11259,
+    "drilling_target": 2161,
+    "drilling_task_run": 9621,
+    "drilling_training_generation": 1,
+    "drilling_trajectory_head": 658,
+    "drilling_trajectory_revision": 670,
+    "drilling_trajectory_station": 1740198,
+    "drilling_trajectory_target_point": 251,
+    "drilling_trajectory_version": 670,
+    "drilling_well": 334,
+    "drilling_well_group": 44,
+    "drilling_well_group_organization": 44,
+    "drilling_well_group_wellbore": 2506,
+    "drilling_wellbore": 334,
+    "drilling_wellbore_basic": 334,
+    "drilling_workspace_draft": 11,
+    "prediction_task": 3549,
+    "trajectory_plan": 1886,
+    "trajectory_plan_segment": 4572
+  },
+  "protected_before": {
+    "sha256": "ca77bd9650ec4fe1032eeffd6c73832752dc751625679cb9665eed32ecdb6e8f",
+    "counts": {
+      "drilling_well": 169,
+      "drilling_wellbore": 170,
+      "drilling_trajectory_version": 318,
+      "drilling_trajectory_station": 1102986
+    }
+  },
+  "executed": true,
+  "protected_after": {
+    "sha256": "ca77bd9650ec4fe1032eeffd6c73832752dc751625679cb9665eed32ecdb6e8f",
+    "counts": {
+      "drilling_well": 169,
+      "drilling_wellbore": 170,
+      "drilling_trajectory_version": 318,
+      "drilling_trajectory_station": 1102986
+    }
+  },
+  "physical_files_cleanup": "已删除能按文件身份确认为A–E的原件及专属输出；未识别且无引用的旧文件未删除，以保留F/G及实验资料",
+  "remaining_blocks": [
+    {
+      "block_name": "多源格式测试区块",
+      "well_count": 12
+    },
+    {
+      "block_name": "模拟区块F",
+      "well_count": 56
+    },
+    {
+      "block_name": "模拟区块G",
+      "well_count": 101
+    }
+  ],
+  "remaining_ae_blocks": 0,
+  "deleted_physical_file_count": 759,
+  "unidentified_unreferenced_files_retained": 531,
+  "browser_verification": {
+    "工程目录": "刷新后仅多源格式测试区块、模拟区块F、模拟区块G",
+    "F井列表": "可打开，56口",
+    "G井列表": "可打开，101口"
+  },
+  "fg_report_preservation": {
+    "well_count": 157,
+    "columns": 22,
+    "all_detail_values_equal": true,
+    "formula_check": "passed",
+    "file": "outputs/ag-design-report-20261210/F-G数据集设计情况.xlsx"
+  },
+  "latest_database_verification": {
+    "sha256": "ca77bd9650ec4fe1032eeffd6c73832752dc751625679cb9665eed32ecdb6e8f",
+    "counts": {
+      "drilling_well": 169,
+      "drilling_wellbore": 170,
+      "drilling_trajectory_version": 318,
+      "drilling_trajectory_station": 1102986
+    },
+    "matches_before": true,
+    "blocks": [
+      {
+        "block_name": "模拟区块F",
+        "well_count": 56
+      },
+      {
+        "block_name": "模拟区块G",
+        "well_count": 101
+      },
+      {
+        "block_name": "多源格式测试区块",
+        "well_count": 12
+      }
+    ]
+  },
+  "runtime_cache_limitations": "已按旧A–E精确几何且排除保留轨迹的证据清理扫描缓存；无旧A–E精确归属证据的哈希缓存保留。",
+  "runtime_cache_cleanup": {
+    "evidence": "docs/verification/ae-scan-cache-cleanup-20261211.json",
+    "deleted": {
+      "scan_block": 39013,
+      "scan_block_summary": 38500
+    },
+    "secure_delete": true,
+    "protected_matches_retained": {
+      "scan_block": 645977,
+      "scan_block_summary": 540542
+    }
+  }
+}

@@ -72,10 +72,10 @@ final class CollisionProfileBlocks {
     for(int start=0;start<keys.size();start+=500){var batch=keys.subList(start,Math.min(start+500,keys.size()));
       for(var row:db.queryForList("SELECT block_key,CONVERT(COALESCE(UNCOMPRESS(payload),payload) USING utf8mb4) AS payload FROM drilling_collision_profile_block WHERE block_key IN ("+String.join(",",Collections.nCopies(batch.size(),"?"))+")",batch.toArray()))payloads.put(String.valueOf(row.get("block_key")),row.get("payload"));}
     if(payloads.size()!=keys.size())throw new IllegalArgumentException("防碰历史明细缺失，请检查数据库备份");
-    var profile=new TreeMap<Double,Map<String,Object>>();
+    var profile=new LinkedHashMap<String,Map<String,Object>>();
     for(var ref:refs)for(Object item:JSON.parseArray(String.valueOf(payloads.get(String.valueOf(ref.get("key")))))) {
-      var row=AutomationInputs.obj(item);profile.put(((Number)row.get("md")).doubleValue(),row);
+      var row=AutomationInputs.obj(item);profile.put(row.get("md")+"|"+row.getOrDefault("distance_method","closest"),row);
     }
-    var expanded=new LinkedHashMap<>(pair);expanded.put("profile",new ArrayList<>(profile.values()));return expanded;
+    var expanded=new LinkedHashMap<>(pair);var rows=new ArrayList<>(profile.values());rows.sort(Comparator.comparingDouble(row->((Number)row.get("md")).doubleValue()));expanded.put("profile",rows);return expanded;
   }
 }

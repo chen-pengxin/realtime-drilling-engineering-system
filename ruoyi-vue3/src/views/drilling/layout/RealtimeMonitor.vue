@@ -2,7 +2,7 @@
 <script setup>
 import {ref,watch,onMounted,onBeforeUnmount,h} from 'vue'
 import {useRoute} from 'vue-router'
-import {ElMessage,ElMessageBox} from 'element-plus'
+import {ElMessage,ElMessageBox,ElNotification} from 'element-plus'
 import {subscribeAutomation} from '@/utils/automationStream'
 import {snapshotChanges,latestUpdateQueue} from '@/utils/drillingUpdates'
 import request from '@/utils/request'
@@ -18,8 +18,8 @@ import {engineConfirmationOpen} from '../composables/engineConfirmationState'
 const route=useRoute(),user=useUserStore(),ctx=useDrillingContext(),live=useLiveDrilling(),{futureRisk}=live
 let stopStream;const backendEnabled=()=>ctx.configForm.algorithmDefaults.automation?.enabled!==false
 let open=false,disposed=false
-const canMonitor=()=>isEngineeringEvaluationRoute(route.path)&&!document.hidden&&!user.demoOnly&&!user.mustChangePassword&&(user.permissions.includes('*:*:*')||user.permissions.includes('drilling:collision:run'))
-async function refresh(options={}){if(!disposed&&ctx.wellGroupId.value&&canMonitor())await live.refresh(options)}
+const canMonitor=()=>!document.hidden&&!user.demoOnly&&!user.mustChangePassword&&(user.permissions.includes('*:*:*')||user.permissions.includes('drilling:collision:run'))
+async function refresh(options={}){if(!disposed&&ctx.wellGroupId.value&&canMonitor()&&isEngineeringEvaluationRoute(route.path))await live.refresh(options)}
 const updates=latestUpdateQueue(async update=>{
   if(disposed||Number(update.wellGroupId)!==Number(ctx.wellGroupId.value))return
   if(update.configurationChanged)await ctx.loadWellGroupContext()
@@ -27,7 +27,7 @@ const updates=latestUpdateQueue(async update=>{
   window.dispatchEvent(new CustomEvent('drilling-automation-updated',{detail:update}))
   await refresh()
 })
-watch(ctx.wellGroupId,()=>{if(open)ElMessageBox.close();clearLiveDrilling();refresh()})
+watch(ctx.wellGroupId,()=>{clearLiveDrilling();refresh()})
 // Page navigation shares the same live snapshot and in-flight scan. Clearing
 // it here used to start concurrent full scans for an unchanged wellbore.
 watch(()=>route.path,(path,previous)=>{
@@ -50,10 +50,11 @@ let pendingAlarms=[],inboxKey='',inboxLoading=null,inboxRetry,batchTimer,batchEv
 const soundedNotifications=new Set()
 const batchItems=ref([]),batchPending=ref(false),soundBlocked=ref(false),acknowledging=ref(false)
 function ringBatch(){
- const requested=riskNotificationBatch(batchItems.value).filter(row=>row.sound_requested&&row.transition_type!=='RESOLVED'&&row.latest_status!=='RESOLVED')
+ const requested=batchItems.value.filter(row=>row.sound_requested)
  for(const row of requested){
   const id=String(row.notification_id||row.notificationIds?.join(','));if(!id||soundedNotifications.has(id))continue
-  soundedNotifications.add(id);soundBlocked.value=playCollisionAlarm(ctx.configForm.algorithmDefaults.prediction?.alarmTone||'TRIPLE')===false
+  soundBlocked.value=playCollisionAlarm(ctx.configForm.algorithmDefaults.prediction?.alarmTone||'TRIPLE')===false
+  if(!soundBlocked.value)soundedNotifications.add(id)
  }
 }
 async function loadInbox(){
@@ -61,9 +62,10 @@ async function loadInbox(){
   if(disposed||!field||!backendEnabled())return
   if(inboxLoading)return inboxLoading
   inboxLoading=(async()=>{
+    const existingIds=new Set(pendingAlarms.map(row=>row.notification_id))
     const all=[];let afterId=0,remaining=null
     for(;;){
-      const result=await request({url:`/api/drilling/well-groups/${field}/automation/notifications`,params:{limit:200,afterId,throughEventId:open?batchEvent:0},silentError:true})
+      const result=await request({url:`/api/drilling/well-groups/${field}/automation/notifications`,params:{limit:200,afterId,throughEventId:open?batchEvent:0,allFields:true},silentError:true})
       pendingRisk=Number(result.pending_risk_evaluations||0);if(!open)batchEvent=Number(result.risk_batch_event_id||0)
       const items=result.items||[];if(remaining===null)remaining=Number(result.unread_count??result.total??items.length)
       all.push(...items.slice(0,remaining));remaining-=items.length
@@ -72,9 +74,9 @@ async function loadInbox(){
     }
     const result={items:all}
     if(field===ctx.wellGroupId.value&&!disposed){
-      pendingAlarms=result.items||[];batchPending.value=pendingRisk>0;batchItems.value=[...pendingAlarms];ringBatch()
-      if(open){if(!acknowledging.value){batchItems.value=[...pendingAlarms];ringBatch()}}
-      else {clearTimeout(batchTimer);batchTimer=setTimeout(showQueuedAlarms,500)}
+      const items=result.items||[],ids=new Set(items.map(row=>row.notification_id));pendingAlarms=[...items,...pendingAlarms.filter(row=>!existingIds.has(row.notification_id)&&!ids.has(row.notification_id))];batchPending.value=pendingRisk>0;batchItems.value=[...pendingAlarms];ringBatch()
+      if(open){if(!acknowledging.value){batchItems.value=[...pendingAlarms];if(!pendingAlarms.length)ElMessageBox.close();else ringBatch()}}
+      else {clearTimeout(batchTimer);batchTimer=setTimeout(showQueuedAlarms,0)}
       if(pendingRisk>0){clearTimeout(inboxRetry);inboxRetry=setTimeout(loadInbox,500)}
     }
   })().catch(()=>{if(!disposed){clearTimeout(inboxRetry);inboxRetry=setTimeout(loadInbox,2000)}}).finally(()=>{inboxLoading=null})
@@ -83,7 +85,7 @@ async function loadInbox(){
 async function showQueuedAlarms(){
   if(open||disposed||!canMonitor()||engineConfirmationOpen.value||!pendingAlarms.some(row=>row.popup_requested))return
   open=true
-  batchItems.value=[...pendingAlarms];batchPending.value=pendingRisk>0;soundBlocked.value=false
+  batchItems.value=[...pendingAlarms];batchPending.value=pendingRisk>0
   const scope=inboxKey,field=ctx.wellGroupId.value;let acknowledged=false,batch=[]
   try{
     ringBatch()
@@ -109,7 +111,9 @@ async function showQueuedAlarms(){
         // Background evaluation and notifications arriving during this save continue independently.
         batch=[...batchItems.value]
         try{
-          for(let i=0;i<batch.length;i+=200)await request({url:`/api/drilling/well-groups/${field}/automation/notifications/read-batch`,method:'post',data:{ids:batch.slice(i,i+200).map(row=>row.notification_id)},headers:{repeatSubmit:false},silentError:true})
+          const fields=new Map()
+          for(const row of batch){const group=row.well_group_id||field;if(!fields.has(group))fields.set(group,[]);fields.get(group).push(row.notification_id)}
+          for(const [group,ids] of fields)for(let i=0;i<ids.length;i+=200)await request({url:`/api/drilling/well-groups/${group}/automation/notifications/read-batch`,method:'post',data:{ids:ids.slice(i,i+200)},headers:{repeatSubmit:false},silentError:true})
           acknowledged=true;window.dispatchEvent(new CustomEvent('drilling-notifications-read',{detail:{wellGroupId:field}}));done()
         }catch(error){ElMessage.error(`标记已阅失败：${error?.message||'请稍后重试'}`)}
         finally{acknowledging.value=false;instance.confirmButtonLoading=false;instance.confirmButtonText='全部已阅'}
@@ -129,15 +133,20 @@ function bindStream(){
   if(!ctx.wellGroupId.value||user.demoOnly||user.mustChangePassword)return
   const field=ctx.wellGroupId.value
   let previousSnapshot=null
-  inboxKey=`${user.id||user.name||'session'}.${field}`;pendingAlarms=[];batchEvent=0;pendingRisk=0;inboxLoading=null
+  inboxKey=`${user.id||user.name||'session'}.all-fields`;if(!open){pendingAlarms=[];batchEvent=0;pendingRisk=0}
   loadInbox()
   stopStream=subscribeAutomation(field,{
+    allFields:true,
     cursorKey:`drilling.alarm.notification.cursor.v2.${inboxKey}`,
     onAlarm(alarm){
       if(disposed||field!==ctx.wellGroupId.value)return
-      const config=ctx.configForm.algorithmDefaults.prediction||{}
       // Eligibility and transition type were frozen by the backend policy.
       // The durable per-user inbox, rather than this cursor, owns unread data.
+      // Deliver the committed event immediately. Inbox refresh is recovery,
+      // never a prerequisite for popup/sound latency.
+      if(!batchItems.value.some(row=>row.notification_id===alarm.notification_id)){
+        pendingAlarms.push(alarm);batchItems.value=[...pendingAlarms];ringBatch();if(engineConfirmationOpen.value&&alarm.popup_requested)ElNotification.warning({title:notificationTitle(alarm),message:notificationLocation(alarm),duration:0});showQueuedAlarms()
+      }
       loadInbox()
     },
     onSnapshot(snapshot){
@@ -149,7 +158,7 @@ function bindStream(){
     onError(){/* Unread notifications survive any browser cursor or storage loss. */}
   })
 }
-function unlockSound(){enableCollisionAlarmSound().catch(()=>{})}
+function unlockSound(){enableCollisionAlarmSound().then(()=>ringBatch()).catch(()=>{})}
 watch([ctx.wellGroupId,()=>ctx.configForm.algorithmDefaults.automation?.enabled],bindStream)
 function onVisibilityChange(){if(!document.hidden){refresh();loadInbox();showQueuedAlarms()}}
 watch(engineConfirmationOpen,()=>{if(!engineConfirmationOpen.value)showQueuedAlarms()})

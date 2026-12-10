@@ -16,7 +16,7 @@ def test_api_and_engine_defaults_use_model_recommendations():
     for model in (ErrorModelInput(),ErrorModelConfig()):
         assert model.radius_method=='auto'
         assert model.model_version=='iscwsa_rev0'
-        assert model.distance_method=='closest'
+        assert model.distance_method=='all'
         assert model.reference_diameter_m==model.neighbor_diameter_m==0
 
 
@@ -74,7 +74,7 @@ def test_common_normal_has_correct_spherical_clearance():
 
 def test_all_radius_modes_run_and_report_their_definition():
     for mode in ['major_axis','pedal_curve','ellipsoid_distance','ecou','auto']:
-        rows=scan_policy(*data(),ErrorModelConfig(radius_method=mode))
+        rows=scan_policy(*data(),ErrorModelConfig(radius_method=mode,distance_method='closest'))
         assert len(rows)==2
         assert rows[0]['sf']==pytest.approx(2.5,abs=1e-6)
         assert rows[0]['reference_radius_method']!='legacy'

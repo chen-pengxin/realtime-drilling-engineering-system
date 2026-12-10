@@ -1,9 +1,0 @@
-{
-  "project": "构造模拟数据集",
-  "source_sha256": {
-    "代码/生成参考/场景轨迹.py": "30bcca1f22a9b37f8da562cac2105e67b1a1438ac75ccc113677653d8d9effac",
-    "代码/生成参考/加密井网轨迹算法.py": "ef75a52da88d2e5b62b6ca36b47f8af4a6522fe2fba72acf8a21a912b3c1462b"
-  },
-  "method": "最小曲率圆弧与直线分段，5 m测点；偏离后重新积分坐标；当前模型因果预测；生产场景检测内核",
-  "model_version": "attitude-cbb702ba08a74a95b4ff2d3de1bea7a6"
-}

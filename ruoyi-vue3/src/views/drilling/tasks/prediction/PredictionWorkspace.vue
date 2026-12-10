@@ -35,8 +35,8 @@
         <div class="pose-panel-header"><h3>预测结果</h3><div class="pose-result-actions"><el-select v-if="displayChoices.length>1" v-model="displayWindow" size="small" aria-label="预测轨迹展示范围"><el-option v-for="window in displayChoices" :key="window" :label="windowLabels[window]" :value="window"/></el-select><el-button icon="Clock" @click="openPredictionHistory">历史</el-button><el-button icon="Setting" @click="settingsOpen=true">视图设置</el-button><el-button :disabled="!predicted.length" @click="exportResults">导出预测 CSV</el-button></div></div>
         <div class="pose-legend"><span><i :style="{background:actualStyle.color,opacity:actualStyle.opacity}"></i>实测轨迹</span><span><i :style="{background:predictedStyle.color,opacity:predictedStyle.opacity}"></i>模型预测</span><span>北坐标 / 东坐标 / 垂深 · m</span></div>
         <el-tabs v-model="activeView">
-          <el-tab-pane label="3D 轨迹" name="3d"><div v-if="activeView==='3d'" class="pose-scene"><TrajectoryPlot :camera="sceneCamera" @camera-change="onSceneCamera" v-if="trajectories.length" :trajectories="trajectories" :hidden="hidden" @visibility-change="hidden=$event" :grid="grid" :legend="legend" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :azimuth="azimuth" view="3d"/><el-empty v-else description="暂无井眼轨迹" class="pose-empty" /></div></el-tab-pane>
-          <el-tab-pane label="2D 投影" name="2d"><div v-if="activeView==='2d' && measured.length" class="pose-projections"><TrajectoryPlot :camera="sceneCamera" @camera-change="onSceneCamera" v-for="view in ['vertical','horizontal']" :key="view" :view="view" :trajectories="trajectories" :hidden="hidden" @visibility-change="hidden=$event" :grid="grid" :legend="legend" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :azimuth="azimuth" /></div><div v-else-if="activeView==='2d'" class="pose-empty">暂无测斜数据</div></el-tab-pane>
+          <el-tab-pane label="3D 轨迹" name="3d"><div v-if="activeView==='3d'" class="pose-scene"><TrajectoryPlot :selection="selectedTrajectoryPoint" @point-select="selectTrajectoryPoint" :camera="sceneCamera" @camera-change="onSceneCamera" v-if="trajectories.length" :trajectories="trajectories" :hidden="hidden" @visibility-change="hidden=$event" :grid="grid" :legend="legend" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :azimuth="azimuth" view="3d"/><el-empty v-else description="暂无井眼轨迹" class="pose-empty" /></div></el-tab-pane>
+          <el-tab-pane label="2D 投影" name="2d"><div v-if="activeView==='2d' && measured.length" class="pose-projections"><TrajectoryPlot :selection="selectedTrajectoryPoint" @point-select="selectTrajectoryPoint" :camera="sceneCamera" @camera-change="onSceneCamera" v-for="view in ['vertical','horizontal']" :key="view" :view="view" :trajectories="trajectories" :hidden="hidden" @visibility-change="hidden=$event" :grid="grid" :legend="legend" :markers="markers" :show-targets="showTargets" :show-start-point="showStartPoint" :azimuth="azimuth" /></div><div v-else-if="activeView==='2d'" class="pose-empty">暂无测斜数据</div></el-tab-pane>
           <el-tab-pane label="姿态趋势" name="attitude"><PredictionPlots v-if="activeView==='attitude' && measured.length" :wellbore="selectedBore" :measured="measured" :predicted="predicted" :grid="grid" :legend="legend" @visibility-change="hidden=$event" :hidden="hidden" attitude/><div v-else-if="activeView==='attitude'" class="pose-empty">暂无姿态数据</div></el-tab-pane>
           <el-tab-pane label="预测轨迹表" name="table"><div class="pose-table"><el-table empty-text="未生成预测结果" :data="predicted" max-height="520"><el-table-column v-for="column in columns" :key="column.key" :label="column.label" min-width="100"><template #default="{row}">{{ formatNumber(row[column.key]) }}</template></el-table-column></el-table></div></el-tab-pane>
 
@@ -88,6 +88,9 @@ import {trajectoryIdentity} from '@/utils/wellboreHierarchy'
 import {drillingTargets,noDrillingTargetMessage,drillingStageNotice} from '@/utils/drillingTarget'
 import TrajectoryViewSettings from '../../layout/TrajectoryViewSettings.vue'
 import {provideTrajectoryAppearance} from '../../composables/useTrajectoryAppearance'
+import {provideTrajectoryLink} from '../../composables/useTrajectoryLink'
+const viewLink=provideTrajectoryLink(),selectedTrajectoryPoint=ref(null)
+function selectTrajectoryPoint(event){if(event.point)selectedTrajectoryPoint.value={md:event.md,reference:event.point,reference_survey_version_id:event.survey_version_id}}
 const { wellGroupId, selectedWellboreId, wells, configForm, loadWellGroups, loadWellGroupContext } = useDrillingContext()
 const neighborTracks=ref([]),referenceFrame=ref(null)
 const bores=ref([]),boreId=ref(null),measuredPlot=ref([]),wellId=ref(null), versionId=ref(null), versions=ref([]), measured=ref([]), task=ref(null), models=ref([]), learning=ref(null)
@@ -99,6 +102,8 @@ let disposed=false, generation=0, refreshGeneration=0, mounted=false, refreshing
 const predictionPending=ref(false)
 const settingsOpen=ref(false),appearance=provideTrajectoryAppearance('prediction')
 const markers=ref(false),showTargets=ref(false),showStartPoint=ref(false),grid=ref(true),legend=ref(true),azimuth=ref(0)
+watch(()=>viewLink.state.value?.azimuth,value=>{if(value!=null)azimuth.value=value})
+watch([wellGroupId,selectedWellboreId,versionId],()=>{viewLink.state.value=null;selectedTrajectoryPoint.value=null;sceneCamera.value=null})
 const selectedBore=computed(()=>bores.value.find(b=>Number(b.wellbore_id)===Number(boreId.value))||{})
 const targetBores=computed(()=>drillingTargets(bores.value,wellGroupId.value))
 const stageNotice=computed(()=>drillingStageNotice(bores.value))

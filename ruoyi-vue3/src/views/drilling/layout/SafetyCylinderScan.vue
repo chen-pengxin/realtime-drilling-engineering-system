@@ -1,7 +1,6 @@
 <template>
  <section class="safety-cylinder-scan">
   <div class="scan-controls">
-   <el-select :model-value="activeKey" aria-label="安全圆柱扫描邻井" @change="changePair"><el-option v-for="pair in pairs" :key="scanPairKey(pair)" :value="scanPairKey(pair)" :label="pairLabel(pair)"/></el-select>
    <el-checkbox v-model="showLabels">测深标注</el-checkbox>
    <span>正钻井测深 {{text(current?.md)}} {{lengthUnit}}</span>
    <el-button size="small" :disabled="index<=0" @click="selectIndex(index-1)">上一扫描点</el-button>
@@ -14,7 +13,7 @@
    <div><h4>安全圆柱扫描（工具面极坐标）</h4><span class="radial-unit">径向距离（{{lengthUnit}}）</span><div ref="chart" class="cylinder-chart" aria-label="安全圆柱防碰扫描图"/><el-empty v-if="!offset" description="扫描数据缺少坐标或轨迹方向，无法绘制安全圆柱扫描" :image-size="40"/></div>
    <div><h4>三维井间位置</h4><TrajectoryPlot ref="scene" class="scan-scene" :trajectories="trajectories" :hidden="hidden" :grid="grid" :legend="legend" :markers="false" :selection="selection" @point-select="selectFromScene" @visibility-change="emit('visibility-change',$event)"/></div>
   </div>
-  <p class="scan-note">沿正钻井前进方向观察：0° 为高边，90° 为右侧；直井以网格北为 0°。径向为邻井在正钻井法面内的投影距离，曲线旁数字为正钻井测深（{{lengthUnit}}）。点击曲线上的扫描点定位三维井段；所选井对轴向间距 {{text(offset?.axial)}} {{lengthUnit}}，风险以原防碰计算结果为准。</p>
+  <div class="scan-axis-key">0° 高边／网格北 · 90° 右侧 · 标注：正钻井测深（{{lengthUnit}}）</div>
   <el-alert v-if="error" :title="error" type="error" :closable="false"/>
  </section>
 </template>
@@ -38,7 +37,7 @@ const pair=computed(()=>props.pairs.find(p=>scanPairKey(p)===activeKey.value)),p
 const current=computed(()=>nearestScanRow(profile.value,props.selection?.md)??profile.value[0]),index=computed(()=>Math.max(0,profile.value.indexOf(current.value)))
 const frame=computed(()=>scanFrame(props.trajectories,current.value?.md)),offset=computed(()=>cylinderOffset(current.value,frame.value))
 function selectIndex(i){const row=profile.value[Math.round(i)];if(row)emit('select',scanSelection(pair.value,row))}
-function changePair(key){const p=props.pairs.find(p=>scanPairKey(p)===key);const row=nearestScanRow(p?.profile,props.selection?.md)??p?.profile?.[0];if(row)emit('select',scanSelection(p,row))}
+
 function selectFromScene(point){const p=props.pairs.find(p=>String(p.neighbor_survey_version_id)===String(point.survey_version_id))||pair.value;const row=nearestScanRow(p?.profile,point.role==='NEIGHBOR'?current.value?.md:point.md);if(point.role==='NEIGHBOR'&&p){let best=null,d=Infinity;for(const r of p.profile||[]){const distance=Math.abs(Number(r.neighbor_md)-point.md);if(distance<d){best=r;d=distance}}if(best)emit('select',scanSelection(p,best))}else if(row)emit('select',scanSelection(p,row))}
 function resetView(){scene.value?.resetFullView();if(P&&chart.value?._fullLayout)P.relayout(chart.value,{'polar.radialaxis.autorange':true})}
 const curves=computed(()=>new Map(props.pairs.map(p=>[scanPairKey(p),cylinderCurve(p.profile,props.trajectories)])))
@@ -69,9 +68,22 @@ async function draw(){
  target.removeAllListeners?.('plotly_click');target.on('plotly_click',event=>{const selection=event.points?.[0]?.customdata;if(selection?.pair_key)emit('select',selection)})
  target.removeAllListeners?.('plotly_legendclick');target.removeAllListeners?.('plotly_legenddoubleclick')
  const toggle=(event,isolate)=>{const p=props.pairs[event.curveNumber],track=props.trajectories.find(t=>String(t.survey_version_id)===String(p?.neighbor_survey_version_id));if(!track)return;const ids=[String(track.id)];if(isolate)for(const t of props.trajectories)if(t.kind!=='NEIGHBOR')ids.push(String(t.id));emit('visibility-change',legendVisibility(props.hidden,ids,isolate,props.trajectories.map(t=>String(t.id))));return false}
+ target.removeAllListeners?.('plotly_afterplot');target.on('plotly_afterplot',avoidLabelOverlap)
  target.on('plotly_legendclick',event=>toggle(event,false));target.on('plotly_legenddoubleclick',event=>toggle(event,true))
+ avoidLabelOverlap()
  error.value=''
  }catch(e){if(!disposed)error.value='安全圆柱扫描图加载失败：'+e.message}
+}
+function avoidLabelOverlap(){
+ const target=chart.value;if(!target)return
+ const boxes=[...target.querySelectorAll('.angularaxistick text,.radialaxistick text')].map(e=>e.getBoundingClientRect())
+ for(const label of target.querySelectorAll('.polarlayer .textpoint text')){
+  label.style.visibility='';if(!label.textContent)continue
+  const r=label.getBoundingClientRect()
+  if(!r.width||!r.height)continue
+  if(boxes.some(b=>r.left<b.right+5&&r.right>b.left-5&&r.top<b.bottom+4&&r.bottom>b.top-4))label.style.visibility='hidden'
+  else boxes.push(r)
+ }
 }
 const renderer=createPlotScheduler(async()=>{await nextTick();await draw()})
 watch(()=>[props.pairs,props.selection,props.trajectories,props.hidden,props.thresholds,props.grid,props.legend,units.value,showLabels.value],renderer.request,{deep:false})
@@ -80,5 +92,5 @@ onMounted(()=>{renderer.request();observer=new ResizeObserver(()=>{if(!disposed&
 onBeforeUnmount(()=>{disposed=true;renderer.dispose();observer?.disconnect();if(chart.value?._fullLayout)P?.purge(chart.value)})
 </script>
 <style scoped>
-.scan-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.scan-controls .el-select{width:230px}.scan-summary{font-size:12px;margin:8px 0;color:var(--el-text-color-regular)}.scan-linked-views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:12px}.scan-linked-views>div{min-width:0;position:relative}.cylinder-chart{height:auto;aspect-ratio:1/1;min-height:440px}.scan-scene{height:540px}.radial-unit{font-size:12px;color:var(--el-text-color-secondary)}h4{font-size:13px;margin:8px 0}.scan-note{font-size:12px;line-height:1.7;color:var(--el-text-color-secondary)}@media(max-width:1100px){.scan-linked-views{grid-template-columns:minmax(0,1fr)}}
+.scan-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.scan-controls .el-select{width:230px}.scan-summary{font-size:12px;margin:8px 0;color:var(--el-text-color-regular)}.scan-linked-views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:12px}.scan-linked-views>div{min-width:0;position:relative}.cylinder-chart{height:auto;aspect-ratio:1/1;min-height:440px}.scan-scene{height:540px}.radial-unit{font-size:12px;color:var(--el-text-color-secondary)}h4{font-size:13px;margin:8px 0}.scan-axis-key{font-size:12px;line-height:1.7;color:var(--el-text-color-secondary)}@media(max-width:1100px){.scan-linked-views{grid-template-columns:minmax(0,1fr)}}
 </style>

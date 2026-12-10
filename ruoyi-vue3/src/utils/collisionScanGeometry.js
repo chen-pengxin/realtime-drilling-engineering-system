@@ -1,7 +1,7 @@
 import {evaluationTrack} from './trajectoryFocus.js'
 
 const finite=v=>v!==null&&v!==''&&Number.isFinite(Number(v))
-export const scanPairKey=pair=>String(pair?.neighbor_survey_version_id??pair?.neighbor_wellbore_id??pair?.neighbor_well_id??'pair')
+export const scanPairKey=pair=>String(pair?.neighbor_survey_version_id??pair?.neighbor_wellbore_id??pair?.neighbor_well_id??'pair')+(pair?.scan_method?`-method-${pair.scan_method}`:'')
 export function scanPoint(value){
  const p=Array.isArray(value)?{north:value[0],east:value[1],tvd:value[2]}:value
  return p&&['north','east','tvd'].every(k=>finite(p[k]))?{north:Number(p.north),east:Number(p.east),tvd:Number(p.tvd)}:null

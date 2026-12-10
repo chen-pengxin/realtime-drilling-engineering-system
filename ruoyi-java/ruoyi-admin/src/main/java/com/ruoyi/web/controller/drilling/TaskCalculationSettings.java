@@ -6,7 +6,7 @@ import java.util.*;
 final class TaskCalculationSettings {
   static String scanMethod(Object raw,Object fallback){
     String method=String.valueOf(raw==null?fallback:raw);
-    if(!Set.of("closest","normal_plane","horizontal_plane").contains(method))
+    if(!Set.of("all","closest","normal_plane","horizontal_plane").contains(method))
       throw new IllegalArgumentException("扫描方法无效");
     return method;
   }
@@ -17,7 +17,7 @@ final class TaskCalculationSettings {
   }
   static Map<String,Object> errorModel(Map<String,Object> configured,Map<String,Object> request){
     var model=new LinkedHashMap<String,Object>(configured);
-    model.put("distance_method",scanMethod(SourceRegistryController.obj(request.get("error_model")).get("distance_method"),configured.getOrDefault("distance_method","closest")));
+    model.put("distance_method",scanMethod(SourceRegistryController.obj(request.get("error_model")).get("distance_method"),configured.getOrDefault("distance_method","all")));
     return model;
   }
   static Map<String,Object> prediction(Map<String,Object> configured,Object overrides){

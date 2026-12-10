@@ -25,6 +25,13 @@ test('deviation replanning is separate from collision notices and has no neighbo
  assert.equal(notificationLocation(collision),'参考井眼：模拟井眼；邻井眼：未提供')
  assert.equal(notificationTitle({...collision,evaluation_scope:'ACTUAL',alarm_code:'ANTI_COLLISION_RISK'}),'实钻防碰报警')
 })
+test('identical well pairs in separate fields remain separate notification groups',()=>{
+ const base={reference_wellbore_id:1,neighbor_wellbore_id:2,alarm_code:'ANTI_COLLISION_RISK',current_level:'RED'}
+ const rows=riskNotificationBatch([{...base,well_group_id:10,notification_id:1},{...base,well_group_id:20,notification_id:2}])
+ assert.equal(rows.length,2)
+ assert.deepEqual(rows.map(row=>row.notificationIds),[[1],[2]])
+ assert.equal(notificationLocation({...base,well_group_name:'井组F',reference_name:'F1',neighbor_name:'F2'}),'井组F · 参考井眼：F1；邻井眼：F2')
+})
 test('local range uses the changed segment and does not include distant neighbors',()=>{
  const actual={kind:'ACTUAL',points:[{md:0,north:0},{md:1000,north:900}]},planned={kind:'PLANNED',points:[{md:1000,north:900},{md:1050,north:950}]},neighbor={kind:'NEIGHBOR',points:[{md:9000,north:30000}]}
  assert.equal(localFocusPoints([neighbor,actual,planned]),planned.points)
