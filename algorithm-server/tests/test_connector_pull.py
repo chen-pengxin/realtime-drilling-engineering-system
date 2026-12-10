@@ -29,9 +29,10 @@ def test_file_paging_and_invalid_record_preservation():
 
 
 def test_arrival_metadata_is_private_and_opt_in_for_the_worker():
+    import os
     payload = {'type': 'CSV', 'contentBase64': base64.b64encode(b'md,inc,azi\n100,5,90\n').decode()}
     assert '_connector_received_at_epoch_ms' not in read_connector(payload)['records'][0]
-    worker = connector_read({**payload, 'includeArrivalMetadata': True}, request())
+    worker = connector_read({**payload, 'includeArrivalMetadata': True}, request(os.getenv('DRILLING_CONNECTOR_TOKEN','')))
     assert isinstance(worker['records'][0]['_connector_received_at_epoch_ms'], int)
 
 

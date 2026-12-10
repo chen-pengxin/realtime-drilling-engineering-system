@@ -91,7 +91,7 @@ def test_reset_clears_only_selected_source_including_partial_frame(tmp_path, mon
     with pytest.raises(ValueError):reset_stream('71:%')
 
 
-def test_tcp_reconnects_and_receives_after_peer_drop_under_ten_seconds(tmp_path,monkeypatch):
+def test_tcp_reconnects_and_receives_after_peer_drop_under_ten_seconds(tmp_path,monkeypatch,record_property):
     monkeypatch.setenv('DRILLING_CONNECTOR_INBOX',str(tmp_path/'reconnect.sqlite'))
     state={};ready=threading.Event();release=threading.Event()
     with socket.socket() as server:
@@ -110,7 +110,18 @@ def test_tcp_reconnects_and_receives_after_peer_drop_under_ten_seconds(tmp_path,
             first=read_stream(payload)
             assert ready.wait(8)
             result=read_stream(payload)
+            # The peer's send completion precedes the receiver's durable inbox
+            # commit. Observe receipt up to the same ten-second deadline.
+            while {row['md'] for row in result['records']}!={100,110} and time.monotonic()-state['drop']<9.5:
+                time.sleep(.02)
+                result=read_stream(payload)
+            receipt_seconds=time.monotonic()-state['drop']
             assert state['reconnected']-state['drop']<10
+            assert receipt_seconds<10
+            record_property('reconnect_seconds',round(state['reconnected']-state['drop'],6))
+            record_property('recovered_receipt_seconds',round(receipt_seconds,6))
+            record_property('received_mds',str(sorted(row['md'] for row in result['records'])))
+            record_property('reconnect_count',result['reconnectCount'])
             assert {row['md'] for row in result['records']}=={100,110}
             assert result['reconnectCount']>=1
         finally:release.set();stop_stream(payload['sessionKey']);worker.join(3)

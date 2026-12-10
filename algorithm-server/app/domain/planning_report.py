@@ -119,37 +119,84 @@ def _figures(payload, folder):
     return paths
 
 
-def _collision_horizontal_figure(payload, path):
-    """Draw the neighbour horizontal projection used in section 3."""
+def _collision_horizontal_plot(payload):
+    """Keep one callout per neighbour, with full names in a measured legend."""
     import matplotlib
     matplotlib.use('Agg')
     from matplotlib.figure import Figure
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib import font_manager, rc_context
+    from matplotlib.font_manager import FontProperties
     families={font.name for font in font_manager.fontManager.ttflist}
     font=next((name for name in ('Songti SC','SimSun','Arial Unicode MS','Noto Sans CJK SC','DejaVu Sans') if name in families),'DejaVu Sans')
     collision=payload.get('collision_evaluation') or {}
     with rc_context({'font.family':font,'axes.unicode_minus':False,'font.size':10}):
         fig=Figure(figsize=(6.7,5.2),dpi=160);FigureCanvasAgg(fig);axis=fig.add_subplot(111)
-        plotted=False
+        entries=[]
         for index,pair in enumerate(_collision_pairs(collision)):
+            if not isinstance(pair,dict):continue
             candidates=[pair]
             candidates.extend(pair.get('profile') or [])
+            endpoint=None
+            color=_neighbor_color(index)
             for candidate in candidates:
                 reference=candidate.get('reference_point') if isinstance(candidate,dict) else None
                 neighbor=candidate.get('neighbor_point') if isinstance(candidate,dict) else None
                 if not (isinstance(reference,(list,tuple)) and isinstance(neighbor,(list,tuple)) and len(reference)>=2 and len(neighbor)>=2):
                     continue
+                if not all(_finite(v) for v in (*reference[:2],*neighbor[:2])):continue
                 x=[float(reference[1]),float(neighbor[1])];y=[float(reference[0]),float(neighbor[0])]
-                axis.plot(x,y,color='#0057b8',linewidth=1.0,alpha=.65)
-                axis.scatter(x,y,s=14,color=['#0057b8','#da751b'])
-                axis.text(x[-1],y[-1],str(pair.get('neighbor_name') or pair.get('neighbor_well_id') or f'邻井{index+1}'),fontsize=8)
-                plotted=True
-        if not plotted:
+                axis.plot(x,y,color=color,linewidth=1.0,alpha=.65)
+                axis.scatter(x,y,s=14,color=['#0057b8',color])
+                endpoint=(x[-1],y[-1])
+            if endpoint is not None:
+                entries.append((str(len(entries)+1),str(pair.get('neighbor_name') or pair.get('neighbor_well_id') or f'邻井{index+1}'),endpoint,color))
+        if not entries:
             axis.text(.5,.5,'当前方案没有邻井防碰水平投影结果',ha='center',va='center',transform=axis.transAxes)
         axis.set_xlabel('西（−）/东（+）（m）');axis.set_ylabel('南（−）/北（+）（m）');axis.set_title('邻井防碰水平投影图')
-        axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim');fig.tight_layout(pad=1.8)
-        fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear()
+        axis.grid(True,color='#d9d9d9',linewidth=.45);axis.set_aspect('equal',adjustable='datalim')
+        if entries:
+            # Measure CJK and Latin text in pixels, rather than assuming a
+            # character count has a fixed width. Full names are never elided.
+            renderer=fig.canvas.get_renderer();properties=FontProperties(family=font,size=8)
+            def wrap(text):
+                lines=[];line=''
+                for char in text:
+                    if char=='\n':lines.append(line);line='';continue
+                    if line and renderer.get_text_width_height_descent(line+char,properties,False)[0]>fig.dpi*2.64:
+                        lines.append(line);line=''
+                    line+=char
+                return '\n'.join(lines+[line])
+            labels=[wrap(f'{number}. {name}') for number,name,_,_ in entries]
+            rows=[labels[i:i+2] for i in range(0,len(labels),2)]
+            row_heights=[max(label.count('\n')+1 for label in row)*.155+.10 for row in rows]
+            legend_height=sum(row_heights)+.12
+            plot_height=max(3.6,math.ceil(len(entries)/2)*.16)
+            height=plot_height+legend_height+1.2
+            fig.set_size_inches(6.7,height)
+            fig.subplots_adjust(left=.14,right=.86,top=1-.45/height,bottom=(legend_height+.75)/height)
+            y=legend_height-.04
+            for row_index,row in enumerate(rows):
+                for col,label in enumerate(row):
+                    entry_index=row_index*2+col;color=entries[entry_index][3]
+                    artist=fig.text(.065+col*.475,y/height,label,fontsize=8,va='top',color=color,linespacing=1.15)
+                    artist.set_gid('neighbor-name')
+                y-=row_heights[row_index]
+            # Split the endpoint callouts into two ordered lanes. Coincident
+            # points still get separate, non-overlapping numbers and leaders.
+            ordered=sorted(entries,key=lambda entry:(entry[2][1],entry[2][0],int(entry[0])))
+            for side,lane in enumerate((ordered[::2],ordered[1::2])):
+                for rank,(number,_name,endpoint,color) in enumerate(lane):
+                    artist=axis.annotate(number,xy=endpoint,xycoords='data',xytext=(.025 if side==0 else .975,(rank+.5)/len(lane)),textcoords='axes fraction',ha='center',va='center',fontsize=8,color=color,annotation_clip=False,bbox={'boxstyle':'round,pad=.15','fc':'white','ec':color,'lw':.6},arrowprops={'arrowstyle':'-','color':color,'lw':.55})
+                    artist.set_gid('neighbor-callout')
+        else:fig.tight_layout(pad=1.8)
+    return fig
+
+
+def _collision_horizontal_figure(payload, path):
+    fig=_collision_horizontal_plot(payload)
+    try:fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight')
+    finally:fig.clear()
     return path
 
 
@@ -268,7 +315,7 @@ def export_planning_document(path, title, payload):
             scale=min(165/w,215/h)
             document.add_picture(str(path),width=Mm(w*scale),height=Mm(h*scale))
         page_break();sf_figure=Path(temp)/'collision_sf.png';sf_figure=_figures({**payload,'trajectory':[]},Path(temp))[-1];add_safety_figure(sf_figure);caption('图3-1 邻井防碰安全系数示意图')
-        page_break();horizontal_figure=_collision_horizontal_figure(payload,Path(temp)/'collision_horizontal.png');document.add_picture(str(horizontal_figure),width=Mm(165));caption('图3-2 邻井防碰水平投影图')
+        page_break();horizontal_figure=_collision_horizontal_figure(payload,Path(temp)/'collision_horizontal.png');add_safety_figure(horizontal_figure);caption('图3-2 邻井防碰水平投影图')
         if rows:
             sf=collision.get('minimum_sf');distance=collision.get('min_distance',collision.get('minimum_distance'))
             document.add_paragraph(f"1、报告仅保留井眼中心距小于等于 {center_limit:.2f} m 或分离系数小于等于 {sf_limit:.2f} 的点；若某一条件没有命中，则保留该指标的最小点。当前筛选后保留 {len(rows)} 个点。")

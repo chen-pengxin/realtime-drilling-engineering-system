@@ -73,3 +73,42 @@ def test_many_neighbor_chart_stays_within_word_page_and_uses_configured_threshol
     finally:Path(path).unlink(missing_ok=True)
     collision={'pairs':[{'neighbor_name':'A','profile':[{'md':0,'center_distance':6,'sf':2},{'md':1,'center_distance':7,'sf':2.2},{'md':2,'center_distance':20,'sf':3}]}]}
     assert {row['md'] for row in _collision_report_rows(collision,7.5,2.3)}=={0,1}
+
+
+@pytest.mark.parametrize('count',[7,55])
+def test_horizontal_projection_keeps_all_geometry_and_nonoverlapping_labels(count,tmp_path):
+    from app.domain.planning_report import _collision_horizontal_plot
+    from matplotlib.text import Text
+    names=[f'模拟区块D-邻井组{i:02d}-同井多井眼-超长名称-井眼{i:02d}' for i in range(count)]
+    payload={'collision_evaluation':{'pairs':[
+        {'neighbor_name':name,'profile':[
+            {'reference_point':[md,0,md],'neighbor_point':[md,20,md]} for md in (0,100,200)]}
+        for name in names]}}
+    fig=_collision_horizontal_plot(payload)
+    try:
+        fig.canvas.draw();renderer=fig.canvas.get_renderer()
+        labels=fig.findobj(lambda artist:isinstance(artist,Text) and artist.get_gid()=='neighbor-name')
+        callouts=fig.findobj(lambda artist:isinstance(artist,Text) and artist.get_gid()=='neighbor-callout')
+        assert len(labels)==len(callouts)==count
+        assert len(fig.axes[0].lines)==count*3
+        assert [''.join(label.get_text().splitlines()) for label in labels]==[f'{i+1}. {name}' for i,name in enumerate(names)]
+        boxes=[label.get_window_extent(renderer) for label in labels]
+        boxes.extend(callout.get_bbox_patch().get_window_extent(renderer) for callout in callouts)
+        for i,box in enumerate(boxes):
+            assert fig.bbox.contains(box.x0,box.y0) and fig.bbox.contains(box.x1,box.y1)
+            assert all(not box.overlaps(other) for other in boxes[i+1:])
+        fig.savefig(tmp_path/'horizontal.png',dpi=160,bbox_inches='tight')
+    finally:fig.clear()
+
+
+def test_horizontal_projection_skips_invalid_coordinates_without_losing_valid_neighbor():
+    from app.domain.planning_report import _collision_horizontal_plot
+    fig=_collision_horizontal_plot({'collision_evaluation':{'pairs':[None,{'neighbor_name':'测试井','profile':[
+        {'reference_point':['bad',0],'neighbor_point':[1,2]},
+        {'reference_point':[0,0],'neighbor_point':[float('nan'),2]},
+        {'reference_point':[0,0],'neighbor_point':[1,2]}]}]}})
+    try:
+        fig.canvas.draw()
+        assert len(fig.axes[0].lines)==1
+        assert len([text for text in fig.texts if text.get_gid()=='neighbor-name'])==1
+    finally:fig.clear()
