@@ -12,6 +12,11 @@ test('plane selection, thresholds and rod windows are independent configuration'
  assert.equal(predictionAssessment({planes:configured.planes}).planes,undefined)
  assert.deepEqual(predictionDistances({sensorOffsetM:10,trajectoryAssessment:{trendRods:5,controlRods:2}}),{zero:10,control:18,trend:45})
 })
+test('trend defaults to 28 m while saved rod settings keep their length',()=>{
+ assert.equal(predictionDistances().trend,28)
+ assert.equal(predictionDistances({trajectoryAssessment:{trendRods:5}}).trend,45)
+ assert.equal(predictionDistances({trajectoryAssessment:{trendRods:3,rodLengthM:9,trendMode:'RODS',trendLengthM:27}}).trend,27)
+})
 test('removing a displayed prediction window selects the longest remaining window',()=>{
  const reduced=updatePredictionWindows({},'enabledWindows',['ZERO','NC'])
  assert.deepEqual(reduced.displayWindows,['NC'])

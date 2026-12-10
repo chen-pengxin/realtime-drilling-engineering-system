@@ -17,6 +17,13 @@ final class EngineeringBusinessStore {
     db.execute("CREATE TABLE IF NOT EXISTS drilling_wellbore_basic(wellbore_id BIGINT PRIMARY KEY,values_json JSON NOT NULL,FOREIGN KEY(wellbore_id) REFERENCES drilling_wellbore(wellbore_id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     db.execute("CREATE TABLE IF NOT EXISTS drilling_design_node(node_id BIGINT AUTO_INCREMENT PRIMARY KEY,survey_version_id BIGINT NOT NULL,node_order INT NOT NULL,md DOUBLE NOT NULL,record_json JSON NOT NULL,UNIQUE KEY uk_design_node(survey_version_id,node_order),FOREIGN KEY(survey_version_id) REFERENCES drilling_trajectory_version(survey_version_id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
   }
+  /** Only the rows of one group, without provenance lookups; used on the prediction path. */
+  static List<Map<String,Object>> rows(JdbcTemplate db,Object bore,String group){
+    String table=TABLES.get(group);if(table==null)throw new IllegalArgumentException("未知工程数据表");
+    var rows=new ArrayList<Map<String,Object>>();
+    for(var stored:db.queryForList("SELECT record_json FROM "+table+" WHERE wellbore_id=? ORDER BY row_order",bore))rows.add(obj(stored.get("record_json")));
+    return rows;
+  }
   static Map<String,Object> equipment(JdbcTemplate db,Object bore){
     var out=new LinkedHashMap<String,Object>();
     for(var group:TABLES.entrySet()){

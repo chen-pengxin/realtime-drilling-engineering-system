@@ -47,6 +47,12 @@ def test_gateway_wellbore_identity_is_accepted_by_both_planning_endpoints(monkey
     assert client.post('/api/algorithm/trajectory-plan/assess',json=payload).status_code==422
 
 
+def test_trend_defaults_to_28_metres_and_unitless_rods_keep_their_length():
+    assert PredictionWindows().horizons()==[0,9,18,27,28]
+    assert PredictionWindows(trend_rods=5).trend_horizon()==45
+    assert PredictionWindows(rod_length_m=10).trend_horizon()==30
+
+
 def test_windows_are_configured_in_rods_beyond_the_bit_not_added_twice():
     w=PredictionWindows(zero_length_m=10,rod_length_m=9,control_rods=2,trend_rods=5)
     assert w.horizons()==[0,9,18,27,36,45]
