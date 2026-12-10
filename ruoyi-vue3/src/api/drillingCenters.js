@@ -13,3 +13,5 @@ export function saveBlob(blob, name) {
   link.href = url; link.download = name; link.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+export const connectorRuns = (wellGroupId,id,params={}) => request({url:`${base}/connectors/${id}/runs`,params:{wellGroupId,...params}})

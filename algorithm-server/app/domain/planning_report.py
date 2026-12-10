@@ -28,7 +28,7 @@ def _collision_pairs(collision):
     return results if isinstance(results, list) else []
 
 
-def _collision_report_rows(collision):
+def _collision_report_rows(collision, center_limit=5.0, sf_limit=1.5):
     """Select only the points required in the engineering report.
 
     Keep every point that meets either requested threshold. If one threshold
@@ -48,8 +48,8 @@ def _collision_report_rows(collision):
             row['neighbor_name'] = neighbor
             row['neighbor_well_id'] = pair.get('neighbor_well_id')
             rows.append(row)
-    center_rows = [row for row in rows if _finite(row.get('center_distance')) and float(row['center_distance']) <= 5.0]
-    sf_rows = [row for row in rows if _finite(row.get('sf', row.get('operating_sf'))) and float(row.get('sf', row.get('operating_sf'))) <= 1.5]
+    center_rows = [row for row in rows if _finite(row.get('center_distance')) and float(row['center_distance']) <= center_limit]
+    sf_rows = [row for row in rows if _finite(row.get('sf', row.get('operating_sf'))) and float(row.get('sf', row.get('operating_sf'))) <= sf_limit]
     selected = center_rows + [row for row in sf_rows if row not in center_rows]
     if not center_rows and rows:
         selected.append(min(rows, key=lambda row: float(row.get('center_distance')) if _finite(row.get('center_distance')) else math.inf))
@@ -60,6 +60,11 @@ def _collision_report_rows(collision):
         key = (row.get('neighbor_well_id'), row.get('neighbor_name'), row.get('md'), row.get('neighbor_md'))
         unique.setdefault(key, row)
     return sorted(unique.values(), key=lambda row: (str(row.get('neighbor_name', '')), float(row.get('md')) if _finite(row.get('md')) else math.inf))
+
+
+def _neighbor_color(index):
+    import colorsys
+    return colorsys.hls_to_rgb(((index*137.508+210)%360)/360,.42,.65)
 
 
 def _figures(payload, folder):
@@ -85,10 +90,20 @@ def _figures(payload, folder):
                 collision=payload.get('collision_evaluation') or {}
                 for index,pair in enumerate(_collision_pairs(collision)):
                     profile=[row for row in pair.get('profile',[]) if _finite(row.get('md')) and _finite(row.get('sf',row.get('operating_sf')))]
-                    if profile:axis.plot([row['md'] for row in profile],[row.get('sf',row.get('operating_sf')) for row in profile],color=('#0057b8','#d05a00','#227a40','#8b4c9c')[index%4],linestyle=('-','--','-.',':')[index%4],marker='o' if len(profile)==1 else None,markersize=4,linewidth=1.1,label=str(pair.get('neighbor_name') or f"邻井{pair.get('neighbor_well_id',index+1)}"))
+                    if profile:axis.plot([row['md'] for row in profile],[row.get('sf',row.get('operating_sf')) for row in profile],color=_neighbor_color(index),linestyle='-',marker='o' if len(profile)==1 else None,markersize=4,linewidth=1.1,label=str(pair.get('neighbor_name') or f"邻井{pair.get('neighbor_well_id',index+1)}"))
                 if not axis.lines:axis.text(.5,.5,'当前方案没有防碰扫描结果',ha='center',va='center',transform=axis.transAxes)
                 axis.set_xlabel('本井井深 MD（m）');axis.set_ylabel('分离系数')
-                if axis.lines:axis.legend(loc='upper center',bbox_to_anchor=(.5,-.13),ncol=3,fontsize=8,frameon=False)
+                if axis.lines:
+                    import textwrap
+                    handles,labels=axis.get_legend_handles_labels()
+                    labels=['\n'.join(textwrap.wrap(label,26)) for label in labels]
+                    columns=2 if len(labels)>1 else 1
+                    legend_height=.3*sum(max(label.count('\n')+1 for label in labels[i:i+columns]) for i in range(0,len(labels),columns))+.35
+                    height=5.0+legend_height
+                    fig.set_size_inches(6.7,height)
+                    fig.subplots_adjust(left=.13,right=.97,top=.95,bottom=(legend_height+.65)/height)
+                    fig.legend(handles,labels,loc='lower center',bbox_to_anchor=(.5,.015),ncol=columns,fontsize=8,frameon=False)
+
             else:
                 north=[float(row['north'])-origin_n for row in valid];east=[float(row['east'])-origin_e for row in valid]
                 if kind=='vertical':
@@ -98,7 +113,8 @@ def _figures(payload, folder):
                     axis.plot(east,north,color='#0057b8',linewidth=1.4)
                     axis.set_xlabel('西（−）/东（+）（m）');axis.set_ylabel('南（−）/北（+）（m）')
                 axis.set_aspect('equal',adjustable='datalim')
-            axis.grid(True,color='#d9d9d9',linewidth=.45);fig.tight_layout(pad=1.8)
+            axis.grid(True,color='#d9d9d9',linewidth=.45)
+            if kind!='sf' or not axis.lines:fig.tight_layout(pad=1.8)
             path=folder/f'{kind}.png';fig.savefig(path,dpi=160,facecolor='white',bbox_inches='tight');fig.clear();paths.append(path)
     return paths
 
@@ -241,13 +257,21 @@ def export_planning_document(path, title, payload):
         page_break();document.add_picture(str(horizontal),width=Mm(165));caption('图2-2 定向井轨道水平投影图')
         page_break();heading('3. 防碰设计')
         collision=payload.get('collision_evaluation') or {}
-        rows=_collision_report_rows(collision)
+        constraints=payload.get('constraints') or {}
+        center_limit=float(constraints.get('centerline_min_distance_m',5.0))
+        sf_limit=float(constraints.get('minimum_sf',1.5))
+        rows=_collision_report_rows(collision,center_limit,sf_limit)
         caption('表3-1 井轨道防碰扫描数据',True);collision_table(rows)
-        page_break();sf_figure=Path(temp)/'collision_sf.png';sf_figure=_figures({**payload,'trajectory':[]},Path(temp))[-1];document.add_picture(str(sf_figure),width=Mm(165));caption('图3-1 邻井防碰安全系数示意图')
+        def add_safety_figure(path):
+            from PIL import Image
+            with Image.open(path) as source:w,h=source.size
+            scale=min(165/w,215/h)
+            document.add_picture(str(path),width=Mm(w*scale),height=Mm(h*scale))
+        page_break();sf_figure=Path(temp)/'collision_sf.png';sf_figure=_figures({**payload,'trajectory':[]},Path(temp))[-1];add_safety_figure(sf_figure);caption('图3-1 邻井防碰安全系数示意图')
         page_break();horizontal_figure=_collision_horizontal_figure(payload,Path(temp)/'collision_horizontal.png');document.add_picture(str(horizontal_figure),width=Mm(165));caption('图3-2 邻井防碰水平投影图')
         if rows:
             sf=collision.get('minimum_sf');distance=collision.get('min_distance',collision.get('minimum_distance'))
-            document.add_paragraph(f"1、报告仅保留井眼中心距小于等于 5.00 m 或分离系数小于等于 1.50 的点；若某一条件没有命中，则保留该指标的最小点。当前筛选后保留 {len(rows)} 个点。")
+            document.add_paragraph(f"1、报告仅保留井眼中心距小于等于 {center_limit:.2f} m 或分离系数小于等于 {sf_limit:.2f} 的点；若某一条件没有命中，则保留该指标的最小点。当前筛选后保留 {len(rows)} 个点。")
             document.add_paragraph(f"2、防碰扫描共评价 {len(_collision_pairs(collision))} 口邻井；全局最小分离系数 {_number(sf)}，最小井眼中心距 {_number(distance)} m。")
         else:document.add_paragraph('当前方案未形成防碰扫描结果，本节不提供安全结论。')
         for paragraph in list(document.paragraphs)+list(section.header.paragraphs)+list(section.footer.paragraphs)+[p for t in document.tables for row in t.rows for cell in row.cells for p in cell.paragraphs]:

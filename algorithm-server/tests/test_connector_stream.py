@@ -89,3 +89,28 @@ def test_reset_clears_only_selected_source_including_partial_frame(tmp_path, mon
         assert db.execute('SELECT stream FROM stream_state').fetchall() == [('71:590:a',)]
     import pytest
     with pytest.raises(ValueError):reset_stream('71:%')
+
+
+def test_tcp_reconnects_and_receives_after_peer_drop_under_ten_seconds(tmp_path,monkeypatch):
+    monkeypatch.setenv('DRILLING_CONNECTOR_INBOX',str(tmp_path/'reconnect.sqlite'))
+    state={};ready=threading.Event();release=threading.Event()
+    with socket.socket() as server:
+        server.bind(('127.0.0.1',0));server.listen();server.settimeout(8)
+        def serve():
+            first,_=server.accept()
+            with first:first.sendall(encode([{'md':100,'inclination':1,'azimuth':2}],{}))
+            state['drop']=time.monotonic()
+            second,_=server.accept()
+            state['reconnected']=time.monotonic()
+            with second:
+                second.sendall(encode([{'md':110,'inclination':2,'azimuth':3}],{}));ready.set();release.wait(5)
+        worker=threading.Thread(target=serve);worker.start()
+        payload={'type':'WITS_TCP','sessionKey':'990:1','endpoint':f'tcp://127.0.0.1:{server.getsockname()[1]}','config':{'batchSize':10}}
+        try:
+            first=read_stream(payload)
+            assert ready.wait(8)
+            result=read_stream(payload)
+            assert state['reconnected']-state['drop']<10
+            assert {row['md'] for row in result['records']}=={100,110}
+            assert result['reconnectCount']>=1
+        finally:release.set();stop_stream(payload['sessionKey']);worker.join(3)

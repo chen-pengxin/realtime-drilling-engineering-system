@@ -156,6 +156,12 @@ class Session:
                         raise ValueError('TCP地址无效')
                     peer = socket.create_connection((uri.hostname, uri.port), timeout=min(4, float(config.get('timeoutSeconds', 5))))
                     peer.settimeout(.5)
+                    peer.setsockopt(socket.SOL_SOCKET,socket.SO_KEEPALIVE,1)
+                    # Detect a silently broken TCP path as well as an explicit EOF.
+                    for option,value in ((getattr(socket,'TCP_KEEPIDLE',getattr(socket,'TCP_KEEPALIVE',None)),2),(getattr(socket,'TCP_KEEPINTVL',None),1),(getattr(socket,'TCP_KEEPCNT',None),3)):
+                        if option is not None:
+                            try:peer.setsockopt(socket.IPPROTO_TCP,option,value)
+                            except OSError:pass
                 else:
                     from .serial_device import valid_device
                     if not valid_device(self.payload['endpoint']):raise ValueError('串口设备路径无效')
@@ -189,7 +195,7 @@ class Session:
                 self.connected = False
                 self.transport = None
             self.stop.wait(retry)
-            retry = min(5, retry * 2)
+            retry = min(2, retry * 2)
 
 
 def read_stream(payload):

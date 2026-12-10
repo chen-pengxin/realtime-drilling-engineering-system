@@ -14,9 +14,11 @@ class RealtimeConnectorPayloadTest {
   static class Db extends JdbcTemplate {
     boolean bound = true;
     String pendingEvent;
+    List<Map<String,Object>> observations=List.of(),savedEvents=List.of();
     @Override public <T> T queryForObject(String sql, Class<T> type, Object... args) {
       if(sql.startsWith("SELECT COUNT(*) FROM drilling_well_group_wellbore"))return type.cast(bound ? 1 : 0);
       if(sql.startsWith("SELECT MAX(v.max_md)"))return null;
+      if(sql.startsWith("SELECT well_id FROM drilling_well"))return type.cast(2L);
       throw new AssertionError(sql);
     }
     @Override public <T> List<T> queryForList(String sql, Class<T> type, Object... args) {
@@ -24,6 +26,8 @@ class RealtimeConnectorPayloadTest {
       return List.of(type.cast(42L));
     }
     @Override public List<Map<String,Object>> queryForList(String sql, Object... args) {
+      if(sql.contains("FROM drilling_mwd_measurement"))return observations;
+      if(sql.startsWith("SELECT source_name,raw_event_json")){assertTrue(sql.contains("COMMITTED"));return savedEvents;}
       assertTrue(sql.contains("drilling_realtime_ingest_event"));
       assertEquals("CONNECTOR:7:wellbore:42", args[2]);
       return sql.contains("status='PENDING'") && pendingEvent!=null
@@ -33,6 +37,31 @@ class RealtimeConnectorPayloadTest {
       if(sql.startsWith("INSERT IGNORE INTO drilling_realtime_ingest_event"))pendingEvent=(String)args[4];
       return 1;
     }
+  }
+
+  @Test void timestampAdmissionUsesStoredSourceAfterGatewayRestartAndKeepsFollowingGoodRow() throws Exception {
+    var db=new Db();db.observations=List.of(Map.of("source_name","CONNECTOR:old:wellbore:42","md",100.,"observed_at","2026-12-10T00:00:00Z"));
+    var gateway=new AlgorithmGatewayController(db,PredictionDeviationDispatchTest.transactions());
+    AutomationRuntimeTest.inject(gateway,"businessEvents",new com.ruoyi.web.controller.drilling.centers.BusinessEventService(null,PredictionDeviationDispatchTest.transactions()){
+      @Override public void quality(Long group,Long well,Long survey,String type,String origin,Object raw,String reason){}
+    });
+    var method=AlgorithmGatewayController.class.getDeclaredMethod("persistRealtimeInputs",Map.class,Long.class,Long.class,String.class);method.setAccessible(true);
+    var rows=List.of(Map.of("md",100.,"inc",1.,"azi",2.,"timestamp","2026-12-10T00:00:01.001Z"),Map.of("md",101.,"inc",1.,"azi",2.,"timestamp","2026-12-10T00:00:02Z"));
+    var counts=method.invoke(gateway,Map.of("wellbore_id",42L,"events",rows),1L,2L,"CONNECTOR:7:wellbore:42");
+    assertTrue(counts.toString().contains("invalid=1"));
+    assertTrue(counts.toString().contains("alignmentSamples=1"));
+    assertEquals(101.,((Number)JSON.parseObject(db.pendingEvent).get("md")).doubleValue());
+  }
+
+  @Test void committedRawTimestampSurvivesWithoutAuxiliaryMeasurementRows() throws Exception {
+    var db=new Db();db.savedEvents=List.of(Map.of("source_name","CONNECTOR:old:wellbore:42","raw_event_json","{\"md\":100,\"timestamp\":\"2026-12-10T00:00:00Z\"}"));
+    var gateway=new AlgorithmGatewayController(db,PredictionDeviationDispatchTest.transactions());
+    AutomationRuntimeTest.inject(gateway,"businessEvents",new com.ruoyi.web.controller.drilling.centers.BusinessEventService(null,PredictionDeviationDispatchTest.transactions()){
+      @Override public void quality(Long group,Long well,Long survey,String type,String origin,Object raw,String reason){}
+    });
+    var method=AlgorithmGatewayController.class.getDeclaredMethod("persistRealtimeInputs",Map.class,Long.class,Long.class,String.class);method.setAccessible(true);
+    var counts=method.invoke(gateway,Map.of("wellbore_id",42L,"events",List.of(Map.of("md",100.,"inc",1.,"azi",2.,"timestamp","2026-12-10T00:00:01.001Z"))),1L,2L,"CONNECTOR:7:wellbore:42");
+    assertTrue(counts.toString().contains("invalid=1"));assertNull(db.pendingEvent);
   }
 
   @Test void immutableExplicitAndInferredBoreRequestsReachNormalizerWithoutChangingCaller() throws Exception {

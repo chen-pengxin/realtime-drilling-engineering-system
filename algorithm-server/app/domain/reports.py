@@ -410,11 +410,11 @@ def _structured_sections(payload: dict[str, Any]) -> list[tuple[str, list[str], 
             neighbor=pair.get('neighbor_name') or pair.get('neighbor_well_id') or f'邻井{pair_index+1}'
             profile=pair.get('profile') or []
             if not profile and payload.get('report_scope') != 'ANTI_COLLISION_DAILY_REPORT':
-                scan_rows.append([neighbor,pair.get('neighbor_well_id'),None,pair.get('neighbor_md'),pair.get('min_distance',pair.get('center_distance')),pair.get('horizontal_distance'),pair.get('normal_distance'),pair.get('operating_sf',pair.get('sf')),pair.get('operating_risk_level',pair.get('risk_level'))])
+                scan_rows.append([neighbor,pair.get('neighbor_well_id'),None,pair.get('neighbor_md'),pair.get('min_distance',pair.get('center_distance')),pair.get('operating_sf',pair.get('sf')),pair.get('operating_risk_level',pair.get('risk_level'))])
             for point in profile:
                 if not isinstance(point,dict):continue
-                scan_rows.append([neighbor,pair.get('neighbor_well_id'),point.get('md'),point.get('neighbor_md'),point.get('center_distance'),point.get('horizontal_distance'),point.get('normal_distance'),point.get('sf',point.get('operating_sf')),point.get('risk_level',point.get('operating_risk_level'))])
-        sections.append(('anti_collision_scan',['neighbor_name','neighbor_well_id','md','neighbor_md','center_distance','horizontal_distance','normal_distance','sf','risk_level'],scan_rows))
+                scan_rows.append([neighbor,pair.get('neighbor_well_id'),point.get('md'),point.get('neighbor_md'),point.get('center_distance'),point.get('sf',point.get('operating_sf')),point.get('risk_level',point.get('operating_risk_level'))])
+        sections.append(('anti_collision_scan',['neighbor_name','neighbor_well_id','md','neighbor_md','center_distance','sf','risk_level'],scan_rows))
         sections.append(('anti_collision_safety_plot',['neighbor_name','md','sf'],[]))
         sections.append(('anti_collision_network_plot',['neighbor_name','reference_north','reference_east','neighbor_north','neighbor_east'],[]))
     metadata=[]
@@ -444,7 +444,7 @@ def _structured_sections(payload: dict[str, Any]) -> list[tuple[str, list[str], 
         sections.extend((name,headers,rows) for name,headers,rows in _structured_sections(collision) if name in ('network_results','risk_segments','collision_profile'))
     profile = payload.get("profile")
     if isinstance(profile, (list, tuple)) and profile:
-        columns = ["md", "neighbor_md", "center_distance", "horizontal_distance", "normal_distance", "sf", "risk_level", "error_envelope_radius", "net_distance"]
+        columns = ["md", "neighbor_md", "center_distance", "sf", "risk_level"]
         sections.append(("collision_profile", columns, [[row.get(column) for column in columns] for row in profile if isinstance(row, dict)]))
     risk_segments = payload.get("risk_segments")
     if isinstance(risk_segments, (list, tuple)) and risk_segments:
@@ -452,7 +452,7 @@ def _structured_sections(payload: dict[str, Any]) -> list[tuple[str, list[str], 
         sections.append(("risk_segments", columns, [[row.get(column) for column in columns] for row in risk_segments if isinstance(row, dict)]))
     results = payload.get("results")
     if isinstance(results, (list, tuple)) and results:
-        columns = ["neighbor_well_id", "neighbor_survey_version_id", "min_distance", "horizontal_distance", "normal_distance", "operating_sf", "operating_risk_level", "reference_md", "neighbor_md"]
+        columns = ["neighbor_well_id", "neighbor_survey_version_id", "min_distance", "operating_sf", "operating_risk_level", "reference_md", "neighbor_md"]
         sections.append(("network_results", columns, [[row.get(column) for column in columns] for row in results if isinstance(row, dict)]))
     daily_alarms = payload.get("daily_alarms")
     if isinstance(daily_alarms, (list, tuple)) and payload.get('report_scope') not in {'ANTI_COLLISION_NETWORK_REPORT','ANTI_COLLISION_DAILY_REPORT'}:
@@ -490,25 +490,34 @@ def _anticollision_snapshot(payload: dict[str, Any]) -> dict[str, Any]:
     raw_pairs=_collision_pairs(collision)
     if not raw_pairs:
         raw_pairs=payload.get('results') or payload.get('pairs') or []
-    neighbor_names={}
-    for item in payload.get('neighbors') or []:
-        if not isinstance(item,dict):continue
-        identity=item.get('neighbor_well_id',item.get('well_id',item.get('wellbore_id')))
-        if identity is not None:neighbor_names[str(identity)]=item.get('wellbore_name') or item.get('well_name') or item.get('well_code') or item.get('name')
+    def identity(item):
+        for field in ('neighbor_survey_version_id','survey_version_id'):
+            if item.get(field) is not None:return ('version',str(item[field]))
+        for field in ('neighbor_wellbore_id','wellbore_id'):
+            if item.get(field) is not None:return ('bore',str(item[field]))
+        return ('well',str(item.get('neighbor_well_id',item.get('well_id'))))
+    def label(item):
+        return ' / '.join(str(v) for v in (item.get('well_name') or item.get('well_code'),item.get('wellbore_name') or item.get('wellbore_code')) if v) or item.get('name')
+    neighbors=[item for item in payload.get('neighbors') or [] if isinstance(item,dict)]
+    neighbor_names={identity(item):label(item) for item in neighbors}
     pairs=[];seen=set()
     for index,value in enumerate(raw_pairs):
         if not isinstance(value,dict):continue
-        pair=dict(value);identity=pair.get('neighbor_well_id',pair.get('well_id'))
-        pair['neighbor_well_id']=identity
-        pair['neighbor_name']=pair.get('neighbor_name') or neighbor_names.get(str(identity)) or f'邻井{index+1}'
+        pair=dict(value);key=identity(pair)
+        candidates=[item for item in neighbors if str(item.get('well_id'))==str(pair.get('neighbor_well_id'))]
+        matched=next((item for item in neighbors if identity(item)==key),None)
+        if matched is None and key[0]=='well' and len(candidates)==1:matched=candidates[0]
+        if matched is not None:
+            key=identity(matched)
+            pair.setdefault('neighbor_survey_version_id',matched.get('survey_version_id'))
+            pair.setdefault('neighbor_wellbore_id',matched.get('wellbore_id'))
+        pair['neighbor_name']=pair.get('neighbor_name') or neighbor_names.get(key) or f'邻井{index+1}'
         pair['profile']=pair.get('profile') or pair.get('points') or []
-        pairs.append(pair)
-        if identity is not None:seen.add(str(identity))
-    for item in payload.get('neighbors') or []:
-        if not isinstance(item,dict):continue
-        identity=item.get('neighbor_well_id',item.get('well_id',item.get('wellbore_id')))
-        if identity is None or str(identity) in seen:continue
-        pairs.append({'neighbor_well_id':identity,'neighbor_name':item.get('wellbore_name') or item.get('well_name') or item.get('well_code') or f'邻井{identity}','profile':[],'screening_status':item.get('screening_status')})
+        pairs.append(pair);seen.add(key)
+    for item in neighbors:
+        key=identity(item)
+        if key in seen:continue
+        pairs.append({'neighbor_well_id':item.get('neighbor_well_id',item.get('well_id')),'neighbor_survey_version_id':item.get('survey_version_id'),'neighbor_wellbore_id':item.get('wellbore_id'),'neighbor_name':label(item) or f'邻井{key[1]}','profile':[],'screening_status':item.get('screening_status')})
     result=dict(payload)
     result['collision_evaluation']={**collision,'pairs':pairs,
         'minimum_sf':collision.get('minimum_sf',payload.get('minimum_sf')),
@@ -518,7 +527,7 @@ def _anticollision_snapshot(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suffix: str) -> Path:
-    from .planning_report import _figures,_collision_horizontal_figure
+    from .planning_report import _figures,_collision_horizontal_figure,_neighbor_color
     handle=tempfile.NamedTemporaryFile(suffix=suffix,delete=False)
     path=Path(handle.name)
     handle.close()
@@ -552,7 +561,7 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
         if trajectory:
             latest=max((row for row in trajectory if isinstance(row,dict) and _finite(row.get('md'))),key=lambda row:float(row['md']),default=None)
             if latest is not None:basic_rows.append(['当前测点 MD（m）',_safe_value(latest.get('md'))])
-    headers=['neighbor_name','neighbor_well_id','md','neighbor_md','center_distance','horizontal_distance','normal_distance','sf','risk_level']
+    headers=['neighbor_name','neighbor_well_id','md','neighbor_md','center_distance','sf','risk_level']
     section_names=['1. 井眼基本信息','2. 井轨道防碰扫描数据','3. 邻井防碰安全系数示意图','4. 防碰井网水平投影图']
     figures=[]
     with tempfile.TemporaryDirectory(prefix='anticollision-report-') as temp:
@@ -587,10 +596,11 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
                     sf_data.append([float(md),float(sf),pair.get('neighbor_name')]);row_no+=1
                 if row_no>start:series_meta.append((start,row_no-1,pair.get('neighbor_name')))
             safety=workbook.create_sheet('邻井防碰安全系数示意图');safety.append([section_names[2]])
-            chart=ScatterChart();chart.title=section_names[2];chart.x_axis.title='本井 MD (m)';chart.y_axis.title='SF';chart.height=12;chart.width=24
-            for start,end,name in series_meta:
+            chart=ScatterChart();chart.title=section_names[2];chart.x_axis.title='本井 MD (m)';chart.y_axis.title='SF';chart.height=12+max(0,len(pairs)-6)*.3;chart.width=24;chart.legend.position='b'
+            for curve_index,(start,end,name) in enumerate(series_meta):
                 x=Reference(sf_data,min_col=1,min_row=start,max_row=end);y=Reference(sf_data,min_col=2,min_row=start,max_row=end)
                 series=Series(y,x,title=name or '邻井')
+                series.graphicalProperties.line.solidFill=''.join(f'{round(value*255):02X}' for value in _neighbor_color(curve_index))
                 if start==end:series.marker.symbol='circle';series.marker.size=5
                 chart.series.append(series)
             safety.add_chart(chart,'A3')
@@ -625,7 +635,15 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
             except ImportError as error:raise RuntimeError('缺少 python-docx，无法生成 Word 防碰报告') from error
             document=Document();normal=document.styles['Normal'];normal.font.size=Pt(8)
             for style_name in ('Normal','Title','Heading 1','Heading 2'):
-                style=document.styles[style_name];style.font.name=os.getenv('DRILLING_REPORT_FONT') or 'Arial Unicode MS';style._element.get_or_add_rPr().get_or_add_rFonts().set(qn('w:eastAsia'),style.font.name)
+                style=document.styles[style_name];style.font.name=os.getenv('DRILLING_REPORT_FONT') or ('Arial Unicode MS' if __import__('sys').platform=='darwin' else 'Noto Sans CJK SC')
+                fonts=style._element.get_or_add_rPr().get_or_add_rFonts()
+                for attribute in ('asciiTheme','hAnsiTheme','eastAsiaTheme','cstheme'):fonts.attrib.pop(qn('w:'+attribute),None)
+                for attribute in ('ascii','hAnsi','eastAsia','cs'):fonts.set(qn('w:'+attribute),style.font.name)
+            def add_figure(path):
+                from PIL import Image as PillowImage
+                with PillowImage.open(path) as source:w,h=source.size
+                scale=min(6.4/w,8.0/h)
+                document.add_picture(str(path),width=Inches(w*scale),height=Inches(h*scale))
             document.add_heading(title,0);document.add_heading(section_names[0],1)
             table=document.add_table(rows=1,cols=2);table.style='Table Grid';table.rows[0].cells[0].text='项目';table.rows[0].cells[1].text='内容'
             for key,value in basic_rows:
@@ -635,8 +653,17 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
             for row in scan_rows:
                 cells=table.add_row().cells
                 for cell,key in zip(cells,headers):cell.text=_safe_value(row.get(key))
-            document.add_page_break();document.add_heading(section_names[2],1);document.add_picture(str(sf_figure),width=Inches(6.4))
-            document.add_page_break();document.add_heading(section_names[3],1);document.add_picture(str(horizontal_figure),width=Inches(6.4));document.save(path);return path
+            document.add_page_break();document.add_heading(section_names[2],1);add_figure(sf_figure)
+            document.add_page_break();document.add_heading(section_names[3],1);add_figure(horizontal_figure)
+            # Direct run fonts also cover table/header styles with their own theme fonts.
+            paragraphs=list(document.paragraphs)+[paragraph for table in document.tables for row in table.rows for cell in row.cells for paragraph in cell.paragraphs]
+            for paragraph in paragraphs:
+                for run in paragraph.runs:
+                    run.font.name=normal.font.name
+                    fonts=run._element.get_or_add_rPr().get_or_add_rFonts()
+                    for attribute in ('asciiTheme','hAnsiTheme','eastAsiaTheme','cstheme'):fonts.attrib.pop(qn('w:'+attribute),None)
+                    for attribute in ('ascii','hAnsi','eastAsia','cs'):fonts.set(qn('w:'+attribute),normal.font.name)
+            document.save(path);return path
         if fmt=='pdf':
             try:
                 from reportlab.lib.pagesizes import A4,landscape
@@ -655,7 +682,12 @@ def _export_anticollision_single(title: str,payload: dict[str,Any],fmt: str,suff
             def cell(value):return Paragraph(escape(_safe_value(value)),styles['Normal'])
             widths=[document.width/len(headers)]*len(headers)
             table=LongTable([[cell(_field_label(h,'anti_collision_scan')) for h in headers]]+[[cell(row.get(h)) for h in headers] for row in scan_rows],colWidths=widths,repeatRows=1,splitInRow=1)
-            table.setStyle(TableStyle([('GRID',(0,0),(-1,-1),.35,colors.grey),('BACKGROUND',(0,0),(-1,0),colors.HexColor('#EAF0F6')),('VALIGN',(0,0),(-1,-1),'TOP')]));story.extend([table,PageBreak(),Paragraph(section_names[2],styles['Heading2']),Image(str(sf_figure),width=500,height=390),PageBreak(),Paragraph(section_names[3],styles['Heading2']),Image(str(horizontal_figure),width=500,height=390)])
+            def figure(path):
+                from PIL import Image as PillowImage
+                with PillowImage.open(path) as source:w,h=source.size
+                scale=min(500/w,(document.height-60)/h)
+                return Image(str(path),width=w*scale,height=h*scale)
+            table.setStyle(TableStyle([('GRID',(0,0),(-1,-1),.35,colors.grey),('BACKGROUND',(0,0),(-1,0),colors.HexColor('#EAF0F6')),('VALIGN',(0,0),(-1,-1),'TOP')]));story.extend([table,PageBreak(),Paragraph(section_names[2],styles['Heading2']),figure(sf_figure),PageBreak(),Paragraph(section_names[3],styles['Heading2']),figure(horizontal_figure)])
             document.build(story);return path
         path.write_text(json.dumps({'title':title,'payload':snapshot,'sections':section_names},ensure_ascii=False,indent=2),encoding='utf-8')
         return path
@@ -953,7 +985,7 @@ def export_report(title: str, payload: dict[str, Any], file_format: str) -> Path
             if isinstance(profile, (list, tuple)) and profile and ('report_sections' not in payload or 'collision' in payload['report_sections']):
                 curve = Path(tempfile.NamedTemporaryFile(suffix=".svg", delete=False).name)
                 members.append(curve)
-                _write_svg_curve(curve, "防碰扫描曲线", profile, "md", ["center_distance", "horizontal_distance", "normal_distance", "sf"])
+                _write_svg_curve(curve, "防碰扫描曲线", profile, "md", ["center_distance", "sf"])
                 archive.write(curve, arcname="collision-profile.svg")
             segments = payload.get("segments")
             if isinstance(segments, (list, tuple)) and segments and ('report_sections' not in payload or 'trajectory' in payload['report_sections']):

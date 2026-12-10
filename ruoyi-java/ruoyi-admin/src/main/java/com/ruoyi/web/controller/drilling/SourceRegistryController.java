@@ -2409,6 +2409,31 @@ public class SourceRegistryController {
     return rows.isEmpty() ? Map.of() : rows.get(0);
   }
 
+  private String taskSettingsKey(Long wellGroupId,String task,Long wellboreId,String scene){
+    if(!Set.of("anticollision","replanning","prediction").contains(task))throw new IllegalArgumentException("无效任务");
+    if(wellboreId==null||db.queryForObject("SELECT COUNT(*) FROM drilling_well_group_wellbore WHERE well_group_id=? AND wellbore_id=?",Integer.class,wellGroupId,wellboreId)!=1)
+      throw new IllegalArgumentException("井眼不属于所选井组");
+    if(!Set.of("DEFAULT","PENDING","DEVIATION","COLLISION").contains(scene))throw new IllegalArgumentException("任务场景无效");
+    String key="cfg:"+org.apache.commons.codec.digest.DigestUtils.sha256Hex(task+":"+wellboreId+":"+scene).substring(0,28);
+    return key;
+  }
+
+  @GetMapping("/task-settings/{task}")
+  @RequiresPermissions("drilling:wellGroup:view")
+  public Map<String,Object> taskSettings(@PathVariable Long wellGroupId,@PathVariable String task,@RequestParam Long wellboreId,@RequestParam(defaultValue="DEFAULT") String scene){
+    read(wellGroupId);String key=taskSettingsKey(wellGroupId,task,wellboreId,scene);
+    var rows=db.queryForList("SELECT payload_json FROM drilling_workspace_draft WHERE well_group_id=? AND user_id=? AND task_type=?",wellGroupId,ShiroUtils.getUserId(),key);
+    return rows.isEmpty()?Map.of():obj(rows.get(0).get("payload_json"));
+  }
+
+  @PutMapping("/task-settings/{task}")
+  @RequiresPermissions("drilling:wellGroup:view")
+  public void saveTaskSettings(@PathVariable Long wellGroupId,@PathVariable String task,@RequestParam Long wellboreId,@RequestParam(defaultValue="DEFAULT") String scene,@RequestBody Map<String,Object> settings){
+    write(wellGroupId);String key=taskSettingsKey(wellGroupId,task,wellboreId,scene);
+    if(JSON.toJSONBytes(settings).length>65536)throw new IllegalArgumentException("任务配置内容过大");
+    db.update("INSERT INTO drilling_workspace_draft(well_group_id,user_id,task_type,title,payload_json) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE payload_json=VALUES(payload_json),update_time=NOW()",wellGroupId,ShiroUtils.getUserId(),key,task,JSON.toJSONString(settings));
+  }
+
   @PutMapping("/workspace/{task}")
   @RequiresPermissions("drilling:wellGroup:view")
   public void saveDraft(

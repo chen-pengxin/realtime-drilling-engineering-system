@@ -58,14 +58,14 @@
       <el-form-item label="读取参数说明"><div class="connection-help">间隔默认 1 s：流式连接按此周期提取已收到的记录，不重复建立连接；轮询来源按此周期读取更新。超时默认 5 s；每批默认 500 条，最多 2000 条。乱序窗口默认 3 m，按测深处理，不是等待秒数；井深回退的乱序测点自动隔离并标注，不写入正式轨迹。</div></el-form-item>
     </el-form><template #footer><el-button @click="visible=false">取消</el-button><el-button type="primary" :loading="saving" @click="save">确定</el-button></template>
   </ResizableDialog>
-  <ResizableDialog :model-value="!!detail" title="连接器详情" width="1000px" class="drilling-dialog" @update:model-value="value=>{if(!value)detail=null}" @close="detail=null"><RecordDetails v-if="detail" :value="detail" /></ResizableDialog>
+  <ResizableDialog :model-value="!!detail" title="连接器详情" width="1000px" class="drilling-dialog" @update:model-value="value=>{if(!value)detail=null}" @close="detail=null"><template v-if="detail"><RecordDetails :value="detail"/><h3>运行日志</h3><RecordDetails :value="runRows"/><pagination :total="runTotal" v-model:page="runPage" v-model:limit="runSize" :page-sizes="[10,20,50,100]" @pagination="loadRuns"/></template></ResizableDialog>
 </template>
 <script setup>
 import ResizableDialog from '@/components/ResizableDialog.vue'
 import WellboreSelect from '@/views/drilling/layout/WellboreSelect.vue'
 import {computed,onUnmounted,ref,watch} from 'vue'
 import {ElMessage,ElMessageBox} from 'element-plus'
-import {centerAction,centerGet} from '@/api/drillingCenters'
+import {centerAction,centerGet,connectorRuns} from '@/api/drillingCenters'
 import {listWellbores} from '@/api/drillingRegistry'
 import {useDrillingContext} from '../../composables/useDrillingContext'
 import CenterList from '../shared/CenterList.vue'
@@ -87,7 +87,9 @@ function onTypeChange(type){form.value.config.witsmlProtocol='XML_HTTP';form.val
 async function save(){if(!await formRef.value.validate().catch(()=>false))return;saving.value=true;try{await centerAction('connectors',wellGroupId.value,'',form.value);visible.value=false;ElMessage.success('连接器已保存');await list.value.load()}finally{saving.value=false}}
 async function state(action,rows,id,reload){try{await ElMessageBox.confirm(`确认${action==='enable'?'启用':'停用'}所选 ${rows.length} 个连接器？`,'操作确认',{type:'warning'});busy.value=true;await centerAction('connectors',id,'state',{action,ids:rows.map(x=>x.record_key)});ElMessage.success('状态已更新');await reload()}catch(e){if(!['cancel','close'].includes(e))console.error(e)}finally{busy.value=false}}
 async function poll(rows,id,reload){busy.value=true;try{const r=await centerAction('connectors',id,'poll',{ids:rows.map(x=>x.record_key)});const failures=r.results.filter(x=>!['SUCCESS','OBSERVING','NO_DATA'].includes(x.outcome));if(failures.length)ElMessage.warning(`${failures.length} 个连接器未完成读取，请查看状态及接入记录`);else ElMessage.success('读取完成');await reload()}finally{busy.value=false}}
-async function show(row,id){detail.value=await centerGet('connectors',id,row.record_key)}
+const runRows=ref([]),runTotal=ref(0),runPage=ref(1),runSize=ref(20),runScope=ref(null)
+async function loadRuns(){const scope=runScope.value;if(!scope)return;const page=await connectorRuns(scope.field,scope.id,{pageNum:runPage.value,pageSize:runSize.value});if(runScope.value!==scope)return;runRows.value=page.rows;runTotal.value=page.total}
+async function show(row,id){runScope.value={field:id,id:row.record_key};runPage.value=1;runRows.value=[];runTotal.value=0;const data=await centerGet('connectors',id,row.record_key);delete data.runs;detail.value=data;await loadRuns()}
 // Refresh operational state without clearing selections while the user is preparing a batch.
 const timer=setInterval(()=>{if(!visible.value&&!busy.value&&!list.value?.selected?.length)list.value?.load()},30000)
 onUnmounted(()=>clearInterval(timer))
