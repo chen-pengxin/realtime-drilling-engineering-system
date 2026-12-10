@@ -8,6 +8,7 @@ import numpy as np
 from .package.src.attitude.predict_api import Online
 from .package.src.attitude import data as D,pipeline as P
 from .package.src.attitude.extrapolate import hits
+from .package.src.attitude.plan import Plan
 from app.shared.trajectory.min_curvature import compute_minimum_curvature
 
 BASE=Path(__file__).parent/'package'
@@ -31,6 +32,21 @@ def canonical_stations(values):
  if len(rows)<4:raise ValueError('姿态预测至少需要4个有效测点')
  if any(b['md']<=a['md'] for a,b in zip(rows,rows[1:])):raise ValueError('测点必须按井深严格递增，重复或乱序请先清洗')
  return rows
+
+PLAN_FIELDS=('md','inclination','azimuth','tvd','north','east')
+
+def design_rows(values):
+ return [tuple(float(row[k]) for k in PLAN_FIELDS)+(float(row.get('dogleg') or 0),) for row in values or [] if all(row.get(k) is not None for k in PLAN_FIELDS)]
+
+def design_plan(design):
+ """Same rule as the supplied training wells: a design needs at least three distinct depths."""
+ rows=(design or {}).get('rows') or []
+ if any(not math.isfinite(v) for row in rows for v in row):raise ValueError('设计轨迹含无效数值')
+ return Plan(rows,design.get('target_md')) if len({row[0] for row in rows})>=3 else None
+
+def training_record(saved):
+ """Files written before designs were kept hold only the station list."""
+ return (saved,None) if isinstance(saved,list) else (saved['stations'],saved.get('design'))
 
 class Runtime:
  def __init__(self,state_root=None):
@@ -104,9 +120,7 @@ class Runtime:
   if horizons[0]<0 or horizons[-1]>1000:raise ValueError('预测步长超出允许范围')
   with self.lock:version=payload.get('model_version') or self.manifest()['active']
   if version not in self.manifest()['versions']:raise ValueError('模型版本未登记')
-  plan=[]
-  for row in payload.get('design_stations') or []:
-   if all(row.get(k) is not None for k in ('md','inclination','azimuth','tvd','north','east')):plan.append(tuple(float(row[k]) for k in ('md','inclination','azimuth','tvd','north','east'))+(float(row.get('dogleg') or 0),))
+  plan=design_rows(payload.get('design_stations'))
   operations=[]
   for r in payload.get('drilling_parameters') or []:
    if r.get('md') is not None and float(r['md'])<=bit:operations.append((float(r['md']),*[float(r[k]) if r.get(k) is not None else np.nan for k in ('wob','rpm','flow_rate')]))
@@ -132,9 +146,9 @@ class Runtime:
    result['control_end_pose']=next((p for p in points if abs(p['md']-result['prediction_window']['control_end_md'])<1e-6),None)
    result['trend_end_pose']=next((p for p in points if abs(p['md']-result['prediction_window']['trend_end_md'])<1e-6),None)
   if payload.get('auto_incremental_training') is True:
-   self.schedule(known,payload,version)
+   self.schedule(known,payload,version,{'rows':plan,'target_md':payload.get('design_target_md')})
   result['training']=self.status()['training'];return result
- def schedule(self,rows,payload,parent):
+ def schedule(self,rows,payload,parent,design=None):
   key=str(payload.get('wellbore_id') or payload.get('well_name') or 'system');policy=payload.get('training_policy') or {};minimum=int(policy.get('minimumNewSamples',10000));interval=float(policy.get('intervalSeconds',300));through=rows[-1]['md']
   with self.lock:
    m=self.manifest();cursors=m.setdefault('training_cursors',{});cursor=cursors.get(key,{});job=self.jobs.get(key,{})
@@ -153,29 +167,29 @@ class Runtime:
    if (count<minimum and not revised) or len(rows)<10:return
    if not due and not revised and not stale_running:return
    cursor['training_status']='RUNNING';cursor['training_message']=None;cursor['checked_at']=now;cursors[key]=cursor;self.save(m)
-   self.jobs[key]={'status':'RUNNING','parent_version':parent,'through_md':through,'checked_at':time.time()};self.pool.submit(self.train,key,copy.deepcopy(rows),parent,dict(policy))
- def train(self,key,rows,parent,policy):
+   self.jobs[key]={'status':'RUNNING','parent_version':parent,'through_md':through,'checked_at':time.time()};self.pool.submit(self.train,key,copy.deepcopy(rows),parent,dict(policy),copy.deepcopy(design))
+ def train(self,key,rows,parent,policy,design=None):
   start=time.perf_counter()
   try:
    model=self.model(parent).m;allw=D.load_wells64();old={};manifest=self.manifest()
    for name in model.wells_tr:
     if name in allw:old[name]=allw[name]
     elif name in manifest.get('training_wells',{}):
-     path=self.root/manifest['training_wells'][name];saved=json.loads(path.read_text());old[name]=D.Well(name,*zip(*[(r['md'],r['inclination'],r['azimuth']) for r in saved]))
+     path=self.root/manifest['training_wells'][name];saved,saved_design=training_record(json.loads(path.read_text()));old[name]=D.Well(name,*zip(*[(r['md'],r['inclination'],r['azimuth']) for r in saved]),plan=design_plan(saved_design))
     else:raise ValueError('缺少父模型历史训练井：'+name+'；禁止悄悄丢弃历史增量数据')
    if len(old)<2:raise ValueError('缺少父模型的历史训练井，禁止用单井覆盖原模型')
-   name='system-'+key;arr=[(r['md'],r['inclination'],r['azimuth']) for r in rows];new=D.Well(name,*zip(*arr));cut=max(5,int(len(rows)*(1-float(policy.get('validationRatio',.2)))));prefix=D.Well(name,*zip(*arr[:cut]));cases=D.build_T2({name:new});mask=cases.D>=arr[cut-1][0];validation=cases.take(mask)
+   name='system-'+key;arr=[(r['md'],r['inclination'],r['azimuth']) for r in rows];plan=design_plan(design);new=D.Well(name,*zip(*arr),plan=plan);cut=max(5,int(len(rows)*(1-float(policy.get('validationRatio',.2)))));prefix=D.Well(name,*zip(*arr[:cut]),plan=plan);cases=D.build_T2({name:new});mask=cases.D>=arr[cut-1][0];validation=cases.take(mask)
    if len(validation)<3:raise ValueError('尚无足够成熟的留出标签，等待更多实测数据')
    hp=dict(model.hp);hp['device']='cpu';hp['nthread']=1
    if 'rounds' in policy:hp['rounds']=max(2,min(1000,int(policy['rounds'])))
    shadow=P.AttitudeModel(model.name,hp,False,model.mech_prm).fit(D.build_T2({**old,name:prefix}))
    def score(m):
     out=m.predict(validation);return float(hits(validation,out['inc'],out['azi'])[0].mean())
-   before,after=score(model),score(shadow);passed=after+1e-12>=before-float(policy.get('maximumRegressionMargin',0));child=P.AttitudeModel(model.name,hp,False,model.mech_prm).fit(D.build_T2({**old,name:new}));version='attitude-'+uuid.uuid4().hex;directory=self.root/version;directory.mkdir(parents=True);weight=directory/'model.pkl';child.save(str(weight));metrics={'parent_hit_rate':before,'candidate_hit_rate':after,'validation_samples':len(validation),'chronological_cut_md':arr[cut-1][0],'new_observed_through_md':rows[-1]['md'],'passed':passed,'seconds':round(time.perf_counter()-start,3),'update_method':'历史训练井与新增实测样本合并重训，不是旧树续训'}
+   before,after=score(model),score(shadow);passed=after+1e-12>=before-float(policy.get('maximumRegressionMargin',0));child=P.AttitudeModel(model.name,hp,False,model.mech_prm).fit(D.build_T2({**old,name:new}));version='attitude-'+uuid.uuid4().hex;directory=self.root/version;directory.mkdir(parents=True);weight=directory/'model.pkl';child.save(str(weight));metrics={'parent_hit_rate':before,'candidate_hit_rate':after,'validation_samples':len(validation),'chronological_cut_md':arr[cut-1][0],'new_observed_through_md':rows[-1]['md'],'passed':passed,'design_used':plan is not None,'seconds':round(time.perf_counter()-start,3),'update_method':'历史训练井与新增实测样本合并重训，不是旧树续训'}
    with self.lock:
     m=self.manifest();activate=passed and m['active']==parent and policy.get('autoActivate',True);m['versions'][version]={'parent':parent,'status':'ACTIVE' if activate else 'CANDIDATE','sha256':hashlib.sha256(weight.read_bytes()).hexdigest(),'created_at':time.strftime('%Y-%m-%dT%H:%M:%S'),'metrics':metrics}
     if activate:m['versions'][parent]['status']='HISTORY';m['active']=version
-    relative='training-data/'+hashlib.sha256(name.encode()).hexdigest()+'.json';data_path=self.root/relative;data_path.parent.mkdir(parents=True,exist_ok=True);data_path.write_text(json.dumps(rows,ensure_ascii=False,allow_nan=False));m.setdefault('training_wells',{})[name]=relative
+    relative='training-data/'+hashlib.sha256(name.encode()).hexdigest()+'.json';data_path=self.root/relative;data_path.parent.mkdir(parents=True,exist_ok=True);data_path.write_text(json.dumps({'stations':rows,'design':design if plan is not None else None},ensure_ascii=False,allow_nan=False));m.setdefault('training_wells',{})[name]=relative
     m.setdefault('training_cursors',{})[key]={'through_md':rows[-1]['md'],'checked_at':time.time(),'content_hash':hashlib.sha256(json.dumps([(r['md'],r['inclination'],r['azimuth']) for r in rows]).encode()).hexdigest(),'pending_new_samples':0,'pending_through_md':rows[-1]['md'],'training_status':'SUCCEEDED' if passed else 'CANDIDATE','training_message':None};self.save(m);self.jobs[key]={'status':'SUCCEEDED' if passed else 'CANDIDATE','version':version,'new_samples':0,'through_md':rows[-1]['md'],**metrics}
   except Exception as error:
    with self.lock:
