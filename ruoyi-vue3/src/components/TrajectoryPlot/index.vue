@@ -1,6 +1,7 @@
-<template><div class="trajectory-plot"><div ref="el" class="plot-canvas"/><el-empty v-if="!visibleTrajectories.length" description="暂无所选版本的轨迹数据" :image-size="50"/><div v-if="error" class="plot-error">{{error}}</div></div></template>
+<template><div class="trajectory-plot" :data-selected-md="selection?.md" :data-selected-pair="selection?.pair_key"><div ref="el" class="plot-canvas"/><el-empty v-if="!visibleTrajectories.length" description="暂无所选版本的轨迹数据" :image-size="50"/><div v-if="error" class="plot-error">{{error}}</div></div></template>
 <script setup>
 import {referenceFocusPoint,localFocusPoints,paddedRange} from '@/utils/trajectoryFocus'
+import {scanPoint,scanFrame} from '@/utils/collisionScanGeometry'
 import {trajectoryPlotUnits} from '@/utils/plotUnits'
 import {displayQuantity} from '@/utils/engineeringUnits'
 import {useDrillingContext} from '@/views/drilling/composables/useDrillingContext'
@@ -14,8 +15,8 @@ import useTrajectoryAppearance from '@/views/drilling/composables/useTrajectoryA
 import {simplifyTrajectory,batchNeighborTraces,legendVisibility} from '@/utils/trajectoryRendering'
 import {cameraAtAzimuth,sectionAzimuth,sameAzimuth} from '@/utils/trajectoryCamera'
 import {createPlotScheduler} from '@/utils/plotScheduler'
-const props=defineProps({trajectories:{type:Array,default:()=>[]},view:{type:String,default:'3d'},azimuth:{type:Number,default:0},camera:{type:Object,default:null},markers:{type:Boolean,default:true},showTargets:{type:Boolean,default:false},showStartPoint:{type:Boolean,default:false},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},hidden:{type:Array,default:()=>[]},targetMds:{type:Array,default:()=>[]},targetPoints:{type:Array,default:()=>[]},nearestPair:{type:Object,default:null},riskSegments:{type:Array,default:()=>[]}})
-const emit=defineEmits(['visibility-change','camera-change'])
+const props=defineProps({trajectories:{type:Array,default:()=>[]},view:{type:String,default:'3d'},azimuth:{type:Number,default:0},camera:{type:Object,default:null},selection:{type:Object,default:null},markers:{type:Boolean,default:true},showTargets:{type:Boolean,default:false},showStartPoint:{type:Boolean,default:false},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},hidden:{type:Array,default:()=>[]},targetMds:{type:Array,default:()=>[]},targetPoints:{type:Array,default:()=>[]},nearestPair:{type:Object,default:null},riskSegments:{type:Array,default:()=>[]}})
+const emit=defineEmits(['visibility-change','camera-change','point-select'])
 const el=ref(),error=ref('');let P,observer,theme,serial=0,disposed=false,renderedIdentity='',fullView=null
 let currentCamera=props.camera&&sameAzimuth(sectionAzimuth(props.camera),props.azimuth)?props.camera:cameraAtAzimuth(props.azimuth,props.camera),lastCameraAzimuth=null,cameraTimer=null,pendingCamera=null
 function publishCamera(){cameraTimer=null;if(!pendingCamera||disposed)return;currentCamera=pendingCamera;pendingCamera=null;lastCameraAzimuth=sectionAzimuth(currentCamera,props.azimuth);emit('camera-change',{camera:currentCamera,azimuth:lastCameraAzimuth})}
@@ -34,7 +35,7 @@ const point=p=>Array.isArray(p)?{north:p[0],east:p[1],tvd:p[2]}:p
 const risks=riskColors
 async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!disposed)error.value='图形组件加载失败，请刷新重试：'+e.message;return;}if(disposed||n!==serial||!el.value?.isConnected)return;const palette=chartPalette();const a=props.azimuth*Math.PI/180;const reference=props.trajectories.find(t=>trajectoryCategory(t).role==='REFERENCE');const first=point(reference?.points?.[0]||props.trajectories[0]?.points?.[0]||{}),frame=reference?.reference||{};const origin={north:frame.wellhead_north??frame.origin_north??first.north??0,east:frame.wellhead_east??frame.origin_east??first.east??0,tvd:0};let traces=[],riskTraces=[],annotations=[],shapes=[];const riskSegments=mergeRiskSegments(props.riskSegments)
  let targetLabelIndex=0
- props.trajectories.filter(t=>(t.points||[]).length).forEach((t,i)=>{const sourcePoints=insertRiskBoundaries((t.points||[]).map(point),riskSegments);const trackTargets=trajectoryTargets(t,props.targetPoints);const trackMds=trackTargets.map(target=>Number(target.md)).filter(Number.isFinite);const requiredMds=[...(t.key_mds||[]),...(t.segment_endpoints||[]),...(t.segmentEndpointMds||[]),...trackMds,...riskSegments.flatMap(s=>[s.start_md,s.end_md])];const points=simplifyTrajectory(sourcePoints,.02,requiredMds);const style=appearance.styleFor(t),c=style.color;const coords=points.map(p=>props.view==='horizontal'?[p.east-(origin.east||0),p.north-(origin.north||0)]:props.view==='vertical'?[(p.north-(origin.north||0))*Math.cos(a)+(p.east-(origin.east||0))*Math.sin(a),p.tvd-(origin.tvd||0)]:[p.north-(origin.north||0),p.east-(origin.east||0),p.tvd-(origin.tvd||0)]);
+ props.trajectories.filter(t=>(t.points||[]).length).forEach((t,i)=>{const sourcePoints=insertRiskBoundaries((t.points||[]).map(point),riskSegments);const trackTargets=trajectoryTargets(t,props.targetPoints);const trackMds=trackTargets.map(target=>Number(target.md)).filter(Number.isFinite);const requiredMds=[...(t.key_mds||[]),...(t.segment_endpoints||[]),...(t.segmentEndpointMds||[]),...trackMds,...(props.selection?[Number(props.selection.md)]:[]),...riskSegments.flatMap(s=>[s.start_md,s.end_md])];const points=simplifyTrajectory(sourcePoints,.02,requiredMds);const style=appearance.styleFor(t),c=style.color;const coords=points.map(p=>props.view==='horizontal'?[p.east-(origin.east||0),p.north-(origin.north||0)]:props.view==='vertical'?[(p.north-(origin.north||0))*Math.cos(a)+(p.east-(origin.east||0))*Math.sin(a),p.tvd-(origin.tvd||0)]:[p.north-(origin.north||0),p.east-(origin.east||0),p.tvd-(origin.tvd||0)]);
  const {role,type}=trajectoryCategory(t);const design=type==='DESIGN'||type==='PLANNED';
  // The source trajectory may contain dense stations for interpolation.  A
  // marker is meaningful only at a design node/segment endpoint; measured and
@@ -57,7 +58,7 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
  const markerKeys=new Set(keyMds);if(!markerKeys.size)for(const md of (metadataKeys.size?metadataKeys:fallbackKeys))markerKeys.add(md)
  const markerSizes=points.map(p=>!props.markers||!design?0:(markerKeys.has(Number(p.md))?style.nodeSize:0));const markerSymbols=points.map(()=>'circle');const hasMarkers=markerSizes.some(v=>v>0);
  const fullName=t.label||`轨迹 ${i+1}`,name=fullName.length>24?`${fullName.slice(0,12)}…${fullName.slice(-9)}`:fullName
- const base={type:plotType.value,name,legendgroup:String(t.id??i),_neighbor:role==='NEIGHBOR',_trajectoryIds:[String(t.id??i)],visible:props.hidden.includes(String(t.id??i))?'legendonly':true,mode:hasMarkers?'lines+markers':'lines',opacity:style.opacity,line:{color:c,width:style.width,dash:style.dash},marker:{size:markerSizes,color:c,symbol:markerSymbols,line:{color:c,width:1}},x:coords.map(p=>p[0]),y:coords.map(p=>p[1]),customdata:points.map(p=>[p.md??null,p.inclination??null,p.azimuth??null,p.tvd,fullName,targetKeys.has(Number(p.md))?'靶点':'']),hovertemplate:'%{customdata[4]}<br>测深 %{customdata[0]:.2f} m<br>井斜角 %{customdata[1]:.2f}° 方位角 %{customdata[2]:.2f}°<br>垂深 %{customdata[3]:.2f} m<br>%{customdata[5]}<extra></extra>'};if(props.view==='3d')base.z=coords.map(p=>p[2]);traces.push(base)
+ const base={type:plotType.value,name,legendgroup:String(t.id??i),_neighbor:role==='NEIGHBOR',_surveyVersionId:t.survey_version_id,_role:role,_trajectoryIds:[String(t.id??i)],visible:props.hidden.includes(String(t.id??i))?'legendonly':true,mode:hasMarkers?'lines+markers':'lines',opacity:style.opacity,line:{color:c,width:style.width,dash:style.dash},marker:{size:markerSizes,color:c,symbol:markerSymbols,line:{color:c,width:1}},x:coords.map(p=>p[0]),y:coords.map(p=>p[1]),customdata:points.map(p=>[p.md??null,p.inclination??null,p.azimuth??null,p.tvd,fullName,targetKeys.has(Number(p.md))?'靶点':'',p.md,t.survey_version_id,{north:p.north,east:p.east,tvd:p.tvd}]),hovertemplate:'%{customdata[4]}<br>测深 %{customdata[0]:.2f} m<br>井斜角 %{customdata[1]:.2f}° 方位角 %{customdata[2]:.2f}°<br>垂深 %{customdata[3]:.2f} m<br>%{customdata[5]}<extra></extra>'};if(props.view==='3d')base.z=coords.map(p=>p[2]);traces.push(base)
  if(props.showStartPoint&&coords.length){
   const start=coords[0],startTrace={type:plotType.value,mode:'markers+text',name:`${fullName} · 起始点`,legendgroup:String(t.id??i),showlegend:false,visible:base.visible,x:[start[0]],y:[start[1]],text:['起始点'],textposition:'bottom right',marker:{color:c,size:props.view==='3d'?5:9,symbol:'circle-open',line:{color:c,width:1.5}},hoverinfo:'skip'}
   if(props.view==='3d')startTrace.z=[start[2]]
@@ -87,6 +88,24 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
  if(role==='REFERENCE'&&['ACTUAL','DESIGN','PLANNED','PREDICTED'].includes(type))for(const seg of riskSegments){const pts=points.filter(p=>p.md>=seg.start_md&&p.md<=seg.end_md);if(!pts.length)continue;const idx=points.indexOf(pts[0]);const sub=coords.slice(idx,idx+pts.length);riskTraces.push({...base,_neighbor:false,_riskLevel:seg.risk_level,mode:pts.length===1?'markers':'lines',opacity:1,x:sub.map(p=>p[0]),y:sub.map(p=>p[1]),...(props.view==='3d'?{z:sub.map(p=>p[2])}:{}),customdata:base.customdata.slice(idx,idx+pts.length),marker:{...base.marker,color:risks[seg.risk_level],size:pts.length===1?3:0},hovertemplate:`${riskLabels[seg.risk_level]||seg.risk_level}<br>${base.hovertemplate}`,name:`${riskLabels[seg.risk_level]||seg.risk_level} 测深 ${seg.start_md}–${seg.end_md}`,line:{color:risks[seg.risk_level]||c,width:Math.max(style.width+.25,props.view==='3d'?1.65:1.35),dash:'solid'},showlegend:false})}
  })
  traces.push(...riskTraces)
+ // Keep the selected scan pair in canonical coordinates across all projections.
+ const selected=props.selection
+ if(selected){
+  const ref=scanPoint(selected.reference||selected.reference_point),neighbor=scanPoint(selected.neighbor||selected.neighbor_point)
+  const selectedTrack=props.trajectories.find(t=>String(t.survey_version_id)===String(selected.neighbor_survey_version_id)),referenceTrack=props.trajectories.find(t=>trajectoryCategory(t).role==='REFERENCE')
+  const visible=t=>t&&!props.hidden.includes(String(t.id))
+  const points=[visible(referenceTrack)?ref:null,visible(selectedTrack)?neighbor:null].filter(Boolean)
+  const project=p=>props.view==='horizontal'?[p.east-origin.east,p.north-origin.north]:props.view==='vertical'?[(p.north-origin.north)*Math.cos(a)+(p.east-origin.east)*Math.sin(a),p.tvd]:[p.north-origin.north,p.east-origin.east,p.tvd]
+  if(points.length){const coords=points.map(project);traces.push({type:plotType.value,mode:'lines+markers',name:'选中扫描井对',_scanSelection:true,x:coords.map(p=>p[0]),y:coords.map(p=>p[1]),...(props.view==='3d'?{z:coords.map(p=>p[2])}:{}),marker:{color:'#0d9488',size:props.view==='3d'?6:10,symbol:'diamond'},line:{color:'#0d9488',width:3,dash:'dash'},showlegend:false,hovertemplate:`选中扫描点<br>正钻井测深 ${Number(selected.md).toFixed(2)} m<extra></extra>`})}
+  const frame=scanFrame(props.trajectories,selected.md),radius=Number(selected.safety_radius)
+  if(props.view==='3d'&&ref&&frame&&radius>0&&visible(referenceTrack)){
+   const coordinates=[],half=Math.max(5,Math.min(25,radius*2))
+   const ring=(axial,angle)=>project({north:ref.north+axial*frame.tangent[0]+radius*(Math.cos(angle)*frame.right[0]+Math.sin(angle)*frame.high[0]),east:ref.east+axial*frame.tangent[1]+radius*(Math.cos(angle)*frame.right[1]+Math.sin(angle)*frame.high[1]),tvd:ref.tvd+axial*frame.tangent[2]+radius*(Math.cos(angle)*frame.right[2]+Math.sin(angle)*frame.high[2])})
+   for(const axial of [-half,0,half]){for(let i=0;i<=48;i++)coordinates.push(ring(axial,i*Math.PI/24));coordinates.push([null,null,null])}
+   for(let i=0;i<8;i++){coordinates.push(ring(-half,i*Math.PI/4),ring(half,i*Math.PI/4),[null,null,null])}
+   traces.push({type:'scatter3d',mode:'lines',name:'当前井对等效安全圆柱',_safetyCylinder:true,x:coordinates.map(p=>p[0]),y:coordinates.map(p=>p[1]),z:coordinates.map(p=>p[2]),line:{color:'#ea580c',width:1.5},opacity:.45,hoverinfo:'skip',showlegend:false})
+  }
+ }
  // Plotly only draws an overlay axis when a trace references it. The invisible
  // point duplicates an existing point so the right-hand scale cannot change
  // the trajectory bounds or add a legend item.
@@ -126,9 +145,10 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
  if(selection)selection.object=null
  if(target._fullLayout)P.Fx?.unhover(target)
  await P.react(target,traces,layout,{...plotConfig,modeBarButtons:modeBarButtons(),toImageButtonOptions:{...plotConfig.toImageButtonOptions,format:props.view==='3d'?'png':'svg'}});if(disposed||n!==serial||!target.isConnected){P.purge(target);return}
- renderedIdentity=identity;target.removeAllListeners?.('plotly_relayout');target.removeAllListeners?.('plotly_relayouting');target.on('plotly_relayout',event=>{cameraChanged(event);clearTimeout(cameraTimer);publishCamera()});target.on('plotly_relayouting',cameraChanged);
+ renderedIdentity=identity;await focusSelection();target.removeAllListeners?.('plotly_relayout');target.removeAllListeners?.('plotly_relayouting');target.on('plotly_relayout',event=>{cameraChanged(event);clearTimeout(cameraTimer);publishCamera()});target.on('plotly_relayouting',cameraChanged);
  target.removeAllListeners?.('plotly_legendclick');target.removeAllListeners?.('plotly_legenddoubleclick');
  const change=(event,isolate)=>{const ids=traces[event.curveNumber]?._trajectoryIds;if(ids?.length){emit('visibility-change',legendVisibility(props.hidden,ids,isolate,props.trajectories.map((t,i)=>String(t.id??i))));return false}};
+ target.removeAllListeners?.('plotly_click');target.on('plotly_click',event=>{const hit=event.points?.[0],trace=hit?.data;if(trace?._role&&hit.customdata?.[6]!=null&&Number.isFinite(Number(hit.customdata[6])))emit('point-select',{md:Number(hit.customdata[6]),survey_version_id:hit.customdata[7],role:trace._role,point:hit.customdata[8]})});
  target.on('plotly_legendclick',event=>change(event,false));target.on('plotly_legenddoubleclick',event=>change(event,true));error.value=''}catch(e){if(!disposed)error.value='图形加载失败：'+e.message}
 }
 async function exportImage(format='png'){if(!P||!el.value)throw Error('轨迹图尚未生成');await P.downloadImage(el.value,{format,filename:props.view==='vertical'?'轨迹垂直投影':props.view==='horizontal'?'轨迹水平投影':'轨迹三维视图',width:1400,height:1000})}
@@ -143,6 +163,23 @@ function centeredCamera(){
  const c=JSON.parse(JSON.stringify(renderedCamera()||currentCamera))
  for(const a of ['x','y','z'])c.eye[a]-=c.center?.[a]||0
  c.center={x:0,y:0,z:0};return c
+}
+let lastSelectionFocus=''
+async function focusSelection(){
+ const selection=props.selection
+ if(!selection){lastSelectionFocus='';return}
+ const identity=JSON.stringify([selection.pair_key,selection.md,props.view,props.azimuth,configForm.algorithmDefaults.quantityUnits])
+ if(lastSelectionFocus===identity||!P||!el.value?._fullLayout)return
+ const ref=scanPoint(selection.reference||selection.reference_point),neighbor=scanPoint(selection.neighbor||selection.neighbor_point)
+ if(!ref)return
+ const track=props.trajectories.find(t=>trajectoryCategory(t).role==='REFERENCE'),first=point(track?.points?.[0]||{}),frame=track?.reference||{}
+ const n0=frame.wellhead_north??frame.origin_north??first.north??0,e0=frame.wellhead_east??frame.origin_east??first.east??0,a=props.azimuth*Math.PI/180
+ const display=v=>displayQuantity(v,'length',configForm.algorithmDefaults.quantityUnits||{}),points=[ref,neighbor].filter(Boolean)
+ const coords=points.map(p=>{const n=display(p.north-n0),e=display(p.east-e0),d=display(p.tvd);return props.view==='horizontal'?[e,n]:props.view==='vertical'?[n*Math.cos(a)+e*Math.sin(a),d]:[n,e,d]})
+ const padding=display(Math.max(25,Number(selection.safety_radius||0)*1.5)),range=i=>paddedRange(coords.map(p=>p[i]),padding,props.view==='3d'?i===2:props.view==='vertical'&&i===1)
+ lastSelectionFocus=identity
+ if(props.view==='3d'){const camera=centeredCamera();currentCamera=camera;await P.relayout(el.value,{'scene.xaxis.range':range(0),'scene.yaxis.range':range(1),'scene.zaxis.range':range(2),'scene.xaxis.autorange':false,'scene.yaxis.autorange':false,'scene.zaxis.autorange':false,'scene.camera':camera})}
+ else await P.relayout(el.value,{'xaxis.range':range(0),'yaxis.range':range(1),'yaxis2.range':range(1),'xaxis.autorange':false,'yaxis.autorange':false,'yaxis2.autorange':false})
 }
 async function focusCurrent(){
  if(!P||!el.value?._fullLayout)return
@@ -170,7 +207,7 @@ async function resetFullView(){
 function captureView(){const layout=el.value?.layout;return layout?JSON.parse(JSON.stringify({camera:renderedCamera()||layout.scene?.camera,xRange:layout.xaxis?.range,yRange:layout.yaxis?.range,frame:{width:el.value.parentElement.clientWidth,height:el.value.parentElement.clientHeight}})):null}
 async function restoreView(saved){if(!saved||!P||!el.value)return;if(saved.frame&&props.view!=='3d'){const frame=el.value.parentElement;frame.style.width=`${Math.max(240,saved.frame.width)}px`;frame.style.height=`${Math.max(320,saved.frame.height)}px`;await P.Plots.resize(el.value)}const update=props.view==='3d'?{'scene.camera':saved.camera}:{'xaxis.range':saved.xRange,'yaxis.range':saved.yRange,'yaxis2.range':saved.yRange};P.relayout(el.value,update)}
 defineExpose({focusCurrent,resetFullView,exportImage,imageData,captureView,restoreView,whenRendered:renderer.whenIdle,resize:()=>P?.Plots.resize(el.value)})
-watch(()=>[props.trajectories,props.view,props.markers,props.showTargets,props.showStartPoint,props.grid,props.legend,props.hidden,props.targetMds,props.targetPoints,props.nearestPair,props.riskSegments,appearance.preferences,appearance.engineeringStyles],renderer.request)
+watch(()=>[props.trajectories,props.view,props.markers,props.showTargets,props.showStartPoint,props.grid,props.legend,props.hidden,props.targetMds,props.targetPoints,props.nearestPair,props.riskSegments,props.selection,appearance.preferences,appearance.engineeringStyles],renderer.request)
 watch(()=>props.azimuth,value=>{if(props.view!=='3d'){renderer.request();return}if(lastCameraAzimuth!==null&&sameAzimuth(value,lastCameraAzimuth))return;clearTimeout(cameraTimer);cameraTimer=null;pendingCamera=null;currentCamera=cameraAtAzimuth(value,currentCamera);if(P&&el.value?._fullLayout)P.relayout(el.value,{'scene.camera':currentCamera})})
 let resizeFrame
 function requestResize(){cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{if(!disposed&&el.value?._fullLayout)P.Plots.resize(el.value)})}
