@@ -14,7 +14,7 @@ class AutomationImpactSelectorTest {
   }
 
   @Test void engineeringConfigurationAndRelationshipChangesRefreshTheWholeFieldOnce() {
-    for (String event : List.of("STARTUP", "CONFIG_CHANGED", "SCOPE_CHANGED"))
+    for (String event : List.of("STARTUP", "SCOPE_CHANGED"))
       assertEquals(
           List.of(10L, 20L, 30L),
           AutomationImpactSelector.targets(
@@ -29,4 +29,8 @@ class AutomationImpactSelectorTest {
                 "UNSUPPORTED", "ACTUAL", 10L, List.of(10L, 20L), List.of(20L))
             .isEmpty());
   }
+  @Test void configurationAndModelDefaultsNeverFanOutToHistoricalWells(){
+    for(String event:List.of("CONFIG_CHANGED","MODEL_CHANGED"))assertTrue(AutomationImpactSelector.targets(event,"ACTUAL",10L,List.of(10L,20L),List.of(20L)).isEmpty());
+  }
+
 }

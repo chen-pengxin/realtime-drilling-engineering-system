@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Chooses which active reference wells must be refreshed for a durable input event. */
 final class AutomationImpactSelector {
-  private static final Set<String> FIELD_EVENTS = Set.of("STARTUP", "CONFIG_CHANGED", "SCOPE_CHANGED", "MODEL_CHANGED");
+  private static final Set<String> FIELD_EVENTS = Set.of("STARTUP", "SCOPE_CHANGED");
 
   private AutomationImpactSelector() {}
 

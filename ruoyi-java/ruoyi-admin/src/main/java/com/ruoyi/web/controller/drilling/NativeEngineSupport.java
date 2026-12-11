@@ -392,7 +392,7 @@ public class NativeEngineSupport {
     synchronized (confirmationCache) {
       confirmationCache.entrySet().removeIf(entry -> entry.getKey().startsWith(wellGroupId + ":" + ShiroUtils.getUserId() + ":"));
     }
-    if(automation!=null)automation.policyChanged(wellGroupId);
+    // Confirmation records review only; it does not submit calculation work.
   }
 
   static String automationPolicyHash(Map<String,Object> defaults){

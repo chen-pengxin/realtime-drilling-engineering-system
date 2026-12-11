@@ -3,18 +3,40 @@ package com.ruoyi.web.controller.drilling;
 import java.math.BigDecimal;
 import java.util.*;
 
-/** Numerical identity excludes only documented presentation preferences. */
+/** Compare only the inputs consumed by the requested calculation. */
 final class EngineeringComputationConfig {
   private EngineeringComputationConfig() {}
 
   static Map<String,Object> project(Map<String,Object> defaults,String stage) {
-    var result=new TreeMap<String,Object>(defaults);
-    result.remove("visualization");
+    var result=new TreeMap<String,Object>();
+    var collision=Set.of("engineVersion","scanStep","errorModel","thresholds","neighborSearchMarginM","neighborScreeningMethod","neighborScreeningSegmentLengthM");
+    switch(stage==null?"ALL":stage){
+      case "COLLISION", "PREPARE" -> copy(result,defaults,collision);
+      case "PREDICTION" -> copy(result,defaults,Set.of("engineVersion","prediction"));
+      case "LEARNING" -> copy(result,defaults,Set.of("prediction"));
+      case "PREDICTED_COLLISION", "REPLANNING_ASSESSMENT" -> {
+        copy(result,defaults,collision);copy(result,defaults,Set.of("prediction"));
+        var planning=AutomationInputs.obj(defaults.get("planning"));
+        if(planning.containsKey("deviation"))result.put("deviation",planning.get("deviation"));
+      }
+      case "REPLANNING" -> {copy(result,defaults,collision);copy(result,defaults,Set.of("planning","prediction"));}
+      case "SURVEY" -> copy(result,defaults,Set.of("reference","geomagneticReference","quantityUnits"));
+      default -> {result.putAll(defaults);result.remove("visualization");}
+    }
     removeFields(result,"errorModel",Set.of("ellipsoidColor"));
     // Custom unit definitions also serve file parsing and remain significant.
     removeFields(result,"quantityUnits",Set.of("displayUnits","fieldUnits","doglegIntervalM"));
-    if("COLLISION".equals(stage))result.remove("prediction");
+    if(stage!=null)removeFields(result,"prediction",Set.of("popupAlarmEnabled","soundAlarmEnabled","alarmTone","alertMinimumLevel"));
+    if(stage!=null&&!"LEARNING".equals(stage))removeFields(result,"prediction",Set.of("autoIncrementalTraining","minimumNewSamples","sampleThresholdPolicyVersion","trainingIntervalSeconds","autoActivate"));
+    var prediction=AutomationInputs.obj(result.get("prediction"));
+    if(prediction.containsKey("trajectoryAssessment")){
+      removeFields(prediction,"trajectoryAssessment",Set.of("displayWindows"));
+      result.put("prediction",prediction);
+    }
     return result;
+  }
+  private static void copy(Map<String,Object> target,Map<String,Object> source,Set<String> keys){
+    for(String key:keys)if(source.containsKey(key))target.put(key,source.get(key));
   }
   private static void removeFields(Map<String,Object> result,String key,Set<String> names) {
     if(!(result.get(key) instanceof Map<?,?> raw))return;

@@ -134,11 +134,6 @@ async function refreshCollisionVersion(){
       fromMd.value=Number.isFinite(Number(summary.from_md))?Number(summary.from_md):Number.isFinite(oldMax)?oldMax:null
       toMd.value=Number.isFinite(Number(summary.to_md))?Number(summary.to_md):null
     }
-    const defaults=t.configForm.algorithmDefaults
-    if(taskSettings.ready.value&&(scanMethod.value!==(defaults.errorModel.distanceMethod||'all')||Number(scanStep.value)!==Number(defaults.scanStep||1))){
-      if(completedScanKey!==scanIdentity())await scan(true)
-      lastAutoRefresh.value=new Date().toLocaleTimeString();return
-    }
     const saved=await request({url:`/api/drilling/well-groups/${field}/automation/latest`,params:{wellboreId:bore,knownTaskId:network.value?.task_id,includePredicted:false,includeProfiles:false},silentError:true})
     if(field!==t.wellGroupId.value||bore!==t.boreId.value)return
     if(!t.busy.value&&Number(saved.survey_version_id)===Number(t.versionId.value)&&acceptsCollisionDelivery(network.value,saved.network)){
