@@ -760,7 +760,7 @@ public class SourceRegistryController {
   private Map<String,Object> autoCreateTrajectoryVersion(Long wellGroupId,Map<String,Object> target,Long sourceId,String kind) {
     var entries=SourceRegistrySupport.orderedRows(db.queryForList("SELECT extraction_id,payload_json FROM "+FileSql.CANDIDATES+" drilling_import_candidate WHERE source_id=?",sourceId),"extraction_id");
     Map<String,Object> chosen=null; Long extractionId=null;
-    Long storageWellGroup=db.queryForObject("SELECT well_group_id FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=?",Long.class,sourceId);
+    Long storageWellGroup=sourceReadGroup(sourceId,wellGroupId);
     var review=sourceReview(storageWellGroup,sourceId);var confirmed=obj(review.get("confirmed"));
     Long selectedExtraction=id(confirmed.get("selected_extraction_id"));
     // A design's detailed points are its canonical geometry; its nodes are
@@ -812,7 +812,7 @@ public class SourceRegistryController {
     var identity=SourceImportPolicy.identity(obj(review.get("metadata")),confirmed);
     reference.put("source_business_identity",identity);
     body.put("parentVersionId",parent);body.put("expectedCurrentVersionId",parent);body.put("importMode",mode);body.put("reference",reference);body.put("policy",Map.of("duplicate_tolerance",0.000001,"max_dls_deg_per_30m",30,"remove_anomalies",false));body.put("activate",SourceImportPolicy.activate(identity,confirmed));body.put("label",Objects.toString(identity.get("outcome_name"),""));body.put("businessRevision",Objects.toString(identity.get("business_revision"),""));body.put("note",Objects.toString(confirmed.get("file_revision_reason"),"文件导入自动生成轨迹版本"));body.put("documentRole",Objects.toString(confirmed.get("document_role"),"TRAJECTORY_DATA"));
-    var published=commit(wellGroupId,extractionId,body);
+    var published=commitFromSource(wellGroupId,storageWellGroup,extractionId,body);
     if("DESIGN".equals(kind))for(var entry:entries){var payload=obj(entry.get("payload_json"));if("DESIGN".equals(payload.get("kind"))&&obj(sourceTables.get("locators")).containsValue(payload.get("locator")))sourceContents.imported(entry.get("extraction_id"),published.get("survey_version_id"));}
     return published;
   }
@@ -1236,6 +1236,14 @@ public class SourceRegistryController {
     return rows.get(0);
   }
 
+  private Long sourceReadGroup(Long sourceId,Long preferred){
+    var rows=db.queryForList("SELECT f.* FROM "+FileSql.FILES+" f WHERE f.file_id=? AND f.status='ACTIVE'",sourceId);
+    if(rows.isEmpty())throw new IllegalArgumentException("来源文件不存在");
+    Long group=FileSql.readGroup(db,rows.get(0),preferred);
+    read(group);
+    return group;
+  }
+
   private Map<String,Object> sourceReview(Long wellGroupId, Long sourceId) {
     read(wellGroupId);
     sourceContents.ensure(sourceId);
@@ -1251,6 +1259,7 @@ public class SourceRegistryController {
           wellGroupId, sourceId);
     }
     var result = new LinkedHashMap<String,Object>(rows.get(0));
+    result.put("source_well_group_id",wellGroupId);
     result.put("proposed", obj(result.get("proposed_json") == null ? result.get("metadata_json") : result.get("proposed_json")));
     result.put("confirmed", obj(result.get("confirmed_json")));
     result.remove("proposed_json"); result.remove("confirmed_json");
@@ -1392,12 +1401,12 @@ public class SourceRegistryController {
         item.put("_selected_measurement_locators",selectedMeasurementLocators);
         if(associationIndex++>0)item.put("_skip_shared_import_categories",true);
         item.put("association_confirmed",true);item.put("data_parse_confirmed",true);
-        var result=confirmReview(wellGroupId,sourceId,Map.of("status","CONFIRMED","confirmed",item,"note",text(body,"note","")));saved.add(obj(result.get("confirmed")));if(result.get("publication")!=null)publications.add(result.get("publication"));}
+        var result=confirmReview(sourceReadGroup(sourceId,wellGroupId),sourceId,Map.of("status","CONFIRMED","confirmed",item,"note",text(body,"note","")));saved.add(obj(result.get("confirmed")));if(result.get("publication")!=null)publications.add(result.get("publication"));}
       FileMetadata.assignCommon(db,sourceId,saved);
       FileMetadata.metadata(db,sourceId,saved.get(0));
       confirmed.put("associations",saved);confirmed.put("publication",publications);
       FileRecordStore.confirmation(db,sourceId,confirmed);
-      var result=sourceReview(wellGroupId,sourceId);result.put("publication",publications);confirmationTimings(result,confirmationStarted);return result;
+      var result=sourceReview(sourceReadGroup(sourceId,wellGroupId),sourceId);result.put("publication",publications);confirmationTimings(result,confirmationStarted);return result;
     }
     if ("CONFIRMED".equals(status)) {
       if (!Boolean.TRUE.equals(confirmed.get("association_confirmed")))
@@ -1520,7 +1529,7 @@ public class SourceRegistryController {
       if (confirmed.get(key) != null) confirmationLog.put(key, confirmed.get(key));
     // The review and immutable published versions own the data; a log references them.
     logOperation(wellGroupId, "CONFIRM_SOURCE_REVIEW", confirmationLog);
-    var result=sourceReview(wellGroupId, sourceId);
+    var result=sourceReview(sourceReadGroup(sourceId,wellGroupId), sourceId);
     result.put("publication",confirmed.get("publication"));
     if("CONFIRMED".equals(status))sourceContents.discardAfterCommit(sourceId);
     confirmationTimings(result,confirmationStarted);
@@ -1798,7 +1807,11 @@ public class SourceRegistryController {
 
   private Map<String, Object> previewPayload(
       Long wellGroupId, Long extractionId, Map<String, Object> body) {
-    var entry = extraction(wellGroupId, extractionId);
+    return previewPayload(wellGroupId,wellGroupId,extractionId,body);
+  }
+
+  private Map<String,Object> previewPayload(Long wellGroupId,Long sourceWellGroupId,Long extractionId,Map<String,Object> body){
+    var entry = extraction(sourceWellGroupId, extractionId);
     var payload = obj(entry.get("payload_json"));
     payload.put("extracted_reference",new LinkedHashMap<>(obj(payload.get("reference"))));
     var review = sourceReview(id(entry.get("source_well_group_id")), id(entry.get("source_id")));
@@ -1870,6 +1883,12 @@ public class SourceRegistryController {
       @PathVariable Long wellGroupId,
       @PathVariable Long extractionId,
       @RequestBody Map<String, Object> body) {
+    return commitFromSource(wellGroupId,wellGroupId,extractionId,body);
+  }
+
+  private Map<String,Object> commitFromSource(Long wellGroupId,Long sourceWellGroupId,Long extractionId,Map<String,Object> body){
+    // Block imports keep the original in its staging group until publication
+    // succeeds. Check source access and destination writes independently.
     write(wellGroupId);
     Long bid = id(body.get("wellboreId"));
     writeBore(wellGroupId, bid);
@@ -1878,7 +1897,7 @@ public class SourceRegistryController {
     trajectories.lockWell(well);
     String kind = required(body, "kind", 16), mode = text(body, "importMode", "FULL");
     Long parent = id(body.get("parentVersionId"));
-    var payload = previewPayload(wellGroupId, extractionId, body);
+    var payload = previewPayload(wellGroupId, sourceWellGroupId, extractionId, body);
     String note = text(body, "note", "").trim();
     if (note.length() > 500) throw new IllegalArgumentException("修订说明最长500字");
     if ("RESURVEY".equals(mode) && note.isBlank())
@@ -1903,7 +1922,7 @@ public class SourceRegistryController {
       throw new IllegalArgumentException("存在冲突或非法点，请处理后提交");
     var stations = (List<Map<String, Object>>) calculated.get("stations");
     if (stations == null || stations.size() < 2) throw new IllegalArgumentException("至少需要两个有效测点");
-    var entry = extraction(wellGroupId, extractionId);
+    var entry = extraction(sourceWellGroupId, extractionId);
     var review = sourceReview(id(entry.get("source_well_group_id")), id(entry.get("source_id")));
     if (!"CONFIRMED".equalsIgnoreCase(Objects.toString(review.get("status"), "")))
       throw new IllegalArgumentException("来源资料的自动解析结果尚未完成工程人员确认，不能生成轨迹版本");
