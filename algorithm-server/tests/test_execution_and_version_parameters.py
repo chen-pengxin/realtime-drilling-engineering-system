@@ -147,6 +147,61 @@ def test_parallel_worker_queue_does_not_restart_the_wait_budget():
     assert received[0] <= 0.10
 
 
+def test_resident_timeout_returns_before_replacement_and_recovery_shares_deadline(monkeypatch):
+    import subprocess
+    from app.tasks.replanning import execution
+    starts = []
+    real_popen = subprocess.Popen
+    script = '''import json,sys,time
+time.sleep(float(sys.argv[1]))
+print('{"ready":true}', flush=True)
+for line in sys.stdin:
+    value = json.loads(line)
+    if value.get('hang'): time.sleep(20)
+    print(json.dumps({'result': {'status': 'SUCCESS'}}), flush=True)
+'''
+
+    def spawn(command, **kwargs):
+        # A replacement deliberately has expensive imports/startup.
+        delay = 0 if not starts else .8
+        process = real_popen([sys.executable, '-c', script, str(delay)], **kwargs)
+        starts.append(process)
+        return process
+
+    monkeypatch.setattr(execution.subprocess, 'Popen', spawn)
+    worker = execution._PersistentWorker()
+    try:
+        started = time.monotonic()
+        with pytest.raises(PlanningDeadline):
+            worker.run({'hang': True}, .12)
+        assert time.monotonic() - started < .6
+        assert len(starts) == 1 and worker._process is None
+        assert starts[0].poll() is not None
+
+        started = time.monotonic()
+        with pytest.raises(PlanningDeadline):
+            worker.run({}, .12)
+        assert time.monotonic() - started < .6
+        assert starts[-1].poll() is not None and worker._process is None
+
+        assert worker.run({}, 3)['status'] == 'SUCCESS'
+        assert len(starts) == 3
+    finally:
+        worker._stop()
+
+
+def test_cancelled_resident_recovery_does_not_start_a_process(monkeypatch):
+    import threading
+    from app.tasks.replanning import execution
+    worker = execution._PersistentWorker.__new__(execution._PersistentWorker)
+    worker._lock = threading.Lock()
+    worker._process = None
+    stopped = threading.Event(); stopped.set()
+    monkeypatch.setattr(worker, '_start', lambda *args: pytest.fail('Cancelled request started a worker'))
+    with pytest.raises(execution.PlanningWorkerFailed, match='已停止'):
+        worker.run({}, 1, stopped)
+
+
 def test_real_worker_returns_a_validated_plan():
     point=minimum_curvature_increment(30,20,0,24,2)[0]
     result=_run_worker({'start_md':0,'start_north':0,'start_east':0,'start_tvd':0,'start_inclination':20,'start_azimuth':0,'target':dict(zip(('north','east','tvd'),point)),'native_options':{'trajectory_mode':'arc','n_segments':1,'scene_selection':'MANUAL','planning_scene':'BUILD'}},10)

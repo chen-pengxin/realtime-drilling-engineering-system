@@ -12,6 +12,30 @@ from app.tasks.replanning.standard_constraints import audit_result
 from app.tasks.replanning.trajectory_planning import Target, _solver_outcome
 
 
+@pytest.mark.parametrize('selected,message', [
+    ('ECI feasible archive', 'max_iterations'),
+    ('verified_initial_point', 'Iteration limit reached'),
+])
+def test_retaining_feasible_archive_preserves_iteration_limit(selected, message):
+    report = dict(algorithm='SLSQP_ECI', selected_candidate=selected,
+                  selected_candidate_solver_success=False,
+                  runs=[dict(run=1, message=message, iterations=1, solver_success=False)])
+    result = _solver_outcome(report, True, {'maxiter': 1})
+    assert result['status'] == 'FEASIBLE_NOT_CONVERGED'
+    assert result['feasible_solution'] and not result['solver_converged']
+    assert result['iteration_limit_reached']
+    assert result['stop_reason'] == 'ITERATION_LIMIT'
+
+
+def test_retaining_archive_reports_last_attempt_budget_without_inheriting_success():
+    report = dict(selected_candidate='verified_initial_point', selected_candidate_solver_success=False,
+                  runs=[dict(run=1, objective_calls=2, solver_success=True),
+                        dict(run=2, objective_calls=10, solver_success=False)])
+    result = _solver_outcome(report, True, {'max_function_evaluations': 10})
+    assert result['stop_reason'] == 'FUNCTION_EVALUATION_LIMIT'
+    assert not result['solver_converged']
+
+
 @pytest.mark.parametrize('lengths,stop', [
     ([100., 99.8, 99.6, 99.1], True),
     ([100., 99.7, 99.4, 99.0], False),

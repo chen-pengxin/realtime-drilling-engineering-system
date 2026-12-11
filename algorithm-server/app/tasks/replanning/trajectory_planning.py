@@ -369,14 +369,18 @@ def _solver_outcome(report, feasible, solver_config=None):
     maxseconds = config.get('max_seconds_per_run')
     maxseconds = float(maxseconds) if isinstance(maxseconds, (int, float)) and maxseconds > 0 else None
 
-    message = str((selected_run or {}).get('message', '')).lower()
-    calls = int((selected_run or {}).get('objective_calls') or 0)
-    iterations = int((selected_run or {}).get('iterations') or 0)
-    elapsed = float((selected_run or {}).get('elapsed_seconds') or 0.0)
-    interrupted = bool((selected_run or {}).get('interrupted'))
+    # An archived feasible point can be retained instead of a numbered run.
+    # Its provenance determines convergence; the last attempted run still
+    # determines why optimization stopped.
+    stopping_run = selected_run or (runs[-1] if runs else {})
+    message = str(stopping_run.get('message', '')).lower()
+    calls = int(stopping_run.get('objective_calls') or 0)
+    iterations = int(stopping_run.get('iterations') or 0)
+    elapsed = float(stopping_run.get('elapsed_seconds') or 0.0)
+    interrupted = bool(stopping_run.get('interrupted'))
     iteration_limit = bool(
         'iteration' in message and ('limit' in message or 'maximum' in message)
-    ) or bool(maxiter and iterations >= maxiter and not solver_converged)
+    ) or message == 'max_iterations' or bool(maxiter and iterations >= maxiter and not solver_converged)
     function_limit = bool(maxeval and calls >= maxeval and not solver_converged)
     time_limit = bool(interrupted) or bool(
         maxseconds and elapsed >= maxseconds * 0.995 and not solver_converged
