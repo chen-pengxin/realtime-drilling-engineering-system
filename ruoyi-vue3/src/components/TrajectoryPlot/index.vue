@@ -17,8 +17,8 @@ import {cameraAtAzimuth,sectionAzimuth,sameAzimuth} from '@/utils/trajectoryCame
 import {useTrajectoryLink} from '@/views/drilling/composables/useTrajectoryLink'
 import {viewportFromProjection,projectionViewport,viewportFromCamera,cameraFromViewport,sceneViewportRanges} from '@/utils/trajectoryViewport'
 import {createPlotScheduler} from '@/utils/plotScheduler'
-const props=defineProps({trajectories:{type:Array,default:()=>[]},view:{type:String,default:'3d'},azimuth:{type:Number,default:0},camera:{type:Object,default:null},selection:{type:Object,default:null},markers:{type:Boolean,default:true},showTargets:{type:Boolean,default:false},showStartPoint:{type:Boolean,default:false},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},hidden:{type:Array,default:()=>[]},targetMds:{type:Array,default:()=>[]},targetPoints:{type:Array,default:()=>[]},nearestPair:{type:Object,default:null},riskSegments:{type:Array,default:()=>[]}})
-const emit=defineEmits(['visibility-change','camera-change'])
+const props=defineProps({trajectories:{type:Array,default:()=>[]},view:{type:String,default:'3d'},azimuth:{type:Number,default:0},camera:{type:Object,default:null},selection:{type:Object,default:null},markers:{type:Boolean,default:true},showTargets:{type:Boolean,default:false},showStartPoint:{type:Boolean,default:false},grid:{type:Boolean,default:true},legend:{type:Boolean,default:true},hidden:{type:Array,default:()=>[]},targetMds:{type:Array,default:()=>[]},targetPoints:{type:Array,default:()=>[]},nearestPair:{type:Object,default:null},riskSegments:{type:Array,default:()=>[]},selectable:{type:Boolean,default:false}})
+const emit=defineEmits(['visibility-change','camera-change','point-select'])
 const link=useTrajectoryLink(),linkSource=Symbol('plot');let applyingLink=0,linkTimer
 const el=ref(),error=ref('');let P,observer,theme,serial=0,disposed=false,renderedIdentity='',fullView=null
 let currentCamera=props.camera&&sameAzimuth(sectionAzimuth(props.camera),props.azimuth)?props.camera:cameraAtAzimuth(props.azimuth,props.camera),lastCameraAzimuth=null,cameraTimer=null,pendingCamera=null,cameraSettleTimer=null
@@ -38,7 +38,7 @@ const point=p=>Array.isArray(p)?{north:p[0],east:p[1],tvd:p[2]}:p
 const risks=riskColors
 async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!disposed)error.value='图形组件加载失败，请刷新重试：'+e.message;return;}if(disposed||n!==serial||!el.value?.isConnected)return;if(!props.trajectories.some(t=>t.points?.length)){if(el.value._fullLayout)P.purge(el.value);error.value='';renderedIdentity='';fullView=null;return}const palette=chartPalette();const a=props.azimuth*Math.PI/180;const reference=props.trajectories.find(t=>trajectoryCategory(t).role==='REFERENCE');const first=point(reference?.points?.[0]||props.trajectories[0]?.points?.[0]||{}),frame=reference?.reference||{};const origin={north:frame.wellhead_north??frame.origin_north??first.north??0,east:frame.wellhead_east??frame.origin_east??first.east??0,tvd:0};let traces=[],riskTraces=[],annotations=[],shapes=[];const riskSegments=mergeRiskSegments(props.riskSegments)
  let targetLabelIndex=0
- props.trajectories.filter(t=>(t.points||[]).length).forEach((t,i)=>{const sourcePoints=insertRiskBoundaries((t.points||[]).map(point),riskSegments);const trackTargets=trajectoryTargets(t,props.targetPoints);const trackMds=trackTargets.map(target=>Number(target.md)).filter(Number.isFinite);const requiredMds=[...(t.key_mds||[]),...(t.segment_endpoints||[]),...(t.segmentEndpointMds||[]),...trackMds,...(props.selection?[Number(props.selection.md)]:[]),...riskSegments.flatMap(s=>[s.start_md,s.end_md])];const points=simplifyTrajectory(sourcePoints,.02,requiredMds);const style=appearance.styleFor(t),c=style.color;const coords=points.map(p=>props.view==='horizontal'?[p.east-(origin.east||0),p.north-(origin.north||0)]:props.view==='vertical'?[(p.north-(origin.north||0))*Math.cos(a)+(p.east-(origin.east||0))*Math.sin(a),p.tvd-(origin.tvd||0)]:[p.north-(origin.north||0),p.east-(origin.east||0),p.tvd-(origin.tvd||0)]);
+ props.trajectories.filter(t=>(t.points||[]).length).forEach((t,i)=>{const sourcePoints=insertRiskBoundaries((t.points||[]).map(point),riskSegments);const trackTargets=trajectoryTargets(t,props.targetPoints);const trackMds=trackTargets.map(target=>Number(target.md)).filter(Number.isFinite);const requiredMds=[...(t.key_mds||[]),...(t.segment_endpoints||[]),...(t.segmentEndpointMds||[]),...trackMds,...(props.selection?[Number(props.selection.md)]:[]),...riskSegments.flatMap(s=>[s.start_md,s.end_md])];const points=props.selectable?sourcePoints:simplifyTrajectory(sourcePoints,.02,requiredMds);const style=appearance.styleFor(t),c=style.color;const coords=points.map(p=>props.view==='horizontal'?[p.east-(origin.east||0),p.north-(origin.north||0)]:props.view==='vertical'?[(p.north-(origin.north||0))*Math.cos(a)+(p.east-(origin.east||0))*Math.sin(a),p.tvd-(origin.tvd||0)]:[p.north-(origin.north||0),p.east-(origin.east||0),p.tvd-(origin.tvd||0)]);
  const {role,type}=trajectoryCategory(t);const design=type==='DESIGN'||type==='PLANNED';
  // The source trajectory may contain dense stations for interpolation.  A
  // marker is meaningful only at a design node/segment endpoint; measured and
@@ -59,7 +59,7 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
  });
  const fallbackKeys=new Set(points.length?[Number(points[0].md),Number(points[points.length-1].md)]:[]);
  const markerKeys=new Set(keyMds);if(!markerKeys.size)for(const md of (metadataKeys.size?metadataKeys:fallbackKeys))markerKeys.add(md)
- const markerSizes=points.map(p=>!props.markers||!design?0:(markerKeys.has(Number(p.md))?style.nodeSize:0));const markerSymbols=points.map(()=>'circle');const hasMarkers=markerSizes.some(v=>v>0);
+ const markerSizes=points.map(p=>!props.markers||!design?0:(props.selectable||markerKeys.has(Number(p.md))?style.nodeSize:0));const markerSymbols=points.map(()=>'circle');const hasMarkers=markerSizes.some(v=>v>0);
  const fullName=t.label||`轨迹 ${i+1}`,name=fullName.length>24?`${fullName.slice(0,12)}…${fullName.slice(-9)}`:fullName
  const base={type:plotType.value,name,legendgroup:String(t.id??i),_neighbor:role==='NEIGHBOR',_surveyVersionId:t.survey_version_id,_role:role,_trajectoryIds:[String(t.id??i)],visible:props.hidden.includes(String(t.id??i))?'legendonly':true,mode:hasMarkers?'lines+markers':'lines',opacity:style.opacity,line:{color:c,width:style.width,dash:style.dash},marker:{size:markerSizes,color:c,symbol:markerSymbols,line:{color:c,width:1}},x:coords.map(p=>p[0]),y:coords.map(p=>p[1]),customdata:points.map(p=>[p.md??null,p.inclination??null,p.azimuth??null,p.tvd,fullName,targetKeys.has(Number(p.md))?'靶点':'',p.md,t.survey_version_id,{north:p.north,east:p.east,tvd:p.tvd}]),hovertemplate:'%{customdata[4]}<br>测深 %{customdata[0]:.2f} m<br>井斜角 %{customdata[1]:.2f}° 方位角 %{customdata[2]:.2f}°<br>垂深 %{customdata[3]:.2f} m<br>%{customdata[5]}<extra></extra>'};if(props.view==='3d')base.z=coords.map(p=>p[2]);traces.push(base)
  if(props.showStartPoint&&coords.length){
@@ -152,8 +152,17 @@ async function draw(){const n=++serial;try{P=await loadPlotly()}catch(e){if(!dis
  renderedIdentity=identity;await focusSelection();if(!props.selection||link?.state.value?.selection_key===selectionKey())await applyLinkedView(link?.state.value,true);target.removeAllListeners?.('plotly_relayout');target.removeAllListeners?.('plotly_relayouting');target.on('plotly_relayout',event=>{if(applyingLink)return;clearTimeout(linkTimer);cameraChanged(event);clearTimeout(cameraTimer);publishCamera();publishViewport(event);if(props.view==='3d'&&event['scene.camera']){clearTimeout(cameraSettleTimer);cameraSettleTimer=setTimeout(()=>{if(disposed||applyingLink)return;pendingCamera=renderedCamera();publishCamera();publishViewport({'scene.camera':currentCamera})},150)}});target.on('plotly_relayouting',event=>{if(applyingLink)return;cameraChanged(event);clearTimeout(linkTimer);linkTimer=setTimeout(()=>publishViewport(event),70)});
  target.removeAllListeners?.('plotly_legendclick');target.removeAllListeners?.('plotly_legenddoubleclick');
  const change=(event,isolate)=>{const ids=traces[event.curveNumber]?._trajectoryIds;if(ids?.length){emit('visibility-change',legendVisibility(props.hidden,ids,isolate,props.trajectories.map((t,i)=>String(t.id??i))));return false}};
- // Trajectory gestures and clicks never select a station or change the viewport.
+ // Picking is opt-in for the original-design target dialog. Ordinary plots
+ // retain their existing camera/gesture behavior.
  target.removeAllListeners?.('plotly_click');
+ if(props.selectable)target.on('plotly_click',event=>{
+   const hit=event.points?.[0],trace=hit&&traces[hit.curveNumber]
+   const track=trace?._trajectoryIds?.length===1?props.trajectories.find((t,i)=>String(t.id??i)===trace._trajectoryIds[0]&&t.kind==='DESIGN'):null
+   const md=hit?.customdata?.[6]
+   if(!track||md==null)return
+   const station=track.points.find(p=>Number(p.md)===Number(md))
+   if(station)emit('point-select',{station,surveyVersionId:track.survey_version_id})
+ })
  target.on('plotly_legendclick',event=>change(event,false));target.on('plotly_legenddoubleclick',event=>change(event,true));error.value=''}catch(e){if(!disposed)error.value='图形加载失败：'+e.message}finally{applyingLink--}
  if(props.view==='3d'&&link&&!link.state.value&&visibleTrajectories.value.length)publishViewport({'scene.camera':renderedCamera()})
 }

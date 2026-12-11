@@ -159,11 +159,11 @@ public class DrillingFileController
             jdbc.update("""
                     INSERT INTO data_file(well_group_id, owner_user_id, file_category, business_type, original_name,
                         object_key, content_type, file_size, sha256, edition_no, system_name, file_format, is_template,
-                        status, create_by)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?, 'ACTIVE',?)
+                        status, file_status, create_by)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?, 'ACTIVE',?,?)
                     """, wellGroupId, ShiroUtils.getUserId(), group, businessType, originalName, objectKey,
                     file.getContentType(), Files.size(destination), hash, version, originalName+" ["+UUID.randomUUID().toString().substring(0,8)+"]", extension,
-                    template ? "1" : "0", ShiroUtils.getLoginName());
+                    template ? "1" : "0", Set.of("DATASET", "SURVEY").contains(group) ? "DRAFT" : "ACTIVE", ShiroUtils.getLoginName());
         }
         catch (RuntimeException ex)
         {

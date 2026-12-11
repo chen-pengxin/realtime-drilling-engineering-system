@@ -2,10 +2,12 @@
   <ResizableDialog v-model="open" title="文件导入与解析" width="min(1180px, calc(100vw - 32px))" append-to-body :close-on-click-modal="false" :before-close="beforeClose">
     <div class="fixed-scope"><span>当前工程层级</span><strong>{{ fixedScopePath }}</strong></div>
     <div class="file-toolbar">
-      <input ref="fileInput" aria-label="批量选择文件" type="file" multiple hidden @change="selectImportFiles" />
-      <input ref="folderInput" aria-label="批量选择文件夹" type="file" webkitdirectory directory multiple hidden @change="selectImportFiles" />
-      <el-button icon="Plus" :disabled="uploading || reviewSaving || !defaultNodeId" @click="fileInput.click()">选择文件</el-button>
-      <el-button icon="FolderOpened" :disabled="uploading || reviewSaving || !defaultNodeId" @click="folderInput.click()">选择文件夹</el-button>
+      <template v-if="!stagedReview">
+        <input ref="fileInput" aria-label="批量选择文件" type="file" multiple hidden @change="selectImportFiles" />
+        <input ref="folderInput" aria-label="批量选择文件夹" type="file" webkitdirectory directory multiple hidden @change="selectImportFiles" />
+        <el-button icon="Plus" :disabled="uploading || reviewSaving || !defaultNodeId" @click="fileInput.click()">选择文件</el-button>
+        <el-button icon="FolderOpened" :disabled="uploading || reviewSaving || !defaultNodeId" @click="folderInput.click()">选择文件夹</el-button>
+      </template>
       <span v-if="rows.length">共 {{ rows.length }} 个文件</span>
     </div>
     <el-table :data="rows" border max-height="430" row-key="id">
@@ -15,7 +17,7 @@
       <el-table-column label="文件用途" width="115"><template #default="s">{{ (s.row.roles?.length?s.row.roles:[s.row.role]).map(role=>documentRoles[role]||'待识别').join('、') }}</template></el-table-column>
       <el-table-column label="文件版次" width="95"><template #default="s">{{ s.row.editionNo ? `第 ${s.row.editionNo} 版` : '—' }}</template></el-table-column>
       <el-table-column label="文件修订原因" width="110"><template #default="s"><el-button :icon="View" link type="primary" :disabled="!s.row.revisionReason" :aria-label="`查看${s.row.file.name}修订原因`" @click="showReason(s.row)" /></template></el-table-column>
-      <el-table-column label="文件状态" width="95"><template #default="s">{{ stateLabels[s.row.fileState] || '草稿' }}</template></el-table-column>
+      <el-table-column label="文件状态" width="95"><template #default="s">{{ stateLabels[s.row.status==='CONFIRMED'?s.row.fileState:'DRAFT'] || '草稿' }}</template></el-table-column>
       <el-table-column label="文件格式" width="95"><template #default="s">{{ formatForRow(s.row) }}</template></el-table-column>
       <el-table-column label="上传状态" width="100"><template #default="s"><el-tag :type="uploadTagType(s.row.uploadStatus)">{{ uploadStatusLabel(s.row.uploadStatus) }}</el-tag></template></el-table-column>
       <el-table-column label="解析状态" width="100"><template #default="s"><el-tag :type="parseTagType(s.row.parseStatus)">{{ parseStatusLabel(s.row.parseStatus) }}</el-tag></template></el-table-column>
@@ -47,7 +49,7 @@
       <el-form-item label="文件用途" required><el-select v-model="editForm.roles" multiple @change="editRoleChanged"><el-option v-for="(label,key) in documentRoles" :key="key" :label="label" :value="key" /></el-select></el-form-item>
         <el-form-item label="文件名称" required><el-input v-model="editForm.displayName" maxlength="255" @input="editForm.metadataEdited=true" /></el-form-item>
         <el-form-item label="文件版次" required><el-input-number v-model="editForm.editionNo" :min="1" :precision="0" :disabled="editForm.fileUnchanged" @change="editForm.metadataEdited=true" /></el-form-item>
-        <el-form-item label="文件状态" required><el-select v-model="editForm.fileState"><el-option v-for="(label,key) in stateLabels" :key="key" :label="label" :value="key" /></el-select></el-form-item>
+        <el-form-item label="确认后文件状态" required><el-select v-model="editForm.fileState"><el-option v-for="(label,key) in stateLabels" :key="key" :label="label" :value="key" /></el-select></el-form-item>
         <el-form-item label="文件修订原因" class="wide-field"><el-input v-model="editForm.revisionReason" type="textarea" :rows="3" maxlength="1000" show-word-limit /></el-form-item>
       <el-form-item v-if="datasetOptions(editForm).length" label="导入轨迹与测量数据" class="wide-field"><el-select v-model="editForm.extractionIds" multiple filterable @change="editExtractionsChanged"><el-option v-for="item in datasetOptions(editForm)" :key="item.extraction_id" :value="item.extraction_id" :label="`${item.label} · ${item.row_count} 条`" /></el-select><span class="field-hint">默认全选；取消选择的数据仅保留在解析结果中，不写入工程业务表。</span></el-form-item>
       <el-form-item v-if="importCategoryOptions(editForm).length" label="导入数据类别" class="wide-field"><el-select v-model="editForm.importCategories" multiple filterable><el-option v-for="item in importCategoryOptions(editForm)" :key="item.key" :value="item.key" :label="`${item.label} · ${item.count} 条`" /></el-select><span class="field-hint">默认全选。原始文件始终保留，取消的类别不写入工程业务表。</span></el-form-item>
@@ -82,11 +84,13 @@ import { fileDisplayName } from '@/utils/fileNames'
 import {sourceConfirmation, initialSourceState, sourceDatasets,parsedSourceRole,neighborOptionLabel,normalizeSourceIdentity} from '@/utils/sourceImport'
 import { catalogFileTargetAllowed, catalogUploadError, catalogBoreConflict } from '@/utils/engineeringCatalog'
 import { mergeImportFiles, importSelectionTree, selectedImportFiles } from '@/utils/importFileSelection'
+import { isUnconfirmedSource, stagedSourceRow } from '@/utils/stagedSources'
 
 const props = defineProps({ nodes: { type: Array, default: () => [] }, documentRoles: Object, wellGroupId: Number })
 const emit = defineEmits(['uploaded'])
 const open = ref(false), uploading = ref(false), defaultNodeId = ref(null), rows = ref([]), fileInput = ref(), folderInput = ref(), error = ref(''), activeWellGroupId = ref(null), activeBlockId = ref(null), activeScopeType = ref(''), activeNodeId = ref(null), reviewSaving = ref(false), associationConfirmed = ref(false), parseConfirmed = ref(false)
 const versionTarget = ref(null)
+const stagedReview = ref(false)
 const selectionOpen = ref(false), selectionFiles = ref([]), selectionTree = ref(), selectedFileCount = ref(0)
 const selectionNodes = computed(() => importSelectionTree(selectionFiles.value))
 const treeProps = { label:'label', children: 'children', disabled: 'disabled' }
@@ -142,6 +146,7 @@ const progress = computed(() => Math.round(100 * rows.value.filter(r => ['PARSED
 const sizeText = size => size >= 1048576 ? `${(size / 1048576).toFixed(1)} MB` : `${Math.ceil(size / 1024)} KB`
 let serial = 0, batchStarted = 0, batchStartedAt = '', parsedReadyAt = 0
 function show(node) {
+  stagedReview.value = false
   versionTarget.value = null
   selectionOpen.value=false;selectionFiles.value=[];selectedFileCount.value=0
   uploading.value = false
@@ -155,6 +160,33 @@ function show(node) {
   activeNodeId.value = node?.node_id || null
   defaultNodeId.value = catalogFileTargetAllowed(node) ? Number(node.node_id) : null
   batchStarted=0;parsedReadyAt=0;rows.value = []; error.value = ''; associationConfirmed.value = false; parseConfirmed.value = false; open.value = true
+}
+async function showStaged(node, files) {
+  show(node);stagedReview.value=true;uploading.value=true
+  batchStarted=performance.now();batchStartedAt=new Date().toISOString()
+  rows.value=files.filter(isUnconfirmedSource).map(file=>stagedSourceRow(file,++serial,defaultNodeId.value))
+  const queue=[...rows.value]
+  try {
+    await Promise.all(Array.from({length:Math.min(4,queue.length)},async()=>{
+      while(queue.length){
+        const row=queue.shift()
+        try {
+          await loadReview(row)
+          if(row.reviewData.status==='CONFIRMED'){
+            row.status='CONFIRMED';row.parseStatus='CONFIRMED';row.fileState=row.reviewData.confirmed?.file_usage_state||'ACTIVE'
+            continue
+          }
+          const identity=row.reviewData.metadata?.engineering||{}
+          row.kind=row.review?.trajectory_kind||identity.trajectory_kind||row.reviewData.metadata?.trajectory_kind||''
+          row.role=parsedSourceRole(identity.document_role,row.kind,row.file.name,row.role)
+          row.roles=[...new Set([row.role,...(identity.document_roles||row.reviewData.metadata?.document_roles||[])])].filter(role=>props.documentRoles?.[role])
+          await initializeMetadata(row)
+          row.status='PARSED';row.parseStatus='PARSED'
+        }catch(e){row.status='FAILED';row.parseStatus='FAILED';row.error=e.response?.data?.msg||e.message||'解析结果读取失败'}
+      }
+    }))
+    reserveBatchEditions();parsedReadyAt=performance.now()
+  }finally{uploading.value=false}
 }
 async function showVersion(row) {
   try {
@@ -282,16 +314,19 @@ async function loadReview(row) {
     const p=normalizeSourceIdentity((review?.status==='CONFIRMED'?review.confirmed:review?.proposed)||{}),e=normalizeSourceIdentity(p.engineering||p)
     const linked=review?.associations?.length===1?review.associations[0]:{}
     row.reviewData=markRaw(review)
-    row.reviewLocks=reviewLocksFor(activeScopeType.value)
+    const scopeNode=row.existing?nodeFor(review.metadata?.import_scope_node_id)||nodeFor(row.nodeId):null
+    if(scopeNode)row.nodeId=Number(scopeNode.node_id)
+    const scopeType=scopeNode?.node_type||activeScopeType.value
+    row.reviewLocks=reviewLocksFor(scopeType)
     row.review={block:p.block||e.block||e.block_name||linked.block_name||'',well_group:p.well_group||e.well_group||e.well_group_name||linked.well_group_name||'',well:p.well||e.well||linked.well_code||linked.well_name||'',wellbore:p.wellbore||e.wellbore||linked.wellbore_code||linked.wellbore_name||'',neighbor_candidates:[...(p.neighbor_candidates||e.neighbor_candidates||[])],neighbors_edited:false}
     // The selected scope is authoritative, including when the source omits
     // an ancestor or names the well differently. Never lock an empty parser
     // result in place of the actual engineering relationship.
-    const fixedNames = fixedScopePath.value.split(' / ')
+    const fixedNames = (scopeNode?.engineering_path||fixedScopePath.value).split(' / ')
     for (const [index, key] of ['block', 'well_group', 'well', 'wellbore'].entries()) {
       if (row.reviewLocks[key] && fixedNames[index]) row.review[key] = fixedNames[index]
     }
-    row.scopeConflict=multipleDatasets(row)?'':catalogBoreConflict(activeScopeType.value,e.wellbore||p.wellbore,row.review.wellbore)
+    row.scopeConflict=multipleDatasets(row)?'':catalogBoreConflict(scopeType,e.wellbore||p.wellbore,row.review.wellbore)
     const categoryOptions=importCategoryOptions(row),confirmedCategories=review.confirmed?.import_categories
     row.importCategories=Array.isArray(confirmedCategories)?[...confirmedCategories]:categoryOptions.map(item=>item.key)
     if(multipleDatasets(row)){const confirmedIds=(review.confirmed?.associations||[]).map(a=>a.selected_extraction_id).filter(value=>value!=null);row.extractionIds=confirmedIds.length?confirmedIds:datasetOptions(row).map(item=>item.extraction_id);selectExtractions(row)}else if(datasetOptions(row).length===1){const item=datasetOptions(row)[0];row.review.selected_extraction_id=typeof item.extraction_id==='number'?item.extraction_id:undefined;row.review.measurement_locator=item.measurement_locator||'';row.review.trajectory_kind=item.kind||'';if(!row.reviewLocks.well&&item.reference?.well_name)row.review.well=item.reference.well_name;if(!row.reviewLocks.wellbore&&item.reference?.wellbore_name)row.review.wellbore=item.reference.wellbore_name;if(item.measurement_locator){row.role='PRODUCTION_DATA';row.kind=''}}
@@ -329,7 +364,7 @@ const formatForRow=row=>String(row.source?.source_format==='text'?'TXT':row.sour
 const rowFileNames=row=>row.displayName
 const rowEngineeringPaths=row=>(row.reviewItems||[row.review]).filter(Boolean).map(entry=>[entry.block,entry.well_group,entry.well,entry.wellbore].filter(Boolean).join(' / ')).join('；')||fixedScopePath.value
 function showReason(row){reasonText.value=row.revisionReason||'';reasonOpen.value=true}
-async function proposal(row,entry,role){return proposeLibraryFile(Number(row.source?.source_well_group_id||row.source?.well_group_id||activeWellGroupId.value),activeNodeId.value,{sourceId:row.source.source_id,documentRole:role,documentRoles:row.roles||[role],...entry})}
+async function proposal(row,entry,role){return proposeLibraryFile(Number(row.source?.source_well_group_id||row.source?.well_group_id||activeWellGroupId.value),row.nodeId||activeNodeId.value,{sourceId:row.source.source_id,documentRole:role,documentRoles:row.roles||[role],...entry})}
 async function initializeMetadata(row){
   const scopeEntry=multipleDatasets(row)?{}:row.review
   const defaults=await proposal(row,scopeEntry,row.role)
@@ -407,7 +442,7 @@ async function close() {
   return true
 }
 async function beforeClose(done) { if (!uploading.value&&!reviewSaving.value&&await close())done() }
-defineExpose({ show, showVersion })
+defineExpose({ show, showVersion, showStaged })
 </script>
 
 <style scoped>

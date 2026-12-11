@@ -713,7 +713,12 @@ public class SourceRegistryController {
       var attached=staging ? Map.<String,Object>of("alreadyLinked",false) : engineeringLibrary.attachFile(id(target.get("node_id")),sourceId,association);
       result.put("document_id",staging?null:attached.get("documentId"));result.put("edition_no",staging?null:attached.get("editionNo"));result.put("file_unchanged",attached.get("alreadyLinked"));
       if (staging) { result.put("trajectory_status", "PENDING_CONFIRMATION"); }
-      if(Boolean.TRUE.equals(target.get("defer_trajectory"))&&!Boolean.TRUE.equals(attached.get("alreadyLinked")))db.update("UPDATE data_file SET file_status='DRAFT' WHERE file_id=? AND file_id=? AND edition_no=?",attached.get("documentId"),sourceId,attached.get("editionNo"));
+      if(staging&&db.queryForObject("SELECT confirmed_at IS NULL FROM data_file WHERE file_id=?",Boolean.class,sourceId)){
+        // Retain the selected existing scope without creating parsed wells or
+        // publishing trajectories before the engineer confirms the import.
+        FileMetadata.assign(db,sourceId,target);
+        db.update("UPDATE data_file SET file_status='DRAFT' WHERE file_id=? AND confirmed_at IS NULL",sourceId);
+      }
       if(!staging&&!Boolean.TRUE.equals(attached.get("alreadyLinked"))){
         String generated=engineeringSystemName(target,role,kind,((Number)attached.get("editionNo")).intValue());
         if(generated!=null)db.update("UPDATE data_file SET system_name=? WHERE file_id=?",generated,source.get("file_id"));

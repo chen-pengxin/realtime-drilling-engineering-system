@@ -1,6 +1,15 @@
 import { testModelInference } from '@/api/drilling'
 
 let alarmAudioContext
+const activeAlarmOscillators = new Set()
+
+export function stopCollisionAlarmSound() {
+  for (const oscillator of activeAlarmOscillators) {
+    try { oscillator.stop(); oscillator.disconnect() } catch (_) {}
+  }
+  activeAlarmOscillators.clear()
+  if (navigator.vibrate) navigator.vibrate(0)
+}
 
 export async function enableCollisionAlarmSound() {
   const AudioContext = window.AudioContext || window.webkitAudioContext
@@ -129,6 +138,8 @@ export function playCollisionAlarm(tone = 'TRIPLE') {
     pattern.offsets.forEach((offset, index) => {
       const oscillator = context.createOscillator()
       const gain = context.createGain()
+      activeAlarmOscillators.add(oscillator)
+      oscillator.onended = () => { activeAlarmOscillators.delete(oscillator); oscillator.disconnect(); gain.disconnect() }
       oscillator.type = 'square'
       oscillator.frequency.value = pattern.notes[index]
       gain.gain.setValueAtTime(0.0001, start + offset)

@@ -13,6 +13,7 @@ import {useDrillingContext} from '../../src/views/drilling/composables/useDrilli
 // Only this fixture substitutes transport. Production Monitor, batching,
 // sound generation, acknowledgement and SSE parsing execute unchanged.
 const inbox=[],receipts=ref([]),metrics=ref({popupMs:null,soundMs:null,oscillators:0}),encoder=new TextEncoder()
+const failNextRead=ref(false),mounted=ref(true)
 let controller,started=0,nextId=1
 const originalFetch=window.fetch.bind(window)
 window.fetch=(url,options)=>String(url).includes('/automation/events')?Promise.resolve(new Response(new ReadableStream({start(c){controller=c},cancel(){controller=null}}),{headers:{'Content-Type':'text/event-stream'}})):originalFetch(url,options)
@@ -20,6 +21,7 @@ request.defaults.adapter=async config=>{
  let data={}
  if(config.url.split('?')[0].endsWith('/notifications'))data={items:inbox.filter(row=>!receipts.value.some(r=>r.id===row.notification_id)),total:inbox.filter(row=>!receipts.value.some(r=>r.id===row.notification_id)).length,pending_risk_evaluations:0}
  if(config.url.endsWith('/notifications/read-batch')){
+  if(failNextRead.value){failNextRead.value=false;throw Error('独立验证：已阅保存失败')}
   const field=Number(config.url.match(/well-groups\/(\d+)/)[1]),body=typeof config.data==='string'?JSON.parse(config.data):config.data
   for(const id of body.ids){if(!inbox.some(row=>row.notification_id===id&&row.well_group_id===field))throw Error('通知井组不匹配');receipts.value.push({field,id})}
   data={read:true}
@@ -40,6 +42,6 @@ function send(resolved=false){
 }
 const pinia=createPinia(),router=createRouter({history:createMemoryHistory(),routes:[{path:'/:pathMatch(.*)*',component:{render:()=>null}}]})
 await router.push('/verification')
-const app=createApp({setup(){const user=useUserStore();user.id='fixture';user.permissions=['*:*:*'];useDrillingContext().wellGroupId.value=901;return()=>h('main',[h('h1','多井通知验证'),h('button',{onClick:()=>send()},'触发 F 两井与 D 一井风险跃变'),h('button',{onClick:()=>send(true)},'触发三井风险解除'),h('output',{'data-testid':'latency'},JSON.stringify(metrics.value)),h('output',{'data-testid':'receipts'},JSON.stringify(receipts.value)),h(Monitor)])}})
+const app=createApp({setup(){const user=useUserStore();user.id='fixture';user.permissions=['*:*:*'];useDrillingContext().wellGroupId.value=901;return()=>h('main',[h('h1','多井通知验证'),h('button',{onClick:()=>send()},'触发 F 两井与 D 一井风险跃变'),h('button',{onClick:()=>send(true)},'触发三井风险解除'),h('button',{onClick:()=>{failNextRead.value=true}},'下一次已阅保存失败'),h('button',{onClick:()=>{mounted.value=!mounted.value}},'切换监控挂载'),h('output',{'data-testid':'latency'},JSON.stringify(metrics.value)),h('output',{'data-testid':'receipts'},JSON.stringify(receipts.value)),mounted.value?h(Monitor):null])}})
 app.use(pinia).use(router).use(ElementPlus).mount('#app')
 </script></html>

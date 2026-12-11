@@ -665,22 +665,27 @@ public class EngineeringLibraryService {
       var matching=db.queryForList("SELECT n.node_id FROM "+FileSql.DIRECTORIES+" n JOIN drilling_well w ON w.well_id=n.well_id LEFT JOIN drilling_wellbore b ON b.wellbore_id=n.wellbore_id WHERE n.well_group_id=? AND n.status='ACTIVE' AND (w.well_name=? OR w.well_code=?) AND ((?='' AND n.node_type='WELL') OR (?<>'' AND n.node_type='WELLBORE' AND (b.wellbore_name=? OR b.wellbore_code=?))) ORDER BY n.node_id LIMIT 1",targetWellGroup,well,well,bore,bore,bore,bore);
       resolved=matching.isEmpty()?null:id(matching.get(0).get("node_id"));
     }
-    int edition=1;if(resolved!=null)for(String purpose:FilePurposes.normalize(body.get("documentRoles"),role))edition=Math.max(edition,FileMetadata.nextEdition(db,resolved,purpose));
+    int edition=1;if(resolved!=null)for(String purpose:FilePurposes.normalize(body.get("documentRoles"),role))edition=Math.max(edition,FileMetadata.nextEdition(db,resolved,purpose,id(body.get("sourceId"))));
     String asset="WELLBORE".equals(scope.get("node_type"))?FileMetadata.ownerName(scope):!bore.isBlank()?FileMetadata.ownerName(Map.of("node_type","WELLBORE","node_name",bore,"well_name",well)):!well.isBlank()?well:FileMetadata.ownerName(scope);
     var result=new LinkedHashMap<String,Object>();result.put("file_name",FileMetadata.defaultName(asset,role,edition));result.put("file_edition_no",edition);result.put("file_usage_state","ACTIVE");result.put("file_revision_reason",edition==1?"首次导入":"");result.put("resolved_node_id",resolved);result.put("file_unchanged",false);
     if(resolved!=null&&body.get("sourceId")!=null){
-      var existing=db.queryForList("SELECT i.*,df.usage_state,df.properties_json FROM "+FileSql.FILE_CONSTRAINTS+" i JOIN "+FileSql.DOCUMENT_FILES+" df ON df.document_file_id=i.document_file_id WHERE i.node_id=? AND i.document_role=? AND BINARY i.content_sha256=BINARY (SELECT f.sha256 FROM "+FileSql.SOURCES+" s JOIN "+FileSql.FILES+" f ON f.file_id=s.file_id WHERE s.source_id=?)",resolved,role,body.get("sourceId"));
+      var existing=db.queryForList("SELECT i.*,df.usage_state,df.properties_json FROM "+FileSql.FILE_CONSTRAINTS+" i JOIN "+FileSql.DOCUMENT_FILES+" df ON df.document_file_id=i.document_file_id WHERE i.node_id=? AND i.document_role=? AND EXISTS(SELECT 1 FROM data_file accepted WHERE accepted.file_id=i.document_file_id AND accepted.confirmed_at IS NOT NULL) AND BINARY i.content_sha256=BINARY (SELECT f.sha256 FROM "+FileSql.SOURCES+" s JOIN "+FileSql.FILES+" f ON f.file_id=s.file_id WHERE s.source_id=?)",resolved,role,body.get("sourceId"));
       if(!existing.isEmpty()){var row=existing.get(0);result.put("file_name",row.get("file_name"));result.put("file_edition_no",row.get("edition_no"));result.put("file_usage_state",row.get("usage_state"));result.put("file_revision_reason",Objects.toString(obj(row.get("properties_json")).get("revision_reason"),""));result.put("file_unchanged",true);}
     }
     return result;
   }
 
-  public void applyFileMetadata(Long documentId,Long sourceId,Map<String,Object> body){FileMetadata.metadata(db,sourceId,body);}
+  public void applyFileMetadata(Long documentId,Long sourceId,Map<String,Object> body){
+    var file=db.queryForMap("SELECT confirmed_at,file_status FROM data_file WHERE file_id=?",sourceId);
+    FileMetadata.requireConfirmedForActivation(file,Objects.toString(body.getOrDefault("file_usage_state",file.get("file_status"))));
+    FileMetadata.metadata(db,sourceId,body);
+  }
 
   @Transactional public void updateFileStatus(Long wellGroupId,Long documentId,String usageState){updateFileStatus(wellGroupId,documentId,usageState,null);}
   @Transactional public void updateFileStatus(Long wellGroupId,Long documentId,String usageState,Long documentFileId){
     documentContext(wellGroupId,documentId,true);
     if(!Set.of("ACTIVE","DRAFT","FORBIDDEN").contains(usageState))throw new IllegalArgumentException("文件状态无效");
+    FileMetadata.requireConfirmedForActivation(db.queryForMap("SELECT confirmed_at FROM data_file WHERE file_id=?",documentId),usageState);
     if(!usageState.equals("ACTIVE"))EngineeringUsageGuard.requireFileUnused(db,documentId);
     db.update("UPDATE data_file SET file_status=?,updated_at=NOW() WHERE file_id=?",usageState,documentId);
   }

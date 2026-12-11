@@ -50,7 +50,7 @@
             <el-empty v-if="!children.length&&!contentLoading" description="当前层级暂无下级数据" />
           </section>
           <section v-else-if="activeTab === 'files'" class="content-section">
-            <div class="section-toolbar file-toolbar"><el-form class="file-filters" inline @submit.prevent="loadContents"><el-form-item label="名称"><el-input v-model="query.keyword" clearable placeholder="文件名称" /></el-form-item><el-form-item label="用途"><el-select v-model="query.role" clearable placeholder="全部"><el-option v-for="(label,key) in documentRoles" :key="key" :value="key" :label="label" /></el-select></el-form-item><el-button type="primary" icon="Search" @click="search">查询</el-button></el-form><div class="section-actions"><el-button v-if="canUpload" icon="Upload" @click="sourceUpload.show(selectedNode)">导入文件</el-button><el-button type="primary" plain icon="Download" :disabled="!fileSelection.length" @click="exportSelectedFiles">导出所选文件</el-button><el-button v-if="catalogNodeWritable(selectedNode)&&hasPermission('drilling:file:remove')" type="danger" plain icon="Delete" :disabled="!fileSelection.length||fileDeleting" :loading="fileDeleting" @click="deleteFiles()">删除所选文件</el-button></div></div>
+            <div class="section-toolbar file-toolbar"><el-form class="file-filters" inline @submit.prevent="loadContents"><el-form-item label="名称"><el-input v-model="query.keyword" clearable placeholder="文件名称" /></el-form-item><el-form-item label="用途"><el-select v-model="query.role" clearable placeholder="全部"><el-option v-for="(label,key) in documentRoles" :key="key" :value="key" :label="label" /></el-select></el-form-item><el-button type="primary" icon="Search" @click="search">查询</el-button></el-form><div class="section-actions"><el-button v-if="canUpload" icon="Upload" @click="sourceUpload.show(selectedNode)">导入文件</el-button><el-button v-if="canUpload" type="primary" :disabled="!selectedUnconfirmedFiles.length||fileDeleting" @click="confirmSelectedFiles">确认所选文件<span v-if="selectedUnconfirmedFiles.length">（{{selectedUnconfirmedFiles.length}}）</span></el-button><el-button type="primary" plain icon="Download" :disabled="!fileSelection.length" @click="exportSelectedFiles">导出所选文件</el-button><el-button v-if="catalogNodeWritable(selectedNode)&&hasPermission('drilling:file:remove')" type="danger" plain icon="Delete" :disabled="!fileSelection.length||fileDeleting" :loading="fileDeleting" @click="deleteFiles()">删除所选文件</el-button></div></div>
             <el-table :data="files" v-loading="contentLoading" border @selection-change="fileSelection=$event">
               <el-table-column type="selection" width="48"/>
               <el-table-column label="文件系统名称" min-width="240" show-overflow-tooltip><template #default="s">{{ displayFileName(s.row) }}</template></el-table-column>
@@ -59,7 +59,8 @@
               <el-table-column label="文件用途" width="115"><template #default="s">{{ (s.row.document_roles?.length?s.row.document_roles:[s.row.document_role]).map(role=>documentRoles[role]||'待修正').join('、') }}</template></el-table-column>
               <el-table-column label="文件版次" width="95"><template #default="s">第 {{ s.row.edition_no }} 版</template></el-table-column>
               <el-table-column label="文件修订原因" width="110"><template #default="s"><el-button :icon="View" link type="primary" :aria-label="`查看${displayFileName(s.row)}修订原因`" @click="showFileReason(s.row)" /></template></el-table-column>
-              <el-table-column label="文件状态" width="95"><template #default="s">{{ fileStateLabel(s.row.file_usage_state) }}</template></el-table-column>
+              <el-table-column label="文件状态" width="95"><template #default="s">{{ fileStateLabel(displayedFileState(s.row)) }}</template></el-table-column>
+              <el-table-column label="确认状态" width="100"><template #default="s"><el-tag :type="isUnconfirmedSource(s.row)?'warning':'success'">{{isUnconfirmedSource(s.row)?'待确认':'已确认'}}</el-tag></template></el-table-column>
               <el-table-column label="文件格式" width="95"><template #default="s">{{ fileFormatLabel(s.row.representation_format) }}</template></el-table-column>
               <el-table-column label="操作" width="165" fixed="right"><template #default="s"><el-dropdown trigger="click" @command="commandFile($event,s.row)"><el-button link type="primary">操作 <el-icon><ArrowDown/></el-icon></el-button><template #dropdown><el-dropdown-menu><el-dropdown-item v-if="canRenameFile(s.row)" command="rename">修改文件名称</el-dropdown-item><el-dropdown-item v-if="s.row.source_id" command="export">导出文件</el-dropdown-item><el-dropdown-item v-if="s.row.source_id" command="preview">文件预览</el-dropdown-item><el-dropdown-item command="status">状态修改</el-dropdown-item></el-dropdown-menu></template></el-dropdown><el-button v-if="canRemoveFile(s.row)" link type="danger" :disabled="fileDeleting" @click="deleteFile(s.row)">删除</el-button></template></el-table-column>
             </el-table>
@@ -145,6 +146,7 @@
 </template>
 <script setup>
 import {wellboreStates, selectionStatus, wellboreStatusLabel} from '@/utils/engineeringSelection'
+import {isUnconfirmedSource,displayedFileState} from '@/utils/stagedSources'
 import EngineeringEquipmentTables from './survey/EngineeringEquipmentTables.vue'
 import {useDrillingContext as useUnitContext} from '../composables/useDrillingContext'
 import {canonicalTrajectoryRates,canonicalQuantity,displayQuantity,fieldDimension} from '@/utils/engineeringUnits'
@@ -258,6 +260,11 @@ const canAttach=computed(()=>!!managementWellGroupId.value&&access.value.attach)
 // entry visible at that level so the user gets an explicit association message
 // instead of silently losing the operation button.
 const canUpload=computed(()=>access.value.upload)
+const selectedUnconfirmedFiles=computed(()=>fileSelection.value.filter(isUnconfirmedSource))
+async function confirmSelectedFiles(){
+  if(!selectedUnconfirmedFiles.value.length)return
+  await sourceUpload.value.showStaged(selectedNode.value,selectedUnconfirmedFiles.value)
+}
 const writableWellboreIds=computed(()=>access.value.writeData?nodes.value.filter(n=>n.node_type==='WELLBORE'&&Number(n.well_group_id)===managementWellGroupId.value&&catalogNodeWritable(n)).map(n=>Number(n.wellbore_id)):[])
 function canWriteTrajectory(row){return access.value.writeData&&writableWellboreIds.value.includes(Number(row.wellbore_id))}
 function canUploadFileVersion(row){return catalogNodeWritable(selectedNode.value)&&catalogAccess(nodes.value.find(n=>Number(n.node_id)===Number(row.node_id)),permissions.value).upload}

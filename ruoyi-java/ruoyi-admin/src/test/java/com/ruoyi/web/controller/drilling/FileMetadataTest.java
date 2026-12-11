@@ -4,6 +4,12 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 class FileMetadataTest {
+  @Test void unconfirmedSourcesCannotBeEnabledByTheStatusEndpoint(){
+    assertThrows(IllegalArgumentException.class,()->FileMetadata.requireConfirmedForActivation(Map.of(),"ACTIVE"));
+    assertDoesNotThrow(()->FileMetadata.requireConfirmedForActivation(Map.of(),"DRAFT"));
+    assertDoesNotThrow(()->FileMetadata.requireConfirmedForActivation(Map.of(),"FORBIDDEN"));
+    assertDoesNotThrow(()->FileMetadata.requireConfirmedForActivation(Map.of("confirmed_at",new java.util.Date()),"ACTIVE"));
+  }
   @Test void designAndActualLegacyPurposesBecomeTheFiveBusinessPurposes(){
     assertEquals("ENGINEERING_REPORT",FileMetadata.normalizeRole(Map.of("document_role","TRAJECTORY_DATA","properties_json","{\"trajectory_kind\":\"DESIGN\"}")));
     assertEquals("TRAJECTORY_DATA",FileMetadata.normalizeRole(Map.of("document_role","TRAJECTORY_REPORT")));

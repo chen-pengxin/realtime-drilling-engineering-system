@@ -35,7 +35,12 @@ final class FileMetadata {
     if(node<0){long base=node<-2000000000000L?-2000000000000L:-1000000000000L;String table=base==-2000000000000L?"drilling_well_group":"drilling_block";String key=base==-2000000000000L?"well_group_id":"block_id";db.queryForList("SELECT "+key+" FROM "+table+" WHERE "+key+"=? FOR UPDATE",base-node);}
     else {boolean bore=node%10==2;db.queryForList("SELECT "+(bore?"wellbore_id":"well_id")+" FROM "+(bore?"drilling_wellbore":"drilling_well")+" WHERE "+(bore?"wellbore_id":"well_id")+"=? FOR UPDATE",node/10);}
   }
-  static int nextEdition(JdbcTemplate db,Long node,String role){Integer max=db.queryForObject("SELECT MAX(f.edition_no) FROM "+FileSql.FILES+" f JOIN drilling_file_purpose p ON p.file_id=f.file_id WHERE f.node_id=? AND p.purpose_code=? AND f.status='ACTIVE'",Integer.class,node,role);return max==null?1:max+1;}
+  static int nextEdition(JdbcTemplate db,Long node,String role){return nextEdition(db,node,role,null);}
+  static int nextEdition(JdbcTemplate db,Long node,String role,Long except){Integer max=db.queryForObject("SELECT MAX(f.edition_no) FROM "+FileSql.FILES+" f JOIN drilling_file_purpose p ON p.file_id=f.file_id WHERE f.node_id=? AND p.purpose_code=? AND f.status='ACTIVE' AND (? IS NULL OR f.file_id<>?)",Integer.class,node,role,except,except);return max==null?1:max+1;}
+  static void requireConfirmedForActivation(Map<String,Object> file,String state){
+    if("ACTIVE".equals(state)&&file.get("confirmed_at")==null)
+      throw new IllegalArgumentException("请先确认文件的工程关联和解析结果，再启用文件");
+  }
   static void check(JdbcTemplate db,Long node,String role,int edition,String name,Long except){
     if(!ROLES.containsKey(role))throw new IllegalArgumentException("文件用途无效");
     Integer count=db.queryForObject("SELECT COUNT(*) FROM "+FileSql.FILES+" f WHERE f.node_id=? AND f.system_name=? AND (? IS NULL OR f.file_id<>?) AND f.status='ACTIVE'",Integer.class,node,name,except,except);
