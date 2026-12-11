@@ -106,7 +106,7 @@ final class ReplanningScenarios {
                 for(String key:List.of("minimumSf","targetToleranceM"))if(number(p,key)<=0)throw new IllegalArgumentException(key+"必须大于0");
                 for(String key:List.of("maxIterations","realtimeBudgetSeconds")){double n=number(p,key);if(n<1||n!=Math.rint(n)||key.equals("maxIterations")&&n>5000)throw new IllegalArgumentException("迭代次数或等待时间不正确");}
                 if(!List.of("SELECTED","ALL_ASSOCIATED").contains(p.get("neighborMode")))throw new IllegalArgumentException("邻井范围不正确");
-                if(!List.of("SLSQP","ALL","trust-constr","COBYLA","COBYQA","SLSQP_ECI").contains(p.get("solver")))throw new IllegalArgumentException("求解器不正确");
+                if(!List.of("SLSQP","ALL","trust-constr","COBYLA","COBYQA","SLSQP_ECI","SLSQP_D2ECI").contains(p.get("solver")))throw new IllegalArgumentException("求解器不正确");
                 if(!List.of("GLOBAL","PER_SEGMENT").contains(p.get("constraintMode")))throw new IllegalArgumentException("约束方式不正确");
                 var options=(Map<?,?>)p.get("nativeOptions");
                 if(!List.of("COORDINATE_CLOSURE","TARGET_PLANE_DEVIATIONS").contains(options.get("target_position_method")))throw new IllegalArgumentException("中靶位置约束方法不正确");

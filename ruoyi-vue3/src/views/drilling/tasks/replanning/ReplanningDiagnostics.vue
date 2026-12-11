@@ -1,5 +1,13 @@
 <template>
  <section v-if="result&&result.status!=='NOT_REQUIRED'" class="planning-diagnostics">
+  <el-descriptions v-if="initialization" :column="3" border size="small">
+   <el-descriptions-item label="实际初值构建方法">{{initialization.method}}</el-descriptions-item>
+   <el-descriptions-item label="初值构建耗时">{{number(initialization.seconds)}} s</el-descriptions-item>
+   <el-descriptions-item label="计算随机种子">{{initialization.randomSeed??'—'}}</el-descriptions-item>
+   <el-descriptions-item v-if="initialization.closureSeconds!=null" label="方向闭合阶段">{{number(initialization.closureSeconds)}} s</el-descriptions-item>
+   <el-descriptions-item v-if="initialization.physicalSeconds!=null" label="物理可行性搜索阶段">{{number(initialization.physicalSeconds)}} s</el-descriptions-item>
+   <el-descriptions-item v-if="initialization.reason" label="回退原因">{{initialization.reason}}</el-descriptions-item>
+  </el-descriptions>
   <p v-if="result.target_selection" class="solver-message">本次目标：{{result.target_selection.target_name||'设计靶点'}}；设计测深 {{number(result.target_selection.target_design_md)}} m；距起始测点 {{number(result.target_selection.distance_m)}} m</p>
   <p v-if="circleAudit" class="solver-message">圆形靶区：轨迹延伸线与靶平面交点距靶心 {{number(circleAudit.intersection_distance_m)}} m；目标容差 {{number(circleAudit.maximum_distance_m)}} m。<template v-if="circleAudit.entry?.entry">交点：北 {{number(circleAudit.entry.entry.north)}} m，东 {{number(circleAudit.entry.entry.east)}} m，垂深 {{number(circleAudit.entry.entry.tvd)}} m。</template><template v-else>无有效前向交点。</template></p>
   <el-alert v-if="!result.feasible_solution" :title="candidateTitle" type="warning" :closable="false" show-icon>
@@ -29,8 +37,9 @@
 </template>
 <script setup>
 import {computed} from 'vue'
-import {planningStopReason,planningResultState,planningFailureReasons} from '@/utils/replanningDiagnostics'
+import {planningStopReason,planningResultState,planningFailureReasons,planningInitializationSummary} from '@/utils/replanningDiagnostics'
 const props=defineProps({result:Object})
+const initialization=computed(()=>planningInitializationSummary(props.result))
 const failures=computed(()=>planningFailureReasons(props.result))
 const constraints=computed(()=>props.result?.diagnostics?.constraints||props.result?.solver_metadata?.constraint_details||[])
 const algorithms=computed(()=>props.result?.diagnostics?.algorithms||[])

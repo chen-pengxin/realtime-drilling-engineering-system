@@ -532,6 +532,7 @@ def execute_planning(payload):
             }
         else:
             elapsed = time.monotonic() - started
+        result['random_seed'] = payload.random_seed
         result['execution'] = {
             'timeout_seconds': seconds,
             'elapsed_seconds': elapsed,

@@ -10,6 +10,19 @@ const reasons={
 }
 export const planningStopReason=value=>reasons[String(value||'').toUpperCase()]||value||'—'
 export const planningResultState=value=>({NOT_REQUIRED:'无需再规划',SUCCESS:'规划完成',FEASIBLE_NOT_CONVERGED:'得到可行方案',TIMEOUT:'达到最长等待时间',INFEASIBLE:'未得到可行方案',FAILED:'执行失败',CANCELLED:'已停止'}[value]||value||'未生成')
+export function planningInitializationSummary(result){
+ const metadata=result?.solver_metadata||{},initial=metadata.initialization
+ if(!initial)return null
+ const fallback=initial.fallback_initializer_used===true
+ const method=initial.effective_strategy==='exact_vertical_solution'||initial.basis==='VERTICAL_LINE'?'直井解析初值':
+  fallback?(initial.closure_search_performed===false?'物理可行性搜索（方向闭合图不适用）':'物理可行性搜索（方向闭合搜索后回退）'):
+  initial.strategy==='direction_closure'?'方向闭合初值搜索':'物理可行性搜索'
+ const reason={near_singular_planar_three_length_chart:'近共面三段闭合方程病态',singular_planar_three_length_chart:'共面三段闭合方程奇异',closure_search_did_not_produce_verified_start:'方向闭合搜索未得到通过核验的初值',forward_plane_intersection_target:'采用靶平面交点约束',insufficient_independent_length_columns:'独立段长不足',fixed_steering_controls:'控制参数固定'}[initial.closure_fallback_reason]||''
+ return {method,reason,randomSeed:result.random_seed??initial.random_seed??metadata.configuration?.solver?.random_seed,
+  seconds:initial.elapsed_seconds??result.timing?.initialization_seconds,
+  closureSeconds:initial.closure_search_seconds??(fallback&&initial.fallback?.elapsed_seconds!=null?Math.max(0,initial.elapsed_seconds-initial.fallback.elapsed_seconds):null),
+  physicalSeconds:initial.physical_initialization_seconds??initial.fallback?.elapsed_seconds}
+}
 export function planningFailureReasons(result){
  const reasons=[...(result?.diagnostics?.failure_reasons||[]),...(result?.constraint_violations||[])]
  if(!result?.feasible_solution&&result?.failure_reason)reasons.push(planningStopReason(result.failure_reason))

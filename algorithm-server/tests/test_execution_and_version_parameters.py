@@ -83,10 +83,10 @@ def test_all_solver_selection_keeps_first_valid_parallel_result(monkeypatch):
     calls=[]
     def fake_worker(payload, seconds, command=None, pool=None, deadline=None):
         calls.append(payload['solver'])
-        time.sleep({'SLSQP':0.02,'trust-constr':0.15,'COBYLA':0.2,'COBYQA':0.25,'SLSQP_ECI':0.18}[payload['solver']])
+        time.sleep({'SLSQP':0.02,'trust-constr':0.15,'COBYLA':0.2,'COBYQA':0.25,'SLSQP_ECI':0.18,'SLSQP_D2ECI':0.19}[payload['solver']])
         return {'status':'SUCCESS','solver_converged':True,'feasible_solution':True,
                 'solver_metadata':{'actual_solver':payload['solver']},
-                'total_length':float({'SLSQP':40,'trust-constr':30,'COBYLA':50,'COBYQA':35,'SLSQP_ECI':32}[payload['solver']]),
+                'total_length':float({'SLSQP':40,'trust-constr':30,'COBYLA':50,'COBYQA':35,'SLSQP_ECI':32,'SLSQP_D2ECI':31}[payload['solver']]),
                 'target_error':0.1,'trajectory':[{'md':1}],'segments':[],'timing':{'execution_total_seconds':0.01}}
     monkeypatch.setattr('app.tasks.replanning.execution._run_worker', fake_worker)
     payload=PlanningInput(start_md=0,start_north=0,start_east=0,start_tvd=0,

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from secrets import randbits
 
 from .tasks.replanning.native_profiles import ensure_native_profiles
 ensure_native_profiles()
@@ -330,7 +331,7 @@ class PlanningInput(BaseModel):
     error_model: ErrorModelInput = ErrorModelInput()
     screening: NeighborScreeningInput = NeighborScreeningInput()
     obstacles: list[ObstacleSurveyInput] = Field(default_factory=list, max_length=100)
-    random_seed: int = 17
+    random_seed: int = Field(default_factory=lambda: randbits(32), ge=0, lt=2**64)
     max_iterations: int = Field(default=500, ge=1, le=5000)
     # Online replanning waits for convergence, iteration/function-evaluation
     # limits, or the configured patience window. Thirty seconds is only the

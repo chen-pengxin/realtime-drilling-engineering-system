@@ -3,6 +3,17 @@ import org.junit.jupiter.api.Test;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 class ReplanningScenariosTest {
+ @Test void diffusionEciCanBeConfiguredAndRetainedInIndependentScenes(){
+  var defaults=DrillingAlgorithmDefaults.create();
+  var planning=(Map<String,Object>)defaults.get("planning");
+  planning.put("solver","SLSQP_D2ECI");
+  var profiles=(Map<String,Object>)planning.get("scenarios");
+  ((Map<String,Object>)profiles.get("DEVIATION")).put("solver","SLSQP_D2ECI");
+  assertDoesNotThrow(()->EngineeringConfigController.validateAlgorithmDefaults(defaults));
+  var restored=(Map<?,?>)DrillingAlgorithmDefaults.merged(defaults).get("planning");
+  assertEquals("SLSQP_D2ECI",ReplanningScenarios.select(restored,"DEVIATION").get("solver"));
+  assertDoesNotThrow(()->ReplanningScenarios.validateProfiles(restored));
+ }
  @Test void legacyDefaultsExpandToIndependentFullScenes(){
   var result=DrillingAlgorithmDefaults.merged(Map.of("planning",Map.of("maxDoglegDegPer30m",5.0,"maxIterations",700)));
   var planning=(Map<?,?>)result.get("planning");

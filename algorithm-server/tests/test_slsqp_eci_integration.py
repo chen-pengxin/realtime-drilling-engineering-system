@@ -13,6 +13,7 @@ def test_public_defaults_and_parallel_catalog_share_all_registered_algorithms():
     assert request.solver=='ALL'
     assert request.native_options=={'trajectory_mode':'arc-straight','n_segments':3,'arc_segment_model':'minimum_curvature'}
     assert 'SLSQP_ECI' in ALGORITHMS
+    assert 'SLSQP_D2ECI' in ALGORITHMS
     assert tuple(_ALL_SOLVERS)==ALGORITHMS
     assert set(engine_catalog()['algorithms'])==set(ALGORITHMS)
 
@@ -20,7 +21,8 @@ def test_public_defaults_and_parallel_catalog_share_all_registered_algorithms():
 @pytest.mark.parametrize('mode',['arc','arc-straight','straight-arc'])
 @pytest.mark.parametrize('count',[1,2,3,4,5])
 @pytest.mark.parametrize('model',['minimum_curvature','constant_toolface'])
-def test_eci_validates_every_supported_geometry_and_segment_count(mode,count,model):
+@pytest.mark.parametrize('solver',['SLSQP_ECI','SLSQP_D2ECI'])
+def test_eci_validates_every_supported_geometry_and_segment_count(mode,count,model,solver):
     # Build a nondegenerate, known-feasible endpoint with the same selected
     # segment layout. A 30m straight tie-on is singular for a multi-arc chart.
     import numpy as np
@@ -30,9 +32,9 @@ def test_eci_validates_every_supported_geometry_and_segment_count(mode,count,mod
         end=inclination+(2. if kind=='arc' else 0.)
         position+=minimum_curvature_increment(20,inclination,0,end,0)[0]
         inclination=end
-    result=plan_trajectory(SteeringState(0,0,0,0,10,0),Target(north=position[0],east=position[1],tvd=position[2]),solver='SLSQP_ECI',target_inclination=inclination,target_azimuth=0,max_iterations=50,native_options={'trajectory_mode':mode,'n_segments':count,'arc_segment_model':model,'solver':{'max_seconds_per_run':2,'initial_search_attempts':3,'feasibility_max_nfev':150}}).to_dict()
+    result=plan_trajectory(SteeringState(0,0,0,0,10,0),Target(north=position[0],east=position[1],tvd=position[2]),solver=solver,target_inclination=inclination,target_azimuth=0,max_iterations=50,native_options={'trajectory_mode':mode,'n_segments':count,'arc_segment_model':model,'solver':{'max_seconds_per_run':2,'initial_search_attempts':3,'feasibility_max_nfev':150}}).to_dict()
     assert result['status'] in ('SUCCESS','FEASIBLE_NOT_CONVERGED'),result.get('constraint_violations')
-    assert result['solver_metadata']['actual_solver']=='SLSQP_ECI'
+    assert result['solver_metadata']['actual_solver']==solver
     assert result['solver_metadata']['constraint_audit']['feasible']
     assert len(result['segments'])==count
     assert result['target_error']<=.5001

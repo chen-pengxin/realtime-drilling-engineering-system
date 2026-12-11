@@ -33,7 +33,7 @@ const props=defineProps({modelValue:{type:Object,required:true},exclude:{type:Ar
 // The online numerical wait is a project policy, not an editable
 // solver parameter. Keep the legacy JSON key for compatibility but never
 // expose it as a second time limit in the configuration form.
-const exclude=computed(()=>[...(props.exclude||[]),'max_seconds_per_run'])
+const exclude=computed(()=>[...(props.exclude||[]),'max_seconds_per_run','random_seed','initialization'])
 // The stored configuration keeps the native engine's English keys.  Those
 // keys are an API contract and must remain unchanged; this table is the sole
 // presentation mapping so the operator never sees implementation names.
@@ -45,7 +45,7 @@ const labels={
   COBYLA:'COBYLA',
   COBYQA:'COBYQA',
   SLSQP:'SLSQP',
-  SLSQP_ECI:'SLSQP-ECI',
+  SLSQP_ECI:'SLSQP-ECI',SLSQP_D2ECI:'SLSQP-D2ECI',
   maxiter:'最大迭代次数',
   gtol:'梯度容差',
   tol:'收敛容差',

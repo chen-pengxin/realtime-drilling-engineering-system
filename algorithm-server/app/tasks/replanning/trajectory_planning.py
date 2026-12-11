@@ -17,7 +17,7 @@ from wellpath.optimization.initialization import feasible_starts
 from wellpath.planning.problem import PlanningProblem
 from wellpath.planning.geometry_problem import samples
 from wellpath.planning.replanning_problem import ReplanningProblem
-from wellpath.workflows.scenario_replanning import make_initial as native_make_initial
+from .initialization import make_initial as direction_closure_initial, native_physical_initial as native_make_initial
 from app.tasks.replanning.algorithms import dispatch as native_solve_algorithm
 from wellpath.anticollision.error_models.propagation import rev0_covariance
 from wellpath.anticollision.uncertainty import interpolate_cov
@@ -678,7 +678,7 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
     preparation_seconds = time.perf_counter() - begin
     feasibility_started = time.perf_counter()
     with contextlib.redirect_stdout(sys.stderr), retain_candidates(problem) as retained:
-        starts, initialization = native_make_initial(problem)
+        starts, initialization = direction_closure_initial(problem, native_make_initial)
     feasibility_seconds = time.perf_counter() - feasibility_started
     optimization_started = time.perf_counter()
     with contextlib.redirect_stdout(sys.stderr), retain_candidates(problem, retained):
@@ -778,8 +778,11 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
                                 'collision_constraint': c.collision_constraint},
             'best_effort': None, 'failure_reason': None if check.get('feasible') else report.get('status')}
 
-def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),max_iterations=500,random_seed=17,*,history=None,segment_bounds=None,native_options=None,target_inclination=None,target_azimuth=None,obstacle_identities=None,reference_uncertainty=None,obstacle_uncertainties=None):
+def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),max_iterations=500,random_seed=None,*,history=None,segment_bounds=None,native_options=None,target_inclination=None,target_azimuth=None,obstacle_identities=None,reference_uncertainty=None,obstacle_uncertainties=None):
     plan_started = time.perf_counter()
+    if random_seed is None:
+        from secrets import randbits
+        random_seed = randbits(32)
     c=constraints or PlanningConstraints();settings=c.error_model.for_survey(reference_uncertainty).resolved()
     from .algorithms import ALGORITHMS
     if solver not in ALGORITHMS:raise ValueError('不支持的求解算法：'+str(solver))
@@ -808,6 +811,7 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     options=_realtime_native_options(dict(native_options or {}))
     from .algorithms.stopping import engineering_solver_options
     options['solver']=engineering_solver_options(options.get('solver'))
+    options['solver']['random_seed']=int(random_seed)
     zone=options.get('target_zone') or {}
     if zone and all(k in zone and abs(float(zone[k])-getattr(target,k))<=.01 for k in ('north','east','tvd')):
         updates={k:v for k,v in zone.items() if k in Target.__dataclass_fields__ and v is not None}
@@ -939,8 +943,8 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     with contextlib.redirect_stdout(sys.stderr), retain_candidates(problem) as retained:
         from .surface_start import vertical_start
         vertical=vertical_start(problem,bool(options.get('surface_start')))
-        if vertical is None:starts,initialization=feasible_starts(problem)
-        else:starts,initialization=[vertical],{'status':'feasible','basis':'VERTICAL_LINE','attempts':[]}
+        if vertical is None:starts,initialization=direction_closure_initial(problem, feasible_starts)
+        else:starts,initialization=[vertical],{'status':'feasible','basis':'VERTICAL_LINE','strategy':'direction_closure','effective_strategy':'exact_vertical_solution','closure_search_performed':False,'fallback_initializer_used':False,'closure_fallback_reason':'exact_vertical_solution','random_seed':int(random_seed),'attempts':[]}
     initialization_seconds=time.perf_counter()-phase
     phase=time.perf_counter()
     with contextlib.redirect_stdout(sys.stderr), retain_candidates(problem,retained):
