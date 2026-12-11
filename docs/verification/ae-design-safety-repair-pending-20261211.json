@@ -1,0 +1,5066 @@
+{
+  "status": "PENDING_VALIDATION",
+  "published": false,
+  "physical_deletion_executed": false,
+  "system_import_executed": false,
+  "candidate_screen_count": 73,
+  "confirmed_reversing_wells": [
+    "模拟区块A-井组04-18",
+    "模拟区块A-井组04-19",
+    "模拟区块B-井组07-20",
+    "模拟区块C-井组02-05",
+    "模拟区块C-井组03-37",
+    "模拟区块C-井组03-40",
+    "模拟区块D-井组01-48",
+    "模拟区块E-井组01-18",
+    "模拟区块E-井组01-41",
+    "模拟区块E-井组01-43"
+  ],
+  "initial_design_vs_actual_scan": [
+    {
+      "block": "A",
+      "scanned": 60,
+      "detected_unsafe": 23,
+      "failures": [
+        {
+          "well": "模拟区块A-井组02-02",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组02-03",
+            "sf": 1.2598561561195587,
+            "md": 2044.0,
+            "neighbor_md": 2043.9877912410827,
+            "distance_m": 6.003735669211208,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组02-03",
+              "sf": 1.2598561561195587,
+              "md": 2044.0,
+              "neighbor_md": 2043.9877912410827,
+              "distance_m": 6.003735669211208,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组02-03",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组02-02",
+            "sf": 1.2598559687580544,
+            "md": 2044.0,
+            "neighbor_md": 2043.9999673215807,
+            "distance_m": 6.003750928728533,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组02-02",
+              "sf": 1.2598559687580544,
+              "md": 2044.0,
+              "neighbor_md": 2043.9999673215807,
+              "distance_m": 6.003750928728533,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组04-03",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组04-12",
+            "sf": 0.5247809610138204,
+            "md": 1739.0,
+            "neighbor_md": 1586.1915656415686,
+            "distance_m": 9.660798554387494,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组04-12",
+              "sf": 0.5247809610138204,
+              "md": 1739.0,
+              "neighbor_md": 1586.1915656415686,
+              "distance_m": 9.660798554387494,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组04-07",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组04-08",
+            "sf": 1.1938122274070888,
+            "md": 1984.0,
+            "neighbor_md": 1983.8918405841007,
+            "distance_m": 5.434321986138044,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组04-08",
+              "sf": 1.1938122274070888,
+              "md": 1984.0,
+              "neighbor_md": 1983.8918405841007,
+              "distance_m": 5.434321986138044,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组04-08",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组04-07",
+            "sf": 1.1939572089570973,
+            "md": 1983.0,
+            "neighbor_md": 1983.107142722101,
+            "distance_m": 5.434792997842529,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组04-07",
+              "sf": 1.1939572089570973,
+              "md": 1983.0,
+              "neighbor_md": 1983.107142722101,
+              "distance_m": 5.434792997842529,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组04-12",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组04-03",
+            "sf": 0.5327772730617777,
+            "md": 1586.0,
+            "neighbor_md": 1738.6640828136328,
+            "distance_m": 9.802425628946564,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组04-03",
+              "sf": 0.5327772730617777,
+              "md": 1586.0,
+              "neighbor_md": 1738.6640828136328,
+              "distance_m": 9.802425628946564,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组04-19",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组04-20",
+            "sf": 1.0306860501448087,
+            "md": 1588.0,
+            "neighbor_md": 1636.131466692919,
+            "distance_m": 9.993639582027855,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组04-20",
+              "sf": 1.0306860501448087,
+              "md": 1588.0,
+              "neighbor_md": 1636.131466692919,
+              "distance_m": 9.993639582027855,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组04-20",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组04-19",
+            "sf": 1.022575216931142,
+            "md": 1636.0,
+            "neighbor_md": 1587.8457031569446,
+            "distance_m": 9.915086208939904,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组04-19",
+              "sf": 1.022575216931142,
+              "md": 1636.0,
+              "neighbor_md": 1587.8457031569446,
+              "distance_m": 9.915086208939904,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块A-井组04-21",
+              "sf": 1.348821023119172,
+              "md": 1044.0,
+              "neighbor_md": 1071.0,
+              "distance_m": 4.991146985033135,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组04-21",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组04-20",
+            "sf": 0.5799094002058528,
+            "md": 1078.0,
+            "neighbor_md": 1049.2088148983953,
+            "distance_m": 2.300836944886823,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组04-20",
+              "sf": 0.5799094002058528,
+              "md": 1078.0,
+              "neighbor_md": 1049.2088148983953,
+              "distance_m": 2.300836944886823,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组05-01",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组05-02",
+            "sf": 0.9314688340184651,
+            "md": 395.0,
+            "neighbor_md": 395.2571522803295,
+            "distance_m": 0.9923774226717803,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组05-02",
+              "sf": 0.9314688340184651,
+              "md": 395.0,
+              "neighbor_md": 395.2571522803295,
+              "distance_m": 0.9923774226717803,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组05-02",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组05-01",
+            "sf": 0.9332220020039008,
+            "md": 395.0,
+            "neighbor_md": 394.74699950262305,
+            "distance_m": 0.9934440001838383,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组05-01",
+              "sf": 0.9332220020039008,
+              "md": 395.0,
+              "neighbor_md": 394.74699950262305,
+              "distance_m": 0.9934440001838383,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块A-井组05-04",
+              "sf": 1.4194077572373733,
+              "md": 219.0,
+              "neighbor_md": 220.0804850307618,
+              "distance_m": 1.2250003303907129,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组05-03",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组05-04",
+            "sf": 0.5655521438308359,
+            "md": 194.0,
+            "neighbor_md": 194.37719506704735,
+            "distance_m": 0.6161249403156331,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组05-04",
+              "sf": 0.5655521438308359,
+              "md": 194.0,
+              "neighbor_md": 194.37719506704735,
+              "distance_m": 0.6161249403156331,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组05-04",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组05-03",
+            "sf": 0.5587508951483575,
+            "md": 194.0,
+            "neighbor_md": 193.6150167992319,
+            "distance_m": 0.6112887049374309,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组05-02",
+              "sf": 1.4175848851827912,
+              "md": 220.0,
+              "neighbor_md": 218.9015410609984,
+              "distance_m": 1.223686839728845,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块A-井组05-03",
+              "sf": 0.5587508951483575,
+              "md": 194.0,
+              "neighbor_md": 193.6150167992319,
+              "distance_m": 0.6112887049374309,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组05-10",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组05-24",
+            "sf": 0.28427896216528636,
+            "md": 1105.0,
+            "neighbor_md": 1104.1678466270503,
+            "distance_m": 0.916684727213179,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组05-24",
+              "sf": 0.28427896216528636,
+              "md": 1105.0,
+              "neighbor_md": 1104.1678466270503,
+              "distance_m": 0.916684727213179,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块A-井组05-26",
+              "sf": 0.6525788149093995,
+              "md": 2741.0,
+              "neighbor_md": 2549.81793590398,
+              "distance_m": 10.817381113731777,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组05-13",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组05-14",
+            "sf": 0.4407599474248462,
+            "md": 2415.0,
+            "neighbor_md": 2387.787224758677,
+            "distance_m": 5.083406602434227,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组05-14",
+              "sf": 0.4407599474248462,
+              "md": 2415.0,
+              "neighbor_md": 2387.787224758677,
+              "distance_m": 5.083406602434227,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块A-井组05-15",
+              "sf": 0.4771642490951359,
+              "md": 1024.0,
+              "neighbor_md": 1022.9020637459911,
+              "distance_m": 1.2782172779816139,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组05-14",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组05-13",
+            "sf": 0.44082325684282353,
+            "md": 2388.0,
+            "neighbor_md": 2415.188840616629,
+            "distance_m": 5.084351995243585,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组05-13",
+              "sf": 0.44082325684282353,
+              "md": 2388.0,
+              "neighbor_md": 2415.188840616629,
+              "distance_m": 5.084351995243585,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组05-15",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组05-14",
+            "sf": 0.41450545797722965,
+            "md": 2492.0,
+            "neighbor_md": 2435.561756397654,
+            "distance_m": 5.305138752524827,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组05-13",
+              "sf": 0.46994664661507735,
+              "md": 2479.0,
+              "neighbor_md": 2457.4264456406395,
+              "distance_m": 6.170523803300286,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块A-井组05-14",
+              "sf": 0.41450545797722965,
+              "md": 2492.0,
+              "neighbor_md": 2435.561756397654,
+              "distance_m": 5.305138752524827,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组05-17",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组05-20",
+            "sf": 0.43434418456696916,
+            "md": 811.0,
+            "neighbor_md": 808.9479939855489,
+            "distance_m": 0.9706588045950107,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组05-20",
+              "sf": 0.43434418456696916,
+              "md": 811.0,
+              "neighbor_md": 808.9479939855489,
+              "distance_m": 0.9706588045950107,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组05-19",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组05-20",
+            "sf": 0.7925549312753457,
+            "md": 454.0,
+            "neighbor_md": 453.61357992804835,
+            "distance_m": 0.975905048576346,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组05-20",
+              "sf": 0.7925549312753457,
+              "md": 454.0,
+              "neighbor_md": 453.61357992804835,
+              "distance_m": 0.975905048576346,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组05-20",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组05-17",
+            "sf": 0.434531055903963,
+            "md": 809.0,
+            "neighbor_md": 811.0445954299316,
+            "distance_m": 0.9710274917852981,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组05-17",
+              "sf": 0.434531055903963,
+              "md": 809.0,
+              "neighbor_md": 811.0445954299316,
+              "distance_m": 0.9710274917852981,
+              "in_vertical": true
+            },
+            {
+              "neighbor": "模拟区块A-井组05-19",
+              "sf": 0.7925917441441078,
+              "md": 453.0,
+              "neighbor_md": 453.3852967849332,
+              "distance_m": 0.9751980593909126,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组05-24",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组05-10",
+            "sf": 0.2846924642430152,
+            "md": 1104.0,
+            "neighbor_md": 1104.8566938122647,
+            "distance_m": 0.9176148393657797,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组05-10",
+              "sf": 0.2846924642430152,
+              "md": 1104.0,
+              "neighbor_md": 1104.8566938122647,
+              "distance_m": 0.9176148393657797,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组05-25",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组05-27",
+            "sf": 0.9543105858054007,
+            "md": 1991.0,
+            "neighbor_md": 1958.0773587918495,
+            "distance_m": 5.485127574345955,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组05-27",
+              "sf": 0.9543105858054007,
+              "md": 1991.0,
+              "neighbor_md": 1958.0773587918495,
+              "distance_m": 5.485127574345955,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块A-井组05-26",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块A-井组05-10",
+            "sf": 0.6531817940482167,
+            "md": 2550.0,
+            "neighbor_md": 2741.4038040170108,
+            "distance_m": 10.826902265290006,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块A-井组05-10",
+              "sf": 0.6531817940482167,
+              "md": 2550.0,
+              "neighbor_md": 2741.4038040170108,
+              "distance_m": 10.826902265290006,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        }
+      ]
+    },
+    {
+      "block": "B",
+      "scanned": 60,
+      "detected_unsafe": 25,
+      "failures": [
+        {
+          "well": "模拟区块B-井组04-02",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组04-04",
+            "sf": 1.2764158921631326,
+            "md": 2019.0,
+            "neighbor_md": 2018.9821931940469,
+            "distance_m": 6.008053882966297,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组04-04",
+              "sf": 1.2764158921631326,
+              "md": 2019.0,
+              "neighbor_md": 2018.9821931940469,
+              "distance_m": 6.008053882966297,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组04-04",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组04-02",
+            "sf": 1.2764352612233714,
+            "md": 2019.0,
+            "neighbor_md": 2018.9998809601723,
+            "distance_m": 6.008146092363846,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组04-02",
+              "sf": 1.2764352612233714,
+              "md": 2019.0,
+              "neighbor_md": 2018.9998809601723,
+              "distance_m": 6.008146092363846,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组05-05",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组05-06",
+            "sf": 0.3171960417804307,
+            "md": 438.0,
+            "neighbor_md": 438.38935666692555,
+            "distance_m": 0.5111738586873208,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组05-06",
+              "sf": 0.3171960417804307,
+              "md": 438.0,
+              "neighbor_md": 438.38935666692555,
+              "distance_m": 0.5111738586873208,
+              "in_vertical": true
+            },
+            {
+              "neighbor": "模拟区块B-井组05-07",
+              "sf": 0.9155236358880596,
+              "md": 1615.0,
+              "neighbor_md": 1614.705143006945,
+              "distance_m": 3.4517436709124443,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组05-06",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组05-05",
+            "sf": 0.3178347514960532,
+            "md": 439.0,
+            "neighbor_md": 438.60947872026793,
+            "distance_m": 0.512083782689218,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组05-05",
+              "sf": 0.3178347514960532,
+              "md": 439.0,
+              "neighbor_md": 438.60947872026793,
+              "distance_m": 0.512083782689218,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块B-井组05-07",
+              "sf": 0.8265316080015104,
+              "md": 465.0,
+              "neighbor_md": 463.8951753439596,
+              "distance_m": 1.021743678303588,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块B-井组05-08",
+              "sf": 1.2974875339012348,
+              "md": 485.0,
+              "neighbor_md": 482.9694561123314,
+              "distance_m": 1.5297897287953202,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组05-07",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组05-06",
+            "sf": 0.8303374021852744,
+            "md": 464.0,
+            "neighbor_md": 465.07126296822054,
+            "distance_m": 1.0255851586484281,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组05-05",
+              "sf": 0.915783884545831,
+              "md": 1614.0,
+              "neighbor_md": 1614.2974868157175,
+              "distance_m": 3.452279924469196,
+              "in_vertical": true
+            },
+            {
+              "neighbor": "模拟区块B-井组05-06",
+              "sf": 0.8303374021852744,
+              "md": 464.0,
+              "neighbor_md": 465.07126296822054,
+              "distance_m": 1.0255851586484281,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组05-08",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组05-06",
+            "sf": 1.2991187896254013,
+            "md": 483.0,
+            "neighbor_md": 484.98485518253545,
+            "distance_m": 1.5314541400535242,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组05-06",
+              "sf": 1.2991187896254013,
+              "md": 483.0,
+              "neighbor_md": 484.98485518253545,
+              "distance_m": 1.5314541400535242,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组05-10",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组05-11",
+            "sf": 1.2952380689520786,
+            "md": 1720.0,
+            "neighbor_md": 1719.9046957377227,
+            "distance_m": 5.211304585123767,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组05-11",
+              "sf": 1.2952380689520786,
+              "md": 1720.0,
+              "neighbor_md": 1719.9046957377227,
+              "distance_m": 5.211304585123767,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组05-11",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组05-10",
+            "sf": 1.2952428398973659,
+            "md": 1720.0,
+            "neighbor_md": 1720.0841608008411,
+            "distance_m": 5.21149908147136,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组05-10",
+              "sf": 1.2952428398973659,
+              "md": 1720.0,
+              "neighbor_md": 1720.0841608008411,
+              "distance_m": 5.21149908147136,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组06-02",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组06-13",
+            "sf": 0.8462484061066637,
+            "md": 1683.0,
+            "neighbor_md": 1682.8175184694396,
+            "distance_m": 3.3998716053264775,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组06-13",
+              "sf": 0.8462484061066637,
+              "md": 1683.0,
+              "neighbor_md": 1682.8175184694396,
+              "distance_m": 3.3998716053264775,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组06-04",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组06-12",
+            "sf": 0.24596598902000263,
+            "md": 1226.0,
+            "neighbor_md": 1226.3317591497143,
+            "distance_m": 0.88071584705821,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组06-12",
+              "sf": 0.24596598902000263,
+              "md": 1226.0,
+              "neighbor_md": 1226.3317591497143,
+              "distance_m": 0.88071584705821,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组06-05",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组06-06",
+            "sf": 0.6146361814965317,
+            "md": 1287.0,
+            "neighbor_md": 1287.2031693722747,
+            "distance_m": 1.9014572952953355,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组06-06",
+              "sf": 0.6146361814965317,
+              "md": 1287.0,
+              "neighbor_md": 1287.2031693722747,
+              "distance_m": 1.9014572952953355,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组06-06",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组06-05",
+            "sf": 0.6144698626447217,
+            "md": 1288.0,
+            "neighbor_md": 1287.7968384050923,
+            "distance_m": 1.9014540226256689,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组06-05",
+              "sf": 0.6144698626447217,
+              "md": 1288.0,
+              "neighbor_md": 1287.7968384050923,
+              "distance_m": 1.9014540226256689,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组06-10",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组06-08",
+            "sf": 1.3045761895417725,
+            "md": 1040.0,
+            "neighbor_md": 1018.3665090123345,
+            "distance_m": 3.8819827643280713,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组06-08",
+              "sf": 1.3045761895417725,
+              "md": 1040.0,
+              "neighbor_md": 1018.3665090123345,
+              "distance_m": 3.8819827643280713,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组06-12",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组06-04",
+            "sf": 0.2466678084098012,
+            "md": 1226.0,
+            "neighbor_md": 1225.672798518536,
+            "distance_m": 0.8824740888094805,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组06-04",
+              "sf": 0.2466678084098012,
+              "md": 1226.0,
+              "neighbor_md": 1225.672798518536,
+              "distance_m": 0.8824740888094805,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组06-13",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组06-02",
+            "sf": 0.8466903996490562,
+            "md": 1683.0,
+            "neighbor_md": 1683.1821112032828,
+            "distance_m": 3.401860087457574,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组06-02",
+              "sf": 0.8466903996490562,
+              "md": 1683.0,
+              "neighbor_md": 1683.1821112032828,
+              "distance_m": 3.401860087457574,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组07-01",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组07-02",
+            "sf": 1.1202060792888546,
+            "md": 727.0,
+            "neighbor_md": 727.3468678608996,
+            "distance_m": 1.9525555720301295,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组07-02",
+              "sf": 1.1202060792888546,
+              "md": 727.0,
+              "neighbor_md": 727.3468678608996,
+              "distance_m": 1.9525555720301295,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组07-02",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组07-01",
+            "sf": 1.120401520798835,
+            "md": 727.0,
+            "neighbor_md": 726.6527341459325,
+            "distance_m": 1.9524839600197113,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组07-01",
+              "sf": 1.120401520798835,
+              "md": 727.0,
+              "neighbor_md": 726.6527341459325,
+              "distance_m": 1.9524839600197113,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组07-04",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组07-06",
+            "sf": 1.3538995056988536,
+            "md": 1901.0,
+            "neighbor_md": 1900.999628061655,
+            "distance_m": 6.000033195208595,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组07-06",
+              "sf": 1.3538995056988536,
+              "md": 1901.0,
+              "neighbor_md": 1900.999628061655,
+              "distance_m": 6.000033195208595,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组07-06",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组07-04",
+            "sf": 1.353899492848449,
+            "md": 1901.0,
+            "neighbor_md": 1900.9999999226545,
+            "distance_m": 6.000033124780781,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组07-04",
+              "sf": 1.353899492848449,
+              "md": 1901.0,
+              "neighbor_md": 1900.9999999226545,
+              "distance_m": 6.000033124780781,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组07-10",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组07-11",
+            "sf": 0.4886371612963342,
+            "md": 303.0,
+            "neighbor_md": 301.90199936712696,
+            "distance_m": 0.5708522829156533,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组07-11",
+              "sf": 0.4886371612963342,
+              "md": 303.0,
+              "neighbor_md": 301.90199936712696,
+              "distance_m": 0.5708522829156533,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块B-井组07-12",
+              "sf": 0.852763426266726,
+              "md": 324.0,
+              "neighbor_md": 321.9806286233322,
+              "distance_m": 0.8421566811054403,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组07-11",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组07-10",
+            "sf": 0.4816367235080276,
+            "md": 302.0,
+            "neighbor_md": 303.1239391671919,
+            "distance_m": 0.5657875474903333,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组07-10",
+              "sf": 0.4816367235080276,
+              "md": 302.0,
+              "neighbor_md": 303.1239391671919,
+              "distance_m": 0.5657875474903333,
+              "in_vertical": true
+            },
+            {
+              "neighbor": "模拟区块B-井组07-12",
+              "sf": 1.460526721181058,
+              "md": 684.0,
+              "neighbor_md": 683.6567643640678,
+              "distance_m": 2.4115917303480394,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组07-12",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组07-20",
+            "sf": 0.4237848073230274,
+            "md": 385.0,
+            "neighbor_md": 385.5952111389431,
+            "distance_m": 0.5549651090643727,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组07-10",
+              "sf": 0.8530273179591084,
+              "md": 322.0,
+              "neighbor_md": 324.00409569036304,
+              "distance_m": 0.8423694860837393,
+              "in_vertical": true
+            },
+            {
+              "neighbor": "模拟区块B-井组07-11",
+              "sf": 1.4611499831598986,
+              "md": 684.0,
+              "neighbor_md": 684.3302182643166,
+              "distance_m": 2.41340866034202,
+              "in_vertical": true
+            },
+            {
+              "neighbor": "模拟区块B-井组07-20",
+              "sf": 0.4237848073230274,
+              "md": 385.0,
+              "neighbor_md": 385.5952111389431,
+              "distance_m": 0.5549651090643727,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组07-15",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组07-21",
+            "sf": 0.11395212843771724,
+            "md": 1405.0,
+            "neighbor_md": 1437.6274187373472,
+            "distance_m": 0.6668190422171817,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组07-21",
+              "sf": 0.11395212843771724,
+              "md": 1405.0,
+              "neighbor_md": 1437.6274187373472,
+              "distance_m": 0.6668190422171817,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组07-20",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组07-12",
+            "sf": 0.42312212107939623,
+            "md": 386.0,
+            "neighbor_md": 385.40486219256985,
+            "distance_m": 0.5546477227738119,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组07-12",
+              "sf": 0.42312212107939623,
+              "md": 386.0,
+              "neighbor_md": 385.40486219256985,
+              "distance_m": 0.5546477227738119,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块B-井组07-21",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块B-井组07-15",
+            "sf": 0.09849185905770026,
+            "md": 1438.0,
+            "neighbor_md": 1405.4063285223983,
+            "distance_m": 0.6059674680867344,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块B-井组07-15",
+              "sf": 0.09849185905770026,
+              "md": 1438.0,
+              "neighbor_md": 1405.4063285223983,
+              "distance_m": 0.6059674680867344,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        }
+      ]
+    },
+    {
+      "block": "C",
+      "scanned": 60,
+      "detected_unsafe": 16,
+      "failures": [
+        {
+          "well": "模拟区块C-井组03-03",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块C-井组03-07",
+            "sf": 1.4179064569839492,
+            "md": 1122.0,
+            "neighbor_md": 1077.362040925802,
+            "distance_m": 7.051764567031597,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块C-井组03-07",
+              "sf": 1.4179064569839492,
+              "md": 1122.0,
+              "neighbor_md": 1077.362040925802,
+              "distance_m": 7.051764567031597,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块C-井组03-06",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块C-井组03-02",
+            "sf": 0.38408617836884096,
+            "md": 2261.0,
+            "neighbor_md": 2487.6336438326543,
+            "distance_m": 8.64033170570105,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块C-井组03-02",
+              "sf": 0.38408617836884096,
+              "md": 2261.0,
+              "neighbor_md": 2487.6336438326543,
+              "distance_m": 8.64033170570105,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块C-井组03-07",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块C-井组03-03",
+            "sf": 1.4181280801399558,
+            "md": 1077.0,
+            "neighbor_md": 1121.555035434916,
+            "distance_m": 7.047018069833144,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块C-井组03-03",
+              "sf": 1.4181280801399558,
+              "md": 1077.0,
+              "neighbor_md": 1121.555035434916,
+              "distance_m": 7.047018069833144,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块C-井组03-22",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块C-井组03-26",
+            "sf": 1.1684864294313242,
+            "md": 1245.0,
+            "neighbor_md": 1254.343536889893,
+            "distance_m": 5.005144268194619,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块C-井组03-26",
+              "sf": 1.1684864294313242,
+              "md": 1245.0,
+              "neighbor_md": 1254.343536889893,
+              "distance_m": 5.005144268194619,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块C-井组03-24",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块C-井组03-25",
+            "sf": 0.1636863939544615,
+            "md": 1186.0,
+            "neighbor_md": 1187.321549358036,
+            "distance_m": 0.8044745594837042,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块C-井组03-25",
+              "sf": 0.1636863939544615,
+              "md": 1186.0,
+              "neighbor_md": 1187.321549358036,
+              "distance_m": 0.8044745594837042,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块C-井组03-26",
+              "sf": 0.9361217088108739,
+              "md": 1434.0,
+              "neighbor_md": 1435.5549056081893,
+              "distance_m": 5.565065166018092,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块C-井组03-25",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块C-井组03-24",
+            "sf": 0.16369053370138836,
+            "md": 1187.0,
+            "neighbor_md": 1185.6773593711396,
+            "distance_m": 0.8040375170368756,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块C-井组03-24",
+              "sf": 0.16369053370138836,
+              "md": 1187.0,
+              "neighbor_md": 1185.6773593711396,
+              "distance_m": 0.8040375170368756,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块C-井组03-26",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块C-井组03-24",
+            "sf": 0.9361388362080922,
+            "md": 1436.0,
+            "neighbor_md": 1434.3953559086203,
+            "distance_m": 5.568819715661465,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块C-井组03-22",
+              "sf": 1.168474520292028,
+              "md": 1255.0,
+              "neighbor_md": 1245.6080772333476,
+              "distance_m": 5.011252845232707,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块C-井组03-24",
+              "sf": 0.9361388362080922,
+              "md": 1436.0,
+              "neighbor_md": 1434.3953559086203,
+              "distance_m": 5.568819715661465,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块C-井组03-28",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块C-井组03-29",
+            "sf": 0.3478085666828916,
+            "md": 314.0,
+            "neighbor_md": 312.7072834265812,
+            "distance_m": 0.46801503486913204,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块C-井组03-29",
+              "sf": 0.3478085666828916,
+              "md": 314.0,
+              "neighbor_md": 312.7072834265812,
+              "distance_m": 0.46801503486913204,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块C-井组03-29",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块C-井组03-31",
+            "sf": 0.22099848383677767,
+            "md": 2036.0,
+            "neighbor_md": 2012.7770041839863,
+            "distance_m": 5.5244662197070715,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块C-井组03-28",
+              "sf": 0.35786349615706914,
+              "md": 313.0,
+              "neighbor_md": 314.28738305191405,
+              "distance_m": 0.47532019405152615,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块C-井组03-31",
+              "sf": 0.22099848383677767,
+              "md": 2036.0,
+              "neighbor_md": 2012.7770041839863,
+              "distance_m": 5.5244662197070715,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块C-井组03-31",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块C-井组03-33",
+            "sf": 0.0,
+            "md": 289.0,
+            "neighbor_md": 287.3361445320008,
+            "distance_m": 0.1872037746005085,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块C-井组03-29",
+              "sf": 0.23725693375652224,
+              "md": 2013.0,
+              "neighbor_md": 2036.4467656137303,
+              "distance_m": 5.916479031671173,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块C-井组03-33",
+              "sf": 0.0,
+              "md": 289.0,
+              "neighbor_md": 287.3361445320008,
+              "distance_m": 0.1872037746005085,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块C-井组03-33",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块C-井组03-31",
+            "sf": 0.0,
+            "md": 288.0,
+            "neighbor_md": 289.6775957076034,
+            "distance_m": 0.12889342062870437,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块C-井组03-31",
+              "sf": 0.0,
+              "md": 288.0,
+              "neighbor_md": 289.6775957076034,
+              "distance_m": 0.12889342062870437,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块C-井组03-36",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块C-井组03-25",
+            "sf": 0.7783588340672533,
+            "md": 1033.0,
+            "neighbor_md": 1031.0842672770202,
+            "distance_m": 1.8773931339574963,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块C-井组03-25",
+              "sf": 0.7783588340672533,
+              "md": 1033.0,
+              "neighbor_md": 1031.0842672770202,
+              "distance_m": 1.8773931339574963,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块C-井组03-42",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块C-井组03-43",
+            "sf": 1.3830749443953603,
+            "md": 1862.0,
+            "neighbor_md": 1861.9999696494344,
+            "distance_m": 6.004024085089178,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块C-井组03-43",
+              "sf": 1.3830749443953603,
+              "md": 1862.0,
+              "neighbor_md": 1861.9999696494344,
+              "distance_m": 6.004024085089178,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块C-井组03-43",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块C-井组03-42",
+            "sf": 1.3830758111947168,
+            "md": 1862.0,
+            "neighbor_md": 1861.9856284445138,
+            "distance_m": 6.004006884889075,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块C-井组03-42",
+              "sf": 1.3830758111947168,
+              "md": 1862.0,
+              "neighbor_md": 1861.9856284445138,
+              "distance_m": 6.004006884889075,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块C-井组03-45",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块C-井组03-46",
+            "sf": 1.0464322757029172,
+            "md": 2451.0,
+            "neighbor_md": 2451.002209130831,
+            "distance_m": 5.98070971865754,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块C-井组03-46",
+              "sf": 1.0464322757029172,
+              "md": 2451.0,
+              "neighbor_md": 2451.002209130831,
+              "distance_m": 5.98070971865754,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块C-井组03-46",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块C-井组03-45",
+            "sf": 1.0464321934543674,
+            "md": 2451.0,
+            "neighbor_md": 2450.9834331847683,
+            "distance_m": 5.980687181230321,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块C-井组03-45",
+              "sf": 1.0464321934543674,
+              "md": 2451.0,
+              "neighbor_md": 2450.9834331847683,
+              "distance_m": 5.980687181230321,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        }
+      ]
+    },
+    {
+      "block": "D",
+      "scanned": 60,
+      "detected_unsafe": 16,
+      "failures": [
+        {
+          "well": "模拟区块D-井组01-01",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块D-井组01-02",
+            "sf": 0.9875370743399066,
+            "md": 293.0,
+            "neighbor_md": 293.7058036282709,
+            "distance_m": 0.9300274773527217,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块D-井组01-02",
+              "sf": 0.9875370743399066,
+              "md": 293.0,
+              "neighbor_md": 293.7058036282709,
+              "distance_m": 0.9300274773527217,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块D-井组01-02",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块D-井组01-01",
+            "sf": 0.9889226886678479,
+            "md": 294.0,
+            "neighbor_md": 293.2907459613266,
+            "distance_m": 0.9311118900074096,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块D-井组01-01",
+              "sf": 0.9889226886678479,
+              "md": 294.0,
+              "neighbor_md": 293.2907459613266,
+              "distance_m": 0.9311118900074096,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块D-井组01-13",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块D-井组01-18",
+            "sf": 1.266186802853455,
+            "md": 1161.0,
+            "neighbor_md": 1153.4053911594897,
+            "distance_m": 2.5591974938023094,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块D-井组01-18",
+              "sf": 1.266186802853455,
+              "md": 1161.0,
+              "neighbor_md": 1153.4053911594897,
+              "distance_m": 2.5591974938023094,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块D-井组01-15",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块D-井组01-16",
+            "sf": 1.1435017684635538,
+            "md": 2251.0,
+            "neighbor_md": 2250.9999990251163,
+            "distance_m": 6.0003667670407,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块D-井组01-16",
+              "sf": 1.1435017684635538,
+              "md": 2251.0,
+              "neighbor_md": 2250.9999990251163,
+              "distance_m": 6.0003667670407,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块D-井组01-16",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块D-井组01-15",
+            "sf": 1.1435016760702266,
+            "md": 2251.0,
+            "neighbor_md": 2250.9974095465864,
+            "distance_m": 6.000366207871181,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块D-井组01-15",
+              "sf": 1.1435016760702266,
+              "md": 2251.0,
+              "neighbor_md": 2250.9974095465864,
+              "distance_m": 6.000366207871181,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块D-井组01-21",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块D-井组01-22",
+            "sf": 1.295430975796816,
+            "md": 1873.0,
+            "neighbor_md": 1873.06299382647,
+            "distance_m": 5.504290640633406,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块D-井组01-22",
+              "sf": 1.295430975796816,
+              "md": 1873.0,
+              "neighbor_md": 1873.06299382647,
+              "distance_m": 5.504290640633406,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块D-井组01-22",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块D-井组01-21",
+            "sf": 1.2954299277531323,
+            "md": 1873.0,
+            "neighbor_md": 1872.9356553882242,
+            "distance_m": 5.504275015756126,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块D-井组01-21",
+              "sf": 1.2954299277531323,
+              "md": 1873.0,
+              "neighbor_md": 1872.9356553882242,
+              "distance_m": 5.504275015756126,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块D-井组01-25",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块D-井组01-53",
+            "sf": 1.1773019287738027,
+            "md": 451.0,
+            "neighbor_md": 452.19991806295064,
+            "distance_m": 1.2723066094441526,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块D-井组01-53",
+              "sf": 1.1773019287738027,
+              "md": 451.0,
+              "neighbor_md": 452.19991806295064,
+              "distance_m": 1.2723066094441526,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块D-井组01-28",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块D-井组01-30",
+            "sf": 1.4839272689064815,
+            "md": 2188.990930109025,
+            "neighbor_md": 1911.5001594363232,
+            "distance_m": 26.07350232043371,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块D-井组01-30",
+              "sf": 1.4839272689064815,
+              "md": 2188.990930109025,
+              "neighbor_md": 1911.5001594363232,
+              "distance_m": 26.07350232043371,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块D-井组01-30",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块D-井组01-28",
+            "sf": 1.483878645369633,
+            "md": 1912.0,
+            "neighbor_md": 2188.990930109025,
+            "distance_m": 26.078292962547064,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块D-井组01-28",
+              "sf": 1.483878645369633,
+              "md": 1912.0,
+              "neighbor_md": 2188.990930109025,
+              "distance_m": 26.078292962547064,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块D-井组01-32",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块D-井组01-36",
+            "sf": 0.1410682435805327,
+            "md": 2175.4231873498397,
+            "neighbor_md": 2168.4025356984457,
+            "distance_m": 3.4254917948466903,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块D-井组01-36",
+              "sf": 0.1410682435805327,
+              "md": 2175.4231873498397,
+              "neighbor_md": 2168.4025356984457,
+              "distance_m": 3.4254917948466903,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块D-井组01-36",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块D-井组01-32",
+            "sf": 0.14209639015406977,
+            "md": 2168.0,
+            "neighbor_md": 2175.354281238463,
+            "distance_m": 3.4483736707008914,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块D-井组01-32",
+              "sf": 0.14209639015406977,
+              "md": 2168.0,
+              "neighbor_md": 2175.354281238463,
+              "distance_m": 3.4483736707008914,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块D-井组01-37",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块D-井组01-36",
+            "sf": 1.0928805057122655,
+            "md": 1075.0,
+            "neighbor_md": 1127.437482072351,
+            "distance_m": 6.3449766270063686,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块D-井组01-36",
+              "sf": 1.0928805057122655,
+              "md": 1075.0,
+              "neighbor_md": 1127.437482072351,
+              "distance_m": 6.3449766270063686,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块D-井组01-43",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块D-井组01-44",
+            "sf": 0.09334536692184887,
+            "md": 612.0,
+            "neighbor_md": 612.2267650302884,
+            "distance_m": 0.33535434168348577,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块D-井组01-44",
+              "sf": 0.09334536692184887,
+              "md": 612.0,
+              "neighbor_md": 612.2267650302884,
+              "distance_m": 0.33535434168348577,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块D-井组01-44",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块D-井组01-43",
+            "sf": 0.09303485092360293,
+            "md": 612.0,
+            "neighbor_md": 611.775903518797,
+            "distance_m": 0.3349210725034879,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块D-井组01-43",
+              "sf": 0.09303485092360293,
+              "md": 612.0,
+              "neighbor_md": 611.775903518797,
+              "distance_m": 0.3349210725034879,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块D-井组01-53",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块D-井组01-25",
+            "sf": 1.1774852070628283,
+            "md": 452.0,
+            "neighbor_md": 450.79903303231526,
+            "distance_m": 1.2721413453041752,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块D-井组01-25",
+              "sf": 1.1774852070628283,
+              "md": 452.0,
+              "neighbor_md": 450.79903303231526,
+              "distance_m": 1.2721413453041752,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        }
+      ]
+    },
+    {
+      "block": "E",
+      "scanned": 60,
+      "detected_unsafe": 25,
+      "failures": [
+        {
+          "well": "模拟区块E-井组01-01",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-02",
+            "sf": 0.3934774942961681,
+            "md": 537.0,
+            "neighbor_md": 537.2769618989868,
+            "distance_m": 0.6627681697042908,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-02",
+              "sf": 0.3934774942961681,
+              "md": 537.0,
+              "neighbor_md": 537.2769618989868,
+              "distance_m": 0.6627681697042908,
+              "in_vertical": true
+            },
+            {
+              "neighbor": "模拟区块E-井组01-08",
+              "sf": 0.7088776639838854,
+              "md": 1053.0,
+              "neighbor_md": 1052.1573955315916,
+              "distance_m": 2.3916704315088286,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-02",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-01",
+            "sf": 0.3921939047454733,
+            "md": 537.0,
+            "neighbor_md": 536.7191699437575,
+            "distance_m": 0.6611384137253609,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-01",
+              "sf": 0.3921939047454733,
+              "md": 537.0,
+              "neighbor_md": 536.7191699437575,
+              "distance_m": 0.6611384137253609,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块E-井组01-04",
+              "sf": 0.920283010805783,
+              "md": 1872.322481332602,
+              "neighbor_md": 1961.9992034446218,
+              "distance_m": 28.596890642969203,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-03",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-04",
+            "sf": 0.9932417263522884,
+            "md": 522.0,
+            "neighbor_md": 522.3533649509036,
+            "distance_m": 1.3058119591819088,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-04",
+              "sf": 0.9932417263522884,
+              "md": 522.0,
+              "neighbor_md": 522.3533649509036,
+              "distance_m": 1.3058119591819088,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-04",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-02",
+            "sf": 0.9260391785461621,
+            "md": 1962.0,
+            "neighbor_md": 1872.0943707405697,
+            "distance_m": 28.770153333977184,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-02",
+              "sf": 0.9260391785461621,
+              "md": 1962.0,
+              "neighbor_md": 1872.0943707405697,
+              "distance_m": 28.770153333977184,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块E-井组01-03",
+              "sf": 0.9899240535271184,
+              "md": 523.0,
+              "neighbor_md": 522.6484334593039,
+              "distance_m": 1.3030249468770803,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-07",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-08",
+            "sf": 0.09547267788519317,
+            "md": 575.0,
+            "neighbor_md": 575.4317398594222,
+            "distance_m": 0.3093339006678121,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-08",
+              "sf": 0.09547267788519317,
+              "md": 575.0,
+              "neighbor_md": 575.4317398594222,
+              "distance_m": 0.3093339006678121,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-08",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-07",
+            "sf": 0.09537831767979678,
+            "md": 575.0,
+            "neighbor_md": 574.5686312873407,
+            "distance_m": 0.30916215893468824,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-07",
+              "sf": 0.09537831767979678,
+              "md": 575.0,
+              "neighbor_md": 574.5686312873407,
+              "distance_m": 0.30916215893468824,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-22",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-23",
+            "sf": 0.46914835231975044,
+            "md": 2319.0,
+            "neighbor_md": 4259.637289686716,
+            "distance_m": 13.243069439836693,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-23",
+              "sf": 0.46914835231975044,
+              "md": 2319.0,
+              "neighbor_md": 4259.637289686716,
+              "distance_m": 13.243069439836693,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-23",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-22",
+            "sf": 0.4702799968084807,
+            "md": 4260.0,
+            "neighbor_md": 2319.4038285154015,
+            "distance_m": 13.275456710239386,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-22",
+              "sf": 0.4702799968084807,
+              "md": 4260.0,
+              "neighbor_md": 2319.4038285154015,
+              "distance_m": 13.275456710239386,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块E-井组01-24",
+              "sf": 1.4918309147701725,
+              "md": 348.0,
+              "neighbor_md": 347.78344346916765,
+              "distance_m": 1.340525671799455,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块E-井组01-35",
+              "sf": 0.7105812629547458,
+              "md": 1315.0,
+              "neighbor_md": 1260.1659886304951,
+              "distance_m": 8.608559326084025,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-24",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-23",
+            "sf": 1.4938600348409619,
+            "md": 347.0,
+            "neighbor_md": 347.2134790958298,
+            "distance_m": 1.3406100154015779,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-23",
+              "sf": 1.4938600348409619,
+              "md": 347.0,
+              "neighbor_md": 347.2134790958298,
+              "distance_m": 1.3406100154015779,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-25",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-30",
+            "sf": 1.4122686903361712,
+            "md": 1200.0,
+            "neighbor_md": 1238.9586509523253,
+            "distance_m": 14.908364481671496,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-30",
+              "sf": 1.4122686903361712,
+              "md": 1200.0,
+              "neighbor_md": 1238.9586509523253,
+              "distance_m": 14.908364481671496,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-32",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-58",
+            "sf": 0.4497090956812988,
+            "md": 1325.0,
+            "neighbor_md": 1259.983193639911,
+            "distance_m": 5.556618205407212,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-58",
+              "sf": 0.4497090956812988,
+              "md": 1325.0,
+              "neighbor_md": 1259.983193639911,
+              "distance_m": 5.556618205407212,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-35",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-36",
+            "sf": 0.47751145081239127,
+            "md": 289.0,
+            "neighbor_md": 288.7922296566418,
+            "distance_m": 0.557639634475501,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-23",
+              "sf": 0.7212361421365521,
+              "md": 1260.0,
+              "neighbor_md": 1314.6772311519014,
+              "distance_m": 8.730098933941116,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块E-井组01-36",
+              "sf": 0.47751145081239127,
+              "md": 289.0,
+              "neighbor_md": 288.7922296566418,
+              "distance_m": 0.557639634475501,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块E-井组01-37",
+              "sf": 1.2155669803930547,
+              "md": 337.0,
+              "neighbor_md": 336.40631978018837,
+              "distance_m": 1.1171530341009326,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-36",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-35",
+            "sf": 0.47783143678201584,
+            "md": 289.0,
+            "neighbor_md": 289.2071193500048,
+            "distance_m": 0.5578817574937434,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-35",
+              "sf": 0.47783143678201584,
+              "md": 289.0,
+              "neighbor_md": 289.2071193500048,
+              "distance_m": 0.5578817574937434,
+              "in_vertical": true
+            },
+            {
+              "neighbor": "模拟区块E-井组01-39",
+              "sf": 0.920946810012097,
+              "md": 538.0,
+              "neighbor_md": 530.1226786330676,
+              "distance_m": 1.828403336642917,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-37",
+          "status": "正钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-35",
+            "sf": 1.2138413203774794,
+            "md": 336.0,
+            "neighbor_md": 336.58848701481634,
+            "distance_m": 1.115250527958817,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-35",
+              "sf": 1.2138413203774794,
+              "md": 336.0,
+              "neighbor_md": 336.58848701481634,
+              "distance_m": 1.115250527958817,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-39",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-36",
+            "sf": 0.9209414933616217,
+            "md": 530.0,
+            "neighbor_md": 537.85719728438,
+            "distance_m": 1.8269417618905057,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-36",
+              "sf": 0.9209414933616217,
+              "md": 530.0,
+              "neighbor_md": 537.85719728438,
+              "distance_m": 1.8269417618905057,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-43",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-45",
+            "sf": 1.1132955595974396,
+            "md": 1430.0,
+            "neighbor_md": 1517.8383827211103,
+            "distance_m": 9.190728656880262,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-45",
+              "sf": 1.1132955595974396,
+              "md": 1430.0,
+              "neighbor_md": 1517.8383827211103,
+              "distance_m": 9.190728656880262,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-44",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-45",
+            "sf": 0.8649333587206083,
+            "md": 1898.0,
+            "neighbor_md": 2097.3926243549477,
+            "distance_m": 16.05374337100784,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-45",
+              "sf": 0.8649333587206083,
+              "md": 1898.0,
+              "neighbor_md": 2097.3926243549477,
+              "distance_m": 16.05374337100784,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-45",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-44",
+            "sf": 0.8716114288529779,
+            "md": 2098.0,
+            "neighbor_md": 1898.2009124708852,
+            "distance_m": 16.181670236539052,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-43",
+              "sf": 1.1134266553987404,
+              "md": 1518.0,
+              "neighbor_md": 1430.2144104913714,
+              "distance_m": 9.194616472197508,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块E-井组01-44",
+              "sf": 0.8716114288529779,
+              "md": 2098.0,
+              "neighbor_md": 1898.2009124708852,
+              "distance_m": 16.181670236539052,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-48",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-49",
+            "sf": 1.4806690675722778,
+            "md": 1734.0,
+            "neighbor_md": 1733.9959020149063,
+            "distance_m": 5.986363103914975,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-49",
+              "sf": 1.4806690675722778,
+              "md": 1734.0,
+              "neighbor_md": 1733.9959020149063,
+              "distance_m": 5.986363103914975,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-49",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-48",
+            "sf": 1.4806692493387907,
+            "md": 1734.0,
+            "neighbor_md": 1733.9849272456117,
+            "distance_m": 5.986345531079084,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-48",
+              "sf": 1.4806692493387907,
+              "md": 1734.0,
+              "neighbor_md": 1733.9849272456117,
+              "distance_m": 5.986345531079084,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-50",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-51",
+            "sf": 1.1200001599202805,
+            "md": 2307.0,
+            "neighbor_md": 2306.9869223661153,
+            "distance_m": 6.023371921839121,
+            "in_vertical": true
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-51",
+              "sf": 1.1200001599202805,
+              "md": 2307.0,
+              "neighbor_md": 2306.9869223661153,
+              "distance_m": 6.023371921839121,
+              "in_vertical": true
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-51",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-50",
+            "sf": 1.1200000406161519,
+            "md": 2307.0,
+            "neighbor_md": 2306.998615725081,
+            "distance_m": 6.02338595949819,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-50",
+              "sf": 1.1200000406161519,
+              "md": 2307.0,
+              "neighbor_md": 2306.998615725081,
+              "distance_m": 6.02338595949819,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-58",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-32",
+            "sf": 0.43776926940482636,
+            "md": 1259.0,
+            "neighbor_md": 1323.9143918254792,
+            "distance_m": 5.4062311417692355,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-32",
+              "sf": 0.43776926940482636,
+              "md": 1259.0,
+              "neighbor_md": 1323.9143918254792,
+              "distance_m": 5.4062311417692355,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块E-井组01-59",
+              "sf": 0.5596849528229194,
+              "md": 943.0,
+              "neighbor_md": 954.4638034938321,
+              "distance_m": 4.363741419816397,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-59",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-58",
+            "sf": 0.559686065350729,
+            "md": 955.0,
+            "neighbor_md": 943.4984654924897,
+            "distance_m": 4.368212223019403,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-58",
+              "sf": 0.559686065350729,
+              "md": 955.0,
+              "neighbor_md": 943.4984654924897,
+              "distance_m": 4.368212223019403,
+              "in_vertical": false
+            },
+            {
+              "neighbor": "模拟区块E-井组01-60",
+              "sf": 1.4566205281194662,
+              "md": 1380.0,
+              "neighbor_md": 1406.337553717133,
+              "distance_m": 22.1469488915347,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        },
+        {
+          "well": "模拟区块E-井组01-60",
+          "status": "已钻井",
+          "minimum": {
+            "neighbor": "模拟区块E-井组01-59",
+            "sf": 1.456530008772413,
+            "md": 1407.0,
+            "neighbor_md": 1380.0337372922418,
+            "distance_m": 22.156828339747022,
+            "in_vertical": false
+          },
+          "unsafe_pairs": [
+            {
+              "neighbor": "模拟区块E-井组01-59",
+              "sf": 1.456530008772413,
+              "md": 1407.0,
+              "neighbor_md": 1380.0337372922418,
+              "distance_m": 22.156828339747022,
+              "in_vertical": false
+            }
+          ],
+          "passed": false
+        }
+      ]
+    }
+  ],
+  "safe_design_candidates": [
+    {
+      "well": "模拟区块A-井组02-02",
+      "minimum": {
+        "neighbor": "模拟区块A-井组02-03",
+        "sf": 3.193929717105081,
+        "md": 828.0,
+        "neighbor_md": 827.9852611371301,
+        "distance_m": 6.160160749432215
+      }
+    },
+    {
+      "well": "模拟区块A-井组02-03",
+      "minimum": {
+        "neighbor": "模拟区块A-井组02-02",
+        "sf": 6.551926118878946,
+        "md": 423.0,
+        "neighbor_md": 422.9894076611672,
+        "distance_m": 6.422533042637793
+      }
+    },
+    {
+      "well": "模拟区块A-井组04-03",
+      "minimum": {
+        "neighbor": "模拟区块A-井组04-12",
+        "sf": 1.6637515684195106,
+        "md": 1603.0,
+        "neighbor_md": 1623.7141486853743,
+        "distance_m": 31.547221868758676
+      }
+    },
+    {
+      "well": "模拟区块A-井组04-07",
+      "minimum": {
+        "neighbor": "模拟区块A-井组04-09",
+        "sf": 2.4043290362215983,
+        "md": 1972.0,
+        "neighbor_md": 2098.2779161575595,
+        "distance_m": 22.352900904555167
+      }
+    },
+    {
+      "well": "模拟区块A-井组04-08",
+      "minimum": {
+        "neighbor": "模拟区块A-井组04-07",
+        "sf": 2.136332535616269,
+        "md": 1206.0,
+        "neighbor_md": 1205.9999998541416,
+        "distance_m": 6.000000033483412
+      }
+    },
+    {
+      "well": "模拟区块A-井组04-12",
+      "minimum": {
+        "neighbor": "模拟区块A-井组04-11",
+        "sf": 3.2554811501187326,
+        "md": 654.0,
+        "neighbor_md": 649.6974126749384,
+        "distance_m": 11.582701079966665
+      }
+    },
+    {
+      "well": "模拟区块A-井组04-19",
+      "minimum": {
+        "neighbor": "模拟区块A-井组04-17",
+        "sf": 3.0038382937215076,
+        "md": 2146.0,
+        "neighbor_md": 2574.8886747982447,
+        "distance_m": 49.255833268279375
+      }
+    },
+    {
+      "well": "模拟区块A-井组04-20",
+      "minimum": {
+        "neighbor": "模拟区块A-井组04-19",
+        "sf": 7.662527451062486,
+        "md": 171.0,
+        "neighbor_md": 170.9653543931454,
+        "distance_m": 5.617946896285348
+      }
+    },
+    {
+      "well": "模拟区块A-井组04-21",
+      "minimum": {
+        "neighbor": "模拟区块A-井组04-20",
+        "sf": 8.251392944950707,
+        "md": 81.0,
+        "neighbor_md": 80.99954855393268,
+        "distance_m": 6.000840355664932
+      }
+    },
+    {
+      "well": "模拟区块A-井组05-01",
+      "minimum": {
+        "neighbor": "模拟区块A-井组05-03",
+        "sf": 3.1881666146584346,
+        "md": 1723.0,
+        "neighbor_md": 2107.237787003688,
+        "distance_m": 104.68212087175132
+      }
+    },
+    {
+      "well": "模拟区块A-井组05-03",
+      "minimum": {
+        "neighbor": "模拟区块A-井组05-05",
+        "sf": 3.5392453033259654,
+        "md": 1717.0,
+        "neighbor_md": 1762.2867103527044,
+        "distance_m": 102.53687347846741
+      }
+    },
+    {
+      "well": "模拟区块A-井组05-04",
+      "minimum": {
+        "neighbor": "模拟区块A-井组05-03",
+        "sf": 3.4984208810309068,
+        "md": 105.0,
+        "neighbor_md": 104.67123330433334,
+        "distance_m": 2.6714844625095244
+      }
+    },
+    {
+      "well": "模拟区块A-井组05-10",
+      "minimum": {
+        "neighbor": "模拟区块A-井组05-11",
+        "sf": 3.728562495602997,
+        "md": 199.0,
+        "neighbor_md": 198.85751106060889,
+        "distance_m": 2.8510432584975622
+      }
+    },
+    {
+      "well": "模拟区块A-井组05-13",
+      "minimum": {
+        "neighbor": "模拟区块A-井组05-14",
+        "sf": 4.959651928230213,
+        "md": 342.0,
+        "neighbor_md": 341.8041871511788,
+        "distance_m": 3.8342771640310986
+      }
+    },
+    {
+      "well": "模拟区块A-井组05-14",
+      "minimum": {
+        "neighbor": "模拟区块A-井组05-13",
+        "sf": 2.8585942903689125,
+        "md": 2369.0,
+        "neighbor_md": 2515.8181092155082,
+        "distance_m": 34.06178731094932
+      }
+    },
+    {
+      "well": "模拟区块A-井组05-15",
+      "minimum": {
+        "neighbor": "模拟区块A-井组05-14",
+        "sf": 2.6963771919213717,
+        "md": 416.0,
+        "neighbor_md": 416.1801356843286,
+        "distance_m": 2.608444085110137
+      }
+    },
+    {
+      "well": "模拟区块A-井组05-17",
+      "minimum": {
+        "neighbor": "模拟区块A-井组05-19",
+        "sf": 1.743092030650903,
+        "md": 308.0,
+        "neighbor_md": 307.2459022907513,
+        "distance_m": 1.4729738654256697
+      }
+    },
+    {
+      "well": "模拟区块A-井组05-20",
+      "minimum": {
+        "neighbor": "模拟区块A-井组05-19",
+        "sf": 8.258395665344358,
+        "md": 48.65482758725315,
+        "neighbor_md": 48.65482758725315,
+        "distance_m": 6.0
+      }
+    },
+    {
+      "well": "模拟区块A-井组05-24",
+      "minimum": {
+        "neighbor": "模拟区块A-井组05-23",
+        "sf": 6.053808398367251,
+        "md": 2706.0,
+        "neighbor_md": 2452.5501645801755,
+        "distance_m": 154.87029832050928
+      }
+    },
+    {
+      "well": "模拟区块A-井组05-25",
+      "minimum": {
+        "neighbor": "模拟区块A-井组05-24",
+        "sf": 6.262651792723728,
+        "md": 422.0,
+        "neighbor_md": 421.9542200044076,
+        "distance_m": 6.154435143646212
+      }
+    },
+    {
+      "well": "模拟区块A-井组05-26",
+      "minimum": {
+        "neighbor": "模拟区块A-井组05-25",
+        "sf": 7.840491207658078,
+        "md": 233.0,
+        "neighbor_md": 232.977226977042,
+        "distance_m": 5.778574951215517
+      }
+    },
+    {
+      "well": "模拟区块B-井组04-02",
+      "minimum": {
+        "neighbor": "模拟区块B-井组04-04",
+        "sf": 1.8476189209706737,
+        "md": 1393.0,
+        "neighbor_md": 1392.9999999958795,
+        "distance_m": 6.000003931303526
+      }
+    },
+    {
+      "well": "模拟区块B-井组04-04",
+      "minimum": {
+        "neighbor": "模拟区块B-井组04-03",
+        "sf": 7.993636096065677,
+        "md": 225.0,
+        "neighbor_md": 224.9857211206151,
+        "distance_m": 5.881416842316533
+      }
+    },
+    {
+      "well": "模拟区块B-井组05-05",
+      "minimum": {
+        "neighbor": "模拟区块B-井组05-07",
+        "sf": 3.097809205161454,
+        "md": 172.0,
+        "neighbor_md": 171.73205775964533,
+        "distance_m": 2.4016777846235944
+      }
+    },
+    {
+      "well": "模拟区块B-井组05-06",
+      "minimum": {
+        "neighbor": "模拟区块B-井组05-05",
+        "sf": 7.237776543290597,
+        "md": 360.0,
+        "neighbor_md": 359.92629708313854,
+        "distance_m": 5.7914092182354855
+      }
+    },
+    {
+      "well": "模拟区块B-井组05-07",
+      "minimum": {
+        "neighbor": "模拟区块B-井组05-08",
+        "sf": 2.8484321183987675,
+        "md": 464.0,
+        "neighbor_md": 463.87851463689606,
+        "distance_m": 3.014227876070365
+      }
+    },
+    {
+      "well": "模拟区块B-井组05-08",
+      "minimum": {
+        "neighbor": "模拟区块B-井组05-06",
+        "sf": 2.47371388012802,
+        "md": 488.0,
+        "neighbor_md": 490.3474556498785,
+        "distance_m": 2.569959981027686
+      }
+    },
+    {
+      "well": "模拟区块B-井组05-10",
+      "minimum": {
+        "neighbor": "模拟区块B-井组05-11",
+        "sf": 6.833655668735009,
+        "md": 339.0,
+        "neighbor_md": 338.918949672802,
+        "distance_m": 5.370565432546127
+      }
+    },
+    {
+      "well": "模拟区块B-井组05-11",
+      "minimum": {
+        "neighbor": "模拟区块B-井组05-10",
+        "sf": 1.6731512794126207,
+        "md": 1548.0,
+        "neighbor_md": 1547.9926393011247,
+        "distance_m": 6.037463775146351
+      }
+    },
+    {
+      "well": "模拟区块B-井组06-02",
+      "minimum": {
+        "neighbor": "模拟区块B-井组06-04",
+        "sf": 4.116143566389394,
+        "md": 4001.0,
+        "neighbor_md": 3047.242491011959,
+        "distance_m": 66.42369560511287
+      }
+    },
+    {
+      "well": "模拟区块B-井组06-04",
+      "minimum": {
+        "neighbor": "模拟区块B-井组06-13",
+        "sf": 7.655189292791269,
+        "md": 2701.0,
+        "neighbor_md": 2995.32978119144,
+        "distance_m": 147.99570721771164
+      }
+    },
+    {
+      "well": "模拟区块B-井组06-05",
+      "minimum": {
+        "neighbor": "模拟区块B-井组06-06",
+        "sf": 7.496186354970597,
+        "md": 133.0,
+        "neighbor_md": 132.94530508524574,
+        "distance_m": 5.485350774577022
+      }
+    },
+    {
+      "well": "模拟区块B-井组06-06",
+      "minimum": {
+        "neighbor": "模拟区块B-井组06-05",
+        "sf": 3.6288400175387907,
+        "md": 78.0,
+        "neighbor_md": 77.67235984874019,
+        "distance_m": 2.7598268480073287
+      }
+    },
+    {
+      "well": "模拟区块B-井组06-10",
+      "minimum": {
+        "neighbor": "模拟区块B-井组06-09",
+        "sf": 8.216632046700754,
+        "md": 158.0,
+        "neighbor_md": 157.99916278875241,
+        "distance_m": 6.001973868446227
+      }
+    },
+    {
+      "well": "模拟区块B-井组06-12",
+      "minimum": {
+        "neighbor": "模拟区块B-井组06-04",
+        "sf": 2.0817392205481555,
+        "md": 199.0,
+        "neighbor_md": 198.77154655344486,
+        "distance_m": 1.6880195048335074
+      }
+    },
+    {
+      "well": "模拟区块B-井组06-13",
+      "minimum": {
+        "neighbor": "模拟区块B-井组06-02",
+        "sf": 7.6156383116445765,
+        "md": 362.0,
+        "neighbor_md": 361.9632501009778,
+        "distance_m": 6.421181903578882
+      }
+    },
+    {
+      "well": "模拟区块B-井组07-01",
+      "minimum": {
+        "neighbor": "模拟区块B-井组07-03",
+        "sf": 8.133489652639941,
+        "md": 294.0,
+        "neighbor_md": 297.4828736009453,
+        "distance_m": 6.463660074385047
+      }
+    },
+    {
+      "well": "模拟区块B-井组07-02",
+      "minimum": {
+        "neighbor": "模拟区块B-井组07-03",
+        "sf": 3.576229568863005,
+        "md": 206.0,
+        "neighbor_md": 206.42237575814636,
+        "distance_m": 2.751730067742471
+      }
+    },
+    {
+      "well": "模拟区块B-井组07-04",
+      "minimum": {
+        "neighbor": "模拟区块B-井组07-06",
+        "sf": 7.29150478135124,
+        "md": 78.0,
+        "neighbor_md": 77.90302640979102,
+        "distance_m": 5.32727858875151
+      }
+    },
+    {
+      "well": "模拟区块B-井组07-06",
+      "minimum": {
+        "neighbor": "模拟区块B-井组07-04",
+        "sf": 8.10034500133435,
+        "md": 221.0,
+        "neighbor_md": 220.99190248106817,
+        "distance_m": 5.953687355315028
+      }
+    },
+    {
+      "well": "模拟区块B-井组07-10",
+      "minimum": {
+        "neighbor": "模拟区块B-井组07-09",
+        "sf": 3.223157070239076,
+        "md": 126.0,
+        "neighbor_md": 125.80483421258776,
+        "distance_m": 2.4807439897400445
+      }
+    },
+    {
+      "well": "模拟区块B-井组07-11",
+      "minimum": {
+        "neighbor": "模拟区块B-井组07-12",
+        "sf": 3.9704513867149016,
+        "md": 209.0,
+        "neighbor_md": 208.76116953030836,
+        "distance_m": 3.0289207155065916
+      }
+    },
+    {
+      "well": "模拟区块B-井组07-12",
+      "minimum": {
+        "neighbor": "模拟区块B-井组07-10",
+        "sf": 3.9600457843826566,
+        "md": 440.0,
+        "neighbor_md": 445.95359272929863,
+        "distance_m": 5.171522296187321
+      }
+    },
+    {
+      "well": "模拟区块B-井组07-15",
+      "minimum": {
+        "neighbor": "模拟区块B-井组07-14",
+        "sf": 8.054252780855027,
+        "md": 262.0,
+        "neighbor_md": 261.97828446977076,
+        "distance_m": 5.949625636652973
+      }
+    },
+    {
+      "well": "模拟区块B-井组07-20",
+      "minimum": {
+        "neighbor": "模拟区块B-井组07-21",
+        "sf": 3.358358778110051,
+        "md": 408.0,
+        "neighbor_md": 407.8490114358399,
+        "distance_m": 2.987270935284195
+      }
+    },
+    {
+      "well": "模拟区块B-井组07-21",
+      "minimum": {
+        "neighbor": "模拟区块B-井组07-20",
+        "sf": 8.210232579545686,
+        "md": 164.0,
+        "neighbor_md": 163.99999997224995,
+        "distance_m": 6.000105801784856
+      }
+    },
+    {
+      "well": "模拟区块C-井组03-03",
+      "minimum": {
+        "neighbor": "模拟区块C-井组03-11",
+        "sf": 3.1590881998456894,
+        "md": 2375.0,
+        "neighbor_md": 2608.2636033215836,
+        "distance_m": 76.92853696609929
+      }
+    },
+    {
+      "well": "模拟区块C-井组03-06",
+      "minimum": {
+        "neighbor": "模拟区块C-井组03-05",
+        "sf": 5.718130443895621,
+        "md": 161.0,
+        "neighbor_md": 160.90944263282614,
+        "distance_m": 4.24352975824218
+      }
+    },
+    {
+      "well": "模拟区块C-井组03-07",
+      "minimum": {
+        "neighbor": "模拟区块C-井组03-06",
+        "sf": 7.0407185496089255,
+        "md": 306.0,
+        "neighbor_md": 305.9615047763506,
+        "distance_m": 5.260170855329441
+      }
+    },
+    {
+      "well": "模拟区块C-井组03-22",
+      "minimum": {
+        "neighbor": "模拟区块C-井组03-28",
+        "sf": 8.238077149623825,
+        "md": 71.0,
+        "neighbor_md": 70.99763312299383,
+        "distance_m": 5.989412577159263
+      }
+    },
+    {
+      "well": "模拟区块C-井组03-24",
+      "minimum": {
+        "neighbor": "模拟区块C-井组03-22",
+        "sf": 2.6509469720432133,
+        "md": 1440.0,
+        "neighbor_md": 1470.1831830034923,
+        "distance_m": 17.58697506588986
+      }
+    },
+    {
+      "well": "模拟区块C-井组03-25",
+      "minimum": {
+        "neighbor": "模拟区块C-井组03-22",
+        "sf": 2.884362998127672,
+        "md": 1526.0,
+        "neighbor_md": 1581.1529196975434,
+        "distance_m": 23.592111304468503
+      }
+    },
+    {
+      "well": "模拟区块C-井组03-26",
+      "minimum": {
+        "neighbor": "模拟区块C-井组03-25",
+        "sf": 1.8006134826931346,
+        "md": 1742.0,
+        "neighbor_md": 1773.9090751587562,
+        "distance_m": 18.051426703778684
+      }
+    },
+    {
+      "well": "模拟区块C-井组03-28",
+      "minimum": {
+        "neighbor": "模拟区块C-井组03-30",
+        "sf": 4.724048540699477,
+        "md": 1624.366696492747,
+        "neighbor_md": 1596.7886673865578,
+        "distance_m": 83.28051815098804
+      }
+    },
+    {
+      "well": "模拟区块C-井组03-29",
+      "minimum": {
+        "neighbor": "模拟区块C-井组03-33",
+        "sf": 2.4899371087801034,
+        "md": 1428.0,
+        "neighbor_md": 1449.5395500483935,
+        "distance_m": 44.1516161398055
+      }
+    },
+    {
+      "well": "模拟区块C-井组03-31",
+      "minimum": {
+        "neighbor": "模拟区块C-井组03-27",
+        "sf": 2.392573335870371,
+        "md": 1466.0,
+        "neighbor_md": 1374.0207514322021,
+        "distance_m": 40.98713780260075
+      }
+    },
+    {
+      "well": "模拟区块C-井组03-33",
+      "minimum": {
+        "neighbor": "模拟区块C-井组03-29",
+        "sf": 2.825727470764927,
+        "md": 1706.0,
+        "neighbor_md": 1707.4038907359372,
+        "distance_m": 54.23891072479054
+      }
+    },
+    {
+      "well": "模拟区块C-井组03-36",
+      "minimum": {
+        "neighbor": "模拟区块C-井组03-35",
+        "sf": 7.70298976420208,
+        "md": 57.0,
+        "neighbor_md": 56.91362517986671,
+        "distance_m": 5.612111545007518
+      }
+    },
+    {
+      "well": "模拟区块C-井组03-42",
+      "minimum": {
+        "neighbor": "模拟区块C-井组03-41",
+        "sf": 1.9795145675451513,
+        "md": 497.0,
+        "neighbor_md": 498.89896773661945,
+        "distance_m": 2.585398892280896
+      }
+    },
+    {
+      "well": "模拟区块C-井组03-43",
+      "minimum": {
+        "neighbor": "模拟区块C-井组03-44",
+        "sf": 2.9847299041451545,
+        "md": 2122.0,
+        "neighbor_md": 2136.1927180071325,
+        "distance_m": 30.60878142379186
+      }
+    },
+    {
+      "well": "模拟区块C-井组03-45",
+      "minimum": {
+        "neighbor": "模拟区块C-井组03-44",
+        "sf": 2.7729678831739815,
+        "md": 3070.0,
+        "neighbor_md": 3088.814677097059,
+        "distance_m": 53.31991113120639
+      }
+    },
+    {
+      "well": "模拟区块C-井组03-46",
+      "minimum": {
+        "neighbor": "模拟区块C-井组03-45",
+        "sf": 1.6652258921749747,
+        "md": 1533.0,
+        "neighbor_md": 1532.9732393883487,
+        "distance_m": 5.953261803907281
+      }
+    },
+    {
+      "well": "模拟区块D-井组01-01",
+      "minimum": {
+        "neighbor": "模拟区块D-井组01-04",
+        "sf": 4.227887054276467,
+        "md": 433.0,
+        "neighbor_md": 440.6862631156565,
+        "distance_m": 4.920923688810019
+      }
+    },
+    {
+      "well": "模拟区块D-井组01-02",
+      "minimum": {
+        "neighbor": "模拟区块D-井组01-03",
+        "sf": 3.4839810503377215,
+        "md": 991.0,
+        "neighbor_md": 1029.109894509762,
+        "distance_m": 28.19446677086888
+      }
+    },
+    {
+      "well": "模拟区块D-井组01-15",
+      "minimum": {
+        "neighbor": "模拟区块D-井组01-46",
+        "sf": 2.334354109435872,
+        "md": 184.0,
+        "neighbor_md": 183.40161021775458,
+        "distance_m": 1.8658038914730521
+      }
+    },
+    {
+      "well": "模拟区块D-井组01-21",
+      "minimum": {
+        "neighbor": "模拟区块D-井组01-22",
+        "sf": 4.342018470019456,
+        "md": 549.0,
+        "neighbor_md": 548.9394836472552,
+        "distance_m": 4.544531250943004
+      }
+    },
+    {
+      "well": "模拟区块D-井组01-22",
+      "minimum": {
+        "neighbor": "模拟区块D-井组01-20",
+        "sf": 4.209781493324254,
+        "md": 1102.0,
+        "neighbor_md": 1104.4803523514674,
+        "distance_m": 9.51513550211562
+      }
+    },
+    {
+      "well": "模拟区块D-井组01-25",
+      "minimum": {
+        "neighbor": "模拟区块D-井组01-31",
+        "sf": 3.2856884467984417,
+        "md": 1399.0,
+        "neighbor_md": 1444.769394067615,
+        "distance_m": 36.66826988436003
+      }
+    },
+    {
+      "well": "模拟区块D-井组01-28",
+      "minimum": {
+        "neighbor": "模拟区块D-井组01-32",
+        "sf": 6.810734606056462,
+        "md": 1593.0,
+        "neighbor_md": 1780.2207199722716,
+        "distance_m": 111.15597350079734
+      }
+    },
+    {
+      "well": "模拟区块D-井组01-30",
+      "minimum": {
+        "neighbor": "模拟区块D-井组01-34",
+        "sf": 4.355039882331412,
+        "md": 819.0,
+        "neighbor_md": 879.3842700822981,
+        "distance_m": 28.94083561980005
+      }
+    },
+    {
+      "well": "模拟区块D-井组01-32",
+      "minimum": {
+        "neighbor": "模拟区块D-井组01-33",
+        "sf": 4.320924385318892,
+        "md": 82.0,
+        "neighbor_md": 81.7200059285284,
+        "distance_m": 3.2454539897672676
+      }
+    },
+    {
+      "well": "模拟区块D-井组01-36",
+      "minimum": {
+        "neighbor": "模拟区块D-井组01-37",
+        "sf": 4.6969492898913865,
+        "md": 110.0,
+        "neighbor_md": 109.72524338032682,
+        "distance_m": 3.5135599436308502
+      }
+    },
+    {
+      "well": "模拟区块D-井组01-37",
+      "minimum": {
+        "neighbor": "模拟区块D-井组01-34",
+        "sf": 3.9904362851781934,
+        "md": 610.0,
+        "neighbor_md": 627.4838502981918,
+        "distance_m": 9.675296542511825
+      }
+    },
+    {
+      "well": "模拟区块D-井组01-43",
+      "minimum": {
+        "neighbor": "模拟区块D-井组01-42",
+        "sf": 5.8442741283962025,
+        "md": 149.0,
+        "neighbor_md": 148.9105030584102,
+        "distance_m": 4.32889750071959
+      }
+    },
+    {
+      "well": "模拟区块D-井组01-44",
+      "minimum": {
+        "neighbor": "模拟区块D-井组01-16",
+        "sf": 1.8223130549176572,
+        "md": 169.0,
+        "neighbor_md": 167.62411353342162,
+        "distance_m": 1.500852600269415
+      }
+    },
+    {
+      "well": "模拟区块D-井组01-53",
+      "minimum": {
+        "neighbor": "模拟区块D-井组01-15",
+        "sf": 3.40756030070451,
+        "md": 4342.0,
+        "neighbor_md": 2904.7927679162963,
+        "distance_m": 76.60143241412959
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-01",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-02",
+        "sf": 8.101436921702858,
+        "md": 284.0,
+        "neighbor_md": 283.99999906765544,
+        "distance_m": 6.000598241833932
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-03",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-02",
+        "sf": 1.600854032899807,
+        "md": 123.0,
+        "neighbor_md": 122.71816584902433,
+        "distance_m": 1.340669559996023
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-04",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-03",
+        "sf": 2.5457842006973816,
+        "md": 143.0,
+        "neighbor_md": 142.71294853506527,
+        "distance_m": 2.007021069420573
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-07",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-06",
+        "sf": 5.416365741011323,
+        "md": 285.0,
+        "neighbor_md": 284.8869673194493,
+        "distance_m": 4.084951867164677
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-08",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-07",
+        "sf": 5.523105453459479,
+        "md": 72.0,
+        "neighbor_md": 71.76039537675712,
+        "distance_m": 4.086860026182295
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-22",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-23",
+        "sf": 7.395798501432921,
+        "md": 2275.0,
+        "neighbor_md": 4361.428217753322,
+        "distance_m": 223.6764444165243
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-24",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-29",
+        "sf": 5.659534029510401,
+        "md": 1594.0,
+        "neighbor_md": 1690.5359924975587,
+        "distance_m": 54.847162829343226
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-25",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-24",
+        "sf": 3.7149329304949767,
+        "md": 83.0,
+        "neighbor_md": 82.70375687117539,
+        "distance_m": 2.8206980858537354
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-32",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-34",
+        "sf": 3.790732608242763,
+        "md": 2078.0,
+        "neighbor_md": 1959.1398412187798,
+        "distance_m": 242.80506818988266
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-35",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-36",
+        "sf": 2.169350214877053,
+        "md": 80.0,
+        "neighbor_md": 79.63209160840321,
+        "distance_m": 1.7368515905341861
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-36",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-37",
+        "sf": 1.7127429299401704,
+        "md": 174.0,
+        "neighbor_md": 173.75876807745843,
+        "distance_m": 1.4240663077526918
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-37",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-38",
+        "sf": 6.492706959875675,
+        "md": 68.0,
+        "neighbor_md": 67.81150587829866,
+        "distance_m": 4.765770852003793
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-39",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-40",
+        "sf": 2.4775117956619663,
+        "md": 184.0,
+        "neighbor_md": 183.75968446466186,
+        "distance_m": 1.9654381226423476
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-43",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-44",
+        "sf": 3.304356257689453,
+        "md": 482.0,
+        "neighbor_md": 482.19487419277095,
+        "distance_m": 3.7188472855705665
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-44",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-45",
+        "sf": 2.5267353253148723,
+        "md": 1880.0,
+        "neighbor_md": 2191.8611887903144,
+        "distance_m": 50.63984041936818
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-45",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-44",
+        "sf": 7.936923598255575,
+        "md": 52.0,
+        "neighbor_md": 51.94411327971518,
+        "distance_m": 5.775458383741529
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-58",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-59",
+        "sf": 2.181475688995697,
+        "md": 488.0,
+        "neighbor_md": 488.81103770393463,
+        "distance_m": 3.140346669336425
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-59",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-60",
+        "sf": 4.141988707768135,
+        "md": 1284.0,
+        "neighbor_md": 1364.1590817603471,
+        "distance_m": 60.10093580453942
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-60",
+      "minimum": {
+        "neighbor": "模拟区块E-井组01-59",
+        "sf": 1.9262146076572397,
+        "md": 1277.0,
+        "neighbor_md": 1351.268564463232,
+        "distance_m": 27.502880388119465
+      }
+    }
+  ],
+  "linked_actual_checks": [
+    {
+      "well": "模拟区块A-井组02-02",
+      "passed": true,
+      "actual_rows": 4565,
+      "actual_md": 4561.140047561687,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块A-井组02-03",
+      "passed": true,
+      "actual_rows": 3314,
+      "actual_md": 3306.8056767335374,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块A-井组04-03",
+      "passed": true,
+      "actual_rows": 1946,
+      "actual_md": 1938.6386190805738,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块A-井组04-07",
+      "passed": true,
+      "actual_rows": 3638,
+      "actual_md": 3632.507933182828,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块A-井组04-08",
+      "passed": true,
+      "actual_rows": 4712,
+      "actual_md": 4708.239775411342,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块A-井组04-12",
+      "passed": true,
+      "actual_rows": 1546,
+      "actual_md": 1542.2069020530903,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块A-井组04-19",
+      "passed": true,
+      "actual_rows": 2832,
+      "actual_md": 2824.764704983959,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块A-井组04-20",
+      "passed": false,
+      "reason": "绕障邻井实钻需保留风险证据后重新接靶"
+    },
+    {
+      "well": "模拟区块A-井组05-01",
+      "passed": true,
+      "actual_rows": 927,
+      "actual_md": 923.724412479273,
+      "category": "降斜"
+    },
+    {
+      "well": "模拟区块A-井组05-03",
+      "passed": true,
+      "actual_rows": 2314,
+      "actual_md": 2308.46486712761,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块A-井组05-04",
+      "passed": true,
+      "actual_rows": 1912,
+      "actual_md": 1906.767584179343,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块A-井组05-10",
+      "passed": true,
+      "actual_rows": 5387,
+      "actual_md": 5379.959701450422,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块A-井组05-13",
+      "passed": false,
+      "reason": "绕障邻井实钻需保留风险证据后重新接靶"
+    },
+    {
+      "well": "模拟区块A-井组05-14",
+      "passed": false,
+      "reason": "绕障邻井实钻需保留风险证据后重新接靶"
+    },
+    {
+      "well": "模拟区块A-井组05-17",
+      "passed": true,
+      "actual_rows": 1609,
+      "actual_md": 1601.2574496033212,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块A-井组05-20",
+      "passed": true,
+      "actual_rows": 978,
+      "actual_md": 974.2887061364645,
+      "category": "增斜"
+    },
+    {
+      "well": "模拟区块A-井组05-24",
+      "passed": true,
+      "actual_rows": 3070,
+      "actual_md": 3064.5401757676564,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块A-井组05-25",
+      "passed": true,
+      "actual_rows": 636,
+      "actual_md": 634.1469601841032,
+      "category": "降斜"
+    },
+    {
+      "well": "模拟区块A-井组05-26",
+      "passed": true,
+      "actual_rows": 3499,
+      "actual_md": 3493.499707428835,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组04-02",
+      "passed": true,
+      "actual_rows": 3690,
+      "actual_md": 3684.737813722164,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组04-04",
+      "passed": true,
+      "actual_rows": 590,
+      "actual_md": 588.9450284997305,
+      "category": "扭方位"
+    },
+    {
+      "well": "模拟区块B-井组05-05",
+      "passed": true,
+      "actual_rows": 2497,
+      "actual_md": 2489.0196808100072,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组05-06",
+      "passed": true,
+      "actual_rows": 2291,
+      "actual_md": 2283.384246647277,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组05-07",
+      "passed": true,
+      "actual_rows": 3704,
+      "actual_md": 3700.558347354829,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组05-08",
+      "passed": true,
+      "actual_rows": 3268,
+      "actual_md": 3263.2437191444383,
+      "category": "稳斜微调"
+    },
+    {
+      "well": "模拟区块B-井组05-10",
+      "passed": true,
+      "actual_rows": 2989,
+      "actual_md": 2985.502526413109,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组05-11",
+      "passed": true,
+      "actual_rows": 3955,
+      "actual_md": 3951.026002491521,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组06-02",
+      "passed": false,
+      "reason": "绕障邻井实钻需保留风险证据后重新接靶"
+    },
+    {
+      "well": "模拟区块B-井组06-04",
+      "passed": false,
+      "reason": "绕障邻井实钻需保留风险证据后重新接靶"
+    },
+    {
+      "well": "模拟区块B-井组06-05",
+      "passed": true,
+      "actual_rows": 3907,
+      "actual_md": 3901.8440128769366,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组06-06",
+      "passed": false,
+      "reason": "绕障邻井实钻需保留风险证据后重新接靶"
+    },
+    {
+      "well": "模拟区块B-井组06-12",
+      "passed": true,
+      "actual_rows": 4343,
+      "actual_md": 4335.169335859652,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组06-13",
+      "passed": true,
+      "actual_rows": 3997,
+      "actual_md": 3993.253152367936,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组07-01",
+      "passed": true,
+      "actual_rows": 2176,
+      "actual_md": 2172.193556188798,
+      "category": "降斜"
+    },
+    {
+      "well": "模拟区块B-井组07-02",
+      "passed": true,
+      "actual_rows": 2443,
+      "actual_md": 2437.315202353003,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组07-04",
+      "passed": true,
+      "actual_rows": 4070,
+      "actual_md": 4062.809717307739,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组07-06",
+      "passed": true,
+      "actual_rows": 3573,
+      "actual_md": 3567.2535360912557,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组07-10",
+      "passed": true,
+      "actual_rows": 1618,
+      "actual_md": 1610.5281437591445,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组07-11",
+      "passed": true,
+      "actual_rows": 1914,
+      "actual_md": 1908.3898136947746,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组07-12",
+      "passed": false,
+      "reason": "未产生满足首次偏离规则的实钻轨迹：[{'segment': 4, 'reason': '该段结束前三种投影距离均未超过20m'}]"
+    },
+    {
+      "well": "模拟区块B-井组07-15",
+      "passed": true,
+      "actual_rows": 3312,
+      "actual_md": 3306.603283225538,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组07-20",
+      "passed": true,
+      "actual_rows": 3324,
+      "actual_md": 3316.1732806738523,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块B-井组07-21",
+      "passed": true,
+      "actual_rows": 3183,
+      "actual_md": 3175.6908255892236,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块C-井组03-03",
+      "passed": true,
+      "actual_rows": 2507,
+      "actual_md": 2500.3392084119578,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块C-井组03-07",
+      "passed": true,
+      "actual_rows": 2833,
+      "actual_md": 2827.0646126914135,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块C-井组03-22",
+      "passed": false,
+      "reason": "绕障邻井实钻需保留风险证据后重新接靶"
+    },
+    {
+      "well": "模拟区块C-井组03-24",
+      "passed": false,
+      "reason": "绕障邻井实钻需保留风险证据后重新接靶"
+    },
+    {
+      "well": "模拟区块C-井组03-25",
+      "passed": false,
+      "reason": "绕障邻井实钻需保留风险证据后重新接靶"
+    },
+    {
+      "well": "模拟区块C-井组03-26",
+      "passed": false,
+      "reason": "绕障邻井实钻需保留风险证据后重新接靶"
+    },
+    {
+      "well": "模拟区块C-井组03-28",
+      "passed": false,
+      "reason": "未产生满足首次偏离规则的实钻轨迹：[{'segment': 5, 'reason': '该段结束前三种投影距离均未超过20m'}]"
+    },
+    {
+      "well": "模拟区块C-井组03-29",
+      "passed": true,
+      "actual_rows": 2408,
+      "actual_md": 2402.0890411921964,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块C-井组03-31",
+      "passed": true,
+      "actual_rows": 2683,
+      "actual_md": 2675.5754056561786,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块C-井组03-33",
+      "passed": true,
+      "actual_rows": 1818,
+      "actual_md": 1812.8752546607598,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块C-井组03-42",
+      "passed": true,
+      "actual_rows": 4152,
+      "actual_md": 4146.881198762039,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块C-井组03-43",
+      "passed": true,
+      "actual_rows": 3998,
+      "actual_md": 3994.9001231931197,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块C-井组03-45",
+      "passed": true,
+      "actual_rows": 4320,
+      "actual_md": 4316.531063507924,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块C-井组03-46",
+      "passed": true,
+      "actual_rows": 4084,
+      "actual_md": 4078.5877793414074,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块D-井组01-01",
+      "passed": true,
+      "actual_rows": 1021,
+      "actual_md": 1016.1769540303447,
+      "category": "稳斜微调"
+    },
+    {
+      "well": "模拟区块D-井组01-02",
+      "passed": true,
+      "actual_rows": 1523,
+      "actual_md": 1515.555500534324,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块D-井组01-15",
+      "passed": true,
+      "actual_rows": 4939,
+      "actual_md": 4931.68276705227,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块D-井组01-22",
+      "passed": false,
+      "reason": "绕障邻井实钻需保留风险证据后重新接靶"
+    },
+    {
+      "well": "模拟区块D-井组01-25",
+      "passed": true,
+      "actual_rows": 2059,
+      "actual_md": 2055.321912604048,
+      "category": "降斜"
+    },
+    {
+      "well": "模拟区块D-井组01-28",
+      "passed": true,
+      "actual_rows": 2698,
+      "actual_md": 2692.641009706446,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块D-井组01-30",
+      "passed": true,
+      "actual_rows": 2800,
+      "actual_md": 2793.677590225836,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块D-井组01-32",
+      "passed": true,
+      "actual_rows": 2923,
+      "actual_md": 2915.257126319822,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块D-井组01-36",
+      "passed": true,
+      "actual_rows": 2571,
+      "actual_md": 2565.3461290412006,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块D-井组01-37",
+      "passed": true,
+      "actual_rows": 713,
+      "actual_md": 710.7265488185151,
+      "category": "稳斜微调"
+    },
+    {
+      "well": "模拟区块D-井组01-43",
+      "passed": true,
+      "actual_rows": 2452,
+      "actual_md": 2445.406581877137,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块D-井组01-44",
+      "passed": true,
+      "actual_rows": 4828,
+      "actual_md": 4820.217788064284,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块D-井组01-53",
+      "passed": true,
+      "actual_rows": 4871,
+      "actual_md": 4863.643513971261,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块E-井组01-03",
+      "passed": true,
+      "actual_rows": 2548,
+      "actual_md": 2540.667923501099,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块E-井组01-04",
+      "passed": true,
+      "actual_rows": 2754,
+      "actual_md": 2748.0256100397946,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块E-井组01-07",
+      "passed": true,
+      "actual_rows": 1962,
+      "actual_md": 1954.6850511607345,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块E-井组01-08",
+      "passed": false,
+      "reason": "绕障邻井实钻需保留风险证据后重新接靶"
+    },
+    {
+      "well": "模拟区块E-井组01-22",
+      "passed": true,
+      "actual_rows": 2691,
+      "actual_md": 2683.4140761063386,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块E-井组01-24",
+      "passed": true,
+      "actual_rows": 2980,
+      "actual_md": 2974.3306799398265,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块E-井组01-25",
+      "passed": true,
+      "actual_rows": 1907,
+      "actual_md": 1901.2892655825126,
+      "category": "降斜"
+    },
+    {
+      "well": "模拟区块E-井组01-32",
+      "passed": true,
+      "actual_rows": 2113,
+      "actual_md": 2107.8975593542655,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块E-井组01-35",
+      "passed": true,
+      "actual_rows": 1611,
+      "actual_md": 1604.6427544457158,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块E-井组01-36",
+      "passed": true,
+      "actual_rows": 1729,
+      "actual_md": 1725.4009148125763,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块E-井组01-37",
+      "passed": false,
+      "reason": "未产生满足首次偏离规则的实钻轨迹：[{'segment': 7, 'reason': '该段结束前三种投影距离均未超过20m'}]"
+    },
+    {
+      "well": "模拟区块E-井组01-39",
+      "passed": true,
+      "actual_rows": 1753,
+      "actual_md": 1747.0577444882783,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块E-井组01-43",
+      "passed": false,
+      "reason": "绕障邻井实钻需保留风险证据后重新接靶"
+    },
+    {
+      "well": "模拟区块E-井组01-44",
+      "passed": true,
+      "actual_rows": 2438,
+      "actual_md": 2434.9131286865377,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块E-井组01-45",
+      "passed": true,
+      "actual_rows": 2772,
+      "actual_md": 2765.842922856159,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块E-井组01-58",
+      "passed": true,
+      "actual_rows": 1616,
+      "actual_md": 1612.0252151002096,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块E-井组01-59",
+      "passed": true,
+      "actual_rows": 2593,
+      "actual_md": 2585.7443791624196,
+      "category": "已钻井"
+    },
+    {
+      "well": "模拟区块E-井组01-60",
+      "passed": true,
+      "actual_rows": 1745,
+      "actual_md": 1737.4744978272565,
+      "category": "已钻井"
+    }
+  ],
+  "unresolved_scan_scope": [
+    "design_vs_actual",
+    "design_vs_design"
+  ],
+  "database_blocks": [
+    {
+      "block_name": "模拟区块A",
+      "well_count": 30
+    },
+    {
+      "block_name": "模拟区块B",
+      "well_count": 1
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_count": 8
+    },
+    {
+      "block_name": "模拟区块F",
+      "well_count": 56
+    },
+    {
+      "block_name": "模拟区块G",
+      "well_count": 101
+    }
+  ],
+  "current_ae_heads": [
+    {
+      "block_name": "模拟区块A",
+      "well_id": 730,
+      "well_name": "模拟区块A-井组01-01-增斜",
+      "wellbore_id": 922,
+      "wellbore_name": "模拟区块A-井组01-01-井眼01-增斜",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2763,
+      "source_file_id": 2116
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 730,
+      "well_name": "模拟区块A-井组01-01-增斜",
+      "wellbore_id": 922,
+      "wellbore_name": "模拟区块A-井组01-01-井眼01-增斜",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2764,
+      "source_file_id": 2117
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 736,
+      "well_name": "模拟区块A-井组02-01-扭方位",
+      "wellbore_id": 928,
+      "wellbore_name": "模拟区块A-井组02-01-井眼01-扭方位",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2765,
+      "source_file_id": 2142
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 736,
+      "well_name": "模拟区块A-井组02-01-扭方位",
+      "wellbore_id": 928,
+      "wellbore_name": "模拟区块A-井组02-01-井眼01-扭方位",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2766,
+      "source_file_id": 2143
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 737,
+      "well_name": "模拟区块A-井组02-03",
+      "wellbore_id": 929,
+      "wellbore_name": "模拟区块A-井组02-03-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2767,
+      "source_file_id": 2140
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 737,
+      "well_name": "模拟区块A-井组02-03",
+      "wellbore_id": 929,
+      "wellbore_name": "模拟区块A-井组02-03-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2768,
+      "source_file_id": 2141
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 738,
+      "well_name": "模拟区块A-井组02-02",
+      "wellbore_id": 930,
+      "wellbore_name": "模拟区块A-井组02-02-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2769,
+      "source_file_id": 2144
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 738,
+      "well_name": "模拟区块A-井组02-02",
+      "wellbore_id": 930,
+      "wellbore_name": "模拟区块A-井组02-02-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2770,
+      "source_file_id": 2145
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 739,
+      "well_name": "模拟区块A-井组03-01-扭方位",
+      "wellbore_id": 931,
+      "wellbore_name": "模拟区块A-井组03-01-井眼01-扭方位",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2771,
+      "source_file_id": 2146
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 739,
+      "well_name": "模拟区块A-井组03-01-扭方位",
+      "wellbore_id": 931,
+      "wellbore_name": "模拟区块A-井组03-01-井眼01-扭方位",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2772,
+      "source_file_id": 2147
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 740,
+      "well_name": "模拟区块A-井组03-02",
+      "wellbore_id": 932,
+      "wellbore_name": "模拟区块A-井组03-02-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2773,
+      "source_file_id": 2148
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 740,
+      "well_name": "模拟区块A-井组03-02",
+      "wellbore_id": 932,
+      "wellbore_name": "模拟区块A-井组03-02-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2774,
+      "source_file_id": 2150
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 741,
+      "well_name": "模拟区块A-井组03-05",
+      "wellbore_id": 933,
+      "wellbore_name": "模拟区块A-井组03-05-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2775,
+      "source_file_id": 2149
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 741,
+      "well_name": "模拟区块A-井组03-05",
+      "wellbore_id": 933,
+      "wellbore_name": "模拟区块A-井组03-05-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2776,
+      "source_file_id": 2151
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 742,
+      "well_name": "模拟区块A-井组03-04",
+      "wellbore_id": 934,
+      "wellbore_name": "模拟区块A-井组03-04-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2777,
+      "source_file_id": 2152
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 742,
+      "well_name": "模拟区块A-井组03-04",
+      "wellbore_id": 934,
+      "wellbore_name": "模拟区块A-井组03-04-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2778,
+      "source_file_id": 2154
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 743,
+      "well_name": "模拟区块A-井组03-03",
+      "wellbore_id": 935,
+      "wellbore_name": "模拟区块A-井组03-03-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2779,
+      "source_file_id": 2153
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 743,
+      "well_name": "模拟区块A-井组03-03",
+      "wellbore_id": 935,
+      "wellbore_name": "模拟区块A-井组03-03-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2780,
+      "source_file_id": 2155
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 744,
+      "well_name": "模拟区块A-井组04-03",
+      "wellbore_id": 936,
+      "wellbore_name": "模拟区块A-井组04-03-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2781,
+      "source_file_id": 2157
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 744,
+      "well_name": "模拟区块A-井组04-03",
+      "wellbore_id": 936,
+      "wellbore_name": "模拟区块A-井组04-03-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2782,
+      "source_file_id": 2159
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 745,
+      "well_name": "模拟区块A-井组04-04",
+      "wellbore_id": 937,
+      "wellbore_name": "模拟区块A-井组04-04-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2783,
+      "source_file_id": 2156
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 745,
+      "well_name": "模拟区块A-井组04-04",
+      "wellbore_id": 937,
+      "wellbore_name": "模拟区块A-井组04-04-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2784,
+      "source_file_id": 2158
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 746,
+      "well_name": "模拟区块A-井组04-05",
+      "wellbore_id": 938,
+      "wellbore_name": "模拟区块A-井组04-05-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2785,
+      "source_file_id": 2160
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 746,
+      "well_name": "模拟区块A-井组04-05",
+      "wellbore_id": 938,
+      "wellbore_name": "模拟区块A-井组04-05-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2786,
+      "source_file_id": 2161
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 747,
+      "well_name": "模拟区块A-井组04-02",
+      "wellbore_id": 939,
+      "wellbore_name": "模拟区块A-井组04-02-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2787,
+      "source_file_id": 2162
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 747,
+      "well_name": "模拟区块A-井组04-02",
+      "wellbore_id": 939,
+      "wellbore_name": "模拟区块A-井组04-02-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2788,
+      "source_file_id": 2163
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 748,
+      "well_name": "模拟区块A-井组04-20",
+      "wellbore_id": 940,
+      "wellbore_name": "模拟区块A-井组04-20-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2789,
+      "source_file_id": 2164
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 748,
+      "well_name": "模拟区块A-井组04-20",
+      "wellbore_id": 940,
+      "wellbore_name": "模拟区块A-井组04-20-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2790,
+      "source_file_id": 2165
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 749,
+      "well_name": "模拟区块A-井组04-18",
+      "wellbore_id": 941,
+      "wellbore_name": "模拟区块A-井组04-18-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2791,
+      "source_file_id": 2166
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 749,
+      "well_name": "模拟区块A-井组04-18",
+      "wellbore_id": 941,
+      "wellbore_name": "模拟区块A-井组04-18-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2792,
+      "source_file_id": 2168
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 750,
+      "well_name": "模拟区块A-井组04-11",
+      "wellbore_id": 942,
+      "wellbore_name": "模拟区块A-井组04-11-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2793,
+      "source_file_id": 2167
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 750,
+      "well_name": "模拟区块A-井组04-11",
+      "wellbore_id": 942,
+      "wellbore_name": "模拟区块A-井组04-11-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2794,
+      "source_file_id": 2169
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 751,
+      "well_name": "模拟区块A-井组04-16",
+      "wellbore_id": 943,
+      "wellbore_name": "模拟区块A-井组04-16-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2795,
+      "source_file_id": 2170
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 751,
+      "well_name": "模拟区块A-井组04-16",
+      "wellbore_id": 943,
+      "wellbore_name": "模拟区块A-井组04-16-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2796,
+      "source_file_id": 2171
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 752,
+      "well_name": "模拟区块A-井组04-17",
+      "wellbore_id": 944,
+      "wellbore_name": "模拟区块A-井组04-17-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2797,
+      "source_file_id": 2172
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 752,
+      "well_name": "模拟区块A-井组04-17",
+      "wellbore_id": 944,
+      "wellbore_name": "模拟区块A-井组04-17-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2798,
+      "source_file_id": 2174
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 753,
+      "well_name": "模拟区块A-井组04-10",
+      "wellbore_id": 945,
+      "wellbore_name": "模拟区块A-井组04-10-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2799,
+      "source_file_id": 2173
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 753,
+      "well_name": "模拟区块A-井组04-10",
+      "wellbore_id": 945,
+      "wellbore_name": "模拟区块A-井组04-10-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2800,
+      "source_file_id": 2175
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 754,
+      "well_name": "模拟区块A-井组04-19",
+      "wellbore_id": 946,
+      "wellbore_name": "模拟区块A-井组04-19-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2801,
+      "source_file_id": 2176
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 754,
+      "well_name": "模拟区块A-井组04-19",
+      "wellbore_id": 946,
+      "wellbore_name": "模拟区块A-井组04-19-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2802,
+      "source_file_id": 2178
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 755,
+      "well_name": "模拟区块A-井组04-21-绕障",
+      "wellbore_id": 947,
+      "wellbore_name": "模拟区块A-井组04-21-井眼01-绕障",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2803,
+      "source_file_id": 2177
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 755,
+      "well_name": "模拟区块A-井组04-21-绕障",
+      "wellbore_id": 947,
+      "wellbore_name": "模拟区块A-井组04-21-井眼01-绕障",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2804,
+      "source_file_id": 2179
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 756,
+      "well_name": "模拟区块A-井组04-07",
+      "wellbore_id": 948,
+      "wellbore_name": "模拟区块A-井组04-07-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2805,
+      "source_file_id": 2180
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 756,
+      "well_name": "模拟区块A-井组04-07",
+      "wellbore_id": 948,
+      "wellbore_name": "模拟区块A-井组04-07-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2806,
+      "source_file_id": 2181
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 757,
+      "well_name": "模拟区块A-井组04-09",
+      "wellbore_id": 949,
+      "wellbore_name": "模拟区块A-井组04-09-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2807,
+      "source_file_id": 2182
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 757,
+      "well_name": "模拟区块A-井组04-09",
+      "wellbore_id": 949,
+      "wellbore_name": "模拟区块A-井组04-09-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2808,
+      "source_file_id": 2184
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 758,
+      "well_name": "模拟区块A-井组04-08",
+      "wellbore_id": 950,
+      "wellbore_name": "模拟区块A-井组04-08-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2809,
+      "source_file_id": 2183
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 758,
+      "well_name": "模拟区块A-井组04-08",
+      "wellbore_id": 950,
+      "wellbore_name": "模拟区块A-井组04-08-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2810,
+      "source_file_id": 2186
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 759,
+      "well_name": "模拟区块A-井组04-01-稳斜微调",
+      "wellbore_id": 951,
+      "wellbore_name": "模拟区块A-井组04-01-井眼01-稳斜微调",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2811,
+      "source_file_id": 2185
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 759,
+      "well_name": "模拟区块A-井组04-01-稳斜微调",
+      "wellbore_id": 951,
+      "wellbore_name": "模拟区块A-井组04-01-井眼01-稳斜微调",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2812,
+      "source_file_id": 2187
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 760,
+      "well_name": "模拟区块A-井组04-06-稳斜微调",
+      "wellbore_id": 952,
+      "wellbore_name": "模拟区块A-井组04-06-井眼01-稳斜微调",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2813,
+      "source_file_id": 2188
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 760,
+      "well_name": "模拟区块A-井组04-06-稳斜微调",
+      "wellbore_id": 952,
+      "wellbore_name": "模拟区块A-井组04-06-井眼01-稳斜微调",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2814,
+      "source_file_id": 2190
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 761,
+      "well_name": "模拟区块A-井组04-15",
+      "wellbore_id": 953,
+      "wellbore_name": "模拟区块A-井组04-15-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2815,
+      "source_file_id": 2189
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 761,
+      "well_name": "模拟区块A-井组04-15",
+      "wellbore_id": 953,
+      "wellbore_name": "模拟区块A-井组04-15-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2816,
+      "source_file_id": 2192
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 762,
+      "well_name": "模拟区块A-井组04-12",
+      "wellbore_id": 954,
+      "wellbore_name": "模拟区块A-井组04-12-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2817,
+      "source_file_id": 2191
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 762,
+      "well_name": "模拟区块A-井组04-12",
+      "wellbore_id": 954,
+      "wellbore_name": "模拟区块A-井组04-12-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2818,
+      "source_file_id": 2193
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 763,
+      "well_name": "模拟区块A-井组04-13",
+      "wellbore_id": 955,
+      "wellbore_name": "模拟区块A-井组04-13-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2819,
+      "source_file_id": 2194
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 763,
+      "well_name": "模拟区块A-井组04-13",
+      "wellbore_id": 955,
+      "wellbore_name": "模拟区块A-井组04-13-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2820,
+      "source_file_id": 2195
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 764,
+      "well_name": "模拟区块A-井组04-14",
+      "wellbore_id": 956,
+      "wellbore_name": "模拟区块A-井组04-14-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2821,
+      "source_file_id": 2196
+    },
+    {
+      "block_name": "模拟区块A",
+      "well_id": 764,
+      "well_name": "模拟区块A-井组04-14",
+      "wellbore_id": 956,
+      "wellbore_name": "模拟区块A-井组04-14-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2822,
+      "source_file_id": 2197
+    },
+    {
+      "block_name": "模拟区块B",
+      "well_id": 773,
+      "well_name": "模拟区块B-井组01-01-增斜",
+      "wellbore_id": 965,
+      "wellbore_name": "模拟区块B-井组01-01-井眼01-增斜",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2839,
+      "source_file_id": 2330
+    },
+    {
+      "block_name": "模拟区块B",
+      "well_id": 773,
+      "well_name": "模拟区块B-井组01-01-增斜",
+      "wellbore_id": 965,
+      "wellbore_name": "模拟区块B-井组01-01-井眼01-增斜",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2840,
+      "source_file_id": 2331
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_id": 765,
+      "well_name": "模拟区块E-井组01-46",
+      "wellbore_id": 957,
+      "wellbore_name": "模拟区块E-井组01-46-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2823,
+      "source_file_id": 2198
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_id": 765,
+      "well_name": "模拟区块E-井组01-46",
+      "wellbore_id": 957,
+      "wellbore_name": "模拟区块E-井组01-46-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2824,
+      "source_file_id": 2199
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_id": 766,
+      "well_name": "模拟区块E-井组01-41",
+      "wellbore_id": 958,
+      "wellbore_name": "模拟区块E-井组01-41-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2825,
+      "source_file_id": 2200
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_id": 766,
+      "well_name": "模拟区块E-井组01-41",
+      "wellbore_id": 958,
+      "wellbore_name": "模拟区块E-井组01-41-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2826,
+      "source_file_id": 2201
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_id": 767,
+      "well_name": "模拟区块E-井组01-60",
+      "wellbore_id": 959,
+      "wellbore_name": "模拟区块E-井组01-60-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2827,
+      "source_file_id": 2318
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_id": 767,
+      "well_name": "模拟区块E-井组01-60",
+      "wellbore_id": 959,
+      "wellbore_name": "模拟区块E-井组01-60-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2828,
+      "source_file_id": 2319
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_id": 768,
+      "well_name": "模拟区块E-井组01-59",
+      "wellbore_id": 960,
+      "wellbore_name": "模拟区块E-井组01-59-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2829,
+      "source_file_id": 2320
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_id": 768,
+      "well_name": "模拟区块E-井组01-59",
+      "wellbore_id": 960,
+      "wellbore_name": "模拟区块E-井组01-59-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2830,
+      "source_file_id": 2321
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_id": 769,
+      "well_name": "模拟区块E-井组01-58",
+      "wellbore_id": 961,
+      "wellbore_name": "模拟区块E-井组01-58-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2831,
+      "source_file_id": 2322
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_id": 769,
+      "well_name": "模拟区块E-井组01-58",
+      "wellbore_id": 961,
+      "wellbore_name": "模拟区块E-井组01-58-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2832,
+      "source_file_id": 2323
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_id": 770,
+      "well_name": "模拟区块E-井组01-55",
+      "wellbore_id": 962,
+      "wellbore_name": "模拟区块E-井组01-55-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2833,
+      "source_file_id": 2324
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_id": 770,
+      "well_name": "模拟区块E-井组01-55",
+      "wellbore_id": 962,
+      "wellbore_name": "模拟区块E-井组01-55-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2834,
+      "source_file_id": 2325
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_id": 771,
+      "well_name": "模拟区块E-井组01-57",
+      "wellbore_id": 963,
+      "wellbore_name": "模拟区块E-井组01-57-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2835,
+      "source_file_id": 2326
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_id": 771,
+      "well_name": "模拟区块E-井组01-57",
+      "wellbore_id": 963,
+      "wellbore_name": "模拟区块E-井组01-57-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2836,
+      "source_file_id": 2327
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_id": 772,
+      "well_name": "模拟区块E-井组01-56",
+      "wellbore_id": 964,
+      "wellbore_name": "模拟区块E-井组01-56-井眼01",
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2837,
+      "source_file_id": 2328
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_id": 772,
+      "well_name": "模拟区块E-井组01-56",
+      "wellbore_id": 964,
+      "wellbore_name": "模拟区块E-井组01-56-井眼01",
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 2838,
+      "source_file_id": 2329
+    }
+  ],
+  "delivered_office_files": {
+    "count": 600,
+    "sha256": "53978eba254a16b93c920a5643915f222058ef86f84e9a2ff0cff31f2aac8a77"
+  },
+  "limitations": [
+    "Candidate safety minima were computed against the draft actual inputs, not the regenerated linked inputs.",
+    "Remaining geometry and scenario checks must pass before final Office export, replacement or import.",
+    "No frontend regression has been performed for an unpublished dataset."
+  ]
+}
