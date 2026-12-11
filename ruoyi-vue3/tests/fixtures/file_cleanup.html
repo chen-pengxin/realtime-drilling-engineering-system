@@ -17,6 +17,10 @@ import {useDrillingContext} from '/src/views/drilling/composables/useDrillingCon
 import Catalog from '/src/views/drilling/basic/CatalogPage.vue'
 import Upload from '/src/views/drilling/basic/survey/SourceUploadDialog.vue'
 
+const previousImportTimings=localStorage.getItem('drilling.lastImportTimings')
+function restoreImportTimings(){if(previousImportTimings===null)localStorage.removeItem('drilling.lastImportTimings');else localStorage.setItem('drilling.lastImportTimings',previousImportTimings)}
+window.addEventListener('beforeunload',restoreImportTimings)
+
 // Every request uses this in-memory adapter. An unexpected request fails here,
 // rather than reaching the running system or altering its business records.
 const group=-2000000000001
@@ -70,6 +74,7 @@ const app=createApp({setup(){const upload=ref();return ()=>[
   h('label',['取消失败 ',h('input',{type:'checkbox',onChange:e=>failCancel.value=e.target.checked})]),
   h('label',['复用文件 ',h('input',{type:'checkbox',onChange:e=>reused.value=e.target.checked})]),
   h('button',{onClick:()=>upload.value.show(nodes[1])},'打开导入回归'),
+  h('button',{onClick:restoreImportTimings},'恢复导入计时'),
  ]),h(Catalog),h(Upload,{ref:upload,nodes,wellGroupId:1,documentRoles:{ENGINEERING_REPORT:'工程设计',TRAJECTORY_DATA:'测斜数据'},onUploaded:()=>{}}),
  h('pre',{id:'requests'},`上传=${uploaded.value} 确认=${confirmed.value} 暂存=${staged.size}\n${calls.value.join('\n')}\n未定义请求=${unexpected.value.length}`)
 ]}})

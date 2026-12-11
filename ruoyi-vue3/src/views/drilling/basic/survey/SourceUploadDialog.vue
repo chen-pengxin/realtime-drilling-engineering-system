@@ -2,10 +2,11 @@
   <ResizableDialog v-model="open" title="文件导入与解析" width="min(1180px, calc(100vw - 32px))" append-to-body :close-on-click-modal="false" :before-close="beforeClose">
     <div class="fixed-scope"><span>当前工程层级</span><strong>{{ fixedScopePath }}</strong></div>
     <div class="file-toolbar">
-      <input ref="fileInput" type="file" multiple hidden @change="selectFiles" />
-      <input ref="folderInput" type="file" webkitdirectory directory multiple hidden @change="selectFolder" />
+      <input ref="fileInput" aria-label="批量选择文件" type="file" multiple hidden @change="selectImportFiles" />
+      <input ref="folderInput" aria-label="批量选择文件夹" type="file" webkitdirectory directory multiple hidden @change="selectImportFiles" />
       <el-button icon="Plus" :disabled="uploading || reviewSaving || !defaultNodeId" @click="fileInput.click()">选择文件</el-button>
       <el-button icon="FolderOpened" :disabled="uploading || reviewSaving || !defaultNodeId" @click="folderInput.click()">选择文件夹</el-button>
+      <span v-if="rows.length">共 {{ rows.length }} 个文件</span>
     </div>
     <el-table :data="rows" border max-height="430" row-key="id">
       <el-table-column label="文件名称" min-width="230" show-overflow-tooltip><template #default="s">{{ rowFileNames(s.row) || s.row.file.name }}</template></el-table-column>
@@ -25,6 +26,20 @@
     <el-progress v-if="uploading" :percentage="progress" class="import-progress" />
     <div class="confirmation-checks" v-if="rows.length"><el-checkbox v-model="associationConfirmed" :disabled="uploading || reviewSaving">确认关联层级正确</el-checkbox><el-checkbox v-model="parseConfirmed" :disabled="uploading || reviewSaving">确认数据解析正确</el-checkbox></div>
     <template #footer><el-button :disabled="uploading || reviewSaving" @click="close">取消</el-button><el-button type="primary" :loading="reviewSaving" :disabled="uploading || !reviewRows.length || reviewRows.length+completed.length!==rows.length || rows.some(row=>row.scopeConflict) || !associationConfirmed || !parseConfirmed" @click="confirmAllInlineReviews">确认</el-button></template>
+  </ResizableDialog>
+  <ResizableDialog v-model="selectionOpen" title="选择导入文件和文件夹" width="min(760px, calc(100vw - 32px))" append-to-body :close-on-click-modal="false">
+    <div class="file-toolbar">
+      <el-button @click="checkAllSelection">全选</el-button>
+      <el-button @click="clearSelection">清空选择</el-button>
+      <el-button icon="Plus" @click="fileInput.click()">添加文件</el-button>
+      <el-button icon="FolderOpened" @click="folderInput.click()">添加文件夹</el-button>
+      <span aria-live="polite">已选 {{ selectedFileCount }} / {{ selectionFiles.length }} 个文件</span>
+    </div>
+    <p class="scope-description">可批量勾选文件和文件夹；勾选文件夹将包含其全部子文件。</p>
+    <el-tree ref="selectionTree" aria-label="待导入文件和文件夹" :data="selectionNodes" node-key="id" show-checkbox :default-expanded-keys="selectionNodes.map(node=>node.id)" class="import-selection-tree" @check="selectionChanged">
+      <template #default="{ data }"><span>{{ data.label }}<small v-if="data.children">（{{ data.fileCount }} 个文件）</small></span></template>
+    </el-tree>
+    <template #footer><el-button @click="selectionOpen=false">取消</el-button><el-button type="primary" :disabled="!selectedFileCount" @click="confirmSelection">导入所选文件</el-button></template>
   </ResizableDialog>
   <ResizableDialog v-model="editOpen" title="修改文件信息与工程关联" width="min(860px, calc(100vw - 32px))" append-to-body :close-on-click-modal="false">
     <el-form v-if="editForm" label-position="top" class="file-edit-form">
@@ -66,11 +81,14 @@ import { libraryDocument, proposeLibraryFile, discardStagedDocument } from '@/ap
 import { fileDisplayName } from '@/utils/fileNames'
 import {sourceConfirmation, initialSourceState, sourceDatasets,parsedSourceRole,neighborOptionLabel,normalizeSourceIdentity} from '@/utils/sourceImport'
 import { catalogFileTargetAllowed, catalogUploadError, catalogBoreConflict } from '@/utils/engineeringCatalog'
+import { mergeImportFiles, importSelectionTree, selectedImportFiles } from '@/utils/importFileSelection'
 
 const props = defineProps({ nodes: { type: Array, default: () => [] }, documentRoles: Object, wellGroupId: Number })
 const emit = defineEmits(['uploaded'])
 const open = ref(false), uploading = ref(false), defaultNodeId = ref(null), rows = ref([]), fileInput = ref(), folderInput = ref(), error = ref(''), activeWellGroupId = ref(null), activeBlockId = ref(null), activeScopeType = ref(''), activeNodeId = ref(null), reviewSaving = ref(false), associationConfirmed = ref(false), parseConfirmed = ref(false)
 const versionTarget = ref(null)
+const selectionOpen = ref(false), selectionFiles = ref([]), selectionTree = ref(), selectedFileCount = ref(0)
+const selectionNodes = computed(() => importSelectionTree(selectionFiles.value))
 const treeProps = { label:'label', children: 'children', disabled: 'disabled' }
 const nodeMap = computed(() => new Map(props.nodes.map(n => [Number(n.node_id), n])))
 const targetTree = computed(() => {
@@ -125,6 +143,7 @@ const sizeText = size => size >= 1048576 ? `${(size / 1048576).toFixed(1)} MB` :
 let serial = 0, batchStarted = 0, batchStartedAt = '', parsedReadyAt = 0
 function show(node) {
   versionTarget.value = null
+  selectionOpen.value=false;selectionFiles.value=[];selectedFileCount.value=0
   uploading.value = false
   reviewSaving.value = false
   activeWellGroupId.value = node?.well_group_id || props.wellGroupId
@@ -152,7 +171,6 @@ function addFiles(inputFiles) {
   if(!batchStarted){batchStarted=performance.now();batchStartedAt=new Date().toISOString()}
   const files = [...inputFiles].filter(file => file && file.size >= 0 && !file.name.startsWith('.'))
   if(versionTarget.value){if(files.length!==1)return ElMessage.warning('更新文件时请选择一个文件');rows.value=[]}
-  if (files.length + rows.value.length > 200) return ElMessage.warning('每批最多 200 个文件')
   const added=[]
   for (const file of files) {
     const relativePath=file.webkitRelativePath||file.name
@@ -162,8 +180,28 @@ function addFiles(inputFiles) {
   if(added.length){associationConfirmed.value=false;parseConfirmed.value=false}
   if (!versionTarget.value && added.length) autoParseRows(added)
 }
-function selectFiles(event) { const files=[...(event.target.files||[])]; event.target.value=''; addFiles(files) }
-function selectFolder(event) { const files=[...(event.target.files||[])]; event.target.value=''; addFiles(files) }
+async function selectImportFiles(event) {
+  const files=[...(event.target.files||[])]; event.target.value=''
+  if (!files.length) return
+  if (versionTarget.value) return addFiles(files)
+  const previous=selectionOpen.value ? selectionTree.value?.getCheckedKeys(true) || [] : []
+  const priorFiles=selectionOpen.value ? selectionFiles.value : []
+  const merged=mergeImportFiles(priorFiles,files)
+  if (!merged.length) return
+  selectionFiles.value=merged
+  selectionOpen.value=true
+  await nextTick()
+  selectionTree.value.setCheckedKeys([...previous,...selectionFiles.value.slice(priorFiles.length).map((_,i)=>'file:'+(i+priorFiles.length))])
+  selectionChanged()
+}
+function selectionChanged() { selectedFileCount.value=selectedImportFiles(selectionFiles.value,selectionTree.value?.getCheckedKeys(true)||[]).length }
+function checkAllSelection() { selectionTree.value.setCheckedKeys(selectionFiles.value.map((_,i)=>'file:'+i));selectionChanged() }
+function clearSelection() { selectionTree.value.setCheckedKeys([]);selectionChanged() }
+function confirmSelection() {
+  const files=selectedImportFiles(selectionFiles.value,selectionTree.value.getCheckedKeys(true))
+  selectionOpen.value=false;selectionFiles.value=[];selectedFileCount.value=0
+  addFiles(files)
+}
 async function discardRow(row){
   if(!row.source?.staged_new||['SUCCESS','CONFIRMED'].includes(row.status))return
   await discardStagedDocument(Number(row.source.source_well_group_id||row.source.well_group_id||activeWellGroupId.value),row.source.source_id)
@@ -380,5 +418,6 @@ defineExpose({ show, showVersion })
 </style>
 
 <style scoped>
+.import-selection-tree{max-height:55vh;overflow:auto}.import-selection-tree small{color:var(--el-text-color-secondary)}.file-toolbar{flex-wrap:wrap}
 .fixed-scope{display:flex;gap:14px;align-items:flex-start;line-height:1.6;margin-bottom:14px}.fixed-scope>span{white-space:nowrap;color:var(--el-text-color-secondary)}.fixed-scope strong{overflow-wrap:anywhere}.confirmation-checks{display:flex;justify-content:flex-end;gap:20px;flex-wrap:wrap;margin-top:20px;padding-top:14px;border-top:1px solid var(--el-border-color-light)}.confirmation-checks .el-checkbox{margin-right:0}.file-edit-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.file-edit-form .el-form-item{min-width:0}.file-edit-form .el-select,.file-edit-form .el-input-number{width:100%}.wide-field{grid-column:1/-1}.association-fields{border-top:1px solid var(--el-border-color-light);padding-top:14px}.association-fields h4{margin-top:0;overflow-wrap:anywhere}.reason-content{white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}@media(max-width:650px){.file-edit-form{grid-template-columns:1fr}}
 </style>
