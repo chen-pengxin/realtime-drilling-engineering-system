@@ -7467,6 +7467,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1142.9852061507277,
+            "margin_m": 942.9852061507277,
             "passed": true
           }
         },
@@ -7476,6 +7477,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 2031.9139511384005,
+            "margin_m": 1831.9139511384005,
             "passed": true
           }
         },
@@ -7495,6 +7497,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 435.66104995975036,
+            "margin_m": 235.66104995975036,
             "passed": true
           }
         },
@@ -7524,6 +7527,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 972.5612096178695,
+            "margin_m": 772.5612096178695,
             "passed": true
           }
         },
@@ -7553,6 +7557,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 260.1250803025475,
+            "margin_m": 60.125080302547474,
             "passed": true
           }
         },
@@ -7632,6 +7637,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 24.69208486291628,
+            "margin_m": -175.3079151370837,
             "passed": false
           }
         },
@@ -7641,6 +7647,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 732.7831025065732,
+            "margin_m": 532.7831025065732,
             "passed": true
           }
         },
@@ -7715,6 +7722,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 184.96348106485536,
+            "margin_m": -15.036518935144642,
             "passed": false
           }
         },
@@ -7744,6 +7752,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 839.8324549949197,
+            "margin_m": 639.8324549949197,
             "passed": true
           }
         },
@@ -7773,6 +7782,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 672.4149680006578,
+            "margin_m": 472.41496800065784,
             "passed": true
           }
         },
@@ -7815,6 +7825,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 308.20921800793263,
+            "margin_m": 108.20921800793263,
             "passed": true
           }
         },
@@ -7829,6 +7840,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 534.9953273304004,
+            "margin_m": 334.9953273304004,
             "passed": true
           }
         },
@@ -7858,6 +7870,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 472.05264762217206,
+            "margin_m": 272.05264762217206,
             "passed": true
           }
         },
@@ -7882,6 +7895,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 851.9438655068429,
+            "margin_m": 651.9438655068429,
             "passed": true
           }
         },
@@ -7896,6 +7910,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 933.833944079301,
+            "margin_m": 733.833944079301,
             "passed": true
           }
         },
@@ -7935,6 +7950,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 56.718124938719136,
+            "margin_m": -143.28187506128086,
             "passed": false
           }
         },
@@ -7974,6 +7990,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 446.26589675567106,
+            "margin_m": 246.26589675567106,
             "passed": true
           }
         },
@@ -8013,6 +8030,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 59.576324475387075,
+            "margin_m": -140.42367552461292,
             "passed": false
           }
         },
@@ -8042,6 +8060,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 839.3238166751014,
+            "margin_m": 639.3238166751014,
             "passed": true
           }
         },
@@ -8101,6 +8120,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 492.54348382881324,
+            "margin_m": 292.54348382881324,
             "passed": true
           }
         },
@@ -8163,6 +8183,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1721.5231379119523,
+            "margin_m": 1521.5231379119523,
             "passed": true
           }
         },
@@ -8187,6 +8208,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1655.820737114142,
+            "margin_m": 1455.820737114142,
             "passed": true
           }
         },
@@ -8201,6 +8223,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 536.9979001268308,
+            "margin_m": 336.9979001268308,
             "passed": true
           }
         },
@@ -8230,6 +8253,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 164.26203493864475,
+            "margin_m": -35.737965061355254,
             "passed": false
           }
         },
@@ -8284,6 +8308,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 623.1166007269488,
+            "margin_m": 423.11660072694883,
             "passed": true
           }
         },
@@ -8313,6 +8338,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1379.750546837404,
+            "margin_m": 1179.750546837404,
             "passed": true
           }
         },
@@ -8352,6 +8378,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 579.6639278721516,
+            "margin_m": 379.6639278721516,
             "passed": true
           }
         },
@@ -8376,6 +8403,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 144.46376153272666,
+            "margin_m": -55.536238467273336,
             "passed": false
           }
         },
@@ -8400,6 +8428,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 31.949478759502405,
+            "margin_m": -168.0505212404976,
             "passed": false
           }
         },
@@ -8414,6 +8443,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 849.8997449473663,
+            "margin_m": 649.8997449473663,
             "passed": true
           }
         },
@@ -8511,6 +8541,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1671.8642972706039,
+            "margin_m": 1471.8642972706039,
             "passed": true
           }
         },
@@ -8535,6 +8566,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 384.00338593106625,
+            "margin_m": 184.00338593106625,
             "passed": true
           }
         },
@@ -8559,6 +8591,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 165.8151252800667,
+            "margin_m": -34.184874719933305,
             "passed": false
           }
         },
@@ -8583,6 +8616,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 236.7873360636232,
+            "margin_m": 36.7873360636232,
             "passed": true
           }
         },
@@ -8607,6 +8641,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 529.9766371520348,
+            "margin_m": 329.97663715203475,
             "passed": true
           }
         },
@@ -8631,6 +8666,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 457.1254532861091,
+            "margin_m": 257.1254532861091,
             "passed": true
           }
         },
@@ -8655,6 +8691,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 141.97847744289103,
+            "margin_m": -58.021522557108966,
             "passed": false
           }
         },
@@ -8679,6 +8716,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 431.4320215849809,
+            "margin_m": 231.43202158498087,
             "passed": true
           }
         },
@@ -8703,6 +8741,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 890.8202340004187,
+            "margin_m": 690.8202340004187,
             "passed": true
           }
         },
@@ -8727,6 +8766,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1028.76758558959,
+            "margin_m": 828.76758558959,
             "passed": true
           }
         },
@@ -8859,6 +8899,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 302.4813268686011,
+            "margin_m": 102.48132686860112,
             "passed": true
           }
         },
@@ -8883,6 +8924,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1058.1785403958975,
+            "margin_m": 858.1785403958975,
             "passed": true
           }
         },
@@ -8907,6 +8949,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 482.1851577057625,
+            "margin_m": 282.1851577057625,
             "passed": true
           }
         },
@@ -8931,6 +8974,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 419.3127749008897,
+            "margin_m": 219.31277490088968,
             "passed": true
           }
         },
@@ -8955,6 +8999,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 265.673659766848,
+            "margin_m": 65.673659766848,
             "passed": true
           }
         },
@@ -8979,6 +9024,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 95.603375834656,
+            "margin_m": -104.396624165344,
             "passed": false
           }
         },
@@ -9003,6 +9049,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 677.3557955640108,
+            "margin_m": 477.3557955640108,
             "passed": true
           }
         },
@@ -9027,6 +9074,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 377.6888869592312,
+            "margin_m": 177.68888695923118,
             "passed": true
           }
         },
@@ -9051,6 +9099,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1096.6772400523075,
+            "margin_m": 896.6772400523075,
             "passed": true
           }
         },
@@ -9075,6 +9124,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 154.0345613623692,
+            "margin_m": -45.9654386376308,
             "passed": false
           }
         },
@@ -9201,7 +9251,7 @@
       "block": "A",
       "well_count": 60,
       "completed_mismatch": 0,
-      "insufficient_target_gap": 2,
+      "insufficient_target_gap": 1,
       "wells": [
         {
           "well": "模拟区块A-井组01-01",
@@ -9209,6 +9259,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1142.9852061507277,
+            "margin_m": 942.9852061507277,
             "passed": true
           }
         },
@@ -9218,6 +9269,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 2031.9139511384005,
+            "margin_m": 1831.9139511384005,
             "passed": true
           }
         },
@@ -9237,6 +9289,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 435.66104995975036,
+            "margin_m": 235.66104995975036,
             "passed": true
           }
         },
@@ -9266,6 +9319,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 972.5612096178695,
+            "margin_m": 772.5612096178695,
             "passed": true
           }
         },
@@ -9295,6 +9349,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 260.1250803025475,
+            "margin_m": 60.125080302547474,
             "passed": true
           }
         },
@@ -9374,6 +9429,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 24.69208486291628,
+            "margin_m": -175.3079151370837,
             "passed": false
           }
         },
@@ -9383,6 +9439,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1262.3052382169892,
+            "margin_m": 1062.3052382169892,
             "passed": true
           }
         },
@@ -9456,8 +9513,9 @@
           "status": "正钻井",
           "target_gap": {
             "target_id": "T1",
-            "distance_m": 184.96348106485536,
-            "passed": false
+            "distance_m": 1330.0911390498716,
+            "margin_m": 1130.0911390498716,
+            "passed": true
           }
         },
         {
@@ -9486,6 +9544,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1888.2705191876853,
+            "margin_m": 1688.2705191876853,
             "passed": true
           }
         },
@@ -9515,6 +9574,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 672.4149680006578,
+            "margin_m": 472.41496800065784,
             "passed": true
           }
         },
@@ -9547,12 +9607,117 @@
     },
     {
       "block": "B",
-      "well_count": 18,
+      "well_count": 60,
       "completed_mismatch": 0,
       "insufficient_target_gap": 1,
       "wells": [
         {
+          "well": "模拟区块B-井组01-01",
+          "status": "正钻井",
+          "target_gap": {
+            "target_id": "T1",
+            "distance_m": 308.20921800793263,
+            "margin_m": 108.20921800793263,
+            "passed": true
+          }
+        },
+        {
+          "well": "模拟区块B-井组02-01",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组02-02",
+          "status": "正钻井",
+          "target_gap": {
+            "target_id": "T1",
+            "distance_m": 534.9953273304004,
+            "margin_m": 334.9953273304004,
+            "passed": true
+          }
+        },
+        {
+          "well": "模拟区块B-井组03-01",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组03-02",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组03-03",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
           "well": "模拟区块B-井组03-04",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组03-05",
+          "status": "正钻井",
+          "target_gap": {
+            "target_id": "T1",
+            "distance_m": 472.05264762217206,
+            "margin_m": 272.05264762217206,
+            "passed": true
+          }
+        },
+        {
+          "well": "模拟区块B-井组04-01",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组04-02",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组04-03",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组04-04",
+          "status": "正钻井",
+          "target_gap": {
+            "target_id": "T1",
+            "distance_m": 1886.814801972013,
+            "margin_m": 1686.814801972013,
+            "passed": true
+          }
+        },
+        {
+          "well": "模拟区块B-井组04-05",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组05-01",
+          "status": "正钻井",
+          "target_gap": {
+            "target_id": "T1",
+            "distance_m": 933.833944079301,
+            "margin_m": 733.833944079301,
+            "passed": true
+          }
+        },
+        {
+          "well": "模拟区块B-井组05-02",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组05-03",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组05-04",
           "status": "已钻井",
           "completed_equal": true
         },
@@ -9567,7 +9732,42 @@
           "completed_equal": true
         },
         {
+          "well": "模拟区块B-井组05-07",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组05-08",
+          "status": "正钻井",
+          "target_gap": {
+            "target_id": "T1",
+            "distance_m": 637.8389185084932,
+            "margin_m": 437.8389185084932,
+            "passed": true
+          }
+        },
+        {
+          "well": "模拟区块B-井组05-09",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
           "well": "模拟区块B-井组05-10",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组05-11",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组05-12",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组06-01",
           "status": "已钻井",
           "completed_equal": true
         },
@@ -9582,6 +9782,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 446.26589675567106,
+            "margin_m": 246.26589675567106,
             "passed": true
           }
         },
@@ -9591,7 +9792,17 @@
           "completed_equal": true
         },
         {
+          "well": "模拟区块B-井组06-05",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
           "well": "模拟区块B-井组06-06",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组06-07",
           "status": "已钻井",
           "completed_equal": true
         },
@@ -9601,13 +9812,39 @@
           "completed_equal": true
         },
         {
+          "well": "模拟区块B-井组06-09",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
           "well": "模拟区块B-井组06-10",
           "status": "正钻井",
           "target_gap": {
             "target_id": "T1",
             "distance_m": 59.576324475387075,
+            "margin_m": -140.42367552461292,
             "passed": false
           }
+        },
+        {
+          "well": "模拟区块B-井组06-11",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组06-12",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组06-13",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组06-14",
+          "status": "已钻井",
+          "completed_equal": true
         },
         {
           "well": "模拟区块B-井组07-01",
@@ -9615,6 +9852,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 612.6282969482651,
+            "margin_m": 412.6282969482651,
             "passed": true
           }
         },
@@ -9624,7 +9862,32 @@
           "completed_equal": true
         },
         {
+          "well": "模拟区块B-井组07-03",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组07-04",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
           "well": "模拟区块B-井组07-05",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组07-06",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组07-07",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组07-08",
           "status": "已钻井",
           "completed_equal": true
         },
@@ -9639,12 +9902,57 @@
           "completed_equal": true
         },
         {
+          "well": "模拟区块B-井组07-11",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组07-12",
+          "status": "正钻井",
+          "target_gap": {
+            "target_id": "T1",
+            "distance_m": 1941.0152117221583,
+            "margin_m": 1741.0152117221583,
+            "passed": true
+          }
+        },
+        {
+          "well": "模拟区块B-井组07-13",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组07-14",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
           "well": "模拟区块B-井组07-15",
           "status": "已钻井",
           "completed_equal": true
         },
         {
+          "well": "模拟区块B-井组07-16",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组07-17",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组07-18",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
           "well": "模拟区块B-井组07-19",
+          "status": "已钻井",
+          "completed_equal": true
+        },
+        {
+          "well": "模拟区块B-井组07-20",
           "status": "已钻井",
           "completed_equal": true
         },
@@ -9667,6 +9975,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1721.5231379119523,
+            "margin_m": 1521.5231379119523,
             "passed": true
           }
         },
@@ -9691,6 +10000,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1655.820737114142,
+            "margin_m": 1455.820737114142,
             "passed": true
           }
         },
@@ -9705,6 +10015,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 536.9979001268308,
+            "margin_m": 336.9979001268308,
             "passed": true
           }
         },
@@ -9734,6 +10045,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 164.26203493864475,
+            "margin_m": -35.737965061355254,
             "passed": false
           }
         },
@@ -9788,6 +10100,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 623.1166007269488,
+            "margin_m": 423.11660072694883,
             "passed": true
           }
         },
@@ -9817,6 +10130,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1379.750546837404,
+            "margin_m": 1179.750546837404,
             "passed": true
           }
         },
@@ -9856,6 +10170,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 579.6639278721516,
+            "margin_m": 379.6639278721516,
             "passed": true
           }
         },
@@ -9879,7 +10194,8 @@
           "status": "正钻井",
           "target_gap": {
             "target_id": "T1",
-            "distance_m": 1079.4020791922148,
+            "distance_m": 636.0259957141374,
+            "margin_m": 436.02599571413737,
             "passed": true
           }
         },
@@ -9904,6 +10220,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 69.60657566355265,
+            "margin_m": -130.39342433644737,
             "passed": false
           }
         },
@@ -9918,6 +10235,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 849.8997449473663,
+            "margin_m": 649.8997449473663,
             "passed": true
           }
         },
@@ -10015,6 +10333,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1671.8642972706039,
+            "margin_m": 1471.8642972706039,
             "passed": true
           }
         },
@@ -10039,6 +10358,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 384.00338593106625,
+            "margin_m": 184.00338593106625,
             "passed": true
           }
         },
@@ -10063,6 +10383,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1191.7986220961006,
+            "margin_m": 991.7986220961006,
             "passed": true
           }
         },
@@ -10086,7 +10407,8 @@
           "status": "正钻井",
           "target_gap": {
             "target_id": "T1",
-            "distance_m": 236.7873360636232,
+            "distance_m": 591.895616398574,
+            "margin_m": 391.895616398574,
             "passed": true
           }
         },
@@ -10111,6 +10433,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 529.9766371520348,
+            "margin_m": 329.97663715203475,
             "passed": true
           }
         },
@@ -10134,7 +10457,8 @@
           "status": "正钻井",
           "target_gap": {
             "target_id": "T1",
-            "distance_m": 457.1254532861091,
+            "distance_m": 570.9298328974717,
+            "margin_m": 370.92983289747167,
             "passed": true
           }
         },
@@ -10159,6 +10483,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 682.7645529003584,
+            "margin_m": 482.76455290035835,
             "passed": true
           }
         },
@@ -10183,6 +10508,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 431.4320215849809,
+            "margin_m": 231.43202158498087,
             "passed": true
           }
         },
@@ -10207,6 +10533,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 900.5995655678137,
+            "margin_m": 700.5995655678137,
             "passed": true
           }
         },
@@ -10231,6 +10558,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 945.1099941727763,
+            "margin_m": 745.1099941727763,
             "passed": true
           }
         },
@@ -10355,7 +10683,7 @@
       "block": "E",
       "well_count": 60,
       "completed_mismatch": 0,
-      "insufficient_target_gap": 1,
+      "insufficient_target_gap": 0,
       "wells": [
         {
           "well": "模拟区块E-井组01-01",
@@ -10363,6 +10691,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 282.21669253681114,
+            "margin_m": 82.21669253681114,
             "passed": true
           }
         },
@@ -10387,6 +10716,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 1058.1785403958975,
+            "margin_m": 858.1785403958975,
             "passed": true
           }
         },
@@ -10411,6 +10741,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 297.90731463692475,
+            "margin_m": 97.90731463692475,
             "passed": true
           }
         },
@@ -10435,6 +10766,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 419.3127749008897,
+            "margin_m": 219.31277490088968,
             "passed": true
           }
         },
@@ -10459,6 +10791,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 265.673659766848,
+            "margin_m": 65.673659766848,
             "passed": true
           }
         },
@@ -10482,8 +10815,9 @@
           "status": "正钻井",
           "target_gap": {
             "target_id": "T1",
-            "distance_m": 95.603375834656,
-            "passed": false
+            "distance_m": 608.5732510255712,
+            "margin_m": 408.57325102557115,
+            "passed": true
           }
         },
         {
@@ -10507,6 +10841,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 594.4786548185652,
+            "margin_m": 394.47865481856525,
             "passed": true
           }
         },
@@ -10531,6 +10866,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 374.115138681848,
+            "margin_m": 174.115138681848,
             "passed": true
           }
         },
@@ -10554,7 +10890,8 @@
           "status": "正钻井",
           "target_gap": {
             "target_id": "T1",
-            "distance_m": 1096.6772400523075,
+            "distance_m": 2310.148016821836,
+            "margin_m": 2110.148016821836,
             "passed": true
           }
         },
@@ -10579,6 +10916,7 @@
           "target_gap": {
             "target_id": "T1",
             "distance_m": 261.0495781403774,
+            "margin_m": 61.04957814037738,
             "passed": true
           }
         },
@@ -12448,6 +12786,1956 @@
             "passed": true
           }
         ],
+        "rules": {
+          "design_comparison": "DESIGN_DESIGN",
+          "actual_comparison": "ACTUAL_ACTUAL",
+          "completed_equal": true,
+          "sf_limit": 1.5,
+          "center_distance_limit_m": 5.0,
+          "ordinary_actual_must_be_safe": true
+        }
+      }
+    },
+    {
+      "file": "代码/区块AE重构/待发布/联合重构/验收/联合防碰_A.json",
+      "result": {
+        "phase": "obstacle",
+        "design_search_failures": [],
+        "actual_search_failures": [],
+        "obstacle_search_failures": [
+          "模拟区块A-井组04-21"
+        ],
+        "passed": false,
+        "well_count": 60,
+        "design_unsafe": 0,
+        "completed_mismatch": 0,
+        "actual_invalid": 1,
+        "wells": [
+          {
+            "well": "模拟区块A-井组01-01",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 190.44027117118455,
+              "minimum_center_distance_m": 5480.793359996173
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": null,
+              "errors": [],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 2863.1338699180315,
+              "latest_sf": 404.16655165882804,
+              "latest_center_distance_m": 6494.866867590413,
+              "minimum_sf": 404.16655165882804,
+              "minimum_center_distance_m": 6494.866867590413
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 1142.9852061507277,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组02-01",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5004418828628285,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": null,
+              "errors": [],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 947.5502401953303,
+              "latest_sf": 2.0256565010858347,
+              "latest_center_distance_m": 30.014177104237042,
+              "minimum_sf": 1.501753887731233,
+              "minimum_center_distance_m": 5.998812941457361
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 2031.9139511384008,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组02-02",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5029246770423332,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组02-03",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5018837753472434,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组03-01",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.505558500190509,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": null,
+              "errors": [],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 1651.8942593702131,
+              "latest_sf": 8.506670636735327,
+              "latest_center_distance_m": 82.35218064583735,
+              "minimum_sf": 1.5020009489293513,
+              "minimum_center_distance_m": 6.001067719829534
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 435.6610499597504,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组03-02",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.501525393026513,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组03-03",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5010885570113168,
+              "minimum_center_distance_m": 5.999806468010602
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组03-04",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5000770687212586,
+              "minimum_center_distance_m": 5.999806468551668
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组03-05",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5002080877922872,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-01",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5012535498433652,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": null,
+              "errors": [],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 1584.463182526496,
+              "latest_sf": 12.963466945165056,
+              "latest_center_distance_m": 271.3943106924364,
+              "minimum_sf": 1.919749838046374,
+              "minimum_center_distance_m": 29.500023789496385
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 972.5612096178695,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-02",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5068906831163174,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-03",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5016317422047305,
+              "minimum_center_distance_m": 5.941025237617469
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-04",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.500804642786775,
+              "minimum_center_distance_m": 5.941029894166974
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-05",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5020571615634342,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-06",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.500543147173106,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": null,
+              "errors": [],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 2584.4902726596165,
+              "latest_sf": 13.40448109688237,
+              "latest_center_distance_m": 325.70712032685236,
+              "minimum_sf": 1.502873318000809,
+              "minimum_center_distance_m": 8.544338601032303
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 260.12508030254753,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-07",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5007283459269787,
+              "minimum_center_distance_m": 5.209661907047871
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-08",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5007597366473138,
+              "minimum_center_distance_m": 5.209649849051868
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-09",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5048374202466777,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-10",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5003862929717764,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-11",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.500651873458348,
+              "minimum_center_distance_m": 5.973718600078156
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-12",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5021383975177374,
+              "minimum_center_distance_m": 5.973720531821896
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-13",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5042379542543627,
+              "minimum_center_distance_m": 5.856393270697286
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-14",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5027157441600163,
+              "minimum_center_distance_m": 5.856224001673391
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-15",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5021115049538163,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-16",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5018205567992242,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-17",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5008503442586372,
+              "minimum_center_distance_m": 5.963039909340601
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-18",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5000265623210727,
+              "minimum_center_distance_m": 5.963039620311046
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-19",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5033024386206972,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-20",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5004555697136146,
+              "minimum_center_distance_m": 5.467995103293151
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组04-21",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5000789503149354,
+              "minimum_center_distance_m": 5.967987995357
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": false,
+              "reason": "距离",
+              "errors": [
+                "最新测点尚未首次达到中心距<=5m"
+              ],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 1071.0,
+              "latest_sf": 3.1165325970993134,
+              "latest_center_distance_m": 30.33802628062247,
+              "minimum_sf": 1.5005489158884224,
+              "minimum_center_distance_m": 12.041618476303036
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": false,
+              "distance_m": 24.69208486291628,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "actual_source_segment": 3,
+            "effective_neighbors": [
+              {
+                "well": "模拟区块A-井组04-08",
+                "distance_m": 17.000016927310476
+              },
+              {
+                "well": "模拟区块A-井组04-09",
+                "distance_m": 12.041618476303036
+              }
+            ],
+            "scenario_passed": false,
+            "passed": false
+          },
+          {
+            "well": "模拟区块A-井组05-01",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5011623066129742,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": null,
+              "errors": [],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 923.724412479273,
+              "latest_sf": 9.08588708877825,
+              "latest_center_distance_m": 225.346131771581,
+              "minimum_sf": 1.5011623066129742,
+              "minimum_center_distance_m": 6.000163578732155
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 1262.3052382169892,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-02",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5006507576478079,
+              "minimum_center_distance_m": 5.671253050078006
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-03",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5011224937318663,
+              "minimum_center_distance_m": 5.671263493886183
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-04",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5016016497564602,
+              "minimum_center_distance_m": 5.843806805674727
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-05",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5010759246237668,
+              "minimum_center_distance_m": 5.892011909250262
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-06",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5020765772161229,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-07",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5000979320070984,
+              "minimum_center_distance_m": 5.999336823934919
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-08",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5006184416259236,
+              "minimum_center_distance_m": 5.047688904530058
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-09",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.500112235361984,
+              "minimum_center_distance_m": 5.047695739027907
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-10",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5004952109084135,
+              "minimum_center_distance_m": 5.3646604674790215
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-11",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.501122579330816,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-12",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5000344057965596,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-13",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5001256419381535,
+              "minimum_center_distance_m": 5.955082151887333
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-14",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5012481205524353,
+              "minimum_center_distance_m": 5.907181816658429
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-15",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5001526162125685,
+              "minimum_center_distance_m": 5.907181948397759
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": "SF",
+              "errors": [],
+              "first_any_index": 1579,
+              "first_sf_md": 1578.7023710662004,
+              "first_center_md": null,
+              "current_md": 1578.7023710662004,
+              "latest_sf": 1.4802945721765286,
+              "latest_center_distance_m": 9.83005090565084,
+              "minimum_sf": 1.4802945721765286,
+              "minimum_center_distance_m": 9.83005090565084
+            },
+            "actual_risks": [
+              {
+                "neighbor": "模拟区块A-井组05-12",
+                "index": 1579,
+                "md": 1578.7023710662004,
+                "sf": 1.4802945721765286,
+                "center_distance_m": 9.83005090565084
+              }
+            ],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 1330.0911390498718,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "actual_source_segment": 2,
+            "effective_neighbors": [
+              {
+                "well": "模拟区块A-井组05-12",
+                "distance_m": 9.83005090565084
+              },
+              {
+                "well": "模拟区块A-井组05-28",
+                "distance_m": 14.423012592474548
+              }
+            ],
+            "scenario_passed": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-16",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5014288557776618,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-17",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5008462087561485,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-18",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5000836897560788,
+              "minimum_center_distance_m": 5.898156324614207
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-19",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5009586647489992,
+              "minimum_center_distance_m": 5.898148012220553
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-20",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.501574272083193,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": null,
+              "errors": [],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 974.2887061364645,
+              "latest_sf": 13.083430332634405,
+              "latest_center_distance_m": 309.3947481389535,
+              "minimum_sf": 1.511184338608293,
+              "minimum_center_distance_m": 6.000171061717554
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 1888.2705191876853,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-21",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5051710745676807,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-22",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5006982090784193,
+              "minimum_center_distance_m": 5.9657553853943375
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-23",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5009886087502635,
+              "minimum_center_distance_m": 5.965755376973329
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-24",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5001840394338481,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-25",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.50011657217516,
+              "minimum_center_distance_m": 5.36462508250895
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": null,
+              "errors": [],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 1680.6202665366409,
+              "latest_sf": 8.097279313430958,
+              "latest_center_distance_m": 54.65122059235729,
+              "minimum_sf": 1.5075052837940557,
+              "minimum_center_distance_m": 10.00131305732932
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 672.4149680006578,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-26",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5001129270581703,
+              "minimum_center_distance_m": 5.777934989126801
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-27",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.500084227339757,
+              "minimum_center_distance_m": 5.981779411443709
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-28",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5002879796219895,
+              "minimum_center_distance_m": 5.981779424291725
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-29",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5005208360950921,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块A-井组05-30",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5000453372255644,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          }
+        ],
+        "insufficient_target_gap": 1,
+        "rules": {
+          "design_comparison": "DESIGN_DESIGN",
+          "actual_comparison": "ACTUAL_ACTUAL",
+          "completed_equal": true,
+          "sf_limit": 1.5,
+          "center_distance_limit_m": 5.0,
+          "ordinary_actual_must_be_safe": true
+        }
+      }
+    },
+    {
+      "file": "代码/区块AE重构/待发布/联合重构/验收/联合防碰_B.json",
+      "result": {
+        "phase": "ordinary",
+        "design_search_failures": [],
+        "actual_search_failures": [],
+        "obstacle_search_failures": [],
+        "passed": false,
+        "well_count": 60,
+        "design_unsafe": 0,
+        "completed_mismatch": 0,
+        "actual_invalid": 2,
+        "wells": [
+          {
+            "well": "模拟区块B-井组01-01",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 157.98656635819802,
+              "minimum_center_distance_m": 5266.3303682996275
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": null,
+              "errors": [],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 3904.684463555015,
+              "latest_sf": 277.28344440237095,
+              "latest_center_distance_m": 5858.31290028515,
+              "minimum_sf": 277.28344440237095,
+              "minimum_center_distance_m": 5858.31290028515
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 308.20921800793263,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组02-01",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5074044285735546,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组02-02",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.503006982765106,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": null,
+              "errors": [],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 2395.2818285055487,
+              "latest_sf": 13.512962114525246,
+              "latest_center_distance_m": 199.91347751664412,
+              "minimum_sf": 1.503006982765106,
+              "minimum_center_distance_m": 6.000119362359254
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 534.9953273304004,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组03-01",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5008336602495522,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组03-02",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5019393786760717,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组03-03",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.505465830688711,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组03-04",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5030373055708737,
+              "minimum_center_distance_m": 5.9918676096517745
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组03-05",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.500923212593391,
+              "minimum_center_distance_m": 5.99186688721988
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": null,
+              "errors": [],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 1841.9436664452844,
+              "latest_sf": 17.487453963722412,
+              "latest_center_distance_m": 320.2458695907892,
+              "minimum_sf": 1.5137207876038934,
+              "minimum_center_distance_m": 12.000221018668684
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 472.05264762217206,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组04-01",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5014279715137144,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组04-02",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.502261545013451,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组04-03",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.505069602552891,
+              "minimum_center_distance_m": 5.880417392018448
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组04-04",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5013851344901643,
+              "minimum_center_distance_m": 5.880416544501763
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": null,
+              "errors": [],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 643.9450284997305,
+              "latest_sf": 4.911395418676163,
+              "latest_center_distance_m": 49.64654360123782,
+              "minimum_sf": 1.5020031676844472,
+              "minimum_center_distance_m": 5.932550152700585
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 2812.363222679932,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组04-05",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5041885323895687,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组05-01",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5008336694189763,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": null,
+              "errors": [],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 1434.7003314944884,
+              "latest_sf": 8.570887767342578,
+              "latest_center_distance_m": 202.92903823616464,
+              "minimum_sf": 1.5004943458308717,
+              "minimum_center_distance_m": 6.000267016709089
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 933.833944079301,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组05-02",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.501591930616228,
+              "minimum_center_distance_m": 5.979217163152514
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组05-03",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5006993111759275,
+              "minimum_center_distance_m": 5.979217877338473
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组05-04",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5009683484229523,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组05-05",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5006784678109626,
+              "minimum_center_distance_m": 5.764230740069613
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组05-06",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5005597238713873,
+              "minimum_center_distance_m": 5.264424588892892
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组05-07",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5002847718625805,
+              "minimum_center_distance_m": 5.499999999898303
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组05-08",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5000446374906662,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": null,
+              "errors": [],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 2909.167889945199,
+              "latest_sf": 7.453799143283479,
+              "latest_center_distance_m": 125.75990418220313,
+              "minimum_sf": 1.514169492130376,
+              "minimum_center_distance_m": 6.000000013020789
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 637.8389185084932,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组05-09",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.500656412399559,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组05-10",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.50007574794742,
+              "minimum_center_distance_m": 5.222094349314333
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组05-11",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5000422186372229,
+              "minimum_center_distance_m": 5.222087154434674
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组05-12",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.501315115829472,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组06-01",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.500119559847228,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组06-02",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5032988533522118,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组06-03",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5000026166372096,
+              "minimum_center_distance_m": 5.991381406002644
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": false,
+              "reason": "SF",
+              "errors": [
+                "最新测点尚未首次达到SF<=1.5"
+              ],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 2593.0,
+              "latest_sf": 7.9697140761429015,
+              "latest_center_distance_m": 80.4333886642703,
+              "minimum_sf": 1.5071692999455395,
+              "minimum_center_distance_m": 11.982504951296843
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 446.26589675567106,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "actual_source_segment": 4,
+            "effective_neighbors": [
+              {
+                "well": "模拟区块B-井组06-05",
+                "distance_m": 11.982504951296843
+              }
+            ],
+            "scenario_passed": false,
+            "passed": false
+          },
+          {
+            "well": "模拟区块B-井组06-04",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5006107776730526,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组06-05",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5001330119574887,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组06-06",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.50243123565462,
+              "minimum_center_distance_m": 5.977168357133667
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组06-07",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5016222270493285,
+              "minimum_center_distance_m": 5.9913814120176845
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组06-08",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.501247419734511,
+              "minimum_center_distance_m": 5.2126328560247694
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组06-09",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.505117862272538,
+              "minimum_center_distance_m": 5.013205649118214
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组06-10",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5000517074660074,
+              "minimum_center_distance_m": 5.176392027002168
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": false,
+              "reason": "距离",
+              "errors": [
+                "最新测点尚未首次达到中心距<=5m"
+              ],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 1033.0,
+              "latest_sf": 4.453569266395644,
+              "latest_center_distance_m": 33.44754016584024,
+              "minimum_sf": 1.5003366338327964,
+              "minimum_center_distance_m": 5.71042688522969
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": false,
+              "distance_m": 59.57632447538707,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "actual_source_segment": 5,
+            "effective_neighbors": [
+              {
+                "well": "模拟区块B-井组06-02",
+                "distance_m": 19.697767372942945
+              },
+              {
+                "well": "模拟区块B-井组06-08",
+                "distance_m": 5.71042688522969
+              }
+            ],
+            "scenario_passed": true,
+            "passed": false
+          },
+          {
+            "well": "模拟区块B-井组06-11",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5024051446970301,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组06-12",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.500007951407196,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组06-13",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.500025768710417,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组06-14",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5010543698381984,
+              "minimum_center_distance_m": 5.977168469685052
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-01",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5000404035129127,
+              "minimum_center_distance_m": 5.991288940992862
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": null,
+              "errors": [],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 2178.193556188798,
+              "latest_sf": 15.429204169203468,
+              "latest_center_distance_m": 536.2814433869058,
+              "minimum_sf": 1.5000404035129127,
+              "minimum_center_distance_m": 5.991288940992862
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 612.6282969482651,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-02",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5041079453069746,
+              "minimum_center_distance_m": 5.991312145739519
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-03",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5001728739585307,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-04",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5011188134457945,
+              "minimum_center_distance_m": 5.952421811048666
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-05",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5003251299058193,
+              "minimum_center_distance_m": 5.331155639997621
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-06",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5005485032739516,
+              "minimum_center_distance_m": 5.95242208314354
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-07",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5004300931955712,
+              "minimum_center_distance_m": 5.331150680329683
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-08",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5002173715291915,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-09",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.501185473428166,
+              "minimum_center_distance_m": 5.950751241489589
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-10",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5011233967113538,
+              "minimum_center_distance_m": 5.950754630316854
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-11",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.503480362022696,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-12",
+            "status": "正钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5029686403509712,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "actual": {
+              "passed": true,
+              "reason": null,
+              "errors": [],
+              "first_any_index": null,
+              "first_sf_md": null,
+              "first_center_md": null,
+              "current_md": 927.9424392667167,
+              "latest_sf": 6.0220310421396395,
+              "latest_center_distance_m": 147.49643000255162,
+              "minimum_sf": 1.5029686403509712,
+              "minimum_center_distance_m": 6.00000007220557
+            },
+            "actual_risks": [],
+            "target_gap": {
+              "passed": true,
+              "distance_m": 1941.0152117221583,
+              "required_strictly_greater_than_m": 200.0,
+              "target_id": "T1",
+              "definition": "N/E/TVD三维直线距离"
+            },
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-13",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5009369406578505,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-14",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.500227001569226,
+              "minimum_center_distance_m": 5.948743055752068
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-15",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5010227982650624,
+              "minimum_center_distance_m": 5.9487529323406
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-16",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5000058952394162,
+              "minimum_center_distance_m": 5.064468721200624
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-17",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5013846055865694,
+              "minimum_center_distance_m": 5.064526811913912
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-18",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.500611422496895,
+              "minimum_center_distance_m": 5.865733304638267
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-19",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.503480676781035,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-20",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5004281837552247,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          },
+          {
+            "well": "模拟区块B-井组07-21",
+            "status": "已钻井",
+            "design": {
+              "passed": true,
+              "minimum_sf": 1.5006839857252052,
+              "minimum_center_distance_m": 6.0
+            },
+            "design_risks": [],
+            "completed_equal": true,
+            "passed": true
+          }
+        ],
+        "insufficient_target_gap": 1,
         "rules": {
           "design_comparison": "DESIGN_DESIGN",
           "actual_comparison": "ACTUAL_ACTUAL",
@@ -14393,20 +16681,13 @@
     {
       "file": "代码/区块AE重构/待发布/联合重构/验收/联合防碰_E.json",
       "result": {
-        "phase": "pairs",
-        "design_search_failures": [
-          "模拟区块E-井组01-31",
-          "模拟区块E-井组01-32",
-          "模拟区块E-井组01-33",
-          "模拟区块E-井组01-34",
-          "模拟区块E-井组01-50",
-          "模拟区块E-井组01-51"
-        ],
+        "phase": "ordinary",
+        "design_search_failures": [],
         "actual_search_failures": [],
         "obstacle_search_failures": [],
         "passed": false,
         "well_count": 60,
-        "design_unsafe": 6,
+        "design_unsafe": 0,
         "completed_mismatch": 0,
         "actual_invalid": 2,
         "wells": [
@@ -14755,7 +17036,7 @@
             "status": "已钻井",
             "design": {
               "passed": true,
-              "minimum_sf": 1.5006416453643787,
+              "minimum_sf": 1.5005679298480132,
               "minimum_center_distance_m": 5.971437553020729
             },
             "design_risks": [],
@@ -14780,7 +17061,7 @@
             "design": {
               "passed": true,
               "minimum_sf": 1.5000580077346484,
-              "minimum_center_distance_m": 6.0
+              "minimum_center_distance_m": 5.078529095655603
             },
             "design_risks": [],
             "actual": {
@@ -14790,21 +17071,21 @@
               "first_any_index": null,
               "first_sf_md": null,
               "first_center_md": null,
-              "current_md": 2897.9739983825093,
-              "latest_sf": 8.836380841062901,
-              "latest_center_distance_m": 110.93769899209047,
-              "minimum_sf": 1.5006232212836215,
-              "minimum_center_distance_m": 8.000017656017821
+              "current_md": 2451.7848985536316,
+              "latest_sf": 14.539827253936021,
+              "latest_center_distance_m": 152.44135755601727,
+              "minimum_sf": 1.5000725555489591,
+              "minimum_center_distance_m": 5.078529095655603
             },
             "actual_risks": [],
             "target_gap": {
-              "passed": false,
-              "distance_m": 95.603375834656,
+              "passed": true,
+              "distance_m": 608.5732510255712,
               "required_strictly_greater_than_m": 200.0,
               "target_id": "T1",
               "definition": "N/E/TVD三维直线距离"
             },
-            "passed": false
+            "passed": true
           },
           {
             "well": "模拟区块E-井组01-22",
@@ -14823,8 +17104,8 @@
             "status": "已钻井",
             "design": {
               "passed": true,
-              "minimum_sf": 1.5001447734717595,
-              "minimum_center_distance_m": 5.40333469779823
+              "minimum_sf": 1.5007271985753212,
+              "minimum_center_distance_m": 5.0792884503141185
             },
             "design_risks": [],
             "completed_equal": true,
@@ -14847,7 +17128,7 @@
             "status": "正钻井",
             "design": {
               "passed": true,
-              "minimum_sf": 1.5004600140048547,
+              "minimum_sf": 1.500164157248571,
               "minimum_center_distance_m": 6.0
             },
             "design_risks": [],
@@ -14903,7 +17184,7 @@
             "status": "已钻井",
             "design": {
               "passed": true,
-              "minimum_sf": 1.5005774812910797,
+              "minimum_sf": 1.501613597604513,
               "minimum_center_distance_m": 5.671252388344481
             },
             "design_risks": [],
@@ -14947,7 +17228,7 @@
             "status": "已钻井",
             "design": {
               "passed": true,
-              "minimum_sf": 1.500109044735012,
+              "minimum_sf": 1.5006649450966418,
               "minimum_center_distance_m": 6.0
             },
             "design_risks": [],
@@ -14958,73 +17239,35 @@
             "well": "模拟区块E-井组01-31",
             "status": "已钻井",
             "design": {
-              "passed": false,
-              "minimum_sf": 1.5005933198341965,
-              "minimum_center_distance_m": 1.3861409210105797
+              "passed": true,
+              "minimum_sf": 1.5006908975373443,
+              "minimum_center_distance_m": 5.353137816621261
             },
-            "design_risks": [
-              {
-                "neighbor": "模拟区块E-井组01-32",
-                "index": 225,
-                "md": 224.0,
-                "sf": 6.696250111551181,
-                "center_distance_m": 4.9636225373888365
-              },
-              {
-                "neighbor": "模拟区块E-井组01-33",
-                "index": 275,
-                "md": 274.0,
-                "sf": 6.582150509642472,
-                "center_distance_m": 4.929157780374086
-              },
-              {
-                "neighbor": "模拟区块E-井组01-34",
-                "index": 307,
-                "md": 306.0,
-                "sf": 6.534502449519603,
-                "center_distance_m": 4.936847360139324
-              }
-            ],
+            "design_risks": [],
             "completed_equal": true,
-            "passed": false
+            "passed": true
           },
           {
             "well": "模拟区块E-井组01-32",
             "status": "已钻井",
             "design": {
-              "passed": false,
-              "minimum_sf": 1.5010530935428281,
-              "minimum_center_distance_m": 1.3866153015211353
+              "passed": true,
+              "minimum_sf": 1.5002588935991052,
+              "minimum_center_distance_m": 5.999619946843229
             },
-            "design_risks": [
-              {
-                "neighbor": "模拟区块E-井组01-31",
-                "index": 224,
-                "md": 224.0,
-                "sf": 6.676462226334736,
-                "center_distance_m": 4.949770928438986
-              }
-            ],
+            "design_risks": [],
             "completed_equal": true,
-            "passed": false
+            "passed": true
           },
           {
             "well": "模拟区块E-井组01-33",
             "status": "正钻井",
             "design": {
-              "passed": false,
-              "minimum_sf": 1.5021860860139564,
-              "minimum_center_distance_m": 2.77311263343725
+              "passed": true,
+              "minimum_sf": 1.5010762881634676,
+              "minimum_center_distance_m": 5.518304720171466
             },
-            "design_risks": [
-              {
-                "neighbor": "模拟区块E-井组01-31",
-                "index": 273,
-                "md": 273.0,
-                "sf": 6.609544716401594,
-                "center_distance_m": 4.948826578112935
-              }
-            ],
+            "design_risks": [],
             "actual": {
               "passed": true,
               "reason": null,
@@ -15032,49 +17275,33 @@
               "first_any_index": null,
               "first_sf_md": null,
               "first_center_md": null,
-              "current_md": 967.8933787168979,
-              "latest_sf": 2.53814361235986,
-              "latest_center_distance_m": 74.96512355913906,
-              "minimum_sf": 1.5013212452727613,
-              "minimum_center_distance_m": 11.915939842408696
+              "current_md": 462.24398216114423,
+              "latest_sf": 2.1566907848439074,
+              "latest_center_distance_m": 37.078553405814354,
+              "minimum_sf": 1.5009867323840438,
+              "minimum_center_distance_m": 5.264212564866698
             },
-            "actual_risks": [
-              {
-                "neighbor": "模拟区块E-井组01-31",
-                "index": 273,
-                "md": 273.0,
-                "sf": 6.609544716401594,
-                "center_distance_m": 4.948826578112935
-              }
-            ],
+            "actual_risks": [],
             "target_gap": {
               "passed": true,
-              "distance_m": 1096.6772400523075,
+              "distance_m": 2310.148016821836,
               "required_strictly_greater_than_m": 200.0,
               "target_id": "T1",
               "definition": "N/E/TVD三维直线距离"
             },
-            "passed": false
+            "passed": true
           },
           {
             "well": "模拟区块E-井组01-34",
             "status": "已钻井",
             "design": {
-              "passed": false,
+              "passed": true,
               "minimum_sf": 1.5000378547282347,
-              "minimum_center_distance_m": 4.158178007261445
+              "minimum_center_distance_m": 5.353660631910408
             },
-            "design_risks": [
-              {
-                "neighbor": "模拟区块E-井组01-31",
-                "index": 304,
-                "md": 304.0,
-                "sf": 6.59816215257032,
-                "center_distance_m": 4.982647427881358
-              }
-            ],
+            "design_risks": [],
             "completed_equal": true,
-            "passed": false
+            "passed": true
           },
           {
             "well": "模拟区块E-井组01-35",
@@ -15093,7 +17320,7 @@
             "status": "已钻井",
             "design": {
               "passed": true,
-              "minimum_sf": 1.5005582042118126,
+              "minimum_sf": 1.500516524631721,
               "minimum_center_distance_m": 5.352178972004168
             },
             "design_risks": [],
@@ -15150,7 +17377,7 @@
             "design": {
               "passed": true,
               "minimum_sf": 1.5005713383617585,
-              "minimum_center_distance_m": 6.0
+              "minimum_center_distance_m": 5.594465122017977
             },
             "design_risks": [],
             "completed_equal": true,
@@ -15245,7 +17472,7 @@
             "status": "已钻井",
             "design": {
               "passed": true,
-              "minimum_sf": 1.5000857274118804,
+              "minimum_sf": 1.5000154482593764,
               "minimum_center_distance_m": 6.0
             },
             "design_risks": [],
@@ -15280,41 +17507,25 @@
             "well": "模拟区块E-井组01-50",
             "status": "已钻井",
             "design": {
-              "passed": false,
-              "minimum_sf": 1.1200001599202805,
+              "passed": true,
+              "minimum_sf": 1.5000406633557806,
               "minimum_center_distance_m": 6.0
             },
-            "design_risks": [
-              {
-                "neighbor": "模拟区块E-井组01-51",
-                "index": 1716,
-                "md": 1716.0,
-                "sf": 1.4996428919852536,
-                "center_distance_m": 6.0
-              }
-            ],
+            "design_risks": [],
             "completed_equal": true,
-            "passed": false
+            "passed": true
           },
           {
             "well": "模拟区块E-井组01-51",
             "status": "已钻井",
             "design": {
-              "passed": false,
-              "minimum_sf": 1.1200000406161519,
+              "passed": true,
+              "minimum_sf": 1.5000843050210835,
               "minimum_center_distance_m": 5.814456388981439
             },
-            "design_risks": [
-              {
-                "neighbor": "模拟区块E-井组01-50",
-                "index": 1716,
-                "md": 1716.0,
-                "sf": 1.4996428919852536,
-                "center_distance_m": 6.0
-              }
-            ],
+            "design_risks": [],
             "completed_equal": true,
-            "passed": false
+            "passed": true
           },
           {
             "well": "模拟区块E-井组01-52",
@@ -15333,7 +17544,7 @@
             "status": "已钻井",
             "design": {
               "passed": true,
-              "minimum_sf": 1.5002386004933974,
+              "minimum_sf": 1.5000154482593764,
               "minimum_center_distance_m": 6.0
             },
             "design_risks": [],
@@ -15357,7 +17568,7 @@
             "status": "已钻井",
             "design": {
               "passed": true,
-              "minimum_sf": 1.500339016282556,
+              "minimum_sf": 1.5001188281458118,
               "minimum_center_distance_m": 5.9903020983046025
             },
             "design_risks": [],
@@ -15405,7 +17616,7 @@
             "status": "已钻井",
             "design": {
               "passed": true,
-              "minimum_sf": 1.5021902450772426,
+              "minimum_sf": 1.501336356956048,
               "minimum_center_distance_m": 5.611724389834008
             },
             "design_risks": [],
@@ -15417,7 +17628,7 @@
             "status": "已钻井",
             "design": {
               "passed": true,
-              "minimum_sf": 1.5012131752238542,
+              "minimum_sf": 1.5014903795764798,
               "minimum_center_distance_m": 5.0978902856895205
             },
             "design_risks": [],
@@ -15425,7 +17636,7 @@
             "passed": true
           }
         ],
-        "insufficient_target_gap": 1,
+        "insufficient_target_gap": 0,
         "rules": {
           "design_comparison": "DESIGN_DESIGN",
           "actual_comparison": "ACTUAL_ACTUAL",
@@ -16251,5 +18462,240 @@
     "The 200m distance rule applies to simulated replanning cases; no global system planning restriction was introduced.",
     "No formal Office files or database trajectories have been replaced by this audit.",
     "No frontend regression has been performed for an unpublished dataset."
-  ]
+  ],
+  "replanning_target_gap_acceptance": {
+    "formal": {
+      "scope": "replanning_target_gap_only",
+      "strictly_greater_than_m": 200,
+      "expected_replanning_well_count": 50,
+      "replanning_well_count": 50,
+      "failed_well_count": 11,
+      "passed": false,
+      "blocks": [
+        {
+          "block": "A",
+          "inventory_complete": true,
+          "replanning_well_count": 10,
+          "failed_wells": [
+            {
+              "well": "模拟区块A-井组04-21",
+              "target_gap": {
+                "target_id": "T1",
+                "distance_m": 24.69208486291628,
+                "margin_m": -175.3079151370837,
+                "passed": false
+              }
+            },
+            {
+              "well": "模拟区块A-井组05-15",
+              "target_gap": {
+                "target_id": "T1",
+                "distance_m": 184.96348106485536,
+                "margin_m": -15.036518935144642,
+                "passed": false
+              }
+            }
+          ],
+          "passed": false
+        },
+        {
+          "block": "B",
+          "inventory_complete": true,
+          "replanning_well_count": 10,
+          "failed_wells": [
+            {
+              "well": "模拟区块B-井组05-08",
+              "target_gap": {
+                "target_id": "T1",
+                "distance_m": 56.718124938719136,
+                "margin_m": -143.28187506128086,
+                "passed": false
+              }
+            },
+            {
+              "well": "模拟区块B-井组06-10",
+              "target_gap": {
+                "target_id": "T1",
+                "distance_m": 59.576324475387075,
+                "margin_m": -140.42367552461292,
+                "passed": false
+              }
+            }
+          ],
+          "passed": false
+        },
+        {
+          "block": "C",
+          "inventory_complete": true,
+          "replanning_well_count": 10,
+          "failed_wells": [
+            {
+              "well": "模拟区块C-井组03-06",
+              "target_gap": {
+                "target_id": "T1",
+                "distance_m": 164.26203493864475,
+                "margin_m": -35.737965061355254,
+                "passed": false
+              }
+            },
+            {
+              "well": "模拟区块C-井组03-32",
+              "target_gap": {
+                "target_id": "T1",
+                "distance_m": 144.46376153272666,
+                "margin_m": -55.536238467273336,
+                "passed": false
+              }
+            },
+            {
+              "well": "模拟区块C-井组03-36",
+              "target_gap": {
+                "target_id": "T1",
+                "distance_m": 31.949478759502405,
+                "margin_m": -168.0505212404976,
+                "passed": false
+              }
+            }
+          ],
+          "passed": false
+        },
+        {
+          "block": "D",
+          "inventory_complete": true,
+          "replanning_well_count": 10,
+          "failed_wells": [
+            {
+              "well": "模拟区块D-井组01-09",
+              "target_gap": {
+                "target_id": "T1",
+                "distance_m": 165.8151252800667,
+                "margin_m": -34.184874719933305,
+                "passed": false
+              }
+            },
+            {
+              "well": "模拟区块D-井组01-25",
+              "target_gap": {
+                "target_id": "T1",
+                "distance_m": 141.97847744289103,
+                "margin_m": -58.021522557108966,
+                "passed": false
+              }
+            }
+          ],
+          "passed": false
+        },
+        {
+          "block": "E",
+          "inventory_complete": true,
+          "replanning_well_count": 10,
+          "failed_wells": [
+            {
+              "well": "模拟区块E-井组01-21",
+              "target_gap": {
+                "target_id": "T1",
+                "distance_m": 95.603375834656,
+                "margin_m": -104.396624165344,
+                "passed": false
+              }
+            },
+            {
+              "well": "模拟区块E-井组01-37",
+              "target_gap": {
+                "target_id": "T1",
+                "distance_m": 154.0345613623692,
+                "margin_m": -45.9654386376308,
+                "passed": false
+              }
+            }
+          ],
+          "passed": false
+        }
+      ]
+    },
+    "joint_stage": {
+      "scope": "replanning_target_gap_only",
+      "strictly_greater_than_m": 200,
+      "expected_replanning_well_count": 50,
+      "replanning_well_count": 50,
+      "failed_well_count": 4,
+      "passed": false,
+      "blocks": [
+        {
+          "block": "A",
+          "inventory_complete": true,
+          "replanning_well_count": 10,
+          "failed_wells": [
+            {
+              "well": "模拟区块A-井组04-21",
+              "target_gap": {
+                "target_id": "T1",
+                "distance_m": 24.69208486291628,
+                "margin_m": -175.3079151370837,
+                "passed": false
+              }
+            }
+          ],
+          "passed": false
+        },
+        {
+          "block": "B",
+          "inventory_complete": true,
+          "replanning_well_count": 10,
+          "failed_wells": [
+            {
+              "well": "模拟区块B-井组06-10",
+              "target_gap": {
+                "target_id": "T1",
+                "distance_m": 59.576324475387075,
+                "margin_m": -140.42367552461292,
+                "passed": false
+              }
+            }
+          ],
+          "passed": false
+        },
+        {
+          "block": "C",
+          "inventory_complete": true,
+          "replanning_well_count": 10,
+          "failed_wells": [
+            {
+              "well": "模拟区块C-井组03-06",
+              "target_gap": {
+                "target_id": "T1",
+                "distance_m": 164.26203493864475,
+                "margin_m": -35.737965061355254,
+                "passed": false
+              }
+            },
+            {
+              "well": "模拟区块C-井组03-36",
+              "target_gap": {
+                "target_id": "T1",
+                "distance_m": 69.60657566355265,
+                "margin_m": -130.39342433644737,
+                "passed": false
+              }
+            }
+          ],
+          "passed": false
+        },
+        {
+          "block": "D",
+          "inventory_complete": true,
+          "replanning_well_count": 10,
+          "failed_wells": [],
+          "passed": true
+        },
+        {
+          "block": "E",
+          "inventory_complete": true,
+          "replanning_well_count": 10,
+          "failed_wells": [],
+          "passed": true
+        }
+      ]
+    }
+  }
 }

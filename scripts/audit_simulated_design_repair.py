@@ -11,15 +11,46 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def target_gap(plan, latest_xyz):
     """Audit the constrained target in 3D; the horizontal extension is not a target."""
+    if len(latest_xyz) != 3 or not all(math.isfinite(v) for v in latest_xyz):
+        raise ValueError('最新测点坐标无效')
     targets = [t for t in plan['targets'] if t.get('constrained', True)]
     if not targets:
         raise ValueError('设计方案缺少受约束靶点')
-    distances = [(math.dist(latest_xyz, [t[k] for k in ('north', 'east', 'tvd')]), t['id'])
-                 for t in targets]
+    distances = []
+    for target in targets:
+        xyz = [target[k] for k in ('north', 'east', 'tvd')]
+        if not all(math.isfinite(v) for v in xyz):
+            raise ValueError('受约束靶点坐标无效')
+        distance = math.dist(latest_xyz, xyz)
+        if not math.isfinite(distance):
+            raise ValueError('最新测点与靶点距离无效')
+        distances.append((distance, target['id']))
     distance, target = min(distances)
-    if not math.isfinite(distance):
-        raise ValueError('最新测点或靶点坐标无效')
-    return {'target_id': target, 'distance_m': distance, 'passed': distance > 200.0}
+    return {'target_id': target, 'distance_m': distance,
+            'margin_m': distance - 200.0, 'passed': distance > 200.0}
+
+
+def gap_acceptance(inventory):
+    """A partial or failing inventory cannot certify the 50 replanning cases."""
+    blocks = []
+    for letter in 'ABCDE':
+        matches = [b for b in inventory if b['block'] == letter]
+        wells = matches[0]['wells'] if len(matches) == 1 else []
+        active = [w for w in wells if w['status'] == '正钻井']
+        completed = [w for w in wells if w['status'] == '已钻井']
+        failures = [{'well': w['well'], 'target_gap': w.get('target_gap')}
+                    for w in active if not w.get('target_gap', {}).get('passed', False)]
+        complete = (len(matches) == 1 and len(wells) == 60 and
+                    len(active) == 10 and len(completed) == 50)
+        blocks.append({'block': letter, 'inventory_complete': complete,
+                       'replanning_well_count': len(active),
+                       'failed_wells': failures, 'passed': complete and not failures})
+    return {'scope': 'replanning_target_gap_only',
+            'strictly_greater_than_m': 200,
+            'expected_replanning_well_count': 50,
+            'replanning_well_count': sum(b['replanning_well_count'] for b in blocks),
+            'failed_well_count': sum(len(b['failed_wells']) for b in blocks),
+            'passed': all(b['passed'] for b in blocks), 'blocks': blocks}
 
 
 def numeric_inventory(root):
@@ -125,12 +156,18 @@ def main():
             'No frontend regression has been performed for an unpublished dataset.'
         ]
     }
+    report['replanning_target_gap_acceptance'] = {
+        'formal': gap_acceptance(report['formal_numeric_inventory']),
+        'joint_stage': gap_acceptance(report['joint_stage_numeric_inventory'])
+    }
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2, default=str) + '\n')
     print(json.dumps({'report': str(report_path),
         'baseline_design_unsafe': sum(r['design_unsafe'] for r in baseline['blocks']),
         'formal_insufficient_target_gap': sum(r['insufficient_target_gap'] for r in report['formal_numeric_inventory']),
         'staged_wells': sum(r['well_count'] for r in report['joint_stage_numeric_inventory']),
+        'staged_target_gap_failed_wells': report['replanning_target_gap_acceptance']['joint_stage']['failed_well_count'],
+        'staged_target_gap_passed': report['replanning_target_gap_acceptance']['joint_stage']['passed'],
         'published': False}, ensure_ascii=False))
 
 
