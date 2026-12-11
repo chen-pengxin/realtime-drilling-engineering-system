@@ -130,16 +130,60 @@ def package_audit():
     return {'counts': dict(counts), 'minimum_design_sf_from_scan': sf, 'passed': True}
 
 
-def database_audit():
+def station_audit(stations, expected, identity):
+    """Check original survey values and independently reduce the rounded survey.
+
+    The import pipeline rounds MD/INC/AZI to six decimals before minimum-
+    curvature reduction. Its derived coordinates can therefore differ from
+    the original full-precision coordinates by several micrometres. Require
+    the stored values to match an independent reduction at storage precision,
+    and also retain a separate 0.1 mm bound against the source coordinates.
+    """
+    assert len(stations) == len(expected), (identity, len(stations), len(expected))
+    position = [round(float(expected[0][c]), 6) for c in (4, 5, 3)]
+    previous = None
+    errors = {'source_coordinate_error_m': 0., 'reduced_coordinate_error_m': 0.}
+    for actual, row in zip(stations, expected):
+        survey = [round(float(row[c]), 6) for c in (0, 1, 2)]
+        for field, value in zip(('md', 'inclination', 'azimuth'), survey):
+            assert abs(float(actual[field]) - value) < 5.1e-7, (identity, field, actual[field], value)
+        md, inc, azi = survey
+        inc, azi = math.radians(inc), math.radians(azi)
+        tangent = (math.sin(inc) * math.cos(azi), math.sin(inc) * math.sin(azi), math.cos(inc))
+        if previous is not None:
+            previous_md, a = previous
+            b = tangent
+            cross = (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
+            angle = math.atan2(math.sqrt(sum(v*v for v in cross)), sum(x*y for x, y in zip(a, b)))
+            ratio = 2 * math.tan(angle / 2) / angle if angle > 1e-12 else 1.
+            position = [p + (md-previous_md) * (x+y) / 2 * ratio for p, x, y in zip(position, a, b)]
+        for field, col, reduced in zip(('north', 'east', 'tvd'), (4, 5, 3), position):
+            reduced_error = abs(float(actual[field]) - reduced)
+            source_error = abs(float(actual[field]) - float(row[col]))
+            assert reduced_error < 6e-7, (identity, field, 'reduced', actual[field], reduced)
+            assert source_error < 1e-4, (identity, field, 'source', actual[field], row[col])
+            errors['reduced_coordinate_error_m'] = max(errors['reduced_coordinate_error_m'], reduced_error)
+            errors['source_coordinate_error_m'] = max(errors['source_coordinate_error_m'], source_error)
+        previous = (md, tangent)
+    return errors
+
+
+def database_audit(partial=False):
     package = json.loads((REPORT / 'package.json').read_text())
     db, env, _ = connect()
     wells = q(db, "SELECT b.block_name,g.well_group_name,w.* FROM drilling_well w JOIN drilling_well_group g USING(well_group_id) JOIN drilling_block b USING(block_id) WHERE b.block_name REGEXP '^模拟区块[A-E]$'")
-    assert len(wells) == 300, len(wells)
+    assert 0 < len(wells) <= 300, len(wells)
+    if not partial:
+        assert len(wells) == 300, len(wells)
     lookup = {w['well_name']: w for w in wells}
+    expected_names = {w['well_name'] for w in package['wells']}
+    assert set(lookup).issubset(expected_names), set(lookup) - expected_names
+    selected = [w for w in package['wells'] if w['well_name'] in lookup]
     profile = Path(env.get('RUOYI_PROFILE', ROOT / '.local-runtime/uploadPath')).resolve()
     counts = Counter()
     accepted = []
-    for index, item in enumerate(package['wells'], 1):
+    precision = {'source_coordinate_error_m': 0., 'reduced_coordinate_error_m': 0.}
+    for index, item in enumerate(selected, 1):
         well = lookup[item['well_name']]
         bore = q(db, 'SELECT * FROM drilling_wellbore WHERE well_id=%s', (well['well_id'],))
         assert len(bore) == 1 and bore[0]['wellbore_name'] == item['wellbore_name'], item['well']
@@ -162,10 +206,9 @@ def database_audit():
             kind = version['trajectory_kind']
             expected = expected_design if kind == 'DESIGN' else expected_actual
             stations = q(db, 'SELECT md,inclination,azimuth,tvd,north,east,dogleg FROM drilling_trajectory_station WHERE survey_version_id=%s ORDER BY md', (version['survey_version_id'],))
-            assert len(stations) == len(expected), (item['well'], kind, len(stations), len(expected))
-            for actual, row in zip(stations, expected):
-                for field, col in [('md',0),('inclination',1),('azimuth',2),('tvd',3),('north',4),('east',5)]:
-                    assert abs(float(actual[field]) - float(row[col])) < 1.2e-6, (item['well'],kind,field,actual[field],row[col])
+            errors = station_audit(stations, expected, (item['well'], kind))
+            for key, value in errors.items():
+                precision[key] = max(precision[key], value)
             counts[kind + '_stations'] += len(stations)
         targets = q(db, 'SELECT target_name,target_type,geometry_json,tolerance_json FROM drilling_target WHERE well_id=%s', (well['well_id'],))
         assert len(targets) == item['target_count'], (item['well'], len(targets), item['target_count'])
@@ -177,7 +220,7 @@ def database_audit():
         counts['versions'] += len(versions)
         accepted.append({'well': item['well_name'], 'well_id': well['well_id'], 'wellbore_id': bore[0]['wellbore_id'], 'versions': [v['survey_version_id'] for v in versions], 'file_ids': [f['file_id'] for f in files], 'targets': len(targets)})
         if index % 25 == 0:
-            print('database', index, '/300', flush=True)
+            print('database', index, '/' + str(len(selected)), flush=True)
     purge = json.loads((REPORT / 'purge.json').read_text())
     for table, keys in purge['selected_keys'].items():
         if not keys:
@@ -187,19 +230,20 @@ def database_audit():
         assert remaining == 0, (table, remaining)
     assert all(not (profile / key).exists() for key in purge['pending_object_keys'])
     groups = q(db, "SELECT b.block_name,COUNT(*) n FROM drilling_well_group g JOIN drilling_block b USING(block_id) WHERE b.block_name REGEXP '^模拟区块[A-E]$' GROUP BY b.block_id ORDER BY b.block_name")
-    assert [r['n'] for r in groups] == [5,7,3,1,1], groups
-    result = {'passed': True, 'counts': dict(counts), 'groups': groups, 'old_primary_keys_absent': True, 'old_upload_objects_absent': True, 'wells': accepted}
-    save('database.json', result)
+    if not partial:
+        assert [r['n'] for r in groups] == [5,7,3,1,1], groups
+    result = {'passed': True, 'complete': not partial, 'confirmed_wells': len(selected), 'counts': dict(counts), 'precision': precision, 'groups': groups, 'old_primary_keys_absent': True, 'old_upload_objects_absent': True, 'wells': accepted}
+    save('partial-database.json' if partial else 'database.json', result)
     db.close()
     return {k:v for k,v in result.items() if k != 'wells'}
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('phase', choices=['package', 'database', 'protected-before', 'protected-after'])
+    p.add_argument('phase', choices=['package', 'database', 'database-partial', 'protected-before', 'protected-after'])
     args = p.parse_args()
-    if args.phase in ('package','database'):
-        print(json.dumps(package_audit() if args.phase == 'package' else database_audit(), ensure_ascii=False))
+    if args.phase in ('package','database','database-partial'):
+        print(json.dumps(package_audit() if args.phase == 'package' else database_audit(partial=args.phase == 'database-partial'), ensure_ascii=False))
     else:
         snapshot = protected_snapshot()
         if args.phase == 'protected-after':
