@@ -1,0 +1,177 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "before": {
+    "code": 400,
+    "message": "计算服务拒绝请求：{\"detail\":[{\"type\":\"extra_forbidden\",\"loc\":[\"body\",\"alarm_id\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3301}]}"
+  },
+  "after": {
+    "project": "realtime-drilling-engineering-system",
+    "scope": "真实可见浏览器、正式Java与计算服务；已有模拟井；测试结果由配套脚本物理删除",
+    "checks": [
+      "完成的告警关联方案加载到结果方案",
+      "已完成后再次提交，真实网关、计算、结果保存成功；复用触发场景；完成后按钮恢复"
+    ],
+    "request": {
+      "alarm_id": 3301,
+      "well_group_id": 57,
+      "current_survey_version_id": 825
+    },
+    "result": {
+      "http": 200,
+      "status": "SUCCESS",
+      "plan_id": 1507,
+      "feasible_solution": true,
+      "scene_audit": {
+        "reason": "Np单根范围内的所选平面存在超限位置",
+        "selected_scene": "DEVIATION",
+        "replanningTriggerMode": "LEVEL",
+        "planes": {
+          "normal": {
+            "value_m": 209.5070537815459,
+            "exceeded": true,
+            "threshold_m": 20,
+            "md": 2175,
+            "enabled": true
+          },
+          "horizontal": {
+            "value_m": 0.018978577774144325,
+            "exceeded": false,
+            "threshold_m": 20,
+            "md": 2175,
+            "enabled": true
+          },
+          "vertical": {
+            "value_m": 450.6994132815405,
+            "exceeded": true,
+            "threshold_m": 20,
+            "md": 2175,
+            "enabled": true
+          }
+        },
+        "scene": "DEVIATION",
+        "replanningConsecutiveResults": 1,
+        "prediction_window": {
+          "bit_md": 2148,
+          "trend_rods": 3,
+          "rod_length_m": 9,
+          "control_rods": 1,
+          "zero_length_m": 10,
+          "control_end_md": 2157,
+          "trend_end_md": 2175,
+          "last_measured_md": 2138
+        },
+        "exceeded_planes": [
+          "normal",
+          "vertical"
+        ],
+        "requires_adjustment": true,
+        "selection": "TRIGGER",
+        "replanningCooldownSeconds": 30,
+        "actual_consecutive_results": 1,
+        "assessment_basis": "DESIGN_NORMAL_AND_SURFACE_PROJECTION",
+        "prediction_task_id": "automation-51264",
+        "survey_version_id": 825
+      }
+    },
+    "processing": {
+      "processing_state": "DONE",
+      "can_generate": true,
+      "scene_audit": {
+        "reason": "Np单根范围内的所选平面存在超限位置",
+        "replanningConsecutiveResults": 1,
+        "prediction_window": {
+          "bit_md": 2148,
+          "trend_rods": 3,
+          "rod_length_m": 9,
+          "control_rods": 1,
+          "zero_length_m": 10,
+          "control_end_md": 2157,
+          "trend_end_md": 2175,
+          "last_measured_md": 2138
+        },
+        "exceeded_planes": [
+          "normal",
+          "vertical"
+        ],
+        "replanningTriggerMode": "LEVEL",
+        "replanningCooldownSeconds": 30,
+        "planes": {
+          "normal": {
+            "value_m": 209.5070537815459,
+            "exceeded": true,
+            "threshold_m": 20,
+            "md": 2175,
+            "enabled": true
+          },
+          "horizontal": {
+            "value_m": 0.018978577774144325,
+            "exceeded": false,
+            "threshold_m": 20,
+            "md": 2175,
+            "enabled": true
+          },
+          "vertical": {
+            "value_m": 450.6994132815405,
+            "exceeded": true,
+            "threshold_m": 20,
+            "md": 2175,
+            "enabled": true
+          }
+        },
+        "actual_consecutive_results": 1,
+        "assessment_basis": "DESIGN_NORMAL_AND_SURFACE_PROJECTION",
+        "prediction_task_id": "automation-51264",
+        "survey_version_id": 825,
+        "scene": "DEVIATION",
+        "selected_scene": "DEVIATION",
+        "requires_adjustment": true,
+        "selection": "TRIGGER"
+      },
+      "trigger_survey_version_id": "825",
+      "job_id": 51271,
+      "job_status": "SUCCEEDED",
+      "processing_record_key": "REPLANNING:1507",
+      "processing_finished_at": "2026-12-08T23:12:40.332",
+      "processing_message": ""
+    },
+    "errors": []
+  },
+  "cleanup": {
+    "saved_alarm_id": 3301,
+    "plan_id": 1507,
+    "deleted": {
+      "trajectory_plan_segment": 3,
+      "drilling_task_run": 1,
+      "trajectory_plan": 1,
+      "drilling_target": 1
+    },
+    "existing_records_unchanged": true,
+    "physical_cleanup": true
+  },
+  "regression": {
+    "java": {
+      "total": 314,
+      "passed": 291,
+      "skipped": 23,
+      "failed": 0
+    },
+    "independent_mysql": {
+      "passed": true,
+      "physically_deleted": true
+    },
+    "frontend_node": {
+      "passed": 166,
+      "failed": 0
+    },
+    "python_related": {
+      "passed": 62,
+      "warnings": 5
+    },
+    "visible_browser_fixture": {
+      "checks": 7,
+      "errors": 0,
+      "repeated_assessment_requests": 0
+    }
+  },
+  "scope": "真实浏览器 -> Java网关 -> 数值计算 -> 数据库存储；仅使用模拟区块C井组；保留原数据并删除测试新增记录"
+}

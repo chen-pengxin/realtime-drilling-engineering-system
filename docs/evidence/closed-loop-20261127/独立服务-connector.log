@@ -1,0 +1,11 @@
+INFO:     Started server process [55755]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8141 (Press CTRL+C to quit)
+INFO:     127.0.0.1:63592 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63593 - "POST /internal/connectors/read HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:63594 - "GET /api/algorithm/engine/catalog HTTP/1.1" 404 Not Found
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [55755]

@@ -1,0 +1,22 @@
+{
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "pandas": "2.3.3",
+  "openpyxl": "3.1.5",
+  "xlrd": "2.0.2",
+  "python-docx": "1.2.0",
+  "PyMuPDF": "1.28.2",
+  "pdfplumber": "0.11.10",
+  "olefile": "0.47",
+  "pyproj": "3.8.0",
+  "welleng": "0.30.0",
+  "wellpath-engine": "1.0.0",
+  "komle": "0.3+drilling.1",
+  "lasio": "0.32",
+  "pyserial": "3.5",
+  "pyodbc": "5.5.0",
+  "websockets": "17.4",
+  "fastavro": "1.13.1",
+  "pyxb-x": "1.2.6.4",
+  "suds-py3": "1.4.5.0"
+}

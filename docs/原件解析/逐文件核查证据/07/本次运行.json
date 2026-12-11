@@ -1,0 +1,15 @@
+{
+  "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-F-2/15_9-F-2/Volve F_F-2_F-2_F-2 rev#1 STGAL 141015_PROTOTYPE",
+  "sha256": "3fbfc8897735d78cb22aff84f1f3a502e4a114312307ab700cb9530749626215",
+  "source_bytes": 17567,
+  "report": "07_F-2_rev1方案_PROTOTYPE.md",
+  "number": 7,
+  "executed_at": "2026-11-29T13:54:43.313078+08:00",
+  "parse_seconds": 0.01290437500574626,
+  "independent_structure_seconds": 0.007316540999454446,
+  "source_sha256_after": "3fbfc8897735d78cb22aff84f1f3a502e4a114312307ab700cb9530749626215",
+  "parser_version": "source-content-2026.11.17.1",
+  "format": "text",
+  "status": "PARSED",
+  "python": "3.15.0"
+}

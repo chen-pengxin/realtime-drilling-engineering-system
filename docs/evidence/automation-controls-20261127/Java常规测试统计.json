@@ -1,0 +1,162 @@
+[
+  {
+    "name": "com.ruoyi.web.controller.drilling.AutomationPolicyTest",
+    "tests": "8",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.004"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.AutomationRuntimeTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "1",
+    "time": "0.003"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.AutomationStreamSecurityContextTest",
+    "tests": "6",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.016"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.CollisionResultStorageTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.163"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.EngineeringFileIdentityTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.008"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.EngineeringLibraryEditingTest",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.002"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.EngineeringLibraryFilesTest",
+    "tests": "6",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.004"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.EngineeringNodeHierarchyTest",
+    "tests": "6",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.018"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.EngineeringUsageGuardTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.103"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.GeomagneticVersionParametersTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.007"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.NativeViewConnectionRetryTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.147"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.NeighborCoordinateIsolationTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.019"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.NeighborSelectionPolicyTest",
+    "tests": "9",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.005"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.SourceSpreadsheetExporterTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.079"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.TrajectoryExchangeDownloadTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.008"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.TrajectoryReferenceFramesTest",
+    "tests": "9",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.007"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.TrajectoryVisualizationSettingsTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.005"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.centers.ConnectorCredentialVaultTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.003"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.centers.ConnectorLatencyMetricsTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.002"
+  },
+  {
+    "name": "com.ruoyi.web.controller.drilling.centers.ConnectorReferenceTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.002"
+  }
+]

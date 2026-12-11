@@ -1,0 +1,11 @@
+{
+  "measurements": 103,
+  "baseline_points": 2,
+  "new_points": 101,
+  "all_events_committed": true,
+  "original_version_unchanged": true,
+  "new_version_created": true,
+  "head_updated": true,
+  "temporary_resources_physically_removed": true,
+  "empty_polls_created_run_records": false
+}

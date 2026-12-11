@@ -1,0 +1,314 @@
+- link:
+  - /url: /drilling/realtime
+- menubar:
+  - menuitem:
+  - menuitem:
+- navigation "面包屑":
+  - link "钻井工程"
+- button:
+- generic "通知公告":
+- generic: 系统管理员
+- button "admin":
+  - generic "admin"
+- link "工程项目管理":
+  - /url: /drilling/basic/catalog
+  - text: 工程项目管理
+- button:
+- generic "刷新页面":
+  - text: 刷新
+- heading "工程项目管理" [level=1]
+- main:
+  - complementary:
+    - generic: 工程目录
+    - button "刷新目录":
+    - button "区块":
+      - generic: 区块
+    - textbox "搜索名称": 模拟区块
+    - tree:
+      - treeitem "模拟区块A":
+        - generic: 模拟区块A
+      - treeitem "模拟区块B":
+        - generic: 模拟区块B
+      - treeitem "模拟区块C":
+        - generic: 模拟区块C
+      - treeitem "模拟区块D":
+        - generic: 模拟区块D
+      - treeitem "模拟区块E":
+        - generic: 模拟区块E
+  - main:
+    - navigation "面包屑":
+      - link "模拟区块E"
+    - button "新增井场":
+      - generic: 新增井场
+    - button "编辑区块":
+      - generic: 编辑区块
+    - button "删除区块":
+      - generic: 删除区块
+    - tablist:
+      - tab "基础数据"
+      - tab "井场列表"
+      - tab "文件管理" [selected]
+    - tabpanel "文件管理"
+    - generic: 名称
+    - textbox "名称":
+      - /placeholder: 文件名称
+    - generic: 用途
+    - combobox "用途"
+    - generic: 全部
+    - button "查询":
+      - generic: 查询
+    - button "导入文件":
+      - generic: 导入文件
+    - button "导出所选文件" [disabled]:
+      - generic: 导出所选文件
+    - table:
+      - rowgroup:
+        - row "选择所有行 文件名称 工程层级 文件用途 文件版次 文件修订原因 文件状态 文件格式 操作":
+          - columnheader "选择所有行":
+            - generic "选择所有行":
+              - checkbox "选择所有行"
+          - columnheader "文件名称":
+            - generic: 文件名称
+          - columnheader "工程层级":
+            - generic: 工程层级
+          - columnheader "文件用途":
+            - generic: 文件用途
+          - columnheader "文件版次":
+            - generic: 文件版次
+          - columnheader "文件修订原因":
+            - generic: 文件修订原因
+          - columnheader "文件状态":
+            - generic: 文件状态
+          - columnheader "文件格式":
+            - generic: 文件格式
+          - columnheader "操作":
+            - generic: 操作
+    - table:
+      - rowgroup:
+        - row "选择当前行 模拟区块E-井组03-25-井眼01_测斜数据_1 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-25 / 模拟区块E-井组03-25-井眼01 测斜数据 第 1 版 查看模拟区块E-井组03-25-井眼01_测斜数据_1修订原因 启用 XLSX 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "模拟区块E-井组03-25-井眼01_测斜数据_1":
+            - generic: 模拟区块E-井组03-25-井眼01_测斜数据_1
+          - cell "模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-25 / 模拟区块E-井组03-25-井眼01":
+            - generic: 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-25 / 模拟区块E-井组03-25-井眼01
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "查看模拟区块E-井组03-25-井眼01_测斜数据_1修订原因":
+            - button "查看模拟区块E-井组03-25-井眼01_测斜数据_1修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "XLSX":
+            - generic: XLSX
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 模拟区块E-井组03-25-井眼01_工程设计_1 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-25 / 模拟区块E-井组03-25-井眼01 工程设计 第 1 版 查看模拟区块E-井组03-25-井眼01_工程设计_1修订原因 启用 DOCX 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "模拟区块E-井组03-25-井眼01_工程设计_1":
+            - generic: 模拟区块E-井组03-25-井眼01_工程设计_1
+          - cell "模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-25 / 模拟区块E-井组03-25-井眼01":
+            - generic: 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-25 / 模拟区块E-井组03-25-井眼01
+          - cell "工程设计":
+            - generic: 工程设计
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "查看模拟区块E-井组03-25-井眼01_工程设计_1修订原因":
+            - button "查看模拟区块E-井组03-25-井眼01_工程设计_1修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "DOCX":
+            - generic: DOCX
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 模拟区块E-井组03-24-井眼01_测斜数据_1 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-24 / 模拟区块E-井组03-24-井眼01 测斜数据 第 1 版 查看模拟区块E-井组03-24-井眼01_测斜数据_1修订原因 启用 XLSX 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "模拟区块E-井组03-24-井眼01_测斜数据_1":
+            - generic: 模拟区块E-井组03-24-井眼01_测斜数据_1
+          - cell "模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-24 / 模拟区块E-井组03-24-井眼01":
+            - generic: 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-24 / 模拟区块E-井组03-24-井眼01
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "查看模拟区块E-井组03-24-井眼01_测斜数据_1修订原因":
+            - button "查看模拟区块E-井组03-24-井眼01_测斜数据_1修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "XLSX":
+            - generic: XLSX
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 模拟区块E-井组03-24-井眼01_工程设计_1 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-24 / 模拟区块E-井组03-24-井眼01 工程设计 第 1 版 查看模拟区块E-井组03-24-井眼01_工程设计_1修订原因 启用 DOCX 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "模拟区块E-井组03-24-井眼01_工程设计_1":
+            - generic: 模拟区块E-井组03-24-井眼01_工程设计_1
+          - cell "模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-24 / 模拟区块E-井组03-24-井眼01":
+            - generic: 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-24 / 模拟区块E-井组03-24-井眼01
+          - cell "工程设计":
+            - generic: 工程设计
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "查看模拟区块E-井组03-24-井眼01_工程设计_1修订原因":
+            - button "查看模拟区块E-井组03-24-井眼01_工程设计_1修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "DOCX":
+            - generic: DOCX
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 模拟区块E-井组03-23-井眼01_测斜数据_1 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-23 / 模拟区块E-井组03-23-井眼01 测斜数据 第 1 版 查看模拟区块E-井组03-23-井眼01_测斜数据_1修订原因 启用 XLSX 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "模拟区块E-井组03-23-井眼01_测斜数据_1":
+            - generic: 模拟区块E-井组03-23-井眼01_测斜数据_1
+          - cell "模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-23 / 模拟区块E-井组03-23-井眼01":
+            - generic: 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-23 / 模拟区块E-井组03-23-井眼01
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "查看模拟区块E-井组03-23-井眼01_测斜数据_1修订原因":
+            - button "查看模拟区块E-井组03-23-井眼01_测斜数据_1修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "XLSX":
+            - generic: XLSX
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 模拟区块E-井组03-22-井眼01_测斜数据_1 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-22 / 模拟区块E-井组03-22-井眼01 测斜数据 第 1 版 查看模拟区块E-井组03-22-井眼01_测斜数据_1修订原因 启用 XLSX 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "模拟区块E-井组03-22-井眼01_测斜数据_1":
+            - generic: 模拟区块E-井组03-22-井眼01_测斜数据_1
+          - cell "模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-22 / 模拟区块E-井组03-22-井眼01":
+            - generic: 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-22 / 模拟区块E-井组03-22-井眼01
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "查看模拟区块E-井组03-22-井眼01_测斜数据_1修订原因":
+            - button "查看模拟区块E-井组03-22-井眼01_测斜数据_1修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "XLSX":
+            - generic: XLSX
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 模拟区块E-井组03-21-井眼01_测斜数据_1 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-21 / 模拟区块E-井组03-21-井眼01 测斜数据 第 1 版 查看模拟区块E-井组03-21-井眼01_测斜数据_1修订原因 启用 XLSX 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "模拟区块E-井组03-21-井眼01_测斜数据_1":
+            - generic: 模拟区块E-井组03-21-井眼01_测斜数据_1
+          - cell "模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-21 / 模拟区块E-井组03-21-井眼01":
+            - generic: 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-21 / 模拟区块E-井组03-21-井眼01
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "查看模拟区块E-井组03-21-井眼01_测斜数据_1修订原因":
+            - button "查看模拟区块E-井组03-21-井眼01_测斜数据_1修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "XLSX":
+            - generic: XLSX
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 模拟区块E-井组03-20-井眼01_测斜数据_1 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-20 / 模拟区块E-井组03-20-井眼01 测斜数据 第 1 版 查看模拟区块E-井组03-20-井眼01_测斜数据_1修订原因 启用 XLSX 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "模拟区块E-井组03-20-井眼01_测斜数据_1":
+            - generic: 模拟区块E-井组03-20-井眼01_测斜数据_1
+          - cell "模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-20 / 模拟区块E-井组03-20-井眼01":
+            - generic: 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-20 / 模拟区块E-井组03-20-井眼01
+          - cell "测斜数据":
+            - generic: 测斜数据
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "查看模拟区块E-井组03-20-井眼01_测斜数据_1修订原因":
+            - button "查看模拟区块E-井组03-20-井眼01_测斜数据_1修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "XLSX":
+            - generic: XLSX
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 模拟区块E-井组03-23-井眼01_工程设计_1 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-23 / 模拟区块E-井组03-23-井眼01 工程设计 第 1 版 查看模拟区块E-井组03-23-井眼01_工程设计_1修订原因 启用 DOCX 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "模拟区块E-井组03-23-井眼01_工程设计_1":
+            - generic: 模拟区块E-井组03-23-井眼01_工程设计_1
+          - cell "模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-23 / 模拟区块E-井组03-23-井眼01":
+            - generic: 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-23 / 模拟区块E-井组03-23-井眼01
+          - cell "工程设计":
+            - generic: 工程设计
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "查看模拟区块E-井组03-23-井眼01_工程设计_1修订原因":
+            - button "查看模拟区块E-井组03-23-井眼01_工程设计_1修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "DOCX":
+            - generic: DOCX
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+        - row "选择当前行 模拟区块E-井组03-22-井眼01_工程设计_1 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-22 / 模拟区块E-井组03-22-井眼01 工程设计 第 1 版 查看模拟区块E-井组03-22-井眼01_工程设计_1修订原因 启用 DOCX 操作":
+          - cell "选择当前行":
+            - generic "选择当前行":
+              - checkbox "选择当前行"
+          - cell "模拟区块E-井组03-22-井眼01_工程设计_1":
+            - generic: 模拟区块E-井组03-22-井眼01_工程设计_1
+          - cell "模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-22 / 模拟区块E-井组03-22-井眼01":
+            - generic: 模拟区块E / 模拟区块E-井组03 / 模拟区块E-井组03-22 / 模拟区块E-井组03-22-井眼01
+          - cell "工程设计":
+            - generic: 工程设计
+          - cell "第 1 版":
+            - generic: 第 1 版
+          - cell "查看模拟区块E-井组03-22-井眼01_工程设计_1修订原因":
+            - button "查看模拟区块E-井组03-22-井眼01_工程设计_1修订原因":
+          - cell "启用":
+            - generic: 启用
+          - cell "DOCX":
+            - generic: DOCX
+          - cell "操作":
+            - button "操作":
+              - text: 操作
+    - generic: 共 100 条
+    - combobox [active]
+    - generic: 10条/页
+    - button "上一页" [disabled]:
+    - list:
+      - listitem "第 1 页": "1"
+      - listitem "第 2 页": "2"
+      - listitem "第 3 页": "3"
+      - listitem "第 4 页": "4"
+      - listitem "第 5 页": "5"
+      - listitem "第 6 页": "6"
+      - listitem "向后 5 页":
+      - listitem "第 10 页": "10"
+    - button "下一页":
+    - generic: 前往
+    - spinbutton "页": "1"
+    - generic: 页

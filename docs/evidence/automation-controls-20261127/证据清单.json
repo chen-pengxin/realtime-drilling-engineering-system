@@ -1,0 +1,142 @@
+[
+  {
+    "file": "Java常规构建.log",
+    "bytes": 18595,
+    "sha256": "1cc8b5ff589c95eee838d320a6915f6c6a4693bda1e6bbecbf170c1f46f5de6f"
+  },
+  {
+    "file": "Java常规测试统计.json",
+    "bytes": 3723,
+    "sha256": "be6801dabb25f698f5e9b2c22432f568efdb93c28afd287e9e18a983b20ed559"
+  },
+  {
+    "file": "Java闭环集成测试-独立服务.log",
+    "bytes": 3231,
+    "sha256": "ee4824ef35f22be0db4f72741a2721aaafe2fd9024dae0139cff0bc79a78afb5"
+  },
+  {
+    "file": "Python完整回归.log",
+    "bytes": 4511,
+    "sha256": "e3a6fcaf2376d178c292f2e4db40718d0f0815cc7c7a277156287af6fcaa692b"
+  },
+  {
+    "file": "修复前连接异常核对.json",
+    "bytes": 4700,
+    "sha256": "dbce7bc2a57d6fa8635b96bce9083f72299acf8c4fa856ec6f68678612e552ca"
+  },
+  {
+    "file": "前端生产构建.log",
+    "bytes": 22692,
+    "sha256": "6a78427da57c6de4a9cff549e68289e761d3f4f5ecd0a808b6e4bdd2b8d80c7d"
+  },
+  {
+    "file": "夹具构造的标准化输入帧.json",
+    "bytes": 324,
+    "sha256": "b5fd9ed230314fdc3d329d14deb0164795825341e9af7d4ad3e6e10765628ccc"
+  },
+  {
+    "file": "完整闭环集成结果-独立服务.json",
+    "bytes": 12114,
+    "sha256": "37582f5c8b37bfc8247d3a03ad157dcdb85b3e9fc29a5877376e8777ccfe6977"
+  },
+  {
+    "file": "工作库部署后状态.json",
+    "bytes": 1343,
+    "sha256": "571f8dda0e93e89f4dfb691f286c7dbdbbd958ef207aae4a74672dcd184d7757"
+  },
+  {
+    "file": "浏览器_再规划与报警触发.jpg",
+    "bytes": 58863,
+    "sha256": "683c690edb723d3f2154b5dfca194c2d69125c800668bad0bcb6bd1de74e7044"
+  },
+  {
+    "file": "浏览器_后台任务等待状态.jpg",
+    "bytes": 63108,
+    "sha256": "d34291a0097e1eb3a97f12776a1747b6de27080bd9326fc7061f30284f997e51"
+  },
+  {
+    "file": "浏览器_增量训练配置.jpg",
+    "bytes": 51491,
+    "sha256": "e36b75491a41b142ff3d0a72c06379712022e406648276a4599f381808943973"
+  },
+  {
+    "file": "浏览器_自动数据触发.jpg",
+    "bytes": 67874,
+    "sha256": "b266e299cdcf9c2a02cf0a4ccca63714c2ebb38bde24da82db32b29cbf000de0"
+  },
+  {
+    "file": "浏览器核对记录.json",
+    "bytes": 841,
+    "sha256": "87c12f2a499e119de5eee4298b63f39f1afe3de63864c9f37ab01894a202643f"
+  },
+  {
+    "file": "浏览器错误日志.json",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "file": "独立闭环-collision.log",
+    "bytes": 1332,
+    "sha256": "8f87eef78ac41a185c869ffb819924761edd428657e84c6f0822d2f2e39128d9"
+  },
+  {
+    "file": "独立闭环-connector.log",
+    "bytes": 1391,
+    "sha256": "0e8df042574dd83471e5d3985eec29037734d1961f74b95138afb371f51c19eb"
+  },
+  {
+    "file": "独立闭环-parsing.log",
+    "bytes": 3223,
+    "sha256": "e2ebd5d190e29015e6723f76a40c19992da071e52249df11466a182ae9180df7"
+  },
+  {
+    "file": "独立闭环-planning.log",
+    "bytes": 495,
+    "sha256": "27ef1ee40c0831a89145f26c290a34e405bb8700c0cac4b748dda786f6a987a4"
+  },
+  {
+    "file": "独立闭环-prediction.log",
+    "bytes": 551,
+    "sha256": "9eb26e393c6fcb7e0cc4a5fa2917fc00248b1be9fee23ceae195afe24cd6440d"
+  },
+  {
+    "file": "独立闭环-training.log",
+    "bytes": 606,
+    "sha256": "a4aeb404b688efb882d4ce6319a6bad81a02a2ee5935cd378e605f66b2835074"
+  },
+  {
+    "file": "独立闭环验证执行.log",
+    "bytes": 54,
+    "sha256": "d4d4c98b7735922133d564fef3264c340ee547c95dc2ee8e514b7d6817525a41"
+  },
+  {
+    "file": "输入_原模型.zip",
+    "bytes": 159,
+    "sha256": "1b6b788e299125d3e0d54958c9eadddc7e790bd1d15e788ba92f2d74e74d9dfd"
+  },
+  {
+    "file": "输入_实测训练窗口.csv",
+    "bytes": 5485,
+    "sha256": "98acbe393342c452a8dcdb50d4dd70996aa8fd3adfde72779fe7bbcf7ccbdc84"
+  },
+  {
+    "file": "输出_训练后模型.zip",
+    "bytes": 207,
+    "sha256": "0120d205e95bb9a1e1b4777ab94a748b67ebbd3f1243bcb6accc0ad2ded3d11d"
+  },
+  {
+    "file": "运行中服务认证验证.json",
+    "bytes": 696,
+    "sha256": "09626fcc23a5fa5776b9334b3768f66e94f52e020cf526089770323850cccc4d"
+  },
+  {
+    "file": "部署后运行核对.json",
+    "bytes": 3157,
+    "sha256": "a6700dcfae7c7c36fe06b4ef91b42a06d7b425c47dceeb69dee2d909e5483795"
+  },
+  {
+    "file": "集成验证输入.json",
+    "bytes": 6949,
+    "sha256": "3eeab6596aebfe46e771faaea6b157e022a16c9c136c8be60f5d5c5d7663b788"
+  }
+]

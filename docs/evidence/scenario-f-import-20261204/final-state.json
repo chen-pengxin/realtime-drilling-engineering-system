@@ -1,0 +1,44 @@
+{
+  "wellbore_status": [
+    {
+      "engineering_status": "UNPLANNED",
+      "n": 50
+    }
+  ],
+  "versions": [
+    {
+      "trajectory_kind": "ACTUAL",
+      "quality_status": "READY",
+      "n": 50
+    },
+    {
+      "trajectory_kind": "DESIGN",
+      "quality_status": "READY",
+      "n": 50
+    }
+  ],
+  "jobs": [],
+  "events": [
+    {
+      "event_type": "VERSION_CHANGED",
+      "dispatched": 1,
+      "n": 100
+    }
+  ],
+  "confirmed_files": [
+    {
+      "n": 100,
+      "unique_file_count": 100
+    }
+  ],
+  "heads": [
+    {
+      "trajectory_kind": "ACTUAL",
+      "n": 50
+    },
+    {
+      "trajectory_kind": "DESIGN",
+      "n": 50
+    }
+  ]
+}

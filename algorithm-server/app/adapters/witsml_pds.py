@@ -93,6 +93,8 @@ def inspect_witsml(content: bytes | str) -> dict[str, Any]:
             values: dict[str, Any] = {}
             for child in node:
                 field = _local(child.tag)
+                if field in {"dtimstn", "dtimstation"} and child.text and child.text.strip():
+                    values["timestamp"] = child.text.strip()
                 key = {"md": "md", "measureddepth": "md", "incl": "inclination", "inc": "inclination",
                        "inclination": "inclination", "azi": "azimuth", "azimuth": "azimuth",
                        "tvd": "tvd", "north": "north", "east": "east", "dispns": "north", "dispew": "east"}.get(field)
@@ -137,6 +139,8 @@ def inspect_witsml(content: bytes | str) -> dict[str, Any]:
             values: dict[str, Any] = {}
             for child in station:
                 field = _local(child.tag)
+                if field in {"dtimstn", "dtimstation"} and child.text and child.text.strip():
+                    values["timestamp"] = child.text.strip()
                 key = {"md": "md", "measureddepth": "md", "incl": "inclination", "inc": "inclination",
                        "inclination": "inclination", "azi": "azimuth", "azimuth": "azimuth",
                        "tvd": "tvd", "north": "north", "east": "east", "dispns": "north", "dispew": "east"}.get(field)

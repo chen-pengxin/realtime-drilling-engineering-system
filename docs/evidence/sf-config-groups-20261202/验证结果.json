@@ -1,0 +1,16 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "verified_at": "2026-12-02T22:17:37+08:00",
+  "scope": "本轮只调整工程参数页面分栏及对应界面测试，未修改计算规则或数据库配置。",
+  "ui_checks_passed": 18,
+  "frontend_tests_passed": 22,
+  "production_build": "PASS",
+  "ui_method": "独立无头 Microsoft Edge 渲染真实 ConfigPage 组件，拦截接口并模拟保存，未写入正式数据库。",
+  "requirements": [
+    "分离系数计算公式和风险阈值移入防碰评价与误差模型内，各自支持展开收起",
+    "顶层移除两个独立标签，保留其余五个标签",
+    "六项参数顺序及自动方式下公式锁定保持有效",
+    "阈值收起再展开后保留编辑值，隔离保存包含编辑值",
+    "原公式及风险阈值标签地址指向内部对应分栏"
+  ]
+}

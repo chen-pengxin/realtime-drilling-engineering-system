@@ -1,0 +1,18 @@
+{
+  "flow": {
+    "name": "system-complete-flow",
+    "nodes": 80,
+    "edges": 85,
+    "pages": 1
+  },
+  "sequence": {
+    "name": "system-complete-sequence",
+    "nodes": 26,
+    "edges": 0,
+    "pages": 1
+  },
+  "sequenceMessages": 59,
+  "frames": 7,
+  "sourceBaseline": "61476d5",
+  "configurationVersion": 23
+}

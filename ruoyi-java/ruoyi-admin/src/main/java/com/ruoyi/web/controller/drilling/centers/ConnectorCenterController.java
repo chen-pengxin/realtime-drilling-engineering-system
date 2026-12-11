@@ -99,6 +99,13 @@ public class ConnectorCenterController {
     this.trajectories = trajectories;
   }
 
+  @PostMapping("/simulator-settings")
+  @RequiresPermissions("drilling:connectors:save")
+  public Map<String,Object> simulatorSettings(@RequestParam Long wellGroupId, @RequestBody Map<String,Object> body) {
+    s.write(wellGroupId);
+    return SimulatorConnectorSettings.fetch(client,text(body,"address",256,true),text(body,"token",2048,false));
+  }
+
   @GetMapping("/files")
   @RequiresPermissions("drilling:connectors:list")
   public List<Map<String, Object>> files(@RequestParam Long wellGroupId) {
@@ -156,6 +163,17 @@ public class ConnectorCenterController {
             id,
             wellGroupId));
     return r;
+  }
+
+  @GetMapping("/{id}/runs")
+  @RequiresPermissions("drilling:connectors:list")
+  public Map<String,Object> runs(@RequestParam Long wellGroupId,@PathVariable Long id,
+      @RequestParam Map<String,String> params) {
+    s.row(SOURCE,wellGroupId,id.toString(),false);
+    // The parent lookup authorizes the connector; every page retains the field scope.
+    String source="SELECT CAST(r.run_id AS CHAR) record_key,r.*,r.create_time created_at FROM drilling_connector_run r WHERE r.connector_id="+id;
+    return s.page(source,wellGroupId,params,Map.of("status","q.outcome"),
+        Map.of("created_at","q.created_at","record_id","q.run_id"));
   }
 
   @PostMapping
@@ -517,6 +535,8 @@ public class ConnectorCenterController {
     s.row(SOURCE, wellGroupId, id.toString(), false);
     if (!running.add(id)) throw new IllegalArgumentException("连接器正在处理数据，请稍后发送");
     String lease=null;
+    long sendStarted=System.nanoTime();
+    boolean sendLogged=false;
     try {
       lease=leases.acquire(wellGroupId,id,false);
       if(lease==null)throw new IllegalArgumentException("连接器正在处理数据，请稍后发送");
@@ -563,12 +583,13 @@ public class ConnectorCenterController {
           "count", result.getOrDefault("count", 0), "delivery", result.getOrDefault("delivery", "UNKNOWN")));
       int sentCount=integer(result.get("count"),0,0,2_000_000);
       String delivery=Objects.toString(result.get("delivery"),"UNKNOWN");
-      int acknowledgedCount=Set.of("COMMITTED","TRANSPORT_SENT","REMOTE_ACCEPTED").contains(delivery)?sentCount:0;
-      double completeness=sentCount==0?1.0:(double)acknowledgedCount/sentCount;
-      String outcome="GENERATED".equals(delivery)?"GENERATED":(completeness>=0.995?"SUCCESS":"UNACKNOWLEDGED");
-      String message="GENERATED".equals(delivery)?"交换文件已生成，尚未确认外部接收":"已按所选轨迹版本发送，传输确认方式："+delivery;
-      s.jdbc.update("INSERT INTO drilling_connector_run(connector_id,well_group_id,outcome,record_count,sent_count,acknowledged_count,completeness_ratio,survey_version_id,message,retention_until,create_by) VALUES(?,?,?,?,?,?,?,?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 90 DAY),?)",
-          id, wellGroupId, outcome, sentCount, sentCount, acknowledgedCount, completeness, versionId, message, ShiroUtils.getLoginName());
+      int acknowledgedCount=Set.of("COMMITTED","REMOTE_ACCEPTED").contains(delivery)?sentCount:0;
+      Double completeness=Set.of("GENERATED","TRANSPORT_SENT").contains(delivery)?null:sentCount==0?1.0:(double)acknowledgedCount/sentCount;
+      String outcome=Set.of("GENERATED","TRANSPORT_SENT").contains(delivery)?delivery:(completeness>=0.995?"SUCCESS":"UNACKNOWLEDGED");
+      String message="GENERATED".equals(delivery)?"交换文件已生成，尚未确认外部接收":"TRANSPORT_SENT".equals(delivery)?"链路已发送，待对端业务确认":"已按所选轨迹版本发送，传输确认方式："+delivery;
+      s.jdbc.update("INSERT INTO drilling_connector_run(connector_id,well_group_id,outcome,record_count,sent_count,acknowledged_count,completeness_ratio,survey_version_id,message,timings_json,retention_until,create_by) VALUES(?,?,?,?,?,?,?,?,?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 90 DAY),?)",
+          id, wellGroupId, outcome, sentCount, sentCount, acknowledgedCount, completeness, versionId, message, JSON.toJSONString(Map.of("direction","SEND","delivery",delivery,"send_total_ms",(System.nanoTime()-sendStarted)/1_000_000.0)), ShiroUtils.getLoginName());
+      sendLogged=true;
       if (result.get("contentBase64") != null) {
         byte[] bytes = Base64.getDecoder().decode(result.get("contentBase64").toString());
         String extension = Objects.toString(result.get("extension"), "dat");
@@ -579,6 +600,12 @@ public class ConnectorCenterController {
             .body(bytes);
       }
       return ResponseEntity.ok(result);
+    } catch(Exception failure) {
+      if(lease!=null&&!sendLogged){
+        s.jdbc.update("INSERT INTO drilling_connector_run(connector_id,well_group_id,outcome,survey_version_id,message,timings_json,retention_until,create_by) VALUES(?,?,'FAILED',?,?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 90 DAY),?)",
+            id,wellGroupId,versionId,"数据发送失败（"+failure.getClass().getSimpleName()+"），请核对连接、写入权限及源端确认",JSON.toJSONString(Map.of("direction","SEND","send_total_ms",(System.nanoTime()-sendStarted)/1_000_000.0)),ShiroUtils.getLoginName());
+      }
+      throw failure;
     } finally {
       try{if(lease!=null)leases.release(id,lease);}finally{running.remove(id);}
     }
@@ -759,7 +786,7 @@ public class ConnectorCenterController {
       String sourceErrorMessage=sourceErrors.isEmpty()?null:sourceErrors.size()+"个源文件读取或解析异常，请查看连接器详情中的源文件错误";
       if(!sourceErrors.isEmpty() && records.isEmpty()) {
         transport="RECONNECTING";
-        nextCursor.put("nextAttemptAt",System.currentTimeMillis()+integer(config.get("pollSeconds"),1,1,3600)*1000L);
+        nextCursor.put("nextAttemptAt",System.currentTimeMillis()+retryDelayMillis(1));
       }
       timings.put("source_file_errors",sourceErrors);
       // A concurrent disable takes precedence over completion of an in-flight read.
@@ -822,6 +849,7 @@ public class ConnectorCenterController {
       timings.put("expected_count",expectedCount);
       timings.put("missing_sequence_count",missingCount);
       timings.put("timestamp_alignment_samples",alignmentSamples);
+      timings.put("direction","RECEIVE");
       boolean qualityMeasured=receivedCount>0 && recordLatencies.size()==receivedCount;
       boolean qualityPass=qualityMeasured && completeness!=null && completeness>=0.995 && parseSuccess!=null && parseSuccess>=0.999
           && recordLatencies.stream().allMatch(value->value>=0)
@@ -870,7 +898,7 @@ public class ConnectorCenterController {
       cursor.computeIfAbsent("failureEpisode", ignored -> UUID.randomUUID().toString());
       cursor.put(
           "nextAttemptAt",
-          System.currentTimeMillis() + Math.min(10, 1L * (1L << Math.min(failures - 1, 3))) * 1000);
+          System.currentTimeMillis() + retryDelayMillis(failures));
       Map<String,Object> failedConfig=object(c.get("config_json"));
       String connectorType=Objects.toString(c.get("connector_type"),"");
       if (Boolean.TRUE.equals(failedConfig.get("backfillOnReconnect"))
@@ -896,7 +924,7 @@ public class ConnectorCenterController {
           id,
           wellGroupId,
           message,
-          JSON.toJSONString(Map.of("connector_failed_ms",(System.nanoTime()-started)/1_000_000.0)),
+          JSON.toJSONString(Map.of("direction","RECEIVE","connector_failed_ms",(System.nanoTime()-started)/1_000_000.0)),
           actor);
       events.alert(
           wellGroupId,
@@ -909,6 +937,10 @@ public class ConnectorCenterController {
     } finally {
       try{if(lease!=null)leases.release(id,lease);}finally{running.remove(id);}
     }
+  }
+
+  static long retryDelayMillis(int failures) {
+    return failures<=1?1000:2000;
   }
 
   static int metricCount(Object value) {
@@ -982,7 +1014,7 @@ public class ConnectorCenterController {
     return (int)total;
   }
 
-  @Scheduled(initialDelay = 20000, fixedDelayString = "#{@runtimeParameters.integer('connector.pollMs')}")
+  @Scheduled(initialDelay = 1000, fixedDelayString = "#{T(java.lang.Math).min(1000,@runtimeParameters.integer('connector.pollMs'))}")
   public void pollEnabled() {
     for (var c :
         s.jdbc.queryForList(

@@ -58,7 +58,7 @@ python3.12 -m venv algorithm-server/.venv
 (cd ruoyi-java && mvn -DskipTests package)
 ```
 
-需要JDK17、Maven、Node.js、Python 3.11+和已初始化的MySQL数据库。算法依赖包含仓库内固定wheel；SQL Server连接还需系统ODBC驱动。新环境可执行 `MYSQL_PASSWORD='你的密码' ./deploy/init-local-db.sh`，脚本会创建 `ry`、导入脱敏的 RuoYi 基础表及全部领域迁移，并拒绝覆盖已有非空数据库。默认账号为 `admin`，初始密码为 `123456`，首次登录必须修改密码。现有 `ry` 库请先备份，不要直接执行初始化脚本。
+需要JDK17、Maven、Node.js、Python 3.11+和已初始化的MySQL数据库。算法依赖包含仓库内固定wheel；SQL Server连接还需系统ODBC驱动。新环境可执行 `MYSQL_PASSWORD='你的密码' ./deploy/init-local-db.sh`，脚本会创建 `ry`、导入脱敏的 RuoYi 基础表及首版领域表结构（不再依次执行历史迁移），并拒绝覆盖已有非空数据库。默认账号为 `admin`，初始密码为 `123456`，首次登录必须修改密码。现有 `ry` 库请先备份，不要直接执行初始化脚本。
 
 启动和日常管理：
 

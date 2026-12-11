@@ -105,7 +105,7 @@ class ErrorModelInput(BaseModel):
     radii_margin_m: float = Field(default=0, ge=0)
     sigma_pa_m: float = Field(default=0, ge=0)
     curve_tolerance_m: float = Field(default=0.01, gt=0)
-    distance_method: str = Field(default='closest', pattern='^(closest|normal_plane|horizontal_plane)$')
+    distance_method: str = Field(default='all', pattern='^(all|closest|normal_plane|horizontal_plane)$')
     radius_method: str = Field(default='auto', pattern='^(legacy|auto|pedal_curve|ellipsoid_distance|ecou|major_axis)$')
     reference_diameter_m: float = Field(default=0, ge=0)
     neighbor_diameter_m: float = Field(default=0, ge=0)
@@ -259,7 +259,7 @@ class TargetInput(BaseModel):
     axis_azimuth_deg: float = 0
     dip_angle: float = Field(default=0, ge=0, le=90)
     dip_direction: float = 0
-    plane_tolerance_m: float = Field(default=.001, gt=0)
+    plane_tolerance_m: float | None = Field(default=None, gt=0)
 
     @model_validator(mode='after')
     def complete_target_region(self):

@@ -1,0 +1,11 @@
+{
+  "sha256": "ccd496cc22bcbd11db7e8218d84bac61bc1b6d5ea8cad0a67d3c530420647260",
+  "points": 3151,
+  "first_md": 0,
+  "end_md": 3150,
+  "original_prefix_points": 101,
+  "prefix_matches": true,
+  "simulator_copy_matches": true,
+  "state_after_reload": "STOPPED",
+  "cursor_after_reload": 0
+}

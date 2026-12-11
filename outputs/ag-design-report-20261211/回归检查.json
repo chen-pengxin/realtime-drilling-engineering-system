@@ -1,0 +1,21 @@
+{
+  "scope": "realtime-drilling-engineering-system 的数据清理、逐井求解及报告脚本；系统业务代码未修改",
+  "tests": {
+    "command": "algorithm-server/.venv/bin/python -m pytest algorithm-server/tests/test_replanning_trigger_scene.py algorithm-server/tests/test_planning_geometry_wire.py -q",
+    "passed": 8,
+    "failed": 1,
+    "failure": "test_optimization_numeric_profile_matches_complete_profile",
+    "detail": "同一组三个测站，metrics_only剖面返回3个SF值，完整剖面返回9个SF值；数组形状不一致。相关algorithm-server文件与当前HEAD一致，本次未修改。"
+  },
+  "frontend": {
+    "url": "http://127.0.0.1:5173",
+    "observed": "可见浏览器正常显示实时钻井系统登录页",
+    "business_pages_verified": false,
+    "reason": "当前浏览器没有已登录会话，未对业务页面做功能回归。"
+  },
+  "implementation_checks": {
+    "python_compile": "passed",
+    "node_syntax": "passed",
+    "core_system_code_diff": "empty"
+  }
+}

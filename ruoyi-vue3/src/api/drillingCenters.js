@@ -3,7 +3,7 @@ import request from '@/utils/request'
 const base = '/api/drilling/centers'
 export const centerList = (module, wellGroupId, params = {}) => request({ url: `${base}/${module}`, params: { wellGroupId, ...params } })
 export const centerGet = (module, wellGroupId, key) => request({ url: `${base}/${module}/${encodeURIComponent(key)}`, params: { wellGroupId } })
-export const centerAction = (module, wellGroupId, action, data = {}) => request({ url: `${base}/${module}${action ? `/${action}` : ''}`, method: 'post', params: { wellGroupId }, data, timeout: 180000 })
+export const centerAction = (module, wellGroupId, action, data = {}) => request({ url: `${base}/${module}${action ? `/${action}` : ''}`, method: 'post', params: { wellGroupId }, data, headers: module==='connectors'&&!action?{repeatSubmit:false}:{}, timeout: 180000 })
 export const centerBlob = (module, wellGroupId, action, data = {}) => request({ url: `${base}/${module}/${action}`, method: 'post', params: { wellGroupId }, data, responseType: 'blob', timeout: 180000 })
 export const reportSources = (wellGroupId, params) => request({ url: `${base}/reports/sources`, params: { wellGroupId, ...params } })
 export const connectorFiles = wellGroupId => request({ url: `${base}/connectors/files`, params: { wellGroupId } })
@@ -13,3 +13,7 @@ export function saveBlob(blob, name) {
   link.href = url; link.download = name; link.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+export const connectorRuns = (wellGroupId,id,params={}) => request({url:`${base}/connectors/${id}/runs`,params:{wellGroupId,...params}})
+
+export const simulatorSettings = (wellGroupId,data) => request({url:`${base}/connectors/simulator-settings`,method:'post',params:{wellGroupId},data,headers:{repeatSubmit:false},timeout:10000})

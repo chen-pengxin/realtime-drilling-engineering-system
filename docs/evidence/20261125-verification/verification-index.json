@@ -1,0 +1,236 @@
+{
+  "checked_at": "2026-11-25T23:16:18.787630+08:00",
+  "report": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/数据连接解析入库与格式恢复说明.md",
+  "chapters": [
+    {
+      "chapter": 1,
+      "title": "本轮运行、验收口径与实际数据链",
+      "image_embeds": 0,
+      "has_table": true,
+      "subsections": 4
+    },
+    {
+      "chapter": 2,
+      "title": "无后缀文本：F-1 A／B／C与设计",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 3,
+      "title": "TXT：15/9-19 A，313点",
+      "image_embeds": 3,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 4,
+      "title": "CSV",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 5,
+      "title": "XLSX",
+      "image_embeds": 4,
+      "has_table": true,
+      "subsections": 9
+    },
+    {
+      "chapter": 6,
+      "title": "XLS：双51-48YH5，363点",
+      "image_embeds": 3,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 7,
+      "title": "DOCX：设计节点和详细点共版",
+      "image_embeds": 3,
+      "has_table": true,
+      "subsections": 9
+    },
+    {
+      "chapter": 8,
+      "title": "DOC：工程文档与完井卡片",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 9
+    },
+    {
+      "chapter": 9,
+      "title": "PDF：每个原件独立说明",
+      "image_embeds": 5,
+      "has_table": true,
+      "subsections": 6
+    },
+    {
+      "chapter": 10,
+      "title": "WITSML 1.4.1.1",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 11,
+      "title": "WITSML 2.0",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 12,
+      "title": "LAS 2.0",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 9
+    },
+    {
+      "chapter": 13,
+      "title": "WITS Level 0（ASCII）",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 14,
+      "title": "WITS Level 1（LIS）",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 15,
+      "title": "COMPASS／Landmark WBP",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 16,
+      "title": "SQLite交换数据库",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 17,
+      "title": "SQL Server、JSON、文本别名及容器边界",
+      "image_embeds": 0,
+      "has_table": false,
+      "subsections": 0
+    },
+    {
+      "chapter": 18,
+      "title": "原生EDM、WITSML Data exchange与参考资料",
+      "image_embeds": 0,
+      "has_table": true,
+      "subsections": 0
+    },
+    {
+      "chapter": 19,
+      "title": "四级组合、浏览器完整耗时和模拟实时",
+      "image_embeds": 2,
+      "has_table": true,
+      "subsections": 3
+    },
+    {
+      "chapter": 20,
+      "title": "welleng来源与迁移范围",
+      "image_embeds": 0,
+      "has_table": false,
+      "subsections": 0
+    },
+    {
+      "chapter": 21,
+      "title": "Well bore uncertainty、误差椭球与可配置SF",
+      "image_embeds": 5,
+      "has_table": true,
+      "subsections": 3
+    },
+    {
+      "chapter": 22,
+      "title": "Data exchange的完整业务路径",
+      "image_embeds": 1,
+      "has_table": false,
+      "subsections": 0
+    },
+    {
+      "chapter": 23,
+      "title": "Geomagnetic reference：中文服务配置与真实使用",
+      "image_embeds": 3,
+      "has_table": false,
+      "subsections": 0
+    },
+    {
+      "chapter": 24,
+      "title": "仓库、库和实际职责",
+      "image_embeds": 0,
+      "has_table": true,
+      "subsections": 0
+    },
+    {
+      "chapter": 25,
+      "title": "按用户最新原句逐项答复与自检",
+      "image_embeds": 0,
+      "has_table": false,
+      "subsections": 2
+    }
+  ],
+  "image_embeds": 39,
+  "unique_images": 39,
+  "missing_links": [],
+  "hash_mismatches": [],
+  "user_original_requirements": 14,
+  "evidence_checks": {
+    "transaction-results.json": {
+      "cases": 8,
+      "all_pass": true
+    },
+    "scope-matrix.json": {
+      "cases": 24,
+      "all_pass": true
+    },
+    "originals-final-chain.json": {
+      "cases": 15,
+      "all_pass": true
+    },
+    "browser-final-readback.json": {
+      "cases": 9,
+      "all_pass": true
+    },
+    "realtime-transactions.json": {
+      "cases": 7,
+      "all_pass": true
+    },
+    "complete-stage-timings.json": {
+      "cases": 8,
+      "all_pass": true
+    },
+    "pdf-recovery-coordinate-recheck.json": {
+      "cases": 2,
+      "all_pass": true
+    },
+    "cleanup-proof.json": {
+      "pass": true
+    },
+    "cleanup-single-source-proof.json": {
+      "pass": true
+    },
+    "browser-pdf-navigation-final.json": {
+      "pass": true
+    },
+    "browser-locale-final.json": {
+      "pass": true
+    },
+    "final-log-audit.json": {
+      "pass": true
+    }
+  },
+  "native_edge_verified": false,
+  "pass": true,
+  "self_check": "implementation/report-self-check.json",
+  "reader_document_count": 1,
+  "stale_previous_findings_superseded_by": "Chapters 1–25 and final implementation evidence, including PDF coordinate recheck"
+}

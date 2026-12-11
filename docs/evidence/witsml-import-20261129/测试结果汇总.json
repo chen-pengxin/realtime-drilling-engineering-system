@@ -1,0 +1,26 @@
+{
+  "python_exchange": {
+    "passed": 102,
+    "warnings": 11,
+    "seconds": 37.35,
+    "note": "扩展回归；最后增加设计XML用途检查后另跑16例针对性回归"
+  },
+  "python_final_report_and_purpose": {
+    "passed": 16,
+    "seconds": 3.36
+  },
+  "frontend_source_import": {
+    "passed": 5
+  },
+  "java_surefire_reports": {
+    "tests": 98,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "java_skipped": [
+    "com.ruoyi.web.controller.drilling.AutomationRuntimeTest.officialCommitDrivesDurableScansPredictionLearningAlarmAndPlanning"
+  ],
+  "java_final_package_exists": true,
+  "frontend_dist_exists": true
+}

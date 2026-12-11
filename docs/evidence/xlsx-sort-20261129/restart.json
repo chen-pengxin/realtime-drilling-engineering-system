@@ -1,0 +1,9 @@
+{
+  "old_pid": 63706,
+  "new_jar": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/java-builds/205441bfe2bb5f820d9f89981ecab604b8ebb067bfcbabcc32b2c4b09314551e/ruoyi-admin.jar",
+  "algorithm_pid": 64864,
+  "frontend_pid": 63759,
+  "new_pid": 76420,
+  "result": "PASS",
+  "only_java_restarted": true
+}

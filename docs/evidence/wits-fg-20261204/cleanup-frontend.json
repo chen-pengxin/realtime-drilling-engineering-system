@@ -1,0 +1,10 @@
+{
+  "page": "http://127.0.0.1:5173/drilling/realtime",
+  "noScenarioFGOnScreen": true,
+  "noNaNOnScreen": true,
+  "fieldSelectorHasFG": false,
+  "originStorageCleared": true,
+  "originalEngineeringReloaded": true,
+  "temporaryBaselineCopiesRemoved": true,
+  "dedicatedTestLogsRemoved": true
+}

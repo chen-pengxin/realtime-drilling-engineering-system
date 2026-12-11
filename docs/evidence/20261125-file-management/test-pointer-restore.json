@@ -1,0 +1,8 @@
+{
+  "restored_actual_head": 100,
+  "restored_legacy_current_from_binlog": 158,
+  "restored_document_revision": 136,
+  "original_heads_unchanged": true,
+  "retained_historical_version": 562,
+  "retention_reason": "Already referenced by completed anti-collision tasks 187 and 188 created in another active session; preserve their exact input snapshot and original file. No new engineering file row was created."
+}

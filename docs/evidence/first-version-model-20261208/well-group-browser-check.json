@@ -1,0 +1,30 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "requests": [
+    {
+      "url": "/api/access/options",
+      "status": 200,
+      "code": 0,
+      "wellGroups": true,
+      "hasOldFields": false,
+      "count": 59
+    },
+    {
+      "url": "/api/operations/organization/well-groups",
+      "status": 200,
+      "code": 0,
+      "wellGroups": false,
+      "hasOldFields": false,
+      "count": 59
+    }
+  ],
+  "page_errors": [],
+  "config_sections": {
+    "防碰评价与误差模型": true,
+    "单位配置": true,
+    "地磁参考": true,
+    "轨迹再规划": true,
+    "工程闭环配置": true,
+    "轨迹可视化": true
+  }
+}

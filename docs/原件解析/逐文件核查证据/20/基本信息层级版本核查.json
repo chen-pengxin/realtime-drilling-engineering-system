@@ -1,0 +1,796 @@
+{
+  "number": 20,
+  "hierarchy": [
+    {
+      "scope": "BLOCK",
+      "层级": "区块",
+      "原文依据": [
+        "paragraphs:65 文本第2行：本井区针对8#煤已实施的纳林1H、榆160H取得较好钻探效果，其中纳林1H排采日产气达到5万方以上，试生产3万方/天，榆160H井排采日产气量4.8万方以上，累计放出气量31.5万方。结合区块邻井试气数据及煤层特征，综合预测米41-37YH3井初期产量5-7万方/天。",
+        "paragraphs:80 文本第3行：（4）本区块内若存在注水采油井，开钻前应收集邻井相关资料，做好异常高压风险提示及预测，钻进过程中要注意防止窜漏、井涌、井喷。在油气叠合区、注水区，要做好邻井产层、注水井注水层的压力监测，做好钻遇显示层和注水层时的井控风险控制。如遇本井周围有注水井，根据施工需要，在施工期间请协调有关部门做好注水井停注工作。"
+      ],
+      "实际解析对象": {
+        "block": "",
+        "block_code": ""
+      },
+      "应关联对象与确认边界": "本文件区块待确认；可用已锁定区块，或参考18号井史“米脂地区”后人工确认。",
+      "当前结论": "本文件block为空；鄂尔多斯盆地是构造/盆地，米脂气田是气田名，均不能无条件替代区块。"
+    },
+    {
+      "scope": "FIELD",
+      "层级": "井场",
+      "原文依据": [
+        "paragraphs:46 文本第2行：米41-37YH3井井场位于陕西省榆林市米脂县杨家沟镇侯家沟村。本井周围地貌为山峁和冲沟，井场大小为145m×60m；井口大门方向约169°（南偏东）。井场西侧为山峁，约比井场高37m；其他三侧均紧邻冲沟，北、东、南各约比井场低20m、15m、30m，北侧和东侧冲沟外为山峁；井口北侧约88m、东侧约150m、南侧约117m，山峁上均有高压线；西南山峁上约165m处有风电机，西侧约240m处为生活区。米41-37C7井向前直拖8m为该井，井场中有2口完钻井米41-37井和米41-37C7井，均未投产。钻机就位前请钻井队对井场周围居民、学校、医院等人口密集场所，河流、水库等设施，油气井、水源井、注水井、高压电线等高危场所进行再次落实，对厂矿(包括开采地下资源的矿业单位)、国防设施、水资源情况、森林植被情况、通讯设施和季风变化等进行勘察和调查，准备相应预案，防止钻机开钻前周边环境发生变化，而造成不便影响，甚至发生钻井碰撞、溢流及井喷事故。",
+        "paragraphs:48 文本第5行：春季多频繁发生沙尘暴自然灾害，七、八、九三个月雨季有发生泥石流可能性。所以在施工过程中，多注意天气预报，严防沙尘暴、泥石流给人身和井场带来不安全因素发生。"
+      ],
+      "实际解析对象": {
+        "field": "",
+        "site": "",
+        "well_group": ""
+      },
+      "应关联对象与确认边界": "本文件井场待确认；可用已锁定井场，或参考18号井史的米41-37井组后人工确认。",
+      "当前结论": "本文件field/site/well_group为空；同井其他原件的识别结果没有自动成为本文件结果。"
+    },
+    {
+      "scope": "WELL",
+      "层级": "井",
+      "原文依据": [
+        "paragraphs:1 文本第4行：米41-37YH3井钻井工程设计",
+        "paragraphs:44 文本第2行：《长庆油田分公司2023年天然气产能建设部署方案及实施细则》、《米41-37YH3井钻井地质设计》、《长庆油田石油天然气钻井井控实施细则》（长油井控小组〔2022〕2号）及邻区、邻井实钻资料；有关技术规范及行业标准。"
+      ],
+      "实际解析对象": {
+        "well": "米41-37YH3"
+      },
+      "应关联对象与确认边界": "米41-37YH3",
+      "当前结论": "此值是本次识别出的井。目录井名只作校核，不用目录中的方案名替换井名。"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "原文依据": [
+        "未找到明确的本层名称标签；当前原文范围见第8节。"
+      ],
+      "实际解析对象": {
+        "wellbore": ""
+      },
+      "应关联对象与确认边界": "原文未识别独立井眼名；可归井级资料。若要发布轨迹，必须人工选定真实井眼。",
+      "当前结论": "wellbore为空；不能默认创建“主井眼”，也不能把“变更设计”“设计20”当成分支井眼。"
+    }
+  ],
+  "file_version": {
+    "role": "ENGINEERING_REPORT",
+    "name_template": "米41-37YH3_工程设计_{N}",
+    "same_sha_files": [
+      21
+    ],
+    "rows": [
+      [
+        "源方案名",
+        "钻井工程设计",
+        "原名保留在engineering；不是工程节点名。"
+      ],
+      [
+        "源方案系列",
+        "钻井工程设计",
+        "相同井眼的不同场景仍可有不同方案系列。"
+      ],
+      [
+        "源业务修订号",
+        "",
+        "原文rev/变更；不能直接当系统正整数文件版次。"
+      ],
+      [
+        "源报告版本字段",
+        null,
+        "报告Version与方案修订及系统版次分开。"
+      ],
+      [
+        "源阶段",
+        "PLAN",
+        "PLAN/PROTOTYPE/ACTUAL为源语义；当前自动注册把设计统一写PLAN。"
+      ],
+      [
+        "源测斜/导出日期",
+        {
+          "survey_date": null,
+          "extraction_date": null
+        },
+        "数据/导出日期不是本系统上传日期，不能据导入顺序假定设计新旧。"
+      ],
+      [
+        "文件字节指纹",
+        "d0553ddeed3e5e8e2cae4e97857dc6029786dae6c3c0f487d3a0024de19d977e",
+        "同节点、同用途、相同SHA才复用文件身份；本批相同SHA编号=[21]"
+      ],
+      [
+        "本批文件关系",
+        "20/21原件SHA完全相同；在相同工程节点、相同用途下应复用文件身份。文件名后缀“20”不是原文第20版证据；换节点或换用途不适用同一去重键。",
+        "文件去重与轨迹几何指纹去重分别进行。"
+      ],
+      [
+        "轨迹可发布条件",
+        "未识别井眼，必须明确关联真实井眼；具备至少2个有效测点后仍须通过MD历史/坐标基准/清洗检查，且文件为启用、两个确认项已勾选。",
+        "本次仅离线解析，未调用确认或发布。"
+      ],
+      [
+        "系统实际文件版次/数据版本/当前指针",
+        "未查询、未生成、未修改",
+        "不能给出虚构的v1/v2、source_id、node_id或当前标记。"
+      ]
+    ]
+  },
+  "related_files": [
+    {
+      "number": 16,
+      "outcome_name": "工程设计变更",
+      "business_revision": "变更",
+      "phase": "PLAN",
+      "survey_date": null,
+      "nodes": 0,
+      "details": 0,
+      "survey": 0,
+      "sha256": "ca4bd52490a960feceb3bf062bc00e7a9e1c58e70204b5fcd57c3ff02cf40227",
+      "report": "16_米41-37YH3_变更设计_PDF.md"
+    },
+    {
+      "number": 17,
+      "outcome_name": "实钻测斜",
+      "business_revision": "",
+      "phase": "ACTUAL",
+      "survey_date": null,
+      "nodes": 0,
+      "details": 0,
+      "survey": 249,
+      "sha256": "e685211293cf2fbaa3fdeccab75d4b23fb6b5f1f976713ea0c6ff33b70d9d494",
+      "report": "17_米41-37YH3_井斜数据_XLS.md"
+    },
+    {
+      "number": 18,
+      "outcome_name": "完井资料",
+      "business_revision": "",
+      "phase": "",
+      "survey_date": null,
+      "nodes": 0,
+      "details": 0,
+      "survey": 249,
+      "sha256": "509313187e15032eaa6fac3baa463ee693080f0b540e2007b2ad697160a1ed08",
+      "report": "18_米41-37YH3_井史_DOC.md"
+    },
+    {
+      "number": 19,
+      "outcome_name": "工程设计变更",
+      "business_revision": "变更",
+      "phase": "PLAN",
+      "survey_date": null,
+      "nodes": 0,
+      "details": 0,
+      "survey": 0,
+      "sha256": "403168aa63c9570fdae40b32d97b8eeb22a774c65b27695a8b054a6589cdbd36",
+      "report": "19_米41-37YH3_变更设计_DOCX.md"
+    },
+    {
+      "number": 20,
+      "outcome_name": "钻井工程设计",
+      "business_revision": "",
+      "phase": "PLAN",
+      "survey_date": null,
+      "nodes": 11,
+      "details": 130,
+      "survey": 0,
+      "sha256": "d0553ddeed3e5e8e2cae4e97857dc6029786dae6c3c0f487d3a0024de19d977e",
+      "report": "20_米41-37YH3_工程设计_DOCX.md"
+    },
+    {
+      "number": 21,
+      "outcome_name": "钻井工程设计",
+      "business_revision": "",
+      "phase": "PLAN",
+      "survey_date": null,
+      "nodes": 11,
+      "details": 130,
+      "survey": 0,
+      "sha256": "d0553ddeed3e5e8e2cae4e97857dc6029786dae6c3c0f487d3a0024de19d977e",
+      "report": "21_米41-37YH3_工程设计20_DOCX.md"
+    }
+  ],
+  "basic_fields": [
+    {
+      "scope": "BLOCK",
+      "层级": "区块",
+      "字段": "name",
+      "页面字段": "名称",
+      "本文件实际候选": "{\"block\": \"\", \"block_code\": \"\"}",
+      "接收路径": "经确认表单解析到resolved_block_id；名称/编码归属详见2.3，不属于entity_basic更新。",
+      "结论": "工程身份候选；本次未建立实体"
+    },
+    {
+      "scope": "BLOCK",
+      "层级": "区块",
+      "字段": "code",
+      "页面字段": "编码",
+      "本文件实际候选": "{\"block\": \"\", \"block_code\": \"\"}",
+      "接收路径": "经确认表单解析到resolved_block_id；名称/编码归属详见2.3，不属于entity_basic更新。",
+      "结论": "工程身份候选；本次未建立实体"
+    },
+    {
+      "scope": "BLOCK",
+      "层级": "区块",
+      "字段": "province",
+      "页面字段": "省份",
+      "本文件实际候选": "本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性",
+      "接收路径": "importEntityBasic读取entity_basic.values.BLOCK.province → drilling_block.province",
+      "结论": "导入方法有此字段，但本文件未输出对应实体载荷"
+    },
+    {
+      "scope": "BLOCK",
+      "层级": "区块",
+      "字段": "authorized_user",
+      "页面字段": "授权用户",
+      "本文件实际候选": "不由文档解析替代操作者/工程状态决定",
+      "接收路径": "本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。",
+      "结论": "系统管理值，不能用PARSED代替启用或已钻状态"
+    },
+    {
+      "scope": "BLOCK",
+      "层级": "区块",
+      "字段": "operator_name",
+      "页面字段": "施工单位",
+      "本文件实际候选": "本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性",
+      "接收路径": "importEntityBasic读取entity_basic.values.BLOCK.operator_name → drilling_block.operator_name",
+      "结论": "导入方法有此字段，但本文件未输出对应实体载荷"
+    },
+    {
+      "scope": "BLOCK",
+      "层级": "区块",
+      "字段": "location",
+      "页面字段": "位置",
+      "本文件实际候选": "本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性",
+      "接收路径": "importEntityBasic读取entity_basic.values.BLOCK.location → drilling_block.location",
+      "结论": "导入方法有此字段，但本文件未输出对应实体载荷"
+    },
+    {
+      "scope": "BLOCK",
+      "层级": "区块",
+      "字段": "structural_position",
+      "页面字段": "所属构造",
+      "本文件实际候选": "本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性",
+      "接收路径": "importEntityBasic读取entity_basic.values.BLOCK.structural_position → drilling_block.structural_position",
+      "结论": "导入方法有此字段，但本文件未输出对应实体载荷"
+    },
+    {
+      "scope": "BLOCK",
+      "层级": "区块",
+      "字段": "construction_status",
+      "页面字段": "施工状态",
+      "本文件实际候选": "不由文档解析替代操作者/工程状态决定",
+      "接收路径": "本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。",
+      "结论": "系统管理值，不能用PARSED代替启用或已钻状态"
+    },
+    {
+      "scope": "BLOCK",
+      "层级": "区块",
+      "字段": "enabled",
+      "页面字段": "是否启用",
+      "本文件实际候选": "不由文档解析替代操作者/工程状态决定",
+      "接收路径": "本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。",
+      "结论": "系统管理值，不能用PARSED代替启用或已钻状态"
+    },
+    {
+      "scope": "BLOCK",
+      "层级": "区块",
+      "字段": "description",
+      "页面字段": "说明",
+      "本文件实际候选": "本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性",
+      "接收路径": "importEntityBasic读取entity_basic.values.BLOCK.description → drilling_block.description",
+      "结论": "导入方法有此字段，但本文件未输出对应实体载荷"
+    },
+    {
+      "scope": "BLOCK",
+      "层级": "区块",
+      "字段": "status",
+      "页面字段": "资料状态",
+      "本文件实际候选": "不由文档解析替代操作者/工程状态决定",
+      "接收路径": "本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。",
+      "结论": "系统管理值，不能用PARSED代替启用或已钻状态"
+    },
+    {
+      "scope": "FIELD",
+      "层级": "井场",
+      "字段": "name",
+      "页面字段": "名称",
+      "本文件实际候选": "{\"field\": \"\", \"site\": \"\", \"well_group\": \"\"}",
+      "接收路径": "经确认表单解析到resolved_field_id；名称/编码归属详见2.3，不属于entity_basic更新。",
+      "结论": "工程身份候选；本次未建立实体"
+    },
+    {
+      "scope": "FIELD",
+      "层级": "井场",
+      "字段": "code",
+      "页面字段": "编码",
+      "本文件实际候选": "{\"field\": \"\", \"site\": \"\", \"well_group\": \"\"}",
+      "接收路径": "经确认表单解析到resolved_field_id；名称/编码归属详见2.3，不属于entity_basic更新。",
+      "结论": "工程身份候选；本次未建立实体"
+    },
+    {
+      "scope": "FIELD",
+      "层级": "井场",
+      "字段": "province",
+      "页面字段": "省份",
+      "本文件实际候选": "本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性",
+      "接收路径": "importEntityBasic读取entity_basic.values.FIELD.province → drilling_field.province",
+      "结论": "导入方法有此字段，但本文件未输出对应实体载荷"
+    },
+    {
+      "scope": "FIELD",
+      "层级": "井场",
+      "字段": "authorized_user",
+      "页面字段": "授权用户",
+      "本文件实际候选": "不由文档解析替代操作者/工程状态决定",
+      "接收路径": "本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。",
+      "结论": "系统管理值，不能用PARSED代替启用或已钻状态"
+    },
+    {
+      "scope": "FIELD",
+      "层级": "井场",
+      "字段": "operator_name",
+      "页面字段": "施工单位",
+      "本文件实际候选": "本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性",
+      "接收路径": "importEntityBasic读取entity_basic.values.FIELD.operator_name → drilling_field.operator_name",
+      "结论": "导入方法有此字段，但本文件未输出对应实体载荷"
+    },
+    {
+      "scope": "FIELD",
+      "层级": "井场",
+      "字段": "location",
+      "页面字段": "位置",
+      "本文件实际候选": "本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性",
+      "接收路径": "importEntityBasic读取entity_basic.values.FIELD.location → drilling_field.location",
+      "结论": "导入方法有此字段，但本文件未输出对应实体载荷"
+    },
+    {
+      "scope": "FIELD",
+      "层级": "井场",
+      "字段": "structural_position",
+      "页面字段": "所属构造",
+      "本文件实际候选": "本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性",
+      "接收路径": "importEntityBasic读取entity_basic.values.FIELD.structural_position → drilling_field.structural_position",
+      "结论": "导入方法有此字段，但本文件未输出对应实体载荷"
+    },
+    {
+      "scope": "FIELD",
+      "层级": "井场",
+      "字段": "construction_status",
+      "页面字段": "施工状态",
+      "本文件实际候选": "不由文档解析替代操作者/工程状态决定",
+      "接收路径": "本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。",
+      "结论": "系统管理值，不能用PARSED代替启用或已钻状态"
+    },
+    {
+      "scope": "FIELD",
+      "层级": "井场",
+      "字段": "enabled",
+      "页面字段": "是否启用",
+      "本文件实际候选": "不由文档解析替代操作者/工程状态决定",
+      "接收路径": "本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。",
+      "结论": "系统管理值，不能用PARSED代替启用或已钻状态"
+    },
+    {
+      "scope": "FIELD",
+      "层级": "井场",
+      "字段": "description",
+      "页面字段": "说明",
+      "本文件实际候选": "本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性",
+      "接收路径": "importEntityBasic读取entity_basic.values.FIELD.description → drilling_field.description",
+      "结论": "导入方法有此字段，但本文件未输出对应实体载荷"
+    },
+    {
+      "scope": "FIELD",
+      "层级": "井场",
+      "字段": "status",
+      "页面字段": "资料状态",
+      "本文件实际候选": "不由文档解析替代操作者/工程状态决定",
+      "接收路径": "本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。",
+      "结论": "系统管理值，不能用PARSED代替启用或已钻状态"
+    },
+    {
+      "scope": "WELL",
+      "层级": "井",
+      "字段": "name",
+      "页面字段": "井名",
+      "本文件实际候选": "{\"well\": \"米41-37YH3\"}",
+      "接收路径": "经确认表单解析到resolved_well_id；名称/编码归属详见2.3，不属于entity_basic更新。",
+      "结论": "工程身份候选；本次未建立实体"
+    },
+    {
+      "scope": "WELL",
+      "层级": "井",
+      "字段": "code",
+      "页面字段": "井号",
+      "本文件实际候选": "{\"well\": \"米41-37YH3\"}",
+      "接收路径": "经确认表单解析到resolved_well_id；名称/编码归属详见2.3，不属于entity_basic更新。",
+      "结论": "工程身份候选；本次未建立实体"
+    },
+    {
+      "scope": "WELL",
+      "层级": "井",
+      "字段": "well_type",
+      "页面字段": "井型",
+      "本文件实际候选": "entity_basic.values.WELL.well_type=水平井；井眼basic.well_type=定向井（不等于井实体入库载荷）",
+      "接收路径": "importEntityBasic读取entity_basic.values.WELL.well_type → drilling_well.well_type",
+      "结论": "当前值不被导入方法接受：仅直井/定向井或对应枚举"
+    },
+    {
+      "scope": "WELL",
+      "层级": "井",
+      "字段": "location",
+      "页面字段": "井位置",
+      "本文件实际候选": "entity_basic.values.WELL.location=陕西省榆林市米脂县杨家沟镇侯家沟村；井眼basic.location=陕西省榆林市米脂县杨家沟镇侯家沟村（不等于井实体入库载荷）",
+      "接收路径": "importEntityBasic读取entity_basic.values.WELL.location → drilling_well.location",
+      "结论": "实体更新代码可接收；本次未写库"
+    },
+    {
+      "scope": "WELL",
+      "层级": "井",
+      "字段": "province",
+      "页面字段": "省份",
+      "本文件实际候选": "本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性",
+      "接收路径": "井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。",
+      "结论": "当前自动实体更新未覆盖此显示字段"
+    },
+    {
+      "scope": "WELL",
+      "层级": "井",
+      "字段": "coordinate_system",
+      "页面字段": "井位坐标系",
+      "本文件实际候选": "本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性",
+      "接收路径": "井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。",
+      "结论": "当前自动实体更新未覆盖此显示字段"
+    },
+    {
+      "scope": "WELL",
+      "层级": "井",
+      "字段": "wellhead_n",
+      "页面字段": "井口纵坐标（m）",
+      "本文件实际候选": "井眼basic.north=4182015.245（不等于井实体入库载荷）",
+      "接收路径": "井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。",
+      "结论": "当前自动实体更新未覆盖此显示字段"
+    },
+    {
+      "scope": "WELL",
+      "层级": "井",
+      "字段": "wellhead_e",
+      "页面字段": "井口横坐标（m）",
+      "本文件实际候选": "井眼basic.east=19444208.738（不等于井实体入库载荷）",
+      "接收路径": "井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。",
+      "结论": "当前自动实体更新未覆盖此显示字段"
+    },
+    {
+      "scope": "WELL",
+      "层级": "井",
+      "字段": "wellhead_tvd",
+      "页面字段": "井口垂深（m）",
+      "本文件实际候选": "本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性",
+      "接收路径": "井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。",
+      "结论": "当前自动实体更新未覆盖此显示字段"
+    },
+    {
+      "scope": "WELL",
+      "层级": "井",
+      "字段": "magnetic_declination",
+      "页面字段": "磁偏角（°）",
+      "本文件实际候选": "井眼basic.magnetic_declination=-3.0（不等于井实体入库载荷）",
+      "接收路径": "井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。",
+      "结论": "当前自动实体更新未覆盖此显示字段"
+    },
+    {
+      "scope": "WELL",
+      "层级": "井",
+      "字段": "meridian_convergence",
+      "页面字段": "子午线收敛角（°）",
+      "本文件实际候选": "本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性",
+      "接收路径": "井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。",
+      "结论": "当前自动实体更新未覆盖此显示字段"
+    },
+    {
+      "scope": "WELL",
+      "层级": "井",
+      "字段": "operator_name",
+      "页面字段": "作业单位",
+      "本文件实际候选": "本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性",
+      "接收路径": "importEntityBasic读取entity_basic.values.WELL.operator_name → drilling_well.operator_name",
+      "结论": "导入方法有此字段，但本文件未输出对应实体载荷"
+    },
+    {
+      "scope": "WELL",
+      "层级": "井",
+      "字段": "structural_position",
+      "页面字段": "所属构造",
+      "本文件实际候选": "entity_basic.values.WELL.structural_position=鄂尔多斯盆地伊陕斜坡；井眼basic.structural_position=鄂 尔 多 斯 盆 地 伊 陕 斜 坡（不等于井实体入库载荷）",
+      "接收路径": "importEntityBasic读取entity_basic.values.WELL.structural_position → drilling_well.structural_position",
+      "结论": "实体更新代码可接收；本次未写库"
+    },
+    {
+      "scope": "WELL",
+      "层级": "井",
+      "字段": "well_status",
+      "页面字段": "施工状态",
+      "本文件实际候选": "不由文档解析替代操作者/工程状态决定",
+      "接收路径": "本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。",
+      "结论": "系统管理值，不能用PARSED代替启用或已钻状态"
+    },
+    {
+      "scope": "WELL",
+      "层级": "井",
+      "字段": "status",
+      "页面字段": "资料状态",
+      "本文件实际候选": "不由文档解析替代操作者/工程状态决定",
+      "接收路径": "本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。",
+      "结论": "系统管理值，不能用PARSED代替启用或已钻状态"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "name",
+      "页面字段": "井眼名称",
+      "本文件实际候选": "{\"wellbore\": \"\"}",
+      "接收路径": "经确认表单解析到resolved_wellbore_id；名称/编码归属详见2.3，不属于entity_basic更新。",
+      "结论": "工程身份候选；本次未建立实体"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "code",
+      "页面字段": "井眼编码",
+      "本文件实际候选": "{\"wellbore\": \"\"}",
+      "接收路径": "经确认表单解析到resolved_wellbore_id；名称/编码归属详见2.3，不属于entity_basic更新。",
+      "结论": "工程身份候选；本次未建立实体"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "engineering_status",
+      "页面字段": "施工状态",
+      "本文件实际候选": "不由文档解析替代操作者/工程状态决定",
+      "接收路径": "本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。",
+      "结论": "系统管理值，不能用PARSED代替启用或已钻状态"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "status",
+      "页面字段": "资料状态",
+      "本文件实际候选": "不由文档解析替代操作者/工程状态决定",
+      "接收路径": "本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。",
+      "结论": "系统管理值，不能用PARSED代替启用或已钻状态"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "project_name",
+      "页面字段": "项目名称",
+      "本文件实际候选": "空值",
+      "接收路径": "engineering_tables.basic.project_name；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "前端有列，本次解析未供值"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "operator_name",
+      "页面字段": "施工单位",
+      "本文件实际候选": "空值",
+      "接收路径": "engineering_tables.basic.operator_name；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "前端有列，本次解析未供值"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "engineer",
+      "页面字段": "工程师",
+      "本文件实际候选": "空值",
+      "接收路径": "engineering_tables.basic.engineer；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "前端有列，本次解析未供值"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "well_type",
+      "页面字段": "井型",
+      "本文件实际候选": "定向井",
+      "接收路径": "engineering_tables.basic.well_type；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "有同名基础表列；未实测前端/落库"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "well_category",
+      "页面字段": "井别",
+      "本文件实际候选": "开发井",
+      "接收路径": "engineering_tables.basic.well_category；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "有同名基础表列；未实测前端/落库"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "location",
+      "页面字段": "地理位置",
+      "本文件实际候选": "陕西省榆林市米脂县杨家沟镇侯家沟村",
+      "接收路径": "engineering_tables.basic.location；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "有同名基础表列；未实测前端/落库"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "structural_position",
+      "页面字段": "构造位置",
+      "本文件实际候选": "鄂 尔 多 斯 盆 地 伊 陕 斜 坡",
+      "接收路径": "engineering_tables.basic.structural_position；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "有同名基础表列；未实测前端/落库"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "design_depth_m",
+      "页面字段": "设计井深",
+      "本文件实际候选": "空值",
+      "接收路径": "engineering_tables.basic.design_depth_m；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "前端有列，本次解析未供值"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "design_tvd_m",
+      "页面字段": "设计垂深",
+      "本文件实际候选": "空值",
+      "接收路径": "engineering_tables.basic.design_tvd_m；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "前端有列，本次解析未供值"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "actual_depth_m",
+      "页面字段": "完井井深",
+      "本文件实际候选": "空值",
+      "接收路径": "engineering_tables.basic.actual_depth_m；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "前端有列，本次解析未供值"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "coordinate_system",
+      "页面字段": "大地坐标系",
+      "本文件实际候选": "空值",
+      "接收路径": "engineering_tables.basic.coordinate_system；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "前端有列，本次解析未供值"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "north_reference",
+      "页面字段": "指北方向",
+      "本文件实际候选": "空值",
+      "接收路径": "engineering_tables.basic.north_reference；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "前端有列，本次解析未供值"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "depth_datum",
+      "页面字段": "深度基准",
+      "本文件实际候选": "空值",
+      "接收路径": "engineering_tables.basic.depth_datum；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "前端有列，本次解析未供值"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "elevation",
+      "页面字段": "地面海拔",
+      "本文件实际候选": "1135.927",
+      "接收路径": "engineering_tables.basic.elevation；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "有同名基础表列；未实测前端/落库"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "kelly_bushing_elevation_m",
+      "页面字段": "补心海拔",
+      "本文件实际候选": "空值",
+      "接收路径": "engineering_tables.basic.kelly_bushing_elevation_m；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "前端有列，本次解析未供值"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "north",
+      "页面字段": "井口纵坐标 X",
+      "本文件实际候选": "4182015.245",
+      "接收路径": "engineering_tables.basic.north；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "有同名基础表列；未实测前端/落库"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "east",
+      "页面字段": "井口横坐标 Y",
+      "本文件实际候选": "19444208.738",
+      "接收路径": "engineering_tables.basic.east；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "有同名基础表列；未实测前端/落库"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "well_bottom_north",
+      "页面字段": "井底纵坐标 X",
+      "本文件实际候选": "空值",
+      "接收路径": "engineering_tables.basic.well_bottom_north；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "前端有列，本次解析未供值"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "well_bottom_east",
+      "页面字段": "井底横坐标 Y",
+      "本文件实际候选": "空值",
+      "接收路径": "engineering_tables.basic.well_bottom_east；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "前端有列，本次解析未供值"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "meridian_convergence",
+      "页面字段": "子午线收敛角",
+      "本文件实际候选": "空值",
+      "接收路径": "engineering_tables.basic.meridian_convergence；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "前端有列，本次解析未供值"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "magnetic_declination",
+      "页面字段": "磁偏角",
+      "本文件实际候选": "-3.0",
+      "接收路径": "engineering_tables.basic.magnetic_declination；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "有同名基础表列；未实测前端/落库"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "kelly_height",
+      "页面字段": "补心距",
+      "本文件实际候选": "9.6",
+      "接收路径": "engineering_tables.basic.kelly_height；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "有同名基础表列；未实测前端/落库"
+    },
+    {
+      "scope": "WELLBORE",
+      "层级": "井眼",
+      "字段": "pocket_length",
+      "页面字段": "口袋长度",
+      "本文件实际候选": "空值",
+      "接收路径": "engineering_tables.basic.pocket_length；正式关联后工程表接口从来源JSON/版本reference读取。",
+      "结论": "前端有列，本次解析未供值"
+    }
+  ],
+  "gaps": [
+    [
+      "基本信息",
+      "仅WELL输出4个实体候选；没有BLOCK/FIELD候选，其中水平井、实际井深4241存在已列的规范化/设计语义错误。",
+      "对井型、计划井深统一清洗并区分原文角色；不要把4个候选等同于四级基本资料都齐全。"
+    ],
+    [
+      "层级与确认",
+      "本文件wellbore为空。ensureConfirmedDirectory可先归井级，但confirmReview随后查询归属井下的井眼；若新井尚无井眼，reference为空会抛错回滚。",
+      "资料可否仅归井、何时必须选择井眼须按用途区分；当前代码不能证明“新井级文件不选井眼也一定确认成功”。"
+    ],
+    [
+      "层级与确认",
+      "解析结果neighbor_candidates=[\"的米70\", \"附米70\", \"综合预测米41-37YH3\", \"和1802m\"]；后端在确认载荷包含候选时逐一校验并拒绝未映射项，但当前上传确认载荷未传neighbor_candidates/engineering/neighbors_edited。",
+      "当前页面流程可能直接遗漏这些候选及其确认，不能声称已自动创建邻井关系；若由其他入口传入候选又可能被误识别项阻止。需明确两条路径，不能把“候选被丢弃”写成“已正确匹配”。"
+    ],
+    [
+      "版本传递",
+      "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "源business_revision=空值、方案名=钻井工程设计虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。"
+    ]
+  ],
+  "scope": "离线解析输出与静态前后端代码核对，未上传、未连接数据库、未运行确认发布或浏览器"
+}

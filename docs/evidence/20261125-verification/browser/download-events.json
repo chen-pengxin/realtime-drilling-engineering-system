@@ -1,0 +1,68 @@
+[
+  {
+    "format": "csv",
+    "click_to_download_ms": 314,
+    "saved": true,
+    "output": "downloads/f1a-csv.csv"
+  },
+  {
+    "format": "xlsx",
+    "click_to_download_ms": 7261,
+    "saved": true,
+    "output": "downloads/f1a-xlsx.xlsx"
+  },
+  {
+    "format": "text-source",
+    "click_to_download_ms": 7221,
+    "saved": true,
+    "output": "downloads/f1a-text-source.txt"
+  },
+  {
+    "format": "witsml141",
+    "click_to_download_ms": 8271,
+    "saved": true,
+    "output": "downloads/f1a-witsml141.xml"
+  },
+  {
+    "format": "witsml20",
+    "click_to_download_ms": 8050,
+    "saved": true,
+    "output": "downloads/f1a-witsml20.xml"
+  },
+  {
+    "format": "las",
+    "click_to_download_ms": 7207,
+    "saved": true,
+    "output": "downloads/f1a-las.las"
+  },
+  {
+    "format": "sqlite",
+    "click_to_download_ms": 7210,
+    "saved": true,
+    "output": "downloads/f1a-sqlite.sqlite"
+  },
+  {
+    "format": "wits0",
+    "click_to_download_ms": 7204,
+    "saved": true,
+    "output": "downloads/f1a-wits0.wits"
+  },
+  {
+    "format": "wits1",
+    "click_to_download_ms": 7232,
+    "saved": true,
+    "output": "downloads/f1a-wits1.lis"
+  },
+  {
+    "format": "wbp",
+    "click_to_download_ms": 7318,
+    "saved": true,
+    "output": "downloads/f1a-wbp.wbp"
+  },
+  {
+    "format": "sqlserver",
+    "click_to_download_ms": 7227,
+    "saved": true,
+    "output": "downloads/f1a-sqlserver.sql"
+  }
+]

@@ -1,0 +1,8 @@
+frontend: stopped
+java: stopped
+algorithm: stopped
+algorithm: http://127.0.0.1:8000
+java: http://127.0.0.1:8080
+[{"case": "A", "field_id": 13, "wellbores": 10, "versions": 20, "drilling_wellbore_id": 208, "start_md": 1232.2571112793746}, {"case": "B", "field_id": 14, "wellbores": 10, "versions": 20, "drilling_wellbore_id": 218, "start_md": 1177.1009565509746}, {"case": "C", "field_id": 15, "wellbores": 10, "versions": 20, "drilling_wellbore_id": 228, "start_md": 1184.4661460345346}]
+frontend: http://127.0.0.1:5173
+Open the frontend URL. Logs and process IDs: /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime

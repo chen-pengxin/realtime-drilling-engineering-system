@@ -157,5 +157,8 @@ public class EngineeringLibraryController {
   @DeleteMapping("/documents/{documentId}") @RequiresPermissions("drilling:file:remove")
   public void deleteDocument(@PathVariable Long wellGroupId,@PathVariable Long documentId,@RequestParam(required=false) Long documentFileId){library.deleteDocument(wellGroupId,documentId,documentFileId);}
 
+  @DeleteMapping("/documents/{documentId}/staging") @RequiresPermissions("drilling:well:survey:import")
+  public void discardStagedDocument(@PathVariable Long wellGroupId,@PathVariable Long documentId){library.discardStagedDocument(wellGroupId,documentId,true);}
+
 
 }

@@ -1,0 +1,17 @@
+{
+  "wells": 157,
+  "blocks": {
+    "模拟区块F": 56,
+    "模拟区块G": 101
+  },
+  "states": {
+    "已钻井": 150,
+    "正钻井": 2,
+    "设计井": 5
+  },
+  "horizontal": 30,
+  "angle_outliers": 7,
+  "actual_points": 553297,
+  "surveys_over_2000": 150,
+  "neighbor_count_sum": 4407
+}

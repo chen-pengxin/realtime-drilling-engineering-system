@@ -1,0 +1,16 @@
+{
+  "browser": "ChatGPT in-app browser",
+  "nativeEdgeCheck": "未完成：本机应用控制超时，未用其截图冒充Edge截图",
+  "currentUrl": "http://127.0.0.1:5173/drilling/basic/config",
+  "checked": [
+    "既有文件清单正常显示",
+    "文件导入空表单字段和固定层级",
+    "工程闭环配置内置姿态模型、传感器偏距、新样本门槛与训练间隔",
+    "内置模型不再显示自定义模型未配置提示"
+  ],
+  "errors": [],
+  "productionDatasetUploaded": false,
+  "importConfirmed": false,
+  "engineeringConfigSaved": false,
+  "predictionStartedFromBusinessPage": false
+}

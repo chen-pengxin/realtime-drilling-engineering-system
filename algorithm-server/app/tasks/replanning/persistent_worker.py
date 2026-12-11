@@ -12,6 +12,7 @@ import sys
 import time
 
 from .worker import calculate
+from .diagnostics import candidate_reporting
 
 
 def main():
@@ -29,7 +30,11 @@ def main():
             if runtime_values is not None:
                 from app.shared.runtime_configuration import adopt_worker_values
                 adopt_worker_values(runtime_values)
-            with contextlib.redirect_stdout(sys.stderr):
+            protocol_stdout = sys.stdout
+            def checkpoint(value):
+                protocol_stdout.write(orjson.dumps({'checkpoint': value}, option=orjson.OPT_SERIALIZE_NUMPY).decode('utf-8')+'\n')
+                protocol_stdout.flush()
+            with contextlib.redirect_stdout(sys.stderr), candidate_reporting(checkpoint):
                 try:
                     response = {"result": calculate(payload)}
                 except (ValueError, RuntimeError) as exc:

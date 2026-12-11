@@ -1,0 +1,690 @@
+# MUD_LOG_REPORT_15-9-F-1_15-9-F-1 A_15-9-F-1 B.pdf 解析及系统匹配核查
+
+> 修复前审计快照：本文保留当时的原始结果。2026-11-29的代码修复、逐文件对照及浏览器证据请看 [解析匹配修复与回归结果.md](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/解析匹配修复与回归结果.md>)；不要把下文旧结果当作最新解析输出。
+
+<!-- source-path: /Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_logs_pr_WELL/15_9-F-1/14.DIV.REPORTS/MUD_LOG_REPORT_15-9-F-1_15-9-F-1 A_15-9-F-1 B.pdf -->
+本次检查对象为 `realtime-drilling-engineering-system`。这里记录当前解析器真正返回的值及现有前后端接收关系；没有修改解析器、没有上传、没有确认发布、没有连接数据库。下文“已匹配”表示已有字段接收路径，不表示这份原件本次已经在系统页面或数据库中出现。
+
+## 1 原件和本次结论
+
+原件：[MUD_LOG_REPORT_15-9-F-1_15-9-F-1 A_15-9-F-1 B.pdf](</Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_logs_pr_WELL/15_9-F-1/14.DIV.REPORTS/MUD_LOG_REPORT_15-9-F-1_15-9-F-1 A_15-9-F-1 B.pdf>)。
+
+| 检查项 | 本次结果 |
+|---|---|
+| SHA-256 | 3702ac9c4ae9cb50cb43abe83498b55c03288cc64b1bc6f6cc518c3648db0dd1 |
+| 文件字节数 | 6374129 |
+| 真实格式 | pdf |
+| 检查时间 | 2026-11-29T13:55:07.814350+08:00 |
+| 解析器状态 | PARSED |
+| 业务匹配结论 | 部分匹配，存在下列具体缺口 |
+| 本次解析耗时（秒） | 11.004555 |
+| 原文独立复核耗时（秒） | 12.322174 |
+| 是否写入数据库 | 否 |
+| 是否修改原件 | 否，前后SHA-256一致 |
+
+### 1.1 本文件实际经过的方法
+
+pdfplumber读取页面文字/字符位置；Compass报告再按版式识别表头和记录。另用PyMuPDF独立逐页读取原文，关键页已渲染截图。
+
+读取之后，当前engineering_tables把基础、靶区、节点、详细点、实测和入靶分组；entity_basic另外产生实体资料候选；business_measurements按允许字段收集测量。核查工具随后直接调用现有clean_rows：校验MD/角度有限值与范围、按MD排序、区分重复和同深度冲突、标记狗腿度异常，不自行补值。
+
+| 阶段统计字段 | 实测耗时（ms） |
+|---|---|
+| decode_and_structure_ms | 10884.584459 |
+| trajectory_extract_ms | 107.676832995 |
+| business_clean_and_identity_ms | 8.96975000796 |
+| parse_total_ms | 11001.242625 |
+
+| 结构核对项 | 数量 |
+|---|---|
+| 未清洗原文块 | 174 |
+| 业务过滤后原文块 | 173 |
+| 原始表格 | 11 |
+| 原图/图表对象 | 0 |
+| 轨迹提取对象 | 0 |
+
+解析状态 `PARSED` 只说明读取流程没有抛出异常，不能据此认定所有业务字段完整或匹配正确。未提供、未解析、已解析未匹配、主动排除在本报告中分别列出。
+
+### 1.2 当前最需要核对的内容
+
+| 序号 | 类别 | 具体问题 |
+|---|---|---|
+| 1 | 原文有但未解析为业务轨迹 | 多井报告中的测斜表全部未形成轨迹 |
+| 2 | 原文有但未解析为误差数据 | 原文误差传播表没有进入不确定性数据 |
+| 3 | 已解析但层级含混 | 多井标题没有拆为独立井眼 |
+
+## 2 工程身份与版本如何对应系统
+
+| 原始结构字段 | 中文含义 | 当前值 | 如何处理 |
+|---|---|---|---|
+| source_project | 源工程项目 | S L E IP NE R 1 5 | 保留源身份；确认工程层级后才能建立正式关系 |
+| block_code | 源区块编码 | 15/9 | 保留源身份；确认工程层级后才能建立正式关系 |
+| block | 区块名称 | 空值 | 空值须结合原文确认，不能猜值 |
+| site | 井场 | V olve F | 保留源身份；确认工程层级后才能建立正式关系 |
+| field | 井场字段 | 空值 | 空值须结合原文确认，不能猜值 |
+| well | 井 | 15/9-F-1, F-1 A, F-1 B | 保留源身份；确认工程层级后才能建立正式关系 |
+| wellbore | 井眼 |  | 空值须结合原文确认，不能猜值 |
+| well_group | 井组 | 空值 | 空值须结合原文确认，不能猜值 |
+| parent_wellbore | 来源父井眼/起算说明 |  | 空值须结合原文确认，不能猜值 |
+| outcome_name | 方案名称 | 15/9-F-1 1 | 保留源身份；确认工程层级后才能建立正式关系 |
+| series_name | 方案系列 | 15/9-F-1 1 | 保留源身份；确认工程层级后才能建立正式关系 |
+| business_revision | 源业务修订号 |  | 空值须结合原文确认，不能猜值 |
+| phase | 源方案阶段 | ACTUAL | 保留源身份；确认工程层级后才能建立正式关系 |
+| trajectory_kind | 轨迹类别 | ACTUAL | 保留源身份；确认工程层级后才能建立正式关系 |
+| usage_state | 解析器内部资料标签 | HISTORICAL | 保留源身份；确认工程层级后才能建立正式关系 |
+| multi_well | 是否多井 | 是 | 保留源身份；确认工程层级后才能建立正式关系 |
+
+### 2.1 其他工程身份原始输出
+
+| 字段 | 中文含义 | 当前解析值 |
+|---|---|---|
+| directory_well | directory_well |  |
+| directory_wellbore | directory_wellbore |  |
+| document_role | document_role | TRAJECTORY_REPORT |
+| entity_kind | entity_kind | WELL |
+| kickoff_depth_raw | kickoff_depth_raw |  |
+| survey_date | 测斜日期 | 空值 |
+| extraction_date | extraction_date | 空值 |
+| conflicts | conflicts | [] |
+| source_namespace | source_namespace | {"FIELD":"Volve","COMPANY":"Norway Local Co-ordinate Reference: Site Volve F"} |
+| source_well_heading | source_well_heading | 15/9-F-1, F-1 A, F-1 B |
+
+### 2.2 参考参数与其他标量元数据
+
+下表列出读取器额外返回的全部标量。它们不一定进入engineering_tables.basic；其中company是源文档Company，不自动当作系统施工单位。原报告Version也不等于本系统自动生成的文件版次。下游参数是否实际应用仍需在确认/发布流程验证。
+
+| 字段 | 中文含义 | 实际解析值 |
+|---|---|---|
+| company | 源公司名称 | Norway |
+| project | 源工程项目 | SLEIPNER |
+| well_name | well_name | F-1 |
+| wellbore_name | wellbore_name | F-1 |
+| design_name | 源方案名 | F-1 |
+| site_name | 源井场名 | Volve F |
+| north_reference_text | north_reference_text | Grid |
+| coordinate_datum_name | 大地基准名称 | European 1950 - Mean Using Well Reference Point |
+| projection_zone | 投影分带 | Zone 31N (0 E to 6 E) Using geodetic scale factor |
+| depth_datum | 深度基准 | Rotary Table @ 54,90m (Rotary Table) |
+| report_version | report_version | 1.0 |
+| phase | phase | ACTUAL |
+| survey_program_date | 测斜工具表日期 | 17.09.2013 |
+| north_reference | 指北方向 | GRID_NORTH |
+| crs | crs | EPSG:23031 |
+| latitude | 纬度 | 58.4413888889 |
+| longitude | 经度 | 1.88722222222 |
+| meridian_convergence | 子午线收敛角（°） | -0 |
+| well | 井 | 15/9-F-1, F-1 A, F-1 B |
+| site | 井场 | V olve F |
+| multi_well | multi_well | 是 |
+
+### 2.3 本文件区块、井场、井、井眼逐级归属
+
+本轮补充复用已保存的真实解析结果，另核对当前前后端代码。第1节的运行时间及耗时来自对应本次运行.json；本轮没有重复解析或新增上传/入库耗时。
+
+“应关联对象”是依据原文及既有目录提出的核对结论，不是对解析器补写结果。原文未明确的项保留待确认；目录和其他原件的证据不冒充本文件原文。
+
+| 层级 | 本文件原文依据/候选 | 当前解析值 | 应关联对象与确认边界 | 当前结论 |
+|---|---|---|---|---|
+| 区块 | pdf:page:107:text 文本第13行：Site Volve F, 15/9；pdf:page:112:text 文本第13行：Site Volve F, 15/9 | {"block":null,"block_code":"15/9"} | 15/9区块（按已有目录确认）；SLEIPNER是源工程项目，不自动当成本系统区块名。 | block_code已提取15/9，但block名称仍为空；编码不能冒充已完成区块名称匹配。 |
+| 井场 | compass:base:header 第6行 第1列标签：Site / Volve F | {"field":null,"site":"V olve F","well_group":null} | Volve F（PDF有Site原文；无后缀文本须用锁定井场或人工确认）。 | site当前为“V olve F”，有异常空格；原始compass参数Site=Volve F。当前值未自动修正。 |
+| 井 | compass:base:header 第8行 第1列标签：Well / F-1；pdf:page:4:text 文本第8行：Well Name: 15/9-F-1, F-1 A, F-1 B | {"well":"15/9-F-1, F-1 A, F-1 B"} | 报告内明确的Well=F-1；F-1、F-1 A、F-1 B须按各分报告井眼标题分别核定。 | 当前将多个身份拼成“15/9-F-1, F-1 A, F-1 B”；不能按此字符串创建一口井。 |
+| 井眼 | compass:base:header 第10行 第1列标签：Wellbore / F-1；pdf:page:4:text 文本第17行：Wellbore Name 15/9-F-1 15/9-F-1 A 15/9-F-1 B | {"wellbore":""} | 分报告识别F-1、F-1 A、F-1 B；第150页明确Well=F-1、Wellbore=F-1 B。 | 当前wellbore为空且无轨迹提取对象，尚不能逐分支自动关联。不得用一个主井眼收容所有表。 |
+
+### 2.4 在四级导入时，本文件分别锁定什么
+
+这里说明现有表单和后端校验的处理规则，未执行四级上传测试。下级候选使用2.3的实际值；原文缺失或冲突不因入口已选定而变成“已正确解析”。
+
+| 导入入口 | 固定不可修改 | 可核对修改的下级 | 本文件仍需处理 |
+|---|---|---|---|
+| 区块 | 当前区块 | 井场、井、井眼 | 以2.3的候选分级核对；本文件有多个数据集时逐组确认。 |
+| 井场 | 当前井场及区块 | 井、井眼 | 不允许把原文候选改掉已选井场；原文归属冲突需换正确入口或核实识别。 |
+| 井 | 当前井、井场、区块 | 井眼 | 不把方案名/rev号建立为井眼；井眼为空的实际文件不能直接声称已有轨迹归属。 |
+| 井眼 | 当前井眼、井、井场、区块 | 无可修改的工程身份 | 原文明确的井眼与入口不一致会阻止确认；缺失身份仍需检查来源是否确属该井眼。 |
+
+文件选择后仅进行上传暂存和解析。表单两个确认框均勾选并提交后，confirmReview才解析或创建下级关系；名称/编码不是四个可任意改动的文本。后端以锁定的ID重新校验祖先归属。任何异常会使该确认事务回滚。本次没有执行该事务。
+
+### 2.5 本文件在文件管理八列中是什么
+
+| 文件管理列 | 本文件依据/候选 | 系统如何管理及当前限制 |
+|---|---|---|
+| 文件名称 | 归属尚未拆分，不能按拼接井名生成有效名称 | 这是名称模板，{N}须查询归属节点同用途已占用最大版次后生成，不是本次实际文件名；原始文件名仍保留用于溯源。 |
+| 工程层级 | 区块={"block": null, "block_code": "15/9"}；井场={"field": null, "site": "V olve F", "well_group": null}；井={"well": "15/9-F-1, F-1 A, F-1 B"}；井眼={"wellbore": ""} | 最终以已确认resolved_node_id为准，未确定井眼的文件不能写成井眼专属。 |
+| 文件用途 | 解析器原值=TRAJECTORY_REPORT；建议=多分支完井报告原件建议完井数据；拆出的测斜数据建议测斜数据，不能混为一个用途载荷 | 允许的五类为工程设计、测斜数据、钻井报表、固井数据、完井数据。TRAJECTORY_REPORT是解析器旧内部值，确认时必须转为允许用途。设计类前端会转ENGINEERING_REPORT；本批01/11是设计、12是实测，不能都因Survey字样归测斜。 |
+| 文件版次 | 本次没有数据库版次值；源业务修订=空值 | 同节点、同用途共享正整数版次序列，查MAX+1；不是每种格式各自从1开始，也不是原文rev号。存在相同SHA则复用已有版次。 |
+| 文件修订原因 | 本文件未自动形成修订原因输入值 | 原文变更原因与properties_json.revision_reason是不同字段。默认首次导入写首次导入，后续默认空；有原文原因也仍须填写确认，不声称已自动带入。文件行眼睛图标查看。 |
+| 文件状态 | 解析器usage_state=HISTORICAL；不等于用户文件状态 | 用户文件状态仅草稿DRAFT、启用ACTIVE、禁用FORBIDDEN。默认建议启用；业务修订内部HISTORICAL及轨迹当前/历史不能直接当文件状态。启用不表示当前计算一定引用它。 |
+| 文件格式 | pdf | 真实格式据魔数/读取器识别，representation_format保存来源格式。无后缀文本不是新井眼或无格式垃圾。 |
+| 操作 | 修改文件名称、导出文件、文件预览、状态修改、删除；工具栏导入/导出，修订原因查看 | 预览/原件下载的代码路径指向保留原件，解析内容查看是另一入口；本次未运行浏览器预览。改名不改变原件SHA或轨迹数值。禁用/删除须检查工程引用。 |
+
+### 2.6 本文件的文件版次、源修订和轨迹版本分别是什么
+
+| 版本事项 | 本文件实际值/结论 | 管理含义 |
+|---|---|---|
+| 源方案名 | 15/9-F-1 1 | 原名保留在engineering；不是工程节点名。 |
+| 源方案系列 | 15/9-F-1 1 | 相同井眼的不同场景仍可有不同方案系列。 |
+| 源业务修订号 |  | 原文rev/变更；不能直接当系统正整数文件版次。 |
+| 源报告版本字段 | 1.0 | 报告Version与方案修订及系统版次分开。 |
+| 源阶段 | ACTUAL | PLAN/PROTOTYPE/ACTUAL为源语义；当前自动注册把设计统一写PLAN。 |
+| 源测斜/导出日期 | {"survey_date":null,"extraction_date":null} | 数据/导出日期不是本系统上传日期，不能据导入顺序假定设计新旧。 |
+| 文件字节指纹 | 3702ac9c4ae9cb50cb43abe83498b55c03288cc64b1bc6f6cc518c3648db0dd1 | 同节点、同用途、相同SHA才复用文件身份；本批相同SHA编号=[] |
+| 本批文件关系 | 一份多井眼完井报告可保留一个井级原件，同时拆出各井眼数据关联；当前解析器尚未形成这些轨迹提取对象。不能把多分支资料强塞一个轨迹版本。 | 文件去重与轨迹几何指纹去重分别进行。 |
+| 轨迹可发布条件 | 原文有轨迹但当前提取0个；必须先解决多分支/区域数字格式解析并确定各井眼，当前不能声称可自动发布。 | 本次仅离线解析，未调用确认或发布。 |
+| 系统实际文件版次/数据版本/当前指针 | 未查询、未生成、未修改 | 不能给出虚构的v1/v2、source_id、node_id或当前标记。 |
+
+| 对象 | 存储/唯一性依据 | 与本文件的关系 |
+|---|---|---|
+| 原件及解析结果 | data_file.sha256；drilling_source_document；提取表drilling_source_extraction | 保留原始字节、全部来源结构、所选提取表及原始定位；不因系统名称变化重写原件。 |
+| 工程文件身份/版次 | drilling_engineering_file_identity：同node_id文件名唯一；同node_id+document_role+edition_no唯一；同node_id+document_role+SHA唯一 | 同井眼不同方案共享用途版次序列；PDF/DOCX/文本字节不同可各有版次。跨井眼可有相同内容，但应各自按所属井眼命名。 |
+| 几何与数据快照 | drilling_survey_version及station；drilling_trajectory_version | 指纹包含清洗后MD/INC/AZI、参考系和测量参数；设计还含design_nodes。同节点表与详细表归同一设计业务版本；不会因两个标签页分别发布。 |
+| 业务方案修订 | drilling_engineering_revision及revision_data | 自动注册按数据快照登记，空修订号回退DATA-v…；不能直接宣称已按源方案系列完整归档。 |
+| 当前计算指针 | drilling_trajectory_head：wellbore_id+trajectory_kind；工程发布head另存业务修订关联 | 设计与实钻分开。自动发布activate=true会选择新/复用版本；仅同SHA早退复用分支不主动恢复旧指针。当前值本次未读取。 |
+
+确认事务的实际次序：验证两个确认项及用途 → 验证导入固定层级 → 解析/创建确认的下级 → 写实体基础候选 → 导入有归属的靶区与测量 → 清洗并生成/复用轨迹快照、登记业务修订和当前指针 → 关联原件并保存人工文件元数据。confirmReview是事务入口，失败应回滚本次确认写入；此前已暂存的原件和解析记录不等于被物理删除。
+
+历史恢复通过轨迹表“切换版本”并确认，选择已保存的数据快照；不是改文件名称或文件版次。旧快照保留。切换后的工程引用/防碰计算由版本切换方法触发，本次没有执行恢复或验证计算结果。
+
+#### 2.6.1 与本批同井原件逐份比较
+
+这是原件/解析值比较表，未模拟数据库编号。修订号为空的不同场景不自动合并；相同修订号而不同点数/参考系也不直接认定为同一个数据快照。SHA短码仅用于扫读，完整指纹在各份报告。
+
+| 编号/原件说明 | 当前识别方案名 | 源阶段/修订号 | 源测斜日期 | 设计节点/详细点/实测点 | SHA前12位 |
+|---|---|---|---|---|---|
+| [15 15_F-1多井EOW报告.md](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/15_F-1多井EOW报告.md>) | 15/9-F-1 1 | ACTUAL / 空 | 空值 | 0 / 0 / 0 | 3702ac9c4ae9 |
+
+### 2.7 本文件这三方面仍未完成的内容
+
+| 方面 | 已核实缺口或限制 | 应处理方式（本次未实施） |
+|---|---|---|
+| 基本信息 | entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。 | 补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。 |
+| 版本传递 | SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。 | 源business_revision=空值、方案名=15/9-F-1 1虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。 |
+| 多井眼归属 | 拼接well、空wellbore和0个提取对象，不能让现有“多数据集分别关联”自动产生F-1/F-1A/F-1B的真实分支载荷。 | 先按分报告建立数据/身份边界；原件可归井级，多井眼数据分开关联。本次未构造补值。 |
+
+以上状态、唯一性和事务说明的实现依据：[文件身份约束](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/EngineeringFileIdentity.java>)；[文件版次和自动修订登记](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/EngineeringLibraryService.java>)；[确认/层级/发布链](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/SourceRegistryController.java>)；[导入弹窗实际提交字段](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/views/drilling/basic/survey/SourceUploadDialog.vue>)。
+
+版本与入库顺序：选定文件 → 当前解析器输出 → 逐文件确认层级/用途/修订信息和解析正确 → 确定井眼及所选提取表 → 校验清洗和参考系 → 建立或复用数据版本 → 更新对应设计/实钻当前指针。表结构存在、能够保存JSON、能够读取原文，都不等于上述确认事务已完成。
+
+## 3 已解析的基础字段及对应位置
+
+当前 `engineering_tables.basic` 共5个字段。定位列是同值原文候选；没有直接来源证据的项明确注明，不能用同值碰巧出现代替来源关联。
+
+| 字段 | 中文含义 | 实际解析值 | 同值原文定位 | 前端去向 |
+|---|---|---|---|---|
+| well | 井 | 15/9-F-1, F-1 A, F-1 B | pdf:page:4:text：Well Name: 15/9-F-1, F-1 A, F-1 B | 解析内容查看可显示；专用基础表无此列 |
+| coordinate_system | 大地坐标系 | EPSG:23031 | 读取器保留的参数证据：Geo Datum \| European 1950 - Mean Using Well Reference Point; Map Zone \| Zone 31N (0 E to 6 E) Using geodetic scale factor | 工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据 |
+| north_reference | 指北方向 | GRID_NORTH | 读取器保留的参数证据：North Reference \| Grid | 工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据 |
+| depth_datum | 深度基准 | Rotary Table @ 54,90m (Rotary Table) | 当前结果没有足够来源标记反向确定唯一单元格；见完整原文，不用别的井/同值单元格冒充来源。 | 工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据 |
+| meridian_convergence | 子午线收敛角（°） | -0 | 读取器保留的参数证据：Grid Convergence \| -0 | 工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据 |
+
+### 3.1 实体基础资料的另一条接收路径
+
+井眼基础数据和区块/井场/井的实体基础资料不是同一份对象。后者实际读取 `metadata.entity_basic.values`。不能只看到井眼basic字段就说实体基础资料已更新。
+
+本文件 `entity_basic.values` 为空：没有输出可直接交给实体基础资料更新方法的数据。工程身份确认仍可关联层级，但不能据此声称施工单位等实体字段已更新。
+
+### 3.2 四级基本信息逐字段对应当前页面
+
+下表按CatalogPage实际展示函数和井眼basicColumns列定义逐字段核对。“井实体基本信息”与“井眼基础数据”分开列出。区块/井场的授权用户和施工状态来自系统管理，不由文档随意覆盖；单井的坐标、海拔不得提升为区块/井场属性。空值仅表示本次解析输出为空，不能自动推断原件没有相关文字；已证实的原文漏项见第7节。
+
+#### 区块基本信息
+
+前端位置：工程项目管理 → 所选区块 → 基本信息标签页。
+
+| 页面字段 | 字段键 | 本文件实际解析候选 | 实体/业务接收路径 | 当前匹配结论 |
+|---|---|---|---|---|
+| 名称 | name | {"block": null, "block_code": "15/9"} | 经确认表单解析到resolved_block_id；名称/编码归属详见2.3，不属于entity_basic更新。 | 工程身份候选；本次未建立实体 |
+| 编码 | code | {"block": null, "block_code": "15/9"} | 经确认表单解析到resolved_block_id；名称/编码归属详见2.3，不属于entity_basic更新。 | 工程身份候选；本次未建立实体 |
+| 省份 | province | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.BLOCK.province → drilling_block.province | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 授权用户 | authorized_user | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 施工单位 | operator_name | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.BLOCK.operator_name → drilling_block.operator_name | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 位置 | location | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.BLOCK.location → drilling_block.location | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 所属构造 | structural_position | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.BLOCK.structural_position → drilling_block.structural_position | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 施工状态 | construction_status | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 是否启用 | enabled | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 说明 | description | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.BLOCK.description → drilling_block.description | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 资料状态 | status | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+
+#### 井场基本信息
+
+前端位置：工程项目管理 → 所选井场 → 基本信息标签页。
+
+| 页面字段 | 字段键 | 本文件实际解析候选 | 实体/业务接收路径 | 当前匹配结论 |
+|---|---|---|---|---|
+| 名称 | name | {"field": null, "site": "V olve F", "well_group": null} | 经确认表单解析到resolved_field_id；名称/编码归属详见2.3，不属于entity_basic更新。 | 工程身份候选；本次未建立实体 |
+| 编码 | code | {"field": null, "site": "V olve F", "well_group": null} | 经确认表单解析到resolved_field_id；名称/编码归属详见2.3，不属于entity_basic更新。 | 工程身份候选；本次未建立实体 |
+| 省份 | province | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.FIELD.province → drilling_field.province | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 授权用户 | authorized_user | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 施工单位 | operator_name | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.FIELD.operator_name → drilling_field.operator_name | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 位置 | location | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.FIELD.location → drilling_field.location | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 所属构造 | structural_position | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.FIELD.structural_position → drilling_field.structural_position | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 施工状态 | construction_status | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 是否启用 | enabled | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 说明 | description | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.FIELD.description → drilling_field.description | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 资料状态 | status | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+
+#### 井基本信息
+
+前端位置：工程项目管理 → 所选井 → 基本信息标签页。
+
+| 页面字段 | 字段键 | 本文件实际解析候选 | 实体/业务接收路径 | 当前匹配结论 |
+|---|---|---|---|---|
+| 井名 | name | {"well": "15/9-F-1, F-1 A, F-1 B"} | 经确认表单解析到resolved_well_id；名称/编码归属详见2.3，不属于entity_basic更新。 | 工程身份候选；本次未建立实体 |
+| 井号 | code | {"well": "15/9-F-1, F-1 A, F-1 B"} | 经确认表单解析到resolved_well_id；名称/编码归属详见2.3，不属于entity_basic更新。 | 工程身份候选；本次未建立实体 |
+| 井型 | well_type | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.WELL.well_type → drilling_well.well_type | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 井位置 | location | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.WELL.location → drilling_well.location | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 省份 | province | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | 井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。 | 当前自动实体更新未覆盖此显示字段 |
+| 井位坐标系 | coordinate_system | 井眼basic.coordinate_system=EPSG:23031（不等于井实体入库载荷） | 井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。 | 当前自动实体更新未覆盖此显示字段 |
+| 井口纵坐标（m） | wellhead_n | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | 井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。 | 当前自动实体更新未覆盖此显示字段 |
+| 井口横坐标（m） | wellhead_e | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | 井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。 | 当前自动实体更新未覆盖此显示字段 |
+| 井口垂深（m） | wellhead_tvd | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | 井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。 | 当前自动实体更新未覆盖此显示字段 |
+| 磁偏角（°） | magnetic_declination | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | 井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。 | 当前自动实体更新未覆盖此显示字段 |
+| 子午线收敛角（°） | meridian_convergence | 井眼basic.meridian_convergence=-0.0（不等于井实体入库载荷） | 井实体页面有该字段；此importEntityBasic方法没有同名写入分支，不能以井眼basic有值推定已更新。 | 当前自动实体更新未覆盖此显示字段 |
+| 作业单位 | operator_name | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.WELL.operator_name → drilling_well.operator_name | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 所属构造 | structural_position | 本次entity_basic该层该字段为空；不拿本井字段冒充区块/井场属性 | importEntityBasic读取entity_basic.values.WELL.structural_position → drilling_well.structural_position | 导入方法有此字段，但本文件未输出对应实体载荷 |
+| 施工状态 | well_status | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 资料状态 | status | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+
+#### 井眼基本信息
+
+前端位置：工程项目管理 → 所选井眼上方公共资料及“基础数据”标签页。
+
+| 页面字段 | 字段键 | 本文件实际解析候选 | 实体/业务接收路径 | 当前匹配结论 |
+|---|---|---|---|---|
+| 井眼名称 | name | {"wellbore": ""} | 经确认表单解析到resolved_wellbore_id；名称/编码归属详见2.3，不属于entity_basic更新。 | 工程身份候选；本次未建立实体 |
+| 井眼编码 | code | {"wellbore": ""} | 经确认表单解析到resolved_wellbore_id；名称/编码归属详见2.3，不属于entity_basic更新。 | 工程身份候选；本次未建立实体 |
+| 施工状态 | engineering_status | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 资料状态 | status | 不由文档解析替代操作者/工程状态决定 | 本次未确认状态；新建节点的UNPLANNED/启用等是程序默认值，不是原文解析值。 | 系统管理值，不能用PARSED代替启用或已钻状态 |
+| 项目名称 | project_name | 空值 | engineering_tables.basic.project_name；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 施工单位 | operator_name | 空值 | engineering_tables.basic.operator_name；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 工程师 | engineer | 空值 | engineering_tables.basic.engineer；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 井型 | well_type | 空值 | engineering_tables.basic.well_type；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 井别 | well_category | 空值 | engineering_tables.basic.well_category；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 地理位置 | location | 空值 | engineering_tables.basic.location；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 构造位置 | structural_position | 空值 | engineering_tables.basic.structural_position；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 设计井深 | design_depth_m | 空值 | engineering_tables.basic.design_depth_m；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 设计垂深 | design_tvd_m | 空值 | engineering_tables.basic.design_tvd_m；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 完井井深 | actual_depth_m | 空值 | engineering_tables.basic.actual_depth_m；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 大地坐标系 | coordinate_system | EPSG:23031 | engineering_tables.basic.coordinate_system；正式关联后工程表接口从来源JSON/版本reference读取。 | 有同名基础表列；未实测前端/落库 |
+| 指北方向 | north_reference | GRID_NORTH | engineering_tables.basic.north_reference；正式关联后工程表接口从来源JSON/版本reference读取。 | 有同名基础表列；未实测前端/落库 |
+| 深度基准 | depth_datum | Rotary Table @ 54,90m (Rotary Table) | engineering_tables.basic.depth_datum；正式关联后工程表接口从来源JSON/版本reference读取。 | 有同名基础表列；未实测前端/落库 |
+| 地面海拔 | elevation | 空值 | engineering_tables.basic.elevation；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 补心海拔 | kelly_bushing_elevation_m | 空值 | engineering_tables.basic.kelly_bushing_elevation_m；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 井口纵坐标 X | north | 空值 | engineering_tables.basic.north；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 井口横坐标 Y | east | 空值 | engineering_tables.basic.east；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 井底纵坐标 X | well_bottom_north | 空值 | engineering_tables.basic.well_bottom_north；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 井底横坐标 Y | well_bottom_east | 空值 | engineering_tables.basic.well_bottom_east；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 子午线收敛角 | meridian_convergence | -0.0 | engineering_tables.basic.meridian_convergence；正式关联后工程表接口从来源JSON/版本reference读取。 | 有同名基础表列；未实测前端/落库 |
+| 磁偏角 | magnetic_declination | 空值 | engineering_tables.basic.magnetic_declination；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 补心距 | kelly_height | 空值 | engineering_tables.basic.kelly_height；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+| 口袋长度 | pocket_length | 空值 | engineering_tables.basic.pocket_length；正式关联后工程表接口从来源JSON/版本reference读取。 | 前端有列，本次解析未供值 |
+
+### 3.3 基本信息的更新与版本恢复边界
+
+entity_basic更新的是区块/井场/井的当前主资料字段，importEntityBasic没有为每个基本资料字段创建与轨迹快照一一对应的历史版本。轨迹切换也未显示会回滚这些主资料；因此不能把“轨迹可切换”说成“全部基础资料可按原文恢复”。井眼basic查询还会按source_id顺序合并可见来源，以所选/当前轨迹参考修订部分坐标基准，再合并井眼reference_json.engineering_basic的人工值；来源JSON中的值与实体表当前值可能不同。本文件哪些字段会有这种差别已在3.2列出。
+
+地面海拔elevation、补心海拔kelly_bushing_elevation_m、补心距kelly_height与深度基准高程depth_datum_elevation_m分别核对，不能互相代填。工程师、项目名称、井别即使保留在井metadata或井眼basic，也不代表当前井实体页面有同名展示项；3.2按现有页面列出，3节开头保留本文件实际完整basic值。
+
+本节页面清单依据：[四级页面与编辑表单](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/views/drilling/basic/CatalogPage.vue>)；[井眼基础列](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/utils/appendixTables.js>)；[实体基本资料接收和查询合并](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/EngineeringTableService.java>)。
+
+## 4 已解析的业务表和全部记录
+
+| 数据组 | 记录数 | 对应前端位置 | 确认后接收位置（本次未执行） |
+|---|---|---|---|
+| 靶区数据 | 0 | 工程项目管理 → 区块 → 井场 → 井 → 井眼 → 靶区数据 | 确认后 importTargets → drilling_target.geometry_json；必须具有 name。 |
+| 设计轨道节点数据 | 0 | 工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道节点数据 | 确认后保存至轨迹版本 reference_json.design_nodes，与设计详细点共用业务版本。 |
+| 设计轨道详细数据 | 0 | 工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据 | 确认所选提取表并通过参考系/清洗校验后 → drilling_survey_version、drilling_trajectory_version 和测点表。 |
+| 实际轨迹测斜数据 | 0 | 工程项目管理 → 区块 → 井场 → 井 → 井眼 → 实际轨迹测斜数据 | 确认所选提取表并通过参考系/清洗校验后 → drilling_survey_version、drilling_trajectory_version 和测点表。 |
+| 实钻轨迹入靶数据 | 0 | 工程项目管理 → 区块 → 井场 → 井 → 井眼 → 实钻轨迹入靶数据 | importActualTargets → drilling_trajectory_target_point（井眼和实钻版本必须已确定）。 |
+
+### 4.1 靶区数据
+
+当前组为0；不能据此断言163页原件无相关内容。已确认的原文漏项列在第7节，未确认内容保留原文待核查。
+
+本次输出为0条。
+
+### 4.2 设计轨道节点数据
+
+当前组为0；不能据此断言163页原件无相关内容。已确认的原文漏项列在第7节，未确认内容保留原文待核查。
+
+本次输出为0条。
+
+### 4.3 设计轨道详细数据
+
+当前组为0；不能据此断言163页原件无相关内容。已确认的原文漏项列在第7节，未确认内容保留原文待核查。
+
+本次输出为0条。
+
+### 4.4 实际轨迹测斜数据
+
+原文有多井测斜/坐标表和误差表，但当前没有形成对应业务轨迹；属于漏解析，见第7节和第150页截图。
+
+本次输出为0条。
+
+### 4.5 实钻轨迹入靶数据
+
+当前组为0；不能据此断言163页原件无相关内容。已确认的原文漏项列在第7节，未确认内容保留原文待核查。
+
+本次输出为0条。
+
+## 5 轨迹列如何解析和清洗
+
+本文件没有形成轨迹提取表。原因须按第7节逐项判断；0条不自动意味着原文没有轨迹。
+
+## 6 其他已解析但需要区分用途的数据
+
+### 报告信息 `compass:base:header`
+
+此段的records已被源文档读取器解析，但不能因此认定已进入专用工程参数或业务表。
+
+| 序号 | 名称 `name` | value `value` | 原件页 `source_page` |
+|---|---|---|---|
+| 1 | Company | Norway | 107 |
+| 2 | Local Co-ordinate Reference | Site Volve F | 107 |
+| 3 | Project | SLEIPNER | 107 |
+| 4 | TVD Reference | Rotary Table @ 54,90m (Rotary Table) | 107 |
+| 5 | Site | Volve F | 107 |
+| 6 | MD Reference | Rotary Table @ 54,90m (Rotary Table) | 107 |
+| 7 | Well | F-1 | 107 |
+| 8 | North Reference | Grid | 107 |
+| 9 | Wellbore | F-1 | 107 |
+| 10 | Survey Calculation Method | Minimum Curvature | 107 |
+| 11 | Design | F-1 | 107 |
+| 12 | Database | Production EDM P246N | 107 |
+
+### 坐标体系 `compass:base:project`
+
+此段的records已被源文档读取器解析，但不能因此认定已进入专用工程参数或业务表。
+
+| 序号 | 名称 `name` | value `value` | 原件页 `source_page` |
+|---|---|---|---|
+| 1 | Map System | Universal Transverse Mercator | 107 |
+| 2 | System Datum | Mean Sea Level | 107 |
+| 3 | Geo Datum | European 1950 - Mean Using Well Reference Point | 107 |
+| 4 | Map Zone | Zone 31N (0 E to 6 E) Using geodetic scale factor | 107 |
+
+### 井场信息 `compass:base:site`
+
+此段的records已被源文档读取器解析，但不能因此认定已进入专用工程参数或业务表。
+
+| 序号 | 名称 `name` | value `value` | 原件页 `source_page` |
+|---|---|---|---|
+| 1 | Site Position |  | 107 |
+| 2 | Northing | 6 478 563,53 m | 107 |
+| 3 | Latitude | 58° 26' 29,807 N | 107 |
+| 4 | From | Map | 107 |
+| 5 | Easting | 435 050,02 m | 107 |
+| 6 | Longitude | 1° 53' 14,929 E | 107 |
+| 7 | Position Uncertainty | 0,00 m | 107 |
+| 8 | Slot Radius | 13,200 in | 107 |
+| 9 | Grid Convergence | -0,95 ° | 107 |
+
+### 井信息 `compass:base:well`
+
+此段的records已被源文档读取器解析，但不能因此认定已进入专用工程参数或业务表。
+
+| 序号 | 名称 `name` | value `value` | 原件页 `source_page` |
+|---|---|---|---|
+| 1 | Northing | 6 478 566,69 m | 107 |
+| 2 | Latitude | 58° 26' 29,907 N | 107 |
+| 3 | Easting | 435 046,49 m | 107 |
+| 4 | Longitude | 1° 53' 14,707 E | 107 |
+| 5 | Wellhead Depth | 91,00 m | 107 |
+| 6 | Water Depth | 91,00 m | 107 |
+
+### 方案信息 `compass:base:design`
+
+此段的records已被源文档读取器解析，但不能因此认定已进入专用工程参数或业务表。
+
+| 序号 | 名称 `name` | value `value` | 原件页 `source_page` |
+|---|---|---|---|
+| 1 | Audit Notes |  | 107 |
+| 2 | Version | 1.0 | 107 |
+| 3 | Phase | ACTUAL | 107 |
+| 4 | Tie On Depth | 145,90 | 107 |
+
+### 随钻/工程测量数据
+
+本次读取器另输出0条business_measurements，问题0项。这些记录可能含已有轨迹/二维曲线的重复投影，条数不等于新的实钻测点数；不是仅因存在MD/TVD就声称有真正MWD传感器通道。
+
+## 7 原文未解析和已解析未匹配的逐项缺口
+
+以下“后续应处理”仅描述修复方向，没有冒充当前已实现。字段空白但原文没给明确值的情况单列，不计作已发现的漏解析。
+
+### 7.1 多井报告中的测斜表全部未形成轨迹
+
+| 核对项 | 结论 |
+|---|---|
+| 类别 | 原文有但未解析为业务轨迹 |
+| 原文位置和内容 | PDF第107–115、123–131、139–151页包含多井测斜/坐标表；第150页首点198,50/0,00/0,00/198,50，绝对北坐标6 478 566,69，东坐标435 046,49 |
+| 当前输出 | trajectories=[]；survey=[]；business_measurements.records=[] |
+| 系统应对应位置 | 各井眼 → 实际轨迹测斜数据 |
+| 原因或边界 | 同一PDF拼接多个报告，且采用小数逗号、空格千位分组；当前Compass单报告识别未产生这些业务表。不能把PARSED等同已导入测斜数据。 |
+| 后续应处理 | 按报告/井眼边界拆分，按原文区域设置读取小数，再匹配逐测点列；每个分支分别人工确认。 |
+
+### 7.2 原文误差传播表没有进入不确定性数据
+
+| 核对项 | 结论 |
+|---|---|
+| 类别 | 原文有但未解析为误差数据 |
+| 原文位置和内容 | PDF第146–149页；第146页明确Output errors are at: 2.45 sigma，并列Highside Error/Bias、Lateral Error/Bias、Vertical Error/Bias、Semi-major/Semi-minor Error、Tool |
+| 当前输出 | 只保留逐页原文，未形成来源协方差或不确定性记录 |
+| 系统应对应位置 | 轨迹误差参数/误差椭球来源数据 |
+| 原因或边界 | 既未解析多级误差表头，也未绑定每个MD的工具和误差值；原文2.45sigma尚未进入业务参数，不能将半轴直接当协方差。 |
+| 后续应处理 | 按原文2.45sigma及轴方向识别表头、偏差与误差，再做有依据的转换；不虚构协方差。 |
+
+### 7.3 多井标题没有拆为独立井眼
+
+| 核对项 | 结论 |
+|---|---|
+| 类别 | 已解析但层级含混 |
+| 原文位置和内容 | 封面/正文同时涉及15/9-F-1、F-1 A、F-1 B；第150页明确Well=F-1，Wellbore=F-1 B |
+| 当前输出 | engineering.well=15/9-F-1, F-1 A, F-1 B；wellbore为空；site=V olve F |
+| 系统应对应位置 | 区块/井场/井/井眼关系 |
+| 原因或边界 | 多个身份被拼在一个字段，且V olve F带异常空格。 |
+| 后续应处理 | 按章节拆分子数据集；不要把拼接字符串或方案名建成井/井眼。 |
+
+## 8 原文所有块的处理清单
+
+每个原始表格、正文块、图像都列出处理状态。保留原文但没有对应业务表的内容，不能写成“已全部解析匹配”。套管等明确不纳入本系统的内容也不算漏解析。
+
+| 定位 | 原文标题 | 形式/语义 | 原始行或记录数 | 本次处理状态 |
+|---|---|---|---|---|
+| compass:base:header | 报告信息 | TABLE/BASE_DATA | 12 | 原表已抽取；未证明整表已经匹配到业务表 |
+| compass:base:project | 坐标体系 | TABLE/BASE_DATA | 4 | 原表已抽取；未证明整表已经匹配到业务表 |
+| compass:base:site | 井场信息 | TABLE/BASE_DATA | 9 | 原表已抽取；未证明整表已经匹配到业务表 |
+| compass:base:well | 井信息 | TABLE/BASE_DATA | 6 | 原表已抽取；未证明整表已经匹配到业务表 |
+| compass:base:wellbore | 井眼信息 | TABLE/BASE_DATA | 2 | 原表已抽取；未证明整表已经匹配到业务表 |
+| compass:base:design | 方案信息 | TABLE/BASE_DATA | 4 | 原表已抽取；未证明整表已经匹配到业务表 |
+| compass:magnetics | 磁场参数 / Magnetics | TABLE/MAGNETICS | 2 | 来源段已提取；专用业务映射见缺口表 |
+| compass:vertical_section | 垂直剖面基准 / Vertical Section | TABLE/VERTICAL_SECTION | 2 | 来源段已提取；专用业务映射见缺口表 |
+| compass:tools | 测斜工具分段 / Survey Program | TABLE/TOOL_PROGRAM | 2 | 仅表头/原表，未形成工具分段records |
+| compass:survey | 实钻测斜数据 / Survey | TABLE/SURVEY_STATIONS | 2 | 原表已抽取；未证明整表已经匹配到业务表 |
+| compass:casing | 套管点 / Casing Points | TABLE/CASING | 2 | 业务范围明确排除：套管；不计为解析失败 |
+| pdf:page:1:text | 第1页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:2:text | 第2页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:3:text | 第3页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:4:text | 第4页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:5:text | 第5页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:6:text | 第6页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:7:text | 第7页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:8:text | 第8页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:9:text | 第9页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:10:text | 第10页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:11:text | 第11页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:12:text | 第12页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:13:text | 第13页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:14:text | 第14页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:15:text | 第15页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:16:text | 第16页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:17:text | 第17页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:18:text | 第18页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:19:text | 第19页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:20:text | 第20页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:21:text | 第21页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:22:text | 第22页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:23:text | 第23页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:24:text | 第24页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:25:text | 第25页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:26:text | 第26页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:27:text | 第27页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:28:text | 第28页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:29:text | 第29页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:30:text | 第30页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:31:text | 第31页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:32:text | 第32页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:33:text | 第33页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:34:text | 第34页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:35:text | 第35页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:36:text | 第36页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:37:text | 第37页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:38:text | 第38页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:39:text | 第39页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:40:text | 第40页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:41:text | 第41页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:42:text | 第42页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:43:text | 第43页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:44:text | 第44页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:45:text | 第45页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:46:text | 第46页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:47:text | 第47页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:48:text | 第48页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:49:text | 第49页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:50:text | 第50页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:51:text | 第51页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:52:text | 第52页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:53:text | 第53页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:54:text | 第54页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:55:text | 第55页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:56:text | 第56页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:57:text | 第57页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:58:text | 第58页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:59:text | 第59页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:60:text | 第60页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:61:text | 第61页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:62:text | 第62页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:63:text | 第63页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:64:text | 第64页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:65:text | 第65页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:66:text | 第66页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:67:text | 第67页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:68:text | 第68页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:69:text | 第69页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:70:text | 第70页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:71:text | 第71页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:72:text | 第72页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:73:text | 第73页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:74:text | 第74页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:75:text | 第75页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:76:text | 第76页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:77:text | 第77页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:78:text | 第78页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:79:text | 第79页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:80:text | 第80页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:81:text | 第81页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:82:text | 第82页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:83:text | 第83页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:84:text | 第84页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:85:text | 第85页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:86:text | 第86页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:87:text | 第87页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:88:text | 第88页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:89:text | 第89页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:90:text | 第90页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:91:text | 第91页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:92:text | 第92页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:93:text | 第93页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:94:text | 第94页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:95:text | 第95页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:96:text | 第96页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:97:text | 第97页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:98:text | 第98页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:99:text | 第99页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:100:text | 第100页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:101:text | 第101页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:102:text | 第102页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:103:text | 第103页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:104:text | 第104页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:105:text | 第105页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:106:text | 第106页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:107:text | 第107页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:108:text | 第108页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:109:text | 第109页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:110:text | 第110页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:111:text | 第111页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:112:text | 第112页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:113:text | 第113页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:114:text | 第114页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:115:text | 第115页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:116:text | 第116页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:117:text | 第117页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:118:text | 第118页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:119:text | 第119页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:120:text | 第120页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:121:text | 第121页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:122:text | 第122页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:123:text | 第123页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:124:text | 第124页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:125:text | 第125页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:126:text | 第126页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:127:text | 第127页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:128:text | 第128页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:129:text | 第129页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:130:text | 第130页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:131:text | 第131页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:132:text | 第132页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:133:text | 第133页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:134:text | 第134页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:135:text | 第135页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:136:text | 第136页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:137:text | 第137页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:138:text | 第138页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:139:text | 第139页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:140:text | 第140页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:141:text | 第141页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:142:text | 第142页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:143:text | 第143页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:144:text | 第144页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:145:text | 第145页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:146:text | 第146页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:147:text | 第147页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:148:text | 第148页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:149:text | 第149页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:150:text | 第150页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:151:text | 第151页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:152:text | 第152页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:153:text | 第153页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:154:text | 第154页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:155:text | 第155页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:156:text | 第156页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:157:text | 第157页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:158:text | 第158页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:159:text | 第159页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:160:text | 第160页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:161:text | 第161页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:162:text | 第162页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+| pdf:page:163:text | 第163页原文 | TEXT/TEXT | 0 | 正文已抽取；不等于其中每个业务字段均已解析 |
+
+完整原文已逐块保留：[查看所有原文和表格](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/逐文件核查证据/15/逐块原文.md>)。原图保持在源文件中，不向正文数值表虚构图像读数。
+
+![原文第107页](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/逐文件核查证据/15/原文第107页.png>)
+
+![原文第146页](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/逐文件核查证据/15/原文第146页.png>)
+
+![原文第150页](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/逐文件核查证据/15/原文第150页.png>)
+
+## 9 本份文件的可复核证据
+
+| 证据 | 链接 |
+|---|---|
+| 原件 | [MUD_LOG_REPORT_15-9-F-1_15-9-F-1 A_15-9-F-1 B.pdf](</Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_logs_pr_WELL/15_9-F-1/14.DIV.REPORTS/MUD_LOG_REPORT_15-9-F-1_15-9-F-1 A_15-9-F-1 B.pdf>) |
+| 未清洗结构（全部块/单元格） | [未清洗原文结构.json](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/逐文件核查证据/15/未清洗原文结构.json>) |
+| 当前解析器原始返回（未经本报告补值） | [当前解析器完整输出.json](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/逐文件核查证据/15/当前解析器完整输出.json>) |
+| 现有清洗函数输出及全部问题 | [轨迹清洗结果.json](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/逐文件核查证据/15/轨迹清洗结果.json>) |
+| 逐项缺口 | [逐项缺口.json](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/逐文件核查证据/15/逐项缺口.json>) |
+| 运行时间及前后原件指纹 | [本次运行.json](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/逐文件核查证据/15/本次运行.json>) |
+| 基本信息/四级归属/文件版本专项核查 | [基本信息层级版本核查.json](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/逐文件核查证据/15/基本信息层级版本核查.json>) |
+
+## 10 自检范围和实现依据
+
+已完成：用实际原件重跑当前读取器、单独读取未清洗结构、逐列核对前端白名单、列出完整业务输出和清洗记录、列明漏项/语义冲突、确认原件SHA-256未改变。未执行：上传、确认关联、发布、数据库写入、修改解析规则。上述未执行项不能从本报告推断为已通过。
+
+当前接收关系依据：[解析入口](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/adapters/source_documents.py>)；[业务表匹配](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/adapters/engineering_tables.py>)；[解析内容接口](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/SourceParsedDataController.java>)；[前端真实列定义](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/utils/appendixTables.js>)；[正式业务接收方法](</Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-java/ruoyi-admin/src/main/java/com/ruoyi/web/controller/drilling/EngineeringTableService.java>)。

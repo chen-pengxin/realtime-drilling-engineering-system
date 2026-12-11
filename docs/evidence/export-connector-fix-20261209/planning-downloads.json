@@ -1,0 +1,37 @@
+[
+  {
+    "label": "工程设计报告 ZIP",
+    "file": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/export-connector-fix-20261209/再规划-模拟区块C-井组01-12_工程设计_再规划.zip",
+    "failure": null
+  },
+  {
+    "label": "工程设计报告 Word",
+    "file": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/export-connector-fix-20261209/再规划-模拟区块C-井组01-12_工程设计_再规划.docx",
+    "failure": null
+  },
+  {
+    "label": "工程设计报告 PDF",
+    "file": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/export-connector-fix-20261209/再规划-模拟区块C-井组01-12_工程设计_再规划.pdf",
+    "failure": null
+  },
+  {
+    "label": "工程设计报告 Excel",
+    "file": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/export-connector-fix-20261209/再规划-模拟区块C-井组01-12_工程设计_再规划.xlsx",
+    "failure": null
+  },
+  {
+    "label": "轨道表 CSV",
+    "file": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/export-connector-fix-20261209/再规划-trajectory-plan.csv",
+    "failure": null
+  },
+  {
+    "label": "轨道 WITSML",
+    "file": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/export-connector-fix-20261209/再规划-trajectory-plan.witsml",
+    "failure": null
+  },
+  {
+    "label": "当前轨迹图 PNG",
+    "file": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/export-connector-fix-20261209/再规划-轨迹三维视图.png",
+    "failure": null
+  }
+]

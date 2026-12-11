@@ -226,7 +226,8 @@ def test_internal_read_endpoint_returns_resumable_live_file_results(directory):
     import os
     source=directory/'survey.csv';source.write_bytes(csv_bytes([100]))
     payload=local_payload(directory);payload['includeArrivalMetadata']=True
-    headers={'X-Connector-Token':os.getenv('DRILLING_CONNECTOR_TOKEN','')}
+    headers={'X-Connector-Token':os.getenv('DRILLING_CONNECTOR_TOKEN',''),
+             'X-Algorithm-Token':os.getenv('DRILLING_SERVICE_TOKEN','')}
     client=TestClient(app)
     first=client.post('/internal/connectors/read',json=payload,headers=headers)
     assert first.status_code==200

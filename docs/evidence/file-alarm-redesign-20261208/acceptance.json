@@ -1,0 +1,395 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "date": "2026-12-08",
+  "java_tests": {
+    "tests": 303,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 21
+  },
+  "frontend_tests": {
+    "passed": 165,
+    "failed": 0
+  },
+  "algorithm_tests": {
+    "passed": 56
+  },
+  "frontend_production_build": "passed",
+  "production_migration": {
+    "migrations": [
+      {
+        "version_code": "V102_INCIDENT_LOGS",
+        "status": "APPLIED"
+      },
+      {
+        "version_code": "V103_FILE_METADATA",
+        "status": "APPLIED"
+      },
+      {
+        "version_code": "V103_FILE_TABLES",
+        "status": "APPLIED"
+      }
+    ],
+    "file_tables": [
+      {
+        "TABLE_NAME": "data_file"
+      },
+      {
+        "TABLE_NAME": "drilling_file_data_source"
+      },
+      {
+        "TABLE_NAME": "drilling_file_parse_cache"
+      },
+      {
+        "TABLE_NAME": "drilling_file_purpose"
+      }
+    ],
+    "old_tables": [],
+    "counts": [
+      {
+        "files": 1446,
+        "purposes": 1433,
+        "sources": 0,
+        "cached": 0
+      }
+    ],
+    "quality_alarms": [
+      {
+        "n": 0
+      }
+    ]
+  },
+  "protected_data_checks": [
+    {
+      "table": "drilling_block",
+      "unchanged": true,
+      "before": {
+        "count": 13,
+        "sha256": "8f29b206ee4a25beb41fc286e3cab522f9879685718ae45922143ec61dbeed8c"
+      },
+      "after": {
+        "count": 13,
+        "sha256": "8f29b206ee4a25beb41fc286e3cab522f9879685718ae45922143ec61dbeed8c"
+      }
+    },
+    {
+      "table": "drilling_well_group",
+      "unchanged": true,
+      "before": {
+        "count": 60,
+        "sha256": "a16d04b59a710d87bd4b315ee6ff62d35671c5b6c06bede096c9abcd0867496f"
+      },
+      "after": {
+        "count": 60,
+        "sha256": "a16d04b59a710d87bd4b315ee6ff62d35671c5b6c06bede096c9abcd0867496f"
+      }
+    },
+    {
+      "table": "drilling_well",
+      "unchanged": true,
+      "before": {
+        "count": 514,
+        "sha256": "4a811435b3cb65fd79177c6f9acd7b71e68cf2f8626693c128a509ae79ef6b68"
+      },
+      "after": {
+        "count": 514,
+        "sha256": "4a811435b3cb65fd79177c6f9acd7b71e68cf2f8626693c128a509ae79ef6b68"
+      }
+    },
+    {
+      "table": "drilling_wellbore",
+      "unchanged": true,
+      "before": {
+        "count": 564,
+        "sha256": "fab37a64f44c8c907702176fe47da50b5a1eb0b2acb40ab95064a9ce2d376461"
+      },
+      "after": {
+        "count": 564,
+        "sha256": "fab37a64f44c8c907702176fe47da50b5a1eb0b2acb40ab95064a9ce2d376461"
+      }
+    },
+    {
+      "table": "drilling_well_group_wellbore",
+      "unchanged": true,
+      "before": {
+        "count": 2738,
+        "sha256": "04f34bb6129c545a4eb2f1d25a4046f448a352e97e4c2b4846735ecab9334ad2"
+      },
+      "after": {
+        "count": 2738,
+        "sha256": "04f34bb6129c545a4eb2f1d25a4046f448a352e97e4c2b4846735ecab9334ad2"
+      }
+    },
+    {
+      "table": "drilling_wellbore_basic",
+      "unchanged": true,
+      "before": {
+        "count": 443,
+        "sha256": "4e32bdea09b804b28d7380e88d41129dbeba241db99300d82d8bbd881c76e9c3"
+      },
+      "after": {
+        "count": 443,
+        "sha256": "4e32bdea09b804b28d7380e88d41129dbeba241db99300d82d8bbd881c76e9c3"
+      }
+    },
+    {
+      "table": "drilling_target",
+      "unchanged": true,
+      "before": {
+        "count": 2065,
+        "sha256": "8998fe3491728d9e4d7d8bee0a51f530cec907688f026ef3caa092f323100181"
+      },
+      "after": {
+        "count": 2065,
+        "sha256": "8998fe3491728d9e4d7d8bee0a51f530cec907688f026ef3caa092f323100181"
+      }
+    },
+    {
+      "table": "drilling_design_node",
+      "unchanged": true,
+      "before": {
+        "count": 2588,
+        "sha256": "f7869696e2e480610fad734e31bd6bfdfc909aaa62762f536499b25fdf4c549c"
+      },
+      "after": {
+        "count": 2588,
+        "sha256": "f7869696e2e480610fad734e31bd6bfdfc909aaa62762f536499b25fdf4c549c"
+      }
+    },
+    {
+      "table": "drilling_trajectory_head",
+      "unchanged": true,
+      "before": {
+        "count": 1002,
+        "sha256": "0781ba678567325dd8273f7c36df1a78e8aed8dd8dfe0c54853edc52761dd0e7"
+      },
+      "after": {
+        "count": 1002,
+        "sha256": "0781ba678567325dd8273f7c36df1a78e8aed8dd8dfe0c54853edc52761dd0e7"
+      }
+    },
+    {
+      "table": "drilling_trajectory_version",
+      "unchanged": true,
+      "before": {
+        "count": 1167,
+        "sha256": "b1a7ddbe9522bf30fc80db3e38c2a430361f4cf66f62a54b50373024fc01bb66"
+      },
+      "after": {
+        "count": 1167,
+        "sha256": "b1a7ddbe9522bf30fc80db3e38c2a430361f4cf66f62a54b50373024fc01bb66"
+      }
+    },
+    {
+      "table": "drilling_trajectory_revision",
+      "unchanged": true,
+      "before": {
+        "count": 1167,
+        "sha256": "457d99c50f86c7366a559318d81c0f8244f454f6c6b9305f7cdf97a4d6f649d4"
+      },
+      "after": {
+        "count": 1167,
+        "sha256": "457d99c50f86c7366a559318d81c0f8244f454f6c6b9305f7cdf97a4d6f649d4"
+      }
+    },
+    {
+      "table": "drilling_trajectory_provenance",
+      "unchanged": true,
+      "before": {
+        "count": 10,
+        "sha256": "5a4ca503e9698e6be80834dc545de02f4b3b632396ae68cb316fe562ef31f435"
+      },
+      "after": {
+        "count": 10,
+        "sha256": "5a4ca503e9698e6be80834dc545de02f4b3b632396ae68cb316fe562ef31f435"
+      }
+    },
+    {
+      "table": "drilling_trajectory_target_point",
+      "unchanged": true,
+      "before": {
+        "count": 468,
+        "sha256": "29f843ab3ebba87d61557fcbf92052e57e37a8bd839e4ded6be865c541d8456d"
+      },
+      "after": {
+        "count": 468,
+        "sha256": "29f843ab3ebba87d61557fcbf92052e57e37a8bd839e4ded6be865c541d8456d"
+      }
+    },
+    {
+      "table": "drilling_engineering_config",
+      "unchanged": true,
+      "before": {
+        "count": 39,
+        "sha256": "712ae11ada6b632d7a59fc3fb31e2a7eacba3cf7cc89f2c156f9c00aba0e1d84"
+      },
+      "after": {
+        "count": 39,
+        "sha256": "712ae11ada6b632d7a59fc3fb31e2a7eacba3cf7cc89f2c156f9c00aba0e1d84"
+      }
+    },
+    {
+      "table": "drilling_neighbor_selection",
+      "unchanged": true,
+      "before": {
+        "count": 433,
+        "sha256": "4961f537dc5ef8a4be8e8b5147ad7889cafe0a4559d463a357b531f07ccae19d"
+      },
+      "after": {
+        "count": 433,
+        "sha256": "4961f537dc5ef8a4be8e8b5147ad7889cafe0a4559d463a357b531f07ccae19d"
+      }
+    },
+    {
+      "table": "drilling_bha_run",
+      "unchanged": true,
+      "before": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "after": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "table": "drilling_formation",
+      "unchanged": true,
+      "before": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "after": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "table": "drilling_bit",
+      "unchanged": true,
+      "before": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "after": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "table": "drilling_motor",
+      "unchanged": true,
+      "before": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "after": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "table": "drilling_stabilizer",
+      "unchanged": true,
+      "before": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "after": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "table": "drilling_mud_property",
+      "unchanged": true,
+      "before": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "after": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "table": "drilling_time",
+      "unchanged": true,
+      "before": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "after": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "table": "drilling_daily_log",
+      "unchanged": true,
+      "before": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "after": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "table": "drilling_trajectory_station",
+      "unchanged": true,
+      "before": {
+        "Table": "ry.drilling_trajectory_station",
+        "Checksum": 1714769268,
+        "count": 3258609
+      },
+      "after": {
+        "Table": "ry.drilling_trajectory_station",
+        "Checksum": 1714769268,
+        "count": 3258609
+      }
+    },
+    {
+      "table": "file_originals",
+      "unchanged": true,
+      "before": {
+        "count": 1446,
+        "sha256": "f4c7f92c6bed0943a14d9207342de584f0f968bed1ca26c530fef57fbd83d7ff"
+      },
+      "after": {
+        "count": 1446,
+        "sha256": "f4c7f92c6bed0943a14d9207342de584f0f968bed1ca26c530fef57fbd83d7ff"
+      }
+    }
+  ],
+  "quarantine": {
+    "invalid_count": 2,
+    "out_of_order_count": 1,
+    "replay_duplicate_count": 1,
+    "committed_new_points": 1,
+    "persisted_version_id": 2511,
+    "persistence_status": "COMMITTED"
+  },
+  "test_cleanup": {
+    "removed_databases": [
+      "drilling_file_verify_20261208",
+      "drilling_file_verify_bootstrap_20261208",
+      "drilling_file_verify_migration_20261208"
+    ],
+    "isolated_services_stopped": true,
+    "test_uploads_physically_deleted": true,
+    "production_test_wells": 0
+  },
+  "limitations": [
+    "非管理员跨井组共享文件权限未完成浏览器逐角色验收",
+    "三类告警的弹窗、声音和自动再规划组合未逐种做完整浏览器触发；已做相关Java回归",
+    "多表确认做了浏览器内接口检查，未覆盖所有复杂文档和跨井组多井眼组合",
+    "原件下载接口已验证返回内容；本次浏览器自动下载落盘未取得证据",
+    "未进行长时间连接器运行和全系统所有功能穷举"
+  ],
+  "optional_numeric_channels": {
+    "rpm_invalid_and_infinite_north_unit_test": "passed",
+    "connector_invalid_offsets_unit_test": "passed"
+  }
+}

@@ -1,0 +1,250 @@
+[
+  {
+    "format": "csv",
+    "input": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-csv.csv",
+    "submitted_alias": "完整计时_f1a-csv.csv",
+    "same_input_sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+    "source_id": 552,
+    "upload_http_ms": 128.8306670030579,
+    "confirm_http_ms": 249.63874999957625,
+    "automatic_end_to_end_ms": 378.83054099802393,
+    "upload_timings": {
+      "parse_total_ms": 73.75750000210246,
+      "business_clean_and_identity_ms": 35.13974999805214,
+      "trajectory_extract_ms": 35.938917004386894,
+      "decode_and_structure_ms": 2.503957999579143,
+      "gateway_parse_roundtrip_ms": 80.226875,
+      "original_and_parse_database_ms": 16.374042,
+      "upload_service_ms": 109.177875
+    },
+    "confirmation_timings": {
+      "confirmation_service_ms": 242.192125,
+      "confirmation_commit_finalize_ms": 0.939625,
+      "confirmation_through_commit_ms": 243.13175
+    },
+    "publication": {
+      "survey_version_id": 554,
+      "version_no": 1,
+      "reused": false,
+      "publication_ms": 217.646125
+    },
+    "pass": true
+  },
+  {
+    "format": "xlsx",
+    "input": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-xlsx.xlsx",
+    "submitted_alias": "完整计时_f1a-xlsx.xlsx",
+    "same_input_sha256": "937bf101dcd395d4a58a1a95ddf1de4f682f63a99f37b91243b79c0b460039db",
+    "source_id": 553,
+    "upload_http_ms": 108.31816600693855,
+    "confirm_http_ms": 262.5455419984064,
+    "automatic_end_to_end_ms": 371.1267500038957,
+    "upload_timings": {
+      "parse_total_ms": 84.59658300125739,
+      "business_clean_and_identity_ms": 35.433416996966116,
+      "trajectory_extract_ms": 38.377457996830344,
+      "decode_and_structure_ms": 10.619083004712593,
+      "gateway_parse_roundtrip_ms": 88.931916,
+      "original_and_parse_database_ms": 7.826334,
+      "upload_service_ms": 97.841542
+    },
+    "confirmation_timings": {
+      "confirmation_service_ms": 254.242583,
+      "confirmation_commit_finalize_ms": 1.442,
+      "confirmation_through_commit_ms": 255.684583
+    },
+    "publication": {
+      "survey_version_id": 555,
+      "version_no": 1,
+      "reused": false,
+      "publication_ms": 226.686833
+    },
+    "pass": true
+  },
+  {
+    "format": "xml",
+    "input": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-witsml141.xml",
+    "submitted_alias": "完整计时_f1a-witsml141.xml",
+    "same_input_sha256": "b8f07577f9ec124fffbdc06435004baa1024521796a06f699e2fc50bb0ea956e",
+    "source_id": 554,
+    "upload_http_ms": 1295.7248750026338,
+    "confirm_http_ms": 247.79229200066766,
+    "automatic_end_to_end_ms": 1543.8445000036154,
+    "upload_timings": {
+      "parse_total_ms": 1263.1575420018635,
+      "business_clean_and_identity_ms": 2.745166995737236,
+      "trajectory_extract_ms": 1259.8338330062688,
+      "decode_and_structure_ms": 0.46674999612150714,
+      "gateway_parse_roundtrip_ms": 1267.486458,
+      "original_and_parse_database_ms": 10.622875,
+      "upload_service_ms": 1280.1775
+    },
+    "confirmation_timings": {
+      "confirmation_service_ms": 236.592167,
+      "confirmation_commit_finalize_ms": 3.741583,
+      "confirmation_through_commit_ms": 240.33375
+    },
+    "publication": {
+      "survey_version_id": 556,
+      "version_no": 1,
+      "reused": false,
+      "publication_ms": 215.105625
+    },
+    "pass": true
+  },
+  {
+    "format": "las",
+    "input": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-las.las",
+    "submitted_alias": "完整计时_f1a-las.las",
+    "same_input_sha256": "0d3c888b1e70d1dc8c35113174cd972b41dbd065384a3de3b7b3222a907281bd",
+    "source_id": 555,
+    "upload_http_ms": 33.88566699868534,
+    "confirm_http_ms": 261.7096659960225,
+    "automatic_end_to_end_ms": 295.88108399912016,
+    "upload_timings": {
+      "parse_total_ms": 13.501375004125293,
+      "business_clean_and_identity_ms": 1.3989590006531216,
+      "trajectory_extract_ms": 3.9761660009389743,
+      "decode_and_structure_ms": 8.01054199837381,
+      "gateway_parse_roundtrip_ms": 16.708417,
+      "original_and_parse_database_ms": 5.787291,
+      "upload_service_ms": 23.826291
+    },
+    "confirmation_timings": {
+      "confirmation_service_ms": 250.105458,
+      "confirmation_commit_finalize_ms": 5.713167,
+      "confirmation_through_commit_ms": 255.818625
+    },
+    "publication": {
+      "survey_version_id": 557,
+      "version_no": 1,
+      "reused": false,
+      "publication_ms": 231.04425
+    },
+    "pass": true
+  },
+  {
+    "format": "wits",
+    "input": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-wits0.wits",
+    "submitted_alias": "完整计时_f1a-wits0.wits",
+    "same_input_sha256": "065292630b491442f5aa7f2ba3fcf6635f638b7b138df4aab15a3540239e53f1",
+    "source_id": 556,
+    "upload_http_ms": 23.912500000733417,
+    "confirm_http_ms": 248.2066250013304,
+    "automatic_end_to_end_ms": 272.35470800223993,
+    "upload_timings": {
+      "parse_total_ms": 3.374541993252933,
+      "business_clean_and_identity_ms": 0.052249997679609805,
+      "trajectory_extract_ms": 3.095375002885703,
+      "decode_and_structure_ms": 0.04829200042877346,
+      "gateway_parse_roundtrip_ms": 5.74175,
+      "original_and_parse_database_ms": 5.033042,
+      "upload_service_ms": 12.335875
+    },
+    "confirmation_timings": {
+      "confirmation_service_ms": 236.700667,
+      "confirmation_commit_finalize_ms": 5.75025,
+      "confirmation_through_commit_ms": 242.450917
+    },
+    "publication": {
+      "survey_version_id": 558,
+      "version_no": 1,
+      "reused": false,
+      "publication_ms": 219.041209
+    },
+    "pass": true
+  },
+  {
+    "format": "lis",
+    "input": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-wits1.lis",
+    "submitted_alias": "完整计时_f1a-wits1.lis",
+    "same_input_sha256": "4a87811e06bb127257ac089c3e7407e7b3bb594977666d14d4bcd8460534603d",
+    "source_id": 557,
+    "upload_http_ms": 22.579374999622814,
+    "confirm_http_ms": 254.14858300064225,
+    "automatic_end_to_end_ms": 276.998666995496,
+    "upload_timings": {
+      "parse_total_ms": 3.267166997829918,
+      "business_clean_and_identity_ms": 0.04616699879989028,
+      "trajectory_extract_ms": 2.9856249966542237,
+      "decode_and_structure_ms": 0.05650000093737617,
+      "gateway_parse_roundtrip_ms": 5.731125,
+      "original_and_parse_database_ms": 4.882708,
+      "upload_service_ms": 12.776458
+    },
+    "confirmation_timings": {
+      "confirmation_service_ms": 247.252,
+      "confirmation_commit_finalize_ms": 0.475583,
+      "confirmation_through_commit_ms": 247.727583
+    },
+    "publication": {
+      "survey_version_id": 559,
+      "version_no": 1,
+      "reused": false,
+      "publication_ms": 230.901583
+    },
+    "pass": true
+  },
+  {
+    "format": "wbp",
+    "input": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-wbp.wbp",
+    "submitted_alias": "完整计时_f1a-wbp.wbp",
+    "same_input_sha256": "2ed9fb6abb14f13468a1f344d17c481efa8f265471c8945a5ad915c34897a164",
+    "source_id": 558,
+    "upload_http_ms": 119.22441700153286,
+    "confirm_http_ms": 259.2951670012553,
+    "automatic_end_to_end_ms": 378.7738749961136,
+    "upload_timings": {
+      "parse_total_ms": 98.72941699723015,
+      "business_clean_and_identity_ms": 0.04274999810149893,
+      "trajectory_extract_ms": 98.51441600039834,
+      "decode_and_structure_ms": 0.06783400021959096,
+      "gateway_parse_roundtrip_ms": 101.266375,
+      "original_and_parse_database_ms": 5.721333,
+      "upload_service_ms": 108.731584
+    },
+    "confirmation_timings": {
+      "confirmation_service_ms": 251.841958,
+      "confirmation_commit_finalize_ms": 1.519875,
+      "confirmation_through_commit_ms": 253.361833
+    },
+    "publication": {
+      "survey_version_id": 560,
+      "version_no": 1,
+      "reused": false,
+      "publication_ms": 233.262791
+    },
+    "pass": true
+  },
+  {
+    "format": "sqlite",
+    "input": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-sqlite.sqlite",
+    "submitted_alias": "完整计时_f1a-sqlite.sqlite",
+    "same_input_sha256": "7668629d438ec9d45e64702c111e9172d14fcc8113cc095ad845194de3b6852f",
+    "source_id": 559,
+    "upload_http_ms": 24.65620799921453,
+    "confirm_http_ms": 248.73958300304366,
+    "automatic_end_to_end_ms": 273.62620899657486,
+    "upload_timings": {
+      "parse_total_ms": 5.566583000472747,
+      "business_clean_and_identity_ms": 0.05837500066263601,
+      "trajectory_extract_ms": 5.345499994291458,
+      "decode_and_structure_ms": 0.05558300472330302,
+      "gateway_parse_roundtrip_ms": 7.92175,
+      "original_and_parse_database_ms": 4.322458,
+      "upload_service_ms": 13.830083
+    },
+    "confirmation_timings": {
+      "confirmation_service_ms": 239.109709,
+      "confirmation_commit_finalize_ms": 3.537125,
+      "confirmation_through_commit_ms": 242.646834
+    },
+    "publication": {
+      "survey_version_id": 561,
+      "version_no": 1,
+      "reused": false,
+      "publication_ms": 222.380416
+    },
+    "pass": true
+  }
+]

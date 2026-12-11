@@ -1,0 +1,27 @@
+{
+  "received_parsed_committed": 100,
+  "version_count": 100,
+  "latest_station_count": 100,
+  "version_station_count_sequence": "1..100",
+  "md_sequence": "0,10,...,990 m",
+  "minimum_curvature_independent_check": true,
+  "coordinate_max_absolute_error_m": 4.6347584998329694e-05,
+  "downstream_versions_with_events": 100,
+  "downstream_event_count": 100,
+  "sample_run_outcomes": [
+    {
+      "outcome": "OBSERVING",
+      "count": 100
+    }
+  ],
+  "empty_run_outcomes": [
+    {
+      "outcome": "NO_DATA",
+      "count": 34
+    },
+    {
+      "outcome": "FAILED",
+      "count": 10
+    }
+  ]
+}

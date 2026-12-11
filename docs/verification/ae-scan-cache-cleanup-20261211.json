@@ -1,0 +1,231 @@
+{
+  "scope": "旧A–E扫描缓存；F/G和其他保留轨迹不纳入删除",
+  "source_csv_count": 164,
+  "old_point_count": 605920,
+  "protected_point_count": 1102986,
+  "before_counts": {
+    "scan_block": 824632,
+    "scan_block_summary": 697291
+  },
+  "candidate_counts": {
+    "scan_block": 39013,
+    "scan_block_summary": 38500
+  },
+  "protected_matches_retained": {
+    "scan_block": 645977,
+    "scan_block_summary": 540542
+  },
+  "proof_samples": {
+    "scan_block": [
+      {
+        "cache_key": "2325f08de0f48205c0253c989e9bd0d7c35802779f5405bb5f84ed994a5bea17",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "040a01f5eb37b1abab08d6ee85e68b716c1d540b3604b8dcbea5b41b1e6da541",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "aa5342e70b6c97d13e2e24e44db674f8150122d01606d6a25b701514cae55784",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "83a656f0e931e679c65666ec59dde49b5b71c525aa8c7fc646c863005885d8b3",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "be8695daa08b07eb7d5eb5fea809ace429b134608a55b0dc6835c686882c2088",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "a68fbea01f64bfb8baf052669ac1dea8ddde00b365b88573fe91fa5cb2ba9518",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "3bb153c645503f97db653b5a0de23c9fa8349cc6be6d9524809c43b86565803c",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "b2e9bb7d1c6f7d338d9c6c7cfdd559c9009b1f7bd91c6f05b53beb65f2426622",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "effc0da3519094cd6e1ef65298e5a566a6c72a9f1801d91aff347171b5927d55",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "2fabad02f09b7175f63d274b4bbcfb32b894474e62f20e4b51dbd20fbe3ed6c6",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "12c56688de7d49b110e685ee683200866931f2ea195542978f1c0794ef7e048a",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "3898ec0fb3a81f482e0825c4d42ca604eb21808ff6e634771d1952075673c0f7",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "ca9dcea71dfa582084a0377b8909548ce8787f82320c6714c1c6790a3bcfb86d",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "871311a7746e94b655ac13c5d79bd87ea9a6bfdcf7fabeac55d0d6afa90f6411",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "4acc69d75878bbf916238c001056b5609e57521b5f06e93ce6183a9afebf6b7b",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "d5bff43b7c5e7e02a4795bc4fa4ad63e1466353733b61e6c393666b7b8cf75ae",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "b27b8efecda8cebcd378bed813f6eb076665651c82317de7eb5020cf642df75d",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "f3b6c67b5c0f7570117146cce2ef752dba0df8453dfee4065f0d261c68948dd8",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "eb2691cd3fd21cf23c1368acda4b9bc8b8ded312cb2a13c95688a9996ee8f913",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "b3a62467b622ae90d5b79790cc0914bbe8d9f4cff67ee1354552bbb27d705e55",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      }
+    ],
+    "scan_block_summary": [
+      {
+        "cache_key": "2325f08de0f48205c0253c989e9bd0d7c35802779f5405bb5f84ed994a5bea17:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "040a01f5eb37b1abab08d6ee85e68b716c1d540b3604b8dcbea5b41b1e6da541:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "aa5342e70b6c97d13e2e24e44db674f8150122d01606d6a25b701514cae55784:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "83a656f0e931e679c65666ec59dde49b5b71c525aa8c7fc646c863005885d8b3:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "be8695daa08b07eb7d5eb5fea809ace429b134608a55b0dc6835c686882c2088:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "a68fbea01f64bfb8baf052669ac1dea8ddde00b365b88573fe91fa5cb2ba9518:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "3bb153c645503f97db653b5a0de23c9fa8349cc6be6d9524809c43b86565803c:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "b2e9bb7d1c6f7d338d9c6c7cfdd559c9009b1f7bd91c6f05b53beb65f2426622:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "effc0da3519094cd6e1ef65298e5a566a6c72a9f1801d91aff347171b5927d55:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "2fabad02f09b7175f63d274b4bbcfb32b894474e62f20e4b51dbd20fbe3ed6c6:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "12c56688de7d49b110e685ee683200866931f2ea195542978f1c0794ef7e048a:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "3898ec0fb3a81f482e0825c4d42ca604eb21808ff6e634771d1952075673c0f7:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "ca9dcea71dfa582084a0377b8909548ce8787f82320c6714c1c6790a3bcfb86d:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "871311a7746e94b655ac13c5d79bd87ea9a6bfdcf7fabeac55d0d6afa90f6411:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "4acc69d75878bbf916238c001056b5609e57521b5f06e93ce6183a9afebf6b7b:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "d5bff43b7c5e7e02a4795bc4fa4ad63e1466353733b61e6c393666b7b8cf75ae:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "b27b8efecda8cebcd378bed813f6eb076665651c82317de7eb5020cf642df75d:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "f3b6c67b5c0f7570117146cce2ef752dba0df8453dfee4065f0d261c68948dd8:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "eb2691cd3fd21cf23c1368acda4b9bc8b8ded312cb2a13c95688a9996ee8f913:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      },
+      {
+        "cache_key": "b3a62467b622ae90d5b79790cc0914bbe8d9f4cff67ee1354552bbb27d705e55:0x1.0000000000000p+0",
+        "old_distance": 0.0,
+        "protected_distance_lower_bound_m": 0.01
+      }
+    ]
+  },
+  "executed": true,
+  "identity_limit": "无旧A–E精确几何证据的哈希缓存保持原样。",
+  "secure_delete": true,
+  "after_counts": {
+    "scan_block": 788908,
+    "scan_block_summary": 659141
+  }
+}

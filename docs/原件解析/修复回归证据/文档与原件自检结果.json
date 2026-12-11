@@ -1,0 +1,124 @@
+{
+  "checks": [
+    {
+      "检查": "21份独立小节",
+      "通过": true
+    },
+    {
+      "检查": "01原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "02原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "03原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "04原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "05原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "06原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "07原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "08原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "09原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "10原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "11原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "12原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "13原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "14原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "15原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "16原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "17原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "18原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "19原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "20原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "21原件SHA未变",
+      "通过": true
+    },
+    {
+      "检查": "186项历史解析问题全部有处理或边界说明",
+      "通过": true
+    },
+    {
+      "检查": "文档全部本地链接和插图存在",
+      "通过": true
+    },
+    {
+      "检查": "实际插入8张浏览器截图",
+      "通过": true
+    },
+    {
+      "检查": "证据无登录或数据库口令",
+      "通过": true
+    }
+  ],
+  "unhandled": [],
+  "missing_links": [],
+  "java": {
+    "tests": 87,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "java_skips": [
+    {
+      "suite": "com.ruoyi.web.controller.drilling.AutomationRuntimeTest",
+      "test": "officialCommitDrivesDurableScansPredictionLearningAlarmAndPlanning",
+      "reason": null
+    }
+  ],
+  "result": "PASS"
+}

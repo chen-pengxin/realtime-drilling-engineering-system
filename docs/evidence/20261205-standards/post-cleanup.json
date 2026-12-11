@@ -1,0 +1,69 @@
+{
+  "passed": true,
+  "post_restart_residuals": {
+    "drilling_field": 0,
+    "drilling_block": 0,
+    "anti_collision_task": 0,
+    "data_file": 0,
+    "drilling_alarm": 0,
+    "drilling_alarm_notification": 0,
+    "drilling_audit_log": 0,
+    "drilling_automation_event": 0,
+    "drilling_automation_job": 0,
+    "drilling_automation_scope": 0,
+    "drilling_automation_trigger_state": 0,
+    "drilling_center_execution": 0,
+    "drilling_center_snapshot": 0,
+    "drilling_engineering_node": 0,
+    "drilling_field_organization": 0,
+    "drilling_field_wellbore": 0,
+    "drilling_incremental_learning": 0,
+    "drilling_source_document": 0,
+    "drilling_source_review": 0,
+    "drilling_system_audit": 0,
+    "drilling_target": 0,
+    "drilling_well": 0,
+    "drilling_well_catalog": 0,
+    "drilling_workspace_draft": 0,
+    "prediction_task": 0,
+    "trajectory_plan": 0,
+    "trajectory_plan_collision_design": 0,
+    "anti_collision_result": 0,
+    "anti_collision_task_well": 0,
+    "drilling_survey_version": 0,
+    "drilling_alarm_notification_read": 0,
+    "drilling_engineering_document": 0,
+    "drilling_engineering_file_identity": 0,
+    "drilling_engineering_head": 0,
+    "drilling_engineering_revision": 0,
+    "drilling_document_parse": 0,
+    "drilling_engineering_document_file": 0,
+    "drilling_source_extraction": 0,
+    "drilling_wellbore": 0,
+    "trajectory_plan_segment": 0,
+    "drilling_engineering_revision_data": 0,
+    "drilling_survey_station": 0,
+    "drilling_trajectory_revision": 0,
+    "drilling_trajectory_version": 0,
+    "drilling_trajectory_head": 0,
+    "drilling_document_section": 0
+  },
+  "all_field_columns_checked": true,
+  "temporary_names_in_business_and_audit_records": 0,
+  "protected_data_matches": {
+    "bore": {
+      "count": 392,
+      "sha256": "0c4106f831cd50ab9011c343b5435389e67cab44c03e38f2f0230b5b37864585"
+    },
+    "heads": {
+      "count": 664,
+      "sha256": "d4004df677da0c114755675352cc74c222c4b94fe0ba241f730ab4e9be40c625"
+    }
+  },
+  "additional_checks": {
+    "test_block": 0,
+    "test_field": 0,
+    "scenario_f_blocks": 0,
+    "d_reference_neighbors": 0
+  }
+}

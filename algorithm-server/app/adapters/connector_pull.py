@@ -251,7 +251,7 @@ def read_connector(payload: dict) -> dict:
         # Preserve authoritative source positions when present. The durable
         # Java ingest validates the attitude but must not discard TVD/N/E and
         # silently reconstruct another path from MD/I/A.
-        rows = [{key: row[key] for key in ("md", "inclination", "azimuth", "tvd", "north", "east", "north_reference", "coordinates_are_offsets") if key in row} for row in rows]
+        rows = [{key: row[key] for key in ("md", "inclination", "azimuth", "tvd", "north", "east", "north_reference", "coordinates_are_offsets", "timestamp") if key in row} for row in rows]
         if not rows:
             return {"records": [], "cursor": dict(payload.get("cursor") or {})}
         cursor = payload.get("cursor") or {}

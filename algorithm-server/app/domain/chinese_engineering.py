@@ -315,7 +315,12 @@ def describe_chinese(name: str, text: str, source_path: str) -> dict:
     revision = "变更" if re.search(r"变更", name) else "三开优化" if "三开优化" in name else ""
     relations = []
     compact = re.sub(r"\s+", "", text)
-    relation = re.search("(" + WELL + r")井变更为(" + WELL + r")井的导眼井", compact)
+    # Large numeric trajectory tables can become a long digit run after
+    # whitespace removal. The well-name expression backtracks heavily on it.
+    # Both literal markers are necessary for this relationship; retain the
+    # complete text and run the existing matcher only when they are present.
+    relation = (re.search("(" + WELL + r")井变更为(" + WELL + r")井的导眼井", compact)
+                if '井变更为' in compact and '井的导眼井' in compact else None)
     if relation:
         kickoff = re.search(r"侧钻点[（(](\d+(?:\.\d+)?)m[）)]", compact)
         relations.append({"pilot": relation.group(1), "sidetrack": relation.group(2),

@@ -110,6 +110,21 @@ class ConnectorCredentialPersistenceTest {
         assertFalse(detail.containsKey("credential_ref"));
         assertFalse(detail.toString().contains(SECRET));
         assertFalse(detail.toString().contains(stored));
+        for(int i=0;i<125;i++) db.update("INSERT INTO drilling_connector_run(connector_id,well_group_id,outcome,create_time) VALUES(?,13,'SUCCESS',NOW())",id);
+        db.update("INSERT INTO drilling_connector_run(connector_id,well_group_id,outcome,create_time) VALUES(?,99,'FAILED',NOW())",id);
+        var first=controller.runs(13L,id,Map.of("pageNum","1","pageSize","100"));
+        var second=controller.runs(13L,id,Map.of("pageNum","2","pageSize","100"));
+        assertEquals(125L,first.get("total"));
+        assertEquals(100,((List<?>)first.get("rows")).size());
+        assertEquals(25,((List<?>)second.get("rows")).size());
+        assertEquals(0L,controller.runs(13L,id,Map.of("status","FAILED")).get("total"));
+        // A shorter configured period must never remove evidence younger than 90 days.
+        db.execute("CREATE TEMPORARY TABLE sys_config(config_key VARCHAR(100),config_value VARCHAR(100))");
+        db.update("INSERT INTO sys_config VALUES('drilling.connector.logRetentionDays','1')");
+        db.update("INSERT INTO drilling_connector_run(connector_id,well_group_id,outcome,create_time) VALUES(?,13,'AGE_89',DATE_SUB(NOW(),INTERVAL 89 DAY)),(?,13,'AGE_91',DATE_SUB(NOW(),INTERVAL 91 DAY))",id,id);
+        controller.cleanupConnectorRunLedger();
+        assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM drilling_connector_run WHERE outcome='AGE_89'",Integer.class));
+        assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM drilling_connector_run WHERE outcome='AGE_91'",Integer.class));
       } finally {
         ThreadContext.unbindSubject();
       }

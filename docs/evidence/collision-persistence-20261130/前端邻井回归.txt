@@ -1,0 +1,18 @@
+✔ a linked offset cannot become the live wellbore of another field (0.583833ms)
+✔ API error bodies are not displayed as raw JSON (0.17475ms)
+✔ incompatible coordinate frames cannot enter evaluation through an old saved selection (0.060208ms)
+✔ automatic neighbors participate without a manual save (0.783416ms)
+✔ manual exclusions and additions save only edited relationships (0.14ms)
+✔ clearing all neighbors still produces exclusions that can be saved (0.053292ms)
+✔ unchanged bulk selection does not freeze automatic relationships as manual (0.042416ms)
+✔ unusable versions never enter evaluation and pinned changes retain version identity (0.087875ms)
+✔ an incompatible saved neighbor can be explicitly excluded even though its checkbox is disabled (0.056625ms)
+✔ different bores in the same well resolve by exact version before well identity (0.146875ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35.79375

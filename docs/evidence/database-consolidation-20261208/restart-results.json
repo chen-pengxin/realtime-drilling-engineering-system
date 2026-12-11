@@ -1,0 +1,43 @@
+{
+  "collision": {
+    "http": 200,
+    "task_id": 6170,
+    "profiles": 1,
+    "task_context": true
+  },
+  "checks": [
+    {
+      "path": "/api/drilling/centers/history/REPLANNING:1462?fieldId=78",
+      "status": 200,
+      "result_count": null
+    },
+    {
+      "path": "/api/drilling/predictions?fieldId=78",
+      "status": 200,
+      "result_count": 1
+    },
+    {
+      "path": "/api/operations/logs?fieldId=78",
+      "status": 200,
+      "code": 0,
+      "result_count": 24
+    },
+    {
+      "path": "/api/access/logs",
+      "status": 200,
+      "code": 0,
+      "result_count": null
+    },
+    {
+      "path": "/getInfo",
+      "status": 200,
+      "code": 0,
+      "result_count": null
+    },
+    {
+      "path": "/api/drilling/fields/78/configs/current",
+      "status": 200,
+      "result_count": null
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "configuration_diffs": [
+    {
+      "version": 50,
+      "changes": [
+        {
+          "path": ".planning.scenarios.DEVIATION.maxInclinationRateDegPer30m",
+          "before": 6,
+          "after": 7
+        }
+      ]
+    },
+    {
+      "version": 51,
+      "changes": [
+        {
+          "path": ".planning.scenarios.DEVIATION.maxInclinationRateDegPer30m",
+          "before": 7,
+          "after": 8
+        }
+      ]
+    },
+    {
+      "version": 52,
+      "changes": [
+        {
+          "path": ".planning.scenarios.DEVIATION.maxInclinationRateDegPer30m",
+          "before": 8,
+          "after": 9
+        }
+      ]
+    },
+    {
+      "version": 53,
+      "changes": [
+        {
+          "path": ".errorModel.ellipsoidColor",
+          "before": "#dc2626",
+          "after": "#123456"
+        }
+      ]
+    }
+  ],
+  "events_before_new_data": [
+    {
+      "event_type": "STARTUP",
+      "n": 1
+    }
+  ],
+  "retained_tasks": [
+    {
+      "task_id": 8013,
+      "hash": "c9a45f5497bc8d157e7d990666ba6908bbd97b40f890096733d4769fe1e42904"
+    }
+  ],
+  "new_event": 21841,
+  "new_version": 2768,
+  "jobs": [
+    {
+      "job_id": 69802,
+      "wellbore_id": 928,
+      "stage": "PREPARE",
+      "status": "SUCCEEDED",
+      "error_message": null,
+      "result_json": "{\"reference_version\":2768}"
+    },
+    {
+      "job_id": 69803,
+      "wellbore_id": 928,
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "error_message": null,
+      "result_json": "{\"status\": \"COMPLETED\", \"timing\": {\"mode\": \"AUTOMATIC\", \"scope\": \"EVENT_TO_RESULT_COMMIT\", \"origin\": \"EVENT\", \"complete\": true, \"algorithm_seconds\": 0.015834999998332933, \"end_to_end_seconds\": 0.5265959170000001, \"started_at_epoch_ms\": 1796972858633, \"completed_at_epoch_ms\": 1796972859160, \"job_execution_seconds\": 0.067595917, \"persistence_breakdown\": {\"alarms_seconds\": 0.000131584, \"profile_blocks_seconds\": 0.0019965, \"task_and_pairs_seconds\": 0.007732542}, \"algorithm_http_seconds\": 0.020252667, \"job_started_at_epoch_ms\": 1796972859092, \"input_preparation_seconds\": 0.022045208, \"trigger_to_result_seconds\": 0.527, \"queue_and_upstream_seconds\": 0.459, \"result_persistence_seconds\": 0.025298042, \"upstream_preparation_seconds\": 0.015240834}, \"message\": \"\", \"record_key\": \"COLLISION:8014\", \"elapsed_seconds\": 0.065847542, \"input_is_current\": true, \"covered_through_md\": 300.0}"
+    },
+    {
+      "job_id": 69804,
+      "wellbore_id": 929,
+      "stage": "PREPARE",
+      "status": "SUCCEEDED",
+      "error_message": null,
+      "result_json": "{\"reference_version\":2766}"
+    },
+    {
+      "job_id": 69805,
+      "wellbore_id": 929,
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "error_message": null,
+      "result_json": "{\"status\": \"COMPLETED\", \"timing\": {\"mode\": \"AUTOMATIC\", \"scope\": \"EVENT_TO_RESULT_COMMIT\", \"origin\": \"EVENT\", \"complete\": true, \"algorithm_seconds\": 0.017928916990058497, \"end_to_end_seconds\": 0.720345875, \"started_at_epoch_ms\": 1796972858633, \"completed_at_epoch_ms\": 1796972859353, \"job_execution_seconds\": 0.053345875, \"persistence_breakdown\": {\"alarms_seconds\": 0.000064584, \"profile_blocks_seconds\": 0.001864625, \"task_and_pairs_seconds\": 0.005991833}, \"algorithm_http_seconds\": 0.021487875, \"job_started_at_epoch_ms\": 1796972859300, \"input_preparation_seconds\": 0.015652083, \"trigger_to_result_seconds\": 0.72, \"queue_and_upstream_seconds\": 0.667, \"result_persistence_seconds\": 0.016205917, \"upstream_preparation_seconds\": 0.012657125}, \"message\": \"\", \"record_key\": \"COLLISION:8015\", \"elapsed_seconds\": 0.052244875, \"input_is_current\": true, \"covered_through_md\": 200.0}"
+    }
+  ],
+  "retained_tasks_unchanged": true,
+  "tasks_after_event": [
+    {
+      "task_id": 8013,
+      "status": "SUCCESS",
+      "reference_survey_version_id": 2765
+    },
+    {
+      "task_id": 8014,
+      "status": "SUCCESS",
+      "reference_survey_version_id": 2768
+    },
+    {
+      "task_id": 8015,
+      "status": "SUCCESS",
+      "reference_survey_version_id": 2766
+    }
+  ],
+  "java_tests": {
+    "tests": 382,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 24
+  },
+  "frontend_tests": {
+    "passed": 198,
+    "failed": 0
+  },
+  "python_tests": {
+    "passed": 15,
+    "failed": 0
+  },
+  "idle_production": {
+    "before": {
+      "epoch": 1796972944.765715,
+      "jobs": 7902,
+      "events": 679,
+      "tasks": 832,
+      "active": 0,
+      "cache_bytes": 275861504
+    },
+    "after": {
+      "epoch": 1796973023.1230211,
+      "jobs": 7902,
+      "events": 679,
+      "tasks": 832,
+      "active": 0,
+      "config_events": 0,
+      "cache_bytes": 275861504
+    },
+    "delta": {
+      "epoch": 78.35730624198914,
+      "jobs": 0,
+      "events": 0,
+      "tasks": 0,
+      "active": 0,
+      "cache_bytes": 0
+    }
+  },
+  "test_data_cleanup": {
+    "database_dropped": true,
+    "processes_stopped": true,
+    "test_files_removed": true
+  },
+  "browser_manual_scan": {
+    "minimum_distance_m": 50,
+    "separation_factor": 66.55,
+    "risk": "BLUE"
+  },
+  "browser_other_section_draft_preserved": true,
+  "service_checks": [
+    {
+      "url": "http://127.0.0.1:8000/health",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 1352
+    },
+    {
+      "url": "http://127.0.0.1:8080/captcha/captchaImage?type=math",
+      "status": 200,
+      "content_type": "image/jpeg",
+      "bytes": 2703
+    },
+    {
+      "url": "http://127.0.0.1:5173/dev-api/captcha/captchaImage?type=math",
+      "status": 200,
+      "content_type": "image/jpeg",
+      "bytes": 2740
+    },
+    {
+      "url": "http://127.0.0.1:5173/login",
+      "status": 200,
+      "content_type": "text/html",
+      "bytes": 5389
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "result": "PASS",
+  "cases": [
+    {
+      "result": "PASS",
+      "input": "/Users/ermoon/Desktop/纯净版数据集/数据/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-01/实钻轨迹.xlsx",
+      "sha256": "6a51abc70f766734ff6c900bd25939bf259795f9820550671a50f7a2532a2f45",
+      "protocol": "WITS Level 0 TCP + Excel batch",
+      "network_destination": "127.0.0.1:54789",
+      "tcp_received": 120,
+      "duplicates": 1,
+      "invalid_isolated": 1,
+      "late_isolated": 1,
+      "excel_received": 2658,
+      "test_sql_rows": 2778,
+      "sink": "SQLite :memory:",
+      "production_database_used": false,
+      "production_upload_or_publication_called": false,
+      "timings_ms": {
+        "decode": 197.929,
+        "tcp_and_clean": 304.417,
+        "total": 1022.039
+      }
+    },
+    {
+      "result": "PASS",
+      "input": "/Users/ermoon/Desktop/纯净版数据集/数据/模拟区块B/模拟区块B-井组15/模拟区块B-井组15-01/实钻轨迹.xlsx",
+      "sha256": "00b3663b95dbfd34645f84307d9b77b5bfd3a0402047e5deac25430287a76311",
+      "protocol": "WITS Level 0 TCP + Excel batch",
+      "network_destination": "127.0.0.1:54796",
+      "tcp_received": 120,
+      "duplicates": 1,
+      "invalid_isolated": 1,
+      "late_isolated": 1,
+      "excel_received": 2793,
+      "test_sql_rows": 2913,
+      "sink": "SQLite :memory:",
+      "production_database_used": false,
+      "production_upload_or_publication_called": false,
+      "timings_ms": {
+        "decode": 131.139,
+        "tcp_and_clean": 302.954,
+        "total": 1073.314
+      }
+    },
+    {
+      "result": "PASS",
+      "input": "/Users/ermoon/Desktop/纯净版数据集/数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-08/实钻轨迹.xlsx",
+      "sha256": "a1afcf2c828fb2c6ebaefef6bd415d57500865d6e2d5997a380470726789dd9c",
+      "protocol": "WITS Level 0 TCP + Excel batch",
+      "network_destination": "127.0.0.1:54830",
+      "tcp_received": 120,
+      "duplicates": 1,
+      "invalid_isolated": 1,
+      "late_isolated": 1,
+      "excel_received": 3071,
+      "test_sql_rows": 3191,
+      "sink": "SQLite :memory:",
+      "production_database_used": false,
+      "production_upload_or_publication_called": false,
+      "timings_ms": {
+        "decode": 287.131,
+        "tcp_and_clean": 305.489,
+        "total": 1781.918
+      }
+    },
+    {
+      "result": "PASS",
+      "input": "/Users/ermoon/Desktop/纯净版数据集/数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-03/实钻轨迹.xlsx",
+      "sha256": "f0a3f6c864c9f25b77f51efb92e1c6416ee17a5d59221f78c50809eebbe5a8a1",
+      "protocol": "WITS Level 0 TCP + Excel batch",
+      "network_destination": "127.0.0.1:54845",
+      "tcp_received": 120,
+      "duplicates": 1,
+      "invalid_isolated": 1,
+      "late_isolated": 1,
+      "excel_received": 3226,
+      "test_sql_rows": 3346,
+      "sink": "SQLite :memory:",
+      "production_database_used": false,
+      "production_upload_or_publication_called": false,
+      "timings_ms": {
+        "decode": 331.548,
+        "tcp_and_clean": 304.344,
+        "total": 1872.944
+      }
+    }
+  ],
+  "production_database_used": false
+}

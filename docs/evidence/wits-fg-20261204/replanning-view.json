@@ -1,0 +1,73 @@
+{
+  "camera": {
+    "up": {
+      "x": 0,
+      "y": 0,
+      "z": 1
+    },
+    "center": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "eye": {
+      "x": -1.6649898473073288,
+      "y": 1.392638373409818,
+      "z": 2.174480896506101
+    },
+    "projection": {
+      "type": "perspective"
+    }
+  },
+  "expected": 230.0900618005574,
+  "displayed": 230.09,
+  "plots": [
+    {
+      "axis": "垂直剖面位移（m）<br>方位 230.09°",
+      "traces": [
+        {
+          "name": "实钻轨迹",
+          "color": "#0057b8",
+          "visible": true,
+          "points": 2
+        },
+        {
+          "name": "原始设计方案",
+          "color": "#7e22ce",
+          "visible": true,
+          "points": 46
+        },
+        {
+          "name": "原始设计方案 · 靶心",
+          "visible": true,
+          "points": 1
+        }
+      ]
+    },
+    {
+      "axis": "西（−）/东（+）（m）",
+      "traces": [
+        {
+          "name": "实钻轨迹",
+          "color": "#0057b8",
+          "visible": true,
+          "points": 2
+        },
+        {
+          "name": "原始设计方案",
+          "color": "#7e22ce",
+          "visible": true,
+          "points": 46
+        },
+        {
+          "name": "原始设计方案 · 靶心",
+          "visible": true,
+          "points": 1
+        }
+      ]
+    }
+  ],
+  "sourceAccepted": true,
+  "scenario": "无需再规划：Np单根范围内的所选平面均未超限",
+  "method": "visible mouse drag; wait camera stops moving; read actual rendered camera before 2D switch"
+}

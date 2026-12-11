@@ -1,0 +1,52 @@
+[
+  {
+    "name": "01-测斜数据.docx",
+    "sha256": "a662a93f0e0e78ad7ca83155fe8480426dcbc588999672388a7cad0f67b3c33c",
+    "size": 37620
+  },
+  {
+    "name": "02-测斜数据.docx",
+    "sha256": "9b49cde1261c9f1bcf49589b51de7b1f859a33bec70376c86d4b66b2e7bad704",
+    "size": 37621
+  },
+  {
+    "name": "03-测斜数据.docx",
+    "sha256": "3ba8571cfc590ad349224db426252a62ce57dea1d29199aeab0d865d0ce2305f",
+    "size": 37622
+  },
+  {
+    "name": "04-测斜数据.docx",
+    "sha256": "c6deebe7cd23410e236cbd383e84180ff4f5451ba86da872669d0e9da3d90e94",
+    "size": 37621
+  },
+  {
+    "name": "05-测斜数据.doc",
+    "sha256": "90d99290bcd727e4b474af113128458df3bf1bf28171206bdb9c8a3401ca09ac",
+    "size": 47616
+  },
+  {
+    "name": "06-测斜数据.doc",
+    "sha256": "253554680cc51aff22dd086b1b6274c3c463a99c2167cd4b4b2e479453da1421",
+    "size": 47616
+  },
+  {
+    "name": "07-测斜数据.xlsx",
+    "sha256": "ad2db584a6698bbbe8b9585a560808b2e752e492926eb57682378549e4fd160a",
+    "size": 6894
+  },
+  {
+    "name": "08-测斜数据.xlsx",
+    "sha256": "a1f07dd360e8b627ceeaf65e542aa48318ee4312aa305a4c6839f2c6d3849f38",
+    "size": 6895
+  },
+  {
+    "name": "09-测斜数据.csv",
+    "sha256": "bdcc7052943aeb89f268be020cbcf6050c69d3e3ea384ddd4effbac81d592a2f",
+    "size": 1519
+  },
+  {
+    "name": "10-测斜数据.csv",
+    "sha256": "5c403be494e5bf4d78d33674770e87929ac74c5f7403c2be67ae266d80d94e9b",
+    "size": 1519
+  }
+]

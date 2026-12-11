@@ -1,0 +1,71 @@
+{
+  "task_id": 3282,
+  "page_seconds": 2.435300000011921,
+  "network": {
+    "neighbor_count": 50,
+    "status": "COMPLETED",
+    "incremental": {
+      "dependency_checked": true,
+      "reused_blocks": 0,
+      "recomputed_blocks": 392
+    },
+    "timing": {
+      "queue_and_upstream_seconds": 0,
+      "result_persistence_seconds": 0.026507791,
+      "gateway_snapshot_seconds": 0.005218292,
+      "algorithm_http_seconds": 1.989745292,
+      "origin": "MANUAL_REQUEST",
+      "algorithm_seconds": 1.5847595000232104,
+      "persistence_breakdown": {
+        "task_and_pairs_seconds": 0.016612125,
+        "alarms_seconds": 0.000754875,
+        "profile_blocks_seconds": 0.002603208
+      },
+      "mode": "MANUAL",
+      "gateway_authorization_seconds": 0.001059292,
+      "gateway_configuration_breakdown": {
+        "confirmation_total_seconds": 0.002411833,
+        "trajectory_input_binding_seconds": 0.125565166,
+        "engineering_defaults_cache_seconds": 0.001128792,
+        "field_defaults_total_seconds": 0.001860209,
+        "require_confirmation_total_seconds": 0.002475042,
+        "field_access_seconds": 0.000724042,
+        "request_policy_merge_seconds": 0.000011542
+      },
+      "end_to_end_seconds": 2.156773583,
+      "input_preparation_seconds": 0.1405205,
+      "completed_at_epoch_ms": 1796406823330,
+      "job_execution_seconds": 2.156773583,
+      "gateway_configuration_seconds": 0.129920167,
+      "scope": "REQUEST_TO_RESULT_COMMIT",
+      "started_at_epoch_ms": 1796406821173,
+      "job_started_at_epoch_ms": 1796406821173,
+      "gateway_validation_seconds": 0.004314083,
+      "complete": true
+    }
+  },
+  "timing_summary": {
+    "algorithm": 1.5847595000232104,
+    "total": 2.156773583,
+    "scope": "手动扫描请求开始 → 结果提交",
+    "recovered": false,
+    "stages": [
+      {
+        "label": "等待及前序处理",
+        "seconds": 0
+      },
+      {
+        "label": "本阶段输入准备",
+        "seconds": 0.1405205
+      },
+      {
+        "label": "算法服务调用",
+        "seconds": 1.989745292
+      },
+      {
+        "label": "结果处理与提交",
+        "seconds": 0.026507791
+      }
+    ]
+  }
+}

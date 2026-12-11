@@ -1,0 +1,20 @@
+{
+  "scope": {
+    "connector_id": 72,
+    "well_group_id": 71,
+    "well_id": 547,
+    "wellbore_id": 741
+  },
+  "deleted": {
+    "drilling_realtime_connector": 1,
+    "drilling_data_quality_issue": 1,
+    "drilling_connector_run": 0
+  },
+  "verified_residual": {
+    "drilling_realtime_connector": 0,
+    "drilling_data_quality_issue": 0,
+    "drilling_connector_run": 0
+  },
+  "connector_status_before_delete": "DISABLED",
+  "checked_at_local": "2026-12-09T17:56:36.741072+08:00"
+}

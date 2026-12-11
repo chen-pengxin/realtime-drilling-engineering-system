@@ -1,0 +1,8 @@
+[
+  {
+    "url": "http://127.0.0.1:8000/health",
+    "http_status": 200,
+    "seconds": 0.0983839580003405,
+    "body": "{\"status\":\"UP\",\"service\":\"algorithm-server\",\"role\":\"all\",\"uptime_seconds\":250.508,\"continuous_72h_observed\":false,\"process_rss_bytes\":440778752,\"memory_metric_source\":\"PROCESS_RSS_PSUTIL\",\"memory_grow"
+  }
+]

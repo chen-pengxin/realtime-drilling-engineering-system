@@ -1,0 +1,155 @@
+{
+  "original_version": 4,
+  "tests": [
+    {
+      "sf_method": "major_axis_sum",
+      "saved_version": 5,
+      "save_http_ms": 12.791084001946729,
+      "database_matches": true,
+      "geomagnetic_response": {
+        "date": "2026-11-25",
+        "dip_deg": 70,
+        "altitude": 0.0,
+        "total_intensity_nt": 50000,
+        "local_validity": [
+          2025.0,
+          2030.0
+        ],
+        "latitude": 58.44102603224374,
+        "source": "bgs",
+        "reference": {
+          "model_name": "WMM2025-SIMULATION",
+          "source": "bgs",
+          "field-value": {
+            "inclination": {
+              "value": 70
+            },
+            "declination": {
+              "value": 2
+            },
+            "total-intensity": {
+              "value": 50000
+            }
+          }
+        },
+        "cache_hit": false,
+        "declination_deg": 2,
+        "service": {
+          "cacheTtlSeconds": 60.0,
+          "endpoint": "http://127.0.0.1:65074/custom",
+          "timeoutSeconds": 2.0,
+          "model": "wmm",
+          "source": "bgs",
+          "revision": "current"
+        },
+        "elapsed_ms": 38.96429199812701,
+        "model": "WMM2025-SIMULATION",
+        "longitude": 1.8858244197966332
+      },
+      "reference_service_simulated": true,
+      "pass": true
+    },
+    {
+      "sf_method": "directional_sum",
+      "saved_version": 6,
+      "save_http_ms": 11.38354199792957,
+      "database_matches": true,
+      "geomagnetic_response": {
+        "date": "2026-11-25",
+        "dip_deg": 70,
+        "altitude": 0.0,
+        "total_intensity_nt": 50000,
+        "local_validity": [
+          2025.0,
+          2030.0
+        ],
+        "latitude": 58.44102603224374,
+        "source": "bgs",
+        "reference": {
+          "model_name": "WMM2025-SIMULATION",
+          "source": "bgs",
+          "field-value": {
+            "inclination": {
+              "value": 70
+            },
+            "declination": {
+              "value": 2
+            },
+            "total-intensity": {
+              "value": 50000
+            }
+          }
+        },
+        "cache_hit": true,
+        "declination_deg": 2,
+        "service": {
+          "cacheTtlSeconds": 60.0,
+          "endpoint": "http://127.0.0.1:65074/custom",
+          "timeoutSeconds": 2.0,
+          "model": "wmm",
+          "source": "bgs",
+          "revision": "current"
+        },
+        "elapsed_ms": 11.025041996617801,
+        "model": "WMM2025-SIMULATION",
+        "longitude": 1.8858244197966332
+      },
+      "reference_service_simulated": true,
+      "pass": true
+    },
+    {
+      "sf_method": "project_rss",
+      "saved_version": 7,
+      "save_http_ms": 9.246166999218985,
+      "database_matches": true,
+      "geomagnetic_response": {
+        "date": "2026-11-25",
+        "dip_deg": 70,
+        "altitude": 0.0,
+        "total_intensity_nt": 50000,
+        "local_validity": [
+          2025.0,
+          2030.0
+        ],
+        "latitude": 58.44102603224374,
+        "source": "bgs",
+        "reference": {
+          "model_name": "WMM2025-SIMULATION",
+          "source": "bgs",
+          "field-value": {
+            "inclination": {
+              "value": 70
+            },
+            "declination": {
+              "value": 2
+            },
+            "total-intensity": {
+              "value": 50000
+            }
+          }
+        },
+        "cache_hit": true,
+        "declination_deg": 2,
+        "service": {
+          "cacheTtlSeconds": 60.0,
+          "endpoint": "http://127.0.0.1:65074/custom",
+          "timeoutSeconds": 2.0,
+          "model": "wmm",
+          "source": "bgs",
+          "revision": "current"
+        },
+        "elapsed_ms": 10.615667000820395,
+        "model": "WMM2025-SIMULATION",
+        "longitude": 1.8858244197966332
+      },
+      "reference_service_simulated": true,
+      "pass": true
+    }
+  ],
+  "configured_endpoint_calls": [
+    "/custom/wmm/current?latitude=58.44102603224374&longitude=1.8858244197966332&altitude=0.0&date=2026-11-25&format=json"
+  ],
+  "restored_version": 8,
+  "all_original_values_restored": true,
+  "pass": true
+}

@@ -1,0 +1,12 @@
+{
+  "path": ".local-runtime/scenario50/db_snapshot.json.gz",
+  "sha256": "0b4516448aedd3b5a3b3a6a32276072ad6c449c519214f76d57496069f9c8939",
+  "size": 31153828,
+  "blocks": [
+    "模拟区块A",
+    "模拟区块B",
+    "模拟区块C",
+    "模拟区块D"
+  ],
+  "well_count": 224
+}

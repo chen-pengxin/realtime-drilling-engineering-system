@@ -1,0 +1,8 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "risk_boundary_checks": 8,
+  "each_checked_with_default_and_changed_legacy_fields": true,
+  "result": "PASS",
+  "database_writes": 0,
+  "finding": "实际判级只读取red_sf、orange_sf、yellow_sf、red_distance，旧误差净比字段不参与判级。"
+}

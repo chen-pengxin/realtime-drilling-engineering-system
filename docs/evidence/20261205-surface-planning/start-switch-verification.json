@@ -1,0 +1,14 @@
+{
+  "latest": {
+    "start": "最新测点 · MD 2571.00 m\nINC 40.68° · AZI 25.22°\nN 1500950.88 · E 1500452.36 · TVD 2263.92",
+    "enabled": false
+  },
+  "surface": {
+    "start": "井口 · MD 0.00 m\nINC 0.00° · AZI 25.29°\nN 1500000.00 · E 1500003.00 · TVD 0.00",
+    "enabled": true
+  },
+  "errors": {
+    "errors": [],
+    "httpErrors": []
+  }
+}

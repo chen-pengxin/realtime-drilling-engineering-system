@@ -1,0 +1,12 @@
+{
+  "remaining_test_schemas": [],
+  "collision_task": {
+    "task_id": 6169,
+    "status": "SUCCESS",
+    "reference_survey_version_id": 2508,
+    "trajectory_scope": "ACTUAL"
+  },
+  "collision_pairs": {
+    "pair_count": 55
+  }
+}

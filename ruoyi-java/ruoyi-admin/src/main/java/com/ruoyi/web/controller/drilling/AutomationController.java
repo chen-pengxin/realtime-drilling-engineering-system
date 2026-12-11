@@ -205,7 +205,7 @@ public class AutomationController {
       var candidates=new ArrayList<Map<String,Object>>();candidates.addAll(center);candidates.addAll(sf);
       if(center.isEmpty())profile.stream().min(Comparator.comparingDouble(r->AlarmEvaluationRange.number(r.get("center_distance"),Double.POSITIVE_INFINITY))).ifPresent(candidates::add);
       if(sf.isEmpty())profile.stream().filter(r->r.get("sf") instanceof Number).min(Comparator.comparingDouble(r->AlarmEvaluationRange.number(r.get("sf"),Double.POSITIVE_INFINITY))).ifPresent(candidates::add);
-      for(var row:candidates)points.putIfAbsent(row.get("md")+"|"+row.get("neighbor_md"),row);
+      for(var row:candidates)points.putIfAbsent(row.get("md")+"|"+row.get("neighbor_md")+"|"+row.get("distance_method"),row);
       for(var row:points.values()){
         if(total>=start&&selected.size()<limit){var item=new LinkedHashMap<>(row);item.put("neighbor_well_id",pair.get("neighbor_well_id"));item.put("neighbor_survey_version_id",pair.get("neighbor_survey_version_id"));selected.add(item);}total++;
       }
@@ -214,21 +214,21 @@ public class AutomationController {
   }
 
   @GetMapping(value="/events",produces="text/event-stream") @RequiresPermissions("drilling:well:list")
-  public SseEmitter events(@PathVariable Long wellGroupId,@RequestParam(defaultValue="0") long afterId,jakarta.servlet.http.HttpServletRequest request){
+  public SseEmitter events(@PathVariable Long wellGroupId,@RequestParam(defaultValue="0") long afterId,@RequestParam(defaultValue="false") boolean allFields,jakarta.servlet.http.HttpServletRequest request){
     DrillingDataScope.current().requireAccess(wellGroupId);
     if(afterId<0)throw new IllegalArgumentException("报警游标不能为负数");
     request.setAttribute(AutomationStreamSecurityContext.SUBJECT_ATTRIBUTE,org.apache.shiro.SecurityUtils.getSubject());
-    return stream.subscribe(wellGroupId,afterId,com.ruoyi.common.utils.ShiroUtils.getUserId());
+    return stream.subscribe(wellGroupId,afterId,com.ruoyi.common.utils.ShiroUtils.getUserId(),allFields?DrillingDataScope.current().predicate("n.well_group_id"):"n.well_group_id="+wellGroupId);
   }
   /** A rotating or disconnected event stream must not attempt a JSON response. */
   @ExceptionHandler({org.springframework.web.context.request.async.AsyncRequestTimeoutException.class,org.springframework.web.context.request.async.AsyncRequestNotUsableException.class})
   public void streamTimeout(){}
   @GetMapping("/notifications") @RequiresPermissions("drilling:well:list")
   @org.springframework.transaction.annotation.Transactional(readOnly=true)
-  public Map<String,Object> notifications(@PathVariable Long wellGroupId,@RequestParam(defaultValue="100") int limit,@RequestParam(defaultValue="0") Long afterId,@RequestParam(defaultValue="0") Long throughEventId){
+  public Map<String,Object> notifications(@PathVariable Long wellGroupId,@RequestParam(defaultValue="100") int limit,@RequestParam(defaultValue="0") Long afterId,@RequestParam(defaultValue="0") Long throughEventId,@RequestParam(defaultValue="false") boolean allFields){
     DrillingDataScope.current().requireAccess(wellGroupId);
     if(limit<1||limit>200)throw new IllegalArgumentException("通知分页数量应为1～200");
-    return AlarmNotifications.unread(db,wellGroupId,com.ruoyi.common.utils.ShiroUtils.getUserId(),limit,afterId,throughEventId);
+    return AlarmNotifications.unreadScope(db,wellGroupId,com.ruoyi.common.utils.ShiroUtils.getUserId(),limit,afterId,throughEventId,allFields?DrillingDataScope.current().predicate("n.well_group_id"):"n.well_group_id="+wellGroupId);
   }
   @PostMapping("/notifications/read-batch") @RequiresPermissions("drilling:well:list")
   @org.springframework.transaction.annotation.Transactional

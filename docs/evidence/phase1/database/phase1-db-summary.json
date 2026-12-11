@@ -1,0 +1,17 @@
+{
+  "database": "database/phase1-transaction-proof.sqlite",
+  "sha256": "d5065cb3b9b2c698a6f3b3b0087cf95fb348f20c0e9f571de5082c5dc06e195d",
+  "transaction": {
+    "mode": "BEGIN IMMEDIATE -> COMMIT",
+    "elapsed_seconds": 1.680986,
+    "rollback_on_error": true
+  },
+  "counts": {
+    "source_file": 13,
+    "extraction": 8,
+    "trajectory_version": 8,
+    "trajectory_point": 1170,
+    "download_roundtrip": 24
+  },
+  "fixture_notice": "这是受控解析验证的 SQLite 事务快照，不是生产 MySQL 数据库；生产写入由 Java 事务服务执行。"
+}

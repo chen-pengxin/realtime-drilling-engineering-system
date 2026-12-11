@@ -1,0 +1,549 @@
+{
+  "fixture": {
+    "reference_md": [
+      0,
+      100
+    ],
+    "reference_N_E_TVD": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        100.0
+      ]
+    ],
+    "neighbor_N_E_TVD": [
+      [
+        10.0,
+        0.0,
+        0.0
+      ],
+      [
+        10.0,
+        0.0,
+        100.0
+      ]
+    ],
+    "one_sigma_covariance_N_E_TVD_m2": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        4.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        9.0
+      ]
+    ],
+    "diameter_reference_m": 2,
+    "diameter_neighbor_m": 4,
+    "K": 1
+  },
+  "results": [
+    {
+      "distance": "closest",
+      "radius": "auto",
+      "numeric_ms": 0.9321669931523502,
+      "first_row": {
+        "md": 0.0,
+        "neighbor_md": 0.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "neighbor_point": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "center_distance": 10.0,
+        "horizontal_distance": 10.0,
+        "normal_distance": 10.0,
+        "distance_d": 7.0,
+        "physical_clearance": 7.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "pedal_curve",
+        "neighbor_radius_method": "pedal_curve",
+        "distance_method": "closest",
+        "error_envelope_radius": 2.0,
+        "net_distance": 5.0,
+        "sf": 3.5,
+        "operating_sf": 3.5
+      }
+    },
+    {
+      "distance": "closest",
+      "radius": "pedal_curve",
+      "numeric_ms": 0.3825829771813005,
+      "first_row": {
+        "md": 0.0,
+        "neighbor_md": 0.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "neighbor_point": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "center_distance": 10.0,
+        "horizontal_distance": 10.0,
+        "normal_distance": 10.0,
+        "distance_d": 7.0,
+        "physical_clearance": 7.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "pedal_curve",
+        "neighbor_radius_method": "pedal_curve",
+        "distance_method": "closest",
+        "error_envelope_radius": 2.0,
+        "net_distance": 5.0,
+        "sf": 3.5,
+        "operating_sf": 3.5
+      }
+    },
+    {
+      "distance": "closest",
+      "radius": "ellipsoid_distance",
+      "numeric_ms": 5.139624990988523,
+      "first_row": {
+        "md": 0.0,
+        "neighbor_md": 0.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "neighbor_point": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "center_distance": 10.0,
+        "horizontal_distance": 10.0,
+        "normal_distance": 10.0,
+        "distance_d": 7.0,
+        "physical_clearance": 7.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "ellipsoid_distance",
+        "neighbor_radius_method": "ellipsoid_distance",
+        "distance_method": "closest",
+        "error_envelope_radius": 2.0,
+        "net_distance": 5.0,
+        "sf": 3.5,
+        "operating_sf": 3.5
+      }
+    },
+    {
+      "distance": "closest",
+      "radius": "ecou",
+      "numeric_ms": 1.4491250040009618,
+      "first_row": {
+        "md": 0.0,
+        "neighbor_md": 0.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "neighbor_point": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "center_distance": 10.0,
+        "horizontal_distance": 10.0,
+        "normal_distance": 10.0,
+        "distance_d": 7.0,
+        "physical_clearance": 7.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "ecou",
+        "neighbor_radius_method": "ecou",
+        "distance_method": "closest",
+        "error_envelope_radius": 2.0,
+        "net_distance": 5.0,
+        "sf": 3.5,
+        "operating_sf": 3.5
+      }
+    },
+    {
+      "distance": "closest",
+      "radius": "major_axis",
+      "numeric_ms": 0.33404098940081894,
+      "first_row": {
+        "md": 0.0,
+        "neighbor_md": 0.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "neighbor_point": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "center_distance": 10.0,
+        "horizontal_distance": 10.0,
+        "normal_distance": 10.0,
+        "distance_d": 7.0,
+        "physical_clearance": 7.0,
+        "reference_radius": 3.0,
+        "neighbor_radius": 3.0,
+        "reference_radius_method": "major_axis",
+        "neighbor_radius_method": "major_axis",
+        "distance_method": "closest",
+        "error_envelope_radius": 6.0,
+        "net_distance": 1.0,
+        "sf": 1.1666666666666667,
+        "operating_sf": 1.1666666666666667
+      }
+    },
+    {
+      "distance": "normal_plane",
+      "radius": "auto",
+      "numeric_ms": 0.17745897639542818,
+      "first_row": {
+        "md": 0.0,
+        "neighbor_md": 0.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "neighbor_point": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "center_distance": 10.0,
+        "horizontal_distance": 10.0,
+        "normal_distance": 10.0,
+        "distance_d": 7.0,
+        "physical_clearance": 7.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "pedal_curve",
+        "neighbor_radius_method": "pedal_curve",
+        "distance_method": "normal_plane",
+        "error_envelope_radius": 2.0,
+        "net_distance": 5.0,
+        "sf": 3.5,
+        "operating_sf": 3.5
+      }
+    },
+    {
+      "distance": "normal_plane",
+      "radius": "pedal_curve",
+      "numeric_ms": 0.1416669983882457,
+      "first_row": {
+        "md": 0.0,
+        "neighbor_md": 0.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "neighbor_point": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "center_distance": 10.0,
+        "horizontal_distance": 10.0,
+        "normal_distance": 10.0,
+        "distance_d": 7.0,
+        "physical_clearance": 7.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "pedal_curve",
+        "neighbor_radius_method": "pedal_curve",
+        "distance_method": "normal_plane",
+        "error_envelope_radius": 2.0,
+        "net_distance": 5.0,
+        "sf": 3.5,
+        "operating_sf": 3.5
+      }
+    },
+    {
+      "distance": "normal_plane",
+      "radius": "ellipsoid_distance",
+      "numeric_ms": 0.7891669811215252,
+      "first_row": {
+        "md": 0.0,
+        "neighbor_md": 0.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "neighbor_point": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "center_distance": 10.0,
+        "horizontal_distance": 10.0,
+        "normal_distance": 10.0,
+        "distance_d": 7.0,
+        "physical_clearance": 7.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "ellipsoid_distance",
+        "neighbor_radius_method": "ellipsoid_distance",
+        "distance_method": "normal_plane",
+        "error_envelope_radius": 2.0,
+        "net_distance": 5.0,
+        "sf": 3.5,
+        "operating_sf": 3.5
+      }
+    },
+    {
+      "distance": "normal_plane",
+      "radius": "ecou",
+      "numeric_ms": 0.30820799292996526,
+      "first_row": {
+        "md": 0.0,
+        "neighbor_md": 0.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "neighbor_point": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "center_distance": 10.0,
+        "horizontal_distance": 10.0,
+        "normal_distance": 10.0,
+        "distance_d": 7.0,
+        "physical_clearance": 7.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "ecou",
+        "neighbor_radius_method": "ecou",
+        "distance_method": "normal_plane",
+        "error_envelope_radius": 2.0,
+        "net_distance": 5.0,
+        "sf": 3.5,
+        "operating_sf": 3.5
+      }
+    },
+    {
+      "distance": "normal_plane",
+      "radius": "major_axis",
+      "numeric_ms": 0.15995799913071096,
+      "first_row": {
+        "md": 0.0,
+        "neighbor_md": 0.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "neighbor_point": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "center_distance": 10.0,
+        "horizontal_distance": 10.0,
+        "normal_distance": 10.0,
+        "distance_d": 7.0,
+        "physical_clearance": 7.0,
+        "reference_radius": 3.0,
+        "neighbor_radius": 3.0,
+        "reference_radius_method": "major_axis",
+        "neighbor_radius_method": "major_axis",
+        "distance_method": "normal_plane",
+        "error_envelope_radius": 6.0,
+        "net_distance": 1.0,
+        "sf": 1.1666666666666667,
+        "operating_sf": 1.1666666666666667
+      }
+    },
+    {
+      "distance": "horizontal_plane",
+      "radius": "auto",
+      "numeric_ms": 0.14308298705145717,
+      "first_row": {
+        "md": 0.0,
+        "neighbor_md": 0.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "neighbor_point": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "center_distance": 10.0,
+        "horizontal_distance": 10.0,
+        "normal_distance": 10.0,
+        "distance_d": 7.0,
+        "physical_clearance": 7.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "pedal_curve",
+        "neighbor_radius_method": "pedal_curve",
+        "distance_method": "horizontal_plane",
+        "error_envelope_radius": 2.0,
+        "net_distance": 5.0,
+        "sf": 3.5,
+        "operating_sf": 3.5
+      }
+    },
+    {
+      "distance": "horizontal_plane",
+      "radius": "pedal_curve",
+      "numeric_ms": 0.13650002074427903,
+      "first_row": {
+        "md": 0.0,
+        "neighbor_md": 0.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "neighbor_point": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "center_distance": 10.0,
+        "horizontal_distance": 10.0,
+        "normal_distance": 10.0,
+        "distance_d": 7.0,
+        "physical_clearance": 7.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "pedal_curve",
+        "neighbor_radius_method": "pedal_curve",
+        "distance_method": "horizontal_plane",
+        "error_envelope_radius": 2.0,
+        "net_distance": 5.0,
+        "sf": 3.5,
+        "operating_sf": 3.5
+      }
+    },
+    {
+      "distance": "horizontal_plane",
+      "radius": "ellipsoid_distance",
+      "numeric_ms": 0.6949169910512865,
+      "first_row": {
+        "md": 0.0,
+        "neighbor_md": 0.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "neighbor_point": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "center_distance": 10.0,
+        "horizontal_distance": 10.0,
+        "normal_distance": 10.0,
+        "distance_d": 7.0,
+        "physical_clearance": 7.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "ellipsoid_distance",
+        "neighbor_radius_method": "ellipsoid_distance",
+        "distance_method": "horizontal_plane",
+        "error_envelope_radius": 2.0,
+        "net_distance": 5.0,
+        "sf": 3.5,
+        "operating_sf": 3.5
+      }
+    },
+    {
+      "distance": "horizontal_plane",
+      "radius": "ecou",
+      "numeric_ms": 0.29337499290704727,
+      "first_row": {
+        "md": 0.0,
+        "neighbor_md": 0.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "neighbor_point": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "center_distance": 10.0,
+        "horizontal_distance": 10.0,
+        "normal_distance": 10.0,
+        "distance_d": 7.0,
+        "physical_clearance": 7.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "ecou",
+        "neighbor_radius_method": "ecou",
+        "distance_method": "horizontal_plane",
+        "error_envelope_radius": 2.0,
+        "net_distance": 5.0,
+        "sf": 3.5,
+        "operating_sf": 3.5
+      }
+    },
+    {
+      "distance": "horizontal_plane",
+      "radius": "major_axis",
+      "numeric_ms": 0.15820801490917802,
+      "first_row": {
+        "md": 0.0,
+        "neighbor_md": 0.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "neighbor_point": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "center_distance": 10.0,
+        "horizontal_distance": 10.0,
+        "normal_distance": 10.0,
+        "distance_d": 7.0,
+        "physical_clearance": 7.0,
+        "reference_radius": 3.0,
+        "neighbor_radius": 3.0,
+        "reference_radius_method": "major_axis",
+        "neighbor_radius_method": "major_axis",
+        "distance_method": "horizontal_plane",
+        "error_envelope_radius": 6.0,
+        "net_distance": 1.0,
+        "sf": 1.1666666666666667,
+        "operating_sf": 1.1666666666666667
+      }
+    }
+  ]
+}

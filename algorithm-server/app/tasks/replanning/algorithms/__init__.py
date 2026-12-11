@@ -12,7 +12,10 @@ def install():
 
     def solve_algorithm(problem,starts,method):
         if method!='SLSQP_ECI':
-            return native(problem,starts,method)
+            from .stopping import engineering_solver_options
+            from .native_stopping import solve
+            problem.cfg['solver']=engineering_solver_options(problem.cfg.get('solver'))
+            return solve(problem,starts,method,native)
         from .slsqp_eci import solve
         cfg=problem.cfg.get('solver',{})
         options=cfg.get('algorithm_options',{}).get('SLSQP_ECI',cfg.get('algorithm_options',{}).get('ECI',{}))
@@ -30,9 +33,11 @@ def install():
         # Feasibility is not convergence. The supplied report marks an
         # archived feasible iterate as successful even when the optimizer
         # stalled; preserve that distinction in the system contract.
-        report['selected_candidate_solver_success']=bool(controls is not None and any(
+        selected_run=next((run for run in report.get('runs',[]) if controls is not None and
             run.get('solver_converged') and np.asarray(run.get('retained_candidate_controls_normalized',[])).shape==np.asarray(controls).shape and np.allclose(run['retained_candidate_controls_normalized'],controls,rtol=0,atol=1e-10)
-            for run in report.get('runs',[])))
+            ),None)
+        report['selected_candidate_solver_success']=selected_run is not None
+        report['selected_candidate_termination']=selected_run.get('message') if selected_run else None
         report['algorithm']='SLSQP_ECI'
         report['implementation']='supplied_endpoint_chart_and_generic_eci'
         return controls,report

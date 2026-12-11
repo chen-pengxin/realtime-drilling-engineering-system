@@ -1,0 +1,1394 @@
+[
+  {
+    "locator": "compass:base:header",
+    "title": "报告信息",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 12,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:base:project",
+    "title": "坐标体系",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 4,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:base:site",
+    "title": "井场信息",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 9,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:base:well",
+    "title": "井信息",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 6,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:base:wellbore",
+    "title": "井眼信息",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 2,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:base:design",
+    "title": "方案信息",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 4,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:magnetics",
+    "title": "磁场参数 / Magnetics",
+    "type": "TABLE",
+    "semantic": "MAGNETICS",
+    "rows": 2,
+    "state": "来源段已提取；专用业务映射见缺口表"
+  },
+  {
+    "locator": "compass:vertical_section",
+    "title": "垂直剖面基准 / Vertical Section",
+    "type": "TABLE",
+    "semantic": "VERTICAL_SECTION",
+    "rows": 2,
+    "state": "来源段已提取；专用业务映射见缺口表"
+  },
+  {
+    "locator": "compass:tools",
+    "title": "测斜工具分段 / Survey Program",
+    "type": "TABLE",
+    "semantic": "TOOL_PROGRAM",
+    "rows": 2,
+    "state": "仅表头/原表，未形成工具分段records"
+  },
+  {
+    "locator": "compass:survey",
+    "title": "实钻测斜数据 / Survey",
+    "type": "TABLE",
+    "semantic": "SURVEY_STATIONS",
+    "rows": 2,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:casing",
+    "title": "套管点 / Casing Points",
+    "type": "TABLE",
+    "semantic": "CASING",
+    "rows": 2,
+    "state": "业务范围明确排除：套管；不计为解析失败"
+  },
+  {
+    "locator": "pdf:page:1:text",
+    "title": "第1页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:2:text",
+    "title": "第2页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:3:text",
+    "title": "第3页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:4:text",
+    "title": "第4页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:5:text",
+    "title": "第5页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:6:text",
+    "title": "第6页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:7:text",
+    "title": "第7页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:8:text",
+    "title": "第8页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:9:text",
+    "title": "第9页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:10:text",
+    "title": "第10页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:11:text",
+    "title": "第11页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:12:text",
+    "title": "第12页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:13:text",
+    "title": "第13页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:14:text",
+    "title": "第14页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:15:text",
+    "title": "第15页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:16:text",
+    "title": "第16页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:17:text",
+    "title": "第17页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:18:text",
+    "title": "第18页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:19:text",
+    "title": "第19页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:20:text",
+    "title": "第20页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:21:text",
+    "title": "第21页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:22:text",
+    "title": "第22页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:23:text",
+    "title": "第23页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:24:text",
+    "title": "第24页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:25:text",
+    "title": "第25页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:26:text",
+    "title": "第26页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:27:text",
+    "title": "第27页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:28:text",
+    "title": "第28页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:29:text",
+    "title": "第29页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:30:text",
+    "title": "第30页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:31:text",
+    "title": "第31页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:32:text",
+    "title": "第32页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:33:text",
+    "title": "第33页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:34:text",
+    "title": "第34页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:35:text",
+    "title": "第35页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:36:text",
+    "title": "第36页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:37:text",
+    "title": "第37页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:38:text",
+    "title": "第38页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:39:text",
+    "title": "第39页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:40:text",
+    "title": "第40页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:41:text",
+    "title": "第41页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:42:text",
+    "title": "第42页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:43:text",
+    "title": "第43页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:44:text",
+    "title": "第44页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:45:text",
+    "title": "第45页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:46:text",
+    "title": "第46页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:47:text",
+    "title": "第47页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:48:text",
+    "title": "第48页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:49:text",
+    "title": "第49页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:50:text",
+    "title": "第50页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:51:text",
+    "title": "第51页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:52:text",
+    "title": "第52页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:53:text",
+    "title": "第53页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:54:text",
+    "title": "第54页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:55:text",
+    "title": "第55页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:56:text",
+    "title": "第56页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:57:text",
+    "title": "第57页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:58:text",
+    "title": "第58页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:59:text",
+    "title": "第59页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:60:text",
+    "title": "第60页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:61:text",
+    "title": "第61页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:62:text",
+    "title": "第62页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:63:text",
+    "title": "第63页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:64:text",
+    "title": "第64页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:65:text",
+    "title": "第65页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:66:text",
+    "title": "第66页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:67:text",
+    "title": "第67页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:68:text",
+    "title": "第68页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:69:text",
+    "title": "第69页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:70:text",
+    "title": "第70页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:71:text",
+    "title": "第71页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:72:text",
+    "title": "第72页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:73:text",
+    "title": "第73页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:74:text",
+    "title": "第74页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:75:text",
+    "title": "第75页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:76:text",
+    "title": "第76页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:77:text",
+    "title": "第77页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:78:text",
+    "title": "第78页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:79:text",
+    "title": "第79页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:80:text",
+    "title": "第80页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:81:text",
+    "title": "第81页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:82:text",
+    "title": "第82页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:83:text",
+    "title": "第83页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:84:text",
+    "title": "第84页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:85:text",
+    "title": "第85页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:86:text",
+    "title": "第86页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:87:text",
+    "title": "第87页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:88:text",
+    "title": "第88页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:89:text",
+    "title": "第89页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:90:text",
+    "title": "第90页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:91:text",
+    "title": "第91页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:92:text",
+    "title": "第92页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:93:text",
+    "title": "第93页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:94:text",
+    "title": "第94页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:95:text",
+    "title": "第95页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:96:text",
+    "title": "第96页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:97:text",
+    "title": "第97页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:98:text",
+    "title": "第98页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:99:text",
+    "title": "第99页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:100:text",
+    "title": "第100页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:101:text",
+    "title": "第101页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:102:text",
+    "title": "第102页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:103:text",
+    "title": "第103页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:104:text",
+    "title": "第104页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:105:text",
+    "title": "第105页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:106:text",
+    "title": "第106页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:107:text",
+    "title": "第107页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:108:text",
+    "title": "第108页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:109:text",
+    "title": "第109页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:110:text",
+    "title": "第110页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:111:text",
+    "title": "第111页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:112:text",
+    "title": "第112页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:113:text",
+    "title": "第113页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:114:text",
+    "title": "第114页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:115:text",
+    "title": "第115页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:116:text",
+    "title": "第116页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:117:text",
+    "title": "第117页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:118:text",
+    "title": "第118页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:119:text",
+    "title": "第119页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:120:text",
+    "title": "第120页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:121:text",
+    "title": "第121页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:122:text",
+    "title": "第122页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:123:text",
+    "title": "第123页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:124:text",
+    "title": "第124页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:125:text",
+    "title": "第125页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:126:text",
+    "title": "第126页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:127:text",
+    "title": "第127页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:128:text",
+    "title": "第128页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:129:text",
+    "title": "第129页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:130:text",
+    "title": "第130页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:131:text",
+    "title": "第131页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:132:text",
+    "title": "第132页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:133:text",
+    "title": "第133页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:134:text",
+    "title": "第134页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:135:text",
+    "title": "第135页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:136:text",
+    "title": "第136页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:137:text",
+    "title": "第137页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:138:text",
+    "title": "第138页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:139:text",
+    "title": "第139页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:140:text",
+    "title": "第140页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:141:text",
+    "title": "第141页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:142:text",
+    "title": "第142页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:143:text",
+    "title": "第143页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:144:text",
+    "title": "第144页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:145:text",
+    "title": "第145页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:146:text",
+    "title": "第146页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:147:text",
+    "title": "第147页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:148:text",
+    "title": "第148页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:149:text",
+    "title": "第149页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:150:text",
+    "title": "第150页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:151:text",
+    "title": "第151页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:152:text",
+    "title": "第152页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:153:text",
+    "title": "第153页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:154:text",
+    "title": "第154页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:155:text",
+    "title": "第155页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:156:text",
+    "title": "第156页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:157:text",
+    "title": "第157页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:158:text",
+    "title": "第158页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:159:text",
+    "title": "第159页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:160:text",
+    "title": "第160页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:161:text",
+    "title": "第161页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:162:text",
+    "title": "第162页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:163:text",
+    "title": "第163页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  }
+]

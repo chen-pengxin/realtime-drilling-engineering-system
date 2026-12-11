@@ -1,0 +1,757 @@
+{
+  "startedAt": "2026-12-04T08:21:10.836Z",
+  "checks": [
+    {
+      "name": "Anticollision full style and grid in 3D",
+      "passed": true,
+      "state": [
+        {
+          "traces": [
+            {
+              "name": "实钻轨迹",
+              "ids": [
+                "actual"
+              ],
+              "line": {
+                "color": "#16a34a",
+                "width": 4,
+                "dash": "dashdot"
+              },
+              "opacity": 0.55,
+              "visible": true,
+              "mode": "lines",
+              "points": 2
+            },
+            {
+              "name": "原始设计方案",
+              "ids": [
+                "design"
+              ],
+              "line": {
+                "color": "#7e22ce",
+                "width": 2.2,
+                "dash": "solid"
+              },
+              "opacity": 1,
+              "visible": "legendonly",
+              "mode": "lines+markers",
+              "points": 46
+            }
+          ],
+          "grid": false,
+          "gridColor": "#cbd5e1",
+          "legend": true,
+          "title": "垂直剖面位移（m）<br>方位 75.00°",
+          "camera": {
+            "eye": {
+              "x": -1.4142135623730951,
+              "y": 2.449489742783178,
+              "z": 1.2
+            }
+          },
+          "annotations": 0
+        }
+      ]
+    },
+    {
+      "name": "Anticollision full style and azimuth shared by both projections",
+      "passed": true,
+      "state": [
+        {
+          "traces": [
+            {
+              "name": "实钻轨迹",
+              "ids": [
+                "actual"
+              ],
+              "line": {
+                "color": "#16a34a",
+                "width": 4,
+                "dash": "dashdot"
+              },
+              "opacity": 0.55,
+              "visible": true,
+              "mode": "lines",
+              "points": 2
+            },
+            {
+              "name": "原始设计方案",
+              "ids": [
+                "design"
+              ],
+              "line": {
+                "color": "#7e22ce",
+                "width": 2.2,
+                "dash": "solid"
+              },
+              "opacity": 1,
+              "visible": "legendonly",
+              "mode": "lines+markers",
+              "points": 46
+            }
+          ],
+          "grid": false,
+          "gridColor": "#cbd5e1",
+          "legend": true,
+          "title": "垂直剖面位移（m）<br>方位 75.00°",
+          "camera": {
+            "eye": {
+              "x": -1.4142135623730951,
+              "y": 2.449489742783178,
+              "z": 1.2
+            }
+          },
+          "annotations": 0
+        },
+        {
+          "traces": [
+            {
+              "name": "实钻轨迹",
+              "ids": [
+                "actual"
+              ],
+              "line": {
+                "color": "#16a34a",
+                "width": 4,
+                "dash": "dashdot"
+              },
+              "opacity": 0.55,
+              "visible": true,
+              "mode": "lines",
+              "points": 2
+            },
+            {
+              "name": "原始设计方案",
+              "ids": [
+                "design"
+              ],
+              "line": {
+                "color": "#7e22ce",
+                "width": 2.2,
+                "dash": "solid"
+              },
+              "opacity": 1,
+              "visible": "legendonly",
+              "mode": "lines+markers",
+              "points": 46
+            }
+          ],
+          "grid": false,
+          "gridColor": "#cbd5e1",
+          "legend": true,
+          "title": "西（−）/东（+）（m）",
+          "camera": {
+            "eye": {
+              "x": 2,
+              "y": 2,
+              "z": 1.2
+            }
+          },
+          "annotations": 0
+        }
+      ]
+    },
+    {
+      "name": "Anticollision visibility shared by 2D",
+      "passed": true,
+      "state": [
+        {
+          "traces": [
+            {
+              "name": "实钻轨迹",
+              "ids": [
+                "actual"
+              ],
+              "line": {
+                "color": "#16a34a",
+                "width": 4,
+                "dash": "dashdot"
+              },
+              "opacity": 0.55,
+              "visible": "legendonly",
+              "mode": "lines",
+              "points": 2
+            },
+            {
+              "name": "原始设计方案",
+              "ids": [
+                "design"
+              ],
+              "line": {
+                "color": "#7e22ce",
+                "width": 2.2,
+                "dash": "solid"
+              },
+              "opacity": 1,
+              "visible": "legendonly",
+              "mode": "lines+markers",
+              "points": 46
+            }
+          ],
+          "grid": false,
+          "gridColor": "#cbd5e1",
+          "legend": true,
+          "title": "垂直剖面位移（m）<br>方位 75.00°",
+          "camera": {
+            "eye": {
+              "x": -1.4142135623730951,
+              "y": 2.449489742783178,
+              "z": 1.2
+            }
+          },
+          "annotations": 0
+        },
+        {
+          "traces": [
+            {
+              "name": "实钻轨迹",
+              "ids": [
+                "actual"
+              ],
+              "line": {
+                "color": "#16a34a",
+                "width": 4,
+                "dash": "dashdot"
+              },
+              "opacity": 0.55,
+              "visible": "legendonly",
+              "mode": "lines",
+              "points": 2
+            },
+            {
+              "name": "原始设计方案",
+              "ids": [
+                "design"
+              ],
+              "line": {
+                "color": "#7e22ce",
+                "width": 2.2,
+                "dash": "solid"
+              },
+              "opacity": 1,
+              "visible": "legendonly",
+              "mode": "lines+markers",
+              "points": 46
+            }
+          ],
+          "grid": false,
+          "gridColor": "#cbd5e1",
+          "legend": true,
+          "title": "西（−）/东（+）（m）",
+          "camera": {
+            "eye": {
+              "x": 2,
+              "y": 2,
+              "z": 1.2
+            }
+          },
+          "annotations": 0
+        }
+      ]
+    },
+    {
+      "name": "Anticollision hidden state survives 3D switch",
+      "passed": true,
+      "state": [
+        {
+          "traces": [
+            {
+              "name": "实钻轨迹",
+              "ids": [
+                "actual"
+              ],
+              "line": {
+                "color": "#16a34a",
+                "width": 4,
+                "dash": "dashdot"
+              },
+              "opacity": 0.55,
+              "visible": "legendonly",
+              "mode": "lines",
+              "points": 2
+            },
+            {
+              "name": "原始设计方案",
+              "ids": [
+                "design"
+              ],
+              "line": {
+                "color": "#7e22ce",
+                "width": 2.2,
+                "dash": "solid"
+              },
+              "opacity": 1,
+              "visible": "legendonly",
+              "mode": "lines+markers",
+              "points": 46
+            }
+          ],
+          "grid": false,
+          "gridColor": "#cbd5e1",
+          "legend": true,
+          "title": "垂直剖面位移（m）<br>方位 75.00°",
+          "camera": {
+            "eye": {
+              "x": -1.4142135623730951,
+              "y": 2.449489742783178,
+              "z": 1.2
+            }
+          },
+          "annotations": 0
+        }
+      ]
+    },
+    {
+      "name": "Prediction module retains separate colour",
+      "passed": true,
+      "state": [
+        {
+          "traces": [
+            {
+              "name": "实测井眼轨迹",
+              "ids": [
+                "measured"
+              ],
+              "line": {
+                "color": "#7e22ce",
+                "width": 2.2,
+                "dash": "solid"
+              },
+              "opacity": 1,
+              "visible": true,
+              "mode": "lines",
+              "points": 2
+            },
+            {
+              "name": "模型预测轨迹",
+              "ids": [
+                "predicted"
+              ],
+              "line": {
+                "color": "#16a34a",
+                "width": 2.2,
+                "dash": "dash"
+              },
+              "opacity": 1,
+              "visible": true,
+              "mode": "lines",
+              "points": 2
+            }
+          ],
+          "grid": true,
+          "gridColor": "#cbd5e1",
+          "legend": true,
+          "title": "垂直剖面位移（m）<br>方位 0.00°",
+          "camera": {
+            "eye": {
+              "x": -23.02746690368792,
+              "y": -18.667321579842262,
+              "z": -13.94577284814574
+            }
+          },
+          "annotations": 0
+        }
+      ]
+    },
+    {
+      "name": "Prediction 2D shares style",
+      "passed": true,
+      "state": [
+        {
+          "traces": [
+            {
+              "name": "实测井眼轨迹",
+              "ids": [
+                "measured"
+              ],
+              "line": {
+                "color": "#7e22ce",
+                "width": 2.2,
+                "dash": "solid"
+              },
+              "opacity": 1,
+              "visible": true,
+              "mode": "lines",
+              "points": 2
+            },
+            {
+              "name": "模型预测轨迹",
+              "ids": [
+                "predicted"
+              ],
+              "line": {
+                "color": "#16a34a",
+                "width": 2.2,
+                "dash": "dash"
+              },
+              "opacity": 1,
+              "visible": true,
+              "mode": "lines",
+              "points": 2
+            }
+          ],
+          "grid": true,
+          "gridColor": "#cbd5e1",
+          "legend": true,
+          "title": "垂直剖面位移（m）<br>方位 0.00°",
+          "camera": {
+            "eye": {
+              "x": 2,
+              "y": 2,
+              "z": 1.2
+            }
+          },
+          "annotations": 0
+        },
+        {
+          "traces": [
+            {
+              "name": "实测井眼轨迹",
+              "ids": [
+                "measured"
+              ],
+              "line": {
+                "color": "#7e22ce",
+                "width": 2.2,
+                "dash": "solid"
+              },
+              "opacity": 1,
+              "visible": true,
+              "mode": "lines",
+              "points": 2
+            },
+            {
+              "name": "模型预测轨迹",
+              "ids": [
+                "predicted"
+              ],
+              "line": {
+                "color": "#16a34a",
+                "width": 2.2,
+                "dash": "dash"
+              },
+              "opacity": 1,
+              "visible": true,
+              "mode": "lines",
+              "points": 2
+            }
+          ],
+          "grid": true,
+          "gridColor": "#cbd5e1",
+          "legend": true,
+          "title": "西（−）/东（+）（m）",
+          "camera": {
+            "eye": {
+              "x": 2,
+              "y": 2,
+              "z": 1.2
+            }
+          },
+          "annotations": 0
+        }
+      ]
+    },
+    {
+      "name": "Attitude plots share colour and hidden state",
+      "passed": true,
+      "state": [
+        {
+          "traces": [
+            {
+              "name": "实测轨迹",
+              "line": {
+                "color": "#7e22ce",
+                "dash": "solid",
+                "width": 2.2
+              },
+              "opacity": 1,
+              "visible": "legendonly",
+              "mode": "lines",
+              "points": 101
+            },
+            {
+              "name": "模型预测",
+              "line": {
+                "color": "#16a34a",
+                "dash": "dash",
+                "width": 2.2
+              },
+              "opacity": 1,
+              "visible": true,
+              "mode": "lines",
+              "points": 5
+            }
+          ],
+          "grid": true,
+          "gridColor": "#cbd5e1",
+          "legend": true,
+          "title": "MD（m）"
+        },
+        {
+          "traces": [
+            {
+              "name": "实测轨迹",
+              "line": {
+                "color": "#7e22ce",
+                "dash": "solid",
+                "width": 2.2
+              },
+              "opacity": 1,
+              "visible": "legendonly",
+              "mode": "lines",
+              "points": 101
+            },
+            {
+              "name": "模型预测",
+              "line": {
+                "color": "#16a34a",
+                "dash": "dash",
+                "width": 2.2
+              },
+              "opacity": 1,
+              "visible": true,
+              "mode": "lines",
+              "points": 5
+            }
+          ],
+          "grid": true,
+          "gridColor": "#cbd5e1",
+          "legend": true,
+          "title": "MD（m）"
+        }
+      ]
+    },
+    {
+      "name": "Attitude hidden state reflected in 3D",
+      "passed": true,
+      "state": [
+        {
+          "traces": [
+            {
+              "name": "实测井眼轨迹",
+              "ids": [
+                "measured"
+              ],
+              "line": {
+                "color": "#7e22ce",
+                "width": 2.2,
+                "dash": "solid"
+              },
+              "opacity": 1,
+              "visible": "legendonly",
+              "mode": "lines",
+              "points": 2
+            },
+            {
+              "name": "模型预测轨迹",
+              "ids": [
+                "predicted"
+              ],
+              "line": {
+                "color": "#16a34a",
+                "width": 2.2,
+                "dash": "dash"
+              },
+              "opacity": 1,
+              "visible": true,
+              "mode": "lines",
+              "points": 2
+            }
+          ],
+          "grid": true,
+          "gridColor": "#cbd5e1",
+          "legend": true,
+          "title": "垂直剖面位移（m）<br>方位 0.00°",
+          "camera": {
+            "eye": {
+              "x": 2,
+              "y": 2,
+              "z": 1.2
+            }
+          },
+          "annotations": 0
+        }
+      ]
+    },
+    {
+      "name": "Replanning independent colour and 120 degree profile shared in 2D",
+      "passed": true,
+      "state": [
+        {
+          "traces": [
+            {
+              "name": "实钻轨迹",
+              "ids": [
+                "actual"
+              ],
+              "line": {
+                "color": "#f59e0b",
+                "width": 2.2,
+                "dash": "solid"
+              },
+              "opacity": 1,
+              "visible": true,
+              "mode": "lines",
+              "points": 2
+            },
+            {
+              "name": "原始设计方案",
+              "ids": [
+                "design"
+              ],
+              "line": {
+                "color": "#7e22ce",
+                "width": 2.2,
+                "dash": "solid"
+              },
+              "opacity": 1,
+              "visible": true,
+              "mode": "lines+markers",
+              "points": 46
+            },
+            {
+              "name": "原始设计方案 · 靶心",
+              "visible": true,
+              "mode": "markers",
+              "points": 1
+            }
+          ],
+          "grid": true,
+          "gridColor": "#cbd5e1",
+          "legend": true,
+          "title": "垂直剖面位移（m）<br>方位 120.00°",
+          "camera": {
+            "eye": {
+              "x": -2.7320508075688767,
+              "y": 0.7320508075688779,
+              "z": 1.2
+            }
+          },
+          "annotations": 1
+        },
+        {
+          "traces": [
+            {
+              "name": "实钻轨迹",
+              "ids": [
+                "actual"
+              ],
+              "line": {
+                "color": "#f59e0b",
+                "width": 2.2,
+                "dash": "solid"
+              },
+              "opacity": 1,
+              "visible": true,
+              "mode": "lines",
+              "points": 2
+            },
+            {
+              "name": "原始设计方案",
+              "ids": [
+                "design"
+              ],
+              "line": {
+                "color": "#7e22ce",
+                "width": 2.2,
+                "dash": "solid"
+              },
+              "opacity": 1,
+              "visible": true,
+              "mode": "lines+markers",
+              "points": 46
+            },
+            {
+              "name": "原始设计方案 · 靶心",
+              "visible": true,
+              "mode": "markers",
+              "points": 1
+            }
+          ],
+          "grid": true,
+          "gridColor": "#cbd5e1",
+          "legend": true,
+          "title": "西（−）/东（+）（m）",
+          "camera": {
+            "eye": {
+              "x": 2,
+              "y": 2,
+              "z": 1.2
+            }
+          },
+          "annotations": 1
+        }
+      ]
+    },
+    {
+      "name": "Replanning settings retained in 3D",
+      "passed": true,
+      "state": [
+        {
+          "traces": [
+            {
+              "name": "实钻轨迹",
+              "ids": [
+                "actual"
+              ],
+              "line": {
+                "color": "#f59e0b",
+                "width": 2.2,
+                "dash": "solid"
+              },
+              "opacity": 1,
+              "visible": true,
+              "mode": "lines",
+              "points": 2
+            },
+            {
+              "name": "原始设计方案",
+              "ids": [
+                "design"
+              ],
+              "line": {
+                "color": "#7e22ce",
+                "width": 2.2,
+                "dash": "solid"
+              },
+              "opacity": 1,
+              "visible": true,
+              "mode": "lines+markers",
+              "points": 46
+            },
+            {
+              "name": "原始设计方案 · 靶心",
+              "visible": true,
+              "mode": "markers",
+              "points": 1
+            }
+          ],
+          "grid": true,
+          "gridColor": "#cbd5e1",
+          "legend": true,
+          "title": "垂直剖面位移（m）<br>方位 120.00°",
+          "camera": {
+            "eye": {
+              "x": -2.7320508075688767,
+              "y": 0.7320508075688779,
+              "z": 1.2
+            }
+          },
+          "annotations": 0
+        }
+      ]
+    },
+    {
+      "name": "Hidden trajectories also remove both 2D target callouts",
+      "passed": true
+    },
+    {
+      "name": "Prediction remains present after multiple automatic refresh intervals",
+      "passed": true,
+      "stations": 4
+    }
+  ],
+  "errors": [],
+  "completedAt": "2026-12-04T08:23:03.991Z",
+  "passed": true
+}

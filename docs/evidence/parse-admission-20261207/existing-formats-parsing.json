@@ -1,0 +1,478 @@
+{
+  "ten_parallel_seconds": 1.848,
+  "all_results_equal_serial": true,
+  "serial": [
+    {
+      "name": "双51-48YH5井井斜数据表.xls",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        363
+      ],
+      "seconds": 2.005,
+      "result_sha256": "84198515495b1b8fb416827c93a3c4670747513248a4e199fc01fda5e64fb41b"
+    },
+    {
+      "name": "双51-48YH5井钻井工程设计.docx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        11,
+        122
+      ],
+      "seconds": 0.652,
+      "result_sha256": "eb00aa9001b3794a03a1188bd1a16127253574b90060090df346a859476da1f5"
+    },
+    {
+      "name": "双51-48YH5井钻井完井卡片.doc",
+      "http": 200,
+      "status": "REVIEW_REQUIRED",
+      "rows": [],
+      "seconds": 0.345,
+      "result_sha256": "eb0ff24cfaeaec9ad913b1c483cd3682a0a393449ea9c9f58d68ef0b935cd42a"
+    },
+    {
+      "name": "f1a-xlsx.xlsx",
+      "http": 200,
+      "status": "REVIEW_REQUIRED",
+      "rows": [
+        103
+      ],
+      "seconds": 0.041,
+      "result_sha256": "73daca186617fe4b76f07909ffcd19dfad319cd9d972b6f8370e05a0ad82840f"
+    },
+    {
+      "name": "双51-48YH5井井斜数据表.xls",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        363
+      ],
+      "seconds": 0.25,
+      "result_sha256": "84198515495b1b8fb416827c93a3c4670747513248a4e199fc01fda5e64fb41b"
+    },
+    {
+      "name": "双51-48YH5井钻井工程设计.docx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        11,
+        122
+      ],
+      "seconds": 0.631,
+      "result_sha256": "eb00aa9001b3794a03a1188bd1a16127253574b90060090df346a859476da1f5"
+    },
+    {
+      "name": "双51-48YH5井钻井完井卡片.doc",
+      "http": 200,
+      "status": "REVIEW_REQUIRED",
+      "rows": [],
+      "seconds": 0.26,
+      "result_sha256": "eb0ff24cfaeaec9ad913b1c483cd3682a0a393449ea9c9f58d68ef0b935cd42a"
+    },
+    {
+      "name": "f1a-xlsx.xlsx",
+      "http": 200,
+      "status": "REVIEW_REQUIRED",
+      "rows": [
+        103
+      ],
+      "seconds": 0.027,
+      "result_sha256": "73daca186617fe4b76f07909ffcd19dfad319cd9d972b6f8370e05a0ad82840f"
+    },
+    {
+      "name": "双51-48YH5井井斜数据表.xls",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        363
+      ],
+      "seconds": 0.168,
+      "result_sha256": "84198515495b1b8fb416827c93a3c4670747513248a4e199fc01fda5e64fb41b"
+    },
+    {
+      "name": "双51-48YH5井钻井工程设计.docx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        11,
+        122
+      ],
+      "seconds": 0.627,
+      "result_sha256": "eb00aa9001b3794a03a1188bd1a16127253574b90060090df346a859476da1f5"
+    }
+  ],
+  "parallel": [
+    {
+      "name": "双51-48YH5井井斜数据表.xls",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        363
+      ],
+      "seconds": 0.198,
+      "result_sha256": "84198515495b1b8fb416827c93a3c4670747513248a4e199fc01fda5e64fb41b"
+    },
+    {
+      "name": "双51-48YH5井钻井工程设计.docx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        11,
+        122
+      ],
+      "seconds": 0.694,
+      "result_sha256": "eb00aa9001b3794a03a1188bd1a16127253574b90060090df346a859476da1f5"
+    },
+    {
+      "name": "双51-48YH5井钻井完井卡片.doc",
+      "http": 200,
+      "status": "REVIEW_REQUIRED",
+      "rows": [],
+      "seconds": 0.486,
+      "result_sha256": "eb0ff24cfaeaec9ad913b1c483cd3682a0a393449ea9c9f58d68ef0b935cd42a"
+    },
+    {
+      "name": "f1a-xlsx.xlsx",
+      "http": 200,
+      "status": "REVIEW_REQUIRED",
+      "rows": [
+        103
+      ],
+      "seconds": 0.522,
+      "result_sha256": "73daca186617fe4b76f07909ffcd19dfad319cd9d972b6f8370e05a0ad82840f"
+    },
+    {
+      "name": "双51-48YH5井井斜数据表.xls",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        363
+      ],
+      "seconds": 0.709,
+      "result_sha256": "84198515495b1b8fb416827c93a3c4670747513248a4e199fc01fda5e64fb41b"
+    },
+    {
+      "name": "双51-48YH5井钻井工程设计.docx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        11,
+        122
+      ],
+      "seconds": 1.368,
+      "result_sha256": "eb00aa9001b3794a03a1188bd1a16127253574b90060090df346a859476da1f5"
+    },
+    {
+      "name": "双51-48YH5井钻井完井卡片.doc",
+      "http": 200,
+      "status": "REVIEW_REQUIRED",
+      "rows": [],
+      "seconds": 0.969,
+      "result_sha256": "eb0ff24cfaeaec9ad913b1c483cd3682a0a393449ea9c9f58d68ef0b935cd42a"
+    },
+    {
+      "name": "f1a-xlsx.xlsx",
+      "http": 200,
+      "status": "REVIEW_REQUIRED",
+      "rows": [
+        103
+      ],
+      "seconds": 0.031,
+      "result_sha256": "73daca186617fe4b76f07909ffcd19dfad319cd9d972b6f8370e05a0ad82840f"
+    },
+    {
+      "name": "双51-48YH5井井斜数据表.xls",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        363
+      ],
+      "seconds": 1.164,
+      "result_sha256": "84198515495b1b8fb416827c93a3c4670747513248a4e199fc01fda5e64fb41b"
+    },
+    {
+      "name": "双51-48YH5井钻井工程设计.docx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        11,
+        122
+      ],
+      "seconds": 1.813,
+      "result_sha256": "eb00aa9001b3794a03a1188bd1a16127253574b90060090df346a859476da1f5"
+    }
+  ],
+  "health": [
+    {
+      "seconds": 0.0043,
+      "parsing": {
+        "limit": 2,
+        "active": 0,
+        "peak": 2,
+        "accepted": 62,
+        "rejected": 0,
+        "waiting": 0,
+        "waiting_peak": 8,
+        "queued": 20,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0012,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 65,
+        "rejected": 0,
+        "waiting": 7,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0013,
+      "parsing": {
+        "limit": 2,
+        "active": 1,
+        "peak": 2,
+        "accepted": 65,
+        "rejected": 0,
+        "waiting": 7,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0016,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 66,
+        "rejected": 0,
+        "waiting": 6,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0018,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 66,
+        "rejected": 0,
+        "waiting": 6,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0013,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 67,
+        "rejected": 0,
+        "waiting": 5,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0013,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 68,
+        "rejected": 0,
+        "waiting": 4,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0013,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 70,
+        "rejected": 0,
+        "waiting": 2,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0019,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 70,
+        "rejected": 0,
+        "waiting": 2,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0014,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 70,
+        "rejected": 0,
+        "waiting": 2,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0015,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 71,
+        "rejected": 0,
+        "waiting": 1,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0017,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 71,
+        "rejected": 0,
+        "waiting": 1,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0014,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 72,
+        "rejected": 0,
+        "waiting": 0,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0014,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 72,
+        "rejected": 0,
+        "waiting": 0,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0014,
+      "parsing": {
+        "limit": 2,
+        "active": 1,
+        "peak": 2,
+        "accepted": 72,
+        "rejected": 0,
+        "waiting": 0,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0015,
+      "parsing": {
+        "limit": 2,
+        "active": 1,
+        "peak": 2,
+        "accepted": 72,
+        "rejected": 0,
+        "waiting": 0,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0015,
+      "parsing": {
+        "limit": 2,
+        "active": 1,
+        "peak": 2,
+        "accepted": 72,
+        "rejected": 0,
+        "waiting": 0,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0014,
+      "parsing": {
+        "limit": 2,
+        "active": 1,
+        "peak": 2,
+        "accepted": 72,
+        "rejected": 0,
+        "waiting": 0,
+        "waiting_peak": 8,
+        "queued": 28,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    }
+  ]
+}

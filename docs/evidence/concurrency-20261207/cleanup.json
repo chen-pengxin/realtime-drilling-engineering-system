@@ -1,0 +1,21 @@
+{
+  "database": "drilling_verify_concurrency_d3c5135a",
+  "remaining_schema_count": 0,
+  "physically_deleted_database": true,
+  "stopped_fixture_processes": [
+    70721,
+    56819,
+    56821,
+    23416,
+    3787,
+    14171,
+    26629,
+    57165,
+    60733
+  ],
+  "remaining_fixture_service_ports": [],
+  "files_pending_removal": false,
+  "fixture_directory_exists": false,
+  "removed_file_count": 144,
+  "removed_file_bytes": 130225592
+}

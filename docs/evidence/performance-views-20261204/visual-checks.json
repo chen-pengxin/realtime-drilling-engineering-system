@@ -1,0 +1,168 @@
+{
+  "startedAt": "2026-12-04T07:57:54.547Z",
+  "errors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "AxiosError: AxiosError",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "AxiosError: AxiosError"
+  ],
+  "checks": [
+    {
+      "name": "3D legend hides actual in all three views",
+      "passed": true,
+      "state": [
+        {
+          "actual": "legendonly",
+          "colors": [
+            "#0057b8"
+          ],
+          "grid": true,
+          "azimuth": "垂直剖面位移（m）<br>方位 0.00°",
+          "camera": {
+            "eye": {
+              "x": 1.8803866554606077,
+              "y": -1.715253502174205,
+              "z": 1.7639782603841316
+            }
+          }
+        },
+        {
+          "actual": "legendonly",
+          "colors": [
+            "#0057b8"
+          ],
+          "grid": true,
+          "azimuth": "垂直剖面位移（m）<br>方位 0.00°",
+          "camera": {
+            "eye": {
+              "x": 2,
+              "y": 2,
+              "z": 1.2
+            }
+          }
+        },
+        {
+          "actual": "legendonly",
+          "colors": [
+            "#0057b8"
+          ],
+          "grid": true,
+          "azimuth": "西（−）/东（+）（m）",
+          "camera": {
+            "eye": {
+              "x": 2,
+              "y": 2,
+              "z": 1.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Color and width shared across 3D and both projections",
+      "passed": true,
+      "state": [
+        {
+          "actual": true,
+          "colors": [
+            "#0891b2"
+          ],
+          "grid": true,
+          "azimuth": "垂直剖面位移（m）<br>方位 0.00°",
+          "camera": {
+            "eye": {
+              "x": 1.8803866554606077,
+              "y": -1.715253502174205,
+              "z": 1.7639782603841316
+            }
+          }
+        },
+        {
+          "actual": true,
+          "colors": [
+            "#0891b2"
+          ],
+          "grid": true,
+          "azimuth": "垂直剖面位移（m）<br>方位 0.00°",
+          "camera": {
+            "eye": {
+              "x": 2,
+              "y": 2,
+              "z": 1.2
+            }
+          }
+        },
+        {
+          "actual": true,
+          "colors": [
+            "#0891b2"
+          ],
+          "grid": true,
+          "azimuth": "西（−）/东（+）（m）",
+          "camera": {
+            "eye": {
+              "x": 2,
+              "y": 2,
+              "z": 1.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grid disabled in all views; 45 degree profile and 3D camera updated together",
+      "passed": true,
+      "state": [
+        {
+          "actual": true,
+          "colors": [
+            "#0891b2"
+          ],
+          "grid": false,
+          "azimuth": "垂直剖面位移（m）<br>方位 45.00°",
+          "camera": {
+            "eye": {
+              "x": 2.220446049250313e-16,
+              "y": 2.82842712474619,
+              "z": 1.2
+            }
+          }
+        },
+        {
+          "actual": true,
+          "colors": [
+            "#0891b2"
+          ],
+          "grid": false,
+          "azimuth": "垂直剖面位移（m）<br>方位 45.00°",
+          "camera": {
+            "eye": {
+              "x": 2.220446049250313e-16,
+              "y": 2.82842712474619,
+              "z": 1.2
+            }
+          }
+        },
+        {
+          "actual": true,
+          "colors": [
+            "#0891b2"
+          ],
+          "grid": false,
+          "azimuth": "西（−）/东（+）（m）",
+          "camera": {
+            "eye": {
+              "x": 2,
+              "y": 2,
+              "z": 1.2
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

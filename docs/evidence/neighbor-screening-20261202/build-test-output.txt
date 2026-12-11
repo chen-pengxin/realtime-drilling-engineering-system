@@ -1,0 +1,206 @@
+
+> ruoyi@3.9.2 build:prod
+> vite build
+
+vite v6.4.1 building for production...
+transforming...
+✓ 2727 modules transformed.
+rendering chunks...
+[plugin vite:reporter]
+(!) /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/views/operations/NoticeBell.vue is dynamically imported by /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/store/modules/permission.js but also statically imported by /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/layout/components/Navbar.vue, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter]
+(!) /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/views/drilling/layout/SeparationFactorFormula.vue is dynamically imported by /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/store/modules/permission.js but also statically imported by /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/views/drilling/basic/ConfigPage.vue, /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/views/drilling/layout/EngineConfirmation.vue, /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/views/drilling/tasks/anticollision/index.vue, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter]
+(!) /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/views/drilling/layout/EngineConfirmation.vue is dynamically imported by /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/store/modules/permission.js but also statically imported by /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/layout/index.vue, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter]
+(!) /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/views/drilling/layout/RealtimeMonitor.vue is dynamically imported by /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/store/modules/permission.js but also statically imported by /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/src/layout/index.vue, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/static/png/404_cloud-CPexjtDj.png                    4.77 kB
+dist/index.html                                           5.42 kB │ gzip:     1.40 kB
+dist/static/png/logo-BjsPc2xl.png                         5.66 kB
+dist/static/jpg/profile-DruvkrZU.jpg                     81.13 kB
+dist/static/png/404-N4aRkdWY.png                         98.07 kB
+dist/static/gif/401-HGF6Q5qM.gif                        164.23 kB
+dist/static/jpg/login-background-Yn3y1TP_.jpg           521.28 kB
+dist/static/mjs/pdf.worker.min-iDqQPrd3.mjs           1,232.30 kB
+dist/static/css/log-j553rUVj.css                          0.04 kB │ gzip:     0.06 kB
+dist/static/css/MonitorPage-X0LEKUAT.css                  0.05 kB │ gzip:     0.07 kB
+dist/static/css/ProfilePage-BRXv_gnZ.css                  0.15 kB │ gzip:     0.14 kB
+dist/static/css/AccessFrame-C12nMK7P.css                  0.20 kB │ gzip:     0.14 kB
+dist/static/css/WellboreSelect-CcA1HfzO.css               0.26 kB │ gzip:     0.20 kB
+dist/static/css/TrajectoryVisibility-DfkA09vn.css         0.28 kB │ gzip:     0.17 kB
+dist/static/css/PredictionPlots-MhXBE1nR.css              0.33 kB │ gzip:     0.19 kB
+dist/static/css/index-B99yE_t_.css                        0.47 kB │ gzip:     0.26 kB
+dist/static/css/anticollision-nq82fZmt.css                0.51 kB │ gzip:     0.27 kB
+dist/static/css/401-kRVEV3Y0.css                          0.75 kB │ gzip:     0.30 kB
+dist/static/css/TrajectoryStyleSettings-DEniklFM.css      0.84 kB │ gzip:     0.35 kB
+dist/static/css/GuestDemoPage-CCQkqx49.css                0.88 kB │ gzip:     0.32 kB
+dist/static/css/RecordDetails-IbOKT5ge.css                0.99 kB │ gzip:     0.34 kB
+dist/static/css/SegmentConstraints-CW8lrYCF.css           1.20 kB │ gzip:     0.47 kB
+dist/static/css/login-DJ6wuPjd.css                        1.25 kB │ gzip:     0.54 kB
+dist/static/css/DrillingPageFrame-Bjt_44uG.css            1.61 kB │ gzip:     0.58 kB
+dist/static/css/ErrorModelSettings-BxMq4vCT.css           1.64 kB │ gzip:     0.53 kB
+dist/static/css/RealtimeDashboardPage-DVcr4aew.css        2.17 kB │ gzip:     0.67 kB
+dist/static/css/OperationsFrame-DMiHcbNj.css              2.25 kB │ gzip:     0.71 kB
+dist/static/css/replanning-BTGynsLR.css                   2.80 kB │ gzip:     0.84 kB
+dist/static/css/404-WMRUUun1.css                          2.85 kB │ gzip:     0.74 kB
+dist/static/css/UsersPage-BKPjHD0H.css                    3.30 kB │ gzip:     0.91 kB
+dist/static/css/lock-CBxNU5yb.css                         3.31 kB │ gzip:     1.11 kB
+dist/static/css/RealtimeHomePage-FsitAxYS.css             4.56 kB │ gzip:     0.98 kB
+dist/static/css/ConfigPage-CEVmWK50.css                   4.63 kB │ gzip:     1.11 kB
+dist/static/css/prediction-asipKoPd.css                   6.79 kB │ gzip:     1.57 kB
+dist/static/css/useTrajectoryTask-BOW6f3Yx.css            7.05 kB │ gzip:     1.57 kB
+dist/static/css/CatalogPage-BXKhBXiW.css                 20.35 kB │ gzip:     4.13 kB
+dist/static/css/index-DE1r_5Pp.css                      467.19 kB │ gzip:    65.87 kB
+dist/static/js/type-hbHPA8Bg.js                           0.20 kB │ gzip:     0.15 kB
+dist/static/js/redirect-C6-6b99m.js                       0.23 kB │ gzip:     0.19 kB
+dist/static/js/OperationsFrame-Y0xKquhZ.js                0.35 kB │ gzip:     0.26 kB
+dist/static/js/PasswordRequiredPage-Dyi7_Mu6.js           0.37 kB │ gzip:     0.34 kB
+dist/static/js/useManagementTabs-D2NS2DH1.js              0.49 kB │ gzip:     0.35 kB
+dist/static/js/AccessFrame-D0enRpXK.js                    0.52 kB │ gzip:     0.36 kB
+dist/static/js/fileNames-C3xHxB4E.js                      0.52 kB │ gzip:     0.36 kB
+dist/static/js/prediction-DThw9Kz3.js                     0.62 kB │ gzip:     0.41 kB
+dist/static/js/PasswordPage-BEap7QrS.js                   0.64 kB │ gzip:     0.48 kB
+dist/static/js/access-wXp6KDo5.js                         0.96 kB │ gzip:     0.37 kB
+dist/static/js/useOperations-B6g_zlBo.js                  1.11 kB │ gzip:     0.73 kB
+dist/static/js/api-mNvDZjiA.js                            1.20 kB │ gzip:     0.76 kB
+dist/static/js/401-DnFK4rey.js                            1.23 kB │ gzip:     0.82 kB
+dist/static/js/404-BepiMY6u.js                            1.29 kB │ gzip:     0.75 kB
+dist/static/js/TrajectoryVisibility-rRWQC6m8.js           1.31 kB │ gzip:     0.76 kB
+dist/static/js/plotlyRuntime-DePE-OXh.js                  1.37 kB │ gzip:     0.91 kB
+dist/static/js/trajectoryAppearance-DApaC-5c.js           1.38 kB │ gzip:     0.79 kB
+dist/static/js/drilling-BFDjDMnB.js                       1.80 kB │ gzip:     0.56 kB
+dist/static/js/WellboreSelect-Bg9Z8fds.js                 1.87 kB │ gzip:     0.97 kB
+dist/static/js/PasswordForm-CVfehyTT.js                   2.13 kB │ gzip:     1.04 kB
+dist/static/js/DrillingPageFrame-nxiXDa6J.js              2.23 kB │ gzip:     1.18 kB
+dist/static/js/PredictionPlots-C_87qCrZ.js                2.65 kB │ gzip:     1.47 kB
+dist/static/js/SessionsPage-DuRPwwNx.js                   3.10 kB │ gzip:     1.48 kB
+dist/static/js/authRole-DGS7CKcl.js                       3.26 kB │ gzip:     1.55 kB
+dist/static/js/lock-C1l2h_iD.js                           3.37 kB │ gzip:     1.86 kB
+dist/static/js/ProfilePage-C3-O4VdV.js                    3.85 kB │ gzip:     1.73 kB
+dist/static/js/alerts-Q2oxpcTJ.js                         3.95 kB │ gzip:     1.80 kB
+dist/static/js/LoginLogsPage-bIVHtrf6.js                  4.03 kB │ gzip:     1.78 kB
+dist/static/js/NoticeInboxPage-mRvv0Guo.js                4.05 kB │ gzip:     1.91 kB
+dist/static/js/UnifiedAuditPage-Ddqqg6j-.js               5.19 kB │ gzip:     2.07 kB
+dist/static/js/PostsPage-BdSfa49t.js                      5.30 kB │ gzip:     2.15 kB
+dist/static/js/SegmentConstraints-DO6SVO-f.js             5.31 kB │ gzip:     1.81 kB
+dist/static/js/GuestDemoPage-lVtc-rgQ.js                  5.35 kB │ gzip:     2.59 kB
+dist/static/js/appendixTables-CNOLbQp_.js                 5.39 kB │ gzip:     2.54 kB
+dist/static/js/SettingsPage-VLMePqXX.js                   5.87 kB │ gzip:     2.49 kB
+dist/static/js/DepartmentsPage-DqXRyLdk.js                6.05 kB │ gzip:     2.34 kB
+dist/static/js/IncrementalLearningDialog-B5WwoID1.js      6.15 kB │ gzip:     2.35 kB
+dist/static/js/NoticesAdminPage-95nhFHCU.js               6.68 kB │ gzip:     2.54 kB
+dist/static/js/DataScopePage-D1pppW37.js                  6.90 kB │ gzip:     2.49 kB
+dist/static/js/MaintenancePage-Bpyrdk2R.js                7.52 kB │ gzip:     2.88 kB
+dist/static/js/TrajectoryStyleSettings-CF4wl9lw.js        7.61 kB │ gzip:     3.05 kB
+dist/static/js/MenusPage-DiTkLkEl.js                      7.62 kB │ gzip:     2.87 kB
+dist/static/js/authUser-BkiZgRNb.js                       8.11 kB │ gzip:     2.60 kB
+dist/static/js/DictionariesPage-DLimNK_g.js               8.29 kB │ gzip:     3.01 kB
+dist/static/js/MonitorPage-BcBPFLUz.js                    8.78 kB │ gzip:     3.25 kB
+dist/static/js/RealtimeDashboardPage-4bJRondv.js          9.63 kB │ gzip:     4.00 kB
+dist/static/js/data-BlsE34lA.js                           9.68 kB │ gzip:     3.27 kB
+dist/static/js/RealtimeHomePage-CYDadFua.js               9.94 kB │ gzip:     4.07 kB
+dist/static/js/RolesPage-DZ7M_sTf.js                     10.62 kB │ gzip:     3.99 kB
+dist/static/js/index-Das_NQBV.js                         12.85 kB │ gzip:     5.40 kB
+dist/static/js/ErrorModelSettings-B3aaOd32.js            13.41 kB │ gzip:     5.16 kB
+dist/static/js/log-mDVamYOQ.js                           15.50 kB │ gzip:     4.53 kB
+dist/static/js/connectors-BuJwjhbd.js                    16.55 kB │ gzip:     4.99 kB
+dist/static/js/anticollision-YNNXrHe1.js                 16.58 kB │ gzip:     6.18 kB
+dist/static/js/RecordDetails-BFoD1Vv1.js                 18.23 kB │ gzip:     7.84 kB
+dist/static/js/editTable-C0GGoCaW.js                     18.62 kB │ gzip:     4.87 kB
+dist/static/js/ModelRepositoryPage-etk6nDml.js           18.64 kB │ gzip:     6.74 kB
+dist/static/js/PredictionWorkspace-CqRjDwju.js           19.67 kB │ gzip:     6.82 kB
+dist/static/js/UsersPage-Bn5blp84.js                     22.51 kB │ gzip:     7.68 kB
+dist/static/js/ConfigPage-BVc8Miwh.js                    46.43 kB │ gzip:    12.65 kB
+dist/static/js/replanning-MhXTejav.js                    55.81 kB │ gzip:    17.76 kB
+dist/static/js/useTrajectoryTask-l7-olh9l.js             56.82 kB │ gzip:    18.02 kB
+dist/static/js/login-D1XXipmt.js                         61.79 kB │ gzip:    20.13 kB
+dist/static/js/CatalogPage-lapLhO4y.js                  676.28 kB │ gzip:   199.31 kB
+dist/static/js/index-BxkyeccD.js                      1,795.96 kB │ gzip:   585.54 kB
+dist/static/js/plotly.min-C3plVSKW.js                 4,803.74 kB │ gzip: 1,453.64 kB
+
+(!) Some chunks are larger than 2000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 18.26s
+
+✨ [vite-plugin-compression]:algorithm=gzip - compressed file successfully:
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/index.html.gz                                        5.29kb / gzip: 1.37kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/css/404-WMRUUun1.css.gz                       2.79kb / gzip: 0.72kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/css/ConfigPage-CEVmWK50.css.gz                4.52kb / gzip: 1.08kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/css/ErrorModelSettings-BxMq4vCT.css.gz        1.60kb / gzip: 0.52kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/css/RealtimeDashboardPage-DVcr4aew.css.gz     2.11kb / gzip: 0.65kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/css/SegmentConstraints-CW8lrYCF.css.gz        1.18kb / gzip: 0.46kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/css/RealtimeHomePage-FsitAxYS.css.gz          4.45kb / gzip: 0.95kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/css/DrillingPageFrame-Bjt_44uG.css.gz         1.58kb / gzip: 0.57kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/css/lock-CBxNU5yb.css.gz                      3.23kb / gzip: 1.08kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/css/login-DJ6wuPjd.css.gz                     1.22kb / gzip: 0.53kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/css/OperationsFrame-DMiHcbNj.css.gz           2.20kb / gzip: 0.69kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/css/UsersPage-BKPjHD0H.css.gz                 3.22kb / gzip: 0.89kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/css/replanning-BTGynsLR.css.gz                2.73kb / gzip: 0.82kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/401-DnFK4rey.js.gz                         1.20kb / gzip: 0.80kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/css/prediction-asipKoPd.css.gz                6.63kb / gzip: 1.52kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/css/CatalogPage-BXKhBXiW.css.gz               19.87kb / gzip: 4.03kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/css/useTrajectoryTask-BOW6f3Yx.css.gz         6.88kb / gzip: 1.53kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/404-BepiMY6u.js.gz                         1.26kb / gzip: 0.74kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/DataScopePage-D1pppW37.js.gz               6.74kb / gzip: 2.42kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/DepartmentsPage-DqXRyLdk.js.gz             5.90kb / gzip: 2.28kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/DrillingPageFrame-nxiXDa6J.js.gz           2.18kb / gzip: 1.16kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/DictionariesPage-DLimNK_g.js.gz            8.10kb / gzip: 2.92kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/IncrementalLearningDialog-B5WwoID1.js.gz   6.00kb / gzip: 2.29kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/GuestDemoPage-lVtc-rgQ.js.gz               5.22kb / gzip: 2.53kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/LoginLogsPage-bIVHtrf6.js.gz               3.94kb / gzip: 1.74kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/ErrorModelSettings-B3aaOd32.js.gz          13.10kb / gzip: 5.04kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/MenusPage-DiTkLkEl.js.gz                   7.45kb / gzip: 2.80kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/MonitorPage-BcBPFLUz.js.gz                 8.57kb / gzip: 3.17kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/NoticeInboxPage-mRvv0Guo.js.gz             3.96kb / gzip: 1.86kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/NoticesAdminPage-95nhFHCU.js.gz            6.52kb / gzip: 2.48kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/ModelRepositoryPage-etk6nDml.js.gz         18.20kb / gzip: 6.59kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/PasswordForm-CVfehyTT.js.gz                2.08kb / gzip: 1.02kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/PredictionPlots-C_87qCrZ.js.gz             2.59kb / gzip: 1.43kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/PostsPage-BdSfa49t.js.gz                   5.17kb / gzip: 2.10kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/ProfilePage-C3-O4VdV.js.gz                 3.76kb / gzip: 1.69kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/ConfigPage-BVc8Miwh.js.gz                  45.35kb / gzip: 12.32kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/MaintenancePage-Bpyrdk2R.js.gz             7.34kb / gzip: 2.81kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/RealtimeDashboardPage-4bJRondv.js.gz       9.41kb / gzip: 3.91kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/RolesPage-DZ7M_sTf.js.gz                   10.37kb / gzip: 3.89kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/SegmentConstraints-DO6SVO-f.js.gz          5.19kb / gzip: 1.77kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/PredictionWorkspace-CqRjDwju.js.gz         19.21kb / gzip: 6.65kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/SessionsPage-DuRPwwNx.js.gz                3.02kb / gzip: 1.44kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/RealtimeHomePage-CYDadFua.js.gz            9.70kb / gzip: 3.97kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/RecordDetails-BFoD1Vv1.js.gz               17.80kb / gzip: 7.65kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/TrajectoryVisibility-rRWQC6m8.js.gz        1.28kb / gzip: 0.74kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/SettingsPage-VLMePqXX.js.gz                5.73kb / gzip: 2.43kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/TrajectoryStyleSettings-CF4wl9lw.js.gz     7.43kb / gzip: 2.98kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/UnifiedAuditPage-Ddqqg6j-.js.gz            5.07kb / gzip: 2.01kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/WellboreSelect-Bg9Z8fds.js.gz              1.83kb / gzip: 0.95kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/alerts-Q2oxpcTJ.js.gz                      3.86kb / gzip: 1.76kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/api-mNvDZjiA.js.gz                         1.17kb / gzip: 0.75kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/appendixTables-CNOLbQp_.js.gz              5.26kb / gzip: 2.48kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/anticollision-YNNXrHe1.js.gz               16.19kb / gzip: 6.03kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/authRole-DGS7CKcl.js.gz                    3.19kb / gzip: 1.51kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/authUser-BkiZgRNb.js.gz                    7.92kb / gzip: 2.54kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/data-BlsE34lA.js.gz                        9.46kb / gzip: 3.19kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/drilling-BFDjDMnB.js.gz                    1.76kb / gzip: 0.54kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/UsersPage-Bn5blp84.js.gz                   21.99kb / gzip: 7.50kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/lock-C1l2h_iD.js.gz                        3.29kb / gzip: 1.81kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/connectors-BuJwjhbd.js.gz                  16.16kb / gzip: 4.86kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/plotlyRuntime-DePE-OXh.js.gz               1.33kb / gzip: 0.89kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/log-mDVamYOQ.js.gz                         15.14kb / gzip: 4.40kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/useOperations-B6g_zlBo.js.gz               1.08kb / gzip: 0.71kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/index-Das_NQBV.js.gz                       12.55kb / gzip: 5.27kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/trajectoryAppearance-DApaC-5c.js.gz        1.35kb / gzip: 0.78kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/editTable-C0GGoCaW.js.gz                   18.18kb / gzip: 4.75kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/login-D1XXipmt.js.gz                       60.34kb / gzip: 19.60kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/replanning-MhXTejav.js.gz                  54.50kb / gzip: 17.32kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/useTrajectoryTask-l7-olh9l.js.gz           55.49kb / gzip: 17.58kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/css/index-DE1r_5Pp.css.gz                     456.24kb / gzip: 63.77kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/CatalogPage-lapLhO4y.js.gz                 660.43kb / gzip: 194.08kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/mjs/pdf.worker.min-iDqQPrd3.mjs.gz            1203.42kb / gzip: 353.29kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/index-BxkyeccD.js.gz                       1753.87kb / gzip: 570.93kb
+dist//Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/ruoyi-vue3/static/js/plotly.min-C3plVSKW.js.gz                  4691.15kb / gzip: 1416.38kb

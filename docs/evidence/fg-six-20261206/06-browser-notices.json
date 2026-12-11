@@ -1,0 +1,60 @@
+{
+  "predictionNotices": [
+    {
+      "time": 1796587170755,
+      "text": "系统接口请求超时"
+    }
+  ],
+  "errors": [
+    {
+      "kind": "requestfailed",
+      "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/71/automation/notifications?limit=200&afterId=0&throughEventId=0",
+      "error": {
+        "errorText": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "kind": "requestfailed",
+      "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/71/automation/notifications?limit=200&afterId=0&throughEventId=0",
+      "error": {
+        "errorText": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "kind": "requestfailed",
+      "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/71/automation/notifications?limit=200&afterId=0&throughEventId=0",
+      "error": {
+        "errorText": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "kind": "requestfailed",
+      "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/71/automation/notifications?limit=200&afterId=0&throughEventId=0",
+      "error": {
+        "errorText": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "kind": "requestfailed",
+      "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/71/automation/notifications?limit=200&afterId=0&throughEventId=0",
+      "error": {
+        "errorText": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "kind": "requestfailed",
+      "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/71/automation/notifications?limit=200&afterId=0&throughEventId=0",
+      "error": {
+        "errorText": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "kind": "requestfailed",
+      "url": "http://127.0.0.1:5173/dev-api/getInfo",
+      "error": {
+        "errorText": "net::ERR_ABORTED"
+      }
+    }
+  ],
+  "visibleCollisionPopup": "井间防碰报警与提示\n\n共 1 组井间风险：实钻报警 0 组，设计／预测提示 1 组。\n\n正在汇总本批井眼的防碰结果，后续风险将追加在此处。\n\n1. 预测提示 · 危险\n\n参考井眼：模拟区块F-井组01-51-井眼01；邻井眼：F51-绕障测试邻井-井眼01\n\n首次发现\n\n预测轨迹防碰提示；最小中心距 0.35 m；评价范围：未来 Np 位置\n\n评价至 MD 1537.00 m\n\n全部已阅"
+}

@@ -1,0 +1,66 @@
+{
+  "training": {
+    "read_does_not_insert": true,
+    "post_row_count": 301,
+    "same_content_reuses_id": true
+  },
+  "business_tables": {
+    "formations": 1,
+    "bha_runs": 1,
+    "stabilizers": 1,
+    "motors": 1,
+    "bits": 1,
+    "drilling_time": 1,
+    "mud_performance": 1,
+    "drilling_logs": 1
+  },
+  "original": {
+    "bytes": 12886,
+    "sha256_matches": true
+  },
+  "preview": {
+    "response_type": "dict"
+  },
+  "cleaned_data": {
+    "response_keys": [
+      "datasets",
+      "columns",
+      "parseStatus",
+      "diagnostics",
+      "rows",
+      "total",
+      "selected",
+      "pageSize",
+      "pageNum"
+    ]
+  },
+  "restored": {
+    "xlsx_bytes": 12890,
+    "sheets": [
+      "封皮",
+      "实钻轨迹"
+    ],
+    "survey_rows": 306
+  },
+  "mapping": {
+    "survives_cache_deletion": true,
+    "candidates": 2
+  },
+  "global_config": {
+    "version": 41,
+    "no_well_group_scope_required": true
+  },
+  "realtime": {
+    "persistence_status": "COMMITTED",
+    "persisted_survey_version_id": 2513,
+    "timings": {
+      "deduplication_ms": 0.943541,
+      "normalization_roundtrip_ms": 4.180292,
+      "version_transaction_commit_ms": 19.112209,
+      "gateway_validation_and_inbox_ms": 1.980792,
+      "gateway_total_ms": 26.217167
+    },
+    "accepted_count": null,
+    "duplicate_does_not_insert": true
+  }
+}

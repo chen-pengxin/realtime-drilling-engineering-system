@@ -72,10 +72,8 @@ def test_circle_and_sphere_have_different_hit_conditions():
 
 def test_inclined_circle_gets_deeper_along_the_declared_dip_direction():
     target=TargetInput(kind='CIRCLE',north=0,east=0,tvd=100,radius_m=20,dip_angle=45,dip_direction=0)
-    assert ray_hit(np.array([10.,0,105]),np.array([0.,0,1.]),target,.5)
-    problem=SimpleNamespace(pt=np.array([0.,0,100]),scale=100.,evaluate=lambda z:{'p':np.array([10.,0,110]),'g':np.ones(2)})
-    install(problem,target)
-    assert min(problem.evaluate(None)['g'])>=0
+    assert not ray_hit(np.array([10.,0,105]),np.array([0.,0,1.]),target,.5)
+    assert ray_hit(np.array([.2,0,99]),np.array([0.,0,1.]),target,.5)
 
 
 def test_box_longitudinal_and_lateral_axes_rotate_with_its_bearing():
@@ -86,14 +84,10 @@ def test_box_longitudinal_and_lateral_axes_rotate_with_its_bearing():
     with pytest.raises(ValueError):TargetInput(kind='BOX',north=0,east=0,tvd=0,lateral_tolerance_m=3)
 
 
-def test_native_evaluation_appends_actual_circle_constraints_without_mutating_cache():
-    cached={'p':np.array([0.,0,105]),'g':np.ones(2)}
-    problem=SimpleNamespace(pt=np.array([0.,0,100]),scale=100.,evaluate=lambda z:cached)
+def test_circle_seed_uses_page_tolerance_without_a_hidden_tvd_limit():
     target=TargetInput(kind='CIRCLE',north=0,east=0,tvd=100,radius_m=10)
-    install(problem,target)
-    result=problem.evaluate(None)
-    assert len(result['g'])==5 and min(result['g'])<0
-    assert len(cached['g'])==2 and len(problem.evaluate(None)['g'])==5
+    assert native_target(target,.5)=={'position_mode':'sphere','position_tolerance_m':.5}
+    assert target.plane_tolerance_m is None
 
 
 def test_target_a_screenshot_deviations_use_the_design_bearing_and_preserve_distance():

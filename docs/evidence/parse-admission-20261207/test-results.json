@@ -1,0 +1,53 @@
+{
+  "java": [
+    {
+      "name": "SourceInspectionConnectionRetryTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "SourceImportPolicyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "SourceRegistrySupportTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "SourceParsedDataControllerTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "name": "SourceReviewSummaryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "SourceConfirmationTransactionTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "java_passed": 27,
+  "java_skipped": 1,
+  "python_admission_and_recovery": 20,
+  "python_related": 91,
+  "frontend": 12,
+  "java_package_succeeded": true,
+  "frontend_build_succeeded": true
+}

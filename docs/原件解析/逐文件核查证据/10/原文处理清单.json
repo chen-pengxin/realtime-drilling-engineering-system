@@ -1,0 +1,66 @@
+[
+  {
+    "locator": "compass:base:header",
+    "title": "报告信息",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 10,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:base:project",
+    "title": "坐标体系",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 4,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:base:site",
+    "title": "井场信息",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 9,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:base:well",
+    "title": "井信息",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 6,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:surveys",
+    "title": "测斜记录清单 / Surveys",
+    "type": "TABLE",
+    "semantic": "SURVEYS",
+    "rows": 2,
+    "state": "来源段已提取；专用业务映射见缺口表"
+  },
+  {
+    "locator": "compass:plans",
+    "title": "设计方案清单 / Plans",
+    "type": "TABLE",
+    "semantic": "PLANS",
+    "rows": 8,
+    "state": "来源段已提取；专用业务映射见缺口表"
+  },
+  {
+    "locator": "pdf:page:1:text",
+    "title": "第1页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:2:text",
+    "title": "第2页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  }
+]

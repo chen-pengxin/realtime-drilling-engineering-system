@@ -1,0 +1,48 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "completed_at": "2026-11-27T22:54:02.774371+08:00",
+  "algorithm_pid": 64492,
+  "same_algorithm_pid": true,
+  "duration_seconds": 129.80281279201154,
+  "burst_health_requests": 200,
+  "burst_concurrency": 8,
+  "health_p95_seconds": 0.5073687499971129,
+  "periodic_health_samples": 26,
+  "memory_metric_source": "PROCESS_RSS_PSUTIL",
+  "first_uptime_seconds": 55.492,
+  "last_uptime_seconds": 183.02,
+  "resource_requests": [
+    {
+      "http_status": 200,
+      "keys": [
+        "cpu",
+        "gpus",
+        "gpu_runtime_available",
+        "gpu_monitor",
+        "training_queue"
+      ]
+    },
+    {
+      "http_status": 200,
+      "keys": [
+        "cpu",
+        "gpus",
+        "gpu_runtime_available",
+        "gpu_monitor",
+        "training_queue"
+      ]
+    },
+    {
+      "http_status": 200,
+      "keys": [
+        "cpu",
+        "gpus",
+        "gpu_runtime_available",
+        "gpu_monitor",
+        "training_queue"
+      ]
+    }
+  ],
+  "new_python_crash_reports": [],
+  "scope": "Live local read-only health/resource checks over two 60-second sampler periods; not a 72h stability guarantee."
+}

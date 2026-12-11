@@ -1,0 +1,58 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "date": "2026-12-05",
+  "python_checks": 12,
+  "java_checks": 4,
+  "frontend_build": "PASS",
+  "java_package": "PASS",
+  "browser_batch": {
+    "files": 8,
+    "parsed": 8,
+    "each_station_count": 101,
+    "http_status": 200,
+    "page_errors": 0
+  },
+  "worker_recovery": {
+    "termination": "SIGTERM",
+    "parser_workers_terminated": 2,
+    "next_upload_http_status": 200,
+    "next_upload_parsed": true
+  },
+  "injected_failure": {
+    "injectedRequests": 8,
+    "failedRows": 8,
+    "toastCount": 0,
+    "summary": "本批 8 个文件：0 个解析完成，8 个解析失败。失败原因见下方文件列表。"
+  },
+  "parallel_office_inspections": {
+    "count": 88,
+    "concurrency": 4,
+    "result": "PASS",
+    "seconds": 24.551
+  },
+  "cleanup": {
+    "source_count": 10,
+    "file_count": 10,
+    "deleted": {
+      "drilling_document_section": 15,
+      "drilling_document_parse": 10,
+      "drilling_source_measurement": 0,
+      "drilling_source_review": 10,
+      "drilling_source_extraction": 9,
+      "drilling_source_document": 10,
+      "data_file": 10,
+      "drilling_audit_log": 10,
+      "drilling_system_audit": 46
+    },
+    "source_residuals": 0,
+    "file_residuals": 0,
+    "physical_file_residuals": 0
+  },
+  "protected_records": {
+    "bores_count": 407,
+    "bores_sha256": "cc3ceb59feee1f1a4d98a7adc0d0120635f7643f172d166daf68d65dbeb4cc80",
+    "heads_count": 694,
+    "heads_sha256": "686d9c527ec54ceb6b6bb697f33f6eaa2180f5f85b3cc1dc25fbe6c59ea61946"
+  },
+  "protected_records_unchanged": true
+}

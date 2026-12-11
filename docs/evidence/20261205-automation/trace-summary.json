@@ -1,0 +1,118 @@
+{
+  "input_stations": [
+    {
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 271,
+      "md": "1232.257111",
+      "inclination": "20.336740",
+      "azimuth": "138.783644",
+      "north": "-68.712146",
+      "east": "86.683840",
+      "tvd": "1221.060301"
+    },
+    {
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 272,
+      "md": "3137.256015",
+      "inclination": "89.000000",
+      "azimuth": "145.900000",
+      "north": "-1327.837329",
+      "east": "1004.048280",
+      "tvd": "2181.794203"
+    }
+  ],
+  "jobs": [
+    {
+      "job_id": 17056,
+      "event_id": 18458,
+      "stage": "PREPARE",
+      "status": "SUCCEEDED",
+      "attempts": 1,
+      "error_message": null,
+      "created_at": "2026-12-05 10:45:58.275000",
+      "started_at": "2026-12-05 10:45:58.276000",
+      "finished_at": "2026-12-05 10:45:58.292000",
+      "result_json": "{\"reference_version\":271}"
+    },
+    {
+      "job_id": 17057,
+      "event_id": 18458,
+      "stage": "COLLISION",
+      "status": "WAITING_TRIGGER",
+      "attempts": 1,
+      "error_message": null,
+      "created_at": "2026-12-05 10:45:58.290000",
+      "started_at": "2026-12-05 10:45:58.490000",
+      "finished_at": "2026-12-05 10:45:58.508000",
+      "result_json": "{\"message\":\"输入未变化，复用已完成结果\"}"
+    },
+    {
+      "job_id": 17058,
+      "event_id": 18458,
+      "stage": "PREDICTION",
+      "status": "WAITING_TRIGGER",
+      "attempts": 1,
+      "error_message": null,
+      "created_at": "2026-12-05 10:45:58.291000",
+      "started_at": "2026-12-05 10:45:58.499000",
+      "finished_at": "2026-12-05 10:45:58.508000",
+      "result_json": "{\"message\":\"输入未变化，复用已完成结果\"}"
+    },
+    {
+      "job_id": 17059,
+      "event_id": 18458,
+      "stage": "LEARNING",
+      "status": "SUCCEEDED",
+      "attempts": 1,
+      "error_message": null,
+      "created_at": "2026-12-05 10:45:58.292000",
+      "started_at": "2026-12-05 10:45:58.497000",
+      "finished_at": "2026-12-05 10:45:58.503000",
+      "result_json": "{\"message\":\"已通知后台增量训练调度器\"}"
+    },
+    {
+      "job_id": 17060,
+      "event_id": 18465,
+      "stage": "PREPARE",
+      "status": "SUCCEEDED",
+      "attempts": 1,
+      "error_message": null,
+      "created_at": "2026-12-05 10:52:06.124000",
+      "started_at": "2026-12-05 10:52:06.134000",
+      "finished_at": "2026-12-05 10:52:06.177000",
+      "result_json": "{\"reference_version\":271}"
+    },
+    {
+      "job_id": 17061,
+      "event_id": 18465,
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "attempts": 1,
+      "error_message": null,
+      "created_at": "2026-12-05 10:52:06.176000",
+      "started_at": "2026-12-05 10:52:06.357000",
+      "finished_at": "2026-12-05 10:52:06.919000",
+      "result_json": "{\"status\": \"COMPLETED\", \"timing\": {\"mode\": \"AUTOMATIC\", \"scope\": \"EVENT_TO_RESULT_COMMIT\", \"origin\": \"EVENT\", \"complete\": true, \"algorithm_seconds\": 0.33410754200303927, \"end_to_end_seconds\": 4.512364541, \"started_at_epoch_ms\": 1796439122410, \"completed_at_epoch_ms\": 1796439126922, \"job_execution_seconds\": 0.561364541, \"persistence_breakdown\": {\"alarms_seconds\": 0.003153708, \"profile_blocks_seconds\": 0.001380583, \"task_and_pairs_seconds\": 0.031461958}, \"algorithm_http_seconds\": 0.435748084, \"job_started_at_epoch_ms\": 1796439126361, \"input_preparation_seconds\": 0.070342916, \"trigger_to_result_seconds\": 4.512, \"queue_and_upstream_seconds\": 3.951, \"result_persistence_seconds\": 0.055273541, \"upstream_preparation_seconds\": 0.037322833}, \"message\": \"\", \"record_key\": \"COLLISION:3339\", \"elapsed_seconds\": 0.557682041, \"input_is_current\": true, \"covered_through_md\": 1232.257111}"
+    }
+  ],
+  "new_simulated_events": [
+    {
+      "event_id": 18458,
+      "field_id": 13,
+      "wellbore_id": 208,
+      "event_type": "STARTUP"
+    },
+    {
+      "event_id": 18465,
+      "field_id": 13,
+      "wellbore_id": 208,
+      "event_type": "COLLISION_REPAIR"
+    },
+    {
+      "event_id": 18469,
+      "field_id": 60,
+      "wellbore_id": 500,
+      "event_type": "COLLISION_REPAIR"
+    }
+  ]
+}

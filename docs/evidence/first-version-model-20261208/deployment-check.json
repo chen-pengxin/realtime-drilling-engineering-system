@@ -1,0 +1,9 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "phase": "services ready",
+  "java_port": 8080,
+  "algorithm_port": 8000,
+  "frontend_port": 5173,
+  "artifact_sha256": "aa654ceb7add46a0735f3db75a0a6a1fd83f4b518eee89c55dbb5f84b52e561a",
+  "private_backup_verified": true
+}

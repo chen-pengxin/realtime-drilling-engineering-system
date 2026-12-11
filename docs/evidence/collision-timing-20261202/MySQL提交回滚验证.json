@@ -1,0 +1,21 @@
+{
+  "business_trajectory_rows_created": 0,
+  "commit_timing": {
+    "queue_and_upstream_seconds": 0.1,
+    "result_persistence_seconds": 0.102331958,
+    "algorithm_http_seconds": 0.0,
+    "origin": "CONNECTOR_RECEIVE",
+    "algorithm_seconds": 0.041,
+    "mode": "AUTOMATIC",
+    "end_to_end_seconds": 0.202331958,
+    "input_preparation_seconds": 0.0,
+    "completed_at_epoch_ms": 1796226960130,
+    "job_execution_seconds": 0.102331958,
+    "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+    "started_at_epoch_ms": 1796226959928,
+    "job_started_at_epoch_ms": 1796226960028,
+    "complete": true
+  },
+  "job_timing_matches": true,
+  "rollback_task_count": 0
+}

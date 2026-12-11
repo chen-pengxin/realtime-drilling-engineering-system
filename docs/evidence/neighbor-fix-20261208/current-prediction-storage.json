@@ -1,0 +1,41 @@
+{
+  "prediction": {
+    "prediction_id": 3803,
+    "task_id": "automation-50126",
+    "survey_version_id": 2508,
+    "status": "SUCCEEDED",
+    "model_version": "attitude-cbb702ba08a74a95b4ff2d3de1bea7a6",
+    "create_by": "closed-loop",
+    "result_json": "{\"result\": {\"bit_md\": 22.0, \"device\": \"cpu\", \"source\": \"TRAINED_MODEL\", \"training\": {\"740\": {\"status\": \"WAITING_FOR_DATA\", \"new_samples\": 3}}, \"elapsed_ms\": 121.312, \"forward_9m\": {\"md\": 31.0, \"tvd\": 31.0, \"east\": 9000024.0, \"north\": 8999991.0, \"azimuth\": 109.51732623460136, \"inclination\": 0.0, \"azimuth_std_dev\": 6.020414500130173, \"azimuth_reliable\": false, \"inclination_std_dev\": 0.374988975925222, \"prediction_distance_m\": 9.0, \"inclination_hit_probability\": 0.8175904179010289}, \"model_version\": \"attitude-cbb702ba08a74a95b4ff2d3de1bea7a6\", \"predicted_pose\": {\"md\": 49.0, \"tvd\": 49.0, \"east\": 9000024.0, \"north\": 8999991.0, \"azimuth\": 109.3463889831711, \"inclination\": 0.0, \"azimuth_std_dev\": 10.81590397329364, \"azimuth_reliable\": false, \"inclination_std_dev\": 0.6139267001242964, \"prediction_distance_m\": 27.0, \"inclination_hit_probability\": 0.8966571180842406}, \"trend_end_pose\": {\"md\": 49.0, \"tvd\": 49.0, \"east\": 9000024.0, \"north\": 8999991.0, \"azimuth\": 109.3463889831711, \"inclination\": 0.0, \"azimuth_std_dev\": 10.81590397329364, \"azimuth_reliable\": false, \"inclination_std_dev\": 0.6139267001242964, \"prediction_distance_m\": 27.0, \"inclination_hit_probability\": 0.8966571180842406}, \"last_station_md\": 12.0, \"sensor_offset_m\": 10.0, \"control_end_pose\": {\"md\": 31.0, \"tvd\": 31.0, \"east\": 9000024.0, \"north\": 8999991.0, \"azimuth\": 109.51732623460136, \"inclination\": 0.0, \"azimuth_std_dev\": 6.020414500130173, \"azimuth_reliable\": false, \"inclination_std_dev\": 0.374988975925222, \"prediction_distance_m\": 9.0, \"inclination_hit_probability\": 0.8175904179010289}, \"model_evaluation\": {\"note\": \"原包封存井参考成绩未达到用户技术指标；集成成功不代表预测精度达标\", \"source\": \"原始模型包测试报告\"}, \"zero_length_pose\": {\"md\": 22.0, \"tvd\": 22.0, \"east\": 9000024.0, \"north\": 8999991.0, \"azimuth\": 109.60279486031652, \"inclination\": 0.0, \"azimuth_std_dev\": 3.3035288270612098, \"azimuth_reliable\": false, \"inclination_std_dev\": 0.23807353044779425, \"prediction_distance_m\": 0.0, \"inclination_hit_probability\": 0.9642879993500671}, \"prediction_window\": {\"bit_md\": 22.0, \"trend_rods\": 3, \"control_rods\": 1, \"rod_length_m\": 9.0, \"trend_end_md\": 49.0, \"zero_length_m\": 10.0, \"control_end_md\": 31.0, \"last_measured_md\": 12.0}, \"predicted_stations\": [{\"md\": 22.0, \"tvd\": 22.0, \"east\": 9000024.0, \"north\": 8999991.0, \"azimuth\": 109.60279486031652, \"inclination\": 0.0, \"azimuth_std_dev\": 3.3035288270612098, \"azimuth_reliable\": false, \"inclination_std_dev\": 0.23807353044779425, \"prediction_distance_m\": 0.0, \"inclination_hit_probability\": 0.9642879993500671}, {\"md\": 31.0, \"tvd\": 31.0, \"east\": 9000024.0, \"north\": 8999991.0, \"azimuth\": 109.51732623460136, \"inclination\": 0.0, \"azimuth_std_dev\": 6.020414500130173, \"azimuth_reliable\": false, \"inclination_std_dev\": 0.374988975925222, \"prediction_distance_m\": 9.0, \"inclination_hit_probability\": 0.8175904179010289}, {\"md\": 40.0, \"tvd\": 40.0, \"east\": 9000024.0, \"north\": 8999991.0, \"azimuth\": 109.43185760888623, \"inclination\": 0.0, \"azimuth_std_dev\": 8.544266383019206, \"azimuth_reliable\": false, \"inclination_std_dev\": 0.5007865742776381, \"prediction_distance_m\": 18.0, \"inclination_hit_probability\": 0.6819287791727335}, {\"md\": 49.0, \"tvd\": 49.0, \"east\": 9000024.0, \"north\": 8999991.0, \"azimuth\": 109.3463889831711, \"inclination\": 0.0, \"azimuth_std_dev\": 10.81590397329364, \"azimuth_reliable\": false, \"inclination_std_dev\": 0.6139267001242964, \"prediction_distance_m\": 27.0, \"inclination_hit_probability\": 0.8966571180842406}], \"known_station_count\": 13, \"zero_length_extrapolation\": {\"md\": 22.0, \"tvd\": 22.0, \"east\": 9000024.0, \"north\": 8999991.0, \"azimuth\": 109.60279486031652, \"inclination\": 0.0, \"azimuth_std_dev\": 3.3035288270612098, \"azimuth_reliable\": false, \"inclination_std_dev\": 0.23807353044779425, \"prediction_distance_m\": 0.0, \"inclination_hit_probability\": 0.9642879993500671}, \"excluded_future_station_count\": 0}, \"status\": \"SUCCEEDED\", \"timing\": {\"mode\": \"AUTOMATIC\", \"scope\": \"EVENT_TO_RESULT_COMMIT\", \"origin\": \"EVENT\", \"complete\": true, \"end_to_end_seconds\": 35707.165618792, \"started_at_epoch_ms\": 1796678634279, \"completed_at_epoch_ms\": 1796714341445, \"job_execution_seconds\": 0.492618792, \"algorithm_http_seconds\": 0.186256625, \"job_started_at_epoch_ms\": 1796714340952, \"input_preparation_seconds\": 0.220528375, \"trigger_to_result_seconds\": 35707.166, \"queue_and_upstream_seconds\": 35706.673, \"result_persistence_seconds\": 0.085833792, \"upstream_preparation_seconds\": 0.148086}, \"task_id\": \"automation-50126\", \"well_id\": 546, \"model_version\": \"attitude-cbb702ba08a74a95b4ff2d3de1bea7a6\", \"well_group_id\": 71, \"input_is_current\": true, \"survey_version_id\": 2508, \"covered_through_md\": 12.0}"
+  },
+  "task_run": [
+    {
+      "task_type": "PREDICTION",
+      "source_id": 3803,
+      "status": "LINKED",
+      "create_by": "closed-loop"
+    }
+  ],
+  "heads": [
+    {
+      "trajectory_kind": "ACTUAL",
+      "survey_version_id": 2508
+    },
+    {
+      "trajectory_kind": "DESIGN",
+      "survey_version_id": 1844
+    }
+  ],
+  "stations": {
+    "station_count": 13,
+    "minimum_md": "0.000000",
+    "maximum_md": "12.000000"
+  },
+  "assessment": {
+    "job_id": 50320,
+    "stage": "REPLANNING_ASSESSMENT",
+    "status": "SUCCEEDED",
+    "result_json": "{\"status\": \"COMPLETED\", \"timing\": {\"mode\": \"AUTOMATIC\", \"scope\": \"EVENT_TO_RESULT_COMMIT\", \"origin\": \"EVENT\", \"complete\": true, \"algorithm_seconds\": 1.7999152919946937, \"end_to_end_seconds\": 35711.802226875, \"started_at_epoch_ms\": 1796678634279, \"completed_at_epoch_ms\": 1796714346081, \"job_execution_seconds\": 4.467226875, \"persistence_breakdown\": {\"alarms_seconds\": 0.006255917, \"profile_blocks_seconds\": 0.035315542, \"task_and_pairs_seconds\": 0.140092167}, \"algorithm_http_seconds\": 4.011791458, \"job_started_at_epoch_ms\": 1796714341614, \"input_preparation_seconds\": 0.216929, \"trigger_to_result_seconds\": 35711.802, \"queue_and_upstream_seconds\": 35707.335, \"result_persistence_seconds\": 0.238506417, \"upstream_preparation_seconds\": 0.148086}, \"message\": \"\", \"record_key\": \"COLLISION:6170\", \"elapsed_seconds\": 4.43927875, \"input_is_current\": true, \"covered_through_md\": 12.0}",
+    "error_message": null
+  }
+}

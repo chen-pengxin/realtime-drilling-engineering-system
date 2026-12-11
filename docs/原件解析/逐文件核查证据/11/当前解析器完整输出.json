@@ -1,0 +1,4210 @@
+{
+  "name": "Standard Survey Report_Volve F_F-11_159-F-11 B_159-F-11 B IOR DG3 rev0_PLAN.pdf",
+  "sha256": "cf528c0b9e34c5dcb442498b10cd5e9d8b036fcc15c12f4b4e41d58a144442f7",
+  "size": 67226,
+  "format": "pdf",
+  "trajectories": [
+    {
+      "locator": "compass:planned_survey",
+      "headers": [
+        "测深 / Measured Depth",
+        "井斜 / Inclination",
+        "方位 / Azimuth",
+        "垂深 / Vertical Depth",
+        "南北位移 / +N/-S",
+        "东西位移 / +E/-W",
+        "垂直剖面位移 / Vertical Section",
+        "狗腿度 / Dogleg Rate",
+        "增斜率 / Build Rate",
+        "转向率 / Turn Rate"
+      ],
+      "rows": [
+        {
+          "md": 2570.0,
+          "inclination": 36.93,
+          "azimuth": 68.78,
+          "tvd": 2440.31,
+          "offset_north": 39.36,
+          "offset_east": -348.15,
+          "vertical_section": -347.91,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 2,
+          "source_line": 41,
+          "raw_text": "2,570.00 36.93 68.78 2,440.31 39.36 -348.15 -347.91 0.000 0.000 0.000",
+          "raw_cells": [
+            "2,570.00",
+            "36.93",
+            "68.78",
+            "2,440.31",
+            "39.36",
+            "-348.15",
+            "-347.91",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "source_row": 41,
+          "north": 6478602.890000001,
+          "east": 434701.87
+        },
+        {
+          "md": 2570.68,
+          "inclination": 36.98,
+          "azimuth": 68.81,
+          "tvd": 2440.85,
+          "offset_north": 39.5,
+          "offset_east": -347.77,
+          "vertical_section": -347.53,
+          "dogleg": 2.32,
+          "build_rate": 2.159,
+          "turn_rate": 1.41,
+          "source_page": 2,
+          "source_line": 42,
+          "raw_text": "2,570.68 36.98 68.81 2,440.85 39.50 -347.77 -347.53 2.320 2.159 1.410",
+          "raw_cells": [
+            "2,570.68",
+            "36.98",
+            "68.81",
+            "2,440.85",
+            "39.50",
+            "-347.77",
+            "-347.53",
+            "2.320",
+            "2.159",
+            "1.410"
+          ],
+          "source_row": 42,
+          "north": 6478603.03,
+          "east": 434702.25
+        },
+        {
+          "md": 2580.68,
+          "inclination": 36.98,
+          "azimuth": 68.81,
+          "tvd": 2448.84,
+          "offset_north": 41.68,
+          "offset_east": -342.16,
+          "vertical_section": -341.97,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 2,
+          "source_line": 43,
+          "raw_text": "2,580.68 36.98 68.81 2,448.84 41.68 -342.16 -341.97 0.000 0.000 0.000",
+          "raw_cells": [
+            "2,580.68",
+            "36.98",
+            "68.81",
+            "2,448.84",
+            "41.68",
+            "-342.16",
+            "-341.97",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "source_row": 43,
+          "north": 6478605.21,
+          "east": 434707.86000000004
+        },
+        {
+          "md": 2841.21,
+          "inclination": 62.35,
+          "azimuth": 76.79,
+          "tvd": 2616.25,
+          "offset_north": 97.34,
+          "offset_east": -153.5,
+          "vertical_section": -154.61,
+          "dogleg": 3.0,
+          "build_rate": 2.922,
+          "turn_rate": 0.918,
+          "source_page": 2,
+          "source_line": 44,
+          "raw_text": "2,841.21 62.35 76.79 2,616.25 97.34 -153.50 -154.61 3.000 2.922 0.918",
+          "raw_cells": [
+            "2,841.21",
+            "62.35",
+            "76.79",
+            "2,616.25",
+            "97.34",
+            "-153.50",
+            "-154.61",
+            "3.000",
+            "2.922",
+            "0.918"
+          ],
+          "source_row": 44,
+          "north": 6478660.87,
+          "east": 434896.52
+        },
+        {
+          "md": 2927.32,
+          "inclination": 62.35,
+          "azimuth": 76.79,
+          "tvd": 2656.2,
+          "offset_north": 114.77,
+          "offset_east": -79.24,
+          "vertical_section": -80.76,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 2,
+          "source_line": 45,
+          "raw_text": "2,927.32 62.35 76.79 2,656.20 114.77 -79.24 -80.76 0.000 0.000 0.000",
+          "raw_cells": [
+            "2,927.32",
+            "62.35",
+            "76.79",
+            "2,656.20",
+            "114.77",
+            "-79.24",
+            "-80.76",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "source_row": 45,
+          "north": 6478678.3,
+          "east": 434970.78
+        },
+        {
+          "md": 3069.05,
+          "inclination": 62.0,
+          "azimuth": 92.82,
+          "tvd": 2722.7,
+          "offset_north": 126.1,
+          "offset_east": 45.0,
+          "vertical_section": 43.2,
+          "dogleg": 3.0,
+          "build_rate": -0.074,
+          "turn_rate": 3.394,
+          "source_page": 2,
+          "source_line": 46,
+          "raw_text": "3,069.05 62.00 92.82 2,722.70 126.10 45.00 43.20 3.000 -0.074 3.394",
+          "raw_cells": [
+            "3,069.05",
+            "62.00",
+            "92.82",
+            "2,722.70",
+            "126.10",
+            "45.00",
+            "43.20",
+            "3.000",
+            "-0.074",
+            "3.394"
+          ],
+          "source_row": 46,
+          "north": 6478689.63,
+          "east": 435095.02
+        },
+        {
+          "md": 3196.53,
+          "inclination": 63.96,
+          "azimuth": 106.97,
+          "tvd": 2780.84,
+          "offset_north": 106.54,
+          "offset_east": 156.45,
+          "vertical_section": 155.06,
+          "dogleg": 3.0,
+          "build_rate": 0.462,
+          "turn_rate": 3.329,
+          "source_page": 2,
+          "source_line": 47,
+          "raw_text": "3,196.53 63.96 106.97 2,780.84 106.54 156.45 155.06 3.000 0.462 3.329",
+          "raw_cells": [
+            "3,196.53",
+            "63.96",
+            "106.97",
+            "2,780.84",
+            "106.54",
+            "156.45",
+            "155.06",
+            "3.000",
+            "0.462",
+            "3.329"
+          ],
+          "source_row": 47,
+          "north": 6478670.07,
+          "east": 435206.47000000003
+        },
+        {
+          "md": 3200.0,
+          "inclination": 63.96,
+          "azimuth": 106.97,
+          "tvd": 2782.36,
+          "offset_north": 105.63,
+          "offset_east": 159.43,
+          "vertical_section": 158.06,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 2,
+          "source_line": 48,
+          "raw_text": "3,200.00 63.96 106.97 2,782.36 105.63 159.43 158.06 0.000 0.000 0.000",
+          "raw_cells": [
+            "3,200.00",
+            "63.96",
+            "106.97",
+            "2,782.36",
+            "105.63",
+            "159.43",
+            "158.06",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "source_row": 48,
+          "north": 6478669.16,
+          "east": 435209.45
+        },
+        {
+          "md": 3210.0,
+          "inclination": 63.96,
+          "azimuth": 106.97,
+          "tvd": 2786.75,
+          "offset_north": 103.01,
+          "offset_east": 168.02,
+          "vertical_section": 166.71,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 2,
+          "source_line": 49,
+          "raw_text": "3,210.00 63.96 106.97 2,786.75 103.01 168.02 166.71 0.000 0.000 0.000",
+          "raw_cells": [
+            "3,210.00",
+            "63.96",
+            "106.97",
+            "2,786.75",
+            "103.01",
+            "168.02",
+            "166.71",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "source_row": 49,
+          "north": 6478666.54,
+          "east": 435218.04000000004
+        },
+        {
+          "md": 3302.88,
+          "inclination": 65.55,
+          "azimuth": 117.09,
+          "tvd": 2826.44,
+          "offset_north": 71.51,
+          "offset_east": 245.74,
+          "vertical_section": 245.11,
+          "dogleg": 3.0,
+          "build_rate": 0.512,
+          "turn_rate": 3.269,
+          "source_page": 3,
+          "source_line": 13,
+          "raw_text": "3,302.88 65.55 117.09 2,826.44 71.51 245.74 245.11 3.000 0.512 3.269",
+          "raw_cells": [
+            "3,302.88",
+            "65.55",
+            "117.09",
+            "2,826.44",
+            "71.51",
+            "245.74",
+            "245.11",
+            "3.000",
+            "0.512",
+            "3.269"
+          ],
+          "source_row": 13,
+          "north": 6478635.04,
+          "east": 435295.76
+        },
+        {
+          "md": 3310.12,
+          "inclination": 65.55,
+          "azimuth": 117.09,
+          "tvd": 2829.44,
+          "offset_north": 68.51,
+          "offset_east": 251.61,
+          "vertical_section": 251.04,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 3,
+          "source_line": 14,
+          "raw_text": "3,310.12 65.55 117.09 2,829.44 68.51 251.61 251.04 0.000 0.000 0.000",
+          "raw_cells": [
+            "3,310.12",
+            "65.55",
+            "117.09",
+            "2,829.44",
+            "68.51",
+            "251.61",
+            "251.04",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "source_row": 14,
+          "north": 6478632.04,
+          "east": 435301.63
+        },
+        {
+          "md": 3393.1,
+          "inclination": 72.7,
+          "azimuth": 121.6,
+          "tvd": 2859.0,
+          "offset_north": 30.49,
+          "offset_east": 319.09,
+          "vertical_section": 319.36,
+          "dogleg": 3.0,
+          "build_rate": 2.585,
+          "turn_rate": 1.631,
+          "source_page": 3,
+          "source_line": 15,
+          "raw_text": "3,393.10 72.70 121.60 2,859.00 30.49 319.09 319.36 3.000 2.585 1.631",
+          "raw_cells": [
+            "3,393.10",
+            "72.70",
+            "121.60",
+            "2,859.00",
+            "30.49",
+            "319.09",
+            "319.36",
+            "3.000",
+            "2.585",
+            "1.631"
+          ],
+          "source_row": 15,
+          "north": 6478594.0200000005,
+          "east": 435369.11000000004
+        },
+        {
+          "md": 3485.04,
+          "inclination": 70.92,
+          "azimuth": 130.79,
+          "tvd": 2887.7,
+          "offset_north": -21.03,
+          "offset_east": 389.52,
+          "vertical_section": 390.92,
+          "dogleg": 2.906,
+          "build_rate": -0.58,
+          "turn_rate": 2.998,
+          "source_page": 3,
+          "source_line": 16,
+          "raw_text": "3,485.04 70.92 130.79 2,887.70 -21.03 389.52 390.92 2.906 -0.580 2.998",
+          "raw_cells": [
+            "3,485.04",
+            "70.92",
+            "130.79",
+            "2,887.70",
+            "-21.03",
+            "389.52",
+            "390.92",
+            "2.906",
+            "-0.580",
+            "2.998"
+          ],
+          "source_row": 16,
+          "north": 6478542.5,
+          "east": 435439.54000000004
+        },
+        {
+          "md": 3702.68,
+          "inclination": 89.09,
+          "azimuth": 118.56,
+          "tvd": 2925.45,
+          "offset_north": -141.68,
+          "offset_east": 565.06,
+          "vertical_section": 569.12,
+          "dogleg": 3.0,
+          "build_rate": 2.504,
+          "turn_rate": -1.686,
+          "source_page": 3,
+          "source_line": 17,
+          "raw_text": "3,702.68 89.09 118.56 2,925.45 -141.68 565.06 569.12 3.000 2.504 -1.686",
+          "raw_cells": [
+            "3,702.68",
+            "89.09",
+            "118.56",
+            "2,925.45",
+            "-141.68",
+            "565.06",
+            "569.12",
+            "3.000",
+            "2.504",
+            "-1.686"
+          ],
+          "source_row": 17,
+          "north": 6478421.850000001,
+          "east": 435615.08
+        },
+        {
+          "md": 3815.55,
+          "inclination": 89.09,
+          "azimuth": 118.56,
+          "tvd": 2927.25,
+          "offset_north": -195.63,
+          "offset_east": 664.19,
+          "vertical_section": 669.42,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 3,
+          "source_line": 18,
+          "raw_text": "3,815.55 89.09 118.56 2,927.25 -195.63 664.19 669.42 0.000 0.000 0.000",
+          "raw_cells": [
+            "3,815.55",
+            "89.09",
+            "118.56",
+            "2,927.25",
+            "-195.63",
+            "664.19",
+            "669.42",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "source_row": 18,
+          "north": 6478367.9,
+          "east": 435714.21
+        },
+        {
+          "md": 3829.3,
+          "inclination": 88.0,
+          "azimuth": 119.4,
+          "tvd": 2927.6,
+          "offset_north": -202.29,
+          "offset_east": 676.21,
+          "vertical_section": 681.59,
+          "dogleg": 3.0,
+          "build_rate": -2.373,
+          "turn_rate": 1.836,
+          "source_page": 3,
+          "source_line": 19,
+          "raw_text": "3,829.30 88.00 119.40 2,927.60 -202.29 676.21 681.59 3.000 -2.373 1.836",
+          "raw_cells": [
+            "3,829.30",
+            "88.00",
+            "119.40",
+            "2,927.60",
+            "-202.29",
+            "676.21",
+            "681.59",
+            "3.000",
+            "-2.373",
+            "1.836"
+          ],
+          "source_row": 19,
+          "north": 6478361.24,
+          "east": 435726.23000000004
+        },
+        {
+          "md": 3967.85,
+          "inclination": 86.54,
+          "azimuth": 105.61,
+          "tvd": 2934.24,
+          "offset_north": -255.14,
+          "offset_east": 803.75,
+          "vertical_section": 810.27,
+          "dogleg": 3.0,
+          "build_rate": -0.317,
+          "turn_rate": -2.987,
+          "source_page": 3,
+          "source_line": 20,
+          "raw_text": "3,967.85 86.54 105.61 2,934.24 -255.14 803.75 810.27 3.000 -0.317 -2.987",
+          "raw_cells": [
+            "3,967.85",
+            "86.54",
+            "105.61",
+            "2,934.24",
+            "-255.14",
+            "803.75",
+            "810.27",
+            "3.000",
+            "-0.317",
+            "-2.987"
+          ],
+          "source_row": 20,
+          "north": 6478308.390000001,
+          "east": 435853.77
+        },
+        {
+          "md": 4008.31,
+          "inclination": 86.54,
+          "azimuth": 105.61,
+          "tvd": 2936.68,
+          "offset_north": -266.0,
+          "offset_east": 842.65,
+          "vertical_section": 849.41,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 3,
+          "source_line": 21,
+          "raw_text": "4,008.31 86.54 105.61 2,936.68 -266.00 842.65 849.41 0.000 0.000 0.000",
+          "raw_cells": [
+            "4,008.31",
+            "86.54",
+            "105.61",
+            "2,936.68",
+            "-266.00",
+            "842.65",
+            "849.41",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "source_row": 21,
+          "north": 6478297.53,
+          "east": 435892.67000000004
+        },
+        {
+          "md": 4137.67,
+          "inclination": 79.0,
+          "azimuth": 95.0,
+          "tvd": 2953.0,
+          "offset_north": -289.0,
+          "offset_east": 968.62,
+          "vertical_section": 975.86,
+          "dogleg": 3.0,
+          "build_rate": -1.748,
+          "turn_rate": -2.46,
+          "source_page": 3,
+          "source_line": 22,
+          "raw_text": "4,137.67 79.00 95.00 2,953.00 -289.00 968.62 975.86 3.000 -1.748 -2.460",
+          "raw_cells": [
+            "4,137.67",
+            "79.00",
+            "95.00",
+            "2,953.00",
+            "-289.00",
+            "968.62",
+            "975.86",
+            "3.000",
+            "-1.748",
+            "-2.460"
+          ],
+          "source_row": 22,
+          "north": 6478274.53,
+          "east": 436018.64
+        },
+        {
+          "md": 4306.36,
+          "inclination": 65.3,
+          "azimuth": 85.34,
+          "tvd": 3004.7,
+          "offset_north": -290.0,
+          "offset_east": 1128.57,
+          "vertical_section": 1135.8,
+          "dogleg": 2.932,
+          "build_rate": -2.437,
+          "turn_rate": -1.718,
+          "source_page": 3,
+          "source_line": 23,
+          "raw_text": "4,306.36 65.30 85.34 3,004.70 -290.00 1,128.57 1,135.80 2.932 -2.437 -1.718",
+          "raw_cells": [
+            "4,306.36",
+            "65.30",
+            "85.34",
+            "3,004.70",
+            "-290.00",
+            "1,128.57",
+            "1,135.80",
+            "2.932",
+            "-2.437",
+            "-1.718"
+          ],
+          "source_row": 23,
+          "north": 6478273.53,
+          "east": 436178.59
+        },
+        {
+          "md": 4506.4,
+          "inclination": 71.22,
+          "azimuth": 64.28,
+          "tvd": 3079.5,
+          "offset_north": -241.01,
+          "offset_east": 1306.33,
+          "vertical_section": 1312.42,
+          "dogleg": 3.062,
+          "build_rate": 0.888,
+          "turn_rate": -3.159,
+          "source_page": 3,
+          "source_line": 24,
+          "raw_text": "4,506.40 71.22 64.28 3,079.50 -241.01 1,306.33 1,312.42 3.062 0.888 -3.159",
+          "raw_cells": [
+            "4,506.40",
+            "71.22",
+            "64.28",
+            "3,079.50",
+            "-241.01",
+            "1,306.33",
+            "1,312.42",
+            "3.062",
+            "0.888",
+            "-3.159"
+          ],
+          "source_row": 24,
+          "north": 6478322.5200000005,
+          "east": 436356.35000000003
+        },
+        {
+          "md": 4664.71,
+          "inclination": 70.3,
+          "azimuth": 47.5,
+          "tvd": 3132.0,
+          "offset_north": -157.61,
+          "offset_east": 1429.58,
+          "vertical_section": 1433.77,
+          "dogleg": 3.005,
+          "build_rate": -0.173,
+          "turn_rate": -3.179,
+          "source_page": 3,
+          "source_line": 25,
+          "raw_text": "4,664.71 70.30 47.50 3,132.00 -157.61 1,429.58 1,433.77 3.005 -0.173 -3.179",
+          "raw_cells": [
+            "4,664.71",
+            "70.30",
+            "47.50",
+            "3,132.00",
+            "-157.61",
+            "1,429.58",
+            "1,433.77",
+            "3.005",
+            "-0.173",
+            "-3.179"
+          ],
+          "source_row": 25,
+          "north": 6478405.92,
+          "east": 436479.60000000003
+        },
+        {
+          "md": 4864.71,
+          "inclination": 70.3,
+          "azimuth": 47.5,
+          "tvd": 3199.41,
+          "offset_north": -30.4,
+          "offset_east": 1568.41,
+          "vertical_section": 1569.73,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 3,
+          "source_line": 26,
+          "raw_text": "4,864.71 70.30 47.50 3,199.41 -30.40 1,568.41 1,569.73 0.000 0.000 0.000",
+          "raw_cells": [
+            "4,864.71",
+            "70.30",
+            "47.50",
+            "3,199.41",
+            "-30.40",
+            "1,568.41",
+            "1,569.73",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "source_row": 26,
+          "north": 6478533.13,
+          "east": 436618.43
+        }
+      ],
+      "mapping": {
+        "md": 0,
+        "inclination": 1,
+        "azimuth": 2,
+        "tvd": 3,
+        "offset_north": 4,
+        "offset_east": 5,
+        "vertical_section": 6,
+        "dogleg": 7,
+        "build_rate": 8,
+        "turn_rate": 9
+      },
+      "reference": {
+        "company": "Norway",
+        "project": "SLEIPNER",
+        "well_name": "F-11",
+        "wellbore_name": "15/9-F-11 B",
+        "design_name": "15/9-F-11 B IOR DG3 rev0",
+        "site_name": "Volve F",
+        "north_reference_text": "Grid",
+        "coordinate_datum_name": "European 1950 - Mean",
+        "projection_zone": "Zone 31N",
+        "depth_datum": "MI @ 54.90m (MI)",
+        "report_version": "",
+        "phase": "PLAN",
+        "site_north": 6478563.53,
+        "site_east": 435050.02,
+        "meridian_convergence": -0.95,
+        "tie_on_md": 2570.0,
+        "depth_datum_elevation_m": 54.9,
+        "north_reference": "GRID_NORTH",
+        "crs": "EPSG:23031",
+        "wellhead_north": 6478568.18,
+        "wellhead_east": 435049.09,
+        "latitude": 58.441654611111105,
+        "longitude": 1.8874629722222223,
+        "survey_metadata_evidence": [
+          {
+            "field": "crs",
+            "text": "Geo Datum | European 1950 - Mean Using Well Reference Point; Map Zone | Zone 31N (0 E to 6 E) Using geodetic scale factor",
+            "line": 18
+          },
+          {
+            "field": "north_reference",
+            "text": "North Reference | Grid",
+            "line": 9
+          },
+          {
+            "field": "meridian_convergence",
+            "text": "Grid Convergence | -0.95 °",
+            "line": 30
+          }
+        ],
+        "well": "F-11",
+        "wellbore": "15/9-F-11 B",
+        "site": "Volve F",
+        "multi_well": false,
+        "business_cleaning": {
+          "excluded_semantic_types": [
+            "CASING"
+          ],
+          "excluded_locators": [
+            "compass:casing"
+          ],
+          "original_preserved": true
+        },
+        "length_unit": "m",
+        "angle_unit": "deg",
+        "origin_md": 2570.0,
+        "origin_tvd": 2440.31,
+        "origin_north": 6478602.890000001,
+        "origin_east": 434701.87,
+        "reference_status": "NEEDS_MD0_HISTORY",
+        "survey_tool_program": [
+          {
+            "from_md": 150.0,
+            "to_md": 2570.0,
+            "survey": "F-11 T2 SDI Keeper Gyro (15/9-F-11 T2)",
+            "tool_name": "Keeper, cont",
+            "description": "Gyro Tool from SDC",
+            "source_page": 2,
+            "source_line": 34,
+            "raw_text": "150.00 2,570.00 F-11 T2 SDI Keeper Gyro (15/9-F-11 T2) Keeper, cont Gyro Tool from SDC",
+            "raw_cells": []
+          },
+          {
+            "from_md": 2570.0,
+            "to_md": 3200.0,
+            "survey": "15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B)",
+            "tool_name": "Magn, IFR, mag-corr, dual incl",
+            "description": "Magnetic Tools (MWD, EMS)",
+            "source_page": 2,
+            "source_line": 35,
+            "raw_text": "2,570.00 3,200.00 15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B) Magn, IFR, mag-corr, dual incl Magnetic Tools (MWD, EMS)",
+            "raw_cells": []
+          },
+          {
+            "from_md": 3200.0,
+            "to_md": 4864.71,
+            "survey": "15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B)",
+            "tool_name": "Magn, IFR, non-mag, dual incl",
+            "description": "Magnetic Tools (MWD, EMS)",
+            "source_page": 2,
+            "source_line": 36,
+            "raw_text": "3,200.00 4,864.71 15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B) Magn, IFR, non-mag, dual incl Magnetic Tools (MWD, EMS)",
+            "raw_cells": []
+          }
+        ],
+        "magnetic_declination": -1.29,
+        "magnetic_dip": 71.67,
+        "magnetic_field_strength": 50475.0,
+        "magnetic_model": "GEOMAGNETICREFERENCE",
+        "magnetic_sample_date": "27.09.2012",
+        "vertical_section_azimuth": 91.28
+      },
+      "kind": "DESIGN",
+      "label": "15/9-F-11 B IOR DG3 rev0"
+    }
+  ],
+  "diagnostics": [],
+  "metadata": {
+    "company": "Norway",
+    "project": "SLEIPNER",
+    "well_name": "F-11",
+    "wellbore_name": "15/9-F-11 B",
+    "design_name": "15/9-F-11 B IOR DG3 rev0",
+    "site_name": "Volve F",
+    "north_reference_text": "Grid",
+    "coordinate_datum_name": "European 1950 - Mean Using Well Reference Point",
+    "projection_zone": "Zone 31N (0 E to 6 E) Using geodetic scale factor",
+    "depth_datum": "MI @ 54.90m (MI)",
+    "report_version": "",
+    "phase": "PLAN",
+    "site_north": 6478563.53,
+    "site_east": 435050.02,
+    "meridian_convergence": -0.95,
+    "tie_on_md": 2570.0,
+    "depth_datum_elevation_m": 54.9,
+    "north_reference": "GRID_NORTH",
+    "crs": "EPSG:23031",
+    "wellhead_north": 6478568.18,
+    "wellhead_east": 435049.09,
+    "latitude": 58.441654611111105,
+    "longitude": 1.8874629722222223,
+    "survey_metadata_evidence": [
+      {
+        "field": "crs",
+        "text": "Geo Datum | European 1950 - Mean Using Well Reference Point; Map Zone | Zone 31N (0 E to 6 E) Using geodetic scale factor",
+        "line": 18
+      },
+      {
+        "field": "north_reference",
+        "text": "North Reference | Grid",
+        "line": 9
+      },
+      {
+        "field": "meridian_convergence",
+        "text": "Grid Convergence | -0.95 °",
+        "line": 30
+      }
+    ],
+    "well": "F-11",
+    "wellbore": "15/9-F-11 B",
+    "site": "Volve F",
+    "multi_well": false,
+    "engineering_tables": {
+      "basic": {
+        "well": "F-11",
+        "wellbore": "15/9-F-11 B",
+        "coordinate_system": "EPSG:23031",
+        "north_reference": "GRID_NORTH",
+        "depth_datum": "MI @ 54.90m (MI)",
+        "north": 6478568.18,
+        "east": 435049.09,
+        "meridian_convergence": -0.95
+      },
+      "targets": [
+        {
+          "name": "F-11 BCU Guide Target",
+          "north": 6478594.0,
+          "east": 435369.0,
+          "tvd": 2859.0,
+          "shape": "Point",
+          "remark": [
+            "- plan hits target center",
+            "- Point"
+          ],
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 320.95027730163906,
+          "closure_azimuth": 85.38564835046112
+        },
+        {
+          "name": "F-11 IUH Guide 1 Target",
+          "north": 6478361.3,
+          "east": 435726.0,
+          "tvd": 2927.6,
+          "shape": "Point",
+          "remark": [
+            "- plan hits target center",
+            "- Point"
+          ],
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 707.8181139953392,
+          "closure_azimuth": 106.99441443338179
+        },
+        {
+          "name": "F-11 IUH Guide 2 Target",
+          "north": 6478274.62,
+          "east": 436018.3,
+          "tvd": 2953.0,
+          "shape": "Point",
+          "remark": [
+            "- plan hits target center",
+            "- Point"
+          ],
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 1012.6922028433354,
+          "closure_azimuth": 106.85081829627835
+        },
+        {
+          "name": "F-11 IUH Guide 3 Target",
+          "north": 6478273.62,
+          "east": 436178.2,
+          "tvd": 3004.7,
+          "shape": "Point",
+          "remark": [
+            "- plan hits target center",
+            "- Point"
+          ],
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 1166.8997324962102,
+          "closure_azimuth": 104.62132844012054
+        },
+        {
+          "name": "F-11 IUH Guide 4 Target",
+          "north": 6478322.6,
+          "east": 436355.9,
+          "tvd": 3079.5,
+          "shape": "Point",
+          "remark": [
+            "- plan hits target center",
+            "- Point"
+          ],
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 1329.684892183118,
+          "closure_azimuth": 100.6430810660582
+        },
+        {
+          "name": "F-11 IUH Guide 5 Target",
+          "north": 6478405.97,
+          "east": 436479.1,
+          "tvd": 3132.0,
+          "shape": "Point",
+          "remark": [
+            "- plan hits target center",
+            "- Point"
+          ],
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 1439.1805599714887,
+          "closure_azimuth": 96.471557267881
+        },
+        {
+          "name": "F-11 Top Hugin Target",
+          "north": 6478542.5,
+          "east": 435439.4,
+          "tvd": 2887.7,
+          "shape": "Point",
+          "remark": [
+            "- plan misses target center by 0.06m at 3485.04m MD (2887.76 TVD, -21.00 N, 389.51 E)",
+            "- Point"
+          ],
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 391.1538808448446,
+          "closure_azimuth": 93.76428488034746
+        }
+      ],
+      "design_nodes": [],
+      "design_details": [
+        {
+          "md": 2570.0,
+          "inclination": 36.93,
+          "azimuth": 68.78,
+          "tvd": 2440.31,
+          "offset_north": 39.36,
+          "offset_east": -348.15,
+          "vertical_section": -347.91,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 2,
+          "source_line": 41,
+          "raw_text": "2,570.00 36.93 68.78 2,440.31 39.36 -348.15 -347.91 0.000 0.000 0.000",
+          "raw_cells": [
+            "2,570.00",
+            "36.93",
+            "68.78",
+            "2,440.31",
+            "39.36",
+            "-348.15",
+            "-347.91",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "north": 39.36,
+          "east": -348.15,
+          "apparent_horizontal_length": -347.91
+        },
+        {
+          "md": 2570.68,
+          "inclination": 36.98,
+          "azimuth": 68.81,
+          "tvd": 2440.85,
+          "offset_north": 39.5,
+          "offset_east": -347.77,
+          "vertical_section": -347.53,
+          "dogleg": 2.32,
+          "build_rate": 2.159,
+          "turn_rate": 1.41,
+          "source_page": 2,
+          "source_line": 42,
+          "raw_text": "2,570.68 36.98 68.81 2,440.85 39.50 -347.77 -347.53 2.320 2.159 1.410",
+          "raw_cells": [
+            "2,570.68",
+            "36.98",
+            "68.81",
+            "2,440.85",
+            "39.50",
+            "-347.77",
+            "-347.53",
+            "2.320",
+            "2.159",
+            "1.410"
+          ],
+          "north": 39.5,
+          "east": -347.77,
+          "apparent_horizontal_length": -347.53
+        },
+        {
+          "md": 2580.68,
+          "inclination": 36.98,
+          "azimuth": 68.81,
+          "tvd": 2448.84,
+          "offset_north": 41.68,
+          "offset_east": -342.16,
+          "vertical_section": -341.97,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 2,
+          "source_line": 43,
+          "raw_text": "2,580.68 36.98 68.81 2,448.84 41.68 -342.16 -341.97 0.000 0.000 0.000",
+          "raw_cells": [
+            "2,580.68",
+            "36.98",
+            "68.81",
+            "2,448.84",
+            "41.68",
+            "-342.16",
+            "-341.97",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "north": 41.68,
+          "east": -342.16,
+          "apparent_horizontal_length": -341.97
+        },
+        {
+          "md": 2841.21,
+          "inclination": 62.35,
+          "azimuth": 76.79,
+          "tvd": 2616.25,
+          "offset_north": 97.34,
+          "offset_east": -153.5,
+          "vertical_section": -154.61,
+          "dogleg": 3.0,
+          "build_rate": 2.922,
+          "turn_rate": 0.918,
+          "source_page": 2,
+          "source_line": 44,
+          "raw_text": "2,841.21 62.35 76.79 2,616.25 97.34 -153.50 -154.61 3.000 2.922 0.918",
+          "raw_cells": [
+            "2,841.21",
+            "62.35",
+            "76.79",
+            "2,616.25",
+            "97.34",
+            "-153.50",
+            "-154.61",
+            "3.000",
+            "2.922",
+            "0.918"
+          ],
+          "north": 97.34,
+          "east": -153.5,
+          "apparent_horizontal_length": -154.61
+        },
+        {
+          "md": 2927.32,
+          "inclination": 62.35,
+          "azimuth": 76.79,
+          "tvd": 2656.2,
+          "offset_north": 114.77,
+          "offset_east": -79.24,
+          "vertical_section": -80.76,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 2,
+          "source_line": 45,
+          "raw_text": "2,927.32 62.35 76.79 2,656.20 114.77 -79.24 -80.76 0.000 0.000 0.000",
+          "raw_cells": [
+            "2,927.32",
+            "62.35",
+            "76.79",
+            "2,656.20",
+            "114.77",
+            "-79.24",
+            "-80.76",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "north": 114.77,
+          "east": -79.24,
+          "apparent_horizontal_length": -80.76
+        },
+        {
+          "md": 3069.05,
+          "inclination": 62.0,
+          "azimuth": 92.82,
+          "tvd": 2722.7,
+          "offset_north": 126.1,
+          "offset_east": 45.0,
+          "vertical_section": 43.2,
+          "dogleg": 3.0,
+          "build_rate": -0.074,
+          "turn_rate": 3.394,
+          "source_page": 2,
+          "source_line": 46,
+          "raw_text": "3,069.05 62.00 92.82 2,722.70 126.10 45.00 43.20 3.000 -0.074 3.394",
+          "raw_cells": [
+            "3,069.05",
+            "62.00",
+            "92.82",
+            "2,722.70",
+            "126.10",
+            "45.00",
+            "43.20",
+            "3.000",
+            "-0.074",
+            "3.394"
+          ],
+          "north": 126.1,
+          "east": 45.0,
+          "apparent_horizontal_length": 43.2
+        },
+        {
+          "md": 3196.53,
+          "inclination": 63.96,
+          "azimuth": 106.97,
+          "tvd": 2780.84,
+          "offset_north": 106.54,
+          "offset_east": 156.45,
+          "vertical_section": 155.06,
+          "dogleg": 3.0,
+          "build_rate": 0.462,
+          "turn_rate": 3.329,
+          "source_page": 2,
+          "source_line": 47,
+          "raw_text": "3,196.53 63.96 106.97 2,780.84 106.54 156.45 155.06 3.000 0.462 3.329",
+          "raw_cells": [
+            "3,196.53",
+            "63.96",
+            "106.97",
+            "2,780.84",
+            "106.54",
+            "156.45",
+            "155.06",
+            "3.000",
+            "0.462",
+            "3.329"
+          ],
+          "north": 106.54,
+          "east": 156.45,
+          "apparent_horizontal_length": 155.06
+        },
+        {
+          "md": 3200.0,
+          "inclination": 63.96,
+          "azimuth": 106.97,
+          "tvd": 2782.36,
+          "offset_north": 105.63,
+          "offset_east": 159.43,
+          "vertical_section": 158.06,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 2,
+          "source_line": 48,
+          "raw_text": "3,200.00 63.96 106.97 2,782.36 105.63 159.43 158.06 0.000 0.000 0.000",
+          "raw_cells": [
+            "3,200.00",
+            "63.96",
+            "106.97",
+            "2,782.36",
+            "105.63",
+            "159.43",
+            "158.06",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "north": 105.63,
+          "east": 159.43,
+          "apparent_horizontal_length": 158.06
+        },
+        {
+          "md": 3210.0,
+          "inclination": 63.96,
+          "azimuth": 106.97,
+          "tvd": 2786.75,
+          "offset_north": 103.01,
+          "offset_east": 168.02,
+          "vertical_section": 166.71,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 2,
+          "source_line": 49,
+          "raw_text": "3,210.00 63.96 106.97 2,786.75 103.01 168.02 166.71 0.000 0.000 0.000",
+          "raw_cells": [
+            "3,210.00",
+            "63.96",
+            "106.97",
+            "2,786.75",
+            "103.01",
+            "168.02",
+            "166.71",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "north": 103.01,
+          "east": 168.02,
+          "apparent_horizontal_length": 166.71
+        },
+        {
+          "md": 3302.88,
+          "inclination": 65.55,
+          "azimuth": 117.09,
+          "tvd": 2826.44,
+          "offset_north": 71.51,
+          "offset_east": 245.74,
+          "vertical_section": 245.11,
+          "dogleg": 3.0,
+          "build_rate": 0.512,
+          "turn_rate": 3.269,
+          "source_page": 3,
+          "source_line": 13,
+          "raw_text": "3,302.88 65.55 117.09 2,826.44 71.51 245.74 245.11 3.000 0.512 3.269",
+          "raw_cells": [
+            "3,302.88",
+            "65.55",
+            "117.09",
+            "2,826.44",
+            "71.51",
+            "245.74",
+            "245.11",
+            "3.000",
+            "0.512",
+            "3.269"
+          ],
+          "north": 71.51,
+          "east": 245.74,
+          "apparent_horizontal_length": 245.11
+        },
+        {
+          "md": 3310.12,
+          "inclination": 65.55,
+          "azimuth": 117.09,
+          "tvd": 2829.44,
+          "offset_north": 68.51,
+          "offset_east": 251.61,
+          "vertical_section": 251.04,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 3,
+          "source_line": 14,
+          "raw_text": "3,310.12 65.55 117.09 2,829.44 68.51 251.61 251.04 0.000 0.000 0.000",
+          "raw_cells": [
+            "3,310.12",
+            "65.55",
+            "117.09",
+            "2,829.44",
+            "68.51",
+            "251.61",
+            "251.04",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "north": 68.51,
+          "east": 251.61,
+          "apparent_horizontal_length": 251.04
+        },
+        {
+          "md": 3393.1,
+          "inclination": 72.7,
+          "azimuth": 121.6,
+          "tvd": 2859.0,
+          "offset_north": 30.49,
+          "offset_east": 319.09,
+          "vertical_section": 319.36,
+          "dogleg": 3.0,
+          "build_rate": 2.585,
+          "turn_rate": 1.631,
+          "source_page": 3,
+          "source_line": 15,
+          "raw_text": "3,393.10 72.70 121.60 2,859.00 30.49 319.09 319.36 3.000 2.585 1.631",
+          "raw_cells": [
+            "3,393.10",
+            "72.70",
+            "121.60",
+            "2,859.00",
+            "30.49",
+            "319.09",
+            "319.36",
+            "3.000",
+            "2.585",
+            "1.631"
+          ],
+          "north": 30.49,
+          "east": 319.09,
+          "apparent_horizontal_length": 319.36
+        },
+        {
+          "md": 3485.04,
+          "inclination": 70.92,
+          "azimuth": 130.79,
+          "tvd": 2887.7,
+          "offset_north": -21.03,
+          "offset_east": 389.52,
+          "vertical_section": 390.92,
+          "dogleg": 2.906,
+          "build_rate": -0.58,
+          "turn_rate": 2.998,
+          "source_page": 3,
+          "source_line": 16,
+          "raw_text": "3,485.04 70.92 130.79 2,887.70 -21.03 389.52 390.92 2.906 -0.580 2.998",
+          "raw_cells": [
+            "3,485.04",
+            "70.92",
+            "130.79",
+            "2,887.70",
+            "-21.03",
+            "389.52",
+            "390.92",
+            "2.906",
+            "-0.580",
+            "2.998"
+          ],
+          "north": -21.03,
+          "east": 389.52,
+          "apparent_horizontal_length": 390.92
+        },
+        {
+          "md": 3702.68,
+          "inclination": 89.09,
+          "azimuth": 118.56,
+          "tvd": 2925.45,
+          "offset_north": -141.68,
+          "offset_east": 565.06,
+          "vertical_section": 569.12,
+          "dogleg": 3.0,
+          "build_rate": 2.504,
+          "turn_rate": -1.686,
+          "source_page": 3,
+          "source_line": 17,
+          "raw_text": "3,702.68 89.09 118.56 2,925.45 -141.68 565.06 569.12 3.000 2.504 -1.686",
+          "raw_cells": [
+            "3,702.68",
+            "89.09",
+            "118.56",
+            "2,925.45",
+            "-141.68",
+            "565.06",
+            "569.12",
+            "3.000",
+            "2.504",
+            "-1.686"
+          ],
+          "north": -141.68,
+          "east": 565.06,
+          "apparent_horizontal_length": 569.12
+        },
+        {
+          "md": 3815.55,
+          "inclination": 89.09,
+          "azimuth": 118.56,
+          "tvd": 2927.25,
+          "offset_north": -195.63,
+          "offset_east": 664.19,
+          "vertical_section": 669.42,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 3,
+          "source_line": 18,
+          "raw_text": "3,815.55 89.09 118.56 2,927.25 -195.63 664.19 669.42 0.000 0.000 0.000",
+          "raw_cells": [
+            "3,815.55",
+            "89.09",
+            "118.56",
+            "2,927.25",
+            "-195.63",
+            "664.19",
+            "669.42",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "north": -195.63,
+          "east": 664.19,
+          "apparent_horizontal_length": 669.42
+        },
+        {
+          "md": 3829.3,
+          "inclination": 88.0,
+          "azimuth": 119.4,
+          "tvd": 2927.6,
+          "offset_north": -202.29,
+          "offset_east": 676.21,
+          "vertical_section": 681.59,
+          "dogleg": 3.0,
+          "build_rate": -2.373,
+          "turn_rate": 1.836,
+          "source_page": 3,
+          "source_line": 19,
+          "raw_text": "3,829.30 88.00 119.40 2,927.60 -202.29 676.21 681.59 3.000 -2.373 1.836",
+          "raw_cells": [
+            "3,829.30",
+            "88.00",
+            "119.40",
+            "2,927.60",
+            "-202.29",
+            "676.21",
+            "681.59",
+            "3.000",
+            "-2.373",
+            "1.836"
+          ],
+          "north": -202.29,
+          "east": 676.21,
+          "apparent_horizontal_length": 681.59
+        },
+        {
+          "md": 3967.85,
+          "inclination": 86.54,
+          "azimuth": 105.61,
+          "tvd": 2934.24,
+          "offset_north": -255.14,
+          "offset_east": 803.75,
+          "vertical_section": 810.27,
+          "dogleg": 3.0,
+          "build_rate": -0.317,
+          "turn_rate": -2.987,
+          "source_page": 3,
+          "source_line": 20,
+          "raw_text": "3,967.85 86.54 105.61 2,934.24 -255.14 803.75 810.27 3.000 -0.317 -2.987",
+          "raw_cells": [
+            "3,967.85",
+            "86.54",
+            "105.61",
+            "2,934.24",
+            "-255.14",
+            "803.75",
+            "810.27",
+            "3.000",
+            "-0.317",
+            "-2.987"
+          ],
+          "north": -255.14,
+          "east": 803.75,
+          "apparent_horizontal_length": 810.27
+        },
+        {
+          "md": 4008.31,
+          "inclination": 86.54,
+          "azimuth": 105.61,
+          "tvd": 2936.68,
+          "offset_north": -266.0,
+          "offset_east": 842.65,
+          "vertical_section": 849.41,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 3,
+          "source_line": 21,
+          "raw_text": "4,008.31 86.54 105.61 2,936.68 -266.00 842.65 849.41 0.000 0.000 0.000",
+          "raw_cells": [
+            "4,008.31",
+            "86.54",
+            "105.61",
+            "2,936.68",
+            "-266.00",
+            "842.65",
+            "849.41",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "north": -266.0,
+          "east": 842.65,
+          "apparent_horizontal_length": 849.41
+        },
+        {
+          "md": 4137.67,
+          "inclination": 79.0,
+          "azimuth": 95.0,
+          "tvd": 2953.0,
+          "offset_north": -289.0,
+          "offset_east": 968.62,
+          "vertical_section": 975.86,
+          "dogleg": 3.0,
+          "build_rate": -1.748,
+          "turn_rate": -2.46,
+          "source_page": 3,
+          "source_line": 22,
+          "raw_text": "4,137.67 79.00 95.00 2,953.00 -289.00 968.62 975.86 3.000 -1.748 -2.460",
+          "raw_cells": [
+            "4,137.67",
+            "79.00",
+            "95.00",
+            "2,953.00",
+            "-289.00",
+            "968.62",
+            "975.86",
+            "3.000",
+            "-1.748",
+            "-2.460"
+          ],
+          "north": -289.0,
+          "east": 968.62,
+          "apparent_horizontal_length": 975.86
+        },
+        {
+          "md": 4306.36,
+          "inclination": 65.3,
+          "azimuth": 85.34,
+          "tvd": 3004.7,
+          "offset_north": -290.0,
+          "offset_east": 1128.57,
+          "vertical_section": 1135.8,
+          "dogleg": 2.932,
+          "build_rate": -2.437,
+          "turn_rate": -1.718,
+          "source_page": 3,
+          "source_line": 23,
+          "raw_text": "4,306.36 65.30 85.34 3,004.70 -290.00 1,128.57 1,135.80 2.932 -2.437 -1.718",
+          "raw_cells": [
+            "4,306.36",
+            "65.30",
+            "85.34",
+            "3,004.70",
+            "-290.00",
+            "1,128.57",
+            "1,135.80",
+            "2.932",
+            "-2.437",
+            "-1.718"
+          ],
+          "north": -290.0,
+          "east": 1128.57,
+          "apparent_horizontal_length": 1135.8
+        },
+        {
+          "md": 4506.4,
+          "inclination": 71.22,
+          "azimuth": 64.28,
+          "tvd": 3079.5,
+          "offset_north": -241.01,
+          "offset_east": 1306.33,
+          "vertical_section": 1312.42,
+          "dogleg": 3.062,
+          "build_rate": 0.888,
+          "turn_rate": -3.159,
+          "source_page": 3,
+          "source_line": 24,
+          "raw_text": "4,506.40 71.22 64.28 3,079.50 -241.01 1,306.33 1,312.42 3.062 0.888 -3.159",
+          "raw_cells": [
+            "4,506.40",
+            "71.22",
+            "64.28",
+            "3,079.50",
+            "-241.01",
+            "1,306.33",
+            "1,312.42",
+            "3.062",
+            "0.888",
+            "-3.159"
+          ],
+          "north": -241.01,
+          "east": 1306.33,
+          "apparent_horizontal_length": 1312.42
+        },
+        {
+          "md": 4664.71,
+          "inclination": 70.3,
+          "azimuth": 47.5,
+          "tvd": 3132.0,
+          "offset_north": -157.61,
+          "offset_east": 1429.58,
+          "vertical_section": 1433.77,
+          "dogleg": 3.005,
+          "build_rate": -0.173,
+          "turn_rate": -3.179,
+          "source_page": 3,
+          "source_line": 25,
+          "raw_text": "4,664.71 70.30 47.50 3,132.00 -157.61 1,429.58 1,433.77 3.005 -0.173 -3.179",
+          "raw_cells": [
+            "4,664.71",
+            "70.30",
+            "47.50",
+            "3,132.00",
+            "-157.61",
+            "1,429.58",
+            "1,433.77",
+            "3.005",
+            "-0.173",
+            "-3.179"
+          ],
+          "north": -157.61,
+          "east": 1429.58,
+          "apparent_horizontal_length": 1433.77
+        },
+        {
+          "md": 4864.71,
+          "inclination": 70.3,
+          "azimuth": 47.5,
+          "tvd": 3199.41,
+          "offset_north": -30.4,
+          "offset_east": 1568.41,
+          "vertical_section": 1569.73,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 3,
+          "source_line": 26,
+          "raw_text": "4,864.71 70.30 47.50 3,199.41 -30.40 1,568.41 1,569.73 0.000 0.000 0.000",
+          "raw_cells": [
+            "4,864.71",
+            "70.30",
+            "47.50",
+            "3,199.41",
+            "-30.40",
+            "1,568.41",
+            "1,569.73",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "north": -30.4,
+          "east": 1568.41,
+          "apparent_horizontal_length": 1569.73
+        }
+      ],
+      "survey": [],
+      "target_points": [],
+      "locators": {}
+    },
+    "business_measurements": {
+      "records": [],
+      "catalogue": [],
+      "issues": [],
+      "allowed_fields": [
+        "md",
+        "timestamp",
+        "inclination",
+        "azimuth",
+        "tvd",
+        "horizontal_length",
+        "total_displacement",
+        "offset_north",
+        "offset_east",
+        "closure_distance",
+        "closure_azimuth",
+        "northing",
+        "easting",
+        "toolface",
+        "rpm",
+        "wob",
+        "rop",
+        "flow",
+        "pressure",
+        "temperature",
+        "gamma",
+        "resistivity",
+        "gravity_x",
+        "gravity_y",
+        "gravity_z",
+        "magnetic_x",
+        "magnetic_y",
+        "magnetic_z",
+        "total_gravity",
+        "total_magnetic",
+        "shock",
+        "vibration"
+      ],
+      "excluded_business_types": [
+        "CASING",
+        "TUBULAR"
+      ]
+    },
+    "entity_basic": {
+      "values": {},
+      "evidence": []
+    },
+    "business_cleaning": {
+      "excluded_semantic_types": [
+        "CASING"
+      ],
+      "excluded_locators": [
+        "compass:casing"
+      ],
+      "original_preserved": true
+    },
+    "parse_timings": {
+      "decode_and_structure_ms": 82.73566700518131,
+      "trajectory_extract_ms": 3.5030830040341243,
+      "business_clean_and_identity_ms": 3.950874990550801,
+      "parse_total_ms": 90.27762500045355
+    }
+  },
+  "text_excerpt": "原文参数 | 原文值\nCompany | Norway\nLocal Co-ordinate Reference | Site Volve F\nProject | SLEIPNER\nTVD Reference | MI @ 54.90m (MI)\nSite | Volve F\nMD Reference | MI @ 54.90m (MI)\nWell | F-11\nNorth Reference | Grid\nWellbore | 15/9-F-11 B\nSurvey Calculation Method | Minimum Curvature\nDesign | 15/9-F-11 B IOR DG3 rev0\nDatabase | Production EDM P246N\n原文参数 | 原文值\n名称 | SLEIPNER, Norway\nMap System | Universal Transverse Mercator\nSystem Datum | Mean Sea Level\nGeo Datum | European 1950 - Mean Using Well Reference Point\nMap Zone | Zone 31N (0 E to 6 E) Using geodetic scale factor\n原文参数 | 原文值\n名称 | Volve F, 15/9\nSite Position | \nNorthing | 6,478,563.53 m\nLatitude | 58° 26' 29.8068 N\nFrom | Map\nEasting | 435,050.02 m\nLongitude | 1° 53' 14.9285 E\nPosition Uncertainty | 0.00 m\nSlot Radius | 13.200 in\nGrid Convergence | -0.95 °\n原文参数 | 原文值\n名称 | F-11\nNorthing | 6,478,568.18 m\nLatitude | 58° 26' 29.9566 N\nWell Position +N/-S | 4.65 m\nEasting | 435,049.09 m\nLongitude | 1° 53' 14.8667 E\n+E/-W | -0.93 m\nWellhead Depth | 91.00 m\nWater Depth | 91.00 m\nPosition Uncertainty | 0.00 m\n原文参数 | 原文值\n名称 | 15/9-F-11 B\n原文参数 | 原文值\n名称 | 15/9-F-11 B IOR DG3 rev0\nAudit Notes | \nVersion | \nPhase | PLAN\nTie On Depth | 2,570.00\n磁场模型 / Model Name | 日期 / Sample Date | 磁偏角 / Declination | 磁倾角 / Dip Angle | 磁场强度 / Field Strength\n |  | ° | ° | nT\nGEOMAGNETICREFERENCE | 27.09.2012 | -1.29 | 71.67 | 50475.0\n起点垂深 / Depth From (TVD) | 南北位移 / +N/-S | 东西位移 / +E/-W | 剖面方位 / Direction\nm | m | m | °\n145.9 | 4.65 | -0.93 | 91.28\n起始井深 / From | 终止井深 / To | 测斜记录（井眼） / Survey (Wellbore) | 工具名称 / Tool Name | 说明 / Description\nm | m |  |  | \n150.0 | 2570.0 | F-11 T2 SDI Keeper Gyro (15/9-F-11 T2) | Keeper, cont | Gyro Tool from SDC\n2570.0 | 3200.0 | 15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B) | Magn, IFR, mag-corr, dual incl | Magnetic Tools (MWD, EMS)\n3200.0 | 4864.71 | 15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B) | Magn, IFR, non-mag, dual incl | Magnetic Tools (MWD, EMS)\n测深 / Measured Depth | 井斜 / Inclination | 方位 / Azimuth | 垂深 / Vertical Depth | 南北位移 / +N/-S | 东西位移 / +E/-W | 垂直剖面位移 / Vertical Section | 狗腿度 / Dogleg Rate | 增斜率 / Build Rate | 转向率 / Turn Rate\nm | ° | ° | m | m | m | m | °/30m | °/30m | °/30m\n2570.0 | 36.93 | 68.78 | 2440.31 | 39.36 | -348.15 | -347.91 | 0.0 | 0.0 | 0.0\n2570.68 | 36.98 | 68.81 | 2440.85 | 39.5 | -347.77 | -347.53 | 2.32 | 2.159 | 1.41\n2580.68 | 36.98 | 68.81 | 2448.84 | 41.68 | -342.16 | -341.97 | 0.0 | 0.0 | 0.0\n2841.21 | 62.35 | 76.79 | 2616.25 | 97.34 | -153.5 | -154.61 | 3.0 | 2.922 | 0.918\n2927.32 | 62.35 | 76.79 | 2656.2 | 114.77 | -79.24 | -80.76 | 0.0 | 0.0 | 0.0\n3069.05 | 62.0 | 92.82 | 2722.7 | 126.1 | 45.0 | 43.2 | 3.0 | -0.074 | 3.394\n3196.53 | 63.96 | 106.97 | 2780.84 | 106.54 | 156.45 | 155.06 | 3.0 | 0.462 | 3.329\n3200.0 | 63.96 | 106.97 | 2782.36 | 105.63 | 159.43 | 158.06 | 0.0 | 0.0 | 0.0\n3210.0 | 63.96 | 106.97 | 2786.75 | 103.01 | 168.02 | 166.71 | 0.0 | 0.0 | 0.0\n3302.88 | 65.55 | 117.09 | 2826.44 | 71.51 | 245.74 | 245.11 | 3.0 | 0.512 | 3.269\n3310.12 | 65.55 | 117.09 | 2829.44 | 68.51 | 251.61 | 251.04 | 0.0 | 0.0 | 0.0\n3393.1 | 72.7 | 121.6 | 2859.0 | 30.49 | 319.09 | 319.36 | 3.0 | 2.585 | 1.631\n3485.04 | 70.92 | 130.79 | 2887.7 | -21.03 | 389.52 | 390.92 | 2.906 | -0.58 | 2.998\n3702.68 | 89.09 | 118.56 | 2925.45 | -141.68 | 565.06 | 569.12 | 3.0 | 2.504 | -1.686\n3815.55 | 89.09 | 118.56 | 2927.25 | -195.63 | 664.19 | 669.42 | 0.0 | 0.0 | 0.0\n3829.3 | 88.0 | 119.4 | 2927.6 | -202.29 | 676.21 | 681.59 | 3.0 | -2.373 | 1.836\n3967.85 | 86.54 | 105.61 | 2934.24 | -255.14 | 803.75 | 810.27 | 3.0 | -0.317 | -2.987\n4008.31 | 86.54 | 105.61 | 2936.68 | -266.0 | 842.65 | 849.41 | 0.0 | 0.0 | 0.0\n4137.67 | 79.0 | 95.0 | 2953.0 | -289.0 | 968.62 | 975.86 | 3.0 | -1.748 | -2.46\n4306.36 | 65.3 | 85.34 | 3004.7 | -290.0 | 1128.57 | 1135.8 | 2.932 | -2.437 | -1.718\n4506.4 | 71.22 | 64.28 | 3079.5 | -241.01 | 1306.33 | 1312.42 | 3.062 | 0.888 | -3.159\n4664.71 | 70.3 | 47.5 | 3132.0 | -157.61 | 1429.58 | 1433.77 | 3.005 | -0.173 | -3.179\n4864.71 | 70.3 | 47.5 | 3199.41 | -30.4 | 1568.41 | 1569.73 | 0.0 | 0.0 | 0.0\n靶点名称 / Target Name | 靶面倾角 / Dip Angle | 靶面方位 / Dip Dir. | 垂深 / TVD | 南北位移 / +N/-S | 东西位移 / +E/-W | 绝对北坐标 / Northing | 绝对东坐标 / Easting | 经纬度 / Latitude Longitude | 靶区形状 / Shape | 中靶说明与靶区顶点\n | ° | ° | m | m | m | m | m |  |  | \nF-11 BCU Guide Target | 0.0 | 360.0 | 2859.0 | 30.49 | 319.09 | 6478594.0 | 435369.0 | 58° 26' 30.9622 N 1° 53' 34.5628 E | Point | - plan hits target center\n- Point\nF-11 Top Hugin Target | 0.0 | 360.0 | 2887.7 | -21.03 | 389.51 | 6478542.5 | 435439.4 | 58° 26' 29.3349 N 1° 53' 38.9553 E | Point | - plan misses target center by 0.06m at 3485.04m MD (2887.76 TVD, -21.00 N, 389.51 E)\n- Point\nF-11 IUH Guide 1 Target | 0.0 | 360.0 | 2927.6 | -202.29 | 676.21 | 6478361.3 | 435726.0 | 58° 26' 23.6295 N 1° 53' 56.8073 E | Point | - plan hits target center\n- Point\nF-11 IUH Guide 2 Target | 0.0 | 360.0 | 2953.0 | -289.0 | 968.62 | 6478274.62 | 436018.3 | 58° 26' 20.9819 N 1° 54' 14.9141 E | Point | - plan hits target center\n- Point\nF-11 IUH Guide 3 Target | 0.0 | 0.0 | 3004.7 | -290.0 | 1128.57 | 6478273.62 | 436178.2 | 58° 26' 21.0337 N 1° 54' 24.7724 E | Point | - plan hits target center\n- Point\nF-11 IUH Guide 4 Target | 0.0 | 360.0 | 3079.5 | -241.01 | 1306.33 | 6478322.6 | 436355.9 | 58° 26' 22.7103 N 1° 54' 35.6780 E | Point | - plan hits target center\n- Point\nF-11 IUH Guide 5 Target | 0.0 | 360.0 | 3132.0 | -157.61 | 1429.58 | 6478405.97 | 436479.1 | 58° 26' 25.4698 N 1° 54' 43.1898 E | Point | - plan hits target center\n- Point\n测深 / Measured Depth | 垂深 / Vertical Depth | 名称 / Name | 套管直径 / Casing Diameter | 井眼直径 / Hole Diameter\nm | m |  | in | in\n202.0 | 202.0 | 30\" | 30.0 | 36.0\n1357.7 | 1334.2 | 20\" | 20.0 | 26.0\n2570.68 | 2440.85 | 14\" | 14.0 | 17.5\n3200.0 | 2782.36 | 9 5/8 | 9.625 | 12.25\n4850.0 | 3194.45 | 7\" | 7.0 | 8.5\nNorway\nSLEIPNER\nVolve F\nF-11\n15/9-F-11 B\nPlan: 15/9-F-11 B IOR DG3 rev0\nStandard Survey Report\n11 april, 2018\nStatoil\nSurvey Report\nCompany: Norway Local Co-ordinate Reference: Site Volve F\nProject: SLEIPNER TVD Reference: MI @ 54.90m (MI)\nSite: Volve F MD Reference: MI @ 54.90m (MI)\nWell: F-11 North Reference: Grid\nWellbore: 15/9-F-11 B Survey Calculation Method: Minimum Curvature\nDesign: 15/9-F-11 B IOR DG3 rev0 Database: Production EDM P246N\nProject SLEIPNER, Norway\nMap System: Universal Transverse Mercator System Datum: Mean Sea Level\nGeo Datum: European 1950 - Mean Using Well Reference Point\nMap Zone: Zone 31N (0 E to 6 E) Using geodetic scale factor\nSite Volve F, 15/9\nSite Position: Northing: 6,478,563.53 m Latitude: 58° 26' 29.8068 N\nFrom: Map Easting: 435,050.02 m Longitude: 1° 53' 14.9285 E\nPosition Uncertainty: 0.00 m Slot Radius: 13.200 in Grid Convergence: -0.95 °\nWell F-11\nWell Position +N/-S 4.65 m Northing: 6,478,568.18 m Latitude: 58° 26' 29.9566 N\n+E/-W -0.93 m Easting: 435,049.09 m Longitude: 1° 53' 14.8667 E\nPosition Uncertainty 0.00 m Wellhead Depth: 91.00 m Water Depth: 91.00 m\nWellbore 15/9-F-11 B\nMagnetics Model Name Sample Date Declination Dip Angle Field Strength\n(°) (°) (nT)\nGEOMAGNETICREFERENCE 27.09.2012 -1.29 71.67 50,475\nDesign 15/9-F-11 B IOR DG3 rev0\nAudit Notes:\nVersion: Phase: PLAN Tie On Depth: 2,570.00\nVertical Section: Depth From (TVD) +N/-S +E/-W Direction\n(m) (m) (m) (°)\n145.90 4.65 -0.93 91.28\nSurvey Tool Program Date 02.09.2016\nFrom To\n(m) (m) Survey (Wellbore) Tool Name Description\n150.00 2,570.00 F-11 T2 SDI Keeper Gyro (15/9-F-11 T2) Keeper, cont Gyro Tool from SDC\n2,570.00 3,200.00 15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B) Magn, IFR, mag-corr, dual incl Magnetic Tools (MWD, EMS)\n3,200.00 4,864.71 15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B) Magn, IFR, non-mag, dual incl Magnetic Tools (MWD, EMS)\nPlanned Survey\nMeasured Vertical Vertical Dogleg Build Turn\nDepth Inclination Azimuth Depth +N/-S +E/-W Section Rate Rate Rate\n(m) (°) (°) (m) (m) (m) (m) (°/30m) (°/30m) (°/30m)\n2,570.00 36.93 68.78 2,440.31 39.36 -348.15 -347.91 0.000 0.000 0.000\n2,570.68 36.98 68.81 2,440.85 39.50 -347.77 -347.53 2.320 2.159 1.410\n2,580.68 36.98 68.81 2,448.84 41.68 -342.16 -341.97 0.000 0.000 0.000\n2,841.21 62.35 76.79 2,616.25 97.34 -153.50 -154.61 3.000 2.922 0.918\n2,927.32 62.35 76.79 2,656.20 114.77 -79.24 -80.76 0.000 0.000 0.000\n3,069.05 62.00 92.82 2,722.70 126.10 45.00 43.20 3.000 -0.074 3.394\n3,196.53 63.96 106.97 2,780.84 106.54 156.45 155.06 3.000 0.462 3.329\n3,200.00 63.96 106.97 2,782.36 105.63 159.43 158.06 0.000 0.000 0.000\n3,210.00 63.96 106.97 2,786.75 103.01 168.02 166.71 0.000 0.000 0.000\n11.04.2018 13:21:46 Page 2 COMPASS 5000.14 Build 85F\nStatoil\nSurvey Report\nCompany: Norway Local Co-ordinate Reference: Site Volve F\nProject: SLEIPNER TVD Reference: MI @ 54.90m (MI)\nSite: Volve F MD Reference: MI @ 54.90m (MI)\nWell: F-11 North Reference: Grid\nWellbore: 15/9-F-11 B Survey Calculation Method: Minimum Curvature\nDesign: 15/9-F-11 B IOR DG3 rev0 Database: Production EDM P246N\nPlanned Survey\nMeasured Vertical Vertical Dogleg Build Turn\nDepth Inclination Azimuth Depth +N/-S +E/-W Section Rate Rate Rate\n(m) (°) (°) (m) (m) (m) (m) (°/30m) (°/30m) (°/30m)\n3,302.88 65.55 117.09 2,826.44 71.51 245.74 245.11 3.000 0.512 3.269\n3,310.12 65.55 117.09 2,829.44 68.51 251.61 251.04 0.000 0.000 0.000\n3,393.10 72.70 121.60 2,859.00 30.49 319.09 319.36 3.000 2.585 1.631\n3,485.04 70.92 130.79 2,887.70 -21.03 389.52 390.92 2.906 -0.580 2.998\n3,702.68 89.09 118.56 2,925.45 -141.68 565.06 569.12 3.000 2.504 -1.686\n3,815.55 89.09 118.56 2,927.25 -195.63 664.19 669.42 0.000 0.000 0.000\n3,829.30 88.00 119.40 2,927.60 -202.29 676.21 681.59 3.000 -2.373 1.836\n3,967.85 86.54 105.61 2,934.24 -255.14 803.75 810.27 3.000 -0.317 -2.987\n4,008.31 86.54 105.61 2,936.68 -266.00 842.65 849.41 0.000 0.000 0.000\n4,137.67 79.00 95.00 2,953.00 -289.00 968.62 975.86 3.000 -1.748 -2.460\n4,306.36 65.30 85.34 3,004.70 -290.00 1,128.57 1,135.80 2.932 -2.437 -1.718\n4,506.40 71.22 64.28 3,079.50 -241.01 1,306.33 1,312.42 3.062 0.888 -3.159\n4,664.71 70.30 47.50 3,132.00 -157.61 1,429.58 1,433.77 3.005 -0.173 -3.179\n4,864.71 70.30 47.50 3,199.41 -30.40 1,568.41 1,569.73 0.000 0.000 0.000\nDesign Targets\nTarget Name\n- hit/miss target Dip Angle Dip Dir. TVD +N/-S +E/-W Northing Easting\n- Shape (°) (°) (m) (m) (m) (m) (m)\nLatitude Longitude\nF-11 BCU Guide Target 0.00 360.00 2,859.00 30.49 319.09 6,478,594.00 435,369.00 58° 26' 30.9622 N 1° 53' 34.5628 E\n- plan hits target center\n- Point\nF-11 Top Hugin Target 0.00 360.00 2,887.70 -21.03 389.51 6,478,542.50 435,439.40 58° 26' 29.3349 N 1° 53' 38.9553 E\n- plan misses target center by 0.06m at 3485.04m MD (2887.76 TVD, -21.00 N, 389.51 E)\n- Point\nF-11 IUH Guide 1 Target 0.00 360.00 2,927.60 -202.29 676.21 6,478,361.30 435,726.00 58° 26' 23.6295 N 1° 53' 56.8073 E\n- plan hits target center\n- Point\nF-11 IUH Guide 2 Target 0.00 360.00 2,953.00 -289.00 968.62 6,478,274.62 436,018.30 58° 26' 20.9819 N 1° 54' 14.9141 E\n- plan hits target center\n- Point\nF-11 IUH Guide 3 Target 0.00 0.00 3,004.70 -290.00 1,128.57 6,478,273.62 436,178.20 58° 26' 21.0337 N 1° 54' 24.7724 E\n- plan hits target center\n- Point\nF-11 IUH Guide 4 Target 0.00 360.00 3,079.50 -241.01 1,306.33 6,478,322.60 436,355.90 58° 26' 22.7103 N 1° 54' 35.6780 E\n- plan hits target center\n- Point\nF-11 IUH Guide 5 Target 0.00 360.00 3,132.00 -157.61 1,429.58 6,478,405.97 436,479.10 58° 26' 25.4698 N 1° 54' 43.1898 E\n- plan hits target center\n- Point\n11.04.2018 13:21:46 Page 3 COMPASS 5000.14 Build 85F\nStatoil\nSurvey Report\nCompany: Norway Local Co-ordinate Reference: Site Volve F\nProject: SLEIPNER TVD Reference: MI @ 54.90m (MI)\nSite: Volve F MD Reference: MI @ 54.90m (MI)\nWell: F-11 North Reference: Grid\nWellbore: 15/9-F-11 B Survey Calculation Method: Minimum Curvature\nDesign: 15/9-F-11 B IOR DG3 rev0 Database: Production EDM P246N\nCasing Points\nMeasured Vertical Casing Hole\nDepth Depth Diameter Diameter\n(m) (m) Name (in) (in)\n202.00 202.00 30\" 30.000 36.000\n1,357.70 1,334.20 20\" 20.000 26.000\n2,570.68 2,440.85 14\" 14.000 17.500\n3,200.00 2,782.36 9 5/8 9.625 12.250\n4,850.00 3,194.45 7\" 7.000 8.500\nChecked By: Approved By: Date:\n11.04.2018 13:21:46 Page 4 COMPASS 5000.14 Build 85F",
+  "document": {
+    "parser_version": "source-content-2026.11.17.1",
+    "format": "pdf",
+    "title": "Standard Survey Report_Volve F_F-11_159-F-11 B_159-F-11 B IOR DG3 rev0_PLAN",
+    "source_sha256": "cf528c0b9e34c5dcb442498b10cd5e9d8b036fcc15c12f4b4e41d58a144442f7",
+    "metadata": {
+      "company": "Norway",
+      "project": "SLEIPNER",
+      "well_name": "F-11",
+      "wellbore_name": "15/9-F-11 B",
+      "design_name": "15/9-F-11 B IOR DG3 rev0",
+      "site_name": "Volve F",
+      "north_reference_text": "Grid",
+      "coordinate_datum_name": "European 1950 - Mean",
+      "projection_zone": "Zone 31N",
+      "depth_datum": "MI @ 54.90m (MI)",
+      "report_version": "",
+      "phase": "PLAN",
+      "site_north": 6478563.53,
+      "site_east": 435050.02,
+      "meridian_convergence": -0.95,
+      "tie_on_md": 2570.0,
+      "depth_datum_elevation_m": 54.9,
+      "north_reference": "GRID_NORTH",
+      "crs": "EPSG:23031",
+      "wellhead_north": 6478568.18,
+      "wellhead_east": 435049.09,
+      "latitude": 58.441654611111105,
+      "longitude": 1.8874629722222223
+    },
+    "blocks": [
+      {
+        "locator": "compass:base:header",
+        "type": "TABLE",
+        "semantic_type": "BASE_DATA",
+        "title": "报告信息",
+        "header_rows": 1,
+        "rows": [
+          [
+            "原文参数",
+            "原文值"
+          ],
+          [
+            "Company",
+            "Norway"
+          ],
+          [
+            "Local Co-ordinate Reference",
+            "Site Volve F"
+          ],
+          [
+            "Project",
+            "SLEIPNER"
+          ],
+          [
+            "TVD Reference",
+            "MI @ 54.90m (MI)"
+          ],
+          [
+            "Site",
+            "Volve F"
+          ],
+          [
+            "MD Reference",
+            "MI @ 54.90m (MI)"
+          ],
+          [
+            "Well",
+            "F-11"
+          ],
+          [
+            "North Reference",
+            "Grid"
+          ],
+          [
+            "Wellbore",
+            "15/9-F-11 B"
+          ],
+          [
+            "Survey Calculation Method",
+            "Minimum Curvature"
+          ],
+          [
+            "Design",
+            "15/9-F-11 B IOR DG3 rev0"
+          ],
+          [
+            "Database",
+            "Production EDM P246N"
+          ]
+        ],
+        "records": [
+          {
+            "name": "Company",
+            "value": "Norway",
+            "source_page": 2,
+            "source_line": 3
+          },
+          {
+            "name": "Local Co-ordinate Reference",
+            "value": "Site Volve F",
+            "source_page": 2,
+            "source_line": 3
+          },
+          {
+            "name": "Project",
+            "value": "SLEIPNER",
+            "source_page": 2,
+            "source_line": 4
+          },
+          {
+            "name": "TVD Reference",
+            "value": "MI @ 54.90m (MI)",
+            "source_page": 2,
+            "source_line": 4
+          },
+          {
+            "name": "Site",
+            "value": "Volve F",
+            "source_page": 2,
+            "source_line": 5
+          },
+          {
+            "name": "MD Reference",
+            "value": "MI @ 54.90m (MI)",
+            "source_page": 2,
+            "source_line": 5
+          },
+          {
+            "name": "Well",
+            "value": "F-11",
+            "source_page": 2,
+            "source_line": 6
+          },
+          {
+            "name": "North Reference",
+            "value": "Grid",
+            "source_page": 2,
+            "source_line": 6
+          },
+          {
+            "name": "Wellbore",
+            "value": "15/9-F-11 B",
+            "source_page": 2,
+            "source_line": 7
+          },
+          {
+            "name": "Survey Calculation Method",
+            "value": "Minimum Curvature",
+            "source_page": 2,
+            "source_line": 7
+          },
+          {
+            "name": "Design",
+            "value": "15/9-F-11 B IOR DG3 rev0",
+            "source_page": 2,
+            "source_line": 8
+          },
+          {
+            "name": "Database",
+            "value": "Production EDM P246N",
+            "source_page": 2,
+            "source_line": 8
+          }
+        ],
+        "pages": [
+          2
+        ],
+        "raw_lines": [
+          "Company: Norway Local Co-ordinate Reference: Site Volve F",
+          "Project: SLEIPNER TVD Reference: MI @ 54.90m (MI)",
+          "Site: Volve F MD Reference: MI @ 54.90m (MI)",
+          "Well: F-11 North Reference: Grid",
+          "Wellbore: 15/9-F-11 B Survey Calculation Method: Minimum Curvature",
+          "Design: 15/9-F-11 B IOR DG3 rev0 Database: Production EDM P246N"
+        ],
+        "row_count": 13,
+        "column_count": 2
+      },
+      {
+        "locator": "compass:base:project",
+        "type": "TABLE",
+        "semantic_type": "BASE_DATA",
+        "title": "坐标体系",
+        "header_rows": 1,
+        "rows": [
+          [
+            "原文参数",
+            "原文值"
+          ],
+          [
+            "名称",
+            "SLEIPNER, Norway"
+          ],
+          [
+            "Map System",
+            "Universal Transverse Mercator"
+          ],
+          [
+            "System Datum",
+            "Mean Sea Level"
+          ],
+          [
+            "Geo Datum",
+            "European 1950 - Mean Using Well Reference Point"
+          ],
+          [
+            "Map Zone",
+            "Zone 31N (0 E to 6 E) Using geodetic scale factor"
+          ]
+        ],
+        "records": [
+          {
+            "name": "Map System",
+            "value": "Universal Transverse Mercator",
+            "source_page": 2,
+            "source_line": 10
+          },
+          {
+            "name": "System Datum",
+            "value": "Mean Sea Level",
+            "source_page": 2,
+            "source_line": 10
+          },
+          {
+            "name": "Geo Datum",
+            "value": "European 1950 - Mean Using Well Reference Point",
+            "source_page": 2,
+            "source_line": 11
+          },
+          {
+            "name": "Map Zone",
+            "value": "Zone 31N (0 E to 6 E) Using geodetic scale factor",
+            "source_page": 2,
+            "source_line": 12
+          }
+        ],
+        "pages": [
+          2
+        ],
+        "raw_lines": [
+          "Project SLEIPNER, Norway",
+          "Map System: Universal Transverse Mercator System Datum: Mean Sea Level",
+          "Geo Datum: European 1950 - Mean Using Well Reference Point",
+          "Map Zone: Zone 31N (0 E to 6 E) Using geodetic scale factor"
+        ],
+        "row_count": 6,
+        "column_count": 2
+      },
+      {
+        "locator": "compass:base:site",
+        "type": "TABLE",
+        "semantic_type": "BASE_DATA",
+        "title": "井场信息",
+        "header_rows": 1,
+        "rows": [
+          [
+            "原文参数",
+            "原文值"
+          ],
+          [
+            "名称",
+            "Volve F, 15/9"
+          ],
+          [
+            "Site Position",
+            ""
+          ],
+          [
+            "Northing",
+            "6,478,563.53 m"
+          ],
+          [
+            "Latitude",
+            "58° 26' 29.8068 N"
+          ],
+          [
+            "From",
+            "Map"
+          ],
+          [
+            "Easting",
+            "435,050.02 m"
+          ],
+          [
+            "Longitude",
+            "1° 53' 14.9285 E"
+          ],
+          [
+            "Position Uncertainty",
+            "0.00 m"
+          ],
+          [
+            "Slot Radius",
+            "13.200 in"
+          ],
+          [
+            "Grid Convergence",
+            "-0.95 °"
+          ]
+        ],
+        "records": [
+          {
+            "name": "Site Position",
+            "value": "",
+            "source_page": 2,
+            "source_line": 14
+          },
+          {
+            "name": "Northing",
+            "value": "6,478,563.53 m",
+            "source_page": 2,
+            "source_line": 14
+          },
+          {
+            "name": "Latitude",
+            "value": "58° 26' 29.8068 N",
+            "source_page": 2,
+            "source_line": 14
+          },
+          {
+            "name": "From",
+            "value": "Map",
+            "source_page": 2,
+            "source_line": 15
+          },
+          {
+            "name": "Easting",
+            "value": "435,050.02 m",
+            "source_page": 2,
+            "source_line": 15
+          },
+          {
+            "name": "Longitude",
+            "value": "1° 53' 14.9285 E",
+            "source_page": 2,
+            "source_line": 15
+          },
+          {
+            "name": "Position Uncertainty",
+            "value": "0.00 m",
+            "source_page": 2,
+            "source_line": 16
+          },
+          {
+            "name": "Slot Radius",
+            "value": "13.200 in",
+            "source_page": 2,
+            "source_line": 16
+          },
+          {
+            "name": "Grid Convergence",
+            "value": "-0.95 °",
+            "source_page": 2,
+            "source_line": 16
+          }
+        ],
+        "pages": [
+          2
+        ],
+        "raw_lines": [
+          "Site Volve F, 15/9",
+          "Site Position: Northing: 6,478,563.53 m Latitude: 58° 26' 29.8068 N",
+          "From: Map Easting: 435,050.02 m Longitude: 1° 53' 14.9285 E",
+          "Position Uncertainty: 0.00 m Slot Radius: 13.200 in Grid Convergence: -0.95 °"
+        ],
+        "row_count": 11,
+        "column_count": 2
+      },
+      {
+        "locator": "compass:base:well",
+        "type": "TABLE",
+        "semantic_type": "BASE_DATA",
+        "title": "井信息",
+        "header_rows": 1,
+        "rows": [
+          [
+            "原文参数",
+            "原文值"
+          ],
+          [
+            "名称",
+            "F-11"
+          ],
+          [
+            "Northing",
+            "6,478,568.18 m"
+          ],
+          [
+            "Latitude",
+            "58° 26' 29.9566 N"
+          ],
+          [
+            "Well Position +N/-S",
+            "4.65 m"
+          ],
+          [
+            "Easting",
+            "435,049.09 m"
+          ],
+          [
+            "Longitude",
+            "1° 53' 14.8667 E"
+          ],
+          [
+            "+E/-W",
+            "-0.93 m"
+          ],
+          [
+            "Wellhead Depth",
+            "91.00 m"
+          ],
+          [
+            "Water Depth",
+            "91.00 m"
+          ],
+          [
+            "Position Uncertainty",
+            "0.00 m"
+          ]
+        ],
+        "records": [
+          {
+            "name": "Northing",
+            "value": "6,478,568.18 m",
+            "source_page": 2,
+            "source_line": 18
+          },
+          {
+            "name": "Latitude",
+            "value": "58° 26' 29.9566 N",
+            "source_page": 2,
+            "source_line": 18
+          },
+          {
+            "name": "Easting",
+            "value": "435,049.09 m",
+            "source_page": 2,
+            "source_line": 19
+          },
+          {
+            "name": "Longitude",
+            "value": "1° 53' 14.8667 E",
+            "source_page": 2,
+            "source_line": 19
+          },
+          {
+            "name": "Wellhead Depth",
+            "value": "91.00 m",
+            "source_page": 2,
+            "source_line": 20
+          },
+          {
+            "name": "Water Depth",
+            "value": "91.00 m",
+            "source_page": 2,
+            "source_line": 20
+          }
+        ],
+        "pages": [
+          2
+        ],
+        "raw_lines": [
+          "Well F-11",
+          "Well Position +N/-S 4.65 m Northing: 6,478,568.18 m Latitude: 58° 26' 29.9566 N",
+          "+E/-W -0.93 m Easting: 435,049.09 m Longitude: 1° 53' 14.8667 E",
+          "Position Uncertainty 0.00 m Wellhead Depth: 91.00 m Water Depth: 91.00 m"
+        ],
+        "row_count": 11,
+        "column_count": 2
+      },
+      {
+        "locator": "compass:base:wellbore",
+        "type": "TABLE",
+        "semantic_type": "BASE_DATA",
+        "title": "井眼信息",
+        "header_rows": 1,
+        "rows": [
+          [
+            "原文参数",
+            "原文值"
+          ],
+          [
+            "名称",
+            "15/9-F-11 B"
+          ]
+        ],
+        "records": [],
+        "pages": [
+          2
+        ],
+        "raw_lines": [
+          "Wellbore 15/9-F-11 B"
+        ],
+        "row_count": 2,
+        "column_count": 2
+      },
+      {
+        "locator": "compass:base:design",
+        "type": "TABLE",
+        "semantic_type": "BASE_DATA",
+        "title": "方案信息",
+        "header_rows": 1,
+        "rows": [
+          [
+            "原文参数",
+            "原文值"
+          ],
+          [
+            "名称",
+            "15/9-F-11 B IOR DG3 rev0"
+          ],
+          [
+            "Audit Notes",
+            ""
+          ],
+          [
+            "Version",
+            ""
+          ],
+          [
+            "Phase",
+            "PLAN"
+          ],
+          [
+            "Tie On Depth",
+            "2,570.00"
+          ]
+        ],
+        "records": [
+          {
+            "name": "Audit Notes",
+            "value": "",
+            "source_page": 2,
+            "source_line": 26
+          },
+          {
+            "name": "Version",
+            "value": "",
+            "source_page": 2,
+            "source_line": 27
+          },
+          {
+            "name": "Phase",
+            "value": "PLAN",
+            "source_page": 2,
+            "source_line": 27
+          },
+          {
+            "name": "Tie On Depth",
+            "value": "2,570.00",
+            "source_page": 2,
+            "source_line": 27
+          }
+        ],
+        "pages": [
+          2
+        ],
+        "raw_lines": [
+          "Design 15/9-F-11 B IOR DG3 rev0",
+          "Audit Notes:",
+          "Version: Phase: PLAN Tie On Depth: 2,570.00"
+        ],
+        "row_count": 6,
+        "column_count": 2
+      },
+      {
+        "locator": "compass:magnetics",
+        "type": "TABLE",
+        "title": "磁场参数 / Magnetics",
+        "semantic_type": "MAGNETICS",
+        "columns": [
+          {
+            "key": "model",
+            "label": "磁场模型 / Model Name",
+            "unit": ""
+          },
+          {
+            "key": "sample_date",
+            "label": "日期 / Sample Date",
+            "unit": ""
+          },
+          {
+            "key": "declination",
+            "label": "磁偏角 / Declination",
+            "unit": "°"
+          },
+          {
+            "key": "dip_angle",
+            "label": "磁倾角 / Dip Angle",
+            "unit": "°"
+          },
+          {
+            "key": "field_strength",
+            "label": "磁场强度 / Field Strength",
+            "unit": "nT"
+          }
+        ],
+        "records": [
+          {
+            "model": "GEOMAGNETICREFERENCE",
+            "sample_date": "27.09.2012",
+            "declination": -1.29,
+            "dip_angle": 71.67,
+            "field_strength": 50475.0,
+            "source_page": 2,
+            "source_line": 24,
+            "raw_text": "GEOMAGNETICREFERENCE 27.09.2012 -1.29 71.67 50,475",
+            "raw_cells": []
+          }
+        ],
+        "source_rows": [
+          {
+            "page": 2,
+            "line": 24
+          }
+        ],
+        "raw_lines": [
+          "Magnetics Model Name Sample Date Declination Dip Angle Field Strength",
+          "(°) (°) (nT)",
+          "GEOMAGNETICREFERENCE 27.09.2012 -1.29 71.67 50,475"
+        ],
+        "pages": [
+          2
+        ],
+        "notes": [],
+        "header_rows": 2,
+        "rows": [
+          [
+            "磁场模型 / Model Name",
+            "日期 / Sample Date",
+            "磁偏角 / Declination",
+            "磁倾角 / Dip Angle",
+            "磁场强度 / Field Strength"
+          ],
+          [
+            "",
+            "",
+            "°",
+            "°",
+            "nT"
+          ],
+          [
+            "GEOMAGNETICREFERENCE",
+            "27.09.2012",
+            -1.29,
+            71.67,
+            50475.0
+          ]
+        ],
+        "row_count": 3,
+        "column_count": 5
+      },
+      {
+        "locator": "compass:vertical_section",
+        "type": "TABLE",
+        "title": "垂直剖面基准 / Vertical Section",
+        "semantic_type": "VERTICAL_SECTION",
+        "columns": [
+          {
+            "key": "tvd",
+            "label": "起点垂深 / Depth From (TVD)",
+            "unit": "m"
+          },
+          {
+            "key": "offset_north",
+            "label": "南北位移 / +N/-S",
+            "unit": "m"
+          },
+          {
+            "key": "offset_east",
+            "label": "东西位移 / +E/-W",
+            "unit": "m"
+          },
+          {
+            "key": "direction",
+            "label": "剖面方位 / Direction",
+            "unit": "°"
+          }
+        ],
+        "records": [
+          {
+            "tvd": 145.9,
+            "offset_north": 4.65,
+            "offset_east": -0.93,
+            "direction": 91.28,
+            "source_page": 2,
+            "source_line": 30,
+            "raw_text": "145.90 4.65 -0.93 91.28",
+            "raw_cells": [
+              "145.90",
+              "4.65",
+              "-0.93",
+              "91.28"
+            ]
+          }
+        ],
+        "source_rows": [
+          {
+            "page": 2,
+            "line": 30
+          }
+        ],
+        "raw_lines": [
+          "Vertical Section: Depth From (TVD) +N/-S +E/-W Direction",
+          "(m) (m) (m) (°)",
+          "145.90 4.65 -0.93 91.28"
+        ],
+        "pages": [
+          2
+        ],
+        "notes": [],
+        "header_rows": 2,
+        "rows": [
+          [
+            "起点垂深 / Depth From (TVD)",
+            "南北位移 / +N/-S",
+            "东西位移 / +E/-W",
+            "剖面方位 / Direction"
+          ],
+          [
+            "m",
+            "m",
+            "m",
+            "°"
+          ],
+          [
+            145.9,
+            4.65,
+            -0.93,
+            91.28
+          ]
+        ],
+        "row_count": 3,
+        "column_count": 4
+      },
+      {
+        "locator": "compass:tools",
+        "type": "TABLE",
+        "title": "测斜工具分段 / Survey Program",
+        "semantic_type": "TOOL_PROGRAM",
+        "columns": [
+          {
+            "key": "from_md",
+            "label": "起始井深 / From",
+            "unit": "m"
+          },
+          {
+            "key": "to_md",
+            "label": "终止井深 / To",
+            "unit": "m"
+          },
+          {
+            "key": "survey",
+            "label": "测斜记录（井眼） / Survey (Wellbore)",
+            "unit": ""
+          },
+          {
+            "key": "tool_name",
+            "label": "工具名称 / Tool Name",
+            "unit": ""
+          },
+          {
+            "key": "description",
+            "label": "说明 / Description",
+            "unit": ""
+          }
+        ],
+        "records": [
+          {
+            "from_md": 150.0,
+            "to_md": 2570.0,
+            "survey": "F-11 T2 SDI Keeper Gyro (15/9-F-11 T2)",
+            "tool_name": "Keeper, cont",
+            "description": "Gyro Tool from SDC",
+            "source_page": 2,
+            "source_line": 34,
+            "raw_text": "150.00 2,570.00 F-11 T2 SDI Keeper Gyro (15/9-F-11 T2) Keeper, cont Gyro Tool from SDC",
+            "raw_cells": []
+          },
+          {
+            "from_md": 2570.0,
+            "to_md": 3200.0,
+            "survey": "15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B)",
+            "tool_name": "Magn, IFR, mag-corr, dual incl",
+            "description": "Magnetic Tools (MWD, EMS)",
+            "source_page": 2,
+            "source_line": 35,
+            "raw_text": "2,570.00 3,200.00 15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B) Magn, IFR, mag-corr, dual incl Magnetic Tools (MWD, EMS)",
+            "raw_cells": []
+          },
+          {
+            "from_md": 3200.0,
+            "to_md": 4864.71,
+            "survey": "15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B)",
+            "tool_name": "Magn, IFR, non-mag, dual incl",
+            "description": "Magnetic Tools (MWD, EMS)",
+            "source_page": 2,
+            "source_line": 36,
+            "raw_text": "3,200.00 4,864.71 15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B) Magn, IFR, non-mag, dual incl Magnetic Tools (MWD, EMS)",
+            "raw_cells": []
+          }
+        ],
+        "source_rows": [
+          {
+            "page": 2,
+            "line": 34
+          },
+          {
+            "page": 2,
+            "line": 35
+          },
+          {
+            "page": 2,
+            "line": 36
+          }
+        ],
+        "raw_lines": [
+          "Survey Tool Program Date 02.09.2016",
+          "From To",
+          "(m) (m) Survey (Wellbore) Tool Name Description",
+          "150.00 2,570.00 F-11 T2 SDI Keeper Gyro (15/9-F-11 T2) Keeper, cont Gyro Tool from SDC",
+          "2,570.00 3,200.00 15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B) Magn, IFR, mag-corr, dual incl Magnetic Tools (MWD, EMS)",
+          "3,200.00 4,864.71 15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B) Magn, IFR, non-mag, dual incl Magnetic Tools (MWD, EMS)"
+        ],
+        "pages": [
+          2
+        ],
+        "notes": [],
+        "header_rows": 2,
+        "rows": [
+          [
+            "起始井深 / From",
+            "终止井深 / To",
+            "测斜记录（井眼） / Survey (Wellbore)",
+            "工具名称 / Tool Name",
+            "说明 / Description"
+          ],
+          [
+            "m",
+            "m",
+            "",
+            "",
+            ""
+          ],
+          [
+            150.0,
+            2570.0,
+            "F-11 T2 SDI Keeper Gyro (15/9-F-11 T2)",
+            "Keeper, cont",
+            "Gyro Tool from SDC"
+          ],
+          [
+            2570.0,
+            3200.0,
+            "15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B)",
+            "Magn, IFR, mag-corr, dual incl",
+            "Magnetic Tools (MWD, EMS)"
+          ],
+          [
+            3200.0,
+            4864.71,
+            "15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B)",
+            "Magn, IFR, non-mag, dual incl",
+            "Magnetic Tools (MWD, EMS)"
+          ]
+        ],
+        "row_count": 5,
+        "column_count": 5
+      },
+      {
+        "locator": "compass:planned_survey",
+        "type": "TABLE",
+        "title": "设计轨道数据 / Planned Survey",
+        "semantic_type": "DESIGN_STATIONS",
+        "columns": [
+          {
+            "key": "md",
+            "label": "测深 / Measured Depth",
+            "unit": "m"
+          },
+          {
+            "key": "inclination",
+            "label": "井斜 / Inclination",
+            "unit": "°"
+          },
+          {
+            "key": "azimuth",
+            "label": "方位 / Azimuth",
+            "unit": "°"
+          },
+          {
+            "key": "tvd",
+            "label": "垂深 / Vertical Depth",
+            "unit": "m"
+          },
+          {
+            "key": "offset_north",
+            "label": "南北位移 / +N/-S",
+            "unit": "m"
+          },
+          {
+            "key": "offset_east",
+            "label": "东西位移 / +E/-W",
+            "unit": "m"
+          },
+          {
+            "key": "vertical_section",
+            "label": "垂直剖面位移 / Vertical Section",
+            "unit": "m"
+          },
+          {
+            "key": "dogleg",
+            "label": "狗腿度 / Dogleg Rate",
+            "unit": "°/30m"
+          },
+          {
+            "key": "build_rate",
+            "label": "增斜率 / Build Rate",
+            "unit": "°/30m"
+          },
+          {
+            "key": "turn_rate",
+            "label": "转向率 / Turn Rate",
+            "unit": "°/30m"
+          }
+        ],
+        "records": [
+          {
+            "md": 2570.0,
+            "inclination": 36.93,
+            "azimuth": 68.78,
+            "tvd": 2440.31,
+            "offset_north": 39.36,
+            "offset_east": -348.15,
+            "vertical_section": -347.91,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 2,
+            "source_line": 41,
+            "raw_text": "2,570.00 36.93 68.78 2,440.31 39.36 -348.15 -347.91 0.000 0.000 0.000",
+            "raw_cells": [
+              "2,570.00",
+              "36.93",
+              "68.78",
+              "2,440.31",
+              "39.36",
+              "-348.15",
+              "-347.91",
+              "0.000",
+              "0.000",
+              "0.000"
+            ]
+          },
+          {
+            "md": 2570.68,
+            "inclination": 36.98,
+            "azimuth": 68.81,
+            "tvd": 2440.85,
+            "offset_north": 39.5,
+            "offset_east": -347.77,
+            "vertical_section": -347.53,
+            "dogleg": 2.32,
+            "build_rate": 2.159,
+            "turn_rate": 1.41,
+            "source_page": 2,
+            "source_line": 42,
+            "raw_text": "2,570.68 36.98 68.81 2,440.85 39.50 -347.77 -347.53 2.320 2.159 1.410",
+            "raw_cells": [
+              "2,570.68",
+              "36.98",
+              "68.81",
+              "2,440.85",
+              "39.50",
+              "-347.77",
+              "-347.53",
+              "2.320",
+              "2.159",
+              "1.410"
+            ]
+          },
+          {
+            "md": 2580.68,
+            "inclination": 36.98,
+            "azimuth": 68.81,
+            "tvd": 2448.84,
+            "offset_north": 41.68,
+            "offset_east": -342.16,
+            "vertical_section": -341.97,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 2,
+            "source_line": 43,
+            "raw_text": "2,580.68 36.98 68.81 2,448.84 41.68 -342.16 -341.97 0.000 0.000 0.000",
+            "raw_cells": [
+              "2,580.68",
+              "36.98",
+              "68.81",
+              "2,448.84",
+              "41.68",
+              "-342.16",
+              "-341.97",
+              "0.000",
+              "0.000",
+              "0.000"
+            ]
+          },
+          {
+            "md": 2841.21,
+            "inclination": 62.35,
+            "azimuth": 76.79,
+            "tvd": 2616.25,
+            "offset_north": 97.34,
+            "offset_east": -153.5,
+            "vertical_section": -154.61,
+            "dogleg": 3.0,
+            "build_rate": 2.922,
+            "turn_rate": 0.918,
+            "source_page": 2,
+            "source_line": 44,
+            "raw_text": "2,841.21 62.35 76.79 2,616.25 97.34 -153.50 -154.61 3.000 2.922 0.918",
+            "raw_cells": [
+              "2,841.21",
+              "62.35",
+              "76.79",
+              "2,616.25",
+              "97.34",
+              "-153.50",
+              "-154.61",
+              "3.000",
+              "2.922",
+              "0.918"
+            ]
+          },
+          {
+            "md": 2927.32,
+            "inclination": 62.35,
+            "azimuth": 76.79,
+            "tvd": 2656.2,
+            "offset_north": 114.77,
+            "offset_east": -79.24,
+            "vertical_section": -80.76,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 2,
+            "source_line": 45,
+            "raw_text": "2,927.32 62.35 76.79 2,656.20 114.77 -79.24 -80.76 0.000 0.000 0.000",
+            "raw_cells": [
+              "2,927.32",
+              "62.35",
+              "76.79",
+              "2,656.20",
+              "114.77",
+              "-79.24",
+              "-80.76",
+              "0.000",
+              "0.000",
+              "0.000"
+            ]
+          },
+          {
+            "md": 3069.05,
+            "inclination": 62.0,
+            "azimuth": 92.82,
+            "tvd": 2722.7,
+            "offset_north": 126.1,
+            "offset_east": 45.0,
+            "vertical_section": 43.2,
+            "dogleg": 3.0,
+            "build_rate": -0.074,
+            "turn_rate": 3.394,
+            "source_page": 2,
+            "source_line": 46,
+            "raw_text": "3,069.05 62.00 92.82 2,722.70 126.10 45.00 43.20 3.000 -0.074 3.394",
+            "raw_cells": [
+              "3,069.05",
+              "62.00",
+              "92.82",
+              "2,722.70",
+              "126.10",
+              "45.00",
+              "43.20",
+              "3.000",
+              "-0.074",
+              "3.394"
+            ]
+          },
+          {
+            "md": 3196.53,
+            "inclination": 63.96,
+            "azimuth": 106.97,
+            "tvd": 2780.84,
+            "offset_north": 106.54,
+            "offset_east": 156.45,
+            "vertical_section": 155.06,
+            "dogleg": 3.0,
+            "build_rate": 0.462,
+            "turn_rate": 3.329,
+            "source_page": 2,
+            "source_line": 47,
+            "raw_text": "3,196.53 63.96 106.97 2,780.84 106.54 156.45 155.06 3.000 0.462 3.329",
+            "raw_cells": [
+              "3,196.53",
+              "63.96",
+              "106.97",
+              "2,780.84",
+              "106.54",
+              "156.45",
+              "155.06",
+              "3.000",
+              "0.462",
+              "3.329"
+            ]
+          },
+          {
+            "md": 3200.0,
+            "inclination": 63.96,
+            "azimuth": 106.97,
+            "tvd": 2782.36,
+            "offset_north": 105.63,
+            "offset_east": 159.43,
+            "vertical_section": 158.06,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 2,
+            "source_line": 48,
+            "raw_text": "3,200.00 63.96 106.97 2,782.36 105.63 159.43 158.06 0.000 0.000 0.000",
+            "raw_cells": [
+              "3,200.00",
+              "63.96",
+              "106.97",
+              "2,782.36",
+              "105.63",
+              "159.43",
+              "158.06",
+              "0.000",
+              "0.000",
+              "0.000"
+            ]
+          },
+          {
+            "md": 3210.0,
+            "inclination": 63.96,
+            "azimuth": 106.97,
+            "tvd": 2786.75,
+            "offset_north": 103.01,
+            "offset_east": 168.02,
+            "vertical_section": 166.71,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 2,
+            "source_line": 49,
+            "raw_text": "3,210.00 63.96 106.97 2,786.75 103.01 168.02 166.71 0.000 0.000 0.000",
+            "raw_cells": [
+              "3,210.00",
+              "63.96",
+              "106.97",
+              "2,786.75",
+              "103.01",
+              "168.02",
+              "166.71",
+              "0.000",
+              "0.000",
+              "0.000"
+            ]
+          },
+          {
+            "md": 3302.88,
+            "inclination": 65.55,
+            "azimuth": 117.09,
+            "tvd": 2826.44,
+            "offset_north": 71.51,
+            "offset_east": 245.74,
+            "vertical_section": 245.11,
+            "dogleg": 3.0,
+            "build_rate": 0.512,
+            "turn_rate": 3.269,
+            "source_page": 3,
+            "source_line": 13,
+            "raw_text": "3,302.88 65.55 117.09 2,826.44 71.51 245.74 245.11 3.000 0.512 3.269",
+            "raw_cells": [
+              "3,302.88",
+              "65.55",
+              "117.09",
+              "2,826.44",
+              "71.51",
+              "245.74",
+              "245.11",
+              "3.000",
+              "0.512",
+              "3.269"
+            ]
+          },
+          {
+            "md": 3310.12,
+            "inclination": 65.55,
+            "azimuth": 117.09,
+            "tvd": 2829.44,
+            "offset_north": 68.51,
+            "offset_east": 251.61,
+            "vertical_section": 251.04,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 3,
+            "source_line": 14,
+            "raw_text": "3,310.12 65.55 117.09 2,829.44 68.51 251.61 251.04 0.000 0.000 0.000",
+            "raw_cells": [
+              "3,310.12",
+              "65.55",
+              "117.09",
+              "2,829.44",
+              "68.51",
+              "251.61",
+              "251.04",
+              "0.000",
+              "0.000",
+              "0.000"
+            ]
+          },
+          {
+            "md": 3393.1,
+            "inclination": 72.7,
+            "azimuth": 121.6,
+            "tvd": 2859.0,
+            "offset_north": 30.49,
+            "offset_east": 319.09,
+            "vertical_section": 319.36,
+            "dogleg": 3.0,
+            "build_rate": 2.585,
+            "turn_rate": 1.631,
+            "source_page": 3,
+            "source_line": 15,
+            "raw_text": "3,393.10 72.70 121.60 2,859.00 30.49 319.09 319.36 3.000 2.585 1.631",
+            "raw_cells": [
+              "3,393.10",
+              "72.70",
+              "121.60",
+              "2,859.00",
+              "30.49",
+              "319.09",
+              "319.36",
+              "3.000",
+              "2.585",
+              "1.631"
+            ]
+          },
+          {
+            "md": 3485.04,
+            "inclination": 70.92,
+            "azimuth": 130.79,
+            "tvd": 2887.7,
+            "offset_north": -21.03,
+            "offset_east": 389.52,
+            "vertical_section": 390.92,
+            "dogleg": 2.906,
+            "build_rate": -0.58,
+            "turn_rate": 2.998,
+            "source_page": 3,
+            "source_line": 16,
+            "raw_text": "3,485.04 70.92 130.79 2,887.70 -21.03 389.52 390.92 2.906 -0.580 2.998",
+            "raw_cells": [
+              "3,485.04",
+              "70.92",
+              "130.79",
+              "2,887.70",
+              "-21.03",
+              "389.52",
+              "390.92",
+              "2.906",
+              "-0.580",
+              "2.998"
+            ]
+          },
+          {
+            "md": 3702.68,
+            "inclination": 89.09,
+            "azimuth": 118.56,
+            "tvd": 2925.45,
+            "offset_north": -141.68,
+            "offset_east": 565.06,
+            "vertical_section": 569.12,
+            "dogleg": 3.0,
+            "build_rate": 2.504,
+            "turn_rate": -1.686,
+            "source_page": 3,
+            "source_line": 17,
+            "raw_text": "3,702.68 89.09 118.56 2,925.45 -141.68 565.06 569.12 3.000 2.504 -1.686",
+            "raw_cells": [
+              "3,702.68",
+              "89.09",
+              "118.56",
+              "2,925.45",
+              "-141.68",
+              "565.06",
+              "569.12",
+              "3.000",
+              "2.504",
+              "-1.686"
+            ]
+          },
+          {
+            "md": 3815.55,
+            "inclination": 89.09,
+            "azimuth": 118.56,
+            "tvd": 2927.25,
+            "offset_north": -195.63,
+            "offset_east": 664.19,
+            "vertical_section": 669.42,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 3,
+            "source_line": 18,
+            "raw_text": "3,815.55 89.09 118.56 2,927.25 -195.63 664.19 669.42 0.000 0.000 0.000",
+            "raw_cells": [
+              "3,815.55",
+              "89.09",
+              "118.56",
+              "2,927.25",
+              "-195.63",
+              "664.19",
+              "669.42",
+              "0.000",
+              "0.000",
+              "0.000"
+            ]
+          },
+          {
+            "md": 3829.3,
+            "inclination": 88.0,
+            "azimuth": 119.4,
+            "tvd": 2927.6,
+            "offset_north": -202.29,
+            "offset_east": 676.21,
+            "vertical_section": 681.59,
+            "dogleg": 3.0,
+            "build_rate": -2.373,
+            "turn_rate": 1.836,
+            "source_page": 3,
+            "source_line": 19,
+            "raw_text": "3,829.30 88.00 119.40 2,927.60 -202.29 676.21 681.59 3.000 -2.373 1.836",
+            "raw_cells": [
+              "3,829.30",
+              "88.00",
+              "119.40",
+              "2,927.60",
+              "-202.29",
+              "676.21",
+              "681.59",
+              "3.000",
+              "-2.373",
+              "1.836"
+            ]
+          },
+          {
+            "md": 3967.85,
+            "inclination": 86.54,
+            "azimuth": 105.61,
+            "tvd": 2934.24,
+            "offset_north": -255.14,
+            "offset_east": 803.75,
+            "vertical_section": 810.27,
+            "dogleg": 3.0,
+            "build_rate": -0.317,
+            "turn_rate": -2.987,
+            "source_page": 3,
+            "source_line": 20,
+            "raw_text": "3,967.85 86.54 105.61 2,934.24 -255.14 803.75 810.27 3.000 -0.317 -2.987",
+            "raw_cells": [
+              "3,967.85",
+              "86.54",
+              "105.61",
+              "2,934.24",
+              "-255.14",
+              "803.75",
+              "810.27",
+              "3.000",
+              "-0.317",
+              "-2.987"
+            ]
+          },
+          {
+            "md": 4008.31,
+            "inclination": 86.54,
+            "azimuth": 105.61,
+            "tvd": 2936.68,
+            "offset_north": -266.0,
+            "offset_east": 842.65,
+            "vertical_section": 849.41,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 3,
+            "source_line": 21,
+            "raw_text": "4,008.31 86.54 105.61 2,936.68 -266.00 842.65 849.41 0.000 0.000 0.000",
+            "raw_cells": [
+              "4,008.31",
+              "86.54",
+              "105.61",
+              "2,936.68",
+              "-266.00",
+              "842.65",
+              "849.41",
+              "0.000",
+              "0.000",
+              "0.000"
+            ]
+          },
+          {
+            "md": 4137.67,
+            "inclination": 79.0,
+            "azimuth": 95.0,
+            "tvd": 2953.0,
+            "offset_north": -289.0,
+            "offset_east": 968.62,
+            "vertical_section": 975.86,
+            "dogleg": 3.0,
+            "build_rate": -1.748,
+            "turn_rate": -2.46,
+            "source_page": 3,
+            "source_line": 22,
+            "raw_text": "4,137.67 79.00 95.00 2,953.00 -289.00 968.62 975.86 3.000 -1.748 -2.460",
+            "raw_cells": [
+              "4,137.67",
+              "79.00",
+              "95.00",
+              "2,953.00",
+              "-289.00",
+              "968.62",
+              "975.86",
+              "3.000",
+              "-1.748",
+              "-2.460"
+            ]
+          },
+          {
+            "md": 4306.36,
+            "inclination": 65.3,
+            "azimuth": 85.34,
+            "tvd": 3004.7,
+            "offset_north": -290.0,
+            "offset_east": 1128.57,
+            "vertical_section": 1135.8,
+            "dogleg": 2.932,
+            "build_rate": -2.437,
+            "turn_rate": -1.718,
+            "source_page": 3,
+            "source_line": 23,
+            "raw_text": "4,306.36 65.30 85.34 3,004.70 -290.00 1,128.57 1,135.80 2.932 -2.437 -1.718",
+            "raw_cells": [
+              "4,306.36",
+              "65.30",
+              "85.34",
+              "3,004.70",
+              "-290.00",
+              "1,128.57",
+              "1,135.80",
+              "2.932",
+              "-2.437",
+              "-1.718"
+            ]
+          },
+          {
+            "md": 4506.4,
+            "inclination": 71.22,
+            "azimuth": 64.28,
+            "tvd": 3079.5,
+            "offset_north": -241.01,
+            "offset_east": 1306.33,
+            "vertical_section": 1312.42,
+            "dogleg": 3.062,
+            "build_rate": 0.888,
+            "turn_rate": -3.159,
+            "source_page": 3,
+            "source_line": 24,
+            "raw_text": "4,506.40 71.22 64.28 3,079.50 -241.01 1,306.33 1,312.42 3.062 0.888 -3.159",
+            "raw_cells": [
+              "4,506.40",
+              "71.22",
+              "64.28",
+              "3,079.50",
+              "-241.01",
+              "1,306.33",
+              "1,312.42",
+              "3.062",
+              "0.888",
+              "-3.159"
+            ]
+          },
+          {
+            "md": 4664.71,
+            "inclination": 70.3,
+            "azimuth": 47.5,
+            "tvd": 3132.0,
+            "offset_north": -157.61,
+            "offset_east": 1429.58,
+            "vertical_section": 1433.77,
+            "dogleg": 3.005,
+            "build_rate": -0.173,
+            "turn_rate": -3.179,
+            "source_page": 3,
+            "source_line": 25,
+            "raw_text": "4,664.71 70.30 47.50 3,132.00 -157.61 1,429.58 1,433.77 3.005 -0.173 -3.179",
+            "raw_cells": [
+              "4,664.71",
+              "70.30",
+              "47.50",
+              "3,132.00",
+              "-157.61",
+              "1,429.58",
+              "1,433.77",
+              "3.005",
+              "-0.173",
+              "-3.179"
+            ]
+          },
+          {
+            "md": 4864.71,
+            "inclination": 70.3,
+            "azimuth": 47.5,
+            "tvd": 3199.41,
+            "offset_north": -30.4,
+            "offset_east": 1568.41,
+            "vertical_section": 1569.73,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 3,
+            "source_line": 26,
+            "raw_text": "4,864.71 70.30 47.50 3,199.41 -30.40 1,568.41 1,569.73 0.000 0.000 0.000",
+            "raw_cells": [
+              "4,864.71",
+              "70.30",
+              "47.50",
+              "3,199.41",
+              "-30.40",
+              "1,568.41",
+              "1,569.73",
+              "0.000",
+              "0.000",
+              "0.000"
+            ]
+          }
+        ],
+        "source_rows": [
+          {
+            "page": 2,
+            "line": 41
+          },
+          {
+            "page": 2,
+            "line": 42
+          },
+          {
+            "page": 2,
+            "line": 43
+          },
+          {
+            "page": 2,
+            "line": 44
+          },
+          {
+            "page": 2,
+            "line": 45
+          },
+          {
+            "page": 2,
+            "line": 46
+          },
+          {
+            "page": 2,
+            "line": 47
+          },
+          {
+            "page": 2,
+            "line": 48
+          },
+          {
+            "page": 2,
+            "line": 49
+          },
+          {
+            "page": 3,
+            "line": 13
+          },
+          {
+            "page": 3,
+            "line": 14
+          },
+          {
+            "page": 3,
+            "line": 15
+          },
+          {
+            "page": 3,
+            "line": 16
+          },
+          {
+            "page": 3,
+            "line": 17
+          },
+          {
+            "page": 3,
+            "line": 18
+          },
+          {
+            "page": 3,
+            "line": 19
+          },
+          {
+            "page": 3,
+            "line": 20
+          },
+          {
+            "page": 3,
+            "line": 21
+          },
+          {
+            "page": 3,
+            "line": 22
+          },
+          {
+            "page": 3,
+            "line": 23
+          },
+          {
+            "page": 3,
+            "line": 24
+          },
+          {
+            "page": 3,
+            "line": 25
+          },
+          {
+            "page": 3,
+            "line": 26
+          }
+        ],
+        "raw_lines": [
+          "Planned Survey",
+          "Measured Vertical Vertical Dogleg Build Turn",
+          "Depth Inclination Azimuth Depth +N/-S +E/-W Section Rate Rate Rate",
+          "(m) (°) (°) (m) (m) (m) (m) (°/30m) (°/30m) (°/30m)",
+          "2,570.00 36.93 68.78 2,440.31 39.36 -348.15 -347.91 0.000 0.000 0.000",
+          "2,570.68 36.98 68.81 2,440.85 39.50 -347.77 -347.53 2.320 2.159 1.410",
+          "2,580.68 36.98 68.81 2,448.84 41.68 -342.16 -341.97 0.000 0.000 0.000",
+          "2,841.21 62.35 76.79 2,616.25 97.34 -153.50 -154.61 3.000 2.922 0.918",
+          "2,927.32 62.35 76.79 2,656.20 114.77 -79.24 -80.76 0.000 0.000 0.000",
+          "3,069.05 62.00 92.82 2,722.70 126.10 45.00 43.20 3.000 -0.074 3.394",
+          "3,196.53 63.96 106.97 2,780.84 106.54 156.45 155.06 3.000 0.462 3.329",
+          "3,200.00 63.96 106.97 2,782.36 105.63 159.43 158.06 0.000 0.000 0.000",
+          "3,210.00 63.96 106.97 2,786.75 103.01 168.02 166.71 0.000 0.000 0.000",
+          "Planned Survey",
+          "Measured Vertical Vertical Dogleg Build Turn",
+          "Depth Inclination Azimuth Depth +N/-S +E/-W Section Rate Rate Rate",
+          "(m) (°) (°) (m) (m) (m) (m) (°/30m) (°/30m) (°/30m)",
+          "3,302.88 65.55 117.09 2,826.44 71.51 245.74 245.11 3.000 0.512 3.269",
+          "3,310.12 65.55 117.09 2,829.44 68.51 251.61 251.04 0.000 0.000 0.000",
+          "3,393.10 72.70 121.60 2,859.00 30.49 319.09 319.36 3.000 2.585 1.631",
+          "3,485.04 70.92 130.79 2,887.70 -21.03 389.52 390.92 2.906 -0.580 2.998",
+          "3,702.68 89.09 118.56 2,925.45 -141.68 565.06 569.12 3.000 2.504 -1.686",
+          "3,815.55 89.09 118.56 2,927.25 -195.63 664.19 669.42 0.000 0.000 0.000",
+          "3,829.30 88.00 119.40 2,927.60 -202.29 676.21 681.59 3.000 -2.373 1.836",
+          "3,967.85 86.54 105.61 2,934.24 -255.14 803.75 810.27 3.000 -0.317 -2.987",
+          "4,008.31 86.54 105.61 2,936.68 -266.00 842.65 849.41 0.000 0.000 0.000",
+          "4,137.67 79.00 95.00 2,953.00 -289.00 968.62 975.86 3.000 -1.748 -2.460",
+          "4,306.36 65.30 85.34 3,004.70 -290.00 1,128.57 1,135.80 2.932 -2.437 -1.718",
+          "4,506.40 71.22 64.28 3,079.50 -241.01 1,306.33 1,312.42 3.062 0.888 -3.159",
+          "4,664.71 70.30 47.50 3,132.00 -157.61 1,429.58 1,433.77 3.005 -0.173 -3.179",
+          "4,864.71 70.30 47.50 3,199.41 -30.40 1,568.41 1,569.73 0.000 0.000 0.000"
+        ],
+        "pages": [
+          2,
+          3
+        ],
+        "notes": [],
+        "header_rows": 2,
+        "rows": [
+          [
+            "测深 / Measured Depth",
+            "井斜 / Inclination",
+            "方位 / Azimuth",
+            "垂深 / Vertical Depth",
+            "南北位移 / +N/-S",
+            "东西位移 / +E/-W",
+            "垂直剖面位移 / Vertical Section",
+            "狗腿度 / Dogleg Rate",
+            "增斜率 / Build Rate",
+            "转向率 / Turn Rate"
+          ],
+          [
+            "m",
+            "°",
+            "°",
+            "m",
+            "m",
+            "m",
+            "m",
+            "°/30m",
+            "°/30m",
+            "°/30m"
+          ],
+          [
+            2570.0,
+            36.93,
+            68.78,
+            2440.31,
+            39.36,
+            -348.15,
+            -347.91,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            2570.68,
+            36.98,
+            68.81,
+            2440.85,
+            39.5,
+            -347.77,
+            -347.53,
+            2.32,
+            2.159,
+            1.41
+          ],
+          [
+            2580.68,
+            36.98,
+            68.81,
+            2448.84,
+            41.68,
+            -342.16,
+            -341.97,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            2841.21,
+            62.35,
+            76.79,
+            2616.25,
+            97.34,
+            -153.5,
+            -154.61,
+            3.0,
+            2.922,
+            0.918
+          ],
+          [
+            2927.32,
+            62.35,
+            76.79,
+            2656.2,
+            114.77,
+            -79.24,
+            -80.76,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            3069.05,
+            62.0,
+            92.82,
+            2722.7,
+            126.1,
+            45.0,
+            43.2,
+            3.0,
+            -0.074,
+            3.394
+          ],
+          [
+            3196.53,
+            63.96,
+            106.97,
+            2780.84,
+            106.54,
+            156.45,
+            155.06,
+            3.0,
+            0.462,
+            3.329
+          ],
+          [
+            3200.0,
+            63.96,
+            106.97,
+            2782.36,
+            105.63,
+            159.43,
+            158.06,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            3210.0,
+            63.96,
+            106.97,
+            2786.75,
+            103.01,
+            168.02,
+            166.71,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            3302.88,
+            65.55,
+            117.09,
+            2826.44,
+            71.51,
+            245.74,
+            245.11,
+            3.0,
+            0.512,
+            3.269
+          ],
+          [
+            3310.12,
+            65.55,
+            117.09,
+            2829.44,
+            68.51,
+            251.61,
+            251.04,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            3393.1,
+            72.7,
+            121.6,
+            2859.0,
+            30.49,
+            319.09,
+            319.36,
+            3.0,
+            2.585,
+            1.631
+          ],
+          [
+            3485.04,
+            70.92,
+            130.79,
+            2887.7,
+            -21.03,
+            389.52,
+            390.92,
+            2.906,
+            -0.58,
+            2.998
+          ],
+          [
+            3702.68,
+            89.09,
+            118.56,
+            2925.45,
+            -141.68,
+            565.06,
+            569.12,
+            3.0,
+            2.504,
+            -1.686
+          ],
+          [
+            3815.55,
+            89.09,
+            118.56,
+            2927.25,
+            -195.63,
+            664.19,
+            669.42,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            3829.3,
+            88.0,
+            119.4,
+            2927.6,
+            -202.29,
+            676.21,
+            681.59,
+            3.0,
+            -2.373,
+            1.836
+          ],
+          [
+            3967.85,
+            86.54,
+            105.61,
+            2934.24,
+            -255.14,
+            803.75,
+            810.27,
+            3.0,
+            -0.317,
+            -2.987
+          ],
+          [
+            4008.31,
+            86.54,
+            105.61,
+            2936.68,
+            -266.0,
+            842.65,
+            849.41,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            4137.67,
+            79.0,
+            95.0,
+            2953.0,
+            -289.0,
+            968.62,
+            975.86,
+            3.0,
+            -1.748,
+            -2.46
+          ],
+          [
+            4306.36,
+            65.3,
+            85.34,
+            3004.7,
+            -290.0,
+            1128.57,
+            1135.8,
+            2.932,
+            -2.437,
+            -1.718
+          ],
+          [
+            4506.4,
+            71.22,
+            64.28,
+            3079.5,
+            -241.01,
+            1306.33,
+            1312.42,
+            3.062,
+            0.888,
+            -3.159
+          ],
+          [
+            4664.71,
+            70.3,
+            47.5,
+            3132.0,
+            -157.61,
+            1429.58,
+            1433.77,
+            3.005,
+            -0.173,
+            -3.179
+          ],
+          [
+            4864.71,
+            70.3,
+            47.5,
+            3199.41,
+            -30.4,
+            1568.41,
+            1569.73,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "row_count": 25,
+        "column_count": 10
+      },
+      {
+        "locator": "compass:targets",
+        "type": "TABLE",
+        "title": "设计靶点 / Design Targets",
+        "semantic_type": "TARGETS",
+        "columns": [
+          {
+            "key": "name",
+            "label": "靶点名称 / Target Name",
+            "unit": ""
+          },
+          {
+            "key": "dip_angle",
+            "label": "靶面倾角 / Dip Angle",
+            "unit": "°"
+          },
+          {
+            "key": "dip_direction",
+            "label": "靶面方位 / Dip Dir.",
+            "unit": "°"
+          },
+          {
+            "key": "tvd",
+            "label": "垂深 / TVD",
+            "unit": "m"
+          },
+          {
+            "key": "offset_north",
+            "label": "南北位移 / +N/-S",
+            "unit": "m"
+          },
+          {
+            "key": "offset_east",
+            "label": "东西位移 / +E/-W",
+            "unit": "m"
+          },
+          {
+            "key": "northing",
+            "label": "绝对北坐标 / Northing",
+            "unit": "m"
+          },
+          {
+            "key": "easting",
+            "label": "绝对东坐标 / Easting",
+            "unit": "m"
+          },
+          {
+            "key": "geographic_coordinates",
+            "label": "经纬度 / Latitude Longitude",
+            "unit": ""
+          },
+          {
+            "key": "shape",
+            "label": "靶区形状 / Shape",
+            "unit": ""
+          },
+          {
+            "key": "notes",
+            "label": "中靶说明与靶区顶点",
+            "unit": ""
+          }
+        ],
+        "records": [
+          {
+            "name": "F-11 BCU Guide Target",
+            "dip_angle": 0.0,
+            "dip_direction": 360.0,
+            "tvd": 2859.0,
+            "offset_north": 30.49,
+            "offset_east": 319.09,
+            "northing": 6478594.0,
+            "easting": 435369.0,
+            "geographic_coordinates": "58° 26' 30.9622 N 1° 53' 34.5628 E",
+            "shape": "Point",
+            "notes": [
+              "- plan hits target center",
+              "- Point"
+            ],
+            "source_page": 3,
+            "source_line": 32,
+            "raw_text": "F-11 BCU Guide Target 0.00 360.00 2,859.00 30.49 319.09 6,478,594.00 435,369.00 58° 26' 30.9622 N 1° 53' 34.5628 E",
+            "raw_cells": []
+          },
+          {
+            "name": "F-11 Top Hugin Target",
+            "dip_angle": 0.0,
+            "dip_direction": 360.0,
+            "tvd": 2887.7,
+            "offset_north": -21.03,
+            "offset_east": 389.51,
+            "northing": 6478542.5,
+            "easting": 435439.4,
+            "geographic_coordinates": "58° 26' 29.3349 N 1° 53' 38.9553 E",
+            "shape": "Point",
+            "notes": [
+              "- plan misses target center by 0.06m at 3485.04m MD (2887.76 TVD, -21.00 N, 389.51 E)",
+              "- Point"
+            ],
+            "source_page": 3,
+            "source_line": 35,
+            "raw_text": "F-11 Top Hugin Target 0.00 360.00 2,887.70 -21.03 389.51 6,478,542.50 435,439.40 58° 26' 29.3349 N 1° 53' 38.9553 E",
+            "raw_cells": []
+          },
+          {
+            "name": "F-11 IUH Guide 1 Target",
+            "dip_angle": 0.0,
+            "dip_direction": 360.0,
+            "tvd": 2927.6,
+            "offset_north": -202.29,
+            "offset_east": 676.21,
+            "northing": 6478361.3,
+            "easting": 435726.0,
+            "geographic_coordinates": "58° 26' 23.6295 N 1° 53' 56.8073 E",
+            "shape": "Point",
+            "notes": [
+              "- plan hits target center",
+              "- Point"
+            ],
+            "source_page": 3,
+            "source_line": 38,
+            "raw_text": "F-11 IUH Guide 1 Target 0.00 360.00 2,927.60 -202.29 676.21 6,478,361.30 435,726.00 58° 26' 23.6295 N 1° 53' 56.8073 E",
+            "raw_cells": []
+          },
+          {
+            "name": "F-11 IUH Guide 2 Target",
+            "dip_angle": 0.0,
+            "dip_direction": 360.0,
+            "tvd": 2953.0,
+            "offset_north": -289.0,
+            "offset_east": 968.62,
+            "northing": 6478274.62,
+            "easting": 436018.3,
+            "geographic_coordinates": "58° 26' 20.9819 N 1° 54' 14.9141 E",
+            "shape": "Point",
+            "notes": [
+              "- plan hits target center",
+              "- Point"
+            ],
+            "source_page": 3,
+            "source_line": 41,
+            "raw_text": "F-11 IUH Guide 2 Target 0.00 360.00 2,953.00 -289.00 968.62 6,478,274.62 436,018.30 58° 26' 20.9819 N 1° 54' 14.9141 E",
+            "raw_cells": []
+          },
+          {
+            "name": "F-11 IUH Guide 3 Target",
+            "dip_angle": 0.0,
+            "dip_direction": 0.0,
+            "tvd": 3004.7,
+            "offset_north": -290.0,
+            "offset_east": 1128.57,
+            "northing": 6478273.62,
+            "easting": 436178.2,
+            "geographic_coordinates": "58° 26' 21.0337 N 1° 54' 24.7724 E",
+            "shape": "Point",
+            "notes": [
+              "- plan hits target center",
+              "- Point"
+            ],
+            "source_page": 3,
+            "source_line": 44,
+            "raw_text": "F-11 IUH Guide 3 Target 0.00 0.00 3,004.70 -290.00 1,128.57 6,478,273.62 436,178.20 58° 26' 21.0337 N 1° 54' 24.7724 E",
+            "raw_cells": []
+          },
+          {
+            "name": "F-11 IUH Guide 4 Target",
+            "dip_angle": 0.0,
+            "dip_direction": 360.0,
+            "tvd": 3079.5,
+            "offset_north": -241.01,
+            "offset_east": 1306.33,
+            "northing": 6478322.6,
+            "easting": 436355.9,
+            "geographic_coordinates": "58° 26' 22.7103 N 1° 54' 35.6780 E",
+            "shape": "Point",
+            "notes": [
+              "- plan hits target center",
+              "- Point"
+            ],
+            "source_page": 3,
+            "source_line": 47,
+            "raw_text": "F-11 IUH Guide 4 Target 0.00 360.00 3,079.50 -241.01 1,306.33 6,478,322.60 436,355.90 58° 26' 22.7103 N 1° 54' 35.6780 E",
+            "raw_cells": []
+          },
+          {
+            "name": "F-11 IUH Guide 5 Target",
+            "dip_angle": 0.0,
+            "dip_direction": 360.0,
+            "tvd": 3132.0,
+            "offset_north": -157.61,
+            "offset_east": 1429.58,
+            "northing": 6478405.97,
+            "easting": 436479.1,
+            "geographic_coordinates": "58° 26' 25.4698 N 1° 54' 43.1898 E",
+            "shape": "Point",
+            "notes": [
+              "- plan hits target center",
+              "- Point"
+            ],
+            "source_page": 3,
+            "source_line": 50,
+            "raw_text": "F-11 IUH Guide 5 Target 0.00 360.00 3,132.00 -157.61 1,429.58 6,478,405.97 436,479.10 58° 26' 25.4698 N 1° 54' 43.1898 E",
+            "raw_cells": []
+          }
+        ],
+        "source_rows": [
+          {
+            "page": 3,
+            "line": 32
+          },
+          {
+            "page": 3,
+            "line": 35
+          },
+          {
+            "page": 3,
+            "line": 38
+          },
+          {
+            "page": 3,
+            "line": 41
+          },
+          {
+            "page": 3,
+            "line": 44
+          },
+          {
+            "page": 3,
+            "line": 47
+          },
+          {
+            "page": 3,
+            "line": 50
+          }
+        ],
+        "raw_lines": [
+          "Design Targets",
+          "Target Name",
+          "- hit/miss target Dip Angle Dip Dir. TVD +N/-S +E/-W Northing Easting",
+          "- Shape (°) (°) (m) (m) (m) (m) (m)",
+          "Latitude Longitude",
+          "F-11 BCU Guide Target 0.00 360.00 2,859.00 30.49 319.09 6,478,594.00 435,369.00 58° 26' 30.9622 N 1° 53' 34.5628 E",
+          "- plan hits target center",
+          "- Point",
+          "F-11 Top Hugin Target 0.00 360.00 2,887.70 -21.03 389.51 6,478,542.50 435,439.40 58° 26' 29.3349 N 1° 53' 38.9553 E",
+          "- plan misses target center by 0.06m at 3485.04m MD (2887.76 TVD, -21.00 N, 389.51 E)",
+          "- Point",
+          "F-11 IUH Guide 1 Target 0.00 360.00 2,927.60 -202.29 676.21 6,478,361.30 435,726.00 58° 26' 23.6295 N 1° 53' 56.8073 E",
+          "- plan hits target center",
+          "- Point",
+          "F-11 IUH Guide 2 Target 0.00 360.00 2,953.00 -289.00 968.62 6,478,274.62 436,018.30 58° 26' 20.9819 N 1° 54' 14.9141 E",
+          "- plan hits target center",
+          "- Point",
+          "F-11 IUH Guide 3 Target 0.00 0.00 3,004.70 -290.00 1,128.57 6,478,273.62 436,178.20 58° 26' 21.0337 N 1° 54' 24.7724 E",
+          "- plan hits target center",
+          "- Point",
+          "F-11 IUH Guide 4 Target 0.00 360.00 3,079.50 -241.01 1,306.33 6,478,322.60 436,355.90 58° 26' 22.7103 N 1° 54' 35.6780 E",
+          "- plan hits target center",
+          "- Point",
+          "F-11 IUH Guide 5 Target 0.00 360.00 3,132.00 -157.61 1,429.58 6,478,405.97 436,479.10 58° 26' 25.4698 N 1° 54' 43.1898 E",
+          "- plan hits target center",
+          "- Point"
+        ],
+        "pages": [
+          3
+        ],
+        "notes": [],
+        "header_rows": 2,
+        "rows": [
+          [
+            "靶点名称 / Target Name",
+            "靶面倾角 / Dip Angle",
+            "靶面方位 / Dip Dir.",
+            "垂深 / TVD",
+            "南北位移 / +N/-S",
+            "东西位移 / +E/-W",
+            "绝对北坐标 / Northing",
+            "绝对东坐标 / Easting",
+            "经纬度 / Latitude Longitude",
+            "靶区形状 / Shape",
+            "中靶说明与靶区顶点"
+          ],
+          [
+            "",
+            "°",
+            "°",
+            "m",
+            "m",
+            "m",
+            "m",
+            "m",
+            "",
+            "",
+            ""
+          ],
+          [
+            "F-11 BCU Guide Target",
+            0.0,
+            360.0,
+            2859.0,
+            30.49,
+            319.09,
+            6478594.0,
+            435369.0,
+            "58° 26' 30.9622 N 1° 53' 34.5628 E",
+            "Point",
+            "- plan hits target center\n- Point"
+          ],
+          [
+            "F-11 Top Hugin Target",
+            0.0,
+            360.0,
+            2887.7,
+            -21.03,
+            389.51,
+            6478542.5,
+            435439.4,
+            "58° 26' 29.3349 N 1° 53' 38.9553 E",
+            "Point",
+            "- plan misses target center by 0.06m at 3485.04m MD (2887.76 TVD, -21.00 N, 389.51 E)\n- Point"
+          ],
+          [
+            "F-11 IUH Guide 1 Target",
+            0.0,
+            360.0,
+            2927.6,
+            -202.29,
+            676.21,
+            6478361.3,
+            435726.0,
+            "58° 26' 23.6295 N 1° 53' 56.8073 E",
+            "Point",
+            "- plan hits target center\n- Point"
+          ],
+          [
+            "F-11 IUH Guide 2 Target",
+            0.0,
+            360.0,
+            2953.0,
+            -289.0,
+            968.62,
+            6478274.62,
+            436018.3,
+            "58° 26' 20.9819 N 1° 54' 14.9141 E",
+            "Point",
+            "- plan hits target center\n- Point"
+          ],
+          [
+            "F-11 IUH Guide 3 Target",
+            0.0,
+            0.0,
+            3004.7,
+            -290.0,
+            1128.57,
+            6478273.62,
+            436178.2,
+            "58° 26' 21.0337 N 1° 54' 24.7724 E",
+            "Point",
+            "- plan hits target center\n- Point"
+          ],
+          [
+            "F-11 IUH Guide 4 Target",
+            0.0,
+            360.0,
+            3079.5,
+            -241.01,
+            1306.33,
+            6478322.6,
+            436355.9,
+            "58° 26' 22.7103 N 1° 54' 35.6780 E",
+            "Point",
+            "- plan hits target center\n- Point"
+          ],
+          [
+            "F-11 IUH Guide 5 Target",
+            0.0,
+            360.0,
+            3132.0,
+            -157.61,
+            1429.58,
+            6478405.97,
+            436479.1,
+            "58° 26' 25.4698 N 1° 54' 43.1898 E",
+            "Point",
+            "- plan hits target center\n- Point"
+          ]
+        ],
+        "row_count": 9,
+        "column_count": 11
+      },
+      {
+        "locator": "pdf:page:1:text",
+        "title": "第1页原文",
+        "type": "TEXT",
+        "semantic_type": "TEXT",
+        "page": 1,
+        "text": "Norway\nSLEIPNER\nVolve F\nF-11\n15/9-F-11 B\nPlan: 15/9-F-11 B IOR DG3 rev0\nStandard Survey Report\n11 april, 2018",
+        "asset": {
+          "pdf_page": 1
+        }
+      },
+      {
+        "locator": "pdf:page:2:text",
+        "title": "第2页原文",
+        "type": "TEXT",
+        "semantic_type": "TEXT",
+        "page": 2,
+        "text": "Statoil\nSurvey Report\nCompany: Norway Local Co-ordinate Reference: Site Volve F\nProject: SLEIPNER TVD Reference: MI @ 54.90m (MI)\nSite: Volve F MD Reference: MI @ 54.90m (MI)\nWell: F-11 North Reference: Grid\nWellbore: 15/9-F-11 B Survey Calculation Method: Minimum Curvature\nDesign: 15/9-F-11 B IOR DG3 rev0 Database: Production EDM P246N\nProject SLEIPNER, Norway\nMap System: Universal Transverse Mercator System Datum: Mean Sea Level\nGeo Datum: European 1950 - Mean Using Well Reference Point\nMap Zone: Zone 31N (0 E to 6 E) Using geodetic scale factor\nSite Volve F, 15/9\nSite Position: Northing: 6,478,563.53 m Latitude: 58° 26' 29.8068 N\nFrom: Map Easting: 435,050.02 m Longitude: 1° 53' 14.9285 E\nPosition Uncertainty: 0.00 m Slot Radius: 13.200 in Grid Convergence: -0.95 °\nWell F-11\nWell Position +N/-S 4.65 m Northing: 6,478,568.18 m Latitude: 58° 26' 29.9566 N\n+E/-W -0.93 m Easting: 435,049.09 m Longitude: 1° 53' 14.8667 E\nPosition Uncertainty 0.00 m Wellhead Depth: 91.00 m Water Depth: 91.00 m\nWellbore 15/9-F-11 B\nMagnetics Model Name Sample Date Declination Dip Angle Field Strength\n(°) (°) (nT)\nGEOMAGNETICREFERENCE 27.09.2012 -1.29 71.67 50,475\nDesign 15/9-F-11 B IOR DG3 rev0\nAudit Notes:\nVersion: Phase: PLAN Tie On Depth: 2,570.00\nVertical Section: Depth From (TVD) +N/-S +E/-W Direction\n(m) (m) (m) (°)\n145.90 4.65 -0.93 91.28\nSurvey Tool Program Date 02.09.2016\nFrom To\n(m) (m) Survey (Wellbore) Tool Name Description\n150.00 2,570.00 F-11 T2 SDI Keeper Gyro (15/9-F-11 T2) Keeper, cont Gyro Tool from SDC\n2,570.00 3,200.00 15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B) Magn, IFR, mag-corr, dual incl Magnetic Tools (MWD, EMS)\n3,200.00 4,864.71 15/9-F-11 B IOR DG3 rev0 (15/9-F-11 B) Magn, IFR, non-mag, dual incl Magnetic Tools (MWD, EMS)\nPlanned Survey\nMeasured Vertical Vertical Dogleg Build Turn\nDepth Inclination Azimuth Depth +N/-S +E/-W Section Rate Rate Rate\n(m) (°) (°) (m) (m) (m) (m) (°/30m) (°/30m) (°/30m)\n2,570.00 36.93 68.78 2,440.31 39.36 -348.15 -347.91 0.000 0.000 0.000\n2,570.68 36.98 68.81 2,440.85 39.50 -347.77 -347.53 2.320 2.159 1.410\n2,580.68 36.98 68.81 2,448.84 41.68 -342.16 -341.97 0.000 0.000 0.000\n2,841.21 62.35 76.79 2,616.25 97.34 -153.50 -154.61 3.000 2.922 0.918\n2,927.32 62.35 76.79 2,656.20 114.77 -79.24 -80.76 0.000 0.000 0.000\n3,069.05 62.00 92.82 2,722.70 126.10 45.00 43.20 3.000 -0.074 3.394\n3,196.53 63.96 106.97 2,780.84 106.54 156.45 155.06 3.000 0.462 3.329\n3,200.00 63.96 106.97 2,782.36 105.63 159.43 158.06 0.000 0.000 0.000\n3,210.00 63.96 106.97 2,786.75 103.01 168.02 166.71 0.000 0.000 0.000\n11.04.2018 13:21:46 Page 2 COMPASS 5000.14 Build 85F",
+        "asset": {
+          "pdf_page": 2
+        }
+      },
+      {
+        "locator": "pdf:page:3:text",
+        "title": "第3页原文",
+        "type": "TEXT",
+        "semantic_type": "TEXT",
+        "page": 3,
+        "text": "Statoil\nSurvey Report\nCompany: Norway Local Co-ordinate Reference: Site Volve F\nProject: SLEIPNER TVD Reference: MI @ 54.90m (MI)\nSite: Volve F MD Reference: MI @ 54.90m (MI)\nWell: F-11 North Reference: Grid\nWellbore: 15/9-F-11 B Survey Calculation Method: Minimum Curvature\nDesign: 15/9-F-11 B IOR DG3 rev0 Database: Production EDM P246N\nPlanned Survey\nMeasured Vertical Vertical Dogleg Build Turn\nDepth Inclination Azimuth Depth +N/-S +E/-W Section Rate Rate Rate\n(m) (°) (°) (m) (m) (m) (m) (°/30m) (°/30m) (°/30m)\n3,302.88 65.55 117.09 2,826.44 71.51 245.74 245.11 3.000 0.512 3.269\n3,310.12 65.55 117.09 2,829.44 68.51 251.61 251.04 0.000 0.000 0.000\n3,393.10 72.70 121.60 2,859.00 30.49 319.09 319.36 3.000 2.585 1.631\n3,485.04 70.92 130.79 2,887.70 -21.03 389.52 390.92 2.906 -0.580 2.998\n3,702.68 89.09 118.56 2,925.45 -141.68 565.06 569.12 3.000 2.504 -1.686\n3,815.55 89.09 118.56 2,927.25 -195.63 664.19 669.42 0.000 0.000 0.000\n3,829.30 88.00 119.40 2,927.60 -202.29 676.21 681.59 3.000 -2.373 1.836\n3,967.85 86.54 105.61 2,934.24 -255.14 803.75 810.27 3.000 -0.317 -2.987\n4,008.31 86.54 105.61 2,936.68 -266.00 842.65 849.41 0.000 0.000 0.000\n4,137.67 79.00 95.00 2,953.00 -289.00 968.62 975.86 3.000 -1.748 -2.460\n4,306.36 65.30 85.34 3,004.70 -290.00 1,128.57 1,135.80 2.932 -2.437 -1.718\n4,506.40 71.22 64.28 3,079.50 -241.01 1,306.33 1,312.42 3.062 0.888 -3.159\n4,664.71 70.30 47.50 3,132.00 -157.61 1,429.58 1,433.77 3.005 -0.173 -3.179\n4,864.71 70.30 47.50 3,199.41 -30.40 1,568.41 1,569.73 0.000 0.000 0.000\nDesign Targets\nTarget Name\n- hit/miss target Dip Angle Dip Dir. TVD +N/-S +E/-W Northing Easting\n- Shape (°) (°) (m) (m) (m) (m) (m)\nLatitude Longitude\nF-11 BCU Guide Target 0.00 360.00 2,859.00 30.49 319.09 6,478,594.00 435,369.00 58° 26' 30.9622 N 1° 53' 34.5628 E\n- plan hits target center\n- Point\nF-11 Top Hugin Target 0.00 360.00 2,887.70 -21.03 389.51 6,478,542.50 435,439.40 58° 26' 29.3349 N 1° 53' 38.9553 E\n- plan misses target center by 0.06m at 3485.04m MD (2887.76 TVD, -21.00 N, 389.51 E)\n- Point\nF-11 IUH Guide 1 Target 0.00 360.00 2,927.60 -202.29 676.21 6,478,361.30 435,726.00 58° 26' 23.6295 N 1° 53' 56.8073 E\n- plan hits target center\n- Point\nF-11 IUH Guide 2 Target 0.00 360.00 2,953.00 -289.00 968.62 6,478,274.62 436,018.30 58° 26' 20.9819 N 1° 54' 14.9141 E\n- plan hits target center\n- Point\nF-11 IUH Guide 3 Target 0.00 0.00 3,004.70 -290.00 1,128.57 6,478,273.62 436,178.20 58° 26' 21.0337 N 1° 54' 24.7724 E\n- plan hits target center\n- Point\nF-11 IUH Guide 4 Target 0.00 360.00 3,079.50 -241.01 1,306.33 6,478,322.60 436,355.90 58° 26' 22.7103 N 1° 54' 35.6780 E\n- plan hits target center\n- Point\nF-11 IUH Guide 5 Target 0.00 360.00 3,132.00 -157.61 1,429.58 6,478,405.97 436,479.10 58° 26' 25.4698 N 1° 54' 43.1898 E\n- plan hits target center\n- Point\n11.04.2018 13:21:46 Page 3 COMPASS 5000.14 Build 85F",
+        "asset": {
+          "pdf_page": 3
+        }
+      },
+      {
+        "locator": "pdf:page:4:text",
+        "title": "第4页原文",
+        "type": "TEXT",
+        "semantic_type": "TEXT",
+        "page": 4,
+        "text": "Statoil\nSurvey Report\nCompany: Norway Local Co-ordinate Reference: Site Volve F\nProject: SLEIPNER TVD Reference: MI @ 54.90m (MI)\nSite: Volve F MD Reference: MI @ 54.90m (MI)\nWell: F-11 North Reference: Grid\nWellbore: 15/9-F-11 B Survey Calculation Method: Minimum Curvature\nDesign: 15/9-F-11 B IOR DG3 rev0 Database: Production EDM P246N\nCasing Points\nMeasured Vertical Casing Hole\nDepth Depth Diameter Diameter\n(m) (m) Name (in) (in)\n202.00 202.00 30\" 30.000 36.000\n1,357.70 1,334.20 20\" 20.000 26.000\n2,570.68 2,440.85 14\" 14.000 17.500\n3,200.00 2,782.36 9 5/8 9.625 12.250\n4,850.00 3,194.45 7\" 7.000 8.500\nChecked By: Approved By: Date:\n11.04.2018 13:21:46 Page 4 COMPASS 5000.14 Build 85F",
+        "asset": {
+          "pdf_page": 4
+        }
+      }
+    ],
+    "warnings": [],
+    "status": "PARSED",
+    "content_sha256": "64694c41fa931ef7ca85515ef782150ae7af4b4183d18841c89ba34485b8c0d7"
+  },
+  "engineering": {
+    "source_project": "SLEIPNER",
+    "site": "Volve F",
+    "block_code": "15/9",
+    "well": "F-11",
+    "wellbore": "15/9-F-11 B",
+    "multi_well": false,
+    "directory_well": "15_9-F-11",
+    "directory_wellbore": "15_9-F-11 B",
+    "outcome_name": "15/9-F-11 B IOR DG3 rev0",
+    "series_name": "15/9-F-11 B IOR DG3",
+    "business_revision": "rev0",
+    "phase": "PLAN",
+    "trajectory_kind": "DESIGN",
+    "document_role": "TRAJECTORY_REPORT",
+    "entity_kind": "WELL",
+    "usage_state": "HISTORICAL",
+    "parent_wellbore": "",
+    "kickoff_depth_raw": "",
+    "survey_date": null,
+    "extraction_date": null,
+    "conflicts": [],
+    "source_namespace": {
+      "COMPANY": "Norway Local Co-ordinate Reference: Site Volve F"
+    },
+    "source_well_heading": "F-11"
+  },
+  "status": "PARSED",
+  "timings": {
+    "decode_and_structure_ms": 82.73566700518131,
+    "trajectory_extract_ms": 3.5030830040341243,
+    "business_clean_and_identity_ms": 3.950874990550801,
+    "parse_total_ms": 90.27762500045355
+  }
+}

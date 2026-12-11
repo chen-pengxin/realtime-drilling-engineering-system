@@ -1,0 +1,47 @@
+{
+  "drilling_verify_firstversion_20261208": {
+    "counts_unchanged": true,
+    "counts": {
+      "drilling_trajectory_version": 8,
+      "drilling_trajectory_station": 1951,
+      "drilling_design_node": 8,
+      "drilling_wellbore_basic": 2,
+      "drilling_formation": 1,
+      "drilling_bit": 1,
+      "drilling_mwd_measurement": 603,
+      "anti_collision_task": 1,
+      "prediction_task": 1
+    },
+    "final_artifact_restarted": true,
+    "reapplied_model": false
+  },
+  "drilling_verify_migration_20261208": {
+    "counts_unchanged": true,
+    "counts": {
+      "drilling_trajectory_version": 6,
+      "drilling_trajectory_station": 1647,
+      "drilling_design_node": 4,
+      "drilling_wellbore_basic": 1,
+      "drilling_formation": 1,
+      "drilling_bit": 1,
+      "drilling_mwd_measurement": 0,
+      "anti_collision_task": 0,
+      "prediction_task": 0
+    },
+    "final_artifact_restarted": true,
+    "reapplied_model": true
+  },
+  "design": {
+    "read_after_restart": true,
+    "node_count": 4
+  },
+  "automation": {
+    "read_after_restart": true,
+    "collision_present": true,
+    "persisted_collision_task": 6170
+  },
+  "prediction": {
+    "read_after_restart": true,
+    "status": "SUCCEEDED"
+  }
+}

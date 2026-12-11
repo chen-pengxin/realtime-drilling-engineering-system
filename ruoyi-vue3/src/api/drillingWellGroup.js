@@ -5,7 +5,8 @@ export function getDrillingWellGroup(wellGroupId) { return request({ url: `/api/
 export function listEngineeringConfigs() { return request({ url: `/api/drilling/engineering-config`, method: 'get' }) }
 export function getCurrentEngineeringConfig() { return request({ url: `/api/drilling/engineering-config/current`, method: 'get' }) }
 export function createEngineeringConfig(data) { return request({ url: `/api/drilling/engineering-config`, method: 'post', data }) }
-export function activateEngineeringConfig(version) { return request({ url: `/api/drilling/engineering-config/${version}/activate`, method: 'put' }) }
+export function patchEngineeringConfig(data) { return request({ url: `/api/drilling/engineering-config`, method: 'patch', data }) }
+export function activateEngineeringConfig(version,section) { return request({ url: `/api/drilling/engineering-config/${version}/activate`, method: 'put',params:{section} }) }
 export function listWells(wellGroupId) { return request({ url: `/api/drilling/well-groups/${wellGroupId}/wells`, method: 'get' }) }
 export function createWell(wellGroupId, data) { return request({ url: `/api/drilling/well-groups/${wellGroupId}/wells`, method: 'post', data }) }
 export function listSurveyVersions(wellGroupId, wellId) { return request({ url: `/api/drilling/well-groups/${wellGroupId}/wells/${wellId}/surveys`, method: 'get' }) }

@@ -1,0 +1,24 @@
+{
+  "completed_at": "2026-11-25T23:02:17.183552+08:00",
+  "source_id": 468,
+  "original_name": "19a_actual_txt.txt",
+  "deleted_rows": {
+    "drilling_document_section": 4,
+    "drilling_document_parse": 1,
+    "drilling_source_extraction": 1,
+    "drilling_source_review": 1,
+    "drilling_source_measurement": 0,
+    "drilling_engineering_document_file": 1,
+    "drilling_engineering_document": 1,
+    "drilling_source_document": 1,
+    "data_file": 1
+  },
+  "source_absent": true,
+  "official_version_references_before": 0,
+  "all_trajectory_heads_unchanged": true,
+  "head_count": 146,
+  "physical_object_removed": true,
+  "retained_shared_object": false,
+  "original_user_documents_preserved": true,
+  "pass": true
+}

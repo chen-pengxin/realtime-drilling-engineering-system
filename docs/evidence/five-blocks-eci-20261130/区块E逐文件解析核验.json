@@ -1,0 +1,3407 @@
+{
+  "result": "PASS",
+  "files": 100,
+  "seconds": 896.7643064580043,
+  "cases": [
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-01/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3547,
+        "target_points": 1
+      },
+      "seconds": 2.811,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3547,
+          "parsed_rows": 3547,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-01/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3546,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 5.879,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1703.389865
+        },
+        "design_details": {
+          "raw_rows": 3546,
+          "parsed_rows": 3546,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-02/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3518,
+        "target_points": 1
+      },
+      "seconds": 2.775,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3518,
+          "parsed_rows": 3518,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-02/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3530,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 5.77,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1912.570247
+        },
+        "design_details": {
+          "raw_rows": 3530,
+          "parsed_rows": 3530,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-03/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3295,
+        "target_points": 1
+      },
+      "seconds": 2.538,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3295,
+          "parsed_rows": 3295,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-03/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3305,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 5.495,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1902.568111
+        },
+        "design_details": {
+          "raw_rows": 3305,
+          "parsed_rows": 3305,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-04/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3621,
+        "target_points": 1
+      },
+      "seconds": 3.111,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3621,
+          "parsed_rows": 3621,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-04/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3635,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 5.928,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1973.9419779999998
+        },
+        "design_details": {
+          "raw_rows": 3635,
+          "parsed_rows": 3635,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-05/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3352,
+        "target_points": 1
+      },
+      "seconds": 2.605,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3352,
+          "parsed_rows": 3352,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-05/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3348,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 5.984,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1493.827035
+        },
+        "design_details": {
+          "raw_rows": 3348,
+          "parsed_rows": 3348,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-06/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3507,
+        "target_points": 1
+      },
+      "seconds": 2.861,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3507,
+          "parsed_rows": 3507,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-06/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3501,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 5.893,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2135.158329
+        },
+        "design_details": {
+          "raw_rows": 3501,
+          "parsed_rows": 3501,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-07/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3346,
+        "target_points": 1
+      },
+      "seconds": 2.888,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3346,
+          "parsed_rows": 3346,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-07/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3339,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 5.134,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1977.993598
+        },
+        "design_details": {
+          "raw_rows": 3339,
+          "parsed_rows": 3339,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-08/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3508,
+        "target_points": 1
+      },
+      "seconds": 2.708,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3508,
+          "parsed_rows": 3508,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-08/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3514,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 5.922,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1661.8553350000002
+        },
+        "design_details": {
+          "raw_rows": 3514,
+          "parsed_rows": 3514,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-09/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3508,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 5.534,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2136.797974
+        },
+        "design_details": {
+          "raw_rows": 3508,
+          "parsed_rows": 3508,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-10/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3465,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 5.669,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2026.51105
+        },
+        "design_details": {
+          "raw_rows": 3465,
+          "parsed_rows": 3465,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-01/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3577,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.638,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2191.356172
+        },
+        "design_details": {
+          "raw_rows": 3577,
+          "parsed_rows": 3577,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-02/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3640,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.214,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2258.423558
+        },
+        "design_details": {
+          "raw_rows": 3640,
+          "parsed_rows": 3640,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-03/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3659,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.29,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2228.215761
+        },
+        "design_details": {
+          "raw_rows": 3659,
+          "parsed_rows": 3659,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-04/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3473,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 5.788,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1791.0232019999999
+        },
+        "design_details": {
+          "raw_rows": 3473,
+          "parsed_rows": 3473,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-05/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3576,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 5.93,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2082.952588
+        },
+        "design_details": {
+          "raw_rows": 3576,
+          "parsed_rows": 3576,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-06/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3483,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 5.447,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2037.6673770000002
+        },
+        "design_details": {
+          "raw_rows": 3483,
+          "parsed_rows": 3483,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-07/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3416,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.133,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2250.19955
+        },
+        "design_details": {
+          "raw_rows": 3416,
+          "parsed_rows": 3416,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-08/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3551,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.465,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2216.808728
+        },
+        "design_details": {
+          "raw_rows": 3551,
+          "parsed_rows": 3551,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-09/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3509,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.334,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2205.087381
+        },
+        "design_details": {
+          "raw_rows": 3509,
+          "parsed_rows": 3509,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-10/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3645,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 7.698,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2252.900713
+        },
+        "design_details": {
+          "raw_rows": 3645,
+          "parsed_rows": 3645,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-11/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3482,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 7.552,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2209.10651
+        },
+        "design_details": {
+          "raw_rows": 3482,
+          "parsed_rows": 3482,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-12/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3705,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 8.317,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2271.488291
+        },
+        "design_details": {
+          "raw_rows": 3705,
+          "parsed_rows": 3705,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-13/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3580,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 8.372,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2354.668941
+        },
+        "design_details": {
+          "raw_rows": 3580,
+          "parsed_rows": 3580,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-14/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3717,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 7.328,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2294.726147
+        },
+        "design_details": {
+          "raw_rows": 3717,
+          "parsed_rows": 3717,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-15/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3641,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 8.284,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2212.103121
+        },
+        "design_details": {
+          "raw_rows": 3641,
+          "parsed_rows": 3641,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-01/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3590,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 11.293,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2266.660597
+        },
+        "design_details": {
+          "raw_rows": 3590,
+          "parsed_rows": 3590,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-02/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3557,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 9.148,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2215.312757
+        },
+        "design_details": {
+          "raw_rows": 3557,
+          "parsed_rows": 3557,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-03/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3469,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 8.952,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1724.585552
+        },
+        "design_details": {
+          "raw_rows": 3469,
+          "parsed_rows": 3469,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-04/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3553,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 7.801,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1887.868727
+        },
+        "design_details": {
+          "raw_rows": 3553,
+          "parsed_rows": 3553,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-05/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3560,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 7.712,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1827.9021779999998
+        },
+        "design_details": {
+          "raw_rows": 3560,
+          "parsed_rows": 3560,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-06/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3363,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.494,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1411.9729770000001
+        },
+        "design_details": {
+          "raw_rows": 3363,
+          "parsed_rows": 3363,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-07/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3327,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.462,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1886.972674
+        },
+        "design_details": {
+          "raw_rows": 3327,
+          "parsed_rows": 3327,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-08/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3535,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.86,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2232.358569
+        },
+        "design_details": {
+          "raw_rows": 3535,
+          "parsed_rows": 3535,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-09/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3509,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.598,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1733.4279980000001
+        },
+        "design_details": {
+          "raw_rows": 3509,
+          "parsed_rows": 3509,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-10/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3507,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.215,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1891.6335
+        },
+        "design_details": {
+          "raw_rows": 3507,
+          "parsed_rows": 3507,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-11/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3479,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.23,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1886.330993
+        },
+        "design_details": {
+          "raw_rows": 3479,
+          "parsed_rows": 3479,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-12/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3471,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 5.79,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 1863.696121
+        },
+        "design_details": {
+          "raw_rows": 3471,
+          "parsed_rows": 3471,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-13/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3652,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.55,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2370.784872
+        },
+        "design_details": {
+          "raw_rows": 3652,
+          "parsed_rows": 3652,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-14/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3373,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 5.666,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2151.608836
+        },
+        "design_details": {
+          "raw_rows": 3373,
+          "parsed_rows": 3373,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-15/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3637,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.398,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2147.19665
+        },
+        "design_details": {
+          "raw_rows": 3637,
+          "parsed_rows": 3637,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-16/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3645,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.245,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2320.467418
+        },
+        "design_details": {
+          "raw_rows": 3645,
+          "parsed_rows": 3645,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-17/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3718,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 7.01,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2026.8413569999998
+        },
+        "design_details": {
+          "raw_rows": 3718,
+          "parsed_rows": 3718,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-18/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3481,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.213,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2168.341386
+        },
+        "design_details": {
+          "raw_rows": 3481,
+          "parsed_rows": 3481,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-19/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3716,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 7.445,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2242.111448
+        },
+        "design_details": {
+          "raw_rows": 3716,
+          "parsed_rows": 3716,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-20/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3575,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 7.209,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2333.54372
+        },
+        "design_details": {
+          "raw_rows": 3575,
+          "parsed_rows": 3575,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-21/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3731,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.864,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2373.088519
+        },
+        "design_details": {
+          "raw_rows": 3731,
+          "parsed_rows": 3731,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-22/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3621,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.775,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2091.950291
+        },
+        "design_details": {
+          "raw_rows": 3621,
+          "parsed_rows": 3621,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-23/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3557,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.671,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2214.766711
+        },
+        "design_details": {
+          "raw_rows": 3557,
+          "parsed_rows": 3557,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-24/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3585,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 6.741,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2211.339665
+        },
+        "design_details": {
+          "raw_rows": 3585,
+          "parsed_rows": 3585,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-25/设计文档.docx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "nodes": true,
+        "complete_design": true,
+        "one_design_target": true,
+        "separate_locators": true
+      },
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3478,
+        "survey": 0,
+        "target_points": 0
+      },
+      "seconds": 5.489,
+      "diagnostics": [],
+      "raw_validation": {
+        "design_nodes": {
+          "raw_rows": 6,
+          "parsed_rows": 6,
+          "max_gap": 2028.8088699999998
+        },
+        "design_details": {
+          "raw_rows": 3478,
+          "parsed_rows": 3478,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-09/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3506,
+        "target_points": 1
+      },
+      "seconds": 2.88,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3506,
+          "parsed_rows": 3506,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-10/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3480,
+        "target_points": 1
+      },
+      "seconds": 2.886,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3480,
+          "parsed_rows": 3480,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-01/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3582,
+        "target_points": 1
+      },
+      "seconds": 3.055,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3582,
+          "parsed_rows": 3582,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-02/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3639,
+        "target_points": 1
+      },
+      "seconds": 2.541,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3639,
+          "parsed_rows": 3639,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-03/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3658,
+        "target_points": 1
+      },
+      "seconds": 2.641,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3658,
+          "parsed_rows": 3658,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-04/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3476,
+        "target_points": 1
+      },
+      "seconds": 2.649,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3476,
+          "parsed_rows": 3476,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-05/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3572,
+        "target_points": 1
+      },
+      "seconds": 2.731,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3572,
+          "parsed_rows": 3572,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-06/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3485,
+        "target_points": 1
+      },
+      "seconds": 2.792,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3485,
+          "parsed_rows": 3485,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-07/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3421,
+        "target_points": 1
+      },
+      "seconds": 2.599,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3421,
+          "parsed_rows": 3421,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-08/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3540,
+        "target_points": 1
+      },
+      "seconds": 2.809,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3540,
+          "parsed_rows": 3540,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-09/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3512,
+        "target_points": 1
+      },
+      "seconds": 2.517,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3512,
+          "parsed_rows": 3512,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-10/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3648,
+        "target_points": 1
+      },
+      "seconds": 2.436,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3648,
+          "parsed_rows": 3648,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-11/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3480,
+        "target_points": 1
+      },
+      "seconds": 1.552,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3480,
+          "parsed_rows": 3480,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-12/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3703,
+        "target_points": 1
+      },
+      "seconds": 2.2,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3703,
+          "parsed_rows": 3703,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-13/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3587,
+        "target_points": 1
+      },
+      "seconds": 1.64,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3587,
+          "parsed_rows": 3587,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-14/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3714,
+        "target_points": 1
+      },
+      "seconds": 1.717,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3714,
+          "parsed_rows": 3714,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组02/模拟区块E-井组02-15/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3652,
+        "target_points": 1
+      },
+      "seconds": 2.15,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3652,
+          "parsed_rows": 3652,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-01/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3589,
+        "target_points": 1
+      },
+      "seconds": 1.571,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3589,
+          "parsed_rows": 3589,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-02/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3576,
+        "target_points": 1
+      },
+      "seconds": 2.193,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3576,
+          "parsed_rows": 3576,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-03/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3473,
+        "target_points": 1
+      },
+      "seconds": 2.26,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3473,
+          "parsed_rows": 3473,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-04/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3555,
+        "target_points": 1
+      },
+      "seconds": 1.415,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3555,
+          "parsed_rows": 3555,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-05/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3560,
+        "target_points": 1
+      },
+      "seconds": 1.362,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3560,
+          "parsed_rows": 3560,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-06/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3369,
+        "target_points": 1
+      },
+      "seconds": 1.941,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3369,
+          "parsed_rows": 3369,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-07/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3323,
+        "target_points": 1
+      },
+      "seconds": 1.305,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3323,
+          "parsed_rows": 3323,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-08/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3537,
+        "target_points": 1
+      },
+      "seconds": 1.436,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3537,
+          "parsed_rows": 3537,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-09/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3505,
+        "target_points": 1
+      },
+      "seconds": 1.292,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3505,
+          "parsed_rows": 3505,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-10/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3506,
+        "target_points": 1
+      },
+      "seconds": 2.839,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3506,
+          "parsed_rows": 3506,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-11/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3472,
+        "target_points": 1
+      },
+      "seconds": 1.892,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3472,
+          "parsed_rows": 3472,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-12/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3473,
+        "target_points": 1
+      },
+      "seconds": 1.69,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3473,
+          "parsed_rows": 3473,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-13/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3655,
+        "target_points": 1
+      },
+      "seconds": 1.831,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3655,
+          "parsed_rows": 3655,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-14/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3364,
+        "target_points": 1
+      },
+      "seconds": 2.777,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3364,
+          "parsed_rows": 3364,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-15/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3641,
+        "target_points": 1
+      },
+      "seconds": 1.42,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3641,
+          "parsed_rows": 3641,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-16/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3646,
+        "target_points": 1
+      },
+      "seconds": 1.464,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3646,
+          "parsed_rows": 3646,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-17/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3725,
+        "target_points": 1
+      },
+      "seconds": 1.366,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3725,
+          "parsed_rows": 3725,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-18/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3482,
+        "target_points": 1
+      },
+      "seconds": 1.781,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3482,
+          "parsed_rows": 3482,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-19/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3732,
+        "target_points": 1
+      },
+      "seconds": 1.417,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3732,
+          "parsed_rows": 3732,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-20/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3570,
+        "target_points": 1
+      },
+      "seconds": 1.312,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3570,
+          "parsed_rows": 3570,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-21/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3715,
+        "target_points": 1
+      },
+      "seconds": 1.526,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3715,
+          "parsed_rows": 3715,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-22/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3638,
+        "target_points": 1
+      },
+      "seconds": 2.275,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3638,
+          "parsed_rows": 3638,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-23/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3559,
+        "target_points": 1
+      },
+      "seconds": 1.399,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3559,
+          "parsed_rows": 3559,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-24/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3588,
+        "target_points": 1
+      },
+      "seconds": 1.518,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3588,
+          "parsed_rows": 3588,
+          "max_gap": 1.0
+        }
+      }
+    },
+    {
+      "file": "数据/模拟区块E/模拟区块E-井组03/模拟区块E-井组03-25/实钻轨迹.xlsx",
+      "passed": true,
+      "checks": {
+        "parsed": true,
+        "block": true,
+        "field": true,
+        "well": true,
+        "wellbore": true,
+        "one_actual_extraction": true,
+        "complete_actual": true,
+        "from_wellhead": true,
+        "sorted_md": true,
+        "at_most_one_actual_target": true
+      },
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3484,
+        "target_points": 1
+      },
+      "seconds": 1.345,
+      "diagnostics": [],
+      "raw_validation": {
+        "survey": {
+          "raw_rows": 3484,
+          "parsed_rows": 3484,
+          "max_gap": 1.0
+        }
+      }
+    }
+  ]
+}

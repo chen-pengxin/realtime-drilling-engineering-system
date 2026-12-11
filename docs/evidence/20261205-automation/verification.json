@@ -1,0 +1,261 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "date": "2026-12-05",
+  "java": {
+    "suites": 67,
+    "tests": 217,
+    "passed": 214,
+    "skipped": 3,
+    "failures": 0,
+    "errors": 0,
+    "package": "PASS",
+    "fifo_change": "Packaged and verified by second visible-browser TCP flow after test suite run"
+  },
+  "frontend": {
+    "tests_passed": 141,
+    "tests_failed": 0,
+    "production_build": "PASS"
+  },
+  "browser": {
+    "modules": [
+      {
+        "name": "防碰评价",
+        "url": "http://127.0.0.1:5173/drilling/tasks/anticollision?fieldId=13&wellboreId=208",
+        "errorToasts": [],
+        "checkedAt": 1796440664750
+      },
+      {
+        "name": "预测展示",
+        "url": "http://127.0.0.1:5173/drilling/tasks/prediction/overview?fieldId=13&wellboreId=208",
+        "errorToasts": [],
+        "checkedAt": 1796440665578
+      },
+      {
+        "name": "轨迹再规划",
+        "url": "http://127.0.0.1:5173/drilling/tasks/replanning?fieldId=13&wellboreId=208",
+        "errorToasts": [],
+        "checkedAt": 1796440666418
+      }
+    ],
+    "pageErrors": [],
+    "unexpectedResponses": [],
+    "maintenanceRestartResponses": [
+      {
+        "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/13/automation/events?afterId=0",
+        "status": 500
+      },
+      {
+        "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/13/automation/events?afterId=0",
+        "status": 500
+      },
+      {
+        "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/13/automation/events?afterId=0",
+        "status": 500
+      },
+      {
+        "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/13/automation/events?afterId=0",
+        "status": 500
+      }
+    ],
+    "canvasWarnings": [
+      "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+      "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+      "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+      "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+      "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+    ]
+  },
+  "latex": {
+    "display": 17,
+    "rendered": 17,
+    "errors": []
+  },
+  "cleanup": "cleanup.json",
+  "limits": [
+    "50-neighbor end-to-end <=5 s not verified",
+    "72-hour stability and 24-hour memory observation not completed",
+    "Browser rendering completion not independently timed",
+    "Design-only well automatic replanning not implemented; manual design adjustment remains available",
+    "Automatic J/S type selection not implemented",
+    "Automatic activation and rig command not implemented"
+  ],
+  "document": {
+    "links": [
+      {
+        "href": "diagrams/automation-20261205/01-realtime-ingest.drawio",
+        "status": 200
+      },
+      {
+        "href": "SYT5435%E4%B8%8E%E8%BD%A8%E8%BF%B9%E5%85%B3%E9%94%AE%E9%97%AE%E9%A2%98%E5%85%AC%E5%BC%8F%E5%AF%B9%E7%85%A7.md",
+        "status": 200
+      },
+      {
+        "href": "diagrams/automation-20261205/02-automation-collision.drawio",
+        "status": 200
+      },
+      {
+        "href": "diagrams/automation-20261205/03-prediction-planning.drawio",
+        "status": 200
+      },
+      {
+        "href": "diagrams/automation-20261205/04-publication-faults.drawio",
+        "status": 200
+      },
+      {
+        "href": "diagrams/automation-20261205/05-sequence-realtime.drawio",
+        "status": 200
+      },
+      {
+        "href": "evidence/20261205-automation/tcp-fifo-current.png",
+        "status": 200
+      },
+      {
+        "href": "evidence/20261205-automation/tcp-full-path.json",
+        "status": 200
+      },
+      {
+        "href": "diagrams/automation-20261205/06-sequence-repair.drawio",
+        "status": 200
+      },
+      {
+        "href": "evidence/20261205-automation/after-repair.json",
+        "status": 200
+      },
+      {
+        "href": "evidence/20261205-automation/trace-summary.json",
+        "status": 200
+      },
+      {
+        "href": "evidence/20261205-automation/verification.json",
+        "status": 200
+      },
+      {
+        "href": "evidence/20261205-automation/effective-configuration.json",
+        "status": 200
+      },
+      {
+        "href": "evidence/20261205-automation/cleanup.json",
+        "status": 200
+      }
+    ],
+    "images": [
+      {
+        "src": "http://127.0.0.1:8767/docs/diagrams/automation-20261205/01-realtime-ingest.svg",
+        "loaded": true
+      },
+      {
+        "src": "http://127.0.0.1:8767/docs/diagrams/automation-20261205/02-automation-collision.svg",
+        "loaded": true
+      },
+      {
+        "src": "http://127.0.0.1:8767/docs/diagrams/automation-20261205/03-prediction-planning.svg",
+        "loaded": true
+      },
+      {
+        "src": "http://127.0.0.1:8767/docs/diagrams/automation-20261205/04-publication-faults.svg",
+        "loaded": true
+      },
+      {
+        "src": "http://127.0.0.1:8767/docs/diagrams/automation-20261205/05-sequence-realtime.svg",
+        "loaded": true
+      },
+      {
+        "src": "http://127.0.0.1:8767/docs/evidence/20261205-automation/tcp-reference-required.png",
+        "loaded": true
+      },
+      {
+        "src": "http://127.0.0.1:8767/docs/evidence/20261205-automation/tcp-fifo-current.png",
+        "loaded": true
+      },
+      {
+        "src": "http://127.0.0.1:8767/docs/diagrams/automation-20261205/06-sequence-repair.svg",
+        "loaded": true
+      },
+      {
+        "src": "http://127.0.0.1:8767/docs/evidence/20261205-automation/automation-boundaries.png",
+        "loaded": true
+      },
+      {
+        "src": "http://127.0.0.1:8767/docs/evidence/20261205-automation/before-repeat-error.png",
+        "loaded": true
+      },
+      {
+        "src": "http://127.0.0.1:8767/docs/evidence/20261205-automation/after-repair.png",
+        "loaded": true
+      },
+      {
+        "src": "http://127.0.0.1:8767/docs/evidence/20261205-automation/replanning-labels.png",
+        "loaded": true
+      },
+      {
+        "src": "http://127.0.0.1:8767/docs/evidence/20261205-automation/network-interrupted.png",
+        "loaded": true
+      },
+      {
+        "src": "http://127.0.0.1:8767/docs/evidence/20261205-automation/network-restored.png",
+        "loaded": true
+      },
+      {
+        "src": "http://127.0.0.1:8767/docs/evidence/20261205-automation/drawio-sequence.png",
+        "loaded": true
+      }
+    ],
+    "finalSectionVerified": true
+  },
+  "diagrams": [
+    {
+      "filename": "01-realtime-ingest.drawio",
+      "invalid": [],
+      "opposing": [],
+      "nodeCrossings": [],
+      "nodes": 21,
+      "edges": 20
+    },
+    {
+      "filename": "02-automation-collision.drawio",
+      "invalid": [],
+      "opposing": [],
+      "nodeCrossings": [],
+      "nodes": 20,
+      "edges": 18
+    },
+    {
+      "filename": "03-prediction-planning.drawio",
+      "invalid": [],
+      "opposing": [],
+      "nodeCrossings": [],
+      "nodes": 22,
+      "edges": 20
+    },
+    {
+      "filename": "04-publication-faults.drawio",
+      "invalid": [],
+      "opposing": [],
+      "nodeCrossings": [],
+      "nodes": 15,
+      "edges": 13
+    },
+    {
+      "filename": "05-sequence-realtime.drawio",
+      "invalid": [],
+      "opposing": [],
+      "nodeCrossings": [],
+      "nodes": 8,
+      "edges": 17
+    },
+    {
+      "filename": "06-sequence-repair.drawio",
+      "invalid": [],
+      "opposing": [],
+      "nodeCrossings": [],
+      "nodes": 7,
+      "edges": 14
+    }
+  ],
+  "cleanup_passed": true
+}

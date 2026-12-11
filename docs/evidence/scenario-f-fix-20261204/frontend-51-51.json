@@ -1,0 +1,140 @@
+{
+  "started_at": "2026-12-04T06:47:13.267Z",
+  "method": "Visible frontend controls only",
+  "range": [
+    51,
+    51
+  ],
+  "events": [
+    {
+      "test": "Proposal response pending: matching well/purpose row still parsing and final confirmation disabled",
+      "well": "模拟区块F-井组01-51",
+      "role": "TRAJECTORY_DATA",
+      "passed": true,
+      "at": "2026-12-04T06:47:15.004Z"
+    },
+    {
+      "test": "All rows ready with correct bore, edition and enabled usage",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1488/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1489/review",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/library/nodes/-2000000000067/file-proposal",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1489/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/fields/67/registry/sources/1488/review",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "path": "/dev-api/api/drilling/library/tree",
+      "method": "GET",
+      "status": 200
+    }
+  ],
+  "selected_at": "2026-12-04T06:47:14.318Z",
+  "ready_count": 0,
+  "rows": [
+    "模拟区块F-井组01-51-井眼01_工程设计_1设计文档.docx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-51 / 模拟区块F-井组01-51-井眼01工程设计第 1 版启用DOCX已上传待确认修改移除",
+    "模拟区块F-井组01-51-井眼01_测斜数据_1实钻轨迹.xlsx模拟区块F / 模拟区块F-井组01 / 模拟区块F-井组01-51 / 模拟区块F-井组01-51-井眼01测斜数据第 1 版启用XLSX已上传待确认修改移除"
+  ],
+  "parsed_at": "2026-12-04T06:47:18.627Z",
+  "confirm_clicked_at": "2026-12-04T06:47:18.798Z",
+  "completed_at": "2026-12-04T06:47:22.270Z",
+  "timings": {
+    "started_at": "2026-12-04T06:47:14.425Z",
+    "completed_at": "2026-12-04T06:47:20.325Z",
+    "selection_to_confirmation_ms": 5899.4000000059605,
+    "confirmation_to_result_ms": 1494.5999999940395,
+    "operator_review_ms": 403.70000000298023,
+    "rows": [
+      {
+        "name": "设计文档.docx",
+        "source_id": 1489,
+        "publication": {
+          "publication_ms": 1004.499333,
+          "reused": false,
+          "version_no": 1,
+          "survey_version_id": 1224
+        },
+        "timings": {
+          "parse_total_ms": 3237.2453749994747,
+          "business_clean_and_identity_ms": 513.6429999984102,
+          "trajectory_extract_ms": 477.6120419992367,
+          "decode_and_structure_ms": 2236.590915999841,
+          "gateway_parse_roundtrip_ms": 3502.5325,
+          "original_and_parse_database_ms": 147.367959,
+          "upload_service_ms": 3655.457,
+          "upload_network_ms": 3885.2000000029802,
+          "upload_to_review_render_ms": 4000.5,
+          "confirmation_service_ms": 1280.964333,
+          "confirmation_commit_finalize_ms": 28.635875,
+          "confirmation_through_commit_ms": 1309.600208,
+          "publication_ms": 1004.499333,
+          "confirmation_network_ms": 1348.7999999970198
+        }
+      },
+      {
+        "name": "实钻轨迹.xlsx",
+        "source_id": 1488,
+        "publication": {
+          "publication_ms": 78.21375,
+          "reused": false,
+          "version_no": 1,
+          "survey_version_id": 1225
+        },
+        "timings": {
+          "parse_total_ms": 212.3982920020353,
+          "business_clean_and_identity_ms": 101.4499590091873,
+          "trajectory_extract_ms": 52.503500002785586,
+          "decode_and_structure_ms": 57.07695799355861,
+          "gateway_parse_roundtrip_ms": 263.478666,
+          "original_and_parse_database_ms": 71.366041,
+          "upload_service_ms": 340.416542,
+          "upload_network_ms": 488.6000000089407,
+          "upload_to_review_render_ms": 4000.1000000089407,
+          "confirmation_service_ms": 114.753666,
+          "confirmation_commit_finalize_ms": 6.876042,
+          "confirmation_through_commit_ms": 121.629708,
+          "publication_ms": 78.21375,
+          "confirmation_network_ms": 143.5
+        }
+      }
+    ]
+  },
+  "passed": true
+}

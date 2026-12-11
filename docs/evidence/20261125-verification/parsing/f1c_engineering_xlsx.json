@@ -1,0 +1,408 @@
+{
+  "name": "15_9_F_1_C_geosteering_decisions.xlsx",
+  "sha256": "8c0f939a43ac4e828ad2c3de124e90bc181cfa3f311999940c39ef2b812e436a",
+  "size": 1363079,
+  "format": "xlsx",
+  "trajectories": [],
+  "diagnostics": [],
+  "metadata": {
+    "workbook_sheets": [
+      "table",
+      "..",
+      "figure"
+    ],
+    "engineering_tables": {
+      "basic": {},
+      "targets": [],
+      "design_nodes": [],
+      "design_details": [],
+      "survey": [],
+      "target_points": [],
+      "locators": {}
+    }
+  },
+  "text_excerpt": "Geosteering decision log |  |  |  |  |  |  |  | \n |  |  |  |  |  |  |  | \nwell:  |  | 15/9-F-1 C |  |  |  |  |  | \nfield:  |  | Volve |  |  |  |  |  | \nrig/installation:  |  | Mærsk Inspirer |  | KB: | 54,9 m |  |  | \nlogging company:  |  | Baker Hughes Inteq |  | main tool (s): | ZoneTrak G (GR image), LithoTrak (DEN image), AziTrak (azimuthal propagation RES) |  |  | \nsection:  |  | 8 1/2\" |  | well classification | highly deviated water injector/oil producer |  |  | \n |  |  |  |  |  |  |  | \nDecision number | Current depth  |  | Current time and date | Current situation | Decision & reason for decision | Recommended by Petek | Verified by GEOP | WSG\n | m MD | inc / az |  |  |  |  |  | \n1 | 3275 | 79,5 / 40,6 | 2014-03-12T22:35:00 | Entered Hugin at 3229m MD, formation dips indicate possible fault, would like to build  - in order to place the well shallower in stratigraphy, relative to the plan. | Build with 3deg/30m to INC 84 deg and hold at 84 deg until further notice | maleo, marspe | * | tibar\n2 | 3377 | 85 / 39 | 2014-03-13T04:24:00 | Wellpath is now shallower than the plan as a result of steering note #1.  In preparation for drilling across fault F3, we would like to steer down to avoid an extensive exit into overburden. | drop with 3deg/30m to INC 82 and hold until further notice. We have achieved a wellpath shallower than plan, but looking ahead we need to start dropping again to avoid extensive overburden section on crossing fault F3.. Also to prepare for further drop into the F-11 A block where we want to target Lower Hugin down flank. | marspe |  | tibar\n3 | 3423 | 82 / 39.6 | 2014-03-13T06:40:00 | We have drilled through several faults, and in each case are forced to step ‘up’ in stratigraphy (and into what seems to be low resistivity zones). In order to keep drilling down stratigraphy, we would like to drop further. | Drop with max 3deg/30m | marspe |  | tibar\n4 | 3478 | 77.5 | 2014-03-13T09:30:00 | In order to secure a Upper Hugin section in the expected downfaulted block after F3 at ~3502mMD we need to stop dropping for some time. | stop dropping angle and hold at ~77.5deg INC | maleo |  | oft\n5 | 3538 | 77.5 | 2014-03-13T12:00:00 | In order to reach thief zone in F-11 A area we need to start dropping. After passing F-11 A we will try to land in Lower Hugin by building again. | start dropping w max DLS 3deg/30m | maleo |  | oft\n6 | 3656 | 66.5 | 2014-03-13T17:25:00 | We have entered thief zone 3613mMD. In order to land in Lower Hugin and achieve productive interval we need to hold and then start building again. | stop dropping and hold current inclination (~66.0deg)  until further notice. Expectation is to start building at max DLS soon. | marspe |  | oft\n7 | 3685 | 66 | 2014-03-13T18:40:00 | Currently drilling in middle part of thief zone. In order to achieve long slanted productive interval in Lower Hugin we need to start building again. | start building with max DLS 3deg/30m (including planned turn)  | maleo |  | oft\n8 | 3760 | 71 | 2014-03-13T21:55:00 | We would like to make sure that we drill into Lower Hugin and would like to hold at current INC. | hold with current INC (approx.. 71 deg)  | marspe |  | tibar\n9 | 3848 | 71 | 2014-03-14T03:10:00 | According to formation dip interpretation, we are drilling near bed parallel. In order to keep drilling down stratigraphy we would need to drop. | drop with 3deg/30m to INC 69 deg and hold  | marspe |  | tibar\n10 | 4043 | 69 | 2014-03-14T13:15:00 | exited Hugin reservoir at 4004mMD through the main fault (F5) and entered Heather Fm. | set TD at ~4094mMD | maleo |  | oft",
+  "document": {
+    "parser_version": "source-content-2026.11.17.1",
+    "format": "xlsx",
+    "title": "15_9_F_1_C_geosteering_decisions",
+    "source_sha256": "8c0f939a43ac4e828ad2c3de124e90bc181cfa3f311999940c39ef2b812e436a",
+    "metadata": {},
+    "blocks": [
+      {
+        "locator": "sheet:table",
+        "type": "TABLE",
+        "title": "table",
+        "rows": [
+          [
+            "Geosteering decision log",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "well: ",
+            "",
+            "15/9-F-1 C",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "field: ",
+            "",
+            "Volve",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "rig/installation: ",
+            "",
+            "Mærsk Inspirer",
+            "",
+            "KB:",
+            "54,9 m",
+            "",
+            "",
+            ""
+          ],
+          [
+            "logging company: ",
+            "",
+            "Baker Hughes Inteq",
+            "",
+            "main tool (s):",
+            "ZoneTrak G (GR image), LithoTrak (DEN image), AziTrak (azimuthal propagation RES)",
+            "",
+            "",
+            ""
+          ],
+          [
+            "section: ",
+            "",
+            "8 1/2\"",
+            "",
+            "well classification",
+            "highly deviated water injector/oil producer",
+            "",
+            "",
+            ""
+          ],
+          [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "Decision number",
+            "Current depth ",
+            "",
+            "Current time and date",
+            "Current situation",
+            "Decision & reason for decision",
+            "Recommended by Petek",
+            "Verified by GEOP",
+            "WSG"
+          ],
+          [
+            "",
+            "m MD",
+            "inc / az",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            1,
+            3275,
+            "79,5 / 40,6",
+            "2014-03-12T22:35:00",
+            "Entered Hugin at 3229m MD, formation dips indicate possible fault, would like to build  - in order to place the well shallower in stratigraphy, relative to the plan.",
+            "Build with 3deg/30m to INC 84 deg and hold at 84 deg until further notice",
+            "maleo, marspe",
+            "*",
+            "tibar"
+          ],
+          [
+            2,
+            3377,
+            "85 / 39",
+            "2014-03-13T04:24:00",
+            "Wellpath is now shallower than the plan as a result of steering note #1.  In preparation for drilling across fault F3, we would like to steer down to avoid an extensive exit into overburden.",
+            "drop with 3deg/30m to INC 82 and hold until further notice. We have achieved a wellpath shallower than plan, but looking ahead we need to start dropping again to avoid extensive overburden section on crossing fault F3.. Also to prepare for further drop into the F-11 A block where we want to target Lower Hugin down flank.",
+            "marspe",
+            "",
+            "tibar"
+          ],
+          [
+            3,
+            3423,
+            "82 / 39.6",
+            "2014-03-13T06:40:00",
+            "We have drilled through several faults, and in each case are forced to step ‘up’ in stratigraphy (and into what seems to be low resistivity zones). In order to keep drilling down stratigraphy, we would like to drop further.",
+            "Drop with max 3deg/30m",
+            "marspe",
+            "",
+            "tibar"
+          ],
+          [
+            4,
+            3478,
+            77.5,
+            "2014-03-13T09:30:00",
+            "In order to secure a Upper Hugin section in the expected downfaulted block after F3 at ~3502mMD we need to stop dropping for some time.",
+            "stop dropping angle and hold at ~77.5deg INC",
+            "maleo",
+            "",
+            "oft"
+          ],
+          [
+            5,
+            3538,
+            77.5,
+            "2014-03-13T12:00:00",
+            "In order to reach thief zone in F-11 A area we need to start dropping. After passing F-11 A we will try to land in Lower Hugin by building again.",
+            "start dropping w max DLS 3deg/30m",
+            "maleo",
+            "",
+            "oft"
+          ],
+          [
+            6,
+            3656,
+            66.5,
+            "2014-03-13T17:25:00",
+            "We have entered thief zone 3613mMD. In order to land in Lower Hugin and achieve productive interval we need to hold and then start building again.",
+            "stop dropping and hold current inclination (~66.0deg)  until further notice. Expectation is to start building at max DLS soon.",
+            "marspe",
+            "",
+            "oft"
+          ],
+          [
+            7,
+            3685,
+            66,
+            "2014-03-13T18:40:00",
+            "Currently drilling in middle part of thief zone. In order to achieve long slanted productive interval in Lower Hugin we need to start building again.",
+            "start building with max DLS 3deg/30m (including planned turn) ",
+            "maleo",
+            "",
+            "oft"
+          ],
+          [
+            8,
+            3760,
+            71,
+            "2014-03-13T21:55:00",
+            "We would like to make sure that we drill into Lower Hugin and would like to hold at current INC.",
+            "hold with current INC (approx.. 71 deg) ",
+            "marspe",
+            "",
+            "tibar"
+          ],
+          [
+            9,
+            3848,
+            71,
+            "2014-03-14T03:10:00",
+            "According to formation dip interpretation, we are drilling near bed parallel. In order to keep drilling down stratigraphy we would need to drop.",
+            "drop with 3deg/30m to INC 69 deg and hold ",
+            "marspe",
+            "",
+            "tibar"
+          ],
+          [
+            10,
+            4043,
+            69,
+            "2014-03-14T13:15:00",
+            "exited Hugin reservoir at 4004mMD through the main fault (F5) and entered Heather Fm.",
+            "set TD at ~4094mMD",
+            "maleo",
+            "",
+            "oft"
+          ]
+        ],
+        "merges": [
+          {
+            "row": 8,
+            "column": 6,
+            "rowspan": 2,
+            "colspan": 1
+          },
+          {
+            "row": 8,
+            "column": 4,
+            "rowspan": 2,
+            "colspan": 1
+          },
+          {
+            "row": 8,
+            "column": 3,
+            "rowspan": 2,
+            "colspan": 1
+          },
+          {
+            "row": 8,
+            "column": 8,
+            "rowspan": 2,
+            "colspan": 1
+          },
+          {
+            "row": 8,
+            "column": 7,
+            "rowspan": 2,
+            "colspan": 1
+          },
+          {
+            "row": 8,
+            "column": 5,
+            "rowspan": 2,
+            "colspan": 1
+          },
+          {
+            "row": 8,
+            "column": 0,
+            "rowspan": 2,
+            "colspan": 1
+          },
+          {
+            "row": 8,
+            "column": 1,
+            "rowspan": 1,
+            "colspan": 2
+          }
+        ],
+        "header_rows": 0,
+        "semantic_type": "TABLE",
+        "sheet": "table",
+        "formulas": {},
+        "number_formats": {
+          "10:3": "dd/mm/yy\\ h:mm;@",
+          "10:6": "h:mm",
+          "11:3": "dd/mm/yy\\ h:mm;@",
+          "11:6": "h:mm",
+          "12:3": "dd/mm/yy\\ h:mm;@",
+          "12:6": "h:mm",
+          "13:3": "dd/mm/yy\\ h:mm;@",
+          "13:6": "h:mm",
+          "14:3": "dd/mm/yy\\ h:mm;@",
+          "14:6": "h:mm",
+          "15:3": "dd/mm/yy\\ h:mm;@",
+          "15:6": "h:mm",
+          "16:3": "dd/mm/yy\\ h:mm;@",
+          "16:6": "h:mm",
+          "17:3": "dd/mm/yy\\ h:mm;@",
+          "17:6": "h:mm",
+          "18:3": "dd/mm/yy\\ h:mm;@",
+          "19:3": "dd/mm/yy\\ h:mm;@"
+        },
+        "hidden": false,
+        "row_count": 20,
+        "column_count": 9
+      },
+      {
+        "locator": "sheet:..",
+        "type": "TABLE",
+        "title": "..",
+        "rows": [],
+        "merges": [],
+        "header_rows": 0,
+        "semantic_type": "TABLE",
+        "sheet": "..",
+        "formulas": {},
+        "number_formats": {},
+        "hidden": false,
+        "row_count": 0,
+        "column_count": 0
+      },
+      {
+        "locator": "sheet:figure",
+        "type": "TABLE",
+        "title": "figure",
+        "rows": [],
+        "merges": [],
+        "header_rows": 0,
+        "semantic_type": "TABLE",
+        "sheet": "figure",
+        "formulas": {},
+        "number_formats": {},
+        "hidden": false,
+        "row_count": 0,
+        "column_count": 0
+      },
+      {
+        "locator": "figure:figure:xl/media/image1.emf",
+        "type": "FIGURE",
+        "semantic_type": "FIGURE",
+        "title": "figure · 原图",
+        "sheet": "figure",
+        "asset": {
+          "entry": "xl/media/image1.emf",
+          "conversion": null
+        }
+      }
+    ],
+    "warnings": [],
+    "status": "PARSED",
+    "content_sha256": "be2944a13726e0f59c9f0baa3642405ba575fa7cc997c44daa05af0f1159602d"
+  },
+  "engineering": {
+    "source_project": "",
+    "site": "",
+    "block_code": "",
+    "well": "|  | 15/9-F-1 C |  |  |  |  |  |",
+    "wellbore": "",
+    "directory_well": "",
+    "directory_wellbore": "",
+    "outcome_name": "",
+    "series_name": "15_9_F_1_C_geosteering_decisions",
+    "business_revision": "",
+    "phase": "",
+    "trajectory_kind": null,
+    "document_role": "REFERENCE",
+    "entity_kind": "WELL",
+    "usage_state": "HISTORICAL",
+    "parent_wellbore": "",
+    "kickoff_depth_raw": "",
+    "survey_date": null,
+    "extraction_date": null,
+    "conflicts": [],
+    "source_namespace": {
+      "FIELD": "|  | Volve |  |  |  |  |  |"
+    }
+  },
+  "status": "PARSED"
+}

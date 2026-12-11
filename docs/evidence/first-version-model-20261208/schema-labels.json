@@ -1,0 +1,796 @@
+{
+  "descriptions": {
+    "anti_collision_result": [
+      "防碰井对结果",
+      "保存每个井对的距离、分离系数、风险级别及最近点，供结果表、图形和报告共同引用。"
+    ],
+    "anti_collision_task": [
+      "防碰评价任务",
+      "保存参考测斜版本、扫描参数、误差口径和任务状态，确定一次评价的计算边界。"
+    ],
+    "anti_collision_task_well": [
+      "防碰参与井集合",
+      "连接评价任务及参与井版本，避免仅凭当前井眼指针重现历史评价。"
+    ],
+    "data_file": [
+      "原件存储登记",
+      "保存原件名、格式、大小、SHA-256及相对object_key；原件字节在文件存储，不在数据库另存一份。"
+    ],
+    "drilling_account_identifier": [
+      "不可变账号标识",
+      "保存系统生成的登录标识与用户的唯一对应关系，与可修改账号名称分开。"
+    ],
+    "drilling_account_policy": [
+      "账号访问策略",
+      "保存账号等级、强制改密状态、有效期与允许模块。"
+    ],
+    "drilling_alarm": [
+      "工程报警",
+      "保存风险级别、井对与确认处理状态，避免实时告警仅停留在浏览器弹窗。"
+    ],
+    "drilling_block": [
+      "区块",
+      "保存工程层级最上层的地质或开发范围名称及状态。"
+    ],
+    "drilling_center_origin": [
+      "业务来源索引",
+      "统一标识执行成果来自何种任务或资料，供历史聚合查询使用。"
+    ],
+    "drilling_center_report": [
+      "报告成果索引",
+      "登记生成报告的格式、文件、执行来源和状态；不复制原始工程资料。"
+    ],
+    "drilling_connector_run": [
+      "接入执行记录",
+      "记录一次连接器读取的范围、游标、数量及错误。"
+    ],
+    "drilling_data_quality_issue": [
+      "导入异常隔离记录",
+      "保存重复点或非法测点等导入诊断，不构成独立质量管理业务。"
+    ],
+    "drilling_engineering_document": [
+      "工程资料业务身份",
+      "定义某层级下某用途资料的身份，使原件、资料修订和轨迹版本能够关联。"
+    ],
+    "drilling_engineering_document_file": [
+      "工程资料原件版次",
+      "连接资料与原件，保存文件版次、表示格式、使用状态和显示属性。"
+    ],
+    "drilling_engineering_head": [
+      "当前工程成果",
+      "指向资料当前业务修订；发布时与正式轨迹指针共同维护。"
+    ],
+    "drilling_engineering_node": [
+      "工程目录节点",
+      "树目录与工程实体的ID关联、资料类别和状态；业务数据仍以正式实体或轨迹表为准。"
+    ],
+    "drilling_engineering_revision": [
+      "工程成果修订",
+      "保存修订说明、父修订及资料成果版本；不是解析器执行记录。"
+    ],
+    "drilling_engineering_revision_data": [
+      "工程修订与数据版本关系",
+      "将一个设计成果同时关联其节点及明细所属的正式轨迹版本。"
+    ],
+    "drilling_well_group": [
+      "井组",
+      "记录区块下面的井组身份、位置及管理属性；不保存一套井组专用工程算法默认值。"
+    ],
+    "drilling_well_group_member": [
+      "井组成员授权",
+      "限定某用户在井组内的工程访问角色与操作范围。"
+    ],
+    "drilling_well_group_organization": [
+      "井组组织授权",
+      "将井组与部门等组织范围连接，用于数据权限判断。"
+    ],
+    "drilling_well_group_wellbore": [
+      "井组可用井眼关系",
+      "保存井组可引用的井眼及用途，包括邻井共享；此关系不改变井的物理归属。"
+    ],
+    "drilling_incremental_learning": [
+      "模型增量学习策略",
+      "保存基础模型、数据来源、更新参数和自动学习进度。"
+    ],
+    "drilling_maintenance_result": [
+      "维护执行结果",
+      "记录备份或维护等运行操作的状态与输出。"
+    ],
+    "drilling_menu_setting": [
+      "业务菜单设置",
+      "保存业务菜单展示和路由对应设置，配合若依菜单授权。"
+    ],
+    "drilling_neighbor_selection": [
+      "井眼邻井关系",
+      "记录参考井眼到邻井的有向包含或排除关系及版本策略。"
+    ],
+    "drilling_realtime_connector": [
+      "实时数据连接器",
+      "保存接入类型、端点、井眼、参数及凭据引用。"
+    ],
+    "drilling_realtime_ingest_event": [
+      "实时接入事件",
+      "以幂等标识保存原始事件、处理状态及生成版本，支持恢复与去重。"
+    ],
+    "drilling_revoked_session": [
+      "失效会话记录",
+      "保存被撤销会话摘要及过期时间，阻止继续使用已撤销登录。"
+    ],
+    "drilling_role_module": [
+      "角色模块授权",
+      "确定角色的账号等级及可访问业务模块。"
+    ],
+    "drilling_role_policy": [
+      "角色数据策略",
+      "扩展角色在数据范围和业务限制方面的配置。"
+    ],
+    "drilling_schema_version": [
+      "业务结构迁移",
+      "记录数据库迁移版本及执行状态，供启动时检查结构一致性。"
+    ],
+    "drilling_target": [
+      "设计靶区",
+      "按井与靶区名称保存设计几何和容差；圆形、球形及盒体数据保存在geometry_json／tolerance_json，不能把该表解释为实钻入靶表。"
+    ],
+    "drilling_task_event": [
+      "任务事件",
+      "以事件标识处理计算和学习任务回调，避免重复回调重复写入。"
+    ],
+    "drilling_trajectory_head": [
+      "当前轨迹指针",
+      "按井眼和轨迹类别指向当前正式版本；版本列表不是当前指针的替代品。"
+    ],
+    "drilling_trajectory_revision": [
+      "轨迹修订范围",
+      "记录被修改的测深范围和父子版本，供增量计算与恢复，不复制整份原文件。"
+    ],
+    "drilling_trajectory_version": [
+      "正式轨迹版本",
+      "设计与实钻共用的唯一版本头，按井眼和DESIGN／ACTUAL区分；记录来源、版号、质量、坐标参考与配置依据。"
+    ],
+    "drilling_well": [
+      "井",
+      "保存物理井的井号、名称、井口、井型与唯一井组归属；不再另维护重复井目录主表。"
+    ],
+    "drilling_wellbore": [
+      "井眼",
+      "保存分支父子关系、井眼身份、施工状态和坐标／轨迹误差参考。"
+    ],
+    "drilling_workspace_draft": [
+      "工程任务草稿",
+      "保存用户在某井组某任务中的未提交输入与标题。"
+    ],
+    "gen_table": [
+      "代码生成配置",
+      "保存若依开发支撑中的业务表生成配置，不属于钻井工程数据。"
+    ],
+    "gen_table_column": [
+      "代码生成字段配置",
+      "保存开发工具对业务列的映射和显示配置。"
+    ],
+    "model_version": [
+      "预测模型版本",
+      "保存模型来源、框架、文件摘要、指标及激活状态。"
+    ],
+    "prediction_task": [
+      "姿态预测任务",
+      "保存井眼测斜版本、模型版本、预测步长、状态及结果。"
+    ],
+    "sys_config": [
+      "系统参数",
+      "保存通用运行参数，与井组工程误差参数分开。"
+    ],
+    "sys_dept": [
+      "部门",
+      "维护组织树，支持组织管理和数据授权。"
+    ],
+    "sys_dict_data": [
+      "字典数据",
+      "保存可配置枚举值及其显示、排序和状态。"
+    ],
+    "sys_dict_type": [
+      "字典类型",
+      "对通用枚举进行分类，避免界面各自维护不一致的名称。"
+    ],
+    "sys_job": [
+      "定时调度任务",
+      "保存任务分组、执行表达式及状态。"
+    ],
+    "sys_job_log": [
+      "调度执行日志",
+      "记录定时任务执行耗时及异常。"
+    ],
+    "sys_logininfor": [
+      "登录访问记录",
+      "保存登录时间、结果和访问环境。"
+    ],
+    "sys_menu": [
+      "菜单权限",
+      "保存菜单树、路由、图标及操作权限标识。"
+    ],
+    "sys_notice": [
+      "通知公告",
+      "保存工程或系统公告的正文、类型和发布状态。"
+    ],
+    "sys_notice_read": [
+      "公告阅读记录",
+      "保存用户阅读公告的状态，支持未读提醒。"
+    ],
+    "sys_post": [
+      "岗位",
+      "维护岗位定义和排序，用于人员组织管理。"
+    ],
+    "sys_role": [
+      "角色",
+      "保存角色标识、数据范围、排序及状态。"
+    ],
+    "sys_role_dept": [
+      "角色部门范围",
+      "表示自定义数据权限下角色允许访问的部门集合。"
+    ],
+    "sys_role_menu": [
+      "角色菜单授权",
+      "表示角色拥有的菜单及操作权限。"
+    ],
+    "sys_user": [
+      "用户",
+      "保存登录名、显示信息、加盐密码摘要及账号状态。"
+    ],
+    "sys_user_online": [
+      "在线用户",
+      "记录当前会话、登录环境和活跃状态。"
+    ],
+    "sys_user_post": [
+      "用户岗位关系",
+      "支持一个用户关联多个岗位。"
+    ],
+    "sys_user_role": [
+      "用户角色关系",
+      "支持一个用户拥有多个授权角色。"
+    ],
+    "training_dataset": [
+      "模型数据集",
+      "登记模型更新所使用数据文件及数据说明。"
+    ],
+    "training_task": [
+      "学习执行任务",
+      "保留自动增量学习执行、设备、超参数、日志和指标。"
+    ],
+    "training_template": [
+      "模型脚本适配器",
+      "保存推理或增量更新脚本、参数模式及运行路径。"
+    ],
+    "trajectory_plan": [
+      "轨迹再规划任务",
+      "保存实钻起点版本、约束、求解状态、目标值及完整结果。"
+    ],
+    "trajectory_plan_segment": [
+      "再规划分段成果",
+      "保存段长、曲率、端点和工具面，支持独立工程审查。"
+    ],
+    "drilling_wellbore_basic": [
+      "井眼基础数据",
+      "保存清洗后、前端基础数据页使用的业务值；values_json是正式业务记录，不是解析结果缓存。"
+    ],
+    "drilling_formation": [
+      "地层数据",
+      "按井眼保存地层分层、深度、厚度和岩性；相同业务行合并来源，冲突值不静默覆盖。"
+    ],
+    "drilling_bha_run": [
+      "钻具组合",
+      "按井段保存组合类型、传感器距钻头和钻具组合参数，供预测与控制参数取值。"
+    ],
+    "drilling_stabilizer": [
+      "稳定器",
+      "钻具参数的稳定器子表，保存使用井段、序号和尺寸。"
+    ],
+    "drilling_motor": [
+      "螺杆数据",
+      "钻具参数的螺杆子表，保存井段、型号和弯角等系统需要的参数。"
+    ],
+    "drilling_bit": [
+      "钻头数据",
+      "钻具参数的钻头子表，保存井段、尺寸及钻头规格。"
+    ],
+    "drilling_time": [
+      "钻时数据",
+      "保存测深对应的钻时及机械钻速业务值。"
+    ],
+    "drilling_mud_property": [
+      "日钻井液性能",
+      "保存取样时间、井段和钻井液性能，供显示及训练数据匹配。"
+    ],
+    "drilling_daily_log": [
+      "钻井日志",
+      "保存日期、施工时段、井段、工况和本系统需要的钻井过程记录。"
+    ],
+    "drilling_design_node": [
+      "设计轨道节点",
+      "剖面设计节点独立存储，外键绑定正式设计轨迹版本；不会把节点表与明细表分成两个业务版次。"
+    ],
+    "drilling_trajectory_station": [
+      "正式轨迹测点",
+      "保存设计轨道详细数据或实际测斜数据，由所属版本的trajectory_kind区分。"
+    ],
+    "drilling_trajectory_provenance": [
+      "轨迹来源关系",
+      "记录确认根版本、父版本、文件／实时来源及接入计数，连接多源输入和正式版本。"
+    ],
+    "drilling_trajectory_target_point": [
+      "实钻轨迹入靶数据",
+      "保存来源明确给出的实钻入靶位置、姿态与偏差，归属井眼和轨迹版本；不以设计靶心代替实际入靶点。"
+    ],
+    "drilling_file_source": [
+      "文件来源与确认属性",
+      "登记原件来源、用途、层级确认和确认状态；不永久保存完整的正文、清洗数组或表格副本。"
+    ],
+    "drilling_engineering_file_identity": [
+      "文件唯一性约束",
+      "工程目录节点、文件名称、主要用途、版次及内容摘要的约束投影；用于事务中的唯一性保护，不是另一份文件内容。"
+    ],
+    "drilling_mwd_measurement": [
+      "额外随钻测量通道",
+      "只保存钻压、转速、排量等额外测量值及其来源；MD／时间作为连接键，井斜方位和坐标不再重复整份存储。"
+    ],
+    "drilling_import_buffer": [
+      "限时解析缓存",
+      "文件确认前及原件预览时使用，30分钟有效，确认入库后清除，每60秒清理过期内容；不是正式业务库。"
+    ],
+    "drilling_import_manifest": [
+      "解析目录视图",
+      "读取有效缓存中的文档目录，视图没有独立的数据副本。"
+    ],
+    "drilling_import_section": [
+      "解析章节视图",
+      "用JSON_TABLE把有效缓存展开成正文／表格章节，支持分页预览。"
+    ],
+    "drilling_import_candidate": [
+      "解析轨迹候选视图",
+      "用JSON_TABLE展开有效缓存中的轨迹候选，供确认前查看与手工映射。"
+    ],
+    "drilling_training_generation": [
+      "模型训练数据生成结果",
+      "正式训练样本生成结果，按轨迹版本及内容摘要去重；GET不写入，用户生成／刷新时POST保存。"
+    ],
+    "drilling_engineering_config": [
+      "全系统工程统一参数",
+      "六类工程统一参数唯一存储，当前版本为最大config_version；不含well_group_id，不保存按井组分叉的默认值。"
+    ],
+    "drilling_operation_log": [
+      "统一操作日志",
+      "合并请求与业务操作的可回溯记录；不再另设重复审计表，也不用于代替正式工程成果。"
+    ],
+    "drilling_task_run": [
+      "任务执行记录",
+      "保存任务输入引用、执行时配置、状态和正式结果关联；共享输入不再复制完整测点数组。"
+    ],
+    "drilling_collision_profile_block": [
+      "防碰扫描明细分块",
+      "按块键保存压缩剖面，历史扫描与增量计算可复用；不是临时浏览器缓存。"
+    ],
+    "drilling_automation_event": [
+      "工程闭环事件",
+      "持久化新版本、参数变化等控制事件及派发信息，重启后继续处理。"
+    ],
+    "drilling_automation_job": [
+      "工程闭环任务",
+      "记录各阶段执行状态、重试、租约与结果引用，用于可靠派发和恢复。"
+    ],
+    "drilling_automation_pending": [
+      "待处理井眼事件",
+      "合并同井眼尚未派发的输入变化，避免新数据连续到达时重复执行。"
+    ],
+    "drilling_automation_scope": [
+      "闭环依赖范围",
+      "保存参与井眼和邻井关系摘要，判断计算依赖是否变化，不存整份轨迹。"
+    ],
+    "drilling_automation_trigger_state": [
+      "自动触发进度",
+      "记录阶段最后触发的版本、测深和风险等信息，防止重复触发。"
+    ],
+    "drilling_alarm_notification": [
+      "工程报警通知",
+      "保存风险等级跃变所对应的用户通知；算法运行错误不作为工程风险报警写入。"
+    ],
+    "drilling_alarm_notification_read": [
+      "工程报警已读关系",
+      "按通知及用户保存已读时间，与报警本身的工程内容分离。"
+    ],
+    "drilling_alarm_reference_guard": [
+      "工程报警并发控制",
+      "按参考井眼协调并发报警更新，避免同一跃变重复通知。"
+    ],
+    "drilling_realtime_event_identity": [
+      "实时事件稳定标识",
+      "保存来源事件的稳定键和内容摘要，用于乱序、重发与冲突识别。"
+    ],
+    "drilling_account_lock": [
+      "账号锁定记录",
+      "现有账号策略配套表，本次按用户要求不改变用户／角色／数据范围的语义；不属于钻井解析数据。"
+    ],
+    "drilling_role_node": [
+      "角色节点授权",
+      "现有授权模型的节点关系表，本次保持权限语义；不用于文件解析或工程参数存储。"
+    ],
+    "drilling_ui_preference": [
+      "用户界面偏好",
+      "保留的系统偏好表；当前轨迹视图的本地设置不能仅凭该表存在而宣称已跨设备保存。"
+    ]
+  },
+  "labels": {
+    "account_tier": "账号等级",
+    "acknowledged_at": "确认时间",
+    "acknowledged_by": "确认人员",
+    "action": "操作类型",
+    "activated_at": "启用时间",
+    "activated_by": "启用人员",
+    "actor_name": "操作人名称",
+    "alarm_code": "报警编号",
+    "alarm_id": "报警主键",
+    "algorithm_defaults_json": "工程计算默认参数",
+    "applied_at": "应用时间",
+    "applied_by": "应用人员",
+    "archived_at": "归档时间",
+    "archived_by": "归档人员",
+    "azimuth": "方位（°）",
+    "basin": "盆地",
+    "block_code": "区块编码",
+    "block_id": "区块标识",
+    "block_name": "区块名称",
+    "builtin": "是否内置",
+    "business_revision": "原件业务修订号",
+    "business_type": "业务类型",
+    "changed_from_md": "变化起始测深",
+    "changed_to_md": "变化结束测深",
+    "client_ip": "客户端地址",
+    "config_json": "配置内容",
+    "config_snapshot_json": "该版本执行时采用的配置值",
+    "config_version": "配置版本",
+    "confirmed_at": "人工确认时间",
+    "confirmed_json": "文件用途、层级和发布选择等确认属性，不保存完整轨迹数组",
+    "connector_id": "连接器标识",
+    "connector_name": "连接器名称",
+    "connector_type": "接入类型",
+    "constraint_json": "工程约束快照",
+    "content_sha256": "内容SHA-256摘要",
+    "content_type": "内容媒体类型",
+    "coordinate_system": "坐标体系",
+    "create_by": "创建人员",
+    "create_time": "创建时间",
+    "credential_ref": "凭据引用",
+    "current_level": "当前风险等级",
+    "current_survey_version_id": "起始实钻版本",
+    "cursor_json": "接入游标",
+    "curvature": "空间曲率",
+    "data_label": "数据说明",
+    "dataset_id": "数据集标识",
+    "dataset_name": "数据集名称",
+    "dept_id": "部门标识",
+    "description": "说明",
+    "detail_json": "业务详情",
+    "device": "计算设备",
+    "diagnostics_json": "解析期间诊断；随临时解析内容清除",
+    "document_file_id": "资料文件关联主键",
+    "document_id": "工程资料标识",
+    "document_key": "资料唯一键",
+    "document_role": "资料用途",
+    "document_title": "资料标题",
+    "dogleg": "狗腿度（按系统单位及基长换算）",
+    "duration_ms": "执行毫秒数",
+    "east": "计算坐标东分量（m；前端按井口参考显示位移）",
+    "edition_no": "版本版次",
+    "end_east": "末点东坐标",
+    "end_md": "结束测深",
+    "end_north": "末点北坐标",
+    "end_tvd": "末点垂深",
+    "endpoint_uri": "数据源端点",
+    "engineering_status": "施工状态",
+    "entity_kind": "工程实体类别",
+    "error_message": "错误说明",
+    "error_model": "不确定性模型",
+    "evaluation_mode": "评价模式",
+    "event_id": "事件标识",
+    "event_json": "事件内容",
+    "event_key": "事件唯一键",
+    "event_type": "事件类型",
+    "execution_id": "执行标识",
+    "expires_at": "到期时间",
+    "external_task_id": "外部任务标识",
+    "extraction_id": "解析结果标识",
+    "file_category": "文件类别",
+    "file_id": "文件标识",
+    "file_label": "文件说明",
+    "file_size": "文件字节数",
+    "finish_time": "完成时间",
+    "finished_at": "完成时间",
+    "format": "输出格式",
+    "framework": "模型框架",
+    "geometry_json": "目标几何信息",
+    "horizontal_distance": "水平距离",
+    "hyperparam_schema_json": "参数结构定义",
+    "hyperparams_json": "学习超参数",
+    "idempotency_key": "幂等键",
+    "identifier": "不可变账号标识",
+    "import_mode": "导入方式",
+    "import_status": "导入状态",
+    "inclination": "井斜（°）",
+    "included": "是否纳入邻井",
+    "input_file_id": "输入文件标识",
+    "input_json": "完整输入",
+    "input_summary_json": "输入摘要",
+    "is_current": "版本头的内部辅助标志（当前选择以trajectory_head为准）",
+    "is_template": "是否模板",
+    "issue_id": "异常记录标识",
+    "issue_type": "异常类型",
+    "label": "展示名称",
+    "last_callback_at": "最近回调时间",
+    "last_error": "最近错误",
+    "last_heartbeat": "最近心跳",
+    "locator": "来源表格或段落位置",
+    "log_stream_key": "日志流索引",
+    "magnetic_declination": "磁偏角",
+    "manifest_json": "文件清单",
+    "max_md": "末点测深",
+    "md": "测深（m）",
+    "menu_id": "菜单标识",
+    "meridian_convergence": "子午线收敛角",
+    "message": "处理消息",
+    "metadata_json": "实体扩展或来源属性；文件来源中大解析数组按缓存期限清除",
+    "metrics_json": "模型评价指标",
+    "min_distance": "最小中心距",
+    "model_artifact_sha256": "模型文件摘要",
+    "model_artifact_size_bytes": "模型文件字节数",
+    "model_artifact_uri": "模型文件位置",
+    "model_name": "模型名称",
+    "model_version": "模型版本号",
+    "model_version_id": "模型版本标识",
+    "module_key": "功能模块标识",
+    "modules_json": "授权模块集合",
+    "must_change_password": "是否必须修改密码",
+    "neighbor_md": "邻井最近点测深",
+    "neighbor_well_id": "邻井标识",
+    "neighbor_wellbore_id": "邻井井眼标识",
+    "node_code": "目录编码",
+    "node_id": "目录节点标识",
+    "node_key": "目录唯一键",
+    "node_name": "目录名称",
+    "node_type": "目录节点类型",
+    "normal_distance": "法向距离",
+    "north": "计算坐标北分量（m；前端按井口参考显示位移）",
+    "notes": "备注",
+    "object_key": "文件存储相对对象键",
+    "objective_value": "待钻长度目标值",
+    "operator_name": "操作人名称",
+    "origin_key": "来源唯一键",
+    "origin_type": "来源类型",
+    "original_name": "原文件名称",
+    "outcome": "执行结论",
+    "outcome_name": "工程成果名称",
+    "owner_user_id": "所属用户",
+    "parent_file_id": "父文件版本",
+    "parent_id": "父节点标识",
+    "parent_revision_id": "父业务修订",
+    "parent_version_id": "父测斜版本",
+    "parent_wellbore_id": "父井眼标识",
+    "parse_status": "解析状态",
+    "payload_json": "业务载荷",
+    "phase": "工程阶段",
+    "pinned_version_id": "固定轨迹版本",
+    "plan_id": "再规划任务标识",
+    "policy_json": "授权策略",
+    "prediction_id": "预测任务标识",
+    "prediction_step": "预测步长",
+    "previous_level": "上次风险等级",
+    "properties_json": "工程属性",
+    "purpose": "引用用途",
+    "quality_status": "数据可计算状态",
+    "quality_summary_json": "导入诊断摘要",
+    "raw_event_json": "原始接入事件",
+    "raw_json": "原始测点内容",
+    "received_time": "接收时间",
+    "record_count": "记录数量",
+    "reference_id": "参考对象标识",
+    "reference_json": "坐标、测量与误差参考；不保存设计节点及明细重复数组",
+    "reference_md": "参考井最近点测深",
+    "reference_survey_version_id": "参考测斜版本",
+    "reference_well_id": "参考井标识",
+    "reference_wellbore_id": "参考井眼标识",
+    "report_id": "报告标识",
+    "report_type": "报告类型",
+    "representation_format": "资料表示格式",
+    "request_id": "请求标识",
+    "resolution_note": "处理说明",
+    "resolved_at": "处理完成时间",
+    "resolved_by": "处理人员",
+    "resolved_time": "处理时间",
+    "resource_id": "资源标识",
+    "resource_type": "资源类型",
+    "result_id": "结果主键",
+    "result_json": "完整计算结果",
+    "result_summary_json": "计算摘要",
+    "review_note": "确认说明",
+    "reviewed_at": "复核时间",
+    "reviewed_by": "复核人员",
+    "revision_id": "业务修订标识",
+    "revision_key": "修订唯一键",
+    "revision_note": "修订说明",
+    "revision_type": "续接或复测类型",
+    "revoked_at": "撤销时间",
+    "revoked_by": "撤销人员",
+    "risk_level": "风险等级",
+    "role": "工程访问角色",
+    "role_code": "角色编码",
+    "role_id": "角色标识",
+    "route_path": "页面路由",
+    "row_version": "并发修订计数",
+    "rule_snapshot_json": "生效规则快照",
+    "run_id": "接入执行标识",
+    "runtime_path": "脚本运行位置",
+    "scan_step": "扫描测深间隔",
+    "schema_json": "数据结构定义",
+    "script_name": "适配器文件名",
+    "script_sha256": "脚本摘要",
+    "segment_length": "井段长度",
+    "segment_no": "井段序号",
+    "session_key": "会话撤销摘要",
+    "severity": "异常级别",
+    "sf": "分离系数",
+    "sf_k": "不确定性放大系数",
+    "sha256": "文件SHA-256摘要",
+    "sliding_ratio": "滑动钻进建议比例",
+    "snapshot_json": "执行时不可变快照",
+    "solver": "求解方法",
+    "source_date": "原件日期",
+    "source_file_id": "来源文件标识",
+    "source_format": "来源格式",
+    "source_id": "来源文档标识",
+    "source_key": "来源唯一键",
+    "source_locator": "原始表格位置",
+    "source_name": "来源名称",
+    "source_path": "原件内部定位名称／安全相对路径，不是上传者电脑绝对路径",
+    "source_timestamp": "来源时间戳",
+    "start_east": "起点东坐标",
+    "start_md": "起始测深",
+    "start_north": "起点北坐标",
+    "start_tvd": "起点垂深",
+    "started_at": "开始时间",
+    "state_json": "接入状态",
+    "station_id": "测点主键",
+    "status": "状态",
+    "status_message": "状态说明",
+    "summary_json": "修订或执行摘要",
+    "survey_version_id": "正式轨迹版本标识（现表主键名）",
+    "target_id": "目标标识",
+    "target_name": "目标名称",
+    "target_type": "点靶或目标盒",
+    "task_code": "任务编码",
+    "task_id": "任务标识",
+    "task_type": "任务类别",
+    "template_id": "适配脚本标识",
+    "template_name": "适配脚本名称",
+    "terminal_error": "终点位置误差",
+    "threshold_json": "风险阈值",
+    "title": "标题",
+    "tolerance_json": "中靶容差",
+    "toolface": "工具面角",
+    "training_task_id": "学习任务标识",
+    "trajectory_kind": "实钻或设计用途",
+    "tvd": "垂深（m）",
+    "update_by": "更新人员",
+    "update_time": "更新时间",
+    "usage_state": "资料使用状态",
+    "user_id": "用户标识",
+    "valid_from": "账号有效开始时间",
+    "valid_until": "账号有效结束时间",
+    "version_code": "来源版本编码",
+    "version_no": "轨迹头内部序号（正式展示采用trajectory_version_no）",
+    "version_policy": "邻井版本采用策略",
+    "well_code": "井号",
+    "well_id": "井标识",
+    "well_name": "井名",
+    "well_type": "井别",
+    "wellbore_code": "井眼编码",
+    "wellbore_id": "井眼标识",
+    "wellbore_name": "井眼名称",
+    "wellhead_e": "井口东坐标",
+    "wellhead_n": "井口北坐标",
+    "wellhead_tvd": "井口垂深",
+    "accepted_events": "接受的实时事件数",
+    "acknowledged_count": "已确认接收数",
+    "attempts": "重试次数",
+    "authorized_user": "授权使用者",
+    "available_at": "下次可执行时间",
+    "backfill_count": "补拉记录数",
+    "block_key": "防碰明细块内容键",
+    "completeness_ratio": "收发对账完整率",
+    "confirmed_by": "确认人员",
+    "construction_status": "施工状态",
+    "created_at": "创建时间",
+    "data_json": "正式训练生成结果",
+    "dispatched": "已派发标志",
+    "display_name": "显示名称",
+    "document_json": "限时缓存中的原件结构",
+    "duplicate_count": "重复记录数",
+    "eligible": "是否具备使用条件",
+    "enabled": "是否启用",
+    "file_name": "文件名称",
+    "first_seen_at": "首次接收时间",
+    "generation_id": "训练生成结果编号",
+    "high_count": "高风险记录数",
+    "invalid_count": "非法记录数",
+    "isolated_count": "隔离记录数",
+    "job_id": "自动任务编号",
+    "last_fired_at": "最后触发时间",
+    "last_level": "最后风险等级",
+    "last_md": "最后测深",
+    "latency_avg_ms": "平均接入延迟（ms）",
+    "latency_p50_ms": "接入延迟中位数（ms）",
+    "latency_p95_ms": "接入延迟95分位（ms）",
+    "lease_until": "执行租约截止时间",
+    "legacy_key": "结构调整时的原日志唯一键",
+    "location": "地理位置",
+    "locked_at": "锁定时间",
+    "locked_by": "锁定人员",
+    "log_id": "日志编号",
+    "measurement_id": "额外测量记录编号",
+    "memory_end_bytes": "结束内存（byte）",
+    "memory_growth_ratio": "内存增长比例",
+    "memory_start_bytes": "起始内存（byte）",
+    "neighbor_trajectory_kind": "邻井轨迹类别",
+    "node_order": "设计节点顺序",
+    "notification_id": "通知编号",
+    "observed_at": "测量时间",
+    "owner": "所有者",
+    "parse_id": "限时缓存解析标识",
+    "parse_success_ratio": "报文解析成功率",
+    "parsed_count": "解析成功记录数",
+    "parser_version": "解析器版本",
+    "payload": "业务载荷",
+    "preferences": "用户偏好内容",
+    "provenance_kind": "来源类型",
+    "province": "所属省区",
+    "read_at": "已读时间",
+    "received_count": "接收记录数",
+    "reconnect_count": "重连次数",
+    "record_id": "正式业务行编号",
+    "record_json": "本表清洗后的正式业务字段",
+    "record_sha256": "记录内容摘要",
+    "relations_hash": "参与井眼关系摘要",
+    "remark": "备注",
+    "retention_until": "保留截止时间",
+    "root_version_id": "已确认根轨迹版本",
+    "row_count": "生成行数",
+    "row_order": "本井眼业务行顺序",
+    "run_lease_until": "接入任务租约截止时间",
+    "run_owner": "接入任务执行者",
+    "scope_hash": "依赖范围摘要",
+    "section_id": "限时缓存章节标识",
+    "section_order": "章节顺序",
+    "semantic_type": "内容业务类型",
+    "sent_count": "发送记录数",
+    "source": "日志或数据来源类别",
+    "source_reference": "外部来源定位",
+    "source_row": "原件行号",
+    "source_time_skew_ms": "来源时间偏差（ms）",
+    "stage": "闭环执行阶段",
+    "station_count": "测点数量",
+    "structural_position": "构造位置",
+    "target_no": "靶点编号",
+    "target_point_id": "实钻入靶记录编号",
+    "timing_json": "分阶段耗时（ms或字段注明单位）",
+    "timings_json": "分阶段耗时（ms或字段注明单位）",
+    "tolerance": "容差",
+    "trajectories_json": "限时缓存中的轨迹候选",
+    "trajectory_scope": "参与评价的轨迹类别",
+    "trajectory_version_no": "井眼内正式轨迹版号",
+    "transition_type": "风险等级变化类型",
+    "triggered": "是否已触发",
+    "units_json": "测量通道单位",
+    "updated_at": "更新时间",
+    "valid_count": "有效生成行数",
+    "values_json": "清洗后的正式业务值",
+    "well_group_code": "井组编码",
+    "well_group_id": "井组标识",
+    "well_group_name": "井组名称"
+  }
+}

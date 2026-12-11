@@ -1,0 +1,53 @@
+........................................................................ [ 63%]
+.........................................                                [100%]
+=============================== warnings summary ===============================
+algorithm-server/.venv/lib/python3.15/site-packages/fastapi/testclient.py:1
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/.venv/lib/python3.15/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+algorithm-server/app/main.py:94
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/main.py:94: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+algorithm-server/.venv/lib/python3.15/site-packages/fastapi/applications.py:4723
+algorithm-server/.venv/lib/python3.15/site-packages/fastapi/applications.py:4723
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/.venv/lib/python3.15/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+algorithm-server/app/main.py:105
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/app/main.py:105: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+algorithm-server/tests/test_source_roundtrip.py::test_pdf_table_export_replaces_searchable_values_and_retains_other_report_content
+algorithm-server/tests/test_source_roundtrip.py::test_pdf_table_export_replaces_searchable_values_and_retains_other_report_content
+  <frozen importlib._bootstrap>:549: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+algorithm-server/tests/test_source_roundtrip.py::test_pdf_table_export_replaces_searchable_values_and_retains_other_report_content
+algorithm-server/tests/test_source_roundtrip.py::test_pdf_table_export_replaces_searchable_values_and_retains_other_report_content
+  <frozen importlib._bootstrap>:549: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+algorithm-server/tests/test_source_roundtrip.py::test_pdf_table_export_replaces_searchable_values_and_retains_other_report_content
+  <frozen importlib._bootstrap>:549: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+algorithm-server/tests/test_source_roundtrip.py::test_pdf_table_export_replaces_searchable_values_and_retains_other_report_content
+  /Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/algorithm-server/.venv/lib/python3.15/site-packages/pymupdf/__init__.py:470: DeprecationWarning: 'typing.ByteString' and 'collections.abc.ByteString' are deprecated and slated for removal in Python 3.17
+    ByteString = typing.ByteString
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+113 passed, 11 warnings in 114.91s (0:01:54)
+<sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

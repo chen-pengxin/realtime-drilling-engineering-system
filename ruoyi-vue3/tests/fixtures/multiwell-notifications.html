@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>多井通知交互验证</title>
+<style>body{font:16px sans-serif;padding:24px}button{margin:10px;padding:12px}output{display:block;margin:10px;white-space:pre-wrap}</style>
+<div id="app"></div><script type="module">
+import {createApp,h,ref} from 'vue'
+import {createPinia} from 'pinia'
+import {createRouter,createMemoryHistory} from 'vue-router'
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+import request from '../../src/utils/request.js'
+import Monitor from '../../src/views/drilling/layout/RealtimeMonitor.vue'
+import useUserStore from '../../src/store/modules/user.js'
+import {useDrillingContext} from '../../src/views/drilling/composables/useDrillingContext.js'
+// Only this fixture substitutes transport. Production Monitor, batching,
+// sound generation, acknowledgement and SSE parsing execute unchanged.
+const inbox=[],receipts=ref([]),metrics=ref({popupMs:null,soundMs:null,oscillators:0}),encoder=new TextEncoder()
+let controller,started=0,nextId=1
+const originalFetch=window.fetch.bind(window)
+window.fetch=(url,options)=>String(url).includes('/automation/events')?Promise.resolve(new Response(new ReadableStream({start(c){controller=c},cancel(){controller=null}}),{headers:{'Content-Type':'text/event-stream'}})):originalFetch(url,options)
+request.defaults.adapter=async config=>{
+ let data={}
+ if(config.url.split('?')[0].endsWith('/notifications'))data={items:inbox.filter(row=>!receipts.value.some(r=>r.id===row.notification_id)),total:inbox.filter(row=>!receipts.value.some(r=>r.id===row.notification_id)).length,pending_risk_evaluations:0}
+ if(config.url.endsWith('/notifications/read-batch')){
+  const field=Number(config.url.match(/well-groups\/(\d+)/)[1]),body=typeof config.data==='string'?JSON.parse(config.data):config.data
+  for(const id of body.ids){if(!inbox.some(row=>row.notification_id===id&&row.well_group_id===field))throw Error('通知井组不匹配');receipts.value.push({field,id})}
+  data={read:true}
+ }
+ return {data,status:200,statusText:'OK',headers:{},config,request:{responseType:''}}
+}
+const Audio=window.AudioContext||window.webkitAudioContext
+if(Audio)window.AudioContext=class extends Audio{
+ createOscillator(){const node=super.createOscillator(),start=node.start.bind(node);node.start=(...args)=>{if(started){metrics.value.soundMs=+(performance.now()-started).toFixed(2);metrics.value.oscillators++}return start(...args)};return node}
+}
+new MutationObserver(()=>{if(started&&metrics.value.popupMs==null&&document.querySelector('.risk-notification-dialog'))metrics.value.popupMs=+(performance.now()-started).toFixed(2)}).observe(document.body,{childList:true,subtree:true})
+function send(resolved=false){
+ started=performance.now();metrics.value={popupMs:null,soundMs:null,oscillators:0}
+ for(const [field,bore,code] of [[901,11,'ANTI_COLLISION_RISK'],[901,12,'PREDICTED_COLLISION'],[902,21,'DEVIATION_REPLANNING']]){
+  const row={notification_id:nextId++,well_group_id:field,well_group_name:field===901?'场景F验证井组':'场景D验证井组',reference_wellbore_id:bore,reference_name:`验证井眼${bore}`,neighbor_wellbore_id:99,neighbor_name:'验证邻井',alarm_code:code,evaluation_scope:code==='ANTI_COLLISION_RISK'?'ACTUAL':'PREDICTED',transition_type:resolved?'RESOLVED':'UPGRADE',current_level:resolved?'BLUE':'RED',latest_status:resolved?'RESOLVED':'OPEN',popup_requested:true,sound_requested:true,message:resolved?'风险解除':'分离系数低于限值'}
+  inbox.push(row);controller.enqueue(encoder.encode(`event: alarm\nid: ${row.notification_id}\ndata: ${JSON.stringify(row)}\n\n`))
+ }
+}
+const pinia=createPinia(),router=createRouter({history:createMemoryHistory(),routes:[{path:'/:pathMatch(.*)*',component:{render:()=>null}}]})
+await router.push('/verification')
+const app=createApp({setup(){const user=useUserStore();user.id='fixture';user.permissions=['*:*:*'];useDrillingContext().wellGroupId.value=901;return()=>h('main',[h('h1','多井通知验证'),h('button',{onClick:()=>send()},'触发 F 两井与 D 一井风险跃变'),h('button',{onClick:()=>send(true)},'触发三井风险解除'),h('output',{'data-testid':'latency'},JSON.stringify(metrics.value)),h('output',{'data-testid':'receipts'},JSON.stringify(receipts.value)),h(Monitor)])}})
+app.use(pinia).use(router).use(ElementPlus).mount('#app')
+</script></html>

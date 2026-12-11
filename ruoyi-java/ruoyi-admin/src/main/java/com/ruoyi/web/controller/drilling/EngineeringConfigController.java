@@ -10,9 +10,11 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import com.alibaba.fastjson.JSON;
@@ -64,16 +66,36 @@ public class EngineeringConfigController
         return engineeringConfigs.save(defaults,version,currentUserName());
     }
 
+    @PatchMapping
+    @RequiresPermissions("drilling:wellGroup:config")
+    @Transactional
+    public Map<String,Object> patch(@RequestBody Map<String,Object> body){
+        String section=String.valueOf(body.get("section"));
+        if(!(body.get("algorithmDefaultsPatch") instanceof Map<?,?> raw))throw new IllegalArgumentException("配置修改须为对象");
+        var patch=SourceRegistryController.obj(raw);
+        var candidate=EngineeringConfigPatch.apply(engineeringConfigs.current().get("algorithm_defaults_json"),section,patch);
+        var defaults=DrillingAlgorithmDefaults.merged(candidate);
+        validateAlgorithmDefaults(defaults);validateComputationChange(defaults);
+        var expected=body.get("engineeringConfigVersion");
+        return engineeringConfigs.savePatch(section,patch,expected==null?null:Long.valueOf(expected.toString()),currentUserName());
+    }
+
     @PutMapping("/{version}/activate")
     @RequiresPermissions("drilling:wellGroup:config")
     @Transactional
-    public Map<String, Object> activate(@PathVariable Integer version)
+    public Map<String, Object> activate(@PathVariable Integer version,@RequestParam String section)
     {
 
         var saved=jdbc.queryForMap("SELECT algorithm_defaults_json FROM drilling_engineering_config WHERE config_version=?",version);
-        var defaults=DrillingAlgorithmDefaults.merged(saved.get("algorithm_defaults_json"));
+        var selected=DrillingAlgorithmDefaults.merged(saved.get("algorithm_defaults_json"));
+        var keys=EngineeringConfigPatch.SECTIONS.get(section);
+        if(keys==null)throw new IllegalArgumentException("未知配置栏目");
+        var patch=new java.util.LinkedHashMap<String,Object>();
+        patch.put("$remove",keys.stream().map(java.util.List::of).toList());
+        for(String key:keys)if(selected.containsKey(key))patch.put(key,selected.get(key));
+        var defaults=DrillingAlgorithmDefaults.merged(EngineeringConfigPatch.apply(engineeringConfigs.current().get("algorithm_defaults_json"),section,patch));
         validateAlgorithmDefaults(defaults);validateComputationChange(defaults);
-        return engineeringConfigs.save(defaults,((Number)engineeringConfigs.current().get("config_version")).longValue(),currentUserName());
+        return engineeringConfigs.savePatch(section,patch,((Number)engineeringConfigs.current().get("config_version")).longValue(),currentUserName());
     }
 
     @DeleteMapping("/{version}")
@@ -88,9 +110,10 @@ public class EngineeringConfigController
     private String currentUserName() { return ShiroUtils.getLoginName(); }
 
     private void validateComputationChange(Map<String,Object> defaults){
-        if(EngineeringComputationConfig.matches(engineeringConfigs.defaults(),defaults,null))return;
-        nativeEngine.validate(defaults);
-        validatePredictionResources(defaults);
+        var before=engineeringConfigs.defaults();
+        if(!EngineeringComputationConfig.matches(before,defaults,"COLLISION")
+            ||!EngineeringComputationConfig.matches(before,defaults,"SURVEY"))nativeEngine.validate(defaults);
+        if(!EngineeringComputationConfig.matches(before,defaults,"PREDICTION"))validatePredictionResources(defaults);
     }
 
     private void validatePredictionResources(Map<String, Object> defaults)
@@ -173,7 +196,7 @@ public class EngineeringConfigController
             nonNegative(error,"sigmaPaM",0.0);
             nonNegative(error,"referenceDiameterM",0.0);
             nonNegative(error,"neighborDiameterM",0.0);
-            if(!List.of("closest","normal_plane","horizontal_plane").contains(String.valueOf(defaultIfNull(error.get("distanceMethod"),"closest"))))
+            if(!List.of("all","closest","normal_plane","horizontal_plane").contains(String.valueOf(defaultIfNull(error.get("distanceMethod"),"all"))))
                 throw new IllegalArgumentException("未知中心距关系");
             if(!List.of("auto","legacy","pedal_curve","ellipsoid_distance","ecou","major_axis").contains(String.valueOf(defaultIfNull(error.get("radiusMethod"),"auto"))))
                 throw new IllegalArgumentException("未知不确定性半径方法");

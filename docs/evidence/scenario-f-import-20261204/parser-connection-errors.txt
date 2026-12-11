@@ -1,0 +1,14 @@
+13:58:46.318 [http-nio-8080-exec-25] ERROR c.r.f.w.e.GlobalExceptionHandler - [handleRuntimeException,88] - 请求地址'/api/drilling/fields/67/registry/sources',发生未知异常.
+java.lang.IllegalStateException: 文档解析服务不可用
+	at com.ruoyi.web.controller.drilling.NativeEngineSupport.inspect(NativeEngineSupport.java:182)
+Caused by: java.io.IOException: HTTP/1.1 header parser received no bytes
+	at com.ruoyi.web.controller.drilling.NativeEngineSupport.inspect(NativeEngineSupport.java:172)
+Caused by: java.io.IOException: HTTP/1.1 header parser received no bytes
+Caused by: java.net.SocketException: Connection reset
+14:03:55.797 [http-nio-8080-exec-1] ERROR c.r.f.w.e.GlobalExceptionHandler - [handleRuntimeException,88] - 请求地址'/api/drilling/fields/67/registry/sources',发生未知异常.
+java.lang.IllegalStateException: 文档解析服务不可用
+	at com.ruoyi.web.controller.drilling.NativeEngineSupport.inspect(NativeEngineSupport.java:182)
+Caused by: java.io.IOException: HTTP/1.1 header parser received no bytes
+	at com.ruoyi.web.controller.drilling.NativeEngineSupport.inspect(NativeEngineSupport.java:172)
+Caused by: java.io.IOException: HTTP/1.1 header parser received no bytes
+Caused by: java.net.SocketException: Connection reset

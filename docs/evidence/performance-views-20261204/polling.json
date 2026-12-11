@@ -1,0 +1,20 @@
+{
+  "durationSeconds": 24,
+  "requests": [
+    "/dev-api/api/drilling/fields/67/automation/latest",
+    "/dev-api/api/drilling/fields/67/registry/wellbores",
+    "/dev-api/api/drilling/fields/67/registry/wellbores/643/neighbors",
+    "/dev-api/api/drilling/fields/67/registry/engine-confirmation",
+    "/dev-api/api/drilling/fields/67/registry/wellbores/643/versions",
+    "/dev-api/api/drilling/fields/67/library/wellbores/643/targets",
+    "/dev-api/api/drilling/fields/67/automation/latest",
+    "/dev-api/api/drilling/fields/67/registry/wellbores",
+    "/dev-api/api/drilling/fields/67/registry/wellbores/643/neighbors",
+    "/dev-api/api/drilling/fields/67/registry/engine-confirmation",
+    "/dev-api/api/drilling/fields/67/registry/wellbores/643/versions",
+    "/dev-api/api/drilling/fields/67/library/wellbores/643/targets",
+    "/dev-api/api/drilling/fields/67/automation/latest"
+  ],
+  "trajectoryDetailRequests": 0,
+  "redraws": 1
+}

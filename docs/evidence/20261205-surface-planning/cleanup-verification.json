@@ -1,0 +1,50 @@
+{
+  "deleted": {
+    "trajectory_plan_segment": 3,
+    "trajectory_plan_collision_design": 2,
+    "drilling_center_snapshot": 2,
+    "drilling_center_execution": 2,
+    "trajectory_plan": 2,
+    "drilling_target": 2,
+    "drilling_system_audit": 13
+  },
+  "remaining": {
+    "plans": 0,
+    "targets": 0,
+    "segments": 0,
+    "collision_designs": 0,
+    "executions": 0,
+    "snapshots": 0,
+    "test_system_audit": 0
+  },
+  "draftRestored": true,
+  "protectedBefore": {
+    "wellbores": {
+      "count": 407,
+      "sha256": "cc3ceb59feee1f1a4d98a7adc0d0120635f7643f172d166daf68d65dbeb4cc80"
+    },
+    "trajectory_heads": {
+      "count": 694,
+      "sha256": "686d9c527ec54ceb6b6bb697f33f6eaa2180f5f85b3cc1dc25fbe6c59ea61946"
+    },
+    "stations_count": {
+      "count": 1,
+      "sha256": "4cb9e27bcd95b320220a68cd90aaf5f130948c76f1a7085b66990968f9bfb3c5"
+    }
+  },
+  "protectedAfter": {
+    "wellbores": {
+      "count": 407,
+      "sha256": "cc3ceb59feee1f1a4d98a7adc0d0120635f7643f172d166daf68d65dbeb4cc80"
+    },
+    "trajectory_heads": {
+      "count": 694,
+      "sha256": "686d9c527ec54ceb6b6bb697f33f6eaa2180f5f85b3cc1dc25fbe6c59ea61946"
+    },
+    "stations_count": {
+      "count": 1,
+      "sha256": "4cb9e27bcd95b320220a68cd90aaf5f130948c76f1a7085b66990968f9bfb3c5"
+    }
+  },
+  "sourceDataUnchanged": true
+}

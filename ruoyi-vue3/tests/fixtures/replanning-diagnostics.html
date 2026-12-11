@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>再规划结果隔离回归</title>
+<style>body{margin:16px;background:#f5f7fa;font-family:Arial,sans-serif}header{display:flex;gap:12px;align-items:center;margin-bottom:16px}.panel{padding:16px;background:white;border:1px solid #ddd}.trajectory-plot{height:280px}button{padding:6px 12px}</style>
+<div id="app"></div>
+<script type="module">
+import {createApp,h,ref,computed} from 'vue'
+import {createPinia} from 'pinia'
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+import Diagnostics from '/src/views/drilling/tasks/replanning/ReplanningDiagnostics.vue'
+import Tables from '/src/views/drilling/tasks/replanning/ReplanningDesignTables.vue'
+import Plot from '/src/components/TrajectoryPlot/index.vue'
+import {canPublishPlanningResult,planningStopReason} from '/src/utils/replanningDiagnostics.js'
+import request from '/src/utils/request.js'
+import {targetPlaneIntersection} from '/src/utils/targetRegions.js'
+
+// In-memory fixtures only: no request can reach the business database.
+request.defaults.adapter=async()=>{throw Error('隔离回归禁止访问业务接口')}
+const trajectory=Array.from({length:11},(_,i)=>({md:100+i*3,north:i*.8,east:i*.4,tvd:100+i*2.8,inclination:18+i*.2,azimuth:26,segment:1,dogleg_deg_per_30m:2}))
+const details=[{constraint:'靶心距离',actual:12.471,limit:.5,relation:'≤',unit:'m',passed:false},{constraint:'最大狗腿度',actual:2,limit:6,relation:'≤',unit:'°/30m',passed:true},{constraint:'最小分离系数',actual:1.21,limit:1.5,relation:'>',unit:'',passed:false},{constraint:'最小中心距',actual:4.1,limit:5,relation:'>',unit:'m',passed:false}]
+const base={status:'INFEASIBLE',solver:'ALL',selected_solver:'SLSQP_ECI',feasible_solution:false,solver_converged:false,stop_reason:'NO_FEASIBLE_INITIAL_POINT',total_length:30,target_error:12.471,iterations:0,trajectory,segments:[{segment:1,type:'圆弧',start_md:100,end_md:130,length:30,dogleg:2,constraint_status:'FAIL'}],constraint_violations:['靶心距离不满足（实际 12.471 m，要求 ≤ 0.5 m）','最小分离系数不满足（实际 1.21，要求 > 1.5）','最小中心距不满足（实际 4.1 m，要求 > 5 m）'],diagnostics:{constraints:details,solver_messages:['Positive directional derivative for linesearch'],algorithms:[{solver:'SLSQP_ECI',status:'INFEASIBLE',stop_reason:'NO_FEASIBLE_INITIAL_POINT',candidate_available:true,failure_reasons:['可行初值搜索未通过约束核验']},{solver:'SLSQP',status:'INFEASIBLE',stop_reason:'ITERATION_LIMIT',candidate_available:true,failure_reasons:['靶心距离超限']},{solver:'COBYLA',status:'FAILED',stop_reason:'SOLVER_ERROR',candidate_available:false,failure_reasons:['factorization of constraint Jacobian failed']},{solver:'COBYQA',status:'TIMEOUT',stop_reason:'MAX_WAIT_SECONDS',candidate_available:false,failure_reasons:['达到统一等待上限，未返回候选']}]}}
+const cases={
+ infeasible:base,
+ timeout:{...base,status:'TIMEOUT',stop_reason:'MAX_WAIT_SECONDS',verification_complete:false,constraint_violations:['达到最长等待时间；返回中断前候选，最终核验未完成'],segments:base.segments.map(s=>({...s,constraint_status:'UNVERIFIED'}))},
+ empty:{...base,status:'FAILED',stop_reason:'NO_CANDIDATE',trajectory:[],segments:[],total_length:null,target_error:null,diagnostics:{algorithms:base.diagnostics.algorithms.map(row=>({...row,candidate_available:false,failure_reasons:['未生成可返回的候选轨迹']}))},constraint_violations:['未生成可返回的候选轨迹，轨迹指标未计算']},
+ feasible:{...base,status:'FEASIBLE_NOT_CONVERGED',feasible_solution:true,stop_reason:'ITERATION_LIMIT',constraint_violations:[],diagnostics:{},target_error:.1,segments:base.segments.map(s=>({...s,constraint_status:'PASS'}))},
+}
+const circleTarget={kind:'CIRCLE',north:4999008.741201,east:5025991,tvd:2353.571445,radius_m:9.009085}
+const circleEnd={md:2848.5073297135104,north:4999008.212472183,east:5025996.735323621,tvd:2353.57018328828,inclination:67.1818870287694,azimuth:201.80298036396948}
+const inc=circleEnd.inclination*Math.PI/180,azi=circleEnd.azimuth*Math.PI/180
+const hit=targetPlaneIntersection([circleEnd.north,circleEnd.east,circleEnd.tvd],[Math.sin(inc)*Math.cos(azi),Math.sin(inc)*Math.sin(azi),Math.cos(inc)],circleTarget)
+const circleAudit={method:'CIRCLE_PLANE_INTERSECTION',target_kind:'CIRCLE',maximum_distance_m:.5,intersection_distance_m:hit.distance_m,extension_m:hit.extension_m,entry:{status:hit.status,entry:{north:hit.point[0],east:hit.point[1],tvd:hit.point[2]}},passed:false}
+const circleDetails=[{code:'TARGET_PLANE_INTERSECTION',constraint:'前向靶平面交点',actual:1,limit:1,relation:'≥',unit:'个',passed:true},{code:'TARGET_INTERSECTION_DISTANCE',constraint:'靶平面交点距靶心距离',actual:hit.distance_m,limit:.5,relation:'≤',unit:'m',passed:false}]
+cases.circle={...base,trajectory:[{...circleEnd,md:circleEnd.md-1},circleEnd],target_error:hit.distance_m,target_position_audit:circleAudit,diagnostics:{constraints:circleDetails},constraint_violations:['靶平面交点距靶心距离超过目标容差 0.5 m']}
+cases.circleTimeout={...cases.circle,status:'TIMEOUT',verification_complete:false,stop_reason:'MAX_WAIT_SECONDS',constraint_violations:['达到最长等待时间，最终核验未完成']}
+const passingEntry={north:circleTarget.north+.4,east:circleTarget.east,tvd:circleTarget.tvd}
+cases.circlePass={...cases.feasible,target_position_audit:{...circleAudit,entry:{status:'INTERSECTION',entry:passingEntry},intersection_distance_m:.4,passed:true},target_error:.4,diagnostics:{constraints:circleDetails.map(row=>row.code==='TARGET_INTERSECTION_DISTANCE'?{...row,actual:.4,passed:true}:row)}}
+cases.lengthStable={...cases.circlePass,status:'SUCCESS',solver_converged:true,verification_complete:true,stop_reason:'FEASIBLE_LENGTH_TOLERANCE'}
+const app=createApp({setup(){
+ const selected=ref('infeasible'),history=ref(false),result=computed(()=>cases[selected.value])
+ return ()=>[h('header',[h('strong','独立内存回归'),h('select',{'aria-label':'结果场景',value:selected.value,onChange:e=>selected.value=e.target.value},Object.entries({infeasible:'无可行解',timeout:'中断候选',empty:'未生成候选',feasible:'可行未收敛',circle:'圆形靶区未通过',circlePass:'圆形靶区通过',circleTimeout:'圆形靶区核验未完成',lengthStable:'可行总长改善不足阈值'}).map(([v,t])=>h('option',{value:v},t))),h('button',{onClick:()=>history.value=!history.value},history.value?'查看当前结果':'查看历史结果'),h('button',{disabled:!canPublishPlanningResult(result.value)},'保存设计方案')]),
+ h('main',{class:'panel'},[h('h2',history.value?'历史再规划结果':'当前再规划结果'),h('p',`停止原因：${planningStopReason(result.value.stop_reason)}；轨迹总长：${result.value.total_length??'—'} m；终点误差：${result.value.target_error??'—'} m`),h(Diagnostics,{result:result.value}),h(Plot,{view:'horizontal',trajectories:result.value.trajectory.length?[{id:'candidate',kind:'PLANNED',label:'再规划候选轨迹',points:result.value.trajectory}]:[]}),h(Tables,{result:result.value})])]
+}})
+app.use(createPinia()).use(ElementPlus).mount('#app')
+</script></html>

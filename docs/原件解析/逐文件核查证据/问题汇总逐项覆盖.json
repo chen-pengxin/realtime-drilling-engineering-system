@@ -1,0 +1,3766 @@
+{
+  "report": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/原件解析/21份原件解析与系统匹配问题汇总.md",
+  "source_files": 21,
+  "category_counts": {
+    "B 已解析，但没有正确匹配或展示": 95,
+    "A 原文有，但没有形成完整业务数据": 50,
+    "C 已解析，但数值、语义或归属错误": 29,
+    "D 原文缺项或用途待确认，不能直接判漏解析": 12
+  },
+  "parse_records": [
+    {
+      "id": "F01-G01",
+      "file_number": 1,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但未匹配到专用字段",
+        "问题": "地磁记录尚未自动接入工程磁参数",
+        "原文位置和内容": "compass:magnetics：GEOMAGNETICREFERENCE 19.10.2005 -2.59 71.62 50,310",
+        "当前输出": "模型=GEOMAGNETICREFERENCE，磁偏角=-2.59，磁倾角=71.62，磁场强度=50310.0；基础数据magnetic_declination=None",
+        "系统应对应位置": "基础数据磁偏角；轨迹误差参数的地磁参考",
+        "原因或边界": "地磁数据保留在来源段records中；当前基础字段构造没有将declination等字段自动映射。",
+        "后续应处理": "按采样日期及原模型证据接入；不把原始地磁记录冒充已启用的计算参数。"
+      },
+      "source_evidence": "compass:magnetics：GEOMAGNETICREFERENCE 19.10.2005 -2.59 71.62 50,310",
+      "repair_plan": "将MAGNETICS.records的模型、日期、declination/dip_angle/field_strength分别转换为地磁参考候选，确认后绑定轨迹版本；磁偏角写入同义业务键。",
+      "acceptance": "原模型、日期、角度、场强和单位均可核对；不覆盖当前参数而不提示；保持内网工作，不调用外部API。"
+    },
+    {
+      "id": "F01-G02",
+      "file_number": 1,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但正式靶区未承接全部字段",
+        "问题": "设计靶点附加属性丢在来源段",
+        "原文位置和内容": "compass:targets；完整原表和records见下方",
+        "当前输出": "来源段含dip_angle, dip_direction, geographic_coordinates, offset_east, offset_north；engineering_tables.targets主要保留名称、绝对坐标、TVD、形状和说明",
+        "系统应对应位置": "靶区数据与靶面姿态",
+        "原因或边界": "源表靶面倾角/方位与井斜/方位不是同一含义；当前靶区页面也没有对应姿态栏。",
+        "后续应处理": "先确定靶区业务结构与页面字段，再带证据映射，不能把靶面倾角当成轨迹井斜。"
+      },
+      "source_evidence": "compass:targets（来源段）\n{\"name\": \"T1 NW\", \"dip_angle\": 0.0, \"dip_direction\": 0.0, \"geographic_coordinates\": \"58° 26' 47.7169 N 1° 53' 31.4462 E\", \"offset_north\": 549.67, \"offset_east\": 277.08}\n{\"name\": \"T2 NW\", \"dip_angle\": 0.0, \"dip_direction\": 360.0, \"geographic_coordinates\": \"58° 26' 58.5601 N 1° 53' 40.2341 E\", \"offset_north\": 882.78, \"offset_east\": 425.13}\n{\"name\": \"Volve I30 Topp\", \"dip_angle\": 0.0, \"dip_direction\": 0.93, \"geographic_coordinates\": \"58° 26' 26.6407 N 1° 54' 43.8814 E\", \"offset_north\": -121.57, \"offset_east\": 1441.38}",
+      "repair_plan": "在TARGETS来源记录到正式靶区对象的映射保留靶面dip_angle/dip_direction、地理坐标及偏移参考信息；由现有靶区编辑/解析详情承接。",
+      "acceptance": "正式对象与来源10个靶点逐项对照；靶面倾角不替换轨迹井斜，360°等原始表示保留证据并按约定规范化。"
+    },
+    {
+      "id": "F01-G03",
+      "file_number": 1,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "靶区数据字段 remark",
+        "原文位置和内容": "本次engineering_tables.targets，3条记录有值",
+        "当前输出": "remark=[\"- plan hits target center\",\"- Point\"]",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 靶区数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.targets，3条记录有值\n已解析第1条：{\"name\": \"T1 NW\", \"remark\": [\"- plan hits target center\", \"- Point\"]}\n已解析第2条：{\"name\": \"T2 NW\", \"remark\": [\"- plan hits target center\", \"- Point\"]}\n已解析第3条：{\"name\": \"Volve I30 Topp\", \"remark\": [\"- plan misses target center by 1338.36m at 3341.66m MD (3044.08 TVD, 420.39 N, 220.95 E)\", \"- Point\"]}",
+      "repair_plan": "保留来源remark及其文本/数组形式，在现有靶区解析详情或编辑详情承接；不要把靶区备注强塞成轨迹站点备注。",
+      "acceptance": "源说明可查且不丢条目；标准靶区表无备注列属于展示边界，不等于读取失败。"
+    },
+    {
+      "id": "F01-G04",
+      "file_number": 1,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 build_rate",
+        "原文位置和内容": "本次engineering_tables.design_details，11条记录有值",
+        "当前输出": "build_rate=0",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，11条记录有值\n已解析第1条：{\"md\": 145.9, \"build_rate\": 0.0, \"source_page\": 2}\n已解析第11条：{\"md\": 3849.85, \"build_rate\": 0.0, \"source_page\": 3}\n该字段共有11条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "造斜率/转向率作为来源扩展量在解析详情保留；是否进入标准表以现有业务要求为准，不能混同狗腿度或曲率。",
+      "acceptance": "可核对源字段且不替换dogleg；标准表本就不要求该列时不判作业务漏解析，也不擅自增栏。"
+    },
+    {
+      "id": "F01-G05",
+      "file_number": 1,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_east",
+        "原文位置和内容": "本次engineering_tables.design_details，11条记录有值",
+        "当前输出": "offset_east=-2.42",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，11条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_east\": -2.42, \"source_page\": 2}\n已解析第11条：{\"md\": 3849.85, \"offset_east\": 425.12, \"source_page\": 3}\n该字段共有11条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F01-G06",
+      "file_number": 1,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_north",
+        "原文位置和内容": "本次engineering_tables.design_details，11条记录有值",
+        "当前输出": "offset_north=1.21",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，11条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_north\": 1.21, \"source_page\": 2}\n已解析第11条：{\"md\": 3849.85, \"offset_north\": 882.79, \"source_page\": 3}\n该字段共有11条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F01-G07",
+      "file_number": 1,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 turn_rate",
+        "原文位置和内容": "本次engineering_tables.design_details，11条记录有值",
+        "当前输出": "turn_rate=0",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，11条记录有值\n已解析第1条：{\"md\": 145.9, \"turn_rate\": 0.0, \"source_page\": 2}\n已解析第11条：{\"md\": 3849.85, \"turn_rate\": 0.0, \"source_page\": 3}\n该字段共有11条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "造斜率/转向率作为来源扩展量在解析详情保留；是否进入标准表以现有业务要求为准，不能混同狗腿度或曲率。",
+      "acceptance": "可核对源字段且不替换dogleg；标准表本就不要求该列时不判作业务漏解析，也不擅自增栏。"
+    },
+    {
+      "id": "F01-G08",
+      "file_number": 1,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 vertical_section",
+        "原文位置和内容": "本次engineering_tables.design_details，11条记录有值",
+        "当前输出": "vertical_section=0",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，11条记录有值\n已解析第1条：{\"md\": 145.9, \"vertical_section\": 0.0, \"source_page\": 2}\n已解析第11条：{\"md\": 3849.85, \"vertical_section\": 979.78, \"source_page\": 3}\n该字段共有11条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "将源垂直剖面值与对应剖面方位一起保留，在现有二维垂直投影/解析详情中核对；不能仅因为专用表没同名列就推断原值丢失。",
+      "acceptance": "能比较源剖面值与投影计算值及参考方向；不重复新建无用途数据列。"
+    },
+    {
+      "id": "F02-G01",
+      "file_number": 2,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole MD",
+        "原文位置和内容": "text:metadata：Bottom Hole MD: 3709.15m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_depth_m",
+        "系统应对应位置": "井眼基础数据的完井/设计井深",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole MD: 3709.15m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole MD → design_depth_m（设计）/actual_depth_m（实钻）的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F02-G02",
+      "file_number": 2,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole TVD",
+        "原文位置和内容": "text:metadata：Bottom Hole TVD: 3305.03m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_tvd_m",
+        "系统应对应位置": "井底/目标垂深（须区分设计与实钻）",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole TVD: 3305.03m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole TVD → 设计垂深或明确区分的实际井底垂深候选的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F02-G03",
+      "file_number": 2,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole NS",
+        "原文位置和内容": "text:metadata：Bottom Hole NS: 6478900.015m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_north",
+        "系统应对应位置": "井底纵坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole NS: 6478900.015m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole NS → well_bottom_north的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F02-G04",
+      "file_number": 2,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole EW",
+        "原文位置和内容": "text:metadata：Bottom Hole EW: 433600.922m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_east",
+        "系统应对应位置": "井底横坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole EW: 433600.922m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole EW → well_bottom_east的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F02-G05",
+      "file_number": 2,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但语义/参考点不一致",
+        "问题": "Surface井口与相对偏移原点混用",
+        "原文位置和内容": "Surface NS=6478564.735；Surface EW=435047.604；首行offset_n/offset_e见完整轨迹表",
+        "当前输出": "基础数据井口=(6478564.735,435047.604)，trajectory.reference.wellhead=(6478563.523,435050.022)",
+        "系统应对应位置": "轨迹误差参数 → 井口坐标、归算原点",
+        "原因或边界": "parse_statoil以绝对坐标减源表偏移得到偏移原点，却把该点命名为wellhead；不一定等于Surface标注的井口。",
+        "后续应处理": "区分井场偏移原点和本井井口；发布/归算前应保持同一参考点。"
+      },
+      "source_evidence": "Surface NS=6478564.735；Surface EW=435047.604；首行offset_n/offset_e见完整轨迹表",
+      "repair_plan": "文本轨迹适配器分别保存Surface井口与源偏移原点；归算使用明确的origin，wellhead只采用Surface NS/EW。别把绝对坐标减源偏移得到的井场参考点命名为井口。",
+      "acceptance": "Surface坐标与reference.wellhead一致，offset原点单独保存；用原绝对N/E回算误差不超源文精度，导入前提示原点冲突。"
+    },
+    {
+      "id": "F02-G06",
+      "file_number": 2,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但不应匹配为工程节点",
+        "问题": "参考点被放进父井眼字段",
+        "原文位置和内容": "Drilled From: Well Ref. Point",
+        "当前输出": "engineering.parent_wellbore=Well Ref. Point",
+        "系统应对应位置": "工程层级中的父井眼",
+        "原因或边界": "此字符串是井参考点说明，不是井眼身份。",
+        "后续应处理": "保留为起算说明，不能据此创建父井眼。"
+      },
+      "source_evidence": "Drilled From: Well Ref. Point",
+      "repair_plan": "父井眼识别排除Well Ref. Point等参考点说明；仅将明确井眼身份与现有井眼登记表匹配。",
+      "acceptance": "这8份F-2文本不创建名为Well Ref. Point的父井眼；原起算说明仍可追溯。"
+    },
+    {
+      "id": "F02-G07",
+      "file_number": 2,
+      "group": "D 原文缺项或用途待确认，不能直接判漏解析",
+      "original": {
+        "类别": "原文缺少明确层级标签",
+        "问题": "井场名称未明确",
+        "原文位置和内容": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+        "当前输出": "engineering.site为空",
+        "系统应对应位置": "导入表单的井场关联",
+        "原因或边界": "源FIELD是源项目/坐标项目语义，不宜无条件当作中文井场或区块。",
+        "后续应处理": "采用用户锁定的上级井场，或人工确认；不要补造字段。"
+      },
+      "source_evidence": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+      "repair_plan": "保留本文件没有SITE标签的事实；使用导入入口锁定的井场，或提交人工确认。外部文件名Volve F及同井PDF只能作候选证据。",
+      "acceptance": "FIELD=SLEIPNER不自动创建中文井场；确认后唯一归属既有/人工确认的Volve F。"
+    },
+    {
+      "id": "F02-G08",
+      "file_number": 2,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但匹配不完整",
+        "问题": "文本测斜工具记录缺工具名称和测量记录列",
+        "原文位置和内容": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+        "当前输出": "records只有type、from_md、to_md、description；无survey/tool_name",
+        "系统应对应位置": "轨迹再规划 → 测斜报告 → 测量记录/工具名称",
+        "原因或边界": "起止井深和整段说明已读取；页面有survey/tool_name独立列，文本解析器没有拆分。",
+        "后续应处理": "拆分冒号两侧与工具名称，保留原文；不能声称这些列已填好。"
+      },
+      "source_evidence": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+      "repair_plan": "在Survey Program行解析中按H起止MD、冒号前测量记录名、冒号后工具描述拆分，映射survey、tool_name、description；多种工具描述保留分段及原串。",
+      "acceptance": "测斜报告中的起止井深、测量记录、工具三部分均有来源；不把整个描述塞到一个工具字段后宣称已拆分。"
+    },
+    {
+      "id": "F02-G09",
+      "file_number": 2,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_e",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_e=-2.418",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_e显式对应offset_east；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F02-G10",
+      "file_number": 2,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_n",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_n=1.212",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_n显式对应offset_north；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F02-G11",
+      "file_number": 2,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_e",
+        "原文位置和内容": "本次engineering_tables.design_details，126条记录有值",
+        "当前输出": "offset_e=-2.418",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，126条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_e\": -2.418, \"source_row\": 41}\n已解析第126条：{\"md\": 3709.15, \"offset_e\": -1449.604, \"source_row\": 166}\n该字段共有126条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F02-G12",
+      "file_number": 2,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_n",
+        "原文位置和内容": "本次engineering_tables.design_details，126条记录有值",
+        "当前输出": "offset_n=1.212",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，126条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_n\": 1.212, \"source_row\": 41}\n已解析第126条：{\"md\": 3709.15, \"offset_n\": 336.609, \"source_row\": 166}\n该字段共有126条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F03-G01",
+      "file_number": 3,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole MD",
+        "原文位置和内容": "text:metadata：Bottom Hole MD: 3545.30m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_depth_m",
+        "系统应对应位置": "井眼基础数据的完井/设计井深",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole MD: 3545.30m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole MD → design_depth_m（设计）/actual_depth_m（实钻）的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F03-G02",
+      "file_number": 3,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole TVD",
+        "原文位置和内容": "text:metadata：Bottom Hole TVD: 3335.17m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_tvd_m",
+        "系统应对应位置": "井底/目标垂深（须区分设计与实钻）",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole TVD: 3335.17m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole TVD → 设计垂深或明确区分的实际井底垂深候选的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F03-G03",
+      "file_number": 3,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole NS",
+        "原文位置和内容": "text:metadata：Bottom Hole NS: 6479600.106m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_north",
+        "系统应对应位置": "井底纵坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole NS: 6479600.106m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole NS → well_bottom_north的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F03-G04",
+      "file_number": 3,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole EW",
+        "原文位置和内容": "text:metadata：Bottom Hole EW: 434700.961m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_east",
+        "系统应对应位置": "井底横坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole EW: 434700.961m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole EW → well_bottom_east的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F03-G05",
+      "file_number": 3,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但语义/参考点不一致",
+        "问题": "Surface井口与相对偏移原点混用",
+        "原文位置和内容": "Surface NS=6478564.735；Surface EW=435047.604；首行offset_n/offset_e见完整轨迹表",
+        "当前输出": "基础数据井口=(6478564.735,435047.604)，trajectory.reference.wellhead=(6478563.523,435050.022)",
+        "系统应对应位置": "轨迹误差参数 → 井口坐标、归算原点",
+        "原因或边界": "parse_statoil以绝对坐标减源表偏移得到偏移原点，却把该点命名为wellhead；不一定等于Surface标注的井口。",
+        "后续应处理": "区分井场偏移原点和本井井口；发布/归算前应保持同一参考点。"
+      },
+      "source_evidence": "Surface NS=6478564.735；Surface EW=435047.604；首行offset_n/offset_e见完整轨迹表",
+      "repair_plan": "文本轨迹适配器分别保存Surface井口与源偏移原点；归算使用明确的origin，wellhead只采用Surface NS/EW。别把绝对坐标减源偏移得到的井场参考点命名为井口。",
+      "acceptance": "Surface坐标与reference.wellhead一致，offset原点单独保存；用原绝对N/E回算误差不超源文精度，导入前提示原点冲突。"
+    },
+    {
+      "id": "F03-G06",
+      "file_number": 3,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但不应匹配为工程节点",
+        "问题": "参考点被放进父井眼字段",
+        "原文位置和内容": "Drilled From: Well Ref. Point",
+        "当前输出": "engineering.parent_wellbore=Well Ref. Point",
+        "系统应对应位置": "工程层级中的父井眼",
+        "原因或边界": "此字符串是井参考点说明，不是井眼身份。",
+        "后续应处理": "保留为起算说明，不能据此创建父井眼。"
+      },
+      "source_evidence": "Drilled From: Well Ref. Point",
+      "repair_plan": "父井眼识别排除Well Ref. Point等参考点说明；仅将明确井眼身份与现有井眼登记表匹配。",
+      "acceptance": "这8份F-2文本不创建名为Well Ref. Point的父井眼；原起算说明仍可追溯。"
+    },
+    {
+      "id": "F03-G07",
+      "file_number": 3,
+      "group": "D 原文缺项或用途待确认，不能直接判漏解析",
+      "original": {
+        "类别": "原文缺少明确层级标签",
+        "问题": "井场名称未明确",
+        "原文位置和内容": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+        "当前输出": "engineering.site为空",
+        "系统应对应位置": "导入表单的井场关联",
+        "原因或边界": "源FIELD是源项目/坐标项目语义，不宜无条件当作中文井场或区块。",
+        "后续应处理": "采用用户锁定的上级井场，或人工确认；不要补造字段。"
+      },
+      "source_evidence": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+      "repair_plan": "保留本文件没有SITE标签的事实；使用导入入口锁定的井场，或提交人工确认。外部文件名Volve F及同井PDF只能作候选证据。",
+      "acceptance": "FIELD=SLEIPNER不自动创建中文井场；确认后唯一归属既有/人工确认的Volve F。"
+    },
+    {
+      "id": "F03-G08",
+      "file_number": 3,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但匹配不完整",
+        "问题": "文本测斜工具记录缺工具名称和测量记录列",
+        "原文位置和内容": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+        "当前输出": "records只有type、from_md、to_md、description；无survey/tool_name",
+        "系统应对应位置": "轨迹再规划 → 测斜报告 → 测量记录/工具名称",
+        "原因或边界": "起止井深和整段说明已读取；页面有survey/tool_name独立列，文本解析器没有拆分。",
+        "后续应处理": "拆分冒号两侧与工具名称，保留原文；不能声称这些列已填好。"
+      },
+      "source_evidence": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+      "repair_plan": "在Survey Program行解析中按H起止MD、冒号前测量记录名、冒号后工具描述拆分，映射survey、tool_name、description；多种工具描述保留分段及原串。",
+      "acceptance": "测斜报告中的起止井深、测量记录、工具三部分均有来源；不把整个描述塞到一个工具字段后宣称已拆分。"
+    },
+    {
+      "id": "F03-G09",
+      "file_number": 3,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_e",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_e=-2.418",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_e显式对应offset_east；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F03-G10",
+      "file_number": 3,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_n",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_n=1.212",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_n显式对应offset_north；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F03-G11",
+      "file_number": 3,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_e",
+        "原文位置和内容": "本次engineering_tables.design_details，121条记录有值",
+        "当前输出": "offset_e=-2.418",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，121条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_e\": -2.418, \"source_row\": 41}\n已解析第121条：{\"md\": 3545.3, \"offset_e\": -349.181, \"source_row\": 161}\n该字段共有121条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F03-G12",
+      "file_number": 3,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_n",
+        "原文位置和内容": "本次engineering_tables.design_details，121条记录有值",
+        "当前输出": "offset_n=1.212",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，121条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_n\": 1.212, \"source_row\": 41}\n已解析第121条：{\"md\": 3545.3, \"offset_n\": 1036.944, \"source_row\": 161}\n该字段共有121条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F04-G01",
+      "file_number": 4,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole MD",
+        "原文位置和内容": "text:metadata：Bottom Hole MD: 3728.62m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_depth_m",
+        "系统应对应位置": "井眼基础数据的完井/设计井深",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole MD: 3728.62m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole MD → design_depth_m（设计）/actual_depth_m（实钻）的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F04-G02",
+      "file_number": 4,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole TVD",
+        "原文位置和内容": "text:metadata：Bottom Hole TVD: 3204.90m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_tvd_m",
+        "系统应对应位置": "井底/目标垂深（须区分设计与实钻）",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole TVD: 3204.90m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole TVD → 设计垂深或明确区分的实际井底垂深候选的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F04-G03",
+      "file_number": 4,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole NS",
+        "原文位置和内容": "text:metadata：Bottom Hole NS: 6478100.000m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_north",
+        "系统应对应位置": "井底纵坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole NS: 6478100.000m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole NS → well_bottom_north的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F04-G04",
+      "file_number": 4,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole EW",
+        "原文位置和内容": "text:metadata：Bottom Hole EW: 433401.000m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_east",
+        "系统应对应位置": "井底横坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole EW: 433401.000m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole EW → well_bottom_east的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F04-G05",
+      "file_number": 4,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但语义/参考点不一致",
+        "问题": "Surface井口与相对偏移原点混用",
+        "原文位置和内容": "Surface NS=6478564.735；Surface EW=435047.604；首行offset_n/offset_e见完整轨迹表",
+        "当前输出": "基础数据井口=(6478564.735,435047.604)，trajectory.reference.wellhead=(6478563.523,435050.022)",
+        "系统应对应位置": "轨迹误差参数 → 井口坐标、归算原点",
+        "原因或边界": "parse_statoil以绝对坐标减源表偏移得到偏移原点，却把该点命名为wellhead；不一定等于Surface标注的井口。",
+        "后续应处理": "区分井场偏移原点和本井井口；发布/归算前应保持同一参考点。"
+      },
+      "source_evidence": "Surface NS=6478564.735；Surface EW=435047.604；首行offset_n/offset_e见完整轨迹表",
+      "repair_plan": "文本轨迹适配器分别保存Surface井口与源偏移原点；归算使用明确的origin，wellhead只采用Surface NS/EW。别把绝对坐标减源偏移得到的井场参考点命名为井口。",
+      "acceptance": "Surface坐标与reference.wellhead一致，offset原点单独保存；用原绝对N/E回算误差不超源文精度，导入前提示原点冲突。"
+    },
+    {
+      "id": "F04-G06",
+      "file_number": 4,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但不应匹配为工程节点",
+        "问题": "参考点被放进父井眼字段",
+        "原文位置和内容": "Drilled From: Well Ref. Point",
+        "当前输出": "engineering.parent_wellbore=Well Ref. Point",
+        "系统应对应位置": "工程层级中的父井眼",
+        "原因或边界": "此字符串是井参考点说明，不是井眼身份。",
+        "后续应处理": "保留为起算说明，不能据此创建父井眼。"
+      },
+      "source_evidence": "Drilled From: Well Ref. Point",
+      "repair_plan": "父井眼识别排除Well Ref. Point等参考点说明；仅将明确井眼身份与现有井眼登记表匹配。",
+      "acceptance": "这8份F-2文本不创建名为Well Ref. Point的父井眼；原起算说明仍可追溯。"
+    },
+    {
+      "id": "F04-G07",
+      "file_number": 4,
+      "group": "D 原文缺项或用途待确认，不能直接判漏解析",
+      "original": {
+        "类别": "原文缺少明确层级标签",
+        "问题": "井场名称未明确",
+        "原文位置和内容": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+        "当前输出": "engineering.site为空",
+        "系统应对应位置": "导入表单的井场关联",
+        "原因或边界": "源FIELD是源项目/坐标项目语义，不宜无条件当作中文井场或区块。",
+        "后续应处理": "采用用户锁定的上级井场，或人工确认；不要补造字段。"
+      },
+      "source_evidence": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+      "repair_plan": "保留本文件没有SITE标签的事实；使用导入入口锁定的井场，或提交人工确认。外部文件名Volve F及同井PDF只能作候选证据。",
+      "acceptance": "FIELD=SLEIPNER不自动创建中文井场；确认后唯一归属既有/人工确认的Volve F。"
+    },
+    {
+      "id": "F04-G08",
+      "file_number": 4,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但匹配不完整",
+        "问题": "文本测斜工具记录缺工具名称和测量记录列",
+        "原文位置和内容": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+        "当前输出": "records只有type、from_md、to_md、description；无survey/tool_name",
+        "系统应对应位置": "轨迹再规划 → 测斜报告 → 测量记录/工具名称",
+        "原因或边界": "起止井深和整段说明已读取；页面有survey/tool_name独立列，文本解析器没有拆分。",
+        "后续应处理": "拆分冒号两侧与工具名称，保留原文；不能声称这些列已填好。"
+      },
+      "source_evidence": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+      "repair_plan": "在Survey Program行解析中按H起止MD、冒号前测量记录名、冒号后工具描述拆分，映射survey、tool_name、description；多种工具描述保留分段及原串。",
+      "acceptance": "测斜报告中的起止井深、测量记录、工具三部分均有来源；不把整个描述塞到一个工具字段后宣称已拆分。"
+    },
+    {
+      "id": "F04-G09",
+      "file_number": 4,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_e",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_e=-2.418",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_e显式对应offset_east；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F04-G10",
+      "file_number": 4,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_n",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_n=1.212",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_n显式对应offset_north；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F04-G11",
+      "file_number": 4,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_e",
+        "原文位置和内容": "本次engineering_tables.design_details，126条记录有值",
+        "当前输出": "offset_e=-2.418",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，126条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_e\": -2.418, \"source_row\": 41}\n已解析第126条：{\"md\": 3728.62, \"offset_e\": -1649.595, \"source_row\": 166}\n该字段共有126条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F04-G12",
+      "file_number": 4,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_n",
+        "原文位置和内容": "本次engineering_tables.design_details，126条记录有值",
+        "当前输出": "offset_n=1.212",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，126条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_n\": 1.212, \"source_row\": 41}\n已解析第126条：{\"md\": 3728.62, \"offset_n\": -463.684, \"source_row\": 166}\n该字段共有126条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F05-G01",
+      "file_number": 5,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole MD",
+        "原文位置和内容": "text:metadata：Bottom Hole MD: 3131.12m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_depth_m",
+        "系统应对应位置": "井眼基础数据的完井/设计井深",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole MD: 3131.12m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole MD → design_depth_m（设计）/actual_depth_m（实钻）的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F05-G02",
+      "file_number": 5,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole TVD",
+        "原文位置和内容": "text:metadata：Bottom Hole TVD: 3094.90m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_tvd_m",
+        "系统应对应位置": "井底/目标垂深（须区分设计与实钻）",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole TVD: 3094.90m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole TVD → 设计垂深或明确区分的实际井底垂深候选的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F05-G03",
+      "file_number": 5,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole NS",
+        "原文位置和内容": "text:metadata：Bottom Hole NS: 6479000.000m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_north",
+        "系统应对应位置": "井底纵坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole NS: 6479000.000m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole NS → well_bottom_north的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F05-G04",
+      "file_number": 5,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole EW",
+        "原文位置和内容": "text:metadata：Bottom Hole EW: 435051.000m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_east",
+        "系统应对应位置": "井底横坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole EW: 435051.000m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole EW → well_bottom_east的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F05-G05",
+      "file_number": 5,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但语义/参考点不一致",
+        "问题": "Surface井口与相对偏移原点混用",
+        "原文位置和内容": "Surface NS=6478564.735；Surface EW=435047.604；首行offset_n/offset_e见完整轨迹表",
+        "当前输出": "基础数据井口=(6478564.735,435047.604)，trajectory.reference.wellhead=(6478563.523,435050.022)",
+        "系统应对应位置": "轨迹误差参数 → 井口坐标、归算原点",
+        "原因或边界": "parse_statoil以绝对坐标减源表偏移得到偏移原点，却把该点命名为wellhead；不一定等于Surface标注的井口。",
+        "后续应处理": "区分井场偏移原点和本井井口；发布/归算前应保持同一参考点。"
+      },
+      "source_evidence": "Surface NS=6478564.735；Surface EW=435047.604；首行offset_n/offset_e见完整轨迹表",
+      "repair_plan": "文本轨迹适配器分别保存Surface井口与源偏移原点；归算使用明确的origin，wellhead只采用Surface NS/EW。别把绝对坐标减源偏移得到的井场参考点命名为井口。",
+      "acceptance": "Surface坐标与reference.wellhead一致，offset原点单独保存；用原绝对N/E回算误差不超源文精度，导入前提示原点冲突。"
+    },
+    {
+      "id": "F05-G06",
+      "file_number": 5,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但不应匹配为工程节点",
+        "问题": "参考点被放进父井眼字段",
+        "原文位置和内容": "Drilled From: Well Ref. Point",
+        "当前输出": "engineering.parent_wellbore=Well Ref. Point",
+        "系统应对应位置": "工程层级中的父井眼",
+        "原因或边界": "此字符串是井参考点说明，不是井眼身份。",
+        "后续应处理": "保留为起算说明，不能据此创建父井眼。"
+      },
+      "source_evidence": "Drilled From: Well Ref. Point",
+      "repair_plan": "父井眼识别排除Well Ref. Point等参考点说明；仅将明确井眼身份与现有井眼登记表匹配。",
+      "acceptance": "这8份F-2文本不创建名为Well Ref. Point的父井眼；原起算说明仍可追溯。"
+    },
+    {
+      "id": "F05-G07",
+      "file_number": 5,
+      "group": "D 原文缺项或用途待确认，不能直接判漏解析",
+      "original": {
+        "类别": "原文缺少明确层级标签",
+        "问题": "井场名称未明确",
+        "原文位置和内容": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+        "当前输出": "engineering.site为空",
+        "系统应对应位置": "导入表单的井场关联",
+        "原因或边界": "源FIELD是源项目/坐标项目语义，不宜无条件当作中文井场或区块。",
+        "后续应处理": "采用用户锁定的上级井场，或人工确认；不要补造字段。"
+      },
+      "source_evidence": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+      "repair_plan": "保留本文件没有SITE标签的事实；使用导入入口锁定的井场，或提交人工确认。外部文件名Volve F及同井PDF只能作候选证据。",
+      "acceptance": "FIELD=SLEIPNER不自动创建中文井场；确认后唯一归属既有/人工确认的Volve F。"
+    },
+    {
+      "id": "F05-G08",
+      "file_number": 5,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但匹配不完整",
+        "问题": "文本测斜工具记录缺工具名称和测量记录列",
+        "原文位置和内容": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+        "当前输出": "records只有type、from_md、to_md、description；无survey/tool_name",
+        "系统应对应位置": "轨迹再规划 → 测斜报告 → 测量记录/工具名称",
+        "原因或边界": "起止井深和整段说明已读取；页面有survey/tool_name独立列，文本解析器没有拆分。",
+        "后续应处理": "拆分冒号两侧与工具名称，保留原文；不能声称这些列已填好。"
+      },
+      "source_evidence": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+      "repair_plan": "在Survey Program行解析中按H起止MD、冒号前测量记录名、冒号后工具描述拆分，映射survey、tool_name、description；多种工具描述保留分段及原串。",
+      "acceptance": "测斜报告中的起止井深、测量记录、工具三部分均有来源；不把整个描述塞到一个工具字段后宣称已拆分。"
+    },
+    {
+      "id": "F05-G09",
+      "file_number": 5,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_e",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_e=-2.418",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_e显式对应offset_east；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F05-G10",
+      "file_number": 5,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_n",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_n=1.212",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_n显式对应offset_north；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F05-G11",
+      "file_number": 5,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_e",
+        "原文位置和内容": "本次engineering_tables.design_details，106条记录有值",
+        "当前输出": "offset_e=-2.418",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，106条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_e\": -2.418, \"source_row\": 41}\n已解析第106条：{\"md\": 3131.12, \"offset_e\": 0.979, \"source_row\": 146}\n该字段共有106条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F05-G12",
+      "file_number": 5,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_n",
+        "原文位置和内容": "本次engineering_tables.design_details，106条记录有值",
+        "当前输出": "offset_n=1.212",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，106条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_n\": 1.212, \"source_row\": 41}\n已解析第106条：{\"md\": 3131.12, \"offset_n\": 436.629, \"source_row\": 146}\n该字段共有106条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F06-G01",
+      "file_number": 6,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole MD",
+        "原文位置和内容": "text:metadata：Bottom Hole MD: 524.00m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_depth_m",
+        "系统应对应位置": "井眼基础数据的完井/设计井深",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole MD: 524.00m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole MD → design_depth_m（设计）/actual_depth_m（实钻）的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F06-G02",
+      "file_number": 6,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole TVD",
+        "原文位置和内容": "text:metadata：Bottom Hole TVD: 523.22m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_tvd_m",
+        "系统应对应位置": "井底/目标垂深（须区分设计与实钻）",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole TVD: 523.22m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole TVD → 设计垂深或明确区分的实际井底垂深候选的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F06-G03",
+      "file_number": 6,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole NS",
+        "原文位置和内容": "text:metadata：Bottom Hole NS: 6478560.407m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_north",
+        "系统应对应位置": "井底纵坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole NS: 6478560.407m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole NS → well_bottom_north的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F06-G04",
+      "file_number": 6,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole EW",
+        "原文位置和内容": "text:metadata：Bottom Hole EW: 435031.451m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_east",
+        "系统应对应位置": "井底横坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole EW: 435031.451m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole EW → well_bottom_east的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F06-G05",
+      "file_number": 6,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但语义/参考点不一致",
+        "问题": "Surface井口与相对偏移原点混用",
+        "原文位置和内容": "Surface NS=6478564.735；Surface EW=435047.604；首行offset_n/offset_e见完整轨迹表",
+        "当前输出": "基础数据井口=(6478564.735,435047.604)，trajectory.reference.wellhead=(6478563.523,435050.022)",
+        "系统应对应位置": "轨迹误差参数 → 井口坐标、归算原点",
+        "原因或边界": "parse_statoil以绝对坐标减源表偏移得到偏移原点，却把该点命名为wellhead；不一定等于Surface标注的井口。",
+        "后续应处理": "区分井场偏移原点和本井井口；发布/归算前应保持同一参考点。"
+      },
+      "source_evidence": "Surface NS=6478564.735；Surface EW=435047.604；首行offset_n/offset_e见完整轨迹表",
+      "repair_plan": "文本轨迹适配器分别保存Surface井口与源偏移原点；归算使用明确的origin，wellhead只采用Surface NS/EW。别把绝对坐标减源偏移得到的井场参考点命名为井口。",
+      "acceptance": "Surface坐标与reference.wellhead一致，offset原点单独保存；用原绝对N/E回算误差不超源文精度，导入前提示原点冲突。"
+    },
+    {
+      "id": "F06-G06",
+      "file_number": 6,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但不应匹配为工程节点",
+        "问题": "参考点被放进父井眼字段",
+        "原文位置和内容": "Drilled From: Well Ref. Point",
+        "当前输出": "engineering.parent_wellbore=Well Ref. Point",
+        "系统应对应位置": "工程层级中的父井眼",
+        "原因或边界": "此字符串是井参考点说明，不是井眼身份。",
+        "后续应处理": "保留为起算说明，不能据此创建父井眼。"
+      },
+      "source_evidence": "Drilled From: Well Ref. Point",
+      "repair_plan": "父井眼识别排除Well Ref. Point等参考点说明；仅将明确井眼身份与现有井眼登记表匹配。",
+      "acceptance": "这8份F-2文本不创建名为Well Ref. Point的父井眼；原起算说明仍可追溯。"
+    },
+    {
+      "id": "F06-G07",
+      "file_number": 6,
+      "group": "D 原文缺项或用途待确认，不能直接判漏解析",
+      "original": {
+        "类别": "原文缺少明确层级标签",
+        "问题": "井场名称未明确",
+        "原文位置和内容": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+        "当前输出": "engineering.site为空",
+        "系统应对应位置": "导入表单的井场关联",
+        "原因或边界": "源FIELD是源项目/坐标项目语义，不宜无条件当作中文井场或区块。",
+        "后续应处理": "采用用户锁定的上级井场，或人工确认；不要补造字段。"
+      },
+      "source_evidence": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+      "repair_plan": "保留本文件没有SITE标签的事实；使用导入入口锁定的井场，或提交人工确认。外部文件名Volve F及同井PDF只能作候选证据。",
+      "acceptance": "FIELD=SLEIPNER不自动创建中文井场；确认后唯一归属既有/人工确认的Volve F。"
+    },
+    {
+      "id": "F06-G08",
+      "file_number": 6,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但匹配不完整",
+        "问题": "文本测斜工具记录缺工具名称和测量记录列",
+        "原文位置和内容": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+        "当前输出": "records只有type、from_md、to_md、description；无survey/tool_name",
+        "系统应对应位置": "轨迹再规划 → 测斜报告 → 测量记录/工具名称",
+        "原因或边界": "起止井深和整段说明已读取；页面有survey/tool_name独立列，文本解析器没有拆分。",
+        "后续应处理": "拆分冒号两侧与工具名称，保留原文；不能声称这些列已填好。"
+      },
+      "source_evidence": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+      "repair_plan": "在Survey Program行解析中按H起止MD、冒号前测量记录名、冒号后工具描述拆分，映射survey、tool_name、description；多种工具描述保留分段及原串。",
+      "acceptance": "测斜报告中的起止井深、测量记录、工具三部分均有来源；不把整个描述塞到一个工具字段后宣称已拆分。"
+    },
+    {
+      "id": "F06-G09",
+      "file_number": 6,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_e",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_e=-2.418",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_e显式对应offset_east；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F06-G10",
+      "file_number": 6,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_n",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_n=1.212",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_n显式对应offset_north；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F06-G11",
+      "file_number": 6,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_e",
+        "原文位置和内容": "本次engineering_tables.design_details，17条记录有值",
+        "当前输出": "offset_e=-2.418",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，17条记录有值\n已解析第1条：{\"md\": 145.0, \"offset_e\": -2.418, \"source_row\": 42}\n已解析第17条：{\"md\": 524.0, \"offset_e\": -18.576, \"source_row\": 58}\n该字段共有17条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F06-G12",
+      "file_number": 6,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_n",
+        "原文位置和内容": "本次engineering_tables.design_details，17条记录有值",
+        "当前输出": "offset_n=1.212",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，17条记录有值\n已解析第1条：{\"md\": 145.0, \"offset_n\": 1.212, \"source_row\": 42}\n已解析第17条：{\"md\": 524.0, \"offset_n\": -3.117, \"source_row\": 58}\n该字段共有17条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F07-G01",
+      "file_number": 7,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole MD",
+        "原文位置和内容": "text:metadata：Bottom Hole MD: 3925.74m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_depth_m",
+        "系统应对应位置": "井眼基础数据的完井/设计井深",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole MD: 3925.74m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole MD → design_depth_m（设计）/actual_depth_m（实钻）的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F07-G02",
+      "file_number": 7,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole TVD",
+        "原文位置和内容": "text:metadata：Bottom Hole TVD: 3088.00m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_tvd_m",
+        "系统应对应位置": "井底/目标垂深（须区分设计与实钻）",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole TVD: 3088.00m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole TVD → 设计垂深或明确区分的实际井底垂深候选的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F07-G03",
+      "file_number": 7,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole NS",
+        "原文位置和内容": "text:metadata：Bottom Hole NS: 6479446.005m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_north",
+        "系统应对应位置": "井底纵坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole NS: 6479446.005m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole NS → well_bottom_north的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F07-G04",
+      "file_number": 7,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole EW",
+        "原文位置和内容": "text:metadata：Bottom Hole EW: 435474.999m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_east",
+        "系统应对应位置": "井底横坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole EW: 435474.999m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole EW → well_bottom_east的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F07-G05",
+      "file_number": 7,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但语义/参考点不一致",
+        "问题": "Surface井口与相对偏移原点混用",
+        "原文位置和内容": "Surface NS=6478564.735；Surface EW=435047.604；首行offset_n/offset_e见完整轨迹表",
+        "当前输出": "基础数据井口=(6478564.735,435047.604)，trajectory.reference.wellhead=(6478563.523,435050.022)",
+        "系统应对应位置": "轨迹误差参数 → 井口坐标、归算原点",
+        "原因或边界": "parse_statoil以绝对坐标减源表偏移得到偏移原点，却把该点命名为wellhead；不一定等于Surface标注的井口。",
+        "后续应处理": "区分井场偏移原点和本井井口；发布/归算前应保持同一参考点。"
+      },
+      "source_evidence": "Surface NS=6478564.735；Surface EW=435047.604；首行offset_n/offset_e见完整轨迹表",
+      "repair_plan": "文本轨迹适配器分别保存Surface井口与源偏移原点；归算使用明确的origin，wellhead只采用Surface NS/EW。别把绝对坐标减源偏移得到的井场参考点命名为井口。",
+      "acceptance": "Surface坐标与reference.wellhead一致，offset原点单独保存；用原绝对N/E回算误差不超源文精度，导入前提示原点冲突。"
+    },
+    {
+      "id": "F07-G06",
+      "file_number": 7,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但不应匹配为工程节点",
+        "问题": "参考点被放进父井眼字段",
+        "原文位置和内容": "Drilled From: Well Ref. Point",
+        "当前输出": "engineering.parent_wellbore=Well Ref. Point",
+        "系统应对应位置": "工程层级中的父井眼",
+        "原因或边界": "此字符串是井参考点说明，不是井眼身份。",
+        "后续应处理": "保留为起算说明，不能据此创建父井眼。"
+      },
+      "source_evidence": "Drilled From: Well Ref. Point",
+      "repair_plan": "父井眼识别排除Well Ref. Point等参考点说明；仅将明确井眼身份与现有井眼登记表匹配。",
+      "acceptance": "这8份F-2文本不创建名为Well Ref. Point的父井眼；原起算说明仍可追溯。"
+    },
+    {
+      "id": "F07-G07",
+      "file_number": 7,
+      "group": "D 原文缺项或用途待确认，不能直接判漏解析",
+      "original": {
+        "类别": "原文缺少明确层级标签",
+        "问题": "井场名称未明确",
+        "原文位置和内容": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+        "当前输出": "engineering.site为空",
+        "系统应对应位置": "导入表单的井场关联",
+        "原因或边界": "源FIELD是源项目/坐标项目语义，不宜无条件当作中文井场或区块。",
+        "后续应处理": "采用用户锁定的上级井场，或人工确认；不要补造字段。"
+      },
+      "source_evidence": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+      "repair_plan": "保留本文件没有SITE标签的事实；使用导入入口锁定的井场，或提交人工确认。外部文件名Volve F及同井PDF只能作候选证据。",
+      "acceptance": "FIELD=SLEIPNER不自动创建中文井场；确认后唯一归属既有/人工确认的Volve F。"
+    },
+    {
+      "id": "F07-G08",
+      "file_number": 7,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但匹配不完整",
+        "问题": "文本测斜工具记录缺工具名称和测量记录列",
+        "原文位置和内容": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+        "当前输出": "records只有type、from_md、to_md、description；无survey/tool_name",
+        "系统应对应位置": "轨迹再规划 → 测斜报告 → 测量记录/工具名称",
+        "原因或边界": "起止井深和整段说明已读取；页面有survey/tool_name独立列，文本解析器没有拆分。",
+        "后续应处理": "拆分冒号两侧与工具名称，保留原文；不能声称这些列已填好。"
+      },
+      "source_evidence": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+      "repair_plan": "在Survey Program行解析中按H起止MD、冒号前测量记录名、冒号后工具描述拆分，映射survey、tool_name、description；多种工具描述保留分段及原串。",
+      "acceptance": "测斜报告中的起止井深、测量记录、工具三部分均有来源；不把整个描述塞到一个工具字段后宣称已拆分。"
+    },
+    {
+      "id": "F07-G09",
+      "file_number": 7,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_e",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_e=-2.418",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_e显式对应offset_east；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F07-G10",
+      "file_number": 7,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_n",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_n=1.212",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_n显式对应offset_north；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F07-G11",
+      "file_number": 7,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_e",
+        "原文位置和内容": "本次engineering_tables.design_details，134条记录有值",
+        "当前输出": "offset_e=-2.418",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，134条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_e\": -2.418, \"source_row\": 47}\n已解析第134条：{\"md\": 3925.74, \"offset_e\": 425.126, \"source_row\": 180}\n该字段共有134条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F07-G12",
+      "file_number": 7,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_n",
+        "原文位置和内容": "本次engineering_tables.design_details，134条记录有值",
+        "当前输出": "offset_n=1.212",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，134条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_n\": 1.212, \"source_row\": 47}\n已解析第134条：{\"md\": 3925.74, \"offset_n\": 882.789, \"source_row\": 180}\n该字段共有134条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F08-G01",
+      "file_number": 8,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole MD",
+        "原文位置和内容": "text:metadata：Bottom Hole MD: 3849.85m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_depth_m",
+        "系统应对应位置": "井眼基础数据的完井/设计井深",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole MD: 3849.85m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole MD → design_depth_m（设计）/actual_depth_m（实钻）的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F08-G02",
+      "file_number": 8,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole TVD",
+        "原文位置和内容": "text:metadata：Bottom Hole TVD: 3088.00m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_tvd_m",
+        "系统应对应位置": "井底/目标垂深（须区分设计与实钻）",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole TVD: 3088.00m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole TVD → 设计垂深或明确区分的实际井底垂深候选的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F08-G03",
+      "file_number": 8,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole NS",
+        "原文位置和内容": "text:metadata：Bottom Hole NS: 6479446.001m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_north",
+        "系统应对应位置": "井底纵坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole NS: 6479446.001m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole NS → well_bottom_north的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F08-G04",
+      "file_number": 8,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole EW",
+        "原文位置和内容": "text:metadata：Bottom Hole EW: 435474.997m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_east",
+        "系统应对应位置": "井底横坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole EW: 435474.997m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole EW → well_bottom_east的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F08-G05",
+      "file_number": 8,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但语义/参考点不一致",
+        "问题": "Surface井口与相对偏移原点混用",
+        "原文位置和内容": "Surface NS=6478564.735；Surface EW=435047.604；首行offset_n/offset_e见完整轨迹表",
+        "当前输出": "基础数据井口=(6478564.735,435047.604)，trajectory.reference.wellhead=(6478563.523,435050.022)",
+        "系统应对应位置": "轨迹误差参数 → 井口坐标、归算原点",
+        "原因或边界": "parse_statoil以绝对坐标减源表偏移得到偏移原点，却把该点命名为wellhead；不一定等于Surface标注的井口。",
+        "后续应处理": "区分井场偏移原点和本井井口；发布/归算前应保持同一参考点。"
+      },
+      "source_evidence": "Surface NS=6478564.735；Surface EW=435047.604；首行offset_n/offset_e见完整轨迹表",
+      "repair_plan": "文本轨迹适配器分别保存Surface井口与源偏移原点；归算使用明确的origin，wellhead只采用Surface NS/EW。别把绝对坐标减源偏移得到的井场参考点命名为井口。",
+      "acceptance": "Surface坐标与reference.wellhead一致，offset原点单独保存；用原绝对N/E回算误差不超源文精度，导入前提示原点冲突。"
+    },
+    {
+      "id": "F08-G06",
+      "file_number": 8,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但不应匹配为工程节点",
+        "问题": "参考点被放进父井眼字段",
+        "原文位置和内容": "Drilled From: Well Ref. Point",
+        "当前输出": "engineering.parent_wellbore=Well Ref. Point",
+        "系统应对应位置": "工程层级中的父井眼",
+        "原因或边界": "此字符串是井参考点说明，不是井眼身份。",
+        "后续应处理": "保留为起算说明，不能据此创建父井眼。"
+      },
+      "source_evidence": "Drilled From: Well Ref. Point",
+      "repair_plan": "父井眼识别排除Well Ref. Point等参考点说明；仅将明确井眼身份与现有井眼登记表匹配。",
+      "acceptance": "这8份F-2文本不创建名为Well Ref. Point的父井眼；原起算说明仍可追溯。"
+    },
+    {
+      "id": "F08-G07",
+      "file_number": 8,
+      "group": "D 原文缺项或用途待确认，不能直接判漏解析",
+      "original": {
+        "类别": "原文缺少明确层级标签",
+        "问题": "井场名称未明确",
+        "原文位置和内容": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+        "当前输出": "engineering.site为空",
+        "系统应对应位置": "导入表单的井场关联",
+        "原因或边界": "源FIELD是源项目/坐标项目语义，不宜无条件当作中文井场或区块。",
+        "后续应处理": "采用用户锁定的上级井场，或人工确认；不要补造字段。"
+      },
+      "source_evidence": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+      "repair_plan": "保留本文件没有SITE标签的事实；使用导入入口锁定的井场，或提交人工确认。外部文件名Volve F及同井PDF只能作候选证据。",
+      "acceptance": "FIELD=SLEIPNER不自动创建中文井场；确认后唯一归属既有/人工确认的Volve F。"
+    },
+    {
+      "id": "F08-G08",
+      "file_number": 8,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但匹配不完整",
+        "问题": "文本测斜工具记录缺工具名称和测量记录列",
+        "原文位置和内容": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+        "当前输出": "records只有type、from_md、to_md、description；无survey/tool_name",
+        "系统应对应位置": "轨迹再规划 → 测斜报告 → 测量记录/工具名称",
+        "原因或边界": "起止井深和整段说明已读取；页面有survey/tool_name独立列，文本解析器没有拆分。",
+        "后续应处理": "拆分冒号两侧与工具名称，保留原文；不能声称这些列已填好。"
+      },
+      "source_evidence": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+      "repair_plan": "在Survey Program行解析中按H起止MD、冒号前测量记录名、冒号后工具描述拆分，映射survey、tool_name、description；多种工具描述保留分段及原串。",
+      "acceptance": "测斜报告中的起止井深、测量记录、工具三部分均有来源；不把整个描述塞到一个工具字段后宣称已拆分。"
+    },
+    {
+      "id": "F08-G09",
+      "file_number": 8,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_e",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_e=-2.418",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_e显式对应offset_east；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F08-G10",
+      "file_number": 8,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_n",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_n=1.212",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_n显式对应offset_north；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F08-G11",
+      "file_number": 8,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_e",
+        "原文位置和内容": "本次engineering_tables.design_details，136条记录有值",
+        "当前输出": "offset_e=-2.418",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，136条记录有值\n已解析第1条：{\"md\": 0.0, \"offset_e\": -2.418, \"source_row\": 47}\n已解析第136条：{\"md\": 3849.85, \"offset_e\": 425.124, \"source_row\": 182}\n该字段共有136条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F08-G12",
+      "file_number": 8,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_n",
+        "原文位置和内容": "本次engineering_tables.design_details，136条记录有值",
+        "当前输出": "offset_n=1.212",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，136条记录有值\n已解析第1条：{\"md\": 0.0, \"offset_n\": 1.212, \"source_row\": 47}\n已解析第136条：{\"md\": 3849.85, \"offset_n\": 882.786, \"source_row\": 182}\n该字段共有136条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F09-G01",
+      "file_number": 9,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole MD",
+        "原文位置和内容": "text:metadata：Bottom Hole MD: 3596.46m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_depth_m",
+        "系统应对应位置": "井眼基础数据的完井/设计井深",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole MD: 3596.46m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole MD → design_depth_m（设计）/actual_depth_m（实钻）的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F09-G02",
+      "file_number": 9,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole TVD",
+        "原文位置和内容": "text:metadata：Bottom Hole TVD: 3264.00m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_tvd_m",
+        "系统应对应位置": "井底/目标垂深（须区分设计与实钻）",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole TVD: 3264.00m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole TVD → 设计垂深或明确区分的实际井底垂深候选的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F09-G03",
+      "file_number": 9,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole NS",
+        "原文位置和内容": "text:metadata：Bottom Hole NS: 6479401.231m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_north",
+        "系统应对应位置": "井底纵坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole NS: 6479401.231m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole NS → well_bottom_north的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F09-G04",
+      "file_number": 9,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole EW",
+        "原文位置和内容": "text:metadata：Bottom Hole EW: 434086.357m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_east",
+        "系统应对应位置": "井底横坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole EW: 434086.357m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole EW → well_bottom_east的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F09-G05",
+      "file_number": 9,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但语义/参考点不一致",
+        "问题": "Surface井口与相对偏移原点混用",
+        "原文位置和内容": "Surface NS=6478564.735；Surface EW=435047.604；首行offset_n/offset_e见完整轨迹表",
+        "当前输出": "基础数据井口=(6478564.735,435047.604)，trajectory.reference.wellhead=(6478563.523,435050.022)",
+        "系统应对应位置": "轨迹误差参数 → 井口坐标、归算原点",
+        "原因或边界": "parse_statoil以绝对坐标减源表偏移得到偏移原点，却把该点命名为wellhead；不一定等于Surface标注的井口。",
+        "后续应处理": "区分井场偏移原点和本井井口；发布/归算前应保持同一参考点。"
+      },
+      "source_evidence": "Surface NS=6478564.735；Surface EW=435047.604；首行offset_n/offset_e见完整轨迹表",
+      "repair_plan": "文本轨迹适配器分别保存Surface井口与源偏移原点；归算使用明确的origin，wellhead只采用Surface NS/EW。别把绝对坐标减源偏移得到的井场参考点命名为井口。",
+      "acceptance": "Surface坐标与reference.wellhead一致，offset原点单独保存；用原绝对N/E回算误差不超源文精度，导入前提示原点冲突。"
+    },
+    {
+      "id": "F09-G06",
+      "file_number": 9,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但不应匹配为工程节点",
+        "问题": "参考点被放进父井眼字段",
+        "原文位置和内容": "Drilled From: Well Ref. Point",
+        "当前输出": "engineering.parent_wellbore=Well Ref. Point",
+        "系统应对应位置": "工程层级中的父井眼",
+        "原因或边界": "此字符串是井参考点说明，不是井眼身份。",
+        "后续应处理": "保留为起算说明，不能据此创建父井眼。"
+      },
+      "source_evidence": "Drilled From: Well Ref. Point",
+      "repair_plan": "父井眼识别排除Well Ref. Point等参考点说明；仅将明确井眼身份与现有井眼登记表匹配。",
+      "acceptance": "这8份F-2文本不创建名为Well Ref. Point的父井眼；原起算说明仍可追溯。"
+    },
+    {
+      "id": "F09-G07",
+      "file_number": 9,
+      "group": "D 原文缺项或用途待确认，不能直接判漏解析",
+      "original": {
+        "类别": "原文缺少明确层级标签",
+        "问题": "井场名称未明确",
+        "原文位置和内容": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+        "当前输出": "engineering.site为空",
+        "系统应对应位置": "导入表单的井场关联",
+        "原因或边界": "源FIELD是源项目/坐标项目语义，不宜无条件当作中文井场或区块。",
+        "后续应处理": "采用用户锁定的上级井场，或人工确认；不要补造字段。"
+      },
+      "source_evidence": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+      "repair_plan": "保留本文件没有SITE标签的事实；使用导入入口锁定的井场，或提交人工确认。外部文件名Volve F及同井PDF只能作候选证据。",
+      "acceptance": "FIELD=SLEIPNER不自动创建中文井场；确认后唯一归属既有/人工确认的Volve F。"
+    },
+    {
+      "id": "F09-G08",
+      "file_number": 9,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但匹配不完整",
+        "问题": "文本测斜工具记录缺工具名称和测量记录列",
+        "原文位置和内容": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+        "当前输出": "records只有type、from_md、to_md、description；无survey/tool_name",
+        "系统应对应位置": "轨迹再规划 → 测斜报告 → 测量记录/工具名称",
+        "原因或边界": "起止井深和整段说明已读取；页面有survey/tool_name独立列，文本解析器没有拆分。",
+        "后续应处理": "拆分冒号两侧与工具名称，保留原文；不能声称这些列已填好。"
+      },
+      "source_evidence": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+      "repair_plan": "在Survey Program行解析中按H起止MD、冒号前测量记录名、冒号后工具描述拆分，映射survey、tool_name、description；多种工具描述保留分段及原串。",
+      "acceptance": "测斜报告中的起止井深、测量记录、工具三部分均有来源；不把整个描述塞到一个工具字段后宣称已拆分。"
+    },
+    {
+      "id": "F09-G09",
+      "file_number": 9,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_e",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_e=-2.418",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_e显式对应offset_east；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F09-G10",
+      "file_number": 9,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_n",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_n=1.212",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_n显式对应offset_north；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F09-G11",
+      "file_number": 9,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_e",
+        "原文位置和内容": "本次engineering_tables.design_details，121条记录有值",
+        "当前输出": "offset_e=-2.418",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，121条记录有值\n已解析第1条：{\"md\": 145.0, \"offset_e\": -2.418, \"source_row\": 41}\n已解析第121条：{\"md\": 3596.46, \"offset_e\": -964.0, \"source_row\": 161}\n该字段共有121条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F09-G12",
+      "file_number": 9,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_n",
+        "原文位置和内容": "本次engineering_tables.design_details，121条记录有值",
+        "当前输出": "offset_n=1.212",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，121条记录有值\n已解析第1条：{\"md\": 145.0, \"offset_n\": 1.212, \"source_row\": 41}\n已解析第121条：{\"md\": 3596.46, \"offset_n\": 838.0, \"source_row\": 161}\n该字段共有121条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F10-G01",
+      "file_number": 10,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但未建立版本关联",
+        "问题": "8行Plans是方案目录，不是8条轨迹",
+        "原文位置和内容": "compass:plans 原表8行；有方案名、主方案、起止井深、日期、版本",
+        "当前输出": "目录保存在document.blocks；trajectories为空",
+        "系统应对应位置": "文件版次/设计业务版本关联",
+        "原因或边界": "目录行没有逐测点MD/INC/AZI，不能创建8个可计算轨迹版本。",
+        "后续应处理": "保留目录，并按方案身份关联另行提供的PLAN/PROTOTYPE原件；不创建8个井眼。"
+      },
+      "source_evidence": "compass:plans 原表8行；有方案名、主方案、起止井深、日期、版本",
+      "repair_plan": "按井眼+完整方案名+源修订身份将Plans目录与02—09等实际原件建立关联；主方案标记仅作为候选，不按目录行创建轨迹。",
+      "acceptance": "8行目录仍为8行，可定位对应原件；没有逐点数据就不生成计算快照、不创建8个井眼。"
+    },
+    {
+      "id": "F11-G01",
+      "file_number": 11,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但未匹配到专用字段",
+        "问题": "地磁记录尚未自动接入工程磁参数",
+        "原文位置和内容": "compass:magnetics：GEOMAGNETICREFERENCE 27.09.2012 -1.29 71.67 50,475",
+        "当前输出": "模型=GEOMAGNETICREFERENCE，磁偏角=-1.29，磁倾角=71.67，磁场强度=50475.0；基础数据magnetic_declination=None",
+        "系统应对应位置": "基础数据磁偏角；轨迹误差参数的地磁参考",
+        "原因或边界": "地磁数据保留在来源段records中；当前基础字段构造没有将declination等字段自动映射。",
+        "后续应处理": "按采样日期及原模型证据接入；不把原始地磁记录冒充已启用的计算参数。"
+      },
+      "source_evidence": "compass:magnetics：GEOMAGNETICREFERENCE 27.09.2012 -1.29 71.67 50,475",
+      "repair_plan": "将MAGNETICS.records的模型、日期、declination/dip_angle/field_strength分别转换为地磁参考候选，确认后绑定轨迹版本；磁偏角写入同义业务键。",
+      "acceptance": "原模型、日期、角度、场强和单位均可核对；不覆盖当前参数而不提示；保持内网工作，不调用外部API。"
+    },
+    {
+      "id": "F11-G02",
+      "file_number": 11,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但正式靶区未承接全部字段",
+        "问题": "设计靶点附加属性丢在来源段",
+        "原文位置和内容": "compass:targets；完整原表和records见下方",
+        "当前输出": "来源段含dip_angle, dip_direction, geographic_coordinates, offset_east, offset_north；engineering_tables.targets主要保留名称、绝对坐标、TVD、形状和说明",
+        "系统应对应位置": "靶区数据与靶面姿态",
+        "原因或边界": "源表靶面倾角/方位与井斜/方位不是同一含义；当前靶区页面也没有对应姿态栏。",
+        "后续应处理": "先确定靶区业务结构与页面字段，再带证据映射，不能把靶面倾角当成轨迹井斜。"
+      },
+      "source_evidence": "compass:targets（来源段）\n{\"name\": \"F-11 BCU Guide Target\", \"dip_angle\": 0.0, \"dip_direction\": 360.0, \"geographic_coordinates\": \"58° 26' 30.9622 N 1° 53' 34.5628 E\", \"offset_north\": 30.49, \"offset_east\": 319.09}\n{\"name\": \"F-11 Top Hugin Target\", \"dip_angle\": 0.0, \"dip_direction\": 360.0, \"geographic_coordinates\": \"58° 26' 29.3349 N 1° 53' 38.9553 E\", \"offset_north\": -21.03, \"offset_east\": 389.51}\n{\"name\": \"F-11 IUH Guide 1 Target\", \"dip_angle\": 0.0, \"dip_direction\": 360.0, \"geographic_coordinates\": \"58° 26' 23.6295 N 1° 53' 56.8073 E\", \"offset_north\": -202.29, \"offset_east\": 676.21}\n{\"name\": \"F-11 IUH Guide 2 Target\", \"dip_angle\": 0.0, \"dip_direction\": 360.0, \"geographic_coordinates\": \"58° 26' 20.9819 N 1° 54' 14.9141 E\", \"offset_north\": -289.0, \"offset_east\": 968.62}\n{\"name\": \"F-11 IUH Guide 3 Target\", \"dip_angle\": 0.0, \"dip_direction\": 0.0, \"geographic_coordinates\": \"58° 26' 21.0337 N 1° 54' 24.7724 E\", \"offset_north\": -290.0, \"offset_east\": 1128.57}\n{\"name\": \"F-11 IUH Guide 4 Target\", \"dip_angle\": 0.0, \"dip_direction\": 360.0, \"geographic_coordinates\": \"58° 26' 22.7103 N 1° 54' 35.6780 E\", \"offset_north\": -241.01, \"offset_east\": 1306.33}\n{\"name\": \"F-11 IUH Guide 5 Target\", \"dip_angle\": 0.0, \"dip_direction\": 360.0, \"geographic_coordinates\": \"58° 26' 25.4698 N 1° 54' 43.1898 E\", \"offset_north\": -157.61, \"offset_east\": 1429.58}",
+      "repair_plan": "在TARGETS来源记录到正式靶区对象的映射保留靶面dip_angle/dip_direction、地理坐标及偏移参考信息；由现有靶区编辑/解析详情承接。",
+      "acceptance": "正式对象与来源10个靶点逐项对照；靶面倾角不替换轨迹井斜，360°等原始表示保留证据并按约定规范化。"
+    },
+    {
+      "id": "F11-G03",
+      "file_number": 11,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "靶区数据字段 remark",
+        "原文位置和内容": "本次engineering_tables.targets，7条记录有值",
+        "当前输出": "remark=[\"- plan hits target center\",\"- Point\"]",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 靶区数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.targets，7条记录有值\n已解析第1条：{\"name\": \"F-11 BCU Guide Target\", \"remark\": [\"- plan hits target center\", \"- Point\"]}\n已解析第7条：{\"name\": \"F-11 Top Hugin Target\", \"remark\": [\"- plan misses target center by 0.06m at 3485.04m MD (2887.76 TVD, -21.00 N, 389.51 E)\", \"- Point\"]}\n该字段共有7条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "保留来源remark及其文本/数组形式，在现有靶区解析详情或编辑详情承接；不要把靶区备注强塞成轨迹站点备注。",
+      "acceptance": "源说明可查且不丢条目；标准靶区表无备注列属于展示边界，不等于读取失败。"
+    },
+    {
+      "id": "F11-G04",
+      "file_number": 11,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 build_rate",
+        "原文位置和内容": "本次engineering_tables.design_details，23条记录有值",
+        "当前输出": "build_rate=0",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，23条记录有值\n已解析第1条：{\"md\": 2570.0, \"build_rate\": 0.0, \"source_page\": 2}\n已解析第23条：{\"md\": 4864.71, \"build_rate\": 0.0, \"source_page\": 3}\n该字段共有23条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "造斜率/转向率作为来源扩展量在解析详情保留；是否进入标准表以现有业务要求为准，不能混同狗腿度或曲率。",
+      "acceptance": "可核对源字段且不替换dogleg；标准表本就不要求该列时不判作业务漏解析，也不擅自增栏。"
+    },
+    {
+      "id": "F11-G05",
+      "file_number": 11,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_east",
+        "原文位置和内容": "本次engineering_tables.design_details，23条记录有值",
+        "当前输出": "offset_east=-348.15",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，23条记录有值\n已解析第1条：{\"md\": 2570.0, \"offset_east\": -348.15, \"source_page\": 2}\n已解析第23条：{\"md\": 4864.71, \"offset_east\": 1568.41, \"source_page\": 3}\n该字段共有23条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F11-G06",
+      "file_number": 11,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_north",
+        "原文位置和内容": "本次engineering_tables.design_details，23条记录有值",
+        "当前输出": "offset_north=39.36",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，23条记录有值\n已解析第1条：{\"md\": 2570.0, \"offset_north\": 39.36, \"source_page\": 2}\n已解析第23条：{\"md\": 4864.71, \"offset_north\": -30.4, \"source_page\": 3}\n该字段共有23条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F11-G07",
+      "file_number": 11,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 turn_rate",
+        "原文位置和内容": "本次engineering_tables.design_details，23条记录有值",
+        "当前输出": "turn_rate=0",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，23条记录有值\n已解析第1条：{\"md\": 2570.0, \"turn_rate\": 0.0, \"source_page\": 2}\n已解析第23条：{\"md\": 4864.71, \"turn_rate\": 0.0, \"source_page\": 3}\n该字段共有23条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "造斜率/转向率作为来源扩展量在解析详情保留；是否进入标准表以现有业务要求为准，不能混同狗腿度或曲率。",
+      "acceptance": "可核对源字段且不替换dogleg；标准表本就不要求该列时不判作业务漏解析，也不擅自增栏。"
+    },
+    {
+      "id": "F11-G08",
+      "file_number": 11,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 vertical_section",
+        "原文位置和内容": "本次engineering_tables.design_details，23条记录有值",
+        "当前输出": "vertical_section=-347.91",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，23条记录有值\n已解析第1条：{\"md\": 2570.0, \"vertical_section\": -347.91, \"source_page\": 2}\n已解析第23条：{\"md\": 4864.71, \"vertical_section\": 1569.73, \"source_page\": 3}\n该字段共有23条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "将源垂直剖面值与对应剖面方位一起保留，在现有二维垂直投影/解析详情中核对；不能仅因为专用表没同名列就推断原值丢失。",
+      "acceptance": "能比较源剖面值与投影计算值及参考方向；不重复新建无用途数据列。"
+    },
+    {
+      "id": "F12-G01",
+      "file_number": 12,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但未匹配到专用字段",
+        "问题": "地磁记录尚未自动接入工程磁参数",
+        "原文位置和内容": "compass:magnetics：GEOMAGNETICREFERENCE 27.09.2012 -1.29 71.67 50,475",
+        "当前输出": "模型=GEOMAGNETICREFERENCE，磁偏角=-1.29，磁倾角=71.67，磁场强度=50475.0；基础数据magnetic_declination=None",
+        "系统应对应位置": "基础数据磁偏角；轨迹误差参数的地磁参考",
+        "原因或边界": "地磁数据保留在来源段records中；当前基础字段构造没有将declination等字段自动映射。",
+        "后续应处理": "按采样日期及原模型证据接入；不把原始地磁记录冒充已启用的计算参数。"
+      },
+      "source_evidence": "compass:magnetics：GEOMAGNETICREFERENCE 27.09.2012 -1.29 71.67 50,475",
+      "repair_plan": "将MAGNETICS.records的模型、日期、declination/dip_angle/field_strength分别转换为地磁参考候选，确认后绑定轨迹版本；磁偏角写入同义业务键。",
+      "acceptance": "原模型、日期、角度、场强和单位均可核对；不覆盖当前参数而不提示；保持内网工作，不调用外部API。"
+    },
+    {
+      "id": "F12-G02",
+      "file_number": 12,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "实际轨迹测斜数据字段 build_rate",
+        "原文位置和内容": "本次engineering_tables.survey，299条记录有值",
+        "当前输出": "build_rate=0",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 实际轨迹测斜数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.survey，299条记录有值\n已解析第1条：{\"md\": 145.9, \"build_rate\": 0.0, \"source_page\": 2}\n已解析第299条：{\"md\": 4770.0, \"build_rate\": 0.0, \"source_page\": 9}\n该字段共有299条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "造斜率/转向率作为来源扩展量在解析详情保留；是否进入标准表以现有业务要求为准，不能混同狗腿度或曲率。",
+      "acceptance": "可核对源字段且不替换dogleg；标准表本就不要求该列时不判作业务漏解析，也不擅自增栏。"
+    },
+    {
+      "id": "F12-G03",
+      "file_number": 12,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "实际轨迹测斜数据字段 offset_east",
+        "原文位置和内容": "本次engineering_tables.survey，299条记录有值",
+        "当前输出": "offset_east=-0.93",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 实际轨迹测斜数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.survey，299条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_east\": -0.93, \"source_page\": 2}\n已解析第299条：{\"md\": 4770.0, \"offset_east\": 1501.54, \"source_page\": 9}\n该字段共有299条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F12-G04",
+      "file_number": 12,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "实际轨迹测斜数据字段 offset_north",
+        "原文位置和内容": "本次engineering_tables.survey，299条记录有值",
+        "当前输出": "offset_north=4.65",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 实际轨迹测斜数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.survey，299条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_north\": 4.65, \"source_page\": 2}\n已解析第299条：{\"md\": 4770.0, \"offset_north\": -163.81, \"source_page\": 9}\n该字段共有299条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F12-G05",
+      "file_number": 12,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "实际轨迹测斜数据字段 turn_rate",
+        "原文位置和内容": "本次engineering_tables.survey，299条记录有值",
+        "当前输出": "turn_rate=0",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 实际轨迹测斜数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.survey，299条记录有值\n已解析第1条：{\"md\": 145.9, \"turn_rate\": 0.0, \"source_page\": 2}\n已解析第299条：{\"md\": 4770.0, \"turn_rate\": 0.0, \"source_page\": 9}\n该字段共有299条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "造斜率/转向率作为来源扩展量在解析详情保留；是否进入标准表以现有业务要求为准，不能混同狗腿度或曲率。",
+      "acceptance": "可核对源字段且不替换dogleg；标准表本就不要求该列时不判作业务漏解析，也不擅自增栏。"
+    },
+    {
+      "id": "F12-G06",
+      "file_number": 12,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "实际轨迹测斜数据字段 vertical_section",
+        "原文位置和内容": "本次engineering_tables.survey，299条记录有值",
+        "当前输出": "vertical_section=0",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 实际轨迹测斜数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.survey，299条记录有值\n已解析第1条：{\"md\": 145.9, \"vertical_section\": 0.0, \"source_page\": 2}\n已解析第299条：{\"md\": 4770.0, \"vertical_section\": 1511.88, \"source_page\": 9}\n该字段共有299条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "将源垂直剖面值与对应剖面方位一起保留，在现有二维垂直投影/解析详情中核对；不能仅因为专用表没同名列就推断原值丢失。",
+      "acceptance": "能比较源剖面值与投影计算值及参考方向；不重复新建无用途数据列。"
+    },
+    {
+      "id": "F13-G01",
+      "file_number": 13,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole MD",
+        "原文位置和内容": "text:metadata：Bottom Hole MD: 4864.71m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_depth_m",
+        "系统应对应位置": "井眼基础数据的完井/设计井深",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole MD: 4864.71m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole MD → design_depth_m（设计）/actual_depth_m（实钻）的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F13-G02",
+      "file_number": 13,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole TVD",
+        "原文位置和内容": "text:metadata：Bottom Hole TVD: 3199.41m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_tvd_m",
+        "系统应对应位置": "井底/目标垂深（须区分设计与实钻）",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole TVD: 3199.41m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole TVD → 设计垂深或明确区分的实际井底垂深候选的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F13-G03",
+      "file_number": 13,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole NS",
+        "原文位置和内容": "text:metadata：Bottom Hole NS: 6478533.131m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_north",
+        "系统应对应位置": "井底纵坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole NS: 6478533.131m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole NS → well_bottom_north的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F13-G04",
+      "file_number": 13,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole EW",
+        "原文位置和内容": "text:metadata：Bottom Hole EW: 436617.885m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_east",
+        "系统应对应位置": "井底横坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole EW: 436617.885m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole EW → well_bottom_east的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F13-G05",
+      "file_number": 13,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但语义/参考点不一致",
+        "问题": "Surface井口与相对偏移原点混用",
+        "原文位置和内容": "Surface NS=6478568.172；Surface EW=435049.095；首行offset_n/offset_e见完整轨迹表",
+        "当前输出": "基础数据井口=(6478568.172,435049.095)，trajectory.reference.wellhead=(6478563.521000001,435050.02099999995)",
+        "系统应对应位置": "轨迹误差参数 → 井口坐标、归算原点",
+        "原因或边界": "parse_statoil以绝对坐标减源表偏移得到偏移原点，却把该点命名为wellhead；不一定等于Surface标注的井口。",
+        "后续应处理": "区分井场偏移原点和本井井口；发布/归算前应保持同一参考点。"
+      },
+      "source_evidence": "Surface NS=6478568.172；Surface EW=435049.095；首行offset_n/offset_e见完整轨迹表",
+      "repair_plan": "文本轨迹适配器分别保存Surface井口与源偏移原点；归算使用明确的origin，wellhead只采用Surface NS/EW。别把绝对坐标减源偏移得到的井场参考点命名为井口。",
+      "acceptance": "Surface坐标与reference.wellhead一致，offset原点单独保存；用原绝对N/E回算误差不超源文精度，导入前提示原点冲突。"
+    },
+    {
+      "id": "F13-G06",
+      "file_number": 13,
+      "group": "D 原文缺项或用途待确认，不能直接判漏解析",
+      "original": {
+        "类别": "原文缺少明确层级标签",
+        "问题": "井场名称未明确",
+        "原文位置和内容": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+        "当前输出": "engineering.site为空",
+        "系统应对应位置": "导入表单的井场关联",
+        "原因或边界": "源FIELD是源项目/坐标项目语义，不宜无条件当作中文井场或区块。",
+        "后续应处理": "采用用户锁定的上级井场，或人工确认；不要补造字段。"
+      },
+      "source_evidence": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+      "repair_plan": "保留本文件没有SITE标签的事实；使用导入入口锁定的井场，或提交人工确认。外部文件名Volve F及同井PDF只能作候选证据。",
+      "acceptance": "FIELD=SLEIPNER不自动创建中文井场；确认后唯一归属既有/人工确认的Volve F。"
+    },
+    {
+      "id": "F13-G07",
+      "file_number": 13,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但匹配不完整",
+        "问题": "文本测斜工具记录缺工具名称和测量记录列",
+        "原文位置和内容": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+        "当前输出": "records只有type、from_md、to_md、description；无survey/tool_name",
+        "系统应对应位置": "轨迹再规划 → 测斜报告 → 测量记录/工具名称",
+        "原因或边界": "起止井深和整段说明已读取；页面有survey/tool_name独立列，文本解析器没有拆分。",
+        "后续应处理": "拆分冒号两侧与工具名称，保留原文；不能声称这些列已填好。"
+      },
+      "source_evidence": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+      "repair_plan": "在Survey Program行解析中按H起止MD、冒号前测量记录名、冒号后工具描述拆分，映射survey、tool_name、description；多种工具描述保留分段及原串。",
+      "acceptance": "测斜报告中的起止井深、测量记录、工具三部分均有来源；不把整个描述塞到一个工具字段后宣称已拆分。"
+    },
+    {
+      "id": "F13-G08",
+      "file_number": 13,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_e",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_e=-0.926",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_e显式对应offset_east；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F13-G09",
+      "file_number": 13,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_n",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_n=4.651",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_n显式对应offset_north；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F13-G10",
+      "file_number": 13,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_e",
+        "原文位置和内容": "本次engineering_tables.design_details，340条记录有值",
+        "当前输出": "offset_e=-0.926",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，340条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_e\": -0.926, \"source_row\": 43}\n已解析第340条：{\"md\": 4864.71, \"offset_e\": 1568.41, \"source_row\": 382}\n该字段共有340条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F13-G11",
+      "file_number": 13,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "设计轨道详细数据字段 offset_n",
+        "原文位置和内容": "本次engineering_tables.design_details，340条记录有值",
+        "当前输出": "offset_n=4.651",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 设计轨道详细数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.design_details，340条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_n\": 4.651, \"source_row\": 43}\n已解析第340条：{\"md\": 4864.71, \"offset_n\": -30.403, \"source_row\": 382}\n该字段共有340条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F14-G01",
+      "file_number": 14,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole MD",
+        "原文位置和内容": "text:metadata：Bottom Hole MD: 4770.00m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 actual_depth_m",
+        "系统应对应位置": "井眼基础数据的完井/设计井深",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole MD: 4770.00m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole MD → design_depth_m（设计）/actual_depth_m（实钻）的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F14-G02",
+      "file_number": 14,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole TVD",
+        "原文位置和内容": "text:metadata：Bottom Hole TVD: 3257.30m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 design_tvd_m",
+        "系统应对应位置": "井底/目标垂深（须区分设计与实钻）",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole TVD: 3257.30m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole TVD → 设计垂深或明确区分的实际井底垂深候选的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F14-G03",
+      "file_number": 14,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole NS",
+        "原文位置和内容": "text:metadata：Bottom Hole NS: 6478399.766m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_north",
+        "系统应对应位置": "井底纵坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole NS: 6478399.766m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole NS → well_bottom_north的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F14-G04",
+      "file_number": 14,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务字段",
+        "问题": "Bottom Hole EW",
+        "原文位置和内容": "text:metadata：Bottom Hole EW: 436551.039m",
+        "当前输出": "仅文件参数原文；engineering_tables.basic 无 well_bottom_east",
+        "系统应对应位置": "井底横坐标",
+        "原因或边界": "本地文本头部读取了参数行，但工程基础字段构造未转换这些英文标签；不能以轨迹末点存在替代该字段匹配。",
+        "后续应处理": "增加带设计/实钻类别的头部字段转换，保留m单位及原文证据。"
+      },
+      "source_evidence": "text:metadata：Bottom Hole EW: 436551.039m",
+      "repair_plan": "文本头部参数转换处增加Bottom Hole EW → well_bottom_east的带角色映射；统一长度单位并保留标签、原值及定位。",
+      "acceptance": "重解析后基础业务结构出现相同来源值；ACTUAL的TVD不能写进design_tvd_m；不依靠轨迹末点补造“原文已匹配”。"
+    },
+    {
+      "id": "F14-G05",
+      "file_number": 14,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但语义/参考点不一致",
+        "问题": "Surface井口与相对偏移原点混用",
+        "原文位置和内容": "Surface NS=6478568.172；Surface EW=435049.095；首行offset_n/offset_e见完整轨迹表",
+        "当前输出": "基础数据井口=(6478568.172,435049.095)，trajectory.reference.wellhead=(6478563.521000001,435050.02099999995)",
+        "系统应对应位置": "轨迹误差参数 → 井口坐标、归算原点",
+        "原因或边界": "parse_statoil以绝对坐标减源表偏移得到偏移原点，却把该点命名为wellhead；不一定等于Surface标注的井口。",
+        "后续应处理": "区分井场偏移原点和本井井口；发布/归算前应保持同一参考点。"
+      },
+      "source_evidence": "Surface NS=6478568.172；Surface EW=435049.095；首行offset_n/offset_e见完整轨迹表",
+      "repair_plan": "文本轨迹适配器分别保存Surface井口与源偏移原点；归算使用明确的origin，wellhead只采用Surface NS/EW。别把绝对坐标减源偏移得到的井场参考点命名为井口。",
+      "acceptance": "Surface坐标与reference.wellhead一致，offset原点单独保存；用原绝对N/E回算误差不超源文精度，导入前提示原点冲突。"
+    },
+    {
+      "id": "F14-G06",
+      "file_number": 14,
+      "group": "D 原文缺项或用途待确认，不能直接判漏解析",
+      "original": {
+        "类别": "原文缺少明确层级标签",
+        "问题": "井场名称未明确",
+        "原文位置和内容": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+        "当前输出": "engineering.site为空",
+        "系统应对应位置": "导入表单的井场关联",
+        "原因或边界": "源FIELD是源项目/坐标项目语义，不宜无条件当作中文井场或区块。",
+        "后续应处理": "采用用户锁定的上级井场，或人工确认；不要补造字段。"
+      },
+      "source_evidence": "原文FIELD: SLEIPNER；WELL/WELLBORE有值；没有独立SITE标签；Volve F只出现在外部文件名",
+      "repair_plan": "保留本文件没有SITE标签的事实；使用导入入口锁定的井场，或提交人工确认。外部文件名Volve F及同井PDF只能作候选证据。",
+      "acceptance": "FIELD=SLEIPNER不自动创建中文井场；确认后唯一归属既有/人工确认的Volve F。"
+    },
+    {
+      "id": "F14-G07",
+      "file_number": 14,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但匹配不完整",
+        "问题": "文本测斜工具记录缺工具名称和测量记录列",
+        "原文位置和内容": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+        "当前输出": "records只有type、from_md、to_md、description；无survey/tool_name",
+        "系统应对应位置": "轨迹再规划 → 测斜报告 → 测量记录/工具名称",
+        "原因或边界": "起止井深和整段说明已读取；页面有survey/tool_name独立列，文本解析器没有拆分。",
+        "后续应处理": "拆分冒号两侧与工具名称，保留原文；不能声称这些列已填好。"
+      },
+      "source_evidence": "text:tools；原文H起止井深后包含测量记录名称与冒号后的工具说明",
+      "repair_plan": "在Survey Program行解析中按H起止MD、冒号前测量记录名、冒号后工具描述拆分，映射survey、tool_name、description；多种工具描述保留分段及原串。",
+      "acceptance": "测斜报告中的起止井深、测量记录、工具三部分均有来源；不把整个描述塞到一个工具字段后宣称已拆分。"
+    },
+    {
+      "id": "F14-G08",
+      "file_number": 14,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但字段值错误",
+        "问题": "投影分带误读为工具说明",
+        "原文位置和内容": "text:metadata：Map-Zone: Zone 31N (0 E to 6 E)；工具末行PROJECTION : BLIND DRILLING",
+        "当前输出": "metadata.projection_zone=BLIND DRILLING；crs缺失，但轨迹reference.coordinate_system仍带Zone 31N",
+        "系统应对应位置": "基础数据 → 大地坐标系/轨迹误差参数",
+        "原因或边界": "跨行正则将PROJECTION工具说明误作分带标签；存在两个互相矛盾的参考字段。",
+        "后续应处理": "限定行首Map-Zone标签，区分投影点工具名称与地图投影。"
+      },
+      "source_evidence": "text:metadata：Map-Zone: Zone 31N (0 E to 6 E)；工具末行PROJECTION : BLIND DRILLING",
+      "repair_plan": "只在元数据行首匹配Map-Zone及地理投影上下文，限制跨行正则；将Survey Program的PROJECTION : BLIND DRILLING留在工具说明。",
+      "acceptance": "14号projection_zone为原文Zone 31N (0 E to 6 E)，不能是BLIND DRILLING；与EPSG:23031及reference无矛盾。"
+    },
+    {
+      "id": "F14-G09",
+      "file_number": 14,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_e",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_e=-0.926",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_e显式对应offset_east；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F14-G10",
+      "file_number": 14,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但解析内容查看未匹配同名列",
+        "问题": "源轨迹偏移字段 offset_n",
+        "原文位置和内容": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+        "当前输出": "offset_n=4.651",
+        "系统应对应位置": "解析内容查看的南北/东西位移列",
+        "原因或边界": "源轨迹字段名为offset_n/offset_e，接口白名单采用offset_north/offset_east；来源JSON仍保留原值，专用轨迹表可能通过坐标归算另算偏移。",
+        "后续应处理": "明确别名转换及偏移原点，不把重新计算的值误称为源字段原样展示。"
+      },
+      "source_evidence": "SURVEY LIST列映射{'md': 0, 'inclination': 1, 'azimuth': 2, 'tvd': 3, 'offset_e': 4, 'offset_n': 5, 'east': 6, 'north': 7, 'dogleg': 8}",
+      "repair_plan": "在来源轨迹到解析详情的适配处，将offset_n显式对应offset_north；保留偏移参考点并和正式轨迹N/E坐标区分。",
+      "acceptance": "解析详情显示源数值和单位；不会把源偏移重复加井口，正式轨迹图和表使用相同参考系。"
+    },
+    {
+      "id": "F14-G11",
+      "file_number": 14,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "实际轨迹测斜数据字段 offset_e",
+        "原文位置和内容": "本次engineering_tables.survey，299条记录有值",
+        "当前输出": "offset_e=-0.926",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 实际轨迹测斜数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.survey，299条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_e\": -0.926, \"source_row\": 44}\n已解析第299条：{\"md\": 4770.0, \"offset_e\": 1501.541, \"source_row\": 342}\n该字段共有299条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F14-G12",
+      "file_number": 14,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "实际轨迹测斜数据字段 offset_n",
+        "原文位置和内容": "本次engineering_tables.survey，299条记录有值",
+        "当前输出": "offset_n=4.651",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 实际轨迹测斜数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看的列白名单也不含此键。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.survey，299条记录有值\n已解析第1条：{\"md\": 145.9, \"offset_n\": 4.651, \"source_row\": 44}\n已解析第299条：{\"md\": 4770.0, \"offset_n\": -163.814, \"source_row\": 342}\n该字段共有299条非空，以上为首末示例，未声称只有两条。",
+      "repair_plan": "统一源偏移字段别名，在解析详情展示；正式表使用既有N/E列时注明坐标基准，不能不加区分地用偏移覆盖绝对坐标。",
+      "acceptance": "原偏移能核对，坐标归算保持一致；已有等价展示时不额外增加重复列。"
+    },
+    {
+      "id": "F15-G01",
+      "file_number": 15,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为业务轨迹",
+        "问题": "多井报告中的测斜表全部未形成轨迹",
+        "原文位置和内容": "PDF第107–115、123–131、139–151页包含多井测斜/坐标表；第150页首点198,50/0,00/0,00/198,50，绝对北坐标6 478 566,69，东坐标435 046,49",
+        "当前输出": "trajectories=[]；survey=[]；business_measurements.records=[]",
+        "系统应对应位置": "各井眼 → 实际轨迹测斜数据",
+        "原因或边界": "同一PDF拼接多个报告，且采用小数逗号、空格千位分组；当前Compass单报告识别未产生这些业务表。不能把PARSED等同已导入测斜数据。",
+        "后续应处理": "按报告/井眼边界拆分，按原文区域设置读取小数，再匹配逐测点列；每个分支分别人工确认。"
+      },
+      "source_evidence": "PDF第107–115、123–131、139–151页包含多井测斜/坐标表；第150页首点198,50/0,00/0,00/198,50，绝对北坐标6 478 566,69，东坐标435 046,49",
+      "repair_plan": "多井PDF先按报告标题、Well/Wellbore及页段划分数据集，处理重复表头、跨页表、小数逗号和空格千位分组，再解析MD/井斜/方位/TVD/N/E。",
+      "acceptance": "至少将已核对的第107页与150页各分支表形成独立提取对象；150页198,50读为198.50，6 478 566,69读为6478566.69；逐表行数与原件对账。"
+    },
+    {
+      "id": "F15-G02",
+      "file_number": 15,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为误差数据",
+        "问题": "原文误差传播表没有进入不确定性数据",
+        "原文位置和内容": "PDF第146–149页；第146页明确Output errors are at: 2.45 sigma，并列Highside Error/Bias、Lateral Error/Bias、Vertical Error/Bias、Semi-major/Semi-minor Error、Tool",
+        "当前输出": "只保留逐页原文，未形成来源协方差或不确定性记录",
+        "系统应对应位置": "轨迹误差参数/误差椭球来源数据",
+        "原因或边界": "既未解析多级误差表头，也未绑定每个MD的工具和误差值；原文2.45sigma尚未进入业务参数，不能将半轴直接当协方差。",
+        "后续应处理": "按原文2.45sigma及轴方向识别表头、偏差与误差，再做有依据的转换；不虚构协方差。"
+      },
+      "source_evidence": "PDF第146–149页；第146页明确Output errors are at: 2.45 sigma，并列Highside Error/Bias、Lateral Error/Bias、Vertical Error/Bias、Semi-major/Semi-minor Error、Tool",
+      "repair_plan": "解析146—149页多级表头，按MD记录Highside/Lateral/Vertical Error及Bias、长短半轴、Tool，保存2.45sigma及轴方向；有充分定义才转换协方差。",
+      "acceptance": "能按MD找到原工具和误差来源；2.45sigma未丢失；缺少轴定义时保留原半轴并提示，不能把半轴平方直接冒充已验证协方差。"
+    },
+    {
+      "id": "F15-G03",
+      "file_number": 15,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但层级含混",
+        "问题": "多井标题没有拆为独立井眼",
+        "原文位置和内容": "封面/正文同时涉及15/9-F-1、F-1 A、F-1 B；第150页明确Well=F-1，Wellbore=F-1 B",
+        "当前输出": "engineering.well=15/9-F-1, F-1 A, F-1 B；wellbore为空；site=V olve F",
+        "系统应对应位置": "区块/井场/井/井眼关系",
+        "原因或边界": "多个身份被拼在一个字段，且V olve F带异常空格。",
+        "后续应处理": "按章节拆分子数据集；不要把拼接字符串或方案名建成井/井眼。"
+      },
+      "source_evidence": "封面/正文同时涉及15/9-F-1、F-1 A、F-1 B；第150页明确Well=F-1，Wellbore=F-1 B",
+      "repair_plan": "将封面多名列表保留为覆盖范围，逐分报告以明确Well/Wellbore为身份；清理V olve F空格需保留原串，不能按封面逗号串建井。",
+      "acceptance": "原件可归井级，多分支数据分开归属；F-1/F-1 A/F-1 B不被合成一个井名或一个主井眼。"
+    },
+    {
+      "id": "F16-G01",
+      "file_number": 16,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为基础字段",
+        "问题": "变更后3379m井段未进入深度字段",
+        "原文位置和内容": "PDF第6页 表3-1-1：三开井段3379m；变更原因为提前完钻",
+        "当前输出": "basic无design_depth_m/actual_depth_m",
+        "系统应对应位置": "井基础资料/井眼基础数据的深度信息",
+        "原因或边界": "数据处于井身结构表内；套管参数应排除，但不能因此把系统需要的井深候选一并漏掉。变更设计与实际完钻的语义需确认。",
+        "后续应处理": "只抽取经上下文确认的本井深度，不导入套管明细；由人工确认它是变更设计深度还是实际完钻深度。"
+      },
+      "source_evidence": "PDF第6页 表3-1-1：三开井段3379m；变更原因为提前完钻",
+      "repair_plan": "在井身结构类段落业务过滤前提取“提前完钻”“三开井段3379m”的本井深度候选，联同变更语境确认是计划调整还是实钻完深。",
+      "acceptance": "3379的来源、角色与单位可见；仅需深度信息进入基础资料，套管明细仍排除；未确认不覆盖现有实际深度。"
+    },
+    {
+      "id": "F16-G02",
+      "file_number": 16,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但业务字段覆盖不全",
+        "问题": "1.2.2设计依据没有完整合并",
+        "原文位置和内容": "1.2.1为提前完钻申请；1.2.2为《长庆油田分公司2023年天然气产能建设部署方案及实施细则》、技术标准、规范",
+        "当前输出": "basic.design_basis主要为1.2.1申请文本",
+        "系统应对应位置": "基础数据中的设计依据",
+        "原因或边界": "解析器取了一个依据段落，尚未保留两种依据的分类。",
+        "后续应处理": "分别保留变更依据、原设计依据或带标签合并，避免覆盖。"
+      },
+      "source_evidence": "1.2.1为提前完钻申请；1.2.2为《长庆油田分公司2023年天然气产能建设部署方案及实施细则》、技术标准、规范",
+      "repair_plan": "按章节边界读取1.2.1和1.2.2，将变更申请依据与原工程设计依据分别保留，或用带标签列表承接。",
+      "acceptance": "两段均能在解析详情核对，重新解析不再只保留提前完钻申请；不同依据不互相覆盖。"
+    },
+    {
+      "id": "F16-G03",
+      "file_number": 16,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "基础数据字段 change_reason",
+        "原文位置和内容": "本次engineering_tables.basic，1条记录有值",
+        "当前输出": "change_reason=因地层发生变化，本井提前完钻，完钻井深与设计井深差距超过 100m，因此需变更",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.basic，1条记录有值\n原文标签定位候选：pdf:page:3:text：变更原因及依据；pdf:page:3:text：1.1 设计变更原因......................................................................................................................1",
+      "repair_plan": "复用当前解析详情接收已有字段；只有现有基本资料业务确实要求时才补对应展示/实体映射。change_reason不得未确认就覆盖用户的文件修订说明。",
+      "acceptance": "可从原件核对完整文本；文件修订原因与工程变更原因、设计依据和风险级别各自独立。"
+    },
+    {
+      "id": "F16-G04",
+      "file_number": 16,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "基础数据字段 design_basis",
+        "原文位置和内容": "本次engineering_tables.basic，1条记录有值",
+        "当前输出": "design_basis=第二采气厂产能建设项目组提供的《关于米 41-37YH3 井提前完钻的申请》",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.basic，1条记录有值\n原文标签定位候选：pdf:page:3:text：1.2 设计变更依据......................................................................................................................1",
+      "repair_plan": "复用当前解析详情接收已有字段；只有现有基本资料业务确实要求时才补对应展示/实体映射。change_reason不得未确认就覆盖用户的文件修订说明。",
+      "acceptance": "可从原件核对完整文本；文件修订原因与工程变更原因、设计依据和风险级别各自独立。"
+    },
+    {
+      "id": "F16-G05",
+      "file_number": 16,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "基础数据字段 risk_level",
+        "原文位置和内容": "本次engineering_tables.basic，1条记录有值",
+        "当前输出": "risk_level=二级风险井",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.basic，1条记录有值\n原文标签定位候选：pdf:page:1:text：风险级别： 二 级 风 险 井",
+      "repair_plan": "复用当前解析详情接收已有字段；只有现有基本资料业务确实要求时才补对应展示/实体映射。change_reason不得未确认就覆盖用户的文件修订说明。",
+      "acceptance": "可从原件核对完整文本；文件修订原因与工程变更原因、设计依据和风险级别各自独立。"
+    },
+    {
+      "id": "F17-G01",
+      "file_number": 17,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已抽取原单元格但未匹配用途",
+        "问题": "主表未命名辅助列没有绑定井口/绝对坐标",
+        "原文位置和内容": "sheet:单点数据 第1行N列19444208.738、O列4182015.245；末尾存在未命名的绝对坐标计算值",
+        "当前输出": "原单元格保留；basic无north/east；轨迹仅匹配有表头的相对东/北坐标",
+        "系统应对应位置": "井口坐标与坐标归算",
+        "原因或边界": "这些列没有明确字段名，不能仅凭数值大小自动当井口或靶点。",
+        "后续应处理": "让人工确认辅助列用途，并与有标签原件的同井井口证据交叉核验。"
+      },
+      "source_evidence": "sheet:单点数据 第1行N列19444208.738、O列4182015.245；末尾存在未命名的绝对坐标计算值",
+      "repair_plan": "无标题N/O列先作为未定用途候选显示，提供列用途确认；与同井有标签的井史/设计坐标交叉核对并记录选定依据。",
+      "acceptance": "只有人工确定后才绑定井口/坐标转换；原件19444208.738/4182015.245仍保留，不能凭数值量级判为井口或靶点。"
+    },
+    {
+      "id": "F17-G02",
+      "file_number": 17,
+      "group": "D 原文缺项或用途待确认，不能直接判漏解析",
+      "original": {
+        "类别": "已抽取但不足以形成轨迹",
+        "问题": "Sheet1只有设计MD/TVD曲线数据",
+        "原文位置和内容": "sheet:Sheet1：表头测深/垂深，130个数据行，末点4240.69/2427.73",
+        "当前输出": "原表保留，但没有INC/AZI，不进入独立轨迹",
+        "系统应对应位置": "设计轨道详细数据",
+        "原因或边界": "缺少最小曲率求解所需方向量；这不是可以直接补零的数据。",
+        "后续应处理": "标为二维曲线辅助数据；可关联设计资料，但不虚构方位/井斜。"
+      },
+      "source_evidence": "sheet:Sheet1：表头测深/垂深，130个数据行，末点4240.69/2427.73",
+      "repair_plan": "保留为二维设计辅助曲线并关联其来源；缺少井斜、方位时拒绝生成完整三维轨迹。",
+      "acceptance": "130行辅助点可查看，不进入实钻当前指针；未补零、未伪造INC/AZI。"
+    },
+    {
+      "id": "F17-G03",
+      "file_number": 17,
+      "group": "D 原文缺项或用途待确认，不能直接判漏解析",
+      "original": {
+        "类别": "原文没有明确的专用表",
+        "问题": "不能把无标题计算列当实钻靶点",
+        "原文位置和内容": "本次完整11个原始块、所有工作表单元格未出现“靶”标签；末尾仍是测斜记录，不存在李20-24样例的带靶区名称尾表",
+        "当前输出": "target_points=[]",
+        "系统应对应位置": "实钻轨迹入靶数据",
+        "原因或边界": "此原件与先前李20-24的XLSX格式不同，不能为了补条数而猜靶点。",
+        "后续应处理": "实钻靶点使用本批井史中的明确表格；辅助列如需采用须人工指认。"
+      },
+      "source_evidence": "本次完整11个原始块、所有工作表单元格未出现“靶”标签；末尾仍是测斜记录，不存在李20-24样例的带靶区名称尾表",
+      "repair_plan": "显示该文件没有明确靶点专表的核查结论；需要时改用18号井史的明确靶点表，或由人工指认并确认辅助列。",
+      "acceptance": "不把本文件尾行自动命名靶点，不把其他XLSX模板中的靶点移植为此XLS的解析结果。"
+    },
+    {
+      "id": "F17-G04",
+      "file_number": 17,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但用途/版本尚未分开",
+        "问题": "设计二维曲线也进入了测量记录集合",
+        "原文位置和内容": "sheet:Sheet1 130行MD/TVD辅助曲线，末点4240.69m；实钻单点表末深3379m",
+        "当前输出": "business_measurements共516条=单点249+25米137+Sheet1的130条",
+        "系统应对应位置": "随钻测量数据及其绑定的设计/实钻版本",
+        "原因或边界": "measurements按MD/TVD可读就收集，没有仅凭表内数值区分设计辅助曲线和实钻测量；若不按来源locator筛选，可能关联到同一个实钻版本。",
+        "后续应处理": "在确认界面区分每个来源表的用途，明确选择测量来源，避免把设计深度当作已钻进度。"
+      },
+      "source_evidence": "sheet:Sheet1 130行MD/TVD辅助曲线，末点4240.69m；实钻单点表末深3379m",
+      "repair_plan": "按工作表locator和业务角色拆分249点实测主表、137点25米表和130点设计二维曲线；measurements只采用确认的来源。",
+      "acceptance": "不会把516条全部算作实钻测点；3379m实际进度不因4240.69m辅助设计曲线增长。"
+    },
+    {
+      "id": "F17-G05",
+      "file_number": 17,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "基础数据字段 project_group",
+        "原文位置和内容": "本次engineering_tables.basic，1条记录有值",
+        "当前输出": "project_group=长庆油田公司采气二厂气田产能建设项目组",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.basic，1条记录有值\n原文标签定位候选：sheet:封皮 第6行：长庆油田公司采气二厂气田产能建设项目组",
+      "repair_plan": "保留项目组名称；与已有project_name检查是否同义，避免同值复制为两个界面字段，更不能作施工单位。",
+      "acceptance": "解析详情保留完整原名；项目名称与施工单位各自对应正确来源。"
+    },
+    {
+      "id": "F18-G01",
+      "file_number": 18,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为设计靶区",
+        "问题": "井史中设计列的6组靶点没有进入targets",
+        "原文位置和内容": "legacy:table:1；设计列有A/B/C/D/E/E六组，含设计MD、TVD、N/E和位移/方位",
+        "当前输出": "targets=[]；只解析了实际列",
+        "系统应对应位置": "靶区数据；设计与实钻必须分开",
+        "原因或边界": "_completion_card_targets只处理实际列。设计列有明确数值，不能称原文未提供。",
+        "后续应处理": "为设计列单独建来源映射；末两组原文都写E，应标记源数据重名，不能擅自改成F。"
+      },
+      "source_evidence": "legacy:table:1；设计列有A/B/C/D/E/E六组，含设计MD、TVD、N/E和位移/方位",
+      "repair_plan": "完井卡片先继承纵向合并的靶名，再分别读取设计列与实际列；设计的MD/TVD/E/N及位移方位映射到靶区候选，实际列独立处理。",
+      "acceptance": "A/B/C/D/E/E六组都有来源记录；两个E作为原文重名冲突等待确认，不能自动改名F；不声称已有完整靶区半径。"
+    },
+    {
+      "id": "F18-G02",
+      "file_number": 18,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为偏差字段",
+        "问题": "横向/纵向偏差及方向说明遗漏",
+        "原文位置和内容": "legacy:table:1 靶点A：横向偏差12.86（左偏）、纵向偏差5.34（推后）；B/C亦有相同字段",
+        "当前输出": "target_points中无lateral_offset/longitudinal_offset",
+        "系统应对应位置": "实钻轨迹入靶数据 → 横偏/纵偏",
+        "原因或边界": "当前别名只匹配左右偏差/横偏、前后偏差/纵偏，未覆盖横向偏差/纵向偏差；左右/前后方向也未保留。",
+        "后续应处理": "补齐别名并保留方向；按明确约定转换正负，不能只取首个正数。"
+      },
+      "source_evidence": "legacy:table:1 靶点A：横向偏差12.86（左偏）、纵向偏差5.34（推后）；B/C亦有相同字段",
+      "repair_plan": "增加横向偏差/纵向偏差等同义表头，分开保存数值与左/右、提前/推后原文；确定坐标/靶平面正向后再转换符号。",
+      "acceptance": "A的12.86左偏、5.34推后，B/C各项数值和方向完整；不能将所有偏差都取绝对正数。"
+    },
+    {
+      "id": "F18-G03",
+      "file_number": 18,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但语义错误",
+        "问题": "提前完钻说明被当作靶点D入靶",
+        "原文位置和内容": "legacy:table:1 D组实际格：提前完钻；完钻井深3379m、垂深2434.90m、井底N4183170.135/E19443791.87；D设计MD3641m",
+        "当前输出": "target_points第4条={target_no:靶点D,md:3379}；其他几何字段为空",
+        "系统应对应位置": "完井信息/最后测点，而非已命中的D靶点",
+        "原因或边界": "判断条件仅为实际格能找到一个MD，没有识别“提前完钻”。这4条不等于4个有效命中。",
+        "后续应处理": "把该格拆为完钻说明；前三个明确实际靶点与未到达D/E分开。"
+      },
+      "source_evidence": "legacy:table:1 D组实际格：提前完钻；完钻井深3379m、垂深2434.90m、井底N4183170.135/E19443791.87；D设计MD3641m",
+      "repair_plan": "检测提前完钻等状态语义，将合并说明拆到完井/井底数据，实际靶点只接收有明确命中或有效测量的条目。",
+      "acceptance": "实际有效靶点为当前可确认的A/B/C；D设计3641m不因完钻3379m变成已命中；井底坐标与深度仍保留。"
+    },
+    {
+      "id": "F18-G04",
+      "file_number": 18,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但方向语义丢失",
+        "问题": "上下偏差只保留数值",
+        "原文位置和内容": "legacy:table:1 A为4.63上偏、B为4.13下偏、C为3.09下偏",
+        "当前输出": "vertical_offset均为正数4.63/4.13/3.09",
+        "系统应对应位置": "实钻入靶数据的垂向偏差与方向",
+        "原因或边界": "数字提取未保留上/下方向，且正式入靶表当前没有垂偏专栏。",
+        "后续应处理": "保留原文方向，并在确定正向约定后转换；不能把三个正数当同一偏差方向。"
+      },
+      "source_evidence": "legacy:table:1 A为4.63上偏、B为4.13下偏、C为3.09下偏",
+      "repair_plan": "按上下偏差的原文分别保存幅值和方向，转换符号前确认正向定义；在现有入靶详情承接，避免只有一个无方向正数。",
+      "acceptance": "A上偏4.63与B/C下偏4.13/3.09可区分；原文方向可以追溯。"
+    },
+    {
+      "id": "F18-G05",
+      "file_number": 18,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "实钻轨迹入靶数据字段 east",
+        "原文位置和内容": "本次engineering_tables.target_points，3条记录有值",
+        "当前输出": "east=19443787.52",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 实钻轨迹入靶数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.target_points，3条记录有值\n已解析第1条：{\"target_no\": \"靶点A\", \"md\": 2761.0, \"east\": 19443787.52}\n已解析第2条：{\"target_no\": \"靶点B\", \"md\": 3061.0, \"east\": 19443798.12}\n已解析第3条：{\"target_no\": \"靶点C\", \"md\": 3361.0, \"east\": 19443792.35}",
+      "repair_plan": "将实钻入靶的原坐标保留到绑定实钻版本的记录/详情，并注明绝对或相对坐标；如用既有轨迹坐标列展示，需显式关联同一MD。",
+      "acceptance": "三条明确实际靶点的源N/E均可追溯，不把设计靶点坐标覆盖实际命中。"
+    },
+    {
+      "id": "F18-G06",
+      "file_number": 18,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "实钻轨迹入靶数据字段 north",
+        "原文位置和内容": "本次engineering_tables.target_points，3条记录有值",
+        "当前输出": "north=4182552.53",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 实钻轨迹入靶数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.target_points，3条记录有值\n已解析第1条：{\"target_no\": \"靶点A\", \"md\": 2761.0, \"north\": 4182552.53}\n已解析第2条：{\"target_no\": \"靶点B\", \"md\": 3061.0, \"north\": 4182852.17}\n已解析第3条：{\"target_no\": \"靶点C\", \"md\": 3361.0, \"north\": 4183151.92}",
+      "repair_plan": "将实钻入靶的原坐标保留到绑定实钻版本的记录/详情，并注明绝对或相对坐标；如用既有轨迹坐标列展示，需显式关联同一MD。",
+      "acceptance": "三条明确实际靶点的源N/E均可追溯，不把设计靶点坐标覆盖实际命中。"
+    },
+    {
+      "id": "F18-G07",
+      "file_number": 18,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "实钻轨迹入靶数据字段 target_azimuth",
+        "原文位置和内容": "本次engineering_tables.target_points，3条记录有值",
+        "当前输出": "target_azimuth=321.9",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 实钻轨迹入靶数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.target_points，3条记录有值\n已解析第1条：{\"target_no\": \"靶点A\", \"md\": 2761.0, \"target_azimuth\": 321.9}\n已解析第2条：{\"target_no\": \"靶点B\", \"md\": 3061.0, \"target_azimuth\": 2.03}\n已解析第3条：{\"target_no\": \"靶点C\", \"md\": 3361.0, \"target_azimuth\": 358.9}",
+      "repair_plan": "分清靶方位、闭合方位和轨迹测量方位，在入靶记录详情保存target_azimuth；不能无条件映射为azimuth。",
+      "acceptance": "原A/B/C靶方位321.9/2.03/358.9可核对，闭合方位仍独立。"
+    },
+    {
+      "id": "F18-G08",
+      "file_number": 18,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "实钻轨迹入靶数据字段 vertical_offset",
+        "原文位置和内容": "本次engineering_tables.target_points，3条记录有值",
+        "当前输出": "vertical_offset=4.63",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 实钻轨迹入靶数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.target_points，3条记录有值\n已解析第1条：{\"target_no\": \"靶点A\", \"md\": 2761.0, \"vertical_offset\": 4.63}\n已解析第2条：{\"target_no\": \"靶点B\", \"md\": 3061.0, \"vertical_offset\": 4.13}\n已解析第3条：{\"target_no\": \"靶点C\", \"md\": 3361.0, \"vertical_offset\": 3.09}",
+      "repair_plan": "按上下偏差的原文分别保存幅值和方向，转换符号前确认正向定义；在现有入靶详情承接，避免只有一个无方向正数。",
+      "acceptance": "A上偏4.63与B/C下偏4.13/3.09可区分；原文方向可以追溯。"
+    },
+    {
+      "id": "F19-G01",
+      "file_number": 19,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未解析为基础字段",
+        "问题": "变更后3379m井段未进入深度字段",
+        "原文位置和内容": "table:1 表3-1-1：三开井段3379m；变更原因为提前完钻",
+        "当前输出": "basic无design_depth_m/actual_depth_m",
+        "系统应对应位置": "井基础资料/井眼基础数据的深度信息",
+        "原因或边界": "数据处于井身结构表内；套管参数应排除，但不能因此把系统需要的井深候选一并漏掉。变更设计与实际完钻的语义需确认。",
+        "后续应处理": "只抽取经上下文确认的本井深度，不导入套管明细；由人工确认它是变更设计深度还是实际完钻深度。"
+      },
+      "source_evidence": "table:1 表3-1-1：三开井段3379m；变更原因为提前完钻",
+      "repair_plan": "在井身结构类段落业务过滤前提取“提前完钻”“三开井段3379m”的本井深度候选，联同变更语境确认是计划调整还是实钻完深。",
+      "acceptance": "3379的来源、角色与单位可见；仅需深度信息进入基础资料，套管明细仍排除；未确认不覆盖现有实际深度。"
+    },
+    {
+      "id": "F19-G02",
+      "file_number": 19,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但业务字段覆盖不全",
+        "问题": "1.2.2设计依据没有完整合并",
+        "原文位置和内容": "1.2.1为提前完钻申请；1.2.2为《长庆油田分公司2023年天然气产能建设部署方案及实施细则》、技术标准、规范",
+        "当前输出": "basic.design_basis主要为1.2.1申请文本",
+        "系统应对应位置": "基础数据中的设计依据",
+        "原因或边界": "解析器取了一个依据段落，尚未保留两种依据的分类。",
+        "后续应处理": "分别保留变更依据、原设计依据或带标签合并，避免覆盖。"
+      },
+      "source_evidence": "1.2.1为提前完钻申请；1.2.2为《长庆油田分公司2023年天然气产能建设部署方案及实施细则》、技术标准、规范",
+      "repair_plan": "按章节边界读取1.2.1和1.2.2，将变更申请依据与原工程设计依据分别保留，或用带标签列表承接。",
+      "acceptance": "两段均能在解析详情核对，重新解析不再只保留提前完钻申请；不同依据不互相覆盖。"
+    },
+    {
+      "id": "F19-G03",
+      "file_number": 19,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "基础数据字段 change_reason",
+        "原文位置和内容": "本次engineering_tables.basic，1条记录有值",
+        "当前输出": "change_reason=因地层发生变化，本井提前完钻，完钻井深与设计井深差距超过100m，因此需变更设计",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.basic，1条记录有值\n原文标签定位候选：paragraphs:1：1. 变更原因及依据\t1",
+      "repair_plan": "复用当前解析详情接收已有字段；只有现有基本资料业务确实要求时才补对应展示/实体映射。change_reason不得未确认就覆盖用户的文件修订说明。",
+      "acceptance": "可从原件核对完整文本；文件修订原因与工程变更原因、设计依据和风险级别各自独立。"
+    },
+    {
+      "id": "F19-G04",
+      "file_number": 19,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "基础数据字段 design_basis",
+        "原文位置和内容": "本次engineering_tables.basic，1条记录有值",
+        "当前输出": "design_basis=第二采气厂产能建设项目组提供的《关于米41-37YH3井提前完钻的申请》",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.basic，1条记录有值\n原文标签定位候选：paragraphs:3：1.2 设计变更依据\t1",
+      "repair_plan": "复用当前解析详情接收已有字段；只有现有基本资料业务确实要求时才补对应展示/实体映射。change_reason不得未确认就覆盖用户的文件修订说明。",
+      "acceptance": "可从原件核对完整文本；文件修订原因与工程变更原因、设计依据和风险级别各自独立。"
+    },
+    {
+      "id": "F19-G05",
+      "file_number": 19,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "基础数据字段 risk_level",
+        "原文位置和内容": "本次engineering_tables.basic，1条记录有值",
+        "当前输出": "risk_level=二级风险井",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.basic，1条记录有值\n原文标签定位候选：paragraphs:1：风险级别：          二  级  风  险  井           ",
+      "repair_plan": "复用当前解析详情接收已有字段；只有现有基本资料业务确实要求时才补对应展示/实体映射。change_reason不得未确认就覆盖用户的文件修订说明。",
+      "acceptance": "可从原件核对完整文本；文件修订原因与工程变更原因、设计依据和风险级别各自独立。"
+    },
+    {
+      "id": "F20-G01",
+      "file_number": 20,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但业务字段名未对齐",
+        "问题": "补心海拔1145.527没有进入补心海拔字段",
+        "原文位置和内容": "table:14 第2行井口（复测），海拔H=1145.527，备注=补心海拔；table:1地面海拔1135.927、补心距9.6m",
+        "当前输出": "basic.depth_datum_elevation_m=1145.527；basic.kelly_bushing_elevation_m缺失",
+        "系统应对应位置": "基础数据 → 补心海拔，不能填入地面海拔",
+        "原因或边界": "靶点表井口行提取了高程，但输出的是基准高程键，前端基本表读kelly_bushing_elevation_m。",
+        "后续应处理": "将有原文明示的补心高程映射到对应键，同时保留地面海拔及补心距。"
+      },
+      "source_evidence": "table:14 第2行井口（复测），海拔H=1145.527，备注=补心海拔；table:1地面海拔1135.927、补心距9.6m",
+      "repair_plan": "依据井口复测行备注“补心海拔”，将1145.527映射kelly_bushing_elevation_m；基准高程和地面高程分别保存，不相互覆盖。",
+      "acceptance": "基础数据同时显示地面1135.927、补心1145.527、补心距9.6，满足一致性校验，且各自保留原文来源。"
+    },
+    {
+      "id": "F20-G02",
+      "file_number": 20,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但数值不完整",
+        "问题": "磁偏角漏掉41角分",
+        "原文位置和内容": "table:1 第9行：磁偏角（西偏）-3°41＇",
+        "当前输出": "basic.magnetic_declination=-3.0",
+        "系统应对应位置": "基础数据/轨迹误差参数 → 磁偏角",
+        "原因或边界": "角度解析未覆盖全角角分符号。按原意应约为-3.683333°；此值仅供人工核查，未替换系统输出。",
+        "后续应处理": "覆盖全角角分及西偏符号，保留原串，再做范围/符号校验。"
+      },
+      "source_evidence": "table:1 第9行：磁偏角（西偏）-3°41＇",
+      "repair_plan": "角度读取支持全角角分符、度分秒、方向与负号；西偏和负号表示同一方向，不能乘两次负号。",
+      "acceptance": "按原文-3°41＇得到-3.683333…°，原串保留；此为修复期望值，本次解析结果仍为-3.0。"
+    },
+    {
+      "id": "F20-G03",
+      "file_number": 20,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但设计/实钻语义错误",
+        "问题": "设计文件4241m进入actual_depth_m",
+        "原文位置和内容": "table:1 第7行：目的层位8#煤；完钻井深4241m；文档明确为工程设计",
+        "当前输出": "entity_basic.values.WELL.actual_depth_m=4241；basic无design_depth_m",
+        "系统应对应位置": "设计井深，不应覆盖实际完井井深3379m",
+        "原因或边界": "entity_basic按“完钻井深”字面取actual_depth_m，没有结合设计文档角色。",
+        "后续应处理": "在设计资料里标记计划完钻深度；确认后的实际井深仅来自实际资料。"
+      },
+      "source_evidence": "table:1 第7行：目的层位8#煤；完钻井深4241m；文档明确为工程设计",
+      "repair_plan": "结合文件用途和章节角色解释“完钻井深”：设计文件中的4241m写计划/设计井深，实钻完深仅由实际资料确认；不要只凭标签含完钻二字映射。",
+      "acceptance": "设计4241与实际3379分别保存；先导入或后导入设计文件都不能覆盖实际进度。"
+    },
+    {
+      "id": "F20-G04",
+      "file_number": 20,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但层间清洗不一致",
+        "问题": "水平井没有在实体基础信息路径规范化",
+        "原文位置和内容": "table:1 第6行井型=水平井；解析器engineering已规范为定向井",
+        "当前输出": "engineering_tables.basic.well_type=定向井；entity_basic.WELL.well_type=水平井",
+        "系统应对应位置": "井基本资料 → 井型（直井/定向井）",
+        "原因或边界": "importEntityBasic只接受VERTICAL/DIRECTIONAL或直井/定向井；水平井支路值不被该入库方法采用。",
+        "后续应处理": "共用同一规范化结果，避免基础展示成功而实体更新被跳过。"
+      },
+      "source_evidence": "table:1 第6行井型=水平井；解析器engineering已规范为定向井",
+      "repair_plan": "engineering_tables与entity_basic共用井型清洗规则；按系统现有两类将水平井规范为定向井/DIRECTIONAL，并保留源井型“水平井”。",
+      "acceptance": "井基本资料与井眼基础数据一致，importEntityBasic不会静默跳过井型。"
+    },
+    {
+      "id": "F20-G05",
+      "file_number": 20,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未匹配到业务字段",
+        "问题": "钻井目的及目的层位未正确提取",
+        "原文位置和内容": "table:1 第5行钻井目的为长段中文说明；第7行目的层位=8#煤",
+        "当前输出": "basic无drilling_purpose；engineering.formation是一段“根据地震、地质综合论证…”文本",
+        "系统应对应位置": "井基本资料 → 钻探目的/目的层",
+        "原因或边界": "“钻井目的”“目的层位”别名及同一行标签边界未完整覆盖。",
+        "后续应处理": "采用表1-2-1标签和值，而不是从叙述段落截取半句。"
+      },
+      "source_evidence": "table:1 第5行钻井目的为长段中文说明；第7行目的层位=8#煤\ntable:1 第5行：钻井目的 / 探索深层无烟煤为主的煤泥组合古生界源内气藏成藏模式，探索本溪组8#古生界源内气藏勘探开发技术，求取水平井产能，实现盆地东部接替领域战略突破。\ntable:1 第7行：目的层位 / 8#煤 / 完钻井深 / 4241m",
+      "repair_plan": "为钻井目的/钻探目的及目的层位/目的层建立别名，在表1-2-1同一行按标签边界取值；叙述段不能优先覆盖明确表格值。",
+      "acceptance": "drilling_purpose为第5行完整说明，formation为第7行8#煤；当前错误叙述不能继续作为目的层。"
+    },
+    {
+      "id": "F20-G06",
+      "file_number": 20,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "基础数据字段 depth_datum_elevation_m",
+        "原文位置和内容": "本次engineering_tables.basic，1条记录有值",
+        "当前输出": "depth_datum_elevation_m=1145.527",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.basic，1条记录有值\n原文标签定位候选：table:14 第2行：井口 （复测） / 19444208.738 / 4182015.245 / 1145.527 / 补心海拔",
+      "repair_plan": "依据井口复测行备注“补心海拔”，将1145.527映射kelly_bushing_elevation_m；基准高程和地面高程分别保存，不相互覆盖。",
+      "acceptance": "基础数据同时显示地面1135.927、补心1145.527、补心距9.6，满足一致性校验，且各自保留原文来源。"
+    },
+    {
+      "id": "F20-G07",
+      "file_number": 20,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "基础数据字段 design_basis",
+        "原文位置和内容": "本次engineering_tables.basic，1条记录有值",
+        "当前输出": "design_basis=《长庆油田分公司2023年天然气产能建设部署方案及实施细则》、《米41-37YH3井钻井地质设计》、《长庆油田石油天然气钻井井控实施细则》（长油井控小组〔2022〕2号）及邻区、邻井实钻资料；有关技术规范及行业标准",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.basic，1条记录有值\n原文标签定位候选：paragraphs:1：1. 设计依据\t1",
+      "repair_plan": "复用当前解析详情接收已有字段；只有现有基本资料业务确实要求时才补对应展示/实体映射。change_reason不得未确认就覆盖用户的文件修订说明。",
+      "acceptance": "可从原件核对完整文本；文件修订原因与工程变更原因、设计依据和风险级别各自独立。"
+    },
+    {
+      "id": "F20-G08",
+      "file_number": 20,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "基础数据字段 risk_level",
+        "原文位置和内容": "本次engineering_tables.basic，1条记录有值",
+        "当前输出": "risk_level=二级风险井",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.basic，1条记录有值\n原文标签定位候选：paragraphs:1：井 控 风 险 级 别：    二 级  风  险  井        ",
+      "repair_plan": "复用当前解析详情接收已有字段；只有现有基本资料业务确实要求时才补对应展示/实体映射。change_reason不得未确认就覆盖用户的文件修订说明。",
+      "acceptance": "可从原件核对完整文本；文件修订原因与工程变更原因、设计依据和风险级别各自独立。"
+    },
+    {
+      "id": "F20-G09",
+      "file_number": 20,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "靶区数据字段 remark",
+        "原文位置和内容": "本次engineering_tables.targets，1条记录有值",
+        "当前输出": "remark=钻进过程中根据随钻资料及现场录井显示及时进行调整",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 靶区数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.targets，1条记录有值\n已解析第1条：{\"name\": \"A（入靶点）\", \"remark\": \"钻进过程中根据随钻资料及现场录井显示及时进行调整\"}",
+      "repair_plan": "保留来源remark及其文本/数组形式，在现有靶区解析详情或编辑详情承接；不要把靶区备注强塞成轨迹站点备注。",
+      "acceptance": "源说明可查且不丢条目；标准靶区表无备注列属于展示边界，不等于读取失败。"
+    },
+    {
+      "id": "F21-G01",
+      "file_number": 21,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但业务字段名未对齐",
+        "问题": "补心海拔1145.527没有进入补心海拔字段",
+        "原文位置和内容": "table:14 第2行井口（复测），海拔H=1145.527，备注=补心海拔；table:1地面海拔1135.927、补心距9.6m",
+        "当前输出": "basic.depth_datum_elevation_m=1145.527；basic.kelly_bushing_elevation_m缺失",
+        "系统应对应位置": "基础数据 → 补心海拔，不能填入地面海拔",
+        "原因或边界": "靶点表井口行提取了高程，但输出的是基准高程键，前端基本表读kelly_bushing_elevation_m。",
+        "后续应处理": "将有原文明示的补心高程映射到对应键，同时保留地面海拔及补心距。"
+      },
+      "source_evidence": "table:14 第2行井口（复测），海拔H=1145.527，备注=补心海拔；table:1地面海拔1135.927、补心距9.6m",
+      "repair_plan": "依据井口复测行备注“补心海拔”，将1145.527映射kelly_bushing_elevation_m；基准高程和地面高程分别保存，不相互覆盖。",
+      "acceptance": "基础数据同时显示地面1135.927、补心1145.527、补心距9.6，满足一致性校验，且各自保留原文来源。"
+    },
+    {
+      "id": "F21-G02",
+      "file_number": 21,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但数值不完整",
+        "问题": "磁偏角漏掉41角分",
+        "原文位置和内容": "table:1 第9行：磁偏角（西偏）-3°41＇",
+        "当前输出": "basic.magnetic_declination=-3.0",
+        "系统应对应位置": "基础数据/轨迹误差参数 → 磁偏角",
+        "原因或边界": "角度解析未覆盖全角角分符号。按原意应约为-3.683333°；此值仅供人工核查，未替换系统输出。",
+        "后续应处理": "覆盖全角角分及西偏符号，保留原串，再做范围/符号校验。"
+      },
+      "source_evidence": "table:1 第9行：磁偏角（西偏）-3°41＇",
+      "repair_plan": "角度读取支持全角角分符、度分秒、方向与负号；西偏和负号表示同一方向，不能乘两次负号。",
+      "acceptance": "按原文-3°41＇得到-3.683333…°，原串保留；此为修复期望值，本次解析结果仍为-3.0。"
+    },
+    {
+      "id": "F21-G03",
+      "file_number": 21,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但设计/实钻语义错误",
+        "问题": "设计文件4241m进入actual_depth_m",
+        "原文位置和内容": "table:1 第7行：目的层位8#煤；完钻井深4241m；文档明确为工程设计",
+        "当前输出": "entity_basic.values.WELL.actual_depth_m=4241；basic无design_depth_m",
+        "系统应对应位置": "设计井深，不应覆盖实际完井井深3379m",
+        "原因或边界": "entity_basic按“完钻井深”字面取actual_depth_m，没有结合设计文档角色。",
+        "后续应处理": "在设计资料里标记计划完钻深度；确认后的实际井深仅来自实际资料。"
+      },
+      "source_evidence": "table:1 第7行：目的层位8#煤；完钻井深4241m；文档明确为工程设计",
+      "repair_plan": "结合文件用途和章节角色解释“完钻井深”：设计文件中的4241m写计划/设计井深，实钻完深仅由实际资料确认；不要只凭标签含完钻二字映射。",
+      "acceptance": "设计4241与实际3379分别保存；先导入或后导入设计文件都不能覆盖实际进度。"
+    },
+    {
+      "id": "F21-G04",
+      "file_number": 21,
+      "group": "C 已解析，但数值、语义或归属错误",
+      "original": {
+        "类别": "已解析但层间清洗不一致",
+        "问题": "水平井没有在实体基础信息路径规范化",
+        "原文位置和内容": "table:1 第6行井型=水平井；解析器engineering已规范为定向井",
+        "当前输出": "engineering_tables.basic.well_type=定向井；entity_basic.WELL.well_type=水平井",
+        "系统应对应位置": "井基本资料 → 井型（直井/定向井）",
+        "原因或边界": "importEntityBasic只接受VERTICAL/DIRECTIONAL或直井/定向井；水平井支路值不被该入库方法采用。",
+        "后续应处理": "共用同一规范化结果，避免基础展示成功而实体更新被跳过。"
+      },
+      "source_evidence": "table:1 第6行井型=水平井；解析器engineering已规范为定向井",
+      "repair_plan": "engineering_tables与entity_basic共用井型清洗规则；按系统现有两类将水平井规范为定向井/DIRECTIONAL，并保留源井型“水平井”。",
+      "acceptance": "井基本资料与井眼基础数据一致，importEntityBasic不会静默跳过井型。"
+    },
+    {
+      "id": "F21-G05",
+      "file_number": 21,
+      "group": "A 原文有，但没有形成完整业务数据",
+      "original": {
+        "类别": "原文有但未匹配到业务字段",
+        "问题": "钻井目的及目的层位未正确提取",
+        "原文位置和内容": "table:1 第5行钻井目的为长段中文说明；第7行目的层位=8#煤",
+        "当前输出": "basic无drilling_purpose；engineering.formation是一段“根据地震、地质综合论证…”文本",
+        "系统应对应位置": "井基本资料 → 钻探目的/目的层",
+        "原因或边界": "“钻井目的”“目的层位”别名及同一行标签边界未完整覆盖。",
+        "后续应处理": "采用表1-2-1标签和值，而不是从叙述段落截取半句。"
+      },
+      "source_evidence": "table:1 第5行钻井目的为长段中文说明；第7行目的层位=8#煤\ntable:1 第5行：钻井目的 / 探索深层无烟煤为主的煤泥组合古生界源内气藏成藏模式，探索本溪组8#古生界源内气藏勘探开发技术，求取水平井产能，实现盆地东部接替领域战略突破。\ntable:1 第7行：目的层位 / 8#煤 / 完钻井深 / 4241m",
+      "repair_plan": "为钻井目的/钻探目的及目的层位/目的层建立别名，在表1-2-1同一行按标签边界取值；叙述段不能优先覆盖明确表格值。",
+      "acceptance": "drilling_purpose为第5行完整说明，formation为第7行8#煤；当前错误叙述不能继续作为目的层。"
+    },
+    {
+      "id": "F21-G06",
+      "file_number": 21,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "基础数据字段 depth_datum_elevation_m",
+        "原文位置和内容": "本次engineering_tables.basic，1条记录有值",
+        "当前输出": "depth_datum_elevation_m=1145.527",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.basic，1条记录有值\n原文标签定位候选：table:14 第2行：井口 （复测） / 19444208.738 / 4182015.245 / 1145.527 / 补心海拔",
+      "repair_plan": "依据井口复测行备注“补心海拔”，将1145.527映射kelly_bushing_elevation_m；基准高程和地面高程分别保存，不相互覆盖。",
+      "acceptance": "基础数据同时显示地面1135.927、补心1145.527、补心距9.6，满足一致性校验，且各自保留原文来源。"
+    },
+    {
+      "id": "F21-G07",
+      "file_number": 21,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "基础数据字段 design_basis",
+        "原文位置和内容": "本次engineering_tables.basic，1条记录有值",
+        "当前输出": "design_basis=《长庆油田分公司2023年天然气产能建设部署方案及实施细则》、《米41-37YH3井钻井地质设计》、《长庆油田石油天然气钻井井控实施细则》（长油井控小组〔2022〕2号）及邻区、邻井实钻资料；有关技术规范及行业标准",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.basic，1条记录有值\n原文标签定位候选：paragraphs:1：1. 设计依据\t1",
+      "repair_plan": "复用当前解析详情接收已有字段；只有现有基本资料业务确实要求时才补对应展示/实体映射。change_reason不得未确认就覆盖用户的文件修订说明。",
+      "acceptance": "可从原件核对完整文本；文件修订原因与工程变更原因、设计依据和风险级别各自独立。"
+    },
+    {
+      "id": "F21-G08",
+      "file_number": 21,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "基础数据字段 risk_level",
+        "原文位置和内容": "本次engineering_tables.basic，1条记录有值",
+        "当前输出": "risk_level=二级风险井",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 基础数据；文件导入行 → 解析内容查看 → 基础数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.basic，1条记录有值\n原文标签定位候选：paragraphs:1：井 控 风 险 级 别：    二 级  风  险  井        ",
+      "repair_plan": "复用当前解析详情接收已有字段；只有现有基本资料业务确实要求时才补对应展示/实体映射。change_reason不得未确认就覆盖用户的文件修订说明。",
+      "acceptance": "可从原件核对完整文本；文件修订原因与工程变更原因、设计依据和风险级别各自独立。"
+    },
+    {
+      "id": "F21-G09",
+      "file_number": 21,
+      "group": "B 已解析，但没有正确匹配或展示",
+      "original": {
+        "类别": "已解析但专用表未直接展示",
+        "问题": "靶区数据字段 remark",
+        "原文位置和内容": "本次engineering_tables.targets，1条记录有值",
+        "当前输出": "remark=钻进过程中根据随钻资料及现场录井显示及时进行调整",
+        "系统应对应位置": "工程项目管理 → 区块 → 井场 → 井 → 井眼 → 靶区数据",
+        "原因或边界": "该键不在当前专用页面的列定义中；可能仍保存在来源JSON中。解析内容查看可显示此键，专用页仍无该列。",
+        "后续应处理": "确认是否是现有业务所需字段，再统一数据键/页面列；不要把保存在JSON当成页面已展示。"
+      },
+      "source_evidence": "本次engineering_tables.targets，1条记录有值\n已解析第1条：{\"name\": \"A（入靶点）\", \"remark\": \"钻进过程中根据随钻资料及现场录井显示及时进行调整\"}",
+      "repair_plan": "保留来源remark及其文本/数组形式，在现有靶区解析详情或编辑详情承接；不要把靶区备注强塞成轨迹站点备注。",
+      "acceptance": "源说明可查且不丢条目；标准靶区表无备注列属于展示边界，不等于读取失败。"
+    }
+  ],
+  "management_records": [
+    {
+      "id": "F01-M01",
+      "file_number": 1,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F01-M02",
+      "file_number": 1,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=rev#2、方案名=F-2 rev#2 STGAL 151015虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F02-M01",
+      "file_number": 2,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F02-M02",
+      "file_number": 2,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=空值、方案名=F-2 Injector Max,MZ DRAFT FOR COST,211108虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F02-M03",
+      "file_number": 2,
+      "category": "文件状态与当前版本",
+      "actual": "解析器usage_state=DRAFT、phase=PROTOTYPE，但fileProposal默认ACTIVE，autoCreateTrajectoryVersion写activate=true，registerImportedTrajectory把DESIGN阶段写PLAN。",
+      "source_proposal": "草案需要用户明确启用/发布选择；默认启用可能让后上传的成本草案替换正式rev#2。这是当前静态逻辑风险，本次未执行。",
+      "cause": "PROTOTYPE/DRAFT只存在于解析身份中；文件建议默认ACTIVE，自动发布activate=true，设计登记阶段统一PLAN。",
+      "repair_plan": "在现有确认页明确是否将草案启用为当前方案；源PROTOTYPE与用户文件状态分别保存，未经明确选择不替换正式设计当前指针。",
+      "acceptance": "后上传02—07/09成本草案不自动挤掉01/08正式rev#2；选择启用/切换时显示当前指针变化和确认。"
+    },
+    {
+      "id": "F03-M01",
+      "file_number": 3,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F03-M02",
+      "file_number": 3,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=空值、方案名=F-2 Injector Most DRAFT FOR COST ,MZ,211108虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F03-M03",
+      "file_number": 3,
+      "category": "文件状态与当前版本",
+      "actual": "解析器usage_state=DRAFT、phase=PROTOTYPE，但fileProposal默认ACTIVE，autoCreateTrajectoryVersion写activate=true，registerImportedTrajectory把DESIGN阶段写PLAN。",
+      "source_proposal": "草案需要用户明确启用/发布选择；默认启用可能让后上传的成本草案替换正式rev#2。这是当前静态逻辑风险，本次未执行。",
+      "cause": "PROTOTYPE/DRAFT只存在于解析身份中；文件建议默认ACTIVE，自动发布activate=true，设计登记阶段统一PLAN。",
+      "repair_plan": "在现有确认页明确是否将草案启用为当前方案；源PROTOTYPE与用户文件状态分别保存，未经明确选择不替换正式设计当前指针。",
+      "acceptance": "后上传02—07/09成本草案不自动挤掉01/08正式rev#2；选择启用/切换时显示当前指针变化和确认。"
+    },
+    {
+      "id": "F04-M01",
+      "file_number": 4,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F04-M02",
+      "file_number": 4,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=空值、方案名=F-2 Producer Max DRAFT FOR COST,MZ,211108虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F04-M03",
+      "file_number": 4,
+      "category": "文件状态与当前版本",
+      "actual": "解析器usage_state=DRAFT、phase=PROTOTYPE，但fileProposal默认ACTIVE，autoCreateTrajectoryVersion写activate=true，registerImportedTrajectory把DESIGN阶段写PLAN。",
+      "source_proposal": "草案需要用户明确启用/发布选择；默认启用可能让后上传的成本草案替换正式rev#2。这是当前静态逻辑风险，本次未执行。",
+      "cause": "PROTOTYPE/DRAFT只存在于解析身份中；文件建议默认ACTIVE，自动发布activate=true，设计登记阶段统一PLAN。",
+      "repair_plan": "在现有确认页明确是否将草案启用为当前方案；源PROTOTYPE与用户文件状态分别保存，未经明确选择不替换正式设计当前指针。",
+      "acceptance": "后上传02—07/09成本草案不自动挤掉01/08正式rev#2；选择启用/切换时显示当前指针变化和确认。"
+    },
+    {
+      "id": "F05-M01",
+      "file_number": 5,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F05-M02",
+      "file_number": 5,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=空值、方案名=F-2 Producer Most DRAFT FOR COST,MZ,211108虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F05-M03",
+      "file_number": 5,
+      "category": "文件状态与当前版本",
+      "actual": "解析器usage_state=DRAFT、phase=PROTOTYPE，但fileProposal默认ACTIVE，autoCreateTrajectoryVersion写activate=true，registerImportedTrajectory把DESIGN阶段写PLAN。",
+      "source_proposal": "草案需要用户明确启用/发布选择；默认启用可能让后上传的成本草案替换正式rev#2。这是当前静态逻辑风险，本次未执行。",
+      "cause": "PROTOTYPE/DRAFT只存在于解析身份中；文件建议默认ACTIVE，自动发布activate=true，设计登记阶段统一PLAN。",
+      "repair_plan": "在现有确认页明确是否将草案启用为当前方案；源PROTOTYPE与用户文件状态分别保存，未经明确选择不替换正式设计当前指针。",
+      "acceptance": "后上传02—07/09成本草案不自动挤掉01/08正式rev#2；选择启用/切换时显示当前指针变化和确认。"
+    },
+    {
+      "id": "F06-M01",
+      "file_number": 6,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F06-M02",
+      "file_number": 6,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=Rev #0.0、方案名=F-2 Rev #0.0 LS150806虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F06-M03",
+      "file_number": 6,
+      "category": "文件状态与当前版本",
+      "actual": "解析器usage_state=DRAFT、phase=PROTOTYPE，但fileProposal默认ACTIVE，autoCreateTrajectoryVersion写activate=true，registerImportedTrajectory把DESIGN阶段写PLAN。",
+      "source_proposal": "草案需要用户明确启用/发布选择；默认启用可能让后上传的成本草案替换正式rev#2。这是当前静态逻辑风险，本次未执行。",
+      "cause": "PROTOTYPE/DRAFT只存在于解析身份中；文件建议默认ACTIVE，自动发布activate=true，设计登记阶段统一PLAN。",
+      "repair_plan": "在现有确认页明确是否将草案启用为当前方案；源PROTOTYPE与用户文件状态分别保存，未经明确选择不替换正式设计当前指针。",
+      "acceptance": "后上传02—07/09成本草案不自动挤掉01/08正式rev#2；选择启用/切换时显示当前指针变化和确认。"
+    },
+    {
+      "id": "F07-M01",
+      "file_number": 7,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F07-M02",
+      "file_number": 7,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=rev#1、方案名=F-2 rev#1 STGAL 141015虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F07-M03",
+      "file_number": 7,
+      "category": "文件状态与当前版本",
+      "actual": "解析器usage_state=DRAFT、phase=PROTOTYPE，但fileProposal默认ACTIVE，autoCreateTrajectoryVersion写activate=true，registerImportedTrajectory把DESIGN阶段写PLAN。",
+      "source_proposal": "草案需要用户明确启用/发布选择；默认启用可能让后上传的成本草案替换正式rev#2。这是当前静态逻辑风险，本次未执行。",
+      "cause": "PROTOTYPE/DRAFT只存在于解析身份中；文件建议默认ACTIVE，自动发布activate=true，设计登记阶段统一PLAN。",
+      "repair_plan": "在现有确认页明确是否将草案启用为当前方案；源PROTOTYPE与用户文件状态分别保存，未经明确选择不替换正式设计当前指针。",
+      "acceptance": "后上传02—07/09成本草案不自动挤掉01/08正式rev#2；选择启用/切换时显示当前指针变化和确认。"
+    },
+    {
+      "id": "F08-M01",
+      "file_number": 8,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F08-M02",
+      "file_number": 8,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=rev#2、方案名=F-2 rev#2 STGAL 151015虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F09-M01",
+      "file_number": 9,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F09-M02",
+      "file_number": 9,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=空值、方案名=F2 Injector 170907虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F09-M03",
+      "file_number": 9,
+      "category": "文件状态与当前版本",
+      "actual": "解析器usage_state=DRAFT、phase=PROTOTYPE，但fileProposal默认ACTIVE，autoCreateTrajectoryVersion写activate=true，registerImportedTrajectory把DESIGN阶段写PLAN。",
+      "source_proposal": "草案需要用户明确启用/发布选择；默认启用可能让后上传的成本草案替换正式rev#2。这是当前静态逻辑风险，本次未执行。",
+      "cause": "PROTOTYPE/DRAFT只存在于解析身份中；文件建议默认ACTIVE，自动发布activate=true，设计登记阶段统一PLAN。",
+      "repair_plan": "在现有确认页明确是否将草案启用为当前方案；源PROTOTYPE与用户文件状态分别保存，未经明确选择不替换正式设计当前指针。",
+      "acceptance": "后上传02—07/09成本草案不自动挤掉01/08正式rev#2；选择启用/切换时显示当前指针变化和确认。"
+    },
+    {
+      "id": "F10-M01",
+      "file_number": 10,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F11-M01",
+      "file_number": 11,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F11-M02",
+      "file_number": 11,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=rev0、方案名=15/9-F-11 B IOR DG3 rev0虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F12-M01",
+      "file_number": 12,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F12-M02",
+      "file_number": 12,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=空值、方案名=15/9-F-11 B虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F13-M01",
+      "file_number": 13,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F13-M02",
+      "file_number": 13,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=rev0、方案名=15/9-F-11 B IOR DG3 rev0虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F14-M01",
+      "file_number": 14,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F14-M02",
+      "file_number": 14,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=空值、方案名=15/9-F-11 B虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F15-M01",
+      "file_number": 15,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F15-M02",
+      "file_number": 15,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=空值、方案名=15/9-F-1 1虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F15-M03",
+      "file_number": 15,
+      "category": "多井眼归属",
+      "actual": "拼接well、空wellbore和0个提取对象，不能让现有“多数据集分别关联”自动产生F-1/F-1A/F-1B的真实分支载荷。",
+      "source_proposal": "先按分报告建立数据/身份边界；原件可归井级，多井眼数据分开关联。本次未构造补值。",
+      "cause": "多井报告没有形成带独立身份的提取对象，表单的多数据集关联只能处理已有对象，不能弥补解析阶段缺失。",
+      "repair_plan": "先按每个报告Well/Wellbore拆分原文及表格，再逐组人工确认；原件按井级保存，数据分别挂到各真实井眼。",
+      "acceptance": "F-1/F-1 A/F-1 B各有独立身份和可核对表，拼接封面字符串不再作为单井名。"
+    },
+    {
+      "id": "F16-M01",
+      "file_number": 16,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F16-M02",
+      "file_number": 16,
+      "category": "层级与确认",
+      "actual": "本文件wellbore为空。ensureConfirmedDirectory可先归井级，但confirmReview随后查询归属井下的井眼；若新井尚无井眼，reference为空会抛错回滚。",
+      "source_proposal": "资料可否仅归井、何时必须选择井眼须按用途区分；当前代码不能证明“新井级文件不选井眼也一定确认成功”。",
+      "cause": "井眼为空的井级资料路径仍会查询井下井眼；若载荷带邻井候选又要求全部匹配，但当前上传页面没有把候选/编辑状态一起提交。",
+      "repair_plan": "按用途区分井级原件登记与轨迹发布：井级资料可确认归井，不强制伪造井眼；有轨迹时必须选真实井眼。候选邻井只在确认后按真实身份关联。",
+      "acceptance": "新井级原件不因没有井眼无故失败；错误候选不会静默丢弃或建错节点；固定导入层及祖先保持不变。"
+    },
+    {
+      "id": "F16-M03",
+      "file_number": 16,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=变更、方案名=工程设计变更虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F17-M01",
+      "file_number": 17,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F17-M02",
+      "file_number": 17,
+      "category": "层级与确认",
+      "actual": "本文件wellbore为空。ensureConfirmedDirectory可先归井级，但confirmReview随后查询归属井下的井眼；若新井尚无井眼，reference为空会抛错回滚。",
+      "source_proposal": "资料可否仅归井、何时必须选择井眼须按用途区分；当前代码不能证明“新井级文件不选井眼也一定确认成功”。",
+      "cause": "井眼为空的井级资料路径仍会查询井下井眼；若载荷带邻井候选又要求全部匹配，但当前上传页面没有把候选/编辑状态一起提交。",
+      "repair_plan": "按用途区分井级原件登记与轨迹发布：井级资料可确认归井，不强制伪造井眼；有轨迹时必须选真实井眼。候选邻井只在确认后按真实身份关联。",
+      "acceptance": "新井级原件不因没有井眼无故失败；错误候选不会静默丢弃或建错节点；固定导入层及祖先保持不变。"
+    },
+    {
+      "id": "F17-M03",
+      "file_number": 17,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=空值、方案名=实钻测斜虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F18-M01",
+      "file_number": 18,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F18-M02",
+      "file_number": 18,
+      "category": "层级与确认",
+      "actual": "本文件wellbore为空。ensureConfirmedDirectory可先归井级，但confirmReview随后查询归属井下的井眼；若新井尚无井眼，reference为空会抛错回滚。",
+      "source_proposal": "资料可否仅归井、何时必须选择井眼须按用途区分；当前代码不能证明“新井级文件不选井眼也一定确认成功”。",
+      "cause": "井眼为空的井级资料路径仍会查询井下井眼；若载荷带邻井候选又要求全部匹配，但当前上传页面没有把候选/编辑状态一起提交。",
+      "repair_plan": "按用途区分井级原件登记与轨迹发布：井级资料可确认归井，不强制伪造井眼；有轨迹时必须选真实井眼。候选邻井只在确认后按真实身份关联。",
+      "acceptance": "新井级原件不因没有井眼无故失败；错误候选不会静默丢弃或建错节点；固定导入层及祖先保持不变。"
+    },
+    {
+      "id": "F18-M03",
+      "file_number": 18,
+      "category": "层级与确认",
+      "actual": "解析结果neighbor_candidates=[\"米41-37\", \"米41-37C7\"]；后端在确认载荷包含候选时逐一校验并拒绝未映射项，但当前上传确认载荷未传neighbor_candidates/engineering/neighbors_edited。",
+      "source_proposal": "当前页面流程可能直接遗漏这些候选及其确认，不能声称已自动创建邻井关系；若由其他入口传入候选又可能被误识别项阻止。需明确两条路径，不能把“候选被丢弃”写成“已正确匹配”。",
+      "cause": "井眼为空的井级资料路径仍会查询井下井眼；若载荷带邻井候选又要求全部匹配，但当前上传页面没有把候选/编辑状态一起提交。",
+      "repair_plan": "按用途区分井级原件登记与轨迹发布：井级资料可确认归井，不强制伪造井眼；有轨迹时必须选真实井眼。候选邻井只在确认后按真实身份关联。",
+      "acceptance": "新井级原件不因没有井眼无故失败；错误候选不会静默丢弃或建错节点；固定导入层及祖先保持不变。"
+    },
+    {
+      "id": "F18-M04",
+      "file_number": 18,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=空值、方案名=完井资料虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F18-M05",
+      "file_number": 18,
+      "category": "用途与轨迹",
+      "actual": "井史原用途WELL_SUMMARY，但前端若从唯一ACTUAL提取类别补得row.kind=ACTUAL，且原名以.doc结尾，不在CSV/XLS等强制改用途列表中。",
+      "source_proposal": "应明确采用完井资料原件＋实钻数据关联，不能把前端类别推断写成解析器已经输出ACTUAL，亦不能随意改为工程设计。",
+      "cause": "井史用途是WELL_SUMMARY，工程trajectory_kind为空；前端可从提取表得到ACTUAL，但这是后续推断，不是原始工程身份已识别。",
+      "repair_plan": "完井原件保持完井用途，实际测斜提取表独立选择、清洗并绑定真实井眼的实钻版本；设计和实钻靶点分开。",
+      "acceptance": "18号原件用途不被误改为工程设计；249点实际数据有明确来源，提前完钻说明不产生靶点D命中。"
+    },
+    {
+      "id": "F19-M01",
+      "file_number": 19,
+      "category": "基本信息",
+      "actual": "entity_basic.values={}；即便basic有施工单位/坐标/工程师，区块、井场、井的基础资料仍没有自动实体更新载荷。",
+      "source_proposal": "补齐带层级证据的实体字段映射；区块/井场不得套用单井坐标；本次仅记缺口。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F19-M02",
+      "file_number": 19,
+      "category": "层级与确认",
+      "actual": "本文件wellbore为空。ensureConfirmedDirectory可先归井级，但confirmReview随后查询归属井下的井眼；若新井尚无井眼，reference为空会抛错回滚。",
+      "source_proposal": "资料可否仅归井、何时必须选择井眼须按用途区分；当前代码不能证明“新井级文件不选井眼也一定确认成功”。",
+      "cause": "井眼为空的井级资料路径仍会查询井下井眼；若载荷带邻井候选又要求全部匹配，但当前上传页面没有把候选/编辑状态一起提交。",
+      "repair_plan": "按用途区分井级原件登记与轨迹发布：井级资料可确认归井，不强制伪造井眼；有轨迹时必须选真实井眼。候选邻井只在确认后按真实身份关联。",
+      "acceptance": "新井级原件不因没有井眼无故失败；错误候选不会静默丢弃或建错节点；固定导入层及祖先保持不变。"
+    },
+    {
+      "id": "F19-M03",
+      "file_number": 19,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=变更、方案名=工程设计变更虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F20-M01",
+      "file_number": 20,
+      "category": "基本信息",
+      "actual": "仅WELL输出4个实体候选；没有BLOCK/FIELD候选，其中水平井、实际井深4241存在已列的规范化/设计语义错误。",
+      "source_proposal": "对井型、计划井深统一清洗并区分原文角色；不要把4个候选等同于四级基本资料都齐全。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F20-M02",
+      "file_number": 20,
+      "category": "层级与确认",
+      "actual": "本文件wellbore为空。ensureConfirmedDirectory可先归井级，但confirmReview随后查询归属井下的井眼；若新井尚无井眼，reference为空会抛错回滚。",
+      "source_proposal": "资料可否仅归井、何时必须选择井眼须按用途区分；当前代码不能证明“新井级文件不选井眼也一定确认成功”。",
+      "cause": "井眼为空的井级资料路径仍会查询井下井眼；若载荷带邻井候选又要求全部匹配，但当前上传页面没有把候选/编辑状态一起提交。",
+      "repair_plan": "按用途区分井级原件登记与轨迹发布：井级资料可确认归井，不强制伪造井眼；有轨迹时必须选真实井眼。候选邻井只在确认后按真实身份关联。",
+      "acceptance": "新井级原件不因没有井眼无故失败；错误候选不会静默丢弃或建错节点；固定导入层及祖先保持不变。"
+    },
+    {
+      "id": "F20-M03",
+      "file_number": 20,
+      "category": "层级与确认",
+      "actual": "解析结果neighbor_candidates=[\"的米70\", \"附米70\", \"综合预测米41-37YH3\", \"和1802m\"]；后端在确认载荷包含候选时逐一校验并拒绝未映射项，但当前上传确认载荷未传neighbor_candidates/engineering/neighbors_edited。",
+      "source_proposal": "当前页面流程可能直接遗漏这些候选及其确认，不能声称已自动创建邻井关系；若由其他入口传入候选又可能被误识别项阻止。需明确两条路径，不能把“候选被丢弃”写成“已正确匹配”。",
+      "cause": "井眼为空的井级资料路径仍会查询井下井眼；若载荷带邻井候选又要求全部匹配，但当前上传页面没有把候选/编辑状态一起提交。",
+      "repair_plan": "按用途区分井级原件登记与轨迹发布：井级资料可确认归井，不强制伪造井眼；有轨迹时必须选真实井眼。候选邻井只在确认后按真实身份关联。",
+      "acceptance": "新井级原件不因没有井眼无故失败；错误候选不会静默丢弃或建错节点；固定导入层及祖先保持不变。"
+    },
+    {
+      "id": "F20-M04",
+      "file_number": 20,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=空值、方案名=钻井工程设计虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    },
+    {
+      "id": "F21-M01",
+      "file_number": 21,
+      "category": "基本信息",
+      "actual": "仅WELL输出4个实体候选；没有BLOCK/FIELD候选，其中水平井、实际井深4241存在已列的规范化/设计语义错误。",
+      "source_proposal": "对井型、计划井深统一清洗并区分原文角色；不要把4个候选等同于四级基本资料都齐全。",
+      "cause": "井眼engineering_tables.basic与实体entity_basic.values走不同路径；importEntityBasic只读取后者，且没有处理所有井实体页面字段。",
+      "repair_plan": "对有明确层级证据的字段统一映射至BLOCK/FIELD/WELL候选，共用井型/深度清洗规则；坐标和海拔归本井/井眼，不能填到区块/井场。",
+      "acceptance": "18号已识别地区/井组及施工单位不再只停留basic；20/21的水平井规范化、计划深度分流；实体更新只能在人工确认后发生。"
+    },
+    {
+      "id": "F21-M02",
+      "file_number": 21,
+      "category": "层级与确认",
+      "actual": "本文件wellbore为空。ensureConfirmedDirectory可先归井级，但confirmReview随后查询归属井下的井眼；若新井尚无井眼，reference为空会抛错回滚。",
+      "source_proposal": "资料可否仅归井、何时必须选择井眼须按用途区分；当前代码不能证明“新井级文件不选井眼也一定确认成功”。",
+      "cause": "井眼为空的井级资料路径仍会查询井下井眼；若载荷带邻井候选又要求全部匹配，但当前上传页面没有把候选/编辑状态一起提交。",
+      "repair_plan": "按用途区分井级原件登记与轨迹发布：井级资料可确认归井，不强制伪造井眼；有轨迹时必须选真实井眼。候选邻井只在确认后按真实身份关联。",
+      "acceptance": "新井级原件不因没有井眼无故失败；错误候选不会静默丢弃或建错节点；固定导入层及祖先保持不变。"
+    },
+    {
+      "id": "F21-M03",
+      "file_number": 21,
+      "category": "层级与确认",
+      "actual": "解析结果neighbor_candidates=[\"的米70\", \"附米70\", \"综合预测米41-37YH3\", \"和1802m\"]；后端在确认载荷包含候选时逐一校验并拒绝未映射项，但当前上传确认载荷未传neighbor_candidates/engineering/neighbors_edited。",
+      "source_proposal": "当前页面流程可能直接遗漏这些候选及其确认，不能声称已自动创建邻井关系；若由其他入口传入候选又可能被误识别项阻止。需明确两条路径，不能把“候选被丢弃”写成“已正确匹配”。",
+      "cause": "井眼为空的井级资料路径仍会查询井下井眼；若载荷带邻井候选又要求全部匹配，但当前上传页面没有把候选/编辑状态一起提交。",
+      "repair_plan": "按用途区分井级原件登记与轨迹发布：井级资料可确认归井，不强制伪造井眼；有轨迹时必须选真实井眼。候选邻井只在确认后按真实身份关联。",
+      "acceptance": "新井级原件不因没有井眼无故失败；错误候选不会静默丢弃或建错节点；固定导入层及祖先保持不变。"
+    },
+    {
+      "id": "F21-M04",
+      "file_number": 21,
+      "category": "版本传递",
+      "actual": "SourceUploadDialog.confirmAllInlineReviews仅发送用途、类别、层级、提取表和文件元数据；autoCreateTrajectoryVersion的commit body没有businessRevision。注册方法在入参为空时使用DATA-v{轨迹版本号}。",
+      "source_proposal": "源business_revision=空值、方案名=钻井工程设计虽保存在解析JSON，却未证明被自动发布写成相同业务修订；需显式传递或按完整方案身份关联。",
+      "cause": "上传确认载荷没有提交源方案系列/修订；自动发布body又未传businessRevision，登记方法回退DATA-v…，源JSON存在不等于正式版本关系完整。",
+      "repair_plan": "携带带来源证据的完整方案身份、源修订号、源阶段、所选提取表；原件版次按节点/用途独立分配，几何指纹独立去重，写入在同一确认事务完成。",
+      "acceptance": "01/08及11/13保留同名源修订关系；Max/Most等并列场景不被覆盖；20/21同SHA同节点同用途复用，不凭文件名“20”升版。"
+    }
+  ]
+}

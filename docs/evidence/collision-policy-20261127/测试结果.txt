@@ -1,0 +1,9 @@
+................................................................         [100%]
+64 passed in 70.18s (0:01:10)
+
+Java Maven package: exit 0
+{'tests': 64, 'errors': 0, 'failures': 0, 'skipped': 0}
+NativeViewConnectionRetryTest: 1 passed; 0 errors, 0 failures.
+Vue npm run build:prod: exit 0
+.                                                                        [100%]
+1 passed, 34 deselected in 0.77s

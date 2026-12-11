@@ -1,0 +1,45 @@
+{
+  "result": "PASS",
+  "cases": [
+    {
+      "kind": "DESIGN",
+      "mode": "ORIGINAL",
+      "file": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/five-blocks-eci-20261130/导出回读/DESIGN-ORIGINAL.docx",
+      "points": 2878,
+      "original_sha256_match": true,
+      "first_north": 1000000.0,
+      "first_east": 999997.0,
+      "seconds": 3.5123343750019558
+    },
+    {
+      "kind": "DESIGN",
+      "mode": "PATCHED",
+      "file": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/five-blocks-eci-20261130/导出回读/DESIGN-PATCHED.docx",
+      "points": 2880,
+      "original_sha256_match": false,
+      "first_north": 1000000.0,
+      "first_east": 999997.0,
+      "seconds": 36.94408983399626
+    },
+    {
+      "kind": "ACTUAL",
+      "mode": "ORIGINAL",
+      "file": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/five-blocks-eci-20261130/导出回读/ACTUAL-ORIGINAL.xlsx",
+      "points": 2864,
+      "original_sha256_match": true,
+      "first_north": 1000000.0,
+      "first_east": 999997.0,
+      "seconds": 2.0894958339922596
+    },
+    {
+      "kind": "ACTUAL",
+      "mode": "PATCHED",
+      "file": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/five-blocks-eci-20261130/导出回读/ACTUAL-PATCHED.xlsx",
+      "points": 2864,
+      "original_sha256_match": false,
+      "first_north": 1000000.0,
+      "first_east": 999997.0,
+      "seconds": 12.098259541002335
+    }
+  ]
+}

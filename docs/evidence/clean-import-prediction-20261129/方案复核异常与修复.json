@@ -1,0 +1,15 @@
+{
+  "observed_error": "DuplicateKeyException",
+  "endpoint": "/api/algorithm/trajectory-plan/{planId}/collision-review",
+  "unique_key": "uk_plan_collision_design(plan_id)",
+  "occurrences_in_inspected_log": 2,
+  "fix": [
+    "已有有效评价直接读取",
+    "缺失评价使用原方案唯一键更新，避免并发重复插入"
+  ],
+  "storage_contract_tests": 2,
+  "contract_test_result": "PASS",
+  "business_database_reproduction_performed": false,
+  "new_dataset_imported": false,
+  "java_patch_loaded": true
+}

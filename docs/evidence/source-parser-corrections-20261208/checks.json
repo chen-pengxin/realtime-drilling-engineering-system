@@ -1,0 +1,40 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "parser_version": "source-business-2026.12.08.3",
+  "python": {
+    "passed": 296,
+    "skipped": 3
+  },
+  "java": {
+    "passed": 285,
+    "skipped": 21,
+    "failures": 0,
+    "errors": 0
+  },
+  "frontend": {
+    "passed": 165
+  },
+  "builds": {
+    "java": "passed",
+    "vue": "passed"
+  },
+  "source_files": 20,
+  "trajectory_source_cells_compared": 10365,
+  "trajectory_source_cell_mismatches": 0,
+  "drilling_time_3302": {
+    "mud_density": 1.17,
+    "funnel_viscosity_s": 66,
+    "rheology_3rpm": 3,
+    "rheology_300rpm": 55,
+    "rheology_600rpm": 86
+  },
+  "li_current_trajectory": {
+    "stations": 46,
+    "origin_north": 4164238.25,
+    "origin_east": 18676154.7,
+    "first_relative_north": 198.94,
+    "first_relative_east": 149.76
+  },
+  "drilling_time_count_after_reimport": 780,
+  "unrequested_design_table_exists": false
+}

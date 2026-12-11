@@ -1,0 +1,38 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "temporary_database_physically_deleted": true,
+  "temporary_service_ports_listening": {
+    "18080": false,
+    "15173": false
+  },
+  "temporary_upload_directory_deleted": true,
+  "temporary_upload_files_removed": 6,
+  "pytest_fixture_directories_deleted": true,
+  "temporary_tab_closed": true,
+  "temporary_origin_storage_cleared": true,
+  "temporary_cookie_count": 3,
+  "algorithm_cache_cleanup": [
+    {
+      "cache": "data/native_scan_cache.sqlite3",
+      "checked_recent_blocks": 550,
+      "test_blocks_deleted": 550,
+      "test_summaries_deleted": 0,
+      "secure_delete": true
+    },
+    {
+      "cache": "algorithm-server/data/native_scan_cache.sqlite3",
+      "checked_recent_blocks": 3063,
+      "test_blocks_deleted": 1897,
+      "test_summaries_deleted": 0,
+      "secure_delete": true
+    }
+  ],
+  "verification_period_cache_cleanup": {
+    "scope": "Recomputable scan cache created during verification; authoritative well and source data untouched",
+    "additional_blocks_evicted": 1166,
+    "additional_summaries_evicted": 1077,
+    "verification_period_blocks_remaining": 0,
+    "secure_delete": true
+  },
+  "algorithm_process_restarted": true
+}

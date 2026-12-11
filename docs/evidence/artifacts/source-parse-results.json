@@ -1,0 +1,57 @@
+[
+  {
+    "file": "artifacts/input/Volve-F1A-ACTUAL.docx",
+    "bytes": 40090,
+    "sha256": "4b8de5edfe7f3804ffa8d3412730b0c882794ab01bd9c8ff50badcef7b6b342e",
+    "elapsed_seconds": 0.09389941600056773,
+    "status": "PARSED",
+    "format": "docx",
+    "trajectory_candidates": 1,
+    "document_blocks": 2,
+    "diagnostics": []
+  },
+  {
+    "file": "artifacts/input/Volve-F1A-ACTUAL.pdf",
+    "bytes": 71502,
+    "sha256": "aa191e8ce0fb3870f85d018a902779a498941260b029bc466012da05c33bc0f0",
+    "elapsed_seconds": 0.17452566599968122,
+    "status": "PARSED",
+    "format": "pdf",
+    "trajectory_candidates": 1,
+    "document_blocks": 16,
+    "diagnostics": []
+  },
+  {
+    "file": "artifacts/input/Volve-F1A-ACTUAL.txt",
+    "bytes": 13862,
+    "sha256": "7152f2dceb59c72a2d9ed05b71d8708ffde0de36145da75ec0af1f049528772f",
+    "elapsed_seconds": 0.009580915999322315,
+    "status": "PARSED",
+    "format": "txt",
+    "trajectory_candidates": 1,
+    "document_blocks": 4,
+    "diagnostics": []
+  },
+  {
+    "file": "artifacts/input/Volve-F1A-ACTUAL.xlsx",
+    "bytes": 9328,
+    "sha256": "b918f15e61742c269ee0da4cee6e5257f947b382e90ddaa61cf7de79eb780bba",
+    "elapsed_seconds": 0.08041816700006166,
+    "status": "PARSED",
+    "format": "xlsx",
+    "trajectory_candidates": 1,
+    "document_blocks": 1,
+    "diagnostics": []
+  },
+  {
+    "file": "artifacts/input/volve_15_9_f_1_a.csv",
+    "bytes": 5344,
+    "sha256": "8a2582277c7608a05deb1abbccffce78d5a4cf09a331255690bac3c5ac192bb1",
+    "elapsed_seconds": 0.04647058300088247,
+    "status": "PARSED",
+    "format": "csv",
+    "trajectory_candidates": 1,
+    "document_blocks": 2,
+    "diagnostics": []
+  }
+]

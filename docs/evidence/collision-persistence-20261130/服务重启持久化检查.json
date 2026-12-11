@@ -1,0 +1,36 @@
+{
+  "project": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system",
+  "java_pid_before": 44942,
+  "java_pid_after": 46916,
+  "before": {
+    "actual_task_id": 1024,
+    "persisted_pairs": 1,
+    "startup_events": 1914,
+    "alarm_counts": [
+      {
+        "alarm_code": "DATA_QUALITY",
+        "n": 109
+      },
+      {
+        "alarm_code": "ANTI_COLLISION_RISK",
+        "n": 9
+      }
+    ]
+  },
+  "after": {
+    "actual_task_id": 1024,
+    "persisted_pairs": 1,
+    "startup_events": 1914,
+    "alarm_counts": [
+      {
+        "alarm_code": "DATA_QUALITY",
+        "n": 109
+      },
+      {
+        "alarm_code": "ANTI_COLLISION_RISK",
+        "n": 9
+      }
+    ]
+  },
+  "result": "PASS"
+}

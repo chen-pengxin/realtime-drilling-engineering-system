@@ -44,11 +44,12 @@
 const sceneCamera=ref(null)
 function onSceneCamera(event){sceneCamera.value=event.camera;profileAzimuth.value=event.azimuth}
 import TrajectoryViewSettings from '../layout/TrajectoryViewSettings.vue'
+import {provideTrajectoryLink} from '../composables/useTrajectoryLink'
 import {provideTrajectoryAppearance} from '../composables/useTrajectoryAppearance'
 import {useDrillingContext} from '../composables/useDrillingContext'
 import {watch} from 'vue'
 const selectedContext=useDrillingContext()
-watch([selectedContext.wellGroupId,selectedContext.selectedWellboreId],()=>live.refresh({force:true}))
+watch([selectedContext.wellGroupId,selectedContext.selectedWellboreId],()=>{sceneCamera.value=null;viewLink.state.value=null;live.refresh({force:true})})
 import {riskLabels,riskColors} from '@/utils/trajectoryColors'
 import {combinedRiskLevel} from '@/utils/collisionRiskDisplay'
 import {defineAsyncComponent} from 'vue'
@@ -65,6 +66,8 @@ import { useLiveDrilling } from '../composables/useLiveDrilling'
 import {useTrajectoryVisibility} from '../composables/useTrajectoryVisibility'
 import { enableCollisionAlarmSound, playCollisionAlarm } from '@/utils/realtimeCollision'
 provideTrajectoryAppearance('realtime')
+const viewLink=provideTrajectoryLink()
+watch(()=>viewLink.state.value?.azimuth,value=>{if(Number.isFinite(value))profileAzimuth.value=value})
 const live=useLiveDrilling(),{bores,boreId,bore,detail:surveyVersion,latest:latestReading,network,prediction,futureRisk,trajectories:sceneTrajectories,loading,error:liveError,neighborNotice}=live
 const settingsOpen=ref(false),hidden=useTrajectoryVisibility(sceneTrajectories,['design']),showTargets=ref(false),showStartPoint=ref(false),grid=ref(true),legend=ref(true),markers=ref(false)
 const screenRef=ref(null),fullscreen=ref(false),alarmSoundEnabled=ref(false),profileAzimuth=ref(0)

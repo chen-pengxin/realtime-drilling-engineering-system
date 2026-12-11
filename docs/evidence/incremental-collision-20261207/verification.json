@@ -1,0 +1,161 @@
+{
+  "date": "2026-12-07",
+  "project": "realtime-drilling-engineering-system",
+  "before": {
+    "task_id": 5835,
+    "timing": {
+      "mode": "AUTOMATIC",
+      "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+      "origin": "CONNECTOR_RECEIVE",
+      "complete": true,
+      "algorithm_seconds": 39.95789312500028,
+      "end_to_end_seconds": 77.621543625,
+      "started_at_epoch_ms": 1796596980301,
+      "completed_at_epoch_ms": 1796597057923,
+      "job_execution_seconds": 63.245543625,
+      "persistence_breakdown": {
+        "alarms_seconds": 0.002218542,
+        "profile_blocks_seconds": 0.074296292,
+        "task_and_pairs_seconds": 0.110810459
+      },
+      "algorithm_http_seconds": 61.731078542,
+      "job_started_at_epoch_ms": 1796596994677,
+      "input_preparation_seconds": 1.30244,
+      "trigger_to_result_seconds": 77.202,
+      "queue_and_upstream_seconds": 14.376,
+      "result_persistence_seconds": 0.212025083,
+      "upstream_preparation_seconds": 13.0525235
+    },
+    "transport": {
+      "request_characters": 5518217,
+      "response_characters": 1201784,
+      "http_round_trip_seconds": 61.303052791,
+      "response_decode_seconds": 0.005343584,
+      "request_serialization_seconds": 0.079145959
+    },
+    "incremental": {
+      "reused_blocks": 440,
+      "requested_to_md": 856.0,
+      "recomputed_blocks": 55,
+      "requested_from_md": 855.0,
+      "dependency_checked": true
+    }
+  },
+  "after": [
+    {
+      "timing": {
+        "queue_and_upstream_seconds": 0.461,
+        "result_persistence_seconds": 0.069609834,
+        "algorithm_http_seconds": 0.796039,
+        "origin": "CONNECTOR_RECEIVE",
+        "algorithm_seconds": 0.7129739169995446,
+        "mode": "AUTOMATIC",
+        "trigger_to_result_seconds": 1.376,
+        "end_to_end_seconds": 1.434406292,
+        "input_preparation_seconds": 0.107757458,
+        "completed_at_epoch_ms": 1796598880288,
+        "job_execution_seconds": 0.973406292,
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "started_at_epoch_ms": 1796598878854,
+        "job_started_at_epoch_ms": 1796598879315,
+        "complete": true,
+        "upstream_preparation_seconds": 0.1223165
+      },
+      "incremental": {
+        "requested_to_md": 856.0,
+        "dependency_checked": true,
+        "requested_from_md": 855.0,
+        "reused_blocks": 440,
+        "recomputed_blocks": 55
+      },
+      "neighbor_count": 55,
+      "pending_dependents": 50,
+      "transport": {
+        "request_characters": 196491,
+        "response_characters": 1196297,
+        "http_round_trip_seconds": 0.791031708,
+        "response_decode_seconds": 0.003834792,
+        "request_serialization_seconds": 0.000772209
+      },
+      "cleanup": {
+        "database": "rdes_incremental_verify_1796598856202102000",
+        "physically_deleted": true,
+        "original_database_modified": false
+      }
+    },
+    {
+      "timing": {
+        "queue_and_upstream_seconds": 0.544,
+        "result_persistence_seconds": 0.1301435,
+        "algorithm_http_seconds": 1.327654625,
+        "origin": "CONNECTOR_RECEIVE",
+        "algorithm_seconds": 1.2544969579994358,
+        "persistence_breakdown": {
+          "task_and_pairs_seconds": 0.06804075,
+          "alarms_seconds": 0.012010375,
+          "profile_blocks_seconds": 0.023484208
+        },
+        "mode": "AUTOMATIC",
+        "trigger_to_result_seconds": 2.154,
+        "end_to_end_seconds": 2.21000425,
+        "input_preparation_seconds": 0.208206125,
+        "completed_at_epoch_ms": 1796599030664,
+        "job_execution_seconds": 1.66600425,
+        "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+        "started_at_epoch_ms": 1796599028454,
+        "job_started_at_epoch_ms": 1796599028998,
+        "complete": true,
+        "upstream_preparation_seconds": 0.199635042
+      },
+      "incremental": {
+        "requested_to_md": 856.0,
+        "dependency_checked": true,
+        "requested_from_md": 855.0,
+        "reused_blocks": 440,
+        "recomputed_blocks": 55
+      },
+      "neighbor_count": 55,
+      "pending_dependents": 50,
+      "transport": {
+        "request_characters": 196491,
+        "response_characters": 1196297,
+        "http_round_trip_seconds": 1.31927475,
+        "response_decode_seconds": 0.005631208,
+        "request_serialization_seconds": 0.001612792
+      },
+      "cleanup": {
+        "database": "rdes_incremental_verify_1796598997836556000",
+        "physically_deleted": true,
+        "original_database_modified": false
+      }
+    }
+  ],
+  "python_tests": {
+    "passed": 106,
+    "failed": 0
+  },
+  "java_tests": {
+    "tests": 67,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3
+  },
+  "original_heads": [
+    {
+      "survey_version_id": 2495,
+      "trajectory_kind": "ACTUAL"
+    },
+    {
+      "survey_version_id": 1844,
+      "trajectory_kind": "DESIGN"
+    }
+  ],
+  "original_actual_station_count": [
+    {
+      "n": 857,
+      "from_md": "0.000000",
+      "to_md": "856.000000"
+    }
+  ],
+  "disposable_databases_remaining": []
+}

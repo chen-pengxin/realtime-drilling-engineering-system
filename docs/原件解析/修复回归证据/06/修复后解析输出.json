@@ -1,0 +1,2184 @@
+{
+  "name": "Volve F_F-2_F-2_F-2 Rev #00 LS150806_PROTOTYPE",
+  "sha256": "afe44262b6a7193ceaf0fcf44897234ac504fac5153b179239c33c6f65dcf47c",
+  "size": 3597,
+  "format": "text",
+  "trajectories": [
+    {
+      "locator": "SURVEY LIST",
+      "headers": [
+        "md",
+        "inclination",
+        "azimuth",
+        "tvd",
+        "offset_e",
+        "offset_n",
+        "east",
+        "north",
+        "dogleg"
+      ],
+      "rows": [
+        {
+          "md": 145.0,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "tvd": 145.0,
+          "offset_e": -2.418,
+          "offset_n": 1.212,
+          "east": 435047.604,
+          "north": 6478564.735,
+          "dogleg": 0.0,
+          "source_row": 42,
+          "raw_cells": [
+            "145.00",
+            "0.00",
+            "0.00",
+            "145.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          "offset_north": 1.212,
+          "offset_east": -2.418
+        },
+        {
+          "md": 150.0,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "tvd": 150.0,
+          "offset_e": -2.418,
+          "offset_n": 1.212,
+          "east": 435047.604,
+          "north": 6478564.735,
+          "dogleg": 0.0,
+          "source_row": 43,
+          "raw_cells": [
+            "150.00",
+            "0.00",
+            "0.00",
+            "150.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          "offset_north": 1.212,
+          "offset_east": -2.418
+        },
+        {
+          "md": 180.0,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "tvd": 180.0,
+          "offset_e": -2.418,
+          "offset_n": 1.212,
+          "east": 435047.604,
+          "north": 6478564.735,
+          "dogleg": 0.0,
+          "source_row": 44,
+          "raw_cells": [
+            "180.00",
+            "0.00",
+            "0.00",
+            "180.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          "offset_north": 1.212,
+          "offset_east": -2.418
+        },
+        {
+          "md": 210.0,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "tvd": 210.0,
+          "offset_e": -2.418,
+          "offset_n": 1.212,
+          "east": 435047.604,
+          "north": 6478564.735,
+          "dogleg": 0.0,
+          "source_row": 45,
+          "raw_cells": [
+            "210.00",
+            "0.00",
+            "0.00",
+            "210.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          "offset_north": 1.212,
+          "offset_east": -2.418
+        },
+        {
+          "md": 240.0,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "tvd": 240.0,
+          "offset_e": -2.418,
+          "offset_n": 1.212,
+          "east": 435047.604,
+          "north": 6478564.735,
+          "dogleg": 0.0,
+          "source_row": 46,
+          "raw_cells": [
+            "240.00",
+            "0.00",
+            "0.00",
+            "240.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          "offset_north": 1.212,
+          "offset_east": -2.418
+        },
+        {
+          "md": 254.0,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "tvd": 254.0,
+          "offset_e": -2.418,
+          "offset_n": 1.212,
+          "east": 435047.604,
+          "north": 6478564.735,
+          "dogleg": 0.0,
+          "source_row": 47,
+          "raw_cells": [
+            "254.00",
+            "0.00",
+            "0.00",
+            "254.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          "offset_north": 1.212,
+          "offset_east": -2.418
+        },
+        {
+          "md": 270.0,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "tvd": 270.0,
+          "offset_e": -2.418,
+          "offset_n": 1.212,
+          "east": 435047.604,
+          "north": 6478564.735,
+          "dogleg": 0.0,
+          "source_row": 48,
+          "raw_cells": [
+            "270.00",
+            "0.00",
+            "0.00",
+            "270.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          "offset_north": 1.212,
+          "offset_east": -2.418
+        },
+        {
+          "md": 284.0,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "tvd": 284.0,
+          "offset_e": -2.418,
+          "offset_n": 1.212,
+          "east": 435047.604,
+          "north": 6478564.735,
+          "dogleg": 0.0,
+          "source_row": 49,
+          "raw_cells": [
+            "284.00",
+            "0.00",
+            "0.00",
+            "284.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          "offset_north": 1.212,
+          "offset_east": -2.418
+        },
+        {
+          "md": 300.0,
+          "inclination": 0.53,
+          "azimuth": 255.0,
+          "tvd": 300.0,
+          "offset_e": -2.49,
+          "offset_n": 1.193,
+          "east": 435047.532,
+          "north": 6478564.716,
+          "dogleg": 1.0,
+          "source_row": 50,
+          "raw_cells": [
+            "300.00",
+            "0.53",
+            "255.00",
+            "300.00",
+            "-2.490",
+            "1.193",
+            "435047.532",
+            "6478564.716",
+            "1.00"
+          ],
+          "offset_north": 1.193,
+          "offset_east": -2.49
+        },
+        {
+          "md": 330.0,
+          "inclination": 1.53,
+          "azimuth": 255.0,
+          "tvd": 329.99,
+          "offset_e": -3.012,
+          "offset_n": 1.053,
+          "east": 435047.009,
+          "north": 6478564.576,
+          "dogleg": 1.0,
+          "source_row": 51,
+          "raw_cells": [
+            "330.00",
+            "1.53",
+            "255.00",
+            "329.99",
+            "-3.012",
+            "1.053",
+            "435047.009",
+            "6478564.576",
+            "1.00"
+          ],
+          "offset_north": 1.053,
+          "offset_east": -3.012
+        },
+        {
+          "md": 360.0,
+          "inclination": 2.53,
+          "azimuth": 255.0,
+          "tvd": 359.98,
+          "offset_e": -4.041,
+          "offset_n": 0.778,
+          "east": 435045.982,
+          "north": 6478564.3,
+          "dogleg": 1.0,
+          "source_row": 52,
+          "raw_cells": [
+            "360.00",
+            "2.53",
+            "255.00",
+            "359.98",
+            "-4.041",
+            "0.778",
+            "435045.982",
+            "6478564.300",
+            "1.00"
+          ],
+          "offset_north": 0.778,
+          "offset_east": -4.041
+        },
+        {
+          "md": 390.0,
+          "inclination": 3.53,
+          "azimuth": 255.0,
+          "tvd": 389.93,
+          "offset_e": -5.574,
+          "offset_n": 0.367,
+          "east": 435044.449,
+          "north": 6478563.89,
+          "dogleg": 1.0,
+          "source_row": 53,
+          "raw_cells": [
+            "390.00",
+            "3.53",
+            "255.00",
+            "389.93",
+            "-5.574",
+            "0.367",
+            "435044.449",
+            "6478563.890",
+            "1.00"
+          ],
+          "offset_north": 0.367,
+          "offset_east": -5.574
+        },
+        {
+          "md": 420.0,
+          "inclination": 4.53,
+          "azimuth": 255.0,
+          "tvd": 419.86,
+          "offset_e": -7.612,
+          "offset_n": -0.179,
+          "east": 435042.411,
+          "north": 6478563.344,
+          "dogleg": 1.0,
+          "source_row": 54,
+          "raw_cells": [
+            "420.00",
+            "4.53",
+            "255.00",
+            "419.86",
+            "-7.612",
+            "-0.179",
+            "435042.411",
+            "6478563.344",
+            "1.00"
+          ],
+          "offset_north": -0.179,
+          "offset_east": -7.612
+        },
+        {
+          "md": 450.0,
+          "inclination": 5.53,
+          "azimuth": 255.0,
+          "tvd": 449.74,
+          "offset_e": -10.155,
+          "offset_n": -0.861,
+          "east": 435039.87,
+          "north": 6478562.663,
+          "dogleg": 1.0,
+          "source_row": 55,
+          "raw_cells": [
+            "450.00",
+            "5.53",
+            "255.00",
+            "449.74",
+            "-10.155",
+            "-0.861",
+            "435039.870",
+            "6478562.663",
+            "1.00"
+          ],
+          "offset_north": -0.861,
+          "offset_east": -10.155
+        },
+        {
+          "md": 480.0,
+          "inclination": 6.53,
+          "azimuth": 255.0,
+          "tvd": 479.58,
+          "offset_e": -13.2,
+          "offset_n": -1.677,
+          "east": 435036.825,
+          "north": 6478561.847,
+          "dogleg": 1.0,
+          "source_row": 56,
+          "raw_cells": [
+            "480.00",
+            "6.53",
+            "255.00",
+            "479.58",
+            "-13.200",
+            "-1.677",
+            "435036.825",
+            "6478561.847",
+            "1.00"
+          ],
+          "offset_north": -1.677,
+          "offset_east": -13.2
+        },
+        {
+          "md": 510.0,
+          "inclination": 7.53,
+          "azimuth": 255.0,
+          "tvd": 509.35,
+          "offset_e": -16.748,
+          "offset_n": -2.627,
+          "east": 435033.278,
+          "north": 6478560.896,
+          "dogleg": 1.0,
+          "source_row": 57,
+          "raw_cells": [
+            "510.00",
+            "7.53",
+            "255.00",
+            "509.35",
+            "-16.748",
+            "-2.627",
+            "435033.278",
+            "6478560.896",
+            "1.00"
+          ],
+          "offset_north": -2.627,
+          "offset_east": -16.748
+        },
+        {
+          "md": 524.0,
+          "inclination": 8.0,
+          "azimuth": 255.0,
+          "tvd": 523.22,
+          "offset_e": -18.576,
+          "offset_n": -3.117,
+          "east": 435031.451,
+          "north": 6478560.407,
+          "dogleg": 1.0,
+          "source_row": 58,
+          "raw_cells": [
+            "524.00",
+            "8.00",
+            "255.00",
+            "523.22",
+            "-18.576",
+            "-3.117",
+            "435031.451",
+            "6478560.407",
+            "1.00"
+          ],
+          "offset_north": -3.117,
+          "offset_east": -18.576
+        }
+      ],
+      "mapping": {
+        "md": 0,
+        "inclination": 1,
+        "azimuth": 2,
+        "tvd": 3,
+        "offset_e": 4,
+        "offset_n": 5,
+        "east": 6,
+        "north": 7,
+        "dogleg": 8
+      },
+      "reference": {
+        "encoding": "cp1252",
+        "latitude": 58.44162352777777,
+        "longitude": 1.8874384166666667,
+        "survey_date": "2006-08-22",
+        "coordinate_datum_name": "European 1950 - Mean",
+        "projection_zone": "Zone 31N (0 E to 6 E)",
+        "crs": "EPSG:23031",
+        "north_reference": "GRID_NORTH",
+        "depth_datum": "Maersk Inspirer(54.00m)",
+        "depth_datum_elevation_m": 54.0,
+        "wellhead_north": 6478564.735,
+        "wellhead_east": 435047.604,
+        "well_bottom_north": 6478560.407,
+        "well_bottom_east": 435031.451,
+        "survey_metadata_evidence": [
+          {
+            "field": "latitude",
+            "text": "Surface Latitude: 58° 26' 29.8447 N",
+            "line": 18
+          },
+          {
+            "field": "longitude",
+            "text": "Surface Longitude: 1° 53' 14.7783 E",
+            "line": 19
+          },
+          {
+            "field": "crs",
+            "text": "Geo Datum: European 1950 - Mean\r; Map-Zone: Zone 31N (0 E to 6 E)\r",
+            "line": 36
+          },
+          {
+            "field": "north_reference",
+            "text": "North Reference: Grid\r",
+            "line": 35
+          },
+          {
+            "field": "depth_datum",
+            "text": "Datum Name: Maersk Inspirer(54.00m)\r",
+            "line": 14
+          },
+          {
+            "field": "depth_datum_elevation_m",
+            "text": "KB-MSL: 54.00m",
+            "line": 31
+          },
+          {
+            "field": "wellhead_north",
+            "text": "Surface NS: 6478564.735m",
+            "line": 17
+          },
+          {
+            "field": "wellhead_east",
+            "text": "Surface EW: 435047.604m",
+            "line": 16
+          },
+          {
+            "field": "actual_depth_m",
+            "text": "Bottom Hole MD: 524.00m",
+            "line": 20
+          },
+          {
+            "field": "actual_tvd_m",
+            "text": "Bottom Hole TVD: 523.22m",
+            "line": 21
+          },
+          {
+            "field": "well_bottom_north",
+            "text": "Bottom Hole NS: 6478560.407m",
+            "line": 23
+          },
+          {
+            "field": "well_bottom_east",
+            "text": "Bottom Hole EW: 435031.451m",
+            "line": 22
+          }
+        ],
+        "document_role": "TRAJECTORY_DATA",
+        "trajectory_kind": "DESIGN",
+        "source_phase": "PROTOTYPE",
+        "design_depth_m": 524.0,
+        "design_tvd_m": 523.22,
+        "well": "F-2",
+        "wellbore": "F-2",
+        "multi_well": false,
+        "business_cleaning": {
+          "excluded_semantic_types": [
+            "CASING"
+          ],
+          "excluded_locators": [],
+          "original_preserved": true
+        },
+        "length_unit": "m",
+        "angle_unit": "deg",
+        "coordinate_system": "European 1950 - Mean / Zone 31N (0 E to 6 E)",
+        "vertical_section_azimuth": 255.0,
+        "metadata": {
+          "COMPANY": "Statoil Norway",
+          "FIELD": "SLEIPNER",
+          "WELL NAME": "F-2",
+          "WELLBORE NAME": "F-2",
+          "Drilled From": "Well Ref. Point",
+          "Kick Off Depth": "145.00m",
+          "Survey Name": "F-2 Rev #0.0 LS150806",
+          "Survey Date": "22.08.2006",
+          "Extraction Date": "03.04.2018",
+          "Calculation Method": "Minimum Curvature",
+          "Datum Name": "Maersk Inspirer(54.00m)",
+          "Surface EW": "435047.604m",
+          "Surface NS": "6478564.735m",
+          "Surface Latitude": "58° 26' 29.8447 N",
+          "Surface Longitude": "1° 53' 14.7783 E",
+          "Bottom Hole MD": "524.00m",
+          "Bottom Hole TVD": "523.22m",
+          "Bottom Hole EW": "435031.451m",
+          "Bottom Hole NS": "6478560.407m",
+          "Survey Program": "",
+          "H  145 - 254 F-2 REV #0.0 LS150806": "WELLBORE SURVEYOR, STAT",
+          "H  254 - 524 F-2 REV #0.0 LS150806": "GYRO, STAT",
+          "Water Depth": "91.00m",
+          "KB-WH": "145.00m",
+          "KB-MSL": "54.00m",
+          "System Datum": "Mean Sea Level",
+          "Map-Zone": "Zone 31N (0 E to 6 E)",
+          "North Reference": "Grid",
+          "Geo Datum": "European 1950 - Mean",
+          "Vertical Section Direction": "255.00deg"
+        },
+        "origin_north": 6478564.735,
+        "origin_east": 435047.604,
+        "origin_tvd": 145.0,
+        "origin_md": 145.0,
+        "reference_status": "NEEDS_MD0_HISTORY",
+        "source_offset_origin_north": 6478563.523,
+        "source_offset_origin_east": 435050.022,
+        "business_parser_version": "source-business-2026.11.29.3"
+      },
+      "kind": "DESIGN",
+      "label": "F-2 Rev #0.0 LS150806"
+    }
+  ],
+  "diagnostics": [],
+  "metadata": {
+    "encoding": "cp1252",
+    "latitude": 58.44162352777777,
+    "longitude": 1.8874384166666667,
+    "survey_date": "2006-08-22",
+    "coordinate_datum_name": "European 1950 - Mean",
+    "projection_zone": "Zone 31N (0 E to 6 E)",
+    "crs": "EPSG:23031",
+    "north_reference": "GRID_NORTH",
+    "depth_datum": "Maersk Inspirer(54.00m)",
+    "depth_datum_elevation_m": 54.0,
+    "wellhead_north": 6478564.735,
+    "wellhead_east": 435047.604,
+    "well_bottom_north": 6478560.407,
+    "well_bottom_east": 435031.451,
+    "survey_metadata_evidence": [
+      {
+        "field": "latitude",
+        "text": "Surface Latitude: 58° 26' 29.8447 N",
+        "line": 18
+      },
+      {
+        "field": "longitude",
+        "text": "Surface Longitude: 1° 53' 14.7783 E",
+        "line": 19
+      },
+      {
+        "field": "crs",
+        "text": "Geo Datum: European 1950 - Mean\r; Map-Zone: Zone 31N (0 E to 6 E)\r",
+        "line": 36
+      },
+      {
+        "field": "north_reference",
+        "text": "North Reference: Grid\r",
+        "line": 35
+      },
+      {
+        "field": "depth_datum",
+        "text": "Datum Name: Maersk Inspirer(54.00m)\r",
+        "line": 14
+      },
+      {
+        "field": "depth_datum_elevation_m",
+        "text": "KB-MSL: 54.00m",
+        "line": 31
+      },
+      {
+        "field": "wellhead_north",
+        "text": "Surface NS: 6478564.735m",
+        "line": 17
+      },
+      {
+        "field": "wellhead_east",
+        "text": "Surface EW: 435047.604m",
+        "line": 16
+      },
+      {
+        "field": "actual_depth_m",
+        "text": "Bottom Hole MD: 524.00m",
+        "line": 20
+      },
+      {
+        "field": "actual_tvd_m",
+        "text": "Bottom Hole TVD: 523.22m",
+        "line": 21
+      },
+      {
+        "field": "well_bottom_north",
+        "text": "Bottom Hole NS: 6478560.407m",
+        "line": 23
+      },
+      {
+        "field": "well_bottom_east",
+        "text": "Bottom Hole EW: 435031.451m",
+        "line": 22
+      }
+    ],
+    "document_role": "TRAJECTORY_DATA",
+    "trajectory_kind": "DESIGN",
+    "source_phase": "PROTOTYPE",
+    "design_depth_m": 524.0,
+    "design_tvd_m": 523.22,
+    "well": "F-2",
+    "wellbore": "F-2",
+    "multi_well": false,
+    "engineering_tables": {
+      "basic": {
+        "well": "F-2",
+        "wellbore": "F-2",
+        "design_depth_m": 524.0,
+        "design_tvd_m": 523.22,
+        "well_bottom_north": 6478560.407,
+        "well_bottom_east": 435031.451,
+        "coordinate_system": "EPSG:23031",
+        "north_reference": "GRID_NORTH",
+        "depth_datum": "Maersk Inspirer(54.00m)",
+        "north": 6478564.735,
+        "east": 435047.604
+      },
+      "targets": [],
+      "design_nodes": [],
+      "design_details": [
+        {
+          "md": 145.0,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "tvd": 145.0,
+          "offset_e": -2.418,
+          "offset_n": 1.212,
+          "east": -2.418,
+          "north": 1.212,
+          "dogleg": 0.0,
+          "source_row": 42,
+          "raw_cells": [
+            "145.00",
+            "0.00",
+            "0.00",
+            "145.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          "offset_north": 1.212,
+          "offset_east": -2.418
+        },
+        {
+          "md": 150.0,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "tvd": 150.0,
+          "offset_e": -2.418,
+          "offset_n": 1.212,
+          "east": -2.418,
+          "north": 1.212,
+          "dogleg": 0.0,
+          "source_row": 43,
+          "raw_cells": [
+            "150.00",
+            "0.00",
+            "0.00",
+            "150.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          "offset_north": 1.212,
+          "offset_east": -2.418
+        },
+        {
+          "md": 180.0,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "tvd": 180.0,
+          "offset_e": -2.418,
+          "offset_n": 1.212,
+          "east": -2.418,
+          "north": 1.212,
+          "dogleg": 0.0,
+          "source_row": 44,
+          "raw_cells": [
+            "180.00",
+            "0.00",
+            "0.00",
+            "180.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          "offset_north": 1.212,
+          "offset_east": -2.418
+        },
+        {
+          "md": 210.0,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "tvd": 210.0,
+          "offset_e": -2.418,
+          "offset_n": 1.212,
+          "east": -2.418,
+          "north": 1.212,
+          "dogleg": 0.0,
+          "source_row": 45,
+          "raw_cells": [
+            "210.00",
+            "0.00",
+            "0.00",
+            "210.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          "offset_north": 1.212,
+          "offset_east": -2.418
+        },
+        {
+          "md": 240.0,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "tvd": 240.0,
+          "offset_e": -2.418,
+          "offset_n": 1.212,
+          "east": -2.418,
+          "north": 1.212,
+          "dogleg": 0.0,
+          "source_row": 46,
+          "raw_cells": [
+            "240.00",
+            "0.00",
+            "0.00",
+            "240.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          "offset_north": 1.212,
+          "offset_east": -2.418
+        },
+        {
+          "md": 254.0,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "tvd": 254.0,
+          "offset_e": -2.418,
+          "offset_n": 1.212,
+          "east": -2.418,
+          "north": 1.212,
+          "dogleg": 0.0,
+          "source_row": 47,
+          "raw_cells": [
+            "254.00",
+            "0.00",
+            "0.00",
+            "254.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          "offset_north": 1.212,
+          "offset_east": -2.418
+        },
+        {
+          "md": 270.0,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "tvd": 270.0,
+          "offset_e": -2.418,
+          "offset_n": 1.212,
+          "east": -2.418,
+          "north": 1.212,
+          "dogleg": 0.0,
+          "source_row": 48,
+          "raw_cells": [
+            "270.00",
+            "0.00",
+            "0.00",
+            "270.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          "offset_north": 1.212,
+          "offset_east": -2.418
+        },
+        {
+          "md": 284.0,
+          "inclination": 0.0,
+          "azimuth": 0.0,
+          "tvd": 284.0,
+          "offset_e": -2.418,
+          "offset_n": 1.212,
+          "east": -2.418,
+          "north": 1.212,
+          "dogleg": 0.0,
+          "source_row": 49,
+          "raw_cells": [
+            "284.00",
+            "0.00",
+            "0.00",
+            "284.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          "offset_north": 1.212,
+          "offset_east": -2.418
+        },
+        {
+          "md": 300.0,
+          "inclination": 0.53,
+          "azimuth": 255.0,
+          "tvd": 300.0,
+          "offset_e": -2.49,
+          "offset_n": 1.193,
+          "east": -2.49,
+          "north": 1.193,
+          "dogleg": 1.0,
+          "source_row": 50,
+          "raw_cells": [
+            "300.00",
+            "0.53",
+            "255.00",
+            "300.00",
+            "-2.490",
+            "1.193",
+            "435047.532",
+            "6478564.716",
+            "1.00"
+          ],
+          "offset_north": 1.193,
+          "offset_east": -2.49
+        },
+        {
+          "md": 330.0,
+          "inclination": 1.53,
+          "azimuth": 255.0,
+          "tvd": 329.99,
+          "offset_e": -3.012,
+          "offset_n": 1.053,
+          "east": -3.012,
+          "north": 1.053,
+          "dogleg": 1.0,
+          "source_row": 51,
+          "raw_cells": [
+            "330.00",
+            "1.53",
+            "255.00",
+            "329.99",
+            "-3.012",
+            "1.053",
+            "435047.009",
+            "6478564.576",
+            "1.00"
+          ],
+          "offset_north": 1.053,
+          "offset_east": -3.012
+        },
+        {
+          "md": 360.0,
+          "inclination": 2.53,
+          "azimuth": 255.0,
+          "tvd": 359.98,
+          "offset_e": -4.041,
+          "offset_n": 0.778,
+          "east": -4.041,
+          "north": 0.778,
+          "dogleg": 1.0,
+          "source_row": 52,
+          "raw_cells": [
+            "360.00",
+            "2.53",
+            "255.00",
+            "359.98",
+            "-4.041",
+            "0.778",
+            "435045.982",
+            "6478564.300",
+            "1.00"
+          ],
+          "offset_north": 0.778,
+          "offset_east": -4.041
+        },
+        {
+          "md": 390.0,
+          "inclination": 3.53,
+          "azimuth": 255.0,
+          "tvd": 389.93,
+          "offset_e": -5.574,
+          "offset_n": 0.367,
+          "east": -5.574,
+          "north": 0.367,
+          "dogleg": 1.0,
+          "source_row": 53,
+          "raw_cells": [
+            "390.00",
+            "3.53",
+            "255.00",
+            "389.93",
+            "-5.574",
+            "0.367",
+            "435044.449",
+            "6478563.890",
+            "1.00"
+          ],
+          "offset_north": 0.367,
+          "offset_east": -5.574
+        },
+        {
+          "md": 420.0,
+          "inclination": 4.53,
+          "azimuth": 255.0,
+          "tvd": 419.86,
+          "offset_e": -7.612,
+          "offset_n": -0.179,
+          "east": -7.612,
+          "north": -0.179,
+          "dogleg": 1.0,
+          "source_row": 54,
+          "raw_cells": [
+            "420.00",
+            "4.53",
+            "255.00",
+            "419.86",
+            "-7.612",
+            "-0.179",
+            "435042.411",
+            "6478563.344",
+            "1.00"
+          ],
+          "offset_north": -0.179,
+          "offset_east": -7.612
+        },
+        {
+          "md": 450.0,
+          "inclination": 5.53,
+          "azimuth": 255.0,
+          "tvd": 449.74,
+          "offset_e": -10.155,
+          "offset_n": -0.861,
+          "east": -10.155,
+          "north": -0.861,
+          "dogleg": 1.0,
+          "source_row": 55,
+          "raw_cells": [
+            "450.00",
+            "5.53",
+            "255.00",
+            "449.74",
+            "-10.155",
+            "-0.861",
+            "435039.870",
+            "6478562.663",
+            "1.00"
+          ],
+          "offset_north": -0.861,
+          "offset_east": -10.155
+        },
+        {
+          "md": 480.0,
+          "inclination": 6.53,
+          "azimuth": 255.0,
+          "tvd": 479.58,
+          "offset_e": -13.2,
+          "offset_n": -1.677,
+          "east": -13.2,
+          "north": -1.677,
+          "dogleg": 1.0,
+          "source_row": 56,
+          "raw_cells": [
+            "480.00",
+            "6.53",
+            "255.00",
+            "479.58",
+            "-13.200",
+            "-1.677",
+            "435036.825",
+            "6478561.847",
+            "1.00"
+          ],
+          "offset_north": -1.677,
+          "offset_east": -13.2
+        },
+        {
+          "md": 510.0,
+          "inclination": 7.53,
+          "azimuth": 255.0,
+          "tvd": 509.35,
+          "offset_e": -16.748,
+          "offset_n": -2.627,
+          "east": -16.748,
+          "north": -2.627,
+          "dogleg": 1.0,
+          "source_row": 57,
+          "raw_cells": [
+            "510.00",
+            "7.53",
+            "255.00",
+            "509.35",
+            "-16.748",
+            "-2.627",
+            "435033.278",
+            "6478560.896",
+            "1.00"
+          ],
+          "offset_north": -2.627,
+          "offset_east": -16.748
+        },
+        {
+          "md": 524.0,
+          "inclination": 8.0,
+          "azimuth": 255.0,
+          "tvd": 523.22,
+          "offset_e": -18.576,
+          "offset_n": -3.117,
+          "east": -18.576,
+          "north": -3.117,
+          "dogleg": 1.0,
+          "source_row": 58,
+          "raw_cells": [
+            "524.00",
+            "8.00",
+            "255.00",
+            "523.22",
+            "-18.576",
+            "-3.117",
+            "435031.451",
+            "6478560.407",
+            "1.00"
+          ],
+          "offset_north": -3.117,
+          "offset_east": -18.576
+        }
+      ],
+      "survey": [],
+      "target_points": [],
+      "locators": {}
+    },
+    "business_measurements": {
+      "records": [],
+      "catalogue": [],
+      "issues": [],
+      "allowed_fields": [
+        "md",
+        "timestamp",
+        "inclination",
+        "azimuth",
+        "tvd",
+        "horizontal_length",
+        "total_displacement",
+        "offset_north",
+        "offset_east",
+        "closure_distance",
+        "closure_azimuth",
+        "northing",
+        "easting",
+        "toolface",
+        "rpm",
+        "wob",
+        "rop",
+        "flow",
+        "pressure",
+        "temperature",
+        "gamma",
+        "resistivity",
+        "gravity_x",
+        "gravity_y",
+        "gravity_z",
+        "magnetic_x",
+        "magnetic_y",
+        "magnetic_z",
+        "total_gravity",
+        "total_magnetic",
+        "shock",
+        "vibration"
+      ],
+      "excluded_business_types": [
+        "CASING",
+        "TUBULAR"
+      ]
+    },
+    "entity_basic": {
+      "values": {
+        "WELL": {
+          "coordinate_system": "EPSG:23031",
+          "depth_datum": "Maersk Inspirer(54.00m)",
+          "design_depth_m": 524.0,
+          "design_tvd_m": 523.22,
+          "east": 435047.604,
+          "north": 6478564.735,
+          "north_reference": "GRID_NORTH",
+          "well_bottom_east": 435031.451,
+          "well_bottom_north": 6478560.407
+        }
+      },
+      "evidence": [
+        {
+          "scope": "WELL",
+          "field": "coordinate_system",
+          "source_path": "engineering_tables.basic.coordinate_system"
+        },
+        {
+          "scope": "WELL",
+          "field": "depth_datum",
+          "source_path": "engineering_tables.basic.depth_datum"
+        },
+        {
+          "scope": "WELL",
+          "field": "design_depth_m",
+          "source_path": "engineering_tables.basic.design_depth_m"
+        },
+        {
+          "scope": "WELL",
+          "field": "design_tvd_m",
+          "source_path": "engineering_tables.basic.design_tvd_m"
+        },
+        {
+          "scope": "WELL",
+          "field": "east",
+          "source_path": "engineering_tables.basic.east"
+        },
+        {
+          "scope": "WELL",
+          "field": "north",
+          "source_path": "engineering_tables.basic.north"
+        },
+        {
+          "scope": "WELL",
+          "field": "north_reference",
+          "source_path": "engineering_tables.basic.north_reference"
+        },
+        {
+          "scope": "WELL",
+          "field": "well_bottom_east",
+          "source_path": "engineering_tables.basic.well_bottom_east"
+        },
+        {
+          "scope": "WELL",
+          "field": "well_bottom_north",
+          "source_path": "engineering_tables.basic.well_bottom_north"
+        }
+      ]
+    },
+    "business_cleaning": {
+      "excluded_semantic_types": [
+        "CASING"
+      ],
+      "excluded_locators": [],
+      "original_preserved": true
+    },
+    "parse_timings": {
+      "decode_and_structure_ms": 2.170084000681527,
+      "trajectory_extract_ms": 1.116040992201306,
+      "business_clean_and_identity_ms": 1.4223330072127283,
+      "parse_total_ms": 4.76758400327526
+    },
+    "business_parser_version": "source-business-2026.11.29.3"
+  },
+  "text_excerpt": "HEADER INFORMATION (all units in Statoil default) \r\n----------------------------------------------------------------\r\nCOMPANY: Statoil Norway\r\nFIELD: SLEIPNER\r\nWELL NAME: F-2\r\nWELLBORE NAME: F-2\r\nDrilled From: Well Ref. Point\r\nKick Off Depth: 145.00m\r\nSurvey Name: F-2 Rev #0.0 LS150806\r\nSurvey Date: 22.08.2006\r\nExtraction Date: 03.04.2018\r\n----------------------------------------------------------------\r\nCalculation Method: Minimum Curvature\r\nDatum Name: Maersk Inspirer(54.00m)\r\n----------------------------------------------------------------\r\nSurface EW: 435047.604m\r\nSurface NS: 6478564.735m\r\nSurface Latitude: 58° 26' 29.8447 N\r\nSurface Longitude: 1° 53' 14.7783 E\r\nBottom Hole MD: 524.00m\r\nBottom Hole TVD: 523.22m\r\nBottom Hole EW: 435031.451m\r\nBottom Hole NS: 6478560.407m\r\n----------------------------------------------------------------\r\nSurvey Program:  \r\nH  145 - 254 F-2 REV #0.0 LS150806 : WELLBORE SURVEYOR, STAT\r\nH  254 - 524 F-2 REV #0.0 LS150806 : GYRO, STAT\r\n----------------------------------------------------------------\r\nWater Depth: 91.00m\r\nKB-WH: 145.00m\r\nKB-MSL: 54.00m\r\nSystem Datum: Mean Sea Level\r\n----------------------------------------------------------------\r\nMap-Zone: Zone 31N (0 E to 6 E)\r\nNorth Reference: Grid\r\nGeo Datum: European 1950 - Mean\r\nVertical Section Direction: 255.00deg\r\n----------------------------------------------------------------\r\nSURVEY LIST\r\nMD        Inc       Azim      TVD       X-Offset (E/W)  Y-Offset (N/S)  UTM E/W         UTM N/S         DLS\r\nm RKB     deg       deg       m RKB     m               m               m               m               deg/30m\r\n145.00    0.00      0.00      145.00    -2.418          1.212           435047.604      6478564.735     0.00      \r\n150.00    0.00      0.00      150.00    -2.418          1.212           435047.604      6478564.735     0.00      \r\n180.00    0.00      0.00      180.00    -2.418          1.212           435047.604      6478564.735     0.00      \r\n210.00    0.00      0.00      210.00    -2.418          1.212           435047.604      6478564.735     0.00      \r\n240.00    0.00      0.00      240.00    -2.418          1.212           435047.604      6478564.735     0.00      \r\n254.00    0.00      0.00      254.00    -2.418          1.212           435047.604      6478564.735     0.00      \r\n270.00    0.00      0.00      270.00    -2.418          1.212           435047.604      6478564.735     0.00      \r\n284.00    0.00      0.00      284.00    -2.418          1.212           435047.604      6478564.735     0.00      \r\n300.00    0.53      255.00    300.00    -2.490          1.193           435047.532      6478564.716     1.00      \r\n330.00    1.53      255.00    329.99    -3.012          1.053           435047.009      6478564.576     1.00      \r\n360.00    2.53      255.00    359.98    -4.041          0.778           435045.982      6478564.300     1.00      \r\n390.00    3.53      255.00    389.93    -5.574          0.367           435044.449      6478563.890     1.00      \r\n420.00    4.53      255.00    419.86    -7.612          -0.179          435042.411      6478563.344     1.00      \r\n450.00    5.53      255.00    449.74    -10.155         -0.861          435039.870      6478562.663     1.00      \r\n480.00    6.53      255.00    479.58    -13.200         -1.677          435036.825      6478561.847     1.00      \r\n510.00    7.53      255.00    509.35    -16.748         -2.627          435033.278      6478560.896     1.00      \r\n524.00    8.00      255.00    523.22    -18.576         -3.117          435031.451      6478560.407     1.00      \r\n",
+  "document": {
+    "parser_version": "source-content-2026.11.29.1",
+    "format": "text",
+    "title": "Volve F_F-2_F-2_F-2 Rev #00 LS150806_PROTOTYPE",
+    "source_sha256": "afe44262b6a7193ceaf0fcf44897234ac504fac5153b179239c33c6f65dcf47c",
+    "metadata": {
+      "encoding": "cp1252"
+    },
+    "blocks": [
+      {
+        "locator": "text:metadata",
+        "type": "TABLE",
+        "title": "文件参数",
+        "rows": [
+          [
+            "COMPANY",
+            "Statoil Norway"
+          ],
+          [
+            "FIELD",
+            "SLEIPNER"
+          ],
+          [
+            "WELL NAME",
+            "F-2"
+          ],
+          [
+            "WELLBORE NAME",
+            "F-2"
+          ],
+          [
+            "Drilled From",
+            "Well Ref. Point"
+          ],
+          [
+            "Kick Off Depth",
+            "145.00m"
+          ],
+          [
+            "Survey Name",
+            "F-2 Rev #0.0 LS150806"
+          ],
+          [
+            "Survey Date",
+            "22.08.2006"
+          ],
+          [
+            "Extraction Date",
+            "03.04.2018"
+          ],
+          [
+            "Calculation Method",
+            "Minimum Curvature"
+          ],
+          [
+            "Datum Name",
+            "Maersk Inspirer(54.00m)"
+          ],
+          [
+            "Surface EW",
+            "435047.604m"
+          ],
+          [
+            "Surface NS",
+            "6478564.735m"
+          ],
+          [
+            "Surface Latitude",
+            "58° 26' 29.8447 N"
+          ],
+          [
+            "Surface Longitude",
+            "1° 53' 14.7783 E"
+          ],
+          [
+            "Bottom Hole MD",
+            "524.00m"
+          ],
+          [
+            "Bottom Hole TVD",
+            "523.22m"
+          ],
+          [
+            "Bottom Hole EW",
+            "435031.451m"
+          ],
+          [
+            "Bottom Hole NS",
+            "6478560.407m"
+          ],
+          [
+            "Water Depth",
+            "91.00m"
+          ],
+          [
+            "KB-WH",
+            "145.00m"
+          ],
+          [
+            "KB-MSL",
+            "54.00m"
+          ],
+          [
+            "System Datum",
+            "Mean Sea Level"
+          ],
+          [
+            "Map-Zone",
+            "Zone 31N (0 E to 6 E)"
+          ],
+          [
+            "North Reference",
+            "Grid"
+          ],
+          [
+            "Geo Datum",
+            "European 1950 - Mean"
+          ],
+          [
+            "Vertical Section Direction",
+            "255.00deg"
+          ]
+        ],
+        "merges": [],
+        "header_rows": 0,
+        "semantic_type": "TABLE",
+        "trajectory_kind": "DESIGN",
+        "row_count": 27,
+        "column_count": 2
+      },
+      {
+        "locator": "text:original",
+        "title": "原文",
+        "type": "TEXT",
+        "semantic_type": "TEXT",
+        "text": "HEADER INFORMATION (all units in Statoil default) \r\n----------------------------------------------------------------\r\nCOMPANY: Statoil Norway\r\nFIELD: SLEIPNER\r\nWELL NAME: F-2\r\nWELLBORE NAME: F-2\r\nDrilled From: Well Ref. Point\r\nKick Off Depth: 145.00m\r\nSurvey Name: F-2 Rev #0.0 LS150806\r\nSurvey Date: 22.08.2006\r\nExtraction Date: 03.04.2018\r\n----------------------------------------------------------------\r\nCalculation Method: Minimum Curvature\r\nDatum Name: Maersk Inspirer(54.00m)\r\n----------------------------------------------------------------\r\nSurface EW: 435047.604m\r\nSurface NS: 6478564.735m\r\nSurface Latitude: 58° 26' 29.8447 N\r\nSurface Longitude: 1° 53' 14.7783 E\r\nBottom Hole MD: 524.00m\r\nBottom Hole TVD: 523.22m\r\nBottom Hole EW: 435031.451m\r\nBottom Hole NS: 6478560.407m\r\n----------------------------------------------------------------\r\nSurvey Program:  \r\nH  145 - 254 F-2 REV #0.0 LS150806 : WELLBORE SURVEYOR, STAT\r\nH  254 - 524 F-2 REV #0.0 LS150806 : GYRO, STAT\r\n----------------------------------------------------------------\r\nWater Depth: 91.00m\r\nKB-WH: 145.00m\r\nKB-MSL: 54.00m\r\nSystem Datum: Mean Sea Level\r\n----------------------------------------------------------------\r\nMap-Zone: Zone 31N (0 E to 6 E)\r\nNorth Reference: Grid\r\nGeo Datum: European 1950 - Mean\r\nVertical Section Direction: 255.00deg\r\n----------------------------------------------------------------\r\nSURVEY LIST\r\nMD        Inc       Azim      TVD       X-Offset (E/W)  Y-Offset (N/S)  UTM E/W         UTM N/S         DLS\r\nm RKB     deg       deg       m RKB     m               m               m               m               deg/30m\r\n145.00    0.00      0.00      145.00    -2.418          1.212           435047.604      6478564.735     0.00      \r\n150.00    0.00      0.00      150.00    -2.418          1.212           435047.604      6478564.735     0.00      \r\n180.00    0.00      0.00      180.00    -2.418          1.212           435047.604      6478564.735     0.00      \r\n210.00    0.00      0.00      210.00    -2.418          1.212           435047.604      6478564.735     0.00      \r\n240.00    0.00      0.00      240.00    -2.418          1.212           435047.604      6478564.735     0.00      \r\n254.00    0.00      0.00      254.00    -2.418          1.212           435047.604      6478564.735     0.00      \r\n270.00    0.00      0.00      270.00    -2.418          1.212           435047.604      6478564.735     0.00      \r\n284.00    0.00      0.00      284.00    -2.418          1.212           435047.604      6478564.735     0.00      \r\n300.00    0.53      255.00    300.00    -2.490          1.193           435047.532      6478564.716     1.00      \r\n330.00    1.53      255.00    329.99    -3.012          1.053           435047.009      6478564.576     1.00      \r\n360.00    2.53      255.00    359.98    -4.041          0.778           435045.982      6478564.300     1.00      \r\n390.00    3.53      255.00    389.93    -5.574          0.367           435044.449      6478563.890     1.00      \r\n420.00    4.53      255.00    419.86    -7.612          -0.179          435042.411      6478563.344     1.00      \r\n450.00    5.53      255.00    449.74    -10.155         -0.861          435039.870      6478562.663     1.00      \r\n480.00    6.53      255.00    479.58    -13.200         -1.677          435036.825      6478561.847     1.00      \r\n510.00    7.53      255.00    509.35    -16.748         -2.627          435033.278      6478560.896     1.00      \r\n524.00    8.00      255.00    523.22    -18.576         -3.117          435031.451      6478560.407     1.00      \r\n",
+        "encoding": "cp1252"
+      },
+      {
+        "locator": "text:survey",
+        "type": "TABLE",
+        "title": "测斜数据 / SURVEY LIST",
+        "rows": [
+          [
+            "测深",
+            "井斜",
+            "方位",
+            "垂深",
+            "东西位移",
+            "南北位移",
+            "绝对东坐标",
+            "绝对北坐标",
+            "狗腿度"
+          ],
+          [
+            "m RKB",
+            "deg",
+            "deg",
+            "m RKB",
+            "m",
+            "m",
+            "m",
+            "m",
+            "deg/30m"
+          ],
+          [
+            "145.00",
+            "0.00",
+            "0.00",
+            "145.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          [
+            "150.00",
+            "0.00",
+            "0.00",
+            "150.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          [
+            "180.00",
+            "0.00",
+            "0.00",
+            "180.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          [
+            "210.00",
+            "0.00",
+            "0.00",
+            "210.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          [
+            "240.00",
+            "0.00",
+            "0.00",
+            "240.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          [
+            "254.00",
+            "0.00",
+            "0.00",
+            "254.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          [
+            "270.00",
+            "0.00",
+            "0.00",
+            "270.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          [
+            "284.00",
+            "0.00",
+            "0.00",
+            "284.00",
+            "-2.418",
+            "1.212",
+            "435047.604",
+            "6478564.735",
+            "0.00"
+          ],
+          [
+            "300.00",
+            "0.53",
+            "255.00",
+            "300.00",
+            "-2.490",
+            "1.193",
+            "435047.532",
+            "6478564.716",
+            "1.00"
+          ],
+          [
+            "330.00",
+            "1.53",
+            "255.00",
+            "329.99",
+            "-3.012",
+            "1.053",
+            "435047.009",
+            "6478564.576",
+            "1.00"
+          ],
+          [
+            "360.00",
+            "2.53",
+            "255.00",
+            "359.98",
+            "-4.041",
+            "0.778",
+            "435045.982",
+            "6478564.300",
+            "1.00"
+          ],
+          [
+            "390.00",
+            "3.53",
+            "255.00",
+            "389.93",
+            "-5.574",
+            "0.367",
+            "435044.449",
+            "6478563.890",
+            "1.00"
+          ],
+          [
+            "420.00",
+            "4.53",
+            "255.00",
+            "419.86",
+            "-7.612",
+            "-0.179",
+            "435042.411",
+            "6478563.344",
+            "1.00"
+          ],
+          [
+            "450.00",
+            "5.53",
+            "255.00",
+            "449.74",
+            "-10.155",
+            "-0.861",
+            "435039.870",
+            "6478562.663",
+            "1.00"
+          ],
+          [
+            "480.00",
+            "6.53",
+            "255.00",
+            "479.58",
+            "-13.200",
+            "-1.677",
+            "435036.825",
+            "6478561.847",
+            "1.00"
+          ],
+          [
+            "510.00",
+            "7.53",
+            "255.00",
+            "509.35",
+            "-16.748",
+            "-2.627",
+            "435033.278",
+            "6478560.896",
+            "1.00"
+          ],
+          [
+            "524.00",
+            "8.00",
+            "255.00",
+            "523.22",
+            "-18.576",
+            "-3.117",
+            "435031.451",
+            "6478560.407",
+            "1.00"
+          ]
+        ],
+        "merges": [],
+        "header_rows": 2,
+        "semantic_type": "SURVEY_STATIONS",
+        "trajectory_kind": "DESIGN",
+        "records": [
+          {
+            "md": 145.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 145.0,
+            "offset_e": -2.418,
+            "offset_n": 1.212,
+            "east": 435047.604,
+            "north": 6478564.735,
+            "dogleg": 0.0,
+            "source_row": 42,
+            "raw_cells": [
+              "145.00",
+              "0.00",
+              "0.00",
+              "145.00",
+              "-2.418",
+              "1.212",
+              "435047.604",
+              "6478564.735",
+              "0.00"
+            ],
+            "offset_north": 1.212,
+            "offset_east": -2.418
+          },
+          {
+            "md": 150.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 150.0,
+            "offset_e": -2.418,
+            "offset_n": 1.212,
+            "east": 435047.604,
+            "north": 6478564.735,
+            "dogleg": 0.0,
+            "source_row": 43,
+            "raw_cells": [
+              "150.00",
+              "0.00",
+              "0.00",
+              "150.00",
+              "-2.418",
+              "1.212",
+              "435047.604",
+              "6478564.735",
+              "0.00"
+            ],
+            "offset_north": 1.212,
+            "offset_east": -2.418
+          },
+          {
+            "md": 180.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 180.0,
+            "offset_e": -2.418,
+            "offset_n": 1.212,
+            "east": 435047.604,
+            "north": 6478564.735,
+            "dogleg": 0.0,
+            "source_row": 44,
+            "raw_cells": [
+              "180.00",
+              "0.00",
+              "0.00",
+              "180.00",
+              "-2.418",
+              "1.212",
+              "435047.604",
+              "6478564.735",
+              "0.00"
+            ],
+            "offset_north": 1.212,
+            "offset_east": -2.418
+          },
+          {
+            "md": 210.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 210.0,
+            "offset_e": -2.418,
+            "offset_n": 1.212,
+            "east": 435047.604,
+            "north": 6478564.735,
+            "dogleg": 0.0,
+            "source_row": 45,
+            "raw_cells": [
+              "210.00",
+              "0.00",
+              "0.00",
+              "210.00",
+              "-2.418",
+              "1.212",
+              "435047.604",
+              "6478564.735",
+              "0.00"
+            ],
+            "offset_north": 1.212,
+            "offset_east": -2.418
+          },
+          {
+            "md": 240.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 240.0,
+            "offset_e": -2.418,
+            "offset_n": 1.212,
+            "east": 435047.604,
+            "north": 6478564.735,
+            "dogleg": 0.0,
+            "source_row": 46,
+            "raw_cells": [
+              "240.00",
+              "0.00",
+              "0.00",
+              "240.00",
+              "-2.418",
+              "1.212",
+              "435047.604",
+              "6478564.735",
+              "0.00"
+            ],
+            "offset_north": 1.212,
+            "offset_east": -2.418
+          },
+          {
+            "md": 254.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 254.0,
+            "offset_e": -2.418,
+            "offset_n": 1.212,
+            "east": 435047.604,
+            "north": 6478564.735,
+            "dogleg": 0.0,
+            "source_row": 47,
+            "raw_cells": [
+              "254.00",
+              "0.00",
+              "0.00",
+              "254.00",
+              "-2.418",
+              "1.212",
+              "435047.604",
+              "6478564.735",
+              "0.00"
+            ],
+            "offset_north": 1.212,
+            "offset_east": -2.418
+          },
+          {
+            "md": 270.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 270.0,
+            "offset_e": -2.418,
+            "offset_n": 1.212,
+            "east": 435047.604,
+            "north": 6478564.735,
+            "dogleg": 0.0,
+            "source_row": 48,
+            "raw_cells": [
+              "270.00",
+              "0.00",
+              "0.00",
+              "270.00",
+              "-2.418",
+              "1.212",
+              "435047.604",
+              "6478564.735",
+              "0.00"
+            ],
+            "offset_north": 1.212,
+            "offset_east": -2.418
+          },
+          {
+            "md": 284.0,
+            "inclination": 0.0,
+            "azimuth": 0.0,
+            "tvd": 284.0,
+            "offset_e": -2.418,
+            "offset_n": 1.212,
+            "east": 435047.604,
+            "north": 6478564.735,
+            "dogleg": 0.0,
+            "source_row": 49,
+            "raw_cells": [
+              "284.00",
+              "0.00",
+              "0.00",
+              "284.00",
+              "-2.418",
+              "1.212",
+              "435047.604",
+              "6478564.735",
+              "0.00"
+            ],
+            "offset_north": 1.212,
+            "offset_east": -2.418
+          },
+          {
+            "md": 300.0,
+            "inclination": 0.53,
+            "azimuth": 255.0,
+            "tvd": 300.0,
+            "offset_e": -2.49,
+            "offset_n": 1.193,
+            "east": 435047.532,
+            "north": 6478564.716,
+            "dogleg": 1.0,
+            "source_row": 50,
+            "raw_cells": [
+              "300.00",
+              "0.53",
+              "255.00",
+              "300.00",
+              "-2.490",
+              "1.193",
+              "435047.532",
+              "6478564.716",
+              "1.00"
+            ],
+            "offset_north": 1.193,
+            "offset_east": -2.49
+          },
+          {
+            "md": 330.0,
+            "inclination": 1.53,
+            "azimuth": 255.0,
+            "tvd": 329.99,
+            "offset_e": -3.012,
+            "offset_n": 1.053,
+            "east": 435047.009,
+            "north": 6478564.576,
+            "dogleg": 1.0,
+            "source_row": 51,
+            "raw_cells": [
+              "330.00",
+              "1.53",
+              "255.00",
+              "329.99",
+              "-3.012",
+              "1.053",
+              "435047.009",
+              "6478564.576",
+              "1.00"
+            ],
+            "offset_north": 1.053,
+            "offset_east": -3.012
+          },
+          {
+            "md": 360.0,
+            "inclination": 2.53,
+            "azimuth": 255.0,
+            "tvd": 359.98,
+            "offset_e": -4.041,
+            "offset_n": 0.778,
+            "east": 435045.982,
+            "north": 6478564.3,
+            "dogleg": 1.0,
+            "source_row": 52,
+            "raw_cells": [
+              "360.00",
+              "2.53",
+              "255.00",
+              "359.98",
+              "-4.041",
+              "0.778",
+              "435045.982",
+              "6478564.300",
+              "1.00"
+            ],
+            "offset_north": 0.778,
+            "offset_east": -4.041
+          },
+          {
+            "md": 390.0,
+            "inclination": 3.53,
+            "azimuth": 255.0,
+            "tvd": 389.93,
+            "offset_e": -5.574,
+            "offset_n": 0.367,
+            "east": 435044.449,
+            "north": 6478563.89,
+            "dogleg": 1.0,
+            "source_row": 53,
+            "raw_cells": [
+              "390.00",
+              "3.53",
+              "255.00",
+              "389.93",
+              "-5.574",
+              "0.367",
+              "435044.449",
+              "6478563.890",
+              "1.00"
+            ],
+            "offset_north": 0.367,
+            "offset_east": -5.574
+          },
+          {
+            "md": 420.0,
+            "inclination": 4.53,
+            "azimuth": 255.0,
+            "tvd": 419.86,
+            "offset_e": -7.612,
+            "offset_n": -0.179,
+            "east": 435042.411,
+            "north": 6478563.344,
+            "dogleg": 1.0,
+            "source_row": 54,
+            "raw_cells": [
+              "420.00",
+              "4.53",
+              "255.00",
+              "419.86",
+              "-7.612",
+              "-0.179",
+              "435042.411",
+              "6478563.344",
+              "1.00"
+            ],
+            "offset_north": -0.179,
+            "offset_east": -7.612
+          },
+          {
+            "md": 450.0,
+            "inclination": 5.53,
+            "azimuth": 255.0,
+            "tvd": 449.74,
+            "offset_e": -10.155,
+            "offset_n": -0.861,
+            "east": 435039.87,
+            "north": 6478562.663,
+            "dogleg": 1.0,
+            "source_row": 55,
+            "raw_cells": [
+              "450.00",
+              "5.53",
+              "255.00",
+              "449.74",
+              "-10.155",
+              "-0.861",
+              "435039.870",
+              "6478562.663",
+              "1.00"
+            ],
+            "offset_north": -0.861,
+            "offset_east": -10.155
+          },
+          {
+            "md": 480.0,
+            "inclination": 6.53,
+            "azimuth": 255.0,
+            "tvd": 479.58,
+            "offset_e": -13.2,
+            "offset_n": -1.677,
+            "east": 435036.825,
+            "north": 6478561.847,
+            "dogleg": 1.0,
+            "source_row": 56,
+            "raw_cells": [
+              "480.00",
+              "6.53",
+              "255.00",
+              "479.58",
+              "-13.200",
+              "-1.677",
+              "435036.825",
+              "6478561.847",
+              "1.00"
+            ],
+            "offset_north": -1.677,
+            "offset_east": -13.2
+          },
+          {
+            "md": 510.0,
+            "inclination": 7.53,
+            "azimuth": 255.0,
+            "tvd": 509.35,
+            "offset_e": -16.748,
+            "offset_n": -2.627,
+            "east": 435033.278,
+            "north": 6478560.896,
+            "dogleg": 1.0,
+            "source_row": 57,
+            "raw_cells": [
+              "510.00",
+              "7.53",
+              "255.00",
+              "509.35",
+              "-16.748",
+              "-2.627",
+              "435033.278",
+              "6478560.896",
+              "1.00"
+            ],
+            "offset_north": -2.627,
+            "offset_east": -16.748
+          },
+          {
+            "md": 524.0,
+            "inclination": 8.0,
+            "azimuth": 255.0,
+            "tvd": 523.22,
+            "offset_e": -18.576,
+            "offset_n": -3.117,
+            "east": 435031.451,
+            "north": 6478560.407,
+            "dogleg": 1.0,
+            "source_row": 58,
+            "raw_cells": [
+              "524.00",
+              "8.00",
+              "255.00",
+              "523.22",
+              "-18.576",
+              "-3.117",
+              "435031.451",
+              "6478560.407",
+              "1.00"
+            ],
+            "offset_north": -3.117,
+            "offset_east": -18.576
+          }
+        ],
+        "columns": [
+          {
+            "key": "md",
+            "label": "测深",
+            "unit": "m RKB"
+          },
+          {
+            "key": "inclination",
+            "label": "井斜",
+            "unit": "deg"
+          },
+          {
+            "key": "azimuth",
+            "label": "方位",
+            "unit": "deg"
+          },
+          {
+            "key": "tvd",
+            "label": "垂深",
+            "unit": "m RKB"
+          },
+          {
+            "key": "offset_e",
+            "label": "东西位移",
+            "unit": "m"
+          },
+          {
+            "key": "offset_n",
+            "label": "南北位移",
+            "unit": "m"
+          },
+          {
+            "key": "east",
+            "label": "绝对东坐标",
+            "unit": "m"
+          },
+          {
+            "key": "north",
+            "label": "绝对北坐标",
+            "unit": "m"
+          },
+          {
+            "key": "dls",
+            "label": "狗腿度",
+            "unit": "deg/30m"
+          }
+        ],
+        "row_count": 19,
+        "column_count": 9
+      },
+      {
+        "locator": "text:tools",
+        "type": "TABLE",
+        "title": "测斜工具分段 / Survey Program",
+        "rows": [
+          [
+            "类型",
+            "起始井深（m）",
+            "终止井深（m）",
+            "测斜工具与说明"
+          ],
+          [
+            "H",
+            145.0,
+            254.0,
+            "WELLBORE SURVEYOR, STAT"
+          ],
+          [
+            "H",
+            254.0,
+            524.0,
+            "GYRO, STAT"
+          ]
+        ],
+        "merges": [],
+        "header_rows": 0,
+        "semantic_type": "TOOL_PROGRAM",
+        "trajectory_kind": "DESIGN",
+        "records": [
+          {
+            "source_row": 26,
+            "type": "H",
+            "from_md": 145.0,
+            "to_md": 254.0,
+            "survey": "F-2 REV #0.0 LS150806",
+            "tool_name": "WELLBORE SURVEYOR, STAT",
+            "description": "WELLBORE SURVEYOR, STAT",
+            "raw_text": "H  145 - 254 F-2 REV #0.0 LS150806 : WELLBORE SURVEYOR, STAT"
+          },
+          {
+            "source_row": 27,
+            "type": "H",
+            "from_md": 254.0,
+            "to_md": 524.0,
+            "survey": "F-2 REV #0.0 LS150806",
+            "tool_name": "GYRO, STAT",
+            "description": "GYRO, STAT",
+            "raw_text": "H  254 - 524 F-2 REV #0.0 LS150806 : GYRO, STAT"
+          }
+        ],
+        "semantic_source": "Survey Program",
+        "row_count": 3,
+        "column_count": 4
+      }
+    ],
+    "warnings": [],
+    "status": "PARSED",
+    "content_sha256": "cbe2cadf57253ae16c1d7945405d3fbcb724e16e25f12adccd464dc591d04f62"
+  },
+  "engineering": {
+    "source_project": "SLEIPNER",
+    "site": "",
+    "block_code": "",
+    "well": "F-2",
+    "wellbore": "F-2",
+    "multi_well": false,
+    "directory_well": "15_9-F-2",
+    "directory_wellbore": "15_9-F-2",
+    "outcome_name": "F-2 Rev #0.0 LS150806",
+    "series_name": "F-2",
+    "business_revision": "Rev #0.0",
+    "phase": "PROTOTYPE",
+    "trajectory_kind": "DESIGN",
+    "document_role": "TRAJECTORY_DATA",
+    "entity_kind": "WELL",
+    "usage_state": "DRAFT",
+    "parent_wellbore": "",
+    "start_reference_text": "Well Ref. Point",
+    "kickoff_depth_raw": "145.00m",
+    "survey_date": "2006-08-22",
+    "extraction_date": "2018-04-03",
+    "conflicts": [],
+    "source_namespace": {
+      "FIELD": "SLEIPNER",
+      "COMPANY": "Statoil Norway"
+    },
+    "source_well_heading": "F-2",
+    "design_depth_m": 524.0,
+    "design_tvd_m": 523.22
+  },
+  "status": "PARSED",
+  "timings": {
+    "decode_and_structure_ms": 2.170084000681527,
+    "trajectory_extract_ms": 1.116040992201306,
+    "business_clean_and_identity_ms": 1.4223330072127283,
+    "parse_total_ms": 4.76758400327526
+  }
+}

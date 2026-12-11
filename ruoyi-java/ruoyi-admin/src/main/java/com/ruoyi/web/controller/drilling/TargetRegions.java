@@ -21,7 +21,7 @@ final class TargetRegions {
     if(radius==null||number(radius)<=0)return Map.of();
     out.put("radius_m",number(radius));
     out.put("kind",type.contains("CIRCLE")||type.contains("圆")&&!type.contains("球")?"CIRCLE":"SPHERE");
-    if("CIRCLE".equals(out.get("kind")))for(String key:List.of("dip_angle","dip_direction","plane_tolerance_m"))out.put(key,shape.getOrDefault(key,"plane_tolerance_m".equals(key)?.001:0));
+    if("CIRCLE".equals(out.get("kind")))for(String key:List.of("dip_angle","dip_direction"))out.put(key,shape.getOrDefault(key,0));
     return out;
   }
   static void validate(String type,Map<String,Object> geometry,Map<String,Object> tolerance){

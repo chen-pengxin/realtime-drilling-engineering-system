@@ -1,0 +1,1588 @@
+{
+  "executed_at": "2026-11-29T15:35:20.866695+08:00",
+  "scope": "21份原件离线重解析，未写业务数据库",
+  "errors": [],
+  "files": [
+    {
+      "number": 1,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-F-2/15_9-F-2/Standard Survey Report_Volve F_F-2_F-2_F-2 rev#2 STGAL 151015_PLAN.pdf",
+      "sha256": "61316d0819d0dd3b602e2330ffd3eeea480c4bfd5ca3f129ce461c46a00d0508",
+      "seconds": 0.1246322910010349,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "地磁候选映射磁偏角",
+          "通过": true
+        },
+        {
+          "检查": "正式靶区候选保留原靶面和地理字段",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 3,
+        "design_nodes": 0,
+        "design_details": 11,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 3,
+        "design_nodes": 0,
+        "design_details": 11,
+        "survey": 0,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "compass:planned_survey",
+          "count": 11,
+          "wellbore": "F-2"
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "compass:planned_survey",
+          "before": 11,
+          "after": 11,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-F-2/15_9-F-2/Volve F_F-2_F-2_F-2 Injector Max,MZ DRAFT FOR COST,211108_PROTOTYPE",
+      "sha256": "e6010a769a6715ede1149d2ff6f2bc6343af7badcbd3e1d46074915423725bda",
+      "seconds": 0.014664415997685865,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "原Surface井口和偏移原点分别保存",
+          "通过": true
+        },
+        {
+          "检查": "井底坐标和井深已映射",
+          "通过": true
+        },
+        {
+          "检查": "测斜工具和记录已拆开",
+          "通过": true
+        },
+        {
+          "检查": "设计数据不写实际井深或实际测量",
+          "通过": true
+        },
+        {
+          "检查": "参考点没有成为父井眼",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 126,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 126,
+        "survey": 0,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "SURVEY LIST",
+          "count": 126,
+          "wellbore": null
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "SURVEY LIST",
+          "before": 126,
+          "after": 126,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-F-2/15_9-F-2/Volve F_F-2_F-2_F-2 Injector Most DRAFT FOR COST ,MZ,211108_PROTOTYPE",
+      "sha256": "2c17e54c5d971dc365062efb6459b4b0df0ba7dace113acf90e4dd6aa3edd245",
+      "seconds": 0.012387834009132348,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "原Surface井口和偏移原点分别保存",
+          "通过": true
+        },
+        {
+          "检查": "井底坐标和井深已映射",
+          "通过": true
+        },
+        {
+          "检查": "测斜工具和记录已拆开",
+          "通过": true
+        },
+        {
+          "检查": "设计数据不写实际井深或实际测量",
+          "通过": true
+        },
+        {
+          "检查": "参考点没有成为父井眼",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 121,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 121,
+        "survey": 0,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "SURVEY LIST",
+          "count": 121,
+          "wellbore": null
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "SURVEY LIST",
+          "before": 121,
+          "after": 121,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-F-2/15_9-F-2/Volve F_F-2_F-2_F-2 Producer Max DRAFT FOR COST,MZ,211108_PROTOTYPE",
+      "sha256": "c5c9feff0d96ffce3ec03fc680ac0f624a8382886b0f873ec8bfa5094b1f14a7",
+      "seconds": 0.012280958006158471,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "原Surface井口和偏移原点分别保存",
+          "通过": true
+        },
+        {
+          "检查": "井底坐标和井深已映射",
+          "通过": true
+        },
+        {
+          "检查": "测斜工具和记录已拆开",
+          "通过": true
+        },
+        {
+          "检查": "设计数据不写实际井深或实际测量",
+          "通过": true
+        },
+        {
+          "检查": "参考点没有成为父井眼",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 126,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 126,
+        "survey": 0,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "SURVEY LIST",
+          "count": 126,
+          "wellbore": null
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "SURVEY LIST",
+          "before": 126,
+          "after": 126,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-F-2/15_9-F-2/Volve F_F-2_F-2_F-2 Producer Most DRAFT FOR COST,MZ,211108_PROTOTYPE",
+      "sha256": "395e61af79d28b85922e27e707183f389f1fa095c73681ab0650b4b5f40c5602",
+      "seconds": 0.011054125003283843,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "原Surface井口和偏移原点分别保存",
+          "通过": true
+        },
+        {
+          "检查": "井底坐标和井深已映射",
+          "通过": true
+        },
+        {
+          "检查": "测斜工具和记录已拆开",
+          "通过": true
+        },
+        {
+          "检查": "设计数据不写实际井深或实际测量",
+          "通过": true
+        },
+        {
+          "检查": "参考点没有成为父井眼",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 106,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 106,
+        "survey": 0,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "SURVEY LIST",
+          "count": 106,
+          "wellbore": null
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "SURVEY LIST",
+          "before": 106,
+          "after": 106,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-F-2/15_9-F-2/Volve F_F-2_F-2_F-2 Rev #00 LS150806_PROTOTYPE",
+      "sha256": "afe44262b6a7193ceaf0fcf44897234ac504fac5153b179239c33c6f65dcf47c",
+      "seconds": 0.0047910419962136075,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "原Surface井口和偏移原点分别保存",
+          "通过": true
+        },
+        {
+          "检查": "井底坐标和井深已映射",
+          "通过": true
+        },
+        {
+          "检查": "测斜工具和记录已拆开",
+          "通过": true
+        },
+        {
+          "检查": "设计数据不写实际井深或实际测量",
+          "通过": true
+        },
+        {
+          "检查": "参考点没有成为父井眼",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 17,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 17,
+        "survey": 0,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "SURVEY LIST",
+          "count": 17,
+          "wellbore": null
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "SURVEY LIST",
+          "before": 17,
+          "after": 17,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-F-2/15_9-F-2/Volve F_F-2_F-2_F-2 rev#1 STGAL 141015_PROTOTYPE",
+      "sha256": "3fbfc8897735d78cb22aff84f1f3a502e4a114312307ab700cb9530749626215",
+      "seconds": 0.014035624990356155,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "原Surface井口和偏移原点分别保存",
+          "通过": true
+        },
+        {
+          "检查": "井底坐标和井深已映射",
+          "通过": true
+        },
+        {
+          "检查": "测斜工具和记录已拆开",
+          "通过": true
+        },
+        {
+          "检查": "设计数据不写实际井深或实际测量",
+          "通过": true
+        },
+        {
+          "检查": "参考点没有成为父井眼",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 134,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 134,
+        "survey": 0,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "SURVEY LIST",
+          "count": 134,
+          "wellbore": null
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "SURVEY LIST",
+          "before": 134,
+          "after": 134,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-F-2/15_9-F-2/Volve F_F-2_F-2_F-2 rev#2 STGAL 151015_PLAN",
+      "sha256": "02f3ae1b9d6f9f8da2fd4682b950ad49d585b9e4fceb6e8ef7706abd84dfffa6",
+      "seconds": 0.013915458010160364,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "原Surface井口和偏移原点分别保存",
+          "通过": true
+        },
+        {
+          "检查": "井底坐标和井深已映射",
+          "通过": true
+        },
+        {
+          "检查": "测斜工具和记录已拆开",
+          "通过": true
+        },
+        {
+          "检查": "设计数据不写实际井深或实际测量",
+          "通过": true
+        },
+        {
+          "检查": "参考点没有成为父井眼",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 136,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 136,
+        "survey": 0,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "SURVEY LIST",
+          "count": 136,
+          "wellbore": null
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "SURVEY LIST",
+          "before": 136,
+          "after": 136,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-F-2/15_9-F-2/Volve F_F-2_F-2_F2 Injector 170907_PROTOTYPE",
+      "sha256": "b19094e2cbba4473f2661b04880aac24744a2f703ce8d7d59ece48f240cbd515",
+      "seconds": 0.012543749995529652,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "原Surface井口和偏移原点分别保存",
+          "通过": true
+        },
+        {
+          "检查": "井底坐标和井深已映射",
+          "通过": true
+        },
+        {
+          "检查": "测斜工具和记录已拆开",
+          "通过": true
+        },
+        {
+          "检查": "设计数据不写实际井深或实际测量",
+          "通过": true
+        },
+        {
+          "检查": "参考点没有成为父井眼",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 121,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 121,
+        "survey": 0,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "SURVEY LIST",
+          "count": 121,
+          "wellbore": null
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "SURVEY LIST",
+          "before": 121,
+          "after": 121,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-F-2/Well Summary F-2.pdf",
+      "sha256": "54dc7b15bcca30639b2cc9a06aa41cad14117f4d8701a11b0a12b06710aa7505",
+      "seconds": 0.039619124989258125,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0
+      },
+      "trajectory_extractions": [],
+      "cleaning": []
+    },
+    {
+      "number": 11,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-F-11/15_9-F-11 B/Standard Survey Report_Volve F_F-11_159-F-11 B_159-F-11 B IOR DG3 rev0_PLAN.pdf",
+      "sha256": "cf528c0b9e34c5dcb442498b10cd5e9d8b036fcc15c12f4b4e41d58a144442f7",
+      "seconds": 0.1012077089981176,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "地磁候选映射磁偏角",
+          "通过": true
+        },
+        {
+          "检查": "正式靶区候选保留原靶面和地理字段",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 7,
+        "design_nodes": 0,
+        "design_details": 23,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 7,
+        "design_nodes": 0,
+        "design_details": 23,
+        "survey": 0,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "compass:planned_survey",
+          "count": 23,
+          "wellbore": "15/9-F-11 B"
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "compass:planned_survey",
+          "before": 23,
+          "after": 23,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-F-11/15_9-F-11 B/Standard Survey Report_Volve F_F-11_159-F-11 B_159-F-11 B_ACTUAL.pdf",
+      "sha256": "c0f012c6293a2c26b85d6b353ad3b78cc2d4cfa0909d6e90b4196e7ded4e87d7",
+      "seconds": 0.4553103749931324,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "地磁候选映射磁偏角",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 299,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 299,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "compass:survey",
+          "count": 299,
+          "wellbore": "15/9-F-11 B"
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "compass:survey",
+          "before": 299,
+          "after": 299,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-F-11/15_9-F-11 B/Volve F_F-11_159-F-11 B_159-F-11 B IOR DG3 rev0_PLAN",
+      "sha256": "6c7f7ff2686967807242797dc2934a0d030eeba7c8d04ed19075d7fa649253fa",
+      "seconds": 0.03431874999660067,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "原Surface井口和偏移原点分别保存",
+          "通过": true
+        },
+        {
+          "检查": "井底坐标和井深已映射",
+          "通过": true
+        },
+        {
+          "检查": "测斜工具和记录已拆开",
+          "通过": true
+        },
+        {
+          "检查": "设计数据不写实际井深或实际测量",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 340,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 340,
+        "survey": 0,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "SURVEY LIST",
+          "count": 340,
+          "wellbore": null
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "SURVEY LIST",
+          "before": 340,
+          "after": 340,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-F-11/15_9-F-11 B/Volve F_F-11_159-F-11 B_159-F-11 B_ACTUAL",
+      "sha256": "8d225055a457659f74b2874aba43fc0f76eb9d4a3a9a8ec514ab3065af1c823f",
+      "seconds": 0.03015241600223817,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "原Surface井口和偏移原点分别保存",
+          "通过": true
+        },
+        {
+          "检查": "井底坐标和井深已映射",
+          "通过": true
+        },
+        {
+          "检查": "测斜工具和记录已拆开",
+          "通过": true
+        },
+        {
+          "检查": "工具说明未覆盖地图投影",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 299,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 299,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "SURVEY LIST",
+          "count": 299,
+          "wellbore": null
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "SURVEY LIST",
+          "before": 299,
+          "after": 299,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_logs_pr_WELL/15_9-F-1/14.DIV.REPORTS/MUD_LOG_REPORT_15-9-F-1_15-9-F-1 A_15-9-F-1 B.pdf",
+      "sha256": "3702ac9c4ae9cb50cb43abe83498b55c03288cc64b1bc6f6cc518c3648db0dd1",
+      "seconds": 12.21226200000092,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "三个井眼独立解析",
+          "通过": true
+        },
+        {
+          "检查": "封面复合井名未创建工程井",
+          "通过": true
+        },
+        {
+          "检查": "每个井眼保存2.45sigma来源误差",
+          "通过": true
+        },
+        {
+          "检查": "小数逗号和千位空格正确",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 97,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "compass:report:1:survey",
+          "count": 100,
+          "wellbore": "F-1"
+        },
+        {
+          "locator": "compass:report:2:survey",
+          "count": 100,
+          "wellbore": "F-1"
+        },
+        {
+          "locator": "compass:report:4:survey",
+          "count": 103,
+          "wellbore": "F-1 A"
+        },
+        {
+          "locator": "compass:report:5:survey",
+          "count": 103,
+          "wellbore": "F-1 A"
+        },
+        {
+          "locator": "compass:report:7:survey",
+          "count": 97,
+          "wellbore": "F-1 B"
+        },
+        {
+          "locator": "compass:report:8:survey",
+          "count": 97,
+          "wellbore": "F-1 B"
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "compass:report:1:survey",
+          "before": 100,
+          "after": 100,
+          "issues": []
+        },
+        {
+          "locator": "compass:report:2:survey",
+          "before": 100,
+          "after": 100,
+          "issues": []
+        },
+        {
+          "locator": "compass:report:4:survey",
+          "before": 103,
+          "after": 103,
+          "issues": []
+        },
+        {
+          "locator": "compass:report:5:survey",
+          "before": 103,
+          "after": 103,
+          "issues": []
+        },
+        {
+          "locator": "compass:report:7:survey",
+          "before": 97,
+          "after": 97,
+          "issues": []
+        },
+        {
+          "locator": "compass:report:8:survey",
+          "before": 97,
+          "after": 97,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/采气二厂煤岩气完井资料+设计（11口）/米41-37YH3井完井资料/米41-37YH3井钻井工程变更设计.pdf",
+      "sha256": "ca4bd52490a960feceb3bf062bc00e7a9e1c58e70204b5fcd57c3ff02cf40227",
+      "seconds": 0.300703542001429,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "提前完钻变更设计3379m只作计划深度",
+          "通过": true
+        },
+        {
+          "检查": "变更设计依据同时保留申请和建设部署依据",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0
+      },
+      "trajectory_extractions": [],
+      "cleaning": []
+    },
+    {
+      "number": 17,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/采气二厂煤岩气完井资料+设计（11口）/米41-37YH3井完井资料/米41-37YH3井斜数据表.xls",
+      "sha256": "e685211293cf2fbaa3fdeccab75d4b23fb6b5f1f976713ea0c6ff33b70d9d494",
+      "seconds": 1.114716166004655,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "不把二维设计曲线混入实测",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 249,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 249,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "sheet:单点数据 :header:2",
+          "count": 249,
+          "wellbore": null
+        },
+        {
+          "locator": "sheet:25米数据:header:2",
+          "count": 137,
+          "wellbore": null
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "sheet:单点数据 :header:2",
+          "before": 249,
+          "after": 249,
+          "issues": []
+        },
+        {
+          "locator": "sheet:25米数据:header:2",
+          "before": 137,
+          "after": 137,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 18,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/采气二厂煤岩气完井资料+设计（11口）/米41-37YH3井完井资料/米41-37YH3井钻井井史.doc",
+      "sha256": "509313187e15032eaa6fac3baa463ee693080f0b540e2007b2ad697160a1ed08",
+      "seconds": 2.5944836670096265,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "设计六组与实际三靶分开",
+          "通过": true
+        },
+        {
+          "检查": "提前完钻几何值归入井底资料",
+          "通过": true
+        },
+        {
+          "检查": "原文两次E靶名保留待人工确认",
+          "通过": true
+        },
+        {
+          "检查": "横纵上下偏差及方向完整",
+          "通过": true
+        },
+        {
+          "检查": "HTTP临时路径不参与工程身份",
+          "通过": true
+        },
+        {
+          "检查": "HTTP上传井组与井各自正确",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 249,
+        "target_points": 4
+      },
+      "after": {
+        "targets": 6,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 249,
+        "target_points": 3
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "legacy:table:15:header:2",
+          "count": 249,
+          "wellbore": null
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "legacy:table:15:header:2",
+          "before": 249,
+          "after": 249,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 19,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/采气二厂煤岩气完井资料+设计（11口）/米41-37YH3井完井资料/米41-37YH3井钻井工程变更设计.docx",
+      "sha256": "403168aa63c9570fdae40b32d97b8eeb22a774c65b27695a8b054a6589cdbd36",
+      "seconds": 0.05867720799869858,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "提前完钻变更设计3379m只作计划深度",
+          "通过": true
+        },
+        {
+          "检查": "变更设计依据同时保留申请和建设部署依据",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0
+      },
+      "trajectory_extractions": [],
+      "cleaning": []
+    },
+    {
+      "number": 20,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/采气二厂煤岩气完井资料+设计（11口）/米41-37YH3井完井资料/米41-37YH3井钻井工程设计.docx",
+      "sha256": "d0553ddeed3e5e8e2cae4e97857dc6029786dae6c3c0f487d3a0024de19d977e",
+      "seconds": 0.8916449999960605,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "设计深度未作实际深度",
+          "通过": true
+        },
+        {
+          "检查": "三种高程值各自正确",
+          "通过": true
+        },
+        {
+          "检查": "磁偏角保留角分",
+          "通过": true
+        },
+        {
+          "检查": "目的层及钻井目的有明确表格值",
+          "通过": true
+        },
+        {
+          "检查": "井型两条路径统一",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 6,
+        "design_nodes": 11,
+        "design_details": 130,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 6,
+        "design_nodes": 11,
+        "design_details": 130,
+        "survey": 0,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "table:15:header:1",
+          "count": 11,
+          "wellbore": null
+        },
+        {
+          "locator": "table:16:header:1",
+          "count": 130,
+          "wellbore": null
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "table:15:header:1",
+          "before": 11,
+          "after": 11,
+          "issues": []
+        },
+        {
+          "locator": "table:16:header:1",
+          "before": 130,
+          "after": 130,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "number": 21,
+      "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/采气二厂煤岩气完井资料+设计（11口）/米41-37YH3井完井资料/米41-37YH3井钻井工程设计20.docx",
+      "sha256": "d0553ddeed3e5e8e2cae4e97857dc6029786dae6c3c0f487d3a0024de19d977e",
+      "seconds": 0.9288582500012126,
+      "status": "PARSED",
+      "checks": [
+        {
+          "检查": "原件字节未改变",
+          "通过": true
+        },
+        {
+          "检查": "解析未抛异常",
+          "通过": true
+        },
+        {
+          "检查": "采用新版业务读取器",
+          "通过": true
+        },
+        {
+          "检查": "没有保留套管业务表",
+          "通过": true
+        },
+        {
+          "检查": "井实体基础资料有实际候选",
+          "通过": true
+        },
+        {
+          "检查": "设计深度未作实际深度",
+          "通过": true
+        },
+        {
+          "检查": "三种高程值各自正确",
+          "通过": true
+        },
+        {
+          "检查": "磁偏角保留角分",
+          "通过": true
+        },
+        {
+          "检查": "目的层及钻井目的有明确表格值",
+          "通过": true
+        },
+        {
+          "检查": "井型两条路径统一",
+          "通过": true
+        }
+      ],
+      "before": {
+        "targets": 6,
+        "design_nodes": 11,
+        "design_details": 130,
+        "survey": 0,
+        "target_points": 0
+      },
+      "after": {
+        "targets": 6,
+        "design_nodes": 11,
+        "design_details": 130,
+        "survey": 0,
+        "target_points": 0
+      },
+      "trajectory_extractions": [
+        {
+          "locator": "table:15:header:1",
+          "count": 11,
+          "wellbore": null
+        },
+        {
+          "locator": "table:16:header:1",
+          "count": 130,
+          "wellbore": null
+        }
+      ],
+      "cleaning": [
+        {
+          "locator": "table:15:header:1",
+          "before": 11,
+          "after": 11,
+          "issues": []
+        },
+        {
+          "locator": "table:16:header:1",
+          "before": 130,
+          "after": 130,
+          "issues": []
+        }
+      ]
+    }
+  ],
+  "checks": 183,
+  "result": "PASS"
+}

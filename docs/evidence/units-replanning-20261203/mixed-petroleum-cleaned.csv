@@ -1,0 +1,8 @@
+﻿field,canonical_value,canonical_unit,source_unit
+md,30.48,m,ft
+wob,9.80665,kN,tf
+standpipe_pressure,6.894757293168,MPa,psi
+plastic_viscosity,0.03,Pa.s,cP
+mud_density,1198.26427316,kg/m3,ppg
+torque,135.58179483313998,N.m,lbf.ft
+channels,"{'测深（ft）': 30.48, '钻压（tf）': 9.80665, '立管压力（psi）': 6.894757293168, '塑性黏度（cP）': 0.03, '钻井液密度（ppg）': 1198.26427316, '扭矩（lbf.ft）': 135.58179483313998}","{'测深（ft）': 'm', '钻压（tf）': 'kN', '立管压力（psi）': 'MPa', '塑性黏度（cP）': 'Pa.s', '钻井液密度（ppg）': 'kg/m3', '扭矩（lbf.ft）': 'N.m'}",

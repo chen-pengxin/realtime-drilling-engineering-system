@@ -1,0 +1,468 @@
+- link:
+  - /url: /drilling/realtime
+- menubar:
+  - menuitem:
+  - menuitem:
+- navigation "面包屑":
+  - link "钻井工程"
+- button:
+- generic "通知公告":
+- generic: 系统管理员
+- button "admin":
+  - generic "admin"
+- link "轨迹再规划":
+  - /url: /drilling/tasks/replanning
+  - text: 轨迹再规划
+- link "工程参数管理":
+  - /url: /drilling/basic/config?tab=errorModel
+  - text: 工程参数管理
+- button:
+- generic "刷新页面":
+  - text: 刷新
+- heading "工程参数管理" [level=1]
+- main:
+  - generic: 工程统一参数 v19
+  - button "保存为当前默认版本":
+    - generic: 保存为当前默认版本
+  - tablist:
+    - tab "防碰评价与误差模型"
+    - tab "地磁参考"
+    - tab "风险阈值"
+    - tab "轨迹再规划" [selected]
+    - tab "工程闭环配置"
+    - tab "轨迹可视化"
+  - tabpanel "轨迹再规划":
+    - generic: 场景
+    - combobox "场景"
+    - generic: 增斜
+    - generic "算法配置"
+    - generic: 求解算法
+    - combobox "求解算法" [expanded] [active]
+    - generic: 全部并行
+    - generic: 最大迭代次数
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "最大迭代次数": "350"
+    - generic: 最长等待时间（秒）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "最长等待时间（秒）": "30"
+    - generic: 轨迹段组合
+    - combobox "轨迹段组合"
+    - generic: 圆弧—直线
+    - generic: 轨迹段数
+    - combobox "轨迹段数"
+    - generic: 3段
+    - generic: 圆弧模型
+    - combobox "圆弧模型"
+    - generic: 最小曲率平面圆弧
+    - generic: 随机数种子
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "随机数种子": "20261112"
+    - generic: 保留可行迭代结果
+    - switch "保留可行迭代结果" [checked]
+    - generic: 可行性搜索函数计算上限
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "可行性搜索函数计算上限": "200"
+    - generic: 可行初值搜索次数
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "可行初值搜索次数": "6"
+    - button "求解器专用参数" [expanded]:
+      - generic: 求解器专用参数
+    - region "求解器专用参数":
+      - button "trust-constr" [expanded]:
+        - generic: trust-constr
+      - region "trust-constr":
+        - generic: 最大迭代次数
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "最大迭代次数": "300"
+        - generic: 梯度容差
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "梯度容差": "1e-7"
+      - button "COBYLA" [expanded]:
+        - generic: COBYLA
+      - region "COBYLA":
+        - generic: 收敛容差
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "收敛容差": "1e-7"
+        - generic: 最大迭代次数
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "最大迭代次数": "3000"
+        - generic: 初始搜索半径
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "初始搜索半径": "0.04"
+      - button "COBYQA" [expanded]:
+        - generic: COBYQA
+      - region "COBYQA":
+        - generic: 最大迭代次数
+        - button "减少数值":
+        - button "增加数值":
+        - spinbutton "最大迭代次数": "1500"
+    - generic: 优化起点数量
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "优化起点数量": "1"
+    - generic: 函数计算次数上限
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "函数计算次数上限": "1200"
+    - generic "目标点约束"
+    - generic: 自定义目标坐标
+    - switch "自定义目标坐标"
+    - generic: 位置容差（m）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "位置容差（m）": "0.5"
+    - generic: 约束终端姿态
+    - switch "约束终端姿态" [checked]
+    - generic: 终端井斜容差（°）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "终端井斜容差（°）": "0.5"
+    - generic: 终端方位容差（°）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "终端方位容差（°）": "0.5"
+    - generic: 优化目标半径（m）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "优化目标半径（m）": "0.49"
+    - generic "防碰约束"
+    - generic: 邻井范围
+    - combobox "邻井范围"
+    - generic: 当前选择的邻井
+    - generic: 最低分离系数
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "最低分离系数": "1.5"
+    - generic: 最小中心距（m）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "最小中心距（m）": "5"
+    - generic: 分离系数安全裕量
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "分离系数安全裕量": "0.03"
+    - generic: 中心距安全裕量（m）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "中心距安全裕量（m）": "0.1"
+    - generic "其他工程约束"
+    - generic: 最大井斜变化率（°/30m）
+    - switch "最大井斜变化率（°/30m）"
+    - generic: 最大方位变化率（°/30m）
+    - switch "最大方位变化率（°/30m）"
+    - generic: 最大工具面变化（°）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "最大工具面变化（°）": "180"
+    - radiogroup "radio-group":
+      - radio "全局约束"
+      - generic: 全局约束
+      - radio "分段约束" [checked]
+      - generic: 分段约束
+    - generic: 第 1 段 · 圆弧
+    - generic: 段长（m）
+    - generic: 下限
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "下限": "10"
+    - generic: 上限
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "上限": "1800"
+    - generic: 狗腿度（°/30 m）
+    - generic: 下限
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "下限": "0.02"
+    - generic: 上限
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "上限": "5.999"
+    - generic: 第 2 段 · 直线
+    - generic: 段长（m）
+    - generic: 下限
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "下限": "10"
+    - generic: 上限
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "上限": "2200"
+    - generic: 狗腿度（°/30 m）
+    - generic: 下限
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "下限" [disabled]: "0"
+    - generic: 上限
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "上限" [disabled]: "0"
+    - generic: 第 3 段 · 圆弧
+    - generic: 段长（m）
+    - generic: 下限
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "下限": "10"
+    - generic: 上限
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "上限": "1800"
+    - generic: 狗腿度（°/30 m）
+    - generic: 下限
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "下限": "0.02"
+    - generic: 上限
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "上限": "5.999"
+    - group "井斜范围（°）":
+      - generic: 井斜范围（°）
+      - generic: 下限
+      - spinbutton "下限": "0.1"
+      - generic: 上限
+      - spinbutton "上限": "95"
+    - generic: 单段最大弯曲角（°）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "单段最大弯曲角（°）": "150"
+    - generic: 规划轨迹最大采样步长（m）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "规划轨迹最大采样步长（m）": "30"
+    - generic: 每段优化采样单元数
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "每段优化采样单元数": "8"
+    - generic: 优化防碰扫描步长（m）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "优化防碰扫描步长（m）": "10"
+    - generic: 规划测斜间隔（m）
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "规划测斜间隔（m）": "30"
+    - generic: 每个圆弧扫描点数
+    - button "减少数值":
+    - button "增加数值":
+    - spinbutton "每个圆弧扫描点数": "5"
+  - generic: 工程参数历史
+  - table:
+    - rowgroup:
+      - row "版本 状态 创建时间 操作":
+        - columnheader "版本":
+          - generic: 版本
+        - columnheader "状态":
+          - generic: 状态
+        - columnheader "创建时间":
+          - generic: 创建时间
+        - columnheader "操作":
+          - generic: 操作
+  - table:
+    - rowgroup:
+      - row "19 0 2026-11-30T02:29:02":
+        - cell "19":
+          - generic: "19"
+        - cell "0":
+          - generic: "0"
+        - cell "2026-11-30T02:29:02":
+          - generic: 2026-11-30T02:29:02
+        - cell
+      - row "18 1 2026-11-30T02:13:55 启用":
+        - cell "18":
+          - generic: "18"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-30T02:13:55":
+          - generic: 2026-11-30T02:13:55
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "17 1 2026-11-30T01:29:16 启用":
+        - cell "17":
+          - generic: "17"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-30T01:29:16":
+          - generic: 2026-11-30T01:29:16
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "16 1 2026-11-29T20:23:45 启用":
+        - cell "16":
+          - generic: "16"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-29T20:23:45":
+          - generic: 2026-11-29T20:23:45
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "15 1 2026-11-27T17:03:48 启用":
+        - cell "15":
+          - generic: "15"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-27T17:03:48":
+          - generic: 2026-11-27T17:03:48
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "14 1 2026-11-27T17:00:54 启用":
+        - cell "14":
+          - generic: "14"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-27T17:00:54":
+          - generic: 2026-11-27T17:00:54
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "13 1 2026-11-27T16:54:23 启用":
+        - cell "13":
+          - generic: "13"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-27T16:54:23":
+          - generic: 2026-11-27T16:54:23
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "12 1 2026-11-27T16:51:33 启用":
+        - cell "12":
+          - generic: "12"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-27T16:51:33":
+          - generic: 2026-11-27T16:51:33
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "11 1 2026-11-26T19:08:59 启用":
+        - cell "11":
+          - generic: "11"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-26T19:08:59":
+          - generic: 2026-11-26T19:08:59
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "10 1 2026-11-26T19:08:59 启用":
+        - cell "10":
+          - generic: "10"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-26T19:08:59":
+          - generic: 2026-11-26T19:08:59
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "9 1 2026-11-25T23:46:45 启用":
+        - cell "9":
+          - generic: "9"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-25T23:46:45":
+          - generic: 2026-11-25T23:46:45
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "8 1 2026-11-25T21:10:39 启用":
+        - cell "8":
+          - generic: "8"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-25T21:10:39":
+          - generic: 2026-11-25T21:10:39
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "7 1 2026-11-25T21:10:38 启用":
+        - cell "7":
+          - generic: "7"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-25T21:10:38":
+          - generic: 2026-11-25T21:10:38
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "6 1 2026-11-25T21:10:37 启用":
+        - cell "6":
+          - generic: "6"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-25T21:10:37":
+          - generic: 2026-11-25T21:10:37
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "5 1 2026-11-25T21:10:35 启用":
+        - cell "5":
+          - generic: "5"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-25T21:10:35":
+          - generic: 2026-11-25T21:10:35
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "4 1 2026-11-25T21:09:14 启用":
+        - cell "4":
+          - generic: "4"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-25T21:09:14":
+          - generic: 2026-11-25T21:09:14
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "3 1 2026-11-25T21:09:14 启用":
+        - cell "3":
+          - generic: "3"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-25T21:09:14":
+          - generic: 2026-11-25T21:09:14
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "2 1 2026-11-20T17:09:09 启用":
+        - cell "2":
+          - generic: "2"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-20T17:09:09":
+          - generic: 2026-11-20T17:09:09
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+      - row "1 1 2026-11-18T11:05:52 启用":
+        - cell "1":
+          - generic: "1"
+        - cell "1":
+          - generic: "1"
+        - cell "2026-11-18T11:05:52":
+          - generic: 2026-11-18T11:05:52
+        - cell "启用":
+          - button "启用":
+            - generic: 启用
+- tooltip "全部并行":
+  - listbox:
+    - option "全部并行" [selected]
+    - option "SLSQP"
+    - option "trust-constr"
+    - option "COBYLA"
+    - option "COBYQA"
+    - option "SLSQP_ECI"

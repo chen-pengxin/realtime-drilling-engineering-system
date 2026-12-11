@@ -1,0 +1,100 @@
+{
+  "neighbors": {
+    "http_status": 200,
+    "request_duration_ms": 150.8,
+    "record_count": 55,
+    "examples": [
+      {
+        "wellbore_id": 690,
+        "well_id": 496,
+        "well_name": "模拟区块F-井组01-01",
+        "wellbore_name": "模拟区块F-井组01-01-井眼01",
+        "trajectory_kind": "ACTUAL",
+        "version_no": 1,
+        "quality_status": "READY",
+        "included": true,
+        "relationship_source": "AUTO"
+      },
+      {
+        "wellbore_id": 691,
+        "well_id": 497,
+        "well_name": "模拟区块F-井组01-02",
+        "wellbore_name": "模拟区块F-井组01-02-井眼01",
+        "trajectory_kind": "ACTUAL",
+        "version_no": 1,
+        "quality_status": "READY",
+        "included": true,
+        "relationship_source": "AUTO"
+      },
+      {
+        "wellbore_id": 692,
+        "well_id": 498,
+        "well_name": "模拟区块F-井组01-03",
+        "wellbore_name": "模拟区块F-井组01-03-井眼01",
+        "trajectory_kind": "ACTUAL",
+        "version_no": 1,
+        "quality_status": "READY",
+        "included": true,
+        "relationship_source": "AUTO"
+      }
+    ]
+  },
+  "latest": {
+    "http_status": 200,
+    "request_duration_ms": 76.3,
+    "survey_version_id": 2508,
+    "network": {
+      "task_id": 6169,
+      "status": "COMPLETED",
+      "neighbor_count": 55,
+      "candidate_count": 55,
+      "min_distance": 6,
+      "minimum_sf": 8.571138367964863,
+      "input_is_current": true
+    },
+    "prediction": {
+      "status": "SUCCEEDED",
+      "task_id": "automation-50126",
+      "model_version": "attitude-cbb702ba08a74a95b4ff2d3de1bea7a6",
+      "input_is_current": true
+    },
+    "prediction_point_count": 4,
+    "jobs": [
+      {
+        "job_id": 50320,
+        "stage": "REPLANNING_ASSESSMENT",
+        "status": "SUCCEEDED",
+        "attempts": 1,
+        "finished_at": "2026-12-08 15:19:06"
+      },
+      {
+        "job_id": 50127,
+        "stage": "LEARNING",
+        "status": "SUCCEEDED",
+        "attempts": 1,
+        "finished_at": "2026-12-08 05:25:04"
+      },
+      {
+        "job_id": 50126,
+        "stage": "PREDICTION",
+        "status": "SUCCEEDED",
+        "attempts": 1,
+        "finished_at": "2026-12-08 15:19:01"
+      },
+      {
+        "job_id": 50125,
+        "stage": "COLLISION",
+        "status": "WAITING_TRIGGER",
+        "attempts": 1,
+        "finished_at": "2026-12-08 05:25:04"
+      },
+      {
+        "job_id": 49675,
+        "stage": "PREPARE",
+        "status": "SUCCEEDED",
+        "attempts": 1,
+        "finished_at": "2026-12-08 05:25:04"
+      }
+    ]
+  }
+}

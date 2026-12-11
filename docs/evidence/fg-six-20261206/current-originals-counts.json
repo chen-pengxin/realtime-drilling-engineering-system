@@ -1,0 +1,26 @@
+[
+  {
+    "field_id": 71,
+    "trajectory_kind": "ACTUAL",
+    "wells": 50,
+    "versions": 50
+  },
+  {
+    "field_id": 71,
+    "trajectory_kind": "DESIGN",
+    "wells": 56,
+    "versions": 56
+  },
+  {
+    "field_id": 76,
+    "trajectory_kind": "ACTUAL",
+    "wells": 100,
+    "versions": 100
+  },
+  {
+    "field_id": 76,
+    "trajectory_kind": "DESIGN",
+    "wells": 101,
+    "versions": 101
+  }
+]

@@ -1,0 +1,6399 @@
+{
+  "system-complete-flow": {
+    "svgBytes": 194749,
+    "cells": [
+      {
+        "id": "title",
+        "edge": false,
+        "text": "realtime-drilling-engineering-system｜系统完整自动处理流程",
+        "x": 694,
+        "y": 548,
+        "w": 4500,
+        "h": 100,
+        "textBounds": {
+          "x": 2434,
+          "y": 575,
+          "w": 1020,
+          "h": 46
+        }
+      },
+      {
+        "id": "legend",
+        "edge": false,
+        "text": "矩形：处理　菱形：判断　平行四边形：输入/输出　圆柱：持久化　椭圆：本轮终止/等待\n实线：执行或数据方向；虚线：异常控制。参数为配置版本23；时间为2026-12-05既有实测，未计时处明确标记。",
+        "x": 694,
+        "y": 668,
+        "w": 4500,
+        "h": 110,
+        "textBounds": {
+          "x": 2316,
+          "y": 693,
+          "w": 1256,
+          "h": 60
+        }
+      },
+      {
+        "id": "start",
+        "edge": false,
+        "text": "已配置实时连接器／离线资料发布／正式输入变更\n自动处理从有效来源或正式事件开始",
+        "x": 1744,
+        "y": 828,
+        "w": 1000,
+        "h": 140,
+        "textBounds": {
+          "x": 1980,
+          "y": 869,
+          "w": 528,
+          "h": 58
+        }
+      },
+      {
+        "id": "auth",
+        "edge": false,
+        "text": "ConnectorCenterController.pollEnabled\nENABLED / CONNECTED / RECONNECTING\n权限、模块及工程写权限有效？",
+        "x": 1744,
+        "y": 1068,
+        "w": 1000,
+        "h": 270,
+        "textBounds": {
+          "x": 1994.5,
+          "y": 1160,
+          "w": 499,
+          "h": 86
+        }
+      },
+      {
+        "id": "disabled",
+        "edge": false,
+        "text": "撤权 → DISABLED\n未启用/未授权不读取\n等待有效配置",
+        "x": 774,
+        "y": 1083,
+        "w": 730,
+        "h": 240,
+        "textBounds": {
+          "x": 1027.5,
+          "y": 1160,
+          "w": 223,
+          "h": 86
+        }
+      },
+      {
+        "id": "pending",
+        "edge": false,
+        "text": "pollSeconds与nextAttemptAt已到？\n是否存在cursor_json.pendingRecords？\n已有待提交批次优先重放，不再消费后续协议",
+        "x": 1744,
+        "y": 1448,
+        "w": 1000,
+        "h": 280,
+        "textBounds": {
+          "x": 2004,
+          "y": 1545,
+          "w": 480,
+          "h": 86
+        }
+      },
+      {
+        "id": "pendingwait",
+        "edge": false,
+        "text": "未到期：等待下一轮pollEnabled\n默认pollSeconds=1 s，范围1～3600 s\n启动20 s后，每1000 ms检查\n不同连接器8线程；队列128；同连接器防重入",
+        "x": 774,
+        "y": 1468,
+        "w": 730,
+        "h": 250,
+        "textBounds": {
+          "x": 896.5,
+          "y": 1535.5,
+          "w": 485,
+          "h": 115
+        }
+      },
+      {
+        "id": "read",
+        "edge": false,
+        "text": "/internal/connectors/read → WITS_TCP / WITS0\nWITS Level 0（TCP）ASCII\nbatchSize=500［1～2000］\n传输timeoutSeconds=5 s［1～5］；Java HTTP≤30 s",
+        "x": 1744,
+        "y": 1848,
+        "w": 1000,
+        "h": 240,
+        "textBounds": {
+          "x": 1966.5,
+          "y": 1910.5,
+          "w": 555,
+          "h": 115
+        }
+      },
+      {
+        "id": "reconnect",
+        "edge": false,
+        "text": "RECONNECTING\n退避1 / 2 / 4 / 8 s；保留原游标及批次\n撤权停止；恢复后先重放pendingRecords",
+        "x": 774,
+        "y": 1858,
+        "w": 730,
+        "h": 220,
+        "textBounds": {
+          "x": 919.5,
+          "y": 1925,
+          "w": 439,
+          "h": 86
+        }
+      },
+      {
+        "id": "inbox",
+        "edge": false,
+        "text": "先持久化pendingRecords与nextCursor\n入库成功之前不提交正式消费游标\n重放已存批次与新读取在此汇合",
+        "x": 1744,
+        "y": 2198,
+        "w": 1000,
+        "h": 220,
+        "textBounds": {
+          "x": 2038,
+          "y": 2282,
+          "w": 412,
+          "h": 86
+        }
+      },
+      {
+        "id": "baseline",
+        "edge": false,
+        "text": "gridRecords\nfield_id / well_id / wellbore_id绑定匹配？\n同井眼ACTUAL基线存在且坐标基准明确？",
+        "x": 1744,
+        "y": 2528,
+        "w": 1000,
+        "h": 280,
+        "textBounds": {
+          "x": 2016.5,
+          "y": 2625,
+          "w": 455,
+          "h": 86
+        }
+      },
+      {
+        "id": "nobaseline",
+        "edge": false,
+        "text": "接入井眼尚未建立实钻基线\n保留批次并记录失败\n不自动建基线，不自动修改井状态",
+        "x": 774,
+        "y": 2548,
+        "w": 730,
+        "h": 240,
+        "textBounds": {
+          "x": 959,
+          "y": 2625,
+          "w": 360,
+          "h": 86
+        }
+      },
+      {
+        "id": "grid",
+        "edge": false,
+        "text": "gridRecords → grid_azimuth\n单位归一：m/ft、deg/rad；真北/磁北转网格北\n缺磁偏角/收敛角即停止；仅转换新增点\n已归算父版本坐标不重复旋转",
+        "x": 1744,
+        "y": 2938,
+        "w": 1000,
+        "h": 240,
+        "textBounds": {
+          "x": 2000,
+          "y": 3000.5,
+          "w": 488,
+          "h": 115
+        }
+      },
+      {
+        "id": "clean",
+        "edge": false,
+        "text": "ingestConnectorBatch → RealtimeIngestor\n原始事件PENDING；数字有限；MD≥0；INC 0～180°；AZI 0～360°\nsource+well+sequence+MD去重；跨源同MD时间差≤1000 ms\n乱序窗口3 m［0～100 m］；flush=true；批内按MD排序",
+        "x": 1744,
+        "y": 3288,
+        "w": 1000,
+        "h": 280,
+        "textBounds": {
+          "x": 1880.5,
+          "y": 3370.5,
+          "w": 727,
+          "h": 115
+        }
+      },
+      {
+        "id": "isolation",
+        "edge": false,
+        "text": "invalid / duplicates / out_of_order_events / missing\n非法点、重复点、已提交水位前迟到点分别隔离\n不消耗超时对账记录的有效去重键\n更正历史数据需生成修订版本",
+        "x": 774,
+        "y": 3308,
+        "w": 730,
+        "h": 240,
+        "textBounds": {
+          "x": 870,
+          "y": 3370.5,
+          "w": 538,
+          "h": 115
+        }
+      },
+      {
+        "id": "valid",
+        "edge": false,
+        "text": "是否存在有效且改变正式资料的测点？\n来源/单位/基准与版本质量检查通过？",
+        "x": 1744,
+        "y": 3688,
+        "w": 1000,
+        "h": 250,
+        "textBounds": {
+          "x": 2040,
+          "y": 3784,
+          "w": 408,
+          "h": 58
+        }
+      },
+      {
+        "id": "nochange",
+        "edge": false,
+        "text": "无有效变更：保存质量统计与原因\n不发布假版本，不触发无关计算\n等待下一批或历史修订",
+        "x": 774,
+        "y": 3698,
+        "w": 730,
+        "h": 220,
+        "textBounds": {
+          "x": 959,
+          "y": 3765,
+          "w": 360,
+          "h": 86
+        }
+      },
+      {
+        "id": "version",
+        "edge": false,
+        "text": "persistRealtimeSurvey → reduce_trajectory\n最小曲率：TVD / N / E、水平位移、曲率、狗腿度\n不可变ACTUAL版本＋父版本关系＋当前head\n版本事务与AutomationOutbox同事务提交",
+        "x": 1744,
+        "y": 4058,
+        "w": 1000,
+        "h": 260,
+        "textBounds": {
+          "x": 1979.5,
+          "y": 4147.5,
+          "w": 529,
+          "h": 115
+        }
+      },
+      {
+        "id": "rollback",
+        "edge": false,
+        "text": "事务失败整体回滚\n不留新head或孤立正式事件\npendingRecords保留，恢复后幂等重放",
+        "x": 774,
+        "y": 4078,
+        "w": 730,
+        "h": 220,
+        "textBounds": {
+          "x": 931.5,
+          "y": 4145,
+          "w": 415,
+          "h": 86
+        }
+      },
+      {
+        "id": "cursor",
+        "edge": false,
+        "text": "成功后提交nextCursor；保留原始版本\naccepted / flushed / invalid / duplicates等计量\n完整率≥0.995；解析成功率≥0.999；无样本不判达标\n到达至持久化计算：P50≤2 s，P95≤5 s",
+        "x": 1744,
+        "y": 4428,
+        "w": 1000,
+        "h": 240,
+        "textBounds": {
+          "x": 1967,
+          "y": 4490.5,
+          "w": 554,
+          "h": 115
+        }
+      },
+      {
+        "id": "event",
+        "edge": false,
+        "text": "drilling_automation_event / AutomationOutbox\nVERSION_CHANGED / CONFIG_CHANGED / SCOPE_CHANGED / STARTUP\nMODEL_CHANGED / NEIGHBORS_CHANGED按开关映射\n相同head不重复发布；邻井变化触发受影响参考井",
+        "x": 1744,
+        "y": 4778,
+        "w": 1000,
+        "h": 260,
+        "textBounds": {
+          "x": 1816.5,
+          "y": 4867.5,
+          "w": 855,
+          "h": 115
+        }
+      },
+      {
+        "id": "enabled",
+        "edge": false,
+        "text": "AutomationCoordinator\nenabled、阶段开关与triggerEvents允许？\n200 ms调度/合并；reconcile每1000 ms核对",
+        "x": 1744,
+        "y": 5158,
+        "w": 1000,
+        "h": 260,
+        "textBounds": {
+          "x": 2011.5,
+          "y": 5245,
+          "w": 465,
+          "h": 86
+        }
+      },
+      {
+        "id": "off",
+        "edge": false,
+        "text": "不排自动计算任务\n保留正式版本与当前结果\n等待启用所需阶段",
+        "x": 774,
+        "y": 5168,
+        "w": 730,
+        "h": 220,
+        "textBounds": {
+          "x": 1007,
+          "y": 5235,
+          "w": 264,
+          "h": 86
+        }
+      },
+      {
+        "id": "prepare",
+        "edge": false,
+        "text": "PREPARE / AutomationInputs\n封存本井ACTUAL/DESIGN、邻井版本与选择关系\n坐标基准、误差模型、配置version、scope_hash/relations_hash\n质量READY且来源已确认；不兼容输入WAITING_*",
+        "x": 1744,
+        "y": 5548,
+        "w": 1000,
+        "h": 280,
+        "textBounds": {
+          "x": 1903,
+          "y": 5630.5,
+          "w": 682,
+          "h": 115
+        }
+      },
+      {
+        "id": "state",
+        "edge": false,
+        "text": "DrillingTargetPolicy.current / 井状态\nABANDONED或ARCHIVED不处理\nCOMPLETED及仅DESIGN：可防碰，不排预测/自动再规划\nDRILLING且有效ACTUAL：并行分派防碰、预测与LEARNING",
+        "x": 1744,
+        "y": 5958,
+        "w": 1000,
+        "h": 320,
+        "textBounds": {
+          "x": 1912,
+          "y": 6060.5,
+          "w": 664,
+          "h": 115
+        }
+      },
+      {
+        "id": "archived",
+        "edge": false,
+        "text": "ABANDONED / ARCHIVED\n不作为自动处理目标\n不新建预测或规划",
+        "x": 774,
+        "y": 5998,
+        "w": 730,
+        "h": 240,
+        "textBounds": {
+          "x": 991.5,
+          "y": 6075,
+          "w": 295,
+          "h": 86
+        }
+      },
+      {
+        "id": "data",
+        "edge": false,
+        "text": "AutomationTriggers.data\n新样本≥1；进尺≥0 m；间隔≥0 s\nrecalculateOnRevision=true；输入未变复用\nCOLLISION_REPAIR绕过普通输入游标，只补防碰",
+        "x": 1744,
+        "y": 6408,
+        "w": 1000,
+        "h": 280,
+        "textBounds": {
+          "x": 1973.5,
+          "y": 6490.5,
+          "w": 541,
+          "h": 115
+        }
+      },
+      {
+        "id": "triggerwait",
+        "edge": false,
+        "text": "WAITING_TRIGGER\n间隔未到则延后，未达条件则等待\n不能解释为评价成功或安全",
+        "x": 774,
+        "y": 6438,
+        "w": 730,
+        "h": 220,
+        "textBounds": {
+          "x": 959,
+          "y": 6505,
+          "w": 360,
+          "h": 86
+        }
+      },
+      {
+        "id": "neighbors",
+        "edge": false,
+        "text": "network → neighborScreeningMethod=aabb2d\n分段100 m，margin500 m；手动候选搜索30000 m\n尊重人工已选/排除关系；封存各井有效版本\n统一坐标/深度基准与误差资料",
+        "x": 1744,
+        "y": 6818,
+        "w": 1000,
+        "h": 260,
+        "textBounds": {
+          "x": 1974,
+          "y": 6890.5,
+          "w": 540,
+          "h": 115
+        }
+      },
+      {
+        "id": "noneighbors",
+        "edge": false,
+        "text": "NO_NEIGHBORS\n不生成有邻井的防碰安全结论\n正钻井仍可独立做预测偏离评价",
+        "x": 774,
+        "y": 6838,
+        "w": 730,
+        "h": 220,
+        "textBounds": {
+          "x": 971,
+          "y": 6905,
+          "w": 336,
+          "h": 86
+        }
+      },
+      {
+        "id": "scan",
+        "edge": false,
+        "text": "scan_network\nscanStep=1 m；最小曲率；几何容差0.01 m\nISCWSA Rev0；k=1；major_axis_sum；closest；auto\n井对最多4线程，测深块最多8线程\n几何/协方差/邻井/配置依赖缓存；变更块重算",
+        "x": 1744,
+        "y": 7208,
+        "w": 1000,
+        "h": 280,
+        "textBounds": {
+          "x": 1950,
+          "y": 7276,
+          "w": 588,
+          "h": 144
+        }
+      },
+      {
+        "id": "shared",
+        "edge": false,
+        "text": "branch_topology / shared_prefix\n同物理井＋明确拓扑或可证实相同原件前缀\n起点MD差<1e-7 m；坐标≤0.01 m；方向≤0.01°\n仅豁免公共段自身比较；分支连接与后续回靠继续扫描\n证据不足：UNCONFIRMED_SHARED_PREFIX，保守扫描",
+        "x": 1744,
+        "y": 7618,
+        "w": 1000,
+        "h": 290,
+        "textBounds": {
+          "x": 1927.5,
+          "y": 7691,
+          "w": 633,
+          "h": 144
+        }
+      },
+      {
+        "id": "risk",
+        "edge": false,
+        "text": "risk_level\n中心距≤5 m或SF≤1 → RED\n中心距>5 m且1<SF≤1.5 → ORANGE；1.5<SF≤2.5 → YELLOW\n有效指标均超过门槛 → BLUE；缺失/无效 → UNKNOWN\nfailed_pairs非空 → INCOMPLETE；公共段不另套经验颜色",
+        "x": 1744,
+        "y": 8038,
+        "w": 1000,
+        "h": 280,
+        "textBounds": {
+          "x": 1903.5,
+          "y": 8106,
+          "w": 681,
+          "h": 144
+        }
+      },
+      {
+        "id": "fresh",
+        "edge": false,
+        "text": "CollisionEvaluationContext / CollisionProfileBlocks\n输入版本、选择关系、配置与规则仍兼容？\n所有profile_blocks存在且井对完整？\n旧追加≤5 s只允许升级风险，不作为当前安全",
+        "x": 1744,
+        "y": 8448,
+        "w": 1000,
+        "h": 300,
+        "textBounds": {
+          "x": 1976.5,
+          "y": 8540.5,
+          "w": 535,
+          "h": 115
+        }
+      },
+      {
+        "id": "stale",
+        "edge": false,
+        "text": "SUPERSEDED / LAGGING / INCOMPLETE\n保存覆盖井深、原因及未完成范围\n合并处理最新输入；禁止用不完整结果解除风险",
+        "x": 774,
+        "y": 8478,
+        "w": 730,
+        "h": 250,
+        "textBounds": {
+          "x": 887,
+          "y": 8560,
+          "w": 504,
+          "h": 86
+        }
+      },
+      {
+        "id": "actualresult",
+        "edge": false,
+        "text": "anti_collision_task / anti_collision_result\n实钻或设计评价、井对与压缩明细持久化\n本次9邻井：接收→入库2.869974 s\n算法1.113319 s包含于HTTP1.377001 s",
+        "x": 1744,
+        "y": 8878,
+        "w": 1000,
+        "h": 260,
+        "textBounds": {
+          "x": 2028,
+          "y": 8967.5,
+          "w": 432,
+          "h": 115
+        }
+      },
+      {
+        "id": "replantrigger",
+        "edge": false,
+        "text": "AutomationTriggers.replan / deviation\n仅正钻井且非COLLISION_REPAIR；replanningEnabled=true\nACTUAL/PREDICTED≥ORANGE或启用平面偏离超限\n连续1次；LEVEL；冷却30 s；当前法平面>5 m",
+        "x": 1744,
+        "y": 9368,
+        "w": 1000,
+        "h": 320,
+        "textBounds": {
+          "x": 1917.5,
+          "y": 9470.5,
+          "w": 653,
+          "h": 115
+        }
+      },
+      {
+        "id": "skipplan",
+        "edge": false,
+        "text": "非正钻／未超限／冷却中\n不排REPLANNING\n已有评价、预测与任务状态继续发布",
+        "x": 774,
+        "y": 9408,
+        "w": 730,
+        "h": 240,
+        "textBounds": {
+          "x": 947,
+          "y": 9485,
+          "w": 384,
+          "h": 86
+        }
+      },
+      {
+        "id": "inputs",
+        "edge": false,
+        "text": "AutomationInputs.planning\n起点=最新封存实钻MD / N / E / TVD / INC / AZI\n目标=同井已确认设计终点及姿态\n工程planning.target优先，场景target可覆盖相应轴/姿态",
+        "x": 1744,
+        "y": 9828,
+        "w": 1000,
+        "h": 280,
+        "textBounds": {
+          "x": 1950.5,
+          "y": 9910.5,
+          "w": 587,
+          "h": 115
+        }
+      },
+      {
+        "id": "scene",
+        "edge": false,
+        "text": "scenarios.recognize / resolve\n确认碰撞或预测区间风险 → COLLISION优先\n否则偏离超限 → DEVIATION\nNO_ADJUSTMENT → NOT_REQUIRED；资料不足 → PENDING",
+        "x": 1744,
+        "y": 10238,
+        "w": 1000,
+        "h": 300,
+        "textBounds": {
+          "x": 1891.5,
+          "y": 10330.5,
+          "w": 705,
+          "h": 115
+        }
+      },
+      {
+        "id": "segments",
+        "edge": false,
+        "text": "trajectory_mode=arc-straight；n_segments=3\n圆弧—直线—圆弧；无J/S井型自动识别器\nDEVIATION：弧10～1800 m，DLS 0.02～5.999°/30 m\nCOLLISION：弧10～1800 m，DLS 0.02～10°/30 m\n中段直线10～2200 m；COLLISION井斜/方位变化率各≤8°/30 m",
+        "x": 1744,
+        "y": 10678,
+        "w": 1000,
+        "h": 310,
+        "textBounds": {
+          "x": 1907,
+          "y": 10761,
+          "w": 674,
+          "h": 144
+        }
+      },
+      {
+        "id": "constraints",
+        "edge": false,
+        "text": "standard_constraints / standard_geometry\nminimum_curvature；井斜0.1～95°；弯曲角≤150°；工具面变化≤180°\n默认COORDINATE_CLOSURE；两法均靶心距离严格<0.5 m\n已启用终端井斜/方位各±0.5°\nSEPARATION_FACTOR_AND_CENTER_DISTANCE：SF≥1.5且中心距≥5 m",
+        "x": 1744,
+        "y": 11118,
+        "w": 1000,
+        "h": 320,
+        "textBounds": {
+          "x": 1861,
+          "y": 11191.5,
+          "w": 766,
+          "h": 173
+        }
+      },
+      {
+        "id": "solver",
+        "edge": false,
+        "text": "execution / solver=ALL\nSLSQP、trust-constr、COBYLA、COBYQA、SLSQP_ECI并行\n首个有轨迹且通过可行性审计者返回；取消其余计算\nmaxiter350；max_function_evaluations1200；共同预算30 s\n不把FEASIBLE_NOT_CONVERGED称为已收敛",
+        "x": 1744,
+        "y": 11568,
+        "w": 1000,
+        "h": 310,
+        "textBounds": {
+          "x": 1905,
+          "y": 11651,
+          "w": 678,
+          "h": 144
+        }
+      },
+      {
+        "id": "audit",
+        "edge": false,
+        "text": "trajectory / segments / scene_audit\n最终1 m全程防碰、靶心、姿态及几何约束通过？\n记录SUCCESS / FEASIBLE_NOT_CONVERGED等算法状态\n与后台SUCCEEDED / NO_SOLUTION等任务状态分别保存",
+        "x": 1744,
+        "y": 12008,
+        "w": 1000,
+        "h": 300,
+        "textBounds": {
+          "x": 1918.5,
+          "y": 12100.5,
+          "w": 651,
+          "h": 115
+        }
+      },
+      {
+        "id": "proposal",
+        "edge": false,
+        "text": "automatic_proposal=true / activation_state=PROPOSED\n自动保存再规划与防碰设计记录\n本次SLSQP_ECI：SUCCESS；靶心距离0.49<0.5 m\n没有自动启用DESIGN或下发钻机指令",
+        "x": 1744,
+        "y": 12438,
+        "w": 1000,
+        "h": 270,
+        "textBounds": {
+          "x": 1943,
+          "y": 12532.5,
+          "w": 602,
+          "h": 115
+        }
+      },
+      {
+        "id": "publish",
+        "edge": false,
+        "text": "AlgorithmResultStore\n当前兼容结果＋输入快照＋配置/规则快照＋覆盖井深\n评价、预测、方案和各阶段状态分别持久化\n正式当前指针保留，失败不覆盖为“安全”",
+        "x": 1744,
+        "y": 12848,
+        "w": 1000,
+        "h": 280,
+        "textBounds": {
+          "x": 1964.5,
+          "y": 12947.5,
+          "w": 559,
+          "h": 115
+        }
+      },
+      {
+        "id": "notify",
+        "edge": false,
+        "text": "AutomationPolicy.notify\n等级≥YELLOW且INITIAL / UPGRADE？\n按MEASURED / BIT / NC / NP所选最大前缀\nACTUAL报警；DESIGN / PREDICTED提示",
+        "x": 1744,
+        "y": 13268,
+        "w": 1000,
+        "h": 300,
+        "textBounds": {
+          "x": 2009.5,
+          "y": 13360.5,
+          "w": 469,
+          "h": 115
+        }
+      },
+      {
+        "id": "quiet",
+        "edge": false,
+        "text": "不满足通知条件或同级重复\n保存结果，不重复开窗\n本次预测防碰BLUE，无危险报警",
+        "x": 774,
+        "y": 13298,
+        "w": 730,
+        "h": 240,
+        "textBounds": {
+          "x": 963.5,
+          "y": 13375,
+          "w": 351,
+          "h": 86
+        }
+      },
+      {
+        "id": "alarm",
+        "edge": false,
+        "text": "drilling_alarm_notification\n同批多井500 ms合并为一窗；每用户未读/已阅持久化\n一次包含本批全部井对；仅实钻报警可响铃\n声音需浏览器已解锁",
+        "x": 1744,
+        "y": 13698,
+        "w": 1000,
+        "h": 250,
+        "textBounds": {
+          "x": 1961.5,
+          "y": 13782.5,
+          "w": 565,
+          "h": 115
+        }
+      },
+      {
+        "id": "sse",
+        "edge": false,
+        "text": "AutomationEventStream / subscribeAutomation\n每1000 ms推送变更snapshot与alarm，心跳不重算/重绘\n回调接受后才推进游标；取消并释放旧reader\n该1000 ms是配置周期，传输与绘图未独立实测",
+        "x": 1744,
+        "y": 14088,
+        "w": 1000,
+        "h": 270,
+        "textBounds": {
+          "x": 1948,
+          "y": 14165.5,
+          "w": 592,
+          "h": 115
+        }
+      },
+      {
+        "id": "views",
+        "edge": false,
+        "text": "snapshotChanges → latestUpdateQueue → useLiveDrilling\n仅输入/结果/配置修订变化才读；请求进行中合并更新；几何缓存64版本\n实时大屏／防碰评价／预测展示／轨迹再规划读取当前有效结果\n同模块3D/2D显隐、颜色、方位及聚焦一致；各模块视图独立",
+        "x": 1744,
+        "y": 14498,
+        "w": 1000,
+        "h": 300,
+        "textBounds": {
+          "x": 1864,
+          "y": 14590.5,
+          "w": 760,
+          "h": 115
+        }
+      },
+      {
+        "id": "end",
+        "edge": false,
+        "text": "本轮结果可用／失败原因可查询\n保留视图操作；等待下一来源批次或正式变更",
+        "x": 1744,
+        "y": 14928,
+        "w": 1000,
+        "h": 170,
+        "textBounds": {
+          "x": 2004,
+          "y": 14984,
+          "w": 480,
+          "h": 58
+        }
+      },
+      {
+        "id": "offline",
+        "edge": false,
+        "text": "离线原件上传\n不归入实时连接器轮询\n原件和来源资料保留",
+        "x": 3114,
+        "y": 1068,
+        "w": 900,
+        "h": 230,
+        "textBounds": {
+          "x": 3444,
+          "y": 1140,
+          "w": 240,
+          "h": 86
+        }
+      },
+      {
+        "id": "parse",
+        "edge": false,
+        "text": "source_inspection.inspect_in_worker\n格式识别、表格提取、字段映射、单位与质量检查\n默认2进程［1～4］；待执行最多4\n每进程20作业回收；进程间紧凑JSON字节",
+        "x": 3114,
+        "y": 1448,
+        "w": 900,
+        "h": 280,
+        "textBounds": {
+          "x": 3300,
+          "y": 1530.5,
+          "w": 528,
+          "h": 115
+        }
+      },
+      {
+        "id": "confirm",
+        "edge": false,
+        "text": "来源、层级、单位与北向基准已确认？\n仅“解析成功”不等于已成为正式版本",
+        "x": 3114,
+        "y": 1848,
+        "w": 900,
+        "h": 250,
+        "textBounds": {
+          "x": 3360,
+          "y": 1944,
+          "w": 408,
+          "h": 58
+        }
+      },
+      {
+        "id": "unconfirmed",
+        "edge": false,
+        "text": "来源未确认／基准不明确\n停止正式发布；需要确认\n当前没有完全无人值守确认来源的实现",
+        "x": 4294,
+        "y": 1848,
+        "w": 800,
+        "h": 250,
+        "textBounds": {
+          "x": 4490,
+          "y": 1930,
+          "w": 408,
+          "h": 86
+        }
+      },
+      {
+        "id": "offlinepublish",
+        "edge": false,
+        "text": "确认后的资料发布\nDESIGN / ACTUAL不可变版本＋head\n与AutomationOutbox同事务\n处理耗时未实测",
+        "x": 3114,
+        "y": 2228,
+        "w": 900,
+        "h": 260,
+        "textBounds": {
+          "x": 3362.5,
+          "y": 2317.5,
+          "w": 403,
+          "h": 115
+        }
+      },
+      {
+        "id": "changes",
+        "edge": false,
+        "text": "CONFIG_CHANGED / SCOPE_CHANGED / STARTUP\nMODEL_CHANGED / NEIGHBORS_CHANGED\n按配置开关映射；模型变化仅重算相关阶段",
+        "x": 3114,
+        "y": 4428,
+        "w": 900,
+        "h": 240,
+        "textBounds": {
+          "x": 3267,
+          "y": 4505,
+          "w": 594,
+          "h": 86
+        }
+      },
+      {
+        "id": "repair",
+        "edge": false,
+        "text": "ensureCollision → COLLISION_REPAIR\n缺失/不适用评价时页面自动补偿\n同井共享Promise；范围＋完整配置＋规则幂等\n仅排PREPARE/COLLISION；失败不无限创建任务",
+        "x": 3114,
+        "y": 5158,
+        "w": 900,
+        "h": 280,
+        "textBounds": {
+          "x": 3296,
+          "y": 5240.5,
+          "w": 536,
+          "h": 115
+        }
+      },
+      {
+        "id": "faults",
+        "edge": false,
+        "text": "AutomationCoordinator｜所有自动阶段的故障控制\n\n快速池2：PREPARE/COLLISION；慢速池2：预测/规划/学习\nCOLLISION优先，同阶段FIFO；同井同阶段串行\nFOR UPDATE SKIP LOCKED；RPC不持数据库行锁\n\n瞬时错误RETRY：maxRetries=8\n退避min(60,2^min(attempt,6)) s\n非法参数FAILED；等待条件WAITING_*\n租约60 s，10 s心跳；过期重放未完成阶段\n已提交版本和前序结果保留\n\n输入新修订/配置变化：旧任务SUPERSEDED\n失败或资料不足不生成替代预测与安全结论",
+        "x": 4294,
+        "y": 4838,
+        "w": 800,
+        "h": 790,
+        "textBounds": {
+          "x": 4370,
+          "y": 5031.5,
+          "w": 648,
+          "h": 403
+        }
+      },
+      {
+        "id": "drilling",
+        "edge": false,
+        "text": "DRILLING且ACTUAL有效\n并行排PREDICTION / LEARNING\nCOLLISION_REPAIR不走该分派",
+        "x": 3114,
+        "y": 5958,
+        "w": 900,
+        "h": 280,
+        "textBounds": {
+          "x": 3382.5,
+          "y": 6055,
+          "w": 363,
+          "h": 86
+        }
+      },
+      {
+        "id": "modelvalid",
+        "edge": false,
+        "text": "prediction.modelSource=ATTITUDE_V1\nCPU；至少4个有效实钻点；模型与适配器可用？\ntimeoutSeconds=1 s；allowFallback=false",
+        "x": 3114,
+        "y": 6408,
+        "w": 900,
+        "h": 290,
+        "textBounds": {
+          "x": 3304,
+          "y": 6510,
+          "w": 520,
+          "h": 86
+        }
+      },
+      {
+        "id": "predictionfail",
+        "edge": false,
+        "text": "FAILED / RETRY\n模型超时/缺失/非法结果保留原因\n不生成伪预测，不重复红色全局弹错",
+        "x": 4294,
+        "y": 6428,
+        "w": 800,
+        "h": 240,
+        "textBounds": {
+          "x": 4502,
+          "y": 6505,
+          "w": 384,
+          "h": 86
+        }
+      },
+      {
+        "id": "prediction",
+        "edge": false,
+        "text": "BuiltinAttitudeService / predict\n输入历史实钻、末点姿态和同井设计\n杆长9 m；sensorOffsetM=10；Nc=1；Np=3\n钻头=末测点+10，Nc=+19，Np=+37 m\n本次04.005～04.333，0.328 s",
+        "x": 3114,
+        "y": 6818,
+        "w": 900,
+        "h": 290,
+        "textBounds": {
+          "x": 3328.5,
+          "y": 6891,
+          "w": 471,
+          "h": 144
+        }
+      },
+      {
+        "id": "predicted",
+        "edge": false,
+        "text": "PREDICTION结果校验与持久化\n未来MD有序，坐标与姿态有限，绑定模型版本\n模型HTTP超时生效，不代表远端进程已强制终止",
+        "x": 3114,
+        "y": 7238,
+        "w": 900,
+        "h": 260,
+        "textBounds": {
+          "x": 3304.5,
+          "y": 7342,
+          "w": 519,
+          "h": 86
+        }
+      },
+      {
+        "id": "dependency",
+        "edge": false,
+        "text": "实钻防碰阶段已完成？\n尚在排队则延后250 ms再检查\n无邻井只做偏离，不造防碰安全结论",
+        "x": 3114,
+        "y": 7618,
+        "w": 900,
+        "h": 290,
+        "textBounds": {
+          "x": 3372,
+          "y": 7720,
+          "w": 384,
+          "h": 86
+        }
+      },
+      {
+        "id": "dependencywait",
+        "edge": false,
+        "text": "WAITING_*\n保留预测；等待实钻评价依赖\n依赖未完成不判无需调整",
+        "x": 4294,
+        "y": 7648,
+        "w": 800,
+        "h": 230,
+        "textBounds": {
+          "x": 4538,
+          "y": 7720,
+          "w": 312,
+          "h": 86
+        }
+      },
+      {
+        "id": "assessment",
+        "edge": false,
+        "text": "REPLANNING_ASSESSMENT\nNp区间启用平面的最坏偏差；需同井有效DESIGN\n法平面开启且>5 m超限；水平/垂直关闭（各阈值5 m）\n设计对应点按法面/投影求解；覆盖不足WAITING_INPUT",
+        "x": 3114,
+        "y": 8038,
+        "w": 900,
+        "h": 290,
+        "textBounds": {
+          "x": 3263,
+          "y": 8125.5,
+          "w": 602,
+          "h": 115
+        }
+      },
+      {
+        "id": "predscan",
+        "edge": false,
+        "text": "预测区间scan_network\n同一邻井、基准、误差模型与公共段规则\n1 m精细扫描；同一risk_level及完整性判断\n本次预测评价接收→入库3.783570 s",
+        "x": 3114,
+        "y": 8448,
+        "w": 900,
+        "h": 290,
+        "textBounds": {
+          "x": 3338,
+          "y": 8535.5,
+          "w": 452,
+          "h": 115
+        }
+      },
+      {
+        "id": "predresult",
+        "edge": false,
+        "text": "预测偏离＋预测防碰评价持久化\n本次Np法平面约23.37 m>5 m，预测防碰BLUE\nDEVIATION；不要求先达到防碰ORANGE",
+        "x": 3114,
+        "y": 8878,
+        "w": 900,
+        "h": 260,
+        "textBounds": {
+          "x": 3315,
+          "y": 8982,
+          "w": 498,
+          "h": 86
+        }
+      },
+      {
+        "id": "learning",
+        "edge": false,
+        "text": "LEARNING → IncrementalLearningService\n独立异步调度；默认enabled=false\n10 s调度；窗口256；epochs3；batch16；学习率0.0001\n留出0.2、回放0.25、验证损失≤1、相对退化≤1.05",
+        "x": 4294,
+        "y": 8138,
+        "w": 800,
+        "h": 300,
+        "textBounds": {
+          "x": 4394.5,
+          "y": 8230.5,
+          "w": 599,
+          "h": 115
+        }
+      },
+      {
+        "id": "builtintrain",
+        "edge": false,
+        "text": "BuiltinAttitudeService内置训练门槛\n新样本≥10或历史修订，间隔≥300 s，总点数≥10\n首次只建基线；留出0.2且成熟标签≥3\n同验证集命中率不得退化；原模型未被换掉才激活\n本次新增样本1/2：WAITING_FOR_DATA，未训练新模型",
+        "x": 4294,
+        "y": 8578,
+        "w": 800,
+        "h": 340,
+        "textBounds": {
+          "x": 4389.5,
+          "y": 8676,
+          "w": 609,
+          "h": 144
+        }
+      },
+      {
+        "id": "modelchange",
+        "edge": false,
+        "text": "模型通过各自验证策略才发布MODEL_CHANGED\n内置命中率策略与增量学习损失策略分别执行\n下一事件按配置只重算模型相关路径",
+        "x": 4294,
+        "y": 9058,
+        "w": 800,
+        "h": 250,
+        "textBounds": {
+          "x": 4428.5,
+          "y": 9140,
+          "w": 531,
+          "h": 86
+        }
+      },
+      {
+        "id": "targetwait",
+        "edge": false,
+        "text": "WAITING_TARGET / WAITING_PREDICTION\n缺目标、设计或评价覆盖时不虚构求解数据\n无可用轨迹不展示为新方案",
+        "x": 3114,
+        "y": 9828,
+        "w": 900,
+        "h": 250,
+        "textBounds": {
+          "x": 3317.5,
+          "y": 9910,
+          "w": 493,
+          "h": 86
+        }
+      },
+      {
+        "id": "scenewait",
+        "edge": false,
+        "text": "NO_ADJUSTMENT → NOT_REQUIRED\nPENDING → 明确等待状态\n已钻井及纯设计井不进入后台自动规划",
+        "x": 3114,
+        "y": 10248,
+        "w": 900,
+        "h": 240,
+        "textBounds": {
+          "x": 3345,
+          "y": 10325,
+          "w": 438,
+          "h": 86
+        }
+      },
+      {
+        "id": "surface",
+        "edge": false,
+        "text": "轨迹再规划页面的设计井分支（尚非后台自动）\n无实测点从井口；surfaceDefaults=straight-arc/3\n首直井段默认最小300 m，可改；仅约束该首段\n圆/球靶末段直线；盒体首靶末段圆弧",
+        "x": 3114,
+        "y": 10608,
+        "w": 900,
+        "h": 320,
+        "textBounds": {
+          "x": 3307.5,
+          "y": 10710.5,
+          "w": 513,
+          "h": 115
+        }
+      },
+      {
+        "id": "targetoptions",
+        "edge": false,
+        "text": "可选TARGET_PLANE_DEVIATIONS\n纵/横/法向偏差≤[0.5,0.5,0.001] m；法线井斜/方位0°\n必须存在实际轨迹入靶交点；仍保持靶心<0.5 m及启用姿态约束\n绕障默认PREDICTED_INTERVAL_RISK\n可选SYT_5435_9_3_4：明确圆柱中心/正半径且水平靶位移非零",
+        "x": 3114,
+        "y": 11118,
+        "w": 900,
+        "h": 340,
+        "textBounds": {
+          "x": 3224,
+          "y": 11216,
+          "w": 680,
+          "h": 144
+        }
+      },
+      {
+        "id": "initialization",
+        "edge": false,
+        "text": "initial_search_attempts=6；optimization_starts=1\nfeasibility_max_nfev=200；random_seed=20261112\n内部靶球0.49 m；SF缓冲0.03；中心距缓冲0.1 m\n外层加密8格/段；嵌套同名24不覆盖外层\n优化扫描10 m；弧检查点5；最终扫描1 m；输出测斜≤30 m",
+        "x": 3114,
+        "y": 11568,
+        "w": 900,
+        "h": 330,
+        "textBounds": {
+          "x": 3249.5,
+          "y": 11661,
+          "w": 629,
+          "h": 144
+        }
+      },
+      {
+        "id": "nosolution",
+        "edge": false,
+        "text": "NO_SOLUTION / TIMEOUT / INFEASIBLE / FAILED / BEST_EFFORT\n保存算法状态、约束审计和失败原因\n未通过审计的轨迹不发布为可用PROPOSED",
+        "x": 3114,
+        "y": 12038,
+        "w": 900,
+        "h": 250,
+        "textBounds": {
+          "x": 3188,
+          "y": 12120,
+          "w": 752,
+          "h": 86
+        }
+      },
+      {
+        "id": "transportfail",
+        "edge": false,
+        "text": "subscribeAutomation断线退避\n1 / 2 / 4 / 8 / 16 / 30 s；401/403/404停止\n回调失败不推进游标；恢复后读取当前变更\n页面保留原图与原因；silentError不重复全局弹错",
+        "x": 3114,
+        "y": 14088,
+        "w": 900,
+        "h": 290,
+        "textBounds": {
+          "x": 3305.5,
+          "y": 14175.5,
+          "w": 517,
+          "h": 115
+        }
+      },
+      {
+        "id": "e1",
+        "edge": true,
+        "source": "start",
+        "target": "auth",
+        "text": "",
+        "x": 2244,
+        "y": 968,
+        "w": 1,
+        "h": 100,
+        "points": [
+          {
+            "x": 2244,
+            "y": 968
+          },
+          {
+            "x": 2244,
+            "y": 1068
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e2",
+        "edge": true,
+        "source": "auth",
+        "target": "disabled",
+        "text": "否",
+        "x": 1504,
+        "y": 1203,
+        "w": 240,
+        "h": 1,
+        "points": [
+          {
+            "x": 1744,
+            "y": 1203
+          },
+          {
+            "x": 1504,
+            "y": 1203
+          }
+        ],
+        "textBounds": {
+          "x": 1612,
+          "y": 1174,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e3",
+        "edge": true,
+        "source": "auth",
+        "target": "pending",
+        "text": "是",
+        "x": 2244,
+        "y": 1338,
+        "w": 1,
+        "h": 110,
+        "points": [
+          {
+            "x": 2244,
+            "y": 1338
+          },
+          {
+            "x": 2244,
+            "y": 1448
+          }
+        ],
+        "textBounds": {
+          "x": 2232,
+          "y": 1364,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e4",
+        "edge": true,
+        "source": "pending",
+        "target": "pendingwait",
+        "text": "未到期",
+        "x": 1504,
+        "y": 1588,
+        "w": 240,
+        "h": 5,
+        "points": [
+          {
+            "x": 1744,
+            "y": 1588
+          },
+          {
+            "x": 1624,
+            "y": 1588
+          },
+          {
+            "x": 1624,
+            "y": 1593
+          },
+          {
+            "x": 1504,
+            "y": 1593
+          }
+        ],
+        "textBounds": {
+          "x": 1590,
+          "y": 1562,
+          "w": 68,
+          "h": 26
+        }
+      },
+      {
+        "id": "e5",
+        "edge": true,
+        "source": "pending",
+        "target": "read",
+        "text": "到期且无待提交批次",
+        "x": 2244,
+        "y": 1728,
+        "w": 1,
+        "h": 120,
+        "points": [
+          {
+            "x": 2244,
+            "y": 1728
+          },
+          {
+            "x": 2244,
+            "y": 1848
+          }
+        ],
+        "textBounds": {
+          "x": 2144,
+          "y": 1759,
+          "w": 200,
+          "h": 26
+        }
+      },
+      {
+        "id": "e6",
+        "edge": true,
+        "source": "pending",
+        "target": "inbox",
+        "text": "重放pendingRecords",
+        "x": 2744,
+        "y": 1588,
+        "w": 140,
+        "h": 720,
+        "points": [
+          {
+            "x": 2744,
+            "y": 1588
+          },
+          {
+            "x": 2884,
+            "y": 1588
+          },
+          {
+            "x": 2884,
+            "y": 2308
+          },
+          {
+            "x": 2744,
+            "y": 2308
+          }
+        ],
+        "textBounds": {
+          "x": 2780,
+          "y": 1919,
+          "w": 207,
+          "h": 26
+        }
+      },
+      {
+        "id": "e7",
+        "edge": true,
+        "source": "read",
+        "target": "reconnect",
+        "text": "读取失败",
+        "x": 1504,
+        "y": 1968,
+        "w": 340,
+        "h": 1,
+        "points": [
+          {
+            "x": 1844,
+            "y": 1968
+          },
+          {
+            "x": 1504,
+            "y": 1968
+          }
+        ],
+        "textBounds": {
+          "x": 1629,
+          "y": 1939,
+          "w": 90,
+          "h": 26
+        }
+      },
+      {
+        "id": "e8",
+        "edge": true,
+        "source": "read",
+        "target": "inbox",
+        "text": "成功",
+        "x": 2244,
+        "y": 2088,
+        "w": 1,
+        "h": 110,
+        "points": [
+          {
+            "x": 2244,
+            "y": 2088
+          },
+          {
+            "x": 2244,
+            "y": 2198
+          }
+        ],
+        "textBounds": {
+          "x": 2221,
+          "y": 2114,
+          "w": 46,
+          "h": 26
+        }
+      },
+      {
+        "id": "e9",
+        "edge": true,
+        "source": "inbox",
+        "target": "baseline",
+        "text": "",
+        "x": 2244,
+        "y": 2418,
+        "w": 1,
+        "h": 110,
+        "points": [
+          {
+            "x": 2244,
+            "y": 2418
+          },
+          {
+            "x": 2244,
+            "y": 2528
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e10",
+        "edge": true,
+        "source": "baseline",
+        "target": "nobaseline",
+        "text": "否",
+        "x": 1504,
+        "y": 2668,
+        "w": 240,
+        "h": 1,
+        "points": [
+          {
+            "x": 1744,
+            "y": 2668
+          },
+          {
+            "x": 1504,
+            "y": 2668
+          }
+        ],
+        "textBounds": {
+          "x": 1612,
+          "y": 2639,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e11",
+        "edge": true,
+        "source": "baseline",
+        "target": "grid",
+        "text": "是",
+        "x": 2244,
+        "y": 2808,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 2808
+          },
+          {
+            "x": 2244,
+            "y": 2938
+          }
+        ],
+        "textBounds": {
+          "x": 2232,
+          "y": 2844,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e12",
+        "edge": true,
+        "source": "grid",
+        "target": "clean",
+        "text": "基准有效",
+        "x": 2244,
+        "y": 3178,
+        "w": 1,
+        "h": 110,
+        "points": [
+          {
+            "x": 2244,
+            "y": 3178
+          },
+          {
+            "x": 2244,
+            "y": 3288
+          }
+        ],
+        "textBounds": {
+          "x": 2199,
+          "y": 3204,
+          "w": 90,
+          "h": 26
+        }
+      },
+      {
+        "id": "e13",
+        "edge": true,
+        "source": "grid",
+        "target": "nobaseline",
+        "text": "缺基准",
+        "x": 1504,
+        "y": 2752,
+        "w": 240,
+        "h": 306,
+        "points": [
+          {
+            "x": 1744,
+            "y": 3058
+          },
+          {
+            "x": 1594,
+            "y": 3058
+          },
+          {
+            "x": 1594,
+            "y": 2752
+          },
+          {
+            "x": 1504,
+            "y": 2752
+          }
+        ],
+        "textBounds": {
+          "x": 1560,
+          "y": 2906,
+          "w": 68,
+          "h": 26
+        }
+      },
+      {
+        "id": "e14",
+        "edge": true,
+        "source": "clean",
+        "target": "isolation",
+        "text": "异常记录",
+        "x": 1431,
+        "y": 3428,
+        "w": 313,
+        "h": 1,
+        "points": [
+          {
+            "x": 1744,
+            "y": 3428
+          },
+          {
+            "x": 1431,
+            "y": 3428
+          }
+        ],
+        "textBounds": {
+          "x": 1542,
+          "y": 3399,
+          "w": 90,
+          "h": 26
+        }
+      },
+      {
+        "id": "e15",
+        "edge": true,
+        "source": "clean",
+        "target": "valid",
+        "text": "有效记录",
+        "x": 2244,
+        "y": 3568,
+        "w": 1,
+        "h": 120,
+        "points": [
+          {
+            "x": 2244,
+            "y": 3568
+          },
+          {
+            "x": 2244,
+            "y": 3688
+          }
+        ],
+        "textBounds": {
+          "x": 2199,
+          "y": 3599,
+          "w": 90,
+          "h": 26
+        }
+      },
+      {
+        "id": "e16",
+        "edge": true,
+        "source": "valid",
+        "target": "nochange",
+        "text": "否",
+        "x": 1504,
+        "y": 3808,
+        "w": 240,
+        "h": 5,
+        "points": [
+          {
+            "x": 1744,
+            "y": 3813
+          },
+          {
+            "x": 1624,
+            "y": 3813
+          },
+          {
+            "x": 1624,
+            "y": 3808
+          },
+          {
+            "x": 1504,
+            "y": 3808
+          }
+        ],
+        "textBounds": {
+          "x": 1612,
+          "y": 3781,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e17",
+        "edge": true,
+        "source": "valid",
+        "target": "version",
+        "text": "是",
+        "x": 2244,
+        "y": 3938,
+        "w": 1,
+        "h": 120,
+        "points": [
+          {
+            "x": 2244,
+            "y": 3938
+          },
+          {
+            "x": 2244,
+            "y": 4058
+          }
+        ],
+        "textBounds": {
+          "x": 2232,
+          "y": 3969,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e18",
+        "edge": true,
+        "source": "version",
+        "target": "rollback",
+        "text": "失败",
+        "x": 1504,
+        "y": 4188,
+        "w": 240,
+        "h": 1,
+        "points": [
+          {
+            "x": 1744,
+            "y": 4188
+          },
+          {
+            "x": 1504,
+            "y": 4188
+          }
+        ],
+        "textBounds": {
+          "x": 1601,
+          "y": 4159,
+          "w": 46,
+          "h": 26
+        }
+      },
+      {
+        "id": "e19",
+        "edge": true,
+        "source": "version",
+        "target": "cursor",
+        "text": "提交成功",
+        "x": 2244,
+        "y": 4318,
+        "w": 1,
+        "h": 110,
+        "points": [
+          {
+            "x": 2244,
+            "y": 4318
+          },
+          {
+            "x": 2244,
+            "y": 4428
+          }
+        ],
+        "textBounds": {
+          "x": 2199,
+          "y": 4344,
+          "w": 90,
+          "h": 26
+        }
+      },
+      {
+        "id": "e20",
+        "edge": true,
+        "source": "cursor",
+        "target": "event",
+        "text": "",
+        "x": 2244,
+        "y": 4668,
+        "w": 1,
+        "h": 110,
+        "points": [
+          {
+            "x": 2244,
+            "y": 4668
+          },
+          {
+            "x": 2244,
+            "y": 4778
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e21",
+        "edge": true,
+        "source": "start",
+        "target": "offline",
+        "text": "离线入口",
+        "x": 2744,
+        "y": 898,
+        "w": 820,
+        "h": 170,
+        "points": [
+          {
+            "x": 2744,
+            "y": 898
+          },
+          {
+            "x": 3564,
+            "y": 898
+          },
+          {
+            "x": 3564,
+            "y": 1068
+          }
+        ],
+        "textBounds": {
+          "x": 3194,
+          "y": 869,
+          "w": 90,
+          "h": 26
+        }
+      },
+      {
+        "id": "e22",
+        "edge": true,
+        "source": "offline",
+        "target": "parse",
+        "text": "",
+        "x": 3564,
+        "y": 1298,
+        "w": 1,
+        "h": 150,
+        "points": [
+          {
+            "x": 3564,
+            "y": 1298
+          },
+          {
+            "x": 3564,
+            "y": 1448
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e23",
+        "edge": true,
+        "source": "parse",
+        "target": "confirm",
+        "text": "",
+        "x": 3564,
+        "y": 1728,
+        "w": 1,
+        "h": 120,
+        "points": [
+          {
+            "x": 3564,
+            "y": 1728
+          },
+          {
+            "x": 3564,
+            "y": 1848
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e24",
+        "edge": true,
+        "source": "confirm",
+        "target": "unconfirmed",
+        "text": "否",
+        "x": 4014,
+        "y": 1973,
+        "w": 280,
+        "h": 1,
+        "points": [
+          {
+            "x": 4014,
+            "y": 1973
+          },
+          {
+            "x": 4294,
+            "y": 1973
+          }
+        ],
+        "textBounds": {
+          "x": 4142,
+          "y": 1944,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e25",
+        "edge": true,
+        "source": "confirm",
+        "target": "offlinepublish",
+        "text": "是",
+        "x": 3564,
+        "y": 2098,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 3564,
+            "y": 2098
+          },
+          {
+            "x": 3564,
+            "y": 2228
+          }
+        ],
+        "textBounds": {
+          "x": 3552,
+          "y": 2134,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e26",
+        "edge": true,
+        "source": "offlinepublish",
+        "target": "event",
+        "text": "正式发布产生事件",
+        "x": 2744,
+        "y": 2488,
+        "w": 820,
+        "h": 2420,
+        "points": [
+          {
+            "x": 3564,
+            "y": 2488
+          },
+          {
+            "x": 3564,
+            "y": 2698
+          },
+          {
+            "x": 2974,
+            "y": 2698
+          },
+          {
+            "x": 2974,
+            "y": 4908
+          },
+          {
+            "x": 2744,
+            "y": 4908
+          }
+        ],
+        "textBounds": {
+          "x": 2885,
+          "y": 3489,
+          "w": 178,
+          "h": 26
+        }
+      },
+      {
+        "id": "e27",
+        "edge": true,
+        "source": "changes",
+        "target": "event",
+        "text": "有效变更",
+        "x": 2744,
+        "y": 4548,
+        "w": 460,
+        "h": 308,
+        "points": [
+          {
+            "x": 3204,
+            "y": 4548
+          },
+          {
+            "x": 2884,
+            "y": 4548
+          },
+          {
+            "x": 2884,
+            "y": 4856
+          },
+          {
+            "x": 2744,
+            "y": 4856
+          }
+        ],
+        "textBounds": {
+          "x": 2839,
+          "y": 4583,
+          "w": 90,
+          "h": 26
+        }
+      },
+      {
+        "id": "e28",
+        "edge": true,
+        "source": "event",
+        "target": "enabled",
+        "text": "",
+        "x": 2244,
+        "y": 5038,
+        "w": 1,
+        "h": 120,
+        "points": [
+          {
+            "x": 2244,
+            "y": 5038
+          },
+          {
+            "x": 2244,
+            "y": 5158
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e29",
+        "edge": true,
+        "source": "enabled",
+        "target": "off",
+        "text": "否",
+        "x": 1504,
+        "y": 5278,
+        "w": 240,
+        "h": 10,
+        "points": [
+          {
+            "x": 1744,
+            "y": 5288
+          },
+          {
+            "x": 1624,
+            "y": 5288
+          },
+          {
+            "x": 1624,
+            "y": 5278
+          },
+          {
+            "x": 1504,
+            "y": 5278
+          }
+        ],
+        "textBounds": {
+          "x": 1612,
+          "y": 5254,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e30",
+        "edge": true,
+        "source": "enabled",
+        "target": "prepare",
+        "text": "是",
+        "x": 2244,
+        "y": 5418,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 5418
+          },
+          {
+            "x": 2244,
+            "y": 5548
+          }
+        ],
+        "textBounds": {
+          "x": 2232,
+          "y": 5454,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e31",
+        "edge": true,
+        "source": "repair",
+        "target": "prepare",
+        "text": "独立补评",
+        "x": 2744,
+        "y": 5298,
+        "w": 370,
+        "h": 320,
+        "points": [
+          {
+            "x": 3114,
+            "y": 5298
+          },
+          {
+            "x": 2894,
+            "y": 5298
+          },
+          {
+            "x": 2894,
+            "y": 5618
+          },
+          {
+            "x": 2744,
+            "y": 5618
+          }
+        ],
+        "textBounds": {
+          "x": 2849,
+          "y": 5394,
+          "w": 90,
+          "h": 26
+        }
+      },
+      {
+        "id": "e32",
+        "edge": true,
+        "source": "prepare",
+        "target": "faults",
+        "text": "阶段异常控制",
+        "x": 2744,
+        "y": 5351.5,
+        "w": 1550,
+        "h": 434.5,
+        "points": [
+          {
+            "x": 2744,
+            "y": 5786
+          },
+          {
+            "x": 2914,
+            "y": 5786
+          },
+          {
+            "x": 4174,
+            "y": 5786
+          },
+          {
+            "x": 4174,
+            "y": 5351.5
+          },
+          {
+            "x": 4294,
+            "y": 5351.5
+          }
+        ],
+        "textBounds": {
+          "x": 3669,
+          "y": 5757,
+          "w": 134,
+          "h": 26
+        }
+      },
+      {
+        "id": "e33",
+        "edge": true,
+        "source": "prepare",
+        "target": "state",
+        "text": "",
+        "x": 2244,
+        "y": 5828,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 5828
+          },
+          {
+            "x": 2244,
+            "y": 5958
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e34",
+        "edge": true,
+        "source": "state",
+        "target": "archived",
+        "text": "废弃/归档",
+        "x": 1504,
+        "y": 6118,
+        "w": 240,
+        "h": 1,
+        "points": [
+          {
+            "x": 1744,
+            "y": 6118
+          },
+          {
+            "x": 1504,
+            "y": 6118
+          }
+        ],
+        "textBounds": {
+          "x": 1575,
+          "y": 6089,
+          "w": 97,
+          "h": 26
+        }
+      },
+      {
+        "id": "e35",
+        "edge": true,
+        "source": "state",
+        "target": "data",
+        "text": "可评价输入",
+        "x": 2244,
+        "y": 6278,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 6278
+          },
+          {
+            "x": 2244,
+            "y": 6408
+          }
+        ],
+        "textBounds": {
+          "x": 2188,
+          "y": 6314,
+          "w": 112,
+          "h": 26
+        }
+      },
+      {
+        "id": "e36",
+        "edge": true,
+        "source": "state",
+        "target": "drilling",
+        "text": "仅正钻",
+        "x": 2744,
+        "y": 6098,
+        "w": 370,
+        "h": 20,
+        "points": [
+          {
+            "x": 2744,
+            "y": 6118
+          },
+          {
+            "x": 2929,
+            "y": 6118
+          },
+          {
+            "x": 2929,
+            "y": 6098
+          },
+          {
+            "x": 3114,
+            "y": 6098
+          }
+        ],
+        "textBounds": {
+          "x": 2895,
+          "y": 6079,
+          "w": 68,
+          "h": 26
+        }
+      },
+      {
+        "id": "e37",
+        "edge": true,
+        "source": "data",
+        "target": "triggerwait",
+        "text": "未达条件",
+        "x": 1504,
+        "y": 6548,
+        "w": 240,
+        "h": 1,
+        "points": [
+          {
+            "x": 1744,
+            "y": 6548
+          },
+          {
+            "x": 1504,
+            "y": 6548
+          }
+        ],
+        "textBounds": {
+          "x": 1579,
+          "y": 6519,
+          "w": 90,
+          "h": 26
+        }
+      },
+      {
+        "id": "e38",
+        "edge": true,
+        "source": "data",
+        "target": "neighbors",
+        "text": "触发",
+        "x": 2244,
+        "y": 6688,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 6688
+          },
+          {
+            "x": 2244,
+            "y": 6818
+          }
+        ],
+        "textBounds": {
+          "x": 2221,
+          "y": 6724,
+          "w": 46,
+          "h": 26
+        }
+      },
+      {
+        "id": "e39",
+        "edge": true,
+        "source": "neighbors",
+        "target": "noneighbors",
+        "text": "无邻井",
+        "x": 1504,
+        "y": 6948,
+        "w": 240,
+        "h": 1,
+        "points": [
+          {
+            "x": 1744,
+            "y": 6948
+          },
+          {
+            "x": 1504,
+            "y": 6948
+          }
+        ],
+        "textBounds": {
+          "x": 1590,
+          "y": 6919,
+          "w": 68,
+          "h": 26
+        }
+      },
+      {
+        "id": "e40",
+        "edge": true,
+        "source": "neighbors",
+        "target": "scan",
+        "text": "有邻井",
+        "x": 2244,
+        "y": 7078,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 7078
+          },
+          {
+            "x": 2244,
+            "y": 7208
+          }
+        ],
+        "textBounds": {
+          "x": 2210,
+          "y": 7114,
+          "w": 68,
+          "h": 26
+        }
+      },
+      {
+        "id": "e41",
+        "edge": true,
+        "source": "scan",
+        "target": "shared",
+        "text": "",
+        "x": 2244,
+        "y": 7488,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 7488
+          },
+          {
+            "x": 2244,
+            "y": 7618
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e42",
+        "edge": true,
+        "source": "shared",
+        "target": "risk",
+        "text": "",
+        "x": 2244,
+        "y": 7908,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 7908
+          },
+          {
+            "x": 2244,
+            "y": 8038
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e43",
+        "edge": true,
+        "source": "risk",
+        "target": "fresh",
+        "text": "",
+        "x": 2244,
+        "y": 8318,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 8318
+          },
+          {
+            "x": 2244,
+            "y": 8448
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e44",
+        "edge": true,
+        "source": "actualresult",
+        "target": "dependency",
+        "text": "实钻结果就绪",
+        "x": 2744,
+        "y": 7719.5,
+        "w": 370,
+        "h": 1223.5,
+        "points": [
+          {
+            "x": 2744,
+            "y": 8943
+          },
+          {
+            "x": 2834,
+            "y": 8943
+          },
+          {
+            "x": 2834,
+            "y": 7719.5
+          },
+          {
+            "x": 3114,
+            "y": 7719.5
+          }
+        ],
+        "textBounds": {
+          "x": 2767,
+          "y": 8207,
+          "w": 134,
+          "h": 26
+        }
+      },
+      {
+        "id": "e45",
+        "edge": true,
+        "source": "fresh",
+        "target": "stale",
+        "text": "否",
+        "x": 1504,
+        "y": 8598,
+        "w": 240,
+        "h": 5,
+        "points": [
+          {
+            "x": 1744,
+            "y": 8598
+          },
+          {
+            "x": 1624,
+            "y": 8598
+          },
+          {
+            "x": 1624,
+            "y": 8603
+          },
+          {
+            "x": 1504,
+            "y": 8603
+          }
+        ],
+        "textBounds": {
+          "x": 1612,
+          "y": 8572,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e46",
+        "edge": true,
+        "source": "fresh",
+        "target": "actualresult",
+        "text": "是",
+        "x": 2244,
+        "y": 8748,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 8748
+          },
+          {
+            "x": 2244,
+            "y": 8878
+          }
+        ],
+        "textBounds": {
+          "x": 2232,
+          "y": 8784,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e47",
+        "edge": true,
+        "source": "actualresult",
+        "target": "replantrigger",
+        "text": "ACTUAL / DESIGN评价",
+        "x": 2244,
+        "y": 9138,
+        "w": 1,
+        "h": 230,
+        "points": [
+          {
+            "x": 2244,
+            "y": 9138
+          },
+          {
+            "x": 2244,
+            "y": 9368
+          }
+        ],
+        "textBounds": {
+          "x": 2126,
+          "y": 9224,
+          "w": 235,
+          "h": 26
+        }
+      },
+      {
+        "id": "e48",
+        "edge": true,
+        "source": "drilling",
+        "target": "modelvalid",
+        "text": "",
+        "x": 3564,
+        "y": 6238,
+        "w": 1,
+        "h": 170,
+        "points": [
+          {
+            "x": 3564,
+            "y": 6238
+          },
+          {
+            "x": 3564,
+            "y": 6408
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e49",
+        "edge": true,
+        "source": "modelvalid",
+        "target": "predictionfail",
+        "text": "否",
+        "x": 4014,
+        "y": 6548,
+        "w": 280,
+        "h": 5,
+        "points": [
+          {
+            "x": 4014,
+            "y": 6553
+          },
+          {
+            "x": 4154,
+            "y": 6553
+          },
+          {
+            "x": 4154,
+            "y": 6548
+          },
+          {
+            "x": 4294,
+            "y": 6548
+          }
+        ],
+        "textBounds": {
+          "x": 4142,
+          "y": 6521,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e50",
+        "edge": true,
+        "source": "modelvalid",
+        "target": "prediction",
+        "text": "是",
+        "x": 3564,
+        "y": 6698,
+        "w": 1,
+        "h": 120,
+        "points": [
+          {
+            "x": 3564,
+            "y": 6698
+          },
+          {
+            "x": 3564,
+            "y": 6818
+          }
+        ],
+        "textBounds": {
+          "x": 3552,
+          "y": 6729,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e51",
+        "edge": true,
+        "source": "prediction",
+        "target": "predicted",
+        "text": "",
+        "x": 3564,
+        "y": 7108,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 3564,
+            "y": 7108
+          },
+          {
+            "x": 3564,
+            "y": 7238
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e52",
+        "edge": true,
+        "source": "predicted",
+        "target": "dependency",
+        "text": "",
+        "x": 3564,
+        "y": 7498,
+        "w": 1,
+        "h": 120,
+        "points": [
+          {
+            "x": 3564,
+            "y": 7498
+          },
+          {
+            "x": 3564,
+            "y": 7618
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e53",
+        "edge": true,
+        "source": "dependency",
+        "target": "dependencywait",
+        "text": "否，延后250 ms",
+        "x": 4014,
+        "y": 7763,
+        "w": 280,
+        "h": 1,
+        "points": [
+          {
+            "x": 4014,
+            "y": 7763
+          },
+          {
+            "x": 4294,
+            "y": 7763
+          }
+        ],
+        "textBounds": {
+          "x": 4072,
+          "y": 7734,
+          "w": 163,
+          "h": 26
+        }
+      },
+      {
+        "id": "e54",
+        "edge": true,
+        "source": "dependency",
+        "target": "assessment",
+        "text": "是",
+        "x": 3564,
+        "y": 7908,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 3564,
+            "y": 7908
+          },
+          {
+            "x": 3564,
+            "y": 8038
+          }
+        ],
+        "textBounds": {
+          "x": 3552,
+          "y": 7944,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e55",
+        "edge": true,
+        "source": "assessment",
+        "target": "predscan",
+        "text": "",
+        "x": 3564,
+        "y": 8328,
+        "w": 1,
+        "h": 120,
+        "points": [
+          {
+            "x": 3564,
+            "y": 8328
+          },
+          {
+            "x": 3564,
+            "y": 8448
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e56",
+        "edge": true,
+        "source": "predscan",
+        "target": "predresult",
+        "text": "",
+        "x": 3564,
+        "y": 8738,
+        "w": 1,
+        "h": 140,
+        "points": [
+          {
+            "x": 3564,
+            "y": 8738
+          },
+          {
+            "x": 3564,
+            "y": 8878
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e57",
+        "edge": true,
+        "source": "predresult",
+        "target": "replantrigger",
+        "text": "PREDICTED / 偏离",
+        "x": 2744,
+        "y": 9138,
+        "w": 820,
+        "h": 390,
+        "points": [
+          {
+            "x": 3564,
+            "y": 9138
+          },
+          {
+            "x": 3564,
+            "y": 9268
+          },
+          {
+            "x": 2894,
+            "y": 9268
+          },
+          {
+            "x": 2894,
+            "y": 9528
+          },
+          {
+            "x": 2744,
+            "y": 9528
+          }
+        ],
+        "textBounds": {
+          "x": 2993,
+          "y": 9239,
+          "w": 192,
+          "h": 26
+        }
+      },
+      {
+        "id": "e58",
+        "edge": true,
+        "source": "drilling",
+        "target": "learning",
+        "text": "独立LEARNING",
+        "x": 3834,
+        "y": 5838,
+        "w": 1340,
+        "h": 2300,
+        "points": [
+          {
+            "x": 3834,
+            "y": 5958
+          },
+          {
+            "x": 3834,
+            "y": 5838
+          },
+          {
+            "x": 5174,
+            "y": 5838
+          },
+          {
+            "x": 5174,
+            "y": 8018
+          },
+          {
+            "x": 4694,
+            "y": 8018
+          },
+          {
+            "x": 4694,
+            "y": 8138
+          }
+        ],
+        "textBounds": {
+          "x": 5094,
+          "y": 6469,
+          "w": 159,
+          "h": 26
+        }
+      },
+      {
+        "id": "e59",
+        "edge": true,
+        "source": "prediction",
+        "target": "builtintrain",
+        "text": "模型内置训练策略",
+        "x": 4014,
+        "y": 6876,
+        "w": 280,
+        "h": 1787,
+        "points": [
+          {
+            "x": 4014,
+            "y": 6876
+          },
+          {
+            "x": 4134,
+            "y": 6876
+          },
+          {
+            "x": 4134,
+            "y": 8663
+          },
+          {
+            "x": 4294,
+            "y": 8663
+          }
+        ],
+        "textBounds": {
+          "x": 4045,
+          "y": 7761,
+          "w": 178,
+          "h": 26
+        }
+      },
+      {
+        "id": "e60",
+        "edge": true,
+        "source": "learning",
+        "target": "modelchange",
+        "text": "启用且验证通过",
+        "x": 5094,
+        "y": 8288,
+        "w": 60,
+        "h": 895,
+        "points": [
+          {
+            "x": 5094,
+            "y": 8288
+          },
+          {
+            "x": 5154,
+            "y": 8288
+          },
+          {
+            "x": 5154,
+            "y": 9183
+          },
+          {
+            "x": 5094,
+            "y": 9183
+          }
+        ],
+        "textBounds": {
+          "x": 5076,
+          "y": 8707,
+          "w": 156,
+          "h": 26
+        }
+      },
+      {
+        "id": "e61",
+        "edge": true,
+        "source": "builtintrain",
+        "target": "modelchange",
+        "text": "样本与验证达标",
+        "x": 4694,
+        "y": 8918,
+        "w": 1,
+        "h": 140,
+        "points": [
+          {
+            "x": 4694,
+            "y": 8918
+          },
+          {
+            "x": 4694,
+            "y": 9058
+          }
+        ],
+        "textBounds": {
+          "x": 4616,
+          "y": 8959,
+          "w": 156,
+          "h": 26
+        }
+      },
+      {
+        "id": "e62",
+        "edge": true,
+        "source": "replantrigger",
+        "target": "skipplan",
+        "text": "否",
+        "x": 1504,
+        "y": 9528,
+        "w": 240,
+        "h": 1,
+        "points": [
+          {
+            "x": 1744,
+            "y": 9528
+          },
+          {
+            "x": 1504,
+            "y": 9528
+          }
+        ],
+        "textBounds": {
+          "x": 1612,
+          "y": 9499,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e63",
+        "edge": true,
+        "source": "replantrigger",
+        "target": "inputs",
+        "text": "是",
+        "x": 2244,
+        "y": 9688,
+        "w": 1,
+        "h": 140,
+        "points": [
+          {
+            "x": 2244,
+            "y": 9688
+          },
+          {
+            "x": 2244,
+            "y": 9828
+          }
+        ],
+        "textBounds": {
+          "x": 2232,
+          "y": 9729,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e64",
+        "edge": true,
+        "source": "inputs",
+        "target": "targetwait",
+        "text": "资料不足",
+        "x": 2744,
+        "y": 9953,
+        "w": 370,
+        "h": 15,
+        "points": [
+          {
+            "x": 2744,
+            "y": 9968
+          },
+          {
+            "x": 2929,
+            "y": 9968
+          },
+          {
+            "x": 2929,
+            "y": 9953
+          },
+          {
+            "x": 3114,
+            "y": 9953
+          }
+        ],
+        "textBounds": {
+          "x": 2884,
+          "y": 9931,
+          "w": 90,
+          "h": 26
+        }
+      },
+      {
+        "id": "e65",
+        "edge": true,
+        "source": "inputs",
+        "target": "scene",
+        "text": "输入完备",
+        "x": 2244,
+        "y": 10108,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 10108
+          },
+          {
+            "x": 2244,
+            "y": 10238
+          }
+        ],
+        "textBounds": {
+          "x": 2199,
+          "y": 10144,
+          "w": 90,
+          "h": 26
+        }
+      },
+      {
+        "id": "e66",
+        "edge": true,
+        "source": "scene",
+        "target": "scenewait",
+        "text": "无需调整/等待",
+        "x": 2744,
+        "y": 10368,
+        "w": 370,
+        "h": 20,
+        "points": [
+          {
+            "x": 2744,
+            "y": 10388
+          },
+          {
+            "x": 2929,
+            "y": 10388
+          },
+          {
+            "x": 2929,
+            "y": 10368
+          },
+          {
+            "x": 3114,
+            "y": 10368
+          }
+        ],
+        "textBounds": {
+          "x": 2858,
+          "y": 10349,
+          "w": 141,
+          "h": 26
+        }
+      },
+      {
+        "id": "e67",
+        "edge": true,
+        "source": "scene",
+        "target": "segments",
+        "text": "COLLISION / DEVIATION",
+        "x": 2244,
+        "y": 10538,
+        "w": 1,
+        "h": 140,
+        "points": [
+          {
+            "x": 2244,
+            "y": 10538
+          },
+          {
+            "x": 2244,
+            "y": 10678
+          }
+        ],
+        "textBounds": {
+          "x": 2116,
+          "y": 10579,
+          "w": 255,
+          "h": 26
+        }
+      },
+      {
+        "id": "e68",
+        "edge": true,
+        "source": "segments",
+        "target": "surface",
+        "text": "设计井边界说明",
+        "x": 2744,
+        "y": 10768,
+        "w": 370,
+        "h": 3,
+        "points": [
+          {
+            "x": 2744,
+            "y": 10771
+          },
+          {
+            "x": 2894,
+            "y": 10771
+          },
+          {
+            "x": 2894,
+            "y": 10768
+          },
+          {
+            "x": 3114,
+            "y": 10768
+          }
+        ],
+        "textBounds": {
+          "x": 2850,
+          "y": 10739,
+          "w": 156,
+          "h": 26
+        }
+      },
+      {
+        "id": "e69",
+        "edge": true,
+        "source": "segments",
+        "target": "constraints",
+        "text": "",
+        "x": 2244,
+        "y": 10988,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 10988
+          },
+          {
+            "x": 2244,
+            "y": 11118
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e70",
+        "edge": true,
+        "source": "constraints",
+        "target": "targetoptions",
+        "text": "配置二选一",
+        "x": 2744,
+        "y": 11278,
+        "w": 370,
+        "h": 10,
+        "points": [
+          {
+            "x": 2744,
+            "y": 11278
+          },
+          {
+            "x": 2929,
+            "y": 11278
+          },
+          {
+            "x": 2929,
+            "y": 11288
+          },
+          {
+            "x": 3114,
+            "y": 11288
+          }
+        ],
+        "textBounds": {
+          "x": 2873,
+          "y": 11254,
+          "w": 112,
+          "h": 26
+        }
+      },
+      {
+        "id": "e71",
+        "edge": true,
+        "source": "constraints",
+        "target": "solver",
+        "text": "",
+        "x": 2244,
+        "y": 11438,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 11438
+          },
+          {
+            "x": 2244,
+            "y": 11568
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e72",
+        "edge": true,
+        "source": "solver",
+        "target": "initialization",
+        "text": "初值/采样设置",
+        "x": 2744,
+        "y": 11723,
+        "w": 370,
+        "h": 10,
+        "points": [
+          {
+            "x": 2744,
+            "y": 11723
+          },
+          {
+            "x": 2929,
+            "y": 11723
+          },
+          {
+            "x": 2929,
+            "y": 11733
+          },
+          {
+            "x": 3114,
+            "y": 11733
+          }
+        ],
+        "textBounds": {
+          "x": 2858,
+          "y": 11699,
+          "w": 141,
+          "h": 26
+        }
+      },
+      {
+        "id": "e73",
+        "edge": true,
+        "source": "solver",
+        "target": "audit",
+        "text": "",
+        "x": 2244,
+        "y": 11878,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 11878
+          },
+          {
+            "x": 2244,
+            "y": 12008
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e74",
+        "edge": true,
+        "source": "audit",
+        "target": "nosolution",
+        "text": "否",
+        "x": 2744,
+        "y": 12158,
+        "w": 370,
+        "h": 5,
+        "points": [
+          {
+            "x": 2744,
+            "y": 12158
+          },
+          {
+            "x": 2929,
+            "y": 12158
+          },
+          {
+            "x": 2929,
+            "y": 12163
+          },
+          {
+            "x": 3114,
+            "y": 12163
+          }
+        ],
+        "textBounds": {
+          "x": 2917,
+          "y": 12132,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e75",
+        "edge": true,
+        "source": "audit",
+        "target": "proposal",
+        "text": "是",
+        "x": 2244,
+        "y": 12308,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 12308
+          },
+          {
+            "x": 2244,
+            "y": 12438
+          }
+        ],
+        "textBounds": {
+          "x": 2232,
+          "y": 12344,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e76",
+        "edge": true,
+        "source": "proposal",
+        "target": "publish",
+        "text": "",
+        "x": 2244,
+        "y": 12708,
+        "w": 1,
+        "h": 140,
+        "points": [
+          {
+            "x": 2244,
+            "y": 12708
+          },
+          {
+            "x": 2244,
+            "y": 12848
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e77",
+        "edge": true,
+        "source": "skipplan",
+        "target": "publish",
+        "text": "已有结果继续发布",
+        "x": 1139,
+        "y": 9648,
+        "w": 605,
+        "h": 3340,
+        "points": [
+          {
+            "x": 1139,
+            "y": 9648
+          },
+          {
+            "x": 1139,
+            "y": 12648
+          },
+          {
+            "x": 1594,
+            "y": 12648
+          },
+          {
+            "x": 1594,
+            "y": 12988
+          },
+          {
+            "x": 1744,
+            "y": 12988
+          }
+        ],
+        "textBounds": {
+          "x": 1050,
+          "y": 11592,
+          "w": 178,
+          "h": 26
+        }
+      },
+      {
+        "id": "e78",
+        "edge": true,
+        "source": "publish",
+        "target": "notify",
+        "text": "",
+        "x": 2244,
+        "y": 13128,
+        "w": 1,
+        "h": 140,
+        "points": [
+          {
+            "x": 2244,
+            "y": 13128
+          },
+          {
+            "x": 2244,
+            "y": 13268
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e79",
+        "edge": true,
+        "source": "notify",
+        "target": "quiet",
+        "text": "否",
+        "x": 1504,
+        "y": 13418,
+        "w": 240,
+        "h": 1,
+        "points": [
+          {
+            "x": 1744,
+            "y": 13418
+          },
+          {
+            "x": 1504,
+            "y": 13418
+          }
+        ],
+        "textBounds": {
+          "x": 1612,
+          "y": 13389,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e80",
+        "edge": true,
+        "source": "notify",
+        "target": "alarm",
+        "text": "是",
+        "x": 2244,
+        "y": 13568,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 13568
+          },
+          {
+            "x": 2244,
+            "y": 13698
+          }
+        ],
+        "textBounds": {
+          "x": 2232,
+          "y": 13604,
+          "w": 24,
+          "h": 26
+        }
+      },
+      {
+        "id": "e81",
+        "edge": true,
+        "source": "alarm",
+        "target": "sse",
+        "text": "",
+        "x": 2244,
+        "y": 13948,
+        "w": 1,
+        "h": 140,
+        "points": [
+          {
+            "x": 2244,
+            "y": 13948
+          },
+          {
+            "x": 2244,
+            "y": 14088
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "e82",
+        "edge": true,
+        "source": "quiet",
+        "target": "sse",
+        "text": "仅结果变更",
+        "x": 1139,
+        "y": 13538,
+        "w": 705,
+        "h": 685,
+        "points": [
+          {
+            "x": 1139,
+            "y": 13538
+          },
+          {
+            "x": 1139,
+            "y": 14223
+          },
+          {
+            "x": 1844,
+            "y": 14223
+          }
+        ],
+        "textBounds": {
+          "x": 1093,
+          "y": 14194,
+          "w": 112,
+          "h": 26
+        }
+      },
+      {
+        "id": "e83",
+        "edge": true,
+        "source": "sse",
+        "target": "transportfail",
+        "text": "断线/鉴权失败",
+        "x": 2644,
+        "y": 14223,
+        "w": 470,
+        "h": 10,
+        "points": [
+          {
+            "x": 2644,
+            "y": 14223
+          },
+          {
+            "x": 2929,
+            "y": 14223
+          },
+          {
+            "x": 2929,
+            "y": 14233
+          },
+          {
+            "x": 3114,
+            "y": 14233
+          }
+        ],
+        "textBounds": {
+          "x": 2813,
+          "y": 14194,
+          "w": 141,
+          "h": 26
+        }
+      },
+      {
+        "id": "e84",
+        "edge": true,
+        "source": "sse",
+        "target": "views",
+        "text": "有效变更",
+        "x": 2244,
+        "y": 14358,
+        "w": 1,
+        "h": 140,
+        "points": [
+          {
+            "x": 2244,
+            "y": 14358
+          },
+          {
+            "x": 2244,
+            "y": 14498
+          }
+        ],
+        "textBounds": {
+          "x": 2199,
+          "y": 14399,
+          "w": 90,
+          "h": 26
+        }
+      },
+      {
+        "id": "e85",
+        "edge": true,
+        "source": "views",
+        "target": "end",
+        "text": "",
+        "x": 2244,
+        "y": 14798,
+        "w": 1,
+        "h": 130,
+        "points": [
+          {
+            "x": 2244,
+            "y": 14798
+          },
+          {
+            "x": 2244,
+            "y": 14928
+          }
+        ],
+        "textBounds": null
+      }
+    ]
+  },
+  "system-complete-sequence": {
+    "svgBytes": 118157,
+    "cells": [
+      {
+        "id": "frame6",
+        "edge": false,
+        "text": "alt [TCP接入故障；条件分支不计入成功样本耗时]",
+        "x": 1094,
+        "y": 12656,
+        "w": 5580,
+        "h": 1516,
+        "textBounds": {
+          "x": 1112,
+          "y": 12673,
+          "w": 54,
+          "h": 331
+        }
+      },
+      {
+        "id": "frame5",
+        "edge": false,
+        "text": "opt [结果发布与通知：只处理当前兼容版本；ACTUAL报警，DESIGN/PREDICTED提示]",
+        "x": 1094,
+        "y": 11318,
+        "w": 5580,
+        "h": 1238,
+        "textBounds": {
+          "x": 1112,
+          "y": 11335,
+          "w": 227,
+          "h": 166
+        }
+      },
+      {
+        "id": "frame4",
+        "edge": false,
+        "text": "loop [正式事件处理；新输入合并至最新版本，未改变输入复用；COLLISION_REPAIR单独补评]",
+        "x": 1094,
+        "y": 4950,
+        "w": 5580,
+        "h": 6268,
+        "textBounds": {
+          "x": 1112,
+          "y": 4967,
+          "w": 223,
+          "h": 166
+        }
+      },
+      {
+        "id": "frame3",
+        "edge": false,
+        "text": "alt [正钻且风险≥ORANGE或启用偏离超限；连续1次、LEVEL、冷却30 s]",
+        "x": 1094,
+        "y": 8770,
+        "w": 5580,
+        "h": 2138,
+        "textBounds": {
+          "x": 1112,
+          "y": 8787,
+          "w": 114,
+          "h": 221
+        }
+      },
+      {
+        "id": "frame2",
+        "edge": false,
+        "text": "par [DRILLING且非COLLISION_REPAIR：以下各operand并发；按分支内时间戳读取]",
+        "x": 1094,
+        "y": 6030,
+        "w": 5580,
+        "h": 2182,
+        "textBounds": {
+          "x": 1112,
+          "y": 6047,
+          "w": 246,
+          "h": 110
+        }
+      },
+      {
+        "id": "frame1",
+        "edge": false,
+        "text": "opt [正式变更／页面自动补评事件；按各自条件发生，非本次成功路径的累计耗时]",
+        "x": 1094,
+        "y": 4196,
+        "w": 5580,
+        "h": 654,
+        "textBounds": {
+          "x": 1112,
+          "y": 4213,
+          "w": 46,
+          "h": 552
+        }
+      },
+      {
+        "id": "frame0",
+        "edge": false,
+        "text": "alt [实时连接器：已绑定、授权有效、存在ACTUAL基线]",
+        "x": 1094,
+        "y": 1168,
+        "w": 5580,
+        "h": 2928,
+        "textBounds": {
+          "x": 1112,
+          "y": 1185,
+          "w": 95,
+          "h": 193
+        }
+      },
+      {
+        "id": "life11",
+        "edge": true,
+        "text": "",
+        "x": 6441.5,
+        "y": 938,
+        "w": 1,
+        "h": 13524,
+        "points": [
+          {
+            "x": 6441.5,
+            "y": 938
+          },
+          {
+            "x": 6441.5,
+            "y": 14462
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "life10",
+        "edge": true,
+        "text": "",
+        "x": 5976.5,
+        "y": 938,
+        "w": 1,
+        "h": 13524,
+        "points": [
+          {
+            "x": 5976.5,
+            "y": 938
+          },
+          {
+            "x": 5976.5,
+            "y": 14462
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "life9",
+        "edge": true,
+        "text": "",
+        "x": 5511.5,
+        "y": 938,
+        "w": 1,
+        "h": 13524,
+        "points": [
+          {
+            "x": 5511.5,
+            "y": 938
+          },
+          {
+            "x": 5511.5,
+            "y": 14462
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "life8",
+        "edge": true,
+        "text": "",
+        "x": 5046.5,
+        "y": 938,
+        "w": 1,
+        "h": 13524,
+        "points": [
+          {
+            "x": 5046.5,
+            "y": 938
+          },
+          {
+            "x": 5046.5,
+            "y": 14462
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "life7",
+        "edge": true,
+        "text": "",
+        "x": 4581.5,
+        "y": 938,
+        "w": 1,
+        "h": 13524,
+        "points": [
+          {
+            "x": 4581.5,
+            "y": 938
+          },
+          {
+            "x": 4581.5,
+            "y": 14462
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "life6",
+        "edge": true,
+        "text": "",
+        "x": 4116.5,
+        "y": 938,
+        "w": 1,
+        "h": 13524,
+        "points": [
+          {
+            "x": 4116.5,
+            "y": 938
+          },
+          {
+            "x": 4116.5,
+            "y": 14462
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "life5",
+        "edge": true,
+        "text": "",
+        "x": 3651.5,
+        "y": 938,
+        "w": 1,
+        "h": 13524,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 938
+          },
+          {
+            "x": 3651.5,
+            "y": 14462
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "life4",
+        "edge": true,
+        "text": "",
+        "x": 3186.5,
+        "y": 938,
+        "w": 1,
+        "h": 13524,
+        "points": [
+          {
+            "x": 3186.5,
+            "y": 938
+          },
+          {
+            "x": 3186.5,
+            "y": 14462
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "life3",
+        "edge": true,
+        "text": "",
+        "x": 2721.5,
+        "y": 938,
+        "w": 1,
+        "h": 13524,
+        "points": [
+          {
+            "x": 2721.5,
+            "y": 938
+          },
+          {
+            "x": 2721.5,
+            "y": 14462
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "life2",
+        "edge": true,
+        "text": "",
+        "x": 2256.5,
+        "y": 938,
+        "w": 1,
+        "h": 13524,
+        "points": [
+          {
+            "x": 2256.5,
+            "y": 938
+          },
+          {
+            "x": 2256.5,
+            "y": 14462
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "life1",
+        "edge": true,
+        "text": "",
+        "x": 1791.5,
+        "y": 938,
+        "w": 1,
+        "h": 13524,
+        "points": [
+          {
+            "x": 1791.5,
+            "y": 938
+          },
+          {
+            "x": 1791.5,
+            "y": 14462
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "life0",
+        "edge": true,
+        "text": "",
+        "x": 1326.5,
+        "y": 938,
+        "w": 1,
+        "h": 13524,
+        "points": [
+          {
+            "x": 1326.5,
+            "y": 938
+          },
+          {
+            "x": 1326.5,
+            "y": 14462
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "title",
+        "edge": false,
+        "text": "realtime-drilling-engineering-system｜系统完整自动处理时序",
+        "x": 1094,
+        "y": 548,
+        "w": 5580,
+        "h": 100,
+        "textBounds": {
+          "x": 3374,
+          "y": 575,
+          "w": 1020,
+          "h": 46
+        }
+      },
+      {
+        "id": "legend",
+        "edge": false,
+        "text": "时间向下；实线调用/消息，虚线返回/生命线；alt/opt/par为条件/可选/并行。\n带时间戳的主路径来自2026-12-05 11:17实测；其他分支仅表示已实现逻辑，未实测处不填耗时。",
+        "x": 1094,
+        "y": 658,
+        "w": 5580,
+        "h": 100,
+        "textBounds": {
+          "x": 3348.5,
+          "y": 678,
+          "w": 1071,
+          "h": 60
+        }
+      },
+      {
+        "id": "p0",
+        "edge": false,
+        "text": "WITS_TCP / WITS0",
+        "x": 1111.5,
+        "y": 798,
+        "w": 430,
+        "h": 140,
+        "textBounds": {
+          "x": 1224,
+          "y": 854,
+          "w": 205,
+          "h": 28
+        }
+      },
+      {
+        "id": "p1",
+        "edge": false,
+        "text": "ConnectorCenter\nController",
+        "x": 1576.5,
+        "y": 798,
+        "w": 430,
+        "h": 140,
+        "textBounds": {
+          "x": 1704,
+          "y": 840.5,
+          "w": 175,
+          "h": 55
+        }
+      },
+      {
+        "id": "p2",
+        "edge": false,
+        "text": "source_inspection",
+        "x": 2041.5,
+        "y": 798,
+        "w": 430,
+        "h": 140,
+        "textBounds": {
+          "x": 2164,
+          "y": 854,
+          "w": 185,
+          "h": 28
+        }
+      },
+      {
+        "id": "p3",
+        "edge": false,
+        "text": "AlgorithmGateway\nController",
+        "x": 2506.5,
+        "y": 798,
+        "w": 430,
+        "h": 140,
+        "textBounds": {
+          "x": 2627.5,
+          "y": 840.5,
+          "w": 188,
+          "h": 55
+        }
+      },
+      {
+        "id": "p4",
+        "edge": false,
+        "text": "drilling_survey_version\ndrilling_automation_event\n结果与快照表",
+        "x": 2971.5,
+        "y": 798,
+        "w": 430,
+        "h": 140,
+        "textBounds": {
+          "x": 3055.5,
+          "y": 826.5,
+          "w": 262,
+          "h": 83
+        }
+      },
+      {
+        "id": "p5",
+        "edge": false,
+        "text": "AutomationCoordinator",
+        "x": 3436.5,
+        "y": 798,
+        "w": 430,
+        "h": 140,
+        "textBounds": {
+          "x": 3533,
+          "y": 854,
+          "w": 237,
+          "h": 28
+        }
+      },
+      {
+        "id": "p6",
+        "edge": false,
+        "text": "AutomationInputs",
+        "x": 3901.5,
+        "y": 798,
+        "w": 430,
+        "h": 140,
+        "textBounds": {
+          "x": 4027,
+          "y": 854,
+          "w": 179,
+          "h": 28
+        }
+      },
+      {
+        "id": "p7",
+        "edge": false,
+        "text": "NativeEngineSupport",
+        "x": 4366.5,
+        "y": 798,
+        "w": 430,
+        "h": 140,
+        "textBounds": {
+          "x": 4473,
+          "y": 854,
+          "w": 217,
+          "h": 28
+        }
+      },
+      {
+        "id": "p8",
+        "edge": false,
+        "text": "BuiltinAttitudeService",
+        "x": 4831.5,
+        "y": 798,
+        "w": 430,
+        "h": 140,
+        "textBounds": {
+          "x": 4938,
+          "y": 854,
+          "w": 217,
+          "h": 28
+        }
+      },
+      {
+        "id": "p9",
+        "edge": false,
+        "text": "IncrementalLearning\nService",
+        "x": 5296.5,
+        "y": 798,
+        "w": 430,
+        "h": 140,
+        "textBounds": {
+          "x": 5406.5,
+          "y": 840.5,
+          "w": 210,
+          "h": 55
+        }
+      },
+      {
+        "id": "p10",
+        "edge": false,
+        "text": "AutomationEventStream",
+        "x": 5761.5,
+        "y": 798,
+        "w": 430,
+        "h": 140,
+        "textBounds": {
+          "x": 5852,
+          "y": 854,
+          "w": 249,
+          "h": 28
+        }
+      },
+      {
+        "id": "p11",
+        "edge": false,
+        "text": "useLiveDrilling",
+        "x": 6226.5,
+        "y": 798,
+        "w": 430,
+        "h": 140,
+        "textBounds": {
+          "x": 6366.5,
+          "y": 854,
+          "w": 150,
+          "h": 28
+        }
+      },
+      {
+        "id": "m0",
+        "edge": true,
+        "text": "11:17:02.637 接收WITS0测点；输入\nMD1234.257111 m",
+        "x": 1326.5,
+        "y": 1318,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 1326.5,
+            "y": 1318
+          },
+          {
+            "x": 1791.5,
+            "y": 1318
+          }
+        ],
+        "textBounds": {
+          "x": 1381,
+          "y": 1245,
+          "w": 357,
+          "h": 51.35711669921875
+        }
+      },
+      {
+        "id": "m1a",
+        "edge": true,
+        "text": "pollEnabled：1000 ms检查；\npollSeconds=1 s；8线程/队列128；同\n连接器防重入",
+        "x": 1791.5,
+        "y": 1477,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 1791.5,
+            "y": 1477
+          },
+          {
+            "x": 1921.5,
+            "y": 1477
+          }
+        ],
+        "textBounds": {
+          "x": 1669,
+          "y": 1377,
+          "w": 374,
+          "h": 77.35711669921875
+        }
+      },
+      {
+        "id": "m1b",
+        "edge": true,
+        "text": "",
+        "x": 1921.5,
+        "y": 1477,
+        "w": 1,
+        "h": 50,
+        "points": [
+          {
+            "x": 1921.5,
+            "y": 1477
+          },
+          {
+            "x": 1921.5,
+            "y": 1527
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m1c",
+        "edge": true,
+        "text": "",
+        "x": 1791.5,
+        "y": 1527,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 1921.5,
+            "y": 1527
+          },
+          {
+            "x": 1791.5,
+            "y": 1527
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m2",
+        "edge": true,
+        "text": "/internal/connectors/read：batchSize500；传输超时5 s；已有pendingRecords时不重复读取",
+        "x": 1791.5,
+        "y": 1662,
+        "w": 2790,
+        "h": 1,
+        "points": [
+          {
+            "x": 1791.5,
+            "y": 1662
+          },
+          {
+            "x": 4581.5,
+            "y": 1662
+          }
+        ],
+        "textBounds": {
+          "x": 2737,
+          "y": 1616,
+          "w": 898,
+          "h": 25.357177734375
+        }
+      },
+      {
+        "id": "m3",
+        "edge": true,
+        "text": "协议记录、下一游标；解码与持久收件箱合计155.717125 ms",
+        "x": 1791.5,
+        "y": 1812,
+        "w": 2790,
+        "h": 1,
+        "points": [
+          {
+            "x": 4581.5,
+            "y": 1812
+          },
+          {
+            "x": 1791.5,
+            "y": 1812
+          }
+        ],
+        "textBounds": {
+          "x": 2889,
+          "y": 1766,
+          "w": 594,
+          "h": 25.357177734375
+        }
+      },
+      {
+        "id": "m4",
+        "edge": true,
+        "text": "先存pendingRecords / nextCursor；成功前不推进正式游标",
+        "x": 1791.5,
+        "y": 1962,
+        "w": 1395,
+        "h": 1,
+        "points": [
+          {
+            "x": 1791.5,
+            "y": 1962
+          },
+          {
+            "x": 3186.5,
+            "y": 1962
+          }
+        ],
+        "textBounds": {
+          "x": 2202,
+          "y": 1916,
+          "w": 575,
+          "h": 25.357177734375
+        }
+      },
+      {
+        "id": "m5",
+        "edge": true,
+        "text": "ingestConnectorBatch：绑定field/well/wellbore；事务接入",
+        "x": 1791.5,
+        "y": 2112,
+        "w": 930,
+        "h": 1,
+        "points": [
+          {
+            "x": 1791.5,
+            "y": 2112
+          },
+          {
+            "x": 2721.5,
+            "y": 2112
+          }
+        ],
+        "textBounds": {
+          "x": 1973,
+          "y": 2066,
+          "w": 567,
+          "h": 25.357177734375
+        }
+      },
+      {
+        "id": "m6",
+        "edge": true,
+        "text": "gridRecords：仅新增点单位/北向归一；缺收敛角/磁偏角拒绝；本地2.729375 ms",
+        "x": 2721.5,
+        "y": 2262,
+        "w": 1860,
+        "h": 1,
+        "points": [
+          {
+            "x": 2721.5,
+            "y": 2262
+          },
+          {
+            "x": 4581.5,
+            "y": 2262
+          }
+        ],
+        "textBounds": {
+          "x": 3257,
+          "y": 2216,
+          "w": 789,
+          "h": 25.357177734375
+        }
+      },
+      {
+        "id": "m7",
+        "edge": true,
+        "text": "同基准新增点；归一往返12.845458 ms，包含本地归一",
+        "x": 2721.5,
+        "y": 2412,
+        "w": 1860,
+        "h": 1,
+        "points": [
+          {
+            "x": 4581.5,
+            "y": 2412
+          },
+          {
+            "x": 2721.5,
+            "y": 2412
+          }
+        ],
+        "textBounds": {
+          "x": 3382,
+          "y": 2366,
+          "w": 538,
+          "h": 25.357177734375
+        }
+      },
+      {
+        "id": "m8a",
+        "edge": true,
+        "text": "RealtimeIngestor：有限数/MD/INC/AZI\n；去重3.633250 ms；同MD跨源≤1000 ms\n；乱序窗口3 m",
+        "x": 2721.5,
+        "y": 2571,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 2721.5,
+            "y": 2571
+          },
+          {
+            "x": 2851.5,
+            "y": 2571
+          }
+        ],
+        "textBounds": {
+          "x": 2579,
+          "y": 2471,
+          "w": 414,
+          "h": 77.3570556640625
+        }
+      },
+      {
+        "id": "m8b",
+        "edge": true,
+        "text": "",
+        "x": 2851.5,
+        "y": 2571,
+        "w": 1,
+        "h": 50,
+        "points": [
+          {
+            "x": 2851.5,
+            "y": 2571
+          },
+          {
+            "x": 2851.5,
+            "y": 2621
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m8c",
+        "edge": true,
+        "text": "",
+        "x": 2721.5,
+        "y": 2621,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 2851.5,
+            "y": 2621
+          },
+          {
+            "x": 2721.5,
+            "y": 2621
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m9",
+        "edge": true,
+        "text": "persistRealtimeSurvey /\nreduce_trajectory：最小曲率；\nACTUAL1247＋parent/head＋\nVERSION_CHANGED同事务；233.556875 ms",
+        "x": 2721.5,
+        "y": 2788,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 2721.5,
+            "y": 2788
+          },
+          {
+            "x": 3186.5,
+            "y": 2788
+          }
+        ],
+        "textBounds": {
+          "x": 2723,
+          "y": 2661,
+          "w": 463,
+          "h": 103.357177734375
+        }
+      },
+      {
+        "id": "m10",
+        "edge": true,
+        "text": "提交成功；11:17:02.884正式事件。网关\n总262.509792 ms（含版本事务）",
+        "x": 2721.5,
+        "y": 2938,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 3186.5,
+            "y": 2938
+          },
+          {
+            "x": 2721.5,
+            "y": 2938
+          }
+        ],
+        "textBounds": {
+          "x": 2757,
+          "y": 2865,
+          "w": 393,
+          "h": 51.357177734375
+        }
+      },
+      {
+        "id": "m11",
+        "edge": true,
+        "text": "成功后提交消费游标；连接器总444.263208 ms；无有效变更不发假版本",
+        "x": 1791.5,
+        "y": 3088,
+        "w": 930,
+        "h": 1,
+        "points": [
+          {
+            "x": 2721.5,
+            "y": 3088
+          },
+          {
+            "x": 1791.5,
+            "y": 3088
+          }
+        ],
+        "textBounds": {
+          "x": 1904,
+          "y": 3042,
+          "w": 704,
+          "h": 25.357177734375
+        }
+      },
+      {
+        "id": "operand2635",
+        "edge": true,
+        "text": "",
+        "x": 1094,
+        "y": 3183,
+        "w": 5580,
+        "h": 1,
+        "points": [
+          {
+            "x": 1094,
+            "y": 3183
+          },
+          {
+            "x": 6674,
+            "y": 3183
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "operandlabel2635",
+        "edge": false,
+        "text": "else [离线资料入口：不属于连接器轮询；处理耗时未实测]",
+        "x": 1124,
+        "y": 3193,
+        "w": 5520,
+        "h": 75,
+        "textBounds": {
+          "x": 1142,
+          "y": 3216.5,
+          "w": 590,
+          "h": 28
+        }
+      },
+      {
+        "id": "m12a",
+        "edge": true,
+        "text": "inspect_in_worker：识别/表格提取/映\n射/单位/质检；默认2进程［1～4］；最\n多4待执行；20作业回收",
+        "x": 2256.5,
+        "y": 3447,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 2256.5,
+            "y": 3447
+          },
+          {
+            "x": 2386.5,
+            "y": 3447
+          }
+        ],
+        "textBounds": {
+          "x": 2136,
+          "y": 3347,
+          "w": 370,
+          "h": 77.357177734375
+        }
+      },
+      {
+        "id": "m12b",
+        "edge": true,
+        "text": "",
+        "x": 2386.5,
+        "y": 3447,
+        "w": 1,
+        "h": 50,
+        "points": [
+          {
+            "x": 2386.5,
+            "y": 3447
+          },
+          {
+            "x": 2386.5,
+            "y": 3497
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m12c",
+        "edge": true,
+        "text": "",
+        "x": 2256.5,
+        "y": 3497,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 2386.5,
+            "y": 3497
+          },
+          {
+            "x": 2256.5,
+            "y": 3497
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "note133024",
+        "edge": false,
+        "text": "来源、层级或基准不明确 → 等待确认并停止正式发布。以下发布以资料已确认作为前置条件，不表示系统会自动代替确认。",
+        "x": 1134,
+        "y": 3572,
+        "w": 5500,
+        "h": 110,
+        "textBounds": {
+          "x": 3256.5,
+          "y": 3613,
+          "w": 1255,
+          "h": 28
+        }
+      },
+      {
+        "id": "m13",
+        "edge": true,
+        "text": "已确认DESIGN / ACTUAL资料请求正式发\n布；仅解析成功不足以发布",
+        "x": 2256.5,
+        "y": 3862,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 2256.5,
+            "y": 3862
+          },
+          {
+            "x": 2721.5,
+            "y": 3862
+          }
+        ],
+        "textBounds": {
+          "x": 2284,
+          "y": 3789,
+          "w": 411,
+          "h": 51.357177734375
+        }
+      },
+      {
+        "id": "m14",
+        "edge": true,
+        "text": "不可变正式版本＋head＋\nAutomationOutbox，同事务提交；后续与\n实时入口共用自动处理",
+        "x": 2721.5,
+        "y": 4016,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 2721.5,
+            "y": 4016
+          },
+          {
+            "x": 3186.5,
+            "y": 4016
+          }
+        ],
+        "textBounds": {
+          "x": 2752,
+          "y": 3916,
+          "w": 405,
+          "h": 77.357177734375
+        }
+      },
+      {
+        "id": "m15a",
+        "edge": true,
+        "text": "CONFIG_CHANGED / SCOPE_CHANGED /\nSTARTUP；MODEL_CHANGED /\nNEIGHBORS_CHANGED按配置映射",
+        "x": 3651.5,
+        "y": 4355,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 4355
+          },
+          {
+            "x": 3781.5,
+            "y": 4355
+          }
+        ],
+        "textBounds": {
+          "x": 3496,
+          "y": 4255,
+          "w": 441,
+          "h": 77.357177734375
+        }
+      },
+      {
+        "id": "m15b",
+        "edge": true,
+        "text": "",
+        "x": 3781.5,
+        "y": 4355,
+        "w": 1,
+        "h": 50,
+        "points": [
+          {
+            "x": 3781.5,
+            "y": 4355
+          },
+          {
+            "x": 3781.5,
+            "y": 4405
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m15c",
+        "edge": true,
+        "text": "",
+        "x": 3651.5,
+        "y": 4405,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 3781.5,
+            "y": 4405
+          },
+          {
+            "x": 3651.5,
+            "y": 4405
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m16",
+        "edge": true,
+        "text": "ensureCollision → COLLISION_REPAIR：同井Promise复用，范围/完整配置/规则幂等；仅PREPARE/COLLISION",
+        "x": 3651.5,
+        "y": 4540,
+        "w": 2790,
+        "h": 1,
+        "points": [
+          {
+            "x": 6441.5,
+            "y": 4540
+          },
+          {
+            "x": 3651.5,
+            "y": 4540
+          }
+        ],
+        "textBounds": {
+          "x": 4490,
+          "y": 4494,
+          "w": 1113,
+          "h": 25.35693359375
+        }
+      },
+      {
+        "id": "note174082",
+        "edge": false,
+        "text": "补评独立历史样本：10:52:02.410事件 → 06.922结果，4.512365 s；9邻井。不是与11:17 TCP样本相连的时间，不累加。",
+        "x": 1134,
+        "y": 4630,
+        "w": 5500,
+        "h": 110,
+        "textBounds": {
+          "x": 3267,
+          "y": 4671,
+          "w": 1234,
+          "h": 28
+        }
+      },
+      {
+        "id": "m17",
+        "edge": true,
+        "text": "VERSION_CHANGED：200 ms调度/合并；\nreconcile1000 ms；启用及触发开关校验",
+        "x": 3186.5,
+        "y": 5100,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 3186.5,
+            "y": 5100
+          },
+          {
+            "x": 3651.5,
+            "y": 5100
+          }
+        ],
+        "textBounds": {
+          "x": 3202,
+          "y": 5027,
+          "w": 434,
+          "h": 51.35693359375
+        }
+      },
+      {
+        "id": "m18",
+        "edge": true,
+        "text": "11:17:03.356 PREPARE：封存本井/设计/\n邻井/基准/误差模型/配置/关系摘要",
+        "x": 3651.5,
+        "y": 5250,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 5250
+          },
+          {
+            "x": 4116.5,
+            "y": 5250
+          }
+        ],
+        "textBounds": {
+          "x": 3682,
+          "y": 5177,
+          "w": 406,
+          "h": 51.35693359375
+        }
+      },
+      {
+        "id": "m19",
+        "edge": true,
+        "text": "读取质量READY、已确认来源、有效head、邻井选择；缺资料WAITING_*",
+        "x": 3186.5,
+        "y": 5400,
+        "w": 930,
+        "h": 1,
+        "points": [
+          {
+            "x": 4116.5,
+            "y": 5400
+          },
+          {
+            "x": 3186.5,
+            "y": 5400
+          }
+        ],
+        "textBounds": {
+          "x": 3289,
+          "y": 5354,
+          "w": 725,
+          "h": 25.357421875
+        }
+      },
+      {
+        "id": "m20",
+        "edge": true,
+        "text": "输入与版本快照",
+        "x": 3186.5,
+        "y": 5550,
+        "w": 930,
+        "h": 1,
+        "points": [
+          {
+            "x": 3186.5,
+            "y": 5550
+          },
+          {
+            "x": 4116.5,
+            "y": 5550
+          }
+        ],
+        "textBounds": {
+          "x": 3573,
+          "y": 5504,
+          "w": 157,
+          "h": 25.357421875
+        }
+      },
+      {
+        "id": "m21",
+        "edge": true,
+        "text": "03.988 PREPARE完成0.632 s；DRILLING\n且有ACTUAL；COMPLETED/纯DESIGN仅防碰",
+        "x": 3651.5,
+        "y": 5700,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 4116.5,
+            "y": 5700
+          },
+          {
+            "x": 3651.5,
+            "y": 5700
+          }
+        ],
+        "textBounds": {
+          "x": 3648,
+          "y": 5627,
+          "w": 471,
+          "h": 51.35693359375
+        }
+      },
+      {
+        "id": "note225242",
+        "edge": false,
+        "text": "快速池2（PREPARE/COLLISION），慢速池2（PREDICTION/REPLANNING/LEARNING）；同阶段FIFO、COLLISION优先，同井同阶段不并行。",
+        "x": 1134,
+        "y": 5790,
+        "w": 5500,
+        "h": 110,
+        "textBounds": {
+          "x": 3143.5,
+          "y": 5831,
+          "w": 1481,
+          "h": 28
+        }
+      },
+      {
+        "id": "m22",
+        "edge": true,
+        "text": "04.004 COLLISION：aabb2d 100 m分段＋500 m外扩；选定9邻井；scanStep1 m；ISCWSA\nRev0",
+        "x": 3651.5,
+        "y": 6180,
+        "w": 930,
+        "h": 1,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 6180
+          },
+          {
+            "x": 4581.5,
+            "y": 6180
+          }
+        ],
+        "textBounds": {
+          "x": 3662,
+          "y": 6107,
+          "w": 909,
+          "h": 51.35693359375
+        }
+      },
+      {
+        "id": "m23",
+        "edge": true,
+        "text": "05.507实钻结果入库：数值1.113319 s包含于HTTP1.377001 s；接收至入库2.869974 s",
+        "x": 3651.5,
+        "y": 6330,
+        "w": 930,
+        "h": 1,
+        "points": [
+          {
+            "x": 4581.5,
+            "y": 6330
+          },
+          {
+            "x": 3651.5,
+            "y": 6330
+          }
+        ],
+        "textBounds": {
+          "x": 3692,
+          "y": 6284,
+          "w": 848,
+          "h": 25.357421875
+        }
+      },
+      {
+        "id": "m24",
+        "edge": true,
+        "text": "保存完整井对/profile_blocks、共享段\n证据与risk_level；缺块/失败井对为\nINCOMPLETE",
+        "x": 3186.5,
+        "y": 6484,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 6484
+          },
+          {
+            "x": 3186.5,
+            "y": 6484
+          }
+        ],
+        "textBounds": {
+          "x": 3237,
+          "y": 6384,
+          "w": 363,
+          "h": 77.35693359375
+        }
+      },
+      {
+        "id": "operand6031",
+        "edge": true,
+        "text": "",
+        "x": 1094,
+        "y": 6579,
+        "w": 5580,
+        "h": 1,
+        "points": [
+          {
+            "x": 1094,
+            "y": 6579
+          },
+          {
+            "x": 6674,
+            "y": 6579
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "operandlabel6031",
+        "edge": false,
+        "text": "[PREDICTION：与上方实钻防碰并发]",
+        "x": 1124,
+        "y": 6589,
+        "w": 5520,
+        "h": 75,
+        "textBounds": {
+          "x": 1142,
+          "y": 6612.5,
+          "w": 385,
+          "h": 28
+        }
+      },
+      {
+        "id": "m25",
+        "edge": true,
+        "text": "04.005 PREDICTION：ATTITUDE_V1 / CPU；≥4点；timeoutSeconds1 s；allowFallback=false",
+        "x": 3651.5,
+        "y": 6834,
+        "w": 1395,
+        "h": 1,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 6834
+          },
+          {
+            "x": 5046.5,
+            "y": 6834
+          }
+        ],
+        "textBounds": {
+          "x": 3882,
+          "y": 6788,
+          "w": 934,
+          "h": 25.357421875
+        }
+      },
+      {
+        "id": "m26",
+        "edge": true,
+        "text": "predict：历史＋设计＋末点姿态；杆长9\nm，offset10，Nc1，Np3；对应\nMD+10/+19/+37",
+        "x": 4581.5,
+        "y": 6988,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 5046.5,
+            "y": 6988
+          },
+          {
+            "x": 4581.5,
+            "y": 6988
+          }
+        ],
+        "textBounds": {
+          "x": 4619,
+          "y": 6888,
+          "w": 389,
+          "h": 77.35693359375
+        }
+      },
+      {
+        "id": "m27",
+        "edge": true,
+        "text": "04.333模型预测完成；PREDICTION任务\n0.328 s，验证有限坐标/姿态和未来MD",
+        "x": 4581.5,
+        "y": 7138,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 4581.5,
+            "y": 7138
+          },
+          {
+            "x": 5046.5,
+            "y": 7138
+          }
+        ],
+        "textBounds": {
+          "x": 4613,
+          "y": 7065,
+          "w": 403,
+          "h": 51.35693359375
+        }
+      },
+      {
+        "id": "m28",
+        "edge": true,
+        "text": "PREDICTION绑定模型与输入版本后持久化",
+        "x": 3186.5,
+        "y": 7288,
+        "w": 1860,
+        "h": 1,
+        "points": [
+          {
+            "x": 5046.5,
+            "y": 7288
+          },
+          {
+            "x": 3186.5,
+            "y": 7288
+          }
+        ],
+        "textBounds": {
+          "x": 3904,
+          "y": 7242,
+          "w": 424,
+          "h": 25.357421875
+        }
+      },
+      {
+        "id": "m29a",
+        "edge": true,
+        "text": "内置训练：新增≥10或历史修订，间隔≥\n300 s，总点≥10；本次新增1/2 →\nWAITING_FOR_DATA，未训练",
+        "x": 5046.5,
+        "y": 7447,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 5046.5,
+            "y": 7447
+          },
+          {
+            "x": 5176.5,
+            "y": 7447
+          }
+        ],
+        "textBounds": {
+          "x": 4921,
+          "y": 7347,
+          "w": 381,
+          "h": 77.35693359375
+        }
+      },
+      {
+        "id": "m29b",
+        "edge": true,
+        "text": "",
+        "x": 5176.5,
+        "y": 7447,
+        "w": 1,
+        "h": 50,
+        "points": [
+          {
+            "x": 5176.5,
+            "y": 7447
+          },
+          {
+            "x": 5176.5,
+            "y": 7497
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m29c",
+        "edge": true,
+        "text": "",
+        "x": 5046.5,
+        "y": 7497,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 5176.5,
+            "y": 7497
+          },
+          {
+            "x": 5046.5,
+            "y": 7497
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m30",
+        "edge": true,
+        "text": "04.435 REPLANNING_ASSESSMENT启动；实\n钻扫描未完成则延后250 ms检查",
+        "x": 3651.5,
+        "y": 7632,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 7632
+          },
+          {
+            "x": 4116.5,
+            "y": 7632
+          }
+        ],
+        "textBounds": {
+          "x": 3649,
+          "y": 7559,
+          "w": 470,
+          "h": 51.35693359375
+        }
+      },
+      {
+        "id": "m31",
+        "edge": true,
+        "text": "实钻评价尚未完成时保留预测并等待；不\n判定无需调整",
+        "x": 3651.5,
+        "y": 7782,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 4116.5,
+            "y": 7782
+          },
+          {
+            "x": 3651.5,
+            "y": 7782
+          }
+        ],
+        "textBounds": {
+          "x": 3684,
+          "y": 7709,
+          "w": 399,
+          "h": 51.35693359375
+        }
+      },
+      {
+        "id": "operand7329",
+        "edge": true,
+        "text": "",
+        "x": 1094,
+        "y": 7877,
+        "w": 5580,
+        "h": 1,
+        "points": [
+          {
+            "x": 1094,
+            "y": 7877
+          },
+          {
+            "x": 6674,
+            "y": 7877
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "operandlabel7329",
+        "edge": false,
+        "text": "[LEARNING：与防碰、预测独立调度]",
+        "x": 1124,
+        "y": 7887,
+        "w": 5520,
+        "h": 75,
+        "textBounds": {
+          "x": 1142,
+          "y": 7910.5,
+          "w": 383,
+          "h": 28
+        }
+      },
+      {
+        "id": "m32",
+        "edge": true,
+        "text": "LEARNING通知；任务0.006 s仅为调度通知；增量学习策略默认关闭",
+        "x": 3651.5,
+        "y": 8132,
+        "w": 1860,
+        "h": 1,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 8132
+          },
+          {
+            "x": 5511.5,
+            "y": 8132
+          }
+        ],
+        "textBounds": {
+          "x": 4246,
+          "y": 8086,
+          "w": 671,
+          "h": 25.35693359375
+        }
+      },
+      {
+        "id": "m33",
+        "edge": true,
+        "text": "实钻依赖完成后恢复\nREPLANNING_ASSESSMENT；等待与有效执\n行分别计量",
+        "x": 3651.5,
+        "y": 8366,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 8366
+          },
+          {
+            "x": 4116.5,
+            "y": 8366
+          }
+        ],
+        "textBounds": {
+          "x": 3653,
+          "y": 8266,
+          "w": 462,
+          "h": 78
+        }
+      },
+      {
+        "id": "m34",
+        "edge": true,
+        "text": "Np最坏偏离和预测区间防碰：法平面>5 m\n；水平/垂直关闭；同一邻井/基准/误差\n规则",
+        "x": 4116.5,
+        "y": 8520,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 4116.5,
+            "y": 8520
+          },
+          {
+            "x": 4581.5,
+            "y": 8520
+          }
+        ],
+        "textBounds": {
+          "x": 4144,
+          "y": 8420,
+          "w": 410,
+          "h": 78
+        }
+      },
+      {
+        "id": "m35",
+        "edge": true,
+        "text": "06.421预测评价入库；接收→入库3.783570 s；法平面约23.37 m，预测防碰BLUE",
+        "x": 3651.5,
+        "y": 8670,
+        "w": 930,
+        "h": 1,
+        "points": [
+          {
+            "x": 4581.5,
+            "y": 8670
+          },
+          {
+            "x": 3651.5,
+            "y": 8670
+          }
+        ],
+        "textBounds": {
+          "x": 3716,
+          "y": 8624,
+          "w": 800,
+          "h": 25.357421875
+        }
+      },
+      {
+        "id": "m36",
+        "edge": true,
+        "text": "AutomationTriggers.replan /\ndeviation →\nAutomationInputs.planning；本次\nDEVIATION",
+        "x": 3651.5,
+        "y": 8952,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 8952
+          },
+          {
+            "x": 4116.5,
+            "y": 8952
+          }
+        ],
+        "textBounds": {
+          "x": 3720,
+          "y": 8825,
+          "w": 329,
+          "h": 104
+        }
+      },
+      {
+        "id": "m37",
+        "edge": true,
+        "text": "起点取最新ACTUAL末点；靶心/姿态取同井DESIGN272终点；显式工程target及场景target\n按优先级覆盖",
+        "x": 3186.5,
+        "y": 9102,
+        "w": 930,
+        "h": 1,
+        "points": [
+          {
+            "x": 4116.5,
+            "y": 9102
+          },
+          {
+            "x": 3186.5,
+            "y": 9102
+          }
+        ],
+        "textBounds": {
+          "x": 3212,
+          "y": 9029,
+          "w": 879,
+          "h": 51.357421875
+        }
+      },
+      {
+        "id": "m38",
+        "edge": true,
+        "text": "MD1234.257111 / N−69.235 / E87.141828 / TVD1222.935633 / INC20.336740 /\nAZI138.783644",
+        "x": 3186.5,
+        "y": 9252,
+        "w": 930,
+        "h": 1,
+        "points": [
+          {
+            "x": 3186.5,
+            "y": 9252
+          },
+          {
+            "x": 4116.5,
+            "y": 9252
+          }
+        ],
+        "textBounds": {
+          "x": 3263,
+          "y": 9179,
+          "w": 777,
+          "h": 51.357421875
+        }
+      },
+      {
+        "id": "m39",
+        "edge": true,
+        "text": "arc-straight / 3；圆弧—直线—圆弧；无\nJ/S自动识别；缺目标WAITING_TARGET",
+        "x": 3651.5,
+        "y": 9402,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 4116.5,
+            "y": 9402
+          },
+          {
+            "x": 3651.5,
+            "y": 9402
+          }
+        ],
+        "textBounds": {
+          "x": 3682,
+          "y": 9329,
+          "w": 403,
+          "h": 51.357421875
+        }
+      },
+      {
+        "id": "m40",
+        "edge": true,
+        "text": "06.775 REPLANNING：minimum_curvature；靶心<0.5 m；启用姿态±0.5°；SF≥1.5且中心\n距≥5 m",
+        "x": 3651.5,
+        "y": 9552,
+        "w": 930,
+        "h": 1,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 9552
+          },
+          {
+            "x": 4581.5,
+            "y": 9552
+          }
+        ],
+        "textBounds": {
+          "x": 3672,
+          "y": 9479,
+          "w": 888,
+          "h": 51.357421875
+        }
+      },
+      {
+        "id": "m41a",
+        "edge": true,
+        "text": "solver=ALL并行5算法；maxiter350；函\n数评价1200；预算30 s；内部靶球0.49\nm；首个可行结果返回",
+        "x": 4581.5,
+        "y": 9711,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 4581.5,
+            "y": 9711
+          },
+          {
+            "x": 4711.5,
+            "y": 9711
+          }
+        ],
+        "textBounds": {
+          "x": 4452,
+          "y": 9611,
+          "w": 388,
+          "h": 77.357421875
+        }
+      },
+      {
+        "id": "m41b",
+        "edge": true,
+        "text": "",
+        "x": 4711.5,
+        "y": 9711,
+        "w": 1,
+        "h": 50,
+        "points": [
+          {
+            "x": 4711.5,
+            "y": 9711
+          },
+          {
+            "x": 4711.5,
+            "y": 9761
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m41c",
+        "edge": true,
+        "text": "",
+        "x": 4581.5,
+        "y": 9761,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 4711.5,
+            "y": 9761
+          },
+          {
+            "x": 4581.5,
+            "y": 9761
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m42a",
+        "edge": true,
+        "text": "初始搜索6/优化起点1；seed20261112；\n可行性评价200；外层加密8；优化10 m/\n终审1 m；全部约束审计",
+        "x": 4581.5,
+        "y": 9905,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 4581.5,
+            "y": 9905
+          },
+          {
+            "x": 4711.5,
+            "y": 9905
+          }
+        ],
+        "textBounds": {
+          "x": 4449,
+          "y": 9805,
+          "w": 395,
+          "h": 77.357421875
+        }
+      },
+      {
+        "id": "m42b",
+        "edge": true,
+        "text": "",
+        "x": 4711.5,
+        "y": 9905,
+        "w": 1,
+        "h": 50,
+        "points": [
+          {
+            "x": 4711.5,
+            "y": 9905
+          },
+          {
+            "x": 4711.5,
+            "y": 9955
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m42c",
+        "edge": true,
+        "text": "",
+        "x": 4581.5,
+        "y": 9955,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 4711.5,
+            "y": 9955
+          },
+          {
+            "x": 4581.5,
+            "y": 9955
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m43",
+        "edge": true,
+        "text": "SLSQP_ECI返回SUCCESS，feasible/converged=true，靶心0.4899999999997795 m；\n16.048任务结束9.273 s",
+        "x": 3651.5,
+        "y": 10090,
+        "w": 930,
+        "h": 1,
+        "points": [
+          {
+            "x": 4581.5,
+            "y": 10090
+          },
+          {
+            "x": 3651.5,
+            "y": 10090
+          }
+        ],
+        "textBounds": {
+          "x": 3687,
+          "y": 10017,
+          "w": 859,
+          "h": 51.3564453125
+        }
+      },
+      {
+        "id": "m44",
+        "edge": true,
+        "text": "当前输入兼容后保存PROPOSED＋\nsegments/scene_audit；不自动启用\nDESIGN或下发钻机指令",
+        "x": 3186.5,
+        "y": 10244,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 10244
+          },
+          {
+            "x": 3186.5,
+            "y": 10244
+          }
+        ],
+        "textBounds": {
+          "x": 3241,
+          "y": 10144,
+          "w": 355,
+          "h": 77.357421875
+        }
+      },
+      {
+        "id": "note459786",
+        "edge": false,
+        "text": "本次接收11:17:02.637 → 再规划任务结束11:17:16.048，共13.411 s。算法进程6.841732 s包含所选数值算法4.865023 s，不与父阶段重复相加。",
+        "x": 1134,
+        "y": 10334,
+        "w": 5500,
+        "h": 110,
+        "textBounds": {
+          "x": 3151,
+          "y": 10375,
+          "w": 1466,
+          "h": 28
+        }
+      },
+      {
+        "id": "operand10021",
+        "edge": true,
+        "text": "",
+        "x": 1094,
+        "y": 10569,
+        "w": 5580,
+        "h": 1,
+        "points": [
+          {
+            "x": 1094,
+            "y": 10569
+          },
+          {
+            "x": 6674,
+            "y": 10569
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "operandlabel10021",
+        "edge": false,
+        "text": "else [未达到触发条件／冷却中／非正钻／输入不足]",
+        "x": 1124,
+        "y": 10579,
+        "w": 5520,
+        "h": 75,
+        "textBounds": {
+          "x": 1142,
+          "y": 10602.5,
+          "w": 521,
+          "h": 28
+        }
+      },
+      {
+        "id": "m45",
+        "edge": true,
+        "text": "未触发再规划：仅保存评价/预测；\nNO_ADJUSTMENT→NOT_REQUIRED；资料不足\nWAITING_*；失败不得覆盖为安全",
+        "x": 3186.5,
+        "y": 10828,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 10828
+          },
+          {
+            "x": 3186.5,
+            "y": 10828
+          }
+        ],
+        "textBounds": {
+          "x": 3167,
+          "y": 10728,
+          "w": 502,
+          "h": 77.357421875
+        }
+      },
+      {
+        "id": "note4610450",
+        "edge": false,
+        "text": "纯DESIGN/COMPLETED不排后台预测/再规划；纯设计仍可防碰。设计井页面井口设计调整尚需人工，首直井段默认300 m；未实现无人值守后台设计调整。",
+        "x": 1134,
+        "y": 10998,
+        "w": 5500,
+        "h": 110,
+        "textBounds": {
+          "x": 3086,
+          "y": 11039,
+          "w": 1596,
+          "h": 28
+        }
+      },
+      {
+        "id": "m46",
+        "edge": true,
+        "text": "AlgorithmResultStore保存输入/配置/规\n则快照与覆盖井深；旧输入\nSUPERSEDED/LAGGING，明细不完整\nINCOMPLETE",
+        "x": 3186.5,
+        "y": 11500,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 11500
+          },
+          {
+            "x": 3186.5,
+            "y": 11500
+          }
+        ],
+        "textBounds": {
+          "x": 3222,
+          "y": 11373,
+          "w": 392,
+          "h": 103.3564453125
+        }
+      },
+      {
+        "id": "m47",
+        "edge": true,
+        "text": "AutomationPolicy.notify：最低YELLOW\n且INITIAL/UPGRADE；\nMEASURED/BIT/NC/NP范围；500 ms合并多\n井一窗；同级不重复",
+        "x": 3186.5,
+        "y": 11682,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 11682
+          },
+          {
+            "x": 3186.5,
+            "y": 11682
+          }
+        ],
+        "textBounds": {
+          "x": 3195,
+          "y": 11555,
+          "w": 446,
+          "h": 103.3564453125
+        }
+      },
+      {
+        "id": "m48",
+        "edge": true,
+        "text": "结果修订与未读通知；通知/已阅持久化；本次BLUE无危险报警；通知执行耗时未实测",
+        "x": 3186.5,
+        "y": 11832,
+        "w": 2790,
+        "h": 1,
+        "points": [
+          {
+            "x": 3186.5,
+            "y": 11832
+          },
+          {
+            "x": 5976.5,
+            "y": 11832
+          }
+        ],
+        "textBounds": {
+          "x": 4163,
+          "y": 11786,
+          "w": 836,
+          "h": 25.357421875
+        }
+      },
+      {
+        "id": "m49",
+        "edge": true,
+        "text": "每1000 ms发送snapshot/alarm；认证SSE\n游标接续；周期不是实测延迟",
+        "x": 5976.5,
+        "y": 11982,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 5976.5,
+            "y": 11982
+          },
+          {
+            "x": 6441.5,
+            "y": 11982
+          }
+        ],
+        "textBounds": {
+          "x": 6003,
+          "y": 11909,
+          "w": 413,
+          "h": 51.3564453125
+        }
+      },
+      {
+        "id": "m50",
+        "edge": true,
+        "text": "snapshotChanges/latestUpdateQueue仅在修订变化读取；请求中合并更新；缓存64版本",
+        "x": 2721.5,
+        "y": 12132,
+        "w": 3720,
+        "h": 1,
+        "points": [
+          {
+            "x": 6441.5,
+            "y": 12132
+          },
+          {
+            "x": 2721.5,
+            "y": 12132
+          }
+        ],
+        "textBounds": {
+          "x": 4150,
+          "y": 12086,
+          "w": 862,
+          "h": 25.357421875
+        }
+      },
+      {
+        "id": "m51",
+        "edge": true,
+        "text": "大屏MD1234.26、预测MD1271.26、9邻井及当前方案；浏览器读取/绘图完成未独立计时",
+        "x": 2721.5,
+        "y": 12282,
+        "w": 3720,
+        "h": 1,
+        "points": [
+          {
+            "x": 2721.5,
+            "y": 12282
+          },
+          {
+            "x": 6441.5,
+            "y": 12282
+          }
+        ],
+        "textBounds": {
+          "x": 4149,
+          "y": 12236,
+          "w": 864,
+          "h": 25.357421875
+        }
+      },
+      {
+        "id": "m52a",
+        "edge": true,
+        "text": "同模块3D/2D显隐、颜色、方位、聚焦一\n致；模块间独立；心跳不重绘，保留视\n图操作",
+        "x": 6441.5,
+        "y": 12441,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 6441.5,
+            "y": 12441
+          },
+          {
+            "x": 6571.5,
+            "y": 12441
+          }
+        ],
+        "textBounds": {
+          "x": 6309,
+          "y": 12341,
+          "w": 395,
+          "h": 77.3564453125
+        }
+      },
+      {
+        "id": "m52b",
+        "edge": true,
+        "text": "",
+        "x": 6571.5,
+        "y": 12441,
+        "w": 1,
+        "h": 50,
+        "points": [
+          {
+            "x": 6571.5,
+            "y": 12441
+          },
+          {
+            "x": 6571.5,
+            "y": 12491
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m52c",
+        "edge": true,
+        "text": "",
+        "x": 6441.5,
+        "y": 12491,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 6571.5,
+            "y": 12491
+          },
+          {
+            "x": 6441.5,
+            "y": 12491
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m53a",
+        "edge": true,
+        "text": "TCP断线→RECONNECTING，1/2/4/8 s；保\n留批次/游标；缺ACTUAL或基准时明确失\n败，不造版本",
+        "x": 1791.5,
+        "y": 12815,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 1791.5,
+            "y": 12815
+          },
+          {
+            "x": 1921.5,
+            "y": 12815
+          }
+        ],
+        "textBounds": {
+          "x": 1636,
+          "y": 12715,
+          "w": 441,
+          "h": 77.3564453125
+        }
+      },
+      {
+        "id": "m53b",
+        "edge": true,
+        "text": "",
+        "x": 1921.5,
+        "y": 12815,
+        "w": 1,
+        "h": 50,
+        "points": [
+          {
+            "x": 1921.5,
+            "y": 12815
+          },
+          {
+            "x": 1921.5,
+            "y": 12865
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m53c",
+        "edge": true,
+        "text": "",
+        "x": 1791.5,
+        "y": 12865,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 1921.5,
+            "y": 12865
+          },
+          {
+            "x": 1791.5,
+            "y": 12865
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "operand12397",
+        "edge": true,
+        "text": "",
+        "x": 1094,
+        "y": 12945,
+        "w": 5580,
+        "h": 1,
+        "points": [
+          {
+            "x": 1094,
+            "y": 12945
+          },
+          {
+            "x": 6674,
+            "y": 12945
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "operandlabel12397",
+        "edge": false,
+        "text": "else [自动阶段故障：模型／评价／规划／工作进程]",
+        "x": 1124,
+        "y": 12955,
+        "w": 5520,
+        "h": 75,
+        "textBounds": {
+          "x": 1142,
+          "y": 12978.5,
+          "w": 521,
+          "h": 28
+        }
+      },
+      {
+        "id": "m54a",
+        "edge": true,
+        "text": "瞬时错误RETRY，maxRetries8，退避min\n(60,2^min(attempt,6)) s；非法参数\nFAILED；依赖WAITING_*",
+        "x": 3651.5,
+        "y": 13209,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 13209
+          },
+          {
+            "x": 3781.5,
+            "y": 13209
+          }
+        ],
+        "textBounds": {
+          "x": 3510,
+          "y": 13109,
+          "w": 412,
+          "h": 78
+        }
+      },
+      {
+        "id": "m54b",
+        "edge": true,
+        "text": "",
+        "x": 3781.5,
+        "y": 13209,
+        "w": 1,
+        "h": 50,
+        "points": [
+          {
+            "x": 3781.5,
+            "y": 13209
+          },
+          {
+            "x": 3781.5,
+            "y": 13259
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m54c",
+        "edge": true,
+        "text": "",
+        "x": 3651.5,
+        "y": 13259,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 3781.5,
+            "y": 13259
+          },
+          {
+            "x": 3651.5,
+            "y": 13259
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m55",
+        "edge": true,
+        "text": "租约60 s、心跳10 s；过期恢复未完成阶\n段；正式输入、前序结果与幂等键保留",
+        "x": 3186.5,
+        "y": 13394,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 3651.5,
+            "y": 13394
+          },
+          {
+            "x": 3186.5,
+            "y": 13394
+          }
+        ],
+        "textBounds": {
+          "x": 3221,
+          "y": 13321,
+          "w": 394,
+          "h": 51.357421875
+        }
+      },
+      {
+        "id": "m56",
+        "edge": true,
+        "text": "模型超时/非法结果、无可行规划、失败井对或明细缺块分别保留原因；不发布替代预测\n或安全结果",
+        "x": 3651.5,
+        "y": 13544,
+        "w": 930,
+        "h": 1,
+        "points": [
+          {
+            "x": 4581.5,
+            "y": 13544
+          },
+          {
+            "x": 3651.5,
+            "y": 13544
+          }
+        ],
+        "textBounds": {
+          "x": 3694,
+          "y": 13471,
+          "w": 845,
+          "h": 51.357421875
+        }
+      },
+      {
+        "id": "operand13091",
+        "edge": true,
+        "text": "",
+        "x": 1094,
+        "y": 13639,
+        "w": 5580,
+        "h": 1,
+        "points": [
+          {
+            "x": 1094,
+            "y": 13639
+          },
+          {
+            "x": 6674,
+            "y": 13639
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "operandlabel13091",
+        "edge": false,
+        "text": "else [前端事件流断开或鉴权失败]",
+        "x": 1124,
+        "y": 13649,
+        "w": 5520,
+        "h": 75,
+        "textBounds": {
+          "x": 1142,
+          "y": 13672.5,
+          "w": 337,
+          "h": 28
+        }
+      },
+      {
+        "id": "m57",
+        "edge": true,
+        "text": "SSE其他断线1/2/4/8/16/30 s重连；\n401/403/404停止；回调接受后推进游标\n；释放旧reader",
+        "x": 5976.5,
+        "y": 13898,
+        "w": 465,
+        "h": 1,
+        "points": [
+          {
+            "x": 6441.5,
+            "y": 13898
+          },
+          {
+            "x": 5976.5,
+            "y": 13898
+          }
+        ],
+        "textBounds": {
+          "x": 6014,
+          "y": 13798,
+          "w": 389,
+          "h": 77.3564453125
+        }
+      },
+      {
+        "id": "m58a",
+        "edge": true,
+        "text": "保留图形及错误原因；静默后台请求不\n反复全局弹错；恢复后读取最新有效结\n果",
+        "x": 6441.5,
+        "y": 14057,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 6441.5,
+            "y": 14057
+          },
+          {
+            "x": 6571.5,
+            "y": 14057
+          }
+        ],
+        "textBounds": {
+          "x": 6318,
+          "y": 13957,
+          "w": 377,
+          "h": 77.3564453125
+        }
+      },
+      {
+        "id": "m58b",
+        "edge": true,
+        "text": "",
+        "x": 6571.5,
+        "y": 14057,
+        "w": 1,
+        "h": 50,
+        "points": [
+          {
+            "x": 6571.5,
+            "y": 14057
+          },
+          {
+            "x": 6571.5,
+            "y": 14107
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "m58c",
+        "edge": true,
+        "text": "",
+        "x": 6441.5,
+        "y": 14107,
+        "w": 130,
+        "h": 1,
+        "points": [
+          {
+            "x": 6571.5,
+            "y": 14107
+          },
+          {
+            "x": 6441.5,
+            "y": 14107
+          }
+        ],
+        "textBounds": null
+      },
+      {
+        "id": "note5913714",
+        "edge": false,
+        "text": "验收边界：本次9邻井；未证明50邻井全流程≤5 s；未独立测绘图完成；72 h稳定性与24 h内存观察未完成。完整配置405项见文档附录。",
+        "x": 1134,
+        "y": 14262,
+        "w": 5500,
+        "h": 110,
+        "textBounds": {
+          "x": 3192.5,
+          "y": 14303,
+          "w": 1383,
+          "h": 28
+        }
+      }
+    ]
+  }
+}

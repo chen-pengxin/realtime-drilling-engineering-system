@@ -1,0 +1,51 @@
+{
+  "system_project": "realtime-drilling-engineering-system",
+  "manual_import_requested": true,
+  "blocks": [
+    {
+      "block_name": "模拟区块A",
+      "well_groups": 1,
+      "wells": 0
+    },
+    {
+      "block_name": "模拟区块B",
+      "well_groups": 1,
+      "wells": 0
+    },
+    {
+      "block_name": "模拟区块C",
+      "well_groups": 1,
+      "wells": 0
+    },
+    {
+      "block_name": "模拟区块D",
+      "well_groups": 1,
+      "wells": 0
+    },
+    {
+      "block_name": "模拟区块E",
+      "well_groups": 1,
+      "wells": 0
+    }
+  ],
+  "files": [
+    {
+      "block_name": "模拟区块A",
+      "parse_status": "PARSED",
+      "review_status": "PENDING",
+      "files": 85
+    },
+    {
+      "block_name": "模拟区块B",
+      "parse_status": "PARSED",
+      "review_status": "PENDING",
+      "files": 28
+    },
+    {
+      "block_name": "模拟区块C",
+      "parse_status": "PARSED",
+      "review_status": "PENDING",
+      "files": 20
+    }
+  ]
+}

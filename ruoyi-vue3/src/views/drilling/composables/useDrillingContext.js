@@ -115,7 +115,7 @@ function selectWellGroup(value, options = {}) {
 }
 
 function errorModelPayload(model = configForm.algorithmDefaults.errorModel) {
-  return { mode:model.mode, model_version:model.modelVersion, k:Number(model.k), sf_method:effectiveSeparationMethod(model), distance_method:model.distanceMethod||'closest', radius_method:model.radiusMethod||'auto', reference_diameter_m:Number(model.referenceDiameterM||0), neighbor_diameter_m:Number(model.neighborDiameterM||0), settings:model.settings, radii_margin_m:Number(model.radiiMarginM), sigma_pa_m:Number(model.sigmaPaM), curve_tolerance_m:Number(model.curveToleranceM) }
+  return { mode:model.mode, model_version:model.modelVersion, k:Number(model.k), sf_method:effectiveSeparationMethod(model), distance_method:model.distanceMethod||'all', radius_method:model.radiusMethod||'auto', reference_diameter_m:Number(model.referenceDiameterM||0), neighbor_diameter_m:Number(model.neighborDiameterM||0), settings:model.settings, radii_margin_m:Number(model.radiiMarginM), sigma_pa_m:Number(model.sigmaPaM), curve_tolerance_m:Number(model.curveToleranceM) }
 }
 
 function thresholdsPayload() {

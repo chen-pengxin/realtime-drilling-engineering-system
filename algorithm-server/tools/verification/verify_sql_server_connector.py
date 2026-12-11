@@ -1,6 +1,6 @@
-"""Run a destructive-free SQL Server connector smoke test.
+"""Run an isolated SQL Server connector smoke test.
 
-The script uses a random temporary table and drops it in ``finally``.  The
+The script uses a randomly named regular table and drops it in ``finally``. The
 connection string is read from the process environment and is never printed.
 It is intentionally opt-in because this repository does not ship a SQL Server
 instance or credentials.
@@ -101,8 +101,6 @@ def main() -> int:
             count = db.execute(f"SELECT COUNT(*) FROM [{table}] WHERE [md]=90").fetchone()[0]
         if count != 0:
             raise AssertionError("the conflicting batch left an earlier row behind")
-        print("SQL Server connector validation passed; temporary table was used and will be removed.")
-        return 0
     finally:
         try:
             with pyodbc.connect(connection_string, autocommit=True, timeout=10) as db:
@@ -110,8 +108,17 @@ def main() -> int:
         except Exception:
             # Do not print the exception: ODBC errors can echo the connection
             # string.  The caller can inspect the server-side audit record.
-            pass
+            raise RuntimeError("SQL Server acceptance table cleanup failed: " + table) from None
+    print("SQL Server connector validation passed: inserted=3, replay_duplicates=3, replay_inserted=0, received_mds=[100,110,120], rollback_md90_count=0, cleanup=PASS")
+    return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except Exception as error:
+        # ODBC exceptions can include credentials. Print only the safe cleanup
+        # message or the error class, never the source connection string.
+        message=str(error) if isinstance(error,RuntimeError) and str(error).startswith('SQL Server acceptance table cleanup failed: ') else type(error).__name__
+        print('SQL Server connector validation FAILED: '+message,file=sys.stderr)
+        raise SystemExit(1)

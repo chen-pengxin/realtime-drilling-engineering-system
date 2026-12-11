@@ -42,6 +42,7 @@ realtime_ingest = RealtimeIngestService()
 _service_started_monotonic = time.monotonic()
 _memory_samples = deque(maxlen=2_000)
 _memory_sampler_task = None
+_scan_cache_maintenance_task = None
 
 
 def _process_rss() -> tuple[int | None, str]:
@@ -94,6 +95,13 @@ async def _memory_sampler() -> None:
         await asyncio.sleep(60)
 
 
+async def _maintain_scan_cache() -> None:
+    from .tasks.anticollision.scan_cache import maintain
+    while True:
+        await asyncio.to_thread(maintain)
+        await asyncio.sleep(30)
+
+
 @app.on_event("startup")
 def warm_replanning_workers():
     # Process imports and native numerical modules are paid during service
@@ -103,16 +111,20 @@ def warm_replanning_workers():
     from .tasks.replanning.execution import warm_planning_workers
     from .service_roles import role
     if role() in {'all','planning'}:warm_planning_workers()
-    global _memory_sampler_task
+    global _memory_sampler_task, _scan_cache_maintenance_task
     _memory_sampler_task = asyncio.create_task(_memory_sampler())
+    _scan_cache_maintenance_task = asyncio.create_task(_maintain_scan_cache())
 
 
 @app.on_event("shutdown")
 def close_replanning_workers():
-    global _memory_sampler_task
+    global _memory_sampler_task, _scan_cache_maintenance_task
     if _memory_sampler_task is not None:
         _memory_sampler_task.cancel()
         _memory_sampler_task = None
+    if _scan_cache_maintenance_task is not None:
+        _scan_cache_maintenance_task.cancel()
+        _scan_cache_maintenance_task = None
     from .adapters.connector_stream import close_all
     close_all()
     training_manager.close()

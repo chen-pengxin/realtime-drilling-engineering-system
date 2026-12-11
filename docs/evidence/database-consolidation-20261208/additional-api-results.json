@@ -1,0 +1,117 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/operations/monitor",
+    "http": 200,
+    "ms": 2037,
+    "code": 0
+  },
+  {
+    "method": "POST",
+    "path": "/monitor/operlog/list",
+    "http": 403,
+    "ms": 8,
+    "code": 403
+  },
+  {
+    "method": "POST",
+    "path": "/api/algorithm/trajectory-plan/solve",
+    "http": 200,
+    "ms": 1467
+  },
+  {
+    "method": "GET",
+    "path": "/api/drilling/centers/history/REPLANNING:1463?fieldId=78",
+    "http": 200,
+    "ms": 24
+  },
+  {
+    "method": "GET",
+    "path": "/api/operations/logs/export?fieldId=78",
+    "http": 200,
+    "bytes": 2835,
+    "header": "﻿记录,来源,操作账号,操作,井场,井,测斜版本,任务,结果,资源,时间\r",
+    "sha256": "84deeabb2b2f3556d7619323e0a0b49421dd7d20bfd2df8d849fc9b0145a2345"
+  },
+  {
+    "method": "GET",
+    "path": "/api/drilling/fields/78/registry/sources/2008/review",
+    "http": 200,
+    "ms": 19
+  },
+  {
+    "method": "PUT",
+    "path": "/api/drilling/fields/78/registry/sources/2008/review",
+    "http": 200,
+    "ms": 95
+  },
+  {
+    "method": "GET",
+    "path": "/api/drilling/fields/78/logs",
+    "http": 200,
+    "ms": 9
+  },
+  {
+    "method": "GET",
+    "path": "/api/access/logs",
+    "http": 200,
+    "ms": 7,
+    "code": 0
+  },
+  {
+    "method": "GET",
+    "path": "/api/drilling/fields/78/registry/sources/2009/review",
+    "http": 200,
+    "ms": 26
+  },
+  {
+    "method": "PUT",
+    "path": "/api/drilling/fields/78/registry/sources/2009/review",
+    "http": 200,
+    "ms": 102
+  },
+  {
+    "method": "POST",
+    "path": "/api/algorithm/trajectory-plan/solve",
+    "http": 200,
+    "ms": 17,
+    "code": 500
+  },
+  {
+    "method": "POST",
+    "path": "/api/algorithm/trajectory-plan/solve",
+    "http": 200,
+    "ms": 3627
+  },
+  {
+    "method": "GET",
+    "path": "/api/drilling/centers/history/REPLANNING:1463?fieldId=78",
+    "http": 200,
+    "ms": 31
+  },
+  {
+    "method": "GET",
+    "path": "/api/drilling/centers/history/COLLISION:6170?fieldId=78",
+    "http": 200,
+    "ms": 22
+  },
+  {
+    "method": "GET",
+    "path": "/api/drilling/predictions?fieldId=78",
+    "http": 200,
+    "ms": 8
+  },
+  {
+    "method": "GET",
+    "path": "/api/operations/logs?fieldId=78",
+    "http": 200,
+    "ms": 7,
+    "code": 0
+  },
+  {
+    "method": "GET",
+    "path": "/api/drilling/fields/78/registry/wellbores/848/versions",
+    "http": 200,
+    "ms": 12
+  }
+]

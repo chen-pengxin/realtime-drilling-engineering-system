@@ -1,0 +1,55 @@
+{
+  "rotation": {
+    "from": 0,
+    "to": 282.11,
+    "manualAfter": 90
+  },
+  "camera": {
+    "up": {
+      "x": 0,
+      "y": 0,
+      "z": 1
+    },
+    "center": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "eye": {
+      "x": 2.2175579694546252,
+      "y": -1.3578626346081554e-16,
+      "z": 2.126602137708951
+    },
+    "projection": {
+      "type": "perspective"
+    }
+  },
+  "profile": "垂直剖面位移（m）<br>方位 90.00°",
+  "verified": "Real Playwright mouse drag on visible 3D canvas; vertical axis changed 0 to 282.11 degrees and design X values changed; manual input 90 degrees updated the 3D eye.",
+  "finalLiveCheck": {
+    "dataset": "existing 15/9 engineering data after F/G cleanup",
+    "actualCamera": {
+      "up": {
+        "x": 0,
+        "y": 0,
+        "z": 1
+      },
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "eye": {
+        "x": -2.646990690778545,
+        "y": 0.25687848657291185,
+        "z": 1.5386532182619097
+      },
+      "projection": {
+        "type": "perspective"
+      }
+    },
+    "expectedAzimuth": 264.4570608041905,
+    "sectionTitle": "垂直剖面位移（m）<br>方位 264.46°",
+    "method": "visible mouse drag; wait camera settles; compare actual rendered scene camera"
+  }
+}

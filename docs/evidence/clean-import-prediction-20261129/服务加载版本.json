@@ -1,0 +1,32 @@
+{
+  "result": "PASS",
+  "services": {
+    "algorithm": {
+      "before_pid": 82977,
+      "after_pid": 97519,
+      "url": "http://127.0.0.1:8000"
+    },
+    "java": {
+      "before_pid": 82253,
+      "after_pid": 97529,
+      "url": "http://127.0.0.1:8080"
+    },
+    "frontend": {
+      "before_pid": 63759,
+      "after_pid": 63759,
+      "url": "http://127.0.0.1:5173"
+    }
+  },
+  "java_jar": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/java-builds/ce515753cf37cdea30a1a62af701c59011a18545c97fb0a2d12ef62f6f1a29d7/ruoyi-admin.jar",
+  "parser_version": "source-business-2026.11.29.6",
+  "collision_review_fix": {
+    "result": "PASS",
+    "restarted": "java only",
+    "before_pid": 97529,
+    "after_pid": 1957,
+    "url": "http://127.0.0.1:8080",
+    "java_jar": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/java-builds/c723e4133e8d2cb0c2a86668d397e63127783e4b598e7d80704ecc066429f336/ruoyi-admin.jar",
+    "algorithm_unchanged": true,
+    "frontend_unchanged": true
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "date": "2026-12-02",
+  "changes": [
+    "配置页、参数确认弹窗和防碰评价页使用统一公式组件",
+    "分式、根号、上下标采用数学排版",
+    "公式参数逐项列出符号、名称、单位、当前值及定义",
+    "名称与已有计算的物理含义对应；平方和开方与均方根区分"
+  ],
+  "validation": {
+    "formula_and_confirmation_tests": 21,
+    "collision_policy_tests": 20,
+    "isolated_ui_checks": 10,
+    "frontend_production_build": "PASS",
+    "production_database_writes": false
+  },
+  "screenshots_scope": "实际 ConfigPage 组件，隔离接口数据，Microsoft Edge 无头渲染"
+}

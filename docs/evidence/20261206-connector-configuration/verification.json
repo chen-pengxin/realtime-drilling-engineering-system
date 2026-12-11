@@ -1,0 +1,33 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "javaTests": [
+    {
+      "name": "com.ruoyi.web.controller.drilling.centers.ConnectorReferenceTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ruoyi.web.controller.drilling.centers.ConnectorCredentialVaultTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "javaJarSha256": {
+    "target": "0ce623f96c3aa78e941b77b8613106d11a29c161add5077fed90f627afe750ad",
+    "running": "0ce623f96c3aa78e941b77b8613106d11a29c161add5077fed90f627afe750ad"
+  },
+  "serviceHealth": {
+    "java": 200,
+    "algorithm": 200
+  },
+  "generatedFixtureFilesDeleted": 8,
+  "testFixtureDirectoryExists": false,
+  "businessRecordsSaved": 0,
+  "frontendBuild": "PASS",
+  "browserChecks": 11,
+  "browserPageErrors": []
+}

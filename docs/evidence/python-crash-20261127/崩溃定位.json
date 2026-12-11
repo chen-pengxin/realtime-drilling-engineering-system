@@ -1,0 +1,309 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "python_version": "3.15.0",
+  "algorithm_pid_before_fix": 58849,
+  "reports": [
+    {
+      "report": "Python-2026-11-27-223931.ips",
+      "capture_time": "2026-11-27 22:39:30.9249 +0800",
+      "pid": 63040,
+      "parent_pid": 58849,
+      "parent_matches_current_algorithm": true,
+      "exception": {
+        "codes": "0x0000000000000001, 0x000000011026c8a9",
+        "rawCodes": [
+          1,
+          4565944489
+        ],
+        "type": "EXC_BAD_ACCESS",
+        "signal": "SIGSEGV",
+        "subtype": "KERN_INVALID_ADDRESS at 0x000000011026c8a9"
+      },
+      "termination": {
+        "flags": 0,
+        "code": 11,
+        "namespace": "SIGNAL",
+        "indicator": "Segmentation fault: 11",
+        "byProc": "exc handler",
+        "byPid": 63040
+      },
+      "native_note": {
+        "libsystem_c.dylib": [
+          "crashed on child side of fork pre-exec"
+        ]
+      },
+      "frames": [
+        {
+          "symbol": "_os_log_preferences_refresh",
+          "library": "libsystem_trace.dylib"
+        },
+        {
+          "symbol": "os_log_type_enabled",
+          "library": "libsystem_trace.dylib"
+        },
+        {
+          "symbol": "sqlite3_log",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "verifyDbFile",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "unixClose",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "osgeo::proj::VFSClose(sqlite3_file*)",
+          "library": "libproj.25.9.8.1.dylib"
+        },
+        {
+          "symbol": "sqlite3PagerClose",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "sqlite3BtreeClose",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "sqlite3LeaveMutexAndCloseZombie",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "sqlite3Close",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "std::__1::__shared_ptr_pointer<osgeo::proj::io::SQLiteHandle*, std::__1::shared_ptr<osgeo::proj::io::SQLiteHandle>::__shared_ptr_default_delete<osgeo::proj::io::SQLiteHandle, osgeo::proj::io::SQLiteHandle>, std::__1::allocator<osgeo::proj::io::SQLiteHandle>>::__on_zero_shared()",
+          "library": "libproj.25.9.8.1.dylib"
+        },
+        {
+          "symbol": "osgeo::proj::lru11::Cache<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::shared_ptr<osgeo::proj::io::SQLiteHandle>, osgeo::proj::lru11::NullLock, std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::__list_iterator<osgeo::proj::lru11::KeyValuePair<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::shared_ptr<osgeo::proj::io::SQLiteHandle>>, void*>, std::__1::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::equal_to<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::allocator<std::__1::pair<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const, std::__1::__list_iterator<osgeo::proj::lru11::KeyValuePair<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::shared_ptr<osgeo::proj::io::SQLiteHandle>>, void*>>>>>::clear()",
+          "library": "libproj.25.9.8.1.dylib"
+        },
+        {
+          "symbol": "osgeo::proj::io::SQLiteHandleCache::getHandle(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, pj_ctx*)::$_2::__invoke()",
+          "library": "libproj.25.9.8.1.dylib"
+        },
+        {
+          "symbol": "_pthread_atfork_child_handlers",
+          "library": "libsystem_pthread.dylib"
+        },
+        {
+          "symbol": "fork",
+          "library": "libsystem_c.dylib"
+        },
+        {
+          "symbol": "do_fork_exec",
+          "library": "_posixsubprocess.cpython-315-darwin.so"
+        },
+        {
+          "symbol": "subprocess_fork_exec",
+          "library": "_posixsubprocess.cpython-315-darwin.so"
+        }
+      ]
+    },
+    {
+      "report": "Python-2026-11-27-222729.ips",
+      "capture_time": "2026-11-27 22:27:29.4151 +0800",
+      "pid": 62011,
+      "parent_pid": 58849,
+      "parent_matches_current_algorithm": true,
+      "exception": {
+        "codes": "0x0000000000000001, 0x000000011026c8a9",
+        "rawCodes": [
+          1,
+          4565944489
+        ],
+        "type": "EXC_BAD_ACCESS",
+        "signal": "SIGSEGV",
+        "subtype": "KERN_INVALID_ADDRESS at 0x000000011026c8a9"
+      },
+      "termination": {
+        "flags": 0,
+        "code": 11,
+        "namespace": "SIGNAL",
+        "indicator": "Segmentation fault: 11",
+        "byProc": "exc handler",
+        "byPid": 62011
+      },
+      "native_note": {
+        "libsystem_c.dylib": [
+          "crashed on child side of fork pre-exec"
+        ]
+      },
+      "frames": [
+        {
+          "symbol": "_os_log_preferences_refresh",
+          "library": "libsystem_trace.dylib"
+        },
+        {
+          "symbol": "os_log_type_enabled",
+          "library": "libsystem_trace.dylib"
+        },
+        {
+          "symbol": "sqlite3_log",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "verifyDbFile",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "unixClose",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "osgeo::proj::VFSClose(sqlite3_file*)",
+          "library": "libproj.25.9.8.1.dylib"
+        },
+        {
+          "symbol": "sqlite3PagerClose",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "sqlite3BtreeClose",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "sqlite3LeaveMutexAndCloseZombie",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "sqlite3Close",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "std::__1::__shared_ptr_pointer<osgeo::proj::io::SQLiteHandle*, std::__1::shared_ptr<osgeo::proj::io::SQLiteHandle>::__shared_ptr_default_delete<osgeo::proj::io::SQLiteHandle, osgeo::proj::io::SQLiteHandle>, std::__1::allocator<osgeo::proj::io::SQLiteHandle>>::__on_zero_shared()",
+          "library": "libproj.25.9.8.1.dylib"
+        },
+        {
+          "symbol": "osgeo::proj::lru11::Cache<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::shared_ptr<osgeo::proj::io::SQLiteHandle>, osgeo::proj::lru11::NullLock, std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::__list_iterator<osgeo::proj::lru11::KeyValuePair<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::shared_ptr<osgeo::proj::io::SQLiteHandle>>, void*>, std::__1::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::equal_to<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::allocator<std::__1::pair<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const, std::__1::__list_iterator<osgeo::proj::lru11::KeyValuePair<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::shared_ptr<osgeo::proj::io::SQLiteHandle>>, void*>>>>>::clear()",
+          "library": "libproj.25.9.8.1.dylib"
+        },
+        {
+          "symbol": "osgeo::proj::io::SQLiteHandleCache::getHandle(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, pj_ctx*)::$_2::__invoke()",
+          "library": "libproj.25.9.8.1.dylib"
+        },
+        {
+          "symbol": "_pthread_atfork_child_handlers",
+          "library": "libsystem_pthread.dylib"
+        },
+        {
+          "symbol": "fork",
+          "library": "libsystem_c.dylib"
+        },
+        {
+          "symbol": "do_fork_exec",
+          "library": "_posixsubprocess.cpython-315-darwin.so"
+        },
+        {
+          "symbol": "subprocess_fork_exec",
+          "library": "_posixsubprocess.cpython-315-darwin.so"
+        }
+      ]
+    },
+    {
+      "report": "Python-2026-11-27-201129.ips",
+      "capture_time": "2026-11-27 20:11:28.9646 +0800",
+      "pid": 45661,
+      "parent_pid": 30647,
+      "parent_matches_current_algorithm": false,
+      "exception": {
+        "codes": "0x0000000000000001, 0x000000010c0dc8a9",
+        "rawCodes": [
+          1,
+          4497197225
+        ],
+        "type": "EXC_BAD_ACCESS",
+        "signal": "SIGSEGV",
+        "subtype": "KERN_INVALID_ADDRESS at 0x000000010c0dc8a9"
+      },
+      "termination": {
+        "flags": 0,
+        "code": 11,
+        "namespace": "SIGNAL",
+        "indicator": "Segmentation fault: 11",
+        "byProc": "exc handler",
+        "byPid": 45661
+      },
+      "native_note": {
+        "libsystem_c.dylib": [
+          "crashed on child side of fork pre-exec"
+        ]
+      },
+      "frames": [
+        {
+          "symbol": "_os_log_preferences_refresh",
+          "library": "libsystem_trace.dylib"
+        },
+        {
+          "symbol": "os_log_type_enabled",
+          "library": "libsystem_trace.dylib"
+        },
+        {
+          "symbol": "sqlite3_log",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "verifyDbFile",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "unixClose",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "osgeo::proj::VFSClose(sqlite3_file*)",
+          "library": "libproj.25.9.8.1.dylib"
+        },
+        {
+          "symbol": "sqlite3PagerClose",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "sqlite3BtreeClose",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "sqlite3LeaveMutexAndCloseZombie",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "sqlite3Close",
+          "library": "libsqlite3.dylib"
+        },
+        {
+          "symbol": "std::__1::__shared_ptr_pointer<osgeo::proj::io::SQLiteHandle*, std::__1::shared_ptr<osgeo::proj::io::SQLiteHandle>::__shared_ptr_default_delete<osgeo::proj::io::SQLiteHandle, osgeo::proj::io::SQLiteHandle>, std::__1::allocator<osgeo::proj::io::SQLiteHandle>>::__on_zero_shared()",
+          "library": "libproj.25.9.8.1.dylib"
+        },
+        {
+          "symbol": "osgeo::proj::lru11::Cache<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::shared_ptr<osgeo::proj::io::SQLiteHandle>, osgeo::proj::lru11::NullLock, std::__1::unordered_map<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::__list_iterator<osgeo::proj::lru11::KeyValuePair<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::shared_ptr<osgeo::proj::io::SQLiteHandle>>, void*>, std::__1::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::equal_to<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::allocator<std::__1::pair<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const, std::__1::__list_iterator<osgeo::proj::lru11::KeyValuePair<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::shared_ptr<osgeo::proj::io::SQLiteHandle>>, void*>>>>>::clear()",
+          "library": "libproj.25.9.8.1.dylib"
+        },
+        {
+          "symbol": "osgeo::proj::io::SQLiteHandleCache::getHandle(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, pj_ctx*)::$_2::__invoke()",
+          "library": "libproj.25.9.8.1.dylib"
+        },
+        {
+          "symbol": "_pthread_atfork_child_handlers",
+          "library": "libsystem_pthread.dylib"
+        },
+        {
+          "symbol": "fork",
+          "library": "libsystem_c.dylib"
+        },
+        {
+          "symbol": "do_fork_exec",
+          "library": "_posixsubprocess.cpython-315-darwin.so"
+        },
+        {
+          "symbol": "subprocess_fork_exec",
+          "library": "_posixsubprocess.cpython-315-darwin.so"
+        }
+      ]
+    }
+  ],
+  "health_sampling_before_fix": "subprocess.run ps; can enter fork_exec in a threaded process with PROJ loaded",
+  "scope": "Extracted diagnostic facts; no raw account/environment data included."
+}

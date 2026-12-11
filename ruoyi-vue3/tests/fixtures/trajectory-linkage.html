@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>轨迹交互回归</title>
+<style>body{margin:8px;font:13px Arial,sans-serif;color:#303133;background:#fff}.fixture-controls{position:sticky;top:0;z-index:9999;background:#fff;padding:8px;border:1px solid #ddd;display:flex;gap:8px;flex-wrap:wrap}.fixture-controls button{padding:5px 10px}#diagnostics{white-space:pre-wrap;font-size:11px}.collision-results{margin-top:12px}</style>
+<div id="app"></div>
+<script type="module">
+import {createApp,h,ref,nextTick} from 'vue'
+import {createPinia} from 'pinia'
+import {createRouter,createMemoryHistory} from 'vue-router'
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+import * as icons from '@element-plus/icons-vue'
+import Realtime from '../../src/views/drilling/basic/RealtimeHomePage.vue'
+import CollisionResults from '../../src/views/drilling/layout/CollisionResults.vue'
+import Embedded from '../../src/views/drilling/layout/EmbeddedDrilling.vue'
+import QuantityColumn from '../../src/components/QuantityColumn/index.vue'
+import QuantityInput from '../../src/components/QuantityInput/index.vue'
+import Pagination from '../../src/components/Pagination/index.vue'
+import request from '../../src/utils/request.js'
+import useUser from '../../src/store/modules/user.js'
+import {useDrillingContext} from '../../src/views/drilling/composables/useDrillingContext.js'
+import {useLiveDrilling,clearLiveDrilling} from '../../src/views/drilling/composables/useLiveDrilling.js'
+import {viewportFromCamera,viewportFromProjection,sceneViewportRanges} from '../../src/utils/trajectoryViewport.js'
+import {sectionAzimuth} from '../../src/utils/trajectoryCamera.js'
+const ctx=useDrillingContext(),live=useLiveDrilling(),scenario=ref('actual'),page=ref('realtime'),diagnostics=ref(''),hidden=ref([])
+let version=100
+const stations=Array.from({length:31},(_,i)=>({md:i*100,north:10000+Math.max(0,i-5)**1.6*9,east:20000+Math.max(0,i-5)**1.5*5,tvd:i*87,inclination:35,azimuth:25}))
+let measured=[...stations]
+const bore=()=>({well_group_id:990001,wellbore_id:990001,well_id:990001,well_name:'交互回归井',well_code:'交互回归井',wellbore_name:'主井眼',engineering_status:'DRILLING',well_status:'DRILLING',actual_version_id:scenario.value==='design'?null:version,design_version_id:200})
+const reference={wellhead_north:10000,wellhead_east:20000}
+const neighborRows=Array.from({length:3},(_,i)=>({well_group_id:990001,wellbore_id:990010+i,well_id:990010+i,survey_version_id:300+i,well_code:`回归邻井${i+1}`,wellbore_name:'主井眼',included:true,relationship_confirmed:true,coordinate_compatible:true,quality_status:'READY',source_review_status:'CONFIRMED'}))
+const neighborStations=i=>stations.map(p=>({...p,north:p.north+40+i*25,east:p.east-30-i*25}))
+const pairs=neighborRows.flatMap((n,i)=>['closest','normal_plane','horizontal_plane'].map(method=>({...n,neighbor_survey_version_id:n.survey_version_id,scan_method:method,neighbor_name:n.well_code,min_distance:50+i*30,sf:3+i,profile:stations.map((p,index)=>({md:p.md,neighbor_md:p.md,reference_point:p,neighbor_point:neighborStations(i)[index],sf:3+index/20+i,center_distance:50+i*30,distance_method:method,risk_level:'BLUE'}))})))
+const network={task_id:'isolated-browser-fixture',status:'COMPLETED',input_is_current:true,operational_risk_level:'BLUE',min_distance:50,minimum_sf:3,results:pairs,risk_segments:[]}
+// All requests terminate here. This fixture cannot write business data.
+request.defaults.adapter=async config=>{
+ if(config.method!=='get')throw Error('Unexpected write: '+config.url)
+ const url=config.url.split('?')[0];let data
+ if(url.endsWith('/wellbores'))data=[bore()]
+ else if(url.endsWith('/neighbors'))data=scenario.value==='empty'?[]:neighborRows
+ else if(url.endsWith('/engine-confirmation'))data={configuration:{}}
+ else if(url.endsWith('/versions'))data=[{survey_version_id:200,version_no:1,is_active:1}]
+ else if(/\/versions\/\d+$/.test(url)){
+  const id=Number(url.split('/').at(-1)),points=scenario.value==='empty'?[]:id===200?stations:id>=300?neighborStations(id-300):measured
+  data={...bore(),survey_version_id:id,version_no:id===200?1:version-99,quality_status:'READY',reference,stations:points,max_md:points.at(-1)?.md??0}
+ }
+ else if(url.endsWith('/automation/latest'))data={network,network_is_current:true}
+ else if(url.endsWith('/targets'))data=[]
+ else if(url.endsWith('/engineering-config/current'))data={well_group_id:990001,engineering_config_version:1,algorithm_defaults_json:JSON.stringify(ctx.configForm.algorithmDefaults)}
+ else throw Error('Unexpected API: '+url)
+ return {data,status:200,statusText:'OK',headers:{},config,request:{responseType:''}}
+}
+ctx.wellGroupId.value=990001;ctx.selectedWellboreId.value=990001
+const tracks=()=>[{id:'actual',kind:'ACTUAL',survey_version_id:version,wellbore_id:990001,reference,points:measured,label:'正钻井'},...neighborRows.map((n,i)=>({...n,id:`neighbor-${n.survey_version_id}`,kind:'NEIGHBOR',points:neighborStations(i),label:n.well_code}))]
+async function changeScenario(name){scenario.value=name;page.value='realtime';hidden.value=[];clearLiveDrilling();await live.refresh({force:true});await nextTick()}
+async function append(){version++;measured=[...measured,{md:measured.at(-1).md+100,north:11700,east:20700,tvd:2700,inclination:40,azimuth:30}];await live.refresh({force:true})}
+function sample(){
+ const elements=[...document.querySelectorAll('.trajectory-plot')],plots=elements.map(e=>e.querySelector('.plot-canvas'))
+ const scene=plots.find(p=>p?.data?.some(t=>t.type==='scatter3d'))?._fullLayout?.scene
+ const camera=scene?._scene?.getCamera?.()||scene?.camera,azimuth=sectionAzimuth(camera)
+ const ranges=scene&&sceneViewportRanges(scene)
+ const main=plots.find(p=>p?._fullLayout?.scene===scene)
+ const viewport=camera?viewportFromCamera(camera,ranges,scene.aspectratio,main._fullLayout._size):{center:[0,0,0]}
+ const views=elements.map((e,i)=>{const p=plots[i],l=p?._fullLayout,v=e.dataset.view;return {view:v,size:l?._size,axisLengths:[l?.xaxis?._length,l?.yaxis?._length],sceneAspect:scene?.aspectratio,zAutorange:scene?.zaxis?.autorange,selectedMd:e.dataset.selectedMd,revision:e.dataset.linkRevision,selectionMarkers:p?.data?.filter(t=>t._scanSelection).length||0,trajectoryCount:p?.data?.filter(t=>t._role).length||0,camera:v==='3d'?camera:undefined,glBounds:v==='3d'?scene?._scene?.glplot?.bounds:undefined,dataScale:v==='3d'?scene?._scene?.dataScale:undefined,glAspect:v==='3d'?scene?._scene?.glplot?.getAspectratio?.():undefined,layoutRanges:v==='3d'?['xaxis','yaxis','zaxis'].map(a=>main.layout.scene[a]):undefined,inputRanges:v==='3d'?['xaxis','yaxis','zaxis'].map(a=>scene[a]._input_range):undefined,sceneRanges:v==='3d'?ranges:undefined,viewport:!l?null:v==='3d'?viewport:viewportFromProjection(v,l.xaxis.range,l.yaxis.range,azimuth,viewport,l._size)}})
+ const maxError=views.reduce((max,v)=>!v.viewport||!viewport.span?max:Math.max(max,...v.viewport.center.map((x,i)=>Math.abs(x-viewport.center[i])),Math.abs(v.viewport.span-viewport.span)),0)
+ diagnostics.value=JSON.stringify({scenario:scenario.value,latestMd:live.latest.value?.md??null,azimuth,maxError,errors:[...document.querySelectorAll('.plot-error,.el-alert--error')].map(e=>e.textContent),views},null,2)
+}
+const router=createRouter({history:createMemoryHistory(),routes:[{path:'/:pathMatch(.*)*',component:{render:()=>null}}]});await router.push('/drilling/realtime')
+const app=createApp({setup(){return()=>[
+ h('div',{class:'fixture-controls'},[
+  h('button',{onClick:()=>changeScenario('actual')},'实钻场景'),h('button',{onClick:append},'追加模拟测斜'),h('button',{onClick:()=>changeScenario('design')},'仅设计轨迹'),h('button',{onClick:()=>changeScenario('empty')},'无轨迹'),h('button',{onClick:()=>{page.value='collision'}},'防碰详情'),h('button',{onClick:sample},'读取视图状态')]),
+ page.value==='realtime'?h(Embedded,()=>h(Realtime)):h(CollisionResults,{network,trajectories:tracks(),neighbors:neighborRows,hidden:hidden.value,'onVisibility-change':v=>hidden.value=v,thresholds:{redSf:1.5,orangeSf:2,yellowSf:2.5,redDistance:5}}),h('pre',{id:'diagnostics'},diagnostics.value)]}})
+app.use(createPinia()).use(router).use(ElementPlus)
+useUser().id='trajectory-linkage-fixture';useUser().allowedModules=['realtime','alerts']
+app.component('QuantityColumn',QuantityColumn);app.component('QuantityInput',QuantityInput);app.component('Pagination',Pagination)
+for(const [name,component]of Object.entries(icons))app.component(name,component)
+app.mount('#app')
+addEventListener('pagehide',()=>localStorage.removeItem('drilling.liveBoreId.990001'),{once:true})
+</script></html>

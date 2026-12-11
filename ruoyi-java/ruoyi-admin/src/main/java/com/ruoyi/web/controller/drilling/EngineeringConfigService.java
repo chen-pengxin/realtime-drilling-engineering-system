@@ -63,6 +63,19 @@ public class EngineeringConfigService {
   }
 
   @Transactional
+  public Map<String,Object> savePatch(String section,Map<String,Object> patch,Long expected,String by){
+    var active=db.queryForMap("SELECT * FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1 FOR UPDATE");
+    if(expected==null||((Number)active.get("config_version")).longValue()!=expected)
+      throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"工程参数已更新，请刷新后重试");
+    var next=EngineeringConfigPatch.apply(active.get("algorithm_defaults_json"),section,patch);
+    var previous=JSON.parseObject(String.valueOf(active.get("algorithm_defaults_json")),Map.class);
+    if(SurveyVersionMetadata.canonical(previous).equals(SurveyVersionMetadata.canonical(next)))return current();
+    db.update("INSERT INTO drilling_engineering_config(algorithm_defaults_json,create_by) VALUES(?,?)",EngineeringConfigPatch.json(next),by);
+    currentCache=null;
+    return current();
+  }
+
+  @Transactional
   public Map<String,Object> save(Object defaults, Long expected, String by) {
     AutomationPolicy.validate(SourceRegistryController.obj(SourceRegistryController.obj(defaults).get("automation")));
     var active=db.queryForMap("SELECT * FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1 FOR UPDATE");
@@ -70,33 +83,33 @@ public class EngineeringConfigService {
       throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"工程参数已更新，请刷新后重试");
     var next=DrillingAlgorithmDefaults.merged(defaults);
     AlarmEvaluationRange.validatePredictionScope(SourceRegistryController.obj(next.get("automation")),SourceRegistryController.obj(next.get("prediction")));
-    boolean calculationChanged=!EngineeringComputationConfig.matches(DrillingAlgorithmDefaults.merged(active.get("algorithm_defaults_json")),next,null);
+    if(SurveyVersionMetadata.canonical(DrillingAlgorithmDefaults.merged(active.get("algorithm_defaults_json"))).equals(SurveyVersionMetadata.canonical(next)))return current();
     db.update("INSERT INTO drilling_engineering_config(algorithm_defaults_json,create_by) VALUES(?,?)",DrillingAlgorithmDefaults.snapshot(next),by);
     currentCache=null;
-    if(calculationChanged&&automation!=null)automation.policyChanged();
+    // Defaults apply to subsequent inputs and explicitly submitted tasks.
+    // Saving a preference never republishes historical wells for calculation.
     return current();
   }
 
   @Transactional
   public void activateTrainedModel(Object previous,Long modelId) {
     var active=db.queryForMap("SELECT * FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1 FOR UPDATE");
-    var defaults=DrillingAlgorithmDefaults.merged(active.get("algorithm_defaults_json"));
-    var prediction=(Map<String,Object>)defaults.get("prediction");
+    var defaults=JSON.parseObject(String.valueOf(active.get("algorithm_defaults_json")),Map.class);
+    var prediction=SourceRegistryController.obj(defaults.get("prediction"));
     if (!Objects.equals(String.valueOf(prediction.get("modelVersionId")),String.valueOf(previous))) return;
     prediction.put("modelVersionId",modelId);
-    db.update("INSERT INTO drilling_engineering_config(algorithm_defaults_json,create_by) VALUES(?,'incremental-learning')",JSON.toJSONString(defaults));
+    defaults.put("prediction",prediction);
+    db.update("INSERT INTO drilling_engineering_config(algorithm_defaults_json,create_by) VALUES(?,'incremental-learning')",EngineeringConfigPatch.json(defaults));
     currentCache=null;
-    if(automation!=null)automation.modelChanged();
   }
   @Transactional
   public void activateAttitudeModel(String next){
     var active=db.queryForMap("SELECT * FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1 FOR UPDATE");
-    var defaults=DrillingAlgorithmDefaults.merged(active.get("algorithm_defaults_json"));
+    var defaults=JSON.parseObject(String.valueOf(active.get("algorithm_defaults_json")),Map.class);
     var prediction=SourceRegistryController.obj(defaults.get("prediction"));
     if(!BuiltinAttitudeService.selected(prediction)||Objects.equals(prediction.getOrDefault("activeRuntimeVersion","att_t2_des_v1"),next))return;
     prediction.put("activeRuntimeVersion",next);defaults.put("prediction",prediction);
-    db.update("INSERT INTO drilling_engineering_config(algorithm_defaults_json,create_by) VALUES(?,'model-repository')",JSON.toJSONString(defaults));currentCache=null;
-    if(automation!=null)automation.modelChanged();
+    db.update("INSERT INTO drilling_engineering_config(algorithm_defaults_json,create_by) VALUES(?,'model-repository')",EngineeringConfigPatch.json(defaults));currentCache=null;
   }
 
 }

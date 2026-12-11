@@ -1,0 +1,45 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "checks": {
+    "retired_tables_absent": true,
+    "old_well_group_columns_absent": true,
+    "all_formal_versions_numbered_and_bound": true,
+    "current_pointers_valid": true,
+    "source_paths_relative": true,
+    "no_confirmed_parse_row_copies": true,
+    "foreign_keys_without_orphans": 41,
+    "service_8000": 200,
+    "service_8080": 200,
+    "service_5173": 200
+  },
+  "counts": {
+    "station_count": 3258609,
+    "version_count": 1167,
+    "mwd_extra_channel_rows": 0,
+    "mwd_before_geometry_deduplication": 1364768,
+    "drilling_formation": 0,
+    "drilling_bha_run": 0,
+    "drilling_stabilizer": 0,
+    "drilling_motor": 0,
+    "drilling_bit": 0,
+    "drilling_time": 0,
+    "drilling_mud_property": 0,
+    "drilling_daily_log": 0,
+    "drilling_wellbore_basic": 443,
+    "drilling_design_node": 2588,
+    "drilling_training_generation": 0,
+    "base_tables": 101,
+    "views": 3
+  },
+  "protection": {
+    "sys_user": "authorization/profile unchanged; authorized login updated login_date/login_ip",
+    "sys_role": "unchanged",
+    "sys_user_role": "unchanged",
+    "sys_role_menu": "unchanged",
+    "sys_role_dept": "unchanged",
+    "drilling_role_policy": "unchanged",
+    "drilling_role_module": "unchanged",
+    "drilling_account_policy": "unchanged",
+    "drilling_well_group_member": "unchanged"
+  }
+}

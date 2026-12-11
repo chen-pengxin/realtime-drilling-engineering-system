@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "totals": {
+    "tests": 195,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3
+  }
+}

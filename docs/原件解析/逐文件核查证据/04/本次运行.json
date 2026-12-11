@@ -1,0 +1,15 @@
+{
+  "source": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/WellWellbore/15_9-F-2/15_9-F-2/Volve F_F-2_F-2_F-2 Producer Max DRAFT FOR COST,MZ,211108_PROTOTYPE",
+  "sha256": "c5c9feff0d96ffce3ec03fc680ac0f624a8382886b0f873ec8bfa5094b1f14a7",
+  "source_bytes": 16231,
+  "report": "04_F-2_生产井最大方案_PROTOTYPE.md",
+  "number": 4,
+  "executed_at": "2026-11-29T13:54:43.260902+08:00",
+  "parse_seconds": 0.012229584011947736,
+  "independent_structure_seconds": 0.006738665993907489,
+  "source_sha256_after": "c5c9feff0d96ffce3ec03fc680ac0f624a8382886b0f873ec8bfa5094b1f14a7",
+  "parser_version": "source-content-2026.11.17.1",
+  "format": "text",
+  "status": "PARSED",
+  "python": "3.15.0"
+}

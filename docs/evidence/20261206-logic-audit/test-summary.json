@@ -1,0 +1,20 @@
+{
+  "java": {
+    "total": 230,
+    "passed": 227,
+    "skipped": 3,
+    "failed": 0
+  },
+  "python": {
+    "passed": 957,
+    "skipped": 4,
+    "warnings": 42,
+    "failed": 0
+  },
+  "frontend": {
+    "passed": 149,
+    "failed": 0
+  },
+  "java_package": "PASS",
+  "vue_production_build": "PASS"
+}

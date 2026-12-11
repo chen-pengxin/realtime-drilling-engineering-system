@@ -1,0 +1,16 @@
+{
+  "groups": [
+    "formations",
+    "bha_runs",
+    "stabilizers",
+    "motors",
+    "bits",
+    "drilling_time",
+    "mud_performance",
+    "drilling_logs"
+  ],
+  "source": "Java SourceParsedDataController responses",
+  "businessWrites": 0,
+  "errors": [],
+  "unexpected": []
+}

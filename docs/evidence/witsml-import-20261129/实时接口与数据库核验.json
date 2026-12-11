@@ -1,0 +1,545 @@
+{
+  "result": "PASS",
+  "services": {
+    "algorithm": {
+      "pid": 82977,
+      "url": "http://127.0.0.1:8000"
+    },
+    "java": {
+      "pid": 82253,
+      "url": "http://127.0.0.1:8080"
+    },
+    "frontend": {
+      "pid": 63759,
+      "url": "http://127.0.0.1:5173"
+    }
+  },
+  "api_results": [
+    {
+      "file": "15_9_F_9_A_2016_10_17.xml",
+      "sha256": "ca34cdd7745f3922129390af2264d2d0df7905003e23f9a052997b4afd7a5175",
+      "inspect_api": {
+        "http_status": 200,
+        "elapsed_ms": 57.469,
+        "content_type": "application/json"
+      },
+      "parse_stages": {
+        "decode_and_structure_ms": 4.419250006321818,
+        "trajectory_extract_ms": 21.615749996271916,
+        "business_clean_and_identity_ms": 6.792000000132248,
+        "parse_total_ms": 32.833834004122764
+      },
+      "engineering": {
+        "source_project": "",
+        "site": "",
+        "block_code": "",
+        "well": "15/9-F-9 A",
+        "wellbore": "15/9-F-9 A",
+        "multi_well": false,
+        "directory_well": "",
+        "directory_wellbore": "",
+        "outcome_name": "",
+        "series_name": "15_9_F_9_A_2016_10_17",
+        "business_revision": "",
+        "phase": "",
+        "trajectory_kind": "",
+        "document_role": "PRODUCTION_DATA",
+        "entity_kind": "WELL",
+        "usage_state": "HISTORICAL",
+        "parent_wellbore": "",
+        "start_reference_text": "",
+        "kickoff_depth_raw": "",
+        "survey_date": null,
+        "extraction_date": null,
+        "conflicts": [],
+        "source_namespace": {},
+        "source_well_heading": "",
+        "covered_wellbores": [
+          "15/9-F-9 A"
+        ],
+        "kelly_bushing_elevation_m": 54.9
+      },
+      "groups": {
+        "basic": 1,
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0,
+        "locators": 1,
+        "drilling_reports": 1,
+        "drilling_activities": 9
+      },
+      "original_export_api": {
+        "http_status": 200,
+        "elapsed_ms": 1.323,
+        "content_type": "application/octet-stream"
+      },
+      "original_bytes_equal": true
+    },
+    {
+      "file": "15_9_19_A_1980_01_01.xml",
+      "sha256": "24111bcc47bf4aa495310b178087a42de85bfe6fe1061bdfacd1f98197e77d0c",
+      "inspect_api": {
+        "http_status": 200,
+        "elapsed_ms": 8.466,
+        "content_type": "application/json"
+      },
+      "parse_stages": {
+        "decode_and_structure_ms": 0.6021669978508726,
+        "trajectory_extract_ms": 0.5955410015303642,
+        "business_clean_and_identity_ms": 5.185041998629458,
+        "parse_total_ms": 6.4502500026719645
+      },
+      "engineering": {
+        "source_project": "",
+        "site": "",
+        "block_code": "",
+        "well": "15/9-19 A",
+        "wellbore": "15/9-19 A",
+        "multi_well": false,
+        "directory_well": "",
+        "directory_wellbore": "",
+        "outcome_name": "",
+        "series_name": "15_9_19_A_1980_01_01",
+        "business_revision": "",
+        "phase": "ACTUAL",
+        "trajectory_kind": "ACTUAL",
+        "document_role": "PRODUCTION_DATA",
+        "entity_kind": "WELL",
+        "usage_state": "HISTORICAL",
+        "parent_wellbore": "",
+        "start_reference_text": "",
+        "kickoff_depth_raw": "",
+        "survey_date": null,
+        "extraction_date": null,
+        "conflicts": [],
+        "source_namespace": {},
+        "source_well_heading": "",
+        "covered_wellbores": [
+          "15/9-19 A"
+        ]
+      },
+      "groups": {
+        "basic": 1,
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 5,
+        "target_points": 0,
+        "locators": 1,
+        "drilling_reports": 1
+      },
+      "original_export_api": {
+        "http_status": 200,
+        "elapsed_ms": 1.32,
+        "content_type": "application/octet-stream"
+      },
+      "original_bytes_equal": true,
+      "patch_export_api": {
+        "http_status": 200,
+        "elapsed_ms": 1.481,
+        "content_type": "application/xml"
+      },
+      "non_survey_content_equal": true,
+      "modified_first_station": {
+        "md": 2200.0,
+        "inclination": 57.25,
+        "tvd": 1639.1
+      },
+      "reference": {
+        "witsml_schema_version": "1.4.0.0",
+        "witsml_validator": "XML结构与业务字段校验",
+        "structured_engineering": {
+          "well": "15/9-19 A",
+          "wellbore": "15/9-19 A",
+          "document_role": "PRODUCTION_DATA",
+          "trajectory_kind": "ACTUAL",
+          "phase": "ACTUAL",
+          "multi_well": false,
+          "covered_wellbores": [
+            "15/9-19 A"
+          ]
+        },
+        "witsml_business": {
+          "basic": {
+            "well": "15/9-19 A",
+            "wellbore": "15/9-19 A"
+          },
+          "drilling_reports": [
+            {
+              "well": "15/9-19 A",
+              "wellbore": "15/9-19 A",
+              "report_no": "1",
+              "observed_at": "1980-01-01T00:00:00+01:00",
+              "from_time": "1979-12-31T00:00:00+01:00",
+              "to_time": "1980-01-01T00:00:00+01:00",
+              "spud_date": "1997-07-25T00:00:00+02:00",
+              "completion_date": "1997-08-30",
+              "kickoff_md": 2178.0,
+              "water_depth_m": 84.0
+            }
+          ],
+          "drilling_activities": []
+        },
+        "witsml_cleaning": {
+          "issues": [
+            {
+              "locator": "xml:drillReport:1",
+              "field": "statusInfo/md",
+              "raw_value": "-999.99",
+              "reason": "缺失值或非有限数"
+            },
+            {
+              "locator": "xml:drillReport:1",
+              "field": "statusInfo/mdPlanned",
+              "raw_value": "-999.99",
+              "reason": "缺失值或非有限数"
+            },
+            {
+              "locator": "xml:drillReport:1",
+              "field": "statusInfo/ropCurrent",
+              "raw_value": "-999.99",
+              "reason": "缺失值或无效钻速"
+            }
+          ],
+          "excluded_locators": [],
+          "original_preserved": true
+        },
+        "document_role": "PRODUCTION_DATA",
+        "trajectory_kind": "ACTUAL",
+        "source_phase": "ACTUAL",
+        "well": "15/9-19 A",
+        "wellbore": "15/9-19 A",
+        "multi_well": false,
+        "business_cleaning": {
+          "excluded_semantic_types": [
+            "CASING"
+          ],
+          "excluded_locators": [],
+          "original_preserved": true
+        },
+        "length_unit": "m",
+        "angle_unit": "deg",
+        "well_name": "15/9-19 A",
+        "wellbore_name": "15/9-19 A",
+        "witsml_version": "1.4.0.0",
+        "origin_md": 2200.0,
+        "reference_status": "NEEDS_MD0_HISTORY",
+        "business_parser_version": "source-business-2026.11.29.5"
+      }
+    }
+  ],
+  "database": {
+    "source_snapshots": [
+      {
+        "source_id": 643,
+        "file_id": 627,
+        "field_id": 15,
+        "source_format": "xml",
+        "parse_status": "REVIEW_REQUIRED",
+        "review_status": "PENDING",
+        "original_name": "15_9_19_A_1980_01_01.xml",
+        "parser_version": "source-business-2026.11.29.3",
+        "engineering": {
+          "site": "",
+          "well": "",
+          "phase": "",
+          "wellbore": "",
+          "conflicts": [],
+          "block_code": "",
+          "multi_well": false,
+          "entity_kind": "WELL",
+          "series_name": "15_9_19_A_1980_01_01",
+          "usage_state": "HISTORICAL",
+          "outcome_name": "",
+          "document_role": "REFERENCE",
+          "directory_well": "",
+          "source_project": "",
+          "parent_wellbore": "",
+          "source_namespace": {},
+          "business_revision": "",
+          "kickoff_depth_raw": "",
+          "directory_wellbore": "",
+          "source_well_heading": "",
+          "start_reference_text": ""
+        },
+        "groups": {
+          "basic": 1,
+          "survey": 0,
+          "targets": 0,
+          "locators": 1,
+          "design_nodes": 0,
+          "target_points": 0,
+          "design_details": 0
+        }
+      },
+      {
+        "source_id": 644,
+        "file_id": 628,
+        "field_id": 15,
+        "source_format": "xml",
+        "parse_status": "REVIEW_REQUIRED",
+        "review_status": "PENDING",
+        "original_name": "15_9_F_9_A_2016_10_17.xml",
+        "parser_version": "source-business-2026.11.29.3",
+        "engineering": {
+          "site": "",
+          "well": "F-15 D</witsml:sum24Hr><witsml:forecast24Hr>- Pull production riser on well F-15 D",
+          "phase": "",
+          "wellbore": "",
+          "conflicts": [],
+          "block_code": "",
+          "multi_well": false,
+          "entity_kind": "WELL",
+          "series_name": "15_9_F_9_A_2016_10_17",
+          "usage_state": "HISTORICAL",
+          "outcome_name": "",
+          "document_role": "REFERENCE",
+          "directory_well": "",
+          "source_project": "",
+          "parent_wellbore": "",
+          "source_namespace": {},
+          "business_revision": "",
+          "kickoff_depth_raw": "",
+          "directory_wellbore": "",
+          "source_well_heading": "F-15 D</witsml:sum24Hr><witsml:forecast24Hr>- Pull production riser on well F-15 D",
+          "start_reference_text": ""
+        },
+        "groups": {
+          "basic": 1,
+          "survey": 0,
+          "targets": 0,
+          "locators": 1,
+          "design_nodes": 0,
+          "target_points": 0,
+          "design_details": 0
+        }
+      },
+      {
+        "source_id": 664,
+        "file_id": 627,
+        "field_id": 15,
+        "source_format": "witsml-report",
+        "parse_status": "PARSED",
+        "review_status": "PENDING",
+        "original_name": "15_9_19_A_1980_01_01.xml",
+        "parser_version": "source-business-2026.11.29.4",
+        "engineering": {
+          "site": "",
+          "well": "15/9-19 A",
+          "phase": "ACTUAL",
+          "wellbore": "15/9-19 A",
+          "conflicts": [],
+          "block_code": "",
+          "multi_well": false,
+          "entity_kind": "WELL",
+          "series_name": "15_9_19_A_1980_01_01",
+          "usage_state": "HISTORICAL",
+          "outcome_name": "",
+          "document_role": "PRODUCTION_DATA",
+          "directory_well": "",
+          "source_project": "",
+          "parent_wellbore": "",
+          "trajectory_kind": "ACTUAL",
+          "source_namespace": {},
+          "business_revision": "",
+          "covered_wellbores": [
+            "15/9-19 A"
+          ],
+          "kickoff_depth_raw": "",
+          "directory_wellbore": "",
+          "source_well_heading": "",
+          "start_reference_text": ""
+        },
+        "groups": {
+          "basic": 1,
+          "survey": 5,
+          "targets": 0,
+          "locators": 1,
+          "design_nodes": 0,
+          "target_points": 0,
+          "design_details": 0,
+          "drilling_reports": 1
+        }
+      },
+      {
+        "source_id": 665,
+        "file_id": 628,
+        "field_id": 15,
+        "source_format": "witsml-report",
+        "parse_status": "PARSED",
+        "review_status": "PENDING",
+        "original_name": "15_9_F_9_A_2016_10_17.xml",
+        "parser_version": "source-business-2026.11.29.4",
+        "engineering": {
+          "site": "",
+          "well": "15/9-F-9 A",
+          "phase": "",
+          "wellbore": "15/9-F-9 A",
+          "conflicts": [],
+          "block_code": "",
+          "multi_well": false,
+          "entity_kind": "WELL",
+          "series_name": "15_9_F_9_A_2016_10_17",
+          "usage_state": "HISTORICAL",
+          "outcome_name": "",
+          "document_role": "PRODUCTION_DATA",
+          "directory_well": "",
+          "source_project": "",
+          "parent_wellbore": "",
+          "trajectory_kind": "",
+          "source_namespace": {},
+          "business_revision": "",
+          "covered_wellbores": [
+            "15/9-F-9 A"
+          ],
+          "kickoff_depth_raw": "",
+          "directory_wellbore": "",
+          "source_well_heading": "",
+          "start_reference_text": "",
+          "kelly_bushing_elevation_m": 54.9
+        },
+        "groups": {
+          "basic": 1,
+          "survey": 0,
+          "targets": 0,
+          "locators": 1,
+          "design_nodes": 0,
+          "target_points": 0,
+          "design_details": 0,
+          "drilling_reports": 1,
+          "drilling_activities": 9
+        }
+      },
+      {
+        "source_id": 666,
+        "file_id": 627,
+        "field_id": 15,
+        "source_format": "xml",
+        "parse_status": "PARSED",
+        "review_status": "PENDING",
+        "original_name": "15_9_19_A_1980_01_01.xml",
+        "parser_version": "source-business-2026.11.29.5",
+        "engineering": {
+          "site": "",
+          "well": "15/9-19 A",
+          "phase": "ACTUAL",
+          "wellbore": "15/9-19 A",
+          "conflicts": [],
+          "block_code": "",
+          "multi_well": false,
+          "entity_kind": "WELL",
+          "series_name": "15_9_19_A_1980_01_01",
+          "usage_state": "HISTORICAL",
+          "outcome_name": "",
+          "document_role": "PRODUCTION_DATA",
+          "directory_well": "",
+          "source_project": "",
+          "parent_wellbore": "",
+          "trajectory_kind": "ACTUAL",
+          "source_namespace": {},
+          "business_revision": "",
+          "covered_wellbores": [
+            "15/9-19 A"
+          ],
+          "kickoff_depth_raw": "",
+          "directory_wellbore": "",
+          "source_well_heading": "",
+          "start_reference_text": ""
+        },
+        "groups": {
+          "basic": 1,
+          "survey": 5,
+          "targets": 0,
+          "locators": 1,
+          "design_nodes": 0,
+          "target_points": 0,
+          "design_details": 0,
+          "drilling_reports": 1
+        }
+      },
+      {
+        "source_id": 667,
+        "file_id": 628,
+        "field_id": 15,
+        "source_format": "xml",
+        "parse_status": "PARSED",
+        "review_status": "PENDING",
+        "original_name": "15_9_F_9_A_2016_10_17.xml",
+        "parser_version": "source-business-2026.11.29.5",
+        "engineering": {
+          "site": "",
+          "well": "15/9-F-9 A",
+          "phase": "",
+          "wellbore": "15/9-F-9 A",
+          "conflicts": [],
+          "block_code": "",
+          "multi_well": false,
+          "entity_kind": "WELL",
+          "series_name": "15_9_F_9_A_2016_10_17",
+          "usage_state": "HISTORICAL",
+          "outcome_name": "",
+          "document_role": "PRODUCTION_DATA",
+          "directory_well": "",
+          "source_project": "",
+          "parent_wellbore": "",
+          "trajectory_kind": "",
+          "source_namespace": {},
+          "business_revision": "",
+          "covered_wellbores": [
+            "15/9-F-9 A"
+          ],
+          "kickoff_depth_raw": "",
+          "directory_wellbore": "",
+          "source_well_heading": "",
+          "start_reference_text": "",
+          "kelly_bushing_elevation_m": 54.9
+        },
+        "groups": {
+          "basic": 1,
+          "survey": 0,
+          "targets": 0,
+          "locators": 1,
+          "design_nodes": 0,
+          "target_points": 0,
+          "design_details": 0,
+          "drilling_reports": 1,
+          "drilling_activities": 9
+        }
+      }
+    ],
+    "official_trajectory_versions_for_files": 0,
+    "original_files": [
+      {
+        "file_id": 627,
+        "sha256": "24111bcc47bf4aa495310b178087a42de85bfe6fe1061bdfacd1f98197e77d0c",
+        "original_unchanged": true
+      },
+      {
+        "file_id": 628,
+        "sha256": "ca34cdd7745f3922129390af2264d2d0df7905003e23f9a052997b4afd7a5175",
+        "original_unchanged": true
+      }
+    ],
+    "read_only_verification": true
+  },
+  "library_runtime_audit": {
+    "welleng": {
+      "importable": true,
+      "installed_distribution_version": "0.30.0"
+    },
+    "komle": {
+      "importable": true,
+      "installed_distribution_version": "0.3+drilling.1"
+    },
+    "lasio": {
+      "importable": true,
+      "installed_distribution_version": "0.32"
+    },
+    "dliswriter": {
+      "importable": false,
+      "installed_distribution_version": null
+    }
+  }
+}

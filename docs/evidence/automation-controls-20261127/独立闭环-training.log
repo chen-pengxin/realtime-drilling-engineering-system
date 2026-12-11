@@ -1,0 +1,11 @@
+INFO:     Started server process [72951]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8163 (Press CTRL+C to quit)
+INFO:     127.0.0.1:56282 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56428 - "POST /api/algorithm/train/start HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:56428 - "GET /api/algorithm/train/status/e829baca-287d-5dd0-a78b-eddd2f59ae13 HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [72951]

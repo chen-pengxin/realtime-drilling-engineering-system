@@ -1,0 +1,32 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "verified_at": "2026-12-03T00:35:59+08:00",
+  "sections": [
+    "自动总体控制",
+    "自动数据实时接入",
+    "自动轨迹预测",
+    "自动报警",
+    "自动轨道再规划"
+  ],
+  "general_controls": [
+    "启用工程闭环自动处理",
+    "失败最多重试次数",
+    "触发事件"
+  ],
+  "removed": "后台任务状态栏目及该页的状态加载代码",
+  "preserved_bindings": {
+    "automation_fields": 23,
+    "prediction_fields": 13,
+    "backend_contract_changed": false
+  },
+  "frontend_tests_passed": 26,
+  "browser_checks_passed": 33,
+  "production_build": "PASS",
+  "scope": "真实ConfigPage组件，独立Edge与隔离接口。模拟保存后逐字段比对并刷新验证；未改写正式配置或业务数据。",
+  "training_dialog": "原有增量训练设置可打开并取消",
+  "responsive_widths": [
+    1440,
+    1024,
+    390
+  ]
+}

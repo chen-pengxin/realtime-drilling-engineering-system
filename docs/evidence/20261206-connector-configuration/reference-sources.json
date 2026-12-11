@@ -1,0 +1,39 @@
+[
+  {
+    "title": "Energistics: ETP Replaces v1.4.1 Web Services",
+    "url": "https://docs.energistics.org/WITSML/WITSML_TOPICS/WITSML-000-012-0-C-sv2000.html",
+    "status": 200,
+    "excerpts": [
+      "ITSML store to WITSML store (replication) Transfer of data from WITSML store to client applications ETP defines a publish/subscribe mechanism so that data receivers do not have to poll for data and can receive new data as soon as they are available from a data provider. ETP is being expanded beyond real-time data transfer to include functionality for data discovery and historical data queries. ETP is the underlying protocol for WITSML v2.0. Parent topic : 1.4 Overview of the New v2.0 Design Topic Change History Topic Version Request ID Request System Published Summary of Changes 1 11/11/2016 first version ",
+      "client applications ETP defines a publish/subscribe mechanism so that data receivers do not have to poll for data and can receive new data as soon as they are available from a data provider. ETP is being expanded beyond real-time data transfer to include functionality for data discovery and historical data queries. ETP is the underlying protocol for WITSML v2.0. Parent topic : 1.4 Overview of the New v2.0 Design Topic Change History Topic Version Request ID Request System Published Summary of Changes 1 11/11/2016 first version "
+    ]
+  },
+  {
+    "title": "SQLite: Serverless",
+    "url": "https://www.sqlite.org/serverless.html",
+    "status": 200,
+    "excerpts": [
+      "does not work this way. With SQLite, the process that wants to access the database reads and writes directly from the database files on disk. There is no intermediary server process. There are advantages and disadvantages to being serverless. The main advantage is that there is no separate server process to install, setup, configure, initialize, manage, and troubleshoot. This is one reason why SQLite is a \" zero-configuration \" database engine. Programs that use SQLite require no administrative support for setting up the database engine before they are run. Any program that is able to access the disk ",
+      "QLite Is Serverless 1. SQLite Is Serverless Most SQL database engines are implemented as a separate server process. Programs that want to access the database communicate with the server using some kind of interprocess communication (typically TCP/IP) to send requests to the server and to receive back results. SQLite does not work this way. With SQLite, the process that wants to access the database reads and writes directly from the database files on disk. There is no intermediary server process. There are advantages and disadvantages to being serverless. The main advantage is that there is no separate serve"
+    ]
+  },
+  {
+    "title": "Microsoft: ODBC DSN and Connection String Keywords",
+    "url": "https://learn.microsoft.com/en-us/sql/connect/odbc/dsn-connection-string-attribute?view=sql-server-ver17",
+    "status": 200,
+    "excerpts": [
+      " ODBC DSN and Connection String Keywords - ODBC Driver for SQL Server | Microsoft Learn (function () { try { var stored = localStorage.getItem('theme'); var theme = /^(light|dark|high-contrast)$/.test(stored) ? stored : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.classList.add('theme-' + theme); } catch (e) {} })();; (function () { try { var state = JSON.parse(localStorage.getItem('atlas-layout-preferences') || '{}'); var view = state[\"docs-layout-persistence\"] || {}; var excludesKey = \"\"; var blocked = {}; if (",
+      "_SS_CONNECT_RETRY_INTERVAL LMW ConnectTimeout (v18.7 and later versions) SQL_ATTR_LOGIN_TIMEOUT LMW Database SQL_ATTR_CURRENT_CATALOG LMW Description LMW Driver LMW DSN LMW Encrypt SQL_COPT_SS_ENCRYPT LMW Failover_Partner SQL_COPT_SS_FAILOVER_PARTNER W FailoverPartner (v18.7 and later versions) SQL_COPT_SS_FAILOVER_PARTNER W FailoverPartnerSPN SQL_COPT_SS_FAILOVER_PARTNER_SPN W FileDSN LMW GetDataExtensions (v18.0 and later versions) SQL_COPT_SS_GETDATA_EXTENSIONS LMW HostnameInCertificate (v18.0 and later versions) LMW IpAddressPreference (v18.1 and later versions) LMW KeepAlive (v17.4 and later vers",
+      "QLGetConnectAttr . Choose a DSN or DSN-less connection For guidance on choosing connection methods, authentication, encryption, routing, retries, and application settings, see Configure ODBC connections to Microsoft SQL . Use this article to look up exact keywords and connection attributes. Supported DSN and connection string keywords and connection attributes The following table lists the available keywords and attributes for each platform (L: Linux; M: macOS; W: Windows). Select the keyword or attribute for more details. DSN / connection string keyword Connection attribute Platform Addr LMW Address LMW An"
+    ]
+  },
+  {
+    "title": "Energistics: Growing Data Objects",
+    "url": "https://docs.energistics.org/WITSML/WITSML_TOPICS/WITSML-000-030-0-C-sv2000.html",
+    "status": 200,
+    "excerpts": [
+      " 3.5 “Growing” Data Objects and the New “Part” Object 3 Key Concepts Parent topic : 3 Key Concepts document.write(' '); 3.5 “Growing” Data Objects and the New “Part” Object Topic Version 1 Published 11/11/2016 Topic Change History For Standard WITSML v2.0 Drilling and logging result in data objects that grow over time and as such WITSML refers to these as growing data objects, which are characterized by: Relatively large number of occurrences of recurring data that is indexed to time or depth. Additional occ",
+      "or updated) over time (which is what causes the data object to grow). Growing data objects include: trajectories, logs, and wellbore geology (mud logs in v1.4.1). WITSML v1.4.1 included special instructions for how to manipulate and manage these objects with a SOAP API. The Energistics Transfer Protocol (ETP) was designed to address many of the issues with the former API, so that data can be streamed in real time. To accommodate this capability required a change in the WITSML data model, namely the creation of a “part” sub-object for any object that you would want to stream data for, which includes all"
+    ]
+  }
+]

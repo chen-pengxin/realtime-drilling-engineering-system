@@ -1,0 +1,2512 @@
+{
+  "name": "Standard Survey Report_Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN.pdf",
+  "sha256": "38a8eaffa57648ddd18d2e3acaeb278e09c300d5a980183963d7f8310e38f880",
+  "size": 64943,
+  "format": "pdf",
+  "trajectories": [
+    {
+      "locator": "compass:planned_survey",
+      "headers": [
+        "测深 / Measured Depth",
+        "井斜 / Inclination",
+        "方位 / Azimuth",
+        "垂深 / Vertical Depth",
+        "南北位移 / +N/-S",
+        "东西位移 / +E/-W",
+        "垂直剖面位移 / Vertical Section",
+        "狗腿度 / Dogleg Rate",
+        "增斜率 / Build Rate",
+        "转向率 / Turn Rate"
+      ],
+      "rows": [
+        {
+          "md": 2587.0,
+          "inclination": 30.19,
+          "azimuth": 33.06,
+          "tvd": 2443.7,
+          "offset_north": 538.48,
+          "offset_east": 177.02,
+          "vertical_section": 395.61,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 2,
+          "source_line": 44,
+          "raw_text": "2,587.00 30.19 33.06 2,443.70 538.48 177.02 395.61 0.000 0.000 0.000",
+          "raw_cells": [
+            "2,587.00",
+            "30.19",
+            "33.06",
+            "2,443.70",
+            "538.48",
+            "177.02",
+            "395.61",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "source_row": 44,
+          "north": 6479102.010000001,
+          "east": 435227.04000000004
+        },
+        {
+          "md": 2610.0,
+          "inclination": 30.19,
+          "azimuth": 33.06,
+          "tvd": 2463.58,
+          "offset_north": 548.17,
+          "offset_east": 183.33,
+          "vertical_section": 401.39,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 2,
+          "source_line": 45,
+          "raw_text": "2,610.00 30.19 33.06 2,463.58 548.17 183.33 401.39 0.000 0.000 0.000",
+          "raw_cells": [
+            "2,610.00",
+            "30.19",
+            "33.06",
+            "2,463.58",
+            "548.17",
+            "183.33",
+            "401.39",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "source_row": 45,
+          "north": 6479111.7,
+          "east": 435233.35000000003
+        },
+        {
+          "md": 2620.0,
+          "inclination": 29.41,
+          "azimuth": 31.13,
+          "tvd": 2472.26,
+          "offset_north": 552.38,
+          "offset_east": 185.97,
+          "vertical_section": 403.95,
+          "dogleg": 3.72,
+          "build_rate": -2.349,
+          "turn_rate": -5.804,
+          "source_page": 2,
+          "source_line": 46,
+          "raw_text": "2,620.00 29.41 31.13 2,472.26 552.38 185.97 403.95 3.720 -2.349 -5.804",
+          "raw_cells": [
+            "2,620.00",
+            "29.41",
+            "31.13",
+            "2,472.26",
+            "552.38",
+            "185.97",
+            "403.95",
+            "3.720",
+            "-2.349",
+            "-5.804"
+          ],
+          "source_row": 46,
+          "north": 6479115.91,
+          "east": 435235.99
+        },
+        {
+          "md": 3224.86,
+          "inclination": 64.18,
+          "azimuth": 284.83,
+          "tvd": 2936.01,
+          "offset_north": 783.31,
+          "offset_east": -32.8,
+          "vertical_section": 708.9,
+          "dogleg": 3.73,
+          "build_rate": 1.725,
+          "turn_rate": -5.272,
+          "source_page": 2,
+          "source_line": 47,
+          "raw_text": "3,224.86 64.18 284.83 2,936.01 783.31 -32.80 708.90 3.730 1.725 -5.272",
+          "raw_cells": [
+            "3,224.86",
+            "64.18",
+            "284.83",
+            "2,936.01",
+            "783.31",
+            "-32.80",
+            "708.90",
+            "3.730",
+            "1.725",
+            "-5.272"
+          ],
+          "source_row": 47,
+          "north": 6479346.84,
+          "east": 435017.22000000003
+        },
+        {
+          "md": 3233.11,
+          "inclination": 64.18,
+          "azimuth": 284.83,
+          "tvd": 2939.61,
+          "offset_north": 785.21,
+          "offset_east": -39.98,
+          "vertical_section": 713.84,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 2,
+          "source_line": 48,
+          "raw_text": "3,233.11 64.18 284.83 2,939.61 785.21 -39.98 713.84 0.000 0.000 0.000",
+          "raw_cells": [
+            "3,233.11",
+            "64.18",
+            "284.83",
+            "2,939.61",
+            "785.21",
+            "-39.98",
+            "713.84",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "source_row": 48,
+          "north": 6479348.74,
+          "east": 435010.04000000004
+        },
+        {
+          "md": 3393.6,
+          "inclination": 44.23,
+          "azimuth": 285.25,
+          "tvd": 3033.0,
+          "offset_north": 818.76,
+          "offset_east": -165.08,
+          "vertical_section": 800.38,
+          "dogleg": 3.73,
+          "build_rate": -3.729,
+          "turn_rate": 0.079,
+          "source_page": 2,
+          "source_line": 49,
+          "raw_text": "3,393.60 44.23 285.25 3,033.00 818.76 -165.08 800.38 3.730 -3.729 0.079",
+          "raw_cells": [
+            "3,393.60",
+            "44.23",
+            "285.25",
+            "3,033.00",
+            "818.76",
+            "-165.08",
+            "800.38",
+            "3.730",
+            "-3.729",
+            "0.079"
+          ],
+          "source_row": 49,
+          "north": 6479382.29,
+          "east": 434884.94
+        },
+        {
+          "md": 3508.04,
+          "inclination": 44.23,
+          "azimuth": 285.25,
+          "tvd": 3115.0,
+          "offset_north": 839.76,
+          "offset_east": -242.09,
+          "vertical_section": 853.96,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 3,
+          "source_line": 13,
+          "raw_text": "3,508.04 44.23 285.25 3,115.00 839.76 -242.09 853.96 0.000 0.000 0.000",
+          "raw_cells": [
+            "3,508.04",
+            "44.23",
+            "285.25",
+            "3,115.00",
+            "839.76",
+            "-242.09",
+            "853.96",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "source_row": 13,
+          "north": 6479403.29,
+          "east": 434807.93
+        },
+        {
+          "md": 3829.03,
+          "inclination": 44.23,
+          "azimuth": 285.25,
+          "tvd": 3345.0,
+          "offset_north": 898.65,
+          "offset_east": -458.11,
+          "vertical_section": 1004.26,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 3,
+          "source_line": 14,
+          "raw_text": "3,829.03 44.23 285.25 3,345.00 898.65 -458.11 1,004.26 0.000 0.000 0.000",
+          "raw_cells": [
+            "3,829.03",
+            "44.23",
+            "285.25",
+            "3,345.00",
+            "898.65",
+            "-458.11",
+            "1,004.26",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "source_row": 14,
+          "north": 6479462.180000001,
+          "east": 434591.91000000003
+        }
+      ],
+      "mapping": {
+        "md": 0,
+        "inclination": 1,
+        "azimuth": 2,
+        "tvd": 3
+      },
+      "reference": {
+        "company": "Norway",
+        "project": "SLEIPNER",
+        "well_name": "F-1",
+        "wellbore_name": "F-1 A",
+        "design_name": "15/9-F-1 A rev0",
+        "site_name": "Volve F",
+        "north_reference_text": "Grid",
+        "coordinate_datum_name": "European 1950 - Mean",
+        "projection_zone": "Zone 31N",
+        "depth_datum": "Rotary Table @ 54.90m (Rotary Table)",
+        "report_version": "",
+        "phase": "PLAN",
+        "site_north": 6478563.53,
+        "site_east": 435050.02,
+        "meridian_convergence": -0.95,
+        "tie_on_md": 2587.0,
+        "depth_datum_elevation_m": 54.9,
+        "north_reference": "GRID_NORTH",
+        "crs": "EPSG:23031",
+        "wellhead_north": 6478566.69,
+        "wellhead_east": 435046.49,
+        "latitude": 58.441640888888884,
+        "longitude": 1.88741875,
+        "survey_metadata_evidence": [
+          {
+            "field": "crs",
+            "text": "Geo Datum | European 1950 - Mean Using Well Reference Point; Map Zone | Zone 31N (0 E to 6 E) Using geodetic scale factor",
+            "line": 18
+          },
+          {
+            "field": "north_reference",
+            "text": "North Reference | Grid",
+            "line": 9
+          },
+          {
+            "field": "meridian_convergence",
+            "text": "Grid Convergence | -0.95 °",
+            "line": 30
+          }
+        ],
+        "length_unit": "m",
+        "angle_unit": "deg",
+        "origin_md": 2587.0,
+        "origin_tvd": 2443.7,
+        "origin_north": 6479102.010000001,
+        "origin_east": 435227.04000000004,
+        "reference_status": "NEEDS_MD0_HISTORY",
+        "survey_tool_program": [
+          {
+            "from_md": 150.15,
+            "to_md": 210.7,
+            "survey": "15/9 F1 36\" MWD (F-1)",
+            "tool_name": "Magnetic, old",
+            "description": "Magnetic Tools (MWD, EMS)",
+            "source_page": 2,
+            "source_line": 34,
+            "raw_text": "150.15 210.70 15/9 F1 36\" MWD (F-1) Magnetic, old Magnetic Tools (MWD, EMS)",
+            "raw_cells": []
+          },
+          {
+            "from_md": 237.6,
+            "to_md": 358.5,
+            "survey": "15/9 F1 26\" Gyro Scientific Modular (F-1)",
+            "tool_name": "NOT_useMWD gyro, Baker Hughes(GyroTrak)",
+            "description": "Baker Hughes' MWD gyro service (GyroTrak)",
+            "source_page": 2,
+            "source_line": 35,
+            "raw_text": "237.60 358.50 15/9 F1 26\" Gyro Scientific Modular (F-1) NOT_useMWD gyro, Baker Hughes(GyroTrak) Baker Hughes' MWD gyro service (GyroTrak)",
+            "raw_cells": []
+          },
+          {
+            "from_md": 378.0,
+            "to_md": 737.4,
+            "survey": "15/9 F-1 26\" SDI Keeper Gyro Single Shot",
+            "tool_name": "Gyro, old",
+            "description": "Other Gyro Tools",
+            "source_page": 2,
+            "source_line": 36,
+            "raw_text": "378.00 737.40 15/9 F-1 26\" SDI Keeper Gyro Single Shot Gyro, old Other Gyro Tools",
+            "raw_cells": []
+          },
+          {
+            "from_md": 756.8,
+            "to_md": 1335.6,
+            "survey": "15/9 F-1 26\" OnTrak (F-1)",
+            "tool_name": "Magnetic, IFR, mag-corr",
+            "description": "Magnetic Tools (MWD, EMS)",
+            "source_page": 2,
+            "source_line": 37,
+            "raw_text": "756.80 1,335.60 15/9 F-1 26\" OnTrak (F-1) Magnetic, IFR, mag-corr Magnetic Tools (MWD, EMS)",
+            "raw_cells": []
+          },
+          {
+            "from_md": 1387.1,
+            "to_md": 2587.0,
+            "survey": "15/9 F-1 17 1/2\" AutoTrak G3 (F-1)",
+            "tool_name": "Magn, IFR, mag-corr, dual incl",
+            "description": "Magnetic Tools (MWD, EMS)",
+            "source_page": 2,
+            "source_line": 38,
+            "raw_text": "1,387.10 2,587.00 15/9 F-1 17 1/2\" AutoTrak G3 (F-1) Magn, IFR, mag-corr, dual incl Magnetic Tools (MWD, EMS)",
+            "raw_cells": []
+          },
+          {
+            "from_md": 2587.0,
+            "to_md": 3829.03,
+            "survey": "15/9-F-1 A rev0 (F-1 A)",
+            "tool_name": "Magn, IFR, mag-corr, dual incl",
+            "description": "Magnetic Tools (MWD, EMS)",
+            "source_page": 2,
+            "source_line": 39,
+            "raw_text": "2,587.00 3,829.03 15/9-F-1 A rev0 (F-1 A) Magn, IFR, mag-corr, dual incl Magnetic Tools (MWD, EMS)",
+            "raw_cells": []
+          }
+        ],
+        "magnetic_declination": -1.14,
+        "magnetic_dip": 71.62,
+        "magnetic_field_strength": 50520.0,
+        "magnetic_model": "GEOMAGNETICREFERENCE",
+        "magnetic_sample_date": "18.08.2013",
+        "vertical_section_azimuth": 333.09
+      },
+      "kind": "DESIGN",
+      "label": "15/9-F-1 A rev0"
+    }
+  ],
+  "diagnostics": [],
+  "metadata": {
+    "company": "Norway",
+    "project": "SLEIPNER",
+    "well_name": "F-1",
+    "wellbore_name": "F-1 A",
+    "design_name": "15/9-F-1 A rev0",
+    "site_name": "Volve F",
+    "north_reference_text": "Grid",
+    "coordinate_datum_name": "European 1950 - Mean Using Well Reference Point",
+    "projection_zone": "Zone 31N (0 E to 6 E) Using geodetic scale factor",
+    "depth_datum": "Rotary Table @ 54.90m (Rotary Table)",
+    "report_version": "",
+    "phase": "PLAN",
+    "site_north": 6478563.53,
+    "site_east": 435050.02,
+    "meridian_convergence": -0.95,
+    "tie_on_md": 2587.0,
+    "depth_datum_elevation_m": 54.9,
+    "north_reference": "GRID_NORTH",
+    "crs": "EPSG:23031",
+    "wellhead_north": 6478566.69,
+    "wellhead_east": 435046.49,
+    "latitude": 58.441640888888884,
+    "longitude": 1.88741875,
+    "survey_metadata_evidence": [
+      {
+        "field": "crs",
+        "text": "Geo Datum | European 1950 - Mean Using Well Reference Point; Map Zone | Zone 31N (0 E to 6 E) Using geodetic scale factor",
+        "line": 18
+      },
+      {
+        "field": "north_reference",
+        "text": "North Reference | Grid",
+        "line": 9
+      },
+      {
+        "field": "meridian_convergence",
+        "text": "Grid Convergence | -0.95 °",
+        "line": 30
+      }
+    ],
+    "engineering_tables": {
+      "basic": {
+        "coordinate_system": "EPSG:23031",
+        "north_reference": "GRID_NORTH",
+        "depth_datum": "Rotary Table @ 54.90m (Rotary Table)",
+        "north": 6478566.69,
+        "east": 435046.49,
+        "meridian_convergence": -0.95
+      },
+      "targets": [
+        {
+          "name": "F-1 A BCU Guide",
+          "north": 6479382.0,
+          "east": 434885.0,
+          "tvd": 3033.0,
+          "shape": "Point",
+          "remark": [
+            "- plan hits target center",
+            "- Point"
+          ],
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 831.1494547909713,
+          "closure_azimuth": 348.796329928083
+        },
+        {
+          "name": "F-1 A Top Hugin Target",
+          "north": 6479403.0,
+          "east": 434808.0,
+          "tvd": 3115.0,
+          "shape": "Point",
+          "remark": [
+            "- plan misses target center by 0.02m at 3508.04m MD (3115.00 TVD, 839.76 N, -242.09 E)",
+            "- Point"
+          ],
+          "coordinate_type": "ABSOLUTE",
+          "closure_distance": 869.6504448336183,
+          "closure_azimuth": 344.0834730282822
+        }
+      ],
+      "design_nodes": [],
+      "design_details": [
+        {
+          "md": 2587.0,
+          "inclination": 30.19,
+          "azimuth": 33.06,
+          "tvd": 2443.7,
+          "offset_north": 538.48,
+          "offset_east": 177.02,
+          "vertical_section": 395.61,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 2,
+          "source_line": 44,
+          "raw_text": "2,587.00 30.19 33.06 2,443.70 538.48 177.02 395.61 0.000 0.000 0.000",
+          "raw_cells": [
+            "2,587.00",
+            "30.19",
+            "33.06",
+            "2,443.70",
+            "538.48",
+            "177.02",
+            "395.61",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "north": 538.48,
+          "east": 177.02,
+          "apparent_horizontal_length": 395.61
+        },
+        {
+          "md": 2610.0,
+          "inclination": 30.19,
+          "azimuth": 33.06,
+          "tvd": 2463.58,
+          "offset_north": 548.17,
+          "offset_east": 183.33,
+          "vertical_section": 401.39,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 2,
+          "source_line": 45,
+          "raw_text": "2,610.00 30.19 33.06 2,463.58 548.17 183.33 401.39 0.000 0.000 0.000",
+          "raw_cells": [
+            "2,610.00",
+            "30.19",
+            "33.06",
+            "2,463.58",
+            "548.17",
+            "183.33",
+            "401.39",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "north": 548.17,
+          "east": 183.33,
+          "apparent_horizontal_length": 401.39
+        },
+        {
+          "md": 2620.0,
+          "inclination": 29.41,
+          "azimuth": 31.13,
+          "tvd": 2472.26,
+          "offset_north": 552.38,
+          "offset_east": 185.97,
+          "vertical_section": 403.95,
+          "dogleg": 3.72,
+          "build_rate": -2.349,
+          "turn_rate": -5.804,
+          "source_page": 2,
+          "source_line": 46,
+          "raw_text": "2,620.00 29.41 31.13 2,472.26 552.38 185.97 403.95 3.720 -2.349 -5.804",
+          "raw_cells": [
+            "2,620.00",
+            "29.41",
+            "31.13",
+            "2,472.26",
+            "552.38",
+            "185.97",
+            "403.95",
+            "3.720",
+            "-2.349",
+            "-5.804"
+          ],
+          "north": 552.38,
+          "east": 185.97,
+          "apparent_horizontal_length": 403.95
+        },
+        {
+          "md": 3224.86,
+          "inclination": 64.18,
+          "azimuth": 284.83,
+          "tvd": 2936.01,
+          "offset_north": 783.31,
+          "offset_east": -32.8,
+          "vertical_section": 708.9,
+          "dogleg": 3.73,
+          "build_rate": 1.725,
+          "turn_rate": -5.272,
+          "source_page": 2,
+          "source_line": 47,
+          "raw_text": "3,224.86 64.18 284.83 2,936.01 783.31 -32.80 708.90 3.730 1.725 -5.272",
+          "raw_cells": [
+            "3,224.86",
+            "64.18",
+            "284.83",
+            "2,936.01",
+            "783.31",
+            "-32.80",
+            "708.90",
+            "3.730",
+            "1.725",
+            "-5.272"
+          ],
+          "north": 783.31,
+          "east": -32.8,
+          "apparent_horizontal_length": 708.9
+        },
+        {
+          "md": 3233.11,
+          "inclination": 64.18,
+          "azimuth": 284.83,
+          "tvd": 2939.61,
+          "offset_north": 785.21,
+          "offset_east": -39.98,
+          "vertical_section": 713.84,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 2,
+          "source_line": 48,
+          "raw_text": "3,233.11 64.18 284.83 2,939.61 785.21 -39.98 713.84 0.000 0.000 0.000",
+          "raw_cells": [
+            "3,233.11",
+            "64.18",
+            "284.83",
+            "2,939.61",
+            "785.21",
+            "-39.98",
+            "713.84",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "north": 785.21,
+          "east": -39.98,
+          "apparent_horizontal_length": 713.84
+        },
+        {
+          "md": 3393.6,
+          "inclination": 44.23,
+          "azimuth": 285.25,
+          "tvd": 3033.0,
+          "offset_north": 818.76,
+          "offset_east": -165.08,
+          "vertical_section": 800.38,
+          "dogleg": 3.73,
+          "build_rate": -3.729,
+          "turn_rate": 0.079,
+          "source_page": 2,
+          "source_line": 49,
+          "raw_text": "3,393.60 44.23 285.25 3,033.00 818.76 -165.08 800.38 3.730 -3.729 0.079",
+          "raw_cells": [
+            "3,393.60",
+            "44.23",
+            "285.25",
+            "3,033.00",
+            "818.76",
+            "-165.08",
+            "800.38",
+            "3.730",
+            "-3.729",
+            "0.079"
+          ],
+          "north": 818.76,
+          "east": -165.08,
+          "apparent_horizontal_length": 800.38
+        },
+        {
+          "md": 3508.04,
+          "inclination": 44.23,
+          "azimuth": 285.25,
+          "tvd": 3115.0,
+          "offset_north": 839.76,
+          "offset_east": -242.09,
+          "vertical_section": 853.96,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 3,
+          "source_line": 13,
+          "raw_text": "3,508.04 44.23 285.25 3,115.00 839.76 -242.09 853.96 0.000 0.000 0.000",
+          "raw_cells": [
+            "3,508.04",
+            "44.23",
+            "285.25",
+            "3,115.00",
+            "839.76",
+            "-242.09",
+            "853.96",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "north": 839.76,
+          "east": -242.09,
+          "apparent_horizontal_length": 853.96
+        },
+        {
+          "md": 3829.03,
+          "inclination": 44.23,
+          "azimuth": 285.25,
+          "tvd": 3345.0,
+          "offset_north": 898.65,
+          "offset_east": -458.11,
+          "vertical_section": 1004.26,
+          "dogleg": 0.0,
+          "build_rate": 0.0,
+          "turn_rate": 0.0,
+          "source_page": 3,
+          "source_line": 14,
+          "raw_text": "3,829.03 44.23 285.25 3,345.00 898.65 -458.11 1,004.26 0.000 0.000 0.000",
+          "raw_cells": [
+            "3,829.03",
+            "44.23",
+            "285.25",
+            "3,345.00",
+            "898.65",
+            "-458.11",
+            "1,004.26",
+            "0.000",
+            "0.000",
+            "0.000"
+          ],
+          "north": 898.65,
+          "east": -458.11,
+          "apparent_horizontal_length": 1004.26
+        }
+      ],
+      "survey": [],
+      "target_points": [],
+      "locators": {}
+    }
+  },
+  "text_excerpt": "原文参数 | 原文值\nCompany | Norway\nLocal Co-ordinate Reference | Site Volve F\nProject | SLEIPNER\nTVD Reference | Rotary Table @ 54.90m (Rotary Table)\nSite | Volve F\nMD Reference | Rotary Table @ 54.90m (Rotary Table)\nWell | F-1\nNorth Reference | Grid\nWellbore | F-1 A\nSurvey Calculation Method | Minimum Curvature\nDesign | 15/9-F-1 A rev0\nDatabase | Production EDM P246N\n原文参数 | 原文值\n名称 | SLEIPNER, Norway\nMap System | Universal Transverse Mercator\nSystem Datum | Mean Sea Level\nGeo Datum | European 1950 - Mean Using Well Reference Point\nMap Zone | Zone 31N (0 E to 6 E) Using geodetic scale factor\n原文参数 | 原文值\n名称 | Volve F, 15/9\nSite Position | \nNorthing | 6,478,563.53 m\nLatitude | 58° 26' 29.8068 N\nFrom | Map\nEasting | 435,050.02 m\nLongitude | 1° 53' 14.9285 E\nPosition Uncertainty | 0.00 m\nSlot Radius | 13.200 in\nGrid Convergence | -0.95 °\n原文参数 | 原文值\n名称 | F-1\nNorthing | 6,478,566.69 m\nLatitude | 58° 26' 29.9072 N\nWell Position +N/-S | 3.17 m\nEasting | 435,046.49 m\nLongitude | 1° 53' 14.7075 E\n+E/-W | -3.53 m\nWellhead Depth | 91.00 m\nWater Depth | 91.00 m\nPosition Uncertainty | 0.00 m\n原文参数 | 原文值\n名称 | F-1 A\n原文参数 | 原文值\n名称 | 15/9-F-1 A rev0\nAudit Notes | \nVersion | \nPhase | PLAN\nTie On Depth | 2,587.00\n磁场模型 / Model Name | 日期 / Sample Date | 磁偏角 / Declination | 磁倾角 / Dip Angle | 磁场强度 / Field Strength\n |  | ° | ° | nT\nGEOMAGNETICREFERENCE | 18.08.2013 | -1.14 | 71.62 | 50520.0\n起点垂深 / Depth From (TVD) | 南北位移 / +N/-S | 东西位移 / +E/-W | 剖面方位 / Direction\nm | m | m | °\n145.9 | 3.17 | -3.53 | 333.09\n起始井深 / From | 终止井深 / To | 测斜记录（井眼） / Survey (Wellbore) | 工具名称 / Tool Name | 说明 / Description\nm | m |  |  | \n150.15 | 210.7 | 15/9 F1 36\" MWD (F-1) | Magnetic, old | Magnetic Tools (MWD, EMS)\n237.6 | 358.5 | 15/9 F1 26\" Gyro Scientific Modular (F-1) | NOT_useMWD gyro, Baker Hughes(GyroTrak) | Baker Hughes' MWD gyro service (GyroTrak)\n378.0 | 737.4 | 15/9 F-1 26\" SDI Keeper Gyro Single Shot | Gyro, old | Other Gyro Tools\n756.8 | 1335.6 | 15/9 F-1 26\" OnTrak (F-1) | Magnetic, IFR, mag-corr | Magnetic Tools (MWD, EMS)\n1387.1 | 2587.0 | 15/9 F-1 17 1/2\" AutoTrak G3 (F-1) | Magn, IFR, mag-corr, dual incl | Magnetic Tools (MWD, EMS)\n2587.0 | 3829.03 | 15/9-F-1 A rev0 (F-1 A) | Magn, IFR, mag-corr, dual incl | Magnetic Tools (MWD, EMS)\n测深 / Measured Depth | 井斜 / Inclination | 方位 / Azimuth | 垂深 / Vertical Depth | 南北位移 / +N/-S | 东西位移 / +E/-W | 垂直剖面位移 / Vertical Section | 狗腿度 / Dogleg Rate | 增斜率 / Build Rate | 转向率 / Turn Rate\nm | ° | ° | m | m | m | m | °/30m | °/30m | °/30m\n2587.0 | 30.19 | 33.06 | 2443.7 | 538.48 | 177.02 | 395.61 | 0.0 | 0.0 | 0.0\n2610.0 | 30.19 | 33.06 | 2463.58 | 548.17 | 183.33 | 401.39 | 0.0 | 0.0 | 0.0\n2620.0 | 29.41 | 31.13 | 2472.26 | 552.38 | 185.97 | 403.95 | 3.72 | -2.349 | -5.804\n3224.86 | 64.18 | 284.83 | 2936.01 | 783.31 | -32.8 | 708.9 | 3.73 | 1.725 | -5.272\n3233.11 | 64.18 | 284.83 | 2939.61 | 785.21 | -39.98 | 713.84 | 0.0 | 0.0 | 0.0\n3393.6 | 44.23 | 285.25 | 3033.0 | 818.76 | -165.08 | 800.38 | 3.73 | -3.729 | 0.079\n3508.04 | 44.23 | 285.25 | 3115.0 | 839.76 | -242.09 | 853.96 | 0.0 | 0.0 | 0.0\n3829.03 | 44.23 | 285.25 | 3345.0 | 898.65 | -458.11 | 1004.26 | 0.0 | 0.0 | 0.0\n靶点名称 / Target Name | 靶面倾角 / Dip Angle | 靶面方位 / Dip Dir. | 垂深 / TVD | 南北位移 / +N/-S | 东西位移 / +E/-W | 绝对北坐标 / Northing | 绝对东坐标 / Easting | 经纬度 / Latitude Longitude | 靶区形状 / Shape | 中靶说明与靶区顶点\n | ° | ° | m | m | m | m | m |  |  | \nF-1 A BCU Guide | 0.0 | 0.0 | 3033.0 | 818.76 | -165.08 | 6479382.0 | 434885.0 | 58° 26' 56.1762 N 1° 53' 3.9176 E | Point | - plan hits target center\n- Point\nF-1 A Top Hugin Target | 0.0 | 360.0 | 3115.0 | 839.77 | -242.11 | 6479403.0 | 434808.0 | 58° 26' 56.8137 N 1° 52' 59.1480 E | Point | - plan misses target center by 0.02m at 3508.04m MD (3115.00 TVD, 839.76 N, -242.09 E)\n- Point\n测深 / Measured Depth | 垂深 / Vertical Depth | 名称 / Name | 套管直径 / Casing Diameter | 井眼直径 / Hole Diameter\nm | m |  | in | in\n220.9 | 220.9 | 30\" | 30.0 | 36.0\n1348.4 | 1336.38 | 20\" | 20.0 | 26.0\n2596.0 | 2451.48 | 13 3/8\" | 13.375 | 17.5\nNorway\nSLEIPNER\nVolve F\nF-1\nF-1 A\nPlan: 15/9-F-1 A rev0\nStandard Survey Report\n11 april, 2018\nStatoil\nSurvey Report\nCompany: Norway Local Co-ordinate Reference: Site Volve F\nProject: SLEIPNER TVD Reference: Rotary Table @ 54.90m (Rotary Table)\nSite: Volve F MD Reference: Rotary Table @ 54.90m (Rotary Table)\nWell: F-1 North Reference: Grid\nWellbore: F-1 A Survey Calculation Method: Minimum Curvature\nDesign: 15/9-F-1 A rev0 Database: Production EDM P246N\nProject SLEIPNER, Norway\nMap System: Universal Transverse Mercator System Datum: Mean Sea Level\nGeo Datum: European 1950 - Mean Using Well Reference Point\nMap Zone: Zone 31N (0 E to 6 E) Using geodetic scale factor\nSite Volve F, 15/9\nSite Position: Northing: 6,478,563.53 m Latitude: 58° 26' 29.8068 N\nFrom: Map Easting: 435,050.02 m Longitude: 1° 53' 14.9285 E\nPosition Uncertainty: 0.00 m Slot Radius: 13.200 in Grid Convergence: -0.95 °\nWell F-1\nWell Position +N/-S 3.17 m Northing: 6,478,566.69 m Latitude: 58° 26' 29.9072 N\n+E/-W -3.53 m Easting: 435,046.49 m Longitude: 1° 53' 14.7075 E\nPosition Uncertainty 0.00 m Wellhead Depth: 91.00 m Water Depth: 91.00 m\nWellbore F-1 A\nMagnetics Model Name Sample Date Declination Dip Angle Field Strength\n(°) (°) (nT)\nGEOMAGNETICREFERENCE 18.08.2013 -1.14 71.62 50,520\nDesign 15/9-F-1 A rev0\nAudit Notes:\nVersion: Phase: PLAN Tie On Depth: 2,587.00\nVertical Section: Depth From (TVD) +N/-S +E/-W Direction\n(m) (m) (m) (°)\n145.90 3.17 -3.53 333.09\nSurvey Tool Program Date 14.11.2014\nFrom To\n(m) (m) Survey (Wellbore) Tool Name Description\n150.15 210.70 15/9 F1 36\" MWD (F-1) Magnetic, old Magnetic Tools (MWD, EMS)\n237.60 358.50 15/9 F1 26\" Gyro Scientific Modular (F-1) NOT_useMWD gyro, Baker Hughes(GyroTrak) Baker Hughes' MWD gyro service (GyroTrak)\n378.00 737.40 15/9 F-1 26\" SDI Keeper Gyro Single Shot Gyro, old Other Gyro Tools\n756.80 1,335.60 15/9 F-1 26\" OnTrak (F-1) Magnetic, IFR, mag-corr Magnetic Tools (MWD, EMS)\n1,387.10 2,587.00 15/9 F-1 17 1/2\" AutoTrak G3 (F-1) Magn, IFR, mag-corr, dual incl Magnetic Tools (MWD, EMS)\n2,587.00 3,829.03 15/9-F-1 A rev0 (F-1 A) Magn, IFR, mag-corr, dual incl Magnetic Tools (MWD, EMS)\nPlanned Survey\nMeasured Vertical Vertical Dogleg Build Turn\nDepth Inclination Azimuth Depth +N/-S +E/-W Section Rate Rate Rate\n(m) (°) (°) (m) (m) (m) (m) (°/30m) (°/30m) (°/30m)\n2,587.00 30.19 33.06 2,443.70 538.48 177.02 395.61 0.000 0.000 0.000\n2,610.00 30.19 33.06 2,463.58 548.17 183.33 401.39 0.000 0.000 0.000\n2,620.00 29.41 31.13 2,472.26 552.38 185.97 403.95 3.720 -2.349 -5.804\n3,224.86 64.18 284.83 2,936.01 783.31 -32.80 708.90 3.730 1.725 -5.272\n3,233.11 64.18 284.83 2,939.61 785.21 -39.98 713.84 0.000 0.000 0.000\n3,393.60 44.23 285.25 3,033.00 818.76 -165.08 800.38 3.730 -3.729 0.079\n11.04.2018 13:01:12 Page 2 COMPASS 5000.14 Build 85F\nStatoil\nSurvey Report\nCompany: Norway Local Co-ordinate Reference: Site Volve F\nProject: SLEIPNER TVD Reference: Rotary Table @ 54.90m (Rotary Table)\nSite: Volve F MD Reference: Rotary Table @ 54.90m (Rotary Table)\nWell: F-1 North Reference: Grid\nWellbore: F-1 A Survey Calculation Method: Minimum Curvature\nDesign: 15/9-F-1 A rev0 Database: Production EDM P246N\nPlanned Survey\nMeasured Vertical Vertical Dogleg Build Turn\nDepth Inclination Azimuth Depth +N/-S +E/-W Section Rate Rate Rate\n(m) (°) (°) (m) (m) (m) (m) (°/30m) (°/30m) (°/30m)\n3,508.04 44.23 285.25 3,115.00 839.76 -242.09 853.96 0.000 0.000 0.000\n3,829.03 44.23 285.25 3,345.00 898.65 -458.11 1,004.26 0.000 0.000 0.000\nDesign Targets\nTarget Name\n- hit/miss target Dip Angle Dip Dir. TVD +N/-S +E/-W Northing Easting\n- Shape (°) (°) (m) (m) (m) (m) (m)\nLatitude Longitude\nF-1 A BCU Guide 0.00 0.00 3,033.00 818.76 -165.08 6,479,382.00 434,885.00 58° 26' 56.1762 N 1° 53' 3.9176 E\n- plan hits target center\n- Point\nF-1 A Top Hugin Target 0.00 360.00 3,115.00 839.77 -242.11 6,479,403.00 434,808.00 58° 26' 56.8137 N 1° 52' 59.1480 E\n- plan misses target center by 0.02m at 3508.04m MD (3115.00 TVD, 839.76 N, -242.09 E)\n- Point\nCasing Points\nMeasured Vertical Casing Hole\nDepth Depth Diameter Diameter\n(m) (m) Name (in) (in)\n220.90 220.90 30\" 30.000 36.000\n1,348.40 1,336.38 20\" 20.000 26.000\n2,596.00 2,451.48 13 3/8\" 13.375 17.500\nChecked By: Approved By: Date:\n11.04.2018 13:01:12 Page 3 COMPASS 5000.14 Build 85F",
+  "document": {
+    "parser_version": "source-content-2026.11.17.1",
+    "format": "pdf",
+    "title": "Standard Survey Report_Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN",
+    "source_sha256": "38a8eaffa57648ddd18d2e3acaeb278e09c300d5a980183963d7f8310e38f880",
+    "metadata": {
+      "company": "Norway",
+      "project": "SLEIPNER",
+      "well_name": "F-1",
+      "wellbore_name": "F-1 A",
+      "design_name": "15/9-F-1 A rev0",
+      "site_name": "Volve F",
+      "north_reference_text": "Grid",
+      "coordinate_datum_name": "European 1950 - Mean",
+      "projection_zone": "Zone 31N",
+      "depth_datum": "Rotary Table @ 54.90m (Rotary Table)",
+      "report_version": "",
+      "phase": "PLAN",
+      "site_north": 6478563.53,
+      "site_east": 435050.02,
+      "meridian_convergence": -0.95,
+      "tie_on_md": 2587.0,
+      "depth_datum_elevation_m": 54.9,
+      "north_reference": "GRID_NORTH",
+      "crs": "EPSG:23031",
+      "wellhead_north": 6478566.69,
+      "wellhead_east": 435046.49,
+      "latitude": 58.441640888888884,
+      "longitude": 1.88741875
+    },
+    "blocks": [
+      {
+        "locator": "compass:base:header",
+        "type": "TABLE",
+        "semantic_type": "BASE_DATA",
+        "title": "报告信息",
+        "header_rows": 1,
+        "rows": [
+          [
+            "原文参数",
+            "原文值"
+          ],
+          [
+            "Company",
+            "Norway"
+          ],
+          [
+            "Local Co-ordinate Reference",
+            "Site Volve F"
+          ],
+          [
+            "Project",
+            "SLEIPNER"
+          ],
+          [
+            "TVD Reference",
+            "Rotary Table @ 54.90m (Rotary Table)"
+          ],
+          [
+            "Site",
+            "Volve F"
+          ],
+          [
+            "MD Reference",
+            "Rotary Table @ 54.90m (Rotary Table)"
+          ],
+          [
+            "Well",
+            "F-1"
+          ],
+          [
+            "North Reference",
+            "Grid"
+          ],
+          [
+            "Wellbore",
+            "F-1 A"
+          ],
+          [
+            "Survey Calculation Method",
+            "Minimum Curvature"
+          ],
+          [
+            "Design",
+            "15/9-F-1 A rev0"
+          ],
+          [
+            "Database",
+            "Production EDM P246N"
+          ]
+        ],
+        "records": [
+          {
+            "name": "Company",
+            "value": "Norway",
+            "source_page": 2,
+            "source_line": 3
+          },
+          {
+            "name": "Local Co-ordinate Reference",
+            "value": "Site Volve F",
+            "source_page": 2,
+            "source_line": 3
+          },
+          {
+            "name": "Project",
+            "value": "SLEIPNER",
+            "source_page": 2,
+            "source_line": 4
+          },
+          {
+            "name": "TVD Reference",
+            "value": "Rotary Table @ 54.90m (Rotary Table)",
+            "source_page": 2,
+            "source_line": 4
+          },
+          {
+            "name": "Site",
+            "value": "Volve F",
+            "source_page": 2,
+            "source_line": 5
+          },
+          {
+            "name": "MD Reference",
+            "value": "Rotary Table @ 54.90m (Rotary Table)",
+            "source_page": 2,
+            "source_line": 5
+          },
+          {
+            "name": "Well",
+            "value": "F-1",
+            "source_page": 2,
+            "source_line": 6
+          },
+          {
+            "name": "North Reference",
+            "value": "Grid",
+            "source_page": 2,
+            "source_line": 6
+          },
+          {
+            "name": "Wellbore",
+            "value": "F-1 A",
+            "source_page": 2,
+            "source_line": 7
+          },
+          {
+            "name": "Survey Calculation Method",
+            "value": "Minimum Curvature",
+            "source_page": 2,
+            "source_line": 7
+          },
+          {
+            "name": "Design",
+            "value": "15/9-F-1 A rev0",
+            "source_page": 2,
+            "source_line": 8
+          },
+          {
+            "name": "Database",
+            "value": "Production EDM P246N",
+            "source_page": 2,
+            "source_line": 8
+          }
+        ],
+        "pages": [
+          2
+        ],
+        "raw_lines": [
+          "Company: Norway Local Co-ordinate Reference: Site Volve F",
+          "Project: SLEIPNER TVD Reference: Rotary Table @ 54.90m (Rotary Table)",
+          "Site: Volve F MD Reference: Rotary Table @ 54.90m (Rotary Table)",
+          "Well: F-1 North Reference: Grid",
+          "Wellbore: F-1 A Survey Calculation Method: Minimum Curvature",
+          "Design: 15/9-F-1 A rev0 Database: Production EDM P246N"
+        ],
+        "row_count": 13,
+        "column_count": 2
+      },
+      {
+        "locator": "compass:base:project",
+        "type": "TABLE",
+        "semantic_type": "BASE_DATA",
+        "title": "坐标体系",
+        "header_rows": 1,
+        "rows": [
+          [
+            "原文参数",
+            "原文值"
+          ],
+          [
+            "名称",
+            "SLEIPNER, Norway"
+          ],
+          [
+            "Map System",
+            "Universal Transverse Mercator"
+          ],
+          [
+            "System Datum",
+            "Mean Sea Level"
+          ],
+          [
+            "Geo Datum",
+            "European 1950 - Mean Using Well Reference Point"
+          ],
+          [
+            "Map Zone",
+            "Zone 31N (0 E to 6 E) Using geodetic scale factor"
+          ]
+        ],
+        "records": [
+          {
+            "name": "Map System",
+            "value": "Universal Transverse Mercator",
+            "source_page": 2,
+            "source_line": 10
+          },
+          {
+            "name": "System Datum",
+            "value": "Mean Sea Level",
+            "source_page": 2,
+            "source_line": 10
+          },
+          {
+            "name": "Geo Datum",
+            "value": "European 1950 - Mean Using Well Reference Point",
+            "source_page": 2,
+            "source_line": 11
+          },
+          {
+            "name": "Map Zone",
+            "value": "Zone 31N (0 E to 6 E) Using geodetic scale factor",
+            "source_page": 2,
+            "source_line": 12
+          }
+        ],
+        "pages": [
+          2
+        ],
+        "raw_lines": [
+          "Project SLEIPNER, Norway",
+          "Map System: Universal Transverse Mercator System Datum: Mean Sea Level",
+          "Geo Datum: European 1950 - Mean Using Well Reference Point",
+          "Map Zone: Zone 31N (0 E to 6 E) Using geodetic scale factor"
+        ],
+        "row_count": 6,
+        "column_count": 2
+      },
+      {
+        "locator": "compass:base:site",
+        "type": "TABLE",
+        "semantic_type": "BASE_DATA",
+        "title": "井场信息",
+        "header_rows": 1,
+        "rows": [
+          [
+            "原文参数",
+            "原文值"
+          ],
+          [
+            "名称",
+            "Volve F, 15/9"
+          ],
+          [
+            "Site Position",
+            ""
+          ],
+          [
+            "Northing",
+            "6,478,563.53 m"
+          ],
+          [
+            "Latitude",
+            "58° 26' 29.8068 N"
+          ],
+          [
+            "From",
+            "Map"
+          ],
+          [
+            "Easting",
+            "435,050.02 m"
+          ],
+          [
+            "Longitude",
+            "1° 53' 14.9285 E"
+          ],
+          [
+            "Position Uncertainty",
+            "0.00 m"
+          ],
+          [
+            "Slot Radius",
+            "13.200 in"
+          ],
+          [
+            "Grid Convergence",
+            "-0.95 °"
+          ]
+        ],
+        "records": [
+          {
+            "name": "Site Position",
+            "value": "",
+            "source_page": 2,
+            "source_line": 14
+          },
+          {
+            "name": "Northing",
+            "value": "6,478,563.53 m",
+            "source_page": 2,
+            "source_line": 14
+          },
+          {
+            "name": "Latitude",
+            "value": "58° 26' 29.8068 N",
+            "source_page": 2,
+            "source_line": 14
+          },
+          {
+            "name": "From",
+            "value": "Map",
+            "source_page": 2,
+            "source_line": 15
+          },
+          {
+            "name": "Easting",
+            "value": "435,050.02 m",
+            "source_page": 2,
+            "source_line": 15
+          },
+          {
+            "name": "Longitude",
+            "value": "1° 53' 14.9285 E",
+            "source_page": 2,
+            "source_line": 15
+          },
+          {
+            "name": "Position Uncertainty",
+            "value": "0.00 m",
+            "source_page": 2,
+            "source_line": 16
+          },
+          {
+            "name": "Slot Radius",
+            "value": "13.200 in",
+            "source_page": 2,
+            "source_line": 16
+          },
+          {
+            "name": "Grid Convergence",
+            "value": "-0.95 °",
+            "source_page": 2,
+            "source_line": 16
+          }
+        ],
+        "pages": [
+          2
+        ],
+        "raw_lines": [
+          "Site Volve F, 15/9",
+          "Site Position: Northing: 6,478,563.53 m Latitude: 58° 26' 29.8068 N",
+          "From: Map Easting: 435,050.02 m Longitude: 1° 53' 14.9285 E",
+          "Position Uncertainty: 0.00 m Slot Radius: 13.200 in Grid Convergence: -0.95 °"
+        ],
+        "row_count": 11,
+        "column_count": 2
+      },
+      {
+        "locator": "compass:base:well",
+        "type": "TABLE",
+        "semantic_type": "BASE_DATA",
+        "title": "井信息",
+        "header_rows": 1,
+        "rows": [
+          [
+            "原文参数",
+            "原文值"
+          ],
+          [
+            "名称",
+            "F-1"
+          ],
+          [
+            "Northing",
+            "6,478,566.69 m"
+          ],
+          [
+            "Latitude",
+            "58° 26' 29.9072 N"
+          ],
+          [
+            "Well Position +N/-S",
+            "3.17 m"
+          ],
+          [
+            "Easting",
+            "435,046.49 m"
+          ],
+          [
+            "Longitude",
+            "1° 53' 14.7075 E"
+          ],
+          [
+            "+E/-W",
+            "-3.53 m"
+          ],
+          [
+            "Wellhead Depth",
+            "91.00 m"
+          ],
+          [
+            "Water Depth",
+            "91.00 m"
+          ],
+          [
+            "Position Uncertainty",
+            "0.00 m"
+          ]
+        ],
+        "records": [
+          {
+            "name": "Northing",
+            "value": "6,478,566.69 m",
+            "source_page": 2,
+            "source_line": 18
+          },
+          {
+            "name": "Latitude",
+            "value": "58° 26' 29.9072 N",
+            "source_page": 2,
+            "source_line": 18
+          },
+          {
+            "name": "Easting",
+            "value": "435,046.49 m",
+            "source_page": 2,
+            "source_line": 19
+          },
+          {
+            "name": "Longitude",
+            "value": "1° 53' 14.7075 E",
+            "source_page": 2,
+            "source_line": 19
+          },
+          {
+            "name": "Wellhead Depth",
+            "value": "91.00 m",
+            "source_page": 2,
+            "source_line": 20
+          },
+          {
+            "name": "Water Depth",
+            "value": "91.00 m",
+            "source_page": 2,
+            "source_line": 20
+          }
+        ],
+        "pages": [
+          2
+        ],
+        "raw_lines": [
+          "Well F-1",
+          "Well Position +N/-S 3.17 m Northing: 6,478,566.69 m Latitude: 58° 26' 29.9072 N",
+          "+E/-W -3.53 m Easting: 435,046.49 m Longitude: 1° 53' 14.7075 E",
+          "Position Uncertainty 0.00 m Wellhead Depth: 91.00 m Water Depth: 91.00 m"
+        ],
+        "row_count": 11,
+        "column_count": 2
+      },
+      {
+        "locator": "compass:base:wellbore",
+        "type": "TABLE",
+        "semantic_type": "BASE_DATA",
+        "title": "井眼信息",
+        "header_rows": 1,
+        "rows": [
+          [
+            "原文参数",
+            "原文值"
+          ],
+          [
+            "名称",
+            "F-1 A"
+          ]
+        ],
+        "records": [],
+        "pages": [
+          2
+        ],
+        "raw_lines": [
+          "Wellbore F-1 A"
+        ],
+        "row_count": 2,
+        "column_count": 2
+      },
+      {
+        "locator": "compass:base:design",
+        "type": "TABLE",
+        "semantic_type": "BASE_DATA",
+        "title": "方案信息",
+        "header_rows": 1,
+        "rows": [
+          [
+            "原文参数",
+            "原文值"
+          ],
+          [
+            "名称",
+            "15/9-F-1 A rev0"
+          ],
+          [
+            "Audit Notes",
+            ""
+          ],
+          [
+            "Version",
+            ""
+          ],
+          [
+            "Phase",
+            "PLAN"
+          ],
+          [
+            "Tie On Depth",
+            "2,587.00"
+          ]
+        ],
+        "records": [
+          {
+            "name": "Audit Notes",
+            "value": "",
+            "source_page": 2,
+            "source_line": 26
+          },
+          {
+            "name": "Version",
+            "value": "",
+            "source_page": 2,
+            "source_line": 27
+          },
+          {
+            "name": "Phase",
+            "value": "PLAN",
+            "source_page": 2,
+            "source_line": 27
+          },
+          {
+            "name": "Tie On Depth",
+            "value": "2,587.00",
+            "source_page": 2,
+            "source_line": 27
+          }
+        ],
+        "pages": [
+          2
+        ],
+        "raw_lines": [
+          "Design 15/9-F-1 A rev0",
+          "Audit Notes:",
+          "Version: Phase: PLAN Tie On Depth: 2,587.00"
+        ],
+        "row_count": 6,
+        "column_count": 2
+      },
+      {
+        "locator": "compass:magnetics",
+        "type": "TABLE",
+        "title": "磁场参数 / Magnetics",
+        "semantic_type": "MAGNETICS",
+        "columns": [
+          {
+            "key": "model",
+            "label": "磁场模型 / Model Name",
+            "unit": ""
+          },
+          {
+            "key": "sample_date",
+            "label": "日期 / Sample Date",
+            "unit": ""
+          },
+          {
+            "key": "declination",
+            "label": "磁偏角 / Declination",
+            "unit": "°"
+          },
+          {
+            "key": "dip_angle",
+            "label": "磁倾角 / Dip Angle",
+            "unit": "°"
+          },
+          {
+            "key": "field_strength",
+            "label": "磁场强度 / Field Strength",
+            "unit": "nT"
+          }
+        ],
+        "records": [
+          {
+            "model": "GEOMAGNETICREFERENCE",
+            "sample_date": "18.08.2013",
+            "declination": -1.14,
+            "dip_angle": 71.62,
+            "field_strength": 50520.0,
+            "source_page": 2,
+            "source_line": 24,
+            "raw_text": "GEOMAGNETICREFERENCE 18.08.2013 -1.14 71.62 50,520",
+            "raw_cells": []
+          }
+        ],
+        "source_rows": [
+          {
+            "page": 2,
+            "line": 24
+          }
+        ],
+        "raw_lines": [
+          "Magnetics Model Name Sample Date Declination Dip Angle Field Strength",
+          "(°) (°) (nT)",
+          "GEOMAGNETICREFERENCE 18.08.2013 -1.14 71.62 50,520"
+        ],
+        "pages": [
+          2
+        ],
+        "notes": [],
+        "header_rows": 2,
+        "rows": [
+          [
+            "磁场模型 / Model Name",
+            "日期 / Sample Date",
+            "磁偏角 / Declination",
+            "磁倾角 / Dip Angle",
+            "磁场强度 / Field Strength"
+          ],
+          [
+            "",
+            "",
+            "°",
+            "°",
+            "nT"
+          ],
+          [
+            "GEOMAGNETICREFERENCE",
+            "18.08.2013",
+            -1.14,
+            71.62,
+            50520.0
+          ]
+        ],
+        "row_count": 3,
+        "column_count": 5
+      },
+      {
+        "locator": "compass:vertical_section",
+        "type": "TABLE",
+        "title": "垂直剖面基准 / Vertical Section",
+        "semantic_type": "VERTICAL_SECTION",
+        "columns": [
+          {
+            "key": "tvd",
+            "label": "起点垂深 / Depth From (TVD)",
+            "unit": "m"
+          },
+          {
+            "key": "offset_north",
+            "label": "南北位移 / +N/-S",
+            "unit": "m"
+          },
+          {
+            "key": "offset_east",
+            "label": "东西位移 / +E/-W",
+            "unit": "m"
+          },
+          {
+            "key": "direction",
+            "label": "剖面方位 / Direction",
+            "unit": "°"
+          }
+        ],
+        "records": [
+          {
+            "tvd": 145.9,
+            "offset_north": 3.17,
+            "offset_east": -3.53,
+            "direction": 333.09,
+            "source_page": 2,
+            "source_line": 30,
+            "raw_text": "145.90 3.17 -3.53 333.09",
+            "raw_cells": [
+              "145.90",
+              "3.17",
+              "-3.53",
+              "333.09"
+            ]
+          }
+        ],
+        "source_rows": [
+          {
+            "page": 2,
+            "line": 30
+          }
+        ],
+        "raw_lines": [
+          "Vertical Section: Depth From (TVD) +N/-S +E/-W Direction",
+          "(m) (m) (m) (°)",
+          "145.90 3.17 -3.53 333.09"
+        ],
+        "pages": [
+          2
+        ],
+        "notes": [],
+        "header_rows": 2,
+        "rows": [
+          [
+            "起点垂深 / Depth From (TVD)",
+            "南北位移 / +N/-S",
+            "东西位移 / +E/-W",
+            "剖面方位 / Direction"
+          ],
+          [
+            "m",
+            "m",
+            "m",
+            "°"
+          ],
+          [
+            145.9,
+            3.17,
+            -3.53,
+            333.09
+          ]
+        ],
+        "row_count": 3,
+        "column_count": 4
+      },
+      {
+        "locator": "compass:tools",
+        "type": "TABLE",
+        "title": "测斜工具分段 / Survey Program",
+        "semantic_type": "TOOL_PROGRAM",
+        "columns": [
+          {
+            "key": "from_md",
+            "label": "起始井深 / From",
+            "unit": "m"
+          },
+          {
+            "key": "to_md",
+            "label": "终止井深 / To",
+            "unit": "m"
+          },
+          {
+            "key": "survey",
+            "label": "测斜记录（井眼） / Survey (Wellbore)",
+            "unit": ""
+          },
+          {
+            "key": "tool_name",
+            "label": "工具名称 / Tool Name",
+            "unit": ""
+          },
+          {
+            "key": "description",
+            "label": "说明 / Description",
+            "unit": ""
+          }
+        ],
+        "records": [
+          {
+            "from_md": 150.15,
+            "to_md": 210.7,
+            "survey": "15/9 F1 36\" MWD (F-1)",
+            "tool_name": "Magnetic, old",
+            "description": "Magnetic Tools (MWD, EMS)",
+            "source_page": 2,
+            "source_line": 34,
+            "raw_text": "150.15 210.70 15/9 F1 36\" MWD (F-1) Magnetic, old Magnetic Tools (MWD, EMS)",
+            "raw_cells": []
+          },
+          {
+            "from_md": 237.6,
+            "to_md": 358.5,
+            "survey": "15/9 F1 26\" Gyro Scientific Modular (F-1)",
+            "tool_name": "NOT_useMWD gyro, Baker Hughes(GyroTrak)",
+            "description": "Baker Hughes' MWD gyro service (GyroTrak)",
+            "source_page": 2,
+            "source_line": 35,
+            "raw_text": "237.60 358.50 15/9 F1 26\" Gyro Scientific Modular (F-1) NOT_useMWD gyro, Baker Hughes(GyroTrak) Baker Hughes' MWD gyro service (GyroTrak)",
+            "raw_cells": []
+          },
+          {
+            "from_md": 378.0,
+            "to_md": 737.4,
+            "survey": "15/9 F-1 26\" SDI Keeper Gyro Single Shot",
+            "tool_name": "Gyro, old",
+            "description": "Other Gyro Tools",
+            "source_page": 2,
+            "source_line": 36,
+            "raw_text": "378.00 737.40 15/9 F-1 26\" SDI Keeper Gyro Single Shot Gyro, old Other Gyro Tools",
+            "raw_cells": []
+          },
+          {
+            "from_md": 756.8,
+            "to_md": 1335.6,
+            "survey": "15/9 F-1 26\" OnTrak (F-1)",
+            "tool_name": "Magnetic, IFR, mag-corr",
+            "description": "Magnetic Tools (MWD, EMS)",
+            "source_page": 2,
+            "source_line": 37,
+            "raw_text": "756.80 1,335.60 15/9 F-1 26\" OnTrak (F-1) Magnetic, IFR, mag-corr Magnetic Tools (MWD, EMS)",
+            "raw_cells": []
+          },
+          {
+            "from_md": 1387.1,
+            "to_md": 2587.0,
+            "survey": "15/9 F-1 17 1/2\" AutoTrak G3 (F-1)",
+            "tool_name": "Magn, IFR, mag-corr, dual incl",
+            "description": "Magnetic Tools (MWD, EMS)",
+            "source_page": 2,
+            "source_line": 38,
+            "raw_text": "1,387.10 2,587.00 15/9 F-1 17 1/2\" AutoTrak G3 (F-1) Magn, IFR, mag-corr, dual incl Magnetic Tools (MWD, EMS)",
+            "raw_cells": []
+          },
+          {
+            "from_md": 2587.0,
+            "to_md": 3829.03,
+            "survey": "15/9-F-1 A rev0 (F-1 A)",
+            "tool_name": "Magn, IFR, mag-corr, dual incl",
+            "description": "Magnetic Tools (MWD, EMS)",
+            "source_page": 2,
+            "source_line": 39,
+            "raw_text": "2,587.00 3,829.03 15/9-F-1 A rev0 (F-1 A) Magn, IFR, mag-corr, dual incl Magnetic Tools (MWD, EMS)",
+            "raw_cells": []
+          }
+        ],
+        "source_rows": [
+          {
+            "page": 2,
+            "line": 34
+          },
+          {
+            "page": 2,
+            "line": 35
+          },
+          {
+            "page": 2,
+            "line": 36
+          },
+          {
+            "page": 2,
+            "line": 37
+          },
+          {
+            "page": 2,
+            "line": 38
+          },
+          {
+            "page": 2,
+            "line": 39
+          }
+        ],
+        "raw_lines": [
+          "Survey Tool Program Date 14.11.2014",
+          "From To",
+          "(m) (m) Survey (Wellbore) Tool Name Description",
+          "150.15 210.70 15/9 F1 36\" MWD (F-1) Magnetic, old Magnetic Tools (MWD, EMS)",
+          "237.60 358.50 15/9 F1 26\" Gyro Scientific Modular (F-1) NOT_useMWD gyro, Baker Hughes(GyroTrak) Baker Hughes' MWD gyro service (GyroTrak)",
+          "378.00 737.40 15/9 F-1 26\" SDI Keeper Gyro Single Shot Gyro, old Other Gyro Tools",
+          "756.80 1,335.60 15/9 F-1 26\" OnTrak (F-1) Magnetic, IFR, mag-corr Magnetic Tools (MWD, EMS)",
+          "1,387.10 2,587.00 15/9 F-1 17 1/2\" AutoTrak G3 (F-1) Magn, IFR, mag-corr, dual incl Magnetic Tools (MWD, EMS)",
+          "2,587.00 3,829.03 15/9-F-1 A rev0 (F-1 A) Magn, IFR, mag-corr, dual incl Magnetic Tools (MWD, EMS)"
+        ],
+        "pages": [
+          2
+        ],
+        "notes": [],
+        "header_rows": 2,
+        "rows": [
+          [
+            "起始井深 / From",
+            "终止井深 / To",
+            "测斜记录（井眼） / Survey (Wellbore)",
+            "工具名称 / Tool Name",
+            "说明 / Description"
+          ],
+          [
+            "m",
+            "m",
+            "",
+            "",
+            ""
+          ],
+          [
+            150.15,
+            210.7,
+            "15/9 F1 36\" MWD (F-1)",
+            "Magnetic, old",
+            "Magnetic Tools (MWD, EMS)"
+          ],
+          [
+            237.6,
+            358.5,
+            "15/9 F1 26\" Gyro Scientific Modular (F-1)",
+            "NOT_useMWD gyro, Baker Hughes(GyroTrak)",
+            "Baker Hughes' MWD gyro service (GyroTrak)"
+          ],
+          [
+            378.0,
+            737.4,
+            "15/9 F-1 26\" SDI Keeper Gyro Single Shot",
+            "Gyro, old",
+            "Other Gyro Tools"
+          ],
+          [
+            756.8,
+            1335.6,
+            "15/9 F-1 26\" OnTrak (F-1)",
+            "Magnetic, IFR, mag-corr",
+            "Magnetic Tools (MWD, EMS)"
+          ],
+          [
+            1387.1,
+            2587.0,
+            "15/9 F-1 17 1/2\" AutoTrak G3 (F-1)",
+            "Magn, IFR, mag-corr, dual incl",
+            "Magnetic Tools (MWD, EMS)"
+          ],
+          [
+            2587.0,
+            3829.03,
+            "15/9-F-1 A rev0 (F-1 A)",
+            "Magn, IFR, mag-corr, dual incl",
+            "Magnetic Tools (MWD, EMS)"
+          ]
+        ],
+        "row_count": 8,
+        "column_count": 5
+      },
+      {
+        "locator": "compass:planned_survey",
+        "type": "TABLE",
+        "title": "设计轨道数据 / Planned Survey",
+        "semantic_type": "DESIGN_STATIONS",
+        "columns": [
+          {
+            "key": "md",
+            "label": "测深 / Measured Depth",
+            "unit": "m"
+          },
+          {
+            "key": "inclination",
+            "label": "井斜 / Inclination",
+            "unit": "°"
+          },
+          {
+            "key": "azimuth",
+            "label": "方位 / Azimuth",
+            "unit": "°"
+          },
+          {
+            "key": "tvd",
+            "label": "垂深 / Vertical Depth",
+            "unit": "m"
+          },
+          {
+            "key": "offset_north",
+            "label": "南北位移 / +N/-S",
+            "unit": "m"
+          },
+          {
+            "key": "offset_east",
+            "label": "东西位移 / +E/-W",
+            "unit": "m"
+          },
+          {
+            "key": "vertical_section",
+            "label": "垂直剖面位移 / Vertical Section",
+            "unit": "m"
+          },
+          {
+            "key": "dogleg",
+            "label": "狗腿度 / Dogleg Rate",
+            "unit": "°/30m"
+          },
+          {
+            "key": "build_rate",
+            "label": "增斜率 / Build Rate",
+            "unit": "°/30m"
+          },
+          {
+            "key": "turn_rate",
+            "label": "转向率 / Turn Rate",
+            "unit": "°/30m"
+          }
+        ],
+        "records": [
+          {
+            "md": 2587.0,
+            "inclination": 30.19,
+            "azimuth": 33.06,
+            "tvd": 2443.7,
+            "offset_north": 538.48,
+            "offset_east": 177.02,
+            "vertical_section": 395.61,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 2,
+            "source_line": 44,
+            "raw_text": "2,587.00 30.19 33.06 2,443.70 538.48 177.02 395.61 0.000 0.000 0.000",
+            "raw_cells": [
+              "2,587.00",
+              "30.19",
+              "33.06",
+              "2,443.70",
+              "538.48",
+              "177.02",
+              "395.61",
+              "0.000",
+              "0.000",
+              "0.000"
+            ]
+          },
+          {
+            "md": 2610.0,
+            "inclination": 30.19,
+            "azimuth": 33.06,
+            "tvd": 2463.58,
+            "offset_north": 548.17,
+            "offset_east": 183.33,
+            "vertical_section": 401.39,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 2,
+            "source_line": 45,
+            "raw_text": "2,610.00 30.19 33.06 2,463.58 548.17 183.33 401.39 0.000 0.000 0.000",
+            "raw_cells": [
+              "2,610.00",
+              "30.19",
+              "33.06",
+              "2,463.58",
+              "548.17",
+              "183.33",
+              "401.39",
+              "0.000",
+              "0.000",
+              "0.000"
+            ]
+          },
+          {
+            "md": 2620.0,
+            "inclination": 29.41,
+            "azimuth": 31.13,
+            "tvd": 2472.26,
+            "offset_north": 552.38,
+            "offset_east": 185.97,
+            "vertical_section": 403.95,
+            "dogleg": 3.72,
+            "build_rate": -2.349,
+            "turn_rate": -5.804,
+            "source_page": 2,
+            "source_line": 46,
+            "raw_text": "2,620.00 29.41 31.13 2,472.26 552.38 185.97 403.95 3.720 -2.349 -5.804",
+            "raw_cells": [
+              "2,620.00",
+              "29.41",
+              "31.13",
+              "2,472.26",
+              "552.38",
+              "185.97",
+              "403.95",
+              "3.720",
+              "-2.349",
+              "-5.804"
+            ]
+          },
+          {
+            "md": 3224.86,
+            "inclination": 64.18,
+            "azimuth": 284.83,
+            "tvd": 2936.01,
+            "offset_north": 783.31,
+            "offset_east": -32.8,
+            "vertical_section": 708.9,
+            "dogleg": 3.73,
+            "build_rate": 1.725,
+            "turn_rate": -5.272,
+            "source_page": 2,
+            "source_line": 47,
+            "raw_text": "3,224.86 64.18 284.83 2,936.01 783.31 -32.80 708.90 3.730 1.725 -5.272",
+            "raw_cells": [
+              "3,224.86",
+              "64.18",
+              "284.83",
+              "2,936.01",
+              "783.31",
+              "-32.80",
+              "708.90",
+              "3.730",
+              "1.725",
+              "-5.272"
+            ]
+          },
+          {
+            "md": 3233.11,
+            "inclination": 64.18,
+            "azimuth": 284.83,
+            "tvd": 2939.61,
+            "offset_north": 785.21,
+            "offset_east": -39.98,
+            "vertical_section": 713.84,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 2,
+            "source_line": 48,
+            "raw_text": "3,233.11 64.18 284.83 2,939.61 785.21 -39.98 713.84 0.000 0.000 0.000",
+            "raw_cells": [
+              "3,233.11",
+              "64.18",
+              "284.83",
+              "2,939.61",
+              "785.21",
+              "-39.98",
+              "713.84",
+              "0.000",
+              "0.000",
+              "0.000"
+            ]
+          },
+          {
+            "md": 3393.6,
+            "inclination": 44.23,
+            "azimuth": 285.25,
+            "tvd": 3033.0,
+            "offset_north": 818.76,
+            "offset_east": -165.08,
+            "vertical_section": 800.38,
+            "dogleg": 3.73,
+            "build_rate": -3.729,
+            "turn_rate": 0.079,
+            "source_page": 2,
+            "source_line": 49,
+            "raw_text": "3,393.60 44.23 285.25 3,033.00 818.76 -165.08 800.38 3.730 -3.729 0.079",
+            "raw_cells": [
+              "3,393.60",
+              "44.23",
+              "285.25",
+              "3,033.00",
+              "818.76",
+              "-165.08",
+              "800.38",
+              "3.730",
+              "-3.729",
+              "0.079"
+            ]
+          },
+          {
+            "md": 3508.04,
+            "inclination": 44.23,
+            "azimuth": 285.25,
+            "tvd": 3115.0,
+            "offset_north": 839.76,
+            "offset_east": -242.09,
+            "vertical_section": 853.96,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 3,
+            "source_line": 13,
+            "raw_text": "3,508.04 44.23 285.25 3,115.00 839.76 -242.09 853.96 0.000 0.000 0.000",
+            "raw_cells": [
+              "3,508.04",
+              "44.23",
+              "285.25",
+              "3,115.00",
+              "839.76",
+              "-242.09",
+              "853.96",
+              "0.000",
+              "0.000",
+              "0.000"
+            ]
+          },
+          {
+            "md": 3829.03,
+            "inclination": 44.23,
+            "azimuth": 285.25,
+            "tvd": 3345.0,
+            "offset_north": 898.65,
+            "offset_east": -458.11,
+            "vertical_section": 1004.26,
+            "dogleg": 0.0,
+            "build_rate": 0.0,
+            "turn_rate": 0.0,
+            "source_page": 3,
+            "source_line": 14,
+            "raw_text": "3,829.03 44.23 285.25 3,345.00 898.65 -458.11 1,004.26 0.000 0.000 0.000",
+            "raw_cells": [
+              "3,829.03",
+              "44.23",
+              "285.25",
+              "3,345.00",
+              "898.65",
+              "-458.11",
+              "1,004.26",
+              "0.000",
+              "0.000",
+              "0.000"
+            ]
+          }
+        ],
+        "source_rows": [
+          {
+            "page": 2,
+            "line": 44
+          },
+          {
+            "page": 2,
+            "line": 45
+          },
+          {
+            "page": 2,
+            "line": 46
+          },
+          {
+            "page": 2,
+            "line": 47
+          },
+          {
+            "page": 2,
+            "line": 48
+          },
+          {
+            "page": 2,
+            "line": 49
+          },
+          {
+            "page": 3,
+            "line": 13
+          },
+          {
+            "page": 3,
+            "line": 14
+          }
+        ],
+        "raw_lines": [
+          "Planned Survey",
+          "Measured Vertical Vertical Dogleg Build Turn",
+          "Depth Inclination Azimuth Depth +N/-S +E/-W Section Rate Rate Rate",
+          "(m) (°) (°) (m) (m) (m) (m) (°/30m) (°/30m) (°/30m)",
+          "2,587.00 30.19 33.06 2,443.70 538.48 177.02 395.61 0.000 0.000 0.000",
+          "2,610.00 30.19 33.06 2,463.58 548.17 183.33 401.39 0.000 0.000 0.000",
+          "2,620.00 29.41 31.13 2,472.26 552.38 185.97 403.95 3.720 -2.349 -5.804",
+          "3,224.86 64.18 284.83 2,936.01 783.31 -32.80 708.90 3.730 1.725 -5.272",
+          "3,233.11 64.18 284.83 2,939.61 785.21 -39.98 713.84 0.000 0.000 0.000",
+          "3,393.60 44.23 285.25 3,033.00 818.76 -165.08 800.38 3.730 -3.729 0.079",
+          "Planned Survey",
+          "Measured Vertical Vertical Dogleg Build Turn",
+          "Depth Inclination Azimuth Depth +N/-S +E/-W Section Rate Rate Rate",
+          "(m) (°) (°) (m) (m) (m) (m) (°/30m) (°/30m) (°/30m)",
+          "3,508.04 44.23 285.25 3,115.00 839.76 -242.09 853.96 0.000 0.000 0.000",
+          "3,829.03 44.23 285.25 3,345.00 898.65 -458.11 1,004.26 0.000 0.000 0.000"
+        ],
+        "pages": [
+          2,
+          3
+        ],
+        "notes": [],
+        "header_rows": 2,
+        "rows": [
+          [
+            "测深 / Measured Depth",
+            "井斜 / Inclination",
+            "方位 / Azimuth",
+            "垂深 / Vertical Depth",
+            "南北位移 / +N/-S",
+            "东西位移 / +E/-W",
+            "垂直剖面位移 / Vertical Section",
+            "狗腿度 / Dogleg Rate",
+            "增斜率 / Build Rate",
+            "转向率 / Turn Rate"
+          ],
+          [
+            "m",
+            "°",
+            "°",
+            "m",
+            "m",
+            "m",
+            "m",
+            "°/30m",
+            "°/30m",
+            "°/30m"
+          ],
+          [
+            2587.0,
+            30.19,
+            33.06,
+            2443.7,
+            538.48,
+            177.02,
+            395.61,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            2610.0,
+            30.19,
+            33.06,
+            2463.58,
+            548.17,
+            183.33,
+            401.39,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            2620.0,
+            29.41,
+            31.13,
+            2472.26,
+            552.38,
+            185.97,
+            403.95,
+            3.72,
+            -2.349,
+            -5.804
+          ],
+          [
+            3224.86,
+            64.18,
+            284.83,
+            2936.01,
+            783.31,
+            -32.8,
+            708.9,
+            3.73,
+            1.725,
+            -5.272
+          ],
+          [
+            3233.11,
+            64.18,
+            284.83,
+            2939.61,
+            785.21,
+            -39.98,
+            713.84,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            3393.6,
+            44.23,
+            285.25,
+            3033.0,
+            818.76,
+            -165.08,
+            800.38,
+            3.73,
+            -3.729,
+            0.079
+          ],
+          [
+            3508.04,
+            44.23,
+            285.25,
+            3115.0,
+            839.76,
+            -242.09,
+            853.96,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            3829.03,
+            44.23,
+            285.25,
+            3345.0,
+            898.65,
+            -458.11,
+            1004.26,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "row_count": 10,
+        "column_count": 10
+      },
+      {
+        "locator": "compass:targets",
+        "type": "TABLE",
+        "title": "设计靶点 / Design Targets",
+        "semantic_type": "TARGETS",
+        "columns": [
+          {
+            "key": "name",
+            "label": "靶点名称 / Target Name",
+            "unit": ""
+          },
+          {
+            "key": "dip_angle",
+            "label": "靶面倾角 / Dip Angle",
+            "unit": "°"
+          },
+          {
+            "key": "dip_direction",
+            "label": "靶面方位 / Dip Dir.",
+            "unit": "°"
+          },
+          {
+            "key": "tvd",
+            "label": "垂深 / TVD",
+            "unit": "m"
+          },
+          {
+            "key": "offset_north",
+            "label": "南北位移 / +N/-S",
+            "unit": "m"
+          },
+          {
+            "key": "offset_east",
+            "label": "东西位移 / +E/-W",
+            "unit": "m"
+          },
+          {
+            "key": "northing",
+            "label": "绝对北坐标 / Northing",
+            "unit": "m"
+          },
+          {
+            "key": "easting",
+            "label": "绝对东坐标 / Easting",
+            "unit": "m"
+          },
+          {
+            "key": "geographic_coordinates",
+            "label": "经纬度 / Latitude Longitude",
+            "unit": ""
+          },
+          {
+            "key": "shape",
+            "label": "靶区形状 / Shape",
+            "unit": ""
+          },
+          {
+            "key": "notes",
+            "label": "中靶说明与靶区顶点",
+            "unit": ""
+          }
+        ],
+        "records": [
+          {
+            "name": "F-1 A BCU Guide",
+            "dip_angle": 0.0,
+            "dip_direction": 0.0,
+            "tvd": 3033.0,
+            "offset_north": 818.76,
+            "offset_east": -165.08,
+            "northing": 6479382.0,
+            "easting": 434885.0,
+            "geographic_coordinates": "58° 26' 56.1762 N 1° 53' 3.9176 E",
+            "shape": "Point",
+            "notes": [
+              "- plan hits target center",
+              "- Point"
+            ],
+            "source_page": 3,
+            "source_line": 20,
+            "raw_text": "F-1 A BCU Guide 0.00 0.00 3,033.00 818.76 -165.08 6,479,382.00 434,885.00 58° 26' 56.1762 N 1° 53' 3.9176 E",
+            "raw_cells": []
+          },
+          {
+            "name": "F-1 A Top Hugin Target",
+            "dip_angle": 0.0,
+            "dip_direction": 360.0,
+            "tvd": 3115.0,
+            "offset_north": 839.77,
+            "offset_east": -242.11,
+            "northing": 6479403.0,
+            "easting": 434808.0,
+            "geographic_coordinates": "58° 26' 56.8137 N 1° 52' 59.1480 E",
+            "shape": "Point",
+            "notes": [
+              "- plan misses target center by 0.02m at 3508.04m MD (3115.00 TVD, 839.76 N, -242.09 E)",
+              "- Point"
+            ],
+            "source_page": 3,
+            "source_line": 23,
+            "raw_text": "F-1 A Top Hugin Target 0.00 360.00 3,115.00 839.77 -242.11 6,479,403.00 434,808.00 58° 26' 56.8137 N 1° 52' 59.1480 E",
+            "raw_cells": []
+          }
+        ],
+        "source_rows": [
+          {
+            "page": 3,
+            "line": 20
+          },
+          {
+            "page": 3,
+            "line": 23
+          }
+        ],
+        "raw_lines": [
+          "Design Targets",
+          "Target Name",
+          "- hit/miss target Dip Angle Dip Dir. TVD +N/-S +E/-W Northing Easting",
+          "- Shape (°) (°) (m) (m) (m) (m) (m)",
+          "Latitude Longitude",
+          "F-1 A BCU Guide 0.00 0.00 3,033.00 818.76 -165.08 6,479,382.00 434,885.00 58° 26' 56.1762 N 1° 53' 3.9176 E",
+          "- plan hits target center",
+          "- Point",
+          "F-1 A Top Hugin Target 0.00 360.00 3,115.00 839.77 -242.11 6,479,403.00 434,808.00 58° 26' 56.8137 N 1° 52' 59.1480 E",
+          "- plan misses target center by 0.02m at 3508.04m MD (3115.00 TVD, 839.76 N, -242.09 E)",
+          "- Point"
+        ],
+        "pages": [
+          3
+        ],
+        "notes": [],
+        "header_rows": 2,
+        "rows": [
+          [
+            "靶点名称 / Target Name",
+            "靶面倾角 / Dip Angle",
+            "靶面方位 / Dip Dir.",
+            "垂深 / TVD",
+            "南北位移 / +N/-S",
+            "东西位移 / +E/-W",
+            "绝对北坐标 / Northing",
+            "绝对东坐标 / Easting",
+            "经纬度 / Latitude Longitude",
+            "靶区形状 / Shape",
+            "中靶说明与靶区顶点"
+          ],
+          [
+            "",
+            "°",
+            "°",
+            "m",
+            "m",
+            "m",
+            "m",
+            "m",
+            "",
+            "",
+            ""
+          ],
+          [
+            "F-1 A BCU Guide",
+            0.0,
+            0.0,
+            3033.0,
+            818.76,
+            -165.08,
+            6479382.0,
+            434885.0,
+            "58° 26' 56.1762 N 1° 53' 3.9176 E",
+            "Point",
+            "- plan hits target center\n- Point"
+          ],
+          [
+            "F-1 A Top Hugin Target",
+            0.0,
+            360.0,
+            3115.0,
+            839.77,
+            -242.11,
+            6479403.0,
+            434808.0,
+            "58° 26' 56.8137 N 1° 52' 59.1480 E",
+            "Point",
+            "- plan misses target center by 0.02m at 3508.04m MD (3115.00 TVD, 839.76 N, -242.09 E)\n- Point"
+          ]
+        ],
+        "row_count": 4,
+        "column_count": 11
+      },
+      {
+        "locator": "compass:casing",
+        "type": "TABLE",
+        "title": "套管点 / Casing Points",
+        "semantic_type": "CASING",
+        "columns": [
+          {
+            "key": "md",
+            "label": "测深 / Measured Depth",
+            "unit": "m"
+          },
+          {
+            "key": "tvd",
+            "label": "垂深 / Vertical Depth",
+            "unit": "m"
+          },
+          {
+            "key": "name",
+            "label": "名称 / Name",
+            "unit": ""
+          },
+          {
+            "key": "casing_diameter",
+            "label": "套管直径 / Casing Diameter",
+            "unit": "in"
+          },
+          {
+            "key": "hole_diameter",
+            "label": "井眼直径 / Hole Diameter",
+            "unit": "in"
+          }
+        ],
+        "records": [
+          {
+            "md": 220.9,
+            "tvd": 220.9,
+            "name": "30\"",
+            "casing_diameter": 30.0,
+            "hole_diameter": 36.0,
+            "source_page": 3,
+            "source_line": 30,
+            "raw_text": "220.90 220.90 30\" 30.000 36.000",
+            "raw_cells": []
+          },
+          {
+            "md": 1348.4,
+            "tvd": 1336.38,
+            "name": "20\"",
+            "casing_diameter": 20.0,
+            "hole_diameter": 26.0,
+            "source_page": 3,
+            "source_line": 31,
+            "raw_text": "1,348.40 1,336.38 20\" 20.000 26.000",
+            "raw_cells": []
+          },
+          {
+            "md": 2596.0,
+            "tvd": 2451.48,
+            "name": "13 3/8\"",
+            "casing_diameter": 13.375,
+            "hole_diameter": 17.5,
+            "source_page": 3,
+            "source_line": 32,
+            "raw_text": "2,596.00 2,451.48 13 3/8\" 13.375 17.500",
+            "raw_cells": []
+          }
+        ],
+        "source_rows": [
+          {
+            "page": 3,
+            "line": 30
+          },
+          {
+            "page": 3,
+            "line": 31
+          },
+          {
+            "page": 3,
+            "line": 32
+          }
+        ],
+        "raw_lines": [
+          "Casing Points",
+          "Measured Vertical Casing Hole",
+          "Depth Depth Diameter Diameter",
+          "(m) (m) Name (in) (in)",
+          "220.90 220.90 30\" 30.000 36.000",
+          "1,348.40 1,336.38 20\" 20.000 26.000",
+          "2,596.00 2,451.48 13 3/8\" 13.375 17.500",
+          "Checked By: Approved By: Date:"
+        ],
+        "pages": [
+          3
+        ],
+        "notes": [],
+        "header_rows": 2,
+        "rows": [
+          [
+            "测深 / Measured Depth",
+            "垂深 / Vertical Depth",
+            "名称 / Name",
+            "套管直径 / Casing Diameter",
+            "井眼直径 / Hole Diameter"
+          ],
+          [
+            "m",
+            "m",
+            "",
+            "in",
+            "in"
+          ],
+          [
+            220.9,
+            220.9,
+            "30\"",
+            30.0,
+            36.0
+          ],
+          [
+            1348.4,
+            1336.38,
+            "20\"",
+            20.0,
+            26.0
+          ],
+          [
+            2596.0,
+            2451.48,
+            "13 3/8\"",
+            13.375,
+            17.5
+          ]
+        ],
+        "row_count": 5,
+        "column_count": 5
+      },
+      {
+        "locator": "pdf:page:1:text",
+        "title": "第1页原文",
+        "type": "TEXT",
+        "semantic_type": "TEXT",
+        "page": 1,
+        "text": "Norway\nSLEIPNER\nVolve F\nF-1\nF-1 A\nPlan: 15/9-F-1 A rev0\nStandard Survey Report\n11 april, 2018",
+        "asset": {
+          "pdf_page": 1
+        }
+      },
+      {
+        "locator": "pdf:page:2:text",
+        "title": "第2页原文",
+        "type": "TEXT",
+        "semantic_type": "TEXT",
+        "page": 2,
+        "text": "Statoil\nSurvey Report\nCompany: Norway Local Co-ordinate Reference: Site Volve F\nProject: SLEIPNER TVD Reference: Rotary Table @ 54.90m (Rotary Table)\nSite: Volve F MD Reference: Rotary Table @ 54.90m (Rotary Table)\nWell: F-1 North Reference: Grid\nWellbore: F-1 A Survey Calculation Method: Minimum Curvature\nDesign: 15/9-F-1 A rev0 Database: Production EDM P246N\nProject SLEIPNER, Norway\nMap System: Universal Transverse Mercator System Datum: Mean Sea Level\nGeo Datum: European 1950 - Mean Using Well Reference Point\nMap Zone: Zone 31N (0 E to 6 E) Using geodetic scale factor\nSite Volve F, 15/9\nSite Position: Northing: 6,478,563.53 m Latitude: 58° 26' 29.8068 N\nFrom: Map Easting: 435,050.02 m Longitude: 1° 53' 14.9285 E\nPosition Uncertainty: 0.00 m Slot Radius: 13.200 in Grid Convergence: -0.95 °\nWell F-1\nWell Position +N/-S 3.17 m Northing: 6,478,566.69 m Latitude: 58° 26' 29.9072 N\n+E/-W -3.53 m Easting: 435,046.49 m Longitude: 1° 53' 14.7075 E\nPosition Uncertainty 0.00 m Wellhead Depth: 91.00 m Water Depth: 91.00 m\nWellbore F-1 A\nMagnetics Model Name Sample Date Declination Dip Angle Field Strength\n(°) (°) (nT)\nGEOMAGNETICREFERENCE 18.08.2013 -1.14 71.62 50,520\nDesign 15/9-F-1 A rev0\nAudit Notes:\nVersion: Phase: PLAN Tie On Depth: 2,587.00\nVertical Section: Depth From (TVD) +N/-S +E/-W Direction\n(m) (m) (m) (°)\n145.90 3.17 -3.53 333.09\nSurvey Tool Program Date 14.11.2014\nFrom To\n(m) (m) Survey (Wellbore) Tool Name Description\n150.15 210.70 15/9 F1 36\" MWD (F-1) Magnetic, old Magnetic Tools (MWD, EMS)\n237.60 358.50 15/9 F1 26\" Gyro Scientific Modular (F-1) NOT_useMWD gyro, Baker Hughes(GyroTrak) Baker Hughes' MWD gyro service (GyroTrak)\n378.00 737.40 15/9 F-1 26\" SDI Keeper Gyro Single Shot Gyro, old Other Gyro Tools\n756.80 1,335.60 15/9 F-1 26\" OnTrak (F-1) Magnetic, IFR, mag-corr Magnetic Tools (MWD, EMS)\n1,387.10 2,587.00 15/9 F-1 17 1/2\" AutoTrak G3 (F-1) Magn, IFR, mag-corr, dual incl Magnetic Tools (MWD, EMS)\n2,587.00 3,829.03 15/9-F-1 A rev0 (F-1 A) Magn, IFR, mag-corr, dual incl Magnetic Tools (MWD, EMS)\nPlanned Survey\nMeasured Vertical Vertical Dogleg Build Turn\nDepth Inclination Azimuth Depth +N/-S +E/-W Section Rate Rate Rate\n(m) (°) (°) (m) (m) (m) (m) (°/30m) (°/30m) (°/30m)\n2,587.00 30.19 33.06 2,443.70 538.48 177.02 395.61 0.000 0.000 0.000\n2,610.00 30.19 33.06 2,463.58 548.17 183.33 401.39 0.000 0.000 0.000\n2,620.00 29.41 31.13 2,472.26 552.38 185.97 403.95 3.720 -2.349 -5.804\n3,224.86 64.18 284.83 2,936.01 783.31 -32.80 708.90 3.730 1.725 -5.272\n3,233.11 64.18 284.83 2,939.61 785.21 -39.98 713.84 0.000 0.000 0.000\n3,393.60 44.23 285.25 3,033.00 818.76 -165.08 800.38 3.730 -3.729 0.079\n11.04.2018 13:01:12 Page 2 COMPASS 5000.14 Build 85F",
+        "asset": {
+          "pdf_page": 2
+        }
+      },
+      {
+        "locator": "pdf:page:3:text",
+        "title": "第3页原文",
+        "type": "TEXT",
+        "semantic_type": "TEXT",
+        "page": 3,
+        "text": "Statoil\nSurvey Report\nCompany: Norway Local Co-ordinate Reference: Site Volve F\nProject: SLEIPNER TVD Reference: Rotary Table @ 54.90m (Rotary Table)\nSite: Volve F MD Reference: Rotary Table @ 54.90m (Rotary Table)\nWell: F-1 North Reference: Grid\nWellbore: F-1 A Survey Calculation Method: Minimum Curvature\nDesign: 15/9-F-1 A rev0 Database: Production EDM P246N\nPlanned Survey\nMeasured Vertical Vertical Dogleg Build Turn\nDepth Inclination Azimuth Depth +N/-S +E/-W Section Rate Rate Rate\n(m) (°) (°) (m) (m) (m) (m) (°/30m) (°/30m) (°/30m)\n3,508.04 44.23 285.25 3,115.00 839.76 -242.09 853.96 0.000 0.000 0.000\n3,829.03 44.23 285.25 3,345.00 898.65 -458.11 1,004.26 0.000 0.000 0.000\nDesign Targets\nTarget Name\n- hit/miss target Dip Angle Dip Dir. TVD +N/-S +E/-W Northing Easting\n- Shape (°) (°) (m) (m) (m) (m) (m)\nLatitude Longitude\nF-1 A BCU Guide 0.00 0.00 3,033.00 818.76 -165.08 6,479,382.00 434,885.00 58° 26' 56.1762 N 1° 53' 3.9176 E\n- plan hits target center\n- Point\nF-1 A Top Hugin Target 0.00 360.00 3,115.00 839.77 -242.11 6,479,403.00 434,808.00 58° 26' 56.8137 N 1° 52' 59.1480 E\n- plan misses target center by 0.02m at 3508.04m MD (3115.00 TVD, 839.76 N, -242.09 E)\n- Point\nCasing Points\nMeasured Vertical Casing Hole\nDepth Depth Diameter Diameter\n(m) (m) Name (in) (in)\n220.90 220.90 30\" 30.000 36.000\n1,348.40 1,336.38 20\" 20.000 26.000\n2,596.00 2,451.48 13 3/8\" 13.375 17.500\nChecked By: Approved By: Date:\n11.04.2018 13:01:12 Page 3 COMPASS 5000.14 Build 85F",
+        "asset": {
+          "pdf_page": 3
+        }
+      }
+    ],
+    "warnings": [],
+    "status": "PARSED",
+    "content_sha256": "9d6acd2427142a77edfe5ae5ddb67e7bd9612d3cebb54f08fed9b6e87c9d6e80"
+  },
+  "engineering": {
+    "source_project": "SLEIPNER",
+    "site": "Volve F",
+    "block_code": "15/9",
+    "well": "F-1",
+    "wellbore": "F-1 A",
+    "directory_well": "",
+    "directory_wellbore": "",
+    "outcome_name": "15/9-F-1 A rev0",
+    "series_name": "15/9-F-1 A",
+    "business_revision": "rev0",
+    "phase": "PLAN",
+    "trajectory_kind": "DESIGN",
+    "document_role": "TRAJECTORY_REPORT",
+    "entity_kind": "WELL",
+    "usage_state": "HISTORICAL",
+    "parent_wellbore": "",
+    "kickoff_depth_raw": "",
+    "survey_date": null,
+    "extraction_date": null,
+    "conflicts": [],
+    "source_namespace": {
+      "COMPANY": "Norway Local Co-ordinate Reference: Site Volve F"
+    }
+  },
+  "status": "PARSED"
+}

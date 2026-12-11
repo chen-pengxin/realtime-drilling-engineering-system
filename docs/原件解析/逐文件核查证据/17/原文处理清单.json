@@ -1,0 +1,90 @@
+[
+  {
+    "locator": "sheet:封皮",
+    "title": "封皮",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 21,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "sheet:单点数据 ",
+    "title": "单点数据 ",
+    "type": "TABLE",
+    "semantic": "SURVEY_STATIONS",
+    "rows": 251,
+    "state": "已形成轨迹提取表：249点"
+  },
+  {
+    "locator": "sheet:水平投影图",
+    "title": "水平投影图",
+    "type": "TABLE",
+    "semantic": "TABLE",
+    "rows": 0,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "sheet:垂直投影图",
+    "title": "垂直投影图",
+    "type": "TABLE",
+    "semantic": "TABLE",
+    "rows": 0,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "sheet:立体图",
+    "title": "立体图",
+    "type": "TABLE",
+    "semantic": "TABLE",
+    "rows": 0,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "sheet:25米数据",
+    "title": "25米数据",
+    "type": "TABLE",
+    "semantic": "SURVEY_STATIONS",
+    "rows": 139,
+    "state": "已形成轨迹提取表：137点"
+  },
+  {
+    "locator": "sheet:Sheet1",
+    "title": "Sheet1",
+    "type": "TABLE",
+    "semantic": "TABLE",
+    "rows": 132,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "figure:封皮:xl/media/image1.png",
+    "title": "封皮 · 原图",
+    "type": "FIGURE",
+    "semantic": "FIGURE",
+    "rows": 0,
+    "state": "原图/原图表保留；未把像素反推为业务数值"
+  },
+  {
+    "locator": "figure:水平投影图:xl/media/image2.png",
+    "title": "水平投影图 · 原图",
+    "type": "FIGURE",
+    "semantic": "FIGURE",
+    "rows": 0,
+    "state": "原图/原图表保留；未把像素反推为业务数值"
+  },
+  {
+    "locator": "figure:垂直投影图:xl/media/image3.png",
+    "title": "垂直投影图 · 原图",
+    "type": "FIGURE",
+    "semantic": "FIGURE",
+    "rows": 0,
+    "state": "原图/原图表保留；未把像素反推为业务数值"
+  },
+  {
+    "locator": "figure:立体图:xl/media/image4.png",
+    "title": "立体图 · 原图",
+    "type": "FIGURE",
+    "semantic": "FIGURE",
+    "rows": 0,
+    "state": "原图/原图表保留；未把像素反推为业务数值"
+  }
+]

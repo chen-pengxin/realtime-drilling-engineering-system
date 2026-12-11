@@ -1,0 +1,175 @@
+{
+  "batches": [
+    {
+      "well_start": 2,
+      "well_end": 5,
+      "files": 8,
+      "confirmation_ms": 85243.40000000596,
+      "selection_to_completion_ms": 131942.10000000894,
+      "at": "2026-12-04T05:21:58.653Z"
+    },
+    {
+      "well_start": 6,
+      "well_end": 6,
+      "files": 2,
+      "confirmation_ms": 7543,
+      "selection_to_completion_ms": 13851.09999999404,
+      "at": "2026-12-04T05:23:10.372Z"
+    },
+    {
+      "well_start": 7,
+      "well_end": 7,
+      "files": 2,
+      "confirmation_ms": 4603.70000000298,
+      "selection_to_completion_ms": 99631.09999999404,
+      "at": "2026-12-04T05:38:20.049Z"
+    },
+    {
+      "well_start": 8,
+      "well_end": 11,
+      "files": 8,
+      "confirmation_ms": 42081.29999999702,
+      "selection_to_completion_ms": 134004.70000000298,
+      "at": "2026-12-04T05:40:51.511Z"
+    },
+    {
+      "well_start": 12,
+      "well_end": 15,
+      "files": 8,
+      "confirmation_ms": 47703.90000000596,
+      "selection_to_completion_ms": 140148.09999999404,
+      "at": "2026-12-04T05:43:13.731Z"
+    },
+    {
+      "well_start": 16,
+      "well_end": 19,
+      "files": 8,
+      "confirmation_ms": 62890.89999999106,
+      "selection_to_completion_ms": 149350.5,
+      "at": "2026-12-04T05:46:28.420Z"
+    },
+    {
+      "well_start": 24,
+      "well_end": 27,
+      "files": 8,
+      "confirmation_ms": 55924.29999999702,
+      "selection_to_completion_ms": 110896.79999999702,
+      "at": "2026-12-04T05:53:24.354Z"
+    },
+    {
+      "well_start": 28,
+      "well_end": 31,
+      "files": 8,
+      "confirmation_ms": 55478.5,
+      "selection_to_completion_ms": 147337.20000000298,
+      "at": "2026-12-04T05:55:54.770Z"
+    },
+    {
+      "well_start": 32,
+      "well_end": 35,
+      "files": 8,
+      "confirmation_ms": 66389.19999998808,
+      "selection_to_completion_ms": 148438.59999999404,
+      "at": "2026-12-04T05:58:27.132Z"
+    },
+    {
+      "well_start": 36,
+      "well_end": 39,
+      "files": 8,
+      "confirmation_ms": 70225.5,
+      "selection_to_completion_ms": 132357.70000000298,
+      "at": "2026-12-04T06:03:38.960Z"
+    },
+    {
+      "well_start": 40,
+      "well_end": 40,
+      "files": 2,
+      "confirmation_ms": 8630.29999999702,
+      "selection_to_completion_ms": 15887.59999999404,
+      "at": "2026-12-04T06:05:31.030Z"
+    },
+    {
+      "well_start": 41,
+      "well_end": 41,
+      "files": 2,
+      "confirmation_ms": 8763,
+      "selection_to_completion_ms": 15801.10000000894,
+      "at": "2026-12-04T06:05:48.710Z"
+    },
+    {
+      "well_start": 42,
+      "well_end": 42,
+      "files": 2,
+      "confirmation_ms": 8752.40000000596,
+      "selection_to_completion_ms": 19952.59999999404,
+      "at": "2026-12-04T06:06:10.785Z"
+    },
+    {
+      "well_start": 43,
+      "well_end": 43,
+      "files": 2,
+      "confirmation_ms": 9175.09999999404,
+      "selection_to_completion_ms": 16937.89999999106,
+      "at": "2026-12-04T06:06:29.836Z"
+    },
+    {
+      "well_start": 44,
+      "well_end": 44,
+      "files": 2,
+      "confirmation_ms": 9029.70000000298,
+      "selection_to_completion_ms": 23125.20000000298,
+      "at": "2026-12-04T06:06:54.943Z"
+    },
+    {
+      "well_start": 45,
+      "well_end": 45,
+      "files": 2,
+      "confirmation_ms": 8680.300000011921,
+      "selection_to_completion_ms": 22851.30000001192,
+      "at": "2026-12-04T06:07:19.688Z"
+    },
+    {
+      "well_start": 46,
+      "well_end": 46,
+      "files": 2,
+      "confirmation_ms": 7450.79999999702,
+      "selection_to_completion_ms": 19820.5,
+      "at": "2026-12-04T06:07:41.711Z"
+    },
+    {
+      "well_start": 47,
+      "well_end": 47,
+      "files": 2,
+      "confirmation_ms": 8545.79999999702,
+      "selection_to_completion_ms": 21666.70000000298,
+      "at": "2026-12-04T06:08:05.576Z"
+    },
+    {
+      "well_start": 48,
+      "well_end": 48,
+      "files": 2,
+      "confirmation_ms": 7207.100000008941,
+      "selection_to_completion_ms": 20142.20000000298,
+      "at": "2026-12-04T06:08:27.634Z"
+    },
+    {
+      "well_start": 49,
+      "well_end": 49,
+      "files": 2,
+      "confirmation_ms": 7894.5,
+      "selection_to_completion_ms": 22025.70000000298,
+      "at": "2026-12-04T06:08:51.399Z"
+    },
+    {
+      "well_start": 50,
+      "well_end": 50,
+      "files": 2,
+      "confirmation_ms": 8625.79999999702,
+      "selection_to_completion_ms": 21713.5,
+      "at": "2026-12-04T06:09:15.486Z"
+    }
+  ],
+  "note": "F01 单独前端导入及 F20-F23 会话中断后的成功结果由前端总数与逐文件确认记录核对。工具会话中断使这两批耗时未完整保留。",
+  "application_source_changes": false,
+  "import_method": "frontend UI controls"
+}

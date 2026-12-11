@@ -6,6 +6,21 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 class EngineeringComputationConfigTest {
+  @Test void predictionWindowLengthsAreInputsButDisplayedWindowsArePresentation(){
+    var before=DrillingAlgorithmDefaults.create();var after=DrillingAlgorithmDefaults.merged(before);
+    var prediction=AutomationInputs.obj(after.get("prediction"));var window=AutomationInputs.obj(prediction.get("trajectoryAssessment"));
+    window.put("displayWindows",List.of("ZERO"));prediction.put("trajectoryAssessment",window);after.put("prediction",prediction);
+    assertTrue(EngineeringComputationConfig.matches(before,after,"PREDICTION"));
+    window.put("trendRods",9);prediction.put("trajectoryAssessment",window);after.put("prediction",prediction);
+    assertFalse(EngineeringComputationConfig.matches(before,after,"PREDICTION"));
+    assertTrue(EngineeringComputationConfig.matches(before,after,"COLLISION"));
+  }
+  @Test void trainingPolicyChangesAffectLearningOnly(){
+    var before=DrillingAlgorithmDefaults.create();var after=DrillingAlgorithmDefaults.merged(before);
+    var prediction=AutomationInputs.obj(after.get("prediction"));prediction.put("minimumNewSamples",10001);after.put("prediction",prediction);
+    assertFalse(EngineeringComputationConfig.matches(before,after,"LEARNING"));
+    for(String stage:List.of("COLLISION","PREDICTION","REPLANNING_ASSESSMENT","REPLANNING"))assertTrue(EngineeringComputationConfig.matches(before,after,stage),stage);
+  }
   @Test void presentationChangesPreserveEveryStagesNumericalIdentity(){
     var before=DrillingAlgorithmDefaults.create();var after=DrillingAlgorithmDefaults.merged(before);
     after.put("visualization",Map.of("predicted",Map.of("dash","solid","color","#345678","visible",false),"azimuth",125));
@@ -15,19 +30,29 @@ class EngineeringComputationConfigTest {
       assertTrue(EngineeringComputationConfig.matches(before,after,stage),stage);
     assertTrue(EngineeringComputationConfig.matches(Map.of("scanStep",1),Map.of("scanStep",1.0),null));
   }
-  @Test void genuineEngineeringAndUnknownChangesRemainSignificant(){
+  @Test void configurationIdentityFollowsOnlyTheConsumingCalculation(){
     var before=DrillingAlgorithmDefaults.create();
-    for(var key:List.of("scanStep","thresholds","errorModel","planning","automation","geomagneticReference","unknownFutureParameter")){
-      var after=new LinkedHashMap<>(before);after.put(key,Map.of("changed",true));
-      assertFalse(EngineeringComputationConfig.matches(before,after,null),key);
-      assertFalse(EngineeringComputationConfig.matches(before,after,"COLLISION"),key);
+    var planning=DrillingAlgorithmDefaults.merged(before);
+    var planSettings=AutomationInputs.obj(planning.get("planning"));planSettings.put("maxIterations",99);planning.put("planning",planSettings);
+    assertTrue(EngineeringComputationConfig.matches(before,planning,"COLLISION"));
+    assertTrue(EngineeringComputationConfig.matches(before,planning,"PREDICTION"));
+    assertTrue(EngineeringComputationConfig.matches(before,planning,"REPLANNING_ASSESSMENT"));
+    assertFalse(EngineeringComputationConfig.matches(before,planning,"REPLANNING"));
+    var threshold=DrillingAlgorithmDefaults.merged(before);threshold.put("thresholds",Map.of("redDistance",8));
+    assertFalse(EngineeringComputationConfig.matches(before,threshold,"COLLISION"));
+    assertTrue(EngineeringComputationConfig.matches(before,threshold,"PREDICTION"));
+    var prediction=DrillingAlgorithmDefaults.merged(before);prediction.put("prediction",Map.of("modelVersionId",99));
+    assertTrue(EngineeringComputationConfig.matches(before,prediction,"COLLISION"));
+    assertFalse(EngineeringComputationConfig.matches(before,prediction,"PREDICTION"));
+    for(String key:List.of("automation","geomagneticReference","quantityUnits","visualization","unknownFutureParameter")){
+      var after=DrillingAlgorithmDefaults.merged(before);after.put(key,Map.of("changed",true));
+      for(String stage:List.of("COLLISION","PREDICTION","REPLANNING_ASSESSMENT","REPLANNING"))assertTrue(EngineeringComputationConfig.matches(before,after,stage),key+":"+stage);
     }
-    var after=DrillingAlgorithmDefaults.merged(before);
-    var units=AutomationInputs.obj(after.get("quantityUnits"));units.put("customUnits",List.of(Map.of("symbol","custom","scale",2)));after.put("quantityUnits",units);
-    assertFalse(EngineeringComputationConfig.matches(before,after,null));
-    after=DrillingAlgorithmDefaults.merged(before);after.put("prediction",Map.of("modelVersionId",99));
-    assertTrue(EngineeringComputationConfig.matches(before,after,"COLLISION"));
-    assertFalse(EngineeringComputationConfig.matches(before,after,"PREDICTION"));
+    var deviation=DrillingAlgorithmDefaults.merged(before);
+    var deviationSettings=AutomationInputs.obj(deviation.get("planning"));deviationSettings.put("deviation",Map.of("planes",Map.of("normal",Map.of("thresholdM",50))));deviation.put("planning",deviationSettings);
+    assertTrue(EngineeringComputationConfig.matches(before,deviation,"COLLISION"));
+    assertTrue(EngineeringComputationConfig.matches(before,deviation,"PREDICTION"));
+    assertFalse(EngineeringComputationConfig.matches(before,deviation,"REPLANNING_ASSESSMENT"));
   }
   @Test void persistedContextsAcceptStyleChangesButRejectChangedVersionsAndThresholds(){
     var saved=new LinkedHashMap<String,Object>(Map.of("policy_version",CollisionEvaluationContext.POLICY,"scope_hash","scope","reference_version",1,"neighbor_versions",List.of(2),"defaults",Map.of("scanStep",1,"visualization",Map.of("dash","dash"))));
@@ -49,7 +74,7 @@ class EngineeringComputationConfigTest {
     var field=EngineeringConfigService.class.getDeclaredField("automation");field.setAccessible(true);field.set(service,outbox);
     var after=DrillingAlgorithmDefaults.merged(before);after.put("visualization",Map.of("line","solid"));service.save(after,4L,"operator");
     assertEquals(1,snapshots.size());assertTrue(events.isEmpty());
-    after.put("scanStep",2);service.save(after,4L,"operator");assertEquals(List.of("changed"),events);
+    after.put("scanStep",2);service.save(after,4L,"operator");assertTrue(events.isEmpty(),"保存数值默认参数也不能排队重算历史井网");
     assertThrows(org.springframework.web.server.ResponseStatusException.class,()->service.save(after,3L,"operator"));
   }
 }

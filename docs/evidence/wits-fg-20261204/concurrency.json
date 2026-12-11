@@ -1,0 +1,111 @@
+{
+  "method": "overlap of server-recorded processing intervals of two WITS connectors; replay batches intentionally duplicate existing committed stations",
+  "overlapping_pairs": 10,
+  "examples": [
+    {
+      "f": {
+        "id": 18,
+        "start": 1796375582573.9773,
+        "end": 1796375582627,
+        "records": 1,
+        "duplicates": 1,
+        "acknowledged": 1,
+        "outcome": "OBSERVING"
+      },
+      "g": {
+        "id": 19,
+        "start": 1796375582574.7441,
+        "end": 1796375582627,
+        "records": 1,
+        "duplicates": 1,
+        "acknowledged": 1,
+        "outcome": "OBSERVING"
+      },
+      "overlap_ms": 52.255859375
+    },
+    {
+      "f": {
+        "id": 18,
+        "start": 1796375583584.4695,
+        "end": 1796375583615,
+        "records": 17,
+        "duplicates": 17,
+        "acknowledged": 17,
+        "outcome": "OBSERVING"
+      },
+      "g": {
+        "id": 19,
+        "start": 1796375583587.359,
+        "end": 1796375583614,
+        "records": 17,
+        "duplicates": 17,
+        "acknowledged": 17,
+        "outcome": "OBSERVING"
+      },
+      "overlap_ms": 26.64111328125
+    },
+    {
+      "f": {
+        "id": 18,
+        "start": 1796375584597.112,
+        "end": 1796375584610,
+        "records": 18,
+        "duplicates": 18,
+        "acknowledged": 18,
+        "outcome": "OBSERVING"
+      },
+      "g": {
+        "id": 19,
+        "start": 1796375584598.7532,
+        "end": 1796375584610,
+        "records": 17,
+        "duplicates": 17,
+        "acknowledged": 17,
+        "outcome": "OBSERVING"
+      },
+      "overlap_ms": 11.246826171875
+    },
+    {
+      "f": {
+        "id": 18,
+        "start": 1796375585611.035,
+        "end": 1796375585637,
+        "records": 17,
+        "duplicates": 17,
+        "acknowledged": 17,
+        "outcome": "OBSERVING"
+      },
+      "g": {
+        "id": 19,
+        "start": 1796375585617.1514,
+        "end": 1796375585638,
+        "records": 18,
+        "duplicates": 18,
+        "acknowledged": 18,
+        "outcome": "OBSERVING"
+      },
+      "overlap_ms": 19.8486328125
+    },
+    {
+      "f": {
+        "id": 18,
+        "start": 1796375586616.2761,
+        "end": 1796375586629,
+        "records": 18,
+        "duplicates": 18,
+        "acknowledged": 18,
+        "outcome": "OBSERVING"
+      },
+      "g": {
+        "id": 19,
+        "start": 1796375586617.1865,
+        "end": 1796375586627,
+        "records": 4,
+        "duplicates": 4,
+        "acknowledged": 4,
+        "outcome": "OBSERVING"
+      },
+      "overlap_ms": 9.8134765625
+    }
+  ]
+}

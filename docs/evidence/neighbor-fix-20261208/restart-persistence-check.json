@@ -1,0 +1,16 @@
+{
+  "before": {
+    "version": 2508,
+    "task": 6169,
+    "prediction": "automation-50126",
+    "neighbors": 55
+  },
+  "after": {
+    "version": 2508,
+    "task": 6169,
+    "prediction": "automation-50126",
+    "neighbors": 55
+  },
+  "http_status": 200,
+  "equal": true
+}

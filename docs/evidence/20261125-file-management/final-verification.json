@@ -1,0 +1,34 @@
+{
+  "recorded_at": "2026-11-26T00:41:54.656873",
+  "java": {
+    "tests": 59,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "frontend": {
+    "passed": 47,
+    "failed": 0,
+    "production_build": "passed"
+  },
+  "python": {
+    "passed": 388,
+    "skipped": 3,
+    "warnings": 12,
+    "seconds": 106.86
+  },
+  "same_level_duplicate_names": 0,
+  "same_level_duplicate_purpose_editions": 0,
+  "name_migrations": {
+    "FILE_OWNER_NAMES_V2": 210,
+    "FILE_OWNER_NAMES_V3": 149
+  },
+  "active_engineering_file_relations": 430,
+  "duplicate_relations_removed": 103,
+  "wrong_cross_bore_duplicate_removed": 1,
+  "nonbusiness_package_relations_removed": 4,
+  "heads_unchanged": true,
+  "original_head_count": 146,
+  "historical_snapshot_retained_due_completed_tasks": 562,
+  "negative_case_source_physically_removed": 565
+}

@@ -1,0 +1,256 @@
+{
+  "name": "F51：降斜",
+  "well": "F51-六场景-2",
+  "source": "/Users/ermoon/study/bupt/项目/模拟钻头/data/scenario-f-six/02-降斜.json",
+  "send_port": 18862,
+  "command_port": 19862,
+  "bind_host": "127.0.0.1",
+  "interval": 0.01,
+  "after_md": -1.0,
+  "source_north": "GRID_NORTH",
+  "grid_convergence": 0.0,
+  "sheet": "",
+  "bit_id": "7cc93afd8e53495d95a33cb2133f3da5",
+  "transport": "WITS_TCP",
+  "wire_format": "WITS0",
+  "witsml_protocol": "XML_HTTP",
+  "playback": "ONCE",
+  "depth_step": 1.0,
+  "length_unit": "m",
+  "angle_unit": "deg",
+  "well_uid": "well",
+  "wellbore_uid": "bore",
+  "trajectory_uid": "trajectory",
+  "trajectory_uuid": "45634d77-9c95-448d-8a81-ca5fc56635c8",
+  "sqlserver_env": "DRILL_SIM_SQLSERVER",
+  "sql_table": "survey",
+  "faults": {
+    "enabled": true,
+    "disconnect_every": 300,
+    "disconnect_seconds": 1.0,
+    "duplicate_every": 97,
+    "reorder_every": 113,
+    "invalid_every": 89,
+    "invalid_kind": "NON_NUMERIC",
+    "fragment_bytes": 7,
+    "delay_every": 0,
+    "delay_seconds": 0.0
+  },
+  "state": "STOPPED",
+  "error": "",
+  "peer": "",
+  "cursor": 1201,
+  "total": 1201,
+  "session_bytes": 49725,
+  "sent_records": 1226,
+  "last_md": 1200.0,
+  "next_md": null,
+  "first_md": 0.0,
+  "final_md": 1200.0,
+  "connections": 5,
+  "command_listening": false,
+  "wire_north": "TRUE_NORTH",
+  "endpoint": "tcp://127.0.0.1:18862",
+  "fault_counts": {
+    "disconnects": 4,
+    "duplicates": 12,
+    "reorders": 10,
+    "invalid": 13,
+    "delays": 0,
+    "fragments": 7438,
+    "transport_errors": 0
+  },
+  "object_uri": "eml:///witsml20.Trajectory(45634d77-9c95-448d-8a81-ca5fc56635c8)",
+  "snapshot_retained": null,
+  "snapshot_evicted": 0,
+  "events": [
+    {
+      "time": "2026-12-07 02:49:25",
+      "message": "配置已加载；指令端口仅预留，不监听"
+    },
+    {
+      "time": "2026-12-07 02:49:27",
+      "message": "发送游标已复位；已有发布快照由启动时重新建立"
+    },
+    {
+      "time": "2026-12-07 02:49:29",
+      "message": "发布端已启动：tcp://127.0.0.1:18862"
+    },
+    {
+      "time": "2026-12-07 02:49:35",
+      "message": "接收端已连接：127.0.0.1:57926"
+    },
+    {
+      "time": "2026-12-07 02:49:37",
+      "message": "非法数据注入：NON_NUMERIC"
+    },
+    {
+      "time": "2026-12-07 02:49:37",
+      "message": "重复注入：重发同一测深与姿态"
+    },
+    {
+      "time": "2026-12-07 02:49:38",
+      "message": "乱序注入：相邻测点交换发送顺序"
+    },
+    {
+      "time": "2026-12-07 02:49:39",
+      "message": "非法数据注入：NON_NUMERIC"
+    },
+    {
+      "time": "2026-12-07 02:49:40",
+      "message": "重复注入：重发同一测深与姿态"
+    },
+    {
+      "time": "2026-12-07 02:49:40",
+      "message": "乱序注入：相邻测点交换发送顺序"
+    },
+    {
+      "time": "2026-12-07 02:49:41",
+      "message": "非法数据注入：NON_NUMERIC"
+    },
+    {
+      "time": "2026-12-07 02:49:42",
+      "message": "重复注入：重发同一测深与姿态"
+    },
+    {
+      "time": "2026-12-07 02:49:42",
+      "message": "模拟断链；恢复后保留发送游标"
+    },
+    {
+      "time": "2026-12-07 02:49:43",
+      "message": "接收端已连接：127.0.0.1:58050"
+    },
+    {
+      "time": "2026-12-07 02:49:44",
+      "message": "乱序注入：相邻测点交换发送顺序"
+    },
+    {
+      "time": "2026-12-07 02:49:44",
+      "message": "非法数据注入：NON_NUMERIC"
+    },
+    {
+      "time": "2026-12-07 02:49:45",
+      "message": "重复注入：重发同一测深与姿态"
+    },
+    {
+      "time": "2026-12-07 02:49:46",
+      "message": "非法数据注入：NON_NUMERIC"
+    },
+    {
+      "time": "2026-12-07 02:49:47",
+      "message": "乱序注入：相邻测点交换发送顺序"
+    },
+    {
+      "time": "2026-12-07 02:49:47",
+      "message": "重复注入：重发同一测深与姿态"
+    },
+    {
+      "time": "2026-12-07 02:49:48",
+      "message": "非法数据注入：NON_NUMERIC"
+    },
+    {
+      "time": "2026-12-07 02:49:49",
+      "message": "乱序注入：相邻测点交换发送顺序"
+    },
+    {
+      "time": "2026-12-07 02:49:49",
+      "message": "重复注入：重发同一测深与姿态"
+    },
+    {
+      "time": "2026-12-07 02:49:50",
+      "message": "模拟断链；恢复后保留发送游标"
+    },
+    {
+      "time": "2026-12-07 02:49:51",
+      "message": "接收端已连接：127.0.0.1:58181"
+    },
+    {
+      "time": "2026-12-07 02:49:51",
+      "message": "非法数据注入：NON_NUMERIC"
+    },
+    {
+      "time": "2026-12-07 02:49:53",
+      "message": "乱序注入：相邻测点交换发送顺序"
+    },
+    {
+      "time": "2026-12-07 02:49:53",
+      "message": "重复注入：重发同一测深与姿态"
+    },
+    {
+      "time": "2026-12-07 02:49:54",
+      "message": "非法数据注入：NON_NUMERIC"
+    },
+    {
+      "time": "2026-12-07 02:49:55",
+      "message": "重复注入：重发同一测深与姿态"
+    },
+    {
+      "time": "2026-12-07 02:49:55",
+      "message": "乱序注入：相邻测点交换发送顺序"
+    },
+    {
+      "time": "2026-12-07 02:49:56",
+      "message": "非法数据注入：NON_NUMERIC"
+    },
+    {
+      "time": "2026-12-07 02:49:57",
+      "message": "重复注入：重发同一测深与姿态"
+    },
+    {
+      "time": "2026-12-07 02:49:58",
+      "message": "非法数据注入：NON_NUMERIC"
+    },
+    {
+      "time": "2026-12-07 02:49:58",
+      "message": "模拟断链；恢复后保留发送游标"
+    },
+    {
+      "time": "2026-12-07 02:49:59",
+      "message": "接收端已连接：127.0.0.1:58321"
+    },
+    {
+      "time": "2026-12-07 02:49:59",
+      "message": "乱序注入：相邻测点交换发送顺序"
+    },
+    {
+      "time": "2026-12-07 02:50:00",
+      "message": "重复注入：重发同一测深与姿态"
+    },
+    {
+      "time": "2026-12-07 02:50:01",
+      "message": "非法数据注入：NON_NUMERIC"
+    },
+    {
+      "time": "2026-12-07 02:50:02",
+      "message": "乱序注入：相邻测点交换发送顺序"
+    },
+    {
+      "time": "2026-12-07 02:50:03",
+      "message": "重复注入：重发同一测深与姿态"
+    },
+    {
+      "time": "2026-12-07 02:50:03",
+      "message": "非法数据注入：NON_NUMERIC"
+    },
+    {
+      "time": "2026-12-07 02:50:05",
+      "message": "乱序注入：相邻测点交换发送顺序"
+    },
+    {
+      "time": "2026-12-07 02:50:05",
+      "message": "非法数据注入：NON_NUMERIC"
+    },
+    {
+      "time": "2026-12-07 02:50:06",
+      "message": "重复注入：重发同一测深与姿态"
+    },
+    {
+      "time": "2026-12-07 02:50:07",
+      "message": "模拟断链；恢复后保留发送游标"
+    },
+    {
+      "time": "2026-12-07 02:50:08",
+      "message": "接收端已连接：127.0.0.1:58438"
+    }
+  ]
+}

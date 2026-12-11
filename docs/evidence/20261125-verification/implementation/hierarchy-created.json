@@ -1,0 +1,482 @@
+[
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 245,
+    "wellbore_name": "CSV井眼",
+    "survey_version_id": 513
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 246,
+    "wellbore_name": "XLSX井眼",
+    "survey_version_id": 514
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 261,
+    "wellbore_name": "井级CSV井眼",
+    "survey_version_id": 453
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 262,
+    "wellbore_name": "井级XLSX井眼",
+    "survey_version_id": 454
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 263,
+    "wellbore_name": "井级WITSML井眼",
+    "survey_version_id": 455
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 264,
+    "wellbore_name": "井级LAS井眼",
+    "survey_version_id": 456
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 265,
+    "wellbore_name": "井级WITS井眼",
+    "survey_version_id": 457
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 266,
+    "wellbore_name": "井级LIS井眼",
+    "survey_version_id": 458
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 267,
+    "wellbore_name": "井级WBP井眼",
+    "survey_version_id": 459
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 268,
+    "wellbore_name": "井级SQLite井眼",
+    "survey_version_id": 460
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 270,
+    "wellbore_name": "设计联合井眼",
+    "survey_version_id": 471
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 276,
+    "wellbore_name": "实时验收_WITS_TCP",
+    "survey_version_id": 476
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 277,
+    "wellbore_name": "实时验收_SERIAL",
+    "survey_version_id": 478
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 278,
+    "wellbore_name": "实时验收_WITSML_1_4_1",
+    "survey_version_id": 480
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 279,
+    "wellbore_name": "实时验收_WITSML_2_0",
+    "survey_version_id": 482
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 280,
+    "wellbore_name": "实时验收_SQLITE",
+    "survey_version_id": 484
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 281,
+    "wellbore_name": "实时验收_CSV",
+    "survey_version_id": 486
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 282,
+    "wellbore_name": "实时验收_EXCEL",
+    "survey_version_id": 488
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 284,
+    "wellbore_name": "完井入靶验收井眼",
+    "survey_version_id": 497
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 285,
+    "wellbore_name": "实时验收_WITS_TCP_220555",
+    "survey_version_id": 499
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 286,
+    "wellbore_name": "实时验收_SERIAL_220555",
+    "survey_version_id": 501
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 287,
+    "wellbore_name": "实时验收_WITSML_1_4_1_220555",
+    "survey_version_id": 503
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 288,
+    "wellbore_name": "实时验收_WITSML_2_0_220555",
+    "survey_version_id": 505
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 289,
+    "wellbore_name": "实时验收_SQLITE_220555",
+    "survey_version_id": 507
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 290,
+    "wellbore_name": "实时验收_CSV_220555",
+    "survey_version_id": 509
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 291,
+    "wellbore_name": "实时验收_EXCEL_220555",
+    "survey_version_id": 511
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 105,
+    "well_name": "验收井1",
+    "wellbore_id": 292,
+    "wellbore_name": "完井入靶验收井眼_221003",
+    "survey_version_id": 512
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 106,
+    "well_name": "验收井2",
+    "wellbore_id": 247,
+    "wellbore_name": "WITSML井眼",
+    "survey_version_id": 515
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 106,
+    "well_name": "验收井2",
+    "wellbore_id": 248,
+    "wellbore_name": "LAS井眼",
+    "survey_version_id": 516
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 109,
+    "well_name": "场级井1",
+    "wellbore_id": 253,
+    "wellbore_name": "场级CSV井眼",
+    "survey_version_id": 445
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 110,
+    "well_name": "场级井2",
+    "wellbore_id": 254,
+    "wellbore_name": "场级XLSX井眼",
+    "survey_version_id": 446
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 111,
+    "well_name": "场级井3",
+    "wellbore_id": 255,
+    "wellbore_name": "场级WITSML井眼",
+    "survey_version_id": 447
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 112,
+    "well_name": "场级井4",
+    "wellbore_id": 256,
+    "wellbore_name": "场级LAS井眼",
+    "survey_version_id": 448
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 113,
+    "well_name": "场级井5",
+    "wellbore_id": 257,
+    "wellbore_name": "场级WITS井眼",
+    "survey_version_id": 449
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 114,
+    "well_name": "场级井6",
+    "wellbore_id": 258,
+    "wellbore_name": "场级LIS井眼",
+    "survey_version_id": 450
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 115,
+    "well_name": "场级井7",
+    "wellbore_id": 259,
+    "wellbore_name": "场级WBP井眼",
+    "survey_version_id": 451
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 116,
+    "well_name": "场级井8",
+    "wellbore_id": 260,
+    "wellbore_name": "场级SQLite井眼",
+    "survey_version_id": 452
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 117,
+    "well_name": "F-1",
+    "wellbore_id": 271,
+    "wellbore_name": "F-1 A",
+    "survey_version_id": 473
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 18,
+    "field_name": "验收井场A",
+    "well_id": 117,
+    "well_name": "F-1",
+    "wellbore_id": 271,
+    "wellbore_name": "F-1 A",
+    "survey_version_id": 472
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 19,
+    "field_name": "验收井场B",
+    "well_id": 107,
+    "well_name": "验收井3",
+    "wellbore_id": 249,
+    "wellbore_name": "WITS井眼",
+    "survey_version_id": 517
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 19,
+    "field_name": "验收井场B",
+    "well_id": 107,
+    "well_name": "验收井3",
+    "wellbore_id": 250,
+    "wellbore_name": "LIS井眼",
+    "survey_version_id": 518
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 19,
+    "field_name": "验收井场B",
+    "well_id": 108,
+    "well_name": "验收井4",
+    "wellbore_id": 251,
+    "wellbore_name": "WBP井眼",
+    "survey_version_id": 519
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 19,
+    "field_name": "验收井场B",
+    "well_id": 108,
+    "well_name": "验收井4",
+    "wellbore_id": 252,
+    "wellbore_name": "SQLite井眼",
+    "survey_version_id": 520
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 20,
+    "field_name": "浏览器井场乙",
+    "well_id": 118,
+    "well_name": "浏览器井三",
+    "wellbore_id": 272,
+    "wellbore_name": "井眼A",
+    "survey_version_id": 466
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 21,
+    "field_name": "浏览器井场甲",
+    "well_id": 119,
+    "well_name": "浏览器井二",
+    "wellbore_id": 273,
+    "wellbore_name": "井眼A",
+    "survey_version_id": 467
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 21,
+    "field_name": "浏览器井场甲",
+    "well_id": 120,
+    "well_name": "浏览器井一",
+    "wellbore_id": 274,
+    "wellbore_name": "井眼B复核",
+    "survey_version_id": 468
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 21,
+    "field_name": "浏览器井场甲",
+    "well_id": 120,
+    "well_name": "浏览器井一",
+    "wellbore_id": 275,
+    "wellbore_name": "井眼A",
+    "survey_version_id": 469
+  },
+  {
+    "block_name": "导入验收_20261125",
+    "field_id": 22,
+    "field_name": "工程工作簿验收井场",
+    "well_id": 121,
+    "well_name": "15/9-F-1",
+    "wellbore_id": 283,
+    "wellbore_name": "15/9-F-1 C",
+    "survey_version_id": null
+  }
+]

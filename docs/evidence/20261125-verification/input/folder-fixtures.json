@@ -1,0 +1,30 @@
+[
+  {
+    "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/input/folder-verification/浏览器井场甲/浏览器井一/井眼A/实测测斜.csv",
+    "sha256": "b7011f6464fc7f77589e09345e943ba7544143e50403fcf4f595bd682ab3b833",
+    "derived_from": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-csv.csv",
+    "source_sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+    "changes": "增加明确的隔离验收工程层级头；保留真实F-1 A的103个MD/INC/AZI；不冒充未经改动的Volve原件"
+  },
+  {
+    "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/input/folder-verification/浏览器井场甲/浏览器井一/井眼B/实测测斜.csv",
+    "sha256": "61a1f51c437fa9930843e3715bc5a40e57a7377452a2376ff510e24f3c59e0a9",
+    "derived_from": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-csv.csv",
+    "source_sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+    "changes": "增加明确的隔离验收工程层级头；保留真实F-1 A的103个MD/INC/AZI；不冒充未经改动的Volve原件"
+  },
+  {
+    "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/input/folder-verification/浏览器井场甲/浏览器井二/井眼A/实测测斜.csv",
+    "sha256": "16f662e89f9c04d1cb6d1cfbe5ae625b733f049bcf6be3381aa18ecfac28bdb3",
+    "derived_from": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-csv.csv",
+    "source_sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+    "changes": "增加明确的隔离验收工程层级头；保留真实F-1 A的103个MD/INC/AZI；不冒充未经改动的Volve原件"
+  },
+  {
+    "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/input/folder-verification/浏览器井场乙/浏览器井三/井眼A/实测测斜.csv",
+    "sha256": "54d8b4c95e0f6811bdcf6c7f9dd28f7f3d85b976ad21018119324ed54f9e1c4c",
+    "derived_from": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-csv.csv",
+    "source_sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+    "changes": "增加明确的隔离验收工程层级头；保留真实F-1 A的103个MD/INC/AZI；不冒充未经改动的Volve原件"
+  }
+]

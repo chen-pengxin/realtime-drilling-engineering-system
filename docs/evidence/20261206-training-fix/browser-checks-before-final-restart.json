@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-06",
+  "project": "realtime-drilling-engineering-system",
+  "visible_browser": true,
+  "checks": [
+    {
+      "case": "延迟旧井眼请求后切换井眼",
+      "old_wellbore": 320,
+      "new_wellbore": 7,
+      "old_request_delayed": true,
+      "current_status": "资料待补齐 · 4889 行 · 可用 0 行 · 间距 1 m",
+      "pass": true
+    },
+    {
+      "case": "无实钻井眼",
+      "wellbore": 2,
+      "http": 200,
+      "result": {
+        "status": "INSUFFICIENT_SURVEY",
+        "total": 0,
+        "rows": [],
+        "valid_total": 0,
+        "version_id": "",
+        "interval_m": 1
+      },
+      "empty_state_visible": true
+    },
+    {
+      "case": "工程参数栏目只读切换",
+      "tabs": [
+        {
+          "tab": "钻具参数",
+          "pass": true
+        },
+        {
+          "tab": "日钻井液性能",
+          "pass": true
+        },
+        {
+          "tab": "钻井日志",
+          "pass": true
+        },
+        {
+          "tab": "钻时数据",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "case": "重复生成",
+      "iteration": 1,
+      "wellbore": 7,
+      "http": 200,
+      "status": "INCOMPLETE",
+      "total": 4889,
+      "interval_m": 1,
+      "valid_total": 0,
+      "first_horizontal_displacement": 0,
+      "wall_ms": 800,
+      "rendered_rows": 20
+    },
+    {
+      "case": "重复生成",
+      "iteration": 2,
+      "wellbore": 7,
+      "http": 200,
+      "status": "INCOMPLETE",
+      "total": 4889,
+      "interval_m": 1,
+      "valid_total": 0,
+      "first_horizontal_displacement": 0,
+      "wall_ms": 331,
+      "rendered_rows": 20
+    },
+    {
+      "case": "重复生成",
+      "iteration": 3,
+      "wellbore": 7,
+      "http": 200,
+      "status": "INCOMPLETE",
+      "total": 4889,
+      "interval_m": 1,
+      "valid_total": 0,
+      "first_horizontal_displacement": 0,
+      "wall_ms": 281,
+      "rendered_rows": 20
+    },
+    {
+      "case": "分页",
+      "expected_first_index": 21,
+      "actual_first_index": 21
+    },
+    {
+      "case": "有效行筛选",
+      "empty": true
+    }
+  ],
+  "page_errors": [],
+  "failed_requests": [
+    {
+      "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/3/automation/events?afterId=0",
+      "error": {
+        "errorText": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/3/automation/events?afterId=0",
+      "error": {
+        "errorText": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/3/automation/events?afterId=0",
+      "error": {
+        "errorText": "net::ERR_ABORTED"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:5173/dev-api/api/drilling/fields/3/automation/events?afterId=0",
+      "error": {
+        "errorText": "net::ERR_ABORTED"
+      }
+    }
+  ],
+  "error_responses": [
+    {
+      "url": "http://127.0.0.1:5173/dev-api/getInfo",
+      "status": 500
+    }
+  ],
+  "observation": "完整关联数据的数值与清洗验证由独立内存夹具测试完成；浏览器读取既有资料，未补写工程表。"
+}

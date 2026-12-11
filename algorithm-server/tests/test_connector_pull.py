@@ -29,9 +29,10 @@ def test_file_paging_and_invalid_record_preservation():
 
 
 def test_arrival_metadata_is_private_and_opt_in_for_the_worker():
+    import os
     payload = {'type': 'CSV', 'contentBase64': base64.b64encode(b'md,inc,azi\n100,5,90\n').decode()}
     assert '_connector_received_at_epoch_ms' not in read_connector(payload)['records'][0]
-    worker = connector_read({**payload, 'includeArrivalMetadata': True}, request())
+    worker = connector_read({**payload, 'includeArrivalMetadata': True}, request(os.getenv('DRILLING_CONNECTOR_TOKEN','')))
     assert isinstance(worker['records'][0]['_connector_received_at_epoch_ms'], int)
 
 
@@ -213,3 +214,24 @@ def test_invalid_wits_frame_isolated_between_valid_frames():
     assert rows[0]['md'] == 100
     assert '_parse_error' in rows[1]
     assert rows[2]['md'] == 110
+
+
+@pytest.mark.parametrize('version', ['WITSML_1_4_1', 'WITSML_2_0'])
+def test_witsml_preserves_station_timestamp_for_alignment(monkeypatch, version):
+    import xml.etree.ElementTree as ET
+    import app.adapters.connector_pull as module
+    from app.adapters.standard_exchange import export_data
+    from app.shared.trajectory.min_curvature import compute_minimum_curvature
+    root=ET.fromstring(export_data(compute_minimum_curvature([(100,5,90)]),
+        'witsml20' if version=='WITSML_2_0' else 'witsml141')[0])
+    station=next(node for node in root.iter() if node.tag.rsplit('}',1)[-1].lower()=='trajectorystation')
+    namespace=station.tag.rsplit('}',1)[0]+'}'
+    field=next((node for node in station if node.tag.rsplit('}',1)[-1].lower()=='dtimstn'),None)
+    if field is None:
+        field=ET.Element(namespace+('DTimStn' if version=='WITSML_2_0' else 'dTimStn'))
+        station.insert(0,field)
+    field.text='2026-12-10T08:00:00.123+08:00'
+    content=ET.tostring(root)
+    monkeypatch.setattr(module,'urlopen',lambda *a,**k:io.BytesIO(content))
+    row=read_connector({'type':version,'endpoint':'https://source.invalid/trajectory'})['records'][0]
+    assert row['timestamp']=='2026-12-10T08:00:00.123+08:00'

@@ -20,6 +20,7 @@ class EngineeringUnitsAndTargetsTest {
  @Test void target_zone_uses_an_engineering_radius_or_local_deviations(){
   var circle=TargetRegions.zone("CIRCLE",Map.of("north",0,"east",0,"tvd",100,"radius",70),Map.of());
   assertEquals("CIRCLE",circle.get("kind"));assertEquals(70.,circle.get("radius_m"));
+  assertFalse(circle.containsKey("plane_tolerance_m"));
   var box=TargetRegions.zone("BOX",Map.of("longitudinal_tolerance_m",20,"lateral_tolerance_m",2,"vertical_tolerance_m",1,"axis_azimuth_deg",90),Map.of());
   assertEquals(2.,box.get("lateral_tolerance_m"));assertFalse(box.containsKey("tolerance_north"));
   assertThrows(IllegalArgumentException.class,()->TargetRegions.validate("SPHERE",Map.of("north",0,"east",0,"tvd",100,"radius",-1),Map.of()));

@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "restarted": "java only",
+  "before_pid": 61100,
+  "after_pid": 69353,
+  "url": "http://127.0.0.1:8080",
+  "java_jar": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/java-builds/0ce623f96c3aa78e941b77b8613106d11a29c161add5077fed90f627afe750ad/ruoyi-admin.jar",
+  "algorithm_unchanged": true,
+  "frontend_unchanged": true
+}

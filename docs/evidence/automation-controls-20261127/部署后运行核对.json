@@ -1,0 +1,107 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "scope": "最新构建重启就绪后的有限日志核对；每服务最多读取末尾512KB",
+  "readiness_filter_local": "2026-11-28T00:31:15",
+  "services": {
+    "algorithm": {
+      "pid": 76608,
+      "startedAt": "Sat Nov 28 00:30:56 2026",
+      "url": "http://127.0.0.1:8000",
+      "alive": true,
+      "http_status": 200
+    },
+    "java": {
+      "pid": 76617,
+      "startedAt": "Sat Nov 28 00:30:58 2026",
+      "url": "http://127.0.0.1:8080",
+      "alive": true,
+      "http_status": 200
+    },
+    "frontend": {
+      "pid": 76638,
+      "startedAt": "Sat Nov 28 00:31:12 2026",
+      "url": "http://127.0.0.1:5173",
+      "alive": true,
+      "http_status": 200
+    }
+  },
+  "log_errors_after_readiness": {
+    "algorithm": {
+      "count": 0,
+      "entries": []
+    },
+    "java": {
+      "count": 0,
+      "entries": []
+    },
+    "frontend": {
+      "count": 0,
+      "entries": []
+    }
+  },
+  "algorithm_health": {
+    "status": "UP",
+    "service": "algorithm-server",
+    "role": "all",
+    "uptime_seconds": 129.87,
+    "continuous_72h_observed": false,
+    "process_rss_bytes": 30408704,
+    "memory_metric_source": "PROCESS_RSS_PSUTIL",
+    "memory_growth_24h_ratio": null,
+    "memory_growth_24h_pct": null,
+    "memory_growth_limit_pct_per_24h": 5.0,
+    "memory_observation_sufficient_for_24h": false,
+    "memory_within_limit_at_observed_baseline": null,
+    "memory_sample_count_24h": 3
+  },
+  "stability_observation": {
+    "samples": 27,
+    "failed_samples": 4,
+    "continuous_72h_confirmed": false,
+    "scope": "被动进程与健康观测；不等同于72小时持续业务负载、接入完整率或指定硬件验收",
+    "last_sample": {
+      "time_utc": "2026-11-27T16:32:54.368103+00:00",
+      "elapsed_hours": 0.43373862658583673,
+      "read_only_observation": true,
+      "algorithm_health": {
+        "status": "UP",
+        "service": "algorithm-server",
+        "role": "all",
+        "uptime_seconds": 116.714,
+        "continuous_72h_observed": false,
+        "process_rss_bytes": 27770880,
+        "memory_metric_source": "PROCESS_RSS_PSUTIL",
+        "memory_growth_24h_ratio": null,
+        "memory_growth_24h_pct": null,
+        "memory_growth_limit_pct_per_24h": 5.0,
+        "memory_observation_sufficient_for_24h": false,
+        "memory_within_limit_at_observed_baseline": null,
+        "memory_sample_count_24h": 2
+      },
+      "processes": {
+        "algorithm": {
+          "alive": true,
+          "rss_bytes": 17727488,
+          "memory_24h_observed": false,
+          "memory_growth_24h_ratio": null
+        },
+        "java": {
+          "alive": true,
+          "rss_bytes": 358973440,
+          "memory_24h_observed": false,
+          "memory_growth_24h_ratio": null,
+          "http_status": 200
+        },
+        "frontend": {
+          "alive": true,
+          "rss_bytes": 38223872,
+          "memory_24h_observed": false,
+          "memory_growth_24h_ratio": null,
+          "http_status": 200
+        }
+      },
+      "all_processes_healthy": true,
+      "consecutive_healthy_hours": 0.01669853221055948
+    }
+  }
+}

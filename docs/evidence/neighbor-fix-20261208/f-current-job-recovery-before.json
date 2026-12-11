@@ -1,0 +1,16 @@
+{
+  "reason": "修复后台执行身份后恢复原失败任务，不改变测点、轨迹版本、井状态、工程配置或邻井关系。",
+  "job": {
+    "job_id": 50126,
+    "event_id": 21045,
+    "well_group_id": 71,
+    "wellbore_id": 740,
+    "stage": "PREDICTION",
+    "status": "FAILED",
+    "attempts": 9,
+    "error_message": "No SecurityManager accessible to the calling code, either bound to the org.apache.shiro.util.ThreadContext or as a vm static singleton.  This is an invalid application configuration.",
+    "created_at": "2026-12-08 05:25:04.685000",
+    "started_at": "2026-12-08 05:25:04.746000",
+    "finished_at": "2026-12-08 05:29:08.402000"
+  }
+}

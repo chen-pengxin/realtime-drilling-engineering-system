@@ -1,7 +1,7 @@
 <template>
   <DrillingPageFrame title="工程参数管理" :show-field="false">
     <section class="config-layout">
-      <div class="panel"><div class="panel-title"><span>工程统一参数 v{{ currentConfig?.engineering_config_version || '—' }}</span><el-button v-if="configTab!=='runtime'" type="primary" :loading="saving" @click="save">保存为当前默认版本</el-button></div>
+      <div class="panel"><div class="panel-title"><span>工程统一参数 v{{ currentConfig?.engineering_config_version || '—' }}</span><el-button v-if="configTab!=='runtime'" type="primary" :loading="saving" @click="save">保存当前栏目</el-button></div>
         <el-form :model="configForm" label-position="top" class="config-form">
           <el-tabs v-model="configTab">
           <el-tab-pane label="防碰评价与误差模型" name="1">
@@ -57,7 +57,7 @@
           </el-tabs>
         </el-form>
       </div>
-      <div class="panel"><div class="panel-title">工程参数历史</div><el-table :data="versions"><el-table-column prop="config_version" label="版本" width="80"/><el-table-column label="状态" width="100"><template #default="s">{{String(s.row.status)==='0'?'当前版本':'历史版本'}}</template></el-table-column><el-table-column prop="create_time" label="创建时间" min-width="160"/><el-table-column label="操作" width="100"><template #default="s"><el-button v-if="String(s.row.status)!=='0'" link type="primary" @click="activate(s.row.config_version)">启用</el-button></template></el-table-column></el-table></div>
+      <div class="panel"><div class="panel-title">工程参数历史</div><el-table :data="versions"><el-table-column prop="config_version" label="版本" width="80"/><el-table-column label="状态" width="100"><template #default="s">{{String(s.row.status)==='0'?'当前版本':'历史版本'}}</template></el-table-column><el-table-column prop="create_time" label="创建时间" min-width="160"/><el-table-column label="操作" width="100"><template #default="s"><el-button v-if="String(s.row.status)!=='0'" link type="primary" @click="activate(s.row.config_version)">启用本栏目</el-button></template></el-table-column></el-table></div>
     </section>
   </DrillingPageFrame>
 </template>
@@ -65,13 +65,14 @@
 <script setup>
 import {modelCategory,radiusMethodNames,distanceMethodNames,separationMethodNames,separationFormulaLocked,effectiveSeparationMethod,recommendedSeparationMethod} from '@/utils/engineeringErrorModels'
 
+import { engineeringConfigPatch, otherEngineeringDrafts } from '@/utils/engineeringConfigPatch'
 import RuntimeConfiguration from './RuntimeConfiguration.vue'
 import { checkPermi } from '@/utils/permission'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { neighborScreeningMethods } from '@/utils/neighborScreening'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { activateEngineeringConfig, createEngineeringConfig, getCurrentEngineeringConfig, listEngineeringConfigs, listTrainingTemplates } from '@/api/drillingWellGroup'
+import { activateEngineeringConfig, patchEngineeringConfig, listEngineeringConfigs, listTrainingTemplates } from '@/api/drillingWellGroup'
 import { listModels } from '@/api/drilling'
 import DrillingPageFrame from '../layout/DrillingPageFrame.vue'
 import TrajectoryStyleSettings from '../layout/TrajectoryStyleSettings.vue'
@@ -88,6 +89,7 @@ import GeomagneticSettings from '../layout/GeomagneticSettings.vue'
 import QuantityUnitSettings from '../layout/QuantityUnitSettings.vue'
 import {errorModelName,errorParameterLabel,separationFactorParameterKeys} from '@/utils/engineeringErrorModels'
 import { useDrillingContext } from '../composables/useDrillingContext'
+let savedDefaults={}
 const catalog=ref({models:[],algorithms:['SLSQP'],sf_methods:[]})
 const route=useRoute()
 const scalarModel=computed(()=>configForm.algorithmDefaults.errorModel.settings?.uncertainty_model?.type==='md_scalar_radius')
@@ -101,7 +103,9 @@ function applySettingsJson(value){try{const s=JSON.parse(value);if(!catalog.valu
 const modelClass=computed({get:()=>modelCategory(configForm.algorithmDefaults.errorModel.modelVersion),set:category=>{const first=catalog.value.models.find(m=>modelCategory(m.name)===category);if(first)changeModel(first.name)}})
 const categoryModels=computed(()=>catalog.value.models.filter(m=>modelCategory(m.name)===modelClass.value))
 function changeModel(name){const model=catalog.value.models.find(m=>m.name===name);if(model){configForm.algorithmDefaults.errorModel.modelVersion=name;configForm.algorithmDefaults.errorModel.mode=name==='md_scalar_radius'?'NATIVE_RADIUS':'ISCWSA';configForm.algorithmDefaults.errorModel.settings=JSON.parse(JSON.stringify(model.settings));syncSettingsJson()}}
-const { wellGroups,wellGroupId, currentConfig, configForm, loadEngineeringConfig, loadWellGroups, loadWellGroupContext } = useDrillingContext(); const versions=ref([]); const models=ref([]); const templates=ref([]); const saving=ref(false); const configTab=ref(['visualization','runtime'].includes(route.query.tab)?route.query.tab:'1')
+const { wellGroups,wellGroupId, currentConfig, configForm:sharedConfigForm, loadEngineeringConfig, loadWellGroups, loadWellGroupContext } = useDrillingContext();
+const configForm=reactive(JSON.parse(JSON.stringify(sharedConfigForm)))
+const versions=ref([]); const models=ref([]); const templates=ref([]); const saving=ref(false); const configTab=ref(['visualization','runtime'].includes(route.query.tab)?route.query.tab:'1')
 watch(()=>[configForm.algorithmDefaults.errorModel.radiusMethod,configForm.algorithmDefaults.errorModel.modelVersion,configForm.algorithmDefaults.errorModel.settings?.uncertainty_model?.type,configForm.algorithmDefaults.errorModel.sfMethod],(value,previous)=>{
   const model=configForm.algorithmDefaults.errorModel
   if(separationFormulaLocked(model)){
@@ -127,26 +131,19 @@ const otherSolverSettings=computed({get:()=>Object.fromEntries(Object.entries(pl
 const otherNativeSettings=computed({get:()=>Object.fromEntries(Object.entries(planning.value.nativeOptions).filter(([key])=>![...geometryKeys,...validationSamplingKeys,'trajectory_mode','n_segments','arc_segment_model','centerline_min_distance_m','solver'].includes(key))),set:value=>{planning.value.nativeOptions={...planning.value.nativeOptions,...value}}})
 const solverLabels={ALL:'全部并行',SLSQP:'SLSQP','trust-constr':'trust-constr',COBYLA:'COBYLA',COBYQA:'COBYQA',SLSQP_ECI:'SLSQP-ECI'}
 const solverLabel=value=>solverLabels[value]||value
-async function load(){await loadEngineeringConfig();const [configResult,modelResult,templateResult]=await Promise.allSettled([listEngineeringConfigs(),wellGroupId.value?listModels(wellGroupId.value):Promise.resolve({models:[]}),wellGroupId.value?listTrainingTemplates(wellGroupId.value):Promise.resolve([])]);if(configResult.status==='fulfilled')versions.value=configResult.value||[];if(modelResult.status==='fulfilled')models.value=modelResult.value?.models||[];if(templateResult.status==='fulfilled')templates.value=templateResult.value||[];await getCurrentEngineeringConfig()}
-async function save(){if(!/^#[0-9a-f]{6}$/i.test(configForm.algorithmDefaults.errorModel.ellipsoidColor||'')){ElMessage.warning('椭球颜色请填写六位十六进制颜色，例如 #dc2626');return}const prediction=configForm.algorithmDefaults.prediction;if(prediction.modelSource!=='ATTITUDE_V1'&&prediction.modelVersionId&&!prediction.templateRuntimePath){ElMessage.warning('选择训练模型版本后，还需要选择姿态推理模板');return}if(!currentConfig.value?.engineering_config_version){ElMessage.warning('工程参数版本尚未读取完成，请刷新后重试');return}saving.value=true;try{
-  // Keep one project-level wait setting authoritative. The legacy aliases are
-  // written with the same value so an older gateway cannot reintroduce a
-  // shorter hidden deadline.
-  const planning={...(configForm.algorithmDefaults.planning||{})}
-  const wait=Number(planning.realtimeBudgetSeconds||planning.taskTimeoutSeconds||30)
-  planning.nativeOptions={...planning.nativeOptions,solver:{...planning.nativeOptions?.solver,maxiter:planning.maxIterations}}
-  planning.realtimeBudgetSeconds=wait
-  planning.realtimeExecutionTimeoutSeconds=wait
-  planning.taskTimeoutSeconds=wait
-  for(const p of Object.values(planning.scenarios||{})){
-    const sceneWait=Number(p.realtimeBudgetSeconds??p.taskTimeoutSeconds??30)
-    p.nativeOptions={...p.nativeOptions,solver:{...p.nativeOptions?.solver,maxiter:p.maxIterations}}
-    p.realtimeBudgetSeconds=sceneWait;p.realtimeExecutionTimeoutSeconds=sceneWait;p.taskTimeoutSeconds=sceneWait
-  }
-  const errorModel={...configForm.algorithmDefaults.errorModel,sfMethod:effectiveSeparationMethod(configForm.algorithmDefaults.errorModel)}
-  const algorithmDefaults={...configForm.algorithmDefaults,errorModel,planning}
-  await createEngineeringConfig({...configForm,engineeringConfigVersion:currentConfig.value?.engineering_config_version,algorithmDefaults});await loadWellGroupContext();await load();ElMessage.success('新工程参数版本已保存并设为当前默认')}catch(e){ElMessage.error(e.message||'配置保存失败')}finally{saving.value=false}}
-async function activate(version){try{await activateEngineeringConfig(version);await loadWellGroupContext();await load();ElMessage.success(`已启用配置 v${version}`)}catch(e){ElMessage.error(e.message||'配置启用失败')}}
+async function load(){await loadEngineeringConfig();const [configResult,modelResult,templateResult]=await Promise.allSettled([listEngineeringConfigs(),wellGroupId.value?listModels(wellGroupId.value):Promise.resolve({models:[]}),wellGroupId.value?listTrainingTemplates(wellGroupId.value):Promise.resolve([])]);if(configResult.status==='fulfilled')versions.value=configResult.value||[];if(modelResult.status==='fulfilled')models.value=modelResult.value?.models||[];if(templateResult.status==='fulfilled')templates.value=templateResult.value||[];Object.assign(configForm,JSON.parse(JSON.stringify(sharedConfigForm)));await nextTick();savedDefaults=JSON.parse(JSON.stringify(configForm.algorithmDefaults))}
+async function save(){
+  if(!currentConfig.value?.engineering_config_version){ElMessage.warning('工程参数版本尚未读取完成，请刷新后重试');return}
+  const patch=engineeringConfigPatch(savedDefaults,configForm.algorithmDefaults,configTab.value)
+  if(!Object.keys(patch).length){ElMessage.info('当前栏目没有修改');return}
+  const drafts=otherEngineeringDrafts(savedDefaults,JSON.parse(JSON.stringify(configForm.algorithmDefaults)),configTab.value)
+  saving.value=true
+  try{
+    await patchEngineeringConfig({section:configTab.value,engineeringConfigVersion:currentConfig.value.engineering_config_version,algorithmDefaultsPatch:patch})
+    await loadWellGroupContext();await load();Object.assign(configForm.algorithmDefaults,drafts);ElMessage.success('当前栏目配置已保存')
+  }catch(e){ElMessage.error(e.message||'配置保存失败')}finally{saving.value=false}
+}
+async function activate(version){const drafts=otherEngineeringDrafts(savedDefaults,JSON.parse(JSON.stringify(configForm.algorithmDefaults)),configTab.value);try{await activateEngineeringConfig(version,configTab.value);await loadWellGroupContext();await load();Object.assign(configForm.algorithmDefaults,drafts);ElMessage.success(`已启用本栏目配置 v${version}`)}catch(e){ElMessage.error(e.message||'配置启用失败')}}
 const parameterBores=ref([])
 watch(wellGroups,async rows=>{const results=await Promise.allSettled(rows.map(async f=>(await listWellbores(f.well_group_id)).map(b=>({...b,access_well_group_id:f.well_group_id}))));const unique=new Map();for(const result of results)if(result.status==='fulfilled')for(const b of result.value)if(!unique.has(b.wellbore_id))unique.set(b.wellbore_id,b);parameterBores.value=[...unique.values()]},{immediate:true})
 watch(wellGroupId,async()=>{await load();syncSettingsJson()});watch(()=>configForm.algorithmDefaults.errorModel.settings,syncSettingsJson,{deep:true});watch(()=>route.query.tab,value=>{if(['errorModel','separationFactor','2','riskThresholds'].includes(value))configTab.value='1';if(['visualization','runtime'].includes(value))configTab.value=value});onMounted(async()=>{try{catalog.value=await engineCatalog()}catch(e){ElMessage.error('读取引擎配置失败：'+e.message)}await loadWellGroups();await load();syncSettingsJson()})

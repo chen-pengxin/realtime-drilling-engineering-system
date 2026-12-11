@@ -1,0 +1,138 @@
+[
+  {
+    "format": "csv",
+    "version": 513,
+    "field_id": 18,
+    "points": 103,
+    "file": "evidence/20261125-verification/implementation/published-csv.csv",
+    "sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+    "http_download_ms": 93.49341699999059,
+    "readback_ms": 74.35479199921247,
+    "max_absolute_error": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0
+    },
+    "output_origin": "authenticated API download; browser menu and earlier actual downloads are separately identified",
+    "pass": true
+  },
+  {
+    "format": "xlsx",
+    "version": 514,
+    "field_id": 18,
+    "points": 103,
+    "file": "evidence/20261125-verification/implementation/published-xlsx.xlsx",
+    "sha256": "5d0e7b9d1bc71bb2359c6001253a5ddbc97ec02d11fcfa9d8454ead72a9a9c29",
+    "http_download_ms": 107.29066699423129,
+    "readback_ms": 152.24662500259,
+    "max_absolute_error": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0
+    },
+    "output_origin": "authenticated API download; browser menu and earlier actual downloads are separately identified",
+    "pass": true
+  },
+  {
+    "format": "witsml141",
+    "version": 515,
+    "field_id": 18,
+    "points": 103,
+    "file": "evidence/20261125-verification/implementation/published-witsml141.xml",
+    "sha256": "95e440ada9e261943c3e4742fb04ce97b6b22a2969eda2b1d44870a28aa0a4f2",
+    "http_download_ms": 1872.6585830008844,
+    "readback_ms": 1181.916875000752,
+    "max_absolute_error": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0
+    },
+    "output_origin": "authenticated API download; browser menu and earlier actual downloads are separately identified",
+    "pass": true
+  },
+  {
+    "format": "las",
+    "version": 516,
+    "field_id": 18,
+    "points": 103,
+    "file": "evidence/20261125-verification/implementation/published-las.las",
+    "sha256": "63dcfc577c43ca533b46e6c90360cbab71c54fbbf5994d3c5da24b1809b614c7",
+    "http_download_ms": 27.73029200034216,
+    "readback_ms": 12.729750000289641,
+    "max_absolute_error": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0
+    },
+    "output_origin": "authenticated API download; browser menu and earlier actual downloads are separately identified",
+    "pass": true
+  },
+  {
+    "format": "wits0",
+    "version": 517,
+    "field_id": 19,
+    "points": 103,
+    "file": "evidence/20261125-verification/implementation/published-wits0.wits",
+    "sha256": "c0e12e61c5c02ad71699cc9469ae3bab527c4d1d71c02b38bb352cbba53e94c2",
+    "http_download_ms": 22.07208400068339,
+    "readback_ms": 3.1932909987517633,
+    "max_absolute_error": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 3.9472070056945086e-10
+    },
+    "output_origin": "authenticated API download; browser menu and earlier actual downloads are separately identified",
+    "pass": true
+  },
+  {
+    "format": "wits1",
+    "version": 518,
+    "field_id": 19,
+    "points": 103,
+    "file": "evidence/20261125-verification/implementation/published-wits1.lis",
+    "sha256": "451ff0159d7f316b258adb7dfd9a8926c35c3b03bad8f02395371f09a11a23bf",
+    "http_download_ms": 23.147874999267515,
+    "readback_ms": 2.9011250007897615,
+    "max_absolute_error": {
+      "md": 4.931640660288394e-07,
+      "inclination": 4.741210943848273e-07,
+      "azimuth": 1.307813653284029e-05
+    },
+    "output_origin": "authenticated API download; browser menu and earlier actual downloads are separately identified",
+    "pass": true
+  },
+  {
+    "format": "wbp",
+    "version": 519,
+    "field_id": 19,
+    "points": 103,
+    "file": "evidence/20261125-verification/implementation/published-wbp.wbp",
+    "sha256": "7c213bd89987f36695f1818e0d7293c299853aab23d2cf2eaa11ac76829f75da",
+    "http_download_ms": 120.34516700077802,
+    "readback_ms": 81.67562499875203,
+    "max_absolute_error": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0
+    },
+    "output_origin": "authenticated API download; browser menu and earlier actual downloads are separately identified",
+    "pass": true
+  },
+  {
+    "format": "sqlite",
+    "version": 520,
+    "field_id": 19,
+    "points": 103,
+    "file": "evidence/20261125-verification/implementation/published-sqlite.sqlite",
+    "sha256": "7668629d438ec9d45e64702c111e9172d14fcc8113cc095ad845194de3b6852f",
+    "http_download_ms": 23.4872919972986,
+    "readback_ms": 6.0073330023442395,
+    "max_absolute_error": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0
+    },
+    "output_origin": "authenticated API download; browser menu and earlier actual downloads are separately identified",
+    "pass": true
+  }
+]

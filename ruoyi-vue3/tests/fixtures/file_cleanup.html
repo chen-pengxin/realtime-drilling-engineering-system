@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>文件删除隔离回归</title>
+<style>body{margin:0;background:#f5f7fa;font-family:Arial,sans-serif}header{padding:12px;background:white}header button,header select{margin:0 8px}#requests{white-space:pre-wrap;padding:12px}.app-container{padding:16px}</style>
+<div id="app"></div>
+<script type="module">
+import {createApp,h,ref} from 'vue'
+import {createPinia} from 'pinia'
+import {createRouter,createMemoryHistory} from 'vue-router'
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+import * as icons from '@element-plus/icons-vue'
+import request from '/src/utils/request.js'
+import useUserStore from '/src/store/modules/user.js'
+import {useDrillingContext} from '/src/views/drilling/composables/useDrillingContext.js'
+import Catalog from '/src/views/drilling/basic/CatalogPage.vue'
+import Upload from '/src/views/drilling/basic/survey/SourceUploadDialog.vue'
+
+// Every request uses this in-memory adapter. An unexpected request fails here,
+// rather than reaching the running system or altering its business records.
+const group=-2000000000001
+const nodes=[
+ {node_id:-1000000000001,node_type:'BLOCK',scope_type:'BLOCK',block_id:1,node_name:'删除回归区块'},
+ {node_id:group,parent_id:-1000000000001,node_type:'WELL_GROUP',scope_type:'WELL_GROUP',block_id:1,well_group_id:1,node_name:'删除回归井组',engineering_path:'删除回归区块 / 删除回归井组'},
+].map(row=>({status:'ACTIVE',row_version:1,...row}))
+const files=ref([]),calls=ref([]),unexpected=ref([]),failSecond=ref(false),failCancel=ref(false),uploaded=ref(0),confirmed=ref(0),reused=ref(false)
+const staged=new Map()
+let next=900,deletes=0
+function reset(){files.value=[81,82,83].map((id,i)=>({file_id:id,source_id:id,document_id:id,node_id:group,source_well_group_id:1,well_group_id:1,system_name:['删除文件一','删除文件二','受引用文件'][i],original_name:`测斜${i+1}.csv`,edition_no:1,document_roles:['TRAJECTORY_DATA'],document_role:'TRAJECTORY_DATA',file_usage_state:'ACTIVE',representation_format:'CSV',engineering_path:nodes[1].engineering_path}));calls.value=[];unexpected.value=[];deletes=0}
+reset()
+request.defaults.adapter=async config=>{
+ const url=new URL(config.url,'http://fixture.invalid'),path=url.pathname,method=config.method.toUpperCase()
+ calls.value.push(`${method} ${path}`)
+ let data
+ if(path==='/api/drilling/library/tree')data=nodes
+ else if(path==='/api/drilling/well-groups')data=[{well_group_id:1,well_group_name:'删除回归井组'}]
+ else if(path==='/api/access/users'||path==='/api/drilling/well-groups/1/files')data=[]
+ else if(path==='/api/drilling/engineering-config/current')data={algorithm_defaults_json:{}}
+ else if(path==='/api/drilling/well-groups/1/wells')data=[]
+ else if(path===`/api/drilling/well-groups/1/library/nodes/${group}`)data={node:nodes[1],files:JSON.parse(JSON.stringify(files.value)),total:files.value.length,trajectoryVersions:[],children:[]}
+ else if(/\/documents\/\d+\/impact$/.test(path))data={blocked:path.includes('/83/'),reason:path.includes('/83/')?'文件关联当前轨迹，请先处理依赖':''}
+ else if(/\/documents\/\d+\/staging$/.test(path)&&method==='DELETE'){
+  if(failCancel.value){failCancel.value=false;throw Error('未能移除上传原件，请重试')}
+  staged.delete(Number(path.split('/').at(-2)));data={}
+ }
+ else if(/\/documents\/\d+$/.test(path)&&method==='DELETE'){
+  if(failSecond.value&&deletes===1)throw Error('第二个文件删除失败')
+  files.value=files.value.filter(r=>r.file_id!==Number(path.split('/').at(-1)));deletes++;data={}
+ }
+ else if(path==='/api/drilling/well-groups/1/registry/sources'&&method==='POST'){
+  const id=++next;staged.set(id,{confirmed:false});uploaded.value++
+  data={source_id:id,well_group_id:1,source_well_group_id:1,staged_new:!reused.value,source_format:'csv',parse_status:'PARSED',parsed_engineering:{well:'删除回归井',wellbore:'主井眼',trajectory_kind:'ACTUAL'}}
+ }
+ else if(/\/sources\/\d+\/review(?:-summary)?$/.test(path)){
+  if(method==='PUT'){confirmed.value++;staged.get(Number(path.split('/').at(-2))).confirmed=true;data={status:'CONFIRMED'}}
+  else data={status:'PENDING',proposed:{block:'删除回归区块',well_group:'删除回归井组',well:'删除回归井',wellbore:'主井眼'},extractions:[{extraction_id:0,kind:'ACTUAL',label:'实钻轨迹',row_count:2,first_md:0,last_md:100}],metadata:{},neighbor_options:[]}
+ }
+ else if(path.endsWith('/file-proposal'))data={file_name:'删除回归井_测斜数据_1',file_edition_no:1,file_state:'DRAFT',file_unchanged:reused.value}
+ else{unexpected.value.push(`${method} ${path}`);throw Error(`隔离回归未定义接口：${method} ${path}`)}
+ return {data,status:200,statusText:'OK',headers:{},config,request:{}}
+}
+request.defaults.headers.common.repeatSubmit=false
+const app=createApp({setup(){const upload=ref();return ()=>[
+ h('header',[
+  h('strong','独立内存数据；不会连接业务数据库'),
+  h('button',{onClick:reset},'重置文件'),
+  h('label',['只读 ',h('input',{type:'checkbox',onChange:e=>user.permissions=e.target.checked?['drilling:well:list','drilling:file:list']:['*:*:*']})]),
+  h('label',['第二次删除失败 ',h('input',{type:'checkbox',onChange:e=>failSecond.value=e.target.checked})]),
+  h('label',['取消失败 ',h('input',{type:'checkbox',onChange:e=>failCancel.value=e.target.checked})]),
+  h('label',['复用文件 ',h('input',{type:'checkbox',onChange:e=>reused.value=e.target.checked})]),
+  h('button',{onClick:()=>upload.value.show(nodes[1])},'打开导入回归'),
+ ]),h(Catalog),h(Upload,{ref:upload,nodes,wellGroupId:1,documentRoles:{ENGINEERING_REPORT:'工程设计',TRAJECTORY_DATA:'测斜数据'},onUploaded:()=>{}}),
+ h('pre',{id:'requests'},`上传=${uploaded.value} 确认=${confirmed.value} 暂存=${staged.size}\n${calls.value.join('\n')}\n未定义请求=${unexpected.value.length}`)
+]}})
+app.use(createPinia())
+const user=useUserStore();user.permissions=['*:*:*'];user.roles=['admin']
+const context=useDrillingContext();context.wellGroupId.value=1;context.wellGroups.value=[{well_group_id:1,well_group_name:'删除回归井组'}]
+const router=createRouter({history:createMemoryHistory(),routes:[{path:'/:pathMatch(.*)*',component:{render:()=>null}}]})
+await router.push('/drilling/basic/catalog?tab=files');await router.isReady()
+app.use(router).use(ElementPlus)
+app.component('Pagination',{template:'<div></div>'})
+for(const [name,component] of Object.entries(icons))app.component(name,component)
+app.directive('hasPermi',{mounted(el,{value}){if(!user.permissions.includes('*:*:*')&&!value.some(p=>user.permissions.includes(p)))el.remove()}})
+app.mount('#app')
+</script>
+</html>

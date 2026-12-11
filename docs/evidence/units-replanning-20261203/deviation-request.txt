@@ -1,0 +1,93 @@
+{
+  "start_md": 1000,
+  "start_north": 0,
+  "start_east": 0,
+  "start_tvd": 1000,
+  "start_inclination": 45,
+  "start_azimuth": 0,
+  "target": {
+    "north": 100,
+    "east": 0,
+    "tvd": 1100
+  },
+  "native_options": {
+    "trajectory_mode": "arc-straight",
+    "n_segments": 3,
+    "prediction_assessment": {
+      "windows": {
+        "zero_length_m": 10,
+        "rod_length_m": 10,
+        "control_rods": 1,
+        "trend_rods": 3
+      },
+      "design_stations": [
+        {
+          "md": 1000,
+          "inclination": 45,
+          "azimuth": 0,
+          "north": 0.0,
+          "east": 0,
+          "tvd": 1000.0
+        },
+        {
+          "md": 1100,
+          "inclination": 45,
+          "azimuth": 0,
+          "north": 70.71067811865474,
+          "east": 0,
+          "tvd": 1070.7106781186546
+        }
+      ],
+      "predicted_stations": [
+        {
+          "md": 1010,
+          "inclination": 45,
+          "azimuth": 0,
+          "north": 7.071067811865475,
+          "east": 3.0,
+          "tvd": 1007.0710678118654
+        },
+        {
+          "md": 1020,
+          "inclination": 45,
+          "azimuth": 0,
+          "north": 14.14213562373095,
+          "east": 6.0,
+          "tvd": 1014.142135623731
+        },
+        {
+          "md": 1030,
+          "inclination": 45,
+          "azimuth": 0,
+          "north": 21.213203435596423,
+          "east": 9.0,
+          "tvd": 1021.2132034355964
+        },
+        {
+          "md": 1040,
+          "inclination": 45,
+          "azimuth": 0,
+          "north": 28.2842712474619,
+          "east": 12.0,
+          "tvd": 1028.284271247462
+        }
+      ],
+      "bit_md": 1010,
+      "planes": {
+        "horizontal": {
+          "enabled": false,
+          "threshold_m": 5
+        },
+        "vertical": {
+          "enabled": false,
+          "threshold_m": 5
+        },
+        "normal": {
+          "enabled": true,
+          "threshold_m": 5
+        }
+      }
+    },
+    "known_collision_risk": false
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "result": "PASS",
+  "file": "模拟区块C-井组01-13_轨迹数据.xlsx",
+  "checks": {
+    "upload_and_review_loaded": true,
+    "cleaned_table_loaded": true,
+    "first_md": 0,
+    "last_md": 2138,
+    "rows": 2139,
+    "last_page": 107,
+    "formal_confirmation_submitted": false
+  },
+  "console_errors": [],
+  "screenshots": [
+    "解析表首页.jpg",
+    "解析表末页.jpg"
+  ]
+}

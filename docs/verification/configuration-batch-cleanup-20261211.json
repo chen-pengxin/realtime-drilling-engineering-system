@@ -1,0 +1,179 @@
+{
+  "since": "2026-12-11",
+  "events": [
+    {
+      "event_id": 21829,
+      "created_at": "2026-12-11 02:28:52.561000",
+      "well_group_id": 71
+    },
+    {
+      "event_id": 21830,
+      "created_at": "2026-12-11 02:28:52.561000",
+      "well_group_id": 76
+    },
+    {
+      "event_id": 21831,
+      "created_at": "2026-12-11 02:28:52.561000",
+      "well_group_id": 78
+    },
+    {
+      "event_id": 21836,
+      "created_at": "2026-12-11 13:04:01.226000",
+      "well_group_id": 71
+    },
+    {
+      "event_id": 21837,
+      "created_at": "2026-12-11 13:04:01.226000",
+      "well_group_id": 76
+    },
+    {
+      "event_id": 21838,
+      "created_at": "2026-12-11 13:04:01.226000",
+      "well_group_id": 78
+    },
+    {
+      "event_id": 21839,
+      "created_at": "2026-12-11 13:04:01.226000",
+      "well_group_id": 80
+    }
+  ],
+  "jobs": 547,
+  "collision_tasks": 205,
+  "predictions": 1,
+  "plans": 0,
+  "exclusive_profile_blocks": 452022,
+  "original_checksums_before": [
+    {
+      "Table": "ry.drilling_trajectory_station",
+      "Checksum": 467082853
+    },
+    {
+      "Table": "ry.drilling_trajectory_version",
+      "Checksum": 829734300
+    },
+    {
+      "Table": "ry.drilling_trajectory_head",
+      "Checksum": 3806047770
+    },
+    {
+      "Table": "ry.drilling_well",
+      "Checksum": 3719897275
+    },
+    {
+      "Table": "ry.drilling_wellbore",
+      "Checksum": 2669957167
+    },
+    {
+      "Table": "ry.drilling_engineering_config",
+      "Checksum": 2948356973
+    },
+    {
+      "Table": "ry.drilling_neighbor_selection",
+      "Checksum": 0
+    }
+  ],
+  "retained_results_before": {
+    "tasks": {
+      "count": 797,
+      "sha256": "d747c87cab575e47807ca4ebf8b37b20e6282e1871fdf0d3db0a6cf7140204aa"
+    },
+    "pairs": {
+      "count": 45992,
+      "sha256": "4997c595d8edfeaf36871a37a08484b66b8d5fef97c20c7329ea6bb3695778cb"
+    }
+  },
+  "restored_alarm_links": [
+    {
+      "alarm_id": 2907,
+      "result_id": 115883,
+      "task_id": 6213,
+      "risk_level": "YELLOW"
+    },
+    {
+      "alarm_id": 2951,
+      "result_id": 118062,
+      "task_id": 6235,
+      "risk_level": "YELLOW"
+    }
+  ],
+  "removed_alarm_ids": [],
+  "executed": true,
+  "removed": {
+    "notification_reads": 0,
+    "notifications": 0,
+    "alarms": 0,
+    "drilling_task_event": 0,
+    "drilling_operation_log": 0,
+    "collision_runs": 205,
+    "prediction_runs": 1,
+    "predictions": 1,
+    "anti_collision_result": 17392,
+    "anti_collision_task_well": 17597,
+    "anti_collision_task": 205,
+    "pending": 0,
+    "automation_jobs": 547,
+    "automation_events": 7,
+    "exclusive_profile_blocks": 452022
+  },
+  "restored_cursors": 161,
+  "original_checksums_after": [
+    {
+      "Table": "ry.drilling_trajectory_station",
+      "Checksum": 467082853
+    },
+    {
+      "Table": "ry.drilling_trajectory_version",
+      "Checksum": 829734300
+    },
+    {
+      "Table": "ry.drilling_trajectory_head",
+      "Checksum": 3806047770
+    },
+    {
+      "Table": "ry.drilling_well",
+      "Checksum": 3719897275
+    },
+    {
+      "Table": "ry.drilling_wellbore",
+      "Checksum": 2669957167
+    },
+    {
+      "Table": "ry.drilling_engineering_config",
+      "Checksum": 2948356973
+    },
+    {
+      "Table": "ry.drilling_neighbor_selection",
+      "Checksum": 0
+    }
+  ],
+  "retained_results_after": {
+    "tasks": {
+      "count": 797,
+      "sha256": "d747c87cab575e47807ca4ebf8b37b20e6282e1871fdf0d3db0a6cf7140204aa"
+    },
+    "pairs": {
+      "count": 45992,
+      "sha256": "4997c595d8edfeaf36871a37a08484b66b8d5fef97c20c7329ea6bb3695778cb"
+    }
+  },
+  "scan_cache_removed": {
+    "removed": [
+      {
+        "path": "algorithm-server/data/native_scan_cache.sqlite3",
+        "bytes": 152230879232
+      },
+      {
+        "path": "algorithm-server/data/native_scan_cache.sqlite3-wal",
+        "bytes": 7922816
+      },
+      {
+        "path": "algorithm-server/data/native_scan_cache.sqlite3-shm",
+        "bytes": 32768
+      }
+    ],
+    "total_bytes": 152238834816,
+    "official_trajectories_modified": false,
+    "persisted_result_tables_modified": false,
+    "time": 1796970944.838496
+  }
+}

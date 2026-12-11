@@ -15,7 +15,7 @@
     "modelVersion": "iscwsa_rev0",
     "k": 1.0,
     "sfMethod": "major_axis_sum",
-    "distanceMethod": "closest",
+    "distanceMethod": "all",
     "radiusMethod": "auto",
     "ellipsoidColor": "#dc2626",
     "referenceDiameterM": 0.0,

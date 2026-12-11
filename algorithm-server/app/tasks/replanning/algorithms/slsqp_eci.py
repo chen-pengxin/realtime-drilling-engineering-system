@@ -14,6 +14,7 @@ import numpy as np
 from scipy.optimize import root
 
 from wellpath.geometry.arc import angles, local_basis, tangent
+from .stopping import FeasibleLengthWindow, LENGTH_TERMINATION, OPTIMIZATION_TOLERANCE
 
 
 class EndpointChart:
@@ -153,6 +154,7 @@ def solve_endpoint_chart(problem, x0, max_seconds=60., maxiter=300,
     alpha = 1.
     status = "max_iterations"
     full_calls, evaluation_seconds = 0, 0.
+    length_window = FeasibleLengthWindow()
 
     constraint_cache=OrderedDict()
     cache_bytes=0
@@ -187,6 +189,14 @@ def solve_endpoint_chart(problem, x0, max_seconds=60., maxiter=300,
         feasible = np.min(e["g"]) >= -constraint_tol and np.min(x) >= -1e-10 and np.max(x) <= 1+1e-10
         if feasible and f < bestf:
             best, bestf = x.copy(), f
+        length_stable = length_window.observe(f*problem.scale, feasible=feasible, accepted_update=it > 0)
+        if length_stable:
+            history.append(dict(iteration=it, length_m=f*problem.scale,
+                                elapsed_seconds=time.perf_counter()-start,
+                                projected_gradient=None, feasible=True,
+                                length_stability=length_window.audit()))
+            status = LENGTH_TERMINATION
+            break
         if gradient_mode == "implicit":
             try:
                 grad = chart.gradient(y)
@@ -213,7 +223,7 @@ def solve_endpoint_chart(problem, x0, max_seconds=60., maxiter=300,
         history.append(dict(iteration=it, length_m=f*problem.scale,
                             elapsed_seconds=time.perf_counter()-start,
                             projected_gradient=projected_norm, feasible=bool(feasible)))
-        if feasible and projected_norm < 1e-9:
+        if feasible and projected_norm < OPTIMIZATION_TOLERANCE:
             status = "projected_gradient_tolerance"
             break
         accepted = False
@@ -243,7 +253,7 @@ def solve_endpoint_chart(problem, x0, max_seconds=60., maxiter=300,
                 evaluation_seconds=evaluation_seconds, shooting_evaluations=chart.calls,
                 pose_guard_m=pose_guard_m, angle_guard_deg=angle_guard_deg,
                 pose_relax_m=pose_relax_m, constraint_tol=constraint_tol,
-                gradient_mode=gradient_mode)
+                gradient_mode=gradient_mode, length_stability=length_window.audit())
 
 
 def _solve_generic_eci(problem, x0, max_seconds, maxiter):
@@ -258,6 +268,8 @@ def _solve_generic_eci(problem, x0, max_seconds, maxiter):
     x = np.clip(np.asarray(x0, dtype=float), 0.0, 1.0)
     best = x.copy(); best_length = float("inf")
     history = []; evaluations = 0; status = "max_iterations"; damping = 1e-5
+    length_window = FeasibleLengthWindow()
+    accepted_update = False
     position_tol = np.asarray(getattr(problem, "position_tol", 0.5), dtype=float)
     angle_tol = np.asarray(getattr(problem, "angle_tol", [0.5, 0.5]), dtype=float)
     if position_tol.ndim == 0:
@@ -291,6 +303,15 @@ def _solve_generic_eci(problem, x0, max_seconds, maxiter):
         f = length(x, e); feasible = bool(problem.check(x)["feasible"])
         if feasible and f < best_length:
             best, best_length = x.copy(), f
+        length_stable = length_window.observe(f, feasible=feasible, accepted_update=accepted_update)
+        accepted_update = False
+        if length_stable:
+            history.append(dict(iteration=iteration, elapsed_seconds=time.perf_counter()-start,
+                                length_m=f, endpoint_residual=float(np.linalg.norm(r)),
+                                maximum_constraint_violation=float(max(0.0, -g.min(initial=0.0))),
+                                feasible=True, projected_step=None, length_stability=length_window.audit()))
+            status = LENGTH_TERMINATION
+            break
         Jr = jacobian(lambda q: residual(evaluate(q)), x)
         gram = Jr @ Jr.T + damping*np.eye(Jr.shape[0])
         correction = -Jr.T @ np.linalg.solve(gram, r)
@@ -308,7 +329,7 @@ def _solve_generic_eci(problem, x0, max_seconds, maxiter):
                             length_m=f, endpoint_residual=float(np.linalg.norm(r)),
                             maximum_constraint_violation=float(max(0.0, -g.min(initial=0.0))),
                             feasible=feasible, projected_step=float(np.linalg.norm(direction, np.inf))))
-        if feasible and np.linalg.norm(direction, np.inf) < 1e-8:
+        if feasible and np.linalg.norm(direction, np.inf) < OPTIMIZATION_TOLERANCE:
             status = "projected_gradient_tolerance"; break
         accepted = False
         for alpha in (1.0, .5, .25, .125, .0625, .03125, .015625):
@@ -316,7 +337,7 @@ def _solve_generic_eci(problem, x0, max_seconds, maxiter):
             ce = evaluate(candidate); cr = residual(ce); cg = np.asarray(ce["g"], float)
             cm = length(candidate, ce)/max(problem.scale, 1.0) + 10.0*float(cr@cr) + 10.0*float(np.sum(np.maximum(-cg,0)**2))
             if cm < merit - 1e-8:
-                x = candidate; accepted = True; break
+                x = candidate; accepted = accepted_update = True; break
         if not accepted:
             damping *= 10.0
             if damping > 1e4:
@@ -324,7 +345,8 @@ def _solve_generic_eci(problem, x0, max_seconds, maxiter):
     return dict(x=best, final_x=x.copy(), history=history,
                 elapsed_seconds=time.perf_counter()-start, termination=status,
                 full_evaluations=evaluations, shooting_evaluations=0,
-                evaluation_seconds=0.0, gradient_mode="generic_projection")
+                evaluation_seconds=0.0, gradient_mode="generic_projection",
+                length_stability=length_window.audit())
 
 
 def solve(problem, starts, *, max_seconds=None, maxiter=None):
@@ -362,6 +384,7 @@ def solve(problem, starts, *, max_seconds=None, maxiter=None):
         chart_supported = (
             getattr(problem, "segment_types", None) == ["arc", "straight", "arc"]
             and getattr(problem, "arc_segment_model", None) == "minimum_curvature"
+            and not hasattr(problem, "_circle_target")
         )
         if chart_supported:
             result = solve_endpoint_chart(problem, z_start,
@@ -384,8 +407,8 @@ def solve(problem, starts, *, max_seconds=None, maxiter=None):
             best, best_length = candidate.copy(), length
         runs.append(dict(
             run=index + 1,
-            solver_success=bool(result["termination"] == "projected_gradient_tolerance"),
-            solver_converged=bool(result["termination"] == "projected_gradient_tolerance"),
+            solver_success=bool(result["termination"] in ("projected_gradient_tolerance", LENGTH_TERMINATION)),
+            solver_converged=bool(result["termination"] in ("projected_gradient_tolerance", LENGTH_TERMINATION)),
             message=result["termination"],
             iterations=len(result.get("history", [])),
             objective_calls=int(result.get("full_evaluations", 0)),
@@ -396,6 +419,7 @@ def solve(problem, starts, *, max_seconds=None, maxiter=None):
             raw_candidate_controls_normalized=np.asarray(result["final_x"]).tolist(),
             retained_candidate_controls_normalized=np.asarray(candidate).tolist(),
             history=result.get("history", []),
+            length_stability=result.get("length_stability"),
             check=check,
         ))
     if best is None:

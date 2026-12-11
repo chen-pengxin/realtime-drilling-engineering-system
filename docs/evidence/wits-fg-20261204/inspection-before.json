@@ -1,0 +1,110 @@
+{
+  "phase": "before",
+  "method": "Read-only algorithm inspection HTTP benchmark; no business import",
+  "checks": [
+    {
+      "iteration": 0,
+      "file": "模拟区块F/模拟区块F-井组01/模拟区块F-井组01-51/设计文档.docx",
+      "seconds": 1.6532177080080146,
+      "bytes": 3198104,
+      "canonical_sha256": "d3ca71c43862b177ff40eb69d154fcc6dc6691879e1bba078c7df35ea2a85f87",
+      "timings": {
+        "decode_and_structure_ms": 926.2730420014123,
+        "trajectory_extract_ms": 359.4165829999838,
+        "business_clean_and_identity_ms": 247.2683749947464,
+        "parse_total_ms": 1540.7647499960149
+      }
+    },
+    {
+      "iteration": 0,
+      "file": "模拟区块F/模拟区块F-井组01/模拟区块F-井组01-51/实钻轨迹.xlsx",
+      "seconds": 0.07214341699727811,
+      "bytes": 189335,
+      "canonical_sha256": "d364638cd524288847efbe3fb89d236d3bcf4d093f17fa7c40a6cfb9227571ac",
+      "timings": {
+        "decode_and_structure_ms": 13.582208004663698,
+        "trajectory_extract_ms": 21.907750007812865,
+        "business_clean_and_identity_ms": 27.129290989250876,
+        "parse_total_ms": 62.8454999969108
+      }
+    },
+    {
+      "iteration": 0,
+      "file": "模拟区块G/模拟区块G-井组01/模拟区块G-井组01-101/设计文档.docx",
+      "seconds": 1.785509749999619,
+      "bytes": 3136920,
+      "canonical_sha256": "eee5aeff7554ae42fdada6fe6629a162d78d5fb6694945b6b3cdfb3406476ef1",
+      "timings": {
+        "decode_and_structure_ms": 994.1309999994701,
+        "trajectory_extract_ms": 430.87404100515414,
+        "business_clean_and_identity_ms": 248.79812500148546,
+        "parse_total_ms": 1680.1999589952175
+      }
+    },
+    {
+      "iteration": 0,
+      "file": "模拟区块G/模拟区块G-井组01/模拟区块G-井组01-101/实钻轨迹.xlsx",
+      "seconds": 0.05545012500078883,
+      "bytes": 120815,
+      "canonical_sha256": "0124bb19b3788f81a58d0d3afe965c66f06789997d0dbf5290a0c63c38b60023",
+      "timings": {
+        "decode_and_structure_ms": 11.978583002928644,
+        "trajectory_extract_ms": 19.868125003995374,
+        "business_clean_and_identity_ms": 17.182832991238683,
+        "parse_total_ms": 49.19116600649431
+      }
+    },
+    {
+      "iteration": 1,
+      "file": "模拟区块F/模拟区块F-井组01/模拟区块F-井组01-51/设计文档.docx",
+      "seconds": 1.6273549159959657,
+      "bytes": 3198106,
+      "canonical_sha256": "d3ca71c43862b177ff40eb69d154fcc6dc6691879e1bba078c7df35ea2a85f87",
+      "timings": {
+        "decode_and_structure_ms": 908.3641659963178,
+        "trajectory_extract_ms": 360.59445900900755,
+        "business_clean_and_identity_ms": 244.86441699264105,
+        "parse_total_ms": 1521.427790998132
+      }
+    },
+    {
+      "iteration": 1,
+      "file": "模拟区块F/模拟区块F-井组01/模拟区块F-井组01-51/实钻轨迹.xlsx",
+      "seconds": 0.15343775000656024,
+      "bytes": 189333,
+      "canonical_sha256": "d364638cd524288847efbe3fb89d236d3bcf4d093f17fa7c40a6cfb9227571ac",
+      "timings": {
+        "decode_and_structure_ms": 96.16995899705216,
+        "trajectory_extract_ms": 21.44399999815505,
+        "business_clean_and_identity_ms": 26.744084010715596,
+        "parse_total_ms": 144.5998330018483
+      }
+    },
+    {
+      "iteration": 1,
+      "file": "模拟区块G/模拟区块G-井组01/模拟区块G-井组01-101/设计文档.docx",
+      "seconds": 1.7085356659954414,
+      "bytes": 3136920,
+      "canonical_sha256": "eee5aeff7554ae42fdada6fe6629a162d78d5fb6694945b6b3cdfb3406476ef1",
+      "timings": {
+        "decode_and_structure_ms": 905.8267079963116,
+        "trajectory_extract_ms": 448.75450000108685,
+        "business_clean_and_identity_ms": 244.22812499688007,
+        "parse_total_ms": 1606.0792499920353
+      }
+    },
+    {
+      "iteration": 1,
+      "file": "模拟区块G/模拟区块G-井组01/模拟区块G-井组01-101/实钻轨迹.xlsx",
+      "seconds": 0.053903417006949894,
+      "bytes": 120817,
+      "canonical_sha256": "0124bb19b3788f81a58d0d3afe965c66f06789997d0dbf5290a0c63c38b60023",
+      "timings": {
+        "decode_and_structure_ms": 11.198791995411739,
+        "trajectory_extract_ms": 19.491125000058673,
+        "business_clean_and_identity_ms": 17.118042000220157,
+        "parse_total_ms": 47.967291000531986
+      }
+    }
+  ]
+}

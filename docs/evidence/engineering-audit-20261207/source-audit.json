@@ -1,0 +1,1033 @@
+{
+  "files": 19,
+  "numeric_cells_compared": 52765,
+  "trajectory_numeric_cells_compared": 16726,
+  "basic_numeric_cells_compared": 10,
+  "located_engineering_rows": 6392,
+  "comparison_issues": 0,
+  "results": [
+    {
+      "name": "双47-62YH4井基本数据表.doc",
+      "sha256": "98d6890a58d92afcbfcf013d67a3f6c55439dae91e2622732a1da2cc9c5c2415",
+      "status": "PARSED",
+      "counts": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0
+      },
+      "located_engineering_rows": 0,
+      "numeric_cells_compared": 0,
+      "trajectory_numeric_cells_compared": 0,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [],
+      "comparison_issues": [],
+      "diagnostics": [],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    },
+    {
+      "name": "双47-62YH4井套管记录.xls",
+      "sha256": "cac7b181d34368b773683b65aa3c2900510e477f5da8be2eb05d4a930787afc1",
+      "status": "PARSED",
+      "counts": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0
+      },
+      "located_engineering_rows": 0,
+      "numeric_cells_compared": 0,
+      "trajectory_numeric_cells_compared": 0,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [],
+      "comparison_issues": [],
+      "diagnostics": [],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    },
+    {
+      "name": "双47-62YH4井斜数据表.xls",
+      "sha256": "23b6145ac4628ef889e49f221a2fdb0853b4a819b260136e2c9f52af92be34ce",
+      "status": "PARSED",
+      "counts": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 425,
+        "target_points": 0
+      },
+      "located_engineering_rows": 0,
+      "numeric_cells_compared": 0,
+      "trajectory_numeric_cells_compared": 6195,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [],
+      "comparison_issues": [],
+      "diagnostics": [],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    },
+    {
+      "name": "双47-62YH4井钻井井史.doc",
+      "sha256": "38c2fbd00f7168001cb3e4001af7591f5a5b4557a01256e787378dc440f9b1d4",
+      "status": "PARSED",
+      "counts": {
+        "targets": 6,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 425,
+        "target_points": 6,
+        "formations": 11,
+        "bha_runs": 3,
+        "stabilizers": 2,
+        "motors": 2,
+        "bits": 7,
+        "drilling_time": 3309,
+        "mud_performance": 22,
+        "drilling_logs": 73
+      },
+      "located_engineering_rows": 3429,
+      "numeric_cells_compared": 33395,
+      "trajectory_numeric_cells_compared": 4250,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:14",
+          "numeric_source_rows": 3309,
+          "extracted_rows": 3309,
+          "missing_rows": []
+        },
+        {
+          "group": "formations",
+          "locator": "legacy:table:2",
+          "numeric_source_rows": 11,
+          "extracted_rows": 11,
+          "missing_rows": []
+        },
+        {
+          "group": "bits",
+          "locator": "legacy:table:13",
+          "numeric_source_rows": 7,
+          "extracted_rows": 7,
+          "missing_rows": []
+        }
+      ],
+      "comparison_issues": [],
+      "diagnostics": [],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    },
+    {
+      "name": "双47-62YH4井钻井完井卡片.doc",
+      "sha256": "ab085cc1799d9ce384cd3a3ecc99c290f2dfec84715477b0562a44ddf4ecf342",
+      "status": "PARSED",
+      "counts": {
+        "targets": 6,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 6,
+        "bha_runs": 3,
+        "motors": 2,
+        "bits": 7
+      },
+      "located_engineering_rows": 12,
+      "numeric_cells_compared": 0,
+      "trajectory_numeric_cells_compared": 0,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [],
+      "comparison_issues": [],
+      "diagnostics": [],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    },
+    {
+      "name": "双47-62YH4井钻井工程班报表.docx",
+      "sha256": "c94fe0454ad0df2336f89d5e076cfcd2d81d37ace34ec045d88f0463c55aa080",
+      "status": "REVIEW_REQUIRED",
+      "counts": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0,
+        "bha_runs": 115,
+        "motors": 104,
+        "drilling_logs": 749
+      },
+      "located_engineering_rows": 968,
+      "numeric_cells_compared": 0,
+      "trajectory_numeric_cells_compared": 0,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [],
+      "comparison_issues": [],
+      "diagnostics": [
+        {
+          "code": "ENGINEERING_UNIT_MISMATCH",
+          "message": "工程表中有391项原件单位未声明或与字段量纲不符，已保留原值并隔离数值"
+        }
+      ],
+      "unit_issue_count": 391,
+      "unmapped_tables": []
+    },
+    {
+      "name": "双47-62YH4井钻井工程设计.docx",
+      "sha256": "937add1c9dffe48a82114e5f94e22032688aeb7c12901af414c388ac40490bfe",
+      "status": "PARSED",
+      "counts": {
+        "targets": 6,
+        "design_nodes": 11,
+        "design_details": 122,
+        "survey": 0,
+        "target_points": 0,
+        "formations": 11,
+        "bha_runs": 4,
+        "motors": 3,
+        "bits": 2
+      },
+      "located_engineering_rows": 20,
+      "numeric_cells_compared": 22,
+      "trajectory_numeric_cells_compared": 1064,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [
+        {
+          "group": "formations",
+          "locator": "table:3",
+          "numeric_source_rows": 11,
+          "extracted_rows": 11,
+          "missing_rows": []
+        }
+      ],
+      "comparison_issues": [],
+      "diagnostics": [],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    },
+    {
+      "name": "双47-62YH4井钻井液完井总结.docx",
+      "sha256": "614eabd100946baea1408d5b794b9b4bd3303fbd2d28f1bcae0222bf5a2f7593",
+      "status": "PARSED",
+      "counts": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0,
+        "bits": 7
+      },
+      "located_engineering_rows": 7,
+      "numeric_cells_compared": 0,
+      "trajectory_numeric_cells_compared": 0,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [],
+      "comparison_issues": [],
+      "diagnostics": [],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    },
+    {
+      "name": "双47-62YH4固井卡片.doc",
+      "sha256": "7ccd3378c74939f87bcef17ee4b6b25588eb622de9ca1b9608b854b6fbcb787d",
+      "status": "PARSED",
+      "counts": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0
+      },
+      "located_engineering_rows": 0,
+      "numeric_cells_compared": 0,
+      "trajectory_numeric_cells_compared": 0,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [],
+      "comparison_issues": [],
+      "diagnostics": [],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    },
+    {
+      "name": "双47-62YH4钻井液班报表.docx",
+      "sha256": "5c5ec1f7e098c9e789617303d667f58e9d01c3dc2c0c3c5b9da3ba3a5dcfca8f",
+      "status": "PARSED",
+      "counts": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0,
+        "mud_performance": 123
+      },
+      "located_engineering_rows": 123,
+      "numeric_cells_compared": 445,
+      "trajectory_numeric_cells_compared": 0,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [],
+      "comparison_issues": [],
+      "diagnostics": [],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    },
+    {
+      "name": "李20-24井井斜数据表.xlsx",
+      "sha256": "ba86a3afdbb66e23c4d4da91aff3b8402e67289a3cb3c087b8077f9dc8a791d6",
+      "status": "PARSED",
+      "counts": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 148,
+        "target_points": 1
+      },
+      "located_engineering_rows": 0,
+      "numeric_cells_compared": 0,
+      "trajectory_numeric_cells_compared": 1331,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [],
+      "comparison_issues": [],
+      "diagnostics": [],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    },
+    {
+      "name": "李20-24井基本数据表.doc",
+      "sha256": "0cef4b1d43e58854eb348d21b5b50d101f1c90ba01e3deeb8cc67aba4e80f3e4",
+      "status": "PARSED",
+      "counts": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0
+      },
+      "located_engineering_rows": 0,
+      "numeric_cells_compared": 0,
+      "trajectory_numeric_cells_compared": 0,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [],
+      "comparison_issues": [],
+      "diagnostics": [],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    },
+    {
+      "name": "李20-24井施工方案.pdf",
+      "sha256": "94ec6c7015ef37a7708f2ea1811b0eb43e06149ad12e2cc54d3878b5a22552fe",
+      "status": "REVIEW_REQUIRED",
+      "counts": {
+        "targets": 1,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0,
+        "bha_runs": 2,
+        "motors": 4,
+        "bits": 2,
+        "mud_performance": 3
+      },
+      "located_engineering_rows": 11,
+      "numeric_cells_compared": 0,
+      "trajectory_numeric_cells_compared": 0,
+      "basic_numeric_cells_compared": 5,
+      "row_coverage": [],
+      "comparison_issues": [],
+      "diagnostics": [
+        {
+          "code": "OCR_REVIEW_REQUIRED",
+          "message": "扫描件识别结果需要对照原图核对数值和单位"
+        }
+      ],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    },
+    {
+      "name": "李20-24井钻井井史.doc",
+      "sha256": "e05c6928d2f7c1f39f125ecb2a2ada18a5b7939b4ce681f17234afd7bb32e592",
+      "status": "PARSED",
+      "counts": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 46,
+        "target_points": 0,
+        "formations": 15,
+        "bha_runs": 3,
+        "stabilizers": 1,
+        "motors": 3,
+        "bits": 6,
+        "drilling_time": 780,
+        "mud_performance": 32,
+        "drilling_logs": 37
+      },
+      "located_engineering_rows": 877,
+      "numeric_cells_compared": 8171,
+      "trajectory_numeric_cells_compared": 2410,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:38",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:24",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:37",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:43",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:36",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:28",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:20",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:39",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:33",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:23",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:30",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:27",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:25",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:41",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:35",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:29",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:42",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:14",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:17",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:16",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:34",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:21",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:18",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:40",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:26",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:32",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:19",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:31",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:22",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "legacy:table:15",
+          "numeric_source_rows": 26,
+          "extracted_rows": 26,
+          "missing_rows": []
+        },
+        {
+          "group": "formations",
+          "locator": "legacy:table:1",
+          "numeric_source_rows": 15,
+          "extracted_rows": 15,
+          "missing_rows": []
+        },
+        {
+          "group": "bits",
+          "locator": "legacy:table:13",
+          "numeric_source_rows": 6,
+          "extracted_rows": 6,
+          "missing_rows": []
+        }
+      ],
+      "comparison_issues": [],
+      "diagnostics": [],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    },
+    {
+      "name": "李20-24井钻井完井卡片.doc",
+      "sha256": "847242a487479ea43d13522adf2804922d2775aed2dcb2b09cf8157cedc7f44c",
+      "status": "PARSED",
+      "counts": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0,
+        "bha_runs": 3,
+        "motors": 3,
+        "bits": 6
+      },
+      "located_engineering_rows": 12,
+      "numeric_cells_compared": 0,
+      "trajectory_numeric_cells_compared": 0,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [],
+      "comparison_issues": [],
+      "diagnostics": [],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    },
+    {
+      "name": "李20-24井钻井工程井史.docx",
+      "sha256": "35c40da366ca683ebf940c39ab5013eed0b3ab81dd6746fa2a789fea81265717",
+      "status": "REVIEW_REQUIRED",
+      "counts": {
+        "targets": 1,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 1,
+        "formations": 15,
+        "bha_runs": 6,
+        "stabilizers": 6,
+        "motors": 6,
+        "bits": 6,
+        "drilling_time": 780,
+        "mud_performance": 40,
+        "drilling_logs": 37
+      },
+      "located_engineering_rows": 896,
+      "numeric_cells_compared": 10666,
+      "trajectory_numeric_cells_compared": 0,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [
+        {
+          "group": "drilling_time",
+          "locator": "table:60",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:79",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:49",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:58",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:80",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:77",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:55",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:51",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:69",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:70",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:71",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:48",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:64",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:47",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:72",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:65",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:52",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:53",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:81",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:63",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:82",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:56",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:54",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:75",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:59",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:74",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:50",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:57",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:76",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:73",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:83",
+          "numeric_source_rows": 5,
+          "extracted_rows": 5,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:66",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:78",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:67",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:46",
+          "numeric_source_rows": 19,
+          "extracted_rows": 19,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:61",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:62",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "drilling_time",
+          "locator": "table:68",
+          "numeric_source_rows": 21,
+          "extracted_rows": 21,
+          "missing_rows": []
+        },
+        {
+          "group": "formations",
+          "locator": "table:8",
+          "numeric_source_rows": 15,
+          "extracted_rows": 15,
+          "missing_rows": []
+        },
+        {
+          "group": "bits",
+          "locator": "table:43",
+          "numeric_source_rows": 6,
+          "extracted_rows": 6,
+          "missing_rows": []
+        }
+      ],
+      "comparison_issues": [],
+      "diagnostics": [
+        {
+          "code": "ENGINEERING_UNIT_MISMATCH",
+          "message": "工程表中有780项原件单位未声明或与字段量纲不符，已保留原值并隔离数值"
+        }
+      ],
+      "unit_issue_count": 780,
+      "unmapped_tables": []
+    },
+    {
+      "name": "李20-24井钻井工程设计-斜小井眼.pdf",
+      "sha256": "3479e387e0137f70f0a4e339a59baea0e7c0336f9c5edb0568264481ba6fad67",
+      "status": "PARSED",
+      "counts": {
+        "targets": 1,
+        "design_nodes": 9,
+        "design_details": 129,
+        "survey": 0,
+        "target_points": 0,
+        "formations": 15,
+        "bha_runs": 3,
+        "motors": 1,
+        "bits": 2,
+        "mud_performance": 4
+      },
+      "located_engineering_rows": 25,
+      "numeric_cells_compared": 30,
+      "trajectory_numeric_cells_compared": 1104,
+      "basic_numeric_cells_compared": 5,
+      "row_coverage": [
+        {
+          "group": "formations",
+          "locator": "page:8:table:1",
+          "numeric_source_rows": 2,
+          "extracted_rows": 2,
+          "missing_rows": []
+        },
+        {
+          "group": "formations",
+          "locator": "page:7:table:1",
+          "numeric_source_rows": 13,
+          "extracted_rows": 13,
+          "missing_rows": []
+        }
+      ],
+      "comparison_issues": [],
+      "diagnostics": [],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    },
+    {
+      "name": "李20-24井钻井液完井总结.doc",
+      "sha256": "b432c2f33ea24e5c8f4e87cf838706b664cf7eaa67f64202e6598892a1a9a034",
+      "status": "PARSED",
+      "counts": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 93,
+        "target_points": 0,
+        "bits": 6
+      },
+      "located_engineering_rows": 6,
+      "numeric_cells_compared": 36,
+      "trajectory_numeric_cells_compared": 372,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [
+        {
+          "group": "bits",
+          "locator": "legacy:table:8",
+          "numeric_source_rows": 6,
+          "extracted_rows": 6,
+          "missing_rows": []
+        }
+      ],
+      "comparison_issues": [],
+      "diagnostics": [],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    },
+    {
+      "name": "李20-24井钻头使用记录卡片.xls",
+      "sha256": "ae1fa906670b481511f53164598511c95e15c0ffe27ae8942259a5d2035dc5bb",
+      "status": "PARSED",
+      "counts": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 0,
+        "target_points": 0,
+        "bits": 6
+      },
+      "located_engineering_rows": 6,
+      "numeric_cells_compared": 0,
+      "trajectory_numeric_cells_compared": 0,
+      "basic_numeric_cells_compared": 0,
+      "row_coverage": [],
+      "comparison_issues": [],
+      "diagnostics": [],
+      "unit_issue_count": 0,
+      "unmapped_tables": []
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "result": "PASS",
+  "pairs": [
+    {
+      "blocks": [
+        "模拟区块A",
+        "模拟区块B"
+      ],
+      "minimum_wellhead_distance_m": 681695.1577824211
+    },
+    {
+      "blocks": [
+        "模拟区块A",
+        "模拟区块C"
+      ],
+      "minimum_wellhead_distance_m": 1388761.6212817086
+    },
+    {
+      "blocks": [
+        "模拟区块A",
+        "模拟区块D"
+      ],
+      "minimum_wellhead_distance_m": 2095857.5602640556
+    },
+    {
+      "blocks": [
+        "模拟区块A",
+        "模拟区块E"
+      ],
+      "minimum_wellhead_distance_m": 9874025.060142038
+    },
+    {
+      "blocks": [
+        "模拟区块B",
+        "模拟区块C"
+      ],
+      "minimum_wellhead_distance_m": 681681.6271141536
+    },
+    {
+      "blocks": [
+        "模拟区块B",
+        "模拟区块D"
+      ],
+      "minimum_wellhead_distance_m": 1388759.487066065
+    },
+    {
+      "blocks": [
+        "模拟区块B",
+        "模拟区块E"
+      ],
+      "minimum_wellhead_distance_m": 9166918.560144024
+    },
+    {
+      "blocks": [
+        "模拟区块C",
+        "模拟区块D"
+      ],
+      "minimum_wellhead_distance_m": 702481.9961963438
+    },
+    {
+      "blocks": [
+        "模拟区块C",
+        "模拟区块E"
+      ],
+      "minimum_wellhead_distance_m": 8480648.957044797
+    },
+    {
+      "blocks": [
+        "模拟区块D",
+        "模拟区块E"
+      ],
+      "minimum_wellhead_distance_m": 7768959.5774796
+    }
+  ]
+}

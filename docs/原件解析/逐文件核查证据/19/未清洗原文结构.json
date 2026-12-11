@@ -1,0 +1,586 @@
+{
+  "parser_version": "source-content-2026.11.17.1",
+  "format": "docx",
+  "title": "米41-37YH3井钻井工程变更设计",
+  "source_sha256": "403168aa63c9570fdae40b32d97b8eeb22a774c65b27695a8b054a6589cdbd36",
+  "metadata": {},
+  "blocks": [
+    {
+      "locator": "figure:word/media/image1.png",
+      "type": "FIGURE",
+      "semantic_type": "FIGURE",
+      "title": "正文 · 原图",
+      "asset": {
+        "entry": "word/media/image1.png",
+        "conversion": null
+      }
+    },
+    {
+      "locator": "figure:word/media/image2.png",
+      "type": "FIGURE",
+      "semantic_type": "FIGURE",
+      "title": "正文 · 原图",
+      "asset": {
+        "entry": "word/media/image2.png",
+        "conversion": null
+      }
+    },
+    {
+      "locator": "paragraphs:1",
+      "title": "正文",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "构  造：          鄂尔多斯盆地             ",
+        "井  别：\t  开发评价井   \t    井  型：\t  水 平 井   ",
+        "风险级别：          二  级  风  险  井           ",
+        "米41-37YH3井钻井工程变更设计",
+        "中国石油天然气股份有限公司",
+        "长庆油田分公司                            ",
+        "目     录",
+        "1. 变更原因及依据\t1"
+      ],
+      "text": "构  造：          鄂尔多斯盆地             \n井  别：\t  开发评价井   \t    井  型：\t  水 平 井   \n风险级别：          二  级  风  险  井           \n米41-37YH3井钻井工程变更设计\n中国石油天然气股份有限公司\n长庆油田分公司                            \n目     录\n1. 变更原因及依据\t1"
+    },
+    {
+      "locator": "paragraphs:2",
+      "title": "1.1 设计变更原因\t1",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "1.1 设计变更原因\t1"
+      ],
+      "text": "1.1 设计变更原因\t1"
+    },
+    {
+      "locator": "paragraphs:3",
+      "title": "1.2 设计变更依据\t1",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "1.2 设计变更依据\t1",
+        "2. 设计变更风险评估\t2"
+      ],
+      "text": "1.2 设计变更依据\t1\n2. 设计变更风险评估\t2"
+    },
+    {
+      "locator": "paragraphs:4",
+      "title": "2.1 环境风险\t2",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "2.1 环境风险\t2"
+      ],
+      "text": "2.1 环境风险\t2"
+    },
+    {
+      "locator": "paragraphs:5",
+      "title": "2.2 井控风险\t2",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "2.2 井控风险\t2"
+      ],
+      "text": "2.2 井控风险\t2"
+    },
+    {
+      "locator": "paragraphs:6",
+      "title": "2.3 施工安全风险\t2",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "2.3 施工安全风险\t2"
+      ],
+      "text": "2.3 施工安全风险\t2"
+    },
+    {
+      "locator": "paragraphs:7",
+      "title": "2.4 其他安全风险\t2",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "2.4 其他安全风险\t2",
+        "3. 变更内容\t3"
+      ],
+      "text": "2.4 其他安全风险\t2\n3. 变更内容\t3"
+    },
+    {
+      "locator": "paragraphs:8",
+      "title": "3.1 井身结构\t3",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "3.1 井身结构\t3"
+      ],
+      "text": "3.1 井身结构\t3"
+    },
+    {
+      "locator": "paragraphs:9",
+      "title": "3.2套管串设计\t4",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "3.2套管串设计\t4",
+        "4. 未尽事宜\t5",
+        "5. 附件\t5"
+      ],
+      "text": "3.2套管串设计\t4\n4. 未尽事宜\t5\n5. 附件\t5"
+    },
+    {
+      "locator": "paragraphs:10",
+      "title": "变更原因及依据",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "变更原因及依据"
+      ],
+      "text": "变更原因及依据"
+    },
+    {
+      "locator": "paragraphs:11",
+      "title": "设计变更原因",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        " 设计变更原因",
+        "因地层发生变化，本井提前完钻，完钻井深与设计井深差距超过100m，因此需变更设计。"
+      ],
+      "text": " 设计变更原因\n因地层发生变化，本井提前完钻，完钻井深与设计井深差距超过100m，因此需变更设计。"
+    },
+    {
+      "locator": "paragraphs:12",
+      "title": "设计变更依据",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        " 设计变更依据"
+      ],
+      "text": " 设计变更依据"
+    },
+    {
+      "locator": "paragraphs:13",
+      "title": "变更依据",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "变更依据",
+        "第二采气厂产能建设项目组提供的《关于米41-37YH3井提前完钻的申请》。"
+      ],
+      "text": "变更依据\n第二采气厂产能建设项目组提供的《关于米41-37YH3井提前完钻的申请》。"
+    },
+    {
+      "locator": "paragraphs:14",
+      "title": "设计依据",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "设计依据",
+        "《长庆油田分公司2023年天然气产能建设部署方案及实施细则》、技术标准、规范。"
+      ],
+      "text": "设计依据\n《长庆油田分公司2023年天然气产能建设部署方案及实施细则》、技术标准、规范。"
+    },
+    {
+      "locator": "paragraphs:15",
+      "title": "设计变更风险评估",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "设计变更风险评估",
+        "现场施工前需根据设计变更内容，制定新增风险的消减及控制措施，变更应急预案，确保设计变更后的施工安全。"
+      ],
+      "text": "设计变更风险评估\n现场施工前需根据设计变更内容，制定新增风险的消减及控制措施，变更应急预案，确保设计变更后的施工安全。"
+    },
+    {
+      "locator": "paragraphs:16",
+      "title": "环境风险",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "环境风险",
+        "该变更不增加原方案的环境风险。"
+      ],
+      "text": "环境风险\n该变更不增加原方案的环境风险。"
+    },
+    {
+      "locator": "paragraphs:17",
+      "title": "井控风险",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "井控风险",
+        "该变更不增加原方案的井控风险。"
+      ],
+      "text": "井控风险\n该变更不增加原方案的井控风险。"
+    },
+    {
+      "locator": "paragraphs:18",
+      "title": "施工安全风险",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "施工安全风险",
+        "该变更不增加原方案的施工安全风险。"
+      ],
+      "text": "施工安全风险\n该变更不增加原方案的施工安全风险。"
+    },
+    {
+      "locator": "paragraphs:19",
+      "title": "其他安全风险",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "其他安全风险",
+        "该变更不增加原方案的其他安全风险。"
+      ],
+      "text": "其他安全风险\n该变更不增加原方案的其他安全风险。"
+    },
+    {
+      "locator": "paragraphs:20",
+      "title": "变更内容",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "变更内容"
+      ],
+      "text": "变更内容"
+    },
+    {
+      "locator": "paragraphs:21",
+      "title": "井身结构",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "井身结构"
+      ],
+      "text": "井身结构"
+    },
+    {
+      "locator": "paragraphs:22",
+      "title": "3.1.1井身结构设计数据表",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "3.1.1井身结构设计数据表",
+        "表3-1-1  井身结构设计数据表"
+      ],
+      "text": "3.1.1井身结构设计数据表\n表3-1-1  井身结构设计数据表"
+    },
+    {
+      "locator": "table:1",
+      "type": "TABLE",
+      "title": "表3-1-1  井身结构设计数据表",
+      "rows": [
+        [
+          "开钻\n次序",
+          "钻头尺寸\nmm",
+          "井段\nm",
+          "套管尺寸\nmm",
+          "套管下入\n地层层位",
+          "套管下入深度\nm",
+          "水泥浆返深\nm"
+        ],
+        [
+          "三开",
+          "215.9",
+          "3379",
+          "139.7",
+          "本溪组",
+          "0~3376",
+          "技套内800m以上"
+        ]
+      ],
+      "merges": [],
+      "header_rows": 1,
+      "semantic_type": "CASING",
+      "trajectory_kind": "DESIGN",
+      "row_count": 2,
+      "column_count": 7
+    },
+    {
+      "locator": "paragraphs:23",
+      "title": "3.1.2井身结构图",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "3.1.2井身结构图"
+      ],
+      "text": "3.1.2井身结构图"
+    },
+    {
+      "locator": "figure:word/media/image3.png",
+      "type": "FIGURE",
+      "semantic_type": "FIGURE",
+      "title": "3.1.2井身结构图 · 原图",
+      "asset": {
+        "entry": "word/media/image3.png",
+        "conversion": null
+      }
+    },
+    {
+      "locator": "paragraphs:24",
+      "title": "3.1.2井身结构图",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "表3-1-1  井身结构图"
+      ],
+      "text": "表3-1-1  井身结构图"
+    },
+    {
+      "locator": "paragraphs:25",
+      "title": "3.2套管串设计",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "3.2套管串设计"
+      ],
+      "text": "3.2套管串设计"
+    },
+    {
+      "locator": "paragraphs:26",
+      "title": "3.2.1套管柱设计",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "3.2.1套管柱设计",
+        "表3-2-1 套管柱设计表"
+      ],
+      "text": "3.2.1套管柱设计\n表3-2-1 套管柱设计表"
+    },
+    {
+      "locator": "table:2",
+      "type": "TABLE",
+      "title": "表3-2-1 套管柱设计表",
+      "rows": [
+        [
+          "套管程序",
+          " 下深",
+          "",
+          " 规格",
+          "",
+          "钢级",
+          "壁厚(mm)",
+          " 重力",
+          "",
+          " 抗外挤",
+          "",
+          " 抗内压",
+          "",
+          " 抗拉",
+          ""
+        ],
+        [
+          "",
+          "顶深(m)",
+          "底深(m)",
+          "尺寸(mm)",
+          "螺纹类型",
+          "",
+          "",
+          "线重(kg/m)",
+          "累重(kg)",
+          "额定强度(MPa)",
+          "安全系数",
+          "额定强度(MPa)",
+          "安全系数",
+          "额定强度\n(kN)",
+          "安全系数"
+        ],
+        [
+          "生产\n套管",
+          "0.00",
+          "3376",
+          "139.70",
+          "特殊螺纹金属密封扣",
+          "125V",
+          "10.54",
+          "34.26",
+          "115.66",
+          "110.8",
+          "2.43 ",
+          "113.8",
+          "2.51",
+          "3478",
+          "2.44 "
+        ],
+        [
+          "设计条件",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "套管设计采用安全系数法，技术套管钻井液密度按1.45g/cm3校核。\n抗拉安全系数取1.8，抗拉不考虑浮力。\n抗挤安全系数取1.125。\n4、管材钢级壁厚只要满足抗拉、抗外挤要求，项目组可根据库存情况适当调节，高等级材料可以替代低等级使用",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      "merges": [
+        {
+          "row": 0,
+          "column": 0,
+          "rowspan": 2,
+          "colspan": 1
+        },
+        {
+          "row": 0,
+          "column": 1,
+          "rowspan": 1,
+          "colspan": 2
+        },
+        {
+          "row": 0,
+          "column": 3,
+          "rowspan": 1,
+          "colspan": 2
+        },
+        {
+          "row": 0,
+          "column": 5,
+          "rowspan": 2,
+          "colspan": 1
+        },
+        {
+          "row": 0,
+          "column": 6,
+          "rowspan": 2,
+          "colspan": 1
+        },
+        {
+          "row": 0,
+          "column": 7,
+          "rowspan": 1,
+          "colspan": 2
+        },
+        {
+          "row": 0,
+          "column": 9,
+          "rowspan": 1,
+          "colspan": 2
+        },
+        {
+          "row": 0,
+          "column": 11,
+          "rowspan": 1,
+          "colspan": 2
+        },
+        {
+          "row": 0,
+          "column": 13,
+          "rowspan": 1,
+          "colspan": 2
+        },
+        {
+          "row": 3,
+          "column": 0,
+          "rowspan": 1,
+          "colspan": 15
+        },
+        {
+          "row": 4,
+          "column": 0,
+          "rowspan": 1,
+          "colspan": 15
+        }
+      ],
+      "header_rows": 2,
+      "semantic_type": "CASING",
+      "trajectory_kind": "DESIGN",
+      "row_count": 5,
+      "column_count": 15
+    },
+    {
+      "locator": "paragraphs:27",
+      "title": "3.3.2各层次套管串结构设计",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "3.3.2各层次套管串结构设计",
+        "表3-2-2  各层次套管串结构设计表"
+      ],
+      "text": "3.3.2各层次套管串结构设计\n表3-2-2  各层次套管串结构设计表"
+    },
+    {
+      "locator": "table:3",
+      "type": "TABLE",
+      "title": "表3-2-2  各层次套管串结构设计表",
+      "rows": [
+        [
+          "套 管\n程 序",
+          "井深 \n m",
+          "套管下深 \n m",
+          "套管串结构"
+        ],
+        [
+          "生 产\n套 管",
+          "3379",
+          "3376",
+          "Φ139.7mm浮鞋+Φ139.7mmδ10.54mm125V套管1根+Φ139.7mm浮箍+Φ139.7mmδ10.54mm 125V套管1根+Φ139.7mm浮箍+Φ139.7mmδ10.54mm125V套管+短套管+Φ139.7mmδ10.54mm125V套管串+联顶节"
+        ]
+      ],
+      "merges": [],
+      "header_rows": 0,
+      "semantic_type": "CASING",
+      "trajectory_kind": "DESIGN",
+      "row_count": 2,
+      "column_count": 4
+    },
+    {
+      "locator": "paragraphs:28",
+      "title": "未尽事宜",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "未尽事宜",
+        "未尽事宜执行原设计。"
+      ],
+      "text": "未尽事宜\n未尽事宜执行原设计。"
+    },
+    {
+      "locator": "paragraphs:29",
+      "title": "附件",
+      "type": "TEXT",
+      "semantic_type": "TEXT",
+      "paragraphs": [
+        "附件"
+      ],
+      "text": "附件"
+    },
+    {
+      "locator": "figure:word/media/image4.png",
+      "type": "FIGURE",
+      "semantic_type": "FIGURE",
+      "title": "附件 · 原图",
+      "asset": {
+        "entry": "word/media/image4.png",
+        "conversion": null
+      }
+    }
+  ],
+  "warnings": [],
+  "status": "PARSED",
+  "content_sha256": "7165bd06923f29c3d031209c223258af29decc7170afaf7e36d97ca85cdc6bf5"
+}

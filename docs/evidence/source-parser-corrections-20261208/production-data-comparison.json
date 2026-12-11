@@ -1,0 +1,25 @@
+{
+  "tables_checked": 62,
+  "unchanged": 61,
+  "changes": {
+    "drilling_incremental_learning": {
+      "before": {
+        "count": 54,
+        "checksum": 3454374363
+      },
+      "after": {
+        "count": 54,
+        "checksum": 3302509975
+      }
+    }
+  },
+  "file_cleanup": {
+    "file_id": 1761,
+    "user_confirmed_removal": true,
+    "physical_file_removed": true,
+    "cache_rows_removed": 1,
+    "business_links_before_removal": 0,
+    "final_count": 1460,
+    "final_checksum": 2592840884
+  }
+}

@@ -1,0 +1,32 @@
+INFO:     Started server process [55846]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8129 (Press CTRL+C to quit)
+INFO:     127.0.0.1:63668 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63701 - "POST /api/algorithm/survey/calculate HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63701 - "POST /api/algorithm/survey/horizontal-bounds HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63701 - "POST /api/algorithm/survey/horizontal-bounds HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63739 - "POST /api/algorithm/train/start HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:63701 - "POST /api/algorithm/survey/horizontal-bounds HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63701 - "POST /api/algorithm/survey/horizontal-bounds HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63701 - "POST /api/algorithm/survey/horizontal-bounds HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63701 - "POST /api/algorithm/survey/horizontal-bounds HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63701 - "POST /api/algorithm/survey/horizontal-bounds HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63701 - "POST /api/algorithm/survey/horizontal-bounds HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63701 - "POST /api/algorithm/survey/horizontal-bounds HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63739 - "GET /api/algorithm/train/status/9eea115a-6171-5782-876e-a645c6f89845 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63701 - "POST /api/algorithm/survey/horizontal-bounds HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63701 - "POST /api/algorithm/survey/horizontal-bounds HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63941 - "POST /api/algorithm/survey/horizontal-bounds HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63701 - "POST /api/algorithm/infer HTTP/1.1" 200 OK
+INFO:     防碰扫描开始 a794dfe8877b
+INFO:     防碰扫描开始 43d32c52669e
+INFO:     防碰扫描完成 43d32c52669e 2.826s
+INFO:     防碰扫描完成 a794dfe8877b 3.708s
+INFO:     127.0.0.1:63701 - "POST /api/algorithm/anti-collision/network-scan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63941 - "POST /api/algorithm/anti-collision/network-scan HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63701 - "POST /api/algorithm/trajectory-plan/solve HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [55846]

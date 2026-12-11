@@ -1,0 +1,37 @@
+{
+  "before": {
+    "bores": {
+      "count": 407,
+      "sha256": "cc3ceb59feee1f1a4d98a7adc0d0120635f7643f172d166daf68d65dbeb4cc80"
+    },
+    "heads": {
+      "count": 694,
+      "sha256": "686d9c527ec54ceb6b6bb697f33f6eaa2180f5f85b3cc1dc25fbe6c59ea61946"
+    },
+    "stations": {
+      "count": 1,
+      "sha256": "4cb9e27bcd95b320220a68cd90aaf5f130948c76f1a7085b66990968f9bfb3c5"
+    }
+  },
+  "after": {
+    "bores": {
+      "count": 407,
+      "sha256": "cc3ceb59feee1f1a4d98a7adc0d0120635f7643f172d166daf68d65dbeb4cc80"
+    },
+    "heads": {
+      "count": 694,
+      "sha256": "686d9c527ec54ceb6b6bb697f33f6eaa2180f5f85b3cc1dc25fbe6c59ea61946"
+    },
+    "stations": {
+      "count": 1,
+      "sha256": "4cb9e27bcd95b320220a68cd90aaf5f130948c76f1a7085b66990968f9bfb3c5"
+    }
+  },
+  "unchanged": true,
+  "engineering_config": [
+    {
+      "config_version": 25
+    }
+  ],
+  "serialization": "json.dumps(rows, sort_keys=True, default=str)"
+}

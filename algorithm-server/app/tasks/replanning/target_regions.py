@@ -25,6 +25,49 @@ def bounding_radius(target,fallback):
     if kind(target) in ('BOX','RECTANGLE'):return float(np.linalg.norm(half_extents(target)))
     return float(value(target,'radius_m') or value(target,'radius') or fallback)
 
+
+def plane_intersection(start,direction,target):
+    """Intersect the forward terminal tangent with the declared target plane.
+
+    The stored disk radius and legacy plane_tolerance_m are not acceptance
+    tolerances. Only floating-point roundoff is used to detect a coplanar ray.
+    """
+    start=np.asarray(start,float);direction=np.asarray(direction,float)
+    center=np.array([value(target,k) for k in ('north','east','tvd')],float)
+    length=float(np.linalg.norm(direction))
+    if not np.isfinite(np.r_[start,direction,center]).all() or length==0:
+        return dict(status='INVALID_DIRECTION',point=None,extension_m=None)
+    direction=direction/length;n=normal(target);delta=center-start
+    den=float(n@direction);distance=float(n@delta)
+    roundoff=8*np.finfo(float).eps*max(1.,float(np.max(np.abs(np.r_[center,start]))))
+    if abs(den)<=1e-12:
+        if abs(distance)>roundoff:return dict(status='PARALLEL',point=None,extension_m=None)
+        along=max(0.,float(delta@direction))
+    else:
+        along=distance/den
+        if along < -roundoff:return dict(status='BEHIND',point=None,extension_m=along)
+        along=max(0.,along)
+    point=start+along*direction
+    return dict(status='INTERSECTION',point=point,extension_m=along,
+                distance_m=float(np.linalg.norm(point-center)))
+
+
+def circle_audit(row,target,tolerance):
+    """Public audit shared by final results and interrupted candidates."""
+    inc,azi=map(math.radians,(row['inclination'],row['azimuth']))
+    direction=[math.sin(inc)*math.cos(azi),math.sin(inc)*math.sin(azi),math.cos(inc)]
+    hit=plane_intersection([row[k] for k in ('north','east','tvd')],direction,target)
+    entry=None
+    if hit['point'] is not None:
+        entry={**{k:float(v) for k,v in zip(('north','east','tvd'),hit['point'])},
+               'md':float(row['md'])+hit['extension_m'],
+               'inclination':float(row['inclination']),'azimuth':float(row['azimuth'])}
+    return dict(method='CIRCLE_PLANE_INTERSECTION',target_kind='CIRCLE',
+                maximum_distance_m=float(tolerance),terminal_distance_m=hit.get('distance_m'),
+                intersection_distance_m=hit.get('distance_m'),extension_m=hit['extension_m'],
+                entry={'status':hit['status'],'entry':entry},
+                passed=hit['status']=='INTERSECTION' and hit['distance_m']<=tolerance)
+
 def ray_hit(start,direction,target,fallback):
     center=np.array([value(target,k) for k in ('north','east','tvd')],float);d=center-np.asarray(start,float);direction=np.asarray(direction,float)
     if kind(target) in ('BOX','RECTANGLE'):
@@ -35,46 +78,82 @@ def ray_hit(start,direction,target,fallback):
             else:
                 x,y=sorted(((delta-extent)/axis,(delta+extent)/axis));lo=max(lo,x);hi=min(hi,y)
         return bool(hi>=lo and hi>=0)
-    radius=bounding_radius(target,fallback)
     if kind(target)=='CIRCLE':
-        n=normal(target);den=float(n@direction);distance=float(n@d);epsilon=float(value(target,'plane_tolerance_m',.001))
-        if abs(den)<1e-12:
-            if abs(distance)>epsilon:return False
-            along=max(0.,float(d@direction))
-        else:
-            along=distance/den
-            if along<0:return False
-        return bool(np.linalg.norm(d-along*direction)<=radius+1e-9)
+        hit=plane_intersection(start,direction,target)
+        return hit['status']=='INTERSECTION' and hit['distance_m']<=fallback
+    radius=bounding_radius(target,fallback)
     return bool(np.linalg.norm(d-max(0.,float(d@direction))*direction)<=radius+1e-9)
 
 def native_target(target,fallback):
     local_box=kind(target) in ('BOX','RECTANGLE') and value(target,'longitudinal_tolerance_m') is not None
     if kind(target)=='CIRCLE':
-        # Give the initializer a containing box instead of an unrelated
-        # three-dimensional ball. The exact disk is checked below.
-        n=normal(target);radius=bounding_radius(target,fallback);epsilon=float(value(target,'plane_tolerance_m',.001))
-        extents=radius*np.sqrt(np.maximum(0.,1-n*n))+epsilon*.5*np.abs(n)
-        return {'position_mode':'box','position_tolerance_m':extents.tolist()}
+        # A centre-closing seed remains useful. install() replaces this native
+        # position block with the forward intersection distance for solving.
+        return {'position_mode':'sphere','position_tolerance_m':float(fallback)}
     if local_box:
         return {'position_mode':'box','position_tolerance_m':(np.abs(basis(target)).T@half_extents(target)).tolist()}
     return {'position_mode':'box' if kind(target) in ('BOX','RECTANGLE') and not local_box else 'sphere',
             'position_tolerance_m':half_extents(target).tolist() if kind(target) in ('BOX','RECTANGLE') and not local_box else min(bounding_radius(target,fallback),fallback)}
 
-def install(problem,target):
+def install(problem,target,tolerance=None,*,native=False):
     """Append exact circle/rotated-box constraints inside native bounding geometry."""
     local_box=kind(target) in ('BOX','RECTANGLE') and value(target,'longitudinal_tolerance_m') is not None
     if kind(target)!='CIRCLE' and not local_box:return
+    if kind(target)=='CIRCLE':
+        _install_circle(problem,target,float(tolerance if tolerance is not None else np.min(problem.position_tol)),native)
+        return
     original=problem.evaluate
     def evaluate(z,*args,**kwargs):
         e=dict(original(z,*args,**kwargs));delta=np.asarray(e['p'])-problem.pt
         if local_box:
             error=basis(target)@delta;half=half_extents(target);g=np.r_[(half-error)/np.maximum(half,1.),(half+error)/np.maximum(half,1.)]
-        else:
-            n=normal(target);vertical=float(n@delta);plane=delta-vertical*n;radius=bounding_radius(target,1.)
-            epsilon=float(value(target,'plane_tolerance_m',.001))
-            # Reserve half the numerical plane tolerance for the engine's
-            # feasibility tolerance, without an ill-conditioned 1/epsilon
-            # gradient in initial feasible-point search.
-            g=np.r_[(radius*radius-float(plane@plane))/(2*radius*radius),(epsilon*.5-vertical),(epsilon*.5+vertical)]
         e['g']=np.r_[e['g'],g];return e
     problem.evaluate=evaluate
+
+
+def _install_circle(problem,target,tolerance,native):
+    """Replace only the native position blocks; keep geometry and safety g's.
+
+    wellpath 1.0's geometry block has four entries per segment, followed by
+    position and four attitude entries. ReplanningProblem adds seven buffered
+    position entries before its separation block. All other entries, cached
+    geometry, segment bounds, attitude, rates and collision checks are kept.
+    """
+    original=problem.evaluate;original_check=problem.check
+    position_index=4*problem.n
+    position_count=1 if problem.position_mode=='sphere' else 6
+    native_index=position_index+position_count+4
+    problem._circle_target=target;problem._circle_tolerance=tolerance
+    problem.cfg['target'].update(position_constraint='CIRCLE_PLANE_INTERSECTION',
+                                 intersection_tolerance_m=tolerance)
+    def evaluate(z,*args,**kwargs):
+        e=dict(original(z,*args,**kwargs))
+        hit=plane_intersection(e['p'],e['t'],target)
+        raw=np.asarray(e['p'])-problem.pt
+        error=raw if hit['point'] is None else hit['point']-problem.pt
+        scale=float(problem.scale)
+        distance=float(np.linalg.norm(error))
+        g=np.array(e['g'],copy=True)
+        # A small interior seed margin absorbs the solver's g tolerance; the
+        # public check below always uses the exact page tolerance.
+        limit=max(tolerance-1e-5,tolerance*.999)
+        radial=(limit*limit-distance*distance)/(2*scale*limit)
+        if position_count==1:g[position_index]=radial
+        else:g[position_index:position_index+6]=np.r_[(limit-error)/scale,(limit+error)/scale]
+        if native:
+            g[native_index:native_index+7]=np.r_[radial,(limit-error)/scale,(limit+error)/scale]
+        forward=hit['extension_m']/scale if hit['extension_m'] is not None else -1.
+        e.update(g=np.r_[g,forward],position_error=error,terminal_position_error=raw,
+                 target_intersection=hit)
+        return e
+    def check(z,*args,**kwargs):
+        result=original_check(z,*args,**kwargs);e=problem.evaluate(z);hit=e['target_intersection']
+        valid=hit['status']=='INTERSECTION'
+        result.update(position_error_m=hit.get('distance_m',float(np.linalg.norm(e['position_error']))),
+                      position_error_components_m=e['position_error'].tolist(),
+                      target_intersection_status=hit['status'],
+                      minimum_scaled_constraint=float(np.min(e['g'])),
+                      feasible=bool(result['feasible'] and valid and hit['distance_m']<=tolerance))
+        return result
+    problem.evaluate=evaluate;problem.check=check
+    problem._cache_z=None;problem._cache_e=None

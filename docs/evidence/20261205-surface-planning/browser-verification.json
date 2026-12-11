@@ -1,0 +1,65 @@
+{
+  "headerOrder": [
+    "井身信息",
+    "规划起点",
+    "再规划场景",
+    "算法配置",
+    "目标点约束",
+    "防碰约束",
+    "其他工程约束",
+    "第 1 段求解参数",
+    "第 2 段求解参数",
+    "第 3 段求解参数"
+  ],
+  "cookie": {
+    "cookie": [
+      {
+        "name": "drilling.wellboreSelection.1",
+        "expires": 1828019154,
+        "sameSite": "Lax"
+      }
+    ],
+    "selectedBefore": "井眼状态\n正钻井\n井眼\n主井眼\n测试区块 / 测试案例 C / 井1 / 主井眼",
+    "selectedAfter": "井眼状态\n正钻井\n井眼\n主井眼\n测试区块 / 测试案例 C / 井1 / 主井眼"
+  },
+  "fullTarget": {
+    "httpStatus": 200,
+    "status": "TIMEOUT",
+    "planId": 1267,
+    "violations": [
+      "所有并行算法均未返回可行结果"
+    ],
+    "gatewaySeconds": 29.43782825
+  },
+  "simpleTarget": {
+    "httpStatus": 200,
+    "status": "SUCCESS",
+    "planId": 1268,
+    "startFrom": "SURFACE",
+    "startMd": 0,
+    "target": {
+      "kind": "POINT",
+      "north": -4,
+      "east": 30,
+      "tvd": 600,
+      "tolerance_north": 0.5,
+      "tolerance_east": 0.5,
+      "tolerance_tvd": 0.5
+    },
+    "scene": {
+      "reason": "按所选设计起点、目标及约束重新调整设计；不依赖实钻预测",
+      "requires_adjustment": true,
+      "selection": "AUTO",
+      "selected_scene": "DEVIATION",
+      "assessment_basis": "DESIGN_ADJUSTMENT",
+      "scene": "DEVIATION"
+    },
+    "targetError": 0,
+    "violations": [],
+    "gatewaySeconds": 20.408017125
+  },
+  "errors": {
+    "errors": [],
+    "httpErrors": []
+  }
+}

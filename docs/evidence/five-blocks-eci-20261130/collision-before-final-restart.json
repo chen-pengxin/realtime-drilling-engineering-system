@@ -1,0 +1,10 @@
+{
+  "field_id": 15,
+  "wellbore_id": 228,
+  "task_id": 726,
+  "pair_count": 9,
+  "profile_count": 11025,
+  "pairs_sha256": "567a98bde81f86d9bb84e6985ba11138f6c0afb01f5cf4ed23153f013fe3c631",
+  "history_restored": true,
+  "input_is_current": false
+}

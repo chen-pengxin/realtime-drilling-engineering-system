@@ -1,0 +1,217 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "isolated_databases_physically_deleted": [
+    "drilling_verify_firstversion_20261208",
+    "drilling_verify_migration_20261208",
+    "drilling_verify_empty_20261208"
+  ],
+  "isolated_databases_remaining": 0,
+  "test_ports_closed": [
+    18080,
+    18081,
+    18082,
+    18000,
+    15173,
+    19433
+  ],
+  "stopped_processes": [
+    {
+      "port": 18080,
+      "pid": 70668
+    },
+    {
+      "port": 18081,
+      "pid": 70710
+    },
+    {
+      "port": 18082,
+      "pid": 58070
+    },
+    {
+      "port": 18000,
+      "pid": 57607
+    },
+    {
+      "port": 15173,
+      "pid": 40470
+    }
+  ],
+  "test_files_removed": [
+    {
+      "path": "profile",
+      "files": 5
+    },
+    {
+      "path": "models",
+      "files": 0
+    },
+    {
+      "path": "browser-profile",
+      "files": 212
+    },
+    {
+      "path": "fixture.json",
+      "files": 1
+    },
+    {
+      "path": "migration-java.log",
+      "files": 1
+    },
+    {
+      "path": "browser.log",
+      "files": 1
+    },
+    {
+      "path": "production-current.png",
+      "files": 1
+    },
+    {
+      "path": "empty-java.log",
+      "files": 1
+    },
+    {
+      "path": "python-training-final.log",
+      "files": 1
+    },
+    {
+      "path": "frontend.log",
+      "files": 1
+    },
+    {
+      "path": "login-current.png",
+      "files": 1
+    },
+    {
+      "path": "python-tests-final.log",
+      "files": 1
+    },
+    {
+      "path": "empty-pid",
+      "files": 1
+    },
+    {
+      "path": "python-contract-tests.log",
+      "files": 1
+    },
+    {
+      "path": "实钻验证.xlsx",
+      "files": 1
+    },
+    {
+      "path": "current-page.png",
+      "files": 1
+    },
+    {
+      "path": "python-modules.log",
+      "files": 1
+    },
+    {
+      "path": "production-login.png",
+      "files": 1
+    },
+    {
+      "path": "实钻验证_坐标完整.xlsx",
+      "files": 1
+    },
+    {
+      "path": "training-tasks.json",
+      "files": 1
+    },
+    {
+      "path": "java-tests.log",
+      "files": 1
+    },
+    {
+      "path": "test-environment.json",
+      "files": 1
+    },
+    {
+      "path": "java.log",
+      "files": 1
+    },
+    {
+      "path": "python-tests.log",
+      "files": 1
+    },
+    {
+      "path": "vue-final.log",
+      "files": 1
+    },
+    {
+      "path": "captcha.png",
+      "files": 1
+    },
+    {
+      "path": "工程设计验证.docx",
+      "files": 1
+    },
+    {
+      "path": "backup.log",
+      "files": 1
+    },
+    {
+      "path": "backup-mwd.log",
+      "files": 1
+    },
+    {
+      "path": "algorithm.log",
+      "files": 1
+    },
+    {
+      "path": "auth.json",
+      "files": 1
+    },
+    {
+      "path": "frontend-final.log",
+      "files": 1
+    },
+    {
+      "path": "vue-tests.log",
+      "files": 1
+    },
+    {
+      "path": "python-final.log",
+      "files": 1
+    },
+    {
+      "path": "deployment-status.json",
+      "files": 1
+    },
+    {
+      "path": "new-test-page.png",
+      "files": 1
+    },
+    {
+      "path": "migration-pid",
+      "files": 1
+    },
+    {
+      "path": "java-final.log",
+      "files": 1
+    },
+    {
+      "path": "frontend-build.log",
+      "files": 1
+    },
+    {
+      "path": "expiry-source.json",
+      "files": 1
+    },
+    {
+      "path": "production-verification.log",
+      "files": 1
+    },
+    {
+      "path": "build.log",
+      "files": 1
+    }
+  ],
+  "test_browser_cookies_and_profile_deleted": true,
+  "session_cache": "per-process in-memory Ehcache; test services stopped",
+  "production_health": {
+    "8080": 200,
+    "8000": 200,
+    "5173": 200
+  },
+  "original_data_backups_preserved": true
+}

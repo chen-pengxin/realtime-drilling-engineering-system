@@ -1,0 +1,50 @@
+[
+  {
+    "filename": "01-realtime-ingest.drawio",
+    "invalid": [],
+    "opposing": [],
+    "nodeCrossings": [],
+    "nodes": 21,
+    "edges": 20
+  },
+  {
+    "filename": "02-automation-collision.drawio",
+    "invalid": [],
+    "opposing": [],
+    "nodeCrossings": [],
+    "nodes": 20,
+    "edges": 18
+  },
+  {
+    "filename": "03-prediction-planning.drawio",
+    "invalid": [],
+    "opposing": [],
+    "nodeCrossings": [],
+    "nodes": 22,
+    "edges": 20
+  },
+  {
+    "filename": "04-publication-faults.drawio",
+    "invalid": [],
+    "opposing": [],
+    "nodeCrossings": [],
+    "nodes": 15,
+    "edges": 13
+  },
+  {
+    "filename": "05-sequence-realtime.drawio",
+    "invalid": [],
+    "opposing": [],
+    "nodeCrossings": [],
+    "nodes": 8,
+    "edges": 17
+  },
+  {
+    "filename": "06-sequence-repair.drawio",
+    "invalid": [],
+    "opposing": [],
+    "nodeCrossings": [],
+    "nodes": 7,
+    "edges": 14
+  }
+]

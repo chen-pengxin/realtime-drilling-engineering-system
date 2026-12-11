@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>预测视图联动验证</title><style>body{margin:12px;font:14px sans-serif}</style><div id="app"></div><script type="module">
+import {createApp,h} from 'vue'
+import {createPinia} from 'pinia'
+import {createRouter,createMemoryHistory} from 'vue-router'
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+import * as icons from '@element-plus/icons-vue'
+import request from '../../src/utils/request.js'
+import Workspace from '../../src/views/drilling/tasks/prediction/PredictionWorkspace.vue'
+import History from '../../src/views/drilling/tasks/prediction/PredictionHistoryResult.vue'
+import QuantityInput from '../../src/components/QuantityInput/index.vue'
+import {useDrillingContext} from '../../src/views/drilling/composables/useDrillingContext.js'
+const ctx=useDrillingContext(),defaults=JSON.parse(JSON.stringify(ctx.configForm.algorithmDefaults))
+const bore={well_group_id:901,wellbore_id:901,well_id:901,wellbore_name:'预测验证井眼',well_name:'预测验证井',engineering_status:'DRILLING',well_status:'DRILLING',actual_version_id:100}
+const stations=Array.from({length:21},(_,i)=>({md:i*10,north:i*5,east:i*3,tvd:i*8,inclination:30,azimuth:30}))
+const predicted=[{md:210,north:105,east:63,tvd:168,inclination:30,azimuth:30},{md:230,north:115,east:69,tvd:184,inclination:30,azimuth:30}]
+request.defaults.adapter=async config=>{
+ const url=config.url.split('?')[0];let data={}
+ if(url.endsWith('/engineering-config/current'))data={engineering_config_version:1,algorithm_defaults_json:JSON.stringify(defaults)}
+ else if(url.endsWith('/wells'))data=[{well_id:901,well_code:'预测验证井'}]
+ else if(url.endsWith('/files'))data=[]
+ else if(url.endsWith('/wellbores'))data=[bore]
+ else if(url.endsWith('/versions/100'))data={...bore,survey_version_id:100,stations,reference:{wellhead_north:0,wellhead_east:0}}
+ else if(url.endsWith('/versions'))data=[{survey_version_id:100,version_no:1,is_active:1}]
+ else if(url.endsWith('/neighbors'))data=[]
+ else if(url.endsWith('/history'))data=[]
+ else if(url.endsWith('/models'))data={models:[]}
+ else if(url.endsWith('/task-settings/prediction'))data={autoFollow:false}
+ return {data,status:200,statusText:'OK',headers:{},config,request:{responseType:''}}
+}
+ctx.wellGroupId.value=901;ctx.selectedWellboreId.value=901;ctx.wells.value=[{well_id:901}]
+const router=createRouter({history:createMemoryHistory(),routes:[{path:'/:pathMatch(.*)*',name:'DrillingPredictionModels',component:{render:()=>null}}]});await router.push('/verification')
+const app=createApp({render:()=>h('main',[h('h1','预测工作区'),h(Workspace),h('h1','独立历史结果'),h(History,{meta:{title:'验证',status:'SUCCEEDED'},record:{survey_version_id:100},reference:{...bore,stations},result:{predicted_stations:predicted}})])});app.use(createPinia()).use(router).use(ElementPlus);app.component('QuantityInput',QuantityInput);for(const [n,c]of Object.entries(icons))app.component(n,c);app.mount('#app')
+</script></html>

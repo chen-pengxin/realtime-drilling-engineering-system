@@ -1,0 +1,625 @@
+[
+  {
+    "format": "csv",
+    "file": "evidence/20261125-verification/implementation/browser-final-csv.csv",
+    "points": 103,
+    "sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+    "bytes": 10071,
+    "readback_ms": 83.34487499814713,
+    "input_frame": {
+      "encoding": "utf-8",
+      "business_cleaning": {
+        "excluded_semantic_types": [
+          "CASING"
+        ],
+        "excluded_locators": [],
+        "original_preserved": true
+      }
+    },
+    "sample": [
+      {
+        "md": 145.9,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 145.9,
+        "dogleg": 0.0,
+        "source_row": 2,
+        "raw_cells": [
+          "145.9",
+          "0.0",
+          "0.0",
+          "6478566.687",
+          "435046.488",
+          "145.9",
+          "0.0",
+          "0.0"
+        ]
+      },
+      {
+        "md": 3682.0,
+        "inclination": 44.05,
+        "azimuth": 285.44,
+        "north": 6479434.260792,
+        "east": 434690.509493,
+        "tvd": 3239.706424,
+        "dogleg": 0.0,
+        "source_row": 104,
+        "raw_cells": [
+          "3682.0",
+          "44.05",
+          "285.44",
+          "6479434.260792",
+          "434690.509493",
+          "3239.706424",
+          "0.0",
+          "0.0"
+        ]
+      }
+    ],
+    "origin": "actual browser button download",
+    "pass": true
+  },
+  {
+    "format": "las",
+    "file": "evidence/20261125-verification/implementation/browser-final-las.las",
+    "points": 103,
+    "sha256": "c81de43ee18630880d6a15e94a5d151edc17a38e2cd0092bb0e33a189341ace5",
+    "bytes": 12406,
+    "readback_ms": 13.962417004222516,
+    "input_frame": {
+      "las": {
+        "version": "2.0",
+        "version_headers": [
+          {
+            "mnemonic": "VERS",
+            "original_mnemonic": "VERS",
+            "unit": "",
+            "value": 2.0,
+            "description": "CWLS log ASCII Standard -VERSION 2.0"
+          },
+          {
+            "mnemonic": "WRAP",
+            "original_mnemonic": "WRAP",
+            "unit": "",
+            "value": "NO",
+            "description": "One line per depth step"
+          },
+          {
+            "mnemonic": "DLM",
+            "original_mnemonic": "DLM",
+            "unit": "",
+            "value": "SPACE",
+            "description": "Column Data Section Delimiter"
+          }
+        ],
+        "wrap": false,
+        "well": [
+          {
+            "mnemonic": "STRT",
+            "original_mnemonic": "STRT",
+            "unit": "M",
+            "value": 145.9,
+            "description": "START DEPTH"
+          },
+          {
+            "mnemonic": "STOP",
+            "original_mnemonic": "STOP",
+            "unit": "M",
+            "value": 3682.0,
+            "description": "STOP DEPTH"
+          },
+          {
+            "mnemonic": "STEP",
+            "original_mnemonic": "STEP",
+            "unit": "M",
+            "value": 4.25,
+            "description": "STEP"
+          },
+          {
+            "mnemonic": "NULL",
+            "original_mnemonic": "NULL",
+            "unit": "",
+            "value": -999.25,
+            "description": "NULL VALUE"
+          },
+          {
+            "mnemonic": "COMP",
+            "original_mnemonic": "COMP",
+            "unit": "",
+            "value": "",
+            "description": "COMPANY"
+          },
+          {
+            "mnemonic": "WELL",
+            "original_mnemonic": "WELL",
+            "unit": "",
+            "value": "验收井1",
+            "description": "WELL"
+          },
+          {
+            "mnemonic": "FLD",
+            "original_mnemonic": "FLD",
+            "unit": "",
+            "value": "",
+            "description": "FIELD"
+          },
+          {
+            "mnemonic": "LOC",
+            "original_mnemonic": "LOC",
+            "unit": "",
+            "value": "",
+            "description": "LOCATION"
+          },
+          {
+            "mnemonic": "PROV",
+            "original_mnemonic": "PROV",
+            "unit": "",
+            "value": "",
+            "description": "PROVINCE"
+          },
+          {
+            "mnemonic": "CNTY",
+            "original_mnemonic": "CNTY",
+            "unit": "",
+            "value": "",
+            "description": "COUNTY"
+          },
+          {
+            "mnemonic": "STAT",
+            "original_mnemonic": "STAT",
+            "unit": "",
+            "value": "",
+            "description": "STATE"
+          },
+          {
+            "mnemonic": "CTRY",
+            "original_mnemonic": "CTRY",
+            "unit": "",
+            "value": "",
+            "description": "COUNTRY"
+          },
+          {
+            "mnemonic": "SRVC",
+            "original_mnemonic": "SRVC",
+            "unit": "",
+            "value": "",
+            "description": "SERVICE COMPANY"
+          },
+          {
+            "mnemonic": "DATE",
+            "original_mnemonic": "DATE",
+            "unit": "",
+            "value": "",
+            "description": "DATE"
+          },
+          {
+            "mnemonic": "UWI",
+            "original_mnemonic": "UWI",
+            "unit": "",
+            "value": "",
+            "description": "UNIQUE WELL ID"
+          },
+          {
+            "mnemonic": "API",
+            "original_mnemonic": "API",
+            "unit": "",
+            "value": "",
+            "description": "API NUMBER"
+          }
+        ],
+        "params": [],
+        "other": "",
+        "count": 103
+      },
+      "las_curve_names": [
+        "DEPT",
+        "INC",
+        "AZI",
+        "TVD",
+        "NORTH",
+        "EAST"
+      ],
+      "well_name": "验收井1",
+      "business_cleaning": {
+        "excluded_semantic_types": [
+          "CASING"
+        ],
+        "excluded_locators": [],
+        "original_preserved": true
+      },
+      "length_unit": "m",
+      "angle_unit": "deg"
+    },
+    "sample": [
+      {
+        "md": 145.9,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 145.9,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "source_row": 1
+      },
+      {
+        "md": 3682.0,
+        "inclination": 44.05,
+        "azimuth": 285.44,
+        "north": 6479434.260792,
+        "east": 434690.509493,
+        "tvd": 3239.706424,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "source_row": 103
+      }
+    ],
+    "origin": "actual browser button download",
+    "pass": true
+  },
+  {
+    "format": "sqlite",
+    "file": "evidence/20261125-verification/implementation/browser-final-sqlite.sqlite",
+    "points": 103,
+    "sha256": "7668629d438ec9d45e64702c111e9172d14fcc8113cc095ad845194de3b6852f",
+    "bytes": 16384,
+    "readback_ms": 6.760416996257845,
+    "input_frame": {
+      "business_cleaning": {
+        "excluded_semantic_types": [
+          "CASING"
+        ],
+        "excluded_locators": [],
+        "original_preserved": true
+      },
+      "length_unit": "m",
+      "angle_unit": "deg"
+    },
+    "sample": [
+      {
+        "md": 145.9,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 145.9,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "source_row": 1
+      },
+      {
+        "md": 3682.0,
+        "inclination": 44.05,
+        "azimuth": 285.44,
+        "north": 6479434.260792,
+        "east": 434690.509493,
+        "tvd": 3239.706424,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "source_row": 103
+      }
+    ],
+    "origin": "actual browser button download",
+    "pass": true
+  },
+  {
+    "format": "wbp",
+    "file": "evidence/20261125-verification/implementation/browser-final-wbp.wbp",
+    "points": 103,
+    "sha256": "26d6ec33679eac137c57c4f316d7f88809f479a79ea341f2f012a2b3abfc22fb",
+    "bytes": 12119,
+    "readback_ms": 101.94841600605287,
+    "input_frame": {
+      "business_cleaning": {
+        "excluded_semantic_types": [
+          "CASING"
+        ],
+        "excluded_locators": [],
+        "original_preserved": true
+      },
+      "length_unit": "m",
+      "angle_unit": "deg"
+    },
+    "sample": [
+      {
+        "md": 145.9,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.69,
+        "east": 435046.49,
+        "tvd": 145.9,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "source_row": 1
+      },
+      {
+        "md": 3682.0,
+        "inclination": 44.05,
+        "azimuth": 285.44,
+        "north": 6479434.26,
+        "east": 434690.51,
+        "tvd": 3239.71,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "source_row": 103
+      }
+    ],
+    "origin": "actual browser button download",
+    "pass": true
+  },
+  {
+    "format": "wits0",
+    "file": "evidence/20261125-verification/implementation/browser-final-wits0.wits",
+    "points": 103,
+    "sha256": "065292630b491442f5aa7f2ba3fcf6635f638b7b138df4aab15a3540239e53f1",
+    "bytes": 5030,
+    "readback_ms": 3.1814999965718016,
+    "input_frame": {
+      "business_cleaning": {
+        "excluded_semantic_types": [
+          "CASING"
+        ],
+        "excluded_locators": [],
+        "original_preserved": true
+      },
+      "length_unit": "m",
+      "angle_unit": "deg"
+    },
+    "sample": [
+      {
+        "md": 145.9,
+        "inclination": 0.0,
+        "azimuth": 359.051928316,
+        "north": 0.0,
+        "east": 0.0,
+        "tvd": 0.0,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "source_row": 1
+      },
+      {
+        "md": 3682.0,
+        "inclination": 44.05,
+        "azimuth": 284.491928316,
+        "north": 861.564924732041,
+        "east": -370.28483923121223,
+        "tvd": 3093.8064235264887,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "source_row": 103
+      }
+    ],
+    "origin": "actual browser button download",
+    "pass": true
+  },
+  {
+    "format": "wits1",
+    "file": "evidence/20261125-verification/implementation/browser-final-wits1.lis",
+    "points": 103,
+    "sha256": "93f2714f9ed43f15209d97083e8e9a04da6d147d23b8daba0895785d9816dfea",
+    "bytes": 12154,
+    "readback_ms": 3.2635000025038607,
+    "input_frame": {
+      "business_cleaning": {
+        "excluded_semantic_types": [
+          "CASING"
+        ],
+        "excluded_locators": [],
+        "original_preserved": true
+      },
+      "length_unit": "m",
+      "angle_unit": "deg"
+    },
+    "sample": [
+      {
+        "md": 145.89999389648438,
+        "inclination": 0.0,
+        "azimuth": 359.05194091796875,
+        "north": 0.0,
+        "east": 0.0,
+        "tvd": 0.0,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "source_row": 1
+      },
+      {
+        "md": 3682.0,
+        "inclination": 44.04999923706055,
+        "azimuth": 284.491943359375,
+        "north": 861.5648826638625,
+        "east": -370.28485673470647,
+        "tvd": 3093.806414883291,
+        "dogleg": 0.0,
+        "curvature": 0.0,
+        "source_row": 103
+      }
+    ],
+    "origin": "actual browser button download",
+    "pass": true
+  },
+  {
+    "format": "witsml141",
+    "file": "evidence/20261125-verification/implementation/browser-final-witsml141.xml",
+    "points": 103,
+    "sha256": "320fcca2a489a5657d96164aa8a25de086e59fd8f3716f74f2502dde037f49a9",
+    "bytes": 36157,
+    "readback_ms": 1160.0312080045114,
+    "input_frame": {
+      "encoding": "utf-8-sig",
+      "witsml_validator": "komle",
+      "business_cleaning": {
+        "excluded_semantic_types": [
+          "CASING"
+        ],
+        "excluded_locators": [],
+        "original_preserved": true
+      },
+      "length_unit": "m",
+      "angle_unit": "deg",
+      "well_name": "验收井1",
+      "wellbore_name": "CSV井眼",
+      "north_reference": "GRID_NORTH",
+      "coordinates_are_offsets": true,
+      "origin_md": 145.9,
+      "origin_north": 6478566.687,
+      "origin_east": 435046.488,
+      "origin_tvd": 145.9,
+      "witsml_version": "1.4.1.1",
+      "trajectory_uid": "6a8d29c6-1e56-4a5a-8e15-e02f575f9707"
+    },
+    "sample": [
+      {
+        "md": 145.9,
+        "tvd": 145.9,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "uid": "station-1",
+        "source_row": 1
+      },
+      {
+        "md": 3682.0,
+        "tvd": 3239.706424,
+        "inclination": 44.05,
+        "azimuth": 285.44,
+        "north": 6479434.260792,
+        "east": 434690.509493,
+        "uid": "station-103",
+        "source_row": 103
+      }
+    ],
+    "origin": "actual browser button download",
+    "pass": true
+  },
+  {
+    "format": "witsml20",
+    "file": "evidence/20261125-verification/implementation/browser-final-witsml20.xml",
+    "points": 103,
+    "sha256": "aac2a7ba010f6bf0cde71e0b0b52d5222c0699db05f76407754ad399132bf8f7",
+    "bytes": 38889,
+    "readback_ms": 654.2435829978785,
+    "input_frame": {
+      "encoding": "utf-8-sig",
+      "witsml_validator": "komle",
+      "business_cleaning": {
+        "excluded_semantic_types": [
+          "CASING"
+        ],
+        "excluded_locators": [],
+        "original_preserved": true
+      },
+      "length_unit": "m",
+      "angle_unit": "deg",
+      "wellbore_name": "CSV井眼",
+      "depth_datum": "RKB",
+      "north_reference": "GRID_NORTH",
+      "coordinates_are_offsets": true,
+      "origin_md": 145.9,
+      "origin_north": 6478566.687,
+      "origin_east": 435046.488,
+      "origin_tvd": 145.9,
+      "witsml_version": "2.0",
+      "trajectory_uid": "60789c1d-4872-428d-a765-1c10f54d18a5"
+    },
+    "sample": [
+      {
+        "md": 145.9,
+        "tvd": 145.9,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "uid": "station-1",
+        "source_row": 1
+      },
+      {
+        "md": 3682.0,
+        "tvd": 3239.706424,
+        "inclination": 44.05,
+        "azimuth": 285.44,
+        "north": 6479434.260792,
+        "east": 434690.509493,
+        "uid": "station-103",
+        "source_row": 103
+      }
+    ],
+    "origin": "actual browser button download",
+    "pass": true
+  },
+  {
+    "format": "xlsx",
+    "file": "evidence/20261125-verification/implementation/browser-final-xlsx.xlsx",
+    "points": 103,
+    "sha256": "49ea5ee66c4ce1670f52695583a5ded3cd64f2311a93eb5f465ae5c575514082",
+    "bytes": 13779,
+    "readback_ms": 140.95804099633824,
+    "input_frame": {
+      "workbook_sheets": [
+        "轨迹数据",
+        "单位与基准"
+      ],
+      "depth_datum": "RKB",
+      "survey_metadata_evidence": [
+        {
+          "field": "depth_datum",
+          "text": "深度基准 | RKB",
+          "line": 110
+        }
+      ],
+      "business_cleaning": {
+        "excluded_semantic_types": [
+          "CASING"
+        ],
+        "excluded_locators": [],
+        "original_preserved": true
+      }
+    },
+    "sample": [
+      {
+        "md": 145.9,
+        "inclination": 0.0,
+        "azimuth": 0.0,
+        "north": 6478566.687,
+        "east": 435046.488,
+        "tvd": 145.9,
+        "dogleg": 0.0,
+        "source_row": 2,
+        "raw_cells": [
+          "145.9",
+          "",
+          "",
+          "6478566.687",
+          "435046.488",
+          "145.9",
+          "",
+          ""
+        ]
+      },
+      {
+        "md": 3682.0,
+        "inclination": 44.05,
+        "azimuth": 285.44,
+        "north": 6479434.260792,
+        "east": 434690.509493,
+        "tvd": 3239.706424,
+        "dogleg": 0.0,
+        "source_row": 104,
+        "raw_cells": [
+          "3682",
+          "44.05",
+          "285.44",
+          "6479434.260792",
+          "434690.509493",
+          "3239.706424",
+          "",
+          ""
+        ]
+      }
+    ],
+    "origin": "actual browser button download",
+    "pass": true
+  }
+]

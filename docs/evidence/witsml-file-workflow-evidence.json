@@ -1,0 +1,20 @@
+[
+  {
+    "format": "witsml141",
+    "file_import_http": 200,
+    "parse_status": "PARSED",
+    "points": 103,
+    "source_export_http": 200,
+    "all_selected_fields_match": true,
+    "parse_seconds": 1.1546792090011877
+  },
+  {
+    "format": "witsml20",
+    "file_import_http": 200,
+    "parse_status": "PARSED",
+    "points": 103,
+    "source_export_http": 200,
+    "all_selected_fields_match": true,
+    "parse_seconds": 0.6243116250007006
+  }
+]

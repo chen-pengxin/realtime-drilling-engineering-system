@@ -1,0 +1,47 @@
+{
+  "source_id": 515,
+  "upload_ms": 23.559542001748923,
+  "confirmation_ms": 305.8551250069286,
+  "node_edit_ms": 89.60045799904037,
+  "end_to_end_test_ms": 2136.355208000168,
+  "published": {
+    "reused": false,
+    "version_no": 5,
+    "survey_version_id": 540,
+    "publication_ms": 270.492833
+  },
+  "extractions": [
+    {
+      "extraction_id": 2821,
+      "import_status": "IMPORTED",
+      "survey_version_id": 540,
+      "source_rows": 11
+    },
+    {
+      "extraction_id": 2822,
+      "import_status": "IMPORTED",
+      "survey_version_id": 540,
+      "source_rows": 122
+    }
+  ],
+  "initial_stations": 123,
+  "node_count": 11,
+  "edited_version": 541,
+  "second_edit_version": 542,
+  "restored_file": "evidence/20261125-verification/implementation/双51-48YH5_设计联合版本恢复.docx",
+  "restored_tables": [
+    {
+      "locator": "table:13:header:1",
+      "kind": "DESIGN",
+      "count": 11
+    },
+    {
+      "locator": "table:14:header:1",
+      "kind": "DESIGN",
+      "count": 456
+    }
+  ],
+  "original_version_unchanged": true,
+  "old_version_reactivated": 540,
+  "pass": true
+}

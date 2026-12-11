@@ -1,0 +1,34 @@
+{
+  "method": "sequential HTTP inspect, baseline 2 samples/file, optimized 3 warm samples/file, no business writes, JSON comparison excludes only parse timing metadata",
+  "limitations": "F/G currently drilling source files only; not the 100-file full-platform import. Cold startup recorded separately. Median is sensitive to system load.",
+  "checks": [
+    {
+      "file": "模拟区块F/模拟区块F-井组01/模拟区块F-井组01-51/实钻轨迹.xlsx",
+      "baseline_median_seconds": 0.11279058350191917,
+      "optimized_warm_median_seconds": 0.03169141699618194,
+      "improvement_percent": 71.90242659251541,
+      "same_canonical_sha256": true
+    },
+    {
+      "file": "模拟区块F/模拟区块F-井组01/模拟区块F-井组01-51/设计文档.docx",
+      "baseline_median_seconds": 1.6402863120019902,
+      "optimized_warm_median_seconds": 1.5337170840066392,
+      "improvement_percent": 6.496989410664645,
+      "same_canonical_sha256": true
+    },
+    {
+      "file": "模拟区块G/模拟区块G-井组01/模拟区块G-井组01-101/实钻轨迹.xlsx",
+      "baseline_median_seconds": 0.05467677100386936,
+      "optimized_warm_median_seconds": 0.02287816599709913,
+      "improvement_percent": 58.15743033640357,
+      "same_canonical_sha256": true
+    },
+    {
+      "file": "模拟区块G/模拟区块G-井组01/模拟区块G-井组01-101/设计文档.docx",
+      "baseline_median_seconds": 1.7470227079975302,
+      "optimized_warm_median_seconds": 1.5072934159979923,
+      "improvement_percent": 13.722162333786725,
+      "same_canonical_sha256": true
+    }
+  ]
+}

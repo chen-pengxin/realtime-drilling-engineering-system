@@ -1,0 +1,918 @@
+{
+  "result": "PASS",
+  "wells": 50,
+  "groups": {
+    "模拟区块E-井组01": 10,
+    "模拟区块E-井组02": 15,
+    "模拟区块E-井组03": 25
+  },
+  "angle_bands": {
+    "30–60": 21,
+    "60–87": 8,
+    "88–92": 21
+  },
+  "minimum_center_distance": 5.9999978324712036,
+  "minimum_sf": 7.1278039490817635,
+  "cases": [
+    {
+      "well": "模拟区块E-井组01-01",
+      "target_hit": true,
+      "target_difference_m": 15.316132114577211,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3546,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000242
+        },
+        "实钻": {
+          "rows": 3547,
+          "max_step_m": 1.0,
+          "max_dls": 3.0324042511636327
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-02",
+      "target_hit": true,
+      "target_difference_m": 21.102369541131804,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3530,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000194
+        },
+        "实钻": {
+          "rows": 3518,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000002167
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-03",
+      "target_hit": true,
+      "target_difference_m": 18.74998726286368,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3305,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000002243
+        },
+        "实钻": {
+          "rows": 3295,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001203
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-04",
+      "target_hit": true,
+      "target_difference_m": 35.28832563296816,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3635,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001728
+        },
+        "实钻": {
+          "rows": 3621,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000181
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-05",
+      "target_hit": true,
+      "target_difference_m": 11.481835614026275,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3348,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000234
+        },
+        "实钻": {
+          "rows": 3352,
+          "max_step_m": 1.0,
+          "max_dls": 3.0528412194120462
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-06",
+      "target_hit": true,
+      "target_difference_m": 8.009452821955792,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3501,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001767
+        },
+        "实钻": {
+          "rows": 3507,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000002465
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-07",
+      "target_hit": true,
+      "target_difference_m": 27.91106426254754,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3339,
+          "max_step_m": 1.0,
+          "max_dls": 3.00000000000019
+        },
+        "实钻": {
+          "rows": 3346,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001728
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-08",
+      "target_hit": true,
+      "target_difference_m": 28.07251040677222,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3514,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001417
+        },
+        "实钻": {
+          "rows": 3508,
+          "max_step_m": 1.0,
+          "max_dls": 3.021793472257557
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-09",
+      "target_hit": true,
+      "target_difference_m": 17.067355899771073,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3508,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000002314
+        },
+        "实钻": {
+          "rows": 3506,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000002003
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组01-10",
+      "target_hit": true,
+      "target_difference_m": 33.28019201677636,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3465,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000139
+        },
+        "实钻": {
+          "rows": 3480,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000196
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组02-01",
+      "target_hit": true,
+      "target_difference_m": 24.501195609598923,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3577,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001945
+        },
+        "实钻": {
+          "rows": 3582,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001723
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组02-02",
+      "target_hit": true,
+      "target_difference_m": 1.9609240779919765,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3640,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000214
+        },
+        "实钻": {
+          "rows": 3639,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000002047
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组02-03",
+      "target_hit": true,
+      "target_difference_m": 8.529247677643466,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3659,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001554
+        },
+        "实钻": {
+          "rows": 3658,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001896
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组02-04",
+      "target_hit": true,
+      "target_difference_m": 22.67697389819927,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3473,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001865
+        },
+        "实钻": {
+          "rows": 3476,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000277
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组02-05",
+      "target_hit": true,
+      "target_difference_m": 15.280841076796019,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3576,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000196
+        },
+        "实钻": {
+          "rows": 3572,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001728
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组02-06",
+      "target_hit": true,
+      "target_difference_m": 13.218154748768184,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3483,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000228
+        },
+        "实钻": {
+          "rows": 3485,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001785
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组02-07",
+      "target_hit": true,
+      "target_difference_m": 30.373256637611316,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3416,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000151
+        },
+        "实钻": {
+          "rows": 3421,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000165
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组02-08",
+      "target_hit": true,
+      "target_difference_m": 25.937704742011718,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3551,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000167
+        },
+        "实钻": {
+          "rows": 3540,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001528
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组02-09",
+      "target_hit": true,
+      "target_difference_m": 14.62312149146063,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3509,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000229
+        },
+        "实钻": {
+          "rows": 3512,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000189
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组02-10",
+      "target_hit": true,
+      "target_difference_m": 12.074933498112692,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3645,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001688
+        },
+        "实钻": {
+          "rows": 3648,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000197
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组02-11",
+      "target_hit": true,
+      "target_difference_m": 14.529947673516917,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3482,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001306
+        },
+        "实钻": {
+          "rows": 3480,
+          "max_step_m": 1.0,
+          "max_dls": 3.0112970824895307
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组02-12",
+      "target_hit": true,
+      "target_difference_m": 10.455180966632618,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3705,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000227
+        },
+        "实钻": {
+          "rows": 3703,
+          "max_step_m": 1.0,
+          "max_dls": 3.00000000000024
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组02-13",
+      "target_hit": true,
+      "target_difference_m": 15.914382828770519,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3580,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000172
+        },
+        "实钻": {
+          "rows": 3587,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001705
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组02-14",
+      "target_hit": true,
+      "target_difference_m": 13.443519031927128,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3717,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000002047
+        },
+        "实钻": {
+          "rows": 3714,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001856
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组02-15",
+      "target_hit": true,
+      "target_difference_m": 18.53997873967424,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3641,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001683
+        },
+        "实钻": {
+          "rows": 3652,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000186
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-01",
+      "target_hit": true,
+      "target_difference_m": 13.399964202549283,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3590,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000212
+        },
+        "实钻": {
+          "rows": 3589,
+          "max_step_m": 1.0,
+          "max_dls": 3.00000000000021
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-02",
+      "target_hit": true,
+      "target_difference_m": 33.28227647348376,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3557,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000186
+        },
+        "实钻": {
+          "rows": 3576,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000208
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-03",
+      "target_hit": true,
+      "target_difference_m": 31.40592396371256,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3469,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001847
+        },
+        "实钻": {
+          "rows": 3473,
+          "max_step_m": 1.0,
+          "max_dls": 3.022555358383948
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-04",
+      "target_hit": true,
+      "target_difference_m": 16.431230394767113,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3553,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001696
+        },
+        "实钻": {
+          "rows": 3555,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000144
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-05",
+      "target_hit": true,
+      "target_difference_m": 30.543436318864394,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3560,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001457
+        },
+        "实钻": {
+          "rows": 3560,
+          "max_step_m": 1.0,
+          "max_dls": 3.076343200256769
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-06",
+      "target_hit": true,
+      "target_difference_m": 24.16455158269836,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3363,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000247
+        },
+        "实钻": {
+          "rows": 3369,
+          "max_step_m": 1.0,
+          "max_dls": 3.232458015871762
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-07",
+      "target_hit": true,
+      "target_difference_m": 12.40553729111495,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3327,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000201
+        },
+        "实钻": {
+          "rows": 3323,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000002722
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-08",
+      "target_hit": true,
+      "target_difference_m": 11.623389992315683,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3535,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000166
+        },
+        "实钻": {
+          "rows": 3537,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000002087
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-09",
+      "target_hit": true,
+      "target_difference_m": 19.588822072572572,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3509,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000209
+        },
+        "实钻": {
+          "rows": 3505,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000002456
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-10",
+      "target_hit": true,
+      "target_difference_m": 17.184875128064157,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3507,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000146
+        },
+        "实钻": {
+          "rows": 3506,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000175
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-11",
+      "target_hit": true,
+      "target_difference_m": 25.352944880611727,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3479,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001545
+        },
+        "实钻": {
+          "rows": 3472,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001736
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-12",
+      "target_hit": true,
+      "target_difference_m": 24.65552339754374,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3471,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000211
+        },
+        "实钻": {
+          "rows": 3473,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000002087
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-13",
+      "target_hit": true,
+      "target_difference_m": 4.668911490113239,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3652,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001674
+        },
+        "实钻": {
+          "rows": 3655,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001723
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-14",
+      "target_hit": true,
+      "target_difference_m": 22.5691653325808,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3373,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000196
+        },
+        "实钻": {
+          "rows": 3364,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001825
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-15",
+      "target_hit": true,
+      "target_difference_m": 6.5154766612901405,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3637,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000168
+        },
+        "实钻": {
+          "rows": 3641,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001674
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-16",
+      "target_hit": true,
+      "target_difference_m": 8.668210522944465,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3645,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000152
+        },
+        "实钻": {
+          "rows": 3646,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000145
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-17",
+      "target_hit": true,
+      "target_difference_m": 8.805555897819064,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3718,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000002047
+        },
+        "实钻": {
+          "rows": 3725,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001545
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-18",
+      "target_hit": true,
+      "target_difference_m": 9.181680424136875,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3481,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000267
+        },
+        "实钻": {
+          "rows": 3482,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001967
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-19",
+      "target_hit": true,
+      "target_difference_m": 14.102208529911733,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3716,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000197
+        },
+        "实钻": {
+          "rows": 3732,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001723
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-20",
+      "target_hit": true,
+      "target_difference_m": 10.771499466119403,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3575,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000002167
+        },
+        "实钻": {
+          "rows": 3570,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001728
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-21",
+      "target_hit": true,
+      "target_difference_m": 14.705565081979383,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3731,
+          "max_step_m": 1.0,
+          "max_dls": 3.000000000000151
+        },
+        "实钻": {
+          "rows": 3715,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000002003
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-22",
+      "target_hit": true,
+      "target_difference_m": 36.28773945873341,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3621,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001816
+        },
+        "实钻": {
+          "rows": 3638,
+          "max_step_m": 1.0,
+          "max_dls": 3.0159859198013597
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-23",
+      "target_hit": true,
+      "target_difference_m": 13.404299476394764,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3557,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001457
+        },
+        "实钻": {
+          "rows": 3559,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001745
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-24",
+      "target_hit": true,
+      "target_difference_m": 5.671206928601908,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3585,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000001967
+        },
+        "实钻": {
+          "rows": 3588,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000002722
+        }
+      }
+    },
+    {
+      "well": "模拟区块E-井组03-25",
+      "target_hit": true,
+      "target_difference_m": 6.387364007512647,
+      "first_vertical_m": 300.0,
+      "rows": {
+        "设计": {
+          "rows": 3478,
+          "max_step_m": 1.0,
+          "max_dls": 3.0000000000002047
+        },
+        "实钻": {
+          "rows": 3484,
+          "max_step_m": 1.0,
+          "max_dls": 3.063264918246078
+        }
+      }
+    }
+  ]
+}

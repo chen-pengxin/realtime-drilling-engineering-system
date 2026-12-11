@@ -1,0 +1,55 @@
+{
+  "job_counts": [
+    {
+      "stage": "PREPARE",
+      "status": "SUCCEEDED",
+      "n": 97
+    },
+    {
+      "stage": "PREPARE",
+      "status": "QUEUED",
+      "n": 244
+    },
+    {
+      "stage": "PREPARE",
+      "status": "RUNNING",
+      "n": 2
+    },
+    {
+      "stage": "COLLISION",
+      "status": "WAITING_CONFIGURATION",
+      "n": 95
+    },
+    {
+      "stage": "PREDICTION",
+      "status": "SUCCEEDED",
+      "n": 97
+    },
+    {
+      "stage": "LEARNING",
+      "status": "SUCCEEDED",
+      "n": 97
+    },
+    {
+      "stage": "PREDICTED_COLLISION",
+      "status": "WAITING_CONFIGURATION",
+      "n": 95
+    },
+    {
+      "stage": "COLLISION",
+      "status": "QUEUED",
+      "n": 2
+    },
+    {
+      "stage": "PREDICTED_COLLISION",
+      "status": "QUEUED",
+      "n": 1
+    },
+    {
+      "stage": "PREDICTED_COLLISION",
+      "status": "RUNNING",
+      "n": 1
+    }
+  ],
+  "new_failures": []
+}

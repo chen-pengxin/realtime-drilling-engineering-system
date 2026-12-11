@@ -1,0 +1,16 @@
+{
+  "scope": "已退出独立测试浏览器网络缓存",
+  "removed": [
+    {
+      "path": ".local-runtime/browser-neighbor-design-20261207/Default/Cache",
+      "bytes": 1964822564,
+      "open_handles": 0
+    },
+    {
+      "path": ".local-runtime/performance-20261204/browser-profile/Default/Cache",
+      "bytes": 1174503460,
+      "open_handles": 0
+    }
+  ],
+  "business_inputs_modified": false
+}

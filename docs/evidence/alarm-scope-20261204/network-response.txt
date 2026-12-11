@@ -1,0 +1,1364 @@
+{
+  "evaluation_from_md": 10.3,
+  "status": "COMPLETED",
+  "mode": "BOTH",
+  "risk_level": "BLUE",
+  "operating_risk_level": "BLUE",
+  "pairs": [
+    {
+      "md": 16.666666666666668,
+      "neighbor_md": 16.666666666666668,
+      "reference_point": [
+        0.0,
+        0.0,
+        16.666666666666668
+      ],
+      "neighbor_point": [
+        20.0,
+        0.0,
+        16.666666666666668
+      ],
+      "center_distance": 20.0,
+      "horizontal_distance": 20.0,
+      "normal_distance": 20.0,
+      "distance_d": 20.0,
+      "physical_clearance": 20.0,
+      "reference_radius": 1.0,
+      "neighbor_radius": 1.0,
+      "reference_radius_method": "pedal_curve",
+      "neighbor_radius_method": "pedal_curve",
+      "distance_method": "closest",
+      "error_envelope_radius": 2.0,
+      "net_distance": 18.0,
+      "sf": 10.0,
+      "operating_sf": 10.0,
+      "risk_level": "BLUE",
+      "operating_risk_level": "BLUE",
+      "spacing_risk_level": "BLUE",
+      "separation_factor_risk_level": "BLUE",
+      "sf_reference_md": 10.3,
+      "sf_neighbor_md": 10.3,
+      "sf_reference_point": [
+        0.0,
+        0.0,
+        10.3
+      ],
+      "sf_neighbor_point": [
+        20.0,
+        0.0,
+        10.3
+      ],
+      "min_distance": 20.0,
+      "reference_md": 16.666666666666668,
+      "mode": "BOTH",
+      "profile": [
+        {
+          "md": 10.3,
+          "neighbor_md": 10.3,
+          "reference_point": [
+            0.0,
+            0.0,
+            10.3
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            10.3
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        },
+        {
+          "md": 16.666666666666668,
+          "neighbor_md": 16.666666666666668,
+          "reference_point": [
+            0.0,
+            0.0,
+            16.666666666666668
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            16.666666666666668
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        },
+        {
+          "md": 28.3,
+          "neighbor_md": 28.299999999999997,
+          "reference_point": [
+            0.0,
+            0.0,
+            28.3
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            28.299999999999997
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        },
+        {
+          "md": 33.333333333333336,
+          "neighbor_md": 33.333333333333336,
+          "reference_point": [
+            0.0,
+            0.0,
+            33.333333333333336
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            33.333333333333336
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        },
+        {
+          "md": 50.0,
+          "neighbor_md": 50.0,
+          "reference_point": [
+            0.0,
+            0.0,
+            50.0
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            50.0
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        },
+        {
+          "md": 55.3,
+          "neighbor_md": 55.3,
+          "reference_point": [
+            0.0,
+            0.0,
+            55.3
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            55.3
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        },
+        {
+          "md": 66.66666666666667,
+          "neighbor_md": 66.66666666666667,
+          "reference_point": [
+            0.0,
+            0.0,
+            66.66666666666667
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            66.66666666666667
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        },
+        {
+          "md": 83.33333333333334,
+          "neighbor_md": 83.33333333333334,
+          "reference_point": [
+            0.0,
+            0.0,
+            83.33333333333334
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            83.33333333333334
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        },
+        {
+          "md": 100.0,
+          "neighbor_md": 100.0,
+          "reference_point": [
+            0.0,
+            0.0,
+            100.0
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            100.0
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        }
+      ],
+      "risk_segments": [],
+      "error_model": {
+        "mode": "ISCWSA",
+        "model_version": "constant_isotropic",
+        "k": 1.0,
+        "sf_method": "directional_sum",
+        "settings": {
+          "uncertainty_model": {
+            "type": "constant_isotropic",
+            "sigma_m": 1
+          }
+        },
+        "radii_margin_m": 0,
+        "sigma_pa_m": 0,
+        "curve_tolerance_m": 0.01,
+        "distance_method": "closest",
+        "radius_method": "auto",
+        "reference_diameter_m": 0,
+        "neighbor_diameter_m": 0,
+        "engine": "wellpath-engine-1.0.0",
+        "native_model": "constant_isotropic"
+      },
+      "uncertainty_origin_md": {
+        "reference": 0.0,
+        "neighbor": 0.0
+      },
+      "interpolation_method": "wellpath-minimum-curvature",
+      "normal_distance_definition": "连接向量在正钻井原生最小曲率切向法平面上的投影长度；不是邻井与法平面的交点距离",
+      "net_distance_ratio": null,
+      "incremental": {
+        "reused_ranges": [],
+        "recomputed_ranges": [
+          [
+            10.3,
+            100.0
+          ]
+        ],
+        "reused_blocks": 0,
+        "recomputed_blocks": 1,
+        "dependency": "geometry+propagated_covariance+neighbor+configuration",
+        "cache": "persistent-sqlite"
+      },
+      "evaluations": {
+        "spacing": {
+          "method": "SPACING",
+          "min_distance": 20.0,
+          "reference_md": 16.666666666666668,
+          "neighbor_md": 16.666666666666668
+        },
+        "separation_factor": {
+          "method": "SEPARATION_FACTOR",
+          "sf": 10.0,
+          "reference_md": 10.3,
+          "neighbor_md": 10.3
+        }
+      },
+      "geometry_tolerance_m": 0.01,
+      "spacing": {
+        "method": "SPACING",
+        "min_distance": 20.0,
+        "reference_md": 16.666666666666668,
+        "neighbor_md": 16.666666666666668
+      },
+      "separation_factor": {
+        "method": "SEPARATION_FACTOR",
+        "sf": 10.0,
+        "reference_md": 10.3,
+        "neighbor_md": 10.3
+      },
+      "survey_models": {
+        "reference": {
+          "model_version": "constant_isotropic",
+          "settings": {
+            "uncertainty_model": {
+              "type": "constant_isotropic",
+              "sigma_m": 1
+            }
+          },
+          "parameter_source": "FIELD_CONFIGURATION",
+          "tool": {}
+        },
+        "neighbor": {
+          "model_version": "constant_isotropic",
+          "settings": {
+            "uncertainty_model": {
+              "type": "constant_isotropic",
+              "sigma_m": 1
+            }
+          },
+          "parameter_source": "FIELD_CONFIGURATION",
+          "tool": {}
+        }
+      },
+      "neighbor_well_id": 2,
+      "neighbor_survey_version_id": 22
+    }
+  ],
+  "results": [
+    {
+      "md": 16.666666666666668,
+      "neighbor_md": 16.666666666666668,
+      "reference_point": [
+        0.0,
+        0.0,
+        16.666666666666668
+      ],
+      "neighbor_point": [
+        20.0,
+        0.0,
+        16.666666666666668
+      ],
+      "center_distance": 20.0,
+      "horizontal_distance": 20.0,
+      "normal_distance": 20.0,
+      "distance_d": 20.0,
+      "physical_clearance": 20.0,
+      "reference_radius": 1.0,
+      "neighbor_radius": 1.0,
+      "reference_radius_method": "pedal_curve",
+      "neighbor_radius_method": "pedal_curve",
+      "distance_method": "closest",
+      "error_envelope_radius": 2.0,
+      "net_distance": 18.0,
+      "sf": 10.0,
+      "operating_sf": 10.0,
+      "risk_level": "BLUE",
+      "operating_risk_level": "BLUE",
+      "spacing_risk_level": "BLUE",
+      "separation_factor_risk_level": "BLUE",
+      "sf_reference_md": 10.3,
+      "sf_neighbor_md": 10.3,
+      "sf_reference_point": [
+        0.0,
+        0.0,
+        10.3
+      ],
+      "sf_neighbor_point": [
+        20.0,
+        0.0,
+        10.3
+      ],
+      "min_distance": 20.0,
+      "reference_md": 16.666666666666668,
+      "mode": "BOTH",
+      "profile": [
+        {
+          "md": 10.3,
+          "neighbor_md": 10.3,
+          "reference_point": [
+            0.0,
+            0.0,
+            10.3
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            10.3
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        },
+        {
+          "md": 16.666666666666668,
+          "neighbor_md": 16.666666666666668,
+          "reference_point": [
+            0.0,
+            0.0,
+            16.666666666666668
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            16.666666666666668
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        },
+        {
+          "md": 28.3,
+          "neighbor_md": 28.299999999999997,
+          "reference_point": [
+            0.0,
+            0.0,
+            28.3
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            28.299999999999997
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        },
+        {
+          "md": 33.333333333333336,
+          "neighbor_md": 33.333333333333336,
+          "reference_point": [
+            0.0,
+            0.0,
+            33.333333333333336
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            33.333333333333336
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        },
+        {
+          "md": 50.0,
+          "neighbor_md": 50.0,
+          "reference_point": [
+            0.0,
+            0.0,
+            50.0
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            50.0
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        },
+        {
+          "md": 55.3,
+          "neighbor_md": 55.3,
+          "reference_point": [
+            0.0,
+            0.0,
+            55.3
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            55.3
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        },
+        {
+          "md": 66.66666666666667,
+          "neighbor_md": 66.66666666666667,
+          "reference_point": [
+            0.0,
+            0.0,
+            66.66666666666667
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            66.66666666666667
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        },
+        {
+          "md": 83.33333333333334,
+          "neighbor_md": 83.33333333333334,
+          "reference_point": [
+            0.0,
+            0.0,
+            83.33333333333334
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            83.33333333333334
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        },
+        {
+          "md": 100.0,
+          "neighbor_md": 100.0,
+          "reference_point": [
+            0.0,
+            0.0,
+            100.0
+          ],
+          "neighbor_point": [
+            20.0,
+            0.0,
+            100.0
+          ],
+          "center_distance": 20.0,
+          "horizontal_distance": 20.0,
+          "normal_distance": 20.0,
+          "distance_d": 20.0,
+          "physical_clearance": 20.0,
+          "reference_radius": 1.0,
+          "neighbor_radius": 1.0,
+          "reference_radius_method": "pedal_curve",
+          "neighbor_radius_method": "pedal_curve",
+          "distance_method": "closest",
+          "error_envelope_radius": 2.0,
+          "net_distance": 18.0,
+          "sf": 10.0,
+          "operating_sf": 10.0,
+          "risk_level": "BLUE",
+          "operating_risk_level": "BLUE",
+          "spacing_risk_level": "BLUE",
+          "separation_factor_risk_level": "BLUE"
+        }
+      ],
+      "risk_segments": [],
+      "error_model": {
+        "mode": "ISCWSA",
+        "model_version": "constant_isotropic",
+        "k": 1.0,
+        "sf_method": "directional_sum",
+        "settings": {
+          "uncertainty_model": {
+            "type": "constant_isotropic",
+            "sigma_m": 1
+          }
+        },
+        "radii_margin_m": 0,
+        "sigma_pa_m": 0,
+        "curve_tolerance_m": 0.01,
+        "distance_method": "closest",
+        "radius_method": "auto",
+        "reference_diameter_m": 0,
+        "neighbor_diameter_m": 0,
+        "engine": "wellpath-engine-1.0.0",
+        "native_model": "constant_isotropic"
+      },
+      "uncertainty_origin_md": {
+        "reference": 0.0,
+        "neighbor": 0.0
+      },
+      "interpolation_method": "wellpath-minimum-curvature",
+      "normal_distance_definition": "连接向量在正钻井原生最小曲率切向法平面上的投影长度；不是邻井与法平面的交点距离",
+      "net_distance_ratio": null,
+      "incremental": {
+        "reused_ranges": [],
+        "recomputed_ranges": [
+          [
+            10.3,
+            100.0
+          ]
+        ],
+        "reused_blocks": 0,
+        "recomputed_blocks": 1,
+        "dependency": "geometry+propagated_covariance+neighbor+configuration",
+        "cache": "persistent-sqlite"
+      },
+      "evaluations": {
+        "spacing": {
+          "method": "SPACING",
+          "min_distance": 20.0,
+          "reference_md": 16.666666666666668,
+          "neighbor_md": 16.666666666666668
+        },
+        "separation_factor": {
+          "method": "SEPARATION_FACTOR",
+          "sf": 10.0,
+          "reference_md": 10.3,
+          "neighbor_md": 10.3
+        }
+      },
+      "geometry_tolerance_m": 0.01,
+      "spacing": {
+        "method": "SPACING",
+        "min_distance": 20.0,
+        "reference_md": 16.666666666666668,
+        "neighbor_md": 16.666666666666668
+      },
+      "separation_factor": {
+        "method": "SEPARATION_FACTOR",
+        "sf": 10.0,
+        "reference_md": 10.3,
+        "neighbor_md": 10.3
+      },
+      "survey_models": {
+        "reference": {
+          "model_version": "constant_isotropic",
+          "settings": {
+            "uncertainty_model": {
+              "type": "constant_isotropic",
+              "sigma_m": 1
+            }
+          },
+          "parameter_source": "FIELD_CONFIGURATION",
+          "tool": {}
+        },
+        "neighbor": {
+          "model_version": "constant_isotropic",
+          "settings": {
+            "uncertainty_model": {
+              "type": "constant_isotropic",
+              "sigma_m": 1
+            }
+          },
+          "parameter_source": "FIELD_CONFIGURATION",
+          "tool": {}
+        }
+      },
+      "neighbor_well_id": 2,
+      "neighbor_survey_version_id": 22
+    }
+  ],
+  "candidate_count": 1,
+  "prefiltered_count": 0,
+  "operational_risk_level": "BLUE",
+  "nearest_pair": {
+    "md": 16.666666666666668,
+    "neighbor_md": 16.666666666666668,
+    "reference_point": [
+      0.0,
+      0.0,
+      16.666666666666668
+    ],
+    "neighbor_point": [
+      20.0,
+      0.0,
+      16.666666666666668
+    ],
+    "center_distance": 20.0,
+    "horizontal_distance": 20.0,
+    "normal_distance": 20.0,
+    "distance_d": 20.0,
+    "physical_clearance": 20.0,
+    "reference_radius": 1.0,
+    "neighbor_radius": 1.0,
+    "reference_radius_method": "pedal_curve",
+    "neighbor_radius_method": "pedal_curve",
+    "distance_method": "closest",
+    "error_envelope_radius": 2.0,
+    "net_distance": 18.0,
+    "sf": 10.0,
+    "operating_sf": 10.0,
+    "risk_level": "BLUE",
+    "operating_risk_level": "BLUE",
+    "spacing_risk_level": "BLUE",
+    "separation_factor_risk_level": "BLUE",
+    "sf_reference_md": 10.3,
+    "sf_neighbor_md": 10.3,
+    "sf_reference_point": [
+      0.0,
+      0.0,
+      10.3
+    ],
+    "sf_neighbor_point": [
+      20.0,
+      0.0,
+      10.3
+    ],
+    "min_distance": 20.0,
+    "reference_md": 16.666666666666668,
+    "mode": "BOTH",
+    "profile": [
+      {
+        "md": 10.3,
+        "neighbor_md": 10.3,
+        "reference_point": [
+          0.0,
+          0.0,
+          10.3
+        ],
+        "neighbor_point": [
+          20.0,
+          0.0,
+          10.3
+        ],
+        "center_distance": 20.0,
+        "horizontal_distance": 20.0,
+        "normal_distance": 20.0,
+        "distance_d": 20.0,
+        "physical_clearance": 20.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "pedal_curve",
+        "neighbor_radius_method": "pedal_curve",
+        "distance_method": "closest",
+        "error_envelope_radius": 2.0,
+        "net_distance": 18.0,
+        "sf": 10.0,
+        "operating_sf": 10.0,
+        "risk_level": "BLUE",
+        "operating_risk_level": "BLUE",
+        "spacing_risk_level": "BLUE",
+        "separation_factor_risk_level": "BLUE"
+      },
+      {
+        "md": 16.666666666666668,
+        "neighbor_md": 16.666666666666668,
+        "reference_point": [
+          0.0,
+          0.0,
+          16.666666666666668
+        ],
+        "neighbor_point": [
+          20.0,
+          0.0,
+          16.666666666666668
+        ],
+        "center_distance": 20.0,
+        "horizontal_distance": 20.0,
+        "normal_distance": 20.0,
+        "distance_d": 20.0,
+        "physical_clearance": 20.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "pedal_curve",
+        "neighbor_radius_method": "pedal_curve",
+        "distance_method": "closest",
+        "error_envelope_radius": 2.0,
+        "net_distance": 18.0,
+        "sf": 10.0,
+        "operating_sf": 10.0,
+        "risk_level": "BLUE",
+        "operating_risk_level": "BLUE",
+        "spacing_risk_level": "BLUE",
+        "separation_factor_risk_level": "BLUE"
+      },
+      {
+        "md": 28.3,
+        "neighbor_md": 28.299999999999997,
+        "reference_point": [
+          0.0,
+          0.0,
+          28.3
+        ],
+        "neighbor_point": [
+          20.0,
+          0.0,
+          28.299999999999997
+        ],
+        "center_distance": 20.0,
+        "horizontal_distance": 20.0,
+        "normal_distance": 20.0,
+        "distance_d": 20.0,
+        "physical_clearance": 20.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "pedal_curve",
+        "neighbor_radius_method": "pedal_curve",
+        "distance_method": "closest",
+        "error_envelope_radius": 2.0,
+        "net_distance": 18.0,
+        "sf": 10.0,
+        "operating_sf": 10.0,
+        "risk_level": "BLUE",
+        "operating_risk_level": "BLUE",
+        "spacing_risk_level": "BLUE",
+        "separation_factor_risk_level": "BLUE"
+      },
+      {
+        "md": 33.333333333333336,
+        "neighbor_md": 33.333333333333336,
+        "reference_point": [
+          0.0,
+          0.0,
+          33.333333333333336
+        ],
+        "neighbor_point": [
+          20.0,
+          0.0,
+          33.333333333333336
+        ],
+        "center_distance": 20.0,
+        "horizontal_distance": 20.0,
+        "normal_distance": 20.0,
+        "distance_d": 20.0,
+        "physical_clearance": 20.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "pedal_curve",
+        "neighbor_radius_method": "pedal_curve",
+        "distance_method": "closest",
+        "error_envelope_radius": 2.0,
+        "net_distance": 18.0,
+        "sf": 10.0,
+        "operating_sf": 10.0,
+        "risk_level": "BLUE",
+        "operating_risk_level": "BLUE",
+        "spacing_risk_level": "BLUE",
+        "separation_factor_risk_level": "BLUE"
+      },
+      {
+        "md": 50.0,
+        "neighbor_md": 50.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          50.0
+        ],
+        "neighbor_point": [
+          20.0,
+          0.0,
+          50.0
+        ],
+        "center_distance": 20.0,
+        "horizontal_distance": 20.0,
+        "normal_distance": 20.0,
+        "distance_d": 20.0,
+        "physical_clearance": 20.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "pedal_curve",
+        "neighbor_radius_method": "pedal_curve",
+        "distance_method": "closest",
+        "error_envelope_radius": 2.0,
+        "net_distance": 18.0,
+        "sf": 10.0,
+        "operating_sf": 10.0,
+        "risk_level": "BLUE",
+        "operating_risk_level": "BLUE",
+        "spacing_risk_level": "BLUE",
+        "separation_factor_risk_level": "BLUE"
+      },
+      {
+        "md": 55.3,
+        "neighbor_md": 55.3,
+        "reference_point": [
+          0.0,
+          0.0,
+          55.3
+        ],
+        "neighbor_point": [
+          20.0,
+          0.0,
+          55.3
+        ],
+        "center_distance": 20.0,
+        "horizontal_distance": 20.0,
+        "normal_distance": 20.0,
+        "distance_d": 20.0,
+        "physical_clearance": 20.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "pedal_curve",
+        "neighbor_radius_method": "pedal_curve",
+        "distance_method": "closest",
+        "error_envelope_radius": 2.0,
+        "net_distance": 18.0,
+        "sf": 10.0,
+        "operating_sf": 10.0,
+        "risk_level": "BLUE",
+        "operating_risk_level": "BLUE",
+        "spacing_risk_level": "BLUE",
+        "separation_factor_risk_level": "BLUE"
+      },
+      {
+        "md": 66.66666666666667,
+        "neighbor_md": 66.66666666666667,
+        "reference_point": [
+          0.0,
+          0.0,
+          66.66666666666667
+        ],
+        "neighbor_point": [
+          20.0,
+          0.0,
+          66.66666666666667
+        ],
+        "center_distance": 20.0,
+        "horizontal_distance": 20.0,
+        "normal_distance": 20.0,
+        "distance_d": 20.0,
+        "physical_clearance": 20.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "pedal_curve",
+        "neighbor_radius_method": "pedal_curve",
+        "distance_method": "closest",
+        "error_envelope_radius": 2.0,
+        "net_distance": 18.0,
+        "sf": 10.0,
+        "operating_sf": 10.0,
+        "risk_level": "BLUE",
+        "operating_risk_level": "BLUE",
+        "spacing_risk_level": "BLUE",
+        "separation_factor_risk_level": "BLUE"
+      },
+      {
+        "md": 83.33333333333334,
+        "neighbor_md": 83.33333333333334,
+        "reference_point": [
+          0.0,
+          0.0,
+          83.33333333333334
+        ],
+        "neighbor_point": [
+          20.0,
+          0.0,
+          83.33333333333334
+        ],
+        "center_distance": 20.0,
+        "horizontal_distance": 20.0,
+        "normal_distance": 20.0,
+        "distance_d": 20.0,
+        "physical_clearance": 20.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "pedal_curve",
+        "neighbor_radius_method": "pedal_curve",
+        "distance_method": "closest",
+        "error_envelope_radius": 2.0,
+        "net_distance": 18.0,
+        "sf": 10.0,
+        "operating_sf": 10.0,
+        "risk_level": "BLUE",
+        "operating_risk_level": "BLUE",
+        "spacing_risk_level": "BLUE",
+        "separation_factor_risk_level": "BLUE"
+      },
+      {
+        "md": 100.0,
+        "neighbor_md": 100.0,
+        "reference_point": [
+          0.0,
+          0.0,
+          100.0
+        ],
+        "neighbor_point": [
+          20.0,
+          0.0,
+          100.0
+        ],
+        "center_distance": 20.0,
+        "horizontal_distance": 20.0,
+        "normal_distance": 20.0,
+        "distance_d": 20.0,
+        "physical_clearance": 20.0,
+        "reference_radius": 1.0,
+        "neighbor_radius": 1.0,
+        "reference_radius_method": "pedal_curve",
+        "neighbor_radius_method": "pedal_curve",
+        "distance_method": "closest",
+        "error_envelope_radius": 2.0,
+        "net_distance": 18.0,
+        "sf": 10.0,
+        "operating_sf": 10.0,
+        "risk_level": "BLUE",
+        "operating_risk_level": "BLUE",
+        "spacing_risk_level": "BLUE",
+        "separation_factor_risk_level": "BLUE"
+      }
+    ],
+    "risk_segments": [],
+    "error_model": {
+      "mode": "ISCWSA",
+      "model_version": "constant_isotropic",
+      "k": 1.0,
+      "sf_method": "directional_sum",
+      "settings": {
+        "uncertainty_model": {
+          "type": "constant_isotropic",
+          "sigma_m": 1
+        }
+      },
+      "radii_margin_m": 0,
+      "sigma_pa_m": 0,
+      "curve_tolerance_m": 0.01,
+      "distance_method": "closest",
+      "radius_method": "auto",
+      "reference_diameter_m": 0,
+      "neighbor_diameter_m": 0,
+      "engine": "wellpath-engine-1.0.0",
+      "native_model": "constant_isotropic"
+    },
+    "uncertainty_origin_md": {
+      "reference": 0.0,
+      "neighbor": 0.0
+    },
+    "interpolation_method": "wellpath-minimum-curvature",
+    "normal_distance_definition": "连接向量在正钻井原生最小曲率切向法平面上的投影长度；不是邻井与法平面的交点距离",
+    "net_distance_ratio": null,
+    "incremental": {
+      "reused_ranges": [],
+      "recomputed_ranges": [
+        [
+          10.3,
+          100.0
+        ]
+      ],
+      "reused_blocks": 0,
+      "recomputed_blocks": 1,
+      "dependency": "geometry+propagated_covariance+neighbor+configuration",
+      "cache": "persistent-sqlite"
+    },
+    "evaluations": {
+      "spacing": {
+        "method": "SPACING",
+        "min_distance": 20.0,
+        "reference_md": 16.666666666666668,
+        "neighbor_md": 16.666666666666668
+      },
+      "separation_factor": {
+        "method": "SEPARATION_FACTOR",
+        "sf": 10.0,
+        "reference_md": 10.3,
+        "neighbor_md": 10.3
+      }
+    },
+    "geometry_tolerance_m": 0.01,
+    "spacing": {
+      "method": "SPACING",
+      "min_distance": 20.0,
+      "reference_md": 16.666666666666668,
+      "neighbor_md": 16.666666666666668
+    },
+    "separation_factor": {
+      "method": "SEPARATION_FACTOR",
+      "sf": 10.0,
+      "reference_md": 10.3,
+      "neighbor_md": 10.3
+    },
+    "survey_models": {
+      "reference": {
+        "model_version": "constant_isotropic",
+        "settings": {
+          "uncertainty_model": {
+            "type": "constant_isotropic",
+            "sigma_m": 1
+          }
+        },
+        "parameter_source": "FIELD_CONFIGURATION",
+        "tool": {}
+      },
+      "neighbor": {
+        "model_version": "constant_isotropic",
+        "settings": {
+          "uncertainty_model": {
+            "type": "constant_isotropic",
+            "sigma_m": 1
+          }
+        },
+        "parameter_source": "FIELD_CONFIGURATION",
+        "tool": {}
+      }
+    },
+    "neighbor_well_id": 2,
+    "neighbor_survey_version_id": 22
+  },
+  "candidate_pairs": [
+    2
+  ],
+  "candidate_well_ids": [
+    2
+  ],
+  "screened_well_ids": [],
+  "screened_pairs": [],
+  "neighbor_count": 1,
+  "scanned_pair_count": 1,
+  "screened_pair_count": 0,
+  "failed_pairs": [],
+  "minimum_sf": 10.0,
+  "min_distance": 20.0,
+  "risk_segments": [],
+  "reused_md_ranges": [],
+  "recomputed_md_ranges": [
+    {
+      "from_md": 10.3,
+      "to_md": 100.0,
+      "neighbor_well_id": 2,
+      "neighbor_survey_version_id": 22
+    }
+  ],
+  "affected_md_range": [
+    null,
+    null
+  ],
+  "incremental": {
+    "requested_from_md": null,
+    "requested_to_md": null,
+    "reused_blocks": 0,
+    "recomputed_blocks": 1,
+    "dependency_checked": true
+  },
+  "elapsed_seconds": 0.015366250001534354,
+  "screening": {
+    "method": "aabb2d",
+    "interpolation": "minimum_curvature",
+    "spatial_index": "kd_tree",
+    "interval_axis": "none_horizontal_projection",
+    "interval_algorithm": "sweep_and_prune",
+    "kd_candidate_pairs": 1,
+    "interval_candidate_pairs": 1,
+    "envelope_tests": 1,
+    "candidate_segment_pairs": 1,
+    "total_segment_pairs": 1,
+    "range_m": 500.0,
+    "segment_length_m": 100.0,
+    "uncertainty_expansion": true,
+    "safe_distance_expansion": true,
+    "note": "候选段按最小曲率几何、各井误差包络和安全距离初筛；精细扫描复用未变化测深块"
+  },
+  "engine": "wellpath-engine-1.0.0"
+}

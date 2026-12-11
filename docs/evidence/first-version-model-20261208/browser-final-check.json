@@ -1,0 +1,20 @@
+{
+  "training_requests": [
+    {
+      "path": "/dev-api/api/drilling/well-groups/78/library/wellbores/848/training-dataset",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/dev-api/api/drilling/well-groups/78/library/wellbores/848/training-dataset",
+      "status": 200,
+      "method": "POST"
+    }
+  ],
+  "page_errors": [],
+  "training_ready": true,
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  }
+}

@@ -1,0 +1,2574 @@
+{
+  "captured_at": "2026-11-25T22:46:47.642233+08:00",
+  "sources": [
+    {
+      "source_id": 483,
+      "file_id": 483,
+      "field_id": 3,
+      "source_path": "f1a-xlsx.xlsx",
+      "parse_status": "PARSED",
+      "original_name": "f1a-xlsx.xlsx",
+      "sha256": "937bf101dcd395d4a58a1a95ddf1de4f682f63a99f37b91243b79c0b460039db",
+      "file_size": 13792,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 105.37950000434648,
+        "upload_service_ms": 179.195375,
+        "trajectory_extract_ms": 51.09212499519344,
+        "decode_and_structure_ms": 17.458083006204106,
+        "gateway_parse_roundtrip_ms": 148.560542,
+        "business_clean_and_identity_ms": 36.65991600428242,
+        "original_and_parse_database_ms": 26.296167
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 103,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 484,
+      "file_id": 484,
+      "field_id": 3,
+      "source_path": "f1a-csv.csv",
+      "parse_status": "PARSED",
+      "original_name": "f1a-csv.csv",
+      "sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+      "file_size": 10071,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 77.25999999820488,
+        "upload_service_ms": 240.064584,
+        "trajectory_extract_ms": 36.83341700525489,
+        "decode_and_structure_ms": 1.4992500000516884,
+        "gateway_parse_roundtrip_ms": 220.984583,
+        "business_clean_and_identity_ms": 38.74774999712827,
+        "original_and_parse_database_ms": 14.74075
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 103,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 485,
+      "file_id": 485,
+      "field_id": 3,
+      "source_path": "f1a-witsml141.xml",
+      "parse_status": "PARSED",
+      "original_name": "f1a-witsml141.xml",
+      "sha256": "b8f07577f9ec124fffbdc06435004baa1024521796a06f699e2fc50bb0ea956e",
+      "file_size": 56136,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 1203.2009169997764,
+        "upload_service_ms": 1450.26375,
+        "trajectory_extract_ms": 1199.8224580020178,
+        "decode_and_structure_ms": 0.5354589957278222,
+        "gateway_parse_roundtrip_ms": 1425.595917,
+        "business_clean_and_identity_ms": 2.734292000241112,
+        "original_and_parse_database_ms": 14.816459
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 486,
+      "file_id": 486,
+      "field_id": 3,
+      "source_path": "f1a-las.las",
+      "parse_status": "PARSED",
+      "original_name": "f1a-las.las",
+      "sha256": "0d3c888b1e70d1dc8c35113174cd972b41dbd065384a3de3b7b3222a907281bd",
+      "file_size": 12400,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 39.29562499979511,
+        "upload_service_ms": 1478.4135,
+        "trajectory_extract_ms": 31.185667001409456,
+        "decode_and_structure_ms": 6.280291003349703,
+        "gateway_parse_roundtrip_ms": 1466.4585,
+        "business_clean_and_identity_ms": 1.7045830027200282,
+        "original_and_parse_database_ms": 9.176041
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 487,
+      "file_id": 487,
+      "field_id": 3,
+      "source_path": "f1a-wits0.wits",
+      "parse_status": "PARSED",
+      "original_name": "f1a-wits0.wits",
+      "sha256": "065292630b491442f5aa7f2ba3fcf6635f638b7b138df4aab15a3540239e53f1",
+      "file_size": 5030,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 3.1834169931244105,
+        "upload_service_ms": 1230.273292,
+        "trajectory_extract_ms": 2.925290995335672,
+        "decode_and_structure_ms": 0.04779200389748439,
+        "gateway_parse_roundtrip_ms": 1221.606167,
+        "business_clean_and_identity_ms": 0.03595899761421606,
+        "original_and_parse_database_ms": 7.137875
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 488,
+      "file_id": 488,
+      "field_id": 3,
+      "source_path": "f1a-wits1.lis",
+      "parse_status": "PARSED",
+      "original_name": "f1a-wits1.lis",
+      "sha256": "4a87811e06bb127257ac089c3e7407e7b3bb594977666d14d4bcd8460534603d",
+      "file_size": 12154,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 3.208624999388121,
+        "upload_service_ms": 1165.166792,
+        "trajectory_extract_ms": 2.8332910005701706,
+        "decode_and_structure_ms": 0.13187500007916242,
+        "gateway_parse_roundtrip_ms": 1158.953542,
+        "business_clean_and_identity_ms": 0.03550000110408291,
+        "original_and_parse_database_ms": 5.375625
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 489,
+      "file_id": 489,
+      "field_id": 3,
+      "source_path": "f1a-wbp.wbp",
+      "parse_status": "PARSED",
+      "original_name": "f1a-wbp.wbp",
+      "sha256": "2ed9fb6abb14f13468a1f344d17c481efa8f265471c8945a5ad915c34897a164",
+      "file_size": 12115,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 110.72274999605725,
+        "upload_service_ms": 119.022208,
+        "trajectory_extract_ms": 110.525541997049,
+        "decode_and_structure_ms": 0.05137499829288572,
+        "gateway_parse_roundtrip_ms": 113.606125,
+        "business_clean_and_identity_ms": 0.039582999306730926,
+        "original_and_parse_database_ms": 4.431833
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 490,
+      "file_id": 490,
+      "field_id": 3,
+      "source_path": "f1a-sqlite.sqlite",
+      "parse_status": "PARSED",
+      "original_name": "f1a-sqlite.sqlite",
+      "sha256": "7668629d438ec9d45e64702c111e9172d14fcc8113cc095ad845194de3b6852f",
+      "file_size": 16384,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 5.912791995797306,
+        "upload_service_ms": 57.499542,
+        "trajectory_extract_ms": 5.725082999560982,
+        "decode_and_structure_ms": 0.04937499761581421,
+        "gateway_parse_roundtrip_ms": 49.995167,
+        "business_clean_and_identity_ms": 0.03599999763537198,
+        "original_and_parse_database_ms": 6.414458
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 491,
+      "file_id": 491,
+      "field_id": 18,
+      "source_path": "组合验证/FIELD/f1a-csv.csv",
+      "parse_status": "PARSED",
+      "original_name": "f1a-csv.csv",
+      "sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+      "file_size": 10071,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 84.9252920015715,
+        "upload_service_ms": 161.877667,
+        "trajectory_extract_ms": 44.154957999126054,
+        "decode_and_structure_ms": 2.5295840023318306,
+        "gateway_parse_roundtrip_ms": 118.045959,
+        "business_clean_and_identity_ms": 38.07750000123633,
+        "original_and_parse_database_ms": 35.551709
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 103,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 492,
+      "file_id": 492,
+      "field_id": 18,
+      "source_path": "组合验证/FIELD/f1a-xlsx.xlsx",
+      "parse_status": "PARSED",
+      "original_name": "f1a-xlsx.xlsx",
+      "sha256": "937bf101dcd395d4a58a1a95ddf1de4f682f63a99f37b91243b79c0b460039db",
+      "file_size": 13792,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 93.02549999847542,
+        "upload_service_ms": 115.276167,
+        "trajectory_extract_ms": 44.060000000172295,
+        "decode_and_structure_ms": 10.139124999113848,
+        "gateway_parse_roundtrip_ms": 98.11225,
+        "business_clean_and_identity_ms": 38.664541993057355,
+        "original_and_parse_database_ms": 16.102875
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 103,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 493,
+      "file_id": 493,
+      "field_id": 18,
+      "source_path": "组合验证/FIELD/f1a-witsml141.xml",
+      "parse_status": "PARSED",
+      "original_name": "f1a-witsml141.xml",
+      "sha256": "b8f07577f9ec124fffbdc06435004baa1024521796a06f699e2fc50bb0ea956e",
+      "file_size": 56136,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 1229.1097500055912,
+        "upload_service_ms": 1247.691334,
+        "trajectory_extract_ms": 1225.5315000002156,
+        "decode_and_structure_ms": 0.6602080029551871,
+        "gateway_parse_roundtrip_ms": 1232.420209,
+        "business_clean_and_identity_ms": 2.768375001323875,
+        "original_and_parse_database_ms": 13.927792
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 494,
+      "file_id": 494,
+      "field_id": 18,
+      "source_path": "组合验证/FIELD/f1a-las.las",
+      "parse_status": "PARSED",
+      "original_name": "f1a-las.las",
+      "sha256": "0d3c888b1e70d1dc8c35113174cd972b41dbd065384a3de3b7b3222a907281bd",
+      "file_size": 12400,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 38.8112920045387,
+        "upload_service_ms": 50.067125,
+        "trajectory_extract_ms": 30.341874997247945,
+        "decode_and_structure_ms": 6.666374996711966,
+        "gateway_parse_roundtrip_ms": 42.028125,
+        "business_clean_and_identity_ms": 1.6635409992886707,
+        "original_and_parse_database_ms": 7.140084
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 495,
+      "file_id": 495,
+      "field_id": 18,
+      "source_path": "组合验证/FIELD/f1a-wits0.wits",
+      "parse_status": "PARSED",
+      "original_name": "f1a-wits0.wits",
+      "sha256": "065292630b491442f5aa7f2ba3fcf6635f638b7b138df4aab15a3540239e53f1",
+      "file_size": 5030,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 3.1167499982984737,
+        "upload_service_ms": 20.581333,
+        "trajectory_extract_ms": 2.8527909962576814,
+        "decode_and_structure_ms": 0.04904200613964349,
+        "gateway_parse_roundtrip_ms": 11.9645,
+        "business_clean_and_identity_ms": 0.03758399543585256,
+        "original_and_parse_database_ms": 7.714125
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 496,
+      "file_id": 496,
+      "field_id": 18,
+      "source_path": "组合验证/FIELD/f1a-wits1.lis",
+      "parse_status": "PARSED",
+      "original_name": "f1a-wits1.lis",
+      "sha256": "4a87811e06bb127257ac089c3e7407e7b3bb594977666d14d4bcd8460534603d",
+      "file_size": 12154,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 3.263375001552049,
+        "upload_service_ms": 11.84575,
+        "trajectory_extract_ms": 2.988166997965891,
+        "decode_and_structure_ms": 0.053250005294103175,
+        "gateway_parse_roundtrip_ms": 5.696125,
+        "business_clean_and_identity_ms": 0.04108400025870651,
+        "original_and_parse_database_ms": 5.101875
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 497,
+      "file_id": 497,
+      "field_id": 18,
+      "source_path": "组合验证/FIELD/f1a-wbp.wbp",
+      "parse_status": "PARSED",
+      "original_name": "f1a-wbp.wbp",
+      "sha256": "2ed9fb6abb14f13468a1f344d17c481efa8f265471c8945a5ad915c34897a164",
+      "file_size": 12115,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 92.34508399822516,
+        "upload_service_ms": 102.154833,
+        "trajectory_extract_ms": 92.14245800103528,
+        "decode_and_structure_ms": 0.055917000281624496,
+        "gateway_parse_roundtrip_ms": 94.617542,
+        "business_clean_and_identity_ms": 0.03941600152757019,
+        "original_and_parse_database_ms": 6.497042
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 498,
+      "file_id": 498,
+      "field_id": 18,
+      "source_path": "组合验证/FIELD/f1a-sqlite.sqlite",
+      "parse_status": "PARSED",
+      "original_name": "f1a-sqlite.sqlite",
+      "sha256": "7668629d438ec9d45e64702c111e9172d14fcc8113cc095ad845194de3b6852f",
+      "file_size": 16384,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 5.707708005502354,
+        "upload_service_ms": 14.3805,
+        "trajectory_extract_ms": 5.491667005117051,
+        "decode_and_structure_ms": 0.05699999746866524,
+        "gateway_parse_roundtrip_ms": 8.06225,
+        "business_clean_and_identity_ms": 0.04041599459014833,
+        "original_and_parse_database_ms": 5.56775
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 499,
+      "file_id": 499,
+      "field_id": 18,
+      "source_path": "组合验证/WELL/f1a-csv.csv",
+      "parse_status": "PARSED",
+      "original_name": "f1a-csv.csv",
+      "sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+      "file_size": 10071,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 71.46949999878416,
+        "upload_service_ms": 85.869709,
+        "trajectory_extract_ms": 35.7944170027622,
+        "decode_and_structure_ms": 1.2152909985161386,
+        "gateway_parse_roundtrip_ms": 75.282417,
+        "business_clean_and_identity_ms": 34.30666699568974,
+        "original_and_parse_database_ms": 9.777417
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 103,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 500,
+      "file_id": 500,
+      "field_id": 18,
+      "source_path": "组合验证/WELL/f1a-xlsx.xlsx",
+      "parse_status": "PARSED",
+      "original_name": "f1a-xlsx.xlsx",
+      "sha256": "937bf101dcd395d4a58a1a95ddf1de4f682f63a99f37b91243b79c0b460039db",
+      "file_size": 13792,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 81.45387500553625,
+        "upload_service_ms": 98.967833,
+        "trajectory_extract_ms": 38.1584999995539,
+        "decode_and_structure_ms": 7.780332998663653,
+        "gateway_parse_roundtrip_ms": 85.919625,
+        "business_clean_and_identity_ms": 35.360125002625864,
+        "original_and_parse_database_ms": 12.161584
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 103,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 501,
+      "file_id": 501,
+      "field_id": 18,
+      "source_path": "组合验证/WELL/f1a-witsml141.xml",
+      "parse_status": "PARSED",
+      "original_name": "f1a-witsml141.xml",
+      "sha256": "b8f07577f9ec124fffbdc06435004baa1024521796a06f699e2fc50bb0ea956e",
+      "file_size": 56136,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 1125.6849999990663,
+        "upload_service_ms": 1138.454791,
+        "trajectory_extract_ms": 1102.4873749993276,
+        "decode_and_structure_ms": 0.291458003630396,
+        "gateway_parse_roundtrip_ms": 1128.83625,
+        "business_clean_and_identity_ms": 22.779459002777003,
+        "original_and_parse_database_ms": 8.772542
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 502,
+      "file_id": 502,
+      "field_id": 18,
+      "source_path": "组合验证/WELL/f1a-las.las",
+      "parse_status": "PARSED",
+      "original_name": "f1a-las.las",
+      "sha256": "0d3c888b1e70d1dc8c35113174cd972b41dbd065384a3de3b7b3222a907281bd",
+      "file_size": 12400,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 34.254417005286086,
+        "upload_service_ms": 45.756875,
+        "trajectory_extract_ms": 30.662291996122804,
+        "decode_and_structure_ms": 1.782874998752959,
+        "gateway_parse_roundtrip_ms": 37.272958,
+        "business_clean_and_identity_ms": 1.6845840000314638,
+        "original_and_parse_database_ms": 7.880917
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 503,
+      "file_id": 503,
+      "field_id": 18,
+      "source_path": "组合验证/WELL/f1a-wits0.wits",
+      "parse_status": "PARSED",
+      "original_name": "f1a-wits0.wits",
+      "sha256": "065292630b491442f5aa7f2ba3fcf6635f638b7b138df4aab15a3540239e53f1",
+      "file_size": 5030,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 2.7691659997799434,
+        "upload_service_ms": 10.922084,
+        "trajectory_extract_ms": 2.5040000036824495,
+        "decode_and_structure_ms": 0.04983299731975421,
+        "gateway_parse_roundtrip_ms": 4.857709,
+        "business_clean_and_identity_ms": 0.03825000021606684,
+        "original_and_parse_database_ms": 5.134583
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 504,
+      "file_id": 504,
+      "field_id": 18,
+      "source_path": "组合验证/WELL/f1a-wits1.lis",
+      "parse_status": "PARSED",
+      "original_name": "f1a-wits1.lis",
+      "sha256": "4a87811e06bb127257ac089c3e7407e7b3bb594977666d14d4bcd8460534603d",
+      "file_size": 12154,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 3.2607910034130327,
+        "upload_service_ms": 11.274458,
+        "trajectory_extract_ms": 2.9869579957448877,
+        "decode_and_structure_ms": 0.05145899922354147,
+        "gateway_parse_roundtrip_ms": 5.834125,
+        "business_clean_and_identity_ms": 0.03912499960279092,
+        "original_and_parse_database_ms": 4.524042
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 505,
+      "file_id": 505,
+      "field_id": 18,
+      "source_path": "组合验证/WELL/f1a-wbp.wbp",
+      "parse_status": "PARSED",
+      "original_name": "f1a-wbp.wbp",
+      "sha256": "2ed9fb6abb14f13468a1f344d17c481efa8f265471c8945a5ad915c34897a164",
+      "file_size": 12115,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 3.7680000023101456,
+        "upload_service_ms": 12.045208,
+        "trajectory_extract_ms": 3.57333300053142,
+        "decode_and_structure_ms": 0.05162500019650906,
+        "gateway_parse_roundtrip_ms": 5.936,
+        "business_clean_and_identity_ms": 0.03679200017359108,
+        "original_and_parse_database_ms": 5.230417
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 506,
+      "file_id": 506,
+      "field_id": 18,
+      "source_path": "组合验证/WELL/f1a-sqlite.sqlite",
+      "parse_status": "PARSED",
+      "original_name": "f1a-sqlite.sqlite",
+      "sha256": "7668629d438ec9d45e64702c111e9172d14fcc8113cc095ad845194de3b6852f",
+      "file_size": 16384,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 5.409000004874542,
+        "upload_service_ms": 12.465792,
+        "trajectory_extract_ms": 5.182290995435324,
+        "decode_and_structure_ms": 0.05450000026030466,
+        "gateway_parse_roundtrip_ms": 7.604292,
+        "business_clean_and_identity_ms": 0.05629099905490875,
+        "original_and_parse_database_ms": 4.244917
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 507,
+      "file_id": 507,
+      "field_id": 18,
+      "source_path": "组合验证/WELLBORE/f1a-csv.csv",
+      "parse_status": "PARSED",
+      "original_name": "f1a-csv.csv",
+      "sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+      "file_size": 10071,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 70.4009999972186,
+        "upload_service_ms": 84.036208,
+        "trajectory_extract_ms": 35.14737499790499,
+        "decode_and_structure_ms": 1.0744169994723052,
+        "gateway_parse_roundtrip_ms": 74.083791,
+        "business_clean_and_identity_ms": 34.03129200160038,
+        "original_and_parse_database_ms": 8.122792
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 103,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 508,
+      "file_id": 508,
+      "field_id": 18,
+      "source_path": "组合验证/WELLBORE/f1a-xlsx.xlsx",
+      "parse_status": "PARSED",
+      "original_name": "f1a-xlsx.xlsx",
+      "sha256": "937bf101dcd395d4a58a1a95ddf1de4f682f63a99f37b91243b79c0b460039db",
+      "file_size": 13792,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 80.24962499621324,
+        "upload_service_ms": 97.381917,
+        "trajectory_extract_ms": 37.21420799411135,
+        "decode_and_structure_ms": 8.094084005279,
+        "gateway_parse_roundtrip_ms": 84.082333,
+        "business_clean_and_identity_ms": 34.78841700416524,
+        "original_and_parse_database_ms": 12.0765
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 103,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 509,
+      "file_id": 509,
+      "field_id": 18,
+      "source_path": "组合验证/WELLBORE/f1a-witsml141.xml",
+      "parse_status": "PARSED",
+      "original_name": "f1a-witsml141.xml",
+      "sha256": "b8f07577f9ec124fffbdc06435004baa1024521796a06f699e2fc50bb0ea956e",
+      "file_size": 56136,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 1114.7853750007926,
+        "upload_service_ms": 1131.069667,
+        "trajectory_extract_ms": 1111.6975839977383,
+        "decode_and_structure_ms": 0.30304100073408335,
+        "gateway_parse_roundtrip_ms": 1117.829709,
+        "business_clean_and_identity_ms": 2.6771249977173284,
+        "original_and_parse_database_ms": 12.104708
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 510,
+      "file_id": 510,
+      "field_id": 18,
+      "source_path": "组合验证/WELLBORE/f1a-las.las",
+      "parse_status": "PARSED",
+      "original_name": "f1a-las.las",
+      "sha256": "0d3c888b1e70d1dc8c35113174cd972b41dbd065384a3de3b7b3222a907281bd",
+      "file_size": 12400,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 34.60266600450268,
+        "upload_service_ms": 48.149083,
+        "trajectory_extract_ms": 31.034250001539476,
+        "decode_and_structure_ms": 1.784374995622784,
+        "gateway_parse_roundtrip_ms": 37.455792,
+        "business_clean_and_identity_ms": 1.6630419995635748,
+        "original_and_parse_database_ms": 9.432875
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 511,
+      "file_id": 511,
+      "field_id": 18,
+      "source_path": "组合验证/WELLBORE/f1a-wits0.wits",
+      "parse_status": "PARSED",
+      "original_name": "f1a-wits0.wits",
+      "sha256": "065292630b491442f5aa7f2ba3fcf6635f638b7b138df4aab15a3540239e53f1",
+      "file_size": 5030,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 2.762666998023633,
+        "upload_service_ms": 10.546792,
+        "trajectory_extract_ms": 2.501958006178029,
+        "decode_and_structure_ms": 0.05004199920222163,
+        "gateway_parse_roundtrip_ms": 4.724292,
+        "business_clean_and_identity_ms": 0.03683400427689776,
+        "original_and_parse_database_ms": 4.487125
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 512,
+      "file_id": 512,
+      "field_id": 18,
+      "source_path": "组合验证/WELLBORE/f1a-wits1.lis",
+      "parse_status": "PARSED",
+      "original_name": "f1a-wits1.lis",
+      "sha256": "4a87811e06bb127257ac089c3e7407e7b3bb594977666d14d4bcd8460534603d",
+      "file_size": 12154,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 3.028582999831997,
+        "upload_service_ms": 11.485958,
+        "trajectory_extract_ms": 2.707457999349572,
+        "decode_and_structure_ms": 0.0563749999855645,
+        "gateway_parse_roundtrip_ms": 5.514375,
+        "business_clean_and_identity_ms": 0.05958300607744604,
+        "original_and_parse_database_ms": 4.583458
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 513,
+      "file_id": 513,
+      "field_id": 18,
+      "source_path": "组合验证/WELLBORE/f1a-wbp.wbp",
+      "parse_status": "PARSED",
+      "original_name": "f1a-wbp.wbp",
+      "sha256": "2ed9fb6abb14f13468a1f344d17c481efa8f265471c8945a5ad915c34897a164",
+      "file_size": 12115,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 4.152041998167988,
+        "upload_service_ms": 12.372792,
+        "trajectory_extract_ms": 3.94870899617672,
+        "decode_and_structure_ms": 0.05433300248114392,
+        "gateway_parse_roundtrip_ms": 6.304792,
+        "business_clean_and_identity_ms": 0.038708996726199985,
+        "original_and_parse_database_ms": 4.841167
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 514,
+      "file_id": 514,
+      "field_id": 18,
+      "source_path": "组合验证/WELLBORE/f1a-sqlite.sqlite",
+      "parse_status": "PARSED",
+      "original_name": "f1a-sqlite.sqlite",
+      "sha256": "7668629d438ec9d45e64702c111e9172d14fcc8113cc095ad845194de3b6852f",
+      "file_size": 16384,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 5.703208000340965,
+        "upload_service_ms": 14.52375,
+        "trajectory_extract_ms": 5.503874999703839,
+        "decode_and_structure_ms": 0.05262500053504482,
+        "gateway_parse_roundtrip_ms": 7.842541,
+        "business_clean_and_identity_ms": 0.04020800406578928,
+        "original_and_parse_database_ms": 4.919375
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 515,
+      "file_id": 515,
+      "field_id": 18,
+      "source_path": "设计联合验证/双51-48YH5井钻井工程设计.docx",
+      "parse_status": "PARSED",
+      "original_name": "双51-48YH5井钻井工程设计.docx",
+      "sha256": "a325f70ac66b0a946bbab9fb5ddbaaf295bc396e1a685049afe6b5b8b03cfc12",
+      "file_size": 2437686,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 760.0446659998852,
+        "upload_service_ms": 931.917791,
+        "trajectory_extract_ms": 148.07416700205067,
+        "decode_and_structure_ms": 555.7731660010177,
+        "gateway_parse_roundtrip_ms": 804.202167,
+        "business_clean_and_identity_ms": 55.96654200053308,
+        "original_and_parse_database_ms": 110.9075
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 6,
+        "design_nodes": 11,
+        "target_points": 0,
+        "design_details": 122
+      }
+    },
+    {
+      "source_id": 530,
+      "file_id": 530,
+      "field_id": 18,
+      "source_path": "完井入靶验收/双51-48YH5井井斜数据表.xls",
+      "parse_status": "PARSED",
+      "original_name": "双51-48YH5井井斜数据表.xls",
+      "sha256": "6754d3f6386d6b2d21306445c857e7074a5ad604fde8747ca0f1ea8838c42cb6",
+      "file_size": 320000,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 561.2117499986198,
+        "upload_service_ms": 620.987375,
+        "trajectory_extract_ms": 240.3753750040778,
+        "decode_and_structure_ms": 87.9451250002603,
+        "gateway_parse_roundtrip_ms": 580.458541,
+        "business_clean_and_identity_ms": 232.1637080021901,
+        "original_and_parse_database_ms": 33.404916
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 363,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 537,
+      "file_id": 537,
+      "field_id": 18,
+      "source_path": "完井入靶验收/双51-48YH5井钻井完井卡片.doc",
+      "parse_status": "PARSED",
+      "original_name": "双51-48YH5井钻井完井卡片.doc",
+      "sha256": "8c9815d06a4b310f54834a6b8e9285cf1cf7cb1e041d3f3e6c0bd94055d95aff",
+      "file_size": 1653301,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 260.0690420003957,
+        "upload_service_ms": 318.651125,
+        "trajectory_extract_ms": 25.03779200196732,
+        "decode_and_structure_ms": 225.13591599999927,
+        "gateway_parse_roundtrip_ms": 271.661667,
+        "business_clean_and_identity_ms": 9.884457998850849,
+        "original_and_parse_database_ms": 31.233209
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 6,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 538,
+      "file_id": 538,
+      "field_id": 18,
+      "source_path": "逐原件最终验收/Volve F_F-1_F-1 A_F-1 A_ACTUAL",
+      "parse_status": "PARSED",
+      "original_name": "Volve F_F-1_F-1 A_F-1 A_ACTUAL",
+      "sha256": "7152f2dceb59c72a2d9ed05b71d8708ffde0de36145da75ec0af1f049528772f",
+      "file_size": 13862,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 10.19845800328767,
+        "upload_service_ms": 39.311833,
+        "trajectory_extract_ms": 4.488624996156432,
+        "decode_and_structure_ms": 3.0189169992809184,
+        "gateway_parse_roundtrip_ms": 19.889709,
+        "business_clean_and_identity_ms": 2.4685410025995225,
+        "original_and_parse_database_ms": 15.601084
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 103,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 539,
+      "file_id": 539,
+      "field_id": 18,
+      "source_path": "逐原件最终验收/Volve F_F-1_F-1 B_F-1 B_ACTUAL",
+      "parse_status": "PARSED",
+      "original_name": "Volve F_F-1_F-1 B_F-1 B_ACTUAL",
+      "sha256": "43d4739828f60a1e5e2fdbcb36601f082d3f375e4d087cfb8d093ee18765a3ed",
+      "file_size": 13242,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 8.422708997386508,
+        "upload_service_ms": 30.934167,
+        "trajectory_extract_ms": 3.5100409950246103,
+        "decode_and_structure_ms": 2.1598750026896596,
+        "gateway_parse_roundtrip_ms": 14.333666,
+        "business_clean_and_identity_ms": 2.5696669981698506,
+        "original_and_parse_database_ms": 14.704333
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 97,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 540,
+      "file_id": 540,
+      "field_id": 18,
+      "source_path": "逐原件最终验收/Volve F_F-1_F-1 C_F-1 C_ACTUAL",
+      "parse_status": "PARSED",
+      "original_name": "Volve F_F-1_F-1 C_F-1 C_ACTUAL",
+      "sha256": "b1ae2705afb06374c9312842f58a67817e6189c3f64bea6e3c51a434720518af",
+      "file_size": 14984,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 9.11616600205889,
+        "upload_service_ms": 53.367917,
+        "trajectory_extract_ms": 3.954499996325467,
+        "decode_and_structure_ms": 2.3439160067937337,
+        "gateway_parse_roundtrip_ms": 34.901416,
+        "business_clean_and_identity_ms": 2.6109169994015247,
+        "original_and_parse_database_ms": 16.261375
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 112,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 541,
+      "file_id": 541,
+      "field_id": 18,
+      "source_path": "逐原件最终验收/15_9-19 A_Standard_Survey_NPD.txt",
+      "parse_status": "PARSED",
+      "original_name": "15_9-19 A_Standard_Survey_NPD.txt",
+      "sha256": "d6f4f91a46ebbf1c5029446623c2ca95317b2c246e13d80a82737311de14ef8a",
+      "file_size": 37994,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 20.36916599899996,
+        "upload_service_ms": 67.277625,
+        "trajectory_extract_ms": 9.330499997304289,
+        "decode_and_structure_ms": 4.598583000188228,
+        "gateway_parse_roundtrip_ms": 34.975708,
+        "business_clean_and_identity_ms": 5.900374999328051,
+        "original_and_parse_database_ms": 30.946
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 313,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 542,
+      "file_id": 542,
+      "field_id": 18,
+      "source_path": "逐原件最终验收/15_9-19_A_Standard Survey - Geographic.pdf",
+      "parse_status": "PARSED",
+      "original_name": "15_9-19_A_Standard Survey - Geographic.pdf",
+      "sha256": "483e80f1802783f4efee694a0b392fc2e85ee45d9f5b83a90da71f9ddd7dc389",
+      "file_size": 90728,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 463.3925000016461,
+        "upload_service_ms": 542.940417,
+        "trajectory_extract_ms": 21.20170799753396,
+        "decode_and_structure_ms": 432.4340419989312,
+        "gateway_parse_roundtrip_ms": 485.876208,
+        "business_clean_and_identity_ms": 9.044708000146784,
+        "original_and_parse_database_ms": 55.492583
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 313,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 543,
+      "file_id": 543,
+      "field_id": 18,
+      "source_path": "逐原件最终验收/Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN",
+      "parse_status": "PARSED",
+      "original_name": "Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN",
+      "sha256": "2dd567d69a95958f6dc5a4bec01fd5c1beb291d413b9deef52bd99f9a820972b",
+      "file_size": 15943,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 9.176916995784268,
+        "upload_service_ms": 30.002666,
+        "trajectory_extract_ms": 3.9064579978003167,
+        "decode_and_structure_ms": 2.376208001805935,
+        "gateway_parse_roundtrip_ms": 15.88225,
+        "business_clean_and_identity_ms": 2.641667000716552,
+        "original_and_parse_database_ms": 12.530958
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 121,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 544,
+      "file_id": 544,
+      "field_id": 18,
+      "source_path": "逐原件最终验收/Standard Survey Report_Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN.pdf",
+      "parse_status": "PARSED",
+      "original_name": "Standard Survey Report_Volve F_F-1_F-1 A_159-F-1 A rev0_PLAN.pdf",
+      "sha256": "38a8eaffa57648ddd18d2e3acaeb278e09c300d5a980183963d7f8310e38f880",
+      "file_size": 64943,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 50.93704099999741,
+        "upload_service_ms": 65.403208,
+        "trajectory_extract_ms": 2.472792002663482,
+        "decode_and_structure_ms": 46.95424999954412,
+        "gateway_parse_roundtrip_ms": 53.837666,
+        "business_clean_and_identity_ms": 1.4630840014433488,
+        "original_and_parse_database_ms": 8.807333
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 2,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 8
+      }
+    },
+    {
+      "source_id": 545,
+      "file_id": 545,
+      "field_id": 18,
+      "source_path": "逐原件最终验收/Standard Survey Report_Volve F_F-1_F-1 A_F-1 A_ACTUAL.pdf",
+      "parse_status": "PARSED",
+      "original_name": "Standard Survey Report_Volve F_F-1_F-1 A_F-1 A_ACTUAL.pdf",
+      "sha256": "aa191e8ce0fb3870f85d018a902779a498941260b029bc466012da05c33bc0f0",
+      "file_size": 71502,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 128.66400000348222,
+        "upload_service_ms": 159.153083,
+        "trajectory_extract_ms": 6.517875001009088,
+        "decode_and_structure_ms": 118.35024999891176,
+        "gateway_parse_roundtrip_ms": 136.965166,
+        "business_clean_and_identity_ms": 3.542292004567571,
+        "original_and_parse_database_ms": 19.698917
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 103,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 546,
+      "file_id": 546,
+      "field_id": 18,
+      "source_path": "逐原件最终验收/15_9_F_1_C_geosteering_decisions.xlsx",
+      "parse_status": "PARSED",
+      "original_name": "15_9_F_1_C_geosteering_decisions.xlsx",
+      "sha256": "8c0f939a43ac4e828ad2c3de124e90bc181cfa3f311999940c39ef2b812e436a",
+      "file_size": 1363079,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 44.9962080019759,
+        "upload_service_ms": 59.972791,
+        "trajectory_extract_ms": 6.361291998473462,
+        "decode_and_structure_ms": 37.78454200073611,
+        "gateway_parse_roundtrip_ms": 49.774917,
+        "business_clean_and_identity_ms": 0.843707995954901,
+        "original_and_parse_database_ms": 7.099792
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 547,
+      "file_id": 547,
+      "field_id": 18,
+      "source_path": "逐原件最终验收/DRILLING_REPORT_1.PDF",
+      "parse_status": "PARSED",
+      "original_name": "DRILLING_REPORT_1.PDF",
+      "sha256": "c71d1764b24fd531c6a2c665a18235ce580e9f68d5bcf77bffcae8406cba1c63",
+      "file_size": 14715590,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 29572.865834001277,
+        "upload_service_ms": 29743.259541,
+        "trajectory_extract_ms": 89.70120800222503,
+        "decode_and_structure_ms": 29473.67895899515,
+        "gateway_parse_roundtrip_ms": 29631.041709,
+        "business_clean_and_identity_ms": 9.392708001541903,
+        "original_and_parse_database_ms": 94.720375
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 548,
+      "file_id": 548,
+      "field_id": 18,
+      "source_path": "逐原件最终验收/15-9-F-1 A_CompletionLog.pdf",
+      "parse_status": "PARSED",
+      "original_name": "15-9-F-1 A_CompletionLog.pdf",
+      "sha256": "30779865b5b25ab550951d4fedd3a2e4b43634dbcb845f3936aba8699e3abd95",
+      "file_size": 1109569,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 27183.95920799958,
+        "upload_service_ms": 27249.60675,
+        "trajectory_extract_ms": 60.795666999183595,
+        "decode_and_structure_ms": 27108.091957998113,
+        "gateway_parse_roundtrip_ms": 27207.623917,
+        "business_clean_and_identity_ms": 15.036583004985005,
+        "original_and_parse_database_ms": 27.435667
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 549,
+      "file_id": 549,
+      "field_id": 18,
+      "source_path": "逐原件最终验收/15_9_19_A_1997_10_03.pdf",
+      "parse_status": "PARSED",
+      "original_name": "15_9_19_A_1997_10_03.pdf",
+      "sha256": "1ca300b5d766281d7c10cfa32d72fef94d84ad2140f8da8bb467611ac217e865",
+      "file_size": 23146,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 271.259540997562,
+        "upload_service_ms": 312.056833,
+        "trajectory_extract_ms": 14.392042001418304,
+        "decode_and_structure_ms": 254.04066599730868,
+        "gateway_parse_roundtrip_ms": 286.187,
+        "business_clean_and_identity_ms": 2.8076669987058267,
+        "original_and_parse_database_ms": 19.823083
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 550,
+      "file_id": 550,
+      "field_id": 18,
+      "source_path": "逐原件最终验收/Feasibility Report_15_9_F1_F1A_2010.doc",
+      "parse_status": "PARSED",
+      "original_name": "Feasibility Report_15_9_F1_F1A_2010.doc",
+      "sha256": "611ee7b4d2b6cae86eab9e0dd50b5b8baeb25549c1804e9d4c8d0d0546c62d06",
+      "file_size": 5934592,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 965.2697499986972,
+        "upload_service_ms": 1132.770125,
+        "trajectory_extract_ms": 87.7687500033062,
+        "decode_and_structure_ms": 866.1122909979895,
+        "gateway_parse_roundtrip_ms": 1013.906333,
+        "business_clean_and_identity_ms": 11.354166999808513,
+        "original_and_parse_database_ms": 95.659458
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 551,
+      "file_id": 551,
+      "field_id": 18,
+      "source_path": "2.0独立事务/f1a-witsml20.xml",
+      "parse_status": "PARSED",
+      "original_name": "f1a-witsml20.xml",
+      "sha256": "67543ebc3c17c2e0efeed916a28ac0658478085e24bba376d34548d0f6d107c0",
+      "file_size": 70155,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 1270.9939170017606,
+        "upload_service_ms": 1332.33825,
+        "trajectory_extract_ms": 1222.0749170010097,
+        "decode_and_structure_ms": 4.2358329956186935,
+        "gateway_parse_roundtrip_ms": 1303.008209,
+        "business_clean_and_identity_ms": 44.5125830010511,
+        "original_and_parse_database_ms": 23.756166
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 552,
+      "file_id": 552,
+      "field_id": 18,
+      "source_path": "完整计时/完整计时_f1a-csv.csv",
+      "parse_status": "PARSED",
+      "original_name": "完整计时_f1a-csv.csv",
+      "sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+      "file_size": 10071,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 73.75750000210246,
+        "upload_service_ms": 109.177875,
+        "trajectory_extract_ms": 35.938917004386894,
+        "decode_and_structure_ms": 2.503957999579143,
+        "gateway_parse_roundtrip_ms": 80.226875,
+        "business_clean_and_identity_ms": 35.13974999805214,
+        "original_and_parse_database_ms": 16.374042
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 103,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 553,
+      "file_id": 553,
+      "field_id": 18,
+      "source_path": "完整计时/完整计时_f1a-xlsx.xlsx",
+      "parse_status": "PARSED",
+      "original_name": "完整计时_f1a-xlsx.xlsx",
+      "sha256": "937bf101dcd395d4a58a1a95ddf1de4f682f63a99f37b91243b79c0b460039db",
+      "file_size": 13792,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 84.59658300125739,
+        "upload_service_ms": 97.841542,
+        "trajectory_extract_ms": 38.377457996830344,
+        "decode_and_structure_ms": 10.619083004712593,
+        "gateway_parse_roundtrip_ms": 88.931916,
+        "business_clean_and_identity_ms": 35.433416996966116,
+        "original_and_parse_database_ms": 7.826334
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 103,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 554,
+      "file_id": 554,
+      "field_id": 18,
+      "source_path": "完整计时/完整计时_f1a-witsml141.xml",
+      "parse_status": "PARSED",
+      "original_name": "完整计时_f1a-witsml141.xml",
+      "sha256": "b8f07577f9ec124fffbdc06435004baa1024521796a06f699e2fc50bb0ea956e",
+      "file_size": 56136,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 1263.1575420018637,
+        "upload_service_ms": 1280.1775,
+        "trajectory_extract_ms": 1259.8338330062688,
+        "decode_and_structure_ms": 0.46674999612150714,
+        "gateway_parse_roundtrip_ms": 1267.486458,
+        "business_clean_and_identity_ms": 2.745166995737236,
+        "original_and_parse_database_ms": 10.622875
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 555,
+      "file_id": 555,
+      "field_id": 18,
+      "source_path": "完整计时/完整计时_f1a-las.las",
+      "parse_status": "PARSED",
+      "original_name": "完整计时_f1a-las.las",
+      "sha256": "0d3c888b1e70d1dc8c35113174cd972b41dbd065384a3de3b7b3222a907281bd",
+      "file_size": 12400,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 13.501375004125292,
+        "upload_service_ms": 23.826291,
+        "trajectory_extract_ms": 3.9761660009389743,
+        "decode_and_structure_ms": 8.01054199837381,
+        "gateway_parse_roundtrip_ms": 16.708417,
+        "business_clean_and_identity_ms": 1.3989590006531216,
+        "original_and_parse_database_ms": 5.787291
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 556,
+      "file_id": 556,
+      "field_id": 18,
+      "source_path": "完整计时/完整计时_f1a-wits0.wits",
+      "parse_status": "PARSED",
+      "original_name": "完整计时_f1a-wits0.wits",
+      "sha256": "065292630b491442f5aa7f2ba3fcf6635f638b7b138df4aab15a3540239e53f1",
+      "file_size": 5030,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 3.374541993252933,
+        "upload_service_ms": 12.335875,
+        "trajectory_extract_ms": 3.095375002885703,
+        "decode_and_structure_ms": 0.04829200042877346,
+        "gateway_parse_roundtrip_ms": 5.74175,
+        "business_clean_and_identity_ms": 0.052249997679609805,
+        "original_and_parse_database_ms": 5.033042
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 557,
+      "file_id": 557,
+      "field_id": 18,
+      "source_path": "完整计时/完整计时_f1a-wits1.lis",
+      "parse_status": "PARSED",
+      "original_name": "完整计时_f1a-wits1.lis",
+      "sha256": "4a87811e06bb127257ac089c3e7407e7b3bb594977666d14d4bcd8460534603d",
+      "file_size": 12154,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 3.267166997829918,
+        "upload_service_ms": 12.776458,
+        "trajectory_extract_ms": 2.9856249966542237,
+        "decode_and_structure_ms": 0.05650000093737617,
+        "gateway_parse_roundtrip_ms": 5.731125,
+        "business_clean_and_identity_ms": 0.04616699879989028,
+        "original_and_parse_database_ms": 4.882708
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 558,
+      "file_id": 558,
+      "field_id": 18,
+      "source_path": "完整计时/完整计时_f1a-wbp.wbp",
+      "parse_status": "PARSED",
+      "original_name": "完整计时_f1a-wbp.wbp",
+      "sha256": "2ed9fb6abb14f13468a1f344d17c481efa8f265471c8945a5ad915c34897a164",
+      "file_size": 12115,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 98.72941699723016,
+        "upload_service_ms": 108.731584,
+        "trajectory_extract_ms": 98.51441600039834,
+        "decode_and_structure_ms": 0.06783400021959096,
+        "gateway_parse_roundtrip_ms": 101.266375,
+        "business_clean_and_identity_ms": 0.04274999810149893,
+        "original_and_parse_database_ms": 5.721333
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    },
+    {
+      "source_id": 559,
+      "file_id": 559,
+      "field_id": 18,
+      "source_path": "完整计时/完整计时_f1a-sqlite.sqlite",
+      "parse_status": "PARSED",
+      "original_name": "完整计时_f1a-sqlite.sqlite",
+      "sha256": "7668629d438ec9d45e64702c111e9172d14fcc8113cc095ad845194de3b6852f",
+      "file_size": 16384,
+      "review_status": "CONFIRMED",
+      "first_import_timings": {
+        "parse_total_ms": 5.566583000472747,
+        "upload_service_ms": 13.830083,
+        "trajectory_extract_ms": 5.345499994291458,
+        "decode_and_structure_ms": 0.05558300472330302,
+        "gateway_parse_roundtrip_ms": 7.92175,
+        "business_clean_and_identity_ms": 0.05837500066263601,
+        "original_and_parse_database_ms": 4.322458
+      },
+      "business_measurement_count": 0,
+      "engineering_tables": {
+        "survey": 0,
+        "targets": 0,
+        "design_nodes": 0,
+        "target_points": 0,
+        "design_details": 0
+      }
+    }
+  ],
+  "extractions": [
+    {
+      "source_id": 483,
+      "extraction_id": 2773,
+      "locator": "sheet:轨迹数据:header:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 514
+    },
+    {
+      "source_id": 484,
+      "extraction_id": 2774,
+      "locator": "text:header:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 513
+    },
+    {
+      "source_id": 485,
+      "extraction_id": 2775,
+      "locator": "xml:trajectory:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 515
+    },
+    {
+      "source_id": 486,
+      "extraction_id": 2776,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 516
+    },
+    {
+      "source_id": 487,
+      "extraction_id": 2777,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 517
+    },
+    {
+      "source_id": 488,
+      "extraction_id": 2778,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 518
+    },
+    {
+      "source_id": 489,
+      "extraction_id": 2779,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 519
+    },
+    {
+      "source_id": 490,
+      "extraction_id": 2780,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 520
+    },
+    {
+      "source_id": 491,
+      "extraction_id": 2785,
+      "locator": "text:header:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 522
+    },
+    {
+      "source_id": 492,
+      "extraction_id": 2786,
+      "locator": "sheet:轨迹数据:header:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 523
+    },
+    {
+      "source_id": 493,
+      "extraction_id": 2787,
+      "locator": "xml:trajectory:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 524
+    },
+    {
+      "source_id": 494,
+      "extraction_id": 2788,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 525
+    },
+    {
+      "source_id": 495,
+      "extraction_id": 2789,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 526
+    },
+    {
+      "source_id": 496,
+      "extraction_id": 2791,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 527
+    },
+    {
+      "source_id": 497,
+      "extraction_id": 2793,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 528
+    },
+    {
+      "source_id": 498,
+      "extraction_id": 2795,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 529
+    },
+    {
+      "source_id": 499,
+      "extraction_id": 2797,
+      "locator": "text:header:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 530
+    },
+    {
+      "source_id": 500,
+      "extraction_id": 2798,
+      "locator": "sheet:轨迹数据:header:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 531
+    },
+    {
+      "source_id": 501,
+      "extraction_id": 2799,
+      "locator": "xml:trajectory:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 532
+    },
+    {
+      "source_id": 502,
+      "extraction_id": 2800,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 533
+    },
+    {
+      "source_id": 503,
+      "extraction_id": 2801,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 534
+    },
+    {
+      "source_id": 504,
+      "extraction_id": 2803,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 535
+    },
+    {
+      "source_id": 505,
+      "extraction_id": 2805,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 536
+    },
+    {
+      "source_id": 506,
+      "extraction_id": 2807,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 537
+    },
+    {
+      "source_id": 507,
+      "extraction_id": 2809,
+      "locator": "text:header:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 513
+    },
+    {
+      "source_id": 508,
+      "extraction_id": 2810,
+      "locator": "sheet:轨迹数据:header:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 513
+    },
+    {
+      "source_id": 509,
+      "extraction_id": 2811,
+      "locator": "xml:trajectory:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 513
+    },
+    {
+      "source_id": 510,
+      "extraction_id": 2812,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 513
+    },
+    {
+      "source_id": 511,
+      "extraction_id": 2813,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 538
+    },
+    {
+      "source_id": 512,
+      "extraction_id": 2815,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 539
+    },
+    {
+      "source_id": 513,
+      "extraction_id": 2817,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 513
+    },
+    {
+      "source_id": 514,
+      "extraction_id": 2819,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 513
+    },
+    {
+      "source_id": 515,
+      "extraction_id": 2821,
+      "locator": "table:13:header:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 552
+    },
+    {
+      "source_id": 515,
+      "extraction_id": 2822,
+      "locator": "table:14:header:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 552
+    },
+    {
+      "source_id": 530,
+      "extraction_id": 2866,
+      "locator": "sheet:单点数据 :header:2",
+      "import_status": "IMPORTED",
+      "survey_version_id": 551
+    },
+    {
+      "source_id": 538,
+      "extraction_id": 2895,
+      "locator": "SURVEY LIST",
+      "import_status": "IMPORTED",
+      "survey_version_id": 543
+    },
+    {
+      "source_id": 539,
+      "extraction_id": 2896,
+      "locator": "SURVEY LIST",
+      "import_status": "IMPORTED",
+      "survey_version_id": 544
+    },
+    {
+      "source_id": 540,
+      "extraction_id": 2897,
+      "locator": "SURVEY LIST",
+      "import_status": "IMPORTED",
+      "survey_version_id": 545
+    },
+    {
+      "source_id": 541,
+      "extraction_id": 2898,
+      "locator": "SURVEY LIST",
+      "import_status": "IMPORTED",
+      "survey_version_id": 546
+    },
+    {
+      "source_id": 542,
+      "extraction_id": 2899,
+      "locator": "compass:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 547
+    },
+    {
+      "source_id": 543,
+      "extraction_id": 2900,
+      "locator": "SURVEY LIST",
+      "import_status": "IMPORTED",
+      "survey_version_id": 548
+    },
+    {
+      "source_id": 544,
+      "extraction_id": 2901,
+      "locator": "compass:planned_survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 549
+    },
+    {
+      "source_id": 545,
+      "extraction_id": 2902,
+      "locator": "compass:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 550
+    },
+    {
+      "source_id": 551,
+      "extraction_id": 2903,
+      "locator": "xml:trajectory:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 553
+    },
+    {
+      "source_id": 552,
+      "extraction_id": 2904,
+      "locator": "text:header:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 554
+    },
+    {
+      "source_id": 553,
+      "extraction_id": 2905,
+      "locator": "sheet:轨迹数据:header:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 555
+    },
+    {
+      "source_id": 554,
+      "extraction_id": 2906,
+      "locator": "xml:trajectory:1",
+      "import_status": "IMPORTED",
+      "survey_version_id": 556
+    },
+    {
+      "source_id": 555,
+      "extraction_id": 2907,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 557
+    },
+    {
+      "source_id": 556,
+      "extraction_id": 2908,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 558
+    },
+    {
+      "source_id": 557,
+      "extraction_id": 2909,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 559
+    },
+    {
+      "source_id": 558,
+      "extraction_id": 2910,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 560
+    },
+    {
+      "source_id": 559,
+      "extraction_id": 2911,
+      "locator": "exchange:survey",
+      "import_status": "IMPORTED",
+      "survey_version_id": 561
+    }
+  ],
+  "heads": [
+    {
+      "field_id": 18,
+      "wellbore_id": 245,
+      "node_type": "SURVEY",
+      "business_head": 513,
+      "trajectory_head": 513,
+      "revision_id": 487,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 246,
+      "node_type": "SURVEY",
+      "business_head": 514,
+      "trajectory_head": 514,
+      "revision_id": 488,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 247,
+      "node_type": "SURVEY",
+      "business_head": 515,
+      "trajectory_head": 515,
+      "revision_id": 489,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 248,
+      "node_type": "SURVEY",
+      "business_head": 516,
+      "trajectory_head": 516,
+      "revision_id": 490,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 19,
+      "wellbore_id": 249,
+      "node_type": "SURVEY",
+      "business_head": 517,
+      "trajectory_head": 517,
+      "revision_id": 491,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 19,
+      "wellbore_id": 250,
+      "node_type": "SURVEY",
+      "business_head": 518,
+      "trajectory_head": 518,
+      "revision_id": 492,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 19,
+      "wellbore_id": 251,
+      "node_type": "SURVEY",
+      "business_head": 519,
+      "trajectory_head": 519,
+      "revision_id": 493,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 19,
+      "wellbore_id": 252,
+      "node_type": "SURVEY",
+      "business_head": 520,
+      "trajectory_head": 520,
+      "revision_id": 494,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 253,
+      "node_type": "SURVEY",
+      "business_head": 522,
+      "trajectory_head": 522,
+      "revision_id": 496,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 254,
+      "node_type": "SURVEY",
+      "business_head": 523,
+      "trajectory_head": 523,
+      "revision_id": 497,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 255,
+      "node_type": "SURVEY",
+      "business_head": 524,
+      "trajectory_head": 524,
+      "revision_id": 498,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 256,
+      "node_type": "SURVEY",
+      "business_head": 525,
+      "trajectory_head": 525,
+      "revision_id": 499,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 257,
+      "node_type": "SURVEY",
+      "business_head": 526,
+      "trajectory_head": 526,
+      "revision_id": 500,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 258,
+      "node_type": "SURVEY",
+      "business_head": 527,
+      "trajectory_head": 527,
+      "revision_id": 501,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 259,
+      "node_type": "SURVEY",
+      "business_head": 528,
+      "trajectory_head": 528,
+      "revision_id": 502,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 260,
+      "node_type": "SURVEY",
+      "business_head": 529,
+      "trajectory_head": 529,
+      "revision_id": 503,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 261,
+      "node_type": "SURVEY",
+      "business_head": 530,
+      "trajectory_head": 530,
+      "revision_id": 504,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 262,
+      "node_type": "SURVEY",
+      "business_head": 531,
+      "trajectory_head": 531,
+      "revision_id": 505,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 263,
+      "node_type": "SURVEY",
+      "business_head": 532,
+      "trajectory_head": 532,
+      "revision_id": 506,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 264,
+      "node_type": "SURVEY",
+      "business_head": 533,
+      "trajectory_head": 533,
+      "revision_id": 507,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 265,
+      "node_type": "SURVEY",
+      "business_head": 534,
+      "trajectory_head": 534,
+      "revision_id": 508,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 266,
+      "node_type": "SURVEY",
+      "business_head": 535,
+      "trajectory_head": 535,
+      "revision_id": 509,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 267,
+      "node_type": "SURVEY",
+      "business_head": 536,
+      "trajectory_head": 536,
+      "revision_id": 510,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 268,
+      "node_type": "SURVEY",
+      "business_head": 537,
+      "trajectory_head": 537,
+      "revision_id": 511,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 270,
+      "node_type": "PLAN",
+      "business_head": 540,
+      "trajectory_head": 540,
+      "revision_id": 514,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 271,
+      "node_type": "PLAN",
+      "business_head": 472,
+      "trajectory_head": 472,
+      "revision_id": 446,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 271,
+      "node_type": "SURVEY",
+      "business_head": 473,
+      "trajectory_head": 473,
+      "revision_id": 447,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 20,
+      "wellbore_id": 272,
+      "node_type": "SURVEY",
+      "business_head": 466,
+      "trajectory_head": 466,
+      "revision_id": 440,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 21,
+      "wellbore_id": 273,
+      "node_type": "SURVEY",
+      "business_head": 467,
+      "trajectory_head": 467,
+      "revision_id": 441,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 21,
+      "wellbore_id": 274,
+      "node_type": "SURVEY",
+      "business_head": 468,
+      "trajectory_head": 468,
+      "revision_id": 442,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 21,
+      "wellbore_id": 275,
+      "node_type": "SURVEY",
+      "business_head": 469,
+      "trajectory_head": 469,
+      "revision_id": 443,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 276,
+      "node_type": "SURVEY",
+      "business_head": 476,
+      "trajectory_head": 476,
+      "revision_id": 479,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 277,
+      "node_type": "SURVEY",
+      "business_head": 478,
+      "trajectory_head": 478,
+      "revision_id": 480,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 278,
+      "node_type": "SURVEY",
+      "business_head": 480,
+      "trajectory_head": 480,
+      "revision_id": 481,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 279,
+      "node_type": "SURVEY",
+      "business_head": 482,
+      "trajectory_head": 482,
+      "revision_id": 482,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 280,
+      "node_type": "SURVEY",
+      "business_head": 484,
+      "trajectory_head": 484,
+      "revision_id": 483,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 281,
+      "node_type": "SURVEY",
+      "business_head": 486,
+      "trajectory_head": 486,
+      "revision_id": 484,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 282,
+      "node_type": "SURVEY",
+      "business_head": 488,
+      "trajectory_head": 488,
+      "revision_id": 485,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 284,
+      "node_type": "SURVEY",
+      "business_head": 497,
+      "trajectory_head": 497,
+      "revision_id": 464,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 285,
+      "node_type": "SURVEY",
+      "business_head": 499,
+      "trajectory_head": 499,
+      "revision_id": 466,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 286,
+      "node_type": "SURVEY",
+      "business_head": 501,
+      "trajectory_head": 501,
+      "revision_id": 468,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 287,
+      "node_type": "SURVEY",
+      "business_head": 503,
+      "trajectory_head": 503,
+      "revision_id": 470,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 288,
+      "node_type": "SURVEY",
+      "business_head": 505,
+      "trajectory_head": 505,
+      "revision_id": 472,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 289,
+      "node_type": "SURVEY",
+      "business_head": 507,
+      "trajectory_head": 507,
+      "revision_id": 474,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 290,
+      "node_type": "SURVEY",
+      "business_head": 509,
+      "trajectory_head": 509,
+      "revision_id": 476,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 291,
+      "node_type": "SURVEY",
+      "business_head": 511,
+      "trajectory_head": 511,
+      "revision_id": 478,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 292,
+      "node_type": "SURVEY",
+      "business_head": 512,
+      "trajectory_head": 512,
+      "revision_id": 486,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 293,
+      "node_type": "SURVEY",
+      "business_head": 521,
+      "trajectory_head": 521,
+      "revision_id": 495,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 294,
+      "node_type": "SURVEY",
+      "business_head": 543,
+      "trajectory_head": 543,
+      "revision_id": 515,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 295,
+      "node_type": "SURVEY",
+      "business_head": 544,
+      "trajectory_head": 544,
+      "revision_id": 516,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 296,
+      "node_type": "SURVEY",
+      "business_head": 545,
+      "trajectory_head": 545,
+      "revision_id": 517,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 297,
+      "node_type": "SURVEY",
+      "business_head": 546,
+      "trajectory_head": 546,
+      "revision_id": 518,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 298,
+      "node_type": "SURVEY",
+      "business_head": 547,
+      "trajectory_head": 547,
+      "revision_id": 519,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 300,
+      "node_type": "PLAN",
+      "business_head": 548,
+      "trajectory_head": 548,
+      "revision_id": 520,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 301,
+      "node_type": "PLAN",
+      "business_head": 549,
+      "trajectory_head": 549,
+      "revision_id": 521,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 302,
+      "node_type": "SURVEY",
+      "business_head": 550,
+      "trajectory_head": 550,
+      "revision_id": 522,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 308,
+      "node_type": "SURVEY",
+      "business_head": 551,
+      "trajectory_head": 551,
+      "revision_id": 523,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 309,
+      "node_type": "PLAN",
+      "business_head": 552,
+      "trajectory_head": 552,
+      "revision_id": 524,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 310,
+      "node_type": "SURVEY",
+      "business_head": 553,
+      "trajectory_head": 553,
+      "revision_id": 525,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 311,
+      "node_type": "SURVEY",
+      "business_head": 554,
+      "trajectory_head": 554,
+      "revision_id": 526,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 312,
+      "node_type": "SURVEY",
+      "business_head": 555,
+      "trajectory_head": 555,
+      "revision_id": 527,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 313,
+      "node_type": "SURVEY",
+      "business_head": 556,
+      "trajectory_head": 556,
+      "revision_id": 528,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 314,
+      "node_type": "SURVEY",
+      "business_head": 557,
+      "trajectory_head": 557,
+      "revision_id": 529,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 315,
+      "node_type": "SURVEY",
+      "business_head": 558,
+      "trajectory_head": 558,
+      "revision_id": 530,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 316,
+      "node_type": "SURVEY",
+      "business_head": 559,
+      "trajectory_head": 559,
+      "revision_id": 531,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 317,
+      "node_type": "SURVEY",
+      "business_head": 560,
+      "trajectory_head": 560,
+      "revision_id": 532,
+      "usage_state": "ACTIVE"
+    },
+    {
+      "field_id": 18,
+      "wellbore_id": 318,
+      "node_type": "SURVEY",
+      "business_head": 561,
+      "trajectory_head": 561,
+      "revision_id": 533,
+      "usage_state": "ACTIVE"
+    }
+  ],
+  "measurements": [],
+  "original_xlsx_download_identical": true
+}

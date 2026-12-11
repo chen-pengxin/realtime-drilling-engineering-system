@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-09",
+  "scope": "unit tests only",
+  "java": {
+    "suite_count": 10,
+    "test_count": 45,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suite_runtime_seconds_sum": 1.747,
+    "suites": [
+      {
+        "suite": "CollisionTimingTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.031
+      },
+      {
+        "suite": "AutomationDispatchTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.05
+      },
+      {
+        "suite": "AutomationNewNeighborTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.249
+      },
+      {
+        "suite": "AutomationPolicyTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.031
+      },
+      {
+        "suite": "AutomationTriggersTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.014
+      },
+      {
+        "suite": "AlarmEvaluationRangeTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.304
+      },
+      {
+        "suite": "CollisionAlarmPersistenceTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.379
+      },
+      {
+        "suite": "CollisionResultStorageTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.615
+      },
+      {
+        "suite": "CollisionSelectionScopeTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.061
+      },
+      {
+        "suite": "RealtimeDataVersionsTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.013
+      }
+    ]
+  },
+  "python": {
+    "test_files": [
+      "tests/test_alarm_checkpoints.py",
+      "tests/test_collision_incremental_latency.py"
+    ],
+    "test_count": 8,
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0
+  },
+  "limits": {
+    "fifty_neighbor_refresh_samples": 0,
+    "alarm_popup_response_samples": 0,
+    "browser_screenshot_captured": false
+  }
+}

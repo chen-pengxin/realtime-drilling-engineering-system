@@ -1,0 +1,6 @@
+[
+  {
+    "job_id": 655,
+    "error": "PreparedStatementCallback; uncategorized SQLException for SQL [SELECT x.wellbore_id,b.engineering_status,w.status,h.trajectory_kind,CASE WHEN h.trajectory_kind='DESIGN' THEN h.survey_version_id ELSE NULL END AS design_version,t.quality_status,t.reference_json FROM drilling_field_wellbore x JOIN drilling_wellbore b ON b.wellbore_id=x.wellbore_id JOIN drilling_well w ON w.well_id=b.well_id LEFT JOIN drilling_trajectory_head h ON h.wellbore_id=b.wellbore_id LEFT JOIN drilling_trajectory_version t ON t.survey_version_id=h.survey_version_id WHERE x.field_id=? ORDER BY x.wellbore_id,h.trajectory_kind]; SQL state [HY001]; error code [1038]; Out of sort memory, consider increasing server sort buffer size"
+  }
+]

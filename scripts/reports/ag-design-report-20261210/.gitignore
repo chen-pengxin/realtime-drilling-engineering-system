@@ -1,0 +1,4 @@
+node_modules
+文件检查/
+__pycache__/
+*.inspect.ndjson

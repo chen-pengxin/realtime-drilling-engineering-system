@@ -1,0 +1,30 @@
+{
+  "result": "PASS",
+  "first": {
+    "status": "SUCCEEDED",
+    "version": "attitude-9350a57a208f478ea853bf41aba95414",
+    "parent_hit_rate": 0.6547619047619048,
+    "candidate_hit_rate": 0.7857142857142857,
+    "validation_samples": 84,
+    "chronological_cut_md": 1420.0,
+    "new_observed_through_md": 1780.0,
+    "passed": true,
+    "seconds": 30.835,
+    "update_method": "历史训练井与新增实测样本合并重训，不是旧树续训"
+  },
+  "second": {
+    "status": "SUCCEEDED",
+    "version": "attitude-d4d9bd1c9f824a9293dab166cf7199df",
+    "parent_hit_rate": 0.9880952380952381,
+    "candidate_hit_rate": 1.0,
+    "validation_samples": 84,
+    "chronological_cut_md": 1420.0,
+    "new_observed_through_md": 1780.0,
+    "passed": true,
+    "seconds": 27.643,
+    "update_method": "历史训练井与新增实测样本合并重训，不是旧树续训"
+  },
+  "rollback_active": "att_t2_des_v1",
+  "state_directory": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/.local-runtime/clean-import-prediction-20261129/model-isolation",
+  "business_database_used": false
+}

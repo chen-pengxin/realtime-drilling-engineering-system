@@ -1,0 +1,17 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "java_ready": true,
+  "java_pid": 25849,
+  "artifact_sha256": "09ff78c503a620f4cfe17970cfa79a85fb8304bfb40084b7cb1b0231d637e14d",
+  "protected_unchanged": {
+    "sys_user": true,
+    "sys_role": true,
+    "sys_user_role": true,
+    "sys_role_menu": true,
+    "sys_role_dept": true,
+    "drilling_role_policy": true,
+    "drilling_role_module": true,
+    "drilling_account_policy": true,
+    "drilling_field_member": true
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "file": "01-增斜/实钻轨迹.xlsx",
+    "stations": 1201,
+    "max_numeric_error": 0.0,
+    "sha256": "0e6ec48baf8c9e5899fd7715c016d2a5c6db395e75d577f23b8434e95eb4185f"
+  },
+  {
+    "file": "02-降斜/实钻轨迹.xlsx",
+    "stations": 1201,
+    "max_numeric_error": 0.0,
+    "sha256": "74e78afd58a9fee5edca57a3d66d78c46b0438fe9b0fb4484902020f06f739e1"
+  },
+  {
+    "file": "03-扭方位/实钻轨迹.xlsx",
+    "stations": 1501,
+    "max_numeric_error": 0.0,
+    "sha256": "cde58cd125ad44be8553ea13fe0bd45bfa9807414d90abc486890e25dd974218"
+  },
+  {
+    "file": "04-稳斜微调/实钻轨迹.xlsx",
+    "stations": 1701,
+    "max_numeric_error": 0.0,
+    "sha256": "c40a458de7161987f4b52fe5fda066df058bd257951626f579f1feddd6f40b9d"
+  },
+  {
+    "file": "05-水平微调/实钻轨迹.xlsx",
+    "stations": 5003,
+    "max_numeric_error": 0.0,
+    "sha256": "48ac3085cec579927cf0293bcfa1eca6549f4b8ac55181b7ebcd85903d2bccc8"
+  },
+  {
+    "file": "05-水平微调/配套水平段测试设计.xlsx",
+    "stations": 5503,
+    "max_numeric_error": 0.0,
+    "sha256": "2dac9eaa6079039680993cf6341e854de01ebd4e08130dbea373ead3a4a17f21"
+  },
+  {
+    "file": "06-绕障/实钻轨迹.xlsx",
+    "stations": 1501,
+    "max_numeric_error": 0.0,
+    "sha256": "a1d4052eeca8f5b4ead28a5bb1f5005e069bca35b9c258108d7cd4f2bc13c5b8"
+  },
+  {
+    "file": "06-绕障/障碍邻井实钻.xlsx",
+    "stations": 193,
+    "max_numeric_error": 0.0,
+    "sha256": "311127485e5d98308d30f5dd948cfa859a3cbf2159101c098e461c7f9d7da482"
+  }
+]

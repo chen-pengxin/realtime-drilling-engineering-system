@@ -1,0 +1,1906 @@
+[
+  {
+    "user": 1,
+    "bore": 700000,
+    "records": [
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700000&includeProfiles=false",
+        "ok": true,
+        "ms": 135.40000000596046,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 82.89999999850988,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 96.70000000298023,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700000&includeProfiles=false",
+        "ok": true,
+        "ms": 177.79999999701977,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 51.900000005960464,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 141.30000000447035,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700000&includeProfiles=false",
+        "ok": true,
+        "ms": 143.29999999701977,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 75.10000000149012,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 169.60000000149012,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700000&includeProfiles=false",
+        "ok": true,
+        "ms": 136.5,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 48.79999999701977,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 66,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700000&includeProfiles=false",
+        "ok": true,
+        "ms": 81.19999999552965,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 11.099999994039536,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 37.69999999552965,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700000&includeProfiles=false",
+        "ok": true,
+        "ms": 108.20000000298023,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 21.399999998509884,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 58.30000000447035,
+        "stageCount": 40
+      }
+    ],
+    "sse": {
+      "snapshots": 10,
+      "alarms": 0,
+      "errors": 0
+    }
+  },
+  {
+    "user": 1,
+    "bore": 700000,
+    "records": [
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700000&includeProfiles=false",
+        "ok": true,
+        "ms": 79.39999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 25.599999994039536,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 51.5,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700000&includeProfiles=false",
+        "ok": true,
+        "ms": 117.19999999552965,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 51.19999999552965,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 82.5,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700000&includeProfiles=false",
+        "ok": true,
+        "ms": 182.70000000298023,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 141.80000000447035,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 191.60000000149012,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700000&includeProfiles=false",
+        "ok": true,
+        "ms": 153,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 102.19999999552965,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 127.29999999701977,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700000&includeProfiles=false",
+        "ok": true,
+        "ms": 126.89999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 30.600000001490116,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 51.69999999552965,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700000&includeProfiles=false",
+        "ok": true,
+        "ms": 86.5,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 13.200000002980232,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 43.100000001490116,
+        "stageCount": 40
+      }
+    ],
+    "sse": {
+      "snapshots": 10,
+      "alarms": 0,
+      "errors": 0
+    }
+  },
+  {
+    "user": 2,
+    "bore": 700001,
+    "records": [
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700001&includeProfiles=false",
+        "ok": true,
+        "ms": 140.30000000447035,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 80.30000000447035,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 112.60000000149012,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700001&includeProfiles=false",
+        "ok": true,
+        "ms": 116.10000000149012,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 53.69999999552965,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 85.19999999552965,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700001&includeProfiles=false",
+        "ok": true,
+        "ms": 148.89999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 47.20000000298023,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 61.5,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700001&includeProfiles=false",
+        "ok": true,
+        "ms": 120.69999999552965,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 35.399999998509884,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 65.89999999850988,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700001&includeProfiles=false",
+        "ok": true,
+        "ms": 117.5,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 72.30000000447035,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 77.40000000596046,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700001&includeProfiles=false",
+        "ok": true,
+        "ms": 100.60000000149012,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 18.399999998509884,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 29.700000002980232,
+        "stageCount": 40
+      }
+    ],
+    "sse": {
+      "snapshots": 10,
+      "alarms": 0,
+      "errors": 0
+    }
+  },
+  {
+    "user": 2,
+    "bore": 700001,
+    "records": [
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700001&includeProfiles=false",
+        "ok": true,
+        "ms": 79.29999999701977,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 32.19999999552965,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 53.5,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700001&includeProfiles=false",
+        "ok": true,
+        "ms": 121.79999999701977,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 64,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 86.5,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700001&includeProfiles=false",
+        "ok": true,
+        "ms": 126.20000000298023,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 44,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 73.39999999850988,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700001&includeProfiles=false",
+        "ok": true,
+        "ms": 149.60000000149012,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 25.299999997019768,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 51.099999994039536,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700001&includeProfiles=false",
+        "ok": true,
+        "ms": 106.10000000149012,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 50.100000001490116,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 76.5,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700001&includeProfiles=false",
+        "ok": true,
+        "ms": 106.19999999552965,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 46.099999994039536,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 65.29999999701977,
+        "stageCount": 40
+      }
+    ],
+    "sse": {
+      "snapshots": 10,
+      "alarms": 0,
+      "errors": 0
+    }
+  },
+  {
+    "user": 3,
+    "bore": 700002,
+    "records": [
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700002&includeProfiles=false",
+        "ok": true,
+        "ms": 75.5,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 25.5,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 50.5,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700002&includeProfiles=false",
+        "ok": true,
+        "ms": 126.70000000298023,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 57.20000000298023,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 88.10000000149012,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700002&includeProfiles=false",
+        "ok": true,
+        "ms": 195.5,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 37.399999998509884,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 66.39999999850988,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700002&includeProfiles=false",
+        "ok": true,
+        "ms": 119.60000000149012,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 26,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 62.399999998509884,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700002&includeProfiles=false",
+        "ok": true,
+        "ms": 168.69999999552965,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 72.59999999403954,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 90.39999999850988,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700002&includeProfiles=false",
+        "ok": true,
+        "ms": 106.39999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 17.700000002980232,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 45.70000000298023,
+        "stageCount": 40
+      }
+    ],
+    "sse": {
+      "snapshots": 10,
+      "alarms": 0,
+      "errors": 0
+    }
+  },
+  {
+    "user": 3,
+    "bore": 700002,
+    "records": [
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700002&includeProfiles=false",
+        "ok": true,
+        "ms": 146.59999999403954,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 78.20000000298023,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 107.5,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700002&includeProfiles=false",
+        "ok": true,
+        "ms": 104.80000000447035,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 39.5,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 75.80000000447035,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700002&includeProfiles=false",
+        "ok": true,
+        "ms": 205.59999999403954,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 70.69999999552965,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 146.29999999701977,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700002&includeProfiles=false",
+        "ok": true,
+        "ms": 110.10000000149012,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 31.5,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 107.70000000298023,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700002&includeProfiles=false",
+        "ok": true,
+        "ms": 165.10000000149012,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 61.5,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 72.60000000149012,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700002&includeProfiles=false",
+        "ok": true,
+        "ms": 95.19999999552965,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 28,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 43.600000001490116,
+        "stageCount": 40
+      }
+    ],
+    "sse": {
+      "snapshots": 10,
+      "alarms": 0,
+      "errors": 0
+    }
+  },
+  {
+    "user": 4,
+    "bore": 700003,
+    "records": [
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700003&includeProfiles=false",
+        "ok": true,
+        "ms": 155.10000000149012,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 78.30000000447035,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 111.20000000298023,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700003&includeProfiles=false",
+        "ok": true,
+        "ms": 111.79999999701977,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 36.600000001490116,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 68.29999999701977,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700003&includeProfiles=false",
+        "ok": true,
+        "ms": 123.90000000596046,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 128,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 137.60000000149012,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700003&includeProfiles=false",
+        "ok": true,
+        "ms": 135.39999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 83.29999999701977,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 103.10000000149012,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700003&includeProfiles=false",
+        "ok": true,
+        "ms": 100,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 100.30000000447035,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 63,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700003&includeProfiles=false",
+        "ok": true,
+        "ms": 141.79999999701977,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 114.29999999701977,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 100.29999999701977,
+        "stageCount": 40
+      }
+    ],
+    "sse": {
+      "snapshots": 10,
+      "alarms": 0,
+      "errors": 0
+    }
+  },
+  {
+    "user": 4,
+    "bore": 700003,
+    "records": [
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700003&includeProfiles=false",
+        "ok": true,
+        "ms": 88.70000000298023,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 28.200000002980232,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 50.70000000298023,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700003&includeProfiles=false",
+        "ok": true,
+        "ms": 128.79999999701977,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 48.80000000447035,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 76.5,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700003&includeProfiles=false",
+        "ok": true,
+        "ms": 107.5,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 65.20000000298023,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 113.89999999850988,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700003&includeProfiles=false",
+        "ok": true,
+        "ms": 153.80000000447035,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 108.39999999850988,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 129.89999999850988,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700003&includeProfiles=false",
+        "ok": true,
+        "ms": 108.19999999552965,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 41.70000000298023,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 88.30000000447035,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/latest?wellboreId=700003&includeProfiles=false",
+        "ok": true,
+        "ms": 118.10000000149012,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700000/registry/wellbores",
+        "ok": true,
+        "ms": 127.39999999850988,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700000/automation/status",
+        "ok": true,
+        "ms": 91.89999999850988,
+        "stageCount": 40
+      }
+    ],
+    "sse": {
+      "snapshots": 10,
+      "alarms": 0,
+      "errors": 0
+    }
+  },
+  {
+    "user": 5,
+    "bore": 700004,
+    "records": [
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700004&includeProfiles=false",
+        "ok": true,
+        "ms": 71.5,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 24,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 48.80000000447035,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700004&includeProfiles=false",
+        "ok": true,
+        "ms": 128.5,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 59.20000000298023,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 88.60000000149012,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700004&includeProfiles=false",
+        "ok": true,
+        "ms": 129,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 39.100000001490116,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 88.60000000149012,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700004&includeProfiles=false",
+        "ok": true,
+        "ms": 239.30000000447035,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 32,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 42.100000001490116,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700004&includeProfiles=false",
+        "ok": true,
+        "ms": 83,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 14.600000001490116,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 29.69999999552965,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700004&includeProfiles=false",
+        "ok": true,
+        "ms": 140.19999999552965,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 80.39999999850988,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 95.29999999701977,
+        "stageCount": 40
+      }
+    ],
+    "sse": {
+      "snapshots": 9,
+      "alarms": 0,
+      "errors": 0
+    }
+  },
+  {
+    "user": 5,
+    "bore": 700004,
+    "records": [
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700004&includeProfiles=false",
+        "ok": true,
+        "ms": 146.39999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 78.09999999403954,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 95.79999999701977,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700004&includeProfiles=false",
+        "ok": true,
+        "ms": 106.89999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 37.099999994039536,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 73.39999999850988,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700004&includeProfiles=false",
+        "ok": true,
+        "ms": 236.10000000149012,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 55,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 82.89999999850988,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700004&includeProfiles=false",
+        "ok": true,
+        "ms": 129.60000000149012,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 25.600000001490116,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 42.899999998509884,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700004&includeProfiles=false",
+        "ok": true,
+        "ms": 129.59999999403954,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 32.599999994039536,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 72.29999999701977,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700004&includeProfiles=false",
+        "ok": true,
+        "ms": 72.40000000596046,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 11.200000002980232,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 23.600000001490116,
+        "stageCount": 40
+      }
+    ],
+    "sse": {
+      "snapshots": 9,
+      "alarms": 0,
+      "errors": 0
+    }
+  },
+  {
+    "user": 6,
+    "bore": 700005,
+    "records": [
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700005&includeProfiles=false",
+        "ok": true,
+        "ms": 143,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 80,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 91.20000000298023,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700005&includeProfiles=false",
+        "ok": true,
+        "ms": 105.89999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 39,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 75.5,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700005&includeProfiles=false",
+        "ok": true,
+        "ms": 156.39999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 58.099999994039536,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 87.89999999850988,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700005&includeProfiles=false",
+        "ok": true,
+        "ms": 144.89999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 97.70000000298023,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 72,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700005&includeProfiles=false",
+        "ok": true,
+        "ms": 118.89999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 10.100000001490116,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 66.30000000447035,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700005&includeProfiles=false",
+        "ok": true,
+        "ms": 104.30000000447035,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 25,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 46,
+        "stageCount": 40
+      }
+    ],
+    "sse": {
+      "snapshots": 9,
+      "alarms": 0,
+      "errors": 0
+    }
+  },
+  {
+    "user": 6,
+    "bore": 700005,
+    "records": [
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700005&includeProfiles=false",
+        "ok": true,
+        "ms": 66.59999999403954,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 25.899999998509884,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 48.20000000298023,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700005&includeProfiles=false",
+        "ok": true,
+        "ms": 128.70000000298023,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 59.20000000298023,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 91.10000000149012,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700005&includeProfiles=false",
+        "ok": true,
+        "ms": 177.70000000298023,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 42.79999999701977,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 92.60000000149012,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700005&includeProfiles=false",
+        "ok": true,
+        "ms": 130.39999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 79.39999999850988,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 60.399999998509884,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700005&includeProfiles=false",
+        "ok": true,
+        "ms": 116.39999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 38,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 14.899999998509884,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700005&includeProfiles=false",
+        "ok": true,
+        "ms": 98.39999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 14.899999998509884,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 35.79999999701977,
+        "stageCount": 40
+      }
+    ],
+    "sse": {
+      "snapshots": 9,
+      "alarms": 0,
+      "errors": 0
+    }
+  },
+  {
+    "user": 7,
+    "bore": 700006,
+    "records": [
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700006&includeProfiles=false",
+        "ok": true,
+        "ms": 143.90000000596046,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 78.5,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 90.60000000149012,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700006&includeProfiles=false",
+        "ok": true,
+        "ms": 109.69999999552965,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 40.899999998509884,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 75.29999999701977,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700006&includeProfiles=false",
+        "ok": true,
+        "ms": 130.60000000149012,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 115.10000000149012,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 101.89999999850988,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700006&includeProfiles=false",
+        "ok": true,
+        "ms": 225.70000000298023,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 128.89999999850988,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 110.29999999701977,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700006&includeProfiles=false",
+        "ok": true,
+        "ms": 124.29999999701977,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 21.400000005960464,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 41.20000000298023,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700006&includeProfiles=false",
+        "ok": true,
+        "ms": 85,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 22.299999997019768,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 33.79999999701977,
+        "stageCount": 40
+      }
+    ],
+    "sse": {
+      "snapshots": 9,
+      "alarms": 0,
+      "errors": 0
+    }
+  },
+  {
+    "user": 7,
+    "bore": 700006,
+    "records": [
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700006&includeProfiles=false",
+        "ok": true,
+        "ms": 65.69999999552965,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 23.399999998509884,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 48.69999999552965,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700006&includeProfiles=false",
+        "ok": true,
+        "ms": 134.20000000298023,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 65.10000000149012,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 95.70000000298023,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700006&includeProfiles=false",
+        "ok": true,
+        "ms": 156,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 127.70000000298023,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 93.39999999850988,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700006&includeProfiles=false",
+        "ok": true,
+        "ms": 108.10000000149012,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 111.20000000298023,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 31.600000001490116,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700006&includeProfiles=false",
+        "ok": true,
+        "ms": 209.29999999701977,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 90,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 65,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700006&includeProfiles=false",
+        "ok": true,
+        "ms": 104.89999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 11.799999997019768,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 26.899999998509884,
+        "stageCount": 40
+      }
+    ],
+    "sse": {
+      "snapshots": 9,
+      "alarms": 0,
+      "errors": 0
+    }
+  },
+  {
+    "user": 8,
+    "bore": 700007,
+    "records": [
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700007&includeProfiles=false",
+        "ok": true,
+        "ms": 72.80000000447035,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 26.100000001490116,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 49,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700007&includeProfiles=false",
+        "ok": true,
+        "ms": 120.59999999403954,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 55.099999994039536,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 87.40000000596046,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700007&includeProfiles=false",
+        "ok": true,
+        "ms": 219.40000000596046,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 43.30000000447035,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 71.10000000149012,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700007&includeProfiles=false",
+        "ok": true,
+        "ms": 138.39999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 25.69999999552965,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 55.29999999701977,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700007&includeProfiles=false",
+        "ok": true,
+        "ms": 116.69999999552965,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 46.600000001490116,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 60.100000001490116,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700007&includeProfiles=false",
+        "ok": true,
+        "ms": 113.30000000447035,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 62,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 90.40000000596046,
+        "stageCount": 40
+      }
+    ],
+    "sse": {
+      "snapshots": 9,
+      "alarms": 0,
+      "errors": 0
+    }
+  },
+  {
+    "user": 8,
+    "bore": 700007,
+    "records": [
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700007&includeProfiles=false",
+        "ok": true,
+        "ms": 139.79999999701977,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 78.19999999552965,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 95.19999999552965,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700007&includeProfiles=false",
+        "ok": true,
+        "ms": 112.40000000596046,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 45.80000000447035,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 78.80000000447035,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700007&includeProfiles=false",
+        "ok": true,
+        "ms": 237.5,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 30.899999998509884,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 53.5,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700007&includeProfiles=false",
+        "ok": true,
+        "ms": 90.69999999552965,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 16,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 98.29999999701977,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700007&includeProfiles=false",
+        "ok": true,
+        "ms": 158.39999999850988,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 66.70000000298023,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 124.19999999552965,
+        "stageCount": 40
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/latest?wellboreId=700007&includeProfiles=false",
+        "ok": true,
+        "ms": 71.80000000447035,
+        "stageCount": null
+      },
+      {
+        "url": "/api/drilling/fields/700001/registry/wellbores",
+        "ok": true,
+        "ms": 25.100000001490116,
+        "stageCount": 4
+      },
+      {
+        "url": "/api/drilling/fields/700001/automation/status",
+        "ok": true,
+        "ms": 50.5,
+        "stageCount": 40
+      }
+    ],
+    "sse": {
+      "snapshots": 9,
+      "alarms": 0,
+      "errors": 0
+    }
+  }
+]

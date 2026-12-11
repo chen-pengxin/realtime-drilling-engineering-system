@@ -1,0 +1,14 @@
+{
+  "checked_at": "2026-11-25T15:00:07.144Z",
+  "source": "15_9-19_A_Standard Survey - Geographic.pdf",
+  "pages": 8,
+  "continuous_page_elements": 8,
+  "input_button_jump_2": true,
+  "next_page_3": true,
+  "previous_page_2": true,
+  "enter_jump_3": true,
+  "console_errors": [],
+  "pass": true,
+  "final_visible_page": "3 / 8",
+  "final_visible_page_evidence": "../browser/pdf-page-jump-final.jpg"
+}

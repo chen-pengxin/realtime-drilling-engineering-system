@@ -1,0 +1,63 @@
+{
+  "well": "模拟区块B-井组05-01",
+  "block": "模拟区块B",
+  "category": "稳斜微调",
+  "request_sha256": "f2cebcdeb4880735e20ce7672fba65297e00961fefcdb1d257a9cdead85646a1",
+  "http_status": 200,
+  "wall_seconds": 91.0101934580016,
+  "endpoint": "/api/algorithm/trajectory-plan/solve",
+  "solver": "SLSQP_ECI",
+  "result": {
+    "status": "TIMEOUT",
+    "solver": "SLSQP_ECI",
+    "solver_converged": false,
+    "feasible_solution": false,
+    "stop_reason": "MAX_WAIT_SECONDS",
+    "iteration_limit_reached": false,
+    "function_evaluation_limit_reached": false,
+    "time_limit_reached": true,
+    "max_wait_seconds": 90.0,
+    "total_length": null,
+    "terminal_error": null,
+    "target_error": null,
+    "iterations": 0,
+    "constraint_violations": [
+      "再规划已达到 89.9933 秒最大等待时间，计算已终止；算法未在等待时间内返回结果。"
+    ],
+    "trajectory": [],
+    "segments": [],
+    "collision_evaluation": null,
+    "solver_metadata": {
+      "actual_solver": "SLSQP_ECI",
+      "engine": "well_control_iscwsa",
+      "report": {
+        "status": "max_wait_seconds"
+      },
+      "constraint_audit": {
+        "feasible": false
+      }
+    },
+    "failure_reason": "MAX_WAIT_SECONDS",
+    "timing": {
+      "algorithm_total_seconds": 90.98967908299528,
+      "total_seconds": 90.98967908299528,
+      "execution_total_seconds": 90.98967908299528
+    },
+    "execution": {
+      "timeout_seconds": 90.0,
+      "elapsed_seconds": 90.98967908299528,
+      "execution_total_seconds": 90.98967908299528,
+      "scope": "算法进程启动、可行解构造、优化、最终核算、防碰复核及结果返回"
+    },
+    "scene_audit": {
+      "scene": "DEVIATION",
+      "requires_adjustment": true,
+      "assessment_basis": "VERIFIED_CURRENT_MEASUREMENT",
+      "reason": "当前实钻首次风险测点已通过独立核验",
+      "source_segment": 3,
+      "current_md": 1434.7003314944884,
+      "selected_scene": "DEVIATION",
+      "selection": "TRIGGER"
+    }
+  }
+}

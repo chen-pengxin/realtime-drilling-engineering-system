@@ -1,0 +1,63 @@
+{
+  "deleted": {
+    "drilling_center_snapshot": 1,
+    "anti_collision_task_well": 10,
+    "anti_collision_result": 9,
+    "anti_collision_task": 1,
+    "drilling_automation_job": 2,
+    "drilling_automation_pending": 0,
+    "drilling_automation_event": 1,
+    "drilling_system_audit": 2
+  },
+  "remaining": {
+    "anti_collision_task": 0,
+    "anti_collision_result": 0,
+    "anti_collision_task_well": 0,
+    "drilling_center_snapshot": 0,
+    "drilling_automation_job": 0,
+    "drilling_automation_event": 0,
+    "drilling_automation_pending": 0,
+    "drilling_system_audit": 0
+  },
+  "sourceDataUnchanged": true,
+  "protectedBefore": {
+    "wellbores": {
+      "count": 407,
+      "sha256": "cc3ceb59feee1f1a4d98a7adc0d0120635f7643f172d166daf68d65dbeb4cc80"
+    },
+    "trajectory_heads": {
+      "count": 694,
+      "sha256": "686d9c527ec54ceb6b6bb697f33f6eaa2180f5f85b3cc1dc25fbe6c59ea61946"
+    },
+    "stations_count": {
+      "count": 1,
+      "sha256": "4cb9e27bcd95b320220a68cd90aaf5f130948c76f1a7085b66990968f9bfb3c5"
+    },
+    "neighbors": {
+      "count": 433,
+      "sha256": "3662690e9f95667a112e139a479de23502d8e8bf6b3d3a7ee1a38784e0698bc4"
+    }
+  },
+  "protectedAfter": {
+    "wellbores": {
+      "count": 407,
+      "sha256": "cc3ceb59feee1f1a4d98a7adc0d0120635f7643f172d166daf68d65dbeb4cc80"
+    },
+    "trajectory_heads": {
+      "count": 694,
+      "sha256": "686d9c527ec54ceb6b6bb697f33f6eaa2180f5f85b3cc1dc25fbe6c59ea61946"
+    },
+    "stations_count": {
+      "count": 1,
+      "sha256": "4cb9e27bcd95b320220a68cd90aaf5f130948c76f1a7085b66990968f9bfb3c5"
+    },
+    "neighbors": {
+      "count": 433,
+      "sha256": "3662690e9f95667a112e139a479de23502d8e8bf6b3d3a7ee1a38784e0698bc4"
+    }
+  },
+  "triggerStateRestored": true,
+  "draftUnchanged": true,
+  "alarmsUnchanged": true,
+  "profileBlockKeysUnchanged": true
+}

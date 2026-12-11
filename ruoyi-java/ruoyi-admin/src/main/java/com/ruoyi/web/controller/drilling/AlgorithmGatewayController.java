@@ -250,7 +250,7 @@ public class AlgorithmGatewayController
     @FunctionalInterface
     private interface RealtimeSender { ResponseEntity<byte[]> send(byte[] body) throws IOException, InterruptedException; }
 
-    private record RealtimeInputCounts(int invalid, int duplicates, int late) {}
+    private record RealtimeInputCounts(int invalid, int duplicates, int late, int alignmentSamples, double timestampSkewMs) {}
 
     /** Internal connector worker entry; callers enforce connector/wellGroupId authorization first. */
     public Map<String,Object> ingestConnectorBatch(Map<String,Object> payload, String actor) throws IOException, InterruptedException {
@@ -340,6 +340,8 @@ public class AlgorithmGatewayController
         result.put("duplicate_events", number(result.get("duplicates"), 0.0) + inputCounts.duplicates());
         result.put("gateway_invalid_count", inputCounts.invalid());
         result.put("gateway_out_of_order_count",inputCounts.late());
+        result.put("timestamp_alignment_samples",number(result.get("timestamp_alignment_samples"),0)+inputCounts.alignmentSamples());
+        if(inputCounts.alignmentSamples()>0)result.put("timestamp_skew_ms",Math.max(number(result.get("timestamp_skew_ms"),0),inputCounts.timestampSkewMs()));
         result.put("persisted_survey_version_id", committedVersion);
         result.put("persistence_status", accepted.isEmpty() ? "BUFFERED" :
                 committedVersion == null ? "NO_NEW_STATIONS" : "COMMITTED");
@@ -397,7 +399,7 @@ public class AlgorithmGatewayController
         var payload=new LinkedHashMap<String,Object>();
         payload.put("well_group_id",wellGroupId);payload.put("reference_well_id",plan.get("well_id"));payload.put("reference_survey_version_id",referenceId);
         payload.put("reference",reference);payload.put("neighbors",neighbors);payload.put("step",value(defaults,"scanStep",1.0));
-        payload.put("error_model",errorModel(defaults));payload.put("thresholds",collisionThresholds(defaults));payload.put("start_md",start);
+        payload.put("error_model",TaskCalculationSettings.errorModel(errorModel(defaults),constraints));payload.put("thresholds",collisionThresholds(defaults));payload.put("start_md",start);
         payload.put("screening",NeighborSelectionPolicy.screeningSettings(defaults));
         var collision=nativeEngine.json("/trajectory-plan/collision-review",payload);
         collision.put("audit_source","已存规划轨迹及已存邻井版本，按当前确认的工程防碰口径补算");
@@ -1196,7 +1198,23 @@ public class AlgorithmGatewayController
         int invalidCount = 0;
         int duplicates = 0;
         int lateCount = 0;
-        if (!(rawEvents instanceof List<?> events)) return new RealtimeInputCounts(0, 0, 0);
+        if (!(rawEvents instanceof List<?> events)) return new RealtimeInputCounts(0, 0, 0, 0, 0);
+        var alignment=new RealtimeTimestampAlignment();
+        var timedDepths=new ArrayList<Double>();
+        for(Object raw:events)if(raw instanceof Map<?,?> row&&row.get("timestamp")!=null){
+            try{double md=eventNumber(stringMap(row),"md","measured_depth","measuredDepth");if(Double.isFinite(md))timedDepths.add(md);}catch(IllegalArgumentException ignored){}
+        }
+        if(!timedDepths.isEmpty()){
+            // Serialize admission so a concurrent source sees the durable pending batch.
+            lockWell(wellId);
+            double from=Collections.min(timedDepths)-1e-6,to=Collections.max(timedDepths)+1e-6;
+            for(var row:jdbc.queryForList("SELECT source_name,md,observed_at FROM drilling_mwd_measurement WHERE well_group_id=? AND wellbore_id=? AND md BETWEEN ? AND ? AND observed_at IS NOT NULL AND source_name<>?",wellGroupId,payload.get("wellbore_id"),from,to,source))
+                alignment.seed(String.valueOf(row.get("source_name")),number(row.get("md"),0),row.get("observed_at"));
+            for(var row:jdbc.queryForList("SELECT source_name,raw_event_json FROM drilling_realtime_ingest_event WHERE well_group_id=? AND well_id=? AND source_name<>? AND source_name LIKE ? AND status IN ('PENDING','READY','COMMITTED') AND (COALESCE(JSON_EXTRACT(raw_event_json,'$.md'),JSON_EXTRACT(raw_event_json,'$.measured_depth'),JSON_EXTRACT(raw_event_json,'$.measuredDepth'))+0) BETWEEN ? AND ?",wellGroupId,wellId,source,"%:wellbore:"+payload.get("wellbore_id"),from,to)){
+                var event=SourceRegistryController.obj(row.get("raw_event_json"));
+                try{alignment.seed(String.valueOf(row.get("source_name")),eventNumber(event,"md","measured_depth","measuredDepth"),event.get("timestamp"));}catch(IllegalArgumentException ignored){}
+            }
+        }
         // The live trajectory is append-only. Disorder is quarantined before normalization,
         // including disorder inside one delivery; sorting must not silently publish it.
         Double newestMd=jdbc.queryForObject("SELECT MAX(v.max_md) FROM drilling_trajectory_head h JOIN drilling_trajectory_version v ON v.survey_version_id=h.survey_version_id WHERE h.wellbore_id=? AND h.trajectory_kind='ACTUAL'",Double.class,payload.get("wellbore_id"));
@@ -1229,6 +1247,7 @@ public class AlgorithmGatewayController
                     if(event.get(field)!=null)eventNumber(event,field);
                 if (md < 0 || inclination < 0 || inclination > 180 || azimuth < 0 || azimuth >= 360)
                     throw new IllegalArgumentException("非法测点：测深="+md+" m（应≥0），井斜角="+inclination+"°（应为0～180），方位角="+azimuth+"°（应为0～360且不含360）");
+                alignment.check(source,md,event.get("timestamp"));
             } catch (IllegalArgumentException ex) {
                 String type=missingRealtimeFields(event).isEmpty()?"INVALID":"MISSING";
                 realtimeIssue(wellGroupId,wellId,optionalLong(payload.get("wellbore_id")),type,type+":"+source+":"+JSON.toJSONString(event),event,type.equals("MISSING")?"缺少必填字段："+String.join("、",missingRealtimeFields(event)):ex.getMessage(),"已自动隔离该记录，保留原始报文及异常标注；未提交正式测点，未自动补值");
@@ -1258,7 +1277,7 @@ public class AlgorithmGatewayController
                 realtimeIssue(wellGroupId,wellId,optionalLong(payload.get("wellbore_id")),"DUPLICATE","DUPLICATE:"+source+":"+key,event,"事件键重复："+key,"已自动隔离重复输入并标注，保留首条记录，未重复写入正式测点");
             }
         }
-        return new RealtimeInputCounts(invalidCount, duplicates, lateCount);
+        return new RealtimeInputCounts(invalidCount, duplicates, lateCount,alignment.samples(),alignment.maxSkewMs());
     }
 
     private void markRealtimeRejectedEvents(Map<String, Object> result, Long wellGroupId, Long wellId,
@@ -1766,10 +1785,7 @@ public class AlgorithmGatewayController
             Set<String> globalBounds=Set.of("max_dogleg_deg_per_30m","min_dogleg_deg_per_30m","min_segment_length","max_segment_length");
             for(String[] keys:new String[][]{{"sliding_curvature_deg_per_30m","slidingCurvatureDegPer30m"},{"composite_curvature_deg_per_30m","compositeCurvatureDegPer30m"},{"solver","solver"},{"max_dogleg_deg_per_30m","maxDoglegDegPer30m"},{"min_dogleg_deg_per_30m","minDoglegDegPer30m"},{"min_segment_length","minSegmentLength"},{"max_segment_length","maxSegmentLength"},{"max_toolface_change_deg","maxToolfaceChangeDeg"},{"minimum_sf","minimumSf"},{"target_tolerance_m","targetToleranceM"},{"max_iterations","maxIterations"}})
                 if(!(perSegment&&globalBounds.contains(keys[0]))&&p.get(keys[1])!=null)payload.putIfAbsent(keys[0],p.get(keys[1]));
-            // SF is an engineering-wide planning threshold.  A stale task
-            // draft must not override the confirmed engineering configuration.
-            if (p.get("minimumSf") != null)
-                payload.put("minimum_sf", p.get("minimumSf"));
+            if(payload.containsKey("minimum_sf"))TaskCalculationSettings.positive(payload.get("minimum_sf"),"SF下限");
             Map<String,Object> nativeOptions = new LinkedHashMap<>();
             Object configuredOptions=p.get("nativeOptions");
             if(configuredOptions instanceof Map<?,?> configured) configured.forEach((k,v)->nativeOptions.put(String.valueOf(k),v));
@@ -1808,10 +1824,12 @@ public class AlgorithmGatewayController
             if(!payload.containsKey("max_azimuth_rate_deg_per_30m"))payload.put("max_azimuth_rate_deg_per_30m",p.get("maxAzimuthRateDegPer30m"));
             payload.remove("segment_count");
             payload.put("collision_constraint","SEPARATION_FACTOR_AND_CENTER_DISTANCE");
-            // The centre-distance limit is a engineering-wide rule,
-            // paired with the SF threshold in the same planning request.
             if (nativeOptions.get("centerline_min_distance_m") != null)
-                payload.put("centerline_min_distance_m", nativeOptions.get("centerline_min_distance_m"));
+                payload.putIfAbsent("centerline_min_distance_m", nativeOptions.get("centerline_min_distance_m"));
+            if(payload.containsKey("centerline_min_distance_m")){
+                TaskCalculationSettings.positive(payload.get("centerline_min_distance_m"),"最小中心距");
+                nativeOptions.put("centerline_min_distance_m",payload.get("centerline_min_distance_m"));
+            }
             // Keep the outer worker deadline aligned with the configured
             // patience window. Convergence and iteration/function limits are
             // handled by the native engine before this deadline.
@@ -1821,7 +1839,7 @@ public class AlgorithmGatewayController
         putStageTiming(stageTiming, "request_policy_merge_seconds", stage);
         stage = System.nanoTime();
         // Confirmed wellGroupId error budgets cannot be silently overridden by a task request.
-        payload.put("error_model",errorModel(defaults));
+        payload.put("error_model",TaskCalculationSettings.errorModel(errorModel(defaults),payload));
         trajectoryInputs.bind(path,payload,defaults);
         if("/trajectory-plan/solve".equals(path)&&payload.get("alarm_id")!=null){
             var state=replanningProcessing.state(requiredLong(payload,"well_group_id"),requiredLong(payload,"wellbore_id"),requiredLong(payload,"alarm_id"));

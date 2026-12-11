@@ -32,7 +32,7 @@ def audit_result(result,c):
     di,da=rates(np.array([r['md'] for r in rows]),np.array([r['inclination'] for r in rows]),np.array([r['azimuth'] for r in rows]))
     failures=[]
     for name,values,limit in [('井斜变化率',di,c.max_inclination_rate_deg_per_30m),('方位变化率',da,c.max_azimuth_rate_deg_per_30m)]:
-        if limit is not None and values.max()>limit+1e-5:failures.append(name+'超过场景上限')
+        if limit is not None and values.max()>limit+1e-5:failures.append(f'{name}超过场景上限（实际 {values.max():.6g} °/30m，上限 {limit:g} °/30m）')
     result['rate_audit']={'maximum_inclination_rate_deg_per_30m':float(di.max()),'maximum_azimuth_rate_deg_per_30m':float(da.max()),'inclination_limit':c.max_inclination_rate_deg_per_30m,'azimuth_limit':c.max_azimuth_rate_deg_per_30m,'passed':not failures}
     if failures:
         result.update(status='INFEASIBLE',feasible_solution=False,solver_converged=False)

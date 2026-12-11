@@ -1,0 +1,330 @@
+{
+  "ten_parallel_seconds": 0.823,
+  "all_results_equal_serial": true,
+  "serial": [
+    {
+      "name": "01-测斜数据.docx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        81
+      ],
+      "seconds": 0.04,
+      "result_sha256": "e3a2da100b482e194ccdea1ee2c8f3e4be85a39bf3bebeed1d52a668603bf6df"
+    },
+    {
+      "name": "02-测斜数据.docx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        81
+      ],
+      "seconds": 0.021,
+      "result_sha256": "0ce77eb8057c70e97dca0788940914bcd85193b9f86ea7575a80744e8139a32e"
+    },
+    {
+      "name": "03-测斜数据.docx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        81
+      ],
+      "seconds": 0.021,
+      "result_sha256": "6d712a4a842bd154a79edb6351601436e510532e824b558ff9b35c8f848ac05c"
+    },
+    {
+      "name": "04-测斜数据.docx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        81
+      ],
+      "seconds": 0.019,
+      "result_sha256": "a11e3b4f9575791e5e5025188643fa83a5ae05f830fbb07f916be7be9132cdf5"
+    },
+    {
+      "name": "05-测斜数据.doc",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        81
+      ],
+      "seconds": 0.298,
+      "result_sha256": "b12dde48b111164303fe702c805e7347e06bf6107d3eedcf0d571fcf50742f99"
+    },
+    {
+      "name": "06-测斜数据.doc",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        81
+      ],
+      "seconds": 0.233,
+      "result_sha256": "33871f16e466e60ae4c26665c37a5befa43508ae4c8910127577615352e010f4"
+    },
+    {
+      "name": "07-测斜数据.xlsx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        101
+      ],
+      "seconds": 0.016,
+      "result_sha256": "14832f109e9683a450a5a36e07fc9636e2c3e8cbad2d2347922e7f583d8c7f4c"
+    },
+    {
+      "name": "08-测斜数据.xlsx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        101
+      ],
+      "seconds": 0.018,
+      "result_sha256": "a75f911c3fa799cb7c81666c9bf95b554fd403b19c0b6ef5bf444ce2a91756fc"
+    },
+    {
+      "name": "09-测斜数据.csv",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        101
+      ],
+      "seconds": 0.01,
+      "result_sha256": "5b74a11de5f732db361046ca6bd0deac5503ed90ca64daa3603d480d7b1e9059"
+    },
+    {
+      "name": "10-测斜数据.csv",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        101
+      ],
+      "seconds": 0.01,
+      "result_sha256": "aaa4ca5e1827e1960c667252daa9b56f34606050187c21aece00700d04fe3737"
+    }
+  ],
+  "parallel": [
+    {
+      "name": "01-测斜数据.docx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        81
+      ],
+      "seconds": 0.023,
+      "result_sha256": "e3a2da100b482e194ccdea1ee2c8f3e4be85a39bf3bebeed1d52a668603bf6df"
+    },
+    {
+      "name": "02-测斜数据.docx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        81
+      ],
+      "seconds": 0.049,
+      "result_sha256": "0ce77eb8057c70e97dca0788940914bcd85193b9f86ea7575a80744e8139a32e"
+    },
+    {
+      "name": "03-测斜数据.docx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        81
+      ],
+      "seconds": 0.048,
+      "result_sha256": "6d712a4a842bd154a79edb6351601436e510532e824b558ff9b35c8f848ac05c"
+    },
+    {
+      "name": "04-测斜数据.docx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        81
+      ],
+      "seconds": 0.077,
+      "result_sha256": "a11e3b4f9575791e5e5025188643fa83a5ae05f830fbb07f916be7be9132cdf5"
+    },
+    {
+      "name": "05-测斜数据.doc",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        81
+      ],
+      "seconds": 0.256,
+      "result_sha256": "b12dde48b111164303fe702c805e7347e06bf6107d3eedcf0d571fcf50742f99"
+    },
+    {
+      "name": "06-测斜数据.doc",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        81
+      ],
+      "seconds": 0.287,
+      "result_sha256": "33871f16e466e60ae4c26665c37a5befa43508ae4c8910127577615352e010f4"
+    },
+    {
+      "name": "07-测斜数据.xlsx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        101
+      ],
+      "seconds": 0.022,
+      "result_sha256": "14832f109e9683a450a5a36e07fc9636e2c3e8cbad2d2347922e7f583d8c7f4c"
+    },
+    {
+      "name": "08-测斜数据.xlsx",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        101
+      ],
+      "seconds": 0.276,
+      "result_sha256": "a75f911c3fa799cb7c81666c9bf95b554fd403b19c0b6ef5bf444ce2a91756fc"
+    },
+    {
+      "name": "09-测斜数据.csv",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        101
+      ],
+      "seconds": 0.781,
+      "result_sha256": "5b74a11de5f732db361046ca6bd0deac5503ed90ca64daa3603d480d7b1e9059"
+    },
+    {
+      "name": "10-测斜数据.csv",
+      "http": 200,
+      "status": "PARSED",
+      "rows": [
+        101
+      ],
+      "seconds": 0.78,
+      "result_sha256": "aaa4ca5e1827e1960c667252daa9b56f34606050187c21aece00700d04fe3737"
+    }
+  ],
+  "health": [
+    {
+      "seconds": 0.0028,
+      "parsing": {
+        "limit": 2,
+        "active": 0,
+        "peak": 2,
+        "accepted": 32,
+        "rejected": 0,
+        "waiting": 0,
+        "waiting_peak": 8,
+        "queued": 8,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0016,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 39,
+        "rejected": 0,
+        "waiting": 3,
+        "waiting_peak": 8,
+        "queued": 16,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0025,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 39,
+        "rejected": 0,
+        "waiting": 3,
+        "waiting_peak": 8,
+        "queued": 16,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0017,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 42,
+        "rejected": 0,
+        "waiting": 0,
+        "waiting_peak": 8,
+        "queued": 16,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0015,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 42,
+        "rejected": 0,
+        "waiting": 0,
+        "waiting_peak": 8,
+        "queued": 16,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0015,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 42,
+        "rejected": 0,
+        "waiting": 0,
+        "waiting_peak": 8,
+        "queued": 16,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0014,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 42,
+        "rejected": 0,
+        "waiting": 0,
+        "waiting_peak": 8,
+        "queued": 16,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    },
+    {
+      "seconds": 0.0017,
+      "parsing": {
+        "limit": 2,
+        "active": 2,
+        "peak": 2,
+        "accepted": 42,
+        "rejected": 0,
+        "waiting": 0,
+        "waiting_peak": 8,
+        "queued": 16,
+        "queue_limit": 256,
+        "queue_wait_seconds": 180.0
+      }
+    }
+  ]
+}

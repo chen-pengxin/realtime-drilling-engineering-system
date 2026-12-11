@@ -260,7 +260,8 @@ class RealtimeIngestService:
                 # Compare only different sources. A source's consecutive
                 # stations are expected to advance in time and must not be
                 # rejected merely because the interval is greater than 1 s.
-                station_key = (event.well_id, round(event.md, 1))
+                alignment_well = event.well_id + (":wellbore:" + source.rsplit(":wellbore:",1)[1] if ":wellbore:" in source else "")
+                station_key = (alignment_well, round(event.md, 6))
                 source_stamps = self._station_timestamps.get(station_key, {})
                 other_stamps = [value for other_source, value in source_stamps.items()
                                 if other_source != source]

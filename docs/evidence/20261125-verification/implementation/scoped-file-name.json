@@ -1,0 +1,14 @@
+{
+  "actual_document": 620,
+  "design_document": 618,
+  "shared_file_id": 517,
+  "renamed_response": {
+    "display_name": "独立关联名称验收",
+    "file_id": 517,
+    "document_id": 620
+  },
+  "original_shared_name_unchanged": true,
+  "other_association_unchanged": true,
+  "restored": true,
+  "pass": true
+}

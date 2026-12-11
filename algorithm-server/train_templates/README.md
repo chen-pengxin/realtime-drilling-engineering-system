@@ -61,3 +61,5 @@ CSV 字段为 `md,inclination,azimuth,north,east,tvd,is_new`。窗口按 MD 升�
 Java `RUOYI_PROFILE` 与 FastAPI `TRAIN_DATA_ROOT`、`TRAIN_TEMPLATE_ROOT` 指向同一上传内容；FastAPI 的 `MODEL_ROOT` 保存导入的原模型与增量产物。Compose 已配置共享只读输入卷。
 
 在“模型仓库 → 登记模型适配器”上传 `.py`，选择“模型推理”或“增量更新”用途；前者用于模型启用，后者用于自动更新设置。模型版本、策略和日志均按井场权限读取。ONNX 文件可用于推理；继续训练所需的可训练权重与依赖应包含在对应模型包中。
+
+自动启用增量模型时，最终验证指标必须同时包含 `validation_loss`（也接受 `val_loss` / `validation_mse`）、正整数 `validation_samples` 和 `baseline_validation_loss`。最后一个值必须是原模型在**同一批按时间留出的验证样本**上的实算损失，不能用上一轮不同验证集的历史损失替代。缺少、非法、超限或退化的指标都会保留旧模型；新权重和拒绝原因仍可查。历史复测修订使用 `REVISION_REPLAY`，适配器必须接受完整修订快照，而不只读取 MD 大于旧游标的点。

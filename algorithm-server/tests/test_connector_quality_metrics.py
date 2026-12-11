@@ -205,3 +205,12 @@ def test_invalid_database_depth_is_isolated_and_does_not_poison_cursor(tmp_path,
     with sqlite3.connect(path) as db:
         db.execute('INSERT INTO survey VALUES(20, 3, 21)')
     assert read_database(payload, 100)['records'][0]['md'] == 20
+
+
+def test_timestamp_alignment_keeps_same_wells_different_wellbores_independent():
+    service=RealtimeIngestService(default_reorder_window=0)
+    service.ingest('CONNECTOR:1:wellbore:42',[{'well_id':'A','md':100,'inc':1,'azi':2,'timestamp':'2026-12-10T00:00:00Z'}],flush=True)
+    independent=service.ingest('CONNECTOR:2:wellbore:43',[{'well_id':'A','md':100,'inc':1,'azi':2,'timestamp':'2026-12-10T00:05:00Z'}],flush=True)
+    assert not independent.invalid and independent.timestamp_alignment_samples==0
+    same_bore=service.ingest('CONNECTOR:3:wellbore:42',[{'well_id':'A','md':100,'inc':1,'azi':2,'timestamp':'2026-12-10T00:00:01.001Z'}],flush=True)
+    assert len(same_bore.invalid)==1

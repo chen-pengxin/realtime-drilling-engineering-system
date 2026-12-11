@@ -8,6 +8,19 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.*;
 
 class AutomationDispatchTest {
+  @Test void queuedLegacyConfigurationJobsCannotRestartHistoricalCalculations()throws Exception{
+    var states=new ArrayList<String>();
+    var db=new JdbcTemplate(){
+      @Override public List<Map<String,Object>> queryForList(String sql,Object... args){assertTrue(sql.contains("FOR UPDATE"));return List.of(Map.of("job_id",1L));}
+      @Override public int update(String sql,Object... args){states.add(args[0].toString());return 1;}
+    };
+    try(var unused=new CoordinatorClose(new AutomationCoordinator(db,transactions(),null,null,null,null,null,null,null))){
+      var execute=AutomationCoordinator.class.getDeclaredMethod("execute",Map.class);execute.setAccessible(true);
+      for(String event:List.of("CONFIG_CHANGED","MODEL_CHANGED"))for(String stage:List.of("PREPARE","COLLISION","PREDICTION","LEARNING","REPLANNING"))
+        execute.invoke(unused.coordinator,Map.of("job_id",1L,"owner","test","stage",stage,"input_json",Map.of("event_type",event)));
+    }
+    assertEquals(Collections.nCopies(10,"SUPERSEDED"),states);
+  }
   @Test void designVersionsNeverSupplyAutomaticPredictionOrLearning(){
     assertFalse(AutomationCoordinator.hasMeasuredInput(Map.of("trajectory_kind","DESIGN","survey_version_id",2284L)));
     assertFalse(AutomationCoordinator.hasMeasuredInput(Map.of("trajectory_kind","ACTUAL")));

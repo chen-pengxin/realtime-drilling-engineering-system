@@ -1,0 +1,95 @@
+{
+  "input": "/Users/ermoon/study/bupt/项目/石油数据/提供资料/Volve/Well_technical_data/EDM.XML/Volve F.edm.xml",
+  "sha256": "96a4060383b4958ed7c89aa24681e389094fe3747a39f59d10d9ae822940514d",
+  "file_bytes": 211263929,
+  "source_id": 517,
+  "fixed_well": "F-1",
+  "fixed_wellbore": "F-1 A",
+  "upload_ms": 3137.9180419971817,
+  "confirmation_ms": 641.44700000179,
+  "verification_elapsed_ms": 4461.556417001702,
+  "upload_timings": {
+    "parse_total_ms": 1214.2262090055738,
+    "business_clean_and_identity_ms": 6.022209003276657,
+    "trajectory_extract_ms": 9.4436669969582,
+    "decode_and_structure_ms": 1198.1319170008646,
+    "gateway_parse_roundtrip_ms": 2051.983042,
+    "original_and_parse_database_ms": 195.044625,
+    "upload_service_ms": 2443.220625
+  },
+  "extractions": [
+    {
+      "extraction_id": 2823,
+      "label": "F-1 A · Wellpath · PLAN",
+      "kind": "DESIGN",
+      "row_count": 121,
+      "first_md": 90.999999999636,
+      "last_md": 3774.124967851787
+    },
+    {
+      "extraction_id": 2824,
+      "label": "F-1 A · Wellpath · ACTUAL",
+      "kind": "ACTUAL",
+      "row_count": 103,
+      "first_md": 90.99999999963602,
+      "last_md": 3627.099999985491
+    },
+    {
+      "extraction_id": 2825,
+      "label": "F-1 A · 15/9 F-1 A 8 1/2\" Pilot AutoTrak · ACTUAL",
+      "kind": "ACTUAL",
+      "row_count": 29,
+      "first_md": 2532.099999989872,
+      "last_md": 3616.199999985535
+    },
+    {
+      "extraction_id": 2826,
+      "label": "F-1 A · 15/9-F-1 A SDI Keeper Gyro · ACTUAL",
+      "kind": "ACTUAL",
+      "row_count": 25,
+      "first_md": 2532.099999989872,
+      "last_md": 3464.3999999861426
+    },
+    {
+      "extraction_id": 2827,
+      "label": "F-1 A · 15/9-F-1 A rev0 · PLAN",
+      "kind": "DESIGN",
+      "row_count": 8,
+      "first_md": 2532.099999989872,
+      "last_md": 3774.124967851787
+    }
+  ],
+  "publications": [
+    {
+      "survey_version_id": 429,
+      "version_no": 1,
+      "reused": false,
+      "publication_ms": 291.168
+    },
+    {
+      "survey_version_id": 430,
+      "version_no": 1,
+      "reused": false,
+      "publication_ms": 258.79375
+    }
+  ],
+  "database": [
+    {
+      "survey_version_id": 429,
+      "trajectory_kind": "DESIGN",
+      "wellbore_id": 271,
+      "current_id": 429,
+      "station_count": 121,
+      "source_covariance_count": 121
+    },
+    {
+      "survey_version_id": 430,
+      "trajectory_kind": "ACTUAL",
+      "wellbore_id": 271,
+      "current_id": 430,
+      "station_count": 103,
+      "source_covariance_count": 103
+    }
+  ],
+  "pass": true
+}

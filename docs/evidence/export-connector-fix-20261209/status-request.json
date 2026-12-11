@@ -1,0 +1,2781 @@
+{
+  "well_group_id": 40,
+  "title": "防碰状态报表",
+  "format": "xlsx",
+  "payload": {
+    "screening": {
+      "interval_candidate_pairs": 386,
+      "note": "候选段按最小曲率几何、各井误差包络和安全距离初筛；精细扫描复用未变化测深块",
+      "range_m": 500,
+      "method": "aabb2d",
+      "total_segment_pairs": 884,
+      "spatial_index": "kd_tree",
+      "envelope_tests": 386,
+      "safe_distance_expansion": true,
+      "segment_length_m": 100,
+      "candidate_segment_pairs": 285,
+      "interpolation": "minimum_curvature",
+      "interval_algorithm": "sweep_and_prune",
+      "interval_axis": "none_horizontal_projection",
+      "uncertainty_expansion": true,
+      "kd_candidate_pairs": 386
+    },
+    "input_is_current": true,
+    "affected_md_range": [
+      0,
+      3328.503598
+    ],
+    "automation_job_id": 51349,
+    "recomputed_md_ranges": [],
+    "closed_loop_seconds": 1.056297542,
+    "prefiltered_count": 0,
+    "candidate_well_ids": [
+      179
+    ],
+    "minimum_sf": 8.38249643971876,
+    "candidate_pairs": [
+      179
+    ],
+    "operating_risk_level": "BLUE",
+    "mode": "BOTH",
+    "neighbor_count": 1,
+    "elapsed_seconds": 0.16903187497518957,
+    "covered_through_md": 3328.503598,
+    "min_distance": 6,
+    "screened_well_ids": [],
+    "engine": "wellpath-engine-1.0.0",
+    "transport_timing": {
+      "request_characters": 478741,
+      "response_characters": 23254,
+      "http_round_trip_seconds": 0.538823083,
+      "response_decode_seconds": 0.000191292,
+      "request_serialization_seconds": 0.006565709
+    },
+    "topology_warnings": [],
+    "nearest_pair": {
+      "reference_md": 0,
+      "reference_radius": 0.3579338159125203,
+      "reference_point": [
+        1500000,
+        1499997,
+        0
+      ],
+      "horizontal_distance": 6,
+      "sf_reference_point": [
+        1499999.999216,
+        1499996.999616,
+        300.999999
+      ],
+      "survey_models": {
+        "reference": {
+          "settings": {
+            "uncertainty_model": {
+              "propagation_basis": "minimum_curvature",
+              "type": "iscwsa_rev0",
+              "parameters": {
+                "dip_deg": 58,
+                "depth_scale": 0.00024,
+                "dip_sigma_deg": 0.2,
+                "toolface_deg": 0,
+                "b_total_nt": 48000,
+                "dbh_deg_nt": 5000,
+                "misalignment_y_deg": 0.06,
+                "mag_scale": 0.0016,
+                "mag_bias_nt": 70,
+                "depth_system_m": 0,
+                "amid_constant_deg": 0.25,
+                "sag_deg": 0.2,
+                "total_field_sigma_nt": 130,
+                "accel_bias_mps2": 0.004,
+                "depth_stretch_per_m": 2.2e-7,
+                "amid_direction_deg": 0.6,
+                "accel_scale": 0.0005,
+                "misalignment_x_deg": 0.06,
+                "declination_deg": 2,
+                "gravity": 9.80665,
+                "depth_random_m": 0.35,
+                "asz_divide_by_gravity": true,
+                "declination_sigma_deg": 0.36
+              }
+            },
+            "_calculation_frame": {
+              "meridian_convergence": 0,
+              "north_reference": "GRID_NORTH"
+            }
+          },
+          "model_version": "iscwsa_rev0",
+          "parameter_source": "ENGINEERING_DEFAULT",
+          "tool": {}
+        },
+        "neighbor": {
+          "settings": {
+            "uncertainty_model": {
+              "propagation_basis": "minimum_curvature",
+              "type": "iscwsa_rev0",
+              "parameters": {
+                "dip_deg": 58,
+                "depth_scale": 0.00024,
+                "dip_sigma_deg": 0.2,
+                "toolface_deg": 0,
+                "b_total_nt": 48000,
+                "dbh_deg_nt": 5000,
+                "misalignment_y_deg": 0.06,
+                "mag_scale": 0.0016,
+                "mag_bias_nt": 70,
+                "depth_system_m": 0,
+                "amid_constant_deg": 0.25,
+                "sag_deg": 0.2,
+                "total_field_sigma_nt": 130,
+                "accel_bias_mps2": 0.004,
+                "depth_stretch_per_m": 2.2e-7,
+                "amid_direction_deg": 0.6,
+                "accel_scale": 0.0005,
+                "misalignment_x_deg": 0.06,
+                "declination_deg": 2,
+                "gravity": 9.80665,
+                "depth_random_m": 0.35,
+                "asz_divide_by_gravity": true,
+                "declination_sigma_deg": 0.36
+              }
+            },
+            "_calculation_frame": {
+              "meridian_convergence": 0,
+              "north_reference": "GRID_NORTH"
+            }
+          },
+          "model_version": "iscwsa_rev0",
+          "parameter_source": "ENGINEERING_DEFAULT",
+          "tool": {}
+        }
+      },
+      "neighbor_survey_version_id": 690,
+      "operating_sf": 8.38249643971876,
+      "neighbor_point": [
+        1500000,
+        1500003,
+        0
+      ],
+      "neighbor_radius": 0.3579336862461303,
+      "sf_neighbor_point": [
+        1500000.000787233,
+        1500003.0003721646,
+        300.99775947573096
+      ],
+      "normal_distance_definition": "连接向量在正钻井原生最小曲率切向法平面上的投影长度；不是邻井与法平面的交点距离",
+      "operating_risk_level": "BLUE",
+      "mode": "BOTH",
+      "interpolation_method": "wellpath-minimum-curvature",
+      "sf": 8.38249643971876,
+      "spacing": {
+        "reference_md": 0,
+        "method": "SPACING",
+        "min_distance": 6,
+        "neighbor_md": 0
+      },
+      "error_model": {
+        "settings": {
+          "uncertainty_model": {
+            "propagation_basis": "minimum_curvature",
+            "type": "iscwsa_rev0",
+            "parameters": {
+              "dip_deg": 58,
+              "depth_scale": 0.00024,
+              "dip_sigma_deg": 0.2,
+              "toolface_deg": 0,
+              "b_total_nt": 48000,
+              "dbh_deg_nt": 5000,
+              "misalignment_y_deg": 0.06,
+              "mag_scale": 0.0016,
+              "mag_bias_nt": 70,
+              "depth_system_m": 0,
+              "amid_constant_deg": 0.25,
+              "sag_deg": 0.2,
+              "total_field_sigma_nt": 130,
+              "accel_bias_mps2": 0.004,
+              "depth_stretch_per_m": 2.2e-7,
+              "amid_direction_deg": 0.6,
+              "accel_scale": 0.0005,
+              "misalignment_x_deg": 0.06,
+              "declination_deg": 2,
+              "gravity": 9.80665,
+              "depth_random_m": 0.35,
+              "asz_divide_by_gravity": true,
+              "declination_sigma_deg": 0.36
+            }
+          }
+        },
+        "model_version": "iscwsa_rev0",
+        "sf_method": "major_axis_sum",
+        "native_model": "iscwsa_rev0",
+        "radii_margin_m": 0,
+        "reference_diameter_m": 0,
+        "distance_method": "closest",
+        "curve_tolerance_m": 0.01,
+        "k": 1,
+        "radius_method": "auto",
+        "mode": "ISCWSA",
+        "neighbor_diameter_m": 0,
+        "engine": "wellpath-engine-1.0.0",
+        "sigma_pa_m": 0
+      },
+      "min_distance": 6,
+      "separation_factor": {
+        "reference_md": 301,
+        "sf": 8.38249643971876,
+        "method": "SEPARATION_FACTOR",
+        "neighbor_md": 300.99776047349144
+      },
+      "neighbor_well_id": 179,
+      "geometry_tolerance_m": 0.01,
+      "md": 0,
+      "sf_neighbor_md": 300.99776047349144,
+      "separation_factor_risk_level": "BLUE",
+      "reference_radius_method": "major_axis",
+      "evaluations": {
+        "spacing": {
+          "reference_md": 0,
+          "method": "SPACING",
+          "min_distance": 6,
+          "neighbor_md": 0
+        },
+        "separation_factor": {
+          "reference_md": 301,
+          "sf": 8.38249643971876,
+          "method": "SEPARATION_FACTOR",
+          "neighbor_md": 300.99776047349144
+        }
+      },
+      "distance_d": 6.000756788155251,
+      "normal_distance": 6,
+      "risk_segments": [],
+      "error_envelope_radius": 0.7158675021586507,
+      "distance_method": "closest",
+      "neighbor_radius_method": "major_axis",
+      "incremental": {
+        "cache": "persistent-sqlite",
+        "dependency": "geometry+propagated_covariance+neighbor+configuration",
+        "recomputed_ranges": [],
+        "reused_blocks": 34,
+        "recomputed_blocks": 0,
+        "reused_ranges": [
+          [
+            0,
+            100
+          ],
+          [
+            100,
+            200
+          ],
+          [
+            200,
+            300
+          ],
+          [
+            300,
+            400
+          ],
+          [
+            400,
+            500
+          ],
+          [
+            500,
+            600
+          ],
+          [
+            600,
+            700
+          ],
+          [
+            700,
+            800
+          ],
+          [
+            800,
+            900
+          ],
+          [
+            900,
+            1000
+          ],
+          [
+            1000,
+            1100
+          ],
+          [
+            1100,
+            1200
+          ],
+          [
+            1200,
+            1300
+          ],
+          [
+            1300,
+            1400
+          ],
+          [
+            1400,
+            1500
+          ],
+          [
+            1500,
+            1600
+          ],
+          [
+            1600,
+            1700
+          ],
+          [
+            1700,
+            1800
+          ],
+          [
+            1800,
+            1900
+          ],
+          [
+            1900,
+            2000
+          ],
+          [
+            2000,
+            2100
+          ],
+          [
+            2100,
+            2200
+          ],
+          [
+            2200,
+            2300
+          ],
+          [
+            2300,
+            2400
+          ],
+          [
+            2400,
+            2500
+          ],
+          [
+            2500,
+            2600
+          ],
+          [
+            2600,
+            2700
+          ],
+          [
+            2700,
+            2800
+          ],
+          [
+            2800,
+            2900
+          ],
+          [
+            2900,
+            3000
+          ],
+          [
+            3000,
+            3100
+          ],
+          [
+            3100,
+            3200
+          ],
+          [
+            3200,
+            3300
+          ],
+          [
+            3300,
+            3328.503598
+          ]
+        ]
+      },
+      "spacing_risk_level": "BLUE",
+      "sf_reference_md": 301,
+      "profile_blocks": [
+        {
+          "count": 101,
+          "to_md": 100,
+          "key": "f8c5cc3bf84f96a6f72efc1e22213214538dc24bb0a1e394b8d6fb11535ce20b",
+          "from_md": 0
+        },
+        {
+          "count": 101,
+          "to_md": 200,
+          "key": "8afd06ad9d403f457ea20bc38c31d5f25ace7e436b2b46c4826e58c42b2b5b24",
+          "from_md": 100
+        },
+        {
+          "count": 101,
+          "to_md": 300,
+          "key": "b099a7be745d7b790754d69c576fb1ff6b0c84a3caf15c6494623c1ac4e19f3b",
+          "from_md": 200
+        },
+        {
+          "count": 101,
+          "to_md": 400,
+          "key": "eee4c73a176786cf3d124b9116eebebad4ece1f726410ada5a3787ebb4ad528d",
+          "from_md": 300
+        },
+        {
+          "count": 101,
+          "to_md": 500,
+          "key": "ee257ee415ec6bc10d47751c52574156c77eb8ede9b4f36b99b90c4fb5d303f3",
+          "from_md": 400
+        },
+        {
+          "count": 101,
+          "to_md": 600,
+          "key": "5faf31cc2aa61d02c5e2b9ba51fc755b4db2029c7a99576b5b2e472d4f951392",
+          "from_md": 500
+        },
+        {
+          "count": 101,
+          "to_md": 700,
+          "key": "76cd68ef4cf016f2d12f99a7ff561089719d2ff69524052c2b3ece666a63ee84",
+          "from_md": 600
+        },
+        {
+          "count": 101,
+          "to_md": 800,
+          "key": "f3f48a4e03efa7f5f03135885c61379ad03e3514dce8b1c043bef47d14d59c68",
+          "from_md": 700
+        },
+        {
+          "count": 101,
+          "to_md": 900,
+          "key": "deb16aad38d45939cddda91fc3291e765e073e4c0f6c12d127368e41c05cfb03",
+          "from_md": 800
+        },
+        {
+          "count": 101,
+          "to_md": 1000,
+          "key": "6bdea9eb2f9efcd66497f4d681d8a116e06cc32ab778b115d5b9855bf9623d2a",
+          "from_md": 900
+        },
+        {
+          "count": 101,
+          "to_md": 1100,
+          "key": "1d2683a1ea4e1c80879c9afd7fef968e90a6ba25194cd84492f08833f2398528",
+          "from_md": 1000
+        },
+        {
+          "count": 101,
+          "to_md": 1200,
+          "key": "c7ec6ecf5744b4e3b54c3399a35d031ecb8ff6851eda355125724247f017dc40",
+          "from_md": 1100
+        },
+        {
+          "count": 101,
+          "to_md": 1300,
+          "key": "b2ea5b79759529a1eba792f0563811b84543c9d4ffdd825f3dc5cbaf241e6a6a",
+          "from_md": 1200
+        },
+        {
+          "count": 101,
+          "to_md": 1400,
+          "key": "b960f52b819a04e69aa636e10a0671b099529f4d5ac8a432cb12f231b7cc25cf",
+          "from_md": 1300
+        },
+        {
+          "count": 101,
+          "to_md": 1500,
+          "key": "bb8e29559947dce607e25020a9e0cb18d9c03516ee5da2a161e6eee5cd74098e",
+          "from_md": 1400
+        },
+        {
+          "count": 101,
+          "to_md": 1600,
+          "key": "7f10799e24a0b9194d691402294b353345f26c9ba3f4e50dc0cffcfb6807f184",
+          "from_md": 1500
+        },
+        {
+          "count": 101,
+          "to_md": 1700,
+          "key": "f7fc09f3fde1e2c515bff6abb76c3221dbfe2d7789625a468df1febfb1f0dc32",
+          "from_md": 1600
+        },
+        {
+          "count": 101,
+          "to_md": 1800,
+          "key": "3313a8f02ad0c19892941f3d777b799a04497c3529e88d783d11aa7d30db89f6",
+          "from_md": 1700
+        },
+        {
+          "count": 101,
+          "to_md": 1900,
+          "key": "063f97cb882c53bbc80fed1532c402b5ee9b6773a0d05d1ad78cd425d774e877",
+          "from_md": 1800
+        },
+        {
+          "count": 101,
+          "to_md": 2000,
+          "key": "5c82356af57df87f459f6cafd502db62081cbc3430c0666814bd490bacd9fb9a",
+          "from_md": 1900
+        },
+        {
+          "count": 101,
+          "to_md": 2100,
+          "key": "80de7f215c03b272da95cdd73d4d9ec202bb248a2c88ac762dae26e77ad1b6e9",
+          "from_md": 2000
+        },
+        {
+          "count": 101,
+          "to_md": 2200,
+          "key": "5d897d5313975d788a67d01e42cae6a32c368826613f4456e4bf29c1099e6a6d",
+          "from_md": 2100
+        },
+        {
+          "count": 101,
+          "to_md": 2300,
+          "key": "906a6b79647c6befdeb3fd6456d8e51d4ccfd485bf8d2818b9b890fe304360cf",
+          "from_md": 2200
+        },
+        {
+          "count": 101,
+          "to_md": 2400,
+          "key": "3a8c5f064f257addbc564f60cfd942895e269cb232a3994aec016aef7858cf27",
+          "from_md": 2300
+        },
+        {
+          "count": 101,
+          "to_md": 2500,
+          "key": "d446c50296343ce3b9e2de4aeada4f15dbfe34dd40c0d6467c62c184480c3e86",
+          "from_md": 2400
+        },
+        {
+          "count": 101,
+          "to_md": 2600,
+          "key": "cbb19be1ba92963d2f6cd0f8c2fa917a8e756403b7d957b344b546c833659e19",
+          "from_md": 2500
+        },
+        {
+          "count": 101,
+          "to_md": 2700,
+          "key": "d495b6bb2d77cc1e0ace04b45fbc2fb293411f2365120ebdaa0d7de8e5cc082b",
+          "from_md": 2600
+        },
+        {
+          "count": 101,
+          "to_md": 2800,
+          "key": "a438701811746a87165d58d1f48b0c02e3409c8c127ff34ff080dc333e9d99b8",
+          "from_md": 2700
+        },
+        {
+          "count": 101,
+          "to_md": 2900,
+          "key": "4d94f470db998195a8555bf120ba28e70f8623a41d9cd279d5e8e3b5b4b45325",
+          "from_md": 2800
+        },
+        {
+          "count": 101,
+          "to_md": 3000,
+          "key": "e2c068e8e3acf80c03a396b0d3529b8855ffadc2d28b78e421f0256dda6c4fb1",
+          "from_md": 2900
+        },
+        {
+          "count": 101,
+          "to_md": 3100,
+          "key": "4de081d5d1f25ce34b739774ff201e5f361eb6a5128aa05229010b34eb0e8887",
+          "from_md": 3000
+        },
+        {
+          "count": 101,
+          "to_md": 3200,
+          "key": "4f2a97702a70b386877b7afbc00410e6a0d7eaad71ae5fe55d2dc0dff85eea35",
+          "from_md": 3100
+        },
+        {
+          "count": 101,
+          "to_md": 3300,
+          "key": "38d8dc2820b15add43678d01455312f67c0e8cbfb6e740d87def273f650c967b",
+          "from_md": 3200
+        },
+        {
+          "count": 30,
+          "to_md": 3328.503598,
+          "key": "01c82dd08cf9263e226a256798f0c023a2158b8791f7028bffa0305891d52f65",
+          "from_md": 3300
+        }
+      ],
+      "risk_level": "BLUE",
+      "center_distance": 6,
+      "branch_evaluation": {
+        "status": "INDEPENDENT"
+      },
+      "physical_clearance": 6.000756788155251,
+      "neighbor_md": 0,
+      "net_distance": 5.29834241969462,
+      "profile_count": 3330,
+      "uncertainty_origin_md": {
+        "reference": 0,
+        "neighbor": 0
+      }
+    },
+    "screened_pairs": [],
+    "results": [
+      {
+        "reference_md": 0,
+        "reference_radius": 0.3579338159125203,
+        "reference_point": [
+          1500000,
+          1499997,
+          0
+        ],
+        "horizontal_distance": 6,
+        "sf_reference_point": [
+          1499999.999216,
+          1499996.999616,
+          300.999999
+        ],
+        "survey_models": {
+          "reference": {
+            "settings": {
+              "uncertainty_model": {
+                "propagation_basis": "minimum_curvature",
+                "type": "iscwsa_rev0",
+                "parameters": {
+                  "dip_deg": 58,
+                  "depth_scale": 0.00024,
+                  "dip_sigma_deg": 0.2,
+                  "toolface_deg": 0,
+                  "b_total_nt": 48000,
+                  "dbh_deg_nt": 5000,
+                  "misalignment_y_deg": 0.06,
+                  "mag_scale": 0.0016,
+                  "mag_bias_nt": 70,
+                  "depth_system_m": 0,
+                  "amid_constant_deg": 0.25,
+                  "sag_deg": 0.2,
+                  "total_field_sigma_nt": 130,
+                  "accel_bias_mps2": 0.004,
+                  "depth_stretch_per_m": 2.2e-7,
+                  "amid_direction_deg": 0.6,
+                  "accel_scale": 0.0005,
+                  "misalignment_x_deg": 0.06,
+                  "declination_deg": 2,
+                  "gravity": 9.80665,
+                  "depth_random_m": 0.35,
+                  "asz_divide_by_gravity": true,
+                  "declination_sigma_deg": 0.36
+                }
+              },
+              "_calculation_frame": {
+                "meridian_convergence": 0,
+                "north_reference": "GRID_NORTH"
+              }
+            },
+            "model_version": "iscwsa_rev0",
+            "parameter_source": "ENGINEERING_DEFAULT",
+            "tool": {}
+          },
+          "neighbor": {
+            "settings": {
+              "uncertainty_model": {
+                "propagation_basis": "minimum_curvature",
+                "type": "iscwsa_rev0",
+                "parameters": {
+                  "dip_deg": 58,
+                  "depth_scale": 0.00024,
+                  "dip_sigma_deg": 0.2,
+                  "toolface_deg": 0,
+                  "b_total_nt": 48000,
+                  "dbh_deg_nt": 5000,
+                  "misalignment_y_deg": 0.06,
+                  "mag_scale": 0.0016,
+                  "mag_bias_nt": 70,
+                  "depth_system_m": 0,
+                  "amid_constant_deg": 0.25,
+                  "sag_deg": 0.2,
+                  "total_field_sigma_nt": 130,
+                  "accel_bias_mps2": 0.004,
+                  "depth_stretch_per_m": 2.2e-7,
+                  "amid_direction_deg": 0.6,
+                  "accel_scale": 0.0005,
+                  "misalignment_x_deg": 0.06,
+                  "declination_deg": 2,
+                  "gravity": 9.80665,
+                  "depth_random_m": 0.35,
+                  "asz_divide_by_gravity": true,
+                  "declination_sigma_deg": 0.36
+                }
+              },
+              "_calculation_frame": {
+                "meridian_convergence": 0,
+                "north_reference": "GRID_NORTH"
+              }
+            },
+            "model_version": "iscwsa_rev0",
+            "parameter_source": "ENGINEERING_DEFAULT",
+            "tool": {}
+          }
+        },
+        "neighbor_survey_version_id": 690,
+        "operating_sf": 8.38249643971876,
+        "neighbor_point": [
+          1500000,
+          1500003,
+          0
+        ],
+        "neighbor_radius": 0.3579336862461303,
+        "sf_neighbor_point": [
+          1500000.000787233,
+          1500003.0003721646,
+          300.99775947573096
+        ],
+        "normal_distance_definition": "连接向量在正钻井原生最小曲率切向法平面上的投影长度；不是邻井与法平面的交点距离",
+        "operating_risk_level": "BLUE",
+        "mode": "BOTH",
+        "interpolation_method": "wellpath-minimum-curvature",
+        "sf": 8.38249643971876,
+        "spacing": {
+          "reference_md": 0,
+          "method": "SPACING",
+          "min_distance": 6,
+          "neighbor_md": 0
+        },
+        "error_model": {
+          "settings": {
+            "uncertainty_model": {
+              "propagation_basis": "minimum_curvature",
+              "type": "iscwsa_rev0",
+              "parameters": {
+                "dip_deg": 58,
+                "depth_scale": 0.00024,
+                "dip_sigma_deg": 0.2,
+                "toolface_deg": 0,
+                "b_total_nt": 48000,
+                "dbh_deg_nt": 5000,
+                "misalignment_y_deg": 0.06,
+                "mag_scale": 0.0016,
+                "mag_bias_nt": 70,
+                "depth_system_m": 0,
+                "amid_constant_deg": 0.25,
+                "sag_deg": 0.2,
+                "total_field_sigma_nt": 130,
+                "accel_bias_mps2": 0.004,
+                "depth_stretch_per_m": 2.2e-7,
+                "amid_direction_deg": 0.6,
+                "accel_scale": 0.0005,
+                "misalignment_x_deg": 0.06,
+                "declination_deg": 2,
+                "gravity": 9.80665,
+                "depth_random_m": 0.35,
+                "asz_divide_by_gravity": true,
+                "declination_sigma_deg": 0.36
+              }
+            }
+          },
+          "model_version": "iscwsa_rev0",
+          "sf_method": "major_axis_sum",
+          "native_model": "iscwsa_rev0",
+          "radii_margin_m": 0,
+          "reference_diameter_m": 0,
+          "distance_method": "closest",
+          "curve_tolerance_m": 0.01,
+          "k": 1,
+          "radius_method": "auto",
+          "mode": "ISCWSA",
+          "neighbor_diameter_m": 0,
+          "engine": "wellpath-engine-1.0.0",
+          "sigma_pa_m": 0
+        },
+        "min_distance": 6,
+        "separation_factor": {
+          "reference_md": 301,
+          "sf": 8.38249643971876,
+          "method": "SEPARATION_FACTOR",
+          "neighbor_md": 300.99776047349144
+        },
+        "neighbor_well_id": 179,
+        "geometry_tolerance_m": 0.01,
+        "md": 0,
+        "sf_neighbor_md": 300.99776047349144,
+        "separation_factor_risk_level": "BLUE",
+        "reference_radius_method": "major_axis",
+        "evaluations": {
+          "spacing": {
+            "reference_md": 0,
+            "method": "SPACING",
+            "min_distance": 6,
+            "neighbor_md": 0
+          },
+          "separation_factor": {
+            "reference_md": 301,
+            "sf": 8.38249643971876,
+            "method": "SEPARATION_FACTOR",
+            "neighbor_md": 300.99776047349144
+          }
+        },
+        "distance_d": 6.000756788155251,
+        "normal_distance": 6,
+        "risk_segments": [],
+        "error_envelope_radius": 0.7158675021586507,
+        "distance_method": "closest",
+        "neighbor_radius_method": "major_axis",
+        "incremental": {
+          "cache": "persistent-sqlite",
+          "dependency": "geometry+propagated_covariance+neighbor+configuration",
+          "recomputed_ranges": [],
+          "reused_blocks": 34,
+          "recomputed_blocks": 0,
+          "reused_ranges": [
+            [
+              0,
+              100
+            ],
+            [
+              100,
+              200
+            ],
+            [
+              200,
+              300
+            ],
+            [
+              300,
+              400
+            ],
+            [
+              400,
+              500
+            ],
+            [
+              500,
+              600
+            ],
+            [
+              600,
+              700
+            ],
+            [
+              700,
+              800
+            ],
+            [
+              800,
+              900
+            ],
+            [
+              900,
+              1000
+            ],
+            [
+              1000,
+              1100
+            ],
+            [
+              1100,
+              1200
+            ],
+            [
+              1200,
+              1300
+            ],
+            [
+              1300,
+              1400
+            ],
+            [
+              1400,
+              1500
+            ],
+            [
+              1500,
+              1600
+            ],
+            [
+              1600,
+              1700
+            ],
+            [
+              1700,
+              1800
+            ],
+            [
+              1800,
+              1900
+            ],
+            [
+              1900,
+              2000
+            ],
+            [
+              2000,
+              2100
+            ],
+            [
+              2100,
+              2200
+            ],
+            [
+              2200,
+              2300
+            ],
+            [
+              2300,
+              2400
+            ],
+            [
+              2400,
+              2500
+            ],
+            [
+              2500,
+              2600
+            ],
+            [
+              2600,
+              2700
+            ],
+            [
+              2700,
+              2800
+            ],
+            [
+              2800,
+              2900
+            ],
+            [
+              2900,
+              3000
+            ],
+            [
+              3000,
+              3100
+            ],
+            [
+              3100,
+              3200
+            ],
+            [
+              3200,
+              3300
+            ],
+            [
+              3300,
+              3328.503598
+            ]
+          ]
+        },
+        "spacing_risk_level": "BLUE",
+        "sf_reference_md": 301,
+        "profile_blocks": [
+          {
+            "count": 101,
+            "to_md": 100,
+            "key": "f8c5cc3bf84f96a6f72efc1e22213214538dc24bb0a1e394b8d6fb11535ce20b",
+            "from_md": 0
+          },
+          {
+            "count": 101,
+            "to_md": 200,
+            "key": "8afd06ad9d403f457ea20bc38c31d5f25ace7e436b2b46c4826e58c42b2b5b24",
+            "from_md": 100
+          },
+          {
+            "count": 101,
+            "to_md": 300,
+            "key": "b099a7be745d7b790754d69c576fb1ff6b0c84a3caf15c6494623c1ac4e19f3b",
+            "from_md": 200
+          },
+          {
+            "count": 101,
+            "to_md": 400,
+            "key": "eee4c73a176786cf3d124b9116eebebad4ece1f726410ada5a3787ebb4ad528d",
+            "from_md": 300
+          },
+          {
+            "count": 101,
+            "to_md": 500,
+            "key": "ee257ee415ec6bc10d47751c52574156c77eb8ede9b4f36b99b90c4fb5d303f3",
+            "from_md": 400
+          },
+          {
+            "count": 101,
+            "to_md": 600,
+            "key": "5faf31cc2aa61d02c5e2b9ba51fc755b4db2029c7a99576b5b2e472d4f951392",
+            "from_md": 500
+          },
+          {
+            "count": 101,
+            "to_md": 700,
+            "key": "76cd68ef4cf016f2d12f99a7ff561089719d2ff69524052c2b3ece666a63ee84",
+            "from_md": 600
+          },
+          {
+            "count": 101,
+            "to_md": 800,
+            "key": "f3f48a4e03efa7f5f03135885c61379ad03e3514dce8b1c043bef47d14d59c68",
+            "from_md": 700
+          },
+          {
+            "count": 101,
+            "to_md": 900,
+            "key": "deb16aad38d45939cddda91fc3291e765e073e4c0f6c12d127368e41c05cfb03",
+            "from_md": 800
+          },
+          {
+            "count": 101,
+            "to_md": 1000,
+            "key": "6bdea9eb2f9efcd66497f4d681d8a116e06cc32ab778b115d5b9855bf9623d2a",
+            "from_md": 900
+          },
+          {
+            "count": 101,
+            "to_md": 1100,
+            "key": "1d2683a1ea4e1c80879c9afd7fef968e90a6ba25194cd84492f08833f2398528",
+            "from_md": 1000
+          },
+          {
+            "count": 101,
+            "to_md": 1200,
+            "key": "c7ec6ecf5744b4e3b54c3399a35d031ecb8ff6851eda355125724247f017dc40",
+            "from_md": 1100
+          },
+          {
+            "count": 101,
+            "to_md": 1300,
+            "key": "b2ea5b79759529a1eba792f0563811b84543c9d4ffdd825f3dc5cbaf241e6a6a",
+            "from_md": 1200
+          },
+          {
+            "count": 101,
+            "to_md": 1400,
+            "key": "b960f52b819a04e69aa636e10a0671b099529f4d5ac8a432cb12f231b7cc25cf",
+            "from_md": 1300
+          },
+          {
+            "count": 101,
+            "to_md": 1500,
+            "key": "bb8e29559947dce607e25020a9e0cb18d9c03516ee5da2a161e6eee5cd74098e",
+            "from_md": 1400
+          },
+          {
+            "count": 101,
+            "to_md": 1600,
+            "key": "7f10799e24a0b9194d691402294b353345f26c9ba3f4e50dc0cffcfb6807f184",
+            "from_md": 1500
+          },
+          {
+            "count": 101,
+            "to_md": 1700,
+            "key": "f7fc09f3fde1e2c515bff6abb76c3221dbfe2d7789625a468df1febfb1f0dc32",
+            "from_md": 1600
+          },
+          {
+            "count": 101,
+            "to_md": 1800,
+            "key": "3313a8f02ad0c19892941f3d777b799a04497c3529e88d783d11aa7d30db89f6",
+            "from_md": 1700
+          },
+          {
+            "count": 101,
+            "to_md": 1900,
+            "key": "063f97cb882c53bbc80fed1532c402b5ee9b6773a0d05d1ad78cd425d774e877",
+            "from_md": 1800
+          },
+          {
+            "count": 101,
+            "to_md": 2000,
+            "key": "5c82356af57df87f459f6cafd502db62081cbc3430c0666814bd490bacd9fb9a",
+            "from_md": 1900
+          },
+          {
+            "count": 101,
+            "to_md": 2100,
+            "key": "80de7f215c03b272da95cdd73d4d9ec202bb248a2c88ac762dae26e77ad1b6e9",
+            "from_md": 2000
+          },
+          {
+            "count": 101,
+            "to_md": 2200,
+            "key": "5d897d5313975d788a67d01e42cae6a32c368826613f4456e4bf29c1099e6a6d",
+            "from_md": 2100
+          },
+          {
+            "count": 101,
+            "to_md": 2300,
+            "key": "906a6b79647c6befdeb3fd6456d8e51d4ccfd485bf8d2818b9b890fe304360cf",
+            "from_md": 2200
+          },
+          {
+            "count": 101,
+            "to_md": 2400,
+            "key": "3a8c5f064f257addbc564f60cfd942895e269cb232a3994aec016aef7858cf27",
+            "from_md": 2300
+          },
+          {
+            "count": 101,
+            "to_md": 2500,
+            "key": "d446c50296343ce3b9e2de4aeada4f15dbfe34dd40c0d6467c62c184480c3e86",
+            "from_md": 2400
+          },
+          {
+            "count": 101,
+            "to_md": 2600,
+            "key": "cbb19be1ba92963d2f6cd0f8c2fa917a8e756403b7d957b344b546c833659e19",
+            "from_md": 2500
+          },
+          {
+            "count": 101,
+            "to_md": 2700,
+            "key": "d495b6bb2d77cc1e0ace04b45fbc2fb293411f2365120ebdaa0d7de8e5cc082b",
+            "from_md": 2600
+          },
+          {
+            "count": 101,
+            "to_md": 2800,
+            "key": "a438701811746a87165d58d1f48b0c02e3409c8c127ff34ff080dc333e9d99b8",
+            "from_md": 2700
+          },
+          {
+            "count": 101,
+            "to_md": 2900,
+            "key": "4d94f470db998195a8555bf120ba28e70f8623a41d9cd279d5e8e3b5b4b45325",
+            "from_md": 2800
+          },
+          {
+            "count": 101,
+            "to_md": 3000,
+            "key": "e2c068e8e3acf80c03a396b0d3529b8855ffadc2d28b78e421f0256dda6c4fb1",
+            "from_md": 2900
+          },
+          {
+            "count": 101,
+            "to_md": 3100,
+            "key": "4de081d5d1f25ce34b739774ff201e5f361eb6a5128aa05229010b34eb0e8887",
+            "from_md": 3000
+          },
+          {
+            "count": 101,
+            "to_md": 3200,
+            "key": "4f2a97702a70b386877b7afbc00410e6a0d7eaad71ae5fe55d2dc0dff85eea35",
+            "from_md": 3100
+          },
+          {
+            "count": 101,
+            "to_md": 3300,
+            "key": "38d8dc2820b15add43678d01455312f67c0e8cbfb6e740d87def273f650c967b",
+            "from_md": 3200
+          },
+          {
+            "count": 30,
+            "to_md": 3328.503598,
+            "key": "01c82dd08cf9263e226a256798f0c023a2158b8791f7028bffa0305891d52f65",
+            "from_md": 3300
+          }
+        ],
+        "risk_level": "BLUE",
+        "center_distance": 6,
+        "branch_evaluation": {
+          "status": "INDEPENDENT"
+        },
+        "physical_clearance": 6.000756788155251,
+        "neighbor_md": 0,
+        "net_distance": 5.29834241969462,
+        "evaluation_profile": [
+          {
+            "reference_radius": 14.522056123941624,
+            "reference_point": [
+              1498656.513757,
+              1499338.896149,
+              2863.135073
+            ],
+            "horizontal_distance": 1931.866534451088,
+            "reference_radius_method": "major_axis",
+            "distance_d": 2342.0980063492475,
+            "normal_distance": 571.858925332828,
+            "operating_sf": 124.63250035962444,
+            "neighbor_point": [
+              1500391.709608,
+              1500188.133257,
+              1539.007147
+            ],
+            "error_envelope_radius": 18.792032572492513,
+            "distance_method": "closest",
+            "neighbor_radius": 4.2699764485508895,
+            "neighbor_radius_method": "major_axis",
+            "spacing_risk_level": "BLUE",
+            "operating_risk_level": "BLUE",
+            "risk_level": "BLUE",
+            "sf": 124.63250035962444,
+            "center_distance": 2342.0980063492475,
+            "md": 3328.503598,
+            "physical_clearance": 2342.0980063492475,
+            "neighbor_md": 1618,
+            "net_distance": 2323.305973776755,
+            "separation_factor_risk_level": "BLUE"
+          }
+        ],
+        "profile_count": 3330,
+        "uncertainty_origin_md": {
+          "reference": 0,
+          "neighbor": 0
+        }
+      }
+    ],
+    "automation_event_id": 21079,
+    "activation_state": "NOT_APPLICABLE",
+    "operational_risk_level": "BLUE",
+    "engineering_config_version": 42,
+    "automatic_proposal": false,
+    "scanned_pair_count": 1,
+    "covered_survey_version_id": 691,
+    "timing": {
+      "queue_and_upstream_seconds": 3015.355,
+      "result_persistence_seconds": 0.101030417,
+      "algorithm_http_seconds": 0.55305475,
+      "origin": "EVENT",
+      "algorithm_seconds": 0.16903187497518957,
+      "persistence_breakdown": {
+        "task_and_pairs_seconds": 0.005946875,
+        "alarms_seconds": 0.000241792,
+        "profile_blocks_seconds": 0.000418083
+      },
+      "mode": "AUTOMATIC",
+      "trigger_to_result_seconds": 3016.512,
+      "end_to_end_seconds": 3016.512325584,
+      "input_preparation_seconds": 0.503240417,
+      "completed_at_epoch_ms": 1796737189996,
+      "job_execution_seconds": 1.157325584,
+      "scope": "EVENT_TO_RESULT_COMMIT",
+      "started_at_epoch_ms": 1796734173484,
+      "job_started_at_epoch_ms": 1796737188839,
+      "complete": true,
+      "upstream_preparation_seconds": 0.505845125
+    },
+    "risk_segments": [],
+    "reused_md_ranges": [
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 100,
+        "from_md": 0
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 200,
+        "from_md": 100
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 300,
+        "from_md": 200
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 400,
+        "from_md": 300
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 500,
+        "from_md": 400
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 600,
+        "from_md": 500
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 700,
+        "from_md": 600
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 800,
+        "from_md": 700
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 900,
+        "from_md": 800
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 1000,
+        "from_md": 900
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 1100,
+        "from_md": 1000
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 1200,
+        "from_md": 1100
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 1300,
+        "from_md": 1200
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 1400,
+        "from_md": 1300
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 1500,
+        "from_md": 1400
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 1600,
+        "from_md": 1500
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 1700,
+        "from_md": 1600
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 1800,
+        "from_md": 1700
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 1900,
+        "from_md": 1800
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 2000,
+        "from_md": 1900
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 2100,
+        "from_md": 2000
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 2200,
+        "from_md": 2100
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 2300,
+        "from_md": 2200
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 2400,
+        "from_md": 2300
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 2500,
+        "from_md": 2400
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 2600,
+        "from_md": 2500
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 2700,
+        "from_md": 2600
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 2800,
+        "from_md": 2700
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 2900,
+        "from_md": 2800
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 3000,
+        "from_md": 2900
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 3100,
+        "from_md": 3000
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 3200,
+        "from_md": 3100
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 3300,
+        "from_md": 3200
+      },
+      {
+        "neighbor_well_id": 179,
+        "neighbor_survey_version_id": 690,
+        "to_md": 3328.503598,
+        "from_md": 3300
+      }
+    ],
+    "evaluation_context": {
+      "policy_version": "documented-shared-prefix-v2",
+      "defaults": {
+        "engineVersion": "wellpath-engine-1.0.0",
+        "scanStep": 1,
+        "visualization": {
+          "grid": {},
+          "styles": {
+            "NEIGHBOR": {
+              "DESIGN": {
+                "nodeSize": 5,
+                "color": "#b9a8d0",
+                "width": 2.2,
+                "dash": "dash",
+                "opacity": 1
+              },
+              "PREDICTED": {
+                "nodeSize": 5,
+                "color": "#b9a8d0",
+                "width": 2.2,
+                "dash": "dash",
+                "opacity": 1
+              },
+              "ACTUAL": {
+                "nodeSize": 5,
+                "color": "#6b7280",
+                "width": 0.95,
+                "dash": "solid",
+                "opacity": 0.75
+              },
+              "PLANNED": {
+                "nodeSize": 5,
+                "color": "#b9a8d0",
+                "width": 2.2,
+                "dash": "solid",
+                "opacity": 1
+              }
+            },
+            "REFERENCE": {
+              "DESIGN": {
+                "nodeSize": 5,
+                "color": "#7e22ce",
+                "width": 2.2,
+                "dash": "solid",
+                "opacity": 1
+              },
+              "PREDICTED": {
+                "nodeSize": 5,
+                "color": "#036627",
+                "width": 3.95,
+                "dash": "solid",
+                "opacity": 1
+              },
+              "ACTUAL": {
+                "nodeSize": 5,
+                "color": "#0057b8",
+                "width": 2.95,
+                "dash": "solid",
+                "opacity": 1
+              },
+              "PLANNED": {
+                "nodeSize": 5,
+                "color": "#111827",
+                "width": 2.2,
+                "dash": "solid",
+                "opacity": 1
+              }
+            }
+          },
+          "version": 1,
+          "wellbores": {}
+        },
+        "geomagneticReference": {
+          "cacheTtlSeconds": 86400,
+          "model": "auto",
+          "source": "local"
+        },
+        "errorModel": {
+          "settings": {
+            "uncertainty_model": {
+              "propagation_basis": "minimum_curvature",
+              "type": "iscwsa_rev0",
+              "parameters": {
+                "dip_deg": 58,
+                "depth_scale": 0.00024,
+                "dip_sigma_deg": 0.2,
+                "toolface_deg": 0,
+                "b_total_nt": 48000,
+                "dbh_deg_nt": 5000,
+                "misalignment_y_deg": 0.06,
+                "mag_scale": 0.0016,
+                "mag_bias_nt": 70,
+                "depth_system_m": 0,
+                "amid_constant_deg": 0.25,
+                "sag_deg": 0.2,
+                "total_field_sigma_nt": 130,
+                "accel_bias_mps2": 0.004,
+                "depth_stretch_per_m": 2.2e-7,
+                "amid_direction_deg": 0.6,
+                "accel_scale": 0.0005,
+                "misalignment_x_deg": 0.06,
+                "declination_deg": 2,
+                "gravity": 9.80665,
+                "depth_random_m": 0.35,
+                "asz_divide_by_gravity": true,
+                "declination_sigma_deg": 0.36
+              }
+            }
+          },
+          "modelVersion": "iscwsa_rev0",
+          "neighborDiameterM": 0,
+          "distanceMethod": "closest",
+          "k": 1,
+          "mode": "ISCWSA",
+          "sigmaPaM": 0,
+          "radiusMethod": "auto",
+          "curveToleranceM": 0.01,
+          "radiiMarginM": 0,
+          "sfMethod": "major_axis_sum",
+          "ellipsoidColor": "#dc2626",
+          "referenceDiameterM": 0
+        },
+        "neighborSearchMarginM": 500,
+        "neighborManualSearchRadiusM": 30000,
+        "quantityUnits": {
+          "customUnits": [],
+          "fieldUnits": {},
+          "doglegIntervalM": 30,
+          "displayUnits": {}
+        },
+        "reference": {
+          "crs": "",
+          "depth_datum": ""
+        },
+        "planning": {
+          "surfaceDefaults": {
+            "trajectoryMode": "straight-arc",
+            "initialVerticalMinimumM": 300,
+            "roundTargetLastSegment": "straight",
+            "maxSegmentLengthM": 3000,
+            "boxFirstTargetLastSegment": "arc",
+            "initialVerticalEnabled": true,
+            "enabled": true,
+            "segmentCount": 3,
+            "followTargetType": true
+          },
+          "taskTimeoutSeconds": 30,
+          "maxIterations": 350,
+          "constraintMode": "PER_SEGMENT",
+          "maxSegmentLength": 1800,
+          "maxDoglegDegPer30m": 5.999,
+          "deviation": {
+            "planes": {
+              "normal": {
+                "thresholdM": 20,
+                "enabled": true
+              },
+              "horizontal": {
+                "thresholdM": 20,
+                "enabled": true
+              },
+              "vertical": {
+                "thresholdM": 20,
+                "enabled": true
+              }
+            }
+          },
+          "segmentBounds": [
+            {
+              "minDls": 0.02,
+              "segment": 1,
+              "minLength": 10,
+              "maxDls": 5.999,
+              "type": "arc",
+              "maxLength": 1800
+            },
+            {
+              "minDls": 0,
+              "segment": 2,
+              "minLength": 10,
+              "maxDls": 0,
+              "type": "straight",
+              "maxLength": 2200
+            },
+            {
+              "minDls": 0.02,
+              "segment": 3,
+              "minLength": 10,
+              "maxDls": 5.999,
+              "type": "arc",
+              "maxLength": 1800
+            }
+          ],
+          "realtimeExecutionTimeoutSeconds": 30,
+          "scenarios": {
+            "DEVIATION": {
+              "surfaceDefaults": {
+                "trajectoryMode": "straight-arc",
+                "initialVerticalMinimumM": 300,
+                "roundTargetLastSegment": "straight",
+                "maxSegmentLengthM": 3000,
+                "boxFirstTargetLastSegment": "arc",
+                "initialVerticalEnabled": true,
+                "enabled": true,
+                "segmentCount": 3,
+                "followTargetType": true
+              },
+              "targetConstraints": {
+                "constrainAttitude": true,
+                "azimuthToleranceDeg": 0.5,
+                "inclinationToleranceDeg": 0.5
+              },
+              "taskTimeoutSeconds": 30,
+              "maxIterations": 350,
+              "constraintMode": "PER_SEGMENT",
+              "maxSegmentLength": 1800,
+              "maxDoglegDegPer30m": 5.999,
+              "deviation": {
+                "planes": {
+                  "normal": {
+                    "thresholdM": 5,
+                    "enabled": true
+                  },
+                  "horizontal": {
+                    "thresholdM": 5,
+                    "enabled": false
+                  },
+                  "vertical": {
+                    "thresholdM": 5,
+                    "enabled": false
+                  }
+                }
+              },
+              "segmentBounds": [
+                {
+                  "minDls": 0.02,
+                  "segment": 1,
+                  "minLength": 10,
+                  "maxDls": 5.999,
+                  "type": "arc",
+                  "maxLength": 1800
+                },
+                {
+                  "minDls": 0,
+                  "segment": 2,
+                  "minLength": 10,
+                  "maxDls": 0,
+                  "type": "straight",
+                  "maxLength": 2200
+                },
+                {
+                  "minDls": 0.02,
+                  "segment": 3,
+                  "minLength": 10,
+                  "maxDls": 5.999,
+                  "type": "arc",
+                  "maxLength": 1800
+                }
+              ],
+              "realtimeExecutionTimeoutSeconds": 30,
+              "targetToleranceM": 0.5,
+              "slidingCurvatureDegPer30m": 10,
+              "minimumSf": 1.5,
+              "minSegmentLength": 10,
+              "minDoglegDegPer30m": 0,
+              "compositeCurvatureDegPer30m": 1,
+              "collisionConstraint": "SEPARATION_FACTOR_AND_CENTER_DISTANCE",
+              "nativeOptions": {
+                "obstacle_cylinders": [],
+                "planned_survey_max_step_m": 30,
+                "target_deviation_limits_m": [
+                  0.5,
+                  0.5,
+                  0.001
+                ],
+                "trajectory_mode": "arc-straight",
+                "collision_scene_method": "PREDICTED_INTERVAL_RISK",
+                "target_plane_inclination_deg": 0,
+                "arc_segment_model": "minimum_curvature",
+                "centerline_min_distance_m": 5,
+                "target_position_method": "COORDINATE_CLOSURE",
+                "optimization_cells_per_segment": 8,
+                "optimization_offset_scan_step_m": 10,
+                "n_segments": 3,
+                "max_segment_bend_deg": 150,
+                "inclination_bounds_deg": [
+                  0.1,
+                  95
+                ],
+                "target_plane_azimuth_deg": 0,
+                "solver": {
+                  "random_seed": 20261112,
+                  "planned_survey_max_step_m": 30,
+                  "optimization_sf_buffer": 0.03,
+                  "optimization_target_radius_m": 0.49,
+                  "retain_feasible_iterates": true,
+                  "planned_survey_interval_m": 30,
+                  "maxiter": 350,
+                  "scan_stations_per_arc": 5,
+                  "feasibility_max_nfev": 200,
+                  "initial_search_attempts": 6,
+                  "max_seconds_per_run": 30,
+                  "centerline_buffer_m": 0.1,
+                  "optimization_cells_per_segment": 24,
+                  "optimization_offset_scan_step_m": 10,
+                  "algorithm_options": {
+                    "trust-constr": {
+                      "maxiter": 300,
+                      "gtol": 1e-7
+                    },
+                    "COBYLA": {
+                      "tol": 1e-7,
+                      "maxiter": 3000,
+                      "rhobeg": 0.04
+                    },
+                    "COBYQA": {
+                      "maxiter": 1500
+                    }
+                  },
+                  "optimization_starts": 1,
+                  "max_function_evaluations": 1200
+                }
+              },
+              "maxToolfaceChangeDeg": 180,
+              "neighborMode": "SELECTED",
+              "realtimeBudgetSeconds": 30,
+              "solver": "ALL"
+            },
+            "COLLISION": {
+              "surfaceDefaults": {
+                "trajectoryMode": "straight-arc",
+                "initialVerticalMinimumM": 300,
+                "roundTargetLastSegment": "straight",
+                "maxSegmentLengthM": 3000,
+                "boxFirstTargetLastSegment": "arc",
+                "initialVerticalEnabled": true,
+                "enabled": true,
+                "segmentCount": 3,
+                "followTargetType": true
+              },
+              "targetConstraints": {
+                "constrainAttitude": true,
+                "azimuthToleranceDeg": 0.5,
+                "inclinationToleranceDeg": 0.5
+              },
+              "taskTimeoutSeconds": 30,
+              "maxAzimuthRateDegPer30m": 8,
+              "maxIterations": 350,
+              "constraintMode": "PER_SEGMENT",
+              "maxSegmentLength": 1800,
+              "maxDoglegDegPer30m": 10,
+              "deviation": {
+                "planes": {
+                  "normal": {
+                    "thresholdM": 5,
+                    "enabled": true
+                  },
+                  "horizontal": {
+                    "thresholdM": 5,
+                    "enabled": false
+                  },
+                  "vertical": {
+                    "thresholdM": 5,
+                    "enabled": false
+                  }
+                }
+              },
+              "segmentBounds": [
+                {
+                  "minDls": 0.02,
+                  "segment": 1,
+                  "minLength": 10,
+                  "maxDls": 10,
+                  "type": "arc",
+                  "maxLength": 1800
+                },
+                {
+                  "minDls": 0,
+                  "segment": 2,
+                  "minLength": 10,
+                  "maxDls": 0,
+                  "type": "straight",
+                  "maxLength": 2200
+                },
+                {
+                  "minDls": 0.02,
+                  "segment": 3,
+                  "minLength": 10,
+                  "maxDls": 10,
+                  "type": "arc",
+                  "maxLength": 1800
+                }
+              ],
+              "realtimeExecutionTimeoutSeconds": 30,
+              "targetToleranceM": 0.5,
+              "slidingCurvatureDegPer30m": 10,
+              "minimumSf": 1.5,
+              "minSegmentLength": 10,
+              "maxInclinationRateDegPer30m": 8,
+              "minDoglegDegPer30m": 0,
+              "compositeCurvatureDegPer30m": 1,
+              "collisionConstraint": "SEPARATION_FACTOR_AND_CENTER_DISTANCE",
+              "nativeOptions": {
+                "obstacle_cylinders": [],
+                "planned_survey_max_step_m": 30,
+                "target_deviation_limits_m": [
+                  0.5,
+                  0.5,
+                  0.001
+                ],
+                "trajectory_mode": "arc-straight",
+                "collision_scene_method": "PREDICTED_INTERVAL_RISK",
+                "target_plane_inclination_deg": 0,
+                "arc_segment_model": "minimum_curvature",
+                "centerline_min_distance_m": 5,
+                "target_position_method": "COORDINATE_CLOSURE",
+                "optimization_cells_per_segment": 8,
+                "optimization_offset_scan_step_m": 10,
+                "n_segments": 3,
+                "max_segment_bend_deg": 150,
+                "inclination_bounds_deg": [
+                  0.1,
+                  95
+                ],
+                "target_plane_azimuth_deg": 0,
+                "solver": {
+                  "random_seed": 20261112,
+                  "planned_survey_max_step_m": 30,
+                  "optimization_sf_buffer": 0.03,
+                  "optimization_target_radius_m": 0.49,
+                  "retain_feasible_iterates": true,
+                  "planned_survey_interval_m": 30,
+                  "maxiter": 350,
+                  "scan_stations_per_arc": 5,
+                  "feasibility_max_nfev": 200,
+                  "initial_search_attempts": 6,
+                  "max_seconds_per_run": 30,
+                  "centerline_buffer_m": 0.1,
+                  "optimization_cells_per_segment": 24,
+                  "optimization_offset_scan_step_m": 10,
+                  "algorithm_options": {
+                    "trust-constr": {
+                      "maxiter": 300,
+                      "gtol": 1e-7
+                    },
+                    "COBYLA": {
+                      "tol": 1e-7,
+                      "maxiter": 3000,
+                      "rhobeg": 0.04
+                    },
+                    "COBYQA": {
+                      "maxiter": 1500
+                    }
+                  },
+                  "optimization_starts": 1,
+                  "max_function_evaluations": 1200
+                }
+              },
+              "maxToolfaceChangeDeg": 180,
+              "neighborMode": "SELECTED",
+              "realtimeBudgetSeconds": 30,
+              "solver": "ALL"
+            }
+          },
+          "targetToleranceM": 0.5,
+          "slidingCurvatureDegPer30m": 10,
+          "minimumSf": 1.5,
+          "minSegmentLength": 10,
+          "minDoglegDegPer30m": 0,
+          "compositeCurvatureDegPer30m": 1,
+          "collisionConstraint": "SEPARATION_FACTOR_AND_CENTER_DISTANCE",
+          "nativeOptions": {
+            "obstacle_cylinders": [],
+            "planned_survey_max_step_m": 30,
+            "target_deviation_limits_m": [
+              0.5,
+              0.5,
+              0.001
+            ],
+            "trajectory_mode": "arc-straight",
+            "collision_scene_method": "PREDICTED_INTERVAL_RISK",
+            "target_plane_inclination_deg": 0,
+            "arc_segment_model": "minimum_curvature",
+            "centerline_min_distance_m": 5,
+            "target_position_method": "COORDINATE_CLOSURE",
+            "optimization_cells_per_segment": 8,
+            "optimization_offset_scan_step_m": 10,
+            "n_segments": 3,
+            "max_segment_bend_deg": 150,
+            "inclination_bounds_deg": [
+              0.1,
+              95
+            ],
+            "target_plane_azimuth_deg": 0,
+            "solver": {
+              "random_seed": 20261112,
+              "planned_survey_max_step_m": 30,
+              "optimization_sf_buffer": 0.03,
+              "optimization_target_radius_m": 0.49,
+              "retain_feasible_iterates": true,
+              "planned_survey_interval_m": 30,
+              "maxiter": 350,
+              "scan_stations_per_arc": 5,
+              "feasibility_max_nfev": 200,
+              "initial_search_attempts": 6,
+              "max_seconds_per_run": 30,
+              "centerline_buffer_m": 0.1,
+              "optimization_cells_per_segment": 24,
+              "optimization_offset_scan_step_m": 10,
+              "algorithm_options": {
+                "trust-constr": {
+                  "maxiter": 300,
+                  "gtol": 1e-7
+                },
+                "COBYLA": {
+                  "tol": 1e-7,
+                  "maxiter": 3000,
+                  "rhobeg": 0.04
+                },
+                "COBYQA": {
+                  "maxiter": 1500
+                }
+              },
+              "optimization_starts": 1,
+              "max_function_evaluations": 1200
+            }
+          },
+          "maxToolfaceChangeDeg": 180,
+          "realtimeBudgetSeconds": 30,
+          "solver": "ALL"
+        },
+        "thresholds": {
+          "redSf": 1,
+          "yellowSf": 2.5,
+          "errorNetRatioOrange": 0.5,
+          "orangeSf": 1.5,
+          "redDistance": 5,
+          "errorNetRatioYellow": 1
+        },
+        "automation": {
+          "predictionMinimumNewSamples": 1,
+          "recalculateOnRevision": true,
+          "maximumResultAgeSeconds": 5,
+          "alarmSources": [
+            "ACTUAL",
+            "PREDICTED"
+          ],
+          "enabled": true,
+          "predictionEnabled": true,
+          "collisionMinimumIntervalSeconds": 0,
+          "triggerEvents": [
+            "VERSION_CHANGED",
+            "CONFIG_CHANGED",
+            "SCOPE_CHANGED",
+            "STARTUP"
+          ],
+          "replanningCooldownSeconds": 30,
+          "trainingEnabled": true,
+          "alarmTransitions": [
+            "INITIAL",
+            "UPGRADE"
+          ],
+          "replanningMinimumLevel": "ORANGE",
+          "replanningSources": [
+            "ACTUAL",
+            "PREDICTED"
+          ],
+          "predictionMinimumAdvanceM": 0,
+          "replanningTriggerMode": "LEVEL",
+          "collisionMinimumNewSamples": 1,
+          "replanningDeviationEnabled": true,
+          "eventBatchWindowMs": 200,
+          "replanningConsecutiveResults": 1,
+          "predictionMinimumIntervalSeconds": 0,
+          "maxRetries": 8,
+          "alarmPositions": [
+            "MEASURED",
+            "BIT",
+            "NC",
+            "NP"
+          ],
+          "replanningEnabled": true,
+          "collisionEnabled": true,
+          "collisionMinimumAdvanceM": 0
+        },
+        "prediction": {
+          "predictionStep": 9,
+          "soundAlarmEnabled": true,
+          "modelSource": "ATTITUDE_V1",
+          "trajectoryAssessment": {
+            "trendRods": 3,
+            "rodLengthM": 9,
+            "controlRods": 1
+          },
+          "trainingIntervalSeconds": 300,
+          "sensorOffsetM": 10,
+          "activeRuntimeVersion": "attitude-cbb702ba08a74a95b4ff2d3de1bea7a6",
+          "popupAlarmEnabled": true,
+          "autoIncrementalTraining": true,
+          "timeoutSeconds": 1,
+          "minimumNewSamples": 10,
+          "alertMinimumLevel": "YELLOW",
+          "device": "cpu",
+          "allowFallback": false,
+          "templateRuntimePath": ""
+        },
+        "neighborScreeningSegmentLengthM": 100,
+        "evaluationMode": "BOTH",
+        "neighborScreeningMethod": "aabb2d"
+      },
+      "reference_version": 691,
+      "neighbor_versions": [
+        690
+      ],
+      "scope_hash": "3d50e86578b5b93a0e6be8d3c624f3d32e076ae49bca038359c03532b7e2fe91"
+    },
+    "incremental": {
+      "requested_to_md": 3328.503598,
+      "dependency_checked": true,
+      "requested_from_md": 0,
+      "reused_blocks": 34,
+      "recomputed_blocks": 0
+    },
+    "alarm_positions": [
+      "MEASURED",
+      "BIT",
+      "NC",
+      "NP"
+    ],
+    "risk_level": "BLUE",
+    "evaluation_scope": "ACTUAL",
+    "candidate_count": 1,
+    "screened_pair_count": 0,
+    "evaluation_policy_version": "documented-shared-prefix-v2",
+    "profiles_stored_separately": true,
+    "status": "COMPLETED",
+    "failed_pairs": [],
+    "task_id": 6600,
+    "data_pending": false,
+    "evaluation_state": "CURRENT",
+    "report_scope": "ANTI_COLLISION_NETWORK_REPORT",
+    "reference_version": 691,
+    "wellbore": {
+      "wellbore_id": 375,
+      "well_id": 178,
+      "parent_wellbore_id": null,
+      "wellbore_code": "模拟区块B-井组01-01-井眼01",
+      "wellbore_name": "模拟区块B-井组01-01-井眼01",
+      "engineering_status": "COMPLETED",
+      "reference_json": "{}",
+      "create_time": "2026-11-30T01:32:13",
+      "update_time": "2026-11-30T02:29:00",
+      "catalog_status": "ACTIVE",
+      "catalog_row_version": 1,
+      "well_code": "模拟区块B-井组01-01",
+      "well_name": "模拟区块B-井组01-01",
+      "well_status": "UNKNOWN",
+      "wellhead_n": 1500000,
+      "wellhead_e": 1499997,
+      "wellhead_tvd": 0,
+      "purpose": "SUBJECT",
+      "actual_version_id": 691,
+      "design_version_id": 686,
+      "actual_quality_status": "READY",
+      "design_quality_status": "READY",
+      "well_group_id": 40,
+      "well_group_name": "模拟区块B-井组01",
+      "block_id": 11,
+      "block_name": "模拟区块B",
+      "owner_well_group_id": 40,
+      "context_well_group_id": 40
+    },
+    "neighbors": [
+      {
+        "wellbore_id": 376,
+        "well_id": 179,
+        "well_code": "模拟区块B-井组01-02",
+        "well_name": "模拟区块B-井组01-02",
+        "wellbore_code": "模拟区块B-井组01-02-井眼01",
+        "wellbore_name": "模拟区块B-井组01-02-井眼01",
+        "well_group_id": 40,
+        "well_group_name": "模拟区块B-井组01",
+        "block_id": 11,
+        "block_name": "模拟区块B",
+        "has_actual": 1,
+        "version_policy": "CURRENT_ACTUAL",
+        "survey_version_id": 690,
+        "trajectory_kind": "ACTUAL",
+        "version_no": 1,
+        "import_mode": "FULL",
+        "source_format": "xlsx",
+        "quality_status": "READY",
+        "source_review_status": "CONFIRMED",
+        "coordinate_compatible": true,
+        "screening_method": "aabb2d",
+        "candidate_segment_pairs": 564,
+        "usable": true,
+        "included": true,
+        "auto_candidate": true,
+        "relationship_confirmed": true,
+        "relationship_source": "AUTO",
+        "within_search_range": true,
+        "horizontal_box_distance_m": 5.9799999999813735,
+        "candidate_search_radius_m": 500,
+        "manual_search_radius_m": 30000,
+        "selection_dirty": false
+      }
+    ],
+    "reference": {
+      "origin_north": 1500000,
+      "well_type": "定向井",
+      "subject_basic_form": {
+        "evidence": [
+          {
+            "raw_value": "模拟区块B",
+            "source_row": 2,
+            "source_column": 2,
+            "field": "block",
+            "label": "区块",
+            "value": "模拟区块B",
+            "locator": "sheet:基本信息"
+          },
+          {
+            "raw_value": "模拟区块B-井组01",
+            "source_row": 3,
+            "source_column": 2,
+            "field": "field",
+            "label": "井组",
+            "value": "模拟区块B-井组01",
+            "locator": "sheet:基本信息"
+          },
+          {
+            "raw_value": "模拟区块B-井组01-01",
+            "source_row": 4,
+            "source_column": 2,
+            "field": "well",
+            "label": "井名",
+            "value": "模拟区块B-井组01-01",
+            "locator": "sheet:基本信息"
+          },
+          {
+            "raw_value": "模拟区块B-井组01-01-井眼01",
+            "source_row": 5,
+            "source_column": 2,
+            "field": "wellbore",
+            "label": "井眼名称",
+            "value": "模拟区块B-井组01-01-井眼01",
+            "locator": "sheet:基本信息"
+          },
+          {
+            "raw_value": "定向井",
+            "source_row": 6,
+            "source_column": 2,
+            "field": "well_type",
+            "label": "井型",
+            "value": "定向井",
+            "locator": "sheet:基本信息"
+          },
+          {
+            "coordinate_group": "",
+            "raw_value": "1500000",
+            "source_row": 8,
+            "source_column": 2,
+            "field": "north",
+            "label": "井口纵坐标N（m）",
+            "value": 1500000,
+            "locator": "sheet:基本信息"
+          },
+          {
+            "coordinate_group": "",
+            "raw_value": "1499997",
+            "source_row": 9,
+            "source_column": 2,
+            "field": "east",
+            "label": "井口横坐标E（m）",
+            "value": 1499997,
+            "locator": "sheet:基本信息"
+          }
+        ],
+        "engineering": {
+          "site": "模拟区块B-井组01",
+          "wellbore": "模拟区块B-井组01-01-井眼01",
+          "well_type": "定向井",
+          "well": "模拟区块B-井组01-01",
+          "wellhead_north": 1500000,
+          "block": "模拟区块B",
+          "wellhead_east": 1499997,
+          "well_group": "模拟区块B-井组01"
+        },
+        "basic": {
+          "east": 1499997,
+          "wellbore": "模拟区块B-井组01-01-井眼01",
+          "north": 1500000,
+          "well_type": "定向井",
+          "well": "模拟区块B-井组01-01",
+          "block": "模拟区块B",
+          "well_group": "模拟区块B-井组01"
+        },
+        "targets": []
+      },
+      "coordinate_datum_name": "模拟平面坐标 网格北 N/E为绝对坐标",
+      "wellhead_east": 1499997,
+      "uncertainty": {
+        "settings": {
+          "uncertainty_model": {
+            "propagation_basis": "minimum_curvature",
+            "type": "iscwsa_rev0",
+            "parameters": {
+              "dip_deg": 58,
+              "depth_scale": 0.00024,
+              "dip_sigma_deg": 0.2,
+              "toolface_deg": 0,
+              "b_total_nt": 48000,
+              "dbh_deg_nt": 5000,
+              "misalignment_y_deg": 0.06,
+              "mag_scale": 0.0016,
+              "mag_bias_nt": 70,
+              "depth_system_m": 0,
+              "amid_constant_deg": 0.25,
+              "sag_deg": 0.2,
+              "total_field_sigma_nt": 130,
+              "accel_bias_mps2": 0.004,
+              "depth_stretch_per_m": 2.2e-7,
+              "amid_direction_deg": 0.6,
+              "accel_scale": 0.0005,
+              "misalignment_x_deg": 0.06,
+              "declination_deg": 2,
+              "gravity": 9.80665,
+              "depth_random_m": 0.35,
+              "asz_divide_by_gravity": true,
+              "declination_sigma_deg": 0.36
+            }
+          }
+        },
+        "model_version": "iscwsa_rev0",
+        "confirmed_by": "admin",
+        "parameter_source": "ENGINEERING_DEFAULT",
+        "confirmed_at": "2026-11-29T18:06:12.896338Z",
+        "confirmed": true
+      },
+      "business_cleaning": {
+        "excluded_semantic_types": [
+          "CASING"
+        ],
+        "excluded_locators": [],
+        "original_preserved": true
+      },
+      "origin_md": 0,
+      "well_group": "模拟区块B-井组01",
+      "source_reference": {
+        "origin_north": 1500000,
+        "well_type": "定向井",
+        "subject_basic_form": {
+          "evidence": [
+            {
+              "raw_value": "模拟区块B",
+              "source_row": 2,
+              "source_column": 2,
+              "field": "block",
+              "label": "区块",
+              "value": "模拟区块B",
+              "locator": "sheet:基本信息"
+            },
+            {
+              "raw_value": "模拟区块B-井组01",
+              "source_row": 3,
+              "source_column": 2,
+              "field": "field",
+              "label": "井组",
+              "value": "模拟区块B-井组01",
+              "locator": "sheet:基本信息"
+            },
+            {
+              "raw_value": "模拟区块B-井组01-01",
+              "source_row": 4,
+              "source_column": 2,
+              "field": "well",
+              "label": "井名",
+              "value": "模拟区块B-井组01-01",
+              "locator": "sheet:基本信息"
+            },
+            {
+              "raw_value": "模拟区块B-井组01-01-井眼01",
+              "source_row": 5,
+              "source_column": 2,
+              "field": "wellbore",
+              "label": "井眼名称",
+              "value": "模拟区块B-井组01-01-井眼01",
+              "locator": "sheet:基本信息"
+            },
+            {
+              "raw_value": "定向井",
+              "source_row": 6,
+              "source_column": 2,
+              "field": "well_type",
+              "label": "井型",
+              "value": "定向井",
+              "locator": "sheet:基本信息"
+            },
+            {
+              "coordinate_group": "",
+              "raw_value": "1500000",
+              "source_row": 8,
+              "source_column": 2,
+              "field": "north",
+              "label": "井口纵坐标N（m）",
+              "value": 1500000,
+              "locator": "sheet:基本信息"
+            },
+            {
+              "coordinate_group": "",
+              "raw_value": "1499997",
+              "source_row": 9,
+              "source_column": 2,
+              "field": "east",
+              "label": "井口横坐标E（m）",
+              "value": 1499997,
+              "locator": "sheet:基本信息"
+            }
+          ],
+          "engineering": {
+            "site": "模拟区块B-井组01",
+            "wellbore": "模拟区块B-井组01-01-井眼01",
+            "well_type": "定向井",
+            "well": "模拟区块B-井组01-01",
+            "wellhead_north": 1500000,
+            "block": "模拟区块B",
+            "wellhead_east": 1499997,
+            "well_group": "模拟区块B-井组01"
+          },
+          "basic": {
+            "east": 1499997,
+            "wellbore": "模拟区块B-井组01-01-井眼01",
+            "north": 1500000,
+            "well_type": "定向井",
+            "well": "模拟区块B-井组01-01",
+            "block": "模拟区块B",
+            "well_group": "模拟区块B-井组01"
+          },
+          "targets": []
+        },
+        "coordinate_datum_name": "模拟平面坐标 网格北 N/E为绝对坐标",
+        "wellhead_east": 1499997,
+        "uncertainty": {
+          "settings": {
+            "uncertainty_model": {
+              "propagation_basis": "minimum_curvature",
+              "type": "iscwsa_rev0",
+              "parameters": {
+                "dip_deg": 58,
+                "depth_scale": 0.00024,
+                "dip_sigma_deg": 0.2,
+                "toolface_deg": 0,
+                "b_total_nt": 48000,
+                "dbh_deg_nt": 5000,
+                "misalignment_y_deg": 0.06,
+                "mag_scale": 0.0016,
+                "mag_bias_nt": 70,
+                "depth_system_m": 0,
+                "amid_constant_deg": 0.25,
+                "sag_deg": 0.2,
+                "total_field_sigma_nt": 130,
+                "accel_bias_mps2": 0.004,
+                "depth_stretch_per_m": 2.2e-7,
+                "amid_direction_deg": 0.6,
+                "accel_scale": 0.0005,
+                "misalignment_x_deg": 0.06,
+                "declination_deg": 2,
+                "gravity": 9.80665,
+                "depth_random_m": 0.35,
+                "asz_divide_by_gravity": true,
+                "declination_sigma_deg": 0.36
+              }
+            }
+          },
+          "model_version": "iscwsa_rev0",
+          "parameter_source": "ENGINEERING_DEFAULT",
+          "confirmed": true
+        },
+        "business_cleaning": {
+          "excluded_semantic_types": [
+            "CASING"
+          ],
+          "excluded_locators": [],
+          "original_preserved": true
+        },
+        "origin_md": 0,
+        "well_group": "模拟区块B-井组01",
+        "local_frame_id": "模拟平面坐标 网格北 N/E为绝对坐标",
+        "wellhead_north": 1500000,
+        "block": "模拟区块B",
+        "document_role": "REFERENCE",
+        "trajectory_kind": "ACTUAL",
+        "coordinates_are_offsets": false,
+        "north_reference": "GRID_NORTH",
+        "workbook_sheets": [
+          "基本信息",
+          "实钻轨迹数据"
+        ],
+        "wellbore": "模拟区块B-井组01-01-井眼01",
+        "business_parser_version": "source-business-2026.11.30.1",
+        "origin_east": 1499997,
+        "depth_datum": "WELLHEAD",
+        "instrument_status": "NOT_RECORDED",
+        "survey_metadata_evidence": [
+          {
+            "field": "depth_datum",
+            "line": 12,
+            "text": "测深与垂深基准 | 井口为0 向下为正"
+          }
+        ],
+        "site": "模拟区块B-井组01",
+        "local_frame_explicit": true,
+        "source_phase": "",
+        "coordinate_system": "LOCAL_ENU",
+        "depth_datum_elevation_m": 0,
+        "well": "模拟区块B-井组01-01",
+        "site_kind": "WELL_GROUP",
+        "origin_tvd": 0,
+        "source_business_identity": {
+          "bore_relationships": [],
+          "source_wells": [],
+          "document_roles": [
+            "TRAJECTORY_DATA",
+            "WELL_SUMMARY"
+          ],
+          "source_namespace": {},
+          "well_type": "定向井",
+          "wellhead_east": 1499997,
+          "project_name": "",
+          "well_group": "模拟区块B-井组01",
+          "entity_kind": "WELL",
+          "change_reason": "",
+          "well_category": "",
+          "filename_well": "",
+          "completion_status": "",
+          "directory_wellbore": "",
+          "design_basis": "",
+          "wellhead_north": 1500000,
+          "block": "模拟区块B",
+          "document_role": "REFERENCE",
+          "geological_structure": "",
+          "phase": "",
+          "administrative_location": "",
+          "basin": "",
+          "structural_position": "",
+          "drilling_purpose": "",
+          "project_group": "",
+          "site_kind": "WELL_GROUP",
+          "target_metadata": "",
+          "oilfield": "",
+          "coordinate_datum_name": "",
+          "business_revision": "",
+          "formation": "",
+          "directory_well": "",
+          "parent_wellbore": "",
+          "series_name": "参考资料",
+          "conflicts": [],
+          "coordinate_system_text": "",
+          "wellbore": "模拟区块B-井组01-01-井眼01",
+          "outcome_name": "参考资料",
+          "document_purpose": "参考资料",
+          "identity_evidence": "来源目录",
+          "neighbor_candidates": [],
+          "engineer": "",
+          "risk_level": "",
+          "operator_name": "",
+          "site": "模拟区块B-井组01",
+          "usage_state": "HISTORICAL",
+          "source_project": "",
+          "block_code": "",
+          "well": "模拟区块B-井组01-01",
+          "location": "",
+          "development_block": ""
+        }
+      },
+      "length_unit": "m",
+      "local_frame_id": "模拟平面坐标 网格北 N/E为绝对坐标",
+      "engineering_table_role": "SOURCE",
+      "source_engineering_basic": {
+        "east": 1499997,
+        "wellbore": "模拟区块B-井组01-01-井眼01",
+        "coordinate_system": "LOCAL_ENU",
+        "north": 1500000,
+        "well_type": "定向井",
+        "depth_datum": "WELLHEAD",
+        "well": "模拟区块B-井组01-01",
+        "block": "模拟区块B",
+        "well_group": "模拟区块B-井组01"
+      },
+      "wellhead_north": 1500000,
+      "block": "模拟区块B",
+      "document_role": "REFERENCE",
+      "trajectory_kind": "ACTUAL",
+      "coordinates_are_offsets": false,
+      "north_reference": "GRID_NORTH",
+      "workbook_sheets": [
+        "基本信息",
+        "实钻轨迹数据"
+      ],
+      "wellbore": "模拟区块B-井组01-01-井眼01",
+      "business_parser_version": "source-business-2026.11.30.1",
+      "origin_east": 1499997,
+      "reference_status": "READY",
+      "depth_datum": "WELLHEAD",
+      "angle_unit": "deg",
+      "instrument_status": "NOT_RECORDED",
+      "survey_metadata_evidence": [
+        {
+          "field": "depth_datum",
+          "line": 12,
+          "text": "测深与垂深基准 | 井口为0 向下为正"
+        }
+      ],
+      "local_frame_explicit": true,
+      "source_phase": "",
+      "evaluation_eligibility": "ELIGIBLE",
+      "coordinate_system": "LOCAL_ENU",
+      "source_north_reference": "GRID_NORTH",
+      "depth_datum_elevation_m": 0,
+      "well": "模拟区块B-井组01-01",
+      "extracted_reference": {
+        "well_type": "定向井",
+        "subject_basic_form": {
+          "evidence": [
+            {
+              "raw_value": "模拟区块B",
+              "source_row": 2,
+              "source_column": 2,
+              "field": "block",
+              "label": "区块",
+              "value": "模拟区块B",
+              "locator": "sheet:基本信息"
+            },
+            {
+              "raw_value": "模拟区块B-井组01",
+              "source_row": 3,
+              "source_column": 2,
+              "field": "field",
+              "label": "井组",
+              "value": "模拟区块B-井组01",
+              "locator": "sheet:基本信息"
+            },
+            {
+              "raw_value": "模拟区块B-井组01-01",
+              "source_row": 4,
+              "source_column": 2,
+              "field": "well",
+              "label": "井名",
+              "value": "模拟区块B-井组01-01",
+              "locator": "sheet:基本信息"
+            },
+            {
+              "raw_value": "模拟区块B-井组01-01-井眼01",
+              "source_row": 5,
+              "source_column": 2,
+              "field": "wellbore",
+              "label": "井眼名称",
+              "value": "模拟区块B-井组01-01-井眼01",
+              "locator": "sheet:基本信息"
+            },
+            {
+              "raw_value": "定向井",
+              "source_row": 6,
+              "source_column": 2,
+              "field": "well_type",
+              "label": "井型",
+              "value": "定向井",
+              "locator": "sheet:基本信息"
+            },
+            {
+              "coordinate_group": "",
+              "raw_value": "1500000",
+              "source_row": 8,
+              "source_column": 2,
+              "field": "north",
+              "label": "井口纵坐标N（m）",
+              "value": 1500000,
+              "locator": "sheet:基本信息"
+            },
+            {
+              "coordinate_group": "",
+              "raw_value": "1499997",
+              "source_row": 9,
+              "source_column": 2,
+              "field": "east",
+              "label": "井口横坐标E（m）",
+              "value": 1499997,
+              "locator": "sheet:基本信息"
+            }
+          ],
+          "engineering": {
+            "site": "模拟区块B-井组01",
+            "wellbore": "模拟区块B-井组01-01-井眼01",
+            "well_type": "定向井",
+            "well": "模拟区块B-井组01-01",
+            "wellhead_north": 1500000,
+            "block": "模拟区块B",
+            "wellhead_east": 1499997,
+            "well_group": "模拟区块B-井组01"
+          },
+          "basic": {
+            "east": 1499997,
+            "wellbore": "模拟区块B-井组01-01-井眼01",
+            "north": 1500000,
+            "well_type": "定向井",
+            "well": "模拟区块B-井组01-01",
+            "block": "模拟区块B",
+            "well_group": "模拟区块B-井组01"
+          },
+          "targets": []
+        },
+        "coordinate_datum_name": "模拟平面坐标 网格北 N/E为绝对坐标",
+        "wellhead_east": 1499997,
+        "business_cleaning": {
+          "excluded_semantic_types": [
+            "CASING"
+          ],
+          "excluded_locators": [],
+          "original_preserved": true
+        },
+        "well_group": "模拟区块B-井组01",
+        "local_frame_id": "模拟平面坐标 网格北 N/E为绝对坐标",
+        "wellhead_north": 1500000,
+        "block": "模拟区块B",
+        "document_role": "REFERENCE",
+        "trajectory_kind": "ACTUAL",
+        "coordinates_are_offsets": false,
+        "north_reference": "GRID_NORTH",
+        "workbook_sheets": [
+          "基本信息",
+          "实钻轨迹数据"
+        ],
+        "wellbore": "模拟区块B-井组01-01-井眼01",
+        "business_parser_version": "source-business-2026.11.30.1",
+        "depth_datum": "WELLHEAD",
+        "survey_metadata_evidence": [
+          {
+            "field": "depth_datum",
+            "line": 12,
+            "text": "测深与垂深基准 | 井口为0 向下为正"
+          }
+        ],
+        "site": "模拟区块B-井组01",
+        "local_frame_explicit": true,
+        "source_phase": "",
+        "coordinate_system": "LOCAL_ENU",
+        "depth_datum_elevation_m": 0,
+        "well": "模拟区块B-井组01-01",
+        "site_kind": "WELL_GROUP"
+      },
+      "evaluation_message": "当前版本可用于跨井评价",
+      "site_kind": "WELL_GROUP",
+      "origin_tvd": 0,
+      "source_business_identity": {
+        "bore_relationships": [],
+        "source_wells": [],
+        "document_roles": [
+          "TRAJECTORY_DATA",
+          "WELL_SUMMARY"
+        ],
+        "source_namespace": {},
+        "well_type": "定向井",
+        "wellhead_east": 1499997,
+        "project_name": "",
+        "well_group": "模拟区块B-井组01",
+        "entity_kind": "WELL",
+        "change_reason": "",
+        "well_category": "",
+        "filename_well": "",
+        "completion_status": "",
+        "directory_wellbore": "",
+        "design_basis": "",
+        "wellhead_north": 1500000,
+        "block": "模拟区块B",
+        "document_role": "REFERENCE",
+        "geological_structure": "",
+        "phase": "",
+        "administrative_location": "",
+        "basin": "",
+        "structural_position": "",
+        "drilling_purpose": "",
+        "project_group": "",
+        "site_kind": "WELL_GROUP",
+        "target_metadata": "",
+        "oilfield": "",
+        "coordinate_datum_name": "",
+        "business_revision": "",
+        "formation": "",
+        "directory_well": "",
+        "parent_wellbore": "",
+        "series_name": "参考资料",
+        "conflicts": [],
+        "coordinate_system_text": "",
+        "wellbore": "模拟区块B-井组01-01-井眼01",
+        "outcome_name": "参考资料",
+        "document_purpose": "参考资料",
+        "identity_evidence": "来源目录",
+        "neighbor_candidates": [],
+        "engineer": "",
+        "risk_level": "",
+        "operator_name": "",
+        "site": "模拟区块B-井组01",
+        "usage_state": "HISTORICAL",
+        "source_project": "",
+        "block_code": "",
+        "well": "模拟区块B-井组01-01",
+        "location": "",
+        "development_block": ""
+      }
+    },
+    "thresholds": {
+      "redSf": 1,
+      "orangeSf": 1.5,
+      "yellowSf": 2.5,
+      "redDistance": 5,
+      "errorNetRatioOrange": 0.5,
+      "errorNetRatioYellow": 1
+    }
+  }
+}

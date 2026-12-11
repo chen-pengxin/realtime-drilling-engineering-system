@@ -1,0 +1,26 @@
+{
+  "source_ids": [
+    1614,
+    1615,
+    1616,
+    1617,
+    1618,
+    1619
+  ],
+  "source_count": 6,
+  "file_count": 6,
+  "deleted": {
+    "sections": 12,
+    "drilling_document_parse": 6,
+    "drilling_source_measurement": 0,
+    "drilling_source_review": 6,
+    "drilling_source_extraction": 6,
+    "drilling_source_document": 6,
+    "data_file": 6,
+    "audit_log": 6,
+    "system_audit": 18
+  },
+  "source_residuals": 0,
+  "file_residuals": 0,
+  "physical_residuals": 0
+}

@@ -1,0 +1,35 @@
+{
+  "scope": {
+    "well_group_id": 71,
+    "well_id": 547,
+    "wellbore_id": 741,
+    "retained_design": 1846,
+    "connector_id": 72
+  },
+  "existing_count": {
+    "retained_design": 1,
+    "existing_versions": 1007,
+    "existing_wells": 503,
+    "existing_wellbores": 504,
+    "existing_heads": 974,
+    "existing_connectors": 13,
+    "automation_state": 1,
+    "automation_events": 3,
+    "automation_jobs": 60,
+    "automation_pending": 0,
+    "station_signature": 1007
+  },
+  "sha256": {
+    "retained_design": "f6d53046f305d728a5ebc00a041cc8b577978fe0adfe994b33ccbec0ea2d30f8",
+    "existing_versions": "1f9c1f364dabda02461a89353a1a7312ab00b3d11324ca463a952d316b7e7769",
+    "existing_wells": "ec5a9c973ecbe1c7ac724ac2f08e4c2a25df8e988df8f86914f1d9885e63f5c4",
+    "existing_wellbores": "8997f69c0985110926b3c94d07f4cf7b8700b67f49fc93a9891f81a27054459a",
+    "existing_heads": "534c76cede1a963254a0881c6a581ca1aaf29f5e0af869b2883a1a1f81a7f2ff",
+    "existing_connectors": "666d47d8e44d91ba5b7ce91a42eb709fa356ccceefcbf24b9e50b54351f6d2fe",
+    "automation_state": "fc8ceb2b7cf793466b40642e60389ab914ea363a63cae3c1de740761285cdcf3",
+    "automation_events": "5114c214bc67d61208fafb279d883e782ffd36f70482c96c91ec5d02c7911903",
+    "automation_jobs": "d658cfd85c1de25d30629d507f4a2edfc2457a984a5e6124ba8bcc4417def6e2",
+    "automation_pending": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "station_signature": "212deef7e289d1b63f356cf113a704ecb4b4f7dd09f69ceed7d1e9107a7473c2"
+  }
+}

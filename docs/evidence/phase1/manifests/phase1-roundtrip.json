@@ -1,0 +1,250 @@
+[
+  {
+    "source_id": "f1a_actual_nosuffix",
+    "purpose": "测斜数据",
+    "wellbore": "15/9-F-1 A",
+    "trajectory_kind": "ACTUAL",
+    "source_points": 103,
+    "source_md_min": 145.9,
+    "source_md_max": 3682.0,
+    "canonical_download": {
+      "file": "output/f1a_actual_nosuffix_15-9-F-1_A_测斜数据_v1.csv",
+      "sha256": "595dfa9c651903048db4b192838ca141e1a13158be722687d7dc21661034e1cc",
+      "points": 103,
+      "status": "PARSED",
+      "elapsed_seconds": 0.000385,
+      "format": "csv"
+    },
+    "original_download": {
+      "file": "output/f1a_actual_nosuffix_15-9-F-1_A_测斜数据_v1_原件.txt",
+      "sha256": "7152f2dceb59c72a2d9ed05b71d8708ffde0de36145da75ec0af1f049528772f",
+      "status": "PARSED",
+      "points": 103
+    },
+    "same_format_download": {
+      "file": "output/f1a_actual_nosuffix_15-9-F-1_A_测斜数据_v1_原格式.txt",
+      "sha256": "dede24a778eadd47f6e5417308444afa97ec18f3e4273da3d1efd98374816b6f",
+      "content_type": "text/plain; charset=cp1252",
+      "elapsed_seconds": 0.000643,
+      "points": 103,
+      "status": "PARSED"
+    }
+  },
+  {
+    "source_id": "f1b_actual_nosuffix",
+    "purpose": "测斜数据",
+    "wellbore": "15/9-F-1 B",
+    "trajectory_kind": "ACTUAL",
+    "source_points": 97,
+    "source_md_min": 145.9,
+    "source_md_max": 3465.0,
+    "canonical_download": {
+      "file": "output/f1b_actual_nosuffix_15-9-F-1_B_测斜数据_v1.csv",
+      "sha256": "cce48dbb8449cb6543258382b8e6fe9b517501f70241683e6c0a30e4ac31e7e0",
+      "points": 97,
+      "status": "PARSED",
+      "elapsed_seconds": 0.000338,
+      "format": "csv"
+    },
+    "original_download": {
+      "file": "output/f1b_actual_nosuffix_15-9-F-1_B_测斜数据_v1_原件.txt",
+      "sha256": "43d4739828f60a1e5e2fdbcb36601f082d3f375e4d087cfb8d093ee18765a3ed",
+      "status": "PARSED",
+      "points": 97
+    },
+    "same_format_download": {
+      "file": "output/f1b_actual_nosuffix_15-9-F-1_B_测斜数据_v1_原格式.txt",
+      "sha256": "8849545bffa0a071c7b3452dc4d90bfa56db7b99ed8f189591c445018cd4570b",
+      "content_type": "text/plain; charset=cp1252",
+      "elapsed_seconds": 0.000574,
+      "points": 97,
+      "status": "PARSED"
+    }
+  },
+  {
+    "source_id": "f1c_actual_nosuffix",
+    "purpose": "测斜数据",
+    "wellbore": "15/9-F-1 C",
+    "trajectory_kind": "ACTUAL",
+    "source_points": 112,
+    "source_md_min": 145.9,
+    "source_md_max": 4094.0,
+    "canonical_download": {
+      "file": "output/f1c_actual_nosuffix_15-9-F-1_C_测斜数据_v1.csv",
+      "sha256": "17bea1e9e50f233a6d40a5a386d39c20bea6a2fafad491d4a45217cafa3b8cca",
+      "points": 112,
+      "status": "PARSED",
+      "elapsed_seconds": 0.000364,
+      "format": "csv"
+    },
+    "original_download": {
+      "file": "output/f1c_actual_nosuffix_15-9-F-1_C_测斜数据_v1_原件.txt",
+      "sha256": "b1ae2705afb06374c9312842f58a67817e6189c3f64bea6e3c51a434720518af",
+      "status": "PARSED",
+      "points": 112
+    },
+    "same_format_download": {
+      "file": "output/f1c_actual_nosuffix_15-9-F-1_C_测斜数据_v1_原格式.txt",
+      "sha256": "21957d7bc7742ff4d54352fe3a55fe5caa16c2f7284d355ad5015dc1b2b9747b",
+      "content_type": "text/plain; charset=cp1252",
+      "elapsed_seconds": 0.000662,
+      "points": 112,
+      "status": "PARSED"
+    }
+  },
+  {
+    "source_id": "19a_actual_txt",
+    "purpose": "测斜数据",
+    "wellbore": "15/9-19 A",
+    "trajectory_kind": "ACTUAL",
+    "source_points": 313,
+    "source_md_min": 109.0,
+    "source_md_max": 4131.0,
+    "canonical_download": {
+      "file": "output/19a_actual_txt_15-9-19_A_测斜数据_v1.csv",
+      "sha256": "12a2912bd4f65e040dda47a3ab0ca138ee41292a71a32b94b41568e5383cda86",
+      "points": 313,
+      "status": "PARSED",
+      "elapsed_seconds": 0.000742,
+      "format": "csv"
+    },
+    "original_download": {
+      "file": "output/19a_actual_txt_15-9-19_A_测斜数据_v1_原件.txt",
+      "sha256": "d6f4f91a46ebbf1c5029446623c2ca95317b2c246e13d80a82737311de14ef8a",
+      "status": "PARSED",
+      "points": 313
+    },
+    "same_format_download": {
+      "file": "output/19a_actual_txt_15-9-19_A_测斜数据_v1_原格式.txt",
+      "sha256": "c03b39ed3a6f00ee526573a56027f3465db42392a590846f59b1edaa36cb68cc",
+      "content_type": "text/plain; charset=cp1252",
+      "elapsed_seconds": 0.001346,
+      "points": 313,
+      "status": "PARSED"
+    }
+  },
+  {
+    "source_id": "19a_actual_pdf",
+    "purpose": "测斜数据",
+    "wellbore": "15/9-19 A",
+    "trajectory_kind": "ACTUAL",
+    "source_points": 313,
+    "source_md_min": 109.0,
+    "source_md_max": 4131.0,
+    "canonical_download": {
+      "file": "output/19a_actual_pdf_15-9-19_A_测斜数据_v1.csv",
+      "sha256": "04066faff4fc0b4272ef4ce421235a294b65d8471ae36bf1a51010f2c670884a",
+      "points": 313,
+      "status": "PARSED",
+      "elapsed_seconds": 0.000823,
+      "format": "csv"
+    },
+    "original_download": {
+      "file": "output/19a_actual_pdf_15-9-19_A_测斜数据_v1_原件.pdf",
+      "sha256": "483e80f1802783f4efee694a0b392fc2e85ee45d9f5b83a90da71f9ddd7dc389",
+      "status": "PARSED",
+      "points": 313
+    },
+    "same_format_download": {
+      "file": "output/19a_actual_pdf_15-9-19_A_测斜数据_v1_原格式.pdf",
+      "sha256": "1cf693c7857821dfe135b12938e3e81d7343c6700f116e11184e948951c1805d",
+      "content_type": "application/pdf",
+      "elapsed_seconds": 10.441623,
+      "points": 0,
+      "status": "PARSED"
+    }
+  },
+  {
+    "source_id": "f1a_design_nosuffix",
+    "purpose": "工程设计",
+    "wellbore": "15/9-F-1 A",
+    "trajectory_kind": "DESIGN",
+    "source_points": 121,
+    "source_md_min": 145.9,
+    "source_md_max": 3829.02,
+    "canonical_download": {
+      "file": "output/f1a_design_nosuffix_15-9-F-1_A_工程设计_v1.csv",
+      "sha256": "130528cb6e0faf686ddc403dec439af0d1fee803ccab9584958011d3668b34c9",
+      "points": 121,
+      "status": "PARSED",
+      "elapsed_seconds": 0.00045,
+      "format": "csv"
+    },
+    "original_download": {
+      "file": "output/f1a_design_nosuffix_15-9-F-1_A_工程设计_v1_原件.txt",
+      "sha256": "2dd567d69a95958f6dc5a4bec01fd5c1beb291d413b9deef52bd99f9a820972b",
+      "status": "PARSED",
+      "points": 121
+    },
+    "same_format_download": {
+      "file": "output/f1a_design_nosuffix_15-9-F-1_A_工程设计_v1_原格式.txt",
+      "sha256": "f32ed5cf38f325a8e1317681a48875e7bf032e751d04bd9df1d0c65fc2de9254",
+      "content_type": "text/plain; charset=cp1252",
+      "elapsed_seconds": 0.000687,
+      "points": 121,
+      "status": "PARSED"
+    }
+  },
+  {
+    "source_id": "f1a_design_pdf",
+    "purpose": "工程设计",
+    "wellbore": "15/9-F-1 A",
+    "trajectory_kind": "DESIGN",
+    "source_points": 8,
+    "source_md_min": 2587.0,
+    "source_md_max": 3829.03,
+    "canonical_download": {
+      "file": "output/f1a_design_pdf_15-9-F-1_A_工程设计_v1.csv",
+      "sha256": "6511920925917be2c5e10ec4e50ebdba1f527c805942e638198eb6f39d04a449",
+      "points": 8,
+      "status": "PARSED",
+      "elapsed_seconds": 0.000178,
+      "format": "csv"
+    },
+    "original_download": {
+      "file": "output/f1a_design_pdf_15-9-F-1_A_工程设计_v1_原件.pdf",
+      "sha256": "38a8eaffa57648ddd18d2e3acaeb278e09c300d5a980183963d7f8310e38f880",
+      "status": "PARSED",
+      "points": 8
+    },
+    "same_format_download": {
+      "file": "output/f1a_design_pdf_15-9-F-1_A_工程设计_v1_原格式.pdf",
+      "sha256": "f5f7dfd549687d043a25937aa2bc8ad30eea4f395eb9d34cf814ee9445ffea6a",
+      "content_type": "application/pdf",
+      "elapsed_seconds": 0.107622,
+      "points": 8,
+      "status": "PARSED"
+    }
+  },
+  {
+    "source_id": "f1a_actual_pdf",
+    "purpose": "测斜数据",
+    "wellbore": "15/9-F-1 A",
+    "trajectory_kind": "ACTUAL",
+    "source_points": 103,
+    "source_md_min": 145.9,
+    "source_md_max": 3682.0,
+    "canonical_download": {
+      "file": "output/f1a_actual_pdf_15-9-F-1_A_测斜数据_v1.csv",
+      "sha256": "caa7a5015e05aeb10d8fec7a4601c14d5181864bb1ac03a1970cbc8425874586",
+      "points": 103,
+      "status": "PARSED",
+      "elapsed_seconds": 0.000823,
+      "format": "csv"
+    },
+    "original_download": {
+      "file": "output/f1a_actual_pdf_15-9-F-1_A_测斜数据_v1_原件.pdf",
+      "sha256": "aa191e8ce0fb3870f85d018a902779a498941260b029bc466012da05c33bc0f0",
+      "status": "PARSED",
+      "points": 103
+    },
+    "same_format_download": {
+      "file": "output/f1a_actual_pdf_15-9-F-1_A_测斜数据_v1_原格式.pdf",
+      "sha256": "f5f86f3910e2ec940bbc94f65056130c338c482d6421e0df6ac7e5d1aa748850",
+      "content_type": "application/pdf",
+      "elapsed_seconds": 2.58178,
+      "points": 103,
+      "status": "PARSED"
+    }
+  }
+]

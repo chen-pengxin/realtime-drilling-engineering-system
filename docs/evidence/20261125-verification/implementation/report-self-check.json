@@ -1,0 +1,826 @@
+{
+  "checked_at": "2026-11-25T23:16:18.787630+08:00",
+  "report": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/数据连接解析入库与格式恢复说明.md",
+  "report_sha256": "ae7b14988c812b227777054cb90585fbf4dd6b72ca14964962fc3f5cdb751b01",
+  "chapters": [
+    {
+      "chapter": 1,
+      "title": "本轮运行、验收口径与实际数据链",
+      "image_embeds": 0,
+      "has_table": true,
+      "subsections": 4
+    },
+    {
+      "chapter": 2,
+      "title": "无后缀文本：F-1 A／B／C与设计",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 3,
+      "title": "TXT：15/9-19 A，313点",
+      "image_embeds": 3,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 4,
+      "title": "CSV",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 5,
+      "title": "XLSX",
+      "image_embeds": 4,
+      "has_table": true,
+      "subsections": 9
+    },
+    {
+      "chapter": 6,
+      "title": "XLS：双51-48YH5，363点",
+      "image_embeds": 3,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 7,
+      "title": "DOCX：设计节点和详细点共版",
+      "image_embeds": 3,
+      "has_table": true,
+      "subsections": 9
+    },
+    {
+      "chapter": 8,
+      "title": "DOC：工程文档与完井卡片",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 9
+    },
+    {
+      "chapter": 9,
+      "title": "PDF：每个原件独立说明",
+      "image_embeds": 5,
+      "has_table": true,
+      "subsections": 6
+    },
+    {
+      "chapter": 10,
+      "title": "WITSML 1.4.1.1",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 11,
+      "title": "WITSML 2.0",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 12,
+      "title": "LAS 2.0",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 9
+    },
+    {
+      "chapter": 13,
+      "title": "WITS Level 0（ASCII）",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 14,
+      "title": "WITS Level 1（LIS）",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 15,
+      "title": "COMPASS／Landmark WBP",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 16,
+      "title": "SQLite交换数据库",
+      "image_embeds": 1,
+      "has_table": true,
+      "subsections": 8
+    },
+    {
+      "chapter": 17,
+      "title": "SQL Server、JSON、文本别名及容器边界",
+      "image_embeds": 0,
+      "has_table": false,
+      "subsections": 0
+    },
+    {
+      "chapter": 18,
+      "title": "原生EDM、WITSML Data exchange与参考资料",
+      "image_embeds": 0,
+      "has_table": true,
+      "subsections": 0
+    },
+    {
+      "chapter": 19,
+      "title": "四级组合、浏览器完整耗时和模拟实时",
+      "image_embeds": 2,
+      "has_table": true,
+      "subsections": 3
+    },
+    {
+      "chapter": 20,
+      "title": "welleng来源与迁移范围",
+      "image_embeds": 0,
+      "has_table": false,
+      "subsections": 0
+    },
+    {
+      "chapter": 21,
+      "title": "Well bore uncertainty、误差椭球与可配置SF",
+      "image_embeds": 5,
+      "has_table": true,
+      "subsections": 3
+    },
+    {
+      "chapter": 22,
+      "title": "Data exchange的完整业务路径",
+      "image_embeds": 1,
+      "has_table": false,
+      "subsections": 0
+    },
+    {
+      "chapter": 23,
+      "title": "Geomagnetic reference：中文服务配置与真实使用",
+      "image_embeds": 3,
+      "has_table": false,
+      "subsections": 0
+    },
+    {
+      "chapter": 24,
+      "title": "仓库、库和实际职责",
+      "image_embeds": 0,
+      "has_table": true,
+      "subsections": 0
+    },
+    {
+      "chapter": 25,
+      "title": "按用户最新原句逐项答复与自检",
+      "image_embeds": 0,
+      "has_table": false,
+      "subsections": 2
+    }
+  ],
+  "user_original_requirements": 14,
+  "image_embeds": 39,
+  "unique_images": 39,
+  "image_files": [
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/f1a-originals-fullscreen.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "6cd323711df87233f92b95f905a9bfd7d842f66b4f46ccab052887bac1453b5d"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/txt-313-upload.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "c2371547ba35c79cb0edd6fa9dc796adcd851da00f0c3ab7530188830bffca8c"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/txt-313-table.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "54db8fecdadb0d84f6275f2148601e321ad30971957513e0382a58569cdffde9"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/txt-download-menu.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "2d391a7515dbfb06c4240f6ecc9939a8b1e33fbc122b2924651b6d376f1c92bc"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/download-csv.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "94b8f0652c9aee55bfab10e418f73f44f2fb442744866b1ee420b24a313c6f06"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/download-xlsx.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "a66455bb4e6eb7ce419ef70c5154f58d1caf30c0a526a230b3a6946b53754baa"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/xlsx-hierarchy-final.jpg",
+      "width": 1280,
+      "height": 720,
+      "sha256": "3cb1e751235d44eb3bb297aa23ccf669168b8610dc6e11ad2b2ec671a87ee7a8"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/xlsx-original-grid-final.jpg",
+      "width": 1280,
+      "height": 720,
+      "sha256": "37b36bf4a9ef47d97a12fc047047bf2cedaaec1c0486dc1b2903fe0d5d102329"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/xlsx-original-figure-final.jpg",
+      "width": 1280,
+      "height": 720,
+      "sha256": "e9eb6bbb15799cc7a24298884fe573b7ee8ed992fe3bc8cb747961ad30ad73a9"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/chinese-retest-fullscreen.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "49e5a6f350843e3c528819c051a72cc00eef42976dbdd22c092853abbf29f628"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/chinese-survey-existing.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "8a1cff228877c34f46b6d7c38ef2e26d7db6f238ca438ec433af89bf62b576b8"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/xls-download-menu.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "f1a25b7984fba18bf1080e1e54a6965409dbfbe1078eefcb2eaf906db63a63a2"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/docx-design-details.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "b0440076f204d2f6fa80f19bbbc9a3fc0fbde6038d8fbeaa8387d942c0195c55"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/docx-original-preview.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "243d9e0e86f8ad56d21faa13564d10351359b57a0b7b25f3d084508b7b0cc038"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/docx-download-menu.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "34662b067d6edf067c72d8ccc8307c9ec72f3f8c03c8cb19c21f6562b3fcf5ef"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/doc-original-preview.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "a14c325e7cee57c36200eb180c92b3c144aed3334f4cabd39e60f87473890242"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/pdf-original-preview.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "3f38dc2285c53bba2c8ebb0484746437170d97b0ae09e03af6ce0fce23275fc0"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/implementation/pdf-f1a-restored-render.png",
+      "width": 1237,
+      "height": 1600,
+      "sha256": "2c13130a474360cba347df9abda3c606300468e7ec9e72b0566c6bd9d2e3d7c2"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/pdf-19a-current-original.jpg",
+      "width": 1280,
+      "height": 720,
+      "sha256": "69fc819b0b8383e6653e0868c64193dbe26ac572ec9eb72ea4434234f0b10a25"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/pdf-page-jump-final.jpg",
+      "width": 1280,
+      "height": 720,
+      "sha256": "f717ad1188cb5c102d63474e0fe9f5dda261e2ee5daad2afe46343177fb2609d"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/implementation/pdf-19a-restored-render.png",
+      "width": 1237,
+      "height": 1600,
+      "sha256": "b693cb6b8807eda8af4f437e826105518736c15be6dabb1e3d33a37fad408688"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/download-witsml141.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "d5f247a49abbffe960616f081be208a1f1dc18b4c426f473461423860a395359"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/download-witsml20.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "43b04c32883998e3bd07128443c4538e628f0618279c4a2e5edc74ec75fedd65"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/download-las.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "3a067ece113e4b54861b51c6bbb34c272198271357005cfe0081b6c9ee4c66d2"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/download-wits0.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "f2234d6825704fa50effd3669d7afb314a8b390c1f230ddedf45ce264a9fe250"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/download-wits1.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "c3d2cf7e383fb90e7b1b1b006b59b134fa22c164a5e54628d8868da3e150b9b1"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/download-wbp.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "50f23e8570e5d4753e27bfed6269eb90217fa3bd915f80b77901d79e350b9f88"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/download-sqlite.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "d5f247a49abbffe960616f081be208a1f1dc18b4c426f473461423860a395359"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/folder-confirm-final.jpg",
+      "width": 1280,
+      "height": 720,
+      "sha256": "4fcb303ee0aa6b8a754738e91f76dd6cfbd15c68fdc244b93dc5623dec7be8ff"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/folder-published-final.jpg",
+      "width": 1280,
+      "height": 720,
+      "sha256": "e3e0ebeeaad31559f62af8cf5d6e4ce1a8f3679fabec2749f3b5f32ac71ddd07"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/edm-source-tools-final.jpg",
+      "width": 1280,
+      "height": 720,
+      "sha256": "bb431e64d84be3ebbc5098dd253924ac86dcc78f279d490fe607953a9275ffab"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/uncertainty-table-final.jpg",
+      "width": 1280,
+      "height": 720,
+      "sha256": "c5e1ade7bd5ed8e8c91b1fbc60d1dccdf01c52edc5a6963edca7ebee114c9d5f"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/uncertainty-ellipsoid-final.jpg",
+      "width": 1280,
+      "height": 720,
+      "sha256": "6104b0e45a89fa3c598b26450a496cdb5424ad8895077696a5bd01d916f7d454"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/uncertainty-chinese-toolbar-final.jpg",
+      "width": 1280,
+      "height": 720,
+      "sha256": "6078fec35d33dcd57949a7c19ca94ddfa057c82fd80de8437110623e76eef9b8"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/sf-directional-configuration.jpg",
+      "width": 1280,
+      "height": 720,
+      "sha256": "6161d79398712bdec31001d504ac37e3f64215f2d2ab2269cd076609f1f9e35f"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/exchange-final-menu.jpg",
+      "width": 1274,
+      "height": 717,
+      "sha256": "af15d49665d9f3ec32ea5d0a48f1b666916f4e125aae4a223be11e33780585b8"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/geomagnetic-final.jpg",
+      "width": 1280,
+      "height": 720,
+      "sha256": "0255e12c68eaf7a4a9020fb5bc801d7b507e339c356dc7f3a75f1d517ee5d9e0"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/geomagnetic-query-success.jpg",
+      "width": 1440,
+      "height": 900,
+      "sha256": "8b1967f97f69adbafe09afc4c530dca2d027e8281ab5c2aceea2c3b8d63f095d"
+    },
+    {
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/browser/parameters-collapse-final.jpg",
+      "width": 1280,
+      "height": 720,
+      "sha256": "c75be2b9165b22680362f7cc851431aea68d27083aec567ccd1b3848dc1c2963"
+    }
+  ],
+  "local_link_occurrences": 177,
+  "unique_local_links": 135,
+  "missing_links": [],
+  "hash_checks": 58,
+  "hash_mismatches": [],
+  "file_hashes": [
+    {
+      "label": "f1a_actual_nosuffix",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1a_actual_nosuffix",
+      "sha256": "7152f2dceb59c72a2d9ed05b71d8708ffde0de36145da75ec0af1f049528772f",
+      "matches": true
+    },
+    {
+      "label": "f1b_actual_nosuffix",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1b_actual_nosuffix",
+      "sha256": "43d4739828f60a1e5e2fdbcb36601f082d3f375e4d087cfb8d093ee18765a3ed",
+      "matches": true
+    },
+    {
+      "label": "f1c_actual_nosuffix",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1c_actual_nosuffix",
+      "sha256": "b1ae2705afb06374c9312842f58a67817e6189c3f64bea6e3c51a434720518af",
+      "matches": true
+    },
+    {
+      "label": "19a_actual_txt",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/19a_actual_txt.txt",
+      "sha256": "d6f4f91a46ebbf1c5029446623c2ca95317b2c246e13d80a82737311de14ef8a",
+      "matches": true
+    },
+    {
+      "label": "19a_actual_pdf",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/19a_actual_pdf.pdf",
+      "sha256": "483e80f1802783f4efee694a0b392fc2e85ee45d9f5b83a90da71f9ddd7dc389",
+      "matches": true
+    },
+    {
+      "label": "f1a_design_nosuffix",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1a_design_nosuffix",
+      "sha256": "2dd567d69a95958f6dc5a4bec01fd5c1beb291d413b9deef52bd99f9a820972b",
+      "matches": true
+    },
+    {
+      "label": "f1a_design_pdf",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1a_design_pdf.pdf",
+      "sha256": "38a8eaffa57648ddd18d2e3acaeb278e09c300d5a980183963d7f8310e38f880",
+      "matches": true
+    },
+    {
+      "label": "f1a_actual_pdf",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1a_actual_pdf.pdf",
+      "sha256": "aa191e8ce0fb3870f85d018a902779a498941260b029bc466012da05c33bc0f0",
+      "matches": true
+    },
+    {
+      "label": "f1c_engineering_xlsx",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1c_engineering_xlsx.xlsx",
+      "sha256": "8c0f939a43ac4e828ad2c3de124e90bc181cfa3f311999940c39ef2b812e436a",
+      "matches": true
+    },
+    {
+      "label": "f1c_drilling_report_pdf",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1c_drilling_report_pdf.pdf",
+      "sha256": "c71d1764b24fd531c6a2c665a18235ce580e9f68d5bcf77bffcae8406cba1c63",
+      "matches": true
+    },
+    {
+      "label": "f1a_completion_pdf",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1a_completion_pdf.pdf",
+      "sha256": "30779865b5b25ab550951d4fedd3a2e4b43634dbcb845f3936aba8699e3abd95",
+      "matches": true
+    },
+    {
+      "label": "19a_drilling_report_pdf",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/19a_drilling_report_pdf.pdf",
+      "sha256": "1ca300b5d766281d7c10cfa32d72fef94d84ad2140f8da8bb467611ac217e865",
+      "matches": true
+    },
+    {
+      "label": "f1a_engineering_doc",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1a_engineering_doc.doc",
+      "sha256": "611ee7b4d2b6cae86eab9e0dd50b5b8baeb25549c1804e9d4c8d0d0546c62d06",
+      "matches": true
+    },
+    {
+      "label": "chinese_xls",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/input/双51-48YH5井井斜数据表.xls",
+      "sha256": "6754d3f6386d6b2d21306445c857e7074a5ad604fde8747ca0f1ea8838c42cb6",
+      "matches": true
+    },
+    {
+      "label": "chinese_docx",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/input/双51-48YH5井钻井工程设计.docx",
+      "sha256": "a325f70ac66b0a946bbab9fb5ddbaaf295bc396e1a685049afe6b5b8b03cfc12",
+      "matches": true
+    },
+    {
+      "label": "download_19A-测斜原格式",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/19A-测斜原格式.txt",
+      "sha256": "c03b39ed3a6f00ee526573a56027f3465db42392a590846f59b1edaa36cb68cc",
+      "matches": true
+    },
+    {
+      "label": "download_csv",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-csv.csv",
+      "sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+      "matches": true
+    },
+    {
+      "label": "download_doc-original",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-doc-original.doc",
+      "sha256": "611ee7b4d2b6cae86eab9e0dd50b5b8baeb25549c1804e9d4c8d0d0546c62d06",
+      "matches": true
+    },
+    {
+      "label": "download_las",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-las.las",
+      "sha256": "0d3c888b1e70d1dc8c35113174cd972b41dbd065384a3de3b7b3222a907281bd",
+      "matches": true
+    },
+    {
+      "label": "download_pdf-original",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-pdf-original.pdf",
+      "sha256": "aa191e8ce0fb3870f85d018a902779a498941260b029bc466012da05c33bc0f0",
+      "matches": true
+    },
+    {
+      "label": "download_sqlite",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-sqlite.sqlite",
+      "sha256": "7668629d438ec9d45e64702c111e9172d14fcc8113cc095ad845194de3b6852f",
+      "matches": true
+    },
+    {
+      "label": "download_text-source",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-text-source.txt",
+      "sha256": "dede24a778eadd47f6e5417308444afa97ec18f3e4273da3d1efd98374816b6f",
+      "matches": true
+    },
+    {
+      "label": "download_wbp",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-wbp.wbp",
+      "sha256": "2ed9fb6abb14f13468a1f344d17c481efa8f265471c8945a5ad915c34897a164",
+      "matches": true
+    },
+    {
+      "label": "download_wits0",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-wits0.wits",
+      "sha256": "065292630b491442f5aa7f2ba3fcf6635f638b7b138df4aab15a3540239e53f1",
+      "matches": true
+    },
+    {
+      "label": "download_wits1",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-wits1.lis",
+      "sha256": "4a87811e06bb127257ac089c3e7407e7b3bb594977666d14d4bcd8460534603d",
+      "matches": true
+    },
+    {
+      "label": "download_witsml141",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-witsml141.xml",
+      "sha256": "b8f07577f9ec124fffbdc06435004baa1024521796a06f699e2fc50bb0ea956e",
+      "matches": true
+    },
+    {
+      "label": "download_witsml20",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-witsml20.xml",
+      "sha256": "67543ebc3c17c2e0efeed916a28ac0658478085e24bba376d34548d0f6d107c0",
+      "matches": true
+    },
+    {
+      "label": "download_xlsx",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/f1a-xlsx.xlsx",
+      "sha256": "937bf101dcd395d4a58a1a95ddf1de4f682f63a99f37b91243b79c0b460039db",
+      "matches": true
+    },
+    {
+      "label": "download_双51-48YH5-原格式",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/双51-48YH5-原格式.xls",
+      "sha256": "c7c4b667e5b20ecb3748ab6a3b2ba65ab100362425a6963c7aa1280647f35a89",
+      "matches": true
+    },
+    {
+      "label": "download_双51-48YH5-设计原格式",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/downloads/双51-48YH5-设计原格式.docx",
+      "sha256": "54a2a89ad44e61a88b66c6b2882d1fe29fc04c90e4ff5ca41cf8000f308cf767",
+      "matches": true
+    },
+    {
+      "label": "f1a_actual_nosuffix",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1a_actual_nosuffix",
+      "sha256": "7152f2dceb59c72a2d9ed05b71d8708ffde0de36145da75ec0af1f049528772f",
+      "matches": true
+    },
+    {
+      "label": "f1b_actual_nosuffix",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1b_actual_nosuffix",
+      "sha256": "43d4739828f60a1e5e2fdbcb36601f082d3f375e4d087cfb8d093ee18765a3ed",
+      "matches": true
+    },
+    {
+      "label": "f1c_actual_nosuffix",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1c_actual_nosuffix",
+      "sha256": "b1ae2705afb06374c9312842f58a67817e6189c3f64bea6e3c51a434720518af",
+      "matches": true
+    },
+    {
+      "label": "19a_actual_txt",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/19a_actual_txt.txt",
+      "sha256": "d6f4f91a46ebbf1c5029446623c2ca95317b2c246e13d80a82737311de14ef8a",
+      "matches": true
+    },
+    {
+      "label": "19a_actual_pdf",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/19a_actual_pdf.pdf",
+      "sha256": "483e80f1802783f4efee694a0b392fc2e85ee45d9f5b83a90da71f9ddd7dc389",
+      "matches": true
+    },
+    {
+      "label": "f1a_design_nosuffix",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1a_design_nosuffix",
+      "sha256": "2dd567d69a95958f6dc5a4bec01fd5c1beb291d413b9deef52bd99f9a820972b",
+      "matches": true
+    },
+    {
+      "label": "f1a_design_pdf",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1a_design_pdf.pdf",
+      "sha256": "38a8eaffa57648ddd18d2e3acaeb278e09c300d5a980183963d7f8310e38f880",
+      "matches": true
+    },
+    {
+      "label": "f1a_actual_pdf",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1a_actual_pdf.pdf",
+      "sha256": "aa191e8ce0fb3870f85d018a902779a498941260b029bc466012da05c33bc0f0",
+      "matches": true
+    },
+    {
+      "label": "f1c_engineering_xlsx",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1c_engineering_xlsx.xlsx",
+      "sha256": "8c0f939a43ac4e828ad2c3de124e90bc181cfa3f311999940c39ef2b812e436a",
+      "matches": true
+    },
+    {
+      "label": "f1c_drilling_report_pdf",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1c_drilling_report_pdf.pdf",
+      "sha256": "c71d1764b24fd531c6a2c665a18235ce580e9f68d5bcf77bffcae8406cba1c63",
+      "matches": true
+    },
+    {
+      "label": "f1a_completion_pdf",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1a_completion_pdf.pdf",
+      "sha256": "30779865b5b25ab550951d4fedd3a2e4b43634dbcb845f3936aba8699e3abd95",
+      "matches": true
+    },
+    {
+      "label": "19a_drilling_report_pdf",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/19a_drilling_report_pdf.pdf",
+      "sha256": "1ca300b5d766281d7c10cfa32d72fef94d84ad2140f8da8bb467611ac217e865",
+      "matches": true
+    },
+    {
+      "label": "f1a_engineering_doc",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/phase1/input/f1a_engineering_doc.doc",
+      "sha256": "611ee7b4d2b6cae86eab9e0dd50b5b8baeb25549c1804e9d4c8d0d0546c62d06",
+      "matches": true
+    },
+    {
+      "label": "chinese_xls",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/input/双51-48YH5井井斜数据表.xls",
+      "sha256": "6754d3f6386d6b2d21306445c857e7074a5ad604fde8747ca0f1ea8838c42cb6",
+      "matches": true
+    },
+    {
+      "label": "chinese_docx",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/input/双51-48YH5井钻井工程设计.docx",
+      "sha256": "a325f70ac66b0a946bbab9fb5ddbaaf295bc396e1a685049afe6b5b8b03cfc12",
+      "matches": true
+    },
+    {
+      "label": "browser csv",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/implementation/browser-final-csv.csv",
+      "sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+      "matches": true
+    },
+    {
+      "label": "browser las",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/implementation/browser-final-las.las",
+      "sha256": "c81de43ee18630880d6a15e94a5d151edc17a38e2cd0092bb0e33a189341ace5",
+      "matches": true
+    },
+    {
+      "label": "browser sqlite",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/implementation/browser-final-sqlite.sqlite",
+      "sha256": "7668629d438ec9d45e64702c111e9172d14fcc8113cc095ad845194de3b6852f",
+      "matches": true
+    },
+    {
+      "label": "browser wbp",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/implementation/browser-final-wbp.wbp",
+      "sha256": "26d6ec33679eac137c57c4f316d7f88809f479a79ea341f2f012a2b3abfc22fb",
+      "matches": true
+    },
+    {
+      "label": "browser wits0",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/implementation/browser-final-wits0.wits",
+      "sha256": "065292630b491442f5aa7f2ba3fcf6635f638b7b138df4aab15a3540239e53f1",
+      "matches": true
+    },
+    {
+      "label": "browser wits1",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/implementation/browser-final-wits1.lis",
+      "sha256": "93f2714f9ed43f15209d97083e8e9a04da6d147d23b8daba0895785d9816dfea",
+      "matches": true
+    },
+    {
+      "label": "browser witsml141",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/implementation/browser-final-witsml141.xml",
+      "sha256": "320fcca2a489a5657d96164aa8a25de086e59fd8f3716f74f2502dde037f49a9",
+      "matches": true
+    },
+    {
+      "label": "browser witsml20",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/implementation/browser-final-witsml20.xml",
+      "sha256": "aac2a7ba010f6bf0cde71e0b0b52d5222c0699db05f76407754ad399132bf8f7",
+      "matches": true
+    },
+    {
+      "label": "browser xlsx",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/implementation/browser-final-xlsx.xlsx",
+      "sha256": "49ea5ee66c4ce1670f52695583a5ded3cd64f2311a93eb5f465ae5c575514082",
+      "matches": true
+    },
+    {
+      "label": "final PDF f1a_actual_pdf",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/implementation/restored-f1a_actual_pdf-coordinate-verified.pdf",
+      "sha256": "42ca4c56b0f163efe2800f33d83911af66b147caddb47cfcebc1237cbc23edd9",
+      "matches": true
+    },
+    {
+      "label": "SQL snapshot for f1a_actual_pdf",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/implementation/originals-final-chain.json",
+      "sha256": "aeda526c85d923a8449e2c33823f39cd1680d8e6862244a377d3d30f8392c4c6",
+      "matches": true
+    },
+    {
+      "label": "final PDF 19a_actual_pdf",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/implementation/restored-19a_actual_pdf-coordinate-verified.pdf",
+      "sha256": "990b9522e6417f1771c3cd4f027a93859f823c432106882cbe3ef8684a9fd5a1",
+      "matches": true
+    },
+    {
+      "label": "SQL snapshot for 19a_actual_pdf",
+      "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/docs/evidence/20261125-verification/implementation/originals-final-chain.json",
+      "sha256": "aeda526c85d923a8449e2c33823f39cd1680d8e6862244a377d3d30f8392c4c6",
+      "matches": true
+    }
+  ],
+  "evidence_checks": {
+    "transaction-results.json": {
+      "cases": 8,
+      "all_pass": true
+    },
+    "scope-matrix.json": {
+      "cases": 24,
+      "all_pass": true
+    },
+    "originals-final-chain.json": {
+      "cases": 15,
+      "all_pass": true
+    },
+    "browser-final-readback.json": {
+      "cases": 9,
+      "all_pass": true
+    },
+    "realtime-transactions.json": {
+      "cases": 7,
+      "all_pass": true
+    },
+    "complete-stage-timings.json": {
+      "cases": 8,
+      "all_pass": true
+    },
+    "pdf-recovery-coordinate-recheck.json": {
+      "cases": 2,
+      "all_pass": true
+    },
+    "cleanup-proof.json": {
+      "pass": true
+    },
+    "cleanup-single-source-proof.json": {
+      "pass": true
+    },
+    "browser-pdf-navigation-final.json": {
+      "pass": true
+    },
+    "browser-locale-final.json": {
+      "pass": true
+    },
+    "final-log-audit.json": {
+      "pass": true
+    }
+  },
+  "single_reader_document": true,
+  "native_edge_verified": false,
+  "capture_description": "Real logged-in Codex in-app Chromium pages; two additional images explicitly labelled local render of restored PDF, not browser screenshots.",
+  "test_data_ids_are_pre_cleanup_snapshots": true,
+  "pass": true
+}

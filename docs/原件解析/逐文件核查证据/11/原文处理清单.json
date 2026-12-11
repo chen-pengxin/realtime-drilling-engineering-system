@@ -1,0 +1,130 @@
+[
+  {
+    "locator": "compass:base:header",
+    "title": "报告信息",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 12,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:base:project",
+    "title": "坐标体系",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 4,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:base:site",
+    "title": "井场信息",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 9,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:base:well",
+    "title": "井信息",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 6,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:base:wellbore",
+    "title": "井眼信息",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 2,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:base:design",
+    "title": "方案信息",
+    "type": "TABLE",
+    "semantic": "BASE_DATA",
+    "rows": 4,
+    "state": "原表已抽取；未证明整表已经匹配到业务表"
+  },
+  {
+    "locator": "compass:magnetics",
+    "title": "磁场参数 / Magnetics",
+    "type": "TABLE",
+    "semantic": "MAGNETICS",
+    "rows": 1,
+    "state": "来源段已提取；专用业务映射见缺口表"
+  },
+  {
+    "locator": "compass:vertical_section",
+    "title": "垂直剖面基准 / Vertical Section",
+    "type": "TABLE",
+    "semantic": "VERTICAL_SECTION",
+    "rows": 1,
+    "state": "来源段已提取；专用业务映射见缺口表"
+  },
+  {
+    "locator": "compass:tools",
+    "title": "测斜工具分段 / Survey Program",
+    "type": "TABLE",
+    "semantic": "TOOL_PROGRAM",
+    "rows": 3,
+    "state": "工具分段records已提取，可由版本引用"
+  },
+  {
+    "locator": "compass:planned_survey",
+    "title": "设计轨道数据 / Planned Survey",
+    "type": "TABLE",
+    "semantic": "DESIGN_STATIONS",
+    "rows": 23,
+    "state": "已形成轨迹提取表：23点"
+  },
+  {
+    "locator": "compass:targets",
+    "title": "设计靶点 / Design Targets",
+    "type": "TABLE",
+    "semantic": "TARGETS",
+    "rows": 7,
+    "state": "已形成靶区结构"
+  },
+  {
+    "locator": "compass:casing",
+    "title": "套管点 / Casing Points",
+    "type": "TABLE",
+    "semantic": "CASING",
+    "rows": 5,
+    "state": "业务范围明确排除：套管；不计为解析失败"
+  },
+  {
+    "locator": "pdf:page:1:text",
+    "title": "第1页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:2:text",
+    "title": "第2页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:3:text",
+    "title": "第3页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  },
+  {
+    "locator": "pdf:page:4:text",
+    "title": "第4页原文",
+    "type": "TEXT",
+    "semantic": "TEXT",
+    "rows": 0,
+    "state": "正文已抽取；不等于其中每个业务字段均已解析"
+  }
+]

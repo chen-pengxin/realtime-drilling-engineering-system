@@ -1,0 +1,412 @@
+[
+  {
+    "file": "downloads/19A-测斜原格式.txt",
+    "bytes": 37467,
+    "sha256": "c03b39ed3a6f00ee526573a56027f3465db42392a590846f59b1edaa36cb68cc",
+    "format": ".txt",
+    "download_origin": "actual browser click",
+    "parse_status": "PARSED",
+    "parse_seconds": 0.7219907500002591,
+    "tables": [
+      {
+        "locator": "SURVEY LIST",
+        "points": 313,
+        "min_md": 109.0,
+        "max_md": 4131.0
+      }
+    ],
+    "expected_actual_mysql_version": 143,
+    "count_matches": true,
+    "raw_max_absolute_difference": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0,
+      "north": 0.5771639999002218,
+      "east": 0.7934859999804758,
+      "tvd": 0.14212100000008832
+    },
+    "coordinate_comparison": "The native SURVEY LIST writer patches mapped MD/INC/AZI only; untouched source coordinates may differ from recalculated database coordinates."
+  },
+  {
+    "file": "downloads/f1a-csv.csv",
+    "bytes": 10071,
+    "sha256": "f829d849b0720199458636d9f686829dca48bbb65997da2c615431add6985d2a",
+    "format": ".csv",
+    "download_origin": "actual browser click",
+    "parse_status": "PARSED",
+    "parse_seconds": 0.08380145800038008,
+    "tables": [
+      {
+        "locator": "text:header:1",
+        "points": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0
+      }
+    ],
+    "expected_actual_mysql_version": 100,
+    "count_matches": true,
+    "raw_max_absolute_difference": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0,
+      "north": 0.0,
+      "east": 0.0,
+      "tvd": 0.0
+    }
+  },
+  {
+    "file": "downloads/f1a-doc-original.doc",
+    "bytes": 5934592,
+    "sha256": "611ee7b4d2b6cae86eab9e0dd50b5b8baeb25549c1804e9d4c8d0d0546c62d06",
+    "format": ".doc",
+    "download_origin": "actual browser click",
+    "parse_status": "PARSED",
+    "parse_seconds": 0.44221666600060416,
+    "tables": []
+  },
+  {
+    "file": "downloads/f1a-las.las",
+    "bytes": 12400,
+    "sha256": "0d3c888b1e70d1dc8c35113174cd972b41dbd065384a3de3b7b3222a907281bd",
+    "format": ".las",
+    "download_origin": "actual browser click",
+    "parse_status": "PARSED",
+    "parse_seconds": 0.036038416998053435,
+    "tables": [
+      {
+        "locator": "exchange:survey",
+        "points": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0
+      }
+    ],
+    "expected_actual_mysql_version": 100,
+    "count_matches": true,
+    "raw_max_absolute_difference": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0,
+      "north": 0.0,
+      "east": 0.0,
+      "tvd": 0.0
+    }
+  },
+  {
+    "file": "downloads/f1a-pdf-original.pdf",
+    "bytes": 71502,
+    "sha256": "aa191e8ce0fb3870f85d018a902779a498941260b029bc466012da05c33bc0f0",
+    "format": ".pdf",
+    "download_origin": "actual browser click",
+    "parse_status": "PARSED",
+    "parse_seconds": 0.4986367910023546,
+    "tables": [
+      {
+        "locator": "compass:survey",
+        "points": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0
+      }
+    ],
+    "expected_actual_mysql_version": 100,
+    "count_matches": true,
+    "raw_max_absolute_difference": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0,
+      "north": 0.013050001114606857,
+      "east": 0.007112999970559031,
+      "tvd": 0.005005999999866617
+    }
+  },
+  {
+    "file": "downloads/f1a-sqlite.sqlite",
+    "bytes": 16384,
+    "sha256": "7668629d438ec9d45e64702c111e9172d14fcc8113cc095ad845194de3b6852f",
+    "format": ".sqlite",
+    "download_origin": "actual browser click",
+    "parse_status": "PARSED",
+    "parse_seconds": 0.14781991699783248,
+    "tables": [
+      {
+        "locator": "exchange:survey",
+        "points": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0
+      }
+    ],
+    "expected_actual_mysql_version": 100,
+    "count_matches": true,
+    "raw_max_absolute_difference": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0,
+      "north": 0.0,
+      "east": 0.0,
+      "tvd": 0.0
+    }
+  },
+  {
+    "file": "downloads/f1a-sqlserver.sql",
+    "bytes": 13370,
+    "sha256": "1f0b7a46723e480a6d740acf250e314fb51e4e564dc59b5ed42a816a749f5114",
+    "format": ".sql",
+    "download_origin": "actual browser click",
+    "parse_status": "NOT_REPARSED"
+  },
+  {
+    "file": "downloads/f1a-text-source.txt",
+    "bytes": 13673,
+    "sha256": "dede24a778eadd47f6e5417308444afa97ec18f3e4273da3d1efd98374816b6f",
+    "format": ".txt",
+    "download_origin": "actual browser click",
+    "parse_status": "PARSED",
+    "parse_seconds": 0.015609083999152062,
+    "tables": [
+      {
+        "locator": "SURVEY LIST",
+        "points": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0
+      }
+    ],
+    "expected_actual_mysql_version": 100,
+    "count_matches": true,
+    "raw_max_absolute_difference": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0,
+      "north": 0.30179200042039156,
+      "east": 0.12350699998205528,
+      "tvd": 0.004993999999896914
+    },
+    "coordinate_comparison": "The native SURVEY LIST writer patches mapped MD/INC/AZI only; untouched source coordinates may differ from recalculated database coordinates."
+  },
+  {
+    "file": "downloads/f1a-wbp.wbp",
+    "bytes": 12115,
+    "sha256": "2ed9fb6abb14f13468a1f344d17c481efa8f265471c8945a5ad915c34897a164",
+    "format": ".wbp",
+    "download_origin": "actual browser click",
+    "parse_status": "PARSED",
+    "parse_seconds": 0.01573650000136695,
+    "tables": [
+      {
+        "locator": "exchange:survey",
+        "points": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0
+      }
+    ],
+    "expected_actual_mysql_version": 100,
+    "count_matches": true,
+    "raw_max_absolute_difference": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0,
+      "north": 0.004927000030875206,
+      "east": 0.004968999943230301,
+      "tvd": 0.004993999999896914
+    }
+  },
+  {
+    "file": "downloads/f1a-wits0.wits",
+    "bytes": 5030,
+    "sha256": "065292630b491442f5aa7f2ba3fcf6635f638b7b138df4aab15a3540239e53f1",
+    "format": ".wits",
+    "download_origin": "actual browser click",
+    "parse_status": "PARSED",
+    "parse_seconds": 0.00728454199997941,
+    "tables": [
+      {
+        "locator": "exchange:survey",
+        "points": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0
+      }
+    ],
+    "expected_actual_mysql_version": 100,
+    "count_matches": true,
+    "raw_max_absolute_difference": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.9480716840000696,
+      "north": 6478572.695867268,
+      "east": 435060.7943322312,
+      "tvd": 145.90000049425362
+    },
+    "azimuth_max_difference_after_true_to_grid_deg": 3.9472070056945086e-10,
+    "coordinate_comparison": "Not directly comparable: WITS records contain only MD/INC/true AZI; parser derives a local path, without the source origin/CRS."
+  },
+  {
+    "file": "downloads/f1a-wits1.lis",
+    "bytes": 12154,
+    "sha256": "4a87811e06bb127257ac089c3e7407e7b3bb594977666d14d4bcd8460534603d",
+    "format": ".lis",
+    "download_origin": "actual browser click",
+    "parse_status": "PARSED",
+    "parse_seconds": 0.007163417001720518,
+    "tables": [
+      {
+        "locator": "exchange:survey",
+        "points": 103,
+        "min_md": 145.89999389648438,
+        "max_md": 3682.0
+      }
+    ],
+    "expected_actual_mysql_version": 100,
+    "count_matches": true,
+    "raw_max_absolute_difference": {
+      "md": 9.765625009094947e-05,
+      "inclination": 1.8310546892053026e-06,
+      "azimuth": 0.948085937500025,
+      "north": 6478572.695909336,
+      "east": 435060.7943497347,
+      "tvd": 145.90007834121116
+    },
+    "azimuth_max_difference_after_true_to_grid_deg": 1.5042980294310837e-05,
+    "coordinate_comparison": "Not directly comparable: WITS records contain only MD/INC/true AZI; parser derives a local path, without the source origin/CRS."
+  },
+  {
+    "file": "downloads/f1a-witsml141.xml",
+    "bytes": 56136,
+    "sha256": "b8f07577f9ec124fffbdc06435004baa1024521796a06f699e2fc50bb0ea956e",
+    "format": ".xml",
+    "download_origin": "actual browser click",
+    "parse_status": "PARSED",
+    "parse_seconds": 1.2105319160000363,
+    "tables": [
+      {
+        "locator": "xml:trajectory:1",
+        "points": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0
+      }
+    ],
+    "expected_actual_mysql_version": 100,
+    "count_matches": true,
+    "raw_max_absolute_difference": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0,
+      "north": 0.0,
+      "east": 0.0,
+      "tvd": 0.0
+    }
+  },
+  {
+    "file": "downloads/f1a-witsml20.xml",
+    "bytes": 70155,
+    "sha256": "67543ebc3c17c2e0efeed916a28ac0658478085e24bba376d34548d0f6d107c0",
+    "format": ".xml",
+    "download_origin": "actual browser click",
+    "parse_status": "PARSED",
+    "parse_seconds": 1.8655512500008626,
+    "tables": [
+      {
+        "locator": "xml:trajectory:1",
+        "points": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0
+      }
+    ],
+    "expected_actual_mysql_version": 100,
+    "count_matches": true,
+    "raw_max_absolute_difference": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0,
+      "north": 0.0,
+      "east": 0.0,
+      "tvd": 0.0
+    }
+  },
+  {
+    "file": "downloads/f1a-xlsx.xlsx",
+    "bytes": 13792,
+    "sha256": "937bf101dcd395d4a58a1a95ddf1de4f682f63a99f37b91243b79c0b460039db",
+    "format": ".xlsx",
+    "download_origin": "actual browser click",
+    "parse_status": "PARSED",
+    "parse_seconds": 0.7256192909990204,
+    "tables": [
+      {
+        "locator": "sheet:轨迹数据:header:1",
+        "points": 103,
+        "min_md": 145.9,
+        "max_md": 3682.0
+      }
+    ],
+    "expected_actual_mysql_version": 100,
+    "count_matches": true,
+    "raw_max_absolute_difference": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0,
+      "north": 0.0,
+      "east": 0.0,
+      "tvd": 0.0
+    }
+  },
+  {
+    "file": "downloads/双51-48YH5-原格式.xls",
+    "bytes": 350720,
+    "sha256": "c7c4b667e5b20ecb3748ab6a3b2ba65ab100362425a6963c7aa1280647f35a89",
+    "format": ".xls",
+    "download_origin": "actual browser click",
+    "parse_status": "PARSED",
+    "parse_seconds": 0.4054918750007346,
+    "tables": [
+      {
+        "locator": "sheet:单点数据 :header:2",
+        "points": 363,
+        "min_md": 0.0,
+        "max_md": 4444.0
+      }
+    ],
+    "expected_actual_mysql_version": 8,
+    "count_matches": true,
+    "raw_max_absolute_difference": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 5.684341886080802e-14,
+      "north": 4230161.48199,
+      "east": 19421577.443667,
+      "tvd": 0.0
+    },
+    "coordinate_comparison": "Source N/E columns are local offsets, database N/E are global. Apply wellhead origin before comparing."
+  },
+  {
+    "file": "downloads/双51-48YH5-设计原格式.docx",
+    "bytes": 2250369,
+    "sha256": "54a2a89ad44e61a88b66c6b2882d1fe29fc04c90e4ff5ca41cf8000f308cf767",
+    "format": ".docx",
+    "download_origin": "actual browser click",
+    "parse_status": "PARSED",
+    "parse_seconds": 1.0387647499992454,
+    "tables": [
+      {
+        "locator": "table:13:header:1",
+        "points": 11,
+        "min_md": 0.0,
+        "max_md": 4464.81
+      },
+      {
+        "locator": "table:14:header:1",
+        "points": 122,
+        "min_md": 1050.0,
+        "max_md": 4464.81
+      }
+    ],
+    "expected_actual_mysql_version": 48,
+    "count_matches": true,
+    "raw_max_absolute_difference": {
+      "md": 0.0,
+      "inclination": 0.0,
+      "azimuth": 0.0,
+      "north": 4230161.477000001,
+      "east": 19421577.421,
+      "tvd": 0.0
+    },
+    "coordinate_comparison": "Source N/E columns are local offsets, database N/E are global. Apply wellhead origin before comparing."
+  }
+]

@@ -1,0 +1,93 @@
+{
+  "task_id": 663,
+  "reference_well_id": 88,
+  "field_id": 15,
+  "create_time": "2026-11-27 17:15:22",
+  "summary": {
+    "status": "COMPLETED",
+    "neighbor_count": 9,
+    "minimum_sf": 3.2651259887800705,
+    "min_distance": 6.0,
+    "incremental": {
+      "reused_blocks": 108,
+      "recomputed_blocks": 0,
+      "dependency_checked": true
+    },
+    "elapsed_seconds": 1.2947655000025406,
+    "timing": {
+      "algorithm_seconds": 4.496837417,
+      "gateway_snapshot_seconds": 0.326574541,
+      "gateway_validation_seconds": 0.008093583,
+      "gateway_authorization_seconds": 0.016961,
+      "gateway_configuration_seconds": 0.70515325,
+      "gateway_configuration_breakdown": {
+        "field_access_seconds": 0.000540708,
+        "confirmation_cache_hit": true,
+        "confirmation_total_seconds": 0.001340125,
+        "field_defaults_total_seconds": 0.000718333,
+        "request_policy_merge_seconds": 4.666e-06,
+        "trajectory_input_binding_seconds": 0.66304825,
+        "engineering_defaults_cache_seconds": 0.000176125,
+        "require_confirmation_total_seconds": 0.001341333,
+        "confirmation_survey_revision_seconds": 0.000332959,
+        "confirmation_config_and_access_seconds": 0.000994209
+      }
+    }
+  },
+  "neighbors": [
+    {
+      "neighbor_well_id": 89,
+      "sf": "3.265126",
+      "min_distance": "6.000000",
+      "risk_level": "BLUE"
+    },
+    {
+      "neighbor_well_id": 90,
+      "sf": "6.529693",
+      "min_distance": "12.000000",
+      "risk_level": "BLUE"
+    },
+    {
+      "neighbor_well_id": 91,
+      "sf": "9.600118",
+      "min_distance": "17.318063",
+      "risk_level": "BLUE"
+    },
+    {
+      "neighbor_well_id": 92,
+      "sf": "13.057052",
+      "min_distance": "24.000000",
+      "risk_level": "BLUE"
+    },
+    {
+      "neighbor_well_id": 93,
+      "sf": "18.237328",
+      "min_distance": "29.996756",
+      "risk_level": "BLUE"
+    },
+    {
+      "neighbor_well_id": 94,
+      "sf": "19.582067",
+      "min_distance": "36.000000",
+      "risk_level": "BLUE"
+    },
+    {
+      "neighbor_well_id": 95,
+      "sf": "24.490891",
+      "min_distance": "42.000000",
+      "risk_level": "BLUE"
+    },
+    {
+      "neighbor_well_id": 96,
+      "sf": "26.128233",
+      "min_distance": "48.000000",
+      "risk_level": "BLUE"
+    },
+    {
+      "neighbor_well_id": 97,
+      "sf": "37.525542",
+      "min_distance": "54.000000",
+      "risk_level": "BLUE"
+    }
+  ]
+}

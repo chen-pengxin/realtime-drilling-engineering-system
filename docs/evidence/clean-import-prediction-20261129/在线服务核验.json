@@ -1,0 +1,1277 @@
+{
+  "result": "PASS",
+  "source_preview_only": true,
+  "production_upload_confirmation_or_publication_called": false,
+  "business_database_used": false,
+  "parser_cases": [
+    {
+      "file": "/Users/ermoon/Desktop/纯净版数据集/数据/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-01/设计文档.docx",
+      "sha256": "dcc41db26f9a14c3bf2b16c107ce0796acc2ffa9aab2021db371ad73d26b8b34",
+      "identity": {
+        "block": "模拟区块A",
+        "field": "模拟区块A-井组05",
+        "well": "模拟区块A-井组05-01",
+        "wellbore": "模拟区块A-井组05-01-井眼01"
+      },
+      "purposes": [
+        "ENGINEERING_REPORT"
+      ],
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 2665,
+        "survey": 0,
+        "target_points": 0
+      },
+      "parser_version": "source-business-2026.11.29.6",
+      "api": {
+        "http_status": 200,
+        "elapsed_ms": 4208.612
+      },
+      "parse_stages": {
+        "decode_and_structure_ms": 1963.398166000843,
+        "trajectory_extract_ms": 341.04470899910666,
+        "business_clean_and_identity_ms": 841.1554580088705,
+        "parse_total_ms": 3161.1262079968583
+      },
+      "samples": {
+        "targets": [
+          {
+            "name": "T1",
+            "north": 1023128.111254,
+            "east": 999668.123839,
+            "tvd": 2424.4167,
+            "shape": "圆形靶区",
+            "radius": 70.0,
+            "coordinate_type": "ABSOLUTE",
+            "closure_distance": 931.8527322895854,
+            "closure_azimuth": 200.66645966324245
+          }
+        ],
+        "design_nodes": [
+          {
+            "md": 0.0,
+            "inclination": 0.0,
+            "azimuth": 200.66646,
+            "north": 1024000.0,
+            "east": 999997.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "closure_distance": 0.0,
+            "closure_azimuth": 0.0,
+            "horizontal_length": 0.0,
+            "northing": 1024000.0,
+            "easting": 999997.0,
+            "source_row": 2,
+            "source_label": "0",
+            "remark": "井口",
+            "source_locator": "table:3:header:1",
+            "is_key_node": true
+          },
+          {
+            "md": 2663.769485,
+            "inclination": 52.847,
+            "azimuth": 200.66646,
+            "north": 1023128.111254,
+            "east": 999668.123839,
+            "tvd": 2424.4167,
+            "dogleg": 0.0,
+            "closure_distance": 931.852732,
+            "closure_azimuth": 200.66646,
+            "horizontal_length": 931.852732,
+            "northing": 1023128.111254,
+            "easting": 999668.123839,
+            "source_row": 7,
+            "source_label": "2663.769485",
+            "remark": "靶点/井底",
+            "source_locator": "table:3:header:1",
+            "is_key_node": true
+          }
+        ],
+        "design_details": [
+          {
+            "md": 0.0,
+            "inclination": 0.0,
+            "azimuth": 200.66646,
+            "north": 1024000.0,
+            "east": 999997.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "closure_distance": 0.0,
+            "closure_azimuth": 0.0,
+            "horizontal_length": 0.0,
+            "northing": 1024000.0,
+            "easting": 999997.0,
+            "source_row": 2,
+            "source_label": "0",
+            "remark": "井口",
+            "source_locator": "table:4:header:1"
+          },
+          {
+            "md": 2663.769485,
+            "inclination": 52.847,
+            "azimuth": 200.66646,
+            "north": 1023128.111254,
+            "east": 999668.123839,
+            "tvd": 2424.4167,
+            "dogleg": 0.0,
+            "closure_distance": 931.852732,
+            "closure_azimuth": 200.66646,
+            "horizontal_length": 931.852732,
+            "northing": 1023128.111254,
+            "easting": 999668.123839,
+            "source_row": 2666,
+            "source_label": "2663.769485",
+            "remark": "靶点 井底",
+            "source_locator": "table:4:header:1"
+          }
+        ],
+        "survey": [],
+        "target_points": []
+      },
+      "diagnostics": []
+    },
+    {
+      "file": "/Users/ermoon/Desktop/纯净版数据集/数据/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-01/实钻轨迹.xlsx",
+      "sha256": "6a51abc70f766734ff6c900bd25939bf259795f9820550671a50f7a2532a2f45",
+      "identity": {
+        "block": "模拟区块A",
+        "field": "模拟区块A-井组05",
+        "well": "模拟区块A-井组05-01",
+        "wellbore": "模拟区块A-井组05-01-井眼01"
+      },
+      "purposes": [
+        "TRAJECTORY_DATA",
+        "WELL_SUMMARY"
+      ],
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 2658,
+        "target_points": 1
+      },
+      "parser_version": "source-business-2026.11.29.6",
+      "api": {
+        "http_status": 200,
+        "elapsed_ms": 2393.95
+      },
+      "parse_stages": {
+        "decode_and_structure_ms": 462.0870000071591,
+        "trajectory_extract_ms": 348.97366700170096,
+        "business_clean_and_identity_ms": 664.1404580004746,
+        "parse_total_ms": 1485.3645419934765
+      },
+      "samples": {
+        "targets": [],
+        "design_nodes": [],
+        "design_details": [],
+        "survey": [
+          {
+            "md": 0.0,
+            "inclination": 0.0,
+            "azimuth": 200.49652056561186,
+            "north": 1024000.0,
+            "east": 999997.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "closure_distance": 0.0,
+            "closure_azimuth": 0.0,
+            "horizontal_length": 0.0,
+            "northing": 1024000.0,
+            "easting": 999997.0,
+            "source_row": 2,
+            "source_label": "",
+            "remark": "井口",
+            "source_locator": "sheet:实钻轨迹数据:header:1"
+          },
+          {
+            "md": 2656.9056913166824,
+            "inclination": 51.69015547363624,
+            "azimuth": 200.49652056561186,
+            "north": 1023116.7304963355,
+            "east": 999666.8202003188,
+            "tvd": 2409.756829808408,
+            "dogleg": 0.0,
+            "closure_distance": 942.9653844236078,
+            "closure_azimuth": 200.49652056560586,
+            "horizontal_length": 942.9653844236286,
+            "northing": 1023116.7304963355,
+            "easting": 999666.8202003188,
+            "source_row": 2659,
+            "source_label": "2656.9056913166824",
+            "remark": "靶点 井底",
+            "source_locator": "sheet:实钻轨迹数据:header:1"
+          }
+        ],
+        "target_points": [
+          {
+            "target_no": "T1",
+            "md": 2656.9056913166824,
+            "inclination": 51.69015547363624,
+            "azimuth": 200.49652056561186,
+            "tvd": 2409.756829808408,
+            "status": "已命中",
+            "north": 1023116.7304963355,
+            "east": 999666.8202003188,
+            "offset": 18.604647787807203,
+            "longitudinal_offset": 18.393223571720906,
+            "lateral_offset": -2.796827836862651
+          }
+        ]
+      },
+      "diagnostics": []
+    },
+    {
+      "file": "/Users/ermoon/Desktop/纯净版数据集/数据/模拟区块B/模拟区块B-井组15/模拟区块B-井组15-01/设计文档.docx",
+      "sha256": "8b1d7c37bf6f27d65a90bdcb244b4c18898dcd02fcf18ee91ad8d601d6b6687d",
+      "identity": {
+        "block": "模拟区块B",
+        "field": "模拟区块B-井组15",
+        "well": "模拟区块B-井组15-01",
+        "wellbore": "模拟区块B-井组15-01-井眼01"
+      },
+      "purposes": [
+        "ENGINEERING_REPORT"
+      ],
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 2803,
+        "survey": 0,
+        "target_points": 0
+      },
+      "parser_version": "source-business-2026.11.29.6",
+      "api": {
+        "http_status": 200,
+        "elapsed_ms": 4810.429
+      },
+      "parse_stages": {
+        "decode_and_structure_ms": 3272.227167006349,
+        "trajectory_extract_ms": 411.37641700333916,
+        "business_clean_and_identity_ms": 605.8199999970384,
+        "parse_total_ms": 4304.800915997475
+      },
+      "samples": {
+        "targets": [
+          {
+            "name": "T1",
+            "north": 1524054.671578,
+            "east": 1510843.494029,
+            "tvd": 2351.274289,
+            "shape": "长方体",
+            "geometry": {
+              "length": 30.0,
+              "width": 30.0,
+              "height": 30.0
+            },
+            "coordinate_type": "ABSOLUTE",
+            "closure_distance": 1148.8076144080076,
+            "closure_azimuth": 272.72772763551507
+          }
+        ],
+        "design_nodes": [
+          {
+            "md": 0.0,
+            "inclination": 0.0,
+            "azimuth": 272.727728,
+            "north": 1524000.0,
+            "east": 1511991.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "closure_distance": 0.0,
+            "closure_azimuth": 0.0,
+            "horizontal_length": 0.0,
+            "northing": 1524000.0,
+            "easting": 1511991.0,
+            "source_row": 2,
+            "source_label": "0",
+            "remark": "井口",
+            "source_locator": "table:3:header:1",
+            "is_key_node": true
+          },
+          {
+            "md": 2801.833705,
+            "inclination": 89.905,
+            "azimuth": 272.727728,
+            "north": 1524054.671578,
+            "east": 1510843.494029,
+            "tvd": 2351.274289,
+            "dogleg": 0.0,
+            "closure_distance": 1148.807614,
+            "closure_azimuth": 272.727728,
+            "horizontal_length": 1148.807614,
+            "northing": 1524054.671578,
+            "easting": 1510843.494029,
+            "source_row": 7,
+            "source_label": "2801.833705",
+            "remark": "靶点/井底",
+            "source_locator": "table:3:header:1",
+            "is_key_node": true
+          }
+        ],
+        "design_details": [
+          {
+            "md": 0.0,
+            "inclination": 0.0,
+            "azimuth": 272.727728,
+            "north": 1524000.0,
+            "east": 1511991.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "closure_distance": 0.0,
+            "closure_azimuth": 0.0,
+            "horizontal_length": 0.0,
+            "northing": 1524000.0,
+            "easting": 1511991.0,
+            "source_row": 2,
+            "source_label": "0",
+            "remark": "井口",
+            "source_locator": "table:4:header:1"
+          },
+          {
+            "md": 2801.833705,
+            "inclination": 89.905,
+            "azimuth": 272.727728,
+            "north": 1524054.671578,
+            "east": 1510843.494029,
+            "tvd": 2351.274289,
+            "dogleg": 0.0,
+            "closure_distance": 1148.807614,
+            "closure_azimuth": 272.727728,
+            "horizontal_length": 1148.807614,
+            "northing": 1524054.671578,
+            "easting": 1510843.494029,
+            "source_row": 2804,
+            "source_label": "2801.833705",
+            "remark": "靶点 井底",
+            "source_locator": "table:4:header:1"
+          }
+        ],
+        "survey": [],
+        "target_points": []
+      },
+      "diagnostics": []
+    },
+    {
+      "file": "/Users/ermoon/Desktop/纯净版数据集/数据/模拟区块B/模拟区块B-井组15/模拟区块B-井组15-01/实钻轨迹.xlsx",
+      "sha256": "00b3663b95dbfd34645f84307d9b77b5bfd3a0402047e5deac25430287a76311",
+      "identity": {
+        "block": "模拟区块B",
+        "field": "模拟区块B-井组15",
+        "well": "模拟区块B-井组15-01",
+        "wellbore": "模拟区块B-井组15-01-井眼01"
+      },
+      "purposes": [
+        "TRAJECTORY_DATA",
+        "WELL_SUMMARY"
+      ],
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 2793,
+        "target_points": 1
+      },
+      "parser_version": "source-business-2026.11.29.6",
+      "api": {
+        "http_status": 200,
+        "elapsed_ms": 5131.541
+      },
+      "parse_stages": {
+        "decode_and_structure_ms": 3338.5588329983875,
+        "trajectory_extract_ms": 364.84216700773686,
+        "business_clean_and_identity_ms": 751.3386670034379,
+        "parse_total_ms": 4466.713708010502
+      },
+      "samples": {
+        "targets": [],
+        "design_nodes": [],
+        "design_details": [],
+        "survey": [
+          {
+            "md": 0.0,
+            "inclination": 0.0,
+            "azimuth": 272.56381337776895,
+            "north": 1524000.0,
+            "east": 1511991.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "closure_distance": 0.0,
+            "closure_azimuth": 0.0,
+            "horizontal_length": 0.0,
+            "northing": 1524000.0,
+            "easting": 1511991.0,
+            "source_row": 2,
+            "source_label": "",
+            "remark": "井口",
+            "source_locator": "sheet:实钻轨迹数据:header:1"
+          },
+          {
+            "md": 2791.299549344274,
+            "inclination": 90.10360264428158,
+            "azimuth": 272.56381337776895,
+            "north": 1524051.0294662204,
+            "east": 1510851.3611348623,
+            "tvd": 2344.829951392247,
+            "dogleg": 0.0,
+            "closure_distance": 1140.7807630544519,
+            "closure_azimuth": 272.56381337777196,
+            "horizontal_length": 1140.7807630544455,
+            "northing": 1524051.0294662204,
+            "easting": 1510851.3611348623,
+            "source_row": 2794,
+            "source_label": "2791.299549344274",
+            "remark": "靶点 井底",
+            "source_locator": "sheet:实钻轨迹数据:header:1"
+          }
+        ],
+        "target_points": [
+          {
+            "target_no": "T1",
+            "md": 2791.299549344274,
+            "inclination": 90.10360264428158,
+            "azimuth": 272.56381337776895,
+            "tvd": 2344.829951392247,
+            "status": "已命中",
+            "north": 1524051.0294662204,
+            "east": 1510851.3611348623,
+            "offset": 10.80212110195521,
+            "longitudinal_offset": 6.431012408765788,
+            "lateral_offset": -3.2635906361386273
+          }
+        ]
+      },
+      "diagnostics": []
+    },
+    {
+      "file": "/Users/ermoon/Desktop/纯净版数据集/数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-08/设计文档.docx",
+      "sha256": "ee513950ea4e038ea7257225d23ad6c22217097d9861ec27fcbbd7042e95f9b1",
+      "identity": {
+        "block": "模拟区块C",
+        "field": "模拟区块C-井组01",
+        "well": "模拟区块C-井组01-08",
+        "wellbore": "模拟区块C-井组01-08-井眼01"
+      },
+      "purposes": [
+        "ENGINEERING_REPORT"
+      ],
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3059,
+        "survey": 0,
+        "target_points": 0
+      },
+      "parser_version": "source-business-2026.11.29.6",
+      "api": {
+        "http_status": 200,
+        "elapsed_ms": 4837.587
+      },
+      "parse_stages": {
+        "decode_and_structure_ms": 3575.3763749962673,
+        "trajectory_extract_ms": 439.25854199915193,
+        "business_clean_and_identity_ms": 556.2000000063563,
+        "parse_total_ms": 4584.406417008722
+      },
+      "samples": {
+        "targets": [
+          {
+            "name": "T1",
+            "north": 2000692.42733,
+            "east": 1998993.670828,
+            "tvd": 2618.283328,
+            "shape": "长方体",
+            "geometry": {
+              "length": 30.0,
+              "width": 30.0,
+              "height": 30.0
+            },
+            "coordinate_type": "ABSOLUTE",
+            "closure_distance": 1206.9240721558974,
+            "closure_azimuth": 304.7779987959906
+          }
+        ],
+        "design_nodes": [
+          {
+            "md": 0.0,
+            "inclination": 0.0,
+            "azimuth": 304.777999,
+            "north": 2000004.0,
+            "east": 1999985.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "closure_distance": 0.0,
+            "closure_azimuth": 0.0,
+            "horizontal_length": 0.0,
+            "northing": 2000004.0,
+            "easting": 1999985.0,
+            "source_row": 2,
+            "source_label": "0",
+            "remark": "井口",
+            "source_locator": "table:3:header:1",
+            "is_key_node": true
+          },
+          {
+            "md": 3057.722781,
+            "inclination": 90.22362,
+            "azimuth": 304.777999,
+            "north": 2000692.42733,
+            "east": 1998993.670828,
+            "tvd": 2618.283328,
+            "dogleg": 0.0,
+            "closure_distance": 1206.924072,
+            "closure_azimuth": 304.777999,
+            "horizontal_length": 1206.924072,
+            "northing": 2000692.42733,
+            "easting": 1998993.670828,
+            "source_row": 7,
+            "source_label": "3057.722781",
+            "remark": "靶点/井底",
+            "source_locator": "table:3:header:1",
+            "is_key_node": true
+          }
+        ],
+        "design_details": [
+          {
+            "md": 0.0,
+            "inclination": 0.0,
+            "azimuth": 304.777999,
+            "north": 2000004.0,
+            "east": 1999985.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "closure_distance": 0.0,
+            "closure_azimuth": 0.0,
+            "horizontal_length": 0.0,
+            "northing": 2000004.0,
+            "easting": 1999985.0,
+            "source_row": 2,
+            "source_label": "0",
+            "remark": "井口",
+            "source_locator": "table:4:header:1"
+          },
+          {
+            "md": 3057.722781,
+            "inclination": 90.22362,
+            "azimuth": 304.777999,
+            "north": 2000692.42733,
+            "east": 1998993.670828,
+            "tvd": 2618.283328,
+            "dogleg": 0.0,
+            "closure_distance": 1206.924072,
+            "closure_azimuth": 304.777999,
+            "horizontal_length": 1206.924072,
+            "northing": 2000692.42733,
+            "easting": 1998993.670828,
+            "source_row": 3060,
+            "source_label": "3057.722781",
+            "remark": "靶点 井底",
+            "source_locator": "table:4:header:1"
+          }
+        ],
+        "survey": [],
+        "target_points": []
+      },
+      "diagnostics": []
+    },
+    {
+      "file": "/Users/ermoon/Desktop/纯净版数据集/数据/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-08/实钻轨迹.xlsx",
+      "sha256": "a1afcf2c828fb2c6ebaefef6bd415d57500865d6e2d5997a380470726789dd9c",
+      "identity": {
+        "block": "模拟区块C",
+        "field": "模拟区块C-井组01",
+        "well": "模拟区块C-井组01-08",
+        "wellbore": "模拟区块C-井组01-08-井眼01"
+      },
+      "purposes": [
+        "TRAJECTORY_DATA",
+        "WELL_SUMMARY"
+      ],
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3071,
+        "target_points": 1
+      },
+      "parser_version": "source-business-2026.11.29.6",
+      "api": {
+        "http_status": 200,
+        "elapsed_ms": 2616.557
+      },
+      "parse_stages": {
+        "decode_and_structure_ms": 915.6590839993441,
+        "trajectory_extract_ms": 469.6047500037821,
+        "business_clean_and_identity_ms": 736.5397499961546,
+        "parse_total_ms": 2136.3604579964885
+      },
+      "samples": {
+        "targets": [],
+        "design_nodes": [],
+        "design_details": [],
+        "survey": [
+          {
+            "md": 0.0,
+            "inclination": 0.0,
+            "azimuth": 304.39706534404513,
+            "north": 2000004.0,
+            "east": 1999985.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "closure_distance": 0.0,
+            "closure_azimuth": 0.0,
+            "horizontal_length": 0.0,
+            "northing": 2000004.0,
+            "easting": 1999985.0,
+            "source_row": 2,
+            "source_label": "",
+            "remark": "井口",
+            "source_locator": "sheet:实钻轨迹数据:header:1"
+          },
+          {
+            "md": 3069.6929260167462,
+            "inclination": 90.38069070444985,
+            "azimuth": 304.39706534404513,
+            "north": 2000688.74801117,
+            "east": 1998984.84086362,
+            "tvd": 2627.9970499731826,
+            "dogleg": 0.0,
+            "closure_distance": 1212.1048374153675,
+            "closure_azimuth": 304.39706534404536,
+            "horizontal_length": 1212.104837415357,
+            "northing": 2000688.74801117,
+            "easting": 1998984.84086362,
+            "source_row": 3072,
+            "source_label": "3069.6929260167462",
+            "remark": "靶点 井底",
+            "source_locator": "sheet:实钻轨迹数据:header:1"
+          }
+        ],
+        "target_points": [
+          {
+            "target_no": "T1",
+            "md": 3069.6929260167462,
+            "inclination": 90.38069070444985,
+            "azimuth": 304.39706534404513,
+            "tvd": 2627.9970499731826,
+            "status": "已命中",
+            "north": 2000688.74801117,
+            "east": 1998984.84086362,
+            "offset": 13.633123670312408,
+            "longitudinal_offset": -9.733763421215322,
+            "lateral_offset": -8.058671933300264
+          }
+        ]
+      },
+      "diagnostics": []
+    },
+    {
+      "file": "/Users/ermoon/Desktop/纯净版数据集/数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-03/设计文档.docx",
+      "sha256": "4b1963ca73ad8a726c27ce61d3b76861e341c65ae536813074bcb7679b44e2f3",
+      "identity": {
+        "block": "模拟区块D",
+        "field": "模拟区块D-井组01",
+        "well": "模拟区块D-井组01-03",
+        "wellbore": "模拟区块D-井组01-03-井眼01"
+      },
+      "purposes": [
+        "ENGINEERING_REPORT"
+      ],
+      "groups": {
+        "targets": 1,
+        "design_nodes": 6,
+        "design_details": 3234,
+        "survey": 0,
+        "target_points": 0
+      },
+      "parser_version": "source-business-2026.11.29.6",
+      "api": {
+        "http_status": 200,
+        "elapsed_ms": 7074.781
+      },
+      "parse_stages": {
+        "decode_and_structure_ms": 4368.822040996747,
+        "trajectory_extract_ms": 376.4510839973809,
+        "business_clean_and_identity_ms": 452.19149999320507,
+        "parse_total_ms": 5208.989124992513
+      },
+      "samples": {
+        "targets": [
+          {
+            "name": "T1",
+            "north": 2498698.776953,
+            "east": 2499206.917647,
+            "tvd": 2458.229638,
+            "shape": "长方体",
+            "geometry": {
+              "length": 30.0,
+              "width": 30.0,
+              "height": 30.0
+            },
+            "coordinate_type": "ABSOLUTE",
+            "closure_distance": 1515.7746435251502,
+            "closure_azimuth": 211.15008349935096
+          }
+        ],
+        "design_nodes": [
+          {
+            "md": 0.0,
+            "inclination": 0.0,
+            "azimuth": 211.150083,
+            "north": 2499996.0,
+            "east": 2499991.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "closure_distance": 0.0,
+            "closure_azimuth": 0.0,
+            "horizontal_length": 0.0,
+            "northing": 2499996.0,
+            "easting": 2499991.0,
+            "source_row": 2,
+            "source_label": "0",
+            "remark": "井口",
+            "source_locator": "table:3:header:1",
+            "is_key_node": true
+          },
+          {
+            "md": 3232.266105,
+            "inclination": 89.565573,
+            "azimuth": 211.150083,
+            "north": 2498698.776953,
+            "east": 2499206.917647,
+            "tvd": 2458.229638,
+            "dogleg": 0.0,
+            "closure_distance": 1515.774644,
+            "closure_azimuth": 211.150083,
+            "horizontal_length": 1515.774644,
+            "northing": 2498698.776953,
+            "easting": 2499206.917647,
+            "source_row": 7,
+            "source_label": "3232.266105",
+            "remark": "靶点/井底",
+            "source_locator": "table:3:header:1",
+            "is_key_node": true
+          }
+        ],
+        "design_details": [
+          {
+            "md": 0.0,
+            "inclination": 0.0,
+            "azimuth": 211.150083,
+            "north": 2499996.0,
+            "east": 2499991.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "closure_distance": 0.0,
+            "closure_azimuth": 0.0,
+            "horizontal_length": 0.0,
+            "northing": 2499996.0,
+            "easting": 2499991.0,
+            "source_row": 2,
+            "source_label": "0",
+            "remark": "井口",
+            "source_locator": "table:4:header:1"
+          },
+          {
+            "md": 3232.266105,
+            "inclination": 89.565573,
+            "azimuth": 211.150083,
+            "north": 2498698.776953,
+            "east": 2499206.917647,
+            "tvd": 2458.229638,
+            "dogleg": 0.0,
+            "closure_distance": 1515.774644,
+            "closure_azimuth": 211.150083,
+            "horizontal_length": 1515.774644,
+            "northing": 2498698.776953,
+            "easting": 2499206.917647,
+            "source_row": 3235,
+            "source_label": "3232.266105",
+            "remark": "靶点 井底",
+            "source_locator": "table:4:header:1"
+          }
+        ],
+        "survey": [],
+        "target_points": []
+      },
+      "diagnostics": []
+    },
+    {
+      "file": "/Users/ermoon/Desktop/纯净版数据集/数据/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-03/实钻轨迹.xlsx",
+      "sha256": "f0a3f6c864c9f25b77f51efb92e1c6416ee17a5d59221f78c50809eebbe5a8a1",
+      "identity": {
+        "block": "模拟区块D",
+        "field": "模拟区块D-井组01",
+        "well": "模拟区块D-井组01-03",
+        "wellbore": "模拟区块D-井组01-03-井眼01"
+      },
+      "purposes": [
+        "TRAJECTORY_DATA",
+        "WELL_SUMMARY"
+      ],
+      "groups": {
+        "targets": 0,
+        "design_nodes": 0,
+        "design_details": 0,
+        "survey": 3226,
+        "target_points": 1
+      },
+      "parser_version": "source-business-2026.11.29.6",
+      "api": {
+        "http_status": 200,
+        "elapsed_ms": 4990.478
+      },
+      "parse_stages": {
+        "decode_and_structure_ms": 3168.2417080010055,
+        "trajectory_extract_ms": 427.8408749960363,
+        "business_clean_and_identity_ms": 654.554166001617,
+        "parse_total_ms": 4265.079207994859
+      },
+      "samples": {
+        "targets": [],
+        "design_nodes": [],
+        "design_details": [],
+        "survey": [
+          {
+            "md": 0.0,
+            "inclination": 0.0,
+            "azimuth": 210.94860564121677,
+            "north": 2499996.0,
+            "east": 2499991.0,
+            "tvd": 0.0,
+            "dogleg": 0.0,
+            "closure_distance": 0.0,
+            "closure_azimuth": 0.0,
+            "horizontal_length": 0.0,
+            "northing": 2499996.0,
+            "easting": 2499991.0,
+            "source_row": 2,
+            "source_label": "",
+            "remark": "井口",
+            "source_locator": "sheet:实钻轨迹数据:header:1"
+          },
+          {
+            "md": 3224.233914740059,
+            "inclination": 88.41029941894959,
+            "azimuth": 210.94860564121677,
+            "north": 2498696.422608598,
+            "east": 2499211.7208564673,
+            "tvd": 2455.599705036676,
+            "dogleg": 0.0,
+            "closure_distance": 1515.3142841628573,
+            "closure_azimuth": 210.948605641227,
+            "horizontal_length": 1515.3142841628494,
+            "northing": 2498696.422608598,
+            "easting": 2499211.7208564673,
+            "source_row": 3227,
+            "source_label": "3224.233914740059",
+            "remark": "靶点 井底",
+            "source_locator": "sheet:实钻轨迹数据:header:1"
+          }
+        ],
+        "target_points": [
+          {
+            "target_no": "T1",
+            "md": 3224.233914740059,
+            "inclination": 88.41029941894959,
+            "azimuth": 210.94860564121677,
+            "tvd": 2455.599705036676,
+            "status": "已命中",
+            "north": 2498696.422608598,
+            "east": 2499211.7208564673,
+            "offset": 5.960730022904282,
+            "longitudinal_offset": 2.6262955830179524,
+            "lateral_offset": -5.328518699961989
+          }
+        ]
+      },
+      "diagnostics": []
+    }
+  ],
+  "model_input": {
+    "stations": [
+      {
+        "md": 0.0,
+        "inclination": 10.0,
+        "azimuth": 45.0,
+        "north": 1000.0,
+        "east": 2000.0,
+        "tvd": 0.0,
+        "dogleg": 0.0,
+        "curvature": 0.0
+      },
+      {
+        "md": 30.0,
+        "inclination": 10.2,
+        "azimuth": 45.1,
+        "north": 1003.7168071194517,
+        "east": 2003.723363512593,
+        "tvd": 29.535080634944077,
+        "dogleg": 0.20076729059612272,
+        "curvature": 0.00011680167504035301
+      },
+      {
+        "md": 60.0,
+        "inclination": 10.4,
+        "azimuth": 45.2,
+        "north": 1007.4997967277089,
+        "east": 2007.5262765910368,
+        "tvd": 59.051617027048124,
+        "dogleg": 0.20079759069825928,
+        "curvature": 0.0001168193029252188
+      },
+      {
+        "md": 90.0,
+        "inclination": 10.6,
+        "azimuth": 45.3,
+        "north": 1011.3486562316438,
+        "east": 2011.4089349575063,
+        "tvd": 88.5492495267903,
+        "dogleg": 0.20082845415594028,
+        "curvature": 0.00011683725855705491
+      },
+      {
+        "md": 120.0,
+        "inclination": 10.8,
+        "azimuth": 45.4,
+        "north": 1015.2630717561558,
+        "east": 2015.3715325120293,
+        "tvd": 118.02761871498572,
+        "dogleg": 0.20085987920559503,
+        "curvature": 0.00011685554090985752
+      },
+      {
+        "md": 150.0,
+        "inclination": 11.0,
+        "azimuth": 45.5,
+        "north": 1019.242728153412,
+        "east": 2019.4142613262552,
+        "tvd": 147.4863654071658,
+        "dogleg": 0.20089186405242046,
+        "curvature": 0.0001168741489394525
+      },
+      {
+        "md": 180.0,
+        "inclination": 11.2,
+        "azimuth": 45.6,
+        "north": 1023.2873090121197,
+        "east": 2023.5373116372734,
+        "tvd": 176.92513065795495,
+        "dogleg": 0.20092440687056604,
+        "curvature": 0.00011689308158360311
+      },
+      {
+        "md": 210.0,
+        "inclination": 11.4,
+        "azimuth": 45.7,
+        "north": 1027.396496666833,
+        "east": 2027.740871841481,
+        "tvd": 206.34355576544397,
+        "dogleg": 0.2009575058032529,
+        "curvature": 0.00011691233776207916
+      },
+      {
+        "md": 240.0,
+        "inclination": 11.6,
+        "azimuth": 45.8,
+        "north": 1031.5699722072904,
+        "east": 2032.0251284884994,
+        "tvd": 235.74128227556082,
+        "dogleg": 0.20099115896295708,
+        "curvature": 0.00011693191637676375
+      },
+      {
+        "md": 270.0,
+        "inclination": 11.8,
+        "azimuth": 45.9,
+        "north": 1035.8074154877881,
+        "east": 2036.3902662751404,
+        "tvd": 265.1179519864383,
+        "dogleg": 0.20102536443153463,
+        "curvature": 0.00011695181631172595
+      },
+      {
+        "md": 300.0,
+        "inclination": 12.0,
+        "azimuth": 46.0,
+        "north": 1040.108505136582,
+        "east": 2040.8364680394227,
+        "tvd": 294.4732069527785,
+        "dogleg": 0.2010601202604095,
+        "curvature": 0.00011697203643333017
+      },
+      {
+        "md": 330.0,
+        "inclination": 12.2,
+        "azimuth": 46.1,
+        "north": 1044.4729185653237,
+        "east": 2045.363914754637,
+        "tvd": 323.8066894902144,
+        "dogleg": 0.20109542447072154,
+        "curvature": 0.0001169925755903222
+      },
+      {
+        "md": 360.0,
+        "inclination": 12.4,
+        "azimuth": 46.2,
+        "north": 1048.9003319785284,
+        "east": 2049.9727855234632,
+        "tvd": 353.1180421796679,
+        "dogleg": 0.2011312750534731,
+        "curvature": 0.00011701343261391466
+      },
+      {
+        "md": 390.0,
+        "inclination": 12.6,
+        "azimuth": 46.3,
+        "north": 1053.3904203830734,
+        "east": 2054.6632575721355,
+        "tvd": 382.40690787170496,
+        "dogleg": 0.20116766996972094,
+        "curvature": 0.0001170346063178984
+      },
+      {
+        "md": 420.0,
+        "inclination": 12.8,
+        "azimuth": 46.4,
+        "north": 1057.942857597728,
+        "east": 2059.4355062446593,
+        "tvd": 411.6729296908874,
+        "dogleg": 0.20120460715074165,
+        "curvature": 0.00011705609549873896
+      },
+      {
+        "md": 450.0,
+        "inclination": 13.0,
+        "azimuth": 46.5,
+        "north": 1062.557316262715,
+        "east": 2064.2897049970784,
+        "tvd": 440.91575104012105,
+        "dogleg": 0.20124208449816097,
+        "curvature": 0.00011707789893565164
+      },
+      {
+        "md": 480.0,
+        "inclination": 13.2,
+        "azimuth": 46.6,
+        "north": 1067.2334678493016,
+        "east": 2069.2260253917916,
+        "tvd": 470.13501560500123,
+        "dogleg": 0.2012800998841869,
+        "curvature": 0.00011710001539073728
+      },
+      {
+        "md": 510.0,
+        "inclination": 13.4,
+        "azimuth": 46.7,
+        "north": 1071.9709826694227,
+        "east": 2074.244637091923,
+        "tvd": 499.3303673581538,
+        "dogleg": 0.201318651151736,
+        "curvature": 0.00011712244360905558
+      },
+      {
+        "md": 540.0,
+        "inclination": 13.6,
+        "azimuth": 46.8,
+        "north": 1076.7695298853323,
+        "east": 2079.34570785574,
+        "tvd": 528.5014505635736,
+        "dogleg": 0.20135773611461527,
+        "curvature": 0.00011714518231873101
+      },
+      {
+        "md": 570.0,
+        "inclination": 13.8,
+        "azimuth": 46.9,
+        "north": 1081.6287775192861,
+        "east": 2084.529403531125,
+        "tvd": 557.6479097809586,
+        "dogleg": 0.20139735255773714,
+        "curvature": 0.00011716823023107787
+      },
+      {
+        "md": 600.0,
+        "inclination": 14.0,
+        "azimuth": 47.0,
+        "north": 1086.5483924632533,
+        "east": 2089.7958880500964,
+        "tvd": 586.7693898700411,
+        "dogleg": 0.20143749823723098,
+        "curvature": 0.00011719158604066514
+      },
+      {
+        "md": 630.0,
+        "inclination": 14.2,
+        "azimuth": 47.1,
+        "north": 1091.5280404886576,
+        "east": 2095.145323423383,
+        "tvd": 615.8655359949151,
+        "dogleg": 0.20147817088069636,
+        "curvature": 0.00011721524842546382
+      },
+      {
+        "md": 660.0,
+        "inclination": 14.4,
+        "azimuth": 47.2,
+        "north": 1096.567386256148,
+        "east": 2100.577869735049,
+        "tvd": 644.9359936283596,
+        "dogleg": 0.2015193681873432,
+        "curvature": 0.00011723921604692852
+      },
+      {
+        "md": 690.0,
+        "inclination": 14.600000000000001,
+        "azimuth": 47.3,
+        "north": 1101.6660933253972,
+        "east": 2106.0936851371694,
+        "tvd": 673.9804085561581,
+        "dogleg": 0.2015610878281783,
+        "curvature": 0.00011726348755010594
+      },
+      {
+        "md": 720.0,
+        "inclination": 14.8,
+        "azimuth": 47.4,
+        "north": 1106.8238241649303,
+        "east": 2111.692925844561,
+        "tvd": 702.9984268814153,
+        "dogleg": 0.20160332744620632,
+        "curvature": 0.00011728806156375173
+      }
+    ],
+    "sensor_offset_m": 10,
+    "prediction_step": 9,
+    "wellbore_id": "isolated-live-check",
+    "auto_incremental_training": false
+  },
+  "model_output": {
+    "device": "cpu",
+    "source": "TRAINED_MODEL",
+    "model_version": "att_t2_des_v1",
+    "bit_md": 730.0,
+    "sensor_offset_m": 10.0,
+    "last_station_md": 720.0,
+    "known_station_count": 25,
+    "excluded_future_station_count": 0,
+    "zero_length_pose": {
+      "md": 730.0,
+      "inclination": 14.77673173762658,
+      "azimuth": 47.36158170473986,
+      "prediction_distance_m": 0.0,
+      "inclination_std_dev": 0.2892543902220698,
+      "azimuth_std_dev": 1.2902296399245339,
+      "azimuth_reliable": true,
+      "inclination_hit_probability": 0.9161161084180036,
+      "north": 1108.552175489684,
+      "east": 2113.5712304887033,
+      "tvd": 712.6671792178622
+    },
+    "zero_length_extrapolation": {
+      "md": 730.0,
+      "inclination": 14.77673173762658,
+      "azimuth": 47.36158170473986,
+      "prediction_distance_m": 0.0,
+      "inclination_std_dev": 0.2892543902220698,
+      "azimuth_std_dev": 1.2902296399245339,
+      "azimuth_reliable": true,
+      "inclination_hit_probability": 0.9161161084180036,
+      "north": 1108.552175489684,
+      "east": 2113.5712304887033,
+      "tvd": 712.6671792178622
+    },
+    "forward_9m": {
+      "md": 739.0,
+      "inclination": 14.760135932375826,
+      "azimuth": 47.32613263462765,
+      "prediction_distance_m": 9.0,
+      "inclination_std_dev": 0.41310757019612826,
+      "azimuth_std_dev": 1.7442201015461694,
+      "azimuth_reliable": true,
+      "inclination_hit_probability": 0.7738509727624595,
+      "north": 1110.106729909931,
+      "east": 2115.258475080694,
+      "tvd": 721.3698549849512
+    },
+    "forward_28m": {
+      "md": 758.0,
+      "inclination": 14.709675704879656,
+      "azimuth": 47.252933048810135,
+      "prediction_distance_m": 28.0,
+      "inclination_std_dev": 0.6525426511135876,
+      "azimuth_std_dev": 2.6419676414002082,
+      "azimuth_reliable": true,
+      "inclination_hit_probability": 0.8745927352375376,
+      "north": 1113.384646094014,
+      "east": 2118.8094246162864,
+      "tvd": 739.7450011442565
+    },
+    "predicted_stations": [
+      {
+        "md": 730.0,
+        "inclination": 14.77673173762658,
+        "azimuth": 47.36158170473986,
+        "prediction_distance_m": 0.0,
+        "inclination_std_dev": 0.2892543902220698,
+        "azimuth_std_dev": 1.2902296399245339,
+        "azimuth_reliable": true,
+        "inclination_hit_probability": 0.9161161084180036,
+        "north": 1108.552175489684,
+        "east": 2113.5712304887033,
+        "tvd": 712.6671792178622
+      },
+      {
+        "md": 739.0,
+        "inclination": 14.760135932375826,
+        "azimuth": 47.32613263462765,
+        "prediction_distance_m": 9.0,
+        "inclination_std_dev": 0.41310757019612826,
+        "azimuth_std_dev": 1.7442201015461694,
+        "azimuth_reliable": true,
+        "inclination_hit_probability": 0.7738509727624595,
+        "north": 1110.106729909931,
+        "east": 2115.258475080694,
+        "tvd": 721.3698549849512
+      },
+      {
+        "md": 758.0,
+        "inclination": 14.709675704879656,
+        "azimuth": 47.252933048810135,
+        "prediction_distance_m": 28.0,
+        "inclination_std_dev": 0.6525426511135876,
+        "azimuth_std_dev": 2.6419676414002082,
+        "azimuth_reliable": true,
+        "inclination_hit_probability": 0.8745927352375376,
+        "north": 1113.384646094014,
+        "east": 2118.8094246162864,
+        "tvd": 739.7450011442565
+      }
+    ],
+    "predicted_pose": {
+      "md": 758.0,
+      "inclination": 14.709675704879656,
+      "azimuth": 47.252933048810135,
+      "prediction_distance_m": 28.0,
+      "inclination_std_dev": 0.6525426511135876,
+      "azimuth_std_dev": 2.6419676414002082,
+      "azimuth_reliable": true,
+      "inclination_hit_probability": 0.8745927352375376,
+      "north": 1113.384646094014,
+      "east": 2118.8094246162864,
+      "tvd": 739.7450011442565
+    },
+    "elapsed_ms": 2037.054,
+    "model_evaluation": {
+      "note": "原包封存井参考成绩未达到用户技术指标；集成成功不代表预测精度达标",
+      "source": "原始模型包测试报告"
+    },
+    "training": {}
+  },
+  "model_api": {
+    "http_status": 200,
+    "elapsed_ms": 2040.092
+  },
+  "model_versions_unchanged": true
+}

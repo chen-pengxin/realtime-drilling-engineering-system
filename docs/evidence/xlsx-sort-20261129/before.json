@@ -1,0 +1,122 @@
+{
+  "server": [
+    {
+      "version": "9.3.0",
+      "sort_buffer_bytes": 262144
+    }
+  ],
+  "indexes": [
+    {
+      "Table": "drilling_source_extraction",
+      "Non_unique": 0,
+      "Key_name": "PRIMARY",
+      "Seq_in_index": 1,
+      "Column_name": "extraction_id",
+      "Collation": "A",
+      "Cardinality": 587,
+      "Sub_part": null,
+      "Packed": null,
+      "Null": "",
+      "Index_type": "BTREE",
+      "Comment": "",
+      "Index_comment": "",
+      "Visible": "YES",
+      "Expression": null
+    },
+    {
+      "Table": "drilling_source_extraction",
+      "Non_unique": 0,
+      "Key_name": "uk_extraction",
+      "Seq_in_index": 1,
+      "Column_name": "source_id",
+      "Collation": "A",
+      "Cardinality": 377,
+      "Sub_part": null,
+      "Packed": null,
+      "Null": "",
+      "Index_type": "BTREE",
+      "Comment": "",
+      "Index_comment": "",
+      "Visible": "YES",
+      "Expression": null
+    },
+    {
+      "Table": "drilling_source_extraction",
+      "Non_unique": 0,
+      "Key_name": "uk_extraction",
+      "Seq_in_index": 2,
+      "Column_name": "locator",
+      "Collation": "A",
+      "Cardinality": 606,
+      "Sub_part": null,
+      "Packed": null,
+      "Null": "",
+      "Index_type": "BTREE",
+      "Comment": "",
+      "Index_comment": "",
+      "Visible": "YES",
+      "Expression": null
+    },
+    {
+      "Table": "drilling_source_extraction",
+      "Non_unique": 1,
+      "Key_name": "survey_version_id",
+      "Seq_in_index": 1,
+      "Column_name": "survey_version_id",
+      "Collation": "A",
+      "Cardinality": 298,
+      "Sub_part": null,
+      "Packed": null,
+      "Null": "YES",
+      "Index_type": "BTREE",
+      "Comment": "",
+      "Index_comment": "",
+      "Visible": "YES",
+      "Expression": null
+    }
+  ],
+  "sources": [
+    {
+      "source_id": 642,
+      "field_id": 3,
+      "file_id": 626,
+      "original_name": "模拟区块C-井组01-13_轨迹数据.xlsx",
+      "parse_status": "PARSED",
+      "extractions": [
+        {
+          "extraction_id": 3012,
+          "locator": "sheet:实钻轨迹数据:header:1",
+          "payload_bytes": 1096215
+        }
+      ],
+      "explain": [
+        {
+          "id": 1,
+          "select_type": "SIMPLE",
+          "table": "drilling_source_extraction",
+          "partitions": null,
+          "type": "ref",
+          "possible_keys": "uk_extraction",
+          "key": "uk_extraction",
+          "key_len": "8",
+          "ref": "const",
+          "rows": 1,
+          "filtered": 100.0,
+          "Extra": "Using filesort"
+        }
+      ],
+      "old_query_result": {
+        "error_code": 1038,
+        "message": "Out of sort memory, consider increasing server sort buffer size",
+        "seconds": 0.0014895419881213456
+      },
+      "unsorted_query_result": {
+        "rows": 1,
+        "ids": [
+          3012
+        ],
+        "seconds": 0.017185417003929615
+      }
+    }
+  ]
+}

@@ -95,9 +95,9 @@ public class PredictionTaskController
         if (fileCount == null || fileCount == 0)
             throw new IllegalArgumentException("input_file_id must reference an active SURVEY or DATASET file in this field");
         Map<String,Object> configRow=nativeEngine.config(wellGroupId);
-        Map<String,Object> prediction=IncrementalLearningService.object(engineeringConfigs.defaults().get("prediction"));
+        Map<String,Object> prediction=TaskCalculationSettings.prediction(IncrementalLearningService.object(engineeringConfigs.defaults().get("prediction")),payload.get("prediction_configuration"));
         double step=PredictionAssessmentPolicy.trendLength(prediction);
-        if(!Double.isFinite(step)||step<=0||step>1000)throw new IllegalArgumentException("预测步长必须在 0–1000 m 范围内");
+        if(!Double.isFinite(step)||step<0||step>1000)throw new IllegalArgumentException("预测步长必须在 0–1000 m 范围内");
         payload.put("prediction_step",step);
         if(BuiltinAttitudeService.selected(prediction) && jdbc.queryForObject("SELECT COUNT(*) FROM drilling_trajectory_station WHERE survey_version_id=?",Integer.class,surveyVersionId)<4)
             throw new IllegalArgumentException("姿态预测至少需要4个有效测点");
@@ -168,7 +168,7 @@ public class PredictionTaskController
                 inputFileId, surveyVersionId,
                 number(payload.get("prediction_step"), 9.0), text(payload.get("model_version")),
                 textOr(payload.get("device"), "auto"), textOr(task.get("status"), "MODEL_NOT_CONFIGURED"),
-                JSON.toJSONString(Map.of("prediction_configuration",DrillingAlgorithmDefaults.merged(configRow.get("algorithm_defaults_json")).get("prediction"))), JSON.toJSONString(task), ShiroUtils.getLoginName());
+                JSON.toJSONString(Map.of("prediction_configuration",prediction)), JSON.toJSONString(task), ShiroUtils.getLoginName());
         Long centerSourceId=jdbc.queryForObject("SELECT prediction_id FROM prediction_task WHERE task_id=?",Long.class,externalId);
         centerSnapshots.capture("PREDICTION",centerSourceId,wellGroupId,payload,configRow,executionStarted);
         return response;

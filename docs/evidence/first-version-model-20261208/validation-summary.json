@@ -1,0 +1,28 @@
+{
+  "java": {
+    "tests": 294,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 18
+  },
+  "vue": {
+    "passed": 165,
+    "failures": 0,
+    "production_build": "passed"
+  },
+  "python_batches": [
+    {
+      "log": "python-final.log",
+      "result": "161 passed, 6 warnings in 16.31s"
+    },
+    {
+      "log": "python-modules.log",
+      "result": "68 passed, 1 skipped, 5 warnings in 3.19s"
+    },
+    {
+      "log": "python-training-final.log",
+      "result": "39 passed in 1.86s"
+    }
+  ],
+  "scope": "batches may overlap; skips are not counted as passes"
+}

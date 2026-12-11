@@ -1,0 +1,22 @@
+✔ standard table distinguishes dogleg angle from dogleg per 30 m and uses wellhead offsets (0.626209ms)
+✔ source curvature and unknown apparent length remain source faithful (0.086416ms)
+✔ grid overrides inherit engineering values and reject invalid stored values (0.210958ms)
+✔ horizontal length follows minimum curvature through a quarter-circle build (0.118167ms)
+✔ Volve absolute UTM columns never become million-metre wellhead displacement (0.106416ms)
+✔ new wells use the selected field and capture its full path (0.792625ms)
+✔ all creation levels require the right parent (0.404833ms)
+✔ missing and cross-field ancestry cannot create an orphan (0.052125ms)
+✔ circular input terminates with an error rather than freezing the page (0.102375ms)
+✔ field files can be managed without granting permission to create wells (0.10475ms)
+✔ read-only accounts keep viewing and export access without version writes (0.043208ms)
+✔ file mutations require their own permissions and readable file context (0.074333ms)
+✔ reference and archived objects remain read-only even for an administrator (0.077208ms)
+✔ hierarchical imports stage downstream associations and still require trajectory classification (0.206625ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34.611875

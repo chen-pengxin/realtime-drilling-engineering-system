@@ -1,0 +1,48 @@
+{
+  "versions": [
+    {
+      "survey_version_id": 1248,
+      "trajectory_kind": "DESIGN",
+      "trajectory_version_no": 1,
+      "label": "设计 v1",
+      "source_plan_id": null
+    },
+    {
+      "survey_version_id": 1249,
+      "trajectory_kind": "ACTUAL",
+      "trajectory_version_no": 1,
+      "label": "实钻 v1",
+      "source_plan_id": null
+    },
+    {
+      "survey_version_id": 1250,
+      "trajectory_kind": "DESIGN",
+      "trajectory_version_no": 2,
+      "label": "设计 v2",
+      "source_plan_id": null
+    },
+    {
+      "survey_version_id": 1251,
+      "trajectory_kind": "DESIGN",
+      "trajectory_version_no": 3,
+      "label": "设计发布验证方案",
+      "source_plan_id": "1304"
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": 1303,
+      "status": "SUCCESS",
+      "name": "井口设计验证方案",
+      "feasible": "true"
+    },
+    {
+      "plan_id": 1304,
+      "status": "SUCCESS",
+      "name": "设计发布验证方案",
+      "feasible": "true"
+    }
+  ],
+  "publishedOnce": true,
+  "renamedPublishedVersion": true
+}

@@ -1,0 +1,37 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "checks": [
+    {
+      "name": "连接器支持CSV和Excel类型",
+      "result": "PASS"
+    },
+    {
+      "name": "CSV目录采集参数显示",
+      "result": "PASS"
+    },
+    {
+      "name": "CSV HTTP列表与认证配置",
+      "result": "PASS"
+    },
+    {
+      "name": "Excel工作表选择配置",
+      "result": "PASS"
+    },
+    {
+      "name": "工程项目管理原有多文件与文件夹导入入口",
+      "result": "PASS",
+      "inputs": [
+        {
+          "multiple": true,
+          "directory": false
+        },
+        {
+          "multiple": true,
+          "directory": true
+        }
+      ]
+    }
+  ],
+  "pageErrors": [],
+  "businessRecordsSaved": 0
+}

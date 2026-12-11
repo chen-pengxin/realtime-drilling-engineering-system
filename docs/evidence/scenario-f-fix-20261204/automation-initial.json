@@ -1,0 +1,106 @@
+{
+  "statuses": [
+    {
+      "engineering_status": "COMPLETED",
+      "n": 50
+    },
+    {
+      "engineering_status": "DRILLING",
+      "n": 1
+    }
+  ],
+  "jobs": [
+    {
+      "job_id": 14096,
+      "event_id": 18257,
+      "wellbore_id": 643,
+      "stage": "PREPARE",
+      "status": "SUCCEEDED",
+      "error_message": null
+    },
+    {
+      "job_id": 14097,
+      "event_id": 18257,
+      "wellbore_id": 643,
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "error_message": null
+    },
+    {
+      "job_id": 14098,
+      "event_id": 18257,
+      "wellbore_id": 643,
+      "stage": "PREDICTION",
+      "status": "SUCCEEDED",
+      "error_message": null
+    },
+    {
+      "job_id": 14099,
+      "event_id": 18257,
+      "wellbore_id": 643,
+      "stage": "LEARNING",
+      "status": "SUCCEEDED",
+      "error_message": null
+    },
+    {
+      "job_id": 14100,
+      "event_id": 18258,
+      "wellbore_id": 643,
+      "stage": "PREPARE",
+      "status": "SUCCEEDED",
+      "error_message": null
+    },
+    {
+      "job_id": 14101,
+      "event_id": 18258,
+      "wellbore_id": 643,
+      "stage": "COLLISION",
+      "status": "SUCCEEDED",
+      "error_message": null
+    },
+    {
+      "job_id": 14102,
+      "event_id": 18258,
+      "wellbore_id": 643,
+      "stage": "PREDICTION",
+      "status": "SUCCEEDED",
+      "error_message": null
+    },
+    {
+      "job_id": 14103,
+      "event_id": 18258,
+      "wellbore_id": 643,
+      "stage": "LEARNING",
+      "status": "SUCCEEDED",
+      "error_message": null
+    },
+    {
+      "job_id": 14104,
+      "event_id": 18257,
+      "wellbore_id": 643,
+      "stage": "REPLANNING_ASSESSMENT",
+      "status": "SUCCEEDED",
+      "error_message": null
+    },
+    {
+      "job_id": 14105,
+      "event_id": 18258,
+      "wellbore_id": 643,
+      "stage": "REPLANNING_ASSESSMENT",
+      "status": "SUCCEEDED",
+      "error_message": null
+    }
+  ],
+  "heads": [
+    {
+      "trajectory_kind": "ACTUAL",
+      "quality_status": "READY",
+      "n": 51
+    },
+    {
+      "trajectory_kind": "DESIGN",
+      "quality_status": "READY",
+      "n": 51
+    }
+  ]
+}

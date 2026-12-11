@@ -9,7 +9,7 @@ from scipy.optimize import minimize
 from scipy.spatial import cKDTree
 from app.shared.trajectory.uncertainty_policy import RECOMMENDED_RADIUS, recommended_radius
 
-DISTANCE_METHODS = ('closest', 'normal_plane', 'horizontal_plane')
+DISTANCE_METHODS = ('all', 'closest', 'normal_plane', 'horizontal_plane')
 RADIUS_METHODS = ('legacy', 'auto', 'pedal_curve', 'ellipsoid_distance', 'ecou', 'major_axis')
 # Application defaults, shown explicitly in the UI; these are not claims that
 # an instrument standard prescribes one unique collision-clearance algorithm.
@@ -80,6 +80,10 @@ def _closest_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,nearby
         selected=np.minimum.reduceat(np.where(d2==minimum[owners],np.arange(len(ids)),len(ids)),begins)
         limit=offset+len(counts);chosen[offset:limit]=ids[selected];fraction[offset:limit]=t[selected]
         q[offset:limit]=targets[selected];centers[offset:limit]=np.sqrt(d2[selected])
+    return _major_axis_result(md,points,inc,azi,u,nmd,nu,chosen,fraction,q,centers,model,metrics_only=metrics_only)
+
+
+def _major_axis_result(md,points,inc,azi,u,nmd,nu,chosen,fraction,q,centers,model,*,metrics_only=False):
     neighbor_md=nmd[chosen]+fraction*(nmd[chosen+1]-nmd[chosen])
     ca=u.get('covariance_nev_m2');cb=nu.get('covariance_nev_m2')
     ra=np.asarray(u['_major_axis_radius']) if '_major_axis_radius' in u else (np.asarray(u['radius_m']) if ca is None else np.sqrt(np.maximum(np.linalg.eigvalsh(ca)[:,-1],0)))
@@ -100,7 +104,36 @@ def _closest_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,nearby
              'center_distance':float(centers[i]),'horizontal_distance':float(np.linalg.norm(delta[i,:2])),'normal_distance':float(normal[i]),
              'distance_d':float(clearance[i]),'physical_clearance':float(max(0,centers[i]-wall)),
              'reference_radius':float(ra[i]),'neighbor_radius':float(rb[i]),'reference_radius_method':'major_axis','neighbor_radius_method':'major_axis',
-             'distance_method':'closest','error_envelope_radius':float(boundary[i]),'net_distance':float(clearance[i]-boundary[i]),'sf':float(sf[i]),'operating_sf':float(sf[i])} for i in range(len(points))]
+             'distance_method':model.distance_method,'error_envelope_radius':float(boundary[i]),'net_distance':float(clearance[i]-boundary[i]),'sf':float(sf[i]),'operating_sf':float(sf[i])} for i in range(len(points))]
+
+
+def _plane_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,model,*,metrics_only=False):
+    a,b=np.deg2rad(inc),np.deg2rad(azi)
+    normals=np.column_stack((np.sin(a)*np.cos(b),np.sin(a)*np.sin(b),np.cos(a))) if model.distance_method=='normal_plane' else np.tile([0.,0.,1.],(len(md),1))
+    indices=[];chosen=[];fractions=[];targets=[];centers=[]
+    # Bounded matrices retain every segment/intersection and the scalar tie
+    # rule. No decimation of either trajectory is used for optimization.
+    for offset in range(0,len(points),32):
+        p=points[offset:offset+32];normal=normals[offset:offset+32]
+        relative=p[:,None,:]-start
+        numerator=np.einsum('ijk,ik->ij',relative,normal);denominator=normal@segment.T
+        parallel=np.abs(denominator)<=1e-12
+        t=np.divide(numerator,denominator,out=np.zeros_like(numerator),where=~parallel)
+        coincident=parallel&(np.abs(numerator)<=1e-8)
+        closest=np.clip(np.einsum('ijk,jk->ij',relative,segment)/np.maximum(lengths2,1e-30),0,1)
+        t=np.where(coincident,closest,t)
+        valid=(~parallel|coincident)&(t>=0)&(t<=1)
+        q=start+t[:,:,None]*segment
+        delta=q-p[:,None,:];d2=np.einsum('ijk,ijk->ij',delta,delta)
+        d2[~valid]=np.inf;pick=np.argmin(d2,axis=1);owners=np.flatnonzero(np.isfinite(d2[np.arange(len(p)),pick]))
+        indices.extend(offset+owners);chosen.extend(pick[owners]);fractions.extend(t[owners,pick[owners]])
+        targets.extend(q[owners,pick[owners]]);centers.extend(np.sqrt(d2[owners,pick[owners]]))
+    if not indices:raise ValueError('所选距离关系在两条轨迹范围内没有有效交点，请检查井段或距离关系')
+    ids=np.asarray(indices);subset={k:(v[ids] if isinstance(v,np.ndarray) and len(v)==len(md) else v) for k,v in u.items()}
+    result=_major_axis_result(np.asarray(md)[ids],points[ids],np.asarray(inc)[ids],np.asarray(azi)[ids],subset,nmd,nu,np.asarray(chosen),np.asarray(fractions),np.asarray(targets),np.asarray(centers),model,metrics_only=metrics_only)
+    if metrics_only:
+        sf=np.full(len(md),np.inf);sf[ids]=result['sf'];return {'md':np.asarray(md),'sf':sf}
+    return result
 
 
 def prepare_neighbor_geometry(offsets):
@@ -110,6 +143,23 @@ def prepare_neighbor_geometry(offsets):
 
 
 def scan_policy(md, points, inc, azi, u, neighbor, model, *, neighbor_geometry=None, metrics_only=False):
+    if model.distance_method=='all':
+        from dataclasses import replace
+        rows=[]
+        for method in ('closest','normal_plane','horizontal_plane'):
+            try:
+                result=scan_policy(md,points,inc,azi,u,neighbor,replace(model,distance_method=method),neighbor_geometry=neighbor_geometry,metrics_only=metrics_only)
+            except ValueError as error:
+                if method=='closest' or '没有有效交点' not in str(error):raise
+                continue
+            if isinstance(result,dict):
+                rows.extend({'md':float(m),'sf':float(v)} for m,v in zip(result['md'],result['sf']))
+            else:rows.extend(result)
+        if metrics_only:
+            minima={float(m):math.inf for m in md}
+            for row in rows:minima[row['md']]=min(minima[row['md']],row['sf'])
+            return {'md':np.asarray(md),'sf':np.array([minima[float(m)] for m in md])}
+        return sorted(rows,key=lambda row:(row['md'],row.get('distance_method','')))
     from wellpath.geometry.arc import tangent
     nmd, offsets, nu = neighbor
     start,segment,lengths2,tree,half_length=neighbor_geometry or prepare_neighbor_geometry(offsets)
@@ -130,6 +180,8 @@ def scan_policy(md, points, inc, azi, u, neighbor, model, *, neighbor_geometry=N
     if model.distance_method=='closest' and method1==method2=='major_axis':
         fast=_closest_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,nearby,model,metrics_only=metrics_only)
         if fast is not None:return fast
+    if model.distance_method in ('normal_plane','horizontal_plane') and method1==method2=='major_axis':
+        return _plane_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,model,metrics_only=metrics_only)
     wall_margin = (model.reference_diameter_m + model.neighbor_diameter_m) / 2.
     for i, p in enumerate(points):
         direction = tangent(inc[i], azi[i])

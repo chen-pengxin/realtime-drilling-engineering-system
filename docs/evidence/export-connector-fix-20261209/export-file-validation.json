@@ -1,0 +1,359 @@
+[
+  {
+    "filename": "replanning/trajectory-plan.csv",
+    "bytes": 65729,
+    "header": "md,inclination,azimuth,north,east,tvd,dogleg,curvature"
+  },
+  {
+    "filename": "replanning/trajectory-plan.witsml",
+    "bytes": 188218,
+    "xml_root": "{http://www.witsml.org/schemas/1series}trajectorys"
+  },
+  {
+    "filename": "replanning/模拟区块C-井组01-12_工程设计_再规划.docx",
+    "bytes": 378025,
+    "paragraph_count": 4448
+  },
+  {
+    "filename": "replanning/模拟区块C-井组01-12_工程设计_再规划.pdf",
+    "bytes": 900910,
+    "pages": 533,
+    "first_page_text": "1\n轨迹再规划\n本报告记录所选版本的计算结果、参数和约束状态。实际施工前请核对工程基准与误差参数。\n评价摘要\n字段\n数值\n求解器\nALL\n计算状态\nFEASIBLE_NOT_CONVERGED\n迭代次数\n350\nstop_reason\nFEASIBLE_NOT_CONVERGED\n中靶误差 (m)\n0.49\n轨迹总长度 (m)\n468.1646\n终端位置误差 (m)\n0.49\n计算耗时 (s)\n1.2610675\nselected_solver\nSLSQP_ECI\nmax_wait_seconds\n30\nsolver_converged\n否\nsolver_selection\nALL\nfeasible_solution\n是\ntime_limit_reached\n否\niteration_limit_reached\n否\nfunction_evaluation_limit_reached\n否\nplan_id\n1503\n报告类型\n轨迹再规划报告\n"
+  },
+  {
+    "filename": "replanning/模拟区块C-井组01-12_工程设计_再规划.xlsx",
+    "bytes": 272155,
+    "sheets": [
+      {
+        "name": "评价摘要",
+        "rows": 21,
+        "columns": 2,
+        "headers": [
+          "字段",
+          "数值"
+        ],
+        "widths": [
+          35.0,
+          24.0
+        ]
+      },
+      {
+        "name": "1. 井剖面设计表",
+        "rows": 6,
+        "columns": 9,
+        "headers": [
+          "站点说明",
+          "MD (m)",
+          "井斜 (°)",
+          "方位 (°)",
+          "TVD (m)",
+          "N (m)",
+          "E (m)",
+          "视平移 (m)",
+          "狗腿度 (°/30m)"
+        ],
+        "widths": [
+          16.0,
+          20.0,
+          20.0,
+          19.0,
+          20.0,
+          19.0,
+          20.0,
+          20.0,
+          20.0
+        ]
+      },
+      {
+        "name": "规划分段参数",
+        "rows": 5,
+        "columns": 10,
+        "headers": [
+          "段号",
+          "起点 MD (m)",
+          "终点 MD (m)",
+          "段长 (m)",
+          "狗腿度 (°/30m)",
+          "工具面 (°)",
+          "滑动比例",
+          "复合比例",
+          "约束状态",
+          "工具面变化 (°)"
+        ],
+        "widths": [
+          16.0,
+          20.0,
+          20.0,
+          20.0,
+          20.0,
+          24.0,
+          22.0,
+          20.0,
+          16.0,
+          17.0
+        ]
+      },
+      {
+        "name": "轨道数据",
+        "rows": 473,
+        "columns": 8,
+        "headers": [
+          "MD (m)",
+          "N (m)",
+          "E (m)",
+          "TVD (m)",
+          "井斜 (°)",
+          "方位 (°)",
+          "狗腿度 (°/30m)",
+          "工具面 (°)"
+        ],
+        "widths": [
+          20.0,
+          20.0,
+          20.0,
+          20.0,
+          20.0,
+          20.0,
+          20.0,
+          24.0
+        ]
+      },
+      {
+        "name": "参数与约束审计",
+        "rows": 10734,
+        "columns": 2,
+        "headers": [
+          "参数",
+          "数值"
+        ],
+        "widths": [
+          64.0,
+          62.0
+        ]
+      },
+      {
+        "name": "数据来源与版本",
+        "rows": 457,
+        "columns": 2,
+        "headers": [
+          "参数",
+          "数值"
+        ],
+        "widths": [
+          64.0,
+          35.0
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "replanning/模拟区块C-井组01-12_工程设计_再规划.zip",
+    "bytes": 1185675,
+    "zip_integrity": "passed",
+    "entries": [
+      "drilling-report.docx",
+      "drilling-report.pdf",
+      "drilling-report.xlsx",
+      "planning-segments.svg",
+      "manifest.json"
+    ]
+  },
+  {
+    "filename": "replanning/轨迹三维视图.png",
+    "bytes": 93215,
+    "image_integrity": "passed"
+  },
+  {
+    "filename": "trajectory-plan.csv",
+    "bytes": 65729,
+    "header": "md,inclination,azimuth,north,east,tvd,dogleg,curvature"
+  },
+  {
+    "filename": "trajectory-plan.witsml",
+    "bytes": 188218,
+    "xml_root": "{http://www.witsml.org/schemas/1series}trajectorys"
+  },
+  {
+    "filename": "模拟区块C-井组01-12_2026-12-09_防碰日报.pdf",
+    "bytes": 14892,
+    "pages": 9,
+    "first_page_text": "1\n2026-12-09 防碰日报\n本报告记录所选版本的计算结果、参数和约束状态。实际施工前请核对工程基准与误差参数。\n评价摘要\n字段\n数值\n报告类型\n防碰日报\n日期\n2026-12-09\n报警数量\n15\n井组编号\n57\n防碰日报明细\n报警记录 3344\n报警编号：3344\n井号：模拟区块C-S50-47-绕障\n井名：模拟区块C-S50-47-绕障\n井眼编号：模拟区块C-S50-47-绕障-井眼01\n井眼名：模拟区块C-S50-47-绕障-井眼01\n报警类型：防碰风险报警\n报警等级：橙色\n处理状态：待处理\n报警内容：实钻轨迹防碰报警；最小中心距 36.78 m\n触发时间：2026-12-09T13:52:33\n确认人：\n确认时间：\n解除人：\n解除时间：\n弹窗提示：是\n声音提示：是\n再规划任务编号：53047\n数据来源：实钻防碰任务 6865；基线轨迹 v1；C-S50-47-绕障_实钻测斜.xlsx\n评价任务编号：6865\n"
+  },
+  {
+    "filename": "模拟区块C-井组01-12_2026-12-09_防碰日报.xlsx",
+    "bytes": 8438,
+    "sheets": [
+      {
+        "name": "评价摘要",
+        "rows": 6,
+        "columns": 2,
+        "headers": [
+          "字段",
+          "数值"
+        ],
+        "widths": [
+          16.0,
+          16.0
+        ]
+      },
+      {
+        "name": "防碰日报明细",
+        "rows": 17,
+        "columns": 19,
+        "headers": [
+          "报警编号",
+          "井号",
+          "井名",
+          "井眼编号",
+          "井眼名",
+          "报警类型",
+          "报警等级",
+          "处理状态",
+          "报警内容",
+          "触发时间",
+          "确认人",
+          "确认时间",
+          "解除人",
+          "解除时间",
+          "弹窗提示",
+          "声音提示",
+          "再规划任务编号",
+          "数据来源",
+          "评价任务编号"
+        ],
+        "widths": [
+          16.0,
+          27.0,
+          27.0,
+          34.0,
+          34.0,
+          16.0,
+          16.0,
+          16.0,
+          61.0,
+          21.0,
+          16.0,
+          16.0,
+          16.0,
+          16.0,
+          16.0,
+          16.0,
+          17.0,
+          61.0,
+          16.0
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "模拟区块C-井组01-12_工程设计_再规划.pdf",
+    "bytes": 901374,
+    "pages": 533,
+    "first_page_text": "1\n轨迹再规划\n本报告记录所选版本的计算结果、参数和约束状态。实际施工前请核对工程基准与误差参数。\n评价摘要\n字段\n数值\n求解器\nALL\n计算状态\nFEASIBLE_NOT_CONVERGED\n迭代次数\n350\nstop_reason\nFEASIBLE_NOT_CONVERGED\n中靶误差 (m)\n0.49\n轨迹总长度 (m)\n468.1646\n终端位置误差 (m)\n0.49\n计算耗时 (s)\n1.2610675\nselected_solver\nSLSQP_ECI\nmax_wait_seconds\n30\nsolver_converged\n否\nsolver_selection\nALL\nfeasible_solution\n是\ntime_limit_reached\n否\niteration_limit_reached\n否\nfunction_evaluation_limit_reached\n否\nplan_id\n1503\n报告类型\n轨迹再规划报告\n"
+  },
+  {
+    "filename": "模拟区块C-井组01-12_测斜轨道.csv",
+    "bytes": 331775,
+    "header": "md,inclination,azimuth,north,east,tvd,dogleg,curvature"
+  },
+  {
+    "filename": "模拟区块C-井组01-12_测斜轨道.witsml",
+    "bytes": 1061077,
+    "xml_root": "{http://www.witsml.org/schemas/1series}trajectorys"
+  },
+  {
+    "filename": "模拟区块C-井组01-12_防碰状态报表.pdf",
+    "bytes": 229534,
+    "pages": 144,
+    "first_page_text": "1\n防碰状态报表\n本报告记录所选版本的计算结果、参数和约束状态。实际施工前请核对工程基准与误差参数。\n评价摘要\n字段\n数值\n输入数据是否为当前版本\n是\n自动评价作业编号\n53069\n闭环处理耗时 (s)\n0.66215121\n粗筛排除井对数量\n0\n最小分离系数 SF\n8.0689802\n综合风险\n蓝色（安全）\n评价方法\n组合评价\n邻井数量\n12\n计算耗时 (s)\n0.009031625\n已覆盖至测深 (m)\n2898\n最小中心距 (m)\n5.9999985\n数值引擎\nwellpath-engine-1.0.0\nreused_network\n是\n自动评价事件编号\n21323\n方案发布状态\n不适用\n作业风险等级\n蓝色（安全）\n工程配置版本\n43\n自动生成方案\n否\n"
+  },
+  {
+    "filename": "模拟区块C-井组01-12_防碰状态报表.xlsx",
+    "bytes": 67034,
+    "sheets": [
+      {
+        "name": "评价摘要",
+        "rows": 34,
+        "columns": 2,
+        "headers": [
+          "字段",
+          "数值"
+        ],
+        "widths": [
+          24.0,
+          29.0
+        ]
+      },
+      {
+        "name": "参数与约束审计",
+        "rows": 2155,
+        "columns": 2,
+        "headers": [
+          "参数",
+          "数值"
+        ],
+        "widths": [
+          64.0,
+          64.0
+        ]
+      },
+      {
+        "name": "数据来源与版本",
+        "rows": 868,
+        "columns": 2,
+        "headers": [
+          "参数",
+          "数值"
+        ],
+        "widths": [
+          34.0,
+          28.0
+        ]
+      },
+      {
+        "name": "井间关系与防碰结果",
+        "rows": 14,
+        "columns": 9,
+        "headers": [
+          "邻井 ID",
+          "邻井版本 ID",
+          "最小中心距 (m)",
+          "水平距 (m)",
+          "法面投影距 (m)",
+          "最小 SF",
+          "综合风险",
+          "正钻井 MD (m)",
+          "邻井 MD (m)"
+        ],
+        "widths": [
+          16.0,
+          16.0,
+          20.0,
+          20.0,
+          20.0,
+          20.0,
+          16.0,
+          20.0,
+          20.0
+        ]
+      }
+    ]
+  },
+  {
+    "filename": "轨迹三维视图.png",
+    "bytes": 89183,
+    "image_integrity": "passed"
+  },
+  {
+    "filename": "防碰评价.zip",
+    "bytes": 231114,
+    "zip_integrity": "passed",
+    "entries": [
+      "drilling-report.docx",
+      "drilling-report.pdf",
+      "drilling-report.xlsx",
+      "network-results.svg",
+      "manifest.json"
+    ]
+  }
+]

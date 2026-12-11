@@ -1,0 +1,282 @@
+- link "实时钻井系统":
+  - /url: /drilling/realtime
+  - heading "实时钻井系统" [level=1]
+- menubar:
+  - menuitem "钻井工程" [expanded]:
+    - generic: 钻井工程
+    - menu:
+      - link "实时大屏":
+        - /url: /drilling/realtime
+        - menuitem "实时大屏":
+          - generic: 实时大屏
+      - menuitem "任务中心":
+        - generic: 任务中心
+      - menuitem "基础功能" [expanded]:
+        - generic: 基础功能
+        - menu:
+          - link "工程项目管理":
+            - /url: /drilling/basic/catalog
+            - menuitem "工程项目管理":
+              - generic "工程项目管理"
+          - link "实时数据接入":
+            - /url: /drilling/basic/realtime-data
+            - menuitem "实时数据接入":
+              - generic "实时数据接入"
+          - link "工程参数管理":
+            - /url: /drilling/basic/config
+            - menuitem "工程参数管理":
+              - generic "工程参数管理"
+  - menuitem "系统管理":
+    - generic: 系统管理
+- navigation "面包屑":
+  - link "钻井工程"
+- button:
+- generic "通知公告":
+- generic: 系统管理员
+- button "admin":
+  - generic "admin"
+- link "实时数据接入":
+  - /url: /drilling/basic/realtime-data
+  - text: 实时数据接入
+- button:
+- generic "刷新页面":
+  - text: 刷新
+- heading "实时数据接入" [level=1]
+- generic: 工程井场
+- textbox "工程井场":
+  - /placeholder: ""
+  - text: 15/9区块 / Volve F
+- main:
+  - tablist:
+    - tab "实时数据批次" [selected]
+    - tab "连接器配置"
+  - tabpanel "实时数据批次"
+  - generic: 连接状态
+  - generic: 等待数据
+  - button "启用声音报警":
+    - generic: 启用声音报警
+  - generic: 数据源
+  - textbox "数据源":
+    - /placeholder: WITS-TCP / WITSML-2.0 / SERIAL
+    - text: WITS-TCP
+  - generic: 接入井眼
+  - combobox "接入井眼"
+  - generic: 15/9-19 A
+  - generic: 15/9区块 / 15/09-Loke C / 15/9-19 / 15/9-19 A
+  - generic: 乱序窗口（m）
+  - button "减少数值":
+  - button "增加数值":
+  - spinbutton "乱序窗口（m）": "3"
+  - checkbox "提交后立即刷新测斜版本" [checked]
+  - generic: 提交后立即刷新测斜版本
+  - button "提交实时批次":
+    - generic: 提交实时批次
+  - generic: 事件批次
+  - generic: 重复、乱序、非法事件会隔离
+  - textbox: "[ { \"md\": 1200, \"inclination\": 35.2, \"azimuth\": 128.4 } ]"
+  - generic: 实时处理摘要
+  - generic: 尚未提交实时事件
+- dialog:
+  - banner:
+    - generic: 确认工程评价配置
+    - button "全屏显示":
+  - alert:
+    - generic: 请核对轨道不确定性模型、实际使用参数及分离系数公式
+  - table:
+    - rowgroup:
+      - row "不确定性放大系数 K 1":
+        - cell "不确定性放大系数 K"
+        - cell "1"
+      - row "轨道不确定性模型 ISCWSA Rev.0 协方差模型":
+        - cell "轨道不确定性模型"
+        - cell "ISCWSA Rev.0 协方差模型"
+  - heading "分离系数计算公式" [level=4]
+  - generic: SF = D / [K × (r₁ + r₂)]
+  - paragraph: K 为不确定性放大系数（无量纲）；D 为两井中心距（m）；r₁、r₂ 为两井不确定半径（m）。rᵢ = √λmax(Cᵢ)，即位置协方差矩阵 Cᵢ（m²）最大特征值的平方根，对应误差椭球的最大半轴。
+  - button "计算参数" [expanded]:
+    - generic: 计算参数
+  - region "计算参数":
+    - table:
+      - rowgroup:
+        - row "工程参数 当前值 单位":
+          - columnheader "工程参数":
+            - generic: 工程参数
+          - columnheader "当前值":
+            - generic: 当前值
+          - columnheader "单位":
+            - generic: 单位
+    - table:
+      - rowgroup:
+        - row "磁倾角 58 °":
+          - cell "磁倾角":
+            - generic: 磁倾角
+          - cell "58":
+            - generic: "58"
+          - cell "°":
+            - generic: °
+        - row "深度比例误差 0.00024 无量纲":
+          - cell "深度比例误差":
+            - generic: 深度比例误差
+          - cell "0.00024":
+            - generic: "0.00024"
+          - cell "无量纲":
+            - generic: 无量纲
+        - row "磁倾角标准差 0.2 °":
+          - cell "磁倾角标准差":
+            - generic: 磁倾角标准差
+          - cell "0.2":
+            - generic: "0.2"
+          - cell "°":
+            - generic: °
+        - row "工具面角 0 °":
+          - cell "工具面角":
+            - generic: 工具面角
+          - cell "0":
+            - generic: "0"
+          - cell "°":
+            - generic: °
+        - row "总磁场强度 48000 nT":
+          - cell "总磁场强度":
+            - generic: 总磁场强度
+          - cell "48000":
+            - generic: "48000"
+          - cell "nT":
+            - generic: nT
+        - row "地磁方位误差系数 5000 °·nT":
+          - cell "地磁方位误差系数":
+            - generic: 地磁方位误差系数
+          - cell "5000":
+            - generic: "5000"
+          - cell "°·nT":
+            - generic: °·nT
+        - row "Y 向安装误差 0.06 °":
+          - cell "Y 向安装误差":
+            - generic: Y 向安装误差
+          - cell "0.06":
+            - generic: "0.06"
+          - cell "°":
+            - generic: °
+        - row "磁传感器比例误差 0.0016 无量纲":
+          - cell "磁传感器比例误差":
+            - generic: 磁传感器比例误差
+          - cell "0.0016":
+            - generic: "0.0016"
+          - cell "无量纲":
+            - generic: 无量纲
+        - row "磁传感器偏置 70 nT":
+          - cell "磁传感器偏置":
+            - generic: 磁传感器偏置
+          - cell "70":
+            - generic: "70"
+          - cell "nT":
+            - generic: nT
+        - row "系统深度误差 0 m":
+          - cell "系统深度误差":
+            - generic: 系统深度误差
+          - cell "0":
+            - generic: "0"
+          - cell "m":
+            - generic: m
+        - row "轴向磁干扰常数误差 0.25 °":
+          - cell "轴向磁干扰常数误差":
+            - generic: 轴向磁干扰常数误差
+          - cell "0.25":
+            - generic: "0.25"
+          - cell "°":
+            - generic: °
+        - row "钻具下垂误差 0.2 °":
+          - cell "钻具下垂误差":
+            - generic: 钻具下垂误差
+          - cell "0.2":
+            - generic: "0.2"
+          - cell "°":
+            - generic: °
+        - row "总磁场标准差 130 nT":
+          - cell "总磁场标准差":
+            - generic: 总磁场标准差
+          - cell "130":
+            - generic: "130"
+          - cell "nT":
+            - generic: nT
+        - row "加速度计偏置 0.004 m/s²":
+          - cell "加速度计偏置":
+            - generic: 加速度计偏置
+          - cell "0.004":
+            - generic: "0.004"
+          - cell "m/s²":
+            - generic: m/s²
+        - row "深度拉伸系数 2.2e-7 1/m":
+          - cell "深度拉伸系数":
+            - generic: 深度拉伸系数
+          - cell "2.2e-7":
+            - generic: "2.2e-7"
+          - cell "1/m":
+            - generic: 1/m
+        - row "轴向磁干扰方向误差 0.6 °":
+          - cell "轴向磁干扰方向误差":
+            - generic: 轴向磁干扰方向误差
+          - cell "0.6":
+            - generic: "0.6"
+          - cell "°":
+            - generic: °
+        - row "加速度计比例误差 0.0005 无量纲":
+          - cell "加速度计比例误差":
+            - generic: 加速度计比例误差
+          - cell "0.0005":
+            - generic: "0.0005"
+          - cell "无量纲":
+            - generic: 无量纲
+        - row "X 向安装误差 0.06 °":
+          - cell "X 向安装误差":
+            - generic: X 向安装误差
+          - cell "0.06":
+            - generic: "0.06"
+          - cell "°":
+            - generic: °
+        - row "磁偏角 2 °":
+          - cell "磁偏角":
+            - generic: 磁偏角
+          - cell "2":
+            - generic: "2"
+          - cell "°":
+            - generic: °
+        - row "重力加速度 9.80665 m/s²":
+          - cell "重力加速度":
+            - generic: 重力加速度
+          - cell "9.80665":
+            - generic: "9.80665"
+          - cell "m/s²":
+            - generic: m/s²
+        - row "随机深度误差 0.35 m":
+          - cell "随机深度误差":
+            - generic: 随机深度误差
+          - cell "0.35":
+            - generic: "0.35"
+          - cell "m":
+            - generic: m
+        - row "轴向加速度计比例误差重力归一化 是":
+          - cell "轴向加速度计比例误差重力归一化":
+            - generic: 轴向加速度计比例误差重力归一化
+          - cell "是":
+            - generic: 是
+          - cell
+        - row "磁偏角标准差 0.36 °":
+          - cell "磁偏角标准差":
+            - generic: 磁偏角标准差
+          - cell "0.36":
+            - generic: "0.36"
+          - cell "°":
+            - generic: °
+        - row "不确定性传播方法 最小曲率法":
+          - cell "不确定性传播方法":
+            - generic: 不确定性传播方法
+          - cell "最小曲率法":
+            - generic: 最小曲率法
+          - cell
+  - checkbox "我已核对轨道不确定性模型、实际使用参数及分离系数公式"
+  - generic: 我已核对轨道不确定性模型、实际使用参数及分离系数公式
+  - contentinfo:
+    - button "检查/修改参数":
+      - generic: 检查/修改参数
+    - button "确认配置" [disabled]:
+      - generic: 确认配置
