@@ -213,7 +213,7 @@ def solve_endpoint_chart(problem, x0, max_seconds=60., maxiter=300,
         history.append(dict(iteration=it, length_m=f*problem.scale,
                             elapsed_seconds=time.perf_counter()-start,
                             projected_gradient=projected_norm, feasible=bool(feasible)))
-        if feasible and projected_norm < 1e-9:
+        if feasible and projected_norm < 0.01:
             status = "projected_gradient_tolerance"
             break
         accepted = False
@@ -308,7 +308,7 @@ def _solve_generic_eci(problem, x0, max_seconds, maxiter):
                             length_m=f, endpoint_residual=float(np.linalg.norm(r)),
                             maximum_constraint_violation=float(max(0.0, -g.min(initial=0.0))),
                             feasible=feasible, projected_step=float(np.linalg.norm(direction, np.inf))))
-        if feasible and np.linalg.norm(direction, np.inf) < 1e-8:
+        if feasible and np.linalg.norm(direction, np.inf) < 0.01:
             status = "projected_gradient_tolerance"; break
         accepted = False
         for alpha in (1.0, .5, .25, .125, .0625, .03125, .015625):
