@@ -122,8 +122,8 @@ const planning=computed(()=>configForm.algorithmDefaults.planning)
 const geometryKeys=['inclination_bounds_deg','max_segment_bend_deg']
 const targetSolverKeys=['optimization_target_radius_m','optimization_sf_buffer','centerline_buffer_m','centerline_optimization_buffer_m']
 const searchSolverKeys=['initial_search_attempts','optimization_starts','feasibility_max_nfev','max_function_evaluations','retain_feasible_iterates','random_seed']
-const validationSamplingKeys=['planned_survey_max_step_m','optimization_cells_per_segment','optimization_offset_scan_step_m','scan_stations_per_arc','collision_cells_per_arc']
-const samplingSolverKeys=['planned_survey_interval_m','planned_survey_max_step_m','optimization_offset_scan_step_m','optimization_cells_per_segment','scan_stations_per_arc']
+const validationSamplingKeys=['planned_survey_max_step_m','optimization_cells_per_segment','optimization_offset_scan_step_m','collision_cells_per_arc']
+const samplingSolverKeys=['planned_survey_max_step_m','optimization_offset_scan_step_m','optimization_cells_per_segment']
 function nativeSubset(keys,solver=false){return computed({get:()=>Object.fromEntries(Object.entries(solver?planning.value.nativeOptions.solver||{}:planning.value.nativeOptions).filter(([key])=>keys.includes(key))),set:value=>{if(solver)planning.value.nativeOptions.solver={...planning.value.nativeOptions.solver,...value};else planning.value.nativeOptions={...planning.value.nativeOptions,...value}}})}
 const validationSamplingSettings=nativeSubset(validationSamplingKeys)
 const geometrySettings=nativeSubset(geometryKeys),targetSolverSettings=nativeSubset(targetSolverKeys,true),searchSolverSettings=nativeSubset(searchSolverKeys,true),samplingSolverSettings=nativeSubset(samplingSolverKeys,true)

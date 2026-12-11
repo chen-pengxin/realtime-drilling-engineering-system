@@ -54,7 +54,7 @@ watch(()=>props.modelValue,value=>{value.scenarios=sceneProfiles(value)},{immedi
 const p=computed(()=>props.modelValue.scenarios[scene.value])
 const targetKeys=['optimization_target_radius_m']
 const collisionKeys=['optimization_sf_buffer','centerline_buffer_m','centerline_optimization_buffer_m']
-const samplingKeys=['planned_survey_interval_m','planned_survey_max_step_m','optimization_offset_scan_step_m','optimization_cells_per_segment','scan_stations_per_arc']
+const samplingKeys=['planned_survey_max_step_m','optimization_offset_scan_step_m','optimization_cells_per_segment']
 const standardKeys=['target_position_method','target_plane_inclination_deg','target_plane_azimuth_deg','target_deviation_limits_m','collision_scene_method','obstacle_cylinders']
 const legacyMoved=[...targetKeys,...collisionKeys,...samplingKeys]
 const solverOptions=computed({get:()=>Object.fromEntries(Object.entries(p.value.nativeOptions.solver||{}).filter(([key])=>!['maxiter',...legacyMoved].includes(key))),set:value=>p.value.nativeOptions.solver={...p.value.nativeOptions.solver,...value}})

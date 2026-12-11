@@ -18,9 +18,11 @@ def lane_for(path):
         return 'ingest'
     if '/anti-collision/screening/' in path:
         return 'screening'
-    if '/anti-collision/' in path or path.endswith('/trajectory-plan/collision-review'):
+    if path.endswith('/anti-collision/planning/release'):
+        return 'general'
+    if '/anti-collision/' in path:
         return 'collision'
-    if path.endswith(('/trajectory-plan/solve', '/trajectory-plan/assess', '/trajectory-plan/deviation-assess')):
+    if path.endswith(('/trajectory-plan/solve', '/trajectory-plan/assess', '/trajectory-plan/deviation-assess', '/trajectory-plan/collision-review')):
         return 'planning'
     if path.startswith('/internal/sources/') or '/source/' in path or path.endswith(('/survey/import', '/survey/inspect')):
         return 'parsing'

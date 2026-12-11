@@ -4,7 +4,6 @@ from types import MethodType
 
 import numpy as np
 from scipy.optimize import minimize, least_squares
-from scipy.spatial import cKDTree
 from scipy.stats import qmc
 from wellpath.geometry.segments import segment_state
 from wellpath.planning.geometry_problem import WellControlProblem
@@ -62,18 +61,6 @@ def _unsupported(problem):
     return None
 
 
-def _neighbor_tree(problem):
-    # This proxy only orders candidates. It never certifies safety.
-    points, radii = [], []
-    for neighbor in getattr(problem, 'data', {}).get('neighbors', []):
-        survey = neighbor['opt']
-        points.extend(survey['positions'])
-        radii.extend(survey['radius'])
-    if not points:
-        return None, None
-    return cKDTree(np.asarray(points)), np.asarray(radii)
-
-
 def make_initial(problem, fallback):
     """Closure -> broad seeds -> minimax Phase I -> dense verification.
 
@@ -113,15 +100,23 @@ def make_initial(problem, fallback):
     seconds = min(120., float(problem.cfg['solver'].get('max_seconds_per_run', 30.)))
     deadline = begin+seconds
     seed = int(problem.cfg['solver']['random_seed'])
-    tree, radii = _neighbor_tree(problem)
+    ranking=getattr(problem,'_collision_session',None) if getattr(problem,'data',{}).get('neighbors') else None
     start_radius = 0.
-    if tree is not None:
+    if ranking is not None:
         from wellpath.anticollision.error_models.propagation import rev0_covariance
         h = problem.history
         propagated = rev0_covariance(h['md'], h['inc'], h['azi'], h['positions'], problem.data['parameters'])
         c0 = propagated['cov'][-1]+np.asarray(problem.settings['start_cov_nev_m2'])
         start_radius = np.sqrt(max(float(np.linalg.eigvalsh(c0)[-1]), 0.))
     pool = []
+    ranking_points=[];ranking_indices=[]
+
+    def rank_batch():
+        if not ranking_points:return
+        scores=ranking.score_candidates(ranking_points,start_radius)
+        for index,score in zip(ranking_indices,scores):
+            pool[index]=(float(score),*pool[index][1:])
+        ranking_points.clear();ranking_indices.clear()
     if charts[0].dim == 2:
         grid = np.array([(i, a) for i in np.arange(charts[0].lower[0], charts[0].upper[0]+1e-9, 2.5)
                          for a in np.arange(0., 360., 3.)])
@@ -145,15 +140,16 @@ def make_initial(problem, fallback):
         except (ValueError, np.linalg.LinAlgError):
             continue
         score = -float(controls[:, 2].sum())
-        if tree is not None:
+        if ranking is not None:
             p, t = geometry.p0.copy(), geometry.t0.copy()
             nominal = []
             for d, w, length in controls:
                 pp, tv, _ = segment_state(p, t, d, w, np.linspace(0., length, 25), geometry.arc_segment_model)
                 nominal.extend(pp); p, t = pp[-1], tv[-1]
-            distance, ids = tree.query(np.asarray(nominal), k=min(8, len(radii)))
-            score = float(np.min(distance/np.maximum(start_radius+radii[ids], 1e-12)))
+            ranking_points.append(nominal);ranking_indices.append(len(pool))
         pool.append((score, chart, z.copy(), packed, condition))
+        if len(ranking_points)>=128:rank_batch()
+    rank_batch()
     pool.sort(key=lambda item: item[0], reverse=True)
     log['geometry_feasible_candidates'] = len(pool)
     starts = []

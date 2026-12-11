@@ -17,7 +17,7 @@ def test_spatial_index_matches_exhaustive_segments_with_long_and_degenerate_span
     md=np.arange(len(points),dtype=float);nmd=np.arange(len(offsets),dtype=float)
     u={'model':'constant_covariance','radius_m':np.ones(len(points))}
     nu={'model':'constant_covariance','radius_m':np.ones(len(offsets))}
-    rows=scan_policy(md,points,np.zeros(len(md)),np.zeros(len(md)),u,(nmd,offsets,nu),ErrorModelConfig(radius_method='major_axis'))
+    rows=scan_policy(md,points,np.zeros(len(md)),np.zeros(len(md)),u,(nmd,offsets,nu),ErrorModelConfig(radius_method='major_axis',distance_method='closest'))
     a=offsets[:-1];v=np.diff(offsets,axis=0);l2=np.einsum('ij,ij->i',v,v)
     for p,row in zip(points,rows):
         t=np.clip(np.einsum('ij,ij->i',p-a,v)/np.maximum(l2,1e-30),0,1)

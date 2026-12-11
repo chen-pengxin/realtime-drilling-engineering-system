@@ -22,7 +22,8 @@ def _stations(survey):
 
 
 def _future_collision(p,predicted):
-    from app.tasks.anticollision.evaluation import scan_network,ErrorModelConfig,CollisionThresholds
+    from app.tasks.anticollision.evaluation import ErrorModelConfig,CollisionThresholds
+    from app.shared.collision_client import scan_network
     from app.shared.trajectory.min_curvature import SurveyStation
     history=_stations(p.history) if p.history else []
     history=[s for s in history if s.md<p.start_md-1e-8]
@@ -30,7 +31,7 @@ def _future_collision(p,predicted):
     for row in predicted:
         if float(row['md'])>p.start_md+1e-8:
             history.append(SurveyStation(*(float(row[k]) for k in ('md','inclination','azimuth','north','east','tvd'))))
-    result=scan_network(history,[(o.well_id or j+1,o.survey_version_id,_stations(o)) for j,o in enumerate(p.obstacles)],step=p.scan_step,error_model=ErrorModelConfig(**p.error_model.model_dump()),thresholds=CollisionThresholds(red_distance=p.centerline_min_distance_m,orange_sf=p.minimum_sf,yellow_sf=max(2.5,p.minimum_sf)),incremental_from_md=p.start_md,evaluation_from_md=p.start_md,reference_uncertainty=p.history.uncertainty.model_dump() if p.history and p.history.uncertainty else None,neighbor_uncertainties=[o.uncertainty.model_dump() if o.uncertainty else None for o in p.obstacles],screening=p.screening.model_dump())
+    result=scan_network(history,[(o.well_id or j+1,o.survey_version_id,_stations(o)) for j,o in enumerate(p.obstacles)],step=p.scan_step,error_model=ErrorModelConfig(**p.error_model.model_dump()),thresholds=CollisionThresholds(red_distance=p.centerline_min_distance_m,orange_sf=p.minimum_sf,yellow_sf=max(2.5,p.minimum_sf)),incremental_from_md=p.start_md,evaluation_from_md=p.start_md,reference_uncertainty=p.history.uncertainty.model_dump() if p.history and p.history.uncertainty else None,neighbor_uncertainties=[o.uncertainty.model_dump() if o.uncertainty else None for o in p.obstacles],screening=p.screening.model_dump(),reference_identity=(p.well_id,p.current_survey_version_id))
     if result.get('failed_pairs') or result.get('status') not in ('COMPLETED',None):
         raise ValueError('预测井段防碰评估未完成，不能判定无需调整')
     pairs=result.get('pairs',result.get('results',[]))

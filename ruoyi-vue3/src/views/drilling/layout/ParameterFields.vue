@@ -32,8 +32,9 @@ defineOptions({name:'ParameterFields'})
 const props=defineProps({modelValue:{type:Object,required:true},exclude:{type:Array,default:()=>[]}}),emit=defineEmits(['update:modelValue'])
 // The online numerical wait is a project policy, not an editable
 // solver parameter. Keep the legacy JSON key for compatibility but never
-// expose it as a second time limit in the configuration form.
-const exclude=computed(()=>[...(props.exclude||[]),'max_seconds_per_run','random_seed','initialization'])
+// expose it as a second time limit in the configuration form. Hide the two
+// superseded sampling controls even in nested historical configuration JSON.
+const exclude=computed(()=>[...(props.exclude||[]),'max_seconds_per_run','random_seed','initialization','planned_survey_interval_m','scan_stations_per_arc'])
 // The stored configuration keeps the native engine's English keys.  Those
 // keys are an API contract and must remain unchanged; this table is the sole
 // presentation mapping so the operator never sees implementation names.
@@ -62,12 +63,10 @@ const labels={
   centerline_min_distance_m:'最小井间中心距（m）',
   optimization_cells_per_segment:'每段优化采样单元数',
   optimization_offset_scan_step_m:'优化防碰扫描步长（m）',
-  planned_survey_interval_m:'规划测斜间隔（m）',
   planned_survey_max_step_m:'规划轨迹最大采样步长（m）',
   optimization_target_radius_m:'优化目标半径（m）',
   optimization_sf_buffer:'分离系数安全裕量',
   centerline_buffer_m:'中心距安全裕量（m）',
-  scan_stations_per_arc:'每个圆弧扫描点数',
   n_segments:'轨迹段数',
   arc_segment_model:'圆弧段计算模型',
   segment_bounds:'分段约束',

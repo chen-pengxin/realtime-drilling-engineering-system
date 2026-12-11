@@ -502,9 +502,18 @@ def _compute_collision_network(payload: CollisionNetworkInput,evaluation_from_md
 
 
 from .schemas import PlanningCollisionReviewInput
+from .tasks.anticollision.planning_api import router as collision_planning_router
+app.router.routes.extend(collision_planning_router.routes)
 
 @app.post("/api/algorithm/trajectory-plan/collision-review")
 def planning_collision_review(payload: PlanningCollisionReviewInput):
+    from .shared.collision_client import _request as collision_request,CollisionServiceError
+    try:return collision_request('planning/review-network',payload.model_dump())
+    except CollisionServiceError as error:raise HTTPException(error.status_code,error.detail) from error
+
+
+@app.post('/api/algorithm/anti-collision/planning/review-network')
+def collision_planning_network_review(payload: PlanningCollisionReviewInput):
     from .tasks.anticollision.collision_policy import planned_interval
     return planned_interval(_compute_collision_network(payload,payload.start_md),payload.start_md)
 

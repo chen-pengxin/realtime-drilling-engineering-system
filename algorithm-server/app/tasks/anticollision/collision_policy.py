@@ -107,12 +107,20 @@ def _major_axis_result(md,points,inc,azi,u,nmd,nu,chosen,fraction,q,centers,mode
              'distance_method':model.distance_method,'error_envelope_radius':float(boundary[i]),'net_distance':float(clearance[i]-boundary[i]),'sf':float(sf[i]),'operating_sf':float(sf[i])} for i in range(len(points))]
 
 
-def _plane_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,model,*,metrics_only=False):
-    a,b=np.deg2rad(inc),np.deg2rad(azi)
-    normals=np.column_stack((np.sin(a)*np.cos(b),np.sin(a)*np.sin(b),np.cos(a))) if model.distance_method=='normal_plane' else np.tile([0.,0.,1.],(len(md),1))
+def _plane_blocks(start,segment):
+    """Enclose both endpoints of every segment, including long/reversed ones."""
+    begins=np.arange(0,len(start),32)
+    lower=np.minimum.reduceat(np.minimum(start,start+segment),begins)
+    upper=np.maximum.reduceat(np.maximum(start,start+segment),begins)
+    center=lower+(upper-lower)/2
+    # Outward padding also covers rounding when the box center is formed.
+    extent=np.maximum(center-lower,upper-center)
+    return center,extent
+
+
+def _dense_plane_minima(points,normals,start,segment,lengths2):
+    """Use compact dense batches when most boxes intersect (e.g. coplanar wells)."""
     indices=[];chosen=[];fractions=[];targets=[];centers=[]
-    # Bounded matrices retain every segment/intersection and the scalar tie
-    # rule. No decimation of either trajectory is used for optimization.
     for offset in range(0,len(points),32):
         p=points[offset:offset+32];normal=normals[offset:offset+32]
         relative=p[:,None,:]-start
@@ -120,49 +128,121 @@ def _plane_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,model,*,
         parallel=np.abs(denominator)<=1e-12
         t=np.divide(numerator,denominator,out=np.zeros_like(numerator),where=~parallel)
         coincident=parallel&(np.abs(numerator)<=1e-8)
-        closest=np.clip(np.einsum('ijk,jk->ij',relative,segment)/np.maximum(lengths2,1e-30),0,1)
-        t=np.where(coincident,closest,t)
+        if np.any(coincident):
+            closest=np.clip(np.einsum('ijk,jk->ij',relative,segment)/np.maximum(lengths2,1e-30),0,1)
+            t=np.where(coincident,closest,t)
         valid=(~parallel|coincident)&(t>=0)&(t<=1)
         q=start+t[:,:,None]*segment
         delta=q-p[:,None,:];d2=np.einsum('ijk,ijk->ij',delta,delta)
-        d2[~valid]=np.inf;pick=np.argmin(d2,axis=1);owners=np.flatnonzero(np.isfinite(d2[np.arange(len(p)),pick]))
-        indices.extend(offset+owners);chosen.extend(pick[owners]);fractions.extend(t[owners,pick[owners]])
-        targets.extend(q[owners,pick[owners]]);centers.extend(np.sqrt(d2[owners,pick[owners]]))
-    if not indices:raise ValueError('所选距离关系在两条轨迹范围内没有有效交点，请检查井段或距离关系')
-    ids=np.asarray(indices);subset={k:(v[ids] if isinstance(v,np.ndarray) and len(v)==len(md) else v) for k,v in u.items()}
-    result=_major_axis_result(np.asarray(md)[ids],points[ids],np.asarray(inc)[ids],np.asarray(azi)[ids],subset,nmd,nu,np.asarray(chosen),np.asarray(fractions),np.asarray(targets),np.asarray(centers),model,metrics_only=metrics_only)
+        d2[~valid]=np.inf;pick=np.argmin(d2,axis=1)
+        owners=np.flatnonzero(np.isfinite(d2[np.arange(len(p)),pick]))
+        indices.append(offset+owners);chosen.append(pick[owners]);fractions.append(t[owners,pick[owners]])
+        targets.append(q[owners,pick[owners]]);centers.append(np.sqrt(d2[owners,pick[owners]]))
+    return tuple(np.concatenate(v) for v in (indices,chosen,fractions,targets,centers))
+
+
+def _plane_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,model,*,blocks=None,metrics_only=False):
+    a,b=np.deg2rad(inc),np.deg2rad(azi)
+    normals=np.column_stack((np.sin(a)*np.cos(b),np.sin(a)*np.sin(b),np.cos(a))) if model.distance_method=='normal_plane' else np.tile([0.,0.,1.],(len(md),1))
+    indices=[];chosen=[];fractions=[];targets=[];centers=[]
+    dense=len(start)<64 or (model.distance_method=='horizontal_plane' and np.ptp(start[:,2])==0 and np.all(segment[:,2]==0))
+    if dense:
+        found,pick,t,q,distance=_dense_plane_minima(points,normals,start,segment,lengths2)
+        indices.append(found);chosen.append(pick);fractions.append(t);targets.append(q);centers.append(distance)
+    block_center,block_extent=blocks if blocks is not None else _plane_blocks(start,segment)
+    for offset in range(0,0 if dense else len(points),128):
+        p=points[offset:offset+128];normal=normals[offset:offset+128]
+        # A plane can meet a segment only if it meets that segment's enclosing
+        # box. The support radius is exact for an AABB. Include the original
+        # coincident-plane tolerance and an outward floating-point guard;
+        # uncertain blocks are retained, never sampled or distance-truncated.
+        relative_center=p[:,None,:]-block_center
+        signed=np.einsum('ijk,ik->ij',relative_center,normal)
+        radius=np.abs(normal)@block_extent.T
+        guard=1e-8+32*np.finfo(float).eps*np.einsum('ij,ij->i',np.abs(p)+1,np.abs(normal))[:,None]
+        guard=guard+32*np.finfo(float).eps*(np.abs(normal)@np.abs(block_center).T+radius)
+        owners,block_ids=np.nonzero(np.abs(signed)<=radius+guard)
+        if not len(owners):continue
+        # Sparse expansion costs more than the original matrix kernel when
+        # screening cannot reject most segments. Keep the full exact kernel
+        # for that domain instead of paying to materialize every pair.
+        if len(owners)*32>=len(p)*len(start)*.4:
+            found,pick,t,q,distance=_dense_plane_minima(p,normal,start,segment,lengths2)
+            indices.append(offset+found);chosen.append(pick);fractions.append(t)
+            targets.append(q);centers.append(distance)
+            continue
+        ids=(block_ids[:,None]*32+np.arange(32)).ravel()
+        owners=np.repeat(owners,32)
+        exists=ids<len(start);ids=ids[exists];owners=owners[exists]
+        relative=p[owners]-start[ids]
+        numerator=np.einsum('ij,ij->i',relative,normal[owners])
+        denominator=np.einsum('ij,ij->i',normal[owners],segment[ids])
+        parallel=np.abs(denominator)<=1e-12
+        t=np.divide(numerator,denominator,out=np.zeros_like(numerator),where=~parallel)
+        coincident=parallel&(np.abs(numerator)<=1e-8)
+        if np.any(coincident):
+            t[coincident]=np.clip(np.einsum('ij,ij->i',relative[coincident],segment[ids[coincident]])/np.maximum(lengths2[ids[coincident]],1e-30),0,1)
+        valid=(~parallel|coincident)&(t>=0)&(t<=1)
+        ids=ids[valid];owners=owners[valid];t=t[valid]
+        q=start[ids]+t[:,None]*segment[ids]
+        delta=q-p[owners];d2=np.einsum('ij,ij->i',delta,delta)
+        minimum=np.full(len(p),np.inf);np.minimum.at(minimum,owners,d2)
+        # Candidate IDs remain ordered within each point, preserving the
+        # existing first-segment tie rule, including shared endpoints.
+        pick=np.full(len(p),len(ids),dtype=int)
+        np.minimum.at(pick,owners,np.where(d2==minimum[owners],np.arange(len(ids)),len(ids)))
+        found=np.flatnonzero(np.isfinite(minimum));selected=pick[found]
+        indices.append(offset+found);chosen.append(ids[selected]);fractions.append(t[selected])
+        targets.append(q[selected]);centers.append(np.sqrt(d2[selected]))
+    if not indices or not any(len(v) for v in indices):raise ValueError('所选距离关系在两条轨迹范围内没有有效交点，请检查井段或距离关系')
+    ids=np.concatenate(indices);subset={k:(v[ids] if isinstance(v,np.ndarray) and len(v)==len(md) else v) for k,v in u.items()}
+    result=_major_axis_result(np.asarray(md)[ids],points[ids],np.asarray(inc)[ids],np.asarray(azi)[ids],subset,nmd,nu,np.concatenate(chosen),np.concatenate(fractions),np.concatenate(targets),np.concatenate(centers),model,metrics_only=metrics_only)
     if metrics_only:
         sf=np.full(len(md),np.inf);sf[ids]=result['sf'];return {'md':np.asarray(md),'sf':sf}
     return result
 
 
+class _NeighborGeometry(tuple):
+    """Keep the five-value geometry contract and cache plane-screening boxes."""
+
+
 def prepare_neighbor_geometry(offsets):
     start,segment=offsets[:-1],np.diff(offsets,axis=0)
     lengths2=np.einsum('ij,ij->i',segment,segment)
-    return start,segment,lengths2,cKDTree(start+segment/2),float(np.sqrt(lengths2).max())/2
+    geometry=_NeighborGeometry((start,segment,lengths2,cKDTree(start+segment/2),float(np.sqrt(lengths2).max())/2))
+    geometry.plane_blocks=_plane_blocks(start,segment)
+    return geometry
 
 
 def scan_policy(md, points, inc, azi, u, neighbor, model, *, neighbor_geometry=None, metrics_only=False):
     if model.distance_method=='all':
         from dataclasses import replace
-        rows=[]
+        rows=[];minimum=np.full(len(md),np.inf)
+        neighbor_geometry=neighbor_geometry or prepare_neighbor_geometry(neighbor[1])
+        # Repeated MDs retain the historical minimum-by-MD semantics.
+        unique,inverse=np.unique(md,return_inverse=True) if metrics_only else (None,None)
         for method in ('closest','normal_plane','horizontal_plane'):
             try:
                 result=scan_policy(md,points,inc,azi,u,neighbor,replace(model,distance_method=method),neighbor_geometry=neighbor_geometry,metrics_only=metrics_only)
             except ValueError as error:
                 if method=='closest' or '没有有效交点' not in str(error):raise
                 continue
-            if isinstance(result,dict):
-                rows.extend({'md':float(m),'sf':float(v)} for m,v in zip(result['md'],result['sf']))
+            if metrics_only:
+                if isinstance(result,dict):np.minimum(minimum,result['sf'],out=minimum)
+                else:
+                    values=np.full(len(unique),np.inf)
+                    np.minimum.at(values,np.searchsorted(unique,[row['md'] for row in result]),[row['sf'] for row in result])
+                    np.minimum(minimum,values[inverse],out=minimum)
             else:rows.extend(result)
         if metrics_only:
-            minima={float(m):math.inf for m in md}
-            for row in rows:minima[row['md']]=min(minima[row['md']],row['sf'])
-            return {'md':np.asarray(md),'sf':np.array([minima[float(m)] for m in md])}
+            if len(unique)!=len(md):
+                values=np.full(len(unique),np.inf);np.minimum.at(values,inverse,minimum);minimum=values[inverse]
+            return {'md':np.asarray(md),'sf':minimum}
         return sorted(rows,key=lambda row:(row['md'],row.get('distance_method','')))
     from wellpath.geometry.arc import tangent
     nmd, offsets, nu = neighbor
-    start,segment,lengths2,tree,half_length=neighbor_geometry or prepare_neighbor_geometry(offsets)
+    neighbor_geometry=neighbor_geometry or prepare_neighbor_geometry(offsets)
+    start,segment,lengths2,tree,half_length=neighbor_geometry
     nearby=None
     if model.distance_method=='closest':
         # Exact candidate bound, not a k-nearest approximation: any segment
@@ -181,7 +261,7 @@ def scan_policy(md, points, inc, azi, u, neighbor, model, *, neighbor_geometry=N
         fast=_closest_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,nearby,model,metrics_only=metrics_only)
         if fast is not None:return fast
     if model.distance_method in ('normal_plane','horizontal_plane') and method1==method2=='major_axis':
-        return _plane_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,model,metrics_only=metrics_only)
+        return _plane_major_axis(md,points,inc,azi,u,nmd,start,segment,lengths2,nu,model,blocks=getattr(neighbor_geometry,'plane_blocks',None),metrics_only=metrics_only)
     wall_margin = (model.reference_diameter_m + model.neighbor_diameter_m) / 2.
     for i, p in enumerate(points):
         direction = tangent(inc[i], azi[i])
