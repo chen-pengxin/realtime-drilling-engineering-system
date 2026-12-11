@@ -69,6 +69,35 @@ def test_direction_coordinates_reconstruct_existing_nominal_geometry(model):
     assert p.check(p.pack(actual), dense=True)['feasible']
 
 
+def test_batch_bound_filter_never_rejects_scalar_bounded_candidates():
+    problem, _ = constructed()
+    chart = DirectionClosure(problem)
+    points = np.r_[np.random.default_rng(17).uniform(0, 1, (4096, 2)),
+                   [[0., 0.], [1., 1.], [.5, 0.], [.5, 1.]]]
+    keep = chart.bounded_candidates(points)
+    bounded = []
+    for index, point in enumerate(points):
+        try:controls, _ = chart.unpack(point)
+        except (ValueError, np.linalg.LinAlgError):continue
+        if np.isfinite(controls).all() and np.all(controls >= problem.lower-1e-9) and np.all(controls <= problem.upper+1e-9):
+            bounded.append(index)
+    assert bounded and keep[bounded].all()
+    assert np.count_nonzero(~keep) > len(points)//2
+
+
+def test_batch_filter_preserves_original_initial_candidate_and_complete_oracle(monkeypatch):
+    problem, _ = constructed()
+    problem.cfg['solver']['max_seconds_per_run'] = 30
+    initial, log = make_initial(problem, lambda p: pytest.fail('Unexpected fallback'))
+    assert log['geometry_batch_rejected'] > 0
+    monkeypatch.setattr(DirectionClosure, 'bounded_candidates', lambda self, points: np.ones(len(points), dtype=bool))
+    baseline, original = make_initial(problem, lambda p: pytest.fail('Unexpected fallback'))
+    np.testing.assert_array_equal(initial[0], baseline[0])
+    assert log['geometry_samples_tested'] == original['geometry_samples_tested']
+    assert log['geometry_feasible_candidates'] == original['geometry_feasible_candidates']
+    assert log['attempts'][0]['final_check']['feasible']
+
+
 @pytest.mark.parametrize('model', ['minimum_curvature', 'constant_toolface'])
 def test_default_closure_search_produces_a_dense_verified_start(model):
     p, _ = constructed(model)

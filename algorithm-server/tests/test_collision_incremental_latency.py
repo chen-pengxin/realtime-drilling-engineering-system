@@ -56,3 +56,16 @@ def test_same_grid_different_wellhead_reuses_preparation_but_changed_rotation_do
     assert evaluation._prepare(rows,1.,a) is not evaluation._prepare(rows,1.,c)
     assert not np.allclose(evaluation._prepare(rows,1.,a)[4]['covariance_nev_m2'],evaluation._prepare(rows,1.,c)[4]['covariance_nev_m2'])
     assert x['uncertainty']['calculation_frame']['origin_north']==100.
+
+
+def test_each_neighbor_shares_one_index_across_distance_methods_and_md_blocks(tmp_path,monkeypatch):
+    monkeypatch.setenv('DRILLING_SCAN_CACHE',str(tmp_path/'index.sqlite3'))
+    x=payload();prepared=[];original=collision_policy.prepare_neighbor_geometry
+    def observed(points):
+        prepared.append(len(points))
+        return original(points)
+    monkeypatch.setattr(collision_policy,'prepare_neighbor_geometry',observed)
+    result=_compute_collision_network(CollisionNetworkInput(**x))
+    assert result['status']=='COMPLETED'
+    assert len(prepared)==len(x['neighbors'])
+    assert all(len(p['scan_methods'])==3 for p in result['results'])

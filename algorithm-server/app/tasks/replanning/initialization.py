@@ -124,11 +124,19 @@ def make_initial(problem, fallback):
     else:
         points = qmc.LatinHypercube(d=charts[0].dim, seed=seed).random(2048)
 
+    # Preserve the original grid and order. Batch only the algebraic bound
+    # rejection; all survivors receive the same scalar checks and full oracle.
+    candidate_masks = [chart.bounded_candidates(points) for chart in charts]
+    log['geometry_batch_rejected'] = 0
+
     for index, z in enumerate(points):
         if time.perf_counter() >= deadline:
             break
         chart = charts[index % len(charts)]
         log['geometry_samples_tested'] += 1
+        if not candidate_masks[index % len(charts)][index]:
+            log['geometry_batch_rejected'] += 1
+            continue
         try:
             controls, condition = chart.unpack(z)
             if (not np.isfinite(controls).all() or np.any(controls < geometry.lower-1e-9)

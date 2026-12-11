@@ -1,0 +1,149 @@
+{
+  "case": "E",
+  "database": "rdes_incremental_verify_1797015792932342000",
+  "original_database_modified": false,
+  "field": 109,
+  "bore": 1204,
+  "well": 1012,
+  "version": 3317,
+  "from_md": 992.456557,
+  "to_md": 993.456557,
+  "copied_primary": [
+    {
+      "survey_version_id": 3317,
+      "well_id": 1012,
+      "wellbore_id": 1204
+    }
+  ],
+  "java_exit_code": 0,
+  "timing": {
+    "queue_and_upstream_seconds": 0.375,
+    "result_persistence_seconds": 0.425832917,
+    "algorithm_http_seconds": 0.839086916,
+    "origin": "CONNECTOR_RECEIVE",
+    "algorithm_seconds": 0.7405977500020526,
+    "persistence_breakdown": {
+      "task_and_pairs_seconds": 0.037889834,
+      "alarms_seconds": 0.040040292,
+      "profile_blocks_seconds": 0.049945834
+    },
+    "mode": "AUTOMATIC",
+    "trigger_to_result_seconds": 1.656,
+    "end_to_end_seconds": 1.704639917,
+    "input_preparation_seconds": 0.064720084,
+    "completed_at_epoch_ms": 1797015813442,
+    "job_execution_seconds": 1.329639917,
+    "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+    "started_at_epoch_ms": 1797015811737,
+    "job_started_at_epoch_ms": 1797015812112,
+    "complete": true,
+    "upstream_preparation_seconds": 0.068819416
+  },
+  "neighbor_count": 59,
+  "incremental": {
+    "requested_to_md": 993.456557,
+    "dependency_checked": true,
+    "requested_from_md": 992.456557,
+    "reused_blocks": 531,
+    "recomputed_blocks": 59
+  },
+  "status": "COMPLETED",
+  "minimum_sf": 1.5238450007581978,
+  "min_distance": 4.753246236497843,
+  "failed_pairs": [],
+  "dependent_pending_count": 59,
+  "datasource": "DRUID_4_8_32",
+  "algorithm_profile": {
+    "compute_seconds": 0.7448661660018843,
+    "durations_are_inclusive": true,
+    "functions": {
+      "collision_policy.prepare_neighbor_geometry": {
+        "calls": 59,
+        "total_seconds": 0.09628487206646241,
+        "maximum_seconds": 0.007539167010691017
+      },
+      "collision_policy.scan_policy": {
+        "calls": 177,
+        "total_seconds": 0.1430662870989181,
+        "maximum_seconds": 0.03453054200508632
+      },
+      "continuous_distance.centerline_minimum_distance": {
+        "calls": 59,
+        "total_seconds": 0.11454725192743354,
+        "maximum_seconds": 0.0049859580176416785
+      },
+      "evaluation._block": {
+        "calls": 403,
+        "total_seconds": 1.9986733745317906,
+        "maximum_seconds": 0.049316749995341524
+      },
+      "evaluation._prepare": {
+        "calls": 136,
+        "total_seconds": 0.5773711188230664,
+        "maximum_seconds": 0.060818083002232015
+      },
+      "evaluation.scan_pair": {
+        "calls": 59,
+        "total_seconds": 2.0803814990795217,
+        "maximum_seconds": 0.10024166697985493
+      },
+      "scan_cache._write_rows": {
+        "calls": 59,
+        "total_seconds": 0.579332169087138,
+        "maximum_seconds": 0.030766708019655198
+      },
+      "scan_cache.connect": {
+        "calls": 59,
+        "total_seconds": 0.10339195898268372,
+        "maximum_seconds": 0.006740541983162984
+      },
+      "scan_cache.read": {
+        "calls": 580,
+        "total_seconds": 0.20342541247373447,
+        "maximum_seconds": 0.03446854100911878
+      },
+      "scan_cache.read_many": {
+        "calls": 59,
+        "total_seconds": 0.23584212598507293,
+        "maximum_seconds": 0.040314832993317395
+      },
+      "scan_cache.write": {
+        "calls": 447,
+        "total_seconds": 0.0003233858151361346,
+        "maximum_seconds": 2.7920177672058344e-06
+      }
+    }
+  },
+  "worker_probe": [
+    {
+      "workers": 1,
+      "seconds": 0.5556457090133335,
+      "sf": 1.5238450007581978,
+      "min_distance": 4.753246236497843,
+      "content_sha256": "cd9aa00d94b441d01a1308f701181098cd08b50ea2a7363b4d27cfd2752bc15c",
+      "incremental": {
+        "requested_from_md": 992.456557,
+        "requested_to_md": 993.456557,
+        "reused_blocks": 531,
+        "recomputed_blocks": 59,
+        "dependency_checked": true
+      }
+    },
+    {
+      "workers": 4,
+      "seconds": 0.5103160840226337,
+      "sf": 1.5238450007581978,
+      "min_distance": 4.753246236497843,
+      "content_sha256": "cd9aa00d94b441d01a1308f701181098cd08b50ea2a7363b4d27cfd2752bc15c",
+      "incremental": {
+        "requested_from_md": 992.456557,
+        "requested_to_md": 993.456557,
+        "reused_blocks": 531,
+        "recomputed_blocks": 59,
+        "dependency_checked": true
+      }
+    }
+  ],
+  "database_physically_deleted": true,
+  "temporary_files_deleted": true
+}

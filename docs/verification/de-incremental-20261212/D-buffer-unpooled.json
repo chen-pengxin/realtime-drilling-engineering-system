@@ -1,0 +1,109 @@
+{
+  "case": "D",
+  "database": "rdes_incremental_verify_1797014884983154000",
+  "original_database_modified": false,
+  "field": 98,
+  "bore": 1158,
+  "well": 966,
+  "version": 3223,
+  "from_md": 642.19515,
+  "to_md": 643.19515,
+  "copied_primary": [
+    {
+      "survey_version_id": 3223,
+      "well_id": 966,
+      "wellbore_id": 1158
+    }
+  ],
+  "java_exit_code": 1,
+  "timing": {
+    "queue_and_upstream_seconds": 1.41,
+    "result_persistence_seconds": 0.35806075,
+    "algorithm_http_seconds": 2.425485666,
+    "origin": "CONNECTOR_RECEIVE",
+    "algorithm_seconds": 2.3123052079754416,
+    "persistence_breakdown": {
+      "task_and_pairs_seconds": 0.187654292,
+      "alarms_seconds": 0.012912333,
+      "profile_blocks_seconds": 0.034983416
+    },
+    "mode": "AUTOMATIC",
+    "trigger_to_result_seconds": 4.261,
+    "end_to_end_seconds": 4.611570583,
+    "input_preparation_seconds": 0.418024167,
+    "completed_at_epoch_ms": 1797014966807,
+    "job_execution_seconds": 3.201570583,
+    "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+    "started_at_epoch_ms": 1797014962195,
+    "job_started_at_epoch_ms": 1797014963605,
+    "complete": true,
+    "upstream_preparation_seconds": 0.328272959
+  },
+  "neighbor_count": 59,
+  "incremental": {
+    "requested_to_md": 643.19515,
+    "dependency_checked": true,
+    "requested_from_md": 642.19515,
+    "reused_blocks": 354,
+    "recomputed_blocks": 59
+  },
+  "status": "COMPLETED",
+  "minimum_sf": 3.834423860800384,
+  "min_distance": 5.374912111742911,
+  "failed_pairs": [],
+  "dependent_pending_count": 59,
+  "algorithm_profile": {
+    "compute_seconds": 2.322296208003536,
+    "durations_are_inclusive": true,
+    "functions": {
+      "collision_policy.prepare_neighbor_geometry": {
+        "calls": 59,
+        "total_seconds": 0.15038554480997846,
+        "maximum_seconds": 0.010616915998980403
+      },
+      "collision_policy.scan_policy": {
+        "calls": 177,
+        "total_seconds": 0.18133749687694944,
+        "maximum_seconds": 0.00860245802323334
+      },
+      "continuous_distance.centerline_minimum_distance": {
+        "calls": 59,
+        "total_seconds": 0.25899249900248833,
+        "maximum_seconds": 0.016146832989761606
+      },
+      "evaluation._block": {
+        "calls": 413,
+        "total_seconds": 4.721081412251806,
+        "maximum_seconds": 0.16687250000541098
+      },
+      "evaluation._prepare": {
+        "calls": 128,
+        "total_seconds": 1.4581950049614534,
+        "maximum_seconds": 0.06303787499200553
+      },
+      "evaluation.scan_pair": {
+        "calls": 59,
+        "total_seconds": 5.663221955095651,
+        "maximum_seconds": 0.31338404200505465
+      },
+      "scan_cache.connect": {
+        "calls": 59,
+        "total_seconds": 0.36259416604298167,
+        "maximum_seconds": 0.13331545802066103
+      },
+      "scan_cache.read": {
+        "calls": 1003,
+        "total_seconds": 2.085666876839241,
+        "maximum_seconds": 0.1303409580141306
+      },
+      "scan_cache.write": {
+        "calls": 472,
+        "total_seconds": 0.001516380172688514,
+        "maximum_seconds": 6.3000014051795e-05
+      }
+    }
+  },
+  "database_physically_deleted": true,
+  "temporary_files_deleted": true,
+  "failure_summary": "[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 25.70 s <<< FAILURE! -- in com.ruoyi.web.controller.drilling.CollisionIncrementalRuntimeTest\norg.opentest4j.AssertionFailedError: receive-to-commit exceeded 3.0s: {\"queue_and_upstream_seconds\":1.41,\"result_persistence_seconds\":0.35806075,\"algorithm_http_seconds\":2.425485666,\"origin\":\"CONNECTOR_RECEIVE\",\"algorithm_seconds\":2.3123052079754416,\"persistence_breakdown\":{\"task_and_pairs_seconds\":0.187654292,\"alarms_seconds\":0.012912333,\"profile_blocks_seconds\":0.034983416},\"mode\":\"AUTOMATIC\",\"trigger_to_result_seconds\":4.261,\"end_to_end_seconds\":4.611570583,\"input_preparation_seconds\":0.418024167,\"completed_at_epoch_ms\":1797014966807,\"job_execution_seconds\":3.201570583,\"scope\":\"DATA_RECEIVED_TO_RESULT_COMMIT\",\"started_at_epoch_ms\":1797014962195,\"job_started_at_epoch_ms\":1797014963605,\"complete\":true,\"upstream_preparation_seconds\":0.328272959} ==> expected: <true> but was: <false>\n[ERROR]   CollisionIncrementalRuntimeTest.oneMetreLiveAppendFinishesBeforeDependentFanout:86 receive-to-commit exceeded 3.0s: {\"queue_and_upstream_seconds\":1.41,\"result_persistence_seconds\":0.35806075,\"algorithm_http_seconds\":2.425485666,\"origin\":\"CONNECTOR_RECEIVE\",\"algorithm_seconds\":2.3123052079754416,\"persistence_breakdown\":{\"task_and_pairs_seconds\":0.187654292,\"alarms_seconds\":0.012912333,\"profile_blocks_seconds\":0.034983416},\"mode\":\"AUTOMATIC\",\"trigger_to_result_seconds\":4.261,\"end_to_end_seconds\":4.611570583,\"input_preparation_seconds\":0.418024167,\"completed_at_epoch_ms\":1797014966807,\"job_execution_seconds\":3.201570583,\"scope\":\"DATA_RECEIVED_TO_RESULT_COMMIT\",\"started_at_epoch_ms\":1797014962195,\"job_started_at_epoch_ms\":1797014963605,\"complete\":true,\"upstream_preparation_seconds\":0.328272959} ==> expected: <true> but was: <false>\n[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0"
+}

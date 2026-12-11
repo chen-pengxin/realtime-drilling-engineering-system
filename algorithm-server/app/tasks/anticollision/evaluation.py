@@ -256,7 +256,7 @@ def _merge_blocks(prefix,suffix):
                                   'screening':sf.get('native_diagnostics',{}).get('screening')}
     return clean_json(merged)
 
-def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allow_split=True):
+def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allow_split=True,neighbor_geometry=None):
     nmd,np_,nu=neighbor
     # The neighbor trajectory is immutable for one scan. Hash it once in
     # scan_pair instead of serializing a large covariance array for every MD
@@ -269,7 +269,7 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
         scans=[];methods=[]
         for method in ('closest','normal_plane','horizontal_plane'):
             try:
-                result,_=_block(md,p,inc,azi,u,neighbor,replace(model,distance_method=method),thresholds,db,neighbor_digest,allow_split)
+                result,_=_block(md,p,inc,azi,u,neighbor,replace(model,distance_method=method),thresholds,db,neighbor_digest,allow_split,neighbor_geometry)
             except ValueError as error:
                 if method=='closest' or '没有有效交点' not in str(error):raise
                 methods.append({'method':method,'status':'NO_INTERSECTION'})
@@ -295,7 +295,7 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
         if previous:
             prefix=orjson.loads(previous[0])
             try:
-                suffix=_block(md[-2:],p[-2:],inc[-2:],azi[-2:],_slice(u,np.array([-2,-1])),neighbor,model,thresholds,db,neighbor_digest,False)[0]
+                suffix=_block(md[-2:],p[-2:],inc[-2:],azi[-2:],_slice(u,np.array([-2,-1])),neighbor,model,thresholds,db,neighbor_digest,False,neighbor_geometry)[0]
             except ValueError as error:
                 if model.distance_method=='closest' or '没有有效交点' not in str(error):raise
                 suffix=None
@@ -311,7 +311,8 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
     if model.sf_method=='project_rss' and method1=='major_axis':native_equivalent=False
     if not native_equivalent or model.distance_method!='closest' or model.reference_diameter_m or model.neighbor_diameter_m or model.radii_margin_m:
         from .collision_policy import scan_policy
-        rows=scan_policy(md,p,inc,azi,u,neighbor,model)
+        if callable(neighbor_geometry):neighbor_geometry=neighbor_geometry()
+        rows=scan_policy(md,p,inc,azi,u,neighbor,model,neighbor_geometry=neighbor_geometry)
         for row in rows:
             level=risk_level(row['center_distance'],row['sf'],thresholds)
             row.update(risk_level=level,operating_risk_level=level,
@@ -400,18 +401,27 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
     if not bands:raise ValueError('该井对仅包含已核验公共井段，没有可独立评价的井段')
     neighbor_domains={False:(bmd,bp,bu)}
     if shared_until is not None:neighbor_domains[True]=(bmd[suffix],bp[suffix],_slice(bu,suffix))
-    neighbor_domains={key:(*value,_binary_digest(value)) for key,value in neighbor_domains.items()}
+    from .collision_policy import prepare_neighbor_geometry
+    def lazy_geometry(points):
+        geometry=None;lock=threading.Lock()
+        def get():
+            nonlocal geometry
+            with lock:
+                if geometry is None:geometry=prepare_neighbor_geometry(points)
+                return geometry
+        return get
+    neighbor_domains={key:(*value,_binary_digest(value),lazy_geometry(value[1])) for key,value in neighbor_domains.items()}
     parallel_blocks=bool(kwargs.pop('_parallel_blocks',True))
     block_mode=kwargs.pop('_profile_mode','full')=='blocks'
     known_blocks=kwargs.pop('_known_profile_blocks',frozenset())
     profile_from_md=kwargs.pop('_profile_from_md',0.)
 
-    def block_result(md,p,inc,azi,u,db,neighbor_domain):
-        bmd,bp,bu,neighbor_digest=neighbor_domain
-        if not block_mode:return _block(md,p,inc,azi,u,(bmd,bp,bu),model,th,db,neighbor_digest)
-        key=_block_key(md,p,inc,azi,u,neighbor_digest,model,th)
+    def block_result(md,p,inc,azi,u,db,neighbor_domain,summary_cache=None,block_key=None):
+        bmd,bp,bu,neighbor_digest,neighbor_geometry=neighbor_domain
+        if not block_mode:return _block(md,p,inc,azi,u,(bmd,bp,bu),model,th,db,neighbor_digest,neighbor_geometry=neighbor_geometry)
+        key=block_key or _block_key(md,p,inc,azi,u,neighbor_digest,model,th)
         summary_key=key+':methods-v2:'+float(step).hex()
-        cached=scan_cache.read(db,summary_key,summary=True)
+        cached=scan_cache.read(db,summary_key,summary=True) if summary_cache is None else summary_cache.get(summary_key)
         full=None
         needs_profile=key not in known_blocks or float(md[-1])>=profile_from_md-1e-7
         if cached and needs_profile:
@@ -421,7 +431,7 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
         if cached:
             meta=orjson.loads(cached[0]);hit=True
         else:
-            full,hit=_block(md,p,inc,azi,u,(bmd,bp,bu),model,th,db,neighbor_digest)
+            full,hit=_block(md,p,inc,azi,u,(bmd,bp,bu),model,th,db,neighbor_digest,neighbor_geometry=neighbor_geometry)
             meta={k:v for k,v in full.items() if k not in ('profile','native_diagnostics')}
             meta['profile_count']=len(full['profile'])
             meta['profile_boundaries']=[[r['md'],r.get('distance_method','closest')] for r in full['profile'] if r['md'] in (float(md[0]),float(md[-1]))]
@@ -432,7 +442,7 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
         if key not in known_blocks:result['new_profile_block']={'key':key,'payload':full['profile']}
         return result,hit
 
-    def evaluate_band(band,connection=None):
+    def evaluate_band(band,connection=None,summary_cache=None,block_key=None):
         # Each worker owns its SQLite connection. WAL mode lets independent
         # MD blocks calculate concurrently while preserving the same cache
         # keys and transaction boundaries as the serial implementation.
@@ -441,7 +451,8 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
         if connection is None:
             db=_cache()
             try:
-                block,hit=block_result(amd[idx],ap[idx],ai[idx],aa[idx],_slice(au,idx),db,neighbor_domain)
+                with scan_cache.buffered(db):
+                    block,hit=block_result(amd[idx],ap[idx],ai[idx],aa[idx],_slice(au,idx),db,neighbor_domain,summary_cache,block_key)
                 db.commit()
             except Exception:
                 db.rollback()
@@ -451,7 +462,8 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
         else:
             db=connection
             try:
-                block,hit=block_result(amd[idx],ap[idx],ai[idx],aa[idx],_slice(au,idx),db,neighbor_domain)
+                with scan_cache.buffered(db):
+                    block,hit=block_result(amd[idx],ap[idx],ai[idx],aa[idx],_slice(au,idx),db,neighbor_domain,summary_cache,block_key)
                 # Network scans evaluate independent neighbors concurrently.
                 # Commit each block so one thread never holds SQLite's single
                 # writer lock for the duration of its entire trajectory.
@@ -471,7 +483,10 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
     else:
         db=_cache()
         try:
-            results=[evaluate_band(band,db) for band in bands]
+            keys={band:_block_key(amd[idx],ap[idx],ai[idx],aa[idx],_slice(au,idx),neighbor_domains[band[1]][3],model,th)
+                  for band,idx in domains.items()} if block_mode else {}
+            summaries=scan_cache.read_many(db,[key+':methods-v2:'+float(step).hex() for key in keys.values()],summary=True) if block_mode else None
+            results=[evaluate_band(band,db,summaries,keys.get(band)) for band in bands]
             db.commit()
         except Exception:
             db.rollback()

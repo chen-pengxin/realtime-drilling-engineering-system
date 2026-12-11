@@ -71,6 +71,53 @@ def test_concurrent_writers_share_one_budget_and_leave_valid_cache(store):
     assert store.execute('PRAGMA integrity_check').fetchone() == ('ok',)
 
 
+def test_buffered_block_is_visible_locally_and_committed_atomically_without_geometry_lock(store):
+    first, second = '1' * 64, '2' * 64
+    statements = []
+    store.set_trace_callback(statements.append)
+    with closing(cache.connect()) as other:
+        with cache.buffered(store):
+            cache.write(store, first, '{"profile":[1]}')
+            assert cache.read(store, first)[0] == '{"profile":[1]}'
+            assert cache.read(other, first) is None
+            # Geometry work must leave the shared writer available.
+            assert cache.write(other, second, '{}')
+            cache.write(store, first + ':methods', '{}', summary=True)
+        assert cache.read(other, first)
+        assert cache.read(other, first + ':methods', summary=True)
+    assert statements.count('BEGIN IMMEDIATE') == 1
+    assert statements.count('COMMIT') == 1
+    with pytest.raises(ValueError), cache.buffered(store):
+        cache.write(store, '3' * 64, '{}')
+        raise ValueError('failed geometry')
+    assert cache.read(store, '3' * 64) is None
+
+
+def test_batch_reads_match_single_reads_for_ttl_summary_and_uncommitted_values(store):
+    expired, live, pending = 'a'*64, 'b'*64, 'c'*64
+    for key in (expired, live):
+        assert cache.write(store, key, '{"profile":[1]}')
+        assert cache.write(store, key+':methods', '{}', summary=True)
+    store.execute('UPDATE scan_block SET created=0 WHERE cache_key=?',(expired,))
+    with cache.buffered(store):
+        cache.write(store, pending, '{"profile":[2]}')
+        for summary,keys in ((False,[expired,live,pending,'absent']),
+                             (True,[expired+':methods',live+':methods','absent:methods'])):
+            assert cache.read_many(store, keys, summary=summary) == {
+                key:row for key in keys if (row:=cache.read(store,key,summary=summary)) is not None}
+
+
+def test_large_buffer_keeps_individually_cacheable_blocks_under_small_budget(store):
+    keys=[f'{index:064x}' for index in range(8)]
+    with cache.buffered(store):
+        for key in keys:
+            cache.write(store,key,'x'*90000)
+            cache.write(store,key+':methods','{}',summary=True)
+    assert all(cache.read(store,key) for key in keys)
+    assert all(cache.read(store,key+':methods',summary=True) for key in keys)
+    assert cache.status()['totalBytes']<=16*1024*1024
+
+
 def test_pinned_reader_stops_cache_writes_before_wal_grows_without_bound(store):
     assert cache.write(store, 'a' * 64, '{}')
     with closing(cache.connect()) as reader:

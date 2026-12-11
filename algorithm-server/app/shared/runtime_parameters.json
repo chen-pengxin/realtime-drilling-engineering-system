@@ -45,21 +45,6 @@
     "type": "integer"
   },
   {
-    "key": "concurrency.planning",
-    "label": "再规划接口并发请求数",
-    "group": "计算服务请求并发",
-    "default": 2,
-    "min": 1,
-    "max": 64,
-    "target": "algorithm",
-    "effect": "hot",
-    "env": "DRILLING_CONCURRENCY_PLANNING",
-    "property": null,
-    "unit": "",
-    "description": "各类请求分别限流；降低上限不终止已接收请求。",
-    "type": "integer"
-  },
-  {
     "key": "concurrency.parsing",
     "label": "文件解析接口并发请求数",
     "group": "计算服务请求并发",
@@ -131,7 +116,7 @@
     "env": "DRILLING_PLANNING_WORKERS",
     "property": null,
     "unit": "",
-    "description": "单算法请求和全部并行请求共同使用此任务限额。",
+    "description": "再规划接口准入与计算进程统一使用此任务限额；单算法和全部并行请求共同计数。",
     "type": "integer"
   },
   {

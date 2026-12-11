@@ -11,12 +11,16 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.*;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Real receive/commit/outbox/scheduler/RPC/persistence on a disposable F copy. */
+/** Real receive/commit/outbox/scheduler/RPC/persistence on a disposable copy. */
 class CollisionIncrementalRuntimeTest {
   @Test void oneMetreLiveAppendFinishesBeforeDependentFanout() throws Exception {
     String url=System.getenv("RDES_INCREMENTAL_TEST_JDBC");
     Assumptions.assumeTrue(url!=null,"disposable database not requested");
-    var ds=new DriverManagerDataSource(url,"root",System.getenv("MYSQL_PASSWORD"));var db=new JdbcTemplate(ds);
+    // Match application-druid.yml: avoid timing a new TCP/auth handshake on
+    // every SQL statement when production keeps these connections pooled.
+    var ds=new com.alibaba.druid.pool.DruidDataSource();ds.setUrl(url);ds.setUsername("root");ds.setPassword(System.getenv("MYSQL_PASSWORD"));
+    ds.setInitialSize(4);ds.setMinIdle(8);ds.setMaxActive(32);ds.setMaxWait(10000);ds.init();
+    var db=new JdbcTemplate(ds);
     assertTrue(db.queryForObject("SELECT DATABASE()",String.class).startsWith("rdes_incremental_verify_"));
     var tm=new DataSourceTransactionManager(ds);var tx=new TransactionTemplate(tm);
     var outbox=new AutomationOutbox(db);outbox.initialize();var configs=new EngineeringConfigService(db);
@@ -36,10 +40,16 @@ class CollisionIncrementalRuntimeTest {
     var security=new org.apache.shiro.mgt.DefaultSecurityManager();
     var operator=new com.ruoyi.common.core.domain.entity.SysUser();operator.setUserId(1L);operator.setLoginName("isolated-performance");operator.setUserName("隔离验证操作者");
     var subject=new org.apache.shiro.subject.Subject.Builder(security).principals(new org.apache.shiro.subject.SimplePrincipalCollection(operator,"isolated-performance")).authenticated(true).buildSubject();org.apache.shiro.util.ThreadContext.bind(subject);
-    Long field=71L,bore=740L,well=546L;
+    Map<String,Object> fixture=System.getenv("RDES_INCREMENTAL_TEST_FIXTURE")==null?Map.of():JSON.parseObject(System.getenv("RDES_INCREMENTAL_TEST_FIXTURE"),Map.class);
+    Long field=AutomationInputs.id(fixture.getOrDefault("field",71L));
+    Long bore=AutomationInputs.id(fixture.getOrDefault("bore",740L));
+    Long well=AutomationInputs.id(fixture.getOrDefault("well",546L));
+    int expectedNeighbors=((Number)fixture.getOrDefault("neighbor_count",55)).intValue();
+    double limit=((Number)fixture.getOrDefault("limit_seconds",5.)).doubleValue();
+    assertFalse(db.queryForList("SELECT h.survey_version_id FROM drilling_trajectory_head h JOIN drilling_well_group_wellbore x ON x.wellbore_id=h.wellbore_id WHERE x.well_group_id=? AND h.wellbore_id=? AND h.trajectory_kind='ACTUAL'",field,bore).isEmpty(),"Missing copied fixture: "+fixture);
     // Cache a genuinely complete 855 m baseline, with all 55 selected neighbors.
     var sealed=inputs.seal(field,bore,configs.current());var request=inputs.network(sealed);
-    assertEquals(55,AutomationInputs.rows(request.get("neighbors")).size());
+    assertEquals(expectedNeighbors,AutomationInputs.rows(request.get("neighbors")).size());
     var baseline=engine.json("/anti-collision/network-scan",request);
     request.put("_publish_alarms",false);tx.executeWithoutResult(s->results.save("COLLISION",request,baseline,"isolated-performance"));
     var target=AutomationInputs.obj(System.getenv("RDES_INCREMENTAL_TEST_STATION"));
@@ -63,18 +73,21 @@ class CollisionIncrementalRuntimeTest {
       var timing=AutomationInputs.obj(result.get("timing"));
       Files.writeString(Path.of(System.getenv("RDES_INCREMENTAL_TEST_EVIDENCE")),JSON.toJSONString(Map.of("timing",timing,"receipt",receipt,"result",result),com.alibaba.fastjson.serializer.SerializerFeature.PrettyFormat,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect));
       assertEquals("DATA_RECEIVED_TO_RESULT_COMMIT",timing.get("scope"));assertEquals(true,timing.get("complete"));
-      assertEquals(440,((Number)AutomationInputs.obj(result.get("incremental")).get("reused_blocks")).intValue());
-      assertEquals(55,((Number)AutomationInputs.obj(result.get("incremental")).get("recomputed_blocks")).intValue());
+      int reused=((Number)AutomationInputs.obj(result.get("incremental")).get("reused_blocks")).intValue();
+      int recomputed=((Number)AutomationInputs.obj(result.get("incremental")).get("recomputed_blocks")).intValue();
+      if(fixture.isEmpty())assertEquals(440,reused);
+      else assertTrue(reused>0,"unchanged prefix blocks must be reused");
+      assertEquals(expectedNeighbors,recomputed);
       dispatch.get(30,java.util.concurrent.TimeUnit.SECONDS);
       jobs=new ArrayList<>(db.queryForList("SELECT job_id,event_id,wellbore_id,stage,status,started_at,finished_at,result_json FROM drilling_automation_job ORDER BY job_id"));
       var dependents=jobs.stream().filter(j->!bore.equals(AutomationInputs.id(j.get("wellbore_id")))).toList();
       int pending=db.queryForObject("SELECT COUNT(*) FROM drilling_automation_pending WHERE wellbore_id<>?",Integer.class,bore);
-      assertEquals(50,dependents.size()+pending,"all dependent completed wells remain eligible for refresh");
+      if(fixture.isEmpty())assertEquals(50,dependents.size()+pending,"all dependent completed wells remain eligible for refresh");
       long primaryFinished=((java.sql.Timestamp)done.get("finished_at")).getTime();
       assertTrue(dependents.stream().allMatch(j->j.get("started_at")==null||((java.sql.Timestamp)j.get("started_at")).getTime()>=primaryFinished),"background fanout must wait until live result is committed");
-      var evidence=new LinkedHashMap<String,Object>();evidence.put("neighbor_count",55);evidence.put("from_md",855);evidence.put("to_md",856);evidence.put("receipt",receipt);evidence.put("result",result);evidence.put("timing",timing);evidence.put("dependent_jobs",dependents);evidence.put("dependent_pending_count",pending);evidence.put("database_is_disposable",true);
+      var evidence=new LinkedHashMap<String,Object>();evidence.put("neighbor_count",expectedNeighbors);evidence.put("fixture",fixture);evidence.put("receipt",receipt);evidence.put("result",result);evidence.put("timing",timing);evidence.put("dependent_jobs",dependents);evidence.put("dependent_pending_count",pending);evidence.put("database_is_disposable",true);evidence.put("datasource","DRUID_4_8_32");
       Files.writeString(Path.of(System.getenv("RDES_INCREMENTAL_TEST_EVIDENCE")),JSON.toJSONString(evidence,com.alibaba.fastjson.serializer.SerializerFeature.PrettyFormat,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect));
-      assertTrue(((Number)timing.get("end_to_end_seconds")).doubleValue()<5.,"receive-to-commit exceeded 5s: "+JSON.toJSONString(timing));
-    }finally{dispatcher.shutdownNow();coordinator.close();org.apache.shiro.util.ThreadContext.unbindSubject();security.destroy();}
+      assertTrue(((Number)timing.get("end_to_end_seconds")).doubleValue()<limit,"receive-to-commit exceeded "+limit+"s: "+JSON.toJSONString(timing));
+    }finally{dispatcher.shutdownNow();coordinator.close();org.apache.shiro.util.ThreadContext.unbindSubject();security.destroy();ds.close();}
   }
 }

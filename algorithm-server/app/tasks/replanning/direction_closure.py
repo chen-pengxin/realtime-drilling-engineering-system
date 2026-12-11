@@ -124,3 +124,55 @@ class DirectionClosure:
             [[np.rad2deg(b) * 30 / max(L, 1e-8), w, L] for (b, w), L in zip(shapes, lengths)]
         )
         return physical, condition
+
+    def bounded_candidates(self, points):
+        """Conservative batch prefilter for the common three-section MC chart.
+
+        Survivors still use unpack() and the authoritative geometry check.
+        Near singular/boundary rows fall back to that scalar path as well.
+        """
+        g = self.geometry
+        if self.kinds != ['arc', 'straight', 'arc'] or g.arc_segment_model != 'minimum_curvature':
+            return np.ones(len(points), dtype=bool)
+        values = self.lower + np.asarray(points) * (self.upper - self.lower)
+        inc, azi = np.deg2rad(values[:, :2]).T
+        middle = np.column_stack((np.sin(inc)*np.cos(azi), np.sin(inc)*np.sin(azi), np.cos(inc)))
+        starts = (np.broadcast_to(g.t0, middle.shape), middle)
+        ends = (middle, np.broadcast_to(g.tt, middle.shape))
+        columns, bends, toolfaces = [], [], []
+        ambiguous = np.zeros(len(points), dtype=bool)
+        for a, b in zip(starts, ends):
+            beta = np.arctan2(np.linalg.norm(np.cross(a, b), axis=1), np.einsum('ij,ij->i', a, b))
+            ambiguous |= (beta < 1e-8) | (beta > np.pi-1e-6)
+            rf = np.empty_like(beta)
+            small = beta < 1e-5
+            rf[small] = 1+beta[small]**2/12+beta[small]**4/120
+            rf[~small] = 2*np.tan(beta[~small]/2)/beta[~small]
+            columns.append(.5*rf[:, None]*(a+b))
+            normal = (b-np.cos(beta)[:, None]*a)/np.maximum(np.sin(beta)[:, None], 1e-15)
+            inclination = np.arctan2(np.hypot(a[:, 0], a[:, 1]), a[:, 2])
+            azimuth = np.arctan2(a[:, 1], a[:, 0])
+            high = np.column_stack((np.cos(inclination)*np.cos(azimuth),
+                                    np.cos(inclination)*np.sin(azimuth), -np.sin(inclination)))
+            side = np.column_stack((-np.sin(azimuth), np.cos(azimuth), np.zeros(len(a))))
+            toolfaces.append(np.rad2deg(np.arctan2(np.einsum('ij,ij->i',normal,side),
+                                                 np.einsum('ij,ij->i',normal,high))))
+            bends.append(beta)
+        matrix = np.stack((columns[0], middle, columns[1]), axis=2)
+        condition = np.linalg.cond(matrix)
+        stable = np.isfinite(condition) & (condition < 1e8) & ~ambiguous
+        lengths = np.zeros((len(points), 3))
+        # A batched solve must never reject the complete pool due to one row.
+        try:
+            lengths[stable] = np.linalg.solve(matrix[stable], np.broadcast_to(g.pt-g.p0, (stable.sum(), 3))[..., None])[..., 0]
+        except np.linalg.LinAlgError:
+            return np.ones(len(points), dtype=bool)
+        physical = np.zeros((len(points), 3, 3))
+        physical[:, :, 2] = lengths
+        for index, segment in enumerate((0, 2)):
+            physical[:, segment, 0] = np.rad2deg(bends[index])*30/np.maximum(lengths[:, segment], 1e-8)
+            physical[:, segment, 1] = toolfaces[index]
+        # Keep a generous roundoff neighborhood for the scalar check.
+        margin = 1e-5*np.maximum(1, np.maximum(np.abs(g.lower), np.abs(g.upper)))
+        bounded = np.all((physical >= g.lower-margin) & (physical <= g.upper+margin), axis=(1, 2))
+        return ~stable | bounded

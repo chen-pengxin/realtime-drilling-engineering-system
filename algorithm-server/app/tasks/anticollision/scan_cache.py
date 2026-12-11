@@ -5,7 +5,7 @@ writer lock; losing a cache row never removes a computed profile from a response
 Three quarters of the disk budget belongs to the database, the remainder to WAL
 headroom. Pinned readers cause cache writes to be skipped, not unbounded WAL growth.
 """
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 import logging
 import os
@@ -18,6 +18,27 @@ from app.shared.runtime_configuration import get as runtime_value
 log = logging.getLogger(__name__)
 _setup_lock = threading.Lock()
 _last_warning = 0.
+
+
+class _Connection(sqlite3.Connection):
+    pending = None
+
+
+@contextmanager
+def buffered(db):
+    """Commit one computed MD block together, without locking during geometry."""
+    if db.pending is not None:
+        yield
+        return
+    db.pending = {}
+    try:
+        yield
+        rows = [(key, payload, summary) for (key, summary), payload in db.pending.items()]
+        db.pending = None
+        if rows:
+            _write_rows(db, rows)
+    finally:
+        db.pending = None
 
 
 def path():
@@ -39,7 +60,7 @@ def _warning(error):
 
 
 def _open(cache_path):
-    db = sqlite3.connect(cache_path, timeout=2, isolation_level=None)
+    db = sqlite3.connect(cache_path, timeout=2, isolation_level=None, factory=_Connection)
     db.execute('PRAGMA busy_timeout=2000')
     try:
         with _setup_lock:
@@ -63,7 +84,14 @@ def _open(cache_path):
                 except Exception:
                     db.rollback()
                     raise
-        db.execute('PRAGMA wal_autocheckpoint=64')
+        # Use SQLite's normal 1000-page checkpoint cadence. Checking every
+        # 64 pages forced frequent durable checkpoints despite NORMAL mode;
+        # _journal_ready still enforces the shared WAL budget before writes.
+        db.execute('PRAGMA wal_autocheckpoint=1000')
+        # These blocks are disposable derived data. WAL/NORMAL keeps atomic
+        # transactions while avoiding one durable fsync per tiny scan block;
+        # a lost block is reconstructed from the original survey on next read.
+        db.execute('PRAGMA synchronous=NORMAL')
         db.execute('PRAGMA journal_size_limit=0')
         return db
     except Exception:
@@ -84,6 +112,8 @@ def connect():
 
 
 def read(db, key, *, summary=False):
+    if db.pending is not None and (key, summary) in db.pending:
+        return (db.pending[key, summary],)
     try:
         cutoff = time.time() - policy()[1]
         if summary:
@@ -94,6 +124,27 @@ def read(db, key, *, summary=False):
     except sqlite3.Error as error:
         _warning(error)
         return None
+
+
+def read_many(db, keys, *, summary=False):
+    """Fetch independent immutable blocks with the same absolute TTL policy."""
+    keys = list(dict.fromkeys(keys))
+    found = {}
+    try:
+        cutoff = time.time() - policy()[1]
+        for start in range(0, len(keys), 900):
+            batch = keys[start:start+900]
+            marks = ','.join('?' for _ in batch)
+            sql = ('''SELECT s.cache_key,s.payload FROM scan_block_summary s JOIN scan_block b
+                    ON b.cache_key=substr(s.cache_key,1,instr(s.cache_key,':')-1)
+                    WHERE s.cache_key IN ('''+marks+') AND b.created>?') if summary else (
+                    'SELECT cache_key,payload FROM scan_block WHERE cache_key IN ('+marks+') AND created>?')
+            found.update((key,(payload,)) for key,payload in db.execute(sql,(*batch,cutoff)))
+        if db.pending is not None:
+            found.update((key,(db.pending[key,summary],)) for key in keys if (key,summary) in db.pending)
+    except sqlite3.Error as error:
+        _warning(error)
+    return found
 
 
 def _pages(db):
@@ -137,12 +188,23 @@ def _delete_oldest(db):
 
 def write(db, key, payload, *, summary=False):
     """Best-effort storage; the caller always retains the complete computed data."""
+    if db.pending is not None:
+        db.pending[key, summary] = payload
+        return True
+    return _write_rows(db, [(key, payload, summary)])
+
+
+def _write_rows(db, rows):
     capacity, retention, _ = policy()
     database_budget = capacity * 3 // 4
     reserve = capacity - database_budget
     # A very large individual block is returned in full, without disk caching.
-    needed = len(payload.encode('utf-8')) * 2 + 65536
+    needed = sum(len(payload.encode('utf-8')) * 2 + 65536 for _, payload, _ in rows)
     if needed > reserve // 4:
+        if len(rows)>1:
+            # Small configured budgets still admit each eligible block as
+            # before batching; retain original order for parent summaries.
+            return all([_write_rows(db,[row]) for row in rows])
         return False
     try:
         page_size, _ = _pages(db)
@@ -151,8 +213,9 @@ def write(db, key, payload, *, summary=False):
             if not _journal_ready(db, reserve):
                 return False
             db.execute('BEGIN IMMEDIATE')
-            if summary and not db.execute('SELECT 1 FROM scan_block WHERE cache_key=? AND created>?',
-                    (key.split(':', 1)[0], time.time() - retention)).fetchone():
+            if len(rows)==1 and rows[0][2] and not db.execute(
+                    'SELECT 1 FROM scan_block WHERE cache_key=? AND created>?',
+                    (rows[0][0].split(':',1)[0],time.time()-retention)).fetchone():
                 db.rollback()
                 return False
             _, used = _pages(db)
@@ -165,10 +228,13 @@ def write(db, key, payload, *, summary=False):
                     db.rollback()
                     return False
             else:
-                if summary:
-                    db.execute('INSERT OR REPLACE INTO scan_block_summary VALUES(?,?)', (key, payload))
-                else:
-                    db.execute('INSERT OR REPLACE INTO scan_block VALUES(?,?,?)', (key, payload, time.time()))
+                for key, payload, summary in rows:
+                    if summary:
+                        if db.execute('SELECT 1 FROM scan_block WHERE cache_key=? AND created>?',
+                                (key.split(':', 1)[0], time.time() - retention)).fetchone():
+                            db.execute('INSERT OR REPLACE INTO scan_block_summary VALUES(?,?)', (key, payload))
+                    else:
+                        db.execute('INSERT OR REPLACE INTO scan_block VALUES(?,?,?)', (key, payload, time.time()))
                 db.commit()
                 return True
             db.commit()

@@ -45,7 +45,7 @@ class Lane:
 
 class WorkAdmission:
     def __init__(self, limits=None, *, parsing_queue_limit=None, parsing_wait_seconds=None):
-        configured = limits or {key: runtime_value('concurrency.' + key) for key in _DEFAULTS}
+        configured = limits or {key: runtime_value('planning.workers' if key == 'planning' else 'concurrency.' + key) for key in _DEFAULTS}
         if set(configured) != set(_DEFAULTS) or any(not 1 <= value <= 64 for value in configured.values()):
             raise ValueError('计算服务各类并发数应为1～64')
         self.lanes = {key: Lane(value) for key, value in configured.items()}
@@ -59,7 +59,7 @@ class WorkAdmission:
     def configure(self, values):
         with self.lock:
             for name, lane in self.lanes.items():
-                lane.limit = values['concurrency.' + name]
+                lane.limit = values['planning.workers' if name == 'planning' else 'concurrency.' + name]
             self.parsing_queue_limit = values['parsing.queueLimit']
             self.parsing_wait_seconds = values['parsing.queueWaitSeconds']
 

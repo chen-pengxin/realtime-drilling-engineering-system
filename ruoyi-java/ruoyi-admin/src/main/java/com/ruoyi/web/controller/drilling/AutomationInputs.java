@@ -189,15 +189,19 @@ public class AutomationInputs {
   /** Called only in the short publication transaction, never during an RPC. */
   void lockPublication(Long field){
     var wells=db.queryForList("SELECT DISTINCT b.well_id FROM drilling_wellbore b JOIN drilling_well_group_wellbore x ON x.wellbore_id=b.wellbore_id WHERE x.well_group_id=? ORDER BY b.well_id",Long.class,field);
-    // Lock exact primary keys in one order. Joined FOR UPDATE could acquire
-    // wellbore rows in query-plan order and deadlock independent publishers.
-    for(Long well:wells)db.queryForList("SELECT well_id FROM drilling_well WHERE well_id=? FOR SHARE",well);
+    // Single-table primary-key ranges retain the complete publication guard,
+    // in ascending key order, without one database round trip for every row.
+    lockRows("drilling_well","well_id","well_id",wells);
     var bores=db.queryForList("SELECT wellbore_id FROM drilling_well_group_wellbore WHERE well_group_id=? ORDER BY wellbore_id FOR SHARE",Long.class,field);
-    for(Long bore:bores){
-      db.queryForList("SELECT wellbore_id FROM drilling_wellbore WHERE wellbore_id=? FOR SHARE",bore);
-      db.queryForList("SELECT wellbore_id,trajectory_kind FROM drilling_trajectory_head WHERE wellbore_id=? ORDER BY trajectory_kind FOR SHARE",bore);
-    }
+    lockRows("drilling_wellbore","wellbore_id","wellbore_id",bores);
+    lockRows("drilling_trajectory_head","wellbore_id","wellbore_id,trajectory_kind",bores);
     db.queryForList("SELECT config_version FROM drilling_engineering_config ORDER BY config_version DESC LIMIT 1 FOR SHARE");
+  }
+  private void lockRows(String table,String key,String order,List<Long> ids){
+    for(int from=0;from<ids.size();from+=512){
+      var batch=ids.subList(from,Math.min(ids.size(),from+512));
+      db.queryForList("SELECT "+order+" FROM "+table+" FORCE INDEX(PRIMARY) WHERE "+key+" IN ("+String.join(",",Collections.nCopies(batch.size(),"?"))+") ORDER BY "+order+" FOR SHARE",batch.toArray());
+    }
   }
   List<Map<String,Object>> versionReferences(Map<String,Object> sealed){
     var refs=new ArrayList<Map<String,Object>>(rows(sealed.get("neighbors")));
