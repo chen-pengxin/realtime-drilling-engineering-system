@@ -43,7 +43,7 @@
     <el-empty v-else :description="profileLoading?'正在读取扫描数据':'暂无安全圆柱扫描数据'" :image-size="48"/>
    </el-collapse-item>
    <el-collapse-item title="防碰井网水平投影图" name="projection">
-    <TrajectoryPlot v-if="rows.length" class="projection-chart" aria-label="防碰井网水平投影图" :trajectories="trajectories" :hidden="hidden" :grid="grid" :legend="legend" :markers="false" :selection="selectedScan" @point-select="selectTrajectoryPoint" :risk-segments="network?.risk_segments||[]" view="horizontal" @visibility-change="emit('visibility-change',$event)"/>
+    <TrajectoryPlot v-if="rows.length" class="projection-chart" aria-label="防碰井网水平投影图" :trajectories="trajectories" :hidden="hidden" :grid="grid" :legend="legend" :markers="false" :selection="selectedScan" :risk-segments="network?.risk_segments||[]" view="horizontal" @visibility-change="emit('visibility-change',$event)"/>
     <el-empty v-else description="执行防碰扫描后显示水平投影" :image-size="48" />
    </el-collapse-item>
   </el-collapse>
@@ -75,13 +75,6 @@ const emit=defineEmits(['visibility-change','scan-select'])
 const localSelection=ref(null),selectedScan=computed(()=>props.selection===undefined?localSelection.value:props.selection)
 function selectScan(selection){if(!selection)return;const value={...selection};localSelection.value=value;emit('scan-select',value);refreshCharts()}
 function selectTableRow(row){const pair=chartPairs.value.find(p=>scanPairKey(p)===scanPairKey({...row,scan_method:row.distance_method}))||rows.value.find(p=>scanPairKey(p)===scanPairKey({...row,scan_method:row.distance_method}));if(pair)selectScan(scanSelection(pair,row))}
-function selectTrajectoryPoint(point){
- const pair=chartPairs.value.find(p=>String(p.neighbor_survey_version_id)===String(point.survey_version_id))||chartPairs.value.find(p=>scanPairKey(p)===selectedScan.value?.pair_key)||chartPairs.value[0]
- if(!pair)return
- const profile=point.role==='NEIGHBOR'?(pair.profile||[]).map(r=>({...r,md:r.neighbor_md,_source:r})):pair.profile
- const row=nearestScanRow(profile,point.md);if(row)selectScan(scanSelection(pair,row._source||row))
-}
-
 
 const {configForm,wellGroupId}=useDrillingContext(),unitPolicy=computed(()=>configForm.algorithmDefaults.quantityUnits||{})
 const lengthUnit=computed(()=>unitLabel(displayUnit('length',unitPolicy.value)))
@@ -96,7 +89,7 @@ const profileLoading=ref(false),tableLoading=ref(false)
 const remote=computed(()=>!!props.network?.task_id&&rows.value.some(p=>Array.isArray(p.profile_blocks)))
 const scanName=pair=>`${name(pair)} · ${distanceMethodNames[pair.scan_method]||''}`
 const chartPairs=computed(()=>(remote.value?loadedPairs.value:rows.value).flatMap(pair=>{const methods=[...new Set((pair.profile||[]).map(r=>r.distance_method||'closest'))];return methods.map(method=>({...pair,scan_method:method,profile:pair.profile.filter(r=>(r.distance_method||'closest')===method)}))}).filter(p=>p.profile?.length))
-function initializeSelection(pairs){if(!pairs.length)return;const previous=selectedScan.value,pair=pairs.find(p=>scanPairKey(p)===previous?.pair_key)||pairs[0];const row=previous?nearestScanRow(pair.profile,previous.md):(pair.profile||[]).reduce((best,r)=>!best||(r.sf??r.operating_sf)!=null&&Number(r.sf??r.operating_sf)<Number(best.sf??best.operating_sf??Infinity)?r:best,null);if(row)selectScan(scanSelection(pair,row))}
+function initializeSelection(pairs){const previous=selectedScan.value;if(!previous)return;const pair=pairs.find(p=>scanPairKey(p)===previous.pair_key),row=pair&&nearestScanRow(pair.profile,previous.md);if(row)selectScan(scanSelection(pair,row))}
 watch(chartPairs,initializeSelection)
 let detailRequest=0,tableRequest=0
 async function loadProfiles(){
