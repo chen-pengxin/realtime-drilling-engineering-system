@@ -33,14 +33,23 @@
 7. 确认每份文件时核对来源：m、deg、网格北、CRS为本实例局部坐标标识、深度基准MSL、高程0、首测点坐标等于井口表，测斜工具填`验收模拟测斜工具`，本版本误差参数沿用第4步。点击“预览差异→确定导入”，记录正式版本号、点数和质量状态；预览前500行不等于只导入500行。
 8. 选择W000，在同一个导入窗口多选第5步Excel及`exchange`的TXT、MWD列名CSV、两种WITSML、WITS、LIS，逐一查看2001点及映射。只需确认一份同源数据以检查去重，其余核对解析预览后取消业务确认，保留原基线版本；重复上传不能产生重复测点。WITS/LIS方位按网格北解释，本文件收敛角为0°。没有某格式入口、解析拒绝或字段错位时登记对应格式失败，不改用内部解析函数。
 9. 在W000导入W000_design.csv，用途选设计轨迹，确认2601点，记录设计版本。进入再规划“原始方案”，检查分页前后MD连续，页码切换确实改变行。完成规划模块首次50例提交后，再执行会增长实测轨迹的接入章节。
-10. 在Calc新建`test_data/results/验收记录.xlsx`。每章使用其编号命名工作表；各表前10列固定为：`需求编号、用例编号、工程路径、输入文件及版本、配置版本、预期结果、实际结果、判定、证据相对路径、缺陷编号`，后续追加本章测量字段。实际结果只在执行后填写；判定用通过、不通过、未执行、证据不足。Network按本次请求筛选，保存脱敏HAR，删除Cookie、令牌和口令。
+10. 在Calc新建`test_data/results/验收记录.xlsx`。每章主表使用其编号命名，逐点/逐帧等明细另用④指定的附表名；仅主表前10列固定为：`需求编号、用例编号、工程路径、输入文件及版本、配置版本、预期结果、实际结果、判定、证据相对路径、缺陷编号`，后续追加本章测量字段。实际结果只在执行后填写；判定用通过、不通过、未执行、证据不足。Network按本次请求筛选，保存脱敏HAR，删除Cookie、令牌和口令。
 11. 三个模块共用本次工程至全部取证结束，不在各章之间删除再导入。结束时停用本次连接器，导出记录；按本次ID清理新增任务、告警、异常、文件及工程层级。当前“删除工程节点”提示为隐藏/归档，不能据此认定物理清理完成；由验收库管理员按本次ID清单物理清理关联记录并返回零残留查询结果，禁止删除其他工程数据。
 
 ## ④ 结果展示
 
-- `test_data/results/验收记录.xlsx`的AC01表逐文件登记：格式、井眼ID、文件ID、版本ID、输入点数、正式点数、MD范围、三列一致性、归属、重复后点数及判定。ID清单保存在同一表，不另建说明文档。
-- `test_data/results/AC/AC01/`保存批量导入列表、解析预览、正式版本及分页证据。每份证据文件名带井名和版本号；HAR从Network的“保存全部为HAR”取得。
-- 原始文件与正式测点分别通过“文件”和“实钻测斜”页面查询；清理完成后在AC01记录本次各类对象删除前后数量及管理员查询证据。
+执行完成后交付一份汇总工作簿、逐井正式轨道文件及导入原始证据。以下及后续各章的路径均为执行时实际保存位置；指南编写不生成测试结果。开始取证前在文件管理器创建表内父目录；同一轮沿用本目录，不同轮次须先保存旧轮次目录，禁止覆盖原件。
+
+共用工作簿用Calc打开或新建后“另存为→Excel 2007–365（.xlsx）”，保存到下表路径。各编号主表A～J列统一为：需求编号（本章ID）、用例编号（单次操作或事件ID）、工程路径（区块/井组/井/井眼及ID）、输入文件及版本（本次实际输入）、配置版本（生效参数记录）、预期结果（判据）、实际结果（实测值或错误）、判定（通过/不通过/未执行/证据不足）、证据相对路径（相对results的文件名及工作表/行号）、缺陷编号（失败项追踪号，无则留空）。数值明细使用下表指定的附表，不占用主表A～J列。
+
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 文件导入汇总表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC01主表及AC01文件明细表 | 明细每文件一行：格式=实际编码格式；井眼ID=正式归属；文件ID/版本ID=确认导入后的业务编号；输入/正式点数=源行数/正式测点数；最小/最大MD(m)=覆盖范围；MD/I/A最大差(m/°/°)=逐点比较最大绝对差；重复后新增数=第二次确认后增量；状态=已确认或仅预览 | 在“工程项目管理→文件→解析内容”取得预览行数；确认后在对应井眼实钻测斜版本页读取ID、点数、范围。Calc按MD对齐源表与正式下载表，逐列相减取MAX(ABS(差值))，填入明细并在AC01汇总各格式判定。仅预览的格式不填写正式版本ID。 |
+| 正式测点CSV | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC01/W000_formal.csv`至`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC01/W100_formal.csv` | MD(m)、井斜(°)、方位(°)为实际落库值；文件对应的版本ID在明细表登记 | 逐井打开本轮正式实钻版本，下载完整轨道表并按井名改为表列文件名。下载为Excel时保留原件，将数据页在Calc另存同名CSV，标注为格式转换件。 |
+| 截图及请求日志 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC01/batch_mapping.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC01/W000_parse.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC01/W000_versions.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC01/design_page_01.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC01/design_page_02.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC01/import.har` | 依次证明批量归属、字段映射、正式版本、两页原始方案；HAR保留URL、状态码、请求及响应、时间 | 对第6～9步相应页面用系统截图保存PNG；Network勾选保留日志，操作后“保存全部为HAR”，移除Cookie、Authorization、口令再保存。其他格式截图将W000_parse中的parse改为实际格式名，例如W000_witsml20。 |
+| 清理数量表及查询原文 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`的AC01清理表；`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC01/cleanup_counts.txt` | 对象类型、测试ID范围、删除前数、删除后残留数、查询时刻；残留数指实际记录，非隐藏数 | 全部测试结束后把本轮ID交验收库管理员；将其执行的限定本轮ID的查询文本及返回数量原样保存TXT，抄入清理表。未取得查询返回值时填未核实。 |
+
+主表应给出已确认文件数、归属正确数、各格式最大字段差、重复新增数与清理残留数，不以“上传成功”代替这些数值。后续各章统一采用上述工作簿保存方式；Network“复制响应”是选中本次业务请求→Response→复制响应→用文本编辑器另存UTF-8 JSON，保留原字段及URL/HTTP状态码，不手写一个成功响应。分页响应须逐页保存；分析表另外注明原字段到表头的映射。没有下载入口或响应缺字段时记录缺失，不把人工整理表写成系统自动导出。
 
 ## ⑤ 结果分析
 
@@ -65,14 +74,17 @@
 
 1. 在AC01同一W000井眼打开测斜导入，选择真北文件，导入方式完整导入，来源指北方向真北、单位m/deg、收敛角2°、井口0/0/0、MSL和高程0。点击“预览差异”，保存归一测点响应后取消确认，保持基线不变。
 2. 在同一井眼预览磁北文件，填磁北、磁偏角5°、收敛角2°；再预览英尺/弧度文件，填网格北、ft/rad。三次都只预览，不反复切换正式版本。
-3. 从Network保存三份预览返回的归算数值，按响应中的MD、井斜、方位、N/E/TVD列复制到AC02工作表，与独立坐标参考按MD匹配。若预览不提供完整坐标，使用本次W000下专用核对井眼确认这三份数据，各建一次；完成后保留至统一清理，不覆盖主井眼。
+3. 从Network保存三份预览返回的归算数值，按响应中的MD、井斜、方位、N/E/TVD列复制到AC02逐点表，与独立坐标参考按MD匹配。若预览不提供完整坐标，使用本次W000下专用核对井眼确认这三份数据，各建一次；完成后保留至统一清理，不覆盖主井眼。
 4. 在表中计算：位置差`SQRT((N实−N参)^2+(E实−E参)^2+(TVD实−TVD参)^2)`；角差`ABS(MOD(A实−A参+180;360)−180)`。换算后MD须覆盖0～2000 m且仍有2001点。
 5. 预览真北负例，清空收敛角且不提供投影坐标。记录拒绝信息与确认按钮状态；恢复2°后同一文件应可正常预览。禁止手填0°把缺失条件变成合法输入。
 
 ## ④ 结果展示
 
-- AC02工作表保存每个MD的来源基准、源单位、归一方位、归一坐标、参考坐标、位置差、角差及最大值。
-- `test_data/results/AC/AC02/`保存三组来源表单、归算输出、缺条件拒绝和恢复后预览证据；明确记录是否形成辅助版本。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 逐点归一对照表及数值汇总 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC02主表及AC02逐点表 | 逐点表每种来源每MD一行：来源=true/magnetic/feet_rad；原MD/角度单位=输入声明；归一MD/I/A=m/°/网格方位°；系统N/E/TVD与参考N/E/TVD(m)=同基准坐标；位置差(m)、环绕角差(°)=第4步公式；辅助版本ID=仅在实际确认时填 | 将三份预览响应的完整测点数组分别复制至Calc，与reference/W000_positions.csv按归一MD匹配，按第4步填公式并下拉全部2001点。按来源筛选，用MAX求位置差及角差，在AC02填匹配点数、最大差和拒绝/恢复结果。 |
+| 归算原始响应 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC02/true_preview.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC02/magnetic_preview.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC02/feet_rad_preview.json` | 原始测点、归一值、坐标及来源参数；没有的坐标字段标缺失 | 每次点预览后从Network复制本次响应保存；若改用专用核对井眼正式下载，再保存为同目录true_formal.csv、magnetic_formal.csv、feet_rad_formal.csv，并在表中指明替代证据和版本。 |
+| 来源及拒绝证据PNG | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC02/true_source.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC02/magnetic_source.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC02/feet_rad_source.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC02/missing_convergence.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC02/restored_convergence.png` | 来源截图包含单位/北向/收敛角；负例截图包含错误全文、按钮状态；恢复截图含2°及成功预览 | 依次在来源表单、清空收敛角后的预览、恢复后的预览截图保存；表中登记与哪份JSON同一次操作。 |
 
 ## ⑤ 结果分析
 
@@ -94,15 +106,18 @@
 ## ③ 实操方法
 
 1. 在“工程项目管理”选W000主井眼，打开AC01记录的基线版本，确认最小曲率、网格北、m/deg、原点0/0/0及MSL。下载该版本完整轨道表，存为`test_data/results/AC/AC03/W000_system.csv`。
-2. 用Calc打开系统表和独立参考，按MD升序；各应2001行、无重复键。将系统N/E/TVD置于B～D列，参考置于E～G列，A列为共同MD，H2输入`=SQRT((B2-E2)^2+(C2-F2)^2+(D2-G2)^2)`并填充至H2002。用`=MAX(H2:H2002)`取得最大误差，筛选H>0.01取得超限点。
+2. 用Calc打开系统表和独立参考，按MD升序；各应2001行、无重复键。在AC03逐点表中将系统N/E/TVD置于B～D列，参考置于E～G列，A列为共同MD，H2输入`=SQRT((B2-E2)^2+(C2-F2)^2+(D2-G2)^2)`并填充至H2002。用`=MAX(H2:H2002)`取得最大误差，筛选H>0.01取得超限点。
 3. 抽核MD0、1、1000、2000及网格方位跨0°前后点，确认没有方向跳变。按独立公式复算一个区间：`β=acos(cosI1 cosI2+sinI1 sinI2 cos(A2−A1))`，输入三角函数前转弧度；`RF=2 tan(β/2)/β`，β趋0时RF=1；三个增量分别为`ΔMD/2×RF×(sinI1 cosA1+sinI2 cosA2)`、对应sinA项、对应cosI项。比较的是完整精度导出值。
 4. 从参考提供方取得W000逐点商业参考，同时取得软件版本、插值方法、单位、井口、深度基准、北向及源输入校验和；写入AC03表的参考信息区。导入商业参考CSV，重复第2步，以0.1 m作限值。参考为空或基准不一致时登记证据不足，不填0误差。
 5. 将逐点比较表和最大误差保存到AC03，引用下载文件及两个参考来源。无需再次导入原始测斜。
 
 ## ④ 结果展示
 
-- AC03表保存`MD、系统N/E/TVD、参考N/E/TVD、位置差、参考类型、限值、是否超限`；表头记录井眼、版本和计算方法。
-- `test_data/results/AC/AC03/`保存系统原始导出、商业参考原件和来源信息、参数页面证据；最大误差可回溯到具体MD。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 正式轨迹原件及参数截图 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC03/W000_system.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC03/W000_parameters.png` | CSV为MD(m)、N/E/TVD(m)完整精度坐标；截图为井眼、版本、最小曲率、单位、北向及原点 | 第1步在基线版本页下载完整轨道，保留原件；同页来源/计算参数截图。若原生格式非CSV，先保留下载原名，再在Calc转换CSV，不四舍五入。 |
+| 独立逐点误差表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC03主表、AC03逐点表 | 附表A=MD；B～D=系统N/E/TVD；E～G=独立参考N/E/TVD；H=三维位置差(m)；I=限值0.01 m；J=H>I；主表记录最大误差、对应MD、超限点数、匹配点数 | 按第2步在AC03逐点表写H列公式，下拉至2002行；MAX(H2:H2002)取最大值，筛选H等于最大值取MD，COUNTIF(H2:H2002;">0.01")取超限数。保存工作簿即可拿到可复算数值。 |
+| 商业参考及独立对标表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC03/commercial_positions.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC03/commercial_source.txt`；工作簿AC03商业对照表 | CSV为提供方同MD坐标；TXT为软件/版本、插值、单位、原点、北向、输入校验和及提供方；对照列与逐点表相同，限值0.1 m | 由参考提供方交付原件，保存原始来源说明；Calc按MD对齐后复用位置差公式，在主表单列商业最大差及超限数。没有参考时不生成填零CSV，主表记证据不足。 |
 
 ## ⑤ 结果分析
 
@@ -131,8 +146,11 @@
 
 ## ④ 结果展示
 
-- AC04表记录`父版、新版、变化MD、原井斜、新井斜、总点数、重算起止MD、旧版仍可读、刷新一致、主井眼未变`。
-- `test_data/results/AC/AC04/`保留差异预览、两版导出及版本来源页面；MD999、1000、1001、2000的对照列置于AC04表。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 两版轨迹及差异响应 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC04/parent.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC04/revised.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC04/revision_preview.json` | CSV含MD/I/A及N/E/TVD；JSON为修订点、父版本和重算范围的原始返回 | 在复测核对井眼分别打开父版/新版下载，重命名parent/revised；确定导入前从Network复制预览响应。版本ID在AC04表关联，不用主井眼版本替代。 |
+| 源测量及坐标差异表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC04主表及AC04差异表 | 每MD一行：父/新版ID、父/新I/A、ΔI/ΔA(°)、父/新N/E/TVD(m)、三维差(m)、源测量是否变化；摘要记录总点数、首个/末个坐标变化MD、旧版可读/刷新一致/主井未变 | Calc按MD合并两CSV，相减并筛选非零；独立列出MD999、1000、1001、2000四行。源测量变化数用COUNTIF统计，应只有一处；重算范围同时对照预览响应，不能仅凭非零差推断重算执行范围。 |
+| 版本持久化截图 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC04/version_sources.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC04/revised_after_refresh.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC04/main_baseline.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC04/no_change_preview.png` | 含父子关系、来源及修订原因、刷新后值、主井基线版本/MD、再次预览无变化结果 | 第4～5步分别截图；在主表填写各截图对应版本和检查结果。 |
 
 ## ⑤ 结果分析
 
@@ -163,8 +181,12 @@
 
 ## ④ 结果展示
 
-- AC05表保存`任务号、参考/邻井版本、方法、步长、状态、最近距离、两井MD、最小SF及其MD、参考距离、误差、判定`。
-- `test_data/results/AC/AC05/`保存方法明细响应、150条方法核对记录、几何算例输出和圆柱图PNG。图形由页面“导出当前图形PNG”或图内下载按钮取得；无按钮时用浏览器截图并登记导出入口缺失。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 扫描原始响应 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/W000_50_step1.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/W000_50_step0p5.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/W000_50_step2.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/W089_W100.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/W090_W099.json` | 含任务号、输入版本、扫描配置、逐井逐方法状态与距离/SF/双井MD；无交点保留原状态而非0 | 每次任务完成后在防碰详情逐页读取全部邻井，Network复制结果响应。分页时文件名在扩展名前加_page001、_page002，直到总数覆盖50井；单方法任务另存W000_50_closest.json、_normal_plane.json、_horizontal_plane.json。 |
+| 方法及几何对照表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC05主表、AC05方法明细、AC05几何对照 | 关联键=任务+参考井版本+邻井版本+方法+步长；状态=完成/无交点/失败；D(m)=该方法最近距；MD本/邻(m)=D对应位置；SF最小及其双MD=另一独立极小位置；参考D/误差(m)=几何或商业参考对照 | 将响应逐井数组展开，再把每井三方法展开成3行，用Calc录入原字段映射。1 m主任务应150行；按井对取有效D的MIN与综合D核对。几何表填理论3 m、30 m及双MD37/42，商业参考仅在提供方交付后填，误差用ABS(系统D−参考D)。摘要给出方法总数、缺行数、最大几何/商业误差。 |
+| 绕行圆柱原图及联动证据 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/cylinder.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/cylinder_W001_hidden.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/cylinder_selected_3d.png` | 圆柱图含50井图例、角度/径向/MD刻度；后两图对应隐藏及同一双井MD连线 | 在图内下载或“导出当前图形PNG”保存第一图；操作图例和选点后分别截图。无导出入口时第一图也截图，并在主表写明缺失。 |
+| 商业距离参考原件 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/commercial_distances.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/commercial_source.txt` | 同井对/方法/步长/版本的D与双MD；说明插值和软件版本 | 从外部参考提供方取得并原样保存，按关联键加入AC05几何对照；无交点留空且保留状态，不生成伪参考数值。 |
 
 ## ⑤ 结果分析
 
@@ -187,15 +209,19 @@
 ## ③ 实操方法
 
 1. 打开AC01保存的基线配置，确认半径方法为误差椭球长半轴、SF组合为半径直接相加、k1、井径和余量0；打开W090/W099正式版本，确认协方差参数一致。
-2. 在防碰评价选择这两井，三项扫描1 m，保存并执行。Network响应按同一profile位置取得D、两井半径和SF；AC06列B～E依次填D、r1、r2、k，F2输入`=B2/(E2*(C2+D2))`，G列填系统SF，H2输入`=ABS(F2-G2)`。
+2. 在防碰评价选择这两井，三项扫描1 m，保存并执行。Network响应按同一profile位置取得D、两井半径和SF；AC06公式表列B～E依次填D、r1、r2、k，F2输入`=B2/(E2*(C2+D2))`，G列填系统SF，H2输入`=ABS(F2-G2)`。
 3. 将k改2保存，回读配置、重新扫描同一井对，检查D与半径未变、SF减半。不能拿上一次缓存结果当本次结果。恢复k1。
 4. 保存W000与W002当前版本参数。在工具参数核对页面选择ISCWSA工具误差模型，使用界面提供的完整默认误差项，记录每项幅值和单位；形成独立参数版本后重新扫描。再用简化模型相同轨迹扫描。比较两次实际模型标识、半径和SF，不预设两种模型结果应相等。页面不能形成或选择不同参数版本时登记配置链路缺失，不改数据库绕过。
 5. 在输入框尝试k0、负误差幅值及NaN，记录输入阻止或保存拒绝；刷新确认原有效参数未被覆盖。恢复AC01验收配置，记录恢复后的配置版本；不向界面备注写测试过程。
 
 ## ④ 结果展示
 
-- AC06表记录`井对、轨迹版本、误差模型、半径算法、位置MD、D、r1、r2、k、公式值、系统值、差值、配置版本`。
-- `test_data/results/AC/AC06/`保存参数回读、三次有效扫描、模型版本及非法参数拒绝证据；原始profile供公式回溯。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 模型配置及同位置剖面响应 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC06/model_k1.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC06/model_k2.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC06/profile_k1.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC06/profile_k2.json` | 模型ID/版本、协方差(m²)、半径定义、k；剖面为同一双井位置的D/r1/r2(m)、SF与双MD | 参数保存后刷新，从Network复制回读响应；每个k完成扫描后复制剖面响应。必须有同位置半径，只有全局最小D和最小SF时标证据不齐。 |
+| SF公式复核表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC06主表及AC06公式表 | A=本井MD，B=D(m)，C=r1(m)，D=r2(m)，E=k，F=复算SF，G=系统SF，H=绝对差；附模型版本和邻井MD | 用Calc录入同位置数据，F2输入=B2/(E2*(C2+D2))，H2输入=ABS(F2-G2)，逐行下拉。主表列k=1/k=2系统SF、复算SF、最大差、配置回读是否一致，不将示例5/2.5填为实测值。 |
+| ISCWSA/简化模型切换原件及对照 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC06/iscwsa_model.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC06/iscwsa_profile.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC06/simplified_model.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC06/simplified_profile.json`；工作簿AC06模型表 | 模型ID/版本、逐误差项幅值/单位、半径定义、输入轨迹版本、同MD半径/SF；两模型结果不要求相同 | 第4步每次保存参数版本并回读，Network复制模型与扫描剖面响应；Calc按同井对/同MD列两版模型ID、半径和SF，检查实际切换链路和来源。入口缺失或模型ID未变时登记失败，不造参数版本。 |
+| 参数拒绝与恢复PNG | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC06/negative_error.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC06/nonfinite_error.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC06/invalid_k.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC06/model_restored.png` | 参数值、校验全文、保存按钮状态以及最终恢复k=1的配置 | 对第③节所列非法配置逐次截图；恢复后刷新截图并核对回读。 |
 
 ## ⑤ 结果分析
 
@@ -225,8 +251,11 @@
 
 ## ④ 结果展示
 
-- AC07表保存`邻井、D、SF、红/橙/黄阈值、中心距门槛、SF等级、距离等级、系统最终等级、预期等级、配置版本`。
-- `test_data/results/AC/AC07/`保存9井结果、配置修改前后回读及倒置输入拒绝证据。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 边界分级对照表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC07主表及AC07边界表 | 每井对/配置一行：邻井、D(m)、SF、SF各门槛、中心距门槛(m)、预期等级、实际等级、触发指标、是否一致；触发指标区分SF、D或两者 | 从W090与各边界邻井详情复制实际D/SF/级别；将参数回读门槛填入表，按③节边界含等号规则写Calc IF判定预期等级，与系统等级逐行比较；主表给出默认/自定义/中心距单独触发的样本数及不一致数。 |
+| 分级及配置响应 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC07/default_results.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC07/custom_results.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC07/distance5_results.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC07/distance4p9_results.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC07/thresholds.json` | 原始每井D/SF/等级/触发原因及生效阈值版本；分页命名加_page001起 | 在默认/自定义及中心距5 m、4.9 m各工况完成后，Network分别复制逐井分级响应；保存前后参数回读响应分别在thresholds文件名前加before_、after_，主表指明与结果任务对应关系。 |
+| 非法门槛及恢复截图 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC07/invalid_thresholds.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC07/default_restored.png` | 倒置门槛拒绝全文及最终恢复配置 | 在参数表单执行③节负例后截图；恢复默认、刷新再截图。不以人工配色代替实际分级响应。 |
 
 ## ⑤ 结果分析
 
@@ -256,8 +285,11 @@
 
 ## ④ 结果展示
 
-- AC08表按栏目记录`操作、起始选择、结束选择、两井MD、隐藏井、联动视图、预期响应、实际响应、文字重叠位置、判定`。
-- `test_data/results/AC/AC08/`保存每栏目操作前后证据及导出PNG，文件名注明栏目、分辨率、操作序号；缺结果或缺入口单列。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 各栏目联动操作录屏 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC08/anticollision_link.mp4`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC08/planning_link.mp4`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC08/prediction_link.mp4`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC08/dashboard_link.mp4` | 录屏同时包含操作动作与同栏目2D/3D响应；需能辨认井名、图例、选点MD、相机变化及其他栏目保持独立 | 用操作系统录屏框住本栏目全部图，依次执行旋转、缩放、平移、显示/隐藏、聚焦和选点后停止保存；系统输出MOV/WebM时保留实际扩展名并在表登记，不仅修改扩展名。 |
+| 联动及重叠检查表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC08主表及AC08交互表 | 栏目、分辨率(px)、动作、操作起止视频秒、源图/目标图、选择井/双MD、前后可见性、预期/实际响应、文字重叠位置；未支持动作单列 | 播放四份录屏逐动作登记时间区间，对照2D/3D同一MD与井对；两分辨率逐图检查，汇总动作总数、联动失败数、重叠处数。导图不能替代交互证据。 |
+| 两分辨率静态图 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC08/anticollision_1920x1080.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC08/anticollision_1366x768.png` | 全图文字、图例、刻度及选点标记；规划/预测/大屏同样取图 | 用浏览器窗口设定③节分辨率截图；其他栏目将文件名前缀替换为planning、prediction、dashboard。图内PNG下载另存前缀_export.png，不能代替完整界面截图。 |
 
 ## ⑤ 结果分析
 
@@ -285,8 +317,12 @@
 
 ## ④ 结果展示
 
-- `test_data/results/AC/AC09/`保存状态Excel/PDF、日报Excel/PDF及四类图形原件。
-- AC09表列`任务、文件、格式、页/表数、邻井数、关键字段、页面值、导出值、差异、是否漏行/重叠、判定`；通过下载记录追溯导出时间。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 系统防碰状态报表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC09/status.xlsx`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC09/status.pdf` | 工程/井眼、任务/版本、报告时间、方法/步长/阈值；各邻井D(m)、SF、对应双MD(m)、等级。以文件实际字段为准，缺列记缺失 | 在同一已完成任务点“导出→防碰状态报表Excel/PDF”，浏览器下载完成后移至此路径；保留系统内容，不人工补列冒充原生字段。 |
+| 系统当日日报及边界报表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC09/daily.xlsx`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC09/daily.pdf`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC09/boundary_status.xlsx` | 日报须有日期范围/工程范围/任务记录；边界报表须保留各等级原色与数值 | “导出→当日防碰日报Excel/PDF”；再打开AC07边界任务导出状态Excel，命名boundary_status。日期范围和任务号在AC09表登记。 |
+| 四种图形PNG | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC09/trajectory_3d.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC09/sf_curve.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC09/scan_2d.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC09/cylinder.png` | 轨迹/风险井段及连线；SF—MD；扫描双井MD/距离；绕行圆柱图例/刻度。须保留井名、单位及当前可见性 | 在对应图中用图内下载或“导出当前图形PNG”；没入口只另存同名_screenshot.png并记录导出缺失，不能将截图当原生图形导出。 |
+| 导出字段核对表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC09主表及AC09字段表 | 每文件/任务/邻井/字段一行：文件页或单元格、页面值、导出值、数值差、缺失/重叠；摘要为总邻井数、漏行数、最大D/SF差、打不开文件数 | 分别用Calc和PDF阅读器打开原件；从页面详情抄同一任务值，Calc对数值相减并按井ID核对数量；日报按实际日期对历史任务逐一勾稽。 |
 
 ## ⑤ 结果分析
 
@@ -314,8 +350,11 @@
 
 ## ④ 结果展示
 
-- AC10表列`工况、总井数、邻井数、最低单井点数、提交井数、返回井数、三方法状态数、耗时、峰值内存、错误数、判定`。
-- `test_data/results/AC/AC10/`保存邻井选择、请求响应、任务历史及资源记录；本章不额外执行算法脚本。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 两规模请求/结果日志 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC10/50_neighbors.har`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC10/100_neighbors.har`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC10/50_history.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC10/100_history.png` | HAR含提交的井ID、输入版本、任务及所有分页结果；历史截图含起止/终态。过滤井保留过滤依据 | 每种规模单独清空Network并保留日志，提交至终态后翻全部结果分页再保存脱敏HAR；历史页截图保存，不仅保留请求成功码。 |
+| 逐井规模对账与统计 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC10主表及AC10井表 | 每规模每邻井一行：输入ID/点数/版本、返回ID、三方法状态、过滤依据；主表给邻井50/100、总井51/101、方法150/300、缺井/失败数、端到端秒和资源峰值 | 从HAR请求展开ID列表，与返回逐井方法按ID匹配；点数取AC01正式版本。任务结束减开始得到耗时，按方法状态COUNTIF计数，缺井不得算完成。 |
+| 压力期间操作与资源证据 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC10/scale_interaction.mp4`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC10/resources.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC10/resource_monitor.png` | 录屏含分页、详情、2D/3D切换及资源监视；CSV列采样UTC、组件/PID、RSS(bytes)、CPU(%)、来源截图/视频秒 | 打开操作系统资源监视器定位本项目服务和页面进程，录屏覆盖两次任务；固定1 s刷新并逐秒将读数录入Calc，另存resources.csv。RSS单位MiB时乘1048576，峰值取MAX并注明是1 s采样峰值；缺采样时填未测，不猜峰值。 |
 
 ## ⑤ 结果分析
 
@@ -337,15 +376,26 @@
 ## ③ 实操方法
 
 1. 按IO01建立W000增量连接器，先暂停源。防碰页选择50邻井、三项扫描1 m，保存；启用工程自动化总控及防碰阶段，记录轮询、刷新和运行并发配置，不降低业务约束。
-2. 开始Performance记录与屏幕录制，源每10 s发送一条，发前30条。每次从连接器运行记录取得实际到达时间t0；从自动防碰结果取得提交时间t1，画面首次显示该版本/MD的时刻t2。两者分别计算，不能用按钮点击时间代替到达时间。
+2. 先在独立终端显示UTC毫秒时钟，录屏范围同时包含这个小终端和业务页面。以下命令只供执行验收时运行，结束按Ctrl+C：
+
+   ```bash
+   cd '/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system'
+   python3 -u -c 'import time; exec("while True:\n print(\"\\rUTC epoch ms=\"+str(time.time_ns()//1000000),end=\"\",flush=True)\n time.sleep(0.05)")'
+   ```
+
+   录屏至少60 fps并记录实际帧率；时钟约50 ms刷新误差加一帧间隔必须计入判定不确定度。开始Performance记录与屏幕录制，源每10 s发送一条，发前30条。每次从连接器运行记录取得实际到达时间t0；从自动防碰结果取得提交时间t1，画面首次显示该版本/MD的时刻t2。两者分别计算，不能用按钮点击时间代替到达时间。
 3. 若系统提供`DATA_RECEIVED_TO_RESULT_COMMIT`计时，核对其起点、终点、完整标志及关联事件；无起点或只有算法耗时时记录缺失，不自行填全网刷新耗时。
 4. 停源，只将邻井选择改为W002并保存，继续后30条。保持配置，按同一口径记录。源事件间隔10 s保证前一轮能够单独对应，不把未完成事件覆盖当成功。
 5. 分别统计每组30次从数据到达到结果提交、到页面可见的最大值、P50/P95、超限数及无对应结果数。结束后停源，恢复50邻井；保存此时主井MD2060，后续接入从下一有效MD继续。
 
 ## ④ 结果展示
 
-- AC11表列`事件序号、MD、接入记录、输入版本、任务号、邻井数、t0、t1、t2、到提交秒、到可见秒、限值、计时完整、判定`。
-- `test_data/results/AC/AC11/`保存源账本、自动任务计时、Performance与录屏；每个时间点均有可追溯来源。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 原始任务计时及页面时序 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC11/events.har`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC11/refresh_trace.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC11/refresh.mp4`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC11/source.jsonl` | HAR含接入与自动结果完整计时；trace含页面时间线；录屏含MD/版本首次可见；源账本为源端发送时间，只作事件关联 | 第2步Network保留日志，Performance开始→发送60事件→停止→保存性能分析为trace；录屏前显示UTC毫秒时钟并与性能记录对齐，记录偏差。源账本复制本次发送程序实际输出至source.jsonl，注明原路径；未产生日志则如实缺失。 |
+| 逐事件刷新表及统计 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC11主表及AC11时序表 | 序号/MD/源ID、接入记录/版本/任务ID、邻井数；t0=接收UTC ms、t1=结果提交UTC ms、t2=画面可见UTC ms；提交秒/可见秒；时间基准偏差、精度、完整标志；原始计时域=DATA_RECEIVED_TO_RESULT_COMMIT | 从响应取t0/t1及关联ID；逐帧回放录屏找该MD/版本首次可见，以UTC时钟及trace换算t2，并登记视频秒/trace区间。Calc计算(t1−t0)/1000及(t2−t0)/1000；两组各30行分别用MAX、MEDIAN、排序第29项取P95，COUNTIF计超限，并列缺失/无结果数。缺时点留空，不能填0。 |
+
+报告从AC11主表取得两组最大值、P50/P95、超限数与完整样本数；t2精度或时钟偏差无法支持限值判断时，页面可见指标判证据不足。
 
 ## ⑤ 结果分析
 
@@ -375,8 +425,11 @@
 
 ## ④ 结果展示
 
-- AC12表逐事件记录`井眼、来源、类型、前后等级、触发条件实际值/阈值、事件ID、t级变、t窗、t声、延迟、通知状态、处理状态、任务号、解决时间`。
-- `test_data/results/AC/AC12/`保存含声音录屏、事件响应、已阅前后、自动处理跳转证据。没有音频只能判弹窗，不能判声音通过。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 含系统音频录屏 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/alarm_single.mp4`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/alarm_multi.mp4` | 包含UTC毫秒时钟、等级变化、弹窗全文、井眼、首次报警声及多井切换；单井/多井分别取证 | 先按AC11第2步显示UTC毫秒时钟；在允许录制系统输出音频的录屏工具选择系统音频并先试录试听；执行③节后保存，记录实际格式。只有麦克风或无音轨时登记声音证据不足，不能由“声音已开启”文字判发声。 |
+| 事件及自动处理原始响应/截图 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/events.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/processing.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/before_read.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/after_read.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/queued.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/completed_result.png` | 事件ID、三类告警、实际条件/阈值、动作、来源、通知状态；处理任务/状态/结果/完成时间独立于已阅 | 告警记录按本次井眼过滤，Network复制全部事件分页，分页文件加_page001起；点已阅前后及刷新后截图（刷新图加_after_refresh）；点处理/查看后取处理响应及排队/结果方案截图。 |
+| 告警延迟及多井对账表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC12主表及AC12事件表 | 每事件一行：井眼、来源、类型、前后等级、实际值/门槛、动作、t级变/t窗/t声(UTC ms)、弹窗/声音延迟(s)、通知/处理状态、任务/场景来源事件ID、解决时间；增加视频文件/秒、时钟误差 | t级变从评价提交/事件响应取得；回放视频取t窗及音轨首次发声t声，统一UTC后以(t窗−t级变)/1000和(t声−t级变)/1000计算。按2/3/5井分别核对预期井ID与事件数，主表列最大延迟、>1 s数、漏井数、三类型覆盖与重复提交阻止结果。延迟加上时钟刷新/录屏取帧/跨机时钟误差仍≤1 s才可判达标，误差跨过1 s界限时记证据不足。 |
 
 ## ⑤ 结果分析
 
@@ -405,8 +458,11 @@
 
 ## ④ 结果展示
 
-- AC13表列`硬件、井数、操作、轮次、持续秒、帧数、平均fps、P95帧耗时、卡顿区间、剖视、视图恢复、判定`。
-- `test_data/results/AC/AC13/`保存3轮Performance原件及保存前后证据；每份记录注明操作区间。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 原始浏览器性能文件 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC13/rotate_r1_trace.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC13/zoom_r1_trace.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC13/pan_r1_trace.json` | 每份包含20 s活动区间的逐帧事件；r1为第1轮，r2/r3同命名，共9份；实际导出.json.gz时保留压缩扩展名 | Performance点开始，连续执行对应动作20 s后停止，点“保存性能分析”下载，逐操作逐轮命名。登记选中活动区间的起止时间，排除静止与加载段。 |
+| 逐帧明细及帧率统计 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC13主表、AC13帧表、AC13统计表 | 帧表：操作、轮次、trace路径、帧序号、帧起止(ms)、耗时(ms)、fps=1000/耗时；统计：活动秒、帧数、平均fps=1000×帧数/总帧耗时、P95帧耗时、连续>50 ms区间 | 用Performance加载每份trace，在Frames轨读取各帧duration录入Calc；工具能导出帧事件时使用实际导出值并注明字段。按动作/轮次排序耗时，取第CEILING(0.95×帧数;1)项为P95，连续>50 ms帧累加求卡顿时长。主表记录9组及最差组，不用视频帧率。 |
+| 硬件/剖视/保存截图 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC13/hardware.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC13/view_saved.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC13/view_reopened.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC13/section_0.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC13/section_45.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC13/section_90.png` | 硬件型号/内存/显卡；保存前后同任务、视角、隐藏井与剖面参数；三方位剖视 | 系统信息页截图；第4～5步操作后截图，在主表逐项写视角/缩放/隐藏/剖面恢复结果。空间剖切入口缺失单列，不补造图片。 |
 
 ## ⑤ 结果分析
 
@@ -435,8 +491,11 @@
 
 ## ④ 结果展示
 
-- AC14表引用IO02资源原件，追加`小时序号、最新源MD、正式MD、防碰任务、50井完成数、页面可见、交互/导出状态、错误、时间`。
-- `test_data/results/AC/AC14/`保存每小时功能记录与72 h对账结果；资源采样和源账本只保留IO02原件，使用相对路径引用。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 每小时业务心跳及72 h汇总 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC14主表及AC14小时表 | 每小时一行含h0/h72边界：UTC、源最新MD、正式MD/版本、任务号、50井完成/无交点/失败数、页面MD、交互/导出结果、异常与证据路径；摘要为正式持续小时、心跳缺次、任务缺失/失败、内存增长 | 按③节每小时打开对应页面，填实际值，不能事后默认全部正常；每6 h操作项写成功/错误。h72时按事件/版本与任务列表连接，统计源事件数、有正式版本数、有有效结果数及缺失数。 |
+| 自动任务分页及最后日报 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC14/tasks_page001.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC14/final_daily.xlsx`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC14/h00.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC14/h72.png` | JSON为本轮自动任务历史原始记录；Excel为结束当日日报；截图为起终版本/MD/任务状态 | 历史页筛本轮工程与时间，逐页Network复制响应，文件序号递增至末页；结束时用日报导出入口下载；每小时截图按h00～h72命名，6 h导出按report_h06.xlsx等保存。 |
+| 共用资源与源日志原件引用 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/resources.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/SOAK_本次实际日期时间_source.jsonl`；工作簿IO02内存表 | 同一轮RSS(bytes)、PID/出生时刻及源事件/phase；运行号替换为实际TEST_RUN，不能使用不同轮次 | 不再启动72 h运行；直接在AC14证据列引用IO02原路径与行号/时间区间。24 h及滑动增长取IO02内存表已计算值，在AC14列明引用窗口与组件。 |
 
 ## ⑤ 结果分析
 
@@ -465,8 +524,11 @@
 
 ## ④ 结果展示
 
-- AC15表列`交付物类别、实际文件、版本、校验和、安装步骤、预期、实际、缺失/报错、证据路径、判定`。
-- `test_data/results/AC/AC15/`保存交付清单记录、独立安装命令输出、浏览器业务结果及报表。交付原件不复制到其他项目。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 交付物及安装核对表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC15主表及AC15交付表 | 类别=源码/可执行/安装包/手册；实际绝对路径、文件名、版本、大小(bytes)、SHA-256、提供者；安装步骤/预期/实际、失败位置、服务地址/端口、重启后可读 | 对提供方实际文件在文件管理器查看属性；终端在本项目目录对单个文件运行shasum -a 256 '实际项目内路径'，将返回值复制表中；目录用提供方包件或文件清单校验，不编造单个目录哈希。按手册逐项登记。 |
+| 安装及启动日志TXT | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC15/install_terminal.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC15/restart_terminal.txt` | 原始命令、开始/结束时间、退出码、错误及服务启动状态；排除口令和密钥 | 独立验收环境执行手册命令后，终端选择本次完整输出→复制→文本编辑器保存UTF-8 TXT；每条另记退出码。安装含凭据时只保存脱敏副本。重启过程同法保存，不运行开发测试替代安装。 |
+| 浏览器业务及原生报表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC15/login.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC15/scan_result.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC15/after_restart.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC15/installed_status.xlsx`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC15/installed_status.pdf` | 登录工程、W000/W002三扫描结果、重启后同一持久任务，以及同任务报表 | 第3～5步截图；在安装实例已完成任务用状态报表Excel/PDF入口下载，主表登记安装包版本、任务ID与3种方法状态。报告给出交付缺项数、手册失败步骤数、业务/重启核对结果。 |
 
 ## ⑤ 结果分析
 

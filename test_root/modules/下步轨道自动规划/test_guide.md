@@ -29,9 +29,12 @@
 
 ## ④ 结果展示
 
-- PL01工作表逐例记录`用例、类型、起点版本、靶点、终端姿态、50邻井版本、约束、配置版本、作业ID、首次提交时间、终态、可行标记、停止原因、保存后历史可读、证据路径`。
-- `test_data/results/PL/PL01/用例编号/`保存正式页面导出的轨道CSV/WITSML/Excel、输入快照、脱敏HAR及结果证据；50个目录含成功与失败记录。
-- 同井重复阻止、结束后可提交、异井可并行、自动触发场景复用记录放在PL01表附加行，不计入场景样本数。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 50例首次提交明细与汇总 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，PL01主表及PL01用例表 | case_id、五类标签、起点/设计版本、目标N/E/TVD(m)/终端I/A(°)、邻井版本、约束及配置、作业ID、首次提交UTC、终态、可行标记、停止原因、刷新后历史可读；首次标记区分附加作业 | 提交前从cases50.csv与页面回读登记输入；结束后从结果和历史页填实际状态/ID，不把“成功HTTP”填为规划成功；汇总50例状态计数及每类10例覆盖数。 |
+| 每例系统导出文件 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/trajectory.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/trajectory.witsml`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/design.xlsx` | CSV/WITSML含MD/I/A及坐标、单位/北向；Excel为该任务工程设计报告及实际段参数/约束；缺字段另记 | 结果页依次点“导出→轨道表CSV/轨道WITSML/工程设计报告Excel”，移入本例目录。其余49例将BUILD-01替换为cases50.csv实际case_id，例如DROP-01；不按中文显示名猜ID。失败例不生成轨道文件。 |
+| 输入/结果响应、请求及历史截图 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/input.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/result.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/requests.har`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/trace.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/history.png` | input为实际提交请求体；result为终态响应含失败原因；HAR保留作业状态变化；trace为提交至可见；历史截图含ID/时间/版本 | Network选首次提交请求复制Request Payload保存input，终态复制响应保存result；翻历史刷新后截图，保存脱敏HAR；Performance停止后保存性能分析为trace。每例更换目录，不覆盖首次结果。 |
+| 防重复及自动场景复用截图 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/queued_blocked.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/running_blocked.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/finished_allowed.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/other_well_allowed.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/automatic_scene.json` | 同井排队/运行禁止、终态允许、异井可提交；自动场景响应关联触发事件和任务 | 第10步逐状态截图；第11步从自动任务输入/场景响应复制JSON，引用AC12对应事件。附加作业写PL01附加检查表，不并入50例。 |
 
 ## ⑤ 结果分析
 
@@ -61,8 +64,12 @@
 
 ## ④ 结果展示
 
-- PL02表列`用例、任务、冷/热、负载、进程并发、等待上限、各时点、计算秒数、排队秒数、网关秒数、可见秒数、状态、是否超10秒`。
-- 计时原件引用PL01相应用例目录；不重复生成一套运行结果。统计区给出样本50、最大值、P50/P95、超限/缺失数量。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 逐例耗时及统计表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，PL02主表及PL02计时表 | 用例/任务、负载/冷热、并发进程/等待上限；点击、接收、数值开始、最终核算结束、可见时点(ms)；计算/排队/网关/可见秒；终态、完整性、超10 s标志 | 引用PL01同一例响应的实际计时字段，另列原字段名/单位/范围；时间戳同基准后相减除1000。计算秒=最终核算结束−数值开始；排队=数值开始−服务器接收。点到可见从trace读取，不用算法内核耗时替代。 |
+| 原始时序证据引用 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/result.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/requests.har`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/trace.json` | 终态及计时范围、请求往返、浏览器点击/绘制；按实际case_id替换BUILD-01，50例各有索引 | 打开既有JSON/HAR，Performance“加载性能分析”打开trace，找到首次提交与结果可见，登记字段路径或时间线区间；不再提交任务。 |
+
+在PL02统计表按计算秒升序，完整50例时P50取第25/26项均值、P95取第48项，MAX求最大，COUNTIF(计算秒列;">10")计超限；同时列总样本50、有效计时数、超时数与缺计时数。缺失不补0、不从50例删除；不足50份完整计时不能宣称全样本时效达标。
 
 ## ⑤ 结果分析
 
@@ -93,8 +100,11 @@
 
 ## ④ 结果展示
 
-- PL03表逐例、逐段列`MD范围、段长、DLS最大值、Build最小/最大、Turn最小/最大、约束限值、是否通过`；每邻井追加`井/版本、方法状态、SF最小、中心距最小、对应MD、是否通过`。
-- 各例审计与PL01目录原轨迹关联；NO-SOLUTION及段长拒绝证据放`test_data/results/PL/PL03/`，含备选及残余违反量。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 区间及分段约束审计表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，PL03主表、PL03区间表、PL03段表 | 区间表每case相邻测点一行：起止MD、L(m)、起止I/A(°)、β(rad)、DLS/Build/Turn(°/30m)、各限值及超限标记；段表为段号/段型/累计长度(m)、长度上下限、是否通过 | 用Calc从PL01各例trajectory.csv取相邻点，按③节第2～3步公式下拉；段端点从design.xlsx/结果响应取。分别MAX/COUNTIF求各项最大/超限数，不以画面曲线判断。 |
+| 全邻井约束对照表及响应 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`的PL03邻井表；`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/BUILD-01_collision.json` | 每case每邻井每方法一行：版本、方法状态、最小SF/双MD、最小D(m)/双MD、限值1.5/5 m、是否缺算/超限；D和SF位置分列 | 历史打开相同结果→防碰设计，逐页Network复制扫描响应，文件前缀按实际case_id替换；展开50井三方法录入表。用AC06同位置数据复算最不利SF，主表汇总每例所有约束是否全部通过。 |
+| 无解/倒置负例原始输出 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/NO-SOLUTION_input.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/NO-SOLUTION_result.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/NO-SOLUTION_candidate.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/reversed_length.png` | 输入保留全部约束；输出含真实停止原因、违反项及残余量/单位；candidate仅表示有导出的备选轨迹，不代表可行 | 第6步复制实际请求及终态响应；系统确实给出备选且可下载时才保存candidate，否则在主表写无备选输出；段长601/600被拒时截图。 |
 
 ## ⑤ 结果分析
 
@@ -126,8 +136,11 @@
 
 ## ④ 结果展示
 
-- PL04表逐例保存`靶点、系统终点、独立终点、两种中靶误差、系统报告误差、0.5m判定`；BOX记录`类型、容差、方向、协方差、分布/算法、系统概率、参考概率、差值、证据是否完整`。
-- `test_data/results/PL/PL04/`保存BOX输入、输出报告及概率详情；点靶原始结果引用PL01各例目录。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 点靶逐例误差及独立积分表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，PL04主表、PL04点靶表、PL04积分表 | 点靶表每case：靶N/E/TVD、系统终点、独立终点(m)、系统终点到靶误差、独立终点到靶误差、独立对系统终点差(m)、系统报告误差及≤0.5 m判定；积分表保留每区间β/RF/ΔN/E/TVD | 取PL01 input.json靶点及trajectory.csv末行；从独立MD2000坐标按第2步逐区间累加，分别用SQRT三坐标差平方和计算。主表列最大实际误差及超0.5 m数；公式边界0.4999/0.5/0.5001另列“判定公式核对”，不计入50例结果。 |
+| 靶盒实际输入/输出及报告 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL04/BOX-01_input.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL04/BOX-01_result.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL04/BOX-01_design.xlsx`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL04/BOX-01_probability.png` | 输入为盒体类型、中心、三轴容差/方位；输出应有终点协方差(m²)、分布、概率方法/置信参数、中靶概率及适用区域 | 第4～5步Network复制实际请求/终态响应；结果导出工程设计Excel，概率详情截图。字段未提供时在主表逐项标缺失，不新增一个人工概率字段冒充系统输出。 |
+| 靶盒概率独立复核表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`的PL04概率表 | 盒体局部轴均值/上下界/σ(m)、协方差相关项、各轴区间概率、联合概率、系统概率、绝对差；概率取0～1无量纲，显示百分数须标明 | 满足对角独立条件时按第6步在Calc计算三轴CDF差并相乘；有相关项则保存提供方联合分布复算依据至同目录BOX-01_probability_reference.txt。概率原始字段或独立依据缺失时不填0差。 |
 
 ## ⑤ 结果分析
 
@@ -150,14 +163,17 @@
 
 1. 从PL01按case_id建立恰50行清单，核对每类10行、ID唯一、各有首次作业ID和终态。缺例先补记录与证据，不从分母删除。
 2. 逐例新增`首次返回可行、全部约束通过、中靶通过、成功`四列。仅在首次有实际轨迹、可行标记为真、PL03全部通过、PL04点靶通过时，成功填1，否则0。未收敛但可行须同样通过工程审计并单列其状态。
-3. 假定成功列为L2:L51，整体成功率`=SUM(L2:L51)/50`；按场景用`COUNTIFS`统计。另列失败、超时、无解、证据缺失及非法输入个数，不把快速失败当已完成成功。
+3. 按④的列布局，成功列为Q2:Q51，整体成功率`=SUM(Q2:Q51)/50`；按场景用`COUNTIFS`统计。另列失败、超时、无解、证据缺失及非法输入个数，不把快速失败当已完成成功。
 4. 在页面历史抽查五类首例及所有失败例，核对首次提交时间、目标、版本与证据文件；如需修复字段错误，冻结修订后的整套50例作为新轮次，保留原轮次，不挑选替换个例。
 5. 保存每类及整体分子/分母、比例与判定。PL02时效另列，不以成功率掩盖10 s超时，也不把求解器内部多个候选当多个用例。
 
 ## ④ 结果展示
 
-- PL05表含50行`case_id、类型、首次任务、可行、约束通过、中靶通过、成功0/1、未成功原因`；统计区含每类及总计的`总数、成功数、非成功数、成功率`。
-- 原证据直接引用PL01～PL04目录及单元格，不另执行测试生成一套报告。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 50例成功判定表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`的PL05表 | A～J为共用字段；K=case_id；L=类型；M=首次任务ID；N=首次返回可行(1/0)；O=全部约束通过(1/0)；P=点靶通过(1/0)；Q=成功(1/0)；R=未成功原因。可行必须有实际轨迹 | 从PL01用例表按case_id复制恰50例至第2～51行，按任务ID关联PL03约束和PL04误差判定，证据不全填0并说明原因；Q2输入=IF(AND(N2=1;O2=1;P2=1);1;0)，填充至Q51。原证据相对路径写入I列。 |
+| 分类型及整体数值汇总 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`的PL05统计表 | 每类/总计：样本数、成功数、非成功数、成功率、失败/超时/无解/证据缺失数；同例多原因需标记可重叠，原因计数不作样本数 | 在PL05表下方或统计附表用COUNTIF(L2:L51;"BUILD")取类别数，COUNTIFS(L2:L51;"BUILD";Q2:Q51;1)取类别成功数，其余类型替换标签；整体=SUM(Q2:Q51)/50，单元格设百分数。报告从这里取得实际x/50及百分比，≥48/50才满足96%。 |
+| 首轮证据索引 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/history.png`及同例input.json/result.json/trajectory.csv；工作簿PL03、PL04相应case行 | 索引须同时定位首次任务、工程审计、中靶复算；失败例无trajectory时保留终态原因 | 复核五类首例和全部失败例的历史时间/任务与输入一致，在I列写路径和附表行号；不新增一轮测试，也不拿后续成功替换首次失败。 |
 
 ## ⑤ 结果分析
 
@@ -187,8 +203,12 @@
 
 ## ④ 结果展示
 
-- PL06表保存`用例、任务、段号、段型、长度、井斜、方位、DLS、工具面定义/值、滑动比例、复合比例、两种进尺、导出字段完整性、回读差异、外部导入回执`。
-- `test_data/results/PL/PL06/`保存所选任务的文件原件及回执；已经在PL01保存的同一文件用路径引用，不重复生成。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 分段参数及比例复核表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，PL06主表及PL06分段表 | 每case/段一行：段型、MD起止/长度(m)、端点I/A(°)、DLS(°/30m)、工具面定义/值(°)、滑动/复合比例(0～1)、两类进尺(m)、比例和/长度差、回读差 | 从五类首个成功例的结果方案与design.xlsx取值，Calc计算比例和、两进尺之和减段长，并按第2步独立复核混合比例；起始工具面与沿段变化角分列。主表给出缺字段数、最大长度/比例差、回读点数及末点差。 |
+| 系统交换原件及PDF报告 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/trajectory.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/trajectory.witsml`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/design.xlsx`；`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/BUILD-01_design.pdf` | 轨迹含单位/北向、版本与分段参数；每类用其实际首个成功case_id替换BUILD-01 | 已有三种文件引用PL01原件，不重复导出；若页面提供工程设计PDF，下载命名如左；无入口则记录PDF导出缺失，不把打印网页称原生设计报告。 |
+| 本系统回读证据 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/BUILD-01_readback.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/BUILD-01_readback.png` | 交换核对井眼的设计版本、完整点数、末点、单位/北向及映射 | 在交换核对井眼导入CSV、预览WITSML，从Network保存返回并截图；Calc按MD将回读值与原CSV相减，最大差填PL06分段表/主表。每类例使用自己的文件名前缀。 |
+| 外部设计软件导入回执 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/BUILD-01_external_receipt.pdf`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL06/BUILD-01_external_import.png` | 软件名/版本、执行人/时间、导入文件名/SHA-256、单位/北向、点数、末点N/E/TVD、错误全文/警告 | 由提供方在现有软件真实导入后交回其签认回执及结果截图，实际为TXT/XLSX时保留原格式并在主表登记路径；本系统导出/回读不能生成这份回执，未收到即外部互操作证据不足。 |
 
 ## ⑤ 结果分析
 

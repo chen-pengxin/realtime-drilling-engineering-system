@@ -120,9 +120,13 @@
 
 ## ④ 结果展示
 
-- IO01表按接口列`连接器/井眼ID、协议、源文件、源点数、接收、解析、重复、隔离、新增、正式点数、MD范围、字段差、版本、心跳、物理设备/实际端点、判定`。
-- `test_data/results/IO/IO01/`保存配置回读、源账本/源表COUNT、正式轨道下载、运行日志及脱敏HAR；文件源工作副本位于`results/IO/live/`，SQLite位于`results/IO/source.sqlite`。
-- 无现场端点、无硬件或无对应入口逐项填未执行/不通过；不产生“全接口通过”占位结论。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 各协议接入汇总及字段对账 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，IO01主表及IO01对账表 | 每协议：连接器/井眼ID、实际传输方式/端点或设备、源点数、received/parsed/duplicate/isolated/record_count、正式点数/版本、MD范围；逐MD为源/正式I/A及差。record_count解释为本记录新增数，不能等同当前总点数 | 连接器详情→运行日志逐页取计数；正式实钻版本下载后Calc按MD对齐W000.csv逐行相减。主表填每接口正式点数、最大字段差、重复/隔离/新增计数及实际设备；计数若后端字段含义不同，登记原字段映射，不直接套名。 |
+| TCP源账本及其他源确认 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/tcp_baseline.jsonl`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/serial_sender.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/sqlite_count.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/sqlserver_count.txt` | JSONL每帧sequence、md、send_epoch_ms、bytes；TXT为实际发送字节或源表COUNT/MIN/MAX及采集时刻，不是业务ACK | TCP由第4步脚本自动写入；串口发送终端完整输出复制为serial_sender；源库COUNT/MIN/MAX查询文本与返回复制成两个count文件，先确认只查本次源库。 |
+| 系统正式轨道与分页日志 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/TCP_formal.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/TCP_runs_page001.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/TCP_config.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO01/TCP.har` | 正式MD/I/A及版本；日志含接收/解析/新增/去重/隔离、时间、错误；配置图含协议及字段映射，凭据遮盖 | 逐连接器在详情查看全部运行页，Network复制每页响应并递增页码；正式井眼下载完整轨道；配置刷新回读截图，HAR脱敏保存。其他协议把TCP替换为SERIAL、CSV、EXCEL、WITSML141、WITSML20、SQLITE、SQLSERVER。 |
+
+`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/live/CSV/survey.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/live/EXCEL/survey.xlsx`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/source.sqlite`是源端工作数据，可持续变化；报告应引用上表冻结的账本/下载/对账值，不把工作源当自动生成的验收结论。
 
 ## ⑤ 结果分析
 
@@ -271,9 +275,14 @@
 
 ## ④ 结果展示
 
-- IO02表按接口记录`运行号、起止UTC、预热、正式时长、源条数、正式条数、断流、重连、崩溃、功能失败、24h增长率、最大滑动增长、判定`。
-- `test_data/results/IO/IO02/`保存`本轮运行号_source.jsonl`、`resources.csv`及其他协议原始源账本；每小时功能检查在IO02工作表中逐项登记，AC14引用同一原件。
-- 日志从各连接器详情按100条一页读取至末页，记录分页总数、首末时间和连续事件范围，不只保存最后一屏。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 自动源端JSONL日志 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/SOAK_本次实际日期时间_source.jsonl` | 每协议/事件一行：protocol；event_id；md；phase=warmup/measured；source_started/finished_epoch_ms=源端尝试起止UTC ms；source_delivered=源端完成布尔；error=源错误类，不等于系统ACK | 第2步统一源脚本自动写；将文件名中的SOAK_本次实际日期时间替换为TEST_RUN实际值，例如SOAK_20261211_090000。源停止后在文本编辑器或Calc打开，筛phase=measured，按协议计数；原始失败行也保留。 |
+| 自动资源采样CSV | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/resources.csv` | utc_epoch_ms=UTC采样时刻；elapsed_s=脚本运行秒；component=组件；pid/birth=进程号/出生epoch秒；alive=身份仍有效；rss_bytes=本进程树RSS；error=退出/身份异常。不同组件进程树重叠时不能直接求和 | 第5步自动每60 s追加；运行前核对浏览器PID，结束后用Calc打开。断PID/birth、alive=0、空RSS必须保留并标中断；总RSS仅在有独立PID去重依据时统计，否则总增长证据不足。 |
+| 分页运行日志及正式下载 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/TCP_runs_page001.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/TCP_final.csv` | 全量日志为接入/错误/版本/任务链；final为结束时正式MD/I/A | 连接器详情每页100条，逐页Network复制响应至末页，文件页码递增；正式实钻下载完整版本。其他协议把TCP替换为实际协议名，与源日志protocol一致。 |
+| 运行、小时心跳及内存分析表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，IO02主表、IO02小时表、IO02内存表 | 主表每协议：运行号、正式t0/t1 UTC、时长(h)、源/正式数、断流/重连/崩溃/功能失败；小时表含h0～h72的MD/版本/任务及操作结果；内存表每组件/窗口含PID/birth、首末时刻/RSS、覆盖秒数、增长率及最大滑动值 | 每小时页面检查后填心跳；Calc筛资源到正式t0以后，按组件及同PID/birth匹配至少相隔86400 s的首末采样，算末RSS/首RSS−1，逐分钟滚动。正式时长=(t1−t0)/3600000；主表引用0～24/24～48/48～72 h及最大滑动24 h值，列缺采样/中断数。源/正式数由IO03对账回填。 |
+
+上述文件供AC14复用；源账本和资源数据不重跑、不重复复制。结果报告必须能从主表读取每协议实际持续小时数、每组件最大24 h增长百分比及功能失败数。
 
 ## ⑤ 结果分析
 
@@ -303,8 +312,12 @@
 
 ## ④ 结果展示
 
-- IO03表列`协议、运行号、源合法报文数、源唯一点数、到达合法报文、解析成功报文、正式一致事件、缺失、重复、错误值、完整率、解析率、判定`；异常行记录event_id/MD及证据位置。
-- `test_data/results/IO/IO03/`保存源—正式数据对账表和接收原始下载；连续运行原账本引用IO02，不重跑数据替代。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 逐事件源—正式对账表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，IO03主表、IO03事件表、IO03报文表 | 事件表：协议/运行号/event_id/MD、源I/A/时间、正式I/A/时间/版本、来源关联、缺失/重复/错误值/一致标记；报文表：报文ID、关联测点数、到达合法、解析成功，区分报文和点两个口径 | Calc导入IO02账本筛measured，按源ID+MD关联完整正式下载；源账本未存I/A时按序号关联increment26100.csv，并用实际TEST_START_MD恢复MD。逐行比值与来源，1/0标记；缺少event_id时用已登记MD及来源键，不编造ID。 |
+| 原始证据引用 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/SOAK_本次实际日期时间_source.jsonl`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/TCP_final.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/TCP_runs_page001.json` | 分别证明应到事件、正式落库值及合法报文接收/解析；运行号及协议替换为实际值，分页须取全 | 直接使用同一轮IO02原件，在事件/报文表写文件路径和行号或日志ID。需要双向ACK时另保存真实远端接收响应为`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO03/TCP_remote_ack.json`；未提供发送/ACK功能则不生成该文件。 |
+
+IO03主表逐接口列N源合法唯一事件、到达合法报文数、解析成功合法报文数、正式字段一致唯一事件数、缺失/重复/错误数。用COUNTIF汇总标记列；完整率=一致唯一事件/N，解析率=成功合法报文/到达合法报文，设置百分数至少3位小数。分子/分母同时保留；合法到达报文的独立证据缺失时不能只用点数推解析率，填证据不足。
 
 ## ⑤ 结果分析
 
@@ -333,8 +346,12 @@
 
 ## ④ 结果展示
 
-- IO04表列`协议、event_id/MD、接入记录、版本、任务、t0/t1/t2、到入库秒、到触发秒、主耗时、时钟偏差、计时范围、是否完整`；统计区列N、最大、P95、超2/5秒与缺失数。
-- `test_data/results/IO/IO04/`保存逐事件原始计时与自动任务关联证据；源账本引用IO02。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 逐事件原始计时及任务关联 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO04/TCP_timing_page001.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO04/TCP_tasks_page001.json` | 计时原字段及单位/范围；如persisted_and_calculated_at_epoch_ms、record_latency_p50_ms/p95、acceptance_evidence_complete均原样保留，不假设语义；任务响应为实际关联任务/入队时间 | 在IO02同轮连接器运行详情逐页打开含时序记录，Network复制原响应；自动任务列表按事件/版本过滤并取全页。协议名和页码按实际替换；没有逐记录计时输出记缺失，不据批次P95生成逐条样本。 |
+| 入库/触发逐记录及统计表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，IO04主表及IO04时序表 | 协议/事件/MD、接入记录/版本/任务；t0接收、t1事务提交、t2触发或入队(UTC ms)、字段来源/计时范围/时钟偏差；入库秒、触发秒、主耗时=max两段、完整标记 | 从原JSON实际字段映射t0/t1/t2，Calc分别算(t1−t0)/1000、(t2−t0)/1000及MAX；时点缺失留空。原“持久化及计算完成”字段若不能区分提交与触发，单列更长范围，不擅自拆时点。 |
+
+按协议汇总总事件数、有效计时数、缺时点数、最大主耗时、P95、超2 s/超5 s数；有效耗时升序后P95取第CEILING(0.95×n;1)项。报告中给出这些数值及缺失范围，源端发送UTC只引用IO02作传输参考，不替代t0。
 
 ## ⑤ 结果分析
 
@@ -364,8 +381,11 @@
 
 ## ④ 结果展示
 
-- IO05表列`协议、故障轮次、断开对象、t断、t恢复、t发现、重试时点、t连、断开至重连秒、恢复至重连秒、缺失事件、补拉条数、重复/丢失、其他接口状态、判定`。
-- `test_data/results/IO/IO05/`保存源端故障日志、状态录屏、系统重连记录和补拉前后轨道对账。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 故障源记录与重连原始证据 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/TCP_r1_fault.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/TCP_r1_runs.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/TCP_r1_reconnect.mp4` | fault为源操作命令/对象、断开/恢复UTC ms、缺失事件ID/MD；runs为发现/尝试/连接成功及系统措施；视频含连接器状态与UTC时钟 | 源端停止/恢复实际链路时将操作终端输出和时间复制TXT；Network复制故障至恢复全部运行记录；录屏覆盖正常→故障→恢复后新点。每协议r1/r2/r3分别保存，协议用IO01实际名。 |
+| 补拉前后正式数据 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/TCP_r1_before.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO05/TCP_r1_after.csv` | 同井眼故障前后MD/I/A、版本；只在支持历史回放时判补拉 | 故障前下载正式轨道，恢复且接入稳定后再次下载；对账源缺失区间3个事件，Calc按MD检查存在次数与值，TCP无历史能力时在表写不适用，不虚构补拉。 |
+| 3轮重连/补拉对照表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，IO05主表及IO05故障表 | 每协议/轮次：断开对象、t断/t恢复/t发现/各重试/t连(UTC ms)、断开至连/恢复至连(s)、缺失ID、应补/实补数、重复/丢失数、其他接口新MD及时间 | 从TXT与系统JSON映射时间，统一时钟后算(t连−t断)/1000及(t连−t恢复)/1000；将恢复后首次正常点关联任务。主表汇总每协议3次最大重连秒、超10 s次数、缺失/重复数及其他接口中断数。 |
 
 ## ⑤ 结果分析
 
@@ -416,8 +436,12 @@
 
 ## ④ 结果展示
 
-- IO06表每条记录`序号、原字段、预期类型、实际类型、隔离标记、系统措施、正式是否存在、后续正常点、确认前后状态、证据路径`；时间表列`事件、两源原时间、归一时间、偏差秒、边界、处理动作`。
-- `test_data/results/IO/IO06/`保存源原帧、4类隔离详情、正式轨道和时间对齐响应；归一前的源时间必须保留。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 源端原帧日志 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/quality_source.jsonl` | sequence=输入顺序；md=相对实际基准换算MD；expected=预期正常/异常类型；send_epoch_ms=发送UTC ms；raw=实际发送原文，包括缺项 | 第2步脚本自动写入，停止后直接打开原件；在IO06主表登记实际基准MD，不把文件预设2000当所有轮次当前值。 |
+| 四类隔离及已阅原始证据 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/duplicate.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/out_of_order.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/missing_field.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/invalid_value.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/before_read.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/after_read.png` | JSON为原始值、异常类型、井眼层级、隔离标记、系统措施、状态/时间；PNG为确认前后阅读状态 | 数据异常日志按连接器筛选，逐条点详情，Network复制对应响应；确认前后及刷新后截图（刷新图加_after_refresh）。异常只有列表无原值/措施时如实记录缺字段。 |
+| 正式轨道及隔离对账表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/formal_after_quality.csv`；`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`的IO06主表及IO06隔离表 | 7行记录：源序号/字段、预期/实际分类、隔离ID/标记/措施、正式出现次数、后续计算任务、确认前后状态 | 井眼下载正式轨道，按本轮7个MD及来源与源日志对账；重复事件以基线已有记录和来源ID区分，不能要求原合法2002消失。汇总3条合法新增、4条隔离、异常误入正式数、后续正常计算是否继续。 |
+| 多源时间原始响应与对齐表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/time_source_A.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/time_source_B.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO06/time_normalized.json`；工作簿IO06时间表 | 每同一事件：A/B原始时间及时区、归一UTC ms、系统时间偏差/措施、独立偏差(s)、预期边界、实际标注；0/0.5/1/1.001 s分组 | 在实际源端查询/日志复制两源查询文本、返回时间及其时区到TXT，系统详情Network取归一结果JSON；将毫秒epoch填Calc算ABS(A−B)/1000，与系统标注逐行比。仅有接收时间无法取得源时间时填证据不足，报告列错归一/漏标超界数。 |
 
 ## ⑤ 结果分析
 
@@ -458,8 +482,12 @@
 
 ## ④ 结果展示
 
-- IO07表记录`连接器、凭据方式、密文特征、两次密文是否不同、功能连接成功、页面/日志泄露、分页总数、追溯链、配置/有效留存天数、89/90/91天保留结果、实际观察时长、判定`。
-- `test_data/results/IO/IO07/`保存脱敏请求/响应、只读查询布尔结果、分页与清理作业证据，不保存真实口令、密钥、完整密文或包含凭据的HAR。
+| 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
+| --- | --- | --- | --- |
+| 密文特征只读查询及脱敏响应 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/credential_check.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/connector_redacted.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/credential_connection.png` | TXT仅connector_id、encrypted_prefix(1/0)、stored_length、两次密文是否不同(布尔)及查询时间；JSON为页面配置回读的脱敏副本；PNG为实际连接成功 | 第2步在授权MySQL客户端执行限定ID查询，复制SQL及这3列返回至TXT；管理员比较两次密文只回报布尔。Network回读去凭据后另存JSON，实际连接成功截图。不得保存完整密文/口令/连接串/密钥。 |
+| 125条以上分页日志及追溯链 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/runs_page001.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/runs_page002.json`；工作簿IO07追溯表 | JSON含真实页码/总数/记录；追溯表每源事件一行：源账本行、日志ID、连接器/井眼、计数、正式版本、计算任务/终态；成功/失败各5条 | 详情每页100条，Network复制第1、第2页，超过200继续递增；Calc合并并去重日志ID核对总数，随机源事件逐一反查填链，缺环留空登记。 |
+| 90天策略/清理作业原件 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/retention_policy.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/retention_before.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/retention_job.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO07/retention_after.txt` | policy为配置值/有效天数；before/after为限定本轮记录ID、created_time、距固定t0天数、是否存在；job为实际系统作业名/版本、执行时钟、起止/状态/删除数 | 配置保存并刷新后复制回读；验收库管理员按③节在独立副本运行同一清理作业，交付前后查询文本/返回及作业真实日志。配置90与1分两轮时文件名前加days90_、days1_。无实际作业输出则未执行，不能自编DELETE。 |
+| 加密、日志及留存核对表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，IO07主表及IO07留存表 | 凭据方式、特征/可用/泄露检查；分页总数/链完整数/越权数；每轮t0 UTC、配置/有效天数、89/精确90/91天记录ID、前后存在(1/0)、观察时长/副本模拟标记 | 从上面原件填表；主表给泄露命中数、追溯缺环数、边界保留不一致数及实际观察天数。实际保存90天与日期边界策略试验分别判定；未具备记录不写90天通过。 |
 
 ## ⑤ 结果分析
 
