@@ -131,5 +131,20 @@
       "scan_block": 645977,
       "scan_block_summary": 540542
     }
+  },
+  "browser_followup": {
+    "目录保留核验": "此前已通过可见浏览器核对F/G目录及井数",
+    "再规划页面": "此前页面可打开，但F51数据加载出现接口超时",
+    "最新复核": "会话过期，浏览器跳转登录页，未继续操作业务数据",
+    "限制": "本轮界面回归未完整通过；正式再规划接口求解另存逐井实际响应"
+  },
+  "scratch_space_cleanup": {
+    "inactive_november_java_builds": 64,
+    "reclaimed_java_build_bytes": 6317508415,
+    "inactive_cold_scan_test_cache": ".local-runtime/standards-20261205/cold-scan-final.sqlite3",
+    "reclaimed_test_cache_bytes": 49982390272,
+    "business_inputs_modified": false,
+    "additional_inactive_java_builds": 169,
+    "additional_reclaimed_java_build_bytes": 16724299109
   }
 }

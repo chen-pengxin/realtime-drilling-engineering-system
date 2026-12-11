@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "label": "逐值回读",
+      "chunk_id": "ed33c5",
+      "wall_time_seconds": 0.07781475,
+      "exit_code": 0,
+      "original_token_count": 318,
+      "output": "{\n  \"passed\": true,\n  \"wells\": 457,\n  \"current_drilling_wells\": 52,\n  \"verified_detail_cells\": 12339,\n  \"template_headers_equal\": true,\n  \"template_sha256_unchanged\": true,\n  \"blank_X_preserved\": true,\n  \"all_current_drilling_submitted\": true,\n  \"all_solver_inputs_current\": true,\n  \"accepted_solver_runs\": 50,\n  \"rejected_or_failed_calls\": 2,\n  \"states\": {\n    \"正钻井\": 52,\n    \"已钻井\": 400,\n    \"设计井\": 5\n  },\n  \"solve_verdicts\": {\n    \"可行\": 6,\n    \"超时，未判定\": 32,\n    \"不适用\": 405,\n    \"可行（未收敛）\": 11,\n    \"未找到可行解\": 1,\n    \"调用失败，未判定\": 2\n  },\n  \"constraint_summary\": [\n    {\n      \"row\": 461,\n      \"label\": \"设计轨道是否符合狗腿度约束要求（最高6°/30m）？\",\n      \"maximum\": 5.500000000000004,\n      \"result\": \"全部满足\"\n    },\n    {\n      \"row\": 462,\n      \"label\": \"是否满足方位角变化率要求（最高6°/30m）？\",\n      \"maximum\": 5.656823122478162,\n      \"result\": \"全部满足\"\n    },\n    {\n      \"row\": 463,\n      \"label\": \"是否满足井斜角变化率要求（最高6°/30m）？\",\n      \"maximum\": 5.500000000000004,\n      \"result\": \"全部满足\"\n    }\n  ],\n  \"output_sha256\": \"01ecc073560dcd612ed9673a9da51b04ac7caf63c2c0e3d3073f6071e3f693ca\"\n}\n"
+    },
+    {
+      "label": "公式",
+      "chunk_id": "0bb11c",
+      "wall_time_seconds": 0.076012125,
+      "exit_code": 0,
+      "original_token_count": 44,
+      "output": "Business rule reviewed for Sheet1!H461:H463: 三项约束汇总只有在超限井数为零时显示全部满足。\nFormula checks passed (0 declared Active Selection ranges).\n"
+    },
+    {
+      "label": "工作表结构",
+      "chunk_id": "ffe358",
+      "wall_time_seconds": 0.000008667,
+      "exit_code": 0,
+      "original_token_count": 19,
+      "output": "Worksheet order and error-cache checks passed (1 worksheet parts checked).\n"
+    },
+    {
+      "label": "字体版式",
+      "chunk_id": "077bc8",
+      "wall_time_seconds": 0.000006916,
+      "exit_code": 0,
+      "original_token_count": 225,
+      "output": "{\n  \"workbook\": \"outputs/ag-design-report-20261211/A-G\\u6570\\u636e\\u96c6\\u8bbe\\u8ba1\\u60c5\\u51b5.xlsx\",\n  \"expected\": \"\\u5b8b\\u4f53\",\n  \"pass\": true,\n  \"checked\": {\n    \"titleRanges\": 0,\n    \"theme\": 2,\n    \"normal\": 1,\n    \"worksheets\": 1,\n    \"cells\": 11511\n  },\n  \"titleRanges\": {},\n  \"gutters\": {},\n  \"resultBodies\": {\n    \"Sheet1!Y2:Z458\": 509\n  },\n  \"periodHeaders\": {},\n  \"supportingLabels\": {},\n  \"neutralHeaders\": [],\n  \"centerValues\": {},\n  \"authoredProse\": {},\n  \"stackedText\": {},\n  \"decisionFontSizes\": {\n    \"Sheet1\": {\n      \"bodySizePt\": 11.0,\n      \"checkedCells\": 5576\n    }\n  },\n  \"violations\": {},\n  \"examples\": {},\n  \"coverGeometry\": {},\n  \"scope\": \"Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.\"\n}\n"
+    }
+  ]
+}

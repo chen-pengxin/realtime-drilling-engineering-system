@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "wells": 457,
+  "current_drilling_wells": 52,
+  "verified_detail_cells": 12339,
+  "template_headers_equal": true,
+  "template_sha256_unchanged": true,
+  "blank_X_preserved": true,
+  "all_current_drilling_submitted": true,
+  "all_solver_inputs_current": true,
+  "accepted_solver_runs": 50,
+  "rejected_or_failed_calls": 2,
+  "states": {
+    "正钻井": 52,
+    "已钻井": 400,
+    "设计井": 5
+  },
+  "solve_verdicts": {
+    "可行": 6,
+    "超时，未判定": 32,
+    "不适用": 405,
+    "可行（未收敛）": 11,
+    "未找到可行解": 1,
+    "调用失败，未判定": 2
+  },
+  "constraint_summary": [
+    {
+      "row": 461,
+      "label": "设计轨道是否符合狗腿度约束要求（最高6°/30m）？",
+      "maximum": 5.500000000000004,
+      "result": "全部满足"
+    },
+    {
+      "row": 462,
+      "label": "是否满足方位角变化率要求（最高6°/30m）？",
+      "maximum": 5.656823122478162,
+      "result": "全部满足"
+    },
+    {
+      "row": 463,
+      "label": "是否满足井斜角变化率要求（最高6°/30m）？",
+      "maximum": 5.500000000000004,
+      "result": "全部满足"
+    }
+  ],
+  "output_sha256": "01ecc073560dcd612ed9673a9da51b04ac7caf63c2c0e3d3073f6071e3f693ca"
+}

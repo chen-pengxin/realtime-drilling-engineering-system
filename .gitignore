@@ -1,6 +1,7 @@
 # Generated files and local runtime data
 .DS_Store
 **/node_modules/
+**/node_modules
 **/target/
 **/dist/
 **/.venv/

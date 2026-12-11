@@ -1,0 +1,567 @@
+{
+  "scope": "旧A–E专属试导入结果和旧50场景工作簿检查缓存",
+  "files": [
+    {
+      "path": ".local-runtime/five-blocks-eci-20261130/pilot-ACTUAL.json",
+      "size": 25701676,
+      "sha256": "a765a96fdc2d97a69482f3bc95738b6101f9459eae1f049a9aec54385a0a7b4c"
+    },
+    {
+      "path": ".local-runtime/five-blocks-eci-20261130/pilot-DESIGN.json",
+      "size": 8921768,
+      "sha256": "0994a08d74edb922eca50917145c960ecbfb4d015c633372d73c54e03259cdae"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-50-绕障_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1226967,
+      "sha256": "911e2da4987fce60bc364e597a1fd2187b36d8efb5f7c7e0057f9c225b73b646"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-07-增斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 845094,
+      "sha256": "fee8df293c28d5363d66e4ca2c2df5a48764bc2a27126d31b60d9946bbd514f3"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-40-稳斜微调_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1747689,
+      "sha256": "512436c1e199fd9aea8fc95662200a7d06c09fc1864dfbc8c4dc157b7521723f"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-39-稳斜微调_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2302504,
+      "sha256": "4bed8f39b138f61b986ed1938c53411a0daa757bc86bb725a230c9e6b877c4dc"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-12-降斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2095829,
+      "sha256": "587d27983ced4d7587240a3494aceffebcb58579b97900da84ed31e43a9860d5"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-05-增斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2368837,
+      "sha256": "1d02e9c6a8ad8c837dfc21761715da83979389d938e68fcd72baa0ad5e5c85f4"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-19-降斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2102834,
+      "sha256": "127fad5b7e329859fb5f7504df8d3923e880d99a0ce5135e08687b8c3b01bd02"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-46-绕障_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1226375,
+      "sha256": "74a8749bbb725f9f1b10050cafa49dbd914d7c407da6930d4a23d39fc0e06f38"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-27-扭方位_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2097282,
+      "sha256": "e05a0c5e62b40dc7a2d4c458120ab1d8b62465015c0de5f12282ac68322f86da"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-45-绕障_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2303701,
+      "sha256": "2b56086ba592e4b3f43cd2328e9df584089d7b6e002171b6fbdca2058b8540d9"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-36-稳斜微调_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2309916,
+      "sha256": "de84ad2873a781cd9b763b7b55314835de856d55163e3f9fa84f124ffc26c14e"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-06-增斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 844898,
+      "sha256": "d2978f99f5304d01c418bc7abacf61c783a638e6ad821c5379542516986217bf"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-47-绕障_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1226577,
+      "sha256": "753b2b342894132d2354a4a58e4c15101dac69668974191c8a2ecc5fead5fcf8"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-18-降斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2098150,
+      "sha256": "ffacd67efc440bd76dbb961ce51cd61ea1e5db5e6f5b4fddc4b294a9bf595d41"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-31-稳斜微调_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1748752,
+      "sha256": "c442d853023aa4953e45dcd067a2c5b455cb4b110fd97ee8d0dc7ab8f5e379b7"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-28-扭方位_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1403282,
+      "sha256": "e22423ae85ac7fbdfd1157416c75d19dcb9b7c7fbdd7960a43da0d8da181d5c9"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-10-增斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 845422,
+      "sha256": "ba8b84b84bb91e6bbaf3d81dd06e4e5e742fe30be62b9612509f73dfc71ad8ca"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-46-绕障_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2303333,
+      "sha256": "ed92ef95067131817b5c573b447ca5a0c6f81a518486ca781d5182d91d068ad0"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-48-绕障_障碍邻井测斜.xlsx.inspect.ndjson",
+      "size": 1534205,
+      "sha256": "9cb7b46cc4168aff79327241836de156078d0b68e922b32384fb56f15658036a"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-19-降斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1404570,
+      "sha256": "876b35f4034043301694e9b07db6ae613cfbc1d95110794ae45f4b78ecbefaf7"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-12-降斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1400692,
+      "sha256": "8f309cf2a00256ed84b646cd61b962d889c8bb8862813f78f1139d527c67eb2c"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-05-增斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 844952,
+      "sha256": "86fbd4531e6831906ee65b202db91245b12867e7f55c42738d166db89f7ec376"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-50-绕障_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2303929,
+      "sha256": "293311d5f78a4d81854d1219389542a32db8b5aaf36e259fbe84e2a11dfb4e13"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-39-稳斜微调_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1748054,
+      "sha256": "f2dfa863a48287fc2ee803cd9b2b184626a675537270633e12ef587de9f2959c"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-07-增斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2368931,
+      "sha256": "5049721bb6c960cf702b2cc6f6c047994cbbc0c74ac135c10822c0ee4a416224"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-40-稳斜微调_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2301952,
+      "sha256": "885b7d93aaac346f969fcf11257b4b4bfc5031a0da57751fdccb722a30bb5fe1"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-47-绕障_障碍邻井测斜.xlsx.inspect.ndjson",
+      "size": 1554791,
+      "sha256": "f7d6046c82a5aeceaac760dc4a8904b449e03db8f14d97368a1dd4bc84443c97"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-18-降斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1402686,
+      "sha256": "501f243eb9fc6036ebea199b69cdcb1a852dc4b027dc708617b1afe1a613e9ff"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-47-绕障_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2303579,
+      "sha256": "5e384a22bb23deb3d4ee5b50cdd52983a51a949a7da5e3c40bbb724cdde6a8aa"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-10-增斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2370021,
+      "sha256": "db10f088253ddf1ecc7004da920573cc73a13357dd1c0e60b91dc767001bf6e5"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-31-稳斜微调_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2303425,
+      "sha256": "d8789db66671f96be7d170f577e072464d5dfc05c2c21f72a5463868eccbbcca"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-28-扭方位_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2095864,
+      "sha256": "3c820fa68a0ea5e560438c7d9ce25be2db8a568147429bc6afed1fbce5bec9cf"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-27-扭方位_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1401808,
+      "sha256": "c52744c7a669ccbfaf3faea99e4b653ab052c00041885f2beae563b792c4db16"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-06-增斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2368767,
+      "sha256": "ab89d3c8004ace8990b9161bbd481cedb20a86ab14cb419363e9dfb416266eae"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-36-稳斜微调_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1753003,
+      "sha256": "0972d78a3a5a6dc4aab2c43e3c13ec55b1a0ea974e8447cf9ae8bdf5a4e7c1f0"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-45-绕障_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1226732,
+      "sha256": "2c2db8cf089be8ea9fa365867b5d4ec3eac22b5c5883f4e6d6018fab03861e1c"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-08-增斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 845331,
+      "sha256": "f83603a383c8ecd687aa70087a8016590147285f5f85be516858eef418738b58"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-33-稳斜微调_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1748837,
+      "sha256": "fea0d619e0f297b18d5510c11fa811da3f044b6853bae8cb3ac78c0bd70b7a5e"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-30-扭方位_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2103308,
+      "sha256": "bee419301a65010ba232c2d081452650fb577fb002a8532b11e7efe27add49ed"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-03-增斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 846383,
+      "sha256": "48cf3cba75a1b8fba7de6c27ea3c8942057aa7998dd34ad1057ff26fb3c3b871"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-46-绕障_障碍邻井测斜.xlsx.inspect.ndjson",
+      "size": 1575271,
+      "sha256": "40b6db50e863ab0166a9a6531c2ad7af8dd277ca30045702cae3b7e7162db92c"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-42-绕障_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1230646,
+      "sha256": "7d4969ab76effda1984b4248bd5b21428bdb07e5028cfb2ddba218565a59d5cb"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-25-扭方位_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1404443,
+      "sha256": "cbc935f51af336c4b8587add6ab4ae80843c2022ee1f4cf0b68aeb5cc83f874e"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-01-增斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2380628,
+      "sha256": "2f2b2d9f6eb2fb9f3e9c2de835444bea5dc2f3145299c3605d5c316515f27b2c"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-16-降斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2102746,
+      "sha256": "c42f483006dd661f338d81239d4d6837256c383d567f59b57cfac9eb8fdf480b"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-02-增斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 845585,
+      "sha256": "116faf99ca210d4927691e590bfb2eeb52302631ebd977b8b1491f524969e8a9"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-41-绕障_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2303602,
+      "sha256": "127a2949f6eab93d6ec024e6f693ffae37a3ba32625ab67d6c14eda07386ab20"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-26-扭方位_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1404171,
+      "sha256": "3cb751319acf1f731066f8a4acdf207ed6a1349c5efd690a4419e5d62cd8ad72"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-38-稳斜微调_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1744187,
+      "sha256": "d16007990f9cbfc193bcebec88858137ef6ecdc1cf241d70a5eebcb5daa2ddb1"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-48-绕障_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1227781,
+      "sha256": "dee3d6bf7598f8f1983e1c71e80d4641af47f4a971b47d791d9e24f61e5ec70a"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-43-绕障_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1226574,
+      "sha256": "8cd728b5c4a7aa8df73c4e863dd0d25c77de819a0fe1d05f56f5d716567ae092"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-01-增斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 847534,
+      "sha256": "dfb1419d4529ef6783ef020f81d7c247048cb8312d5ef90fcd9c622e6ef350a7"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-16-降斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1404693,
+      "sha256": "7a87b0df0ad746f9371ce52b57b4b9883ce296d98953c03039296754091c5a9d"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-42-绕障_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2312434,
+      "sha256": "9dc6fefdedceab7b5ef080ee5d9fc5eebf7138a302f92eb16687e2e6f775032a"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-25-扭方位_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2099972,
+      "sha256": "ee777567304ecfaf691aad9b4d00bfec047b8df08a71e4113c7ce7b7fd152e4f"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-30-扭方位_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1406449,
+      "sha256": "9f37f5081c04a50851bd0bdc6256b8b85f13093fd63a7f644df696c9e9776b8a"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-03-增斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2374678,
+      "sha256": "e01f31da8a959946ef5d97aa788e0de10e07aabb6d1c74e37148c289a5577eaa"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-08-增斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2369775,
+      "sha256": "036a4bbcbd3b77e8e0460833ad7a8c2b850e42de3e5490244e7f85c68500002f"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-33-稳斜微调_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2303486,
+      "sha256": "612e210464c49713041e848e989d70865399f11b6c963d91f90a214f3820b7ba"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-45-绕障_障碍邻井测斜.xlsx.inspect.ndjson",
+      "size": 1600298,
+      "sha256": "9e7de3a8b2b65f53a0b688c8142676a194ef2f9a577749f31613a7657c795eea"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-38-稳斜微调_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2295378,
+      "sha256": "f3916200e7cfe134de30ffa7024a89c0ffa95069b0802bf9bcdbcd304daeb951"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-26-扭方位_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2099636,
+      "sha256": "84bc69c68949f183b41924a94f53860bc5aad3c8145a4df2eb2871766fa56cd9"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-50-绕障_障碍邻井测斜.xlsx.inspect.ndjson",
+      "size": 1575068,
+      "sha256": "7ddfd0ab39083fd2886c9e668174f975f7368351d78ad41e28571c7a2f2f031b"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-43-绕障_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2303505,
+      "sha256": "69127336513db528a37821caf14e1f92dda3b0fa90fb6174fc77f11ad2b05a19"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-48-绕障_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2304592,
+      "sha256": "47f13992e0b31a1358817bd9fc666e4a0f68af20b350e844345fb03b9d906e37"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-41-绕障_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1226593,
+      "sha256": "6024098760ac16ea525412ee715ebda63a3cc4e9aaa648a9067a4d66d3ae7885"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-02-增斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2370241,
+      "sha256": "39d0f14f1af82d7185ece7c2f24b16dcb848e146115e6a0a924538b97feca5fe"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-34-稳斜微调_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2296156,
+      "sha256": "f7e5a4f82614b6e04fc556d6bfbdda3ccae4fe7f774f2dc6496b80c85696408c"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-37-稳斜微调_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1747805,
+      "sha256": "0a1f927a099078a3d959f602e459bacbd06e8a7f39fc786113e4d73b084742e5"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-11-降斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2096185,
+      "sha256": "0acd1b9723474154f2abbd9f76fcb1513ea23e759b2a9a53c790f21902293238"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-42-绕障_障碍邻井测斜.xlsx.inspect.ndjson",
+      "size": 1575539,
+      "sha256": "c2e91c8bb77c5cf437ce779ffc42cfe69d4ed79b019278330ea38628e1d057b5"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-13-降斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1400962,
+      "sha256": "c607f14dd25963d91954ce9708434af89b5d9366907f77ce8abb9ba84ebbefb8"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-04-增斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 844970,
+      "sha256": "ed4820ae93000c1ad586aa5d6ecb283e28947e94a27fa4e955ecebec8b455374"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-23-扭方位_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1404385,
+      "sha256": "48550179aa9d4d3bcad8033e08936c324d1bc61e4be11eadda512861dce29934"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-44-绕障_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1224096,
+      "sha256": "9b411a27a51a7c82fcf2a4e780f512b5c4512a0d3bb04148a7a7d72c83eba348"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-29-扭方位_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1404361,
+      "sha256": "4534f5d0a8fe25c1c3552aa437dd9736095520b25844abdfc3a461d04599d6ba"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-20-降斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2095984,
+      "sha256": "517626462ab35fdecafa5843d601b7742fc6d51a252264f4cb81233c741a50c6"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-49-绕障_障碍邻井测斜.xlsx.inspect.ndjson",
+      "size": 1595537,
+      "sha256": "e6eb9efd56a51f2031c866eba28a4f9eaf47ffedd7cbb82eb6c8e362d98d0755"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-13-降斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2096154,
+      "sha256": "2e43a1d967b0e53dffd5a545d1d192973332c856c0ddfd0c75b456c42c55a91b"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-04-增斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2368742,
+      "sha256": "ce2669178eb9686ec2a345cd253ace6f5f709dea677aba9290c00a54adb80fdf"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-23-扭方位_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2099798,
+      "sha256": "4959c888c0fca57107c0f4bda6ff998753b8ad3035f9ffb35066ec6af7d038da"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-34-稳斜微调_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1744519,
+      "sha256": "5dd992bde4b0ff528670cea34d3e5403ea490232cddf49c64dee97b534512c94"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-37-稳斜微调_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2302352,
+      "sha256": "93ad7f9bf69b790d828de0a3024255f1007aecaaa5c72e00fdd774892fc78b8d"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-41-绕障_障碍邻井测斜.xlsx.inspect.ndjson",
+      "size": 1596396,
+      "sha256": "961d707fc88d82e747f42c294c2ccf2223535c946bd3db0fd63ed8eb72270635"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-11-降斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1400886,
+      "sha256": "1779f06004aafb94df8fc045074b6f7909b9ec47137e1d223ad5ac615bdfa61f"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-20-降斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1400729,
+      "sha256": "1bc6706f8d3235657e5adcbb954837e86ef5d06c49e8806a720975aa4cd11311"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-29-扭方位_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2104676,
+      "sha256": "8298112948fba4c9f698a9f96555b7a0c6d58b69e4f2d6c75d196cfc8fdd5e8e"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-44-绕障_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2296308,
+      "sha256": "53993fc2b45d1622a085a85225e3e466285baeaff61cf2a02e198101dcc8f16e"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-09-增斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2370222,
+      "sha256": "f50cceeec68d3f423b680e59653e16e527971dcca4e2ef07b02e6925cb97c473"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-15-降斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2104006,
+      "sha256": "3d88c1dc5274a3fc0a401f020cadbfaf80850672b6c685455bab889c0d324b20"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-22-扭方位_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2099721,
+      "sha256": "2a72d4f2f8651f44c1bd72b08db2cdc706b006b7272556c8b9b3feee4bc139be"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-24-扭方位_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1403408,
+      "sha256": "08782f707afaecb32f3829a03454d4aa8b1e63820eeb7ad7766ba840edbcd3cf"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-17-降斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1405046,
+      "sha256": "3f20d0bba0da710b7c1bf6961f56f7fb9a82591994cc02a40b98a39f627ffefa"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-44-绕障_障碍邻井测斜.xlsx.inspect.ndjson",
+      "size": 1537989,
+      "sha256": "aa847b60aa0ee94c7bfd1aaee193e368e98d42db4bb827a18ad35fe123f3b1c5"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-21-扭方位_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2103784,
+      "sha256": "977a08be92433067a1f8891db072738d7e128a1e2969f89ffe9eb9a40b47e316"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-14-降斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2096374,
+      "sha256": "dc4af47890b8fbb6d79adf714d216e3d2dcd0278e7465208d7c931b955f36396"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-32-稳斜微调_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2303050,
+      "sha256": "c0c343f9e96cb9163fcd941812f18935cb45deda9a8070e827916213da5b7b96"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-49-绕障_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2303614,
+      "sha256": "4dbfa4cc67c482592d0fb42ab37e34d708e53195e3651b7c4193f5f249e966bb"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-35-稳斜微调_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1750957,
+      "sha256": "6baf67dc540358f2fae3bed068a10a76e4b6ed99d1a4786a6637548fbcb966fc"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-17-降斜_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2103333,
+      "sha256": "bda4d4e225e2e4a98e640d2407e556f197c9d7627f4c584c9689c503f5e91ead"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-15-降斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1405599,
+      "sha256": "8288e9d424746b0f9877ae01578fc5dc24cb5d1820a3a4e95d2f0f2990fcec88"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-09-增斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 845420,
+      "sha256": "066f88d2b7971c31d916f787d67884aa455f0e3ad2bf20033d03cca3fea58801"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-24-扭方位_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2098685,
+      "sha256": "f851c804296989a5289e8a73ae1f8a8003a4cfd8fc746ea184781f0ae0d8b743"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-22-扭方位_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1404348,
+      "sha256": "d3b4df27ef6627780a0c112c0fce3d7580540cc70d8b4301c4396adbeaf8af19"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-43-绕障_障碍邻井测斜.xlsx.inspect.ndjson",
+      "size": 1559030,
+      "sha256": "c8abbe2b6ce22ca840e16004fe82fcee3583e72a58178c5c149c4a84a146c416"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/C-S50-35-稳斜微调_设计轨迹.xlsx.inspect.ndjson",
+      "size": 2309261,
+      "sha256": "d21e18e07e40fd77cf9658ee8ca41a18114f4ef03cf28c9e1e45293331b0812d"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-49-绕障_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1226601,
+      "sha256": "bded815da8aa331f612e7a7a06b17b2784376758cd80b11667d36d7444416d5e"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/B-S50-14-降斜_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1401091,
+      "sha256": "baa264de1df9af2ba5cbce18c802d2839c04c1635f247b53ef140a5a33c88c67"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/A-S50-21-扭方位_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1408080,
+      "sha256": "6ccaa54bec0b927f0f446068f2b3a2f6f19ec72b743e5eb8a115a751b56f8c89"
+    },
+    {
+      "path": ".local-runtime/scenario50/workbook-inspect/D-S50-32-稳斜微调_实钻测斜.xlsx.inspect.ndjson",
+      "size": 1748795,
+      "sha256": "417c5a010a30379814f606a9ac313920069c6d4c4d6907b89de284aa207e2721"
+    }
+  ],
+  "bytes_removed": 228377626,
+  "retained": "F/G及无法明确归属A–E的文件保留"
+}

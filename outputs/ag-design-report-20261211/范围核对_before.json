@@ -1,0 +1,37 @@
+{
+  "database_blocks": [
+    {
+      "block_name": "模拟区块F",
+      "wells": 56
+    },
+    {
+      "block_name": "模拟区块G",
+      "wells": 101
+    },
+    {
+      "block_name": "多源格式测试区块",
+      "wells": 12
+    }
+  ],
+  "database_snapshot": {
+    "drilling_well": {
+      "count": 169,
+      "sha256": "27a81aab7cd3b75b47a70c2142215e39839008de176feb18feb83f339ab9e47b"
+    },
+    "drilling_wellbore": {
+      "count": 170,
+      "sha256": "36fe09b5d32e3f970662e98e73ff82b3652ad58d11fd04b1f2bd883e2d8c43d6"
+    },
+    "drilling_trajectory_version": {
+      "count": 318,
+      "sha256": "252ab6b07d825611e04f2f7f9d9662881b38c3d811b3e86e0027c99764f23c39"
+    },
+    "drilling_trajectory_station": {
+      "count": 1102986,
+      "sha256": "5fc8118af4861faf11937f105415890c84994406a898666493c2a0f64132b22f"
+    }
+  },
+  "fg_files_unchanged": 309,
+  "new_ae_files": 600,
+  "old_ae_directories_absent": true
+}

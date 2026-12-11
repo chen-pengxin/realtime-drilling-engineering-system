@@ -1,0 +1,13 @@
+{
+  "well": "模拟区块F-井组01-51",
+  "block": "模拟区块F",
+  "category": "设计调整",
+  "request_sha256": "bdb1ef6052fd88702cbae209b6a771a59303d32f9fa7c3ab5955eba0fc878de7",
+  "http_status": 422,
+  "wall_seconds": 0.31359400000656024,
+  "endpoint": "/api/algorithm/trajectory-plan/solve",
+  "solver": "SLSQP_ECI",
+  "result": {
+    "detail": "所提供引擎的规划入口要求起点井斜在0～180°之间（不含端点），请选取有效定向段起点"
+  }
+}
