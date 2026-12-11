@@ -1,69 +1,51 @@
 {
+  "project": "realtime-drilling-engineering-system",
+  "updated_at": "2026-12-12T00:06:55.394757",
   "blocks": [
     {
-      "block_name": "多源格式测试区块",
-      "wells": 12,
-      "versions": 11
+      "block": "A",
+      "created_wells": 60,
+      "confirmed_wells": 60,
+      "confirmed_files": 120,
+      "expected_wells": 60
     },
     {
-      "block_name": "模拟区块A",
-      "wells": 29,
-      "versions": 57
+      "block": "B",
+      "created_wells": 60,
+      "confirmed_wells": 60,
+      "confirmed_files": 120,
+      "expected_wells": 60
     },
     {
-      "block_name": "模拟区块B",
-      "wells": 23,
-      "versions": 46
+      "block": "C",
+      "created_wells": 60,
+      "confirmed_wells": 60,
+      "confirmed_files": 120,
+      "expected_wells": 60
     },
     {
-      "block_name": "模拟区块C",
-      "wells": 0,
-      "versions": 0
+      "block": "D",
+      "created_wells": 60,
+      "confirmed_wells": 60,
+      "confirmed_files": 120,
+      "expected_wells": 60
     },
     {
-      "block_name": "模拟区块D",
-      "wells": 0,
-      "versions": 0
-    },
-    {
-      "block_name": "模拟区块F",
-      "wells": 56,
-      "versions": 106
-    },
-    {
-      "block_name": "模拟区块G",
-      "wells": 101,
-      "versions": 201
+      "block": "E",
+      "created_wells": 60,
+      "confirmed_wells": 60,
+      "confirmed_files": 120,
+      "expected_wells": 60
     }
   ],
-  "files_by_block": [
-    {
-      "block_name": "模拟区块A",
-      "files": 120,
-      "confirmed": "57"
-    },
-    {
-      "block_name": "模拟区块B",
-      "files": 120,
-      "confirmed": "46"
-    },
-    {
-      "block_name": "模拟区块C",
-      "files": 110,
-      "confirmed": "0"
-    },
-    {
-      "block_name": "模拟区块D",
-      "files": 16,
-      "confirmed": "0"
-    }
-  ],
-  "files": 366,
-  "confirmed": 103,
-  "confirmed_wells": 51,
-  "remaining_wells": 249,
-  "replacement_complete": false,
+  "confirmed_wells": 300,
+  "remaining_wells": 0,
+  "catalog_import_complete": true,
+  "replacement_complete": true,
   "blocked_by": null,
-  "phase": "visible_browser_import_in_progress",
-  "stale_staged_files_removed": 264
+  "phase": "complete",
+  "final_verified_at": "2026-12-12T00:06:55.659035",
+  "database_verification": "database.json",
+  "protected_verification": "protected-after.json",
+  "staging_cleanup": "resumed-staging-cleanup.json"
 }

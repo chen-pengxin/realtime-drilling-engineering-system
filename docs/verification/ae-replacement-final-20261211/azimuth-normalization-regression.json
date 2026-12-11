@@ -1,0 +1,9 @@
+{
+  "equivalent_360_zero": {
+    "source_coordinate_error_m": 0.0,
+    "reduced_coordinate_error_m": 0.0
+  },
+  "wrong_azimuth_rejected": true,
+  "wrong_coordinate_rejected": true,
+  "missing_point_rejected": true
+}

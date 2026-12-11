@@ -944,8 +944,9 @@
     }
   },
   "remaining_ae_blocks": 0,
-  "physical_files_cleanup": "待执行，可按pending_object_keys继续",
+  "physical_files_cleanup": "已完成；旧上传对象不存在已由database.json最终核验",
   "deleted_upload_files": 79,
   "runtime_cleanup_failures": [],
-  "remaining_simulated_blocks": 0
+  "remaining_simulated_blocks": 0,
+  "physical_files_verified_absent": true
 }

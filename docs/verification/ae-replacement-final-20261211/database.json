@@ -1,0 +1,4248 @@
+{
+  "passed": true,
+  "complete": true,
+  "confirmed_wells": 300,
+  "counts": {
+    "DESIGN_stations": 768957,
+    "ACTUAL_stations": 715946,
+    "模拟区块A": 60,
+    "DRILLING": 50,
+    "files": 600,
+    "versions": 600,
+    "COMPLETED": 250,
+    "模拟区块B": 60,
+    "模拟区块C": 60,
+    "模拟区块D": 60,
+    "模拟区块E": 60
+  },
+  "precision": {
+    "source_coordinate_error_m": 1.2294389307498932e-05,
+    "reduced_coordinate_error_m": 5.00120222568512e-07
+  },
+  "groups": [
+    {
+      "block_name": "模拟区块A",
+      "n": 5
+    },
+    {
+      "block_name": "模拟区块B",
+      "n": 7
+    },
+    {
+      "block_name": "模拟区块C",
+      "n": 3
+    },
+    {
+      "block_name": "模拟区块D",
+      "n": 1
+    },
+    {
+      "block_name": "模拟区块E",
+      "n": 1
+    }
+  ],
+  "old_primary_keys_absent": true,
+  "old_upload_objects_absent": true,
+  "wells": [
+    {
+      "well": "模拟区块A-井组01-01-增斜",
+      "well_id": 877,
+      "wellbore_id": 1069,
+      "versions": [
+        3047,
+        3048
+      ],
+      "file_ids": [
+        3082,
+        3083
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组02-01-扭方位",
+      "well_id": 828,
+      "wellbore_id": 1020,
+      "versions": [
+        2949,
+        2952
+      ],
+      "file_ids": [
+        2685,
+        2688
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组02-02",
+      "well_id": 833,
+      "wellbore_id": 1025,
+      "versions": [
+        2958,
+        2961
+      ],
+      "file_ids": [
+        2689,
+        2692
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组02-03",
+      "well_id": 831,
+      "wellbore_id": 1023,
+      "versions": [
+        2953,
+        2955
+      ],
+      "file_ids": [
+        2687,
+        2690
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组03-01-扭方位",
+      "well_id": 836,
+      "wellbore_id": 1028,
+      "versions": [
+        2964,
+        2966
+      ],
+      "file_ids": [
+        2691,
+        2694
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组03-02",
+      "well_id": 838,
+      "wellbore_id": 1030,
+      "versions": [
+        2969,
+        2972
+      ],
+      "file_ids": [
+        2693,
+        2696
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组03-03",
+      "well_id": 847,
+      "wellbore_id": 1039,
+      "versions": [
+        2987,
+        2989
+      ],
+      "file_ids": [
+        2700,
+        2702
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组03-04",
+      "well_id": 845,
+      "wellbore_id": 1037,
+      "versions": [
+        2982,
+        2984
+      ],
+      "file_ids": [
+        2698,
+        2699
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组03-05",
+      "well_id": 842,
+      "wellbore_id": 1034,
+      "versions": [
+        2976,
+        2979
+      ],
+      "file_ids": [
+        2695,
+        2697
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组04-01-稳斜微调",
+      "well_id": 878,
+      "wellbore_id": 1070,
+      "versions": [
+        3049,
+        3050
+      ],
+      "file_ids": [
+        3080,
+        3081
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组04-02",
+      "well_id": 859,
+      "wellbore_id": 1051,
+      "versions": [
+        3009,
+        3012
+      ],
+      "file_ids": [
+        2707,
+        2709
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组04-03",
+      "well_id": 850,
+      "wellbore_id": 1042,
+      "versions": [
+        2993,
+        2994
+      ],
+      "file_ids": [
+        2701,
+        2703
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组04-04",
+      "well_id": 853,
+      "wellbore_id": 1045,
+      "versions": [
+        2998,
+        3000
+      ],
+      "file_ids": [
+        2704,
+        2705
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组04-05",
+      "well_id": 856,
+      "wellbore_id": 1048,
+      "versions": [
+        3003,
+        3006
+      ],
+      "file_ids": [
+        2706,
+        2708
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组04-06-稳斜微调",
+      "well_id": 879,
+      "wellbore_id": 1071,
+      "versions": [
+        3051,
+        3053
+      ],
+      "file_ids": [
+        3084,
+        3085
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组04-07",
+      "well_id": 881,
+      "wellbore_id": 1073,
+      "versions": [
+        3055,
+        3057
+      ],
+      "file_ids": [
+        3086,
+        3087
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组04-08",
+      "well_id": 883,
+      "wellbore_id": 1075,
+      "versions": [
+        3059,
+        3061
+      ],
+      "file_ids": [
+        3088,
+        3089
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组04-09",
+      "well_id": 885,
+      "wellbore_id": 1077,
+      "versions": [
+        3063,
+        3065
+      ],
+      "file_ids": [
+        3090,
+        3091
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组04-10",
+      "well_id": 887,
+      "wellbore_id": 1079,
+      "versions": [
+        3068,
+        3070
+      ],
+      "file_ids": [
+        3092,
+        3093
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组04-11",
+      "well_id": 868,
+      "wellbore_id": 1060,
+      "versions": [
+        3029,
+        3031
+      ],
+      "file_ids": [
+        2713,
+        2715
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组04-12",
+      "well_id": 890,
+      "wellbore_id": 1082,
+      "versions": [
+        3072,
+        3075
+      ],
+      "file_ids": [
+        3094,
+        3095
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组04-13",
+      "well_id": 892,
+      "wellbore_id": 1084,
+      "versions": [
+        3077,
+        3079
+      ],
+      "file_ids": [
+        3096,
+        3097
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组04-14",
+      "well_id": 894,
+      "wellbore_id": 1086,
+      "versions": [
+        3080,
+        3083
+      ],
+      "file_ids": [
+        3098,
+        3099
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组04-15",
+      "well_id": 896,
+      "wellbore_id": 1088,
+      "versions": [
+        3085,
+        3087
+      ],
+      "file_ids": [
+        3100,
+        3101
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组04-16",
+      "well_id": 872,
+      "wellbore_id": 1064,
+      "versions": [
+        3035,
+        3039
+      ],
+      "file_ids": [
+        2716,
+        2718
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组04-17",
+      "well_id": 875,
+      "wellbore_id": 1067,
+      "versions": [
+        3042,
+        3045
+      ],
+      "file_ids": [
+        2717,
+        2720
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组04-18",
+      "well_id": 865,
+      "wellbore_id": 1057,
+      "versions": [
+        3023,
+        3026
+      ],
+      "file_ids": [
+        2712,
+        2714
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组04-19",
+      "well_id": 898,
+      "wellbore_id": 1090,
+      "versions": [
+        3089,
+        3091
+      ],
+      "file_ids": [
+        3102,
+        3103
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组04-20",
+      "well_id": 862,
+      "wellbore_id": 1054,
+      "versions": [
+        3016,
+        3018
+      ],
+      "file_ids": [
+        2710,
+        2711
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组04-21-绕障",
+      "well_id": 900,
+      "wellbore_id": 1092,
+      "versions": [
+        3093,
+        3095
+      ],
+      "file_ids": [
+        3104,
+        3105
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-01-降斜",
+      "well_id": 805,
+      "wellbore_id": 997,
+      "versions": [
+        2903,
+        2904
+      ],
+      "file_ids": [
+        2661,
+        2664
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-02",
+      "well_id": 775,
+      "wellbore_id": 967,
+      "versions": [
+        2843,
+        2844
+      ],
+      "file_ids": [
+        2354,
+        2355
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-03",
+      "well_id": 776,
+      "wellbore_id": 968,
+      "versions": [
+        2845,
+        2846
+      ],
+      "file_ids": [
+        2356,
+        2357
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组05-04",
+      "well_id": 777,
+      "wellbore_id": 969,
+      "versions": [
+        2847,
+        2848
+      ],
+      "file_ids": [
+        2358,
+        2360
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-05",
+      "well_id": 774,
+      "wellbore_id": 966,
+      "versions": [
+        2841,
+        2842
+      ],
+      "file_ids": [
+        2352,
+        2353
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-06",
+      "well_id": 807,
+      "wellbore_id": 999,
+      "versions": [
+        2907,
+        2909
+      ],
+      "file_ids": [
+        2663,
+        2666
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组05-07",
+      "well_id": 809,
+      "wellbore_id": 1001,
+      "versions": [
+        2911,
+        2912
+      ],
+      "file_ids": [
+        2665,
+        2667
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组05-08",
+      "well_id": 803,
+      "wellbore_id": 995,
+      "versions": [
+        2899,
+        2900
+      ],
+      "file_ids": [
+        2659,
+        2662
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-09",
+      "well_id": 811,
+      "wellbore_id": 1003,
+      "versions": [
+        2915,
+        2916
+      ],
+      "file_ids": [
+        2668,
+        2670
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-10",
+      "well_id": 781,
+      "wellbore_id": 973,
+      "versions": [
+        2855,
+        2857
+      ],
+      "file_ids": [
+        2638,
+        2641
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组05-11",
+      "well_id": 795,
+      "wellbore_id": 987,
+      "versions": [
+        2883,
+        2885
+      ],
+      "file_ids": [
+        2652,
+        2654
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-12",
+      "well_id": 827,
+      "wellbore_id": 1019,
+      "versions": [
+        2946,
+        2948
+      ],
+      "file_ids": [
+        2683,
+        2686
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组05-13",
+      "well_id": 813,
+      "wellbore_id": 1005,
+      "versions": [
+        2919,
+        2920
+      ],
+      "file_ids": [
+        2669,
+        2671
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-14",
+      "well_id": 815,
+      "wellbore_id": 1007,
+      "versions": [
+        2923,
+        2924
+      ],
+      "file_ids": [
+        2672,
+        2674
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-15-绕障",
+      "well_id": 825,
+      "wellbore_id": 1017,
+      "versions": [
+        2942,
+        2944
+      ],
+      "file_ids": [
+        2681,
+        2684
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组05-16",
+      "well_id": 799,
+      "wellbore_id": 991,
+      "versions": [
+        2891,
+        2893
+      ],
+      "file_ids": [
+        2655,
+        2658
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-17",
+      "well_id": 779,
+      "wellbore_id": 971,
+      "versions": [
+        2851,
+        2853
+      ],
+      "file_ids": [
+        2636,
+        2637
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-18",
+      "well_id": 791,
+      "wellbore_id": 983,
+      "versions": [
+        2875,
+        2877
+      ],
+      "file_ids": [
+        2647,
+        2648
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-19",
+      "well_id": 783,
+      "wellbore_id": 975,
+      "versions": [
+        2859,
+        2861
+      ],
+      "file_ids": [
+        2639,
+        2640
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-20-增斜",
+      "well_id": 789,
+      "wellbore_id": 981,
+      "versions": [
+        2871,
+        2873
+      ],
+      "file_ids": [
+        2645,
+        2649
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-21",
+      "well_id": 787,
+      "wellbore_id": 979,
+      "versions": [
+        2867,
+        2869
+      ],
+      "file_ids": [
+        2643,
+        2646
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组05-22",
+      "well_id": 817,
+      "wellbore_id": 1009,
+      "versions": [
+        2927,
+        2929
+      ],
+      "file_ids": [
+        2673,
+        2675
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-23",
+      "well_id": 823,
+      "wellbore_id": 1015,
+      "versions": [
+        2939,
+        2940
+      ],
+      "file_ids": [
+        2679,
+        2682
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-24",
+      "well_id": 821,
+      "wellbore_id": 1013,
+      "versions": [
+        2935,
+        2936
+      ],
+      "file_ids": [
+        2678,
+        2680
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组05-25-降斜",
+      "well_id": 819,
+      "wellbore_id": 1011,
+      "versions": [
+        2931,
+        2933
+      ],
+      "file_ids": [
+        2676,
+        2677
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组05-26",
+      "well_id": 785,
+      "wellbore_id": 977,
+      "versions": [
+        2863,
+        2866
+      ],
+      "file_ids": [
+        2642,
+        2644
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组05-27",
+      "well_id": 793,
+      "wellbore_id": 985,
+      "versions": [
+        2879,
+        2881
+      ],
+      "file_ids": [
+        2650,
+        2651
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-28",
+      "well_id": 778,
+      "wellbore_id": 970,
+      "versions": [
+        2849,
+        2850
+      ],
+      "file_ids": [
+        2359,
+        2362
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块A-井组05-29",
+      "well_id": 797,
+      "wellbore_id": 989,
+      "versions": [
+        2887,
+        2889
+      ],
+      "file_ids": [
+        2653,
+        2656
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块A-井组05-30",
+      "well_id": 801,
+      "wellbore_id": 993,
+      "versions": [
+        2895,
+        2896
+      ],
+      "file_ids": [
+        2657,
+        2660
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组01-01-增斜",
+      "well_id": 822,
+      "wellbore_id": 1014,
+      "versions": [
+        2937,
+        2938
+      ],
+      "file_ids": [
+        2787,
+        2790
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组02-01",
+      "well_id": 880,
+      "wellbore_id": 1072,
+      "versions": [
+        3052,
+        3054
+      ],
+      "file_ids": [
+        3106,
+        3109
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组02-02-降斜",
+      "well_id": 882,
+      "wellbore_id": 1074,
+      "versions": [
+        3056,
+        3058
+      ],
+      "file_ids": [
+        3107,
+        3108
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组03-01",
+      "well_id": 863,
+      "wellbore_id": 1055,
+      "versions": [
+        3019,
+        3021
+      ],
+      "file_ids": [
+        2818,
+        2819
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组03-02",
+      "well_id": 876,
+      "wellbore_id": 1068,
+      "versions": [
+        3044,
+        3046
+      ],
+      "file_ids": [
+        2825,
+        2827
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组03-03",
+      "well_id": 867,
+      "wellbore_id": 1059,
+      "versions": [
+        3025,
+        3028
+      ],
+      "file_ids": [
+        2820,
+        2822
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组03-04",
+      "well_id": 870,
+      "wellbore_id": 1062,
+      "versions": [
+        3033,
+        3036
+      ],
+      "file_ids": [
+        2821,
+        2824
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组03-05-扭方位",
+      "well_id": 873,
+      "wellbore_id": 1065,
+      "versions": [
+        3038,
+        3041
+      ],
+      "file_ids": [
+        2823,
+        2826
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组04-01",
+      "well_id": 884,
+      "wellbore_id": 1076,
+      "versions": [
+        3060,
+        3062
+      ],
+      "file_ids": [
+        3110,
+        3111
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组04-02",
+      "well_id": 886,
+      "wellbore_id": 1078,
+      "versions": [
+        3064,
+        3066
+      ],
+      "file_ids": [
+        3112,
+        3113
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组04-03",
+      "well_id": 888,
+      "wellbore_id": 1080,
+      "versions": [
+        3067,
+        3069
+      ],
+      "file_ids": [
+        3114,
+        3115
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组04-04-扭方位",
+      "well_id": 889,
+      "wellbore_id": 1081,
+      "versions": [
+        3071,
+        3073
+      ],
+      "file_ids": [
+        3116,
+        3117
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组04-05",
+      "well_id": 891,
+      "wellbore_id": 1083,
+      "versions": [
+        3074,
+        3076
+      ],
+      "file_ids": [
+        3118,
+        3119
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组05-01-稳斜微调",
+      "well_id": 893,
+      "wellbore_id": 1085,
+      "versions": [
+        3078,
+        3081
+      ],
+      "file_ids": [
+        3120,
+        3121
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组05-02",
+      "well_id": 895,
+      "wellbore_id": 1087,
+      "versions": [
+        3082,
+        3084
+      ],
+      "file_ids": [
+        3122,
+        3123
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组05-03",
+      "well_id": 897,
+      "wellbore_id": 1089,
+      "versions": [
+        3086,
+        3088
+      ],
+      "file_ids": [
+        3124,
+        3125
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组05-04",
+      "well_id": 899,
+      "wellbore_id": 1091,
+      "versions": [
+        3090,
+        3092
+      ],
+      "file_ids": [
+        3126,
+        3127
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组05-05",
+      "well_id": 901,
+      "wellbore_id": 1093,
+      "versions": [
+        3094,
+        3096
+      ],
+      "file_ids": [
+        3128,
+        3129
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组05-06",
+      "well_id": 902,
+      "wellbore_id": 1094,
+      "versions": [
+        3097,
+        3098
+      ],
+      "file_ids": [
+        3130,
+        3131
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组05-07",
+      "well_id": 903,
+      "wellbore_id": 1095,
+      "versions": [
+        3099,
+        3100
+      ],
+      "file_ids": [
+        3132,
+        3133
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组05-08-稳斜微调",
+      "well_id": 904,
+      "wellbore_id": 1096,
+      "versions": [
+        3101,
+        3102
+      ],
+      "file_ids": [
+        3134,
+        3135
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组05-09",
+      "well_id": 905,
+      "wellbore_id": 1097,
+      "versions": [
+        3103,
+        3104
+      ],
+      "file_ids": [
+        3136,
+        3137
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组05-10",
+      "well_id": 906,
+      "wellbore_id": 1098,
+      "versions": [
+        3105,
+        3106
+      ],
+      "file_ids": [
+        3138,
+        3139
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组05-11",
+      "well_id": 908,
+      "wellbore_id": 1100,
+      "versions": [
+        3108,
+        3111
+      ],
+      "file_ids": [
+        3140,
+        3141
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组05-12",
+      "well_id": 910,
+      "wellbore_id": 1102,
+      "versions": [
+        3112,
+        3115
+      ],
+      "file_ids": [
+        3142,
+        3143
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组06-01",
+      "well_id": 830,
+      "wellbore_id": 1022,
+      "versions": [
+        2954,
+        2956
+      ],
+      "file_ids": [
+        2796,
+        2798
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组06-02",
+      "well_id": 851,
+      "wellbore_id": 1043,
+      "versions": [
+        2995,
+        2997
+      ],
+      "file_ids": [
+        2810,
+        2811
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组06-03-绕障",
+      "well_id": 848,
+      "wellbore_id": 1040,
+      "versions": [
+        2988,
+        2991
+      ],
+      "file_ids": [
+        2807,
+        2809
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组06-04",
+      "well_id": 844,
+      "wellbore_id": 1036,
+      "versions": [
+        2981,
+        2985
+      ],
+      "file_ids": [
+        2806,
+        2808
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组06-05",
+      "well_id": 854,
+      "wellbore_id": 1046,
+      "versions": [
+        3001,
+        3004
+      ],
+      "file_ids": [
+        2812,
+        2814
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组06-06",
+      "well_id": 829,
+      "wellbore_id": 1021,
+      "versions": [
+        2950,
+        2951
+      ],
+      "file_ids": [
+        2793,
+        2795
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组06-07",
+      "well_id": 826,
+      "wellbore_id": 1018,
+      "versions": [
+        2945,
+        2947
+      ],
+      "file_ids": [
+        2791,
+        2794
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组06-08",
+      "well_id": 832,
+      "wellbore_id": 1024,
+      "versions": [
+        2957,
+        2959
+      ],
+      "file_ids": [
+        2797,
+        2799
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组06-09",
+      "well_id": 824,
+      "wellbore_id": 1016,
+      "versions": [
+        2941,
+        2943
+      ],
+      "file_ids": [
+        2789,
+        2792
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组06-10-绕障",
+      "well_id": 861,
+      "wellbore_id": 1053,
+      "versions": [
+        3014,
+        3015
+      ],
+      "file_ids": [
+        2816,
+        2817
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组06-11",
+      "well_id": 858,
+      "wellbore_id": 1050,
+      "versions": [
+        3008,
+        3011
+      ],
+      "file_ids": [
+        2813,
+        2815
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组06-12",
+      "well_id": 835,
+      "wellbore_id": 1027,
+      "versions": [
+        2963,
+        2965
+      ],
+      "file_ids": [
+        2800,
+        2803
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组06-13",
+      "well_id": 841,
+      "wellbore_id": 1033,
+      "versions": [
+        2975,
+        2978
+      ],
+      "file_ids": [
+        2804,
+        2805
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组06-14",
+      "well_id": 839,
+      "wellbore_id": 1031,
+      "versions": [
+        2970,
+        2973
+      ],
+      "file_ids": [
+        2801,
+        2802
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组07-01-降斜",
+      "well_id": 782,
+      "wellbore_id": 974,
+      "versions": [
+        2856,
+        2858
+      ],
+      "file_ids": [
+        2740,
+        2742
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组07-02",
+      "well_id": 798,
+      "wellbore_id": 990,
+      "versions": [
+        2888,
+        2890
+      ],
+      "file_ids": [
+        2763,
+        2766
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组07-03",
+      "well_id": 804,
+      "wellbore_id": 996,
+      "versions": [
+        2901,
+        2902
+      ],
+      "file_ids": [
+        2769,
+        2771
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组07-04",
+      "well_id": 802,
+      "wellbore_id": 994,
+      "versions": [
+        2897,
+        2898
+      ],
+      "file_ids": [
+        2767,
+        2770
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组07-05",
+      "well_id": 800,
+      "wellbore_id": 992,
+      "versions": [
+        2892,
+        2894
+      ],
+      "file_ids": [
+        2765,
+        2768
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组07-06",
+      "well_id": 780,
+      "wellbore_id": 972,
+      "versions": [
+        2852,
+        2854
+      ],
+      "file_ids": [
+        2739,
+        2741
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组07-07",
+      "well_id": 788,
+      "wellbore_id": 980,
+      "versions": [
+        2868,
+        2870
+      ],
+      "file_ids": [
+        2751,
+        2755
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组07-08",
+      "well_id": 784,
+      "wellbore_id": 976,
+      "versions": [
+        2860,
+        2862
+      ],
+      "file_ids": [
+        2743,
+        2744
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组07-09",
+      "well_id": 786,
+      "wellbore_id": 978,
+      "versions": [
+        2864,
+        2865
+      ],
+      "file_ids": [
+        2749,
+        2752
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组07-10",
+      "well_id": 810,
+      "wellbore_id": 1002,
+      "versions": [
+        2913,
+        2914
+      ],
+      "file_ids": [
+        2776,
+        2777
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组07-11",
+      "well_id": 816,
+      "wellbore_id": 1008,
+      "versions": [
+        2925,
+        2926
+      ],
+      "file_ids": [
+        2781,
+        2783
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组07-12-增斜",
+      "well_id": 794,
+      "wellbore_id": 986,
+      "versions": [
+        2880,
+        2882
+      ],
+      "file_ids": [
+        2759,
+        2762
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组07-13",
+      "well_id": 792,
+      "wellbore_id": 984,
+      "versions": [
+        2876,
+        2878
+      ],
+      "file_ids": [
+        2757,
+        2760
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组07-14",
+      "well_id": 790,
+      "wellbore_id": 982,
+      "versions": [
+        2872,
+        2874
+      ],
+      "file_ids": [
+        2753,
+        2756
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组07-15",
+      "well_id": 796,
+      "wellbore_id": 988,
+      "versions": [
+        2884,
+        2886
+      ],
+      "file_ids": [
+        2761,
+        2764
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组07-16",
+      "well_id": 814,
+      "wellbore_id": 1006,
+      "versions": [
+        2921,
+        2922
+      ],
+      "file_ids": [
+        2779,
+        2782
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组07-17",
+      "well_id": 812,
+      "wellbore_id": 1004,
+      "versions": [
+        2917,
+        2918
+      ],
+      "file_ids": [
+        2778,
+        2780
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组07-18",
+      "well_id": 818,
+      "wellbore_id": 1010,
+      "versions": [
+        2928,
+        2930
+      ],
+      "file_ids": [
+        2784,
+        2785
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块B-井组07-19",
+      "well_id": 808,
+      "wellbore_id": 1000,
+      "versions": [
+        2908,
+        2910
+      ],
+      "file_ids": [
+        2773,
+        2775
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组07-20",
+      "well_id": 820,
+      "wellbore_id": 1012,
+      "versions": [
+        2932,
+        2934
+      ],
+      "file_ids": [
+        2786,
+        2788
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块B-井组07-21",
+      "well_id": 806,
+      "wellbore_id": 998,
+      "versions": [
+        2905,
+        2906
+      ],
+      "file_ids": [
+        2772,
+        2774
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组01-01-增斜",
+      "well_id": 834,
+      "wellbore_id": 1026,
+      "versions": [
+        2960,
+        2962
+      ],
+      "file_ids": [
+        2866,
+        2868
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组02-01",
+      "well_id": 837,
+      "wellbore_id": 1029,
+      "versions": [
+        2967,
+        2968
+      ],
+      "file_ids": [
+        2867,
+        2869
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组02-02",
+      "well_id": 846,
+      "wellbore_id": 1038,
+      "versions": [
+        2983,
+        2986
+      ],
+      "file_ids": [
+        2874,
+        2875
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组02-03",
+      "well_id": 843,
+      "wellbore_id": 1035,
+      "versions": [
+        2977,
+        2980
+      ],
+      "file_ids": [
+        2872,
+        2873
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组02-04-降斜",
+      "well_id": 840,
+      "wellbore_id": 1032,
+      "versions": [
+        2971,
+        2974
+      ],
+      "file_ids": [
+        2870,
+        2871
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组02-05",
+      "well_id": 849,
+      "wellbore_id": 1041,
+      "versions": [
+        2990,
+        2992
+      ],
+      "file_ids": [
+        2876,
+        2878
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-01-降斜",
+      "well_id": 860,
+      "wellbore_id": 1052,
+      "versions": [
+        3013,
+        3017
+      ],
+      "file_ids": [
+        2884,
+        2885
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-02",
+      "well_id": 907,
+      "wellbore_id": 1099,
+      "versions": [
+        3107,
+        3109
+      ],
+      "file_ids": [
+        3144,
+        3147
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-03",
+      "well_id": 909,
+      "wellbore_id": 1101,
+      "versions": [
+        3110,
+        3113
+      ],
+      "file_ids": [
+        3145,
+        3146
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-04",
+      "well_id": 911,
+      "wellbore_id": 1103,
+      "versions": [
+        3114,
+        3116
+      ],
+      "file_ids": [
+        3148,
+        3149
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-05",
+      "well_id": 912,
+      "wellbore_id": 1104,
+      "versions": [
+        3117,
+        3118
+      ],
+      "file_ids": [
+        3150,
+        3151
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-06-绕障",
+      "well_id": 855,
+      "wellbore_id": 1047,
+      "versions": [
+        3002,
+        3005
+      ],
+      "file_ids": [
+        2880,
+        2881
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-07",
+      "well_id": 913,
+      "wellbore_id": 1105,
+      "versions": [
+        3119,
+        3120
+      ],
+      "file_ids": [
+        3152,
+        3153
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-08",
+      "well_id": 866,
+      "wellbore_id": 1058,
+      "versions": [
+        3024,
+        3027
+      ],
+      "file_ids": [
+        2888,
+        2889
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-09",
+      "well_id": 914,
+      "wellbore_id": 1106,
+      "versions": [
+        3121,
+        3123
+      ],
+      "file_ids": [
+        3154,
+        3155
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-10",
+      "well_id": 916,
+      "wellbore_id": 1108,
+      "versions": [
+        3125,
+        3126
+      ],
+      "file_ids": [
+        3156,
+        3157
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-11",
+      "well_id": 918,
+      "wellbore_id": 1110,
+      "versions": [
+        3128,
+        3130
+      ],
+      "file_ids": [
+        3158,
+        3159
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-12",
+      "well_id": 920,
+      "wellbore_id": 1112,
+      "versions": [
+        3131,
+        3134
+      ],
+      "file_ids": [
+        3160,
+        3161
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-13",
+      "well_id": 921,
+      "wellbore_id": 1113,
+      "versions": [
+        3135,
+        3137
+      ],
+      "file_ids": [
+        3162,
+        3163
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-14",
+      "well_id": 923,
+      "wellbore_id": 1115,
+      "versions": [
+        3138,
+        3140
+      ],
+      "file_ids": [
+        3164,
+        3165
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-15",
+      "well_id": 925,
+      "wellbore_id": 1117,
+      "versions": [
+        3142,
+        3144
+      ],
+      "file_ids": [
+        3166,
+        3167
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-16-扭方位",
+      "well_id": 927,
+      "wellbore_id": 1119,
+      "versions": [
+        3145,
+        3148
+      ],
+      "file_ids": [
+        3168,
+        3169
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-17",
+      "well_id": 928,
+      "wellbore_id": 1120,
+      "versions": [
+        3149,
+        3151
+      ],
+      "file_ids": [
+        3170,
+        3171
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-18",
+      "well_id": 930,
+      "wellbore_id": 1122,
+      "versions": [
+        3152,
+        3154
+      ],
+      "file_ids": [
+        3172,
+        3173
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-19",
+      "well_id": 932,
+      "wellbore_id": 1124,
+      "versions": [
+        3156,
+        3158
+      ],
+      "file_ids": [
+        3174,
+        3175
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-20",
+      "well_id": 933,
+      "wellbore_id": 1125,
+      "versions": [
+        3159,
+        3161
+      ],
+      "file_ids": [
+        3180,
+        3181
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-21-扭方位",
+      "well_id": 935,
+      "wellbore_id": 1127,
+      "versions": [
+        3162,
+        3164
+      ],
+      "file_ids": [
+        3182,
+        3183
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-22",
+      "well_id": 937,
+      "wellbore_id": 1129,
+      "versions": [
+        3166,
+        3168
+      ],
+      "file_ids": [
+        3188,
+        3189
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-23",
+      "well_id": 938,
+      "wellbore_id": 1130,
+      "versions": [
+        3169,
+        3171
+      ],
+      "file_ids": [
+        3190,
+        3191
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-24",
+      "well_id": 940,
+      "wellbore_id": 1132,
+      "versions": [
+        3173,
+        3175
+      ],
+      "file_ids": [
+        3195,
+        3197
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-25",
+      "well_id": 942,
+      "wellbore_id": 1134,
+      "versions": [
+        3176,
+        3178
+      ],
+      "file_ids": [
+        3198,
+        3199
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-26",
+      "well_id": 943,
+      "wellbore_id": 1135,
+      "versions": [
+        3179,
+        3182
+      ],
+      "file_ids": [
+        3203,
+        3205
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-27",
+      "well_id": 945,
+      "wellbore_id": 1137,
+      "versions": [
+        3183,
+        3185
+      ],
+      "file_ids": [
+        3206,
+        3207
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-28-稳斜微调",
+      "well_id": 947,
+      "wellbore_id": 1139,
+      "versions": [
+        3186,
+        3188
+      ],
+      "file_ids": [
+        3211,
+        3213
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-29",
+      "well_id": 948,
+      "wellbore_id": 1140,
+      "versions": [
+        3189,
+        3191
+      ],
+      "file_ids": [
+        3214,
+        3215
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-30",
+      "well_id": 869,
+      "wellbore_id": 1061,
+      "versions": [
+        3030,
+        3032
+      ],
+      "file_ids": [
+        2890,
+        2891
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-31",
+      "well_id": 950,
+      "wellbore_id": 1142,
+      "versions": [
+        3193,
+        3197
+      ],
+      "file_ids": [
+        3218,
+        3220
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-32-增斜",
+      "well_id": 953,
+      "wellbore_id": 1145,
+      "versions": [
+        3198,
+        3202
+      ],
+      "file_ids": [
+        3222,
+        3224
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-33",
+      "well_id": 956,
+      "wellbore_id": 1148,
+      "versions": [
+        3204,
+        3208
+      ],
+      "file_ids": [
+        3225,
+        3228
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-34",
+      "well_id": 958,
+      "wellbore_id": 1150,
+      "versions": [
+        3209,
+        3213
+      ],
+      "file_ids": [
+        3230,
+        3232
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-35",
+      "well_id": 961,
+      "wellbore_id": 1153,
+      "versions": [
+        3215,
+        3219
+      ],
+      "file_ids": [
+        3233,
+        3235
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-36-绕障",
+      "well_id": 964,
+      "wellbore_id": 1156,
+      "versions": [
+        3221,
+        3224
+      ],
+      "file_ids": [
+        3238,
+        3240
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-37",
+      "well_id": 864,
+      "wellbore_id": 1056,
+      "versions": [
+        3020,
+        3022
+      ],
+      "file_ids": [
+        2886,
+        2887
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-38-稳斜微调",
+      "well_id": 967,
+      "wellbore_id": 1159,
+      "versions": [
+        3226,
+        3229
+      ],
+      "file_ids": [
+        3241,
+        3243
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-39",
+      "well_id": 857,
+      "wellbore_id": 1049,
+      "versions": [
+        3007,
+        3010
+      ],
+      "file_ids": [
+        2882,
+        2883
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-40",
+      "well_id": 970,
+      "wellbore_id": 1162,
+      "versions": [
+        3231,
+        3236
+      ],
+      "file_ids": [
+        3246,
+        3248
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-41",
+      "well_id": 972,
+      "wellbore_id": 1164,
+      "versions": [
+        3237,
+        3241
+      ],
+      "file_ids": [
+        3249,
+        3252
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-42",
+      "well_id": 976,
+      "wellbore_id": 1168,
+      "versions": [
+        3244,
+        3248
+      ],
+      "file_ids": [
+        3254,
+        3256
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-43",
+      "well_id": 979,
+      "wellbore_id": 1171,
+      "versions": [
+        3251,
+        3255
+      ],
+      "file_ids": [
+        3257,
+        3258
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-44",
+      "well_id": 983,
+      "wellbore_id": 1175,
+      "versions": [
+        3258,
+        3262
+      ],
+      "file_ids": [
+        3262,
+        3263
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-45",
+      "well_id": 986,
+      "wellbore_id": 1178,
+      "versions": [
+        3265,
+        3269
+      ],
+      "file_ids": [
+        3265,
+        3267
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-46",
+      "well_id": 990,
+      "wellbore_id": 1182,
+      "versions": [
+        3272,
+        3276
+      ],
+      "file_ids": [
+        3270,
+        3271
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-47",
+      "well_id": 994,
+      "wellbore_id": 1186,
+      "versions": [
+        3279,
+        3284
+      ],
+      "file_ids": [
+        3274,
+        3276
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-48",
+      "well_id": 998,
+      "wellbore_id": 1190,
+      "versions": [
+        3286,
+        3290
+      ],
+      "file_ids": [
+        3279,
+        3280
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-49",
+      "well_id": 1001,
+      "wellbore_id": 1193,
+      "versions": [
+        3293,
+        3296
+      ],
+      "file_ids": [
+        3281,
+        3283
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-50",
+      "well_id": 1004,
+      "wellbore_id": 1196,
+      "versions": [
+        3298,
+        3302
+      ],
+      "file_ids": [
+        3287,
+        3288
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-51",
+      "well_id": 1007,
+      "wellbore_id": 1199,
+      "versions": [
+        3305,
+        3308
+      ],
+      "file_ids": [
+        3289,
+        3290
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-52",
+      "well_id": 852,
+      "wellbore_id": 1044,
+      "versions": [
+        2996,
+        2999
+      ],
+      "file_ids": [
+        2877,
+        2879
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块C-井组03-53",
+      "well_id": 871,
+      "wellbore_id": 1063,
+      "versions": [
+        3034,
+        3037
+      ],
+      "file_ids": [
+        2892,
+        2893
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块C-井组03-54",
+      "well_id": 874,
+      "wellbore_id": 1066,
+      "versions": [
+        3040,
+        3043
+      ],
+      "file_ids": [
+        2894,
+        2895
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-01-稳斜微调",
+      "well_id": 966,
+      "wellbore_id": 1158,
+      "versions": [
+        3223,
+        3227
+      ],
+      "file_ids": [
+        3251,
+        3253
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-02",
+      "well_id": 1046,
+      "wellbore_id": 1238,
+      "versions": [
+        3385,
+        3386
+      ],
+      "file_ids": [
+        3336,
+        3337
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-03",
+      "well_id": 1056,
+      "wellbore_id": 1248,
+      "versions": [
+        3405,
+        3407
+      ],
+      "file_ids": [
+        3348,
+        3349
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-04",
+      "well_id": 1055,
+      "wellbore_id": 1247,
+      "versions": [
+        3402,
+        3403
+      ],
+      "file_ids": [
+        3345,
+        3347
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-05-扭方位",
+      "well_id": 1048,
+      "wellbore_id": 1240,
+      "versions": [
+        3388,
+        3390
+      ],
+      "file_ids": [
+        3338,
+        3340
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-06",
+      "well_id": 963,
+      "wellbore_id": 1155,
+      "versions": [
+        3217,
+        3220
+      ],
+      "file_ids": [
+        3247,
+        3250
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-07",
+      "well_id": 981,
+      "wellbore_id": 1173,
+      "versions": [
+        3253,
+        3256
+      ],
+      "file_ids": [
+        3268,
+        3269
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-08",
+      "well_id": 949,
+      "wellbore_id": 1141,
+      "versions": [
+        3190,
+        3192
+      ],
+      "file_ids": [
+        3231,
+        3234
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-09-降斜",
+      "well_id": 987,
+      "wellbore_id": 1179,
+      "versions": [
+        3266,
+        3267
+      ],
+      "file_ids": [
+        3275,
+        3277
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-10",
+      "well_id": 999,
+      "wellbore_id": 1191,
+      "versions": [
+        3291,
+        3294
+      ],
+      "file_ids": [
+        3292,
+        3293
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-11",
+      "well_id": 1030,
+      "wellbore_id": 1222,
+      "versions": [
+        3352,
+        3354
+      ],
+      "file_ids": [
+        3318,
+        3319
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-12",
+      "well_id": 944,
+      "wellbore_id": 1136,
+      "versions": [
+        3180,
+        3181
+      ],
+      "file_ids": [
+        3223,
+        3226
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-13-绕障",
+      "well_id": 924,
+      "wellbore_id": 1116,
+      "versions": [
+        3141,
+        3143
+      ],
+      "file_ids": [
+        3192,
+        3193
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-14",
+      "well_id": 922,
+      "wellbore_id": 1114,
+      "versions": [
+        3136,
+        3139
+      ],
+      "file_ids": [
+        3186,
+        3187
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-15",
+      "well_id": 946,
+      "wellbore_id": 1138,
+      "versions": [
+        3184,
+        3187
+      ],
+      "file_ids": [
+        3227,
+        3229
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-16",
+      "well_id": 1026,
+      "wellbore_id": 1218,
+      "versions": [
+        3345,
+        3346
+      ],
+      "file_ids": [
+        3314,
+        3315
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-17-增斜",
+      "well_id": 1002,
+      "wellbore_id": 1194,
+      "versions": [
+        3297,
+        3300
+      ],
+      "file_ids": [
+        3294,
+        3296
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-18",
+      "well_id": 1022,
+      "wellbore_id": 1214,
+      "versions": [
+        3337,
+        3338
+      ],
+      "file_ids": [
+        3309,
+        3311
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-19",
+      "well_id": 1013,
+      "wellbore_id": 1205,
+      "versions": [
+        3319,
+        3320
+      ],
+      "file_ids": [
+        3302,
+        3304
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-20",
+      "well_id": 1024,
+      "wellbore_id": 1216,
+      "versions": [
+        3341,
+        3342
+      ],
+      "file_ids": [
+        3312,
+        3313
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-21-绕障",
+      "well_id": 1008,
+      "wellbore_id": 1200,
+      "versions": [
+        3309,
+        3312
+      ],
+      "file_ids": [
+        3297,
+        3300
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-22",
+      "well_id": 929,
+      "wellbore_id": 1121,
+      "versions": [
+        3150,
+        3153
+      ],
+      "file_ids": [
+        3200,
+        3201
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-23",
+      "well_id": 939,
+      "wellbore_id": 1131,
+      "versions": [
+        3170,
+        3172
+      ],
+      "file_ids": [
+        3216,
+        3217
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-24",
+      "well_id": 941,
+      "wellbore_id": 1133,
+      "versions": [
+        3174,
+        3177
+      ],
+      "file_ids": [
+        3219,
+        3221
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-25-降斜",
+      "well_id": 926,
+      "wellbore_id": 1118,
+      "versions": [
+        3146,
+        3147
+      ],
+      "file_ids": [
+        3194,
+        3196
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-26",
+      "well_id": 1011,
+      "wellbore_id": 1203,
+      "versions": [
+        3314,
+        3316
+      ],
+      "file_ids": [
+        3299,
+        3301
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-27",
+      "well_id": 1020,
+      "wellbore_id": 1212,
+      "versions": [
+        3333,
+        3335
+      ],
+      "file_ids": [
+        3308,
+        3310
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-28",
+      "well_id": 1005,
+      "wellbore_id": 1197,
+      "versions": [
+        3303,
+        3306
+      ],
+      "file_ids": [
+        3295,
+        3298
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-29-增斜",
+      "well_id": 1028,
+      "wellbore_id": 1220,
+      "versions": [
+        3348,
+        3350
+      ],
+      "file_ids": [
+        3316,
+        3317
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-30",
+      "well_id": 955,
+      "wellbore_id": 1147,
+      "versions": [
+        3203,
+        3206
+      ],
+      "file_ids": [
+        3239,
+        3242
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-31",
+      "well_id": 984,
+      "wellbore_id": 1176,
+      "versions": [
+        3260,
+        3261
+      ],
+      "file_ids": [
+        3272,
+        3273
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-32",
+      "well_id": 1061,
+      "wellbore_id": 1253,
+      "versions": [
+        3415,
+        3417
+      ],
+      "file_ids": [
+        3351,
+        3353
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-33-扭方位",
+      "well_id": 1043,
+      "wellbore_id": 1235,
+      "versions": [
+        3378,
+        3380
+      ],
+      "file_ids": [
+        3332,
+        3333
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-34",
+      "well_id": 1045,
+      "wellbore_id": 1237,
+      "versions": [
+        3382,
+        3383
+      ],
+      "file_ids": [
+        3334,
+        3335
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-35",
+      "well_id": 1058,
+      "wellbore_id": 1250,
+      "versions": [
+        3410,
+        3412
+      ],
+      "file_ids": [
+        3350,
+        3352
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-36",
+      "well_id": 989,
+      "wellbore_id": 1181,
+      "versions": [
+        3271,
+        3274
+      ],
+      "file_ids": [
+        3278,
+        3282
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-37-稳斜微调",
+      "well_id": 952,
+      "wellbore_id": 1144,
+      "versions": [
+        3195,
+        3199
+      ],
+      "file_ids": [
+        3236,
+        3237
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-38",
+      "well_id": 977,
+      "wellbore_id": 1169,
+      "versions": [
+        3246,
+        3250
+      ],
+      "file_ids": [
+        3264,
+        3266
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-39",
+      "well_id": 959,
+      "wellbore_id": 1151,
+      "versions": [
+        3211,
+        3214
+      ],
+      "file_ids": [
+        3244,
+        3245
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-40",
+      "well_id": 919,
+      "wellbore_id": 1111,
+      "versions": [
+        3132,
+        3133
+      ],
+      "file_ids": [
+        3184,
+        3185
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-41",
+      "well_id": 931,
+      "wellbore_id": 1123,
+      "versions": [
+        3155,
+        3157
+      ],
+      "file_ids": [
+        3202,
+        3204
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-42",
+      "well_id": 1034,
+      "wellbore_id": 1226,
+      "versions": [
+        3359,
+        3361
+      ],
+      "file_ids": [
+        3322,
+        3324
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-43",
+      "well_id": 1015,
+      "wellbore_id": 1207,
+      "versions": [
+        3323,
+        3326
+      ],
+      "file_ids": [
+        3303,
+        3305
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-44",
+      "well_id": 1018,
+      "wellbore_id": 1210,
+      "versions": [
+        3329,
+        3331
+      ],
+      "file_ids": [
+        3306,
+        3307
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-45",
+      "well_id": 1032,
+      "wellbore_id": 1224,
+      "versions": [
+        3356,
+        3358
+      ],
+      "file_ids": [
+        3320,
+        3321
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-46",
+      "well_id": 934,
+      "wellbore_id": 1126,
+      "versions": [
+        3160,
+        3163
+      ],
+      "file_ids": [
+        3208,
+        3209
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-47",
+      "well_id": 917,
+      "wellbore_id": 1109,
+      "versions": [
+        3127,
+        3129
+      ],
+      "file_ids": [
+        3178,
+        3179
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-48",
+      "well_id": 936,
+      "wellbore_id": 1128,
+      "versions": [
+        3165,
+        3167
+      ],
+      "file_ids": [
+        3210,
+        3212
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-49",
+      "well_id": 915,
+      "wellbore_id": 1107,
+      "versions": [
+        3122,
+        3124
+      ],
+      "file_ids": [
+        3176,
+        3177
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-50",
+      "well_id": 1053,
+      "wellbore_id": 1245,
+      "versions": [
+        3399,
+        3400
+      ],
+      "file_ids": [
+        3344,
+        3346
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-51",
+      "well_id": 1035,
+      "wellbore_id": 1227,
+      "versions": [
+        3363,
+        3365
+      ],
+      "file_ids": [
+        3323,
+        3325
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-52",
+      "well_id": 974,
+      "wellbore_id": 1166,
+      "versions": [
+        3239,
+        3242
+      ],
+      "file_ids": [
+        3260,
+        3261
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-53",
+      "well_id": 992,
+      "wellbore_id": 1184,
+      "versions": [
+        3278,
+        3281
+      ],
+      "file_ids": [
+        3284,
+        3285
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-54",
+      "well_id": 996,
+      "wellbore_id": 1188,
+      "versions": [
+        3285,
+        3288
+      ],
+      "file_ids": [
+        3286,
+        3291
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-55",
+      "well_id": 969,
+      "wellbore_id": 1161,
+      "versions": [
+        3232,
+        3234
+      ],
+      "file_ids": [
+        3255,
+        3259
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-56",
+      "well_id": 1037,
+      "wellbore_id": 1229,
+      "versions": [
+        3367,
+        3368
+      ],
+      "file_ids": [
+        3326,
+        3327
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-57",
+      "well_id": 1051,
+      "wellbore_id": 1243,
+      "versions": [
+        3395,
+        3397
+      ],
+      "file_ids": [
+        3342,
+        3343
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块D-井组01-58",
+      "well_id": 1041,
+      "wellbore_id": 1233,
+      "versions": [
+        3374,
+        3376
+      ],
+      "file_ids": [
+        3330,
+        3331
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-59",
+      "well_id": 1050,
+      "wellbore_id": 1242,
+      "versions": [
+        3392,
+        3393
+      ],
+      "file_ids": [
+        3339,
+        3341
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块D-井组01-60",
+      "well_id": 1039,
+      "wellbore_id": 1231,
+      "versions": [
+        3371,
+        3372
+      ],
+      "file_ids": [
+        3328,
+        3329
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-01-绕障",
+      "well_id": 1012,
+      "wellbore_id": 1204,
+      "versions": [
+        3317,
+        3318
+      ],
+      "file_ids": [
+        3402,
+        3403
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-02",
+      "well_id": 1073,
+      "wellbore_id": 1265,
+      "versions": [
+        3439,
+        3440
+      ],
+      "file_ids": [
+        3472,
+        3473
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-03",
+      "well_id": 1062,
+      "wellbore_id": 1254,
+      "versions": [
+        3416,
+        3418
+      ],
+      "file_ids": [
+        3450,
+        3451
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-04",
+      "well_id": 1063,
+      "wellbore_id": 1255,
+      "versions": [
+        3419,
+        3420
+      ],
+      "file_ids": [
+        3452,
+        3453
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-05-扭方位",
+      "well_id": 1072,
+      "wellbore_id": 1264,
+      "versions": [
+        3437,
+        3438
+      ],
+      "file_ids": [
+        3470,
+        3471
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-06",
+      "well_id": 1016,
+      "wellbore_id": 1208,
+      "versions": [
+        3324,
+        3325
+      ],
+      "file_ids": [
+        3406,
+        3407
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-07",
+      "well_id": 991,
+      "wellbore_id": 1183,
+      "versions": [
+        3273,
+        3275
+      ],
+      "file_ids": [
+        3384,
+        3385
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-08",
+      "well_id": 1009,
+      "wellbore_id": 1201,
+      "versions": [
+        3310,
+        3311
+      ],
+      "file_ids": [
+        3398,
+        3399
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-09-降斜",
+      "well_id": 993,
+      "wellbore_id": 1185,
+      "versions": [
+        3277,
+        3280
+      ],
+      "file_ids": [
+        3386,
+        3387
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-10",
+      "well_id": 1042,
+      "wellbore_id": 1234,
+      "versions": [
+        3377,
+        3379
+      ],
+      "file_ids": [
+        3432,
+        3433
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-11",
+      "well_id": 1027,
+      "wellbore_id": 1219,
+      "versions": [
+        3347,
+        3349
+      ],
+      "file_ids": [
+        3418,
+        3419
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-12",
+      "well_id": 968,
+      "wellbore_id": 1160,
+      "versions": [
+        3228,
+        3230
+      ],
+      "file_ids": [
+        3366,
+        3368
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-13-绕障",
+      "well_id": 978,
+      "wellbore_id": 1170,
+      "versions": [
+        3247,
+        3249
+      ],
+      "file_ids": [
+        3374,
+        3376
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-14",
+      "well_id": 980,
+      "wellbore_id": 1172,
+      "versions": [
+        3252,
+        3254
+      ],
+      "file_ids": [
+        3375,
+        3377
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-15",
+      "well_id": 965,
+      "wellbore_id": 1157,
+      "versions": [
+        3222,
+        3225
+      ],
+      "file_ids": [
+        3364,
+        3365
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-16",
+      "well_id": 1029,
+      "wellbore_id": 1221,
+      "versions": [
+        3351,
+        3353
+      ],
+      "file_ids": [
+        3420,
+        3421
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-17-增斜",
+      "well_id": 1038,
+      "wellbore_id": 1230,
+      "versions": [
+        3369,
+        3370
+      ],
+      "file_ids": [
+        3428,
+        3429
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-18",
+      "well_id": 1025,
+      "wellbore_id": 1217,
+      "versions": [
+        3343,
+        3344
+      ],
+      "file_ids": [
+        3416,
+        3417
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-19",
+      "well_id": 1047,
+      "wellbore_id": 1239,
+      "versions": [
+        3387,
+        3389
+      ],
+      "file_ids": [
+        3436,
+        3437
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-20",
+      "well_id": 1021,
+      "wellbore_id": 1213,
+      "versions": [
+        3334,
+        3336
+      ],
+      "file_ids": [
+        3412,
+        3413
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-21-稳斜微调",
+      "well_id": 1049,
+      "wellbore_id": 1241,
+      "versions": [
+        3391,
+        3394
+      ],
+      "file_ids": [
+        3438,
+        3439
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-22",
+      "well_id": 982,
+      "wellbore_id": 1174,
+      "versions": [
+        3257,
+        3259
+      ],
+      "file_ids": [
+        3378,
+        3379
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-23",
+      "well_id": 962,
+      "wellbore_id": 1154,
+      "versions": [
+        3216,
+        3218
+      ],
+      "file_ids": [
+        3362,
+        3363
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-24",
+      "well_id": 960,
+      "wellbore_id": 1152,
+      "versions": [
+        3210,
+        3212
+      ],
+      "file_ids": [
+        3359,
+        3361
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-25-降斜",
+      "well_id": 985,
+      "wellbore_id": 1177,
+      "versions": [
+        3263,
+        3264
+      ],
+      "file_ids": [
+        3380,
+        3381
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-26",
+      "well_id": 1044,
+      "wellbore_id": 1236,
+      "versions": [
+        3381,
+        3384
+      ],
+      "file_ids": [
+        3434,
+        3435
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-27",
+      "well_id": 1023,
+      "wellbore_id": 1215,
+      "versions": [
+        3339,
+        3340
+      ],
+      "file_ids": [
+        3414,
+        3415
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-28",
+      "well_id": 1040,
+      "wellbore_id": 1232,
+      "versions": [
+        3373,
+        3375
+      ],
+      "file_ids": [
+        3430,
+        3431
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-29-增斜",
+      "well_id": 1031,
+      "wellbore_id": 1223,
+      "versions": [
+        3355,
+        3357
+      ],
+      "file_ids": [
+        3422,
+        3424
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-30",
+      "well_id": 1006,
+      "wellbore_id": 1198,
+      "versions": [
+        3304,
+        3307
+      ],
+      "file_ids": [
+        3396,
+        3397
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-31",
+      "well_id": 997,
+      "wellbore_id": 1189,
+      "versions": [
+        3287,
+        3289
+      ],
+      "file_ids": [
+        3390,
+        3391
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-32",
+      "well_id": 1064,
+      "wellbore_id": 1256,
+      "versions": [
+        3421,
+        3422
+      ],
+      "file_ids": [
+        3454,
+        3455
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-33-扭方位",
+      "well_id": 1071,
+      "wellbore_id": 1263,
+      "versions": [
+        3435,
+        3436
+      ],
+      "file_ids": [
+        3468,
+        3469
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-34",
+      "well_id": 1070,
+      "wellbore_id": 1262,
+      "versions": [
+        3433,
+        3434
+      ],
+      "file_ids": [
+        3466,
+        3467
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-35",
+      "well_id": 1065,
+      "wellbore_id": 1257,
+      "versions": [
+        3423,
+        3424
+      ],
+      "file_ids": [
+        3456,
+        3457
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-36",
+      "well_id": 995,
+      "wellbore_id": 1187,
+      "versions": [
+        3282,
+        3283
+      ],
+      "file_ids": [
+        3388,
+        3389
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-37-稳斜微调",
+      "well_id": 1010,
+      "wellbore_id": 1202,
+      "versions": [
+        3313,
+        3315
+      ],
+      "file_ids": [
+        3400,
+        3401
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-38",
+      "well_id": 988,
+      "wellbore_id": 1180,
+      "versions": [
+        3268,
+        3270
+      ],
+      "file_ids": [
+        3382,
+        3383
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-39",
+      "well_id": 1014,
+      "wellbore_id": 1206,
+      "versions": [
+        3321,
+        3322
+      ],
+      "file_ids": [
+        3404,
+        3405
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-40",
+      "well_id": 973,
+      "wellbore_id": 1165,
+      "versions": [
+        3238,
+        3240
+      ],
+      "file_ids": [
+        3370,
+        3371
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-41",
+      "well_id": 954,
+      "wellbore_id": 1146,
+      "versions": [
+        3200,
+        3201
+      ],
+      "file_ids": [
+        3355,
+        3357
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-42",
+      "well_id": 1033,
+      "wellbore_id": 1225,
+      "versions": [
+        3360,
+        3362
+      ],
+      "file_ids": [
+        3423,
+        3425
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-43",
+      "well_id": 1054,
+      "wellbore_id": 1246,
+      "versions": [
+        3401,
+        3404
+      ],
+      "file_ids": [
+        3442,
+        3443
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-44",
+      "well_id": 1052,
+      "wellbore_id": 1244,
+      "versions": [
+        3396,
+        3398
+      ],
+      "file_ids": [
+        3440,
+        3441
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-45",
+      "well_id": 1036,
+      "wellbore_id": 1228,
+      "versions": [
+        3364,
+        3366
+      ],
+      "file_ids": [
+        3426,
+        3427
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-46",
+      "well_id": 951,
+      "wellbore_id": 1143,
+      "versions": [
+        3194,
+        3196
+      ],
+      "file_ids": [
+        3354,
+        3356
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-47",
+      "well_id": 975,
+      "wellbore_id": 1167,
+      "versions": [
+        3243,
+        3245
+      ],
+      "file_ids": [
+        3372,
+        3373
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-48",
+      "well_id": 957,
+      "wellbore_id": 1149,
+      "versions": [
+        3205,
+        3207
+      ],
+      "file_ids": [
+        3358,
+        3360
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-49",
+      "well_id": 971,
+      "wellbore_id": 1163,
+      "versions": [
+        3233,
+        3235
+      ],
+      "file_ids": [
+        3367,
+        3369
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-50",
+      "well_id": 1059,
+      "wellbore_id": 1251,
+      "versions": [
+        3409,
+        3411
+      ],
+      "file_ids": [
+        3446,
+        3448
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-51",
+      "well_id": 1067,
+      "wellbore_id": 1259,
+      "versions": [
+        3427,
+        3428
+      ],
+      "file_ids": [
+        3460,
+        3461
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-52",
+      "well_id": 1017,
+      "wellbore_id": 1209,
+      "versions": [
+        3327,
+        3328
+      ],
+      "file_ids": [
+        3408,
+        3409
+      ],
+      "targets": 2
+    },
+    {
+      "well": "模拟区块E-井组01-53",
+      "well_id": 1003,
+      "wellbore_id": 1195,
+      "versions": [
+        3299,
+        3301
+      ],
+      "file_ids": [
+        3394,
+        3395
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-54",
+      "well_id": 1000,
+      "wellbore_id": 1192,
+      "versions": [
+        3292,
+        3295
+      ],
+      "file_ids": [
+        3392,
+        3393
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-55",
+      "well_id": 1019,
+      "wellbore_id": 1211,
+      "versions": [
+        3330,
+        3332
+      ],
+      "file_ids": [
+        3410,
+        3411
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-56",
+      "well_id": 1066,
+      "wellbore_id": 1258,
+      "versions": [
+        3425,
+        3426
+      ],
+      "file_ids": [
+        3458,
+        3459
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-57",
+      "well_id": 1060,
+      "wellbore_id": 1252,
+      "versions": [
+        3413,
+        3414
+      ],
+      "file_ids": [
+        3447,
+        3449
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-58",
+      "well_id": 1068,
+      "wellbore_id": 1260,
+      "versions": [
+        3429,
+        3430
+      ],
+      "file_ids": [
+        3462,
+        3463
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-59",
+      "well_id": 1057,
+      "wellbore_id": 1249,
+      "versions": [
+        3406,
+        3408
+      ],
+      "file_ids": [
+        3444,
+        3445
+      ],
+      "targets": 1
+    },
+    {
+      "well": "模拟区块E-井组01-60",
+      "well_id": 1069,
+      "wellbore_id": 1261,
+      "versions": [
+        3431,
+        3432
+      ],
+      "file_ids": [
+        3464,
+        3465
+      ],
+      "targets": 1
+    }
+  ]
+}

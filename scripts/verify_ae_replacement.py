@@ -145,6 +145,9 @@ def station_audit(stations, expected, identity):
     errors = {'source_coordinate_error_m': 0., 'reduced_coordinate_error_m': 0.}
     for actual, row in zip(stations, expected):
         survey = [round(float(row[c]), 6) for c in (0, 1, 2)]
+        # The importer stores azimuth in [0, 360); rounding can turn a source
+        # value just below 360 into 360.000000, which is the same bearing as 0.
+        survey[2] %= 360
         for field, value in zip(('md', 'inclination', 'azimuth'), survey):
             assert abs(float(actual[field]) - value) < 5.1e-7, (identity, field, actual[field], value)
         md, inc, azi = survey
@@ -177,7 +180,10 @@ def database_audit(partial=False):
         assert len(wells) == 300, len(wells)
     lookup = {w['well_name']: w for w in wells}
     expected_names = {w['well_name'] for w in package['wells']}
+    assert len(lookup) == len(wells), '存在重复井名'
     assert set(lookup).issubset(expected_names), set(lookup) - expected_names
+    if not partial:
+        assert set(lookup) == expected_names
     selected = [w for w in package['wells'] if w['well_name'] in lookup]
     profile = Path(env.get('RUOYI_PROFILE', ROOT / '.local-runtime/uploadPath')).resolve()
     counts = Counter()
@@ -232,6 +238,22 @@ def database_audit(partial=False):
     groups = q(db, "SELECT b.block_name,COUNT(*) n FROM drilling_well_group g JOIN drilling_block b USING(block_id) WHERE b.block_name REGEXP '^模拟区块[A-E]$' GROUP BY b.block_id ORDER BY b.block_name")
     if not partial:
         assert [r['n'] for r in groups] == [5,7,3,1,1], groups
+        all_files = q(db, """SELECT f.file_id,f.confirmed_at FROM data_file f
+            LEFT JOIN drilling_wellbore wb ON wb.wellbore_id=f.wellbore_id
+            LEFT JOIN drilling_well w ON w.well_id=COALESCE(f.well_id,wb.well_id)
+            LEFT JOIN drilling_well_group g ON g.well_group_id=COALESCE(f.well_group_id,w.well_group_id)
+            JOIN drilling_block b ON b.block_id=COALESCE(f.block_id,g.block_id)
+            WHERE b.block_name REGEXP '^模拟区块[A-E]$'""")
+        expected_ids = {fid for item in accepted for fid in item['file_ids']}
+        assert len(expected_ids) == len(all_files) == 600, ('存在额外或缺失原件', len(all_files))
+        assert {f['file_id'] for f in all_files} == expected_ids and all(f['confirmed_at'] for f in all_files)
+        baseline = json.loads((REPORT / 'partial-database.json').read_text())
+        current = {item['well']: item for item in accepted}
+        for original in baseline['wells']:
+            stored = current[original['well']]
+            assert stored['well_id'] == original['well_id'] and stored['wellbore_id'] == original['wellbore_id']
+            assert set(stored['versions']) == set(original['versions'])
+            assert set(stored['file_ids']) == set(original['file_ids']), ('已导入井被重复替换', original['well'])
     result = {'passed': True, 'complete': not partial, 'confirmed_wells': len(selected), 'counts': dict(counts), 'precision': precision, 'groups': groups, 'old_primary_keys_absent': True, 'old_upload_objects_absent': True, 'wells': accepted}
     save('partial-database.json' if partial else 'database.json', result)
     db.close()

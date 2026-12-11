@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "blocks": [
+    {
+      "block_name": "模拟区块A",
+      "engineering_status": "COMPLETED",
+      "wells": 50
+    },
+    {
+      "block_name": "模拟区块A",
+      "engineering_status": "DRILLING",
+      "wells": 10
+    },
+    {
+      "block_name": "模拟区块B",
+      "engineering_status": "COMPLETED",
+      "wells": 50
+    },
+    {
+      "block_name": "模拟区块B",
+      "engineering_status": "DRILLING",
+      "wells": 10
+    },
+    {
+      "block_name": "模拟区块C",
+      "engineering_status": "COMPLETED",
+      "wells": 50
+    },
+    {
+      "block_name": "模拟区块C",
+      "engineering_status": "DRILLING",
+      "wells": 10
+    },
+    {
+      "block_name": "模拟区块D",
+      "engineering_status": "COMPLETED",
+      "wells": 50
+    },
+    {
+      "block_name": "模拟区块D",
+      "engineering_status": "DRILLING",
+      "wells": 10
+    },
+    {
+      "block_name": "模拟区块E",
+      "engineering_status": "COMPLETED",
+      "wells": 50
+    },
+    {
+      "block_name": "模拟区块E",
+      "engineering_status": "DRILLING",
+      "wells": 10
+    }
+  ]
+}
