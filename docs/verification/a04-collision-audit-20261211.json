@@ -1,0 +1,1154 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "scope": "模拟区块A-井组04",
+  "sources": {
+    "06": {
+      "metadata": {
+        "区块": "模拟区块A",
+        "井组": "模拟区块A-井组04",
+        "井名": "模拟区块A-井组04-06-稳斜微调",
+        "井眼名称": "模拟区块A-井组04-06-井眼01-稳斜微调",
+        "井型": "定向井",
+        "施工状态": "正钻井",
+        "井口纵坐标N（m）": "4999996",
+        "井口横坐标E（m）": "5025991",
+        "井口TVD（m）": "0",
+        "坐标基准": "模拟平面坐标 网格北 N/E为绝对坐标",
+        "测深与垂深基准": "井口为0 向下为正",
+        "定向井子类型": "斜度井",
+        "设计模型": "直线-圆弧",
+        "设计段数": "3"
+      },
+      "pair_table_rows": [
+        [
+          "模拟区块A-井组04-18",
+          "611",
+          "611.786182",
+          "3.409253",
+          "3.193353",
+          "0.68666",
+          "0.696937",
+          "2.308007",
+          "安全",
+          "中心距最小值"
+        ],
+        [
+          "模拟区块A-井组04-18",
+          "2387",
+          "3714.404679",
+          "9.003634",
+          "8.787734",
+          "5.781743",
+          "17.427068",
+          "0.378638",
+          "危险",
+          "分离系数最小值"
+        ]
+      ],
+      "collision_header": [
+        "邻井",
+        "本井MD（m）",
+        "邻井MD（m）",
+        "中心距Dc（m）",
+        "计算距离D（m）",
+        "r₁（m）",
+        "r₂（m）",
+        "SF",
+        "等级",
+        "筛选原因"
+      ],
+      "policy_text": [
+        "误差模型为项目默认ISCWSA Rev.0协方差模型，按最小曲率传播。采用模型推荐的误差椭球长半轴：r=√λmax(C)。两井分别传播，半径随测深及姿态变化。",
+        "最近距离Dc为本井测点到邻井有限轨迹线段的中心距。D=max(0,Dc−(d₁+d₂)/2)，d₁=d₂=0.2159m，K=1，SF=D/[K×(r₁+r₂)]。"
+      ],
+      "source_files": [
+        {
+          "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-06/设计文档.docx",
+          "sha256": "d58f72500ebaaaf83d2c28762176defba16a5fdd994a1fa34cba5ed83fa2aa9d"
+        },
+        {
+          "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-06/实钻轨迹.xlsx",
+          "sha256": "8ce7e69d6bb7361c59edbfc782ae08e6fccd9f2b64ebbe6caeb18ab1ed333a1e"
+        }
+      ]
+    },
+    "18": {
+      "metadata": {
+        "区块": "模拟区块A",
+        "井组": "模拟区块A-井组04",
+        "井名": "模拟区块A-井组04-18",
+        "井眼名称": "模拟区块A-井组04-18-井眼01",
+        "井型": "定向井",
+        "施工状态": "已钻井",
+        "井口纵坐标N（m）": "5000004",
+        "井口横坐标E（m）": "5026000",
+        "井口TVD（m）": "0",
+        "坐标基准": "模拟平面坐标 网格北 N/E为绝对坐标",
+        "测深与垂深基准": "井口为0 向下为正",
+        "定向井子类型": "大斜度井",
+        "设计模型": "直线-圆弧",
+        "设计段数": "7"
+      },
+      "pair_table_rows": [
+        [
+          "模拟区块A-井组04-06-稳斜微调",
+          "611",
+          "610.216853",
+          "3.409952",
+          "3.194052",
+          "0.69583",
+          "0.68578",
+          "2.311833",
+          "安全",
+          "中心距最小值"
+        ],
+        [
+          "模拟区块A-井组04-06-稳斜微调",
+          "3714",
+          "2387.421666",
+          "9.002855",
+          "8.786955",
+          "17.427129",
+          "5.784934",
+          "0.378551",
+          "危险",
+          "分离系数最小值"
+        ]
+      ],
+      "collision_header": [
+        "邻井",
+        "本井MD（m）",
+        "邻井MD（m）",
+        "中心距Dc（m）",
+        "计算距离D（m）",
+        "r₁（m）",
+        "r₂（m）",
+        "SF",
+        "等级",
+        "筛选原因"
+      ],
+      "policy_text": [
+        "误差模型为项目默认ISCWSA Rev.0协方差模型，按最小曲率传播。采用模型推荐的误差椭球长半轴：r=√λmax(C)。两井分别传播，半径随测深及姿态变化。",
+        "最近距离Dc为本井测点到邻井有限轨迹线段的中心距。D=max(0,Dc−(d₁+d₂)/2)，d₁=d₂=0.2159m，K=1，SF=D/[K×(r₁+r₂)]。"
+      ],
+      "source_files": [
+        {
+          "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-18/设计文档.docx",
+          "sha256": "410bd0d80371b4fd203f0ded25af730ee8a5626e95600a51fcba320962fbd9d7"
+        },
+        {
+          "path": "/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-18/实钻轨迹.xlsx",
+          "sha256": "e625c41a62f40a989c9847f3aee4a1ae1590086c11740ef62bf652b6380a1237"
+        }
+      ]
+    }
+  },
+  "database": {
+    "06": [
+      {
+        "survey_version_id": 2813,
+        "trajectory_kind": "ACTUAL",
+        "max_md": "2584.490273",
+        "rows": 2587,
+        "source_rows": 2587,
+        "maximum_absolute_difference_md_i_a_n_e_tvd": [
+          4.952089511789382e-07,
+          4.998628568841923e-07,
+          4.968370603819494e-07,
+          8.298084139823914e-07,
+          5.234032869338989e-07,
+          6.207478691067081e-07
+        ]
+      },
+      {
+        "survey_version_id": 2814,
+        "trajectory_kind": "DESIGN",
+        "max_md": "2842.233802",
+        "rows": 2846,
+        "source_rows": 2846,
+        "maximum_absolute_difference_md_i_a_n_e_tvd": [
+          0.0,
+          0.0,
+          0.0,
+          1.000240445137024e-06,
+          0.0,
+          1.0000003385357559e-06
+        ]
+      }
+    ],
+    "18": [
+      {
+        "survey_version_id": 2791,
+        "trajectory_kind": "ACTUAL",
+        "max_md": "4671.041088",
+        "rows": 4679,
+        "source_rows": 4679,
+        "maximum_absolute_difference_md_i_a_n_e_tvd": [
+          4.6154582378221676e-07,
+          4.997450773203127e-07,
+          4.994406026526121e-07,
+          3.411434590816498e-06,
+          1.9920989871025085e-06,
+          1.0073435987578705e-06
+        ]
+      },
+      {
+        "survey_version_id": 2792,
+        "trajectory_kind": "DESIGN",
+        "max_md": "4671.041088",
+        "rows": 4679,
+        "source_rows": 4679,
+        "maximum_absolute_difference_md_i_a_n_e_tvd": [
+          0.0,
+          0.0,
+          0.0,
+          3.0007213354110718e-06,
+          2.000480890274048e-06,
+          1.0000003385357559e-06
+        ]
+      }
+    ]
+  },
+  "numeric": {
+    "design_vs_design": {
+      "continuous_minimum": {
+        "distance_m": 3.408608314824692,
+        "segment_a": 610,
+        "segment_b": 612,
+        "point_a_m": [
+          4999996.0,
+          5025991.0,
+          610.675444402746
+        ],
+        "point_b_m": [
+          4999999.084451534,
+          5025989.5492176665,
+          610.675444402746
+        ],
+        "refined_segment_pairs": 122,
+        "total_segment_pairs": 13308910,
+        "method": "exact-midpoint-bound-and-vectorized-finite-segments"
+      },
+      "system_policy": {
+        "sampled_center_minimum": {
+          "md": 611.0,
+          "neighbor_md": 611.7861824942837,
+          "reference_point": [
+            4999996.0,
+            5025991.0,
+            611.0
+          ],
+          "neighbor_point": [
+            4999999.056824143,
+            5025989.490480153,
+            610.9864525469318
+          ],
+          "center_distance": 3.409253223772625,
+          "horizontal_distance": 3.4092263067035313,
+          "normal_distance": 3.4092263067035313,
+          "distance_d": 3.409253223772625,
+          "physical_clearance": 3.409253223772625,
+          "reference_radius": 0.6866601917436462,
+          "neighbor_radius": 0.5342283792692298,
+          "reference_radius_method": "major_axis",
+          "neighbor_radius_method": "major_axis",
+          "distance_method": "closest",
+          "error_envelope_radius": 1.220888571012876,
+          "net_distance": 2.188364652759749,
+          "sf": 2.7924360213678088,
+          "operating_sf": 2.7924360213678088
+        },
+        "minimum_sf": {
+          "md": 2387.0,
+          "neighbor_md": 3714.4046792555464,
+          "reference_point": [
+            4999422.896374,
+            5025991.0,
+            2164.60026
+          ],
+          "neighbor_point": [
+            4999422.751435185,
+            5026000.0,
+            2164.8110261925326
+          ],
+          "center_distance": 9.003634246687271,
+          "horizontal_distance": 9.001166994351635,
+          "normal_distance": 9.00087658077058,
+          "distance_d": 9.003634246687271,
+          "physical_clearance": 9.003634246687271,
+          "reference_radius": 5.066620352762734,
+          "neighbor_radius": 17.40218562786442,
+          "reference_radius_method": "major_axis",
+          "neighbor_radius_method": "major_axis",
+          "distance_method": "closest",
+          "error_envelope_radius": 22.468805980627153,
+          "net_distance": -13.465171733939881,
+          "sf": 0.40071707657497696,
+          "operating_sf": 0.40071707657497696
+        },
+        "pair_risk_level": "RED"
+      },
+      "diameter_0_2159_policy": {
+        "sampled_center_minimum": {
+          "md": 611.0,
+          "neighbor_md": 611.7861824942837,
+          "reference_point": [
+            4999996.0,
+            5025991.0,
+            611.0
+          ],
+          "neighbor_point": [
+            4999999.056824143,
+            5025989.490480153,
+            610.9864525469318
+          ],
+          "center_distance": 3.409253223772625,
+          "horizontal_distance": 3.4092263067035313,
+          "normal_distance": 3.4092263067035313,
+          "distance_d": 3.193353223772625,
+          "physical_clearance": 3.193353223772625,
+          "reference_radius": 0.6866601917436462,
+          "neighbor_radius": 0.5342283792692298,
+          "reference_radius_method": "major_axis",
+          "neighbor_radius_method": "major_axis",
+          "distance_method": "closest",
+          "error_envelope_radius": 1.220888571012876,
+          "net_distance": 1.972464652759749,
+          "sf": 2.6155976061954194,
+          "operating_sf": 2.6155976061954194
+        },
+        "minimum_sf": {
+          "md": 2387.0,
+          "neighbor_md": 3714.4046792555464,
+          "reference_point": [
+            4999422.896374,
+            5025991.0,
+            2164.60026
+          ],
+          "neighbor_point": [
+            4999422.751435185,
+            5026000.0,
+            2164.8110261925326
+          ],
+          "center_distance": 9.003634246687271,
+          "horizontal_distance": 9.001166994351635,
+          "normal_distance": 9.00087658077058,
+          "distance_d": 8.787734246687272,
+          "physical_clearance": 8.787734246687272,
+          "reference_radius": 5.066620352762734,
+          "neighbor_radius": 17.40218562786442,
+          "reference_radius_method": "major_axis",
+          "neighbor_radius_method": "major_axis",
+          "distance_method": "closest",
+          "error_envelope_radius": 22.468805980627153,
+          "net_distance": -13.68107173393988,
+          "sf": 0.3911081992636436,
+          "operating_sf": 0.3911081992636436
+        },
+        "pair_risk_level": "RED"
+      }
+    },
+    "design_vs_actual": {
+      "continuous_minimum": {
+        "distance_m": 3.4086084001508863,
+        "segment_a": 610,
+        "segment_b": 612,
+        "point_a_m": [
+          4999996.0,
+          5025991.0,
+          610.6754291813401
+        ],
+        "point_b_m": [
+          4999999.084453072,
+          5025989.549220737,
+          610.6754291813401
+        ],
+        "refined_segment_pairs": 122,
+        "total_segment_pairs": 13308910,
+        "method": "exact-midpoint-bound-and-vectorized-finite-segments"
+      },
+      "system_policy": {
+        "sampled_center_minimum": {
+          "md": 611.0,
+          "neighbor_md": 611.7861819775525,
+          "reference_point": [
+            4999996.0,
+            5025991.0,
+            611.0
+          ],
+          "neighbor_point": [
+            4999999.056824399,
+            5025989.490480342,
+            610.9864518641432
+          ],
+          "center_distance": 3.4092533724143714,
+          "horizontal_distance": 3.409226452633144,
+          "normal_distance": 3.409226452633144,
+          "distance_d": 3.4092533724143714,
+          "physical_clearance": 3.4092533724143714,
+          "reference_radius": 0.6866601917436462,
+          "neighbor_radius": 0.5342283784190643,
+          "reference_radius_method": "major_axis",
+          "neighbor_radius_method": "major_axis",
+          "distance_method": "closest",
+          "error_envelope_radius": 1.2208885701627106,
+          "net_distance": 2.1883648022516606,
+          "sf": 2.792436145061144,
+          "operating_sf": 2.792436145061144
+        },
+        "minimum_sf": {
+          "md": 2387.0,
+          "neighbor_md": 3714.4046790891475,
+          "reference_point": [
+            4999422.896374,
+            5025991.0,
+            2164.60026
+          ],
+          "neighbor_point": [
+            4999422.751435201,
+            5026000.0,
+            2164.8110260056774
+          ],
+          "center_distance": 9.003634242058308,
+          "horizontal_distance": 9.001166994096696,
+          "normal_distance": 9.000876578525334,
+          "distance_d": 9.003634242058308,
+          "physical_clearance": 9.003634242058308,
+          "reference_radius": 5.066620352762734,
+          "neighbor_radius": 17.40218559238794,
+          "reference_radius_method": "major_axis",
+          "neighbor_radius_method": "major_axis",
+          "distance_method": "closest",
+          "error_envelope_radius": 22.468805945150674,
+          "net_distance": -13.465171703092366,
+          "sf": 0.40071707700166037,
+          "operating_sf": 0.40071707700166037
+        },
+        "pair_risk_level": "RED"
+      },
+      "diameter_0_2159_policy": {
+        "sampled_center_minimum": {
+          "md": 611.0,
+          "neighbor_md": 611.7861819775525,
+          "reference_point": [
+            4999996.0,
+            5025991.0,
+            611.0
+          ],
+          "neighbor_point": [
+            4999999.056824399,
+            5025989.490480342,
+            610.9864518641432
+          ],
+          "center_distance": 3.4092533724143714,
+          "horizontal_distance": 3.409226452633144,
+          "normal_distance": 3.409226452633144,
+          "distance_d": 3.1933533724143714,
+          "physical_clearance": 3.1933533724143714,
+          "reference_radius": 0.6866601917436462,
+          "neighbor_radius": 0.5342283784190643,
+          "reference_radius_method": "major_axis",
+          "neighbor_radius_method": "major_axis",
+          "distance_method": "closest",
+          "error_envelope_radius": 1.2208885701627106,
+          "net_distance": 1.9724648022516609,
+          "sf": 2.6155977297656134,
+          "operating_sf": 2.6155977297656134
+        },
+        "minimum_sf": {
+          "md": 2387.0,
+          "neighbor_md": 3714.4046790891475,
+          "reference_point": [
+            4999422.896374,
+            5025991.0,
+            2164.60026
+          ],
+          "neighbor_point": [
+            4999422.751435201,
+            5026000.0,
+            2164.8110260056774
+          ],
+          "center_distance": 9.003634242058308,
+          "horizontal_distance": 9.001166994096696,
+          "normal_distance": 9.000876578525334,
+          "distance_d": 8.787734242058308,
+          "physical_clearance": 8.787734242058308,
+          "reference_radius": 5.066620352762734,
+          "neighbor_radius": 17.40218559238794,
+          "reference_radius_method": "major_axis",
+          "neighbor_radius_method": "major_axis",
+          "distance_method": "closest",
+          "error_envelope_radius": 22.468805945150674,
+          "net_distance": -13.681071703092366,
+          "sf": 0.39110819967515537,
+          "operating_sf": 0.39110819967515537
+        },
+        "pair_risk_level": "RED"
+      }
+    },
+    "actual_vs_design": {
+      "continuous_minimum": {
+        "distance_m": 3.408608314824692,
+        "segment_a": 610,
+        "segment_b": 612,
+        "point_a_m": [
+          4999996.0,
+          5025991.0,
+          610.675444402746
+        ],
+        "point_b_m": [
+          4999999.084451534,
+          5025989.5492176665,
+          610.675444402746
+        ],
+        "refined_segment_pairs": 122,
+        "total_segment_pairs": 12097308,
+        "method": "exact-midpoint-bound-and-vectorized-finite-segments"
+      },
+      "system_policy": {
+        "sampled_center_minimum": {
+          "md": 611.0,
+          "neighbor_md": 611.7861824942837,
+          "reference_point": [
+            4999996.0,
+            5025991.0,
+            611.0
+          ],
+          "neighbor_point": [
+            4999999.056824143,
+            5025989.490480153,
+            610.9864525469318
+          ],
+          "center_distance": 3.409253223772625,
+          "horizontal_distance": 3.4092263067035313,
+          "normal_distance": 3.4092263067035313,
+          "distance_d": 3.409253223772625,
+          "physical_clearance": 3.409253223772625,
+          "reference_radius": 0.6866601917436462,
+          "neighbor_radius": 0.5342283792692298,
+          "reference_radius_method": "major_axis",
+          "neighbor_radius_method": "major_axis",
+          "distance_method": "closest",
+          "error_envelope_radius": 1.220888571012876,
+          "net_distance": 2.188364652759749,
+          "sf": 2.7924360213678088,
+          "operating_sf": 2.7924360213678088
+        },
+        "minimum_sf": {
+          "md": 2387.0,
+          "neighbor_md": 3714.4046790279294,
+          "reference_point": [
+            4999422.8963739015,
+            5025991.0,
+            2164.6002597418515
+          ],
+          "neighbor_point": [
+            4999422.751434998,
+            5026000.0,
+            2164.8110260635585
+          ],
+          "center_distance": 9.003634251135386,
+          "horizontal_distance": 9.00116699577629,
+          "normal_distance": 9.000876581859943,
+          "distance_d": 9.003634251135386,
+          "physical_clearance": 9.003634251135386,
+          "reference_radius": 5.066620352790101,
+          "neighbor_radius": 17.40218562789059,
+          "reference_radius_method": "major_axis",
+          "neighbor_radius_method": "major_axis",
+          "distance_method": "closest",
+          "error_envelope_radius": 22.46880598068069,
+          "net_distance": -13.465171729545302,
+          "sf": 0.40071707677199064,
+          "operating_sf": 0.40071707677199064
+        },
+        "pair_risk_level": "RED"
+      },
+      "diameter_0_2159_policy": {
+        "sampled_center_minimum": {
+          "md": 611.0,
+          "neighbor_md": 611.7861824942837,
+          "reference_point": [
+            4999996.0,
+            5025991.0,
+            611.0
+          ],
+          "neighbor_point": [
+            4999999.056824143,
+            5025989.490480153,
+            610.9864525469318
+          ],
+          "center_distance": 3.409253223772625,
+          "horizontal_distance": 3.4092263067035313,
+          "normal_distance": 3.4092263067035313,
+          "distance_d": 3.193353223772625,
+          "physical_clearance": 3.193353223772625,
+          "reference_radius": 0.6866601917436462,
+          "neighbor_radius": 0.5342283792692298,
+          "reference_radius_method": "major_axis",
+          "neighbor_radius_method": "major_axis",
+          "distance_method": "closest",
+          "error_envelope_radius": 1.220888571012876,
+          "net_distance": 1.972464652759749,
+          "sf": 2.6155976061954194,
+          "operating_sf": 2.6155976061954194
+        },
+        "minimum_sf": {
+          "md": 2387.0,
+          "neighbor_md": 3714.4046790279294,
+          "reference_point": [
+            4999422.8963739015,
+            5025991.0,
+            2164.6002597418515
+          ],
+          "neighbor_point": [
+            4999422.751434998,
+            5026000.0,
+            2164.8110260635585
+          ],
+          "center_distance": 9.003634251135386,
+          "horizontal_distance": 9.00116699577629,
+          "normal_distance": 9.000876581859943,
+          "distance_d": 8.787734251135387,
+          "physical_clearance": 8.787734251135387,
+          "reference_radius": 5.066620352790101,
+          "neighbor_radius": 17.40218562789059,
+          "reference_radius_method": "major_axis",
+          "neighbor_radius_method": "major_axis",
+          "distance_method": "closest",
+          "error_envelope_radius": 22.46880598068069,
+          "net_distance": -13.681071729545302,
+          "sf": 0.3911081994606802,
+          "operating_sf": 0.3911081994606802
+        },
+        "pair_risk_level": "RED"
+      }
+    },
+    "actual_vs_actual": {
+      "continuous_minimum": {
+        "distance_m": 3.4086084001508863,
+        "segment_a": 610,
+        "segment_b": 612,
+        "point_a_m": [
+          4999996.0,
+          5025991.0,
+          610.6754291813401
+        ],
+        "point_b_m": [
+          4999999.084453072,
+          5025989.549220737,
+          610.6754291813401
+        ],
+        "refined_segment_pairs": 122,
+        "total_segment_pairs": 12097308,
+        "method": "exact-midpoint-bound-and-vectorized-finite-segments"
+      },
+      "system_policy": {
+        "sampled_center_minimum": {
+          "md": 611.0,
+          "neighbor_md": 611.7861819775525,
+          "reference_point": [
+            4999996.0,
+            5025991.0,
+            611.0
+          ],
+          "neighbor_point": [
+            4999999.056824399,
+            5025989.490480342,
+            610.9864518641432
+          ],
+          "center_distance": 3.4092533724143714,
+          "horizontal_distance": 3.409226452633144,
+          "normal_distance": 3.409226452633144,
+          "distance_d": 3.4092533724143714,
+          "physical_clearance": 3.4092533724143714,
+          "reference_radius": 0.6866601917436462,
+          "neighbor_radius": 0.5342283784190643,
+          "reference_radius_method": "major_axis",
+          "neighbor_radius_method": "major_axis",
+          "distance_method": "closest",
+          "error_envelope_radius": 1.2208885701627106,
+          "net_distance": 2.1883648022516606,
+          "sf": 2.792436145061144,
+          "operating_sf": 2.792436145061144
+        },
+        "minimum_sf": {
+          "md": 2387.0,
+          "neighbor_md": 3714.4046788615306,
+          "reference_point": [
+            4999422.8963739015,
+            5025991.0,
+            2164.6002597418515
+          ],
+          "neighbor_point": [
+            4999422.7514350135,
+            5026000.0,
+            2164.8110258767033
+          ],
+          "center_distance": 9.003634246506422,
+          "horizontal_distance": 9.001166995521352,
+          "normal_distance": 9.000876579614696,
+          "distance_d": 9.003634246506422,
+          "physical_clearance": 9.003634246506422,
+          "reference_radius": 5.066620352790101,
+          "neighbor_radius": 17.40218559241411,
+          "reference_radius_method": "major_axis",
+          "neighbor_radius_method": "major_axis",
+          "distance_method": "closest",
+          "error_envelope_radius": 22.46880594520421,
+          "net_distance": -13.465171698697787,
+          "sf": 0.40071707719867405,
+          "operating_sf": 0.40071707719867405
+        },
+        "pair_risk_level": "RED"
+      },
+      "diameter_0_2159_policy": {
+        "sampled_center_minimum": {
+          "md": 611.0,
+          "neighbor_md": 611.7861819775525,
+          "reference_point": [
+            4999996.0,
+            5025991.0,
+            611.0
+          ],
+          "neighbor_point": [
+            4999999.056824399,
+            5025989.490480342,
+            610.9864518641432
+          ],
+          "center_distance": 3.4092533724143714,
+          "horizontal_distance": 3.409226452633144,
+          "normal_distance": 3.409226452633144,
+          "distance_d": 3.1933533724143714,
+          "physical_clearance": 3.1933533724143714,
+          "reference_radius": 0.6866601917436462,
+          "neighbor_radius": 0.5342283784190643,
+          "reference_radius_method": "major_axis",
+          "neighbor_radius_method": "major_axis",
+          "distance_method": "closest",
+          "error_envelope_radius": 1.2208885701627106,
+          "net_distance": 1.9724648022516609,
+          "sf": 2.6155977297656134,
+          "operating_sf": 2.6155977297656134
+        },
+        "minimum_sf": {
+          "md": 2387.0,
+          "neighbor_md": 3714.4046788615306,
+          "reference_point": [
+            4999422.8963739015,
+            5025991.0,
+            2164.6002597418515
+          ],
+          "neighbor_point": [
+            4999422.7514350135,
+            5026000.0,
+            2164.8110258767033
+          ],
+          "center_distance": 9.003634246506422,
+          "horizontal_distance": 9.001166995521352,
+          "normal_distance": 9.000876579614696,
+          "distance_d": 8.787734246506423,
+          "physical_clearance": 8.787734246506423,
+          "reference_radius": 5.066620352790101,
+          "neighbor_radius": 17.40218559241411,
+          "reference_radius_method": "major_axis",
+          "neighbor_radius_method": "major_axis",
+          "distance_method": "closest",
+          "error_envelope_radius": 22.46880594520421,
+          "net_distance": -13.681071698697787,
+          "sf": 0.391108199872192,
+          "operating_sf": 0.391108199872192
+        },
+        "pair_risk_level": "RED"
+      }
+    }
+  },
+  "stored": {
+    "task_id": 8121,
+    "thresholds": {
+      "red_sf": 1,
+      "orange_sf": 1.5,
+      "yellow_sf": 2.5,
+      "red_distance": 5,
+      "error_net_ratio_orange": 0.5,
+      "error_net_ratio_yellow": 1
+    },
+    "summary": {
+      "min_distance": 3.408608314824692,
+      "minimum_sf": 0.40071703063970354,
+      "risk_level": "RED",
+      "neighbor_count": 20,
+      "evaluation_scope": "ACTUAL",
+      "covered_through_md": 2584.490273
+    },
+    "error_model": {
+      "k": 1,
+      "mode": "ISCWSA",
+      "settings": {
+        "uncertainty_model": {
+          "type": "iscwsa_rev0",
+          "parameters": {
+            "dip_deg": 58,
+            "gravity": 9.80665,
+            "sag_deg": 0.2,
+            "mag_scale": 0.0016,
+            "b_total_nt": 48000,
+            "dbh_deg_nt": 5000,
+            "accel_scale": 0.0005,
+            "depth_scale": 0.00024,
+            "mag_bias_nt": 70,
+            "toolface_deg": 0,
+            "dip_sigma_deg": 0.2,
+            "depth_random_m": 0.35,
+            "depth_system_m": 0,
+            "accel_bias_mps2": 0.004,
+            "declination_deg": 2,
+            "amid_constant_deg": 0.25,
+            "amid_direction_deg": 0.6,
+            "misalignment_x_deg": 0.06,
+            "misalignment_y_deg": 0.06,
+            "depth_stretch_per_m": 2.2e-07,
+            "total_field_sigma_nt": 130,
+            "asz_divide_by_gravity": true,
+            "declination_sigma_deg": 0.36
+          },
+          "propagation_basis": "minimum_curvature"
+        }
+      },
+      "sfMethod": "major_axis_sum",
+      "sigmaPaM": 0,
+      "modelVersion": "iscwsa_rev0",
+      "radiiMarginM": 0,
+      "radiusMethod": "auto",
+      "distanceMethod": "all",
+      "ellipsoidColor": "#dc2626",
+      "curveToleranceM": 0.01,
+      "neighborDiameterM": 0,
+      "referenceDiameterM": 0
+    },
+    "pair": {
+      "neighbor_well_id": 749,
+      "neighbor_survey_version_id": 2791,
+      "min_distance": 3.408608314824692,
+      "reference_md": 610.675444402746,
+      "neighbor_md": 611.4684729016927,
+      "sf": 0.40071703063970354,
+      "sf_reference_md": 2387.0,
+      "sf_neighbor_md": 3714.404677607969,
+      "scan_methods": [
+        {
+          "sf": 0.40071703063970354,
+          "method": "closest",
+          "status": "COMPLETED",
+          "neighbor_md": 611.4684729016927,
+          "min_distance": 3.408608314824692,
+          "reference_md": 610.675444402746,
+          "neighbor_point": [
+            4999999.084451534,
+            5025989.5492176665,
+            610.675444402746
+          ],
+          "sf_neighbor_md": 3714.404677607969,
+          "reference_point": [
+            4999996.0,
+            5025991.0,
+            610.675444402746
+          ],
+          "sf_reference_md": 2387.0
+        },
+        {
+          "sf": 0.40122647845851017,
+          "method": "normal_plane",
+          "status": "COMPLETED",
+          "neighbor_md": 611.8000218611165,
+          "min_distance": 3.4092813129907302,
+          "reference_md": 611.0,
+          "neighbor_point": [
+            4999999.055620699,
+            5025989.487921558,
+            611.0
+          ],
+          "sf_neighbor_md": 3714.8584146232074,
+          "reference_point": [
+            4999996.0,
+            5025991.0,
+            611.0
+          ],
+          "sf_reference_md": 2387.0
+        },
+        {
+          "sf": 0.40105808146635047,
+          "method": "horizontal_plane",
+          "status": "COMPLETED",
+          "neighbor_md": 611.8000218611165,
+          "min_distance": 3.4092813129907302,
+          "reference_md": 611.0,
+          "neighbor_point": [
+            4999999.055620699,
+            5025989.487921558,
+            611.0
+          ],
+          "sf_neighbor_md": 3714.032712878137,
+          "reference_point": [
+            4999996.0,
+            5025991.0,
+            611.0
+          ],
+          "sf_reference_md": 2387.0
+        }
+      ],
+      "risk_level": "RED",
+      "spacing_risk_level": "RED",
+      "separation_factor_risk_level": "RED"
+    },
+    "shallow_risk_segments": [
+      {
+        "end_md": 627.0,
+        "min_sf": 2.7924360213678088,
+        "start_md": 592.0,
+        "risk_level": "RED",
+        "min_center_distance": 3.409253223772625
+      }
+    ]
+  },
+  "vertical_azimuth_counterfactual": {
+    "definition": "仅内存中将初始直井段方位设为首个非零井斜的方位，未改写轨迹或数据库；不是对修改前原件的核验",
+    "inputs": {
+      "06": {
+        "initial_vertical_rows": 1248,
+        "first_nonvertical_azimuth": 180.0
+      },
+      "18": {
+        "initial_vertical_rows": 500,
+        "first_nonvertical_azimuth": 244.80994968115814
+      }
+    },
+    "center": {
+      "md": 611.0,
+      "neighbor_md": 611.7861819775525,
+      "reference_point": [
+        4999996.0,
+        5025991.0,
+        611.0
+      ],
+      "neighbor_point": [
+        4999999.056824399,
+        5025989.490480342,
+        610.9864518641432
+      ],
+      "center_distance": 3.4092533724143714,
+      "horizontal_distance": 3.409226452633144,
+      "normal_distance": 3.409226452633144,
+      "distance_d": 3.1933533724143714,
+      "physical_clearance": 3.1933533724143714,
+      "reference_radius": 0.6866601917436462,
+      "neighbor_radius": 0.696937346829136,
+      "reference_radius_method": "major_axis",
+      "neighbor_radius_method": "major_axis",
+      "distance_method": "closest",
+      "error_envelope_radius": 1.3835975385727823,
+      "net_distance": 1.8097558338415891,
+      "sf": 2.3080074106726154,
+      "operating_sf": 2.3080074106726154
+    },
+    "minimum_sf": {
+      "md": 2387.0,
+      "neighbor_md": 3714.4046790891475,
+      "reference_point": [
+        4999422.896374,
+        5025991.0,
+        2164.60026
+      ],
+      "neighbor_point": [
+        4999422.751435201,
+        5026000.0,
+        2164.8110260056774
+      ],
+      "center_distance": 9.003634242058308,
+      "horizontal_distance": 9.001166994096696,
+      "normal_distance": 9.000876578525334,
+      "distance_d": 8.787734242058308,
+      "physical_clearance": 8.787734242058308,
+      "reference_radius": 5.781743356309767,
+      "neighbor_radius": 17.427068131570138,
+      "reference_radius_method": "major_axis",
+      "neighbor_radius_method": "major_axis",
+      "distance_method": "closest",
+      "error_envelope_radius": 23.208811487879906,
+      "net_distance": -14.421077245821598,
+      "sf": 0.37863783962601594,
+      "operating_sf": 0.37863783962601594
+    }
+  },
+  "current_attitudes_with_document_formula": {
+    "sampled_center_minimum": {
+      "md": 611.0,
+      "neighbor_md": 611.7861819775525,
+      "reference_point": [
+        4999996.0,
+        5025991.0,
+        611.0
+      ],
+      "neighbor_point": [
+        4999999.056824399,
+        5025989.490480342,
+        610.9864518641432
+      ],
+      "center_distance": 3.4092533724143714,
+      "horizontal_distance": 3.409226452633144,
+      "normal_distance": 3.409226452633144,
+      "distance_d": 3.1933533724143714,
+      "physical_clearance": 3.1933533724143714,
+      "reference_radius": 0.6866601917436462,
+      "neighbor_radius": 0.5342283784190643,
+      "reference_radius_method": "major_axis",
+      "neighbor_radius_method": "major_axis",
+      "distance_method": "closest",
+      "error_envelope_radius": 1.2208885701627106,
+      "net_distance": 1.9724648022516609,
+      "sf": 2.6155977297656134,
+      "operating_sf": 2.6155977297656134
+    },
+    "minimum_sf": {
+      "md": 2387.0,
+      "neighbor_md": 3714.4046790891475,
+      "reference_point": [
+        4999422.896374,
+        5025991.0,
+        2164.60026
+      ],
+      "neighbor_point": [
+        4999422.751435201,
+        5026000.0,
+        2164.8110260056774
+      ],
+      "center_distance": 9.003634242058308,
+      "horizontal_distance": 9.001166994096696,
+      "normal_distance": 9.000876578525334,
+      "distance_d": 8.787734242058308,
+      "physical_clearance": 8.787734242058308,
+      "reference_radius": 5.066620352762734,
+      "neighbor_radius": 17.40218559238794,
+      "reference_radius_method": "major_axis",
+      "neighbor_radius_method": "major_axis",
+      "distance_method": "closest",
+      "error_envelope_radius": 22.468805945150674,
+      "net_distance": -13.681071703092366,
+      "sf": 0.39110819967515537,
+      "operating_sf": 0.39110819967515537
+    },
+    "pair_risk_level": "RED"
+  },
+  "current_attitudes_with_vendor_defaults": {
+    "settings": {
+      "uncertainty_model": {
+        "type": "iscwsa_rev0",
+        "parameters": {
+          "accel_bias_mps2": 0.004,
+          "accel_scale": 0.0005,
+          "mag_bias_nt": 70.0,
+          "mag_scale": 0.0016,
+          "sag_deg": 0.2,
+          "misalignment_x_deg": 0.06,
+          "misalignment_y_deg": 0.06,
+          "amid_constant_deg": 0.25,
+          "amid_direction_deg": 0.6,
+          "declination_sigma_deg": 0.36,
+          "dbh_deg_nt": 5000.0,
+          "dip_sigma_deg": 0.2,
+          "total_field_sigma_nt": 130.0,
+          "depth_random_m": 0.35,
+          "depth_system_m": 0.0,
+          "depth_scale": 0.00024,
+          "depth_stretch_per_m": 2.2e-07,
+          "b_total_nt": 48000.0,
+          "dip_deg": 58.0,
+          "declination_deg": 2.0,
+          "gravity": 9.80665,
+          "toolface_deg": 0.0,
+          "asz_divide_by_gravity": true
+        },
+        "propagation_basis": "minimum_curvature"
+      }
+    },
+    "sampled_center_minimum": {
+      "md": 611.0,
+      "neighbor_md": 611.7861819775525,
+      "reference_point": [
+        4999996.0,
+        5025991.0,
+        611.0
+      ],
+      "neighbor_point": [
+        4999999.056824399,
+        5025989.490480342,
+        610.9864518641432
+      ],
+      "center_distance": 3.4092533724143714,
+      "horizontal_distance": 3.409226452633144,
+      "normal_distance": 3.409226452633144,
+      "distance_d": 3.1933533724143714,
+      "physical_clearance": 3.1933533724143714,
+      "reference_radius": 0.6866601917436462,
+      "neighbor_radius": 0.5342283784190643,
+      "reference_radius_method": "major_axis",
+      "neighbor_radius_method": "major_axis",
+      "distance_method": "closest",
+      "error_envelope_radius": 1.2208885701627106,
+      "net_distance": 1.9724648022516609,
+      "sf": 2.6155977297656134,
+      "operating_sf": 2.6155977297656134
+    },
+    "minimum_sf": {
+      "md": 2387.0,
+      "neighbor_md": 3714.4046790891475,
+      "reference_point": [
+        4999422.896374,
+        5025991.0,
+        2164.60026
+      ],
+      "neighbor_point": [
+        4999422.751435201,
+        5026000.0,
+        2164.8110260056774
+      ],
+      "center_distance": 9.003634242058308,
+      "horizontal_distance": 9.001166994096696,
+      "normal_distance": 9.000876578525334,
+      "distance_d": 8.787734242058308,
+      "physical_clearance": 8.787734242058308,
+      "reference_radius": 5.066620352762734,
+      "neighbor_radius": 17.40218559238794,
+      "reference_radius_method": "major_axis",
+      "neighbor_radius_method": "major_axis",
+      "distance_method": "closest",
+      "error_envelope_radius": 22.468805945150674,
+      "net_distance": -13.681071703092366,
+      "sf": 0.39110819967515537,
+      "operating_sf": 0.39110819967515537
+    }
+  },
+  "verification": {
+    "source_files_unchanged": [
+      "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-06/设计文档.docx",
+      "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-06/实钻轨迹.xlsx",
+      "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-18/设计文档.docx",
+      "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-18/实钻轨迹.xlsx"
+    ],
+    "business_writes": false,
+    "new_business_records": 0,
+    "regression": {
+      "passed": 10,
+      "failed": 0,
+      "command": "PYTHONPATH=algorithm-server algorithm-server/.venv/bin/python -m pytest -q algorithm-server/tests/test_native_engine_contract.py::test_default_collision_threshold_boundaries algorithm-server/tests/test_native_engine_contract.py::test_centerline_distance_red_line_overrides_safe_separation_factor algorithm-server/tests/test_collision_policy.py::test_distance_relations_and_physical_diameter algorithm-server/tests/test_three_collision_scans.py::test_combined_summary_keeps_continuous_closest_point_and_both_depths algorithm-server/tests/test_collision_policy.py::test_summary_sf_variables_refer_to_the_same_depth"
+    },
+    "browser": "前端到达登录页；未登录，未执行业务界面操作或回归",
+    "scope_limit": "详细数据对比限A-04-06与A-04-18；其余功能未作完整回归"
+  },
+  "notes": [
+    "原设计表的最近中心距行按SF>1.5标安全，未同时执行系统5m中心距红线；同一井对的最小SF行已标危险。",
+    "system_policy采用入库后直井段方位、固定Rev.0模型、长半轴半径、K=1、井径0；diameter_0_2159_policy仅将两井直径设为0.2159m。",
+    "vertical_azimuth_counterfactual为内存重建：06初直井段方位180°、18初直井段方位244.80994968115814°；精确复现设计表四舍五入数值，不代表直接读取了外部修改前原件。",
+    "没有读取构造模拟数据集项目；使用本项目保留的导入副本、准备脚本和入库数据。"
+  ]
+}
