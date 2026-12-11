@@ -916,7 +916,7 @@ public class SourceRegistryController {
         wellGroupId,
         "IMPORT_SOURCE",
         Map.of("sourceId", source, "sha256", Objects.toString(parsed.get("sha256"))));
-    var uploaded=finishSourceUpload(wellGroupId,db.queryForMap("SELECT * FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=?", source),target,documentRole,trajectoryKind);uploaded.put("timings",timings);return uploaded;
+    var uploaded=finishSourceUpload(wellGroupId,db.queryForMap("SELECT * FROM "+FileSql.SOURCES+" drilling_file_source WHERE source_id=?", source),target,documentRole,trajectoryKind);uploaded.put("timings",timings);uploaded.put("staged_new",target!=null&&(Boolean.TRUE.equals(target.get("staging_scope"))||Boolean.TRUE.equals(target.get("defer_trajectory"))));return uploaded;
   }
 
   private Map<String,Object> timedSourceReuse(Long wellGroupId,Map<String,Object> source,Map<String,Object> target,String role,String kind,String name,MultipartFile file,long started) throws Exception {

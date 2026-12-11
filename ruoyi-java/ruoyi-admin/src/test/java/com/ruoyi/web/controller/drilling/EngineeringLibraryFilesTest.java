@@ -50,6 +50,13 @@ class EngineeringLibraryFilesTest {
     assertTrue(library.creates.isEmpty());
   }
 
+  @Test void retryingAnAlreadyDiscardedUploadSucceedsButStillChecksEngineeringAccess(){
+    var library=new Fixture();
+    assertDoesNotThrow(()->library.discardStagedDocument(1L,73L,true));
+    assertThrows(AssertionError.class,()->library.discardStagedDocument(2L,73L,true));
+    assertTrue(library.creates.isEmpty());
+  }
+
   @Test void uploadingOrLinkingTrajectoryDataRequiresTheSameClassification(){
     var field=Map.<String,Object>of("node_type","INBOX");
     var bore=Map.<String,Object>of("node_type","WELLBORE","wellbore_id",31L);
@@ -84,6 +91,7 @@ class EngineeringLibraryFilesTest {
   static final class RecordingJdbc extends JdbcTemplate {
     Long folderId;int locks;
     @Override public List<Map<String,Object>> queryForList(String sql,Object...args){
+      if(sql.equals("SELECT file_id FROM data_file WHERE file_id=?"))return List.of();
       if(sql.contains("FOR UPDATE")){locks++;return List.of(Map.of("well_group_id",1L));}
       if(sql.contains("node_type='INBOX'"))return folderId==null?List.of():List.of(Map.of("node_id",folderId));
       throw new AssertionError("Unexpected database read: "+sql);

@@ -62,7 +62,7 @@ import { ElMessage } from 'element-plus'
 import { View } from '@element-plus/icons-vue'
 import ParsedBusinessDataDialog from './ParsedBusinessDataDialog.vue'
 import { uploadSurveySource, sourceReview, confirmSourceReview } from '@/api/drillingRegistry'
-import { libraryDocument, proposeLibraryFile } from '@/api/engineeringLibrary'
+import { libraryDocument, proposeLibraryFile, discardStagedDocument } from '@/api/engineeringLibrary'
 import { fileDisplayName } from '@/utils/fileNames'
 import {sourceConfirmation, initialSourceState, sourceDatasets,parsedSourceRole,neighborOptionLabel,normalizeSourceIdentity} from '@/utils/sourceImport'
 import { catalogFileTargetAllowed, catalogUploadError, catalogBoreConflict } from '@/utils/engineeringCatalog'
@@ -164,7 +164,17 @@ function addFiles(inputFiles) {
 }
 function selectFiles(event) { const files=[...(event.target.files||[])]; event.target.value=''; addFiles(files) }
 function selectFolder(event) { const files=[...(event.target.files||[])]; event.target.value=''; addFiles(files) }
-function removeRow(row) { rows.value = rows.value.filter(r => r.id !== row.id);associationConfirmed.value=false;parseConfirmed.value=false }
+async function discardRow(row){
+  if(!row.source?.staged_new||['SUCCESS','CONFIRMED'].includes(row.status))return
+  await discardStagedDocument(Number(row.source.source_well_group_id||row.source.well_group_id||activeWellGroupId.value),row.source.source_id)
+  row.source.staged_new=false
+}
+async function removeRow(row) {
+  reviewSaving.value=true;error.value=''
+  try{await discardRow(row);rows.value=rows.value.filter(r=>r.id!==row.id);associationConfirmed.value=false;parseConfirmed.value=false}
+  catch(e){error.value=e.response?.data?.msg||e.message||'未能移除文件'}
+  finally{reviewSaving.value=false}
+}
 async function autoParseRows(items) {
   error.value=''; uploading.value=true
   const queue=[...items]
@@ -270,7 +280,7 @@ async function confirmAllInlineReviews() {
     await nextTick();localStorage.setItem('drilling.lastImportTimings',JSON.stringify({started_at:batchStartedAt,completed_at:new Date().toISOString(),selection_to_confirmation_ms:performance.now()-batchStarted,confirmation_to_result_ms:performance.now()-confirmStarted,operator_review_ms:parsedReadyAt?confirmStarted-parsedReadyAt:0,rows:rows.value.map(r=>({name:r.file.name,source_id:r.source?.source_id,publication:r.source?.publication,timings:r.timings}))}));
     associationConfirmed.value=false;parseConfirmed.value=false
     ElMessage.success(`已确认 ${completed.value.length} 个文件的工程关联和解析结果`)
-    close()
+    await close()
   } catch(e) { error.value=e.response?.data?.msg||e.message||'确认失败' }
   finally { reviewSaving.value=false }
 }
@@ -344,16 +354,21 @@ async function submit() {
       ElMessage.success(versionTarget.value ? completed.value[0].source.file_unchanged ? '文件内容已存在，未新增版次' : `已保存第 ${completed.value[0].source.edition_no} 版文件` : `已解析入库 ${completed.value.length} 个文件`)
       // Close and emit immediately so the caller opens the mandatory review
       // form. Waiting for a second “完成” click made parsing appear absent.
-      close()
+      await close()
     } else error.value = '部分文件未导入成功，可修改后继续上传'
   } finally { uploading.value = false }
 }
-function close() {
+async function close() {
+  reviewSaving.value=true;error.value=''
+  try{for(const row of rows.value)await discardRow(row)}
+  catch(e){error.value=e.response?.data?.msg||e.message||'未能清理未确认文件，请重试';return false}
+  finally{reviewSaving.value=false}
   open.value = false
   if (completed.value.length) emit('uploaded', completed.value.map(r => ({ ...r.source, target: nodeFor(r.nodeId) })))
   rows.value=[];editForm.value=null;editedRow=null
+  return true
 }
-function beforeClose(done) { if (!uploading.value) { close(); done() } }
+async function beforeClose(done) { if (!uploading.value&&!reviewSaving.value&&await close())done() }
 defineExpose({ show, showVersion })
 </script>
 

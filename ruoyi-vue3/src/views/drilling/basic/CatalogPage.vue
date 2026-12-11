@@ -50,7 +50,7 @@
             <el-empty v-if="!children.length&&!contentLoading" description="当前层级暂无下级数据" />
           </section>
           <section v-else-if="activeTab === 'files'" class="content-section">
-            <div class="section-toolbar file-toolbar"><el-form class="file-filters" inline @submit.prevent="loadContents"><el-form-item label="名称"><el-input v-model="query.keyword" clearable placeholder="文件名称" /></el-form-item><el-form-item label="用途"><el-select v-model="query.role" clearable placeholder="全部"><el-option v-for="(label,key) in documentRoles" :key="key" :value="key" :label="label" /></el-select></el-form-item><el-button type="primary" icon="Search" @click="search">查询</el-button></el-form><div class="section-actions"><el-button v-if="canUpload" icon="Upload" @click="sourceUpload.show(selectedNode)">导入文件</el-button><el-button type="primary" plain icon="Download" :disabled="!fileSelection.length" @click="exportSelectedFiles">导出所选文件</el-button></div></div>
+            <div class="section-toolbar file-toolbar"><el-form class="file-filters" inline @submit.prevent="loadContents"><el-form-item label="名称"><el-input v-model="query.keyword" clearable placeholder="文件名称" /></el-form-item><el-form-item label="用途"><el-select v-model="query.role" clearable placeholder="全部"><el-option v-for="(label,key) in documentRoles" :key="key" :value="key" :label="label" /></el-select></el-form-item><el-button type="primary" icon="Search" @click="search">查询</el-button></el-form><div class="section-actions"><el-button v-if="canUpload" icon="Upload" @click="sourceUpload.show(selectedNode)">导入文件</el-button><el-button type="primary" plain icon="Download" :disabled="!fileSelection.length" @click="exportSelectedFiles">导出所选文件</el-button><el-button v-if="catalogNodeWritable(selectedNode)&&hasPermission('drilling:file:remove')" type="danger" plain icon="Delete" :disabled="!fileSelection.length||fileDeleting" :loading="fileDeleting" @click="deleteFiles()">删除所选文件</el-button></div></div>
             <el-table :data="files" v-loading="contentLoading" border @selection-change="fileSelection=$event">
               <el-table-column type="selection" width="48"/>
               <el-table-column label="文件系统名称" min-width="240" show-overflow-tooltip><template #default="s">{{ displayFileName(s.row) }}</template></el-table-column>
@@ -61,7 +61,7 @@
               <el-table-column label="文件修订原因" width="110"><template #default="s"><el-button :icon="View" link type="primary" :aria-label="`查看${displayFileName(s.row)}修订原因`" @click="showFileReason(s.row)" /></template></el-table-column>
               <el-table-column label="文件状态" width="95"><template #default="s">{{ fileStateLabel(s.row.file_usage_state) }}</template></el-table-column>
               <el-table-column label="文件格式" width="95"><template #default="s">{{ fileFormatLabel(s.row.representation_format) }}</template></el-table-column>
-              <el-table-column label="操作" width="100"><template #default="s"><el-dropdown trigger="click" @command="commandFile($event,s.row)"><el-button link type="primary">操作 <el-icon><ArrowDown/></el-icon></el-button><template #dropdown><el-dropdown-menu><el-dropdown-item v-if="canRenameFile(s.row)" command="rename">修改文件名称</el-dropdown-item><el-dropdown-item v-if="s.row.source_id" command="export">导出文件</el-dropdown-item><el-dropdown-item v-if="s.row.source_id" command="preview">文件预览</el-dropdown-item><el-dropdown-item command="status">状态修改</el-dropdown-item><el-dropdown-item v-if="hasPermission('drilling:file:remove')" command="delete">删除</el-dropdown-item></el-dropdown-menu></template></el-dropdown></template></el-table-column>
+              <el-table-column label="操作" width="165" fixed="right"><template #default="s"><el-dropdown trigger="click" @command="commandFile($event,s.row)"><el-button link type="primary">操作 <el-icon><ArrowDown/></el-icon></el-button><template #dropdown><el-dropdown-menu><el-dropdown-item v-if="canRenameFile(s.row)" command="rename">修改文件名称</el-dropdown-item><el-dropdown-item v-if="s.row.source_id" command="export">导出文件</el-dropdown-item><el-dropdown-item v-if="s.row.source_id" command="preview">文件预览</el-dropdown-item><el-dropdown-item command="status">状态修改</el-dropdown-item></el-dropdown-menu></template></el-dropdown><el-button v-if="canRemoveFile(s.row)" link type="danger" :disabled="fileDeleting" @click="deleteFile(s.row)">删除</el-button></template></el-table-column>
             </el-table>
             <pagination v-model:page="query.pageNum" v-model:limit="query.pageSize" :total="total" @pagination="loadContents" />
           </section>
@@ -240,6 +240,8 @@ const legacyDocumentRoleLabels={TRAJECTORY_REPORT:'测斜数据',REFERENCE:'参�
 const childTypes=computed(()=>({BLOCK:['WELL_GROUP'],WELL_GROUP:['WELL'],WELL:['WELLBORE'],WELLBORE:[],PLAN:[],SURVEY:[],INBOX:[]}[selectedNode.value?.node_type]||[]))
 const childTabLabel=computed(()=>({BLOCK:'井组列表',WELL_GROUP:'井列表',WELL:'井眼列表',WELLBORE:''}[selectedNode.value?.node_type]||''))
 const permissions=computed(()=>user.permissions||[]),hasPermission=key=>permissions.value.includes('*:*:*')||permissions.value.includes(key)
+const fileDeleting=ref(false)
+const canRemoveFile=row=>catalogNodeWritable(selectedNode.value)&&hasPermission('drilling:file:remove')&&Number(row.source_well_group_id||managementWellGroupId.value)>0
 const managementWellGroupId=computed(()=>Number(selectedNode.value?.well_group_id)||Number(nodes.value.find(n=>n.node_type==='WELL_GROUP'&&Number(n.block_id)===Number(selectedNode.value?.block_id))?.well_group_id)||null)
 const canCreateBlock=computed(()=>hasPermission('drilling:block:add'))
 const canEditNode=computed(()=>catalogNodeWritable(selectedNode.value)&&hasPermission({BLOCK:'drilling:block:edit',WELL_GROUP:'drilling:wellGroup:edit'}[selectedNode.value.node_type]||'drilling:well:edit'))
@@ -408,7 +410,29 @@ async function exportSelectedFiles(){
 }
 async function changeFileStatus(row){fileStatusRow.value=row;fileStatus.value=row.file_usage_state||'ACTIVE';fileStatusOpen.value=true}
 async function saveFileStatus(){try{const impact=await engineeringFileImpact(managementWellGroupId.value,fileStatusRow.value.document_id,fileStatusRow.value.document_file_id);if(fileStatus.value!=='ACTIVE'&&impact.blocked){await ElMessageBox.alert(impact.reason,'无法修改状态',{type:'warning'});return}await updateLibraryFileStatus(managementWellGroupId.value,fileStatusRow.value.document_id,fileStatus.value,fileStatusRow.value.document_file_id);fileStatusOpen.value=false;await loadContents();ElMessage.success('文件状态已修改')}catch(e){ElMessage.error(message(e))}}
-async function deleteFile(row){try{const impact=await engineeringFileImpact(managementWellGroupId.value,row.document_id,row.document_file_id);if(impact.blocked){await ElMessageBox.alert(impact.reason,'无法删除文件',{type:'warning'});return}await ElMessageBox.confirm(`删除“${displayFileName(row)}”第${row.edition_no}版？`,'删除文件',{type:'warning'});await deleteEngineeringDocument(managementWellGroupId.value,row.document_id,row.document_file_id);await loadContents();ElMessage.success('文件已删除')}catch(e){if(!['cancel','close'].includes(e))ElMessage.error(message(e))}}
+async function deleteFile(row){return deleteFiles([row])}
+async function deleteFiles(selected=fileSelection.value){
+  if(fileDeleting.value)return
+  const rows=[...selected].map(row=>({...row,deleteGroup:Number(row.source_well_group_id||managementWellGroupId.value)}));if(!rows.length)return
+  const nodeId=selectedNode.value?.node_id
+  fileDeleting.value=true
+  let deleted=0
+  try{
+    for(const row of rows){
+      if(!canRemoveFile(row))throw Error('没有文件删除权限')
+      const group=row.deleteGroup
+      const impact=await engineeringFileImpact(group,row.document_id,row.document_file_id)
+      if(impact.blocked){await ElMessageBox.alert(`${displayFileName(row)}：${impact.reason}`,'无法删除文件',{type:'warning'});return}
+    }
+    await ElMessageBox.confirm(rows.length===1?`删除“${displayFileName(rows[0])}”第${rows[0].edition_no}版？`:`删除所选 ${rows.length} 个文件？`,'删除文件',{type:'warning'})
+    for(const row of rows){await deleteEngineeringDocument(row.deleteGroup,row.document_id,row.document_file_id);deleted++}
+    ElMessage.success(`已删除 ${deleted} 个文件`)
+  }catch(e){if(!['cancel','close'].includes(e))ElMessage.error(`${deleted?`已删除 ${deleted} 个文件；`:''}${message(e)}`)}
+  finally{
+    fileDeleting.value=false
+    if(deleted&&selectedNode.value?.node_id===nodeId){fileSelection.value=[];query.pageNum=1;await loadContents()}
+  }
+}
 async function selectNode(n){
   selectedNode.value=n;fileSelection.value=[];query.pageNum=1;query.keyword='';query.role='';query.trajectoryKind='';targetPointVersionId.value=null;targetPointRows.value=[]
   activeTab.value=['BLOCK','WELL_GROUP','WELL','WELLBORE'].includes(n.node_type)?'basicData':'files'

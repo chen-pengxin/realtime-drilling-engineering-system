@@ -23,6 +23,8 @@ public class EngineeringLibraryService {
   private static final long WELL_GROUP_SCOPE = -2_000_000_000_000L;
   final JdbcTemplate db;
   private final TrajectoryVersionSupport trajectories;
+  @org.springframework.beans.factory.annotation.Autowired
+  private StagedSourceCleanup stagedSources;
   public EngineeringLibraryService(SourceRegistrySupport schema, TrajectoryVersionSupport trajectories) {
     this.db=schema.jdbc; this.trajectories=trajectories;
   }
@@ -689,10 +691,23 @@ public class EngineeringLibraryService {
   }
   @Transactional public void deleteDocument(Long wellGroupId,Long documentId){deleteDocument(wellGroupId,documentId,null);}
   @Transactional public void deleteDocument(Long wellGroupId,Long documentId,Long documentFileId){
-    documentContext(wellGroupId,documentId,true);EngineeringUsageGuard.requireFileUnused(db,documentId);
+    var file=documentContext(wellGroupId,documentId,true);EngineeringUsageGuard.requireFileUnused(db,documentId);
+    if(file.get("confirmed_at")==null){
+      discardStagedDocument(wellGroupId,documentId,false);
+      logOperation(wellGroupId,"DELETE_FILE",Map.of("fileId",documentId));return;
+    }
     db.update("DELETE FROM drilling_file_parse_cache WHERE file_id=?",documentId);db.update("DELETE FROM drilling_file_purpose WHERE file_id=?",documentId);
     db.update("UPDATE data_file SET status='ARCHIVED',updated_at=NOW() WHERE file_id=?",documentId);
     logOperation(wellGroupId,"DELETE_FILE",Map.of("fileId",documentId));
+  }
+
+  public void discardStagedDocument(Long wellGroupId,Long fileId,boolean ownUpload){
+    access(wellGroupId,true);
+    // A lost response may lead the upload dialog to retry a completed discard.
+    if(db.queryForList("SELECT file_id FROM data_file WHERE file_id=?",fileId).isEmpty())return;
+    documentContext(wellGroupId,fileId,true);
+    try{stagedSources.discard(fileId,ownUpload?ShiroUtils.getLoginName():null);}
+    catch(java.io.IOException error){throw new IllegalStateException("未能移除上传原件，请重试",error);}
   }
 
   /** Return each distinct immutable source object below an engineering node. */

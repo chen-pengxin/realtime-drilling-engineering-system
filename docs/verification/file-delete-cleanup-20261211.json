@@ -1,0 +1,35 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "removed_uploads": 133,
+  "remaining_file_records": 0,
+  "remaining_parse_cache": 0,
+  "remaining_purposes": 0,
+  "remaining_originals": 0,
+  "preserved_later_upload_ids": [
+    2110,
+    2111
+  ],
+  "protected_unchanged": true,
+  "protected_after": {
+    "drilling_well": {
+      "count": 169,
+      "sha256": "6782237834a2cbd252298ece806e6f8327ac174a401081ecd6b659f2d0056609"
+    },
+    "drilling_wellbore": {
+      "count": 170,
+      "sha256": "a21cd58c4f39125364bf519615367b57ac6ec4ca86d0237cb9f74c470dcff5a8"
+    },
+    "drilling_trajectory_version": {
+      "count": 318,
+      "sha256": "00c97e6d8b44d6df4e37c7f1bb71f8314ad4756a304181958fa71f60a771015e"
+    },
+    "drilling_trajectory_station": {
+      "count": 1102986,
+      "sha256": "2348420acbc31d49390b447733f2091c0eef4d7453f8cf4b3111d595cf16bd95"
+    },
+    "data_file": {
+      "count": 399,
+      "sha256": "5f8bcae38a47904277ff2711d48af3c7732c95683c45c911b7c51f5228a69d37"
+    }
+  }
+}
