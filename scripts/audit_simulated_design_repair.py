@@ -3,13 +3,49 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
-from purge_simulated_datasets import connect
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def target_gap(plan, latest_xyz):
+    """Audit the constrained target in 3D; the horizontal extension is not a target."""
+    targets = [t for t in plan['targets'] if t.get('constrained', True)]
+    if not targets:
+        raise ValueError('设计方案缺少受约束靶点')
+    distances = [(math.dist(latest_xyz, [t[k] for k in ('north', 'east', 'tvd')]), t['id'])
+                 for t in targets]
+    distance, target = min(distances)
+    if not math.isfinite(distance):
+        raise ValueError('最新测点或靶点坐标无效')
+    return {'target_id': target, 'distance_m': distance, 'passed': distance > 200.0}
+
+
+def numeric_inventory(root):
+    import numpy as np
+    result = []
+    for block in 'ABCDE':
+        files = sorted((root / ('模拟区块' + block)).glob('*-??.json'))
+        rows = []
+        for file in files:
+            well = json.loads(file.read_text())
+            with np.load(file.with_suffix('.npz')) as data:
+                row = {'well': well['name'], 'status': well['status']}
+                if well['status'] == '正钻井':
+                    row['target_gap'] = target_gap(well['plan'], data['actual'][-1, 3:6])
+                else:
+                    row['completed_equal'] = bool(np.array_equal(data['design'], data['actual']))
+                rows.append(row)
+        result.append({'block': block, 'well_count': len(rows),
+                       'completed_mismatch': sum(not r.get('completed_equal', True) for r in rows),
+                       'insufficient_target_gap': sum(not r.get('target_gap', {}).get('passed', True) for r in rows),
+                       'wells': rows})
+    return result
+
+
 def main():
+    from purge_simulated_datasets import connect
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dataset-project', required=True, type=Path)
     parser.add_argument('--report', type=Path, default=ROOT / 'docs/verification/ae-design-safety-repair-pending-20261211.json')
@@ -18,19 +54,17 @@ def main():
     assert project.name == '构造模拟数据集'
     report_path = args.report.resolve()
     assert report_path.is_relative_to(ROOT)
-    stage = project / '代码/区块AE重构/待发布/深靶同侧修订'
-    audit = json.loads((stage / '候选逐井核实.json').read_text())
-    scans = []
-    for block in 'ABCDE':
-        item = json.loads((stage / '全设计安全扫描' / (block + '_修订.json')).read_text())
-        assert len(item['wells']) == 60
-        failures = [row for row in item['wells'] if not row['passed']]
-        scans.append({'block': block, 'scanned': 60, 'detected_unsafe': len(failures), 'failures': failures})
-    candidates = []
-    for file in sorted((stage / '安全设计数值').glob('*/*.json')):
+    source = project / '代码/区块AE重构'
+    old_stage = source / '待发布/深靶同侧修订'
+    stage = source / '待发布/联合重构'
+    audit = json.loads((old_stage / '候选逐井核实.json').read_text())
+    baseline = json.loads((stage / '原始口径核验.json').read_text())
+    construction = []
+    for file in sorted((stage / '验收').glob('*.json')):
+        if file.stem not in 'ABCDE' and not file.stem.startswith('联合防碰_'):
+            continue
         item = json.loads(file.read_text())
-        candidates.append({'well': item['name'], 'minimum': item['design_safety_minimum']})
-    linked = json.loads((stage / '实钻联动检查.json').read_text())
+        construction.append({'file': str(file.relative_to(project)), 'result': item})
     db, _, _ = connect()
     try:
         with db.cursor() as cursor:
@@ -65,23 +99,39 @@ def main():
         'physical_deletion_executed': False, 'system_import_executed': False,
         'candidate_screen_count': audit['candidate_count'],
         'confirmed_reversing_wells': [row['well'] for row in audit['wells'] if row['confirmed_backtracking']],
-        'initial_design_vs_actual_scan': scans,
-        'safe_design_candidates': candidates,
-        'linked_actual_checks': linked,
-        'unresolved_scan_scope': ['design_vs_actual', 'design_vs_design'],
+        'rules': {
+            'design_comparison': 'DESIGN_DESIGN', 'actual_comparison': 'ACTUAL_ACTUAL',
+            'completed_design_actual_pointwise_equal': True,
+            'design_safety': 'SF>1.5 AND center_distance_m>5',
+            'ordinary_actual_safety': 'SF>1.5 AND center_distance_m>5',
+            'obstacle_history': 'All earlier evaluated points have SF>1.5 AND center_distance_m>5; the latest point first triggers its designated criterion.',
+            'replanning_target_gap': {'metric': 'N/E/TVD 3D Euclidean distance',
+                                      'strictly_greater_than_m': 200,
+                                      'constrained_targets_only': True},
+            'azimuth_rate_constraint': False
+        },
+        'superseded_findings': 'The earlier mixed DESIGN_ACTUAL scan (105 unsafe / 95 proposals) is superseded and does not approve any candidate.',
+        'baseline_separate_network_audit': baseline,
+        'formal_numeric_inventory': numeric_inventory(source / '定稿数值'),
+        'joint_stage_numeric_inventory': numeric_inventory(stage / '数值结果'),
+        'joint_stage_checks': construction,
+        'unresolved_scan_scope': [],
         'database_blocks': database_blocks, 'current_ae_heads': heads,
         'delivered_office_files': {'count': count, 'sha256': digest.hexdigest()},
         'limitations': [
-            'Candidate safety minima were computed against the draft actual inputs, not the regenerated linked inputs.',
-            'Remaining geometry and scenario checks must pass before final Office export, replacement or import.',
+            'Joint construction files are pending full geometry, coverage and scenario acceptance; partial or stale stage reports are not publication approval.',
+            'The 200m distance rule applies to simulated replanning cases; no global system planning restriction was introduced.',
+            'No formal Office files or database trajectories have been replaced by this audit.',
             'No frontend regression has been performed for an unpublished dataset.'
         ]
     }
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2, default=str) + '\n')
-    print(json.dumps({'report': str(report_path), 'scanned': sum(r['scanned'] for r in scans),
-        'detected_unsafe': sum(r['detected_unsafe'] for r in scans), 'safe_candidates': len(candidates),
-        'linked_actual_pending': sum(not r['passed'] for r in linked), 'published': False}, ensure_ascii=False))
+    print(json.dumps({'report': str(report_path),
+        'baseline_design_unsafe': sum(r['design_unsafe'] for r in baseline['blocks']),
+        'formal_insufficient_target_gap': sum(r['insufficient_target_gap'] for r in report['formal_numeric_inventory']),
+        'staged_wells': sum(r['well_count'] for r in report['joint_stage_numeric_inventory']),
+        'published': False}, ensure_ascii=False))
 
 
 if __name__ == '__main__':
