@@ -1,6 +1,7 @@
 const reasons={
  CONVERGED:'算法收敛',ITERATION_LIMIT:'达到迭代次数上限',FUNCTION_EVALUATION_LIMIT:'达到函数计算次数上限',
  MAX_WAIT_SECONDS:'达到最长等待时间',FEASIBLE_NOT_CONVERGED:'得到可行解，尚未收敛',
+ FEASIBLE_LENGTH_TOLERANCE:'连续可行更新的总长改善不足阈值',
  NO_FEASIBLE_SOLUTION:'未得到可行解',NO_SOLVER_RESULT:'未返回求解结果',NO_CANDIDATE:'未生成候选轨迹',
  NO_FEASIBLE_INITIAL_POINT:'未构造出通过约束核验的初值',NO_INITIAL_POINT:'未构造出通过约束核验的初值',
  NO_VERIFIED_FEASIBLE_DESIGN:'候选轨迹未通过最终核验',SOLVER_ERROR:'求解器计算异常',

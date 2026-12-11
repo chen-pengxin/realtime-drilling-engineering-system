@@ -513,7 +513,9 @@ def _solver_outcome(report, feasible, solver_config=None):
     )
 
     if solver_converged:
-        stop_reason = 'CONVERGED'
+        stop_reason = ('FEASIBLE_LENGTH_TOLERANCE'
+                       if report.get('selected_candidate_termination') == 'feasible_length_tolerance'
+                       else 'CONVERGED')
     elif iteration_limit:
         stop_reason = 'ITERATION_LIMIT'
     elif function_limit:
@@ -804,6 +806,8 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     # selected. Requests without an obstacle history use the fallback
     # PlanningProblem path and must receive the same configured policy.
     options=_realtime_native_options(dict(native_options or {}))
+    from .algorithms.stopping import engineering_solver_options
+    options['solver']=engineering_solver_options(options.get('solver'))
     zone=options.get('target_zone') or {}
     if zone and all(k in zone and abs(float(zone[k])-getattr(target,k))<=.01 for k in ('north','east','tvd')):
         updates={k:v for k,v in zone.items() if k in Target.__dataclass_fields__ and v is not None}
