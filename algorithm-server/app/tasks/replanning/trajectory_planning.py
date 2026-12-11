@@ -96,7 +96,7 @@ class Target:
     axis_azimuth_deg:float=0.
     dip_angle:float=0.
     dip_direction:float=0.
-    plane_tolerance_m:float=.001
+    plane_tolerance_m:float|None=None
 @dataclass(frozen=True)
 class PlanningConstraints:
     max_dogleg_deg_per_30m:float=6.
@@ -668,7 +668,7 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
     install_native_policy(problem,c,start,obstacles,obstacle_uncertainties)
     from .rate_constraints import install as install_rates
     install_rates(problem,c,True)
-    install_target(problem,target)
+    install_target(problem,target,c.target_tolerance_m,native=True)
     from .standard_constraints import install as install_standard_constraints
     install_standard_constraints(problem,target,options,c.target_tolerance_m)
     # The native workflow logs progress to stdout; stdout is the worker's JSON
@@ -827,9 +827,11 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     c,segment_bounds=surface_bounds(start,c,segment_bounds,options)
     maximum_length=sum(float(row.get('length_m',[c.min_segment_length,c.max_segment_length])[1]) for row in segment_bounds) if segment_bounds else n_segments*c.max_segment_length
     distance=math.dist((start.north,start.east,start.tvd),(target.north,target.east,target.tvd))
-    from .target_regions import bounding_radius
+    from .target_regions import bounding_radius,kind
     tolerance=bounding_radius(target,c.target_tolerance_m)
-    if distance-tolerance>maximum_length+1e-6:
+    # A circular target constrains the forward tangent's plane intersection;
+    # its centre need not lie within the finite control segments' length.
+    if kind(target)!='CIRCLE' and distance-tolerance>maximum_length+1e-6:
         raise ValueError(f'目标直线距离 {distance:.2f} m，超过 {n_segments} 段允许的总长上限 {maximum_length:.2f} m（目标容差 {tolerance:.2f} m）。请调整目标点或段长上限。')
     neighbor_models=[c.error_model.for_survey(profile) for profile in (obstacle_uncertainties or [None]*len(obstacles))]
     if len(neighbor_models)!=len(obstacles):raise ValueError('邻井误差参数与所选版本数不一致')
@@ -925,7 +927,7 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     install_policy(problem,c,start,obstacles,reference_uncertainty,obstacle_uncertainties)
     from .rate_constraints import install as install_rates
     install_rates(problem,c)
-    install_target(problem,target)
+    install_target(problem,target,c.target_tolerance_m)
     from .standard_constraints import install as install_standard_constraints
     install_standard_constraints(problem,target,options,c.target_tolerance_m)
     preparation_seconds=time.perf_counter()-plan_started

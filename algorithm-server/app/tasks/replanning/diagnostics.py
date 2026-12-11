@@ -42,7 +42,7 @@ def candidate_snapshot(problem, z, check):
                              constraint_status='UNVERIFIED'))
         md += float(length)
     details = constraint_details(problem, z, check)
-    return dict(status='TIMEOUT', feasible_solution=False, solver_converged=False,
+    result = dict(status='TIMEOUT', feasible_solution=False, solver_converged=False,
                 stop_reason='MAX_WAIT_SECONDS', time_limit_reached=True, verification_complete=False,
                 trajectory=trajectory, segments=segments, total_length=float(controls[:, 2].sum()),
                 target_error=check.get('position_error_m'), terminal_error=check.get('position_error_m'),
@@ -53,6 +53,11 @@ def candidate_snapshot(problem, z, check):
                                      constraint_audit={**check, 'feasible': False, 'verification_complete': False},
                                      constraint_details=details, minimum_sf=check.get('minimum_sf'),
                                      minimum_centerline_distance_m=check.get('minimum_centerline_distance_m')))
+    if hasattr(problem,'_circle_target') and trajectory:
+        from .target_regions import circle_audit
+        result['target_position_audit']=circle_audit(trajectory[-1],problem._circle_target,problem._circle_tolerance)
+        result['target_error']=result['terminal_error']=result['target_position_audit']['intersection_distance_m']
+    return result
 
 
 def candidate_rank(result):
@@ -107,7 +112,11 @@ def constraint_details(problem, z, check):
         rows.append(dict(code=code, constraint=label, actual=actual, limit=limit,
                          relation=relation, unit=unit, passed=bool(passed)))
     error = np.asarray(e['position_error'])
-    if problem.position_mode == 'sphere':
+    if hasattr(problem,'_circle_target'):
+        hit=e['target_intersection'];valid=hit['status']=='INTERSECTION'
+        add('TARGET_PLANE_INTERSECTION','前向靶平面交点',int(valid),1,'个',valid,'≥')
+        if valid:add('TARGET_INTERSECTION_DISTANCE','靶平面交点距靶心距离',hit['distance_m'],problem._circle_tolerance,'m',hit['distance_m']<=problem._circle_tolerance)
+    elif problem.position_mode == 'sphere':
         add('TARGET_DISTANCE', '靶心距离', np.linalg.norm(error), problem.position_tol, 'm')
     else:
         for axis, actual, limit in zip(('北', '东', '垂深'), error, np.broadcast_to(problem.position_tol, (3,))):

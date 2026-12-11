@@ -2,6 +2,24 @@ const val=(t,k,d)=>t[k]??d
 const radians=x=>Number(x)*Math.PI/180
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
 const vector=t=>['north','east','tvd'].map(k=>Number(t[k]))
+export function targetPlaneIntersection(start,direction,target){
+ const center=vector(target),length=Math.hypot(...direction)
+ if(![...start,...direction,...center].every(Number.isFinite)||!length)return {status:'INVALID_DIRECTION',point:null,extension_m:null}
+ const ray=direction.map(x=>x/length),d=center.map((x,i)=>x-start[i])
+ const dip=radians(target.dip_angle||0),a=radians(target.dip_direction||0),n=[-Math.sin(dip)*Math.cos(a),-Math.sin(dip)*Math.sin(a),Math.cos(dip)]
+ const den=dot(n,ray),distance=dot(n,d),roundoff=8*Number.EPSILON*Math.max(1,...center.map(Math.abs),...start.map(Math.abs))
+ let along
+ if(Math.abs(den)<=1e-12){
+  if(Math.abs(distance)>roundoff)return {status:'PARALLEL',point:null,extension_m:null}
+  along=Math.max(0,dot(d,ray))
+ }else{
+  along=distance/den
+  if(along < -roundoff)return {status:'BEHIND',point:null,extension_m:along}
+  along=Math.max(0,along)
+ }
+ const point=start.map((x,i)=>x+along*ray[i])
+ return {status:'INTERSECTION',point,extension_m:along,distance_m:Math.hypot(...point.map((x,i)=>x-center[i]))}
+}
 export function rayHitsTarget(start,direction,target,tolerance=.5){
  const d=vector(target).map((x,i)=>x-start[i]),kind=String(target.kind||'POINT').toUpperCase()
  if(['BOX','RECTANGLE'].includes(kind)){
@@ -11,12 +29,11 @@ export function rayHitsTarget(start,direction,target,tolerance=.5){
   for(let k=0;k<3;k++){if(Math.abs(ray[k])<1e-12){if(Math.abs(delta[k])>half[k])return false}else{const bounds=[(delta[k]-half[k])/ray[k],(delta[k]+half[k])/ray[k]].sort((a,b)=>a-b);lo=Math.max(lo,bounds[0]);hi=Math.min(hi,bounds[1])}}
   return hi>=lo&&hi>=0
  }
- const radius=Number(target.radius_m??target.radius??tolerance)
- let along=Math.max(0,dot(d,direction))
  if(kind==='CIRCLE'){
-  const dip=radians(target.dip_angle||0),a=radians(target.dip_direction||0),n=[-Math.sin(dip)*Math.cos(a),-Math.sin(dip)*Math.sin(a),Math.cos(dip)],den=dot(n,direction),distance=dot(n,d)
-  if(Math.abs(den)<1e-12){if(Math.abs(distance)>Number(target.plane_tolerance_m??.001))return false}else{along=distance/den;if(along<0)return false}
+  const hit=targetPlaneIntersection(start,direction,target)
+  return hit.status==='INTERSECTION'&&hit.distance_m<=tolerance
  }
+ const radius=Number(target.radius_m??target.radius??tolerance),along=Math.max(0,dot(d,direction))
  return Math.hypot(...d.map((x,i)=>x-along*direction[i]))<=radius+1e-9
 }
 

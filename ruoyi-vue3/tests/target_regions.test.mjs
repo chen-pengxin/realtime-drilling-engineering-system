@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {rayHitsTarget,targetRegion,targetGeometry} from '../src/utils/targetRegions.js'
+import {rayHitsTarget,targetPlaneIntersection,targetRegion,targetGeometry} from '../src/utils/targetRegions.js'
 
 test('a circular target is a disk, a spherical target is a volume',()=>{
  const circle={kind:'CIRCLE',north:0,east:0,tvd:100,radius_m:10}
@@ -10,7 +10,31 @@ test('a circular target is a disk, a spherical target is a volume',()=>{
 })
 test('dip direction follows positive-down TVD',()=>{
  const circle={kind:'CIRCLE',north:0,east:0,tvd:100,radius_m:20,dip_angle:45,dip_direction:0}
- assert.equal(rayHitsTarget([10,0,105],[0,0,1],circle),true)
+ const hit=targetPlaneIntersection([10,0,105],[0,0,1],circle)
+ assert.ok(Math.abs(hit.point[2]-110)<1e-9)
+ assert.equal(rayHitsTarget([10,0,105],[0,0,1],circle),false)
+ assert.equal(rayHitsTarget([.2,0,99],[0,0,1],circle),true)
+})
+test('circle acceptance uses the selected tolerance and forward plane intersection',()=>{
+ const circle={kind:'CIRCLE',north:0,east:0,tvd:100,radius_m:10,plane_tolerance_m:.001}
+ assert.equal(rayHitsTarget([.5,0,0],[0,0,1],circle,.5),true)
+ assert.equal(rayHitsTarget([.500001,0,0],[0,0,1],circle,.5),false)
+ assert.equal(rayHitsTarget([.7,0,0],[0,0,1],{...circle,radius_m:.01},.8),true)
+ assert.equal(rayHitsTarget([0,0,99.9],[1,0,.01],circle,.5),false)
+ assert.equal(targetPlaneIntersection([0,0,101],[0,0,1],circle).status,'BEHIND')
+ assert.equal(targetPlaneIntersection([0,0,99.9995],[1,0,0],circle).status,'PARALLEL')
+ assert.equal(rayHitsTarget([-10,.4,100],[1,0,0],circle,.5),true)
+ assert.equal(rayHitsTarget([10,.4,100],[1,0,0],circle,.5),false)
+ assert.equal(targetPlaneIntersection([0,0,0],[0,0,0],circle).status,'INVALID_DIRECTION')
+})
+test('reported well terminal misses its circular target by the projected 5.7587905 m',()=>{
+ const circle={kind:'CIRCLE',north:4999008.741201,east:5025991,tvd:2353.571445,radius_m:9.009085}
+ const inc=67.1818870287694*Math.PI/180,azi=201.80298036396948*Math.PI/180
+ const hit=targetPlaneIntersection([4999008.212472183,5025996.735323621,2353.57018328828],[Math.sin(inc)*Math.cos(azi),Math.sin(inc)*Math.sin(azi),Math.cos(inc)],circle)
+ assert.ok(Math.abs(hit.distance_m-5.75879052339)<1e-8)
+ assert.ok(Math.abs(hit.extension_m-.0032534527)<1e-8)
+ assert.equal(hit.point[2],circle.tvd)
+ assert.equal(rayHitsTarget(hit.point,[0,0,1],circle,.5),false)
 })
 test('box deviations follow longitudinal and lateral target axes',()=>{
  const box={kind:'BOX',north:0,east:0,tvd:100,longitudinal_tolerance_m:20,lateral_tolerance_m:2,vertical_tolerance_m:1,axis_azimuth_deg:90}

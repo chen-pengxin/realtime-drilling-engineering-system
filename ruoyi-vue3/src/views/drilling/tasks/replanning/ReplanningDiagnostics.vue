@@ -1,6 +1,7 @@
 <template>
  <section v-if="result&&result.status!=='NOT_REQUIRED'" class="planning-diagnostics">
   <p v-if="result.target_selection" class="solver-message">本次目标：{{result.target_selection.target_name||'设计靶点'}}；设计测深 {{number(result.target_selection.target_design_md)}} m；距起始测点 {{number(result.target_selection.distance_m)}} m</p>
+  <p v-if="circleAudit" class="solver-message">圆形靶区：轨迹延伸线与靶平面交点距靶心 {{number(circleAudit.intersection_distance_m)}} m；目标容差 {{number(circleAudit.maximum_distance_m)}} m。<template v-if="circleAudit.entry?.entry">交点：北 {{number(circleAudit.entry.entry.north)}} m，东 {{number(circleAudit.entry.entry.east)}} m，垂深 {{number(circleAudit.entry.entry.tvd)}} m。</template><template v-else>无有效前向交点。</template></p>
   <el-alert v-if="!result.feasible_solution" :title="candidateTitle" type="warning" :closable="false" show-icon>
    <ul v-if="failures.length"><li v-for="reason in failures" :key="reason">{{reason}}</li></ul>
    <p v-else>约束核验未通过或未完成，暂无详细审计记录。</p>
@@ -33,8 +34,9 @@ const props=defineProps({result:Object})
 const failures=computed(()=>planningFailureReasons(props.result))
 const constraints=computed(()=>props.result?.diagnostics?.constraints||props.result?.solver_metadata?.constraint_details||[])
 const algorithms=computed(()=>props.result?.diagnostics?.algorithms||[])
+const circleAudit=computed(()=>props.result?.target_position_audit?.method==='CIRCLE_PLANE_INTERSECTION'?props.result.target_position_audit:null)
 const candidateTitle=computed(()=>props.result?.trajectory?.length?(props.result.verification_complete===false?'已返回中断前候选轨迹，最终核验未完成':'已返回最终候选轨迹，未通过约束核验'):'未生成候选轨迹')
-const number=value=>value==null?'—':Number(value).toLocaleString('zh-CN',{maximumSignificantDigits:6})
+const number=value=>value==null?'—':Number(value).toLocaleString('zh-CN',{maximumFractionDigits:6})
 </script>
 <style scoped>
 .planning-diagnostics{margin:12px 0}.planning-diagnostics ul{margin:8px 0;padding-left:20px;line-height:1.7}.solver-message{overflow-wrap:anywhere;font-size:13px;line-height:1.6;color:var(--el-text-color-regular)}

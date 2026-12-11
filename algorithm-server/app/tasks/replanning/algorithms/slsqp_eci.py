@@ -362,6 +362,7 @@ def solve(problem, starts, *, max_seconds=None, maxiter=None):
         chart_supported = (
             getattr(problem, "segment_types", None) == ["arc", "straight", "arc"]
             and getattr(problem, "arc_segment_model", None) == "minimum_curvature"
+            and not hasattr(problem, "_circle_target")
         )
         if chart_supported:
             result = solve_endpoint_chart(problem, z_start,
