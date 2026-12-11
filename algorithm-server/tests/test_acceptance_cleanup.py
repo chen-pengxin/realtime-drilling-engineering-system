@@ -11,9 +11,18 @@ cleanup=importlib.util.module_from_spec(spec);spec.loader.exec_module(cleanup)
 RUN='ACCEPT-20261211T010101-abcd1234'
 
 @pytest.fixture
-def isolated():
+def isolated(monkeypatch):
     if os.getenv('ACCEPTANCE_MYSQL_TEST')!='1':pytest.skip('explicit isolated MySQL test required')
-    db,_,_=cleanup.connect_local();schema='acceptance_cleanup_'+uuid.uuid4().hex[:12]
+    # An isolated schema must not contend for the formal cleanup maintenance lock.
+    # The production default stays unchanged; only this fixture replaces it.
+    schema='acceptance_cleanup_'+uuid.uuid4().hex[:12]
+    monkeypatch.setattr(cleanup,'CLEANUP_LOCK_NAME',schema)
+    if os.getenv('ACCEPTANCE_MYSQL_DIRECT')=='1':
+        import pymysql
+        db=pymysql.connect(host='127.0.0.1',port=3306,user=os.getenv('ACCEPTANCE_MYSQL_USER','root'),
+            password=os.environ['ACCEPTANCE_MYSQL_PASSWORD'],charset='utf8mb4',
+            cursorclass=pymysql.cursors.DictCursor,autocommit=False)
+    else:db,_,_=cleanup.connect_local()
     runtime=ROOT/'.local-runtime';runtime.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='cleanup-fixture-',dir=runtime) as directory:
         uploads=Path(directory);(uploads/'source.bin').write_bytes(b'independent fixture');(uploads/'retained.bin').write_bytes(b'protected fixture')

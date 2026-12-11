@@ -17,6 +17,7 @@ import urllib.request
 ROOT=Path(__file__).resolve().parents[2]
 RUN=re.compile(r'ACCEPT-\d{8}T\d{6}-[0-9a-f]{8}')
 PREFIXES=('drilling_','data_','anti_collision_','prediction_','trajectory_','training_','model_')
+CLEANUP_LOCK_NAME='drilling:experiment-cleanup'
 
 def validate_run(run_id):
     if not isinstance(run_id,str) or not RUN.fullmatch(run_id):
@@ -37,7 +38,7 @@ def cleanup(db,run_id,execute=False,fingerprint='',env=None,services=None,upload
     locked=False
     try:
         if execute:
-            locked=q("SELECT GET_LOCK('drilling:experiment-cleanup',0) acquired")[0]['acquired']==1
+            locked=q('SELECT GET_LOCK(%s,0) acquired',(CLEANUP_LOCK_NAME,))[0]['acquired']==1
             if not locked:raise ValueError('另一清理作业正在执行')
         groups=q('SELECT well_group_id,well_group_code,well_group_name FROM drilling_well_group WHERE well_group_code=%s',(run_id,))
         if len(groups)!=1 or groups[0]['well_group_name']!='独立验收-'+run_id:
@@ -200,7 +201,7 @@ def cleanup(db,run_id,execute=False,fingerprint='',env=None,services=None,upload
         return {**report,'executed':True,'status':'PARTIAL' if failures else 'DELETED','after_counts':remaining,'protected_inputs_unchanged':before==after,'protected_inputs':after,'deleted_upload_files':removed,'cleanup_failures':failures,'runtime_cleanup':runtime}
     finally:
         db.rollback()
-        if locked:q("SELECT RELEASE_LOCK('drilling:experiment-cleanup')")
+        if locked:q('SELECT RELEASE_LOCK(%s)',(CLEANUP_LOCK_NAME,))
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--run-id',required=True);p.add_argument('--execute',action='store_true');p.add_argument('--fingerprint',default='');a=p.parse_args()
