@@ -1,0 +1,114 @@
+{
+  "case_id": "BOX-01",
+  "scene": "BUILD",
+  "start_md": 1000,
+  "start_north": 0,
+  "start_east": 0,
+  "start_tvd": 1000,
+  "start_inclination": 30.0,
+  "start_azimuth": 20,
+  "target": {
+    "north": 86.01889964008686,
+    "east": 31.308319053323356,
+    "tvd": 1130.7318130905367,
+    "kind": "BOX",
+    "longitudinal_tolerance_m": 5,
+    "lateral_tolerance_m": 5,
+    "vertical_tolerance_m": 3,
+    "axis_azimuth_deg": 20
+  },
+  "solver": "ALL",
+  "max_dogleg_deg_per_30m": 6,
+  "min_segment_length": 3,
+  "max_segment_length": 600,
+  "minimum_sf": 1.5,
+  "centerline_min_distance_m": 5,
+  "target_tolerance_m": 0.5,
+  "target_inclination": 40.0,
+  "target_azimuth": 20,
+  "native_options": {
+    "trajectory_mode": "straight-arc",
+    "n_segments": 3,
+    "arc_segment_model": "minimum_curvature",
+    "design_adjustment": true,
+    "realtime_mode": true,
+    "realtime_max_wait_seconds": 30,
+    "solver": {
+      "max_seconds_per_run": 30,
+      "optimization_starts": 1
+    }
+  },
+  "execution_timeout_seconds": 30,
+  "max_iterations": 500,
+  "random_seed": 20261211,
+  "error_model": {
+    "model_version": "iscwsa_rev0",
+    "distance_method": "all"
+  },
+  "obstacles": [],
+  "max_inclination_rate_deg_per_30m": 6.0,
+  "max_azimuth_rate_deg_per_30m": 6.0,
+  "history": {
+    "origin_north": -469.84631039295414,
+    "origin_east": -171.01007166283435,
+    "origin_tvd": 133.9745962155613,
+    "stations": [
+      {
+        "md": 0,
+        "inclination": 30.0,
+        "azimuth": 20
+      },
+      {
+        "md": 1000,
+        "inclination": 30.0,
+        "azimuth": 20
+      }
+    ]
+  },
+  "target_construction_geometry": [
+    {
+      "md": 1000.0,
+      "inclination": 30.0,
+      "azimuth": 20.0,
+      "north": 0.0,
+      "east": 0.0,
+      "tvd": 1000.0,
+      "dogleg_angle": 0.0,
+      "curvature": 0.0,
+      "dogleg": 0.0
+    },
+    {
+      "md": 1040.0,
+      "inclination": 30.0,
+      "azimuth": 20.0,
+      "north": 18.793852415718167,
+      "east": 6.840402866513373,
+      "tvd": 1034.6410161513775,
+      "dogleg_angle": 0.0,
+      "curvature": 0.0,
+      "dogleg": 0.0
+    },
+    {
+      "md": 1120.0,
+      "inclination": 40.0,
+      "azimuth": 20.0,
+      "north": 61.85798869788471,
+      "east": 22.51446663760519,
+      "tvd": 1100.0900353657776,
+      "dogleg_angle": 10.000000000000005,
+      "curvature": 0.0021816615649929132,
+      "dogleg": 3.7500000000000027
+    },
+    {
+      "md": 1160.0,
+      "inclination": 40.0,
+      "azimuth": 20.0,
+      "north": 86.01889964008686,
+      "east": 31.308319053323356,
+      "tvd": 1130.7318130905367,
+      "dogleg_angle": 0.0,
+      "curvature": 0.0,
+      "dogleg": 0.0
+    }
+  ]
+}

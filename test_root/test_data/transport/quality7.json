@@ -1,0 +1,36 @@
+[
+  {
+    "md": 100,
+    "inclination": 1,
+    "azimuth": 10
+  },
+  {
+    "md": 110,
+    "inclination": 2,
+    "azimuth": 12
+  },
+  {
+    "md": 110,
+    "inclination": 2,
+    "azimuth": 12
+  },
+  {
+    "md": 105,
+    "inclination": 1.5,
+    "azimuth": 11
+  },
+  {
+    "md": 120,
+    "inclination": 3
+  },
+  {
+    "md": 130,
+    "inclination": 181,
+    "azimuth": 15
+  },
+  {
+    "md": 140,
+    "inclination": 4,
+    "azimuth": 18
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "interpolation": "minimum_curvature",
+  "scan_step_m": 1,
+  "length_unit": "m",
+  "angle_unit": "deg",
+  "north_reference": "GRID_NORTH",
+  "curve_tolerance_m": 0.01,
+  "commercial_reference_status": "NOT_SUPPLIED",
+  "required_metadata": [
+    "software_name",
+    "software_version",
+    "export_time",
+    "source_file_sha256",
+    "origin",
+    "crs",
+    "north_reference",
+    "interpolation",
+    "error_model",
+    "scan_method",
+    "scan_step_m"
+  ]
+}
