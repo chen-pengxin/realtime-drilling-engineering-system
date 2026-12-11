@@ -1,0 +1,16 @@
+{
+  "counts": {
+    "vertical_actual_rows": 254232,
+    "xlsx": 300,
+    "vertical_design_rows": 254832,
+    "docx": 300
+  },
+  "scene_suffixes": {
+    "增斜": 10,
+    "扭方位": 10,
+    "稳斜微调": 10,
+    "绕障": 10,
+    "降斜": 10
+  },
+  "passed": true
+}

@@ -82,6 +82,14 @@ def test_pilot_is_a_separate_bore_only_when_explicitly_supported():
     assert [e["wellbore"] for e in workbook["extractions"]] == ["麒35", "麒35H"]
 
 
+def test_long_numeric_survey_does_not_infer_a_pilot_relationship():
+    # Compact source excerpts contain runs of adjacent numeric table cells.
+    text = '李20-24井钻井工程设计\n' + ('1234567890 ' * 3000)
+    descriptor = describe_document('设计文档.docx', text)
+    assert descriptor['well'] == '李20-24'
+    assert descriptor.get('bore_relationships', []) == []
+
+
 def test_neighbouring_wells_and_a_geological_structure_are_not_catalog_entities():
     d = describe_document("米125H井工程设计.pdf", "米125H井工程设计\n构造：鄂尔多斯盆地伊陕斜坡\n邻井米126井", "")
     assert d["source_wells"] == ["米125H"]

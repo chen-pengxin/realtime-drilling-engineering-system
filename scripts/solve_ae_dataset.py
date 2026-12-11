@@ -39,7 +39,7 @@ def run(args):
             payload={**{'start_'+k:v for k,v in last.items()},'target':region,'target_inclination':target['inclination'],
                 'target_azimuth':target['azimuth'],'solver':args.solver,'history':{'canonical_coordinates':True,'stations':rows(a)},
                 'obstacles':[dict(canonical_coordinates=True,well_id=900000+j+1,survey_version_id=900000+j+1,geometry_f64le_zlib=packed(data[o['name']])) for j,o in enumerate(wells) if o['name']!=name],
-                'max_dogleg_deg_per_30m':6.,'max_inclination_rate_deg_per_30m':6.,'max_azimuth_rate_deg_per_30m':6.,
+                'max_dogleg_deg_per_30m':6.,'max_inclination_rate_deg_per_30m':6.,'max_azimuth_rate_deg_per_30m':None,
                 'min_segment_length':3.,'max_segment_length':3000.,'minimum_sf':1.5,'centerline_min_distance_m':5.2159,
                 'error_model':{'model_version':'iscwsa_rev0','radius_method':'major_axis','sf_method':'major_axis_sum','reference_diameter_m':.2159,'neighbor_diameter_m':.2159,'k':1.},
                 'target_tolerance_m':float(shape.get('radius_m',min(shape.get('tolerances_m',{'n':.5}).values()))),
