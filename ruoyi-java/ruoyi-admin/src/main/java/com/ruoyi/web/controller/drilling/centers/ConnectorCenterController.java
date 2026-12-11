@@ -99,6 +99,13 @@ public class ConnectorCenterController {
     this.trajectories = trajectories;
   }
 
+  @PostMapping("/simulator-settings")
+  @RequiresPermissions("drilling:connectors:save")
+  public Map<String,Object> simulatorSettings(@RequestParam Long wellGroupId, @RequestBody Map<String,Object> body) {
+    s.write(wellGroupId);
+    return SimulatorConnectorSettings.fetch(client,text(body,"address",256,true),text(body,"token",2048,false));
+  }
+
   @GetMapping("/files")
   @RequiresPermissions("drilling:connectors:list")
   public List<Map<String, Object>> files(@RequestParam Long wellGroupId) {
