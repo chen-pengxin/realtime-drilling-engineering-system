@@ -35,7 +35,7 @@ const number=value=>value!==null&&value!==undefined&&value!==''&&Number.isFinite
 function display(row,key){
   if(key==='remark')return row.remark||'—'
   const segment=planningSegmentAt(props.result?.segments||[],row)||{}
-  if(key==='constraint'){const state=segment.constraint_status||segment.constraintStatus;return ({PASS:'通过',FAIL:'未通过',FAILED:'未通过',VIOLATED:'未通过'}[state]||state||'—')}
+  if(key==='constraint'){const state=segment.constraint_status||segment.constraintStatus;return ({PASS:'通过',FAIL:'未通过',FAILED:'未通过',VIOLATED:'未通过',UNVERIFIED:'核验未完成'}[state]||state||'—')}
   if(key==='slide'||key==='composite'){const value=key==='slide'?segment.sliding_ratio:segment.composite_ratio;return value==null?'—':`${(Number(value)*100).toFixed(1)}%`}
   if(key==='toolface')return number(row.toolface??segment.start_toolface_deg??segment.toolface)
   return number(row[key])

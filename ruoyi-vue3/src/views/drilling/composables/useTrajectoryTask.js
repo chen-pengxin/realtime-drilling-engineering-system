@@ -21,7 +21,7 @@ export function useTrajectoryTask(task){
   const historyState=useTaskHistory(context.wellGroupId,boreId,task==='anticollision'?'COLLISION':'REPLANNING',taskHistory)
   const {history,historyOpen,showHistory,loadHistory:loadHistoryForField}=historyState
   const workspaceDraft=ref(null),historySnapshot=shallowRef(null)
-  const targetPoints=ref([]),designTargets=ref([])
+  const targetPoints=ref([]),designTargets=ref([]),designTargetsReady=ref(false)
   let targetSerial=0
   watch(detail,async value=>{
     const current=++targetSerial;targetPoints.value=[]
@@ -36,9 +36,9 @@ export function useTrajectoryTask(task){
   let serial=0,versionSerial=0,neighborSerial=0,disposed=false,hydrating=false,pendingSourceUpdate=null
   let designTargetSerial=0
   watch([context.wellGroupId,boreId],async([well_group,bore])=>{
-    const current=++designTargetSerial;designTargets.value=[]
+    const current=++designTargetSerial;designTargets.value=[];designTargetsReady.value=false
     if(!well_group||!bore)return
-    try{const rows=await listTargets(well_group,bore);if(!disposed&&current===designTargetSerial)designTargets.value=bindTrajectoryTargets('DESIGN',rows||[])}
+    try{const rows=await listTargets(well_group,bore);if(!disposed&&current===designTargetSerial){designTargets.value=bindTrajectoryTargets('DESIGN',rows||[]);designTargetsReady.value=true}}
     catch(e){if(!disposed&&current===designTargetSerial)loadError.value='靶区读取失败：'+readRequestMessage(e)}
   })
   const parse=value=>typeof value==='string'?JSON.parse(value):value
@@ -274,6 +274,6 @@ export function useTrajectoryTask(task){
   window.addEventListener('drilling-automation-updated',onSourceUpdate)
   watch([context.wellGroupId,context.selectedWellboreId],loadBores,{immediate:true});watch(boreId,(value)=>{context.activeWellboreId.value=value||null;if(value)localStorage.setItem('drilling.activeWellboreId',String(value));else localStorage.removeItem('drilling.activeWellboreId');if(!hydrating)loadVersions()},{flush:'sync'})
   onBeforeUnmount(()=>{disposed=true;serial++;versionSerial++;neighborSerial++;sourceUpdates.close();window.removeEventListener('drilling-automation-updated',onSourceUpdate)})
-  return {...context,bores,boreId,bore,borePath,wellboreOptions,targetEligible,targetNotice,stageNotice,referenceKind,versions,versionId,detail,design,targetPoints,designTargets,neighbors,selectedNeighbors,neighborDetails,baseTrajectories,busy,result,title,historyOpen,history,workspaceDraft,historySnapshot,label,selectedVersion,inputsLoading,dataError,inputIssue,loadBores,loadDetail,loadNeighborDetails,saveNeighbors,save,rename,showHistory,loadHistory:loadHistoryForField,historyState,exportReport,referencePayload}
+  return {...context,bores,boreId,bore,borePath,wellboreOptions,targetEligible,targetNotice,stageNotice,referenceKind,versions,versionId,detail,design,targetPoints,designTargets,designTargetsReady,neighbors,selectedNeighbors,neighborDetails,baseTrajectories,busy,result,title,historyOpen,history,workspaceDraft,historySnapshot,label,selectedVersion,inputsLoading,dataError,inputIssue,loadBores,loadDetail,loadNeighborDetails,saveNeighbors,save,rename,showHistory,loadHistory:loadHistoryForField,historyState,exportReport,referencePayload}
 }
 export function input(v){const rows=v.stations||[],p=rows[0]||{};return {stations:rows.map(r=>({md:r.md,inclination:r.inclination,azimuth:r.azimuth})),origin_north:Number(p.north||0),origin_east:Number(p.east||0),origin_tvd:Number(p.tvd||0)}}

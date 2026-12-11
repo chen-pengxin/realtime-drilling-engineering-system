@@ -22,6 +22,7 @@ from app.shared.runtime_configuration import get as runtime_value
 _worker_count = runtime_value('planning.workers')
 _slots = threading.BoundedSemaphore(_worker_count)
 from .algorithms import ALGORITHMS as _ALL_SOLVERS
+from .diagnostics import candidate_rank, finish_diagnostics
 
 
 class _PersistentWorker:
@@ -88,18 +89,36 @@ class _PersistentWorker:
             if self._process is None or self._process.poll() is not None:
                 self._start()
             deadline = deadline if deadline is not None else time.monotonic() + seconds
-            response_queue = queue.Queue(maxsize=1)
+            # Checkpoints are throttled by the worker. An unbounded queue lets
+            # its reader terminate even when the deadline stops consumption.
+            response_queue = queue.Queue()
 
             process=self._process
             def read_response():
                 try:
-                    line = process.stdout.readline()
-                    response_queue.put(line if line else None)
+                    while True:
+                        line = process.stdout.readline()
+                        response_queue.put(line if line else None)
+                        if not line or not line.startswith('{"checkpoint":'):
+                            break
                 except Exception:
                     response_queue.put(None)
 
             reader = threading.Thread(target=read_response, name='planning-worker-reader', daemon=True)
             reader.start()
+            checkpoint = None
+            def checkpoint_failure(message):
+                if checkpoint is None:
+                    return None
+                checkpoint.update(status='FAILED', stop_reason='SOLVER_ERROR', time_limit_reached=False,
+                                  solver=payload.get('solver'), failure_reason='SOLVER_ERROR')
+                checkpoint['constraint_violations'] = [
+                    row for row in checkpoint.get('constraint_violations', [])
+                    if not row.startswith('达到最长等待时间')]
+                checkpoint['constraint_violations'].append(message+'；返回异常前候选，最终约束及防碰核验未完成')
+                checkpoint['solver_metadata']['actual_solver'] = payload.get('solver')
+                checkpoint['solver_metadata']['report'].update(status='solver_error', runs=[{'message': message}])
+                return finish_diagnostics(checkpoint)
             try:
                 from app.shared.runtime_configuration import worker_values
                 frame = {**payload, '_runtime_configuration': worker_values()}
@@ -108,30 +127,49 @@ class _PersistentWorker:
                 while True:
                     if cancelled is not None and cancelled.is_set():
                         self.restart()
+                        if checkpoint is not None and time.monotonic() >= deadline:
+                            checkpoint['solver']=payload.get('solver')
+                            checkpoint['solver_metadata']['actual_solver']=payload.get('solver')
+                            return finish_diagnostics(checkpoint)
                         raise PlanningWorkerFailed('并行组已有结果，该算法已停止')
                     remaining=deadline-time.monotonic()
                     if remaining<=0:raise queue.Empty()
                     try:
                         line=response_queue.get(timeout=min(.05,remaining))
+                        if line and line.startswith('{"checkpoint":'):
+                            checkpoint=orjson.loads(line)['checkpoint']
+                            continue
                         break
                     except queue.Empty:
                         if time.monotonic()>=deadline:raise
             except queue.Empty as exc:
                 self.restart()
+                if checkpoint is not None:
+                    checkpoint['solver']=payload.get('solver')
+                    checkpoint['solver_metadata']['actual_solver']=payload.get('solver')
+                    return finish_diagnostics(checkpoint)
                 raise PlanningDeadline(
                     f'再规划已达到 {seconds:g} 秒最大等待时间，计算已终止；算法未在等待时间内返回结果。') from exc
             except (BrokenPipeError, OSError) as exc:
                 self.restart()
+                if checkpoint is not None:
+                    return checkpoint_failure('再规划计算进程异常退出：'+str(exc))
                 raise PlanningWorkerFailed('再规划计算进程异常退出，任务已结束。请检查算法服务日志后重试。') from exc
             if not line:
                 self.restart()
+                if checkpoint is not None:
+                    return checkpoint_failure('再规划计算进程异常退出')
                 raise PlanningWorkerFailed('再规划计算进程异常退出，任务已结束。请检查算法服务日志后重试。')
             try:
                 response = orjson.loads(line)
             except (ValueError, TypeError) as exc:
                 self.restart()
+                if checkpoint is not None:
+                    return checkpoint_failure('再规划计算进程返回了无效结果')
                 raise PlanningWorkerFailed('再规划计算进程返回了无效结果，任务已结束。') from exc
             if response.get('error'):
+                if checkpoint is not None:
+                    return checkpoint_failure(response['error'])
                 raise ValueError(response['error'])
             result = response['result']
             result.setdefault('timing', {}).update(response.get('worker_timing') or {})
@@ -353,23 +391,63 @@ def _run_all_algorithms_in_pool(payload, seconds, deadline, numerical_pool):
                 future.cancel()
         executor.shutdown(wait=True, cancel_futures=True)
 
+    # A worker interrupted at the deadline may have returned its last geometry
+    # checkpoint while the race was stopping. Retain it as unverified output.
+    observed = {solver for solver, _, _ in finished}
+    for future, solver in futures.items():
+        if solver in observed or future.cancelled():
+            continue
+        try:
+            finished.append((solver, future.result(), None))
+        except Exception as exc:
+            finished.append((solver, None, exc))
+
     if winner is None:
-        # No solver produced a usable trajectory before the common patience
-        # limit. Preserve a structured timeout/failure result for history.
+        # An infeasible candidate still contains the final numerical result.
+        # Keep it for diagnosis instead of replacing it with an empty failure.
         errors = [error for _, _, error in finished if error is not None]
         all_deadline = errors and all(isinstance(error, PlanningDeadline) for error in errors)
-        solver = finished[0][0] if finished else None
-        best = {'status': 'TIMEOUT' if all_deadline or time.monotonic() >= deadline else 'FAILED',
+        candidates = [(solver, value) for solver, value, _ in finished
+                      if isinstance(value, dict) and value.get('trajectory')]
+        if candidates:
+            selected_solver, best = min(candidates, key=lambda item: candidate_rank(item[1]))
+            best = dict(best)
+            best['candidate_selection'] = 'MINIMUM_SCALED_VIOLATION_THEN_TARGET_ERROR_THEN_LENGTH'
+        else:
+            returned = [(solver, value) for solver, value, _ in finished if isinstance(value, dict)]
+            selected_solver, best = returned[0] if returned else (None, {})
+            best = {**best, 'status': 'TIMEOUT' if all_deadline or time.monotonic() >= deadline else 'FAILED',
                 'solver_converged': False, 'feasible_solution': False,
-                'stop_reason': 'MAX_WAIT_SECONDS' if all_deadline or time.monotonic() >= deadline else 'NO_SOLVER_RESULT',
+                'stop_reason': 'MAX_WAIT_SECONDS' if all_deadline or time.monotonic() >= deadline else 'NO_CANDIDATE',
                 'time_limit_reached': bool(all_deadline or time.monotonic() >= deadline),
                 'trajectory': [], 'segments': [],
-                'constraint_violations': [str(errors[0]) if errors else '所有并行算法均未返回可行结果'],
-                'solver_metadata': {'engine': 'well_control_iscwsa', 'actual_solver': solver}}
-        selected_solver = solver
+                'constraint_violations': best.get('constraint_violations') or [str(errors[0]) if errors else '所有算法均未生成候选轨迹'],
+                'solver_metadata': best.get('solver_metadata') or {'engine': 'well_control_iscwsa', 'actual_solver': selected_solver}}
     else:
         selected_solver, best = winner
         best = dict(best)
+
+    finish_diagnostics(best)
+    completed = {solver: (value, error) for solver, value, error in finished}
+    diagnostics = []
+    for solver in _ALL_SOLVERS:
+        value, error = completed.get(solver, (None, None))
+        if isinstance(value, dict):
+            finish_diagnostics(value)
+            row = {'solver': solver, 'status': value.get('status'), 'stop_reason': value.get('stop_reason'),
+                   'candidate_available': bool(value.get('trajectory')), 'feasible_solution': bool(value.get('feasible_solution')),
+                   'target_error': value.get('target_error'), 'total_length': value.get('total_length'),
+                   'failure_reasons': value['diagnostics']['failure_reasons'],
+                   'solver_messages': value['diagnostics']['solver_messages']}
+        else:
+            timeout = isinstance(error, PlanningDeadline) or (winner is None and time.monotonic() >= deadline)
+            row = {'solver': solver, 'status': 'TIMEOUT' if timeout else ('FAILED' if error else 'CANCELLED'),
+                   'stop_reason': 'MAX_WAIT_SECONDS' if timeout else ('SOLVER_ERROR' if error else 'PARALLEL_WINNER_SELECTED'),
+                   'candidate_available': False, 'feasible_solution': False,
+                   'failure_reasons': [str(error) if error else ('达到统一等待上限，未返回候选' if timeout else '已有通过核验的结果，停止该算法')]}
+        diagnostics.append(row)
+    best['diagnostics']['algorithms'] = diagnostics
+    best['diagnostics']['parallel_deadline_reached'] = winner is None and time.monotonic() >= deadline
 
     best['solver'] = 'ALL'
     best['selected_solver'] = selected_solver
@@ -415,21 +493,22 @@ def execute_planning(payload):
                 result = _run_all_algorithms(payload, remaining, deadline)
             else:
                 result = _run_worker(payload.model_dump(), remaining, deadline=deadline)
-        except PlanningDeadline as exc:
+        except (PlanningDeadline, PlanningWorkerFailed) as exc:
             # The worker is intentionally killed at the configured outer
             # patience boundary.
             # Return a structured terminal state so the gateway and UI can
             # distinguish a patience timeout from a transport failure.
             elapsed = time.monotonic() - started
+            timeout = isinstance(exc, PlanningDeadline)
             result = {
-                'status': 'TIMEOUT',
+                'status': 'TIMEOUT' if timeout else 'FAILED',
                 'solver': payload.solver,
                 'solver_converged': False,
                 'feasible_solution': False,
-                'stop_reason': 'MAX_WAIT_SECONDS',
+                'stop_reason': 'MAX_WAIT_SECONDS' if timeout else 'SOLVER_ERROR',
                 'iteration_limit_reached': False,
                 'function_evaluation_limit_reached': False,
-                'time_limit_reached': True,
+                'time_limit_reached': timeout,
                 'max_wait_seconds': seconds,
                 'total_length': None,
                 'terminal_error': None,
@@ -442,10 +521,10 @@ def execute_planning(payload):
                 'solver_metadata': {
                     'actual_solver': payload.solver,
                     'engine': 'well_control_iscwsa',
-                    'report': {'status': 'max_wait_seconds'},
+                    'report': {'status': 'max_wait_seconds' if timeout else 'solver_error'},
                     'constraint_audit': {'feasible': False},
                 },
-                'failure_reason': 'MAX_WAIT_SECONDS',
+                'failure_reason': 'MAX_WAIT_SECONDS' if timeout else 'SOLVER_ERROR',
                 'timing': {
                     'algorithm_total_seconds': elapsed,
                     'total_seconds': elapsed,
@@ -461,6 +540,10 @@ def execute_planning(payload):
         }
         result.setdefault('timing', {})['execution_total_seconds'] = elapsed
         if audit is not None:result.setdefault('scene_audit',audit)
+        if payload.native_options.get('target_selection'):
+            result['target_selection']={**payload.native_options['target_selection'],
+                                        'target':payload.target.model_dump()}
+        if 'diagnostics' not in result:finish_diagnostics(result)
         return result
     finally:
         _slots.release()

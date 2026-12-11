@@ -5,6 +5,7 @@ import io
 import sys
 import time,math
 import numpy as np
+from .diagnostics import retain_candidates, constraint_details, detail_messages, finish_diagnostics
 from scipy.spatial import cKDTree
 from app.tasks.replanning.native_profiles import ensure_native_profiles
 
@@ -458,6 +459,17 @@ def _compact_realtime_response(result, profile_step_m=5.0):
     return result
 
 
+def _solve_with_diagnostics(problem, starts, solver):
+    # Inputs and engine configuration have already been validated. Numerical
+    # failures must retain the candidate and the original exception message.
+    try:
+        return native_solve_algorithm(problem, starts, solver)
+    except (ValueError, RuntimeError, ArithmeticError) as exc:
+        return None, {'algorithm': solver, 'status': 'solver_error',
+                      'selected_candidate_solver_success': False,
+                      'runs': [{'message': f'{type(exc).__name__}: {exc}', 'solver_success': False}]}
+
+
 def _solver_outcome(report, feasible, solver_config=None):
     """Translate the native report into an auditable public stop state.
 
@@ -532,11 +544,11 @@ def _collision_constraint_messages(check, sf_threshold, centerline_minimum):
     messages = []
     minimum_sf = check.get('minimum_sf')
     minimum_center = check.get('minimum_centerline_distance_m')
-    if minimum_sf is None or float(minimum_sf) <= float(sf_threshold):
+    if minimum_sf is not None and float(minimum_sf) <= float(sf_threshold):
         messages.append(
             f'分离系数不足（最小 SF {minimum_sf if minimum_sf is not None else "—"} ≤ 阈值 {sf_threshold:g}）'
         )
-    if minimum_center is None or float(minimum_center) <= float(centerline_minimum):
+    if minimum_center is not None and float(minimum_center) <= float(centerline_minimum):
         messages.append(
             f'中心距不足（最小中心距 {minimum_center if minimum_center is not None else "—"} m ≤ 下限 {centerline_minimum:g} m）'
         )
@@ -651,6 +663,7 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
     from .target_regions import native_target,install as install_target
     local_cfg['target'].update(native_target(target,c.target_tolerance_m))
     problem = ReplanningProblem(local_cfg, data, settings)
+    problem._diagnostic_start_md = start.md
     from .planning_policy import install_native_policy
     install_native_policy(problem,c,start,obstacles,obstacle_uncertainties)
     from .rate_constraints import install as install_rates
@@ -662,13 +675,17 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
     # protocol, so route diagnostics to stderr.
     preparation_seconds = time.perf_counter() - begin
     feasibility_started = time.perf_counter()
-    with contextlib.redirect_stdout(sys.stderr):
+    with contextlib.redirect_stdout(sys.stderr), retain_candidates(problem) as retained:
         starts, initialization = native_make_initial(problem)
     feasibility_seconds = time.perf_counter() - feasibility_started
     optimization_started = time.perf_counter()
-    with contextlib.redirect_stdout(sys.stderr):
-        selected, report = native_solve_algorithm(problem, starts, solver)
+    with contextlib.redirect_stdout(sys.stderr), retain_candidates(problem, retained):
+        selected, report = _solve_with_diagnostics(problem, starts, solver)
     optimization_wall_seconds = time.perf_counter() - optimization_started
+    if selected is None and retained['controls'] is not None:
+        selected = retained['controls']
+        report = {**report, 'candidate_source': 'INITIALIZATION_LEAST_VIOLATION',
+                  'selected_candidate_solver_success': False}
     if selected is None:
         # Report this native search honestly, without silently starting a
         # second initializer with a different problem/budget.
@@ -677,7 +694,7 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
             **outcome, 'solver': solver, 'total_length': None,
             'terminal_error': None, 'target_error': None, 'iterations': 0,
             'trajectory': [], 'segments': [],
-            'constraint_violations': ['在当前搜索预算内未构造可行初始解；分离系数和中心距联合约束未完成核验'],
+            'constraint_violations': ['可行初值搜索未产生有限候选；未执行最终轨迹及联合防碰核验'],
             'timing': {
                 'preparation_seconds': preparation_seconds,
                 'initialization_seconds': feasibility_seconds,
@@ -700,6 +717,7 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
     final = problem.final_verify(selected)
     final_verification_seconds = time.perf_counter() - final_started
     check = final['check']
+    details = constraint_details(problem, selected, check)
     controls = problem.unpack(selected)
     table_started = time.perf_counter()
     sampled = samples(problem, selected, c.scan_step)
@@ -745,13 +763,14 @@ def _native_local_plan(start, target, c, solver, obstacles, *, history, segment_
                 'total_seconds': float(algorithm_total_seconds),
             },
             'iterations': sum(int(r.get('iterations', 0)) for r in report.get('runs', [])),
-            'constraint_violations': [] if check.get('feasible') else _collision_constraint_messages(
-                check, c.minimum_sf, c.centerline_min_distance_m),
+            'constraint_violations': [] if check.get('feasible') else (detail_messages(details) or _collision_constraint_messages(
+                check, c.minimum_sf, c.centerline_min_distance_m)),
             'trajectory': trajectory, 'segments': segments, 'native_final': final,
             '_native_neighbors': neighbor_data,
             'solver_metadata': {'actual_solver': solver, 'engine': 'well_control_iscwsa ReplanningProblem',
                                 'objective': 'minimum_total_length', 'initialization': initialization,
                                 'report': report, 'configuration': local_cfg, 'constraint_audit': check,
+                                'constraint_details': details,
                                 'minimum_sf': check.get('minimum_sf'),
                                 'minimum_centerline_distance_m': check.get('minimum_centerline_distance_m'),
                                 'collision_constraint': c.collision_constraint},
@@ -866,6 +885,7 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
         from .drilling_response import audit_result as audit_drilling_response
         response_started=time.perf_counter()
         audit_drilling_response(native_result,c)
+        finish_diagnostics(native_result)
         native_result['timing']['post_planning_response_seconds']=time.perf_counter()-response_started
         if options.get('realtime_mode'):
             _compact_realtime_response(native_result)
@@ -900,6 +920,7 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     cfg['target'].update(native_target(target,c.target_tolerance_m))
     from .surface_start import build_surface_problem
     problem=build_surface_problem(PlanningProblem,cfg,bool(options.get("surface_start")))
+    problem._diagnostic_start_md = start.md
     from .planning_policy import install_policy
     install_policy(problem,c,start,obstacles,reference_uncertainty,obstacle_uncertainties)
     from .rate_constraints import install as install_rates
@@ -909,16 +930,20 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     install_standard_constraints(problem,target,options,c.target_tolerance_m)
     preparation_seconds=time.perf_counter()-plan_started
     phase=time.perf_counter()
-    with contextlib.redirect_stdout(sys.stderr):
+    with contextlib.redirect_stdout(sys.stderr), retain_candidates(problem) as retained:
         from .surface_start import vertical_start
         vertical=vertical_start(problem,bool(options.get('surface_start')))
         if vertical is None:starts,initialization=feasible_starts(problem)
         else:starts,initialization=[vertical],{'status':'feasible','basis':'VERTICAL_LINE','attempts':[]}
     initialization_seconds=time.perf_counter()-phase
     phase=time.perf_counter()
-    with contextlib.redirect_stdout(sys.stderr):
-        z,report=native_solve_algorithm(problem,starts,solver)
+    with contextlib.redirect_stdout(sys.stderr), retain_candidates(problem,retained):
+        z,report=_solve_with_diagnostics(problem,starts,solver)
     optimization_wall_seconds=time.perf_counter()-phase
+    if z is None and retained['controls'] is not None:
+        z=retained['controls']
+        report={**report,'candidate_source':'INITIALIZATION_LEAST_VIOLATION',
+                'selected_candidate_solver_success':False}
     controls=None if z is None else problem.unpack(z)
     trajectory=[];segments=[];check={}
     final_verification_seconds=0.0
@@ -941,8 +966,9 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     trajectory=[row for i,row in enumerate(trajectory)
                 if i==0 or row['md']>trajectory[i-1]['md']+1e-7]
     table_seconds=time.perf_counter()-table_started
-    feasible=bool(check.get('feasible'));errors=[] if feasible else _collision_constraint_messages(
-        check, c.minimum_sf, c.centerline_min_distance_m)
+    details=constraint_details(problem,z,check) if z is not None else []
+    feasible=bool(check.get('feasible'));errors=[] if feasible else (detail_messages(details) or _collision_constraint_messages(
+        check, c.minimum_sf, c.centerline_min_distance_m))
     collision=None
     if trajectory and obstacles:
         collision_started=time.perf_counter()
@@ -971,6 +997,7 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     outcome = _solver_outcome(report, feasible, cfg.get('solver'))
     payload={**outcome,'solver':solver,'total_length':float(np.sum(controls[:,2])) if controls is not None else None,'terminal_error':check.get('position_error_m'),'target_error':check.get('position_error_m'),'elapsed_seconds':total_elapsed,'timing':timing,'iterations':sum(r.get('iterations',0) for r in report.get('runs',[])),'constraint_violations':errors,'trajectory':trajectory,'segments':segments,'collision_evaluation':collision,'solver_metadata':{'actual_solver':solver,'engine':'wellpath-engine-1.0.0','objective':'minimum_total_length','initialization':initialization,'report':report,'configuration':cfg,'constraint_audit':check,'minimum_sf':check.get('minimum_sf'),'minimum_centerline_distance_m':check.get('minimum_centerline_distance_m'),'collision_constraint':c.collision_constraint},'best_effort':None,'failure_reason':None if feasible else report.get('status')}
     _enforce_configured_review(payload,collision,c)
+    payload['solver_metadata']['constraint_details']=details
     from .rate_constraints import audit_result
     audit_result(payload,c)
     from .standard_constraints import audit_result as audit_target_result
@@ -978,6 +1005,7 @@ def plan_trajectory(start,target,constraints=None,solver='SLSQP',obstacles=(),ma
     from .drilling_response import audit_result as audit_drilling_response
     response_started=time.perf_counter()
     audit_drilling_response(payload,c)
+    finish_diagnostics(payload)
     payload['timing']['post_planning_response_seconds']=time.perf_counter()-response_started
     serialization_started=time.perf_counter()
     result=clean_json(payload)

@@ -254,25 +254,36 @@ public class AutomationInputs {
     for(var key:List.of("md","north","east","tvd","inclination","azimuth"))payload.put("start_"+key,last.get(key));
     var configured=obj(p.get("target"));
     var target=new LinkedHashMap<String,Object>();target.put("kind","POINT");
+    Map<String,Object> selectedTarget=Map.of();
     if(sealed.get("target_design_version_id")!=null){
       var design=version(id(sealed.get("well_group_id")),id(sealed.get("target_design_version_id")));
       var prepared=inputs.prepare(design,obj(version(id(sealed.get("well_group_id")),id(sealed.get("survey_version_id"))).get("reference")),defaults);
-      var points=rows(prepared.get("stations"));var end=points.get(points.size()-1);
+      var points=rows(prepared.get("stations"));
+      var targets=db.queryForList("SELECT target_id,target_name,target_type,geometry_json FROM drilling_target WHERE well_group_id=? AND well_id=? AND status='ACTIVE' ORDER BY target_id",sealed.get("well_group_id"),sealed.get("well_id"));
+      for(var row:targets)row.put("geometry",obj(row.remove("geometry_json")));
+      selectedTarget=ReplanningTarget.select(last,points,targets);
+      if(selectedTarget.isEmpty())throw new IllegalArgumentException("当前实钻进度前方没有可用的受约束设计靶点");
+      var end=selectedTarget;
+      if(end.get("target_id")!=null)payload.put("target_id",end.get("target_id"));
       for(var key:List.of("north","east","tvd"))target.put(key,end.get(key));
       payload.put("target_inclination",end.get("inclination"));payload.put("target_azimuth",end.get("azimuth"));
     }
-    for(var axis:List.of("north","east","tvd"))if(configured.get(axis)!=null)target.put(axis,configured.get(axis));
-    if(!target.keySet().containsAll(List.of("north","east","tvd")))throw new IllegalArgumentException("自动再规划缺少已确认设计终点或明确目标，请先确认设计方案");
+    for(var axis:List.of("north","east","tvd"))if(selectedTarget.isEmpty()&&configured.get(axis)!=null)target.put(axis,configured.get(axis));
+    if(!target.keySet().containsAll(List.of("north","east","tvd")))throw new IllegalArgumentException("自动再规划缺少受约束设计靶点或明确目标，请先确认设计方案");
     double tolerance=Double.parseDouble(String.valueOf(p.getOrDefault("targetToleranceM",.5)));for(var axis:List.of("north","east","tvd"))target.put("tolerance_"+axis,tolerance);
-        if(!configured.isEmpty()){
-      for(var axis:List.of("north","east","tvd"))if(configured.get(axis)!=null)target.put(axis,configured.get(axis));
+    if(selectedTarget.isEmpty()&&!configured.isEmpty()){
       if(configured.get("inclination")!=null)payload.put("target_inclination",configured.get("inclination"));
       if(configured.get("azimuth")!=null)payload.put("target_azimuth",configured.get("azimuth"));
     }
     payload.put("target",target);payload.put("history",history);payload.put("obstacles",request.get("neighbors"));payload.put("error_model",request.get("error_model"));
     payload.put("solver",p.getOrDefault("solver","ALL"));payload.put("scan_step",defaults.getOrDefault("scanStep",1.));
     for(var pair:new String[][]{{"slidingCurvatureDegPer30m","sliding_curvature_deg_per_30m"},{"compositeCurvatureDegPer30m","composite_curvature_deg_per_30m"},{"minDoglegDegPer30m","min_dogleg_deg_per_30m"},{"maxDoglegDegPer30m","max_dogleg_deg_per_30m"},{"minSegmentLength","min_segment_length"},{"maxSegmentLength","max_segment_length"},{"maxToolfaceChangeDeg","max_toolface_change_deg"},{"minimumSf","minimum_sf"},{"targetToleranceM","target_tolerance_m"},{"maxIterations","max_iterations"}})if(p.get(pair[0])!=null)payload.put(pair[1],p.get(pair[0]));
-    var nativeOptions=new LinkedHashMap<>(obj(p.get("nativeOptions")));nativeOptions.put("scenario_profiles",p.get("scenarios"));nativeOptions.remove("target_zone");var targetZone=ReplanningScenarios.targetZone(db,payload);if(!targetZone.isEmpty())nativeOptions.put("target_zone",targetZone);payload.put("native_options",nativeOptions);payload.put("centerline_min_distance_m",nativeOptions.getOrDefault("centerline_min_distance_m",5.));
+    var nativeOptions=new LinkedHashMap<>(obj(p.get("nativeOptions")));nativeOptions.put("scenario_profiles",p.get("scenarios"));nativeOptions.remove("target_zone");var targetZone=ReplanningScenarios.targetZone(db,payload);if(!targetZone.isEmpty())nativeOptions.put("target_zone",targetZone);if(!selectedTarget.isEmpty()){
+      var selection=new LinkedHashMap<String,Object>();selection.put("policy","NEAREST_UPCOMING_CONSTRAINED");
+      for(var key:List.of("target_id","target_name","target_design_md","progress_md","distance_m"))if(selectedTarget.get(key)!=null)selection.put(key,selectedTarget.get(key));
+      nativeOptions.put("target_selection",selection);
+    }
+    payload.put("native_options",nativeOptions);payload.put("centerline_min_distance_m",nativeOptions.getOrDefault("centerline_min_distance_m",5.));
     payload.put("max_wait_seconds",p.getOrDefault("realtimeBudgetSeconds",30));
     payload.put("constraint_mode",p.getOrDefault("constraintMode","GLOBAL"));
     payload.put("segment_bounds",planningBounds(p));

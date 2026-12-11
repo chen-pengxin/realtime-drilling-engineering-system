@@ -95,7 +95,7 @@ class ReplanningScenesTest(unittest.TestCase):
         from app.tasks.anticollision.evaluation import ErrorModelConfig
         for safe_geometry,sf,center,expected in [(True,2,10,True),(False,2,10,False),(True,1,10,False),(True,2,4,False)]:
             problem=SimpleNamespace(check=lambda z:{'feasible':safe_geometry},final_verify=lambda z:{'check':{'feasible':False,'minimum_sf':sf,'minimum_centerline_distance_m':center}},evaluate=lambda z:None,sf_threshold=1.5,settings={'centerline_min_distance_m':5})
-            c=PlanningConstraints(max_dogleg_deg_per_30m=10,error_model=ErrorModelConfig(radius_method='legacy'))
+            c=PlanningConstraints(max_dogleg_deg_per_30m=10,error_model=ErrorModelConfig(radius_method='legacy',distance_method='closest'))
             install_native_policy(problem,c,None,[],[])
             self.assertEqual(problem.final_verify(None)['check']['feasible'],expected)
 

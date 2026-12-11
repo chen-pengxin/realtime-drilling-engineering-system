@@ -37,4 +37,6 @@ def test_optimization_numeric_profile_matches_complete_profile():
     model=ErrorModelConfig(radius_method='major_axis')
     full=scan_policy(md,p,np.zeros(3),np.zeros(3),u,neighbor,model)
     compact=scan_policy(md,p,np.zeros(3),np.zeros(3),u,neighbor,model,metrics_only=True)
-    np.testing.assert_array_equal(compact['sf'],[r['sf'] for r in full])
+    # The default now evaluates all three scan planes. The numerical profile
+    # retains their minimum at each MD; the detailed profile retains all rows.
+    np.testing.assert_array_equal(compact['sf'],[min(r['sf'] for r in full if r['md']==value) for value in md])

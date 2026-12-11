@@ -154,7 +154,7 @@ def resolve(payload):
         if not isinstance(profile,dict):raise ValueError('缺少当前场景的完整配置')
         for key,field in {'slidingCurvatureDegPer30m':'sliding_curvature_deg_per_30m','compositeCurvatureDegPer30m':'composite_curvature_deg_per_30m','solver':'solver','maxDoglegDegPer30m':'max_dogleg_deg_per_30m','minDoglegDegPer30m':'min_dogleg_deg_per_30m','minSegmentLength':'min_segment_length','maxSegmentLength':'max_segment_length','minimumSf':'minimum_sf','targetToleranceM':'target_tolerance_m','maxIterations':'max_iterations','maxToolfaceChangeDeg':'max_toolface_change_deg','maxInclinationRateDegPer30m':'max_inclination_rate_deg_per_30m','maxAzimuthRateDegPer30m':'max_azimuth_rate_deg_per_30m'}.items():
             if key in profile or key in ('maxInclinationRateDegPer30m','maxAzimuthRateDegPer30m'):raw[field]=profile.get(key)
-        realtime={k:v for k,v in options.items() if k.startswith('realtime_') or k in ('prediction_assessment','known_collision_risk','design_adjustment','surface_start','initial_vertical_minimum_m','initial_vertical_enabled','target_position_method','target_plane_inclination_deg','target_plane_azimuth_deg','target_deviation_limits_m','collision_scene_method','obstacle_cylinders')}
+        realtime={k:v for k,v in options.items() if k.startswith('realtime_') or k in ('prediction_assessment','known_collision_risk','design_adjustment','surface_start','initial_vertical_minimum_m','initial_vertical_enabled','target_position_method','target_plane_inclination_deg','target_plane_azimuth_deg','target_deviation_limits_m','collision_scene_method','obstacle_cylinders','target_selection','target_zone')}
         options=deepcopy(profile.get('nativeOptions') or {});options.update(realtime)
         raw['constraint_mode']=profile.get('constraintMode','GLOBAL');raw['segment_bounds']=_segment_bounds(profile)
         raw['centerline_min_distance_m']=options.get('centerline_min_distance_m',5)
@@ -170,11 +170,12 @@ def resolve(payload):
         if options.get('realtime_mode'):options['realtime_max_wait_seconds']=wait
         attitude=profile.get('targetConstraints') or {}
         target=profile.get('target') or {}
+        selected_target=bool(options.get('target_selection'))
         for axis in ('north','east','tvd'):
-            if target.get(axis) is not None:raw['target'][axis]=target[axis]
+            if not selected_target and target.get(axis) is not None:raw['target'][axis]=target[axis]
         constrain_attitude=attitude.get('constrainAttitude',any(target.get(a) is not None for a in ('inclination','azimuth')))
         for angle in ('inclination','azimuth'):
-            raw['target_'+angle]=(target.get(angle,raw.get('target_'+angle)) if constrain_attitude else None)
+            raw['target_'+angle]=((raw.get('target_'+angle) if selected_target else target.get(angle,raw.get('target_'+angle))) if constrain_attitude else None)
             options['target_'+angle+'_tolerance_deg']=attitude.get(angle+'ToleranceDeg',.5) if constrain_attitude else (179.9 if angle=='inclination' else 180.)
     audit={**identified,'selected_scene':scene,'selection':selection}
     options.update(planning_scene=scene,scene_selection=selection,scene_resolution=audit)

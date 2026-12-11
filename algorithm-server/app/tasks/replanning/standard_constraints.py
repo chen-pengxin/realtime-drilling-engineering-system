@@ -53,4 +53,10 @@ def audit_result(payload,target,options,tolerance):
     if not passed:
         payload['feasible_solution']=False;payload['status']='INFEASIBLE'
         payload.setdefault('constraint_audit',{})['feasible']=False
-        payload.setdefault('constraint_violations',[]).append('中靶位置约束或靶心距离不满足要求')
+        failures=payload.setdefault('constraint_violations',[])
+        if distance>=tolerance:
+            failures.append(f'终点靶心距离不满足要求（实际 {distance:.6g} m，要求 < {tolerance:g} m）')
+        if method=='TARGET_PLANE_DEVIATIONS':
+            for name,actual,limit in zip(('靶面纵向偏差','靶面横向偏差','靶面法向偏差'),offsets,bounds):
+                if abs(actual)>limit:failures.append(f'{name}超限（实际 {actual:.6g} m，绝对值上限 {limit:g} m）')
+            if entry['status']!='INTERSECTION':failures.append('计算轨迹未与目标靶面形成有效交点')
