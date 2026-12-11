@@ -16,6 +16,46 @@
 
 ## ③ 实操方法
 
+<a id="network-howto"></a>
+**Network共用实操 N1～N12（先读，再执行下方本章操作）**
+
+- **N1 打开与开始记录。** 在业务页面按Mac的⌥⌘I（Windows的F12），选“Network/网络”；若藏在“»”内，展开后选择。确认左上圆点为红色，灰色时点一下开始记录；勾选“Preserve log/保留日志”，防止页面跳转清空记录。先选“Fetch/XHR”；下载与SSE按后文改“All/全部”。不要为了取证改动缓存、限速或业务轮询配置。
+- **N2 一次只定位一个动作。** 页面先选好本轮井眼和参数，在点“预览/确定导入/执行扫描/生成方案/查询/下一页”前点Network的清空按钮（斜线圆圈）。记下动作时间，再只点击一次业务按钮。AC11/AC12短时连续测量在本轮开始前清空一次，事件链完整保存；IO02/AC14的72 h运行按每小时检查窗口与结束分页读取分段取证，不连续积压72 h全部浏览器请求，以免抓包自身改变内存/稳定性结果。窗口结束暂停Network录制→保存本窗口HAR→下个窗口清空并开始，业务源、接入和计算不中断。列表中的js/css/png、OPTIONS预检、菜单/字典及其他井的轮询都不是本次计算结果。
+- **N3 输入具体过滤词。** 用下方“Filter/筛选”输入框，而非浏览器地址栏或页面搜索框。各章表中给出可直接输入的组合，例如`method:POST /anti-collision/network-scan`；空格表示同时满足方法和URL片段。清空旧过滤词再换下一行。URL可能以`/dev-api/api/`（开发）、`/prod-api/api/`（部署）或`/stage-api/api/`开头，表中只过滤稳定的后半段。G、B等字母是待替换编号，不能原样输入；例如表中`/connectors/C/runs`在C=123时输入`/connectors/123/runs`，123仅为格式示例。
+- **N4 先取得业务编号。** G=井组ID，B=井眼ID，W=井ID，V=轨迹版本ID，S=文件来源source_id，E=候选表extraction_id，C=连接器connector_id，T=防碰task_id，P=规划plan_id，A=alarm_id，N=notification_id。进入防碰/规划页面选择本轮井眼，过滤`method:GET /registry/wellbores`，选URL路径以`/registry/wellbores`结尾的那条；Preview根数组中按`well_code=W000`和`wellbore_name`核对，抄该对象`well_id/wellbore_id/actual_version_id/design_version_id`，G从URL的`/well-groups/G/`读取。其余ID由各章表的上一条响应取得，禁止把同名井、well_id和wellbore_id当同一编号。
+- **N5 多条同URL时这样排除。** 点候选行→“Headers/标头→General/常规”，核对完整Request URL、Request Method、Status Code；再到“Payload/载荷”看Query String Parameters（GET参数）、Request Payload（JSON体）或Form Data（上传表单）。只有井组/井眼/输入版本/页码/任务号和本次操作时间全部对应才选中。重复轮询看Start Time/Waterfall先后及结果ID；不依据行颜色、响应大小或“最后一条”猜测。名称显示不全时拉宽Name列或悬停查看完整URL。右键列头勾选Method、Status、Domain便于比较。
+- **N6 在响应里定位字段。** “Preview/预览”可逐层展开对象与数组；`rows[k].run_id`表示展开根对象rows→第k个对象→run_id，k不是固定0，要先匹配该对象业务ID。点“Response/响应”后按⌘F/Ctrl+F，在响应内部搜索表中给出的字段名，如`survey_version_id`，再核对同一对象的ID与MD；不是在Network过滤框搜索响应值。多次出现的同名字段必须结合父对象路径。create_time/created_at若是不带时区的字符串，先确认实例实际时区再换成UTC；不直接与epoch毫秒/HAR的带时区时间相减，时区未知时记时间证据不足。字段缺失、null、空数组、NO_INTERSECTION分别记录，不填0。大响应先找任务/版本ID，再找目标邻井版本，再找MD与方法，不能把不同对象里的数拼成同一记录。
+- **N7 区分JSON对象、JSON字符串与业务失败。** 部分接口根部直接是对象或数组，并无data层；仅实际看到data包装时才进入data。`timings_json`、`record.result_json`、`snapshot.input_json`、`algorithm_defaults_json`、`rule_snapshot_json`常为JSON字符串，Preview里未必能展开；在Response搜索不带引号的内部键名仍能找到。需要展开时，在Preview右键该字段“Copy value/复制值”，将其**带外层引号、完整转义**的JSON字符串作为参数放入Console的`JSON.parse(这里粘贴复制的JSON字符串)`，回车只解析本地文本，不发送请求；如果复制结果已是对象，就直接在Preview展开，不再JSON.parse。失败响应同时记录HTTP状态码与正文`code/msg/detail`；HTTP200且code=500仍是业务失败。
+- **N8 保存单条输入、响应。** 请求行右键→Copy/复制→Copy response/复制响应，将**整份响应**粘贴到纯文本编辑器（Mac“文本编辑→格式→制作纯文本”），UTF-8另存为④规定的.json，确认没有变成.json.txt。保存输入时点Payload→Request Payload→View source/查看源代码，复制原始JSON为input.json；Form Data没有JSON体，应保留字段和原文件名于HAR并截图，不能手造input.json。不要选Copy as fetch/cURL后执行，它会重新发送业务请求。失败/超时原样保存，不用后一次成功覆盖。
+- **N9 保存HAR。** 请求和需要的分页都读取后，把过滤框改为本章共同的URL片段（需要多个接口时清空过滤词），选All，确认记录仍在。点Network工具栏“Export HAR (sanitized)/导出HAR（已脱敏）”下载图标；若当前版本提供右键“Save all [listed] as HAR with content/将全部[已列出]请求保存为包含内容的HAR”，用该项。只有“Copy all listed as HAR”时，复制后用纯文本编辑器另存.har。保存到④完整路径；窗口内取证结束先点红圆点暂停Network录制，再保存，避免导出过程中记录继续增加；浏览器版本可能导出所有已记录条目，必须按N10核对，而不能假设过滤就删除了其他请求。未结束的流/取消请求可能没有完整响应体。
+- **N10 核对HAR究竟保留了什么。** 用纯文本编辑器打开.har，先找`"entries"`，再找目标URL，确定它所在的同一`log.entries[i]`对象。该对象应有：`request.url`完整URL；`request.method`方法；`request.queryString[]`查询参数；JSON输入在`request.postData.text`，表单可能在`request.postData.params[]`；`response.status`为HTTP码；`response.content.mimeType`为类型，`response.content.text`为响应原文；`startedDateTime`为带时区的请求开始时间，`time`为该HTTP往返总毫秒数，`timings`为分段耗时（-1表示不可用）。`response.content.encoding=base64`表示内容编码，不能直接当JSON读。每种目标请求至少核对一条，分页则核对每页。**HTTP往返time不等于算法执行时间、后台数据接收时间或事务提交时间。** 响应text为空/被淘汰/二进制未保留时，改用N8保存现有响应或从历史只读GET重新读取；保留HAR缺体事实，不重新提交扫描/规划来补证。
+- **N11 脱敏与复核。** 默认用脱敏HAR，不开启“允许包含敏感数据”。另存前在纯文本中查找Cookie、Set-Cookie、Authorization、token、password、credential、connectionString等；头部的敏感值替换为[REDACTED]，cookies数组清空，查询参数及postData中凭据值同样替换，保留有效JSON语法；不能删掉整个postData或content导致业务证据丢失。保留井/版本/任务ID、非敏感工程参数及计时字段。再将.har拖入一个空白页的Network（或用Import HAR）重新打开，核对目标URL/状态/输入/响应/时间还可查看。只导入查看，不使用Replay XHR/重新发送。若目标状态为failed/canceled、无HTTP码或无完整正文，按失败/缺失登记。
+- **N12 写请求索引，让别人也能找到。** 在共用工作簿增加“Network请求索引”附表：章节/用例、操作名称及UTC时间、HAR/JSON相对路径、HAR的entries序号i、完整URL、方法、HTTP码、正文业务码、G/B/V/C/T/P/A/N等实际关联ID、请求分页参数、目标响应字段路径、startedDateTime、HTTP time(ms)、是否缺体/是否脱敏。例如先从POST响应取得T，再找同T的collision-profile，不能跨任务拼接。序号以保存后的HAR从0开始逐个entry计数，亦可记录同URL第几次及startedDateTime辅助定位。最终报告引用这张索引的行号。72 h原始日志分页在开始前写明覆盖范围；Network只观察浏览器访问的请求，无法看到连接器到设备、Java到计算服务的内部请求，不能凭浏览器HAR补造这些后台报文。
+
+**分页及轮询特别说明。** 连接器/质量/告警/历史列表为`rows+total`，按实际请求中的pageNum/pageSize取到总数；清洗解析页还带dataset，须保持选中数据集一致。正式版本`stations`是完整测点，`plot_stations`是绘图抽样。三方法汇总在同一结果的`results[k].scan_methods`，其表格翻页可能只在前端切片、不发新请求；此时保存首次完整响应，不反复寻找“下一页接口”。`/automation/collision-rows`是风险/代表测点的分页，**不是全量轨迹或全量profile**；要全部曲线取每邻井`collision-profile`。`/automation/status`仅最近40作业，`latest.jobs`也不是全量72 h作业分页；全量证据改用本章指定task-history分页。`/automation/events`是SSE长连接，在All中找，Pending属于常态；点该行EventStream/事件流查看消息，不能把它当已结束的JSON响应保存。
+
+**表内URL片段对应的完整业务路径。** 下方过滤词故意不含部署前缀；例如`/connectors/123/runs`只是过滤词，实际Request URL须在Headers确认。G/B/V等替换为本轮数值ID。
+
+| 表内路径类别 | 不含域名和/dev-api等部署前缀的完整路径 |
+| --- | --- |
+| registry版本、来源、预览、历史 | `/api/drilling/well-groups/G/registry/`后接`versions/V`、`sources/S/cleaned-data`、`extractions/E/preview`、`wellbores/B/task-history/COLLISION`等表内后缀 |
+| library靶区/工程档案 | `/api/drilling/well-groups/G/library/`后接`wellbores/B/targets`等后缀 |
+| automation最新结果/曲线/通知 | `/api/drilling/well-groups/G/automation/`后接`latest`、`collision-profile`、`notifications`、`events`等后缀 |
+| 连接器/异常/告警中心 | `/api/drilling/centers/`后接`connectors/C/runs`、`quality`、`alerts/processing`等后缀，G通常在Query String的wellGroupId，不在这一类URL路径内 |
+| 数值计算/导出 | `/api/algorithm/`后接`anti-collision/network-scan`、`trajectory-plan/solve`、`survey/export`、`report/export`等后缀 |
+| 全局工程/运行参数 | `/api/drilling/engineering-config/current`及`/api/drilling/runtime-config`；不带井组G路径 |
+
+**第一次可照着做的例子：从50邻井扫描找到某井某MD的SF。** 先按N4记下W000的G/B/实钻V和W002邻井版本V2；N2清空后输入`method:POST /anti-collision/network-scan`，点一次执行。选中该POST，在Payload确认reference_survey_version_id=V、neighbors包含V2；Response根task_id抄为T，展开results，找到neighbor_survey_version_id=V2的对象，展开scan_methods即可看三项方法的状态及最小值。随后打开扫描曲线，把Filter换成`method:GET /automation/collision-profile`，从已记录请求中选Query的taskId=T且surveyVersionId=V2那条；展开profile，选md=1000且distance_method=closest那一行，读取center_distance、sf、reference_radius、neighbor_radius和neighbor_md。若无该MD或方法，记录缺行，不拿相邻行替代。保存该GET整份响应为AC05的profile_V2.json（V2替换实际数值），再按N9导出本次HAR。**task_id用于选任务，neighbor_survey_version_id用于选井对，md+distance_method用于选测点；不能只在全部响应里搜到一个sf就抄数。**
+
+**AC01 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 批量/单文件导入 | 在点导入前清空，过滤`method:POST /registry/sources`。批量选路径结尾`/sources/batch`，单文件选结尾`/sources`。 | Payload→Form Data核对files/file原名、sourcePaths、wellboreId/nodeId及用途。批量返回根rows按source_id与文件对应，不选review或cleaned-data读请求。 | 批量根`total/succeeded/failed/rows[k]`；成功行的`source_id/file_id`用于后续，失败行`name/status/message`。保存import.har；不能以succeeded数量证明正式测点入库。 |
+| 解析内容与分页 | 点本文件“解析内容”，过滤`method:GET /sources/S/cleaned-data`；将S换实际来源ID。 | Headers URL核对G/S；Payload查询参数`dataset/pageNum/pageSize`。若不知dataset，先看响应datasets的key/title，再在页面选相应轨道数据集。 | 根`datasets/selected/columns/rows/total/pageNum/pageSize/diagnostics`；行中`md/inclination/azimuth`。分页每页保存，不把第一页100行当总数。E从GET `/sources/S/extractions`根数组匹配`extraction_id`取得。 |
+| 差异预览及正式版本 | 点预览，过滤`method:POST /extractions/E/preview`；点确定后改`method:POST /extractions/E/commit`。 | Preview/commit同E；JSON体`wellboreId/kind/importMode/parentVersionId/reference`与本文件/井眼一致。上传后自动建立版本时，在回读版本请求查，不重复确认。 | 预览根`stations/count/normalized_reference/has_error/issues`；commit根`survey_version_id/wellbore_id/stations/duplicate`。点正式版后GET `/registry/versions/V`核对`source_file_id`与`stations`，在请求索引关联S/E/V。 |
+| 原始方案分页与下载 | 先过滤`method:GET /registry/versions/`找所选设计V；文件下载可过滤`/source-export`或`/reduction-export`。 | 选URL `/versions/V`精确匹配，别选compare。若翻页无新请求，查看首次响应stations完整数组；若页面实际发scoped-surveys分页，改筛`method:GET /api/drilling/scoped-surveys/B/versions/V`，Query page从1递增，响应在data.rows并有data.more；more=false才到末页。 | 版本根`trajectory_kind/survey_version_id/stations/plot_stations`。完整数取stations；下载在All中选GET源导出，Headers Content-Type/Content-Disposition及浏览器实际下载文件核对，二进制不要求Response显示JSON。 |
+
 1. 首次执行时进入项目根目录，准备运行期证据目录并检查实例状态：
 
    ```bash
@@ -49,7 +89,7 @@
 | 截图及请求日志 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC01/batch_mapping.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC01/W000_parse.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC01/W000_versions.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC01/design_page_01.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC01/design_page_02.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC01/import.har` | 依次证明批量归属、字段映射、正式版本、两页原始方案；HAR保留URL、状态码、请求及响应、时间 | 对第6～9步相应页面用系统截图保存PNG；Network勾选保留日志，操作后“保存全部为HAR”，移除Cookie、Authorization、口令再保存。其他格式截图将W000_parse中的parse改为实际格式名，例如W000_witsml20。 |
 | 清理数量表及查询原文 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`的AC01清理表；`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC01/cleanup_counts.txt` | 对象类型、测试ID范围、删除前数、删除后残留数、查询时刻；残留数指实际记录，非隐藏数 | 全部测试结束后把本轮ID交验收库管理员；将其执行的限定本轮ID的查询文本及返回数量原样保存TXT，抄入清理表。未取得查询返回值时填未核实。 |
 
-主表应给出已确认文件数、归属正确数、各格式最大字段差、重复新增数与清理残留数，不以“上传成功”代替这些数值。后续各章统一采用上述工作簿保存方式；Network“复制响应”是选中本次业务请求→Response→复制响应→用文本编辑器另存UTF-8 JSON，保留原字段及URL/HTTP状态码，不手写一个成功响应。分页响应须逐页保存；分析表另外注明原字段到表头的映射。没有下载入口或响应缺字段时记录缺失，不把人工整理表写成系统自动导出。
+主表应给出已确认文件数、归属正确数、各格式最大字段差、重复新增数与清理残留数，不以“上传成功”代替这些数值。后续各章统一采用上述工作簿保存方式；Network取证逐步按③的N1～N12及各章定位表执行；JSON正文不自带URL/HTTP码，这两项及HAR条目号另记“Network请求索引”，不得向原响应添加伪造字段。分页响应须逐页保存；分析表另外注明原字段到表头的映射。没有下载入口或响应缺字段时记录缺失，不把人工整理表写成系统自动导出。
 
 ## ⑤ 结果分析
 
@@ -71,6 +111,13 @@
 - Calc：按MD对齐坐标，计算三维差和方位环绕差，不调用系统坐标归算程序制作参考答案。
 
 ## ③ 实操方法
+
+**AC02 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 真北/磁北/英尺弧度三次预览 | 每次选择文件后先从GET `/sources/S/extractions`取得该文件E；输入`method:POST /extractions/E/preview`再点预览。 | Payload核对B、kind=ACTUAL、importMode=FULL，以及reference中`north_reference/length_unit/angle_unit/meridian_convergence/magnetic_declination`；按实际表单字段保存，不把其他文件E响应拿来比。 | 根`normalized_reference`及其`source_reference`保留原单位/北向；`stations[k].md/inclination/azimuth/north/east/tvd`为归一值，`count/has_error/issues`为总数/质量。三次按各自文件名保存true/magnetic/feet_rad_preview.json。 |
+| 缺收敛角拒绝/恢复与辅助版本 | 保持同一E，清空条件后再预览，过滤词不变，按两次Start Time区分；若使用专用核对井眼确认，另找`method:POST /extractions/E/commit`。 | 核对缺失条件确实未传入，恢复时明确传2°；若前端阻止而无请求，截图说明“前端拒绝、无Network响应”。 | 失败读HTTP码及`code/msg/detail`，恢复读stations/count；辅助版本取commit响应V再GET `/versions/V`的reference/stations。保存错误截图/响应并登记该E、B、V。 |
 
 1. 在AC01同一W000井眼打开测斜导入，选择真北文件，导入方式完整导入，来源指北方向真北、单位m/deg、收敛角2°、井口0/0/0、MSL和高程0。点击“预览差异”，保存归一测点响应后取消确认，保持基线不变。
 2. 在同一井眼预览磁北文件，填磁北、磁偏角5°、收敛角2°；再预览英尺/弧度文件，填网格北、ft/rad。三次都只预览，不反复切换正式版本。
@@ -105,6 +152,13 @@
 
 ## ③ 实操方法
 
+**AC03 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 确认正式坐标与完整精度 | 打开W000基线，过滤`method:GET /registry/versions/V`（V替换基线ID）；仅选路径结尾V而非stations、compare、source-export。 | G和V对应AC01记录；响应wellbore_id=B，trajectory_kind=ACTUAL。 | 根`survey_version_id/reference/calculation_method`（若无该字段则记录缺失）、`stations[k].md/north/east/tvd`；不要取plot_stations。CSV下载来自本版本导出；公式/商业参考在本地比较，不需要再抓算法请求。 |
+| 下载CSV/归算表对应关系 | 点下载时选All，过滤`/registry/versions/V/`；按实际按钮找到GET `/source-export`或`/reduction-export`，轨道CSV按钮也可能POST `/api/algorithm/survey/export`。 | GET核对V；POST核对Payload stations首末MD与基线、format=csv。 | Headers保留URL、状态、Content-Type、Content-Disposition，结果为实际下载文件W000_system.csv；HAR缺二进制text不当导出失败，需看实际文件能否打开及2001点。 |
+
 1. 在“工程项目管理”选W000主井眼，打开AC01记录的基线版本，确认最小曲率、网格北、m/deg、原点0/0/0及MSL。下载该版本完整轨道表，存为`test_data/results/AC/AC03/W000_system.csv`。
 2. 用Calc打开系统表和独立参考，按MD升序；各应2001行、无重复键。在AC03逐点表中将系统N/E/TVD置于B～D列，参考置于E～G列，A列为共同MD，H2输入`=SQRT((B2-E2)^2+(C2-F2)^2+(D2-G2)^2)`并填充至H2002。用`=MAX(H2:H2002)`取得最大误差，筛选H>0.01取得超限点。
 3. 抽核MD0、1、1000、2000及网格方位跨0°前后点，确认没有方向跳变。按独立公式复算一个区间：`β=acos(cosI1 cosI2+sinI1 sinI2 cos(A2−A1))`，输入三角函数前转弧度；`RF=2 tan(β/2)/β`，β趋0时RF=1；三个增量分别为`ΔMD/2×RF×(sinI1 cosA1+sinI2 cosA2)`、对应sinA项、对应cosI项。比较的是完整精度导出值。
@@ -137,6 +191,13 @@
 - Calc：比较两版源测点和归算坐标；使用AC01相同字段与误差配置。
 
 ## ③ 实操方法
+
+**AC04 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 复测差异 | 在复测核对井眼选择文件，先取E，再过滤`method:POST /extractions/E/preview`。 | 体内B必须为复测核对井眼，importMode=RESURVEY，parentVersionId=父V，replaceFromMd/replaceToMd均1000；kind=ACTUAL。 | 预览根`change_summary/replacement_range/downstream_recalculation/stations`，保存revision_preview.json；在stations按md=1000找测量，变化清单与重算区间分开记录。 |
+| 父子版/无变化/刷新读取 | 确定时筛`method:POST /extractions/E/commit`取得新V；刷新后筛`method:GET /registry/versions/`按父/新V各选一条。 | 同B；父V与新V不混；再次相同文件只预览时不会产生新commit，请不要为补证额外确认。 | 版本根`survey_version_id/parent_version_id/revision_summary/reference/stations/duplicate`。若页面版本比较发GET `/versions/父V/compare?otherId=新V`，读`changes[].md/change/before/after`及`affected_from_md/affected_to_md`。原件仍以两CSV为准。 |
 
 1. 在W000下仅新建一次“复测核对”井眼，用W000.csv建立基线；这是隔离版本替换的副本，其他章节不新增同用途井眼。
 2. 在该井眼导入W000_revision.csv，方式选“复测修订”，父版本选刚建的基线，起止测深均1000 m，修订说明填“MD1000模拟复测，井斜增加0.01°”。点“预览差异”，应仅列一处源测量修订，并列明下游重算范围。
@@ -172,6 +233,14 @@
 
 ## ③ 实操方法
 
+**AC05 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 三扫描主结果及不同步长 | 点击执行前输入`method:POST /anti-collision/network-scan`，主请求为POST `/api/algorithm/anti-collision/network-scan`。 | Payload `well_group_id/reference_survey_version_id/neighbors[].survey_version_id/step/error_model.distance_method`：50邻井、步长1/0.5/2、方法all；单项为closest/normal_plane/horizontal_plane。 | 根`task_id/status/results/neighbor_count/min_distance/minimum_sf/timing`；展开results[k]按`neighbor_survey_version_id`找井，读`scan_methods[j].method/status/min_distance/reference_md/neighbor_md/sf/sf_reference_md/sf_neighbor_md`。同一响应有全部方法，不找3条POST。存各工况主JSON。 |
+| 完整曲线/同位置半径/圆柱数据 | 主响应取得T；打开扫描曲线后输入`method:GET /automation/collision-profile`，路径 `/api/drilling/well-groups/G/automation/collision-profile`。 | Payload查询`taskId=T/surveyVersionId=邻井V`两者都匹配；每个邻井请求分别保存，不能只拿最危险井。 | 根即单井对：`neighbor_survey_version_id/profile[k]`；行按`md/neighbor_md/distance_method`定位，读取`center_distance/sf/reference_radius/neighbor_radius/risk_level/reference_point/neighbor_point`。主响应只有profile_blocks时必须取此GET；每井追加保存`profile_邻井V.json`于AC05目录。 |
+| 风险代表点分页与历史 | 扫表翻页如有GET `/automation/collision-rows`，看Payload `taskId/page/limit`；历史过滤`method:GET /task-history/COLLISION`。 | collision-rows总数是风险/代表点，不是150条方法记录；历史列表按`rows[k].record_key=COLLISION:T`再点详情。 | collision-rows根`rows/total/page/limit`；历史详情根`record.result_summary_json`为字符串需按N7读，`riskResults[].result_json`为井对结果。任务/版本/方法一致才可与主结果对应。 |
+
 1. 进入“任务中心→防碰评价”，选W000主井眼，在“参与扫描的邻井”选择W001～W050，点“保存邻井关系”。“扫描设置”选三项扫描、最大扫描点间距1 m，保存任务配置，点“执行防碰扫描”。
 2. 打开“防碰详情”，检查50井各三方法的状态，共150条方法记录。分页查看全部，不只看最危险井。分别记录各方法最近距离、本井MD、邻井MD及最小SF；距离最小与SF最小的位置分别保存。
 3. 在同一页面依次选最近距离、法面、水平面各执行一次，再恢复三项扫描，核对同一井对结果对应；步长改0.5、2 m各保存并执行，刷新确认值生效，最终恢复1 m。每次结果以任务号区分，沿用相同输入版本。
@@ -183,7 +252,7 @@
 
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
-| 扫描原始响应 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/W000_50_step1.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/W000_50_step0p5.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/W000_50_step2.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/W089_W100.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/W090_W099.json` | 含任务号、输入版本、扫描配置、逐井逐方法状态与距离/SF/双井MD；无交点保留原状态而非0 | 每次任务完成后在防碰详情逐页读取全部邻井，Network复制结果响应。分页时文件名在扩展名前加_page001、_page002，直到总数覆盖50井；单方法任务另存W000_50_closest.json、_normal_plane.json、_horizontal_plane.json。 |
+| 扫描原始响应 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/W000_50_step1.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/W000_50_step0p5.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/W000_50_step2.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/W089_W100.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/W090_W099.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/profile_邻井V.json`（邻井V换实际版本ID） | 含任务号、输入版本、扫描配置、逐井逐方法状态与距离/SF/双井MD；无交点保留原状态而非0 | 按③定位POST network-scan的完整结果响应，50井三方法均在results中；全量profile另取每井collision-profile。只有实际服务端分页接口才在扩展名前加_page001、_page002，不为本地分页伪造请求；单方法任务另存W000_50_closest.json、_normal_plane.json、_horizontal_plane.json。 |
 | 方法及几何对照表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC05主表、AC05方法明细、AC05几何对照 | 关联键=任务+参考井版本+邻井版本+方法+步长；状态=完成/无交点/失败；D(m)=该方法最近距；MD本/邻(m)=D对应位置；SF最小及其双MD=另一独立极小位置；参考D/误差(m)=几何或商业参考对照 | 将响应逐井数组展开，再把每井三方法展开成3行，用Calc录入原字段映射。1 m主任务应150行；按井对取有效D的MIN与综合D核对。几何表填理论3 m、30 m及双MD37/42，商业参考仅在提供方交付后填，误差用ABS(系统D−参考D)。摘要给出方法总数、缺行数、最大几何/商业误差。 |
 | 绕行圆柱原图及联动证据 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/cylinder.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/cylinder_W001_hidden.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/cylinder_selected_3d.png` | 圆柱图含50井图例、角度/径向/MD刻度；后两图对应隐藏及同一双井MD连线 | 在图内下载或“导出当前图形PNG”保存第一图；操作图例和选点后分别截图。无导出入口时第一图也截图，并在主表写明缺失。 |
 | 商业距离参考原件 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/commercial_distances.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC05/commercial_source.txt` | 同井对/方法/步长/版本的D与双MD；说明插值和软件版本 | 从外部参考提供方取得并原样保存，按关联键加入AC05几何对照；无交点留空且保留状态，不生成伪参考数值。 |
@@ -207,6 +276,14 @@
 - Calc：核对同位置D、r1、r2、k及公式；独立计算不调用算法服务。
 
 ## ③ 实操方法
+
+**AC06 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 全局k和模型配置回读 | 参数保存前过滤`method:POST /api/drilling/engineering-config`，保存后刷新改`method:GET /api/drilling/engineering-config/current`。 | POST体`engineeringConfigVersion/algorithmDefaults.errorModel`；GET响应`config_version`对应本轮；k、半径算法及模型设置在errorModel中核对。 | GET根`algorithm_defaults_json`按N7解析→`errorModel`；保存model_k1/model_k2。不要找不存在的model_k1接口，文件名由操作者命名。 |
+| 版本误差参数和ISCWSA切换 | 版本参数页保存时过滤`method:POST /versions/V/measurement-parameters`；若页面保存井眼误差，实际是PUT `/wellbores/B/trajectory-uncertainty`，以点击后Headers为准。 | 先核对V或B；保存返回版本时记录新的survey_version_id。回读GET `/versions/新V`或GET `/wellbores/B/trajectory-uncertainty`，不能仍引用旧版本。 | 版本根`reference.uncertainty/effective_uncertainty`；井眼根`configured/uncertainty`。保留model_version/settings与逐项误差及单位；ISCWSA/简化两次分别存模型原件。 |
+| 同一profile行复算SF | 按AC05三扫描定位POST，再按T与邻井V过滤`method:GET /automation/collision-profile`。 | k1/k2两次用各自T；在同一md+neighbor_md+distance_method上比较。 | `profile[k].center_distance/reference_radius/neighbor_radius/sf`，不是全局min_distance与minimum_sf拼成一组。profile_k1/k2及iscwsa/simplified_profile各存对应GET整份响应。负参数若前端拦截无POST，保留校验截图，不捏造拒绝响应。 |
 
 1. 打开AC01保存的基线配置，确认半径方法为误差椭球长半轴、SF组合为半径直接相加、k1、井径和余量0；打开W090/W099正式版本，确认协方差参数一致。
 2. 在防碰评价选择这两井，三项扫描1 m，保存并执行。Network响应按同一profile位置取得D、两井半径和SF；AC06公式表列B～E依次填D、r1、r2、k，F2输入`=B2/(E2*(C2+D2))`，G列填系统SF，H2输入`=ABS(F2-G2)`。
@@ -243,6 +320,13 @@
 
 ## ③ 实操方法
 
+**AC07 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 默认/自定义/中心距独立门槛 | 配置POST/回读GET同AC06；扫描筛`method:POST /anti-collision/network-scan`，每次只提交本工况一次。 | 先核对reference_survey_version_id属于W090；默认/自定义9井，独立门槛为W091；Payload thresholds与本工况一致，邻井版本正确。 | 配置`algorithm_defaults_json.thresholds`中`redSf/orangeSf/yellowSf/redDistance`；扫描根results[k]按邻井V取`sf/min_distance/operating_risk_level`及profile中的`spacing_risk_level/separation_factor_risk_level/risk_level`，完整精度用于边界，不读页面四舍五入。 |
+| 负例与恢复 | 倒置输入先截图；确实发出请求时仍筛POST engineering-config，恢复后筛GET `/engineering-config/current`。 | Start Time区分被拒与恢复；确认工程配置版本仅成功保存才变更。 | 拒绝读HTTP+code/msg/detail；恢复读config_version与thresholds。default/custom/distance5/distance4p9各JSON对应不同T，写入索引。 |
+
 1. 确认AC06已恢复基准模型和k1；风险阈值红1、橙1.5、黄2.5、中心距红线5 m。保存并刷新回读。
 2. W090选择W091～W099全部9邻井，三项扫描1 m，执行并记录每井方法明细、D、SF、最终等级和两指标等级。与边界表逐行对应。
 3. 中心距独立门槛：保持W090/W091，先保留k1和协方差，记录D5直接红；再将红色SF阈值降低到0.1、橙0.2、黄0.3，D5仍应红。将中心距门槛改4.9重新扫描，该井对按SF划分应蓝；恢复中心距5。
@@ -276,6 +360,12 @@
 
 ## ③ 实操方法
 
+**AC08 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 联动只用浏览器交互证据 | 旋转/平移/缩放/隐藏/聚焦通常是本地绘图动作，不要求它们产生新Network请求。 | 引用AC05同T结果及各栏目已有任务；视频中的任务/井眼/MD要一致。 | 若需核对选点原值，用AC05的collision-profile按邻井V、md、方法找行；规划用PL01的result.trajectory，预测/大屏已有结果按AC11 latest对应版本查。本章不能用HTTP成功证明联动、声音或无遮挡。 |
+
 1. 防碰页打开3D轨迹，核对主井及邻井数量、风险井段着色、最近距离连线与详情值；在SF随井深曲线上点选一处，记录井对及MD，切3D检查标记、聚焦和连线是否落在相应两点。
 2. 在3D拖动水平旋转90°，滚轮放大两档，选择平移工具将轨迹移至视窗右侧；切2D投影，检查中心、尺度及剖面方向对应。二维只检查其投影可表达的平移、缩放与剖面方位，不要求产生空间俯仰角。
 3. 在2D平移、缩放并选一个测点，切回3D核对选择位置与局部聚焦。点W001图例隐藏，再切2D，确认同一轨迹隐藏；恢复图例后两视图恢复。点“聚焦局部”“复位视图”，检查选中井段和全井网范围。
@@ -308,6 +398,13 @@
 - Chromium：业务导出与PDF查看；Calc：Excel逐表检查；系统图片查看器：PNG检查。
 
 ## ③ 实操方法
+
+**AC09 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 状态/日报Excel和PDF | 选All，点击导出后过滤`method:POST /api/algorithm/report/export`；日报范围回读另筛`method:GET /alerts/daily-report-range`。 | 报表POST Payload核对format=xlsx/pdf与本次报告数据/任务，不能拿上一任务导出请求。范围GET Query `wellGroupId/wellboreId/surveyVersionId/date`一致。 | 报表为二进制，Headers Content-Type/Content-Disposition及状态，结果看status/daily实际文件；范围JSON根`date/wellboreId/surveyVersionId/fromMd/toMd/pointCount`。PNG可能浏览器本地生成、没有下载请求，不寻找虚构PNG接口。 |
+| 导出原始数值 | 引用AC05 POST结果或同T历史详情，筛`/task-history/COLLISION/`并匹配COLLISION:T。 | 用T+输入版本+邻井V匹配页面及文件；日报多任务按日期与历史分页对账。 | 主结果results[].scan_methods与min_distance/minimum_sf，历史record.result_summary_json；报告差异写AC09字段表，不能改JSON或报表修正系统输出。 |
 
 1. 在W000已完成防碰结果记录任务号、版本、最小距离、最小SF、对应两井MD及50邻井。
 2. 点“导出→防碰状态报表Excel”，再导出同任务PDF。分别打开，核对工程路径、时间、单位、方法、阈值、各邻井数值与页面相同，分页末尾没有漏井。
@@ -343,6 +440,13 @@
 
 ## ③ 实操方法
 
+**AC10 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 50/100邻井实际请求与结果 | 两次分别从清空开始，过滤`method:POST /anti-collision/network-scan`。 | Payload neighbors数组逐项survey_version_id与本次50/100清单相等，reference_survey_version_id不变；不能把总井数51/101填为邻井数。 | 响应task_id与results[].neighbor_survey_version_id/scan_methods/status；如有过滤项保留原诊断。不把collision-rows代表行total当邻井数。分别保存50_neighbors.har、100_neighbors.har，并按T抓全collision-profile。 |
+| 时间与历史终态 | 取得T后开历史，过滤`method:GET /task-history/COLLISION`；选record_key=COLLISION:T的详情。 | 列表pageNum/pageSize/井眼B及详情T匹配；HAR请求时间只覆盖本次HTTP。 | 历史summary.created_at/finished_at/status，主结果timing字段分口径；资源由系统监视器取，不在Network寻找服务RSS“响应字段”。 |
+
 1. 在AC01记录中确认101井版本及点数；防碰页参考W000，手动范围5000 m，选择W001～W050并保存邻井关系。
 2. 点执行防碰扫描，保持其他约束。记录任务起止、请求中的50邻井ID、方法完成/无交点/失败状态及页面可操作性；检查50井是否均有三方法记录。
 3. 只扩展邻井选择至W001～W100，保存并执行。记录100井、每井点数及300条方法状态；自动初筛可减少数值候选段，但必须保留每口井的处理依据，不将过滤井记为扫描完成。
@@ -374,6 +478,13 @@
 - Calc：对齐事件与结果版本。所有跨进程时间用同步UTC毫秒；同一浏览器间隔用Performance，不相减不同进程的单调时钟。
 
 ## ③ 实操方法
+
+**AC11 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 接入至自动结果提交链 | 启源前连续保留；筛`method:GET /connectors/C/runs`取得本轮run与正式V，再改`method:GET /automation/latest`。 | runs查询G/C/pageNum；latest查询wellboreId=B，按新survey_version_id、network.covered_survey_version_id及network.task_id逐事件对应。输入knownTaskId的刷新响应可能results_unchanged=true，仅表示复用。 | latest根`survey_version_id/network/jobs[]`；network的`timing.scope/started_at_epoch_ms/completed_at_epoch_ms/end_to_end_seconds/complete`。scope必须DATA_RECEIVED_TO_RESULT_COMMIT且complete=true才用于接收至提交指标；不是该scope则原样单列。保存events.har。 |
+| 自动任务及历史补读 | 过滤`method:GET /automation/status`或latest看最近job；完整清单改`method:GET /registry/wellbores/B/task-history/COLLISION`按页读取。 | latest.jobs按stage=COLLISION+result_json中record_key=COLLISION:T找本任务；同一井眼可能有PREDICTION/REPLANNING，不能只按最新job猜。 | jobs中job_id/event_id/stage/status/created_at/started_at/finished_at/result_json；历史summary/record.result_summary_json可读timing。t2来自录屏/Performance，没有Network字段能证明画面首次可见；runs不提供逐事件t0时不可倒推出所有时点。 |
 
 1. 按IO01建立W000增量连接器，先暂停源。防碰页选择50邻井、三项扫描1 m，保存；启用工程自动化总控及防碰阶段，记录轮询、刷新和运行并发配置，不降低业务约束。
 2. 先在独立终端显示UTC毫秒时钟，录屏范围同时包含这个小终端和业务页面。以下命令只供执行验收时运行，结束按Ctrl+C：
@@ -416,6 +527,14 @@
 
 ## ③ 实操方法
 
+**AC12 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 多井通知及长连接 | 选All，过滤`/automation/events`点EventStream；可另筛`method:GET /automation/notifications`看可读JSON。 | events query allFields=true时可包含所有授权井组；notifications query G/afterId/limit/throughEventId需记录。按N=notification_id、A=alarm_id、reference_wellbore_id及well_group_id确认本井。 | notifications根`items[]`，单项`notification_id/alarm_id/reference_wellbore_id/previous_level/current_level/popup_requested/sound_requested/rule_snapshot_json/create_time`；`risk_batch_event_id/pending_risk_evaluations`是批次界限，不是每个告警ID。保存events.json为实际通知JSON，SSE消息另存events_stream.txt（同AC12目录）或截图，不能指望未结束HAR保存完整SSE。 |
+| 已阅与告警状态 | 弹窗已阅后筛`method:POST /automation/notifications/`，查看路径`/N/read`或`/notifications/read-batch`；告警列表批量已阅是POST `/api/drilling/centers/alerts/ack`。 | read-batch体ids为通知N；alerts/ack体ids为告警record_key=A，二者不可混用。随后筛`method:GET /api/drilling/centers/alerts`并核对Query井组/井/时间/页码。 | read响应`read=true`或ack响应code/count，只证操作；列表rows[k]按record_id=A取status/acknowledged_at、record_type、severity、popup_requested/sound_requested、data_source、rule_snapshot_json。是否真实发声仍看含系统音频录屏。 |
+| 自动处理与场景来源 | 点去处理/去查看后筛`method:GET /alerts/processing`，实际路径 `/api/drilling/centers/alerts/processing`。 | Query `wellGroupId=G/wellboreId=B/alarmId=A`；按响应processing_record_key=REPLANNING:P再看PL01历史详情。 | 根`processing_state/job_id/job_status/can_generate/scene_audit/trigger_survey_version_id/processing_record_key/processing_finished_at/processing_message`。保存processing.json；场景来自scene_audit，不要把页面自动POST /trajectory-plan/assess当本次规划结果。t级变按对应评价timing或通知时间实际语义登记，create_time不自动等于评价提交时刻。 |
+
 1. 在独立验收配置开启自动报警，实钻/预测防碰位置对应等级启用弹窗、声音；偏离再规划按其触发条件配置。点大屏“启用声音报警”及参数“试听”，确认系统音量及浏览器音频许可。
 2. 对W090的指定边界邻井保存蓝级结果。逐步改变本次阈值使同一实际SF跨至黄、橙、红，每次保存并产生新的有效评价；从评价提交或等级事件取得t级变，录屏取得首次弹窗t窗与首次发声t声，记录事件ID和配置版本。不能以点击保存时刻代表等级判定完成。
 3. 使用IO01已建的两个独立接入井眼，各配置一条读取同一工作SQLite源的连接器，绑定各自井眼；先停用这些井眼原有的其他来源，避免混写。两井都启用自动防碰、相同风险阈值与报警动作，点击批量启用。按IO02源发布下一条共同测点，记录两井是否在同一秒形成风险事件；不是同秒的轮次仍保留，另以同一源下一事件取证。轮流切换当前选井，检查两井均弹窗、发声、入记录。扩至3、5井时复用IO01其他独立井眼，各连接器读同一源；每井分别对账。结束后停用临时连接器、恢复各井原协议配置，不重新导入测点。
@@ -428,7 +547,7 @@
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
 | 含系统音频录屏 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/alarm_single.mp4`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/alarm_multi.mp4` | 包含UTC毫秒时钟、等级变化、弹窗全文、井眼、首次报警声及多井切换；单井/多井分别取证 | 先按AC11第2步显示UTC毫秒时钟；在允许录制系统输出音频的录屏工具选择系统音频并先试录试听；执行③节后保存，记录实际格式。只有麦克风或无音轨时登记声音证据不足，不能由“声音已开启”文字判发声。 |
-| 事件及自动处理原始响应/截图 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/events.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/processing.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/before_read.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/after_read.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/queued.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/completed_result.png` | 事件ID、三类告警、实际条件/阈值、动作、来源、通知状态；处理任务/状态/结果/完成时间独立于已阅 | 告警记录按本次井眼过滤，Network复制全部事件分页，分页文件加_page001起；点已阅前后及刷新后截图（刷新图加_after_refresh）；点处理/查看后取处理响应及排队/结果方案截图。 |
+| 事件及自动处理原始响应/截图 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/events.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/events_stream.txt`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/processing.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/before_read.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/after_read.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/queued.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC12/completed_result.png` | 事件ID、三类告警、实际条件/阈值、动作、来源、通知状态；处理任务/状态/结果/完成时间独立于已阅 | 告警记录按本次井眼过滤，按③定位notifications的items及alerts列表rows，分别按实际游标/页码取全，分页文件加_page001起；点已阅前后及刷新后截图（刷新图加_after_refresh）；按③定位GET alerts/processing取处理响应及排队/结果方案截图。 |
 | 告警延迟及多井对账表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC12主表及AC12事件表 | 每事件一行：井眼、来源、类型、前后等级、实际值/门槛、动作、t级变/t窗/t声(UTC ms)、弹窗/声音延迟(s)、通知/处理状态、任务/场景来源事件ID、解决时间；增加视频文件/秒、时钟误差 | t级变从评价提交/事件响应取得；回放视频取t窗及音轨首次发声t声，统一UTC后以(t窗−t级变)/1000和(t声−t级变)/1000计算。按2/3/5井分别核对预期井ID与事件数，主表列最大延迟、>1 s数、漏井数、三类型覆盖与重复提交阻止结果。延迟加上时钟刷新/录屏取帧/跨机时钟误差仍≤1 s才可判达标，误差跨过1 s界限时记证据不足。 |
 
 ## ⑤ 结果分析
@@ -449,6 +568,12 @@
 - Chromium Performance帧轨、屏幕录制；Calc统计帧耗时。窗口1920×1080、缩放100%，关闭无关标签与其他压测。
 
 ## ③ 实操方法
+
+**AC13 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 帧率/剖视/视图保存 | 帧率用Performance，取Frames轨而非Network Time；保存视图若发送请求，用`method:PUT /registry/workspace/anticollision`筛查实际任务页面。 | 实际workspace任务名以点击保存后URL为准；Payload只在确实包含视角/可见性时才可作为存储证据。 | HTTP200只能证明workspace保存请求完成，刷新重开仍需截图核对；若请求未带相机/剖面字段，记录视图保存缺失，不能据响应推断已持久化。 |
 
 1. W000选择99邻井并完成扫描，3D等待首次渲染结束。记录实际可见井数、点数及显示简化配置；保留交互所需完整业务数据与风险标记。
 2. 打开Performance开始记录，依次连续旋转20 s、滚轮往返缩放20 s、平移20 s；每种操作独立保存轨迹，重复3轮。记录掉帧和空白，不把静止时帧率纳入平均。
@@ -483,6 +608,13 @@
 
 ## ③ 实操方法
 
+**AC14 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 每小时最新状态与全量72 h历史 | 同AC11筛`method:GET /automation/latest`核对小时MD/版本；结束时历史筛`method:GET /registry/wellbores/B/task-history/COLLISION`。 | 历史Query pageNum/pageSize逐页，时间窗按本轮起止，可用页面筛选beginTime/endTime；若页面未提供时间筛选，按返回created_at人工限定。 | 列表rows[].record_key/created_at/finished_at/status及total；每个详情record.result_summary_json含输入版本/结果和timing。status/latest有最近条数限制，不能冒充完整72 h清单；tasks_page001.json实际保存分页列表，关键缺失/失败任务另存detail_T.json。 |
+| 日报/接入证据 | 日报按AC09选All筛POST `/report/export`；接入按IO02定位C/runs分页。 | 工程G/B/日期、源运行号一致；资源CSV仅引用IO02。 | 导出实际final_daily.xlsx；浏览器响应无资源采样原件，也无后台源发送报文，均引用已有源账本和资源CSV。 |
+
 1. 按IO02建立连续源和资源记录，主井使用尚未接入过的下一条MD；开始时记录50邻井版本、三项扫描1 m和所有生效配置。
 2. 预热30 min后在同一记录内标记正式t0。每小时查防碰最新任务，确认源端新点、正式版本、50井结果及页面MD持续推进；记录无交点、失败和计时，不只看进程存活。
 3. 每6 h在不停止接入的条件下操作3D旋转、2D选点、图例、历史和报表下载各一次。每个24 h边界记录RSS及资源身份，按IO02的同一规则计算滑动24 h和三个整段增长率。
@@ -494,7 +626,7 @@
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
 | 每小时业务心跳及72 h汇总 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，AC14主表及AC14小时表 | 每小时一行含h0/h72边界：UTC、源最新MD、正式MD/版本、任务号、50井完成/无交点/失败数、页面MD、交互/导出结果、异常与证据路径；摘要为正式持续小时、心跳缺次、任务缺失/失败、内存增长 | 按③节每小时打开对应页面，填实际值，不能事后默认全部正常；每6 h操作项写成功/错误。h72时按事件/版本与任务列表连接，统计源事件数、有正式版本数、有有效结果数及缺失数。 |
-| 自动任务分页及最后日报 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC14/tasks_page001.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC14/final_daily.xlsx`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC14/h00.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC14/h72.png` | JSON为本轮自动任务历史原始记录；Excel为结束当日日报；截图为起终版本/MD/任务状态 | 历史页筛本轮工程与时间，逐页Network复制响应，文件序号递增至末页；结束时用日报导出入口下载；每小时截图按h00～h72命名，6 h导出按report_h06.xlsx等保存。 |
+| 自动任务分页及最后日报 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC14/tasks_page001.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC14/detail_T.json`（T换任务号）、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC14/final_daily.xlsx`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC14/h00.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/AC/AC14/h72.png` | JSON为本轮自动任务历史原始记录；Excel为结束当日日报；截图为起终版本/MD/任务状态 | 历史页筛本轮工程与时间，逐页Network复制响应，文件序号递增至末页；结束时用日报导出入口下载；每小时截图按h00～h72命名，6 h导出按report_h06.xlsx等保存。 |
 | 共用资源与源日志原件引用 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/resources.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/IO/IO02/SOAK_本次实际日期时间_source.jsonl`；工作簿IO02内存表 | 同一轮RSS(bytes)、PID/出生时刻及源事件/phase；运行号替换为实际TEST_RUN，不能使用不同轮次 | 不再启动72 h运行；直接在AC14证据列引用IO02原路径与行号/时间区间。24 h及滑动增长取IO02内存表已计算值，在AC14列明引用窗口与组件。 |
 
 ## ⑤ 结果分析
@@ -515,6 +647,12 @@
 - 不要求执行人员运行源码单元测试来证明交付可用。
 
 ## ③ 实操方法
+
+**AC15 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 独立安装后的浏览器证据 | 登录及安装按本节原步骤；W000/W002扫描按AC05的POST network-scan定位，报表按AC09的POST report/export定位。 | 记录本次独立实例地址，别拿原开发实例G/B/T；只保留业务请求，不保存含口令的登录表单/登录HAR。 | 扫描task_id/results[].scan_methods与状态；下载Content-Type/文件；安装终端日志、进程状态及重启可读不由Network替代。仅需截图/下载时不额外要求抓包。 |
 
 1. 在AC15登记四类交付物的实际文件名、路径、版本、文件大小、提供者和校验和；缺任何一类先记录缺失，不用现有开发目录代替安装包。
 2. 在独立验收环境按手册逐步安装，记录依赖版本、配置入口、启动/停止命令和浏览器地址。手册要求的数据库初始化只对该空库执行。

@@ -15,6 +15,15 @@
 
 ## ③ 实操方法
 
+**PL01 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 首次规划输入与终态 | 生成前清空，过滤`method:POST /trajectory-plan/solve`，路径POST `/api/algorithm/trajectory-plan/solve`。不要选同页面自动发出的`/trajectory-plan/assess`（场景评估）。 | Payload核对G、current_survey_version_id、start_md=2000、target坐标、solver、obstacle_versions[].survey_version_id、native_options/segment_bounds。case_id是本地用例编号，系统不一定发送，须按首次动作时间+输入靶点关联。 | 根`plan_id/status/feasible_solution/solver_converged/stop_reason/trajectory/segments/target_error/constraint_violations/constraint_audit/solver_metadata/timing/collision_evaluation`。保存实际Payload为input.json，整份POST响应为result.json及requests.har；手动solve为长HTTP请求直接返回结果，不找不存在的提交/轮询job接口。 |
+| 历史保存/刷新后的结果 | 打开历史，过滤`method:GET /registry/wellbores/B/task-history/REPLANNING`；先列表再点本P详情，路径末尾REPLANNING%3AP或REPLANNING:P。 | 列表rows按record_key=REPLANNING:P及created_at匹配首次；详情Headers必须同B、P。 | 列表根rows/total；详情根`summary/record/snapshot/segments/collisionDesign`，规划输出在JSON字符串`record.result_json`，输入/配置在`snapshot.input_json/config_snapshot_json`。新增保存history_detail.json，不用包装层的根status当规划status。 |
+| 自动场景/禁止重复 | 自动入口筛GET `/alerts/processing`；同井排队运行时读取processing状态，已阻止的按钮可能不产生solve请求。 | Query G/B/A；processing_record_key对应P，job_id是自动作业号，不是plan_id。异井动作B不同。 | 根scene_audit、job_status、can_generate、processing_state；保存automatic_scene.json即该实际响应。按钮禁用/点击无新solve用录屏/截图证实，不为抓包绕过禁用或重发POST。 |
+| 导出对应本方案 | 选All，CSV/WITSML筛POST `/api/algorithm/survey/export`，工程报告筛POST `/api/algorithm/report/export`。 | Payload stations与本例trajectory首末一致，format对应；有历史选择时以选中P为准。 | 响应为二进制/文件，Headers+实际下载文件；没有独立文件GET不代表失败，浏览器blob下载可能只显示前一POST。 |
+
 1. 未建本次工程时只执行AC01一次。进入“任务中心→轨迹再规划”，井眼选W000主井眼，核对实钻版本为MD2000基线、原始设计至MD2600。展开“规划起点”，选“最新测点（正钻井）”，确认起点坐标、井斜、方位与CSV相同；不选择井口起算代替当前钻进再规划。
 2. 在Calc打开cases50.csv，以case_id升序执行。每行开始前在PL01表登记用例编号、输入行、实钻/设计版本、邻井版本及“首次提交”标志，实际结果留空。
 3. BUILD、DROP、TURN、HOLD选择页面“再规划场景→偏离”，OBSTACLE选“防碰”。这两个是系统运行原因；五类验收场景由目标与生成轨迹的增斜、降斜、扭方位、微调及绕障行为判定，不要求页面存在五个同名下拉选项。
@@ -33,7 +42,7 @@
 | --- | --- | --- | --- |
 | 50例首次提交明细与汇总 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，PL01主表及PL01用例表 | case_id、五类标签、起点/设计版本、目标N/E/TVD(m)/终端I/A(°)、邻井版本、约束及配置、作业ID、首次提交UTC、终态、可行标记、停止原因、刷新后历史可读；首次标记区分附加作业 | 提交前从cases50.csv与页面回读登记输入；结束后从结果和历史页填实际状态/ID，不把“成功HTTP”填为规划成功；汇总50例状态计数及每类10例覆盖数。 |
 | 每例系统导出文件 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/trajectory.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/trajectory.witsml`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/design.xlsx` | CSV/WITSML含MD/I/A及坐标、单位/北向；Excel为该任务工程设计报告及实际段参数/约束；缺字段另记 | 结果页依次点“导出→轨道表CSV/轨道WITSML/工程设计报告Excel”，移入本例目录。其余49例将BUILD-01替换为cases50.csv实际case_id，例如DROP-01；不按中文显示名猜ID。失败例不生成轨道文件。 |
-| 输入/结果响应、请求及历史截图 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/input.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/result.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/requests.har`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/trace.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/history.png` | input为实际提交请求体；result为终态响应含失败原因；HAR保留作业状态变化；trace为提交至可见；历史截图含ID/时间/版本 | Network选首次提交请求复制Request Payload保存input，终态复制响应保存result；翻历史刷新后截图，保存脱敏HAR；Performance停止后保存性能分析为trace。每例更换目录，不覆盖首次结果。 |
+| 输入/结果响应、请求及历史截图 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/input.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/result.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/requests.har`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/trace.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/history.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/BUILD-01/history_detail.json` | input为实际提交请求体；result为终态响应含失败原因；HAR保留作业状态变化；trace为提交至可见；历史截图含ID/时间/版本 | 按③精确选POST trajectory-plan/solve，复制原始Payload保存input，完整POST返回保存result；翻历史刷新后截图，保存脱敏HAR；Performance停止后保存性能分析为trace。每例更换目录，不覆盖首次结果。 |
 | 防重复及自动场景复用截图 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/queued_blocked.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/running_blocked.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/finished_allowed.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/other_well_allowed.png`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL01/automatic_scene.json` | 同井排队/运行禁止、终态允许、异井可提交；自动场景响应关联触发事件和任务 | 第10步逐状态截图；第11步从自动任务输入/场景响应复制JSON，引用AC12对应事件。附加作业写PL01附加检查表，不并入50例。 |
 
 ## ⑤ 结果分析
@@ -55,6 +64,13 @@
 - 系统结果中的算法执行耗时、网关总耗时及任务时间；Calc计算各层时差、最大值与P95。
 
 ## ③ 实操方法
+
+**PL02 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 同例计时字段 | 不再生成规划，打开PL01已保存result.json或将requests.har导入Network；选原POST `/trajectory-plan/solve`且Payload靶点/版本匹配。 | 以plan_id=P与首次动作时间定位；assess不是solve，Network的Duration不是数值求解器时间。 | 根`timing.execution_total_seconds/algorithm_http_seconds/gateway_total_seconds/result_persistence_seconds/parallel_worker_limit/algorithm_parallel_total_seconds`及`elapsed_seconds`。字段可能只在并行场景存在；execution_total范围需按输出说明，缺开始/终审时点不可伪造排队/完整核算时长。 |
+| 并发/等待配置及自动时点 | 配置页筛GET `/api/drilling/runtime-config`，工程参数筛GET `/engineering-config/current`；自动job时间来自GET `/automation/latest`的jobs。 | runtime的schema按key=planning.raceWorkers定位全部并行算法数值进程上限，planning.workers是同时运行规划作业数；再在values中用同名带点号的键核对（不是多层对象）并看services实际生效值；不假定schema数组行号。工程planning场景配置需匹配本轮。 | runtime根revision/schema/values/backendValues/services；工程algorithm_defaults_json.planning及场景配置。jobs按job_id和stage=REPLANNING取started_at/finished_at；不把手动plan_id误当自动job_id。原时序不足填缺失。 |
 
 1. PL01每例提交前记下最长等待时间、数值并发进程数、求解器和约束配置版本。数值进程限制从前端系统运行配置取得，不依据名称“全部并行”推定无限并发。
 2. 从同一作业记录五个时点：点击提交、服务器接收、数值开始、最终工程核算结束、页面结果可见。页面有“算法执行耗时”“网关总耗时”“点击到结果返回”时原样登记，同时保留响应中的计时范围。
@@ -90,6 +106,13 @@
 
 ## ③ 实操方法
 
+**PL03 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 完整轨迹/分段及邻井审计 | 复用PL01 POST结果；历史取GET `/task-history/REPLANNING/REPLANNING:P`；防碰补核若页面确实请求则POST `/api/algorithm/trajectory-plan/P/collision-review`。 | P匹配原首次结果，collision-review查询wellGroupId=G；这是补核，会产生重新核算，不能为提取既有字段无故点击。 | 直接结果`trajectory[].md/inclination/azimuth`、`segments[]`、`constraint_audit/constraint_violations`、`collision_evaluation.results[].neighbor_survey_version_id/scan_methods`。历史先解析record.result_json；collisionDesign[].result_json同样可能为字符串。 |
+| 无解与输入拒绝 | NO-SOLUTION单独清空后筛POST `/trajectory-plan/solve`，核对目标10000/10000/10000及本负例约束；倒置输入查看是否根本未发送。 | 保留首次负例Payload及HTTP错误/业务终态，不以其他成功P代替；401/403/网络失败不当无解。 | `status/feasible_solution/stop_reason/constraint_violations/constraint_audit`；备选轨迹只按实际输出保存。reversed_length截图显示前端拒绝时索引写“无请求”，不杜撰校验接口。 |
+
 1. 打开PL01保存的每个可行结果，确认本次输入版本与50邻井未变。下载完整轨道和分段表；若轨迹没有覆盖各段端点或缺分段参数，先记录缺失，不能凭屏幕平滑曲线判约束满足。
 2. Calc中按MD排序，逐相邻点计算`L=MD2−MD1`；井斜/方位转弧度后计算`β=acos(MAX(−1;MIN(1;cosI1 cosI2+sinI1 sinI2 cos(A2−A1))))`，`DLS=DEGREES(β)×30/L`；接近共线时用方向向量的叉积/点积atan2等价计算避免舍入失真。L≤0直接记失败。
 3. 同区间计算`Build=(I2−I1)×30/L`、`Turn=(MOD(A2−A1+180;360)−180)×30/L`，检查绝对值，不把降斜的负号放过。逐段累计进尺与导出段长相符，段长处于3～600 m。
@@ -103,7 +126,7 @@
 | 结果形式 | 结果文件完整路径 | 字段说明/画面内容 | 怎么拿到结果 |
 | --- | --- | --- | --- |
 | 区间及分段约束审计表 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`，PL03主表、PL03区间表、PL03段表 | 区间表每case相邻测点一行：起止MD、L(m)、起止I/A(°)、β(rad)、DLS/Build/Turn(°/30m)、各限值及超限标记；段表为段号/段型/累计长度(m)、长度上下限、是否通过 | 用Calc从PL01各例trajectory.csv取相邻点，按③节第2～3步公式下拉；段端点从design.xlsx/结果响应取。分别MAX/COUNTIF求各项最大/超限数，不以画面曲线判断。 |
-| 全邻井约束对照表及响应 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`的PL03邻井表；`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/BUILD-01_collision.json` | 每case每邻井每方法一行：版本、方法状态、最小SF/双MD、最小D(m)/双MD、限值1.5/5 m、是否缺算/超限；D和SF位置分列 | 历史打开相同结果→防碰设计，逐页Network复制扫描响应，文件前缀按实际case_id替换；展开50井三方法录入表。用AC06同位置数据复算最不利SF，主表汇总每例所有约束是否全部通过。 |
+| 全邻井约束对照表及响应 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/验收记录.xlsx`的PL03邻井表；`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/BUILD-01_collision.json` | 每case每邻井每方法一行：版本、方法状态、最小SF/双MD、最小D(m)/双MD、限值1.5/5 m、是否缺算/超限；D和SF位置分列 | 按③打开同P历史详情并读取record.result_json中的collision_evaluation；它包含全井汇总，本地分页不另发扫描请求，文件前缀按实际case_id替换；展开50井三方法录入表。用AC06同位置数据复算最不利SF，主表汇总每例所有约束是否全部通过。 |
 | 无解/倒置负例原始输出 | `/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/NO-SOLUTION_input.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/NO-SOLUTION_result.json`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/NO-SOLUTION_candidate.csv`、`/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/test_data/results/PL/PL03/reversed_length.png` | 输入保留全部约束；输出含真实停止原因、违反项及残余量/单位；candidate仅表示有导出的备选轨迹，不代表可行 | 第6步复制实际请求及终态响应；系统确实给出备选且可下载时才保存candidate，否则在主表写无备选输出；段长601/600被拒时截图。 |
 
 ## ⑤ 结果分析
@@ -126,6 +149,13 @@
 - Calc：独立最小曲率累计、欧氏距离及边界核验。概率复核使用系统本次误差模型给出的终点协方差和模型说明，不自行假设误差分布。
 
 ## ③ 实操方法
+
+**PL04 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 点靶与靶盒数据实际传递 | 点靶用PL01 input/result；BOX执行前清空并筛POST `/trajectory-plan/solve`，在Payload展开target及native_options。 | 核对target.kind、north/east/tvd、tolerance_north/east/tvd与盒体方向。当前页面planningPayload把target.kind写为POINT，若实际仍POINT或缺方位，必须登记靶盒传递缺失，不能自行将抓到的请求改写BOX后继续。 | 实际输出`trajectory`末点、`target_error/solver_metadata/constraint_audit`。本版本没有可确认的通用probability响应字段：在Response搜probability、covariance并检查父对象，只有真实返回且有方法/区域才记录；未返回记功能/证据缺失，不声称在某固定路径能拿到。 |
+| 靶区档案与规划输入区分 | 靶区保存可能POST `/library/wellbores/B/targets`，读取GET同路径；过滤`/targets`仅用于核对档案。 | 同G/B和靶区ID，档案中盒体参数不代表solve Payload已携带。 | 档案实际返回与solve Payload分别保存；概率报告实际导出POST report/export按PL01，缺原生概率字段时人工CDF结果只能作独立参考。 |
 
 1. 从PL01逐例导出终点坐标与目标坐标，计算`e=SQRT((N末−N靶)^2+(E末−E靶)^2+(TVD末−TVD靶)^2)`，与页面终端误差及0.5 m门槛核对。
 2. 以W000 MD2000独立参考坐标起算，对每个返回区间按AC03最小曲率公式累计N/E/TVD，得到独立复算终点。分别计算复算终点到靶点距离、复算与系统终点差；不能只用求解器内置target_error证明精度。
@@ -161,6 +191,12 @@
 
 ## ③ 实操方法
 
+**PL05 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 首轮50例成功率证据复核 | 只打开PL01已有HAR/JSON；若需页面历史只读复核，筛GET `/task-history/REPLANNING`再按REPLANNING:P点详情。 | 每个case用首次plan_id+创建时间+输入靶点定位，不能取最近一次成功。 | 解析record.result_json取feasible_solution/status/trajectory/constraint_violations，工程审计与终点复算分别引用PL03/PL04；Network不存在“50例成功率”自动接口，成功率是工作簿公式结果。 |
+
 1. 从PL01按case_id建立恰50行清单，核对每类10行、ID唯一、各有首次作业ID和终态。缺例先补记录与证据，不从分母删除。
 2. 逐例新增`首次返回可行、全部约束通过、中靶通过、成功`四列。仅在首次有实际轨迹、可行标记为真、PL03全部通过、PL04点靶通过时，成功填1，否则0。未收敛但可行须同样通过工程审计并单列其状态。
 3. 按④的列布局，成功列为Q2:Q51，整体成功率`=SUM(Q2:Q51)/50`；按场景用`COUNTIFS`统计。另列失败、超时、无解、证据缺失及非法输入个数，不把快速失败当已完成成功。
@@ -193,6 +229,13 @@
 - 接收侧使用本系统独立核对井眼完成公开CSV/WITSML导入。外部设计软件互操作通过参考数据提供方的实际导入回执核对，不要求执行人员购买软件。
 
 ## ③ 实操方法
+
+**PL06 Network定位表。** 执行本章页面动作前，先按[共用实操N1～N12](/Users/ermoon/study/bupt/项目/realtime-drilling-engineering-system/test_root/modules/防碰评价/test_guide.md#network-howto)打开Network并准备相应过滤词。G/B/V/S/E/C/T/P等均替换为本轮实际ID；表中字段路径按原始响应读取，缺失项如实记录。④所列JSON/HAR的取得方式以下表为准。
+
+| 要找的业务结果 | 在哪个动作后、输入什么过滤词 | 怎样确定是本次请求 | 响应从哪层找、保存什么 |
+| --- | --- | --- | --- |
+| 分段/导出/自回读 | 分段用PL01 result.segments；下载按PL01 POST survey/export或report/export；回读预览按AC01 POST `/extractions/E/preview`。 | 核对P及同例导出首末MD；回读B必须交换核对井眼，kind=DESIGN，E来自此导出文件S。 | 直接结果segments、drilling_response_audit/solver_metadata；回读根stations/count/normalized_reference。起始工具面和段内工具面按实际字段含义记录，不仅搜到toolface就认为同一量；具体导出列以系统文件为准。 |
+| 回读正式版本与外部回执 | 回读commit后筛GET `/registry/versions/V`并核对该设计V；外部软件回执由提供方交付，不从本系统Network获取。 | 新V与本P来源关联，非主井实钻V。 | root trajectory_kind/stations/reference，按MD比较完整轨迹。保存BUILD-01_readback.json为本轮预览或正式版本原响应，在索引注明来源；外部回执不伪造接口/HTTP成功证明。 |
 
 1. 从PL01成功例打开“结果方案”及“轨道表”，逐段登记段号、段型、起止MD、段长、端点井斜/方位、狗腿、起始工具面、滑动/复合比例与进尺；展开圆弧段检查工具面是起始参数还是随段变化值。
 2. 核对滑动比例+复合比例=1，进尺之和=段长；在两响应系数线性混合适用时用`f滑=(本段曲率−1)/(10−1)`复核，f复=1−f滑，越界必须标明响应不可达，不能强制截断后当满足。
