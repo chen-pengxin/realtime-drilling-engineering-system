@@ -1,0 +1,3007 @@
+{
+  "scope": "旧A–E系统内导入副本",
+  "files": [
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-12/实钻轨迹.xlsx",
+      "size": 194955,
+      "sha256": "739a77d825295a7344cae96fb279c7c2d5dc50857329da2264dc08dc434ded94"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-12/设计文档.docx",
+      "size": 157207,
+      "sha256": "df17e13e609a7ed27de6ac5bc8129c6bb8e27eccb1b920f37f3e6fb3aa011fc3"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-15/实钻轨迹.xlsx",
+      "size": 206176,
+      "sha256": "f28db04e13b29c0d12750d918023c9424175e23c3807ff86869e785b6443bde7"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-15/设计文档.docx",
+      "size": 212493,
+      "sha256": "36d29733b6da86ea06e7758daa7afc05c43884039fbfe269affb40b6f239186a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-23/实钻轨迹.xlsx",
+      "size": 315146,
+      "sha256": "ecd626da46b96423489c2be15e44cbbbaad010f05e14035c965191b24e88eecf"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-23/设计文档.docx",
+      "size": 245669,
+      "sha256": "fb062de6f87d323e415633e005ada771edfc82dd7051a24c0756763339fcc46f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-24/实钻轨迹.xlsx",
+      "size": 301080,
+      "sha256": "93a1a5b8512a3c07a91ab64953c689843c022055265267e852526f26393ecdb4"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-24/设计文档.docx",
+      "size": 271048,
+      "sha256": "6c30a70ef72b8bbcff85c9c9c6157a9fff925dece4283c4c2268be930496ab1b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-25/实钻轨迹.xlsx",
+      "size": 156408,
+      "sha256": "5802f1cba46cd7b23f4581b70f87910d79539e1ef180165f4c746146e4e0d1db"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-25/设计文档.docx",
+      "size": 197926,
+      "sha256": "6e7f0492467c557a68b77771bf4b6da52dad9783ba172e159b66af712f5bde8e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-22/实钻轨迹.xlsx",
+      "size": 240945,
+      "sha256": "ebfe9c01b1ddbee23c284196b2fb863476e06b394eaf165d544f4e4ff7447d6c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-22/设计文档.docx",
+      "size": 174998,
+      "sha256": "dc9255204724667c44d934b5b89154bdd1b443abc3e0bf8959a5f41eb65aa665"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-14/实钻轨迹.xlsx",
+      "size": 324486,
+      "sha256": "746ffae184f955dc018a127fb08867d6b4ecc35703c21ce811506460144d04fa"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-14/设计文档.docx",
+      "size": 258892,
+      "sha256": "702e633d764476ce773a53a47676deaa8b447b11595371bf79f437908c7a364b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-13/实钻轨迹.xlsx",
+      "size": 305031,
+      "sha256": "46eb93b96064a86aa7a9c139dc8073a5a6c3f230f1072e350696b6150fec5a1e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-13/设计文档.docx",
+      "size": 257533,
+      "sha256": "6a3041c846f6e577223bffe67006d9685999a7789b69112a269645285ee92af5"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-09/实钻轨迹.xlsx",
+      "size": 274582,
+      "sha256": "528793f1c3b7908aa396d6b445ab990cf068fdff84fec6c8eacb22340136ec42"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-09/设计文档.docx",
+      "size": 251304,
+      "sha256": "fbe81ec1ed676722ce63ea01c4fc654b7f14069d53b5f382f4f6eefd78652261"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-07/实钻轨迹.xlsx",
+      "size": 255258,
+      "sha256": "61ab051c473a2aeecab1a02fdc3774ba09a26192c9c6febbd0a320ce7cf0f769"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-07/设计文档.docx",
+      "size": 202771,
+      "sha256": "17ac5642fbe0330183bef922cf775d104d3af0578d3f4ba1d5797c4518bfd022"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-06/实钻轨迹.xlsx",
+      "size": 203993,
+      "sha256": "7479d8d82928c1027b0f9f0cbdcdea6b69efb000f473301aff2f858873d4ee1f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-06/设计文档.docx",
+      "size": 159796,
+      "sha256": "b482bf1cc4b4ec1c60f5c29351806018e27a025b7705796e17adc1c59d764e46"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-01/实钻轨迹.xlsx",
+      "size": 210780,
+      "sha256": "efba4b65874d7904bcb6f41b46f9e9954c76986f720c4df7cb30530ca68ca80a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-01/设计文档.docx",
+      "size": 216455,
+      "sha256": "bd2a1c9ac2075531bc08038b97c3d0a0072201b17a809ac0dc6f5c6ba2aa8d1e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-08/实钻轨迹.xlsx",
+      "size": 247177,
+      "sha256": "184c3f045e257ee3ecb17b42259b345ee73a1c7fa6a14b1ce2553a4408f7aea1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-08/设计文档.docx",
+      "size": 186368,
+      "sha256": "f4f8312353ba19275bb1dfc9250878e1a1b3310da9eb00bcb195b9f87f07437c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-30/实钻轨迹.xlsx",
+      "size": 249558,
+      "sha256": "bc1e0e0fe6f7724e36f77227d5ee46f6c3eeb74831cf60371a3668df6cdb5b43"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-30/设计文档.docx",
+      "size": 184050,
+      "sha256": "a3e41cdabcd836279cbc6343421dbd12d7694437c0f66107a994e2c9467dd42a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-16/实钻轨迹.xlsx",
+      "size": 220546,
+      "sha256": "d963acfb369f6628db44df175f0bf8d13d850f9210db32b3f453c1a855c43fc2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-16/设计文档.docx",
+      "size": 164703,
+      "sha256": "aff8e7861a35bb66450d0b3b4541b71fcdca59dc65f4e827d7b2cafd385ec2b7"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-29/实钻轨迹.xlsx",
+      "size": 220514,
+      "sha256": "c20e5c6133bc239193a86564740be19196161e663c285bfc87d886840db55db2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-29/设计文档.docx",
+      "size": 167793,
+      "sha256": "38425655b08a1f271d6edfd1c8f7e4cd8a7730524df1c877ff1dbef4ccc97759"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-11/实钻轨迹.xlsx",
+      "size": 214150,
+      "sha256": "eea79f58f20c468677b5d8d2817b9de912642509882f28c7599d19c0a10a5717"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-11/设计文档.docx",
+      "size": 207325,
+      "sha256": "c25ab9206e1a3e28e34d972d3b3c83b3082e10e58a2bd634de01127d1127dcc9"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-27/实钻轨迹.xlsx",
+      "size": 287797,
+      "sha256": "d18f2ba1bb10404e3bc4ebd74df633584c161d918a0a787772868c72d99a59a2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-27/设计文档.docx",
+      "size": 248338,
+      "sha256": "e29b5a3711e2222e0a5721caa0112a2d28ca1a57d832657640a5a120d723105e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-18/实钻轨迹.xlsx",
+      "size": 226067,
+      "sha256": "93dfe6ed9ae8f4baf17b2af018ad293339acf9c2c8f2d104ac8583713339947b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-18/设计文档.docx",
+      "size": 151547,
+      "sha256": "42632095c8402be4c3c3bf031011df168c1d80a89cccefeca199af85e24a9522"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-20/实钻轨迹.xlsx",
+      "size": 197577,
+      "sha256": "7d2b6ad2b50ae7b9e67f73bd5cfeb7fa03b67415d3a7633156a0457dd4a3e276"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-20/设计文档.docx",
+      "size": 230615,
+      "sha256": "7103600482559ffd5428e3bd1bbd6dbd40b8db3e29651b780ccf7033bd064e02"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-21/实钻轨迹.xlsx",
+      "size": 233191,
+      "sha256": "7c3e78bd1cb72fadcd92ff1daf10dbab7d8f0a6ee58f26fd28c36c8738af0f73"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-21/设计文档.docx",
+      "size": 185517,
+      "sha256": "369307882af19b005cde534fcc8155179dec73595f083ea65c3877038cd941ff"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-26/实钻轨迹.xlsx",
+      "size": 306732,
+      "sha256": "7ff0a7208d034848a68ed94bbfd0692ff8feba869324800d175d3c658ce2b873"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-26/设计文档.docx",
+      "size": 266213,
+      "sha256": "0082ebcff562f405af7ea65012258aa73faca2dd938ca1d199921d15532eb357"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-19/实钻轨迹.xlsx",
+      "size": 217781,
+      "sha256": "074fe63b2360d37ac422599a5f83202917853db56ebe2b939295b9bd690768c2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-19/设计文档.docx",
+      "size": 162022,
+      "sha256": "a4462d19fccc610f6e2ba91330a7a0b26fb9796784f3f0a20455917c6df5853a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-10/实钻轨迹.xlsx",
+      "size": 416686,
+      "sha256": "57c7e7247d1e4e63644a17fc226110efb0601a03f28f5b00ffc558560714b069"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-10/设计文档.docx",
+      "size": 375344,
+      "sha256": "a066ff49176affd6644b94603985e8e55f7bd4608ee745eb63997c643321aa85"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-17/实钻轨迹.xlsx",
+      "size": 199780,
+      "sha256": "b5cbcec1e7a522bfdbe80b65c8afe0d4b293dd2439e067744db2929b90f54c2d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-17/设计文档.docx",
+      "size": 146487,
+      "sha256": "4c338fafbddb4e99a45f07864894ff78bb876954add7265d4dac70bb9577fe13"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-28/实钻轨迹.xlsx",
+      "size": 191602,
+      "sha256": "6079fffef7c3903f764d060a0862c054691b89bd8d002fdfb456ab2c8972c1aa"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-28/设计文档.docx",
+      "size": 160227,
+      "sha256": "3be722bdb3697ef7b81747128ca3def62e5e70199ca4a794fa1154eae917f2cf"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-04/实钻轨迹.xlsx",
+      "size": 270453,
+      "sha256": "8be102e7ac159eb8407e5d26631a7b02936ad9dc73854c3acc44d016c13b89de"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-04/设计文档.docx",
+      "size": 196161,
+      "sha256": "6ea8e50c41d6be0aa2165eb8a3701b61f1a35b8a477ef59150d50780ba17698b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-03/实钻轨迹.xlsx",
+      "size": 246379,
+      "sha256": "d84cd769b44d5e32d79157bda796a60595fe29feb14ce5f2867ec7a244b0bc48"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-03/设计文档.docx",
+      "size": 191792,
+      "sha256": "6d39750ef01ed5e14f27d8bf8e3ef7fa62a75c8538f970d2917cef04c60f1ed9"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-02/实钻轨迹.xlsx",
+      "size": 252141,
+      "sha256": "67d8d584b1209c48922f9cb6771f4f4c9f98a999904a10ac38f563d8cb06d249"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-02/设计文档.docx",
+      "size": 200912,
+      "sha256": "6a568c92793b3711d4966d1aca4d558b92fd193b294d07dd9e25e452f62a11b8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-05/实钻轨迹.xlsx",
+      "size": 262330,
+      "sha256": "d2332f35bf618dd419931fdb2b9ca09a8f16f338db744340b0239a0b61e935f5"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组05/模拟区块A-井组05-05/设计文档.docx",
+      "size": 188049,
+      "sha256": "e91826585d610ca9bff0fcf8304cf65f5825569bc443ae4acbd9ab7daf0b465b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组02/模拟区块A-井组02-02/实钻轨迹.xlsx",
+      "size": 219578,
+      "sha256": "b71c44d94d5da1787ccd0f75b6e13730c777e950d2f8f9178c35c4a961f274a5"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组02/模拟区块A-井组02-02/设计文档.docx",
+      "size": 259262,
+      "sha256": "ef3b88a54099ad95581e9904d7c540964dfdaec852e9801bf4036de840efaa65"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组02/模拟区块A-井组02-03/实钻轨迹.xlsx",
+      "size": 241532,
+      "sha256": "c5475275e23cf26473fc055324698708f1cb884c056ffa18598fb4792440b7b0"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组02/模拟区块A-井组02-03/设计文档.docx",
+      "size": 236247,
+      "sha256": "8194f9a0f1c399fe84fa5934d164570baa390bccf45a755f6f743520f7337347"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组02/模拟区块A-井组02-01/实钻轨迹.xlsx",
+      "size": 150958,
+      "sha256": "d45467d8a50e80bdbbdff22eadcf0dc8649dbadd403d5c16040c18af8789efab"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组02/模拟区块A-井组02-01/设计文档.docx",
+      "size": 226646,
+      "sha256": "8f96b2dd467bc47e7bb950e5b391e64a2f8c04757fcc5cf5e26cbd345f9cea02"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组03/模拟区块A-井组03-03/实钻轨迹.xlsx",
+      "size": 277979,
+      "sha256": "3909dbc359b6be06299230dfb9dafac58b2f2d46f1892689783d1d73a17f1c9f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组03/模拟区块A-井组03-03/设计文档.docx",
+      "size": 256183,
+      "sha256": "3637165440d2e3e673c86feb7e482c3fc03ff72523e64e8ccc249e88747b50ef"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组03/模拟区块A-井组03-04/实钻轨迹.xlsx",
+      "size": 249187,
+      "sha256": "c241a94b25eaaf8ca07f1026edeeb625830b68d93072e6b7cda0d409dad6eb45"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组03/模拟区块A-井组03-04/设计文档.docx",
+      "size": 230872,
+      "sha256": "59bae7cdbea554654e3559931346288b261b4c6a246431e789fcac78a61f7234"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组03/模拟区块A-井组03-05/实钻轨迹.xlsx",
+      "size": 240418,
+      "sha256": "76dc906ef59791ed23dfde92755468109d705403e0440df96dbc5796d32c6993"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组03/模拟区块A-井组03-05/设计文档.docx",
+      "size": 194865,
+      "sha256": "d10646e7de61de264a49bef36d6e8a7545510d2c5669452179c36ef9ff6150b9"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组03/模拟区块A-井组03-02/实钻轨迹.xlsx",
+      "size": 243759,
+      "sha256": "6d487f480310808798294e2105b40608c5aa3f9b99a1b5a78d2c07ad76334216"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组03/模拟区块A-井组03-02/设计文档.docx",
+      "size": 234816,
+      "sha256": "f04cec4d9eddf8e299141f9305f6b03b108eac85dfbd23580e2cc41ef28d5745"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组03/模拟区块A-井组03-01/实钻轨迹.xlsx",
+      "size": 162446,
+      "sha256": "c33debc3535b97515e67f121eae2333bac1c7e62592ee09b9905078c22f5a115"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组03/模拟区块A-井组03-01/设计文档.docx",
+      "size": 185736,
+      "sha256": "bc5735858ad5d0a43735e23ee2fe6156f216fce40581f37503a4160c037c4fa4"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-14/实钻轨迹.xlsx",
+      "size": 240975,
+      "sha256": "49c1a583acaa9bc307173d89332051f456bd7e188211ddb4d05ba945c4f775c0"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-14/设计文档.docx",
+      "size": 185664,
+      "sha256": "9bcd5108bd41f6ed29aea5d88a9d982983278e1568b5f262f629d5db995d0a50"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-13/实钻轨迹.xlsx",
+      "size": 210246,
+      "sha256": "f7f831dc47cd92d52bc4d26d56e916577f7558540915a1983d75f29b3d58c895"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-13/设计文档.docx",
+      "size": 147536,
+      "sha256": "297b4491373711acd05812ad9ad20e546523dae844afc3ebc8d210e8e847bedb"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-12/实钻轨迹.xlsx",
+      "size": 201750,
+      "sha256": "b996bc2917c62093ce418c9f6ba1bc1fb5bec712602811af06d55e6e8cc9a568"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-12/设计文档.docx",
+      "size": 152906,
+      "sha256": "140423a12eb5e10ac6f2b9e6272cad877da87dd7917184b5f0f3ae460531adc1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-15/实钻轨迹.xlsx",
+      "size": 296740,
+      "sha256": "36e2d89f161703a0c453faf1a57e94b3beadc102d8b2ef169a0828761a9d912d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-15/设计文档.docx",
+      "size": 249245,
+      "sha256": "cc477c404b82832f90f03fbd99d1e6bec4078309ebebae47c676c0b0860ec917"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-06/实钻轨迹.xlsx",
+      "size": 214142,
+      "sha256": "8ce7e69d6bb7361c59edbfc782ae08e6fccd9f2b64ebbe6caeb18ab1ed333a1e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-06/设计文档.docx",
+      "size": 208350,
+      "sha256": "d58f72500ebaaaf83d2c28762176defba16a5fdd994a1fa34cba5ed83fa2aa9d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-01/实钻轨迹.xlsx",
+      "size": 193432,
+      "sha256": "05be8b573251e41f4de748fb0260f0447113da657929ddb9df988bc602703b92"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-01/设计文档.docx",
+      "size": 248121,
+      "sha256": "a74c413cd94e72a6a948a28857f42a5bef7801123c4e4f6f6d82fea47fe8895a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-08/实钻轨迹.xlsx",
+      "size": 223407,
+      "sha256": "363c54bb812a38009b7a0c09b62c6b1b58c0a97b950a498e663f06065a120700"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-08/设计文档.docx",
+      "size": 269897,
+      "sha256": "0c31bd9ae96987bc1f13dc452bff21cc7d98d052dfae2247674f562263aca02b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-09/实钻轨迹.xlsx",
+      "size": 252368,
+      "sha256": "a53c50dc7045e52181590ba033eddb2a76755e9581f7dd84beeafc814505cb47"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-09/设计文档.docx",
+      "size": 226008,
+      "sha256": "74e9d5acb9186931841bd1b5a43e9eee5100feba2a3b6a095c1332cee5f093f2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-07/实钻轨迹.xlsx",
+      "size": 222106,
+      "sha256": "4add045f723e20f49680c5442a643f60c2817bd22d313f5439df01349cf45bb8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-07/设计文档.docx",
+      "size": 214358,
+      "sha256": "b85c9071213952f4ccfb85d0264d9cf80e9570eb5235eae68b5a56d691f14ed5"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-21/实钻轨迹.xlsx",
+      "size": 153608,
+      "sha256": "220a518339f8d88045de738e47806032b326cc2c837930c2cde5b3073895c426"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-21/设计文档.docx",
+      "size": 102270,
+      "sha256": "7549a23ff774ccfb511ee34f859c4d48696e04ab53609f3f2f8a18de355b1e2a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-19/实钻轨迹.xlsx",
+      "size": 429884,
+      "sha256": "217cfedf6c322b31e634e00f483e5a66b4d6280cfa256d367e86ab02af61befb"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-19/设计文档.docx",
+      "size": 372548,
+      "sha256": "214c6b38fd626345e9e36580e0a1fd9afc9eccda3c02f53433218a291f655496"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-10/实钻轨迹.xlsx",
+      "size": 232144,
+      "sha256": "4959ef364a2fcff9e6e23943a10794173b7fd86b56a8459cc180071726e762e7"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-10/设计文档.docx",
+      "size": 179347,
+      "sha256": "f48601d28dfec6ac9364d7a0f9f5fbb738cb00f8722a37d7d3035cc04c8b5a1c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-17/实钻轨迹.xlsx",
+      "size": 224119,
+      "sha256": "5cfc8896e899a47f1673c16df10793061e6bef84019ce1b32a57e8f183e9f5ad"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-17/设计文档.docx",
+      "size": 198857,
+      "sha256": "4509a7455816ad1b62052b4f3412c8effd08dcf4eb2366998c3db4198426cc96"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-16/实钻轨迹.xlsx",
+      "size": 261800,
+      "sha256": "8aeadb5f3abe6b3c59812025af379f699cf3263dc1265de633b963585f2df00e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-16/设计文档.docx",
+      "size": 213087,
+      "sha256": "7e99d13ef3a8042dd601cddf21b9660dadd1bab762e9b5fc03eeab14fc6f5db6"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-11/实钻轨迹.xlsx",
+      "size": 302460,
+      "sha256": "bce625b8ab9a8b0c4c7e8f6150e5aa647629f8c5913d3cf1440676c4b707da18"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-11/设计文档.docx",
+      "size": 240016,
+      "sha256": "0185a997f23da41e6bb7570a28d3fbe63cfc9575e3382bbbfe664b932bfbad8a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-18/实钻轨迹.xlsx",
+      "size": 445324,
+      "sha256": "e625c41a62f40a989c9847f3aee4a1ae1590086c11740ef62bf652b6380a1237"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-18/设计文档.docx",
+      "size": 401297,
+      "sha256": "410bd0d80371b4fd203f0ded25af730ee8a5626e95600a51fcba320962fbd9d7"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-20/实钻轨迹.xlsx",
+      "size": 260044,
+      "sha256": "fe8629bb80cbf206664beff989f53232633921aaf7444e846213661f5018b378"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-20/设计文档.docx",
+      "size": 198355,
+      "sha256": "57e6cca79e91feb370e064620733282a622c711e0371cc4db750a710a2c5e642"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-02/实钻轨迹.xlsx",
+      "size": 178250,
+      "sha256": "a76088c7abd88d581b7d03389a7713d27ca9bab281fa6180ff287f841a0d0560"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-02/设计文档.docx",
+      "size": 133400,
+      "sha256": "cb74c5f53906c33a7f2ad450f649a0218a82ff8e5fd1daaf99126b02cd0d5433"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-05/实钻轨迹.xlsx",
+      "size": 203195,
+      "sha256": "3bac6561f3818b40bf5313188743d9cba831dd8486fa13f2b2463aed55bd9e92"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-05/设计文档.docx",
+      "size": 170643,
+      "sha256": "aa015539ec09e145b8348f0196226412b760f60ca1727df04a8cef9b90a384ce"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-04/实钻轨迹.xlsx",
+      "size": 244415,
+      "sha256": "17a3c6ee6ba5915a6f111a9d0403d5d0a9462a70ae34a466df677de29f45a3df"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-04/设计文档.docx",
+      "size": 183700,
+      "sha256": "04b77d0022d1dd93592ce7b4081062602090e137f1d9456ca5ab08d55763852f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-03/实钻轨迹.xlsx",
+      "size": 271030,
+      "sha256": "49ce3f1868242d005777d5a0056eba41d53f875f6b373222bbb9103871e39309"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组04/模拟区块A-井组04-03/设计文档.docx",
+      "size": 213286,
+      "sha256": "471182805cff7c108f13e9c5659842d9d784705e8b5382c7e00f34d50bcd9d49"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组01/模拟区块A-井组01-01/实钻轨迹.xlsx",
+      "size": 143968,
+      "sha256": "466a5e090850e40a871192c21be1399d1d1e643242cf474cdea63119356da27e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块A/模拟区块A-井组01/模拟区块A-井组01-01/设计文档.docx",
+      "size": 301139,
+      "sha256": "6df1260bb051dbbc1ec7c9bcb327286e395b7935ba2a5648935fb36c54f800a5"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-20/实钻轨迹.xlsx",
+      "size": 471067,
+      "sha256": "aa47f2e11f3d8beec83018cb2f663255fe2684a6dc7fc2626159ecdf0c520c5f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-20/设计文档.docx",
+      "size": 419385,
+      "sha256": "59281bc70783e99a384b3196ed557562d85ce45cf9bdfb36b5daa89de7b1986e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-18/实钻轨迹.xlsx",
+      "size": 190970,
+      "sha256": "33efa9fef40bd35dc3423dd77472b463fe58fece14a175fda5344585d738ee4d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-18/设计文档.docx",
+      "size": 154954,
+      "sha256": "a1e69c50ef97b0523d7ccd3c9d9294682dec6a2eb91fc00f5155e8925d92d2f2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-11/实钻轨迹.xlsx",
+      "size": 220979,
+      "sha256": "a49ac2308d4d3fc23400eed64298e5855c8e5aa801c7581b5661be094d288b59"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-11/设计文档.docx",
+      "size": 194233,
+      "sha256": "c36292f75bceb428496c39ce654eb00b3e7c9f32997f14637eedc7aefaf0b6f4"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-16/实钻轨迹.xlsx",
+      "size": 207946,
+      "sha256": "bd94c2171d87424df5c26fab7bae1941f164eb9acc9fe6892e502813ef19e4a3"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-16/设计文档.docx",
+      "size": 177411,
+      "sha256": "14b7c94e29f930483b7baf8ace1246b06dbb3cb989155aa78f2b23bee6360e72"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-17/实钻轨迹.xlsx",
+      "size": 242687,
+      "sha256": "09f53165f45c07ef33e97a09029b8898c9f19004996534c3922f86548c86f6b9"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-17/设计文档.docx",
+      "size": 199064,
+      "sha256": "52f36df7a442698ae7935220b4d2fa0816b70e215a8109409ff5f68c6ceeb39f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-10/实钻轨迹.xlsx",
+      "size": 227034,
+      "sha256": "acbff502b85c6c4cc794f1bb6c9fea2471dfacb06b9a9bcecbdda816a6a685f4"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-10/设计文档.docx",
+      "size": 176862,
+      "sha256": "1edd7abd46eac18ad1d4416d3e9adcfc99b6609eb8759f0afe265534830287e9"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-19/实钻轨迹.xlsx",
+      "size": 211947,
+      "sha256": "ec7239e17f427e1572adf4cbf9592dc15dc8267424c80834f20136fd5ea71eb2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-19/设计文档.docx",
+      "size": 174527,
+      "sha256": "18457bbd60f58dceec0500f20a4bcaa29a361453790a0bcaf86ff97241df8834"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-21/实钻轨迹.xlsx",
+      "size": 299520,
+      "sha256": "186a8433400de5a61b43553e16e05bff2b9c3b2e296647819c8a2b2b824845e0"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-21/设计文档.docx",
+      "size": 269959,
+      "sha256": "b844b32d7ff488f16159cd0eabd718dbb2dea046b02c531074fd708f10a9ea5c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-03/实钻轨迹.xlsx",
+      "size": 212651,
+      "sha256": "565232a01660ead40273f09056a915b3cdfb5a9736b2523044d29324fecb9594"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-03/设计文档.docx",
+      "size": 170571,
+      "sha256": "1eeb9b87345607a4b9337c6cc6bb91d621f9dd43ddfc7d5794964e73d80d4d27"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-04/实钻轨迹.xlsx",
+      "size": 268049,
+      "sha256": "4fe1970f30a0be3e752cdc7d07eb5fd346cdf48406ebaa52493c86f5afc52b1b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-04/设计文档.docx",
+      "size": 283069,
+      "sha256": "541a0c35d82524fbaf8a937981243d7b1d2de73d68ef97b2722fcd1b748572c8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-05/实钻轨迹.xlsx",
+      "size": 237944,
+      "sha256": "2b5ca120c9c8b862af23d7076094ae594ae1c7058299af3c0e0d5b474eb1367c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-05/设计文档.docx",
+      "size": 226202,
+      "sha256": "60a08a0400ff44bcc83bd6f42206eeda93330a5948a367646b6f0e7845ee7eee"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-02/实钻轨迹.xlsx",
+      "size": 230262,
+      "sha256": "0d2c1f92a975823f0d030a9c979ff8a160cfd183adeb0071088105113563bb0f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-02/设计文档.docx",
+      "size": 214191,
+      "sha256": "0501376821fc71ca8282000d9700c9dc8445285faed75c59880d45141951a602"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-15/实钻轨迹.xlsx",
+      "size": 320789,
+      "sha256": "91d5f23e84d923fc4b154c792e47be38f748cb6ea0aa8eb608e1707db1637d0c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-15/设计文档.docx",
+      "size": 296962,
+      "sha256": "193d5f6b87a37756be6bf0486a155e297cf37a737787290e48248c7ff14436b5"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-12/实钻轨迹.xlsx",
+      "size": 173319,
+      "sha256": "8e623d3eb226c90e57a09c004fe068c16bd7ef243e1ceafc090e99bba8a0193a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-12/设计文档.docx",
+      "size": 221127,
+      "sha256": "57f2f4114afc4ddebcfb8b58a5101068cf78f4e8fad4163780b05e7a24ccc31b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-13/实钻轨迹.xlsx",
+      "size": 201010,
+      "sha256": "435cdfadba8277d8082eed1eeca9b905a3064ec44acda4260f20af37bf0746e0"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-13/设计文档.docx",
+      "size": 150624,
+      "sha256": "2ac691bb5c24043f7c70919e4be9f7bf85b731dc8a655856d624c1e0f3ee5a93"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-14/实钻轨迹.xlsx",
+      "size": 236555,
+      "sha256": "13c91c008dc702a5e756b30d78469a58dafd3e31e2c5aad42118eef4eaa60af6"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-14/设计文档.docx",
+      "size": 192636,
+      "sha256": "a1a9550c8c7d44f833dd7d934e3e87c10b5239e4e883f7bbeda2d5edcf8902b1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-07/实钻轨迹.xlsx",
+      "size": 247331,
+      "sha256": "ac5994d7affb39807a784d8e8ba8395be78143863d54610470db4c3405fe7429"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-07/设计文档.docx",
+      "size": 245172,
+      "sha256": "7a4cd6d984663c52424f683100ba41484e72054e2ce75c1cb70335569a825d8f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-09/实钻轨迹.xlsx",
+      "size": 234699,
+      "sha256": "cf3ff8381e8484343c280cd5db236965f9eb17fa953f46fa4fd1d7f8eac7dab8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-09/设计文档.docx",
+      "size": 184129,
+      "sha256": "b5f3fe73825cf7a7972898ddc093e8f4a92612d175d83e8f03a7fd892e749503"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-08/实钻轨迹.xlsx",
+      "size": 184579,
+      "sha256": "4c251a7f58b48d16f30237fd8a6cff42d6b7c691ca1108b23f99633226684906"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-08/设计文档.docx",
+      "size": 162689,
+      "sha256": "99035e263129b6a763159f183a65296d9befa22769ad95b2b586d6d19f3fe709"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-01/实钻轨迹.xlsx",
+      "size": 163950,
+      "sha256": "16f174423c58161f752eb89ab2fd53bc8f32b494f3f8b7ffe3a9060ebaf074a0"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-01/设计文档.docx",
+      "size": 246359,
+      "sha256": "a3d941ee333ea52446886ceeff1fe24841ad75e32bae99843fd9cef301b4f355"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-06/实钻轨迹.xlsx",
+      "size": 217808,
+      "sha256": "6e2d5c9612ffdf957312c0c4b2ad3631d434b88d2b000296f9ff77fd96e21c24"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组07/模拟区块B-井组07-06/设计文档.docx",
+      "size": 221384,
+      "sha256": "1297b93fa29acae9eb0b8d8154ebc8d147047aed0d9649ae54a3200a6166cadb"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组01/模拟区块B-井组01-01/实钻轨迹.xlsx",
+      "size": 225426,
+      "sha256": "e3ece2054ec43f4cb6ab09750860fb7ec42250823de5fe4c8b0e0ad811ef2a68"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组01/模拟区块B-井组01-01/设计文档.docx",
+      "size": 305804,
+      "sha256": "2cdea3dbd4fa66caa1e6cb8c3e4e74324d468ef5153e364d1bdc1c87820ac8a6"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-10/实钻轨迹.xlsx",
+      "size": 132904,
+      "sha256": "eafbab3105ffffc866d2f36cfbc036b1c9cc41a05d009c2effc4778fd13b02ef"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-10/设计文档.docx",
+      "size": 104661,
+      "sha256": "9858fafa23a6ea8c53437c3024b6a382e8bb22dc316548d2a11bb19faf35db83"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-11/实钻轨迹.xlsx",
+      "size": 164484,
+      "sha256": "91f05ccb9c34aeada19d200acd4ae8ded968bd43e78591726aa2d23280bd6d51"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-11/设计文档.docx",
+      "size": 162725,
+      "sha256": "ecfb250cf1d2736e7586a35fc0af2b926e170dbb932be417b639b2765bb66860"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-05/实钻轨迹.xlsx",
+      "size": 243209,
+      "sha256": "fdc9c2e5f74f8a984d69e4f6fa06f5688e67453c4d6578f747c1c47667c30fa6"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-05/设计文档.docx",
+      "size": 263026,
+      "sha256": "6c91ddd8a2a8b0065e8a7a658b95450aeabbb3c69577c39e808b24184fee7dc1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-02/实钻轨迹.xlsx",
+      "size": 253826,
+      "sha256": "04a724c97a8fc55b5be0282d3929a4c205870f2b968b05697a10caa021d6271e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-02/设计文档.docx",
+      "size": 260457,
+      "sha256": "a4a0d1d031b73dd9da5d3f7bbeb1e0766b618df5d46f91e5cabecd3ada58cb0b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-03/实钻轨迹.xlsx",
+      "size": 167819,
+      "sha256": "f2f4669323ef6c90a22cd3ada521184060453e4219301d1d1d04f42c6d2e7a6d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-03/设计文档.docx",
+      "size": 236913,
+      "sha256": "702d50c94ff54a02ddd42da628ec6fa5670a9115e1e5e97aca837b874b9200e2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-04/实钻轨迹.xlsx",
+      "size": 271969,
+      "sha256": "8fc9da1c97067e8b08e874c03b180773fd12e080eb48cdb686768848fd094a34"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-04/设计文档.docx",
+      "size": 270220,
+      "sha256": "854e271738eaf45f6324203105fa6ca5be3016904e356693b8c827180e351ff6"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-13/实钻轨迹.xlsx",
+      "size": 218437,
+      "sha256": "b12bb86184d6965622e5d0cb1470c3269e41f581cab4172f3db52a304951162b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-13/设计文档.docx",
+      "size": 222897,
+      "sha256": "a6c1ab783719d24340c9810f9285096fe7b8e92df21f293fa71ce4b2707afd19"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-14/实钻轨迹.xlsx",
+      "size": 249315,
+      "sha256": "88fdf23b4054483113d50adfe6abd9db7f3887254cfd46346034f139919e29d3"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-14/设计文档.docx",
+      "size": 218116,
+      "sha256": "680933b8c299635ae3d6cb14359db48b62e745b964508d1a5d6e66fe61e569f8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-12/实钻轨迹.xlsx",
+      "size": 448175,
+      "sha256": "4dd76912e58ab77acae23b1570d25c4a19242ded98b7cb71ca1267a76ca07d8b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-12/设计文档.docx",
+      "size": 412421,
+      "sha256": "84c790e19fbaa88a96a3977e08318a8ed99422192717d6040dbe240ac02d78c7"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-08/实钻轨迹.xlsx",
+      "size": 264306,
+      "sha256": "8dec823e8298ebabafd1f2acf23e4ec76fcb468d442665f18e80bbd025246fb8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-08/设计文档.docx",
+      "size": 222125,
+      "sha256": "7cf6894f6afa43fed4b62903c7e90a8741b09c46c150e2ce0520620927cd9c51"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-01/实钻轨迹.xlsx",
+      "size": 212633,
+      "sha256": "c4d6a17ac4d1d656e461e906d41c28479127b1f6300e35f08c69899b9bfc9937"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-01/设计文档.docx",
+      "size": 226200,
+      "sha256": "39aef9eb356519e253b5121180fe6bfab156b52b6da44f95c979e506a762dbd0"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-06/实钻轨迹.xlsx",
+      "size": 269478,
+      "sha256": "9437aab29e3f2ddd0b4d5532ca9cb1b4e78ae0b6d1d4d3ed2b00e6b050be9544"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-06/设计文档.docx",
+      "size": 254850,
+      "sha256": "14c8859c831d385a09e7325d51a57131a7e20bcec48541d4174c0e587a916a7d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-07/实钻轨迹.xlsx",
+      "size": 234677,
+      "sha256": "7ea209292b2a85384eaa3a54a525e208cab526bd25a2370d2c63c817ce238e06"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-07/设计文档.docx",
+      "size": 184337,
+      "sha256": "f71e115c55d632115e496b912dc761f7b8b18ae0e62a31c6c55da7d6bd4802e9"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-09/实钻轨迹.xlsx",
+      "size": 245715,
+      "sha256": "54e275cc2d8f89691a45a6a430c78b1d60763da077435e53ddc3cfed6d6b3aa3"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组06/模拟区块B-井组06-09/设计文档.docx",
+      "size": 208510,
+      "sha256": "e96e40ad964a8c0234324538ab69a396ce1c51b1442bd5e4c1d24e6ff164e329"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组03/模拟区块B-井组03-02/实钻轨迹.xlsx",
+      "size": 200912,
+      "sha256": "03b4819db31f8345c71db04124d8381b02dd75b46bf5140e1c0ecd6965144559"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组03/模拟区块B-井组03-02/设计文档.docx",
+      "size": 172519,
+      "sha256": "6e1743d43007023fb60aafb27cdfc2e274825747bfec107fb9d3d41373e49c42"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组03/模拟区块B-井组03-05/实钻轨迹.xlsx",
+      "size": 185081,
+      "sha256": "2dec1723faf9191f7eb41dd8348d6e1fbaa46435a68132a32c612de1cde71fdd"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组03/模拟区块B-井组03-05/设计文档.docx",
+      "size": 222071,
+      "sha256": "4fb2c7544d5dd9fb4297f1a42657e52d7c12e2b85cc09aec51d5d0e4044ac505"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组03/模拟区块B-井组03-04/实钻轨迹.xlsx",
+      "size": 367574,
+      "sha256": "3bf0703a2e7f514c7866bc8761e67578f9bb019b337f3a257a9cae9182bfe8fe"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组03/模拟区块B-井组03-04/设计文档.docx",
+      "size": 324736,
+      "sha256": "de059291907bed0cf9b4b3deba88d53dab2b90e5d18c275d2d67c0e3a14aa082"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组03/模拟区块B-井组03-03/实钻轨迹.xlsx",
+      "size": 279500,
+      "sha256": "a64f411954eff090680fd63c1af32bb3e87b14beb8c20ad02ecf12e338519535"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组03/模拟区块B-井组03-03/设计文档.docx",
+      "size": 297634,
+      "sha256": "92369e91c5bbe04e374fb3f7fd4038b2b39c6766c0201403f4724c33f3c20cd3"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组03/模拟区块B-井组03-01/实钻轨迹.xlsx",
+      "size": 319677,
+      "sha256": "54e13cb12d0c03b65147e778d013780f648e540c94d9a8a2d4bd6e06f73d3abf"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组03/模拟区块B-井组03-01/设计文档.docx",
+      "size": 288897,
+      "sha256": "9b57675eba6838be83bd5c6d7d7487d9ccc0019e0556f32d171b837cbbd97905"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组04/模拟区块B-井组04-01/实钻轨迹.xlsx",
+      "size": 202587,
+      "sha256": "0ffc9972f65e1b4cae15e75296858d09a70f007ba40a6af80ca1916792a7f3b4"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组04/模拟区块B-井组04-01/设计文档.docx",
+      "size": 175022,
+      "sha256": "a2ceef92a8fb48bfffcbed922ae3a647be91f2eb2705934a5d5e51213ed0373b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组04/模拟区块B-井组04-03/实钻轨迹.xlsx",
+      "size": 213912,
+      "sha256": "6dab3f7b6e2e9295c94008a5c5d2e0a00bf919076d1d637da6114f634e50b34b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组04/模拟区块B-井组04-03/设计文档.docx",
+      "size": 165379,
+      "sha256": "041253b9debd230099a2b1ebbf7332b3fd91edfffd3693c6164c51ccbe1c7114"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组04/模拟区块B-井组04-04/实钻轨迹.xlsx",
+      "size": 150258,
+      "sha256": "4182fe8276ed6f403e2cecb90d616beebd5ce58b369899c414078db413ecbac6"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组04/模拟区块B-井组04-04/设计文档.docx",
+      "size": 265127,
+      "sha256": "fa4545542d63d61152a53b54be55e3f4c82ca000f65157d2e6988fd2f283418d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组04/模拟区块B-井组04-05/实钻轨迹.xlsx",
+      "size": 198573,
+      "sha256": "1cfdaf3e74d83ecfb33dd95ce3ecfbdf0ba0d50ca3210d116d45e00d8e77dbd9"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组04/模拟区块B-井组04-05/设计文档.docx",
+      "size": 185943,
+      "sha256": "595d56171ab9945f28ac7280a96ed50bf4ca26cabe445cb918a345e9c20fb9b9"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组04/模拟区块B-井组04-02/实钻轨迹.xlsx",
+      "size": 185258,
+      "sha256": "2103330ae4701f470f716538d76a72474824d2ebbafd124f3249e58ff88bd290"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组04/模拟区块B-井组04-02/设计文档.docx",
+      "size": 215014,
+      "sha256": "2765781f62d550759b3e5c7bc22a08ff1dc41b331dd312b5aad5fb0c20f3acca"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-08/实钻轨迹.xlsx",
+      "size": 281890,
+      "sha256": "b7016d78c476c311261dbe4597d904bf045c8ddd72c4b84db2940df8a684104d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-08/设计文档.docx",
+      "size": 265634,
+      "sha256": "c2a4b43f4ea6662478ca1e2d2e2640f795b3dae89e6ff0a134e60be3c6c66369"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-01/实钻轨迹.xlsx",
+      "size": 173074,
+      "sha256": "3378b0e1886aa55483d211f2221bab120020f25e30c561575475a20472088cd7"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-01/设计文档.docx",
+      "size": 202660,
+      "sha256": "3d96c9103b976501ec85bd07ce2a87b6413c0a3e4c1762109911e35f867016be"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-06/实钻轨迹.xlsx",
+      "size": 276711,
+      "sha256": "ffceb78b2ed3867d69b0608a8d0b6df622fc3db1f78583aab723599a1b79ffc2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-06/设计文档.docx",
+      "size": 219371,
+      "sha256": "db19def2f0ff5703db1e73bdd73058046a843ab0a165f2ed153fa35efba8afab"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-07/实钻轨迹.xlsx",
+      "size": 217223,
+      "sha256": "aab3c52c905bf97d8140a9a05af466bfb89e9fcc380667af46b694065243c9eb"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-07/设计文档.docx",
+      "size": 217413,
+      "sha256": "27b1092c247ca6e79d92c5f521bf4b55d8754b6d8c193fa8ae359b7d2a8e220a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-09/实钻轨迹.xlsx",
+      "size": 206923,
+      "sha256": "9988f63a2240c40c9af343c85575d7e0b1478772d2906bd0b8209f03fc09be46"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-09/设计文档.docx",
+      "size": 181934,
+      "sha256": "c210f63088c890782c6505600863afab6781dac812e5faa787845143221d47e0"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-12/实钻轨迹.xlsx",
+      "size": 280986,
+      "sha256": "ddaf579d47ebf089f58f12c34b82fa7413ac75c5b33497d97df747205bce0795"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-12/设计文档.docx",
+      "size": 241273,
+      "sha256": "d1ccde1062f0893ecf88eac3ed1027cf6329e89b45cb1891277f3da7c6c18648"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-05/实钻轨迹.xlsx",
+      "size": 198158,
+      "sha256": "51c3e0b6728252f2156757f3323341aef91f7189829a9a135429dd8631a1b918"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-05/设计文档.docx",
+      "size": 175449,
+      "sha256": "4708843fd48ebd657f6525f504f18a5e1dc92264b458e2c2749a0320cced1718"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-02/实钻轨迹.xlsx",
+      "size": 214162,
+      "sha256": "1541773fabc1bbfd3a3dab46cfe6d43b3da6976d1b0face29f2027f73f0d1aa1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-02/设计文档.docx",
+      "size": 184468,
+      "sha256": "2ae85a33273b5f91d428c8907fc7d4f06ca7874e7faa327ff9e26822b49f02b5"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-03/实钻轨迹.xlsx",
+      "size": 266558,
+      "sha256": "1192c9654f814d075d4e3aabb7ab7888092667a6a10abf2dca5d9dbe84bfa7a8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-03/设计文档.docx",
+      "size": 226584,
+      "sha256": "9b68c3cdbac4ace1bc4a7b7d51a8a27e02f7cd77c0654f17f90ac68b97054d24"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-04/实钻轨迹.xlsx",
+      "size": 275221,
+      "sha256": "6cffe14361a26bb5db5ebafceae2f085dd1165b33ef6e475ec4799fc6f0ec907"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-04/设计文档.docx",
+      "size": 233349,
+      "sha256": "53860ba6491aa2c13beeb9c4d07556f8171d54050f3f4a6d5c1067aaa4b8c65b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-10/实钻轨迹.xlsx",
+      "size": 210510,
+      "sha256": "31340492a7b398e45cb036e5cdbc1ff2327a10cb89cdce7f2fdc893f9c4536f8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-10/设计文档.docx",
+      "size": 201454,
+      "sha256": "e1ff9aa1682ef246448e24ef3c92dbaaa8136aed5f4df6ba43e4a08c164febf5"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-11/实钻轨迹.xlsx",
+      "size": 202971,
+      "sha256": "0aebbe7c4992e8ed243cb37428fda1c8982e9d2e545df338f97797724ad147ae"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组05/模拟区块B-井组05-11/设计文档.docx",
+      "size": 238481,
+      "sha256": "3411816ae007747ae3a05bc34b8e4c323af04627b65f33a9c65d175a5104dbae"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组02/模拟区块B-井组02-02/实钻轨迹.xlsx",
+      "size": 186797,
+      "sha256": "43dfeac90c73ff5baefac35b925b3e39032d5c14443a380322b5549fb189fdcc"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组02/模拟区块B-井组02-02/设计文档.docx",
+      "size": 240123,
+      "sha256": "5820b0e6948577553e472e41b9c3dd1257ba7e27118c7072b4a40f2a8a99ea93"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组02/模拟区块B-井组02-01/实钻轨迹.xlsx",
+      "size": 231068,
+      "sha256": "0ff9cc22475cff58a8ad60d508559c9d289b67044859157184f89e383377a835"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块B/模拟区块B-井组02/模拟区块B-井组02-01/设计文档.docx",
+      "size": 264059,
+      "sha256": "08dba33acf5b2f6bea00ce2fc9ec85fb664f8fbc521ce9ae360bca2599a8cd89"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-01/实钻轨迹.xlsx",
+      "size": 139897,
+      "sha256": "fa6bd99fb9b49c820588b38247c822942cb2138bdedd6ed6c29033e4f012ea5f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组01/模拟区块C-井组01-01/设计文档.docx",
+      "size": 278375,
+      "sha256": "65698ec52dc014ce377594d9d69006caed6bdb840b9107a21b73805621e7a48a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-05/实钻轨迹.xlsx",
+      "size": 431707,
+      "sha256": "f718ad8d422aa9feb0017edd52f49ed446c4435be72d2f05f24ce9c7fdb8dedc"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-05/设计文档.docx",
+      "size": 404204,
+      "sha256": "56e944a59a44ec479e36006101b6de677b56f8b20a8991807ba4df0f4735fb78"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-02/实钻轨迹.xlsx",
+      "size": 209286,
+      "sha256": "a85a95e2a78887930fc1dbde3d9d0a0f78de074b14e7057f301d20b0be3b3854"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-02/设计文档.docx",
+      "size": 214606,
+      "sha256": "78c167565fc9f1358de0027cd1de1a752346001fb6eaacdd2435b8feab4af356"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-03/实钻轨迹.xlsx",
+      "size": 187534,
+      "sha256": "8aa43f90210e8d7c38dc220795430a01815f147772efc6cbda7085af4a382327"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-03/设计文档.docx",
+      "size": 204566,
+      "sha256": "705b6c8e65b12c2be31443c2ca6cb838f6ae2fe1704ed3565c6db2c63dca7adf"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-04/实钻轨迹.xlsx",
+      "size": 119847,
+      "sha256": "a12276ac387886ab0d20eb03a93041c61c5b7dc28111e852bf61c23933f3ec84"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-04/设计文档.docx",
+      "size": 207962,
+      "sha256": "15ecff04da2a17543ec73523f161f030e0d2024df8faaf832699215d97a312b3"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-01/实钻轨迹.xlsx",
+      "size": 232475,
+      "sha256": "130a540a218c6b63635f1a7501a566cb9ba39f392811e9a0e8f403e76dea1d2e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组02/模拟区块C-井组02-01/设计文档.docx",
+      "size": 198964,
+      "sha256": "374fe56bea19a8d8f91824dc655160bf6c9f2f9fd2e02a1f9cef5ae3a9ed54bd"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-20/实钻轨迹.xlsx",
+      "size": 197659,
+      "sha256": "a5065634af6998c93ac0374e9e148ec221b8828a0601e5dd0f21a64b9619543a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-20/设计文档.docx",
+      "size": 154279,
+      "sha256": "6795c08b7e8fc816b6495c6a2efa5b822fd3e4e9668decc3f1a789bd72ca10b3"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-27/实钻轨迹.xlsx",
+      "size": 216805,
+      "sha256": "c752fecdfd03c106b14f962dd3f38a25227a6db9683a0c10e8e98b3fe86f24ce"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-27/设计文档.docx",
+      "size": 165954,
+      "sha256": "f0ca7961d1614d4a7c5930d39e8aec34e0569580f6068311b5caf4a3cefc48b2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-18/实钻轨迹.xlsx",
+      "size": 265135,
+      "sha256": "7b4e66c413b4c4f336b597aabc26e2e46636dbd5ac578e54adf6ad1eeb891543"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-18/设计文档.docx",
+      "size": 282125,
+      "sha256": "7cc50b404ac01ec5ce7eae0c6a1695675e15b560c8b44b9e85dd295708cd3a44"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-11/实钻轨迹.xlsx",
+      "size": 339999,
+      "sha256": "7d5d4706a91cef0f990460a848da09a764c2b8056cb3b1cb34df6ee2cece2590"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-11/设计文档.docx",
+      "size": 275510,
+      "sha256": "dbb08f0ed87208bd117248a1084bb64149cf9f7da59951300d94b483956fb732"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-16/实钻轨迹.xlsx",
+      "size": 227175,
+      "sha256": "73ae57b61318b6b660abd21513272274b8803b6daa4347697c7a29a13ba6b735"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-16/设计文档.docx",
+      "size": 216411,
+      "sha256": "1385a986979d1580e9859fb475537dfb9df255a066e5f256bb77c91549993804"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-29/实钻轨迹.xlsx",
+      "size": 280415,
+      "sha256": "88ddbfc8a5d5c0868d6e043029e9682e1a28a3438d9838ec80cf2ab454eb7fbc"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-29/设计文档.docx",
+      "size": 206340,
+      "sha256": "cbacc21930bae3234b5b52ab1949b35c36fbd3496bb967626db7b211ded24cc4"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-42/实钻轨迹.xlsx",
+      "size": 267772,
+      "sha256": "2e3a80707d8a3d22dbea15c87a7006473a1ae955beade2f7ff1c4458b5b53476"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-42/设计文档.docx",
+      "size": 250904,
+      "sha256": "74fc184083ffca054890cd638e204df7914f5288bb67085c793aa4bae7e65962"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-45/实钻轨迹.xlsx",
+      "size": 233083,
+      "sha256": "8dfae0c5724b14d4c973d9a994f7d0cc37c03b550f4969e57f4bb0c1ad258007"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-45/设计文档.docx",
+      "size": 262231,
+      "sha256": "47fe3ff6d61b3ec7a8166675ab1f5c635876286687972427307b0125f4901778"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-17/实钻轨迹.xlsx",
+      "size": 228937,
+      "sha256": "c5e5559e8fb8087aabda3f6810bafd68beb5e8f6b9287144b85d88e281cbe6a4"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-17/设计文档.docx",
+      "size": 203054,
+      "sha256": "2ebe3936dc9fea3aeb2fe55fe72ce805fbda13252f448a2acbb0c0d9aab24610"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-28/实钻轨迹.xlsx",
+      "size": 178109,
+      "sha256": "4a5b3a7a826d1a07c63f387813feaf9794eaa76132456dcb03820f574ae3f543"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-28/设计文档.docx",
+      "size": 175395,
+      "sha256": "6819ce438857311f11f75b74d5199fe2517bbb2d751726be9e95ba2d5a2eb377"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-10/实钻轨迹.xlsx",
+      "size": 264483,
+      "sha256": "d16280a7bf6bd3a7b6755ebca05f731094761f247b58edac14aa2cea2552699b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-10/设计文档.docx",
+      "size": 239579,
+      "sha256": "ba38b7d545ea83e8417ac8e49c8b528e56ac242b45394efb05d228f5ba2b92ab"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-26/实钻轨迹.xlsx",
+      "size": 270578,
+      "sha256": "f63ca4dbd3242a59463445628b0b74565fc8719b9db21159f5482fadef3177c9"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-26/设计文档.docx",
+      "size": 204111,
+      "sha256": "870aaf1d3d7cd6492d1689eb6377775e0f494f37d8773fded7e1f57409d974d4"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-19/实钻轨迹.xlsx",
+      "size": 190080,
+      "sha256": "1ad87b7c6428fba6dccee16ac60960094a62689f15eb3eb142f94f2e36a8d1d2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-19/设计文档.docx",
+      "size": 180850,
+      "sha256": "b2ed9daeaa132551984aa289297a4358d3b5cbe720ec7ac7d5a6113404338c92"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-21/实钻轨迹.xlsx",
+      "size": 183387,
+      "sha256": "ab22187942d16f8a6b25646262659ae08b88b3776f44f03e060a65e8554cdbcf"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-21/设计文档.docx",
+      "size": 235646,
+      "sha256": "4f6b34926587cb985a4df3aa83fe181f05ec6c14f60aec44f6f8b6dd2b8d1669"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-44/实钻轨迹.xlsx",
+      "size": 281921,
+      "sha256": "d6d6d028aaf93480aefe01e44391a859c55794f60a5b9b690875fc6c42a4d0bd"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-44/设计文档.docx",
+      "size": 246672,
+      "sha256": "ff7ab0415600d0bbf6987685a9db3411551951df068ea0fa23600d15a66e2d45"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-43/实钻轨迹.xlsx",
+      "size": 230864,
+      "sha256": "ea180fc42a30288df6827ed45cd8c739ef92c73abcfd0afc91248a1931c3f777"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-43/设计文档.docx",
+      "size": 211122,
+      "sha256": "70151fe0bfefb8d1896f6276a5e67c5f9e075ddaf6da03c703157a93d7624557"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-50/实钻轨迹.xlsx",
+      "size": 293401,
+      "sha256": "eba70d1434482c36662391e94145963137935fda977f9726f05d5cd7fbddb2d8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-50/设计文档.docx",
+      "size": 253752,
+      "sha256": "b7d68338d845ce94bbf22b8186a9d96b013a7a7f7d498ea4b565df01c86afb4c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-03/实钻轨迹.xlsx",
+      "size": 269778,
+      "sha256": "896fa34b2166e9c5ec64156da3c9268ce7eb08344478501f03b04ed6732530c5"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-03/设计文档.docx",
+      "size": 227048,
+      "sha256": "4be3711df138269981daab42caabf08ff1751c2c39d9ec3b22ab04d066a4c3c3"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-04/实钻轨迹.xlsx",
+      "size": 277709,
+      "sha256": "b15531fcdef681dacea7c5e3cce3bb58f6fc813af7b9cf0b4f152959a532ab60"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-04/设计文档.docx",
+      "size": 210772,
+      "sha256": "26790586c82202ec79895384e39c4c8ada0f5c57c60ded5776185dbbe7af4b77"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-32/实钻轨迹.xlsx",
+      "size": 250164,
+      "sha256": "1a15342c80c9e05ccb5e5a158d1614ab3b4a594db3622e1be4220afd8d0e3d15"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-32/设计文档.docx",
+      "size": 223990,
+      "sha256": "1bfe42364f3b871807ffd60358b432369f7240451719202fdeff672f0ed0b656"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-35/实钻轨迹.xlsx",
+      "size": 265885,
+      "sha256": "903727057af135abbda40db6a81e17fa61dc731d27ea076462de0ae114bfdd2d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-35/设计文档.docx",
+      "size": 198333,
+      "sha256": "c3a324753d744350898e7e882bb4074f7cb6c4b8849b106d2018bd94ece2d618"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-51/实钻轨迹.xlsx",
+      "size": 216900,
+      "sha256": "f66ceeb688ac773867f95dcad2a388cc288277ab0cfe6619f09f0802c700e0e1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-51/设计文档.docx",
+      "size": 163217,
+      "sha256": "9623cc782b0d4475845bcfa3461d16ed65d44ef4c7cfffd2cc99469f57ec8123"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-34/实钻轨迹.xlsx",
+      "size": 238902,
+      "sha256": "b52b4becbf00788c2d263d2bddf8688dae1711dfce2f7788cab278037e0c5be3"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-34/设计文档.docx",
+      "size": 181517,
+      "sha256": "dcf4ed79bfb52a9ef54bd786207e610b93bc1cd396c1ef080c7fc41596148b82"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-33/实钻轨迹.xlsx",
+      "size": 259206,
+      "sha256": "69aabff1c6e31ff0dd66f78a6dc9d6dd5d82c8e30ae62b7d602aa05c2ab21156"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-33/设计文档.docx",
+      "size": 184564,
+      "sha256": "78355fdc58e4c68199d2d69b51ce22d28839b806a0bbedd751f180b7b896ff37"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-05/实钻轨迹.xlsx",
+      "size": 213138,
+      "sha256": "e8ff9b504c772d99775521f65b5ecda287222dc7ecc8001fdd0c6487d6eeed94"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-05/设计文档.docx",
+      "size": 155110,
+      "sha256": "a6972a6f36af67704ec3ef9043739eac117e6a22efaaae82cb5c9f4a393bbf18"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-02/实钻轨迹.xlsx",
+      "size": 397328,
+      "sha256": "4cf778a0b9d337769e0822c05bdb0b276df844125633f027d2e5a06fab7dad9d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-02/设计文档.docx",
+      "size": 319429,
+      "sha256": "35700a20853acf2c3093e07b60e03044ae4841e78f81f16a2b0398727b9ba8b0"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-46/实钻轨迹.xlsx",
+      "size": 232419,
+      "sha256": "df907f9d67403a9f6182f7fd010a72805853302173a5a223da6938098f846b58"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-46/设计文档.docx",
+      "size": 227987,
+      "sha256": "2916276dc2b355292e1b4fddac0e0366556a44b326e009829e9995b8b5525eb2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-41/实钻轨迹.xlsx",
+      "size": 255431,
+      "sha256": "4bae6d0e2344100b71f11e088a6797de3674f6c7f77e4e9f51b7afd22608dda1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-41/设计文档.docx",
+      "size": 205077,
+      "sha256": "31e640335ca8ce80244f5a7f988515a939986597ea8dbb1b5df0626796eb8166"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-48/实钻轨迹.xlsx",
+      "size": 223420,
+      "sha256": "4b5b9d80a3c56bdddd9f0ecd0c5add12b037f9b6c801705a22fdf5b834954a60"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-48/设计文档.docx",
+      "size": 188697,
+      "sha256": "b68f84406cff9cab4669a2cd1fe1946d769202fef9f2abc91a5ab23d7cf5c127"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-24/实钻轨迹.xlsx",
+      "size": 249023,
+      "sha256": "4c86f6519a900bbb5d92c17a2d09cb5db2c035cbdc86f4527b56c587e4681f8c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-24/设计文档.docx",
+      "size": 186180,
+      "sha256": "c3835fa7c821768a11bd936e7ceafcd21e31d39fb1c568b4aedc4bb89113ca77"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-23/实钻轨迹.xlsx",
+      "size": 228496,
+      "sha256": "a3d8da4e6c0ce7421158e00ce34051477146047023c9ee0b95b11ffbf43f4d4b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-23/设计文档.docx",
+      "size": 205746,
+      "sha256": "eacfc5866fb3a349d8dcaa4b2159f42a1a5363de5389c4181720c021d4111e97"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-15/实钻轨迹.xlsx",
+      "size": 278107,
+      "sha256": "b1b4097b53fa17a23f6a4bd82b16f156e183ede00f4482dcb4e4d4043e3a9c8e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-15/设计文档.docx",
+      "size": 233421,
+      "sha256": "0603993476907b1bc7c5ac9ea76e11f13448c9ea3a4963a6fc1015de6d1ae9ab"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-12/实钻轨迹.xlsx",
+      "size": 228668,
+      "sha256": "c23c5ff244e2b12f9b4d7f3e6ea61131aed067f5820ea90c619be5e97f0a94c9"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-12/设计文档.docx",
+      "size": 170820,
+      "sha256": "328f1885d447511c1717a05b05317a6878c0f01c9d61cb91b91704479a2d12be"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-49/实钻轨迹.xlsx",
+      "size": 246321,
+      "sha256": "8dd7dde41314fc8f3825717573432b5e5b6a02b310717184a711ad648a01321e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-49/设计文档.docx",
+      "size": 179018,
+      "sha256": "f01377cf6e76f2d5eadb298f80f0db6a0959c5661186c90bb8a8979de1737282"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-40/实钻轨迹.xlsx",
+      "size": 481044,
+      "sha256": "0acb40eb844611f0dec002e097b1c238dcc0bf22268b145154fd5e112157a39c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-40/设计文档.docx",
+      "size": 400176,
+      "sha256": "042cdff21bf8fa66519b5dec4770b29da2f8ad64cb83e2464dc1011dcc98a4a1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-47/实钻轨迹.xlsx",
+      "size": 447129,
+      "sha256": "6fa347bf19344ed8c39a80ca9f2b703578d01226240118f9f35ffb8cdc869fd0"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-47/设计文档.docx",
+      "size": 415292,
+      "sha256": "dff39f58b3fae6118ad9a300927e075370a90f6ec2f5062bdc613e37d397dfb0"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-13/实钻轨迹.xlsx",
+      "size": 245648,
+      "sha256": "8487358a9208f8341f7304f8473d1be1ad8fe09752f2e72ba668f72ef001b093"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-13/设计文档.docx",
+      "size": 214201,
+      "sha256": "cb20a7a6d5744f75ec2581b9cbd5121ee1046e8b75d27fceda71531d1e5fc18d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-14/实钻轨迹.xlsx",
+      "size": 233577,
+      "sha256": "c4c01cfee50a6395534164c81ecbacd49fb139c198c8faa557caf9f7e88f7990"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-14/设计文档.docx",
+      "size": 182288,
+      "sha256": "6967c13685c68c320f883f929d3b1c01235cbb6cac32d55d196e9b31379f2448"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-22/实钻轨迹.xlsx",
+      "size": 296424,
+      "sha256": "189cbc93efc8c8b713fe4cffff9e20e09062537b054b1c2eb594a22f1fef2c0a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-22/设计文档.docx",
+      "size": 217046,
+      "sha256": "c5511ad129fd39e44feda9ad1a929b9538005c1bb64a2b590bb0869c8666f819"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-25/实钻轨迹.xlsx",
+      "size": 251327,
+      "sha256": "7958a08bffa18fa349409c0fd3548d68871a91f02d0d1044981bbef6e9aafc8e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-25/设计文档.docx",
+      "size": 187974,
+      "sha256": "1c46d92aeb3c8f9f79a002c3feba285b3aceee666c9a2615fad2606c9ccfcc65"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-38/实钻轨迹.xlsx",
+      "size": 167433,
+      "sha256": "2a79c4c07dc1dd1dd0a75e81337a2cbffe260ef9c4085bf3b1ae494dd5012104"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-38/设计文档.docx",
+      "size": 190473,
+      "sha256": "1f7f64fdc669f2db72bcece3af6095b69524daa949b8989758db55b0fefa06c1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-07/实钻轨迹.xlsx",
+      "size": 303483,
+      "sha256": "ceddbd116953da6513ae8d8209ca53f74f64d777c9c5797d53ad52ecb3dafb8f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-07/设计文档.docx",
+      "size": 248554,
+      "sha256": "3ad879e6ce009ee6ae7c81df16cddc8313ec35139665e5678373c78778abc758"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-09/实钻轨迹.xlsx",
+      "size": 281254,
+      "sha256": "7d011d72e8e8b2274cc80d7896a361dbd50fcacd85c0ee23631faad90f0b4fde"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-09/设计文档.docx",
+      "size": 226206,
+      "sha256": "8f06678dabbc0bbe6c4bea76aee190e45c1a52470470d489b9cee75c552b82c4"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-36/实钻轨迹.xlsx",
+      "size": 156096,
+      "sha256": "92721c2adf910b5f23b86c16fbd81df9d360e64e96bc3844c3a5a7a4c32470ed"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-36/设计文档.docx",
+      "size": 101723,
+      "sha256": "bc3665b352e1dc01915b2a29452ce1879ea23e59f041fc30910ea3123e178487"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-31/实钻轨迹.xlsx",
+      "size": 285907,
+      "sha256": "142f4db5a3dfab7c8fa12c5dbf75e533b16f836672d2541c058df7125a7be651"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-31/设计文档.docx",
+      "size": 217845,
+      "sha256": "9a72f5a0fb21b4ac2ec7107d097cbc75fdd24d18f257bae50c3e5e8138549c04"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-54/实钻轨迹.xlsx",
+      "size": 279232,
+      "sha256": "068cdcb6eb33193dc8f741f1f2b298ce3a8ebb0654d977770ab3bcca68f72c8a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-54/设计文档.docx",
+      "size": 199240,
+      "sha256": "68db258d294079fc003d74dc4c64b79514b6c6b5bb164a125ca4fb8ff668b09b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-53/实钻轨迹.xlsx",
+      "size": 330500,
+      "sha256": "abcc85ca704483acfcd535491238be48e1558920c23ee001183e203865b58aeb"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-53/设计文档.docx",
+      "size": 258513,
+      "sha256": "193722890af89acc91223081986dcb616be70f42bbf6b1d4b06c2a123f556548"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-30/实钻轨迹.xlsx",
+      "size": 226580,
+      "sha256": "f38a6bad76db6e1eeeda7fcbb2a622dbd88bc816ae6e75c524100fe2fa3dd246"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-30/设计文档.docx",
+      "size": 167485,
+      "sha256": "7376bf9aa3c060d2ca8fb2e7e11125fda85f00a4f772e9a4ae3ca99040837d80"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-08/实钻轨迹.xlsx",
+      "size": 222681,
+      "sha256": "e056c01140345153ce868f9a108c1a87b1451fdfff8e32b7bd5447e2728d9cd0"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-08/设计文档.docx",
+      "size": 171607,
+      "sha256": "54834906d391c76a68dc8958b03013c9c46354fb862d15a5c5678fabafec4f4e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-37/实钻轨迹.xlsx",
+      "size": 455066,
+      "sha256": "3c298b20cd6e7b20106dbfe0e6f529e200759c38d375a0e688224f6d79e16856"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-37/设计文档.docx",
+      "size": 378090,
+      "sha256": "083c0bba6cfe5f62c1938de280b28069509443944d972eb5e21d2da009dea293"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-01/实钻轨迹.xlsx",
+      "size": 232543,
+      "sha256": "438f522b573567b8839fc3658575c0162b1caa9ba1b08443d202ac9c00570562"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-01/设计文档.docx",
+      "size": 203438,
+      "sha256": "6911f46ad62220590e2cecb3e12aa165d9c569a2bf3a8ccf3da4c2e149d9022b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-39/实钻轨迹.xlsx",
+      "size": 359422,
+      "sha256": "8e467656eb65623049be63f486b092d8c997d8fe96ed56c854eccfaeabce372f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-39/设计文档.docx",
+      "size": 291283,
+      "sha256": "7138fe54fa329a33b93cee9e1647472255b5b518cf6317199d5f191d291f1310"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-06/实钻轨迹.xlsx",
+      "size": 229823,
+      "sha256": "b25b48f1094cc6503c61b828a5053baf9d7f37591eeab89ab8675127239e1897"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-06/设计文档.docx",
+      "size": 216246,
+      "sha256": "278be2eb3882c9b4e567f9099f1614dc5b2d21b56d535fc04ea926fbcb060a4d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-52/实钻轨迹.xlsx",
+      "size": 270542,
+      "sha256": "f956c7454680d172cc087ccff4f138fa6cb39b9aa8fbfed837e118014654ead4"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块C/模拟区块C-井组03/模拟区块C-井组03-52/设计文档.docx",
+      "size": 193168,
+      "sha256": "82e7073c4ed7c1580a955c729445724c128cad9084ce400d212a8ababbfed548"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-32/实钻轨迹.xlsx",
+      "size": 239351,
+      "sha256": "96086bbe65d0315ab856d66697066049913b157525b19392becb625e80ef8324"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-32/设计文档.docx",
+      "size": 204214,
+      "sha256": "db9c873ee61c1b26f5082dca0f241852d0027f676d61aa8d74cfc88ad9e6d393"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-35/实钻轨迹.xlsx",
+      "size": 691320,
+      "sha256": "710e46ed748fed2ab96f012974b3645251b550641a4e33270d276625689defdf"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-35/设计文档.docx",
+      "size": 613848,
+      "sha256": "525888f6ebf567883536cf009aa472c78ab222cd0f6150d092d4a724b929ba02"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-03/实钻轨迹.xlsx",
+      "size": 241634,
+      "sha256": "8f60d2ff857b706d0569654f187a4aea41c2150c12d06fd01b00d86adb1f8908"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-03/设计文档.docx",
+      "size": 209244,
+      "sha256": "17052c6422e6ad16faee0640e1bcf845391edff8aa6bf030fb792268d48712f2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-04/实钻轨迹.xlsx",
+      "size": 207723,
+      "sha256": "69925bf85ce6bad6af43d4e8cc614dce0243876a689652005f74b0c7aabc93ce"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-04/设计文档.docx",
+      "size": 174047,
+      "sha256": "159e43bfcdce9270bf8f50672ffce87a3c36bd5e6cc42f121eafca19cd589755"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-50/实钻轨迹.xlsx",
+      "size": 313753,
+      "sha256": "2831cac834b01cbcc5f35e88522ed27dc457b3e632c3babd6c0b24a8b49d1ee0"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-50/设计文档.docx",
+      "size": 189995,
+      "sha256": "0d366c2269e7865dded5a6aaf43a5817fb5aef3d591541d10ce1380d200b4141"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-57/实钻轨迹.xlsx",
+      "size": 295504,
+      "sha256": "29fc06db4f90843a0cc3ce76e846a23d83f9569cd8e7292b854b8e09e595d2f4"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-57/设计文档.docx",
+      "size": 173789,
+      "sha256": "e31449a0b1872d254997f4b8381925699b9cfe8882c4d4a744481d94aa3383dd"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-59/实钻轨迹.xlsx",
+      "size": 297609,
+      "sha256": "3135fdbdb7479e26dfd359444161eb11f799bc9547939873c942ba289857f17e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-59/设计文档.docx",
+      "size": 151627,
+      "sha256": "997678ec29a35f44edd270f28c9a9290ac82549378e981cacd88580cc333b66d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-05/实钻轨迹.xlsx",
+      "size": 183956,
+      "sha256": "0a149bcff20a58ba57bffe9020baf4fe14735b532d3b5cc020feb53b69939d41"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-05/设计文档.docx",
+      "size": 238790,
+      "sha256": "365dcf6d41f3841a77a2720449efeaa07f9471234968d20e0346014973fd90d1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-02/实钻轨迹.xlsx",
+      "size": 203816,
+      "sha256": "6383fc7819cba5809728278df6dc745a61b9eef1058d10b1c5b182b6b8f6de6f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-02/设计文档.docx",
+      "size": 164817,
+      "sha256": "29e59451b8215cf710b6b52006357603e05ad1d9be5751ca1252dfd6953f09d8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-34/实钻轨迹.xlsx",
+      "size": 239854,
+      "sha256": "2a5564f5628cb68aa8d71e82bc5e8603b3633e4f0f516bff8e2e6ad74ed6838b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-34/设计文档.docx",
+      "size": 193872,
+      "sha256": "8592807b1e0ba853bbbdeb16df83f3158299cbbb1a29dff3f83b7a7d1bf54655"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-33/实钻轨迹.xlsx",
+      "size": 149462,
+      "sha256": "70376b70f5851d4dbfa5b13b0cd5c54b9b015128f2b0db84f5d8a533a91c2fe8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-33/设计文档.docx",
+      "size": 226210,
+      "sha256": "0eeaf7b9a9d54536519ef0df9ac72cf08d2eb5acec5ebb4dffded02c76c5bef0"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-58/实钻轨迹.xlsx",
+      "size": 284158,
+      "sha256": "c4c9453069667726524e6d9d03398644343288abc8c254dbdd438d3e765df7a1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-58/设计文档.docx",
+      "size": 154977,
+      "sha256": "d2508bf324f99b14ffd60b872627c5731750ce23eee6b67bf02c50cf7471c03c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-60/实钻轨迹.xlsx",
+      "size": 341684,
+      "sha256": "880db9573bcde0ef97326cf5b9baedfbeb723478eb463e40b58a5c6a0d6f48cf"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-60/设计文档.docx",
+      "size": 202458,
+      "sha256": "b4b22feb51bd6728a8840db7a3c71546a4b6379c59712208f02b9d6a0e131aff"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-56/实钻轨迹.xlsx",
+      "size": 306468,
+      "sha256": "c3436c882ef2f0f46d64beddce84224aa752e5b728c59852ed3f4d68caa57dc5"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-56/设计文档.docx",
+      "size": 176329,
+      "sha256": "f24bc14700ea4a9d8a6a88a4a069d040c3bbf4c9d5fb20673cfd0f4280d7bd0b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-51/实钻轨迹.xlsx",
+      "size": 344445,
+      "sha256": "cc2357fb485d12efe922b8e2ea26cdffa82e8572e5d48527ecd0b5d41985e261"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-51/设计文档.docx",
+      "size": 221343,
+      "sha256": "3e20b9184789a7d51e437b71867ae6a373928630323ff3d35834f4b15ad76379"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-42/实钻轨迹.xlsx",
+      "size": 358751,
+      "sha256": "cf1338affa69e882546281397b52d039ce0366215823dcdca74ff5b7bad49b75"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-42/设计文档.docx",
+      "size": 217877,
+      "sha256": "17804a1eaa1f96c188a6bc60819fb40afeff0fc2b0ffbb0bd591216ead991fd0"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-45/实钻轨迹.xlsx",
+      "size": 384557,
+      "sha256": "19c09211e2dfa9333026cfa011c975e75a8b0da2913760f27395fea28434db46"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-45/设计文档.docx",
+      "size": 258618,
+      "sha256": "34cd249fa5abc49c9202399da7c4923a833972c10d356b2d89d36170a2043c0f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-11/实钻轨迹.xlsx",
+      "size": 303048,
+      "sha256": "6b7eeab7e2c6128be83032b004842922d6d95b8d0e2f76dd65a90ad4ec697b3f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-11/设计文档.docx",
+      "size": 277810,
+      "sha256": "c9e607866e688abb83ccca4fcca58f9982413e4a411bfc64e64ac5ab4b4ed1e8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-29/实钻轨迹.xlsx",
+      "size": 186108,
+      "sha256": "a9d23652c35308e8452e35e54251477491432b84fb54b39aa381b6f520cc3114"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-29/设计文档.docx",
+      "size": 219023,
+      "sha256": "1330440acec5e0f46b32e203049eb22e3a59270fac19eaf0c799113944e2c97c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-16/实钻轨迹.xlsx",
+      "size": 167065,
+      "sha256": "b8f2929bedf7beeb79362f7b4a91ba43cc70e0b36f326c38dcb30198e6824848"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-16/设计文档.docx",
+      "size": 201210,
+      "sha256": "65a68cc0506951e02611d684d66f362b4eb8a4c174c19a820d615ab68ea6bb66"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-20/实钻轨迹.xlsx",
+      "size": 249736,
+      "sha256": "0b1d87e7beb3152eac9c84173c1c29be4e489dd37c12056d51b3a3e78cf6ba7d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-20/设计文档.docx",
+      "size": 251289,
+      "sha256": "6f45469d689b913c41bb5f634e144d070e7407746b06236e2a5cdd9d769164a6"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-18/实钻轨迹.xlsx",
+      "size": 207540,
+      "sha256": "c11dadddab2bca9f180411cf850a1446eb7ddf2b9457d5628ba6bc11f19b3e55"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-18/设计文档.docx",
+      "size": 181417,
+      "sha256": "78451ff1eb61580a03cba345bcda4b5752b1b4d9533ed6add3f9c1bd72092b24"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-27/实钻轨迹.xlsx",
+      "size": 236859,
+      "sha256": "105e1008d68cae72afa3587db7e2aa173a9787a4c07ab4dbbcbd92dacc155309"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-27/设计文档.docx",
+      "size": 217549,
+      "sha256": "bd28cea5b0b07e1f3ad2de2c0941ace798b6aebda96419246ae89bb38e8ce7a9"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-44/实钻轨迹.xlsx",
+      "size": 616925,
+      "sha256": "7360561c35e163dec3ec0bda234d90e4aebe9cb29940a06467a68c1c72389b77"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-44/设计文档.docx",
+      "size": 482352,
+      "sha256": "bc5fdc7757e7874a1bdbdf6266cc262cfa607652d40964ea523a4a4074965ab4"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-43/实钻轨迹.xlsx",
+      "size": 360679,
+      "sha256": "9ea409cb9c6aec5ce26952c2ed32794d455d85e9de05ba832013716a0cc554f5"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-43/设计文档.docx",
+      "size": 229487,
+      "sha256": "e688417f81e2a8c7bded8185f63e4c28a6e405abf189e47affa7740ea235a581"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-19/实钻轨迹.xlsx",
+      "size": 220241,
+      "sha256": "ba0ef85cde9f959d7f618d77af630f1631bd8df48d5a7d0c85ff4200543eaee5"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-19/设计文档.docx",
+      "size": 208835,
+      "sha256": "bdb5aa696e7276a9d0872af928186a198695d4cc3b576e2a4963f95533d044f3"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-26/实钻轨迹.xlsx",
+      "size": 194973,
+      "sha256": "2aebce57abf06c0862174806e6b5644f15f8a0986c22a44dab505caa60944138"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-26/设计文档.docx",
+      "size": 184767,
+      "sha256": "481b020a7ccef0a793d4c07f366bbc8137444f088d13dde13b7d1bef6039ff2f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-21/实钻轨迹.xlsx",
+      "size": 135559,
+      "sha256": "0a7886c192c6d407d1a115cd74bf4f080ff857ac11a2ce5244a814e90598477c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-21/设计文档.docx",
+      "size": 221088,
+      "sha256": "af1d6128ac9c1613b27f892f7b0f5c564e9a55a3713bd71a3d46709a813ee78f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-28/实钻轨迹.xlsx",
+      "size": 213032,
+      "sha256": "4d494efe6a64f75ce1cd8db023bb438ef5d892a1978bf54f255e643af920cb00"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-28/设计文档.docx",
+      "size": 189680,
+      "sha256": "098fb551d8d0513d6771e5d5eba0b3a49f4635878ea2a40e90322a3b1755690f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-17/实钻轨迹.xlsx",
+      "size": 168383,
+      "sha256": "c55aa6cc8a9a4cdc31fb5148134d4ebf1c43c022ffd129ef8956cd797ccd0fde"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-17/设计文档.docx",
+      "size": 185471,
+      "sha256": "559fe68c5999994b0e82138329543c8bf21a8504abe67395a323db4e9cc4e8ea"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-10/实钻轨迹.xlsx",
+      "size": 191900,
+      "sha256": "78a1ad92486b83dfbf866b69e4cdb07685072ea309c5c8ee52c5c7935e0db1e3"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-10/设计文档.docx",
+      "size": 185738,
+      "sha256": "084b00b2837877e2083c48e0a56375e385d127b912d8035613d575d7eaab106f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-54/实钻轨迹.xlsx",
+      "size": 329031,
+      "sha256": "3a5fa138c989456009fdfa04c0cf942eac29505e569bbdbe6f9636ce3d7351e5"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-54/设计文档.docx",
+      "size": 196428,
+      "sha256": "9f8f7d9458d42c18d32f5645032f57f25b7c8b9471a53a52be15061543fb4550"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-53/实钻轨迹.xlsx",
+      "size": 506016,
+      "sha256": "7066ad3b1afd2c5af4d440deca968aad83247e190b4c9b1d999d459d2f848e69"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-53/设计文档.docx",
+      "size": 361977,
+      "sha256": "292da595dad9d438fab4c67854b1cbf3a39387395f58c4d6e117dd7822729902"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-36/实钻轨迹.xlsx",
+      "size": 331093,
+      "sha256": "cbb40db1293ade2524b1f782844ff5ed0d9d9e8257963cbf6f231d1af545578b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-36/设计文档.docx",
+      "size": 200715,
+      "sha256": "64329b3c47f537b2a620375225cbae43d25c61605eb6284bf49aa9f390603804"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-09/实钻轨迹.xlsx",
+      "size": 172294,
+      "sha256": "2d7c067406447253b9279f202b38ea850771f137e72f76e8a6012d83c7adf33d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-09/设计文档.docx",
+      "size": 205615,
+      "sha256": "27bc52221085b87f3f6af4db9b48cdf70420cd94845b9a6d69cd582a9b3ea1ad"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-31/实钻轨迹.xlsx",
+      "size": 164178,
+      "sha256": "03ad4b8da36b55b155ea87624bcd6f646a33077ed0cfc32f2236b377bdb05329"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-31/设计文档.docx",
+      "size": 133803,
+      "sha256": "da4823c059fe5bbbb712638417ceb5b20db723d561e73fd100df5fc9adf56764"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-07/实钻轨迹.xlsx",
+      "size": 205005,
+      "sha256": "bca15a081a4e90b850a1dbd61d81067cd5a63100fbc1df15c3437a0ef6677dda"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-07/设计文档.docx",
+      "size": 168088,
+      "sha256": "f600d71c64f5087fa611efac9184b405fab68a6f67ecc3cf6345a378ae86075e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-38/实钻轨迹.xlsx",
+      "size": 290712,
+      "sha256": "7534e9949438d9f133353a96186147199099b3a9d32d426f8654a70d33218424"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-38/设计文档.docx",
+      "size": 170227,
+      "sha256": "f00c2659869cc9575a45f920e657ac99f3783ceda70cbe8a0e58987983b451f3"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-52/实钻轨迹.xlsx",
+      "size": 371610,
+      "sha256": "8512f3b6994bc4f463ccd1cb9dfb3686a731e2b0cb754c7ffe2033362effd090"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-52/设计文档.docx",
+      "size": 241318,
+      "sha256": "93c4a40771161487dd4b1b9b9440889f12b06dcc48cf82b33889e7d66c605483"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-55/实钻轨迹.xlsx",
+      "size": 358006,
+      "sha256": "4a5a7a8ec2eb8cbdef9e7eb2b17e17b7f7348ada1f010d6d5381154711b394af"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-55/设计文档.docx",
+      "size": 247450,
+      "sha256": "d4d68c914df595530368fe7b63095739e4d794deb4fcca133cd64774ed2c63be"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-01/实钻轨迹.xlsx",
+      "size": 135981,
+      "sha256": "acfc1b5136320ff20a2afcf2bc5597a1dcfcf20e924692e358985dd91f1d2eb1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-01/设计文档.docx",
+      "size": 218696,
+      "sha256": "08097a11b116ee51abdb5604d56f0e02ed7f957c48bcb21083f6344cf5aab3a1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-06/实钻轨迹.xlsx",
+      "size": 153458,
+      "sha256": "f90ee92348922339057cb546f3a9abd4d79e4d11aa6553ea74e972c7421ae577"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-06/设计文档.docx",
+      "size": 134347,
+      "sha256": "afd5cffba46456354c527bf72b3727839bf0cfc79d1b111534889ae83c5b8a86"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-39/实钻轨迹.xlsx",
+      "size": 295735,
+      "sha256": "555266c36fe0ddf9527c73a5e3d205f106ea6d58b852d7f20c0a6d73e0fd8020"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-39/设计文档.docx",
+      "size": 170106,
+      "sha256": "d7c2a0ca285c092287c4894445325bd798f21060b7bc57e129cc0170264b5c81"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-30/实钻轨迹.xlsx",
+      "size": 308408,
+      "sha256": "f0f58921e6063df60d67164d277c6bdfb8c3b38f7f5b2895d32ec5cc72ac84ba"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-30/设计文档.docx",
+      "size": 271052,
+      "sha256": "e31fb1f9591f9533330a4ca6fdd20d378635acbe0945499861f556ec6fbb537f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-37/实钻轨迹.xlsx",
+      "size": 251702,
+      "sha256": "bf4d901cf85756d9f25f0798a8916c8964a6b4020ae0380f2a1a0bcf4c891822"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-37/设计文档.docx",
+      "size": 185501,
+      "sha256": "7ada6c786ee4f7c3ba25c12f0218b766549e214d0298a4b2a6cba0c3773861f7"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-08/实钻轨迹.xlsx",
+      "size": 225711,
+      "sha256": "3dee88e6c81c800e42d7ec6de302efe1feb73f835796f9a5a334083db61d6d43"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-08/设计文档.docx",
+      "size": 190002,
+      "sha256": "04effb723519ef8e6900d110cc086a31847b5ed58d2c2f4812bd6a4db5240787"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-15/实钻轨迹.xlsx",
+      "size": 196707,
+      "sha256": "c0d876873b5486585e715222f04d6410ffb02a904aea375597dd5ce3bc0de6c4"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-15/设计文档.docx",
+      "size": 221379,
+      "sha256": "b66f0ed7b699d74b56361e1d862d582bdccf545664994b9689c275475f030965"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-12/实钻轨迹.xlsx",
+      "size": 207967,
+      "sha256": "f132487cc05edf189c5cdde74eba98433f01b5770a660e300a5fadded1feb49c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-12/设计文档.docx",
+      "size": 184483,
+      "sha256": "30b437a2fc0e5ee45fcff38a9d6a04ce15958b0480ba99061a86292d3a6a4d26"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-24/实钻轨迹.xlsx",
+      "size": 204176,
+      "sha256": "cf8d12ddce8272349fe04bb96348b7e5b88321ef92fbc94fd201ca8961b0a211"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-24/设计文档.docx",
+      "size": 197520,
+      "sha256": "4d5e266b324fae502aea1983670a9084825544aa989d278d2beeb9c3c17d722a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-23/实钻轨迹.xlsx",
+      "size": 325545,
+      "sha256": "c444030542033da6d5212d965a3c18bab547c36cdd691b8928ad54f42dcdd067"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-23/设计文档.docx",
+      "size": 313741,
+      "sha256": "5794b190328e414f2b024c61adca0f960ed2261076b47ca213d0fa1d0a3b8809"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-48/实钻轨迹.xlsx",
+      "size": 459843,
+      "sha256": "5830782e7dcc0f68e5da7fac8d8315ce000f059efbf3f5bed0f30403f9c5a4b8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-48/设计文档.docx",
+      "size": 310470,
+      "sha256": "8297b683e0c74627f8382b27c8bce2c60ff6b3847d818fb334a47fd25a97c00e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-46/实钻轨迹.xlsx",
+      "size": 354289,
+      "sha256": "87d45c8526c7170e7cc9f5892d292f77c5c7cce7f8429bb6ae9fe6c7b0ff086d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-46/设计文档.docx",
+      "size": 223369,
+      "sha256": "779078cd0abd54957c83573970ad28974e08b80cb27231106f86ec1371848339"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-41/实钻轨迹.xlsx",
+      "size": 377159,
+      "sha256": "373a054689c769220672ae48c3c73401be887c59a4aed323db5ecb67da37d092"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-41/设计文档.docx",
+      "size": 224865,
+      "sha256": "215ed025063d4c1d4d6c7ec8e86c10634afe4574522a3b0913485557e13aefe5"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-22/实钻轨迹.xlsx",
+      "size": 278609,
+      "sha256": "4d6757388670c8ace118d5412e1a8fc1f47634e4880e0a37e8a464a558202762"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-22/设计文档.docx",
+      "size": 284416,
+      "sha256": "cf678c509f2e5a9210d55a0ebe11387eeadf879dd48ab94bc45e099db8971707"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-25/实钻轨迹.xlsx",
+      "size": 175609,
+      "sha256": "faf089cbffbb73ba9f849acae5110c7ff29fbd9d9f15b316056287dc3dc9c680"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-25/设计文档.docx",
+      "size": 173167,
+      "sha256": "a1fa49d5dcaf03b3a851e2e1f1491fcd5988a66f4abf58608a03e5bd917b7536"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-13/实钻轨迹.xlsx",
+      "size": 124320,
+      "sha256": "d2a77eff61454b96083b26b168946b07c1d683faf3a9d6b606a81506aba31f1f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-13/设计文档.docx",
+      "size": 120497,
+      "sha256": "08705af5dd99f4fdf426e5fe13173231ca62ef7573f4a7a3cc1d1b94286a1644"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-14/实钻轨迹.xlsx",
+      "size": 285368,
+      "sha256": "e555d95b59b87cef600153d86d219b6507d059074989e8a0046d754e7c4a303e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-14/设计文档.docx",
+      "size": 247397,
+      "sha256": "56052d006013f9807442dc945bc8823f27d8270f33e4c7b9a7a294c7801bcd41"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-40/实钻轨迹.xlsx",
+      "size": 346168,
+      "sha256": "29a85bf0c8890fa5388e5f0fe7817e9d8284ab3f8768a1f6195d6d480eecad5e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-40/设计文档.docx",
+      "size": 206646,
+      "sha256": "76b4f2c2cf0f3cb4b0ed6d019344bde816ff6934a3399344a7a739f4b7e51f77"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-47/实钻轨迹.xlsx",
+      "size": 319571,
+      "sha256": "9839e6143393220997d36cd11cf164aa603bbf8e4253b290552a612fcf444692"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-47/设计文档.docx",
+      "size": 181641,
+      "sha256": "0b9f559bf2036d61461569e2f19a9029d47d6f5ece7851aa5b1b401e07b5b9b2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-49/实钻轨迹.xlsx",
+      "size": 350945,
+      "sha256": "a9ebe7b1691a3e3000888509f977b89cdba74ef4dc9e35825d2f807f07093bba"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块D/模拟区块D-井组01/模拟区块D-井组01-49/设计文档.docx",
+      "size": 283188,
+      "sha256": "60025ae43b3f305915b050839d38a1a30b7b8a72a1104aaa5d6b30b8c85761c9"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-02/实钻轨迹.xlsx",
+      "size": 194353,
+      "sha256": "18f1789d5e9d78240181fd2a7fac57a43b4a816fd3f08c4c508916420664e23e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-02/设计文档.docx",
+      "size": 171397,
+      "sha256": "ea66a2232430619dc4110757b906efd6ce2542a07bdc010e3efad79cc1eec57a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-05/实钻轨迹.xlsx",
+      "size": 154992,
+      "sha256": "98957603a58d69e769e2670112f7e6ed15612aa17ec96dea0878c96fdf2e30f1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-05/设计文档.docx",
+      "size": 212089,
+      "sha256": "150b511cf02b8c4e834273d217f17a7fa53c77d55e09143af4720d2cacc8cd07"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-33/实钻轨迹.xlsx",
+      "size": 171038,
+      "sha256": "fa56ec5f512dcaeea9bb404b007373bb4d9190f41737196568f6092a429cbf4e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-33/设计文档.docx",
+      "size": 200156,
+      "sha256": "52abed18387ebed5e9aa1efd6777bdad560be14b1b1824cc0916cc29d64c66c2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-34/实钻轨迹.xlsx",
+      "size": 244247,
+      "sha256": "f53fa3376d8f6a0c33b9a996ca8a98467f64ea6db5a30ed04e78fc7a44bd2db6"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-34/设计文档.docx",
+      "size": 191781,
+      "sha256": "2c4b519c653484289a6f643f2ec299748a762c56fc0a508f115c3ad85ee8b048"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-60/实钻轨迹.xlsx",
+      "size": 238900,
+      "sha256": "ee9a93a2e47968d963e29b60ffdef2a4acbcae6dc2226780484e8b3c40b6fa32"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-60/设计文档.docx",
+      "size": 182773,
+      "sha256": "7cae5a5323e2d2956970dddc7678dce83ee3db10d80ff21a9c7b32ac1bf97db4"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-58/实钻轨迹.xlsx",
+      "size": 211814,
+      "sha256": "77c80a1d3397a0234d24c41d7389a2ba9293733addc9f9bb3d16e2cb40fa5bde"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-58/设计文档.docx",
+      "size": 155379,
+      "sha256": "f4c2c525cdce1543306d2bb9adbc6b2e422583a52abd6b9567f854bfc16986ef"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-51/实钻轨迹.xlsx",
+      "size": 271398,
+      "sha256": "00c757305d95297774975b44e9b9118f5462ae1304c7d854a437d71043f9a1a0"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-51/设计文档.docx",
+      "size": 279849,
+      "sha256": "ea10040bcc744a894a83649b6b39621dfd228958a6de3f499c51b8cf94a5ed46"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-56/实钻轨迹.xlsx",
+      "size": 219381,
+      "sha256": "16ace244b2a9ca2e4f0ddd96162a12b09f0b8404e3b190b0cf5935b787b3d3c4"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-56/设计文档.docx",
+      "size": 174351,
+      "sha256": "aff3271a8339c8750990d661bb1537b7adad413409b0ab3efd8a49c5a4a57ffc"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-35/实钻轨迹.xlsx",
+      "size": 225542,
+      "sha256": "8bbca1dc8edb3ccf225959699730d784f0992743f2c0dc6f17aa901cbbb2c5cf"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-35/设计文档.docx",
+      "size": 160126,
+      "sha256": "6aae50437bd61bfdaeba0590163ebad7beb58448eba23d3aba33be723185350f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-32/实钻轨迹.xlsx",
+      "size": 238904,
+      "sha256": "978cf033eb5e31fdad7c323664b0200d7cd04f1a43be9f0147740416ca033176"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-32/设计文档.docx",
+      "size": 184256,
+      "sha256": "8513b6c8ea49ce53fcda8e772a52629db64ddf972e020fc6e6b69f92234b142c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-04/实钻轨迹.xlsx",
+      "size": 229737,
+      "sha256": "6d84b75c955d219f65091a6b3583598c732d51b1136002155a7d59568863af19"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-04/设计文档.docx",
+      "size": 206366,
+      "sha256": "d4ff5749986bc9a3f2ec7a4f57f3658467f1abfc4d78ad8aa14ebe7db4298261"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-03/实钻轨迹.xlsx",
+      "size": 197348,
+      "sha256": "3b266c70854b50fbbe7ce815ce33b805309203ab44821addbe74b9d6fbe09f72"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-03/设计文档.docx",
+      "size": 175128,
+      "sha256": "2a2ee7b99e231329aa38f67531a9d4add6ab0746896b7e8d167e980d99373a5c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-57/实钻轨迹.xlsx",
+      "size": 236617,
+      "sha256": "9784d2ebcd14386f56f0c0819f1ac5bd445a33c5f49f5648413f70ff5f278284"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-57/设计文档.docx",
+      "size": 175459,
+      "sha256": "6713b0b7a64db0f83bea8263d13619f3f19003743324a8690bf2127419763883"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-50/实钻轨迹.xlsx",
+      "size": 257880,
+      "sha256": "1ea3cdd041efc5ec5258224f5e5ae77f670430c329a9f47a742f87a0021cd434"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-50/设计文档.docx",
+      "size": 290828,
+      "sha256": "533836148080f1b6e0033b0623d404c8571cae4f52f835971979a5aae1bb36c8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-59/实钻轨迹.xlsx",
+      "size": 291657,
+      "sha256": "19265f45d0ba82cfb4d8aa7aac556d2a77cf935859cadbcdb7b22cce5bc4b937"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-59/设计文档.docx",
+      "size": 243467,
+      "sha256": "92be9b4a1cf1079df62f955259b7c65fc1f6750d8ea4269529cbd6c764eae899"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-43/实钻轨迹.xlsx",
+      "size": 384419,
+      "sha256": "e9920e3e7043421234144a600a1943063984fbd455ab9ca1f4d81af21054c87d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-43/设计文档.docx",
+      "size": 319021,
+      "sha256": "002c15498f65508552251c5ac674cbba133dde6ee46f62e4c7425f8ffca20044"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-44/实钻轨迹.xlsx",
+      "size": 261962,
+      "sha256": "e704597b699aff1b12e1577002908c9168344d55685eb2aef729f59e04f89812"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-44/设计文档.docx",
+      "size": 221581,
+      "sha256": "151ba3a56d2423f6f7acfc1cb2d97bf80935a627b4d4aded608429ed1587b6bd"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-21/实钻轨迹.xlsx",
+      "size": 275410,
+      "sha256": "4dec89b9cc544a47970c5632d748d0ba55baed61aa6150dc84906ce73d197df1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-21/设计文档.docx",
+      "size": 248899,
+      "sha256": "d895c6eef44fb2b2d5f0ab8eb0d59de8fcd786de1b985b7161feaa21bc53c50b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-19/实钻轨迹.xlsx",
+      "size": 230029,
+      "sha256": "6db11c7d16ab8d03445b7ff0e71e2db5f359c4780e435a8aa3f5733200eb832a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-19/设计文档.docx",
+      "size": 231957,
+      "sha256": "679dd3a96b8b88209fa5c528bc02421ce1a1d24f4c297197d5e0bbdc06e7c206"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-26/实钻轨迹.xlsx",
+      "size": 266917,
+      "sha256": "998598535baca0b58799dc606d5a5dea3ce3c65c9e9f52f0dc72b196402556e3"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-26/设计文档.docx",
+      "size": 233253,
+      "sha256": "69154f9c2c5e27b65e93c61f14377de38076caf55c5f787693ee3748723e26ad"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-10/实钻轨迹.xlsx",
+      "size": 200920,
+      "sha256": "18e5b5c4a984627fd1a54591e04e39fbbf356bedbcbf440a1dee182986e48743"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-10/设计文档.docx",
+      "size": 174193,
+      "sha256": "0bf0fb1eb0c558af0c860f4bbb3dda32b3068e097b0b1518a3d14e30315f6960"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-28/实钻轨迹.xlsx",
+      "size": 268641,
+      "sha256": "b80ccf2b3b0666dd55de943a6da1bfad2c978f2e48f691f0bdde0d48a43a9961"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-28/设计文档.docx",
+      "size": 225792,
+      "sha256": "6d30d0354e40eef2e9b934ad8111d4a89d8bf9b44056cbe488e1d77f2014b151"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-17/实钻轨迹.xlsx",
+      "size": 255861,
+      "sha256": "76de1540a97fb1fed5c7c88889002844477e0608282da470166997822f88daa3"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-17/设计文档.docx",
+      "size": 287537,
+      "sha256": "422ca3fb7c46122d328d123fef69fa42a308a37bd26560ccd88a67a566de6311"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-45/实钻轨迹.xlsx",
+      "size": 245096,
+      "sha256": "eb76e4437de294598c6212b1821a2218bccd7d3e41bbe572ffd79ad1676b2d6f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-45/设计文档.docx",
+      "size": 209645,
+      "sha256": "94edc5031dfcfcaa627f58c6b1814c10418e4812bde83561ae1a4a6216bc8714"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-42/实钻轨迹.xlsx",
+      "size": 310353,
+      "sha256": "9284224e8a5391105a0959ef180eb08036a57eca3717debb115bab0c64a8abc1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-42/设计文档.docx",
+      "size": 281734,
+      "sha256": "e3f9e7f34d6279d59091eccc2be8765048ab978f2969ff8633992c6760f04392"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-29/实钻轨迹.xlsx",
+      "size": 225145,
+      "sha256": "78debca62e4158b723a71cfd5328389659f9fbab8a5adeac7af49de3f5081944"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-29/设计文档.docx",
+      "size": 220288,
+      "sha256": "f4d5d285d1f362650317d6c9bd04fc9f0e9b2579e3d284315716e6477b3c3a48"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-16/实钻轨迹.xlsx",
+      "size": 226896,
+      "sha256": "690cc8a554751d1ae7e31fd9d37800112bb74d310206aa1e47bf76672787fbd7"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-16/设计文档.docx",
+      "size": 235811,
+      "sha256": "cba7375319250eee16b23527a18855e2016b9a735b5edef6fbe727cdb24a49ba"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-11/实钻轨迹.xlsx",
+      "size": 293719,
+      "sha256": "62d8a33a509f93f17798369f830093010a2c52c3dc8e8fff9765ebc5c6a0f972"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-11/设计文档.docx",
+      "size": 281017,
+      "sha256": "71e116276b6caf69627b6bfca797797a976d0d4d71ec02f85381d5b919fddab7"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-18/实钻轨迹.xlsx",
+      "size": 422704,
+      "sha256": "a262eececc3b67e0deaae4b45a0c31aa9eedf7cec6c871d56624c659ce1c11d5"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-18/设计文档.docx",
+      "size": 382705,
+      "sha256": "0dabd220de3cb80b10f8061138ff09e270f11255af4f7b95fc9b15cfe9cb2d54"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-27/实钻轨迹.xlsx",
+      "size": 293789,
+      "sha256": "3e5cc600e580becea02706eafd21a5c89f2ede00c7840a9a14c9998bb99e1d9b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-27/设计文档.docx",
+      "size": 258114,
+      "sha256": "8db56766ca2e777a1e56132b54ef92c2749a31847b8700d21cba8e04bce404f1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-20/实钻轨迹.xlsx",
+      "size": 327059,
+      "sha256": "45e6505d9d24750375e8f6915669beb17926ba4911812709e39e34bea3e888d8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-20/设计文档.docx",
+      "size": 305710,
+      "sha256": "030448477406150776f90349efe2fe12ab8a877247899eeee0ca20c6771bd388"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-55/实钻轨迹.xlsx",
+      "size": 315316,
+      "sha256": "164ed6dd0ee32005f0422031f9034d6e924bc5cc74a0b0537bbbe23c33fc6836"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-55/设计文档.docx",
+      "size": 263738,
+      "sha256": "2934756a4fba63fe7f878aa3b52e6aedf3e57f995844f977c86b7c200f33d404"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-52/实钻轨迹.xlsx",
+      "size": 244843,
+      "sha256": "992131742f2754d2d3c257a956236880280bf73f3bfc9c5906610ff9bac49afe"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-52/设计文档.docx",
+      "size": 216141,
+      "sha256": "1d1321ff1c119fc360e7cf2f14c0ea1a1cce4e556f55dad882dbe6de455b9147"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-06/实钻轨迹.xlsx",
+      "size": 152780,
+      "sha256": "4d927a6dfbf12d29fcac7beabbca4a4cbd9f3cb01fb7359d938abc53d5f0a89c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-06/设计文档.docx",
+      "size": 129936,
+      "sha256": "40f7f75281fc60196c4acd4d182df416e21d813c9f426e1171cb88073a0dde77"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-39/实钻轨迹.xlsx",
+      "size": 248409,
+      "sha256": "c981cb01526d75c3691ecc19c1dfd1db49de24109e297a982be2a27e040c710b"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-39/设计文档.docx",
+      "size": 186170,
+      "sha256": "6b7ab49e179fe28111fad90796d7f98abe47ff4fb48921e533c7f0a109f9874e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-01/实钻轨迹.xlsx",
+      "size": 130403,
+      "sha256": "73f6c7f1286f57eaea479502c6ac1ce81fceaccfcc502b108295bfdefaaa4152"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-01/设计文档.docx",
+      "size": 130823,
+      "sha256": "2593fa40b22cd0c3e473831b1bd0e11ff08e440cf42df931e7ecb39a60998c9c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-37/实钻轨迹.xlsx",
+      "size": 232804,
+      "sha256": "846a7856d86772ca8a0ff502701f495397c7b6db74a0a9e298039d83f99cb59a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-37/设计文档.docx",
+      "size": 200518,
+      "sha256": "588d2b75b9facd4e7b79e8a00578ad6c00720e90e0f94bd40472ff1988a2bef4"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-08/实钻轨迹.xlsx",
+      "size": 245185,
+      "sha256": "f4588de8323fdd508caa327af19d07fb3c37d1f29a214ecf05c91ac908ea1b4a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-08/设计文档.docx",
+      "size": 207616,
+      "sha256": "a8c87787520cf8e6e26b61de915b39980155a3de8d5d36767d82b5ab57885159"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-30/实钻轨迹.xlsx",
+      "size": 232901,
+      "sha256": "e691918f59794a095358ec47ca03e52c1ab2b5275e7177f5b75f10bd2181002d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-30/设计文档.docx",
+      "size": 185622,
+      "sha256": "2da3a8cdfa0398152adbd08faed784703c8ed846bf4810dd6cb54a52233ba325"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-53/实钻轨迹.xlsx",
+      "size": 206551,
+      "sha256": "9344daeb9d12f1815f686bafc7568d21dd2ecc11794c8744334a52eb181a9934"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-53/设计文档.docx",
+      "size": 203669,
+      "sha256": "c506b5d8442d14b1b1fc2bee47309446d8f33c72fa8a0b6c24a22869eb4ce2fd"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-54/实钻轨迹.xlsx",
+      "size": 244916,
+      "sha256": "6c5ec15d38d09c4220f81f8910110ea1b5663d4452e7c7f9345d02bd005e6998"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-54/设计文档.docx",
+      "size": 218507,
+      "sha256": "42fe785a9237c8a538ccf6c80ad434c6a00f40f32451a1e7c9fc31b2ece03424"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-31/实钻轨迹.xlsx",
+      "size": 202253,
+      "sha256": "e5044507ee7c96fc7f3b49f9d547e2b1498c53469568880e718b9c5039321216"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-31/设计文档.docx",
+      "size": 139748,
+      "sha256": "90f9f78cfe14acdcd8c9ac2e2efe0c5267634a56b9ebdf9ccc5069acf992b0c2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-36/实钻轨迹.xlsx",
+      "size": 212695,
+      "sha256": "34fbe41b9265760c64235de2ab651313614b587f9afe694328ebf8b2b78d7cdc"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-36/设计文档.docx",
+      "size": 166751,
+      "sha256": "44a9c9a8da0480a95a86c983236966402878f210531babd137e51a0d088a3a1e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-09/实钻轨迹.xlsx",
+      "size": 229647,
+      "sha256": "65b7dfed219535d2974c1b1c451a2d02aff64a787dad1c49128c46c6831a5bba"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-09/设计文档.docx",
+      "size": 227768,
+      "sha256": "e729b30e64b2a014745e74be74a839f1d6f3254927cbe2c6bcfe49a2b644c9cb"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-07/实钻轨迹.xlsx",
+      "size": 214947,
+      "sha256": "9b8fa59a074f81ded1ad1e59b66e9a62fdde68df394a1bcaf80c075e365cafaf"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-07/设计文档.docx",
+      "size": 188128,
+      "sha256": "14945244a666ce8f5291174cb572db4f6d54e256429c995de3a637235ab3220c"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-38/实钻轨迹.xlsx",
+      "size": 246168,
+      "sha256": "b1c15042f520ffd69918fda5919bb64ec02bf2a5a7b2dd27251b4666f367f7ed"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-38/设计文档.docx",
+      "size": 198216,
+      "sha256": "c6694481c781ca5c3174d3b275ceb3ca6a0100d40274c3f8302f8d411dbf1177"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-25/实钻轨迹.xlsx",
+      "size": 219179,
+      "sha256": "4d7cdafeac3ca17ce3865f3e41f534760249f714b9187515fcdf7cdfc7b0b4f9"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-25/设计文档.docx",
+      "size": 236769,
+      "sha256": "919af7a0836ea7af2c60742aa8bcd46806c2204946ee3a902b94cf38bc802472"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-22/实钻轨迹.xlsx",
+      "size": 197216,
+      "sha256": "c2d61803150ec81b546c69335ebd38feea108c440676c9f33227c7a06b43cb83"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-22/设计文档.docx",
+      "size": 189391,
+      "sha256": "68957753c9cddddbc2392df4dd60f1bed915b0958559dfcee43b4f1b58ac21f8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-14/实钻轨迹.xlsx",
+      "size": 258670,
+      "sha256": "fd84788065f62831d7c7dfb9ce5917b35385b1346391968ddef26347bcd05635"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-14/设计文档.docx",
+      "size": 235481,
+      "sha256": "0db99d13ac592ccb2e7c7c459d7e62acc3813042f141ef3fd1c5fcafd1561163"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-13/实钻轨迹.xlsx",
+      "size": 145193,
+      "sha256": "46b7ee04a5bc42b5ae7d841cd249395506177e2c267dcf6ecfc50aef8645c57a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-13/设计文档.docx",
+      "size": 198885,
+      "sha256": "cc7b8597684cf23344a78b0f5b09ba0c9d2d64b5de00bfa494186107a020a991"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-47/实钻轨迹.xlsx",
+      "size": 258442,
+      "sha256": "cf92eec54e845a502c3640457c6ef4adf4b67b1b0fef235f0472228c10527956"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-47/设计文档.docx",
+      "size": 243967,
+      "sha256": "355ff08a8a7b65edd1a7f6e44fa450fa37c0a504fea2d772cfa364de39b6fd0a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-40/实钻轨迹.xlsx",
+      "size": 265284,
+      "sha256": "899746216176070d0897a40957ce9f5ab8f53ccaec7b4d0612c2ec93f72e9025"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-40/设计文档.docx",
+      "size": 207344,
+      "sha256": "f138f6258dbb8b97b9d676661a6ef878e8f7aace595eafe305d37b8abf4abb66"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-49/实钻轨迹.xlsx",
+      "size": 228881,
+      "sha256": "5d9dd2e16a361ac3b73304af6bf7f841f43909476481c9e097d302aa510a37d6"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-49/设计文档.docx",
+      "size": 223220,
+      "sha256": "379cf320635e800d34af9459fbaeee9720de173f6c820d5d4e7ebe66c769fde8"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-12/实钻轨迹.xlsx",
+      "size": 241024,
+      "sha256": "dee6899f79ede04f59b121999d9dfb2455f248b7838d5f478ff6b8d3c1c92fb1"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-12/设计文档.docx",
+      "size": 228710,
+      "sha256": "d6dc38a00dd6ba1e17b09fa6fa3fdd3332bfe8baced5cc225c62bd055ee0fa8d"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-15/实钻轨迹.xlsx",
+      "size": 216443,
+      "sha256": "313803004c924f706d82df97b2701e6d763b8f9644c2dbb49097609ba741afe3"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-15/设计文档.docx",
+      "size": 206249,
+      "sha256": "d0849389342b8fab5e7e24664009dd5f6712f40e80eda23c5cb85bde7eded9b7"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-23/实钻轨迹.xlsx",
+      "size": 458689,
+      "sha256": "167ddb44f5fd747e60e637e16a778545293b887c6d7f0fd09fc33abb05dfc7e2"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-23/设计文档.docx",
+      "size": 404361,
+      "sha256": "6819a60720d9f0226bbb6576a97ea97c9d25dab5c93c9e1b6459618d3b476e70"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-24/实钻轨迹.xlsx",
+      "size": 306695,
+      "sha256": "8612d32cf2331a0b7944bc689d24629212110ccd5e787ebdcfa0683c7e9e61be"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-24/设计文档.docx",
+      "size": 265563,
+      "sha256": "ede4b0bbd0149e95e46ea7a9d8f0d730f6293945cc805591caa8d1a5422f204a"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-48/实钻轨迹.xlsx",
+      "size": 217838,
+      "sha256": "004a1feb445b4c16f453ecaaa934a4cfa01f7ac11ac1eba5d91f261ee1274427"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-48/设计文档.docx",
+      "size": 227644,
+      "sha256": "16b97db88fbef3b7a316e10b9d163d2d122c7be1e783026af0f5b3eac23bcb0e"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-41/实钻轨迹.xlsx",
+      "size": 385989,
+      "sha256": "8cd8a627d754dfa77ac769002b6260483c04cbac6cef71d153a53640d76308a5"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-41/设计文档.docx",
+      "size": 323530,
+      "sha256": "e91a58cece5c2f2dfca497cef3eb4021ea9b2ed5473a2fbfad816cd6e34016fe"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-46/实钻轨迹.xlsx",
+      "size": 227748,
+      "sha256": "31f71423d7d1dd9ac0b5ca286d6085a0e9e6553fca07ef806df9b24dff58c24f"
+    },
+    {
+      "path": "outputs/import-ae-20261211/模拟数据集/模拟区块E/模拟区块E-井组01/模拟区块E-井组01-46/设计文档.docx",
+      "size": 182267,
+      "sha256": "1e575f4c2e09bb7c7ef2750903b74851c2785df285d148986f032ad1619a11b9"
+    }
+  ],
+  "count": 600,
+  "executed": true
+}
