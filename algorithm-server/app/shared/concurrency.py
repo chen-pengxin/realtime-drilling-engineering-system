@@ -6,8 +6,9 @@ from .runtime_configuration import get as runtime_value
 import time
 from threading import Lock
 from starlette.responses import JSONResponse
+from . import collision_priority
 
-_DEFAULTS = {'connector': 12, 'ingest': 8, 'collision': 2, 'planning': 2,
+_DEFAULTS = {'connector': 12, 'ingest': 8, 'collision': 2, 'liveCollision': 2, 'planning': 2,
              'parsing': 2, 'prediction': 4, 'screening': 4, 'general': 8}
 
 
@@ -143,6 +144,10 @@ class AlgorithmWorkAdmission:
         if scope['type'] != 'http' or path in {'/health', '/internal/runtime-config'}:
             return await self.app(scope, receive, send)
         name = lane_for(path)
+        # This header is supplied by the authenticated business service only
+        # for a committed measured input. Reserve capacity before body parsing.
+        if path.endswith('/anti-collision/network-scan') and dict(scope.get('headers',[])).get(b'x-collision-priority')==b'live':
+            name='liveCollision'
         reason = (await self.controller.acquire_parsing()) if name == 'parsing' else (
             None if self.controller.acquire(name) else 'CAPACITY_FULL')
         if reason is not None:
@@ -169,7 +174,9 @@ class AlgorithmWorkAdmission:
                 'retryable': True, 'resource': name, 'reason': reason,
             }, headers={'Retry-After': '1'})
             return await response(scope, receive, send)
+        priority_token = collision_priority.enter(name == 'liveCollision')
         try:
             await self.app(scope, receive, send)
         finally:
+            collision_priority.leave(priority_token, name == 'liveCollision')
             self.controller.release(name)

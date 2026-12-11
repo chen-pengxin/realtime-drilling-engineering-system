@@ -1,0 +1,72 @@
+{
+  "case": "D",
+  "database": "rdes_incremental_verify_1797017514544553000",
+  "original_database_modified": false,
+  "field": 98,
+  "bore": 1158,
+  "well": 966,
+  "version": 3223,
+  "from_md": 642.19515,
+  "to_md": 643.19515,
+  "copied_primary": [
+    {
+      "survey_version_id": 3223,
+      "well_id": 966,
+      "wellbore_id": 1158
+    }
+  ],
+  "engine": "MANAGED_COLLISION_SERVICE",
+  "java_exit_code": 0,
+  "timing": {
+    "queue_and_upstream_seconds": 0.408,
+    "result_persistence_seconds": 0.101695375,
+    "algorithm_http_seconds": 0.871755583,
+    "origin": "CONNECTOR_RECEIVE",
+    "algorithm_seconds": 0.7951172500033863,
+    "persistence_breakdown": {
+      "task_and_pairs_seconds": 0.03980625,
+      "alarms_seconds": 0.006911584,
+      "profile_blocks_seconds": 0.020425458
+    },
+    "mode": "AUTOMATIC",
+    "trigger_to_result_seconds": 1.391,
+    "end_to_end_seconds": 1.443333292,
+    "input_preparation_seconds": 0.061882334,
+    "completed_at_epoch_ms": 1797017529810,
+    "job_execution_seconds": 1.035333292,
+    "scope": "DATA_RECEIVED_TO_RESULT_COMMIT",
+    "started_at_epoch_ms": 1797017528367,
+    "job_started_at_epoch_ms": 1797017528775,
+    "complete": true,
+    "upstream_preparation_seconds": 0.08577225
+  },
+  "neighbor_count": 59,
+  "incremental": {
+    "requested_to_md": 643.19515,
+    "dependency_checked": true,
+    "requested_from_md": 642.19515,
+    "reused_blocks": 354,
+    "recomputed_blocks": 59
+  },
+  "status": "COMPLETED",
+  "minimum_sf": 3.834423860800384,
+  "min_distance": 5.374912111742911,
+  "failed_pairs": [],
+  "dependent_pending_count": 59,
+  "datasource": "DRUID_4_8_32",
+  "background_at_live_commit": 2,
+  "background_scans": [
+    {
+      "status": "COMPLETED",
+      "elapsed_seconds": 7.354976833012188,
+      "neighbor_count": 59
+    },
+    {
+      "status": "COMPLETED",
+      "elapsed_seconds": 8.200685124989832,
+      "neighbor_count": 59
+    }
+  ],
+  "database_physically_deleted": true,
+  "temporary_files_deleted": true
+}

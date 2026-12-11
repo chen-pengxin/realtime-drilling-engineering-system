@@ -406,6 +406,9 @@ public class AutomationCoordinator {
       var finalDeviationAudit=deviationAudit;
       if("REPLANNING_ASSESSMENT".equals(stage)&&AutomationInputs.rows(request.get("neighbors")).isEmpty()){completeDeviationOnly(job,input,deviationAudit,policy);return;}
       var wire=new LinkedHashMap<>(request);wire.remove("input_versions");wire.remove("_prediction_bit_md");
+      var receiveContext=AutomationInputs.obj(input.get("timing_context"));
+      if("COLLISION".equals(stage)&&"ACTUAL".equals(input.get("trajectory_kind"))
+          &&Set.of("CONNECTOR_RECEIVE","GATEWAY_RECEIVE").contains(Objects.toString(receiveContext.get("origin"),"")))wire.put("_realtime_collision",true);
       long algorithmStarted=System.nanoTime();
       var output=engine.json("REPLANNING".equals(stage)?"/trajectory-plan/solve":"/anti-collision/network-scan",wire);
       long algorithmFinished=System.nanoTime();

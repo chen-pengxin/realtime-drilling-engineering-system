@@ -52,6 +52,7 @@ for module,names in ((evaluation,('_prepare','scan_pair','_block')),
 original=main._compute_collision_network
 def compute(*args,**kwargs):
     global active,scan_count,probe_payload
+    if os.environ.get('RDES_INCREMENTAL_TEST_BACKGROUND')=='true':return original(*args,**kwargs)
     scan_count+=1;probe_payload=args[0]
     stats.clear();active=True;started=time.perf_counter()
     try:return original(*args,**kwargs)
@@ -90,7 +91,7 @@ def free_port():
         return sock.getsockname()[1]
 
 
-def execute_case(case, output):
+def execute_case(case, output,background=False,managed=False):
     source, values, _ = connect()
     admin = None
     process = None
@@ -167,7 +168,7 @@ def execute_case(case, output):
             q.execute("INSERT INTO drilling_engineering_config(algorithm_defaults_json,create_by) VALUES(%s,'isolated-performance')", (json.dumps(defaults),))
             q.execute('SELECT COUNT(*) n FROM drilling_well_group_wellbore WHERE well_group_id=%s AND wellbore_id<>%s', (field, bore))
             neighbor_count = q.fetchone()['n']
-        engine_port = free_port()
+        engine_port = 8000 if managed else free_port()
         env = {**os.environ, 'DRILLING_SCAN_CACHE': str(folder / 'scan.sqlite3'),
             'DRILLING_SERVICE_ROLE': 'all', 'DRILLING_SERVICE_TOKEN': '', 'DRILLING_CONNECTOR_TOKEN': '',
             'TASK_CALLBACK_URL': '', 'REDIS_URL': '', 'TRAINING_QUEUE_ENABLED': 'false',
@@ -175,16 +176,24 @@ def execute_case(case, output):
             'TRAINING_STATE_FILE': str(folder / 'training.json'), 'PREDICTION_STATE_FILE': str(folder / 'prediction.json'),
             'RUOYI_LOG_PATH': str(folder / 'logs'),
             'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1'}
-        env.update(VERIFY_PROFILE_FILE=str(folder / 'algorithm-profile.json'), VERIFY_PORT=str(engine_port))
-        with (folder / 'algorithm.log').open('w') as log:
-            process = subprocess.Popen([sys.executable, '-c', PROFILE_BOOTSTRAP], cwd=ROOT / 'algorithm-server', env=env,
-                stdout=log, stderr=log)
+        env.update(VERIFY_PROFILE_FILE=str(folder / 'algorithm-profile.json'), VERIFY_PORT=str(engine_port),
+                   RDES_INCREMENTAL_TEST_BACKGROUND='true' if background else 'false')
+        if managed:
+            env['DRILLING_SERVICE_TOKEN']=values.get('DRILLING_SERVICE_TOKEN','')
+            env['RDES_INCREMENTAL_TEST_MANAGED']='true'
+            for role,port_number in (('collision',8000),('parsing',8001),('connector',8002),('prediction',8003),('planning',8004),('training',8005)):
+                env['DRILLING_'+role.upper()+'_URL']=f'http://127.0.0.1:{port_number}'
+            evidence['engine']='MANAGED_COLLISION_SERVICE'
+        else:
+            with (folder / 'algorithm.log').open('w') as log:
+                process = subprocess.Popen([sys.executable, '-c', PROFILE_BOOTSTRAP], cwd=ROOT / 'algorithm-server', env=env,
+                    stdout=log, stderr=log)
         deadline = time.monotonic() + 90
         while True:
             try:
                 with urllib.request.urlopen(f'http://127.0.0.1:{engine_port}/health', timeout=1):break
             except OSError:
-                if process.poll() is not None or time.monotonic() >= deadline:
+                if (process and process.poll() is not None) or time.monotonic() >= deadline:
                     raise RuntimeError('Isolated algorithm startup failed')
                 time.sleep(.1)
         password = values.get('MYSQL_PASSWORD', values.get('SPRING_DATASOURCE_DRUID_MASTER_PASSWORD', ''))
@@ -206,7 +215,8 @@ def execute_case(case, output):
                 incremental=full.get('incremental'), status=full.get('status'),
                 minimum_sf=full.get('minimum_sf'), min_distance=full.get('min_distance'),
                 failed_pairs=full.get('failed_pairs'), dependent_pending_count=raw.get('dependent_pending_count'),
-                datasource=raw.get('datasource'))
+                datasource=raw.get('datasource'),background_at_live_commit=raw.get('background_at_live_commit'),
+                background_scans=raw.get('background_scans'))
         if result.returncode:
             lines=(folder / 'java.log').read_text().splitlines()
             evidence['failure_summary']='\n'.join(line for line in lines
@@ -215,8 +225,9 @@ def execute_case(case, output):
                 evidence['failure_summary']='\n'.join(lines[-30:])
         if (folder / 'algorithm-profile.json').exists():
             evidence['algorithm_profile'] = json.loads((folder / 'algorithm-profile.json').read_text())
-        with urllib.request.urlopen(f'http://127.0.0.1:{engine_port}/_verify/workers', timeout=90) as response:
-            evidence['worker_probe'] = json.load(response)
+        if not background and not managed:
+            with urllib.request.urlopen(f'http://127.0.0.1:{engine_port}/_verify/workers', timeout=90) as response:
+                evidence['worker_probe'] = json.load(response)
     except Exception as error:
         evidence['error'] = str(error)
     finally:
@@ -245,6 +256,8 @@ document.querySelector('#status').textContent='正在准备独立副本并核验
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output-dir', type=Path, required=True)
+    parser.add_argument('--background',action='store_true',help='saturate ordinary collision capacity with two complete scans')
+    parser.add_argument('--managed-services',action='store_true',help='use the running local collision service on port 8000')
     args = parser.parse_args()
     output = args.output_dir.resolve()
     if not output.is_relative_to(ROOT):raise ValueError('Output must stay in project')
@@ -260,7 +273,7 @@ def main():
                 threading.Thread(target=server.shutdown, daemon=True).start(); return
             case = self.path.removeprefix('/run/')
             if case not in {'D', 'E'}:self.send_error(404); return
-            with lock:value = execute_case(case, output / (case + '.json'))
+            with lock:value = execute_case(case, output / (case + '.json'),args.background,args.managed_services)
             self.send_response(200); self.send_header('Content-Type', 'application/json; charset=utf-8')
             self.end_headers(); self.wfile.write(json.dumps(value, ensure_ascii=False, default=str).encode())
         def log_message(self, *unused):pass

@@ -9,7 +9,7 @@ def role():
     return value
 
 def owns(path,selected):
-    if selected=='all' or path=='/health':return True
+    if selected=='all' or path in {'/health','/internal/runtime-config'}:return True
     if path.startswith(('/docs','/openapi.json','/redoc')):return True
     path=path.removeprefix('/api/algorithm')
     if path.startswith(('/internal/connectors','/realtime/')):return selected=='connector'

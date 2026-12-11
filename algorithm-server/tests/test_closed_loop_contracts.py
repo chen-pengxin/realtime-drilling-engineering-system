@@ -34,6 +34,15 @@ def test_independent_role_exposes_only_owned_contract(role,path,monkeypatch):
     restrict(app)
     assert [r.path for r in app.router.routes]==['/health',path]
 
+
+@pytest.mark.parametrize('role',['parsing','connector','prediction','training','planning','collision'])
+def test_each_independent_service_keeps_authenticated_runtime_sync(role,monkeypatch):
+    monkeypatch.setenv('DRILLING_SERVICE_ROLE',role)
+    app=SimpleNamespace(router=SimpleNamespace(routes=[SimpleNamespace(path=p) for p in
+        ['/health','/internal/runtime-config','/unowned']]),openapi_schema={})
+    restrict(app)
+    assert [r.path for r in app.router.routes]==['/health','/internal/runtime-config']
+
 def worker(tmp_path,monkeypatch):
     for key in ['TRAIN_TEMPLATE_ROOT','TRAIN_DATA_ROOT']:monkeypatch.setenv(key,str(tmp_path))
     monkeypatch.setenv('MODEL_ROOT',str(tmp_path/'models'))

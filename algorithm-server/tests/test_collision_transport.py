@@ -63,6 +63,27 @@ def test_failed_work_does_not_leak_futures(monkeypatch):
     assert not main._collision_flights
 
 
+def test_live_request_does_not_join_identical_yielding_background_flight(monkeypatch):
+    from app.shared import collision_priority
+    entered,finish=threading.Event(),threading.Event()
+    def compute(_):
+        if not collision_priority.is_live():
+            entered.set();assert finish.wait(3)
+        return dict(results=[],pairs=[],nearest_pair=None)
+    monkeypatch.setattr(main,'_compute_collision_network',compute)
+    monkeypatch.delenv('DRILLING_SERVICE_TOKEN',raising=False)
+    with TestClient(main.app) as client,concurrent.futures.ThreadPoolExecutor(2) as executor:
+        background=executor.submit(client.post,'/api/algorithm/anti-collision/network-scan',json=request_data())
+        try:
+            assert entered.wait(2)
+            live=executor.submit(client.post,'/api/algorithm/anti-collision/network-scan',json=request_data(),headers={'X-Collision-Priority':'live'})
+            assert live.result(2).status_code==200
+            assert not background.done()
+        finally:finish.set()
+        assert background.result(2).status_code==200
+    assert not main._collision_flights
+
+
 def test_canonical_vector_read_matches_interval_geometry_and_preserves_stored_coordinates():
     records=[{'md':i*5,'inclination':min(90,i*.9),'azimuth':(358+i*.2)%360} for i in range(120)]
     original=compute_minimum_curvature(records,(100,200,-50))

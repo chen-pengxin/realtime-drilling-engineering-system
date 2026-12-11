@@ -69,6 +69,29 @@ def small_payload():
         native_options={'trajectory_mode': 'straight-arc', 'n_segments': 2, 'design_adjustment': True})
 
 
+def verify_managed_roles(token):
+    """Read-only configuration and synthetic, non-persistent inference."""
+    rows=[]
+    for role,port_number in (('collision',8000),('parsing',8001),('connector',8002),('prediction',8003),('planning',8004),('training',8005)):
+        base=f'http://127.0.0.1:{port_number}'
+        health=request(base+'/health',token)
+        config=request(base+'/internal/runtime-config',token)
+        assert health['role']==role
+        assert config['values']['concurrency.liveCollision']==2
+        assert 'concurrency.planning' not in config['values']
+        rows.append(dict(role=role,status=health['status'],revision=config['revision'],live_capacity=config['values']['concurrency.liveCollision']))
+    survey={'stations':[{'md':i*30,'inclination':10+i*.2,'azimuth':45+i*.1} for i in range(25)],'origin_north':1000,'origin_east':2000}
+    calculated=request('http://127.0.0.1:8001/api/algorithm/survey/calculate',token,survey)['stations']
+    assert len(calculated)==25
+    predicted=request('http://127.0.0.1:8003/api/algorithm/prediction/attitude/infer',token,
+        dict(stations=calculated,sensor_offset_m=10,prediction_step=9,auto_incremental_training=False),timeout=30)
+    assert [p['md'] for p in predicted['predicted_stations']]==[730,739,758]
+    tasks=request('http://127.0.0.1:8005/api/algorithm/train/tasks',token)
+    assert isinstance(tasks['tasks'],list)
+    return dict(status='PASSED',services=rows,calculated_stations=len(calculated),prediction_source=predicted['source'],
+        predicted_mds=[p['md'] for p in predicted['predicted_stations']],training_tasks_read=True,business_data_written=False)
+
+
 def summarize(result):
     meta = result.get('solver_metadata') or {}
     initialization = meta.get('initialization') or {}
@@ -147,6 +170,7 @@ PAGE = '''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>再规�
 <p>模拟方案 2063：20 口邻井，SLSQP-ECI，最大迭代次数 1。测试结果不写入业务数据库。</p>
 <button onclick="run('original')">原输入 · 14 秒期限</button><button onclick="run('extended')">同输入 · 60 秒诊断期限</button>
 <button onclick="run('small')">独立小场景 · 最大迭代 1</button><div id="status">就绪</div><pre id="result"></pre>
+<button onclick="run('roles')">独立服务接口与配置核验</button>
 <script>async function run(kind){for(const b of document.querySelectorAll('button'))b.disabled=true;
 document.querySelector('#status').textContent='运行中：'+kind;const start=performance.now();
 try{const r=await fetch('/run/'+kind,{method:'POST'});const value=await r.json();document.querySelector('#result').textContent=JSON.stringify(value,null,2);document.querySelector('#status').textContent='已返回：'+value.status+'，浏览器等待 '+((performance.now()-start)/1000).toFixed(2)+' 秒';}
@@ -158,6 +182,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--plan-id', type=int, default=2063)
     parser.add_argument('--profile-review', action='store_true')
+    parser.add_argument('--managed-services',action='store_true',help='use the running local planning/collision services')
     args = parser.parse_args()
     output = args.output.resolve()
     if not output.is_relative_to(ROOT):
@@ -165,6 +190,11 @@ def main():
     folder = Path(tempfile.mkdtemp(prefix='planning-replay-', dir=ROOT / '.local-runtime'))
     payload = load_payload(args.plan_id)
     token = secrets.token_urlsafe(24)
+    if args.managed_services:
+        from purge_simulated_datasets import connect
+        connection,values,_=connect();connection.close()
+        token=values.get('DRILLING_SERVICE_TOKEN','')
+        if args.profile_review:raise ValueError('Profiling requires disposable services')
     processes, logs = [], []
     report = dict(project=ROOT.name, plan_id=args.plan_id, revision=subprocess.check_output(
         ['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(), database_mode='READ ONLY',
@@ -176,7 +206,7 @@ def main():
         output.write_text(json.dumps(report, ensure_ascii=False, indent=2, default=str) + '\n')
     try:
         addresses = {}
-        for role in ('collision', 'planning'):
+        for role in (() if args.managed_services else ('collision', 'planning')):
             selected_port = port()
             address = f'http://127.0.0.1:{selected_port}'
             env = {**os.environ, 'DRILLING_SERVICE_ROLE': role, 'DRILLING_SERVICE_TOKEN': token,
@@ -202,6 +232,12 @@ def main():
                         raise RuntimeError(role + ' startup failed: ' + (folder / (role + '.log')).read_text()[-4000:])
                     time.sleep(.1)
             addresses[role] = address
+        if args.managed_services:
+            addresses={'collision':'http://127.0.0.1:8000','planning':'http://127.0.0.1:8004'}
+            report['engine']='MANAGED_SPLIT_SERVICES'
+            report['collision_url']=addresses['collision']
+            report['planning_url']=addresses['planning']
+        collision_log=ROOT/'.local-runtime/algorithm-split.log' if args.managed_services else folder/'collision.log'
         planning_paths = request(addresses['planning'] + '/openapi.json', token)['paths']
         collision_paths = request(addresses['collision'] + '/openapi.json', token)['paths']
         report['route_isolation'] = dict(planning_owns_solve='/api/algorithm/trajectory-plan/solve' in planning_paths,
@@ -223,6 +259,11 @@ def main():
                     self.send_json({'stopping': True})
                     threading.Thread(target=server.shutdown, daemon=True).start(); return
                 kind = self.path.removeprefix('/run/')
+                if kind=='roles':
+                    if not args.managed_services:return self.send_json({'error':'managed services required'},400)
+                    try:
+                        value=verify_managed_roles(token);report['role_smoke']=value;save();return self.send_json(value)
+                    except Exception as error:return self.send_json({'status':'FAILED','error':str(error)},500)
                 if kind not in {'original', 'extended', 'small'}:return self.send_json({'error': 'unknown case'}, 404)
                 if not running.acquire(blocking=False):return self.send_json({'error': 'busy'}, 409)
                 try:
@@ -231,13 +272,13 @@ def main():
                         current['execution_timeout_seconds'] = 60
                         current['native_options']['realtime_max_wait_seconds'] = 60
                     began = time.perf_counter()
-                    line_count = len((folder / 'collision.log').read_text().splitlines())
+                    line_count = len(collision_log.read_text().splitlines())
                     result = request(addresses['planning'] + '/api/algorithm/trajectory-plan/solve', token,
                         current, timeout=current['execution_timeout_seconds'] + 20)
                     value = summarize(result)
                     value.update(case=kind, browser_gateway_seconds=time.perf_counter() - began,
                         requested_max_iterations=current['max_iterations'], requested_timeout_seconds=current['execution_timeout_seconds'])
-                    calls = (folder / 'collision.log').read_text().splitlines()[line_count:]
+                    calls = collision_log.read_text().splitlines()[line_count:]
                     value['collision_http_calls'] = {route: sum('POST /api/algorithm/anti-collision/' + route + ' HTTP' in line for line in calls)
                         for route in ('planning/context', 'planning/evaluate', 'planning/rank', 'planning/review', 'planning/release', 'network-scan')}
                     profile = folder / 'review-profile.json'

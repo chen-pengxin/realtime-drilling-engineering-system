@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start/stop only this checkout's three application services.
+"""Start/stop only this checkout's application services.
 
 MYSQL_PASSWORD (or SPRING_DATASOURCE_DRUID_MASTER_PASSWORD) is supplied by the
 operator/environment. MySQL itself is managed by the local database service.
@@ -10,6 +10,22 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 RUNTIME=ROOT/'.local-runtime'
 STATE=RUNTIME/'services.json'
+
+ROLE_PORTS={'collision':8000,'parsing':8001,'connector':8002,'prediction':8003,'planning':8004,'training':8005}
+
+def role_commands(env,ports=None):
+    """Independent local processes using the same authenticated HTTP contracts."""
+    ports=ports or ROLE_PORTS
+    if len(set(ports.values()))!=len(ports):raise ValueError('Service ports must be distinct')
+    rows=[]
+    for role,port in ports.items():
+        specific=dict(env,DRILLING_SERVICE_ROLE=role,DRILLING_COLLISION_URL=f'http://127.0.0.1:{ports["collision"]}')
+        if role!='training':specific.update(TRAINING_STATE_FILE='',TRAINING_QUEUE_ENABLED='false')
+        if role!='prediction':specific['PREDICTION_STATE_FILE']=''
+        rows.append((('algorithm' if role=='collision' else role),
+            [str(ROOT/'algorithm-server/.venv/bin/python'),'-m','uvicorn','app.main:app','--host','127.0.0.1','--port',str(port)],
+            ROOT/'algorithm-server','uvicorn app.main:app',specific))
+    return rows
 
 def stage_java_jar(source):
     """Keep running class loaders independent of Maven's mutable target JAR."""
@@ -60,11 +76,11 @@ def connector_credential_key(env, runtime):
     return key
 
 def ready(name,url):
-    path={'algorithm':'/health','java':'/captcha/captchaImage?type=math','frontend':'/login'}[name]
+    path={'java':'/captcha/captchaImage?type=math','frontend':'/login'}.get(name,'/health')
     try:
         with urllib.request.urlopen(url+path,timeout=3) as response:
             if response.status!=200:return False
-            if name=='algorithm':return json.load(response).get('status')=='UP'
+            if name not in {'java','frontend'}:return json.load(response).get('status')=='UP'
             if name=='java':return response.headers.get_content_type()=='image/jpeg' and response.read(2)==b'\xff\xd8'
             return True
     except (OSError,ValueError):
@@ -93,7 +109,7 @@ def records():
 
 def stop():
     state=records()
-    for name in ('frontend','java','algorithm'):
+    for name in ('frontend','java',*reversed([key for key in state if key not in {'frontend','java'}])):
         row=state.get(name)
         if not row:continue
         if not same_process(row):
@@ -113,11 +129,12 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=['start','stop','restart','status'])
     parser.add_argument('--build',action='store_true',help='rebuild Java and Vue before starting')
+    parser.add_argument('--split',action='store_true',help='run six independent calculation service roles')
     parser.add_argument('--seed-test-cases',action='store_true',help='explicitly import local demonstration cases after startup')
     args=parser.parse_args();RUNTIME.mkdir(exist_ok=True)
     if args.action=='status':
         state=records()
-        for name in ('algorithm','java','frontend'):
+        for name in records() or ('algorithm','java','frontend'):
             row=state.get(name);alive=bool(row and same_process(row))
             print(f'{name}: '+('RUNNING '+row['url'] if alive else 'STOPPED'))
         return
@@ -126,6 +143,8 @@ def main():
     if any(same_process(v) for v in records().values()):
         raise SystemExit('This checkout already has managed services. Use status or restart.')
     ports={'algorithm':int(os.getenv('ALGORITHM_PORT','8000')),'java':int(os.getenv('JAVA_PORT','8080')),'frontend':int(os.getenv('FRONTEND_PORT','5173'))}
+    if args.split:
+        ports.update({role:int(os.getenv(role.upper()+'_PORT',str(port))) for role,port in ROLE_PORTS.items() if role!='collision'})
     for name,port in ports.items():
         if port_open(port):raise SystemExit(f'{name} port {port} is occupied. Resolve the existing process or choose another port; it will not be killed automatically.')
     mysql_host=os.getenv('MYSQL_HOST','127.0.0.1');mysql_port=int(os.getenv('MYSQL_PORT','3306'))
@@ -160,6 +179,9 @@ def main():
         token=secret.read_text().strip()
     env.update(SPRING_DATASOURCE_DRUID_MASTER_PASSWORD=password,SPRING_DATASOURCE_DRUID_MASTER_USERNAME=env.get('MYSQL_USER','root'),SPRING_DATASOURCE_DRUID_MASTER_URL=f'jdbc:mysql://{mysql_host}:{mysql_port}/{database}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8',DRILLING_ALGORITHM_URL=f'http://127.0.0.1:{ports["algorithm"]}',RUOYI_PROFILE=str(profile),TRAIN_DATA_ROOT=str(profile),TRAIN_TEMPLATE_ROOT=str(profile),VITE_APP_PROXY_TARGET=f'http://127.0.0.1:{ports["java"]}')
     env.setdefault('DRILLING_COLLISION_URL',f'http://127.0.0.1:{ports["algorithm"]}')
+    if args.split:
+        for role in ROLE_PORTS:
+            env['DRILLING_'+role.upper()+'_URL']=f'http://127.0.0.1:{ports["algorithm" if role=="collision" else role]}'
     file_sources=RUNTIME/'connector-sources';file_sources.mkdir(parents=True,exist_ok=True)
     env.setdefault('DRILLING_FILE_SOURCE_ROOT',str(file_sources))
     service_token=env.get('DRILLING_SERVICE_TOKEN')
@@ -172,15 +194,17 @@ def main():
     env['DRILLING_SERVICE_TOKEN']=service_token
     env.update(DRILLING_CALLBACK_TOKEN=token,TASK_CALLBACK_TOKEN=token,TASK_CALLBACK_URL=f'http://127.0.0.1:{ports["java"]}/api/train/task/callback',TRAINING_STATE_FILE=str(RUNTIME/'training-tasks.json'),MODEL_ROOT=str(RUNTIME/'models'),VITE_OPEN_BROWSER='false')
     jar=stage_java_jar(jar)
-    commands=[('algorithm',[str(python),'-m','uvicorn','app.main:app','--host','127.0.0.1','--port',str(ports['algorithm'])],algorithm,'uvicorn app.main:app'),('java',['java','-jar',str(jar),'--server.port='+str(ports['java'])],ROOT/'ruoyi-java',str(jar)),('frontend',['npm','run','dev','--','--host','127.0.0.1','--port',str(ports['frontend']),'--strictPort'],ROOT/'ruoyi-vue3','vite')]
+    calculations=role_commands(env,{role:ports['algorithm' if role=='collision' else role] for role in ROLE_PORTS}) if args.split else [
+        ('algorithm',[str(python),'-m','uvicorn','app.main:app','--host','127.0.0.1','--port',str(ports['algorithm'])],algorithm,'uvicorn app.main:app',env)]
+    commands=calculations+[('java',['java','-jar',str(jar),'--server.port='+str(ports['java'])],ROOT/'ruoyi-java',str(jar),env),('frontend',['npm','run','dev','--','--host','127.0.0.1','--port',str(ports['frontend']),'--strictPort'],ROOT/'ruoyi-vue3','vite',env)]
     state={}
     try:
-        for name,command,cwd,signature in commands:
+        for name,command,cwd,signature,service_env in commands:
             # A managed service must never inherit the caller's terminal input.
             # Vite/Node may install a readline handler when stdin is a TTY; if
             # that TTY disappears after this launcher returns, Node exits with
             # EIO and the frontend looks like it started only briefly.
-            with (RUNTIME/(name+'.log')).open('a') as log:p=subprocess.Popen(command,cwd=cwd,env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+            with (RUNTIME/(name+'.log')).open('a') as log:p=subprocess.Popen(command,cwd=cwd,env=service_env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
             # npm's command line is 'npm run dev ...'; retain its actual command
             # as the PID identity, while its whole process group handles Vite.
             if name=='frontend':signature='npm run dev'

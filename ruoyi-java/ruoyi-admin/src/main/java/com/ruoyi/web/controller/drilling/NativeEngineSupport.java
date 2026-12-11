@@ -75,13 +75,14 @@ public class NativeEngineSupport {
       for(var row:neighbors)sent.add(CollisionGeometryWire.neighbor(row,collisionGeometry.containsKey(row.get("geometry_key"))));
       compact.put("neighbors",sent);
       Map<String,Object> result;
-      try {result=jsonRequest(path,compact);}catch(IllegalArgumentException error){
+      boolean live=Boolean.TRUE.equals(request.get("_realtime_collision"));
+      try {result=collisionRequest(path,compact,live);}catch(IllegalArgumentException error){
         if(error.getMessage()==null||!error.getMessage().contains("COLLISION_GEOMETRY_CACHE_MISS"))throw error;
         // Pure evaluation only: a restarted/evicted worker safely requests
         // full immutable geometry before doing numerical work or persistence.
         collisionGeometry.clear();
         complete.put("neighbors",neighbors.stream().map(row->CollisionGeometryWire.neighbor(row,false)).toList());
-        result=jsonRequest(path,complete);
+        result=collisionRequest(path,complete,live);
       }
       for(String key:keys)collisionGeometry.put(key,true);return result;
     }
@@ -120,12 +121,19 @@ public class NativeEngineSupport {
     return wire;
   }
   private Map<String,Object> jsonRequest(String path,Object body,Duration timeout) {
+    return jsonRequest(path,body,timeout,false);
+  }
+  private Map<String,Object> collisionRequest(String path,Object body,boolean live){
+    return jsonRequest(path,body,Duration.ofSeconds(RuntimeParameters.integer("http.requestSeconds")),live);
+  }
+  private Map<String,Object> jsonRequest(String path,Object body,Duration timeout,boolean live) {
     try {
       long serializationStarted=System.nanoTime();
       String encoded=body==null?null:JSON.toJSONString(body,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect);
       long serialized=System.nanoTime();
       var builder =
           com.ruoyi.web.controller.drilling.AlgorithmServiceAuth.request(URI.create(endpoint(path))).timeout(timeout);
+      if(live)builder.header("X-Collision-Priority","live");
       var req =
           body == null
               ? builder.GET().build()

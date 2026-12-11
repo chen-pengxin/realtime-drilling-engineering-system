@@ -1,0 +1,23 @@
+{
+  "case": "E",
+  "database": "rdes_incremental_verify_1797017266760200000",
+  "original_database_modified": false,
+  "field": 109,
+  "bore": 1204,
+  "well": 1012,
+  "version": 3317,
+  "from_md": 992.456557,
+  "to_md": 993.456557,
+  "copied_primary": [
+    {
+      "survey_version_id": 3317,
+      "well_id": 1012,
+      "wellbore_id": 1204
+    }
+  ],
+  "engine": "MANAGED_COLLISION_SERVICE",
+  "java_exit_code": 1,
+  "failure_summary": "[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 8.788 s <<< FAILURE! -- in com.ruoyi.web.controller.drilling.CollisionIncrementalRuntimeTest\n[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0",
+  "database_physically_deleted": true,
+  "temporary_files_deleted": true
+}

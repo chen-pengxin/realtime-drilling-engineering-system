@@ -1,4 +1,5 @@
 from app.shared.runtime_configuration import get as runtime_value
+from app.shared import collision_priority
 """wellpath-engine adapter; numerical kernels and source budgets live in the vendor package.
 
 The durable cache stores independent fixed-MD blocks, keyed by *both* geometry and
@@ -361,6 +362,8 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
     return out,False
 
 def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='BOTH',*,reference_uncertainty=None,neighbor_uncertainty=None,**kwargs):
+    live=kwargs.pop('_live_collision',collision_priority.is_live())
+    collision_priority.checkpoint(live)
     model=error_model or ErrorModelConfig();th=thresholds or CollisionThresholds()
     reference_model=model.for_survey(reference_uncertainty);neighbor_model=model.for_survey(neighbor_uncertainty)
     prepared=kwargs.pop('_prepared',None)
@@ -443,6 +446,7 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
         return result,hit
 
     def evaluate_band(band,connection=None,summary_cache=None,block_key=None):
+        collision_priority.checkpoint(live)
         # Each worker owns its SQLite connection. WAL mode lets independent
         # MD blocks calculate concurrently while preserving the same cache
         # keys and transaction boundaries as the serial implementation.
@@ -549,6 +553,8 @@ def _merge_risk_segments(segments,step):
 
 def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,incremental_from_md=None,incremental_to_md=None,*,reference_uncertainty=None,neighbor_uncertainties=None,reference_topology=None,neighbor_topologies=None,evaluation_from_md=None,screening=None,evaluation_checkpoints_md=(),profile_mode='full',known_profile_blocks=(),profile_from_md=0.):
     t=time.perf_counter();pairs=[];failed=[];screened=[]
+    live=collision_priority.is_live()
+    collision_priority.checkpoint(live)
     model=error_model or ErrorModelConfig(); th=thresholds or CollisionThresholds()
     coarse_step=max(float(step),10.)
     reference_model=model.for_survey(reference_uncertainty)
@@ -576,6 +582,7 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
         reference_error=str(e)
         failed.append({'scope':'REFERENCE','reason':reference_error})
     def prepare_neighbor(item):
+        collision_priority.checkpoint(live)
         (well_id,version_id,stations),profile=item
         try:
             survey_model=model.for_survey(profile)
@@ -623,6 +630,7 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
         reference_fine=(md[ids],points[ids],inc[ids],azi[ids],_slice(u,ids))
 
     def evaluate_neighbor(item):
+        collision_priority.checkpoint(live)
         lower,well_id,version_id,stations,risk_limit,sf_lower,profile,nprepared,survey_model=item
         try:
             neighbor_fine=nprepared if math.isclose(coarse_step,float(step)) else _prepare(stations,step,survey_model)
@@ -632,6 +640,7 @@ def scan_network(reference,neighbors,step=1.,error_model=None,thresholds=None,in
                               _prepared=(reference_fine,neighbor_fine),
                               _shared_until_md=topology[version_id].get('through_md'),
                               _profile_mode=profile_mode,_known_profile_blocks=known_profile_blocks,_profile_from_md=profile_from_md,
+                              _live_collision=live,
                               _parallel_blocks=False).to_dict(),
                   'neighbor_well_id':well_id,'neighbor_survey_version_id':version_id}
             pair['branch_evaluation']=topology[version_id]

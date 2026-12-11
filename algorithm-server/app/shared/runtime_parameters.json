@@ -45,6 +45,21 @@
     "type": "integer"
   },
   {
+    "key": "concurrency.liveCollision",
+    "label": "实测新测点防碰预留并发数",
+    "group": "计算服务请求并发",
+    "default": 2,
+    "min": 1,
+    "max": 32,
+    "target": "algorithm",
+    "effect": "hot",
+    "env": "DRILLING_CONCURRENCY_LIVE_COLLISION",
+    "property": null,
+    "unit": "请求",
+    "description": "为业务后端已提交的实测新测点预留；独立于普通扫描和再规划防碰调用。降低上限不终止在途请求。",
+    "type": "integer"
+  },
+  {
     "key": "concurrency.parsing",
     "label": "文件解析接口并发请求数",
     "group": "计算服务请求并发",

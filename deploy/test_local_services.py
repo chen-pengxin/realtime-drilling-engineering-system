@@ -12,6 +12,22 @@ SPEC.loader.exec_module(local_services)
 
 
 class ConnectorCredentialKeyTest(unittest.TestCase):
+    def test_split_roles_keep_state_owners_and_direct_planning_to_collision(self):
+        source={'DRILLING_SERVICE_TOKEN':'private-test','TRAINING_STATE_FILE':'training.json',
+                'PREDICTION_STATE_FILE':'prediction.json','TRAINING_QUEUE_ENABLED':'true'}
+        rows=local_services.role_commands(source)
+        self.assertEqual(6,len(rows))
+        self.assertEqual(6,len({row[1][-1] for row in rows}))
+        self.assertEqual('training.json',source['TRAINING_STATE_FILE'])
+        for name,command,cwd,signature,env in rows:
+            role=env['DRILLING_SERVICE_ROLE']
+            self.assertEqual('http://127.0.0.1:8000',env['DRILLING_COLLISION_URL'])
+            self.assertEqual(role=='training',bool(env['TRAINING_STATE_FILE']))
+            self.assertEqual(role=='prediction',bool(env['PREDICTION_STATE_FILE']))
+            self.assertEqual(source['DRILLING_SERVICE_TOKEN'],env['DRILLING_SERVICE_TOKEN'])
+            self.assertTrue(cwd.is_relative_to(local_services.ROOT))
+        with self.assertRaises(ValueError):local_services.role_commands(source,{'collision':8000,'planning':8000})
+
     def test_generates_private_stable_key_and_reuses_it(self):
         with tempfile.TemporaryDirectory() as temp:
             runtime = Path(temp)

@@ -25,6 +25,13 @@ class CollisionIncrementalRuntimeTest {
     var tm=new DataSourceTransactionManager(ds);var tx=new TransactionTemplate(tm);
     var outbox=new AutomationOutbox(db);outbox.initialize();var configs=new EngineeringConfigService(db);
     var engine=new NativeEngineSupport(db);AutomationRuntimeTest.inject(engine,"url",System.getenv("RDES_INCREMENTAL_TEST_ENGINE"));
+    if("true".equals(System.getenv("RDES_INCREMENTAL_TEST_MANAGED"))){
+      var routes=new AlgorithmServiceRoutes();
+      AutomationRuntimeTest.inject(routes,"fallback",System.getenv("RDES_INCREMENTAL_TEST_ENGINE"));
+      for(String role:List.of("collision","parsing","connector","prediction","planning","training"))
+        AutomationRuntimeTest.inject(routes,role,System.getenv("DRILLING_"+role.toUpperCase()+"_URL"));
+      AutomationRuntimeTest.inject(engine,"services",routes);
+    }
     var trajectories=new TrajectoryInputSupport(db,engine);var inputs=new AutomationInputs(db,trajectories,engine);
     var snapshots=new TaskRunStore(new BusinessCenterSupport(db));AutomationRuntimeTest.inject(snapshots,"engineeringConfigs",configs);
     var results=new AlgorithmResultStore(db,snapshots);results.initializeProfileBlocks();AutomationRuntimeTest.inject(results,"engineeringConfigs",configs);
@@ -47,7 +54,7 @@ class CollisionIncrementalRuntimeTest {
     int expectedNeighbors=((Number)fixture.getOrDefault("neighbor_count",55)).intValue();
     double limit=((Number)fixture.getOrDefault("limit_seconds",5.)).doubleValue();
     assertFalse(db.queryForList("SELECT h.survey_version_id FROM drilling_trajectory_head h JOIN drilling_well_group_wellbore x ON x.wellbore_id=h.wellbore_id WHERE x.well_group_id=? AND h.wellbore_id=? AND h.trajectory_kind='ACTUAL'",field,bore).isEmpty(),"Missing copied fixture: "+fixture);
-    // Cache a genuinely complete 855 m baseline, with all 55 selected neighbors.
+    // Establish a complete preceding baseline with every selected neighbor.
     var sealed=inputs.seal(field,bore,configs.current());var request=inputs.network(sealed);
     assertEquals(expectedNeighbors,AutomationInputs.rows(request.get("neighbors")).size());
     var baseline=engine.json("/anti-collision/network-scan",request);
@@ -55,9 +62,29 @@ class CollisionIncrementalRuntimeTest {
     var target=AutomationInputs.obj(System.getenv("RDES_INCREMENTAL_TEST_STATION"));
     var coordinator=new AutomationCoordinator(db,tm,outbox,inputs,engine,configs,results,null,snapshots);
     var dispatcher=java.util.concurrent.Executors.newSingleThreadExecutor();
+    var backgroundPool=java.util.concurrent.Executors.newFixedThreadPool(2);
+    var background=new ArrayList<java.util.concurrent.Future<Map<String,Object>>>();
     try {
+      if("true".equals(System.getenv("RDES_INCREMENTAL_TEST_BACKGROUND"))){
+        for(int i=0;i<2;i++){
+          var cold=JSON.parseObject(JSON.toJSONString(request,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect),Map.class);
+          var thresholds=new LinkedHashMap<String,Object>(AutomationInputs.obj(cold.get("thresholds")));
+          thresholds.put("red_distance",5.001+i*.001);cold.put("thresholds",thresholds);
+          background.add(backgroundPool.submit(()->engine.json("/anti-collision/network-scan",cold)));
+        }
+        long ready=System.nanoTime()+10_000_000_000L;
+        var probe=java.net.http.HttpClient.newHttpClient();boolean saturated=false;
+        while(System.nanoTime()<ready){
+          var health=JSON.parseObject(probe.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(System.getenv("RDES_INCREMENTAL_TEST_ENGINE")+"/health")).GET().build(),java.net.http.HttpResponse.BodyHandlers.ofString()).body(),Map.class);
+          if(((Number)AutomationInputs.obj(AutomationInputs.obj(health.get("concurrency")).get("collision")).get("active")).intValue()==2){saturated=true;break;}
+          Thread.sleep(10);
+        }
+        assertTrue(saturated,"ordinary collision capacity must be saturated before ingest");
+        assertTrue(background.stream().noneMatch(java.util.concurrent.Future::isDone),"background scans must still occupy ordinary capacity");
+      }
       long received=System.currentTimeMillis();
-      var receipt=gateway.ingestConnectorBatch(Map.of("well_group_id",field,"well_id",well,"wellbore_id",bore,"source","CONNECTOR:isolated-performance","events",List.of(Map.of("md",target.get("md"),"inclination",target.get("inclination"),"azimuth",target.get("azimuth"),"sequence","append-856"))),"isolated-performance",received);
+      String testSource="CONNECTOR:isolated-performance-"+System.nanoTime();
+      var receipt=gateway.ingestConnectorBatch(Map.of("well_group_id",field,"well_id",well,"wellbore_id",bore,"source",testSource,"events",List.of(Map.of("md",target.get("md"),"inclination",target.get("inclination"),"azimuth",target.get("azimuth"),"sequence","append-1m"))),"isolated-performance",received);
       Long version=AutomationInputs.id(receipt.get("persisted_survey_version_id"));
       assertNotNull(version);var dispatch=dispatcher.submit(coordinator::dispatch);var jobs=new ArrayList<Map<String,Object>>();Map<String,Object> done=null;
       long deadline=System.nanoTime()+30_000_000_000L;
@@ -69,6 +96,7 @@ class CollisionIncrementalRuntimeTest {
         Thread.sleep(20);
       }
       assertNotNull(done,JSON.toJSONString(jobs));
+      int backgroundAtCommit=(int)background.stream().filter(call->!call.isDone()).count();
       var result=AutomationInputs.obj(db.queryForObject("SELECT result_summary_json FROM anti_collision_task WHERE reference_survey_version_id=? AND trajectory_scope='ACTUAL' ORDER BY task_id DESC LIMIT 1",String.class,version));
       var timing=AutomationInputs.obj(result.get("timing"));
       Files.writeString(Path.of(System.getenv("RDES_INCREMENTAL_TEST_EVIDENCE")),JSON.toJSONString(Map.of("timing",timing,"receipt",receipt,"result",result),com.alibaba.fastjson.serializer.SerializerFeature.PrettyFormat,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect));
@@ -86,8 +114,16 @@ class CollisionIncrementalRuntimeTest {
       long primaryFinished=((java.sql.Timestamp)done.get("finished_at")).getTime();
       assertTrue(dependents.stream().allMatch(j->j.get("started_at")==null||((java.sql.Timestamp)j.get("started_at")).getTime()>=primaryFinished),"background fanout must wait until live result is committed");
       var evidence=new LinkedHashMap<String,Object>();evidence.put("neighbor_count",expectedNeighbors);evidence.put("fixture",fixture);evidence.put("receipt",receipt);evidence.put("result",result);evidence.put("timing",timing);evidence.put("dependent_jobs",dependents);evidence.put("dependent_pending_count",pending);evidence.put("database_is_disposable",true);evidence.put("datasource","DRUID_4_8_32");
+      evidence.put("background_at_live_commit",backgroundAtCommit);
+      var completedBackground=new ArrayList<Map<String,Object>>();
+      for(var call:background){var scan=call.get(90,java.util.concurrent.TimeUnit.SECONDS);
+        assertEquals("COMPLETED",scan.get("status"));assertEquals(expectedNeighbors,((Number)scan.get("neighbor_count")).intValue());
+        assertTrue(AutomationInputs.rows(scan.get("failed_pairs")).isEmpty());
+        completedBackground.add(Map.of("status",scan.get("status"),"neighbor_count",scan.get("neighbor_count"),"elapsed_seconds",scan.get("elapsed_seconds")));
+      }
+      evidence.put("background_scans",completedBackground);
       Files.writeString(Path.of(System.getenv("RDES_INCREMENTAL_TEST_EVIDENCE")),JSON.toJSONString(evidence,com.alibaba.fastjson.serializer.SerializerFeature.PrettyFormat,com.alibaba.fastjson.serializer.SerializerFeature.DisableCircularReferenceDetect));
       assertTrue(((Number)timing.get("end_to_end_seconds")).doubleValue()<limit,"receive-to-commit exceeded "+limit+"s: "+JSON.toJSONString(timing));
-    }finally{dispatcher.shutdownNow();coordinator.close();org.apache.shiro.util.ThreadContext.unbindSubject();security.destroy();ds.close();}
+    }finally{dispatcher.shutdownNow();backgroundPool.shutdownNow();coordinator.close();org.apache.shiro.util.ThreadContext.unbindSubject();security.destroy();ds.close();}
   }
 }

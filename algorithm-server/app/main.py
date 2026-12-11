@@ -430,7 +430,10 @@ _collision_flights_lock = Lock()
 
 @app.post("/api/algorithm/anti-collision/network-scan")
 def anti_collision_network(payload: CollisionNetworkInput, request: Request = None):
-    key=hashlib.sha256(orjson.dumps(payload.model_dump(),option=orjson.OPT_SORT_KEYS)).hexdigest()
+    from .shared.collision_priority import is_live
+    # Keep sharing within each class. A live caller must not wait for an
+    # identical background flight that is currently yielding to live work.
+    key=('live:' if is_live() else 'background:')+hashlib.sha256(orjson.dumps(payload.model_dump(),option=orjson.OPT_SORT_KEYS)).hexdigest()
     with _collision_flights_lock:
         if key in _collision_flights:
             future=_collision_flights[key];owner=False
