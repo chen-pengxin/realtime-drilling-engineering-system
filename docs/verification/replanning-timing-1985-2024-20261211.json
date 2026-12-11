@@ -1,0 +1,354 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "source": "Read-only snapshots of trajectory_plan and drilling_task_run",
+  "same_input_versions": true,
+  "same_initial_total_length": true,
+  "initial_fitting_first_attempt_succeeded_in_both": true,
+  "no_additional_solve_performed": true,
+  "no_business_data_modified": true,
+  "comparison_is_not_single_variable": true,
+  "records": [
+    {
+      "plan_id": 1985,
+      "execution_id": 20850,
+      "time": "2026-12-11 15:00:09.005000",
+      "well_id": 736,
+      "well_group_id": 90,
+      "request_solver": "ALL",
+      "selected_solver": "SLSQP_ECI",
+      "status": "FEASIBLE_NOT_CONVERGED",
+      "stop_reason": "FEASIBLE_NOT_CONVERGED",
+      "solver_messages": [
+        "line_search_stalled_not_converged"
+      ],
+      "iterations": 9,
+      "initial_total_length_m": 2064.0487939426507,
+      "final_total_length_m": 2047.6192259782188,
+      "error_m": 0.0006664541344014016,
+      "error_method": "COORDINATE_CLOSURE",
+      "seed": 20261112,
+      "timing": {
+        "total_seconds": 4.439124416996492,
+        "parallel_algorithms": true,
+        "preparation_seconds": 0.04652320800232701,
+        "optimization_seconds": 1.7936292499944102,
+        "parallel_worker_limit": 2,
+        "initialization_seconds": 0.8161742499796674,
+        "algorithm_total_seconds": 4.439124416996492,
+        "execution_total_seconds": 5.451700416015228,
+        "collision_review_seconds": 0.2754618749895599,
+        "trajectory_table_seconds": 0.07307087501976639,
+        "input_preparation_seconds": 0.09211666698683985,
+        "optimization_wall_seconds": 1.7949411250010598,
+        "final_verification_seconds": 1.34357133298181,
+        "result_serialization_seconds": 0.02027308300603181,
+        "post_planning_response_seconds": 7.112498860806227e-05,
+        "algorithm_parallel_total_seconds": 5.292780707997736,
+        "feasibility_construction_seconds": 0.8162116659805179,
+        "worker_json_serialization_seconds": 0.002496332977898419,
+        "collision_result_adaptation_seconds": 2.5874993298202753e-05
+      },
+      "additive_timing_seconds": {
+        "initialization": 0.8162116659805179,
+        "optimization": 1.7949411250010598,
+        "final_verification_and_collision": 1.6190332079713698,
+        "outer_execution": 1.0125759990187362,
+        "other_selected_algorithm": 0.20893841804354452
+      },
+      "initialization": {
+        "effective_strategy": "physical_feasibility_search",
+        "closure_seconds": 0,
+        "geometry_samples_tested": 0,
+        "reason": null,
+        "attempts": 1,
+        "nfev": 8,
+        "geometric_fit_seconds": 0.010057999985292554,
+        "restoration_seconds": 0.0,
+        "dense_verification_seconds": 0.758062874985626
+      },
+      "rate_audit": {
+        "passed": true,
+        "inclination_limit": 6.0,
+        "maximum_azimuth_rate_deg_per_30m": 8.287831482832292,
+        "maximum_inclination_rate_deg_per_30m": 2.5934447089502384
+      },
+      "collision": {
+        "review_seconds": 0.2754618749895599,
+        "engine_seconds": 0.18012262499541976,
+        "incremental": {
+          "reused_blocks": 42,
+          "recomputed_blocks": 0,
+          "dependency_checked": true
+        },
+        "neighbor_count": 2,
+        "minimum_sf": 15.309476907619867
+      },
+      "target_configuration": {
+        "position_m": [
+          5001328.211034,
+          5012994.0,
+          2522.785656
+        ],
+        "azimuth_deg": 0.0,
+        "position_mode": "box",
+        "inclination_deg": 49.089084,
+        "position_tolerance_m": [
+          16.271654,
+          16.271654,
+          0.0005
+        ],
+        "azimuth_tolerance_deg": 0.5,
+        "inclination_tolerance_deg": 0.5
+      },
+      "algorithm_options": {
+        "COBYLA": {
+          "tol": 1e-07,
+          "rhobeg": 0.04,
+          "maxiter": 3000
+        },
+        "COBYQA": {
+          "maxiter": 1500
+        },
+        "trust-constr": {
+          "gtol": 1e-07,
+          "maxiter": 300
+        }
+      },
+      "algorithms": [
+        {
+          "solver": "SLSQP",
+          "status": "FAILED",
+          "stop_reason": "SOLVER_ERROR",
+          "failure_reasons": [
+            "并行组已有结果，该算法已停止"
+          ],
+          "feasible_solution": false,
+          "candidate_available": false
+        },
+        {
+          "solver": "trust-constr",
+          "status": "FAILED",
+          "stop_reason": "SOLVER_ERROR",
+          "failure_reasons": [
+            "并行组已有结果，该算法已停止"
+          ],
+          "feasible_solution": false,
+          "candidate_available": false
+        },
+        {
+          "solver": "COBYLA",
+          "status": "FAILED",
+          "stop_reason": "SOLVER_ERROR",
+          "failure_reasons": [
+            "并行组已有结果，该算法已停止"
+          ],
+          "feasible_solution": false,
+          "candidate_available": false
+        },
+        {
+          "solver": "COBYQA",
+          "status": "FAILED",
+          "stop_reason": "SOLVER_ERROR",
+          "failure_reasons": [
+            "并行组已有结果，该算法已停止"
+          ],
+          "feasible_solution": false,
+          "candidate_available": false
+        },
+        {
+          "solver": "SLSQP_ECI",
+          "status": "FEASIBLE_NOT_CONVERGED",
+          "stop_reason": "FEASIBLE_NOT_CONVERGED",
+          "target_error": 0.0006664541344014016,
+          "total_length": 2047.6192259782188,
+          "failure_reasons": [],
+          "solver_messages": [
+            "line_search_stalled_not_converged"
+          ],
+          "feasible_solution": true,
+          "candidate_available": true
+        }
+      ]
+    },
+    {
+      "plan_id": 2024,
+      "execution_id": 21075,
+      "time": "2026-12-11 18:38:14.232000",
+      "well_id": 736,
+      "well_group_id": 90,
+      "request_solver": "ALL",
+      "selected_solver": "SLSQP",
+      "status": "FEASIBLE_NOT_CONVERGED",
+      "stop_reason": "FEASIBLE_NOT_CONVERGED",
+      "solver_messages": [
+        "Positive directional derivative for linesearch"
+      ],
+      "iterations": 16,
+      "initial_total_length_m": 2064.0487939426507,
+      "final_total_length_m": 2064.0487939426507,
+      "error_m": 4.547473508864641e-13,
+      "error_method": "CIRCLE_PLANE_INTERSECTION",
+      "seed": 172865846,
+      "timing": {
+        "total_seconds": 16.785675041988725,
+        "parallel_algorithms": true,
+        "preparation_seconds": 0.2509331250039395,
+        "optimization_seconds": 6.227701583004091,
+        "parallel_worker_limit": 2,
+        "initialization_seconds": 4.291509458009386,
+        "algorithm_total_seconds": 16.785675041988725,
+        "execution_total_seconds": 20.43062966701109,
+        "collision_review_seconds": 5.58799016699777,
+        "trajectory_table_seconds": 0.1342990830016788,
+        "input_preparation_seconds": 0.5192589999933261,
+        "optimization_wall_seconds": 6.408027207973646,
+        "final_verification_seconds": 1.0124989785254002e-05,
+        "result_serialization_seconds": 0.02932312499615364,
+        "post_planning_response_seconds": 0.00010262502473779024,
+        "algorithm_parallel_total_seconds": 19.68631741602439,
+        "feasibility_construction_seconds": 4.2915958749945275,
+        "worker_json_serialization_seconds": 0.0045491250057239085,
+        "collision_result_adaptation_seconds": 5.0000089686363935e-06
+      },
+      "additive_timing_seconds": {
+        "initialization": 4.2915958749945275,
+        "optimization": 6.408027207973646,
+        "final_verification_and_collision": 5.588000291987555,
+        "outer_execution": 3.644954625022365,
+        "other_selected_algorithm": 0.4980516670329962
+      },
+      "initialization": {
+        "effective_strategy": "physical_feasibility_search",
+        "closure_seconds": 5.729199619963765e-05,
+        "geometry_samples_tested": 0,
+        "reason": "forward_plane_intersection_target",
+        "attempts": 1,
+        "nfev": 8,
+        "geometric_fit_seconds": 0.04638383298879489,
+        "restoration_seconds": 0.0,
+        "dense_verification_seconds": 4.03229454200482
+      },
+      "rate_audit": {
+        "passed": true,
+        "azimuth_limit": 6.0,
+        "inclination_limit": 6.0,
+        "maximum_azimuth_rate_deg_per_30m": 4.511856691710642,
+        "maximum_inclination_rate_deg_per_30m": 1.3924926191725513
+      },
+      "collision": {
+        "review_seconds": 5.58799016699777,
+        "engine_seconds": 5.548491665977053,
+        "incremental": {
+          "reused_blocks": 0,
+          "recomputed_blocks": 44,
+          "dependency_checked": true
+        },
+        "neighbor_count": 2,
+        "minimum_sf": 15.116669781852208
+      },
+      "target_configuration": {
+        "position_m": [
+          5001328.211034,
+          5012994.0,
+          2522.785656
+        ],
+        "azimuth_deg": 0.0,
+        "position_mode": "sphere",
+        "inclination_deg": 49.089084,
+        "position_tolerance_m": 0.5,
+        "azimuth_tolerance_deg": 0.5,
+        "inclination_tolerance_deg": 0.5
+      },
+      "algorithm_options": {
+        "SLSQP": {
+          "ftol": 0.01
+        },
+        "COBYLA": {
+          "tol": 0.01,
+          "rhobeg": 0.04,
+          "maxiter": 3000
+        },
+        "COBYQA": {
+          "maxiter": 1500,
+          "final_tr_radius": 0.01
+        },
+        "trust-constr": {
+          "gtol": 0.01,
+          "xtol": 0.01,
+          "maxiter": 300,
+          "barrier_tol": 0.01
+        }
+      },
+      "algorithms": [
+        {
+          "solver": "SLSQP",
+          "status": "FEASIBLE_NOT_CONVERGED",
+          "stop_reason": "FEASIBLE_NOT_CONVERGED",
+          "target_error": 4.547473508864641e-13,
+          "total_length": 2064.0487939426507,
+          "failure_reasons": [],
+          "solver_messages": [
+            "Positive directional derivative for linesearch"
+          ],
+          "feasible_solution": true,
+          "candidate_available": true
+        },
+        {
+          "solver": "trust-constr",
+          "status": "FAILED",
+          "stop_reason": "SOLVER_ERROR",
+          "failure_reasons": [
+            "并行组已有结果，该算法已停止"
+          ],
+          "feasible_solution": false,
+          "candidate_available": false
+        },
+        {
+          "solver": "COBYLA",
+          "status": "FAILED",
+          "stop_reason": "SOLVER_ERROR",
+          "failure_reasons": [
+            "并行组已有结果，该算法已停止"
+          ],
+          "feasible_solution": false,
+          "candidate_available": false
+        },
+        {
+          "solver": "COBYQA",
+          "status": "FAILED",
+          "stop_reason": "SOLVER_ERROR",
+          "failure_reasons": [
+            "并行组已有结果，该算法已停止"
+          ],
+          "feasible_solution": false,
+          "candidate_available": false
+        },
+        {
+          "solver": "SLSQP_ECI",
+          "status": "FAILED",
+          "stop_reason": "SOLVER_ERROR",
+          "failure_reasons": [
+            "并行组已有结果，该算法已停止"
+          ],
+          "feasible_solution": false,
+          "candidate_available": false
+        },
+        {
+          "solver": "SLSQP_D2ECI",
+          "status": "FAILED",
+          "stop_reason": "SOLVER_ERROR",
+          "failure_reasons": [
+            "并行组已有结果，该算法已停止"
+          ],
+          "feasible_solution": false,
+          "candidate_available": false
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Historical CPU scheduling and per-call dense verification profiling are unavailable.",
+    "Outer execution overhead cannot be subdivided precisely from existing timing fields.",
+    "Cold/warm collision cache difference is observed; cache miss cause and exact isolated speedup were not benchmarked."
+  ]
+}
