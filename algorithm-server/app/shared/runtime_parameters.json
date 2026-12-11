@@ -1468,5 +1468,50 @@
     "unit": "测点",
     "description": "分别用于原始测点缓存与坐标归算测点缓存，改变容量需重启业务后端。",
     "type": "integer"
+  },
+  {
+    "key": "collision.scanCacheMiB",
+    "label": "扫描磁盘缓存容量",
+    "group": "扫描磁盘缓存",
+    "default": 1024,
+    "min": 16,
+    "max": 16384,
+    "target": "algorithm",
+    "effect": "hot",
+    "env": "DRILLING_SCAN_CACHE_MIB",
+    "property": null,
+    "unit": "MiB",
+    "description": "SQLite扫描块及日志的空间预算；75%用于数据库，25%预留日志。满时淘汰旧缓存，超大单块不写缓存，完整计算结果照常保存。",
+    "type": "integer"
+  },
+  {
+    "key": "collision.scanCacheHours",
+    "label": "扫描磁盘缓存保留期限",
+    "group": "扫描磁盘缓存",
+    "default": 168,
+    "min": 1,
+    "max": 720,
+    "target": "algorithm",
+    "effect": "hot",
+    "env": "DRILLING_SCAN_CACHE_HOURS",
+    "property": null,
+    "unit": "小时",
+    "description": "从缓存块生成时计时，不因读取延长。过期立即停止复用，清理仅删除可重建缓存，不删除业务结果。",
+    "type": "integer"
+  },
+  {
+    "key": "collision.scanCacheCleanupSeconds",
+    "label": "扫描磁盘缓存清理间隔",
+    "group": "扫描磁盘缓存",
+    "default": 600,
+    "min": 60,
+    "max": 86400,
+    "target": "algorithm",
+    "effect": "hot",
+    "env": "DRILLING_SCAN_CACHE_CLEANUP_SECONDS",
+    "property": null,
+    "unit": "秒",
+    "description": "后台只清理过期缓存并回收磁盘空间，不扫描轨迹；写入前也检查容量，修改容量或期限后下轮检查应用。",
+    "type": "integer"
   }
 ]

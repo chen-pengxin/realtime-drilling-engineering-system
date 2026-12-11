@@ -11,6 +11,9 @@
       <el-table-column label="配置同步状态" min-width="240"><template #default="{row}">{{ serviceText(row) }}<div v-if="row.message">{{ row.message }}</div></template></el-table-column>
       <el-table-column prop="revision" label="已接收修订号" width="130"/>
     </el-table>
+    <div v-for="(service,index) in state.services||[]" :key="service.address" class="runtime-help">
+      <span v-if="service.scanCache">计算服务 {{index+1}} · 扫描磁盘缓存 {{(service.scanCache.totalBytes/1048576).toFixed(1)}} / {{service.scanCache.capacityMiB}} MiB，保留 {{service.scanCache.retentionHours}} 小时，每 {{service.scanCache.cleanupSeconds}} 秒清理。仅清理可重建缓存，业务结果保留。</span>
+    </div>
     <el-collapse v-model="opened">
       <el-collapse-item v-for="group in groups" :key="group" :name="group" :title="group">
         <el-table :data="state.schema.filter(s=>s.group===group)" row-key="key">

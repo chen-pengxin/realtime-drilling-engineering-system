@@ -6,8 +6,7 @@ propagated uncertainty. New measurements reuse unchanged blocks; a historical ed
 invalidates downstream covariance blocks even where geometry happens to coincide.
 """
 from dataclasses import dataclass,field,asdict,replace
-from pathlib import Path
-import hashlib,json,math,os,sqlite3,time
+import hashlib,json,math,time
 import orjson
 import threading
 from copy import deepcopy
@@ -203,28 +202,10 @@ def _checkpoint_arrays(prepared,stations,checkpoints):
 
 def _slice(u,ids):return {'model':u['model'],'covariance_nev_m2':None if u['covariance_nev_m2'] is None else u['covariance_nev_m2'][ids],'radius_m':u['radius_m'][ids],'uncertainty_origin_md':u.get('uncertainty_origin_md')}
 
-_cache_setup_lock=threading.Lock()
-_cache_initialized=set()
+from . import scan_cache
 
 def _cache():
-    path=Path(os.getenv('DRILLING_SCAN_CACHE','data/native_scan_cache.sqlite3'));path.parent.mkdir(parents=True,exist_ok=True)
-    # Cache rows are independently keyed immutable results. Commit each row
-    # immediately: an all-method band must not hold SQLite's single writer
-    # lock while the next plane scan performs numerical work.
-    db=sqlite3.connect(path,timeout=30,isolation_level=None)
-    db.execute('PRAGMA busy_timeout=30000')
-    cache_key=str(path.resolve())
-    with _cache_setup_lock:
-        # CREATE TABLE is intentionally checked on every connection. A test,
-        # operator cleanup, or container restart can recreate the SQLite file
-        # while this Python process is still alive; a path-only initialization
-        # flag must not make a fresh file look initialized.
-        db.execute('CREATE TABLE IF NOT EXISTS scan_block(cache_key TEXT PRIMARY KEY,payload TEXT NOT NULL,created REAL NOT NULL)')
-        db.execute('CREATE TABLE IF NOT EXISTS scan_block_summary(cache_key TEXT PRIMARY KEY,payload TEXT NOT NULL)')
-        if cache_key not in _cache_initialized:
-            db.execute('PRAGMA journal_mode=WAL')
-            _cache_initialized.add(cache_key)
-    return db
+    return scan_cache.connect()
 
 def _normal_projection(delta, direction):
     """Connecting-vector component in the reference trajectory's normal plane.
@@ -282,7 +263,7 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
     # block, which is material for long real-time surveys.
     neighbor_digest=neighbor_digest or _digest([nmd,np_,nu])
     key=_block_key(md,p,inc,azi,u,neighbor_digest,model,thresholds)
-    cached=db.execute('SELECT payload FROM scan_block WHERE cache_key=?',(key,)).fetchone()
+    cached=scan_cache.read(db,key)
     if cached:return orjson.loads(cached[0]),True
     if model.distance_method=='all':
         scans=[];methods=[]
@@ -300,7 +281,7 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
         result={**center,**{k:v for k,v in sf.items() if k.startswith('sf') or k in ('error_envelope_radius','distance_d','reference_radius','neighbor_radius','reference_radius_method','neighbor_radius_method','physical_clearance','net_distance')},
                 'scan_methods':methods,'distance_method':'all',
                 'profile':sorted([row for r in scans for row in r['profile']],key=lambda r:(r['md'],r['distance_method']))}
-        db.execute('INSERT OR REPLACE INTO scan_block VALUES(?,?,?)',(key,orjson.dumps(result).decode(),time.time()))
+        scan_cache.write(db,key,orjson.dumps(result).decode())
         return result,False
     # When a survey only appends one station, the previous block is already
     # cached with the same prefix. Evaluate the new segment against the full
@@ -310,7 +291,7 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
         prefix_md,prefix_p,prefix_inc,prefix_azi=md[:-1],p[:-1],inc[:-1],azi[:-1]
         prefix_u=_slice(u,np.arange(len(md)-1))
         prefix_key=_block_key(prefix_md,prefix_p,prefix_inc,prefix_azi,prefix_u,neighbor_digest,model,thresholds)
-        previous=db.execute('SELECT payload FROM scan_block WHERE cache_key=?',(prefix_key,)).fetchone()
+        previous=scan_cache.read(db,prefix_key)
         if previous:
             prefix=orjson.loads(previous[0])
             try:
@@ -319,7 +300,7 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
                 if model.distance_method=='closest' or '没有有效交点' not in str(error):raise
                 suffix=None
             merged=_merge_blocks(prefix,suffix) if suffix else prefix
-            db.execute('INSERT OR REPLACE INTO scan_block VALUES(?,?,?)',(key,orjson.dumps(merged).decode(),time.time()))
+            scan_cache.write(db,key,orjson.dumps(merged).decode())
             return merged,False
     from .collision_policy import recommended_radius, covariance_radius
     method1=recommended_radius(u['model']) if model.radius_method=='auto' else model.radius_method
@@ -352,7 +333,7 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
             'sf_neighbor_point':sf['neighbor_point'],'min_distance':center['center_distance'],
             'reference_md':center['md'],'error_envelope_radius':sf['error_envelope_radius'],
             'profile':rows,'native_diagnostics':{'policy':'explicit-distance-and-covariance-radius'}})
-        db.execute('INSERT OR REPLACE INTO scan_block VALUES(?,?,?)',(key,orjson.dumps(out).decode(),time.time()))
+        scan_cache.write(db,key,orjson.dumps(out).decode())
         return out,False
     # Reuse the vectorized native kernel only for algebraically identical rules.
     if method1!='legacy' and model.sf_method!='project_rss':
@@ -375,7 +356,7 @@ def _block(md,p,inc,azi,u,neighbor,model,thresholds,db,neighbor_digest=None,allo
     normal_distance=_normal_projection(pa-np.asarray(center['point_b_m']),tangent(closest_inc[0],closest_azi[0]))
     center_boundary=float(sf.get('combined_error_boundary_m')) if sf.get('combined_error_boundary_m') is not None else None
     out=clean_json({'sf':sf['minimum_sf'],'sf_reference_md':md[i],'sf_neighbor_md':nmd[j],'sf_reference_point':p[i],'sf_neighbor_point':np_[j],'error_envelope_radius':center_boundary,'net_distance':None if center_boundary is None else float(center['distance_m'])-center_boundary,'min_distance':center['distance_m'],'reference_md':reference_md,'neighbor_md':nmd[ns]+nt*(nmd[min(ns+1,len(nmd)-1)]-nmd[ns]),'reference_point':center['point_a_m'],'neighbor_point':center['point_b_m'],'normal_distance':normal_distance,'profile':rows,'native_diagnostics':{'screening':sf.get('screening'),'center_distance':center}})
-    db.execute('INSERT OR REPLACE INTO scan_block VALUES(?,?,?)',(key,orjson.dumps(out).decode(),time.time()))
+    scan_cache.write(db,key,orjson.dumps(out).decode())
     return out,False
 
 def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='BOTH',*,reference_uncertainty=None,neighbor_uncertainty=None,**kwargs):
@@ -430,11 +411,11 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
         if not block_mode:return _block(md,p,inc,azi,u,(bmd,bp,bu),model,th,db,neighbor_digest)
         key=_block_key(md,p,inc,azi,u,neighbor_digest,model,th)
         summary_key=key+':methods-v2:'+float(step).hex()
-        cached=db.execute('SELECT payload FROM scan_block_summary WHERE cache_key=?',(summary_key,)).fetchone()
+        cached=scan_cache.read(db,summary_key,summary=True)
         full=None
         needs_profile=key not in known_blocks or float(md[-1])>=profile_from_md-1e-7
         if cached and needs_profile:
-            stored=db.execute('SELECT payload FROM scan_block WHERE cache_key=?',(key,)).fetchone()
+            stored=scan_cache.read(db,key)
             if stored is None:cached=None
             else:full=orjson.loads(stored[0])
         if cached:
@@ -445,7 +426,7 @@ def scan_pair(reference,neighbor,step=1.,error_model=None,thresholds=None,mode='
             meta['profile_count']=len(full['profile'])
             meta['profile_boundaries']=[[r['md'],r.get('distance_method','closest')] for r in full['profile'] if r['md'] in (float(md[0]),float(md[-1]))]
             meta['stored_risk_segments']=_risk_segments(full['profile'],step)
-            db.execute('INSERT OR REPLACE INTO scan_block_summary VALUES(?,?)',(summary_key,orjson.dumps(meta).decode()))
+            scan_cache.write(db,summary_key,orjson.dumps(meta).decode(),summary=True)
         result={**meta,'profile':[r for r in full['profile'] if r['md']>=profile_from_md-1e-7] if full else [],
                 'profile_block':{'key':key,'from_md':float(md[0]),'to_md':float(md[-1]),'count':meta['profile_count']}}
         if key not in known_blocks:result['new_profile_block']={'key':key,'payload':full['profile']}

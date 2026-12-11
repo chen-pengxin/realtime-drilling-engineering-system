@@ -73,8 +73,10 @@ def get(key):
 def snapshot():
     with _lock:
         from .deployment_settings import settings
+        from app.tasks.anticollision.scan_cache import status as scan_cache_status
         return dict(revision=_revision, source=_source, deployment=settings(),
                     values={k: v for k, v in _values.items() if SPECS[k]['target'] == 'algorithm'},
+                    scanCache=scan_cache_status(),
                     restartKeys=[k for k, v in _desired.items() if SPECS[k]['target'] == 'algorithm' and v != _values[k]])
 
 

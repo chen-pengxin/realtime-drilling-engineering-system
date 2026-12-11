@@ -1,0 +1,172 @@
+{
+  "project": "realtime-drilling-engineering-system",
+  "verifiedAt": "2026-12-11T16:14:51+08:00",
+  "policy": {
+    "capacityMiB": 1024,
+    "retentionHours": 168,
+    "cleanupSeconds": 600,
+    "ttlBasis": "creation; reads do not extend",
+    "eviction": "oldest first"
+  },
+  "tests": {
+    "python": {
+      "passed": 157,
+      "warnings": 5,
+      "seconds": 32.68
+    },
+    "frontend": {
+      "passed": 203,
+      "failed": 0,
+      "productionBuild": "passed"
+    },
+    "javaRuntimeParameters": {
+      "passed": 2,
+      "failed": 0
+    }
+  },
+  "activation": {
+    "beforeCounts": {
+      "anti_collision_task": 927,
+      "drilling_collision_profile_block": 551829,
+      "drilling_trajectory_version": 378,
+      "drilling_trajectory_station": 1259875,
+      "drilling_engineering_config": 47,
+      "drilling_automation_event": 763,
+      "drilling_automation_job": 8786
+    },
+    "cacheBytesBefore": 4215074816,
+    "oldPid": 31723,
+    "newPid": 49601,
+    "policy": {
+      "capacityMiB": 1024,
+      "retentionHours": 168,
+      "cleanupSeconds": 600,
+      "databaseBytes": 4215074816,
+      "journalBytes": 160712,
+      "totalBytes": 4215268296
+    },
+    "schemaValues": 58,
+    "revision": 3,
+    "effectivePolicy": {
+      "capacityMiB": 1024,
+      "retentionHours": 168,
+      "cleanupSeconds": 600,
+      "databaseBytes": 668712960,
+      "journalBytes": 0,
+      "totalBytes": 668745728
+    },
+    "sqliteIntegrity": "ok",
+    "autoVacuum": 2,
+    "remainingCacheBlocks": 6502,
+    "maintenance": [
+      1796976630.279638,
+      1073741824,
+      604800,
+      32464
+    ],
+    "afterCounts": {
+      "anti_collision_task": 927,
+      "drilling_collision_profile_block": 551829,
+      "drilling_trajectory_version": 378,
+      "drilling_trajectory_station": 1259875,
+      "drilling_engineering_config": 47,
+      "drilling_automation_event": 763,
+      "drilling_automation_job": 8786
+    },
+    "countChanges": {},
+    "algorithm": {
+      "httpStatus": 200,
+      "contentType": "application/json",
+      "jpeg": false
+    },
+    "captcha": {
+      "httpStatus": 200,
+      "contentType": "image/jpeg",
+      "jpeg": true
+    },
+    "frontend": {
+      "httpStatus": 200,
+      "contentType": "text/html",
+      "jpeg": false
+    }
+  },
+  "browserSave": {
+    "valueChanges": {
+      "drilling.runtime.revision": [
+        "3",
+        "4"
+      ],
+      "drilling.runtime.collision.scanCacheMiB": [
+        "1024",
+        "32"
+      ],
+      "drilling.runtime.collision.scanCacheHours": [
+        "168",
+        "1"
+      ],
+      "drilling.runtime.collision.scanCacheCleanupSeconds": [
+        "600",
+        "60"
+      ]
+    },
+    "businessRowCountChanges": {},
+    "status": "CONNECTED",
+    "cachePolicy": {
+      "capacityMiB": 32,
+      "retentionHours": 1,
+      "cleanupSeconds": 60
+    },
+    "visibleBrowser": "three inputs saved; actual effective values confirmed"
+  },
+  "isolatedBusiness": {
+    "tasksBeforeCacheExpiration": [
+      [
+        8131,
+        "SUCCESS",
+        "53711a1db975d09842459a7bca6d6d0c125c928ff2925181b64d4c37bacd940f"
+      ]
+    ],
+    "profilesBeforeCacheExpiration": {
+      "drilling_collision_profile_block": 2
+    },
+    "automaticJobsBefore": 0,
+    "tasksAfter": [
+      [
+        8131,
+        "SUCCESS",
+        "53711a1db975d09842459a7bca6d6d0c125c928ff2925181b64d4c37bacd940f"
+      ],
+      [
+        8132,
+        "SUCCESS",
+        "abbc40cee28090ead2f28c6624c1ef4e1bf175cc0aa28260bef72acf1cd7409b"
+      ]
+    ],
+    "automaticJobsAfter": 0,
+    "retainedTasksUnchanged": true,
+    "visibleHistoricalResultAfterExpiration": {
+      "minDistance": 50,
+      "sf": 66.55,
+      "allThreeMethods": "已完成"
+    },
+    "profileCount": 603,
+    "detailTableObservation": "历史详情页面当前仅显示2条边界行；持久化剖面两块共606行，去重后603行，需单独核对前端剖面展开行为",
+    "persistedUniqueProfileRowsAfterCacheLoss": 603,
+    "persistedMethods": [
+      "closest",
+      "horizontal_plane",
+      "normal_plane"
+    ]
+  },
+  "cleanup": {
+    "databaseDropped": true,
+    "testProcessesStopped": true,
+    "testFilesPhysicallyRemoved": true,
+    "profilesVerified": 603
+  },
+  "limitations": [
+    "历史详情表显示2条边界行；数据库完整保存603条三项扫描剖面，前端展开行为未在本次调整。",
+    "未进行真实7天等待或长期持续负载；TTL使用受控时钟验证。",
+    "1 GiB是SQLite数据库与WAL空间预算；已有超限文件收缩及VACUUM期间允许临时超过预算。"
+  ]
+}
